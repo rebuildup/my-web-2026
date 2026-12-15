@@ -1,0 +1,96 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  html,body{margin:0;padding:0;background:#14100b;}
+  svg{display:block;}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
+  .sans{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;}
+  .serif{font-family:Georgia,"Hiragino Mincho ProN","Yu Mincho",serif;}
+</style></head><body>
+<svg width="1600" height="1000" viewBox="0 0 1600 1000" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="ruledD" width="100" height="34" patternUnits="userSpaceOnUse">
+      <rect width="100" height="34" fill="none"/><line x1="0" y1="33" x2="100" y2="33" stroke="#4a4232" stroke-width="1"/>
+    </pattern>
+    <pattern id="gridD" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#2a2519" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="tapeD2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e8d9a8" stop-opacity=".8"/><stop offset="1" stop-color="#dcc98f" stop-opacity=".65"/>
+    </linearGradient>
+    <radialGradient id="lampK" cx=".3" cy=".25" r=".9">
+      <stop offset="0" stop-color="#ffcf8f" stop-opacity=".16"/><stop offset="1" stop-color="#ffcf8f" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="b6d" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="6"/></filter>
+  </defs>
+  <rect width="1600" height="1000" fill="#14100b"/>
+  <rect width="1600" height="1000" fill="url(#gridD)" opacity=".6"/>
+  <rect width="1600" height="1000" fill="url(#lampK)"/>
+  <!-- red margin line -->
+  <line x1="150" y1="0" x2="150" y2="1000" stroke="#c96a5a" stroke-width="2" opacity=".5"/>
+  <!-- journal page: dark leather folio -->
+  <rect x="190" y="60" width="1240" height="880" rx="6" fill="#241d13" stroke="#4a3b28" stroke-width="2"/>
+  <rect x="190" y="60" width="1240" height="880" rx="6" fill="url(#ruledD)" opacity=".9"/>
+  <text class="mono" x="230" y="120" font-size="18" fill="#ffb85e" letter-spacing="4">FIELD NOTES — OBSERVATION LOG</text>
+  <text class="serif" x="230" y="220" font-size="96" font-weight="700" fill="#f2ead8">採集帖</text>
+  <text class="sans" x="560" y="200" font-size="30" fill="#c9bfa4">個人サイトの記録と標本</text>
+  <text class="mono" x="560" y="240" font-size="16" fill="#ffb85e">vol.2026 · specimens pressed &amp; catalogued</text>
+  <!-- specimen shadows on the folio -->
+  <g fill="#04050a" opacity=".4" filter="url(#b6d)">
+    <rect x="218" y="664" width="560" height="10" rx="4"/>
+    <rect x="818" y="664" width="308" height="10" rx="4"/>
+    <rect x="1158" y="664" width="238" height="10" rx="4"/>
+  </g>
+  <!-- FIG.01 -->
+  <g transform="translate(230,300)">
+    <rect x="-8" y="-8" width="560" height="380" fill="#f6f1e3" stroke="#a89a78"/>
+    <svg x="0" y="0" width="544" height="340" viewBox="360 200 800 500" preserveAspectRatio="xMidYMid slice"><image href="assets/fv-index.png" width="1440" height="900"/></svg>
+    <rect x="-8" y="300" width="560" height="72" fill="#f6f1e3"/>
+    <text class="mono" x="0" y="330" font-size="15" fill="#8a4b12">FIG.01 — index / first view</text>
+    <text class="sans" x="0" y="356" font-size="14" fill="#5d5546">hero specimen · 1440×900</text>
+    <rect x="-30" y="-26" width="120" height="34" rx="3" fill="url(#tapeD2)" transform="rotate(-6 -30 -26)" opacity=".9"/>
+    <rect x="440" y="-26" width="120" height="34" rx="3" fill="url(#tapeD2)" transform="rotate(5 560 -26)" opacity=".9"/>
+  </g>
+  <!-- FIG.02 -->
+  <g transform="translate(830,300)">
+    <rect x="-8" y="-8" width="300" height="380" fill="#f6f1e3" stroke="#a89a78"/>
+    <svg x="0" y="0" width="284" height="340" viewBox="257 97 515 606" preserveAspectRatio="xMidYMid slice"><image href="assets/fv-about.png" x="0" y="0" width="1440" height="900"/></svg>
+    <rect x="-8" y="300" width="300" height="72" fill="#f6f1e3"/>
+    <text class="mono" x="0" y="330" font-size="15" fill="#8a4b12">FIG.02 — about</text>
+    <text class="sans" x="0" y="356" font-size="14" fill="#5d5546">portrait plate</text>
+    <rect x="60" y="-26" width="110" height="34" rx="3" fill="url(#tapeD2)" transform="rotate(-4 115 -26)" opacity=".9"/>
+  </g>
+  <!-- FIG.03 -->
+  <g transform="translate(1170,300)">
+    <rect x="-8" y="-8" width="230" height="380" fill="#f6f1e3" stroke="#a89a78"/>
+    <svg x="0" y="0" width="214" height="340" viewBox="240 150 400 630" preserveAspectRatio="xMidYMid slice"><image href="assets/fv-tools.png" x="0" y="0" width="1440" height="900"/></svg>
+    <rect x="-8" y="300" width="230" height="72" fill="#f6f1e3"/>
+    <text class="mono" x="0" y="330" font-size="15" fill="#8a4b12">FIG.03 — tools</text>
+    <text class="sans" x="0" y="356" font-size="14" fill="#5d5546">kit layout</text>
+    <rect x="120" y="-30" width="110" height="32" rx="3" fill="url(#tapeD2)" transform="rotate(9 175 -30)" opacity=".9"/>
+  </g>
+  <!-- Melty specimen pinned -->
+  <g transform="translate(1400,620)">
+    <rect x="-10" y="-10" width="140" height="170" fill="#f6f1e3" stroke="#a89a78" transform="rotate(3 60 75)"/>
+    <svg x="30" y="16" width="80" height="80" viewBox="0 0 100 100">
+      <circle cx="50" cy="52" r="44" fill="#3d4c7a"/>
+      <path d="M14 44 a 44 44 0 0 1 72 0 q -36 22 -72 0" fill="#f0b95e"/>
+      <path d="M8 40 l -10 -26 26 12 z" fill="#ffcf8f"/>
+      <path d="M92 40 l 10 -26 -26 12 z" fill="#ffcf8f"/>
+      <circle cx="34" cy="56" r="7" fill="#1c1a14"/>
+      <circle cx="66" cy="56" r="7" fill="#1c1a14"/>
+      <circle cx="36" cy="54" r="2.5" fill="#fff"/>
+      <circle cx="68" cy="54" r="2.5" fill="#fff"/>
+      <path d="M40 76 q 10 8 20 0" stroke="#1c1a14" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <ellipse cx="50" cy="92" rx="16" ry="6" fill="#f2e4c8" opacity=".5"/>
+    </svg>
+    <text class="mono" x="60" y="146" font-size="12" fill="#8a4b12" text-anchor="middle" transform="rotate(3 60 75)">sp. melty</text>
+    <circle cx="12" cy="12" r="7" fill="#c96a5a"/>
+  </g>
+  <ellipse cx="1460" cy="786" rx="80" ry="10" fill="#04050a" opacity=".5"/>
+  <!-- margin annotations (red ink) -->
+  <text class="serif" x="30" y="420" font-size="26" fill="#c96a5a" transform="rotate(-90 30 420)">観察メモ —</text>
+  <text class="mono" x="230" y="760" font-size="15" fill="#c9bfa4">catalogue: index · portfolio · tools · about · contact</text>
+  <text class="mono" x="230" y="790" font-size="15" fill="#c9bfa4">press date: 2026-12 · condition: excellent</text>
+  <path d="M230 830 q 200 12 420 -4" stroke="#6d5f45" stroke-width="3" fill="none" opacity=".8"/>
+</svg>
+</body></html>

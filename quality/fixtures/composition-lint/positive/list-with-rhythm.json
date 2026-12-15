@@ -32,7 +32,8 @@
 			"mediaArea": 0,
 			"textArea": 0,
 			"contentWidthRatio": 0.9,
-			"emptyAreaRatio": 0.1
+			"emptyAreaRatio": 0.1,
+			"heroVariant": "statement"
 		},
 		{
 			"tone": "ground",

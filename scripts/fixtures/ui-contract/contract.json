@@ -29,6 +29,27 @@
 					"marginBlockStart",
 					"marginBlockEnd"
 				],
+				"sectionScaleHeuristic": {
+					"fullWidthProperty": "width",
+					"fullWidthValues": ["100%", "full", "100vw", "100dvw"],
+					"blockPaddingProperties": [
+						"paddingBlock",
+						"paddingBlockStart",
+						"paddingBlockEnd",
+						"paddingTop",
+						"paddingBottom"
+					],
+					"bandEdgeProperties": ["borderBlockStartWidth", "borderBlockEndWidth"],
+					"minimumBandPaddingToken": 6,
+					"minimumBandPaddingRem": 1.5,
+					"heightProperties": ["minHeight", "height"],
+					"viewportHeightValues": ["100vh", "100dvh", "100svh", "100lvh"],
+					"minimumHeightRem": 16,
+					"minimumHeightPx": 256,
+					"minimumHeightToken": 64,
+					"positionProperty": "position",
+					"positionExclusions": ["absolute", "fixed", "sticky"]
+				},
 				"valueRules": [
 					{ "property": "background", "note": "bg.canvas on a section-scale element" },
 					{

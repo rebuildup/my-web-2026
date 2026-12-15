@@ -314,7 +314,7 @@ my-web-2025 は portfolio、workshop、Tools、About 等を一つの site に統
 
 - **my-web-2026** — personal Web Platform の再構築
 - **Tastile** — scheduling を扱う product。Web / Android / desktop / backend を含む multi-client development
-- **project-init / design-skills** — agent が実際の project で使える engineering / design workflow の形式知化
+- **aude-skills / design-skills** — agent が実際の project で使える engineering / design workflow の形式知化（旧 project-init は aude-skills へ移行）
 - **ido-bata 関連** — community と software / creative tooling の開発・運用
 - **After Effects tools** — script / plugin / extension の継続開発
 

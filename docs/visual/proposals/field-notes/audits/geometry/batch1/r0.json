@@ -1,0 +1,1528 @@
+{
+  "desktop:index": {
+    "status": 200,
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [
+      {
+        "selector": "img.pos_absolute.left_0",
+        "overRight": 274,
+        "overLeft": 0
+      }
+    ],
+    "clippedCount": 6,
+    "clipped": [
+      {
+        "selector": "span.sr_true",
+        "scrollWidth": 92,
+        "clientWidth": 1,
+        "scrollHeight": 24,
+        "clientHeight": 1
+      },
+      {
+        "selector": "p.m_0.ff_sans",
+        "scrollWidth": 293,
+        "clientWidth": 293,
+        "scrollHeight": 77,
+        "clientHeight": 51
+      },
+      {
+        "selector": "p.m_0.ff_sans",
+        "scrollWidth": 210,
+        "clientWidth": 210,
+        "scrollHeight": 179,
+        "clientHeight": 51
+      },
+      {
+        "selector": "h2.sr_true",
+        "scrollWidth": 75,
+        "clientWidth": 1,
+        "scrollHeight": 24,
+        "clientHeight": 1
+      },
+      {
+        "selector": "span.lc_2.mbs_1",
+        "scrollWidth": 226,
+        "clientWidth": 226,
+        "scrollHeight": 84,
+        "clientHeight": 42
+      },
+      {
+        "selector": "div.pos_relative.w_100%",
+        "scrollWidth": 576,
+        "clientWidth": 96,
+        "scrollHeight": 104,
+        "clientHeight": 104
+      }
+    ]
+  },
+  "desktop:about": {
+    "status": 200,
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [
+      {
+        "selector": "img.pos_absolute.left_0",
+        "overRight": 274,
+        "overLeft": 0
+      }
+    ],
+    "clippedCount": 1,
+    "clipped": [
+      {
+        "selector": "div.pos_relative.w_100%",
+        "scrollWidth": 576,
+        "clientWidth": 96,
+        "scrollHeight": 104,
+        "clientHeight": 104
+      }
+    ]
+  },
+  "desktop:now": {
+    "status": 200,
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [],
+    "clippedCount": 0,
+    "clipped": []
+  },
+  "desktop:portfolio": {
+    "status": 200,
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [],
+    "clippedCount": 10,
+    "clipped": [
+      {
+        "selector": "span.sr_true",
+        "scrollWidth": 214,
+        "clientWidth": 1,
+        "scrollHeight": 24,
+        "clientHeight": 1
+      },
+      {
+        "selector": "span.sr_true",
+        "scrollWidth": 76,
+        "clientWidth": 1,
+        "scrollHeight": 24,
+        "clientHeight": 1
+      },
+      {
+        "selector": "span.sr_true",
+        "scrollWidth": 104,
+        "clientWidth": 1,
+        "scrollHeight": 24,
+        "clientHeight": 1
+      },
+      {
+        "selector": "span.sr_true",
+        "scrollWidth": 180,
+        "clientWidth": 1,
+        "scrollHeight": 24,
+        "clientHeight": 1
+      },
+      {
+        "selector": "p.m_0.ff_sans",
+        "scrollWidth": 293,
+        "clientWidth": 293,
+        "scrollHeight": 77,
+        "clientHeight": 51
+      },
+      {
+        "selector": "p.m_0.ff_sans",
+        "scrollWidth": 210,
+        "clientWidth": 210,
+        "scrollHeight": 179,
+        "clientHeight": 51
+      },
+      {
+        "selector": "p.m_0.ff_sans",
+        "scrollWidth": 210,
+        "clientWidth": 210,
+        "scrollHeight": 102,
+        "clientHeight": 51
+      },
+      {
+        "selector": "p.m_0.ff_sans",
+        "scrollWidth": 293,
+        "clientWidth": 293,
+        "scrollHeight": 102,
+        "clientHeight": 51
+      },
+      {
+        "selector": "p.m_0.ff_sans",
+        "scrollWidth": 210,
+        "clientWidth": 210,
+        "scrollHeight": 77,
+        "clientHeight": 51
+      },
+      {
+        "selector": "p.m_0.ff_sans",
+        "scrollWidth": 293,
+        "clientWidth": 293,
+        "scrollHeight": 77,
+        "clientHeight": 51
+      }
+    ]
+  },
+  "desktop:portfolio-my-web-2026": {
+    "status": 200,
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [],
+    "clippedCount": 0,
+    "clipped": []
+  },
+  "desktop:stack": {
+    "status": 200,
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [
+      {
+        "selector": "li.flex-sh_0",
+        "overRight": 102,
+        "overLeft": 0
+      },
+      {
+        "selector": "a.ff_mono.fs_sm",
+        "overRight": 102,
+        "overLeft": 0
+      },
+      {
+        "selector": "li.flex-sh_0",
+        "overRight": 221,
+        "overLeft": 0
+      },
+      {
+        "selector": "a.ff_mono.fs_sm",
+        "overRight": 221,
+        "overLeft": 0
+      },
+      {
+        "selector": "span",
+        "overRight": 140,
+        "overLeft": 0
+      },
+      {
+        "selector": "pre.m_0.ff_mono",
+        "overRight": 577,
+        "overLeft": 0
+      },
+      {
+        "selector": "code",
+        "overRight": 577,
+        "overLeft": 0
+      },
+      {
+        "selector": "pre.m_0.ff_mono",
+        "overRight": 576,
+        "overLeft": 0
+      },
+      {
+        "selector": "code",
+        "overRight": 576,
+        "overLeft": 0
+      }
+    ],
+    "clippedCount": 5,
+    "clipped": [
+      {
+        "selector": "section.ov-x_auto.ovs-bx_contain",
+        "scrollWidth": 1421,
+        "clientWidth": 960,
+        "scrollHeight": 24,
+        "clientHeight": 24
+      },
+      {
+        "selector": "section.ov-x_auto.ovs-bx_contain",
+        "scrollWidth": 1767,
+        "clientWidth": 640,
+        "scrollHeight": 116,
+        "clientHeight": 116
+      },
+      {
+        "selector": "section.ov-x_auto.ovs-bx_contain",
+        "scrollWidth": 700,
+        "clientWidth": 640,
+        "scrollHeight": 326,
+        "clientHeight": 326
+      },
+      {
+        "selector": "section.ov-x_auto.ovs-bx_contain",
+        "scrollWidth": 1767,
+        "clientWidth": 640,
+        "scrollHeight": 74,
+        "clientHeight": 74
+      },
+      {
+        "selector": "section.ov-x_auto.ovs-bx_contain",
+        "scrollWidth": 700,
+        "clientWidth": 640,
+        "scrollHeight": 326,
+        "clientHeight": 326
+      }
+    ]
+  },
+  "desktop:activity": {
+    "status": 200,
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [],
+    "clippedCount": 2,
+    "clipped": [
+      {
+        "selector": "p.m_0.ff_sans",
+        "scrollWidth": 180,
+        "clientWidth": 180,
+        "scrollHeight": 67,
+        "clientHeight": 45
+      },
+      {
+        "selector": "p.m_0.ff_sans",
+        "scrollWidth": 180,
+        "clientWidth": 180,
+        "scrollHeight": 90,
+        "clientHeight": 45
+      }
+    ]
+  },
+  "desktop:tools": {
+    "status": 200,
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [],
+    "clippedCount": 0,
+    "clipped": []
+  },
+  "desktop:tools-color-palette": {
+    "status": 200,
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [],
+    "clippedCount": 0,
+    "clipped": []
+  },
+  "desktop:keyboard": {
+    "status": 200,
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [],
+    "clippedCount": 0,
+    "clipped": []
+  },
+  "desktop:projects-dotfiles": {
+    "status": 200,
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [],
+    "clippedCount": 0,
+    "clipped": []
+  },
+  "desktop:contact": {
+    "status": 200,
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [],
+    "clippedCount": 0,
+    "clipped": []
+  },
+  "desktop:links": {
+    "status": 200,
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [],
+    "clippedCount": 0,
+    "clipped": []
+  },
+  "desktop:commission": {
+    "status": 200,
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [],
+    "clippedCount": 0,
+    "clipped": []
+  },
+  "desktop:design-system": {
+    "status": 200,
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [],
+    "clippedCount": 0,
+    "clipped": []
+  },
+  "mobile:index": {
+    "status": 200,
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [
+      {
+        "selector": "img.pos_absolute.left_0",
+        "overRight": 274,
+        "overLeft": 0
+      }
+    ],
+    "clippedCount": 8,
+    "clipped": [
+      {
+        "selector": "span.sr_true",
+        "scrollWidth": 92,
+        "clientWidth": 1,
+        "scrollHeight": 24,
+        "clientHeight": 1
+      },
+      {
+        "selector": "p.m_0.ff_sans",
+        "scrollWidth": 358,
+        "clientWidth": 358,
+        "scrollHeight": 77,
+        "clientHeight": 51
+      },
+      {
+        "selector": "p.m_0.ff_sans",
+        "scrollWidth": 358,
+        "clientWidth": 358,
+        "scrollHeight": 77,
+        "clientHeight": 51
+      },
+      {
+        "selector": "p.m_0.ff_sans",
+        "scrollWidth": 358,
+        "clientWidth": 358,
+        "scrollHeight": 77,
+        "clientHeight": 51
+      },
+      {
+        "selector": "h2.sr_true",
+        "scrollWidth": 75,
+        "clientWidth": 1,
+        "scrollHeight": 24,
+        "clientHeight": 1
+      },
+      {
+        "selector": "span.lc_2.mbs_1",
+        "scrollWidth": 139,
+        "clientWidth": 139,
+        "scrollHeight": 147,
+        "clientHeight": 42
+      },
+      {
+        "selector": "span.lc_2.mbs_1",
+        "scrollWidth": 315,
+        "clientWidth": 315,
+        "scrollHeight": 63,
+        "clientHeight": 42
+      },
+      {
+        "selector": "div.pos_relative.w_100%",
+        "scrollWidth": 576,
+        "clientWidth": 96,
+        "scrollHeight": 104,
+        "clientHeight": 104
+      }
+    ]
+  },
+  "mobile:about": {
+    "status": 200,
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [
+      {
+        "selector": "li.flex-sh_0",
+        "overRight": 85,
+        "overLeft": 0
+      },
+      {
+        "selector": "a.ff_mono.fs_sm",
+        "overRight": 85,
+        "overLeft": 0
+      },
+      {
+        "selector": "span",
+        "overRight": 39,
+        "overLeft": 0
+      },
+      {
+        "selector": "li.flex-sh_0",
+        "overRight": 176,
+        "overLeft": 0
+      },
+      {
+        "selector": "a.ff_mono.fs_sm",
+        "overRight": 176,
+        "overLeft": 0
+      },
+      {
+        "selector": "span",
+        "overRight": 123,
+        "overLeft": 0
+      },
+      {
+        "selector": "li.flex-sh_0",
+        "overRight": 260,
+        "overLeft": 0
+      },
+      {
+        "selector": "a.ff_mono.fs_sm",
+        "overRight": 260,
+        "overLeft": 0
+      },
+      {
+        "selector": "span",
+        "overRight": 214,
+        "overLeft": 0
+      },
+      {
+        "selector": "img.pos_absolute.left_0",
+        "overRight": 274,
+        "overLeft": 0
+      }
+    ],
+    "clippedCount": 2,
+    "clipped": [
+      {
+        "selector": "section.ov-x_auto.ovs-bx_contain",
+        "scrollWidth": 634,
+        "clientWidth": 358,
+        "scrollHeight": 24,
+        "clientHeight": 24
+      },
+      {
+        "selector": "div.pos_relative.w_100%",
+        "scrollWidth": 576,
+        "clientWidth": 96,
+        "scrollHeight": 104,
+        "clientHeight": 104
+      }
+    ]
+  },
+  "mobile:now": {
+    "status": 200,
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [],
+    "clippedCount": 0,
+    "clipped": []
+  },
+  "mobile:portfolio": {
+    "status": 200,
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [],
+    "clippedCount": 25,
+    "clipped": [
+      {
+        "selector": "span.sr_true",
+        "scrollWidth": 214,
+        "clientWidth": 1,
+        "scrollHeight": 24,
+        "clientHeight": 1
+      },
+      {
+        "selector": "span.sr_true",
+        "scrollWidth": 76,
+        "clientWidth": 1,
+        "scrollHeight": 24,
+        "clientHeight": 1
+      },
+      {
+        "selector": "span.sr_true",
+        "scrollWidth": 104,
+        "clientWidth": 1,
+        "scrollHeight": 24,
+        "clientHeight": 1
+      },
+      {
+        "selector": "span.sr_true",
+        "scrollWidth": 180,
+        "clientWidth": 1,
+        "scrollHeight": 24,
+        "clientHeight": 1
+      },
+      {
+        "selector": "p.m_0.ff_sans",
+        "scrollWidth": 358,
+        "clientWidth": 358,
+        "scrollHeight": 77,
+        "clientHeight": 51
+      },
+      {
+        "selector": "p.m_0.ff_sans",
+        "scrollWidth": 358,
+        "clientWidth": 358,
+        "scrollHeight": 77,
+        "clientHeight": 51
+      },
+      {
+        "selector": "p.m_0.ff_sans",
+        "scrollWidth": 358,
+        "clientWidth": 358,
+        "scrollHeight": 77,
+        "clientHeight": 51
+      },
+      {
+        "selector": "p.m_0.ff_sans",
+        "scrollWidth": 358,
+        "clientWidth": 358,
+        "scrollHeight": 102,
+        "clientHeight": 51
+      },
+      {
+        "selector": "p.m_0.ff_sans",
+        "scrollWidth": 358,
+        "clientWidth": 358,
+        "scrollHeight": 77,
+        "clientHeight": 51
+      },
+      {
+        "selector": "p.m_0.ff_sans",
+        "scrollWidth": 358,
+        "clientWidth": 358,
+        "scrollHeight": 67,
+        "clientHeight": 45
+      },
+      {
+        "selector": "p.m_0.ff_sans",
+        "scrollWidth": 358,
+        "clientWidth": 358,
+        "scrollHeight": 67,
+        "clientHeight": 45
+      },
+      {
+        "selector": "p.m_0.ff_sans",
+        "scrollWidth": 358,
+        "clientWidth": 358,
+        "scrollHeight": 67,
+        "clientHeight": 45
+      },
+      {
+        "selector": "p.m_0.ff_sans",
+        "scrollWidth": 358,
+        "clientWidth": 358,
+        "scrollHeight": 67,
+        "clientHeight": 45
+      },
+      {
+        "selector": "p.m_0.ff_sans",
+        "scrollWidth": 358,
+        "clientWidth": 358,
+        "scrollHeight": 67,
+        "clientHeight": 45
+      },
+      {
+        "selector": "p.m_0.ff_sans",
+        "scrollWidth": 358,
+        "clientWidth": 358,
+        "scrollHeight": 67,
+        "clientHeight": 45
+      },
+      {
+        "selector": "p.m_0.ff_sans",
+        "scrollWidth": 358,
+        "clientWidth": 358,
+        "scrollHeight": 67,
+        "clientHeight": 45
+      },
+      {
+        "selector": "p.m_0.ff_sans",
+        "scrollWidth": 358,
+        "clientWidth": 358,
+        "scrollHeight": 90,
+        "clientHeight": 45
+      },
+      {
+        "selector": "p.m_0.ff_sans",
+        "scrollWidth": 358,
+        "clientWidth": 358,
+        "scrollHeight": 112,
+        "clientHeight": 45
+      },
+      {
+        "selector": "p.m_0.ff_sans",
+        "scrollWidth": 358,
+        "clientWidth": 358,
+        "scrollHeight": 67,
+        "clientHeight": 45
+      },
+      {
+        "selector": "p.m_0.ff_sans",
+        "scrollWidth": 358,
+        "clientWidth": 358,
+        "scrollHeight": 67,
+        "clientHeight": 45
+      },
+      {
+        "selector": "p.m_0.ff_sans",
+        "scrollWidth": 358,
+        "clientWidth": 358,
+        "scrollHeight": 67,
+        "clientHeight": 45
+      },
+      {
+        "selector": "p.m_0.ff_sans",
+        "scrollWidth": 358,
+        "clientWidth": 358,
+        "scrollHeight": 67,
+        "clientHeight": 45
+      },
+      {
+        "selector": "p.m_0.ff_sans",
+        "scrollWidth": 358,
+        "clientWidth": 358,
+        "scrollHeight": 67,
+        "clientHeight": 45
+      },
+      {
+        "selector": "p.m_0.ff_sans",
+        "scrollWidth": 358,
+        "clientWidth": 358,
+        "scrollHeight": 67,
+        "clientHeight": 45
+      },
+      {
+        "selector": "p.m_0.ff_sans",
+        "scrollWidth": 358,
+        "clientWidth": 358,
+        "scrollHeight": 67,
+        "clientHeight": 45
+      }
+    ]
+  },
+  "mobile:portfolio-my-web-2026": {
+    "status": 200,
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [],
+    "clippedCount": 0,
+    "clipped": []
+  },
+  "mobile:stack": {
+    "status": 200,
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [
+      {
+        "selector": "li.flex-sh_0",
+        "overRight": 134,
+        "overLeft": 0
+      },
+      {
+        "selector": "a.ff_mono.fs_sm",
+        "overRight": 134,
+        "overLeft": 0
+      },
+      {
+        "selector": "li.flex-sh_0",
+        "overRight": 295,
+        "overLeft": 0
+      },
+      {
+        "selector": "a.ff_mono.fs_sm",
+        "overRight": 295,
+        "overLeft": 0
+      },
+      {
+        "selector": "span",
+        "overRight": 172,
+        "overLeft": 0
+      },
+      {
+        "selector": "li.flex-sh_0",
+        "overRight": 473,
+        "overLeft": 0
+      },
+      {
+        "selector": "a.ff_mono.fs_sm",
+        "overRight": 473,
+        "overLeft": 0
+      },
+      {
+        "selector": "span",
+        "overRight": 333,
+        "overLeft": 0
+      },
+      {
+        "selector": "li.flex-sh_0",
+        "overRight": 683,
+        "overLeft": 0
+      },
+      {
+        "selector": "a.ff_mono.fs_sm",
+        "overRight": 683,
+        "overLeft": 0
+      },
+      {
+        "selector": "span",
+        "overRight": 511,
+        "overLeft": 0
+      },
+      {
+        "selector": "li.flex-sh_0",
+        "overRight": 928,
+        "overLeft": 0
+      },
+      {
+        "selector": "a.ff_mono.fs_sm",
+        "overRight": 928,
+        "overLeft": 0
+      },
+      {
+        "selector": "span",
+        "overRight": 721,
+        "overLeft": 0
+      },
+      {
+        "selector": "li.flex-sh_0",
+        "overRight": 1047,
+        "overLeft": 0
+      },
+      {
+        "selector": "a.ff_mono.fs_sm",
+        "overRight": 1047,
+        "overLeft": 0
+      },
+      {
+        "selector": "span",
+        "overRight": 966,
+        "overLeft": 0
+      },
+      {
+        "selector": "pre.m_0.ff_mono",
+        "overRight": 1400,
+        "overLeft": 0
+      },
+      {
+        "selector": "code",
+        "overRight": 1400,
+        "overLeft": 0
+      },
+      {
+        "selector": "pre.m_0.ff_mono",
+        "overRight": 337,
+        "overLeft": 0
+      },
+      {
+        "selector": "code",
+        "overRight": 336,
+        "overLeft": 0
+      },
+      {
+        "selector": "pre.m_0.ff_mono",
+        "overRight": 1398,
+        "overLeft": 0
+      },
+      {
+        "selector": "code",
+        "overRight": 1398,
+        "overLeft": 0
+      },
+      {
+        "selector": "pre.m_0.ff_mono",
+        "overRight": 335,
+        "overLeft": 0
+      },
+      {
+        "selector": "code",
+        "overRight": 334,
+        "overLeft": 0
+      }
+    ],
+    "clippedCount": 6,
+    "clipped": [
+      {
+        "selector": "section.ov-x_auto.ovs-bx_contain",
+        "scrollWidth": 1421,
+        "clientWidth": 358,
+        "scrollHeight": 24,
+        "clientHeight": 24
+      },
+      {
+        "selector": "section.ov-x_auto.ovs-bx_contain",
+        "scrollWidth": 344,
+        "clientWidth": 316,
+        "scrollHeight": 683,
+        "clientHeight": 683
+      },
+      {
+        "selector": "section.ov-x_auto.ovs-bx_contain",
+        "scrollWidth": 1767,
+        "clientWidth": 316,
+        "scrollHeight": 116,
+        "clientHeight": 116
+      },
+      {
+        "selector": "section.ov-x_auto.ovs-bx_contain",
+        "scrollWidth": 700,
+        "clientWidth": 316,
+        "scrollHeight": 326,
+        "clientHeight": 326
+      },
+      {
+        "selector": "section.ov-x_auto.ovs-bx_contain",
+        "scrollWidth": 1767,
+        "clientWidth": 316,
+        "scrollHeight": 74,
+        "clientHeight": 74
+      },
+      {
+        "selector": "section.ov-x_auto.ovs-bx_contain",
+        "scrollWidth": 700,
+        "clientWidth": 316,
+        "scrollHeight": 326,
+        "clientHeight": 326
+      }
+    ]
+  },
+  "mobile:activity": {
+    "status": 200,
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [
+      {
+        "selector": "div.pbe_4",
+        "overRight": 115,
+        "overLeft": 0
+      },
+      {
+        "selector": "div",
+        "overRight": 9,
+        "overLeft": 0
+      },
+      {
+        "selector": "div",
+        "overRight": 9,
+        "overLeft": 0
+      },
+      {
+        "selector": "ul.m_0.p_0",
+        "overRight": 9,
+        "overLeft": 0
+      },
+      {
+        "selector": "li.py_4.bd-b-w_1px",
+        "overRight": 4,
+        "overLeft": 0
+      },
+      {
+        "selector": "div.d_grid.grid-tc_repeat(12,_minmax(0,_1fr))",
+        "overRight": 3,
+        "overLeft": 0
+      },
+      {
+        "selector": "div.min-w_0.grid-c_var(--gi-col,_span_12)",
+        "overRight": 1,
+        "overLeft": 0
+      },
+      {
+        "selector": "div.min-w_0.grid-c_var(--gi-col,_span_12)",
+        "overRight": 3,
+        "overLeft": 0
+      },
+      {
+        "selector": "a.d_block.focusVisible:ring_2px_solid_{colors.border.focus}",
+        "overRight": 3,
+        "overLeft": 0
+      },
+      {
+        "selector": "img.d_block.w_100%",
+        "overRight": 3,
+        "overLeft": 0
+      },
+      {
+        "selector": "div.min-w_0.grid-c_var(--gi-col,_span_12)",
+        "overRight": 3,
+        "overLeft": 0
+      },
+      {
+        "selector": "div.min-w_0.grid-c_var(--gi-col,_span_12)",
+        "overRight": 3,
+        "overLeft": 0
+      },
+      {
+        "selector": "li.py_4.bd-b-w_1px",
+        "overRight": 6,
+        "overLeft": 0
+      },
+      {
+        "selector": "div.d_grid.grid-tc_repeat(12,_minmax(0,_1fr))",
+        "overRight": 6,
+        "overLeft": 0
+      },
+      {
+        "selector": "div.min-w_0.grid-c_var(--gi-col,_span_12)",
+        "overRight": 4,
+        "overLeft": 0
+      },
+      {
+        "selector": "div.min-w_0.grid-c_var(--gi-col,_span_12)",
+        "overRight": 6,
+        "overLeft": 0
+      },
+      {
+        "selector": "a.d_block.focusVisible:ring_2px_solid_{colors.border.focus}",
+        "overRight": 6,
+        "overLeft": 0
+      },
+      {
+        "selector": "img.d_block.w_100%",
+        "overRight": 6,
+        "overLeft": 0
+      },
+      {
+        "selector": "div.min-w_0.grid-c_var(--gi-col,_span_12)",
+        "overRight": 6,
+        "overLeft": 0
+      },
+      {
+        "selector": "div.min-w_0.grid-c_var(--gi-col,_span_12)",
+        "overRight": 6,
+        "overLeft": 0
+      },
+      {
+        "selector": "li.py_4.bd-b-w_1px",
+        "overRight": 9,
+        "overLeft": 0
+      },
+      {
+        "selector": "div.d_grid.grid-tc_repeat(12,_minmax(0,_1fr))",
+        "overRight": 9,
+        "overLeft": 0
+      },
+      {
+        "selector": "div.min-w_0.grid-c_var(--gi-col,_span_12)",
+        "overRight": 7,
+        "overLeft": 0
+      },
+      {
+        "selector": "div.min-w_0.grid-c_var(--gi-col,_span_12)",
+        "overRight": 8,
+        "overLeft": 0
+      },
+      {
+        "selector": "a.d_block.focusVisible:ring_2px_solid_{colors.border.focus}",
+        "overRight": 8,
+        "overLeft": 0
+      },
+      {
+        "selector": "img.d_block.w_100%",
+        "overRight": 8,
+        "overLeft": 0
+      },
+      {
+        "selector": "div.min-w_0.grid-c_var(--gi-col,_span_12)",
+        "overRight": 9,
+        "overLeft": 0
+      },
+      {
+        "selector": "div.min-w_0.grid-c_var(--gi-col,_span_12)",
+        "overRight": 9,
+        "overLeft": 0
+      },
+      {
+        "selector": "div",
+        "overRight": 78,
+        "overLeft": 0
+      },
+      {
+        "selector": "h3.d_flex.ai_baseline",
+        "overRight": 9,
+        "overLeft": 0
+      }
+    ],
+    "clippedCount": 3,
+    "clipped": [
+      {
+        "selector": "p.m_0.ff_sans",
+        "scrollWidth": 151,
+        "clientWidth": 151,
+        "scrollHeight": 67,
+        "clientHeight": 45
+      },
+      {
+        "selector": "p.m_0.ff_sans",
+        "scrollWidth": 151,
+        "clientWidth": 151,
+        "scrollHeight": 90,
+        "clientHeight": 45
+      },
+      {
+        "selector": "p.m_0.ff_sans",
+        "scrollWidth": 151,
+        "clientWidth": 151,
+        "scrollHeight": 134,
+        "clientHeight": 45
+      }
+    ]
+  },
+  "mobile:tools": {
+    "status": 200,
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [],
+    "clippedCount": 0,
+    "clipped": []
+  },
+  "mobile:tools-color-palette": {
+    "status": 200,
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [],
+    "clippedCount": 0,
+    "clipped": []
+  },
+  "mobile:keyboard": {
+    "status": 200,
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [
+      {
+        "selector": "div.min-w_710px.d_flex",
+        "overRight": 359,
+        "overLeft": 0
+      },
+      {
+        "selector": "div.d_flex.jc_center",
+        "overRight": 357,
+        "overLeft": 0
+      },
+      {
+        "selector": "span.d_flex.flex-d_column",
+        "overRight": 23,
+        "overLeft": 0
+      },
+      {
+        "selector": "span.fs_xs.fw_600",
+        "overRight": 1,
+        "overLeft": 0
+      },
+      {
+        "selector": "span.fs_xs.lh_1.25",
+        "overRight": 1,
+        "overLeft": 0
+      },
+      {
+        "selector": "span.d_flex.flex-d_column",
+        "overRight": 69,
+        "overLeft": 0
+      },
+      {
+        "selector": "span.fs_xs.fw_600",
+        "overRight": 47,
+        "overLeft": 0
+      },
+      {
+        "selector": "span.fs_xs.lh_1.25",
+        "overRight": 47,
+        "overLeft": 0
+      },
+      {
+        "selector": "span.d_flex.flex-d_column",
+        "overRight": 115,
+        "overLeft": 0
+      },
+      {
+        "selector": "span.fs_xs.fw_600",
+        "overRight": 93,
+        "overLeft": 0
+      },
+      {
+        "selector": "span.fs_xs.lh_1.25",
+        "overRight": 93,
+        "overLeft": 0
+      },
+      {
+        "selector": "span.d_flex.flex-d_column",
+        "overRight": 161,
+        "overLeft": 0
+      },
+      {
+        "selector": "span.fs_xs.fw_600",
+        "overRight": 139,
+        "overLeft": 0
+      },
+      {
+        "selector": "span.fs_xs.lh_1.25",
+        "overRight": 139,
+        "overLeft": 0
+      },
+      {
+        "selector": "span.d_flex.flex-d_column",
+        "overRight": 207,
+        "overLeft": 0
+      },
+      {
+        "selector": "span.fs_xs.fw_600",
+        "overRight": 192,
+        "overLeft": 0
+      },
+      {
+        "selector": "span.fs_xs.lh_1.25",
+        "overRight": 192,
+        "overLeft": 0
+      },
+      {
+        "selector": "span.d_flex.flex-d_column",
+        "overRight": 253,
+        "overLeft": 0
+      },
+      {
+        "selector": "span.fs_xs.fw_600",
+        "overRight": 238,
+        "overLeft": 0
+      },
+      {
+        "selector": "span.fs_xs.lh_1.25",
+        "overRight": 238,
+        "overLeft": 0
+      },
+      {
+        "selector": "span.d_flex.flex-d_column",
+        "overRight": 299,
+        "overLeft": 0
+      },
+      {
+        "selector": "span.fs_xs.fw_600",
+        "overRight": 284,
+        "overLeft": 0
+      },
+      {
+        "selector": "span.fs_xs.lh_1.25",
+        "overRight": 284,
+        "overLeft": 0
+      },
+      {
+        "selector": "div.d_flex.jc_center",
+        "overRight": 357,
+        "overLeft": 0
+      },
+      {
+        "selector": "span.d_flex.flex-d_column",
+        "overRight": 25,
+        "overLeft": 0
+      },
+      {
+        "selector": "span.d_flex.flex-d_column",
+        "overRight": 71,
+        "overLeft": 0
+      },
+      {
+        "selector": "span.fs_xs.fw_600",
+        "overRight": 43,
+        "overLeft": 0
+      },
+      {
+        "selector": "span.fs_xs.lh_1.25",
+        "overRight": 43,
+        "overLeft": 0
+      },
+      {
+        "selector": "span.d_flex.flex-d_column",
+        "overRight": 117,
+        "overLeft": 0
+      },
+      {
+        "selector": "span.fs_xs.fw_600",
+        "overRight": 89,
+        "overLeft": 0
+      }
+    ],
+    "clippedCount": 1,
+    "clipped": [
+      {
+        "selector": "section.ov-x_auto.ovs-bx_contain",
+        "scrollWidth": 710,
+        "clientWidth": 316,
+        "scrollHeight": 351,
+        "clientHeight": 351
+      }
+    ]
+  },
+  "mobile:projects-dotfiles": {
+    "status": 200,
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [
+      {
+        "selector": "g",
+        "overRight": 459,
+        "overLeft": 553
+      },
+      {
+        "selector": "path",
+        "overRight": 183,
+        "overLeft": 553
+      },
+      {
+        "selector": "path",
+        "overRight": 8,
+        "overLeft": 417
+      },
+      {
+        "selector": "path",
+        "overRight": 0,
+        "overLeft": 258
+      },
+      {
+        "selector": "path",
+        "overRight": 0,
+        "overLeft": 83
+      },
+      {
+        "selector": "path",
+        "overRight": 441,
+        "overLeft": 0
+      },
+      {
+        "selector": "path",
+        "overRight": 459,
+        "overLeft": 0
+      },
+      {
+        "selector": "path",
+        "overRight": 0,
+        "overLeft": 530
+      }
+    ],
+    "clippedCount": 0,
+    "clipped": []
+  },
+  "mobile:contact": {
+    "status": 200,
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [],
+    "clippedCount": 0,
+    "clipped": []
+  },
+  "mobile:links": {
+    "status": 200,
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [],
+    "clippedCount": 0,
+    "clipped": []
+  },
+  "mobile:commission": {
+    "status": 200,
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [],
+    "clippedCount": 0,
+    "clipped": []
+  },
+  "mobile:design-system": {
+    "status": 200,
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [
+      {
+        "selector": "table.w_100%.bd-cl_collapse",
+        "overRight": 125,
+        "overLeft": 0
+      },
+      {
+        "selector": "caption.caption-side_top.ta_start",
+        "overRight": 125,
+        "overLeft": 0
+      },
+      {
+        "selector": "thead",
+        "overRight": 125,
+        "overLeft": 0
+      },
+      {
+        "selector": "tr",
+        "overRight": 125,
+        "overLeft": 0
+      },
+      {
+        "selector": "th.ta_start.va_bottom",
+        "overRight": 125,
+        "overLeft": 0
+      },
+      {
+        "selector": "tbody",
+        "overRight": 125,
+        "overLeft": 0
+      },
+      {
+        "selector": "tr",
+        "overRight": 125,
+        "overLeft": 0
+      },
+      {
+        "selector": "td.ta_start.va_top",
+        "overRight": 125,
+        "overLeft": 0
+      },
+      {
+        "selector": "tr",
+        "overRight": 125,
+        "overLeft": 0
+      },
+      {
+        "selector": "td.ta_start.va_top",
+        "overRight": 125,
+        "overLeft": 0
+      },
+      {
+        "selector": "tr",
+        "overRight": 125,
+        "overLeft": 0
+      },
+      {
+        "selector": "td.ta_start.va_top",
+        "overRight": 125,
+        "overLeft": 0
+      },
+      {
+        "selector": "tr",
+        "overRight": 125,
+        "overLeft": 0
+      },
+      {
+        "selector": "td.ta_start.va_top",
+        "overRight": 125,
+        "overLeft": 0
+      },
+      {
+        "selector": "pre.m_0.ff_mono",
+        "overRight": 176,
+        "overLeft": 0
+      },
+      {
+        "selector": "code",
+        "overRight": 176,
+        "overLeft": 0
+      },
+      {
+        "selector": "table.w_100%.bd-cl_collapse",
+        "overRight": 52,
+        "overLeft": 0
+      },
+      {
+        "selector": "caption.caption-side_top.ta_start",
+        "overRight": 52,
+        "overLeft": 0
+      },
+      {
+        "selector": "thead",
+        "overRight": 52,
+        "overLeft": 0
+      },
+      {
+        "selector": "tr",
+        "overRight": 52,
+        "overLeft": 0
+      },
+      {
+        "selector": "th.ta_start.va_bottom",
+        "overRight": 52,
+        "overLeft": 0
+      },
+      {
+        "selector": "tbody",
+        "overRight": 52,
+        "overLeft": 0
+      },
+      {
+        "selector": "tr",
+        "overRight": 52,
+        "overLeft": 0
+      },
+      {
+        "selector": "td.ta_start.va_top",
+        "overRight": 52,
+        "overLeft": 0
+      },
+      {
+        "selector": "pre.m_0.ff_mono",
+        "overRight": 176,
+        "overLeft": 0
+      },
+      {
+        "selector": "code",
+        "overRight": 176,
+        "overLeft": 0
+      },
+      {
+        "selector": "table.w_100%.bd-cl_collapse",
+        "overRight": 52,
+        "overLeft": 0
+      },
+      {
+        "selector": "caption.caption-side_top.ta_start",
+        "overRight": 52,
+        "overLeft": 0
+      },
+      {
+        "selector": "thead",
+        "overRight": 52,
+        "overLeft": 0
+      },
+      {
+        "selector": "tr",
+        "overRight": 52,
+        "overLeft": 0
+      }
+    ],
+    "clippedCount": 8,
+    "clipped": [
+      {
+        "selector": "section.ov-x_auto.ovs-bx_contain",
+        "scrollWidth": 499,
+        "clientWidth": 358,
+        "scrollHeight": 385,
+        "clientHeight": 385
+      },
+      {
+        "selector": "section.ov-x_auto.ovs-bx_contain",
+        "scrollWidth": 566,
+        "clientWidth": 358,
+        "scrollHeight": 137,
+        "clientHeight": 137
+      },
+      {
+        "selector": "section.ov-x_auto.ovs-bx_contain",
+        "scrollWidth": 426,
+        "clientWidth": 358,
+        "scrollHeight": 120,
+        "clientHeight": 120
+      },
+      {
+        "selector": "section.ov-x_auto.ovs-bx_contain",
+        "scrollWidth": 566,
+        "clientWidth": 358,
+        "scrollHeight": 137,
+        "clientHeight": 137
+      },
+      {
+        "selector": "section.ov-x_auto.ovs-bx_contain",
+        "scrollWidth": 426,
+        "clientWidth": 358,
+        "scrollHeight": 120,
+        "clientHeight": 120
+      },
+      {
+        "selector": "section.ov-x_auto.ovs-bx_contain",
+        "scrollWidth": 566,
+        "clientWidth": 358,
+        "scrollHeight": 137,
+        "clientHeight": 137
+      },
+      {
+        "selector": "section.ov-x_auto.ovs-bx_contain",
+        "scrollWidth": 491,
+        "clientWidth": 358,
+        "scrollHeight": 353,
+        "clientHeight": 353
+      },
+      {
+        "selector": "section.ov-x_auto.ovs-bx_contain",
+        "scrollWidth": 489,
+        "clientWidth": 358,
+        "scrollHeight": 122,
+        "clientHeight": 122
+      }
+    ]
+  }
+}

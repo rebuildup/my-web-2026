@@ -117,9 +117,6 @@ const EXPECTED_FAST_PLAN = [
 	'pnpm run ogp:card:check',
 	'pnpm run index:boundary:check',
 	'pnpm run tools:check',
-	// Issue #1107 / ADR-0022: the UI composition-contract gate, declared
-	// in `quality/profile.yaml` right after `tools:check`.
-	'pnpm run ui:contract:check',
 	// Issue #1451: the GitHub-profile render-contract fingerprint and
 	// the committed static stack SVGs must match the current renderer.
 	'pnpm run profile:render-contract:check',

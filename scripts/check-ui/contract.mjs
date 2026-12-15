@@ -91,6 +91,42 @@ function literalValue(init) {
 	return null;
 }
 
+function isSectionScale(names, values) {
+	const position = values.get(C1_SCALE.positionProperty);
+	if (position && C1_SCALE.positionExclusions.includes(position)) return false;
+
+	const blockPadding = C1_SCALE.blockPaddingProperties.some((name) => names.has(name));
+	const fullWidth = C1_SCALE.fullWidthValues.includes(values.get(C1_SCALE.fullWidthProperty));
+	if (fullWidth && blockPadding) return true;
+
+	const hasSurface = [...names].some((name) => C1_SURFACE.has(name));
+	const hasBandEdge = C1_SCALE.bandEdgeProperties.some((name) => names.has(name));
+	const hasBandDepth = C1_SCALE.blockPaddingProperties.some((name) => {
+		const value = values.get(name);
+		if (!value) return false;
+		const token = /^(\d+(?:\.\d+)?)$/.exec(value);
+		if (token && Number(token[1]) >= C1_SCALE.minimumBandPaddingToken) return true;
+		const rem = /^(\d+(?:\.\d+)?)rem$/.exec(value);
+		return rem && Number(rem[1]) >= C1_SCALE.minimumBandPaddingRem;
+	});
+	if (hasSurface && hasBandEdge && hasBandDepth) return true;
+
+	return C1_SCALE.heightProperties.some((name) => {
+		const value = values.get(name);
+		if (!value) return false;
+		if (C1_SCALE.viewportHeightValues.includes(value)) return true;
+
+		const rem = /^(\d+(?:\.\d+)?)rem$/.exec(value);
+		if (rem && Number(rem[1]) >= C1_SCALE.minimumHeightRem) return true;
+
+		const px = /^(\d+(?:\.\d+)?)px$/.exec(value);
+		if (px && Number(px[1]) >= C1_SCALE.minimumHeightPx) return true;
+
+		const token = /^(\d+(?:\.\d+)?)$/.exec(value);
+		return token && Number(token[1]) >= C1_SCALE.minimumHeightToken;
+	});
+}
+
 function jsxTagName(node) {
 	const n = node.tagName;
 	return ts['isIdentifier'](n) ? n.text : null;
@@ -136,11 +172,9 @@ const C1 = contract.clauses['C-1'];
 const C1_BLOCK_PAD = new Set(C1.detection.styleProperties);
 const C1_SURFACE = new Set(['backgroundColor', 'background', 'backgroundImage']);
 const C1_RULES = C1.detection.valueRules;
+const C1_SCALE = C1.detection.sectionScaleHeuristic;
 
 const C3_PROPS = new Set(contract.clauses['C-3'].detection.styleProperties);
-const C3_PAD =
-	/^(paddingBlock|paddingBlockStart|paddingBlockEnd|marginBlock|marginBlockStart|marginBlockEnd|minHeight|height)$/;
-
 const C4_PROPS = new Set(contract.clauses['C-4'].styleProperties);
 
 const C5 = contract.clauses['C-5'].detection.jsxPatterns;
@@ -182,8 +216,6 @@ function normalizeObject(node) {
 function checkObjectLiteral(node, file, sf, inCssCall) {
 	const names = new Set();
 	const values = new Map();
-	let hasSurface = false;
-	let hasBlockPad = false;
 	for (const prop of node.properties) {
 		if (!ts.isPropertyAssignment(prop)) continue;
 		const name = propName(prop.name);
@@ -191,9 +223,8 @@ function checkObjectLiteral(node, file, sf, inCssCall) {
 		names.add(name);
 		const v = literalValue(prop.initializer);
 		if (v !== null) values.set(name, v);
-		if (C1_SURFACE.has(name)) hasSurface = true;
-		if (C1_BLOCK_PAD.has(name) || C3_PAD.test(name)) hasBlockPad = true;
 	}
+	const sectionScale = isSectionScale(names, values);
 
 	// C-2: color-valued properties with forbidden values
 	for (const name of names) {
@@ -208,14 +239,17 @@ function checkObjectLiteral(node, file, sf, inCssCall) {
 
 	// C-1 value rules (bg.canvas paint, section separators)
 	for (const rule of C1_RULES) {
+		if (!sectionScale) continue;
 		const prop = rule.property;
 		if (!names.has(prop)) continue;
 		if (rule.values && !(values.get(prop) && rule.values.includes(values.get(prop)))) continue;
 		add('C-1', file, sf, node, `${prop}${values.has(prop) ? `: ${values.get(prop)}` : ''}`);
 	}
 
-	// C-1 block padding only counts on a surface-bearing object (section-scale heuristic)
-	if (hasSurface) {
+	// C-1 rhythm only belongs to PageSection when the object carries
+	// measurable section-scale geometry, never merely because a small card
+	// or sticky marker has both a surface and block spacing.
+	if (sectionScale && [...names].some((name) => C1_SURFACE.has(name))) {
 		for (const name of names) {
 			if (C1_BLOCK_PAD.has(name)) {
 				add('C-1', file, sf, node, `${name} on surface object`);
@@ -223,9 +257,10 @@ function checkObjectLiteral(node, file, sf, inCssCall) {
 		}
 	}
 
-	// C-3: section-scale band (surface + block padding/min-height)
+	// C-3: a band must have section-scale geometry; compact surfaces are not
+	// section-tone decisions.
 	const hasC3Surface = [...names].some((n) => C3_PROPS.has(n));
-	if (hasC3Surface && hasBlockPad) {
+	if (hasC3Surface && sectionScale) {
 		add('C-3', file, sf, node, 'surface + block padding/min-height outside PageSection');
 	}
 

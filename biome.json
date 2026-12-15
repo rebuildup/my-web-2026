@@ -22,10 +22,14 @@
 			"skills",
 			"external",
 			"docs/verification/content",
+			"docs/visual/proposals/field-notes/audits",
+			"img/proposals/field-notes/manifests",
+			"img/proposals/field-notes/video-s15/manifest.json",
 			"docs/verification/github-profile/v11/proto-gen6-approved.mjs",
 			"src/keyboard/sources",
 			"src/vendor",
-			".guard"
+			".guard",
+			".mace"
 		]
 	},
 	"formatter": {

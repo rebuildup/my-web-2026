@@ -29,6 +29,13 @@ export interface KeyboardDiagramProps {
 	readonly layer: KeyboardLayer;
 	readonly selectedIndex: number | null;
 	readonly onSelect: (index: number) => void;
+	/**
+	 * `poster` renders the same position grid without interactive keys —
+	 * the hero band shows the diagram large while selection stays an
+	 * instrument of the section below (Issue #1341: the diagram is the
+	 * page's protagonist, so the first view carries it).
+	 */
+	readonly poster?: boolean;
 }
 
 const scrollChromeStyle = css({
@@ -95,6 +102,29 @@ const actionStyle = css({
 	overflowWrap: 'anywhere',
 });
 
+/**
+ * The static (poster) key chrome: identical metrics and ink to
+ * `keyStyle`, minus every interactive affordance — no pointer cursor,
+ * no hover repaint, no focus ring, no pressed state. A hero diagram
+ * must not look clickable when its keys do nothing.
+ */
+const posterKeyStyle = css({
+	display: 'flex',
+	flexDirection: 'column',
+	alignItems: 'flex-start',
+	justifyContent: 'space-between',
+	minHeight: '13',
+	padding: '1.5',
+	borderRadius: 'sm',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.subtle',
+	backgroundColor: 'bg.canvas',
+	color: 'text.default',
+	textAlign: 'left',
+	fontFamily: 'sans',
+});
+
 const mutedActionStyle = css({
 	color: 'text.muted',
 });
@@ -122,6 +152,7 @@ export function KeyboardDiagram({
 	layer,
 	selectedIndex,
 	onSelect,
+	poster = false,
 }: KeyboardDiagramProps) {
 	const geometry = resolveGeometry(platform.id, platform.defsrc);
 	if (geometry === null) {
@@ -155,6 +186,26 @@ export function KeyboardDiagram({
 									const action = keys[columnIndex];
 									if (action === undefined) return null;
 									const selected = selectedIndex === keyIndex;
+									const keyBody = (
+										<>
+											<span className={capStyle}>{cap}</span>
+											<span className={cx(actionStyle, actionTone(action))}>
+												{actionLabel(action, platform.id)}
+											</span>
+										</>
+									);
+									if (poster) {
+										return (
+											<span
+												key={`key-${keyIndex}`}
+												data-keyboard-key={cap}
+												className={posterKeyStyle}
+												style={{ width: `${row.widths[columnIndex] * 42}px` }}
+											>
+												{keyBody}
+											</span>
+										);
+									}
 									return (
 										<button
 											key={`key-${keyIndex}`}
@@ -165,10 +216,7 @@ export function KeyboardDiagram({
 											className={keyStyle}
 											style={{ width: `${row.widths[columnIndex] * 42}px` }}
 										>
-											<span className={capStyle}>{cap}</span>
-											<span className={cx(actionStyle, actionTone(action))}>
-												{actionLabel(action, platform.id)}
-											</span>
+											{keyBody}
 										</button>
 									);
 								})}
@@ -177,17 +225,19 @@ export function KeyboardDiagram({
 					})}
 				</div>
 			</ScrollRegion>
-			<p
-				className={css({
-					display: { base: 'block', md: 'none' },
-					margin: '0',
-					marginBlockStart: '2',
-					fontSize: 'xs',
-					color: 'text.muted',
-				})}
-			>
-				横にスクロールできます。キーをタップすると詳細を表示します。
-			</p>
+			{poster ? null : (
+				<p
+					className={css({
+						display: { base: 'block', md: 'none' },
+						margin: '0',
+						marginBlockStart: '2',
+						fontSize: 'xs',
+						color: 'text.muted',
+					})}
+				>
+					横にスクロールできます。キーをタップすると詳細を表示します。
+				</p>
+			)}
 		</div>
 	);
 }

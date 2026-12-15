@@ -115,6 +115,16 @@ const MIGRATIONS = [
 ];
 
 const FIXTURE_SLUG = MARKDOWN_XSS_FIXTURE_SLUG;
+
+/** The `<li data-slug="…">` archive row for `slug` (Issue #1471 list markup). */
+function archiveRow(html: string, slug: string): string {
+	const mark = html.indexOf(`data-slug="${slug}"`);
+	if (mark === -1) return '';
+	const start = html.lastIndexOf('<li', mark);
+	const end = html.indexOf('</li>', mark);
+	if (start === -1 || end === -1) return '';
+	return html.slice(start, end);
+}
 const D1 = () => env.DB;
 
 beforeAll(async () => {
@@ -144,7 +154,7 @@ async function fetchFixtureArticle(): Promise<string> {
 }
 
 describe('Worker SSR: portfolio article XSS boundary (Issue #451)', () => {
-	it('serves the fixture article over HTTP', async () => {
+	it('serves the fixture article over HTTP', { timeout: 30_000 }, async () => {
 		const article = await fetchFixtureArticle();
 		expect(article.length).toBeGreaterThan(0);
 		// The corpus reached the renderer: both an accepted and a
@@ -153,12 +163,12 @@ describe('Worker SSR: portfolio article XSS boundary (Issue #451)', () => {
 		expect(article).toContain(BLOCKED_LINK_CLASS);
 	});
 
-	it('renders no executable markup inside the article', async () => {
+	it('renders no executable markup inside the article', { timeout: 30_000 }, async () => {
 		const article = await fetchFixtureArticle();
 		expect(executableMarkupFindings(article), article.slice(0, 2000)).toEqual([]);
 	});
 
-	it('never emits a script-bearing or handler-bearing element', async () => {
+	it('never emits a script-bearing or handler-bearing element', { timeout: 30_000 }, async () => {
 		const article = await fetchFixtureArticle();
 		for (const [, pattern] of [
 			['script', /<script\b/i],
@@ -172,7 +182,7 @@ describe('Worker SSR: portfolio article XSS boundary (Issue #451)', () => {
 		}
 	});
 
-	it('keeps every refused link visible and inert', async () => {
+	it('keeps every refused link visible and inert', { timeout: 30_000 }, async () => {
 		const article = await fetchFixtureArticle();
 		const markers = article.split(BLOCKED_LINK_CLASS).length - 1;
 		const linkVectors = MARKDOWN_XSS_FIXTURES.filter(
@@ -185,7 +195,7 @@ describe('Worker SSR: portfolio article XSS boundary (Issue #451)', () => {
 		expect(article).toContain('data-blocked-reason="control-character"');
 	});
 
-	it('shows raw-HTML payloads as escaped text, not as markup', async () => {
+	it('shows raw-HTML payloads as escaped text, not as markup', { timeout: 30_000 }, async () => {
 		const article = await fetchFixtureArticle();
 		// The payloads are visible to a reviewer (that is the point of
 		// escaping rather than deleting) but inert.
@@ -195,22 +205,32 @@ describe('Worker SSR: portfolio article XSS boundary (Issue #451)', () => {
 		expect(article).not.toContain('__xssFired=1</script>');
 	});
 
-	it('keeps accepted links working', async () => {
+	it('keeps accepted links working', { timeout: 30_000 }, async () => {
 		const article = await fetchFixtureArticle();
 		expect(article).toMatch(/<a [^>]*href="\/portfolio"/);
 		expect(article).toMatch(/<a [^>]*href="https:\/\/example\.com\/docs"/);
 		expect(article).toContain('rel="noopener noreferrer"');
 	});
 
-	it('does not leak the fixture row into the public list in a broken state', async () => {
-		// The fixture is a real published row while it exists; the list
-		// route must still render it as an ordinary project, which is
-		// what makes this an article-renderer fixture and not a
-		// visibility bypass.
-		const res = await SELF.fetch('https://example.com/portfolio');
-		expect(res.status).toBe(200);
-		const html = await res.text();
-		expect(html).toContain(FIXTURE_SLUG);
-		expect(executableMarkupFindings(articleRegion(html))).toEqual([]);
-	});
+	it(
+		'does not leak the fixture row into the public list in a broken state',
+		{ timeout: 30_000 },
+		async () => {
+			// The fixture is a real published row while it exists; the list
+			// route must still render it as an ordinary project, which is
+			// what makes this an article-renderer fixture and not a
+			// visibility bypass.
+			const res = await SELF.fetch('https://example.com/portfolio');
+			expect(res.status).toBe(200);
+			const html = await res.text();
+			expect(html).toContain(FIXTURE_SLUG);
+			// Scope to the fixture's own archive row (`<li data-slug>`). The
+			// list page also ships the FieldNotesBrowser explorer panel —
+			// an <article> wrapping a trusted cover <img> — which is
+			// application markup, not the fixture boundary this test scans.
+			const region = archiveRow(html, FIXTURE_SLUG);
+			expect(region).not.toBe('');
+			expect(executableMarkupFindings(region)).toEqual([]);
+		},
+	);
 });

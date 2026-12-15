@@ -63,7 +63,7 @@
 	"clauses": {
 		"C-1": {
 			"name": "section-surface-owner",
-			"summary": "Section-level rhythm, page background and section separators belong to PageSection alone.",
+			"summary": "Measurable section-scale rhythm, page background and separators belong to PageSection alone.",
 			"detection": {
 				"styleProperties": [
 					"paddingBlock",
@@ -81,6 +81,27 @@
 						"note": "a raw <section> outside editorial must be a PageSection or an allowlisted page-composition file"
 					}
 				],
+				"sectionScaleHeuristic": {
+					"fullWidthProperty": "width",
+					"fullWidthValues": ["100%", "full", "100vw", "100dvw"],
+					"blockPaddingProperties": [
+						"paddingBlock",
+						"paddingBlockStart",
+						"paddingBlockEnd",
+						"paddingTop",
+						"paddingBottom"
+					],
+					"bandEdgeProperties": ["borderBlockStartWidth", "borderBlockEndWidth"],
+					"minimumBandPaddingToken": 6,
+					"minimumBandPaddingRem": 1.5,
+					"heightProperties": ["minHeight", "height"],
+					"viewportHeightValues": ["100vh", "100dvh", "100svh", "100lvh"],
+					"minimumHeightRem": 16,
+					"minimumHeightPx": 256,
+					"minimumHeightToken": 64,
+					"positionProperty": "position",
+					"positionExclusions": ["absolute", "fixed", "sticky"]
+				},
 				"valueRules": [
 					{
 						"property": "background",
@@ -148,11 +169,11 @@
 		},
 		"C-3": {
 			"name": "section-tone-owner",
-			"summary": "Colored/shaded section bands are expressed only through PageSection tone.",
+			"summary": "Section-scale color bands are expressed through PageSection tone; compact surfaces remain component-level.",
 			"detection": {
 				"styleProperties": ["backgroundColor", "background", "backgroundImage"],
-				"sectionScaleHeuristic": "a style object containing both a band surface property AND (paddingBlock* OR minHeight OR width:'100%' with block padding) is section-scale and must use PageSection tone",
-				"panelPath": "smaller classified surfaces use Panel variant=\"field.*\"; arbitrary backgroundColor on a non-allowlisted element is a violation"
+				"sectionScaleHeuristic": "Uses C-1 detection.sectionScaleHeuristic; sticky, fixed, and absolute surfaces are excluded.",
+				"panelPath": "smaller classified surfaces use Panel variant=\"field.*\"; compact surfaces do not trigger the section-tone rule"
 			},
 			"rationale": "Color must carry section-level meaning (classification or emphasis), assigned by the composition contract — not invented per component. Decorative color is a review failure even when undetectable statically (layout-system.md §4.2)."
 		},
@@ -529,6 +550,22 @@
 			}
 		},
 		{
+			"path": "src/admin/credentials/keys.tsx",
+			"clauses": ["C-1"],
+			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
+			"signatures": {
+				"raw <section> element": 1
+			}
+		},
+		{
+			"path": "src/admin/credentials/stepUpPanel.tsx",
+			"clauses": ["C-1"],
+			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
+			"signatures": {
+				"raw <section> element": 1
+			}
+		},
+		{
 			"path": "src/admin/emoji/catalog.tsx",
 			"clauses": ["C-1"],
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
@@ -537,25 +574,11 @@
 			}
 		},
 		{
-			"path": "src/admin/media/images.tsx",
-			"clauses": ["C-1", "C-3"],
-			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
-			"signatures": {
-				"background: bg.accent": 1,
-				"paddingBlock on surface object": 1,
-				"raw <section> element": 1,
-				"surface + block padding/min-height outside PageSection": 1
-			}
-		},
-		{
 			"path": "src/admin/invites/accept-view.tsx",
-			"clauses": ["C-1", "C-3"],
+			"clauses": ["C-1"],
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
 			"signatures": {
-				"background: bg.accent": 1,
-				"paddingBlock on surface object": 1,
-				"raw <section> element": 1,
-				"surface + block padding/min-height outside PageSection": 1
+				"raw <section> element": 1
 			}
 		},
 		{
@@ -567,7 +590,7 @@
 			}
 		},
 		{
-			"path": "src/admin/credentials/keys.tsx",
+			"path": "src/admin/media/images.tsx",
 			"clauses": ["C-1"],
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
 			"signatures": {
@@ -575,14 +598,11 @@
 			}
 		},
 		{
-			"path": "src/admin/credentials/stepUpPanel.tsx",
-			"clauses": ["C-1", "C-3"],
-			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
+			"path": "src/contact/page.tsx",
+			"clauses": ["C-1"],
+			"reason": "PreSendChecks is a nested, visibly headed checklist group whose <section> supplies its accessible name; its divider spacing is attached-note styling, not a page-scale band.",
 			"signatures": {
-				"background: bg.surface": 2,
-				"paddingBlock on surface object": 2,
-				"raw <section> element": 1,
-				"surface + block padding/min-height outside PageSection": 2
+				"raw <section> element": 1
 			}
 		},
 		{
@@ -590,49 +610,16 @@
 			"clauses": ["C-1", "C-3"],
 			"reason": "justified: ad creatives keep a fixed light palette and self-contained chrome — they imitate ad-network units and must not inherit section tones (Issue #1117 review)",
 			"signatures": {
-				"borderBottom: 8px solid transparent": 2,
-				"borderTop: 8px solid transparent": 2,
-				"marginBlockStart on surface object": 7,
-				"paddingBlock on surface object": 3,
-				"surface + block padding/min-height outside PageSection": 19
-			}
-		},
-		{
-			"path": "src/home/now/CurrentProjects.tsx",
-			"clauses": ["C-1", "C-3"],
-			"reason": "justified: meta list uses a measured 7rem label rail + 1fr value track",
-			"signatures": {
-				"paddingBlock on surface object": 1,
+				"marginBlockStart on surface object": 1,
 				"surface + block padding/min-height outside PageSection": 1
 			}
 		},
 		{
 			"path": "src/home/reactions/widget.tsx",
-			"clauses": ["C-1", "C-3"],
+			"clauses": ["C-3"],
 			"reason": "justified: reaction picker is a self-contained overlay widget with its own surface contract, not page composition",
 			"signatures": {
-				"backgroundColor: bg.canvas": 3,
-				"surface + block padding/min-height outside PageSection": 4
-			}
-		},
-		{
-			"path": "src/keyboard/components/KeyboardDiagram.tsx",
-			"clauses": ["C-1", "C-3"],
-			"reason": "justified: diagram canvas surface and key caps are illustration chrome, not PageSection bands",
-			"signatures": {
-				"backgroundColor: bg.canvas": 1,
-				"paddingBlock on surface object": 1,
-				"surface + block padding/min-height outside PageSection": 3
-			}
-		},
-		{
-			"path": "src/keyboard/components/KeyboardPage.tsx",
-			"clauses": ["C-1", "C-3"],
-			"reason": "justified: diagram grid uses asymmetric minmax(0,1fr)+fixed-rail tracks, not a Grid preset",
-			"signatures": {
-				"backgroundColor: bg.canvas": 2,
-				"paddingBlock on surface object": 2,
-				"surface + block padding/min-height outside PageSection": 2
+				"surface + block padding/min-height outside PageSection": 1
 			}
 		},
 		{
@@ -640,19 +627,7 @@
 			"clauses": ["C-1"],
 			"reason": "justified: non-route publication-rights review document (rendered in Storybook and the license gate report only — no route imports it, verified Issue #497); its <section> elements are per-record document subsections and its grid/list are the review table layout, not page composition",
 			"signatures": {
-				"background: bg.canvas": 1,
-				"background: bg.subtle": 1,
 				"raw <section> element": 4
-			}
-		},
-		{
-			"path": "src/personal/engagement/Page.tsx",
-			"clauses": ["C-1", "C-3"],
-			"reason": "justified: Issue #709 personal-document preview — Storybook demo surface with no route importer (verified by import scan); boxed rows are the document specimen, not page composition",
-			"signatures": {
-				"backgroundColor: bg.canvas": 1,
-				"paddingBlock on surface object": 2,
-				"surface + block padding/min-height outside PageSection": 4
 			}
 		},
 		{
@@ -665,72 +640,18 @@
 		},
 		{
 			"path": "src/personal/melting-face/Page.tsx",
-			"clauses": ["C-1", "C-3"],
+			"clauses": ["C-1"],
 			"reason": "justified: Issue #709 personal-document preview — Storybook demo surface with no route importer (verified by import scan); specimen document layout, not page composition",
 			"signatures": {
-				"paddingBlock on surface object": 1,
-				"raw <section> element": 1,
-				"surface + block padding/min-height outside PageSection": 1
-			}
-		},
-		{
-			"path": "src/portfolio/components/lists/Media.tsx",
-			"clauses": ["C-3"],
-			"reason": "justified: bg.subtle is the media well fill behind figures, not a Panel surface",
-			"signatures": {
-				"surface + block padding/min-height outside PageSection": 1
+				"raw <section> element": 1
 			}
 		},
 		{
 			"path": "src/projects/DotfilesIntroductionPage.tsx",
-			"clauses": ["C-1", "C-3"],
+			"clauses": ["C-1"],
 			"reason": "justified: provenance <dl> uses asymmetric 3fr/9fr label/value tracks, not a Grid preset",
 			"signatures": {
-				"paddingBlock on surface object": 2,
-				"raw <section> element": 1,
-				"surface + block padding/min-height outside PageSection": 2
-			}
-		},
-		{
-			"path": "src/routes/admin.emoji-catalog.tsx",
-			"clauses": ["C-1", "C-3"],
-			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
-			"signatures": {
-				"background: bg.surface": 2,
-				"paddingBlock on surface object": 2,
-				"surface + block padding/min-height outside PageSection": 2
-			}
-		},
-		{
-			"path": "src/routes/admin.index.tsx",
-			"clauses": ["C-1", "C-3"],
-			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
-			"signatures": {
-				"background: transparent": 1,
-				"paddingBlock on surface object": 1,
-				"surface + block padding/min-height outside PageSection": 1
-			}
-		},
-		{
-			"path": "src/routes/admin.invitations.tsx",
-			"clauses": ["C-1", "C-3"],
-			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
-			"signatures": {
-				"background: bg.accent": 2,
-				"background: bg.surface": 1,
-				"paddingBlock on surface object": 3,
-				"surface + block padding/min-height outside PageSection": 3
-			}
-		},
-		{
-			"path": "src/routes/admin.keys.tsx",
-			"clauses": ["C-1", "C-3"],
-			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
-			"signatures": {
-				"background: bg.accent": 1,
-				"background: bg.surface": 2,
-				"paddingBlock on surface object": 3,
-				"surface + block padding/min-height outside PageSection": 3
+				"raw <section> element": 1
 			}
 		},
 		{
@@ -742,49 +663,6 @@
 			}
 		},
 		{
-			"path": "src/routes/design-system/sections/color/Swatches.tsx",
-			"clauses": ["C-1", "C-3"],
-			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
-			"signatures": {
-				"raw <section> element": 6,
-				"surface + block padding/min-height outside PageSection": 2
-			}
-		},
-		{
-			"path": "src/routes/design-system/sections/widgets/ImageCls.tsx",
-			"clauses": ["C-3"],
-			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
-			"signatures": {
-				"surface + block padding/min-height outside PageSection": 1
-			}
-		},
-		{
-			"path": "src/routes/design-system/sections/widgets/InteractiveStates.tsx",
-			"clauses": ["C-1", "C-3"],
-			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
-			"signatures": {
-				"paddingBlock on surface object": 2,
-				"raw <section> element": 1,
-				"surface + block padding/min-height outside PageSection": 2
-			}
-		},
-		{
-			"path": "src/routes/design-system/sections/widgets/ReactionPicker.tsx",
-			"clauses": ["C-3"],
-			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
-			"signatures": {
-				"surface + block padding/min-height outside PageSection": 1
-			}
-		},
-		{
-			"path": "src/routes/design-system/sections/layout/SpacingRuler.tsx",
-			"clauses": ["C-3"],
-			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
-			"signatures": {
-				"surface + block padding/min-height outside PageSection": 1
-			}
-		},
-		{
 			"path": "src/routes/design-system/sections/color/Accents.tsx",
 			"clauses": ["C-1"],
 			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
@@ -793,11 +671,11 @@
 			}
 		},
 		{
-			"path": "src/routes/design-system/sections/layout/SurfaceTreatments.tsx",
+			"path": "src/routes/design-system/sections/color/Swatches.tsx",
 			"clauses": ["C-1"],
 			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
 			"signatures": {
-				"backgroundColor: bg.canvas": 1
+				"raw <section> element": 6
 			}
 		},
 		{
@@ -805,16 +683,15 @@
 			"clauses": ["C-1"],
 			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
 			"signatures": {
-				"borderTop: 1px solid {colors.border.subtle}": 1,
 				"raw <section> element": 1
 			}
 		},
 		{
-			"path": "src/routes/tools.index.tsx",
-			"clauses": ["C-3"],
-			"reason": "justified: preview image well fill (bg.subtle), a media asset surface not a Panel",
+			"path": "src/routes/design-system/sections/widgets/InteractiveStates.tsx",
+			"clauses": ["C-1"],
+			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
 			"signatures": {
-				"surface + block padding/min-height outside PageSection": 1
+				"raw <section> element": 1
 			}
 		}
 	],
@@ -1275,7 +1152,7 @@
 			"clauses": ["C-8"],
 			"reason": "justified: /stack is the index route that owns full stack enumeration (ADR-0022 C-8)",
 			"signatures": {
-				"unbounded .map(": 3
+				"unbounded .map(": 15
 			}
 		},
 		{
@@ -1299,7 +1176,15 @@
 			"clauses": ["C-8"],
 			"reason": "justified: the /activity page IS the enumeration surface for the activity timeline — every published item is listed here, so there is no index route beyond it (Issue #1297 added the year/month group maps and the kind-count strip; same enumeration contract)",
 			"signatures": {
-				"unbounded .map(": 4
+				"unbounded .map(": 2
+			}
+		},
+		{
+			"path": "src/routes/activity/Highlights.tsx",
+			"clauses": ["C-8"],
+			"reason": "justified: highlights.releases is bounded to ACTIVITY_HIGHLIGHT_RELEASE_COUNT in the activity assembly before this view renders it",
+			"signatures": {
+				"unbounded .map(": 1
 			}
 		},
 		{
@@ -1307,7 +1192,23 @@
 			"clauses": ["C-8"],
 			"reason": "justified: toWorkLike is a projection transform onto the activity adapter's narrow input, not a rendered collection (same class as stack/resolve.ts)",
 			"signatures": {
+				"unbounded .map(": 2
+			}
+		},
+		{
+			"path": "src/routes/design-system/Page.tsx",
+			"clauses": ["C-8"],
+			"reason": "justified: tokenData.families is the closed semantic-token specimen vocabulary rendered by /design-system, not an open content collection",
+			"signatures": {
 				"unbounded .map(": 1
+			}
+		},
+		{
+			"path": "src/routes/now/Focus.tsx",
+			"clauses": ["C-8"],
+			"reason": "justified: /now is a declared index owner in ADR-0022 C-8; its current roster and fixed weight-level scale are fully enumerated on their owning route",
+			"signatures": {
+				"unbounded .map(": 2
 			}
 		}
 	],

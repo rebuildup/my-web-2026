@@ -5,11 +5,11 @@ import { Stack, listResetClassName } from '../../editorial/primitives/layout/Flo
 import { Grid, GridItem } from '../../editorial/primitives/layout/Grid.tsx';
 import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/media/materialSymbolPaths.ts';
-import { noteSansMd } from '../../editorial/primitives/type/shared-styles.ts';
+import { noteSansMd, tabularDateSm } from '../../editorial/primitives/type/shared-styles.ts';
 import {
 	CURRENT_LOCATION_CHANGE_MOTION,
 	usePrefersReducedMotion,
-} from '../../editorial/reduced-motion.ts';
+} from '../../editorial/reduced-motion';
 import { daysBetween, formatCount, formatDuration, formatRelativeDay } from './data/derive.ts';
 import {
 	RECENT_UPDATE_WINDOW_DAYS,
@@ -51,10 +51,9 @@ import { useChangedProjectIds } from './useChangedProjects.ts';
  * Count independence
  * ------------------
  * There is no cap, no paging and no "see more": a stopped project must not
- * be hidden. The layout is a single column at every width, the label column
- * is a fixed width from `md` up (so values align without a row count
- * deciding it), and the order comes from `orderProjects` — a comparator, not
- * an authored sequence.
+ * be hidden. Home renders a single reading column; `/now` keeps its measured
+ * identity/facts split. The order comes from `orderProjects` — a comparator,
+ * not an authored sequence.
  *
  * Motion
  * ------
@@ -91,10 +90,11 @@ export interface CurrentProjectsProps {
 	seeAllHref?: string;
 	/**
 	 * Issue #1163 — `section` (the default) is the HOME's body
-	 * section: the heading sits above the list on the full measure.
+	 * section: the heading sits above a one-column list on the full measure.
 	 * `page` is the `/now` ENTRY: the heading takes the left 7 tracks
 	 * and the summary facts move to the right column, so the entry's
 	 * right half carries the page's own scale instead of empty space.
+	 * Project rows keep their measured split only in this `page` variant.
 	 * The data is the same in both — only its placement differs.
 	 */
 	variant?: 'section' | 'page';
@@ -114,6 +114,15 @@ export interface CurrentProjectsProps {
 	 * `home-current-projects-list`.
 	 */
 	listTestId?: string;
+	/**
+	 * Issue #1266 round-16 (`/now` g04) — `compact` renders the same
+	 * records at ledger density: tighter row padding, a smaller
+	 * record name and a tighter facts column, so a MEASURED
+	 * enumeration (the GitHub-observed repositories) sits visibly
+	 * below the owner's named roster instead of reading as a second
+	 * ledger of equal weight. Default `default` is unchanged.
+	 */
+	density?: 'default' | 'compact';
 }
 
 // Every style in this module is built at module scope, and every `css()` call
@@ -188,22 +197,41 @@ const rowClassName = /* @__PURE__ */ css({
 });
 
 /**
- * Issue #1135 — the row's index number.
- *
- * The L-C review found the section read as one undifferentiated dump:
- * four rows of the same shape, none of them scannable. The number
- * gives the column a rhythm and lets a reader count the entries
- * without reading them.
+ * Round-16 (`/now` g04) — the compact row: same record, same facts,
+ * tighter measure. Used by the GitHub-observed enumeration so the
+ * measured ledger reads as subordinate to the named roster.
  */
-const rowIndexClassName = /* @__PURE__ */ css({
-	fontFamily: 'mono',
-	fontSize: 'sm',
-	fontVariantNumeric: 'tabular-nums',
-	color: 'text.muted',
+const compactRowClassName = /* @__PURE__ */ css({
+	paddingBlock: '3',
+	borderBlockEnd: '1px solid {colors.border.subtle}',
+	'&:last-child': {
+		borderBlockEnd: 'none',
+	},
 });
 
 /**
- * Issue #1135 — the facts column.
+ * Round-18 (`/now` g04) — the stale row: same record, one step
+ * denser. `compact` is a whole-enumeration density choice; this is
+ * a PER-ROW recency choice — a row whose `updatedOn` fell out of
+ * the recent window keeps its facts but yields the measure to the
+ * fresher rows above it.
+ */
+const staleRowClassName = /* @__PURE__ */ css({
+	paddingBlock: '3',
+	borderBlockEnd: '1px solid {colors.border.subtle}',
+	'&:last-child': {
+		borderBlockEnd: 'none',
+	},
+});
+
+/**
+ * Issue #1135 — the row's index number, which lets a reader count
+ * entries without reading their names.
+ */
+const rowIndexClassName = /* @__PURE__ */ css(tabularDateSm);
+
+/**
+ * Issue #1135 — the `/now` facts column.
  *
  * The measured facts move to their own column, separated by a
  * vertical hairline, so the row reads as ONE record with a name and
@@ -214,13 +242,25 @@ const rowIndexClassName = /* @__PURE__ */ css({
  */
 const factsColumnClassName = /* @__PURE__ */ css({
 	// The vertical rule uses the `border-left` SHORTHAND: the CSS
-	// vocabulary gate (quality/ui/css-standards.json) knows the shorthand
+	// vocabulary gate (quality/css-standards.json) knows the shorthand
 	// and `border-left-color`, and rejects the `border-left-width` /
 	// `border-left-style` longhands Panda would emit from the
 	// longhand props.
 	borderLeft: { base: 'none', md: '1px solid' },
 	borderLeftColor: 'border.subtle',
 	paddingInlineStart: { base: '0', md: '6' },
+});
+
+const stackedFactsClassName = /* @__PURE__ */ css({
+	borderTop: '1px solid',
+	borderTopColor: 'border.subtle',
+	paddingBlockStart: '3',
+});
+
+const compactStackedFactsClassName = /* @__PURE__ */ css({
+	borderTop: '1px solid',
+	borderTopColor: 'border.subtle',
+	paddingBlockStart: '2',
 });
 
 const rowHeaderClassName = /* @__PURE__ */ css({
@@ -240,6 +280,28 @@ const nameClassName = /* @__PURE__ */ css({
 	letterSpacing: '-0.01em',
 });
 
+/** Round-16 — the compact row's name: one step down from `2xl`. */
+const compactNameClassName = /* @__PURE__ */ css({
+	margin: '0',
+	fontFamily: 'heading',
+	fontSize: 'xl',
+	fontWeight: '700',
+	color: 'text.default',
+	lineHeight: '1.25',
+	letterSpacing: '-0.01em',
+});
+
+/** Round-18 — the stale row's name: same step as compact, kept distinct. */
+const staleNameClassName = /* @__PURE__ */ css({
+	margin: '0',
+	fontFamily: 'heading',
+	fontSize: 'xl',
+	fontWeight: '700',
+	color: 'text.default',
+	lineHeight: '1.25',
+	letterSpacing: '-0.01em',
+});
+
 const statusClassName = /* @__PURE__ */ css({
 	margin: '0',
 	marginBlockStart: '2',
@@ -249,16 +311,49 @@ const statusClassName = /* @__PURE__ */ css({
 	lineHeight: '1.6',
 });
 
-const metaListClassName = /* @__PURE__ */ css({
+/** Round-16 — the compact row's status line sits tighter. */
+const compactStatusClassName = /* @__PURE__ */ css({
+	margin: '0',
+	marginBlockStart: '1',
+	fontFamily: 'sans',
+	fontSize: 'sm',
+	color: 'text.muted',
+	lineHeight: '1.6',
+});
+
+const metaListBaseStyle = {
 	display: 'grid',
-	gridTemplateColumns: { base: '1fr', md: '7rem 1fr' },
 	columnGap: '4',
 	rowGap: '1',
 	margin: '0',
-	marginBlockStart: '4',
 	fontFamily: 'sans',
 	fontSize: 'sm',
 	lineHeight: '1.6',
+} as const;
+
+const metaListClassName = /* @__PURE__ */ css({
+	...metaListBaseStyle,
+	gridTemplateColumns: { base: '1fr', md: '7rem 1fr' },
+	marginBlockStart: '4',
+});
+
+const stackedMetaListClassName = /* @__PURE__ */ css({
+	...metaListBaseStyle,
+	gridTemplateColumns: '1fr',
+	marginBlockStart: '3',
+});
+
+/** Round-16 — the compact row's facts sit tighter under the status. */
+const compactMetaListClassName = /* @__PURE__ */ css({
+	...metaListBaseStyle,
+	gridTemplateColumns: { base: '1fr', md: '7rem 1fr' },
+	marginBlockStart: '2',
+});
+
+const compactStackedMetaListClassName = /* @__PURE__ */ css({
+	...metaListBaseStyle,
+	gridTemplateColumns: '1fr',
+	marginBlockStart: '2',
 });
 
 const metaLabelClassName = /* @__PURE__ */ css({
@@ -293,7 +388,7 @@ const levelTagClassName = /* @__PURE__ */ css({
 const emptyClassName = /* @__PURE__ */ css(noteSansMd);
 
 /** One measured line: label, value, and the word for where the value came from. */
-interface MetaRow {
+export interface MetaRow {
 	readonly label: string;
 	readonly value: string;
 	readonly source: ProjectFactSource;
@@ -306,7 +401,7 @@ interface MetaRow {
  * never fills the gap with a placeholder, because "not written" and "zero"
  * are different claims and only one of them is true.
  */
-function metaRows(project: CurrentProjectRecord, today: string): MetaRow[] {
+export function metaRows(project: CurrentProjectRecord, today: string): MetaRow[] {
 	const rows: MetaRow[] = [];
 	if (project.startedOn) {
 		const duration = formatDuration(project.startedOn.value, today);
@@ -395,57 +490,115 @@ interface ProjectRowProps {
 	readonly grouped: boolean;
 	/** Position in the ordered published list (1-based) — the row's index number. */
 	readonly index: number;
+	/** Round-16 — ledger density for a subordinate enumeration. */
+	readonly compact?: boolean;
+	/**
+	 * Round-18 review (Issue #1266, `/now` g04) — when true, a row
+	 * whose `updatedOn` is OLDER than the recent-update window is
+	 * rendered one step denser and quieter than a fresh row, so the
+	 * enumeration's recency reads through placement AND weight
+	 * instead of every row shouting at the same volume. Only the
+	 * `/now` entry variant asks for it; the HOME section keeps its
+	 * uniform measure.
+	 */
+	readonly recencyEmphasis?: boolean;
+	/** Home rows stack; the `/now` entry retains its measured split. */
+	readonly stacked: boolean;
 }
 
-function ProjectRow({ project, today, changed, reducedMotion, grouped, index }: ProjectRowProps) {
+function ProjectRow({
+	project,
+	today,
+	changed,
+	reducedMotion,
+	grouped,
+	index,
+	compact = false,
+	recencyEmphasis = false,
+	stacked,
+}: ProjectRowProps) {
 	const Heading = grouped ? 'h4' : 'h3';
 	const rows = metaRows(project, today);
 	const level = project.weight?.level;
-	return (
-		<li data-testid="home-current-project" data-project-id={project.id} className={rowClassName}>
-			{/* Issue #1135 — the row became a two-column record: the name
-			    and its sentence on the left, the measured facts on the
-			    right, separated by a hairline. Before, every fact sat
-			    under its own name in a narrow label/value grid, and the
-			    section read as a stack of identical blocks. */}
-			<Grid template="12" gap="4" columnGap={{ base: '4', md: '6' }}>
-				<GridItem span={1} className={rowIndexClassName} aria-hidden="true">
-					{String(index).padStart(2, '0')}
-				</GridItem>
-				{/* Issue #1279 — a record with no measured facts must not
-				    keep the hairline column: the border belongs to the
-				    facts, so the column is rendered only when a fact
-				    exists, and the name column takes the freed measure. */}
-				<GridItem span={{ base: 12, md: rows.length > 0 ? 5 : 11 }} start={{ base: 1, md: 2 }}>
-					<div className={rowHeaderClassName}>
-						<Heading className={nameClassName}>{project.name}</Heading>
-						{!grouped && level ? (
-							<span data-testid="home-current-project-level" className={levelTagClassName}>
-								{WEIGHT_LEVEL_LABELS[level.value]}
-							</span>
-						) : null}
-						{changed ? <ChangeMarker reducedMotion={reducedMotion} /> : null}
-					</div>
-					<p lang="ja" className={statusClassName}>
-						{project.statusJa}
-					</p>
-					{project.link ? (
-						<a href={project.link.href} className={linkClassName}>
-							<span>{project.link.label}</span>
-							<MaterialSymbol d={ARROW_FORWARD_PATH} size={16} />
-						</a>
-					) : null}
-				</GridItem>
-				{rows.length > 0 ? (
-					<GridItem
-						span={{ base: 12, md: 6 }}
-						start={{ base: 1, md: 7 }}
-						className={factsColumnClassName}
-					>
-						<ProjectFacts rows={rows} />
-					</GridItem>
+	// Round-18 (`/now` g04): a row whose last update is older than
+	// the counting window steps down — tighter padding, a smaller
+	// name and a quieter status — while a fresh row keeps the full
+	// measure. A record with NO `updatedOn` is not punished for
+	// missing data: it keeps the default weight (the same
+	// never-placeholder rule the facts column already follows).
+	const stale =
+		recencyEmphasis &&
+		!compact &&
+		project.updatedOn !== undefined &&
+		(() => {
+			const days = daysBetween(project.updatedOn.value, today);
+			return Number.isFinite(days) && days > RECENT_UPDATE_WINDOW_DAYS;
+		})();
+	const identity = (
+		<>
+			<div className={rowHeaderClassName}>
+				<Heading
+					className={compact ? compactNameClassName : stale ? staleNameClassName : nameClassName}
+				>
+					{project.name}
+				</Heading>
+				{!grouped && level ? (
+					<span data-testid="home-current-project-level" className={levelTagClassName}>
+						{WEIGHT_LEVEL_LABELS[level.value]}
+					</span>
 				) : null}
-			</Grid>
+				{changed ? <ChangeMarker reducedMotion={reducedMotion} /> : null}
+			</div>
+			<p lang="ja" className={compact || stale ? compactStatusClassName : statusClassName}>
+				{project.statusJa}
+			</p>
+			{project.link ? (
+				<a href={project.link.href} className={linkClassName}>
+					<span>{project.link.label}</span>
+					<MaterialSymbol d={ARROW_FORWARD_PATH} size={16} />
+				</a>
+			) : null}
+		</>
+	);
+	return (
+		<li
+			data-testid="home-current-project"
+			data-project-id={project.id}
+			className={
+				compact || stale ? (compact ? compactRowClassName : staleRowClassName) : rowClassName
+			}
+		>
+			{stacked ? (
+				<Stack gap="3">
+					<span className={rowIndexClassName} aria-hidden="true">
+						{String(index).padStart(2, '0')}
+					</span>
+					<div>{identity}</div>
+					{rows.length > 0 ? (
+						<div className={compact ? compactStackedFactsClassName : stackedFactsClassName}>
+							<ProjectFacts rows={rows} compact={compact} stacked />
+						</div>
+					) : null}
+				</Stack>
+			) : (
+				<Grid template="12" gap="4" columnGap={{ base: '4', md: '6' }}>
+					<GridItem span={1} className={rowIndexClassName} aria-hidden="true">
+						{String(index).padStart(2, '0')}
+					</GridItem>
+					<GridItem span={{ base: 12, md: rows.length > 0 ? 5 : 11 }} start={{ base: 1, md: 2 }}>
+						{identity}
+					</GridItem>
+					{rows.length > 0 ? (
+						<GridItem
+							span={{ base: 12, md: 6 }}
+							start={{ base: 1, md: 7 }}
+							className={factsColumnClassName}
+						>
+							<ProjectFacts rows={rows} compact={compact} />
+						</GridItem>
+					) : null}
+				</Grid>
+			)}
 		</li>
 	);
 }
@@ -463,17 +616,35 @@ function recentlyUpdatedCount(projects: readonly CurrentProjectRecord[], today: 
 /**
  * The measured facts of one project.
  *
- * Issue #1135 — the facts live in their own component so the row stays
- * readable: the record is a two-column composition (name + sentence on
- * the left, measurements on the right) and the measurement list is a
- * separate concern from the record's identity. The list holds at most
+ * The facts live in their own component so the record's measurements
+ * stay separate from its identity. Home stacks each label over its value;
+ * `/now` keeps the aligned label/value layout. The list holds at most
  * three rows (start / last update / measured window), and a row the
  * record does not carry is omitted rather than filled in.
  */
-function ProjectFacts({ rows }: { readonly rows: readonly MetaRow[] }) {
+function ProjectFacts({
+	rows,
+	compact = false,
+	stacked = false,
+}: {
+	readonly rows: readonly MetaRow[];
+	readonly compact?: boolean;
+	readonly stacked?: boolean;
+}) {
 	if (rows.length === 0) return null;
 	return (
-		<dl data-testid="home-current-project-meta" className={metaListClassName}>
+		<dl
+			data-testid="home-current-project-meta"
+			className={
+				stacked
+					? compact
+						? compactStackedMetaListClassName
+						: stackedMetaListClassName
+					: compact
+						? compactMetaListClassName
+						: metaListClassName
+			}
+		>
 			{rows.map((row) => (
 				<div key={row.label} className={css({ display: 'contents' })}>
 					<dt className={metaLabelClassName}>{row.label}</dt>
@@ -517,13 +688,14 @@ export function CurrentProjects({
 	variant = 'section',
 	groupHeadingLevel = 'h2',
 	listTestId = 'home-current-projects-list',
+	density = 'default',
 }: CurrentProjectsProps) {
+	const compact = density === 'compact';
 	const published = selectPublishedProjects(projects, today);
 	const visible = limit === undefined ? published : published.slice(0, limit);
 	const groups = groupByWeight(visible);
 	const reducedMotion = usePrefersReducedMotion();
 	const changedIds = useChangedProjectIds(published);
-	const _recent = recentlyUpdatedCount(published, today);
 	const summary = currentProjectsSummary(projects, today);
 	// Issue #1135 — the row index is the record's position in the
 	// ORDERED published list, so the number a reader sees is the
@@ -565,6 +737,9 @@ export function CurrentProjects({
 									reducedMotion={reducedMotion}
 									grouped
 									index={orderIndex.get(project.id) ?? 1}
+									compact={compact}
+									recencyEmphasis={variant === 'page'}
+									stacked={variant === 'section'}
 								/>
 							))}
 						</Stack>
@@ -582,6 +757,9 @@ export function CurrentProjects({
 						reducedMotion={reducedMotion}
 						grouped={false}
 						index={orderIndex.get(project.id) ?? 1}
+						compact={compact}
+						recencyEmphasis={variant === 'page'}
+						stacked={variant === 'section'}
 					/>
 				))}
 			</Stack>

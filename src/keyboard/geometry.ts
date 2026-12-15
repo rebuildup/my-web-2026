@@ -53,11 +53,16 @@ const MAC_GEOMETRY: GeometrySpec = {
 		...Array.from({ length: 10 }, () => 1),
 		2.25,
 		1.25,
-		1,
+		// Round-22 review (Issue #1266, g03): the two `Option` caps
+		// were 1 unit (42px) — narrower than the word at cap size,
+		// so 「Option」 broke mid-word on the key's right edge and
+		// its action label wrapped to two lines. 1.5 units gives
+		// the word one line in both the cap and the action slot.
+		1.5,
 		1.25,
 		6.25,
 		1.25,
-		1,
+		1.5,
 	],
 	caps: [
 		'Esc',

@@ -1,0 +1,9 @@
+j index status=200 LCP 48ms CLS 0.0000
+j portfolio status=200 LCP 56ms CLS 0.0000
+j about status=200 LCP 40ms CLS 0.0000
+k index status=200 LCP 52ms CLS 0.0000
+k portfolio status=200 LCP 48ms CLS 0.0000
+k about status=200 LCP 28ms CLS 0.0000
+l index status=200 LCP 48ms CLS 0.0000
+l portfolio status=200 LCP 48ms CLS 0.0000
+l about status=200 LCP 36ms CLS 0.0000

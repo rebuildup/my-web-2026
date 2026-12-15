@@ -22,21 +22,15 @@ import { selectGuideRows } from './guide/select.ts';
  * Explore — the merged "where can I go" section of the home page
  * (Issue #1108 second pass, Epic #1104).
  *
- * What changed and why
- * --------------------
  * This section replaces TWO former sections — the Issue #930 site
- * guide (a vertical transit-map of eight stations) and the Issue #168
- * capabilities grid — because they answered the same visitor question
- * ("what exists here and how do I reach it") with the same
- * destinations. Portfolio, Tools and Activity literally appeared in
- * both. The route-line presentation also spent a full column on
- * decoration: every station was a full-width coloured panel stacked
- * vertically, so the page read as an endless list of colour blocks
- * rather than an index of destinations.
+ * guide and the Issue #168 capabilities list — because they answered
+ * the same visitor question ("what exists here and how do I reach it")
+ * with the same destinations. Portfolio, Tools and Activity appeared
+ * in both, so the entries now share one authored list.
  *
- * The composition now matches the question: a GRID of classified
- * panels, one per destination, ordered by the ledger's authored
- * reading order. The classification survives — a facility's content
+ * The composition now matches the question: a one-column list of
+ * classified panels, one per destination, ordered by the ledger's
+ * authored reading order. The classification survives — a facility's content
  * class still picks its `Panel` surface (`field.design` / `field.code`
  * / `field.writing`, the same approved field steps the station
  * panels used) — but the meaning is carried by the card's title and
@@ -50,7 +44,7 @@ import { selectGuideRows } from './guide/select.ts';
  * the capabilities registry owns lifecycle status. A capability with
  * no published surface (`planned`) is NOT a destination — v12/v13
  * review showed a full-size muted card reading as a dead-end peer of
- * the live cards, so planned capabilities leave the grid and render
+ * the live entries, so planned capabilities leave the list and render
  * as one quiet line under it. Live capabilities are already ledger
  * destinations, so no second link is invented for them.
  *
@@ -164,17 +158,6 @@ const plannedClassName = /*#__PURE__*/ css({
  * the title it points at. In the text flow the arrow follows the
  * last word of the title on the line the title ends on.
  */
-/**
- * Issue #1135 — the destination cards sit on the row's TOP edge.
- *
- * A grid item is stretched to its row's height by default, so the
- * shortest card of a row ran its colour field far below its own copy.
- * The L-C review measured the empty tail at 0.57 of the card's height.
- */
-const cardsTopAlignedClassName = /*#__PURE__*/ css({
-	alignItems: 'start',
-});
-
 const cardLinkClassName = /*#__PURE__*/ css({
 	display: 'inline',
 	maxWidth: '100%',
@@ -239,7 +222,7 @@ function ExploreCard({ destination }: { readonly destination: ExploreDestination
 	);
 }
 
-/** Hard bound on the destination grid (C-8); see `ExploreSection`. */
+/** Hard bound on the destination list (C-8); see `ExploreSection`. */
 const EXPLORE_DESTINATION_LIMIT = 12;
 
 export interface ExploreSectionProps {
@@ -271,17 +254,7 @@ export function ExploreSection({ today }: ExploreSectionProps) {
 				titleEn="Site guide"
 				description="このサイトの行き先を、内容の分類ごとの面で並べています。各カードの色面はその行き先の内容分類を示し、点線の別線はサイトの外へ出る拠点です。"
 			/>
-			{/* Issue #1135 — the cards sit on the row's TOP edge. A grid
-			    item is stretched to its row's height by default, so the
-			    shortest card of a row ran its colour field far below its
-			    own copy: the L-C review measured an empty tail of 0.57 on
-			    the explore grid. The cards keep their own height now. */}
-			<Grid
-				columns={3}
-				gap="6"
-				as="ul"
-				className={cx(listResetClassName, cardsTopAlignedClassName)}
-			>
+			<Grid columns={1} gap="6" as="ul" className={listResetClassName}>
 				{destinations.map((destination) => (
 					<ExploreCard key={destination.id} destination={destination} />
 				))}
@@ -299,7 +272,7 @@ export function ExploreSection({ today }: ExploreSectionProps) {
 			) : null}
 			{/* Issue #936 — the visitor's own recently-visited
 			    destinations. Renders nothing on SSR, first visit
-			    or blocked storage; the grid above is complete
+			    or blocked storage; the list above is complete
 			    without it. Every card `href` resolves to the
 			    destination's own index route. */}
 			<div className={css({ marginBlockStart: '8' })}>

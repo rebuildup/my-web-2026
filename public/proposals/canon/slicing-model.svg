@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="320" viewBox="0 0 760 320" role="img" aria-labelledby="title description">
+<title id="title">MultiSlicerの分割と描画の関係</title>
+<desc id="description">実装を読んで作成した模式図。Seedと分割数から分割位置を計算し、角度・移動量・幅を使った座標変換を経て描画する。プラグインの実行結果ではない。</desc>
+<rect width="760" height="320" rx="0" fill="#f1f1f7"/>
+<g font-family="sans-serif" fill="#201c38">
+<text x="28" y="32" font-size="13">実装の模式図 — プラグインの実行結果ではありません</text>
+<rect x="28" y="68" width="186" height="126" fill="#3423bc"/>
+<text x="48" y="99" font-size="14" fill="white">分割の条件</text>
+<text x="48" y="139" font-size="25" fill="white">Seed</text>
+<text x="48" y="172" font-size="17" fill="white">分割数</text>
+<path d="M228 132h58m-12-8 12 8-12 8" fill="none" stroke="#3423bc" stroke-width="2"/>
+<rect x="302" y="68" width="182" height="126" fill="white" stroke="#3423bc" stroke-width="2"/>
+<path d="M323 88v84m24-84v84m40-84v84m16-84v84m35-84v84m25-84v84" stroke="#3423bc" stroke-width="2"/>
+<rect x="315" y="108" width="156" height="42" fill="white"/>
+<text x="327" y="135" font-size="18">分割位置を計算</text>
+<path d="M498 132h58m-12-8 12 8-12 8" fill="none" stroke="#3423bc" stroke-width="2"/>
+<rect x="572" y="68" width="160" height="126" fill="#201c38"/>
+<text x="591" y="117" font-size="18" fill="white">座標を変換</text>
+<text x="591" y="150" font-size="18" fill="white">して描画</text>
+<path d="M652 238v-30m-8 12 8-12 8 12" fill="none" stroke="#3423bc" stroke-width="2"/>
+<text x="350" y="267" font-size="16">Angle / Shift / Width</text>
+<path d="M536 261h116v-23" fill="none" stroke="#3423bc" stroke-width="2"/>
+<text x="28" y="288" font-size="13">Seedとインデックスから分割用の値を生成する実装。</text>
+</g>
+</svg>

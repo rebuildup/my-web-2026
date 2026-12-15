@@ -9,14 +9,15 @@ import { focusRing, vStackGap3Plain } from '../../../editorial/primitives/type/s
 import type { PortfolioProject } from '../../data/schema.ts';
 import { FACET_LABEL } from '../../data/vocabulary.ts';
 import { MediaPlaceholder } from '../MediaPlaceholder.tsx';
-import { PortfolioMediaFigure } from '../lists/Media.tsx';
+import { PortfolioMediaFigure, isDeliverableMedia } from '../lists/Media.tsx';
+import { TitleRuns } from '../showcase/title-runs.tsx';
 
 /**
  * SelectedWorks — the exhibition band that proves what the site is
  * for (Issue #1295, Epic #1266, `docs/visual/site-concept-2026.md`).
  *
  * The portfolio index and the home page share the committed
- * SELECTION (`src/portfolio/data/selected.ts`) AND this one presentation.
+ * SELECTION (`src/portfolio/selected.ts`) AND this one presentation.
  * The exhibition is MATERIAL-driven (Epic #1266 pass): the first
  * work takes the feature slot as a contact sheet — cover at
  * exhibition scale plus a strip of its own additional media — and
@@ -124,8 +125,21 @@ function wallSpans(items: readonly { series: boolean }[]): readonly number[] {
 	return spans;
 }
 
+/**
+ * Round-16 review (Issue #1266): the exhibition counts only
+ * DELIVERABLE media — a `url: null` row has no bytes to paint, so
+ * it must not win the cover slot and turn the work's frame into an
+ * empty placeholder. Works with nothing deliverable fall back to
+ * the labelled `MediaPlaceholder`, the exhibition's honest empty
+ * state.
+ */
+function deliverableMedia(project: PortfolioProject) {
+	return project.media.filter(isDeliverableMedia);
+}
+
 function coverOf(project: PortfolioProject) {
-	return project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
+	const usable = deliverableMedia(project);
+	return usable.find((m) => m.isCover) ?? usable[0] ?? null;
 }
 
 /**
@@ -135,17 +149,46 @@ function coverOf(project: PortfolioProject) {
  * only a cover stays a single plate (Epic #1266 exhibition pass).
  */
 function extrasOf(project: PortfolioProject, limit = 3) {
-	return project.media.filter((m) => !m.isCover).slice(0, limit);
+	return deliverableMedia(project)
+		.filter((m) => !m.isCover)
+		.slice(0, limit);
 }
 
 function isSeriesWork(project: PortfolioProject): boolean {
-	return project.media.length >= 3;
+	return deliverableMedia(project).length >= 3;
 }
 
-/** `2025` / `2025 — Video production` — absent parts drop out. */
-function workMeta(project: PortfolioProject): string | null {
-	const year = project.periodLabel ?? (project.periodStart ? String(project.periodStart) : null);
-	return [year, project.role].filter(Boolean).join(' — ') || null;
+/**
+ * `2025` / `2025 — Video production` — absent parts drop out.
+ * Exported (Issue #1339) so the home hero's evidence rail prints the
+ * SAME provenance line the exhibition band does — one formatter,
+ * two placements, no drift.
+ */
+export function workMeta(project: PortfolioProject): string | null {
+	return [formatProjectPeriod(project), project.role].filter(Boolean).join(' — ') || null;
+}
+
+/**
+ * The Portfolio boundary stores `periodStart` as Unix milliseconds;
+ * older seed records may carry a year or Unix seconds. The label keeps
+ * its authored precision when present, while numeric values render as a
+ * year. Lists and details use this formatter so the same work cannot
+ * show an epoch in one place and a different date in another.
+ */
+export function formatProjectPeriod(
+	project: Pick<PortfolioProject, 'periodLabel' | 'periodStart'>,
+): string | null {
+	const label = project.periodLabel?.trim();
+	if (label) return label;
+
+	const value = Number(project.periodStart);
+	if (!Number.isFinite(value) || value <= 0) return null;
+	if (value >= 10_000) {
+		const timestamp = value > 1e12 ? value : value * 1000;
+		const year = new Date(timestamp).getUTCFullYear();
+		return Number.isFinite(year) && year >= 1900 && year <= 2200 ? String(year) : null;
+	}
+	return value >= 1900 && value <= 2200 ? String(Math.trunc(value)) : null;
 }
 
 function facetLine(project: PortfolioProject): string {
@@ -350,12 +393,15 @@ export function SelectedWorks({ works, headingLevel = 'h3' }: SelectedWorksProps
 				className={css({ paddingBlock: '10' })}
 			>
 				<Grid template="12" gap="6" columnGap={{ base: '4', lg: '10' }}>
-					<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
+					{/* Round-4 defect review (Issue #1266): the copy
+					    rail widens 4 → 5 tracks so the feature title
+					    gets real measure; the media keeps 7. */}
+					<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
 						<FeatureMedia project={feature} />
 					</GridItem>
 					<GridItem
-						span={{ base: 12, lg: 4 }}
-						start={{ base: 1, lg: 9 }}
+						span={{ base: 12, lg: 5 }}
+						start={{ base: 1, lg: 8 }}
 						className={css({
 							minWidth: '0',
 							display: 'flex',
@@ -379,11 +425,18 @@ export function SelectedWorks({ works, headingLevel = 'h3' }: SelectedWorksProps
 								lineHeight: '1.2',
 								letterSpacing: '-0.015em',
 								color: 'text.default',
-								textWrap: 'balance',
+								// Round-4 defect review (Issue #1266): NO
+								// `text-wrap: balance` here — at this
+								// measure the balancer over-segmented
+								// 「宇部高専祭ウェブサイト2025」 into a
+								// two-glyph orphan line; `keep-all` +
+								// script-boundary `<wbr>`s (TitleRuns)
+								// make the wrap deterministic instead.
+								wordBreak: 'keep-all',
 							})}
 						>
 							<a href={`/portfolio/${feature.slug}`} className={workTitleLinkClassName}>
-								{feature.title}
+								<TitleRuns text={feature.title} />
 							</a>
 						</Heading>
 						<WorkMeta project={feature} />
@@ -438,9 +491,14 @@ export function SelectedWorks({ works, headingLevel = 'h3' }: SelectedWorksProps
 											/>
 										)}
 										<WorkEyebrow index={i + 1} project={project} />
-										<Heading className={cx(cardTitleClassName, css({ textWrap: 'balance' }))}>
+										<Heading
+											className={cx(
+												cardTitleClassName,
+												css({ textWrap: 'balance', wordBreak: 'keep-all' }),
+											)}
+										>
 											<a href={`/portfolio/${project.slug}`} className={workTitleLinkClassName}>
-												{project.title}
+												<TitleRuns text={project.title} />
 											</a>
 										</Heading>
 										<WorkMeta project={project} />

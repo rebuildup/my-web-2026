@@ -1,15 +1,16 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { css } from '../../styled-system/css';
-import { getContactChannels } from '../contact/load.ts';
-import { ContactPage } from '../contact/page.tsx';
+import { getContactChannels } from '../contact/load';
+import { ContactPage } from '../contact/page';
+import { FieldLog } from '../editorial/field-notes';
 import { PublicNav } from '../editorial/menu';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
 import { Container } from '../editorial/primitives/layout/Container.tsx';
 import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
-import { getCompactPrivacyNotice } from '../home/privacy/load.ts';
-import { getHomeReactions } from '../home/public.ts';
-import { ReactionsWidget } from '../home/reactions/widget.tsx';
+import { getCompactPrivacyNotice } from '../home/privacy/load';
+import { getHomeReactions } from '../home/public';
+import { ReactionsWidget } from '../home/reactions/widget';
 
 /**
  * `/contact` route (Issue #103, Issue #199).
@@ -78,12 +79,19 @@ export const Route = createFileRoute('/contact')({
 function ContactRoute() {
 	const { channels, empty, unverifiableCount, reactions, privacyNotice } = Route.useLoaderData();
 	return (
-		<>
+		<FieldLog>
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
 			<ContactPage channels={channels} empty={empty} unverifiableCount={unverifiableCount} />
-			<ReactionsWidget data={reactions} />
+			{/* Design-fix round (Issue #1266): same margin fix as
+			    /tools — the widget aligns to the canonical measure
+			    instead of sitting flush on the viewport edge. */}
+			<div className={css({ paddingBlock: '8' })}>
+				<Container>
+					<ReactionsWidget data={reactions} />
+				</Container>
+			</div>
 			{/* Issue #1298 — the page must close on the contact contract,
 			    not on a padded legal band: the notice renders as one
 			    muted line (`bare`) inside the canonical container. */}
@@ -92,6 +100,6 @@ function ContactRoute() {
 					<PrivacyNoticeCompact {...privacyNotice} bare />
 				</Container>
 			</div>
-		</>
+		</FieldLog>
 	);
 }

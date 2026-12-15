@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { css, cva, cx } from '../../../../styled-system/css';
+import type { HeroVariant } from '../../hero/vocabulary.ts';
 import { Container } from '../layout/Container.tsx';
 import { type SectionTone, SectionToneContext, toneRebinds } from '../type/tone-styles.ts';
 
@@ -39,12 +40,37 @@ export interface PageSectionProps {
 	 * styles. Optional; absent means "unclassified".
 	 */
 	name?: string;
+	/**
+	 * Hero protagonist variant emitted as `data-hero` (Issue #1338,
+	 * ADR-0028). Only meaningful with `rhythm="hero"`: it declares
+	 * WHICH protagonist the page's first view carries (`statement`,
+	 * `evidence-split`, `media-band`, `data-led`, `poster`,
+	 * `field-tone` — see `src/editorial/hero/vocabulary.ts`) so the
+	 * composition lint can compare the declaration against the
+	 * route's contract entry (CL-14). The hero components under
+	 * `src/editorial/hero/` and `PageHero` set it themselves; page
+	 * code composing a custom hero passes it directly.
+	 */
+	hero?: HeroVariant;
 	/** `aria-label` for sections with no heading element (mutually exclusive with `labelledBy`). */
 	label?: string;
 	/** Anchor `id` for in-page links (e.g. `#keyboard-layers`). */
 	id?: string;
 	/** Full-width hairline above the section (e.g. before a closing band). */
 	separator?: boolean;
+	/**
+	 * `paired` — declares that this section and its neighbour are ONE
+	 * composition split across two landmarks for contract reasons
+	 * (the shipped case is `/contact`: the route slip and the
+	 * pre-write card are a single "find → judge → check" object, but
+	 * the e2e contract pins them as separate labelled sections).
+	 * The shared beat collapses to a single grid gap so the gaze
+	 * order reads as a sequence instead of two pages of air.
+	 * `'prev'` trims this section's top beat, `'next'` trims its
+	 * bottom beat, `'both'` trims both. Absent = the rhythm's own
+	 * beat, unchanged.
+	 */
+	paired?: 'prev' | 'next' | 'both';
 	/** `data-testid` hook for browser/integration selectors. */
 	testId?: string;
 	className?: string;
@@ -60,6 +86,13 @@ const RHYTHM_PADDING: Record<SectionRhythm, { base: string; lg: string }> = {
 	feature: { base: '24', lg: '32' },
 	closing: { base: '16', lg: '24' },
 };
+
+/**
+ * The collapsed beat a `paired` edge falls back to — one grid gap
+ * plus a little air, so paired sections still read as separate
+ * landmarks while the object between them stays continuous.
+ */
+const PAIRED_PADDING = { base: '6', lg: '8' };
 
 // The tone → surface map is a `cva` recipe, not a lookup record:
 // Panda resolves recipe variants statically, while a
@@ -88,12 +121,15 @@ export function PageSection({
 	labelledBy,
 	label,
 	name,
+	hero,
 	id,
 	separator = false,
+	paired,
 	testId,
 	className,
 	children,
 }: PageSectionProps) {
+	const rhythmPadding = RHYTHM_PADDING[rhythm];
 	const content = <Container>{children}</Container>;
 	return (
 		<section
@@ -104,9 +140,12 @@ export function PageSection({
 			data-tone={tone}
 			data-rhythm={rhythm}
 			data-section={name}
+			data-hero={hero}
 			className={cx(
 				css({
-					paddingBlock: RHYTHM_PADDING[rhythm],
+					paddingBlockStart:
+						paired === 'prev' || paired === 'both' ? PAIRED_PADDING : rhythmPadding,
+					paddingBlockEnd: paired === 'next' || paired === 'both' ? PAIRED_PADDING : rhythmPadding,
 					borderTop: separator ? '1px solid' : undefined,
 					borderTopColor: separator ? 'border.subtle' : undefined,
 				}),

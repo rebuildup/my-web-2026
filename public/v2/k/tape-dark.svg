@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="20" viewBox="0 0 64 20">
+  <!-- Masking-tape strip, dark appearance. -->
+  <path d="M2 3 L61 1 L63 17 L3 19 Z" fill="#7a6a44" opacity="0.55"/>
+  <g stroke="#c9b98a" stroke-opacity="0.3" stroke-width="0.8">
+    <path d="M10 5 L12 15M24 4 L26 16M40 3 L42 15M54 4 L55 14"/>
+  </g>
+</svg>

@@ -313,6 +313,75 @@ function checkCL12(model, rule) {
 	};
 }
 
+/** CL-14 — hero protagonist declaration (Issue #1338, ADR-0028).
+ *
+ * Every public page's first view declares WHICH protagonist it
+ * carries through `data-hero` (PageSection `hero` prop →
+ * `section.heroVariant` in the model). The route's contract entry
+ * (`routes[].heroVariant`) records the same declaration, so the
+ * lint can answer "did the page ship the protagonist it promised?"
+ * instead of only "does the hero exist".
+ *
+ * Fail-closed, matching the CL-6 hero floor:
+ *   - a declared route with NO hero section fails (there is no
+ *     protagonist to judge);
+ *   - a hero section that emits no `data-hero`, or a different
+ *     variant than the contract declares, fails — the declaration
+ *     is the contract, not a hint;
+ *   - variants whose protagonist is media (`media-band`,
+ *     `evidence-split`) additionally require media area inside the
+ *     hero — a media-led declaration rendered text-only is the
+ *     exact homogenization defect this rule exists for;
+ *   - `field-tone` requires a non-ground hero surface.
+ *
+ * `statement` carries no extra structural requirement: its
+ * protagonist IS the copy, and whether copy should be the
+ * protagonist at all is the L-C review's question (canon doc §3.2),
+ * not a geometry fact.
+ */
+const HERO_MEDIA_VARIANTS = new Set(['media-band', 'evidence-split']);
+
+function checkCL14(model, rule, route) {
+	const declared = route?.heroVariant;
+	if (!declared) return null;
+	const hero = bodySections(model).find((s) => (s.rhythm ?? 'body') === 'hero');
+	if (!hero) {
+		return {
+			rule: 'CL-14',
+			severity: rule.severity,
+			verdict: 'fail',
+			detail: `route declares heroVariant "${declared}" but the page renders no hero section`,
+		};
+	}
+	const actual = hero.heroVariant;
+	if (actual !== declared) {
+		return {
+			rule: 'CL-14',
+			severity: rule.severity,
+			verdict: 'fail',
+			detail: `hero declares protagonist "${actual ?? 'undeclared'}" but the contract declares "${declared}"`,
+		};
+	}
+	if (HERO_MEDIA_VARIANTS.has(declared) && (hero.mediaArea ?? 0) <= 0) {
+		return {
+			rule: 'CL-14',
+			severity: rule.severity,
+			verdict: 'fail',
+			detail: `heroVariant "${declared}" promises a media protagonist but the hero section carries no media area`,
+		};
+	}
+	if (declared === 'field-tone' && (hero.tone ?? 'ground') === 'ground') {
+		return {
+			rule: 'CL-14',
+			severity: rule.severity,
+			verdict: 'fail',
+			detail:
+				'heroVariant "field-tone" requires a non-ground hero surface but the hero renders on ground',
+		};
+	}
+	return null;
+}
+
 /** CL-13 — media that failed to load. */
 function checkCL13(model, rule) {
 	const broken = bodySections(model).reduce((sum, s) => sum + (s.brokenMedia ?? 0), 0);
@@ -608,6 +677,7 @@ export function judgeCompositionModel(model, contract, route, viewport) {
 	push(checkCL11(model, ruleById(contract, 'CL-11'), route, viewport));
 	push(checkCL12(model, ruleById(contract, 'CL-12')));
 	push(checkCL13(model, ruleById(contract, 'CL-13')));
+	push(checkCL14(model, ruleById(contract, 'CL-14'), route));
 	return verdicts;
 }
 

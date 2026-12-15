@@ -12,11 +12,12 @@
 		"routes[].heroMediaMinRatio: when set, the hero-rhythm section must dedicate at least this fraction of its area to media — catches media-bearing content rendered text-only (#1134). Per-item media mapping inside lists remains the portfolio obligation's data contract; the page-level aggregate is CL-6.",
 		"routes[].proseStackAllowed: exempts CL-11 for content-shaped pages whose body sections are long-form prose by design (markdown case studies). Requires the page to carry its composition elsewhere (hero media floor still applies via heroMediaMinRatio). Reason recorded per ADR-0023 exception policy — not a lint escape hatch: the flag is visible in review and must be justified in the route's contract entry.",
 		"routes[].proseSections: names the sections a content-shaped page may stack as prose. The exemption is scoped to those sections — the rest of the route (hero, media sections, any other block) is still judged by CL-11 (Issue #1149). The former page-wide `proseStackAllowed` flag is gone.",
+		"routes[].heroVariant: the hero protagonist the page DECLARES (Issue #1338, ADR-0028, docs/visual/hero-protagonist-vocabulary.md). Closed vocabulary: statement | evidence-split | media-band | data-led | poster | field-tone. The rendered hero section emits the same declaration as data-hero (PageSection hero prop → model section.heroVariant); CL-14 fails when the two disagree, when a declared route renders no hero, or when a media/tone protagonist is promised but absent. `statement` is the exception variant — valid only where the copy itself is the protagonist; choosing it elsewhere is an L-C review finding, not a lint fact.",
 		"Issue #1149 — the model gained three per-section facts: `mediaByKind` (media area per element kind), `brokenMedia` (images that failed to load) and `repeatTailGapRatio` (how much of a repeated unit is empty below its content). CL-6 reads the first, CL-12 the third, CL-13 the second."
 	],
 	"model": {
 		"version": "composition-model/v1",
-		"sections": "document-order <section> elements; PageSection-derived ones carry data-tone / data-rhythm / data-section",
+		"sections": "document-order <section> elements; PageSection-derived ones carry data-tone / data-rhythm / data-section / data-hero (heroVariant, Issue #1338)",
 		"blockKinds": ["heading", "text", "media", "list", "panel", "control", "ad", "other"],
 		"signature": "quantized composition vector: tone + column count + media presence + heading style + dominant block kinds. Component names are irrelevant; identical rendered structure yields identical signatures."
 	},
@@ -40,21 +41,24 @@
 			"slug": "home",
 			"label": "home",
 			"mediaExpected": false,
-			"indexRoute": false
+			"indexRoute": false,
+			"heroVariant": "statement"
 		},
 		{
 			"path": "/about",
 			"slug": "about",
 			"label": "about",
 			"mediaExpected": false,
-			"indexRoute": false
+			"indexRoute": false,
+			"heroVariant": "statement"
 		},
 		{
 			"path": "/portfolio",
 			"slug": "portfolio",
 			"label": "portfolio index",
 			"mediaExpected": true,
-			"indexRoute": true
+			"indexRoute": true,
+			"heroVariant": "evidence-split"
 		},
 		{
 			"path": "/portfolio/ch4nge",
@@ -64,56 +68,64 @@
 			"indexRoute": false,
 			"heroMediaMinRatio": 0.15,
 			"proseSections": ["prose"],
-			"proseSectionsReason": "the markdown case-study body sections are long-form prose by design; the exemption applies to those sections only (Issue #1149)"
+			"proseSectionsReason": "the markdown case-study body sections are long-form prose by design; the exemption applies to those sections only (Issue #1149)",
+			"heroVariant": "evidence-split"
 		},
 		{
 			"path": "/tools",
 			"slug": "tools",
 			"label": "tools index",
 			"mediaExpected": false,
-			"indexRoute": true
+			"indexRoute": true,
+			"heroVariant": "statement"
 		},
 		{
 			"path": "/stack",
 			"slug": "stack",
 			"label": "stack",
 			"mediaExpected": false,
-			"indexRoute": true
+			"indexRoute": true,
+			"heroVariant": "statement"
 		},
 		{
 			"path": "/activity",
 			"slug": "activity",
 			"label": "activity",
 			"mediaExpected": false,
-			"indexRoute": true
+			"indexRoute": true,
+			"heroVariant": "statement"
 		},
 		{
 			"path": "/contact",
 			"slug": "contact",
 			"label": "contact",
 			"mediaExpected": false,
-			"indexRoute": false
+			"indexRoute": false,
+			"heroVariant": "statement"
 		},
 		{
 			"path": "/links",
 			"slug": "links",
 			"label": "links",
 			"mediaExpected": false,
-			"indexRoute": true
+			"indexRoute": true,
+			"heroVariant": "statement"
 		},
 		{
 			"path": "/now",
 			"slug": "now",
 			"label": "now",
 			"mediaExpected": false,
-			"indexRoute": false
+			"indexRoute": false,
+			"heroVariant": "statement"
 		},
 		{
 			"path": "/keyboard",
 			"slug": "keyboard",
 			"label": "keyboard",
 			"mediaExpected": false,
-			"indexRoute": false
+			"indexRoute": false,
+			"heroVariant": "statement"
 		},
 		{
 			"path": "/projects/dotfiles",
@@ -122,14 +134,16 @@
 			"mediaExpected": false,
 			"indexRoute": false,
 			"proseSections": ["prose"],
-			"proseSectionsReason": "the README excerpt sections are long-form prose by design; the exemption applies to those sections only (Issue #1160)"
+			"proseSectionsReason": "the README excerpt sections are long-form prose by design; the exemption applies to those sections only (Issue #1160)",
+			"heroVariant": "statement"
 		},
 		{
 			"path": "/design-system",
 			"slug": "design-system",
 			"label": "design system",
 			"mediaExpected": false,
-			"indexRoute": true
+			"indexRoute": true,
+			"heroVariant": "statement"
 		}
 	],
 	"rules": [
@@ -333,6 +347,19 @@
 			"exceptions": "an image that is intentionally a tracking pixel or a decorative spacer",
 			"falsePositives": "an image whose source is blocked by the capture environment (offline preview) — record it in the run report rather than silencing the rule",
 			"fixture": ["negative/broken-media", "positive/loaded-media"]
+		},
+		{
+			"id": "CL-14",
+			"principle": "hero-protagonist",
+			"name": "hero-variant-declaration",
+			"summary": "The hero section's declared protagonist variant must match the route's contract declaration, and variants that promise media or a tone surface must actually carry it.",
+			"severity": "blocking",
+			"detection": {
+				"note": "routes[].heroVariant is compared to the hero-rhythm section's heroVariant (data-hero). Missing hero, missing/mismatched declaration, a media variant (media-band/evidence-split) with zero hero mediaArea, or field-tone on a ground surface all fail. statement has no extra structural requirement — whether copy SHOULD be the protagonist is an L-C review question (canon doc §3.2), not a geometry fact."
+			},
+			"exceptions": "none — the declaration is per-route contract data; a route that legitimately changes protagonist updates heroVariant in the same PR that changes the hero",
+			"falsePositives": "low — the attribute is emitted by the hero primitives themselves; a hand-composed hero that forgets PageSection's hero prop fails closed by design",
+			"fixture": ["negative/hero-variant-mismatch", "positive/hero-variant-match"]
 		}
 	],
 	"allowlists": [],

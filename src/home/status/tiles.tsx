@@ -177,22 +177,9 @@ export function StatusTiles({
 							key={service.id}
 							className={css({
 								display: 'grid',
-								// Issue #300: measured at the Container
-								// width — label + binding needs 202px,
-								// the longest detail 300px, the badge
-								// 82px. `3fr/5fr` gave the label only
-								// 181px (「External boundary」 wrapped)
-								// and `4fr/5fr` starved the detail to
-								// 269px (longest line wrapped). Content-
-								// sized label + 1fr detail + auto badge
-								// with a 12px gutter fits all three on
-								// one line (608px of 613px).
-								gridTemplateColumns: {
-									base: '1fr',
-									md: 'minmax(0, auto) minmax(0, 1fr) auto',
-								},
-								alignItems: 'baseline',
-								gap: { base: '2', md: '3' },
+								gridTemplateColumns: '1fr',
+								alignItems: 'start',
+								gap: '2',
 							})}
 						>
 							<dt
@@ -236,16 +223,15 @@ export function StatusTiles({
 								) : null}
 							</dd>
 							{/* Issue #718: the health badge is a second
-									    description of the same term, so it is a
-									    `<dd>` — not a bare `<div>`. A `<dl>` group
-									    may only contain `<dt>` / `<dd>` (WCAG 2.2
-									    SC 1.3.1); the badge keeps its own grid
-									    column and its own box, so the row looks
-									    exactly as it did. */}
+								    description of the same term, so it is a
+								    `<dd>` — not a bare `<div>`. A `<dl>` group
+								    may only contain `<dt>` / `<dd>` (WCAG 2.2
+								    SC 1.3.1); it follows the service detail in
+								    this single-column record. */}
 							<dd
 								className={css({
 									display: 'flex',
-									justifyContent: { base: 'flex-start', md: 'flex-end' },
+									justifyContent: 'flex-start',
 									margin: '0',
 								})}
 							>

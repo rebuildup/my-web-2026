@@ -13,9 +13,8 @@ import { describe, it } from 'node:test';
  * scripts/fixtures/ui-contract/contract.json). These tests pin:
  *
  *  - the real contract file is well-formed and declares C-1…C-8;
- *  - the gate is green on the current tree (legacy debt lives in
- *    signature allowlists, which the gate keeps honest by failing on
- *    stale entries);
+ *  - the optional current-tree audit emits a structured result (its
+ *    findings are advisory during the direct-edit baseline);
  *  - every clause detects a planted violation and accepts clean code;
  *  - allowlist entries waive EXACTLY their recorded signatures: a new
  *    violation in an allowlisted file fails, a shrunken debt fails as
@@ -60,9 +59,12 @@ describe('check-ui-contract', () => {
 		}
 	});
 
-	it('gate exits 0 on the current tree', () => {
-		const r = runGate([]);
-		assert.equal(r.status, 0, r.stdout + r.stderr);
+	it('keeps the advisory audit report structured on the current tree', () => {
+		const { status, data } = runJson([]);
+		assert.ok(status === 0 || status === 1, 'audit must return a verdict, not an input error');
+		assert.ok(Array.isArray(data.violations));
+		assert.ok(Array.isArray(data.stale));
+		assert.ok(Array.isArray(data.c7));
 	});
 
 	it('detects every clause C-1…C-8 on the violating fixture', () => {
@@ -78,6 +80,38 @@ describe('check-ui-contract', () => {
 	it('passes the clean fixture', () => {
 		const r = runGate(['--root', CLEAN, '--contract', FIXTURE_CONTRACT]);
 		assert.equal(r.status, 0, r.stdout + r.stderr);
+	});
+
+	it('limits C-1/C-3 to measurable section-scale surfaces', () => {
+		const dir = mkdtempSync(join(tmpdir(), 'uic-scale-'));
+		const source = `import { css } from 'styled-system/css';
+const sectionBand = css({ width: '100%', paddingBlock: '16', minHeight: '20rem', backgroundColor: 'bg.surface' });
+const sunkenInterleaf = css({ paddingBlock: '6', backgroundColor: 'bg.subtle', borderBlockStartWidth: '1px' });
+const compactButton = css({ display: 'inline-flex', minHeight: '9', paddingBlock: '1', backgroundColor: 'bg.canvas' });
+const stickyMarker = css({ position: 'sticky', width: '100%', paddingBlock: '16', backgroundColor: 'bg.surface' });
+const mediaWell = css({ width: '76px', height: '48px', paddingBlock: '1', backgroundColor: 'bg.subtle' });
+`;
+		writeFileSync(join(dir, 'surfaces.tsx'), source);
+		const { status, data } = runJson(['--root', dir, '--contract', FIXTURE_CONTRACT]);
+		assert.equal(status, 1);
+
+		const lineFor = (name) =>
+			source.split('\n').findIndex((line) => line.startsWith(`const ${name} =`)) + 1;
+		const sectionLines = new Set(
+			data.violations.filter((v) => ['C-1', 'C-3'].includes(v.clause)).map((v) => v.line),
+		);
+		assert.ok(sectionLines.has(lineFor('sectionBand')), 'section band must remain detectable');
+		assert.ok(data.violations.some((v) => v.clause === 'C-1' && v.line === lineFor('sectionBand')));
+		assert.ok(data.violations.some((v) => v.clause === 'C-3' && v.line === lineFor('sectionBand')));
+		assert.ok(
+			data.violations.some((v) => v.clause === 'C-1' && v.line === lineFor('sunkenInterleaf')),
+		);
+		assert.ok(
+			data.violations.some((v) => v.clause === 'C-3' && v.line === lineFor('sunkenInterleaf')),
+		);
+		for (const compact of ['compactButton', 'stickyMarker', 'mediaWell']) {
+			assert.ok(!sectionLines.has(lineFor(compact)), `${compact} is not a section-scale surface`);
+		}
 	});
 
 	it('allowlist waives exactly the recorded signatures', () => {

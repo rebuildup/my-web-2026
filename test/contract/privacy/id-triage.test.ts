@@ -62,7 +62,14 @@ describe('public-private-id triage ledger', () => {
 		// These are the only findings allowed to reach a visitor as
 		// authored technical explanation; every addition needs owner
 		// review, so the set must stay small and file-scoped.
-		expect(intentional.every((entry) => entry.file === 'src/portfolio/data/seed.ts')).toBe(true);
+		// `/stack` (StackPage) publishes repo-path labels as its authored
+		// subject matter — the same class `/design-system` holds in the
+		// rendered-bytes gate's ALLOWED_REFERENCES.
+		const INTENTIONAL_PUBLIC_FILES = new Set([
+			'src/portfolio/data/seed.ts',
+			'src/routes/profiles/StackPage.tsx',
+		]);
+		expect(intentional.every((entry) => INTENTIONAL_PUBLIC_FILES.has(entry.file))).toBe(true);
 		expect(intentional.length).toBeLessThanOrEqual(10);
 	});
 });

@@ -1,7 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router';
-import type { HomeAdProject } from '../home/ads/placements.tsx';
-import { getPrivacyNoticeData } from '../home/privacy/load.ts';
-import { getDiscordPresence } from '../home/public.ts';
+import type { HomeAdProject } from '../home/ads/placements';
+import { FieldLogMoreWork } from '../home/fieldlog/MoreWork';
+import { resolveHomeProfileWorks } from '../home/fieldlog/readme-works';
+import { getPrivacyNoticeData } from '../home/privacy/load';
+import { getDiscordPresence } from '../home/public';
 import {
 	HOME_REACTIONS_TARGET,
 	HomePage,
@@ -14,11 +16,11 @@ import {
 	getHomeReactions,
 	getHomeSystemStatus,
 	recordHomeHit,
-} from '../home/public.ts';
-import { SelectedWorks } from '../portfolio/components/cards/Works.tsx';
+} from '../home/public';
 import type { PortfolioProject } from '../portfolio/data/schema.ts';
 import { resolveSelectedWorks } from '../portfolio/data/selected.ts';
-import { listPortfolioProjects } from '../portfolio/public.ts';
+import { listPortfolioProjects } from '../portfolio/public';
+import { resolveCanonLeadWorks } from './portfolio/lead-works';
 
 /**
  * TanStack Start route binding for the canonical home surface.
@@ -85,6 +87,11 @@ export const Route = createFileRoute('/')({
 			// pointers) never enters the client bundle.
 			getPrivacyNoticeData(),
 		]);
+		// Issue #1294 — the committed selection still bounds which
+		// catalogue rows the canon may present; Issue #1266 (goal §15)
+		// then fixes WHICH three lead and in which order.
+		const selectedProjects = resolveSelectedWorks(portfolioProjects ?? []);
+		const readmeWorks = resolveHomeProfileWorks(portfolioProjects ?? []);
 		return {
 			services: SYSTEM_SERVICES,
 			statuses,
@@ -111,13 +118,15 @@ export const Route = createFileRoute('/')({
 				.map(toHomeAdProject)
 				.filter((project): project is HomeAdProject => project !== null)
 				.slice(0, 4),
-			// Issue #1294 — the Selected Works band reads the portfolio
-			// obligation's committed selection (`selected.ts`) resolved
-			// against the same catalogue page. The route owns the
-			// composition edge: the loader ships the resolved rows and
-			// `HomeRoute` renders the SAME `SelectedWorks` component the
-			// /portfolio index uses, so the two surfaces cannot drift.
-			selectedProjects: resolveSelectedWorks(portfolioProjects ?? []),
+			// Issue #1266 (goal §15) — the resolved canon lead works:
+			// the three works the settled publication design names, in
+			// its order, whatever the public selection file says. The
+			// hero spread takes the first two, the more-work band the
+			// third.
+			leadWorks: resolveCanonLeadWorks(selectedProjects),
+			// The same committed public cover images as the GitHub profile
+			// README, resolved through the portfolio's published rows.
+			readmeWorks,
 			// Issue #320 — Discord presence card from the D1 snapshot.
 			// Optional: degrades to unavailable when missing/stale.
 			discordPresence,
@@ -131,21 +140,21 @@ export const Route = createFileRoute('/')({
 	 * fallback title (`my-web-2026`) and declared no description and
 	 * no canonical at all — the flagship URL of the site was the one
 	 * page a crawler could not resolve to a canonical document. The
-	 * public-route head gate (`test/contract/seo/head.test.ts`)
+	 * public-route head gate (`test/integration/seo-head.test.ts`)
 	 * now fails on that, which is the point of the gate.
 	 *
 	 * The description restates the page's hero self-introduction
 	 * rather than inventing copy: `src/home/hero.tsx` says the same
 	 * thing on the page, and every claim in it is grounded in
 	 * `docs/personal/domain.md` §8–§9 and the published portfolio
-	 * (`src/portfolio/data/seed.ts`).
+	 * (`src/portfolio/seed.ts`).
 	 *
 	 * Canonical is the origin WITH its trailing slash — `/` is the
 	 * home document and the gate derives the expected value from the
 	 * route id, so `/` and `` must not disagree. The same link is
 	 * also the sitemap entry's target (Issue #420): the sitemap
 	 * contract is that every `<loc>` IS the page's canonical URL, and
-	 * `scripts/check-sitemap/route-coverage.test.mjs` asserts this
+	 * `scripts/check-sitemap-route-coverage.test.mjs` asserts this
 	 * literal and the sitemap inventory agree, so the two cannot
 	 * drift apart silently.
 	 */
@@ -176,13 +185,11 @@ function HomeRoute() {
 		<HomePage
 			data={data}
 			selectedWorksBand={
-				data.selectedProjects.length > 0 ? (
-					// Home exhibits the SAME band over a shorter slice —
-					// one hierarchy, two placements. The agy review of
-					// PR #1299 rejected a second home-only presentation
-					// as layout whiplash (Issue #1294).
-					<SelectedWorks works={data.selectedProjects.slice(0, 6)} headingLevel="h2" />
-				) : null
+				// Issue #1266 (goal §15) — the home's third lead work
+				// (the MV), the band slot's one work; the ten-work
+				// enumeration the slot used to render belongs to
+				// /portfolio now.
+				<FieldLogMoreWork work={data.leadWorks[2]} readmeWorks={data.readmeWorks} />
 			}
 		/>
 	);

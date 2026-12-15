@@ -28,6 +28,12 @@
 	"ignoreExportsUsedInFile": true,
 	"ignoreIssues": {
 		"docs/verification/github-profile/v11/proto-gen6-approved.mjs": ["files"],
+		"docs/verification/design/1471-handoff/capture.mjs": ["files"],
+		"*.local.mjs": ["files"],
+		"src/editorial/field-notes/catalogue.tsx": ["files"],
+		"src/editorial/field-notes/parts/entry.tsx": ["files"],
+		"src/editorial/field-notes/canon.ts": ["exports"],
+		"src/editorial/field-notes/sheet.tsx": ["exports"],
 		"src/vendor/**": [
 			"files",
 			"exports",

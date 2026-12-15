@@ -81,10 +81,12 @@ const PORTFOLIO = (slug: string) => `/portfolio/${slug}`;
 const SITE_REPO_URL = 'https://github.com/rebuildup/my-web-2026';
 
 /**
- * Tastile is a current project but has no public portfolio entry yet;
- * `/about`'s Current section is the public record that names it.
+ * Tastile has no portfolio case study in this repository. Its public
+ * repositories are the evidence targets for the technologies listed here.
  */
-const ABOUT_URL = '/about';
+const TASTILE_WEB_URL = 'https://github.com/tastile/tastile-web';
+const TASTILE_ANDROID_URL = 'https://github.com/tastile/tastile-android';
+const TASTILE_CORE_URL = 'https://github.com/tastile/tastile-core';
 
 const LEGACY_ABOUT_URL = 'https://yusuke-kim.com/about/';
 
@@ -106,7 +108,7 @@ export const SKILLS: readonly SkillEntry[] = [
 		summary: 'my-web-2026 / tastile / Aulymo の実装言語。',
 		evidence: [
 			{ label: 'my-web-2026', href: SITE_REPO_URL },
-			{ label: 'Tastile', href: ABOUT_URL },
+			{ label: 'Tastile web', href: TASTILE_WEB_URL },
 			{ label: 'Aulymo', href: PORTFOLIO('aulymo-v03') },
 		],
 	},
@@ -119,7 +121,7 @@ export const SKILLS: readonly SkillEntry[] = [
 		summary: 'my-web-2026 と Tastile の UI 実装。',
 		evidence: [
 			{ label: 'my-web-2026', href: SITE_REPO_URL },
-			{ label: 'Tastile', href: ABOUT_URL },
+			{ label: 'Tastile web', href: TASTILE_WEB_URL },
 		],
 	},
 	{
@@ -167,7 +169,7 @@ export const SKILLS: readonly SkillEntry[] = [
 		summary: 'my-web-2026 / Tastile の build toolchain。',
 		evidence: [
 			{ label: 'my-web-2026', href: SITE_REPO_URL },
-			{ label: 'Tastile', href: ABOUT_URL },
+			{ label: 'Tastile web', href: TASTILE_WEB_URL },
 		],
 	},
 	{
@@ -186,7 +188,7 @@ export const SKILLS: readonly SkillEntry[] = [
 		usage: 'current',
 		context: 'tastile',
 		summary: 'Tastile の Android client 実装。',
-		evidence: [{ label: 'Tastile', href: ABOUT_URL }],
+		evidence: [{ label: 'Tastile Android', href: TASTILE_ANDROID_URL }],
 	},
 	{
 		id: 'rust',
@@ -194,17 +196,8 @@ export const SKILLS: readonly SkillEntry[] = [
 		category: 'language',
 		usage: 'current',
 		context: 'tastile',
-		summary: 'Tastile の desktop / backend 側で使用。',
-		evidence: [{ label: 'Tastile', href: ABOUT_URL }],
-	},
-	{
-		id: 'tauri',
-		name: 'Tauri',
-		category: 'framework',
-		usage: 'current',
-		context: 'tastile',
-		summary: 'Tastile の desktop client。',
-		evidence: [{ label: 'Tastile', href: ABOUT_URL }],
+		summary: 'Tastile の core engine / backend 側で使用。',
+		evidence: [{ label: 'Tastile core', href: TASTILE_CORE_URL }],
 	},
 	{
 		id: 'c-plus-plus',
@@ -283,8 +276,8 @@ export const SKILL_USAGE_LABELS: Readonly<Record<SkillUsage, string>> = {
 /**
  * The context groups the skills surface renders, in committed
  * order (Issue #1296). `href` links the group header to the work
- * that anchors it — the platform's repository, the `/about`
- * current section for Tastile (no public portfolio entry yet),
+ * that anchors it — the platform's repository, the public Tastile
+ * web repository,
  * the MultiSlicer case study for the After Effects tools, and the
  * legacy record for finished work.
  */
@@ -306,7 +299,7 @@ export const SKILL_CONTEXTS: readonly SkillContextGroup[] = [
 		id: 'tastile',
 		label: 'Tastile',
 		description: 'scheduling product の multi-client stack。',
-		href: ABOUT_URL,
+		href: TASTILE_WEB_URL,
 	},
 	{
 		id: 'creative-tools',

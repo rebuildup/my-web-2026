@@ -1,9 +1,10 @@
 import { css, cx } from '../../../styled-system/css';
+import { FigStamp, MarginNote, SpecimenSheet, StampMark } from '../../editorial/field-notes';
 import { PageSection } from '../../editorial/primitives/blocks/PageSection.tsx';
 import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
 import { Button } from '../../editorial/primitives/controls/Button.tsx';
 import { Cluster, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
-import { Split } from '../../editorial/primitives/layout/Grid.tsx';
+import { Grid, Split } from '../../editorial/primitives/layout/Grid.tsx';
 import {
 	eyebrowMonoSm,
 	focusRing,
@@ -22,7 +23,7 @@ import { ImageCls } from './sections/widgets/ImageCls.tsx';
 import { InteractiveStates } from './sections/widgets/InteractiveStates.tsx';
 import { ReactionPicker } from './sections/widgets/ReactionPicker.tsx';
 import { TableCode } from './sections/widgets/TableCode.tsx';
-import type { DesignSystemTokenData } from './tokens.ts';
+import type { DesignSystemTokenData } from './tokens';
 
 /**
  * DesignSystemPage — `/design-system` route surface (presentation only).
@@ -47,7 +48,7 @@ import type { DesignSystemTokenData } from './tokens.ts';
  *   - — Tone matrix         Issue #1110: the full 8-tone × 7-variant
  *                            `PageSection`/`Panel` surface contract as
  *                            real bands, measured by
- *                            `browser/a11y/system-tones.spec.ts`.
+ *                            `e2e/design-system-tones.spec.ts`.
  *   - 05 Interactive states default / hover / focus / pressed on `<a>` + `<button>`.
  *                            It also carries the Issue #394 keyboard
  *                            fixture: the shipped reaction picker
@@ -92,10 +93,24 @@ import type { DesignSystemTokenData } from './tokens.ts';
  * accent hex values — every color is sourced through the semantic
  * layer so the showcase stays accurate when the palette evolves.
  */
+/**
+ * Issue #1266 wave 4 — every specimen section carries its plate
+ * number in the margin hand, same grammar as the field log's
+ * `FIG.n` stamps.
+ */
+function figEyebrow(fig: string, label: string) {
+	return (
+		<span className={css({ display: 'inline-flex', alignItems: 'center', gap: '2' })}>
+			<FigStamp fig={fig} />
+			{label}
+		</span>
+	);
+}
+
 export function DesignSystemPage({ tokenData }: { tokenData: DesignSystemTokenData }) {
 	return (
 		<>
-			<Hero />
+			<Hero tokenData={tokenData} />
 			<main id="design-system-main">
 				<ColorSection tokenData={tokenData} />
 				<TypographySection />
@@ -113,9 +128,9 @@ export function DesignSystemPage({ tokenData }: { tokenData: DesignSystemTokenDa
 	);
 }
 
-function Hero() {
+function Hero({ tokenData }: { tokenData: DesignSystemTokenData }) {
 	return (
-		<PageSection rhythm="hero" labelledBy="design-system-hero-title">
+		<PageSection rhythm="hero" hero="statement" labelledBy="design-system-hero-title">
 			<Split rowGap="10" className={css({ alignItems: 'start' })}>
 				<aside
 					aria-hidden="true"
@@ -140,7 +155,13 @@ function Hero() {
 						minWidth: '0',
 					})}
 				>
-					<span className={css(eyebrowMonoSm)}>/design-system · editorial showcase</span>
+					{/* Issue #1266 v2 vision review — the page reads as a
+					    specimen sheet of the token layer, so the entry
+					    carries the log's chapter stamp instead of a bare
+					    path line. */}
+					<span className={css(eyebrowMonoSm, { color: 'mono.ink.secondary' })}>
+						FIELD LOG — CH.00 · /design-system <StampMark rotate={-3}>Spec sheet</StampMark>
+					</span>
 					<h1 id="design-system-hero-title" className={css(pageTitle)}>
 						Design System
 					</h1>
@@ -187,8 +208,34 @@ function Hero() {
 						</a>{' '}
 						が正本、 このページは視覚的な検証用 mirror。
 					</p>
+					{/* Issue #1266 v2 — the margin annotation: every
+					    swatch below is a mounted specimen, not a swatch
+					    picker. */}
+					<p className={css({ margin: '0', marginBlockStart: '4' })}>
+						<MarginNote flag="reference">
+							標本棚 — every colour below is a mounted specimen of the token layer
+						</MarginNote>
+					</p>
 				</div>
 			</Split>
+			{/* Issue #1341 — field-tone hero band: the page's protagonist
+			    is the token layer itself, so the entry carries the three
+			    approved classification fields (the same `accent.field.*`
+			    values + `mono.ink.onColour` ink the Colour section
+			    specimens use) as a compact plate before the section
+			    index. The plate is decorative evidence — the measured
+			    specimens stay in section 01. Issue #1266 wave 4 — the
+			    plate mounts on the notebook's own spec sheet: tape,
+			    a SPEC SHEET stamp and the measurement ruler. */}
+			<SpecimenSheet
+				eyebrow="NOTEBOOK SPEC — TOKEN LAYER"
+				meta="3 families"
+				fig="FIG.00"
+				scale
+				className={css({ marginBlockStart: '10' })}
+			>
+				<FieldPlate tokenData={tokenData} />
+			</SpecimenSheet>
 			{/* Issue #1298 — wayfinding for a 24k px specimen: the audit
 			    flagged the page as too large to scan, so the entry now
 			    carries a compact index of every section. Compression or
@@ -196,6 +243,69 @@ function Hero() {
 			    #1266 §8.3); this is the navigation half only. */}
 			<SectionIndex />
 		</PageSection>
+	);
+}
+
+/**
+ * The hero's field-tone plate (Issue #1341): the three classification
+ * colour fields as one band. Values come from the server-resolved
+ * `tokenData` — `accent.field.<id>` for the ground and
+ * `mono.ink.onColour` for the ink, the same approved pairing the
+ * Colour section measures — so the plate can never drift from the
+ * tokens it claims to show. English mono labels only: the specimen
+ * names are token paths, not prose.
+ */
+function FieldPlate({ tokenData }: { tokenData: DesignSystemTokenData }) {
+	return (
+		<Grid columns={3} gap="2" className={css({ marginBlockStart: '10' })}>
+			{tokenData.families.map((family) => (
+				<div
+					key={family.id}
+					className={css({
+						display: 'flex',
+						flexDirection: 'column',
+						justifyContent: 'space-between',
+						gap: '4',
+						minHeight: '28',
+						paddingBlock: '6',
+						paddingInline: '6',
+						borderRadius: 'md',
+					})}
+					style={{ backgroundColor: family.fieldHex, color: tokenData.onColourHex }}
+				>
+					<span
+						className={css({
+							fontFamily: 'mono',
+							fontSize: 'xs',
+							letterSpacing: '0.08em',
+							textTransform: 'uppercase',
+						})}
+					>
+						content classification
+					</span>
+					<span
+						className={css({
+							fontFamily: 'heading',
+							fontSize: { base: '3xl', md: '4xl' },
+							fontWeight: '700',
+							lineHeight: '1.05',
+							letterSpacing: '-0.02em',
+						})}
+					>
+						{family.id}
+					</span>
+					<code
+						className={css({
+							fontFamily: 'mono',
+							fontSize: 'xs',
+							overflowWrap: 'anywhere',
+						})}
+					>
+						{family.fieldToken}
+					</code>
+				</div>
+			))}
+		</Grid>
 	);
 }
 
@@ -221,7 +331,10 @@ const SECTION_INDEX: readonly { readonly href: string; readonly label: string }[
 function SectionIndex() {
 	return (
 		<nav aria-label="セクション index" className={css({ marginBlockStart: '10' })}>
-			<p className={css(noteMonoSm)}>Sections</p>
+			{/* Vision-review fix (Issue #1266 v2 round 3): the index
+			    label took `text.muted`, which sinks into the dark paper;
+			    secondary ink matches the chips below it. */}
+			<p className={css({ ...noteMonoSm, color: 'mono.ink.secondary' })}>Sections</p>
 			<Cluster as="ul" gap="2" className={cx(listResetClassName, css({ marginBlockStart: '3' }))}>
 				{SECTION_INDEX.map((item) => (
 					<li key={item.href}>
@@ -234,10 +347,15 @@ function SectionIndex() {
 								minHeight: '8',
 								borderRadius: 'full',
 								fontFamily: 'mono',
-								fontSize: 'xs',
-								fontWeight: '400',
+								// Vision-review fix (Issue #1266 v2 round 2): the
+								// `xs`/400/`text.muted` chip labels read as
+								// smudges on the dark paper; `sm`/600 on the
+								// secondary ink restores the index's wayfinding
+								// contrast in both schemes.
+								fontSize: 'sm',
+								fontWeight: '600',
 								letterSpacing: '0.04em',
-								color: 'text.muted',
+								color: 'mono.ink.secondary',
 								_hover: { borderColor: 'border.strong', color: 'text.default' },
 							})}
 						>
@@ -255,7 +373,7 @@ function ColorSection({ tokenData }: { tokenData: DesignSystemTokenData }) {
 		<PageSection labelledBy="design-system-color" separator>
 			<SectionHeading
 				id="design-system-color"
-				eyebrow="01 — Color"
+				eyebrow={figEyebrow('FIG.01', '01 — Color')}
 				title="色 / Colour as surface"
 				description="色はモノクロの地の上にだけ載ります。分類は語・形・位置が担い、色面の文字は色ではなく地の墨（mono.ink）です。状態は分類色を借り、操作は墨です。"
 				variant="spread"
@@ -271,7 +389,7 @@ function TypographySection() {
 		<PageSection labelledBy="design-system-typography" separator>
 			<SectionHeading
 				id="design-system-typography"
-				eyebrow="02 — Typography"
+				eyebrow={figEyebrow('FIG.02', '02 — Typography')}
 				title="組版 / Type scale"
 				description="heading (Zen Kaku Gothic New) / body (Noto Sans JP) / mono (JetBrains Mono) を text.xs〜text.2xl の scale で並べます。"
 				variant="spread"
@@ -287,7 +405,7 @@ function SpacingSection() {
 		<PageSection labelledBy="design-system-spacing" separator>
 			<SectionHeading
 				id="design-system-spacing"
-				eyebrow="03 — Spacing"
+				eyebrow={figEyebrow('FIG.03', '03 — Spacing')}
 				title="余白 / Whitespace scale"
 				description="editorial の余白は ≈1.618x で段階を刻みます。 左端は固定のラベル列で揃え、バーは塗りの幅だけで示します。"
 				variant="spread"
@@ -303,7 +421,7 @@ function SurfaceSection() {
 		<PageSection labelledBy="design-system-surface" separator>
 			<SectionHeading
 				id="design-system-surface"
-				eyebrow="04 — Surface"
+				eyebrow={figEyebrow('FIG.04', '04 — Surface')}
 				title="面 / Surface treatments"
 				description="bg.canvas / bg.surface / accent.surface の三段を、border ではなく塗りの差だけで区別して示します。"
 				variant="spread"
@@ -319,7 +437,7 @@ function InteractiveSection() {
 		<PageSection labelledBy="design-system-states" separator>
 			<SectionHeading
 				id="design-system-states"
-				eyebrow="05 — Interactive"
+				eyebrow={figEyebrow('FIG.05', '05 — Interactive')}
 				title="状態 / Default · Hover · Focus · Pressed"
 				description="primary / secondary / link / button の四系統で、 default / hover / pressed / focus の状態差を semantic token だけで読みます。secondary は border を持たず、塗りと反転で示します。"
 				variant="spread"
@@ -336,7 +454,7 @@ function StatusSection() {
 		<PageSection labelledBy="design-system-status" separator>
 			<SectionHeading
 				id="design-system-status"
-				eyebrow="06 — Status"
+				eyebrow={figEyebrow('FIG.06', '06 — Status')}
 				title="識別子 / Status & category marks"
 				description="状態は形（StateMark）と語で示し、色では示しません。状態を示す色トークンはなく、印は見出しの墨（text.default）を継承します（Issue #887）。分類は design / code / writing / tool の 4 形と語で示し、色は 8px の印だけに載せます。"
 				variant="spread"
@@ -352,9 +470,9 @@ function ImageSection() {
 		<PageSection labelledBy="design-system-image" separator>
 			<SectionHeading
 				id="design-system-image"
-				eyebrow="07 — Image"
+				eyebrow={figEyebrow('FIG.07', '07 — Image')}
 				title="画像 / CLS fixture"
-				description="Issue #486 の計測面。実運用の PortfolioMediaFigure を固定データで描画し、width/height・loading=lazy・placeholder の枠予約を E2E で実測する（browser/image-cls.spec.ts、証跡は docs/verification/perf/images-cls-fixture.webp）。"
+				description="Issue #486 の計測面。実運用の PortfolioMediaFigure を固定データで描画し、width/height・loading=lazy・placeholder の枠予約を E2E で実測する（e2e/image-cls.spec.ts、証跡は docs/verification/perf/images-cls-fixture.webp）。"
 				variant="spread"
 			>
 				<ImageCls />
@@ -377,7 +495,7 @@ function CjkSection() {
 		<PageSection labelledBy="design-system-cjk" separator>
 			<SectionHeading
 				id="design-system-cjk"
-				eyebrow="08 — CJK line-break"
+				eyebrow={figEyebrow('FIG.08', '08 — CJK line-break')}
 				title="禁則処理 / Line breaking"
 				description="ja / zh-Hans / zh-Hant / ko の見出しと本文を 3 段階の opt-in（出荷状態 → lang のみ → lang + CJK タイポグラフィ）で並べます。表示用の検証文言であり、公開コピーの推敲ではありません。幅を狭くして禁則と折り返しの実挙動を確認してください。"
 				variant="spread"
@@ -393,7 +511,7 @@ function TableCodeSection() {
 		<PageSection labelledBy="design-system-table-code" separator>
 			<SectionHeading
 				id="design-system-table-code"
-				eyebrow="09 — table & code"
+				eyebrow={figEyebrow('FIG.09', '09 — table & code')}
 				title="表とコードブロックの読みやすさ"
 				description="Issue #407 の fixture です。caption と scope 付きヘッダーセルで表構造を伝え、横スクロールはコンポーネント内部に閉じ込め、スクロール領域はキーボードから到達できます。正常 / 空 / 失敗 / 縮小表示の 4 状態をそのまま再現します。"
 				variant="spread"
@@ -417,7 +535,7 @@ function CompositionSection() {
 		<PageSection labelledBy="design-system-composition" separator rhythm="feature">
 			<SectionHeading
 				id="design-system-composition"
-				eyebrow="10 — Composition"
+				eyebrow={figEyebrow('FIG.10', '10 — Composition')}
 				title="構図 / Composition primitives"
 				description="ADR-0023 の構成原語です。Grid template=&quot;12&quot; + GridItem の非対称配置、Breakout による measure 逸脱、Overlap による figure/ground の重なりを、契約内で宣言的に組みます。"
 			>

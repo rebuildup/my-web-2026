@@ -1,6 +1,8 @@
 import { createFileRoute, notFound } from '@tanstack/react-router';
 import { ABOUT_DATA } from '../../about/profile/data.ts';
 import { personFactsFromAbout } from '../../about/render/structured-data.ts';
+import { FieldLog } from '../../editorial/field-notes';
+import { findCanonWork } from '../../editorial/field-notes/canon';
 import { PublicNav } from '../../editorial/menu';
 import { breadcrumbsChrome } from '../../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/menu/Breadcrumbs.tsx';
@@ -8,8 +10,8 @@ import { composeSocialCard } from '../../editorial/share';
 import { CreativeWorkJsonLd } from '../../editorial/structured-data';
 import { PortfolioDetail } from '../../portfolio/components';
 import { SlugSchema } from '../../portfolio/data/schema.ts';
-import { loadPortfolioAdjacent, loadPortfolioProject } from '../../portfolio/public.ts';
-import { creativeWorkFactsFromProject } from '../../portfolio/structured-data.ts';
+import { loadPortfolioAdjacent, loadPortfolioProject } from '../../portfolio/public';
+import { creativeWorkFactsFromProject } from '../../portfolio/structured-data';
 
 /**
  * `/portfolio/[slug]` — detail route (Issue #77).
@@ -38,13 +40,13 @@ import { creativeWorkFactsFromProject } from '../../portfolio/structured-data.ts
  *
  * OGP / metadata contract (Issue #421):
  *   `title`, `description`, `canonical` and the whole og / twitter
- *   set are composed by `src/editorial/share/card.ts` from the
+ *   set are composed by `src/editorial/social-card/card.ts` from the
  *   loader result, never restated per route. The interesting branch
  *   is the media-less project: the cover row is absent, or the R2
  *   custom domain is unbound so `composeMediaUrl` returns `null`.
  *   That used to degrade silently to an image-less summary card;
  *   it now publishes the site-owned fallback card
- *   (`src/editorial/share/contract.json#fallbackCard`) so the
+ *   (`src/editorial/social-card/contract.json#fallbackCard`) so the
  *   unfurl always has an image AND the degradation is nameable — the
  *   gate reads the emitted `og:image` and reports `fallback`.
  */
@@ -93,8 +95,9 @@ export const Route = createFileRoute('/portfolio/$slug')({
 
 function DetailRoute() {
 	const { project, adjacent } = Route.useLoaderData();
+	const canonWork = findCanonWork(project.slug);
 	return (
-		<>
+		<FieldLog>
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
@@ -102,8 +105,13 @@ function DetailRoute() {
 				facts={creativeWorkFactsFromProject(project)}
 				author={personFactsFromAbout(ABOUT_DATA)}
 			/>
-			<PortfolioDetail project={project} adjacent={adjacent} />
-		</>
+			<PortfolioDetail
+				project={project}
+				adjacent={adjacent}
+				canonWork={canonWork}
+				primaryAction={canonWork?.actions[0]}
+			/>
+		</FieldLog>
 	);
 }
 

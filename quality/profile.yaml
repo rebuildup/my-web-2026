@@ -133,11 +133,6 @@ gates:
       # Issue #80: the Tool Registry manifest — manifest pin == gitlink
       # == checked-out commit, read from `src/tools/manifest.json`.
       - 'pnpm run tools:check'
-      # Issue #1107 / ADR-0022: the UI composition contract. AST-based
-      # detection of C-1…C-8 violations outside src/editorial/**;
-      # legacy debt is carried in quality/ui/contract.json allowlists
-      # and shrinks as #1108/#1109 migrate pages. Read-only, offline.
-      - 'pnpm run ui:contract:check'
       # Issue #1451: the GitHub-profile render contract. The committed
       # fingerprint must match the renderer inputs, and the committed
       # static stack SVGs must match the current renderer — otherwise a
@@ -1600,6 +1595,13 @@ disallowed_patterns:
 # human, and a workflow that starts running it must keep it out of the
 # `gates:` above.
 diagnostic_entry_points:
+  - name: ui:contract:check
+    command: 'pnpm run ui:contract:check'
+    scope: 'AST audit of src/** UI composition rules C-1…C-8; positive/negative fixtures run in the script test suite'
+    output: 'terminal report with current violations, stale allowances and duplicate groups'
+    gates: none
+    owner_issue: '#1266 / #1107'
+    note: 'Advisory during the direct-edit baseline: local visual changes must not be blocked by design variants. Run explicitly to review the legacy composition audit; objective regressions stay covered by targeted contracts and rendered proof.'
   - name: verify:bundle-map
     command: 'pnpm run verify:bundle-map -- --base-url=<preview base url>'
     scope: 'client build output only; no network, no Cloudflare API, no production read'

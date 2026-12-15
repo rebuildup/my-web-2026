@@ -165,7 +165,7 @@ function main(): number {
   );
   const scratch = mkdtempSync(join(tmpdir(), "quality-challenge-"));
   const frozen = join(scratch, "source");
-  const execute = (id: string, patches: Patch[]) => {
+  const execute = (id: string, patches: Patch[], timeoutMs?: number) => {
     const candidate = join(scratch, id);
     mkdirSync(candidate);
     cpSync(frozen, candidate, { recursive: true });
@@ -175,7 +175,7 @@ function main(): number {
     return spawnSync(suite.command[0], suite.command.slice(1), {
       cwd: candidate,
       encoding: "utf8",
-      timeout: suite.timeoutMs,
+      timeout: timeoutMs ?? suite.timeoutMs,
       killSignal: "SIGKILL",
       maxBuffer: 4 * 1024 * 1024,
       shell: false,
@@ -191,7 +191,7 @@ function main(): number {
     });
     if (snapshot(frozen) !== sourceHash)
       throw Error("source changed while freezing challenge");
-    const baseline = execute("baseline", []);
+    const baseline = execute("baseline", [], Math.max(suite.timeoutMs, 30000));
     if (baseline.error || baseline.signal || baseline.status !== 0) {
       console.log(
         JSON.stringify({

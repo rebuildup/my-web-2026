@@ -848,6 +848,15 @@
 					"public/github-profile/stack/dark-mobile.svg",
 					"public/github-profile/stack/light-desktop.svg",
 					"public/github-profile/stack/light-mobile.svg",
+					"public/proposals/canon/slicing-model.svg",
+					"public/v2/k/grain.svg",
+					"public/v2/k/grid-dark.svg",
+					"public/v2/k/grid-light.svg",
+					"public/v2/k/stitch-dark.svg",
+					"public/v2/k/stitch-light.svg",
+					"public/v2/k/tape-dark.svg",
+					"public/v2/k/tape-light.svg",
+					"src/editorial/field-notes/parts/marks.tsx",
 					"src/editorial/primitives/media/Symbol.tsx",
 					"src/home/chrome/mark.tsx",
 					"src/http/github-profile/data/bands.ts",
@@ -945,6 +954,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
+					"src/editorial/field-notes/canon.ts",
 					"src/portfolio/notion/snapshot.json"
 				]
 			},
@@ -3645,6 +3655,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
+					"src/editorial/field-notes/canon.ts",
 					"src/portfolio/notion/snapshot.json"
 				]
 			},
@@ -3831,6 +3842,15 @@
 				]
 			},
 			{
+				"url": "https://github.com/rebuildup/aude-skills",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/portfolio/data/seed.ts"
+				]
+			},
+			{
 				"url": "https://github.com/rebuildup/design-skills",
 				"host": "github.com",
 				"kind": "external",
@@ -3993,6 +4013,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
+					"src/portfolio/notion/publish.ts",
 					"src/portfolio/notion/snapshot.json"
 				]
 			},
@@ -4020,6 +4041,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
+					"src/portfolio/notion/publish.ts",
 					"src/portfolio/notion/snapshot.json"
 				]
 			},
@@ -4030,6 +4052,24 @@
 				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/hoxay",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/portfolio/notion/publish.ts"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/hoxay-plugins",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/portfolio/notion/publish.ts"
 				]
 			},
 			{
@@ -4047,6 +4087,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
+					"src/editorial/field-notes/canon.ts",
 					"src/portfolio/notion/snapshot.json"
 				]
 			},
@@ -4198,8 +4239,7 @@
 				"id": false,
 				"files": [
 					"src/home/feed/github-activity.json",
-					"src/personal/engagement/Page.preview.ts",
-					"src/portfolio/data/seed.ts"
+					"src/personal/engagement/Page.preview.ts"
 				]
 			},
 			{
@@ -4560,7 +4600,26 @@
 				"kind": "external",
 				"id": false,
 				"files": [
+					"src/about/profile/skills.ts",
 					"src/activity/fixtures.ts"
+				]
+			},
+			{
+				"url": "https://github.com/tastile/tastile-core",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/skills.ts"
+				]
+			},
+			{
+				"url": "https://github.com/tastile/tastile-web",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/skills.ts"
 				]
 			},
 			{
@@ -5355,6 +5414,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
+					"src/editorial/field-notes/canon.ts",
 					"src/portfolio/notion/snapshot.json"
 				]
 			},
@@ -5688,6 +5748,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
+					"src/editorial/field-notes/canon.ts",
 					"src/portfolio/notion/snapshot.json"
 				]
 			},
@@ -6295,6 +6356,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
+					"src/editorial/field-notes/canon.ts",
 					"src/portfolio/notion/snapshot.json"
 				]
 			},

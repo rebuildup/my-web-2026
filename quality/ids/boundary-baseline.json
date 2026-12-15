@@ -298,6 +298,16 @@
 			"match": "quality/profile.yaml"
 		},
 		{
+			"file": "src/routes/profiles/StackPage.tsx",
+			"rule": "repo-path",
+			"match": "quality/profile.yaml"
+		},
+		{
+			"file": "src/routes/profiles/StackPage.tsx",
+			"rule": "repo-path",
+			"match": "src/server.ts"
+		},
+		{
 			"file": "src/tools/artifact-inventory.ts",
 			"rule": "repo-path",
 			"match": "quality/artifact-inventory.json"

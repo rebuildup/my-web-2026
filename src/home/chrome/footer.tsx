@@ -23,12 +23,9 @@ import { PACKAGE_VERSION } from '../version.ts';
  * public claim and the implementation have one source and a test that
  * fails when they diverge.
  *
- * Issue #31 — editorial spread (fourth pass). The footer sits on
- * the same 12-column grid as the rest of the page, divided into
- * three equal columns. The `04` decoration jumps to `4xl` (64px) —
- * since Issue #287 it is the home surface's only `4xl` site, the
- * bottom bookend to the Hero mark at the top. Per-element
- * `marginBlockStart` carries the proximity rule within each column.
+ * The footer follows the same single-column reading order as Home:
+ * edition, platform metadata, index, then the privacy notice. The
+ * `04` decoration is the closing mark after the page's opening identity.
  */
 export interface FooterProps {
 	/**
@@ -48,18 +45,7 @@ export function Footer({ privacyNotice }: FooterProps) {
 			})}
 		>
 			<Container>
-				<div
-					className={css({
-						display: 'grid',
-						gridTemplateColumns: {
-							base: '1fr',
-							lg: 'minmax(0, 4fr) minmax(0, 4fr) minmax(0, 4fr)',
-						},
-						columnGap: { base: '0', lg: '10' },
-						rowGap: { base: '10', lg: '0' },
-						alignItems: 'start',
-					})}
-				>
+				<Stack gap="10">
 					<div
 						className={css({
 							display: 'flex',
@@ -149,7 +135,7 @@ export function Footer({ privacyNotice }: FooterProps) {
 							</li>
 						</Stack>
 					</div>
-				</div>
+				</Stack>
 				{privacyNotice ? <PrivacyNotice {...privacyNotice} /> : null}
 			</Container>
 		</footer>

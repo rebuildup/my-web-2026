@@ -2,6 +2,7 @@ import { useId, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { css } from '../../../styled-system/css';
 import { ScrollRegion } from '../../editorial/blocks/table.tsx';
+import { FigStamp, SpecimenSheet, StampMark } from '../../editorial/field-notes';
 import { PageHero } from '../../editorial/primitives/blocks/PageHero.tsx';
 import { PageSection } from '../../editorial/primitives/blocks/PageSection.tsx';
 import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
@@ -12,16 +13,16 @@ import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
 import { Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
 import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
 import { focusRing, vStackGap2 } from '../../editorial/primitives/type/shared-styles.ts';
-import { formatDate, layerLabel, shortRef } from '../format.ts';
-import { KEYBOARD_DEFAULT_LAYER } from '../types.ts';
+import { formatDate, layerLabel, shortRef } from '../format';
+import { KEYBOARD_DEFAULT_LAYER } from '../types';
 import type {
 	KeyboardLayer,
 	KeyboardLayerGroup,
 	KeyboardPageData,
 	KeyboardPlatform,
 	KeyboardPlatformId,
-} from '../types.ts';
-import { KeyDetail, KeyboardDiagram, layerCaption, syncedLine } from './KeyboardDiagram.tsx';
+} from '../types';
+import { KeyDetail, KeyboardDiagram, layerCaption, syncedLine } from './KeyboardDiagram';
 
 /**
  * `/keyboard` presentation shell.
@@ -66,7 +67,7 @@ const GROUP_LABEL: Readonly<Record<KeyboardLayerGroup, string>> = {
 	extra: '追加',
 };
 
-const _heroInnerStyle = css({
+const heroInnerStyle = css({
 	display: 'flex',
 	flexDirection: 'column',
 	alignItems: 'flex-start',
@@ -74,7 +75,7 @@ const _heroInnerStyle = css({
 	maxWidth: '52rem',
 });
 
-const _eyebrowStyle = css({
+const eyebrowStyle = css({
 	margin: '0',
 	fontFamily: 'mono',
 	fontSize: 'xs',
@@ -86,7 +87,7 @@ const _eyebrowStyle = css({
 	color: 'text.default',
 });
 
-const _titleStyle = css({
+const titleStyle = css({
 	margin: '0',
 	fontFamily: 'heading',
 	fontSize: { base: '3xl', md: '5xl' },
@@ -96,7 +97,7 @@ const _titleStyle = css({
 	color: 'text.default',
 });
 
-const _leadStyle = css({
+const leadStyle = css({
 	margin: '0',
 	fontSize: { base: 'md', md: 'lg' },
 	lineHeight: '1.75',
@@ -267,12 +268,13 @@ const layerTabStyle = css({
 
 const diagramGridStyle = css({
 	display: 'grid',
-	// `minmax(0, 1fr)`, not `1fr`: a bare `1fr` track is sized by its
-	// items' min-content width, so the diagram's intrinsic width would
-	// widen the DOCUMENT at phone width instead of scrolling inside the
-	// diagram's own region. `browser/pages/keyboard.spec.ts` asserts that the
-	// document does not scroll horizontally at 390px.
-	gridTemplateColumns: { base: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) 21rem' },
+	// Design-fix round (Issue #1266): the two-column `lg` split
+	// (diagram + 21rem KeyDetail) left the diagram column narrower
+	// than the array's 710px floor, so the rightmost key column
+	// clipped inside the scroll region. The diagram now takes the
+	// full measure — every key visible at once — and KeyDetail
+	// stacks beneath it.
+	gridTemplateColumns: 'minmax(0, 1fr)',
 	gap: '5',
 	alignItems: 'start',
 });
@@ -394,31 +396,130 @@ export function KeyboardPage({ data }: KeyboardPageProps) {
 		// `main` landmarks where a reader meets one. The landmark now
 		// belongs to the page, and the branches are ordinary sections.
 		<main>
-			{/* Issue #1163 — the entry's right column carries the page's
-			    own three facts (the layout it draws, and the two
-			    toolchains it separates). They were a row of badges
-			    under the lead; here they state what the page is about
-			    while the title is read. */}
-			<PageHero
-				labelledBy={`${baseId}-title`}
-				eyebrow="/keyboard · input"
-				title={PAGE_TITLE}
-				description="大西配列を土台にした macOS / Windows のキーボード設定を、実際のキー位置に沿って表示します。macOS の hidutil によるベース差し替えと、Kanata のレイヤーを分けて扱い、Space 長押しや Shift 長押しで変わる操作も確認できます。"
-				asideLabel="Scope"
-				aside={
-					<div className={factRowStyle}>
-						<Badge tone="neutral">大西配列 + QWERTY</Badge>
-						<Badge tone="neutral">macOS: hidutil + Kanata</Badge>
-						<Badge tone="neutral">Windows: Kanata</Badge>
-					</div>
-				}
-			/>
+			{/* Issue #1341 — the keyboard diagram IS the protagonist, so
+			    the ready state opens on a poster of the default
+			    platform/layer instead of the text-only PageHero. The
+			    poster's keys are spans, not buttons: selection stays in
+			    the 「配列とレイヤー」 section below. States without a
+			    drawable catalog keep the statement hero — there is no
+			    diagram to protagonist. */}
+			{data.status === 'ready' ? (
+				<KeyboardHero data={data} baseId={baseId} />
+			) : (
+				<StatementHero baseId={baseId} />
+			)}
 			{data.status === 'ready' ? (
 				<KeyboardPageReady data={data} baseId={baseId} />
 			) : (
 				<KeyboardPageUnavailable data={data} />
 			)}
 		</main>
+	);
+}
+
+/**
+ * The hero's poster target: the same default the interactive section
+ * opens on (macOS when it parsed, else the first ready platform; the
+ * base layer when present, else the first layer). `null` when no
+ * platform can draw a diagram — the caller then keeps the statement
+ * hero.
+ */
+function heroTarget(data: Extract<KeyboardPageData, { status: 'ready' }>) {
+	const ready = data.catalog.platforms.filter((platform) => platform.status === 'ready');
+	const platform = ready.find((candidate) => candidate.id === 'macos') ?? ready[0];
+	if (platform === undefined) return null;
+	const layer =
+		platform.layers.find((candidate) => candidate.id === KEYBOARD_DEFAULT_LAYER) ??
+		platform.layers[0];
+	if (layer === undefined) return null;
+	return { platform, layer };
+}
+
+/**
+ * The statement hero — kept for the states that have no drawable
+ * catalog (unavailable / no platform / a ready catalog with no layer
+ * to poster). The copy is the pre-#1341 hero verbatim.
+ */
+function StatementHero({ baseId }: { baseId: string }) {
+	return (
+		<PageHero
+			labelledBy={`${baseId}-title`}
+			eyebrow="FIELD LOG — CH.00 · /keyboard · specimen under study"
+			title={PAGE_TITLE}
+			description="大西配列を土台にした macOS / Windows のキーボード設定を、実際のキー位置に沿って表示します。macOS の hidutil によるベース差し替えと、Kanata のレイヤーを分けて扱い、Space 長押しや Shift 長押しで変わる操作も確認できます。"
+			asideLabel="Scope"
+			aside={
+				<div className={factRowStyle}>
+					<Badge tone="neutral">大西配列 + QWERTY</Badge>
+					<Badge tone="neutral">macOS: hidutil + Kanata</Badge>
+					<Badge tone="neutral">Windows: Kanata</Badge>
+				</div>
+			}
+		/>
+	);
+}
+
+function KeyboardHero({
+	data,
+	baseId,
+}: {
+	data: Extract<KeyboardPageData, { status: 'ready' }>;
+	baseId: string;
+}) {
+	const target = heroTarget(data);
+	if (target === null) {
+		return <StatementHero baseId={baseId} />;
+	}
+	const { platform, layer } = target;
+	return (
+		<PageSection rhythm="hero" hero="statement" labelledBy={`${baseId}-title`}>
+			<div className={heroInnerStyle}>
+				<p className={eyebrowStyle}>
+					FIELD LOG — CH.00 · /keyboard · dissection sheet{' '}
+					<StampMark rotate={-3}>Specimen</StampMark>
+				</p>
+				<h1 id={`${baseId}-title`} className={titleStyle}>
+					{PAGE_TITLE}
+				</h1>
+				<p className={leadStyle}>
+					大西配列を土台にした macOS / Windows
+					のキーボード設定を、実際のキー位置に沿って表示します。macOS の hidutil
+					によるベース差し替えと、Kanata のレイヤーを分けて扱い、Space 長押しや Shift
+					長押しで変わる操作も確認できます。
+				</p>
+				<div className={factRowStyle}>
+					<Badge tone="neutral">大西配列 + QWERTY</Badge>
+					<Badge tone="neutral">macOS: hidutil + Kanata</Badge>
+					<Badge tone="neutral">Windows: Kanata</Badge>
+				</div>
+			</div>
+			{/* The poster: the default platform + base layer drawn at full
+			    measure, mounted as the notebook's dissection sheet —
+			    tape, plate stamp and a measurement ruler along the foot.
+			    `poster` keys are spans — the hero teaches what the
+			    page IS; the section below stays the instrument. */}
+			<div className={css({ marginBlockStart: '8' })}>
+				<SpecimenSheet
+					eyebrow="SPECIMEN UNDER STUDY — KEYBOARD LAYOUT"
+					meta={layerCaption(platform, layer)}
+					fig="FIG.01"
+					scale
+				>
+					<p className={captionStyle}>
+						レイヤーの切り替えとキーごとの詳細は「配列とレイヤー」セクションで確認できます。
+					</p>
+					<div className={css({ marginBlockStart: '3' })}>
+						<KeyboardDiagram
+							platform={platform}
+							layer={layer}
+							selectedIndex={null}
+							onSelect={() => {}}
+							poster
+						/>
+					</div>
+				</SpecimenSheet>
+			</div>
+		</PageSection>
 	);
 }
 
@@ -517,7 +618,12 @@ function KeyboardPageReady({
 			<PageSection separator labelledBy={`${baseId}-layers`} id="keyboard-layers">
 				<SectionHeading
 					id={`${baseId}-layers`}
-					eyebrow="01 — layers"
+					eyebrow={
+						<span className={css({ display: 'inline-flex', alignItems: 'center', gap: '2' })}>
+							<FigStamp fig="FIG.03" />
+							01 — layers
+						</span>
+					}
 					title="配列とレイヤー"
 					description="プラットフォームを選び、次にレイヤーを選びます。キーを選ぶと、tap / hold の分岐と元の構文を表示します。"
 				/>
@@ -614,23 +720,37 @@ function KeyboardPageReady({
 										aria-labelledby={`${baseId}-layer-${platform.id}-${activeLayer.id}`}
 										className={css({ marginBlockStart: '5' })}
 									>
-										<div className={diagramGridStyle}>
-											<div>
-												<p className={captionStyle}>{layerCaption(platform, activeLayer)}</p>
-												<div className={css({ marginBlockStart: '3' })}>
-													<KeyboardDiagram
+										<div className={css({ marginBlockStart: '5' })}>
+											{/* Issue #1266 wave 4 — the working
+											    specimen: the interactive diagram is
+											    pinned to its own dissection sheet
+											    with the active layer as the plate
+											    meta and a FIG.02 stamp. */}
+											<SpecimenSheet
+												eyebrow="SPECIMEN — LIVE SELECTION"
+												meta={layerCaption(platform, activeLayer)}
+												fig="FIG.02"
+												tape="both"
+											>
+												<div className={diagramGridStyle}>
+													<div>
+														<p className={captionStyle}>{layerCaption(platform, activeLayer)}</p>
+														<div className={css({ marginBlockStart: '3' })}>
+															<KeyboardDiagram
+																platform={platform}
+																layer={activeLayer}
+																selectedIndex={selectedIndex}
+																onSelect={setSelectedIndex}
+															/>
+														</div>
+													</div>
+													<KeyDetail
 														platform={platform}
 														layer={activeLayer}
 														selectedIndex={selectedIndex}
-														onSelect={setSelectedIndex}
 													/>
 												</div>
-											</div>
-											<KeyDetail
-												platform={platform}
-												layer={activeLayer}
-												selectedIndex={selectedIndex}
-											/>
+											</SpecimenSheet>
 										</div>
 									</div>
 								</div>
@@ -654,7 +774,12 @@ function KeyboardPageReady({
 			<PageSection separator labelledBy={`${baseId}-how`}>
 				<SectionHeading
 					id={`${baseId}-how`}
-					eyebrow="02 — mechanism"
+					eyebrow={
+						<span className={css({ display: 'inline-flex', alignItems: 'center', gap: '2' })}>
+							<FigStamp fig="FIG.04" />
+							02 — mechanism
+						</span>
+					}
 					title="二段階で決まる"
 					description="macOS は OS 側のキー差し替えと Kanata のレイヤーが直列に重なります。Windows は Kanata の入力順そのものを表示します。"
 				/>
@@ -671,7 +796,12 @@ function KeyboardPageReady({
 				<PageSection separator labelledBy={`${baseId}-hidutil`}>
 					<SectionHeading
 						id={`${baseId}-hidutil`}
-						eyebrow="03 — hidutil"
+						eyebrow={
+							<span className={css({ display: 'inline-flex', alignItems: 'center', gap: '2' })}>
+								<FigStamp fig="FIG.05" />
+								03 — hidutil
+							</span>
+						}
 						title="macOS のベース差し替え"
 						description="hidutil は物理キーの出力を先に変えます。Kanata はその後の入力をレイヤーで解釈します。"
 					/>
@@ -724,7 +854,12 @@ function KeyboardPageReady({
 			<PageSection separator labelledBy={`${baseId}-sources`} tone="raised">
 				<SectionHeading
 					id={`${baseId}-sources`}
-					eyebrow="04 — provenance"
+					eyebrow={
+						<span className={css({ display: 'inline-flex', alignItems: 'center', gap: '2' })}>
+							<FigStamp fig="FIG.06" />
+							04 — provenance
+						</span>
+					}
 					title="出典と同期"
 					description="表示しているのは公開リポジトリの特定 commit から取得したバイト列です。採用元と最新 head を分けて記録します。"
 				/>

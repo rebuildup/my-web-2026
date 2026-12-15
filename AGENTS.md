@@ -912,8 +912,11 @@ ship: design skills keep `references/`, and `cf-cli`,
 Upstreams:
 
 - `rebuildup/aude-skills` (formerly `rebuildup/project-init`) —
-  delivery / quality / runtime / agent environment skills. Current-
-  generation skills are pinned to **v0.14.1** (`2ac7951`);
+  delivery / quality / runtime / agent environment skills. The refreshed
+  `skill-selection`, `system-quality`, `code-naming`, and
+  `debug-execution` copies are pinned to **v0.17.1**
+  (`a62e7fe6925d562abbb9c050d168265e5b6a9a3f`); other current-generation
+  and intentionally forked skills keep their separately recorded refs;
   `secrets-management` and `security-maintenance` are byte-identical
   across v0.9.0→v0.14.1 so their lock `ref` reads v0.14.1, and
   `agent-delivery-estimation` / `correctness-assurance` were re-synced
@@ -921,7 +924,8 @@ Upstreams:
   the fork table). Deliberately pinned or forked variants keep older
   `0.1.1` / commit-SHA provenance (see the fork table).
 - `rebuildup/design-skills` — design skills, pinned to **v0.7.1**
-  (`5ca210a` upstream merge of `release-0-7-1`); every vendored copy is
+  (`5ca210a1b8a72ec3857a50caf7f25971b1b111b6`, upstream merge of
+  `release-0-7-1`); every vendored copy is
   byte-identical to that tag except the documented forks below.
 - `rebuildup/writing-skills` — `writing-discipline`, `skill-authoring`,
   and `natural-japanese`, pinned to `43fecf5` (`release-0-5-0` merge
@@ -953,6 +957,10 @@ canonical link:
 | `parallel-orchestration`, `policy-evaluation` | Content sync deferred — see Issue #647. Re-verified 2026-11-29 (Issue #1291): `parallel-orchestration` is verbatim upstream commit `3d9f69a` (2026-09-13, ancestor of `0.1.1`); its `v0.14.1` text adds an autonomous ticket-landing clause plus `organization/` / `templates/agent-routing/` references this repository does not vendor, so the hold continues. `policy-evaluation` remains byte-identical to tag `0.1.1`. |
 | `agent-recovery`, `onboarding`, `sandbox-runtime` | Byte-identical to aude-skills tag `0.1.1`. Re-verified against `v0.14.1` (2026-11-29, Issue #1291): the conflicts still stand — `agent-recovery` / `onboarding` grant autonomous Ready-ticket landing and Issue close during recovery, `sandbox-runtime` is written against upstream `constitution/` / ADR-0020 vocabulary this repository does not have. Re-sync requires a local adaptation pass, not a blanket copy. |
 | `agent-delivery-estimation`, `correctness-assurance` | Re-synced to aude-skills `v0.14.1` on 2026-11-29 (Issue #1291). The upstream text's new sibling references do not exist in this repository's vendored set, so two links were repointed to pinned upstream URLs instead of shipping dangling pointers: `agent-delivery-estimation` links `adaptive-release-batching.md` and names `scripts/delivery-status/delivery-status.mts` as upstream `rebuildup/aude-skills@v0.14.1` (未 vendor); `correctness-assurance` links `gate-honesty.md` the same way. Its `metadata.requires-skills: system-quality` and `../system-quality/SKILL.md` link resolve — `system-quality` is vendored. If the referenced upstream files are ever vendored, restore the relative links. |
+| `skill-selection` | Re-synced to aude-skills `v0.17.1` on 2026-12-12. The local copy uses `pnpm dlx` rather than Bun, points at this repository's installed sibling skills, and retains the project-specific `references/domain-candidates.md` with release-resolution evidence and local adoption constraints. |
+| `system-quality` | Re-synced to aude-skills `v0.17.1` on 2026-12-12. Relative sibling links resolve to this repository's selected `code-naming`, `quality-gate`, `policy-evaluation`, and `correctness-assurance` copies; the existing local reference and script files were preserved and checked. |
+| `code-naming` | Re-synced to aude-skills `v0.17.1` on 2026-12-12. The upstream `onboarding` placement reference is adapted to this repository's `AGENTS.md` architecture / workspace rules and `~/.config/dotfiles/workspace-policy.md`; the incompatible upstream onboarding skill remains forked at `0.1.1`. |
+| `debug-execution` | Re-synced to aude-skills `v0.17.1` on 2026-12-12 with the complete upstream support references. Project-local links point to installed `quality-gate`, `sandbox-runtime`, `skill-selection`, and the `.tmp/` artifact contract in §9. |
 | `form-design`, `motion-system` | Edited in this repository to stop cross-referencing upstream's `interaction-state`: `form-design` drops the single line that points at it, `motion-system` drops its whole `### Interaction-state boundary` section. Re-verified at design-skills `v0.7.1` (2026-11-29, Issue #1291): the divergence is unchanged — the local files differ from `v0.7.1` by exactly those dropped references and nothing else. |
 | `interaction-states` | The local file is upstream design-skills' `interaction-states` **as it existed before upstream deleted it** in `6c2acf5` (2026-09-17, "remove duplicate interaction-states skill"); it was imported verbatim (commit `2a7460a6`). It is **not** a rename of upstream's current `interaction-state` — that is a different, later, "experimental" state-graph document (344 lines), while the local file is the 234-line component-state document (hover / focus / pressed / selected / disabled semantics) that `skills/touch-interface/SKILL.md:24`, `skills/dark-mode-design/SKILL.md:158` and `skills/keyboard-interface/SKILL.md:91,179` still point at. Copying upstream's current `interaction-state` over it would silently replace a different scope under the same name. **Owner decision: OPEN** — keep the deleted upstream variant, or re-import upstream's current `interaction-state` and re-point those references. **2026-11-29 (Issue #1291)**: one local edit was added on top of the verbatim import — workflow step 3 no longer links `./references/states.md`, a file that never existed upstream or locally (dangling pointer removed). |
 | `herdr-runtime` | Base identified as upstream commit `90cb2915` (2026-10-29, first tagged in `v0.10.0`) — the earlier `0.1.1` lock ref was wrong because the skill did not exist at that tag. The local file keeps the `## Local adaptation (my-web-2026)` section (canonical state = GitHub Issue / PR / branch, authority = §6 / §8, native-subagent default, no silent provider fallback), drops the `organization/execution-placement.md`-dependent Cross-device placement section, and replaces the placement link with an inline rule, because the `organization/` tree is not vendored here. `v0.14.1` adds OpenClaw/inventory-settle content on top, so re-sync requires re-applying the local adaptation, not a blanket copy. |
@@ -972,11 +980,13 @@ the `v0.14.1` sync (`code-naming`, `design-refinement`,
 `skill-selection` re-synced to aude-skills `v0.14.2` on 2026-11-30;
 `v0.14.2` changed no other vendored skill, and the `github-delivery`
 fork absorbed only the narrowed ruleset-repair clause described above.
-`debug-execution` was adopted verbatim from aude-skills `v0.15.0`
-(`388d6e3`) on 2026-12-02 (Issue #1393); `v0.15.0`'s only other skill
-edits touched `quality-gate/references/verification-stage-placement.md`
-(absent from the local `quality-gate` fork) and `sandbox-runtime` (held
-at `0.1.1` per the fork table above).
+`debug-execution` was first adopted from aude-skills `v0.15.0`
+(`388d6e3`) on 2026-12-02 (Issue #1393). It was re-synced to `v0.17.1`
+on 2026-12-12; the complete timeout and qualified-backend references
+are present, and project-specific path / peer links are adapted above.
+This was not a bulk sync. The other `v0.17.1` changes do not alter the
+intentionally forked `github-delivery`, `worktree-workflow`, or other
+hold decisions.
 
 `GoogleChrome/modern-web-guidance` was evaluated and **deferred**
 (2026-11-27): the skill's operative content is fetched at runtime via
@@ -993,7 +1003,7 @@ the old slug. `skills-lock.json` `source` fields were normalized to
 the canonical `rebuildup/aude-skills` slug on 2026-11-29 (Issue #1291)
 — `ref` keeps the tag or commit SHA that was actually fetched, which
 is the provenance that matters. The update command is
-`npx skills add rebuildup/aude-skills --skill <name> --copy` —
+`pnpm dlx skills add rebuildup/aude-skills --skill <name> --copy` —
 **not** `bunx` (§2 forbids Bun here) and **never without `--copy``
 (a symlinked install is not what §10 promises readers). The CLI installs
 into an **agent** skills directory (`.claude/skills/`, `.agents/skills/`,
@@ -1025,7 +1035,7 @@ copy and diff it into `skills/<name>/` by hand. Clone the upstream into
 - `skills/tdd/SKILL.md` — red → green test-first slices
 
 ### Runtime / recovery
-- `skills/debug-execution/SKILL.md` — non-intrusive debug / GUI observation routes
+- `skills/debug-execution/SKILL.md` — bounded, non-intrusive debug / verification routes
 - `skills/resource-efficiency/SKILL.md` — resource-conscious execution / artifact hygiene
 - `skills/herdr-runtime/SKILL.md` — Herdr as an optional Supervisor / session runtime
 - `skills/sandbox-runtime/SKILL.md` — per-worker isolated runtime
@@ -1033,6 +1043,12 @@ copy and diff it into `skills/<name>/` by hand. Clone the upstream into
 - `skills/agent-recovery/SKILL.md` — durable recovery
 - `skills/cf-cli/SKILL.md` — Cloudflare `cf` CLI surface
 - `skills/workers-best-practices/SKILL.md` — Workers runtime/config review
+
+When actual native macOS window behavior is materially required, also read
+the official [cua-driver Skill](https://github.com/trycua/cua/tree/main/libs/cua-driver/rust/Skills/cua-driver)
+under the admission rules in `skills/debug-execution/SKILL.md`. Web page
+review uses the project's isolated/headless route when it preserves the
+behavior under review; it does not trigger native GUI setup.
 
 ### Communication
 - `skills/writing-discipline/SKILL.md` — reader-facing prose pipeline

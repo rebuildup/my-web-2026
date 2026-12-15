@@ -1,0 +1,48 @@
+{
+  "light:index": [],
+  "light:about": [],
+  "light:now": [],
+  "light:portfolio": [],
+  "light:portfolio-my-web-2026": [],
+  "light:stack": [],
+  "light:activity": [],
+  "light:tools": [],
+  "light:tools-color-palette": [
+    {
+      "rule": "color-contrast",
+      "impact": "serious",
+      "nodes": 1,
+      "help": "Elements must meet minimum color contrast ratio thresholds"
+    }
+  ],
+  "light:keyboard": [],
+  "light:projects-dotfiles": [],
+  "light:contact": [],
+  "light:links": [],
+  "light:commission": [],
+  "light:design-system": [],
+  "light:admin-login": [],
+  "dark:index": [],
+  "dark:about": [],
+  "dark:now": [],
+  "dark:portfolio": [],
+  "dark:portfolio-my-web-2026": [],
+  "dark:stack": [],
+  "dark:activity": [],
+  "dark:tools": [],
+  "dark:tools-color-palette": [
+    {
+      "rule": "color-contrast",
+      "impact": "serious",
+      "nodes": 1,
+      "help": "Elements must meet minimum color contrast ratio thresholds"
+    }
+  ],
+  "dark:keyboard": [],
+  "dark:projects-dotfiles": [],
+  "dark:contact": [],
+  "dark:links": [],
+  "dark:commission": [],
+  "dark:design-system": [],
+  "dark:admin-login": []
+}

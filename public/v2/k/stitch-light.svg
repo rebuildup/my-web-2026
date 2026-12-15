@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="12" height="96" viewBox="0 0 12 96">
+  <!-- Stitched binding spine, light appearance. A vertical dashed
+       "saddle stitch" strip meant to sit on the gutter between the
+       two pages of the open notebook. Decorative (aria-hidden). -->
+  <g fill="none" stroke="#41506a" stroke-opacity="0.28" stroke-width="1.6" stroke-linecap="round">
+    <path d="M6 4v10M6 22v10M6 40v10M6 58v10M6 76v10M6 88v4"/>
+  </g>
+</svg>

@@ -143,6 +143,11 @@ const ALLOWED_REFERENCES: readonly { path: string; rule: string; matchPrefix: st
 	{ path: '/design-system', rule: 'issue-ref', matchPrefix: 'Issue #' },
 	{ path: '/projects/dotfiles', rule: 'repo-path', matchPrefix: 'docs/adr/' },
 	{ path: '/', rule: 'repo-path', matchPrefix: 'src/home/digits/' },
+	// `/stack` publishes repo-path labels (`src/server.ts`,
+	// `quality/profile.yaml`) as authored subject matter — the stack
+	// page's whole content is the repository's own structure.
+	{ path: '/stack', rule: 'repo-path', matchPrefix: 'src/server.ts' },
+	{ path: '/stack', rule: 'repo-path', matchPrefix: 'quality/profile.yaml' },
 ];
 
 function isAllowed(path: string, hit: ScanHit): boolean {

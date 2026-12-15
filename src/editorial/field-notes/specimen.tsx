@@ -14,7 +14,7 @@ import { Reveal } from './parts/reveal.tsx';
  * `<img>` keeps its own `alt` — the figure is content, the tape and
  * stamps around it are decoration (`aria-hidden`).
  *
- * `href` turns the whole specimen into the link a collector follows
+ * `href` turns the specimen media into the link a collector follows
  * to the case study — the same contract the hero plates already
  * keep (one artifact, one destination).
  */
@@ -127,53 +127,56 @@ export function SpecimenFigure({
 					? imageSquareClass
 					: imageBaseClass;
 
-	const plate = (
+	const media = (
+		<div
+			className={css({
+				position: 'relative',
+				backgroundColor: 'note.stock',
+				borderWidth: '1px',
+				borderStyle: 'solid',
+				borderColor: 'border.subtle',
+				borderRadius: '2px',
+				padding: compact ? '2' : '3',
+				boxShadow: 'sm',
+				transform: `rotate(${rotate}deg)`,
+			})}
+		>
+			{tape ? <Tape position="top-left" rotate={-6} width="64px" /> : null}
+			<img
+				src={src}
+				alt={alt}
+				width={width}
+				height={height}
+				loading={loading}
+				decoding="async"
+				className={imageClass}
+			/>
+			{annotation ? (
+				<div
+					className={css({
+						display: 'flex',
+						alignItems: 'baseline',
+						justifyContent: 'space-between',
+						gap: '3',
+						flexWrap: 'wrap',
+						marginBlockStart: '2',
+						paddingBlockStart: '2',
+						borderBlockStartWidth: '1px',
+						borderBlockStartStyle: 'solid',
+						borderBlockStartColor: 'note.grid',
+					})}
+				>
+					<FigStamp fig={fig} />
+					<MarginNote flag="reference" className={css({ fontSize: 'xs' })}>
+						{annotation}
+					</MarginNote>
+				</div>
+			) : null}
+		</div>
+	);
+
+	const details = (
 		<>
-			<div
-				className={css({
-					position: 'relative',
-					backgroundColor: 'note.stock',
-					borderWidth: '1px',
-					borderStyle: 'solid',
-					borderColor: 'border.subtle',
-					borderRadius: '2px',
-					padding: compact ? '2' : '3',
-					boxShadow: 'sm',
-					transform: `rotate(${rotate}deg)`,
-				})}
-			>
-				{tape ? <Tape position="top-left" rotate={-6} width="64px" /> : null}
-				<img
-					src={src}
-					alt={alt}
-					width={width}
-					height={height}
-					loading={loading}
-					decoding="async"
-					className={imageClass}
-				/>
-				{annotation ? (
-					<div
-						className={css({
-							display: 'flex',
-							alignItems: 'baseline',
-							justifyContent: 'space-between',
-							gap: '3',
-							flexWrap: 'wrap',
-							marginBlockStart: '2',
-							paddingBlockStart: '2',
-							borderBlockStartWidth: '1px',
-							borderBlockStartStyle: 'solid',
-							borderBlockStartColor: 'note.grid',
-						})}
-					>
-						<FigStamp fig={fig} />
-						<MarginNote flag="reference" className={css({ fontSize: 'xs' })}>
-							{annotation}
-						</MarginNote>
-					</div>
-				) : null}
-			</div>
 			{!annotation || meta ? (
 				<div
 					className={css({
@@ -239,11 +242,12 @@ export function SpecimenFigure({
 						},
 					})}
 				>
-					{plate}
+					{media}
 				</a>
 			) : (
-				plate
+				media
 			)}
+			{details}
 		</figure>
 	);
 

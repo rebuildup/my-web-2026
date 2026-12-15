@@ -92,7 +92,7 @@ function runInIsolatedRepo(
 	mkdirSync(join(scriptsDir, '_cf'), { recursive: true });
 	writeFileSync(
 		join(scriptsDir, '_cf/build-output.mjs'),
-		readFileSync(resolve(HERE, '../../../scripts/_cf/build-output.mjs'), 'utf8'),
+		readFileSync(resolve(HERE, '../../../scripts/cf/build-output.mjs'), 'utf8'),
 	);
 	// Issue #247: canonical identity and the runtime contract are
 	// imported modules, so the isolated repo needs them too. A missing

@@ -31,7 +31,7 @@
  * Pure helper: takes injected fs accessors + the file contents so
  * unit tests can exercise every branch without touching disk. Mirrors
  * the `parseToggleBody` / `readDefaultEnvironmentCandidate` pattern
- * used by `scripts/_run/dev.mjs`.
+ * used by `scripts/run/dev.mjs`.
  *
  * Format (subset of dotenv we actually need for `.dev.vars`):
  *   - `# …` and blank lines are skipped

@@ -7,7 +7,7 @@
 		"devDependencies package.json gifenc",
 		"devDependencies package.json wrangler",
 		"exports cloudflare.config.ts default",
-		"exports scripts/_cf/build-output.mjs ASSETS_DIR",
+		"exports scripts/cf/build-output.mjs ASSETS_DIR",
 		"exports scripts/_cloudflare/contract.mjs PRODUCTION_ZONE_ID",
 		"exports scripts/_dev/vars-reader.mjs buildLocalApiModeConfigOverride",
 		"exports scripts/_seo/status-contract.mjs HTTP_STATUS_EXPECTATION_BY_ID",

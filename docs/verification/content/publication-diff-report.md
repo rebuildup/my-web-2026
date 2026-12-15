@@ -15,7 +15,7 @@
 | Publicly reachable URLs (surface + Static Assets) | 105 |
 | External hosts | 65 |
 | First-party hosts | 0 |
-| Approved transition | 2 finding(s) |
+| Approved transition | 7 finding(s) |
 | Verdict of the approved transition | **review** |
 
 ## Sitemap targets (what this release asks crawlers for)
@@ -281,8 +281,7 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `http://www.apache.org/licenses/LICENSE-2.0` | `www.apache.org` | external / id | `public/share/procon2026/index.html` |
 | `http://www.sitemaps.org/schemas/sitemap/0.9` | `www.sitemaps.org` | external / id | `src/http/seo/README.md`, `src/http/seo/sitemap.ts` |
 | `http://www.w3.org/1999/xhtml` | `www.w3.org` | external / id | `src/http/seo/README.md`, `src/http/seo/sitemap.ts` |
-| `http://www.w3.org/1999/xlink` | `www.w3.org` | external / id | `external/prototype/public/vite.svg` |
-| `http://www.w3.org/2000/svg` | `www.w3.org` | external / id | `external/prototype/public/vite.svg`, `external/readmark/public/favicon.svg`, `public/favicon.svg`, `public/github-profile/skills/aftereffects.svg`, `public/github-profile/skills/androidstudio-dark.svg`, `public/github-profile/skills/androidstudio-light.svg`, `public/github-profile/skills/bash-dark.svg`, `public/github-profile/skills/bash-light.svg`, `public/github-profile/skills/blender-dark.svg`, `public/github-profile/skills/blender-light.svg`, `public/github-profile/skills/bun-dark.svg`, `public/github-profile/skills/bun-light.svg`, `public/github-profile/skills/c.svg`, `public/github-profile/skills/cloudflare-dark.svg`, `public/github-profile/skills/cloudflare-light.svg`, `public/github-profile/skills/cpp.svg`, `public/github-profile/skills/csharp.svg`, `public/github-profile/skills/css.svg`, `public/github-profile/skills/debian-dark.svg`, `public/github-profile/skills/debian-light.svg`, `public/github-profile/skills/dotnet.svg`, `public/github-profile/skills/figma-dark.svg`, `public/github-profile/skills/figma-light.svg`, `public/github-profile/skills/gcp-dark.svg`, `public/github-profile/skills/gcp-light.svg`, `public/github-profile/skills/git.svg`, `public/github-profile/skills/github-dark.svg`, `public/github-profile/skills/github-light.svg`, `public/github-profile/skills/golang.svg`, `public/github-profile/skills/gradle-dark.svg`, `public/github-profile/skills/gradle-light.svg`, `public/github-profile/skills/html.svg`, `public/github-profile/skills/illustrator.svg`, `public/github-profile/skills/javascript.svg`, `public/github-profile/skills/linux-dark.svg`, `public/github-profile/skills/linux-light.svg`, `public/github-profile/skills/markdown-dark.svg`, `public/github-profile/skills/markdown-light.svg`, `public/github-profile/skills/nextjs-dark.svg`, `public/github-profile/skills/nextjs-light.svg`, `public/github-profile/skills/nodejs-dark.svg`, `public/github-profile/skills/nodejs-light.svg`, `public/github-profile/skills/notion-dark.svg`, `public/github-profile/skills/notion-light.svg`, `public/github-profile/skills/npm-dark.svg`, `public/github-profile/skills/npm-light.svg`, `public/github-profile/skills/p5js.svg`, `public/github-profile/skills/photoshop.svg`, `public/github-profile/skills/pnpm-dark.svg`, `public/github-profile/skills/pnpm-light.svg`, `public/github-profile/skills/powershell-dark.svg`, `public/github-profile/skills/powershell-light.svg`, `public/github-profile/skills/premiere.svg`, `public/github-profile/skills/python-dark.svg`, `public/github-profile/skills/python-light.svg`, `public/github-profile/skills/react-dark.svg`, `public/github-profile/skills/react-light.svg`, `public/github-profile/skills/rust.svg`, `public/github-profile/skills/sass.svg`, `public/github-profile/skills/sqlite.svg`, `public/github-profile/skills/supabase-dark.svg`, `public/github-profile/skills/supabase-light.svg`, `public/github-profile/skills/swift.svg`, `public/github-profile/skills/tailwind-dark.svg`, `public/github-profile/skills/tailwind-light.svg`, `public/github-profile/skills/typescript.svg`, `public/github-profile/skills/ubuntu-dark.svg`, `public/github-profile/skills/ubuntu-light.svg`, `public/github-profile/skills/unity-dark.svg`, `public/github-profile/skills/unity-light.svg`, `public/github-profile/skills/vercel-dark.svg`, `public/github-profile/skills/vercel-light.svg`, `public/github-profile/skills/visualstudio-dark.svg`, `public/github-profile/skills/visualstudio-light.svg`, `public/github-profile/skills/vite-dark.svg`, `public/github-profile/skills/vite-light.svg`, `public/github-profile/skills/vscode-dark.svg`, `public/github-profile/skills/vscode-light.svg`, `public/github-profile/skills/xd.svg`, `public/github-profile/stack/dark-desktop.svg`, `public/github-profile/stack/dark-mobile.svg`, `public/github-profile/stack/light-desktop.svg`, `public/github-profile/stack/light-mobile.svg`, `src/editorial/primitives/media/Symbol.tsx`, `src/home/chrome/mark.tsx`, `src/http/github-profile/data/bands.ts`, `src/http/github-profile/data/status.ts`, `src/http/github-profile/render/card.ts`, `src/http/github-profile/route.ts`, `src/http/github-profile/surfaces/activity.ts`, `src/http/github-profile/surfaces/current.ts`, `src/http/github-profile/surfaces/now.ts`, `src/http/github-profile/surfaces/presence.ts`, `src/http/github-profile/works/stack.ts`, `src/http/github-readme-stats/router.ts`, `src/tools/manifest.json`, `src/vendor/github-readme-stats-fast/cards/streak-card.ts`, `src/vendor/github-readme-stats-fast/common/Card.ts`, `src/vendor/github-readme-stats-fast/common/utils.ts` |
+| `http://www.w3.org/2000/svg` | `www.w3.org` | external / id | `public/favicon.svg`, `public/github-profile/skills/aftereffects.svg`, `public/github-profile/skills/androidstudio-dark.svg`, `public/github-profile/skills/androidstudio-light.svg`, `public/github-profile/skills/bash-dark.svg`, `public/github-profile/skills/bash-light.svg`, `public/github-profile/skills/blender-dark.svg`, `public/github-profile/skills/blender-light.svg`, `public/github-profile/skills/bun-dark.svg`, `public/github-profile/skills/bun-light.svg`, `public/github-profile/skills/c.svg`, `public/github-profile/skills/cloudflare-dark.svg`, `public/github-profile/skills/cloudflare-light.svg`, `public/github-profile/skills/cpp.svg`, `public/github-profile/skills/csharp.svg`, `public/github-profile/skills/css.svg`, `public/github-profile/skills/debian-dark.svg`, `public/github-profile/skills/debian-light.svg`, `public/github-profile/skills/dotnet.svg`, `public/github-profile/skills/figma-dark.svg`, `public/github-profile/skills/figma-light.svg`, `public/github-profile/skills/gcp-dark.svg`, `public/github-profile/skills/gcp-light.svg`, `public/github-profile/skills/git.svg`, `public/github-profile/skills/github-dark.svg`, `public/github-profile/skills/github-light.svg`, `public/github-profile/skills/golang.svg`, `public/github-profile/skills/gradle-dark.svg`, `public/github-profile/skills/gradle-light.svg`, `public/github-profile/skills/html.svg`, `public/github-profile/skills/illustrator.svg`, `public/github-profile/skills/javascript.svg`, `public/github-profile/skills/linux-dark.svg`, `public/github-profile/skills/linux-light.svg`, `public/github-profile/skills/markdown-dark.svg`, `public/github-profile/skills/markdown-light.svg`, `public/github-profile/skills/nextjs-dark.svg`, `public/github-profile/skills/nextjs-light.svg`, `public/github-profile/skills/nodejs-dark.svg`, `public/github-profile/skills/nodejs-light.svg`, `public/github-profile/skills/notion-dark.svg`, `public/github-profile/skills/notion-light.svg`, `public/github-profile/skills/npm-dark.svg`, `public/github-profile/skills/npm-light.svg`, `public/github-profile/skills/p5js.svg`, `public/github-profile/skills/photoshop.svg`, `public/github-profile/skills/pnpm-dark.svg`, `public/github-profile/skills/pnpm-light.svg`, `public/github-profile/skills/powershell-dark.svg`, `public/github-profile/skills/powershell-light.svg`, `public/github-profile/skills/premiere.svg`, `public/github-profile/skills/python-dark.svg`, `public/github-profile/skills/python-light.svg`, `public/github-profile/skills/react-dark.svg`, `public/github-profile/skills/react-light.svg`, `public/github-profile/skills/rust.svg`, `public/github-profile/skills/sass.svg`, `public/github-profile/skills/sqlite.svg`, `public/github-profile/skills/supabase-dark.svg`, `public/github-profile/skills/supabase-light.svg`, `public/github-profile/skills/swift.svg`, `public/github-profile/skills/tailwind-dark.svg`, `public/github-profile/skills/tailwind-light.svg`, `public/github-profile/skills/typescript.svg`, `public/github-profile/skills/ubuntu-dark.svg`, `public/github-profile/skills/ubuntu-light.svg`, `public/github-profile/skills/unity-dark.svg`, `public/github-profile/skills/unity-light.svg`, `public/github-profile/skills/vercel-dark.svg`, `public/github-profile/skills/vercel-light.svg`, `public/github-profile/skills/visualstudio-dark.svg`, `public/github-profile/skills/visualstudio-light.svg`, `public/github-profile/skills/vite-dark.svg`, `public/github-profile/skills/vite-light.svg`, `public/github-profile/skills/vscode-dark.svg`, `public/github-profile/skills/vscode-light.svg`, `public/github-profile/skills/xd.svg`, `public/github-profile/stack/dark-desktop.svg`, `public/github-profile/stack/dark-mobile.svg`, `public/github-profile/stack/light-desktop.svg`, `public/github-profile/stack/light-mobile.svg`, `public/proposals/canon/slicing-model.svg`, `public/v2/k/grain.svg`, `public/v2/k/grid-dark.svg`, `public/v2/k/grid-light.svg`, `public/v2/k/stitch-dark.svg`, `public/v2/k/stitch-light.svg`, `public/v2/k/tape-dark.svg`, `public/v2/k/tape-light.svg`, `src/editorial/field-notes/parts/marks.tsx`, `src/editorial/primitives/media/Symbol.tsx`, `src/home/chrome/mark.tsx`, `src/http/github-profile/data/bands.ts`, `src/http/github-profile/data/status.ts`, `src/http/github-profile/render/card.ts`, `src/http/github-profile/route.ts`, `src/http/github-profile/surfaces/activity.ts`, `src/http/github-profile/surfaces/current.ts`, `src/http/github-profile/surfaces/now.ts`, `src/http/github-profile/surfaces/presence.ts`, `src/http/github-profile/works/stack.ts`, `src/http/github-readme-stats/router.ts`, `src/tools/manifest.json`, `src/vendor/github-readme-stats-fast/cards/streak-card.ts`, `src/vendor/github-readme-stats-fast/common/Card.ts`, `src/vendor/github-readme-stats-fast/common/utils.ts` |
 | `https://*.analytics.google.com` | `*.analytics.google.com` | external | `src/http/policy/contentSecurity.ts` |
 | `https://*.google-analytics.com` | `*.google-analytics.com` | external | `src/http/policy/contentSecurity.ts` |
 | `https://*.googletagmanager.com` | `*.googletagmanager.com` | external | `src/http/policy/contentSecurity.ts` |
@@ -291,7 +290,7 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://361do.booth.pm/items/6472931` | `361do.booth.pm` | external | `src/portfolio/notion/snapshot.json` |
 | `https://361do.booth.pm/items/6520211` | `361do.booth.pm` | external | `src/portfolio/notion/snapshot.json` |
 | `https://361do.booth.pm/items/6759404` | `361do.booth.pm` | external | `src/portfolio/notion/snapshot.json` |
-| `https://361do.booth.pm/items/6872180` | `361do.booth.pm` | external | `src/portfolio/notion/snapshot.json` |
+| `https://361do.booth.pm/items/6872180` | `361do.booth.pm` | external | `src/editorial/field-notes/canon.ts`, `src/portfolio/notion/snapshot.json` |
 | `https://361do.booth.pm/items/6932001` | `361do.booth.pm` | external | `src/portfolio/notion/snapshot.json` |
 | `https://361do.booth.pm/items/6939869` | `361do.booth.pm` | external | `src/portfolio/notion/snapshot.json` |
 | `https://361do.booth.pm/items/7758823` | `361do.booth.pm` | external | `src/portfolio/notion/snapshot.json` |
@@ -314,9 +313,8 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://example.com/frame` | `example.com` | external | `src/portfolio/fixtures/markdown/hostile.md` |
 | `https://example.com/image.svg` | `example.com` | external | `src/tools/manifest.json` |
 | `https://example.com/safe` | `example.com` | external | `src/portfolio/fixtures/markdown/hostile.md` |
-| `https://fonts.googleapis.com` | `fonts.googleapis.com` | external | `external/prototype/index.html`, `src/tools/manifest.json` |
-| `https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100..900&family=Shippori+Antique+B1&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic&display=swap` | `fonts.googleapis.com` | external | `external/prototype/index.html` |
-| `https://fonts.gstatic.com` | `fonts.gstatic.com` | external | `external/prototype/index.html`, `src/tools/manifest.json` |
+| `https://fonts.googleapis.com` | `fonts.googleapis.com` | external | `src/tools/manifest.json` |
+| `https://fonts.gstatic.com` | `fonts.gstatic.com` | external | `src/tools/manifest.json` |
 | `https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=algolia` | `github-readme-stats-fast.vercel.app` | external | `src/vendor/github-readme-stats-fast/themes/README.md` |
 | `https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=ambient_gradient` | `github-readme-stats-fast.vercel.app` | external | `src/vendor/github-readme-stats-fast/themes/README.md` |
 | `https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=apprentice` | `github-readme-stats-fast.vercel.app` | external | `src/vendor/github-readme-stats-fast/themes/README.md` |
@@ -590,7 +588,7 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://github.com/pingdotgg/t3code` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup` | `github.com` | external | `src/about/profile/data.ts`, `src/about/profile/links.ts`, `src/contact/channels.json`, `src/home/guide/ledger.ts`, `src/personal/handle-map/Page.preview.ts` |
 | `https://github.com/rebuildup/Ae_FoldLayers` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
-| `https://github.com/rebuildup/Ae_MultiSlicer` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
+| `https://github.com/rebuildup/Ae_MultiSlicer` | `github.com` | external | `src/editorial/field-notes/canon.ts`, `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/Ae_RGBDelay` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/Ae_sep_color` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/CodeType_p5` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
@@ -611,6 +609,7 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://github.com/rebuildup/ac-test/blob/master/README.md` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/ac-test/blob/master/README.md#%E9%85%8D%E7%BD%AE` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/atcoder-kit` | `github.com` | external | `src/home/feed/github-activity.json` |
+| `https://github.com/rebuildup/aude-skills` | `github.com` | external | `src/portfolio/data/seed.ts` |
 | `https://github.com/rebuildup/design-skills` | `github.com` | external | `src/home/feed/github-activity.json`, `src/personal/engagement/Page.preview.ts`, `src/portfolio/data/seed.ts` |
 | `https://github.com/rebuildup/dotfiles` | `github.com` | external | `src/home/feed/github-activity.json`, `src/projects/DotfilesIntroductionPage.tsx`, `src/projects/dotfiles.json` |
 | `https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md` | `github.com` | external | `src/projects/dotfiles.json` |
@@ -628,13 +627,15 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0007.md` | `github.com` | external | `src/projects/dotfiles.json` |
 | `https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0008.md` | `github.com` | external | `src/projects/dotfiles.json` |
 | `https://github.com/rebuildup/example-repo` | `github.com` | external | `src/home/chrome/composer.stories.tsx` |
-| `https://github.com/rebuildup/herdr-plugins` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
+| `https://github.com/rebuildup/herdr-plugins` | `github.com` | external | `src/portfolio/notion/publish.ts`, `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/herdr-plugins/blob/main/README.md` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/herdr-plugins/tree/main/plugins/inbox` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
-| `https://github.com/rebuildup/herdr-t3` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
+| `https://github.com/rebuildup/herdr-t3` | `github.com` | external | `src/portfolio/notion/publish.ts`, `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/herdr-t3/blob/main/README.md` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
+| `https://github.com/rebuildup/hoxay` | `github.com` | external | `src/portfolio/notion/publish.ts` |
+| `https://github.com/rebuildup/hoxay-plugins` | `github.com` | external | `src/portfolio/notion/publish.ts` |
 | `https://github.com/rebuildup/key-map-kanata` | `github.com` | external | `src/home/feed/github-activity.json` |
-| `https://github.com/rebuildup/kosen-fes-2025` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
+| `https://github.com/rebuildup/kosen-fes-2025` | `github.com` | external | `src/editorial/field-notes/canon.ts`, `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/kosen-fes-2025/blob/main/README.txt` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/my-web-2025` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/my-web-2026` | `github.com` | external | `src/about/profile/career.ts`, `src/about/profile/skills.ts`, `src/activity/fixtures.ts`, `src/contact/channels.json`, `src/home/chrome/composer.stories.tsx`, `src/home/chrome/footer.tsx`, `src/home/feed/github-activity.json`, `src/personal/engagement/Page.preview.ts`, `src/personal/manifesto/Page.preview.ts`, `src/portfolio/data/seed.ts`, `src/portfolio/notion/snapshot.json`, `src/routes/profiles/StackPage.tsx` |
@@ -649,7 +650,7 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://github.com/rebuildup/my-web-2026/tree/main/docs/adr` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/pc-setup` | `github.com` | external | `src/home/feed/github-activity.json`, `src/projects/DotfilesIntroductionPage.tsx`, `src/projects/dotfiles.json` |
 | `https://github.com/rebuildup/procon-2026` | `github.com` | external | `src/home/feed/github-activity.json` |
-| `https://github.com/rebuildup/project-init` | `github.com` | external | `src/home/feed/github-activity.json`, `src/personal/engagement/Page.preview.ts`, `src/portfolio/data/seed.ts` |
+| `https://github.com/rebuildup/project-init` | `github.com` | external | `src/home/feed/github-activity.json`, `src/personal/engagement/Page.preview.ts` |
 | `https://github.com/rebuildup/react-compiler-marker-cli` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/react-compiler-marker-cli/blob/main/README.md` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/react-compiler-marker-cli/blob/main/README.md#installation` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
@@ -689,7 +690,9 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://github.com/rebuildup/ube-kosen-map/blob/main/docs/evidence/readme/readme-01-campus.png` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/ube-kosen-map/blob/main/docs/evidence/readme/readme-03-floor.png` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/writing-skills` | `github.com` | external | `src/home/feed/github-activity.json` |
-| `https://github.com/tastile/tastile-android` | `github.com` | external | `src/activity/fixtures.ts` |
+| `https://github.com/tastile/tastile-android` | `github.com` | external | `src/about/profile/skills.ts`, `src/activity/fixtures.ts` |
+| `https://github.com/tastile/tastile-core` | `github.com` | external | `src/about/profile/skills.ts` |
+| `https://github.com/tastile/tastile-web` | `github.com` | external | `src/about/profile/skills.ts` |
 | `https://gitty-code.com/user/rebuildup` | `gitty-code.com` | external | `src/about/profile/links.ts` |
 | `https://host.invalid` | `host.invalid` | external | `src/tools/embed/policy.ts` |
 | `https://ido-bata.github.io` | `ido-bata.github.io` | external | `src/portfolio/notion/snapshot.json` |
@@ -719,7 +722,7 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://twitter.com/361do_sleep/status/1935259157881569753` | `twitter.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://twitter.com/complexivetunes/status/1842760522137297009` | `twitter.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://twitter.com/snzkuo/status/1962833748761976865` | `twitter.com` | external | `src/portfolio/notion/snapshot.json` |
-| `https://use.typekit.net` | `use.typekit.net` | external | `external/prototype/index.html`, `src/tools/manifest.json` |
+| `https://use.typekit.net` | `use.typekit.net` | external | `src/tools/manifest.json` |
 | `https://via.placeholder.com` | `via.placeholder.com` | external | `src/tools/manifest.json` |
 | `https://via.placeholder.com/300?text=Image+Error` | `via.placeholder.com` | external | `src/tools/manifest.json` |
 | `https://www.duolingo.com/profile/samuido` | `www.duolingo.com` | external | `src/about/profile/links.ts` |
@@ -758,7 +761,7 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://www.youtube.com/watch?v=8erghVxQKgg` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://www.youtube.com/watch?v=9pNjS_Ahfjc` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://www.youtube.com/watch?v=A1r3QpnS3GA` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
-| `https://www.youtube.com/watch?v=B0qWZH3e5ik` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
+| `https://www.youtube.com/watch?v=B0qWZH3e5ik` | `www.youtube.com` | external | `src/editorial/field-notes/canon.ts`, `src/portfolio/notion/snapshot.json` |
 | `https://www.youtube.com/watch?v=BQEQMC1sL1M` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://www.youtube.com/watch?v=EbtybmiN5pM` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://www.youtube.com/watch?v=H-jr6SpAaE8` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
@@ -795,7 +798,7 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://www.youtube.com/watch?v=vcUXmDwI7PQ` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://www.youtube.com/watch?v=wtw0tXAqRKE` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://www.youtube.com/watch?v=yr2bwYk0wAk` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
-| `https://www2.ube-k.ac.jp/fes2025` | `www2.ube-k.ac.jp` | external | `src/portfolio/notion/snapshot.json` |
+| `https://www2.ube-k.ac.jp/fes2025` | `www2.ube-k.ac.jp` | external | `src/editorial/field-notes/canon.ts`, `src/portfolio/notion/snapshot.json` |
 | `https://x.com/361do` | `x.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://x.com/361do_design` | `x.com` | external | `src/about/profile/links.ts`, `src/personal/handle-map/Page.preview.ts` |
 | `https://x.com/361do_design/status/1893620585491792320` | `x.com` | external | `src/portfolio/notion/snapshot.json` |
@@ -862,7 +865,7 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://youtu.be/Rdrylnr6Vdc` | `youtu.be` | external | `src/portfolio/notion/snapshot.json` |
 | `https://youtu.be/SewXH0Bbm-c` | `youtu.be` | external | `src/portfolio/notion/snapshot.json` |
 | `https://youtu.be/V15m8WLGVwg` | `youtu.be` | external | `src/portfolio/notion/snapshot.json` |
-| `https://youtu.be/X7XddKpTolw` | `youtu.be` | external | `src/portfolio/notion/snapshot.json` |
+| `https://youtu.be/X7XddKpTolw` | `youtu.be` | external | `src/editorial/field-notes/canon.ts`, `src/portfolio/notion/snapshot.json` |
 | `https://youtu.be/ZJsJ2ss4IBw` | `youtu.be` | external | `src/portfolio/notion/snapshot.json` |
 | `https://youtu.be/aSjeoaoBKPc` | `youtu.be` | external | `src/portfolio/notion/snapshot.json` |
 | `https://youtu.be/ay5stCLI9v4` | `youtu.be` | external | `src/portfolio/notion/snapshot.json` |
@@ -883,6 +886,11 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 
 ## Findings in the approved transition
 
-- **WARN** `W002 external-url-added` External URL added: http://www.w3.org/1999/xlink
-- **WARN** `W002 external-url-added` External URL added: https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100..900&family=Shippori+Antique+B1&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic&display=swap
+- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/aude-skills
+- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/hoxay
+- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/hoxay-plugins
+- **WARN** `W002 external-url-added` External URL added: https://github.com/tastile/tastile-core
+- **WARN** `W002 external-url-added` External URL added: https://github.com/tastile/tastile-web
+- **WARN** `W003 external-url-removed` External URL removed: http://www.w3.org/1999/xlink
+- **WARN** `W003 external-url-removed` External URL removed: https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100..900&family=Shippori+Antique+B1&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic&display=swap
 

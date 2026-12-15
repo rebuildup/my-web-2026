@@ -33,7 +33,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { request as httpsRequest } from 'node:https';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { inspectBuildOutput } from '../_cf/build-output.mjs';
+import { inspectBuildOutput } from '../cf/build-output.mjs';
 import { AUDIT_ONLY_SECRETS, REQUIRED_RUNTIME_SECRETS } from '../_cloudflare/contract.mjs';
 import { ACCOUNT_ID, WORKER_NAME } from '../_cloudflare/identity.mjs';
 import { listWorkerSecretNameList } from '../_worker/secrets.mjs';

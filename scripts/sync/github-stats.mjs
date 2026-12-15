@@ -75,7 +75,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { calculateRank } from '../../src/vendor/github-readme-stats-fast/calculateRank.ts';
-import { acquireSyncLock, pushWithRetry } from '../_sync/ops.mjs';
+import { acquireSyncLock, pushWithRetry } from './operations/ops.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const OUT = join(REPO_ROOT, '.tmp/github-stats-snapshot.json');

@@ -6,7 +6,7 @@
 - 対象: worktree `/Users/rebui/work/my-web-2026/.toolsfollowup`
   （branch `tools-verify-followup`、HEAD **`4e91f075`** = PR #869 / Issue #825 の
   merge head、base `origin/release-0-8-1`）
-- 測定環境: `pnpm run build` → `node scripts/sync-cf-build-output.mjs` →
+- 測定環境: `pnpm run build` → `node script/syncCfBuildOutput.mjs` →
   `pnpm exec vite preview --port 4397 --strictPort`。`@playwright/test` 同梱の
   bundled Chromium（headless）、DPR 2。
 - 全ページで GA4 同意バンドの「拒否する」を先に押下した。`click_to_load` の
@@ -220,7 +220,7 @@ AGENTS.md §6 のとおり、緑の CI・文書・本記録だけでは Issue �
 - `pnpm run tools:check` / `pnpm run tools:artifact:check` /
   `pnpm run validate:fast` と、対象 Tool のブラウザ E2E。
 - 1 Issue = host 側 1 PR の運用、ライセンス / 依存の境界。
-- `quality/tool-artifact-inventory.json` の license / dependencies の verified。
+- `quality/tooling//toolArtifactInventory.json` の license / dependencies の verified。
 
 また、#353 / #354 / #355 / #356 / #357 / #358 / #359 / #361 / #770 の
 「iframe sandbox … が維持される」という条件は、**#825 / ADR-0020 により
@@ -232,7 +232,7 @@ first-party Tool では sandbox を宣言しない**契約へ置き換わって�
 
 ```sh
 pnpm run build
-node scripts/sync-cf-build-output.mjs
+node script/syncCfBuildOutput.mjs
 pnpm exec vite preview --port 4397 --strictPort
 node .tmp/measure-followup.mjs
 node .tmp/probe-pomodoro-persist.mjs

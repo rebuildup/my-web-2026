@@ -117,7 +117,7 @@ CREATE INDEX IF NOT EXISTS idx_reaction_emoji_catalog_enabled
 - `src/admin/emoji-catalog/load.ts` — admin CRUD `createServerFn`
   wrappers around the catalog functions (now imported from
   `src/reactions/`), each gated by `requireAdmin()`.
-- `src/admin/emoji-catalog/catalog.tsx` — admin UI view (list +
+- `src/admin/emoji-catalog/Page.tsx` — admin UI view (list +
   per-row actions + create form).
 - `src/routes/admin.emoji-catalog.tsx` — `/admin/emoji-catalog`
   route file.
@@ -255,7 +255,7 @@ unchanged.
   `'emoji-catalog'`.
 - `src/routes/admin.tsx` — capability list includes the catalog
   entry with `status: 'live'`.
-- `scripts/check-architecture.mjs` — `typeOnlyEdges` registry
+- `script/check-architecture.mjs` — `typeOnlyEdges` registry
   extended to include `home → http`; the script now rejects value
   imports across that edge (was already forbidden in spec, now
   enforced automatically).
@@ -321,7 +321,7 @@ End-to-end coverage:
 - 6 home-loader integration tests in `src/home/reactions/load.test.ts`
   (3 of them new — DB-seeded catalog + disabled-slug rejection).
 - 3 admin-view stories in
-  `src/admin/emoji-catalog/catalog.stories.tsx`.
+  `src/admin/emoji-catalog/Page.stories.tsx`.
 
 ## 8. References
 

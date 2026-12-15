@@ -31,7 +31,7 @@ import {
  *
  * The published-HTML half (the same claim scan plus "the registry's
  * facts really are in the served document") lives in
- * `test/integration/data-lifecycle.test.ts`, because only the Worker
+ * `test/workerd/data-lifecycle.test.ts`, because only the Worker
  * can render a real document.
  */
 
@@ -226,7 +226,7 @@ describe('the wording is scoped to what the code does', () => {
 		// page_view. The first page_view is recorded by
 		// `gtag('config', …)`, where GA reads `document.location`
 		// itself — the limit this repository documents in
-		// `docs/security/log-redaction.md` ("Known limits"). The
+		// `docs/security/privacy/log-redaction.md` ("Known limits"). The
 		// published sentence must carry that limit, because the
 		// platform's own threat model puts `?token=`, `?email=` and
 		// `?q=` in a URL.

@@ -1,8 +1,8 @@
 import { css } from '../../../styled-system/css';
-import { Badge } from '../../editorial/primitives/Badge';
-import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { TextLink } from '../../editorial/primitives/TextLink';
-import { bodySansMd, noteSansSmBody } from '../../editorial/primitives/shared-styles';
+import { Badge } from '../../editorial/primitives/blocks/Badge';
+import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/layout/Flow';
+import { TextLink } from '../../editorial/primitives/actions/TextLink';
+import { bodySansMd, noteSansSmBody } from '../../editorial/primitives/styles/shared';
 import {
 	SKILL_CATEGORY_LABELS,
 	SKILL_USAGE_LABELS,
@@ -11,7 +11,7 @@ import {
 	type SkillUsage,
 	selectCurrentSkills,
 	selectPastSkills,
-} from '../skills';
+} from '../facts/skills';
 
 /**
  * SkillsList — the standalone evidence-linked skills view

@@ -53,7 +53,7 @@ export interface AdminSession {
 export const getCurrentSession = createServerFn({ method: 'GET' }).handler(
 	async (): Promise<AdminSession | null> => {
 		const headers = getRequestHeaders();
-		const { auth } = await import('../../cloudflare/auth/better-auth');
+		const { auth } = await import('../../cloudflare/auth/instance');
 		const session = await auth.api.getSession({ headers });
 		if (!session) return null;
 		return {
@@ -84,7 +84,7 @@ export const signOutCurrentSession = createServerFn({ method: 'POST' }).handler(
 		const { env } = await import('cloudflare:workers');
 		const { assertAdminWriteAllowed } = await import('../read-only');
 		await assertAdminWriteAllowed(env, 'admin:auth:sign-out');
-		const { auth } = await import('../../cloudflare/auth/better-auth');
+		const { auth } = await import('../../cloudflare/auth/instance');
 		await auth.api.signOut({ headers });
 	},
 );

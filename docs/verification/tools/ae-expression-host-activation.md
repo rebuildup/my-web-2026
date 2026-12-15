@@ -5,7 +5,7 @@
 - host: `my-web-2026` ブランチ `773`（base `release-0-8-1`）
 - 測定日: 2026-11-03
 - 測定環境: ローカル preview（`pnpm run build` →
-  `node scripts/sync-cf-build-output.mjs` → `vite preview --port 4394 --strictPort`、
+  `node script/syncCfBuildOutput.mjs` → `vite preview --port 4394 --strictPort`、
   `http://127.0.0.1:4394`）、Chromium（`@playwright/test` の bundled Chromium）
 - 測定の再現手順: 上記 preview を起動し、本記録のための計測スクリプト
   （`.tmp/verify-773.mjs`、**リポジトリには含めない**）で `/tools/ae-expression`

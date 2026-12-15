@@ -1,9 +1,9 @@
 import { css } from '../../../styled-system/css';
-import { Badge } from '../../editorial/primitives/Badge';
-import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { TextLink } from '../../editorial/primitives/TextLink';
-import { bodySansMd, noteSansMd, noteSansSm } from '../../editorial/primitives/shared-styles';
-import type { CareerEntry, CareerEntryKind } from '../career';
+import { Badge } from '../../editorial/primitives/blocks/Badge';
+import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/layout/Flow';
+import { TextLink } from '../../editorial/primitives/actions/TextLink';
+import { bodySansMd, noteSansMd, noteSansSm } from '../../editorial/primitives/styles/shared';
+import type { CareerEntry, CareerEntryKind } from '../facts/career';
 
 /**
  * CareerTimeline — the standalone history-timeline component

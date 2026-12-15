@@ -1,6 +1,6 @@
 import { SELF, env } from 'cloudflare:test';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { auth } from '../../cloudflare/auth/better-auth';
+import { auth } from '../../cloudflare/auth/instance';
 import { acceptInvitationImpl, probeInvitationImpl } from './accept';
 
 /**
@@ -19,7 +19,7 @@ import { acceptInvitationImpl, probeInvitationImpl } from './accept';
  * `createServerFn` wrapper so the AsyncLocalStorage context that
  * TanStack Start expects is not required.
  *
- * Schema setup: `test/setup/better-auth-schema.ts` (registered via
+ * Schema setup: `test/setup/betterAuthSchema.ts` (registered via
  * `setupFiles` in `vitest.config.ts`) applies the canonical Better
  * Auth + auth_invitation schema once per test file, before the auth
  * module is imported. Better Auth eagerly validates its schema at

@@ -50,12 +50,12 @@ start-server-core の `as: 'image'`）だけで、**画像変換 API は 1 つ�
 | 観点 | 事実 | 根拠 |
 | --- | --- | --- |
 | 配信 | `GET / HEAD /media/:key` が R2 のバイトをそのまま返す。content-type は allowlist（png / jpeg / webp / gif / avif / mp4 / webm）で検査されるだけ | `src/http/media/router.ts` |
-| 変換責務 | **リクエスト時は変換しない**。`src/**` に画像コーデックは無い。`sharp` は devDependency で `scripts/**`（capture / report）専用 | `src/http/media/router.ts` / `grep -rn "from 'sharp'" src` = 0 件 / `package.json` |
+| 変換責務 | **リクエスト時は変換しない**。`src/**` に画像コーデックは無い。`sharp` は devDependency で `script/**`（capture / report）専用 | `src/http/media/router.ts` / `grep -rn "from 'sharp'" src` = 0 件 / `package.json` |
 | cache | オブジェクトに保存された `cacheControl` が最優先。無い portfolio key は `public, max-age=3600`、`reactions/` は content-addressed の immutable | `src/http/media/router.ts`（`mediaCacheControlFor`） |
-| CDN | リクエストは Worker を 1 度通り、その後は edge / HTTP cache が新鮮窓の間だけ返す。R2 custom domain が残っている間は Worker を迂回しうる（運用課題として記録済み） | `src/portfolio/media.ts` の doc comment / `src/http/media/router.ts` |
+| CDN | リクエストは Worker を 1 度通り、その後は edge / HTTP cache が新鮮窓の間だけ返す。R2 custom domain が残っている間は Worker を迂回しうる（運用課題として記録済み） | `src/portfolio/delivery/media.ts` の doc comment / `src/http/media/router.ts` |
 | R2 storage / egress | storage 課金は Standard $0.015/GB-month、egress は **$0.00**（R2 は egress fee なし）。Class B（読み）は $0.36/million | `https://developers.cloudflare.com/r2/pricing/`（2026-10-23 取得） |
-| 公開ゲート | namespace（`isPublicMediaKey`）+ 公開承認（D1 の publication 行）を通過したものだけ配信。拒否は常に理由なし 404 | `src/cloudflare/media-visibility.ts` / `src/portfolio/media-approval.ts` |
-| アップロード | `scripts/publish-portfolio-production.mjs` は manifest の SHA-256 を検証して **バイトをそのまま** put する（再エンコードしない）。content-type は `image/jpeg` のまま | `scripts/publish-portfolio-production.mjs` / `release-assets/portfolio/0.8.0/manifest.json` |
+| 公開ゲート | namespace（`isPublicMediaKey`）+ 公開承認（D1 の publication 行）を通過したものだけ配信。拒否は常に理由なし 404 | `src/cloudflare/media/media-visibility.ts` / `src/portfolio/delivery/media-approval.ts` |
+| アップロード | `script/publishPortfolioProduction.mjs` は manifest の SHA-256 を検証して **バイトをそのまま** put する（再エンコードしない）。content-type は `image/jpeg` のまま | `script/publishPortfolioProduction.mjs` / `release-assets/portfolio/0.8.0/manifest.json` |
 
 ## 測定（同じサンプル 1 画像）
 
@@ -103,7 +103,7 @@ release asset**で、provenance は同ディレクトリの `manifest.json` に�
   複数サイズを並べられる」と述べており、**サイズ別バリアントの生成責務は
   現状どこにも無い**。
 - **`sharp`**: Node 専用。`src/**` にも Worker bundle にも入らない。
-  変換するならビルド / アップロード時（`scripts/**`）に閉じる。
+  変換するならビルド / アップロード時（`script/**`）に閉じる。
 - **TanStack Start**: 画像変換の API が無いので、採用しても SSR の変換責務は
   増えない。相乗りできるのは Early Hints の preload と `transformAssets`
   （URL 書換え）のみで、どちらもバイトを変えない。
@@ -445,7 +445,7 @@ git status --short                                          # → PNG が無い�
 
 - **本番の画像配信方式の置換**（R2 / Worker 経路はそのまま。`src/**` を変更しない）。
 - 新しい npm 依存の追加、`package.json` / `quality/profile.yaml` /
-  `scripts/_quality-gate-plan.test.mjs` の変更。
+  `script/_qualityGatePlan.test.mjs` の変更。
 - Storybook の追加（「目視可能」は本 Markdown と WebP で満たす）。
 - ビルド時 WebP 変換の実装（採否は別 ticket。ここでは**測定候補**としてのみ提示）。
 - Early Hints preload / `transformAssets` の導入（別 ticket の判断）。

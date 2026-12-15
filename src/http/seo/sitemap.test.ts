@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { PUBLIC_NAV_ITEMS } from '../../editorial/nav/PublicNav';
-import { SLUG_REGEX } from '../../portfolio/schema';
-import { PORTFOLIO_SEED } from '../../portfolio/seed';
+import { PUBLIC_NAV_ITEMS } from '../../editorial/navigation/PublicNav';
+import { SLUG_REGEX } from '../../portfolio/records/schema';
+import { PORTFOLIO_SEED } from '../../portfolio/records/seed';
 import {
 	SITEMAP_DYNAMIC_ROUTES,
 	SITEMAP_ENTRIES,
@@ -187,7 +187,7 @@ describe('robots.txt', () => {
 		// layout declares (Issue #423). A `Disallow` would stop the
 		// crawler before it reads that meta, which leaves the URL
 		// "Indexed, though blocked by robots.txt" — worse than either
-		// pure state. `scripts/check-index-boundary.mjs` enforces this
+		// pure state. `script/checkIndexBoundary.mjs` enforces this
 		// (`noindex-blocked`).
 		expect(renderRobotsTxt()).not.toMatch(/^Disallow:/m);
 	});

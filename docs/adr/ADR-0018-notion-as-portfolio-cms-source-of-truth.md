@@ -12,16 +12,16 @@
   Issue #814（責務の言い換えと実行時依存の固定）
 - Target release: `release-0-8-1`（0.8.1）
 - Implemented at: `src/portfolio/notion/`（contract / publish / reader / generated
-  snapshot）、`scripts/sync-portfolio-notion.mjs`（単発の取り込み。ファイル名は
+  snapshot）、`script/syncPortfolioNotion.mjs`（単発の取り込み。ファイル名は
   実行手順と既存の参照が指す識別子なので変えない）、
-  `scripts/_notion-mapper.mjs`（Notion block → Markdown）、
-  `scripts/_notion-transport.mjs`（Notion API read）
+  `script/_notion-mapper.mjs`（Notion block → Markdown）、
+  `script/_notion-transport.mjs`（Notion API read）
 - Companion docs:
   [`docs/migration/notion-cms-audit-2026-11-01.md`](../migration/notion-cms-audit-2026-11-01.md) /
-  [`docs/migration/notion-cms-integration-scope-draft.md`](../migration/notion-cms-integration-scope-draft.md) /
-  [`docs/runbook/notion-portfolio-sync.md`](../runbook/notion-portfolio-sync.md) /
+  [`docs/migration/notion-cms-integrations-scope-draft.md`](../migration/notion-cms-integrations-scope-draft.md) /
+  [`docs/runbook/integrations/notion-portfolio-sync.md`](../runbook/notion-portfolio-sync.md) /
   [`docs/domain/integrations.md`](../domain/integrations.md) /
-  [`docs/security/integration-token-scope.md`](../security/integration-token-scope.md)
+  [`docs/security/integrations-token-scope.md`](../security/integrations-token-scope.md)
 
 > **採用の記録。** `Status: Accepted` は repository owner の決定（2026-11-01）に
 > よる。agent がこの ADR を書いたこと・本行を編集したことは承認の証拠ではない
@@ -59,11 +59,11 @@ owner は 2026-11-01 に「Notion を Portfolio の CMS の source of truth と�
 | 事実 | 出典 |
 | --- | --- |
 | `docs/domain/integrations.md` の notion 行は `uncommitted`、promotion condition は「実際の capability が Notion data を SoT として読む必要が生じたとき」 | 同 §Current state |
-| `quality/integration-scope.json#allowlist.entries` は空。Notion token は 1 本も取得していない | 同 |
+| `quality/tooling//integrationsScope.json#allowlist.entries` は空。Notion token は 1 本も取得していない | 同 |
 | `/integrations/*` は dispatch されるが handler 未 mount で 404 | `src/http/integrations/boundary.test.ts` |
-| portfolio の公開データは D1 `portfolio_project` / `portfolio_link` / `portfolio_media` と R2 `MEDIA`。runtime は `src/portfolio/load.ts` が D1 を読む | `migrations/0007_portfolio.sql`, `src/portfolio/public.ts` |
-| 「offline で取得 → committed snapshot → reader-side validation」の実装済み前例が `src/projects/**` にある | `src/projects/{types,snapshot}.ts`, `scripts/sync-project-introductions.mjs` |
-| portfolio の本文レンダラは Markdown を入力に取る（`motivationMd` 等） | `src/portfolio/markdown.lexer.ts`, `src/portfolio/schema.ts` |
+| portfolio の公開データは D1 `portfolio_project` / `portfolio_link` / `portfolio_media` と R2 `MEDIA`。runtime は `src/portfolio/loading/loading/load.ts` が D1 を読む | `migrations/0007_portfolio.sql`, `src/portfolio/projection/public.ts` |
+| 「offline で取得 → committed snapshot → reader-side validation」の実装済み前例が `src/projects/**` にある | `src/projects/{types,snapshot}.ts`, `script/syncProjectIntroductions.mjs` |
+| portfolio の本文レンダラは Markdown を入力に取る（`motivationMd` 等） | `src/portfolio/prose/markdown.lexer.ts`, `src/portfolio/records/schema.ts` |
 
 ### 1.2 この ADR が解く問題
 
@@ -81,7 +81,7 @@ owner は 2026-11-01 に「Notion を Portfolio の CMS の source of truth と�
 文章・タグ・リンク・メディア参照の正は Notion の database に置く。**書き込みは
 人が 1 回実行する単発の操作**であり、定期的な取り込みも、Notion から D1 への
 双方向の反映も存在しない。公開サイトは **リクエスト時に Notion を読まない**。
-`src/portfolio/notion/transport` に相当する通信コードは `scripts/` にのみ存在し、
+`src/portfolio/notion/transport` に相当する通信コードは `script/` にのみ存在し、
 Worker の import graph に入らない。
 
 サイトの読み取り先は 2 つで、どちらも実行時の external call ではない。
@@ -89,7 +89,7 @@ Worker の import graph に入らない。
 | 読み取り先 | いつ | 依存 |
 | --- | --- | --- |
 | D1 `portfolio_project` / `portfolio_link` / `portfolio_media` | リクエスト時 | Worker binding（`DB`） |
-| `src/portfolio/notion/generated/snapshot.json`（commit 済み） | build 時（Vite が bundle に inline） | リポジトリのファイル |
+| `src/portfolio/notion/snapshot.json`（commit 済み） | build 時（Vite が bundle に inline） | リポジトリのファイル |
 
 Notion への実行時依存は 0 である — network call なし、binding なし、
 credential なし。この性質は `src/portfolio/notion/runtime-boundary.test.ts` が
@@ -99,14 +99,14 @@ credential なし。この性質は `src/portfolio/notion/runtime-boundary.test.
 ### 2.2 取り込みは **build-time の単発実行のみ**。定期実行は作らない
 
 ```
-Notion database ──(node scripts/sync-portfolio-notion.mjs)──▶
-        src/portfolio/notion/generated/snapshot.json（commit される）
+Notion database ──(node script/syncPortfolioNotion.mjs)──▶
+        src/portfolio/notion/snapshot.json（commit される）
                                     │
                                     ▼  Vite が bundle に inline
                      src/portfolio/notion/reader.ts → publish.ts
                                     │
                                     ▼
-                        src/portfolio/load.ts（D1 と merge）
+                        src/portfolio/loading/loading/load.ts（D1 と merge）
 ```
 
 - 実行主体は **operator（またはリリース手順）**。`.github/workflows/*` に
@@ -119,7 +119,7 @@ Notion database ──(node scripts/sync-portfolio-notion.mjs)──▶
 - snapshot は commit され、ticket PR の差分として review される。差分が
   review できることが、外部データを公開物へ持ち込む唯一の統制である。
 - 反映の遅延は「次の build」まで。これは仕様であり、欠陥ではない
-  （`docs/runbook/notion-portfolio-sync.md`）。
+  （`docs/runbook/integrations/notion-portfolio-sync.md`）。
 
 ### 2.3 交換形式は **Markdown**（Notion の rich text ではない）
 
@@ -129,7 +129,7 @@ Notion database ──(node scripts/sync-portfolio-notion.mjs)──▶
 | Notion rich text（annotations の JSON） | 不採用 | レンダラを新設する必要があり、diff が構造 JSON になって review できない。Notion の語彙すべてに対して表示を定義し続ける義務も生じる |
 | Notion の HTML（`sanitizeNotionHtml` 経由） | 不採用 | sanitisation は ingest 境界の防御であって交換形式ではない。公開バイトが「作者が書いた review 可能なテキスト」ではなく「parser の出力」になる |
 
-変換は **total ではない**。`scripts/_notion-mapper.mjs` は次を error として
+変換は **total ではない**。`script/_notion-mapper.mjs` は次を error として
 返し、sync 全体を失敗させる（何も書かない）:
 
 - 未知の level-2 見出し（`unknown_section_heading`）— 節は 6 つに固定
@@ -166,13 +166,13 @@ Notion database ──(node scripts/sync-portfolio-notion.mjs)──▶
 そのまま古い内容を出し続ける。それがこの系の仕様である。
 
 1. owner が Notion で本文・property を編集する（サイトはまだ何も知らない）。
-2. operator が `node scripts/sync-portfolio-notion.mjs` を **1 回** 実行する
+2. operator が `node script/syncPortfolioNotion.mjs` を **1 回** 実行する
    （`--dry-run` で先に確認できる）。「書き込み（単発）」はこの 1 回だけである。
-3. 内容 digest が変わっていれば `src/portfolio/notion/generated/snapshot.json`
+3. 内容 digest が変わっていれば `src/portfolio/notion/snapshot.json`
    が書き換わる。変わっていなければ `unchanged` と表示し、書かない。
 4. 差分を commit し、PR を経て release branch → `main` に届く。
 5. `main` へのマージは Cloudflare Workers Builds が deploy する
-   （`docs/runbook/cloudflare-workers-builds.md`）。次の deploy で公開面が変わる。
+   （`docs/runbook/platform/cloudflare-workers-builds.md`）。次の deploy で公開面が変わる。
 
 **cron / schedule / workflow_dispatch のいずれも作らない。** この repository の
 定期同期（`.github/workflows/projects-sync.yml`）はこの経路の前例では **ない**。
@@ -187,7 +187,7 @@ Notion database ──(node scripts/sync-portfolio-notion.mjs)──▶
 | reader（契約違反） | snapshot が schema を通らない | `parseSnapshot` が `null` を返し、CMS 由来の 0 件として扱う | CMS 分は非公開。D1 分は不変 |
 
 401 を `unavailable` として記録しない。それは運用ミスであって障害ではない
-（`scripts/sync-project-introductions.mjs` が守っているのと同じ区別）。
+（`script/syncProjectIntroductions.mjs` が守っているのと同じ区別）。
 
 ### 2.6 公開権限は Notion に移さない
 
@@ -217,7 +217,7 @@ Notion database ──(node scripts/sync-portfolio-notion.mjs)──▶
 | --- | --- |
 | apply を挟まない | apply は production D1 への書き込みを伴う。build-time のみという owner 指示の範囲を超え、別の承認境界を作る |
 | merge を loader に置く | 既存の公開境界・pagination・query budget・adjacency をそのまま使える。`PortfolioLoader` の契約は変わらない |
-| 代償 | 公開述語が 2 箇所（SQL と `isPublicRecord`）になる。`src/portfolio/load.test.ts` の CMS merge 節と `src/portfolio/notion/publish.test.ts` が両方を固定する |
+| 代償 | 公開述語が 2 箇所（SQL と `isPublicRecord`）になる。`src/portfolio/loading/loading/load.test.ts` の CMS merge 節と `src/portfolio/notion/publish.test.ts` が両方を固定する |
 | bundle 予算 | 記録件数は 1 桁〜数十件を想定。`bundle:budget:check`（Issue #482）が実測で上限を判断する |
 
 `createD1PortfolioLoader(env, { cmsProjects })` の注入 seam は、**テストが
@@ -281,15 +281,15 @@ database id と data source id の 2 つがあり、Notion の UI からコピ�
 
 | 項目 | 値 |
 | --- | --- |
-| 名前 | `NOTION_TOKEN` / `NOTION_PORTFOLIO_DB_ID`（`{PRODUCT}_{ROLE}`、`docs/runbook/infisical-secrets.md` §3.2）。id は secret ではないが、token と同じ場所に置く |
+| 名前 | `NOTION_TOKEN` / `NOTION_PORTFOLIO_DB_ID`（`{PRODUCT}_{ROLE}`、`docs/runbook/credentials/infisical-secrets.md` §3.2）。id は secret ではないが、token と同じ場所に置く |
 | 種別 | **internal connection token**（静的。OAuth の refresh token ではない） |
 | 値の所在 | Infisical **`dev`**（ADR-0015 §1）。この repository のどのファイルにも書かない。`prod` に置かない理由: `pnpm build` は sync を呼ばず、Worker も Notion を読まず、CI にも sync step が無い。本番 runtime secret ではないので `prod` に置くと `secrets.required` と乖離する |
 | 誰が使うか | **offline sync スクリプトのみ**。Worker は読まない |
 | `wrangler*.jsonc` | **登録しない**。`secrets.required` に足すと allowlist が空のうちは `pnpm run integration:scope:check` が error にする |
 | 出力 | status-only。値を echo しない・ログに載せない。snapshot に混入した場合は書き込みを拒否する（`findCredentialLeak`） |
-| 保持期限 / 失効 | `quality/integration-scope.json` の notion 行（90 日 / revocation 手順）に従う |
+| 保持期限 / 失効 | `quality/tooling//integrationsScope.json` の notion 行（90 日 / revocation 手順）に従う |
 
-vendor 文書の drift は `docs/migration/notion-cms-integration-scope-draft.md` §5 に
+vendor 文書の drift は `docs/migration/notion-cms-integrations-scope-draft.md` §5 に
 記録した。要点: **OAuth public connection は `refresh_token` を返し、access
 token は失効しうる**。個人 workspace の CMS 読み出しには internal connection
 token を使うため、refresh 経路は不要であり、ledger に refresh 手順が無いことは
@@ -299,7 +299,7 @@ token を使うため、refresh 経路は不要であり、ledger に refresh �
 
 - §4 の Cloudflare service は増やさない。KV / Queues / Workflows は不要。
 - `/integrations/*` は **404 のまま**。
-- `src/http/**` は inbound 境界のまま。取り込みは `scripts/**` に置く。
+- `src/http/**` は inbound 境界のまま。取り込みは `script/**` に置く。
 - D1 / R2 の binding と公開 prefix は変えない。
 - 旧サイト全件移行（#766）はこの ADR の範囲外。代表 2〜3 件で経路を証明する。
 
@@ -347,7 +347,7 @@ owner 発言（この決定を記録したセッション内）:
    拒否のままにする。例外は既存スキャフォールドの削除だが、これは
    `DELETE /v1/blocks/{id}`（`insert_content` の範囲）であり、削除対象は
    書き込み前にバックアップし、本文の追記が成功した後にのみ実行する。
-7. **読み込み側はこの節の範囲外。** `scripts/_notion-mapper.mjs` は
+7. **読み込み側はこの節の範囲外。** `script/_notion-mapper.mjs` は
    `image` を `image_block_unsupported`、`bookmark` を `unsupported_block`
    として返し、`mapNotionPage()` は `media: []` を固定で返す。投入済みの
    ページを ingest すると fail-closed する。これは**未実装を未実装として
@@ -369,8 +369,8 @@ owner 発言（この決定を記録したセッション内）:
 | `links` | **merge 対象に追加**（CMS の非空 list が勝つ。空は既存値を消さない） | Notion の link/bookmark block は authoring 内容であり、D1 側は同一ソースの移行コピーにすぎない。D1 が空で CMS が持つ slug を救う。両方空の 13 slug は**どの store にも存在しない** — 補完不能であり、owner の Notion 加筆待ち |
 | `media` | 変更なし（union 維持） | 34 slug は legacy 台帳でも `legacyMediaRows=0` — 原本に素材が無い。merge では補えない |
 
-merge の実装は `src/portfolio/cms-merge.ts` の `mergeCmsAuthoring` に
-集約し、`load.ts` と operator 検証 `scripts/verify-portfolio.mjs` が
+merge の実装は `src/portfolio/records/cms-merge.ts` の `mergeCmsAuthoring` に
+集約し、`load.ts` と operator 検証 `script/verify-portfolio.mjs` が
 **同一コード**を実行する（ルールの二重実装を作らない）。検証側は
 「D1 格納データの契約」（storage）と「merge 後の公開データの契約」
 （public）を分けて報告する。`role` 空は #813 により合法状態であり、
@@ -431,14 +431,14 @@ owner は 2026-11-01 に右列を選んだ。中央列は「Notion を編集し�
 - `legal`（`assets:license:check`）— 旧メディアは権利未記録のため、移行時は
   全て `hold` から始まる。
 - `bundle:budget:check` — §2.7 の判断に効く。
-- `scripts/*.test.mjs` — `scripts/sync-portfolio-notion.test.mjs` が
+- `script/*.test.mjs` — `script/syncPortfolioNotion.test.mjs` が
   「拒否時に何も書かない」「401 で書かない」「5xx で unavailable + 既知内容保持」
   を固定する。
 
 ## 5. Open questions（owner の判断。この ADR は決めない）
 
-1. **`quality/integration-scope.json#allowlist.entries` の追加** — agent は
-   書かない。形式は `docs/migration/notion-cms-integration-scope-draft.md` §4 に
+1. **`quality/tooling//integrationsScope.json#allowlist.entries` の追加** — agent は
+   書かない。形式は `docs/migration/notion-cms-integrations-scope-draft.md` §4 に
    案がある。
 2. **integration token の実体** — Infisical の環境・path、database id。
    値は Issue に書かない。
@@ -465,10 +465,10 @@ owner は 2026-11-01 に右列を選んだ。中央列は「Notion を編集し�
 ## 7. References
 
 - `docs/domain/integrations.md` — 候補 roster と promotion condition
-- `docs/security/integration-token-scope.md` — scope / retention / revocation
-- `docs/domain/project-introductions.md` — offline snapshot の前例
-- `scripts/sync-project-introductions.mjs` — 失敗時の 2 分類
-- `docs/runbook/notion-portfolio-sync.md` — token 投入と実行手順
+- `docs/security/integrations-token-scope.md` — scope / retention / revocation
+- `docs/domain/portfolio/project-introductions.md` — offline snapshot の前例
+- `script/syncProjectIntroductions.mjs` — 失敗時の 2 分類
+- `docs/runbook/integrations/notion-portfolio-sync.md` — token 投入と実行手順
 - `docs/migration/notion-cms-audit-2026-11-01.md` — 現状監査
 - Notion API: `Notion-Version: 2025-09-03`（data source model の最小 version）。
   `POST /v1/databases/{id}/query` は 2025-09-03 で deprecated。

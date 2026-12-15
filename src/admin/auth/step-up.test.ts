@@ -19,7 +19,7 @@ import {
  * freshness decision and the D1 grant round-trip. The credential
  * verification itself (positive / negative confirmation against a real
  * signed-in session) lives in
- * `test/integration/admin-step-up-auth.test.ts`, which owns the
+ * `test/workerd/adminStepUpAuth.test.ts`, which owns the
  * contract for the whole gate.
  *
  * No credential, token, or account email appears in this file.

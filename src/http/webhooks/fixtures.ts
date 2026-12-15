@@ -23,7 +23,7 @@
  *
  * The same builder feeds the Vitest contract test
  * (`src/http/webhooks/fixtures.test.ts`) and the verification report
- * (`scripts/webhook-signature-fixture-report.mjs`), so the screenshot
+ * (`script/webhookSignatureFixtureReport.mjs`), so the screenshot
  * in the PR is generated from the exact inputs the test asserts on —
  * not from a hand-written table that can drift.
  */
@@ -43,7 +43,7 @@ import {
 	verifyWebhookDelivery,
 	webhookReplayMaterialKey,
 	webhookReplayTtlMs,
-} from './signature.ts';
+} from './signature';
 
 export const GITHUB_SCHEME = GITHUB_WEBHOOK_SCHEME;
 export const TIMESTAMPED_SCHEME = TIMESTAMPED_WEBHOOK_SCHEME;

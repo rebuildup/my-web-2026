@@ -11,8 +11,8 @@
  * requirements of any real service.
  *
  * The reviewed requirements of the three real candidates live in
- * `quality/integration-scope.json`, are owned by the repository owner,
- * and are executed by `scripts/check-integration-scope.mjs`. Keeping
+ * `quality/tooling//integrationsScope.json`, are owned by the repository owner,
+ * and are executed by `script/checkIntegrationsScope.mjs`. Keeping
  * the two apart is what stops a unit fixture from silently becoming the
  * statement of what GitHub is allowed to hold.
  *
@@ -30,8 +30,8 @@ import type {
 	ScopeRequirement,
 	ScopeReview,
 	ScopeVerdict,
-} from './scope-review.ts';
-import { SCOPE_REFUSAL_CODE, reviewConnection } from './scope-review.ts';
+} from './scope-review';
+import { SCOPE_REFUSAL_CODE, reviewConnection } from './scope-review';
 
 /** Frozen clock for every fixture in this file. */
 export const FIXTURE_NOW = '2026-10-19T00:00:00.000Z';

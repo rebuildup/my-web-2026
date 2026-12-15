@@ -22,8 +22,8 @@ Selected semantic-fidelity and rewrite-diff behavior is adapted from [nanaism/yo
 - Original copyright: Copyright (c) 2026 nanaism
 - Adapted normative scope: `references/semantic-fidelity.md`
 - Adapted normative scope (structural rewriting, reviewed at `1bc21f9`): `references/structural-reconstruction.md`
-- Adapted runtime scope: `scripts/fidelity_diff.py`
-- Adapted runtime scope (structural rewriting): `METAPHOR_VERB_PATTERNS` and `detect_metaphor_verbs` in `scripts/lint.py`, taken from upstream `yomiyasu_lint.py` without the over-broad 「〜した瞬間」 pattern
+- Adapted runtime scope: `script/fidelity_diff.py`
+- Adapted runtime scope (structural rewriting): `METAPHOR_VERB_PATTERNS` and `detect_metaphor_verbs` in `script/lint.py`, taken from upstream `yomiyasu_lint.py` without the over-broad 「〜した瞬間」 pattern
 
 The full yomiyasu MIT notice is preserved in [LICENSE.yomiyasu](./LICENSE.yomiyasu).
 

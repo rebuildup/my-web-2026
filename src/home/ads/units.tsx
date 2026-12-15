@@ -5,7 +5,7 @@ import {
 	AD_REVEAL_MOTION,
 	usePrefersReducedMotion,
 } from '../../editorial/reduced-motion';
-import { SiteMark } from '../mark';
+import { SiteMark } from '../sections/mark';
 
 /**
  * Ad units — the advertising surfaces woven through the home page

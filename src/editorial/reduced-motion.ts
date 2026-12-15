@@ -34,7 +34,7 @@ import { useSyncExternalStore } from 'react';
  * The backstop alone is not enough (it cannot be asserted from a unit
  * test, and a JS-driven animation would keep running), and the
  * component opt-out alone is not enough (a future `animationName` on a
- * surface nobody reviewed would ship unguarded). `scripts/check-reduced-motion.mjs`
+ * surface nobody reviewed would ship unguarded). `script/checkReducedMotion.mjs`
  * enforces both, and is part of `validate:fast`.
  *
  * Accessibility mapping (WCAG 2.2)
@@ -66,7 +66,7 @@ export const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
  *
  * `data-motion="<name>"` is paired with a selector inside the
  * reduced-motion block of `src/styles.css`; the pairing is verified by
- * `scripts/check-reduced-motion.mjs`.
+ * `script/checkReducedMotion.mjs`.
  */
 export const MOTION_HOOK_ATTRIBUTE = 'data-motion';
 
@@ -77,15 +77,34 @@ export const MOTION_HOOK_ATTRIBUTE = 'data-motion';
  * `CounterTile` reads the hook itself; the digit strip it renders is
  * handed the answer as `reducedMotion` and therefore never asks the
  * media query twice. A component may only spell that parameter this
- * way: `scripts/check-reduced-motion.mjs` verifies a motion surface
+ * way: `script/checkReducedMotion.mjs` verifies a motion surface
  * against `usePrefersReducedMotion()` **or** against this name, so a
  * prop called `quiet` (or no prop at all) is reported as a surface
  * that animates regardless of the visitor's preference.
  */
 export const REDUCED_MOTION_PROP = 'reducedMotion';
 
-/** The `data-motion` value the access counter's digit roll-up uses. */
-export const COUNTER_ROLL_MOTION = 'counter-roll';
+/**
+ * The `data-motion` value the access counter's outline build uses
+ * (`src/home/access/tiles.tsx`). The digits are hand-drawn outline
+ * contours (`src/home/access/digit-outlines.ts`): guides and vertices
+ * connect into loops when the strip mounts or a slot's digit
+ * changes, then a mask reveals the interior — so the count is *composed*
+ * rather than swapped. Under reduced motion no `animation-name`
+ * is emitted and every figure renders in its finished filled
+ * resting state — the same frame both modes share.
+ */
+export const COUNTER_DRAW_MOTION = 'counter-draw';
+
+/**
+ * The `data-motion` value the access counter bezel's live dot uses
+ * (`src/home/access/tiles.tsx`). The dot is a decorative breath
+ * marking that the count is still recording — the enabled/disabled
+ * fact is carried by the status badge's text, never by the pulse —
+ * so under reduced motion the dot simply renders unanimated, the
+ * same resting frame both modes share.
+ */
+export const COUNTER_LIVE_MOTION = 'counter-live';
 
 /**
  * The `data-motion` value the current-projects change marker uses
@@ -102,7 +121,7 @@ export const CURRENT_LOCATION_CHANGE_MOTION = 'current-location-change';
  * The `data-motion` value the companion character's greeting uses
  * (Issue #274).
  *
- * Unlike `COUNTER_ROLL_MOTION`, this one is never automatic: the frame
+ * Unlike `COUNTER_DRAW_MOTION`, this one is never automatic: the frame
  * strip is still until a visitor presses the trigger, plays once, and
  * returns to the still frame. Under reduced motion the component emits
  * neither the strip nor the trigger, so this hook has no element to
@@ -124,7 +143,7 @@ export const AD_REVEAL_MOTION = 'ad-reveal';
 
 /**
  * The `data-motion` value the melting-face motif's drip bob uses
- * (Issue #522, `src/personal/melting-face/MeltingFace.tsx`).
+ * (Issue #522, `src/personal/MeltingFace.tsx`).
  *
  * The motif's placeholder mark carries one slow decorative drip
  * animation; the head, the eyes, the mouth and the alt text are the
@@ -138,7 +157,7 @@ export const MELTING_FACE_MOTION = 'melting-face';
 
 /**
  * The `data-motion` value the engagement preview's step transition
- * uses (Issue #517, `src/personal/engagement/Engagement.tsx`).
+ * uses (Issue #517, `src/personal/Engagement.tsx`).
  *
  * The interactive variant's deck swaps one work for the next with a
  * single short transform-only step; the work panel's facts are the
@@ -148,6 +167,16 @@ export const MELTING_FACE_MOTION = 'melting-face';
  * contract constant names the stylesheet backstop.
  */
 export const ENGAGEMENT_STEP_MOTION = 'engagement-step';
+
+/**
+ * The `data-motion` value the Button's hover pop uses
+ * (`src/editorial/primitives/actions/Button.tsx`, home bottom-up
+ * rebuild 2026-12-13). The pop is a one-shot scale bounce triggered
+ * by `:hover` under `_motionSafe`, so it never exists in the
+ * reduced-motion document; the constant and stylesheet selector are
+ * the backstop for markup produced without a client preference read.
+ */
+export const BUTTON_POP_MOTION = 'button-pop';
 
 /**
  * The `data-motion` value the in-creative attention pulses use

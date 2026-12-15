@@ -1,36 +1,36 @@
 import { Fragment } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { PetCompanion, petSafeAreaStyle } from '../../editorial/pet';
-import { Badge } from '../../editorial/primitives/Badge';
-import { Container } from '../../editorial/primitives/Container';
-import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { Grid, Split } from '../../editorial/primitives/Grid';
-import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
-import { EditorialIndex } from '../../editorial/primitives/EditorialIndex';
-import { PageHero } from '../../editorial/primitives/PageHero';
-import { PageSection } from '../../editorial/primitives/PageSection';
-import { SectionHeading } from '../../editorial/primitives/SectionHeading';
-import { SkipLink } from '../../editorial/primitives/SkipLink';
-import { TextLink } from '../../editorial/primitives/TextLink';
-import { cardTitleClassName, cardTitleLinkClassName } from '../../editorial/primitives/card-title';
-import { ARROW_FORWARD_PATH } from '../../editorial/primitives/material-symbol-paths';
+import { Badge } from '../../editorial/primitives/blocks/Badge';
+import { Container } from '../../editorial/primitives/layout/Container';
+import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/layout/Flow';
+import { Grid, Split as _Split } from '../../editorial/primitives/layout/Grid';
+import { MaterialSymbol } from '../../editorial/primitives/icons/MaterialSymbol';
+import { EditorialIndex } from '../../editorial/primitives/blocks/EditorialIndex';
+import { PageHero } from '../../editorial/primitives/blocks/PageHero';
+import { PageSection } from '../../editorial/primitives/layout/PageSection';
+import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading';
+import { SkipLink } from '../../editorial/primitives/actions/SkipLink';
+import { TextLink } from '../../editorial/primitives/actions/TextLink';
+import { cardTitleClassName, cardTitleLinkClassName } from '../../editorial/primitives/styles/card-title';
+import { ARROW_FORWARD_PATH } from '../../editorial/primitives/icons/materialSymbolPaths';
 import {
 	bodySansMd,
 	eyebrowMonoSm,
 	eyebrowMonoXs,
 	eyebrowMonoXsLoose,
-	noteMonoSm,
+	noteMonoSm as _noteMonoSm,
 	noteSansMd,
 	noteSansSm,
-	pageTitle,
+	pageTitle as _pageTitle,
 	rowGap3,
 	rowWrapGap3,
 	sizeTitle,
 	spaceSection,
-} from '../../editorial/primitives/shared-styles';
-import type { PortfolioProject } from '../../portfolio/schema';
-import type { CareerEntry } from '../career';
-import type { SkillEntry } from '../skills';
+} from '../../editorial/primitives/styles/shared';
+import type { PortfolioProject } from '../../portfolio/records/schema';
+import type { CareerEntry } from '../facts/career';
+import type { SkillEntry } from '../facts/skills';
 import type { AboutPageData } from '../types';
 import { CareerTimeline } from './CareerTimeline';
 import { SkillsList } from './SkillsList';

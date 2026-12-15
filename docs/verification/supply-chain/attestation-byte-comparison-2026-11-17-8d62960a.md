@@ -12,9 +12,9 @@ owner 承認 record（`pr-926`）を ledger に記録したため、候補 SHA �
 
 `bf755716` → `8d62960a` の差分は `src/privacy/data-lifecycle.ts`（公開文の
 追加と「匿名」→「名称非公開」の文言修正）、その test、
-`quality/stale-content-review.json`（8 record 追加）、
-`quality/copy-editorial-approvals.json`（`pr-926` 承認 record 追加）、
-`scripts/check-stale-content-review.test.mjs`（SHIPPED_TODAY 前進）、
+`quality/staleContentReview.json`（8 record 追加）、
+`quality/signoff//editorialTextApprovals.json`（`pr-926` 承認 record 追加）、
+`script/checkStaleContentReview.test.mjs`（SHIPPED_TODAY 前進）、
 および copy レビュー資料である。build output に入る byte は privacy
 notice の本文が変わるため digest は `bf755716` と異なる（§3）。
 

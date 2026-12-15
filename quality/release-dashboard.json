@@ -1,11 +1,11 @@
 {
-	"$comment": "Release quality dashboard roster (Issue #493). One row per quality signal the repository claims, with the command that produces its only valid output and the artefact a reviewer can open. This file declares WHICH signals exist and HOW each is decided; it never stores a verdict. The verdict comes from a run record (.tmp/release-quality-runs.json) produced by `pnpm run quality:dashboard:record`, and a signal with no valid output is reported NOT RUN / N/A — never PASS. Rows whose `family` is set inherit their state (implemented | planned) from quality/route-coverage.json so the ledger has one source of truth and is not duplicated here.",
+	"$comment": "Release quality dashboard roster (Issue #493). One row per quality signal the repository claims, with the command that produces its only valid output and the artefact a reviewer can open. This file declares WHICH signals exist and HOW each is decided; it never stores a verdict. The verdict comes from a run record (.tmp/release-quality-runs.json) produced by `pnpm run quality:dashboard:record`, and a signal with no valid output is reported NOT RUN / N/A — never PASS. Rows whose `family` is set inherit their state (implemented | planned) from quality/audit/route-coverage.json so the ledger has one source of truth and is not duplicated here.",
 	"version": 1,
 	"run_record": ".tmp/release-quality-runs.json",
-	"families_source": "quality/route-coverage.json",
+	"families_source": "quality/audit/route-coverage.json",
 	"release_gate_ledger": "quality/release-gate.json",
 	"ledger_alignment": {
-		"$comment": "Issue #508 が同じ status vocabulary（pass / fail / not run / N/A）で「release がその検査を実行するか」を判定する ledger を公開した。両者は別の問いに答えるため ledger を 2 本に増やさないが、暗黙の二重定義は禁止する：release-gate ledger の全 id について、この roster が「どの signal として表示するか」または「表示しない理由」を宣言し、`scripts/release-quality-dashboard.test.mjs` が未宣言 id を fail にする。",
+		"$comment": "Issue #508 が同じ status vocabulary（pass / fail / not run / N/A）で「release がその検査を実行するか」を判定する ledger を公開した。両者は別の問いに答えるため ledger を 2 本に増やさないが、暗黙の二重定義は禁止する：release-gate ledger の全 id について、この roster が「どの signal として表示するか」または「表示しない理由」を宣言し、`script/releaseQualityDashboard.test.mjs` が未宣言 id を fail にする。",
 		"as_signal": {
 			"architecture-boundary": "architecture-boundary",
 			"secret-scan-source": "secret-scan",
@@ -53,7 +53,7 @@
 			},
 			"production-smoke": {
 				"signal": null,
-				"reason": "deploy 後の手動 window で走る production smoke（docs/runbook/cloudflare-workers-builds.md）。ダッシュボードの recorder は production に触れないため、定常的に NOT RUN になる行である。"
+				"reason": "deploy 後の手動 window で走る production smoke（docs/runbook/platform/cloudflare-workers-builds.md）。ダッシュボードの recorder は production に触れないため、定常的に NOT RUN になる行である。"
 			},
 			"ssrf-url-adapter-evidence": {
 				"signal": null,
@@ -122,7 +122,7 @@
 			"group": "gate",
 			"label": "log redaction surface",
 			"state": "implemented",
-			"contract": "src/** は logger.ts 経由でしかログを出せず、scripts/** は secret 値を出さない。",
+			"contract": "src/** は logger.ts 経由でしかログを出せず、script/** は secret 値を出さない。",
 			"command": "pnpm run log:redaction:check",
 			"requirements": [],
 			"evidence": {
@@ -135,7 +135,7 @@
 			"group": "gate",
 			"label": "test wiring",
 			"state": "implemented",
-			"contract": "scripts/*.test.mjs はすべて test entry point から到達できる。",
+			"contract": "script/*.test.mjs はすべて test entry point から到達できる。",
 			"command": "pnpm run test:wiring:check",
 			"requirements": [],
 			"evidence": {
@@ -252,7 +252,7 @@
 			"group": "gate",
 			"label": "dependency install-lifecycle audit",
 			"state": "implemented",
-			"contract": "allowBuilds と quality/install-scripts.json が pnpm install tree と一致するか検査する。",
+			"contract": "allowBuilds と quality/audit/install-scripts.json が pnpm install tree と一致するか検査する。",
 			"command": "pnpm run install:scripts:check",
 			"requirements": [],
 			"evidence": {
@@ -550,7 +550,7 @@
 			"evidence": {
 				"kind": "exit_code"
 			},
-			"owner": "docs/security/integration-token-scope.md (Issue #464)"
+			"owner": "docs/security/integrations-token-scope.md (Issue #464)"
 		},
 		{
 			"id": "infisical-secret-coverage",
@@ -599,7 +599,7 @@
 			"group": "performance",
 			"label": "client bundle budget",
 			"state": "implemented",
-			"contract": "route ごとの client bundle が quality/bundle-budget.json の上限内に収まる。",
+			"contract": "route ごとの client bundle が quality/rules//bundle-budget.json の上限内に収まる。",
 			"command": "pnpm run bundle:budget:check -- --report=.tmp/bundle-budget.json --html=.tmp/bundle-budget.html",
 			"requirements": ["build"],
 			"evidence": {
@@ -614,7 +614,7 @@
 			"group": "performance",
 			"label": "dependency advisory audit",
 			"state": "implemented",
-			"contract": "npm advisory endpoint の verdict を quality/dependency-advisory-gate.json と突き合わせる。",
+			"contract": "npm advisory endpoint の verdict を quality/tooling//dependencyAdvisoryGate.json と突き合わせる。",
 			"command": "pnpm run dep-audit:check -- --report .tmp/dependency-advisory-report.html",
 			"requirements": ["network"],
 			"evidence": {
@@ -674,7 +674,7 @@
 			"contract": "",
 			"requirements": [],
 			"evidence": null,
-			"owner": "quality/route-coverage.json#gate_families.cross_browser"
+			"owner": "quality/audit/route-coverage.json#gate_families.cross_browser"
 		},
 		{
 			"id": "security-headers-spec",
@@ -684,7 +684,7 @@
 			"contract": "",
 			"requirements": [],
 			"evidence": null,
-			"owner": "quality/route-coverage.json#gate_families.security_headers"
+			"owner": "quality/audit/route-coverage.json#gate_families.security_headers"
 		}
 	]
 }

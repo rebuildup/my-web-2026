@@ -1,6 +1,6 @@
 # 2026-10-31 母集団の訂正（132 → 133） — Issue #741 第 2 段階
 
-- 対象: `quality/issue-closure-ledger.json`（`audit.windows[0].population` / `method` / `entries`）、
+- 対象: `quality/issueClosureLedger.json`（`audit.windows[0].population` / `method` / `entries`）、
   [`docs/runbook/issue-lifecycle.md`](../../runbook/issue-lifecycle.md)（§4.1 の窓表 / §5 step 3）、
   [`closure-audit-2026-10-31.md`](closure-audit-2026-10-31.md)（§1 の母集団記述）
 - 根拠: 第 1 段階の原典照合（Issue #741 コメント 6568788551、2026-11-02）

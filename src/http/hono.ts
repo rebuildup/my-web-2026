@@ -104,7 +104,7 @@ externalBoundary.use('/api/v1/*', sharedCacheIsolation);
 // else with `403`; `public-read` routes (`/api/v1/health`,
 // `/api/v1/reaction-images/:id`) answer `Access-Control-Allow-Origin: *`
 // and never carry credentials; every other path gets no CORS header at
-// all. See `src/http/cors/README.md` and `docs/security/api-cors.md`.
+// all. See `src/http/cors/README.md` and `docs/security/boundary/api-cors.md`.
 externalBoundary.use('*', corsMiddleware);
 
 // Local API mock gate (Issue #166): when the runtime reports the mock

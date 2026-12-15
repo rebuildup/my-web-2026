@@ -8,15 +8,15 @@ import {
 	RATE_LIMIT_BINDING,
 	RATE_LIMIT_NAMESPACES,
 	WORKER_RUNTIME_SECRET,
-} from './scripts/_cloudflare-contract.mjs';
+} from './script/_cloudflare-contract.mjs';
 import {
 	ACCOUNT_ID,
 	D1_DATABASE_ID,
 	D1_DATABASE_NAME,
 	R2_BUCKET_NAME,
 	WORKER_NAME,
-} from './scripts/_cloudflare-identity.mjs';
-import { readDevVars } from './scripts/_dev-vars-reader.mjs';
+} from './script/_cloudflare-identity.mjs';
+import { readDevVars } from './script/_devVarsReader.mjs';
 
 /**
  * Cloudflare Worker configuration for my-web-2026 — the single SoT
@@ -103,7 +103,7 @@ function localApiModeBinding(isProduction: boolean): {
  *
  * The runtime contract therefore lives in `src/cloudflare/data-source.ts`
  * (it owns what the values MEAN), and this file restates the three
- * strings it needs. `test/integration/dev-data-source.test.ts` asserts
+ * strings it needs. `test/workerd/devDataSource.test.ts` asserts
  * that every value declared here is recognised by the runtime, so the
  * two cannot drift apart silently.
  */

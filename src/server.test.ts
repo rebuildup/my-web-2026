@@ -5,7 +5,7 @@ import { serveWorkerRequest } from './server';
 /**
  * Worker-entry failure boundary — behavioural proof (Issue #995).
  *
- * `scripts/check-dispatch-failure-boundary.mjs` pins the SHAPE of the
+ * `script/checkDispatchFailureBoundary.mjs` pins the SHAPE of the
  * catch textually, because the workerd pool cannot `vi.mock` the
  * framework imports a real downstream throw would need. This file
  * proves the BEHAVIOUR instead: `serveWorkerRequest` takes the

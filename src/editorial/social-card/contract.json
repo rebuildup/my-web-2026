@@ -1,5 +1,5 @@
 {
-	"$comment": "Open Graph / Twitter card contract (Issue #421). The single source of truth for what a public surface publishes to link unfurlers. `src/editorial/social-card/card.ts` composes heads from it (Worker side, JSON module import) and the gates read the same file (scripts/*.mjs, fs) so a screenshot can never describe a different document than CI validates. Precedent: src/editorial/structured-data/contract.json.",
+	"$comment": "Open Graph / Twitter card contract (Issue #421). The single source of truth for what a public surface publishes to link unfurlers. `src/editorial/social-card/meta.ts` composes heads from it (Worker side, JSON module import) and the gates read the same file (script/*.mjs, fs) so a screenshot can never describe a different document than CI validates. Precedent: src/editorial/structured-data/contract.json.",
 	"canonicalOrigin": "https://rebuildup.dev",
 	"siteName": "rebuildup.dev",
 	"siteLocale": "ja_JP",
@@ -10,7 +10,7 @@
 		"width": 1200,
 		"height": 630,
 		"alt": "rebuildup.dev — 自分のメディアを持たない surface の既定カード。",
-		"generator": "scripts/generate-og-fallback-card.mjs",
+		"generator": "script/generateOgFallbackCard.mjs",
 		"reason": "media row の無い project、media row はあるが R2 custom domain が未設定で composeMediaUrl が null を返す project では公開画像 URL が構成されない。fallback が無いと unfurler は画像の無い card を描画し、その劣化は検証レポート上でも不可視になる。fallback を置けば preview が完成し、同時に劣化が名前を持てる — 出力される URL がこのファイルのものであるため、gate は document だけで content と fallback を区別できる。"
 	},
 	"routes": [

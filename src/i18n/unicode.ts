@@ -43,7 +43,7 @@
  *
  * This module is a leaf: it imports nothing from the repository, so
  * `home/`, `portfolio/`, `reactions/`, `admin/` and `routes/` may all
- * depend on it without creating a cycle (`scripts/check-architecture.mjs`
+ * depend on it without creating a cycle (`script/check-architecture.mjs`
  * enforces the leaf rule for `i18n`).
  */
 

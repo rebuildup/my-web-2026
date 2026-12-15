@@ -87,7 +87,7 @@ function band1(theme) {
     const x = 24 + cw + 12;
     s += `<text x="${x + 14}" y="${vy + 20}" font-size="9.5" fill="${T.muted}">TOP LANGUAGE</text>`;
     let acc = 0; const bw = cw - 28;
-    LANGS.forEach(([n, p, c]) => { const w = bw * (p / 100); s += `<rect x="${x + 14 + acc}" y="${vy + 30}" width="${w}" height="12" fill="${c}"/>`; acc += w; });
+    LANGS.forEach(([_n, p, c]) => { const w = bw * (p / 100); s += `<rect x="${x + 14 + acc}" y="${vy + 30}" width="${w}" height="12" fill="${c}"/>`; acc += w; });
     s += `<text x="${x + 14}" y="${vy + 60}" font-size="12.5" font-weight="700" fill="${T.fg}">TypeScript</text>`;
     s += `<text x="${x + cw - 14}" y="${vy + 60}" font-size="10.5" fill="${T.muted}" text-anchor="end">45.8%</text>`;
     let dswx = x + 14;
@@ -275,7 +275,7 @@ function band1Mob(theme) {
   // langs
   s += `<text x="${cells[1].x + 12}" y="${cells[1].y + 20}" font-size="9" fill="${T.muted}">TOP LANG</text>`;
   let acc = 0; const bw = cw - 24;
-  LANGS.forEach(([n, p, c]) => { const w = bw * (p / 100); s += `<rect x="${cells[1].x + 12 + acc}" y="${cells[1].y + 30}" width="${w}" height="10" fill="${c}"/>`; acc += w; });
+  LANGS.forEach(([_n, p, c]) => { const w = bw * (p / 100); s += `<rect x="${cells[1].x + 12 + acc}" y="${cells[1].y + 30}" width="${w}" height="10" fill="${c}"/>`; acc += w; });
   s += `<text x="${cells[1].x + 12}" y="${cells[1].y + 56}" font-size="11" font-weight="700" fill="${T.fg}">TypeScript</text>`;
   s += `<text x="${cells[1].x + cw - 12}" y="${cells[1].y + 56}" font-size="9.5" fill="${T.muted}" text-anchor="end">45.8%</text>`;
   let mswx = cells[1].x + 12;

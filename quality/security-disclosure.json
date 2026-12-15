@@ -3,7 +3,7 @@
 	"authority": "Issue #478 — vulnerability report intake, triage, fix and publication-decision runbook. This ledger is the machine-readable half of docs/runbook/security-disclosure.md: the prose may explain, but the flow, the priority derivation, the required operator duties and the status-only output contract live here so a change to one is a reviewable diff. It is a simulation ledger, not an incident record, and it claims nothing about any real report.",
 	"runbook": "docs/runbook/security-disclosure.md",
 	"policy": "A vulnerability report is triaged into P0-P3 from reachability and impact (never from CVSS alone), every priority carries an explicit set of required operator duties, and the public decision (advisory / withheld / no-detail) is recorded after the fix — never inferred from severity. A missing duty is INCOMPLETE, not a pass: this ledger fails closed, so an unrecorded step cannot be read as a completed one.",
-	"status_only": "Every value this ledger produces is an id, a count, a boolean or a reason CODE. No reporter-supplied string, no credential, no request/response body, no reproduction payload and no production URL may appear in the CLI output, the HTML report or the verification screenshot (AGENTS.md section 4; docs/runbook/infisical-secrets.md is the precedent).",
+	"status_only": "Every value this ledger produces is an id, a count, a boolean or a reason CODE. No reporter-supplied string, no credential, no request/response body, no reproduction payload and no production URL may appear in the CLI output, the HTML report or the verification screenshot (AGENTS.md section 4; docs/runbook/credentials/infisical-secrets.md is the precedent).",
 	"prohibited_operations": [
 		{
 			"id": "secret_value_listing",
@@ -73,7 +73,7 @@
 	"actions": {
 		"intake_recorded": {
 			"duty": "The report has one intake record (channel, class, date) and no public copy of exploit detail.",
-			"enforced_by": ["docs/security.md", "docs/security/security-txt.md"]
+			"enforced_by": ["docs/security.md", "docs/security/txt.md"]
 		},
 		"triage_priority_recorded": {
 			"duty": "P0-P3 and the rule that produced it are written down next to the report record.",
@@ -81,7 +81,7 @@
 		},
 		"status_only_evidence": {
 			"duty": "Reproduction information is recorded status-only: ids, booleans, counts and reason codes.",
-			"enforced_by": ["docs/runbook/infisical-secrets.md", "docs/security/log-redaction.md"]
+			"enforced_by": ["docs/runbook/credentials/infisical-secrets.md", "docs/security/privacy/log-redaction.md"]
 		},
 		"fixture_reproduction": {
 			"duty": "The reproduction is a fixture or a local workerd-pool test; production is not the first step and is not mutated.",
@@ -89,7 +89,7 @@
 		},
 		"regression_test": {
 			"duty": "A regression test asserts the vulnerable path is closed, and it is wired into a suite that runs.",
-			"enforced_by": ["scripts/check-test-wiring.mjs"]
+			"enforced_by": ["script/checkTestWiring.mjs"]
 		},
 		"release_gate_green": {
 			"duty": "validate:release and the CI validate job are green on the fix commit, and the release-gate ledger says the inspections were actually asked to run.",
@@ -106,8 +106,8 @@
 		"credential_containment": {
 			"duty": "Any credential the report involved is treated as compromised: revoke and rotate first, and record the result as a status, not as a value.",
 			"enforced_by": [
-				"docs/runbook/infisical-secrets.md",
-				"docs/runbook/cloudflare-workers-builds.md"
+				"docs/runbook/credentials/infisical-secrets.md",
+				"docs/runbook/platform/cloudflare-workers-builds.md"
 			]
 		},
 		"detail_withheld_until_fix": {
@@ -224,23 +224,23 @@
 			"purpose": "The published policy a reporter reads (reporting channels, urgent path)."
 		},
 		{
-			"path": "docs/security/security-txt.md",
+			"path": "docs/security/txt.md",
 			"purpose": "Issue #468 — the RFC 9116 document that is still unpublished, and the channel question this flow must not answer by guessing."
 		},
 		{
-			"path": "docs/runbook/infisical-secrets.md",
+			"path": "docs/runbook/credentials/infisical-secrets.md",
 			"purpose": "Status-only output precedent and the secret-handling boundary (AGENTS.md section 4)."
 		},
 		{
-			"path": "docs/runbook/cloudflare-workers-builds.md",
+			"path": "docs/runbook/platform/cloudflare-workers-builds.md",
 			"purpose": "Release sequence, rollback and the 'GitHub Actions never deploys production' separation."
 		},
 		{
-			"path": "docs/runbook/dependency-advisories.md",
+			"path": "docs/runbook/inspection/dependency-advisories.md",
 			"purpose": "The dependency-side flow this report flow hands over to."
 		},
 		{
-			"path": "docs/runbook/r2-media-key-set-audit.md",
+			"path": "docs/runbook/maintenance/r2-media-key-set-audit.md",
 			"purpose": "The operator-run / not-in-CI gate precedent."
 		},
 		{
@@ -252,7 +252,7 @@
 			"purpose": "Local fixture / workerd-pool reproduction commands."
 		},
 		{
-			"path": "docs/security/log-redaction.md",
+			"path": "docs/security/privacy/log-redaction.md",
 			"purpose": "What may be written to an operator-visible stream."
 		},
 		{

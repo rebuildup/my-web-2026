@@ -47,7 +47,7 @@ import { CounterTile } from './tiles';
  * The reactions widget and every `<video>` are deliberately NOT in this
  * fixture: neither ships motion today (`ReactionsWidget` draws plain
  * buttons, and the repository has no video asset at all), and
- * `scripts/check-reduced-motion.mjs` keeps both facts true —
+ * `script/checkReducedMotion.mjs` keeps both facts true —
  * `no-autoplay-motion-media` refuses an autoplaying `<video>` /
  * `<audio>` the day one appears.
  */
@@ -57,7 +57,7 @@ const clock = () => NOW;
 
 /**
  * The fixture states, identified for the capture script
- * (`scripts/capture-a11y-reduced-motion.mjs` asserts this exact set in
+ * (`script/captureA11yReducedMotion.mjs` asserts this exact set in
  * both preference contexts, so a state that stopped rendering fails
  * instead of shrinking the coverage silently).
  */
@@ -67,22 +67,6 @@ const CASE_IDS = {
 	failure: '03-failure',
 	compact: '04-compact',
 } as const;
-
-/** Digit slots `CounterTile` renders (`DIGIT_SLOTS` in `tiles.tsx`). */
-const DIGIT_SLOTS = 7;
-
-/**
- * Per-digit stagger of the roll-up, mirroring `tiles.tsx`.
- *
- * INTENDED motion, not shipped motion: Panda evaluates
- * `animationDelay: calc(var(--counter-stagger, 0ms) + ${index * 80}ms)`
- * statically per `css()` call, so the generated stylesheet today carries
- * only the `index === 0` rule and every digit shares one delay. The
- * fixture re-arms the intended stagger so the motion design is visible
- * in the forced preview, and this comment is what keeps the preview from
- * being read as evidence of the shipped frame.
- */
-const STAGGER_MS = 80;
 
 /**
  * Re-arm the stylesheet's reduced-motion opt-out inside the forced
@@ -97,28 +81,12 @@ const STAGGER_MS = 80;
  * scoped to the fixture and carry a higher specificity, which is what
  * wins.
  *
- * The values mirror the literals inside the `css()` call in
- * `tiles.tsx`; they cannot be imported from there because Panda reads
- * that object literal at build time (see the comment in that file, and
- * "Two implementation traps" in `docs/verification/a11y/README.md`).
- * The per-digit `animation-delay` half is the one exception — it is the
- * intended stagger the shipped stylesheet does not yet emit (see
- * `STAGGER_MS`), so the preview is a design view, not a capture of
- * production motion.
+ * Replay the component's own timeline, including each slot's stagger.
  */
 const MOTION_EMULATION_CSS = [
-	'[data-motion-emulation="no-preference"] :where([data-motion="counter-roll"]) img {',
-	'\tanimation-name: counterDigitRoll !important;',
-	'\tanimation-duration: 320ms !important;',
-	'\tanimation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1) !important;',
-	'\tanimation-fill-mode: both !important;',
-	...Array.from(
-		{ length: DIGIT_SLOTS },
-		(_unused, index) =>
-			`[data-motion-emulation="no-preference"] :where([data-motion="counter-roll"]) img:nth-child(${
-				index + 1
-			}) { animation-delay: ${index * STAGGER_MS}ms !important; }`,
-	),
+	'[data-motion-emulation="no-preference"] :where([data-motion="counter-draw"]) path {',
+	'\tanimation: var(--digit-motion, none) !important;',
+	'}',
 ].join('\n');
 
 /** 1,234 hits, delta and period labels present. */

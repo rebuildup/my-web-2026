@@ -6,7 +6,7 @@
 	},
 	"scripts": {
 		"validate:fast": "pnpm run demo:check",
-		"demo:check": "node scripts/demo-check.mjs"
+		"demo:check": "node script/demo-check.mjs"
 	},
 	"files": [],
 	"manifest": {
@@ -31,7 +31,7 @@
 				"applicability": "applicable",
 				"control": "fixture output encoder",
 				"issues": [507],
-				"evidence": [{ "kind": "test", "path": "scripts/does-not-exist.test.mjs" }]
+				"evidence": [{ "kind": "test", "path": "script/does-not-exist.test.mjs" }]
 			}
 		]
 	}

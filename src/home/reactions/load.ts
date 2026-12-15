@@ -11,10 +11,10 @@ import {
 	validateCodepoint,
 	validateSlug,
 } from '../../reactions/emoji-catalog';
-import { HOME_REACTIONS_TARGET, isValidReactionTarget } from '../../reactions/targets';
+import { HOME_REACTIONS_TARGET as _homeReactionsTarget, isValidReactionTarget } from '../../reactions/targets';
 import type { DataSourceDescriptor } from '../status/data-source';
 import {
-	ACTOR_COOKIE_MAX_AGE_SECONDS,
+	ACTOR_COOKIE_MAX_AGE_SECONDS as _actorCookieMaxAgeSeconds,
 	buildActorCookieSetHeader,
 	generateActorId,
 	isWellFormedActorId,
@@ -49,7 +49,7 @@ const reactionsLogger = createAuditLogger('home.reactions');
  * bodies that make the rest of this module server-only. Each handler
  * therefore resolves the bindings it needs with `await import(…)`
  * **inside** the `.handler()` body, which is the one position the
- * plugin, and `scripts/check-storybook-ownership.mjs`, treat as
+ * plugin, and `script/checkStorybookOwnership.mjs`, treat as
  * Worker-only.
  */
 
@@ -59,7 +59,7 @@ const reactionsLogger = createAuditLogger('home.reactions');
  *
  * The home is its **own consumer** of the reactions API: it holds an
  * API key in `env.MY_WEB_2026_CONSUMER_API_KEY` (provisioned once per
- * environment via `scripts/bootstrap-home-api-key.mjs`) and self-calls
+ * environment via `script/bootstrapHomeApiKey.mjs`) and self-calls
  * `/api/v1/reactions` over the same `fetch` boundary that the
  * external API uses.
  *

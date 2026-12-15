@@ -1,11 +1,11 @@
 import { css, cx } from '../../styled-system/css';
-import { Badge } from '../editorial/primitives/Badge';
+import { Badge } from '../editorial/primitives/blocks/Badge';
 import {
 	bodySansSmLoose,
 	cols1to2,
 	listStackGap3,
 	noteSansSmLoose,
-} from '../editorial/primitives/shared-styles';
+} from '../editorial/primitives/styles/shared';
 import {
 	type AssetEvidenceStatus,
 	type AssetLicenseRecord,
@@ -18,7 +18,7 @@ import {
 	PUBLICATION_LABEL,
 	REDISTRIBUTION_LABEL,
 	VERIFICATION_LABEL,
-} from './contract.ts';
+} from './contract';
 
 /**
  * AssetLicenseReview — the display surface for ONE asset's rights.

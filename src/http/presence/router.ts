@@ -16,7 +16,7 @@ import { upsertDiscordPresence } from './store';
  *
  * Authentication: requires an API key with the
  * `discord_presence:write` scope. The ingest key is provisioned once
- * per environment (see `docs/runbook/discord-presence.md`); it is a
+ * per environment (see `docs/runbook/integrations/discord-presence.md`); it is a
  * different consumer from the home self-consumption key and carries
  * no read scope — the public surface reads D1 directly at SSR time,
  * never through this boundary.

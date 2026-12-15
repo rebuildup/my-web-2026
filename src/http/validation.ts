@@ -29,7 +29,7 @@ import type { ZodType } from 'zod';
  * Better Auth api-key plugin, so an unauthenticated flood is rejected
  * before the Worker reads a body at all. Moving validation earlier
  * would let an anonymous caller force body reads. See
- * `docs/security/input-validation.md` for the full contract.
+ * `docs/security/boundary/input-validation.md` for the full contract.
  *
  * **Why not `hono/validator`.** `hono/validator('json', …)` parses the
  * body internally, which makes a pre-parse size check impossible —
@@ -182,7 +182,7 @@ export interface JsonBodyOptions {
  * caller is now refused with `415` and must add
  * `-H 'content-type: application/json'`. That is a real observable
  * break of the pre-#450 contract and is recorded in
- * `docs/security/input-validation.md` §4. Whether refusing
+ * `docs/security/boundary/input-validation.md` §4. Whether refusing
  * form-encoded bodies is the intended long-term policy is an open
  * owner decision (see the same section); the behaviour shipped here is
  * the one the unit tests pin (`src/http/validation.test.ts`).

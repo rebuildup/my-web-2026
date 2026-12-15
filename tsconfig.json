@@ -42,7 +42,7 @@
 		// somebody runs the capture by hand. The scope is deliberately
 		// narrow: the other fixture directories contain deliberately
 		// invalid attributes, so they stay out of the type check.
-		"scripts/fixtures/a11y-target-size/**/*.tsx",
+		"test/fixtures/a11y-target-size/**/*.tsx",
 		// Issue #400: the text-reflow fixtures are read as SOURCE by the
 		// reflow gate and the reflow capture (they are the single
 		// definition both halves judge), so nothing else compiles them.
@@ -52,18 +52,18 @@
 		// `a11y-image-alt` fixtures under the same directory contain
 		// deliberately invalid attributes (`alt={false}`), so they stay
 		// out of the type check.
-		"scripts/fixtures/a11y-reflow/**/*.tsx",
-		"test/integration/**/*.ts",
+		"test/fixtures/a11y-reflow/**/*.tsx",
+		"test/workerd/**/*.ts",
 		// The accessibility suites are type-checked too (Issue #392). The
 		// Storybook manifest declares the audited story set and its
 		// verdict as a TYPE (`StoryVerdict = 'pass' | 'baseline'`), and a
 		// type that is never checked is a comment: `expect: 'fail'` used
-		// to compile, because the whole `e2e/` tree was outside this
+		// to compile, because the whole `tests/e2e/` tree was outside this
 		// scope and only the runtime guard (`manifest-invalid-verdict`)
-		// caught it. The scope is `e2e/a11y/**` because the other suites
-		// under `e2e/` predate this decision and carry type errors that
+		// caught it. The scope is `tests/e2e/a11y/**` because the other suites
+		// under `tests/e2e/` predate this decision and carry type errors that
 		// are not this ticket's business.
-		"e2e/a11y/**/*.ts",
+		"tests/e2e/a11y/**/*.ts",
 		"worker-configuration.d.ts",
 		".cloudflare/types/index.d.ts",
 		"styled-system/**/*.ts",

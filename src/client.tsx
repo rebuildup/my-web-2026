@@ -2,7 +2,7 @@
 // CSP Report-Only policy correctly reports as a `script-src` violation.
 // Importing this side-effect module first disables that path before the
 // router or any route schema is evaluated.
-import './client-zod-config';
+import './clientZodConfig';
 import { RouterProvider } from '@tanstack/react-router';
 import { hydrateStart } from '@tanstack/react-start/client';
 import { StrictMode } from 'react';

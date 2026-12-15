@@ -1,4 +1,4 @@
-import type { TableColumn } from '../../editorial/table-code';
+import type { TableColumn } from '../../editorial/blocks/table-code';
 
 /**
  * The published API directory columns — Issue #530.
@@ -12,7 +12,7 @@ import type { TableColumn } from '../../editorial/table-code';
  * in the generated stylesheet — `.key_endpoint { key: endpoint }`,
  * and, because an array is read as a responsive condition list,
  * `.sm:key_auth`, `.md:key_rateLimit`, `.lg:key_purpose` — all of
- * which a browser drops. `scripts/check-css-syntax.test.mjs` fails on
+ * which a browser drops. `script/checkCssSyntax.test.mjs` fails on
  * exactly that, with the message that the rule "silently does less
  * than it reads".
  *

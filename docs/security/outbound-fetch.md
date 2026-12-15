@@ -1,8 +1,8 @@
 # Outbound fetch — SSRF / redirect boundary contract (Issue #453)
 
 The shipped contract for every URL a Worker fetches from outside this
-repository. Read this before changing `src/http/outbound.ts`,
-`src/http/outbound-fetch.ts`, or adding a code path that calls `fetch()`
+repository. Read this before changing `src/http/transport/outbound.ts`,
+`src/http/transport/outbound-fetch.ts`, or adding a code path that calls `fetch()`
 with a URL that came from a visitor, a stored record, or an upstream
 service.
 
@@ -204,9 +204,9 @@ one enforcement point and that point is not it.
 
 ## Verification
 
-- Policy matrix (pure): `src/http/outbound.test.ts`
+- Policy matrix (pure): `src/http/transport/outbound.test.ts`
 - Adapter behaviour (hop loop, deadline, size cap, credential refusal):
-  `src/http/outbound-fetch.test.ts` — both run in the local workerd pool,
+  `src/http/transport/outbound-fetch.test.ts` — both run in the local workerd pool,
   with an injected transport, so no socket is opened
 - Rendered matrix + screenshot:
   [`../verification/security/README.md`](../verification/security/README.md),

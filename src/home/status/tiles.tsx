@@ -1,9 +1,9 @@
 import { css } from '../../../styled-system/css';
-import { Badge } from '../../editorial/primitives/Badge';
-import { PageSection } from '../../editorial/primitives/PageSection';
-import { SectionHeading } from '../../editorial/primitives/SectionHeading';
-import { StateMark } from '../../editorial/primitives/StateMark';
-import { noteSansMd } from '../../editorial/primitives/shared-styles';
+import { Badge } from '../../editorial/primitives/blocks/Badge';
+import { PageSection } from '../../editorial/primitives/layout/PageSection';
+import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading';
+import { StateMark } from '../../editorial/primitives/blocks/StateMark';
+import { noteSansMd } from '../../editorial/primitives/styles/shared';
 import type { HomeLocale } from '../format';
 import { createHomeFormat } from '../format';
 import type { SystemService, SystemServiceHealth, SystemServiceStatus } from './health';

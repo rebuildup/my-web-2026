@@ -66,9 +66,9 @@
 ## 生成手順（再現）
 
 ```bash
-node scripts/build-github-profile-collage-proto.mjs   # プロトタイプ
-node scripts/build-github-profile-showcase.mjs        # 完成版
-node scripts/build-github-profile-showcase.mjs --review  # フレーム書き出し
+node script/buildGithubProfileCollageProto.mjs   # プロトタイプ
+node script/buildGithubProfileShowcase.mjs        # 完成版
+node script/buildGithubProfileShowcase.mjs --review  # フレーム書き出し
 ```
 
 出典は `clips.json` + 公開 portfolio スナップショットの

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { css } from '../../styled-system/css';
-import { DataTable } from '../editorial/table-code';
+import { DataTable } from '../editorial/blocks/table-code';
 import type { HomeCounterData } from './access/load';
 import { CounterTile } from './access/tiles';
 import { HOME_LOCALES } from './format';

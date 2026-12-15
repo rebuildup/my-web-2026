@@ -2,7 +2,7 @@ import { createFileRoute, redirect, useRouter } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
 import { useState } from 'react';
 import { css } from '../../styled-system/css';
-import { CatalogView } from '../admin/emoji-catalog/catalog';
+import { CatalogView } from '../admin/emoji-catalog/Page';
 import { insertCatalogEntryFn, listCatalog } from '../admin/emoji-catalog/load';
 import { getCurrentSession } from '../admin/public';
 import {
@@ -12,7 +12,7 @@ import {
 	noteSansSmBare,
 	vStackGap1,
 	vStackGap4,
-} from '../editorial/primitives/shared-styles';
+} from '../editorial/primitives/styles/shared';
 
 /**
  * `/admin/emoji-catalog` — admin reaction emoji catalog CRUD

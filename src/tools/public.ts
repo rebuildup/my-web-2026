@@ -1,9 +1,9 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
-import { evaluateToolEmbedPolicy, toEmbedSubject } from './embed-policy';
-import type { EmbedViolation, ToolHostMessageDeclaration } from './embed-policy';
-import { evaluateEmbedPrivacy, toPrivacySubject } from './embed-privacy';
-import type { EmbedPrivacyViolation } from './embed-privacy';
+import { evaluateToolEmbedPolicy, toEmbedSubject } from './embed/policy';
+import type { EmbedViolation, ToolHostMessageDeclaration } from './embed/policy';
+import { evaluateEmbedPrivacy, toPrivacySubject } from './embed/privacy';
+import type { EmbedPrivacyViolation } from './embed/privacy';
 import { getPublicTool, getTool, listAllTools, resolveToolEntryHtml } from './registry';
 import type { PublicToolSummary } from './registry';
 

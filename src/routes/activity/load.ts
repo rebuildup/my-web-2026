@@ -1,7 +1,7 @@
 import type { ActivityTimeline } from '../../activity/contract';
 import { getHomeGitHubActivity } from '../../home/public';
-import { listPortfolioProjects } from '../../portfolio/public';
-import type { PortfolioListPage, PortfolioProject } from '../../portfolio/schema';
+import { listPortfolioProjects } from '../../portfolio/projection/public';
+import type { PortfolioListPage, PortfolioProject } from '../../portfolio/records/schema';
 import { assembleActivityTimeline } from './assemble';
 
 /**

@@ -23,7 +23,7 @@ serves.
 src/tools/manifest.json          ← source of truth (read-only)
         │
         ▼
-scripts/seed-tools.mjs           ← derives SQL INSERT statements
+script/seed-tools.mjs           ← derives SQL INSERT statements
         │
         ▼
 D1 `tool` table                  ← mirror (audit + drift checks)
@@ -81,7 +81,7 @@ This branch is **operator-only**. The script enforces a hard
 target-rejection gate: `--target=remote` without `--execute`
 exits `2` with a status-only message and refuses to spawn any
 subprocess. The same gate is used by
-`scripts/upload-portfolio-media.mjs` and is part of the agent
+`script/uploadPortfolioMedia.mjs` and is part of the agent
 contract (AGENTS.md §4).
 
 The full preconditions for a remote seed:
@@ -131,7 +131,7 @@ contracts:
    back to `/tools`. The breadcrumb chain also drops the
    `/tools/$slug` leaf when the loader throws
    (`dropOnMissingLoaderData: true` in
-   `src/editorial/nav/route-labels.ts`). Because the route tree is
+   `src/editorial/navigation/route-labels.ts`). Because the route tree is
    flat (no parent `/tools` layout route), that leaf is the only
    labeled match, so the chain resolves to nothing and the
    breadcrumb is not rendered at all on this state — the
@@ -183,13 +183,13 @@ The route has two layouts, and the split is "is a Tool shown here":
 - `src/tools/registry.ts` — host-side data source.
 - `src/routes/tools.$slug.tsx` — iframe shell route + 404 empty
   state.
-- `scripts/seed-tools.mjs` + `.test.mjs` — D1 mirror seed
+- `script/seed-tools.mjs` + `.test.mjs` — D1 mirror seed
   (this runbook).
-- `scripts/build-tools.mjs` — artefact collection (companion
+- `script/build-tools.mjs` — artefact collection (companion
   runbook `docs/tools/runbook.md`).
-- `scripts/check-tools-manifest.mjs` — manifest verifier
+- `script/checkToolsManifest.mjs` — manifest verifier
   (companion runbook).
-- `scripts/check-submodule-provenance.mjs` — Tool submodule
+- `script/checkSubmoduleProvenance.mjs` — Tool submodule
   supply-chain provenance gate (manifest pin / gitlink / checkout /
   build-artefact agreement, fetch-source identity, branch-tip
   rejection; offline and status-only). Documented in companion runbook

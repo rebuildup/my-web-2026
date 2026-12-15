@@ -6,9 +6,9 @@ import {
 	FIXTURE_TOLERANCE_SECONDS,
 	buildWebhookFixtures,
 	runWebhookFixtures,
-} from './fixtures.ts';
-import type { WebhookRejectionReason } from './signature.ts';
-import { webhookRejectionStatus } from './signature.ts';
+} from './fixtures';
+import type { WebhookRejectionReason } from './signature';
+import { webhookRejectionStatus } from './signature';
 
 /**
  * Webhook signature / freshness / replay contract test (Issue #463).

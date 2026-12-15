@@ -1,17 +1,9 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { css } from '../../../styled-system/css';
-import digit0Url from '../digits/0.webp?url';
-import digit1Url from '../digits/1.webp?url';
-import digit2Url from '../digits/2.webp?url';
-import digit3Url from '../digits/3.webp?url';
-import digit4Url from '../digits/4.webp?url';
-import digit5Url from '../digits/5.webp?url';
-import digit6Url from '../digits/6.webp?url';
-import digit7Url from '../digits/7.webp?url';
-import digit8Url from '../digits/8.webp?url';
+import { DIGIT_EFFECTS } from './digit-effects';
+import { DIGIT_OUTLINES } from './digit-outlines';
 import type { HomeCounterData } from './load';
-import { CounterTile } from './tiles';
+import { CounterTile, DigitStrip } from './tiles';
 
 /**
  * CounterTile — SSR smoke tests. Pure-render, no DOM.
@@ -24,27 +16,74 @@ import { CounterTile } from './tiles';
  * inside the tile.
  *
  * Odometer-style digit-strip stabilisation. The count
- * is rendered as a *fixed-width* sequence of digit images (7 slots,
- * leading zeros), not as text. The image-swap mechanic + the fixed
- * width is what gives the tile its mechanical-counter feel — see
- * `scripts/generate-counter-digits.mjs` for the rasteriser. Tests
- * assert the slot count and per-slot digit, plus the screen-reader
- * `aria-label` carries the un-padded number with locale formatting.
- *
- * The digit URL imports resolve to the same hashed path Vite emits
- * into the SSR / client bundles; the assertion compares against the
- * import value so the test stays correct as Vite re-hashes assets.
+ * is rendered as a *fixed-width* sequence of digit glyphs (7 slots,
+ * leading zeros), not as text. The glyphs are hand-drawn closed
+ * contours — each slot is one inline `<svg>` whose figures trace
+ * their outlines and then fill — see `./digit-outlines.ts` for the
+ * authored geometry. Tests assert the ordered outlines and
+ * the screen-reader `aria-label` carrying the un-padded number with
+ * locale formatting.
  *
  * Locale rendering (Issue #430). The tile renders its period date,
  * its relative "last hit" span, and its grouped count through the
  * home format adapter, so the same instant reads per locale. The
  * digit strip itself stays locale-independent: the odometer is a
- * fixed-width sequence of digit images and a grouping separator
- * would break its geometry, so only the accessible label and the
- * delta label carry the grouped form.
+ * fixed-width sequence of glyphs and a grouping separator would
+ * break its geometry, so only the accessible label and the delta
+ * label carry the grouped form.
  */
 
 const SLOT_COUNT = 7;
+
+describe('DigitStrip', () => {
+	it('keeps lightweight and hover-only assets free of construction geometry', () => {
+		for (const effect of [DIGIT_EFFECTS.light, DIGIT_EFFECTS.hover]) {
+			const html = renderToStaticMarkup(<DigitStrip digits="046" effect={effect} />);
+			expectDigits(html, '046');
+			expect(countOccurrences(html, '<path')).toBe(3);
+			expect(html).not.toContain('<mask');
+		}
+	});
+
+	it('builds on mount only for auto construction and waits for a click otherwise', () => {
+		const auto = renderToStaticMarkup(
+			<DigitStrip digits="0" effect={DIGIT_EFFECTS.construction} reducedMotion={false} />,
+		);
+		expect(auto).toContain('data-digit-construction="true"');
+		expect(auto).toContain('<mask');
+		const manual = renderToStaticMarkup(
+			<DigitStrip digits="0" effect={DIGIT_EFFECTS.counter} reducedMotion={false} />,
+		);
+		expect(manual).toContain('data-digit-construction="false"');
+		expect(manual).not.toContain('<mask');
+		expect(manual).not.toContain('--digit-motion');
+	});
+
+	it('keeps the delayed ink color and final color without motion', () => {
+		const effect = {
+			construction: { auto: true, durationMs: 400 },
+			fill: { color: 'red', delayMs: 50, durationMs: 300, trail: { color: 'blue', delayMs: 80 } },
+		};
+		const html = renderToStaticMarkup(
+			<DigitStrip digits="0" effect={effect} reducedMotion={false} />,
+		);
+		expect(html).toContain('counterFill 300ms linear 450ms');
+		expect(html).toContain('counterFill 300ms linear 530ms');
+		const still = renderToStaticMarkup(<DigitStrip digits="0" effect={effect} reducedMotion />);
+		expect(still).toContain('fill="blue"');
+		expect(still).not.toContain('red" fill-rule');
+		expect(still).not.toContain('<mask');
+	});
+});
+
+function expectDigits(html: string, digits: string) {
+	const paths = [...html.matchAll(/<path data-digit-face="" d="([^"]+)"/g)];
+	expect(paths.map((match) => match[1])).toEqual([...digits].map((char) => DIGIT_OUTLINES[char]));
+}
+
+function countOccurrences(html: string, needle: string): number {
+	return html.split(needle).length - 1;
+}
 
 describe('CounterTile', () => {
 	it('renders 7 digit slots with leading zeros when count < 10^7', () => {
@@ -57,13 +96,8 @@ describe('CounterTile', () => {
 		};
 		const html = renderToStaticMarkup(<CounterTile data={data} />);
 		// "0001234" — three zeros followed by 1, 2, 3, 4.
-		expect(html).toContain(`src="${digit0Url}"`);
-		expect(html).toContain(`src="${digit1Url}"`);
-		expect(html).toContain(`src="${digit2Url}"`);
-		expect(html).toContain(`src="${digit3Url}"`);
-		expect(html).toContain(`src="${digit4Url}"`);
-		// Six other digits must NOT appear (slot count is fixed at 7).
-		expect(html).not.toContain(`src="${digit5Url}"`);
+		expect(countOccurrences(html, '<svg')).toBe(SLOT_COUNT);
+		expectDigits(html, '0001234');
 		// Screen-reader label uses the *un-padded* number with locale
 		// formatting so the user hears "1,234 page views", not
 		// "zero zero zero one two three four".
@@ -86,19 +120,8 @@ describe('CounterTile', () => {
 		};
 		const html = renderToStaticMarkup(<CounterTile data={data} />);
 		// Eight digit slots visible (no leading zeros, layout grows).
-		for (const url of [
-			digit1Url,
-			digit2Url,
-			digit3Url,
-			digit4Url,
-			digit5Url,
-			digit6Url,
-			digit7Url,
-			digit8Url,
-		]) {
-			expect(html).toContain(`src="${url}"`);
-		}
-		expect(html).not.toContain(`src="${digit0Url}"`);
+		expect(countOccurrences(html, '<svg')).toBe(8);
+		expectDigits(html, '12345678');
 		expect(html).toContain('aria-label="12,345,678 page views"');
 	});
 
@@ -111,15 +134,15 @@ describe('CounterTile', () => {
 			enabled: true,
 		};
 		const html = renderToStaticMarkup(<CounterTile data={data} />);
-		// Every slot is "0" — 7 references to the same WebP.
-		const matches = html.match(new RegExp(`src="${digit0Url}"`, 'g'));
-		expect(matches?.length).toBe(SLOT_COUNT);
+		// Every slot is "0" — 7 glyphs × 1 ring figure each.
+		expect(countOccurrences(html, '<svg')).toBe(SLOT_COUNT);
+		expectDigits(html, '0000000');
 		// No "since" period when first_hit is null.
 		expect(html).not.toContain('since ');
 		expect(html).toContain('aria-label="0 page views"');
 	});
 
-	it('renders the disabled placeholder (em-dash, no digit images) when enabled=false', () => {
+	it('renders the disabled placeholder (em-dash, no digit glyphs) when enabled=false', () => {
 		const data: HomeCounterData = {
 			key: 'home-page',
 			count: 0,
@@ -131,9 +154,9 @@ describe('CounterTile', () => {
 		expect(html).toContain('counter disabled');
 		expect(html).toContain('Page views are unavailable in this environment.');
 		expect(html).toContain('—');
-		// No digit images in the disabled path.
-		expect(html).not.toContain(`src="${digit0Url}"`);
-		expect(html).not.toContain(`src="${digit1Url}"`);
+		// No digit glyphs and no outline-build hook in the disabled path.
+		expect(html).not.toContain('<svg');
+		expect(html).not.toContain('data-motion="counter-draw"');
 	});
 
 	it('omits the "last hit" line when last_hit is null', () => {
@@ -184,15 +207,13 @@ describe('CounterTile — locale rendering (Issue #430)', () => {
 		const html = renderToStaticMarkup(<CounterTile data={data} locale="ja" now={() => now} />);
 		// The accessible label carries the grouped number.
 		expect(html).toContain('aria-label="1,234 page views"');
-		// The strip is unchanged: the same seven digit images as the
-		// English rendering ("0001234" — three leading zeros).
-		// (The strip is images, so the grouped form only ever appears
-		// in the accessible label — never as a visible separator.)
-		expect(html.match(new RegExp(`src="${digit0Url}"`, 'g'))?.length).toBe(3);
-		expect(html).toContain(`src="${digit1Url}"`);
-		expect(html).toContain(`src="${digit2Url}"`);
-		expect(html).toContain(`src="${digit3Url}"`);
-		expect(html).toContain(`src="${digit4Url}"`);
+		// The strip is unchanged: the same seven glyph slots and the
+		// same figure total as the English rendering ("0001234" —
+		// three leading zeros). (The strip is glyphs, so the grouped
+		// form only ever appears in the accessible label — never as a
+		// visible separator.)
+		expect(countOccurrences(html, '<svg')).toBe(SLOT_COUNT);
+		expectDigits(html, '0001234');
 	});
 });
 
@@ -206,40 +227,35 @@ describe('CounterTile — reduced motion (Issue #403)', () => {
 	};
 	const now = Date.UTC(2026, 0, 5, 9, 0, 0);
 
-	it('emits the animation utility class only when motion is allowed', () => {
-		// The opt-out is a render-time branch, not a stylesheet override:
-		// with motion reduced the document carries no `animation-name`,
-		// so there is nothing for CSS to neutralise and nothing to regress
-		// if the stylesheet changes.
-		//
-		// The classes are recomputed here with `css()` rather than pasted
-		// out of the component, so the assertion is "this render carries
-		// the class Panda generates for these declarations" — which is the
-		// claim that actually matters in the browser.
-		const base = {
-			display: 'inline-block',
-			height: { base: '48px', lg: '56px' },
-			width: 'auto',
-			verticalAlign: 'baseline',
-		} as const;
-		const restingClass = css(base);
-		const rollingClass = css({
-			...base,
-			animationName: 'counterDigitRoll',
-			animationDuration: '320ms',
-			animationTimingFunction: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
-			animationFillMode: 'both',
-			animationDelay: 'calc(var(--counter-stagger, 0ms) + 0ms)',
-		});
-		expect(restingClass).not.toEqual(rollingClass);
-
+	it('isolates each fill sweep across repeated digits and multiple counters', () => {
 		const reduced = renderToStaticMarkup(<CounterTile data={data} now={() => now} reducedMotion />);
 		const animated = renderToStaticMarkup(
-			<CounterTile data={data} now={() => now} reducedMotion={false} />,
+			<>
+				<CounterTile
+					data={data}
+					now={() => now}
+					reducedMotion={false}
+					digitEffect={DIGIT_EFFECTS.construction}
+				/>
+				<CounterTile
+					data={data}
+					now={() => now}
+					reducedMotion={false}
+					digitEffect={DIGIT_EFFECTS.construction}
+				/>
+			</>,
 		);
-		expect(reduced).toContain(restingClass);
-		expect(reduced).not.toContain(rollingClass);
-		expect(animated).toContain(rollingClass);
+		expect(reduced).not.toContain('--digit-motion');
+		expect(reduced).not.toContain('<mask');
+		const masks = [...animated.matchAll(/<mask id="([^"]+)"/g)].map((match) => match[1]);
+		expect(new Set(masks).size).toBe(2 * SLOT_COUNT);
+		for (const id of masks) expect(countOccurrences(animated, `url(#${id})`)).toBe(1);
+		const clips = [...animated.matchAll(/clip-path="url\(#([^)]+)\)"/g)];
+		expect(clips.length).toBeGreaterThan(0);
+		for (const [, pass] of clips) {
+			expect(countOccurrences(animated, `<clipPath id="${pass}"`)).toBe(1);
+		}
+		expect(reduced).not.toContain('clip-path');
 	});
 
 	it('marks the applied motion state on the element the stylesheet pairs with', () => {
@@ -247,7 +263,7 @@ describe('CounterTile — reduced motion (Issue #403)', () => {
 		const animated = renderToStaticMarkup(
 			<CounterTile data={data} now={() => now} reducedMotion={false} />,
 		);
-		expect(reduced).toContain('data-motion="counter-roll"');
+		expect(reduced).toContain('data-motion="counter-draw"');
 		expect(reduced).toContain('data-motion-state="reduced"');
 		expect(animated).toContain('data-motion-state="animated"');
 		// The two renders are genuinely different documents (the Panda
@@ -261,19 +277,19 @@ describe('CounterTile — reduced motion (Issue #403)', () => {
 		const animated = renderToStaticMarkup(
 			<CounterTile data={data} now={() => now} reducedMotion={false} />,
 		);
-		// Same slots, same glyphs, same accessible name, same metadata.
-		expect(reduced.match(/<img/g)?.length).toBe(SLOT_COUNT);
-		expect(reduced).toContain(`src="${digit0Url}"`);
-		expect(reduced).toContain(`src="${digit4Url}"`);
+		// Same slots, same figures, same accessible name, same metadata.
+		expect(countOccurrences(reduced, '<svg')).toBe(SLOT_COUNT);
+		expectDigits(reduced, '0001234');
 		expect(reduced).toContain('aria-label="1,234 page views"');
 		expect(reduced).toContain('since');
 		expect(reduced).toContain('last hit:');
-		// Everything except the animation class and the state attribute is
-		// byte-identical: same slots, same glyphs, same label, same
-		// metadata. That is the Issue #403 claim — turning motion off
-		// removes movement, not information.
+		expectDigits(animated, '0001234');
 		const withoutMotion = (html: string) =>
-			html.replace(/class="[^"]*"/g, 'class=""').replace(/ data-motion-state="[^"]*"/g, '');
+			html
+				.replace(/<g\b.*?<\/mask>/g, '')
+				.replace(/ mask="[^"]*"/g, '')
+				.replace(/class="[^"]*"/g, 'class=""')
+				.replace(/ data-motion-state="[^"]*"/g, '');
 		expect(withoutMotion(reduced)).toEqual(withoutMotion(animated));
 	});
 
@@ -290,7 +306,7 @@ describe('CounterTile — reduced motion (Issue #403)', () => {
 		);
 		// The disabled state is text, so there is no digit strip to
 		// animate — and the reason the counter is unavailable still reads.
-		expect(reduced).not.toContain('<img');
+		expect(reduced).not.toContain('<svg');
 		expect(reduced).toContain('counter disabled');
 		expect(reduced).toContain('Page views are unavailable in this environment.');
 	});
@@ -301,7 +317,7 @@ describe('CounterTile — reduced motion (Issue #403)', () => {
 			<CounterTile data={empty} now={() => now} reducedMotion />,
 		);
 		expect(reduced).toContain('aria-label="0 page views"');
-		expect(reduced.match(/<img/g)?.length).toBe(SLOT_COUNT);
+		expect(countOccurrences(reduced, '<svg')).toBe(SLOT_COUNT);
 		// No period label and no last-hit span: the values that do not
 		// exist are still absent rather than shown as motion.
 		expect(reduced).not.toContain('since');

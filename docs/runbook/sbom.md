@@ -5,7 +5,7 @@
 > operational half of the ticket: what the document is, how to read it,
 > what a healthy run looks like, what each failure means, and how to
 > repair it. The mechanical contract lives in
-> `scripts/generate-sbom.mjs` / `scripts/check-sbom.mjs`; this file
+> `script/generate-sbom.mjs` / `script/check-sbom.mjs`; this file
 > explains the failures those scripts can print.
 
 ## 1. What the SBOM covers
@@ -58,14 +58,14 @@ is designed so that question never arises:
   `process.env` credential, `.dev.vars`, Infisical, a Wrangler secret
   subcommand, or a deployment-config read.
 - The document records the SHA-256 of every tracked input in
-  `metadata.properties#my-web-2026:source-digests`. `scripts/check-sbom.mjs`
+  `metadata.properties#my-web-2026:source-digests`. `script/check-sbom.mjs`
   recomputes those digests from the files on disk and compares the
   **values**, not just the keys, so a hand-written or stale provenance
   record fails closed and a reader can verify the provenance without
   trusting the generator.
 - The gate additionally rejects the document if it contains **any**
   runtime secret *name* in the repository's secret contract
-  (`scripts/_cloudflare-contract.mjs` — the single module that
+  (`script/_cloudflare-contract.mjs` — the single module that
   `cloudflare.config.ts` also derives the Worker's binding names from;
   audit-only names are included), or if it contains a
   credential-shaped value (PEM private key, AWS key id, GitHub / Slack
@@ -168,7 +168,7 @@ the same remedy line. The categories, with the real cause behind them:
 | `<path> differs from a freshly generated SBOM`        | the staged release artifact is stale                                    | rerun `pnpm run sbom:build` at release time                                    |
 
 The `component-shape` rows come from
-`CYCLONEDX_COMPONENT_PROPERTIES` in `scripts/check-sbom.mjs`, which
+`CYCLONEDX_COMPONENT_PROPERTIES` in `script/check-sbom.mjs`, which
 mirrors `definitions.component` of the published CycloneDX 1.6 schema
 (whose `additionalProperties` is `false`). It exists because a document
 can be perfectly consistent with the lockfile and still be invalid
@@ -219,13 +219,13 @@ agents prepare it and stop.
 **Secret-shaped failure**: do not investigate by printing values. Confirm
 only which rule fired and which tracked file introduced the content,
 using the same status-only discipline the Infisical scripts use
-(`scripts/check-cf-secrets.mjs` and friends). If a real credential ever
+(`script/checkCfSecrets.mjs` and friends). If a real credential ever
 reaches this path, revoke and rotate it per `docs/security.md` before
 anything else.
 
 **Unsupported YAML after a pnpm upgrade**: the parser accepts multi-
 document block mappings, block sequences, flow mappings/sequences and
-scalars — nothing else. Extend `scripts/generate-sbom.mjs` and its
+scalars — nothing else. Extend `script/generate-sbom.mjs` and its
 tests. Weakening the check to make the gate green would defeat the only
 property this ticket buys.
 
@@ -252,6 +252,6 @@ does **not** add vulnerability scanning, dependency review or license
 Those are separate obligations with their own change authority and
 their own runbooks: dependency review shipped as its own reviewed
 declaration-driven gate (`quality/profile.yaml#security_gates.dependency_review`,
-`docs/runbook/dependency-advisories.md`) and license policy has no
+`docs/runbook/inspection/dependency-advisories.md`) and license policy has no
 implementation yet; see `skills/security-maintenance/SKILL.md` for how
 a future ticket would scope them.

@@ -12,7 +12,7 @@ import { upsertGitHubStatsSnapshot } from './store';
  * Routes:
  *   PUT /api/v1/stats/github  store the latest stats snapshot pushed
  *                            by the operator-side sync job
- *                            (`scripts/sync-github-stats.mjs --push`)
+ *                            (`script/syncGithubStats.mjs --push`)
  *
  * Authentication: requires an API key with the `github_stats:write`
  * scope. The ingest key is provisioned once per environment; the

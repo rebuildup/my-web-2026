@@ -16,7 +16,7 @@ import { isAdminPath } from './admin-path';
  * as two things. This file pins the boundary's own use of it.
  *
  * The router's matching inputs, verified at the Worker entry in
- * `test/integration/html-cache-policy.test.ts`:
+ * `test/workerd/htmlCachePolicy.test.ts`:
  *
  *   - static segments are compared case-insensitively
  *     (`caseSensitive: false` is the default and `src/router.tsx` does

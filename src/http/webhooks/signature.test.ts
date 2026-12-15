@@ -11,7 +11,7 @@ import {
 	verifyWebhookDelivery,
 	webhookReplayMaterialKey,
 	webhookReplayTtlMs,
-} from './signature.ts';
+} from './signature';
 
 /**
  * Unit tests for the webhook verification adapter (Issue #463).

@@ -1,6 +1,6 @@
 import { defineConfig } from '@pandacss/dev';
-import { semanticTokens } from './src/editorial/semantic-tokens';
-import { rawTokens } from './src/editorial/tokens';
+import { semanticTokens } from './src/editorial/palette/semantic-tokens';
+import { rawTokens } from './src/editorial/palette/tokens';
 
 /**
  * Panda CSS configuration for the currently shipped editorial visual language.
@@ -44,20 +44,62 @@ export default defineConfig({
 				fontSizes: rawTokens.fontSizes,
 				radii: rawTokens.radii,
 				shadows: rawTokens.shadows,
+				sizes: rawTokens.sizes,
 				spacing: rawTokens.spacing,
 			},
 			semanticTokens,
-			// Keyframes used by the access-counter digit swap
-			// (`src/home/access/tiles.tsx`). Each digit image slides up
-			// from below with a per-digit stagger, evoking a mechanical
-			// counter rolling to its value. The animation is opt-out via
-			// `prefers-reduced-motion: reduce` at the component level
-			// (the styles.css `@media` block).
 			keyframes: {
-				counterDigitRoll: {
-					'0%': { transform: 'translateY(60%)', opacity: '0' },
-					'60%': { opacity: '1' },
-					'100%': { transform: 'translateY(0)', opacity: '1' },
+				heroSettle: {
+					'0%': { opacity: '0', scale: '0.86', rotate: '-6deg' },
+					'58%': { opacity: '1', scale: '1.035 0.98', rotate: '1deg' },
+					'100%': { scale: '1', rotate: '0deg' },
+				},
+				heroLetter: {
+					'0%': { opacity: '0', translate: '0 0.72em' },
+					'72%': { opacity: '1', translate: '0 -0.035em' },
+					'100%': { translate: '0 0' },
+				},
+				workColorSweep: {
+					'0%': { translate: '-50% -50%', opacity: '0' },
+					'30%, 70%': { opacity: '1' },
+					'100%': { translate: '50% 50%', opacity: '0' },
+				},
+				heroDetail: {
+					'0%': { opacity: '0', translate: '0 6px' },
+					'100%': { opacity: '1', translate: '0 0' },
+				},
+				heroFlow: {
+					'0%': { translate: '0 -50%' },
+					'100%': { translate: '0 0' },
+				},
+				counterDraw: {
+					'0%': { strokeDashoffset: 'var(--dash)', opacity: 'var(--ink)' },
+					'100%': { strokeDashoffset: '0', opacity: 'var(--ink)' },
+				},
+				counterClear: {
+					'0%': { opacity: 'var(--ink)' },
+					'100%': { opacity: '0' },
+				},
+				counterVertex: {
+					'0%': { strokeWidth: '0', opacity: '1' },
+					'65%': { strokeWidth: '6', opacity: '1' },
+					'100%': { strokeWidth: '4', opacity: '1' },
+				},
+				counterFill: {
+					'0%': { strokeDashoffset: '1' },
+					'100%': { strokeDashoffset: '0' },
+				},
+				counterFinish: {
+					'0%': { opacity: '0' },
+					'100%': { opacity: '1' },
+				},
+				// The counter bezel's live dot — a slow breath marking
+				// that the count is still recording. Opacity + scale
+				// only, on a decorative aria-hidden dot, so the resting
+				// frame loses nothing when the motion is switched off.
+				counterPulse: {
+					'0%, 100%': { opacity: '1', transform: 'scale(1)' },
+					'50%': { opacity: '0.35', transform: 'scale(0.7)' },
 				},
 				// Issue #316: the current-projects change marker. One
 				// run, opacity + a 4px lift only — no layout property,
@@ -88,7 +130,7 @@ export default defineConfig({
 					to: { transform: 'translateX(-87.5%)' },
 				},
 				// Issue #1044 — the resting idle loop
-				// (`idle.webp`, `src/editorial/pet/PetSprite.tsx`). Six
+				// (`idle.webp`, `src/editorial/pet/Sprite.tsx`). Six
 				// 96 px frames in a 576 px strip: -83.3333 % is five
 				// frame widths, so `steps(6, jump-none)` lands on each
 				// frame once and the infinite loop returns to the
@@ -152,7 +194,7 @@ export default defineConfig({
 					'100%': { clipPath: 'inset(0 0 0 0)' },
 				},
 				// Issue #522 — the melting-face motif's drip bob
-				// (`src/personal/melting-face/MeltingFace.tsx`). A slow
+				// (`src/personal/MeltingFace.tsx`). A slow
 				// two-pixel sink on the drip shapes only: the head,
 				// eyes and mouth never move, so the resting frame
 				// carries the whole meaning. Opt-out at render time
@@ -164,7 +206,7 @@ export default defineConfig({
 					'50%': { transform: 'translateY(2.5px)' },
 				},
 				// Issue #517 — the engagement preview's deck step
-				// (`src/personal/engagement/Engagement.tsx`). A short
+				// (`src/personal/Engagement.tsx`). A short
 				// transform-only arrival for the swapped-in work panel:
 				// no opacity (the axe contrast scan reads a translucent
 				// entrance as a violation) and no layout property, so
@@ -175,6 +217,20 @@ export default defineConfig({
 				engagementStep: {
 					'0%': { transform: 'translateY(8px)' },
 					'100%': { transform: 'translateY(0)' },
+				},
+				// Home bottom-up rebuild (2026-12-13) — the Button's
+				// hover pop. It animates the individual `scale`
+				// property, NOT `transform`, so it composes with the
+				// `:active` press translate instead of overriding it.
+				// Triggered from `_motionSafe._hover` in
+				// `src/editorial/primitives/actions/Button.tsx`; opt-out
+				// at the stylesheet layer through the `button-pop`
+				// data-motion hook.
+				buttonPop: {
+					'0%': { scale: '1' },
+					'25%': { scale: '0.99' },
+					'60%': { scale: '1.01' },
+					'100%': { scale: '1' },
 				},
 			},
 		},

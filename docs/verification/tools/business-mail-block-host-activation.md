@@ -6,7 +6,7 @@
 - host: `my-web-2026` ブランチ `771`（base `release-0-8-1`）
 - 測定日: 2026-11-03
 - 測定環境: ローカル preview（`pnpm run build` →
-  `node scripts/sync-cf-build-output.mjs` → `vite preview --port 4392 --strictPort`、
+  `node script/syncCfBuildOutput.mjs` → `vite preview --port 4392 --strictPort`、
   `http://127.0.0.1:4392`）、Chromium（`@playwright/test` の bundled Chromium）
 - 測定の再現手順: 上記 preview を起動し、本記録のための計測スクリプト
   （`.tmp/capture-771.mjs`、**リポジトリには含めない**）で `/tools/business-mail-block`
@@ -31,7 +31,7 @@
 | `GET /tools/business-mail-block/app/index.html` | 307 → `/tools/business-mail-block/app/` |
 | `GET /tools/business-mail-block/app/` | 200（preview 実測） |
 | iframe 属性（host 実出力） | `src="/tools/business-mail-block/app/index.html"` / `sandbox="allow-scripts allow-downloads"` / `referrerPolicy="no-referrer"` / `allow="downloads"` |
-| `quality/tool-artifact-inventory.json` | `pinned_sha` = 同 SHA / `license.status` = `verified` / `dependencies.status` = `verified` |
+| `quality/tooling//toolArtifactInventory.json` | `pinned_sha` = 同 SHA / `license.status` = `verified` / `dependencies.status` = `verified` |
 
 `allow-downloads` の根拠は manifest の
 `delivery.iframe.sandbox_rationale` に、以下 §3 の実測とともに記録してある。
@@ -124,7 +124,7 @@ host の前 pin（`e88be11`）で、カードをドラッグしても**合成が
 - `external/business-mail-block` — gitlink を `1495b2e` へ（`52124c7` は §2 の修正）
 - `src/tools/manifest.json` — `source.pinned_sha`、`privacy.basis` の再測定注記、
   `notes`（§2 / §3 の欠陥と修正、上流 Issue / PR 番号）
-- `quality/tool-artifact-inventory.json` — `pinned_sha`
+- `quality/tooling//toolArtifactInventory.json` — `pinned_sha`
 - `docs/verification/tools/business-mail-block-{desktop,mobile}.webp` — 本記録の 2 画像
 
 ## 7. 未確認事項

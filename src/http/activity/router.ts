@@ -13,12 +13,12 @@ import { upsertGitHubActivitySnapshot } from './store';
  * Routes:
  *   PUT /api/v1/activity/github  store the latest activity snapshot
  *                                pushed by the operator-side sync
- *                                script (`scripts/sync-github-
+ *                                script (`script/sync-github-
  *                                activity.mjs --push`)
  *
  * Authentication: requires an API key with the
  * `github_activity:write` scope. The ingest key is provisioned once
- * per environment (see `docs/runbook/github-activity-sync.md`); it is
+ * per environment (see `docs/runbook/upstream/github-activity-sync.md`); it is
  * a dedicated consumer — the public surface reads D1 directly at SSR
  * time, never through this boundary.
  *

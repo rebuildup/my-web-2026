@@ -5,8 +5,8 @@
 - 状態: **未実施（not executed）**。agent 環境に operator credential が
   存在しないため、2 つの半分とも実行していない。**PASS を名乗らない。**
 - 手順の正本: [`docs/release.md`](../../release.md) step 9、
-  [`docs/runbook/r2-media-key-set-audit.md`](../../runbook/r2-media-key-set-audit.md)、
-  [`docs/runbook/secret-rotation-status.md`](../../runbook/secret-rotation-status.md)
+  [`docs/runbook/maintenance/r2-media-key-set-audit.md`](../../runbook/r2-media-key-set-audit.md)、
+  [`docs/runbook/credentials/secret-rotation-status.md`](../../runbook/secret-rotation-status.md)
 - 前回の同工程の実測例: [v0.8.1 の記録](./release-step-9-operator-gate-2026-11-05.md)
 
 step 9 は「CI では実行できない operator 側のゲート」である。GitHub Actions は
@@ -22,7 +22,7 @@ Cloudflare / Infisical の credential を保持しないため、`validate:*` �
 # Infisical prod から R2 スコープ read token を供給して実行する形が canonical。
 # token 値は表示・記録しない。
 infisical run --projectId=<prod project id> --env=prod -- \
-  node scripts/check-r2-media-key-set.mjs --target=production
+  node script/checkR2MediaKeySet.mjs --target=production
 
 # 同等の直接形（pnpm run 経由でも可。v0.8.1 記録 §3 の `--` 透過の注意を参照）
 CLOUDFLARE_R2_API_TOKEN=… pnpm run r2:media:audit
@@ -33,7 +33,7 @@ CLOUDFLARE_R2_API_TOKEN=… pnpm run r2:media:audit
 - `CLOUDFLARE_R2_API_TOKEN`: **R2 スコープの read token のみ**。
   Worker deploy token（`CLOUDFLARE_API_TOKEN`）や D1 token
   （`CLOUDFLARE_D1_API_TOKEN`）では代用しない
-  （`scripts/_r2.mjs` の credential 分離）。
+  （`script/_r2.mjs` の credential 分離）。
 - Infisical `prod` environment への read アクセス（token の供給元）。
 - production への **write 権限は不要**。本 gate は `cf r2 objects list`
   （read）のみを呼び、mutation 経路を持たない。
@@ -61,11 +61,11 @@ CLOUDFLARE_R2_API_TOKEN=… pnpm run r2:media:audit
 # B-1: prod environment の secret 名を観測し、transcript を保存する
 #      （value は一切 listing されない。名前のみ）
 INFISICAL_TOKEN="$(infisical user get token --silent)" \
-  node scripts/check-cf-secrets.mjs --execute --environment=prod \
+  node script/checkCfSecrets.mjs --execute --environment=prod \
   | tee .tmp/cf-secrets-prod.txt
 
 # B-2: 観測 transcript を分類器に渡す
-node scripts/check-secret-rotation-status.mjs --observation=.tmp/cf-secrets-prod.txt
+node script/checkSecretRotationStatus.mjs --observation=.tmp/cf-secrets-prod.txt
 
 # 任意: ダッシュボード生成
 pnpm run secrets:status:report   # -> .tmp/secrets-status-only-report.html
@@ -74,13 +74,13 @@ pnpm run secrets:status:report   # -> .tmp/secrets-status-only-report.html
 `pnpm run infisical:check:cf -- --execute --environment=prod` 形式でも同じ
 script が動くが、v0.8.1 記録 §3 のとおり環境によっては pnpm の `--` が
 リテラル引数として子プロセスに渡り `unknown argument: --` で落ちる。
-その場合は上記の `node scripts/…` 直接呼び出しを使う。
+その場合は上記の `node script/…` 直接呼び出しを使う。
 
 ### 必要な権限・credential
 
 - `INFISICAL_TOKEN`（Infisical CLI の access token）、または
   `INFISICAL_CLIENT_ID` + `INFISICAL_CLIENT_SECRET`（Universal Auth）。
-  `docs/runbook/infisical-secrets.md` の auth path に従う。
+  `docs/runbook/credentials/infisical-secrets.md` の auth path に従う。
 - 観測対象は Infisical `prod` environment の **secret 名のみ**。
   `wrangler secret list --format pretty` や `infisical secrets …` による
   **値の listing は禁止**（AGENTS.md §4、runbook §9）。
@@ -103,7 +103,7 @@ script が動くが、v0.8.1 記録 §3 のとおり環境によっては pnpm �
 - `.tmp/cf-secrets-prod.txt`（観測 transcript。名前のみ、値を含まない）。
 - B-2 の status-only 出力を本記録の続きまたは release report に転記。
 - 台帳側の異常（`MISSING` / `EXTRA_ROW` / `OVERDUE`）は
-  `quality/secret-rotation-ledger.json` と runbook §6 の修復手順に従う。
+  `quality/secretRotationLedger.json` と runbook §6 の修復手順に従う。
 
 ## この記録が主張しないこと
 
@@ -141,12 +141,12 @@ operator が 2 つの半分を実行したら、本ファイル末尾に v0.8.1 
 ## A. R2 key-set audit
 
 ```text
-$ infisical run --projectId=<prod> --env=prod -- node scripts/check-r2-media-key-set.mjs --target=production
+$ infisical run --projectId=<prod> --env=prod -- node script/checkR2MediaKeySet.mjs --target=production
 [r2-key-set] source=production target=production bucket=my-web-2026
 [r2-key-set] verdict=OK
 [r2-key-set] reason=-
 [r2-key-set] keys_total=133 keys_inside_allowlist=133 keys_outside_allowlist=0
-[r2-key-set] allowlist_prefixes=2 prefix_source=src/cloudflare/media-visibility.ts
+[r2-key-set] allowlist_prefixes=2 prefix_source=src/cloudflare/media/media-visibility.ts
 [r2-key-set] pages_walked=1 enumeration=complete
 [r2-key-set] diff=none
 [r2-key-set] printed=verdict,counts,reason-codes only (no object key, no key fragment, no credential)
@@ -158,7 +158,7 @@ exit 0。allowlist 外 key は 0、enumeration complete。v0.8.1 実測（119 ke
 ## B-1. Infisical 契約観測
 
 ```text
-$ INFISICAL_TOKEN=<CLI access token> node scripts/check-cf-secrets.mjs --execute --environment=prod
+$ INFISICAL_TOKEN=<CLI access token> node script/checkCfSecrets.mjs --execute --environment=prod
 [check-cf-secrets] environment=prod
 [check-cf-secrets] deploy-time secret bindings=["BETTER_AUTH_SECRETS","DISCORD_PRESENCE_USER_ID","GITHUB_README_STATS_PAT_1","GOOGLE_ANALYTICS_MEASUREMENT_ID","MY_WEB_2026_CONSUMER_API_KEY"] (from Build Output, mode=production)
 [OK] Infisical runtime contract
@@ -182,7 +182,7 @@ transcript は `.tmp/cf-secrets-prod.txt` に保存（名前のみ、値を含�
 
 ```text
 $ infisical run --env=dev -- env INFISICAL_TOKEN=<CLI access token> \
-    node scripts/check-cf-secrets.mjs --execute --environment=prod
+    node script/checkCfSecrets.mjs --execute --environment=prod
 [check-cf-secrets] environment=prod
 [check-cf-secrets] deploy-time secret bindings=[...] (from Build Output, mode=production)
 [execute] Using pre-authenticated INFISICAL_TOKEN from parent process
@@ -200,7 +200,7 @@ exit 0。live Worker の binding **名** が `final` contract と一致するこ
 ## B-2. secret 名 parity 分類
 
 ```text
-$ node scripts/check-secret-rotation-status.mjs --observation=.tmp/cf-secrets-prod.txt
+$ node script/checkSecretRotationStatus.mjs --observation=.tmp/cf-secrets-prod.txt
 [secret-status] verdict=OK reason=-
 [secret-status] counts rows=11 required=5 audit_only=1 drift_failures=0 overdue=0 advisory=6
 ```
@@ -218,7 +218,7 @@ step 9 の範囲外だが、#1008 の release 判定材料として同じ creden
 read-only 実測した。
 
 ```text
-$ infisical run --projectId=<prod> --env=prod -- node scripts/verify-portfolio.mjs --target=production
+$ infisical run --projectId=<prod> --env=prod -- node script/verify-portfolio.mjs --target=production
 [verify] 11/11 checks passed, 0 failure(s), 44 content gap(s)
 ```
 
@@ -232,7 +232,7 @@ PR #1011 の merge 契約修正は production データ上で有効。
 | 主張しない | 理由 |
 | --- | --- |
 | secret の value が正しい・安全 | value は一度も読んでいない。名前 parity と key 集合のみ |
-| #984 の露出 credential がローテーション済み | owner より完了報告あり（2026-11-19）。`quality/secret-rotation-ledger.json` の status-only 記録追従は別途 |
+| #984 の露出 credential がローテーション済み | owner より完了報告あり（2026-11-19）。`quality/secretRotationLedger.json` の status-only 記録追従は別途 |
 | #1008 の content gap が解消した | verify-portfolio は 11/11 checks PASS だが 44 content gap が残る（原本に素材が無い slug。owner の Notion 加筆待ち） |
 | Cloudflare live Worker の binding 名が一致する | Tier 3 は追記2で実施し `final` contract 一致を確認済み。ただし binding の**値**の正しさは範囲外 |
 | release が shipped した | step 9 は手順の 1 工程。merge / tag / Release 公開は owner ゲート |
@@ -250,4 +250,4 @@ PR #1011 の merge 契約修正は production データ上で有効。
   token の revoke / rotation を owner へ要請する。以後は名前のみの
   取得に `--plain | cut -d= -f1` を使う。
 - `pnpm run <script> -- --flag` の `--` 透過問題を避けるため、いずれも
-  `node scripts/…` を直接実行した。
+  `node script/…` を直接実行した。

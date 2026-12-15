@@ -2,7 +2,7 @@ import type {
 	PortfolioFacet,
 	PortfolioListPage,
 	PortfolioProject,
-} from '../../src/portfolio/schema';
+} from '../../src/portfolio/records/schema';
 
 /**
  * Synthetic large-catalogue fixture for the `/portfolio` list
@@ -41,7 +41,7 @@ import type {
  *
  * Consumers
  * ---------
- *   - `src/portfolio/components/PortfolioList.pagination.client.test.tsx`
+ *   - `src/portfolio/components/listing/PortfolioList.pagination.client.test.tsx`
  *     (happy-dom; DOM count + a11y invariants at the boundary)
  *   - `docs/verification/perf/large-list-pagination.md`
  *     (the recorded browser measurement; same row count, same
@@ -54,7 +54,7 @@ export const FIXTURE_EPOCH_MS = 1_700_000_000_000;
 /** Default catalogue size — Issue #490 requires "100+". */
 export const LARGE_FIXTURE_SIZE = 120;
 
-/** Default page size, mirroring `clampLimit`'s default in `src/portfolio/load.ts`. */
+/** Default page size, mirroring `clampLimit`'s default in `src/portfolio/loading/loading/load.ts`. */
 export const DEFAULT_PAGE_SIZE = 100;
 
 const FACET_CYCLE: readonly PortfolioFacet[] = ['develop', 'design', 'video', 'other'];
@@ -135,7 +135,7 @@ export function buildLargePortfolioFixture(count = LARGE_FIXTURE_SIZE): Portfoli
  * The cursor here is a fixture-local token, not a real
  * `PortfolioCursor` encoding: `PortfolioList` only tests it for
  * presence, and the real encoding is covered by
- * `src/portfolio/load.test.ts`.
+ * `src/portfolio/loading/loading/load.test.ts`.
  */
 export function toListPages(
 	projects: readonly PortfolioProject[],

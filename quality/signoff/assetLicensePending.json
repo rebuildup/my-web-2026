@@ -1,0 +1,6 @@
+{
+	"schema": "asset-license-pending.v1",
+	"issue": 780,
+	"note": "未レビューの宣言であって権利の記録ではない。ここに載る行は licence / rightsHolder / evidence を持たず、何も公開可にしない。gate は毎回 S002（warn）で列挙し、台帳にない未記録バイトは L001（error）で落とす。行はファイルが消えたら・資産記録ができたら S003（error）になり、放置できない。",
+	"entries": []
+}

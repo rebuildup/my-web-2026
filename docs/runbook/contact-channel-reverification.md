@@ -1,11 +1,11 @@
 # Contact channel の定期再検証 (Issue #833)
 
-`/contact` の channel 記録（`src/contact/channels.json`）は 2 つの独立した
+`/contact` の channel 記録（`src/contact/channels/channels.json`）は 2 つの独立した
 契約で管理する。
 
 | 契約 | 決めること | 実装 |
 | --- | --- | --- |
-| **表示の有効性** | その channel が実在し、連絡経路として使えるか | `active: true` + `verified_at` が parse 可能で非未来（`src/contact/schema.ts#selectDisplayableChannels`） |
+| **表示の有効性** | その channel が実在し、連絡経路として使えるか | `active: true` + `verified_at` が parse 可能で非未来（`src/contact/channels/schema.ts#selectDisplayableChannels`） |
 | **定期監査** | 最終検証から何日経過したか | `verified_at`（JST の暦日）と `AUDIT_WINDOW_DAYS = 30`（同 `#auditChannelState`） |
 
 **日付経過だけで channel は消えない。** 監査期限を超えた channel は
@@ -30,7 +30,7 @@ parse 不能・未来日で有効性を確認できない（`unknown`）場合�
    検証方法と証跡の書き方は
    `docs/verification/contact/channel-verification-2026-11-03.md` と同型。
 3. 結果を `docs/verification/contact/` に日付つきで記録する。
-4. `src/contact/channels.json` を更新する:
+4. `src/contact/channels/channels.json` を更新する:
    - 両軸 OK → `verified_at` を検証日（JST）に更新。`active` は維持。
    - 片方だけ成立 / 到達不能 → `active: false` にし、`$note` に
      実測の退役理由を書く。
@@ -46,7 +46,7 @@ parse 不能・未来日で有効性を確認できない（`unknown`）場合�
   全 active channel が `unknown` の場合、空状態は「要再検証」
   バリアント（`data-empty-reason="unverifiable"`）になる。
 - 公開文言（注記・空状態）を変える場合は copy-editorial 承認
-  ゲートの対象。`quality/copy-editorial-approvals.json` に
+  ゲートの対象。`quality/signoff//editorialTextApprovals.json` に
   `pending` 記録を作り、owner レビューを待つ。
 
 ## この runbook がやらないこと

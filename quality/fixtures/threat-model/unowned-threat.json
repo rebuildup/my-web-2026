@@ -3,12 +3,12 @@
 	"files": [
 		"src/http/hono.ts",
 		"src/logging/redact.ts",
-		"test/integration/csrf-contract.test.ts",
-		"docs/security/api-cors.md",
-		"scripts/fixture-gate.mjs"
+		"test/workerd/boundary/csrf-contract.test.ts",
+		"docs/security/boundary/api-cors.md",
+		"script/fixture-gate.mjs"
 	],
 	"scripts": {
-		"fixture:check": "node scripts/fixture-gate.mjs"
+		"fixture:check": "node script/fixture-gate.mjs"
 	},
 	"secrets": {
 		"runtime": ["FIXTURE_API_KEY"],
@@ -23,7 +23,7 @@
 		"control_registry": [
 			{
 				"command": "fixture:check",
-				"ref": "scripts/fixture-gate.mjs",
+				"ref": "script/fixture-gate.mjs",
 				"capabilities": ["fixture-boundary"],
 				"contract": "The fixture gate is the command a release would run for this world, and it is what makes the one control on this boundary reviewable."
 			}
@@ -36,7 +36,7 @@
 				"owner": "the fixture obligation that owns the inbound boundary of the synthetic world",
 				"authority": "The fixture's own rule: a boundary is only a boundary when it crosses the boundary zone and carries at least one control",
 				"summary": "A synthetic caller crosses one declared boundary into a synthetic handler, and the model says so with artefacts that exist.",
-				"documentation": "docs/security/api-cors.md",
+				"documentation": "docs/security/boundary/api-cors.md",
 				"assets": [
 					{
 						"id": "fixture-key",
@@ -82,11 +82,11 @@
 						"controls": [
 							{
 								"kind": "gate",
-								"ref": "scripts/fixture-gate.mjs"
+								"ref": "script/fixture-gate.mjs"
 							},
 							{
 								"kind": "test",
-								"ref": "test/integration/csrf-contract.test.ts"
+								"ref": "test/workerd/boundary/csrf-contract.test.ts"
 							}
 						]
 					},
@@ -111,7 +111,7 @@
 						"scenario": "A synthetic caller presents a key it does not own, and the handler cannot tell the forgery from the genuine request.",
 						"mitigations": [
 							{
-								"ref": "test/integration/csrf-contract.test.ts",
+								"ref": "test/workerd/boundary/csrf-contract.test.ts",
 								"kind": "test",
 								"state": "planned",
 								"note": "The fixture suite for this threat has not been written yet, so the threat is still unowned."

@@ -108,7 +108,7 @@
 							},
 							"iframe": {
 								"type": "object",
-								"description": "iframe referrer policy + message contract for this Tool (Issue #465), plus the sandbox that ONLY an external_exception frame declares (ADR-0020). REQUIRED for every embeddable Tool: the host has no implicit default and fails closed (renders no iframe) when this block is missing or violates the policy enforced by scripts/check-tools-manifest.mjs via src/tools/embed-policy.ts. A same_origin_static Tool is first-party: the iframe is a layout / URL / CSS-DOM container, not a security boundary, so it MUST NOT declare `sandbox`.",
+								"description": "iframe referrer policy + message contract for this Tool (Issue #465), plus the sandbox that ONLY an external_exception frame declares (ADR-0020). REQUIRED for every embeddable Tool: the host has no implicit default and fails closed (renders no iframe) when this block is missing or violates the policy enforced by script/checkToolsManifest.mjs via src/tools/embed-policy.ts. A same_origin_static Tool is first-party: the iframe is a layout / URL / CSS-DOM container, not a security boundary, so it MUST NOT declare `sandbox`.",
 								"required": ["referrer_policy"],
 								"properties": {
 									"sandbox": {

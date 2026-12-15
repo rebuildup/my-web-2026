@@ -1,9 +1,9 @@
-import type { PortfolioEnv, PortfolioLoader } from '../portfolio/contract';
-import { createD1PortfolioLoader } from '../portfolio/load';
-import type { PortfolioProject } from '../portfolio/schema';
-import { selectPublishableCareerEntries } from './career';
-import { ABOUT_DATA } from './data';
-import { SKILLS } from './skills';
+import type { PortfolioEnv, PortfolioLoader } from '../portfolio/records/contract';
+import { createD1PortfolioLoader } from '../portfolio/loading/load';
+import type { PortfolioProject } from '../portfolio/records/schema';
+import { selectPublishableCareerEntries } from './facts/career';
+import { ABOUT_DATA } from './facts/data';
+import { SKILLS } from './facts/skills';
 import type { AboutData, AboutPageData } from './types';
 
 /**

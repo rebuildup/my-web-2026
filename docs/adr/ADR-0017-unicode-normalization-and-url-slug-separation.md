@@ -17,7 +17,7 @@ tells them apart:
    Human-facing, authored, and already persisted in D1 as written.
 2. **URL slug** — `^[a-z][a-z0-9_]*$` for the reactions catalog
    (`src/reactions/slug-regex.ts`) and `^[a-z0-9][a-z0-9-]{0,127}$` for
-   the portfolio (`src/portfolio/schema.ts`). Machine identity, published
+   the portfolio (`src/portfolio/records/schema.ts`). Machine identity, published
    in a path segment, and effectively permanent once shared.
 
 There is a third published URL space that this ADR deliberately does
@@ -83,7 +83,7 @@ the other NFD).
 
 It imports nothing from the repository, so `home/`, `portfolio/`,
 `reactions/`, `admin/` and `routes/` can all obey the same policy
-without depending on each other. `scripts/check-architecture.mjs`
+without depending on each other. `script/check-architecture.mjs`
 enforces the leaf rule; every `*.test.*` / `*.spec.*` file under the
 leaf is exempt, because the decision table's tests assert the policy
 against the owner-owned grammars it was written for
@@ -100,7 +100,7 @@ three cannot drift.
 
 ### 2.5 A CI gate keeps the surface honest
 
-`scripts/check-i18n-policy.mjs` (in `validate:fast`) fails on a
+`script/checkI18nPolicy.mjs` (in `validate:fast`) fails on a
 compatibility form in code, any `normalize()` outside `src/i18n`, a
 locale-implicit `toLocaleString()` / `new Intl.X()`, and a lossy
 derivation helper. It also fails when a fixture row no longer matches
@@ -159,7 +159,7 @@ to NFC, and neither can mint a URL because non-ASCII is refused first.
   Both gain a reason for non-ASCII candidates.
 - `rowToProject` leaves display text byte-exact. That is a property of
   the mapping (it assigns, it does not compute) and it is pinned by
-  `src/portfolio/schema.test.ts`, not by a runtime assertion. An earlier
+  `src/portfolio/records/schema.test.ts`, not by a runtime assertion. An earlier
   revision wrapped two fields in `assertDisplayTextPreserved` with the
   same expression on both sides; review showed the guard could never
   fire and that it read as a boundary check, so it was removed rather
@@ -174,7 +174,7 @@ to NFC, and neither can mint a URL because non-ASCII is refused first.
   version). Node's type-stripping loader resolves ESM specifiers
   literally — an extensionless `./slug-identity` inside a shipped
   module raises `ERR_MODULE_NOT_FOUND` — so every module reachable
-  from those two scripts (`src/i18n/**`, `src/portfolio/schema.ts`)
+  from those two scripts (`src/i18n/**`, `src/portfolio/records/schema.ts`)
   uses explicit `.ts` specifiers, and
   `tsconfig.json#allowImportingTsExtensions` is what lets TypeScript
   accept them. The rest of `src/` keeps the repo-wide extensionless

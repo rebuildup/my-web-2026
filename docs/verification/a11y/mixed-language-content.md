@@ -1,6 +1,6 @@
 # 言語が混在する本文の部分 lang（WCAG 2.2 3.1.2）の検証 — 正常 / 空 / 失敗 / 縮小表示 (#409)
 
-- 対象: `src/i18n/language-of-parts.ts`（契約 + fixture）と `src/editorial/language-of-parts.tsx`（出荷レンダリング）
+- 対象: `src/i18n/languageOfParts.ts`（契約 + fixture）と `src/editorial/glyphs/languageOfParts.tsx`（出荷レンダリング）
 - Issue: #409（`feat(a11y): 言語が混在する本文に部分lang属性を適用`）
 - 成果物: `docs/verification/a11y/mixed-language-content.webp`
 - 状態: **機械検査の半分は実装・検証済み**。実スクリーンリーダーでの読み上げは §6 に残る open decision
@@ -9,7 +9,7 @@
 
 | 項目 | 値 |
 | --- | --- |
-| 描画対象 | `src/editorial/language-of-parts.stories.tsx` の `Gallery`（shipped story を harness が直接 import して描画） |
+| 描画対象 | `src/editorial/glyphs/languageOfParts.stories.tsx` の `Gallery`（shipped story を harness が直接 import して描画） |
 | capture 手段 | `pnpm run capture:a11y-language-of-parts`（`.tmp/` に Vite harness を生成 → loopback 配信 → Playwright Chromium → `sharp` で WebP 化） |
 | 描画 CSS | リポジトリの Panda 設定（`postcss.config.mjs` → `panda.config.ts`）を harness の Vite build に渡したもの |
 | viewport / DPR | 1440 x 900 / 1（`fullPage` 撮影） |
@@ -17,7 +17,7 @@
 | 再現性 | **encode 段は決定的、ブラウザ撮影は byte 再現ではない**。再生成は視覚的に同一であることを目標とする |
 | 本番非破壊 | 既定で外部通信なし。local harness build と loopback 配信のみ。deploy / remote binding / secret 値の読み出しは無い |
 
-Issue は `docs/verification/a11y/mixed-language-content.png` を指定しているが、Playwright は WebP を書けず、検証 artefact のために tree に恒久的な大容量バイナリを置くのは妥当でないため（他 artefact と同じ方針）**`.webp`** を commit した。`scripts/capture-language-of-parts.mjs` は `.webp` 以外の出力先を拒否し、中間 PNG は削除する。
+Issue は `docs/verification/a11y/mixed-language-content.png` を指定しているが、Playwright は WebP を書けず、検証 artefact のために tree に恒久的な大容量バイナリを置くのは妥当でないため（他 artefact と同じ方針）**`.webp`** を commit した。`script/captureLanguageOfParts.mjs` は `.webp` 以外の出力先を拒否し、中間 PNG は削除する。
 
 この画像は**実表示**の記録である。§4 の機械検査（属性・verdict・Chromium の accessibility snapshot）と §5 の人間の評価（実スクリーンリーダーでの読み上げ）は別のレイヤであり、どちらか片方だけで「満たしている」と主張してはいない。
 
@@ -50,12 +50,12 @@ SC 3.1.2 が求めるのは**文書言語と異なる passage** に `lang` を�
 
 | 検査 | 場所 | 内容 |
 | --- | --- | --- |
-| tag 文法・verdict・guard | `src/i18n/language-of-parts.test.ts` | `inspectLanguageTag` の受理/拒否と理由、4 種の verdict、guard token の byte-exact、NFC |
-| SSR markup | `src/editorial/language-of-parts.test.tsx` | `react-dom/server` の出力に `lang` が**意図した run だけ**に付き、拒否 run に付かないこと、heading id が一意であること |
-| gate | `scripts/check-language-of-parts.mjs`（`validate:fast` 登録） | 10 rule: document-language-mismatch / dangling-part-reference / orphan-part / language-tag-required / language-tag-malformed / language-tag-redundant / language-tag-on-non-language / unobserved-verdict / guard-not-preserved / capture-drift |
-| gate の単体 | `scripts/check-language-of-parts.test.mjs` | 各 rule が発火すること（負の fixture は Gate に投入していない） |
-| capture harness | `scripts/capture-language-of-parts.test.mjs` | WebP 拒否・size budget・story を直接 import すること・静的配信の traversal 拒否・DOM 比較の 3 故障形 |
-| capture 実測 | `scripts/capture-language-of-parts.mjs` | `document.documentElement.lang` と `[data-lang-part]` の実測値が policy の予測値と一致すること（不一致は exit 1） |
+| tag 文法・verdict・guard | `src/i18n/languageOfParts.test.ts` | `inspectLanguageTag` の受理/拒否と理由、4 種の verdict、guard token の byte-exact、NFC |
+| SSR markup | `src/editorial/glyphs/languageOfParts.test.tsx` | `react-dom/server` の出力に `lang` が**意図した run だけ**に付き、拒否 run に付かないこと、heading id が一意であること |
+| gate | `script/checkLanguageOfParts.mjs`（`validate:fast` 登録） | 10 rule: document-language-mismatch / dangling-part-reference / orphan-part / language-tag-required / language-tag-malformed / language-tag-redundant / language-tag-on-non-language / unobserved-verdict / guard-not-preserved / capture-drift |
+| gate の単体 | `script/checkLanguageOfParts.test.mjs` | 各 rule が発火すること（負の fixture は Gate に投入していない） |
+| capture harness | `script/captureLanguageOfParts.test.mjs` | WebP 拒否・size budget・story を直接 import すること・静的配信の traversal 拒否・DOM 比較の 3 故障形 |
+| capture 実測 | `script/captureLanguageOfParts.mjs` | `document.documentElement.lang` と `[data-lang-part]` の実測値が policy の予測値と一致すること（不一致は exit 1） |
 
 実 Chromium で採取した値（`article` の DOM 観測、`.tmp/a11y-mixed-language/report.json#capture.bodies` と同じ）:
 

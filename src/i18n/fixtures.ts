@@ -5,9 +5,9 @@
  *
  *   * `src/i18n/fixtures.test.ts` — asserts every row against the
  *     shipped policy plus the two owner-owned grammars.
- *   * `scripts/check-i18n-policy.mjs` — the CI gate reports the same
+ *   * `script/checkI18nPolicy.mjs` — the CI gate reports the same
  *     rows as its fixture section.
- *   * `scripts/capture-i18n-unicode-slug.mjs` — renders the same rows
+ *   * `script/captureI18nUnicodeSlug.mjs` — renders the same rows
  *     into `docs/verification/i18n/unicode-slug-validation.webp`.
  *
  * This module holds DATA only. It deliberately does not import the

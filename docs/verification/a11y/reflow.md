@@ -14,7 +14,7 @@
 | --- | --- | --- |
 | `src/styles.css` の `:where(body)` ルール | 出荷する長文の折り返し下限（wrap floor） | `overflow-wrap` は継承するので 1 宣言が全テキスト面に届く |
 | `src/**`（`.tsx` / `.ts` / `.css`） | **出荷コード**が `white-space: nowrap` / 320 px 超の固定幅を宣言していないか | rule `shipped-nowrap` / `shipped-fixed-width` |
-| `scripts/fixtures/a11y-reflow/{pass,fail}/*.tsx` | 長文 / 言語拡張の再現用 fixture | `data-reflow-kind` を持つ specimen |
+| `test/fixtures/a11y-reflow/{pass,fail}/*.tsx` | 長文 / 言語拡張の再現用 fixture | `data-reflow-kind` を持つ specimen |
 | 上記 fixture の描画 | Chromium での `scrollWidth > clientWidth` 実測 | capture が 100% と 200% の 2 stage で測る。**case 表は fixture ファイルから生成する**（二重定義なし） |
 | 出荷 route `/` と `/portfolio/my-web-2026` | 320 CSS px で `documentElement.scrollWidth <= clientWidth`（100% stage）/ テキストが clipping されないこと（200% stage） | capture がローカル preview server で開く。**ここが「実画面」の側**。**100% と 200% の 2 stage を測る** |
 
@@ -57,7 +57,7 @@ Panda CSS のレスポンシブオブジェクトは、**親プロパティ**の
   320 px では適用されない）。
 - 適用される値は **budget 以下で最大の breakpoint** の値。`base` は常に適用される
   （0 px として扱う）。
-- breakpoint の px は **token 実装（`src/editorial/tokens.ts`）から読む**
+- breakpoint の px は **token 実装（`src/editorial/palette/tokens.ts`）から読む**
   （`parseBreakpoints` / `readBreakpoints`）。gate の中に写し直さない。
   読めなかった場合、名前付き breakpoint の値は **判定不能として out-of-scope に出す**
   （黙って無視しない）。`base` は breakpoint 表が無くても適用される。
@@ -69,7 +69,7 @@ Panda CSS のレスポンシブオブジェクトは、**親プロパティ**の
   本 gate の対象外であり、宣言として読まない（その内部だけを再帰的に探す）。
 - **fixture は 1 宣言 1 値が契約。** fixture の inline style に responsive /
   配列値が来ると、ブラウザ側は CSS として描画できないため、
-  `scripts/check-a11y-reflow.test.mjs` が fixture roster を検査して落とす。
+  `script/checkA11yReflow.test.mjs` が fixture roster を検査して落とす。
 
 「破断境界」の定義は gate の **1 か所**（`BREAK_DECLARATIONS`）にまとめてあり、
 gate・fixture・ブラウザハーネスが同じ語彙を読む:
@@ -85,7 +85,7 @@ gate・fixture・ブラウザハーネスが同じ語彙を読む:
 
 ## fixture
 
-`scripts/fixtures/a11y-reflow/` に、gate が **実際に読む** fixture を置いている。
+`test/fixtures/a11y-reflow/` に、gate が **実際に読む** fixture を置いている。
 各ファイルは `data-reflow-kind` で specimen の種類（`long-word` / `long-url` /
 `unbroken-run` / `pseudo-locale`）を宣言する。
 
@@ -101,23 +101,23 @@ gate・fixture・ブラウザハーネスが同じ語彙を読む:
 `pass/` が違反を出せば `fixture-pass-violation`、specimen を 1 つも持たなければ
 `fixture-pass-no-specimen`、`fail/` が期待した rule を出さなければ
 `fixture-fail-not-detected` として **gate 自体が失敗する**。
-テスト（`scripts/check-a11y-reflow.test.mjs`）はさらに、fixture ディレクトリの一覧と
+テスト（`script/checkA11yReflow.test.mjs`）はさらに、fixture ディレクトリの一覧と
 期待表が**完全一致**すること（1 個落としても気付けないテストにしない）を assert する。
 
 fixture は `pnpm run typecheck` の対象でもある（`tsconfig.json` の include に
-`scripts/fixtures/a11y-reflow/**/*.tsx` を含む）。gate と capture は
+`test/fixtures/a11y-reflow/**/*.tsx` を含む）。gate と capture は
 fixture を **ソースとして** 読むので、構文が壊れた fixture を谁的かが
 気づかないまま放置すると、CI は緑のまま capture だけが落ちる。型検査が
 その穴を閉じる。
 
 **ブラウザ側の specimen 定義はここ 1 つです。** capture は
-`scripts/fixtures/a11y-reflow/**.tsx` を読み、`data-reflow-specimen`（ID）・
+`test/fixtures/a11y-reflow/**.tsx` を読み、`data-reflow-specimen`（ID）・
 `data-reflow-kind`（種類）・`style`（対策）・描画テキストを抽出して
 case 表を作る（`deriveSpecimenCases`）。ブラウザ側に同じ 6 個を手書きしても
 いないので、静的側とブラウザ側が別の宣言を判定してしまうずれは起きない。
 `pass/` は「収まる」、`fail/` は「はみ出す」が期待値で、
 capture の case 表と fixture roster の一致は
-`scripts/capture-a11y-reflow.test.mjs` が assert する。
+`script/captureA11yReflow.test.mjs` が assert する。
 
 ## 機械検査と人間の評価の区別
 
@@ -125,7 +125,7 @@ capture の case 表と fixture roster の一致は
 
 | 検査 | 内容 | 判定方法 |
 | --- | --- | --- |
-| `reflow-wrap-floor-missing` | 出荷する `:where(body)` に破断境界がある | コメント除去後の CSS 走査（`scripts/check-a11y-reflow.mjs`） |
+| `reflow-wrap-floor-missing` | 出荷する `:where(body)` に破断境界がある | コメント除去後の CSS 走査（`script/checkA11yReflow.mjs`） |
 | `shipped-nowrap` | 出荷コード（`src/**`）が `white-space: nowrap` / `pre` を宣言していない | 同上（`src/**` の .tsx / .ts / .css を走査） |
 | `shipped-fixed-width` | 出荷コードが 320 px 超の `width` / `min-width`（`px` / `rem`）を宣言していない | 同上 |
 | 出荷宣言の除外 | 除外エントリが宣言した許容回数 (`occurrences`) の範囲内でだけ宣言が除外される。許容回数を使い切ると同値宣言は違反に戻る | 同上（除外は回数単位。gate の出力に使用数 / 許容数が出る） |
@@ -221,7 +221,7 @@ capture script が `.png` を拒否する規約のため）。
    折り返しではなく「横スクロール可能な名前付き領域」として別の契約
    （`a11y:table:code:check` の scroll container）に属する。
 4. **出荷コードの `white-space: nowrap` / 固定幅が意図的なら、除外を宣言する。**
-   `scripts/check-a11y-reflow.mjs` の `SHIPPED_DECLARATION_EXCLUSIONS` に
+   `script/checkA11yReflow.mjs` の `SHIPPED_DECLARATION_EXCLUSIONS` に
    **1 件 = (file, declaration, reason, occurrences)** を書く。理由はコードの中に残す
    （理由をコードに書かないと、次の編集者が理由を知らずに緩める）。
    除外は **宣言単位かつ回数単位** である。`occurrences` はその除外が
@@ -234,16 +234,16 @@ capture script が `.png` を拒否する規約のため）。
 
    | file | declaration | 許容回数 | 理由の要約 |
    | --- | --- | --- | --- |
-   | `src/editorial/table-code.tsx` | `white-space: nowrap` | 2 | テーブル見出しセルは「ひとまとまり」の語。列見出しセルと行見出しセルの **2 箇所** だけ。表は名前付き scroll container の中にあり、その契約は `a11y:table:code:check` が持つ |
-   | `src/editorial/nav/PublicNav.tsx` | `white-space: nowrap` | 1 | nav ラベルは単位（Issue #300）。行ごとには移れるが、語を割らない |
-   | `src/editorial/nav/Breadcrumbs.styles.ts` | `white-space: nowrap` | 1 | 意図的に省略するタイトル（`overflow: hidden` + `text-overflow: ellipsis`） |
+   | `src/editorial/blocks/table-code.tsx` | `white-space: nowrap` | 2 | テーブル見出しセルは「ひとまとまり」の語。列見出しセルと行見出しセルの **2 箇所** だけ。表は名前付き scroll container の中にあり、その契約は `a11y:table:code:check` が持つ |
+   | `src/editorial/navigation/PublicNav.tsx` | `white-space: nowrap` | 1 | nav ラベルは単位（Issue #300）。行ごとには移れるが、語を割らない |
+   | `src/editorial/navigation/Breadcrumbs.styles.ts` | `white-space: nowrap` | 1 | 意図的に省略するタイトル（`overflow: hidden` + `text-overflow: ellipsis`） |
    | `src/keyboard/components/KeyboardDiagram.tsx` | `white-space: nowrap` | 1 | キーキャップのラベルは 1 つの短いトークン |
    | `src/keyboard/components/KeyboardPage.tsx` | `white-space: nowrap` | 1 | キー表のラベルは 1 つの短いトークン |
    | `src/keyboard/components/KeyboardDiagram.tsx` | `min-width: 710px` | 1 | 図のキャンバスは意図的に広い。名前付き `ScrollRegion` の中でスクロールする契約がある |
    | `src/keyboard/components/KeyboardPage.tsx` | `min-width: 40rem` | 1 | キー表は意図的に広い。名前付き `ScrollRegion`（`tableWrapStyle`）の中でスクロールする契約がある |
 
    gate の出力には **使用数と許容数** が出るので、緑でも穴の広さが読める
-   （例: `src/editorial/table-code.tsx (white-space: nowrap ×2 / allowed 2)`）。
+   （例: `src/editorial/blocks/table-code.tsx (white-space: nowrap ×2 / allowed 2)`）。
 
 5. **レスポンシブオブジェクト（`{ base, md }`）で引っかかったら。**
    判定されるのは **320 px で適用される値**（`base`）だけである。

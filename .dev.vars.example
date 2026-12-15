@@ -52,7 +52,7 @@
 # workstation — but the self-hosted Infisical API at
 # `https://secrets.rebuildup.dev` is reachable AND a currently valid
 # `INFISICAL_TOKEN` is exported — the fallback script
-# `scripts/generate-dev-vars.mjs` fetches secrets via the documented
+# `scripts/generateDevVars.mjs` fetches secrets via the documented
 # Infisical API:
 #
 #   GET /api/v3/secrets/raw?workspaceId={...}&environment=dev&viewSecretValue=true

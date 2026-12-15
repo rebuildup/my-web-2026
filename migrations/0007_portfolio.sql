@@ -14,7 +14,7 @@
 --   * ADR-0008 (obligation-oriented) — `portfolio` is its own
 --     obligation, owning its own data model. `home` must not
 --     read portfolio internals (covered by the architecture
---     check, see `scripts/check-architecture.mjs`).
+--     check, see `script/check-architecture.mjs`).
 --   * ADR-0011 (consumer pattern) — D1 is read by the loader,
 --     never by routes directly.
 --
@@ -47,7 +47,7 @@
 -- portfolio UI (#77), not by the loader.
 --
 -- `INSERT OR IGNORE` in seed is intentionally NOT included here;
--- seeding is owned by `scripts/seed-portfolio.mjs`, which uses
+-- seeding is owned by `script/seed-portfolio.mjs`, which uses
 -- explicit `INSERT OR IGNORE` keyed on `slug`. The migration is
 -- schema-only.
 

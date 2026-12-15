@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { css } from '../../../styled-system/css';
-import { Cluster, listResetClassName } from '../../editorial/primitives/Flow';
-import { focusRing } from '../../editorial/primitives/shared-styles';
+import { Cluster, listResetClassName } from '../../editorial/primitives/layout/Flow';
+import { focusRing } from '../../editorial/primitives/styles/shared';
 import { readVisitTrail } from './trail';
 
 /**

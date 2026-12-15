@@ -3,9 +3,9 @@ import {
 	type AssetLicenseRecord,
 	evaluateAssetInventory,
 	evaluateAssetLicense,
-} from './contract.ts';
-import { assetInventoryTable } from './inventory-table.ts';
-import { faceValueObservations, parseAssetInventoryValue } from './inventory.ts';
+} from './contract';
+import { assetInventoryTable } from './inventory-table';
+import { faceValueObservations, parseAssetInventoryValue } from './inventory';
 
 function baseRecord(overrides: Partial<AssetLicenseRecord> = {}): AssetLicenseRecord {
 	return {

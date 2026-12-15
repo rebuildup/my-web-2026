@@ -3,7 +3,7 @@
 - 日付: 2026-11-05
 - 対象: production D1（`my-web-2026`）/ production R2 `MEDIA`
 - 手順: [`docs/runbook/portfolio-publication.md`](../../runbook/portfolio-publication.md)
-- 決定: [`docs/domain/portfolio-migration-decisions.md`](../../domain/portfolio-migration-decisions.md)
+- 決定: [`docs/domain/portfolio/migration-decisions.md`](../../domain/portfolio-migration-decisions.md)
 - local 側の実測（先に完了している記録）:
   [`portfolio-publication.md`](portfolio-publication.md) /
   [`legacy-media-migration.md`](legacy-media-migration.md)
@@ -17,7 +17,7 @@
 
 1. **本記録の作成者は移行を実行していない。** 適用は 2026-11-05 14:10 JST に
    workflow tree（`my-web-2026`）で実行され、移行台帳
-   `docs/migration/portfolio-2025-to-2026-publication.json` の `generatedAt` が
+   `docs/migration/portfolio2025To2026Publication.json` の `generatedAt` が
    `2026-11-05T05:10:18.507Z` に更新されていた。**実行主体は
    `ownerConfirmation: "unconfirmed"`** である（AGENTS.md §6）。本記録は
    適用後の状態を事後検証したものであり、適用の承認を代行しない。
@@ -51,8 +51,8 @@ requested resource`＝認証は通るが権限が無い、を返した）。値�
 
 ## 3. 適用後の実測（runbook §4 との突き合わせ）
 
-`node scripts/d1.mjs query --target=production` と
-`node scripts/verify-portfolio.mjs --target=production` の結果:
+`node script/d1.mjs query --target=production` と
+`node script/verify-portfolio.mjs --target=production` の結果:
 
 | 実測項目 | runbook 期待値 | 実測 | 判定 |
 | --- | --- | --- | --- |
@@ -100,7 +100,7 @@ GET /media/<r2_key>     × 133         → 200 / 133 件、非 200 0 件
 ## 5. 要約ルール（owner 決定 D4 / 「加筆してはならない」）
 
 ```
-$ node scripts/check-portfolio-summary.mjs --target=production
+$ node script/checkPortfolioSummary.mjs --target=production
 migrated rows: 60
 checked: 60 / derivable verbatim: 60
 rows with an added clause: 0
@@ -111,7 +111,7 @@ rows this script could not decide: 0
 ## 6. R2 key-set 監査（read-only）
 
 ```
-$ node scripts/check-r2-media-key-set.mjs --target=production
+$ node script/checkR2MediaKeySet.mjs --target=production
 verdict=OK  keys_total=119  keys_inside_allowlist=119  keys_outside_allowlist=0
 pages_walked=1  enumeration=complete  diff=none
 ```
@@ -150,6 +150,6 @@ runbook §5 の 3 段階がそのまま使える。適用前の 3 行 / 3 行 / 
 ## 9. 関連
 
 - [`docs/runbook/portfolio-publication.md`](../../runbook/portfolio-publication.md)
-- [`docs/domain/portfolio-migration-decisions.md`](../../domain/portfolio-migration-decisions.md)
-- [`docs/runbook/legacy-media-migration.md`](../../runbook/legacy-media-migration.md)
+- [`docs/domain/portfolio/migration-decisions.md`](../../domain/portfolio-migration-decisions.md)
+- [`docs/runbook/maintenance/legacy-media-migration.md`](../../runbook/legacy-media-migration.md)
 - ADR-0019（公開権限と未レビュー資産）

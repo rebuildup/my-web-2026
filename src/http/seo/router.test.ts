@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { PortfolioProjectIndexEntry } from '../../portfolio/schema';
+import type { PortfolioProjectIndexEntry } from '../../portfolio/records/schema';
 import { createSeoRouter } from './router';
 import { SITEMAP_ORIGIN } from './sitemap';
 

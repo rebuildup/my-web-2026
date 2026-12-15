@@ -12,7 +12,7 @@ Every count below is measured, not estimated (`git grep -ci wrangler` on
 
 | Area | Files | Disposition |
 | --- | --- | --- |
-| `scripts/` | 36 | replace with cf (bulk of the work) |
+| `script/` | 36 | replace with cf (bulk of the work) |
 | `docs/` (runbooks + guides) | 20 | update to cf; historical narrative may stay |
 | `src/` (runtime source) | 13 | mostly comments; only execution paths matter |
 | `docs/adr/` | 12 | **keep as history** — these record past decisions |
@@ -120,7 +120,7 @@ Each slice is independently mergeable and leaves the tree green.
 | **2 — deploy path** | `deploy`, `deploy:production:prepared`, `run-deploy-inner`, `deploy-with-secrets`, dry-run scripts | high — touches production delivery |
 | **3 — D1** | `db:migrate:*`, `check-cf-secrets` Tier 3, portfolio driver D1/R2 paths; **ID-based addressing** | medium |
 | **4 — secrets** | Phase B flip, both rotate drivers, typegen; `cf workers secrets bulk` | high — credential mutation |
-| **5 — Builds observability** | new `scripts/cf-build-status.mjs`: SHA → build UUID, metadata, paginated logs, truncated detection, limits, first failing stage, secret-safe output | low — new, read-only |
+| **5 — Builds observability** | new `script/cfBuildStatus.mjs`: SHA → build UUID, metadata, paginated logs, truncated detection, limits, first failing stage, secret-safe output | low — new, read-only |
 | **6 — cleanup** | classify all 1,079 occurrences as remove / cf equivalent / historical; drop the `wrangler` dependency and both config files; docs, runbooks, `AGENTS.md` | medium — wide but mechanical |
 
 Slices 3 and 4 are the ones that need release-window discipline: they

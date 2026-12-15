@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { ABOUT_LINK_GROUPS } from '../links';
+import { ABOUT_LINK_GROUPS } from '../facts/links';
 import { LinksPage } from './LinksPage';
 
 /**
@@ -22,11 +22,11 @@ import { LinksPage } from './LinksPage';
  * URL shape so an invalid target cannot enter the inventory.
  *
  * Each story carries an explicit `render()` (not only `args`) so the
- * verification harness `scripts/capture-links-empty.mjs` renders the
+ * verification harness `script/captureLinksEmpty.mjs` renders the
  * same tree Storybook does.
  *
  * No route, no binding, no peer obligation — the component composes
- * editorial primitives only, so `scripts/check-storybook-ownership.mjs`
+ * editorial primitives only, so `script/checkStorybookOwnership.mjs`
  * treats this story as a standalone surface.
  */
 

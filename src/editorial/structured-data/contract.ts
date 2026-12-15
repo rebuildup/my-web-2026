@@ -9,7 +9,7 @@ import CONTRACT from './contract.json';
  *
  *   - the Worker / test bundle (`src/**`, Vitest workerd pool) reads
  *     it as a module, and
- *   - the report generator + coverage gate (`scripts/*.mjs`, plain
+ *   - the report generator + coverage gate (`script/*.mjs`, plain
  *     Node) read the same file with `fs`, because the report has to
  *     be reproducible outside the Worker.
  *
@@ -63,7 +63,7 @@ export interface StructuredDataRouteCoverage {
 
 /**
  * Every visitor-facing route and what it emits today. The coverage
- * gate (`scripts/check-structured-data-coverage.mjs`) proves this
+ * gate (`script/checkStructuredDataCoverage.mjs`) proves this
  * list has no gap against `src/routes/**`, and the integration suite
  * proves each entry against the real SSR output — so "not
  * implemented" is a visible state, never a silent pass.

@@ -9,7 +9,7 @@ import {
 	filesClaimedBy,
 	isBareHostname,
 	isKnownAssetLicenseId,
-	isRepositoryOrigin,
+	isRepoOrigin,
 	isUsableProviderReference,
 	summarizeAssetReview,
 	verdictFor,
@@ -114,10 +114,10 @@ describe('vocabulary guards', () => {
 	});
 
 	it('recognises only origins this repository can prove', () => {
-		expect(isRepositoryOrigin('repository-authored')).toBe(true);
-		expect(isRepositoryOrigin('repository-generated')).toBe(true);
-		expect(isRepositoryOrigin('unknown-provenance')).toBe(false);
-		expect(isRepositoryOrigin('third-party-referenced')).toBe(false);
+		expect(isRepoOrigin('repository-authored')).toBe(true);
+		expect(isRepoOrigin('repository-generated')).toBe(true);
+		expect(isRepoOrigin('unknown-provenance')).toBe(false);
+		expect(isRepoOrigin('third-party-referenced')).toBe(false);
 	});
 
 	it('refuses anything that is not a bare hostname', () => {
@@ -470,7 +470,7 @@ describe('the owner publication decision (ADR-0019 §2.1)', () => {
 				records: [unreviewedPublished()],
 				authority: {
 					publishesUnreviewed: true,
-					source: 'docs/domain/portfolio-migration-decisions.md',
+					source: 'docs/domain/portfolio/migration-decisions.md',
 					scope: ['legacy-corpus'],
 				},
 			}),

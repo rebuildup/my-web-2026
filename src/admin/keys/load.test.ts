@@ -1,6 +1,6 @@
 import { SELF, env } from 'cloudflare:test';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { auth } from '../../cloudflare/auth/better-auth';
+import { auth } from '../../cloudflare/auth/instance';
 import type { AdminSession } from '../auth/load';
 import { AdminAuthError, createApiKeyImpl, deleteApiKeyImpl, listApiKeysImpl } from './load';
 
@@ -152,11 +152,11 @@ async function bootstrapUser(input: {
  * from the TEST-NET-2 documentation range (RFC 5737, never routable).
  *
  * Why: `/sign-in/email` is throttled per client IP — 3 attempts per 10 s
- * (Issue #443, pinned in `src/cloudflare/auth/better-auth.ts`). Sharing
+ * (Issue #443, pinned in `src/cloudflare/auth/instance.ts`). Sharing
  * one localhost fallback bucket would let this file's five sign-ins trip
  * the throttle it is not testing. The throttle behaviour itself is
  * asserted deliberately in
- * `test/integration/auth-login-hardening.test.ts`.
+ * `test/workerd/authLoginHardening.test.ts`.
  *
  * The throttle's counter is module-level memory, so a fresh IP per call
  * is sufficient only while Vitest gives every test file its own module
@@ -369,7 +369,7 @@ describe('admin API keys — CRUD', () => {
 		// admin UI's revoke list refresh consumes this and treats
 		// it as success (the row is gone, which is what the admin
 		// asked for), but the API contract is honest: the row
-		// wasn't there. Documented in `src/admin/keys/keys.tsx`.
+		// wasn't there. Documented in `src/admin/keys/Page.tsx`.
 		await bootstrapUser({
 			email: 'admin@test.local',
 			password: 'correct-horse-battery-staple',

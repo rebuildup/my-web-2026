@@ -17,7 +17,7 @@ import { GENERIC_UPLOAD_FAILURE, describeUploadFailure } from './upload-errors';
  * Regression (#458 review): the delete path throws
  * `image_referenced: <rationale>` and an earlier revision matched the
  * bare code only, so a delete refusal rendered the generic UPLOAD
- * sentence. `test/integration/upload-guards.test.ts` asserts the same
+ * sentence. `test/workerd/upload-guards.test.ts` asserts the same
  * contract against `DELETE_REFERENCED_FAILURE`, the constant the
  * server function really throws.
  */

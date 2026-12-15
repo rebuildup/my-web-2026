@@ -12,7 +12,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import routeTreeSource from '../../routeTree.gen.ts?raw';
+import routeTreeSource from '../../routeTree.gen?raw';
 import { GUIDE_LEDGER } from './ledger';
 import type { GuideEntry } from './ledger';
 import {

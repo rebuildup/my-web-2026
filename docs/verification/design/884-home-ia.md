@@ -40,7 +40,7 @@ h3  みんなの反応 / Reactions          (id=reactions-heading)
 h3  ページビュー / Page views         (id=access-counter-heading)
 ```
 
-`h2` の直下が `h3` で、レベルの飛びは無い。`scripts/check-a11y-heading-landmarks.mjs`
+`h2` の直下が `h3` で、レベルの飛びは無い。`script/checkA11yHeadingLandmarks.mjs`
 （ソース単位で1ファイル内の見出し連続を比較し、`<SectionHeading>` を h2 と読む）は
 `pnpm run a11y:heading-landmarks:check` で **no violations**（`src/home/composer.tsx` は
 h2 → h3 ×4 → h2 の順）。

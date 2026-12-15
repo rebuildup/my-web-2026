@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'vitest';
-import { classifyToolFrameSrc, evaluateToolEmbedPolicy, toEmbedSubject } from './embed-policy';
+import { classifyToolFrameSrc, evaluateToolEmbedPolicy, toEmbedSubject } from './embed/policy';
 import {
 	createToolRegistry,
 	getPublicTool,

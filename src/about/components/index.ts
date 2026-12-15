@@ -5,5 +5,4 @@
  * underlying files can move without changing import paths.
  */
 export { AboutPage } from './AboutPage';
-export type { AboutPageProps } from './AboutPage';
 export { LinksPage } from './LinksPage';

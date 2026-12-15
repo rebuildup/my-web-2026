@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { FIXTURE_NOW, SCOPE_FIXTURES, runScopeFixtures } from './fixtures.ts';
-import { SCOPE_REFUSAL_CODE, type ScopeVerdict } from './scope-review.ts';
+import { FIXTURE_NOW, SCOPE_FIXTURES, runScopeFixtures } from './fixtures';
+import { SCOPE_REFUSAL_CODE, type ScopeVerdict } from './scope-review';
 
 /**
  * Every local fixture must reach the verdict it claims (Issue #464).
  *
  * This is the "one connection, verified on local fixtures only" half of
  * the acceptance criteria, and it is the same function
- * `scripts/check-integration-scope.mjs` runs against the real reviewed
+ * `script/checkIntegrationsScope.mjs` runs against the real reviewed
  * requirements, so a fixture that drifts from the adapter fails here
  * first and in the report second.
  */

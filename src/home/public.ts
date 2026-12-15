@@ -1,6 +1,6 @@
-export { HomePage } from './composer';
-export type { HomePageData } from './composer';
-export { getCurrentProjects } from './current/load';
+export { HomePage } from './sections/composer';
+export type { HomePageData } from './sections/composer';
+export { getCurrentProjects } from './current/state/load';
 export {
 	addHomeReaction,
 	getHomeReactions,
@@ -15,5 +15,5 @@ export { getHomeDataSource } from './status/data-source';
 export { KNOWN_INCIDENTS } from './status/incidents';
 export { getHomeCounter, recordHomeHit } from './access/load';
 export type { HomeCounterData } from './access/load';
-export { getHomeGitHubActivity } from './activity/load';
+export { getHomeGitHubActivity } from './activity/github/load';
 export { getDiscordPresence } from './presence/load';

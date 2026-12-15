@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
-import { ImagesView } from '../admin/images/images';
+import { ImagesView } from '../admin/images/Page';
 import { listReactionImages } from '../admin/images/load';
 import { getCurrentSession } from '../admin/public';
 

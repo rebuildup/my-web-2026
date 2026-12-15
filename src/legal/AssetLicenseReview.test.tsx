@@ -5,7 +5,7 @@ import {
 	type AssetLicenseRecord,
 	type AssetReviewObservations,
 	evaluateAssetLicense,
-} from './contract.ts';
+} from './contract';
 
 /**
  * SSR markup tests for the review surface (Issue #497).

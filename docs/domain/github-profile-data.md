@@ -112,7 +112,7 @@ upstream が維持する現行式で、owned スコープ入力・all-time 窓�
 整合が契約で固定済み。`rank.legacy` は snapshot に残し、乖離の
 監視用データとして扱う（表示面には出さない）。
 
-- 検証証跡: `scripts/sync-github-stats.test.mjs` が同一入力での
+- 検証証跡: `script/syncGithubStats.test.mjs` が同一入力での
   両式出力と null 伝播を固定。実データでの新旧差分は初回 sync 後の
   snapshot 値で確認する（`docs/verification/` に記録予定）。
 

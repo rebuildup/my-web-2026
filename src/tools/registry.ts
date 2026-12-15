@@ -1,6 +1,6 @@
-import { resolveToolFrameSrc } from './embed-policy';
-import type { ToolHostMessageDeclaration, ToolIframeDeclaration } from './embed-policy';
-import type { ToolPrivacyDeclaration, ToolPrivacyPurpose } from './embed-privacy';
+import { resolveToolFrameSrc } from './embed/policy';
+import type { ToolHostMessageDeclaration, ToolIframeDeclaration } from './embed/policy';
+import type { ToolPrivacyDeclaration, ToolPrivacyPurpose } from './embed/privacy';
 import manifestJson from './manifest.json' with { type: 'json' };
 
 /**
@@ -73,7 +73,7 @@ import manifestJson from './manifest.json' with { type: 'json' };
  * Tool may be framed. `src/tools/embed-policy.ts` owns that decision
  * (referrer policy, frame origin, message origin, and the sandbox that
  * only an external frame declares — ADR-0020) and
- * both `scripts/check-tools-manifest.mjs` and the `/tools/<slug>`
+ * both `script/checkToolsManifest.mjs` and the `/tools/<slug>`
  * route consume it. What this module contributes is the resolved
  * frame `src` (`resolveToolEntryHtml`), so the route never has to
  * re-derive it from raw manifest strings.
@@ -419,7 +419,7 @@ function projectPublicPrivacy(
  * production origin. An entry that smuggles an origin in
  * (`microphone=(self)`) therefore parses to the single token
  * `microphone=(self)`, which matches no denied feature and is
- * rejected by `scripts/check-security-headers.mjs` rather than
+ * rejected by `script/checkSecurityHeaders.mjs` rather than
  * silently granting nothing.
  */
 export function parseGrantedPermissions(allow: string | undefined): readonly string[] {
@@ -440,7 +440,7 @@ export function parseGrantedPermissions(allow: string | undefined): readonly str
  *     content: it gets the manifest's `referrer_policy` (`no-referrer`
  *     today) plus whatever features the Tool declared. Those responses
  *     are Cloudflare Static Assets, so `public/_headers` has to carry
- *     the same grant — `scripts/check-security-headers.mjs` keeps the
+ *     the same grant — `script/checkSecurityHeaders.mjs` keeps the
  *     two in step.
  *   - the Tool SHELL path (`/tools/<slug>`, served by the SSR
  *     pipeline). It is a host document, so it keeps the host
@@ -490,7 +490,7 @@ function matchesPath(prefix: string, pathname: string): boolean {
  * A served Tool records the real path in `delivery.artifact_path`. A
  * Tool that is not served yet has no artefact, but it still owns a
  * canonical namespace — the one `public/_headers` and
- * `scripts/build-tools.mjs` use — so a declared grant resolves to the
+ * `script/build-tools.mjs` use — so a declared grant resolves to the
  * SAME answer before and after the Tool graduates. That stability is
  * what lets `mic-level`'s grant be reviewed and tested while the Tool
  * is still `host_disabled`.

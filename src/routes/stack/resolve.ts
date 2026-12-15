@@ -1,4 +1,4 @@
-import type { StackFactRef, StackFactRow, StackItem, StackSection, StackVersionRef } from './stack';
+import type { StackFactRef, StackFactRow, StackItem, StackSection, StackVersionRef } from './content';
 
 /**
  * Pure version-resolution for the `/stack` page (Issue #381).

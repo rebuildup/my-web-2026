@@ -36,7 +36,7 @@ metadata:
 
 既存の型・言語機能・解析器で不正な状態や依存を排除する。残る違反は実成果物に対する検査にする。正当なケースも通し、全拒否を品質向上と誤認しない。
 
-[scripts/challenge.mts](scripts/challenge.mts)は、隔離コピーへ既知の変更を加え、実検査の拒否／受理を確認する。使用条件とJSON形式は[ツール契約](references/challenge.md)を読む。プロセス異常を違反検出として数えない。ツールは任意プログラムの安全なsandboxではない。
+[script/challenge.mts](script/challenge.mts)は、隔離コピーへ既知の変更を加え、実検査の拒否／受理を確認する。使用条件とJSON形式は[ツール契約](references/challenge.md)を読む。プロセス異常を違反検出として数えない。ツールは任意プログラムの安全なsandboxではない。
 
 ## 完了と次の変更
 

@@ -7,7 +7,7 @@
   （`host_disabled` 0 件。列挙は `src/tools/manifest.json` から取得、
   15 件以外は範囲外）
 - host: 分岐 `896`、build 時 HEAD **`e1f3c858`**（base `origin/release-0-8-1`）
-- 測定環境: `pnpm run build` → `node scripts/sync-cf-build-output.mjs` →
+- 測定環境: `pnpm run build` → `node script/syncCfBuildOutput.mjs` →
   `pnpm exec vite preview --port 4401 --strictPort`
   （**port 4401**、`http://127.0.0.1:4401`）。Chromium はリポジトリ同梱の
   `@playwright/test` 1.63.0（bundled Chromium）。viewport は
@@ -66,7 +66,7 @@
 
 ## 3. Issue #896 クラスの host root `/assets/*` 404（実測一覧）
 
-`scripts/build-tools.mjs` の step 5 は `index.html` の root-absolute 参照だけを
+`script/build-tools.mjs` の step 5 は `index.html` の root-absolute 参照だけを
 書き換える。今回の 4 件は **JS チャンクが実行時に解決する URL** であり、
 書き換わりの対象外だった。4 件とも **同じバイト列が Tool 名前空間に実在する**。
 
@@ -151,7 +151,7 @@
 
 ```sh
 pnpm run build
-node scripts/sync-cf-build-output.mjs
+node script/syncCfBuildOutput.mjs
 pnpm exec vite preview --port 4401 --strictPort   # background
 node .tmp/measure-896.mjs                          # 15 tools × 2 viewports
 # 計測器の不備を直した対象だけを再実行した際は:

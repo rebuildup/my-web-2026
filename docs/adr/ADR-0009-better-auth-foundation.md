@@ -174,9 +174,9 @@ resolved from `CF-Connecting-IP` rather than the default
 `x-forwarded-for`, which is a proxy chain on Cloudflare and resolves to
 no IP at all for multi-hop callers. The audit, the response contract, and
 the memory-backed counter's limits are in
-[`docs/security/login-enumeration-rate-limit.md`](../security/login-enumeration-rate-limit.md);
+[`docs/security/boundary/login-enumeration-rate-limit.md`](../security/login-enumeration-rate-limit.md);
 the runtime assertions live in
-`test/integration/auth-login-hardening.test.ts`.
+`test/workerd/admin/authLoginHardening.test.ts`.
 
 ### 7. Bootstrap
 
@@ -212,7 +212,7 @@ production.
 ### 8. Configuration shape
 
 ```ts
-// src/cloudflare/auth/better-auth.ts
+// src/cloudflare/auth/instance.ts
 const auth = betterAuth({
   database: env.DB,
   secret: env.BETTER_AUTH_SECRET,
@@ -318,7 +318,7 @@ returns the new user and the client performs a separate sign-in
    and does not validate against `trustedOrigins` for cross-origin
    redirects. Operators who want strict cross-origin behaviour set
    `BETTER_AUTH_URL` per environment — documented in `wrangler.jsonc`'s
-   top-level comment and in `src/cloudflare/auth/better-auth.ts`'s
+   top-level comment and in `src/cloudflare/auth/instance.ts`'s
    header comment.
 
 ## Re-evaluation triggers

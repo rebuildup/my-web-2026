@@ -12,7 +12,7 @@
  *     `/about` snapshot (src/about/structured-data.ts).
  *   - `CreativeWork` — one published portfolio project, built from a
  *     `public + published` row (src/portfolio/structured-data.ts).
- *   - `BreadcrumbList` — owned by `src/editorial/nav/Breadcrumbs.tsx`.
+ *   - `BreadcrumbList` — owned by `src/editorial/navigation/Breadcrumbs.tsx`.
  *     It is declared here because the validator has to understand it,
  *     not because this module emits it.
  *

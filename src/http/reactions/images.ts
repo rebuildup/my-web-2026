@@ -1,4 +1,4 @@
-import { isPublicMediaKey } from '../../cloudflare/media-visibility';
+import { isPublicMediaKey } from '../../cloudflare/media/visibility';
 import { createAuditLogger } from '../../logging/logger';
 import {
 	ALLOWED_IMAGE_CONTENT_TYPES,
@@ -58,7 +58,7 @@ const imagesLogger = createAuditLogger('reactions.images');
  *
  * Declared once because it is written in two places — the R2 object
  * metadata at upload time and the response header at read time — and
- * the matrix in `scripts/_cache-policy.mjs` is checked against this
+ * the matrix in `script/_cache-policy.mjs` is checked against this
  * constant. Two literals that must agree are a drift risk; one
  * constant plus a test is a contract.
  */
@@ -206,7 +206,7 @@ export function assertImageUploadPolicy(input: {
 	 */
 	filename?: string | null;
 }): AllowedImageContentType {
-	if (input.filename != null && !isSafeUploadFilename(input.filename)) {
+	if ((input.filename !== null && input.filename !== undefined) && !isSafeUploadFilename(input.filename)) {
 		throw new ImagePolicyError(
 			'invalid_filename',
 			`filename must be a plain name of at most ${MAX_FILENAME_BYTES} bytes with no path separator, '..' or control character`,

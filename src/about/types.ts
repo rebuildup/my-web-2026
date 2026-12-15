@@ -16,12 +16,12 @@
  *     metrics as current value).
  *   - ADR-0008 obligation-oriented — `about` is its own obligation;
  *     it does not import from `home`, `routes`, `http`, or
- *     `cloudflare` (enforced by `scripts/check-architecture.mjs`).
+ *     `cloudflare` (enforced by `script/check-architecture.mjs`).
  */
 
-import type { PortfolioProject } from '../portfolio/schema';
-import type { CareerEntry } from './career';
-import type { SkillEntry } from './skills';
+import type { PortfolioProject } from '../portfolio/records/schema';
+import type { CareerEntry } from './facts/career';
+import type { SkillEntry } from './facts/skills';
 
 /**
  * Identity cluster — name, current handle, current role, and the

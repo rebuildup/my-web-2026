@@ -85,7 +85,7 @@ personal -> editorial (Issue #709 — the personal-document preview owner
                    composes display primitives only; it reads no
                    binding, no route and no peer obligation. This is the
                    one edge AGENTS.md §3 declares for it, so
-                   `scripts/check-architecture.mjs` enforces it as an
+                   `script/check-architecture.mjs` enforces it as an
                    ALLOWLIST: every other owner directory under `src/`
                    is forbidden, including one that does not exist yet)
 routes -> editorial (Issue #171 — GA4 mount in __root.tsx)
@@ -168,7 +168,7 @@ http/github-profile -> home/current (Issue #1205 / #1216 — the `/now`
   no peer import; the exception is file-scoped to
   `src/http/github-profile/` and target-scoped to those modules,
   enforced by `isGithubProfileRosterEdge` in
-  `scripts/check-architecture.mjs`. `home` at large stays forbidden)
+  `script/check-architecture.mjs`. `home` at large stays forbidden)
 http -> logging (Issue #467 — boundary diagnostics)
 http/reactions -> logging (Issue #467 — image-reference rejection record)
 portfolio -> logging (Issue #467 — server-function public error boundary)
@@ -204,7 +204,7 @@ home -> privacy (Issue #496 — `src/home/privacy-notice.tsx` renders the
   the public surface may render
   (`src/privacy/data-lifecycle.ts` +
   `src/home/privacy-notice.tsx`). It is a **leaf** obligation —
-  `leafOwners` in `scripts/check-architecture.mjs` enforces it — so the
+  `leafOwners` in `script/check-architecture.mjs` enforces it — so the
   registry can restate a retention number as prose without importing the
   module that owns the constant; `src/privacy/data-lifecycle.test.ts`
   cross-checks the prose against `ACTOR_COOKIE_MAX_AGE_SECONDS` and
@@ -223,13 +223,13 @@ home -> privacy (Issue #496 — `src/home/privacy-notice.tsx` renders the
   **leaf obligation** — no repository imports — so
   `home/`, `portfolio/`, `reactions/`, `admin/` and
   `routes/` can all obey one rule without depending
-  on each other. `scripts/check-architecture.mjs`
+  on each other. `script/check-architecture.mjs`
   enforces the leaf rule (every `*.test.*` /
   `*.spec.*` file under a leaf is exempt, so
   `src/i18n/fixtures.test.ts` can assert against
   the owner-owned grammars; implementation modules
   are not exempt). The rule is pinned by
-  `scripts/check-architecture.test.mjs`: until the
+  `script/check-architecture.test.mjs`: until the
   0.8.0 audit it was declared here but unreachable
   in the checker (the leaf test sat behind an early
   return that skipped every leaf owner), so a leaf
@@ -247,7 +247,7 @@ home -> privacy (Issue #496 — `src/home/privacy-notice.tsx` renders the
   heading fixture whose code points, guards and authored forms
   `src/i18n/glyphs.test.ts` (CI),
   `src/editorial/glyph-headings.stories.tsx` (preview) and
-  `scripts/capture-glyph-coverage.mjs` (measured artefact) all read.
+  `script/captureGlyphCoverage.mjs` (measured artefact) all read.
   Issue #700 adds the request-path half: `src/i18n/router-path.ts`
   owns **how a request path is READ** (percent-decode, then
   case-fold, then an exact-namespace-or-descendant match) and
@@ -255,12 +255,12 @@ home -> privacy (Issue #496 — `src/home/privacy-notice.tsx` renders the
   (`ADMIN_SURFACE_NAMESPACE`). It is URL text policy — the same family
   as the slug and display-text rules — and it is a leaf, so the HTTP
   boundary (`src/http/admin-path.ts`, Issue #654) and the editorial
-  analytics mount gate (`src/editorial/analytics/consent.ts`,
+  analytics mount gate (`src/editorial/measurement/consent.ts`,
   Issue #495) can obey ONE rule without depending on each other:
   `editorial` may not import `http` (AGENTS.md §3), so a rule both of
   them need cannot live in the HTTP boundary. The route tree stays the
   authority for WHICH routes exist;
-  `test/integration/analytics-admin-path-parity.test.ts` pins the
+  `test/workerd/analyticsAdminPathParity.test.ts` pins the
   published namespace against the router's own route tree.
 
 - `src/home/**` owns the canonical Home surface and its presentation decisions.
@@ -301,8 +301,8 @@ home -> privacy (Issue #496 — `src/home/privacy-notice.tsx` renders the
   narrower record. Its independent contract: the AGENTS.md §4
   "no value-listing of real secrets" invariant generalizes from
   operator tooling to every runtime stream, and
-  `scripts/check-log-redaction.mjs` is the gate that keeps
-  `console.*` out of every other `src/**` file. `scripts/**`
+  `script/checkLogRedaction.mjs` is the gate that keeps
+  `console.*` out of every other `src/**` file. `script/**`
   (operator tooling) does NOT import it: the Node scripts print
   status-only output by construction and must stay runnable without
   a Worker bundle, so the shared contract there is the marker-based
@@ -343,7 +343,7 @@ home -> privacy (Issue #496 — `src/home/privacy-notice.tsx` renders the
   provenance manifest (`sources/`), the bounded Kanata / hidutil
   parsers, the key-position geometry, the safe display model, and the
   page composition. It never fetches at request time; the snapshot is
-  updated out-of-band by `scripts/sync-keyboard-layout.mjs` (the
+  updated out-of-band by `script/syncKeyboardLayout.mjs` (the
   runbook is `docs/runbook/keyboard-layout-sync.md`). It is a peer to
   `home/` / `about/` / `portfolio/`, composes `editorial` primitives,
   and imports no other obligation, route, binding or HTTP boundary.
@@ -357,9 +357,9 @@ home -> privacy (Issue #496 — `src/home/privacy-notice.tsx` renders the
   (`AssetLicenseReview.tsx`). The **evidence status** is **derived**
   from evidence, never declared by a record, so an asset whose rights
   are unrecorded cannot present itself as cleared. It reads
-  `quality/asset-license-inventory.json`, composes `editorial`
+  `quality/assetLicenseInventory.json`, composes `editorial`
   primitives and touches no binding. The gate that runs it offline is
-  `scripts/check-asset-licenses.mjs` (`pnpm run assets:license:check`);
+  `script/checkAssetLicenses.mjs` (`pnpm run assets:license:check`);
   the verification report is
   `docs/verification/legal/asset-license-review.md` and its
   machine-generated run record is
@@ -372,7 +372,7 @@ home -> privacy (Issue #496 — `src/home/privacy-notice.tsx` renders the
   public surface MUST show that it is unreviewed. The gate is
   fail-visible, not fail-open: the state itself is not an error, but
   HIDING it is (`L022`, checked against the disclosure declared in
-  `quality/asset-license-publication-decision.json`). Rights records
+  `quality/assetLicensePublicationDecision.json`). Rights records
   are never fabricated to make a gate quiet.
   Byte-level licence evidence for a Tool's own checkout belongs to
   Issue #466 (`src/tools/artifact-inventory.ts`), so the two owners
@@ -381,7 +381,7 @@ home -> privacy (Issue #496 — `src/home/privacy-notice.tsx` renders the
   contract: the committed snapshot schema (`types.ts`), its reader-side
   structural validation and freshness evaluation (`snapshot.ts`), and the
   page that composes the excerpt (`DotfilesIntroductionPage.tsx`). The
-  snapshot is produced offline by `scripts/sync-project-introductions.mjs`
+  snapshot is produced offline by `script/syncProjectIntroductions.mjs`
   from an explicit three-endpoint public GitHub allowlist; the Worker never
   calls GitHub for this page and reads no binding. The current surface is
   `/projects/dotfiles`; the upstream README is the canonical detail and the
@@ -413,7 +413,7 @@ home -> privacy (Issue #496 — `src/home/privacy-notice.tsx` renders the
   portfolio model has no publication-date field, so none is claimed).
   Its adapters take narrow STRUCTURAL inputs, so the obligation
   imports no peer owner, no route, no binding and no boundary —
-  `allowedOwnerDependencies` in `scripts/check-architecture.mjs`
+  `allowedOwnerDependencies` in `script/check-architecture.mjs`
   registers it with an EMPTY allowlist. The timeline's display
   component lives in `src/routes/activity/Timeline.tsx` instead: a
   presentational surface must compose `editorial` primitives, and
@@ -444,7 +444,7 @@ annotated `(schema types only)`. They mean: the source owner may
 import from the target, but only via `import type { … } from
 "…/<schema>"` — never a value import. TypeScript's
 `verbatimModuleSyntax: true` erases those at build time, so the
-runtime obligation graph is unchanged. `scripts/check-architecture.mjs`
+runtime obligation graph is unchanged. `script/check-architecture.mjs`
 enforces this for every edge registered in `typeOnlyEdges`; adding a
 new edge requires an entry there AND in the dependency table above.
 The currently registered type-only edge is `home → http`.
@@ -538,9 +538,9 @@ credentials. The same anti-pattern includes (non-exhaustive):
   environment that holds a real production credential.
 
 The canonical replacement path is a dedicated comparison script
-(`scripts/rotate-better-auth-secret.mjs --verify-only`,
-`scripts/reconcile-prod-auth-secret.mjs --verify`,
-`scripts/check-cf-secrets.mjs`) that captures → compares → emits
+(`script/rotateBetterAuthSecret.mjs --verify-only`,
+`script/reconcileProdAuthSecret.mjs --verify`,
+`script/checkCfSecrets.mjs`) that captures → compares → emits
 status-only output. Agents MUST prefer these scripts over ad-hoc
 debugging shortcuts that print values.
 
@@ -584,7 +584,7 @@ Three deterministic entry points defined in `quality/profile.yaml`:
   `cf:config:drift:check` (Issue #480 — the production Worker
   surface, the development surface, the Workers Builds build / deploy
   commands and the static-asset `_headers` coverage are compared against
-  the recorded contract in `quality/cloudflare-config-drift.json`; one
+  the recorded contract in `quality/cloudflareConfigDrift.json`; one
   differing item is one red gate. Offline, credential-free, status-only —
   a `secret` binding is compared as a name and an unexpected text value is
   printed as `<redacted len=N>`; see
@@ -596,9 +596,9 @@ Three deterministic entry points defined in `quality/profile.yaml`:
   `tools:artifact:check` (Issue #466 — a Tool's declared license is
   checked against the license file in the pinned checkout and its
   dependency set against the reviewed record in
-  `quality/tool-artifact-inventory.json`; a shipped Tool whose evidence
+  `quality/toolArtifactInventory.json`; a shipped Tool whose evidence
   is missing or contradicts the record is an error, and
-  `scripts/build-tools.mjs` refuses to publish it) +
+  `script/build-tools.mjs` refuses to publish it) +
   `copy:i18n:check` + `publication:check` +
   `content:links:check` (Issue #434 — internal link 404 / unsafe
   target / missing image alt is an error; external timeouts are
@@ -614,18 +614,18 @@ Three deterministic entry points defined in `quality/profile.yaml`:
   `quality/profile.yaml#gates.fast.components`; add a step there,
   not only in the script. Issue #566 made that list executable:
   each `validate:*` npm script is one line
-  (`node scripts/run-quality-gates.mjs <gate>`) that runs the
+  (`node script/runQualityGates.mjs <gate>`) that runs the
   declared components in order, one command per line, and stops at
   the first failure with that failure's exit code. `pnpm run test`
-  likewise delegates to `scripts/run-script-tests.mjs`, which
-  discovers every `scripts/*.test.mjs` by convention — so adding a
+  likewise delegates to `script/runTests.mjs`, which
+  discovers every `script/*.test.mjs` by convention — so adding a
   gate or a script test never edits a shared one-line chain.)
 - `pnpm run validate:integration` — **release-candidate**
   verification (Issue #937). (`validate:fast` +
   `build:production` + per-route bundle budget
   (`bundle:budget:check`, Issue #482) + default/production Wrangler
   dry-runs + `lint:ci` (actionlint 1.7.12, downloaded by
-  `scripts/lint-ci.mjs`) + `build-storybook` + artifact attestation)
+  `script/lint-ci.mjs`) + `build-storybook` + artifact attestation)
 - `pnpm run validate:release` — pre-`main` verification.
   (`validate:integration` + `cf-typegen:check`)
 
@@ -638,7 +638,7 @@ Three deterministic entry points defined in `quality/profile.yaml`:
   docs:contamination:check` (a `validate:fast` component) scans every
   file `git ls-files` reports for the prohibited marker set. The set
   lives in ONE place —
-  `scripts/check-doc-contamination.mjs` (`CONTAMINATION_MARKERS` +
+  `script/checkDocContamination.mjs` (`CONTAMINATION_MARKERS` +
   `CONTAMINATION_PATTERNS`). **Never spell a marker literally in
   prose, docs or code** — this repository is itself scanned, and the
   script builds its own needles by concatenation for exactly that
@@ -678,11 +678,11 @@ Runbook: [`docs/runbook/install-script-audit.md`](docs/runbook/install-script-au
 
 One gate is deliberately **not** in the three entry points: the
 dependency advisory gate (Issue #470,
-[`quality/dependency-advisory-gate.json`](quality/dependency-advisory-gate.json),
+[`quality/dependencyAdvisoryGate.json`](quality/dependencyAdvisoryGate.json),
 `pnpm run dep-audit:check`). It needs the npm registry advisory
 endpoint, and `validate:fast` is offline and read-only by contract, so
 it runs as the `Dependency advisory audit` step of the `validate` job
-instead. The decision logic is in `scripts/check-dependency-advisories.mjs`,
+instead. The decision logic is in `script/checkDependencyAdvisories.mjs`,
 not in workflow YAML, and the same verdict is reproducible locally with
 `pnpm run dep-audit:check`; whether it should also join a local entry
 point is an open decision recorded in
@@ -715,7 +715,7 @@ Operator reference:
 A third gate is deliberately **not** in the three entry points, and is
 not a CI step either: the operator MFA confirmation audit (Issue #469,
 `pnpm run check:operator-mfa`). It reads one local JSON ledger
-(`quality/operator-mfa-ledger.json`) in which the operator records the
+(`quality/operatorMfaLedger.json`) in which the operator records the
 date they last verified 2FA / Passkey on the GitHub, Cloudflare,
 Infisical and registrar accounts, and classifies each service as
 `confirmed` / `unconfirmed` / `stale` / `missing` (ledger verdict
@@ -736,8 +736,8 @@ A fourth gate is deliberately **not** in the three entry points, but is
 a CI step: the public Japanese copy editorial approval gate (Issue
 #506, `pnpm run copy:approval:check`). It judges a **diff** — the
 Japanese text a pull request changed in a public copy surface
-(`quality/copy-editorial-surfaces.json`) — against the owner approval
-records in `quality/copy-editorial-approvals.json`, and it runs as the
+(`quality/editorialTextSurfaces.json`) — against the owner approval
+records in `quality/editorialTextApprovals.json`, and it runs as the
 `Copy editorial evidence (pending owner review is advisory)` step of the
 `validate` job on `pull_request` events. `validate:fast` is an offline,
 repository-state gate by contract, and a diff only exists against a base
@@ -827,7 +827,7 @@ hide validation logic inside workflow YAML. Coverage thresholds are
   comment, a decision record) points at it. The owner may not be
   simulated, and an approval record may never be fabricated.
 - Every closure the repository knows about is recorded in
-  `quality/issue-closure-ledger.json` and checked by
+  `quality/issueClosureLedger.json` and checked by
   `pnpm run issue:closure:check` (offline, part of `validate:fast`) and
   `pnpm run issue:closure:audit` (network, CI step). The canonical
   procedure is [`docs/runbook/issue-lifecycle.md`](docs/runbook/issue-lifecycle.md).
@@ -898,7 +898,7 @@ it is provenance and drift evidence, not permission to sync
 mechanically. Vendored skills keep the upstream support files they
 ship: design skills keep `references/`, and `cf-cli`,
 `workers-best-practices`, `diagnosing-bugs`, `tdd`, and
-`security-audit` keep `references/` / `scripts/` / schema files.
+`security-audit` keep `references/` / `script/` / schema files.
 Upstreams:
 
 - `rebuildup/project-init` (aude-skills) — delivery / quality / runtime /
@@ -907,7 +907,7 @@ Upstreams:
   `correctness-assurance` remain at **v0.9.0** (`bb017a7`) because the
   v0.14.1 text adds references to siblings this repository does not
   vendor (`github-delivery/references/*`, `quality-gate/references/
-  gate-honesty.md`, `scripts/delivery-status/`), and deliberately pinned
+  gate-honesty.md`, `script/delivery-status/`), and deliberately pinned
   or forked variants keep their older `0.1.1` / PR-head provenance (see
   the fork table).
 - `rebuildup/design-skills` — design skills, pinned to **v0.7.1**
@@ -936,13 +936,13 @@ canonical link:
 
 | Skill | Why it is forked |
 | --- | --- |
-| `github-delivery` | Owns the **all-merges-need-explicit-authorization** rule (§6) and the `Release PR merge human gate (canonical rule)` heading. `docs/release.md` and `docs/runbook/sbom.md` anchor to that heading — upstream deleted it, and `scripts/check-content-links.mjs` excludes `skills/**`, so a broken anchor would not be caught. Upstream also grants *autonomous ticket-PR landing*, which would widen agent merge authority, and routes planning through Linear rather than the GitHub Projects SoT that §7 declares. **Issue #741 adds a third local divergence**: the Done criteria and the bulk-landing clause now require per-issue acceptance-criteria **evidence** before an Issue is closed (`docs/runbook/issue-lifecycle.md`). The 2026-10-31 sweep happened because the pre-amendment skill made "landed on the release trunk → close the Issue" a step with no evidence step, so a blanket sync would restore the rule that caused the incident. |
+| `github-delivery` | Owns the **all-merges-need-explicit-authorization** rule (§6) and the `Release PR merge human gate (canonical rule)` heading. `docs/release.md` and `docs/runbook/sbom.md` anchor to that heading — upstream deleted it, and `script/checkContentLinks.mjs` excludes `skills/**`, so a broken anchor would not be caught. Upstream also grants *autonomous ticket-PR landing*, which would widen agent merge authority, and routes planning through Linear rather than the GitHub Projects SoT that §7 declares. **Issue #741 adds a third local divergence**: the Done criteria and the bulk-landing clause now require per-issue acceptance-criteria **evidence** before an Issue is closed (`docs/runbook/issue-lifecycle.md`). The 2026-10-31 sweep happened because the pre-amendment skill made "landed on the release trunk → close the Issue" a step with no evidence step, so a blanket sync would restore the rule that caused the incident. |
 | `worktree-workflow` | Pinned to this repo's `.config/wt.toml` (Issue #284); upstream's additions assume a Rust/Cargo build this repository does not have. |
 | `engineering-decisions` | Encodes the same 6-level precedence list as §8 (the wording differs); upstream's 9-level variant introduces Constitution / Operating Model / Practice concepts this repository does not have, so §8 would have to change in the same commit. |
 | `quality-gate` | The local file is upstream project-init 0.1.1 **minus** `## 7.1 Delivery-estimation integration` and **plus** four local-only sections that exist in no upstream release or branch tip: `## 17. Dependency / static-analysis goals`, `## 18. UI information architecture gate`, `## 19. Rendered UI verification`, `## 20. Build / container / deliverable verification`. Those local sections are the rules this repository's own `quality/profile.yaml` fast gate implements (`knip:check` ↔ §17, rendered-UI verification ↔ §19, build / deliverable verification ↔ §20), so a blanket sync would delete live local gates and re-add a section this repository does not use. **Owner decision: OPEN** — keep the local variant, or re-sync to upstream. |
 | `parallel-orchestration`, `policy-evaluation` | Content sync deferred to a later release — see Issue #647. |
 | `agent-recovery`, `onboarding`, `sandbox-runtime` | Pinned to project-init `0.1.1`. Re-verified against `v0.14.1` (2026-11-27): the conflicts still stand — `agent-recovery` / `onboarding` grant autonomous Ready-ticket landing and Issue close during recovery, `sandbox-runtime` is written against project-init `constitution/` / upstream ADR-0020 vocabulary this repository does not have. Re-sync requires a local adaptation pass, not a blanket copy. |
-| `agent-delivery-estimation`, `correctness-assurance` | Held at project-init `v0.9.0`. The `v0.14.1` text is otherwise adoptable, but it adds references to siblings this repository does not vendor (`github-delivery/references/adaptive-release-batching.md`, `quality-gate/references/gate-honesty.md`) and to project-init's own `scripts/delivery-status/`; vendoring it verbatim would ship dangling pointers. Unblock together with the `github-delivery` / `quality-gate` fork decisions. |
+| `agent-delivery-estimation`, `correctness-assurance` | Held at project-init `v0.9.0`. The `v0.14.1` text is otherwise adoptable, but it adds references to siblings this repository does not vendor (`github-delivery/references/adaptive-release-batching.md`, `quality-gate/references/gate-honesty.md`) and to project-init's own `script/delivery-status/`; vendoring it verbatim would ship dangling pointers. Unblock together with the `github-delivery` / `quality-gate` fork decisions. |
 | `form-design`, `motion-system` | Edited in this repository to stop cross-referencing upstream's `interaction-state`: `form-design` drops the single line that points at it, `motion-system` drops its whole `### Interaction-state boundary` section. Re-verified at design-skills `v0.7.1` (2026-11-27, Issue #1275): the divergence is unchanged — upstream still ships those references and the local files drop exactly them. |
 | `interaction-states` | The local file is upstream design-skills' `interaction-states` **as it existed before upstream deleted it** in `6c2acf5` (2026-09-17, "remove duplicate interaction-states skill"); it was imported verbatim (commit `2a7460a6`) and is byte-identical to that revision. It is **not** a rename of upstream's current `interaction-state` — that is a different, later, "experimental" state-graph document (344 lines), while the local file is the 234-line component-state document (hover / focus / pressed / selected / disabled semantics) that `skills/touch-interface/SKILL.md:24`, `skills/dark-mode-design/SKILL.md:158` and `skills/keyboard-interface/SKILL.md:91,179` still point at. Copying upstream's current `interaction-state` over it would silently replace a different scope under the same name. **Owner decision: OPEN** — keep the deleted upstream variant, or re-import upstream's current `interaction-state` and re-point those references. |
 | `herdr-runtime` | Upstream has since merged PR #135 and renamed `project-init` → `aude-skills` (verified at `v0.14.1`), but the local file still diverges: it keeps the `## Local adaptation (my-web-2026)` section (canonical state = GitHub Issue / PR / branch, authority = §6 / §8, native-subagent default, no silent provider fallback) and replaces upstream's `../../organization/execution-placement.md` link with an inline rule, because the `organization/` tree is not vendored here. Re-sync requires re-applying the local adaptation, not a blanket copy. |

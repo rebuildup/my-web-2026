@@ -1,6 +1,6 @@
 import { SELF, env } from 'cloudflare:test';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { parseVersionedSecrets } from '../../cloudflare/auth/better-auth';
+import { parseVersionedSecrets } from '../../cloudflare/auth/instance';
 
 /**
  * Contract tests for the OAuth / OIDC callback surface the external
@@ -9,7 +9,7 @@ import { parseVersionedSecrets } from '../../cloudflare/auth/better-auth';
  * What is actually deployed
  * -------------------------
  *
- * `src/cloudflare/auth/better-auth.ts` configures Better Auth with the
+ * `src/cloudflare/auth/instance.ts` configures Better Auth with the
  * `admin()` and `apiKey()` plugins and **no** social provider. The
  * OAuth machinery therefore ships in its *unconfigured* form: the
  * `/callback/:id` endpoint and the `/sign-in/social` entry point are
@@ -105,7 +105,7 @@ interface SeededState {
  * `BETTER_AUTH_SECRETS` binding.
  *
  * Reusing the parser the Worker itself uses
- * (`src/cloudflare/auth/better-auth.ts#parseVersionedSecrets`) keeps the
+ * (`src/cloudflare/auth/instance.ts#parseVersionedSecrets`) keeps the
  * test from hard-coding a second copy of the "first entry wins"
  * rotation rule documented in ADR-0015 §11.2.
  */
@@ -152,7 +152,7 @@ async function signedStateCookie(state: string): Promise<string> {
  * callback cases below fail with `state_mismatch` — that is the signal
  * to update this fixture, not a regression in this Worker.
  */
-function stateVerificationIdentifier(state: string): string {
+function stateVerificationId(state: string): string {
 	return `auth-state:${state}`;
 }
 
@@ -170,7 +170,7 @@ async function seedState(seed: SeededState): Promise<void> {
 	)
 		.bind(
 			`verif-${seed.state}`,
-			stateVerificationIdentifier(seed.state),
+			stateVerificationId(seed.state),
 			JSON.stringify({
 				callbackURL: seed.callbackURL,
 				codeVerifier: 'fixture-code-verifier-not-a-real-pkce-secret',
@@ -234,7 +234,7 @@ async function fetchCallback(path: string, options: CallbackOptions = {}): Promi
  * every request in this file would share the localhost fallback bucket
  * and the suite would trip the throttle instead of exercising the
  * guards it is about. The throttle itself is asserted deliberately in
- * `test/integration/auth-login-hardening.test.ts`.
+ * `test/workerd/authLoginHardening.test.ts`.
  */
 let signInIpCounter = 0;
 

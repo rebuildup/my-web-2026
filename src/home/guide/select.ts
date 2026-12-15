@@ -16,7 +16,7 @@
  * because a typo must not silently pin a page forever.
  */
 
-import { isValidIsoDate } from '../current/derive';
+import { isValidIsoDate } from '../current/state/derive';
 import type { GuideEntry } from './ledger';
 
 /** The published shape of one guide row. */

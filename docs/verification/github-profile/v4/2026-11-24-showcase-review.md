@@ -10,9 +10,9 @@ Scope: rebuildup/rebuildup#8 レビュー指摘への対応。v3 の 3×3 クリ
 - `public/github-profile/showcase.webp` — animated WebP
   **480×680・108 フレーム・6fps・18 秒ループ・2,931,882 bytes**
 - 生成: `pnpm profile:showcase:build`
-  （`scripts/build-github-profile-showcase.mjs` +
-  `src/http/github-profile/showcase.json` レイアウト +
-  `src/http/github-profile/clips.json` 出典マニフェスト）
+  （`script/buildGithubProfileShowcase.mjs` +
+  `src/http/github-profile/assets/showcase.json` レイアウト +
+  `src/http/github-profile/assets/clips.json` 出典マニフェスト）
 - 出典: 公開 portfolio スナップショットの `published + public`
   レコードのみ。YouTube 区間は `yt-dlp --download-sections`、
   エスケープ済み URL（`\_` 等）は正規化してから ID 抽出。
@@ -62,5 +62,5 @@ Scope: rebuildup/rebuildup#8 レビュー指摘への対応。v3 の 3×3 クリ
   CI バージョン契約を満たす）。`profile:clips:build` を削除し
   `profile:showcase:build` を追加。
 - `public/github-profile/clips/*.webp`（9 点・約 2.3MB）と
-  `scripts/build-github-profile-clips.mjs` はグリッド不採用に伴い削除。
+  `script/build-github-profile-clips.mjs` はグリッド不採用に伴い削除。
   `clips.json` は showcase の出典マニフェストとして継続使用。

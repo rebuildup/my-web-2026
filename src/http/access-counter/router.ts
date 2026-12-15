@@ -3,7 +3,7 @@ import type { ApiKeyContext } from '../api-keys/middleware';
 import { requireApiKey, requireResourceAction } from '../api-keys/middleware';
 import { rateLimitRead, rateLimitWrite } from '../middleware/rate-limit';
 import { jsonBody, methodNotAllowed, parsePathInput, rejection } from '../validation';
-import { getCount, recordHit } from './counter';
+import { getCount, recordHit } from './count';
 import { dedupeCache, isBot, isPrefetch } from './filter';
 import type { HitInputValue } from './schema';
 import { parseHitBody, validateCounterKey } from './schema';

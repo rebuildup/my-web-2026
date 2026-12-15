@@ -70,7 +70,7 @@ export async function acceptInvitationImpl(
 	// production-readonly guard to miss.
 	const { assertAdminWriteAllowed } = await import('../read-only');
 	await assertAdminWriteAllowed(env, 'admin:invitations:accept');
-	const { auth } = await import('../../cloudflare/auth/better-auth');
+	const { auth } = await import('../../cloudflare/auth/instance');
 	const tokenHash = await sha256Hex(data.token);
 	const now = Date.now();
 

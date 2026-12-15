@@ -35,7 +35,7 @@ commit している（PNG は WebP の約2倍サイズで、証拠としての�
 media row が無い project、R2 custom domain が未設定で `composeMediaUrl` が
 `null` を返す project、alt text の無い media row — いずれも同じ fallback に落ち、
 `og:image` に出るのは `https://rebuildup.dev/og/default-card.png`（1200×630、
-`scripts/generate-og-fallback-card.mjs` が SVG から決定論的に生成、`--check` で
+`script/generateOgFallbackCard.mjs` が SVG から決定論的に生成、`--check` で
 drift 検出）になる。**出力された URL そのもの**が `content` / `fallback` の証拠に
 なるため、劣化はレポート上の 1 行として可視化される。「タグが無いから良い」
 という推測を残す必要がない。
@@ -44,10 +44,10 @@ drift 検出）になる。**出力された URL そのもの**が `content` / `
 
 | | CI ゲート | live チェック / レポート |
 | --- | --- | --- |
-| 入口 | `test/integration/ogp-card.test.ts` | `scripts/check-ogp-card.mjs --live <baseUrl>` |
-| 宣言の網羅性 | `scripts/check-ogp-card.mjs`（coverage mode、`validate:fast` 入り） | 同左 |
+| 入口 | `test/workerd/markup/ogp-card.test.ts` | `script/checkOgpCard.mjs --live <baseUrl>` |
+| 宣言の網羅性 | `script/checkOgpCard.mjs`（coverage mode、`validate:fast` 入り） | 同左 |
 | データ取得 | `SELF.fetch`（local worker / workerd test pool） | 実サーバーへの HTTP GET |
-| ポリシー | `scripts/ogp-card-contract.mjs` | 同左（1 engine, 2 front-ends） |
+| ポリシー | `script/ogpCardContract.mjs` | 同左（1 engine, 2 front-ends） |
 
 engine は宣言そのものを持ち込まない。`contract.json` は Worker 側は
 `src/editorial/social-card/contract.ts` が JSON module として読み、Node 側は
@@ -77,10 +77,10 @@ Chromium が必要（`pnpm run e2e:install`）。
 pnpm run ogp:card:check
 
 # 2. 実 SSR HTML に対するゲート（workerd test pool）
-pnpm exec vitest run test/integration/ogp-card.test.ts
+pnpm exec vitest run test/workerd/markup/ogp-card.test.ts
 
 # 3. engine と coverage の unit test（node --test）
-node --test scripts/check-ogp-card.test.mjs
+node --test script/checkOgpCard.test.mjs
 
 # 4. このディレクトリのレポート画像と、その元になる HTML
 pnpm run verify:ogp-card-screenshot
@@ -107,7 +107,7 @@ CI で証明されている。
 
 `content` 側の分岐は、composer の unit test（`card.test.ts`、両分岐と
 negative control つき）と、本番 shaped の media URL を固定している既存の
-`e2e/prod-portfolio.spec.ts` が担保する。local dev で content 分岐を見たい場合は
+`tests/e2e/portfolio/prod.spec.ts` が担保する。local dev で content 分岐を見たい場合は
 `MEDIA_PUBLIC_BASE_URL` を設定した状態で
 `pnpm run ogp:card:check -- --live http://localhost:5173` を実行する。
 
@@ -126,8 +126,8 @@ negative control つき）と、本番 shaped の media URL を固定してい�
 - `ogp-preview.webp` — Issue が要求する
   `docs/verification/seo/ogp-preview.png` の `.webp` 版（width 1200, quality 68）。
   中間 PNG はディスクに書かず、メモリ上の Buffer を `sharp` で WebP に
-  再エンコードしている（`scripts/make-ogp-card-verification-report.mjs`）。
-- レポートの各行は `test/integration/fixtures/ogp-card-snapshot.json` から読む。
+  再エンコードしている（`script/makeOgpCardVerificationReport.mjs`）。
+- レポートの各行は `test/workerd/fixtures/ogpCardSnapshot.json` から読む。
   同ファイルは integration suite が実 SSR HTML と `toEqual` で照合している
   ため、画像は CI が検証していない document を描写し得ない。
 - リモート media URL は `<img>` として埋め込まず、URL をそのまま表示する

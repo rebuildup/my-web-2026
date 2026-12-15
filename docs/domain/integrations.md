@@ -14,7 +14,7 @@ integration は「外部サービス名が登場すること」ではなく、my
 
 | ID | Service | Current status | Current owner | Promotion condition | Evidence / note |
 | --- | --- | --- | --- | --- | --- |
-| github | GitHub API / events | **not integrated** | none | activity 等が API / webhook / auth / rate limit を継続的に所有し、複数 consumer で identity が一致したとき | Source repository への link は存在するが API integration ではない。未結線の参照アダプタ（`src/external-api/github.ts`, Issue #499）は信頼性契約の検証対象であり、runtime の外部通信は 0 件。integration ではない |
+| github | GitHub API / events | **not integrated** | none | activity 等が API / webhook / auth / rate limit を継続的に所有し、複数 consumer で identity が一致したとき | Source repository への link は存在するが API integration ではない。未結線の参照アダプタ（`src/external-api/read/github.ts`, Issue #499）は信頼性契約の検証対象であり、runtime の外部通信は 0 件。integration ではない |
 | notion | Notion API | **uncommitted** | none | 実際の capability が Notion data を source of truth として読む必要が生じたとき | scaffold 上の候補のみ。current code evidence なし |
 | discord | Discord API | **uncommitted** | none | webhook / OAuth / bot event を capability が実際に必要としたとき | current code evidence なし |
 | stripe | Stripe API | **uncommitted** | none | billing / checkout obligation が current product scope に入り、price / payment lifecycle を所有するとき | old commission surface があっても Stripe 採用の evidence にはならない |
@@ -22,13 +22,13 @@ integration は「外部サービス名が登場すること」ではなく、my
 ## Scope / retention ledger (Issue #464)
 
 候補ごとに「何を保持してよいか・どれくらい持てばよいか・誰が失効させるか」は
-[`docs/security/integration-token-scope.md`](../security/integration-token-scope.md)、
-その宣言は [`quality/integration-scope.json`](../quality/integration-scope.json) にあり、
+[`docs/security/integrations-token-scope.md`](../security/integrations-token-scope.md)、
+その宣言は [`quality/tooling//integrationsScope.json`](../quality/tooling//integrationsScope.json) にあり、
 `pnpm run integration:scope:check` が 3 層（構造 / `docs/domain/integrations.md` との
 整合 / adapter を実行した測定）で照合する。
 
 上の Current state 表が **候補 roster の SoT** である。ここに無い service を
-`quality/integration-scope.json` に追加するのは drift として gate が落とす。逆に、
+`quality/tooling//integrationsScope.json` に追加するのは drift として gate が落とす。逆に、
 表に候補を追加する場合は scope review を同時に書かなければならない。
 
 Stripe は `review: "deferred"` である。billing が product scope に入るまで review
@@ -38,7 +38,7 @@ Stripe は `review: "deferred"` である。billing が product scope に入る�
 `/integrations/*` は `src/server.ts` が dispatch するが handler は未 mount で、
 完全な consent 済み grant でも `404` を返す
 （`src/http/integrations/boundary.test.ts` が固定）。token の取得と接続の公開には
-owner の allowlist entry（`quality/integration-scope.json#allowlist.entries`）が
+owner の allowlist entry（`quality/tooling//integrationsScope.json#allowlist.entries`）が
 必要で、現時点では空である。
 
 ### Unwired reference adapters are not integrations

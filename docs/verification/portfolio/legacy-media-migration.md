@@ -1,9 +1,9 @@
 # 旧サイト メディア移行の検証記録 (Issue #850)
 
-> `scripts/migrate-legacy-media.mjs` が旧 SQLite の `media` BLOB を R2 へ
+> `script/migrateLegacyMedia.mjs` が旧 SQLite の `media` BLOB を R2 へ
 > 移し `portfolio_media` 行を生成する行為の、実測値に基づく検証記録。
 > 検証画像: `docs/verification/portfolio/legacy-media-migration.webp`。
-> 手順そのもの: [`docs/runbook/legacy-media-migration.md`](../../runbook/legacy-media-migration.md)。
+> 手順そのもの: [`docs/runbook/maintenance/legacy-media-migration.md`](../../runbook/legacy-media-migration.md)。
 
 **この記録が扱う範囲は local 環境だけである。** production の D1 / R2 への
 書き込みは行っていない（§6）。
@@ -108,7 +108,7 @@ draft のまま公開面に出ることはない**。これは「移行が公開
 ## 6. production への書き込みが無いこと
 
 ```text
-$ node scripts/migrate-legacy-media.mjs --apply --target=production
+$ node script/migrateLegacyMedia.mjs --apply --target=production
 [legacy-media] refusing a production apply: --execute is required. …
 exit=2
 ```
@@ -120,7 +120,7 @@ production の apply は `--execute` が無ければ**書き込み前に**拒否
 
 ## 7. 単体テスト
 
-`scripts/migrate-legacy-media.test.mjs`（42 tests / 12 suites, `node --test`）
+`script/migrateLegacyMedia.test.mjs`（42 tests / 12 suites, `node --test`）
 が次を固定する。
 
 - 既定が dry run であること、`--apply` / `--execute` が別々の明示であること
@@ -137,7 +137,7 @@ production の apply は `--execute` が無ければ**書き込み前に**拒否
   `alt_unavailable` / `project_unattributable` / `key_not_publishable`）
 - 配信可能 type のリストが Worker の media route と一致していること
   （router のソースを読んで比較する parity テスト。ずれると失敗する）
-- 公開 prefix の SoT（`src/cloudflare/media-visibility.ts`）をスクリプトが
+- 公開 prefix の SoT（`src/cloudflare/media/media-visibility.ts`）をスクリプトが
   そのまま使い、`portfolio/` が公開 prefix でなくなった時に書かなくなること
 - SQL の escape と、cover リセット → upsert の順序
 - レポートがバイト・row 本文・key を含まないこと
@@ -161,7 +161,7 @@ production の apply は `--execute` が無ければ**書き込み前に**拒否
 未実行の理由は 3 つあり、どれも agent の権限では解消できない。
 
 1. `CLOUDFLARE_R2_API_TOKEN` と `CLOUDFLARE_ACCOUNT_ID` が Infisical の
-   `dev` / `prod` のどちらにも無い。`scripts/_r2.mjs` は production の
+   `dev` / `prod` のどちらにも無い。`script/_r2.mjs` は production の
    mutation にこの 2 つを必須とし、無ければ書き込み前に throw する。
 2. 本文移行が production に適用されていない（project 行 3 件）。メディア移行は
    project 行を FK で要求するため、本文移行が先に必要（runbook §4.2）。

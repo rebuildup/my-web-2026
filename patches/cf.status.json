@@ -1,0 +1,7 @@
+{
+	"artifact": "cf@1.0.0-beta.12.patch",
+	"status": "active",
+	"decision": "keep",
+	"reason": "pnpm patchedDependencies entry for the cf package; required for reproducible installs until the upstream fix lands. Referenced by package.json#pnpm.patchedDependencies and pnpm-workspace.yaml#patchedDependencies.",
+	"decided_at": "2026-12-10"
+}

@@ -1,4 +1,4 @@
-import type { StackFactRow } from './stack';
+import type { StackFactRow } from './content';
 
 /**
  * `biome.json` → the settings rows the `/stack` Biome section

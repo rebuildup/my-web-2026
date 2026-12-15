@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { css } from '../../../styled-system/css';
-import { Container } from '../../editorial/primitives/Container';
-import { SectionHeading } from '../../editorial/primitives/SectionHeading';
-import { CAREER_TIMELINE, selectPublishableCareerEntries } from '../career';
+import { Container } from '../../editorial/primitives/layout/Container';
+import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading';
+import { CAREER_TIMELINE, selectPublishableCareerEntries } from '../facts/career';
 import { CareerTimeline } from './CareerTimeline';
 
 /**
@@ -26,7 +26,7 @@ import { CareerTimeline } from './CareerTimeline';
  *
  * No route, no binding, no peer obligation — `Container` and
  * `SectionHeading` are the shipped editorial primitives, so
- * `scripts/check-storybook-ownership.mjs` treats this story as a
+ * `script/checkStorybookOwnership.mjs` treats this story as a
  * standalone surface.
  */
 

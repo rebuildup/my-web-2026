@@ -81,7 +81,7 @@ Website · Booth · X dev · X design          ← 最小リンク行
 
 ## 4. 作品選定
 
-`src/http/github-profile/works.json` が正本。選定基準:
+`src/http/github-profile/works/works.json` が正本。選定基準:
 
 - 公開 portfolio（published + public）に実在し、isCover の
   ラスタメディアを持つこと
@@ -107,7 +107,7 @@ deprecated のため選定を共有しない。
 - 掲載作品と portfolio 公開状態の整合は `works.test.ts` が
   fail-closed で検証する。
 - Camo のキャッシュ特性・実画面検証はリリース後に
-  `docs/runbook/github-profile-card.md` の手順で実測する。
+  `docs/runbook/upstream/github-profile-card.md` の手順で実測する。
 
 ## 7. v2 再設計（Issue #1204 / #1205 / rebuildup/rebuildup#8）
 
@@ -657,7 +657,7 @@ desktop/mobile の全組合せで M1–M7 MET、ブロッカー 0。
 
 ### 実装結果（2026-11-25）
 
-- `src/http/github-profile/bands.ts` を新設。承認済み
+- `src/http/github-profile/bands/index.ts` を新設。承認済み
   `proto-gen6-approved.mjs` のレイアウト・座標・エンコーディングを
   実データへ移植: `composeProfileCardModel` + `NowStats`
   （streak/top-langs/stats）+ `PROJECT_ROSTER` +
@@ -743,7 +743,7 @@ agy 独立デザインレビュー（design-review-v9〜v13、証跡
 - **アイコンの文字代用・自作パス禁止**: 自作炎・`r` イニシャル・
   `ROSTER_GLYPH` を全廃。全アイコンは `public/github-profile/skills/`
   の Simple Icons / skill-icons 系 SVG（正規化 256 viewBox）を
-  `scripts/build-github-profile-stack-icons.mjs` でキュレート・
+  `script/buildGithubProfileStackIcons.mjs` でキュレート・
   インライン化（`stack-icons.ts`、31 アイコン）。炎は Lucide `flame`。
 - **Discord ステータスの模式的再現**: 「Discord」文字+色丸を廃止し、
   アバター右下のリング付きステータスドット（Discord UI 準拠:
@@ -1009,9 +1009,9 @@ v0.14.0 公開版へのユーザーレビューを受け、§21/§22 の一部�
 ### 23.2 GitHub 統計の集計範囲拡張
 
 現行は**個人所有リポジトリ中心**の集計。監査対象:
-`src/vendor/github-readme-stats-fast/{cards,fetchers}/{stats,
+`vendor/github-readme-stats-fast/{cards,fetchers}/{stats,
 top-languages,streak-fetcher}.ts`、`calculateRank.ts`、
-`scripts/sync-github-activity.mjs` と関連 API/データ契約。
+`script/syncGithubActivity.mjs` と関連 API/データ契約。
 
 - 所属 Organization・参加プロジェクト・外部コントリビュート先を
   **動的発見**（org 名固定列挙に頼らない）し、少なくとも公開

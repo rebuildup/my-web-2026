@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
  * (good / bad / expired / consumed → user created / session set)
  * is covered by `accept-flow.test.ts` in this directory.
  *
- * Schema setup: `test/setup/better-auth-schema.ts` (registered via
+ * Schema setup: `test/setup/betterAuthSchema.ts` (registered via
  * `setupFiles` in `vitest.config.ts`) applies the canonical schema
  * once per test file. Better Auth eagerly validates its schema at
  * module load and caches the verdict; resetting the schema between

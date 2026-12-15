@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { auth } from '../../cloudflare/auth/better-auth';
+import { auth } from '../../cloudflare/auth/instance';
 import { redirectTargetGuard } from '../security/redirect-guard';
 
 /**
@@ -28,7 +28,7 @@ export const authRouter = new Hono<{ Bindings: Env }>();
  * Better Auth already validates `callbackURL` / `redirectTo` /
  * `errorCallbackURL` / `newUserCallbackURL` against `trustedOrigins`,
  * but that list is derived from the `BETTER_AUTH_URL` binding
- * (`src/cloudflare/auth/better-auth.ts`). If that binding is absent —
+ * (`src/cloudflare/auth/instance.ts`). If that binding is absent —
  * a mis-provisioned deploy, or any environment that forgets to set it
  * — the effective trust decision stops being project-owned. The guard
  * below reads the same binding, resolves the request's redirect

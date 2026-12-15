@@ -4,9 +4,9 @@ import { z } from 'zod';
 import { css } from '../../styled-system/css';
 import { getCurrentSession } from '../admin/public';
 import { ErrorSummary, TextField } from '../editorial/forms';
-import { Container } from '../editorial/primitives/Container';
-import { SectionHeading } from '../editorial/primitives/SectionHeading';
-import { buttonAccent, spaceSection } from '../editorial/primitives/shared-styles';
+import { Container } from '../editorial/primitives/layout/Container';
+import { SectionHeading } from '../editorial/primitives/blocks/SectionHeading';
+import { buttonAccent, spaceSection } from '../editorial/primitives/styles/shared';
 import { classifyRedirectTarget } from '../http/security/redirect';
 
 /**

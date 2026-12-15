@@ -28,9 +28,9 @@ import type { GetCountOutput } from '../../http/access-counter/schema';
  * than filtering also means the local number does not silently become
  * "0" when the development key is unknown to the production database.
  *
- * The query mirrors `getCount` in `src/http/access-counter/counter.ts`
+ * The query mirrors `getCount` in `src/http/access-counter/count.ts`
  * (the boundary owns the per-principal variant). The two must not
- * drift: `test/integration/dev-data-source.test.ts` asserts that this
+ * drift: `test/workerd/devDataSource.test.ts` asserts that this
  * aggregate equals the boundary's aggregate over the same rows.
  */
 export async function readProductionCounter(db: D1Database, key: string): Promise<GetCountOutput> {

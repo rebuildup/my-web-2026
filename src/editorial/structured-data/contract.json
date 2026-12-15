@@ -44,7 +44,7 @@
 			"status": "not-implemented",
 			"expectedTypes": [],
 			"samplePath": null,
-			"note": "Home は breadcrumb leaf が意図的に suppress されるため JSON-LD を 1 件も emit しない（src/editorial/nav/Breadcrumbs.test.ts が `/` の suppression を検証）。Person / WebSite の emit は別 ticket。home loader は reactions D1 table を要求し、本 suite はその migration を bootstrap しないため sample もしない。"
+			"note": "Home は breadcrumb leaf が意図的に suppress されるため JSON-LD を 1 件も emit しない（src/editorial/navigation/Breadcrumbs.test.ts が `/` の suppression を検証）。Person / WebSite の emit は別 ticket。home loader は reactions D1 table を要求し、本 suite はその migration を bootstrap しないため sample もしない。"
 		},
 		{
 			"path": "/about",

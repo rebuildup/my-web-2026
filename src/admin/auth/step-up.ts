@@ -276,7 +276,7 @@ export async function confirmStepUpImpl(
 		// a module-level import would put the Better Auth server stack into
 		// the browser bundle of every client that reaches this file (the
 		// admin step-up panel is a client component).
-		const { auth } = await import('../../cloudflare/auth/better-auth');
+		const { auth } = await import('../../cloudflare/auth/instance');
 		await auth.api.verifyPassword({ headers, body: { password: data.password } });
 	} catch (error) {
 		if (isInvalidPassword(error)) {

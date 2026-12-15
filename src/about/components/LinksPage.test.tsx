@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { ABOUT_LINKS, ABOUT_LINK_GROUPS } from '../links';
+import { ABOUT_LINKS, ABOUT_LINK_GROUPS } from '../facts/links';
 import { LinksPage } from './LinksPage';
 
 /**

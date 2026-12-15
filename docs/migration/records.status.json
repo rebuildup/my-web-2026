@@ -1,0 +1,6 @@
+{
+	"status": "archived",
+	"decision": "keep",
+	"reason": "Completed migration records (portfolio 2025→2026, Notion CMS audit, phase-3-plus cutover evidence). Retained as durable migration history; no live code depends on these files.",
+	"decided_at": "2026-12-10"
+}

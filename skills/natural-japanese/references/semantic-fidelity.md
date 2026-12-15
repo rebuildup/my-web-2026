@@ -84,7 +84,7 @@ AI的な比喩や擬人化は、具体的な動作へ言い換えられる場合
 既存文をリライトした場合、可能なら前後比較を実行する。`SKILL_DIR` は、この Skill の `SKILL.md` が置かれたディレクトリの絶対パスとして解決する。
 
 ```bash
-python "$SKILL_DIR/scripts/fidelity_diff.py" <original> <rewrite> --json
+python "$SKILL_DIR/script/fidelity_diff.py" <original> <rewrite> --json
 ```
 
 この tool は意味変更を判定しない。次のような「意味が動きやすい変更候補」を deterministic に列挙する。

@@ -6,9 +6,9 @@ import {
 	type ActivityTimeline,
 	type ActivityTimelineItem,
 } from '../../activity/contract';
-import { listResetClassName } from '../../editorial/primitives/Flow';
-import { Grid, GridItem } from '../../editorial/primitives/Grid';
-import { monoXsPlain, noteSansMdPlain } from '../../editorial/primitives/shared-styles';
+import { listResetClassName as _listResetClassName } from '../../editorial/primitives/layout/Flow';
+import { Grid, GridItem } from '../../editorial/primitives/layout/Grid';
+import { monoXsPlain, noteSansMdPlain } from '../../editorial/primitives/styles/shared';
 
 /**
  * ActivityTimeline — the unified read-only chronology of published
@@ -53,7 +53,7 @@ const mutedClassName = css({
 	color: 'text.muted',
 });
 
-const monoClassName = css(monoXsPlain);
+const _monoClassName = css(monoXsPlain);
 
 const badgeClassName = css({
 	display: 'inline-flex',

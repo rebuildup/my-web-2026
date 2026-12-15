@@ -13,7 +13,7 @@
 - Supersedes / revises:
   - `docs/verification/design/direction-comparison-0-8-1.md` §4 の運用規則
     「彩色面積は 1 画面 5% 前後を上限」（数値上限としては失効。§3.3）
-  - `src/editorial/semantic-tokens.ts` 冒頭コメントが記述する
+  - `src/editorial/palette/semantic-tokens.ts` 冒頭コメントが記述する
     direction B の「color survives only in the classification layer」
     という表面規則の**厳格解釈**（§3.3 — 無彩色グラウンドと墨の操作色は
     維持し、色面の役割を「分類」から「セクションの面」へ拡張する）
@@ -76,7 +76,7 @@ T3 Code が UI 一貫性を維持する仕組みは「部品の美しさ」で�
 my-web-2026 への写像: Tailwind class 文字列の代わりに Panda CSS の
 `css({...})` オブジェクトリテラルが解析対象になる（静的に検査しやすい）。
 Biome 1.9 は JS plugin を持たないため、oxlint 相当は本リポジトリの
-規約どおり `scripts/check-*.mjs` + `quality/profile.yaml` の決定的
+規約どおり `script/check-*.mjs` + `quality/profile.yaml` の決定的
 ゲートとして実装する。
 
 ### 1.2 my-web-2026 の構造診断
@@ -123,7 +123,7 @@ Biome 1.9 は JS plugin を持たないため、oxlint 相当は本リポジト�
 
 ```text
 L0 tokens        色・書体・余白・radius の生値と semantic token
-                 （src/editorial/tokens.ts / semantic-tokens.ts）
+                 （src/editorial/palette/tokens.ts / semantic-tokens.ts）
                  → 変更理由: visual language の決定のみ
 L1 layout        面の構成プリミティブ: PageSection / Container /
                  Grid / Stack / Cluster / Split
@@ -144,7 +144,7 @@ L3 pages         obligation（home / portfolio / about / …）と
 
 ### 2.2 構成契約の条文（運用正本は `src/editorial/layout-system.md` 改訂版）
 
-以下は `scripts/check-ui-contract.mjs`（§5）が機械的に検査する条文の
+以下は `script/checkUiContract.mjs`（§5）が機械的に検査する条文の
 骨格である。条文 ID はゲートの違反コードと 1:1 対応させる。
 
 - **C-1 面（surface）の所有**: `<section>` の `paddingBlock`、
@@ -208,7 +208,7 @@ L3 pages         obligation（home / portfolio / about / …）と
   成功した部分である。
 - `accent.category.*`（マークの 3:1 ステップ）と `accent.field.*`
   （面の 500 ステップ）、`mono.ink.onColour` / `onColourInverse`
-  の ink-pairing 規則、contrast gate（`scripts/check-a11y-contrast.mjs`）
+  の ink-pairing 規則、contrast gate（`script/checkA11yContrast.mjs`）
   は維持する。
 
 ### 3.2 追加するもの — セクション tone
@@ -312,13 +312,13 @@ T3 Code の `@shadcn/lint` + Macroscope review agent に相当する
 
 ### 5.1 静的ゲート `ui:contract:check`
 
-`scripts/check-ui-contract.mjs`（`quality/profile.yaml` の
-`validate:fast` component として登録、`scripts/*.test.mjs` で
+`script/checkUiContract.mjs`（`quality/profile.yaml` の
+`validate:fast` component として登録、`script/*.test.mjs` で
 fixture 検証）:
 
 - C-1〜C-8 の違反検出（§2.2）。`css({...})` オブジェクトリテラルと
   JSX を対象に、owner ごとの allowlist を
-  `quality/ui-contract.json` に記録する。
+  `quality/rules/ui-contract.json` に記録する。
 - `src/editorial/**` は制約の**定義側**であり検査対象外
   （例外は明示 allowlist として列挙）。
 - 検査は決定的・offline・status-only。違反は file:line + 条文 ID
@@ -326,14 +326,14 @@ fixture 検証）:
 
 ### 5.2 レンダリング計測と画像レビュー
 
-- `scripts/capture-design-matrix.mjs`: 主要 route ×
+- `script/captureDesignMatrix.mjs`: 主要 route ×
   {desktop 1440 / mobile 390} × {light / dark} の screenshot を
   `.tmp/` に生成し、freeze 証拠用に `docs/verification/design/`
   へ昇格する運用は既存 capture 系 script の規約に従う。
-- `scripts/measure-chromatic-share.mjs`: 887-current と同じ
+- `script/measureChromaticShare.mjs`: 887-current と同じ
   chromatic share 計測を script 化し、**閾値なしの観測値**として
   記録する（合否はレビューが判断）。
-- 実画面レビューの手順書 `docs/runbook/ui-visual-review.md`:
+- 実画面レビューの手順書 `docs/runbook/inspection/ui-visual-review.md`:
   desktop/mobile × light/dark の全体像を取得し、余白・整列・近接・
   対比・反復・視線誘導・情報密度・色面構成をチェックリストで
   評価する。コードや axe の結果だけでデザイン良否を判定しない
@@ -343,7 +343,7 @@ fixture 検証）:
   と同じく **diff 範囲に限定した 3 問**にする
   （プリミティブ迂回 / 契約外のスタイル / composition 違反）。
   PR テンプレートまたは review checklist として
-  `docs/runbook/ui-visual-review.md` に収録する。
+  `docs/runbook/inspection/ui-visual-review.md` に収録する。
 
 ### 5.3 やらないこと
 

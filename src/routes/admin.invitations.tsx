@@ -2,11 +2,11 @@ import { createFileRoute, redirect } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
 import { useState } from 'react';
 import { css } from '../../styled-system/css';
-import { InvitationsView } from '../admin/invitations/invitations';
-import { createInvitation, listInvitations, revokeInvitation } from '../admin/invitations/load';
+import { InvitationsView } from '../admin/invitations/Page';
+import { createInvitation, listInvitations, revokeInvitation as _revokeInvitation } from '../admin/invitations/load';
 import { getCurrentSession } from '../admin/public';
 import { ErrorSummary, TextField } from '../editorial/forms';
-import { eyebrowMonoSm, vStackGap3Plain, vStackGap4 } from '../editorial/primitives/shared-styles';
+import { eyebrowMonoSm, vStackGap3Plain, vStackGap4 } from '../editorial/primitives/styles/shared';
 
 /**
  * `/admin/invitations` — invitation management.

@@ -1,8 +1,8 @@
 # 公開前のリンク・画像検証（Issue #434）
 
 > 対象 obligation: 公開コンテンツ（`public/**` の HTML と Portfolio の Markdown）。
-> 判定する場所: `scripts/check-content-links.mjs` + `scripts/_content-links.mjs`。
-> CI fixture: `scripts/check-content-links.test.mjs`。
+> 判定する場所: `script/checkContentLinks.mjs` + `script/_content-links.mjs`。
+> CI fixture: `script/checkContentLinks.test.mjs`。
 > 検証成果物: [`link-check-report.webp`](./link-check-report.webp)。
 
 このゲートは「公開してよいか」を決めない。**参照が解決できるか**だけを判定し、
@@ -29,10 +29,10 @@ locale はここでは推論も適用もしない: smart quote、禁則処理、
 | 種別 | 対象 | 根拠 |
 | --- | --- | --- |
 | HTML | `public/**/*.html` | Static Assets がそのまま配信する公開文書 |
-| Markdown | `src/portfolio/seed.ts` の `*Md` フィールド | `/portfolio/<slug>` の本文 |
-| リンク | `src/portfolio/seed.ts` の `links[].url` | `/portfolio/<slug>` の外部リンク |
+| Markdown | `src/portfolio/records/seed.ts` の `*Md` フィールド | `/portfolio/<slug>` の本文 |
+| リンク | `src/portfolio/records/seed.ts` の `links[].url` | `/portfolio/<slug>` の外部リンク |
 | 画像 | HTML の `<img>` と Markdown の `![alt](url)` | 公開される画像参照 |
-| 画像 alt | `src/portfolio/seed.ts` の `media[].alt` | R2 key は URL ではないため alt のみ検証 |
+| 画像 alt | `src/portfolio/records/seed.ts` の `media[].alt` | R2 key は URL ではないため alt のみ検証 |
 
 `docs/**` と `skills/**` は repository の内部文書であり、公開 surface ではないため
 対象外。Tool submodule の checkout も対象外（それぞれの repository が自身の
@@ -108,7 +108,7 @@ pnpm run content:links:check -- --external --external-timeout 5000
   黙って許可しない側に倒している。
 - alt の**内容の質**（説明的か、重複していないか）は自動判定しない。
 - Markdown のリンク抽出は lexer と同じく最初の `)` を閉じ括弧とする
-  （`src/portfolio/markdown.lexer.ts#findLinkCloseParen`）。CommonMark の
+  （`src/portfolio/prose/markdown.lexer.ts#findLinkCloseParen`）。CommonMark の
    balanced parentheses（`[x](/a_(b).pdf)`）には対応しない。lexer が公開する href と
   検査対象を一致させ、renderer が切り詰める URL を検査器だけが通す状態を避ける。
 
@@ -122,14 +122,14 @@ counterfactual 表示を固定する。
 real repository の走査も同じ test file の中で error 0 を assertion している。
 
 ```bash
-node --experimental-strip-types --test scripts/check-content-links.test.mjs
+node --experimental-strip-types --test script/checkContentLinks.test.mjs
 pnpm run content:links:check
 ```
 
 検証画像の再生成:
 
 ```bash
-node --experimental-strip-types scripts/content-link-report.mjs --capture
+node --experimental-strip-types script/contentLinkReport.mjs --capture
 ```
 
 Issue は `docs/verification/content/link-check-report.png` を指定しているが、

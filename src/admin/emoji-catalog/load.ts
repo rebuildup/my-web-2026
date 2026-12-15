@@ -35,7 +35,7 @@ import { validateCodepoint, validateSlug } from '../../reactions/slug-validate';
  * imports this file, and the Storybook preview has no start compiler
  * plugin to strip the handler bodies that make the rest of this module
  * server-only. Inside `.handler()` is the one position the plugin —
- * and `scripts/check-storybook-ownership.mjs` — treat as Worker-only.
+ * and `script/checkStorybookOwnership.mjs` — treat as Worker-only.
  */
 
 export interface AdminCatalogEntry {

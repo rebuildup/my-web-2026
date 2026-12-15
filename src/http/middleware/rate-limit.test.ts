@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { afterEach, describe, expect, it } from 'vitest';
-import { RATE_LIMITS, RATE_LIMIT_BINDING } from '../../../scripts/_cloudflare-contract.mjs';
+import { RATE_LIMITS, RATE_LIMIT_BINDING } from '../../../script/_cloudflare-contract.mjs';
 import type { ApiKeyContext } from '../api-keys/middleware';
 import {
 	ApiKeyError,
@@ -21,7 +21,7 @@ import { RATE_LIMIT_RETRY_AFTER_SECONDS, rateLimitRead, rateLimitWrite } from '.
  * middleware body — principal selection, budget check, 429 body, and
  * the `Retry-After` header — rather than a copy of it. The binding
  * itself is Cloudflare-internal: the *real* budget is proven by
- * `test/integration/write-rate-limit.test.ts`, which drives the
+ * `test/workerd/writeRateLimit.test.ts`, which drives the
  * production routers inside the local workerd pool against the
  * Miniflare rate-limit binding declared in `vitest.config.ts`.
  *
@@ -48,7 +48,7 @@ interface FakeRateLimiter {
 
 /**
  * In-memory rate limiter with the same budgets the Cloudflare binding
- * is configured with (`RATE_LIMITS` in `scripts/_cloudflare-contract.mjs`).
+ * is configured with (`RATE_LIMITS` in `script/_cloudflare-contract.mjs`).
  * Counts decrement by refilling the window, which is modelled here as a
  * per-key counter — the integration suite covers the real windowing.
  */
@@ -79,7 +79,7 @@ function buildApp(
 	middleware: typeof rateLimitWrite,
 	binding: 'RATE_LIMIT_WRITE' | 'RATE_LIMIT_READ',
 	options: { apiKeyId: string | null; ip: string | null },
-	limiter: FakeRateLimiter,
+	_limiter: FakeRateLimiter,
 ) {
 	const app = new Hono<{ Bindings: Env; Variables: { apiKey?: { id: string } } }>();
 	app.use('*', async (c, next) => {
@@ -237,11 +237,11 @@ describe('rate-limit middleware (in-memory fake binding)', () => {
  *
  * Mounting that exact chain over a counting binding makes the claim an
  * assertion instead of a comment — see
- * `docs/security/write-rate-limit.md` §「ミドルウェアの順序と、その意味論」.
+ * `docs/security/boundary/write-rate-limit.md` §「ミドルウェアの順序と、その意味論」.
  * "Did the budget shrink?" cannot answer it: a 401 short-circuits
  * before any principal exists, so there is no bucket to observe.
  */
-function buildProtectedApp(limiter: FakeRateLimiter) {
+function buildProtectedApp(_limiter: FakeRateLimiter) {
 	// `Variables` mirrors the routers: `requireApiKey` binds `apiKey`,
 	// and `requireResourceAction` requires that context type.
 	const app = new Hono<{ Bindings: Env; Variables: { apiKey: ApiKeyContext } }>();
@@ -351,7 +351,7 @@ describe('auth / throttle boundary — which layer spends the budget', () => {
 
 describe('Retry-After contract', () => {
 	// Drift guard: the advertised retry window is the binding's fixed
-	// window. If `RATE_LIMITS` in `scripts/_cloudflare-contract.mjs`
+	// window. If `RATE_LIMITS` in `script/_cloudflare-contract.mjs`
 	// changes, this fails and the constant moves with it.
 	for (const binding of [RATE_LIMIT_BINDING.WRITE, RATE_LIMIT_BINDING.READ] as const) {
 		it(`Retry-After for ${binding} matches the configured window`, () => {

@@ -1,6 +1,6 @@
 # 手動チェックリスト（スクリプト不可環境向け）
 
-`uv` が使えず `scripts/lint.py` を実行できない環境（Claude.ai など）では、このチェックリストを目視で当てる。`lint.py` の各検出器を、判断の手順に置き換えたものなので、対応関係は `references/revision-guide.md` の対応表と同じカテゴリ名で読める。
+`uv` が使えず `script/lint.py` を実行できない環境（Claude.ai など）では、このチェックリストを目視で当てる。`lint.py` の各検出器を、判断の手順に置き換えたものなので、対応関係は `references/revision-guide.md` の対応表と同じカテゴリ名で読める。
 
 ## 1. 禁止語・LLM常套句
 
@@ -46,7 +46,7 @@
 
 いずれも `references/translationese.md` の該当パターンと before/after を参照する。
 
-`scripts/outline.py` が使えない環境では、見出しと各段落の先頭文を手で拾って並べる「スケルトン通読」（SKILL.md §4「構造レビュー」参照）も同様に手動で代替する。
+`script/outline.py` が使えない環境では、見出しと各段落の先頭文を手で拾って並べる「スケルトン通読」（SKILL.md §4「構造レビュー」参照）も同様に手動で代替する。
 
 ## 使い方
 

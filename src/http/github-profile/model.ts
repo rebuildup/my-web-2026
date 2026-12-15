@@ -22,9 +22,9 @@
  *     project the CMS snapshot does not publish.
  */
 
-import { isPublicMediaKey } from '../../cloudflare/media-visibility';
+import { isPublicMediaKey } from '../../cloudflare/media/visibility';
 import { notionProjects } from '../../portfolio/notion/reader';
-import type { PortfolioMedia, PortfolioProject } from '../../portfolio/schema';
+import type { PortfolioMedia, PortfolioProject } from '../../portfolio/records/schema';
 import { GitHubActivitySnapshotBody } from '../activity/schema';
 import { PresenceSnapshotBody } from '../presence/schema';
 

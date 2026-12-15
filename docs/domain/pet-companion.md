@@ -5,7 +5,7 @@
 > Audience: contributor, agent, future-self
 > Owner: rebuildup（§1 owner attestation）
 > Issue: #274
-> Enforced by: `assets:license:check`（`quality/asset-license-inventory.json#pet-melty-sprites`）、
+> Enforced by: `assets:license:check`（`quality/signoff//assetLicenseInventory.json#pet-melty-sprites`）、
 > `a11y:reduced-motion:check`、`a11y:image-alt:check`、`copy:i18n:check`
 
 ## 1. 結論
@@ -15,11 +15,11 @@
   `spritesheet_url`（署名付きの転送用一時 URL）だけで、素材そのものはローカルの Library 側にある。
 - 権利は owner の申告（attestation）として記録した。
   **「Melty は owner のオリジナルキャラクターで、owner のアイコンでもある」**（2026-11-01）。
-  記録は [`quality/asset-license-inventory.json`](../../quality/asset-license-inventory.json)
+  記録は [`quality/signoff//assetLicenseInventory.json`](../../quality/signoff//assetLicenseInventory.json)
   の `pet-melty-sprites`。根拠と未確認項目は
   [`docs/verification/legal/pet-melty-rights-review.md`](../verification/legal/pet-melty-rights-review.md)。
 - 表示は **セクション内ではなく、ページ全体に対する浮遊レイヤー**。Home と `/about` の
-  2 面が同じ `editorial` プリミティブ（`src/editorial/pet/PetSprite.tsx`）を描く。
+  2 面が同じ `editorial` プリミティブ（`src/editorial/pet/Sprite.tsx`）を描く。
   どのセクションにも属さず、読み順・見出し構造・本文の流れに入らない（§5.2）。
 - この文書は「素材は何か」「どう出しているか」「何が未確認か」を記録する。
   **実装の正本はコード**であり、この文書はその判断理由を持つ。
@@ -68,7 +68,7 @@
 `final/spritesheet-extended.png` は 1 点物として扱う。
 
 このリポジトリは**アトラスを commit しない**（§5.9）。代わりに
-`scripts/build-pet-sprites.mjs` が sha256 で固定しており、記録と違うアトラスは拒否する。
+`script/buildPetSprites.mjs` が sha256 で固定しており、記録と違うアトラスは拒否する。
 つまりリポジトリはバイトを保存していないので、**Library 側の原本が失われると再生成できない**。
 Library 外へのバックアップは owner の作業として残っている（§8）。
 
@@ -121,7 +121,7 @@ look 行は 16 方位すべてではなく **4 方位に量子化**して出荷�
 ## 4. 権利（確定）
 
 `src/legal/contract.ts` の語彙に沿った記録は
-`quality/asset-license-inventory.json` の `pet-melty-sprites` にあり、
+`quality/signoff//assetLicenseInventory.json` の `pet-melty-sprites` にあり、
 導出結果は **`publishable`**（findings 0 件）。要点:
 
 | 項目 | 値 | 根拠 |
@@ -199,14 +199,14 @@ owner 指示（2026-11-01、`OWNER-2026-11-01-2.md`）:
 | 面 | Home（`src/home/composer.tsx`）と `/about`（`src/about/components/AboutPage.tsx`）。同じコンポーネントを 1 個ずつ描く |
 | 重なり順 | `z-index: 30`（同意バナーの 20 より上、モーダルはこのリポジトリに無い） |
 | 表示の開始 | **全 viewport で自動的に描画する**（hydration 後）。表示を起動するボタンは**置かない**（§5.4） |
-| 狭い viewport | 通行帯を予約しない（§5.3.1）。スプライトは休憩時の大きさ（60 × 64 px）で**行の末尾側**に重なる。訪問者はドラッグで任意の位置へ動かせる（§5.2） |
+| 狭い viewport | 通行帯を予約しない（§5.3.1）。スプライト（96 × 104 px）は**行の末尾側**に重なる。訪問者はドラッグで任意の位置へ動かせる（§5.2） |
 
 初期位置を参照元の既定（右上・§5.9）と変えている理由: このサイトは上部に
 sticky なヘッダがあり、右上に浮かせるとナビゲーションの上に乗る。読み列は中央なので、
 **右下が本文から最も遠い**。
 
 ただし**左下ではなく右下の、下端から 72 px** を初期位置にする。24 px の素の右下では、
-解析同意のトグル（`src/editorial/analytics/AnalyticsConsent.tsx` の
+解析同意のトグル（`src/editorial/measurement/AnalyticsConsent.tsx` の
 `data-testid="analytics-consent-toggle"`、下端 12 px・高さ 36 px）の右上に
 キャラクターの当たり判定が重なった — 装飾が実在のボタンの一部を奪う状態で、
 要件 4 に反する。実測（1440 × 900、Playwright）で pet の矩形は
@@ -224,7 +224,7 @@ Issue #783 は同意パネルを**下辺全幅の帯**にする。帯は `positi
 実測 198 px（1440 幅）/ 341 px（390 幅）あり、素の休息位置（下 72 px）は帯の**内側**に落ちる。
 390 幅では帯の操作ボタンが全幅で縦積みになるため、装飾が「許可する / 拒否する」を覆う。
 
-同意面は既に `--analytics-consent-offset`（`src/editorial/analytics/consent.ts`
+同意面は既に `--analytics-consent-offset`（`src/editorial/measurement/consent.ts`
 が名前を持ち、`AnalyticsConsent.tsx` が `:root` に publish する）で
 **自面の高さ + 12 px**（focus compensation 用の余白込み）を公開している。
 ペットはその**読み手**になるだけでよい。
@@ -266,36 +266,23 @@ Issue #783 は同意パネルを**下辺全幅の帯**にする。帯は `positi
   `blockEnd + 104`。実測では同意面なし / ピルが 176 px、帯（1440）が 326 px、
   帯（390）が 469 px。
 
-### 5.3 退避 — 本文を覆い続けない
+### 5.3 表示サイズと本文の余白
 
-要件 4「本文を邪魔しない」と禁止事項「自動で本文の上に被さり続けてリンクを隠す挙動」に
-対して、位置ではなく**大きさ**で答える。
-
-| 状態 | 大きさ | 入る条件 / 出る条件 |
-| --- | --- | --- |
-| 休憩 | 0.62 倍（約 60 × 64 px、原点は右下） | 既定。最後の反応から 12 秒 |
-| 反応中 | 1.0 倍（96 × 104 px） | ポインタが 120 px 以内 / スクロール / ドラッグ / 到着の挨拶 |
-
-- 休憩サイズが**既定**なので、何もしない読者の上には小さい姿しか乗らない。
-- 拡大は 200 ms の `transform` 遷移。reduced motion では拡大そのものを行わない（§5.5）。
-- `transform: scale()` はヒットテストにも効くので、休憩中は**実際に受けるポインタ領域も**小さくなる。
-- 12 秒は「読みながら横切られない長さ」と「読み終えた行を覆わない長さ」の折衷。
-  値はこの文書が正本で、実装は `REST_AFTER_MS` として同じ値を持つ。
+初期表示、待機、反応、ドラッグのいずれでも、表示枠と操作領域は **96 × 104 px** で固定する。
+`md` 以上では右端に本体幅 96 px、端の余白 24 px、本文との間隔 8 px の計 128 px を確保する。
+`xl` 以上では中央寄せの本文の余白で足りるため、追加の余白は設けない。
 
 ### 5.3.1 狭い viewport — 通行帯を予約しない（Issue #1162）
 
-`md` 未満の画面では、本文の右側に**通行帯を確保しない**。92 px の帯は 390 px の
-画面で本文の約 20% を使い、セクションが細い帯に潰れてしまう。狭い画面では本文の
-幅を保つことを優先し、キャラクターの**休憩時の姿（60 × 64 px）**が右下の行末側に
-重な”作为受け入れる。受け入れる根拠:
+`md` 未満では本文の幅を優先する。390 px の画面で 128 px を予約すると、画面幅の約 3 分の 1 を使うため、
+右下の行末にキャラクターが重なることを許容する。
 
 - 行の**末尾**側であり、日本語行の最初に読む位置ではない
-- 休憩時の大きさは 0.62 倍で、拡大は `xl` 未満では起きない（§5.3）
 - 訪問者はドラッグで任意の位置へ動かせる（§5.2）。位置は訪問者のもの
 - キャラクターを起動するボタンは置かない（§5.4）。押すべき control が
   本文に重なるという問題を作らない
 
-`src/editorial/pet/safe-area.ts` の `base: 0` はこの契約の表であり、
+`src/editorial/pet/geometry/safe-area.ts` の `base: 0` がこの設定に対応し、
 `safe-area.test.ts` が数値の導出を固定している。
 
 ### 5.4 反応 — ボタンを持たない
@@ -351,7 +338,6 @@ F-7）。このボタンは廃止し、キャラクターは hydration 後に自
 | 到着の挨拶 / スクロール視線 / ポインタ視線 | **行わない。** 自動反応はすべて止める |
 | ドラッグ | **残す。** 直接操作なので止めない |
 | ドラッグ中の見た目 | `running` ストリップを出さず、静止フレームのまま `cursor: grabbing` + `shadow.md`（動かない状態表示） |
-| 休憩 ↔ 反応の拡大 | 拡大しない（休憩サイズのまま）。200 ms 遷移も出さない |
 
 - **描画時**の判定は `usePrefersReducedMotion()`（`useSyncExternalStore`、SSR スナップショットは
   `false`）。描画中に `resolveReducedMotion()` を直接呼ぶと、サーバが送っていない
@@ -362,8 +348,6 @@ F-7）。このボタンは廃止し、キャラクターは hydration 後に自
   `resolveReducedMotion(override)` を呼び直してから開始するので、挨拶は
   hydration 後にしか始まらず、reduced では始まらない（2026-11-01 の実機確認で
   この分岐が無いと `waving` のまま止まることを検出し、修正した）。
-- 拡大（0.62 → 1.0）も自動反応の 1 つなので reduced では行わない。休憩サイズのまま
-  一定で、`transform` の 200 ms 遷移も走らない。
 - `a11y:reduced-motion:check` は `animation:` 宣言を含む region ごとに
   `data-motion` フックと preference の呼び出しを要求する。reduced でアニメーション要素を
   DOM に出さない実装にしても、CSS 層の opt-out として
@@ -377,7 +361,7 @@ F-7）。このボタンは廃止し、キャラクターは hydration 後に自
 | 画像 | `alt=""`（装飾）。`a11y:image-alt:check` の PASS 形 |
 | フォーカス | **しない。** ボタンが無いのでフォーカス可能な子孫も無い |
 | キーボード操作 | 提供しない。位置の変更はポインタ操作の副産物で、キーボード利用者はこの装飾を必要としない |
-| フォーカス済み要素の遮蔽 | WCAG 2.2 SC 2.4.11。`--pet-overlay-offset`（**現在の**下端インセット + フレーム 104 px。同意面が無ければ 72 + 104 = 176 px、帯（1440）なら 222 + 104 = 326 px、帯（390）なら 365 + 104 = 469 px）を mount 中だけ publish し、`src/styles.css` の `:root { scroll-padding }` と `body { padding-bottom }` が `max()` で消費する。`scripts/check-a11y-focus-visible.mjs` が両端の存在を強制する |
+| フォーカス済み要素の遮蔽 | WCAG 2.2 SC 2.4.11。`--pet-overlay-offset`（**現在の**下端インセット + フレーム 104 px。同意面が無ければ 72 + 104 = 176 px、帯（1440）なら 222 + 104 = 326 px、帯（390）なら 365 + 104 = 469 px）を mount 中だけ publish し、`src/styles.css` の `:root { scroll-padding }` と `body { padding-bottom }` が `max()` で消費する。`script/checkA11yFocusVisible.mjs` が両端の存在を強制する |
 
 「不可視」は読み上げ・フォーカスの話で、視覚的にも消すという意味ではない
 （owner は相棒として見せることを求めている）。`aria-hidden` を付けた要素の中に
@@ -399,14 +383,14 @@ F-7）。このボタンは廃止し、キャラクターは hydration 後に自
 ### 5.8 寸法・転送量・配信
 
 - **初期 JS に含めない。** ページが import するのは `PetCompanion`
-  （`src/editorial/pet/PetCompanion.tsx`）だけで、hydration 後に
+  （`src/editorial/pet/Companion.tsx`）だけで、hydration 後に
   `import('./PetSprite')` する。サーバ文書と最初のクライアント描画は空。
   装飾のために全 route の first paint を払わない、という
-  `quality/bundle-budget.json` の判断であり、見た目の要件（到着時の挨拶・
+  `quality/rules//bundle-budget.json` の判断であり、見た目の要件（到着時の挨拶・
   スクロールの視線・ドラッグ）は遅延読み込みでも満たされる。チャンク取得に
   失敗した場合はペットが居ないだけ（装飾の正しい失敗）。
 - 表示はセル 192 × 208 を **96 × 104 CSS px**（DPR 2 で原寸 1:1）。72 × 78 は 2 倍系でないので輪郭が甘くなる。
-- 出荷ファイル（`scripts/build-pet-sprites.mjs`、`pnpm run generate:pets`）:
+- 出荷ファイル（`script/buildPetSprites.mjs`、`pnpm run generate:pets`）:
 
 | ファイル | 行 | フレーム | 元寸法 | 使うとき |
 | --- | ---: | ---: | --- | --- |
@@ -417,14 +401,14 @@ F-7）。このボタンは廃止し、キャラクターは hydration 後に自
 | `running-right.webp` / `running-left.webp` | 1 / 2 | 8 | 1536 × 208 | ドラッグ中 |
 
   実測値は `docs/verification/legal/pet-melty-rights-review.md` と
-  `quality/asset-license-inventory.json#pet-melty-sprites` の `publicPaths` に同期する。
+  `quality/signoff//assetLicenseInventory.json#pet-melty-sprites` の `publicPaths` に同期する。
 - `<img>` は**現在の姿勢の 1 枚だけ**を mount する。初期転送は idle（約 25 kB）+ 挨拶
   （約 15 kB）で、look / running はその姿勢になったときに初めて取りに行く。
 - 全イメージ `loading="lazy"` `decoding="async"` `fetchpriority="low"`。固定ボックス
   （`width` / `height` 属性 + CSS）で **CLS 0**。
 - 出力先は `public/pets/melty/`。**`src/**` から import しない**。Vite に取り込むと
   `/assets/<hash>` になり `assets:license:check` の監査対象から外れる（Issue #780）。
-- 変換は `scripts/build-pet-sprites.mjs`: 入力アトラスの sha256 を固定値で検証し、
+- 変換は `script/buildPetSprites.mjs`: 入力アトラスの sha256 を固定値で検証し、
   一致しなければ**何も書かずに失敗する**。出力は 1 回 encode の決定的結果。
 
 ### 5.9 参照元（Codex デスクトップのペット）の実挙動 — 一次情報
@@ -439,7 +423,7 @@ owner は「実際のCodexペットのように」と**参照元を名指し**�
    avatar overlay を含む配布物。`avatar-overlay-*`、`data-codex-pet-*` の文字列を持つ）
 2. `~/.codex/plugins/cache/openai-curated-remote/work-pets/0.1.6/`
    （`references/sprite-sheet-contract.md`、`skills/create-pet/references/animation-rows.md`、
-   `skills/create-pet/scripts/prepare_pet_run.py`）
+   `skills/create-pet/script/prepare_pet_run.py`）
 
 | 挙動 | 一次情報 | 採否 |
 | --- | --- | --- |
@@ -469,13 +453,13 @@ row 4 を「hover or playful jump」と定義しており、app.asar の実装�
 
 | ファイル | 役割 |
 | --- | --- |
-| `src/editorial/pet/PetCompanion.tsx` | ページが import する静的側の入口（hydration 後に `PetSprite` を dynamic import） |
-| `src/editorial/pet/PetSprite.tsx` | 浮遊レイヤー本体（配置・ドラッグ・反応・reduced-motion 分岐） |
+| `src/editorial/pet/Companion.tsx` | ページが import する静的側の入口（hydration 後に `PetSprite` を dynamic import） |
+| `src/editorial/pet/Sprite.tsx` | 浮遊レイヤー本体（配置・ドラッグ・反応・reduced-motion 分岐） |
 | `src/editorial/pet/position.ts` | 保存位置の読み書き・クランプ（純関数、storage は注入） |
-| `src/editorial/pet/PetSprite.test.tsx` | 装飾 / 寸法 / ドラッグ / 自動反応 / reduced / storage 不可の契約 |
-| `src/editorial/pet/PetCompanion.test.tsx` | サーバ文書と最初のクライアント描画が空であること |
+| `src/editorial/pet/Sprite.test.tsx` | 装飾 / 寸法 / ドラッグ / 自動反応 / reduced / storage 不可の契約 |
+| `src/editorial/pet/Companion.test.tsx` | サーバ文書と最初のクライアント描画が空であること |
 | `src/editorial/pet/position.test.ts` | クランプと壊れた保存値の扱い |
-| `src/editorial/pet/PetSprite.stories.tsx` | `Editorial/PetSprite`（3 story） |
+| `src/editorial/pet/Sprite.stories.tsx` | `Editorial/PetSprite`（3 story） |
 | `src/editorial/pet/index.ts` | re-export |
 | `src/editorial/reduced-motion.ts` | `PET_REACTION_MOTION` |
 | `src/styles.css` | `[data-motion="pet-reaction"]` の opt-out |
@@ -484,8 +468,8 @@ row 4 を「hover or playful jump」と定義しており、app.asar の実装�
 | `src/home/composer.tsx` | ページ末尾に `<PetSprite />`（セクションは持たない） |
 | `src/about/components/AboutPage.tsx` | 末尾に `<PetSprite />`（hero 右カラムから移動） |
 | `public/pets/melty/*.webp` | 出荷バイト（§5.8） |
-| `scripts/build-pet-sprites.mjs` | アトラス → ストリップ変換（digest 固定） |
-| `quality/asset-license-inventory.json` | `pet-melty-sprites` レコード |
+| `script/buildPetSprites.mjs` | アトラス → ストリップ変換（digest 固定） |
+| `quality/signoff//assetLicenseInventory.json` | `pet-melty-sprites` レコード |
 | `docs/verification/legal/pet-melty-rights-review.md` | 権利の根拠と未確認項目 |
 
 ## 7. 残っている作業（この Issue の範囲外）

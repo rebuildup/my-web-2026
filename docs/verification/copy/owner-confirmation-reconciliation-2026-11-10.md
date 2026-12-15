@@ -7,11 +7,11 @@
 
 - 測定日: 2026-11-10
 - 測定ツリー: ブランチ `754`（base `origin/release-0-8-3` = `b8f32f82`）
-- 正本: [`quality/copy-editorial-approvals.json`](../../../quality/copy-editorial-approvals.json)
-  （以下 **copy 台帳**）、[`quality/stale-content-review.json`](../../../quality/stale-content-review.json)
+- 正本: [`quality/signoff//editorialTextApprovals.json`](../../../quality/signoff//editorialTextApprovals.json)
+  （以下 **copy 台帳**）、[`quality/staleContentReview.json`](../../../quality/staleContentReview.json)
   （以下 **鮮度台帳**）
-- 手順: [`docs/runbook/copy-editorial-approval.md`](../../runbook/copy-editorial-approval.md) /
-  [`docs/runbook/stale-content-review.md`](../../runbook/stale-content-review.md)
+- 手順: [`docs/runbook/inspection/copy-editorial-approval.md`](../../runbook/copy-editorial-approval.md) /
+  [`docs/runbook/inspection/stale-content-review.md`](../../runbook/stale-content-review.md)
 
 ## 1. 台帳の実測値
 
@@ -60,9 +60,9 @@ gate は緑だが「owner が読んだ」とは主張していない（runbook �
 
 | id | 文面 | 位置 | 何が変わると偽になるか |
 | --- | --- | --- | --- |
-| `about-video-commission-parked` | 「依頼制の映像 / デザイン制作を継続的に受ける mode は、現時点では parked。需要と制作余力が見合ったときに再開する。」 | `src/about/data.ts:87` | 受注を再開したとき |
+| `about-video-commission-parked` | 「依頼制の映像 / デザイン制作を継続的に受ける mode は、現時点では parked。需要と制作余力が見合ったときに再開する。」 | `src/about/facts/data.ts:87` | 受注を再開したとき |
 | `contact-commission-not-accepted` | 「価格・制作依頼 (commission) のお問い合わせは、現時点ではこのページでは受け付けていません。」 | `src/contact/page.tsx:123` | 受注を再開したとき |
-| `portfolio-seed-evidence-current-sale` | 「累計販売 500 本以上 (as_of: 2026-01)。download 数や現在販売状況は時間で変わるため…」 | `src/portfolio/seed.ts:140` | 数値が動いたとき（文面自身が `as_of` を明示している） |
+| `portfolio-seed-evidence-current-sale` | 「累計販売 500 本以上 (as_of: 2026-01)。download 数や現在販売状況は時間で変わるため…」 | `src/portfolio/records/seed.ts:140` | 数値が動いたとき（文面自身が `as_of` を明示している） |
 | `keyboard-adoption-note` | 「macOS の Kanata 設定は key-map-kanata の最新 head ではなく、pc-setup installer が pin する config_ref を採用する。」 | `src/keyboard/sources/manifest.json:62` | upstream の installer が追随方式を変えたとき |
 
 `portfolio-seed-evidence-current-sale` は **文面の中に `as_of` を持つ**ので、
@@ -117,7 +117,7 @@ owner が読むべきなのは「条件が成り立ったときに、この言�
 
 ### 3.1 現存しない 10 segment の内訳
 
-**(a) `pr-644` — GA4 同意文の言い換え（2 件、`src/editorial/analytics/AnalyticsConsent.tsx`）**
+**(a) `pr-644` — GA4 同意文の言い換え（2 件、`src/editorial/measurement/AnalyticsConsent.tsx`）**
 
 | 記録されていた文面 | 現在 |
 | --- | --- |
@@ -162,7 +162,7 @@ owner が読むべきなのは「条件が成り立ったときに、この言�
 
 - **`ownerConfirmation` を `confirmed` にしない。** 台帳の書き換えは行っていない。
   agent が「リポジトリ内で一致している」ことを確認しても、owner の承認にはならない
-  （`docs/runbook/copy-editorial-approval.md` §3.4）。
+  （`docs/runbook/inspection/copy-editorial-approval.md` §3.4）。
 - **`decision` を `approved` にしない。** 同上。
 - **文面を書き換えない。** 誤りと判定できる文面は無かった（B 4 件は「真偽不明」で
   あって「偽」ではない）。
@@ -176,7 +176,7 @@ owner が読むべきなのは「条件が成り立ったときに、この言�
 # 鮮度台帳: 28 expression が現在のコードに存在するか
 node -e '
 const fs=require("fs");
-const b=require("./quality/stale-content-review.json");
+const b=require("./quality/staleContentReview.json");
 let ok=0; const bad=[];
 for (const r of b.expressions) {
   let t=""; try { t=fs.readFileSync(r.path,"utf8"); } catch { bad.push([r.id,"file-missing"]); continue; }
@@ -187,7 +187,7 @@ console.log({ total: b.expressions.length, present: ok, absent: bad });'
 # copy 台帳: 承認対象の文面（comparisons[].after）が現在も存在するか
 node -e '
 const fs=require("fs");
-const a=require("./quality/copy-editorial-approvals.json");
+const a=require("./quality/signoff//editorialTextApprovals.json");
 let t2=0,p2=0,a2=0;
 for (const r of a.records) {
   let present=0, absent=0;

@@ -5,7 +5,7 @@
 - Deciders: repository owner
 - Consulted: ADR-0009 (Better Auth), ADR-0010 (rate-limit), ADR-0011 (consumer pattern), ADR-0013 (emoji catalog), ADR-0014 (canonical domain)
 - Supersedes: なし
-- Related: `docs/runbook/cloudflare-workers-builds.md`, `docs/runbook/consumer-api-key-rotation.md`
+- Related: `docs/runbook/platform/cloudflare-workers-builds.md`, `docs/runbook/credentials/consumer-api-key-rotation.md`
 
 ## Context
 
@@ -61,7 +61,7 @@ GitHub Repository Secrets は現在空 (`production` env を含む全スコー�
 
 ### 3. Universal Auth (HTTPS POST + `INFISICAL_TOKEN` env var + self-host domain)
 
-Workers Builds の CI 経路で Universal Auth を使う。短命 access token を取得するために、`infisical login` CLI を shell-less に呼ばず、**HTTPS POST body** で直接 Universal Auth login API を叩く。**client secret も argv には出さない** (Infisical token / runtime secrets と同じ invariant の対象)。`scripts/deploy-with-secrets.mjs` 内部 (Phase 2 実装):
+Workers Builds の CI 経路で Universal Auth を使う。短命 access token を取得するために、`infisical login` CLI を shell-less に呼ばず、**HTTPS POST body** で直接 Universal Auth login API を叩く。**client secret も argv には出さない** (Infisical token / runtime secrets と同じ invariant の対象)。`script/deployWithSecrets.mjs` 内部 (Phase 2 実装):
 
 ```text
 1. .infisical.json から workspaceId を読む
@@ -79,9 +79,9 @@ Workers Builds の CI 経路で Universal Auth を使う。短命 access token �
 
 `projectId` の SoT は `.infisical.json#workspaceId`。`INFISICAL_PROJECT_ID` を Cloudflare UI に重複して持たない。
 
-### 4. Deploy script (`scripts/deploy-with-secrets.mjs`)
+### 4. Deploy script (`script/deployWithSecrets.mjs`)
 
-`deploy-with-secrets.mjs` は Node のみで完結する。bash / jq / shell pipe は使わず、Node `child_process.spawn` (shell-less argv array) で wrangler と db-migrate を直接起動する。`scripts/check-production-deploy.mjs` を template に転用する (prod dry-run と同じ tempdir + `finally rmSync` パターン)。
+`deploy-with-secrets.mjs` は Node のみで完結する。bash / jq / shell pipe は使わず、Node `child_process.spawn` (shell-less argv array) で wrangler と db-migrate を直接起動する。`script/check-production-deploy.mjs` を template に転用する (prod dry-run と同じ tempdir + `finally rmSync` パターン)。
 
 ```text
 deploy-with-secrets.mjs
@@ -96,7 +96,7 @@ deploy-with-secrets.mjs
 ├─ INFISICAL_TOKEN=<accessToken> を親 process.env に export (Infisical 公式 env var)
 ├─ process.env から INFISICAL_CLIENT_ID / INFISICAL_CLIENT_SECRET を削除
 │   (post-auth 不要、residency を最小化)
-├─ infisical run --projectId=$WORKSPACE_ID --env=prod -- node scripts/run-deploy-inner.mjs
+├─ infisical run --projectId=$WORKSPACE_ID --env=prod -- node script/runDeployInner.mjs
 │ └─ 子 process (injected env by `infisical run` の公式 contract)
 │        ├─ process.env.BETTER_AUTH_SECRETS / process.env.MY_WEB_2026_CONSUMER_API_KEY を読み取り
 │        ├─ fs.mkdtempSync(path.join(os.tmpdir(), 'my-web-2026-deploy-'))
@@ -125,7 +125,7 @@ deploy-with-secrets.mjs
 - **SIGKILL / runner teardown**: Cloudflare Workers Builds ephemeral container は teardown で container ごと消えるため、残留 secret file は container 外に出ない
 - **local recovery (operator 手動 deploy)**: deploy script 冒頭で `os.tmpdir()` 配下の `my-web-2026-deploy-*` を scan、24h 以上前の stale tempdir を cleanup (Phase 2 実装詳細)
 
-**Scope note**: child-process env injection (`infisical run` の公式 contract: secret は child `process.env` に inject される) は **scoped to the immediate `node scripts/run-deploy-inner.mjs` invocation** として許可する。invariant は argv / log discipline + db:migrate/Wrangler への secret 継承禁止 を guard するものであって、inner wrapper process の `process.env` 内の secret 存在を否定するものではない。
+**Scope note**: child-process env injection (`infisical run` の公式 contract: secret は child `process.env` に inject される) は **scoped to the immediate `node script/runDeployInner.mjs` invocation** として許可する。invariant は argv / log discipline + db:migrate/Wrangler への secret 継承禁止 を guard するものであって、inner wrapper process の `process.env` 内の secret 存在を否定するものではない。
 
 ### 5. `deploy:production` レイヤリング維持
 
@@ -134,7 +134,7 @@ deploy-with-secrets.mjs
 | command | 用途 | 動作 |
 | --- | --- | --- |
 | `pnpm run build` | build 単独 | Vite build |
-| `pnpm run deploy:production:prepared` | build 済み deploy | `node scripts/deploy-with-secrets.mjs` |
+| `pnpm run deploy:production:prepared` | build 済み deploy | `node script/deployWithSecrets.mjs` |
 | `pnpm run deploy:production` | ローカル recovery | `pnpm run build && pnpm run deploy:production:prepared` |
 
 Workers Builds の対応:
@@ -163,7 +163,7 @@ Infisical 変更だけで rotate しない。**既存 enabled row の確認 → 
      この `id` は **newKeyId** として step 5 には使わない (step 0 で取得した oldKeyId を使う)
 2. Infisical prod の MY_WEB_2026_CONSUMER_API_KEY を新 plaintext で更新
 3. pnpm run deploy:production:prepared
-   → scripts/deploy-with-secrets.mjs が新 key を Cloudflare Worker に反映
+   → script/deployWithSecrets.mjs が新 key を Cloudflare Worker に反映
 4. production smoke で新 key での reactions / access_counter の write を確認
 5. old key の revoke: D1 で `UPDATE apikey SET enabled = 0 WHERE id = <oldKeyId>`
    (step 0 で query した既存 enabled row の id を使う)
@@ -187,13 +187,13 @@ hash と異なるため見つからず、name-based reuse 経路に fallback し
 Migration 0006 の `UNIQUE INDEX uq_apikey_key` (hash-unique) が hash re-read
 の判定を unambiguous にしている。
 
-**F. `scripts/rotate-home-api-key.mjs` (Phase 3+ follow-up に defer)**: step 0-5 を 1 つの
+**F. `script/rotateHomeApiKey.mjs` (Phase 3+ follow-up に defer)**: step 0-5 を 1 つの
 script にまとめ、`oldKeyId` query → bootstrap → operator smoke 確認 →
 disable を atomic に近い形で実行する。手動実行時のミスを減らす。`--dry-run`
 で新 key 作成 / smoke 確認 / 旧 disable の plan だけ出力できる。
 
 **Rotation interim (until #74 lands)**: Phase 2 では
-`scripts/rotate-home-api-key.mjs` を実装しないため、
+`script/rotateHomeApiKey.mjs` を実装しないため、
 `MY_WEB_2026_CONSUMER_API_KEY` の rotation は §6 manual runbook を
 operator が手動で実行する。§6 step 0 (既存 enabled row query) と
 §6 step 1 (`bootstrap:home-api-key --target=remote`) は bootstrap 側の
@@ -204,7 +204,7 @@ plaintext は生成されない。よって Phase 2 中の rotation は実質的
 row 作成" のみ可能で、operator が §6 step 5
 (`UPDATE apikey SET enabled = 0 WHERE id = <oldKeyId>`) を直接 D1 に
 打ち、`bootstrap:home-api-key --target=remote` を再実行する手順を採る。
-#74 (Phase 3+) 着手中はこの手順を `scripts/rotate-home-api-key.mjs` で
+#74 (Phase 3+) 着手中はこの手順を `script/rotateHomeApiKey.mjs` で
 automate する。
 
 **Defer rationale (Phase 2 review blocker 5)**: Phase 2 で実装範囲を
@@ -286,13 +286,13 @@ Cloudflare Workers Builds の **custom Build API token (Workers Scripts:Edit + R
   cookie cache の署名検証には使われない §11.2 Semantics 参照)。deploy の必須化
   には含めない
 - Cloudflare Worker の `BETTER_AUTH_SECRET` binding は Phase 3+ で明示削除
-  (Issue #89 / `scripts/phase-3-plus-prod-flip.mjs --execute --delete-legacy-only`)。
+  (Issue #89 / `script/phase3PlusProdFlip.mjs --execute --delete-legacy-only`)。
   legacy 完全削除 (Infisical audit-trail value 削除) は Phase 5 runbook で明示
   (別 ticket #71 で運用)
 
 **Phase 3+ audit-only semantics (Issue #89)** — `BETTER_AUTH_SECRET` は
 Infisical `prod` env に audit-trail として存在し続けるが、Cloudflare Worker
-には deploy 時に渡さない。deploy script (`scripts/run-deploy-inner.mjs`)
+には deploy 時に渡さない。deploy script (`script/runDeployInner.mjs`)
 は以下の 2 カテゴリを区別する:
 
 - `REQUIRED_RUNTIME_SECRETS` — `secrets.json` に書かれ Wrangler の
@@ -328,10 +328,10 @@ credential 数を最小化するため、prod 用 Machine Identity のみ必須�
 ### 移行手順 (Phase 1-5)
 
 1. **Phase 1**: Infisical self-host (`https://secrets.rebuildup.dev`) で project / env / secret を登録。prod Workers Builds 用 Machine Identity を発行。`.infisical.json` 雛形を `pnpm run infisical:bootstrap` で生成。
-2. **Phase 2**: `scripts/{infisical-bootstrap,deploy-with-secrets,check-cf-secrets,check-infisical-coverage}.mjs` を実装。`@infisical/cli` を `package.json#devDependencies` に pin。
+2. **Phase 2**: `script/{infisical-bootstrap,deploy-with-secrets,check-cf-secrets,check-infisical-coverage}.mjs` を実装。`@infisical/cli` を `package.json#devDependencies` に pin。
 3. **Phase 3**: `wrangler.jsonc` に `secrets.required` を追加。`pnpm dev` を `infisical run --env=dev -- pnpm exec vite dev` に変更。`.dev.vars` 生成は fallback に格下げ。
 4. **Phase 4**: Cloudflare Workers Builds の Build command を `pnpm run build`、Deploy command を `pnpm run deploy:production:prepared` に更新。`INFISICAL_CLIENT_ID` / `INFISICAL_CLIENT_SECRET` を env vars として登録。custom Build token (D1 Edit 付き) を維持。
-5. **Phase 5**: ドキュメント整備。`docs/release.md`, `docs/development.md`, `README.md`, `AGENTS.md §4` を新方式に書き換え。`docs/runbook/cloudflare-workers-builds.md` と `docs/runbook/consumer-api-key-rotation.md` を新規作成。
+5. **Phase 5**: ドキュメント整備。`docs/release.md`, `docs/development.md`, `README.md`, `AGENTS.md §4` を新方式に書き換え。`docs/runbook/platform/cloudflare-workers-builds.md` と `docs/runbook/credentials/consumer-api-key-rotation.md` を新規作成。
 
 ### 新しい env を追加する手順 (SoT 境界を反映)
 
@@ -390,13 +390,13 @@ operator の password manager / 紙 backup / 別 system 等から既存 plaintex
      には使わない (step 0 で取得した oldKeyId を使う)
 2. 新 plaintext を Infisical prod env の MY_WEB_2026_CONSUMER_API_KEY に登録
 3. pnpm run deploy:production:prepared
-   → scripts/deploy-with-secrets.mjs が新 key を Cloudflare Worker に反映
+   → script/deployWithSecrets.mjs が新 key を Cloudflare Worker に反映
 4. production smoke で新 key での reactions / access_counter の write を確認
 5. 旧 row revoke: step 0 で取得した oldKeyId を D1 で
    UPDATE apikey SET enabled = 0 WHERE id = <oldKeyId>
 ```
 
-`§F scripts/rotate-home-api-key.mjs` (Phase 3+ follow-up に defer) で上記
+`§F script/rotateHomeApiKey.mjs` (Phase 3+ follow-up に defer) で上記
 step 0-5 を 1 つの script にまとめると手動運用時のミスが減る。Migration
 0006 の UNIQUE INDEX uq_apikey_key が SHA-256 hash 衝突時の re-run /
 concurrent を安全にする
@@ -406,7 +406,7 @@ concurrent を安全にする
 
 **単純な差替えにしない**。Better Auth 1.5+ の非破壊 rotation を使う。
 
-**現状の integration**: `src/cloudflare/auth/better-auth.ts:71` が
+**現状の integration**: `src/cloudflare/auth/instance.ts:71` が
 `secret: env.BETTER_AUTH_SECRET` の単一 secret form。これが versioned form を
 解釈できないと、移行期間に in-flight session の検証失敗 / 新規 deploy の cookie
 署名が旧 secret と不整合になる window が生まれる。**Phase 1 sub-step** で
@@ -423,7 +423,7 @@ versioned form に移行する:
   基づく。versioned form の意義は「新 secret を current signing key に
   切替 + 旧 secret を後方互換 reference として保持」の意味であり、
   in-flight session 継続を保証するものではない。
-- **Validation** (`src/cloudflare/auth/better-auth.ts` parser):
+- **Validation** (`src/cloudflare/auth/instance.ts` parser):
   `BETTER_AUTH_SECRETS` env var の parser は comma-separated `version:value`
   pairs について以下を厳格に検証する (誤投入で old key が current として
   使われるのを防ぐ):
@@ -480,26 +480,26 @@ versioned form に移行する:
 ### 11.4 Phase 1 — agent scope (Issue #67, amended 2026-09-27)
 
 Phase 1 のうち agent が自動実行する範囲を明示する。残り (operator
-手動 work) は §11.5 で扱う。Phase 2 (`scripts/deploy-with-secrets.mjs`
+手動 work) は §11.5 で扱う。Phase 2 (`script/deployWithSecrets.mjs`
 等) は `release-0-4-0 @ e32285d` で merge 済みであり、本 §11.4 は
 Phase 1 (Issue #67) の残作業だけを記述する。
 
 **Phase 1 agent work (Issue #67)**:
 
-1. **Infisical project + environment provisioning** (`scripts/infisical-bootstrap-api.mjs`):
+1. **Infisical project + environment provisioning** (`script/infisicalBootstrapApi.mjs`):
    project `my-web-2026` (既存 dotfiles 用 project とは別物) と `dev`
    / `prod` の 2 environment を idempotent に作成。`.infisical.json`
    (`{ workspaceId, defaultEnvironment }`) を repo root に commit
    (secret を含まない project pointer のみ、`.gitignore` には追加
    しない — §References 参照)。
-2. **Machine Identity + Universal Auth** (`scripts/infisical-bootstrap-cf.mjs`):
+2. **Machine Identity + Universal Auth** (`script/infisicalBootstrapCf.mjs`):
    Machine Identity `my-web-2026-cf-worker` を project スコープで
    作成、Universal Auth を attach、project membership を確立。
    Client secret は **in-memory only** — 生成 → Worker Builds env
    vars への PATCH 後に即座に `null` 化。ファイル / stdout / log /
    error message には絶対に出さない。
 3. **Cloudflare Workers Builds env vars への binding**
-   (`scripts/infisical-bootstrap-cf.mjs` 内の `selectProductionTrigger` +
+   (`script/infisicalBootstrapCf.mjs` 内の `selectProductionTrigger` +
    `buildBuildsEnvVarsPatchBody` 経路): production deployment
    trigger を Worker tag 経由で発見 (wrangler config には trigger
    UUID は存在しない — §11.6 参照)、`PATCH
@@ -507,13 +507,13 @@ Phase 1 (Issue #67) の残作業だけを記述する。
    に **object map keyed by variable name** の body shape で
    `INFISICAL_CLIENT_ID` / `INFISICAL_CLIENT_SECRET` (`is_secret=true`)
    を設定。
-4. **Dev env 3-name seeding** (`scripts/infisical-seed.mjs --env=dev`):
+4. **Dev env 3-name seeding** (`script/infisical-seed.mjs --env=dev`):
    `BETTER_AUTH_SECRET` (legacy 単一)、`BETTER_AUTH_SECRETS` (versioned
    `1:<hex>` form)、`MY_WEB_2026_CONSUMER_API_KEY` の 3 secret を
    random 32-byte hex で seed (randomBytes(32).toString('hex'))。
    既存 secret は **update しない** (idempotent re-run は no-op) —
    operator tuning を保護。
-5. **Fileless dev smoke** (`scripts/infisical-verify.mjs`): Node
+5. **Fileless dev smoke** (`script/infisical-verify.mjs`): Node
    `spawnSync` (`shell: false`、Windows native PowerShell / cmd
    safe) で `infisical run --projectId=<workspaceId> --env=dev --
    node -e "<presence check>"` を実行。Inner script は `KEY=true|false`
@@ -566,7 +566,7 @@ config には存在しない** (`wrangler.production.jsonc` には Worker
 API を辿る必要がある:
 
 ```
-GET /accounts/{accountId}/workers/scripts/{name}
+GET /accounts/{accountId}/workers/script/{name}
   → response.tag (Worker tag)
 GET /accounts/{accountId}/builds/workers/{tag}/triggers
   → [{ uuid, branch, deployment_enabled, ... }]
@@ -576,7 +576,7 @@ filter: deployment_enabled === true AND branch in {main, release-*}
 
 Disambiguation: 複数の production-shaped trigger が返る場合
 (例: `main` と `release-0-4-0` の両方が deployment_enabled)、
-`scripts/infisical-bootstrap-cf.mjs` の `selectProductionTrigger`
+`script/infisicalBootstrapCf.mjs` の `selectProductionTrigger`
 は **abort (throw)** し、operator が
 `CF_TRIGGER_UUID=<explicit>` env var で override して再実行する。
 Cloudflare の response 順序は operator 意図を反映しないため、
@@ -586,7 +586,7 @@ credential を意図しない trigger に binding する事故につながる。
 
 #### 11.6.1 Cloudflare v4 / Infisical v1 API response contracts
 
-`scripts/infisical-bootstrap-cf.mjs` で参照する API の
+`script/infisicalBootstrapCf.mjs` で参照する API の
 response shape を pin する (review round 3, CodeRabbit
 2026-09-27 で誤りを検出):
 
@@ -656,11 +656,11 @@ seed しない**。これは Phase 2 review blocker の議論で operator
 - ADR-0014 — rebuildup.dev canonical production domain
 - eccd31e — fix(deploy): move production delivery to Cloudflare Builds
 - e32285d — Merge pull request #73 from rebuildup/68 (Phase 2 deploy scripts, `release-0-4-0`)
-- `docs/runbook/cloudflare-workers-builds.md` (new in Phase 5)
-- `docs/runbook/consumer-api-key-rotation.md` (new in Phase 5)
-- `.infisical.json` (new in Phase 1, **committed** — holds only `workspaceId` project pointer; no secrets. `scripts/deploy-with-secrets.mjs` reads `workspaceId` from it as SoT. `.gitignore` does NOT add `.infisical.json`. Schema: `{ "workspaceId": "<uuid>", "defaultEnvironment"?: "dev" | "prod" }`. `INFISICAL_API_URL` は `scripts/deploy-with-secrets.mjs` 内の committed constant (`https://secrets.rebuildup.dev` を default とする) + env var override の二段構えで提供される。operator shell rc に依存しない — Workers Builds ephemeral container には shell rc が存在しないため)
-- `scripts/infisical-bootstrap-api.mjs` (new in Phase 1, Issue #67 — project + dev/prod env provisioning via V3 API)
-- `scripts/infisical-bootstrap-cf.mjs` (new in Phase 1, Issue #67 — Machine Identity + Universal Auth + Cloudflare Workers Builds env binding, in-memory client secret, decision-tree idempotency without pre-emptive revoke)
-- `scripts/infisical-seed.mjs` (new in Phase 1, Issue #67 — dev env 3-name secret seeding; `--env=prod` is hard-rejected, prod zero-seed per §11.7)
-- `scripts/infisical-verify.mjs` (new in Phase 1, Issue #67 — fileless dev smoke via Node `spawnSync` with `shell: false`, Windows-native-safe; inner script writes `KEY=true|false` markers only, never values)
-- `scripts/deploy-with-secrets.mjs` (new in Phase 2)
+- `docs/runbook/platform/cloudflare-workers-builds.md` (new in Phase 5)
+- `docs/runbook/credentials/consumer-api-key-rotation.md` (new in Phase 5)
+- `.infisical.json` (new in Phase 1, **committed** — holds only `workspaceId` project pointer; no secrets. `script/deployWithSecrets.mjs` reads `workspaceId` from it as SoT. `.gitignore` does NOT add `.infisical.json`. Schema: `{ "workspaceId": "<uuid>", "defaultEnvironment"?: "dev" | "prod" }`. `INFISICAL_API_URL` は `script/deployWithSecrets.mjs` 内の committed constant (`https://secrets.rebuildup.dev` を default とする) + env var override の二段構えで提供される。operator shell rc に依存しない — Workers Builds ephemeral container には shell rc が存在しないため)
+- `script/infisicalBootstrapApi.mjs` (new in Phase 1, Issue #67 — project + dev/prod env provisioning via V3 API)
+- `script/infisicalBootstrapCf.mjs` (new in Phase 1, Issue #67 — Machine Identity + Universal Auth + Cloudflare Workers Builds env binding, in-memory client secret, decision-tree idempotency without pre-emptive revoke)
+- `script/infisical-seed.mjs` (new in Phase 1, Issue #67 — dev env 3-name secret seeding; `--env=prod` is hard-rejected, prod zero-seed per §11.7)
+- `script/infisical-verify.mjs` (new in Phase 1, Issue #67 — fileless dev smoke via Node `spawnSync` with `shell: false`, Windows-native-safe; inner script writes `KEY=true|false` markers only, never values)
+- `script/deployWithSecrets.mjs` (new in Phase 2)

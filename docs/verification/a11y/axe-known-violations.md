@@ -1,12 +1,12 @@
 # 既知の axe-core 違反の是正記録（Issue #718）
 
-> 対象: 公開ルート（`e2e/a11y/axe-public-routes.spec.ts`）と Storybook の独立 story
-> （`e2e/a11y/axe-storybook.spec.ts`）の **描画済みの DOM**。
+> 対象: 公開ルート（`tests/e2e/axePublicRoutes.spec.ts`）と Storybook の独立 story
+> （`tests/e2e/a11y/axeStorybook.spec.ts`）の **描画済みの DOM**。
 > 物差しは [WCAG 2.2](https://www.w3.org/TR/WCAG22/) の **A / AA**、
 > 走査は axe-core 4.14.0 / タグ `wcag2a` `wcag2aa` `wcag21a` `wcag21aa` `wcag22aa`。
 >
-> **この Issue の主張**: 台帳（`e2e/a11y/axe-baseline.json` /
-> `e2e/a11y/axe-storybook-baseline.json`）は「欠陥を隠さないための装置」であり、
+> **この Issue の主張**: 台帳（`tests/e2e/a11y/axeBaseline.json` /
+> `tests/e2e/axeStorybookBaseline.json`）は「欠陥を隠さないための装置」であり、
 > 恒久的な欠陥の置き場ではない。2026-10-23 に記録された違反は、**実装側で直した**。
 > 台帳が空になったのは「ゲートを緩めた」からではなく「欠陥が無くなった」からである
 > （§4 の負の対照で証明する）。
@@ -17,8 +17,8 @@
 | --- | --- | --- | --- |
 | 公開ルート | 10 route（`/tools` `/admin/login` を含む manifest 全体） | **10 violation / 14 node** | **0 violation / 0 node** |
 | Storybook | 100 story（28 file）+ index 1 test | **11 story が `definition-list`**（11 failed / 90 passed） | **0 violation**（101 passed） |
-| 台帳 `e2e/a11y/axe-baseline.json` | route × rule | 10 レコード | **0 レコード** |
-| 台帳 `e2e/a11y/axe-storybook-baseline.json` | story × rule | 11 レコード | **0 レコード** |
+| 台帳 `tests/e2e/a11y/axeBaseline.json` | route × rule | 10 レコード | **0 レコード** |
+| 台帳 `tests/e2e/axeStorybookBaseline.json` | story × rule | 11 レコード | **0 レコード** |
 
 測り方は **同じ装置** を使った。
 
@@ -39,7 +39,7 @@
 | 項目 | 内容 |
 | --- | --- |
 | before | route 7 件（`/about` `/keyboard` `/contact` `/portfolio` `/portfolio/my-web-2026` `/projects/dotfiles` `/design-system`）で node 各 1、selector `.md\:gap_6`（`<ul data-testid="public-nav-desktop">`） |
-| owner | `editorial` — `src/editorial/nav/PublicNav.tsx` |
+| owner | `editorial` — `src/editorial/navigation/PublicNav.tsx` |
 | 変更 | desktop strip の各項目を `<li>` で包んだ。`<li>` は `display: flex` なので、link は以前と同じ flex item と同じ箱を持つ（`<li>` は line box を作らないので、行の高さ・項目の幅・折り返し閾値は変わらない） |
 | after | 7 route すべてで `list` は **観測されない**。ルート監査は 10 route 0 violation |
 
@@ -68,7 +68,7 @@
 | 項目 | 内容 |
 | --- | --- |
 | before | route `/portfolio` で node 4: `button[aria-label="Develop facet"]` / `"Video facet"` / `"Design facet"` / `"Other facet"` |
-| owner | `portfolio` — `src/portfolio/components/FacetFilter.tsx` |
+| owner | `portfolio` — `src/portfolio/components/listing/FacetFilter.tsx` |
 | 原因 | `aria-label` が EN だけ（`Develop facet`）で、可視テキストは JA ラベル（`開発`）+ EN の装飾ラベルだった |
 | 変更 | `aria-label` を `${label.ja} / ${label.en} facet`（選択時は ` selected` を足す）にした。**チップの可視テキストは変更していない**（`開発Develop` のまま） |
 | after | `/portfolio` で `label-content-name-mismatch` は **観測されない** |
@@ -77,21 +77,21 @@
 
 | ファイル | 変更 |
 | --- | --- |
-| `e2e/a11y/axe-baseline.json` | 10 レコードを削除（`records: []`）。削除の履歴を `$history` に残した |
-| `e2e/a11y/axe-storybook-baseline.json` | 11 レコードを削除（`records: []`）。同上 |
-| `e2e/a11y/axe-manifest.ts` | 8 route の `expect` を `baseline` → `pass` に |
-| `e2e/a11y/axe-storybook-manifest.ts` | 2 story file の `expect` を `baseline` → `pass` に（note も実装に追随して更新） |
+| `tests/e2e/a11y/axeBaseline.json` | 10 レコードを削除（`records: []`）。削除の履歴を `$history` に残した |
+| `tests/e2e/axeStorybookBaseline.json` | 11 レコードを削除（`records: []`）。同上 |
+| `tests/e2e/a11y/axeManifest.ts` | 8 route の `expect` を `baseline` → `pass` に |
+| `tests/e2e/axeStorybookManifest.ts` | 2 story file の `expect` を `baseline` → `pass` に（note も実装に追随して更新） |
 
 manifest の `expect` の変更は **ゲートを緩めていない**。spec 自身が
 「違反を FIX したら manifest を `pass` にして台帳レコードを同じ commit で削除する」と
-指示している（`e2e/a11y/axe-public-routes.spec.ts` の失敗メッセージ /
-`e2e/a11y/axe-storybook-verdict.ts`）。`pass` の宣言は「違反が 1 件もない」ことを
+指示している（`tests/e2e/axePublicRoutes.spec.ts` の失敗メッセージ /
+`tests/e2e/axeStorybookVerdict.ts`）。`pass` の宣言は「違反が 1 件もない」ことを
 意味するので、**この変更はゲートの判定を厳しくする方向**である。
 ルートの集合・story の集合・走査タグ・比較式には一切手を入れていない。
 
 ## 4. 負の対照（空の台帳が恒久 green にならないことの確認）
 
-1. `src/editorial/nav/PublicNav.tsx` の `<li>` を外して **修正前の markup に戻し**、
+1. `src/editorial/navigation/PublicNav.tsx` の `<li>` を外して **修正前の markup に戻し**、
    再ビルドした。
 2. 同じ測定をやり直すと、`list` が 7 route で再検出された
    （`/about` `/keyboard` `/contact` `/portfolio` `/portfolio/my-web-2026`
@@ -142,7 +142,7 @@ position・size・font・color・margin・padding）。
 - route / story を manifest から外していない。
 - 比較式（`axe-storybook-verdict.ts`）と spec を変更していない。
 - owner の承認記録を **どこにも作っていない**
-  （`quality/copy-editorial-approvals.json` / `quality/stale-content-review.json` /
-  `quality/wcag-review-matrix.json` は無変更）。
+  （`quality/signoff//editorialTextApprovals.json` / `quality/staleContentReview.json` /
+  `quality/audit//wcagReviewMatrix.json` は無変更）。
 - 可視テキスト（日文・英文とも）を書き換えていない。直したのは markup と
   `aria-label` の属性値だけで、**見た目は 1 pixel も変わっていない**（§5）。

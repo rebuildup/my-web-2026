@@ -1,24 +1,24 @@
 import { Fragment } from 'react';
 import { css } from '../../styled-system/css';
-import { Stack, listResetClassName } from '../editorial/primitives/Flow';
-import { Split } from '../editorial/primitives/Grid';
-import { EditorialIndex } from '../editorial/primitives/EditorialIndex';
-import { PageHero } from '../editorial/primitives/PageHero';
-import { PageSection } from '../editorial/primitives/PageSection';
-import { Panel } from '../editorial/primitives/Panel';
-import { SectionHeading } from '../editorial/primitives/SectionHeading';
-import { SkipLink } from '../editorial/primitives/SkipLink';
-import { TextLink } from '../editorial/primitives/TextLink';
+import { Stack, listResetClassName } from '../editorial/primitives/layout/Flow';
+import { Split } from '../editorial/primitives/layout/Grid';
+import { EditorialIndex } from '../editorial/primitives/blocks/EditorialIndex';
+import { PageHero } from '../editorial/primitives/blocks/PageHero';
+import { PageSection } from '../editorial/primitives/layout/PageSection';
+import { Panel } from '../editorial/primitives/layout/Panel';
+import { SectionHeading } from '../editorial/primitives/blocks/SectionHeading';
+import { SkipLink } from '../editorial/primitives/actions/SkipLink';
+import { TextLink } from '../editorial/primitives/actions/TextLink';
 import {
 	bodySansMdReset,
 	focusRing,
-	ledeSansLg,
+	ledeSansLg as _ledeSansLg,
 	noteMonoSm,
-	pageTitle,
+	pageTitle as _pageTitle,
 	vStackGap1,
-} from '../editorial/primitives/shared-styles';
-import { PURPOSE_LABEL_EN, PURPOSE_LABEL_JA } from './labels';
-import type { PublicContactChannel } from './public';
+} from '../editorial/primitives/styles/shared';
+import { PURPOSE_LABEL_EN, PURPOSE_LABEL_JA } from './channels/labels';
+import type { PublicContactChannel } from './channels/public';
 
 export interface ContactPageProps {
 	channels: readonly PublicContactChannel[];

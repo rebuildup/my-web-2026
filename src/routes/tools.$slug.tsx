@@ -2,21 +2,21 @@ import { Link, createFileRoute, notFound } from '@tanstack/react-router';
 import { useCallback, useRef } from 'react';
 import type { HTMLAttributeReferrerPolicy, ReactNode } from 'react';
 import { css } from '../../styled-system/css';
-import { PublicNav } from '../editorial/nav';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
-import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
-import { Container } from '../editorial/primitives/Container';
-import { SectionHeading } from '../editorial/primitives/SectionHeading';
-import { focusRing, linkAccent } from '../editorial/primitives/shared-styles';
+import { PublicNav } from '../editorial/navigation';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/navigation/Breadcrumbs';
+import { breadcrumbsChrome } from '../editorial/navigation/Breadcrumbs.styles';
+import { Container } from '../editorial/primitives/layout/Container';
+import { SectionHeading } from '../editorial/primitives/blocks/SectionHeading';
+import { focusRing as _focusRing, linkAccent } from '../editorial/primitives/styles/shared';
 import type {
 	AcceptedToolMessage,
 	EmbedViolation,
 	ToolHostMessageDeclaration,
-} from '../tools/embed-policy';
-import type { EmbedPrivacyViolation } from '../tools/embed-privacy';
+} from '../tools/embed/policy';
+import type { EmbedPrivacyViolation } from '../tools/embed/privacy';
 import type { BlockedToolView, DisabledToolView } from '../tools/public';
 import { loadToolPage } from '../tools/public';
-import { useToolHostMessage } from '../tools/use-tool-host-message';
+import { useToolHostMessage } from '../tools/useToolHostMessage';
 
 /**
  * TanStack Start route for any Tool iframe shell.
@@ -46,7 +46,7 @@ import { useToolHostMessage } from '../tools/use-tool-host-message';
  * `/tools`, so the 404 path is a meaningful surface — not a blank
  * page with a default string. The breadcrumb chain also drops the
  * `/tools/$slug` leaf when the loader throws (see
- * `src/editorial/nav/route-labels.ts`), so the visible chrome
+ * `src/editorial/navigation/route-labels.ts`), so the visible chrome
  * stops at "Home > Tools" rather than misleadingly showing a
  * stub "Tool" leaf for a slug that does not exist.
  *
@@ -198,7 +198,7 @@ export const Route = createFileRoute('/tools/$slug')({
 				// graduates from pilot to production.
 				//
 				// Issue #418: the exclusion is declared in
-				// `INDEX_EXCLUSIONS` (scripts/seo-head-contract.mjs), so
+				// `INDEX_EXCLUSIONS` (script/seoHeadContract.mjs), so
 				// the gate reads this as a recorded decision rather than
 				// as drift, and it still requires the canonical below.
 				{ name: 'robots', content: 'noindex' },
@@ -277,8 +277,8 @@ function ToolChrome({ children }: { children: ReactNode }) {
  *
  * This route deliberately renders no `<main>` landmark. `nav` and
  * `main` are separate decisions: restoring / removing the chrome does
- * not create a content landmark, and both `e2e/compat/contract.ts` and
- * `scripts/check-a11y-heading-landmarks.mjs` register `main: 'none'`
+ * not create a content landmark, and both `tests/e2e/compat/contract.ts` and
+ * `script/checkA11yHeadingLandmarks.mjs` register `main: 'none'`
  * for the Tools surfaces.
  */
 function ToolNotFound() {
@@ -445,7 +445,7 @@ function ToolEmbedShell({
 				// shell route goes through `toolRouteSecurityPolicy()`
 				// in `src/server.ts` and `public/_headers` carries the
 				// grant for `/tools/<slug>/app/**` (see
-				// `docs/security/security-headers.md` §3). See
+				// `docs/security/headers.md` §3). See
 				// `docs/tools/embed-policy.md` §2.
 				allow={allow}
 				// Issue #817: the Permissions-Policy half of the

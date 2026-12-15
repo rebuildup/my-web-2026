@@ -27,7 +27,7 @@ import {
  *
  * The end-to-end behaviour through the real Worker (including "a
  * refused write leaves no row in D1") lives in
- * `test/integration/csrf-contract.test.ts`; this file is the fast
+ * `test/workerd/csrf-contract.test.ts`; this file is the fast
  * Node-environment half.
  */
 

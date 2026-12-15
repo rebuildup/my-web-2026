@@ -9,7 +9,7 @@ import {
 	githubReleaseItems,
 	portfolioWorkItems,
 } from '../../activity/sources';
-import type { HomeGitHubActivity } from '../../home/activity/contract';
+import type { HomeGitHubActivity } from '../../home/activity/github/contract';
 
 /**
  * `/activity` assembly — compose the per-source reads into the

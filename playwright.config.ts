@@ -1,26 +1,26 @@
 import { defineConfig, devices } from '@playwright/test';
 
-import { isLocalOrigin } from './scripts/_local-origin.mjs';
+import { isLocalOrigin } from './script/_local-origin.mjs';
 
 /**
  * Playwright configuration for my-web-2026.
  *
  * Tests cover these surfaces today:
- *   1. `e2e/smoke.spec.ts` — HTTP + home composition.
- *   2. `e2e/prod-smoke.spec.ts` — production-only smoke, runs via
+ *   1. `tests/e2e/smoke.spec.ts` — HTTP + home composition.
+ *   2. `tests/e2e/prodSmoke.spec.ts` — production-only smoke, runs via
  *      `pnpm run e2e:prod` (= `PLAYWRIGHT_BASE_URL=https://rebuildup.dev
- *      playwright test e2e/prod-smoke.spec.ts`). Triggers the GH
+ *      playwright test tests/e2e/prodSmoke.spec.ts`). Triggers the GH
  *      Actions `production smoke` workflow on `workflow_dispatch`. The
  *      Issue #500 representative-route group in that file also runs
  *      offline via `pnpm run e2e:prod:local`, which keeps
  *      `PLAYWRIGHT_BASE_URL` on localhost so nothing resolves the
  *      production hostname.
- *   3. `e2e/tools-index.spec.ts` — `/tools` index page contract.
- *   4. `e2e/tools-prototype.spec.ts` — `/tools/prototype` iframe
+ *   3. `tests/e2e/toolsIndex.spec.ts` — `/tools` index page contract.
+ *   4. `tests/e2e/toolsPrototype.spec.ts` — `/tools/prototype` iframe
  *      contract against the **built** Tool artifact.
- *   5. `e2e/csrf.spec.ts` — boundary CSRF contract over real HTTP
+ *   5. `tests/e2e/csrf.spec.ts` — boundary CSRF contract over real HTTP
  *      (same-origin write accepted, cross-site write refused).
- *   6. `e2e/admin-authorization.spec.ts` — admin route / API-key scope
+ *   6. `tests/e2e/adminAuthorization.spec.ts` — admin route / API-key scope
  *      matrix in a real browser (Issue #441).
  *
  * The webServer block below spins up `pnpm preview` (= `vite preview`
@@ -29,7 +29,7 @@ import { isLocalOrigin } from './scripts/_local-origin.mjs';
  * Tool iframe spec asserts that the same-origin Tool artifact at
  * `/tools/<slug>/app/index.html` is reachable from the host — the
  * artifact only exists in `dist/client/` (produced by
- * `scripts/build-tools.mjs` after `vite build`), NOT under the dev
+ * `script/build-tools.mjs` after `vite build`), NOT under the dev
  * server. The CI workflow runs `pnpm run validate:integration` (which
  * includes `pnpm run build`) before invoking `pnpm run e2e`, so the
  * `dist/` tree is guaranteed to be present when Playwright starts.
@@ -58,7 +58,7 @@ const BASE_URL = LOCAL_SMOKE
 
 // The local D1 state (`.tmp/d1state`) must be migrated and seeded
 // BEFORE the preview server starts serving from it. That work runs in
-// `scripts/e2e-local-bootstrap.mjs`, wired in as the `webServer.command`
+// `script/browserLocalBootstrap.mjs`, wired in as the `webServer.command`
 // below — NOT in `globalSetup`.
 //
 // The reason is ordering, and the ordering is not what the two hooks'
@@ -71,13 +71,13 @@ const BASE_URL = LOCAL_SMOKE
 // `release-0-6-0` spent eight commits on a 600s `spawnSync pnpm
 // ETIMEDOUT` (Issue #262).
 export default defineConfig({
-	testDir: './e2e',
+	testDir: './tests/e2e',
 	// `globalSetup` no longer prepares anything — it VERIFIES that the
 	// pre-server bootstrap produced the schema the specs need, and
 	// throws if it did not. Production runs against
 	// `https://rebuildup.dev`, which already owns its D1 and has no
 	// local state directory to check, so it is skipped there.
-	globalSetup: isLocalOrigin(BASE_URL) ? './e2e/global-setup.ts' : undefined,
+	globalSetup: isLocalOrigin(BASE_URL) ? './tests/e2e/globalSetup.ts' : undefined,
 	timeout: 30_000,
 	expect: { timeout: 5_000 },
 	fullyParallel: true,
@@ -109,7 +109,7 @@ export default defineConfig({
 	// ONE documented exception: `pnpm run e2e:prod:local`, which sets
 	// `E2E_LOCAL_PROD_SMOKE=1` and runs the production spec file
 	// against the LOCAL preview build. It is safe precisely because
-	// `e2e/prod-smoke.spec.ts` navigates to the `baseURL` this config
+	// `tests/e2e/prodSmoke.spec.ts` navigates to the `baseURL` this config
 	// resolves (here: `http://127.0.0.1:3000`) instead of a hardcoded
 	// production origin, and because its Issue #43 group — which does
 	// hardcode the canonical origin, including the one deliberate write
@@ -118,7 +118,7 @@ export default defineConfig({
 	// exists so the Issue #500 representative-route contract is
 	// reproducible offline and its verification screenshot can be
 	// captured without reading production.
-	// `e2e/prod-portfolio.spec.ts` stays ignored either way: it is the
+	// `tests/e2e/prodPortfolio.spec.ts` stays ignored either way: it is the
 	// separate G15 post-publication contract and needs published entries
 	// plus production media.
 	//
@@ -164,7 +164,7 @@ export default defineConfig({
 					// Issue #728. `seo-status.spec.ts` and
 					// `portfolio-markdown-xss.spec.ts` are NOT ignored here
 					// on purpose: they carry their own guard
-					// (`scripts/_local-only-spec.mjs`), and a file that is
+					// (`script/_localOnlySpec.mjs`), and a file that is
 					// silently NOT COLLECTED looks exactly like a file
 					// that verified something. Letting them load means a
 					// full-suite run against a deployed origin FAILS with
@@ -179,7 +179,7 @@ export default defineConfig({
 	// into `dist/client/tools/<slug>/app/` (the collected Tool artifact)
 	// and the dev server does NOT serve those static files. The CI
 	// workflow already ran `pnpm run build` (= `vite build` +
-	// `scripts/build-tools.mjs` + `scripts/check-client-bundle.mjs`)
+	// `script/build-tools.mjs` + `script/checkClientBundle.mjs`)
 	// before this step, so the `dist/` tree is guaranteed to be present.
 	// For local dev, run `pnpm run build` before `pnpm run e2e` (or rely
 	// on `reuseExistingServer: !CI` if a preview is already up). Local
@@ -195,7 +195,7 @@ export default defineConfig({
 	// than quietly running against an unprepared database (Issue #262).
 	webServer: isLocalOrigin(BASE_URL)
 		? {
-				command: `node scripts/e2e-local-bootstrap.mjs --port=${PORT}`,
+				command: `node script/browserLocalBootstrap.mjs --port=${PORT}`,
 				url: BASE_URL,
 				timeout: 60_000,
 				reuseExistingServer: !process.env.CI,

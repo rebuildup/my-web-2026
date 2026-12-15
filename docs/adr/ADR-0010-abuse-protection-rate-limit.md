@@ -108,7 +108,7 @@ authenticated endpoint, mounted by Hono middleware after
 
 The Better Auth api-key plugin's per-key rate limit is
 **intentionally configured off** (`apiKey({ rateLimit: { enabled:
-false } })` in `src/cloudflare/auth/better-auth.ts`). Reasons,
+false } })` in `src/cloudflare/auth/instance.ts`). Reasons,
 recorded for posterity:
 
 - The plugin's rate limit fires inside `auth.api.verifyApiKey`,
@@ -159,7 +159,7 @@ The Decision above is unchanged. This ticket added the **evidence**
 and one additive header:
 
 - The behavioural claims in "Validation" are now executed by
-  `test/integration/write-rate-limit.test.ts` against the **real**
+  `test/workerd/protection/writeRateLimit.test.ts` against the **real**
   Miniflare rate-limit binding in the local workerd pool: the 60-write
   budget, a 100-request burst capped at the budget, the write bucket
   being shared across `PUT` / `DELETE /api/v1/reactions` and
@@ -168,7 +168,7 @@ and one additive header:
   D1.
 - `rateLimit` now adds `Retry-After: 60` to the 429. The body stays
   `{ error: 'rate_limited' }`. See
-  [`docs/security/write-rate-limit.md`](../security/write-rate-limit.md).
+  [`docs/security/boundary/write-rate-limit.md`](../security/write-rate-limit.md).
 - The middleware unit test no longer runs an inlined copy of the
   middleware; it mounts the exported middleware with a fake binding.
 

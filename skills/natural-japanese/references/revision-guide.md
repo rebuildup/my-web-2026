@@ -58,7 +58,7 @@ Web検索が使えない環境（Claude.aiなど）では、この往復を自�
 | `english_syntax_inanimate_subject` / `inanimate_subject_morph` | 無生物主語+他動詞 | 主語を人や状況に戻すか、述語を状態描写に変える |
 | `english_syntax_cleft_because` | 「それは〜。なぜなら〜」型（EXPERIMENTAL、デフォルト無効） | 理由を先に書くか、1文にまとめる |
 | `high_bold_density` / `high_bullet_ratio` / `boilerplate_heading` / `numbered_phase_structure` / `high_emoji_symbol_density` | Markdown構造レベルの教科書的AI癖（太字多用・箇条書き偏重・「まとめ」等の定型見出し・番号付きフェーズ構造・絵文字/装飾記号の多用）。すべて EXPERIMENTAL、デフォルト無効 | `--experimental` で出力させたうえで、構成を見直す（太字を減らす、箇条書きの一部を地の文に戻す、定型見出しをやめて内容そのもので締める） |
-| `semantic_topic_flatness`（`scripts/semantic.py`、EXPERIMENTAL・opt-in、lint.pyには非組み込み） | 話題の起伏。同じ主題を同じ抽象度で刻み続けていないか | 具体例への降下・視点の転換・短い脱線で意味的な緩急をつける |
+| `semantic_topic_flatness`（`script/semantic.py`、EXPERIMENTAL・opt-in、lint.pyには非組み込み） | 話題の起伏。同じ主題を同じ抽象度で刻み続けていないか | 具体例への降下・視点の転換・短い脱線で意味的な緩急をつける |
 
 EXPERIMENTAL 系（`--experimental` を付けないと出力されない）は、まだコーパスで定量校正されていないか、無反応（human/aiともほぼ発火なし）と判定された検出器。校正が進むまでは判断材料としての信頼度が低いことを踏まえて扱う。
 

@@ -8,7 +8,7 @@ import {
 	pushVisit,
 	readVisitTrail,
 	recordVisit,
-	writeVisitTrail,
+	writeVisitTrail as _writeVisitTrail,
 } from './trail';
 
 function fakeStorage(initial: Record<string, string> = {}): VisitTrailStorage & {

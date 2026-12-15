@@ -1,5 +1,5 @@
 import { useLocation } from '@tanstack/react-router';
-import { WaitingSurface } from './WaitingState';
+import { WaitingSurface } from './State';
 
 /**
  * RoutePendingState — the router-wide binding of `WaitingSurface`

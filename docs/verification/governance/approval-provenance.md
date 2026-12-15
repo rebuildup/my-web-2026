@@ -1,12 +1,12 @@
 # 承認記録の provenance 監査 (Issue #720)
 
-> `quality/copy-editorial-approvals.json` と `quality/stale-content-review.json` に
+> `quality/signoff//editorialTextApprovals.json` と `quality/staleContentReview.json` に
 > 残る **全 27 記録** について、**誰が実際に決めたか** と **それを裏付ける
 > traceable な owner artefact があるか** を判定し、分類し直した結果である。
 > gate の正本は
-> [`../../../scripts/check-copy-editorial-approval.mjs`](../../../scripts/check-copy-editorial-approval.mjs)
+> [`../../../script/checkEditorialTextApproval.mjs`](../../../script/checkEditorialTextApproval.mjs)
 > と
-> [`../../../scripts/check-stale-content-review.mjs`](../../../scripts/check-stale-content-review.mjs)、
+> [`../../../script/checkStaleContentReview.mjs`](../../../script/checkStaleContentReview.mjs)、
 > 運用手順は
 > [`../../runbook/copy-editorial-approval.md`](../../runbook/copy-editorial-approval.md)
 > と
@@ -22,8 +22,8 @@ registry 21 件）は **owner 本人の判断を暗示していた**。
 
 | 台帳 | Issue #720 の監査時 | Issue #754 の訂正後 |
 | --- | --- | --- |
-| `quality/copy-editorial-approvals.json`（6 件） | `decision: "approved"` / `reviewer: "rebuildup"` | `decision: "pending"` / `reviewer: null` |
-| `quality/stale-content-review.json`（21 件） | `reviewedBy: "owner"` | `reviewedBy: "agent"` |
+| `quality/signoff//editorialTextApprovals.json`（6 件） | `decision: "approved"` / `reviewer: "rebuildup"` | `decision: "pending"` / `reviewer: null` |
+| `quality/staleContentReview.json`（21 件） | `reviewedBy: "owner"` | `reviewedBy: "agent"` |
 
 `fingerprint` / `reviewedAt` / `provenance` / `note` / `comparisons` は
 **一切変更していない**。変えたのは **判断していないのに判断を主張していた
@@ -75,7 +75,7 @@ green の CI が「owner が確認済み」の証明のように読まれてい�
 
 ## 3. 監査結果 — copy 編集承認台帳（6 件）
 
-対象: `quality/copy-editorial-approvals.json`
+対象: `quality/signoff//editorialTextApprovals.json`
 
 | id | PR | reviewer | decision | 分類 | traceable な owner artefact | 場所 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -99,7 +99,7 @@ green の CI が「owner が確認済み」の証明のように読まれてい�
 
 ## 4. 監査結果 — 鮮度 registry（21 件）
 
-対象: `quality/stale-content-review.json`。監査時点では `reviewedBy` は全件
+対象: `quality/staleContentReview.json`。監査時点では `reviewedBy` は全件
 `"owner"` であった（Issue #754 で全件 `"agent"` に訂正された — §0）。
 （ Issue #437 の comment は「15 件」と数えている。後半 6 件は後から足された）。
 
@@ -111,7 +111,7 @@ green の CI が「owner が確認済み」の証明のように読まれてい�
 | `about-current-heading` | `src/about/components/AboutPage.tsx` | owner / 2026-10-22 | `agent-recorded` / `unconfirmed` | 同上 |
 | `about-current-description` | `src/about/components/AboutPage.tsx` | owner / 2026-10-22 | `agent-recorded` / `unconfirmed` | 同上 |
 | `about-active-parked-legend` | `src/about/components/AboutPage.tsx` | owner / 2026-10-22 | `agent-recorded` / `unconfirmed` | 同上 |
-| `about-video-commission-parked` | `src/about/data.ts` | owner / 2026-10-22 | `agent-recorded` / `unconfirmed` | 同上 |
+| `about-video-commission-parked` | `src/about/facts/data.ts` | owner / 2026-10-22 | `agent-recorded` / `unconfirmed` | 同上 |
 | `contact-intro-current-only` | `src/contact/page.tsx` | owner / 2026-10-22 | `agent-recorded` / `unconfirmed` | 同上 |
 | `contact-intro-unpublished-excluded` | `src/contact/page.tsx` | owner / 2026-10-22 | `agent-recorded` / `unconfirmed` | 同上 |
 | `contact-commission-not-accepted` | `src/contact/page.tsx` | owner / 2026-10-22 | `agent-recorded` / `unconfirmed` | 同上 |
@@ -120,7 +120,7 @@ green の CI が「owner が確認済み」の証明のように読まれてい�
 | `contact-empty-add-instruction` | `src/contact/page.tsx` | owner / 2026-10-22 | `agent-recorded` / `unconfirmed` | 同上 |
 | `home-composer-channels-current` | `src/home/composer.tsx` | owner / 2026-10-22 | `agent-recorded` / `unconfirmed` | 同上 |
 | `home-status-latest-reachability` | `src/home/status/tiles.tsx` | owner / 2026-10-22 | `agent-recorded` / `unconfirmed` | 同上（この 1 件は `52320395` で note が更新されている） |
-| `portfolio-seed-evidence-current-sale` | `src/portfolio/seed.ts` | owner / 2026-10-22 | `agent-recorded` / `unconfirmed` | 同上 |
+| `portfolio-seed-evidence-current-sale` | `src/portfolio/records/seed.ts` | owner / 2026-10-22 | `agent-recorded` / `unconfirmed` | 同上 |
 | `routes-contact-channels-current` | `src/routes/contact.tsx` | owner / 2026-10-22 | `agent-recorded` / `unconfirmed` | 同上 |
 
 artefact（共通）: [Issue #437 comment](https://github.com/rebuildup/my-web-2026/issues/437#issuecomment-6337569318)
@@ -132,9 +132,9 @@ artefact（共通）: [Issue #437 comment](https://github.com/rebuildup/my-web-2
 | `projects-dotfiles-freshness-unavailable` | `src/projects/DotfilesIntroductionPage.tsx` | owner / 2026-10-22 | `agent-recorded` / `unconfirmed` | **無し**（owner comment は 15 件しか名指ししていない） |
 | `projects-dotfiles-stale-notice` | `src/projects/DotfilesIntroductionPage.tsx` | owner / 2026-10-22 | `agent-recorded` / `unconfirmed` | 同上 |
 | `projects-dotfiles-missing-snapshot` | `src/projects/DotfilesIntroductionPage.tsx` | owner / 2026-10-22 | `agent-recorded` / `unconfirmed` | 同上 |
-| `projects-unavailable-not-public` | `src/projects/unavailable-copy.ts` | owner / 2026-10-22 | `agent-recorded` / `unconfirmed` | 同上 |
-| `projects-unavailable-not-current-suffix` | `src/projects/unavailable-copy.ts` | owner / 2026-10-22 | `agent-recorded` / `unconfirmed` | 同上 |
-| `projects-unavailable-fallback-notice` | `src/projects/unavailable-copy.ts` | owner / 2026-10-22 | `agent-recorded` / `unconfirmed` | 同上 |
+| `projects-unavailable-not-public` | `src/projects/unavailableText.ts` | owner / 2026-10-22 | `agent-recorded` / `unconfirmed` | 同上 |
+| `projects-unavailable-not-current-suffix` | `src/projects/unavailableText.ts` | owner / 2026-10-22 | `agent-recorded` / `unconfirmed` | 同上 |
+| `projects-unavailable-fallback-notice` | `src/projects/unavailableText.ts` | owner / 2026-10-22 | `agent-recorded` / `unconfirmed` | 同上 |
 
 **owner 確認済みの記録: 0 件 / owner 確認待ち: 21 件。**
 
@@ -162,7 +162,7 @@ provenance を差し替える:
    既に書き下来的なので、**採否の判断**だけが残っている）。
 2. その判断を **PR review または issue comment** として残す（traceable な
    artefact。gate が `reference` に指すのはこの URL である）。
-3. `quality/copy-editorial-approvals.json` の該当 record の `provenance` を
+3. `quality/signoff//editorialTextApprovals.json` の該当 record の `provenance` を
    `kind: "owner-review"` / `reference: "<その URL>"` /
    `recordedBy: "<owner の識別子>"` / `ownerConfirmation: "confirmed"` に更新する。
 
@@ -213,10 +213,10 @@ gate が緑であることは「公開日本語 copy に owner 承認がある�
 
 この限界は次で宣言されている:
 
-- `scripts/check-copy-editorial-approval.mjs` のファイルヘッダ
-- `scripts/check-stale-content-review.mjs` のファイルヘッダ
-- `docs/runbook/copy-editorial-approval.md` §7
-- `docs/runbook/stale-content-review.md`
+- `script/checkEditorialTextApproval.mjs` のファイルヘッダ
+- `script/checkStaleContentReview.mjs` のファイルヘッダ
+- `docs/runbook/inspection/copy-editorial-approval.md` §7
+- `docs/runbook/inspection/stale-content-review.md`
 - `docs/personal/owner.md`
 
 ## 7. この Issue が **していない** こと
@@ -228,7 +228,7 @@ gate が緑であることは「公開日本語 copy に owner 承認がある�
 - **既存 rule を弱めていない。** `no-approval-record` / `stale-approval` /
   fingerprint binding / proposal disposition / comparison の rule はそのまま
   動き、**追加** した。
-- **`quality/wcag-review-matrix.json` に触れていない。** その台帳は Issue
+- **`quality/audit//wcagReviewMatrix.json` に触れていない。** その台帳は Issue
   #722 の ticket が所有するファイルである（WCAG ledger は既に
   `auto-pass` / `human-verified` / `human-failed` / `not-reviewed` の語彙を
   持っており、`auto-pass` から `human-verified` への経路が無い）。この Issue

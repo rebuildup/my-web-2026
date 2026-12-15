@@ -1,16 +1,16 @@
 # 本文と UI の色コントラスト AA を検証する（Issue #399）
 
 > 検証対象: 出荷しているトークン層
-> （`src/editorial/tokens.ts` の raw tokens と
-> `src/editorial/semantic-tokens.ts` の semantic tokens）。
+> （`src/editorial/palette/tokens.ts` の raw tokens と
+> `src/editorial/palette/semantic-tokens.ts` の semantic tokens）。
 > 判定の物差しは [WCAG 2.2](https://www.w3.org/TR/WCAG22/) の
 > **SC 1.4.3 Contrast (Minimum)（AA）** と、
 > 同じ比率を UI 部品に適用する **SC 1.4.11 Non-text Contrast（AA）**。
 >
 > 判定は散文ではなく **実測** である。
-> `scripts/check-a11y-contrast.mjs` が 2 つの TypeScript モジュールを
+> `script/checkA11yContrast.mjs` が 2 つの TypeScript モジュールを
 > 実際に import し、`{colors.brand.700}` 形式の参照を自前で解決して
-> 比率を計算する。`src/editorial/colors.md` の散文は記録であり、
+> 比率を計算する。`src/editorial/palette/colors.md` の散文は記録であり、
 > 判定の物差しではない。
 
 ## 適用対象・対象外・基準
@@ -89,7 +89,7 @@ Contrast = (L_lighter + 0.05) / (L_darker + 0.05)
 ## 何を直したか
 
  Issue #399 の gate を書く前は **散文だけが source of truth** だったため、
- 既に 2 つの「既知のギャップ」が `src/editorial/colors.md` に散文として
+ 既に 2 つの「既知のギャップ」が `src/editorial/palette/colors.md` に散文として
  残っていた。実測して **両方とも基準未満** であることを確認したので直した。
 
 | 組み合わせ | 修正前 | 修正後 | 判定 |
@@ -104,7 +104,7 @@ Contrast = (L_lighter + 0.05) / (L_darker + 0.05)
    500 より暗い唯一の step は `neutral.900`（＝ `text.default`、本文の色）である。
    つまり、既存 ramp の別 step では「4.5:1 を満たす補助本文」は作れなかった。
 2. そこで raw tokens に **新しい step `neutral.600`（`#475569`）** を足した。
-   理由は `src/editorial/tokens.ts` に **英語** でコメントとして残してある
+   理由は `src/editorial/palette/tokens.ts` に **英語** でコメントとして残してある
    （`src/**` に日本語テキストを追加しないという規約のため）。
 3. **hue と彩度の意図は変えていない。** 同じ slate 系で、変わるのは明度だけ。
    「控えめな補助本文」というキャラクターは保たれている。
@@ -146,7 +146,7 @@ exit 1** になる。
 
 ## fixture
 
-`scripts/fixtures/a11y-contrast/` に、gate が **実際に読む** fixture を置いている。
+`test/fixtures/a11y-contrast/` に、gate が **実際に読む** fixture を置いている。
 各ファイルは自分の期待（`pass` / `fail` / `unresolved`）を宣言し、
 gate はそれに従って **違反**（`pass` の_expectation を破ったとき）または
 **検出**（`fail` / `unresolved` の_expectation を満たしたとき）を報告する。
@@ -200,7 +200,7 @@ gate が緑のままになる」を塞ぐために、次の 3 つを gate が落
 ```bash
 pnpm run a11y:contrast:check        # 機械検査（gate）
 pnpm run capture:a11y-contrast      # Chromium で実測して WebP を生成
-node --test scripts/check-a11y-contrast.test.mjs
+node --test script/checkA11yContrast.test.mjs
 ```
 
 ## 機械検査が誤検知したら何をするか
@@ -216,7 +216,7 @@ node --test scripts/check-a11y-contrast.test.mjs
    gate 自身を緩める形での修正ではなく、
    「この組合せは対象外」という **決定** として
    `EXCLUDED_TOKENS` に理由付きで書き出す。
-4. その判断は `src/editorial/colors.md` と本資料に追記する。
+4. その判断は `src/editorial/palette/colors.md` と本資料に追記する。
    黙って基準を下げない。
 
 ## 既知の制約
@@ -226,6 +226,6 @@ node --test scripts/check-a11y-contrast.test.mjs
   見た目の判断は owner のものである。
 - **要素レベルの合成（祖先 `opacity`）は対象外。**
   `/tools` の "Coming soon" カード（`opacity: 0.85`）は、
-  描画上 `text.muted` が 3.56:1 まで落ちる。`src/editorial/colors.md` に
+  描画上 `text.muted` が 3.56:1 まで落ちる。`src/editorial/palette/colors.md` に
   記録済みの既存の事項で、本 Issue の token 対の領域外である。
 - **色の意味の適切さは人の評価。** 上記「人間の評価」のとおり。

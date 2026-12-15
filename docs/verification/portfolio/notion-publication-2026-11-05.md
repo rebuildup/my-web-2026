@@ -40,7 +40,7 @@ ADR-0018 §2.11 / Issue #765。2026-11-04 に本文とメディアを投入し�
 
 | property | 設定値 | 根拠 |
 | --- | --- | --- |
-| `PeriodStart` | `2025` | `docs/migration/portfolio-2025-to-2026-classification.json` の legacy id `FlashBeat-BGM` の `published_at` = 2025-07-28 |
+| `PeriodStart` | `2025` | `docs/migration/portfolio2025To2026Classification.json` の legacy id `FlashBeat-BGM` の `published_at` = 2025-07-28 |
 | `Facets` | `other` | 同レコードに facet が無く、作曲した BGM は `develop` / `video` / `design` のいずれでもない |
 | `Role` | `Composition` | 同レコードの `summary` が「自作音ゲーFlashBeatのテーマ曲 作曲しました」 |
 
@@ -59,7 +59,7 @@ ADR-0018 §2.11 / Issue #765。2026-11-04 に本文とメディアを投入し�
 
 ## 4. ingest の結果
 
-`node scripts/sync-portfolio-notion.mjs --r2-target=production`（書き込みあり）。
+`node script/syncPortfolioNotion.mjs --r2-target=production`（書き込みあり）。
 
 ```
 synced records=69 findings=0 skipped_draft=0 media=145
@@ -78,7 +78,7 @@ synced records=69 findings=0 skipped_draft=0 media=145
 
 ## 5. 結果としての snapshot
 
-`src/portfolio/notion/generated/snapshot.json` が書き換わった。
+`src/portfolio/notion/snapshot.json` が書き換わった。
 
 | 項目 | 値 |
 | --- | --- |
@@ -90,7 +90,7 @@ synced records=69 findings=0 skipped_draft=0 media=145
 | ファイルサイズ | 163,784 B |
 
 **これまで committed snapshot は空の `unavailable` プレースホルダだった。**
-その前提で書かれていたテスト（`src/portfolio/load.test.ts` /
+その前提で書かれていたテスト（`src/portfolio/loading/loading/load.test.ts` /
 `load.query-budget.test.ts` の D1 単独ケース、`notion/contract.test.ts` の
 「database 未接続なら 0 件」）は、D1 だけを見る意図を明示する
 （`cmsProjects: []`）か、公開境界の検証に置き換えた。**公開境界は変えていない**:
@@ -119,4 +119,4 @@ npx vitest run src/portfolio
 ```
 
 `.tmp/` の 3 スクリプトは一時 artefact（gitignore 対象）で、運用手順は
-`docs/runbook/notion-portfolio-sync.md` が正本である。
+`docs/runbook/integrations/notion-portfolio-sync.md` が正本である。

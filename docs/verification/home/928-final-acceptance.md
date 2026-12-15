@@ -12,7 +12,7 @@
   の実 `/` ルート。fixture/story ではない
 - a11y: `pnpm exec playwright test e2e/a11y/` を **fresh production
   build**（`pnpm run build` → `vite preview`、seeded local D1）で実行
-- capture: `scripts/capture-home-928.mjs`（本 PR で追加）
+- capture: `script/captureHome928.mjs`（本 PR で追加）
 
 ## 実画面キャプチャ（`928-home-*.webp`、全ページ・2x）
 
@@ -44,15 +44,15 @@ skip link・`main#main` landmark あり。
 
 ## a11y / モーション
 
-- `e2e/a11y/axe-public-routes.spec.ts`: **20/20 pass**（`/` 含む全公開
+- `tests/e2e/axePublicRoutes.spec.ts`: **20/20 pass**（`/` 含む全公開
   ルート、axe-core WCAG 2.2 A/AA、既知 violation ledger なし）
-- `e2e/a11y/keyboard-navigation.spec.ts`: **13/13 pass**（skip link・
+- `tests/e2e/a11y/keyboardNavigation.spec.ts`: **13/13 pass**（skip link・
   Tab 順・mobile menu・reactions picker dialog の focus trap/Escape
   復帰・negative control 含む）
 - reduced-motion: `prefers-reduced-motion: reduce` での全ページ capture
   済み。既存の `current-projects-reduced-motion.webp`（#968）と併せ、
   モーション抑制時も情報が失われないことを確認
-- 公開データ境界: `test/integration/privacy-projection.test.ts` の
+- 公開データ境界: `test/workerd/privacy-projection.test.ts` の
   契約（owner 未承認の位置・活動・予定データを公開面に出さない）に
   適合。プライバシー通知は footer の「データと保持期間」として描画
 

@@ -1,19 +1,19 @@
 import { css } from '../../../styled-system/css';
-import { Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { Split } from '../../editorial/primitives/Grid';
-import { EditorialIndex } from '../../editorial/primitives/EditorialIndex';
-import { PageHero } from '../../editorial/primitives/PageHero';
-import { PageSection } from '../../editorial/primitives/PageSection';
-import { SectionHeading } from '../../editorial/primitives/SectionHeading';
-import { SkipLink } from '../../editorial/primitives/SkipLink';
+import { Stack, listResetClassName } from '../../editorial/primitives/layout/Flow';
+import { Split } from '../../editorial/primitives/layout/Grid';
+import { EditorialIndex } from '../../editorial/primitives/blocks/EditorialIndex';
+import { PageHero } from '../../editorial/primitives/blocks/PageHero';
+import { PageSection } from '../../editorial/primitives/layout/PageSection';
+import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading';
+import { SkipLink } from '../../editorial/primitives/actions/SkipLink';
 import {
 	focusRing,
-	ledeSansLg,
+	ledeSansLg as _ledeSansLg,
 	noteMonoSm,
-	pageTitle,
+	pageTitle as _pageTitle,
 	vStackGap1,
-} from '../../editorial/primitives/shared-styles';
-import { ABOUT_LINK_GROUPS, type AboutLink, type AboutLinkGroup } from '../links';
+} from '../../editorial/primitives/styles/shared';
+import { ABOUT_LINK_GROUPS as _aboutLinkGroups, type AboutLink, type AboutLinkGroup } from '../facts/links';
 
 /**
  * `/links` page composition (Issue #390).

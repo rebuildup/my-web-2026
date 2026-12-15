@@ -1,6 +1,6 @@
 # 資産の権利 / 出典 / ライセンス検証 — 検証レポート (#497)
 
-- 対象: `src/legal/**`（公開する資産の権利レビュー契約 + 表示 component）と `quality/asset-license-inventory.json`（レビュー済み記録）
+- 対象: `src/legal/**`（公開する資産の権利レビュー契約 + 表示 component）と `quality/signoff//assetLicenseInventory.json`（レビュー済み記録）
 - Issue: #497（`legal(content): 作品・フォント・画像素材のライセンス検証`）
 - 成果物: `docs/verification/legal/asset-license-review.webp`（検証画面）、`asset-license-review-report.md`（機械生成の実行記録）
 - 状態: **契約・記録・gate・表示 component・検証画面まで実装済み**。`/share/procon2026/` の同梱フォント 50 ファイルは公開ページが同梱するライセンス本文（Noto Sans JP = SIL OFL 1.1 / Material Symbols = Apache-2.0）で検証済み。PDF 6 / 画像 35 = **41 ファイルは保留判定のままで、公開の継続は §6 の owner 判断事項として未決**
@@ -10,8 +10,8 @@
 | 項目 | 値 |
 | --- | --- |
 | 描画対象 | `src/legal/AssetLicenseReview.stories.tsx` の `AssetLicenseReviewGallery`（shipped story module を harness が直接 import して描画） |
-| データ | **commit 済みの記録** `quality/asset-license-inventory.json`（story が import）。手書きのサンプルではない — 誰も出荷しないライセンスを証拠として撮らないため |
-| capture 手段 | `node scripts/capture-asset-license-review.mjs`（`.tmp/` に Vite harness を生成 → loopback 配信 → Playwright Chromium → `sharp` で WebP 化） |
+| データ | **commit 済みの記録** `quality/signoff//assetLicenseInventory.json`（story が import）。手書きのサンプルではない — 誰も出荷しないライセンスを証拠として撮らないため |
+| capture 手段 | `node script/captureAssetLicenseReview.mjs`（`.tmp/` に Vite harness を生成 → loopback 配信 → Playwright Chromium → `sharp` で WebP 化） |
 | 描画 CSS | リポジトリの Panda 設定（`postcss.config.mjs` → `panda.config.ts`）を harness の Vite build に渡したもの（実際の `src/styles.css`） |
 | viewport / DPR | 1440 x 900 / 1（`fullPage` 撮影） |
 | 生成物サイズ | 1440 x 4242 px、**253 kB** WebP（quality 80、budget 300 kB） |
@@ -22,7 +22,7 @@
 | 再現性 | **encode 段は決定的、ブラウザ撮影は byte 再現ではない**（プロセス間でも差が出る）。再生成は視覚的に同一であることを目標とする |
 | 時刻依存 | なし。`checkedOn` は記録が持つ日付で、`Date.now()` を使わない（Issue #499 の gallery と同じ方針） |
 
-Issue は `.png` 経路を指定しているが、**同名の圧縮 WebP**（幅 1440、quality 80）で commit した。`scripts/capture-asset-license-review.mjs` は `.webp` 以外の出力先を拒否し、PNG はメモリ上の buffer のみでファイルを書かない。これは `release-0-6-3` 以降の `docs/verification/**` 規約（`docs/verification/security/README.md`）に従ったもので、Issue の置き換えは未決の owner 判断ではない。
+Issue は `.png` 経路を指定しているが、**同名の圧縮 WebP**（幅 1440、quality 80）で commit した。`script/captureAssetLicenseReview.mjs` は `.webp` 以外の出力先を拒否し、PNG はメモリ上の buffer のみでファイルを書かない。これは `release-0-6-3` 以降の `docs/verification/**` 規約（`docs/verification/security/README.md`）に従ったもので、Issue の置き換えは未決の owner 判断ではない。
 
 ## 2. 画面が示している条件
 
@@ -71,7 +71,7 @@ Issue は `.png` 経路を指定しているが、**同名の圧縮 WebP**（幅
 | 対象 | 取得元 | 扱い |
 | --- | --- | --- |
 | Static Assets が verbatim で配信する全ファイル | `public/**`（現在 116 ファイル） | gate が列挙し、**1 ファイルにつきちょうど 1 件の記録**に主張されていなければ `L001` / `L002`（error） |
-| Vite が `src/**` から取り込んで `/assets/<hash>` として配信するバイト（Issue #780） | `src/**` の `import` / `export … from` / `import()` / CSS `url()` が指す画像・フォント・メディア（現在 10 ファイル = `src/home/digits/*.webp`） | 台帳ではなく **import 辺から導出**する（`collectServedSourceAssets`）。未記録は `L001`（error）、台帳に未レビューとして宣言されたものだけ `S002`（warn） |
+| Vite が `src/**` から取り込んで `/assets/<hash>` として配信するバイト（Issue #780） | `src/**` の `import` / `export … from` / `import()` / CSS `url()` が指す画像・フォント・メディア（現在 0 ファイル） | 台帳ではなく **import 辺から導出**する（`collectServedSourceAssets`）。未記録は `L001`（error）、台帳に未レビューとして宣言されたものだけ `S002`（warn） |
 | 実行時に取得される参照資産（フォント） | `src/routes/__root.tsx`、`external/*/index.html` の `use.typekit.net` 参照 | 記録に「コピーを配布しない」ことを宣言させる。判定は `provider-terms` |
 | ライセンス証拠のバイト | `LICENSE` ほか | sha256 を記録し、レビュー後に変われば `L005`（error）で再レビューを強制する |
 
@@ -79,15 +79,15 @@ Issue は `.png` 経路を指定しているが、**同名の圧縮 WebP**（幅
 
 ### 3.2 監査対象外（out of scope）とその理由
 
-- **`external/**`（Tool のソースと build 成果物）** — 同じバイトに 2 つの所有者が居ると記録の意味が失われる。Tool のライセンスファイル・lockfile・outbound host は Issue #466 の `quality/tool-artifact-inventory.json` と `pnpm run tools:artifact:check` が所有する。本 gate は verbatim 配信の `public/**`（`AUDITED_ROOTS`）と、`src/**` の import から導出した配信バイト（`SOURCE_ROOTS`）を監査する。Issue #780 以前は前者だけだったため、同じバイトを `src/` に置いて import するだけで gate を回避できた。
-- **`docs/**` / `e2e/**` / `migrations/**` / `scripts/**`** — 訪問者に配信されない。
+- **`external/**`（Tool のソースと build 成果物）** — 同じバイトに 2 つの所有者が居ると記録の意味が失われる。Tool のライセンスファイル・lockfile・outbound host は Issue #466 の `quality/tooling//toolArtifactInventory.json` と `pnpm run tools:artifact:check` が所有する。本 gate は verbatim 配信の `public/**`（`AUDITED_ROOTS`）と、`src/**` の import から導出した配信バイト（`SOURCE_ROOTS`）を監査する。Issue #780 以前は前者だけだったため、同じバイトを `src/` に置いて import するだけで gate を回避できた。
+- **`docs/**` / `e2e/**` / `migrations/**` / `script/**`** — 訪問者に配信されない。
 - **`dist/client/**` の Tool 成果物** — build 後にしか存在しない。`publication:check` / `tools:artifact:check` の領域。
 - **R2 の `MEDIA` オブジェクト** — 実行時に書き込まれるため commit 済みの記録では列挙できない。key の公開範囲は Issue #577 の `r2:media:audit` が所有する。
 - **LICENSE の条文解釈** — 本 gate は条文の当否を判定しない。識別子がこのリポジトリが意味しうる値であること、根拠ファイルが存在して変わっていないことだけを検査する。
 
 ### 3.3 公開する情報（記録が持つもの）
 
-`quality/asset-license-inventory.json` が持つのは **資産の権利属性だけ**である: id / 種別 / 名称 / 要約 / `covers`（リポジトリ相対 glob）/ `excludes`（他の記録へ渡すパターン）/ `publicPaths` / 由来 / 権利者 / SPDX 識別子 / 再配布モード / attribution 要否・文言・表示先 / 再配布条件 / 検証方法 / 確認日 / 検証メモ / 根拠 / 公開状態 / 外部ホスト。
+`quality/signoff//assetLicenseInventory.json` が持つのは **資産の権利属性だけ**である: id / 種別 / 名称 / 要約 / `covers`（リポジトリ相対 glob）/ `excludes`（他の記録へ渡すパターン）/ `publicPaths` / 由来 / 権利者 / SPDX 識別子 / 再配布モード / attribution 要否・文言・表示先 / 再配布条件 / 検証方法 / 確認日 / 検証メモ / 根拠 / 公開状態 / 外部ホスト。
 
 **持たないもの**: 氏名・連絡先・位置情報・利用実態・契約番号など個人データ。`rightsHolder` は文字列で、本 Issue の記録が使う値は `rebuildup`（LICENSE の著作権者表記）、`Google Inc.`（同梱フォントの著作権者）、`Google（Noto プロジェクト / Zen Fonts）`（参照フォントの権利者）、`null`（未記録）である。いずれも個人データではない。
 
@@ -121,17 +121,17 @@ Issue は `.png` 経路を指定しているが、**同名の圧縮 WebP**（幅
 | `L017` | info | 検証方法が未検証（= 保留の理由） |
 | `L018` | info | 第三者を同梱しているのにライセンスが記録されていない（= 保留の理由） |
 
-### 4.2 スコープと台帳（`scripts/check-asset-licenses.mjs`）
+### 4.2 スコープと台帳（`script/checkAssetLicenses.mjs`）
 
 契約の外側で、gate 自身が監査範囲について出す code がある。**どれも権利判定ではない** — 判定の意味は `src/legal/**` のまま変わらない。
 
 | code | severity | 条件 |
 | --- | --- | --- |
 | `S001` | error | `src/**` の import が asset 拡張子を指しているのに、そのファイルが存在しない（監査対象が実態より小さくなる） |
-| `S002` | warn | 未記録の配信バイトで、`quality/asset-license-pending.json` に**未レビューとして宣言**されている。権利は依然として記録されていない（owner 判断待ち） |
+| `S002` | warn | 未記録の配信バイトで、`quality/signoff//assetLicensePending.json` に**未レビューとして宣言**されている。権利は依然として記録されていない（owner 判断待ち） |
 | `S003` | error | 台帳の行が実態より長生きしている（ファイルが消えた / 資産記録ができた） |
 
-`quality/asset-license-pending.json` は**権利の記録ではない**。`licence` / `rightsHolder` / `evidence` を持てず、`ownerDecision` は `"pending"` 以外を受け付けない（`"excluded"` を書くと台帳が読めず exit 2）。台帳に載っているファイルは `uncoveredFiles` に数えられ続け、毎回 `S002` として出る。したがって「除外を宣言した」ことは「公開可にした」ことを意味しない。資産記録を追加すれば `S003` で行の削除を強制される。
+`quality/signoff//assetLicensePending.json` は**権利の記録ではない**。`licence` / `rightsHolder` / `evidence` を持てず、`ownerDecision` は `"pending"` 以外を受け付けない（`"excluded"` を書くと台帳が読めず exit 2）。台帳に載っているファイルは `uncoveredFiles` に数えられ続け、毎回 `S002` として出る。したがって「除外を宣言した」ことは「公開可にした」ことを意味しない。資産記録を追加すれば `S003` で行の削除を強制される。
 
 ### 4.3 記録の shape（`src/legal/inventory.ts`）
 
@@ -146,14 +146,14 @@ pnpm run assets:license:doc     # docs/verification/legal/asset-license-review-r
 pnpm run capture:asset-license-review  # 検証画面（WebP）を再撮影
 
 # テスト（cheap）
-node --test scripts/check-asset-licenses.test.mjs scripts/capture-asset-license-review.test.mjs
+node --test script/checkAssetLicenses.test.mjs script/captureAssetLicenseReview.test.mjs
 pnpm exec vitest run src/legal
 ```
 
 ## 6. 既知の制約（残るリスク）
 
 1. **`/share/procon2026/assets/` の PDF 6 / 画像 35 = 41 ファイルが保留のまま公開されている**（`L010` × 2）。同梱フォント 50 ファイルは公開ページのライセンス本文で解決済みなので、この残りの 41 ファイルだけが未決である。本 gate が意図的に **warn** にしているのは、公開の継続／取り下げが **owner の公開判断**であり、gate が公開面そのものを変える権限を持たないためである。gate の責務は「保留なのに公開中」という矛盾を毎回可視化することまで。owner が次のどちらかを決めるまで `L010` は残る。
-   - (a) 大会資料の転載条件・出典を `quality/asset-license-inventory.json` に記録する（`hold` → `publishable` になり `L010` は消える）。
+   - (a) 大会資料の転載条件・出典を `quality/signoff//assetLicenseInventory.json` に記録する（`hold` → `publishable` になり `L010` は消える）。
    - (b) `/share/procon2026/` を取り下げる（`publication-surface` の snapshot 更新を伴う別 PR）。
 2. **フォントのライセンス本文は HTML コメントとして同梱されている**。`/share/procon2026/` のソース（`<!-- FONT LICENSES ... -->`）から閲覧できるが、レンダリングされた画面には表示されない。OFL-1.1 が求める「コピーに著作権表示とライセンスを含める」は、この形で満たされている（`attributionDeliveredAt` は `/share/procon2026/`）。
 3. **検証画面は根拠ファイルを確認できない**（§2.4）。画面は導出値と「未確認」を表示し、file に対する権限は gate だけが持つ。両者の判定が食い違う場合は gate の記録が正である。
@@ -165,4 +165,4 @@ pnpm exec vitest run src/legal
    - `vite.config.ts` の `~` エイリアスだけを解決する。新しい alias を追加したら `SOURCE_PATH_ALIAS` を同じコミットで更新する（gate のテストが alias 解決を固定している）。
    - 変数に入れた specifier（`import(variable)`）は検出できない。Vite 自身もその形で asset を静的 emit しないため実害はないが、「検出できた集合＝配信集合」ではないことはここに残す。
    - 対象拡張子は `SERVED_SOURCE_ASSET_EXTENSIONS` の allowlist である。新しい種別（例: `.json` を asset として emit する、`.xml`）を増やすときは同じコミットで足す。
-8. **`src/home/digits/*.webp` の 10 件は未レビューのまま**（`S002`、Issue #780）。生成元は `scripts/generate-counter-digits.mjs` だが、ラスタライズ元フォントの権利は未確認で、資産記録の作成は **owner 判断待ち**である。台帳 `quality/asset-license-pending.json` はこの 10 件を「未レビュー」として宣言しているだけで、何も公開可にしていない。
+8. **`src/home/digits/*.webp` の 10 件は解消済み**。カウンタが手描き閉ループ輪郭の inline SVG（`src/home/access/digit-outlines.ts`、リポジトリ自作でフォント派生物ではない）へ移行した際に WebP・生成スクリプト・台帳の行をまとめて削除した。`src/**` から import される静的アセットは現在 0 ファイルである。

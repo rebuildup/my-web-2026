@@ -12,12 +12,12 @@ Issue #495 — 解析の同意・拒否の挙動。同意が無い document は�
 
 - **判定基準**: `docs/verification/privacy/analytics-disabled.md` §3。
   判定契約・GA4 bootstrap・request-level 要件は workerd pool の
-  `src/editorial/analytics/**` と `test/integration/{analytics-consent,
+  `src/editorial/measurement/**` と `test/workerd/{analytics-consent,
   privacy-projection}.test.ts`、DOM / `localStorage` の挙動は
   `pnpm run test:client` が担う。
 - **実行手順**: `pnpm exec vitest run src/editorial/analytics
-  test/integration/analytics-consent.test.ts
-  test/integration/privacy-projection.test.ts`
+  test/workerd/measurement/analytics-consent.test.ts
+  test/workerd/privacy-projection.test.ts`
 - **画像**: `pnpm run capture:analytics-consent` が shipped story
   `AllStates` を Vite harness で描画し、1280px で撮影して WebP
   (quality 80, budget 300 kB) に変換する。Issue の `.png` 経路は
@@ -44,7 +44,7 @@ exist, no retention number nobody can read off a table.
 - **実行手順**
 
   ```bash
-  pnpm exec vitest run test/integration/data-lifecycle.test.ts \
+  pnpm exec vitest run test/workerd/storage/data-lifecycle.test.ts \
     src/privacy/data-lifecycle.test.ts src/home/privacy-notice.test.tsx
   pnpm run verify:data-lifecycle-screenshot   # 同じ suite を実行し、レポートを撮影する
   ```
@@ -55,13 +55,13 @@ exist, no retention number nobody can read off a table.
   Chromium 1440px で撮影し、WebP（width 1200 / quality 80）に変換した。
   実行結果の節は suite ファイルごとのサマリー（passed / failed 件数）で、
   失敗した assertion だけが全文で出る。レポート全体は 300 KB の証拠予算
-  （`scripts/_lazy-media-image.mjs` の `MAX_EVIDENCE_BYTES`）以内、
+  （`script/_lazyMediaImage.mjs` の `MAX_EVIDENCE_BYTES`）以内、
   幅は 1600 px 上限、画質は quality 80。生成器は書き込む前に予算を確認し、
   超過したら何も書かずに失敗する。
   dev サーバーは Infisical の secret に依存するため、この作業環境からは実画面を
   起動できない（Issue #511 と同じ制約）。生成器
-  `scripts/make-data-lifecycle-report.mjs` は commit 済みで、fixture による契約テスト
-  （`scripts/make-data-lifecycle-report.test.mjs`）を持つ。レポート本文には secret・
+  `script/makeDataLifecycleReport.mjs` は commit 済みで、fixture による契約テスト
+  （`script/makeDataLifecycleReport.test.mjs`）を持つ。レポート本文には secret・
   Cookie 値・保存行は一切含まれない。
 
 - **将来の手作業**
@@ -95,7 +95,7 @@ the surface must still show something when the data is private.
 - **実行手順**
 
   ```bash
-  pnpm exec vitest run test/integration/privacy-projection.test.ts
+  pnpm exec vitest run test/workerd/privacy-projection.test.ts
   ```
 
 - **受け入れ条件の状態**
@@ -105,7 +105,7 @@ the surface must still show something when the data is private.
   publication boundary については検証済み**である。
 
   唯一の公開境界は portfolio の公開 projection
-  （`src/portfolio/load.ts` の
+  （`src/portfolio/loading/loading/load.ts` の
   `status = 'published' AND visibility = 'public'`）で、suite は
   `PRIVATE_OWNER_RECORD` の値を持つ行を `visibility = 'draft'`
   で D1 に書き化し、次を request-level で assert する。
@@ -151,7 +151,7 @@ the surface must still show something when the data is private.
   生成手順は「vitest の JSON 出力 → report HTML → Chromium で
   1440px 撮影 → WebP (quality 80)」だが、その helper は `.tmp/` 配下
   （gitignore 対象）に置いており **未 commit**。同種のアーティファクトでは
-  `scripts/make-d1-verification-report.mjs`（Issue #452）が生成器を
+  `script/makeD1VerificationReport.mjs`（Issue #452）が生成器を
   commit している。「`docs/verification/**` の生成器を commit するか」は
   owner の規約決定として未確定のため、ここでは判断せず記録のみ行う。
 
@@ -167,7 +167,7 @@ the surface must still show something when the data is private.
 
   `/about` と `/portfolio` は portfolio D1 schema を bootstrap する
   ことで 200 を返すので、**除外ではなくスキャン側に倒している**
-  （schema は `test/integration/fixtures/portfolio-d1.ts`（Issue #422）
+  （schema は `test/workerd/fixtures/portfolio-d1.ts`（Issue #422）
   の共有 fixture から使い、migration のコピーを二重に持たない）。
 
 - **対象外**
@@ -201,7 +201,7 @@ the surface must still show something when the data is private.
      （route file ごとに 1 サンプル）。逆に 200 を返さなくなった path を
      黙って外さない。
   4. 「`docs/verification/**` の生成器を commit するか」を owner が決定したら、
-     本レポートの生成器を `scripts/` へ移す。
+     本レポートの生成器を `script/` へ移す。
 
 ---
 
@@ -229,7 +229,7 @@ Issue #494 — 移行（Miro / 旧サイト / Notion）した文章と画像に�
   pnpm run publication:redaction:check   # gate（validate:fast の一部）
   pnpm run publication:redaction:write   # レポートの再生成
   pnpm run verify:publication-redaction-screenshot
-  node --test scripts/check-publication-redaction.test.mjs
+  node --test script/checkPublicationRedaction.test.mjs
   ```
 
 - **スクリーンショットの意味**
@@ -245,9 +245,9 @@ Issue #494 — 移行（Miro / 旧サイト / Notion）した文章と画像に�
   OCR は行わない。顔・撮影された書類・手書きの住所は画像の中に残り、
   owner の目視判断が必要になる。`public/share/**`（`/share/<slug>/` の
   static document surface）と component / route コードは対象外で、その理由は
-  `scripts/check-publication-redaction.mjs` と
+  `script/checkPublicationRedaction.mjs` と
   `quality/profile.yaml#personal_data_review` に明記している。
 
 - **詳細**
 
-  [`docs/security/personal-data-redaction.md`](../../security/personal-data-redaction.md)
+  [`docs/security/privacy/personal-data-redaction.md`](../../security/personal-data-redaction.md)

@@ -1,8 +1,8 @@
 # v0.9.0 公開日本語 copy — owner 一括レビュー資料（PR #926）
 
-> これは **レビュー資料** であり、承認記録ではない。gate (`scripts/check-copy-editorial-approval.mjs`) の
+> これは **レビュー資料** であり、承認記録ではない。gate (`script/checkEditorialTextApproval.mjs`) の
 > 出力を人間が一括確認できる形に整理したもの。承認・却下の判断は owner が行い、
-> 手順は [`docs/runbook/copy-editorial-approval.md`](../../runbook/copy-editorial-approval.md) §4.5。
+> 手順は [`docs/runbook/inspection/copy-editorial-approval.md`](../../runbook/copy-editorial-approval.md) §4.5。
 
 ## 1. 対象と識別情報
 
@@ -15,14 +15,14 @@
 | 重複を畳んだ承認対象 | **160 行**（added の一意 `(path, after)` 140 + removed 20） |
 | release 変更集合 fingerprint | `sha256:dca17a5986715878faf9d0c9e11ad6bd09a822b847e403a4bd460f6f5820d7e2` |
 | gate verdict | **NEEDS REVIEW** — この変更集合を覆う approval record は存在しない（owner 判断後に `pr-926` record を追加） |
-| 再現 | `node scripts/check-copy-editorial-approval.mjs --base=origin/main`（release head で実行） |
+| 再現 | `node script/checkEditorialTextApproval.mjs --base=origin/main`（release head で実行） |
 
 fingerprint は「変更後の文面」全体に紐づく。**承認は文面に結び付く**ため、
 merge 前に copy が 1 文字でも変われば fingerprint が変わり、記録は stale になる（runbook §5）。
 
 ## 2. 既存の承認 record との対応
 
-`quality/copy-editorial-approvals.json` の **9 record はすべて `decision: "pending"`**
+`quality/signoff//editorialTextApprovals.json` の **9 record はすべて `decision: "pending"`**
 （owner の判断はどれも未記録。`reviewer: null`、provenance は `agent-recorded / unconfirmed`）。
 そのうち **本リリース差分に関係するのは 2 件だけ**で、どちらも **PR 単位の変更集合**の
 fingerprint であり、release 全体の変更集合（上記 fingerprint）は覆わない。
@@ -52,7 +52,7 @@ release の fingerprint `sha256:dca17a59…` を覆う record は存在しない
 - removed: **20**
 - ファイル数: **12**
 
-### `src/home/activity/GitHubActivityCard.tsx` — トップ「現在地」GitHub 活動カード（観測状態・件数・出所表示）
+### `src/home/activity/GitHubCard.tsx` — トップ「現在地」GitHub 活動カード（観測状態・件数・出所表示）
 
 | # | before | after | 出現 | 既存 record の対応 |
 | --- | --- | --- | --- | --- |
@@ -68,13 +68,13 @@ release の fingerprint `sha256:dca17a59…` を覆う record は存在しない
 | 10 | — | `観測された公開リポジトリ {activity.repoCount.public} 件 ・ 非公開（名称非表示）{' '}` |  L94 | pr-943（pending） |
 | 11 | — | `{activity.repoCount.private} 件` |  L95 | pr-943（pending） |
 
-### `src/home/activity/github-activity.json` — 同カードの committed fallback スナップショット（9 プロジェクト分の表示名）
+### `src/home/activity/github.json` — 同カードの committed fallback スナップショット（9 プロジェクト分の表示名）
 
 | # | before | after | 出現 | 既存 record の対応 |
 | --- | --- | --- | --- | --- |
 | 1 | — | `非公開プロジェクト` | ×9 L355,365,375 | — |
 
-### `src/home/activity/snapshot.ts` — fallback スナップショットの説明文（カード内リストの見出し説明）
+### `src/home/activity/github/snapshot.ts` — fallback スナップショットの説明文（カード内リストの見出し説明）
 
 | # | before | after | 出現 | 既存 record の対応 |
 | --- | --- | --- | --- | --- |
@@ -201,7 +201,7 @@ release の fingerprint `sha256:dca17a59…` を覆う record は存在しない
 | 2 | — | `個人の Web プラットフォームを、毎日作り直している。` |  L62 | — |
 | 3 | — | `完成していないから、毎日更新されている。開発・制作・活動の記録と、公開中のツール、移行中の制作物をこのページに集約しています。` |  L77 | — |
 
-### `src/home/presence/PresenceCard.tsx` — Discord プレゼンスカード（状態・鮮度・未取得表示）
+### `src/home/presence/Card.tsx` — Discord プレゼンスカード（状態・鮮度・未取得表示）
 
 | # | before | after | 出現 | 既存 record の対応 |
 | --- | --- | --- | --- | --- |
@@ -237,7 +237,7 @@ release の fingerprint `sha256:dca17a59…` を覆う record は存在しない
 | 20 | — | `src/http/presence/schema.ts (受理するフィールドの allowlist)` |  L792 | — |
 | 21 | — | `src/http/presence/store.ts (upsert のみ・追記しない)` |  L793 | — |
 | 22 | — | `src/home/presence/reader.ts (公開側の再検証と鮮度チェック)` |  L794 | — |
-| 23 | — | `scripts/sync-discord-presence.mjs (本人のみ追跡・他者プレゼンスを読まない)` |  L795 | — |
+| 23 | — | `script/syncDiscordPresence.mjs (本人のみ追跡・他者プレゼンスを読まない)` |  L795 | — |
 | 24 | — | `Issue #320 で追加した運営者本人のプレゼンス保存項目。owner が公開 wording を承認したため公開する。` |  L800 | — |
 | 25 | — | `GitHub アクティビティスナップショット（D1 `github_activity_snapshot`、単一行）` |  L808 | — |
 | 26 | — | `運営者の GitHub アクティビティの最新スナップショット 1 件分:公開リポジトリの名前・URL・直近の活動集計とフィード項目、非公開リポジトリは `private-` に続く12桁の16進文字列による安定 ID（名称は公開しません）と集計値のみ（実名・URL・owner・ブランチ・コミットメッセージ・Issue 本文・ハッシュは含まれません）。訪問者の識別子は含まれません。` |  L812 | — |
@@ -249,8 +249,8 @@ release の fingerprint `sha256:dca17a59…` を覆う record は存在しない
 | 32 | — | `migrations/0012_github_activity.sql (単一行テーブル)` |  L842 | — |
 | 33 | — | `src/http/activity/schema.ts (受理するフィールドの allowlist・private 仮名契約)` |  L843 | — |
 | 34 | — | `src/http/activity/store.ts (upsert のみ・追記しない)` |  L844 | — |
-| 35 | — | `src/home/activity/live.ts (公開側の再検証と鮮度による選択)` |  L845 | — |
-| 36 | — | `scripts/sync-github-activity.mjs (仮名化はシリアライズ前・ソルト未設定は fail-closed)` |  L846 | — |
+| 35 | — | `src/home/activity/github/live.ts (公開側の再検証と鮮度による選択)` |  L845 | — |
+| 36 | — | `script/syncGithubActivity.mjs (仮名化はシリアライズ前・ソルト未設定は fail-closed)` |  L846 | — |
 
 ### removed セグメント（全件）
 

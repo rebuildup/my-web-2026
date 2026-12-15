@@ -15,7 +15,7 @@ Both routes require a Better Auth api-key (`Authorization: Bearer …`).
 ### Rejections
 
 Boundary validation is owned by `src/http/validation.ts`; see
-[`docs/security/input-validation.md`](../../../docs/security/input-validation.md).
+[`docs/security/boundary/input-validation.md`](../../../docs/security/boundary/input-validation.md).
 Every rejection below carries `{ error, reason }` and is produced
 before any D1 statement runs. The field-specific codes
 (`invalid_key` / `invalid_session_id`) are the ones shipped since
@@ -31,7 +31,7 @@ guaranteed that a grammar violation can no longer escape as a `500`.
 | 403 | `missing_scope` | key lacks `access_counter:read` / `access_counter:write` |
 | 405 | `method_not_allowed` | verb not in `Allow` (`POST` on `/hit`, `GET` on `/count/:key`) |
 | 413 | `payload_too_large` | JSON body over `MAX_JSON_BODY_BYTES` (16 KiB) |
-| 415 | `unsupported_media_type` | declared `Content-Type` is not `application/json` / `application/*+json` (a wildcard or an absent header is accepted; `curl --data` sends `application/x-www-form-urlencoded` and is refused — `docs/security/input-validation.md` §4) |
+| 415 | `unsupported_media_type` | declared `Content-Type` is not `application/json` / `application/*+json` (a wildcard or an absent header is accepted; `curl --data` sends `application/x-www-form-urlencoded` and is refused — `docs/security/boundary/input-validation.md` §4) |
 | 429 | `rate_limited` | budget exhausted |
 | 500 | `internal_error` + `request_id` | unexpected failure; redacted (see `docs/security.md`) |
 
@@ -44,7 +44,7 @@ global error handler as a 500.
 
 `RATE_LIMIT_WRITE` / `RATE_LIMIT_READ` (ADR-0010) cover the
 write/read paths respectively; the numbers live in `RATE_LIMITS`
-(`scripts/_cloudflare-contract.mjs`) and are not restated here. The
+(`script/_cloudflare-contract.mjs`) and are not restated here. The
 write budget is **one bucket per API key id**, shared with
 `PUT`/`DELETE /api/v1/reactions` — a counter burst and a reaction
 burst consume the same single budget. A throttled request answers
@@ -52,7 +52,7 @@ burst consume the same single budget. A throttled request answers
 fixed window (`RATE_LIMIT_RETRY_AFTER_SECONDS`) and is refused before
 D1, so the counter row does not move. The full operational contract
 is in
-[`docs/security/write-rate-limit.md`](../../../docs/security/write-rate-limit.md).
+[`docs/security/boundary/write-rate-limit.md`](../../../docs/security/boundary/write-rate-limit.md).
 
 ### POST /hit
 
@@ -123,7 +123,7 @@ The home is its own consumer (ADR-0011). The home's
 `getHomeCounter` / `recordHomeHit` server functions self-call these
 routes via the same `fetch` boundary that any external client would
 use, using the `MY_WEB_2026_CONSUMER_API_KEY` provisioned by
-`scripts/bootstrap-home-api-key.mjs`.
+`script/bootstrapHomeApiKey.mjs`.
 
 The home mints a fresh `session_id` per request, making the counter
 a **page-view** counter. Per-visitor dedup via the `mw_actor_id`

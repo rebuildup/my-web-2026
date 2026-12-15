@@ -38,10 +38,10 @@ no approved source in this repository yet.
 
 ```sh
 # 1. render the comparison report from the shipped adapter
-node --experimental-strip-types scripts/intl-format-report.mjs
+node --experimental-strip-types script/intlFormatReport.mjs
 
 # 2. screenshot it into docs/verification/i18n/intl-date-number.webp
-node scripts/intl-format-shoot.mjs
+node script/intlFormatShoot.mjs
 ```
 
 Step 1 writes `.tmp/intl-date-number.html` (gitignored). Step 2
@@ -83,11 +83,11 @@ product copy is measured or changed by this artefact.
 pnpm run build
 
 # 2. measure + regenerate docs/verification/i18n/cjk-line-break.webp
-node scripts/cjk-line-break-measure.mjs --write-artefact
+node script/cjkLineBreakMeasure.mjs --write-artefact
 ```
 
 With no `--base-url`, the harness starts its own `pnpm preview` on
-`127.0.0.1:39217` through `scripts/e2e-local-bootstrap.mjs` (local D1
+`127.0.0.1:39217` through `script/browserLocalBootstrap.mjs` (local D1
 only), refuses to adopt an unrelated listener on that port, and stops
 the process group on exit. Pass `--base-url <url>` to measure a preview
 you started yourself. The intermediate PNG is deleted after the WebP is
@@ -95,7 +95,7 @@ written, and the capture fails if the WebP exceeds 300 KB.
 
 The browser half needs Playwright and a build, so it is not part of
 `pnpm test`; the pure rule/table half is
-`scripts/cjk-line-break-measure.test.mjs` and is wired into
+`script/cjkLineBreakMeasure.test.mjs` and is wired into
 `package.json#scripts.test`.
 
 ## Unicode / URL slug policy (Issue #433)
@@ -170,7 +170,7 @@ The report, the measured numbers, the reproduction commands and the
 ```sh
 # the CI half (no browser, no network)
 pnpm exec vitest run src/i18n/pseudo-locale.test.ts
-node --experimental-strip-types --test scripts/capture-pseudo-locale-stress.test.mjs
+node --experimental-strip-types --test script/capturePseudoLocaleStress.test.mjs
 
 # the browser half: regenerate the artefact
 pnpm run capture:pseudo-locale
@@ -206,7 +206,7 @@ undecided owner decisions, and the report prints that list verbatim.
 ## Why a committed binary
 
 The repository's usual convention is that verification screenshots stay
-outside the tree (`scripts/layout-audit-shoot.mjs`). Issues #430, #431
+outside the tree (`script/layoutAuditShoot.mjs`). Issues #430, #431
 and #432 ask for their evidence to be visible in the PR, so the
 artefacts are committed — as WebP rather than the PNG the Issues name,
 because the PNG is several times larger for no gain at documentation

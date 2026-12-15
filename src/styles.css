@@ -9,9 +9,9 @@
  * unmodified from the `@fontsource/*` packages into `public/fonts/`
  * (SIL OFL 1.1 — each family ships its LICENSE next to the files),
  * and the `@font-face` rules for the woff2 subsets live in
- * `public/fonts/fonts.css` (linked from `src/routes/__root.tsx`),
+ * `public/fonts.css` (linked from `src/routes/__root.tsx`),
  * outside this bundle so the declarations stay out of the per-route
- * initial CSS budget (`scripts/check-bundle-budget.mjs`). They keep
+ * initial CSS budget (`scripts/checkBundleBudget.mjs`). They keep
  * the same unicode-range partitioning the Google Fonts stylesheet
  * used to serve, so the browser still downloads only the subsets that
  * contain glyphs the page actually renders — but every byte now comes
@@ -148,6 +148,12 @@
 }
 
 @layer base {
+	@media (any-pointer: fine) and (forced-colors: none) {
+		html {
+			cursor: url("/cursor.svg") 2 2, auto;
+		}
+	}
+
 	:where(h1, h2, h3) {
 		font-family: var(--fonts-heading);
 	}
@@ -245,10 +251,10 @@
 	 * reserved space when it scrolls it into view. Each surface publishes
 	 * the height it occupies —
 	 * `--analytics-consent-offset` from the rendered height in
-	 * `src/editorial/analytics/AnalyticsConsent.tsx`,
+	 * `src/editorial/measurement/AnalyticsConsent.tsx`,
 	 * `--pet-overlay-offset` from the resting inset plus the full frame in
-	 * `src/editorial/pet/PetSprite.tsx`, and `--pet-summon-offset` from
-	 * the mobile summon control in `src/editorial/pet/PetCompanion.tsx`
+	 * `src/editorial/pet/Sprite.tsx`, and `--pet-summon-offset` from
+	 * the mobile summon control in `src/editorial/pet/Companion.tsx`
 	 * — so the compensation follows the surfaces instead of guessing a
 	 * number. Without a surface on the page its variable is absent and
 	 * the fallback reserves nothing.
@@ -269,7 +275,7 @@
 	 * viewport — exactly where the surface is. The room at the END of
 	 * the document (the body's bottom padding, below) is what lifts it
 	 * clear. Both are read by
-	 * `scripts/check-a11y-focus-visible.mjs`, which requires both ends
+	 * `scripts/checkA11yFocusVisible.mjs`, which requires both ends
 	 * of the chain: a compensation that nothing publishes is a dead
 	 * declaration and fails the gate.
 	 */
@@ -302,30 +308,6 @@
 			var(--pet-summon-offset, 0px)
 		);
 	}
-
-	/*
-	 * Access-counter digit bitmaps (Issue #290).
-	 *
-	 * `scripts/generate-counter-digits.mjs` bakes the glyphs in
-	 * `#0b1020` so a rasterised digit matches the light `text.default`.
-	 * The WebPs have a transparent background and sit directly on the
-	 * page, so in dark mode that colour lands on the near-black canvas
-	 * `#0a0b0e` at 1.04 : 1 and the odometer disappears.
-	 *
-	 * The glyph is a single-colour alpha mask, so inverting it is an
-	 * exact appearance swap rather than a recolour-by-eye: `invert`
-	 * maps `#0b1020` to `#f4efdf` and `saturate(0)` drops the warm
-	 * cast, landing on a neutral near-white that sits correctly on the
-	 * dark canvas. A second baked variant (`<picture>` + media query)
-	 * is the follow-up if the glyph ever carries more than one colour
-	 * — see `skills/dark-mode-design`, "Treat assets as part of the
-	 * theme".
-	 */
-	@media (prefers-color-scheme: dark) {
-		:where([data-testid="home-access-counter-tile"]) img {
-			filter: invert(1) saturate(0);
-		}
-	}
 }
 
 /*
@@ -351,7 +333,7 @@
  * emits no `animation-name` at all, so the reduced-motion document is
  * the resting markup. This block cannot express that — a stylesheet
  * cannot un-emit a property — and the component opt-out cannot be
- * asserted in a unit test. `scripts/check-reduced-motion.mjs` requires
+ * asserted in a unit test. `scripts/checkReducedMotion.mjs` requires
  * both layers to exist for every motion surface.
  */
 @media (prefers-reduced-motion: reduce) {
@@ -366,15 +348,29 @@
 }
 
 /*
- * Layer 2, the access-counter digit roll-up (`animationName:
- * counterDigitRoll` in `src/home/access/tiles.tsx`). The selector
+ * Layer 2, the access-counter stroke build (`animationName:
+ * counterDraw` in `src/home/access/tiles.tsx`). The selector
  * names the component's `data-motion` hook rather than its
  * `data-testid`, so the presentation rule cannot break when a test
  * renames a hook, and it survives the `css()` call being refactored
  * into a `.styles.ts` module.
  */
 @media (prefers-reduced-motion: reduce) {
-	:where([data-motion="counter-roll"]) img {
+	:where([data-motion="counter-draw"]) path {
+		animation: none !important;
+	}
+}
+
+/*
+ * Layer 2, the access-counter bezel's live dot
+ * (`animationName: counterPulse` in `src/home/access/tiles.tsx`).
+ * Same surface, same contract as `counter-draw`: the component
+ * branch emits no `animation-name` when the preference is on, and
+ * this selector is the stylesheet half for markup produced without
+ * a client preference read — paired with `COUNTER_LIVE_MOTION`.
+ */
+@media (prefers-reduced-motion: reduce) {
+	:where([data-motion="counter-live"]) {
 		animation: none !important;
 	}
 }
@@ -382,7 +378,7 @@
 /*
  * Layer 2, the current-projects change marker (Issue #316,
  * `animationName: currentLocationChange` in
- * `src/home/current/CurrentProjects.tsx`). The marker is a statement about
+ * `src/home/current/Projects.tsx`). The marker is a statement about
  * the data — "this row changed since you last looked" — so it is NOT
  * removed under the preference; only its one-time fade is. The
  * component branch already emits no `animation-name` when the preference is
@@ -411,14 +407,14 @@
 
 /*
  * Layer 2, the companion character's animations (`petReaction`,
- * `petRun`, `petIdle` in `src/editorial/pet/PetSprite.tsx`, Issue
+ * `petRun`, `petIdle` in `src/editorial/pet/Sprite.tsx`, Issue
  * #274 / #1044). The element does not exist animated in a
  * reduced-motion render — the component emits neither the strip's
  * `animation-name` nor its trigger, so there is nothing to opt out.
  * This selector is the backstop for markup produced without a client
  * preference read (an SSR document replayed from cache, a Storybook
  * build that pinned nothing), and it is what makes the pairing
- * verifiable by `scripts/check-reduced-motion.mjs` rather than by
+ * verifiable by `scripts/checkReducedMotion.mjs` rather than by
  * inspection.
  */
 @media (prefers-reduced-motion: reduce) {
@@ -430,7 +426,7 @@
 /*
  * Layer 2, the melting-face motif's drip bob (Issue #522,
  * `animationName: meltingFaceDrip` in
- * `src/personal/melting-face/MeltingFace.tsx`). The drip group is the
+ * `src/personal/MeltingFace.tsx`). The drip group is the
  * only animated part; the resting frame — head, eyes, mouth, alt text
  * — is identical in both modes, so the opt-out removes decoration,
  * never information. The component branch already emits no
@@ -447,7 +443,7 @@
 /*
  * Layer 2, the engagement preview's deck step (Issue #517,
  * `animationName: engagementStep` in
- * `src/personal/engagement/Engagement.tsx`). The step is decoration
+ * `src/personal/Engagement.tsx`). The step is decoration
  * on a state swap the controls already announce — under the
  * preference the component emits no `animation-name` and the swap is
  * instant; this selector is the stylesheet half of the same decision
@@ -456,6 +452,21 @@
  */
 @media (prefers-reduced-motion: reduce) {
 	:where([data-motion="engagement-step"]) {
+		animation: none !important;
+	}
+}
+
+/*
+ * Layer 2, the Button's hover pop
+ * (`animationName: buttonPop` under `_motionSafe._hover` in
+ * `src/editorial/primitives/actions/Button.tsx`, home bottom-up
+ * rebuild). The pop only exists in the motion-safe stylesheet
+ * branch, and this selector is the backstop for markup produced
+ * without a client preference read — paired with the contract
+ * constant `BUTTON_POP_MOTION`.
+ */
+@media (prefers-reduced-motion: reduce) {
+	:where([data-motion="button-pop"]) {
 		animation: none !important;
 	}
 }

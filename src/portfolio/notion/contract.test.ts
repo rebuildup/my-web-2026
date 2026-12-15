@@ -5,7 +5,7 @@ import {
 	NotionSnapshotSchema,
 	parseSnapshot,
 } from './contract';
-import defaultSnapshot from './generated/snapshot.json';
+import defaultSnapshot from './snapshot.json';
 
 /**
  * Contract tests for the Notion CMS snapshot (Issue #765).

@@ -1,10 +1,30 @@
 import { createFileRoute } from '@tanstack/react-router';
-import type { HomeAdProject } from '../home/ads/placements';
-import { getPrivacyNoticeData } from '../home/privacy/load';
+import { type ComponentPropsWithoutRef, useEffect, useRef, useState } from 'react';
+import { css, cx } from '../../styled-system/css';
+import { ABOUT_DATA } from '../about/facts/data';
+import { ABOUT_LINKS } from '../about/facts/links';
+import { PUBLIC_NAV_ITEMS } from '../editorial/navigation/PublicNav';
+import { ROUTE_LABELS } from '../editorial/navigation/route-labels';
+import { Button } from '../editorial/primitives/actions/Button';
+import { useControlHoverMotion } from '../editorial/primitives/actions/control-hover';
+import { BrandGlyph, X_PATH } from '../editorial/primitives/icons/BrandGlyph';
+import { MaterialSymbol } from '../editorial/primitives/icons/MaterialSymbol';
+import { ARROW_FORWARD_PATH } from '../editorial/primitives/icons/materialSymbolPaths';
+import { EXTENSION_PATH, MAIL_PATH } from '../editorial/primitives/icons/materialSymbolToolPaths';
+import {
+	bodySansMd,
+	controlPress,
+	controlTransition,
+	focusRing,
+	noteSansSm,
+	sizeTitle,
+} from '../editorial/primitives/styles/shared';
+import { BUTTON_POP_MOTION, usePrefersReducedMotion } from '../editorial/reduced-motion';
+import { CounterTile } from '../home/access/tiles';
+import { getPrivacyNoticeData } from '../home/privacy/loader';
 import { getDiscordPresence } from '../home/public';
 import {
 	HOME_REACTIONS_TARGET,
-	HomePage,
 	KNOWN_INCIDENTS,
 	SYSTEM_SERVICES,
 	getCurrentProjects,
@@ -15,10 +35,9 @@ import {
 	getHomeSystemStatus,
 	recordHomeHit,
 } from '../home/public';
-import { SelectedWorks } from '../portfolio/components/SelectedWorks';
-import { listPortfolioProjects } from '../portfolio/public';
-import type { PortfolioProject } from '../portfolio/schema';
-import { resolveSelectedWorks } from '../portfolio/selected';
+import { ReactionsWidget } from '../home/reactions/widget';
+import { ProfileIcon } from '../home/sections/ProfileIcon';
+import { listHomeWorks } from '../portfolio/projection/public';
 
 /**
  * TanStack Start route binding for the canonical home surface.
@@ -47,7 +66,7 @@ export const Route = createFileRoute('/')({
 			counter,
 			dataSource,
 			projects,
-			portfolioProjects,
+			works,
 			githubActivity,
 			discordPresence,
 			privacyNotice,
@@ -60,16 +79,7 @@ export const Route = createFileRoute('/')({
 			// deployed production Worker.
 			getHomeDataSource(),
 			getCurrentProjects({ data: { today } }),
-			// Issue #925 — the sponsored rail / carousel promote real
-			// portfolio work through the SAME public read the
-			// /portfolio index uses. A portfolio outage must not take
-			// the home page down with it: the ad surface degrades to
-			// its Tool-only roster. Issue #1294 widened the read to the
-			// full first page so the SAME rows also feed the Selected
-			// Works band — one catalogue read serves both surfaces.
-			listPortfolioProjects({ data: { limit: 100 } })
-				.then((page) => page.projects)
-				.catch(() => null),
+			listHomeWorks().catch(() => []),
 			// Issue #319 — the committed GitHub activity snapshot,
 			// projected for the status card. Same committed-data rule
 			// as the projects section: no runtime fetch.
@@ -103,21 +113,7 @@ export const Route = createFileRoute('/')({
 			projects,
 			githubActivity,
 			dataSource,
-			// Issue #925 — map the public portfolio rows into the narrow
-			// shape the ad placements consume. Projects without a
-			// resolvable cover image are skipped: an ad creative without
-			// a visual is not a creative.
-			adProjects: (portfolioProjects ?? [])
-				.map(toHomeAdProject)
-				.filter((project): project is HomeAdProject => project !== null)
-				.slice(0, 4),
-			// Issue #1294 — the Selected Works band reads the portfolio
-			// obligation's committed selection (`selected.ts`) resolved
-			// against the same catalogue page. The route owns the
-			// composition edge: the loader ships the resolved rows and
-			// `HomeRoute` renders the SAME `SelectedWorks` component the
-			// /portfolio index uses, so the two surfaces cannot drift.
-			selectedProjects: resolveSelectedWorks(portfolioProjects ?? []),
+			works,
 			// Issue #320 — Discord presence card from the D1 snapshot.
 			// Optional: degrades to unavailable when missing/stale.
 			discordPresence,
@@ -131,7 +127,7 @@ export const Route = createFileRoute('/')({
 	 * fallback title (`my-web-2026`) and declared no description and
 	 * no canonical at all — the flagship URL of the site was the one
 	 * page a crawler could not resolve to a canonical document. The
-	 * public-route head gate (`test/integration/seo-head.test.ts`)
+	 * public-route head gate (`test/workerd/seo-head.test.ts`)
 	 * now fails on that, which is the point of the gate.
 	 *
 	 * The description restates the page's hero self-introduction
@@ -145,7 +141,7 @@ export const Route = createFileRoute('/')({
 	 * route id, so `/` and `` must not disagree. The same link is
 	 * also the sitemap entry's target (Issue #420): the sitemap
 	 * contract is that every `<loc>` IS the page's canonical URL, and
-	 * `scripts/check-sitemap-route-coverage.test.mjs` asserts this
+	 * `script/checkSitemapRouteCoverage.test.mjs` asserts this
 	 * literal and the sitemap inventory agree, so the two cannot
 	 * drift apart silently.
 	 */
@@ -170,38 +166,1183 @@ export const Route = createFileRoute('/')({
 	component: HomeRoute,
 });
 
-function HomeRoute() {
-	const data = Route.useLoaderData();
+/**
+ * The bands point at PRODUCTION absolute URLs on purpose: this branch
+ * predates the github-profile renderer redesign that shipped on main
+ * (#1240 / #1264 / #1446 / #1451 / #1457), so the local
+ * `/api/v1/github-profile/*` endpoints render the OLD card designs.
+ * Until this branch catches up with main, the placeholders borrow the
+ * deployed artifacts so the page shows the designs the profile
+ * actually serves. Switch back to relative URLs after the merge.
+ */
+const PROFILE_ORIGIN = 'https://rebuildup.dev';
+
+const PROFILE_CARDS = [
+	{
+		id: 'identity',
+		alt: 'Profile — avatar, name and Discord presence',
+		height: 132,
+		mobileHeight: 168,
+	},
+	{
+		id: 'vitals',
+		alt: 'GitHub vitals — streak, contributions and stars',
+		height: 192,
+		mobileHeight: 328,
+	},
+	{
+		id: 'top-languages',
+		alt: 'Top programming languages by repository bytes',
+		height: 156,
+		mobileHeight: 232,
+	},
+	{
+		id: 'activity-map',
+		alt: 'GitHub activity map — repositories and recent events',
+		height: 456,
+		mobileHeight: 440,
+	},
+	{ id: 'stack', alt: 'Technology stack', height: 180, mobileHeight: 216 },
+] as const;
+
+function ProfileBand({ id, alt, height, mobileHeight }: (typeof PROFILE_CARDS)[number]) {
+	const src = `${PROFILE_ORIGIN}/api/v1/github-profile/${id}`;
 	return (
-		<HomePage
-			data={data}
-			selectedWorksBand={
-				data.selectedProjects.length > 0 ? (
-					// Home exhibits the SAME band over a shorter slice —
-					// one hierarchy, two placements. The agy review of
-					// PR #1299 rejected a second home-only presentation
-					// as layout whiplash (Issue #1294).
-					<SelectedWorks works={data.selectedProjects.slice(0, 6)} headingLevel="h2" />
-				) : null
-			}
+		<picture>
+			<source
+				media="(max-width: 767px) and (prefers-color-scheme: dark)"
+				srcSet={`${src}?theme=dark&layout=mobile`}
+				width={400}
+				height={mobileHeight}
+			/>
+			<source
+				media="(max-width: 767px)"
+				srcSet={`${src}?theme=light&layout=mobile`}
+				width={400}
+				height={mobileHeight}
+			/>
+			<source media="(prefers-color-scheme: dark)" srcSet={`${src}?theme=dark`} />
+			<img
+				src={`${src}?theme=light`}
+				alt={alt}
+				width={800}
+				height={height}
+				loading={id === 'identity' ? 'eager' : 'lazy'}
+				decoding="async"
+				className={css({ display: 'block', width: '100%', height: 'auto' })}
+			/>
+		</picture>
+	);
+}
+
+// Simple Icons (CC0) for GitHub and YouTube; a shopping bag for BOOTH.
+const socialIcons: Record<string, string> = {
+	'x-samuido': X_PATH,
+	github:
+		'M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12',
+	youtube:
+		'M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.121 2.136c1.872.505 9.377.505 9.377.505s7.505 0 9.376-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z',
+	booth:
+		'M3 7h4V6a5 5 0 0 1 10 0v1h4l1 15H2ZM9 7h6V6a3 3 0 0 0-6 0ZM7 10v2a5 5 0 0 0 10 0v-2h-2v2a3 3 0 0 1-6 0v-2Z',
+};
+const socialLinks = ABOUT_LINKS.filter(
+	(link) => link.external && Object.hasOwn(socialIcons, link.id),
+);
+const pageIcons: Record<string, string> = {
+	// Material Symbols (Apache-2.0): work and person.
+	'/portfolio':
+		'M160-120q-33 0-56.5-23.5T80-200v-440q0-33 23.5-56.5T160-720h160v-80q0-33 23.5-56.5T400-880h160q33 0 56.5 23.5T640-800v80h160q33 0 56.5 23.5T880-640v440q0 33-23.5 56.5T800-120H160Zm0-80h640v-440H160v440Zm240-520h160v-80H400v80Z',
+	'/tools': EXTENSION_PATH,
+	'/about':
+		'M480-480q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47ZM160-160v-112q0-34 17.5-62.5T224-378q62-31 126-46.5T480-440q66 0 130 15.5T736-378q29 15 46.5 43.5T800-272v112H160Zm80-80h480v-32q0-11-5.5-20T700-306q-54-27-109-40.5T480-360q-56 0-111 13.5T260-306q-9 5-14.5 14t-5.5 20v32Zm240-320q33 0 56.5-23.5T560-640q0-33-23.5-56.5T480-720q-33 0-56.5 23.5T400-640q0 33 23.5 56.5T480-560Z',
+	'/contact': MAIL_PATH,
+};
+const footerPages = [
+	'/portfolio',
+	'/tools',
+	'/commission',
+	'/contact',
+	'/about',
+	'/now',
+	'/activity',
+	'/links',
+];
+
+const heroPhrases = [
+	{ text: '時間を', start: 150 },
+	{ text: '溶かしています', start: 255 },
+	{ text: '🫠', start: 455 },
+];
+const heroTitle = heroPhrases.map(({ text }) => text).join('');
+const heroGlyphs = heroPhrases.flatMap(({ text, start }) =>
+	Array.from(text, (glyph, index) => ({ glyph, delay: start + index * 22 })),
+);
+
+function MediaLink({
+	className,
+	pop = true,
+	...props
+}: ComponentPropsWithoutRef<'a'> & { pop?: boolean }) {
+	const hover = useControlHoverMotion(usePrefersReducedMotion(), { iconPopScale: 0.35 });
+	return (
+		<a
+			{...props}
+			ref={hover.rootRef}
+			onPointerEnter={hover.onPointerEnter}
+			onPointerLeave={hover.onPointerLeave}
+			data-motion={BUTTON_POP_MOTION}
+			className={cx(
+				css({
+					position: 'relative',
+					color: 'text.default',
+					textDecoration: 'none',
+					transition: controlTransition,
+					_active: controlPress,
+					_focusVisible: focusRing,
+					_motionSafe: pop
+						? {
+								_hover: {
+									animationName: 'buttonPop',
+									animationDuration: '200ms',
+									animationTimingFunction: 'ease-out',
+								},
+							}
+						: undefined,
+					_motionReduce: { _hover: { opacity: 0.8 } },
+				}),
+				className,
+			)}
 		/>
 	);
 }
 
-/**
- * Project row → the narrow ad-creative shape. The cover is the same
- * media the /portfolio index resolves (`isCover` first, then the
- * first media row); a project whose media has no composed URL is not
- * promotable and returns `null`.
- */
-function toHomeAdProject(project: PortfolioProject): HomeAdProject | null {
-	const media = project.media.find((m) => m.isCover) ?? project.media[0];
-	if (!media?.url) return null;
-	return {
-		slug: project.slug,
-		title: project.title,
-		summary: project.summary,
-		coverUrl: media.url,
-		coverAlt: media.alt || project.title,
-	};
+function LinkLabel({ text, stagger = false }: { text: string; stagger?: boolean }) {
+	return Array.from(text, (char, index) => (
+		<span
+			key={`${index}-${char}`}
+			data-btn-char=""
+			style={stagger ? { animationDelay: `var(--profile-delay, ${55 + index * 22}ms)` } : undefined}
+			className={css({ display: 'inline-block', whiteSpace: 'pre' })}
+		>
+			{char}
+		</span>
+	));
+}
+
+const heroFlowDrift = [
+	css({ _motionSafe: { animation: 'heroFlow 34s linear infinite' } }),
+	css({ _motionSafe: { animation: 'heroFlow 45s linear infinite' } }),
+	css({ _motionSafe: { animation: 'heroFlow 56s linear infinite' } }),
+];
+
+function HeroFlow({ covers }: { covers: readonly string[] }) {
+	const flow = useRef<HTMLDivElement>(null);
+	const reduced = usePrefersReducedMotion();
+	useEffect(() => {
+		if (reduced) return;
+		let frame = 0;
+		const update = () => {
+			frame = 0;
+			if (flow.current)
+				flow.current.style.transform = `translateY(${Math.round(window.scrollY * 0.14)}px)`;
+		};
+		const onScroll = () => {
+			if (!frame) frame = requestAnimationFrame(update);
+		};
+		update();
+		window.addEventListener('scroll', onScroll, { passive: true });
+		return () => {
+			window.removeEventListener('scroll', onScroll);
+			if (frame) cancelAnimationFrame(frame);
+		};
+	}, [reduced]);
+	const columns = ['first', 'second', 'third'].map((key, slot) => ({
+		key,
+		covers: covers.filter((_, index) => index % 3 === slot),
+	}));
+	return (
+		<div
+			ref={flow}
+			aria-hidden="true"
+			className={css({
+				position: 'absolute',
+				insetBlock: '0',
+				left: 'calc((100% - 100vw) / 2)',
+				display: 'flex',
+				justifyContent: 'space-around',
+				gap: '6',
+				overflow: 'hidden',
+				pointerEvents: 'none',
+				opacity: '0.14',
+				willChange: 'transform',
+			})}
+			style={{
+				width: '100vw',
+				maskImage:
+					'linear-gradient(to bottom, transparent 0%, black 20%, black 75%, transparent 100%)',
+				WebkitMaskImage:
+					'linear-gradient(to bottom, transparent 0%, black 20%, black 75%, transparent 100%)',
+			}}
+		>
+			{columns.map((column, index) => (
+				<div
+					key={column.key}
+					className={cx(
+						css({
+							display: index === 2 ? { base: 'none', md: 'flex' } : 'flex',
+							flexDirection: 'column',
+							gap: '4',
+							width: { base: '42vw', md: 'min(22vw, 280px)' },
+							flexShrink: '0',
+						}),
+						heroFlowDrift[index],
+					)}
+				>
+					{['first', 'second'].map((copy) =>
+						column.covers.map((src) => (
+							<img
+								key={`${column.key}-${copy}-${src}`}
+								src={src}
+								alt=""
+								aria-hidden="true"
+								decoding="async"
+								loading="lazy"
+								fetchPriority="low"
+								className={css({
+									display: 'block',
+									width: '100%',
+									aspectRatio: '3 / 2',
+									objectFit: 'cover',
+									borderRadius: 'md',
+									filter: 'grayscale(1) brightness(0.62)',
+								})}
+							/>
+						)),
+					)}
+				</div>
+			))}
+		</div>
+	);
+}
+
+function HomeHero({
+	onComplete,
+	background,
+}: {
+	onComplete: (complete: true) => void;
+	background?: readonly string[];
+}) {
+	const hero = useRef<HTMLElement>(null);
+	useEffect(() => {
+		const element = hero.current;
+		if (!element) return;
+		let active = true;
+		// Wait for the actual intro: hero* keyframes that finish. The
+		// background waterfall loops forever — including it would hold
+		// `introComplete` back and keep the sections below unmounted.
+		const intro = element
+			.getAnimations({ subtree: true })
+			.filter(
+				(animation) =>
+					animation instanceof CSSAnimation &&
+					animation.animationName.startsWith('hero') &&
+					animation.effect?.getTiming().iterations !== Number.POSITIVE_INFINITY,
+			);
+		void Promise.allSettled(intro.map((animation) => animation.finished)).then(() => {
+			if (active) onComplete(true);
+		});
+		return () => {
+			active = false;
+		};
+	}, [onComplete]);
+	const { discordPresence } = Route.useLoaderData();
+	const hover = useControlHoverMotion(usePrefersReducedMotion(), { displayType: true });
+	const { handle, firstName, lastName } = ABOUT_DATA.identity;
+	const fullName = [firstName, lastName].filter(Boolean).join(' ');
+	return (
+		<header
+			ref={hero}
+			className={css({
+				position: 'relative',
+				display: 'grid',
+				minHeight:
+					'calc(100svh - var(--analytics-consent-offset, 0px) - clamp(3.75rem, 8svh, 5rem))',
+				paddingBlock: { base: '6', md: '10' },
+				fontFamily: 'sans',
+			})}
+		>
+			{background?.length ? <HeroFlow covers={background} /> : null}
+			<div
+				className={css({
+					position: 'relative',
+					display: 'grid',
+					alignSelf: 'center',
+					alignItems: 'center',
+					gridTemplateColumns: { base: 'minmax(0, 1fr)', md: 'auto 1fr' },
+					columnGap: '3',
+					rowGap: '4',
+					width: '100%',
+					_motionSafe: {
+						'& [data-hero-portrait]': {
+							transformOrigin: '50% 75%',
+							animation: 'heroSettle 480ms ease-out backwards',
+						},
+						'& strong > [data-btn-char], & [data-hero-glyph]': {
+							animation: 'heroLetter 365ms cubic-bezier(0.22, 0.7, 0.32, 1) backwards',
+						},
+						'& [data-hero-glyph]:last-child': {
+							transformOrigin: '50% 80%',
+							animation: 'heroSettle 410ms ease-out backwards',
+						},
+						'& [data-hero-name], & [data-hero-year], & p, & [data-hero-links]': {
+							animation: 'heroDetail 310ms ease-out backwards',
+						},
+						'& [data-hero-name]': { animationDelay: '180ms' },
+						'& p': { animationDelay: '410ms' },
+						'& [data-hero-year]': { animationDelay: '480ms' },
+						'& [data-hero-links="social"]': { animationDelay: { base: '480ms', md: '205ms' } },
+						'& [data-hero-links="work"]': { animationDelay: '525ms' },
+						'& [data-hero-links="more"]': { animationDelay: '590ms' },
+						'&:focus-within [data-hero-links], & > a:focus-visible span, & > a:focus-visible strong':
+							{
+								animationDuration: '0s',
+								'--profile-delay': '0s',
+								animationDelay: '0s',
+							},
+					},
+				})}
+			>
+				<MediaLink
+					href="/about"
+					aria-label={`${handle} ${fullName}`}
+					className={css({
+						display: 'flex',
+						alignItems: 'center',
+						marginInlineStart: { base: '70px', md: '78px' },
+						width: 'fit-content',
+						borderRadius: 'md',
+					})}
+				>
+					<span
+						data-btn-icon=""
+						data-hero-portrait=""
+						className={css({
+							position: 'absolute',
+							insetInlineEnd: { base: 'calc(100% + 4px)', md: 'calc(100% + 6px)' },
+							// The character's feet end at y=768 in the 1024-unit icon.
+							bottom: { base: '-18px', lg: '-20px' },
+							translate: '0 25%',
+							display: 'flex',
+							width: { base: '76px', md: 'clamp(84px, 50vw - 336px, 116px)' },
+							aspectRatio: '1',
+							'& svg': {
+								width: '100%',
+								height: '100%',
+							},
+						})}
+					>
+						<ProfileIcon />
+						{discordPresence?.statusLabel === 'Online' && (
+							<span
+								role="img"
+								aria-label="Discord: Online"
+								className={css({
+									position: 'absolute',
+									right: '1',
+									bottom: '1',
+									width: '3',
+									height: '3',
+									borderRadius: 'full',
+									backgroundColor: '#32b77b',
+									border: '2px solid',
+									borderColor: 'bg.canvas',
+								})}
+							/>
+						)}
+					</span>
+					<span
+						className={css({
+							display: 'flex',
+							flexWrap: 'wrap',
+							alignItems: 'center',
+							columnGap: '3',
+							'& > *': { overflow: 'hidden', lineHeight: '1.5' },
+						})}
+					>
+						<strong className={css({ fontSize: 'xl' })}>
+							<LinkLabel text={handle} stagger />
+						</strong>
+						<span data-hero-name="" className={css(noteSansSm)}>
+							<LinkLabel text={fullName} />
+						</span>
+					</span>
+				</MediaLink>
+				<div
+					className={css({
+						position: 'relative',
+						gridColumn: '1 / -1',
+						gridRow: '2',
+						paddingInlineStart: { base: '4', md: '6' },
+					})}
+				>
+					<div
+						className={css({
+							display: 'flex',
+							alignItems: 'baseline',
+							flexWrap: 'wrap',
+							gap: '2',
+						})}
+					>
+						<h1
+							ref={hover.rootRef}
+							onPointerEnter={hover.onPointerEnter}
+							onPointerLeave={hover.onPointerLeave}
+							aria-label={heroTitle}
+							className={css({
+								margin: '0',
+								overflow: 'hidden',
+								fontWeight: '700',
+								fontSize: sizeTitle,
+								lineHeight: '1.4',
+								'& > span:nth-child(-n+2)': {
+									WebkitTextStroke: '0.16em var(--colors-bg-canvas)',
+									paintOrder: 'stroke fill',
+								},
+							})}
+						>
+							{heroGlyphs.map(({ glyph, delay }) => (
+								<span
+									key={delay}
+									aria-hidden="true"
+									data-hero-glyph=""
+									data-btn-char=""
+									className={css({ display: 'inline-block' })}
+									style={{ animationDelay: `${delay}ms` }}
+								>
+									{glyph}
+								</span>
+							))}
+						</h1>
+						<span data-hero-year="" className={css(noteSansSm)}>
+							高専4年
+						</span>
+					</div>
+					<p className={css(bodySansMd, { marginBlockStart: '2', paddingInlineStart: '1px' })}>
+						Web制作 / 映像制作 / ツール制作
+					</p>
+				</div>
+				<nav
+					aria-label="SNS"
+					data-hero-links="social"
+					className={css({
+						display: 'flex',
+						alignItems: 'center',
+						gap: '1',
+						flexWrap: 'wrap',
+						gridColumn: { md: '2' },
+						gridRow: { md: '1' },
+					})}
+				>
+					{ABOUT_LINKS.filter(({ id }) => ['x-tech', 'x-design', 'github'].includes(id)).map(
+						(link) => (
+							<Button
+								key={link.id}
+								as="a"
+								href={link.url}
+								target="_blank"
+								rel="noopener noreferrer"
+								variant="ghost"
+								size="sm"
+								aria-label={
+									link.id === 'github'
+										? `GitHub ${link.description}`
+										: link.id === 'x-tech'
+											? 'X 開発'
+											: 'X 映像'
+								}
+								icon={
+									<BrandGlyph d={link.id === 'github' ? socialIcons.github : X_PATH} size={14} />
+								}
+							>
+								{link.id === 'github' ? link.description : link.id === 'x-tech' ? '開発' : '映像'}
+							</Button>
+						),
+					)}
+				</nav>
+				<nav
+					aria-label="主なページ"
+					className={css({
+						gridColumn: '1 / -1',
+						display: 'flex',
+						flexWrap: 'wrap',
+						alignItems: 'center',
+						gap: '2',
+					})}
+				>
+					<div
+						data-hero-links="work"
+						className={css({ display: 'flex', gap: '2', flexWrap: 'wrap' })}
+					>
+						{[
+							['/portfolio', '作品を見る'],
+							['/tools', 'Webツールを使う'],
+						].map(([href, label]) => (
+							<Button
+								key={href}
+								as="a"
+								href={href}
+								variant="secondary"
+								frame="subtle"
+								size="sm"
+								icon={<MaterialSymbol d={pageIcons[href]} size={14} />}
+							>
+								{label}
+							</Button>
+						))}
+					</div>
+					<div
+						data-hero-links="more"
+						className={css({ display: 'flex', gap: '2', flexWrap: 'wrap' })}
+					>
+						<Button
+							as="a"
+							href="/links"
+							variant="ghost"
+							size="sm"
+							icon={<MaterialSymbol d={ARROW_FORWARD_PATH} size={14} />}
+						>
+							リンク集
+						</Button>
+						<Button
+							as="a"
+							href="/contact"
+							variant="ghost"
+							size="sm"
+							icon={<MaterialSymbol d={MAIL_PATH} size={14} />}
+						>
+							お問い合わせ
+						</Button>
+					</div>
+				</nav>
+			</div>
+		</header>
+	);
+}
+
+function HomeFooter() {
+	const { counter } = Route.useLoaderData();
+	const linkLabel = (href: string) =>
+		PUBLIC_NAV_ITEMS.find((item) => item.to === href)?.labelJa ?? ROUTE_LABELS[href].label;
+	const pageButton = (href: string, label: string) => (
+		<Button
+			key={href}
+			as="a"
+			href={href}
+			variant="ghost"
+			size="sm"
+			className={css({ justifyContent: 'flex-start', paddingInline: { base: '1', sm: '2' } })}
+			icon={<MaterialSymbol d={pageIcons[href] ?? ARROW_FORWARD_PATH} size={14} />}
+		>
+			{label}
+		</Button>
+	);
+	// Four equal columns, four links per column, column 2 blank:
+	// [4 links][air][4 links][air]. On narrow screens the group
+	// wrappers collapse into `display: contents` so the links
+	// wrap as a flat two-column list.
+	const linkGroups = [footerPages.slice(0, 4), footerPages.slice(4)];
+	const linkColumnClass = css({
+		display: { base: 'contents', md: 'grid' },
+		gap: '1',
+		alignContent: 'start',
+		justifyItems: 'start',
+	});
+	return (
+		<footer
+			className={css({
+				display: 'grid',
+				gridTemplateColumns: {
+					base: 'minmax(0, 1fr)',
+					md: 'auto minmax(40px, 160px) auto auto',
+				},
+				columnGap: { md: '8' },
+				rowGap: '4',
+				paddingBlockStart: '6',
+				borderTopWidth: '1px',
+				borderColor: 'border.subtle',
+			})}
+		>
+			<div
+				className={css({
+					display: 'flex',
+					flexDirection: 'column',
+					alignItems: 'flex-start',
+					gap: '2',
+				})}
+			>
+				<div className={css({ display: 'flex', alignItems: 'center', gap: '3' })}>
+					<MediaLink
+						href="/"
+						aria-label="ホーム"
+						className={css({
+							display: 'flex',
+							borderRadius: 'full',
+							'& svg': { width: { base: '12', md: '16' }, height: { base: '12', md: '16' } },
+						})}
+					>
+						<ProfileIcon />
+					</MediaLink>
+					<div
+						className={css({
+							display: 'flex',
+							flexDirection: 'column',
+							alignItems: 'flex-start',
+							gap: '1',
+						})}
+					>
+						<MediaLink
+							href="/"
+							className={css({
+								fontWeight: '700',
+								fontSize: 'lg',
+								borderRadius: 'md',
+								_hover: { textDecoration: 'underline', textUnderlineOffset: '0.2em' },
+							})}
+						>
+							<span className={css({ display: 'inline-flex', overflow: 'hidden' })}>
+								<LinkLabel text={ABOUT_DATA.identity.handle} />
+							</span>
+						</MediaLink>
+						<nav
+							aria-label="SNS・ショップ"
+							className={css({ display: 'flex', alignItems: 'center' })}
+						>
+							{socialLinks.map((link) => (
+								<MediaLink
+									key={link.id}
+									href={link.url}
+									target="_blank"
+									rel="noopener noreferrer"
+									aria-label={link.title}
+									title={link.title}
+									className={css({
+										display: 'grid',
+										placeItems: 'center',
+										width: '10',
+										height: '10',
+										borderRadius: 'md',
+										overflow: 'hidden',
+									})}
+								>
+									<span
+										data-btn-fill=""
+										aria-hidden="true"
+										className={css({
+											position: 'absolute',
+											borderRadius: 'full',
+											backgroundColor: 'bg.subtle',
+											opacity: '0',
+											pointerEvents: 'none',
+										})}
+									/>
+									<span data-btn-icon="" className={css({ display: 'flex', position: 'relative' })}>
+										<BrandGlyph d={socialIcons[link.id]} size={20} />
+									</span>
+								</MediaLink>
+							))}
+						</nav>
+					</div>
+				</div>
+				<div className={css({ marginBlockStart: 'auto' })}>
+					<CounterTile data={counter} compact />
+				</div>
+			</div>
+			<div aria-hidden="true" className={css({ display: { base: 'none', md: 'block' } })} />
+			<nav aria-label="サイト内ページ" className={css({ display: 'contents' })}>
+				{linkGroups.map((group) => (
+					<div key={group[0]} className={linkColumnClass}>
+						{group.map((href) => pageButton(href, linkLabel(href)))}
+					</div>
+				))}
+			</nav>
+		</footer>
+	);
+}
+
+type HomeWork = Awaited<ReturnType<typeof listHomeWorks>>[number];
+
+const workFrame = css({
+	'& [data-work-frame]': {
+		position: 'relative',
+		_motionSafe: {
+			_after: {
+				content: '""',
+				position: 'absolute',
+				inset: '-50%',
+				pointerEvents: 'none',
+				backgroundImage:
+					'linear-gradient(to bottom right, transparent 45%, rgba(255,255,255,0.28) 50%, transparent 53%)',
+				opacity: 0,
+			},
+		},
+	},
+	'& [data-work-color]': {
+		position: 'absolute',
+		inset: '0',
+		pointerEvents: 'none',
+		// The outer mask clears toward the bottom right while the inner reveal finishes.
+		clipPath: 'polygon(100% 100%, 100% 100%, 100% 100%)',
+		_motionSafe: { transition: 'clip-path 320ms cubic-bezier(0.55, 0, 0.45, 1)' },
+	},
+	'& [data-work-color] img': {
+		clipPath: 'polygon(0 0, 0 0, 0 0)',
+		_motionSafe: { transition: 'clip-path 0s 320ms' },
+	},
+	_hover: {
+		_motionSafe: {
+			'& [data-work-frame]::after': {
+				animation: 'workColorSweep 520ms cubic-bezier(0.55, 0, 0.45, 1)',
+			},
+		},
+		'& [data-work-color]': {
+			clipPath: 'polygon(100% 100%, -100% 100%, 100% -100%)',
+			_motionSafe: { transition: 'none' },
+		},
+		'& [data-work-color] img': {
+			clipPath: 'polygon(0 0, 200% 0, 0 200%)',
+			_motionSafe: { transition: 'clip-path 520ms cubic-bezier(0.55, 0, 0.45, 1)' },
+		},
+	},
+	_motionSafe: {
+		'& [data-work-frame]:not([data-btn-char])': {
+			transition: 'translate 260ms cubic-bezier(0.22, 1.45, 0.36, 1)',
+		},
+		_hover: { '& [data-work-frame]:not([data-btn-char])': { translate: '0 -3px' } },
+		_active: { '& [data-work-frame]': { translate: '0 0' } },
+	},
+});
+
+function WorkCover({ work, thumbnail = false }: { work: HomeWork; thumbnail?: boolean }) {
+	const [failed, setFailed] = useState(false);
+	if (!work.cover || failed) return <span className={css(noteSansSm)}>{work.title}</span>;
+	const image = {
+		src: work.cover,
+		loading: 'lazy',
+		decoding: 'async',
+		className: css({
+			display: 'block',
+			width: '100%',
+			height: '100%',
+			objectFit: thumbnail ? 'cover' : 'contain',
+		}),
+	} as const;
+	return (
+		<>
+			<img {...image} alt="" style={{ filter: 'grayscale(1)' }} onError={() => setFailed(true)} />
+			<span data-work-color="">
+				<img {...image} alt="" />
+			</span>
+		</>
+	);
+}
+
+function WorkLink({ work, duplicate }: { work: HomeWork; duplicate: boolean }) {
+	return (
+		<MediaLink
+			pop={false}
+			href={`/portfolio/${work.slug}`}
+			aria-label={work.title}
+			aria-hidden={duplicate || undefined}
+			tabIndex={duplicate ? -1 : undefined}
+			className={cx(
+				workFrame,
+				css({
+					display: 'grid',
+					alignContent: 'start',
+					minWidth: '0',
+					scrollSnapAlign: 'center',
+					gridTemplateColumns: 'minmax(0, 1fr)',
+				}),
+			)}
+		>
+			<span
+				data-work-frame=""
+				className={css({
+					display: 'grid',
+					placeItems: 'center',
+					gridTemplateRows: 'minmax(0, 1fr)',
+					gridTemplateColumns: 'minmax(0, 1fr)',
+					overflow: 'hidden',
+					aspectRatio: { base: '4 / 3', md: '16 / 9' },
+					width: '100%',
+					backgroundColor: 'bg.surface',
+					borderRadius: 'md',
+				})}
+			>
+				<WorkCover work={work} />
+			</span>
+		</MediaLink>
+	);
+}
+
+function WorkCaption({ work }: { work: HomeWork }) {
+	return (
+		<div
+			className={css({
+				width: 'fit-content',
+				maxWidth: 'min(800px, var(--slide), 100% - 2 * var(--gutter))',
+				marginInline: 'auto',
+				display: 'flex',
+				alignItems: 'center',
+				minHeight: '9',
+				gap: { base: '2', md: '4' },
+				whiteSpace: 'nowrap',
+				_motionSafe: { animation: 'heroDetail 220ms ease-out backwards' },
+			})}
+		>
+			<MediaLink
+				href={`/portfolio/${work.slug}`}
+				aria-label={work.title}
+				title={work.title}
+				className={css({
+					minWidth: '0',
+					flexShrink: work.links.length ? { base: '1', sm: '0' } : '0',
+					maxWidth: work.links.length ? { base: '100%', sm: '42%', md: '40%' } : '65%',
+					textOverflow: 'ellipsis',
+					fontSize: 'md',
+					fontWeight: '600',
+					lineHeight: '1.6',
+					overflow: 'hidden',
+					_hover: { textDecoration: 'underline', textUnderlineOffset: '0.2em' },
+				})}
+			>
+				<LinkLabel text={work.title} />
+			</MediaLink>
+			{work.description && (
+				<p
+					title={work.description}
+					className={css(noteSansSm, {
+						minWidth: '0',
+						overflow: 'hidden',
+						textOverflow: 'ellipsis',
+						display: work.links.length ? { base: 'none', sm: 'block' } : 'block',
+					})}
+				>
+					{work.description}
+				</p>
+			)}
+			{work.links.length > 0 && (
+				<div
+					className={css({
+						display: 'flex',
+						gap: '1',
+						maxWidth: 'max(116px, 48%)',
+						overflowX: 'auto',
+						scrollbarWidth: 'none',
+						flexShrink: '0',
+					})}
+				>
+					{work.links.map(({ href, label }) => {
+						const icon = label === 'X' ? X_PATH : socialIcons[label.toLowerCase()];
+						return (
+							<MediaLink
+								key={href}
+								href={href}
+								target="_blank"
+								rel="noopener noreferrer"
+								aria-label={label}
+								title={label}
+								className={css({
+									display: 'inline-flex',
+									alignItems: 'center',
+									justifyContent: 'center',
+									gap: '1',
+									flexShrink: '0',
+									minWidth: '9',
+									height: '9',
+									paddingInline: '2',
+									borderRadius: 'md',
+									fontSize: 'sm',
+									fontWeight: '600',
+									_hover: { backgroundColor: 'bg.subtle' },
+									_focusVisible: { outlineOffset: '-2px' },
+								})}
+							>
+								<span data-btn-icon="" className={css({ display: 'flex' })}>
+									{icon ? (
+										<BrandGlyph d={icon} size={16} />
+									) : (
+										<MaterialSymbol
+											d={ARROW_FORWARD_PATH}
+											size={16}
+											className={css({ rotate: '-45deg' })}
+										/>
+									)}
+								</span>
+								{label !== 'X' && (
+									<span
+										className={css({ display: { base: 'none', lg: 'block' }, overflow: 'hidden' })}
+									>
+										<LinkLabel text={label} />
+									</span>
+								)}
+							</MediaLink>
+						);
+					})}
+				</div>
+			)}
+		</div>
+	);
+}
+
+function slideStride(row: HTMLElement) {
+	const first = row.firstElementChild;
+	return first
+		? first.getBoundingClientRect().width + Number.parseFloat(getComputedStyle(row).columnGap)
+		: 0;
+}
+
+function WorkThumbnail({
+	work,
+	index,
+	selected,
+	onSelect,
+}: {
+	work: HomeWork;
+	index: number;
+	selected: boolean;
+	onSelect: () => void;
+}) {
+	const hover = useControlHoverMotion(usePrefersReducedMotion(), { frameTravel: true });
+	return (
+		<button
+			type="button"
+			ref={hover.rootRef}
+			onPointerEnter={hover.onPointerEnter}
+			onPointerLeave={hover.onPointerLeave}
+			data-motion={BUTTON_POP_MOTION}
+			aria-label={work.title}
+			aria-current={selected ? 'true' : undefined}
+			onClick={onSelect}
+			className={cx(
+				workFrame,
+				css({
+					flex: 'none',
+					width: 'var(--thumb)',
+					aspectRatio: '4 / 3',
+					scrollSnapAlign: 'center',
+					border: 'none',
+					padding: '0',
+					borderRadius: 'sm',
+					backgroundColor: 'transparent',
+					cursor: 'pointer',
+					opacity: 0.65,
+					transition: controlTransition,
+					_active: controlPress,
+					_focusVisible: focusRing,
+					_hover: { opacity: 1 },
+					'&[aria-current]': { opacity: 1 },
+					'&[aria-current] [data-work-frame]': {
+						outline: '2px solid',
+						outlineColor: 'text.default',
+						outlineOffset: '2px',
+					},
+					_motionSafe: { animation: 'heroDetail 310ms ease-out backwards' },
+				}),
+			)}
+			style={{ animationDelay: `${Math.min(index, 5) * 35}ms` }}
+		>
+			<span
+				data-work-frame=""
+				data-btn-char=""
+				className={css({
+					pointerEvents: 'none',
+					display: 'block',
+					width: '100%',
+					height: '100%',
+					overflow: 'hidden',
+					borderRadius: 'sm',
+					backgroundColor: 'bg.surface',
+				})}
+			>
+				<WorkCover work={work} thumbnail />
+			</span>
+		</button>
+	);
+}
+
+function WorkGallery({ works }: { works: readonly HomeWork[] }) {
+	const track = useRef<HTMLDivElement>(null);
+	const map = useRef<HTMLElement>(null);
+	const [current, setCurrent] = useState(0);
+	const reduced = usePrefersReducedMotion();
+	const count = works.length;
+	// One extra neighbour beyond each end keeps both edges filled during a wrap.
+	const buffer = count > 1 ? 2 : 0;
+	const slides = [...works.slice(count - buffer), ...works, ...works.slice(0, buffer)];
+	useEffect(() => {
+		const row = track.current;
+		if (!row || count < 2) return;
+		let timer: number;
+		const sync = () => {
+			const stride = slideStride(row);
+			if (!stride) return;
+			const position = Math.round(row.scrollLeft / stride) - buffer;
+			const index = (position + count) % count;
+			setCurrent(index);
+			window.clearTimeout(timer);
+			if (position !== index) {
+				timer = window.setTimeout(() => {
+					row.scrollLeft = (index + buffer) * slideStride(row);
+				}, 140);
+			}
+		};
+		row.scrollLeft = buffer * slideStride(row);
+		row.addEventListener('scroll', sync);
+		return () => {
+			window.clearTimeout(timer);
+			row.removeEventListener('scroll', sync);
+		};
+	}, [count, buffer]);
+	useEffect(() => {
+		const strip = map.current;
+		const item = strip?.children[current];
+		if (!strip || !(item instanceof HTMLElement)) return;
+		const center = (behavior: ScrollBehavior) =>
+			strip.scrollTo({
+				left: item.offsetLeft + (item.offsetWidth - strip.clientWidth) / 2,
+				behavior,
+			});
+		center(reduced ? 'instant' : 'smooth');
+		const resize = () => center('instant');
+		window.addEventListener('resize', resize);
+		return () => window.removeEventListener('resize', resize);
+	}, [current, reduced]);
+	return (
+		<section
+			id="works"
+			aria-label="作品"
+			className={css({
+				'--slide': { base: '82%', md: 'min(68%, 1000px)' },
+				display: 'grid',
+				gridTemplateColumns: 'minmax(0, 1fr)',
+				gap: { base: '3', md: '5' },
+			})}
+		>
+			<nav
+				ref={map}
+				aria-label="作品を選択"
+				className={css({
+					'--thumb': { base: '52px', md: '72px' },
+					'--slots': { base: '3', md: '5' },
+					position: 'relative',
+					display: 'flex',
+					gap: '8px',
+					width: 'max-content',
+					// Leave a partial thumbnail at each edge when the selection is centered.
+					maxWidth: 'min(100%, calc((var(--thumb) + 8px) * var(--slots) + var(--thumb) * 0.5))',
+					marginInline: 'auto',
+					paddingBlock: '8px',
+					paddingInline: '4px',
+					overflowX: 'auto',
+					scrollSnapType: 'x mandatory',
+					overscrollBehaviorX: 'contain',
+					scrollbarWidth: 'none',
+				})}
+			>
+				{works.map((work, index) => (
+					<WorkThumbnail
+						key={work.slug}
+						work={work}
+						index={index}
+						selected={index === current}
+						onSelect={() => {
+							const row = track.current;
+							if (!row) return;
+							const adjacent = count > 2 && Math.abs(current - index) === count - 1;
+							const target = adjacent ? (index === 0 ? count : -1) : index;
+							row.scrollTo({
+								left: (buffer + target) * slideStride(row),
+								behavior: reduced ? 'instant' : 'smooth',
+							});
+						}}
+					/>
+				))}
+			</nav>
+			<div
+				ref={track}
+				className={css({
+					display: 'grid',
+					gridAutoFlow: 'column',
+					gridAutoColumns: '100%',
+					width: '100%',
+					marginInline: 'auto',
+					paddingInline: 'calc((100% - var(--slide)) / 2)',
+					gap: { base: '3', md: '5' },
+					overflowX: 'auto',
+					scrollSnapType: 'x mandatory',
+					scrollbarWidth: 'none',
+					paddingBlock: '1',
+					_motionSafe: { animation: 'heroDetail 380ms ease-out 180ms backwards' },
+				})}
+			>
+				{slides.map((work, index) => {
+					const duplicate = index < buffer || index >= count + buffer;
+					const side = index < buffer ? 'before' : duplicate ? 'after' : 'work';
+					return <WorkLink key={`${side}-${work.slug}`} work={work} duplicate={duplicate} />;
+				})}
+			</div>
+			{works[current] && <WorkCaption key={works[current].slug} work={works[current]} />}
+		</section>
+	);
+}
+
+function HomeRoute() {
+	const data = Route.useLoaderData();
+	const [introComplete, setIntroComplete] = useState(false);
+	const { works } = data;
+	return (
+		<main
+			id="main"
+			className={css({
+				display: 'grid',
+				gridTemplateColumns: '1fr minmax(0, min(800px, 100% - var(--gutter) * 2)) 1fr',
+				'--gutter': { base: '16px', md: '24px', lg: '32px' },
+				'& > *': { gridColumn: '2', minWidth: '0' },
+				'& > #works': { gridColumn: '1 / -1' },
+				rowGap: { base: '6', md: '8' },
+				paddingBlockEnd: { base: '6', md: '10' },
+				color: 'text.default',
+			})}
+		>
+			<HomeHero
+				onComplete={setIntroComplete}
+				background={works.flatMap((work) => (work.cover ? [work.cover] : []))}
+			/>
+			{works.length > 0 && introComplete && <WorkGallery works={works} />}
+			<section id="github" aria-label="GitHub" className={css({ display: 'grid', gap: '3' })}>
+				{PROFILE_CARDS.map((card) =>
+					introComplete ? (
+						<ProfileBand key={card.id} {...card} />
+					) : (
+						<div
+							key={card.id}
+							aria-hidden="true"
+							className={css({
+								aspectRatio: { base: 'var(--mobile-ratio)', md: 'var(--desktop-ratio)' },
+							})}
+							style={
+								{
+									'--mobile-ratio': `400 / ${card.mobileHeight}`,
+									'--desktop-ratio': `800 / ${card.height}`,
+								} as React.CSSProperties
+							}
+						/>
+					),
+				)}
+			</section>
+			<ReactionsWidget data={data.reactions} />
+			<HomeFooter />
+		</main>
+	);
 }

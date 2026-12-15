@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { MonochromeProof } from '../../../.storybook/MonochromeProof';
 import { css } from '../../../styled-system/css';
-import { Container } from '../../editorial/primitives/Container';
+import { Container } from '../../editorial/primitives/layout/Container';
 import type { SystemService, SystemServiceStatus } from './health';
 import type { KnownIncident } from './incidents';
 import { StatusTiles } from './tiles';
@@ -157,7 +157,7 @@ export const Monochrome: Story = {
  * Issue #502 — the incident-context gallery.
  *
  * This is the verification surface of the status section, and it is
- * what `scripts/capture-status-incident-context.mjs` screenshots
+ * what `script/captureStatusIncidentContext.mjs` screenshots
  * for `docs/verification/ops/status-incident-context.webp`. It is a
  * REPORT of the section, not a page of the site: no route mounts it.
  *

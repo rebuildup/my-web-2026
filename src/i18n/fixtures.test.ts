@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PORTFOLIO_SLUG_GRAMMAR } from '../portfolio/schema';
+import { PORTFOLIO_SLUG_GRAMMAR } from '../portfolio/records/schema';
 import { EMOJI_SLUG_GRAMMAR } from '../reactions/slug-regex';
 import {
 	UNICODE_FIXTURES,
@@ -22,7 +22,7 @@ import { describeUnicode, foldForComparison } from './unicode';
  *
  * It is also the only place in the repository where the `i18n`
  * obligation reads another obligation. Tests are exempt from the leaf
- * rule in `scripts/check-architecture.mjs` for exactly this reason: the
+ * rule in `script/check-architecture.mjs` for exactly this reason: the
  * assertion has to be made against the owners, not against a copy.
  */
 

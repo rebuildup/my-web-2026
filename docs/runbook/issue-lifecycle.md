@@ -26,7 +26,7 @@ delivered feature.
 ## 1. The states a closed issue may be in
 
 A closed issue is in **exactly one** of these states, and the state is
-written down in `quality/issue-closure-ledger.json`.
+written down in `quality/issueClosureLedger.json`.
 
 | State | Meaning | What it requires |
 | --- | --- | --- |
@@ -69,12 +69,12 @@ open; the failure is losing it.
   `ownerConfirmation: "unconfirmed"` until an owner artefact points at
   it (a review, an issue comment, a decision record).
 - **A template comment.** The same comment on many issues is evidence of
-  a script, not of a review. `scripts/check-issue-closure.mjs` refuses it
+  a script, not of a review. `script/checkIssueClosure.mjs` refuses it
   as evidence (rule `E006`).
 
 ## 4. The mechanism
 
-### 4.1 The ledger — `quality/issue-closure-ledger.json`
+### 4.1 The ledger — `quality/issueClosureLedger.json`
 
 One entry per closed issue the repository knows about:
 
@@ -128,7 +128,7 @@ entry は `R005` になる。
 
 ### 4.2 The offline gate — `pnpm run issue:closure:check`
 
-`scripts/check-issue-closure.mjs` reads the ledger and checks that every
+`script/checkIssueClosure.mjs` reads the ledger and checks that every
 entry carries a state from the vocabulary, evidence that a reader can
 open, a written reason where the state needs one, a truthful author
 mark, and no contradiction between `closure` and `state`. It prints
@@ -138,7 +138,7 @@ It is part of `validate:fast` because it is offline and read-only.
 
 ### 4.3 The remote audit — `pnpm run issue:closure:audit`
 
-`scripts/check-issue-closure-remote.mjs` asks GitHub which issues were
+`script/checkIssueClosureRemote.mjs` asks GitHub which issues were
 closed in a window and reports every closure that carries **neither a
 ledger entry nor a trace** (rule `R001`), plus every mass closure that
 used the release-branch template (rule `R006`). It also checks that the
@@ -173,7 +173,7 @@ green through it.
    none exists, the issue is not complete — it may still be closed, but
    its state is `planned-unimplemented` / `partial` / `unassessed`, and
    the reason is written down.
-3. **Record the entry** in `quality/issue-closure-ledger.json`.
+3. **Record the entry** in `quality/issueClosureLedger.json`.
    - **Choose the window that covers `closedAt`.** Any close from
      2026-11-01 on goes in `tracked`; a repair of the 2026-10-31 history
      goes in `sweep-2026-10-31`. The `closedAt` you write must fall
@@ -226,9 +226,9 @@ incident described above.
   the 2026-10-31 sweep, per issue.
 - `docs/verification/backlog/closure-window-2026-11-02.md` — why the audit
   window was redefined (Issue #815), with before / after gate verdicts.
-- `scripts/check-issue-closure.mjs` / `scripts/check-issue-closure-remote.mjs`
+- `script/checkIssueClosure.mjs` / `script/checkIssueClosureRemote.mjs`
   — the two gates.
-- `quality/issue-closure-ledger.json` — the record.
+- `quality/issueClosureLedger.json` — the record.
 - AGENTS.md §6 — the project-level rule this runbook implements.
 - `skills/github-delivery/SKILL.md` — the delivery procedure this rule
   constrains.

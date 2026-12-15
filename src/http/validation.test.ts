@@ -21,7 +21,7 @@ import {
  * These assert the *policy* in isolation — media type, size, Zod vs
  * throwing validator, parameter pollution, method guard. The end-to-end
  * HTTP behaviour through the real routers lives in
- * `test/integration/input-validation.test.ts`.
+ * `test/workerd/input-validation.test.ts`.
  */
 const Schema = z.object({ name: z.string().min(1).max(4) });
 
@@ -41,7 +41,7 @@ describe('isJsonContentType', () => {
 		// `curl --data` / `curl --data-binary` default to this media
 		// type (not `*/*`), so scripted callers must now pass
 		// `-H 'content-type: application/json'`. See
-		// `docs/security/input-validation.md` §4.
+		// `docs/security/boundary/input-validation.md` §4.
 		expect(
 			isJsonContentType(new Headers({ 'content-type': 'application/x-www-form-urlencoded' })),
 		).toBe(false);

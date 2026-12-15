@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
-import { currentProjectsLoader } from '../../home/current/loader';
-import { PROJECT_ROSTER } from '../../home/current/roster';
+import { currentProjectsLoader } from '../../home/current/state/loader';
+import { PROJECT_ROSTER } from '../../home/current/data/roster';
 import { notionProjects } from '../../portfolio/notion/reader';
 import { rateLimitRead } from '../middleware/rate-limit';
 import { methodNotAllowed } from '../validation';
@@ -16,19 +16,19 @@ import {
 } from './bands';
 import { renderProfileCardSvg } from './card';
 import { renderCurrentSvg } from './current';
-import { embedWorkMedia } from './media-embed';
+import { embedWorkMedia } from './embed';
 import { composeProfileCardModel } from './model';
 import { type NowStats, renderProfileNowMobileSvg, renderProfileNowSvg } from './now';
 import { renderPresenceSvg } from './presence';
-import { renderProfileSvg } from './profile';
-import { type SnapshotRow, buildSnapshotHealth } from './snapshot-health';
+import { renderProfileSvg } from './svg';
+import { type SnapshotRow, buildSnapshotHealth } from './sources/snapshot-health';
 import { renderStackSvg } from './stack';
 import {
 	avatarFromSnapshot,
 	bandStatsFromSnapshot,
 	nowStatsFromSnapshot,
 	parseStatsSnapshot,
-} from './stats-source';
+} from './sources/stats-source';
 import { renderProfileStatusSvg } from './status';
 
 /**
@@ -57,7 +57,7 @@ import { renderProfileStatusSvg } from './status';
  *     boundary's own ingest schemas (`../activity/schema`,
  *     `../presence/schema`, `../stats/schema` via `./stats-source`);
  *     the stats row is written by the async
- *     `scripts/sync-github-stats.mjs --push` pipeline;
+ *     `script/syncGithubStats.mjs --push` pipeline;
  *   - `home/current/roster.ts` — the committed current-projects
  *     roster — for the `/now` IN PROGRESS panel only (the single
  *     file-scoped `http -> home` exception, Issue #1205);
@@ -236,7 +236,7 @@ function safeJsonParse(text: string): unknown {
 
 /**
  * Band 1 vitals + avatar data (Issue #1244): the `github_stats_snapshot`
- * row, written by the async `scripts/sync-github-stats.mjs --push`
+ * row, written by the async `script/syncGithubStats.mjs --push`
  * pipeline. NO request-time GitHub call remains on this router — an
  * absent / invalid snapshot yields all-`null` fields that render the
  * honest `—` variant.

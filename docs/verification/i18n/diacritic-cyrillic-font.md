@@ -11,9 +11,9 @@
 | 項目 | 値 |
 | --- | --- |
 | 描画対象 | `src/i18n/glyphs.fixture.ts` の 16 行（`accent` / `combining` / `ligature` / `cyrillic` / `typography` の各 focus） |
-| font stack | `src/editorial/tokens.ts` の `rawTokens.fonts.heading.value` / `.sans.value` をそのまま CSS に展開。fixture 側は tier 名しか宣言していない |
-| webfont | `src/styles.css` の self-hosted `@font-face` を `scripts/_selfhosted-font-css.mjs` 経由で読み、`MY_WEB_FONT_BASE_URL`（既定は本番 origin）に rebase して report へ inline する（Issue #876。script は font のリテラルを持たない） |
-| capture 手段 | `node --experimental-strip-types scripts/capture-glyph-coverage.mjs`（= `pnpm run capture:glyph-coverage`） |
+| font stack | `src/editorial/palette/tokens.ts` の `rawTokens.fonts.heading.value` / `.sans.value` をそのまま CSS に展開。fixture 側は tier 名しか宣言していない |
+| webfont | `src/styles.css` の self-hosted `@font-face` を `script/_selfhostedFontCss.mjs` 経由で読み、`MY_WEB_FONT_BASE_URL`（既定は本番 origin）に rebase して report へ inline する（Issue #876。script は font のリテラルを持たない） |
+| capture 手段 | `node --experimental-strip-types script/captureGlyphCoverage.mjs`（= `pnpm run capture:glyph-coverage`） |
 | 実測 | headless Chromium / 48px canvas 描画。`.notdef` 判定は **tier ごと**、webfont / fallback 判定は §2.2 |
 | viewport / DPR | 1600 x 1000 / 1、`fullPage` 撮影 |
 | 生成物サイズ | 1440 x 4018 px、**280 kB** WebP（quality 76、budget 300 kB） |
@@ -118,8 +118,8 @@ Python をこのリポジトリの実行必須ランタイムにもしていな�
 | --- | --- | --- |
 | guard token（fixture 外に pin）・form・code point・canonical 対・tier 帰属・byte-exact ラウンドトリップ | `src/i18n/glyphs.test.ts`（21 件） | **回る**（`pnpm run test`、vitest workerd pool） |
 | fixture 単一ソース | `src/i18n/glyphs.fixture.ts` | test / Storybook / capture の 3 消費者が参照 |
-| Storybook プレビュー | `src/editorial/glyph-headings.stories.tsx`（`editorial/Glyph headings`） | `build-storybook` がコンパイルする |
-| glyph 実測・tier 別 fallback 判定・clipboard ラウンドトリップ | `scripts/capture-glyph-coverage.mjs` | **回らない**（ブラウザ + ネットワークが必要） |
+| Storybook プレビュー | `src/editorial/glyphs/glyph-headings.stories.tsx`（`editorial/Glyph headings`） | `build-storybook` がコンパイルする |
+| glyph 実測・tier 別 fallback 判定・clipboard ラウンドトリップ | `script/captureGlyphCoverage.mjs` | **回らない**（ブラウザ + ネットワークが必要） |
 
 実測を gate にしない理由は 1 つで、ネットワークを要する測定を `validate:fast` に置くと
 **オフラインで red になる**からである。gate 化すべき部分（code point と主張）は CI のテストが担保し、
@@ -137,7 +137,7 @@ pnpm run storybook   # → editorial/Glyph headings
 # 3. 実測 + artifact 再生成（ネットワークと Playwright chromium が必要）
 pnpm run capture:glyph-coverage
 # 判定だけなら:
-node --experimental-strip-types scripts/capture-glyph-coverage.mjs --probe-only
+node --experimental-strip-types script/captureGlyphCoverage.mjs --probe-only
 ```
 
 生成物は `.tmp/glyph-coverage.html`（撮影 HTML）と `.tmp/glyph-coverage-probe.json`（全判定の機械可読版）。

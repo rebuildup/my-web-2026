@@ -9,7 +9,7 @@ import {
 	listImages,
 	uploadImage,
 } from '../../http/reactions/images';
-import { reactionImageReferenced, referencedImageIds } from '../../http/reactions/reactions';
+import { reactionImageReferenced, referencedImageIds } from '../../http/reactions/store';
 import { ALLOWED_IMAGE_CONTENT_TYPES, MAX_IMAGE_BYTES } from '../../http/reactions/schema';
 import type { AllowedImageContentType, ReactionImageRow } from '../../http/reactions/schema';
 import { createAuditLogger } from '../../logging/logger';

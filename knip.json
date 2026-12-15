@@ -2,14 +2,14 @@
 	"$schema": "https://unpkg.com/knip@6/schema.json",
 	"entry": [
 		"postcss.config.mjs",
-		"scripts/_no-wrangler-hook.mjs",
-		"scripts/_no-wrangler-resolver.mjs",
-		"scripts/check-knip.mjs",
-		"scripts/run-deploy-inner.mjs",
-		"scripts/fixtures/**/*.tsx",
-		"scripts/*.test.mjs",
-		"scripts/fixtures/a11y-image-alt/**/*.tsx",
-		"skills/system-quality/scripts/*.mts",
+		"script/_noWranglerHook.mjs",
+		"script/_noWranglerResolver.mjs",
+		"script/check-knip.mjs",
+		"script/runDeployInner.mjs",
+		"test/fixtures/**/*.tsx",
+		"script/*.test.mjs",
+		"test/fixtures/a11y-image-alt/**/*.tsx",
+		"skills/system-quality/script/*.mts",
 		"test/fixtures/content/stale-review/src/fixture/page.tsx",
 		"src/cloudflare/workers-stub.ts"
 	],
@@ -22,7 +22,7 @@
 	"ignoreExportsUsedInFile": true,
 	"ignoreIssues": {
 		"docs/verification/github-profile/v11/proto-gen6-approved.mjs": ["files"],
-		"src/vendor/**": [
+		"vendor/**": [
 			"files",
 			"exports",
 			"types",

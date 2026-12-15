@@ -37,7 +37,7 @@
 			"surface": "integration",
 			"component": "pnpm run deploy:cf:prebuilt:dry-run",
 			"reached_via": "deploy:cf:prebuilt:selftest",
-			"reason": "validate:integration calls `node scripts/cf-prebuilt-dry-run.mjs` through deploy:cf:prebuilt:selftest instead of by script name; the dry run is the same work on the same head."
+			"reason": "validate:integration calls `node script/cfPrebuiltDryRun.mjs` through deploy:cf:prebuilt:selftest instead of by script name; the dry run is the same work on the same head."
 		}
 	],
 	"checks": [
@@ -57,7 +57,7 @@
 			"state": "implemented",
 			"required": true,
 			"surfaces": ["fast", "integration", "release"],
-			"documentation": "docs/security/supply-chain-secret-scan.md"
+			"documentation": "docs/security/provenance/supply-chain-secret-scan.md"
 		},
 		{
 			"id": "secret-scan-bundle",
@@ -66,7 +66,7 @@
 			"state": "implemented",
 			"required": true,
 			"surfaces": ["integration", "release"],
-			"documentation": "docs/security/supply-chain-secret-scan.md"
+			"documentation": "docs/security/provenance/supply-chain-secret-scan.md"
 		},
 		{
 			"id": "log-redaction",
@@ -75,7 +75,7 @@
 			"state": "implemented",
 			"required": true,
 			"surfaces": ["fast", "integration", "release"],
-			"documentation": "docs/security/log-redaction.md"
+			"documentation": "docs/security/privacy/log-redaction.md"
 		},
 		{
 			"id": "security-headers",
@@ -84,7 +84,7 @@
 			"state": "implemented",
 			"required": true,
 			"surfaces": ["fast", "integration", "release"],
-			"documentation": "docs/security/security-headers.md"
+			"documentation": "docs/security/headers.md"
 		},
 		{
 			"id": "csrf-contract",
@@ -97,12 +97,12 @@
 		},
 		{
 			"id": "dependency-advisory",
-			"contract": "npm advisories for the locked dependency tree are reviewed against quality/dependency-advisory-gate.json, and unreadable advisory data fails closed instead of reporting a clean tree.",
+			"contract": "npm advisories for the locked dependency tree are reviewed against quality/tooling//dependencyAdvisoryGate.json, and unreadable advisory data fails closed instead of reporting a clean tree.",
 			"command": "pnpm run dep-audit:check",
 			"state": "implemented",
 			"required": true,
 			"surfaces": ["ci"],
-			"documentation": "docs/runbook/dependency-advisories.md"
+			"documentation": "docs/runbook/inspection/dependency-advisories.md"
 		},
 		{
 			"id": "install-script-audit",
@@ -111,7 +111,7 @@
 			"state": "implemented",
 			"required": true,
 			"surfaces": ["fast", "integration", "release"],
-			"documentation": "docs/runbook/install-script-audit.md"
+			"documentation": "docs/runbook/inspection/install-script-audit.md"
 		},
 		{
 			"id": "tools-provenance",
@@ -147,7 +147,7 @@
 			"state": "implemented",
 			"required": true,
 			"surfaces": ["fast", "integration", "release"],
-			"documentation": "docs/security/supply-chain-actions-pinning.md"
+			"documentation": "docs/security/provenance/supply-chain-actions-pinning.md"
 		},
 		{
 			"id": "sbom-inventory",
@@ -183,7 +183,7 @@
 			"state": "implemented",
 			"required": true,
 			"surfaces": ["fast", "integration", "release"],
-			"documentation": "docs/runbook/cloudflare-config-drift.md"
+			"documentation": "docs/runbook/platform/cloudflare-config-drift.md"
 		},
 		{
 			"id": "cloudflare-build-contract",
@@ -201,7 +201,7 @@
 			"state": "implemented",
 			"required": true,
 			"surfaces": ["fast", "integration", "release"],
-			"documentation": "docs/runbook/infisical-secrets.md"
+			"documentation": "docs/runbook/credentials/infisical-secrets.md"
 		},
 		{
 			"id": "secret-rotation-status",
@@ -210,7 +210,7 @@
 			"state": "implemented",
 			"required": true,
 			"surfaces": ["fast", "integration", "release"],
-			"documentation": "docs/runbook/secret-rotation-status.md"
+			"documentation": "docs/runbook/credentials/secret-rotation-status.md"
 		},
 		{
 			"id": "route-quality-coverage",
@@ -228,7 +228,7 @@
 			"state": "implemented",
 			"required": true,
 			"surfaces": ["fast", "integration", "release"],
-			"documentation": "docs/security/personal-data-redaction.md"
+			"documentation": "docs/security/privacy/personal-data-redaction.md"
 		},
 		{
 			"id": "index-boundary",
@@ -241,7 +241,7 @@
 		},
 		{
 			"id": "test-wiring",
-			"contract": "Every scripts/*.test.mjs file is reachable from a test entry point, so a passing suite cannot be an empty one.",
+			"contract": "Every script/*.test.mjs file is reachable from a test entry point, so a passing suite cannot be an empty one.",
 			"command": "pnpm run test:wiring:check",
 			"state": "implemented",
 			"required": true,
@@ -345,7 +345,7 @@
 			"state": "implemented",
 			"required": true,
 			"surfaces": ["fast", "integration", "release"],
-			"documentation": "docs/security/integration-token-scope.md"
+			"documentation": "docs/security/integrations-token-scope.md"
 		},
 		{
 			"id": "threat-model-ledger",
@@ -372,7 +372,7 @@
 			"state": "implemented",
 			"required": false,
 			"surfaces": [],
-			"documentation": "docs/runbook/cloudflare-workers-builds.md",
+			"documentation": "docs/runbook/platform/cloudflare-workers-builds.md",
 			"note": "not run by the pre-merge release chain by contract: AGENTS.md section 5 keeps the production smoke a separate manual CI step, and docs/release.md assigns Smoke #2 / #3 to the post-deploy window. It is listed here so the release report shows it as not run rather than passing."
 		},
 		{

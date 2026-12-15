@@ -7,12 +7,12 @@
  * the import graph is the allowlist.
  *
  * `syncKeyboardLayout` is the only writer of these files; see
- * `scripts/sync-keyboard-layout.mjs`.
+ * `script/syncKeyboardLayout.mjs`.
  */
 
-import type { KeyboardSourceBundle } from './catalog';
+import type { KeyboardSourceBundle } from './layout/catalog';
 import macKanata from './sources/key-map-kanata/mac/kanata-us.kbd?raw';
-import winKanata from './sources/key-map-kanata/win/kay-map-win.kbd?raw';
+import winKanata from './sources/key-map-kanata/win/kay-map.kbd?raw';
 import manifestJson from './sources/manifest.json';
 import onishiJson from './sources/pc-setup/platforms/macos/keyboard/onishi.json?raw';
 import type { KeyboardManifest } from './types';

@@ -1,6 +1,6 @@
 # GitHub stats snapshot — 初回ドライラン実測（v0.15.0 / Issue #1245）
 
-`docs/runbook/github-stats-sync.md` §Rank comparison の初回記録。
+`docs/runbook/upstream/github-stats-sync.md` §Rank comparison の初回記録。
 `sync-github-stats.mjs --dry-run`（push なし）を production 相当の
 `GITHUB_TOKEN` で実行した結果。**実 GitHub API の応答**であり、
 モックではない。

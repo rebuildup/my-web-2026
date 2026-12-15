@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:test';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { ABOUT_DATA } from './data';
+import { ABOUT_DATA } from './facts/data';
 import { loadAbout } from './load';
 
 /**

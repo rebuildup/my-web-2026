@@ -29,7 +29,7 @@ code** だけである。下列はいずれも出力しない。
 | secret の値 | secret の**名前**と `MATCH` / `DIFFER` / `MISSING` |
 
 前段落の根拠は AGENTS.md §4（実環境に対する値列挙の禁止）と
-[`docs/runbook/infisical-secrets.md`](infisical-secrets.md)（status-only の
+[`docs/runbook/credentials/infisical-secrets.md`](infisical-secrets.md)（status-only の
 precedent）。**fixture も screenshot も例外ではない。** credential-shaped な
 literal を repository に書けば `pnpm run secret:scan` が fail するのがまさに
 その設計であり、hostile fixture は値ではなくレシピ（`hostile.shape`）だけを
@@ -97,7 +97,7 @@ CVSS が高いだけで `P0` にしない。逆に CVSS が中程度でも未認
 - fixture は削除ではなく `quality/fixtures/security-disclosure/` に残す。
   hostile な値はレシピとして保存する（§1）。
 - 依存側の advisory へ着地した場合は
-  [`docs/runbook/dependency-advisories.md`](dependency-advisories.md) へ
+  [`docs/runbook/inspection/dependency-advisories.md`](dependency-advisories.md) へ
   引き継ぐ。`pnpm run dep-audit:check` は registry endpoint が必要なため
   offline な `validate:fast` には入っていない（CI ステップ）。
 
@@ -127,7 +127,7 @@ CVSS が高いだけで `P0` にしない。逆に CVSS が中程度でも未認
   [`quality/profile.yaml`](../../quality/profile.yaml) に記録がある。
 - production への deploy は Cloudflare Workers Builds が所有する
   （GitHub Actions は検証と手動 smoke のみ、
-  [`docs/runbook/cloudflare-workers-builds.md`](cloudflare-workers-builds.md)）。
+  [`docs/runbook/platform/cloudflare-workers-builds.md`](cloudflare-workers-builds.md)）。
   本 flow は deploy 手段を持たない。
 
 ## 7. 公開判断 / disclose
@@ -150,7 +150,7 @@ CVSS が高いだけで `P0` にしない。逆に CVSS が中程度でも未認
 
 - **credential が関わっていた場合**: revoke と rotation が完了しているかを
   boolean で記録（`credential_containment`）。結果は status-only。実際の
-  rotation は [`docs/runbook/infisical-secrets.md`](infisical-secrets.md) と
+  rotation は [`docs/runbook/credentials/infisical-secrets.md`](infisical-secrets.md) と
   専用 script が行う。
 - **再発防止**:「同じ報告を次回は人手判定しない」ように、どの gate / 契約が
   増えるかを 1 行で残す。gate が増えれば `quality/release-gate.json` と
@@ -187,7 +187,7 @@ command がすべて解決し、5 本の probe が期待どおりの verdict を
 書いているが、同ディレクトリの他 artefact と同じく WebP で納める（Playwright
 は WebP を書けないため、メモリ上の capture を `sharp` で再エンコードし、
 途中 PNG は作らない）。**画像は証拠であって判定の代用ではない** — 判定は
-exit code と `node --test scripts/check-security-disclosure.test.mjs` が担う。
+exit code と `node --test script/checkSecurityDisclosure.test.mjs` が担う。
 
 ## 10. 異常時の観測と手順
 
@@ -236,26 +236,26 @@ gate 側）。
 | advisory 本文の品質 | 公開判断の存在を gate にするのは scope 越过。内容は owner review |
 | production の実測（実際の到達可能性） | 本番を叩かないことが §1 の契約。実測は operator の承認済み smoke のみ |
 | credential の rotation 実行 | operator の操作。gate は結果の boolean を見るだけ |
-| dependency advisory の取得 | registry endpoint が要るため CI ステップ（Issue #470）。`docs/runbook/dependency-advisories.md` が正本 |
-| R2 key-set 監査 | credential が要るため operator 実行（Issue #577、`docs/runbook/r2-media-key-set-audit.md`） |
+| dependency advisory の取得 | registry endpoint が要るため CI ステップ（Issue #470）。`docs/runbook/inspection/dependency-advisories.md` が正本 |
+| R2 key-set 監査 | credential が要るため operator 実行（Issue #577、`docs/runbook/maintenance/r2-media-key-set-audit.md`） |
 
 ## 12. 参照
 
 - [`quality/security-disclosure.json`](../../quality/security-disclosure.json) —
   flow・priority rule・duty・禁止操作の SoT。
-- [`scripts/check-security-disclosure.mjs`](../../scripts/check-security-disclosure.mjs) —
+- [`script/checkSecurityDisclosure.mjs`](../../script/checkSecurityDisclosure.mjs) —
   evaluator と CLI（status-only）。
-- [`scripts/check-security-disclosure.test.mjs`](../../scripts/check-security-disclosure.test.mjs) —
+- [`script/checkSecurityDisclosure.test.mjs`](../../script/checkSecurityDisclosure.test.mjs) —
   判定の権威。
-- [`scripts/make-security-disclosure-report.mjs`](../../scripts/make-security-disclosure-report.mjs) —
+- [`script/makeSecurityDisclosureReport.mjs`](../../script/makeSecurityDisclosureReport.mjs) —
   report / スクリーンショット生成。
 - [`docs/security.md`](../security.md) — 公開されている security policy。
-- [`docs/security/security-txt.md`](../security/security-txt.md) — Issue #468。
-- [`docs/runbook/infisical-secrets.md`](infisical-secrets.md) — secret の SoT と
+- [`docs/security/txt.md`](../security/security-txt.md) — Issue #468。
+- [`docs/runbook/credentials/infisical-secrets.md`](infisical-secrets.md) — secret の SoT と
   status-only 出力。
-- [`docs/runbook/cloudflare-workers-builds.md`](cloudflare-workers-builds.md) —
+- [`docs/runbook/platform/cloudflare-workers-builds.md`](cloudflare-workers-builds.md) —
   release 順序と rollback。
-- [`docs/runbook/dependency-advisories.md`](dependency-advisories.md) — 依存側の flow。
+- [`docs/runbook/inspection/dependency-advisories.md`](dependency-advisories.md) — 依存側の flow。
 - [`skills/security-maintenance/SKILL.md`](../../skills/security-maintenance/SKILL.md) —
   source priority・inventory・P0-P3。
 - [`AGENTS.md` §4 / §6](../../AGENTS.md) — 値列挙の禁止と release merge の owner gate。

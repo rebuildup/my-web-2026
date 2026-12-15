@@ -1,9 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { LinksPage } from '../about/components';
-import { ABOUT_LINK_GROUPS } from '../about/links';
-import { PublicNav } from '../editorial/nav';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
-import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
+import { ABOUT_LINK_GROUPS } from '../about/facts/links';
+import { PublicNav } from '../editorial/navigation';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/navigation/Breadcrumbs';
+import { breadcrumbsChrome } from '../editorial/navigation/Breadcrumbs.styles';
 
 /**
  * `/links` — verified external-link inventory (Issue #390).
@@ -20,11 +20,11 @@ import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
  * Deliberately NOT in `PUBLIC_NAV_ITEMS` and NOT in
  * `SITEMAP_ENTRIES`: it is a destination reached from `/about`,
  * not a primary nav surface (same class as `/keyboard` and
- * `/projects/dotfiles` — see `scripts/_index-boundary.mjs` and
+ * `/projects/dotfiles` — see `script/_index-boundary.mjs` and
  * `src/http/seo/sitemap.ts#SITEMAP_EXCLUSIONS`).
  *
  * The canonical literal stays readable here because
- * `scripts/check-index-boundary.mjs` cross-checks it textually.
+ * `script/checkIndexBoundary.mjs` cross-checks it textually.
  */
 export const Route = createFileRoute('/links')({
 	head: () => {

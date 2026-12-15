@@ -6,7 +6,7 @@
 
 ## 範囲
 
-- `src/routes/stack/stack.ts` に `id: 'biome'` の節を追加（セクション配列の末尾）。
+- `src/routes/stack/content.ts` に `id: 'biome'` の節を追加（セクション配列の末尾）。
 - 設定値テーブルは `biome.json` を `?raw` import してリクエスト時に抽出
   （`src/routes/stack/biome-facts.ts`）。手書きの値の転記はしていない。
 - before / after と圧縮案の比較は `stack.ts` 内のコミット済みサンプル

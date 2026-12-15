@@ -8,15 +8,15 @@ import handler from '@tanstack/react-start/server-entry';
 import {
 	createSsrFailureResponse,
 	settleSsrDocumentResponse,
-} from './editorial/error-states/ssr-fallback';
+} from './editorial/failures/fallback';
 import { isAdminPath } from './http/admin-path';
-import { applyContentSecurityPolicyReportOnly } from './http/content-security-policy';
+import { applyContentSecurityPolicyReportOnly } from './http/headers/contentSecurityPolicy';
 import { dispatchInternalErrorResponse } from './http/errors';
 import { externalBoundary } from './http/hono';
 import { classifySurface, createAnomalyMonitor } from './http/middleware/anomaly-monitor';
 import { AUTH_REQUEST_HEADERS, PRIVATE_NO_STORE, mergeVary } from './http/middleware/cache-policy';
 import { generateRequestId } from './http/middleware/request-id';
-import { applySecurityHeaders } from './http/security-headers';
+import { applySecurityHeaders } from './http/headers/policy';
 import { createAuditLogger } from './logging/logger';
 import { toolRouteSecurityPolicy } from './tools/registry';
 
@@ -59,7 +59,7 @@ import { toolRouteSecurityPolicy } from './tools/registry';
 // is by definition a machine-readable file rather than a rendered page,
 // so it must never be answered by the SSR shell with a 200 HTML
 // document. The comment lives out here because the boundary contract in
-// `scripts/_index-boundary.mjs` reads this list textually.
+// `script/_index-boundary.mjs` reads this list textually.
 const EXTERNAL_BOUNDARY_PREFIXES = [
 	'/api/v1',
 	'/webhooks',
@@ -287,7 +287,7 @@ function applyHtmlCachePolicy(request: Request, response: Response): Response {
  * only advertise a per-visitor body that must never be reused.
  *
  * The complete matrix across SSR HTML, the boundary and Static Assets
- * is declared in `scripts/_cache-policy.mjs` and documented in
+ * is declared in `script/_cache-policy.mjs` and documented in
  * `docs/verification/perf/cache-headers-matrix.md`.
  */
 function applyExternalCachePolicy(response: Response): Response {
@@ -328,7 +328,7 @@ function applyExternalCachePolicy(response: Response): Response {
  *   served out of `public/` (`/share/<slug>/`, the committed public
  *   HTML namespace) never reaches this file and gets no value from
  *   that default branch; its framing policy is a `_headers` rule in
- *   `public/_headers`, which `scripts/check-frame-ancestors-policy.mjs`
+ *   `public/_headers`, which `script/checkFrameAncestorsPolicy.mjs`
  *   keeps in step with this one (Issue #448).
  *
  *   - Public surfaces keep `'self'` rather than `'none'`: same-origin
@@ -477,7 +477,7 @@ function applyFrameAncestorsPolicy(request: Request, response: Response): Respon
  *     far higher cost of being wrong.
  *
  * The ramp and the preconditions are documented in
- * `docs/security.md`; `scripts/check-hsts-policy.mjs` fails the build
+ * `docs/security.md`; `script/checkHstsPolicy.mjs` fails the build
  * if either directive is added while the audit is unrecorded.
  *
  * This constant stays module-private on purpose. The Workers runtime
@@ -677,7 +677,7 @@ export async function serveWorkerRequest(
  * router-level failure surfaces: React error boundaries do not catch
  * server-render errors, and TanStack Start still answers 200 with a
  * partial document. `settleSsrDocumentResponse` (owned by the failure
- * contract in `src/editorial/error-states/`) replaces that document
+ * contract in `src/editorial/failures/`) replaces that document
  * with the readable fallback. The entrypoint is the only layer outside
  * React, which is why the check lives here.
  */

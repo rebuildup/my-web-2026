@@ -10,7 +10,7 @@
  * contract exists to make visible.
  *
  * So the rules are here, in ONE pure module, and three surfaces read
- * them: the gate (`scripts/check-asset-licenses.mjs`), the review
+ * them: the gate (`script/checkAssetLicenses.mjs`), the review
  * component (`src/legal/AssetLicenseReview.tsx`) and their tests. A
  * rule cannot hold in the gate and be contradicted on screen, because
  * there is only one definition of `evidenceStatus`.
@@ -150,7 +150,7 @@ export type AssetEvidenceStatus = 'reviewed' | 'unreviewed' | 'provider-terms' |
  *
  * `publishesUnreviewed` is true when the repository carries an owner
  * decision that unreviewed assets may be published. It is an INPUT read
- * from a committed record (`quality/asset-license-publication-decision.json`),
+ * from a committed record (`quality/signoff//assetLicensePublicationDecision.json`),
  * never an environment variable and never a flag a script can pass to
  * make a gate quiet.
  *
@@ -528,7 +528,7 @@ export function isUsableProviderReference(url: string): boolean {
 }
 
 /** Origin values that mean "this repository can prove where it came from". */
-export function isRepositoryOrigin(origin: AssetOrigin): boolean {
+export function isRepoOrigin(origin: AssetOrigin): boolean {
 	return origin === 'repository-authored' || origin === 'repository-generated';
 }
 
@@ -611,7 +611,7 @@ export function evaluateAssetLicense(
 		}
 	}
 
-	if (!isRepositoryOrigin(record.origin) && record.evidence.length === 0) {
+	if (!isRepoOrigin(record.origin) && record.evidence.length === 0) {
 		// ADR-0019 §2.3: L006 moves from `inconsistent` to `unreviewed`.
 		// "No evidence recorded" is not a lie about the repository's own
 		// files — it is the absence of a record, and the absence is shown.
@@ -651,7 +651,7 @@ export function evaluateAssetLicense(
 	}
 
 	if (
-		!isRepositoryOrigin(record.origin) &&
+		!isRepoOrigin(record.origin) &&
 		record.license.spdx === 'NOASSERTION' &&
 		record.license.redistribution === 'bundled'
 	) {
@@ -848,7 +848,7 @@ export function evaluateAssetInventory(input: AssetInventoryInput): AssetInvento
 					'error',
 					review.id,
 					'owner の公開決定の対象である未レビュー資産が公開されていますが、その決定が記録されていません。',
-					'決定記録（quality/asset-license-publication-decision.json）を更新するか、資産を取り下げ。',
+					'決定記録（quality/signoff//assetLicensePublicationDecision.json）を更新するか、資産を取り下げ。',
 				),
 			);
 			continue;

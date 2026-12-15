@@ -77,7 +77,7 @@
 	// time and writes it to the Worker binding. "Cloudflare Settings >
 	// Variables & Secrets" is the **landing site** of the value after
 	// deploy, NOT the source of truth. Local development may mint a
-	// separate key via scripts/bootstrap-home-api-key.mjs. Manual
+	// separate key via scripts/bootstrapHomeApiKey.mjs. Manual
 	// rotation path until #74 lands is documented in
 	// `docs/runbook/consumer-api-key-rotation.md`.
 	// The named vars below are non-secret values used by application
@@ -93,7 +93,7 @@
 	// maintained as a runtime secret in Infisical `dev` / `prod`;
 	// the placeholder value seeded by `scripts/infisical-seed.mjs`
 	// (or operator-driven `infisical secrets set`) is rendered by
-	// `src/editorial/analytics/GoogleAnalytics.tsx` once the Worker
+	// `src/editorial/measurement/GoogleAnalytics.tsx` once the Worker
 	// reads it through `env.GOOGLE_ANALYTICS_MEASUREMENT_ID` (typed
 	// as required `string` in `src/cloudflare/auth/env.d.ts`).
 	//
@@ -153,7 +153,7 @@
 	// `BETTER_AUTH_SECRET` (legacy single) is NOT in `required`; it is
 	// retained in Infisical `prod` as an audit trail (ADR-0015 §9
 	// audit-only semantics) but is never uploaded to the Worker — see
-	// `scripts/run-deploy-inner.mjs#AUDIT_ONLY_SECRETS` for the
+	// `scripts/runDeployInner.mjs#AUDIT_ONLY_SECRETS` for the
 	// deploy-time contract that prevents the legacy binding from
 	// resurrecting on subsequent deploys. Migration to the versioned
 	// form happens in the production release sequence (Phase B) — see

@@ -31,7 +31,7 @@ import base from './playwright.config';
  * Outputs:
  *   - `list`  — the human-readable log, same as the other suites.
  *   - `json`  — `.tmp/viewport-results.json`, the machine-readable
- *               result `scripts/make-viewport-diff-grid-report.mjs`
+ *               result `script/makeViewportDiffGridReport.mjs`
  *               renders and screenshots for the Issue's evidence.
  *   - `github`— annotations on the CI run, so a per-cell failure is
  *               visible in the PR checks list without opening logs.
@@ -49,7 +49,7 @@ const JSON_REPORT = '.tmp/viewport-results.json';
 
 const config: PlaywrightTestConfig = {
 	...base,
-	testDir: './e2e/viewport',
+	testDir: './tests/e2e/viewport',
 	// `base.testIgnore` carries `**/viewport/**` (Issue #417) so the
 	// default suite does not run these specs. That glob would also
 	// exclude them HERE, so it is replaced rather than inherited: the

@@ -9,7 +9,7 @@ import CONTRACT from './contract.json';
  *
  *   - the Worker / test bundle (`src/routes/**`, Vitest workerd pool)
  *     imports it as a module, and
- *   - the gates and the verification report (`scripts/*.mjs`, plain
+ *   - the gates and the verification report (`script/*.mjs`, plain
  *     Node) read the same file with `fs`, because the report must be
  *     reproducible outside the Worker.
  *
@@ -26,8 +26,8 @@ import CONTRACT from './contract.json';
  *
  * Cross-references:
  *   - `card.ts` — the composer every public surface head uses
- *   - `scripts/ogp-card-contract.mjs` — the policy engine
- *   - `test/integration/ogp-card.test.ts` — the CI gate (real SSR HTML)
+ *   - `script/ogpCardContract.mjs` — the policy engine
+ *   - `test/workerd/ogp-card.test.ts` — the CI gate (real SSR HTML)
  *   - `docs/verification/seo/ogp-preview.md` — reproduction
  */
 

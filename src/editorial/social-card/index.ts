@@ -8,17 +8,9 @@
  * `src/about/**` for identity, `src/portfolio/**` for works, and each
  * maps its own record onto the structural inputs `composeSocialCard`
  * accepts, so this module imports neither.
- *
- * Cross-references:
- *   - `contract.json` — canonical origin, fallback card, route coverage
- *   - `card.ts` — the composer
- *   - `scripts/ogp-card-contract.mjs` — the policy engine
- *   - `test/integration/ogp-card.test.ts` — the CI gate
- *   - `docs/verification/seo/ogp-preview.md` — reproduction
  */
 export {
 	CANONICAL_ORIGIN,
-	CARD_TYPES,
 	DEFERRED_SURFACES,
 	FALLBACK_CARD,
 	FALLBACK_CARD_URL,
@@ -27,21 +19,9 @@ export {
 	SITE_LOCALE,
 	SITE_NAME,
 } from './contract';
-export type {
-	DeferredSocialCardSurface,
-	FallbackCard,
-	SocialCardPolicy,
-	SocialCardRouteCoverage,
-	SocialCardStatus,
-} from './contract';
+export type { SocialCardRouteCoverage } from './contract';
 export {
 	composeSocialCard,
 	fallbackCardImage,
 	resolveCardImage,
-	type ResolvedCardImage,
-	type SocialCard,
-	type SocialCardImageInput,
-	type SocialCardImageSource,
-	type SocialCardInput,
-	type SocialCardMetaTag,
-} from './card';
+} from './meta';

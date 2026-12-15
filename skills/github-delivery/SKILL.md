@@ -316,7 +316,7 @@ contiguous stack groupまたはstack全体を一括landingする場合、含ま�
 
 `main`へのmergeをIssue単位のDone条件にはしない。Issue Done boundaryはtarget release trunkである。
 
-GitHubのclosing keywordはdefault branch向けPRでのみ自動closeに使えるため、release trunkへのlanding成功確認後にCoordinatorまたはdelivery automationがIssueを明示的にcloseする。closeの根拠は**そのIssue自身の受け入れ条件**でなければならない。「release-0-8-0に統合済み」だけを理由とするcloseは 2026-10-31 の事故と同じ形に复发する（同一template commentによる一括クローズ）。gate `scripts/check-issue-closure-remote.mjs` が検出する。
+GitHubのclosing keywordはdefault branch向けPRでのみ自動closeに使えるため、release trunkへのlanding成功確認後にCoordinatorまたはdelivery automationがIssueを明示的にcloseする。closeの根拠は**そのIssue自身の受け入れ条件**でなければならない。「release-0-8-0に統合済み」だけを理由とするcloseは 2026-10-31 の事故と同じ形に复发する（同一template commentによる一括クローズ）。gate `script/check-issue-closure-remote.mjs` が検出する。
 
 ## Release PR merge human gate (canonical rule)
 

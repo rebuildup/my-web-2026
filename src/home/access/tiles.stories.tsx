@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import type { HomeCounterData } from './load';
+import { DIGIT_EFFECTS } from './digit-effects';
+import type { HomeCounterData as _HomeCounterData } from './load';
 import { CounterTile } from './tiles';
 
 /**
@@ -64,6 +65,20 @@ export const Mid: Story = {
 			enabled: true,
 		},
 	},
+};
+
+const sample = { key: 'home-page', count: 1245689, first_hit: null, last_hit: null, enabled: true };
+
+export const ClickBuild: Story = { args: { data: sample, digitEffect: DIGIT_EFFECTS.counter } };
+export const Lightweight: Story = { args: { data: sample, digitEffect: DIGIT_EFFECTS.light } };
+export const HoverOnly: Story = { args: { data: sample, digitEffect: DIGIT_EFFECTS.hover } };
+export const Construction: Story = {
+	args: { data: sample, digitEffect: DIGIT_EFFECTS.construction },
+};
+export const DelayedInk: Story = {
+	args: { data: sample, digitEffect: DIGIT_EFFECTS.special },
+	argTypes: { digitEffect: { control: 'object' } },
+	render: (args) => <CounterTile key={JSON.stringify(args.digitEffect)} {...args} />,
 };
 
 export const Full: Story = {

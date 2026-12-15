@@ -1,7 +1,7 @@
 import type {
 	PortfolioCaseStudyClaimClass,
 	PortfolioCaseStudySection,
-} from '../components/PortfolioCaseStudy';
+} from '../components/detail/PortfolioCaseStudy';
 
 /**
  * Case-study fixture for Issue #519 — one real, already-public work.
@@ -28,7 +28,7 @@ import type {
  *
  * This file is fixture data: it is excluded from the public-copy
  * editorial gate (the fixtures exclusion in
- * `quality/copy-editorial-surfaces.json`) because Storybook samples
+ * `quality/signoff//editorialTextSurfaces.json`) because Storybook samples
  * are not visitor copy. When a real project's case study is authored
  * for publication, its text goes through the same copy review as any
  * other public Japanese.
@@ -86,7 +86,7 @@ export const MY_WEB_2026_CASE_STUDY: PortfolioCaseStudyFixture = {
 				),
 				entry(
 					'confirmed',
-					'obligation と path の対応は scripts/check-architecture.mjs が機械的に検査し、依存方向の逆流を CI で止める。',
+					'obligation と path の対応は script/check-architecture.mjs が機械的に検査し、依存方向の逆流を CI で止める。',
 				),
 			],
 		},

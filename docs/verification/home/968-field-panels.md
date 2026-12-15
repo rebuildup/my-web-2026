@@ -26,7 +26,7 @@ the panel, so mark and field never merge. Legend still names every
 mark. `tool` deliberately has no field: `tool.500` (#6366f1) measures
 ~4.3:1 against `mono.ink.onColour`, below the 4.5:1 normal-text
 minimum — the canonical exclusion is preserved and now documented in
-`src/editorial/colors.md` ("Fields as information surfaces").
+`src/editorial/palette/colors.md` ("Fields as information surfaces").
 
 ## Rendered-screen verification
 
@@ -59,7 +59,7 @@ Measured on the rendered DOM (computed styles, all four combinations):
 - Semantics/no-JS: native `<details>`/`<summary>` unchanged; the
   sponsored `<aside aria-label="Sponsored">` remains a sibling of the
   guide section, not a descendant.
-- `scripts/check-a11y-contrast.mjs`: PASS (exit 0). The onColour×field
+- `script/checkA11yContrast.mjs`: PASS (exit 0). The onColour×field
   pairs were already in the matrix; no new token pairs were added.
 
 ## Honest limitations

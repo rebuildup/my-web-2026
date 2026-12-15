@@ -2,8 +2,8 @@
 
 作成: 2026-11-03
 対象: `src/home/hero.tsx`、`src/home/composer.tsx`、`src/home/capabilities/grid.tsx`、
-`src/home/current/CurrentProjects.tsx`、`src/about/components/AboutPage.tsx`、
-`src/editorial/forms/Field.tsx`、`src/editorial/primitives/MaterialSymbol.tsx`
+`src/home/current/Projects.tsx`、`src/about/components/AboutPage.tsx`、
+`src/editorial/forms/Field.tsx`、`src/editorial/primitives/icons/MaterialSymbol.tsx`
 根拠: owner 指示（2026-11-01、#767 の Q3）「文字で描いた記号をやめ Material Symbols へ」
 
 ## 1. 何を直したか
@@ -17,7 +17,7 @@
 | `src/home/hero.tsx` | `About me / 自己紹介 →` / `GitHub でソースを見る →` | `<MaterialSymbol name="arrow_forward" size={18} />` |
 | `src/home/composer.tsx` | `<span aria-hidden="true">→</span>` | 同上 (18px) |
 | `src/home/capabilities/grid.tsx` | `<span aria-hidden="true">→</span>` | 同上 (16px) |
-| `src/home/current/CurrentProjects.tsx` | `<span aria-hidden="true">→</span>` | 同上 (16px) |
+| `src/home/current/Projects.tsx` | `<span aria-hidden="true">→</span>` | 同上 (16px) |
 | `src/about/components/AboutPage.tsx` | -hero rail の `identity → interests → …`（4 文字）、Current 節の行頭 `→`（4 個）、本文リンクの `→`（1 個） | すべて `arrow_forward`（12px / 12px / 16px） |
 | `src/editorial/forms/Field.tsx` | エラー印の `<span aria-hidden="true">×</span>` | `<MaterialSymbol name="close" size={14} />` |
 
@@ -35,8 +35,8 @@
 
 | モジュール | glyph | 到達範囲 |
 | --- | --- | --- |
-| `src/editorial/primitives/material-symbol-paths.ts` | `arrow_forward` / `close` | プラットフォーム自身の面（entry shell から到達） |
-| `src/editorial/primitives/material-symbol-tool-paths.ts` | Tools index 専用 16 glyph | `src/routes/tools.index.tsx` のみ（route chunk に落ちる） |
+| `src/editorial/primitives/materialSymbolPaths.ts` | `arrow_forward` / `close` | プラットフォーム自身の面（entry shell から到達） |
+| `src/editorial/primitives/materialSymbolToolPaths.ts` | Tools index 専用 16 glyph | `src/routes/tools.index.tsx` のみ（route chunk に落ちる） |
 
 理由: entry shell と route chunk の両方から import されるモジュールは
 「import 者の最小共通祖先」= entry chunk に hoist される。1 つの表に全部の
@@ -149,10 +149,10 @@ capabilities 2 + contact CTA 1）、`/about` が +9（rail 4 + Current 4 + 本�
 
 ## 5. 自動テスト
 
-- `src/home/current/CurrentProjects.test.tsx` — リンクの矢印が
+- `src/home/current/Projects.test.tsx` — リンクの矢印が
   `<span aria-hidden="true">→</span>` ではなく SVG であること、HTML に `→` が
   残っていないことを検証する形へ更新。
-- `src/editorial/forms/forms.test.tsx` — Field のエラー印が SVG であり、
+- `src/editorial/forms/form.test.tsx` — Field のエラー印が SVG であり、
   マークアップに `×` が残っていないことを検証するテストを追加。
 
 ## 6. bundle budget（Issue #482）

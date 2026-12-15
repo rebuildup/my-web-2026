@@ -5,7 +5,7 @@ import { createMiddleware } from 'hono/factory';
  * Cloudflare Workers Rate Limiting binding (ADR-0010).
  *
  * Two bindings are declared in `cloudflare.config.ts` (both budgets
- * come from `RATE_LIMITS` in `scripts/_cloudflare-contract.mjs`, which
+ * come from `RATE_LIMITS` in `script/_cloudflare-contract.mjs`, which
  * is their only declaration — do not restate the numbers here):
  *
  *   RATE_LIMIT_WRITE  write endpoints, per principal
@@ -21,7 +21,7 @@ import { createMiddleware } from 'hono/factory';
  * machine contract every consumer keys on
  * (`src/home/reactions/load.ts`, `src/home/access/load.ts`); the
  * header is the human / operator-facing retry hint. Both are part of
- * the documented contract — see `docs/security/write-rate-limit.md`.
+ * the documented contract — see `docs/security/boundary/write-rate-limit.md`.
  *
  * `Retry-After` is the configured window in seconds because the
  * binding is a **fixed window**: the budget refills at the window
@@ -29,7 +29,7 @@ import { createMiddleware } from 'hono/factory';
  * retry. The binding's `limit()` result carries no reset timestamp,
  * so advertising the window is the strongest honest claim available
  * from inside the Worker. The values below MUST track
- * `RATE_LIMITS` in `scripts/_cloudflare-contract.mjs`; a unit test
+ * `RATE_LIMITS` in `script/_cloudflare-contract.mjs`; a unit test
  * asserts the two do not drift.
  *
  * Usage in a router:

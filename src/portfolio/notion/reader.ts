@@ -1,13 +1,13 @@
-import type { PortfolioProject } from '../schema';
+import type { PortfolioProject } from '../records/schema';
 import { type ReadSnapshot, parseSnapshot } from './contract';
-import snapshotDocument from './generated/snapshot.json';
+import snapshotDocument from './snapshot.json';
 import { hasPublishedMediaKey, publicProjects } from './publish';
 
 /**
  * The snapshot the Worker bundles (Issue #765).
  *
  * Why a committed file rather than a fetch: the one-off build-time
- * ingest (`scripts/sync-portfolio-notion.mjs`) rewrites this file, Vite
+ * ingest (`script/syncPortfolioNotion.mjs`) rewrites this file, Vite
  * inlines it at build time, and the request path reads it synchronously.
  * That is what makes "Notion is the authoring source of truth" compatible
  * with "the public site never depends on Notion being up" (ADR-0018 §§2.1,

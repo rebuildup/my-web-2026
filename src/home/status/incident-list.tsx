@@ -1,6 +1,6 @@
 import { css, cx } from '../../../styled-system/css';
-import { Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { focusRing, noteSansMd } from '../../editorial/primitives/shared-styles';
+import { Stack, listResetClassName } from '../../editorial/primitives/layout/Flow';
+import { focusRing, noteSansMd } from '../../editorial/primitives/styles/shared';
 import type { KnownIncident } from './incidents';
 import { INCIDENT_TRACKER_URL, selectPublishableIncidents } from './incidents';
 

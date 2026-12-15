@@ -1,15 +1,15 @@
 import { createFileRoute, notFound } from '@tanstack/react-router';
-import { ABOUT_DATA } from '../../about/data';
+import { ABOUT_DATA } from '../../about/facts/data';
 import { personFactsFromAbout } from '../../about/structured-data';
-import { PublicNav } from '../../editorial/nav';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/nav/Breadcrumbs';
-import { breadcrumbsChrome } from '../../editorial/nav/Breadcrumbs.styles';
+import { PublicNav } from '../../editorial/navigation';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/navigation/Breadcrumbs';
+import { breadcrumbsChrome } from '../../editorial/navigation/Breadcrumbs.styles';
 import { composeSocialCard } from '../../editorial/social-card';
 import { CreativeWorkJsonLd } from '../../editorial/structured-data';
 import { PortfolioDetail } from '../../portfolio/components';
-import { loadPortfolioAdjacent, loadPortfolioProject } from '../../portfolio/public';
-import { SlugSchema } from '../../portfolio/schema';
-import { creativeWorkFactsFromProject } from '../../portfolio/structured-data';
+import { loadPortfolioAdjacent, loadPortfolioProject } from '../../portfolio/projection/public';
+import { SlugSchema } from '../../portfolio/records/schema';
+import { creativeWorkFactsFromProject } from '../../portfolio/projection/structured-data';
 
 /**
  * `/portfolio/[slug]` — detail route (Issue #77).
@@ -38,7 +38,7 @@ import { creativeWorkFactsFromProject } from '../../portfolio/structured-data';
  *
  * OGP / metadata contract (Issue #421):
  *   `title`, `description`, `canonical` and the whole og / twitter
- *   set are composed by `src/editorial/social-card/card.ts` from the
+ *   set are composed by `src/editorial/social-card/meta.ts` from the
  *   loader result, never restated per route. The interesting branch
  *   is the media-less project: the cover row is absent, or the R2
  *   custom domain is unbound so `composeMediaUrl` returns `null`.

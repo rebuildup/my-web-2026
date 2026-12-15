@@ -1,5 +1,5 @@
 import { createServerFn } from '@tanstack/react-start';
-import type { PublicContactChannel } from './public';
+import type { PublicContactChannel } from './channels/public';
 
 /** What the `/contact` loader returns (Issue #833). */
 export interface ContactChannelsPayload {
@@ -28,7 +28,7 @@ export interface ContactChannelsPayload {
  */
 export const getContactChannels = createServerFn({ method: 'GET' }).handler(
 	async (): Promise<ContactChannelsPayload> => {
-		const { getUnauditableChannelCount, getVisiblePublicChannels } = await import('./public');
+		const { getUnauditableChannelCount, getVisiblePublicChannels } = await import('./channels/public');
 		return {
 			channels: getVisiblePublicChannels(),
 			unverifiableCount: getUnauditableChannelCount(),

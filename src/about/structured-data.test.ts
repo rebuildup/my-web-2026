@@ -4,7 +4,7 @@ import {
 	buildPersonNode,
 	validateStructuredData,
 } from '../editorial/structured-data';
-import { ABOUT_DATA } from './data';
+import { ABOUT_DATA } from './facts/data';
 import { personFactsFromAbout } from './structured-data';
 
 /**

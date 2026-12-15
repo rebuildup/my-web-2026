@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
-	COUNTER_ROLL_MOTION,
+	COUNTER_DRAW_MOTION,
 	MOTION_HOOK_ATTRIBUTE,
 	PET_REACTION_MOTION,
 	REDUCED_MOTION_QUERY,
@@ -59,11 +59,11 @@ describe('reduced-motion contract', () => {
 
 	it('publishes the attribute and the counter hook the stylesheet pairs with', () => {
 		expect(MOTION_HOOK_ATTRIBUTE).toBe('data-motion');
-		expect(COUNTER_ROLL_MOTION).toBe('counter-roll');
+		expect(COUNTER_DRAW_MOTION).toBe('counter-draw');
 		// Issue #274 — the companion character's greeting. Pinned here
 		// for the same reason as the counter hook: the component writes
 		// this value into markup, `src/styles.css` selects it, and
-		// `scripts/check-reduced-motion.mjs` resolves the pair.
+		// `script/checkReducedMotion.mjs` resolves the pair.
 		expect(PET_REACTION_MOTION).toBe('pet-reaction');
 	});
 

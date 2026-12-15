@@ -1,8 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { CommissionPage } from '../contact/commission-page';
-import { PublicNav } from '../editorial/nav';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
-import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
+import { PublicNav } from '../editorial/navigation';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/navigation/Breadcrumbs';
+import { breadcrumbsChrome } from '../editorial/navigation/Breadcrumbs.styles';
 
 /**
  * `/commission` — 制作依頼の受付状況と依頼内容 (Issue #390;
@@ -28,10 +28,10 @@ import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
  * Deliberately NOT in `PUBLIC_NAV_ITEMS` and NOT in
  * `SITEMAP_ENTRIES` — reached from `/about`, `/contact` and
  * `/links`, same class as `/keyboard` (see
- * `scripts/_index-boundary.mjs` and `src/http/seo/sitemap.ts`).
+ * `script/_index-boundary.mjs` and `src/http/seo/sitemap.ts`).
  *
  * The canonical literal stays readable here because
- * `scripts/check-index-boundary.mjs` cross-checks it textually.
+ * `script/checkIndexBoundary.mjs` cross-checks it textually.
  */
 export const Route = createFileRoute('/commission')({
 	head: () => {

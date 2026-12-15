@@ -107,7 +107,7 @@ push run を `refs/heads/887`、PR run を `refs/pull/888/merge` に割り当て
 | 残り 74 ステップ | 24.9 | 4.5% |
 
 `pnpm run test` の内訳: vitest 251.3 s（198 ファイル、tests 89.6 s / setup
-累計 499.5 s）+ `scripts/*.test.mjs` 211 本の直列実行 118 s。
+累計 499.5 s）+ `script/*.test.mjs` 211 本の直列実行 118 s。
 
 ## 3. 変更前後の「実行される検証の集合」マトリクス
 
@@ -188,7 +188,7 @@ push run を `refs/heads/887`、PR run を `refs/pull/888/merge` に割り当て
 
 Issue の記載では `artifact:attestation:check` が manifest を書くとあります。
 `package.json` が実際に公開している動詞を確認したところ、生成できるのは
-**`pnpm run artifact:attestation:check`（= `node scripts/check-artifact-attestation.mjs`
+**`pnpm run artifact:attestation:check`（= `node script/checkArtifactAttestation.mjs`
 のデフォルトモード）だけ**でした（`artifact:attestation:report` は別物、
 生成用の `:generate` 等の script は存在しない）。デフォルトモードは
 「`release-assets/supply-chain/<version>/artifact-attestation.json` を生成し、
@@ -290,7 +290,7 @@ project-init の ADR-0033（適応的スケジューリング）が扱うのは
 | 1 ファイルあたりのプール接続削減 | Issue #618 / #261 で setup をファイル単位に限定済み（`vitest.config.ts` の Setup-file scope）。残りはプール接続が本質的に必要なファイル |
 | Mac / WSL への実行場所移動 | Issue #147: Windows native と WSL2 は**同一の物理 CPU / RAM / GPU / 電源予算**を共有し、独立した容量として数えられない。ローカル実測でも並行ワーカー下で `validate:fast` が 47 分（専用ランナーでは 9–12 分）。場所の移動では短縮しない |
 | 単純な並列化（ジョブ分割） | ランナー分は減らない。install / build が複製される |
-| `scripts/*.test.mjs` の並列実行 | 118 s の一部しか減らず（推定 −60 s / run）、パイプライン重複の効果（−1,211 分 / 2.8 日）の 1/20。別 Issue の候補として記録するだけにする |
+| `script/*.test.mjs` の並列実行 | 118 s の一部しか減らず（推定 −60 s / run）、パイプライン重複の効果（−1,211 分 / 2.8 日）の 1/20。別 Issue の候補として記録するだけにする |
 
 ## 8. 適用後の実測（2026-11-04、いずれも `gh api repos/rebuildup/my-web-2026/actions/runs/<id>` と同 `.../runs/<id>/jobs` で自分で確認した値）
 
@@ -373,9 +373,9 @@ project-init の ADR-0033（適応的スケジューリング）が扱うのは
 補足（ローカル実行の経緯・自分で確認した事実）:
 
 - 初回のローカル `validate:integration` は step 39/80 で
-  `test/integration/session-logout.test.ts` の warm-up hook timeout
+  `test/workerd/admin/session-logout.test.ts` の warm-up hook timeout
   （10 s、`test/setup/warm-up.ts:60`）により失敗。同一ファイルの単体実行
-  （`npx vitest run test/integration/session-logout.test.ts`）は green
+  （`npx vitest run test/workerd/admin/session-logout.test.ts`）は green
   （9 passed / 1 expected fail）、同一 SHA の GitHub CI（run 41827977968）も
   green であり、共有マシンの並行負荷起因の一過性と確認した。
 - 2 回目の実行は 80/80 中 79 まで通り、最後の `artifact:attestation:check` が

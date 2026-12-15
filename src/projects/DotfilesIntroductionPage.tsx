@@ -1,21 +1,21 @@
 import { css } from '../../styled-system/css';
-import { Badge } from '../editorial/primitives/Badge';
-import { Button } from '../editorial/primitives/Button';
-import { Container } from '../editorial/primitives/Container';
-import { Cluster, Stack, listResetClassName } from '../editorial/primitives/Flow';
-import { Grid } from '../editorial/primitives/Grid';
-import { PageSection } from '../editorial/primitives/PageSection';
-import { Panel } from '../editorial/primitives/Panel';
-import { SectionHeading } from '../editorial/primitives/SectionHeading';
-import { SkipLink } from '../editorial/primitives/SkipLink';
-import { StateMark } from '../editorial/primitives/StateMark';
-import { TextLink } from '../editorial/primitives/TextLink';
+import { Badge } from '../editorial/primitives/blocks/Badge';
+import { Button } from '../editorial/primitives/actions/Button';
+import { Container } from '../editorial/primitives/layout/Container';
+import { Cluster, Stack, listResetClassName } from '../editorial/primitives/layout/Flow';
+import { Grid } from '../editorial/primitives/layout/Grid';
+import { PageSection } from '../editorial/primitives/layout/PageSection';
+import { Panel } from '../editorial/primitives/layout/Panel';
+import { SectionHeading } from '../editorial/primitives/blocks/SectionHeading';
+import { SkipLink } from '../editorial/primitives/actions/SkipLink';
+import { StateMark } from '../editorial/primitives/blocks/StateMark';
+import { TextLink } from '../editorial/primitives/actions/TextLink';
 import {
 	leadingDisplay,
 	noteMonoSm,
 	noteSansSm,
 	sizeDisplay,
-} from '../editorial/primitives/shared-styles';
+} from '../editorial/primitives/styles/shared';
 import { RichText } from './RichText';
 import type {
 	FreshnessState,
@@ -23,7 +23,7 @@ import type {
 	ProjectIntroductionView,
 	ProjectSourceProvenance,
 } from './types';
-import { availabilityLabel, unavailableNotice } from './unavailable-copy';
+import { availabilityLabel, unavailableNotice } from './unavailableText';
 
 export interface DotfilesIntroductionPageProps {
 	readonly view: ProjectIntroductionView;
@@ -116,7 +116,7 @@ function commitUrl(source: ProjectSourceProvenance): string {
  * state, never a silent claim that the text is current.
  */
 export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps) {
-	const { snapshot, freshness } = view;
+	const { snapshot, freshness: _freshness } = view;
 	return (
 		<>
 			<SkipLink />
@@ -265,7 +265,7 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 						))
 					: null}
 
-				{snapshot && snapshot.introduction.relatedRepositories.length > 0 ? (
+				{snapshot && snapshot.introduction['relatedRepositories'].length > 0 ? (
 					<PageSection labelledBy="dotfiles-related-heading">
 						<SectionHeading
 							id="dotfiles-related-heading"
@@ -274,7 +274,7 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 							description="上流 README が名指ししている、役割の異なるリポジトリです。"
 						/>
 						<Stack as="ul" gap="4" className={listResetClassName}>
-							{snapshot.introduction.relatedRepositories.map((repo) => (
+							{snapshot.introduction['relatedRepositories'].map((repo) => (
 								<li
 									key={repo.url}
 									className={css({

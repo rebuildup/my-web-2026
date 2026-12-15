@@ -4,10 +4,10 @@
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { microCacheStore } from '../../vendor/github-readme-stats-fast/common/microCache.ts';
-import { svgCache } from '../../vendor/github-readme-stats-fast/common/svgCache.ts';
-import { githubReadmeStatsRouter } from './router.js';
-import { svgStoreClear, svgStorePut } from './svg-store.js';
+import { microCacheStore } from '../../../vendor/github-readme-stats-fast/shared/caching/microCache';
+import { svgCache } from '../../../vendor/github-readme-stats-fast/shared/caching/svgCache';
+import { githubReadmeStatsRouter } from './router';
+import { svgStoreClear, svgStorePut } from './svg-store';
 
 const mockEnv = {
 	GITHUB_TOKEN: 'ghp_test_token_12345',
@@ -128,7 +128,7 @@ function mockRepoGraphQL() {
 	mockFetch.mockResolvedValue(
 		createGraphQLMock({
 			user: {
-				repository: {
+				'repository': {
 					name: 'my-web-2026',
 					nameWithOwner: 'rebuildup/my-web-2026',
 					isPrivate: false,

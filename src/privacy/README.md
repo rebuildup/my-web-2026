@@ -15,7 +15,7 @@ The registry restates numbers that other obligations own —
 `DEDUP_WINDOW_MS` (`http/access-counter/schema.ts`) — as prose, because
 a privacy notice has to be readable and because importing them would
 create a dependency on the very stores it describes. `leafOwners` in
-`scripts/check-architecture.mjs` keeps this module from importing any
+`script/check-architecture.mjs` keeps this module from importing any
 other obligation, and `data-lifecycle.test.ts` (exempt from the leaf
 rule, like every `*.test.*` under a leaf) asserts the prose against the
 real constants. A changed constant that is not republished here fails
@@ -56,7 +56,7 @@ the measurement id and the path, and GA4 collects the referrer and the
 browser / device information itself. One sentence covering both ("what
 is sent is the measurement id and the path information") reads as
 excluding the second — and contradicts the consent banner
-(`src/editorial/analytics/AnalyticsConsent.tsx`), which names it
+(`src/editorial/measurement/AnalyticsConsent.tsx`), which names it
 plainly.
 
 `transfer.senders` therefore carries one scope per sender, and
@@ -83,7 +83,7 @@ them instead of claiming more than the code supports.
   route-change `page_view` only. The first `page_view` is recorded by
   `gtag('config', …)`, where GA reads `document.location` itself, so
   this repository cannot strip the query string there — the limit
-  `docs/security/log-redaction.md` ("Known limits") records. Overriding
+  `docs/security/privacy/log-redaction.md` ("Known limits") records. Overriding
   `page_path` in the config call would re-decide the Issue #286 contract
   ("`config` records the first page_view exactly once"), so it belongs
   to that Issue and not to this registry.
@@ -100,7 +100,7 @@ never make, each with the repository fact that falsifies it: anonymity,
 a deletion-request channel, an unqualified "nothing leaves", automatic
 deletion. `findUnsupportedClaims()` is asserted against the published
 sentence set and against a served document in
-`test/integration/data-lifecycle.test.ts`.
+`test/workerd/data-lifecycle.test.ts`.
 
 A missing or unproven fact is a `pending` entry or an open decision, not
 a sentence. Nothing here is inferred from what a typical site would say.

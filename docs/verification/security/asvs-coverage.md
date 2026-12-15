@@ -5,12 +5,12 @@
 **未検証 (`not run`)** として表示し、pass には数えない。主張した証跡が
 repository に存在しない場合は `fail` であり、「未検証」ではない。
 
-- manifest: [`quality/asvs-coverage.json`](../../../quality/asvs-coverage.json)（schema v1）
+- manifest: [`quality/audit/asvs-coverage.json`](../../../quality/audit/asvs-coverage.json)（schema v1）
 - gate: `pnpm run asvs:check`（`validate:fast` に結線されるので `validate:integration` / `validate:release` にも載る）
 - report: `pnpm run asvs:report` → `.tmp/asvs-coverage-report.html`
 - screenshot: `pnpm run verify:asvs-coverage-screenshot` → [`asvs-coverage-matrix.webp`](asvs-coverage-matrix.webp)（coverage matrix）と [`asvs-coverage-probes.webp`](asvs-coverage-probes.webp)（false-green probe）
 - fixtures: `quality/fixtures/asvs-coverage/{pass,missing-evidence,missing-follow-up,unregistered-gate}.json`
-- tests: `node --test scripts/check-asvs-coverage.test.mjs`
+- tests: `node --test script/checkAsvsCoverage.test.mjs`
 - profile: [`quality/profile.yaml`](../../../quality/profile.yaml) の `gates.fast.components`
 
 ## これは何であって何でないか
@@ -21,7 +21,7 @@ repository に存在しない場合は `fail` であり、「未検証」では�
 | 実行されている検査の到達性ごとの表示 | 監査（audit） |
 | 未検証項目の可視化 | 標準全体への適合宣言 |
 
-`quality/asvs-coverage.json#standard.certification` は `false` 固定であり、`true` にすると
+`quality/audit/asvs-coverage.json#standard.certification` は `false` 固定であり、`true` にすると
 gate が error になる。manifest の `standard.note` とレポートの
 `NOT AN ASVS CERTIFICATION` バナーも同じ主張を繰り返す。
 
@@ -52,7 +52,7 @@ gate が error になる。manifest の `standard.note` とレポートの
 評価関数自体は `docs` だけの行を `pass` にもする（歴史的な判断文書は
 documentation 要件に対する正直な証跡になりうるため）。そのため「pass 行には
 実行可能な証跡（`test` か `gate`）が少なくとも 1 件あること」を
-`scripts/check-asvs-coverage.test.mjs` の実 checkout テストが強制する。
+`script/checkAsvsCoverage.test.mjs` の実 checkout テストが強制する。
 
 ## fixture（正常 / 不正常）
 
@@ -78,7 +78,7 @@ table に全文を載せると 300 KB の証跡予算に収まらず、optimizer
 pnpm run asvs:check                    # 判定のみ（exit 0 / 1）
 pnpm run asvs:report                   # .tmp/asvs-coverage-report.html を生成
 pnpm run verify:asvs-coverage-screenshot # HTML を撮影し WebP 化
-node --test scripts/check-asvs-coverage.test.mjs
+node --test script/checkAsvsCoverage.test.mjs
 ```
 
 画像は検算の補助であり、判定そのものではない。判定は gate の終了コードと、
@@ -97,14 +97,14 @@ node --test scripts/check-asvs-coverage.test.mjs
 
 | 項目 | 理由 | 将来の姿 |
 | --- | --- | --- |
-| V1.2.5（OS command injection） | HTTP / SSR の実行経路に OS command 呼び出しが無い。`scripts/**` は operator tooling であり攻撃面ではない | 実行経路が追加された時点で同じ manifest に追加する |
+| V1.2.5（OS command injection） | HTTP / SSR の実行経路に OS command 呼び出しが無い。`script/**` は operator tooling であり攻撃面ではない | 実行経路が追加された時点で同じ manifest に追加する |
 | V1.5.1（XML / XXE） | Worker と SSR path が XML を parse しない | XML integration を置いた同じ Issue で追加する |
 | V2.4.2（L3 の人間 timing 要件） | 本 ledger の target level は L1 / L2 | L3 を target にする Issue で再評価 |
 | V4.3.1（GraphQL） | 外部境界は Hono の REST route のみ | GraphQL を置いた Issue |
 | V4.4.1（WebSocket / realtime） | Worker に WebSocket endpoint が無い | realtime を置いた Issue |
 | V9.1.1（client-side session token） | session は D1 実装の Better Auth reference token、API key は server-side scope | client storage に token をおく方式を採った Issue |
 | V13.4.1（deploy artifact に .git / .svn が無いこと） | Workers の deploy は生成済み Build Output（bundle と `dist/client` の asset tree）だけを upload し、Worker には filesystem が無い。checkout をそのまま公開する surface が無い | Build Output に VCS metadata が入り得る経路（submodule や asset の copy）が追加されたら、同じ manifest に戻して artifact の検査を証跡にする |
-| V14.3.1（client storage の認証データを消去） | `src/**` は localStorage / sessionStorage / IndexedDB を読み書きしない。認証情報は HttpOnly cookie（`src/cloudflare/auth/session-cookie-contract.test.ts` が属性を固定。cookie cache の 5 分間も同様）と D1 の session row にあり、script から読めない | client storage に認証情報を書く方式を採った Issue。その時点で `not_applicable` を `applicable` に戻す |
+| V14.3.1（client storage の認証データを消去） | `src/**` は localStorage / sessionStorage / IndexedDB を読み書きしない。認証情報は HttpOnly cookie（`src/cloudflare/auth/sessionCookieContract.test.ts` が属性を固定。cookie cache の 5 分間も同様）と D1 の session row にあり、script から読めない | client storage に認証情報を書く方式を採った Issue。その時点で `not_applicable` を `applicable` に戻す |
 | V10.1.1（OIDC / social login） | social / OIDC provider を構成していない。OAuth callback 面は所有者 Issue が未決 | owner decision 後の別 Issue |
 | V17.1.1（TURN） | WebRTC / TURN / media signaling surface が無い | realtime 面の Issue |
 
@@ -117,7 +117,7 @@ node --test scripts/check-asvs-coverage.test.mjs
 | V7.4.3（全セッション終了の選択肢） | パスワード変更後に他セッションを全て終了する repository 証跡が無い |
 | V8.2.2（data-specific access control） | admin matrix は function-level を証明するのみで、data-specific な IDOR/BOLA の証跡が無い |
 | V15.2.1（更新・修正の期限を破っていない component だけを持つ） | `pnpm run dep-audit:check` は CI 専用だが、宣言は `enforcement: block`（#645）に昇格済みで、lockfile の critical/high はすべて解消済み、例外台帳は空（`braces`（GHSA-vfj7-8cjw-p6xm）の記録は #704 で upstream による advisory 撤回を根拠に retire 済み）。残る不足は severity ごとの修正期限の明文化と release gate 上の実行点 |
-| V16.1.1（logging inventory：層・イベント・format・保管先・利用・アクセス制御・保持期間） | `docs/security/log-redaction.md` は「何が書けるか」（redaction, #467）を書いているが、保管先・読み手・保持期間には触れない |
+| V16.1.1（logging inventory：層・イベント・format・保管先・利用・アクセス制御・保持期間） | `docs/security/privacy/log-redaction.md` は「何が書けるか」（redaction, #467）を書いているが、保管先・読み手・保持期間には触れない |
 
 この 6 件は「緑」と書かない。台帳は `not run (unverified)` として表示し、
 pass 件数に含めない。V15.2.1 と V16.1.1 は「その要求に対応する repository 証跡が
@@ -147,7 +147,7 @@ manifest の `follow_up` に将来の手作業として残してある。
   manifest とレポートの両方に書いている。
 - `docs` のみの行を `pass` にするのは、歴史的な判断文書が documentation 要件に対する
   正直な証跡になりうるため。実行可能な証跡（`test` / `gate`）との対は、実 checkout
-  を評価する `scripts/check-asvs-coverage.test.mjs` の
+  を評価する `script/checkAsvsCoverage.test.mjs` の
   "gives every pass row an executable evidence item" が担保する。
 - `pass` は「宣言した証跡が解決する」ことしか意味しない。証跡となる `test` が
   その requirement を assert しているかは manifest の `control` / `note` とレビューに

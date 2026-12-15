@@ -5,7 +5,7 @@
 - 測定日: **2026-11-04**
 - 対象: Issue #896 が特定した **host root `/assets/*` の 404（readmark 1 件 / prototype 3〜4 件）** と、
   修正後の **15 Tool 全数の回帰測定**
-- 測定環境: `pnpm run build` → `node scripts/sync-cf-build-output.mjs` →
+- 測定環境: `pnpm run build` → `node script/syncCfBuildOutput.mjs` →
   `pnpm exec vite preview --port 4401 --strictPort`（**port 4401**、
   `http://127.0.0.1:4401`）。Chromium はリポジトリ同梱の `@playwright/test` 1.63.0、
   viewport は **1440×900（desktop）** と **390×844（mobile）**、DPR 1。
@@ -19,7 +19,7 @@
 
 ## 1. 採用した方式（Option 1）と、採らなかった2つの方式
 
-`scripts/build-tools.mjs` step 5 のコメントが方針を逐語で示している:
+`script/build-tools.mjs` step 5 のコメントが方針を逐語で示している:
 「The Tool-side-fix policy reserves Tool repo edits to the Tool repo (e.g. changing its own
 `vite.config.ts#base`). my-web-2026 owns the path that delivers a Tool into
 `/tools/<slug>/app/`」。今回の欠陥は **Tool リポジトリが emit する URL の解決基準**
@@ -71,10 +71,10 @@
   prototype `335e0e8610` → `4e13597717`。
 - `docs/tools/inventory.md`: 2 行の HEAD SHA を追随（`tools:check` rule 12）。
 - `external/readmark` / `external/prototype` の gitlink を追従。
-- `quality/tool-artifact-inventory.json`: `pnpm run tools:artifact:update` で
+- `quality/tooling//toolArtifactInventory.json`: `pnpm run tools:artifact:update` で
   **`pinned_sha` 2 行のみ**差分（LICENSE / lockfile の evidence hash は不変 =
   **依存セットもライセンスも変わっていない**）。
-- AGENTS.md §2 への影響: `7f650a43` 以降、`package.json` / `.github/` / `scripts/` /
+- AGENTS.md §2 への影響: `7f650a43` 以降、`package.json` / `.github/` / `script/` /
   `pnpm-workspace.yaml` は**無変更**。**my-web-2026 の script / workflow に Bun は追加していない**
   （`bun` は readmark の Tool リポジトリ内の commit / 既存 workflow のみ。host の
   `oven-sh/setup-bun` step は本変更以前から存在する）。
@@ -90,7 +90,7 @@
 ```sh
 # Before（修正前 build — HEAD7f650a43、旧 pin）
 pnpm run build
-node scripts/sync-cf-build-output.mjs
+node script/syncCfBuildOutput.mjs
 pnpm exec vite preview --port 4401 --strictPort     # background
 SLUGS=readmark,prototype PHASE=before \
   OUT_DIR=docs/verification/tools/root-absolute-404-2026-11-04 \
@@ -272,7 +272,7 @@ CodeRabbit が readmark PR #87 で挙げた3件を Tool 側で修正し、readma
     （修正前は `goto /tools/readmark/app/` で URL が host root `http://127.0.0.1:4173/` に
     脱出し、reload 後も root に留まった — `.tmp/probe-readmark-router.mjs` で実測）
   - `19b7693` **container**: `build:container`（`tsc -b --noCheck && vite build --base=/`）を追加し
-    Containerfile がそれを呼ぶ。`scripts/nginx.conf` の root 配信は不変。
+    Containerfile がそれを呼ぶ。`script/nginx.conf` の root 配信は不変。
     （実測: `build:container` → `src="/assets/…"`、default `build` →
     `src="/tools/readmark/app/assets/…"`）
   - `745841c` **smoke**: `smoke-pdf-assets` / `smoke-support-tables` の要求 URL を base 追随
@@ -281,8 +281,8 @@ CodeRabbit が readmark PR #87 で挙げた3件を Tool 側で修正し、readma
     `DocumentImport` を2箇所描画する既存 UI）
 - Tool 側の検証（すべて実測 exit code）: `bun run typecheck` **0** / `bun run lint` **0** /
   `bun run test` **0（383 passed）** / `bun run build` **0** / `bun run build:container` **0** /
-  `bun scripts/smoke-pdf-assets.mjs` **0**（5テーブルすべて200 → import →「読む」→ reader canvas）/
-  `bun scripts/smoke-support-tables.mjs` **0**（negative0 px ink → tables3.55% ink、dev サーバも base で200）。
+  `bun script/smoke-pdf-assets.mjs` **0**（5テーブルすべて200 → import →「読む」→ reader canvas）/
+  `bun script/smoke-support-tables.mjs` **0**（negative0 px ink → tables3.55% ink、dev サーバも base で200）。
   ローカル `bun run validate` は共有マシンの load 11〜16 で5秒 timeout により exit 1（2回、
   失敗 test は単独実行 green、同一 tree で383/383 green も記録）— readmark PR コメントに実測どおり記載。
 - **最終 pin**: merge commit = `origin/main` head =
@@ -330,7 +330,7 @@ smoke / テスト追加）と PR #90（`package.json#validate` に `build:contai
 `AGENTS.md` / `docs/development.md` の記述追随）まで進んだため、host の readmark ピンを
 **`71f296d9ab68f0b2a8a9b78049409d3d329812f5` → `36ccd863956e63079e3c239a2bd901040b78084b`** に更新した
 （manifest `source.pinned_sha` / `delivery.privacy.basis` / `notes`、
-`quality/tool-artifact-inventory.json`、`docs/tools/inventory.md`、gitlink の5件）。
+`quality/tooling//toolArtifactInventory.json`、`docs/tools/inventory.md`、gitlink の5件）。
 
 - **スクリーンショットを撮り直さない理由**: `71f296d9 → 36ccd863` の差分は
   テスト / CI workflow / docs / `package.json#validate` のみで、

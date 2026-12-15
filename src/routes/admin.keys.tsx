@@ -2,10 +2,10 @@ import { createFileRoute, redirect } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
 import { useState } from 'react';
 import { css } from '../../styled-system/css';
-import { KeysView } from '../admin/keys/keys';
+import { KeysView } from '../admin/keys/Page';
 import { createApiKey, listApiKeys } from '../admin/keys/load';
 import type { ApiKeyPermissions, CreateApiKeyOutcome } from '../admin/keys/load';
-import { StepUpPanel } from '../admin/keys/step-up-panel';
+import { StepUpPanel } from '../admin/keys/stepUpPanel';
 import { type StepUpStatus, getCurrentSession, getStepUpStatus } from '../admin/public';
 import {
 	buttonAccent,
@@ -14,7 +14,7 @@ import {
 	noteSansSmBare,
 	vStackGap1,
 	vStackGap4,
-} from '../editorial/primitives/shared-styles';
+} from '../editorial/primitives/styles/shared';
 
 /**
  * `/admin/keys` — admin API key management.

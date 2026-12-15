@@ -3,7 +3,7 @@
 - 測定日: **2026-11-03**
 - 対象ブランチ: `tools-verify-081`（base `origin/release-0-8-1`）
 - 測定環境: ローカル preview `http://127.0.0.1:4395`
-  （`pnpm run build` → `node scripts/sync-cf-build-output.mjs` →
+  （`pnpm run build` → `node script/syncCfBuildOutput.mjs` →
   `vite preview --port 4395 --strictPort`）、`@playwright/test` 同梱の
   bundled Chromium（headless）。スクリーンショットは DPR 2。
 - 測定スクリプト: `.tmp/capture-tools.mjs`（**リポジトリに含めない**）。
@@ -336,7 +336,7 @@ Issue #867 の Tool pin bump 後に再測定し、いずれも 390 = 390 にな�
 - 再測定日: **2026-11-03**
 - 対象ブランチ: `867`（base `origin/release-0-8-1`）
 - 測定環境: ローカル preview `http://127.0.0.1:5181`
-  （`pnpm run build` → `node scripts/sync-cf-build-output.mjs` →
+  （`pnpm run build` → `node script/syncCfBuildOutput.mjs` →
   `vite preview --port 5181 --strictPort`）、`@playwright/test` 同梱の
   bundled Chromium（headless、DPR 2）
 - viewport: **390×844** と **1440×900**
@@ -377,7 +377,7 @@ Issue #867 の Tool pin bump 後に再測定し、いずれも 390 = 390 にな�
 
 host 側は iframe を置くだけで、`overflow: hidden` などで差分を隠す変更は
 行っていない。manifest の `pinned_sha`、privacy basis、
-`quality/tool-artifact-inventory.json` を gitlink と同時に更新した。
+`quality/tooling//toolArtifactInventory.json` を gitlink と同時に更新した。
 
 ### 証跡
 
@@ -396,7 +396,7 @@ host 側は iframe を置くだけで、`overflow: hidden` などで差分を隠
 - 再測定日: **2026-11-03**
 - 対象ブランチ: `868`（base `origin/release-0-8-1`）
 - 測定環境: ローカル preview `http://127.0.0.1:5182`
-  （`pnpm run build` → `node scripts/sync-cf-build-output.mjs` →
+  （`pnpm run build` → `node script/syncCfBuildOutput.mjs` →
   `vite preview --port 5182 --strictPort`）、`@playwright/test` 同梱の
   bundled Chromium（headless、DPR 2）
 - viewport: **390×844** と **1440×900**

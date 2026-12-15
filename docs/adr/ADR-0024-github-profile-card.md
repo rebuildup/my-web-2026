@@ -90,7 +90,7 @@ D1 の `payload` 列は ingest 時に同スキーマを通過した文書なの�
 - **制作物**: `notionProjects()`（コミット済みスナップショット、
   `published` + `public` のみ）から掲載作品を選び、`isCover` 優先・
   ラスタ形式（png / jpeg / webp）の media を `r2Key` 候補として保持する。
-  公開可否は `src/cloudflare/media-visibility.ts` の `isPublicMediaKey`
+  公開可否は `src/cloudflare/media/media-visibility.ts` の `isPublicMediaKey`
   で fail-closed に判定し、D1 の portfolio テーブルは読まない — カードは
   レビュー可能なコミット済み集合だけを使い、実行時に作品集合が動かない。
 - **作品の選択**: `FEATURED_SLUGS`（カード所有の authored 選定リスト）を
@@ -136,7 +136,7 @@ AGENTS.md §3 の依存表に追記する。
   特性上、Worker の freshness をこれ以上短くしても閲覧者側の反映は
   Camo 次第になるため、5 分を初期値とし実測で見直す。
 - Camo の実測（反映遅延・`no-cache` 系ヘッダの扱い・埋め込み後の
-  応答サイズ）は `docs/runbook/github-profile-card.md` に測定手順を
+  応答サイズ）は `docs/runbook/upstream/github-profile-card.md` に測定手順を
   記録する。最終的な更新特性の検証はリリース候補確定後に実施する
   （AGENTS.md §6）。
 

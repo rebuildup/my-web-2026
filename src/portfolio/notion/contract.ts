@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { PORTFOLIO_LINK_KINDS } from '../schema';
-import { FacetSchema, PORTFOLIO_FACETS, SlugSchema } from '../schema';
+import { PORTFOLIO_LINK_KINDS } from '../records/schema';
+import { FacetSchema, PORTFOLIO_FACETS, SlugSchema } from '../records/schema';
 
 /**
  * Notion CMS snapshot contract (Issue #765).
@@ -26,7 +26,7 @@ import { FacetSchema, PORTFOLIO_FACETS, SlugSchema } from '../schema';
  *      that does (ADR-0018 §2.6).
  *
  * Rights are baked into the snapshot rather than read at request time:
- * `quality/asset-license-inventory.json` is a repository artefact, not a
+ * `quality/signoff//assetLicenseInventory.json` is a repository artefact, not a
  * Worker binding, so the sync script consults it offline and records the
  * verdict per asset. The reader accepts exactly `recorded` and refuses
  * everything else (AGENTS.md §3 legal, fail-closed). Issue #811 revisits

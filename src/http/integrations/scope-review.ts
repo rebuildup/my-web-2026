@@ -29,9 +29,9 @@
  *
  * Deliberate scope: **no production route is mounted.** The adapter is
  * exercised by `scope-review.test.ts` / `fixtures.test.ts` (local
- * fixtures, frozen clock) and by `scripts/check-integration-scope.mjs`,
+ * fixtures, frozen clock) and by `script/checkIntegrationsScope.mjs`,
  * which resolves the reviewed requirements from
- * `quality/integration-scope.json`. `boundary.test.ts` asserts that
+ * `quality/tooling//integrationsScope.json`. `boundary.test.ts` asserts that
  * `/integrations/*` still answers `404`, so publishing an entry point
  * before the owner allowlist exists is a test failure rather than a
  * review opinion.
@@ -118,7 +118,7 @@ export type ReauthReason =
  * type has no way to say "no ceiling".
  */
 export interface ScopeRequirement {
-	/** Candidate id, matching `quality/integration-scope.json`. */
+	/** Candidate id, matching `quality/tooling//integrationsScope.json`. */
 	readonly id: string;
 	/** Scopes the connection cannot work without. */
 	readonly required: readonly string[];
@@ -493,7 +493,7 @@ function reauthCode(reasons: readonly ReauthReason[]): string {
 /**
  * The single sentence an operator reads. English, because it is a log
  * line and a report cell, not UI copy: the caller renders it through
- * `docs/security/integration-token-scope.md`, which owns the Japanese
+ * `docs/security/integrations-token-scope.md`, which owns the Japanese
  * labels for each code.
  */
 export function describeReview(review: ScopeReview): string {

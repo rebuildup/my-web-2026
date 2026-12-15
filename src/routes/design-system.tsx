@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PublicNav } from '../editorial/nav';
-import { DesignSystemPage } from './design-system/DesignSystemPage';
+import { PublicNav } from '../editorial/navigation';
+import { DesignSystemPage } from './design-system/Page';
 import { getDesignSystemTokenData } from './design-system/tokens';
 
 /**

@@ -25,7 +25,7 @@ declare global {
 			// `MY_WEB_2026_CONSUMER_API_KEY`. The legacy `BETTER_AUTH_SECRET`
 			// Worker binding is deleted in Phase B; it remains a
 			// fallback-only reading path in
-			// `src/cloudflare/auth/better-auth.ts` for backward
+			// `src/cloudflare/auth/instance.ts` for backward
 			// compatibility with partially-deployed states, but is NOT
 			// declared in the runtime env contract.
 			BETTER_AUTH_SECRETS: string;

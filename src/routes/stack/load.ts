@@ -3,9 +3,9 @@ import biomeJson from '../../../biome.json?raw';
 import packageJson from '../../../package.json';
 import profileYaml from '../../../quality/profile.yaml?raw';
 import { extractBiomeSettings } from './biome-facts';
-import { parseProfileStack } from './profile-stack';
+import { parseProfileStack } from './profile';
 import { type StackPageData, resolveStackSections } from './resolve';
-import { STACK_SECTIONS } from './stack';
+import { STACK_SECTIONS } from './content';
 
 /**
  * `/stack` loader (Issue #381).

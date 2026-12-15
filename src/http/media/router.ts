@@ -2,8 +2,8 @@ import { Hono } from 'hono';
 import {
 	type MediaObjectSource,
 	createPublicMediaDelivery,
-} from '../../cloudflare/media-visibility';
-import { isPublishedPortfolioMediaKey } from '../../portfolio/media-approval';
+} from '../../cloudflare/media/visibility';
+import { isPublishedPortfolioMediaKey } from '../../portfolio/delivery/media-approval';
 import { isPublishedNotionMediaKey } from '../../portfolio/notion/reader';
 import { REACTION_IMAGE_CACHE_CONTROL, isPublicReactionImageKey } from '../reactions/images';
 
@@ -34,7 +34,7 @@ import { REACTION_IMAGE_CACHE_CONTROL, isPublicReactionImageKey } from '../react
  * code. Production points `MEDIA_PUBLIC_BASE_URL` at this route's
  * origin path (`https://rebuildup.dev/media`); retiring or redirecting
  * the custom domain is a Cloudflare account operation recorded as an
- * operator step in `docs/security/r2-media-visibility.md`.
+ * operator step in `docs/security/privacy/r2-media-visibility.md`.
  *
  * Content-type allowlist
  * ----------------------

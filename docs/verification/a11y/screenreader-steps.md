@@ -90,7 +90,7 @@
 
 ## 記録欄（実記入する場所）
 
-記録の実体は `quality/screenreader-steps.json`（gate が読む owner data）。
+記録の実体は `quality/audit/screenreader-steps.json`（gate が読む owner data）。
 下の表は**その内容**を人間向けの形にしたもので、
 `実測の announce` / `実行者` / `日付` の欄は**未実施なので空欄**である。
 
@@ -105,7 +105,7 @@
 | `home-hero-about-link` | 操作名 | hero 見出しの下にある「About me / 自己紹介 →」リンクへフォーカスを移す。`src/home/hero.tsx` | `/` (normal) | VoiceOver / macOS 15 / Safari 18 | 「About me / 自己紹介 →、リンク」と読み上げられる。 | 未記入 | 未記入 | 未記入 | `not-performed` |
 | `about-h1` | 見出し | /about を開き、最初の見出し（人物の氏名の h1）へフォーカスを移す。`src/about/components/AboutPage.tsx` | `/about` (normal) | VoiceOver / macOS 15 / Safari 18 | 人物の氏名と「見出しレベル 1」が読み上げられる。 | 未記入 | 未記入 | 未記入 | `not-performed` |
 | `about-footer-heading` | 見出し | /about の末尾まで移動し、「他の場所で見つける / Elsewhere」の見出しへフォーカスを移す。`src/about/components/AboutPage.tsx` | `/about` (normal) | NVDA / Windows 11 / Firefox 133 | 「他の場所で見つける / Elsewhere、見出しレベル 2」と読み上げられる。 | 未記入 | 未記入 | 未記入 | `not-performed` |
-| `about-breadcrumb` | 操作名 | /about のページ先頭のパンくずリスト（ホーム / 自己紹介）へフォーカスを移し、2 項目を順に読み上げる。`src/editorial/nav/Breadcrumbs.tsx` | `/about` (normal) | VoiceOver / macOS 15 / Safari 18 | 「ホーム、リンク」→「自己紹介、リンク」と順に読み上げられ、パンくずリストとしてまとまって読み上げられる。 | 未記入 | 未記入 | 未記入 | `not-performed` |
+| `about-breadcrumb` | 操作名 | /about のページ先頭のパンくずリスト（ホーム / 自己紹介）へフォーカスを移し、2 項目を順に読み上げる。`src/editorial/navigation/Breadcrumbs.tsx` | `/about` (normal) | VoiceOver / macOS 15 / Safari 18 | 「ホーム、リンク」→「自己紹介、リンク」と順に読み上げられ、パンくずリストとしてまとまって読み上げられる。 | 未記入 | 未記入 | 未記入 | `not-performed` |
 | `form-empty-submit` | 入力エラー | フォームの story（Gallery）を開き、必須項目を空のまま送信する。`src/editorial/forms/form-errors.stories.tsx` | story (empty) | NVDA / Windows 11 / Firefox 133 | 送信した項目ごとに「必須」の旨が読み上げられ、エラー summary が件数と項目名を示す。 | 未記入 | 未記入 | 未記入 | `not-performed` |
 | `form-error-summary` | 入力エラー | フォームの story（Gallery）でエラー付きの入力を行い、エラー summary にフォーカスを移して各項目へ移動する。`src/editorial/forms/form-errors.stories.tsx` | story (error) | NVDA / Windows 11 / Firefox 133 | 「パスワードが短すぎます (8 文字以上)。」のように、項目名と拒否理由が 1 つのまとまりで読み上げられる。 | 未記入 | 未記入 | 未記入 | `not-performed` |
 | `form-narrow-field` | 操作名 | フォームの story（Gallery）を 320 CSS px の幅で開き、入力欄にフォーカスを移す。`src/editorial/forms/form-errors.stories.tsx` | story (narrow) | VoiceOver / macOS 15 / Safari 18 | 入力欄のラベルと必須状態が省略されず、「テキスト入力、必須」のように読み上げられる。 | 未記入 | 未記入 | 未記入 | `not-performed` |
@@ -182,7 +182,7 @@ Issue の要求は「PR 本文に画像を埋める」ことなので満たし�
 pnpm run a11y:screenreader-steps:check
 
 # 2. gate のテストと fixture 目録
-node --test scripts/check-a11y-screenreader-steps.test.mjs
+node --test script/checkA11yScreenreaderSteps.test.mjs
 
 # 3. 記録欄の画像を書き出す
 pnpm run capture:a11y-screenreader-steps

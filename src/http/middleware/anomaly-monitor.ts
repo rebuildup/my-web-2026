@@ -34,7 +34,7 @@
  *      proof, and makes no claim of a durable global rate. A global
  *      aggregate is a zone-level analytics / Logpush property that
  *      this repository can observe only through an owner-provisioned
- *      destination; `docs/security/request-anomaly-monitor.md` states
+ *      destination; `docs/security/boundary/request-anomaly-monitor.md` states
  *      the scope limit where an operator reads the number.
  *
  * Where it sits
@@ -59,10 +59,10 @@
  * entry; the fixture proof drives the same module directly.
  */
 
-// `.ts` on purpose: `scripts/request-anomaly-monitor-fixture.mjs` imports
+// `.ts` on purpose: `script/requestAnomalyMonitorFixture.mjs` imports
 // this module directly, and Node's ESM resolver does not add extensions
 // (see `tsconfig.json#allowImportingTsExtensions`).
-import { isAdminPath } from '../admin-path.ts';
+import { isAdminPath } from '../admin-path';
 
 /** Surfaces whose request rates this repository watches. */
 export const ANOMALY_SURFACES = ['admin', 'external-api'] as const;
@@ -185,7 +185,7 @@ export const ANOMALY_EVENT_NAME = 'anomaly.detected';
 /**
  * The complete field list of a detection event.
  *
- * Exported so the shape can be asserted closed: `scripts/` checks and
+ * Exported so the shape can be asserted closed: `script/` checks and
  * the unit suite both assert that a produced event has exactly these
  * keys, which is what keeps a future "just one more field for triage"
  * (an IP, a key id, a path) a failing test rather than a shipped leak.

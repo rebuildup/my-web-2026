@@ -1,20 +1,20 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PublicNav } from '../editorial/nav';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
-import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
-import { StackPage } from './stack/StackPage';
+import { PublicNav } from '../editorial/navigation';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/navigation/Breadcrumbs';
+import { breadcrumbsChrome } from '../editorial/navigation/Breadcrumbs.styles';
+import { StackPage } from './stack/Page';
 import { getStackPageData } from './stack/load';
 
 /**
  * `/stack` — the site's actual development stack, explained (Issue #381).
  *
  * Thin route per the obligation contract: the article data lives in
- * `src/routes/stack/stack.ts` (repo-controlled sections and items,
+ * `src/routes/stack/content.ts` (repo-controlled sections and items,
  * designed so later Issues append sections without restructuring)
  * and the version resolution in `src/routes/stack/load.ts` (the
  * loader reads `package.json` and `quality/profile.yaml` at request
  * time, so no version literal can drift from its source). The page
- * composition is `src/routes/stack/StackPage.tsx`. This file owns
+ * composition is `src/routes/stack/Page.tsx`. This file owns
  * only the framework contract — path, loader, head metadata, and
  * the shared chrome (`PublicNav` / `Breadcrumbs` / `BreadcrumbJsonLd`),
  * same convention as `src/routes/links.tsx` and
@@ -23,11 +23,11 @@ import { getStackPageData } from './stack/load';
  * Deliberately NOT in `PUBLIC_NAV_ITEMS` and NOT in
  * `SITEMAP_ENTRIES`: it is a reference surface reached from `/about`,
  * same class as `/keyboard`, `/links` and `/commission` (see
- * `scripts/_index-boundary.mjs`, `src/http/seo/sitemap.ts`
- * `SITEMAP_EXCLUSIONS`, and `scripts/publication-surface.mjs`).
+ * `script/_index-boundary.mjs`, `src/http/seo/sitemap.ts`
+ * `SITEMAP_EXCLUSIONS`, and `script/publication-surface.mjs`).
  *
  * The canonical literal stays readable here because
- * `scripts/check-index-boundary.mjs` cross-checks it textually.
+ * `script/checkIndexBoundary.mjs` cross-checks it textually.
  */
 export const Route = createFileRoute('/stack')({
 	loader: () => getStackPageData(),

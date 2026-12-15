@@ -6,10 +6,10 @@
 -- the status card's recent-activity feed and the auto-selected
 -- current projects. The snapshot used to live ONLY as a committed
 -- JSON artefact, so every refresh needed a commit + merge + release.
--- An operator-side sync job (`scripts/sync-github-activity.mjs
+-- An operator-side sync job (`script/syncGithubActivity.mjs
 -- --push`) now pushes the anonymised document to
 -- `PUT /api/v1/activity/github`, which lands here; the committed
--- `src/home/activity/github-activity.json` stays as the reviewed
+-- `src/home/activity/github.json` stays as the reviewed
 -- fallback / release seed.
 --
 -- Shape

@@ -87,7 +87,7 @@ content-addressed by SHA-256 hash, so safe to cache forever).
 ## Errors
 
 Boundary validation is owned by `src/http/validation.ts`; see
-[`docs/security/input-validation.md`](../../../docs/security/input-validation.md)
+[`docs/security/boundary/input-validation.md`](../../../docs/security/boundary/input-validation.md)
 for the full contract. Every rejection below carries `{ error, reason }`.
 
 | Status | Body | Cause |
@@ -102,7 +102,7 @@ for the full contract. Every rejection below carries `{ error, reason }`.
 | 404 | `not_found` | image id not in the library |
 | 405 | `method_not_allowed` | verb not in `Allow` for this path |
 | 413 | `payload_too_large` | JSON body over `MAX_JSON_BODY_BYTES` (16 KiB) |
-| 415 | `unsupported_media_type` | declared `Content-Type` is not `application/json` / `application/*+json` (a wildcard or an absent header is accepted; `curl --data` sends `application/x-www-form-urlencoded` and is refused — `docs/security/input-validation.md` §4) |
+| 415 | `unsupported_media_type` | declared `Content-Type` is not `application/json` / `application/*+json` (a wildcard or an absent header is accepted; `curl --data` sends `application/x-www-form-urlencoded` and is refused — `docs/security/boundary/input-validation.md` §4) |
 | 422 | `unknown_image_id` | image-kind reaction referencing an image that does not exist |
 | 429 | `rate_limited` | budget exhausted |
 | 500 | `internal_error` + `request_id` | unexpected failure; redacted (see `docs/security.md`) |
@@ -127,7 +127,7 @@ binding's fixed window (`RATE_LIMIT_RETRY_AFTER_SECONDS`).
 The write budget is **one bucket per API key id**
 shared with `POST /api/v1/access/hit` — not one per route — and a
 suppressed request never reaches D1. See
-[`docs/security/write-rate-limit.md`](../../../docs/security/write-rate-limit.md).
+[`docs/security/boundary/write-rate-limit.md`](../../../docs/security/boundary/write-rate-limit.md).
 
 ## Atomicity
 
@@ -172,7 +172,7 @@ R2 layout: `reactions/{sha256-hex}.{ext}`.
   bytes twice returns the existing image id.
 - Image GET is public; upload / delete is admin-only.
 
-Full contract, failure codes and verification: [`docs/security/image-upload-guards.md`](../../../docs/security/image-upload-guards.md).
+Full contract, failure codes and verification: [`docs/security/privacy/image-upload-guards.md`](../../../docs/security/privacy/image-upload-guards.md).
 
 ## Self-consumption from home
 
@@ -182,7 +182,7 @@ API: it holds an API key in `MY_WEB_2026_CONSUMER_API_KEY` and calls
 the same boundary an external consumer uses — the home is not a
 backdoor. Provision the key once per environment by running
 `pnpm run bootstrap:home-api-key` (or invoking
-`scripts/bootstrap-home-api-key.mjs` directly); the script prints the
+`script/bootstrapHomeApiKey.mjs` directly); the script prints the
 generated `mk_home_…` value which the operator then stores as a
 Wrangler secret. The home reads a stable `target_key` from the
 `MY_WEB_2026_REACTIONS_TARGET` var (default `home-page`).

@@ -6,7 +6,7 @@ import {
 	resolveVersion,
 	versionPart,
 } from './resolve';
-import { STACK_SECTIONS, type StackVersionRef } from './stack';
+import { STACK_SECTIONS, type StackVersionRef } from './content';
 
 /**
  * Version-resolution contract for `/stack` (Issue #381).

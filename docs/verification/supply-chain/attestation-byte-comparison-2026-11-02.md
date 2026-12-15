@@ -4,7 +4,7 @@
 - 状態: **v0.8.0 の byte は取得不能**。照合は「未実行」のまま。0.8.1 以降は
   CI が byte を保持するので実行できる
 - 実装: `.github/workflows/ci.yml`（upload step）、
-  `docs/release.md` step 9、`docs/security/supply-chain-artifact-attestation.md` §4 / §7
+  `docs/release.md` step 9、`docs/security/provenance/supply-chain-artifact-attestation.md` §4 / §7
 
 ## 1. 「未実行」の中身
 
@@ -16,12 +16,12 @@ release 報告にも「未実行」と記録された。本記録は、その未
 
 公開 manifest（GitHub Release の添付 `artifact-attestation.json`）に対する
 **内部整合**の検査は、byte 無しでも実行できる。本 Issue で
-`scripts/check-attestation-manifest-integrity.mjs` を追加した
-（offline / status-only。`scripts/check-attestation-manifest-integrity.test.mjs`
+`script/checkAttestationManifestIntegrity.mjs` を追加した
+（offline / status-only。`script/checkAttestationManifestIntegrity.test.mjs`
 が 15 件で固定している）。
 
 ```text
-$ node scripts/check-attestation-manifest-integrity.mjs \
+$ node script/checkAttestationManifestIntegrity.mjs \
     --manifest=<published-manifest.json>
 manifest: <published-manifest.json>
   PASS  Schema: my-web-2026/artifact-attestation/v1
@@ -37,7 +37,7 @@ exit=0
 
 この check は**release を通さない**。`bytes_verified=false` を常に出力する
 のは、PASS が「byte を照合した」と読まれないためである。byte を比較する
-のは `scripts/check-artifact-attestation.mjs --artifact-dir` だけであり、
+のは `script/checkArtifactAttestation.mjs --artifact-dir` だけであり、
 その入力が存在しない v0.8.0 では未実行のままになる。
 
 ```text
@@ -98,7 +98,7 @@ release run（push, `93b999dd`）の artifact は 3 件で、Build Output は無
    空 artifact の成功ではなく赤になる。
 2. **照合手順を文書にした。**
    `docs/release.md` step 9 と
-   `docs/security/supply-chain-artifact-attestation.md` §4 / §7 に、
+   `docs/security/provenance/supply-chain-artifact-attestation.md` §4 / §7 に、
    `gh run download <run-id> -n cf-build-output-<sha> -D <dir>` →
    `pnpm run artifact:attestation:check -- --manifest=<path>
    --artifact-dir=<dir> --release-tag="v<version>"` を明記した。
@@ -127,7 +127,7 @@ v0.8.0 の記録は次の 1 文に尽きる: **manifest は tag と整合し内�
 gh release download v0.8.0 --pattern artifact-attestation.json --dir .tmp/v080
 
 # 内部整合（per-file 記録 vs aggregate digest）。byte は照合しない
-node scripts/check-attestation-manifest-integrity.mjs --manifest=.tmp/v080/artifact-attestation.json
+node script/checkAttestationManifestIntegrity.mjs --manifest=.tmp/v080/artifact-attestation.json
 
 # tag との一致
 git rev-parse 'v0.8.0^{commit}'

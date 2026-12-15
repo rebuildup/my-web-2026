@@ -63,7 +63,7 @@ ADR-0022（Epic #1104、v0.11.0）は「デザインシステムは制約シス�
 ## 2. Decision — 検査は 3 層に分離する
 
 ```text
-L-A 静的解析      scripts/check-ui-contract.mjs（C-1〜C-8）+ 将来の
+L-A 静的解析      script/checkUiContract.mjs（C-1〜C-8）+ 将来の
                  composition 静的検査。ソースを対象。決定的・offline・
                  validate:fast 入り。判定できるのは「契約の所有権と
                  書き方」だけで、構図の良否は判定しない。
@@ -91,13 +91,13 @@ L-C 視覚評価      composition-review Skill（design-skills#191）+
 
 ### 2.1 観測と判定の分離
 
-`e2e/viewport/contract.ts` の確立済み規約を一般化する:
+`tests/tests/e2e/viewport/contract.ts` の確立済み規約を一般化する:
 
 - **collector**（browser half）は事実だけを集める。route ×
   viewport ごとに正規化した構図モデル JSON を出力する。判定も
   スタイル解釈もしない。
 - **judge**（pure half）はモデル JSON だけを入力に verdict を返す
-  純粋関数。DOM・browser・時刻に依存しない。`scripts/*.test.mjs`
+  純粋関数。DOM・browser・時刻に依存しない。`script/*.test.mjs`
   で offline 検証し、validate:fast に入る。
 - **fail-closed**: collector が未実行・モデルが不完全・judge が
   未知ルールを受け取った場合は pass ではなく fail/skip 明示とする
@@ -155,7 +155,7 @@ signature になる（指示の「構図の正規化・比較」要件）。
 
 ## 5. Decision — ルール体系（CL-1〜CL-9）
 
-各ルールは `quality/composition-contract.json` に機械可読な形で
+各ルールは `quality/rules/composition-contract.json` に機械可読な形で
 保持し、対応表の正本は `docs/visual/composition-principles.md`。
 severity は **Blocking**（merge 阻止）/ **Warning**（レビュー必須
 入力）/ **Info**（観測値）の 3 段階。
@@ -172,7 +172,7 @@ severity は **Blocking**（merge 阻止）/ **Warning**（レビュー必須
 | CL-8 | Color/surface | ≥4 body セクションで非 ground tone が 0（意図的モノクロは例外登録制） | Warning |
 | CL-9 | Focal point | ページ内に視覚的主役が存在しない（支配ブロック・display 型・面の対比がすべて不在） | Warning |
 
-閾値・適用 route・例外は `quality/composition-contract.json` が正本。
+閾値・適用 route・例外は `quality/rules/composition-contract.json` が正本。
 各ルールの「検出できる欠陥 / 検出できない欠陥 / 誤検出リスク /
 検証 fixture」は対応表（`docs/visual/composition-principles.md`）
 に記録する。

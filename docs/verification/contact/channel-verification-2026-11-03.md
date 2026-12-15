@@ -1,7 +1,7 @@
 # /contact channel verification — 2026-11-03
 
 Issue #832（親: #732 / 判断コメント `6567589098` の O-1）の実測記録。
-対象は `src/contact/channels.json` の 4 channel。判断は「URL 到達性」と
+対象は `src/contact/channels/channels.json` の 4 channel。判断は「URL 到達性」と
 「連絡可否」の 2 軸を**別々に**測り、片方だけの channel は公開しない、という
 O-1 の規則に従う。
 

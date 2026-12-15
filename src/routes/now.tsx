@@ -1,11 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PublicNav } from '../editorial/nav';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
-import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
-import { CurrentProjects, currentProjectsSummary } from '../home/current/CurrentProjects';
+import { PublicNav } from '../editorial/navigation';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/navigation/Breadcrumbs';
+import { breadcrumbsChrome } from '../editorial/navigation/Breadcrumbs.styles';
+import { CurrentProjects, currentProjectsSummary } from '../home/current/strip/Projects';
 import { getCurrentProjects } from '../home/public';
 import { css } from '../../styled-system/css';
-import { PageHero } from '../editorial/primitives/PageHero';
+import { PageHero } from '../editorial/primitives/blocks/PageHero';
 
 /**
  * `/now` — the full enumeration surface for the "現在地 / Where I am

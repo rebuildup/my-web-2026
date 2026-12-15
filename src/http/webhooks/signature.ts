@@ -224,7 +224,7 @@ export interface WebhookReplayGuard {
  *
  * It exists so the *contract* (first delivery accepted, second one
  * rejected) is provable without provisioning a store. The promotion
- * checklist in `docs/security/webhook-signature-verification.md` names
+ * checklist in `docs/security/boundary/webhook-signature-verification.md` names
  * D1 `INSERT ... ON CONFLICT DO NOTHING` as the durable implementation.
  */
 export function createMemoryReplayGuard(): WebhookReplayGuard {

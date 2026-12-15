@@ -2,13 +2,13 @@ import { createFileRoute } from '@tanstack/react-router';
 import { AboutPage } from '../about/components';
 import { loadAboutPage } from '../about/public';
 import { personFactsFromAbout } from '../about/structured-data';
-import { PublicNav } from '../editorial/nav';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
-import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
+import { PublicNav } from '../editorial/navigation';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/navigation/Breadcrumbs';
+import { breadcrumbsChrome } from '../editorial/navigation/Breadcrumbs.styles';
 import { composeSocialCard } from '../editorial/social-card';
 import { PersonJsonLd } from '../editorial/structured-data';
-import { PrivacyNoticeCompact } from '../home/privacy-notice-compact';
-import { getCompactPrivacyNotice } from '../home/privacy/load';
+import { PrivacyNoticeCompact } from '../home/privacy/compact';
+import { getCompactPrivacyNotice } from '../home/privacy/loader';
 import { getHomeReactions } from '../home/public';
 import { ReactionsWidget } from '../home/reactions/widget';
 
@@ -34,7 +34,7 @@ import { ReactionsWidget } from '../home/reactions/widget';
  *
  * OGP / metadata contract mirrors `/portfolio` (Issue #421): title,
  * description, `og:type=profile` (the page IS a person), canonical
- * URL, and a card composed by `src/editorial/social-card/card.ts`.
+ * URL, and a card composed by `src/editorial/social-card/meta.ts`.
  * The card image is the first experience project's cover that
  * resolves a public URL; when none does (no experience row yet, or an
  * unbound media domain) the composer publishes the site fallback card
@@ -75,7 +75,7 @@ export const Route = createFileRoute('/about')({
 		const role = identity?.role ?? '';
 		const title = `${name} — About`;
 		const description = identity?.lead ?? 'developer / creator の自己紹介と公開作品。';
-		// The canonical stays a literal here: `scripts/check-index-boundary.mjs`
+		// The canonical stays a literal here: `script/checkIndexBoundary.mjs`
 		// cross-checks this string against the sitemap entry for /about
 		// textually (Issue #423), so the declared URL has to be readable
 		// in this file, not derived.

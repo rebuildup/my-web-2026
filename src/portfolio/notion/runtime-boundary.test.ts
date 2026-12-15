@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import contractSource from './contract.ts?raw';
-import publishSource from './publish.ts?raw';
-import readerSource from './reader.ts?raw';
+import contractSource from './contract?raw';
+import publishSource from './publish?raw';
+import readerSource from './reader?raw';
 
 /**
  * The site has no runtime dependency on Notion (Issue #814).
@@ -20,7 +20,7 @@ import readerSource from './reader.ts?raw';
  *      Notion a runtime secret and a Worker binding, which ADR-0018 §2.9
  *      forbids.
  *   3. **no provider host** — the only endpoint the import step may
- *      know lives in `scripts/_notion-transport.mjs`.
+ *      know lives in `script/_notion-transport.mjs`.
  *
  * The read side is allowed to know the committed snapshot, because that
  * is a repository file Vite inlines; it is not a network call.

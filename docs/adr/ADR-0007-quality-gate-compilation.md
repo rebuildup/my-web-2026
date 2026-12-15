@@ -54,14 +54,14 @@ gate had to rewrite a line every other ticket was also rewriting.
 
 `quality/profile.yaml#gates.<name>.components` is therefore the
 **execution order**, not only its record. Each `validate:*` npm script
-is one line — `node scripts/run-quality-gates.mjs <gate>` — and that
+is one line — `node script/runQualityGates.mjs <gate>` — and that
 runner reads the declared components and runs them in order, one
 command per line, stopping at the first failure and propagating that
 step's exit code (the semantics of the chain it replaces). The same
 reasoning applies to `pnpm run test`: it delegates to
-`scripts/run-script-tests.mjs`, which discovers `scripts/*.test.mjs`
+`script/runTests.mjs`, which discovers `script/*.test.mjs`
 by convention instead of enumerating them, and
-`scripts/check-test-wiring.mjs` proves reachability against that same
+`script/checkTestWiring.mjs` proves reachability against that same
 rule.
 
 Adding a gate or a script test is an appended line or a new file, not
@@ -120,7 +120,7 @@ the same checks once.
   `validate:integration`; a broken Panda recipe / Storybook story
   fails the PR gate without needing a browser.
 - **Integration** — `@cloudflare/vitest-plugin` SELF tests in
-  `test/integration/**`. 0.1.0 ships D1 (`/api/v1/db/ping`) and R2
+  `test/workerd/**`. 0.1.0 ships D1 (`/api/v1/db/ping`) and R2
   (`/api/v1/media/ping`) SELF smokes; they run inside the workerd
   pool with Miniflare-simulated local bindings.
 - **Contract / schema** — Type tests for Hono handlers and the

@@ -53,7 +53,7 @@ import { StepUpError, assertStepUpGranted } from '../auth/step-up';
  * `requireAdmin()`) plus the request `headers`. Tests exercise those
  * functions directly without going through `createServerFn`'s
  * AsyncLocalStorage context — see `src/admin/keys/load.test.ts` for
- * the ungated CRUD and `test/integration/admin-step-up-auth.test.ts`
+ * the ungated CRUD and `test/workerd/adminStepUpAuth.test.ts`
  * for the gated create composition.
  */
 
@@ -116,7 +116,7 @@ export async function listApiKeysImpl(
 	// the body, so the SERVER_ONLY_PROPERTY gate is not triggered
 	// here. See `createApiKey` for the parallel reasoning on why
 	// that one DOES drop the headers.
-	const { auth } = await import('../../cloudflare/auth/better-auth');
+	const { auth } = await import('../../cloudflare/auth/instance');
 	const result = await auth.api.listApiKeys({ headers });
 	const rows = (result as unknown as { apiKeys?: Array<Record<string, unknown>> }).apiKeys ?? [];
 	return rows.map(toAdminApiKey);
@@ -152,7 +152,7 @@ export async function createApiKeyImpl(
 	// session user id. See ADR-0009 §4 for the broader "service role"
 	// pattern that this implements for admin operations.
 	void _headers;
-	const { auth } = await import('../../cloudflare/auth/better-auth');
+	const { auth } = await import('../../cloudflare/auth/instance');
 	const created = (await auth.api.createApiKey({
 		body: {
 			name: data.name,
@@ -182,7 +182,7 @@ export async function createApiKeyImpl(
  * Ordering is the whole point: the gate runs BEFORE `createApiKeyImpl`,
  * so a session without a fresh confirmation cannot reach the code that
  * mints a bearer token. Keeping both halves in one exported function is
- * what lets `test/integration/admin-step-up-auth.test.ts` assert that
+ * what lets `test/workerd/adminStepUpAuth.test.ts` assert that
  * the operation is refused and nothing is written — calling the gate
  * and the impl separately would leave that composition untested, and a
  * deleted gate line would keep the suite green.
@@ -239,7 +239,7 @@ export async function deleteApiKeyImpl(
 	// the caller as admin and check ownership of the row. The body
 	// only carries `keyId` — no SERVER_ONLY_PROPERTY fields — so
 	// `isClientRequest && permissions…` does not fire.
-	const { auth } = await import('../../cloudflare/auth/better-auth');
+	const { auth } = await import('../../cloudflare/auth/instance');
 	await auth.api.deleteApiKey({
 		headers,
 		body: { keyId: data.id },

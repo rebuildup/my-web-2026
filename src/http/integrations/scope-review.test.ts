@@ -1,19 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { FIXTURE_NOW_DATE, daysBefore } from './fixtures.ts';
+import { FIXTURE_NOW_DATE, daysBefore } from './fixtures';
 import {
 	type ConnectionGrant,
 	SCOPE_REFUSAL_CODE,
 	type ScopeRequirement,
 	describeReview,
 	reviewConnection,
-} from './scope-review.ts';
+} from './scope-review';
 
 /**
  * The contract of the least-privilege grant review (Issue #464).
  *
  * These assertions are about the *mechanism*; the reviewed requirements
- * of the three real candidates live in `quality/integration-scope.json`
- * and are executed by `scripts/check-integration-scope.mjs`. Keeping the
+ * of the three real candidates live in `quality/tooling//integrationsScope.json`
+ * and are executed by `script/checkIntegrationsScope.mjs`. Keeping the
  * two apart is what stops a unit test from becoming the statement of what
  * GitHub / Notion / Discord are allowed to hold.
  *

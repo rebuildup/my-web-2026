@@ -1,12 +1,13 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PublicNav } from '../editorial/nav';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
-import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
-import { PrivacyNoticeCompact } from '../home/privacy-notice-compact';
-import { getCompactPrivacyNotice } from '../home/privacy/load';
+import { PublicNav } from '../editorial/navigation';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/navigation/Breadcrumbs';
+import { breadcrumbsChrome } from '../editorial/navigation/Breadcrumbs.styles';
+import { PrivacyNoticeCompact } from '../home/privacy/compact';
+import { getCompactPrivacyNotice } from '../home/privacy/loader';
 import { getHomeReactions } from '../home/public';
 import { ReactionsWidget } from '../home/reactions/widget';
-import { DotfilesIntroductionPage, getDotfilesIntroduction } from '../projects';
+import { DotfilesIntroductionPage } from '../projects/DotfilesIntroductionPage';
+import { getDotfilesIntroduction } from '../projects/snapshot';
 
 /**
  * `/projects/dotfiles` — public introduction to `rebuildup/dotfiles`

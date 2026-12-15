@@ -6,7 +6,7 @@
 	},
 	"scripts": {
 		"validate:fast": "pnpm run demo:check",
-		"demo:check": "node scripts/demo-check.mjs"
+		"demo:check": "node script/demo-check.mjs"
 	},
 	"files": [],
 	"manifest": {

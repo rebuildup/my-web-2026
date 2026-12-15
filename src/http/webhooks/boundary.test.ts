@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { externalBoundary } from '../hono.ts';
-import { signWebhookPayload } from './signature.ts';
+import { externalBoundary } from '../hono';
+import { signWebhookPayload } from './signature';
 
 /**
  * `/webhooks/*` is dispatched to the external HTTP boundary

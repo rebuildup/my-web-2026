@@ -33,7 +33,7 @@ three reasonable shapes for that integration:
 Adopt option 3 (Internal API key, consumer pattern). The home:
 
 - Provisions a key with prefix `mk_home_` via
-  `scripts/bootstrap-home-api-key.mjs` (operator runs once per
+  `script/bootstrapHomeApiKey.mjs` (operator runs once per
   environment).
 - Stores the key plaintext in `MY_WEB_2026_CONSUMER_API_KEY`
   (Wrangler secret).
@@ -123,4 +123,4 @@ into `.dev.vars` (local) or sets it via `wrangler secret put`
 - ADR-0009 — Better Auth as auth foundation (permission shape)
 - ADR-0010 — Abuse protection (rate-limit bindings)
 - `src/home/reactions/{cookie,load,widget}.tsx`
-- `scripts/bootstrap-home-api-key.mjs`
+- `script/bootstrapHomeApiKey.mjs`

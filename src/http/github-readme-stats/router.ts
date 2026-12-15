@@ -24,26 +24,26 @@
  */
 
 import { type Context, Hono } from 'hono';
-import { renderRepoCard } from '../../vendor/github-readme-stats-fast/cards/repo.ts';
-import { renderStatsCard } from '../../vendor/github-readme-stats-fast/cards/stats.ts';
-import { renderStreakCard } from '../../vendor/github-readme-stats-fast/cards/streak-card.ts';
-import { renderTopLanguages } from '../../vendor/github-readme-stats-fast/cards/top-languages.ts';
-import { microCache } from '../../vendor/github-readme-stats-fast/common/microCache.ts';
-import { svgCacheGetOrSet } from '../../vendor/github-readme-stats-fast/common/svgCache.ts';
+import { renderRepoCard } from '../../../vendor/github-readme-stats-fast/cards/repo';
+import { renderStatsCard } from '../../../vendor/github-readme-stats-fast/cards/stats';
+import { renderStreakCard } from '../../../vendor/github-readme-stats-fast/cards/streak-card';
+import { renderTopLanguages } from '../../../vendor/github-readme-stats-fast/cards/top-languages';
+import { microCache } from '../../../vendor/github-readme-stats-fast/shared/caching/microCache';
+import { svgCacheGetOrSet } from '../../../vendor/github-readme-stats-fast/shared/caching/svgCache';
 import {
 	CONSTANTS,
 	CustomError,
 	MissingParamError,
 	renderError,
-} from '../../vendor/github-readme-stats-fast/common/utils.ts';
-import { fetchRepo } from '../../vendor/github-readme-stats-fast/fetchers/repo.ts';
+} from '../../../vendor/github-readme-stats-fast/shared/core';
+import { fetchRepo } from '../../../vendor/github-readme-stats-fast/fetchers/repo';
 import { rateLimitRead } from '../middleware/rate-limit';
 import {
 	loadStatsCardProjection,
 	loadStreakCardData,
 	loadTopLangsCardData,
-} from './stats-card-source.ts';
-import { svgStoreMatch, svgStorePut } from './svg-store.ts';
+} from './cardSource';
+import { svgStoreMatch, svgStorePut } from './svg-store';
 
 /** The only GitHub login this service renders cards for (Issue #1164). */
 const OWNER_LOGIN = 'rebuildup';

@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { createServerFn } from '@tanstack/react-start';
-import { withPublicErrorBoundary } from '../portfolio/public-errors';
+import { withPublicErrorBoundary } from '../portfolio/projection/public-errors';
 import { type AboutEnv, loadAbout } from './load';
 import type { AboutPageData } from './types';
 

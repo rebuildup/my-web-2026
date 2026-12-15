@@ -80,7 +80,7 @@ export const INCIDENT_TRACKER_URL = 'https://github.com/rebuildup/my-web-2026/is
  * site. Anything else — a status domain that does not exist, a
  * shortened link, a `http://` URL, a `javascript:` URL — is refused.
  */
-const REPOSITORY_ISSUE_PATH = '/rebuildup/my-web-2026/issues';
+const REPO_ISSUE_PATH = '/rebuildup/my-web-2026/issues';
 const PUBLIC_ROUTE_HOST = 'rebuildup.dev';
 
 /**
@@ -99,7 +99,7 @@ export function isPublishableIncidentReference(reference: string): boolean {
 	if (url.protocol !== 'https:') return false;
 	if (url.hostname === 'github.com') {
 		return (
-			url.pathname === REPOSITORY_ISSUE_PATH || url.pathname.startsWith(`${REPOSITORY_ISSUE_PATH}/`)
+			url.pathname === REPO_ISSUE_PATH || url.pathname.startsWith(`${REPO_ISSUE_PATH}/`)
 		);
 	}
 	if (url.hostname === PUBLIC_ROUTE_HOST) {

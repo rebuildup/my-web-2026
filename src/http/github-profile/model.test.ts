@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { PortfolioMedia, PortfolioProject } from '../../portfolio/schema';
+import type { PortfolioMedia, PortfolioProject } from '../../portfolio/records/schema';
 import {
 	FEATURED_SLUGS,
 	WORK_TILE_COUNT,

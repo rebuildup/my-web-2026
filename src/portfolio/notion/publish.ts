@@ -1,5 +1,5 @@
-import { isFacetDerivedRole } from '../kind-labels.ts';
-import type { PortfolioFacet, PortfolioLink, PortfolioMedia, PortfolioProject } from '../schema';
+import { isFacetDerivedRole } from '../records/kind-labels';
+import type { PortfolioFacet, PortfolioLink, PortfolioMedia, PortfolioProject } from '../records/schema';
 import type { NotionMedia, NotionRecord, ReadSnapshot } from './contract';
 
 /**

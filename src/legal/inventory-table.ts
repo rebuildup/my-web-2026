@@ -4,8 +4,8 @@ import {
 	EVIDENCE_STATUS_LABEL,
 	KIND_LABEL,
 	evaluateAssetLicense,
-} from './contract.ts';
-import { faceValueObservations } from './inventory.ts';
+} from './contract';
+import { faceValueObservations } from './inventory';
 
 /**
  * The record roster as the table-shaped projection `DataTable` takes.

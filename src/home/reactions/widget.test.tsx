@@ -138,7 +138,9 @@ describe('ReactionsWidget', () => {
 		};
 		const html = renderToStaticMarkup(<ReactionsWidget data={data} />);
 		expect(html).toContain('data-testid="home-reactions-open-picker"');
-		expect(html).toContain('リアクションを追加');
+		// The label is split into per-character `data-btn-char` spans
+		// for the hover wave, so compare tag-stripped text.
+		expect(html.replace(/<[^>]+>/g, '')).toContain('リアクションを追加');
 	});
 
 	it('renders the empty-state copy when enabled but no aggregates', () => {

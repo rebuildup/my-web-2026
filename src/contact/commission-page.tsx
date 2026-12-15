@@ -1,11 +1,11 @@
 import { css, cx } from '../../styled-system/css';
-import { Stack, listResetClassName } from '../editorial/primitives/Flow';
-import { Grid } from '../editorial/primitives/Grid';
-import { PageSection } from '../editorial/primitives/PageSection';
-import { Panel } from '../editorial/primitives/Panel';
-import { SectionHeading } from '../editorial/primitives/SectionHeading';
-import { SkipLink } from '../editorial/primitives/SkipLink';
-import { TextLink } from '../editorial/primitives/TextLink';
+import { Stack, listResetClassName } from '../editorial/primitives/layout/Flow';
+import { Grid } from '../editorial/primitives/layout/Grid';
+import { PageSection } from '../editorial/primitives/layout/PageSection';
+import { Panel } from '../editorial/primitives/layout/Panel';
+import { SectionHeading } from '../editorial/primitives/blocks/SectionHeading';
+import { SkipLink } from '../editorial/primitives/actions/SkipLink';
+import { TextLink } from '../editorial/primitives/actions/TextLink';
 import {
 	bodySansMdPlain,
 	bodySansMdReset,
@@ -13,7 +13,7 @@ import {
 	noteMonoSm,
 	noteSansSmBare,
 	pageTitle,
-} from '../editorial/primitives/shared-styles';
+} from '../editorial/primitives/styles/shared';
 import {
 	COMMISSION_REQUIREMENTS,
 	COMMISSION_SERVICE_GROUPS,

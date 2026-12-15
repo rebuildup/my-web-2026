@@ -36,8 +36,8 @@ import {
  *      owner decision and is NOT implemented here.
  *
  * The end-to-end wiring (Worker entry → this module → audit record) is
- * covered by `test/integration/request-anomaly-monitor.test.ts`; the
- * fixture proof in `scripts/request-anomaly-monitor-fixture.mjs` drives
+ * covered by `test/workerd/requestAnomalyMonitor.test.ts`; the
+ * fixture proof in `script/requestAnomalyMonitorFixture.mjs` drives
  * this same module from recorded observations.
  */
 

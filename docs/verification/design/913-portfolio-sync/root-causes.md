@@ -51,9 +51,9 @@ production D1 の突合:
 
 | 事実 | 根拠 |
 | --- | --- |
-| `thumbnails` 列を読む script / src は **0 件** | `grep -rn thumbnails scripts/ src/` → 移行系 script に読み手なし |
-| `scripts/migrate-legacy-media.mjs` の対象は `media` BLOB のみ | Issue #850（297 ファイル）。`thumbnails` は対象外 |
-| `scripts/upload-portfolio-media.mjs` の対象は `content_assets` のみ | 旧 `content_assets` は 44 件すべて外部動画 URL（分類台帳 `other_asset_count=0`）。`external_other` は「報告のみ、移行しない」 |
+| `thumbnails` 列を読む script / src は **0 件** | `grep -rn thumbnails script/ src/` → 移行系 script に読み手なし |
+| `script/migrateLegacyMedia.mjs` の対象は `media` BLOB のみ | Issue #850（297 ファイル）。`thumbnails` は対象外 |
+| `script/uploadPortfolioMedia.mjs` の対象は `content_assets` のみ | 旧 `content_assets` は 44 件すべて外部動画 URL（分類台帳 `other_asset_count=0`）。`external_other` は「報告のみ、移行しない」 |
 | 60 slug の thumbnail 内訳 | **外部 URL 41**（img.youtube.com 29 / booth.pximg.net 6 / pbs.twimg.com 3 / i.ytimg.com 3）+ **media id 参照 19**（全件が旧 `media` テーブルに存在 → #850 で移行済み） |
 | media 行ゼロの 35 slug | **外部 URL thumbnail の slug と一致**（BLOB media も持つ slug は既に画像が出ている） |
 
@@ -63,7 +63,7 @@ ingest 時に R2 へ取り込む契約（Issue #913「失効する外部 URL を
 
 ### 修正（本 PR）
 
-`scripts/migrate-legacy-thumbnails.mjs` を追加した。外部 URL の thumbnail バイトを
+`script/migrateLegacyThumbnails.mjs` を追加した。外部 URL の thumbnail バイトを
 **ingest 時に取得して R2 へ格納**し（content-addressed key
 `portfolio/<slug>/thumbnail/<sha256>.<ext>`）、`portfolio_media` の cover 行を
 書く。既に media 行を持つ project は skip（`media_rows_exist`）— cover の差し替えは
@@ -88,8 +88,8 @@ before / after の WebP: `before-list-*.webp`（23 枚）→ `after-list-*.webp`
 | 事実 | 根拠 |
 | --- | --- |
 | 全 60 行 `evidence_status='unreviewed'` | D1 実測（`GROUP BY evidence_status` → 60） |
-| この値は**事実として正しい** | `docs/migration/portfolio-2025-inventory.json` `rights.recorded = 0`（151 件すべて記録なし）。migration 0010 / #811 が書いた値と一致 |
-| 表示は L022 の義務 | `quality/asset-license-publication-decision.json` → `PortfolioEvidenceNotice.tsx` の marker `data-evidence-status="unreviewed"` を gate が実読。**削除・隠蔽は不可（本 Issue の硬い制約）** |
+| この値は**事実として正しい** | `docs/migration/portfolio2025Inventory.json` `rights.recorded = 0`（151 件すべて記録なし）。migration 0010 / #811 が書いた値と一致 |
+| 表示は L022 の義務 | `quality/signoff//assetLicensePublicationDecision.json` → `PortfolioEvidenceNotice.tsx` の marker `data-evidence-status="unreviewed"` を gate が実読。**削除・隠蔽は不可（本 Issue の硬い制約）** |
 | owner の「承認がないとか無駄なこと言って」の原因 | 表示文が**軸 A（権利記録が無い）しか言わず、軸 B（公開の可否は決定・記録済み — `ownerConfirmation: "confirmed"` の決定記録がリポジトリにある）を言っていない**ため「承認がない」と読める。ADR-0019 §2.2 が分けた 2 軸を 1 文に潰しているのが表示側の問題 |
 
 結論: 開示は**維持**したまま、`PortfolioEvidenceNotice` の表示文に軸 B の事実
@@ -100,7 +100,7 @@ before / after の WebP: `before-list-*.webp`（23 枚）→ `after-list-*.webp`
 
 | 事実 | 根拠 |
 | --- | --- |
-| `origin/release-0-8-2` の `src/portfolio/notion/generated/snapshot.json` は `availability: "unavailable"` / `records: []` | ファイル実測 |
+| `origin/release-0-8-2` の `src/portfolio/notion/snapshot.json` は `availability: "unavailable"` / `records: []` | ファイル実測 |
 | 実データ snapshot（69 件 / media 145）は **#908（branch `765`）のみ** | `origin/765` の同一ファイル実測 |
 | production R2 に `portfolio/notion/*` が **14 object** 存在する | R2 key 集合実測（§1 の orphan 14 件） |
 | その 14 object は **404** | `curl -o /dev/null -w "%{http_code}" https://rebuildup.dev/media/portfolio/notion/<key>` → 404。`isPublishedNotionMediaKey`（`src/portfolio/notion/reader.ts`）が同梱 snapshot を読み、records 0 件なので拒否する |

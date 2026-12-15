@@ -17,9 +17,9 @@ branch: `887-verify` / 記録日: 2026-11-04
 | 項目 | 内容 |
 | --- | --- |
 | build | `pnpm run build`（`7f650a43` の worktree。`dist/` の手動編集なし） |
-| server | `node scripts/e2e-local-bootstrap.mjs --port=17088` = ローカル D1 へマイグレーション + `scripts/seed-portfolio.mjs`（INSERT OR IGNORE）→ `pnpm preview`（vite preview が workerd で `dist` を配信） |
+| server | `node script/browserLocalBootstrap.mjs --port=17088` = ローカル D1 へマイグレーション + `script/seed-portfolio.mjs`（INSERT OR IGNORE）→ `pnpm preview`（vite preview が workerd で `dist` を配信） |
 | port | **17088**。17052 は既に `wt` の dev server が使用中のため不使用 |
-| なぜこの経路か | これが本リポジトリの local production path である（`e2e/a11y/axe-public-routes.spec.ts` の axe gate も同じ preview を使う。`scripts/run-prod-smoke-local.mjs` も preview を local production rehearsal と規定し build を先行させる）。`wrangler dev` ではなく preview を選んだ理由: step 1 の build 成果物そのものを配信し、source-bundle ではない production artifact を撮るため |
+| なぜこの経路か | これが本リポジトリの local production path である（`tests/e2e/axePublicRoutes.spec.ts` の axe gate も同じ preview を使う。`script/runProdSmokeLocal.mjs` も preview を local production rehearsal と規定し build を先行させる）。`wrangler dev` ではなく preview を選んだ理由: step 1 の build 成果物そのものを配信し、source-bundle ではない production artifact を撮るため |
 | D1 | `.tmp/d1state`（local）。`portfolio_project` 69 行のうち **public + published = 66 件**が capture 対象。残り 3 行は公開状態でないため対象外（identifier は本記録に書かない） |
 | R2 | **local に存在する**（`.tmp/d1state/v3/r2/`、object 116 件、local D1 の `portfolio_media` 130 key すべてに在る）。ただし preview が配る HTML の media URL は production を指すため、ブラウザは local R2 を叩かない（§6） |
 | tools | `src/tools/manifest.json` の 15 slug。preview 画像は build に同梱（`build-tools` 成果物） |
@@ -249,7 +249,7 @@ DOM census は chromatic background 12 値すべて分類 ramp（`#ec4899` / `#0
 
 1. **local R2 は存在し、key も揃っている。** state は `.wrangler` ではなく `.tmp/d1state/v3/r2/` にある（再現コマンド (1)(2)): blob **116 件**、`_mf_objects` **116 行**、local D1 の `portfolio_media.r2_key` **130 行**に対する欠損 **0**（重複バイトで130 行が 116 object に潰れている = `docs/verification/portfolio/legacy-media-migration.md` の 130 行 / 116 object と一致）。同一の bootstrap server はその key をローカルでも配る: `GET /media/<key>` → **200**（再現コマンド (3))。
 2. **それでもブラウザは local を叩かない。** preview が配る HTML の img src は**絶対 URL**（`https://rebuildup.dev/media/…`、配信 HTML 中に 23 本）で、その base は build 成果物に焼き込まれている: `.cloudflare/output/v0/workers/default/worker.config.json` に `"MEDIA_PUBLIC_BASE_URL": {"type":"text","value":"https://rebuildup.dev/media"}`（再現コマンド (4))。harness が配っているのは production build artifact なので、ブラウザは production の `/media/<key>` へ向かい、local origin には決して当たらない。
-3. **production 側に object が無い。** 同一 key の production GET → **404**（再現コマンド (3))。これは既知の release blocker と一致する: `docs/verification/portfolio/legacy-media-migration.md`（Issue #850）とそれを引用する `quality/issue-closure-ledger.json` の記録 — production の media は 3 件のみで、R2 object 116 件は未移行。**本 run は production R2 の在庫を監査していない**（その監査は `pnpm run r2:media:audit` の役割）; 404 という応答だけを実測した。
+3. **production 側に object が無い。** 同一 key の production GET → **404**（再現コマンド (3))。これは既知の release blocker と一致する: `docs/verification/portfolio/legacy-media-migration.md`（Issue #850）とそれを引用する `quality/issueClosureLedger.json` の記録 — production の media は 3 件のみで、R2 object 116 件は未移行。**本 run は production R2 の在庫を監査していない**（その監査は `pnpm run r2:media:audit` の役割）; 404 という応答だけを実測した。
 
 **再現コマンド**（実測日 2026-11-04）:
 
@@ -293,7 +293,7 @@ $ rg -o '"MEDIA_PUBLIC_BASE_URL":\{"type":"text","value":"[^"]*"\}' .cloudflare/
 
 ## 7. この記録が証明しないこと
 
-- **コントラスト適合**: 本記録は色の「存在と面積」を測る。WCAG の text contrast を証明するものではない（`pnpm run a11y:contrast:check` がその役割を持つ）。axe の color-contrast は `e2e/a11y/axe-public-routes.spec.ts`（`pnpm run a11y:axe:check`）が担う。
+- **コントラスト適合**: 本記録は色の「存在と面積」を測る。WCAG の text contrast を証明するものではない（`pnpm run a11y:contrast:check` がその役割を持つ）。axe の color-contrast は `tests/e2e/axePublicRoutes.spec.ts`（`pnpm run a11y:axe:check`）が担う。
 - **`/admin*`**: 対象外（未撮影・未測定）。
 - **`/media/<key>` の描画**: §6 のとおり未検証。
 - **2 engine目 / interaction / hover / focus / 動き**: Chromium 単独、`reducedMotion: reduce`、静止画。

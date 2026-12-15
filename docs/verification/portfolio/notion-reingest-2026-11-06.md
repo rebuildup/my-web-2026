@@ -47,7 +47,7 @@ block の PATCH は `file_upload` source を受け付けない（実測:
 ## 3. 操作 3 — ingest 再実行 → committed snapshot 更新
 
 ```
-$ infisical run --env=dev --path=/ -- node scripts/sync-portfolio-notion.mjs --r2-target=local
+$ infisical run --env=dev --path=/ -- node script/syncPortfolioNotion.mjs --r2-target=local
 synced records=60 findings=0 skipped_draft=9 media=139 media_bytes=112383184
   media_skipped=1 would_upload=5 upload_bytes=658197 reused=134
   digest=sha256:df7b78a79f7e… written=true
@@ -84,7 +84,7 @@ committed snapshot が実データになった結果、loader の merge が効�
 そこで loader は、両方の store が持つ slug について **authoring フィールド
 （本文 6 セクション + media）を CMS record で満たし**、identity / 順序 / 可視性 /
 evidence status / links は D1 行のまま保つ（1 slug = 1 URL = 1 カードは不変）。
-`src/portfolio/load.ts#mergeCmsContent` + test。
+`src/portfolio/loading/loading/load.ts#mergeCmsContent` + test。
 
 ## 6. 追補（2026-11-10）— local-only key の混入と訂正
 

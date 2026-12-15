@@ -70,7 +70,7 @@ import { createHmac } from 'node:crypto';
 import { realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { acquireSyncLock, pushWithRetry } from '../_sync/ops.mjs';
+import { acquireSyncLock, pushWithRetry } from './operations/ops.mjs';
 import { checkActivitySnapshot } from '../check-github/activity.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');

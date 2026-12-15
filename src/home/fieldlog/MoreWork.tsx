@@ -1,8 +1,8 @@
 import { css } from '../../../styled-system/css';
 import { FieldActionLink, FigStamp, SpecimenFigure } from '../../editorial/field-notes';
+import type { CanonLeadRow } from '../../editorial/field-notes/canon';
 import { Stack } from '../../editorial/primitives/layout/Flow.tsx';
 import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
-import type { CanonLeadRow } from '../../editorial/field-notes/canon';
 import type { HomeProfileWork } from './readme-works.ts';
 
 /**
@@ -114,7 +114,7 @@ export function FieldLogMoreWork({
 			{additionalWorks.length ? (
 				<Grid
 					columns={1}
-					gap={{ base: '4', lg: '5' }}
+					gap={{ base: '4', lg: '6' }}
 					as="ul"
 					aria-label="作品のカバー画像"
 					data-testid="home-profile-work-images"

@@ -2,7 +2,10 @@ import { env } from 'cloudflare:workers';
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { SlugSchema } from './data/schema.ts';
+import { homeWorks } from './data/selected.ts';
 import { createD1PortfolioLoader } from './load.ts';
+import { composeMediaUrl } from './media/assets.ts';
+import { notionProjects } from './notion/reader.ts';
 import { withPublicErrorBoundary } from './public-errors.ts';
 
 /**
@@ -40,6 +43,49 @@ const ListOptsSchema = z
 		limit: z.number().int().min(1).max(500).optional(),
 	})
 	.optional();
+
+function workLinkLabel(host: string, label: string | null) {
+	if (host === 'github.com') return 'GitHub';
+	if (host === 'youtu.be' || host === 'youtube.com' || host.endsWith('.youtube.com'))
+		return 'YouTube';
+	if (host === 'booth.pm' || host.endsWith('.booth.pm')) return 'BOOTH';
+	if (host === 'x.com' || host === 'twitter.com' || host.endsWith('.x.com')) return 'X';
+	return label?.trim() || host;
+}
+
+// Read pins from the full public snapshot, independently of D1 pagination and ranking.
+export const listHomeWorks = createServerFn({ method: 'GET' }).handler(() =>
+	homeWorks(notionProjects()).map(({ slug, title, media, summary, links }) => {
+		const cover =
+			media.find((m) => m.isCover && m.contentType.startsWith('image/')) ??
+			media.find((m) => m.contentType.startsWith('image/'));
+		const paragraphs = summary
+			.split(/\n\s*\n/)
+			.map((text) => text.trim())
+			.filter(Boolean);
+		const description =
+			paragraphs.find((text) => text.length <= 100 && /担当しました|制作しました/.test(text)) ??
+			paragraphs.find((text) => text !== title);
+		const seen = new Set<string>();
+		const destinations = [...links]
+			.sort((a, b) => a.displayOrder - b.displayOrder)
+			.flatMap((link) => {
+				const url = new URL(link.url);
+				if (!['https:', 'http:'].includes(url.protocol) || seen.has(url.href)) return [];
+				seen.add(url.href);
+				return [
+					{ href: url.href, label: workLinkLabel(url.hostname.replace(/^www\./, ''), link.label) },
+				];
+			});
+		return {
+			slug,
+			title,
+			cover: cover ? composeMediaUrl(env, cover.r2Key) : null,
+			description: description ?? '',
+			links: destinations,
+		};
+	}),
+);
 
 export const loadPortfolioProject = createServerFn({ method: 'GET' })
 	.validator(z.object({ slug: SlugSchema }))

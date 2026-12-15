@@ -159,6 +159,15 @@ export const ENGAGEMENT_STEP_MOTION = 'engagement-step';
 export const AD_PULSE_MOTION = 'ad-pulse';
 
 /**
+ * The `data-motion` value the home rebuild's hover pop uses. The pop
+ * is a one-shot scale bounce on controls that opt in (`buttonPop`
+ * keyframe in `panda.config.ts`); under reduced motion the element
+ * keeps its resting frame and the stylesheet backstop removes any
+ * animation that slipped through without a client preference read.
+ */
+export const BUTTON_POP_MOTION = 'button-pop';
+
+/**
  * Read the preference once, outside React.
  *
  * Returns `false` wherever the query cannot be asked — the Worker

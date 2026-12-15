@@ -254,12 +254,7 @@ export function ExploreSection({ today }: ExploreSectionProps) {
 				titleEn="Site guide"
 				description="このサイトの行き先を、内容の分類ごとの面で並べています。各カードの色面はその行き先の内容分類を示し、点線の別線はサイトの外へ出る拠点です。"
 			/>
-			<Grid
-				columns={1}
-				gap="6"
-				as="ul"
-				className={listResetClassName}
-			>
+			<Grid columns={1} gap="6" as="ul" className={listResetClassName}>
 				{destinations.map((destination) => (
 					<ExploreCard key={destination.id} destination={destination} />
 				))}

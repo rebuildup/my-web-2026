@@ -115,6 +115,16 @@ const MIGRATIONS = [
 ];
 
 const FIXTURE_SLUG = MARKDOWN_XSS_FIXTURE_SLUG;
+
+/** The `<li data-slug="…">` archive row for `slug` (Issue #1471 list markup). */
+function archiveRow(html: string, slug: string): string {
+	const mark = html.indexOf(`data-slug="${slug}"`);
+	if (mark === -1) return '';
+	const start = html.lastIndexOf('<li', mark);
+	const end = html.indexOf('</li>', mark);
+	if (start === -1 || end === -1) return '';
+	return html.slice(start, end);
+}
 const D1 = () => env.DB;
 
 beforeAll(async () => {
@@ -211,6 +221,12 @@ describe('Worker SSR: portfolio article XSS boundary (Issue #451)', () => {
 		expect(res.status).toBe(200);
 		const html = await res.text();
 		expect(html).toContain(FIXTURE_SLUG);
-		expect(executableMarkupFindings(articleRegion(html))).toEqual([]);
+		// Scope to the fixture's own archive row (`<li data-slug>`). The
+		// list page also ships the FieldNotesBrowser explorer panel —
+		// an <article> wrapping a trusted cover <img> — which is
+		// application markup, not the fixture boundary this test scans.
+		const region = archiveRow(html, FIXTURE_SLUG);
+		expect(region).not.toBe('');
+		expect(executableMarkupFindings(region)).toEqual([]);
 	});
 });

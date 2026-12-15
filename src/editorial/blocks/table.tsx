@@ -1,4 +1,4 @@
-import { type ReactNode, useId } from 'react';
+import { type ReactNode, type Ref, useId } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import {
 	TABLE_CODE_CASES,
@@ -148,6 +148,8 @@ export interface ScrollRegionProps {
 	readonly children: ReactNode;
 	/** Surface-owned chrome (border, radius, padding); never the scroll. */
 	readonly className?: string;
+	/** The scroll box itself — a caller that drives `scrollTo` needs it. */
+	readonly ref?: Ref<HTMLElement>;
 }
 
 /**
@@ -162,9 +164,10 @@ export interface ScrollRegionProps {
  * box that is focusable but unnamed cannot be found by a screen
  * reader. A named `<section>` is exposed as a `region` landmark.
  */
-export function ScrollRegion({ label, children, className }: ScrollRegionProps) {
+export function ScrollRegion({ label, children, className, ref }: ScrollRegionProps) {
 	return (
 		<section
+			ref={ref}
 			// A scrollable box that cannot be focused cannot be scrolled
 			// with a keyboard (SC 2.1.1). Focus here means "arrow keys
 			// now move this region, not the page".

@@ -150,7 +150,7 @@ export const PAGE_UNITS = [
 		id: 'home',
 		kind: 'page',
 		files: ['src/routes/index.tsx', 'src/home/**'],
-		note: 'the canonical home surface (route + composer + sections)',
+		note: 'the canonical home surface (route + the home modules it composes)',
 	},
 	{
 		id: 'about',
@@ -282,6 +282,16 @@ export const EXCLUDED_FILE_PATTERNS = [
 	{ pattern: /\.spec\.tsx?$/, reason: 'spec source — asserts, does not render a page' },
 	{ pattern: /\.stories\.tsx?$/, reason: 'Storybook story — renders a gallery, not a page' },
 	{ pattern: /\/fixtures\//, reason: 'fixture data — not a shipped page' },
+	{
+		pattern: /\/home\/hero\.tsx$/,
+		reason:
+			'unrouted since the #1478 Home — the shipped `/` page owns its outline in `src/routes/index.tsx`; this file renders only in Storybook and inside the retained composer',
+	},
+	{
+		pattern: /\/home\/chrome\/composer\.tsx$/,
+		reason:
+			'unrouted since the #1478 Home — the route composes the page itself; this file survives for its Storybook stories only',
+	},
 ];
 
 /**

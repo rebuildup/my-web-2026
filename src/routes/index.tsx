@@ -3,6 +3,7 @@ import { type ComponentPropsWithoutRef, useEffect, useRef, useState } from 'reac
 import { css, cx } from '../../styled-system/css';
 import { ABOUT_DATA } from '../about/profile/data.ts';
 import { ABOUT_LINKS } from '../about/profile/links.ts';
+import { ScrollRegion } from '../editorial/blocks/table.tsx';
 import { PUBLIC_NAV_ITEMS } from '../editorial/menu/PublicNav.tsx';
 import { ROUTE_LABELS } from '../editorial/menu/route-labels.ts';
 import { SkipLink } from '../editorial/primitives/blocks/SkipLink.tsx';
@@ -1073,12 +1074,12 @@ function WorkCaption({ work }: { work: HomeWork }) {
 				</p>
 			)}
 			{work.links.length > 0 && (
-				<div
+				<ScrollRegion
+					label={`${work.title} の関連リンク`}
 					className={css({
 						display: 'flex',
 						gap: '1',
 						maxWidth: 'max(116px, 48%)',
-						overflowX: 'auto',
 						scrollbarWidth: 'none',
 						flexShrink: '0',
 					})}
@@ -1130,7 +1131,7 @@ function WorkCaption({ work }: { work: HomeWork }) {
 							</MediaLink>
 						);
 					})}
-				</div>
+				</ScrollRegion>
 			)}
 		</div>
 	);
@@ -1287,6 +1288,8 @@ function WorkGallery({ works }: { works: readonly HomeWork[] }) {
 			<nav
 				ref={map}
 				aria-label="作品を選択"
+				// biome-ignore lint/a11y/noNoninteractiveTabindex: a scroll container must be focusable so arrow keys scroll it (WCAG 2.2 SC 2.1.1).
+				tabIndex={0}
 				className={css({
 					'--thumb': { base: '52px', md: '72px' },
 					'--slots': { base: '3', md: '5' },
@@ -1324,8 +1327,9 @@ function WorkGallery({ works }: { works: readonly HomeWork[] }) {
 					/>
 				))}
 			</nav>
-			<div
+			<ScrollRegion
 				ref={track}
+				label="作品ギャラリー"
 				className={css({
 					display: 'grid',
 					gridAutoFlow: 'column',
@@ -1334,7 +1338,6 @@ function WorkGallery({ works }: { works: readonly HomeWork[] }) {
 					marginInline: 'auto',
 					paddingInline: 'calc((100% - var(--slide)) / 2)',
 					gap: { base: '3', md: '5' },
-					overflowX: 'auto',
 					scrollSnapType: 'x mandatory',
 					scrollbarWidth: 'none',
 					paddingBlock: '1',
@@ -1346,7 +1349,7 @@ function WorkGallery({ works }: { works: readonly HomeWork[] }) {
 					const side = index < buffer ? 'before' : duplicate ? 'after' : 'work';
 					return <WorkLink key={`${side}-${work.slug}`} work={work} duplicate={duplicate} />;
 				})}
-			</div>
+			</ScrollRegion>
 			{works[current] && <WorkCaption key={works[current].slug} work={works[current]} />}
 		</section>
 	);

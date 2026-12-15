@@ -1,4 +1,3 @@
-export { HomePage } from './chrome/composer.tsx';
 export type { HomePageData } from './chrome/composer.tsx';
 export { getCurrentProjects } from './now/loader/data.ts';
 export {

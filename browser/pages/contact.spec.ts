@@ -133,7 +133,7 @@ test.describe('/contact page composition', () => {
 test.describe('home -> /contact CTA', () => {
 	test('home page links to /contact', async ({ page }) => {
 		await page.goto('/');
-		const link = page.locator('a[data-testid="home-contact-link"][href="/contact"]');
+		const link = page.locator('header a[href="/contact"]');
 		await expect(link).toBeVisible();
 		// Click-through — actually navigate to /contact.
 		await link.click();

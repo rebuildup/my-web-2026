@@ -48,6 +48,12 @@ export interface CounterTileProps {
 	 * document can show both modes on one machine.
 	 */
 	reducedMotion?: boolean;
+	/**
+	 * Footer-compact presentation: the same count with the section
+	 * chrome (eyebrow, large display digits, stacked metadata rows)
+	 * reduced to a single quiet strip.
+	 */
+	compact?: boolean;
 }
 
 /**
@@ -159,7 +165,7 @@ const DIGIT_SLOTS = 7;
  * never carried by the animation: the `role="img"` label is the
  * accessible source and the digits are its visual echo.
  */
-export function CounterTile({ data, locale, now, reducedMotion }: CounterTileProps) {
+export function CounterTile({ data, locale, now, reducedMotion, compact }: CounterTileProps) {
 	const systemPrefersReducedMotion = usePrefersReducedMotion();
 	const reduceMotion = reducedMotion ?? systemPrefersReducedMotion;
 	const format = createHomeFormat({ locale, now });
@@ -167,6 +173,61 @@ export function CounterTile({ data, locale, now, reducedMotion }: CounterTilePro
 	const periodLabel = formatPeriod(data.first_hit, format);
 	const deltaLabel = formatDelta(data, format);
 	const enabled = data.enabled;
+	if (compact) {
+		return (
+			<div
+				data-testid="home-access-tile"
+				className={css({
+					display: 'flex',
+					flexDirection: 'column',
+					gap: '2',
+					minWidth: '0',
+				})}
+			>
+				{enabled && periodLabel ? <span className={css(noteMonoXs)}>{periodLabel}</span> : null}
+				<div
+					className={css({
+						display: 'flex',
+						alignItems: 'baseline',
+						gap: '3',
+						flexWrap: 'wrap',
+					})}
+				>
+					{enabled ? (
+						<DigitStrip count={data.count} format={format} reducedMotion={reduceMotion} compact />
+					) : (
+						<span
+							aria-label="counter disabled"
+							className={css({
+								fontFamily: 'mono',
+								fontSize: { base: 'xl', lg: '2xl' },
+								fontWeight: '700',
+								lineHeight: '1',
+								color: 'text.muted',
+							})}
+						>
+							—
+						</span>
+					)}
+					<span className={css(noteMonoXs)}>{enabled ? 'page views' : 'counter disabled'}</span>
+				</div>
+				<div
+					className={css({
+						display: 'flex',
+						alignItems: 'baseline',
+						gap: '3',
+						flexWrap: 'wrap',
+					})}
+				>
+					{enabled && deltaLabel ? <span className={css(noteMonoXs)}>{deltaLabel}</span> : null}
+					{enabled && data.last_hit !== null ? (
+						<span className={css(noteMonoXs)}>last hit: {lastHitLabel}</span>
+					) : null}
+					{!enabled ? <span className={css(noteMonoXs)}>Page views are unavailable.</span> : null}
+				</div>
+			</div>
+		);
+	}
 	return (
 		<div
 			data-testid="home-access-tile"
@@ -277,10 +338,12 @@ function DigitStrip({
 	count,
 	format,
 	reducedMotion,
+	compact = false,
 }: {
 	count: number;
 	format: HomeFormat;
 	reducedMotion: boolean;
+	compact?: boolean;
 }) {
 	const digits = padCount(count);
 	return (
@@ -297,7 +360,7 @@ function DigitStrip({
 			className={css({
 				display: 'inline-flex',
 				alignItems: 'baseline',
-				gap: '1',
+				gap: compact ? '0' : '1',
 				color: 'text.default',
 			})}
 		>
@@ -330,7 +393,7 @@ function DigitStrip({
 						// i.e. ~1152 px) rather than `fontSizes` (where
 						// `--font-sizes-6xl = 3.75rem`, i.e. 60 px). The
 						// token names overlap but the resolutions differ.
-						height: { base: '48px', lg: '56px' },
+						height: compact ? { base: '24px', lg: '28px' } : { base: '48px', lg: '56px' },
 						width: 'auto',
 						verticalAlign: 'baseline',
 						// The whole "movement" contract, and the only place this

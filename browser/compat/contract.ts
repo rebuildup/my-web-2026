@@ -83,7 +83,10 @@ export const COMPAT_ROUTES: ReadonlyArray<CompatRoute> = [
 		path: '/',
 		slug: 'home',
 		label: 'ホーム',
-		h1: /^my-web-2026$/,
+		// Issue #1474 rebuilt the hero around the recovered snapshot;
+		// the canonical heading is the hero phrase, not the platform
+		// name (the name moved to the document title).
+		h1: /^時間を溶かしています/,
 		nav: 'absent',
 		main: 'main',
 		skipLink: true,
@@ -92,7 +95,9 @@ export const COMPAT_ROUTES: ReadonlyArray<CompatRoute> = [
 		path: '/portfolio',
 		slug: 'portfolio',
 		label: 'ポートフォリオ',
-		h1: /主要な制作物/,
+		// Issue #1266 made the specimen browser the page hero, so the
+		// `<h1>` is the field-notes surface title again.
+		h1: /作品を見る/,
 		nav: 'present',
 		main: 'main',
 		skipLink: false,

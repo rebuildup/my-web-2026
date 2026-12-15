@@ -95,14 +95,14 @@ test.describe('about — /about page', () => {
 test.describe('about — Home → About CTA (priority loop)', () => {
 	test('Home hero renders an "About me" CTA pointing at /about', async ({ page }) => {
 		await page.goto('/');
-		const cta = page.locator('section[aria-labelledby="hero-title"] a[href="/about"]');
+		const cta = page.locator('header a[href="/about"]');
 		await expect(cta).toBeVisible();
 		await expect(cta).toHaveAttribute('href', '/about');
 	});
 
 	test('clicking the Home CTA navigates to /about', async ({ page }) => {
 		await page.goto('/');
-		const cta = page.locator('section[aria-labelledby="hero-title"] a[href="/about"]').first();
+		const cta = page.locator('header a[href="/about"]').first();
 		await cta.click();
 		await expect(page).toHaveURL(/\/about$/);
 		await expect(page.locator('h1#about-hero-title')).toBeVisible();

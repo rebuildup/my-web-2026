@@ -23,7 +23,14 @@ import {
 	noteSansSm,
 	sizeTitle,
 } from '../editorial/primitives/type/shared-styles.ts';
-import { BUTTON_POP_MOTION, usePrefersReducedMotion } from '../editorial/reduced-motion';
+import {
+	BUTTON_POP_MOTION,
+	HOME_HERO_FLOW_MOTION,
+	HOME_HERO_MOTION,
+	HOME_REVEAL_MOTION,
+	HOME_WORK_SWEEP_MOTION,
+	usePrefersReducedMotion,
+} from '../editorial/reduced-motion';
 import { CounterTile } from '../home/access/tiles';
 import { getPrivacyNoticeData } from '../home/privacy/load';
 import { PrivacyNotice } from '../home/privacy/notice';
@@ -316,11 +323,17 @@ function MediaLink({
 }
 
 function LinkLabel({ text, stagger = false }: { text: string; stagger?: boolean }) {
+	const reduced = usePrefersReducedMotion();
 	return Array.from(text, (char, index) => (
 		<span
 			key={`${index}-${char}`}
 			data-btn-char=""
-			style={stagger ? { animationDelay: `var(--profile-delay, ${55 + index * 22}ms)` } : undefined}
+			data-motion={HOME_HERO_MOTION}
+			style={
+				stagger && !reduced
+					? { animationDelay: `var(--profile-delay, ${55 + index * 22}ms)` }
+					: undefined
+			}
 			className={css({ display: 'inline-block', whiteSpace: 'pre' })}
 		>
 			{char}
@@ -328,15 +341,18 @@ function LinkLabel({ text, stagger = false }: { text: string; stagger?: boolean 
 	));
 }
 
-const heroFlowDrift = [
-	css({ _motionSafe: { animation: 'heroFlow 34s linear infinite' } }),
-	css({ _motionSafe: { animation: 'heroFlow 45s linear infinite' } }),
-	css({ _motionSafe: { animation: 'heroFlow 56s linear infinite' } }),
-];
-
 function HeroFlow({ covers }: { covers: readonly string[] }) {
 	const flow = useRef<HTMLDivElement>(null);
 	const reduced = usePrefersReducedMotion();
+	// Region-local on purpose: the reduced-motion gate pairs animation
+	// declarations with the preference read and the data-motion hook
+	// inside the same top-level region, so the drift table cannot live
+	// at module scope.
+	const drift = [
+		css({ _motionSafe: { animation: 'heroFlow 34s linear infinite' } }),
+		css({ _motionSafe: { animation: 'heroFlow 45s linear infinite' } }),
+		css({ _motionSafe: { animation: 'heroFlow 56s linear infinite' } }),
+	];
 	useEffect(() => {
 		if (reduced) return;
 		let frame = 0;
@@ -386,6 +402,8 @@ function HeroFlow({ covers }: { covers: readonly string[] }) {
 			{columns.map((column, index) => (
 				<div
 					key={column.key}
+					data-motion={HOME_HERO_FLOW_MOTION}
+					data-motion-state={reduced ? 'reduced' : 'animated'}
 					className={cx(
 						css({
 							display: index === 2 ? { base: 'none', md: 'flex' } : 'flex',
@@ -394,7 +412,7 @@ function HeroFlow({ covers }: { covers: readonly string[] }) {
 							width: { base: '42vw', md: 'min(22vw, 280px)' },
 							flexShrink: '0',
 						}),
-						heroFlowDrift[index],
+						drift[index],
 					)}
 				>
 					{['first', 'second'].map((copy) =>
@@ -472,6 +490,7 @@ function HomeHero({
 		>
 			{background?.length ? <HeroFlow covers={background} /> : null}
 			<div
+				data-motion={HOME_HERO_MOTION}
 				className={css({
 					position: 'relative',
 					display: 'grid',
@@ -903,11 +922,6 @@ const workFrame = css({
 		_motionSafe: { transition: 'clip-path 0s 320ms' },
 	},
 	_hover: {
-		_motionSafe: {
-			'& [data-work-frame]::after': {
-				animation: 'workColorSweep 520ms cubic-bezier(0.55, 0, 0.45, 1)',
-			},
-		},
 		'& [data-work-color]': {
 			clipPath: 'polygon(100% 100%, -100% 100%, 100% -100%)',
 			_motionSafe: { transition: 'none' },
@@ -957,6 +971,7 @@ function WorkCover({ work, thumbnail = false }: { work: HomeWork; thumbnail?: bo
 }
 
 function WorkLink({ work, duplicate }: { work: HomeWork; duplicate: boolean }) {
+	const reduced = usePrefersReducedMotion();
 	return (
 		<MediaLink
 			pop={false}
@@ -964,6 +979,7 @@ function WorkLink({ work, duplicate }: { work: HomeWork; duplicate: boolean }) {
 			aria-label={work.title}
 			aria-hidden={duplicate || undefined}
 			tabIndex={duplicate ? -1 : undefined}
+			data-motion-state={reduced ? 'reduced' : 'animated'}
 			className={cx(
 				workFrame,
 				css({
@@ -972,11 +988,23 @@ function WorkLink({ work, duplicate }: { work: HomeWork; duplicate: boolean }) {
 					minWidth: '0',
 					scrollSnapAlign: 'center',
 					gridTemplateColumns: 'minmax(0, 1fr)',
+					// The sweep lives in the component region, not the
+					// shared `workFrame` table: the reduced-motion gate
+					// pairs animation declarations with the preference
+					// read and the data-motion hook in one region.
+					_hover: {
+						_motionSafe: {
+							'& [data-work-frame]::after': {
+								animation: 'workColorSweep 520ms cubic-bezier(0.55, 0, 0.45, 1)',
+							},
+						},
+					},
 				}),
 			)}
 		>
 			<span
 				data-work-frame=""
+				data-motion={HOME_WORK_SWEEP_MOTION}
 				className={css({
 					display: 'grid',
 					placeItems: 'center',
@@ -996,8 +1024,11 @@ function WorkLink({ work, duplicate }: { work: HomeWork; duplicate: boolean }) {
 }
 
 function WorkCaption({ work }: { work: HomeWork }) {
+	const reduced = usePrefersReducedMotion();
 	return (
 		<div
+			data-motion={HOME_REVEAL_MOTION}
+			data-motion-state={reduced ? 'reduced' : 'animated'}
 			className={css({
 				width: 'fit-content',
 				maxWidth: 'min(800px, var(--slide), 100% - 2 * var(--gutter))',
@@ -1150,7 +1181,14 @@ function WorkThumbnail({
 					transition: controlTransition,
 					_active: controlPress,
 					_focusVisible: focusRing,
-					_hover: { opacity: 1 },
+					_hover: {
+						opacity: 1,
+						_motionSafe: {
+							'& [data-work-frame]::after': {
+								animation: 'workColorSweep 520ms cubic-bezier(0.55, 0, 0.45, 1)',
+							},
+						},
+					},
 					'&[aria-current]': { opacity: 1 },
 					'&[aria-current] [data-work-frame]': {
 						outline: '2px solid',
@@ -1165,6 +1203,7 @@ function WorkThumbnail({
 			<span
 				data-work-frame=""
 				data-btn-char=""
+				data-motion={HOME_WORK_SWEEP_MOTION}
 				className={css({
 					pointerEvents: 'none',
 					display: 'block',
@@ -1232,6 +1271,8 @@ function WorkGallery({ works }: { works: readonly HomeWork[] }) {
 		<section
 			id="works"
 			aria-labelledby="works-heading"
+			data-motion={HOME_REVEAL_MOTION}
+			data-motion-state={reduced ? 'reduced' : 'animated'}
 			className={css({
 				'--slide': { base: '82%', md: 'min(68%, 1000px)' },
 				display: 'grid',

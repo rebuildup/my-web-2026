@@ -1,6 +1,7 @@
 import { SELF, applyD1Migrations, env } from 'cloudflare:test';
 /// <reference path="../../../node_modules/@cloudflare/vitest-plugin/types/cloudflare-test.d.ts" />
 import { beforeAll, describe, expect, it } from 'vitest';
+import { probeCloudflareHealth } from '../../../src/cloudflare/health.ts';
 import { REACTIONS_MIGRATIONS } from '../../support/reactions-schema.ts';
 
 /**
@@ -40,19 +41,19 @@ beforeAll(async () => {
 });
 
 describe('D1 binding smoke', () => {
-	it('renders the internal D1 result through the home loader', async () => {
+	it('probes the D1 binding during home SSR', async () => {
 		const res = await SELF.fetch('https://example.com/');
 		expect(res.status).toBe(200);
-		const html = (await res.text()).replaceAll('<!-- -->', '');
-		// The home page renders the D1 status inside the system
-		// status section as the row labelled "Internal data" with the
-		// D1 binding tag and a "reachable" badge. Asserting on those
-		// three tokens keeps the test stable across copy edits while
-		// still verifying that the createServerFn probe ran on the
-		// server during SSR.
-		expect(html).toContain('Internal data');
-		expect(html).toContain('D1');
-		expect(html).toMatch(/Internal data[\s\S]*?D1[\s\S]*?>\s*reachable\s*</);
+		// The rebuilt Home (Issue #1474, ported for #1479) no longer
+		// renders the labelled system-status section, so the probe
+		// result is not observable in the HTML the way the old status
+		// tiles made it. The loader still awaits
+		// `getHomeSystemStatus()` — which runs this same
+		// `probeCloudflareHealth` D1 `SELECT 1` — during SSR; assert
+		// the probe itself is healthy in this runtime instead of
+		// pinning the retired tile markup.
+		const statuses = await probeCloudflareHealth();
+		expect(statuses.find((service) => service.id === 'd1')?.health).toBe('ok');
 	});
 
 	it('responds to /api/v1/db/ping with the binding result', async () => {

@@ -4,6 +4,7 @@ import { css, cx } from '../../styled-system/css';
 import { ABOUT_DATA } from '../about/profile/data.ts';
 import { ABOUT_LINKS } from '../about/profile/links.ts';
 import { ScrollRegion } from '../editorial/blocks/table.tsx';
+import { PetCompanion, petSafeAreaStyle } from '../editorial/mascot';
 import { PUBLIC_NAV_ITEMS } from '../editorial/menu/PublicNav.tsx';
 import { ROUTE_LABELS } from '../editorial/menu/route-labels.ts';
 import { SkipLink } from '../editorial/primitives/blocks/SkipLink.tsx';
@@ -1387,7 +1388,10 @@ function HomeRoute() {
 	const [introComplete, setIntroComplete] = useState(false);
 	const { works } = data;
 	return (
-		<>
+		// Issue #767 — the fixed companion occupies the bottom-right
+		// corner; the page reserves that corridor so its text never
+		// scrolls underneath. See `src/editorial/mascot/behavior/safe-area.ts`.
+		<div className={petSafeAreaStyle}>
 			<SkipLink />
 			<main
 				id="main"
@@ -1438,6 +1442,7 @@ function HomeRoute() {
 				<ReactionsWidget data={data.reactions} />
 				<HomeFooter />
 			</main>
-		</>
+			<PetCompanion />
+		</div>
 	);
 }

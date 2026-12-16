@@ -93,6 +93,19 @@ export default defineConfig({
 					'60%': { scale: '1.01' },
 					'100%': { scale: '1' },
 				},
+				counterBuild: {
+					'0%': { clipPath: 'inset(100% 0 0)', opacity: '0.25' },
+					'45%': { clipPath: 'inset(45% 0 0)', opacity: '0.6' },
+					'100%': { clipPath: 'inset(0)', opacity: '1' },
+				},
+				counterFill: {
+					'0%': { clipPath: 'inset(0 100% 0 0)', opacity: '0.5' },
+					'100%': { clipPath: 'inset(0)', opacity: '1' },
+				},
+				counterPulse: {
+					'0%, 100%': { opacity: '1', transform: 'scale(1)' },
+					'50%': { opacity: '0.45', transform: 'scale(0.75)' },
+				},
 				counterDigitRoll: {
 					'0%': { transform: 'translateY(60%)', opacity: '0' },
 					'60%': { opacity: '1' },

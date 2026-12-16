@@ -53,3 +53,41 @@ lockfile は `animejs@5.0.1` 追加を含む（919 resolved versions）。
   Phase B / post-deploy smoke が検証する）。
 - 本記録は freeze run `49687991476` の成果物に対する Phase A。
   release PR merge 後の main push run に対する Phase B は別記録。
+
+## Phase B — tag target d8f3fc525 (v0.23.0)
+
+release PR #1476 は owner により merge され（merge commit
+`d8f3fc5258f80f9598d61e03f50a7ca46b79650b`）、tag `v0.23.0` と
+GitHub Release が発行された。tag target commit 自身の `main` push
+run [49692520848](https://github.com/rebuildup/my-web-2026/actions/runs/49692520848)
+（conclusion **success**）の成果物に対して Phase B を実行した。
+
+```bash
+gh run download 49692520848 \
+  -n artifact-attestation-d8f3fc5258f80f9598d61e03f50a7ca46b79650b \
+  -D .tmp/phase-b/attestation
+gh run download 49692520848 \
+  -n cf-build-output-d8f3fc5258f80f9598d61e03f50a7ca46b79650b \
+  -D .tmp/phase-b/build-output
+git checkout --detach d8f3fc5258f80f9598d61e03f50a7ca46b79650b
+pnpm run artifact:attestation:check -- \
+  --manifest=.tmp/phase-b/attestation/0.23.0/artifact-attestation.json \
+  --artifact-dir=.tmp/phase-b/build-output \
+  --release-tag=v0.23.0
+pnpm run artifact:bytes:check -- \
+  --artifact-dir=.tmp/phase-b/build-output \
+  --manifest=.tmp/phase-b/attestation/0.23.0/artifact-attestation.json
+```
+
+| check | verdict |
+| --- | --- |
+| `artifact:attestation:check --release-tag=v0.23.0` | **PASS** — release tag `v0.23.0` → `d8f3fc525…`、version `0.23.0` 一致、source tree clean、661 file records |
+| `artifact:bytes:check` | **PASS** — BYTES match: 661 file(s), 49,390,437 byte(s), aggregate `sha256:5c30ff3ba7ce001a03a6a12cf2dd00410d8c8376c12ccba776b4f9db27def0eb`; SECRETS clean: 219 file(s) scanned, 442 skipped |
+
+merge commit の Build Output は candidate `40cd60da` のものと
+**byte 同一**（同一 aggregate digest）— release PR merge は
+candidate head をそのまま取り込んだため shipped bytes に差分はない。
+
+post-merge 確認: `https://rebuildup.dev/` は新版 Home を配信中
+（h1 accessible name 「時間を溶かしています🫠」、labelled sections
+`works-heading` / `github-heading` を SSR HTML で確認、HTTP 200）。

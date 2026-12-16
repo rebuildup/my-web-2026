@@ -446,6 +446,12 @@ function DigitSlot({
 				key={`${mode}-${run}`}
 				src={DIGIT_URLS[char]}
 				alt=""
+				// The digit bitmaps animate under the same `counter-roll`
+				// hook the parent strip declares; naming it here keeps the
+				// reduced-motion pairing (hook + preference read +
+				// stylesheet selector) attached to the region that emits
+				// the `counterBuild` / `counterFill` declarations.
+				data-motion={COUNTER_ROLL_MOTION}
 				// Issue #397 — the digit bitmaps are decorative: the
 				// strip's parent carries `role="img"` and the
 				// `aria-label` with the real number, so each frozen

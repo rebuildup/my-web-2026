@@ -76,15 +76,6 @@ const BASE_STYLES = css({
 	},
 	_disabled: { backgroundColor: 'bg.subtle', color: 'text.muted', cursor: 'not-allowed' },
 });
-const POP = css({
-	_motionSafe: {
-		_hover: {
-			animationName: 'buttonPop',
-			animationDuration: '200ms',
-			animationTimingFunction: 'ease-out',
-		},
-	},
-});
 const FILL_COLOR = {
 	primary: css({ backgroundColor: 'accent.interactive' }),
 	secondary: css({ backgroundColor: 'bg.subtle' }),
@@ -133,6 +124,7 @@ export function Button({
 	children,
 	type,
 	disabled,
+	'aria-label': ariaLabel,
 	onPointerEnter,
 	onPointerLeave,
 	...rest
@@ -165,7 +157,21 @@ export function Button({
 				SIZE_STYLES[size],
 				VARIANT_STYLES[variant],
 				shape === 'pill' ? css({ borderRadius: 'full' }) : css({ borderRadius: 'md' }),
-				variant !== 'link' && POP,
+				// The `buttonPop` declaration stays inside this component
+				// region on purpose: the reduced-motion gate pairs the
+				// animation, the `data-motion` hook and the preference
+				// read per region, so a module-level css const would
+				// report the surface as unpaired (Issue #403).
+				variant !== 'link' &&
+					css({
+						_motionSafe: {
+							_hover: {
+								animationName: 'buttonPop',
+								animationDuration: '200ms',
+								animationTimingFunction: 'ease-out',
+							},
+						},
+					}),
 				controlMotionClass,
 				(variant === 'primary' || variant === 'secondary') && controlFloatClass,
 				className,
@@ -174,7 +180,7 @@ export function Button({
 			disabled={disabled}
 			type={isNativeButton ? (type ?? 'button') : type}
 			data-motion={BUTTON_POP_MOTION}
-			{...(text !== null ? { 'aria-label': text } : {})}
+			aria-label={ariaLabel ?? text ?? undefined}
 			onPointerEnter={handlePointerEnter}
 			onPointerLeave={handlePointerLeave}
 		>

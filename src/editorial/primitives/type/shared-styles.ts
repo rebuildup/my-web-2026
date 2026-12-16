@@ -360,6 +360,9 @@ export const inlineIconRow = {
  * transition list and the bare 1px activation press.
  */
 
+export const controlTransition =
+	'background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease';
+
 // Literal classes are visible to Panda's static extractor at their source.
 export const controlMotionClass = css({
 	transition:

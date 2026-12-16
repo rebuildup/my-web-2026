@@ -14,19 +14,18 @@ import type { BilingualText } from '../../privacy/data-lifecycle.ts';
  * reads `PUBLIC_COMPACT_DATA_NOTICE` from `src/privacy/data-lifecycle.ts`
  * — the obligation that owns the published wording. This component
  * only decides the shape: one muted line at the foot of the page,
- * ending in a link to the full notice on the home page.
+ * ending in a link to the full notice on the privacy page.
  *
  * Why a pointer and not the registry
  * ----------------------------------
  * `PrivacyNotice` renders the whole `<details>` registry and belongs
- * to the home footer only. Duplicating it on five more pages would
+ * to the privacy page. Duplicating it on five more pages would
  * repeat ~6 definition rows of retention prose in every document;
  * dropping it entirely is what Issue #370 reports — a visitor who
  * records a reaction on `/about` gets the `mw_actor_id` cookie and a
  * D1 row with no on-page explanation. The one-line pointer keeps the
  * claim next to the surface that causes it and sends the reader to
- * the single full notice (`/#data-notice`, the `id` on the home
- * footer's `<details>`).
+ * the single full notice (`/privacy#data-notice`).
  *
  * Fail-closed
  * -----------
@@ -64,7 +63,7 @@ export function PrivacyNoticeCompact({
 			{statement.ja}
 			<span lang="en"> {statement.en}</span>
 			{' — '}
-			<a href="/#data-notice" className={css(linkAccent)}>
+			<a href="/privacy#data-notice" className={css(linkAccent)}>
 				{linkLabel.ja}
 				<span lang="en"> {linkLabel.en}</span>
 			</a>

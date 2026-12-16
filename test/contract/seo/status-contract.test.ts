@@ -118,6 +118,7 @@ describe('public documents answer 200 and stay indexable (#419)', () => {
 	it('public-home', async () => expectCase('public-home', '/'));
 	it('public-about', async () => expectCase('public-about', '/about'));
 	it('public-contact', async () => expectCase('public-contact', '/contact'));
+	it('public-privacy', async () => expectCase('public-privacy', '/privacy'));
 	it('public-portfolio-index', async () => expectCase('public-portfolio-index', '/portfolio'));
 	it('public-tools-index', async () => expectCase('public-tools-index', '/tools'));
 	it('public-design-system', async () => expectCase('public-design-system', '/design-system'));

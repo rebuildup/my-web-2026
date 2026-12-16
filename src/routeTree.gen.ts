@@ -19,6 +19,7 @@ import { Route as DesignSystemRouteImport } from './routes/design-system'
 import { Route as KeyboardRouteImport } from './routes/keyboard'
 import { Route as LinksRouteImport } from './routes/links'
 import { Route as NowRouteImport } from './routes/now'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as StackRouteImport } from './routes/stack'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminEmojiCatalogRouteImport } from './routes/admin.emoji-catalog'
@@ -81,6 +82,11 @@ const LinksRoute = LinksRouteImport.update({
 const NowRoute = NowRouteImport.update({
   id: '/now',
   path: '/now',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StackRoute = StackRouteImport.update({
@@ -160,6 +166,7 @@ export interface FileRoutesByFullPath {
   '/keyboard': typeof KeyboardRoute
   '/links': typeof LinksRoute
   '/now': typeof NowRoute
+  '/privacy': typeof PrivacyRoute
   '/stack': typeof StackRoute
   '/admin/emoji-catalog': typeof AdminEmojiCatalogRoute
   '/admin/images': typeof AdminImagesRoute
@@ -184,6 +191,7 @@ export interface FileRoutesByTo {
   '/keyboard': typeof KeyboardRoute
   '/links': typeof LinksRoute
   '/now': typeof NowRoute
+  '/privacy': typeof PrivacyRoute
   '/stack': typeof StackRoute
   '/admin/emoji-catalog': typeof AdminEmojiCatalogRoute
   '/admin/images': typeof AdminImagesRoute
@@ -210,6 +218,7 @@ export interface FileRoutesById {
   '/keyboard': typeof KeyboardRoute
   '/links': typeof LinksRoute
   '/now': typeof NowRoute
+  '/privacy': typeof PrivacyRoute
   '/stack': typeof StackRoute
   '/admin/emoji-catalog': typeof AdminEmojiCatalogRoute
   '/admin/images': typeof AdminImagesRoute
@@ -237,6 +246,7 @@ export interface FileRouteTypes {
     | '/keyboard'
     | '/links'
     | '/now'
+    | '/privacy'
     | '/stack'
     | '/admin/emoji-catalog'
     | '/admin/images'
@@ -261,6 +271,7 @@ export interface FileRouteTypes {
     | '/keyboard'
     | '/links'
     | '/now'
+    | '/privacy'
     | '/stack'
     | '/admin/emoji-catalog'
     | '/admin/images'
@@ -286,6 +297,7 @@ export interface FileRouteTypes {
     | '/keyboard'
     | '/links'
     | '/now'
+    | '/privacy'
     | '/stack'
     | '/admin/emoji-catalog'
     | '/admin/images'
@@ -312,6 +324,7 @@ export interface RootRouteChildren {
   KeyboardRoute: typeof KeyboardRoute
   LinksRoute: typeof LinksRoute
   NowRoute: typeof NowRoute
+  PrivacyRoute: typeof PrivacyRoute
   StackRoute: typeof StackRoute
   PortfolioSlugRoute: typeof PortfolioSlugRoute
   ProjectsDotfilesRoute: typeof ProjectsDotfilesRoute
@@ -390,6 +403,13 @@ declare module '@tanstack/react-router' {
       path: '/now'
       fullPath: '/now'
       preLoaderRoute: typeof NowRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/stack': {
@@ -519,6 +539,7 @@ const rootRouteChildren: RootRouteChildren = {
   KeyboardRoute: KeyboardRoute,
   LinksRoute: LinksRoute,
   NowRoute: NowRoute,
+  PrivacyRoute: PrivacyRoute,
   StackRoute: StackRoute,
   PortfolioSlugRoute: PortfolioSlugRoute,
   ProjectsDotfilesRoute: ProjectsDotfilesRoute,

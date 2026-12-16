@@ -8,7 +8,7 @@ import type { BilingualText, PublicDataLifecycleEntry } from '../../privacy/data
  * `src/privacy/data-lifecycle.ts` is the registry: it also holds
  * `pending` entries (documented, published nowhere) and per-entry
  * `evidence` / `publication.note` provenance. `PrivacyNotice` renders
- * inside the home composer, so a plain import would bundle the whole
+ * on the privacy page, so a plain import would bundle the whole
  * registry — pending claims included — into the client JavaScript.
  * This server function is the boundary: the client receives only the
  * projected published entries, and the registry stays out of the

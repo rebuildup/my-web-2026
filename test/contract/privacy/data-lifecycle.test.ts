@@ -135,8 +135,8 @@ beforeAll(async () => {
 });
 
 describe('the served document publishes the registry and claims nothing more', () => {
-	it('GET / carries every approved entry and the deletion-window statement', async () => {
-		const res = await SELF.fetch('https://example.com/');
+	it('GET /privacy carries every approved entry and the deletion-window statement', async () => {
+		const res = await SELF.fetch('https://example.com/privacy');
 		expect(res.status).toBe(200);
 		const html = await res.text();
 		for (const entry of getPublishedDataLifecycle()) {
@@ -176,18 +176,18 @@ describe('the served document publishes the registry and claims nothing more', (
 	}, 30_000);
 
 	it('no public page carries a refused claim', async () => {
-		// The notice itself is rendered by the home footer, but a
+		// The notice itself is rendered by the privacy page, but a
 		// refused claim is a claim wherever it appears: the other
 		// public pages carry their own copy, and a wording change
 		// there would fail no test unless it is scanned too.
-		for (const path of ['/', '/about', '/contact']) {
+		for (const path of ['/', '/privacy', '/about', '/contact']) {
 			const html = await (await SELF.fetch(`https://example.com${path}`)).text();
 			expect(findUnsupportedClaims(html), path).toEqual([]);
 		}
 	}, 60_000);
 
 	it('the served document scopes the analytics claim to the strip the code performs', async () => {
-		const html = await (await SELF.fetch('https://example.com/')).text();
+		const html = await (await SELF.fetch('https://example.com/privacy')).text();
 		// The scoped sentence is in the document…
 		expect(html).toContain('アプリ内の画面遷移');
 		expect(html).toContain('最初の読み込み');
@@ -201,7 +201,7 @@ describe('the served document publishes the registry and claims nothing more', (
 		// code from GA4's own automatic collection, so the two public
 		// surfaces (this notice and the consent banner) do not
 		// contradict each other.
-		const html = await (await SELF.fetch('https://example.com/')).text();
+		const html = await (await SELF.fetch('https://example.com/privacy')).text();
 		expect(html).toContain('送信者:');
 		expect(html).toContain('このプラットフォームのコード');
 		expect(html).toContain('GA4 自身の自動収集');
@@ -213,7 +213,7 @@ describe('the served document publishes the registry and claims nothing more', (
 		// `/admin/invitations/accept?token=…` prints the probed email
 		// address, so "never reaches a public surface" would be a
 		// false claim about the stored address.
-		const html = await (await SELF.fetch('https://example.com/')).text();
+		const html = await (await SELF.fetch('https://example.com/privacy')).text();
 		expect(html).toContain('/admin/invitations/accept');
 		expect(html).not.toContain('認証境界の内側なので公開面には現れません');
 		expect(html).not.toContain(
@@ -230,17 +230,22 @@ describe('the served document publishes the registry and claims nothing more', (
 	it('every reaction surface serves the compact pointer to the full notice (Issue #370)', async () => {
 		// The widget can issue `mw_actor_id` and write a `reactions`
 		// row on each of these pages, so each one carries the one-line
-		// disclosure and a link to the `/#data-notice` anchor the home
-		// footer publishes.
+		// disclosure and a link to the dedicated privacy notice.
 		for (const path of ['/about', '/contact', '/portfolio', '/projects/dotfiles', '/tools']) {
 			const html = await (await SELF.fetch(`https://example.com${path}`)).text();
 			expect(html, path).toContain('data-privacy-notice="compact"');
-			expect(html, path).toContain('href="/#data-notice"');
+			expect(html, path).toContain('href="/privacy#data-notice"');
 			expect(html, path).toContain(PUBLIC_COMPACT_DATA_NOTICE.statement.ja);
 			expect(findUnsupportedClaims(html), path).toEqual([]);
 		}
 		const home = await (await SELF.fetch('https://example.com/')).text();
 		expect(home).toContain('id="data-notice"');
+		expect(home).toContain('href="/privacy#data-notice"');
+		expect(home).not.toContain('data-lifecycle-id=');
+		const privacy = await (await SELF.fetch('https://example.com/privacy')).text();
+		expect(privacy).toContain('id="data-notice"');
+		expect(privacy).toMatch(/<details[^>]*open/);
+		expect(privacy).toContain('data-lifecycle-id=');
 	}, 60_000);
 });
 

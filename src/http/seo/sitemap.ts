@@ -198,6 +198,12 @@ export interface SitemapExclusion {
  */
 export const SITEMAP_EXCLUSIONS: readonly SitemapExclusion[] = [
 	{
+		route: '/privacy',
+		kind: 'route',
+		reason:
+			'Public data lifecycle notice linked from the footer; not a public navigation destination.',
+	},
+	{
 		route: '/admin',
 		kind: 'prefix',
 		reason:

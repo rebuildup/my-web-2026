@@ -34,8 +34,6 @@ import {
 	usePrefersReducedMotion,
 } from '../editorial/reduced-motion';
 import { CounterTile } from '../home/access/tiles';
-import { getPrivacyNoticeData } from '../home/privacy/load';
-import { PrivacyNotice } from '../home/privacy/notice';
 import { ProfileIcon } from '../home/profile-icon.tsx';
 import { getDiscordPresence } from '../home/public';
 import {
@@ -84,7 +82,6 @@ export const Route = createFileRoute('/')({
 			works,
 			githubActivity,
 			discordPresence,
-			privacyNotice,
 		] = await Promise.all([
 			getHomeSystemStatus(),
 			getHomeReactions({ data: { target: HOME_REACTIONS_TARGET } }),
@@ -105,10 +102,6 @@ export const Route = createFileRoute('/')({
 			// row is missing/stale/invalid. No runtime fetch to
 			// Discord from the Worker.
 			getDiscordPresence(),
-			// Issue #1009 — the published lifecycle wording, projected
-			// server-side so the registry (pending entries, evidence
-			// pointers) never enters the client bundle.
-			getPrivacyNoticeData(),
 		]);
 		return {
 			services: SYSTEM_SERVICES,
@@ -132,7 +125,6 @@ export const Route = createFileRoute('/')({
 			// Issue #320 — Discord presence card from the D1 snapshot.
 			// Optional: degrades to unavailable when missing/stale.
 			discordPresence,
-			privacyNotice,
 		};
 	},
 	/**
@@ -742,7 +734,7 @@ function HomeHero({
 }
 
 function HomeFooter() {
-	const { counter, privacyNotice } = Route.useLoaderData();
+	const { counter } = Route.useLoaderData();
 	const linkLabel = (href: string) =>
 		PUBLIC_NAV_ITEMS.find((item) => item.to === href)?.labelJa ?? ROUTE_LABELS[href].label;
 	const pageButton = (href: string, label: string) => (
@@ -877,11 +869,9 @@ function HomeFooter() {
 					</div>
 				))}
 			</nav>
-			{privacyNotice ? (
-				<div className={css({ gridColumn: '1 / -1' })}>
-					<PrivacyNotice {...privacyNotice} />
-				</div>
-			) : null}
+			<a id="data-notice" href="/privacy#data-notice" className={css({ gridColumn: '1 / -1' })}>
+				データと保持期間 / <span lang="en">Data and retention</span>
+			</a>
 		</footer>
 	);
 }

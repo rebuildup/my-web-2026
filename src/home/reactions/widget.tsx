@@ -930,6 +930,7 @@ export function ReactionsWidget({ data }: ReactionsWidgetProps) {
 						})}`}
 					>
 						<span
+							role="img"
 							// biome-ignore lint/a11y/noNoninteractiveTabindex: a tooltip trigger must be focusable so keyboard users can reveal the description on focus (WCAG 2.2 SC 1.4.13, APG tooltip pattern).
 							tabIndex={0}
 							aria-label="リアクションの記録について"

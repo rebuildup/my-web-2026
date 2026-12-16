@@ -15,7 +15,7 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -32,6 +32,7 @@ import {
 	REVIEW_STATES,
 	RULES,
 	SCOPE_DECISIONS,
+	SCOPE_DECISION_DOC,
 	SCOPE_DISPOSITIONS,
 	SCOPE_FIXTURE_ROOT,
 	WCAG_22_A_AA_UNIVERSE,
@@ -1008,6 +1009,10 @@ test('the disposition counts are the ones the release assessment states', () => 
 
 test('the documentation states the scope decisions the gate holds', () => {
 	assert.deepEqual(auditScopeDecisions({ repoRoot: REPO_ROOT }), []);
+	const documentation = readFileSync(resolve(REPO_ROOT, SCOPE_DECISION_DOC), 'utf8');
+	assert.match(documentation, /\| `not-applicable` \| \*\*12\*\*/);
+	assert.match(documentation, /\| `applicable-unverified` \| \*\*13\*\*/);
+	assert.match(documentation, /表の外側の 25 基準のうち 13 基準は `applicable-unverified`/);
 });
 
 test('a scope decision the documentation does not state is reported', () => {

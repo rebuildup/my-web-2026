@@ -77,6 +77,7 @@ const FIXTURE_ROUTES = [
 	['/stack', './routes/profiles'],
 	['/activity', './routes/activity'],
 	['/now', './routes/now'],
+	['/privacy', './routes/privacy'],
 	['/admin', './routes/admin'],
 	['/admin/', './routes/admin.index'],
 	['/admin/login', './routes/admin.login'],
@@ -134,6 +135,7 @@ function routeFileSources(routes = FIXTURE_ROUTES) {
 				'/projects/dotfiles',
 				'/tools',
 				'/now',
+				'/privacy',
 			].includes(path)
 		) {
 			source += `const links = [{ rel: 'canonical', href: '${ORIGIN}${path}' }];\n`;

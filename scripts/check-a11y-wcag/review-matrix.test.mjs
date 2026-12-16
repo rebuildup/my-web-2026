@@ -999,8 +999,8 @@ test('the disposition counts are the ones the release assessment states', () => 
 			SCOPE_DECISIONS.filter((decision) => decision.disposition === id).length,
 		]),
 	);
-	assert.equal(counts['not-applicable'], 13);
-	assert.equal(counts['applicable-unverified'], 12);
+	assert.equal(counts['not-applicable'], 12);
+	assert.equal(counts['applicable-unverified'], 13);
 	assert.equal(counts['applicable-and-verified'], 0);
 	const evidence = collectEvidence({ today: TODAY, repoRoot: REPO_ROOT });
 	assert.deepEqual(evidence.dispositionCounts, counts);
@@ -1195,8 +1195,8 @@ test('the report separates the ledger structure from the audited quality', () =>
 	assert.match(report, /this is NOT a WCAG 2\.2 AA audit/);
 	assert.match(report, /the outstanding manual items are outstanding/);
 	assert.match(report, /Issue #718/);
-	assert.match(report, /not-applicable: 13/);
-	assert.match(report, /applicable-unverified: 12/);
+	assert.match(report, /not-applicable: 12/);
+	assert.match(report, /applicable-unverified: 13/);
 	assert.match(report, /applicable-and-verified: 0/);
 });
 

@@ -540,6 +540,15 @@
 	],
 	"sectionAllowlist": [
 		{
+			"path": "src/home/reactions/widget.tsx",
+			"clauses": ["C-1", "C-3"],
+			"reason": "justified: reaction picker is a self-contained overlay widget with its own surface contract, not page composition",
+			"signatures": {
+				"backgroundColor: bg.canvas": 1,
+				"surface + block padding/min-height outside PageSection": 3
+			}
+		},
+		{
 			"path": "src/admin/composer.tsx",
 			"clauses": ["C-1"],
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
@@ -623,15 +632,6 @@
 			"signatures": {
 				"paddingBlock on surface object": 1,
 				"surface + block padding/min-height outside PageSection": 1
-			}
-		},
-		{
-			"path": "src/home/reactions/widget.tsx",
-			"clauses": ["C-1", "C-3"],
-			"reason": "justified: reaction picker is a self-contained overlay widget with its own surface contract, not page composition",
-			"signatures": {
-				"backgroundColor: bg.canvas": 3,
-				"surface + block padding/min-height outside PageSection": 4
 			}
 		},
 		{
@@ -897,20 +897,6 @@
 				"<a> borderWidth": 1,
 				"<a> paddingBlock": 1,
 				"<a> paddingInline": 1
-			}
-		},
-		{
-			"path": "src/home/reactions/widget.tsx",
-			"clauses": ["C-6"],
-			"reason": "justified: reaction picker is a self-contained overlay widget with its own surface contract, not page composition",
-			"signatures": {
-				"<button> backgroundColor": 2,
-				"<button> borderColor": 4,
-				"<button> borderRadius": 2,
-				"<button> borderStyle": 2,
-				"<button> borderWidth": 2,
-				"<button> height": 2,
-				"<button> paddingInline": 2
 			}
 		},
 		{

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { css } from '../../../styled-system/css';
+import { liveIndicator } from '../../editorial/primitives/controls/compact-surfaces';
 import {
 	eyebrowMonoSm,
 	eyebrowMonoXsLoose,
@@ -394,11 +395,7 @@ function LiveDot({ reducedMotion }: { reducedMotion: boolean }) {
 			aria-hidden="true"
 			data-motion={COUNTER_LIVE_MOTION}
 			className={css({
-				display: 'inline-block',
-				width: '2',
-				height: '2',
-				borderRadius: 'full',
-				backgroundColor: 'bg.accent',
+				...liveIndicator,
 				...(reducedMotion
 					? {}
 					: {

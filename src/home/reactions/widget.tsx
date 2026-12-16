@@ -1,6 +1,7 @@
 import type { EmojiClickData, EmojiStyle, Theme } from 'emoji-picker-react';
 import { Suspense, lazy, useEffect, useId, useRef, useState } from 'react';
 import { css } from '../../../styled-system/css';
+import { privacyTooltip } from '../../editorial/primitives/controls/compact-surfaces';
 import { useControlHoverMotion } from '../../editorial/primitives/controls/control-hover';
 import { MaterialSymbol } from '../../editorial/primitives/media/Symbol';
 import {
@@ -885,6 +886,7 @@ export function ReactionsWidget({ data }: ReactionsWidgetProps) {
 						</span>
 					) : (
 						visibleAggregates.map((chip) => (
+							// The collection is capped by MAX_RECORDED_CHIPS above (limit 8).
 							<ReactionChip
 								key={`${chip.kind}:${chip.value}`}
 								chip={chip}
@@ -948,32 +950,7 @@ export function ReactionsWidget({ data }: ReactionsWidgetProps) {
 						>
 							<MaterialSymbol d={INFO_GLYPH_PATH} size={14} />
 						</span>
-						<span
-							id={privacyNoteId}
-							className={css({
-								position: 'absolute',
-								bottom: '100%',
-								left: '50%',
-								transform: 'translateX(-50%)',
-								marginBlockEnd: '1.5',
-								width: 'max-content',
-								maxWidth: { base: 'min(100%, 16rem)', md: '64' },
-								paddingBlock: '2',
-								paddingInline: '3',
-								borderRadius: 'sm',
-								background: 'bg.accent',
-								color: 'text.inverse',
-								fontSize: 'xs',
-								lineHeight: 'normal',
-								textAlign: 'center',
-								whiteSpace: 'normal',
-								opacity: '0',
-								pointerEvents: 'none',
-								transition: 'opacity 150ms',
-								_groupHover: { opacity: '1' },
-								_groupFocusWithin: { opacity: '1' },
-							})}
-						>
+						<span id={privacyNoteId} className={css(privacyTooltip)}>
 							リアクションは訪問者識別子 Cookie
 							と一緒に記録されます。同じチップをもう一度押すと取り消せます。
 						</span>

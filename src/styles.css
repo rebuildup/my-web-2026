@@ -148,6 +148,11 @@
 }
 
 @layer base {
+	@media (any-pointer: fine) and (forced-colors: none) {
+		html {
+			cursor: url("/cursor.svg") 2 2, auto;
+		}
+	}
 	:where(h1, h2, h3) {
 		font-family: var(--fonts-heading);
 	}

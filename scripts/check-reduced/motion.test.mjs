@@ -78,6 +78,7 @@ test('parseReducedMotionBlocks finds the shipped blocks and keeps their line num
 		'ad-pulse',
 		'ad-reveal',
 		'button-pop',
+		'counter-live',
 		'counter-roll',
 		'current-location-change',
 		'engagement-step',
@@ -349,15 +350,27 @@ test('the shipped tree satisfies the reduced-motion contract', () => {
 
 test('the shipped motion surface is paired in both layers', () => {
 	const { surfaces } = collectEvidence();
-	const counter = surfaces.find((surface) => surface.file === 'src/home/access/tiles.tsx');
+	const counterSurfaces = surfaces.filter(
+		(surface) => surface.file === 'src/home/access/tiles.tsx',
+	);
+	const counter = counterSurfaces.find((surface) =>
+		surface.hooks.some((hook) => hook.name === 'counter-roll'),
+	);
 	assert.ok(counter, 'the counter roll-up must be reported in the inventory');
 	assert.equal(counter.kind, 'keyframe animation');
 	// The pairing is per component, and the digit strip is the
 	// component that emits the declarations.
-	assert.equal(counter.region, 'DigitStrip');
+	assert.equal(counter.region, 'DigitSlot');
 	assert.equal(counter.hooks[0].name, 'counter-roll');
 	assert.equal(counter.renderTimeOptOut, true);
 	assert.match(counter.stylesheetOptOut, new RegExp(`^${SHIPPED_STYLESHEET}:\\d+$`));
+	const liveDot = counterSurfaces.find((surface) =>
+		surface.hooks.some((hook) => hook.name === 'counter-live'),
+	);
+	assert.ok(liveDot, 'the counter live dot must be reported in the inventory');
+	assert.equal(liveDot.region, 'LiveDot');
+	assert.equal(liveDot.renderTimeOptOut, true);
+	assert.match(liveDot.stylesheetOptOut, new RegExp(`^${SHIPPED_STYLESHEET}:\\d+$`));
 });
 
 /** Rules the gate reports for a fixture file. */

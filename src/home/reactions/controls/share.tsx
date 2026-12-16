@@ -1,8 +1,11 @@
 import { type ReactNode, useEffect, useState } from 'react';
 import { css } from '../../../../styled-system/css';
+import {
+	SHARE_CONTROL_CHROME,
+	TOAST_STYLE,
+} from '../../../editorial/primitives/controls/compact-surfaces';
 import { useControlHoverMotion } from '../../../editorial/primitives/controls/control-hover';
 import { BrandGlyph, X_PATH } from '../../../editorial/primitives/media/BrandGlyph';
-import { controlTransition, focusRing } from '../../../editorial/primitives/type/shared-styles';
 import { usePrefersReducedMotion } from '../../../editorial/reduced-motion';
 import { ControlFillLayer, ControlFrameLayer } from './control-layers';
 
@@ -27,6 +30,8 @@ import { ControlFillLayer, ControlFrameLayer } from './control-layers';
  * the glyph itself is `aria-hidden`, the same contract
  * `MaterialSymbol` documents for decorative icons.
  */
+export { TOAST_STYLE };
+
 export function PageShareRow() {
 	const [target, setTarget] = useState<{ url: string; title: string } | null>(null);
 	const [copied, setCopied] = useState(false);
@@ -184,30 +189,6 @@ function ShareControl({ href, label, onClick, children }: ShareControlProps) {
  * NO transform; the sweep, the press, the ink change and the
  * slot's scale pop are the whole interaction.
  */
-const SHARE_CONTROL_CHROME = {
-	display: 'inline-flex',
-	alignItems: 'center',
-	justifyContent: 'center',
-	width: '8',
-	height: '8',
-	padding: '0',
-	borderRadius: 'full',
-	borderWidth: '0',
-	position: 'relative',
-	overflow: 'hidden',
-	backgroundColor: 'bg.surface',
-	color: 'text.muted',
-	cursor: 'pointer',
-	transition: controlTransition,
-	boxShadow: '0 1px 2px rgba(11, 16, 32, 0.05), 0 12px 32px rgba(11, 16, 32, 0.14)',
-	_active: { transform: 'translateY(1px)' },
-	_hover: {
-		boxShadow: '0 2px 4px rgba(11, 16, 32, 0.06), 0 20px 48px rgba(11, 16, 32, 0.18)',
-		color: 'text.default',
-	},
-	_motionReduce: { _hover: { backgroundColor: 'bg.subtle', color: 'text.default' } },
-	_focusVisible: focusRing,
-} as const;
 
 /**
  * A Material Symbols glyph (Apache-2.0) authored in the `0 -960 960
@@ -253,21 +234,3 @@ const CHECK_PATH = 'M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z';
 // and the mutation-failure alert share it; each appears and leaves
 // with its state; no animation, so the reduced-motion gate has
 // nothing to pair.
-export const TOAST_STYLE = {
-	position: 'absolute',
-	bottom: '-14px',
-	left: '50%',
-	transform: 'translateX(-50%)',
-	backgroundColor: 'bg.accent',
-	color: 'text.inverse',
-	borderRadius: 'full',
-	paddingBlock: '1',
-	paddingInline: '3',
-	margin: '0',
-	fontFamily: 'sans',
-	fontSize: 'sm',
-	lineHeight: '1.6',
-	whiteSpace: 'nowrap',
-	boxShadow: '0 2px 4px rgba(11, 16, 32, 0.06), 0 20px 48px rgba(11, 16, 32, 0.18)',
-	pointerEvents: 'none',
-} as const;

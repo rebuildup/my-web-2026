@@ -170,13 +170,13 @@ export function Button({
 				(variant === 'primary' || variant === 'secondary') && controlFloatClass,
 				className,
 			)}
+			{...rest}
 			disabled={disabled}
 			type={isNativeButton ? (type ?? 'button') : type}
 			data-motion={BUTTON_POP_MOTION}
-			aria-label={text ?? undefined}
+			{...(text !== null ? { 'aria-label': text } : {})}
 			onPointerEnter={handlePointerEnter}
 			onPointerLeave={handlePointerLeave}
-			{...rest}
 		>
 			{FILL_COLOR[variant] ? (
 				<span

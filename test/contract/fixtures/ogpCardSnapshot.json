@@ -76,12 +76,6 @@
 		"ogDescription": "公開している外部アカウントとサイト内ページの一覧。連絡先は /contact の verified channel を参照。",
 		"ogUrl": "https://rebuildup.dev/links"
 	},
-	"/now": {
-		"ogDescription": "続けているプロジェクトの全件一覧。開始日・最終更新・活動量を出所付きで掲載しています。",
-		"ogTitle": "現在地 / Where I am now — rebuildup.dev",
-		"ogType": "website",
-		"ogUrl": "https://rebuildup.dev/now"
-	},
 	"/commission": {
 		"ogType": "website",
 		"ogTitle": "制作依頼 / Commission — rebuildup.dev",
@@ -106,12 +100,6 @@
 		"ogDescription": "現在 re-verified されている contact channel だけを掲載しています。Channel は用途別に明示しています。",
 		"ogUrl": "https://rebuildup.dev/contact"
 	},
-	"/projects/dotfiles": {
-		"ogType": "website",
-		"ogTitle": "dotfiles — rebuildup.dev",
-		"ogDescription": "開発マシンのユーザー設定、エージェント共通設定の固定、Infisical を介した実行時 secret 注入を担う rebuildup/dotfiles の公開紹介。OS とパッケージの provisioning を担う pc-setup との境界も説明します。",
-		"ogUrl": "https://rebuildup.dev/projects/dotfiles"
-	},
 	"/tools": {
 		"ogType": "website",
 		"ogTitle": "Tools — my-web-2026",
@@ -121,5 +109,23 @@
 	},
 	"/tools/prototype": {
 		"ogUrl": "https://rebuildup.dev/tools/prototype"
+	},
+	"/projects/dotfiles": {
+		"ogType": "website",
+		"ogTitle": "dotfiles — rebuildup.dev",
+		"ogDescription": "開発マシンのユーザー設定、エージェント共通設定の固定、Infisical を介した実行時 secret 注入を担う rebuildup/dotfiles の公開紹介。OS とパッケージの provisioning を担う pc-setup との境界も説明します。",
+		"ogUrl": "https://rebuildup.dev/projects/dotfiles"
+	},
+	"/now": {
+		"ogType": "website",
+		"ogTitle": "現在地 / Where I am now — rebuildup.dev",
+		"ogDescription": "続けているプロジェクトの全件一覧。開始日・最終更新・活動量を出所付きで掲載しています。",
+		"ogUrl": "https://rebuildup.dev/now"
+	},
+	"/privacy": {
+		"ogType": "website",
+		"ogTitle": "Data and retention — rebuildup.dev",
+		"ogDescription": "Data and retention information for rebuildup.dev.",
+		"ogUrl": "https://rebuildup.dev/privacy"
 	}
 }

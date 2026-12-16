@@ -224,7 +224,10 @@ describe('the served document publishes the registry and claims nothing more', (
 	it('the reactions section points at the notice instead of claiming anonymity', async () => {
 		const html = await (await SELF.fetch('https://example.com/')).text();
 		expect(html).toContain('データと保持期間');
-		expect(html).toContain('mw_actor_id');
+		// Issue #1490 moved the long notice to the dedicated /privacy
+		// surface; the cookie name lives there now, not on Home.
+		const privacy = await (await SELF.fetch('https://example.com/privacy')).text();
+		expect(privacy).toContain('mw_actor_id');
 	}, 30_000);
 
 	it('every reaction surface serves the compact pointer to the full notice (Issue #370)', async () => {

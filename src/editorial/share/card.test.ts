@@ -86,6 +86,7 @@ describe('social card contract (contract.json)', () => {
 				'/links',
 				'/portfolio/',
 				'/portfolio/$slug',
+				'/privacy',
 				'/projects/dotfiles',
 				'/stack',
 				'/activity',

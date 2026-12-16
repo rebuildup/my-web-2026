@@ -377,7 +377,8 @@
  * into a `.styles.ts` module.
  */
 @media (prefers-reduced-motion: reduce) {
-	:where([data-motion="counter-roll"]) img {
+	:where([data-motion="counter-roll"]) img,
+	:where([data-motion="counter-live"]) {
 		animation: none !important;
 	}
 }

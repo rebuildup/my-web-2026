@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { css } from '../../../styled-system/css';
 import {
 	eyebrowMonoSm,
@@ -5,7 +6,11 @@ import {
 	noteMonoSm,
 	noteMonoXs,
 } from '../../editorial/primitives/type/shared-styles.ts';
-import { COUNTER_ROLL_MOTION, usePrefersReducedMotion } from '../../editorial/reduced-motion.ts';
+import {
+	COUNTER_LIVE_MOTION,
+	COUNTER_ROLL_MOTION,
+	usePrefersReducedMotion,
+} from '../../editorial/reduced-motion.ts';
 // Digit WebPs are pre-rasterised mono glyphs (see
 // `scripts/generate/counter-digits.mjs` and `src/home/digits/`).
 // The bake colour is `#0b1020` so the rasterised glyph matches
@@ -194,7 +199,10 @@ export function CounterTile({ data, locale, now, reducedMotion, compact }: Count
 					})}
 				>
 					{enabled ? (
-						<DigitStrip count={data.count} format={format} reducedMotion={reduceMotion} compact />
+						<>
+							<LiveDot reducedMotion={reduceMotion} />
+							<DigitStrip count={data.count} format={format} reducedMotion={reduceMotion} compact />
+						</>
 					) : (
 						<span
 							aria-label="counter disabled"
@@ -259,7 +267,10 @@ export function CounterTile({ data, locale, now, reducedMotion, compact }: Count
 				})}
 			>
 				{enabled ? (
-					<DigitStrip count={data.count} format={format} reducedMotion={reduceMotion} />
+					<>
+						<LiveDot reducedMotion={reduceMotion} />
+						<DigitStrip count={data.count} format={format} reducedMotion={reduceMotion} />
+					</>
 				) : (
 					<span
 						aria-label="counter disabled"
@@ -365,68 +376,139 @@ function DigitStrip({
 			})}
 		>
 			{[...digits].map((char, index) => (
-				<img
+				<DigitSlot
 					key={`${index}-${char}`}
-					src={DIGIT_URLS[char]}
-					alt=""
-					// Issue #397 — the digit bitmaps are decorative: the
-					// strip's parent carries `role="img"` and the
-					// `aria-label` with the real number, so each frozen
-					// bitmap adds no information of its own. The empty
-					// alt says "no description", and the `aria-hidden`
-					// says "and no semantics" — without the mark, the
-					// two are indistinguishable from an alt nobody
-					// wrote (SC 1.1.1 Non-text Content, level A).
-					aria-hidden="true"
-					// Issue #487 — see "Loading mode" in the module
-					// docstring. `loading` is stated explicitly rather
-					// than left to the UA default so the lazy contract
-					// is assertable from the rendered markup.
-					loading="lazy"
-					decoding="async"
-					draggable="false"
-					className={css({
-						display: 'inline-block',
-						// Literal pixel heights. We deliberately avoid the
-						// `4xl` / `6xl` tokens here because Panda's `height`
-						// reads from `sizes` (where `--sizes-6xl = 72rem`,
-						// i.e. ~1152 px) rather than `fontSizes` (where
-						// `--font-sizes-6xl = 3.75rem`, i.e. 60 px). The
-						// token names overlap but the resolutions differ.
-						height: compact ? { base: '24px', lg: '28px' } : { base: '48px', lg: '56px' },
-						width: 'auto',
-						verticalAlign: 'baseline',
-						// The whole "movement" contract, and the only place this
-						// component can animate. With motion reduced the spread
-						// contributes NOTHING, so the document carries no
-						// `animation-name` at all rather than an animation the
-						// stylesheet has to neutralise — the resting frame IS the
-						// reduced-motion frame.
-						//
-						// The declarations stay LITERAL here on purpose. Panda
-						// extracts the utility classes by reading this object at
-						// build time; moving them into a helper function emits
-						// classes that no stylesheet rule matches, and the roll-up
-						// silently stops animating (caught by the Issue #403 capture,
-						// which reads `getComputedStyle(...).animationName`).
-						//
-						// Per-digit stagger: each digit enters ~80ms after the
-						// previous one, the first at 0, so a 7-slot strip finishes
-						// inside ~560ms.
-						...(reducedMotion
-							? {}
-							: {
-									animationName: 'counterDigitRoll',
-									animationDuration: '320ms',
-									animationTimingFunction: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
-									animationFillMode: 'both',
-									animationDelay: `calc(var(--counter-stagger, 0ms) + ${index * 80}ms)`,
-								}),
-					})}
-					style={{ '--counter-stagger': '0ms' } as Record<string, string>}
+					char={char}
+					index={index}
+					compact={compact}
+					reducedMotion={reducedMotion}
 				/>
 			))}
 		</div>
+	);
+}
+
+function LiveDot({ reducedMotion }: { reducedMotion: boolean }) {
+	return (
+		<span
+			aria-hidden="true"
+			data-motion={COUNTER_LIVE_MOTION}
+			className={css({
+				display: 'inline-block',
+				width: '2',
+				height: '2',
+				borderRadius: 'full',
+				backgroundColor: 'bg.accent',
+				...(reducedMotion
+					? {}
+					: {
+							animationName: 'counterPulse',
+							animationDuration: '2400ms',
+							animationTimingFunction: 'ease-in-out',
+							animationIterationCount: 'infinite',
+						}),
+			})}
+		/>
+	);
+}
+
+function DigitSlot({
+	char,
+	index,
+	compact,
+	reducedMotion,
+}: { char: string; index: number; compact: boolean; reducedMotion: boolean }) {
+	const [effect, setEffect] = useState<{ mode: 'roll' | 'build' | 'fill'; run: number }>({
+		mode: 'roll',
+		run: 0,
+	});
+	const { mode, run } = effect;
+	const replay = (next: 'build' | 'fill') =>
+		setEffect((previous) => ({ mode: next, run: previous.run + 1 }));
+	return (
+		<span
+			data-digit={char}
+			data-counter-effect={mode}
+			onPointerEnter={
+				reducedMotion
+					? undefined
+					: (event) => {
+							if (event.pointerType !== 'touch') replay('fill');
+						}
+			}
+			onPointerDown={
+				reducedMotion
+					? undefined
+					: (event) => {
+							if (event.button === 0) replay('build');
+						}
+			}
+			className={css({ display: 'inline-flex', position: 'relative', overflow: 'hidden' })}
+		>
+			<img
+				key={`${mode}-${run}`}
+				src={DIGIT_URLS[char]}
+				alt=""
+				// Issue #397 — the digit bitmaps are decorative: the
+				// strip's parent carries `role="img"` and the
+				// `aria-label` with the real number, so each frozen
+				// bitmap adds no information of its own. The empty
+				// alt says "no description", and the `aria-hidden`
+				// says "and no semantics" — without the mark, the
+				// two are indistinguishable from an alt nobody
+				// wrote (SC 1.1.1 Non-text Content, level A).
+				aria-hidden="true"
+				// Issue #487 — see "Loading mode" in the module
+				// docstring. `loading` is stated explicitly rather
+				// than left to the UA default so the lazy contract
+				// is assertable from the rendered markup.
+				loading="lazy"
+				decoding="async"
+				draggable="false"
+				className={css({
+					display: 'inline-block',
+					// Literal pixel heights. We deliberately avoid the
+					// `4xl` / `6xl` tokens here because Panda's `height`
+					// reads from `sizes` (where `--sizes-6xl = 72rem`,
+					// i.e. ~1152 px) rather than `fontSizes` (where
+					// `--font-sizes-6xl = 3.75rem`, i.e. 60 px). The
+					// token names overlap but the resolutions differ.
+					height: compact ? { base: '24px', lg: '28px' } : { base: '48px', lg: '56px' },
+					width: 'auto',
+					verticalAlign: 'baseline',
+					// The whole "movement" contract, and the only place this
+					// component can animate. With motion reduced the spread
+					// contributes NOTHING, so the document carries no
+					// `animation-name` at all rather than an animation the
+					// stylesheet has to neutralise — the resting frame IS the
+					// reduced-motion frame.
+					//
+					// The declarations stay LITERAL here on purpose. Panda
+					// extracts the utility classes by reading this object at
+					// build time; moving them into a helper function emits
+					// classes that no stylesheet rule matches, and the roll-up
+					// silently stops animating (caught by the Issue #403 capture,
+					// which reads `getComputedStyle(...).animationName`).
+					//
+					// Per-digit stagger: each digit enters ~80ms after the
+					// previous one, the first at 0, so a 7-slot strip finishes
+					// inside ~560ms.
+					...(reducedMotion
+						? {}
+						: {
+								...(mode === 'build'
+									? { animationName: 'counterBuild', animationDuration: '840ms' }
+									: mode === 'fill'
+										? { animationName: 'counterFill', animationDuration: '600ms' }
+										: { animationName: 'counterDigitRoll', animationDuration: '320ms' }),
+								animationTimingFunction: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+								animationFillMode: 'both',
+								animationDelay: `calc(var(--counter-stagger, 0ms) + ${mode === 'roll' ? index * 80 : 0}ms)`,
+							}),
+				})}
+				style={{ '--counter-stagger': '0ms' } as Record<string, string>}
+			/>
+		</span>
 	);
 }
 

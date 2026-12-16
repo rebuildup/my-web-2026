@@ -87,6 +87,9 @@ export const REDUCED_MOTION_PROP = 'reducedMotion';
 /** The `data-motion` value the access counter's digit roll-up uses. */
 export const COUNTER_ROLL_MOTION = 'counter-roll';
 
+/** The decorative access counter live indicator. */
+export const COUNTER_LIVE_MOTION = 'counter-live';
+
 /**
  * The `data-motion` value the current-projects change marker uses
  * (Issue #316).

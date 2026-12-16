@@ -193,7 +193,7 @@ function toolCorsPreviewPlugin(): Plugin {
  * The switch is EXPLICIT and OPT-IN: `pnpm dev` never sets the
  * environment variable, so the default dev server keeps reading and
  * writing the local copies. `pnpm dev:production-data` sets it (see
- * `scripts/_run/dev.mjs`), and `cloudflare.config.ts` declares the
+ * `scripts/run/dev.mjs`), and `cloudflare.config.ts` declares the
  * matching binding from the SAME environment variable — so the
  * binding target and the write policy cannot drift apart.
  */

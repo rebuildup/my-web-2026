@@ -92,7 +92,7 @@ Resilience (Issue #1254):
   logs and exits 0. A lock whose pid is dead or older than 2h is
   reclaimed automatically.
 - **Transient retry** — the ingest PUT retries 429/5xx/network errors
-  up to 3 times with exponential backoff (`scripts/_sync/ops.mjs`).
+  up to 3 times with exponential backoff (`scripts/sync/operations/ops.mjs`).
   4xx rejections still fail fast.
 - **Sleep/wake** — launchd fires a missed `StartCalendarInterval` once
   on wake; the second daily slot covers a run that failed outright.

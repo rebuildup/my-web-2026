@@ -210,7 +210,7 @@ describe('Tool manifest — embed policy gate (Issue #465)', () => {
 		// with `/`, but the URL parser maps `\` to `/` for special
 		// schemes, so the browser loads `https://evil.example/...`. The
 		// gate must fail the commit rather than render a foreign frame.
-		for (const entry_html of [
+		for (const entryHtml of [
 			'/\\evil.example/app/index.html',
 			'/\\\\evil.example/app/index.html',
 			'/\t/evil.example/app/index.html',
@@ -220,11 +220,11 @@ describe('Tool manifest — embed policy gate (Issue #465)', () => {
 				violationCodes({
 					kind: 'same_origin_static',
 					artifact_path: '/tools/fixture/app',
-					entry_html,
+					entry_html: entryHtml,
 					iframe: okIframe,
 				}),
 				['embed.frame-src.cross-origin'],
-				entry_html,
+				entryHtml,
 			);
 		}
 	});

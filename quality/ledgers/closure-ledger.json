@@ -4383,6 +4383,429 @@
 			"action": "closed",
 			"note": "agent-recorded: ローカル全 E2E の 3 件の回帰を修正。owner 確認は未実施。",
 			"missing": []
+		},
+		{
+			"issue": 1338,
+			"title": "editorial: hero vocabulary の再設計 — PageHero 単一構文の解体と契約改訂",
+			"closedAt": "2026-12-12",
+			"window": "tracked",
+			"state": "explicitly-rejected-with-reason",
+			"closure": "supported",
+			"evidence": ["#1266", "#1471", "#1472", "docs/verification/design/1471-handoff.md"],
+			"decision": {
+				"kind": "recorded",
+				"reason": "2026-12-12 の第四波（波状アートディレクション）実行計画は、2026-12-15 に確定した Proposal K `FIELD NOTES` 単一編集ベースライン（#1266 / #1471）へ置き換えられた。波別プロトタイプ・ストーリーボード・モーションスタディ等の中間工程は新ベースラインでは要求されず、Issue 固有の成果物としては実施しない。後続のページ再構成は draft PR stack（#1472 / #1477 / #1478）で継続する。"
+			},
+			"recordedBy": "agent",
+			"ownerConfirmation": "unconfirmed",
+			"ownerReference": null,
+			"action": "kept-closed",
+			"note": "第四波プロセス Issue。2026-12-15 確定方針（Proposal K FIELD NOTES 単一ベースライン）により波実行計画は supersede された。実装は #1471 系 stack へ回収済みだが、本 Issue 固有の波成果物は新ベースラインで代替されない。",
+			"missing": "波固有の中間成果物（モーションスタディ・ストーリーボード・波別比較プロトタイプ・正本改訂文書）は個別には作成しない。ページ再構成の実効スコープは #1472 / #1477 / #1478 が担う。"
+		},
+		{
+			"issue": 1340,
+			"title": "第三波: ページ別ファーストビュー protagonist の適用（identity/process: about / now / stack / activity）",
+			"closedAt": "2026-12-12",
+			"window": "tracked",
+			"state": "explicitly-rejected-with-reason",
+			"closure": "supported",
+			"evidence": ["#1266", "#1471", "#1472", "docs/verification/design/1471-handoff.md"],
+			"decision": {
+				"kind": "recorded",
+				"reason": "2026-12-12 の第四波（波状アートディレクション）実行計画は、2026-12-15 に確定した Proposal K `FIELD NOTES` 単一編集ベースライン（#1266 / #1471）へ置き換えられた。波別プロトタイプ・ストーリーボード・モーションスタディ等の中間工程は新ベースラインでは要求されず、Issue 固有の成果物としては実施しない。後続のページ再構成は draft PR stack（#1472 / #1477 / #1478）で継続する。"
+			},
+			"recordedBy": "agent",
+			"ownerConfirmation": "unconfirmed",
+			"ownerReference": null,
+			"action": "kept-closed",
+			"note": "第四波プロセス Issue。2026-12-15 確定方針（Proposal K FIELD NOTES 単一ベースライン）により波実行計画は supersede された。実装は #1471 系 stack へ回収済みだが、本 Issue 固有の波成果物は新ベースラインで代替されない。",
+			"missing": "波固有の中間成果物（モーションスタディ・ストーリーボード・波別比較プロトタイプ・正本改訂文書）は個別には作成しない。ページ再構成の実効スコープは #1472 / #1477 / #1478 が担う。"
+		},
+		{
+			"issue": 1341,
+			"title": "第三波: ページ別ファーストビュー protagonist の適用（tools / keyboard / secondary pages）",
+			"closedAt": "2026-12-12",
+			"window": "tracked",
+			"state": "explicitly-rejected-with-reason",
+			"closure": "supported",
+			"evidence": ["#1266", "#1471", "#1472", "docs/verification/design/1471-handoff.md"],
+			"decision": {
+				"kind": "recorded",
+				"reason": "2026-12-12 の第四波（波状アートディレクション）実行計画は、2026-12-15 に確定した Proposal K `FIELD NOTES` 単一編集ベースライン（#1266 / #1471）へ置き換えられた。波別プロトタイプ・ストーリーボード・モーションスタディ等の中間工程は新ベースラインでは要求されず、Issue 固有の成果物としては実施しない。後続のページ再構成は draft PR stack（#1472 / #1477 / #1478）で継続する。"
+			},
+			"recordedBy": "agent",
+			"ownerConfirmation": "unconfirmed",
+			"ownerReference": null,
+			"action": "kept-closed",
+			"note": "第四波プロセス Issue。2026-12-15 確定方針（Proposal K FIELD NOTES 単一ベースライン）により波実行計画は supersede された。実装は #1471 系 stack へ回収済みだが、本 Issue 固有の波成果物は新ベースラインで代替されない。",
+			"missing": "波固有の中間成果物（モーションスタディ・ストーリーボード・波別比較プロトタイプ・正本改訂文書）は個別には作成しない。ページ再構成の実効スコープは #1472 / #1477 / #1478 が担う。"
+		},
+		{
+			"issue": 1353,
+			"title": "第四波: アートディレクション再構築 — 素材棚卸し・ブランドモチーフ・ビジュアルコンセプト正本",
+			"closedAt": "2026-12-12",
+			"window": "tracked",
+			"state": "explicitly-rejected-with-reason",
+			"closure": "supported",
+			"evidence": ["#1266", "#1471", "#1472", "docs/verification/design/1471-handoff.md"],
+			"decision": {
+				"kind": "recorded",
+				"reason": "2026-12-12 の第四波（波状アートディレクション）実行計画は、2026-12-15 に確定した Proposal K `FIELD NOTES` 単一編集ベースライン（#1266 / #1471）へ置き換えられた。波別プロトタイプ・ストーリーボード・モーションスタディ等の中間工程は新ベースラインでは要求されず、Issue 固有の成果物としては実施しない。後続のページ再構成は draft PR stack（#1472 / #1477 / #1478）で継続する。"
+			},
+			"recordedBy": "agent",
+			"ownerConfirmation": "unconfirmed",
+			"ownerReference": null,
+			"action": "kept-closed",
+			"note": "第四波プロセス Issue。2026-12-15 確定方針（Proposal K FIELD NOTES 単一ベースライン）により波実行計画は supersede された。実装は #1471 系 stack へ回収済みだが、本 Issue 固有の波成果物は新ベースラインで代替されない。",
+			"missing": "波固有の中間成果物（モーションスタディ・ストーリーボード・波別比較プロトタイプ・正本改訂文書）は個別には作成しない。ページ再構成の実効スコープは #1472 / #1477 / #1478 が担う。"
+		},
+		{
+			"issue": 1354,
+			"title": "第四波: モーション・インタラクション基盤の調査と設計",
+			"closedAt": "2026-12-12",
+			"window": "tracked",
+			"state": "explicitly-rejected-with-reason",
+			"closure": "supported",
+			"evidence": ["#1266", "#1471", "#1472", "docs/verification/design/1471-handoff.md"],
+			"decision": {
+				"kind": "recorded",
+				"reason": "2026-12-12 の第四波（波状アートディレクション）実行計画は、2026-12-15 に確定した Proposal K `FIELD NOTES` 単一編集ベースライン（#1266 / #1471）へ置き換えられた。波別プロトタイプ・ストーリーボード・モーションスタディ等の中間工程は新ベースラインでは要求されず、Issue 固有の成果物としては実施しない。後続のページ再構成は draft PR stack（#1472 / #1477 / #1478）で継続する。"
+			},
+			"recordedBy": "agent",
+			"ownerConfirmation": "unconfirmed",
+			"ownerReference": null,
+			"action": "kept-closed",
+			"note": "第四波プロセス Issue。2026-12-15 確定方針（Proposal K FIELD NOTES 単一ベースライン）により波実行計画は supersede された。実装は #1471 系 stack へ回収済みだが、本 Issue 固有の波成果物は新ベースラインで代替されない。",
+			"missing": "波固有の中間成果物（モーションスタディ・ストーリーボード・波別比較プロトタイプ・正本改訂文書）は個別には作成しない。ページ再構成の実効スコープは #1472 / #1477 / #1478 が担う。"
+		},
+		{
+			"issue": 1355,
+			"title": "第四波: 代表画面プロトタイプ → 全ページ展開（動画/GIF 証跡）",
+			"closedAt": "2026-12-12",
+			"window": "tracked",
+			"state": "explicitly-rejected-with-reason",
+			"closure": "supported",
+			"evidence": ["#1266", "#1471", "#1472", "docs/verification/design/1471-handoff.md"],
+			"decision": {
+				"kind": "recorded",
+				"reason": "2026-12-12 の第四波（波状アートディレクション）実行計画は、2026-12-15 に確定した Proposal K `FIELD NOTES` 単一編集ベースライン（#1266 / #1471）へ置き換えられた。波別プロトタイプ・ストーリーボード・モーションスタディ等の中間工程は新ベースラインでは要求されず、Issue 固有の成果物としては実施しない。後続のページ再構成は draft PR stack（#1472 / #1477 / #1478）で継続する。"
+			},
+			"recordedBy": "agent",
+			"ownerConfirmation": "unconfirmed",
+			"ownerReference": null,
+			"action": "kept-closed",
+			"note": "第四波プロセス Issue。2026-12-15 確定方針（Proposal K FIELD NOTES 単一ベースライン）により波実行計画は supersede された。実装は #1471 系 stack へ回収済みだが、本 Issue 固有の波成果物は新ベースラインで代替されない。",
+			"missing": "波固有の中間成果物（モーションスタディ・ストーリーボード・波別比較プロトタイプ・正本改訂文書）は個別には作成しない。ページ再構成の実効スコープは #1472 / #1477 / #1478 が担う。"
+		},
+		{
+			"issue": 1363,
+			"title": "第四波正本改訂: art-direction-2026.md の過度な制約解除と表現探索プロトコル",
+			"closedAt": "2026-12-12",
+			"window": "tracked",
+			"state": "explicitly-rejected-with-reason",
+			"closure": "supported",
+			"evidence": ["#1266", "#1471", "#1472", "docs/verification/design/1471-handoff.md"],
+			"decision": {
+				"kind": "recorded",
+				"reason": "2026-12-12 の第四波（波状アートディレクション）実行計画は、2026-12-15 に確定した Proposal K `FIELD NOTES` 単一編集ベースライン（#1266 / #1471）へ置き換えられた。波別プロトタイプ・ストーリーボード・モーションスタディ等の中間工程は新ベースラインでは要求されず、Issue 固有の成果物としては実施しない。後続のページ再構成は draft PR stack（#1472 / #1477 / #1478）で継続する。"
+			},
+			"recordedBy": "agent",
+			"ownerConfirmation": "unconfirmed",
+			"ownerReference": null,
+			"action": "kept-closed",
+			"note": "第四波プロセス Issue。2026-12-15 確定方針（Proposal K FIELD NOTES 単一ベースライン）により波実行計画は supersede された。実装は #1471 系 stack へ回収済みだが、本 Issue 固有の波成果物は新ベースラインで代替されない。",
+			"missing": "波固有の中間成果物（モーションスタディ・ストーリーボード・波別比較プロトタイプ・正本改訂文書）は個別には作成しない。ページ再構成の実効スコープは #1472 / #1477 / #1478 が担う。"
+		},
+		{
+			"issue": 1364,
+			"title": "第四波: Home/Portfolio の複数表現案プロトタイプ比較（実データ・動画証跡）",
+			"closedAt": "2026-12-12",
+			"window": "tracked",
+			"state": "explicitly-rejected-with-reason",
+			"closure": "supported",
+			"evidence": ["#1266", "#1471", "#1472", "docs/verification/design/1471-handoff.md"],
+			"decision": {
+				"kind": "recorded",
+				"reason": "2026-12-12 の第四波（波状アートディレクション）実行計画は、2026-12-15 に確定した Proposal K `FIELD NOTES` 単一編集ベースライン（#1266 / #1471）へ置き換えられた。波別プロトタイプ・ストーリーボード・モーションスタディ等の中間工程は新ベースラインでは要求されず、Issue 固有の成果物としては実施しない。後続のページ再構成は draft PR stack（#1472 / #1477 / #1478）で継続する。"
+			},
+			"recordedBy": "agent",
+			"ownerConfirmation": "unconfirmed",
+			"ownerReference": null,
+			"action": "kept-closed",
+			"note": "第四波プロセス Issue。2026-12-15 確定方針（Proposal K FIELD NOTES 単一ベースライン）により波実行計画は supersede された。実装は #1471 系 stack へ回収済みだが、本 Issue 固有の波成果物は新ベースラインで代替されない。",
+			"missing": "波固有の中間成果物（モーションスタディ・ストーリーボード・波別比較プロトタイプ・正本改訂文書）は個別には作成しない。ページ再構成の実効スコープは #1472 / #1477 / #1478 が担う。"
+		},
+		{
+			"issue": 1373,
+			"title": "第四波: Web実装に先立つビジュアル制作工程 — キービジュアル/スタイルフレーム/ストーリーボード",
+			"closedAt": "2026-12-12",
+			"window": "tracked",
+			"state": "explicitly-rejected-with-reason",
+			"closure": "supported",
+			"evidence": ["#1266", "#1471", "#1472", "docs/verification/design/1471-handoff.md"],
+			"decision": {
+				"kind": "recorded",
+				"reason": "2026-12-12 の第四波（波状アートディレクション）実行計画は、2026-12-15 に確定した Proposal K `FIELD NOTES` 単一編集ベースライン（#1266 / #1471）へ置き換えられた。波別プロトタイプ・ストーリーボード・モーションスタディ等の中間工程は新ベースラインでは要求されず、Issue 固有の成果物としては実施しない。後続のページ再構成は draft PR stack（#1472 / #1477 / #1478）で継続する。"
+			},
+			"recordedBy": "agent",
+			"ownerConfirmation": "unconfirmed",
+			"ownerReference": null,
+			"action": "kept-closed",
+			"note": "第四波プロセス Issue。2026-12-15 確定方針（Proposal K FIELD NOTES 単一ベースライン）により波実行計画は supersede された。実装は #1471 系 stack へ回収済みだが、本 Issue 固有の波成果物は新ベースラインで代替されない。",
+			"missing": "波固有の中間成果物（モーションスタディ・ストーリーボード・波別比較プロトタイプ・正本改訂文書）は個別には作成しない。ページ再構成の実効スコープは #1472 / #1477 / #1478 が担う。"
+		},
+		{
+			"issue": 1374,
+			"title": "第四波: #1372 プロトタイプの実装欠陥4件の修正",
+			"closedAt": "2026-12-12",
+			"window": "tracked",
+			"state": "explicitly-rejected-with-reason",
+			"closure": "supported",
+			"evidence": ["#1266", "#1471", "#1472", "docs/verification/design/1471-handoff.md"],
+			"decision": {
+				"kind": "recorded",
+				"reason": "2026-12-12 の第四波（波状アートディレクション）実行計画は、2026-12-15 に確定した Proposal K `FIELD NOTES` 単一編集ベースライン（#1266 / #1471）へ置き換えられた。波別プロトタイプ・ストーリーボード・モーションスタディ等の中間工程は新ベースラインでは要求されず、Issue 固有の成果物としては実施しない。後続のページ再構成は draft PR stack（#1472 / #1477 / #1478）で継続する。"
+			},
+			"recordedBy": "agent",
+			"ownerConfirmation": "unconfirmed",
+			"ownerReference": null,
+			"action": "kept-closed",
+			"note": "第四波プロセス Issue。2026-12-15 確定方針（Proposal K FIELD NOTES 単一ベースライン）により波実行計画は supersede された。実装は #1471 系 stack へ回収済みだが、本 Issue 固有の波成果物は新ベースラインで代替されない。",
+			"missing": "波固有の中間成果物（モーションスタディ・ストーリーボード・波別比較プロトタイプ・正本改訂文書）は個別には作成しない。ページ再構成の実効スコープは #1472 / #1477 / #1478 が担う。"
+		},
+		{
+			"issue": 1379,
+			"title": "第四波: ページ全空間の統合ビジュアル制作 — 構図・時間軸・モーションスタディ",
+			"closedAt": "2026-12-12",
+			"window": "tracked",
+			"state": "explicitly-rejected-with-reason",
+			"closure": "supported",
+			"evidence": ["#1266", "#1471", "#1472", "docs/verification/design/1471-handoff.md"],
+			"decision": {
+				"kind": "recorded",
+				"reason": "2026-12-12 の第四波（波状アートディレクション）実行計画は、2026-12-15 に確定した Proposal K `FIELD NOTES` 単一編集ベースライン（#1266 / #1471）へ置き換えられた。波別プロトタイプ・ストーリーボード・モーションスタディ等の中間工程は新ベースラインでは要求されず、Issue 固有の成果物としては実施しない。後続のページ再構成は draft PR stack（#1472 / #1477 / #1478）で継続する。"
+			},
+			"recordedBy": "agent",
+			"ownerConfirmation": "unconfirmed",
+			"ownerReference": null,
+			"action": "kept-closed",
+			"note": "第四波プロセス Issue。2026-12-15 確定方針（Proposal K FIELD NOTES 単一ベースライン）により波実行計画は supersede された。実装は #1471 系 stack へ回収済みだが、本 Issue 固有の波成果物は新ベースラインで代替されない。",
+			"missing": "波固有の中間成果物（モーションスタディ・ストーリーボード・波別比較プロトタイプ・正本改訂文書）は個別には作成しない。ページ再構成の実効スコープは #1472 / #1477 / #1478 が担う。"
+		},
+		{
+			"issue": 1380,
+			"title": "第四波: #1377 欠陥修正の正本・ベースへの反映",
+			"closedAt": "2026-12-12",
+			"window": "tracked",
+			"state": "explicitly-rejected-with-reason",
+			"closure": "supported",
+			"evidence": ["#1266", "#1471", "#1472", "docs/verification/design/1471-handoff.md"],
+			"decision": {
+				"kind": "recorded",
+				"reason": "2026-12-12 の第四波（波状アートディレクション）実行計画は、2026-12-15 に確定した Proposal K `FIELD NOTES` 単一編集ベースライン（#1266 / #1471）へ置き換えられた。波別プロトタイプ・ストーリーボード・モーションスタディ等の中間工程は新ベースラインでは要求されず、Issue 固有の成果物としては実施しない。後続のページ再構成は draft PR stack（#1472 / #1477 / #1478）で継続する。"
+			},
+			"recordedBy": "agent",
+			"ownerConfirmation": "unconfirmed",
+			"ownerReference": null,
+			"action": "kept-closed",
+			"note": "第四波プロセス Issue。2026-12-15 確定方針（Proposal K FIELD NOTES 単一ベースライン）により波実行計画は supersede された。実装は #1471 系 stack へ回収済みだが、本 Issue 固有の波成果物は新ベースラインで代替されない。",
+			"missing": "波固有の中間成果物（モーションスタディ・ストーリーボード・波別比較プロトタイプ・正本改訂文書）は個別には作成しない。ページ再構成の実効スコープは #1472 / #1477 / #1478 が担う。"
+		},
+		{
+			"issue": 1384,
+			"title": "第四波実装: Poster Plate 基盤 + Field Ledger 要素の Home/Portfolio 動的ページ制作",
+			"closedAt": "2026-12-12",
+			"window": "tracked",
+			"state": "explicitly-rejected-with-reason",
+			"closure": "supported",
+			"evidence": ["#1266", "#1471", "#1472", "docs/verification/design/1471-handoff.md"],
+			"decision": {
+				"kind": "recorded",
+				"reason": "2026-12-12 の第四波（波状アートディレクション）実行計画は、2026-12-15 に確定した Proposal K `FIELD NOTES` 単一編集ベースライン（#1266 / #1471）へ置き換えられた。波別プロトタイプ・ストーリーボード・モーションスタディ等の中間工程は新ベースラインでは要求されず、Issue 固有の成果物としては実施しない。後続のページ再構成は draft PR stack（#1472 / #1477 / #1478）で継続する。"
+			},
+			"recordedBy": "agent",
+			"ownerConfirmation": "unconfirmed",
+			"ownerReference": null,
+			"action": "kept-closed",
+			"note": "第四波プロセス Issue。2026-12-15 確定方針（Proposal K FIELD NOTES 単一ベースライン）により波実行計画は supersede された。実装は #1471 系 stack へ回収済みだが、本 Issue 固有の波成果物は新ベースラインで代替されない。",
+			"missing": "波固有の中間成果物（モーションスタディ・ストーリーボード・波別比較プロトタイプ・正本改訂文書）は個別には作成しない。ページ再構成の実効スコープは #1472 / #1477 / #1478 が担う。"
+		},
+		{
+			"issue": 1386,
+			"title": "第四波実装やり直し: #1382 設計参照による Home/Portfolio ページ再構築",
+			"closedAt": "2026-12-12",
+			"window": "tracked",
+			"state": "explicitly-rejected-with-reason",
+			"closure": "supported",
+			"evidence": ["#1266", "#1471", "#1472", "docs/verification/design/1471-handoff.md"],
+			"decision": {
+				"kind": "recorded",
+				"reason": "2026-12-12 の第四波（波状アートディレクション）実行計画は、2026-12-15 に確定した Proposal K `FIELD NOTES` 単一編集ベースライン（#1266 / #1471）へ置き換えられた。波別プロトタイプ・ストーリーボード・モーションスタディ等の中間工程は新ベースラインでは要求されず、Issue 固有の成果物としては実施しない。後続のページ再構成は draft PR stack（#1472 / #1477 / #1478）で継続する。"
+			},
+			"recordedBy": "agent",
+			"ownerConfirmation": "unconfirmed",
+			"ownerReference": null,
+			"action": "kept-closed",
+			"note": "第四波プロセス Issue。2026-12-15 確定方針（Proposal K FIELD NOTES 単一ベースライン）により波実行計画は supersede された。実装は #1471 系 stack へ回収済みだが、本 Issue 固有の波成果物は新ベースラインで代替されない。",
+			"missing": "波固有の中間成果物（モーションスタディ・ストーリーボード・波別比較プロトタイプ・正本改訂文書）は個別には作成しない。ページ再構成の実効スコープは #1472 / #1477 / #1478 が担う。"
+		},
+		{
+			"issue": 1391,
+			"title": "第四波実装修正: #1388 の設計-実装乖離解消（computed style 照合・機械検出・再撮影条件）",
+			"closedAt": "2026-12-12",
+			"window": "tracked",
+			"state": "explicitly-rejected-with-reason",
+			"closure": "supported",
+			"evidence": ["#1266", "#1471", "#1472", "docs/verification/design/1471-handoff.md"],
+			"decision": {
+				"kind": "recorded",
+				"reason": "2026-12-12 の第四波（波状アートディレクション）実行計画は、2026-12-15 に確定した Proposal K `FIELD NOTES` 単一編集ベースライン（#1266 / #1471）へ置き換えられた。波別プロトタイプ・ストーリーボード・モーションスタディ等の中間工程は新ベースラインでは要求されず、Issue 固有の成果物としては実施しない。後続のページ再構成は draft PR stack（#1472 / #1477 / #1478）で継続する。"
+			},
+			"recordedBy": "agent",
+			"ownerConfirmation": "unconfirmed",
+			"ownerReference": null,
+			"action": "kept-closed",
+			"note": "第四波プロセス Issue。2026-12-15 確定方針（Proposal K FIELD NOTES 単一ベースライン）により波実行計画は supersede された。実装は #1471 系 stack へ回収済みだが、本 Issue 固有の波成果物は新ベースラインで代替されない。",
+			"missing": "波固有の中間成果物（モーションスタディ・ストーリーボード・波別比較プロトタイプ・正本改訂文書）は個別には作成しない。ページ再構成の実効スコープは #1472 / #1477 / #1478 が担う。"
+		},
+		{
+			"issue": 1294,
+			"title": "home 再構成: positioning → selected works → now → explore → status → contact",
+			"closedAt": "2026-12-12",
+			"window": "tracked",
+			"state": "partial",
+			"closure": "awaiting-owner",
+			"evidence": [
+				"#1266",
+				"#1472",
+				"#1477",
+				"#1478",
+				"docs/verification/1474-home-recovery.md",
+				"docs/verification/1475-guard-recovery.md"
+			],
+			"decision": null,
+			"recordedBy": "agent",
+			"ownerConfirmation": "unconfirmed",
+			"ownerReference": null,
+			"action": "kept-closed",
+			"note": "ページ/機能の再構成スコープは draft PR stack（#1472 FIELD NOTES 基盤・#1477 guard 回収・#1478 Home 再構成）へ回収済みだが、main 未統合・CI 修復中のため close 時点では未達。owner の merge 判断と検証完了待ち。",
+			"missing": "draft PR stack の main 統合・CI グリーン化・release-0-23-0 への取り込み。"
+		},
+		{
+			"issue": 1295,
+			"title": "portfolio index 再構成: selected band + facet sections + NO MEDIA 整理",
+			"closedAt": "2026-12-12",
+			"window": "tracked",
+			"state": "partial",
+			"closure": "awaiting-owner",
+			"evidence": [
+				"#1266",
+				"#1472",
+				"#1477",
+				"#1478",
+				"docs/verification/1474-home-recovery.md",
+				"docs/verification/1475-guard-recovery.md"
+			],
+			"decision": null,
+			"recordedBy": "agent",
+			"ownerConfirmation": "unconfirmed",
+			"ownerReference": null,
+			"action": "kept-closed",
+			"note": "ページ/機能の再構成スコープは draft PR stack（#1472 FIELD NOTES 基盤・#1477 guard 回収・#1478 Home 再構成）へ回収済みだが、main 未統合・CI 修復中のため close 時点では未達。owner の merge 判断と検証完了待ち。",
+			"missing": "draft PR stack の main 統合・CI グリーン化・release-0-23-0 への取り込み。"
+		},
+		{
+			"issue": 1316,
+			"title": "feat(now): /now を活動状況ページとして情報設計から再構成する",
+			"closedAt": "2026-12-12",
+			"window": "tracked",
+			"state": "partial",
+			"closure": "awaiting-owner",
+			"evidence": [
+				"#1266",
+				"#1472",
+				"#1477",
+				"#1478",
+				"docs/verification/1474-home-recovery.md",
+				"docs/verification/1475-guard-recovery.md"
+			],
+			"decision": null,
+			"recordedBy": "agent",
+			"ownerConfirmation": "unconfirmed",
+			"ownerReference": null,
+			"action": "kept-closed",
+			"note": "ページ/機能の再構成スコープは draft PR stack（#1472 FIELD NOTES 基盤・#1477 guard 回収・#1478 Home 再構成）へ回収済みだが、main 未統合・CI 修復中のため close 時点では未達。owner の merge 判断と検証完了待ち。",
+			"missing": "draft PR stack の main 統合・CI グリーン化・release-0-23-0 への取り込み。"
+		},
+		{
+			"issue": 1318,
+			"title": "feat(portfolio): index の全件一括描画をキュレーション層で再構成する",
+			"closedAt": "2026-12-12",
+			"window": "tracked",
+			"state": "partial",
+			"closure": "awaiting-owner",
+			"evidence": [
+				"#1266",
+				"#1472",
+				"#1477",
+				"#1478",
+				"docs/verification/1474-home-recovery.md",
+				"docs/verification/1475-guard-recovery.md"
+			],
+			"decision": null,
+			"recordedBy": "agent",
+			"ownerConfirmation": "unconfirmed",
+			"ownerReference": null,
+			"action": "kept-closed",
+			"note": "ページ/機能の再構成スコープは draft PR stack（#1472 FIELD NOTES 基盤・#1477 guard 回収・#1478 Home 再構成）へ回収済みだが、main 未統合・CI 修復中のため close 時点では未達。owner の merge 判断と検証完了待ち。",
+			"missing": "draft PR stack の main 統合・CI グリーン化・release-0-23-0 への取り込み。"
+		},
+		{
+			"issue": 1342,
+			"title": "dev: /tools/*/app/* が dev server で 404（tool iframe 空白の原因）",
+			"closedAt": "2026-12-12",
+			"window": "tracked",
+			"state": "partial",
+			"closure": "awaiting-owner",
+			"evidence": [
+				"#1266",
+				"#1472",
+				"#1477",
+				"#1478",
+				"docs/verification/1474-home-recovery.md",
+				"docs/verification/1475-guard-recovery.md"
+			],
+			"decision": null,
+			"recordedBy": "agent",
+			"ownerConfirmation": "unconfirmed",
+			"ownerReference": null,
+			"action": "kept-closed",
+			"note": "ページ/機能の再構成スコープは draft PR stack（#1472 FIELD NOTES 基盤・#1477 guard 回収・#1478 Home 再構成）へ回収済みだが、main 未統合・CI 修復中のため close 時点では未達。owner の merge 判断と検証完了待ち。",
+			"missing": "draft PR stack の main 統合・CI グリーン化・release-0-23-0 への取り込み。"
+		},
+		{
+			"issue": 1392,
+			"title": "第四波展開: 確立した表現体系による残ページ再設計",
+			"closedAt": "2026-12-12",
+			"window": "tracked",
+			"state": "partial",
+			"closure": "awaiting-owner",
+			"evidence": [
+				"#1266",
+				"#1472",
+				"#1477",
+				"#1478",
+				"docs/verification/1474-home-recovery.md",
+				"docs/verification/1475-guard-recovery.md"
+			],
+			"decision": null,
+			"recordedBy": "agent",
+			"ownerConfirmation": "unconfirmed",
+			"ownerReference": null,
+			"action": "kept-closed",
+			"note": "ページ/機能の再構成スコープは draft PR stack（#1472 FIELD NOTES 基盤・#1477 guard 回収・#1478 Home 再構成）へ回収済みだが、main 未統合・CI 修復中のため close 時点では未達。owner の merge 判断と検証完了待ち。",
+			"missing": "draft PR stack の main 統合・CI グリーン化・release-0-23-0 への取り込み。"
 		}
 	]
 }

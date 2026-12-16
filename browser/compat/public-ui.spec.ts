@@ -125,7 +125,7 @@ test.describe('basic operations', () => {
 		// rather than from the network, so assert the rendered contract,
 		// not the response.
 		await expect(page).toHaveURL(/\/$/);
-		await expect(page.locator('h1')).toHaveAccessibleName('my-web-2026');
+		await expect(page.locator('h1')).toHaveAccessibleName('時間を溶かしています🫠');
 		await expect(page.locator('main#main')).toBeVisible();
 	});
 

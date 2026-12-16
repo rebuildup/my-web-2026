@@ -210,7 +210,7 @@ import {
 	materialiseSecret,
 	resolveInfisicalAuth,
 	secretPresenceViaAuth,
-} from '../_infisical/auth.mjs';
+} from '../infisical/auth/strategy.mjs';
 
 const REPO_ROOT = resolve(HERE, '../..');
 const KEY_NAME_PREFIX = 'home-self-consumption-rotated-';

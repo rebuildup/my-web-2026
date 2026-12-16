@@ -159,6 +159,53 @@ export const ENGAGEMENT_STEP_MOTION = 'engagement-step';
 export const AD_PULSE_MOTION = 'ad-pulse';
 
 /**
+ * The `data-motion` value the home rebuild's hover pop uses. The pop
+ * is a one-shot scale bounce on controls that opt in (`buttonPop`
+ * keyframe in `panda.config.ts`); under reduced motion the element
+ * keeps its resting frame and the stylesheet backstop removes any
+ * animation that slipped through without a client preference read.
+ */
+export const BUTTON_POP_MOTION = 'button-pop';
+
+/**
+ * The `data-motion` value the rebuilt Home's hero intro reveal uses
+ * (Issue #1479, port of #1478): the `heroSettle` / `heroLetter` /
+ * `heroDetail` one-shot entrances and the staggered label delays.
+ * The resting document — headline, name, links — is identical in
+ * both modes; under reduced motion the declarations stay inside
+ * `_motionSafe` so no `animation-name` is emitted, and this hook
+ * names the stylesheet backstop for markup produced without a client
+ * preference read.
+ */
+export const HOME_HERO_MOTION = 'home-hero';
+
+/**
+ * The `data-motion` value the hero background waterfall's column
+ * drift uses (`heroFlow`, an infinite ambient loop behind the hero).
+ * The columns are `aria-hidden` decoration; under reduced motion the
+ * component emits no `animation-name` and the stylesheet selector is
+ * the backstop.
+ */
+export const HOME_HERO_FLOW_MOTION = 'home-hero-flow';
+
+/**
+ * The `data-motion` value the works gallery's entrance reveal uses
+ * (`heroDetail` on the section, its scroll track and the caption).
+ * The gallery's slides, thumbnails and caption text are the resting
+ * document; only the staggered reveal is decoration.
+ */
+export const HOME_REVEAL_MOTION = 'home-reveal';
+
+/**
+ * The `data-motion` value the work frame's hover colour sweep uses
+ * (`workColorSweep` on `[data-work-frame]::after`). The sweep is
+ * decoration on a hover state the frame's content already carries;
+ * under reduced motion no `animation-name` is emitted and this hook
+ * names the stylesheet backstop.
+ */
+export const HOME_WORK_SWEEP_MOTION = 'home-work-sweep';
+
+/**
  * Read the preference once, outside React.
  *
  * Returns `false` wherever the query cannot be asked — the Worker

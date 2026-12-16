@@ -89,10 +89,10 @@ function runInIsolatedRepo(
 	writeFileSync(join(scriptsDir, 'check-cf/secrets.mjs'), readFileSync(SCRIPT, 'utf8'));
 	// Issue #247: check-cf-secrets reads the Build Output binding
 	// contract, so the isolated repo needs the shared module too.
-	mkdirSync(join(scriptsDir, '_cf'), { recursive: true });
+	mkdirSync(join(scriptsDir, 'cf'), { recursive: true });
 	writeFileSync(
-		join(scriptsDir, '_cf/build-output.mjs'),
-		readFileSync(resolve(HERE, '../../../scripts/_cf/build-output.mjs'), 'utf8'),
+		join(scriptsDir, 'cf/build-output.mjs'),
+		readFileSync(resolve(HERE, '../../../scripts/cf/build-output.mjs'), 'utf8'),
 	);
 	// Issue #247: canonical identity and the runtime contract are
 	// imported modules, so the isolated repo needs them too. A missing

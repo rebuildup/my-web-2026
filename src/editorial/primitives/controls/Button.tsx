@@ -77,6 +77,10 @@ const BASE_STYLES = {
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLElement> {
 	variant?: ButtonVariant;
 	size?: ButtonSize;
+	/** `strong` keeps the identifying border; `subtle` drops it to a hairline. */
+	frame?: 'strong' | 'subtle';
+	/** Leading decorative icon rendered in a fixed-width slot. */
+	icon?: ReactNode;
 	/** Render as another element (e.g. `a` for a link-button). */
 	as?: ElementType;
 	/** Anchor target when `as="a"` — forwarded through `...rest`. */
@@ -91,6 +95,8 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLElement> {
 export function Button({
 	variant = 'primary',
 	size = 'md',
+	frame = 'strong',
+	icon,
 	as,
 	className,
 	children,
@@ -106,12 +112,32 @@ export function Button({
 					...BASE_STYLES,
 					...SIZE_STYLES[size],
 					...VARIANT_STYLES[variant],
+					...(variant === 'secondary'
+						? { borderColor: frame === 'subtle' ? 'border.subtle' : 'border.strong' }
+						: {}),
 				}),
 				className,
 			)}
 			type={isNativeButton ? (type ?? 'button') : type}
 			{...rest}
 		>
+			{icon ? (
+				<span
+					data-btn-icon=""
+					aria-hidden="true"
+					className={css({
+						display: 'inline-flex',
+						flexShrink: '0',
+						alignItems: 'center',
+						justifyContent: 'center',
+						width: '14px',
+						height: '14px',
+						'& svg': { width: '100%', height: '100%' },
+					})}
+				>
+					{icon}
+				</span>
+			) : null}
 			{children}
 		</Tag>
 	);

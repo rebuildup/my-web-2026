@@ -114,7 +114,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compareSecretViaAuth, resolveInfisicalAuth } from '../_infisical/auth.mjs';
+import { compareSecretViaAuth, resolveInfisicalAuth } from '../infisical/auth/strategy.mjs';
 import {
 	FRESH_SECRET_BYTES_DEFAULT,
 	SECRET_NAME_LEGACY,

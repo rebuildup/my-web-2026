@@ -19,7 +19,7 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { Readable, Writable } from 'node:stream';
 import { describe, it } from 'node:test';
-import { AUTH_MODE } from '../_infisical/auth.mjs';
+import { AUTH_MODE } from '../infisical/auth/strategy.mjs';
 import {
 	MODES,
 	SECRET_NAME_LEGACY,

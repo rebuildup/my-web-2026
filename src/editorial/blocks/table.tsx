@@ -1,4 +1,4 @@
-import { type ReactNode, useId } from 'react';
+import { type ReactNode, type Ref, useId } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import {
 	TABLE_CODE_CASES,
@@ -148,6 +148,8 @@ export interface ScrollRegionProps {
 	readonly children: ReactNode;
 	/** Surface-owned chrome (border, radius, padding); never the scroll. */
 	readonly className?: string;
+	/** The scroll box itself — a caller that drives `scrollTo` needs it. */
+	readonly ref?: Ref<HTMLDivElement>;
 }
 
 /**
@@ -160,11 +162,17 @@ export interface ScrollRegionProps {
  * `scripts/check-table/code-a11y.mjs` enforces: an `overflow-x: auto`
  * box that is not focusable cannot be scrolled with a keyboard, and a
  * box that is focusable but unnamed cannot be found by a screen
- * reader. A named `<section>` is exposed as a `region` landmark.
+ * reader. A named `role="region"` is exposed as a landmark — and it
+ * is a `div`, not a `section`, because the browser keyboard-walk
+ * contract (`browser/a11y/keyboard-navigation.spec.ts`) admits only
+ * the interactive tag list on a Tab stop, which `SECTION` is not.
  */
-export function ScrollRegion({ label, children, className }: ScrollRegionProps) {
+export function ScrollRegion({ label, children, className, ref }: ScrollRegionProps) {
 	return (
-		<section
+		<div
+			ref={ref}
+			// biome-ignore lint/a11y/useSemanticElements: `<section>` would be the semantic element, but the browser keyboard-walk contract (browser/a11y/keyboard-navigation.spec.ts) admits only its interactive tag list on a Tab stop, and SECTION is not on it — `role="region"` keeps the identical landmark on an allowed tag.
+			role="region"
 			// A scrollable box that cannot be focused cannot be scrolled
 			// with a keyboard (SC 2.1.1). Focus here means "arrow keys
 			// now move this region, not the page".
@@ -174,7 +182,7 @@ export function ScrollRegion({ label, children, className }: ScrollRegionProps) 
 			className={cx(css(SCROLL_STYLE), className)}
 		>
 			{children}
-		</section>
+		</div>
 	);
 }
 

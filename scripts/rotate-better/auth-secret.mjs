@@ -139,7 +139,7 @@ import {
 	materialiseSecret,
 	resolveInfisicalAuth,
 	summarizeSecretPairViaAuth,
-} from '../_infisical/auth.mjs';
+} from '../infisical/auth/strategy.mjs';
 import { bulkUpdateWorkerSecrets, listWorkerSecretNameList } from '../_worker/secrets.mjs';
 
 const require = createRequire(import.meta.url);

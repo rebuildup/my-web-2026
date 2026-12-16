@@ -29,7 +29,7 @@ import {
 	RUNTIME_SECRET_NAMES,
 	assertNoAuditOnlySecrets,
 	buildDeployArgv,
-} from '../_cf/build-output.mjs';
+} from './build-output.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 

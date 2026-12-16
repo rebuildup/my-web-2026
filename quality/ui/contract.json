@@ -305,6 +305,14 @@
 			"signatures": {
 				"backgroundColor: \"rgba(0, 0, 0, 0.45)\"": 1
 			}
+		},
+		{
+			"path": "src/routes/index.tsx",
+			"clauses": ["C-2"],
+			"reason": "justified: Discord presence 'Online' badge keeps the brand mark color #32b77b — a brand asset, not a semantic surface (Issue #1479 port of #1478)",
+			"signatures": {
+				"backgroundColor: \"#32b77b\"": 1
+			}
 		}
 	],
 	"gridAllowlist": [
@@ -516,6 +524,17 @@
 			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
 			"signatures": {
 				"gridTemplateColumns": 1
+			}
+		},
+		{
+			"path": "src/routes/index.tsx",
+			"clauses": ["C-4"],
+			"reason": "justified: page-composition file — the owner-edited Home hero/gallery/footer grids are bespoke composition pending the #1109 migration (Issue #1479 port of #1478)",
+			"signatures": {
+				"gridTemplateColumns": 6,
+				"gridTemplateRows": 1,
+				"gridAutoFlow": 1,
+				"gridAutoColumns": 1
 			}
 		}
 	],
@@ -816,6 +835,15 @@
 			"signatures": {
 				"surface + block padding/min-height outside PageSection": 1
 			}
+		},
+		{
+			"path": "src/routes/index.tsx",
+			"clauses": ["C-1", "C-3"],
+			"reason": "justified: page chrome — the Home masthead band and footer are section-scale surfaces owned by the ported owner-edited composition, pending the PageSection migration (Issue #1479 port of #1478)",
+			"signatures": {
+				"raw <section> element": 2,
+				"surface + block padding/min-height outside PageSection": 2
+			}
 		}
 	],
 	"controlAllowlist": [
@@ -988,6 +1016,16 @@
 				"<button> borderWidth": 1,
 				"<button> height": 1,
 				"<button> paddingInline": 1
+			}
+		},
+		{
+			"path": "src/routes/index.tsx",
+			"clauses": ["C-6"],
+			"reason": "justified: the work-filmstrip thumbnail is a media semantic control (scroll-snap frame selector), not a Button/TextLink (Issue #1479 port of #1478)",
+			"signatures": {
+				"<button> padding": 1,
+				"<button> borderRadius": 1,
+				"<button> backgroundColor": 1
 			}
 		}
 	],
@@ -1309,7 +1347,48 @@
 			"signatures": {
 				"unbounded .map(": 1
 			}
+		},
+		{
+			"path": "src/routes/index.tsx",
+			"clauses": ["C-8"],
+			"reason": "justified: Home sections render the owner's curated pins-first selection; the full work enumeration lives on /portfolio (ADR-0022 C-8, Issue #1479 port of #1478)",
+			"signatures": {
+				"unbounded .map(": 10
+			}
 		}
 	],
-	"duplicateAllowlist": []
+	"duplicateAllowlist": [
+		{
+			"files": [
+				"src/keyboard/components/KeyboardPage.tsx",
+				"src/portfolio/components/cards/Tile.tsx",
+				"src/routes/index.tsx"
+			],
+			"reason": "justified: shared flex/wrap chip-row layout literal across page files, pending extraction to a shared style (third file introduced by the Issue #1479 Home port)"
+		},
+		{
+			"files": [
+				"src/routes/activity/Timeline.tsx",
+				"src/routes/design-system/sections/widgets/InteractiveStates.tsx",
+				"src/routes/index.tsx"
+			],
+			"reason": "justified: shared flex/column meta-block layout literal across page files, pending extraction to a shared style (third file introduced by the Issue #1479 Home port)"
+		},
+		{
+			"files": [
+				"src/contact/page.tsx",
+				"src/home/access/tiles.tsx",
+				"src/routes/design-system/sections/layout/SurfaceTreatments.tsx"
+			],
+			"reason": "justified: shared flex/column min-width-0 stack literal across page files, pending extraction to a shared style (CounterTile compact variant added by the Issue #1479 port completes the third file)"
+		},
+		{
+			"files": [
+				"src/home/access/tiles.tsx",
+				"src/home/now/CurrentProjects.tsx",
+				"src/legal/AssetLicenseReview.tsx"
+			],
+			"reason": "justified: shared baseline meta-row layout literal across page files, pending extraction to a shared style (CounterTile compact variant added by the Issue #1479 port completes the third file)"
+		}
+	]
 }

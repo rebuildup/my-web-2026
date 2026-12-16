@@ -30,7 +30,7 @@ migrate = "pnpm run db:migrate:apply:local"
 # cwd, so it serves THAT checkout.
 #
 # infisical injects the dev-environment secrets that `pnpm dev`
-# (scripts/_run/dev.mjs) would otherwise wrap in; the port flags are passed
+# (scripts/run/dev.mjs) would otherwise wrap in; the port flags are passed
 # straight to vite so the hash_port allocation actually takes effect.
 [post-start]
 server = "wt step tether -- pnpm exec infisical run --env dev -- pnpm exec vite dev --port {{ branch | hash_port }} --strictPort"

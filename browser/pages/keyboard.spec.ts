@@ -96,12 +96,16 @@ test.describe('keyboard — /keyboard reference', () => {
 			document: document.documentElement.scrollWidth - document.documentElement.clientWidth,
 			diagram: (() => {
 				// The diagram's own scroll region is a labelled
-				// `<section aria-label="… のキー配置。横にスクロールできます。">`
-				// (`overflow-x: auto`), not a `role="group"` element — the
-				// old selector matched nothing, so this assertion read 0
-				// and could not distinguish "the diagram scrolls" from
-				// "the diagram is missing".
-				const region = document.querySelector('section[aria-label*="キー配置"]');
+				// `role="region"` element (`overflow-x: auto`), not a
+				// `role="group"` element — the old selector matched
+				// nothing, so this assertion read 0 and could not
+				// distinguish "the diagram scrolls" from "the diagram
+				// is missing". `ScrollRegion` renders `div[role=region]`
+				// (a `<section>` is not on the keyboard-walk contract's
+				// interactive tag list).
+				const region = document.querySelector(
+					'section[aria-label*="キー配置"], div[role="region"][aria-label*="キー配置"]',
+				);
 				return region ? region.scrollWidth - region.clientWidth : 0;
 			})(),
 		}));

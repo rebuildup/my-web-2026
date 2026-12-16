@@ -19,8 +19,7 @@ import {
 } from '../editorial/primitives/media/materialSymbolToolPaths.ts';
 import {
 	bodySansMd,
-	controlPress,
-	controlTransition,
+	controlMotionClass,
 	focusRing,
 	noteSansSm,
 	sizeTitle,
@@ -279,6 +278,8 @@ const heroGlyphs = heroPhrases.flatMap(({ text, start }) =>
 
 function MediaLink({
 	className,
+	onPointerEnter,
+	onPointerLeave,
 	pop = true,
 	...props
 }: ComponentPropsWithoutRef<'a'> & { pop?: boolean }) {
@@ -287,16 +288,20 @@ function MediaLink({
 		<a
 			{...props}
 			ref={hover.rootRef}
-			onPointerEnter={hover.onPointerEnter}
-			onPointerLeave={hover.onPointerLeave}
+			onPointerEnter={(event) => {
+				onPointerEnter?.(event);
+				if (event.pointerType !== 'touch') hover.onPointerEnter(event);
+			}}
+			onPointerLeave={(event) => {
+				onPointerLeave?.(event);
+				if (event.pointerType !== 'touch') hover.onPointerLeave(event);
+			}}
 			data-motion={BUTTON_POP_MOTION}
 			className={cx(
 				css({
 					position: 'relative',
 					color: 'text.default',
 					textDecoration: 'none',
-					transition: controlTransition,
-					_active: controlPress,
 					_focusVisible: focusRing,
 					_motionSafe: pop
 						? {
@@ -309,6 +314,7 @@ function MediaLink({
 						: undefined,
 					_motionReduce: { _hover: { opacity: 0.8 } },
 				}),
+				controlMotionClass,
 				className,
 			)}
 		/>
@@ -976,6 +982,7 @@ function WorkLink({ work, duplicate }: { work: HomeWork; duplicate: boolean }) {
 			data-motion-state={reduced ? 'reduced' : 'animated'}
 			className={cx(
 				workFrame,
+				controlMotionClass,
 				css({
 					display: 'grid',
 					alignContent: 'start',
@@ -1196,8 +1203,6 @@ function WorkThumbnail({
 					backgroundColor: 'transparent',
 					cursor: 'pointer',
 					opacity: 0.65,
-					transition: controlTransition,
-					_active: controlPress,
 					_focusVisible: focusRing,
 					_hover: {
 						opacity: 1,

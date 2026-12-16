@@ -81,6 +81,11 @@ function recordControl(record: Record<string, unknown>): void {
 	writeFileSync(join(CONTROL_DIR, `${record.id}.json`), `${JSON.stringify(record, null, 2)}\n`);
 }
 
+test.beforeAll(() => {
+	mkdirSync('.tmp', { recursive: true });
+	mkdirSync(SHOT_DIR, { recursive: true });
+});
+
 /** Capture options shared by every control so the rasters are comparable. */
 const CAPTURE = {
 	fullPage: false,
@@ -103,11 +108,58 @@ const CAPTURE = {
 const HIDE_CONSENT_CSS =
 	'[data-testid="analytics-consent"], [data-testid="analytics-consent-toggle"] { display: none !important; }';
 
+/**
+ * Settle the document before a raster is taken.
+ *
+ * The Home hero flow renders its cover strips as `loading="lazy"
+ * decoding="async"` images at `opacity: 0.14` across the whole first
+ * viewport. `waitUntil: 'load'` plus a fixed 300ms pause does NOT
+ * cover them: measured on this roster, ~15 of 74 images are still
+ * in flight at +300ms, and WHICH ones have decoded varies run to run
+ * — so two captures of an unchanged page diff wherever a strip
+ * happened to land mid-decode (CI run 49822802063, ratios
+ * 0.034–0.060 against `STABLE_MAX_RATIO` 0.002). `img.complete` is
+ * not enough either: it reports the FETCH, while `decoding="async"`
+ * leaves the raster decode to the compositor, so a capture can still
+ * land mid-decode (measured locally: ratios 0.31–0.53 with `complete`
+ * waited, 0.0000 across repeated runs once `decode()` is awaited).
+ * Promoting every image to eager, waiting for the fetches and
+ * webfonts, then awaiting `decode()` makes the raster a function of
+ * the page, not of scheduler timing. The wait is bounded: a hung
+ * asset fails the capture instead of silently returning a raster
+ * whose image state can change mid-test.
+ */
+async function settleCapture(page: Page): Promise<void> {
+	await page.evaluate(() => {
+		for (const image of document.images) {
+			if (image.loading === 'lazy') image.loading = 'eager';
+		}
+	});
+	await page.waitForFunction(
+		() =>
+			document.fonts.status === 'loaded' &&
+			Array.from(document.images).every((image) => image.complete),
+		undefined,
+		{ timeout: 15_000 },
+	);
+	// `decode()` resolves once the bitmap is rasterised; raced against
+	// a timer so a pathological asset cannot hang the evaluate call.
+	await page.evaluate(() =>
+		Promise.race([
+			Promise.all(
+				Array.from(document.images).map((image) => image.decode().catch(() => {})),
+			),
+			new Promise((resolve) => setTimeout(resolve, 10_000)),
+		]),
+	);
+	await page.waitForTimeout(100);
+}
+
 /** Navigate to the control surface and establish the shared capture state. */
 async function openControlSurface(page: Page): Promise<void> {
 	await page.goto(HOME.path, { waitUntil: 'load' });
 	await page.addStyleTag({ content: HIDE_CONSENT_CSS });
-	await page.waitForTimeout(300);
+	await settleCapture(page);
 }
 
 /**
@@ -141,7 +193,7 @@ test.describe('visual-diff controls', () => {
 
 		await page.reload({ waitUntil: 'load' });
 		await page.addStyleTag({ content: HIDE_CONSENT_CSS });
-		await page.waitForTimeout(300);
+		await settleCapture(page);
 		const current = await page.screenshot(CAPTURE);
 
 		const result = await comparePng(baseline, current);
@@ -219,12 +271,12 @@ test.describe('visual-diff controls', () => {
 	test('the two ends of the roster do not look the same', async ({ page }) => {
 		await openControlSurface(page);
 		await page.setViewportSize({ width: PHONE.width, height: PHONE.height });
-		await page.waitForTimeout(300);
+		await settleCapture(page);
 		const phone = await page.screenshot(CAPTURE);
 
 		writeFileSync(join(SHOT_DIR, 'control-phone-390.png'), phone);
 		await page.setViewportSize({ width: DESKTOP.width, height: DESKTOP.height });
-		await page.waitForTimeout(300);
+		await settleCapture(page);
 		// Cropped to the phone raster so both sides of the comparison
 		// are 390x844. The desktop layout centres a max-width column,
 		// so this crop is mostly gutter — which is exactly the

@@ -399,11 +399,11 @@ async function measure(
 	const audioSrcs = await embeddedMediaSrcs(page, 'audio');
 	const embeddedMediaCount = iframeSrcs.length + videoSrcs.length + audioSrcs.length;
 	const digitStrip = page.locator(`${COUNTER_TILE} [role="img"][data-motion="counter-draw"]`);
-	const digitStripName = await digitStrip.getAttribute('aria-label').catch(() => null);
 	const digitSvgCount = await page
 		.locator(`${COUNTER_TILE} svg[data-motion="counter-draw"]`)
-		.count()
-		.catch(() => 0);
+		.count();
+	const digitStripCount = await digitStrip.count();
+	const digitStripName = digitStripCount === 0 ? null : await digitStrip.getAttribute('aria-label');
 
 	const measurement: PageMeasurement = {
 		label,

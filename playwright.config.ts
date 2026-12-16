@@ -82,7 +82,11 @@ export default defineConfig({
 	expect: { timeout: 5_000 },
 	fullyParallel: true,
 	retries: process.env.CI ? 2 : 0,
-	workers: process.env.CI ? 2 : undefined,
+	// The local preview and browser specs share `.tmp/d1state`. A second
+	// Playwright worker can write it while `seo-status.spec.ts` seeds or
+	// cleans its rows, which returns SQLITE_BUSY from the local D1 driver.
+	// Keep local runs serial; remote smoke targets a separate database.
+	workers: process.env.CI ? (isLocalOrigin(BASE_URL) ? 1 : 2) : undefined,
 	reporter: process.env.CI ? [['github'], ['list']] : 'list',
 	use: {
 		baseURL: BASE_URL,

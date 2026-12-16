@@ -1,21 +1,34 @@
 import type { EmojiClickData, EmojiStyle, Theme } from 'emoji-picker-react';
-import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useId, useRef, useState } from 'react';
 import { css } from '../../../styled-system/css';
+import { useControlHoverMotion } from '../../editorial/primitives/controls/control-hover';
+import { MaterialSymbol } from '../../editorial/primitives/media/Symbol';
 import {
+	controlTransition,
 	focusRing,
 	noteMonoSm,
-	noteMonoSmFlush,
-	vStackGap6,
-} from '../../editorial/primitives/type/shared-styles.ts';
-import type { ReactionAggregate } from '../../http/reactions/schema.ts';
-import { classifySlugCandidate } from '../../i18n/text/slug-identity.ts';
-import { createAuditLogger } from '../../logging/logger.ts';
-import { EMOJI_SLUG_GRAMMAR } from '../../reactions/slug-regex.ts';
-import { resolveEmojiSlug } from './emoji-catalog.ts';
-import type { HomeReactionsData } from './load.ts';
-import { addHomeReaction, removeHomeReaction } from './load.ts';
+	noteSansSm,
+} from '../../editorial/primitives/type/shared-styles';
+import {
+	BUTTON_POP_MOTION,
+	PET_REACTION_MOTION,
+	usePrefersReducedMotion,
+} from '../../editorial/reduced-motion';
+import type { ReactionAggregate } from '../../http/reactions/schema';
+import { classifySlugCandidate } from '../../i18n/text/slug-identity';
+import { createAuditLogger } from '../../logging/logger';
+import { EMOJI_SLUG_GRAMMAR } from '../../reactions/slug-regex';
+import { ControlFillLayer, ControlFrameLayer } from './controls/control-layers';
+import { PageShareRow, TOAST_STYLE } from './controls/share';
+import { resolveEmojiSlug } from './emoji-catalog';
+import type { HomeReactionsData } from './load';
+import { addHomeReaction, removeHomeReaction } from './load';
 
 const MAX_RECORDED_CHIPS = 8;
+
+/** Material Symbols `info` glyph (Apache-2.0) — the privacy-note disclosure mark. */
+const INFO_GLYPH_PATH =
+	'M440-280h80v-240h-80v240Zm68.5-331.5Q520-623 520-640t-11.5-28.5Q497-680 480-680t-28.5 11.5Q440-657 440-640t11.5 28.5Q463-600 480-600t28.5-11.5ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z';
 
 /**
  * `emoji-picker-react` v4 exports `EmojiStyle` and `Theme` as **string
@@ -98,6 +111,79 @@ const widgetLogger = createAuditLogger('home.reactions');
  * a `console.error`, but the visitor's chip stays visible.
  */
 const EmojiPicker = lazy(() => import('emoji-picker-react'));
+
+/** Decorative leading glyph for the add-reaction control. */
+const PLUS_ICON = (
+	<svg
+		viewBox="0 0 16 16"
+		width={14}
+		height={14}
+		fill="none"
+		stroke="currentColor"
+		strokeWidth="2"
+		strokeLinecap="round"
+		aria-hidden="true"
+	>
+		<path d="M8 3v10M3 8h10" />
+	</svg>
+);
+
+const ADD_REACTION_LABEL = 'リアクションを追加';
+
+/**
+ * Chrome shared by every control in the reactions row — recorded
+ * chips AND the add button render this exact object so the row reads
+ * as one control family: `bg.surface` tiles, hairline frame,
+ * `controlFloat` shadow, the shared transition, the `buttonPop`
+ * hover pop and the reduced-motion fill fallback.
+ */
+const REACTION_CONTROL_CHROME = {
+	display: 'inline-flex',
+	alignItems: 'center',
+	gap: '2',
+	paddingInline: '3',
+	// Optical balance: a trailing glyph's right edge needs a touch
+	// more air than the leading glyph's left bearing gives.
+	paddingInlineEnd: '4',
+	height: '8',
+	// Discord-style rounded rectangle (~25% of the 32px height).
+	borderRadius: 'md',
+	// No layout border — the frame is an overlay so the fill sweep
+	// reaches the control's edge.
+	borderWidth: '0',
+	position: 'relative',
+	overflow: 'hidden',
+	// Same surface vocabulary as `secondary` Button — `bg.surface`
+	// resting, `bg.subtle` hover fill — but the frame stays a
+	// hairline: these are lighter-weight toggles than action buttons.
+	backgroundColor: 'bg.surface',
+	color: 'text.default',
+	fontFamily: 'sans',
+	fontSize: 'sm',
+	cursor: 'pointer',
+	transition: controlTransition,
+	boxShadow: '0 1px 2px rgba(11, 16, 32, 0.05), 0 12px 32px rgba(11, 16, 32, 0.14)',
+	_active: { transform: 'translateY(1px)' },
+	_hover: { boxShadow: '0 2px 4px rgba(11, 16, 32, 0.06), 0 20px 48px rgba(11, 16, 32, 0.18)' },
+	// NOTE: the `_motionSafe` `buttonPop` declaration is NOT in the
+	// shared chrome — it is inlined in each component's css() call so
+	// the reduced-motion gate pairs it with that component's own
+	// `usePrefersReducedMotion` read (a module-level const carrying
+	// `animationName` would itself be an unguarded motion region).
+	// Reduced motion keeps the plain hover fill below.
+	_motionReduce: { _hover: { backgroundColor: 'bg.subtle' } },
+	_focusVisible: focusRing,
+} as const;
+
+/** Clip band shared by reaction-control labels (~0.65em headroom each side). */
+const CONTROL_LABEL_CLIP = {
+	position: 'relative',
+	display: 'inline-flex',
+	alignItems: 'center',
+	height: '1.35em',
+	marginBlock: '-0.175em',
+	overflow: 'hidden',
+} as const;
 
 export interface ReactionsWidgetProps {
 	data: HomeReactionsData;
@@ -342,6 +428,189 @@ export function PickerModal({ open, onClose, onSelect }: PickerModalProps) {
  */
 type LocalReactionAggregate = ReactionAggregate & { codepoint?: string };
 
+interface ReactionChipProps {
+	chip: LocalReactionAggregate;
+	/** Resolved visible glyph (catalog emoji, picker codepoint, or `:slug:` fallback). */
+	glyph: string;
+	onToggle: () => void;
+}
+
+/**
+ * One recorded-reaction chip. A toggle, not a `Button` — its content
+ * is an emoji glyph plus a count, which the Button primitive's
+ * fixed-width icon slot and per-character label split cannot express
+ * — but it renders the same `[data-btn-*]` DOM contract and drives
+ * the same `useControlHoverMotion` choreography, so it gets the
+ * identical fill sweep, glyph wave, press and float shadow. Its
+ * frame is an inner overlay for the same reason `secondary`'s is:
+ * a layout border would leave a rim the sweep cannot reach.
+ */
+function ReactionChip({ chip, glyph, onToggle }: ReactionChipProps) {
+	// The preference read stays in this component — the reduced-motion
+	// gate pairs it with the `buttonPop` declaration emitted below.
+	const reducedMotion = usePrefersReducedMotion();
+	const hover = useControlHoverMotion(reducedMotion);
+	return (
+		<button
+			ref={hover.rootRef}
+			type="button"
+			onClick={onToggle}
+			title={`:${chip.value}:`}
+			data-motion={BUTTON_POP_MOTION}
+			onPointerEnter={hover.onPointerEnter}
+			onPointerLeave={hover.onPointerLeave}
+			className={css({
+				...REACTION_CONTROL_CHROME,
+				_motionSafe: {
+					_hover: {
+						animationName: 'buttonPop',
+						animationDuration: '200ms',
+						animationTimingFunction: 'ease-out',
+					},
+				},
+			})}
+		>
+			<ControlFillLayer />
+			<ControlFrameLayer />
+			<span
+				data-btn-icon
+				aria-hidden="true"
+				className={css({
+					position: 'relative',
+					display: 'inline-flex',
+					alignItems: 'center',
+					justifyContent: 'center',
+					transformOrigin: 'center',
+				})}
+			>
+				{glyph}
+			</span>
+			<span className={css(noteMonoSm, CONTROL_LABEL_CLIP)}>
+				{/* The count is one wave unit — a numeric readout, not
+				    label text, so it is not split per digit. */}
+				<span data-btn-char className={css({ display: 'inline-block' })}>
+					{chip.count}
+				</span>
+			</span>
+		</button>
+	);
+}
+
+/**
+ * The "add reaction" control — deliberately NOT the Button primitive:
+ * it shares `REACTION_CONTROL_CHROME` and the `[data-btn-*]` contract
+ * verbatim so it is visually indistinguishable from a chip family
+ * member (same radius, padding, weight, hairline frame, shadow and
+ * hover choreography), differing only in content: a `+` glyph slot
+ * and a per-character label wave.
+ */
+function AddReactionButton({ onOpen }: { onOpen: () => void }) {
+	const reducedMotion = usePrefersReducedMotion();
+	const hover = useControlHoverMotion(reducedMotion);
+	return (
+		<button
+			ref={hover.rootRef}
+			type="button"
+			onClick={onOpen}
+			data-motion={BUTTON_POP_MOTION}
+			aria-label={ADD_REACTION_LABEL}
+			data-testid="home-reactions-open-picker"
+			onPointerEnter={hover.onPointerEnter}
+			onPointerLeave={hover.onPointerLeave}
+			className={css({
+				...REACTION_CONTROL_CHROME,
+				_motionSafe: {
+					_hover: {
+						animationName: 'buttonPop',
+						animationDuration: '200ms',
+						animationTimingFunction: 'ease-out',
+					},
+				},
+			})}
+		>
+			<ControlFillLayer />
+			<ControlFrameLayer />
+			<span
+				data-btn-icon
+				aria-hidden="true"
+				className={css({
+					position: 'relative',
+					display: 'inline-flex',
+					alignItems: 'center',
+					justifyContent: 'center',
+					transformOrigin: 'center',
+				})}
+			>
+				{PLUS_ICON}
+			</span>
+			<span className={css(CONTROL_LABEL_CLIP)}>
+				{ADD_REACTION_LABEL.split('').map((char, index) => (
+					<span
+						// biome-ignore lint/suspicious/noArrayIndexKey: glyph order is the identity
+						key={index}
+						data-btn-char
+						className={css({ display: 'inline-block' })}
+					>
+						{char === ' ' ? ' ' : char}
+					</span>
+				))}
+			</span>
+		</button>
+	);
+}
+
+/**
+ * Melty, the guestbook's host, leaning on the card's bottom-left
+ * corner — an independent overlay, NOT a flow item, so the footnote
+ * row keeps its own geometry and she simply rises behind it. Rendered
+ * before the content so chips and the note paint above her. The
+ * negative offsets put ~13 px of her past the card's left border and
+ * ~37 px below its bottom edge.
+ *
+ * The overflow-hidden box only crops the sprite STRIP to one frame
+ * (the idle sheet is six frames wide); it is not a size constraint.
+ * Under reduced motion the `petIdle` class is never applied and the
+ * strip's first frame — the breathing pose — is the picture.
+ */
+function MeltyOnCard() {
+	const reducedMotion = usePrefersReducedMotion();
+	return (
+		<div
+			aria-hidden="true"
+			className={css({
+				position: 'absolute',
+				left: '-16px',
+				bottom: '-40px',
+				width: '130px',
+				height: '140px',
+				overflow: 'hidden',
+				pointerEvents: 'none',
+			})}
+		>
+			<img
+				src="/pets/melty/idle.webp"
+				alt=""
+				draggable={false}
+				// Issue #487 lazy-media contract: every `<img>` on home
+				// declares its loading mode; Melty sits in the card's
+				// footnote row, below the fold.
+				loading="lazy"
+				decoding="async"
+				// The `pet-reaction` opt-out stops EVERY animation on the
+				// element, so it backstops `petIdle` here exactly as it
+				// does for the companion's own strip.
+				data-motion={PET_REACTION_MOTION}
+				className={css({
+					display: 'block',
+					height: '140px',
+					maxWidth: 'none',
+					...(reducedMotion ? {} : { animation: 'petIdle 3000ms steps(6, jump-none) infinite' }),
+				})}
+			/>
+		</div>
+	);
+}
+
 export interface ComputeToggleInput {
 	currentViewerReactions: readonly { kind: 'emoji' | 'image'; value: string }[];
 	currentAggregates: readonly LocalReactionAggregate[];
@@ -435,7 +704,7 @@ export function computeToggleState(input: ComputeToggleInput): ComputeToggleOutp
  * itself is hand-written: `home → http` is a type-only edge
  * (AGENTS.md §3), so this obligation cannot import the boundary's
  * constant. A `period` change therefore has to touch this string too —
- * `docs/security/write-rate-limit.md` records that as an open design
+ * `docs/security/boundary/write-rate-limit.md` records that as an open design
  * decision rather than a settled contract.
  */
 export const REACTION_ERROR_MESSAGES: Readonly<Record<string, string>> = Object.freeze({
@@ -471,11 +740,20 @@ export function ReactionsWidget({ data }: ReactionsWidgetProps) {
 	>(data.viewer_reactions);
 	const [error, setError] = useState<string | null>(null);
 	const [pickerOpen, setPickerOpen] = useState(false);
+	const privacyNoteId = useId();
 	// Number of mutations still in flight (Issue #405). The recorded-
 	// reactions region publishes this through `aria-busy`, so the
 	// optimistic chip update is batched into one announcement per result
 	// instead of being re-announced while the server call is pending.
 	const [pendingCount, setPendingCount] = useState(0);
+
+	// The failure toast shares the copy toast's transient life: it
+	// clears itself instead of lingering as page furniture.
+	useEffect(() => {
+		if (!error) return;
+		const timer = setTimeout(() => setError(null), 4000);
+		return () => clearTimeout(timer);
+	}, [error]);
 
 	const visibleAggregates = aggregates.slice(0, MAX_RECORDED_CHIPS);
 
@@ -552,24 +830,39 @@ export function ReactionsWidget({ data }: ReactionsWidgetProps) {
 	}
 
 	return (
-		<div className={css(vStackGap6)}>
+		<div
+			className={css({
+				position: 'relative',
+				backgroundColor: 'bg.surface',
+				borderRadius: 'lg',
+				borderWidth: '1px',
+				borderStyle: 'solid',
+				borderColor: 'border.subtle',
+				padding: '6',
+				display: 'flex',
+				flexDirection: 'column',
+				gap: '4',
+			})}
+		>
+			<h2 className={css({ srOnly: true })}>リアクション</h2>
+			{/* Painted FIRST so every control and the footnote text sit
+			    above her — she leans on the card's bottom-left corner
+			    from behind, not laid over the content. */}
+			<MeltyOnCard />
 			{/* Issue #405: the recorded reactions are one live region.
 			    `role="status"` is polite by default, `aria-atomic`
 			    announces the whole list once, and `aria-busy` batches the
 			    optimistic update while a mutation is in flight, so one
 			    result is one announcement. The failure path is the
-			    sibling `role="alert"` below, not a second status region. */}
-			{/* biome-ignore lint/a11y/useSemanticElements: the region holds the recorded-reaction chips, not a calculation result, so `<output>` is not the right element. */}
+			    sibling `role="alert"` below, not a second status region.
+			    The region is a `display: contents` wrapper so the chips
+			    stay direct flex items of the fieldset — the add button
+			    must NOT be announced as part of the reaction list. */}
 			<fieldset
-				role="status"
-				aria-live="polite"
-				aria-atomic="true"
-				aria-busy={pendingCount > 0}
-				aria-label="Recorded reactions"
 				className={css({
 					display: 'flex',
 					flexWrap: 'wrap',
-					gap: '3',
+					gap: '2',
 					border: 'none',
 					padding: '0',
 					margin: '0',
@@ -577,73 +870,116 @@ export function ReactionsWidget({ data }: ReactionsWidgetProps) {
 					alignItems: 'center',
 				})}
 			>
-				{visibleAggregates.length === 0 ? (
-					<span className={css(noteMonoSm)}>
-						まだ反応はありません — 下のボタンから送ってみましょう
-					</span>
-				) : (
-					visibleAggregates.map((chip) => {
-						const glyph = resolveChipGlyph(chip);
-						return (
-							<button
+				{/* biome-ignore lint/a11y/useSemanticElements: the region holds the recorded-reaction chips, not a calculation result, so `<output>` is not the right element. */}
+				<div
+					role="status"
+					aria-live="polite"
+					aria-atomic="true"
+					aria-busy={pendingCount > 0}
+					aria-label="Recorded reactions"
+					className={css({ display: 'contents' })}
+				>
+					{visibleAggregates.length === 0 ? (
+						<span className={css(noteMonoSm)}>
+							まだ反応はありません — 右のボタンから送ってみましょう
+						</span>
+					) : (
+						visibleAggregates.map((chip) => (
+							<ReactionChip
 								key={`${chip.kind}:${chip.value}`}
-								type="button"
-								onClick={() => toggleReaction(chip.kind, chip.value)}
-								title={`:${chip.value}:`}
-								className={css({
-									display: 'inline-flex',
-									alignItems: 'center',
-									gap: '2',
-									paddingInline: '3',
-									height: '8',
-									borderRadius: 'full',
-									borderWidth: '1px',
-									borderColor: 'border.subtle',
-									borderStyle: 'solid',
-									backgroundColor: 'bg.canvas',
-									color: 'text.default',
-									fontFamily: 'sans',
-									fontSize: 'md',
-									cursor: 'pointer',
-									_hover: { borderColor: 'border.focus' },
-									_focusVisible: focusRing,
-								})}
-							>
-								<span aria-hidden="true">{glyph}</span>
-								<span className={css(noteMonoSm)}>{chip.count}</span>
-							</button>
-						);
-					})
-				)}
+								chip={chip}
+								glyph={resolveChipGlyph(chip)}
+								onToggle={() => toggleReaction(chip.kind, chip.value)}
+							/>
+						))
+					)}
+				</div>
+				{/* `marginInlineStart: auto` pins the add button to the
+				    right edge of whichever line it lands on — including
+				    the last wrapped line when the chips overflow. */}
+				<div className={css({ marginInlineStart: 'auto' })}>
+					<AddReactionButton onOpen={() => setPickerOpen(true)} />
+				</div>
 			</fieldset>
 
-			<div>
-				<button
-					type="button"
-					onClick={() => setPickerOpen(true)}
-					data-testid="home-reactions-open-picker"
-					className={css({
-						display: 'inline-flex',
-						alignItems: 'center',
-						gap: '2',
-						paddingInline: '4',
-						height: '9',
-						borderRadius: 'md',
-						borderWidth: '1px',
-						borderColor: 'border.subtle',
-						borderStyle: 'solid',
-						backgroundColor: 'bg.canvas',
-						color: 'text.default',
-						fontFamily: 'sans',
-						fontSize: 'md',
-						cursor: 'pointer',
-						_hover: { borderColor: 'border.focus' },
-						_focusVisible: focusRing,
+			{/* Reserve Melty's space even when the share controls wrap. */}
+			<div
+				className={css({
+					display: 'flex',
+					alignItems: 'center',
+					gap: '3',
+					flexWrap: 'wrap',
+					paddingInlineStart: '104px',
+				})}
+			>
+				<p
+					className={css(noteSansSm, {
+						position: 'relative',
+						flex: { base: '1 1 100%', md: '1 1 16rem' },
+						minWidth: '0',
 					})}
 				>
-					<span aria-hidden="true">+</span>
-					リアクションを追加
-				</button>
+					👆気軽にリアクションをお願いします！
+					<span
+						className={`group ${css({
+							position: { base: 'static', md: 'relative' },
+							display: 'inline-flex',
+							alignItems: 'center',
+							marginInlineStart: '1',
+							verticalAlign: 'middle',
+						})}`}
+					>
+						<span
+							// biome-ignore lint/a11y/noNoninteractiveTabindex: a tooltip trigger must be focusable so keyboard users can reveal the description on focus (WCAG 2.2 SC 1.4.13, APG tooltip pattern).
+							tabIndex={0}
+							aria-label="リアクションの記録について"
+							aria-describedby={privacyNoteId}
+							className={css({
+								display: 'inline-flex',
+								alignItems: 'center',
+								justifyContent: 'center',
+								width: '6',
+								height: '6',
+								color: 'text.muted',
+								cursor: 'help',
+								_hover: { color: 'text.default' },
+								_focusVisible: focusRing,
+							})}
+						>
+							<MaterialSymbol d={INFO_GLYPH_PATH} size={14} />
+						</span>
+						<span
+							id={privacyNoteId}
+							className={css({
+								position: 'absolute',
+								bottom: '100%',
+								left: '50%',
+								transform: 'translateX(-50%)',
+								marginBlockEnd: '1.5',
+								width: 'max-content',
+								maxWidth: { base: 'min(100%, 16rem)', md: '64' },
+								paddingBlock: '2',
+								paddingInline: '3',
+								borderRadius: 'sm',
+								background: 'bg.accent',
+								color: 'text.inverse',
+								fontSize: 'xs',
+								lineHeight: 'normal',
+								textAlign: 'center',
+								whiteSpace: 'normal',
+								opacity: '0',
+								pointerEvents: 'none',
+								transition: 'opacity 150ms',
+								_groupHover: { opacity: '1' },
+								_groupFocusWithin: { opacity: '1' },
+							})}
+						>
+							リアクションは訪問者識別子 Cookie
+							と一緒に記録されます。同じチップをもう一度押すと取り消せます。
+						</span>
+					</span>
+				</p>
+				<PageShareRow />
 			</div>
 
 			<PickerModal
@@ -652,7 +988,7 @@ export function ReactionsWidget({ data }: ReactionsWidgetProps) {
 				onSelect={handlePickerSelect}
 			/>
 			{error ? (
-				<p role="alert" data-error-reason={error} className={css(noteMonoSmFlush)}>
+				<p role="alert" data-error-reason={error} className={css(TOAST_STYLE)}>
 					{describeMutationError(error)}
 				</p>
 			) : null}

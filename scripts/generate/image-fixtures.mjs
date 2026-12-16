@@ -39,8 +39,7 @@
  *   - **Small.** Flat gradients compress to a few KB, so shipping the
  *     fixture to the static-assets binding costs nothing measurable.
  *
- * `sharp` is a devDependency (same precedent as
- * `scripts/generate/counter-digits.mjs`). The Worker / SSR runtime
+ * `sharp` is a devDependency. The Worker / SSR runtime
  * never imports it; it only runs when a human or a regeneration step
  * invokes this file.
  */
@@ -109,7 +108,7 @@ export function fixtureSvg({ width, height, from, to, band }) {
 
 export async function render(fixture) {
 	// sharp 0.35.x does not accept a raw SVG string as input — it must
-	// be wrapped in a Buffer (same note as scripts/generate/counter-digits.mjs).
+	// be wrapped in a Buffer.
 	return sharp(Buffer.from(fixtureSvg(fixture)))
 		.png({ compressionLevel: 9, effort: 10, palette: false })
 		.toBuffer();

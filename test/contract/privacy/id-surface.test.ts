@@ -126,12 +126,6 @@ interface ScanHit {
  *   - `/projects/dotfiles` renders authored portfolio copy that
  *     documents this repo's ADR layout; the paths are the
  *     project's subject matter.
- *   - `/` `src/home/digits/*.webp` are Vite `?url` asset imports.
- *     The workerd test pool resolves them to source paths; a
- *     production `vite build` emits content-hashed `/assets/` URLs,
- *     so the match cannot appear in deployed HTML. It is a
- *     test-env artefact, listed here so the gate stays
- *     strict everywhere else.
  *
  * Each entry is prefix-matched on `match`; removing an entry makes
  * the corresponding finding fail again — the list only shrinks.
@@ -142,7 +136,6 @@ const ALLOWED_REFERENCES: readonly { path: string; rule: string; matchPrefix: st
 	{ path: '/design-system', rule: 'repo-path', matchPrefix: 'src/styles.css' },
 	{ path: '/design-system', rule: 'issue-ref', matchPrefix: 'Issue #' },
 	{ path: '/projects/dotfiles', rule: 'repo-path', matchPrefix: 'docs/adr/' },
-	{ path: '/', rule: 'repo-path', matchPrefix: 'src/home/digits/' },
 ];
 
 function isAllowed(path: string, hit: ScanHit): boolean {

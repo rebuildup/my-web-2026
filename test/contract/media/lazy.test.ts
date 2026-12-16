@@ -22,9 +22,9 @@ import { REACTIONS_MIGRATIONS } from '../../support/reactions-schema.ts';
  *   - no `<link rel="preload|prefetch">` hint pointing at a Tool
  *     artifact — a page that "lazily" preloads it is not lazy;
  *   - every `<img>` declares its own `loading` mode, so no image is
- *     left on the implicit `eager` default. The home counter's digit
- *     strip is the case this catches: seven small WebPs rendered in
- *     the fifth section, far below the fold.
+ *     left on the implicit `eager` default;
+ *   - the enabled home counter renders its seven inline SVG digits,
+ *     without digit image elements.
  *
  * The positive control matters as much as the negative assertions:
  * `/tools/<slug>` MUST still mount its iframe as soon as the visitor
@@ -181,12 +181,8 @@ describe('lazy media / iframe contract (Issue #487)', () => {
 
 	it('home emits no preload / prefetch hint for a Tool artifact', () => {
 		// Scoped to Tool artifacts on purpose. Vite's dev-mode SSR
-		// import analysis injects `<link rel="preload" as="image">`
-		// for every `?url` asset a page imports, so the home document
-		// carries a hint for the counter digits here that the
-		// production build does not emit. That dev/production
-		// difference is measured against the real production bundle in
-		// `browser/lazy-media.spec.ts`; this suite stays a contract.
+		// import analysis can inject hints for URL assets in development;
+		// this contract only forbids hints for Tool artifacts.
 		const html = markup(home);
 		const hints = [...html.matchAll(/<link\b[^>]*>/gi)].map((match) => match[0]);
 		for (const hint of hints) {
@@ -198,16 +194,23 @@ describe('lazy media / iframe contract (Issue #487)', () => {
 
 	it('every <img> on home declares an explicit loading mode', () => {
 		const tags = imgTags(home);
-		// Non-vacuous: the counter digit strip (DIGIT_SLOTS wide) is
-		// the only image on `/` today, so the strip has to be there for
-		// the rule below to mean anything. Asserted as a lower bound
-		// rather than an exact count on purpose — a future legitimate
-		// image on home (an OG asset, a decorative mark) must not turn
-		// this gate red for a change that breaks no rule here.
-		expect(tags.length).toBeGreaterThanOrEqual(DIGIT_SLOTS);
 		for (const tag of tags) {
 			expect(tag).toMatch(/\sloading="(lazy|eager)"/);
 		}
+	});
+
+	it('enabled home counter renders seven inline SVG digits with an accessible name', () => {
+		const html = markup(home);
+		const digits = [...html.matchAll(/<svg\b[^>]*data-motion="counter-draw"[^>]*>/g)];
+		const namedStrip = [...html.matchAll(/<[^>]+>/g)].some(
+			([tag]) =>
+				/role="img"/.test(tag) &&
+				/aria-label="[^"]*page views"/.test(tag) &&
+				/data-motion="counter-draw"/.test(tag),
+		);
+		expect(namedStrip).toBe(true);
+		expect(digits).toHaveLength(DIGIT_SLOTS);
+		expect(html).not.toMatch(/src="[^"]*\/\d\.webp(?:\?|"|&)/i);
 	});
 
 	it('a Tool that declares no third-party contact mounts its iframe eagerly (positive control)', () => {

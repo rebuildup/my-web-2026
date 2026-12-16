@@ -103,7 +103,7 @@ test('a healthy pair of observations passes, with every fixture state compared',
 test('a reduce context that still animates fails, and names the state and what it saw', () => {
 	const verdict = evaluateObservation(
 		observations({
-			reduced: { '02-empty': { animationName: 'counterDigitRoll', animatedSlots: 7 } },
+			reduced: { '02-empty': { animationName: 'counterDraw', animatedSlots: 7 } },
 		}),
 	);
 	assert.equal(verdict.ok, false);
@@ -230,7 +230,7 @@ test('the harness renders the SHIPPED story, not a copy of it', () => {
 	assert.equal(FIXTURE_TEST_ID, 'reduced-motion-fixture');
 	assert.equal(MODE_TEST_ID, 'reduced-motion-mode');
 	assert.equal(CASE_ATTRIBUTE, 'data-case');
-	assert.equal(MOTION_HOOK, '[data-motion="counter-roll"]');
+	assert.equal(MOTION_HOOK, '[data-motion="counter-draw"][role="img"]');
 });
 
 test('the observation reads every state, not the first strip on the page', () => {
@@ -291,9 +291,9 @@ test('the header states both modes, the machine split and the WCAG levels', () =
 				{
 					file: 'src/home/access/tiles.tsx',
 					region: 'DigitStrip',
-					hooks: [{ name: 'counter-roll' }],
+					hooks: [{ name: 'counter-draw' }],
 					renderTimeOptOut: true,
-					stylesheetOptOut: 'src/styles.css:271',
+					stylesheetOptOut: 'src/styles.css:360',
 				},
 			],
 			stylesheet: {
@@ -309,14 +309,14 @@ test('the header states both modes, the machine split and the WCAG levels', () =
 	for (const caseId of EXPECTED_CASE_IDS) {
 		assert.ok(header.svg.includes(caseId), `${caseId} must be named in the header`);
 	}
-	assert.match(header.svg, /01-normal=counterDigitRoll 7\/7 slots/);
+	assert.match(header.svg, /01-normal=counterDraw 7\/7 slots/);
 	assert.match(header.svg, /01-normal=none 0\/7 slots/);
 	assert.match(header.svg, /03-failure=no strip/);
 	assert.match(
 		header.svg,
 		/4 fixture state\(s\) compared per mode; identical label, slot count and text in both modes: yes/,
 	);
-	assert.match(header.svg, /tiles\.tsx#DigitStrip hook=counter-roll/);
+	assert.match(header.svg, /tiles\.tsx#DigitStrip hook=counter-draw/);
 	assert.match(header.svg, /machine-checked: gate 0 violation\(s\)/);
 	assert.match(header.svg, /not machine-checked: reading comfort/);
 	assert.match(header.svg, /2\.3\.3 Animation from Interactions AAA/);

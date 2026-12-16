@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { type CSSProperties, useEffect, useId, useState } from 'react';
 import { css } from '../../../styled-system/css';
 import { liveIndicator } from '../../editorial/primitives/controls/compact-surfaces';
+import { useControlHoverMotion } from '../../editorial/primitives/controls/control-hover';
 import {
 	eyebrowMonoSm,
 	eyebrowMonoXsLoose,
@@ -8,28 +9,19 @@ import {
 	noteMonoXs,
 } from '../../editorial/primitives/type/shared-styles.ts';
 import {
+	COUNTER_DRAW_MOTION,
 	COUNTER_LIVE_MOTION,
-	COUNTER_ROLL_MOTION,
 	usePrefersReducedMotion,
 } from '../../editorial/reduced-motion.ts';
-// Digit WebPs are pre-rasterised mono glyphs (see
-// `scripts/generate/counter-digits.mjs` and `src/home/digits/`).
-// The bake colour is `#0b1020` so the rasterised glyph matches
-// `text.default` in `src/editorial/type/tokens.ts` exactly. The
-// disabled path renders `—` as text instead of digits, so colour
-// consistency between the two paths is not relied on.
-import digit0Url from '../digits/0.webp?url';
-import digit1Url from '../digits/1.webp?url';
-import digit2Url from '../digits/2.webp?url';
-import digit3Url from '../digits/3.webp?url';
-import digit4Url from '../digits/4.webp?url';
-import digit5Url from '../digits/5.webp?url';
-import digit6Url from '../digits/6.webp?url';
-import digit7Url from '../digits/7.webp?url';
-import digit8Url from '../digits/8.webp?url';
-import digit9Url from '../digits/9.webp?url';
 import type { HomeFormat, HomeLocale } from '../text/format.ts';
 import { createHomeFormat } from '../text/format.ts';
+import { DIGIT_EFFECTS, type DigitEffect, type InkSweep, milliseconds } from './digit-effects';
+import {
+	DIGIT_INK_PASS_LIMIT,
+	DIGIT_OUTLINES,
+	DIGIT_PLANS,
+	DIGIT_VIEW_BOX,
+} from './digit-outlines';
 import type { HomeCounterData } from './load.ts';
 
 export interface CounterTileProps {
@@ -60,23 +52,9 @@ export interface CounterTileProps {
 	 * reduced to a single quiet strip.
 	 */
 	compact?: boolean;
+	/** Configure the decorative construction and ink sweep for each digit. */
+	digitEffect?: DigitEffect;
 }
-
-/**
- * Lookup table from digit character (string) to its WebP URL.
- */
-const DIGIT_URLS: Readonly<Record<string, string>> = {
-	'0': digit0Url,
-	'1': digit1Url,
-	'2': digit2Url,
-	'3': digit3Url,
-	'4': digit4Url,
-	'5': digit5Url,
-	'6': digit6Url,
-	'7': digit7Url,
-	'8': digit8Url,
-	'9': digit9Url,
-};
 
 /**
  * Number of digit slots the odometer-style counter renders. The
@@ -113,47 +91,17 @@ const DIGIT_SLOTS = 7;
  * `gap` is `10` (40 px) — same inter-row beat as StatusTiles
  * (also a Dashboard / Data family section).
  *
- * The count is rendered as a fixed-width sequence of pre-rasterised
- * mono digit WebPs — one `<img>` per slot — padded with leading
- * zeros. The "image swap" mechanic is what gives the section its
- * mechanical-counter feel: every digit is a frozen bitmap, so each
- * slot looks identical when stable and updates by image replacement
- * when the count changes. See `scripts/generate/counter-digits.mjs`
- * for the rasteriser and `src/home/digits/` for the committed
- * output. Each digit slides up into place on mount with a per-digit
- * stagger, so the count "rolls up" to its value when the section
- * first appears — subject to the lazy-fetch caveat in "Loading mode"
- * below.
- *
- * Loading mode (Issue #487): the strip is `loading="lazy"` +
- * `decoding="async"`. The tile is the FIFTH section of `/`, so the
- * strip sits far below the fold on every viewport this site ships,
- * while the UA default for an `<img>` without `loading` is `eager` —
- * i.e. "decode as soon as the HTML parses", with nothing to say when
- * the visitor can actually see it. The production build inlines the
- * digit WebPs (0.2–0.9 KB each, under Vite's `assetsInlineLimit`) as
- * `data:` URIs, so on the shipped document the attribute governs
- * *decode scheduling*, not the wire; on any build that keeps them as
- * real assets — the dev SSR document, which
- * `browser/lazy-media.spec.ts` also measures — it defers seven requests.
- * Seven images is a small number, but the contract it broke is the
- * important one — "an image on this surface is decoded before the
- * visitor can see it" — and `test/contract/media/lazy.test.ts`
- * now fails if any `<img>` on home stops declaring its mode. The
- * `role="img"` parent carries the real number as an accessible label,
- * so nothing assistive-tech depends on the bitmaps arriving early.
- *
- * One consequence worth knowing: the roll-up keyframe is a mount-time
- * animation (delays 0–480 ms), so a strip that is still below the fold
- * when it mounts finishes rolling before its (lazy) pixels exist, and
- * the digits settle into place instead of rolling when the visitor
- * scrolls down. Re-triggering the roll on intersection is product
- * behaviour, not part of this ticket's "one element" fix — it is
- * recorded as an open decision in
- * `docs/verification/perf/README.md`.
+ * The count is a fixed-width sequence of inline SVG paths — one per
+ * decimal digit — padded with leading zeros. Each glyph has a hand-
+ * drawn contour and a construction plan (`digit-outlines.ts`). The
+ * production effect builds on pointer press and replays a fill sweep
+ * on hover; story variants can also build the paths automatically.
+ * No image request or decode is part of this strip. The parent
+ * `role="img"` carries the grouped numeric value for assistive
+ * technology; each SVG is decorative.
  *
  * Disabled state (no consumer API key) renders the same rows with a
- * muted `—` placeholder (text, not images) so the section does not
+ * muted `—` placeholder (text, not glyph paths) so the section does not
  * disappear but the digit machinery stays out of the way.
  *
  * Locale (Issue #430): the period date, the relative "last hit"
@@ -162,16 +110,19 @@ const DIGIT_SLOTS = 7;
  * metadata copy ("page views", "last hit:", "since") stays English
  * until an approved translation exists; only the value is localised.
  *
- * Reduced motion (Issue #403): the roll-up is decoration over a
- * value, so the visitor's OS preference decides whether it is
- * created at all. With motion reduced, `DigitStrip` emits no
- * `animation-name` and renders exactly the resting frame — the same
- * seven slots, the same glyphs, the same `aria-label` — so nothing
- * about the count is lost by turning the movement off. The count is
- * never carried by the animation: the `role="img"` label is the
- * accessible source and the digits are its visual echo.
+ * Reduced motion (Issue #403): construction and ink sweeps are
+ * decoration over a value. With motion reduced, `DigitStrip` omits
+ * the animated guide and mask layers and renders the final contours;
+ * the slot count, label, and metadata remain the same.
  */
-export function CounterTile({ data, locale, now, reducedMotion, compact }: CounterTileProps) {
+export function CounterTile({
+	data,
+	locale,
+	now,
+	reducedMotion,
+	compact,
+	digitEffect = DIGIT_EFFECTS.counter,
+}: CounterTileProps) {
 	const systemPrefersReducedMotion = usePrefersReducedMotion();
 	const reduceMotion = reducedMotion ?? systemPrefersReducedMotion;
 	const format = createHomeFormat({ locale, now });
@@ -202,7 +153,13 @@ export function CounterTile({ data, locale, now, reducedMotion, compact }: Count
 					{enabled ? (
 						<>
 							<LiveDot reducedMotion={reduceMotion} />
-							<DigitStrip count={data.count} format={format} reducedMotion={reduceMotion} compact />
+							<DigitStrip
+								count={data.count}
+								format={format}
+								reducedMotion={reduceMotion}
+								compact
+								effect={digitEffect}
+							/>
 						</>
 					) : (
 						<span
@@ -270,7 +227,12 @@ export function CounterTile({ data, locale, now, reducedMotion, compact }: Count
 				{enabled ? (
 					<>
 						<LiveDot reducedMotion={reduceMotion} />
-						<DigitStrip count={data.count} format={format} reducedMotion={reduceMotion} />
+						<DigitStrip
+							count={data.count}
+							format={format}
+							reducedMotion={reduceMotion}
+							effect={digitEffect}
+						/>
 					</>
 				) : (
 					<span
@@ -318,7 +280,7 @@ export function CounterTile({ data, locale, now, reducedMotion, compact }: Count
  *     without padding; the strip expands to fit.
  *
  * The result is a string of digit characters; the caller maps each
- * character to its WebP via `DIGIT_URLS`.
+ * character to its SVG contour in `DIGIT_OUTLINES`.
  */
 function padCount(count: number): string {
 	const raw = count.toString();
@@ -327,21 +289,18 @@ function padCount(count: number): string {
 }
 
 /**
- * Render the page-view count as a fixed-width sequence of digit
- * images. `count` is the raw integer (not a pre-formatted string),
+ * Render the page-view count as a fixed-width sequence of SVG paths.
+ * `count` is the raw integer (not a pre-formatted string),
  * so the formatter can decide how to pad it without locale
  * complications (commas would break the fixed-width odometer look).
  *
- * Each digit slides up from below with a per-index stagger
- * (`counterDigitRoll`). The keyframe is defined in
- * `panda.config.ts`; the reduced-motion opt-out has two layers — the
- * render-time branch below (no `animation-name` is emitted at all,
- * see `src/editorial/reduced-motion.ts`) and the `data-motion` scoped
- * override in `src/styles.css` for the case where the markup was
- * produced without a client preference read (an SSR document replayed
- * from cache, a Storybook build that pinned the prop).
+ * The construction keyframes in `panda.config.ts` draw guides, anchors,
+ * edges and fill masks with a per-slot stagger. The reduced-motion
+ * opt-out has two layers: the render-time branch emits no path animation
+ * declarations, and the scoped `data-motion` rule in `src/styles.css`
+ * neutralizes server-rendered markup under the OS preference.
  *
- * `data-motion={COUNTER_ROLL_MOTION}` is the hook the stylesheet
+ * `data-motion={COUNTER_DRAW_MOTION}` is the hook the stylesheet
  * pairs with this element (`MOTION_HOOK_ATTRIBUTE` in
  * `src/editorial/reduced-motion.ts` is the attribute's one owner; JSX
  * writes the name literally, the value comes from the constant).
@@ -351,24 +310,35 @@ function DigitStrip({
 	format,
 	reducedMotion,
 	compact = false,
+	effect,
 }: {
 	count: number;
 	format: HomeFormat;
 	reducedMotion: boolean;
 	compact?: boolean;
+	effect: DigitEffect;
 }) {
 	const digits = padCount(count);
+	const motion = css(reducedMotion ? {} : { animation: 'var(--digit-motion)' });
 	return (
 		<div
 			role="img"
 			aria-label={`${format.formatCount(count)} page views`}
-			data-motion={COUNTER_ROLL_MOTION}
+			data-motion={COUNTER_DRAW_MOTION}
 			// The applied motion state as a DOM fact, not a test hook: the
 			// reduced-motion capture script reads it next to
 			// `getComputedStyle(...).animationName` in a real browser, and a
 			// reviewer can check the same pairing by hand. Same idea as the
 			// `data-state` grid on `/design-system`.
-			data-motion-state={reducedMotion ? 'reduced' : 'animated'}
+			data-motion-state={
+				reducedMotion
+					? 'reduced'
+					: effect.construction
+						? 'animated'
+						: effect.hover || effect.hoverFill
+							? 'hover'
+							: 'light'
+			}
 			className={css({
 				display: 'inline-flex',
 				alignItems: 'baseline',
@@ -381,8 +351,10 @@ function DigitStrip({
 					key={`${index}-${char}`}
 					char={char}
 					index={index}
-					compact={compact}
+					effect={effect}
 					reducedMotion={reducedMotion}
+					motion={motion}
+					compact={compact}
 				/>
 			))}
 		</div>
@@ -412,109 +384,253 @@ function LiveDot({ reducedMotion }: { reducedMotion: boolean }) {
 function DigitSlot({
 	char,
 	index,
-	compact,
+	effect,
 	reducedMotion,
-}: { char: string; index: number; compact: boolean; reducedMotion: boolean }) {
-	const [effect, setEffect] = useState<{ mode: 'roll' | 'build' | 'fill'; run: number }>({
-		mode: 'roll',
-		run: 0,
+	motion,
+	compact = false,
+}: {
+	char: string;
+	index: number;
+	effect: DigitEffect;
+	reducedMotion: boolean;
+	motion: string;
+	compact?: boolean;
+}) {
+	const mask = useId();
+	const [hoverRun, setHoverRun] = useState(0);
+	const [buildRun, setBuildRun] = useState(0);
+	const plan = DIGIT_PLANS[char];
+	const construction = reducedMotion ? undefined : effect.construction;
+	const build =
+		construction && (construction.auto === true || buildRun > 0) ? construction : undefined;
+	const hover = reducedMotion ? undefined : effect.hover;
+	const fillReplay = !reducedMotion && effect.hoverFill === true;
+	const hoverable = Boolean(hover || fillReplay);
+	const pop = useControlHoverMotion(reducedMotion);
+	const popEnabled = (hoverable || Boolean(construction)) && !reducedMotion;
+	const duration = build ? milliseconds(build.durationMs, 840) : 0;
+	const scale = duration / 840;
+	const manual = buildRun > 0;
+	const delay = manual ? 0 : index * milliseconds(build?.staggerMs, 70);
+	const fill = effect.fill ?? {};
+	const fillTime = milliseconds(fill.durationMs, 600);
+	const fillStart = delay + duration + milliseconds(fill.delayMs, 0);
+	const restingColor = fill.trail?.color ?? fill.color ?? 'currentColor';
+	const active = hoverRun > 0 && hover;
+	const replay = hoverRun > 0 && fillReplay && !build;
+	// Hover is only the trigger: once started, the sweep plays to its
+	// end even if the pointer leaves. `hoverRun` unmounts the effect
+	// layers after the longest configured pass plus a small buffer.
+	const hoverInkMs = hover
+		? milliseconds(hover.delayMs, 0) +
+			milliseconds(hover.durationMs, 380) +
+			(hover.trail ? milliseconds(hover.trail.delayMs, 0) : 0)
+		: 0;
+	const replayMs = fillReplay
+		? 160 + fillTime + (fill.trail ? milliseconds(fill.trail.delayMs, 0) : 0)
+		: 0;
+	const hoverTotalMs = Math.max(hoverInkMs, replayMs) + 200;
+	useEffect(() => {
+		if (hoverRun === 0) return;
+		const timer = setTimeout(() => setHoverRun(0), hoverTotalMs);
+		return () => clearTimeout(timer);
+	}, [hoverRun, hoverTotalMs]);
+	const stage = (timeline: string, dash = 1, ink = 1) => ({
+		className: motion,
+		style: { '--digit-motion': timeline, '--dash': dash, '--ink': ink } as CSSProperties,
 	});
-	const { mode, run } = effect;
-	const replay = (next: 'build' | 'fill') =>
-		setEffect((previous) => ({ mode: next, run: previous.run + 1 }));
+	const draw = (start: number, time: number, clear: number, dash: number, ink: number) =>
+		stage(
+			`counterDraw ${time * scale}ms linear ${delay + start * scale}ms both, counterClear ${210 * scale}ms ease-out ${clear}ms forwards`,
+			dash,
+			ink,
+		);
+	const sweep = (id: string, startMs: number, durationMs: number) => (
+		<mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="140">
+			{plan.passes
+				.map(({ sweep: sweepPath, clip, start, end }) => (
+					<path
+						key={start}
+						clipPath={clip ? `url(#${mask}-${start})` : undefined}
+						d={sweepPath}
+						fill="none"
+						stroke="white"
+						strokeWidth="36"
+						strokeLinejoin="round"
+						pathLength={1}
+						strokeDasharray="1"
+						{...stage(
+							`counterFill ${((end - start) * durationMs) / 600}ms linear ${startMs + (start * durationMs) / 600}ms both`,
+						)}
+					/>
+				))
+				.slice(0, DIGIT_INK_PASS_LIMIT)}
+			<path
+				d="M0 0H100V140H0Z"
+				fill="white"
+				{...stage(`counterFinish ${durationMs}ms step-end ${startMs}ms both`)}
+			/>
+		</mask>
+	);
+	const ink = (id: string, pass: InkSweep, start: number, time: number, face: boolean) => (
+		<>
+			{sweep(id, start, time)}
+			<path
+				data-digit-face={face ? '' : undefined}
+				d={DIGIT_OUTLINES[char]}
+				fill={pass.color ?? 'currentColor'}
+				fillRule="evenodd"
+				mask={`url(#${id})`}
+			/>
+			{pass.trail && (
+				<>
+					{sweep(`${id}-trail`, start + milliseconds(pass.trail.delayMs, 0), time)}
+					<path
+						d={DIGIT_OUTLINES[char]}
+						fill={pass.trail.color}
+						fillRule="evenodd"
+						mask={`url(#${id}-trail)`}
+					/>
+				</>
+			)}
+		</>
+	);
 	return (
 		<span
 			data-digit={char}
-			data-counter-effect={mode}
+			ref={popEnabled ? pop.rootRef : undefined}
 			onPointerEnter={
-				reducedMotion
-					? undefined
-					: (event) => {
-							if (event.pointerType !== 'touch') replay('fill');
+				popEnabled
+					? (event) => {
+							pop.onPointerEnter(event);
+							if (hoverable && event.pointerType !== 'touch') setHoverRun((run) => run + 1);
 						}
+					: undefined
 			}
+			onPointerLeave={popEnabled ? pop.onPointerLeave : undefined}
 			onPointerDown={
-				reducedMotion
-					? undefined
-					: (event) => {
-							if (event.button === 0) replay('build');
+				construction
+					? (event) => {
+							if (event.button !== 0) return;
+							setBuildRun((run) => run + 1);
 						}
+					: undefined
 			}
-			className={css({ display: 'inline-flex', position: 'relative', overflow: 'hidden' })}
+			className={css({
+				display: 'inline-flex',
+				minWidth: '0',
+				cursor: construction ? 'pointer' : undefined,
+			})}
 		>
-			<img
-				key={`${mode}-${run}`}
-				src={DIGIT_URLS[char]}
-				alt=""
-				// The digit bitmaps animate under the same `counter-roll`
-				// hook the parent strip declares; naming it here keeps the
-				// reduced-motion pairing (hook + preference read +
-				// stylesheet selector) attached to the region that emits
-				// the `counterBuild` / `counterFill` declarations.
-				data-motion={COUNTER_ROLL_MOTION}
-				// Issue #397 — the digit bitmaps are decorative: the
-				// strip's parent carries `role="img"` and the
-				// `aria-label` with the real number, so each frozen
-				// bitmap adds no information of its own. The empty
-				// alt says "no description", and the `aria-hidden`
-				// says "and no semantics" — without the mark, the
-				// two are indistinguishable from an alt nobody
-				// wrote (SC 1.1.1 Non-text Content, level A).
-				aria-hidden="true"
-				// Issue #487 — see "Loading mode" in the module
-				// docstring. `loading` is stated explicitly rather
-				// than left to the UA default so the lazy contract
-				// is assertable from the rendered markup.
-				loading="lazy"
-				decoding="async"
-				draggable="false"
+			<span
 				className={css({
-					display: 'inline-block',
-					// Literal pixel heights. We deliberately avoid the
-					// `4xl` / `6xl` tokens here because Panda's `height`
-					// reads from `sizes` (where `--sizes-6xl = 72rem`,
-					// i.e. ~1152 px) rather than `fontSizes` (where
-					// `--font-sizes-6xl = 3.75rem`, i.e. 60 px). The
-					// token names overlap but the resolutions differ.
-					height: compact ? { base: '24px', lg: '28px' } : { base: '48px', lg: '56px' },
-					width: 'auto',
-					verticalAlign: 'baseline',
-					// The whole "movement" contract, and the only place this
-					// component can animate. With motion reduced the spread
-					// contributes NOTHING, so the document carries no
-					// `animation-name` at all rather than an animation the
-					// stylesheet has to neutralise — the resting frame IS the
-					// reduced-motion frame.
-					//
-					// The declarations stay LITERAL here on purpose. Panda
-					// extracts the utility classes by reading this object at
-					// build time; moving them into a helper function emits
-					// classes that no stylesheet rule matches, and the roll-up
-					// silently stops animating (caught by the Issue #403 capture,
-					// which reads `getComputedStyle(...).animationName`).
-					//
-					// Per-digit stagger: each digit enters ~80ms after the
-					// previous one, the first at 0, so a 7-slot strip finishes
-					// inside ~560ms.
-					...(reducedMotion
-						? {}
-						: {
-								...(mode === 'build'
-									? { animationName: 'counterBuild', animationDuration: '840ms' }
-									: mode === 'fill'
-										? { animationName: 'counterFill', animationDuration: '600ms' }
-										: { animationName: 'counterDigitRoll', animationDuration: '320ms' }),
-								animationTimingFunction: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
-								animationFillMode: 'both',
-								animationDelay: `calc(var(--counter-stagger, 0ms) + ${mode === 'roll' ? index * 80 : 0}ms)`,
-							}),
+					display: 'flex',
+					alignItems: 'center',
+					justifyContent: 'center',
+					overflow: 'hidden',
+					paddingBlock: compact ? '4px' : '10px',
+					marginBlock: compact ? '-4px' : '-10px',
 				})}
-				style={{ '--counter-stagger': '0ms' } as Record<string, string>}
-			/>
+			>
+				<span data-btn-char className={css({ display: 'inline-block' })}>
+					<svg
+						key={buildRun}
+						viewBox={DIGIT_VIEW_BOX}
+						aria-hidden="true"
+						data-motion={COUNTER_DRAW_MOTION}
+						data-digit-construction={build ? 'true' : 'false'}
+						className={css({
+							display: 'block',
+							width: compact ? '16px' : { base: '26px', lg: '34px' },
+							maxWidth: '100%',
+							height: 'auto',
+						})}
+					>
+						{build && (
+							<g fill="none" stroke={build.guideColor ?? 'currentColor'} strokeWidth="1.6">
+								<path
+									opacity="0"
+									d={plan.axes}
+									strokeDasharray="140"
+									{...draw(0, 310, delay + 650 * scale, 140, 0.45)}
+								/>
+								{plan.rings && (
+									<path
+										opacity="0"
+										d={plan.rings}
+										strokeDasharray="240"
+										{...draw(65, 320, delay + 650 * scale, 240, 0.5)}
+									/>
+								)}
+								<path
+									opacity="0"
+									d={plan.points}
+									stroke={build.vertexColor ?? 'currentColor'}
+									strokeLinecap="round"
+									{...stage(
+										`counterVertex ${180 * scale}ms ease-out ${delay + 360 * scale}ms both, counterClear ${210 * scale}ms ease-out ${delay + 810 * scale}ms forwards`,
+									)}
+								/>
+								<path
+									opacity="0"
+									d={plan.edges}
+									stroke={build.outlineColor ?? 'currentColor'}
+									strokeWidth="2"
+									strokeDasharray="110"
+									{...draw(500, 320, fillStart + fillTime * 0.62, 110, 1)}
+								/>
+							</g>
+						)}
+						{(build || active || replay) &&
+							plan.passes
+								.map(({ clip, start }) =>
+									clip ? (
+										<clipPath key={start} id={`${mask}-${start}`}>
+											<path d={clip} />
+										</clipPath>
+									) : null,
+								)
+								.slice(0, DIGIT_INK_PASS_LIMIT)}
+						{build ? (
+							ink(`${mask}-base`, fill, fillStart, fillTime, true)
+						) : replay ? (
+							<>
+								<path
+									d={DIGIT_OUTLINES[char]}
+									fill="none"
+									stroke={construction?.outlineColor ?? 'currentColor'}
+									strokeWidth="2"
+								/>
+								{ink(
+									`${mask}-replay`,
+									{ color: fill.color, trail: fill.trail },
+									160,
+									fillTime,
+									false,
+								)}
+							</>
+						) : (
+							<path
+								data-digit-face=""
+								d={DIGIT_OUTLINES[char]}
+								fill={restingColor}
+								fillRule="evenodd"
+							/>
+						)}
+						{active &&
+							ink(
+								`${mask}-hover`,
+								active,
+								milliseconds(active.delayMs, 0),
+								milliseconds(active.durationMs, 380),
+								false,
+							)}
+					</svg>
+				</span>
+			</span>
 		</span>
 	);
 }
-
 /**
  * Format the "since {first_hit}" period label. Returns an empty string
  * when `firstHit` is null (i.e. no hits have been recorded yet) so the

@@ -40,7 +40,7 @@
  *                              markup, which is the only version a unit
  *                              test can assert. Importing a hook NAME is
  *                              not a read (a component imports
- *                              `COUNTER_ROLL_MOTION` for its
+ *                              `COUNTER_DRAW_MOTION` for its
  *                              `data-motion` attribute), and naming the
  *                              prop without branching on it is not a
  *                              read either.
@@ -864,8 +864,8 @@ export function matchLinesInRegion(code, region, pattern) {
  * Every `data-motion` attribute a region writes, resolved as far as
  * the contract allows.
  *
- *   { source: 'constant', name, constant }  `data-motion={COUNTER_ROLL_MOTION}`
- *   { source: 'literal',  name, constant: null }  `data-motion="counter-roll"`
+ *   { source: 'constant', name, constant }  `data-motion={COUNTER_DRAW_MOTION}`
+ *   { source: 'literal',  name, constant: null }  `data-motion="counter-draw"`
  *   { source: 'dynamic',  name: null, constant: null, expression }
  *
  * The third shape is the one that used to slip through: an attribute

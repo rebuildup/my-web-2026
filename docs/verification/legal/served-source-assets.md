@@ -2,7 +2,9 @@
 
 - 対象: `scripts/check-asset/licenses.mjs`（`collectServedSourceAssets` / `quality/asset-license-pending.json`）
 - 関連: `docs/verification/legal/asset-license-review.md`（判定契約と監査範囲）、`asset-license-review-report.md`（機械生成の実行記録）
-- 状態: **検出・fail-closed・台帳の機構まで実装済み。`src/home/digits/*.webp` 10 件の権利判断は owner 未決**（記録は作っていない）
+- 状態: **この文書は Issue #780 時点の履歴記録**。`src/home/digits/*.webp` 10 件は当時未レビューだった。#1501 でファイルと生成器を削除し、現行の import graph に含まれない。権利を確認・承認したという意味ではない。
+
+> 更新 (#1501): 以下の 126 件・10 件の件数とログは Issue #780 時点の記録である。旧 WebP は公開 source graph から削除し、pending 台帳から除いた。元フォントの権利判断は未実施であり、この変更はライセンス承認を示さない。
 
 ## 1. 何が欠けていたか
 

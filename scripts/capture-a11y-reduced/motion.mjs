@@ -17,8 +17,8 @@
  * script reads, from the live DOM, EVERY fixture state the ticket
  * lists — normal, empty, failure, compact — and for each one:
  *
- *   - `getComputedStyle(img).animationName` of its digit slots and how
- *     many slots still animate,
+ *   - the animation names applied to SVG paths in its digit slots and
+ *     how many slots still animate,
  *   - the digit strip's `data-motion-state`,
  *   - the strip's accessible name (`aria-label`), and
  *   - the case's rendered text.
@@ -32,7 +32,7 @@
  *
  * The capture fails (exit 1) unless: every state is present in both
  * contexts, the no-preference context animates every strip it renders
- * with `counterDigitRoll`, the reduce context animates none of them,
+ * with the `counterDraw` keyframe, the reduce context animates none of them,
  * both banners report the mode they were launched with, and PER STATE
  * the accessible label, the slot count and the rendered text are
  * identical. That last pair is the Issue's completion condition as an
@@ -103,7 +103,7 @@ export const STORY_EXPORT = 'Fixture';
 export const FIXTURE_TEST_ID = 'reduced-motion-fixture';
 export const MODE_TEST_ID = 'reduced-motion-mode';
 export const CASE_ATTRIBUTE = 'data-case';
-export const MOTION_HOOK = '[data-motion="counter-roll"]';
+export const MOTION_HOOK = '[data-motion="counter-draw"][role="img"]';
 
 /**
  * The fixture states this Issue names, in render order. The capture
@@ -122,8 +122,8 @@ export const EXPECTED_CASE_IDS = ['01-normal', '02-empty', '03-failure', '04-com
 export const MODE_WAIT_ATTEMPTS = 3;
 export const MODE_WAIT_TIMEOUT_MS = 10_000;
 
-/** The keyframe the counter animates with, as the browser must report it. */
-export const EXPECTED_ANIMATION_NAME = 'counterDigitRoll';
+/** The construction keyframe the browser must report on SVG paths. */
+export const EXPECTED_ANIMATION_NAME = 'counterDraw';
 
 export const HARNESS_DIR = '.tmp/a11y-reduced-motion/harness';
 export const HARNESS_DIST = '.tmp/a11y-reduced-motion/harness-dist';
@@ -453,7 +453,7 @@ export function headerSvg({ animated, reduced, gate, panelWidth, width = SCREENS
 	<text x="16" y="${topPad}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="20" font-weight="700" fill="#0b1020">${escapeXml(title)}</text>
 	${lines}
 	<rect x="0" y="${height - labelStrip}" width="${width}" height="${labelStrip}" fill="#e8e2d0" />
-	<text x="16" y="${height - 11}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#5b6072">${escapeXml('motion ON — digit roll-up plays')}</text>
+		<text x="16" y="${height - 11}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#5b6072">${escapeXml('motion ON — digit construction plays')}</text>
 	<text x="${panelWidth + PANEL_GUTTER + 16}" y="${height - 11}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#5b6072">${escapeXml('motion REDUCED — same slots, same label, no movement')}</text>
 </svg>
 `,
@@ -527,14 +527,26 @@ export const READ_FIXTURE = ({ hook, modeTestId, caseAttribute }) => {
 	const banner = document.querySelector(`[data-testid="${modeTestId}"]`);
 	const cases = [...document.querySelectorAll(`[${caseAttribute}]`)].map((element) => {
 		const strip = element.querySelector(hook);
-		const images = strip ? [...strip.querySelectorAll('img')] : [];
+		const slots = strip ? [...strip.querySelectorAll('svg[data-digit-construction]')] : [];
+		const paths = slots.flatMap((slot) => [...slot.querySelectorAll('path')]);
+		const animationNames = paths.flatMap((path) =>
+			getComputedStyle(path)
+				.animationName.split(',')
+				.map((name) => name.trim())
+				.filter((name) => name !== 'none'),
+		);
 		return {
 			caseId: element.getAttribute(caseAttribute),
 			hasStrip: Boolean(strip),
-			animationName: images[0] ? getComputedStyle(images[0]).animationName : null,
-			animatedSlots: images.filter((image) => getComputedStyle(image).animationName !== 'none')
-				.length,
-			slotCount: images.length,
+			animationName: animationNames.includes('counterDraw') ? 'counterDraw' : 'none',
+			animatedSlots: slots.filter((slot) =>
+				[...slot.querySelectorAll('path')].some((path) =>
+					getComputedStyle(path)
+						.animationName.split(',')
+						.some((name) => name.trim() !== 'none'),
+				),
+			).length,
+			slotCount: slots.length,
 			motionState: strip?.getAttribute('data-motion-state') ?? null,
 			label: strip?.getAttribute('aria-label') ?? null,
 			text: (element.textContent ?? '').replace(/\s+/g, ' ').trim(),

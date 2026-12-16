@@ -1,15 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/react';
 
+import { DIGIT_EFFECTS } from './digit-effects';
 import { CounterTile } from './tiles.tsx';
 
 /**
  * CounterTile stories — used by the editorial design loop to iterate
  * on the `04 — Access counter` section without re-running SSR.
  *
- * Odometer-style 7-slot digit strip:
- * the count is rendered as a fixed-width sequence of digit images,
- * leading zeros to fill the slots. Variants exercise every slot
- * shape the production counter will see.
+ * Seven inline SVG digit slots use authored contours. Production digits
+ * build on pointer press and replay an ink sweep on hover; these variants
+ * exercise the resting and construction states.
  *
  *   - `Zero`:        count 0 (just-deployed state) → "0000000".
  *   - `Small`:       count 17 → "0000017".
@@ -19,7 +19,7 @@ import { CounterTile } from './tiles.tsx';
  *                    to fit the natural decimal expansion.
  *   - `Fresh`:       count 5, last_hit within the last minute.
  *   - `Stale`:       count 99, last_hit > 24 h ago.
- *   - `Disconnected`: disabled (no API key) — em-dash, no images.
+ *   - `Disconnected`: disabled (no API key) — em-dash, no digit paths.
  */
 const meta = {
 	title: 'home/CounterTile',
@@ -63,6 +63,32 @@ export const Mid: Story = {
 			last_hit: now - 5 * min,
 			enabled: true,
 		},
+	},
+};
+
+export const Construction: Story = {
+	args: {
+		data: {
+			key: 'home-page',
+			count: 12_345,
+			first_hit: now - 30 * d,
+			last_hit: now - 5 * min,
+			enabled: true,
+		},
+		digitEffect: DIGIT_EFFECTS.construction,
+	},
+};
+
+export const SpecialConstruction: Story = {
+	args: {
+		data: {
+			key: 'home-page',
+			count: 12_345,
+			first_hit: now - 30 * d,
+			last_hit: now - 5 * min,
+			enabled: true,
+		},
+		digitEffect: DIGIT_EFFECTS.special,
 	},
 };
 

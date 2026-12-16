@@ -137,6 +137,14 @@
 			"cardPolicy": "none",
 			"samplePath": "/now",
 			"note": "現在地の全件一覧 surface（Issue #1108）。HOME の代表スライスの全量到達先。代表画像を持たず、og:title / description / url だけを route が出す — cardPolicy 'none' はその状態の宣言であり、og:image が後から増えた時点で drift finding になる。"
+		},
+		{
+			"path": "/privacy",
+			"public": true,
+			"status": "not-implemented",
+			"cardPolicy": "none",
+			"samplePath": "/privacy",
+			"note": "データと保持期間の公開説明面（Issue #1490）。代表画像を持たず、og:title / description / url だけを route が出す。cardPolicy 'none' はその状態の宣言であり、og:image が後から増えた時点で drift finding になる。"
 		}
 	],
 	"deferredSurfaces": [

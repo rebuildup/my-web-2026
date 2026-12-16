@@ -591,6 +591,7 @@ function MeltyOnCard() {
 			<img
 				src="/pets/melty/idle.webp"
 				alt=""
+				aria-hidden="true"
 				draggable={false}
 				// Issue #487 lazy-media contract: every `<img>` on home
 				// declares its loading mode; Melty sits in the card's

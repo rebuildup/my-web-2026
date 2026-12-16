@@ -40,7 +40,12 @@ export const TOAST_STYLE = {
 	fontFamily: 'sans',
 	fontSize: 'sm',
 	lineHeight: '1.6',
-	whiteSpace: 'nowrap',
+	// No `white-space: nowrap`: the reflow gate (Issue #400) refuses
+	// unbreakable runs, and a mutation error can outgrow the pill —
+	// the toast wraps inside the footnote's measure instead.
+	width: 'max-content',
+	maxWidth: 'min(100%, 18rem)',
+	textAlign: 'center',
 	boxShadow: '0 2px 4px rgba(11, 16, 32, 0.06), 0 20px 48px rgba(11, 16, 32, 0.18)',
 	pointerEvents: 'none',
 } as const;

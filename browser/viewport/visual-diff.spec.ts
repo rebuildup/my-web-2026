@@ -146,9 +146,7 @@ async function settleCapture(page: Page): Promise<void> {
 	// a timer so a pathological asset cannot hang the evaluate call.
 	await page.evaluate(() =>
 		Promise.race([
-			Promise.all(
-				Array.from(document.images).map((image) => image.decode().catch(() => {})),
-			),
+			Promise.all(Array.from(document.images).map((image) => image.decode().catch(() => {}))),
 			new Promise((resolve) => setTimeout(resolve, 10_000)),
 		]),
 	);

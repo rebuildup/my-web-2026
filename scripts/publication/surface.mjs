@@ -207,6 +207,15 @@ export const SURFACE_DECLARATIONS = [
 			'Public, canonical, nav-linked showcase — it satisfies the same membership rule the sitemap generator applies, so it is a sitemap target.',
 	},
 	{
+		id: '/privacy',
+		path: '/privacy',
+		classification: 'public',
+		sitemap: false,
+		files: ['src/routes/privacy.tsx'],
+		reason:
+			'Public data lifecycle notice (Issue #1490); renders the published privacy registry projection and is linked from the home footer and page footers, but is deliberately excluded from the sitemap (SITEMAP_EXCLUSIONS) and is not a sitemap target.',
+	},
+	{
 		id: '/admin',
 		path: '/admin',
 		classification: 'internal',

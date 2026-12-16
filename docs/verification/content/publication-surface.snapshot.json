@@ -364,6 +364,20 @@
 				"reason": "Per-project detail. Expands from the published+public slugs of the committed Notion portfolio snapshot unioned with the D1 rows the loader serves; the loader serves `visibility = public` rows only."
 			},
 			{
+				"id": "/privacy",
+				"path": "/privacy",
+				"classification": "public",
+				"sitemap": false,
+				"dynamic": null,
+				"files": [
+					"src/routes/privacy.tsx"
+				],
+				"urls": [
+					"/privacy"
+				],
+				"reason": "Public data lifecycle notice (Issue #1490); renders the published privacy registry projection and is linked from the home footer and page footers, but is deliberately excluded from the sitemap (SITEMAP_EXCLUSIONS) and is not a sitemap target."
+			},
+			{
 				"id": "/projects/dotfiles",
 				"path": "/projects/dotfiles",
 				"classification": "public",
@@ -603,6 +617,7 @@
 			"/portfolio/ugoita",
 			"/portfolio/usoto",
 			"/portfolio/yukikate",
+			"/privacy",
 			"/projects/dotfiles",
 			"/share/procon2026/",
 			"/stack",
@@ -658,6 +673,7 @@
 			"schema.org",
 			"script.google.com",
 			"scripts.sil.org",
+			"social-plugins.line.me",
 			"tiny.one",
 			"twitch.tv",
 			"twitter.com",
@@ -751,22 +767,12 @@
 				]
 			},
 			{
-				"url": "http://www.w3.org/1999/xlink",
-				"host": "www.w3.org",
-				"kind": "external",
-				"id": true,
-				"files": [
-					"external/prototype/public/vite.svg"
-				]
-			},
-			{
 				"url": "http://www.w3.org/2000/svg",
 				"host": "www.w3.org",
 				"kind": "external",
 				"id": true,
 				"files": [
-					"external/prototype/public/vite.svg",
-					"external/readmark/public/favicon.svg",
+					"public/cursor.svg",
 					"public/favicon.svg",
 					"public/github-profile/skills/aftereffects.svg",
 					"public/github-profile/skills/androidstudio-dark.svg",
@@ -850,6 +856,7 @@
 					"public/github-profile/stack/light-mobile.svg",
 					"src/editorial/primitives/media/Symbol.tsx",
 					"src/home/chrome/mark.tsx",
+					"src/home/reactions/controls/share.tsx",
 					"src/http/github-profile/data/bands.ts",
 					"src/http/github-profile/data/status.ts",
 					"src/http/github-profile/render/card.ts",
@@ -1154,17 +1161,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"external/prototype/index.html",
 					"src/tools/manifest.json"
-				]
-			},
-			{
-				"url": "https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100..900&family=Shippori+Antique+B1&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic&display=swap",
-				"host": "fonts.googleapis.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"external/prototype/index.html"
 				]
 			},
 			{
@@ -1173,7 +1170,6 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"external/prototype/index.html",
 					"src/tools/manifest.json"
 				]
 			},
@@ -4811,6 +4807,15 @@
 				]
 			},
 			{
+				"url": "https://rebuildup.dev/privacy",
+				"host": "rebuildup.dev",
+				"kind": "origin",
+				"id": false,
+				"files": [
+					"src/routes/privacy.tsx"
+				]
+			},
+			{
 				"url": "https://rebuildup.dev/projects/dotfiles",
 				"host": "rebuildup.dev",
 				"kind": "origin",
@@ -4905,6 +4910,15 @@
 				]
 			},
 			{
+				"url": "https://social-plugins.line.me/lineit/share?url=",
+				"host": "social-plugins.line.me",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/home/reactions/controls/share.tsx"
+				]
+			},
+			{
 				"url": "https://tiny.one/readme-stats",
 				"host": "tiny.one",
 				"kind": "external",
@@ -4986,6 +5000,15 @@
 				]
 			},
 			{
+				"url": "https://twitter.com/intent/tweet?text=",
+				"host": "twitter.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/home/reactions/controls/share.tsx"
+				]
+			},
+			{
 				"url": "https://twitter.com/snzkuo/status/1962833748761976865",
 				"host": "twitter.com",
 				"kind": "external",
@@ -5000,7 +5023,6 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"external/prototype/index.html",
 					"src/tools/manifest.json"
 				]
 			},
@@ -5038,6 +5060,15 @@
 				"id": false,
 				"files": [
 					"public/share/procon2026/index.html"
+				]
+			},
+			{
+				"url": "https://www.facebook.com/sharer/sharer.php?u=",
+				"host": "www.facebook.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/home/reactions/controls/share.tsx"
 				]
 			},
 			{
@@ -6457,15 +6488,68 @@
 		]
 	},
 	"approvedTransition": {
-		"addedPublicUrls": [],
+		"addedPublicUrls": [
+			"/privacy"
+		],
 		"removedPublicUrls": [],
-		"addedExternalUrls": [],
-		"removedExternalUrls": [],
-		"addedExternalHosts": [],
+		"addedExternalUrls": [
+			"https://rebuildup.dev/privacy",
+			"https://social-plugins.line.me/lineit/share?url=",
+			"https://twitter.com/intent/tweet?text=",
+			"https://www.facebook.com/sharer/sharer.php?u="
+		],
+		"removedExternalUrls": [
+			"http://www.w3.org/1999/xlink",
+			"https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100..900&family=Shippori+Antique+B1&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic&display=swap"
+		],
+		"addedExternalHosts": [
+			"social-plugins.line.me"
+		],
 		"removedExternalHosts": [],
 		"addedBoundaryPrefixes": [],
 		"removedBoundaryPrefixes": [],
 		"classificationChanges": [],
-		"findings": []
+		"findings": [
+			{
+				"code": "E004 external-host-added",
+				"severity": "error",
+				"message": "New external host social-plugins.line.me appears in shipped source. A new host is a new outbound dependency and a new privacy surface; record it deliberately with `pnpm run publication:write`."
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://rebuildup.dev/privacy"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://social-plugins.line.me/lineit/share?url="
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://twitter.com/intent/tweet?text="
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://www.facebook.com/sharer/sharer.php?u="
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: http://www.w3.org/1999/xlink"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100..900&family=Shippori+Antique+B1&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic&display=swap"
+			},
+			{
+				"code": "W004 public-url-added",
+				"severity": "warn",
+				"message": "Public URL added: /privacy"
+			}
+		]
 	}
 }

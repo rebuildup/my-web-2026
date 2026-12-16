@@ -78,7 +78,8 @@ test('parseReducedMotionBlocks finds the shipped blocks and keeps their line num
 		'ad-pulse',
 		'ad-reveal',
 		'button-pop',
-		'counter-roll',
+		'counter-draw',
+		'counter-live',
 		'current-location-change',
 		'engagement-step',
 		'home-hero',
@@ -111,7 +112,7 @@ test('isUniversalBlock separates the floor from a component-scoped opt-out', () 
 		true,
 	);
 	assert.equal(
-		isUniversalBlock('\n\t:where([data-motion="counter-roll"]) img { animation: none; }'),
+		isUniversalBlock('\n\t:where([data-motion="counter-draw"]) path { animation: none; }'),
 		false,
 	);
 });
@@ -127,8 +128,8 @@ test('declarationsIn reads property names only', () => {
 
 test('motionHooksIn reads the hook names the stylesheet can reach', () => {
 	assert.deepEqual(
-		[...motionHooksIn(':where([data-motion="counter-roll"]) img { animation: none; }')],
-		['counter-roll'],
+		[...motionHooksIn(':where([data-motion="counter-draw"]) path { animation: none; }')],
+		['counter-draw'],
 	);
 	assert.deepEqual([...motionHooksIn(':where(*, *::before) { animation-duration: 0.01ms; }')], []);
 });
@@ -137,7 +138,7 @@ test('the shipped stylesheet declares the universal reduced-motion floor', () =>
 	const contract = readStylesheetContract();
 	assert.equal(contract.floor.hasUniversalBlock, true);
 	assert.deepEqual(contract.floor.missing, []);
-	assert.equal(contract.optedOutHooks.has('counter-roll'), true);
+	assert.equal(contract.optedOutHooks.has('counter-draw'), true);
 	for (const declaration of FLOOR_DECLARATIONS) {
 		assert.equal(contract.floor.declarations.includes(declaration), true);
 	}
@@ -145,8 +146,8 @@ test('the shipped stylesheet declares the universal reduced-motion floor', () =>
 
 test('readContractConstants resolves the hook constant to its hook name', () => {
 	const constants = readContractConstants();
-	const counter = constants.find((entry) => entry.constant === 'COUNTER_ROLL_MOTION');
-	assert.deepEqual(counter, { constant: 'COUNTER_ROLL_MOTION', name: 'counter-roll' });
+	const counter = constants.find((entry) => entry.constant === 'COUNTER_DRAW_MOTION');
+	assert.deepEqual(counter, { constant: 'COUNTER_DRAW_MOTION', name: 'counter-draw' });
 	// Only `*_MOTION` constants are hook names. The contract also
 	// publishes the attribute, the media query and the prop name, and
 	// treating those as hooks would put the strings "data-motion" and
@@ -302,7 +303,7 @@ test('motionHookAttributes resolves a contract constant, a literal and a compute
 	const constants = readContractConstants();
 	const code = [
 		'export function A() {',
-		'\treturn <div data-motion={COUNTER_ROLL_MOTION} />;',
+		'\treturn <div data-motion={COUNTER_DRAW_MOTION} />;',
 		'}',
 		'export function B() {',
 		'\treturn <div data-motion="spinner" />;',
@@ -315,7 +316,7 @@ test('motionHookAttributes resolves a contract constant, a literal and a compute
 		.flatMap((region) => motionHookAttributes(code, region, constants))
 		.map((hook) => [hook.source, hook.name]);
 	assert.deepEqual(hooks, [
-		['constant', 'counter-roll'],
+		['constant', 'counter-draw'],
 		['literal', 'spinner'],
 		['dynamic', null],
 	]);
@@ -323,10 +324,10 @@ test('motionHookAttributes resolves a contract constant, a literal and a compute
 
 test('hookUsage resolves a data-motion reference to the hook name', () => {
 	const constants = readContractConstants();
-	const code = ['<div', '\tdata-motion={COUNTER_ROLL_MOTION}', '\tclassName={css({})}'].join('\n');
+	const code = ['<div', '\tdata-motion={COUNTER_DRAW_MOTION}', '\tclassName={css({})}'].join('\n');
 	const usages = hookUsage('src/home/access/tiles.tsx', code, constants);
 	assert.equal(usages.length, 1);
-	assert.equal(usages[0].name, 'counter-roll');
+	assert.equal(usages[0].name, 'counter-draw');
 	assert.equal(usages[0].line, 2);
 });
 
@@ -350,12 +351,12 @@ test('the shipped tree satisfies the reduced-motion contract', () => {
 test('the shipped motion surface is paired in both layers', () => {
 	const { surfaces } = collectEvidence();
 	const counter = surfaces.find((surface) => surface.file === 'src/home/access/tiles.tsx');
-	assert.ok(counter, 'the counter roll-up must be reported in the inventory');
+	assert.ok(counter, 'the counter digit construction must be reported in the inventory');
 	assert.equal(counter.kind, 'keyframe animation');
 	// The pairing is per component, and the digit strip is the
 	// component that emits the declarations.
 	assert.equal(counter.region, 'DigitStrip');
-	assert.equal(counter.hooks[0].name, 'counter-roll');
+	assert.equal(counter.hooks[0].name, 'counter-draw');
 	assert.equal(counter.renderTimeOptOut, true);
 	assert.match(counter.stylesheetOptOut, new RegExp(`^${SHIPPED_STYLESHEET}:\\d+$`));
 });
@@ -366,7 +367,7 @@ function rulesFor(code, overrides = {}) {
 	const preferenceProp = overrides.preferenceProp ?? readPreferencePropName();
 	const stylesheet = overrides.stylesheet ?? {
 		file: SHIPPED_STYLESHEET,
-		optedOutHooks: new Map([['counter-roll', 271]]),
+		optedOutHooks: new Map([['counter-draw', 271]]),
 	};
 	const rules = [];
 	for (const region of motionRegions(code)) {
@@ -389,7 +390,7 @@ test('a fully paired component is clean, including the animation shorthand', () 
 			"import { usePrefersReducedMotion } from '../../editorial/reduced-motion';",
 			'export function Good() {',
 			'\tconst reduced = usePrefersReducedMotion();',
-			'\treturn <div data-motion={COUNTER_ROLL_MOTION} className={css({',
+			'\treturn <div data-motion={COUNTER_DRAW_MOTION} className={css({',
 			"\t\tanimation: reduced ? 'none' : 'spin 1s linear infinite',",
 			'\t})} />;',
 			'}',
@@ -421,8 +422,8 @@ test('importing the contract without reading the preference is a violation', () 
 	// preference modes.
 	const rules = rulesFor(
 		[
-			"import { COUNTER_ROLL_MOTION } from '../../editorial/reduced-motion';",
-			'export const Bar = () => <div data-motion={COUNTER_ROLL_MOTION} className={css({',
+			"import { COUNTER_DRAW_MOTION } from '../../editorial/reduced-motion';",
+			'export const Bar = () => <div data-motion={COUNTER_DRAW_MOTION} className={css({',
 			"\tanimationName: 'spin',",
 			"'})}} />;",
 		].join('\n'),
@@ -436,7 +437,7 @@ test('a protected sibling component does not launder an unguarded one', () => {
 			"import { usePrefersReducedMotion } from '../../editorial/reduced-motion';",
 			'export function Protected() {',
 			'\tconst reduced = usePrefersReducedMotion();',
-			'\treturn <div data-motion={COUNTER_ROLL_MOTION} className={css({',
+			'\treturn <div data-motion={COUNTER_DRAW_MOTION} className={css({',
 			"\t\tanimationName: 'ok',",
 			'\t})} />;',
 			'}',

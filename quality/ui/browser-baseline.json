@@ -964,7 +964,7 @@
 		},
 		{
 			"id": "prefers-reduced-motion",
-			"label": "`@media (prefers-reduced-motion: reduce)` (access roll-up opt-out)",
+			"label": "`@media (prefers-reduced-motion: reduce)` (access counter draw opt-out)",
 			"kind": "css",
 			"detect": ["prefers-reduced-motion"],
 			"dataset": {

@@ -695,14 +695,18 @@ markup」しか見ないので、hydration の後に client コードが挿入�
 効くのは decode スケジューリング（viewport 接近まで復号しない）である。
 wire 上の before / after は 0 / 0 で、差が出ないのが実測結果そのもの。
 
-桁が独立した asset として配信される環境（dev SSR document）では同じ
-A/B が 7 → 0 になる。`browser/lazy-media.spec.ts` は測定した document が
-どちらの形だったかを `digitImagesInlined` として記録し、control leg は
-自分の測定した形のほうを assert する（二つの別物を黙って比較しないため）。
-`digitImagesInlined` は**桁ストリップ（counter tile）内の画像だけ**から判定する。
-ページ全体の `<img>` で判定すると、桁が inline のまま横に通常 URL の画像が
-1 枚増えただけでフラグが `false` に振れ、control leg が「出るはずの無い
-7 件」を要求してしまう。
+> **履歴上の実装証跡 (#487)**: 以下の数値と説明は、この測定が記録された
+> digit WebP 実装のもの。Issue #1501 で counter は inline SVG path に戻り、
+> digit image request / decode / lazy-loading の前提は現行実装には適用されない。
+> ここに残る A/B 値は #487 当時の測定を再現する記録であり、現行 markup の
+> 説明として読まないこと。
+
+現行の browser spec は `digitSvgCount` と `digitStripName` を記録し、enabled
+counter の 7 SVG path と grouped accessible name を確認する。下の WebP request /
+decode 表と `digitImagesInlined` の説明は #487 時点の report schema に限る。
+
+上記の request / inlining の説明は当時の実装・schema に関する履歴であり、
+現行 spec は WebP 別 asset / inline image の判定を行わない。
 
 ### CI 実測（counter disabled = 既定の E2E 状態）
 
@@ -779,15 +783,11 @@ enabled 状態の markup 規則は workerd 側（`validate:fast`）が常に検�
   `src/home/access/tiles.tsx` の `<img loading>` 明示だけ。GA4・フォント・
   Tool 本体の bundle 分割などは範囲外（それぞれ別 ticket の領域）。
 
-### 未決の owner decision（この PR では決めない）
+### #487 時点の未決 owner decision
 
-1. **桁のロールアップと lazy の相互作用**。`counterDigitRoll` は mount 時の
-   アニメーション（delay 0–480 ms）なので、fold より下で mount された strip は
-   lazy 取得より先にロールを終えます。訪問者がスクロールして lazy な画像が
-   届いた時点では「転がる」ではなく「定位置に着く」表示になります。intersection
-   でロールを再発火させるか `eager` に戻すかは**見え方の product decision** で、
-   本 Issue の「1 要素」スコープ（loading モードの宣言）外のため、ここでは
-   決めるしていません。docstring にはその事実だけを残しています。
+1. **桁のロールアップと lazy の相互作用**（#1501 で適用外）。当時の
+   `counterDigitRoll` と lazy image の懸念は、digit が inline SVG に戻ったため
+   現行実装には適用されない。
 2. **portfolio media の loading 契約テストの帰属**。
    `src/portfolio/components/lists/Media.test.tsx` は本 Issue が変更しない
    surface の characterization test ですが、「media は既定 lazy」という契約は

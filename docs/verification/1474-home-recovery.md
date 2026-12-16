@@ -23,7 +23,7 @@
 | `src/about/facts/*`、`src/editorial/navigation/*`、`src/editorial/primitives/{actions,icons,styles}` の旧 path | 不採用 | 現行は `about/profile/*`、`editorial/menu/*`、`editorial/primitives/{controls,media,type}`。import のみ現行 path へ写像。 |
 | snapshot の monolithic `HomePage` / composer 分割の全面置換 | 不採用 | 現行 `src/home/**` の composer・fieldlog・privacy・access 実装を保持し、`/` route が必要とする section だけを `routes/index.tsx` に集約した。 |
 | snapshot の Button 全面実装（fill sweep / char split / controlFloat shadow） | 不採用 | 現行 Button は別の確定 contract を持つ。Home 専用の `MediaLink` と最小限の `icon` / `frame` 追加で要件を満たし、他 surface の button chrome を変えない。 |
-| 旧 counter SVG/animejs 実装 | 不採用 | 現行 `CounterTile` は digit WebP + `counterDigitRoll` + `COUNTER_ROLL_MOTION` を持つ。snapshot の `counterDraw` / `counterClear` / `counterVertex` / `counterFill` / `counterFinish` / `counterPulse` keyframe は現行 Home が使わないため追加しない。 |
+| 旧 counter SVG/animejs 実装 | 当時は不採用（#1501 で判断を更新） | この記録時点では現行 `CounterTile` が digit WebP + `counterDigitRoll` + `COUNTER_ROLL_MOTION` を持っていたため、snapshot の `counterDraw` 系 keyframe は追加しなかった。Issue #1501 はその後 SVG 桁と `counter-draw` 構築演出を復元し、この判断を置き換えた。 |
 
 ## reconcile fix（回収差分とは別の最小修正）
 

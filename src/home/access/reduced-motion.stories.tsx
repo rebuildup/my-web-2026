@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import type { ReactNode } from 'react';
 import { usePrefersReducedMotion } from '../../editorial/reduced-motion.ts';
+import { DIGIT_EFFECTS } from './digit-effects';
 import type { HomeCounterData } from './load.ts';
 import { CounterTile } from './tiles.tsx';
 
@@ -26,8 +27,8 @@ import { CounterTile } from './tiles.tsx';
  *                 NOT enough for `MotionOn`: on a machine whose OS asks
  *                 for reduced motion, `src/styles.css` reduces every
  *                 animation duration and neutralises the hook's
- *                 selector, and both of those win against the inline
- *                 style. The fixture therefore re-arms the stylesheet
+ *                 selector, and both of those win against the component
+ *                 utility. The fixture therefore re-arms the stylesheet
  *                 layer too (`MOTION_EMULATION_CSS`), and the banner
  *                 says so — a forced fixture that does not actually
  *                 move would claim a comparison it never performed.
@@ -68,57 +69,17 @@ const CASE_IDS = {
 	compact: '04-compact',
 } as const;
 
-/** Digit slots `CounterTile` renders (`DIGIT_SLOTS` in `tiles.tsx`). */
-const DIGIT_SLOTS = 7;
-
-/**
- * Per-digit stagger of the roll-up, mirroring `tiles.tsx`.
- *
- * INTENDED motion, not shipped motion: Panda evaluates
- * `animationDelay: calc(var(--counter-stagger, 0ms) + ${index * 80}ms)`
- * statically per `css()` call, so the generated stylesheet today carries
- * only the `index === 0` rule and every digit shares one delay. The
- * fixture re-arms the intended stagger so the motion design is visible
- * in the forced preview, and this comment is what keeps the preview from
- * being read as evidence of the shipped frame.
- */
-const STAGGER_MS = 80;
-
 /**
  * Re-arm the stylesheet's reduced-motion opt-out inside the forced
- * no-preference fixture.
- *
- * `src/styles.css` declares, inside `@media (prefers-reduced-motion:
- * reduce)`, a universal floor (`animation-duration: 0.01ms
- * !important`) and a hook-scoped `animation: none !important`. Both
- * are `!important`, so on a machine with the OS preference set they
- * beat the inline animation the component emits — the banner would
- * say "forced no-preference" while nothing moved. These rules are
- * scoped to the fixture and carry a higher specificity, which is what
- * wins.
- *
- * The values mirror the literals inside the `css()` call in
- * `tiles.tsx`; they cannot be imported from there because Panda reads
- * that object literal at build time (see the comment in that file, and
- * "Two implementation traps" in `docs/verification/a11y/README.md`).
- * The per-digit `animation-delay` half is the one exception — it is the
- * intended stagger the shipped stylesheet does not yet emit (see
- * `STAGGER_MS`), so the preview is a design view, not a capture of
- * production motion.
+ * no-preference fixture. The shipped component puts the per-path
+ * animation in the `--digit-motion` custom property, so this higher-
+ * specificity rule restores that sequence when the host OS asks
+ * for reduced motion but the story is pinned to motion-on.
  */
 const MOTION_EMULATION_CSS = [
-	'[data-motion-emulation="no-preference"] :where([data-motion="counter-roll"]) img {',
-	'\tanimation-name: counterDigitRoll !important;',
-	'\tanimation-duration: 320ms !important;',
-	'\tanimation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1) !important;',
-	'\tanimation-fill-mode: both !important;',
-	...Array.from(
-		{ length: DIGIT_SLOTS },
-		(_unused, index) =>
-			`[data-motion-emulation="no-preference"] :where([data-motion="counter-roll"]) img:nth-child(${
-				index + 1
-			}) { animation-delay: ${index * STAGGER_MS}ms !important; }`,
-	),
+	'[data-motion-emulation="no-preference"] [data-motion="counter-draw"] path {',
+	'\tanimation: var(--digit-motion) !important;',
+	'}',
 ].join('\n');
 
 /** 1,234 hits, delta and period labels present. */
@@ -243,17 +204,35 @@ function FixtureBody({ reducedMotion }: { reducedMotion?: boolean }) {
 				label="01 normal"
 				caption="1,234 page views · delta · period · last hit"
 			>
-				<CounterTile data={NORMAL} locale="en" now={clock} reducedMotion={reducedMotion} />
+				<CounterTile
+					data={NORMAL}
+					locale="en"
+					now={clock}
+					reducedMotion={reducedMotion}
+					digitEffect={DIGIT_EFFECTS.construction}
+				/>
 			</Case>
 			<Case caseId={CASE_IDS.empty} label="02 empty" caption="count 0 · no first hit · no last hit">
-				<CounterTile data={EMPTY} locale="en" now={clock} reducedMotion={reducedMotion} />
+				<CounterTile
+					data={EMPTY}
+					locale="en"
+					now={clock}
+					reducedMotion={reducedMotion}
+					digitEffect={DIGIT_EFFECTS.construction}
+				/>
 			</Case>
 			<Case
 				caseId={CASE_IDS.failure}
 				label="03 failure"
 				caption="consumer API key not configured — em-dash, no digit strip"
 			>
-				<CounterTile data={UNAVAILABLE} locale="en" now={clock} reducedMotion={reducedMotion} />
+				<CounterTile
+					data={UNAVAILABLE}
+					locale="en"
+					now={clock}
+					reducedMotion={reducedMotion}
+					digitEffect={DIGIT_EFFECTS.construction}
+				/>
 			</Case>
 			<Case
 				caseId={CASE_IDS.compact}
@@ -261,7 +240,13 @@ function FixtureBody({ reducedMotion }: { reducedMotion?: boolean }) {
 				caption="320 px column — the shipped mobile column width"
 			>
 				<div style={narrow}>
-					<CounterTile data={NORMAL} locale="en" now={clock} reducedMotion={reducedMotion} />
+					<CounterTile
+						data={NORMAL}
+						locale="en"
+						now={clock}
+						reducedMotion={reducedMotion}
+						digitEffect={DIGIT_EFFECTS.construction}
+					/>
 				</div>
 			</Case>
 		</div>

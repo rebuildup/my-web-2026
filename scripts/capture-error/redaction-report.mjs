@@ -28,8 +28,7 @@
  *     lossless raster for a page that is regenerated on demand.
  *   - Playwright cannot write WebP (`page.screenshot({ type })`
  *     only accepts png / jpeg), so the PNG buffer it returns is
- *     re-encoded with `sharp` — the same devDependency
- *     `scripts/generate/counter-digits.mjs` uses. sharp stays a
+ *     re-encoded with the `sharp` devDependency. sharp stays a
  *     devDependency: only this script imports it, never the Worker
  *     or SSR runtime.
  *   - Width is capped at 1600 px (`withoutEnlargement`, so the

@@ -18,8 +18,7 @@
  *   pnpm run verification:input-matrix
  *
  * Playwright cannot encode WebP, so the page is screenshotted into a
- * Buffer and re-encoded with the `sharp` devDependency already used by
- * `scripts/generate/counter-digits.mjs`: width-capped and moderately
+ * Buffer and re-encoded with the `sharp` devDependency: width-capped and moderately
  * compressed (quality 80), because a committed PNG screenshot is the
  * single largest artefact in the repository.
  *

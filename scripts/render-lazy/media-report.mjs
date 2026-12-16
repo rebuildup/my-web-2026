@@ -101,37 +101,23 @@ function waterfallRows(leg) {
 }
 
 /**
- * The `image` / `media` claim, qualified by the document shape that was
- * actually measured.
- *
- * On the production build the digit WebPs are inlined `data:` URIs, so
- * zero image responses really does mean "no image left the wire for the
- * first paint". On the dev SSR document they are ordinary asset
- * requests, and the same sentence would be false — so the two shapes
- * get different wording instead of one optimistic line.
+ * Inline SVG digit paths do not create image responses in either build.
+ * Any measured image response belongs to another home asset.
  */
 function mediaCountClaim(leg) {
 	const images = leg.resourceTypeCounts?.image ?? 0;
 	const media = leg.resourceTypeCounts?.media ?? 0;
-	if (leg.digitImagesInlined) {
-		return '<code>image</code> / <code>media</code> が 0 であること自体が「初回 Home で画像は 1 枚も wire に出ない」測定結果。';
-	}
-	return `桁が独立した asset として配信された document（<code>digitImagesInlined=false</code>）なので digit が <code>image</code> 応答として出るのは仕様どおり: image ${images} / media ${media}。`;
+	return `counter digits は inline SVG のため image 応答を発生させない。home 全体の image / media 応答: image ${images} / media ${media}。`;
 }
 
 /**
- * Which document shape the digits were served in, in words the reader
- * of the image can act on. A disabled counter renders no digits at all,
- * which is a third case that is neither "inlined" nor "separate asset".
+ * Describe the current counter representation, including its disabled state.
  */
 function inlineShape(leg) {
-	if (leg.digitImageCount === 0) {
-		return '桁ストリップ未描画（counter disabled）のため、桁の inline 判定は該当しない。';
+	if (leg.digitSvgCount === 0) {
+		return '桁ストリップ未描画（counter disabled）。';
 	}
-	if (leg.digitImagesInlined) {
-		return '本番ビルドは桁 WebP（0.2–0.9 KB/枚）を <code>data:image/webp;base64</code> として HTML に inline する（Vite <code>assetsInlineLimit</code>）。したがって本番 document には digit の network リクエストが存在せず、<code>loading</code> 属性は decode スケジューリング（viewport 接近まで復号しない）に効く。wire 上は before / after とも 0 リクエストで差が出ないのが実測であり、この Ticket が 7 → 0 を主張していないのはそのため。';
-	}
-	return '桁 WebP は独立した asset リクエストとして配信されている。';
+	return `${leg.digitSvgCount} 個の桁は inline SVG path で描画。digit image の network request / decode は発生しない。accessible name: <code>${escapeHtml(leg.digitStripName ?? '(missing)')}</code>`;
 }
 
 /**
@@ -152,7 +138,7 @@ function surfaceDescription(leg) {
 }
 
 function render({ before, after, tool }) {
-	const hasDigits = after.digitImageCount > 0;
+	const hasDigits = after.digitSvgCount > 0;
 	const conditions = `
 		<h2>測定条件 / measurement conditions</h2>
 		<table class="kv">
@@ -168,17 +154,12 @@ function render({ before, after, tool }) {
 
 	const digitRows = hasDigits
 		? [
+				row('counter SVG digit paths', '7', String(after.digitSvgCount), after.digitSvgCount === 7),
 				row(
-					'初回 Home の digit WebP リクエスト（load イベントまで）',
-					'0',
-					String(after.digitImagesBeforeLoad),
-					after.digitImagesBeforeLoad === 0,
-				),
-				row(
-					'スクロール後に復号できた digit',
-					'7',
-					String(after.loadedImageCount),
-					after.loadedImageCount === 7,
+					'counter strip accessible name',
+					'page views label',
+					after.digitStripName ?? '(missing)',
+					/ page views$/.test(after.digitStripName ?? ''),
 				),
 			].join('\n')
 		: `<tr><td colspan="4"><em>counter disabled（<code>MY_WEB_2026_CONSUMER_API_KEY</code> 未設定）: digit strip 自体が未描画のため該当なし</em></td></tr>`;
@@ -202,10 +183,9 @@ function render({ before, after, tool }) {
 				)}
 				${row(
 					'&lt;img&gt; の loading 明示',
-					'全件',
+					'存在する場合は全件',
 					`${after.imgTags.filter((tag) => /loading="(lazy|eager)"/.test(tag)).length}/${after.imgTags.length}`,
-					after.imgTags.length > 0 &&
-						after.imgTags.every((tag) => /loading="(lazy|eager)"/.test(tag)),
+					after.imgTags.every((tag) => /loading="(lazy|eager)"/.test(tag)),
 				)}
 				${digitRows}
 				${row(
@@ -226,19 +206,17 @@ function render({ before, after, tool }) {
 	const shape = inlineShape(after);
 
 	const ab = `
-		<h2>before / after（同一ビルド・同一ブラウザ・同一 throttle、<code>loading</code> 属性だけを変えた A/B）</h2>
+		<h2>before / after（同一 build / browser / throttle、image mode 属性を変えた A/B）</h2>
 		<table class="grid">
-			<thead><tr><th>leg</th><th class="num">digit 取得（load 前）</th><th class="num">digit 取得（合計）</th><th class="num">応答数</th><th class="num">document bytes</th><th class="num">asset bytes</th></tr></thead>
+			<thead><tr><th>leg</th><th class="num">counter SVG</th><th class="num">image 応答</th><th class="num">応答数</th><th class="num">document bytes</th><th class="num">asset bytes</th></tr></thead>
 			<tbody>
-				<tr><td>before — #487 以前の markup（<code>loading</code> / <code>decoding</code> 属性を除去した同一 body）</td><td class="num">${before.digitImagesBeforeLoad}</td><td class="num">${before.digitImagesAfterScroll}</td><td class="num">${before.responseCount}</td><td class="num">${after.documentBytesPreTicket.toLocaleString('en-US')}</td><td class="num">${kb(before.totalBytes)}</td></tr>
-				<tr><td>after — <code>loading="lazy"</code> 宣言（main）</td><td class="num">${after.digitImagesBeforeLoad}</td><td class="num">${after.digitImagesAfterScroll}</td><td class="num">${after.responseCount}</td><td class="num">${after.documentBytes.toLocaleString('en-US')}</td><td class="num">${kb(after.totalBytes)}</td></tr>
+				<tr><td>before — <code>loading</code> / <code>decoding</code> を除去した body</td><td class="num">${before.digitSvgCount}</td><td class="num">${before.resourceTypeCounts?.image ?? 0}</td><td class="num">${before.responseCount}</td><td class="num">${after.documentBytesPreTicket.toLocaleString('en-US')}</td><td class="num">${kb(before.totalBytes)}</td></tr>
+				<tr><td>after — main markup</td><td class="num">${after.digitSvgCount}</td><td class="num">${after.resourceTypeCounts?.image ?? 0}</td><td class="num">${after.responseCount}</td><td class="num">${after.documentBytes.toLocaleString('en-US')}</td><td class="num">${kb(after.totalBytes)}</td></tr>
 			</tbody>
 		</table>
-		<p class="note">${shape} この 2 属性そのものが home HTML に載せるコストは ${(
+		<p class="note">${shape} 現行の <code>&lt;img&gt;</code> の loading / decoding 属性が home HTML に載せる差分は ${(
 			after.documentBytes - after.documentBytesPreTicket
-		).toLocaleString(
-			'en-US',
-		)} bytes（7 枚 × （<code> loading="lazy"</code> + <code> decoding="async"</code>））。</p>`;
+		).toLocaleString('en-US')} bytes。</p>`;
 
 	const waterfall = `
 		<h2>waterfall — home first paint（after leg, first-party responses）</h2>
@@ -386,7 +364,7 @@ try {
 console.log(
 	[
 		`report: ${shortSha(after)} · ${after.profile}`,
-		`digit images before load: before=${before.digitImagesBeforeLoad} after=${after.digitImagesBeforeLoad}`,
+		`counter SVG paths: before=${before.digitSvgCount} after=${after.digitSvgCount}`,
 		`tool artifact requests on home: ${after.toolArtifactResponses.length} / on tool route: ${tool.toolArtifactResponses.length}`,
 		`wrote ${outFile.replace(`${root}/`, '')} (${Math.round(info.size / 1024)} KB)`,
 	].join('\n'),

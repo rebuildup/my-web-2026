@@ -45,7 +45,8 @@
 			"RecordRow",
 			"Disclosure",
 			"MediaFrame",
-			"MaterialSymbol"
+			"MaterialSymbol",
+			"ControlLink"
 		],
 		"notes": [
 			"Names are the L1/L2 vocabulary of layout-system.md §1. #1106 implements them; until a primitive exists its clause is enforced against the allowlist, not against the missing import.",

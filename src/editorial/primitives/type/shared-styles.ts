@@ -352,9 +352,13 @@ export const inlineIconRow = css.raw({
  */
 
 // Literal classes are visible to Panda's static extractor at their source.
+// The 150ms step is `durations.control` (raw token, Issue #1484) — the
+// shared control transition is its single consumer, so the generated CSS
+// resolves it to `var(--durations-control)` and the token has no unused
+// alias beside the contract.
 export const controlMotionClass = css({
 	transition:
-		'background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease',
+		'background-color {durations.control} ease, color {durations.control} ease, border-color {durations.control} ease, transform {durations.control} ease, box-shadow {durations.control} ease',
 	_active: { transform: 'translateY(1px)' },
 });
 

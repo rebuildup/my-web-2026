@@ -297,6 +297,28 @@ export const rawTokens = {
 		measure: { value: '800px' },
 		page: { value: '1024px' },
 	},
+	durations: {
+		// Motion durations harvested from the shipped Home
+		// (Issue #1484). Named by the role they play in the motion
+		// vocabulary, not by magnitude — a value appears here when
+		// more than one decision shares its reason to change.
+		control: { value: '150ms' }, // shared control transition step (controlMotionClass)
+		pop: { value: '200ms' }, // buttonPop one-shot on pointer enter
+		spring: { value: '260ms' }, // work-frame hover lift (pairs with easings.spring)
+		mask: { value: '320ms' }, // outer clip reveal, completing before the colour layer
+		sweep: { value: '520ms' }, // colour-layer reveal inside the work frame
+	},
+	easings: {
+		// Curves harvested from the shipped Home (Issue #1484).
+		// `easings.hero` (the heroLetter glyph entrance overshoot,
+		// `cubic-bezier(0.22, 0.7, 0.32, 1)`) is deliberately NOT a
+		// token: it lives only inside the hero intro's one-shot
+		// `animation` shorthand, where Panda cannot resolve a token
+		// reference, and the entrance sequence is page-specific
+		// art direction — promoting it would add an unused alias.
+		spring: { value: 'cubic-bezier(0.22, 1.45, 0.36, 1)' }, // frame hover lift settle
+		sweep: { value: 'cubic-bezier(0.55, 0, 0.45, 1)' }, // clip-path colour reveal
+	},
 	spacing: {
 		// Whitespace scale — values step at ≈1.618x so the contrast
 		// between small clusters and page-level beats is dramatic.

@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { type ComponentPropsWithoutRef, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { css, cx } from '../../styled-system/css';
 import { ABOUT_DATA } from '../about/profile/data.ts';
 import { ABOUT_LINKS } from '../about/profile/links.ts';
@@ -9,6 +9,7 @@ import { PUBLIC_NAV_ITEMS } from '../editorial/menu/PublicNav.tsx';
 import { ROUTE_LABELS } from '../editorial/menu/route-labels.ts';
 import { SkipLink } from '../editorial/primitives/blocks/SkipLink.tsx';
 import { Button } from '../editorial/primitives/controls/Button.tsx';
+import { ControlLink } from '../editorial/primitives/controls/ControlLink.tsx';
 import { useControlHoverMotion } from '../editorial/primitives/controls/control-hover.ts';
 import { BrandGlyph, X_PATH } from '../editorial/primitives/media/BrandGlyph.tsx';
 import { MaterialSymbol } from '../editorial/primitives/media/Symbol.tsx';
@@ -268,51 +269,6 @@ const heroGlyphs = heroPhrases.flatMap(({ text, start }) =>
 	Array.from(text, (glyph, index) => ({ glyph, delay: start + index * 22 })),
 );
 
-function MediaLink({
-	className,
-	onPointerEnter,
-	onPointerLeave,
-	pop = true,
-	...props
-}: ComponentPropsWithoutRef<'a'> & { pop?: boolean }) {
-	const hover = useControlHoverMotion(usePrefersReducedMotion(), { iconPopScale: 0.35 });
-	return (
-		<a
-			{...props}
-			ref={hover.rootRef}
-			onPointerEnter={(event) => {
-				onPointerEnter?.(event);
-				if (event.pointerType !== 'touch') hover.onPointerEnter(event);
-			}}
-			onPointerLeave={(event) => {
-				onPointerLeave?.(event);
-				if (event.pointerType !== 'touch') hover.onPointerLeave(event);
-			}}
-			data-motion={BUTTON_POP_MOTION}
-			className={cx(
-				css({
-					position: 'relative',
-					color: 'text.default',
-					textDecoration: 'none',
-					_focusVisible: focusRing,
-					_motionSafe: pop
-						? {
-								_hover: {
-									animationName: 'buttonPop',
-									animationDuration: '200ms',
-									animationTimingFunction: 'ease-out',
-								},
-							}
-						: undefined,
-					_motionReduce: { _hover: { opacity: 0.8 } },
-				}),
-				controlMotionClass,
-				className,
-			)}
-		/>
-	);
-}
-
 function LinkLabel({ text, stagger = false }: { text: string; stagger?: boolean }) {
 	const reduced = usePrefersReducedMotion();
 	return Array.from(text, (char, index) => (
@@ -533,7 +489,7 @@ function HomeHero({
 					},
 				})}
 			>
-				<MediaLink
+				<ControlLink
 					href="/about"
 					aria-label={`${handle} ${fullName}`}
 					className={css({
@@ -598,7 +554,7 @@ function HomeHero({
 							<LinkLabel text={fullName} />
 						</span>
 					</span>
-				</MediaLink>
+				</ControlLink>
 				<div
 					className={css({
 						position: 'relative',
@@ -817,7 +773,7 @@ function HomeFooter() {
 				})}
 			>
 				<div className={css({ display: 'flex', alignItems: 'center', gap: '3' })}>
-					<MediaLink
+					<ControlLink
 						href="/"
 						aria-label="ホーム"
 						className={css({
@@ -827,7 +783,7 @@ function HomeFooter() {
 						})}
 					>
 						<ProfileIcon />
-					</MediaLink>
+					</ControlLink>
 					<div
 						className={css({
 							display: 'flex',
@@ -836,7 +792,7 @@ function HomeFooter() {
 							gap: '1',
 						})}
 					>
-						<MediaLink
+						<ControlLink
 							href="/"
 							className={css({
 								fontWeight: '700',
@@ -848,13 +804,13 @@ function HomeFooter() {
 							<span className={css({ display: 'inline-flex', overflow: 'hidden' })}>
 								<LinkLabel text={ABOUT_DATA.identity.handle} />
 							</span>
-						</MediaLink>
+						</ControlLink>
 						<nav
 							aria-label="SNS・ショップ"
 							className={css({ display: 'flex', alignItems: 'center' })}
 						>
 							{socialLinks.map((link) => (
-								<MediaLink
+								<ControlLink
 									key={link.id}
 									href={link.url}
 									target="_blank"
@@ -884,7 +840,7 @@ function HomeFooter() {
 									<span data-btn-icon="" className={css({ display: 'flex', position: 'relative' })}>
 										<BrandGlyph d={socialIcons[link.id]} size={20} />
 									</span>
-								</MediaLink>
+								</ControlLink>
 							))}
 						</nav>
 					</div>
@@ -931,7 +887,7 @@ const workFrame = css({
 		pointerEvents: 'none',
 		// The outer mask clears toward the bottom right while the inner reveal finishes.
 		clipPath: 'polygon(100% 100%, 100% 100%, 100% 100%)',
-		_motionSafe: { transition: 'clip-path 320ms cubic-bezier(0.55, 0, 0.45, 1)' },
+		_motionSafe: { transition: 'clip-path {durations.mask} {easings.sweep}' },
 	},
 	'& [data-work-color] img': {
 		clipPath: 'polygon(0 0, 0 0, 0 0)',
@@ -944,12 +900,12 @@ const workFrame = css({
 		},
 		'& [data-work-color] img': {
 			clipPath: 'polygon(0 0, 200% 0, 0 200%)',
-			_motionSafe: { transition: 'clip-path 520ms cubic-bezier(0.55, 0, 0.45, 1)' },
+			_motionSafe: { transition: 'clip-path {durations.sweep} {easings.sweep}' },
 		},
 	},
 	_motionSafe: {
 		'& [data-work-frame]:not([data-btn-char])': {
-			transition: 'translate 260ms cubic-bezier(0.22, 1.45, 0.36, 1)',
+			transition: 'translate {durations.spring} {easings.spring}',
 		},
 		_hover: { '& [data-work-frame]:not([data-btn-char])': { translate: '0 -3px' } },
 		_active: { '& [data-work-frame]': { translate: '0 0' } },
@@ -989,7 +945,7 @@ function WorkCover({ work, thumbnail = false }: { work: HomeWork; thumbnail?: bo
 function WorkLink({ work, duplicate }: { work: HomeWork; duplicate: boolean }) {
 	const reduced = usePrefersReducedMotion();
 	return (
-		<MediaLink
+		<ControlLink
 			pop={false}
 			href={`/portfolio/${work.slug}`}
 			aria-label={work.title}
@@ -1012,7 +968,7 @@ function WorkLink({ work, duplicate }: { work: HomeWork; duplicate: boolean }) {
 					_hover: {
 						_motionSafe: {
 							'& [data-work-frame]::after': {
-								animation: 'workColorSweep 520ms cubic-bezier(0.55, 0, 0.45, 1)',
+								animation: 'workColorSweep {durations.sweep} {easings.sweep}',
 							},
 						},
 					},
@@ -1036,7 +992,7 @@ function WorkLink({ work, duplicate }: { work: HomeWork; duplicate: boolean }) {
 			>
 				<WorkCover work={work} />
 			</span>
-		</MediaLink>
+		</ControlLink>
 	);
 }
 
@@ -1065,7 +1021,7 @@ function WorkCaption({ work }: { work: HomeWork }) {
 			data-motion-state={reduced ? 'reduced' : 'animated'}
 			className={css({
 				width: 'fit-content',
-				maxWidth: 'min(800px, var(--slide), 100% - 2 * var(--gutter))',
+				maxWidth: 'min({sizes.measure}, var(--slide), 100% - 2 * var(--gutter))',
 				marginInline: 'auto',
 				display: 'flex',
 				alignItems: 'center',
@@ -1075,7 +1031,7 @@ function WorkCaption({ work }: { work: HomeWork }) {
 				_motionSafe: { animation: 'heroDetail 220ms ease-out backwards' },
 			})}
 		>
-			<MediaLink
+			<ControlLink
 				href={`/portfolio/${work.slug}`}
 				aria-label={work.title}
 				title={work.title}
@@ -1092,7 +1048,7 @@ function WorkCaption({ work }: { work: HomeWork }) {
 				})}
 			>
 				<LinkLabel text={work.title} />
-			</MediaLink>
+			</ControlLink>
 			{work.description && (
 				<p
 					title={work.description}
@@ -1120,7 +1076,7 @@ function WorkCaption({ work }: { work: HomeWork }) {
 					{work.links.map(({ href, label }) => {
 						const icon = label === 'X' ? X_PATH : socialIcons[label.toLowerCase()];
 						return (
-							<MediaLink
+							<ControlLink
 								key={href}
 								href={href}
 								target="_blank"
@@ -1161,7 +1117,7 @@ function WorkCaption({ work }: { work: HomeWork }) {
 										<LinkLabel text={label} />
 									</span>
 								)}
-							</MediaLink>
+							</ControlLink>
 						);
 					})}
 				</ScrollRegion>
@@ -1224,7 +1180,7 @@ function WorkThumbnail({
 						opacity: 1,
 						_motionSafe: {
 							'& [data-work-frame]::after': {
-								animation: 'workColorSweep 520ms cubic-bezier(0.55, 0, 0.45, 1)',
+								animation: 'workColorSweep {durations.sweep} {easings.sweep}',
 							},
 						},
 					},
@@ -1418,8 +1374,8 @@ function HomeRoute() {
 				id="main"
 				className={css({
 					display: 'grid',
-					gridTemplateColumns: '1fr minmax(0, min(800px, 100% - var(--gutter) * 2)) 1fr',
-					'--gutter': { base: '16px', md: '24px', lg: '32px' },
+					gridTemplateColumns: '1fr minmax(0, min({sizes.measure}, 100% - var(--gutter) * 2)) 1fr',
+					'--gutter': { base: '{spacing.4}', md: '{spacing.6}', lg: '{spacing.8}' },
 					'& > *': { gridColumn: '2', minWidth: '0' },
 					'& > #works, & > header': { gridColumn: '1 / -1' },
 					rowGap: { base: '6', md: '8' },

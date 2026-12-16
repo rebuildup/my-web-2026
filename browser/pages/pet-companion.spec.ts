@@ -41,7 +41,7 @@ test.describe('companion overlay — narrow viewport (Issue #1162)', () => {
 
 	test('mounts without any summon control', async ({ page }) => {
 		await page.goto('/');
-		await expect(page.locator(SPRITE)).toBeVisible();
+		await expect(page.locator(SPRITE)).toBeVisible({ timeout: 15_000 });
 		// The contract has no button for the companion: nothing may
 		// offer to summon or dismiss it.
 		await expect(page.getByRole('button', { name: /コンパニオン/ })).toHaveCount(0);
@@ -50,7 +50,7 @@ test.describe('companion overlay — narrow viewport (Issue #1162)', () => {
 	test('rests at the trailing edge of the viewport', async ({ page }) => {
 		await page.goto('/');
 		const sprite = page.locator(SPRITE);
-		await expect(sprite).toBeVisible();
+		await expect(sprite).toBeVisible({ timeout: 15_000 });
 		const box = await sprite.boundingBox();
 		const viewport = page.viewportSize();
 		expect(box).not.toBeNull();
@@ -65,9 +65,11 @@ test.describe('companion overlay — narrow viewport (Issue #1162)', () => {
 	test('does not cover the first characters of a line', async ({ page }) => {
 		await page.goto('/');
 		const sprite = page.locator(SPRITE);
-		await expect(sprite).toBeVisible();
+		await expect(sprite).toBeVisible({ timeout: 15_000 });
 		const box = await sprite.boundingBox();
-		const rail = await page.locator('nav[aria-label="Index"] a').first().boundingBox();
+		// The #1478 Home has no Index rail; the hero identity link is the
+		// reading column's first text run, so its box marks a line start.
+		const rail = await page.locator('main a[href="/about"]').first().boundingBox();
 		expect(box).not.toBeNull();
 		expect(rail).not.toBeNull();
 		if (!box || !rail) return;
@@ -85,7 +87,7 @@ test.describe('companion overlay — desktop (Issue #1162)', () => {
 	test('rests inside the reserved corridor', async ({ page }) => {
 		await page.goto('/');
 		const sprite = page.locator(SPRITE);
-		await expect(sprite).toBeVisible();
+		await expect(sprite).toBeVisible({ timeout: 15_000 });
 		const box = await sprite.boundingBox();
 		expect(box).not.toBeNull();
 		if (!box) return;

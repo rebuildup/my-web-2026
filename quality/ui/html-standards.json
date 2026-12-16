@@ -47,6 +47,13 @@
 			"why": "public full enumeration of current-project records (Issue #1108); heading tree and see-all reachability from HOME."
 		},
 		{
+			"route_id": "/privacy",
+			"path": "/privacy",
+			"source": "src/routes/privacy.tsx",
+			"mode": "render",
+			"why": "public data lifecycle notice (Issue #1490); details/dl document reached from the footer link."
+		},
+		{
 			"route_id": "/commission",
 			"path": "/commission",
 			"source": "src/routes/commission.tsx",

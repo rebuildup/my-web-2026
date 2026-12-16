@@ -66,6 +66,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { css } from '../../../styled-system/css';
+import { Button } from '../primitives/controls/Button.tsx';
 import { StateMark } from '../primitives/feedback/StateMark.tsx';
 import { Container } from '../primitives/layout/Container.tsx';
 import {
@@ -326,8 +327,17 @@ export function AnalyticsConsentPanel({
 							color: 'text.muted',
 						})}
 					>
-						{description}
+						{state === 'unset' && !writeFailed && offSwitch === null
+							? 'アクセス解析のため Google アナリティクスを使用します。'
+							: headline}
 					</p>
+					<details>
+						<summary>アクセス解析について</summary>
+						<p>{description}</p>
+						{description !== ANALYTICS_CONSENT_COPY.unsetDescription && (
+							<p>{ANALYTICS_CONSENT_COPY.unsetDescription}</p>
+						)}
+					</details>
 					{/* Status region: the decision and any storage failure are
 					    announced politely, and neither moves focus — a visitor who
 					    activated a button should keep their place in the page.
@@ -365,57 +375,25 @@ export function AnalyticsConsentPanel({
 					})}
 				>
 					{offSwitch === null ? (
-						<button
-							type="button"
+						<Button
+							variant="primary"
+							size="sm"
+							icon={<span>✓</span>}
 							onClick={() => onDecide('granted')}
 							data-testid="analytics-consent-grant"
-							className={css({
-								minHeight: '10',
-								paddingInline: '4',
-								borderRadius: 'md',
-								borderWidth: '1px',
-								borderStyle: 'solid',
-								borderColor: 'border.subtle',
-								backgroundColor: 'bg.accent',
-								color: 'text.inverse',
-								fontFamily: 'sans',
-								fontSize: 'sm',
-								fontWeight: '600',
-								cursor: 'pointer',
-								_focusVisible: {
-									outline: '2px solid {colors.border.focus}',
-									outlineOffset: '2px',
-								},
-							})}
 						>
 							{ANALYTICS_CONSENT_COPY.grantLabel}
-						</button>
+						</Button>
 					) : null}
-					<button
-						type="button"
+					<Button
+						variant="secondary"
+						size="sm"
+						icon={<span>×</span>}
 						onClick={() => onDecide('denied')}
 						data-testid="analytics-consent-deny"
-						className={css({
-							minHeight: '10',
-							paddingInline: '4',
-							borderRadius: 'md',
-							borderWidth: '1px',
-							borderStyle: 'solid',
-							borderColor: 'border.subtle',
-							backgroundColor: 'bg.canvas',
-							color: 'text.default',
-							fontFamily: 'sans',
-							fontSize: 'sm',
-							fontWeight: '600',
-							cursor: 'pointer',
-							_focusVisible: {
-								outline: '2px solid {colors.border.focus}',
-								outlineOffset: '2px',
-							},
-						})}
 					>
 						{ANALYTICS_CONSENT_COPY.denyLabel}
-					</button>
+					</Button>
 				</div>
 			</Container>
 		</section>
@@ -588,6 +566,7 @@ export function AnalyticsConsentControl() {
 				fontSize: 'xs',
 				fontWeight: '600',
 				cursor: 'pointer',
+				boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
 				_focusVisible: {
 					outline: '2px solid {colors.border.focus}',
 					outlineOffset: '2px',

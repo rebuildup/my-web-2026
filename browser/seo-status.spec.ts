@@ -203,6 +203,13 @@ test.describe('seo status contract — browser rendering (#419)', () => {
 		await expect(page.getByRole('heading', { name: '現在地 Where I am now' })).toBeVisible();
 	});
 
+	test('public-privacy renders the data lifecycle notice', async ({ page }) => {
+		const response = await page.goto('/privacy');
+		expect(response?.status()).toBe(200);
+		expectServed('public-privacy', 200, await page.content());
+		await expect(page.locator('details#data-notice summary')).toContainText('データと保持期間');
+	});
+
 	test('public-portfolio-index renders as a normal page', async ({ page }) => {
 		const response = await page.goto('/portfolio');
 		expect(response?.status()).toBe(200);

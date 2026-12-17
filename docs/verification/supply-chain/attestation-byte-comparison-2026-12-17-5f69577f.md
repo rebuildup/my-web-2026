@@ -1,0 +1,51 @@
+# Phase A attestation + byte comparison — v0.24.0 candidate 5f69577f
+
+- Date: 2026-12-17 (JST)
+- Candidate: `release-0-24-0` head `5f69577f9e42ddfa0a9baf417fe981cd20403007`
+  （#1516 v0.23.1 統合退行の修復 — PR #1529 の merge commit `7d6e84845`
+  と bundle budget 再導出 commit を含む head）
+- Freeze run: [50037579772](https://github.com/rebuildup/my-web-2026/actions/runs/50037579772)
+  （`workflow_dispatch` on `release-0-24-0`、conclusion **success**）
+
+## Commands executed
+
+```bash
+gh run download 50037579772 \
+  -n artifact-attestation-5f69577f9e42ddfa0a9baf417fe981cd20403007 \
+  -D .tmp/freeze-5f69577f9e42ddfa0a9baf417fe981cd20403007/attestation
+gh run download 50037579772 \
+  -n cf-build-output-5f69577f9e42ddfa0a9baf417fe981cd20403007 \
+  -D .tmp/freeze-5f69577f9e42ddfa0a9baf417fe981cd20403007/build-output
+node scripts/check-artifact/attestation.mjs \
+  --manifest=.tmp/freeze-5f69577f9e42ddfa0a9baf417fe981cd20403007/attestation/0.24.0/artifact-attestation.json \
+  --artifact-dir=.tmp/freeze-5f69577f9e42ddfa0a9baf417fe981cd20403007/build-output \
+  --source-sha=5f69577f9e42ddfa0a9baf417fe981cd20403007
+node scripts/check-build/output-artifact.mjs \
+  --artifact-dir=.tmp/freeze-5f69577f9e42ddfa0a9baf417fe981cd20403007/build-output \
+  --manifest=.tmp/freeze-5f69577f9e42ddfa0a9baf417fe981cd20403007/attestation/0.24.0/artifact-attestation.json
+```
+
+local checkout は `release-0-24-0` head `5f69577f9`（= freeze 対象 commit）で実行。
+
+## Results
+
+| check | verdict |
+| --- | --- |
+| `artifact:attestation:check` | **PASS** — schema v1、656 file records、source commit `5f69577f9e42ddfa0a9baf417fe981cd20403007`、tree clean、project `my-web-2026@0.24.0`、lockfile digest `3020cb2b9af82533f6f6029427a9cc95bcff0752678bef64375999c26df81f3a`（917 resolved package versions）、pnpm `12.3.4`、unsigned |
+| `artifact:bytes:check` | **PASS** — BYTES match: 656 file(s), 49,442,111 byte(s), aggregate `sha256:9d84b8f0e304b8a13f7fdad6456cb33baaaae4301c091bcfec2d9c7c1d8710e7`; SECRETS clean: 213 file(s) scanned, 443 skipped |
+
+v0.22.0 候補（643 file(s), 49,268,494 byte(s), aggregate
+`sha256:61b73b46…`、lockfile digest `afe7958b…` / 918 resolved）とは
+**byte 非同一** — #1516 の UI 復元（Panda 抽出漏れ修復・HeroFlow
+全幅化・リアクションチップ状態・同意バー/フッター/カウンタ再構成）
+を含み shipped bytes に影響する。lockfile digest も
+`3020cb2b…` / 917 resolved に変化しており、v0.22.0 以降の
+中間リリースを含む依存差分を反映している（#1516 自体は依存追加なし）。
+
+## Scope note
+
+- attested scope は `github-actions-production-build-output` のみ。
+  Cloudflare-deployed bytes は本 attestation の対象外（別経路で
+  Phase B / post-deploy smoke が検証する）。
+- 本記録は freeze run `50037579772` の成果物に対する Phase A。
+  release PR merge 後の main push run に対する Phase B は別記録。

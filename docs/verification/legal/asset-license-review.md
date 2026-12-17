@@ -3,7 +3,7 @@
 - 対象: `src/legal/**`（公開する資産の権利レビュー契約 + 表示 component）と `quality/asset-license-inventory.json`（レビュー済み記録）
 - Issue: #497（`legal(content): 作品・フォント・画像素材のライセンス検証`）
 - 成果物: `docs/verification/legal/asset-license-review.webp`（検証画面）、`asset-license-review-report.md`（機械生成の実行記録）
-- 状態: **契約・記録・gate・表示 component・検証画面まで実装済み**。`/share/procon2026/` の同梱フォント 50 ファイルは公開ページが同梱するライセンス本文（Noto Sans JP = SIL OFL 1.1 / Material Symbols = Apache-2.0）で検証済み。PDF 6 / 画像 35 = **41 ファイルは保留判定のままで、公開の継続は §6 の owner 判断事項として未決**
+- 状態: **契約・記録・gate・表示 component・検証画面まで実装済み**。`/share/procon2026/` の同梱フォント 50 ファイルは公開ページが同梱するライセンス本文（Noto Sans JP = SIL OFL 1.1 / Material Symbols = Apache-2.0）で検証済み。PDF 6 / 画像 35 = **41 ファイルは保留判定のままで、公開の継続は §6 の owner 判断事項として未決**。以前 `src/home/digits/*.webp` にあった10点は #1501 でファイルと生成器を削除した。権利を確認・承認したという意味ではない。
 
 ## 1. 何を撮ったか（条件・対象範囲）
 
@@ -71,7 +71,7 @@ Issue は `.png` 経路を指定しているが、**同名の圧縮 WebP**（幅
 | 対象 | 取得元 | 扱い |
 | --- | --- | --- |
 | Static Assets が verbatim で配信する全ファイル | `public/**`（現在 116 ファイル） | gate が列挙し、**1 ファイルにつきちょうど 1 件の記録**に主張されていなければ `L001` / `L002`（error） |
-| Vite が `src/**` から取り込んで `/assets/<hash>` として配信するバイト（Issue #780） | `src/**` の `import` / `export … from` / `import()` / CSS `url()` が指す画像・フォント・メディア（現在 10 ファイル = `src/home/digits/*.webp`） | 台帳ではなく **import 辺から導出**する（`collectServedSourceAssets`）。未記録は `L001`（error）、台帳に未レビューとして宣言されたものだけ `S002`（warn） |
+| Vite が `src/**` から取り込んで `/assets/<hash>` として配信するバイト（Issue #780） | `src/**` の `import` / `export … from` / `import()` / CSS `url()` が指す画像・フォント・メディア（現在 0 件。#1501 で旧 counter WebP 10点と生成器を削除） | 台帳ではなく **import 辺から導出**する（`collectServedSourceAssets`）。未記録は `L001`（error）、台帳に未レビューとして宣言されたものだけ `S002`（warn） |
 | 実行時に取得される参照資産（フォント） | `src/routes/__root.tsx`、`external/*/index.html` の `use.typekit.net` 参照 | 記録に「コピーを配布しない」ことを宣言させる。判定は `provider-terms` |
 | ライセンス証拠のバイト | `LICENSE` ほか | sha256 を記録し、レビュー後に変われば `L005`（error）で再レビューを強制する |
 
@@ -165,4 +165,4 @@ pnpm exec vitest run src/legal
    - `vite.config.ts` の `~` エイリアスだけを解決する。新しい alias を追加したら `SOURCE_PATH_ALIAS` を同じコミットで更新する（gate のテストが alias 解決を固定している）。
    - 変数に入れた specifier（`import(variable)`）は検出できない。Vite 自身もその形で asset を静的 emit しないため実害はないが、「検出できた集合＝配信集合」ではないことはここに残す。
    - 対象拡張子は `SERVED_SOURCE_ASSET_EXTENSIONS` の allowlist である。新しい種別（例: `.json` を asset として emit する、`.xml`）を増やすときは同じコミットで足す。
-8. **`src/home/digits/*.webp` の 10 件は未レビューのまま**（`S002`、Issue #780）。生成元は `scripts/generate/counter-digits.mjs` だが、ラスタライズ元フォントの権利は未確認で、資産記録の作成は **owner 判断待ち**である。台帳 `quality/asset-license-pending.json` はこの 10 件を「未レビュー」として宣言しているだけで、何も公開可にしていない。
+8. **履歴: `src/home/digits/*.webp` の 10 件は #780 監査時に未レビューだった。** #1501 で WebP と生成器を削除し、現在の import graph に含まれないため `quality/licensing/license-pending.json` の行も削除した。元フォントの権利判断・承認は行っていない。これは当該バイトを現行ソースから外した対応であり、権利クリアランスの表明ではない。

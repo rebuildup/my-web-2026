@@ -1,3 +1,5 @@
+import { css } from '../../../../styled-system/css';
+
 /**
  * Shared style objects for literals that were previously duplicated
  * across three or more feature files (ADR-0022 C-7, Issue #1109).
@@ -357,7 +359,19 @@ export const inlineIconRow = {
  * the Button primitive (link chips, frame-travel buttons): one eased
  * transition list and the bare 1px activation press.
  */
-export const controlTransition =
-	'background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease' as const;
 
-export const controlPress = { transform: 'translateY(1px)' } as const;
+export const controlTransition =
+	'background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease';
+
+// Literal classes are visible to Panda's static extractor at their source.
+export const controlMotionClass = css({
+	transition:
+		'background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease',
+	_active: { transform: 'translateY(1px)' },
+});
+
+export const controlFloatClass = css({
+	boxShadow: '0 1px 2px rgba(11, 16, 32, 0.05), 0 12px 32px rgba(11, 16, 32, 0.14)',
+	_hover: { boxShadow: '0 2px 4px rgba(11, 16, 32, 0.06), 0 20px 48px rgba(11, 16, 32, 0.18)' },
+	_active: { boxShadow: '0 1px 2px rgba(11, 16, 32, 0.05), 0 12px 32px rgba(11, 16, 32, 0.14)' },
+});

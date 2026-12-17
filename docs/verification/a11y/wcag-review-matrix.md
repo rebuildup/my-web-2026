@@ -246,11 +246,11 @@ gate は理由と証跡の文言をパターンで判定し、`scope-exclusion-n
 | 1.2.5 | AA | Audio Description (Prerecorded) | not-applicable | 事前録音の映像・音声を出荷していないため、音声説明の代替手段を用意しない（1.2.1 と同じ理由）。 | 1.2.1 と同じ。`src/**` に `<video>` / `<audio>` 要素が無く、事前録音の映像・音声を同梱する Tool も無い。 | — | — |
 | 1.3.3 | A | Sensory Characteristics | applicable-unverified | 感覚的な特徴（位置・形・色・音）に依存した指示の候補が 1 件ある。ホームのリアクション欄の空表示は「下のボタンから送ってみましょう」と位置で指示している（`src/home/reactions/widget.tsx`）。ただしコントロールの種類「ボタン」も併記しているため、位置だけに依存しているかは未判定。 | 公開画面の指示文を人が読み、感覚的な特徴だけで操作を特定している文が 1 件も無いことを確認する。候補は上記の空表示文と、各フォームの説明文。 | owner | 開発サーバーを起動して `/` を開き、リアクション欄が空のときの文言を読む（`src/home/reactions/widget.tsx`）。<br>`/about`・`/contact`・`/portfolio`・`/tools` を開き、指示文が位置・形・色・音のどれか 1 つにだけ依存していないか読む。<br>位置だけに依存する文があれば、その文がコントロールの種類や役割を併記しているかを判断する。<br>判定と根拠（該当した文と併記の有無）を記録する。 |
 | 1.4.2 | A | Audio Control | not-applicable | 2 秒以上鳴り止まない音が自動再生する UI を持たない。 | `src/**` に `<audio>` / `<video>` 要素も `autoplay` 属性も無く、音声を自動再生するコードも無い。 | — | — |
-| 1.4.5 | AA | Images of Text | applicable-unverified | 文字を画像として描画している箇所がある。ホームのアクセスカウンタは数字を WebP の 1 枚ずつ（`src/home/digits/*.webp`）で描画している。 | カウンタの桁を実際のテキスト（等幅数字）に置き換えられるか、例外（特定の表示上の必然性）が成立するかを人が判断する。 | owner | `/` を開き、アクセスカウンタの桁が `<img>` 画像で描画されていることを確認する（`src/home/digits/*.webp`）。<br>桁を囲む `role="img"` の `aria-label` が数値を読み上げられることを確認する。<br>桁をテキスト描画（`font-variant-numeric: tabular-nums`）に置き換えられるかを判断する。<br>置き換え可能なら例外は成立しない。判定と根拠を記録する。 |
+| 1.4.5 | AA | Images of Text | applicable-unverified | 文字を画像として描画している箇所がある。ホームのアクセスカウンタは数字を SVG path の輪郭（`src/home/access/digit-outlines.ts`）で描画している。 | カウンタの桁を実際のテキスト（等幅数字）に置き換えられるか、例外（特定の表示上の必然性）が成立するかを人が判断する。 | owner | `/` を開き、アクセスカウンタの各数字が inline SVG の `<path>` で描画されていることを確認する（`src/home/access/digit-outlines.ts`）。<br>桁を囲む `role="img"` の `aria-label` が数値を読み上げられることを確認する。<br>カスタム輪郭が表示上不可欠か、桁をテキスト描画（`font-variant-numeric: tabular-nums`）に置き換えられるかを判断する。<br>置き換え可能なら例外は成立しない。判定と根拠を記録する。 |
 | 2.1.4 | A | Character Key Shortcuts | not-applicable | 1 文字のショートカットキーを使う操作を用意していない。 | `src/**` の keydown ハンドラは `Escape`・矢印キー・`Home` / `End` のみで、単一文字のショートカットは無い（`src/editorial/menu/PublicNav.tsx`、`src/keyboard/components/KeyboardPage.tsx`、`src/home/reactions/widget.tsx`）。 | — | — |
 | 2.2.1 | A | Timing Adjustable | applicable-unverified | 時間の制限のある操作を 1 つ出荷している。管理画面の API キー発行には 5 分の step-up 確認窓（`STEP_UP_MAX_AGE_SECONDS` = 300）が残り、窓が切れると発行できなくなる。公開画面には時間制限が無いが、管理画面を適合の主張の範囲に含めるかどうかの判断がまだ無い。 | step-up 窓が SC 2.2.1 の「内容による時間の制限」に当たるかどうかと、管理画面を適合の主張の範囲に含めるかどうかを判断する。 | owner | 管理画面にログインして `/admin/keys` を開き、step-up 確認（パスワード確認）の窓が 5 分であることを表示していることを確認する（`src/admin/credentials/step-up-panel.tsx`）。<br>窓が切れたあとの挙動（step-up が失われ、発行できなくなる等）を確認する。<br>認証前の画面（`/`・`/about`・`/contact`・`/portfolio`・`/tools`・`/admin/login`・`/admin/invitations_/accept`）に時間制限のある操作が無いかを確認する。<br>管理画面を適合の主張に含めるかどうか、含める場合はこの窓が SC 2.2.1 に当たるかを判断し、判定と根拠を記録する。 |
-| 2.2.2 | A | Pause, Stop, Hide | not-applicable | 2 秒以上動き続ける自動更新アニメーションを使っていない。 | `src/**` で発行される `animation-name` はカウンタの桁ロールアップ（320 ms）のみで、無限ループも 5 秒を超える自動更新も無い（`src/home/access/tiles.tsx`）。 | — | — |
-| 2.3.1 | A | Three Flashes or Below Threshold | not-applicable | 1 秒間に 3 回以上点滅する表現を使っていない。 | `src/**` に点滅するアニメーションが無く、唯一のアニメーション（カウンタの桁ロールアップ）は 320 ms で 1 回だけ再生される（`src/home/access/tiles.tsx`）。 | — | — |
+| 2.2.2 | A | Pause, Stop, Hide | applicable-unverified | アクセスカウンターの live dot は 2.4 秒周期で自動的に繰り返す。reduced-motion 対応はあるが、ページ内に pause / stop / hide 操作が無く、装飾として適用対象外になるかの owner 判断が必要。 | `counterPulse` は `counter-live` hook で `animationIterationCount: infinite` を指定しており、reduced-motion preference では無効になる（`src/home/access/tiles.tsx`, `src/styles.css`）。ページ内 pause / stop / hide が必要か、dot が情報として不可欠かを確認する。 | owner | OS の prefers-reduced-motion が off の状態で Home の counter live dot を確認する。<br>この継続 pulse が SC 2.2.2 の適用対象か、装飾として停止できるか、pause / stop / hide 操作を追加する必要があるか判断し根拠を記録する。 |
+| 2.3.1 | A | Three Flashes or Below Threshold | not-applicable | 1 秒間に 3 回以上点滅する表現を使っていない。 | `counterPulse` の周期は 2.4 秒で 1 秒間に 3 回以上点滅せず、SVG digit construction は one-shot である（`src/home/access/tiles.tsx`）。 | — | — |
 | 2.4.4 | A | Link Purpose (In Context) | applicable-unverified | リンクの目的が文脈だけでは判断しにくい可能性がある。リンク文言だけの記録はできるが、文脈ごとの判断は人がする必要がある（例: 「Portfolio を開く」「記録を開く / Open the record」「← Previous」）。 | 各公開画面のリンク文言を、リンク先を見ずに記録し、直前の文・ページの主題・リンク文言だけで目的が分かるかを判断する。 | owner | 公開画面（`/`・`/about`・`/contact`・`/portfolio`・`/portfolio/my-web-2026`・`/tools`・`/design-system`・`/keyboard`・`/projects/dotfiles`）を 1 枚ずつ開く。<br>各ページのリンク文言を、リンク先を見ずにそのまま記録する。<br>各リンクが「リンク文言 + 直前の文 + ページの主題」だけで目的が分かるかを判断する。<br>判断できないリンクがあれば、文言と前後の文を添えて報告し、判定を記録する。 |
 | 2.4.5 | AA | Multiple Ways | applicable-unverified | 複数の到達経路を出す必要がある。公開ナビ（`src/editorial/menu/PublicNav.tsx`）と `GET /sitemap.xml` は同じ URL 群を advertise するが、公開ナビを表示しない画面がある（`/`・`/tools`・`/tools/<slug>`）。公開ナビからも内部リンクからも到達できず、Sitemap にも無い URL があれば、到達経路は 1 通りしかない。 | 各公開 URL について、公開ナビ・内部リンク・サイトマップの何通りで到達できるかを数え、1 通りしかない URL を洗い出す。 | owner | `GET /sitemap.xml` を取得し、掲載されている URL を記録する。<br>各公開 URL について、(a) 公開ナビ、(b) 内部リンク、(c) サイトマップ のうち何通りで到達できるかを記録する。<br>1 通りしかない URL を洗い出す（`/projects/dotfiles` が候補）。<br>判定と、1 通りしかない URL が有ればその URL を記録する。 |
 | 2.5.1 | A | Pointer Gestures | not-applicable | パス操作（スワイプなど）を使う操作を用意していない。 | `src/**` に `touchstart` / `touchmove` やパスベクトルのハンドラが無い。 | — | — |
@@ -267,13 +267,15 @@ gate は理由と証跡の文言をパターンで判定し、`scope-exclusion-n
 | 3.3.4 | AA | Error Prevention (Legal, Financial, Data) | applicable-unverified | データを送信する入力がある。管理画面の招待作成・API キー発行・画像登録はデータを変更するが、送信前の確認・送信後の取り消し・入力値の確認のいずれかが SC 3.3.4 の例外に当たるかは未判定。 | 各送信が SC 3.3.4 の対象（法的・財務・利用者制御可能データ）に当たるかを確認し、3 つの例外のいずれかで満たされるかを判断する。 | owner | 管理画面のデータ送信面（`/admin/invitations` の招待作成、`/admin/keys` の API キー発行、`/admin/images` の画像登録）を開く。<br>各送信が SC 3.3.4 の対象に当たるか（法的・財務・利用者制御可能データの変更か）を判断する。<br>変更前の確認・変更後の取り消し（招待の revoke、キーと画像の削除）が用意されているかを画面上で確認する。<br>3 つの例外のいずれかで満たされるかを判断し、判定と根拠を記録する。 |
 | 3.3.8 | AA | Accessible Authentication (Minimum) | applicable-unverified | 認証の画面を公開している。`/admin/login` はメールアドレスとパスワードの認証で、記憶テストや謎解きは無いが、貼り付け可否とパスワードマネージャ対応は未判定。 | 貼り付け可否・パスワードマネージャの挿入可否・認知機能テストの有無を人が確認する。 | owner | `/admin/login` を開く。<br>パスワード欄とメールアドレス欄をそれぞれクリックして貼り付け（Cmd / Ctrl + V）し、貼り付けが拒否されないことを確認する。<br>パスワードマネージャが値を挿入できるかを確認する（`autoComplete="username"` / `current-password`）。<br>記憶テスト・謎解きのような認知機能テストが要求されていないことを確認する。<br>3 点が満たされているかを判断し、判定と根拠を記録する。 |
 
-#### この 25 基準の集計（2026-11-01 時点）
+#### この 25 基準の集計（2026-12-16、アクセスカウンターの motion 復元後）
 
 | 区分 | 件数 | 中身 |
 | --- | --- | --- |
-| `not-applicable` | **13** | いずれも **出荷している制品についての事実** を理由に持つ（事前録音メディアが無い / 単一文字ショートカットが無い / 公開画面に時間制限が無い / 点滅が無い / パス操作が無い / ドラッグが無い / 端末を振る操作が無い / フォーカスで開く UI が無い / 入力値で画面が切り替わらない …） |
-| `applicable-unverified` | **12** | いずれも **検査者と手順** を持ち、**まだ誰も見ていない** |
+| `not-applicable` | **12** | いずれも **出荷している制品についての事実** を理由に持つ（事前録音メディアが無い / 単一文字ショートカットが無い / 公開画面に時間制限が無い / 点滅が無い / パス操作が無い / ドラッグが無い / 端末を振る操作が無い / フォーカスで開く UI が無い / 入力値で画面が切り替わらない …） |
+| `applicable-unverified` | **13** | いずれも **検査者と手順** を持ち、**まだ誰も見ていない** |
 | `applicable-and-verified` | **0** | 人間の実測記録が 1 件も無い（owner の作業待ち） |
+
+※ アクセスカウンターの live dot が自動的に繰り返すため、SC 2.2.2 を `applicable-unverified` に分類した。
 
 #### Issue #722 で変わったところ
 
@@ -287,7 +289,7 @@ Issue #722 が名指しした 6 基準（2.4.4 / 2.4.5 / 3.2.3 / 3.2.4 / 3.2.6 /
 | SC | 前の理由 | 何が矛盾していたか | 今の区分 |
 | --- | --- | --- | --- |
 | 1.3.3 | 「感覚的な特徴だけに頼って指示する表現を使っていない」 | ホームのリアクション欄の空表示が「下のボタンから送ってみましょう」と **位置で指示している**（`src/home/reactions/widget.tsx`）。位置 **だけ** に依存しているかは人が判定する | `applicable-unverified` |
-| 1.4.5 | 「画像の中に文字を埋め込む表現を使っていない」 | ホームのアクセスカウンタは数字を **WebP のビットマップ** で描画している（`src/home/digits/*.webp`）— 文字を画像で描画している。テキスト描画に置き換えられるかは人が判定する | `applicable-unverified` |
+| 1.4.5 | 「画像の中に文字を埋め込む表現を使っていない」 | ホームのアクセスカウンタは数字を **SVG path の輪郭** で描画している（`src/home/access/digit-outlines.ts`）— 文字を画像で描画している。テキスト描画に置き換えられるかは人が判定する | `applicable-unverified` |
 | 2.2.1 | 「時間の制限のある操作を用意していない」 | 管理画面の API キー発行には **5 分の step-up 確認窓** がある（`STEP_UP_MAX_AGE_SECONDS` = 300）。公開画面には無いが、管理画面を適合の主張の範囲に含めるかどうかの判断がまだ無い | `applicable-unverified` |
 
 2.5.3 について、かつて記録されていた `label-content-name-mismatch`
@@ -647,10 +649,10 @@ node scripts/check-a11y-wcag/review-matrix.mjs --matrix=quality/does-not-exist.j
   gate はその **記録** を管理する。**gate は代理で検査しない。**
 - **`not-reviewed` は「不合格」ではない。** 「まだ見ていない」を
   「失敗した」とは書かない。gate の出力は `outstanding` として数える。
-- **表の外側の 25 基準のうち 12 基準は `applicable-unverified`（未検証）。**
-  `not-applicable` 13 件は **製品についての事実** で閉じているが、
-  `applicable-unverified` の 12 件は **まだ誰も見ていない**。
-  **gate が緑であることは、この 12 件が閉じていることを意味しない。**
+- **表の外側の 25 基準のうち 13 基準は `applicable-unverified`（未検証）。**
+  `not-applicable` 12 件は **製品についての事実** で閉じているが、
+  `applicable-unverified` の 13 件は **まだ誰も見ていない**。
+  **gate が緑であることは、この 13 件が閉じていることを意味しない。**
 - **`applicable-and-verified` は 0 件。** owner の実測記録が 1 件も無いので、
   この状態を書き込むことは許されない（`scope-verified-without-review-record`）。
 - **axe 違反の記録は別の項目。** かつての `label-content-name-mismatch`

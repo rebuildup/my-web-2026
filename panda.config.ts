@@ -47,12 +47,9 @@ export default defineConfig({
 				spacing: rawTokens.spacing,
 			},
 			semanticTokens,
-			// Keyframes used by the access digit swap
-			// (`src/home/access/tiles.tsx`). Each digit image slides up
-			// from below with a per-digit stagger, evoking a mechanical
-			// counter rolling to its value. The animation is opt-out via
-			// `prefers-reduced-motion: reduce` at the component level
-			// (the styles.css `@media` block).
+			// SVG counter construction and ink-sweep keyframes. The
+			// component emits these only when the shared reduced-motion
+			// preference allows movement; styles.css supplies the backstop.
 			keyframes: {
 				// Home bottom-up rebuild (Issue #1474): the hero's
 				// settle/letter/detail beats, the cover waterfall drift,
@@ -93,10 +90,30 @@ export default defineConfig({
 					'60%': { scale: '1.01' },
 					'100%': { scale: '1' },
 				},
-				counterDigitRoll: {
-					'0%': { transform: 'translateY(60%)', opacity: '0' },
-					'60%': { opacity: '1' },
-					'100%': { transform: 'translateY(0)', opacity: '1' },
+				counterDraw: {
+					'0%': { strokeDashoffset: 'var(--dash)', opacity: 'var(--ink)' },
+					'100%': { strokeDashoffset: '0', opacity: 'var(--ink)' },
+				},
+				counterClear: {
+					'0%': { opacity: 'var(--ink)' },
+					'100%': { opacity: '0' },
+				},
+				counterVertex: {
+					'0%': { strokeWidth: '0', opacity: '1' },
+					'65%': { strokeWidth: '6', opacity: '1' },
+					'100%': { strokeWidth: '4', opacity: '1' },
+				},
+				counterFill: {
+					'0%': { strokeDashoffset: '1' },
+					'100%': { strokeDashoffset: '0' },
+				},
+				counterFinish: {
+					'0%': { opacity: '0' },
+					'100%': { opacity: '1' },
+				},
+				counterPulse: {
+					'0%, 100%': { opacity: '1', transform: 'scale(1)' },
+					'50%': { opacity: '0.35', transform: 'scale(0.7)' },
 				},
 				// Issue #316: the current-projects change marker. One
 				// run, opacity + a 4px lift only — no layout property,

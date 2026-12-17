@@ -180,6 +180,12 @@ export const AUDITED_ROUTES: readonly AuditedRoute[] = [
 		note: 'Design system showcase — the editorial primitives rendered together.',
 	},
 	{
+		path: '/privacy',
+		title: 'Data and retention — rebuildup.dev',
+		expect: 'pass',
+		note: 'Privacy — the dedicated data-lifecycle notice (Issue #1490).',
+	},
+	{
 		path: '/admin/login',
 		title: 'my-web-2026',
 		expect: 'pass',

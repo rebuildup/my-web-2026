@@ -88,6 +88,43 @@
 			"externalHosts": []
 		},
 		{
+			"id": "custom-cursor",
+			"kind": "image",
+			"title": "cursor.svg（カスタムカーソル）",
+			"summary": "fine pointer 向けのカスタムカーソル SVG。元原稿はこのリポジトリが執筆した 1 ファイルで、外部画像・フォントを参照しない。",
+			"covers": ["public/cursor.svg"],
+			"publicPaths": ["/cursor.svg"],
+			"origin": "repository-authored",
+			"rightsHolder": "rebuildup",
+			"license": {
+				"spdx": "MIT",
+				"redistribution": "bundled",
+				"attributionRequired": false,
+				"attributionText": null,
+				"attributionDeliveredAt": null,
+				"conditions": ["リポジトリの LICENSE (MIT) で配布。"]
+			},
+			"verification": {
+				"method": "repository-evidence",
+				"checkedOn": "2026-12-16",
+				"note": "LICENSE が MIT であり、SVG は外部参照を持たない単一 path のカーソル図形。"
+			},
+			"evidence": [
+				{
+					"kind": "repository-file",
+					"path": "LICENSE",
+					"sha256": "5b250fafdf2626580f8669360151dd1ab0f7712398452393751e684da3978e6d"
+				},
+				{
+					"kind": "repository-file",
+					"path": "public/cursor.svg",
+					"sha256": "d2cbc642e4294fb6e1ffe33dc42881608fdac581e7bae99065f30d4d3b84a50f"
+				}
+			],
+			"publication": "published",
+			"externalHosts": []
+		},
+		{
 			"id": "web-app-manifest",
 			"kind": "config",
 			"title": "site.webmanifest",

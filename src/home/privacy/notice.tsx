@@ -10,30 +10,17 @@ import type { BilingualText, PublicDataLifecycleEntry } from '../../privacy/data
  * The sentences are NOT written here. They come from
  * `src/privacy/data-lifecycle.ts` — the obligation that owns "what this
  * platform stores, for how long, and who may delete it". This component
- * only decides the shape: a collapsed `<details>` disclosure in the
- * footer, one definition row per published entry.
- *
- * Why a disclosure rather than a page
- * -----------------------------------
- * Issue #496 asks the public wording to match the implementation, not
- * for a new site section. A route would need its own status row, nav
- * entry and composition review — a different PR's work. A `<details>`
- * block keeps the footer's three-column spread intact while making every
- * fact one click away on every page, including the ones that need
- * explaining rather than scrolling past.
- *
- * Issue #370 — the `<details>` carries `id="data-notice"` so the
- * compact one-line pointer the other reaction surfaces render
- * (`PrivacyNoticeCompact`) can link to `/#data-notice` and land on
- * this notice.
+ * only decides the shape: an initially open disclosure on the privacy
+ * page, with one definition row per published entry. Compact pointers
+ * link to its `data-notice` anchor.
  *
  * Fail-closed publication
  * -----------------------
  * Only entries with `publication.status === 'approved'` render
- * (`filterPublishedEntries`). A `pending` entry is documented in the
+ * by the server projection. A `pending` entry is documented in the
  * registry and appears nowhere, so an unapproved fact cannot leak into
  * the document by being "harmless". The filter runs inside the
- * component, so the rule holds for whatever set it is handed.
+ * server function, before the component receives the entries.
  *
  * Language of parts
  * -----------------
@@ -63,6 +50,7 @@ export function PrivacyNotice({ entries, deletionRequestChannel }: PrivacyNotice
 	const published = entries;
 	return (
 		<details
+			open
 			id="data-notice"
 			className={css({
 				marginBlockStart: '10',

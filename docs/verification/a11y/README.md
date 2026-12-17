@@ -104,7 +104,7 @@ different:
 | | left panel | right panel |
 | --- | --- | --- |
 | context | `reducedMotion: 'no-preference'` | `reducedMotion: 'reduce'` |
-| `getComputedStyle(img).animationName` | `counterDigitRoll` | `none` |
+| `getComputedStyle(path).animationName` | `counterDraw` | `none` |
 | `data-motion-state` on the digit strip | `animated` | `reduced` |
 | `aria-label` on the digit strip | `1,234 page views` | `1,234 page views` |
 | digit slots | 7 | 7 |
@@ -144,7 +144,7 @@ The states reproduced in each panel:
 
 | Row | State | What it shows under reduced motion |
 | --- | --- | --- |
-| 01 | normal — 1,234 views, delta, period, last hit | the digit roll-up is gone, the value and every label remain |
+| 01 | normal — 1,234 views, delta, period, last hit | path construction and ink sweeps are gone; the value and every label remain |
 | 02 | empty — count 0, no first hit, no last hit | seven zero slots, `aria-label="0 page views"`, and the absent labels are still absent rather than animated into existence |
 | 03 | failure — consumer API key not configured | the `—` placeholder and the reason it is unavailable; this state is text, so there is nothing to animate in the first place |
 | 04 | compact — the same tile in a 320 px column | the narrow layout keeps the full value; motion is not what makes it fit |
@@ -165,9 +165,8 @@ Still human, and NOT claimed by this artefact:
 
 - a screen-reader pass (VoiceOver / NVDA) reading the digit strip and
   the reactions chips end to end;
-- reading comfort with the roll-up disabled (contrast of the digit
-  WebPs against the canvas in both colour schemes — Issue #290 owns the
-  glyph bake, not this issue);
+- reading comfort with path animation disabled (contrast of the SVG
+  contours against the canvas in both colour schemes);
 - focus order and focus visibility across the home page with motion
   reduced.
 
@@ -202,9 +201,10 @@ artefact.
 ## The two layers, and why both exist
 
 1. **Render-time opt-out** — `usePrefersReducedMotion()`
-   (`src/editorial/reduced-motion.ts`) makes `CounterTile` emit no
-   `animation-name` at all. The reduced document is the resting
-   markup, which is the only version a unit test can assert.
+   (`src/editorial/reduced-motion.ts`) makes `DigitSlot` omit its
+   construction and ink-sweep animation declarations, and stops the
+   live indicator pulse. The reduced document is the resting markup,
+   which is the only version a unit test can assert.
 2. **Stylesheet floor** — `@media (prefers-reduced-motion: reduce)` in
    `src/styles.css` reduces animation / transition duration for every
    element and forces `scroll-behavior: auto`, so motion nobody has
@@ -262,14 +262,18 @@ window.
 Forcing the React branch alone is not enough for `MotionOn`: on a
 machine whose OS asks for reduced motion, `src/styles.css` reduces
 every animation duration to `0.01ms !important` and neutralises the
-hook's selector with `animation: none !important`, and both beat the
-inline style the component emits. The fixture therefore re-arms the
-stylesheet layer with a scoped, higher-specificity rule
-(`MOTION_EMULATION_CSS`, including the per-digit stagger) and the
-banner says which layer is being shown, so a forced fixture that does
-not move cannot claim a comparison it never performed.
+hook's selector with `animation: none !important`. The fixture
+therefore re-arms the stylesheet layer with a scoped,
+higher-specificity rule (`MOTION_EMULATION_CSS`) for the SVG paths,
+and the banner says which layer is being shown, so a forced fixture
+that does not move cannot claim a comparison it never performed.
 
-## Two implementation traps this capture caught
+## Implementation traps from the previous WebP counter
+
+The following two traps were recorded against the pre-#1501
+`counter-roll` / WebP implementation. The SVG `counter-draw` surface
+restores the baseline animation contract, so the stagger trap below is
+closed by computing each slot's timeline in `--digit-motion`.
 
 Recorded because both fail *silently* — the page renders, the class is
 present, and nothing animates.
@@ -282,15 +286,12 @@ present, and nothing animates.
    The declarations therefore stay literal inside `css({ … })`, and the
    unit test recomputes the expected classes with `css()` instead of
    importing a helper.
-2. **A template-literal `animationDelay` is evaluated statically.** The
-   per-digit stagger class (`… + 80ms`, `… + 480ms`) is generated at
-   runtime but only the `index = 0` rule exists in the stylesheet, so
-   every digit animates with `animation-delay: 0s`. This is pre-existing
-   behaviour, unchanged by this issue: it is a motion-design question
-   (whether the stagger should ship at all, and how to express it — a
-   per-index custom property rather than a per-index class), so it is
-   left as an open decision rather than silently "fixed" inside an
-   accessibility change.
+2. **The previous per-digit delay utility was statically extracted.**
+   Its runtime template literal produced only the `index = 0` rule, so
+   all WebP digits animated with `animation-delay: 0s`. The restored SVG
+   implementation builds the per-slot timing string in `--digit-motion`
+   and the reduced-motion capture reads computed animation from the
+   actual paths.
 
 ## Out of scope for this issue
 
@@ -300,4 +301,5 @@ present, and nothing animates.
 - The repository has **no video asset at all** (no `<video>`, no
   autoplaying iframe), which is why the video half of the Issue reduces
   to the `no-autoplay-motion-media` rule keeping that true.
-- Fixing the per-digit stagger (above).
+- The old WebP stagger issue described above; the current SVG timeline
+  carries each slot's delay directly.

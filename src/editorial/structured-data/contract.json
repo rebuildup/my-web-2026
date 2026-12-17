@@ -165,6 +165,14 @@
 			"expectedTypes": ["BreadcrumbList"],
 			"samplePath": "/now",
 			"note": "現在地の全件列挙ページ。breadcrumb leaf のみ emit し、プロジェクト列そのものを構造化データの主張にはしない（Issue #1108）。"
+		},
+		{
+			"path": "/privacy",
+			"public": true,
+			"status": "not-implemented",
+			"expectedTypes": [],
+			"samplePath": "/privacy",
+			"note": "データと保持期間の公開説明面（Issue #1490）。breadcrumb chrome を mount しない最小構成のため JSON-LD を emit しない。breadcrumb 付与は別判断。"
 		}
 	]
 }

@@ -84,8 +84,11 @@ export const MOTION_HOOK_ATTRIBUTE = 'data-motion';
  */
 export const REDUCED_MOTION_PROP = 'reducedMotion';
 
-/** The `data-motion` value the access counter's digit roll-up uses. */
-export const COUNTER_ROLL_MOTION = 'counter-roll';
+/** The `data-motion` value the access counter's SVG construction uses. */
+export const COUNTER_DRAW_MOTION = 'counter-draw';
+
+/** The decorative access counter live indicator. */
+export const COUNTER_LIVE_MOTION = 'counter-live';
 
 /**
  * The `data-motion` value the current-projects change marker uses
@@ -102,7 +105,7 @@ export const CURRENT_LOCATION_CHANGE_MOTION = 'current-location-change';
  * The `data-motion` value the companion character's greeting uses
  * (Issue #274).
  *
- * Unlike `COUNTER_ROLL_MOTION`, this one is never automatic: the frame
+ * Unlike `COUNTER_DRAW_MOTION`, this one is never automatic: the frame
  * strip is still until a visitor presses the trigger, plays once, and
  * returns to the still frame. Under reduced motion the component emits
  * neither the strip nor the trigger, so this hook has no element to

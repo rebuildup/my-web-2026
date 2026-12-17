@@ -41,10 +41,9 @@ import {
  * The "before" leg is the SAME document with the media-mode attributes
  * this ticket added (`loading` AND `decoding`) stripped from its
  * `<img>` tags, served through a Playwright route that rewrites the
- * HTML. That is exactly the markup that shipped before Issue #487 (the
- * strip was the only `<img>` on `/`), so the two legs differ by those
- * attributes only, on the same build, in the same browser, under the
- * same throttle — no rebuild, no second commit, no guesswork. A
+ * HTML. The two legs differ by those attributes only, on the same
+ * build, in the same browser, under the same throttle — no rebuild, no
+ * second commit, no guesswork. A
  * `__vite__` dev-server document is never measured here: `pnpm run
  * build` output is what ships.
  *
@@ -60,15 +59,10 @@ import {
  *
  * Two document shapes, reported separately
  * ----------------------------------------
- * The digit WebPs are 0.2–0.9 KB each, so Vite's production build
- * INLINES them into the home document as `data:image/webp;base64`
- * URIs. On that document there is no digit request to defer, and the
- * A/B wire numbers are identical by construction — the attribute
- * governs decode scheduling instead. The dev SSR document keeps them
- * as real asset requests, and there the same A/B is 7 requests before
- * `load` → 0. Every measurement records which shape it saw
- * (`digitImagesInlined`), and the control leg asserts the shape it is
- * in rather than pretending the two are comparable.
+ * Issue #1501 restored the counter as seven inline SVG path glyphs.
+ * They have no asset request, image decode, or lazy-loading state in
+ * either the production build or dev SSR. The capture records the SVG
+ * count and accessible strip name alongside the generic image metrics.
  *
  * To measure the dev-server shape, run the same spec against
  * `pnpm dev`:
@@ -178,15 +172,10 @@ interface PageMeasurement {
 	viewport: { width: number; height: number };
 	/** Responses observed up to the document's `load` event. */
 	responsesBeforeLoad: number;
-	/** Image responses for the digit strip, split by when they arrived. */
-	digitImagesBeforeLoad: number;
-	digitImagesAfterScroll: number;
-	/** True when the build inlined the digit strip's WebPs as `data:` URIs. */
-	digitImagesInlined: boolean;
-	/** `<img>` elements in the digit strip, and how many decoded. */
-	digitImageCount: number;
-	/** `<img>` markup inside the counter tile — what the inline flag is read from. */
-	digitImgTags: string[];
+	/** Inline SVG digit paths in the counter tile. */
+	digitSvgCount: number;
+	/** Grouped accessible name on the counter strip, or null when disabled. */
+	digitStripName: string | null;
 	loadedImageCount: number | null;
 	responseCount: number;
 	/** Uncompressed document size, measured with an explicit API request. */
@@ -235,11 +224,6 @@ function isMedia(response: RecordedResponse): boolean {
 		response.resourceType === 'media' ||
 		/\.(webp|png|jpe?g|avif|gif|svg|mp4|webm)$/i.test(response.path)
 	);
-}
-
-/** Digit-strip assets: the ten pre-rasterised WebPs of `src/home/digits/`. */
-function isDigitImage(response: RecordedResponse): boolean {
-	return /\/\d\.webp$/.test(response.path);
 }
 
 async function openContext(
@@ -387,7 +371,6 @@ async function measure(
 
 	await page.goto(path, { waitUntil: 'load' });
 	const responsesBeforeLoad = responses.length;
-	const digitImagesBeforeLoad = responses.filter(isDigitImage).length;
 
 	if (artifactResponse) {
 		await artifactResponse;
@@ -415,30 +398,12 @@ async function measure(
 	const videoSrcs = await embeddedMediaSrcs(page, 'video');
 	const audioSrcs = await embeddedMediaSrcs(page, 'audio');
 	const embeddedMediaCount = iframeSrcs.length + videoSrcs.length + audioSrcs.length;
-	const digitImageCount = await page
-		.locator(`${COUNTER_TILE} img`)
-		.count()
-		.catch(() => 0);
-	// The production build inlines the digit WebPs as `data:` URIs (they
-	// are 0.2–0.9 KB each, well under Vite's `assetsInlineLimit`), so
-	// on a production document there is no digit *request* to defer.
-	// The `loading` mode then governs decode scheduling instead of the
-	// wire, and the A/B numbers below mean different things per
-	// environment. Recording which shape was measured is what keeps the
-	// report honest instead of quietly comparing two different things.
-	//
-	// Scoped to the counter tile on purpose: the question is whether
-	// *the digits* are inlined, and a page-wide `every()` would answer
-	// it wrongly the day home carries a normal-URL image (one such
-	// image would flip the flag to `false`, and the control leg would
-	// then demand seven digit requests that were never going to be
-	// made).
-	const digitImgTags = await page
-		.locator(`${COUNTER_TILE} img`)
-		.evaluateAll((nodes) => nodes.map((node) => node.outerHTML))
-		.catch(() => [] as string[]);
-	const digitImagesInlined =
-		digitImgTags.length > 0 && digitImgTags.every((tag) => /src="data:/i.test(tag));
+	const digitStrip = page.locator(`${COUNTER_TILE} [role="img"][data-motion="counter-draw"]`);
+	const digitSvgCount = await page
+		.locator(`${COUNTER_TILE} svg[data-motion="counter-draw"]`)
+		.count();
+	const digitStripCount = await digitStrip.count();
+	const digitStripName = digitStripCount === 0 ? null : await digitStrip.getAttribute('aria-label');
 
 	const measurement: PageMeasurement = {
 		label,
@@ -454,11 +419,8 @@ async function measure(
 		responsesBeforeLoad,
 		documentBytes,
 		documentBytesPreTicket,
-		digitImagesBeforeLoad,
-		digitImagesAfterScroll: responses.filter(isDigitImage).length,
-		digitImagesInlined,
-		digitImageCount,
-		digitImgTags,
+		digitSvgCount,
+		digitStripName,
 		loadedImageCount,
 		responseCount: responses.length,
 		topResponses: [...responses].sort((a, b) => b.bytes - a.bytes).slice(0, 12),
@@ -493,11 +455,11 @@ async function writeMeasurement(key: string, measurement: PageMeasurement): Prom
 }
 
 test.describe('lazy media / iframe waterfall (Issue #487)', () => {
-	test('first paint of / pulls no Tool bundle and defers the below-the-fold digit strip', async ({
+	test('first paint of / pulls no Tool bundle and renders inline SVG digits', async ({
 		browser,
 	}, testInfo) => {
 		const baseURL = resolvedBaseURL(testInfo);
-		const home = await measure(browser, 'home first paint (loading="lazy")', '/', {
+		const home = await measure(browser, 'home first paint (inline SVG counter)', '/', {
 			baseURL,
 			scrollToSelector: COUNTER_TILE,
 			reportKey: 'home-after',
@@ -529,22 +491,15 @@ test.describe('lazy media / iframe waterfall (Issue #487)', () => {
 		//    for the enabled case is pinned by
 		//    `test/contract/media/lazy.test.ts`, which binds a
 		//    dummy key in the workerd pool.
-		if (home.digitImageCount === 0) {
+		if (home.digitSvgCount === 0) {
 			test.info().annotations.push({
 				type: 'note',
 				description:
-					'counter disabled in this environment: the digit strip is not rendered, so the lazy-digit rules have nothing to measure',
+					'counter disabled in this environment: the digit strip is not rendered, so the SVG counter rules have nothing to measure',
 			});
 		} else {
-			expect(home.digitImageCount).toBe(7);
-			// No digit WebP is requested before the strip can be seen —
-			// trivially true on a production document (the digits are
-			// inlined), load-bearing wherever they are real requests.
-			expect(home.digitImagesBeforeLoad).toBe(0);
-			// … and the lazy path still ends in decoded pixels, not a
-			// permanently blank section.
-			expect(home.loadedImageCount).toBe(7);
-			if (!home.digitImagesInlined) expect(home.digitImagesAfterScroll).toBe(7);
+			expect(home.digitSvgCount).toBe(7);
+			expect(home.digitStripName).toMatch(/page views$/);
 		}
 
 		await testInfo.attach('lazy-media-home-after', {
@@ -553,7 +508,7 @@ test.describe('lazy media / iframe waterfall (Issue #487)', () => {
 		});
 	});
 
-	test('the pre-#487 markup control leg (A/B on the same document)', async ({
+	test('the pre-#487 image-mode control leg (A/B on the same document)', async ({
 		browser,
 	}, testInfo) => {
 		// The control leg exists so the "after" number above is a
@@ -566,7 +521,7 @@ test.describe('lazy media / iframe waterfall (Issue #487)', () => {
 			reportKey: 'home-before',
 		});
 
-		if (before.digitImageCount === 0) {
+		if (before.digitSvgCount === 0) {
 			test.info().annotations.push({
 				type: 'note',
 				description: 'counter disabled in this environment: no A/B leg to compare',
@@ -586,18 +541,8 @@ test.describe('lazy media / iframe waterfall (Issue #487)', () => {
 			before.imgTags.every((tag) => !tag.includes('loading=') && !tag.includes('decoding=')),
 		).toBe(true);
 
-		if (before.digitImagesInlined) {
-			// Production build: the digits are `data:` URIs inside the
-			// document, so there is no request to defer and the wire is
-			// identical in both legs. The attribute governs decode
-			// scheduling here, not bytes on the network.
-			expect(before.digitImagesBeforeLoad).toBe(0);
-		} else {
-			// Dev SSR document: the digits are separate asset requests,
-			// and without the attribute the browser pulls all seven
-			// during first paint.
-			expect(before.digitImagesBeforeLoad).toBe(7);
-		}
+		expect(before.digitSvgCount).toBe(7);
+		expect(before.digitStripName).toMatch(/page views$/);
 
 		await testInfo.attach('lazy-media-home-before', {
 			body: JSON.stringify(before, null, 2),

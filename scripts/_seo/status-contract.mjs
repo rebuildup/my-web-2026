@@ -182,6 +182,16 @@ export const HTTP_STATUS_EXPECTATIONS = Object.freeze([
 		openDecision: null,
 	},
 	{
+		id: 'public-privacy',
+		route: '/privacy',
+		request: 'GET /privacy (anonymous)',
+		expect: { status: 200, robots: 'absent', surface: 'page' },
+		sitemap: 'excluded',
+		proves: [WORKERD_PROOF],
+		why: 'The public data lifecycle notice is indexable and linked from the footer.',
+		openDecision: null,
+	},
+	{
 		id: 'public-keyboard',
 		route: '/keyboard',
 		request: 'GET /keyboard (anonymous)',

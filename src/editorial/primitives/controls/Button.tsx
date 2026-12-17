@@ -1,6 +1,9 @@
-import type { ButtonHTMLAttributes, ElementType, ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import type { ButtonHTMLAttributes, ElementType } from 'react';
 import { css, cx } from '../../../../styled-system/css';
-import type { SystemStyleObject } from '../../../../styled-system/types/index.d.ts';
+import { BUTTON_POP_MOTION, usePrefersReducedMotion } from '../../reduced-motion';
+import { controlFloatClass, controlMotionClass } from '../type/shared-styles';
+import { useControlHoverMotion } from './control-hover';
 
 /**
  * Button — the only owner of control chrome (ADR-0022 C-6,
@@ -10,76 +13,94 @@ import type { SystemStyleObject } from '../../../../styled-system/types/index.d.
  * fill, `secondary`/`ghost` step through surface roles, `link` is a
  * control that reads as a link. Callers never restyle padding,
  * radius, background or border on a button-like element.
+ *
+ * `icon` is the leading glyph slot. The slot is ALWAYS rendered at a
+ * fixed width — with or without an icon — so labels line up across a
+ * control row and adding an icon later never shifts the text.
  */
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'link';
 export type ButtonSize = 'sm' | 'md';
+export type ButtonShape = 'default' | 'pill';
 
-const VARIANT_STYLES: Record<ButtonVariant, SystemStyleObject> = {
-	primary: {
+const VARIANT_STYLES = {
+	primary: css({
 		backgroundColor: 'bg.accent',
 		color: 'text.inverse',
-		_hover: { backgroundColor: 'accent.interactive', color: 'text.inverse' },
-	},
-	secondary: {
+		_motionReduce: { _hover: { backgroundColor: 'accent.interactive', color: 'text.inverse' } },
+	}),
+	secondary: css({
 		backgroundColor: 'bg.surface',
 		color: 'text.default',
-		borderWidth: '1px',
-		borderStyle: 'solid',
-		borderColor: 'border.strong',
-		_hover: { backgroundColor: 'bg.subtle' },
-	},
-	ghost: {
+		_motionReduce: { _hover: { backgroundColor: 'bg.subtle' } },
+	}),
+	ghost: css({
 		backgroundColor: 'transparent',
 		color: 'text.default',
-		_hover: { backgroundColor: 'bg.subtle' },
-	},
-	link: {
+		_motionReduce: { _hover: { backgroundColor: 'bg.subtle' } },
+	}),
+	link: css({
 		backgroundColor: 'transparent',
 		color: 'text.accent',
 		textDecoration: 'underline',
-		_hover: { color: 'text.default' },
-	},
+		_motionSafe: { _hover: { color: 'text.default', transitionDelay: '90ms' } },
+		_motionReduce: { _hover: { color: 'text.default' } },
+	}),
 };
-
-const SIZE_STYLES: Record<ButtonSize, SystemStyleObject> = {
-	sm: { paddingBlock: '2', paddingInline: '4', fontSize: 'sm' },
-	md: { paddingBlock: '4', paddingInline: '6', fontSize: 'md' },
+const SIZE_STYLES = {
+	sm: css({ paddingBlock: '2', paddingInline: '4', fontSize: 'sm' }),
+	md: css({ paddingBlock: '4', paddingInline: '6', fontSize: 'md' }),
 };
-
-const BASE_STYLES = {
+const LABEL_CLIP_BAND = {
+	sm: css({ height: '1.35em', marginBlock: '-0.175em' }),
+	md: css({ height: '1.7em', marginBlock: '-0.35em' }),
+};
+const BASE_STYLES = css({
 	display: 'inline-flex',
 	alignItems: 'center',
 	justifyContent: 'center',
-	gap: '2',
-	borderRadius: 'md',
+	gap: '1',
+	position: 'relative',
+	overflow: 'hidden',
 	fontFamily: 'sans',
 	fontWeight: '600',
 	lineHeight: '1',
 	cursor: 'pointer',
 	textDecoration: 'none',
 	borderWidth: '0',
-	borderStyle: 'solid',
-	borderColor: 'transparent',
 	_focusVisible: {
 		outlineWidth: '2px',
 		outlineStyle: 'solid',
 		outlineColor: 'border.focus',
 		outlineOffset: '2px',
 	},
-	_disabled: {
-		backgroundColor: 'bg.subtle',
-		color: 'text.muted',
-		cursor: 'not-allowed',
-	},
-} satisfies SystemStyleObject;
+	_disabled: { backgroundColor: 'bg.subtle', color: 'text.muted', cursor: 'not-allowed' },
+});
+const FILL_COLOR = {
+	primary: css({ backgroundColor: 'accent.interactive' }),
+	secondary: css({ backgroundColor: 'bg.subtle' }),
+	ghost: css({ backgroundColor: 'bg.subtle' }),
+	link: null,
+};
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLElement> {
 	variant?: ButtonVariant;
 	size?: ButtonSize;
-	/** `strong` keeps the identifying border; `subtle` drops it to a hairline. */
+	/** `pill` renders the capsule radius (`full`); default keeps `md`. */
+	shape?: ButtonShape;
+	/**
+	 * Weight of `secondary`'s inner frame. `strong` (default) is the
+	 * 3:1 identifying rule; `subtle` drops it to a hairline for
+	 * lightweight control rows (e.g. the reactions add button, which
+	 * sits beside hairline-framed chips). Ignored by other variants —
+	 * only `secondary` renders a frame.
+	 */
 	frame?: 'strong' | 'subtle';
-	/** Leading decorative icon rendered in a fixed-width slot. */
+	/**
+	 * Leading decorative icon (typically an `<svg>`). The fixed-width
+	 * slot is rendered either way; pass nothing and the width is still
+	 * reserved.
+	 */
 	icon?: ReactNode;
 	/** Render as another element (e.g. `a` for a link-button). */
 	as?: ElementType;
@@ -95,50 +116,164 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLElement> {
 export function Button({
 	variant = 'primary',
 	size = 'md',
+	shape = 'default',
 	frame = 'strong',
 	icon,
 	as,
 	className,
 	children,
 	type,
+	disabled,
+	'aria-label': ariaLabel,
+	onPointerEnter,
+	onPointerLeave,
 	...rest
 }: ButtonProps) {
 	const Tag: ElementType = as ?? 'button';
 	const isNativeButton = Tag === 'button';
+	// The shared control-hover choreography (fill sweep, glyph wave,
+	// icon pop, leave drop) — see `control-hover.ts` for the DOM
+	// contract this component renders below. The preference read stays
+	// in this component: the reduced-motion gate pairs it with the
+	// `buttonPop` declaration emitted below.
+	const reducedMotion = usePrefersReducedMotion();
+	const hover = useControlHoverMotion(reducedMotion);
+	const text = typeof children === 'string' ? children : null;
+
+	const handlePointerEnter = (event: Parameters<typeof hover.onPointerEnter>[0]) => {
+		onPointerEnter?.(event);
+		if (!disabled && event.pointerType !== 'touch') hover.onPointerEnter(event);
+	};
+	const handlePointerLeave = (event: Parameters<typeof hover.onPointerLeave>[0]) => {
+		onPointerLeave?.(event);
+		if (!disabled && event.pointerType !== 'touch') hover.onPointerLeave(event);
+	};
+
 	return (
 		<Tag
+			ref={hover.rootRef}
 			className={cx(
-				css({
-					...BASE_STYLES,
-					...SIZE_STYLES[size],
-					...VARIANT_STYLES[variant],
-					...(variant === 'secondary'
-						? { borderColor: frame === 'subtle' ? 'border.subtle' : 'border.strong' }
-						: {}),
-				}),
+				BASE_STYLES,
+				SIZE_STYLES[size],
+				VARIANT_STYLES[variant],
+				shape === 'pill' ? css({ borderRadius: 'full' }) : css({ borderRadius: 'md' }),
+				// The `buttonPop` declaration stays inside this component
+				// region on purpose: the reduced-motion gate pairs the
+				// animation, the `data-motion` hook and the preference
+				// read per region, so a module-level css const would
+				// report the surface as unpaired (Issue #403).
+				variant !== 'link' &&
+					css({
+						_motionSafe: {
+							_hover: {
+								animationName: 'buttonPop',
+								animationDuration: '200ms',
+								animationTimingFunction: 'ease-out',
+							},
+						},
+					}),
+				controlMotionClass,
+				(variant === 'primary' || variant === 'secondary') && controlFloatClass,
 				className,
 			)}
-			type={isNativeButton ? (type ?? 'button') : type}
 			{...rest}
+			disabled={disabled}
+			type={isNativeButton ? (type ?? 'button') : type}
+			data-motion={BUTTON_POP_MOTION}
+			aria-label={ariaLabel ?? text ?? undefined}
+			onPointerEnter={handlePointerEnter}
+			onPointerLeave={handlePointerLeave}
 		>
-			{icon ? (
+			{FILL_COLOR[variant] ? (
 				<span
-					data-btn-icon=""
+					data-btn-fill
 					aria-hidden="true"
+					className={cx(
+						FILL_COLOR[variant],
+						css({
+							position: 'absolute',
+							borderRadius: '50%',
+							opacity: '0',
+							pointerEvents: 'none',
+						}),
+					)}
+				/>
+			) : null}
+			{variant === 'secondary' ? (
+				<span
+					data-btn-frame
+					aria-hidden="true"
+					className={cx(
+						frame === 'subtle'
+							? css({ borderColor: 'border.subtle' })
+							: css({ borderColor: 'border.strong' }),
+						css({
+							position: 'absolute',
+							inset: '0',
+							borderRadius: 'inherit',
+							borderWidth: '1px',
+							borderStyle: 'solid',
+							pointerEvents: 'none',
+						}),
+					)}
+				/>
+			) : null}
+			<span
+				data-btn-icon
+				aria-hidden="true"
+				className={css({
+					position: 'relative',
+					display: 'inline-flex',
+					flexShrink: '0',
+					alignItems: 'center',
+					justifyContent: 'center',
+					width: '14px',
+					height: '14px',
+					transformOrigin: 'center',
+					'& svg': { width: '100%', height: '100%' },
+				})}
+			>
+				{icon}
+			</span>
+			{text !== null ? (
+				<span
+					aria-hidden="true"
+					className={cx(
+						LABEL_CLIP_BAND[size],
+						css({
+							position: 'relative',
+							display: 'inline-flex',
+							alignItems: 'center',
+							// Clip band for the leave-phase drop — sized per
+							// button size so the clip line lands near the
+							// control's vertical middle. The negative block
+							// margin keeps the button's own height unchanged.
+							overflow: 'hidden',
+						}),
+					)}
+				>
+					{Array.from(text).map((char, index) => (
+						<span
+							// biome-ignore lint/suspicious/noArrayIndexKey: glyph order is the identity
+							key={index}
+							data-btn-char
+							className={css({ display: 'inline-block' })}
+						>
+							{char === ' ' ? ' ' : char}
+						</span>
+					))}
+				</span>
+			) : (
+				<span
 					className={css({
+						position: 'relative',
 						display: 'inline-flex',
-						flexShrink: '0',
 						alignItems: 'center',
-						justifyContent: 'center',
-						width: '14px',
-						height: '14px',
-						'& svg': { width: '100%', height: '100%' },
 					})}
 				>
-					{icon}
+					{children}
 				</span>
-			) : null}
-			{children}
+			)}
 		</Tag>
 	);
 }

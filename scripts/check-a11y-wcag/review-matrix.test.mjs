@@ -15,7 +15,7 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -32,6 +32,7 @@ import {
 	REVIEW_STATES,
 	RULES,
 	SCOPE_DECISIONS,
+	SCOPE_DECISION_DOC,
 	SCOPE_DISPOSITIONS,
 	SCOPE_FIXTURE_ROOT,
 	WCAG_22_A_AA_UNIVERSE,
@@ -999,8 +1000,8 @@ test('the disposition counts are the ones the release assessment states', () => 
 			SCOPE_DECISIONS.filter((decision) => decision.disposition === id).length,
 		]),
 	);
-	assert.equal(counts['not-applicable'], 13);
-	assert.equal(counts['applicable-unverified'], 12);
+	assert.equal(counts['not-applicable'], 12);
+	assert.equal(counts['applicable-unverified'], 13);
 	assert.equal(counts['applicable-and-verified'], 0);
 	const evidence = collectEvidence({ today: TODAY, repoRoot: REPO_ROOT });
 	assert.deepEqual(evidence.dispositionCounts, counts);
@@ -1008,6 +1009,10 @@ test('the disposition counts are the ones the release assessment states', () => 
 
 test('the documentation states the scope decisions the gate holds', () => {
 	assert.deepEqual(auditScopeDecisions({ repoRoot: REPO_ROOT }), []);
+	const documentation = readFileSync(resolve(REPO_ROOT, SCOPE_DECISION_DOC), 'utf8');
+	assert.match(documentation, /\| `not-applicable` \| \*\*12\*\*/);
+	assert.match(documentation, /\| `applicable-unverified` \| \*\*13\*\*/);
+	assert.match(documentation, /表の外側の 25 基準のうち 13 基準は `applicable-unverified`/);
 });
 
 test('a scope decision the documentation does not state is reported', () => {
@@ -1195,8 +1200,8 @@ test('the report separates the ledger structure from the audited quality', () =>
 	assert.match(report, /this is NOT a WCAG 2\.2 AA audit/);
 	assert.match(report, /the outstanding manual items are outstanding/);
 	assert.match(report, /Issue #718/);
-	assert.match(report, /not-applicable: 13/);
-	assert.match(report, /applicable-unverified: 12/);
+	assert.match(report, /not-applicable: 12/);
+	assert.match(report, /applicable-unverified: 13/);
 	assert.match(report, /applicable-and-verified: 0/);
 });
 

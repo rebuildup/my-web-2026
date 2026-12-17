@@ -9,14 +9,14 @@
 | Canonical origin | `https://rebuildup.dev` |
 | First-party domain | `rebuildup.dev` |
 | External HTTP boundary | `/.well-known`, `/api/v1`, `/integrations`, `/media`, `/oauth`, `/robots.txt`, `/sitemap.xml`, `/webhooks` |
-| Declared surfaces | 24 |
-| Publicly reachable surfaces | 17 |
+| Declared surfaces | 25 |
+| Publicly reachable surfaces | 18 |
 | Sitemap target URLs | 80 |
-| Publicly reachable URLs (surface + Static Assets) | 105 |
-| External hosts | 65 |
+| Publicly reachable URLs (surface + Static Assets) | 106 |
+| External hosts | 66 |
 | First-party hosts | 0 |
-| Approved transition | no delta (first record, or unchanged surface) |
-| Verdict of the approved transition | **pass** |
+| Approved transition | 2 finding(s) |
+| Verdict of the approved transition | **review** |
 
 ## Sitemap targets (what this release asks crawlers for)
 
@@ -193,6 +193,7 @@ Assets serve out of `public/`. Shrinking this list is what `E001` fails on.
 - `/portfolio/ugoita`
 - `/portfolio/usoto`
 - `/portfolio/yukikate`
+- `/privacy`
 - `/projects/dotfiles`
 - `/share/procon2026/`
 - `/stack`
@@ -237,6 +238,7 @@ Assets serve out of `public/`. Shrinking this list is what `E001` fails on.
 | `/now` | `/now` | public | no | `src/routes/now.tsx` |
 | `/portfolio/` | `/portfolio` | public | yes | `src/routes/portfolio/index.tsx` |
 | `/portfolio/$slug` | — | public | yes | `src/routes/portfolio/$slug.tsx` |
+| `/privacy` | `/privacy` | public | no | `src/routes/privacy.tsx` |
 | `/projects/dotfiles` | `/projects/dotfiles` | public | no | `src/routes/projects.dotfiles.tsx` |
 | `/stack` | `/stack` | public | no | `src/routes/stack.tsx` |
 | `/tools/` | `/tools` | public | yes | `src/routes/tools.index.tsx` |
@@ -282,7 +284,7 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `http://www.sitemaps.org/schemas/sitemap/0.9` | `www.sitemaps.org` | external / id | `src/http/seo/README.md`, `src/http/seo/sitemap.ts` |
 | `http://www.w3.org/1999/xhtml` | `www.w3.org` | external / id | `src/http/seo/README.md`, `src/http/seo/sitemap.ts` |
 | `http://www.w3.org/1999/xlink` | `www.w3.org` | external / id | `external/prototype/public/vite.svg` |
-| `http://www.w3.org/2000/svg` | `www.w3.org` | external / id | `external/prototype/public/vite.svg`, `external/readmark/public/favicon.svg`, `public/favicon.svg`, `public/github-profile/skills/aftereffects.svg`, `public/github-profile/skills/androidstudio-dark.svg`, `public/github-profile/skills/androidstudio-light.svg`, `public/github-profile/skills/bash-dark.svg`, `public/github-profile/skills/bash-light.svg`, `public/github-profile/skills/blender-dark.svg`, `public/github-profile/skills/blender-light.svg`, `public/github-profile/skills/bun-dark.svg`, `public/github-profile/skills/bun-light.svg`, `public/github-profile/skills/c.svg`, `public/github-profile/skills/cloudflare-dark.svg`, `public/github-profile/skills/cloudflare-light.svg`, `public/github-profile/skills/cpp.svg`, `public/github-profile/skills/csharp.svg`, `public/github-profile/skills/css.svg`, `public/github-profile/skills/debian-dark.svg`, `public/github-profile/skills/debian-light.svg`, `public/github-profile/skills/dotnet.svg`, `public/github-profile/skills/figma-dark.svg`, `public/github-profile/skills/figma-light.svg`, `public/github-profile/skills/gcp-dark.svg`, `public/github-profile/skills/gcp-light.svg`, `public/github-profile/skills/git.svg`, `public/github-profile/skills/github-dark.svg`, `public/github-profile/skills/github-light.svg`, `public/github-profile/skills/golang.svg`, `public/github-profile/skills/gradle-dark.svg`, `public/github-profile/skills/gradle-light.svg`, `public/github-profile/skills/html.svg`, `public/github-profile/skills/illustrator.svg`, `public/github-profile/skills/javascript.svg`, `public/github-profile/skills/linux-dark.svg`, `public/github-profile/skills/linux-light.svg`, `public/github-profile/skills/markdown-dark.svg`, `public/github-profile/skills/markdown-light.svg`, `public/github-profile/skills/nextjs-dark.svg`, `public/github-profile/skills/nextjs-light.svg`, `public/github-profile/skills/nodejs-dark.svg`, `public/github-profile/skills/nodejs-light.svg`, `public/github-profile/skills/notion-dark.svg`, `public/github-profile/skills/notion-light.svg`, `public/github-profile/skills/npm-dark.svg`, `public/github-profile/skills/npm-light.svg`, `public/github-profile/skills/p5js.svg`, `public/github-profile/skills/photoshop.svg`, `public/github-profile/skills/pnpm-dark.svg`, `public/github-profile/skills/pnpm-light.svg`, `public/github-profile/skills/powershell-dark.svg`, `public/github-profile/skills/powershell-light.svg`, `public/github-profile/skills/premiere.svg`, `public/github-profile/skills/python-dark.svg`, `public/github-profile/skills/python-light.svg`, `public/github-profile/skills/react-dark.svg`, `public/github-profile/skills/react-light.svg`, `public/github-profile/skills/rust.svg`, `public/github-profile/skills/sass.svg`, `public/github-profile/skills/sqlite.svg`, `public/github-profile/skills/supabase-dark.svg`, `public/github-profile/skills/supabase-light.svg`, `public/github-profile/skills/swift.svg`, `public/github-profile/skills/tailwind-dark.svg`, `public/github-profile/skills/tailwind-light.svg`, `public/github-profile/skills/typescript.svg`, `public/github-profile/skills/ubuntu-dark.svg`, `public/github-profile/skills/ubuntu-light.svg`, `public/github-profile/skills/unity-dark.svg`, `public/github-profile/skills/unity-light.svg`, `public/github-profile/skills/vercel-dark.svg`, `public/github-profile/skills/vercel-light.svg`, `public/github-profile/skills/visualstudio-dark.svg`, `public/github-profile/skills/visualstudio-light.svg`, `public/github-profile/skills/vite-dark.svg`, `public/github-profile/skills/vite-light.svg`, `public/github-profile/skills/vscode-dark.svg`, `public/github-profile/skills/vscode-light.svg`, `public/github-profile/skills/xd.svg`, `public/github-profile/stack/dark-desktop.svg`, `public/github-profile/stack/dark-mobile.svg`, `public/github-profile/stack/light-desktop.svg`, `public/github-profile/stack/light-mobile.svg`, `src/editorial/primitives/media/Symbol.tsx`, `src/home/chrome/mark.tsx`, `src/http/github-profile/data/bands.ts`, `src/http/github-profile/data/status.ts`, `src/http/github-profile/render/card.ts`, `src/http/github-profile/route.ts`, `src/http/github-profile/surfaces/activity.ts`, `src/http/github-profile/surfaces/current.ts`, `src/http/github-profile/surfaces/now.ts`, `src/http/github-profile/surfaces/presence.ts`, `src/http/github-profile/works/stack.ts`, `src/http/github-readme-stats/router.ts`, `src/tools/manifest.json`, `src/vendor/github-readme-stats-fast/cards/streak-card.ts`, `src/vendor/github-readme-stats-fast/common/Card.ts`, `src/vendor/github-readme-stats-fast/common/utils.ts` |
+| `http://www.w3.org/2000/svg` | `www.w3.org` | external / id | `external/prototype/public/vite.svg`, `external/readmark/public/favicon.svg`, `public/cursor.svg`, `public/favicon.svg`, `public/github-profile/skills/aftereffects.svg`, `public/github-profile/skills/androidstudio-dark.svg`, `public/github-profile/skills/androidstudio-light.svg`, `public/github-profile/skills/bash-dark.svg`, `public/github-profile/skills/bash-light.svg`, `public/github-profile/skills/blender-dark.svg`, `public/github-profile/skills/blender-light.svg`, `public/github-profile/skills/bun-dark.svg`, `public/github-profile/skills/bun-light.svg`, `public/github-profile/skills/c.svg`, `public/github-profile/skills/cloudflare-dark.svg`, `public/github-profile/skills/cloudflare-light.svg`, `public/github-profile/skills/cpp.svg`, `public/github-profile/skills/csharp.svg`, `public/github-profile/skills/css.svg`, `public/github-profile/skills/debian-dark.svg`, `public/github-profile/skills/debian-light.svg`, `public/github-profile/skills/dotnet.svg`, `public/github-profile/skills/figma-dark.svg`, `public/github-profile/skills/figma-light.svg`, `public/github-profile/skills/gcp-dark.svg`, `public/github-profile/skills/gcp-light.svg`, `public/github-profile/skills/git.svg`, `public/github-profile/skills/github-dark.svg`, `public/github-profile/skills/github-light.svg`, `public/github-profile/skills/golang.svg`, `public/github-profile/skills/gradle-dark.svg`, `public/github-profile/skills/gradle-light.svg`, `public/github-profile/skills/html.svg`, `public/github-profile/skills/illustrator.svg`, `public/github-profile/skills/javascript.svg`, `public/github-profile/skills/linux-dark.svg`, `public/github-profile/skills/linux-light.svg`, `public/github-profile/skills/markdown-dark.svg`, `public/github-profile/skills/markdown-light.svg`, `public/github-profile/skills/nextjs-dark.svg`, `public/github-profile/skills/nextjs-light.svg`, `public/github-profile/skills/nodejs-dark.svg`, `public/github-profile/skills/nodejs-light.svg`, `public/github-profile/skills/notion-dark.svg`, `public/github-profile/skills/notion-light.svg`, `public/github-profile/skills/npm-dark.svg`, `public/github-profile/skills/npm-light.svg`, `public/github-profile/skills/p5js.svg`, `public/github-profile/skills/photoshop.svg`, `public/github-profile/skills/pnpm-dark.svg`, `public/github-profile/skills/pnpm-light.svg`, `public/github-profile/skills/powershell-dark.svg`, `public/github-profile/skills/powershell-light.svg`, `public/github-profile/skills/premiere.svg`, `public/github-profile/skills/python-dark.svg`, `public/github-profile/skills/python-light.svg`, `public/github-profile/skills/react-dark.svg`, `public/github-profile/skills/react-light.svg`, `public/github-profile/skills/rust.svg`, `public/github-profile/skills/sass.svg`, `public/github-profile/skills/sqlite.svg`, `public/github-profile/skills/supabase-dark.svg`, `public/github-profile/skills/supabase-light.svg`, `public/github-profile/skills/swift.svg`, `public/github-profile/skills/tailwind-dark.svg`, `public/github-profile/skills/tailwind-light.svg`, `public/github-profile/skills/typescript.svg`, `public/github-profile/skills/ubuntu-dark.svg`, `public/github-profile/skills/ubuntu-light.svg`, `public/github-profile/skills/unity-dark.svg`, `public/github-profile/skills/unity-light.svg`, `public/github-profile/skills/vercel-dark.svg`, `public/github-profile/skills/vercel-light.svg`, `public/github-profile/skills/visualstudio-dark.svg`, `public/github-profile/skills/visualstudio-light.svg`, `public/github-profile/skills/vite-dark.svg`, `public/github-profile/skills/vite-light.svg`, `public/github-profile/skills/vscode-dark.svg`, `public/github-profile/skills/vscode-light.svg`, `public/github-profile/skills/xd.svg`, `public/github-profile/stack/dark-desktop.svg`, `public/github-profile/stack/dark-mobile.svg`, `public/github-profile/stack/light-desktop.svg`, `public/github-profile/stack/light-mobile.svg`, `src/editorial/primitives/media/Symbol.tsx`, `src/home/chrome/mark.tsx`, `src/home/reactions/controls/share.tsx`, `src/http/github-profile/data/bands.ts`, `src/http/github-profile/data/status.ts`, `src/http/github-profile/render/card.ts`, `src/http/github-profile/route.ts`, `src/http/github-profile/surfaces/activity.ts`, `src/http/github-profile/surfaces/current.ts`, `src/http/github-profile/surfaces/now.ts`, `src/http/github-profile/surfaces/presence.ts`, `src/http/github-profile/works/stack.ts`, `src/http/github-readme-stats/router.ts`, `src/tools/manifest.json`, `src/vendor/github-readme-stats-fast/cards/streak-card.ts`, `src/vendor/github-readme-stats-fast/common/Card.ts`, `src/vendor/github-readme-stats-fast/common/utils.ts` |
 | `https://*.analytics.google.com` | `*.analytics.google.com` | external | `src/http/policy/contentSecurity.ts` |
 | `https://*.google-analytics.com` | `*.google-analytics.com` | external | `src/http/policy/contentSecurity.ts` |
 | `https://*.googletagmanager.com` | `*.googletagmanager.com` | external | `src/http/policy/contentSecurity.ts` |
@@ -709,6 +711,7 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://samuido.booth.pm` | `samuido.booth.pm` | external | `src/about/profile/data.ts`, `src/about/profile/links.ts`, `src/personal/handle-map/Page.preview.ts` |
 | `https://schema.org` | `schema.org` | external / id | `src/editorial/menu/Breadcrumbs.tsx`, `src/editorial/structured-data/types.ts` |
 | `https://script.google.com` | `script.google.com` | external | `src/tools/manifest.json` |
+| `https://social-plugins.line.me/lineit/share?url=` | `social-plugins.line.me` | external | `src/home/reactions/controls/share.tsx` |
 | `https://tiny.one/readme-stats` | `tiny.one` | external | `src/vendor/github-readme-stats-fast/common/utils.ts` |
 | `https://twitch.tv/example` | `twitch.tv` | external | `src/home/presence/fixtures.ts` |
 | `https://twitter.com/361do_design/status/1905290284763857355` | `twitter.com` | external | `src/portfolio/notion/snapshot.json` |
@@ -718,12 +721,14 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://twitter.com/361do_sleep/status/1845653703463989526` | `twitter.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://twitter.com/361do_sleep/status/1935259157881569753` | `twitter.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://twitter.com/complexivetunes/status/1842760522137297009` | `twitter.com` | external | `src/portfolio/notion/snapshot.json` |
+| `https://twitter.com/intent/tweet?text=` | `twitter.com` | external | `src/home/reactions/controls/share.tsx` |
 | `https://twitter.com/snzkuo/status/1962833748761976865` | `twitter.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://use.typekit.net` | `use.typekit.net` | external | `external/prototype/index.html`, `src/tools/manifest.json` |
 | `https://via.placeholder.com` | `via.placeholder.com` | external | `src/tools/manifest.json` |
 | `https://via.placeholder.com/300?text=Image+Error` | `via.placeholder.com` | external | `src/tools/manifest.json` |
 | `https://www.duolingo.com/profile/samuido` | `www.duolingo.com` | external | `src/about/profile/links.ts` |
 | `https://www.facebook.com/KosenProcon` | `www.facebook.com` | external | `public/share/procon2026/index.html` |
+| `https://www.facebook.com/sharer/sharer.php?u=` | `www.facebook.com` | external | `src/home/reactions/controls/share.tsx` |
 | `https://www.googletagmanager.com` | `www.googletagmanager.com` | external | `src/http/policy/contentSecurity.ts` |
 | `https://www.googletagmanager.com/gtag/js?id=` | `www.googletagmanager.com` | external | `src/editorial/measurement/GoogleAnalytics.tsx` |
 | `https://www.linkedin.com/in/yusuke-kimura-835055398` | `www.linkedin.com` | external | `src/about/profile/links.ts`, `src/personal/handle-map/Page.preview.ts` |
@@ -883,5 +888,6 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 
 ## Findings in the approved transition
 
-_No findings._
+- **WARN** `W002 external-url-added` External URL added: http://www.w3.org/1999/xlink
+- **WARN** `W002 external-url-added` External URL added: https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100..900&family=Shippori+Antique+B1&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic&display=swap
 

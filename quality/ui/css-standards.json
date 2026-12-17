@@ -578,6 +578,22 @@
 				"surfaces": ["panda-generated"],
 				"reason": "Emitted by Panda for the ported Home hero glyphs (src/routes/index.tsx): the stroke paints behind the fill through paint-order on the first two glyph spans. No specification defines -webkit-text-stroke; engines without it drop the declaration and the glyphs keep their fill, so the waiver records a progressive-enhancement spelling rather than a silent gap.",
 				"basis": "https://developer.mozilla.org/en-US/docs/Web/CSS/-webkit-text-stroke"
+			},
+			{
+				"id": "panda-counter-svg-stroke-dashoffset",
+				"name": "stroke-dashoffset",
+				"kind": "spec-extension",
+				"surfaces": ["panda-generated"],
+				"reason": "SVG 2 defines stroke-dashoffset as a CSS presentation property for shapes and text; Panda emits it in the counter-draw keyframes to reveal authored SVG paths. It is valid for the generated stylesheet even though the offline CSS vocabulary does not import the SVG painting property set.",
+				"basis": "https://www.w3.org/TR/SVG2/painting.html"
+			},
+			{
+				"id": "panda-counter-svg-stroke-width",
+				"name": "stroke-width",
+				"kind": "spec-extension",
+				"surfaces": ["panda-generated"],
+				"reason": "SVG 2 defines stroke-width as a CSS presentation property for shapes and text; Panda emits it in the counter-draw keyframes to expand the construction marks. It is valid for the generated stylesheet even though the offline CSS vocabulary does not import the SVG painting property set.",
+				"basis": "https://www.w3.org/TR/SVG2/painting.html"
 			}
 		],
 		"functions": [],

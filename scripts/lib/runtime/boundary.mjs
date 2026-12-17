@@ -288,6 +288,16 @@ const ROUTE_INTENT = [
 			'URL indexed-without-content.',
 	},
 	{
+		paths: ['/privacy'],
+		zone: 'public',
+		crawl: 'allow',
+		index: 'crawl',
+		reason:
+			'Public data lifecycle notice (Issue #1490). Indexable and linked from the footer and ' +
+			'page footers, but deliberately excluded from the sitemap (SITEMAP_EXCLUSIONS) and ' +
+			'therefore not a sitemap destination.',
+	},
+	{
 		paths: ['/admin'],
 		zone: 'private',
 		crawl: 'allow',

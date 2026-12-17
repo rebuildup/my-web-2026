@@ -21,7 +21,7 @@ describe('PrivacyNoticeCompact', () => {
 		expect(html).toContain(PUBLIC_COMPACT_DATA_NOTICE.statement.en);
 		expect(html).toContain(PUBLIC_COMPACT_DATA_NOTICE.linkLabel.ja);
 		expect(html).toContain(PUBLIC_COMPACT_DATA_NOTICE.linkLabel.en);
-		expect(html).toContain('href="/#data-notice"');
+		expect(html).toContain('href="/privacy#data-notice"');
 	});
 
 	it('tags every English passage and no Japanese one', () => {

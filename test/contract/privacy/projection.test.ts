@@ -253,8 +253,11 @@ describe('public SSR surfaces carry no owner-unapproved data', () => {
 		// Issue #352 shipped `/activity` — the capability carries a
 		// real deep link instead of the former `planned` fallback.
 		const html = await (await SELF.fetch('https://example.com/')).text();
-		expect(html).toContain('アクティビティ');
+		// Issue #1490 moved the long privacy notice to /privacy, so the
+		// incidental 「アクティビティ」 substring no longer appears on
+		// Home; the contract is the live deep link itself.
 		expect(html).toContain('href="/activity"');
+		expect(html).toContain('aria-label="活動タイムライン"');
 	}, 30_000);
 });
 

@@ -486,14 +486,14 @@ export const SCOPE_DECISIONS = [
 		sc: '1.4.5',
 		disposition: 'applicable-unverified',
 		reason:
-			'文字を画像として描画している箇所がある。ホームのアクセスカウンタは数字を WebP の 1 枚ずつ（`src/home/digits/*.webp`）で描画している。',
+			'文字を画像として描画している箇所がある。ホームのアクセスカウンタは数字を SVG path の輪郭（`src/home/access/digit-outlines.ts`）で描画している。',
 		evidence:
 			'カウンタの桁を実際のテキスト（等幅数字）に置き換えられるか、例外（特定の表示上の必然性）が成立するかを人が判断する。',
 		reviewer: 'owner',
 		steps: [
-			'`/` を開き、アクセスカウンタの桁が `<img>` 画像で描画されていることを確認する（`src/home/digits/*.webp`）。',
+			'`/` を開き、アクセスカウンタの各数字が inline SVG の `<path>` で描画されていることを確認する（`src/home/access/digit-outlines.ts`）。',
 			'桁を囲む `role="img"` の `aria-label` が数値を読み上げられることを確認する。',
-			'桁をテキスト描画（`font-variant-numeric: tabular-nums`）に置き換えられるかを判断する。',
+			'カスタム輪郭が表示上不可欠か、桁をテキスト描画（`font-variant-numeric: tabular-nums`）に置き換えられるかを判断する。',
 			'置き換え可能なら例外は成立しない。判定と根拠を記録する。',
 		],
 	},
@@ -521,17 +521,23 @@ export const SCOPE_DECISIONS = [
 	},
 	{
 		sc: '2.2.2',
-		disposition: 'not-applicable',
-		reason: '2 秒以上動き続ける自動更新アニメーションを使っていない。',
+		disposition: 'applicable-unverified',
+		reason:
+			'アクセスカウンターの live dot は 2.4 秒周期で自動的に繰り返す。reduced-motion 対応はあるが、ページ内に pause / stop / hide 操作が無く、装飾として適用対象外になるかの owner 判断が必要。',
 		evidence:
-			'`src/**` で発行される `animation-name` はカウンタの桁ロールアップ（320 ms）のみで、無限ループも 5 秒を超える自動更新も無い（`src/home/access/tiles.tsx`）。',
+			'`counterPulse` は `counter-live` hook で `animationIterationCount: infinite` を指定しており、reduced-motion preference では無効になる（`src/home/access/tiles.tsx`, `src/styles.css`）。ページ内 pause / stop / hide が必要か、dot が情報として不可欠かを確認する。',
+		reviewer: 'owner',
+		steps: [
+			'OS の prefers-reduced-motion が off の状態で Home の counter live dot を確認する。',
+			'この継続 pulse が SC 2.2.2 の適用対象か、装飾として停止できるか、pause / stop / hide 操作を追加する必要があるか判断し根拠を記録する。',
+		],
 	},
 	{
 		sc: '2.3.1',
 		disposition: 'not-applicable',
 		reason: '1 秒間に 3 回以上点滅する表現を使っていない。',
 		evidence:
-			'`src/**` に点滅するアニメーションが無く、唯一のアニメーション（カウンタの桁ロールアップ）は 320 ms で 1 回だけ再生される（`src/home/access/tiles.tsx`）。',
+			'`counterPulse` の周期は 2.4 秒で 1 秒間に 3 回以上点滅せず、SVG digit construction は one-shot である（`src/home/access/tiles.tsx`）。',
 	},
 	{
 		sc: '2.4.4',

@@ -579,7 +579,7 @@ function FreshnessNotice({ view }: { readonly view: ProjectIntroductionView }) {
 			aria-labelledby="dotfiles-freshness-heading"
 			className={css({ paddingBlock: { base: '2', lg: '4' } })}
 		>
-			<Container>
+			<Container variant="wide">
 				<div
 					role="note"
 					aria-labelledby="dotfiles-freshness-heading"

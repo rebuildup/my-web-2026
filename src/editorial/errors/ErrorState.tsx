@@ -135,7 +135,7 @@ export function ErrorState({
 	const descriptionId = `error-state-${kind}-description`;
 
 	return (
-		<Container>
+		<Container variant="wide">
 			{/* The region names itself with the headline the visitor reads,
 			    and points at the explanation as its description, so the whole
 			    message is one navigable/announced unit (the ids are what make

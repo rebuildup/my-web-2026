@@ -145,7 +145,7 @@ export function AboutSectionSpy() {
 				visibility: visible ? 'visible' : 'hidden',
 			})}
 		>
-			<Container>
+			<Container variant="wide">
 				<ScrollRegion label="Sections" className={css({ scrollbarWidth: 'none' })}>
 					<Cluster as="ul" gap="6" className={cx(listResetClassName, css({ flexWrap: 'nowrap' }))}>
 						{SPY_ITEMS.map((item) => {

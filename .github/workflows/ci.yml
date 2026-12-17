@@ -459,6 +459,17 @@ jobs:
       # Issue #897 — `workflow_dispatch` joins this set: a dispatch is
       # "verify this branch tip exactly as a push to main / release-*
       # would", so it must not run fewer suites than that push.
+      #
+      # A ticket PR (`validate:fast` leg) into a `release-*` branch
+      # produces no build artifact, but the `ui-change` label still
+      # opts it into Playwright E2E and the webServer previews the
+      # production build output (`.cloudflare/output/v0/config.json`).
+      # Build it here — the same artifact the main-PR leg gets from
+      # `validate:integration` — without the attestation manifest,
+      # which stays excluded for ticket PRs (see the upload step).
+      - name: Build production artifact (ui-change release-PR leg)
+        if: github.event_name == 'pull_request' && github.base_ref != 'main' && contains(github.event.pull_request.labels.*.name, 'ui-change')
+        run: pnpm run build:production
       - name: Install Playwright Chromium
         if: (github.event_name == 'pull_request' && (github.base_ref == 'main' || contains(github.event.pull_request.labels.*.name, 'ui-change'))) || (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
         run: pnpm exec playwright install --with-deps chromium

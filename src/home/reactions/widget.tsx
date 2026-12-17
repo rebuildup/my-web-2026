@@ -188,6 +188,17 @@ const CHIP_PRESSED = css.raw({
 		backgroundColor: 'bg.accent',
 		color: 'text.inverse',
 	},
+	// Hover must not undo the ink fill: the shared chrome's
+	// `_motionReduce._hover` repaints `bg.subtle`, and the fill
+	// sweep's `bg.subtle` disc would both drop `text.inverse`
+	// below WCAG AA on the accent plate. Restate the accent
+	// ground on hover (higher specificity than the reduced-motion
+	// rule, so it wins in both motion modes) and give the sweep a
+	// translucent light disc that keeps the plate dark.
+	'&[aria-pressed="true"]:hover': { backgroundColor: 'bg.accent' },
+	'&[aria-pressed="true"] [data-btn-fill]': {
+		backgroundColor: 'rgba(255, 255, 255, 0.16)',
+	},
 	// The count label carries `noteMonoSm`'s own `text.muted`
 	// declaration, which beats inheritance — restate the inverse
 	// ink on the glyph itself or the digit fails contrast on the

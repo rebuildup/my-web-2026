@@ -377,8 +377,9 @@ function HeroFlow({ covers }: { covers: readonly string[] }) {
 				// `100vw` counts the classic-scrollbar width and ignores
 				// the pet safe-area padding, so the layer stuck out on
 				// Windows and intermediate widths. `insetInline: 0`
-				// fills the hero's own box — already inside the safe
-				// area — and can never exceed it.
+				// fills the header's own box — the header spans the
+				// full grid row while the hero text keeps the 800px
+				// measure — and can never exceed it.
 				insetInline: '0',
 				display: 'flex',
 				justifyContent: 'space-around',
@@ -495,7 +496,13 @@ function HomeHero({
 					gridTemplateColumns: { base: 'minmax(0, 1fr)', md: 'auto 1fr' },
 					columnGap: '3',
 					rowGap: '4',
-					width: '100%',
+					// The header spans the full grid row so `HeroFlow`'s
+					// `insetInline: 0` layer bleeds to the viewport edges;
+					// the hero CONTENT re-applies the 800px column measure
+					// (`--gutter` inherits from `main`) so text alignment
+					// stays identical to the other sections.
+					width: 'min(800px, 100% - var(--gutter) * 2)',
+					marginInline: 'auto',
 					_motionSafe: {
 						'& [data-hero-portrait]': {
 							transformOrigin: '50% 75%',
@@ -1428,7 +1435,7 @@ function HomeRoute() {
 					gridTemplateColumns: '1fr minmax(0, min(800px, 100% - var(--gutter) * 2)) 1fr',
 					'--gutter': { base: '16px', md: '24px', lg: '32px' },
 					'& > *': { gridColumn: '2', minWidth: '0' },
-					'& > #works': { gridColumn: '1 / -1' },
+					'& > #works, & > header': { gridColumn: '1 / -1' },
 					rowGap: { base: '6', md: '8' },
 					paddingBlockEnd: { base: '6', md: '10' },
 					color: 'text.default',

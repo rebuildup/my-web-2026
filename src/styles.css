@@ -201,10 +201,12 @@
 	}
 
 	/*
-	 * Horizontal overflow guard. Full-bleed decorations size
-	 * themselves with `100vw`, which on classic-scrollbar platforms
-	 * (Windows) includes the scrollbar width and would otherwise
-	 * push the document's scrollable area past both viewport edges.
+	 * Horizontal overflow guard. Full-bleed decorations are sized
+	 * to their parent's box (`insetInline: 0`), and viewport-relative
+	 * children live inside `overflow: hidden` layers — but a single
+	 * miscalculation anywhere must still not push the document's
+	 * scrollable area past either viewport edge, which is what
+	 * classic-scrollbar platforms (Windows) make easy to do.
 	 * `clip` — not `hidden` — so no scroll container is created and
 	 * `position: sticky` keeps working; inner `overflow-x: auto`
 	 * regions (tables, code blocks) are unaffected.

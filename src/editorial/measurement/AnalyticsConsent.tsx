@@ -354,10 +354,24 @@ export function AnalyticsConsentPanel({
 									textAlign: 'start',
 									whiteSpace: 'normal',
 									opacity: '0',
+									// Hidden tooltips must not swallow clicks on the
+									// copy beneath; shown ones stay hoverable so the
+									// pointer can cross onto the explanation (WCAG
+									// 1.4.13). `_before` bridges the margin gap so the
+									// hover path from button to tooltip never leaves
+									// the group.
 									pointerEvents: 'none',
 									transition: 'opacity 150ms',
-									_groupHover: { opacity: '1' },
-									_groupFocusWithin: { opacity: '1' },
+									_groupHover: { opacity: '1', pointerEvents: 'auto' },
+									_groupFocusWithin: { opacity: '1', pointerEvents: 'auto' },
+									_before: {
+										content: '""',
+										position: 'absolute',
+										top: '100%',
+										left: '0',
+										right: '0',
+										height: '1.5',
+									},
 								})}
 							>
 								{ANALYTICS_CONSENT_COPY.detailDescription}

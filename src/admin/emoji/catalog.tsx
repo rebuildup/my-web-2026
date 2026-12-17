@@ -13,7 +13,7 @@ import {
 	noteSansMdPlain,
 	noteSansXs,
 	rowGap3,
-	spaceCompact,
+	spaceCompactGap,
 	spaceSection,
 	vStackGap4,
 	vStackGap10,
@@ -80,7 +80,7 @@ function CatalogRow({ entry }: { entry: AdminCatalogEntry }) {
 				display: 'grid',
 				gridTemplateColumns: { base: '1fr', md: 'auto minmax(0, 2fr) minmax(0, 2fr) auto' },
 				alignItems: 'baseline',
-				gap: spaceCompact,
+				...spaceCompactGap,
 				paddingBlock: '4',
 				borderBlockStart: '1px solid {colors.border.subtle}',
 			})}

@@ -301,9 +301,10 @@
 		{
 			"path": "src/home/reactions/widget.tsx",
 			"clauses": ["C-2"],
-			"reason": "justified: reaction picker is a self-contained overlay widget with its own surface contract, not page composition",
+			"reason": "justified: reaction picker is a self-contained overlay widget with its own surface contract, not page composition; the pressed-chip fill sweep needs a translucent light disc no semantic token expresses (it must keep the ink plate dark enough for text.inverse under WCAG AA)",
 			"signatures": {
-				"backgroundColor: \"rgba(0, 0, 0, 0.45)\"": 1
+				"backgroundColor: \"rgba(0, 0, 0, 0.45)\"": 1,
+				"backgroundColor: \"rgba(255, 255, 255, 0.16)\"": 1
 			}
 		},
 		{

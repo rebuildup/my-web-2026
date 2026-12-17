@@ -188,6 +188,11 @@ const CHIP_PRESSED = css.raw({
 		backgroundColor: 'bg.accent',
 		color: 'text.inverse',
 	},
+	// The count label carries `noteMonoSm`'s own `text.muted`
+	// declaration, which beats inheritance — restate the inverse
+	// ink on the glyph itself or the digit fails contrast on the
+	// accent fill (Storybook axe, widget#Populated).
+	'&[aria-pressed="true"] [data-btn-char]': { color: 'text.inverse' },
 });
 
 /** Clip band shared by reaction-control labels (~0.65em headroom each side). */

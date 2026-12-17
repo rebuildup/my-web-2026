@@ -68,7 +68,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { css } from '../../../styled-system/css';
 import { Button } from '../primitives/controls/Button.tsx';
 import { StateMark } from '../primitives/feedback/StateMark.tsx';
-import { Container } from '../primitives/layout/Container.tsx';
+import { MaterialSymbol } from '../primitives/media/Symbol.tsx';
+import { controlTransition, focusRing } from '../primitives/type/shared-styles.ts';
 import {
 	GoogleAnalytics,
 	GoogleAnalyticsRouteTracker,
@@ -150,32 +151,47 @@ function useFocusOffset(element: HTMLElement | null, gapPx: number) {
 
 /** Copy for the panel. Kept next to the markup so a wording change is one edit. */
 export const ANALYTICS_CONSENT_COPY = {
-	eyebrow: 'アクセス解析',
 	regionLabel: '解析の設定',
-	unsetHeadline: 'アクセス解析を有効にしますか',
-	unsetDescription:
-		'許可すると、Google の解析サービス（GA4）へ、閲覧したページのパス・参照元・ブラウザや端末の情報が送信されます。送信元は 2 つで、このプラットフォームのコードが明示的に送る測定 ID とパス情報、そして GA4 自身が参照元やブラウザや端末の情報を読み取って送る自動収集です。許可していないあいだは何も送信されません。拒否しても、このサイトの表示と操作は変わりません。',
-	grantedHeadline: 'アクセス解析が許可されています',
-	grantedDescription:
-		'許可したあいだは、閲覧したページのパス・参照元・ブラウザや端末の情報が Google の解析サービス（GA4）へ送信されます。送信元は 2 つで、このプラットフォームのコードが明示的に送る測定 ID とパス情報、そして GA4 自身が参照元やブラウザや端末の情報を読み取って送る自動収集です。広告用途の保存は有効にしていません。',
-	deniedHeadline: 'アクセス解析は拒否されています',
-	deniedDescription:
-		'このブラウザでは、以降の計測を停止します。このサイトの表示と操作はこれまでどおりです。',
-	offSwitchHeadline: 'ブラウザの設定により解析は停止しています',
-	offSwitchDescription:
-		'このブラウザは「追跡しない」を指定しています。サイト側の設定より優先して、解析用のスクリプトを読み込みません。',
-	storageBlockedHeadline: '設定を保存できませんでした',
+	unsetDescription: 'このサイトではアクセス解析のため Google アナリティクスを使用しています。',
+	grantedDescription: 'アクセス解析は有効です。',
+	deniedDescription: 'アクセス解析は無効です。',
+	offSwitchDescription: 'ブラウザの「追跡しない」設定により無効です。',
 	storageBlockedDescription: 'ブラウザが保存領域を無効にしているため、設定を保存できませんでした。',
 	storageBlockedStatus: 'このセッションでは計測しません。',
 	storageUnavailableDescription:
 		'ブラウザの保存領域を利用できないため、設定を読み取れませんでした。設定を選ぶまで計測しません。',
-	grantLabel: '許可する',
+	grantLabel: '同意する',
 	denyLabel: '拒否する',
 	toggleLabel: '解析の設定',
+	infoLabel: 'アクセス解析について',
+	detailDescription:
+		'送信されるのはページ情報・参照元・ブラウザや端末の情報です。保存項目・保持期間・削除方法は「データと保持期間」の通知に記載しています。',
 	grantedStatus: '有効',
 	deniedStatus: '無効',
 	unsetStatus: '未選択',
 } as const;
+
+/** Material Symbols `info` glyph (Apache-2.0) — the description disclosure mark. */
+const INFO_GLYPH_PATH =
+	'M440-280h80v-240h-80v240Zm68.5-331.5Q520-623 520-640t-11.5-28.5Q497-680 480-680t-28.5 11.5Q440-657 440-640t11.5 28.5Q463-600 480-600t28.5-11.5ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z';
+
+const ConsentCheckIcon = () => (
+	<svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+		<path
+			d="m3.5 8.5 3 3 6-7"
+			stroke="currentColor"
+			strokeWidth="1.8"
+			strokeLinecap="round"
+			strokeLinejoin="round"
+		/>
+	</svg>
+);
+
+const ConsentCrossIcon = () => (
+	<svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+		<path d="m4.5 4.5 7 7m0-7-7 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+	</svg>
+);
 
 export interface AnalyticsConsentPanelProps {
 	/** The decision in force, already resolved against any browser signal. */
@@ -209,8 +225,8 @@ export interface AnalyticsConsentPanelProps {
  * card: it covers less of the viewport on desktop while keeping the
  * same content. The band is flush with the bottom edge, carries no
  * border, radius or shadow (a surface is told apart by its fill), and
- * its inner content sits on the shared `Container` grid so it lines up
- * with the page. Only the placement and the width change — the
+ * its inner content sits on the shared `content` measure (56rem) so
+ * it lines up with the page's reading column. Only the placement and the width change — the
  * recorded states, the choices and the wording are the ones Issue #495
  * shipped. On a narrow viewport the band stacks (text, then actions)
  * and keeps its height rather than shrinking the text: the decision
@@ -223,7 +239,6 @@ export function AnalyticsConsentPanel({
 	writeFailed,
 	onDecide,
 }: AnalyticsConsentPanelProps) {
-	const headingId = 'analytics-consent-heading';
 	const descriptionId = 'analytics-consent-description';
 	// The band is measured so the document can reserve the space it
 	// occupies (Issue #395, SC 2.4.11), and it sits flush against the
@@ -242,31 +257,15 @@ export function AnalyticsConsentPanel({
 				: state === 'denied'
 					? ANALYTICS_CONSENT_COPY.deniedDescription
 					: ANALYTICS_CONSENT_COPY.unsetDescription;
-	const headline = writeFailed
-		? ANALYTICS_CONSENT_COPY.storageBlockedHeadline
-		: offSwitch !== null
-			? ANALYTICS_CONSENT_COPY.offSwitchHeadline
-			: state === 'granted'
-				? ANALYTICS_CONSENT_COPY.grantedHeadline
-				: state === 'denied'
-					? ANALYTICS_CONSENT_COPY.deniedHeadline
-					: ANALYTICS_CONSENT_COPY.unsetHeadline;
 	const statusMessage = writeFailed
 		? ANALYTICS_CONSENT_COPY.storageBlockedStatus
 		: storageUnavailable && state === 'unset'
 			? ANALYTICS_CONSENT_COPY.storageUnavailableDescription
 			: '';
-	const statusLabel =
-		offSwitch !== null || state === 'denied'
-			? ANALYTICS_CONSENT_COPY.deniedStatus
-			: state === 'granted'
-				? ANALYTICS_CONSENT_COPY.grantedStatus
-				: ANALYTICS_CONSENT_COPY.unsetStatus;
-
 	return (
 		<section
 			ref={setSurface}
-			aria-labelledby={headingId}
+			aria-label={ANALYTICS_CONSENT_COPY.regionLabel}
 			aria-describedby={descriptionId}
 			data-testid="analytics-consent"
 			data-analytics-consent={state}
@@ -280,64 +279,105 @@ export function AnalyticsConsentPanel({
 				color: 'text.default',
 			})}
 		>
-			<Container
+			{/* Content width is the snapshot's `content` measure
+			    (56rem — the confirmed preview's page column): the band
+			    is page furniture and must line up with the reading
+			    column, not the widest editorial canvas. */}
+			<div
 				className={css({
+					width: '100%',
+					maxWidth: '56rem',
+					marginInline: 'auto',
+					paddingInline: { base: '4', md: '6', lg: '8' },
 					display: 'grid',
-					gridTemplateColumns: { base: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) auto' },
-					columnGap: '8',
-					rowGap: '4',
-					alignItems: 'start',
-					paddingBlock: { base: '4', lg: '5' },
+					gridTemplateColumns: 'minmax(0, 1fr) max-content',
+					columnGap: { base: '3', md: '8' },
+					alignItems: 'center',
+					// Extra room under the action row: the buttons' float
+					// shadow needs somewhere to fall — the band is docked
+					// to the viewport's bottom edge, so a shallow padding
+					// would clip the shadow against the screen itself.
+					paddingBlockStart: { base: '4', lg: '5' },
+					paddingBlockEnd: '6',
 				})}
 			>
 				<div className={css({ maxWidth: { lg: '68ch' } })}>
-					<p
-						className={css({
-							margin: '0',
-							fontFamily: 'mono',
-							fontSize: 'xs',
-							letterSpacing: '0.06em',
-							color: 'text.muted',
-						})}
-					>
-						{ANALYTICS_CONSENT_COPY.eyebrow} / {statusLabel}
-					</p>
-					<h2
-						id={headingId}
-						className={css({
-							margin: '0',
-							marginBlockStart: '2',
-							fontFamily: 'heading',
-							fontSize: 'md',
-							fontWeight: '700',
-							lineHeight: '1.3',
-							color: 'text.default',
-						})}
-					>
-						{headline}
-					</h2>
+					{/* The purpose stays visible — a consent ask has to say
+					    WHY it is asking before the visitor can answer. What
+					    is actually sent waits behind the info disclosure,
+					    the same separation the reactions guestbook card
+					    uses. The tooltip opens upward because the band is
+					    docked to the viewport's bottom edge. */}
 					<p
 						id={descriptionId}
 						className={css({
+							position: 'relative',
 							margin: '0',
-							marginBlockStart: '2',
 							fontFamily: 'sans',
 							fontSize: 'sm',
 							lineHeight: '1.7',
 							color: 'text.muted',
 						})}
 					>
-						{state === 'unset' && !writeFailed && offSwitch === null
-							? 'アクセス解析のため Google アナリティクスを使用します。'
-							: headline}
+						{description}
+						<span
+							className={`group ${css({
+								position: { base: 'static', md: 'relative' },
+								display: 'inline-flex',
+								alignItems: 'center',
+								marginInlineStart: '1',
+								verticalAlign: 'middle',
+							})}`}
+						>
+							<span
+								// biome-ignore lint/a11y/noNoninteractiveTabindex: a tooltip trigger must be focusable so keyboard users can reveal the description on focus (WCAG 2.2 SC 1.4.13, APG tooltip pattern).
+								tabIndex={0}
+								aria-label={ANALYTICS_CONSENT_COPY.infoLabel}
+								aria-describedby="analytics-consent-detail"
+								className={css({
+									display: 'inline-flex',
+									alignItems: 'center',
+									justifyContent: 'center',
+									width: '6',
+									height: '6',
+									color: 'text.muted',
+									cursor: 'help',
+									_hover: { color: 'text.default' },
+									_focusVisible: focusRing,
+								})}
+							>
+								<MaterialSymbol d={INFO_GLYPH_PATH} size={14} />
+							</span>
+							<span
+								id="analytics-consent-detail"
+								className={css({
+									position: 'absolute',
+									bottom: '100%',
+									left: '0',
+									marginBlockEnd: '1.5',
+									width: 'max-content',
+									maxWidth: { base: 'calc(100vw - 2rem)', md: '80' },
+									paddingBlock: '2',
+									paddingInline: '3',
+									borderRadius: 'sm',
+									background: 'bg.accent',
+									color: 'text.inverse',
+									fontFamily: 'sans',
+									fontSize: 'xs',
+									lineHeight: '1.6',
+									textAlign: 'start',
+									whiteSpace: 'normal',
+									opacity: '0',
+									pointerEvents: 'none',
+									transition: 'opacity 150ms',
+									_groupHover: { opacity: '1' },
+									_groupFocusWithin: { opacity: '1' },
+								})}
+							>
+								{ANALYTICS_CONSENT_COPY.detailDescription}
+							</span>
+						</span>
 					</p>
-					<details>
-						<summary>アクセス解析について</summary>
-						<p>{description}</p>
-						{description !== ANALYTICS_CONSENT_COPY.unsetDescription && (
-							<p>{ANALYTICS_CONSENT_COPY.unsetDescription}</p>
-						)}
-					</details>
 					{/* Status region: the decision and any storage failure are
 					    announced politely, and neither moves focus — a visitor who
 					    activated a button should keep their place in the page.
@@ -351,7 +391,7 @@ export function AnalyticsConsentPanel({
 						data-testid="analytics-consent-status"
 						className={css({
 							margin: '0',
-							marginBlockStart: '2',
+							marginBlockStart: statusMessage ? '2' : '0',
 							display: statusMessage ? 'flex' : 'block',
 							alignItems: 'center',
 							gap: '2',
@@ -368,17 +408,16 @@ export function AnalyticsConsentPanel({
 				<div
 					className={css({
 						display: 'flex',
-						flexWrap: 'wrap',
+						flexDirection: { base: 'column', sm: 'row' },
 						gap: '2',
-						alignItems: 'center',
-						justifySelf: { base: 'start', lg: 'end' },
+						justifySelf: 'end',
 					})}
 				>
 					{offSwitch === null ? (
 						<Button
 							variant="primary"
 							size="sm"
-							icon={<span>✓</span>}
+							icon={<ConsentCheckIcon />}
 							onClick={() => onDecide('granted')}
 							data-testid="analytics-consent-grant"
 						>
@@ -388,14 +427,14 @@ export function AnalyticsConsentPanel({
 					<Button
 						variant="secondary"
 						size="sm"
-						icon={<span>×</span>}
+						icon={<ConsentCrossIcon />}
 						onClick={() => onDecide('denied')}
 						data-testid="analytics-consent-deny"
 					>
 						{ANALYTICS_CONSENT_COPY.denyLabel}
 					</Button>
 				</div>
-			</Container>
+			</div>
 		</section>
 	);
 }
@@ -566,7 +605,18 @@ export function AnalyticsConsentControl() {
 				fontSize: 'xs',
 				fontWeight: '600',
 				cursor: 'pointer',
-				boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+				// The collapsed pill floats over the page (fixed, 12px off
+				// the viewport edge), so it carries the shared float
+				// chrome — the gap below it is what lets the shadow
+				// read as lift.
+				transition: controlTransition,
+				boxShadow: '0 1px 2px rgba(11, 16, 32, 0.05), 0 12px 32px rgba(11, 16, 32, 0.14)',
+				_hover: {
+					boxShadow: '0 2px 4px rgba(11, 16, 32, 0.06), 0 20px 48px rgba(11, 16, 32, 0.18)',
+				},
+				_active: {
+					boxShadow: '0 1px 2px rgba(11, 16, 32, 0.05), 0 12px 32px rgba(11, 16, 32, 0.14)',
+				},
 				_focusVisible: {
 					outline: '2px solid {colors.border.focus}',
 					outlineOffset: '2px',

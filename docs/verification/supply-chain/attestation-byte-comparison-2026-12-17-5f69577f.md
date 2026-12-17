@@ -42,6 +42,18 @@ v0.22.0 候補（643 file(s), 49,268,494 byte(s), aggregate
 `3020cb2b…` / 917 resolved に変化しており、v0.22.0 以降の
 中間リリースを含む依存差分を反映している（#1516 自体は依存追加なし）。
 
+## Re-freeze on evidence head 043a1eac
+
+Phase A / step 9 記録 commit（`043a1eac`、docs のみ）を含む
+release head で再度 freeze run を実行し、byte 同一性を確認した。
+
+- Freeze run: [50050098884](https://github.com/rebuildup/my-web-2026/actions/runs/50050098884)
+  （`workflow_dispatch` on `release-0-24-0`、conclusion **success**）
+- `artifact:attestation:check` / `artifact:bytes:check`: **PASS**
+- aggregate `sha256:9d84b8f0e304b8a13f7fdad6456cb33baaaae4301c091bcfec2d9c7c1d8710e7`
+  —— `5f69577f9` と **byte 同一**（656 files / 49,442,111 bytes）。
+  証跡 docs の追加は shipped bytes に影響しないことが実測で確認できた。
+
 ## Scope note
 
 - attested scope は `github-actions-production-build-output` のみ。

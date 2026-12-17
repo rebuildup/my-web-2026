@@ -99,12 +99,15 @@ observation 入力は B-1 の `--execute` transcript
   変更はなく、freeze run `50037579772` の Build Output が
   `secrets.required` 5 名契約どおりであることを B-1 Tier 2 が
   実測で確認済み。
-- `pnpm run validate:release`（87 ゲート）は初回実行で
-  `pnpm run test` の contract 系 3 件が 5s timeout
-  （`id-surface` / `status-contract` ×2、マシン高負荷下の
-  既知フレーク）により fail。`pnpm run test` 単独再実行は
-  256 files / 3998 tests + script tests 244 files すべて pass
-  （358s）。`QUALITY_GATES_JOBS=2` で全 87 ゲートを再実行し、
-  結果は release PR #1530 の記録に残す。
+- `pnpm run validate:release`（87 ゲート）: `QUALITY_GATES_JOBS=1`
+  の serial 実行で **PASS（87/87 step）**。既定の並列実行では
+  `pnpm run test` の contract 系が 5s timeout で 2 度 fail
+  （`id-surface` / `status-contract` / `embed-privacy`、
+  cold start 17–29s の高負荷フレーク。単独 `pnpm run test` は
+  256 files / 3998 tests + script tests 244 files すべて pass）。
+  serial 実行で test gate も pass（337.68s）し、bundle:budget・
+  deploy dry-run・attestation 再生成を含む全ゲートが green。
 - freeze run `50037579772` は 1 attempt で success
-  （rerun なし）。
+  （rerun なし）。証跡 commit `043a1eac` に対する再 freeze
+  `50050098884` も success で byte 同一性を確認済み
+  （Phase A 記録の Re-freeze 節）。

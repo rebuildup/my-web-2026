@@ -68,8 +68,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { css } from '../../../styled-system/css';
 import { Button } from '../primitives/controls/Button.tsx';
 import { StateMark } from '../primitives/feedback/StateMark.tsx';
+import { INFO_PATH } from '../primitives/media/materialSymbolPaths.ts';
 import { MaterialSymbol } from '../primitives/media/Symbol.tsx';
-import { controlTransition, focusRing } from '../primitives/type/shared-styles.ts';
 import {
 	GoogleAnalytics,
 	GoogleAnalyticsRouteTracker,
@@ -170,10 +170,6 @@ export const ANALYTICS_CONSENT_COPY = {
 	deniedStatus: '無効',
 	unsetStatus: '未選択',
 } as const;
-
-/** Material Symbols `info` glyph (Apache-2.0) — the description disclosure mark. */
-const INFO_GLYPH_PATH =
-	'M440-280h80v-240h-80v240Zm68.5-331.5Q520-623 520-640t-11.5-28.5Q497-680 480-680t-28.5 11.5Q440-657 440-640t11.5 28.5Q463-600 480-600t28.5-11.5ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z';
 
 const ConsentCheckIcon = () => (
 	<svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -330,6 +326,7 @@ export function AnalyticsConsentPanel({
 							})}`}
 						>
 							<span
+								role="img"
 								// biome-ignore lint/a11y/noNoninteractiveTabindex: a tooltip trigger must be focusable so keyboard users can reveal the description on focus (WCAG 2.2 SC 1.4.13, APG tooltip pattern).
 								tabIndex={0}
 								aria-label={ANALYTICS_CONSENT_COPY.infoLabel}
@@ -343,10 +340,13 @@ export function AnalyticsConsentPanel({
 									color: 'text.muted',
 									cursor: 'help',
 									_hover: { color: 'text.default' },
-									_focusVisible: focusRing,
+									_focusVisible: {
+										outline: '2px solid {colors.border.focus}',
+										outlineOffset: '2px',
+									},
 								})}
 							>
-								<MaterialSymbol d={INFO_GLYPH_PATH} size={14} />
+								<MaterialSymbol d={INFO_PATH} size={14} />
 							</span>
 							<span
 								id="analytics-consent-detail"
@@ -609,7 +609,8 @@ export function AnalyticsConsentControl() {
 				// the viewport edge), so it carries the shared float
 				// chrome — the gap below it is what lets the shadow
 				// read as lift.
-				transition: controlTransition,
+				transition:
+					'background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease',
 				boxShadow: '0 1px 2px rgba(11, 16, 32, 0.05), 0 12px 32px rgba(11, 16, 32, 0.14)',
 				_hover: {
 					boxShadow: '0 2px 4px rgba(11, 16, 32, 0.06), 0 20px 48px rgba(11, 16, 32, 0.18)',

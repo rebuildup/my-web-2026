@@ -51,6 +51,7 @@
  *   - open_in_new:         https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsoutlined/open_in_new/default/24px.svg
  *   - public:              https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsoutlined/public/default/24px.svg
  *   - code:                https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsoutlined/code/default/24px.svg
+ *   - info:                https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsoutlined/info/default/24px.svg
  */
 
 /** The link / navigation arrow — `arrow_forward`. */
@@ -114,3 +115,11 @@ export const PUBLIC_PATH =
  * for chunk isolation; this copy serves non-Tools surfaces). */
 export const CODE_BRACKETS_PATH =
 	'M320-240 80-480l240-240 57 57-184 184 183 183-56 56Zm320 0-57-57 184-184-183-183 56-56 240 240-240 240Z';
+
+/** The info glyph — `info`. The disclosure mark for "what is sent /
+ * how long it is kept" notes (the analytics consent band's detail
+ * tooltip). The path data lives in this JSX-free module on purpose:
+ * it is the one owner of the platform's own glyph set, so every
+ * surface draws the same `d` instead of restating the literal. */
+export const INFO_PATH =
+	'M440-280h80v-240h-80v240Zm68.5-331.5Q520-623 520-640t-11.5-28.5Q497-680 480-680t-28.5 11.5Q440-657 440-640t11.5 28.5Q463-600 480-600t28.5-11.5ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z';

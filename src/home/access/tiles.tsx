@@ -1,5 +1,5 @@
 import { type CSSProperties, useEffect, useId, useState } from 'react';
-import { css } from '../../../styled-system/css';
+import { css, cx } from '../../../styled-system/css';
 import { liveIndicator } from '../../editorial/primitives/controls/compact-surfaces';
 import { useControlHoverMotion } from '../../editorial/primitives/controls/control-hover';
 import {
@@ -7,6 +7,7 @@ import {
 	eyebrowMonoXsLoose,
 	noteMonoSm,
 	noteMonoXs,
+	rowCenterGap2Min,
 } from '../../editorial/primitives/type/shared-styles.ts';
 import {
 	COUNTER_DRAW_MOTION,
@@ -131,6 +132,10 @@ export function CounterTile({
 	const deltaLabel = formatDelta(data, format);
 	const enabled = data.enabled;
 	if (compact) {
+		// The footer strip is the snapshot's quiet composition (Issue
+		// #1516 task 3): period label, the live dot + digit strip on a
+		// two-track grid, and ONE meta line — no "page views" label and
+		// no delta row, which is what made the strip read as clutter.
 		return (
 			<div
 				data-testid="home-access-tile"
@@ -139,20 +144,14 @@ export function CounterTile({
 					flexDirection: 'column',
 					gap: '2',
 					minWidth: '0',
+					alignItems: 'flex-start',
 				})}
 			>
 				{enabled && periodLabel ? <span className={css(noteMonoXs)}>{periodLabel}</span> : null}
-				<div
-					className={css({
-						display: 'flex',
-						alignItems: 'baseline',
-						gap: '3',
-						flexWrap: 'wrap',
-					})}
-				>
-					{enabled ? (
-						<>
-							<LiveDot reducedMotion={reduceMotion} />
+				<div className={css({ width: 'fit-content', maxWidth: '100%' })}>
+					<div className={css(rowCenterGap2Min)}>
+						{enabled ? <LiveDot reducedMotion={reduceMotion} /> : null}
+						{enabled ? (
 							<DigitStrip
 								count={data.count}
 								format={format}
@@ -160,37 +159,30 @@ export function CounterTile({
 								compact
 								effect={digitEffect}
 							/>
-						</>
-					) : (
-						<span
-							aria-label="counter disabled"
-							className={css({
-								fontFamily: 'mono',
-								fontSize: { base: 'xl', lg: '2xl' },
-								fontWeight: '700',
-								lineHeight: '1',
-								color: 'text.muted',
-							})}
-						>
-							—
-						</span>
-					)}
-					<span className={css(noteMonoXs)}>{enabled ? 'page views' : 'counter disabled'}</span>
+						) : (
+							<span
+								aria-label="counter disabled"
+								className={css({
+									fontFamily: 'mono',
+									fontSize: 'md',
+									fontWeight: '700',
+									lineHeight: '1',
+									letterSpacing: '-0.04em',
+									color: 'text.muted',
+								})}
+							>
+								—
+							</span>
+						)}
+					</div>
 				</div>
-				<div
-					className={css({
-						display: 'flex',
-						alignItems: 'baseline',
-						gap: '3',
-						flexWrap: 'wrap',
-					})}
-				>
-					{enabled && deltaLabel ? <span className={css(noteMonoXs)}>{deltaLabel}</span> : null}
-					{enabled && data.last_hit !== null ? (
-						<span className={css(noteMonoXs)}>last hit: {lastHitLabel}</span>
-					) : null}
-					{!enabled ? <span className={css(noteMonoXs)}>Page views are unavailable.</span> : null}
-				</div>
+				<span className={css(noteMonoXs)}>
+					{enabled
+						? data.last_hit !== null
+							? `last hit: ${lastHitLabel}`
+							: null
+						: 'Page views unavailable'}
+				</span>
 			</div>
 		);
 	}
@@ -319,7 +311,11 @@ function DigitStrip({
 	effect: DigitEffect;
 }) {
 	const digits = padCount(count);
-	const motion = css(reducedMotion ? {} : { animation: 'var(--digit-motion)' });
+	// Literal argument to `css()` so Panda's extractor sees the
+	// declaration unconditionally; the reduced-motion branch emits no
+	// class at all rather than an animation the stylesheet must
+	// neutralise (Issue #1516 task 1).
+	const motion = reducedMotion ? '' : css({ animation: 'var(--digit-motion)' });
 	return (
 		<div
 			role="img"
@@ -366,17 +362,22 @@ function LiveDot({ reducedMotion }: { reducedMotion: boolean }) {
 		<span
 			aria-hidden="true"
 			data-motion={COUNTER_LIVE_MOTION}
-			className={css({
-				...liveIndicator,
-				...(reducedMotion
-					? {}
-					: {
+			className={cx(
+				css(liveIndicator),
+				// Literal declarations for the same reason the outline
+				// draw keeps them literal: Panda extracts the utility
+				// classes by reading this object at build time, and the
+				// reduced-motion branch must contribute NOTHING rather
+				// than an animation the stylesheet has to neutralise.
+				reducedMotion
+					? ''
+					: css({
 							animationName: 'counterPulse',
 							animationDuration: '2400ms',
 							animationTimingFunction: 'ease-in-out',
 							animationIterationCount: 'infinite',
 						}),
-			})}
+			)}
 		/>
 	);
 }

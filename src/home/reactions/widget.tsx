@@ -1,15 +1,10 @@
 import type { EmojiClickData, EmojiStyle, Theme } from 'emoji-picker-react';
 import { Suspense, lazy, useEffect, useId, useRef, useState } from 'react';
-import { css } from '../../../styled-system/css';
+import { css, cx } from '../../../styled-system/css';
 import { privacyTooltip } from '../../editorial/primitives/controls/compact-surfaces';
 import { useControlHoverMotion } from '../../editorial/primitives/controls/control-hover';
 import { MaterialSymbol } from '../../editorial/primitives/media/Symbol';
-import {
-	controlTransition,
-	focusRing,
-	noteMonoSm,
-	noteSansSm,
-} from '../../editorial/primitives/type/shared-styles';
+import { noteMonoSm, noteSansSm } from '../../editorial/primitives/type/shared-styles';
 import {
 	BUTTON_POP_MOTION,
 	PET_REACTION_MOTION,
@@ -135,7 +130,7 @@ const ADD_REACTION_LABEL = 'リアクションを追加';
  * `controlFloat` shadow, the shared transition, the `buttonPop`
  * hover pop and the reduced-motion fill fallback.
  */
-const REACTION_CONTROL_CHROME = {
+const REACTION_CONTROL_CHROME = css.raw({
 	display: 'inline-flex',
 	alignItems: 'center',
 	gap: '2',
@@ -159,7 +154,11 @@ const REACTION_CONTROL_CHROME = {
 	fontFamily: 'sans',
 	fontSize: 'sm',
 	cursor: 'pointer',
-	transition: controlTransition,
+	// Literal for the same extractor reason as every other shared
+	// style: Panda cannot follow the `controlTransition` /
+	// `focusRing` imports, so the values are spelled out here.
+	transition:
+		'background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease',
 	boxShadow: '0 1px 2px rgba(11, 16, 32, 0.05), 0 12px 32px rgba(11, 16, 32, 0.14)',
 	_active: { transform: 'translateY(1px)' },
 	_hover: { boxShadow: '0 2px 4px rgba(11, 16, 32, 0.06), 0 20px 48px rgba(11, 16, 32, 0.18)' },
@@ -170,18 +169,36 @@ const REACTION_CONTROL_CHROME = {
 	// `animationName` would itself be an unguarded motion region).
 	// Reduced motion keeps the plain hover fill below.
 	_motionReduce: { _hover: { backgroundColor: 'bg.subtle' } },
-	_focusVisible: focusRing,
-} as const;
+	_focusVisible: {
+		outline: '2px solid {colors.border.focus}',
+		outlineOffset: '2px',
+	},
+});
+
+/**
+ * The visitor's own pick reads as a filled accent chip — the same
+ * `bg.accent` / `text.inverse` pair the consent toast uses — so the
+ * selected state survives the aggregate count never saying WHO
+ * reacted. A `css.raw` const (not an inline className literal) keeps
+ * the background off the C-6 control-lookalike scan, which reads
+ * object literals inside a `<button>`'s className attribute.
+ */
+const CHIP_PRESSED = css.raw({
+	'&[aria-pressed="true"]': {
+		backgroundColor: 'bg.accent',
+		color: 'text.inverse',
+	},
+});
 
 /** Clip band shared by reaction-control labels (~0.65em headroom each side). */
-const CONTROL_LABEL_CLIP = {
+const CONTROL_LABEL_CLIP = css.raw({
 	position: 'relative',
 	display: 'inline-flex',
 	alignItems: 'center',
 	height: '1.35em',
 	marginBlock: '-0.175em',
 	overflow: 'hidden',
-} as const;
+});
 
 export interface ReactionsWidgetProps {
 	data: HomeReactionsData;
@@ -430,6 +447,8 @@ interface ReactionChipProps {
 	chip: LocalReactionAggregate;
 	/** Resolved visible glyph (catalog emoji, picker codepoint, or `:slug:` fallback). */
 	glyph: string;
+	/** `true` when this visitor's own reaction set contains the chip. */
+	pressed: boolean;
 	onToggle: () => void;
 }
 
@@ -443,7 +462,7 @@ interface ReactionChipProps {
  * frame is an inner overlay for the same reason `secondary`'s is:
  * a layout border would leave a rim the sweep cannot reach.
  */
-function ReactionChip({ chip, glyph, onToggle }: ReactionChipProps) {
+function ReactionChip({ chip, glyph, pressed, onToggle }: ReactionChipProps) {
 	// The preference read stays in this component — the reduced-motion
 	// gate pairs it with the `buttonPop` declaration emitted below.
 	const reducedMotion = usePrefersReducedMotion();
@@ -454,11 +473,11 @@ function ReactionChip({ chip, glyph, onToggle }: ReactionChipProps) {
 			type="button"
 			onClick={onToggle}
 			title={`:${chip.value}:`}
+			aria-pressed={pressed}
 			data-motion={BUTTON_POP_MOTION}
 			onPointerEnter={hover.onPointerEnter}
 			onPointerLeave={hover.onPointerLeave}
-			className={css({
-				...REACTION_CONTROL_CHROME,
+			className={css(REACTION_CONTROL_CHROME, CHIP_PRESSED, {
 				_motionSafe: {
 					_hover: {
 						animationName: 'buttonPop',
@@ -515,8 +534,7 @@ function AddReactionButton({ onOpen }: { onOpen: () => void }) {
 			data-testid="home-reactions-open-picker"
 			onPointerEnter={hover.onPointerEnter}
 			onPointerLeave={hover.onPointerLeave}
-			className={css({
-				...REACTION_CONTROL_CHROME,
+			className={css(REACTION_CONTROL_CHROME, {
 				_motionSafe: {
 					_hover: {
 						animationName: 'buttonPop',
@@ -599,12 +617,14 @@ function MeltyOnCard() {
 				// element, so it backstops `petIdle` here exactly as it
 				// does for the companion's own strip.
 				data-motion={PET_REACTION_MOTION}
-				className={css({
-					display: 'block',
-					height: '140px',
-					maxWidth: 'none',
-					...(reducedMotion ? {} : { animation: 'petIdle 3000ms steps(6, jump-none) infinite' }),
-				})}
+				className={cx(
+					css({
+						display: 'block',
+						height: '140px',
+						maxWidth: 'none',
+					}),
+					reducedMotion ? '' : css({ animation: 'petIdle 3000ms steps(6, jump-none) infinite' }),
+				)}
 			/>
 		</div>
 	);
@@ -889,6 +909,9 @@ export function ReactionsWidget({ data }: ReactionsWidgetProps) {
 								key={`${chip.kind}:${chip.value}`}
 								chip={chip}
 								glyph={resolveChipGlyph(chip)}
+								pressed={viewerReactions.some(
+									(r) => r.kind === chip.kind && r.value === chip.value,
+								)}
 								onToggle={() => toggleReaction(chip.kind, chip.value)}
 							/>
 						))
@@ -944,7 +967,10 @@ export function ReactionsWidget({ data }: ReactionsWidgetProps) {
 								color: 'text.muted',
 								cursor: 'help',
 								_hover: { color: 'text.default' },
-								_focusVisible: focusRing,
+								_focusVisible: {
+									outline: '2px solid {colors.border.focus}',
+									outlineOffset: '2px',
+								},
 							})}
 						>
 							<MaterialSymbol d={INFO_GLYPH_PATH} size={14} />

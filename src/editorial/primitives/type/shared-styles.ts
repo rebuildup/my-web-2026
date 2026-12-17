@@ -29,6 +29,10 @@ export const pageTitle = css.raw({
 	letterSpacing: '-0.03em',
 });
 
+export const sizeTitle = css.raw({
+	fontSize: { base: 'xl', lg: '2xl' },
+});
+
 export const eyebrowMonoXs = css.raw({
 	fontFamily: 'mono',
 	fontSize: 'xs',
@@ -80,6 +84,13 @@ export const rowGap3 = css.raw({
 	gap: '3',
 });
 
+export const rowCenterGap2Min = css.raw({
+	display: 'flex',
+	alignItems: 'center',
+	gap: '2',
+	minWidth: '0',
+});
+
 export const spaceSection = { base: '16', lg: '24' } as const;
 
 export const eyebrowMonoSm = css.raw({
@@ -89,8 +100,6 @@ export const eyebrowMonoSm = css.raw({
 	letterSpacing: '0.04em',
 	textTransform: 'uppercase',
 });
-
-export const sizeTitle = { base: 'xl', lg: '2xl' } as const;
 
 export const ledeSansLg = css.raw({
 	margin: '0',
@@ -348,9 +357,6 @@ export const inlineIconRow = css.raw({
  * the Button primitive (link chips, frame-travel buttons): one eased
  * transition list and the bare 1px activation press.
  */
-
-export const controlTransition =
-	'background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease';
 
 // Literal classes are visible to Panda's static extractor at their source.
 export const controlMotionClass = css({

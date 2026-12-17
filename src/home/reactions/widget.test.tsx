@@ -90,6 +90,11 @@ describe('ReactionsWidget', () => {
 		// Slug is the opaque stored value — surfaced via title attribute.
 		expect(html).toContain(':thumbs_up:');
 		expect(html).toContain(':tada:');
+		// Issue #1516 task 4 — the visitor's own picks carry the
+		// pressed state into the DOM so the selected chip is
+		// distinguishable without comparing counts.
+		expect(html.match(/aria-pressed="true"/g)).toHaveLength(2);
+		expect(html).not.toContain('aria-pressed="false"');
 	});
 
 	it('falls back to the raw :slug: text for unknown slug aggregates (DB-backed future)', () => {

@@ -487,7 +487,11 @@ export function hasFocusReturnContract(code) {
  * to the document body.
  */
 export function rendersDisclosureMenu(code) {
-	return /aria-expanded\s*=/.test(code) && /<[a-z][^>]*\bhidden\s*=/.test(code);
+	// `\shidden` (whitespace, not `\b`): `\b` also matches the `hidden`
+	// inside `aria-hidden="true"`, which would count every decorative
+	// `<svg aria-hidden>` as a disclosure panel (Issue #1516 — the
+	// consent band's check/cross icons tripped exactly that).
+	return /aria-expanded\s*=/.test(code) && /<[a-z][^>]*\shidden\s*=/.test(code);
 }
 
 /**
@@ -564,7 +568,7 @@ export function declaresFocusHandBack(code) {
  * focus when it is hidden.
  */
 export function hiddenPanelLine(code) {
-	const match = /<[a-z][^>]*\bhidden\s*=/.exec(code);
+	const match = /<[a-z][^>]*\shidden\s*=/.exec(code);
 	return match ? lineAt(code, match.index) : 1;
 }
 

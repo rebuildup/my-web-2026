@@ -119,8 +119,12 @@ export function PageHero({
 							// the whole name when it reaches the `<h1>`, and a
 							// block span keeps the two languages on their own
 							// lines (the slash-break Issue #792 fixed for
-							// SectionHeading applies here too).
+							// SectionHeading applies here too). `lang="en"`
+							// marks the language switch for assistive tech —
+							// the document is `lang="ja"` (same precedent as
+							// the privacy notice summary).
 							<span
+								lang="en"
 								className={css({
 									display: 'block',
 									marginBlockStart: '2',

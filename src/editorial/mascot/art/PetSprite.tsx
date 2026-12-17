@@ -580,7 +580,10 @@ export function PetSprite({ reducedMotion: override }: PetSpriteProps = {}) {
 		height: '104px',
 	});
 
-	const waveStyle = css({ animation: `petReaction ${ARRIVAL_MS}ms steps(4, jump-none) 1` });
+	// Literal on purpose: Panda's extractor does not evaluate the
+	// `ARRIVAL_MS` interpolation, so the duration is spelled out —
+	// `ARRIVAL_MS` stays the timing contract for `showPose`.
+	const waveStyle = css({ animation: 'petReaction 700ms steps(4, jump-none) 1' });
 	// One keyframe for both directions: only the committed strip differs.
 	const runStyle = css({ animation: 'petRun 1060ms steps(8, jump-none) infinite' });
 	// Issue #1044 — the resting loop. Six 96 px frames in a 576 px

@@ -13,7 +13,7 @@ import {
 	noteMonoSm,
 	noteSansMdPlain,
 	rowGap3,
-	spaceCompact,
+	spaceCompactGap,
 	spaceSection,
 	vStackGap4,
 	vStackGap10,
@@ -82,7 +82,7 @@ function InvitationRow({ invitation }: { invitation: Invitation }) {
 				display: 'grid',
 				gridTemplateColumns: { base: '1fr', md: 'minmax(0, 4fr) minmax(0, 3fr) auto' },
 				alignItems: 'baseline',
-				gap: spaceCompact,
+				...spaceCompactGap,
 				paddingBlock: '4',
 				borderBlockStart: '1px solid {colors.border.subtle}',
 			})}

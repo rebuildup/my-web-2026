@@ -12,12 +12,7 @@ import { TextLink } from '../editorial/primitives/feedback/TextLink.tsx';
 import { Container } from '../editorial/primitives/layout/Container.tsx';
 import { Cluster, Stack, listResetClassName } from '../editorial/primitives/layout/Flow.tsx';
 import { Grid } from '../editorial/primitives/layout/Grid.tsx';
-import {
-	leadingDisplay,
-	noteMonoSm,
-	noteSansSm,
-	sizeDisplay,
-} from '../editorial/primitives/type/shared-styles.ts';
+import { noteMonoSm, noteSansSm } from '../editorial/primitives/type/shared-styles.ts';
 import { RichText } from './RichText.tsx';
 import type {
 	FreshnessState,
@@ -141,9 +136,9 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 								className={css({
 									margin: '0',
 									fontFamily: 'heading',
-									fontSize: sizeDisplay,
+									fontSize: { base: '3xl', lg: '4xl' },
 									fontWeight: '700',
-									lineHeight: leadingDisplay,
+									lineHeight: { base: '1.15', lg: '1.05' },
 									letterSpacing: '-0.03em',
 									color: 'text.default',
 								})}

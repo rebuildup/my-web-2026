@@ -694,10 +694,9 @@ function ExternalHandlesFooter({
 						</span>
 						<h2
 							id="about-footer-heading"
-							className={css({
+							className={css(sizeTitle, {
 								margin: '0',
 								fontFamily: 'heading',
-								fontSize: sizeTitle,
 								fontWeight: '700',
 								lineHeight: '1.15',
 								letterSpacing: '-0.02em',

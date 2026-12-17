@@ -6,7 +6,7 @@ import { cardTitleLinkClassName } from '../../../editorial/primitives/type/card-
 import {
 	eyebrowMonoXs,
 	focusRing,
-	focusRingMedia,
+	focusRingMediaFocus,
 	noteSansMd,
 	rowWrapGap3,
 	sizeTitle,
@@ -109,7 +109,7 @@ function DevelopRow({ project, index }: { project: PortfolioProject; index: numb
 							className={css({
 								display: 'block',
 								textDecoration: 'none',
-								_focusVisible: focusRingMedia,
+								...focusRingMediaFocus,
 							})}
 						>
 							<PortfolioMediaFigure

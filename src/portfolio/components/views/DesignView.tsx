@@ -1,6 +1,6 @@
 import { css } from '../../../../styled-system/css';
 import { Badge } from '../../../editorial/primitives/controls/Badge.tsx';
-import { focusRingMedia } from '../../../editorial/primitives/type/shared-styles.ts';
+import { focusRingMediaFocus } from '../../../editorial/primitives/type/shared-styles.ts';
 import type { PortfolioProject } from '../../data/schema.ts';
 import { FACET_LABEL } from '../../data/vocabulary.ts';
 import { designTileFrameRatio, designTileSpan, hasPeriodLabel, projectCover } from '../../views.ts';
@@ -92,7 +92,7 @@ function DesignTile({ project }: { project: PortfolioProject }) {
 					height: '100%',
 					minWidth: '0',
 					textDecoration: 'none',
-					_focusVisible: focusRingMedia,
+					...focusRingMediaFocus,
 				})}
 			>
 				{cover ? (

@@ -13,7 +13,7 @@ import {
 	noteMonoSm,
 	noteSansMdPlain,
 	rowGap3,
-	spaceCompact,
+	spaceCompactGap,
 	spaceSection,
 	vStackGap4,
 	vStackGap10,
@@ -84,7 +84,7 @@ function KeyRow({ apiKey }: { apiKey: AdminApiKey }) {
 				display: 'grid',
 				gridTemplateColumns: { base: '1fr', md: 'minmax(0, 3fr) minmax(0, 4fr) auto' },
 				alignItems: 'baseline',
-				gap: spaceCompact,
+				...spaceCompactGap,
 				paddingBlock: '4',
 				borderBlockStart: '1px solid {colors.border.subtle}',
 			})}

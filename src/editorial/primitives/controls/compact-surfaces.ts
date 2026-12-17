@@ -1,7 +1,13 @@
-import { controlTransition, focusRing } from '../type/shared-styles';
+import { css } from '../../../../styled-system/css';
 
 // Compact control and feedback chrome, not section-scale surfaces.
-export const SHARE_CONTROL_CHROME = {
+//
+// Panda's static extractor cannot follow imported style objects, so
+// every export is wrapped in `css.raw()` — an identity function whose
+// argument the extractor DOES see (Issue #1512). Nested values such as
+// the shared transition and focus ring are inlined as literals for the
+// same reason.
+export const SHARE_CONTROL_CHROME = css.raw({
 	display: 'inline-flex',
 	alignItems: 'center',
 	justifyContent: 'center',
@@ -15,7 +21,8 @@ export const SHARE_CONTROL_CHROME = {
 	backgroundColor: 'bg.surface',
 	color: 'text.muted',
 	cursor: 'pointer',
-	transition: controlTransition,
+	transition:
+		'background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease',
 	boxShadow: '0 1px 2px rgba(11, 16, 32, 0.05), 0 12px 32px rgba(11, 16, 32, 0.14)',
 	_active: { transform: 'translateY(1px)' },
 	_hover: {
@@ -23,10 +30,13 @@ export const SHARE_CONTROL_CHROME = {
 		color: 'text.default',
 	},
 	_motionReduce: { _hover: { backgroundColor: 'bg.subtle', color: 'text.default' } },
-	_focusVisible: focusRing,
-} as const;
+	_focusVisible: {
+		outline: '2px solid {colors.border.focus}',
+		outlineOffset: '2px',
+	},
+});
 
-export const TOAST_STYLE = {
+export const TOAST_STYLE = css.raw({
 	position: 'absolute',
 	bottom: '-14px',
 	left: '50%',
@@ -48,9 +58,9 @@ export const TOAST_STYLE = {
 	textAlign: 'center',
 	boxShadow: '0 2px 4px rgba(11, 16, 32, 0.06), 0 20px 48px rgba(11, 16, 32, 0.18)',
 	pointerEvents: 'none',
-} as const;
+});
 
-export const privacyTooltip = {
+export const privacyTooltip = css.raw({
 	position: 'absolute',
 	bottom: '100%',
 	left: '50%',
@@ -72,12 +82,12 @@ export const privacyTooltip = {
 	transition: 'opacity 150ms',
 	_groupHover: { opacity: '1' },
 	_groupFocusWithin: { opacity: '1' },
-} as const;
+});
 
-export const liveIndicator = {
+export const liveIndicator = css.raw({
 	display: 'inline-block',
 	width: '2',
 	height: '2',
 	borderRadius: 'full',
 	backgroundColor: 'bg.accent',
-} as const;
+});

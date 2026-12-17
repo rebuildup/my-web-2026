@@ -5,19 +5,20 @@ import { css } from '../../../../styled-system/css';
  * across three or more feature files (ADR-0022 C-7, Issue #1109).
  *
  * Each export is the SINGLE definition of a repeated css() style
- * object. Consumers reference it inside css()/cva() (e.g.
- * `css(noteMonoSm)` or `_focusVisible: focusRing`) instead of
- * re-declaring the literal, so a style change lands everywhere at once.
- * `as const` preserves the token-literal types Panda expects.
+ * object, wrapped in `css.raw()` because Panda's static extractor
+ * cannot follow imported objects (Issue #1512). Consumers reference
+ * it inside css()/cva() (e.g. `css(noteMonoSm)` or
+ * `_focusVisible: focusRing`) instead of re-declaring the literal,
+ * so a style change lands everywhere at once.
  */
 
-export const noteMonoSm = {
+export const noteMonoSm = css.raw({
 	fontFamily: 'mono',
 	fontSize: 'sm',
 	color: 'text.muted',
-} as const;
+});
 
-export const pageTitle = {
+export const pageTitle = css.raw({
 	margin: '0',
 	marginBlockStart: '2',
 	fontFamily: 'heading',
@@ -26,76 +27,72 @@ export const pageTitle = {
 	lineHeight: { base: '1.15', lg: '1.05' },
 	color: 'text.default',
 	letterSpacing: '-0.03em',
-} as const;
+});
 
-export const sizeDisplay = { base: '3xl', lg: '4xl' } as const;
-
-export const leadingDisplay = { base: '1.15', lg: '1.05' } as const;
-
-export const eyebrowMonoXs = {
+export const eyebrowMonoXs = css.raw({
 	fontFamily: 'mono',
 	fontSize: 'xs',
 	letterSpacing: '0.04em',
 	textTransform: 'uppercase',
 	color: 'text.muted',
-} as const;
+});
 
-export const eyebrowMonoXsLoose = {
+export const eyebrowMonoXsLoose = css.raw({
 	fontFamily: 'mono',
 	fontSize: 'xs',
 	letterSpacing: '0.06em',
 	textTransform: 'uppercase',
 	color: 'text.muted',
-} as const;
+});
 
-export const bodySansMd = {
+export const bodySansMd = css.raw({
 	margin: '0',
 	fontFamily: 'sans',
 	fontSize: 'md',
 	lineHeight: '1.6',
-} as const;
+});
 
-export const rowWrapGap3 = {
+export const rowWrapGap3 = css.raw({
 	display: 'flex',
 	alignItems: 'center',
 	gap: '3',
 	flexWrap: 'wrap',
-} as const;
+});
 
-export const noteSansMd = {
+export const noteSansMd = css.raw({
 	margin: '0',
 	fontFamily: 'sans',
 	fontSize: 'md',
 	color: 'text.muted',
 	lineHeight: '1.6',
-} as const;
+});
 
-export const noteSansSm = {
+export const noteSansSm = css.raw({
 	margin: '0',
 	fontFamily: 'sans',
 	fontSize: 'sm',
 	color: 'text.muted',
-} as const;
+});
 
-export const rowGap3 = {
+export const rowGap3 = css.raw({
 	display: 'flex',
 	alignItems: 'center',
 	gap: '3',
-} as const;
+});
 
 export const spaceSection = { base: '16', lg: '24' } as const;
 
-export const eyebrowMonoSm = {
+export const eyebrowMonoSm = css.raw({
 	fontFamily: 'mono',
 	fontSize: 'sm',
 	color: 'text.muted',
 	letterSpacing: '0.04em',
 	textTransform: 'uppercase',
-} as const;
+});
 
 export const sizeTitle = { base: 'xl', lg: '2xl' } as const;
 
-export const ledeSansLg = {
+export const ledeSansLg = css.raw({
 	margin: '0',
 	marginBlockStart: '6',
 	fontFamily: 'sans',
@@ -103,70 +100,68 @@ export const ledeSansLg = {
 	lineHeight: '1.6',
 	color: 'text.default',
 	maxWidth: '640px',
-} as const;
+});
 
-export const vStackGap1 = {
+export const vStackGap1 = css.raw({
 	display: 'flex',
 	flexDirection: 'column',
 	gap: '1',
-} as const;
+});
 
-export const focusRing = {
+export const focusRing = css.raw({
 	outline: '2px solid {colors.border.focus}',
 	outlineOffset: '2px',
-} as const;
+});
 
-export const noteSansSmBody = {
+export const noteSansSmBody = css.raw({
 	margin: '0',
 	fontFamily: 'sans',
 	fontSize: 'sm',
 	lineHeight: '1.6',
 	color: 'text.muted',
-} as const;
+});
 
-export const vStackGap10 = {
+export const vStackGap10 = css.raw({
 	display: 'flex',
 	flexDirection: 'column',
 	gap: '10',
-} as const;
+});
 
-export const vStackGap4 = {
+export const vStackGap4 = css.raw({
 	display: 'flex',
 	flexDirection: 'column',
 	gap: '4',
-} as const;
+});
 
-export const listStackGap3 = {
+export const listStackGap3 = css.raw({
 	margin: '0',
 	padding: '0',
 	listStyle: 'none',
 	display: 'flex',
 	flexDirection: 'column',
 	gap: '3',
-} as const;
+});
 
-export const vStackGap2 = {
+export const vStackGap2 = css.raw({
 	display: 'flex',
 	flexDirection: 'column',
 	gap: '2',
-} as const;
+});
 
-export const noteSansMdPlain = {
+export const noteSansMdPlain = css.raw({
 	margin: '0',
 	fontFamily: 'sans',
 	fontSize: 'md',
 	color: 'text.muted',
-} as const;
+});
 
-export const spaceCompact = { base: '2', md: '6' } as const;
-
-export const noteSansXs = {
+export const noteSansXs = css.raw({
 	fontFamily: 'sans',
 	fontSize: 'xs',
 	color: 'text.muted',
-} as const;
+});
 
-export const buttonGhost = {
+export const buttonGhost = css.raw({
 	fontFamily: 'sans',
 	fontSize: 'xs',
 	fontWeight: '600',
@@ -179,26 +174,26 @@ export const buttonGhost = {
 	cursor: 'pointer',
 	_hover: { color: 'text.default' },
 	_disabled: { opacity: '0.5' },
-} as const;
+});
 
-export const vStackGap3Plain = { display: 'flex', flexDirection: 'column', gap: '3' } as const;
+export const vStackGap3Plain = css.raw({ display: 'flex', flexDirection: 'column', gap: '3' });
 
-export const noteMonoSmFlush = {
+export const noteMonoSmFlush = css.raw({
 	margin: '0',
 	fontFamily: 'mono',
 	fontSize: 'sm',
 	color: 'text.muted',
-} as const;
+});
 
-export const bodySansMdPlain = {
+export const bodySansMdPlain = css.raw({
 	fontFamily: 'sans',
 	fontSize: 'md',
 	color: 'text.default',
-} as const;
+});
 
-export const noteSansSmBare = { fontFamily: 'sans', fontSize: 'sm', color: 'text.muted' } as const;
+export const noteSansSmBare = css.raw({ fontFamily: 'sans', fontSize: 'sm', color: 'text.muted' });
 
-export const buttonAccent = {
+export const buttonAccent = css.raw({
 	fontFamily: 'sans',
 	fontSize: 'md',
 	fontWeight: '600',
@@ -210,110 +205,104 @@ export const buttonAccent = {
 	paddingInline: '6',
 	cursor: 'pointer',
 	_disabled: { opacity: '0.5' },
-} as const;
+});
 
-export const bodySansMdReset = {
+export const bodySansMdReset = css.raw({
 	margin: '0',
 	fontFamily: 'sans',
 	fontSize: 'md',
 	color: 'text.default',
-} as const;
+});
 
-export const noteMonoXs = {
+export const noteMonoXs = css.raw({
 	fontFamily: 'mono',
 	fontSize: 'xs',
 	color: 'text.muted',
-} as const;
+});
 
-export const monoXsPlain = {
+export const monoXsPlain = css.raw({
 	fontFamily: 'mono',
 	fontSize: 'xs',
-} as const;
+});
 
-export const emphasisDefault = { fontWeight: '600', color: 'text.default' } as const;
+export const emphasisDefault = css.raw({ fontWeight: '600', color: 'text.default' });
 
-export const linkAccent = {
+export const linkAccent = css.raw({
 	color: 'text.accent',
 	textDecoration: 'underline',
 	textUnderlineOffset: '0.18em',
 	textDecorationThickness: '1px',
 	_hover: { textDecorationThickness: '2px' },
 	_focusVisible: focusRing,
-} as const;
+});
 
-export const vStackGap6 = {
+export const vStackGap6 = css.raw({
 	display: 'flex',
 	flexDirection: 'column',
 	gap: '6',
-} as const;
+});
 
-export const eyebrowMonoXsReset = {
+export const eyebrowMonoXsReset = css.raw({
 	margin: '0',
 	fontFamily: 'mono',
 	fontSize: 'xs',
 	letterSpacing: '0.04em',
 	textTransform: 'uppercase',
 	color: 'text.muted',
-} as const;
+});
 
-export const noteSansSmLoose = {
+export const noteSansSmLoose = css.raw({
 	margin: '0',
 	fontFamily: 'sans',
 	fontSize: 'sm',
 	lineHeight: '1.7',
 	color: 'text.muted',
-} as const;
+});
 
-export const bodySansSmLoose = {
+export const bodySansSmLoose = css.raw({
 	margin: '0',
 	fontFamily: 'sans',
 	fontSize: 'sm',
 	lineHeight: '1.7',
 	color: 'text.default',
-} as const;
+});
 
 export const cols1to2 = { base: '1fr', md: 'repeat(2, minmax(0, 1fr))' } as const;
 
-export const noteSansXsBody = {
+export const noteSansXsBody = css.raw({
 	margin: '0',
 	fontFamily: 'sans',
 	fontSize: 'xs',
 	lineHeight: '1.6',
 	color: 'text.muted',
-} as const;
+});
 
-export const titleHeadingLg = {
+export const titleHeadingLg = css.raw({
 	margin: '0',
 	fontFamily: 'heading',
 	fontSize: 'lg',
 	fontWeight: '700',
 	lineHeight: '1.3',
 	color: 'text.default',
-} as const;
+});
 
-export const focusRingMedia = {
-	outline: '2px solid {colors.border.focus}',
-	outlineOffset: '4px',
-	borderRadius: '6px',
-} as const;
-
-export const tagMonoXsCaps = {
+export const tagMonoXsCaps = css.raw({
 	fontFamily: 'mono',
 	fontSize: 'xs',
 	letterSpacing: '0.04em',
 	textTransform: 'uppercase',
-} as const;
+});
 
-export const eyebrowSans = {
+export const eyebrowSans = css.raw({
 	fontFamily: 'sans',
 	fontSize: 'sm',
 	fontWeight: '600',
 	letterSpacing: '0.04em',
 	textTransform: 'uppercase',
 	color: 'text.muted',
-} as const;
+});
 
-export const labelAction = {
+export const labelAction = css.raw({
 	display: 'inline-flex',
 	alignItems: 'center',
 	gap: '2',
@@ -321,38 +310,38 @@ export const labelAction = {
 	fontSize: 'sm',
 	fontWeight: '600',
 	color: 'text.default',
-} as const;
+});
 
-export const pageTitleFlush = {
+export const pageTitleFlush = css.raw({
 	margin: '0',
 	fontFamily: 'heading',
-	fontSize: sizeDisplay,
+	fontSize: { base: '3xl', lg: '4xl' },
 	fontWeight: '700',
 	color: 'text.default',
 	lineHeight: '1.05',
 	letterSpacing: '-0.03em',
 	maxWidth: '720px',
-} as const;
+});
 
-export const gridMin = {
+export const gridMin = css.raw({
 	display: 'grid',
 	minWidth: '0',
-} as const;
+});
 
-export const vStackGap1Min = {
+export const vStackGap1Min = css.raw({
 	display: 'flex',
 	flexDirection: 'column',
 	gap: '1',
 	minWidth: '0',
-} as const;
+});
 
 export const spaceNoneTo6 = { base: '0', md: '6' } as const;
 
-export const inlineIconRow = {
+export const inlineIconRow = css.raw({
 	display: 'inline-flex',
 	alignItems: 'center',
 	gap: '2',
-} as const;
+});
 
 /**
  * Shared interaction contract for control-shaped surfaces that are not
@@ -374,4 +363,22 @@ export const controlFloatClass = css({
 	boxShadow: '0 1px 2px rgba(11, 16, 32, 0.05), 0 12px 32px rgba(11, 16, 32, 0.14)',
 	_hover: { boxShadow: '0 2px 4px rgba(11, 16, 32, 0.06), 0 20px 48px rgba(11, 16, 32, 0.18)' },
 	_active: { boxShadow: '0 1px 2px rgba(11, 16, 32, 0.05), 0 12px 32px rgba(11, 16, 32, 0.14)' },
+});
+
+/**
+ * Value-position styles cannot ride inside `css.raw()` (the extractor
+ * needs the property name next to the value), so the compact gap and
+ * the media focus ring ship as spread-able partial objects instead:
+ * consumers write `...spaceCompactGap` / `...focusRingMediaFocus`.
+ */
+export const spaceCompactGap = css.raw({
+	gap: { base: '2', md: '6' },
+});
+
+export const focusRingMediaFocus = css.raw({
+	_focusVisible: {
+		outline: '2px solid {colors.border.focus}',
+		outlineOffset: '4px',
+		borderRadius: '6px',
+	},
 });

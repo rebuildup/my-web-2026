@@ -73,6 +73,26 @@ PageHero `titleEn` の `lang="en"`）を含む head で freeze を
 - `5f69577f9`（49,442,111 B / `sha256:9d84b8f0…`）との差分は
   a11y 修正 2 file の shipped bytes への反映分のみ。
 
+## Re-freeze on final head d9a2f0b05
+
+review-fix 記録 commit（`d9a2f0b05`、docs のみ）を含む
+release head — merge 対象の最終 candidate — で freeze を再実行し、
+byte 同一性を確認した。
+
+- Freeze run: [50065399555](https://github.com/rebuildup/my-web-2026/actions/runs/50065399555)
+  （`workflow_dispatch` on `release-0-24-0`、conclusion **success**）
+- `artifact:attestation:check`: **PASS** — source commit
+  `d9a2f0b0555303fc28355dd7008bd9d1a5d67b9e`、tree clean、656 file
+  records、lockfile digest 不変（`3020cb2b…` / 917 resolved）、
+  unsigned
+- `artifact:bytes:check`: **PASS** — 656 file(s),
+  49,444,188 byte(s), aggregate
+  `sha256:23dc7f4585c6cde69b0a4c6b52a8e7131806ba346603f26abf9fd94cb0a48498`;
+  SECRETS clean（213 file(s) scanned）
+- aggregate は `5251b235f` と **byte 同一**。`d9a2f0b05` の変更は
+  本記録と step 9 operator gate 記録の docs のみであり、shipped
+  bytes に影響しないことが実測で確認できた。
+
 ## Scope note
 
 - attested scope は `github-actions-production-build-output` のみ。

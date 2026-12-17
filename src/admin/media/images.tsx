@@ -12,7 +12,7 @@ import {
 	noteMonoSm,
 	noteSansMdPlain,
 	rowGap3,
-	spaceCompact,
+	spaceCompactGap,
 	spaceSection,
 	vStackGap3Plain,
 	vStackGap4,
@@ -227,7 +227,7 @@ function ImageRow({ image }: { image: AdminImage }) {
 				display: 'grid',
 				gridTemplateColumns: { base: '1fr', md: 'auto minmax(0, 3fr) minmax(0, 4fr) auto' },
 				alignItems: 'center',
-				gap: spaceCompact,
+				...spaceCompactGap,
 				paddingBlock: '4',
 				borderBlockStart: '1px solid {colors.border.subtle}',
 			})}

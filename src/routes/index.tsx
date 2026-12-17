@@ -373,7 +373,14 @@ function HeroFlow({ covers }: { covers: readonly string[] }) {
 			className={css({
 				position: 'absolute',
 				insetBlock: '0',
-				left: 'calc((100% - 100vw) / 2)',
+				// Parent-width basis, not `100vw` (Issue #1516 task 7):
+				// `100vw` counts the classic-scrollbar width and ignores
+				// the pet safe-area padding, so the layer stuck out on
+				// Windows and intermediate widths. `insetInline: 0`
+				// fills the header's own box — the header spans the
+				// full grid row while the hero text keeps the 800px
+				// measure — and can never exceed it.
+				insetInline: '0',
 				display: 'flex',
 				justifyContent: 'space-around',
 				gap: '6',
@@ -383,7 +390,6 @@ function HeroFlow({ covers }: { covers: readonly string[] }) {
 				willChange: 'transform',
 			})}
 			style={{
-				width: '100vw',
 				maskImage:
 					'linear-gradient(to bottom, transparent 0%, black 20%, black 75%, transparent 100%)',
 				WebkitMaskImage:
@@ -490,7 +496,13 @@ function HomeHero({
 					gridTemplateColumns: { base: 'minmax(0, 1fr)', md: 'auto 1fr' },
 					columnGap: '3',
 					rowGap: '4',
-					width: '100%',
+					// The header spans the full grid row so `HeroFlow`'s
+					// `insetInline: 0` layer bleeds to the viewport edges;
+					// the hero CONTENT re-applies the 800px column measure
+					// (`--gutter` inherits from `main`) so text alignment
+					// stays identical to the other sections.
+					width: 'min(800px, 100% - var(--gutter) * 2)',
+					marginInline: 'auto',
 					_motionSafe: {
 						'& [data-hero-portrait]': {
 							transformOrigin: '50% 75%',
@@ -608,11 +620,10 @@ function HomeHero({
 							onPointerEnter={hover.onPointerEnter}
 							onPointerLeave={hover.onPointerLeave}
 							aria-label={heroTitle}
-							className={css({
+							className={css(sizeTitle, {
 								margin: '0',
 								overflow: 'hidden',
 								fontWeight: '700',
-								fontSize: sizeTitle,
 								lineHeight: '1.4',
 								'& > span:nth-child(-n+2)': {
 									WebkitTextStroke: '0.16em var(--colors-bg-canvas)',
@@ -771,10 +782,21 @@ function HomeFooter() {
 		<footer
 			className={css({
 				display: 'grid',
+				// Base is the flat two-column link list the comment
+				// above describes: `display: contents` on the group
+				// wrappers hands the eight buttons to this grid, and
+				// two `minmax(0, 1fr)` tracks wrap them two-per-row
+				// instead of stacking them in one column (Issue #1516
+				// task 7). Every track is `minmax(0, …)` and every item
+				// may shrink (`minWidth: 0` below), so the `auto`
+				// columns can give way before the footer outgrows the
+				// pet-safe-area-reduced column at md / Windows
+				// scrollbar widths.
 				gridTemplateColumns: {
-					base: 'minmax(0, 1fr)',
-					md: 'auto minmax(40px, 160px) auto auto',
+					base: 'repeat(2, minmax(0, 1fr))',
+					md: 'minmax(0, auto) minmax(40px, 160px) minmax(0, auto) minmax(0, auto)',
 				},
+				'& > *': { minWidth: '0' },
 				columnGap: { md: '8' },
 				rowGap: '4',
 				paddingBlockStart: '6',
@@ -788,6 +810,9 @@ function HomeFooter() {
 					flexDirection: 'column',
 					alignItems: 'flex-start',
 					gap: '2',
+					// Full row on the two-column mobile grid so the
+					// link list starts on its own row.
+					gridColumn: { base: '1 / -1', md: 'auto' },
 				})}
 			>
 				<div className={css({ display: 'flex', alignItems: 'center', gap: '3' })}>
@@ -875,7 +900,22 @@ function HomeFooter() {
 					</div>
 				))}
 			</nav>
-			<a id="data-notice" href="/privacy#data-notice" className={css({ gridColumn: '1 / -1' })}>
+			<a
+				id="data-notice"
+				href="/privacy#data-notice"
+				className={css({
+					gridColumn: '1 / -1',
+					justifySelf: 'start',
+					fontFamily: 'sans',
+					fontSize: 'sm',
+					color: 'text.muted',
+					textDecoration: 'underline',
+					textUnderlineOffset: '0.18em',
+					textDecorationThickness: '1px',
+					_hover: { color: 'text.default', textDecorationThickness: '2px' },
+					_focusVisible: focusRing,
+				})}
+			>
 				データと保持期間 / <span lang="en">Data and retention</span>
 			</a>
 		</footer>
@@ -1395,7 +1435,7 @@ function HomeRoute() {
 					gridTemplateColumns: '1fr minmax(0, min(800px, 100% - var(--gutter) * 2)) 1fr',
 					'--gutter': { base: '16px', md: '24px', lg: '32px' },
 					'& > *': { gridColumn: '2', minWidth: '0' },
-					'& > #works': { gridColumn: '1 / -1' },
+					'& > #works, & > header': { gridColumn: '1 / -1' },
 					rowGap: { base: '6', md: '8' },
 					paddingBlockEnd: { base: '6', md: '10' },
 					color: 'text.default',

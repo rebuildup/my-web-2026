@@ -301,9 +301,10 @@
 		{
 			"path": "src/home/reactions/widget.tsx",
 			"clauses": ["C-2"],
-			"reason": "justified: reaction picker is a self-contained overlay widget with its own surface contract, not page composition",
+			"reason": "justified: reaction picker is a self-contained overlay widget with its own surface contract, not page composition; the pressed-chip fill sweep needs a translucent light disc no semantic token expresses (it must keep the ink plate dark enough for text.inverse under WCAG AA)",
 			"signatures": {
-				"backgroundColor: \"rgba(0, 0, 0, 0.45)\"": 1
+				"backgroundColor: \"rgba(0, 0, 0, 0.45)\"": 1,
+				"backgroundColor: \"rgba(255, 255, 255, 0.16)\"": 1
 			}
 		},
 		{
@@ -1351,30 +1352,6 @@
 				"src/routes/index.tsx"
 			],
 			"reason": "justified: shared flex/wrap chip-row layout literal across page files, pending extraction to a shared style (third file introduced by the Issue #1479 Home port)"
-		},
-		{
-			"files": [
-				"src/routes/activity/Timeline.tsx",
-				"src/routes/design-system/sections/widgets/InteractiveStates.tsx",
-				"src/routes/index.tsx"
-			],
-			"reason": "justified: shared flex/column meta-block layout literal across page files, pending extraction to a shared style (third file introduced by the Issue #1479 Home port)"
-		},
-		{
-			"files": [
-				"src/contact/page.tsx",
-				"src/home/access/tiles.tsx",
-				"src/routes/design-system/sections/layout/SurfaceTreatments.tsx"
-			],
-			"reason": "justified: shared flex/column min-width-0 stack literal across page files, pending extraction to a shared style (CounterTile compact variant added by the Issue #1479 port completes the third file)"
-		},
-		{
-			"files": [
-				"src/home/access/tiles.tsx",
-				"src/home/now/CurrentProjects.tsx",
-				"src/legal/AssetLicenseReview.tsx"
-			],
-			"reason": "justified: shared baseline meta-row layout literal across page files, pending extraction to a shared style (CounterTile compact variant added by the Issue #1479 port completes the third file)"
 		}
 	]
 }

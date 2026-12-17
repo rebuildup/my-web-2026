@@ -1,10 +1,9 @@
 import { css } from '../../styled-system/css';
+import { sizeTitle } from '../editorial/primitives/type/shared-styles.ts';
 import { EditorialIndex } from '../editorial/primitives/blocks/EditorialIndex.tsx';
 import { PageSection } from '../editorial/primitives/blocks/PageSection.tsx';
 import { Button } from '../editorial/primitives/controls/Button.tsx';
 import { Grid, GridItem } from '../editorial/primitives/layout/Grid.tsx';
-
-import { sizeTitle } from '../editorial/primitives/type/shared-styles.ts';
 import { SiteMark } from './chrome/mark.tsx';
 
 /**
@@ -91,11 +90,10 @@ export function Hero() {
 					</h1>
 					<p
 						lang="ja"
-						className={css({
+						className={css(sizeTitle, {
 							margin: '0',
 							marginBlockStart: '6',
 							fontFamily: 'sans',
-							fontSize: sizeTitle,
 							fontWeight: '700',
 							lineHeight: '1.4',
 							color: 'text.default',

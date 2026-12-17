@@ -6,7 +6,7 @@ import { cardTitleLinkClassName } from '../../../editorial/primitives/type/card-
 import {
 	eyebrowMonoXsReset,
 	focusRing,
-	focusRingMedia,
+	focusRingMediaFocus,
 	gridMin,
 	vStackGap1Min,
 } from '../../../editorial/primitives/type/shared-styles.ts';
@@ -137,7 +137,7 @@ function VideoTile({
 							className={css({
 								display: 'block',
 								textDecoration: 'none',
-								_focusVisible: focusRingMedia,
+								...focusRingMediaFocus,
 							})}
 						>
 							<PortfolioMediaFigure media={cover} loading="lazy" frameAspectRatio="16 / 9" />

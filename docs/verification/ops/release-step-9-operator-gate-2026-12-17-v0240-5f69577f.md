@@ -2,7 +2,12 @@
 
 - Date: 2026-12-17 (JST)
 - Candidate: `release-0-24-0` head `5f69577f9e42ddfa0a9baf417fe981cd20403007`
+  （最終 head は review 対応 commit `5251b235f` + 証跡 docs commit。
+  operator gate の対象は secret/binding 契約であり、a11y 修正は
+  それらを変更しない。`5251b235f` に対する freeze `50059145332`
+  で Phase A を再検証済み — 下記「v0.24.0 候補固有の補足」参照）
 - Freeze run: [50037579772](https://github.com/rebuildup/my-web-2026/actions/runs/50037579772)（success）
+  ＋ review-fix head 再 freeze: [50059145332](https://github.com/rebuildup/my-web-2026/actions/runs/50059145332)（success）
 - Phase A 記録: [`attestation-byte-comparison-2026-12-17-5f69577f.md`](../supply-chain/attestation-byte-comparison-2026-12-17-5f69577f.md)
 - 先行記録: [v0.22.0 e182b59b](./release-step-9-operator-gate-2026-12-08-v0220-e182b59b.md)
 
@@ -111,3 +116,10 @@ observation 入力は B-1 の `--execute` transcript
   （rerun なし）。証跡 commit `043a1eac` に対する再 freeze
   `50050098884` も success で byte 同一性を確認済み
   （Phase A 記録の Re-freeze 節）。
+- PR #1530 review thread 対応で `5251b235f`（AnalyticsConsent
+  tooltip hoverable 化 + PageHero `lang="en"`）を追加 push し、
+  freeze `50059145332` で `artifact:attestation:check` /
+  `artifact:bytes:check` とも PASS（656 files /
+  49,444,188 bytes / aggregate `sha256:23dc7f45…`）。
+  secret/binding 契約に変更がないため step 9 の 3 tier 判定は
+  `5251b235f` にもそのまま適用される。

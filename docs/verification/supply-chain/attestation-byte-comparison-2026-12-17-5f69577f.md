@@ -54,10 +54,32 @@ release head で再度 freeze run を実行し、byte 同一性を確認した�
   —— `5f69577f9` と **byte 同一**（656 files / 49,442,111 bytes）。
   証跡 docs の追加は shipped bytes に影響しないことが実測で確認できた。
 
+## Re-freeze on review-fix head 5251b235f
+
+PR #1530 の未解決 review thread 対応として a11y 修正
+（`5251b235f`、AnalyticsConsent tooltip の hoverable 化 +
+PageHero `titleEn` の `lang="en"`）を含む head で freeze を
+再実行した。code 変更を含むため byte は `5f69577f9` と非同一。
+
+- Freeze run: [50059145332](https://github.com/rebuildup/my-web-2026/actions/runs/50059145332)
+  （`workflow_dispatch` on `release-0-24-0`、conclusion **success**）
+- `artifact:attestation:check`: **PASS** — source commit
+  `5251b235f903ff4a9fda77b0e9197045e994f06a`、656 file records、
+  lockfile digest 不変（`3020cb2b…` / 917 resolved）
+- `artifact:bytes:check`: **PASS** — 656 file(s),
+  49,444,188 byte(s), aggregate
+  `sha256:23dc7f4585c6cde69b0a4c6b52a8e7131806ba346603f26abf9fd94cb0a48498`;
+  SECRETS clean（213 file(s) scanned）
+- `5f69577f9`（49,442,111 B / `sha256:9d84b8f0…`）との差分は
+  a11y 修正 2 file の shipped bytes への反映分のみ。
+
 ## Scope note
 
 - attested scope は `github-actions-production-build-output` のみ。
-  Cloudflare-deployed bytes は本 attestation の対象外（別経路で
-  Phase B / post-deploy smoke が検証する）。
+  Phase B はタグ対象 commit の **CI run が生成した同一成果物**と
+  manifest の byte 照合であり、Cloudflare へ配備されたバイトとの
+  同一性は保証しない（`docs/release.md` §9.1）。配備済みバイトは
+  attestation の対象外であり、post-deploy smoke は稼働状態の確認で
+  あって byte 同一性の検証ではない。
 - 本記録は freeze run `50037579772` の成果物に対する Phase A。
   release PR merge 後の main push run に対する Phase B は別記録。

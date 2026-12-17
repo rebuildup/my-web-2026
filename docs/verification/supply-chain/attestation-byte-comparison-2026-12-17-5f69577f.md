@@ -49,6 +49,7 @@ release head で再度 freeze run を実行し、byte 同一性を確認した�
 
 - Freeze run: [50050098884](https://github.com/rebuildup/my-web-2026/actions/runs/50050098884)
   （`workflow_dispatch` on `release-0-24-0`、conclusion **success**）
+- 成果物: `artifact-attestation-043a1eac129935177c3df32b69ef7baa453bffe7` / `cf-build-output-043a1eac129935177c3df32b69ef7baa453bffe7`
 - `artifact:attestation:check` / `artifact:bytes:check`: **PASS**
 - aggregate `sha256:9d84b8f0e304b8a13f7fdad6456cb33baaaae4301c091bcfec2d9c7c1d8710e7`
   —— `5f69577f9` と **byte 同一**（656 files / 49,442,111 bytes）。
@@ -63,6 +64,7 @@ PageHero `titleEn` の `lang="en"`）を含む head で freeze を
 
 - Freeze run: [50059145332](https://github.com/rebuildup/my-web-2026/actions/runs/50059145332)
   （`workflow_dispatch` on `release-0-24-0`、conclusion **success**）
+- 成果物: `artifact-attestation-5251b235f903ff4a9fda77b0e9197045e994f06a` / `cf-build-output-5251b235f903ff4a9fda77b0e9197045e994f06a`
 - `artifact:attestation:check`: **PASS** — source commit
   `5251b235f903ff4a9fda77b0e9197045e994f06a`、656 file records、
   lockfile digest 不変（`3020cb2b…` / 917 resolved）
@@ -81,6 +83,7 @@ byte 同一性を確認した。
 
 - Freeze run: [50065399555](https://github.com/rebuildup/my-web-2026/actions/runs/50065399555)
   （`workflow_dispatch` on `release-0-24-0`、conclusion **success**）
+- 成果物: `artifact-attestation-d9a2f0b0555303fc28355dd7008bd9d1a5d67b9e` / `cf-build-output-d9a2f0b0555303fc28355dd7008bd9d1a5d67b9e`
 - `artifact:attestation:check`: **PASS** — source commit
   `d9a2f0b0555303fc28355dd7008bd9d1a5d67b9e`、tree clean、656 file
   records、lockfile digest 不変（`3020cb2b…` / 917 resolved）、
@@ -92,6 +95,24 @@ byte 同一性を確認した。
 - aggregate は `5251b235f` と **byte 同一**。`d9a2f0b05` の変更は
   本記録と step 9 operator gate 記録の docs のみであり、shipped
   bytes に影響しないことが実測で確認できた。
+
+## Re-freeze on record head f709da458
+
+本記録の d9a2f0b05 節追記 commit（`f709da458`、docs のみ）を含む
+release head で freeze を再実行し、byte 同一性を確認した。
+
+- Freeze run: [50071908599](https://github.com/rebuildup/my-web-2026/actions/runs/50071908599)
+  （`workflow_dispatch` on `release-0-24-0`、conclusion **success**）
+- 成果物: `artifact-attestation-f709da4588ecc3a35b06efb88427e4e0b6c5eaf8` / `cf-build-output-f709da4588ecc3a35b06efb88427e4e0b6c5eaf8`
+- `artifact:attestation:check`: **PASS** — source commit
+  `f709da4588ecc3a35b06efb88427e4e0b6c5eaf8`、tree clean、656 file
+  records、lockfile digest 不変（`3020cb2b…` / 917 resolved）、
+  unsigned
+- `artifact:bytes:check`: **PASS** — 656 file(s),
+  49,444,188 byte(s), aggregate
+  `sha256:23dc7f4585c6cde69b0a4c6b52a8e7131806ba346603f26abf9fd94cb0a48498`;
+  SECRETS clean（213 file(s) scanned）
+- aggregate は `5251b235f` / `d9a2f0b05` と **byte 同一**。
 
 ## Scope note
 

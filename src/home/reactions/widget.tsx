@@ -1,7 +1,10 @@
 import type { EmojiClickData, EmojiStyle, Theme } from 'emoji-picker-react';
 import { Suspense, lazy, useEffect, useId, useRef, useState } from 'react';
 import { css, cx } from '../../../styled-system/css';
-import { privacyTooltip } from '../../editorial/primitives/controls/compact-surfaces';
+import {
+	infoTooltipTrigger,
+	privacyTooltip,
+} from '../../editorial/primitives/controls/compact-surfaces';
 import { useControlHoverMotion } from '../../editorial/primitives/controls/control-hover';
 import { MaterialSymbol } from '../../editorial/primitives/media/Symbol';
 import { noteMonoSm, noteSansSm } from '../../editorial/primitives/type/shared-styles';
@@ -968,29 +971,14 @@ export function ReactionsWidget({ data }: ReactionsWidgetProps) {
 							verticalAlign: 'middle',
 						})}`}
 					>
-						<span
-							role="img"
-							// biome-ignore lint/a11y/noNoninteractiveTabindex: a tooltip trigger must be focusable so keyboard users can reveal the description on focus (WCAG 2.2 SC 1.4.13, APG tooltip pattern).
-							tabIndex={0}
+						<button
+							type="button"
 							aria-label="リアクションの記録について"
 							aria-describedby={privacyNoteId}
-							className={css({
-								display: 'inline-flex',
-								alignItems: 'center',
-								justifyContent: 'center',
-								width: '6',
-								height: '6',
-								color: 'text.muted',
-								cursor: 'help',
-								_hover: { color: 'text.default' },
-								_focusVisible: {
-									outline: '2px solid {colors.border.focus}',
-									outlineOffset: '2px',
-								},
-							})}
+							className={css(infoTooltipTrigger)}
 						>
 							<MaterialSymbol d={INFO_GLYPH_PATH} size={14} />
-						</span>
+						</button>
 						<span id={privacyNoteId} className={css(privacyTooltip)}>
 							リアクションは訪問者識別子 Cookie
 							と一緒に記録されます。同じチップをもう一度押すと取り消せます。

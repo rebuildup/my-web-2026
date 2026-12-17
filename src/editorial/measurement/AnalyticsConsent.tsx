@@ -67,9 +67,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { css } from '../../../styled-system/css';
 import { Button } from '../primitives/controls/Button.tsx';
+import { infoTooltipTrigger } from '../primitives/controls/compact-surfaces.ts';
 import { StateMark } from '../primitives/feedback/StateMark.tsx';
-import { INFO_PATH } from '../primitives/media/materialSymbolPaths.ts';
 import { MaterialSymbol } from '../primitives/media/Symbol.tsx';
+import { INFO_PATH } from '../primitives/media/materialSymbolPaths.ts';
 import {
 	GoogleAnalytics,
 	GoogleAnalyticsRouteTracker,
@@ -325,29 +326,14 @@ export function AnalyticsConsentPanel({
 								verticalAlign: 'middle',
 							})}`}
 						>
-							<span
-								role="img"
-								// biome-ignore lint/a11y/noNoninteractiveTabindex: a tooltip trigger must be focusable so keyboard users can reveal the description on focus (WCAG 2.2 SC 1.4.13, APG tooltip pattern).
-								tabIndex={0}
+							<button
+								type="button"
 								aria-label={ANALYTICS_CONSENT_COPY.infoLabel}
 								aria-describedby="analytics-consent-detail"
-								className={css({
-									display: 'inline-flex',
-									alignItems: 'center',
-									justifyContent: 'center',
-									width: '6',
-									height: '6',
-									color: 'text.muted',
-									cursor: 'help',
-									_hover: { color: 'text.default' },
-									_focusVisible: {
-										outline: '2px solid {colors.border.focus}',
-										outlineOffset: '2px',
-									},
-								})}
+								className={css(infoTooltipTrigger)}
 							>
 								<MaterialSymbol d={INFO_PATH} size={14} />
-							</span>
+							</button>
 							<span
 								id="analytics-consent-detail"
 								className={css({

@@ -60,6 +60,28 @@ export const TOAST_STYLE = css.raw({
 	pointerEvents: 'none',
 });
 
+// The "?" affordance that reveals a tooltip on hover / focus. A real
+// <button type="button"> so the Tab-order contract sees an interactive
+// control; the UA chrome is reset and the 6x6 glyph box is the whole
+// hit area.
+export const infoTooltipTrigger = css.raw({
+	display: 'inline-flex',
+	alignItems: 'center',
+	justifyContent: 'center',
+	width: '6',
+	height: '6',
+	padding: '0',
+	border: '0',
+	background: 'transparent',
+	color: 'text.muted',
+	cursor: 'help',
+	_hover: { color: 'text.default' },
+	_focusVisible: {
+		outline: '2px solid {colors.border.focus}',
+		outlineOffset: '2px',
+	},
+});
+
 export const privacyTooltip = css.raw({
 	position: 'absolute',
 	bottom: '100%',

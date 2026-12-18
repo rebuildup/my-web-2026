@@ -62,6 +62,12 @@ import { SkillsList } from './SkillsList.tsx';
  * column — same coordinate system as the home / portfolio
  * surfaces.
  *
+ * Width (Issue #1521): `/about` is a reading page, so every section
+ * composes on the 800 px reading measure (`PageSection
+ * containerVariant="default"` — the prop #1541 added, shared with
+ * /now · /activity) — layout-system.md §5.0's "reading content →
+ * `default`". No section carries its own width.
+ *
  * Each section heading is `01`–`05` (the page header is the hero).
  * Numbers stay in editorial order; inserting / removing a section
  * means renumbering the remaining ones (per the home `01`–`04`
@@ -198,6 +204,7 @@ function Hero({ identity }: { identity: AboutPageData['identity'] }) {
 			description={identity.role}
 			asideLabel="Narrative"
 			aside={<NarrativeIndex />}
+			containerVariant="default"
 		>
 			<p
 				lang="ja"
@@ -242,7 +249,7 @@ function IdentitySection({ identity }: { identity: AboutPageData['identity'] }) 
 		{ label: 'Role', value: identity.role },
 	];
 	return (
-		<PageSection labelledBy="about-section-identity" separator>
+		<PageSection labelledBy="about-section-identity" separator containerVariant="default">
 			<SectionHeading
 				id="about-section-identity"
 				eyebrow="01 — Identity"
@@ -294,7 +301,12 @@ function InterestsSection({ interests }: { interests: AboutPageData['interests']
 		   「Active」/「Parked」 labels) has no ink pair that survives
 		   the inverse plate — light label on a light pill — so the
 		   page turns with the monochrome ladder instead. */
-		<PageSection labelledBy="about-section-interests" separator tone="sunken">
+		<PageSection
+			labelledBy="about-section-interests"
+			separator
+			tone="sunken"
+			containerVariant="default"
+		>
 			<SectionHeading
 				id="about-section-interests"
 				eyebrow="02 — Interests"
@@ -365,7 +377,7 @@ function InterestsSection({ interests }: { interests: AboutPageData['interests']
 
 function SkillsSection({ skills }: { skills: readonly SkillEntry[] }) {
 	return (
-		<PageSection labelledBy="about-section-skills" separator>
+		<PageSection labelledBy="about-section-skills" separator containerVariant="default">
 			<SectionHeading
 				id="about-section-skills"
 				eyebrow="03 — Skills"
@@ -385,7 +397,12 @@ function SkillsSection({ skills }: { skills: readonly SkillEntry[] }) {
 
 function ExperienceSection({ projects }: { projects: readonly PortfolioProject[] }) {
 	return (
-		<PageSection labelledBy="about-section-experience" separator tone="sunken">
+		<PageSection
+			labelledBy="about-section-experience"
+			separator
+			tone="sunken"
+			containerVariant="default"
+		>
 			<SectionHeading
 				id="about-section-experience"
 				eyebrow="04 — Experience"
@@ -489,7 +506,7 @@ function ExperienceCard({ project }: { project: PortfolioProject }) {
 
 function CareerSection({ entries }: { entries: readonly CareerEntry[] }) {
 	return (
-		<PageSection labelledBy="about-section-career" separator>
+		<PageSection labelledBy="about-section-career" separator containerVariant="default">
 			<SectionHeading
 				id="about-section-career"
 				eyebrow="05 — Career"
@@ -509,7 +526,12 @@ function CareerSection({ entries }: { entries: readonly CareerEntry[] }) {
 
 function CurrentSection({ items }: { items: readonly string[] }) {
 	return (
-		<PageSection labelledBy="about-section-current" separator tone="sunken">
+		<PageSection
+			labelledBy="about-section-current"
+			separator
+			tone="sunken"
+			containerVariant="default"
+		>
 			<SectionHeading
 				id="about-section-current"
 				eyebrow="06 — Current"
@@ -562,7 +584,12 @@ function FutureSection({
 	plans: readonly CareerEntry[];
 }) {
 	return (
-		<PageSection labelledBy="about-section-future" separator tone="raised">
+		<PageSection
+			labelledBy="about-section-future"
+			separator
+			tone="raised"
+			containerVariant="default"
+		>
 			<SectionHeading
 				id="about-section-future"
 				eyebrow="07 — Future"
@@ -686,7 +713,11 @@ function ExternalHandlesFooter({
 				paddingBlock: spaceSection,
 			})}
 		>
-			<Container variant="wide">
+			{/* Issue #1521 — the page reads on the 800 px measure. The
+			    footer's "elsewhere" block sits on the same column as the
+			    sections above it, so the closing band shares the page's
+			    single width decision (Container `default`, not `wide`). */}
+			<Container>
 				<Stack gap="6">
 					<Stack gap="2">
 						<span aria-hidden="true" className={css(eyebrowMonoSm)}>

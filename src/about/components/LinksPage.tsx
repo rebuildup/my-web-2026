@@ -4,6 +4,7 @@ import { PageHero } from '../../editorial/primitives/blocks/PageHero.tsx';
 import { PageSection } from '../../editorial/primitives/blocks/PageSection.tsx';
 import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
 import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
+import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
 import { Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
 import { Split } from '../../editorial/primitives/layout/Grid.tsx';
 import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
@@ -15,7 +16,6 @@ import {
 	SPORTS_ESPORTS_PATH,
 } from '../../editorial/primitives/media/materialSymbolPaths.ts';
 import {
-	focusRing,
 	inlineIconRow,
 	noteMonoSm,
 	vStackGap1,
@@ -122,9 +122,7 @@ function LinksEmptyState() {
 				})}
 			>
 				連絡先は
-				<a href="/contact" className={inlineLinkStyle}>
-					/contact
-				</a>
+				<TextLink href="/contact">/contact</TextLink>
 				に掲載している verified channel を参照してください。
 			</p>
 		</PageSection>
@@ -206,35 +204,27 @@ function LinkRow({ link }: { link: AboutLink }) {
 					{host ? ` · ${host}` : ''}
 				</span>
 			</div>
-			<a
+			{/* Issue #1521 — the row's affordance is the shared TextLink
+			    primitive (C-6): ink + underline + the primitive's ink-step
+			    hover and focus ring. The old raw `<a>` restated all of
+			    those by hand (a bespoke thickening hover), which is the
+			    duplication DS-2 removed everywhere else. `standalone` is
+			    the row-level variant; the URL may be long, so it still
+			    breaks instead of pushing the row wide. */}
+			<TextLink
 				href={link.url}
+				variant="standalone"
 				{...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
 				className={css({
-					display: 'inline-flex',
-					alignItems: 'center',
-					gap: '2',
 					alignSelf: { base: 'start', lg: 'center' },
 					fontFamily: 'sans',
 					fontSize: 'md',
 					fontWeight: '600',
-					color: 'text.accent',
-					textDecoration: 'underline',
-					textUnderlineOffset: '0.18em',
-					textDecorationThickness: '1px',
-					wordBreak: 'break-all',
-					_hover: { textDecorationThickness: '2px' },
-					_focusVisible: focusRing,
 				})}
 			>
-				<span>{link.url}</span>
+				<span className={css({ wordBreak: 'break-all' })}>{link.url}</span>
 				{link.external ? <span aria-hidden="true">↗</span> : null}
-			</a>
+			</TextLink>
 		</Split>
 	);
 }
-
-const inlineLinkStyle = css({
-	color: 'text.accent',
-	textDecoration: 'underline',
-	textUnderlineOffset: '0.18em',
-});

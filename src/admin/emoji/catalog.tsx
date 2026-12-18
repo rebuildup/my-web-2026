@@ -44,7 +44,7 @@ export function CatalogView({ entries, createForm }: CatalogViewProps) {
 				paddingBlock: spaceSection,
 			})}
 		>
-			<Container>
+			<Container variant="wide">
 				<SectionHeading
 					eyebrow="04 — Reactions / Catalog"
 					title="絵文字カタログ / Emoji catalog"

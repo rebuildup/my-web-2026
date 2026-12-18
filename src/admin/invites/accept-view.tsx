@@ -66,7 +66,7 @@ export function AcceptInvitationView({ probe, token, submit }: AcceptInvitationV
 				paddingBlock: spaceSection,
 			})}
 		>
-			<Container>
+			<Container variant="wide">
 				<SectionHeading
 					eyebrow="Invitation accept"
 					title="アカウントを作成 / Accept invitation"

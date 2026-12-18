@@ -280,6 +280,23 @@ export const rawTokens = {
 		sm: { value: '0 1px 2px rgba(11, 16, 32, 0.06)' },
 		md: { value: '0 4px 12px rgba(11, 16, 32, 0.08)' },
 	},
+	sizes: {
+		// Content measures (Issue #1517, DS-1 — promoted from the Home
+		// composition's width decisions, Issue #1484 harvest).
+		//
+		// `measure` is the reading column: 800px, the width every
+		// long-form / editorial surface centers its body text on.
+		// Container's default variant resolves to it.
+		//
+		// `page` is the page canvas: 1024px, the wider measure the
+		// utility / index surfaces (lists, admin, dashboards) compose
+		// on. Container's `wide` variant resolves to it. It matches the
+		// `lg` breakpoint value by measurement, not by identity — a
+		// breakpoint and a content measure are different decisions that
+		// happen to share a number today.
+		measure: { value: '800px' },
+		page: { value: '1024px' },
+	},
 	spacing: {
 		// Whitespace scale — values step at ≈1.618x so the contrast
 		// between small clusters and page-level beats is dramatic.
@@ -289,6 +306,13 @@ export const rawTokens = {
 		2: { value: '8px' }, // tight cluster, sibling gap
 		4: { value: '16px' }, // cluster close, body block end
 		6: { value: '24px' }, // cluster separator, column gap
+		// 8 (Issue #1517, DS-1) — the wide step of the page gutter ramp.
+		// Container's `paddingInline` resolves to `4 / 6 / 8`
+		// (16 / 24 / 32 px); `8` was previously resolved from the Panda
+		// default preset (2rem), which made one step of the shipped
+		// gutter ladder live outside the project token file. Same
+		// computed value, now owned here.
+		8: { value: '32px' },
 		10: { value: '40px' }, // section block end, list gap
 		16: { value: '64px' }, // section padding
 		24: { value: '96px' }, // page-level beat

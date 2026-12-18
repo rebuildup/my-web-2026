@@ -123,8 +123,10 @@ const GUTTER_PROBE_IDS = ['gutter-band', 'gutter-container'];
  *   type scale           src/editorial/type/tokens.ts#fontSizes
  *   radius               src/editorial/type/tokens.ts#radii
  *   page width / padding src/editorial/primitives/layout/Container.tsx
- *                         (maxWidth 1024px, paddingInline 4/6/8 at
- *                         base/md/lg = 16/24/32px against the spacing scale)
+ *                         resolved through src/editorial/type/tokens.ts#sizes
+ *                         (`wide` → sizes.page = 1024px, Issue #1517;
+ *                         paddingInline 4/6/8 at base/md/lg = 16/24/32px
+ *                         against the spacing scale)
  *   breakpoints          src/editorial/type/tokens.ts#breakpoints (md 768 / lg 1024)
  *   line breaking        src/styles.css @layer base
  *                         (`:where(body)` declares `word-break: normal` →

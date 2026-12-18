@@ -130,7 +130,7 @@ page that mentions the collection.
 
 ```text
 PageSection (tone, rhythm, optional borderTop)
-  └─ Container (max-width 1024, responsive paddingInline)
+  └─ Container variant="wide" (max-width 1024, responsive paddingInline)
        ├─ SectionHeading (default | spread)
        └─ content — Grid / Stack / Cluster / Split / Panel / lists
 ```
@@ -138,9 +138,10 @@ PageSection (tone, rhythm, optional borderTop)
 `PageSection` owns: `<section>` element, `aria-labelledby` wiring
 (`labelledBy` prop pairs with the heading's `id`), the rhythm
 `paddingBlock`, the `tone` surface, and the optional full-width
-`borderTop` hairline. It renders `Container` internally; the content
-column is therefore always the canonical 1024 px measure unless a
-future `width` variant is added through the contract, not per page.
+`borderTop` hairline. It renders `Container` internally on the
+`wide` variant (§5.1); the section canvas is therefore always the
+canonical 1024 px page measure unless a variant is chosen through the
+contract, not per page.
 
 Rhythm roles (the beat comes from the section's role, never its
 density):
@@ -293,11 +294,48 @@ controls, not cards, and are the allowed exception.
 
 ## 5. Grid and flow
 
+### 5.0 Content widths and gutters (Issue #1517, DS-1)
+
+The page coordinate system has exactly TWO width decisions and ONE
+gutter ramp, all owned by raw tokens
+(`src/editorial/type/tokens.ts`):
+
+| Token | Value | Role | Consumed by |
+| --- | --- | --- | --- |
+| `sizes.measure` | 800px | the reading column — body copy, notices, long-form surfaces | `Container variant="default"` |
+| `sizes.page` | 1024px | the page canvas — utility / index / multi-column surfaces | `Container variant="wide"` |
+| `spacing.4 / 6 / 8` | 16 / 24 / 32px | the page gutter ramp (`paddingInline` base / md / lg) | every `Container` variant; page-level margin decisions read the same steps |
+
+`spacing.8` (32px) was promoted into `tokens.ts` (Issue #1517): the
+gutter ramp previously resolved its wide step from the Panda default
+preset (2rem), so one third of the shipped ladder lived outside the
+project token file. Same computed value, now owned here.
+
+Rules:
+
+- A page NEVER carries its own width decision. It picks a `Container`
+  variant by meaning (reading content → `default`, utility/index →
+  `wide`, galleries/media bands → `fullBleed`).
+- A new width value requires a new `sizes.*` token and a variant
+  behind it — never an ad-hoc `maxWidth` literal in a page or feature
+  component.
+- `fullBleed` removes only the width cap; the gutter ramp still
+  applies so full-bleed content keeps its edges aligned with the page
+  grid.
+
 ### 5.1 `Container`
 
-`max-width: 1024px`, centered, `paddingInline` `4 / 6 / 8` (16 / 24 /
-32 px) → content width ≤ 960 px. Unchanged. Every page section's
-content sits inside it (via `PageSection`).
+Centered, `paddingInline` `4 / 6 / 8` (16 / 24 / 32 px), with the
+width variants of §5.0:
+
+| Variant | Max width | Use |
+| --- | --- | --- |
+| `default` | `sizes.measure` (800px) → content ≤ 768px | reading column, notices, editorial body |
+| `wide` | `sizes.page` (1024px) → content ≤ 960px | utility / index surfaces; what `PageSection` renders |
+| `fullBleed` | none | galleries, media-led bands |
+
+Every page section's content sits inside it (via `PageSection`,
+always `wide`).
 
 ### 5.2 `Grid` presets
 
@@ -344,10 +382,10 @@ applies) and never an arbitrary negative margin.
   empty tracks and offset placements are the point; uniform
   `span=4`-style repetition is what CL-5 warns about.
 - **`Breakout`** — lets ONE block inside a `PageSection` exceed the
-  canonical 1024 px measure (full viewport width or a declared wider
-  measure). Intended for media, figures and large display type only.
-  It is a declaration, not a margin hack: the escape is owned by the
-  primitive and the block still sits inside the section's tone.
+  canonical 1024 px page canvas (full viewport width or a declared
+  wider measure). Intended for media, figures and large display type
+  only. It is a declaration, not a margin hack: the escape is owned by
+  the primitive and the block still sits inside the section's tone.
 - **`Overlap`** — places children into the same grid cell
   (`grid-area` sharing) with declarative `align`/`justify` per layer.
   For figure/ground inversion (text over image, caption over media).

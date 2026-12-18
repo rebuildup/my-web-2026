@@ -4838,7 +4838,11 @@
 			"window": "tracked",
 			"state": "implemented-and-verified",
 			"closure": "supported",
-			"evidence": ["#1527","docs/verification/design/issue-1519-ds3-card-surface-rules.md","https://github.com/rebuildup/my-web-2026/pull/1527#issuecomment-7829356147"],
+			"evidence": [
+				"#1527",
+				"docs/verification/design/issue-1519-ds3-card-surface-rules.md",
+				"https://github.com/rebuildup/my-web-2026/pull/1527#issuecomment-7829356147"
+			],
 			"decision": null,
 			"recordedBy": "agent",
 			"ownerConfirmation": "unconfirmed",
@@ -4853,7 +4857,11 @@
 			"window": "tracked",
 			"state": "implemented-and-verified",
 			"closure": "supported",
-			"evidence": ["#1528","docs/verification/design/issue-1517-content-width-gutter.md","https://github.com/rebuildup/my-web-2026/pull/1528#issuecomment-7829748951"],
+			"evidence": [
+				"#1528",
+				"docs/verification/design/issue-1517-content-width-gutter.md",
+				"https://github.com/rebuildup/my-web-2026/pull/1528#issuecomment-7829748951"
+			],
 			"decision": null,
 			"recordedBy": "agent",
 			"ownerConfirmation": "unconfirmed",

@@ -6,6 +6,7 @@ import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
 import { Panel } from '../../editorial/primitives/feedback/Panel.tsx';
 import { StateMark } from '../../editorial/primitives/feedback/StateMark.tsx';
 import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
+import { Container } from '../../editorial/primitives/layout/Container.tsx';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
 import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
 import {
@@ -70,12 +71,22 @@ export function CommissionPage() {
 				</Cluster>
 			</PageSection>
 			<main id="main">
-				<StatusSection />
-				<ServicesSection />
-				<ProcessSection />
-				<RequirementsSection />
-				<SoftwareSection />
-				<ContactSection />
+				{/* Issue #1524 — /commission is a reading surface: the
+				    sections' content sits on the 800 px reading measure
+				    (`Container` default, DS-1 §5.0) while each section's
+				    tone band keeps spanning the page canvas. The software
+				    inventory drops to the 2-column grid — four ~160 px
+				    columns re-created the uniform-card-grid anti-pattern
+				    (layout-system.md §4.4) once the reading measure
+				    narrowed the canvas. */}
+				<Container>
+					<StatusSection />
+					<ServicesSection />
+					<ProcessSection />
+					<RequirementsSection />
+					<SoftwareSection />
+					<ContactSection />
+				</Container>
 			</main>
 		</>
 	);
@@ -355,7 +366,7 @@ function SoftwareSection() {
 				title="使用ソフトウェア"
 				titleEn="Software used"
 			/>
-			<Grid columns={4} gap="6" className={css({ marginBlockStart: '8' })}>
+			<Grid columns={2} gap="6" className={css({ marginBlockStart: '8' })}>
 				{COMMISSION_SOFTWARE.map((group) => (
 					<div key={group.title}>
 						<h3

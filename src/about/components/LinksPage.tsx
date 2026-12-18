@@ -5,6 +5,7 @@ import { PageSection } from '../../editorial/primitives/blocks/PageSection.tsx';
 import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
 import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
 import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
+import { Container } from '../../editorial/primitives/layout/Container.tsx';
 import { Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
 import { Split } from '../../editorial/primitives/layout/Grid.tsx';
 import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
@@ -80,13 +81,19 @@ export function LinksPage({ groups }: LinksPageProps) {
 				aside={<LinksIndex groups={visibleGroups} />}
 			/>
 			<main id="main">
-				{visibleGroups.length === 0 ? (
-					<LinksEmptyState />
-				) : (
-					visibleGroups.map((group, index) => (
-						<LinkGroupSection key={group.id} group={group} index={index + 1} />
-					))
-				)}
+				{/* Issue #1524 — the directory rows are reading matter: they
+				    sit on the 800 px reading measure (`Container` default,
+				    DS-1 §5.0) while each group's tone band keeps spanning
+				    the page canvas. */}
+				<Container>
+					{visibleGroups.length === 0 ? (
+						<LinksEmptyState />
+					) : (
+						visibleGroups.map((group, index) => (
+							<LinkGroupSection key={group.id} group={group} index={index + 1} />
+						))
+					)}
+				</Container>
 			</main>
 		</>
 	);
@@ -210,7 +217,9 @@ function LinkRow({ link }: { link: AboutLink }) {
 			    those by hand (a bespoke thickening hover), which is the
 			    duplication DS-2 removed everywhere else. `standalone` is
 			    the row-level variant; the URL may be long, so it still
-			    breaks instead of pushing the row wide. */}
+			    breaks instead of pushing the row wide. (Issue #1524 —
+			    kept verbatim from #1545: the trunk side is the authority
+			    for this row; /links unifies through the same primitive.) */}
 			<TextLink
 				href={link.url}
 				variant="standalone"

@@ -178,7 +178,6 @@ async function capture(browser, result) {
 			viewport: { width: result.viewport.width, height: result.viewport.height },
 			deviceScaleFactor: shot.scale ?? 1,
 			colorScheme: 'light',
-			reducedMotion: 'reduce',
 		});
 		try {
 			const page = await context.newPage();

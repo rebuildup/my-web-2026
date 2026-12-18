@@ -15,14 +15,12 @@ const normal: HomeCounterData = {
 
 describe('CounterTile SVG digit strip', () => {
 	it('renders seven labelled inline SVG paths with leading zeros', () => {
-		const html = renderToStaticMarkup(<CounterTile data={normal} now={() => now} reducedMotion />);
+		const html = renderToStaticMarkup(<CounterTile data={normal} now={() => now} />);
 		const svgCount = html.match(/<svg\b/g)?.length;
 		expect(svgCount).toBe(7);
 		expect(html).toContain('viewBox="0 0 100 140"');
 		expect(html).toContain('aria-label="1,234 page views"');
 		expect(html).toContain('role="img"');
-		expect(html).toContain('data-motion="counter-draw"');
-		expect(html).toContain('data-motion-state="reduced"');
 		expect(html).toContain('data-digit="1"');
 		expect(html).toContain('data-digit="2"');
 		expect(html).toContain('data-digit="3"');
@@ -31,11 +29,9 @@ describe('CounterTile SVG digit strip', () => {
 	});
 
 	it('uses the natural digit count above seven slots and renders zero as seven zeroes', () => {
-		const overflow = renderToStaticMarkup(
-			<CounterTile data={{ ...normal, count: 12_345_678 }} reducedMotion />,
-		);
+		const overflow = renderToStaticMarkup(<CounterTile data={{ ...normal, count: 12_345_678 }} />);
 		const zero = renderToStaticMarkup(
-			<CounterTile data={{ ...normal, count: 0, first_hit: null, last_hit: null }} reducedMotion />,
+			<CounterTile data={{ ...normal, count: 0, first_hit: null, last_hit: null }} />,
 		);
 		expect(overflow.match(/<svg\b/g)?.length).toBe(8);
 		expect(overflow).toContain('aria-label="12,345,678 page views"');
@@ -48,10 +44,9 @@ describe('CounterTile SVG digit strip', () => {
 		const disabled = renderToStaticMarkup(
 			<CounterTile
 				data={{ ...normal, count: 0, first_hit: null, last_hit: null, enabled: false }}
-				reducedMotion
 			/>,
 		);
-		const compact = renderToStaticMarkup(<CounterTile data={normal} compact reducedMotion />);
+		const compact = renderToStaticMarkup(<CounterTile data={normal} compact />);
 		expect(disabled).toContain('aria-label="counter disabled"');
 		expect(disabled).toContain('Page views are unavailable in this environment.');
 		expect(disabled).not.toContain('<svg');
@@ -60,11 +55,9 @@ describe('CounterTile SVG digit strip', () => {
 	});
 
 	it('preserves localized metadata and the grouped accessible count', () => {
-		const english = renderToStaticMarkup(
-			<CounterTile data={normal} locale="en" now={() => now} reducedMotion />,
-		);
+		const english = renderToStaticMarkup(<CounterTile data={normal} locale="en" now={() => now} />);
 		const japanese = renderToStaticMarkup(
-			<CounterTile data={normal} locale="ja" now={() => now} reducedMotion />,
+			<CounterTile data={normal} locale="ja" now={() => now} />,
 		);
 		expect(english).toContain('since Jan 1, 2026');
 		expect(english).toContain('5 minutes ago');
@@ -73,41 +66,23 @@ describe('CounterTile SVG digit strip', () => {
 	});
 });
 
-describe('CounterTile reduced-motion contract', () => {
-	it('renders construction paths only when motion is allowed', () => {
-		const animated = renderToStaticMarkup(
-			<CounterTile data={normal} digitEffect={DIGIT_EFFECTS.construction} reducedMotion={false} />,
+describe('CounterTile digit effects', () => {
+	it('renders construction paths whenever the construction effect is configured', () => {
+		const html = renderToStaticMarkup(
+			<CounterTile data={normal} digitEffect={DIGIT_EFFECTS.construction} />,
 		);
-		const reduced = renderToStaticMarkup(
-			<CounterTile data={normal} digitEffect={DIGIT_EFFECTS.construction} reducedMotion />,
-		);
-		expect(animated.match(/data-digit-construction="true"/g)?.length).toBe(7);
-		expect(animated).toContain('counterDraw');
-		expect(animated).toContain('counterVertex');
-		expect(animated).toContain('counterFill');
-		expect(reduced.match(/data-digit-construction="false"/g)?.length).toBe(7);
-		expect(reduced).not.toContain('counterDraw ');
-		expect(reduced).not.toContain('counterVertex ');
-		expect(reduced).toContain('data-motion="counter-draw"');
-		expect(reduced).toContain('data-motion-state="reduced"');
+		expect(html.match(/data-digit-construction="true"/g)?.length).toBe(7);
+		expect(html).toContain('counterDraw');
+		expect(html).toContain('counterVertex');
+		expect(html).toContain('counterFill');
 	});
 
-	it('keeps the value and metadata identical when motion is reduced', () => {
-		const animated = renderToStaticMarkup(
-			<CounterTile
-				data={normal}
-				digitEffect={DIGIT_EFFECTS.construction}
-				now={() => now}
-				reducedMotion={false}
-			/>,
+	it('keeps the value and metadata identical across effects', () => {
+		const construction = renderToStaticMarkup(
+			<CounterTile data={normal} digitEffect={DIGIT_EFFECTS.construction} now={() => now} />,
 		);
-		const reduced = renderToStaticMarkup(
-			<CounterTile
-				data={normal}
-				digitEffect={DIGIT_EFFECTS.construction}
-				now={() => now}
-				reducedMotion
-			/>,
+		const counter = renderToStaticMarkup(
+			<CounterTile data={normal} digitEffect={DIGIT_EFFECTS.counter} now={() => now} />,
 		);
 		const accessibleFacts = (html: string) => ({
 			slotCount: html.match(/<svg\b/g)?.length,
@@ -115,6 +90,6 @@ describe('CounterTile reduced-motion contract', () => {
 			period: html.includes('since Jan 1, 2026'),
 			lastHit: html.includes('5 minutes ago'),
 		});
-		expect(accessibleFacts(reduced)).toEqual(accessibleFacts(animated));
+		expect(accessibleFacts(construction)).toEqual(accessibleFacts(counter));
 	});
 });

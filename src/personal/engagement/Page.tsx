@@ -5,7 +5,6 @@ import {
 	rowWrapGap3,
 	vStackGap4,
 } from '../../editorial/primitives/type/shared-styles.ts';
-import { ENGAGEMENT_STEP_MOTION, usePrefersReducedMotion } from '../../editorial/reduced-motion.ts';
 import type { EngagementWork } from './Page.preview.ts';
 
 /**
@@ -25,14 +24,12 @@ import type { EngagementWork } from './Page.preview.ts';
  * in one variant and not the other is a bug in this file, not a
  * difference in the data — that is the experiment's control.
  *
- * Reduced motion
- * --------------
+ * Motion
+ * ------
  * The deck's only motion is the `engagementStep` arrival on the
- * swapped-in panel. Under `prefers-reduced-motion: reduce` the
- * component emits NO `animation-name` at all: the swap is instant and
- * every fact remains in the resting document. The `reducedMotion`
- * prop is the contract's fixture override (`REDUCED_MOTION_PROP`) —
- * production callers pass nothing.
+ * swapped-in panel. It plays unconditionally (Issue #1534):
+ * `prefers-reduced-motion: reduce` does not stop it, and every fact
+ * remains in the resting document either way.
  */
 
 const workCardClassName = css({
@@ -196,8 +193,7 @@ const deckButtonClassName = css({
 	fontWeight: '600',
 	cursor: 'pointer',
 	// Hover/focus affordance is a colour + weight change, not motion:
-	// transitions are decoration and the universal reduced-motion
-	// floor already clamps them, so no per-component opt-out is owed.
+	// transitions are decoration and play unconditionally.
 	transitionProperty: 'background-color, color',
 	transitionDuration: '120ms',
 	_hover: {
@@ -246,23 +242,18 @@ const deckProgressFillClassName = css({
  * deck answers ArrowLeft / ArrowRight through a bubbled `onKeyDown`,
  * so a keyboard-only visitor never needs a mouse. The position
  * readout is `aria-live="polite"` — the state change is ANNOUNCED,
- * not merely animated, which is what makes the reduced-motion swap
- * honest. The progress track is decorative (`aria-hidden`) because
+ * not merely animated, so the swap stays honest with or without
+ * motion. The progress track is decorative (`aria-hidden`) because
  * the readout already carries the state.
  *
  * The step transition is the only motion: a short transform-only
- * arrival on the swapped-in panel, emitted only when the visitor did
- * not ask for reduced motion.
+ * arrival on the swapped-in panel, played unconditionally.
  */
 export function EngagementInteractivePreview({
 	works,
-	reducedMotion,
 }: {
 	works: readonly EngagementWork[];
-	reducedMotion?: boolean;
 }) {
-	const prefersReduced = usePrefersReducedMotion();
-	const reduced = reducedMotion ?? prefersReduced;
 	const [index, setIndex] = useState(0);
 	const work = works[index];
 	const total = works.length;
@@ -336,17 +327,12 @@ export function EngagementInteractivePreview({
 			 */}
 			<div
 				key={work.id}
-				data-motion={ENGAGEMENT_STEP_MOTION}
-				data-motion-state={reduced ? 'reduced' : 'animated'}
+				data-engagement-step
 				className={css({
-					...(reduced
-						? {}
-						: {
-								animationName: 'engagementStep',
-								animationDuration: '180ms',
-								animationTimingFunction: 'ease-out',
-								animationFillMode: 'both',
-							}),
+					animationName: 'engagementStep',
+					animationDuration: '180ms',
+					animationTimingFunction: 'ease-out',
+					animationFillMode: 'both',
 				})}
 			>
 				<EngagementWorkFacts work={work} />

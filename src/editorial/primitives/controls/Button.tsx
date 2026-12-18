@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import type { ButtonHTMLAttributes, ElementType } from 'react';
 import { css, cx } from '../../../../styled-system/css';
-import { BUTTON_POP_MOTION, usePrefersReducedMotion } from '../../reduced-motion';
 import { controlFloatClass, controlMotionClass } from '../type/shared-styles';
 import { useControlHoverMotion } from './control-hover';
 
@@ -27,24 +26,20 @@ const VARIANT_STYLES = {
 	primary: css({
 		backgroundColor: 'bg.accent',
 		color: 'text.inverse',
-		_motionReduce: { _hover: { backgroundColor: 'accent.interactive', color: 'text.inverse' } },
 	}),
 	secondary: css({
 		backgroundColor: 'bg.surface',
 		color: 'text.default',
-		_motionReduce: { _hover: { backgroundColor: 'bg.subtle' } },
 	}),
 	ghost: css({
 		backgroundColor: 'transparent',
 		color: 'text.default',
-		_motionReduce: { _hover: { backgroundColor: 'bg.subtle' } },
 	}),
 	link: css({
 		backgroundColor: 'transparent',
 		color: 'text.accent',
 		textDecoration: 'underline',
-		_motionSafe: { _hover: { color: 'text.default', transitionDelay: '90ms' } },
-		_motionReduce: { _hover: { color: 'text.default' } },
+		_hover: { color: 'text.default', transitionDelay: '90ms' },
 	}),
 };
 const SIZE_STYLES = {
@@ -133,11 +128,9 @@ export function Button({
 	const isNativeButton = Tag === 'button';
 	// The shared control-hover choreography (fill sweep, glyph wave,
 	// icon pop, leave drop) — see `control-hover.ts` for the DOM
-	// contract this component renders below. The preference read stays
-	// in this component: the reduced-motion gate pairs it with the
-	// `buttonPop` declaration emitted below.
-	const reducedMotion = usePrefersReducedMotion();
-	const hover = useControlHoverMotion(reducedMotion);
+	// contract this component renders below. Motion is unconditional
+	// (Issue #1534): the pop plays for every visitor.
+	const hover = useControlHoverMotion();
 	const text = typeof children === 'string' ? children : null;
 
 	const handlePointerEnter = (event: Parameters<typeof hover.onPointerEnter>[0]) => {
@@ -158,18 +151,14 @@ export function Button({
 				VARIANT_STYLES[variant],
 				shape === 'pill' ? css({ borderRadius: 'full' }) : css({ borderRadius: 'md' }),
 				// The `buttonPop` declaration stays inside this component
-				// region on purpose: the reduced-motion gate pairs the
-				// animation, the `data-motion` hook and the preference
-				// read per region, so a module-level css const would
-				// report the surface as unpaired (Issue #403).
+				// region on purpose so the animation and its hover
+				// trigger are declared together.
 				variant !== 'link' &&
 					css({
-						_motionSafe: {
-							_hover: {
-								animationName: 'buttonPop',
-								animationDuration: '200ms',
-								animationTimingFunction: 'ease-out',
-							},
+						_hover: {
+							animationName: 'buttonPop',
+							animationDuration: '200ms',
+							animationTimingFunction: 'ease-out',
 						},
 					}),
 				controlMotionClass,
@@ -179,7 +168,6 @@ export function Button({
 			{...rest}
 			disabled={disabled}
 			type={isNativeButton ? (type ?? 'button') : type}
-			data-motion={BUTTON_POP_MOTION}
 			aria-label={ariaLabel ?? text ?? undefined}
 			onPointerEnter={handlePointerEnter}
 			onPointerLeave={handlePointerLeave}

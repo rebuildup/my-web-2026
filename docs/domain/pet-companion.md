@@ -152,9 +152,9 @@ AGENTS.md §3 の 5 問（現状の答え）:
 
 | 問い | 答え |
 | --- | --- |
-| Obligation | キャラクターの**表示**（寸法・フレーム・反応の選択・ドラッグ・reduced-motion 分岐） |
+| Obligation | キャラクターの**表示**（寸法・フレーム・反応の選択・ドラッグ） |
 | Change reason | キャラクターの見せ方が変わるとき。ページの主張が変わっても変わらない |
-| Authority | `src/editorial/**`（出荷済みの視覚言語）と reduced-motion 契約 |
+| Authority | `src/editorial/**`（出荷済みの視覚言語） |
 | Dependency direction | `home → editorial` / `about → editorial`（どちらも §3 の許可済みエッジ）。**新しいエッジは 1 本も追加していない** |
 | Lifecycle | 視覚言語と共に生まれ、共に消える |
 
@@ -167,11 +167,11 @@ authority / lifecycle が観測されていないため。
 
 ```text
 src/editorial/mascot/
-  PetSprite.tsx          浮遊レイヤー本体（配置・ドラッグ・反応・reduced-motion 分岐）
+  PetSprite.tsx          浮遊レイヤー本体（配置・ドラッグ・反応）
   position.ts            保存位置の読み書きとクランプ（純関数、storage は注入）
   PetSprite.test.tsx     マークアップ / 反応 / ドラッグ / storage の契約
   position.test.ts       クランプと壊れた保存値の扱い
-  PetSprite.stories.tsx  Interactive / ReducedMotion / BothPreferences
+  PetSprite.stories.tsx  Interactive
   index.ts               re-export
 ```
 
@@ -277,7 +277,7 @@ Issue #783 は同意パネルを**下辺全幅の帯**にする。帯は `positi
 | 反応中 | 1.0 倍（96 × 104 px） | ポインタが 120 px 以内 / スクロール / ドラッグ / 到着の挨拶 |
 
 - 休憩サイズが**既定**なので、何もしない読者の上には小さい姿しか乗らない。
-- 拡大は 200 ms の `transform` 遷移。reduced motion では拡大そのものを行わない（§5.5）。
+- 拡大は 200 ms の `transform` 遷移。`prefers-reduced-motion` に関わらず常に行う（§5.5、Issue #1534）。
 - `transform: scale()` はヒットテストにも効くので、休憩中は**実際に受けるポインタ領域も**小さくなる。
 - 12 秒は「読みながら横切られない長さ」と「読み終えた行を覆わない長さ」の折衷。
   値はこの文書が正本で、実装は `REST_AFTER_MS` として同じ値を持つ。
@@ -327,8 +327,8 @@ F-7）。このボタンは廃止し、キャラクターは hydration 後に自
 「置き絵」に見えたため、アトラス契約が定義する待機ループをそのまま出荷する。
 これは読者の操作に反応するものではなく環境の呼吸であり、`aria-hidden` の装飾で
 情報を運ばない。WCAG 2.2.2 が禁じる「5 秒超の自動再生で情報を運ぶ動き」には
-当たらないと判断したが、判断の記録としてここに残す。reduced motion では
-フレーム 0 の静止に戻る（§5.5）。
+当たらないと判断したが、判断の記録としてここに残す。`prefers-reduced-motion: reduce`
+でもこのループは止まらない（§5.5、Issue #1534）。
 
 **採らない反応**（理由付き）:
 
@@ -341,33 +341,31 @@ F-7）。このボタンは廃止し、キャラクターは hydration 後に自
 | 待機時間で別の姿勢に変わる | 採らない | 読者の役に立たない。タイマーが増えるだけで、可読性も変わらない |
 | 全 16 方位の視線（22.5° 刻み） | 一部採る（4 方位） | 16 方位を出すには look 行 2 本（16 フレーム、約 60 kB）を出荷する必要がある。装飾に対して過大。「近づいた方を見る」は 4 方位で成立する |
 
-### 5.5 reduced motion
+### 5.5 motion preference — 無条件再生（Issue #1534）
 
-`src/editorial/reduced-motion.ts` の契約（Issue #403）に従う。
+Issue #403 の reduced-motion 契約（`src/editorial/reduced-motion.ts`、
+`usePrefersReducedMotion()`、`data-motion` フック、stylesheet の opt-out）は
+**Issue #1534 で撤去した**。owner の方針は「全アニメーションを
+`prefers-reduced-motion: reduce` でも再生する」であり、このキャラクターも
+例外ではない。
 
 | 対象 | `prefers-reduced-motion: reduce` のとき |
 | --- | --- |
-| 待機ループ（idle 6 フレーム） | **行わない。** フレーム 0 の静止表示に戻る |
-| 到着の挨拶 / スクロール視線 / ポインタ視線 | **行わない。** 自動反応はすべて止める |
-| ドラッグ | **残す。** 直接操作なので止めない |
-| ドラッグ中の見た目 | `running` ストリップを出さず、静止フレームのまま `cursor: grabbing` + `shadow.md`（動かない状態表示） |
-| 休憩 ↔ 反応の拡大 | 拡大しない（休憩サイズのまま）。200 ms 遷移も出さない |
+| 待機ループ（idle 6 フレーム） | **そのまま再生する。** 静止フレームには戻らない |
+| 到着の挨拶 / スクロール視線 / ポインタ視線 | **そのまま再生する。** 自動反応も止めない |
+| ドラッグ | 従来どおり（直接操作なので常に有効） |
+| ドラッグ中の見た目 | `running` ストリップ + `cursor: grabbing` + `shadow.md` |
+| 休憩 ↔ 反応の拡大 | 従来どおり 200 ms の `transform` 遷移で拡大・縮小する |
 
-- **描画時**の判定は `usePrefersReducedMotion()`（`useSyncExternalStore`、SSR スナップショットは
-  `false`）。描画中に `resolveReducedMotion()` を直接呼ぶと、サーバが送っていない
-  マークアップを最初のクライアント描画で作ってしまう（`CounterTile` と同じ理由で採らない）。
-- **effect 内**では実値を読む。サーバは「motion allowed」で描くので、最初のクライアント描画の
-  `reducedMotion` はまだ `false` であり、それを描画の値のまま信じると
-  **reduced の訪問者に挨拶のタイマーが 1 回だけ走る**。`useEffect` の初回で
-  `resolveReducedMotion(override)` を呼び直してから開始するので、挨拶は
-  hydration 後にしか始まらず、reduced では始まらない（2026-11-01 の実機確認で
-  この分岐が無いと `waving` のまま止まることを検出し、修正した）。
-- 拡大（0.62 → 1.0）も自動反応の 1 つなので reduced では行わない。休憩サイズのまま
-  一定で、`transform` の 200 ms 遷移も走らない。
-- `a11y:reduced-motion:check` は `animation:` 宣言を含む region ごとに
-  `data-motion` フックと preference の呼び出しを要求する。reduced でアニメーション要素を
-  DOM に出さない実装にしても、CSS 層の opt-out として
-  `src/styles.css` の `[data-motion="pet-reaction"] { animation: none !important; }` を残す。
+- preference を読むコードはどこにも無い。`matchMedia`、`_motionSafe` /
+  `_motionReduce`、`data-motion` 属性はいずれも存在しない。
+- `a11y:reduced-motion:check`（`scripts/check-reduced/motion.mjs`）は
+  契約を**反転**して検査する: opt-out の形（preference の読み取り、
+  motion media query、`data-motion` フック、削除済み契約モジュールの
+  復活、stylesheet の floor）を `src/**` で**拒否**する。実装が
+  opt-out を再導入すれば gate が赤になる。
+- 視差効果・前庭障害への配慮は owner の明示的な方針判断（Issue #1534）
+  であり、この文書は実装がその方針と一致することの記録である。
 
 ### 5.6 キーボード / 支援技術
 
@@ -470,15 +468,14 @@ row 4 を「hover or playful jump」と定義しており、app.asar の実装�
 | ファイル | 役割 |
 | --- | --- |
 | `src/editorial/mascot/behavior/PetCompanion.tsx` | ページが import する静的側の入口（hydration 後に `PetSprite` を dynamic import） |
-| `src/editorial/mascot/art/PetSprite.tsx` | 浮遊レイヤー本体（配置・ドラッグ・反応・reduced-motion 分岐） |
+| `src/editorial/mascot/art/PetSprite.tsx` | 浮遊レイヤー本体（配置・ドラッグ・反応） |
 | `src/editorial/mascot/art/position.ts` | 保存位置の読み書き・クランプ（純関数、storage は注入） |
-| `src/editorial/mascot/art/PetSprite.test.tsx` | 装飾 / 寸法 / ドラッグ / 自動反応 / reduced / storage 不可の契約 |
+| `src/editorial/mascot/art/PetSprite.test.tsx` | 装飾 / 寸法 / ドラッグ / 自動反応 / storage 不可の契約 |
 | `src/editorial/mascot/behavior/PetCompanion.test.tsx` | サーバ文書と最初のクライアント描画が空であること |
 | `src/editorial/mascot/art/position.test.ts` | クランプと壊れた保存値の扱い |
-| `src/editorial/mascot/art/PetSprite.stories.tsx` | `Editorial/PetSprite`（3 story） |
+| `src/editorial/mascot/art/PetSprite.stories.tsx` | `Editorial/PetSprite`（Interactive） |
 | `src/editorial/mascot/index.ts` | re-export |
-| `src/editorial/reduced-motion.ts` | `PET_REACTION_MOTION` |
-| `src/styles.css` | `[data-motion="pet-reaction"]` の opt-out |
+| `scripts/check-reduced/motion.mjs` | motion opt-out 禁止ゲート（Issue #1534 で契約反転） |
 | `panda.config.ts` | `petReaction` / `petRun` keyframes（`petRun` は両方向で 1 本。違いはストリップだけ） |
 | `docs/verification/visual/pet-companion/overlay-verification.md` | 実機で撮った WebP と測定値（§5.2 の重なり回避を含む） |
 | `src/home/chrome/composer.tsx` | ページ末尾に `<PetSprite />`（セクションは持たない） |
@@ -505,6 +502,6 @@ row 4 を「hover or playful jump」と定義しており、app.asar の実装�
 - 実機の描画記録: [`docs/verification/visual/pet-companion/overlay-verification.md`](../verification/visual/pet-companion/overlay-verification.md)
 - 権利記録: [`docs/verification/legal/pet-melty-rights-review.md`](../verification/legal/pet-melty-rights-review.md)
 - 権利契約: `src/legal/contract.ts`（Issue #497）
-- reduced motion 契約: `src/editorial/reduced-motion.ts`（Issue #403）
+- motion 契約: `scripts/check-reduced/motion.mjs`（Issue #1534 — 全アニメーション無条件再生）
 - Home の設計方向（履歴資料）: [`docs/visual/home-design-brief.md`](../visual/home-design-brief.md)
 - 権利 gate の監査範囲: Issue #780

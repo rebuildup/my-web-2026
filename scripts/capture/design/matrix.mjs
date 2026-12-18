@@ -11,8 +11,9 @@
  *   viewport   desktop 1440×900 / mobile 390×844
  *   appearance light / dark   (`colorScheme` emulation — Panda's `dark`
  *              condition reads `prefers-color-scheme`)
- *   motion     `reducedMotion: 'reduce'` (matches the a11y capture
- *              convention; the page must be judged without animation)
+ *   motion     `reducedMotion: 'reduce'` — since Issue #1534 the
+ *              preference no longer stops animation, so this row
+ *              proves the reduce context renders the same page
  *
  * Output is FULL-PAGE PNG under `.tmp/design-matrix/` (gitignored):
  * PNG, not WebP, because `scripts/measure/chromatic.mjs` decodes the

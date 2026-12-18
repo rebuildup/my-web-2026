@@ -60,7 +60,6 @@ function completePreviewObservation() {
 		explanationsText: MELTING_FACE_EXPLANATIONS.map((entry) => entry.label).join(' '),
 		marks: [
 			{
-				motionState: 'animated',
 				ariaLabel: MELTING_FACE_ICON.alt,
 				dripAnimationName: 'meltingFaceDrip',
 			},
@@ -164,7 +163,7 @@ describe('capture-melting-face (Issue #522)', () => {
 
 	it('fails when the mark loses its alt text', () => {
 		const observation = completePreviewObservation();
-		observation.marks = [{ motionState: 'animated', ariaLabel: '', dripAnimationName: 'x' }];
+		observation.marks = [{ ariaLabel: '', dripAnimationName: 'x' }];
 		const verdict = verifyRenderedPreview(observation, 'preview');
 		assert.equal(verdict.ok, false);
 		assert.ok(verdict.failures.some((failure) => failure.includes('aria-label')));
@@ -187,9 +186,7 @@ describe('capture-melting-face (Issue #522)', () => {
 
 	it('fails when the fallback page renders an SVG mark', () => {
 		const observation = completeFallbackObservation();
-		observation.marks = [
-			{ motionState: 'animated', ariaLabel: MELTING_FACE_ICON.alt, dripAnimationName: 'x' },
-		];
+		observation.marks = [{ ariaLabel: MELTING_FACE_ICON.alt, dripAnimationName: 'x' }];
 		const verdict = verifyRenderedPreview(observation, 'fallback');
 		assert.equal(verdict.ok, false);
 	});
@@ -212,14 +209,13 @@ describe('capture-melting-face (Issue #522)', () => {
 });
 
 describe('capture-melting-face reduced-motion verdict (Issue #522)', () => {
-	it('accepts a reduced render that emits no animation and keeps the copy', () => {
+	it('accepts a reduced render that keeps the drip animation and the copy (Issue #1534)', () => {
 		const observation = {
 			...completePreviewObservation(),
 			marks: [
 				{
-					motionState: 'reduced',
 					ariaLabel: MELTING_FACE_ICON.alt,
-					dripAnimationName: 'none',
+					dripAnimationName: 'meltingFaceDrip',
 				},
 			],
 		};
@@ -227,32 +223,29 @@ describe('capture-melting-face reduced-motion verdict (Issue #522)', () => {
 		assert.equal(verdict.ok, true, verdict.failures.join('\n'));
 	});
 
-	it('fails when the reduced render still animates', () => {
+	it('fails when the reduced render stops the drip', () => {
 		const observation = {
 			...completePreviewObservation(),
 			marks: [
 				{
-					motionState: 'animated',
 					ariaLabel: MELTING_FACE_ICON.alt,
-					dripAnimationName: 'meltingFaceDrip',
+					dripAnimationName: 'none',
 				},
 			],
 		};
 		const verdict = verifyReducedMotionRender(observation);
 		assert.equal(verdict.ok, false);
-		assert.ok(verdict.failures.some((failure) => failure.includes('data-motion-state')));
 		assert.ok(verdict.failures.some((failure) => failure.includes('animation-name')));
 	});
 
-	it('fails when the resting frame loses the copy', () => {
+	it('fails when the render loses the copy', () => {
 		const observation = {
 			...completePreviewObservation(),
 			copyRolesText: '',
 			marks: [
 				{
-					motionState: 'reduced',
 					ariaLabel: MELTING_FACE_ICON.alt,
-					dripAnimationName: 'none',
+					dripAnimationName: 'meltingFaceDrip',
 				},
 			],
 		};

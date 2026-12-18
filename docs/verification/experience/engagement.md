@@ -6,6 +6,7 @@
   - `docs/verification/experience/engagement-static.png`（静的案・広幅 1440px）
   - `docs/verification/experience/engagement-interactive.png`（操作案・広幅 1440px）
 - 状態: **本 Issue で実装・検証済み**。採用・不採用・ページ適用の判断は §7 に記し、本 preview では決めない
+- 注意: reduced-motion に関する記述（`data-motion-state`、reduce context での `animation-name: none` 実測）は Issue #517 時点の記録。Issue #1534 で契約が反転し、step transition は `prefers-reduced-motion` に関わらず無条件再生・`data-motion*` 属性は撤去済み。現行契約は `scripts/check-reduced/motion.mjs` を参照
 
 ## 1. 何を比較したか
 

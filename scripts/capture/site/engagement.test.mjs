@@ -295,19 +295,19 @@ describe('capture-engagement (Issue #517)', () => {
 		assert.ok(verdict.failures.some((failure) => failure.includes('sideways')));
 	});
 
-	it('passes the reduced-motion pair: animated normally, none under reduce', () => {
+	it('passes the reduced-motion pair: the step animates in BOTH contexts (Issue #1534)', () => {
 		const verdict = verifyReducedMotionPair(
-			{ motionState: 'animated', animationName: 'engagementStep' },
-			{ motionState: 'reduced', animationName: 'none' },
+			{ animationName: 'engagementStep' },
+			{ animationName: 'engagementStep' },
 		);
 		assert.deepEqual(verdict.failures, []);
 		assert.equal(verdict.ok, true);
 	});
 
-	it('fails the reduced-motion pair when reduce still animates', () => {
+	it('fails the reduced-motion pair when reduce does not animate', () => {
 		const verdict = verifyReducedMotionPair(
-			{ motionState: 'animated', animationName: 'engagementStep' },
-			{ motionState: 'reduced', animationName: 'engagementStep' },
+			{ animationName: 'engagementStep' },
+			{ animationName: 'none' },
 		);
 		assert.equal(verdict.ok, false);
 		assert.ok(verdict.failures.some((failure) => failure.includes('reduce context')));
@@ -315,8 +315,8 @@ describe('capture-engagement (Issue #517)', () => {
 
 	it('fails the reduced-motion pair when the normal context never animated', () => {
 		const verdict = verifyReducedMotionPair(
-			{ motionState: 'reduced', animationName: 'none' },
-			{ motionState: 'reduced', animationName: 'none' },
+			{ animationName: 'none' },
+			{ animationName: 'engagementStep' },
 		);
 		assert.equal(verdict.ok, false);
 		assert.ok(verdict.failures.some((failure) => failure.includes('normal context')));

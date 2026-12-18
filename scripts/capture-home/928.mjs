@@ -12,6 +12,8 @@
  *   - desktop 1440 × light / dark
  *   - mobile  390  × light / dark
  *   - desktop 1440 × light × prefers-reduced-motion: reduce
+ *     (since Issue #1534 motion plays unconditionally, so this pass
+ *     now verifies the page renders identically under the emulation)
  *
  * and, after each capture, reads the rendered document back and records
  * the section order / landmark facts the acceptance review needs:

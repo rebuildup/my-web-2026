@@ -1,18 +1,18 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import {
 	CASE_ATTRIBUTE,
 	EXPECTED_ANIMATION_NAME,
 	EXPECTED_CASE_IDS,
 	FIXTURE_TEST_ID,
-	MODE_TEST_ID,
-	MODE_WAIT_ATTEMPTS,
-	MOTION_HOOK,
+	PREFERENCE_QUERY,
 	READ_FIXTURE,
 	SCREENSHOT_BUDGET_BYTES,
 	STORY_EXPORT,
 	STORY_MODULE,
+	STRIP_SELECTOR,
 	assertWebpOutputPath,
 	composeArtefact,
 	escapeXml,
@@ -20,18 +20,17 @@ import {
 	harnessIndexHtml,
 	harnessMainTsx,
 	headerSvg,
-	modeWaitFailure,
 	resolveStaticTarget,
 	screenshotBudgetVerdict,
 } from './motion.mjs';
 
 const require = createRequire(import.meta.url);
-const { mkdtempSync, writeFileSync, mkdirSync, readFileSync } = require('node:fs');
+const { mkdtempSync, writeFileSync, mkdirSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 
 /**
- * capture-a11y-reduced-motion — unit tests (Issue #403).
+ * capture-a11y-reduced-motion — unit tests (Issue #1534).
  *
  * The capture is the browser half of the evidence, so the parts that
  * decide PASS or FAIL have to be assertable without a browser:
@@ -46,11 +45,11 @@ function caseOf(caseId, overrides = {}) {
 	return {
 		caseId,
 		hasStrip,
-		animationName: hasStrip ? EXPECTED_ANIMATION_NAME : null,
+		animationName: hasStrip ? EXPECTED_ANIMATION_NAME : 'none',
 		animatedSlots: hasStrip ? 7 : 0,
 		slotCount: hasStrip ? 7 : 0,
-		motionState: hasStrip ? 'animated' : null,
 		label: hasStrip ? '1,234 page views' : null,
+		text: `${caseId} text`,
 		...overrides,
 	};
 }
@@ -60,38 +59,24 @@ function allCases(overrides = {}) {
 	return EXPECTED_CASE_IDS.map((caseId) => {
 		const defaults =
 			caseId === '02-empty'
-				? { label: '0 page views', text: '02 empty text' }
+				? { label: '0 page views' }
 				: caseId === '03-failure'
-					? { hasStrip: false, label: null, text: '03 failure text' }
-					: { label: '1,234 page views', text: `${caseId} text` };
+					? { hasStrip: false, animationName: 'none', label: null }
+					: {};
 		return caseOf(caseId, { ...defaults, ...overrides[caseId] });
 	});
 }
 
-/** A healthy pair of observations, with per-case overrides. */
+/** A healthy pair of observations — BOTH contexts animate — with per-case overrides. */
 function observations(overrides = {}) {
 	return {
 		animated: {
-			mode: 'no-preference',
+			prefersReduced: false,
 			cases: allCases(overrides.animated),
 		},
 		reduced: {
-			mode: 'reduce',
-			// What the reduce context is supposed to report, with the
-			// test's own override applied last so a fixture can describe
-			// the defect it is about.
-			cases: EXPECTED_CASE_IDS.map((caseId) => {
-				const reduced = allCases(overrides.reduced).find((entry) => entry.caseId === caseId);
-				return reduced.hasStrip
-					? {
-							...reduced,
-							animationName: 'none',
-							animatedSlots: 0,
-							motionState: 'reduced',
-							...overrides.reduced?.[caseId],
-						}
-					: reduced;
-			}),
+			prefersReduced: true,
+			cases: allCases(overrides.reduced),
 		},
 	};
 }
@@ -100,32 +85,35 @@ test('a healthy pair of observations passes, with every fixture state compared',
 	assert.deepEqual(evaluateObservation(observations()), { ok: true, failures: [] });
 });
 
-test('a reduce context that still animates fails, and names the state and what it saw', () => {
+test('a reduce context that does NOT animate fails — the inverted contract', () => {
+	// This is THE regression Issue #1534 exists to prevent: the #403
+	// opt-out growing back. Under `reduce` the strip must still report
+	// the construction keyframe on every slot.
 	const verdict = evaluateObservation(
 		observations({
-			reduced: { '02-empty': { animationName: 'counterDraw', animatedSlots: 7 } },
+			reduced: {
+				'01-normal': { animationName: 'none', animatedSlots: 0 },
+				'02-empty': { animationName: 'none', animatedSlots: 0 },
+				'04-compact': { animationName: 'none', animatedSlots: 0 },
+			},
 		}),
 	);
 	assert.equal(verdict.ok, false);
 	assert.match(
-		verdict.failures[0],
-		/fixture state 02-empty: reduce context still animates 7 slot\(s\)/,
+		verdict.failures.join('\n'),
+		/fixture state 01-normal: reduce context animates with "none", expected "counterDraw"/,
 	);
 });
 
 test('a defect that only affects the SECOND state is caught, not just the first strip', () => {
-	// The regression this shape exists for: with `querySelector` the
-	// compact state was never read, so a zero-count or compact branch
-	// could lose its value or keep animating and the capture would still
-	// report success.
+	// With `querySelector` the compact state was never read, so a
+	// zero-count or compact branch could lose its value or stop
+	// animating and the capture would still report success.
 	const verdict = evaluateObservation(
-		observations({ reduced: { '04-compact': { label: '1,200 page views' } } }),
+		observations({ reduced: { '04-compact': { animationName: 'none', animatedSlots: 0 } } }),
 	);
 	assert.equal(verdict.ok, false);
-	assert.match(
-		verdict.failures.join('\n'),
-		/fixture state 04-compact: the accessible value changed/,
-	);
+	assert.match(verdict.failures.join('\n'), /fixture state 04-compact: reduce context animates/);
 });
 
 test('a no-preference context that does NOT animate fails', () => {
@@ -133,18 +121,26 @@ test('a no-preference context that does NOT animate fails', () => {
 		observations({ animated: { '01-normal': { animationName: 'none', animatedSlots: 0 } } }),
 	);
 	assert.equal(verdict.ok, false);
-	assert.match(verdict.failures[0], /no-preference context animates with "none"/);
+	assert.match(verdict.failures.join('\n'), /no-preference context animates with "none"/);
 });
 
-test('losing the value under reduced motion fails, even when nothing animates', () => {
+test('a partially-animated strip fails in either context', () => {
+	const verdict = evaluateObservation(
+		observations({ reduced: { '02-empty': { animatedSlots: 3 } } }),
+	);
+	assert.equal(verdict.ok, false);
+	assert.match(verdict.failures.join('\n'), /reduce context animates 3 of 7 slot\(s\)/);
+});
+
+test('losing the value under the preference fails, even when nothing else differs', () => {
 	const verdict = evaluateObservation(
 		observations({ reduced: { '01-normal': { label: '1,200 page views' } } }),
 	);
 	assert.equal(verdict.ok, false);
-	assert.match(verdict.failures.join('\n'), /accessible value changed with motion/);
+	assert.match(verdict.failures.join('\n'), /accessible value changed with the preference/);
 });
 
-test('dropping a digit slot under reduced motion fails', () => {
+test('dropping a digit slot under the preference fails', () => {
 	const verdict = evaluateObservation(
 		observations({ reduced: { '01-normal': { slotCount: 0, animatedSlots: 0 } } }),
 	);
@@ -162,49 +158,38 @@ test('a state that renders in one mode and not the other fails', () => {
 
 test('a fixture state that stopped rendering fails instead of silently shrinking coverage', () => {
 	const verdict = evaluateObservation({
-		animated: { mode: 'no-preference', cases: [caseOf('01-normal')] },
+		animated: { prefersReduced: false, cases: [caseOf('01-normal')] },
 		reduced: {
-			mode: 'reduce',
-			cases: [
-				caseOf('01-normal', { animationName: 'none', motionState: 'reduced', animatedSlots: 0 }),
-			],
+			prefersReduced: true,
+			cases: [caseOf('01-normal')],
 		},
 	});
 	assert.equal(verdict.ok, false);
 	assert.match(verdict.failures.join('\n'), /did not render fixture state\(s\) 02-empty/);
 });
 
-test('a banner that disagrees with the emulated preference fails', () => {
+test('an emulation that never reached the page fails', () => {
+	// If `matchMedia` reports the wrong preference in either context,
+	// the "parity" being photographed is not the parity being claimed.
 	const base = observations();
-	const verdict = evaluateObservation({
+	const wrongReduce = evaluateObservation({
 		...base,
-		reduced: { ...base.reduced, mode: 'no-preference' },
+		reduced: { ...base.reduced, prefersReduced: false },
 	});
-	assert.equal(verdict.ok, false);
-	assert.match(verdict.failures.join('\n'), /reduce context rendered mode "no-preference"/);
-});
-
-test('data-motion-state that disagrees with the preference fails', () => {
-	const verdict = evaluateObservation(
-		observations({ animated: { '01-normal': { motionState: 'reduced' } } }),
+	assert.equal(wrongReduce.ok, false);
+	assert.match(
+		wrongReduce.failures.join('\n'),
+		/reduce context reports prefers-reduced-motion: false/,
 	);
-	assert.equal(verdict.ok, false);
-	assert.match(verdict.failures.join('\n'), /data-motion-state disagrees/);
-});
-
-test('the mode wait is bounded, and says what it saw', () => {
-	// The capture used to swallow the timeout and call itself again, so
-	// a fixture that never reached the expected mode hung forever
-	// instead of reporting the cause.
-	const error = modeWaitFailure({
-		expectedMode: 'reduce',
-		observedMode: 'no-preference',
-		attempts: MODE_WAIT_ATTEMPTS,
+	const wrongNoPreference = evaluateObservation({
+		...base,
+		animated: { ...base.animated, prefersReduced: true },
 	});
-	assert.match(error.message, /no-preference/);
-	assert.match(error.message, /reduce/);
-	assert.match(error.message, new RegExp(`after ${MODE_WAIT_ATTEMPTS} wait\\(s\\)`));
-	assert.ok(MODE_WAIT_ATTEMPTS <= 5, 'the bound has to be small enough to fail a CI run');
+	assert.equal(wrongNoPreference.ok, false);
+	assert.match(
+		wrongNoPreference.failures.join('\n'),
+		/no-preference context reports prefers-reduced-motion: true/,
+	);
 });
 
 test('the screenshot budget is a stated number, not a vibe', () => {
@@ -227,10 +212,10 @@ test('the harness renders the SHIPPED story, not a copy of it', () => {
 	assert.match(main, new RegExp(`\\{ ${STORY_EXPORT} \\}`));
 	assert.match(main, /src\/styles\.css/);
 	assert.match(harnessIndexHtml(), /id="root"/);
-	assert.equal(FIXTURE_TEST_ID, 'reduced-motion-fixture');
-	assert.equal(MODE_TEST_ID, 'reduced-motion-mode');
+	assert.equal(FIXTURE_TEST_ID, 'motion-parity-fixture');
 	assert.equal(CASE_ATTRIBUTE, 'data-case');
-	assert.equal(MOTION_HOOK, '[data-motion="counter-draw"][role="img"]');
+	assert.equal(STRIP_SELECTOR, '[role="img"]');
+	assert.equal(PREFERENCE_QUERY, '(prefers-reduced-motion: reduce)');
 });
 
 test('the observation reads every state, not the first strip on the page', () => {
@@ -238,17 +223,17 @@ test('the observation reads every state, not the first strip on the page', () =>
 	// states could not fail this capture.
 	const reader = READ_FIXTURE.toString();
 	assert.match(reader, /querySelectorAll\(`\[\$\{caseAttribute\}\]`\)/);
-	assert.doesNotMatch(reader, /document\.querySelector\(hook\)/);
 	for (const field of [
 		'animationName',
 		'animatedSlots',
 		'slotCount',
-		'motionState',
 		'label',
 		'text',
+		'prefersReduced',
 	]) {
-		assert.match(reader, new RegExp(`${field}:`), `${field} must be read per state`);
+		assert.match(reader, new RegExp(`${field}:`), `${field} must be read`);
 	}
+	assert.match(reader, /matchMedia\(preferenceQuery\)/);
 });
 
 test('the shipped fixture declares exactly the states the capture asserts', () => {
@@ -262,6 +247,9 @@ test('the shipped fixture declares exactly the states the capture asserts', () =
 		);
 	}
 	assert.match(story, /data-case=\{caseId\}/, 'each case must render its identity');
+	// The fixture must not read the preference itself — there is no
+	// motion branch left to display (Issue #1534).
+	assert.doesNotMatch(story, /usePrefersReducedMotion\(|window\.matchMedia|globalThis\.matchMedia/);
 });
 
 test('the static server refuses to serve outside its root', () => {
@@ -291,37 +279,33 @@ test('the header states both modes, the machine split and the WCAG levels', () =
 				{
 					file: 'src/home/access/tiles.tsx',
 					region: 'DigitStrip',
-					hooks: [{ name: 'counter-draw' }],
-					renderTimeOptOut: true,
-					stylesheetOptOut: 'src/styles.css:360',
+					kind: 'keyframe animation',
+					declarationLines: [277],
 				},
 			],
-			stylesheet: {
-				floor: {
-					missing: [],
-					declarations: ['animation-duration', 'transition-duration', 'scroll-behavior'],
-				},
-			},
+			stylesheet: { file: 'src/styles.css', reducedMotionMentions: [] },
 		},
 		panelWidth: 795,
 	});
-	assert.match(header.svg, /prefers-reduced-motion: on \/ off/);
+	assert.match(header.svg, /prefers-reduced-motion parity/);
 	for (const caseId of EXPECTED_CASE_IDS) {
 		assert.ok(header.svg.includes(caseId), `${caseId} must be named in the header`);
 	}
+	// BOTH panels must report the construction animation — the header
+	// is where a reviewer sees the inverted contract at a glance.
 	assert.match(header.svg, /01-normal=counterDraw 7\/7 slots/);
-	assert.match(header.svg, /01-normal=none 0\/7 slots/);
+	assert.equal(header.svg.match(/01-normal=counterDraw 7\/7 slots/g)?.length, 2);
 	assert.match(header.svg, /03-failure=no strip/);
 	assert.match(
 		header.svg,
-		/4 fixture state\(s\) compared per mode; identical label, slot count and text in both modes: yes/,
+		/4 fixture state\(s\) compared per mode; identical animation, label, slot count and text in both modes: yes/,
 	);
-	assert.match(header.svg, /tiles\.tsx#DigitStrip hook=counter-draw/);
+	assert.match(header.svg, /tiles\.tsx#DigitStrip keyframe animation/);
 	assert.match(header.svg, /machine-checked: gate 0 violation\(s\)/);
 	assert.match(header.svg, /not machine-checked: reading comfort/);
 	assert.match(header.svg, /2\.3\.3 Animation from Interactions AAA/);
 	// The header must be tall enough for its own last row.
-	assert.ok(header.height > 34 + 34 + 7 * 22, `header height ${header.height} is too short`);
+	assert.ok(header.height > 34 + 34 + 8 * 22, `header height ${header.height} is too short`);
 });
 
 test('composeArtefact stacks the header ABOVE the panels instead of over them', async () => {
@@ -344,7 +328,7 @@ test('composeArtefact stacks the header ABOVE the panels instead of over them', 
 		gate: {
 			violations: [],
 			surfaces: [],
-			stylesheet: { floor: { missing: [], declarations: [] } },
+			stylesheet: { file: 'src/styles.css', reducedMotionMentions: [] },
 		},
 		panelWidth: 795,
 	});

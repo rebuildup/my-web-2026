@@ -6,10 +6,6 @@ import { Grid, GridItem } from '../../editorial/primitives/layout/Grid.tsx';
 import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/media/materialSymbolPaths.ts';
 import { noteSansMd } from '../../editorial/primitives/type/shared-styles.ts';
-import {
-	CURRENT_LOCATION_CHANGE_MOTION,
-	usePrefersReducedMotion,
-} from '../../editorial/reduced-motion.ts';
 import { daysBetween, formatCount, formatDuration, formatRelativeDay } from './data/derive.ts';
 import {
 	RECENT_UPDATE_WINDOW_DAYS,
@@ -59,8 +55,9 @@ import { useChangedProjectIds } from './useChangedProjects.ts';
  * Motion
  * ------
  * One surface: a row that CHANGED since this browser last rendered the
- * section gets a marker, and — unless the visitor asked for reduced motion —
- * that marker fades up once (200ms, `current-location-change`). The set of
+ * section gets a marker, and that marker fades up once (200ms,
+ * `current-location-change`) — unconditionally, since Issue #1534
+ * removed the reduced-motion opt-out. The set of
  * changed ids comes from `useChangedProjectIds`, which compares committed
  * facts and never derived values, so a day passing animates nothing. On a
  * first visit there is nothing to compare and nothing moves.
@@ -345,16 +342,13 @@ function metaRows(project: CurrentProjectRecord, today: string): MetaRow[] {
 /**
  * The change marker.
  *
- * `data-motion` names the hook the stylesheet's reduced-motion block
- * targets, and the `reducedMotion` branch means the reduced document emits
- * no animation at all — the marker is still there, because the marker is
- * information and the fade is decoration.
+ * The marker is information — "this row changed since you last looked"
+ * — and its one-time fade is decoration that plays unconditionally
+ * (Issue #1534).
  */
-function ChangeMarker({ reducedMotion }: { reducedMotion: boolean }) {
+function ChangeMarker() {
 	return (
 		<span
-			data-motion={CURRENT_LOCATION_CHANGE_MOTION}
-			data-motion-state={reducedMotion ? 'reduced' : 'animated'}
 			data-testid="home-current-project-changed"
 			className={css({
 				fontFamily: 'sans',
@@ -371,14 +365,10 @@ function ChangeMarker({ reducedMotion }: { reducedMotion: boolean }) {
 				borderRadius: 'full',
 				backgroundColor: 'bg.surface',
 				color: 'text.accent',
-				...(reducedMotion
-					? {}
-					: {
-							animationName: 'currentLocationChange',
-							animationDuration: '200ms',
-							animationTimingFunction: 'ease-out',
-							animationFillMode: 'both',
-						}),
+				animationName: 'currentLocationChange',
+				animationDuration: '200ms',
+				animationTimingFunction: 'ease-out',
+				animationFillMode: 'both',
 			})}
 		>
 			前回の表示から更新
@@ -390,14 +380,13 @@ interface ProjectRowProps {
 	readonly project: CurrentProjectRecord;
 	readonly today: string;
 	readonly changed: boolean;
-	readonly reducedMotion: boolean;
 	/** `true` when the list is grouped, so the level is already in the heading. */
 	readonly grouped: boolean;
 	/** Position in the ordered published list (1-based) — the row's index number. */
 	readonly index: number;
 }
 
-function ProjectRow({ project, today, changed, reducedMotion, grouped, index }: ProjectRowProps) {
+function ProjectRow({ project, today, changed, grouped, index }: ProjectRowProps) {
 	const Heading = grouped ? 'h4' : 'h3';
 	const rows = metaRows(project, today);
 	const level = project.weight?.level;
@@ -424,7 +413,7 @@ function ProjectRow({ project, today, changed, reducedMotion, grouped, index }: 
 								{WEIGHT_LEVEL_LABELS[level.value]}
 							</span>
 						) : null}
-						{changed ? <ChangeMarker reducedMotion={reducedMotion} /> : null}
+						{changed ? <ChangeMarker /> : null}
 					</div>
 					<p lang="ja" className={statusClassName}>
 						{project.statusJa}
@@ -521,7 +510,6 @@ export function CurrentProjects({
 	const published = selectPublishedProjects(projects, today);
 	const visible = limit === undefined ? published : published.slice(0, limit);
 	const groups = groupByWeight(visible);
-	const reducedMotion = usePrefersReducedMotion();
 	const changedIds = useChangedProjectIds(published);
 	const _recent = recentlyUpdatedCount(published, today);
 	const summary = currentProjectsSummary(projects, today);
@@ -562,7 +550,6 @@ export function CurrentProjects({
 									project={project}
 									today={today}
 									changed={changedIds.has(project.id)}
-									reducedMotion={reducedMotion}
 									grouped
 									index={orderIndex.get(project.id) ?? 1}
 								/>
@@ -579,7 +566,6 @@ export function CurrentProjects({
 						project={project}
 						today={today}
 						changed={changedIds.has(project.id)}
-						reducedMotion={reducedMotion}
 						grouped={false}
 						index={orderIndex.get(project.id) ?? 1}
 					/>

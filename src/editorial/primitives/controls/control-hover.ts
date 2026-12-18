@@ -12,10 +12,6 @@ import { type PointerEvent, useRef } from 'react';
  * back to its origin and the glyphs drop, jump above and drop back
  * in, again on the entry-point wave.
  *
- * Under `prefers-reduced-motion` the handlers return before touching
- * animejs and the stylesheet keeps the plain hover fill, so the
- * resting document is also the reduced document.
- *
  * The DOM contract is three data attributes inside the control root:
  *   [data-btn-fill]  — the sweep layer (positioned by the handler)
  *   [data-btn-char]  — one wave unit per element (glyph or digit)
@@ -107,15 +103,12 @@ export interface ControlHoverMotion {
  * discovers its `[data-btn-*]` layers by query, so any control that
  * renders the contract gets the full interaction for free.
  *
- * `reducedMotion` is passed IN, not read here: the caller must read
- * `usePrefersReducedMotion()` itself so the reduced-motion contract
- * (`script/checkReducedMotion.mjs`) sees the preference check in the
- * same component that emits the animation declaration.
+ * Motion is unconditional (Issue #1534, owner policy change that
+ * supersedes the #403 opt-out): the choreography runs for every
+ * visitor, including environments that report
+ * `prefers-reduced-motion: reduce`.
  */
-export function useControlHoverMotion(
-	reducedMotion: boolean,
-	options?: ControlHoverMotionOptions,
-): ControlHoverMotion {
+export function useControlHoverMotion(options?: ControlHoverMotionOptions): ControlHoverMotion {
 	const iconPopScale = options?.iconPopScale ?? 1;
 	const travel = (root: HTMLElement) => {
 		if (options?.frameTravel) return root.offsetHeight;
@@ -129,7 +122,7 @@ export function useControlHoverMotion(
 	const handlePointerEnter = (event: PointerEvent<HTMLElement>) => {
 		const seq = ++motionSeq.current;
 		const root = rootElement.current;
-		if (reducedMotion || !root) return;
+		if (!root) return;
 
 		// Fill sweep: a circle sized to the control's diagonal, centred
 		// on the pointer's entry point, scales up from zero — a true
@@ -225,7 +218,7 @@ export function useControlHoverMotion(
 	const handlePointerLeave = (event: PointerEvent<HTMLElement>) => {
 		const seq = ++motionSeq.current;
 		const root = rootElement.current;
-		if (reducedMotion || !root) return;
+		if (!root) return;
 
 		// The fill collapses back toward the point it grew from.
 		const fill = root.querySelector<HTMLElement>('[data-btn-fill]');

@@ -9,7 +9,6 @@ import {
 	vStackGap4,
 	vStackGap6,
 } from '../../editorial/primitives/type/shared-styles.ts';
-import { MELTING_FACE_MOTION, usePrefersReducedMotion } from '../../editorial/reduced-motion.ts';
 import type {
 	MeltingFaceChainStep,
 	MeltingFaceCopy,
@@ -230,32 +229,20 @@ const explanationStanceClassName = css(noteSansXsBody);
  *
  * `alt` is the accessible name — the mark is `role="img"` so the
  * placeholder drawing is announced as ONE image with a description,
- * not as anonymous shapes. `reducedMotion` is the fixture override the
- * contract publishes (`REDUCED_MOTION_PROP`): production callers pass
- * nothing and the live `prefers-reduced-motion` query decides; a
- * story or test may pin either answer.
+ * not as anonymous shapes.
  *
- * The only motion is the slow drip bob on the two drips — decoration.
- * Under reduced motion NO `animation-name` is emitted at all: the
- * resting frame IS the reduced frame, and the same head, eyes and
- * mouth carry the same meaning.
+ * The only motion is the slow drip bob on the two drips — decoration
+ * that plays unconditionally (Issue #1534): `prefers-reduced-motion:
+ * reduce` does not stop it, and the same head, eyes and mouth carry
+ * the same meaning either way.
  */
 export function MeltingFaceMark({
 	icon,
-	reducedMotion,
 }: {
 	icon: MeltingFaceIcon;
-	reducedMotion?: boolean;
 }) {
-	const prefersReduced = usePrefersReducedMotion();
-	const reduced = reducedMotion ?? prefersReduced;
 	return (
-		<span
-			className={markFrameClassName}
-			data-motion={MELTING_FACE_MOTION}
-			data-motion-state={reduced ? 'reduced' : 'animated'}
-			data-melting-face-mark
-		>
+		<span className={markFrameClassName} data-melting-face-mark>
 			<svg
 				className={markArtClassName}
 				viewBox="0 0 64 64"
@@ -272,14 +259,10 @@ export function MeltingFaceMark({
 				<g
 					data-motion-part="drip"
 					className={css({
-						...(reduced
-							? {}
-							: {
-									animationName: 'meltingFaceDrip',
-									animationDuration: '3.6s',
-									animationTimingFunction: 'ease-in-out',
-									animationIterationCount: 'infinite',
-								}),
+						animationName: 'meltingFaceDrip',
+						animationDuration: '3.6s',
+						animationTimingFunction: 'ease-in-out',
+						animationIterationCount: 'infinite',
 					})}
 				>
 					<rect x="17" y="42" width="9" height="13" rx="4.5" />
@@ -364,7 +347,6 @@ export function MeltingFaceMotif({
 	explanations,
 	heading,
 	lead,
-	reducedMotion,
 }: {
 	chain: readonly MeltingFaceChainStep[];
 	copy: MeltingFaceCopy;
@@ -372,7 +354,6 @@ export function MeltingFaceMotif({
 	explanations: readonly MeltingFaceExplanation[];
 	heading: string;
 	lead: string;
-	reducedMotion?: boolean;
 }) {
 	return (
 		<section className={motifClassName} aria-label={heading} data-melting-face-motif>
@@ -396,7 +377,7 @@ export function MeltingFaceMotif({
 			</ol>
 			<div className={bodyClassName}>
 				<div className={markCardClassName} data-melting-face-icon-role>
-					<MeltingFaceMark icon={icon} reducedMotion={reducedMotion} />
+					<MeltingFaceMark icon={icon} />
 					<p className={markCaptionClassName}>{icon.label}</p>
 					<p className={markCaptionClassName}>{icon.assetNote}</p>
 				</div>

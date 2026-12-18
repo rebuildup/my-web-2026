@@ -285,8 +285,7 @@ export const ENGAGEMENT_VARIANTS: readonly EngagementVariant[] = [
 		facts: [
 			'同時に 1 作品だけを表示し、残りは操作で辿る',
 			'前後ボタン 2 本と ArrowLeft / ArrowRight キーで操作できる',
-			'作品の切り替えに 1 種類の step transition を持つ',
-			'reduced motion では transition を emit せず即時に切り替わる',
+			'作品の切り替えに 1 種類の step transition を持ち、reduced motion でも同じ transition が再生される',
 		],
 	},
 ];

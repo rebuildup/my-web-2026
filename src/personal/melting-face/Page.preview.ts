@@ -228,7 +228,7 @@ export const MELTING_FACE_SECTIONS: readonly MeltingFaceSection[] = [
 			'元画像は未確認（Miro board にアクセスできない）。placeholder で表示し、本番アセットは採用しない。',
 			'mark は role="img" と alt テキストを持ち、絵文字と文言だけの fallback 表示も別 story で実レンダリングする。',
 			`fallback の文字列表記: ${MELTING_FACE_ICON.fallbackText}`,
-			'装飾の drip 動画は prefers-reduced-motion: reduce で止まる。止まっても resting markup が同じ情報を運ぶ。',
+			'drip 動画は prefers-reduced-motion: reduce でも再生される（Issue #1534 の方針）。止まっても resting markup が同じ情報を運ぶ。',
 			'light / dark は prefers-color-scheme に追従する。色は editorial の semantic token のみを使う。',
 		],
 	},

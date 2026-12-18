@@ -48,14 +48,14 @@ export default defineConfig({
 			},
 			semanticTokens,
 			// SVG counter construction and ink-sweep keyframes. The
-			// component emits these only when the shared reduced-motion
-			// preference allows movement; styles.css supplies the backstop.
+			// component emits these unconditionally (Issue #1534: no
+			// prefers-reduced-motion opt-out anywhere on the site).
 			keyframes: {
 				// Home bottom-up rebuild (Issue #1474): the hero's
 				// settle/letter/detail beats, the cover waterfall drift,
 				// and the work frame's colour sweep. All are one-shot or
 				// transform/opacity-only decoration; the resting document
-				// carries the same information when motion is reduced.
+				// carries the same information.
 				heroSettle: {
 					'0%': { opacity: '0', scale: '0.86', rotate: '-6deg' },
 					'58%': { opacity: '1', scale: '1.035 0.98', rotate: '1deg' },
@@ -161,9 +161,8 @@ export default defineConfig({
 				// (composer.stories.tsx#AllReachable / #Degraded).
 				// `adPulse` is the slow attention breath on in-creative
 				// chrome (play button, TRY IT badge) — scale only, for
-				// the same reason. All of them opt out at render time
-				// through `usePrefersReducedMotion` and at the
-				// stylesheet layer through their `data-motion` hooks.
+				// the same reason. All of them play unconditionally
+				// (Issue #1534: no reduced-motion opt-out).
 				adReveal: {
 					'0%': { transform: 'translateY(14px)' },
 					'100%': { transform: 'translateY(0)' },
@@ -179,8 +178,7 @@ export default defineConfig({
 				// a store card pops. No variant animates opacity — a
 				// translucent entrance blends every descendant toward the
 				// page background and the axe color-contrast scan reads
-				// it as a violation. The `ad-reveal` data-motion hook
-				// covers all of them — the variant changes HOW the unit
+				// it as a violation. The variant changes HOW the unit
 				// arrives, never WHAT it says.
 				adDrop: {
 					'0%': { transform: 'translateY(-18px)' },
@@ -211,10 +209,8 @@ export default defineConfig({
 				// (`src/personal/melting-face/Page.tsx`). A slow
 				// two-pixel sink on the drip shapes only: the head,
 				// eyes and mouth never move, so the resting frame
-				// carries the whole meaning. Opt-out at render time
-				// through `usePrefersReducedMotion` and at the
-				// stylesheet layer through the `melting-face`
-				// data-motion hook.
+				// carries the whole meaning. Plays unconditionally
+				// (Issue #1534).
 				meltingFaceDrip: {
 					'0%, 100%': { transform: 'translateY(0)' },
 					'50%': { transform: 'translateY(2.5px)' },
@@ -224,10 +220,8 @@ export default defineConfig({
 				// transform-only arrival for the swapped-in work panel:
 				// no opacity (the axe contrast scan reads a translucent
 				// entrance as a violation) and no layout property, so
-				// the step can never move the deck's height. Opt-out at
-				// render time through `usePrefersReducedMotion` and at
-				// the stylesheet layer through the `engagement-step`
-				// data-motion hook.
+				// the step can never move the deck's height. Plays
+				// unconditionally (Issue #1534).
 				engagementStep: {
 					'0%': { transform: 'translateY(8px)' },
 					'100%': { transform: 'translateY(0)' },

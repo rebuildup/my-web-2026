@@ -32,11 +32,11 @@
  *                   the report records the computed page background
  *                   and fails if it did not move off the light value.
  *   - reduced pass — the `Default` story under
- *                   `reducedMotion: 'reduce'`; the report fails unless
- *                   `data-motion-state` reads `reduced` AND the drip
- *                   group's computed `animation-name` is `none`, while
- *                   the copy still renders (the resting markup carries
- *                   the same information).
+ *                   `reducedMotion: 'reduce'`; since Issue #1534
+ *                   there is no reduced-motion opt-out, so the drip
+ *                   group's computed `animation-name` must still be
+ *                   `meltingFaceDrip` — the same animation the light
+ *                   pass reports — while the copy still renders.
  *   - fallback pass — the `Fallback` story; the report fails if the
  *                   SVG mark is present or the fallback text / alt
  *                   description is missing.
@@ -409,11 +409,6 @@ export function verifyRenderedPreview(observation, variant = 'preview', data = P
 					`the mark's aria-label is "${collapseText(mark.ariaLabel)}", expected "${collapseText(data.icon.alt)}"`,
 				);
 			}
-			if (!['animated', 'reduced'].includes(mark.motionState)) {
-				failures.push(
-					`the mark's data-motion-state is "${mark.motionState}", expected animated|reduced`,
-				);
-			}
 		}
 		if (!collapseText(observation.iconRoleText ?? '').includes(collapseText(data.icon.assetNote))) {
 			failures.push('the icon asset status note is missing from the preview');
@@ -469,12 +464,10 @@ export function verifyRenderedPreview(observation, variant = 'preview', data = P
 /**
  * Verify the reduced-motion render (pure).
  *
- * Under `prefers-reduced-motion: reduce` the mark must report
- * `data-motion-state="reduced"` and the drip group's computed
- * `animation-name` must be `none` — the component emits no
- * `animation-name` at all, so this is the resting frame, not a
- * neutralised animation. The copy must still be there: motion off
- * changes how the page moves, never what it says.
+ * Under `prefers-reduced-motion: reduce` the drip group must STILL
+ * report its `meltingFaceDrip` animation — Issue #1534 removed the
+ * opt-out, so the preference changes nothing. The copy must be
+ * there too: the preference must not change what the page says.
  */
 export function verifyReducedMotionRender(observation, data = PREVIEW_DATA) {
 	const failures = [];
@@ -482,20 +475,15 @@ export function verifyReducedMotionRender(observation, data = PREVIEW_DATA) {
 	if (!mark) {
 		failures.push('no [data-melting-face-mark] was rendered under reduced motion');
 	} else {
-		if (mark.motionState !== 'reduced') {
-			failures.push(`the mark's data-motion-state is "${mark.motionState}", expected "reduced"`);
-		}
-		if (collapseText(mark.dripAnimationName) !== 'none') {
+		if (collapseText(mark.dripAnimationName) !== 'meltingFaceDrip') {
 			failures.push(
-				`the drip group's computed animation-name is "${mark.dripAnimationName}", expected "none"`,
+				`the drip group's computed animation-name is "${mark.dripAnimationName}", expected "meltingFaceDrip" — the reduce preference must not stop the drip (Issue #1534)`,
 			);
 		}
 	}
 	const renderedCopies = collapseText(observation.copyRolesText ?? '');
 	if (!renderedCopies.includes(collapseText(data.copy.short))) {
-		failures.push(
-			'the short copy is missing under reduced motion — the resting frame lost information',
-		);
+		failures.push('the short copy is missing under reduced motion — the render lost information');
 	}
 	return { ok: failures.length === 0, failures };
 }
@@ -507,7 +495,6 @@ export const READ_DOCUMENT = () => {
 		const svg = element.querySelector('svg[role="img"]');
 		const drip = element.querySelector('[data-motion-part="drip"]');
 		return {
-			motionState: element.getAttribute('data-motion-state'),
 			ariaLabel: svg?.getAttribute('aria-label') ?? '',
 			dripAnimationName: drip ? getComputedStyle(drip).animationName : '',
 		};
@@ -704,7 +691,8 @@ async function main() {
 
 				// The reduced-motion pass: same story, OS reduce. The
 				// content verdict still applies, plus the motion
-				// verdict: no animation-name and state "reduced".
+				// verdict: since Issue #1534 the drip must keep its
+				// animation-name — parity, not opt-out.
 				passes.reduced = await runPass({
 					browser,
 					baseUrl: server.baseUrl,
@@ -719,7 +707,7 @@ async function main() {
 				const reducedVerdict = verifyReducedMotionRender(passes.reduced.observation);
 				if (!reducedVerdict.ok) {
 					throw new Error(
-						`the reduced-motion render still animates or lost information:\n  - ${reducedVerdict.failures.join('\n  - ')}`,
+						`the reduced-motion render lost parity:\n  - ${reducedVerdict.failures.join('\n  - ')}`,
 					);
 				}
 				passes.reduced.verdict = { ok: true, failures: [] };

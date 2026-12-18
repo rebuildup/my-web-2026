@@ -1,43 +1,50 @@
 #!/usr/bin/env node
 
 /**
- * capture-a11y-reduced-motion — capture the Issue #403 verification
- * screen into `docs/verification/a11y/reduced-motion-on-off.webp`.
+ * capture-a11y-reduced-motion — capture the Issue #1534 verification
+ * screen into `docs/verification/a11y/motion-parity.webp`.
  *
  * What this captures
  * ------------------
- * The shipped fixture (`src/home/access/reduced-motion.stories.tsx`,
- * the `home/ReducedMotion` story) rendered TWICE in one Chromium: once
+ * The shipped fixture (`src/home/access/motion-parity.stories.tsx`,
+ * the `home/MotionParity` story) rendered TWICE in one Chromium: once
  * in a `reducedMotion: 'no-preference'` context and once in a
  * `reducedMotion: 'reduce'` context. Same story id, same document,
- * only the OS preference differs — so any visible difference between
- * the two panels is the preference, not the fixture.
+ * only the OS preference differs — so any difference between the two
+ * panels is the preference, not the fixture.
+ *
+ * The contract INVERTED with Issue #1534: the #403 opt-out is gone,
+ * so `prefers-reduced-motion: reduce` must change NOTHING. Both
+ * contexts must animate every digit construction the fixture renders,
+ * with identical accessible names and identical text. The script
+ * proves the emulation actually reached the page by evaluating
+ * `matchMedia('(prefers-reduced-motion: reduce)')` inside each
+ * context — a capture that cannot tell the two emulations apart
+ * would "verify" parity it never created.
  *
  * It is also an ASSERTION, not only a screenshot. In both contexts the
- * script reads, from the live DOM, EVERY fixture state the ticket
- * lists — normal, empty, failure, compact — and for each one:
+ * script reads, from the live DOM, EVERY fixture state — normal,
+ * empty, failure, compact — and for each one:
  *
  *   - the animation names applied to SVG paths in its digit slots and
  *     how many slots still animate,
- *   - the digit strip's `data-motion-state`,
  *   - the strip's accessible name (`aria-label`), and
  *   - the case's rendered text.
  *
  * Reading only the first strip would let a defect in one state pass:
- * a zero-count branch that kept animating, or a compact branch that
- * dropped a slot, would never be looked at. The states are identified
- * by the `data-case` the fixture renders, and the expected set is
- * asserted, so a fixture that quietly stopped rendering one state
- * fails instead of "verifying" two of four.
+ * a zero-count branch that stopped animating, or a compact branch
+ * that dropped a slot, would never be looked at. The states are
+ * identified by the `data-case` the fixture renders, and the expected
+ * set is asserted, so a fixture that quietly stopped rendering one
+ * state fails instead of "verifying" two of four.
  *
- * The capture fails (exit 1) unless: every state is present in both
- * contexts, the no-preference context animates every strip it renders
- * with the `counterDraw` keyframe, the reduce context animates none of them,
- * both banners report the mode they were launched with, and PER STATE
- * the accessible label, the slot count and the rendered text are
- * identical. That last pair is the Issue's completion condition as an
- * executable statement: turning motion off must remove movement and
- * nothing else.
+ * The capture fails (exit 1) unless: the media query reports the
+ * emulated preference in each context, every state is present in both
+ * contexts, BOTH contexts animate every strip with the `counterDraw`
+ * keyframe, and PER STATE the accessible label, the slot count and
+ * the rendered text are identical. That last pair is the Issue's
+ * completion condition as an executable statement: the preference
+ * must not remove movement OR anything else.
  *
  * The artefact also carries the machine gate's own verdict, so the
  * image is not a pretty screenshot with the evidence living somewhere
@@ -67,18 +74,18 @@
  *
  * WebP, not PNG
  * -------------
- * Chromium only writes PNG and Issue #403 names a `.png` path, but a
- * verification artefact does not justify a permanently large binary in
- * the tree. The capture is taken into `.tmp/`, encoded with the
- * existing `sharp` devDependency at width <= 1600 / quality 80, and the
- * committed file is the `.webp` sibling. The script REFUSES any
- * non-`.webp` output path and deletes the intermediate PNGs.
+ * Chromium only writes PNG and a verification artefact does not
+ * justify a permanently large binary in the tree. The capture is
+ * taken into `.tmp/`, encoded with the existing `sharp`
+ * devDependency at width <= 1600 / quality 80, and the committed
+ * file is the `.webp` sibling. The script REFUSES any non-`.webp`
+ * output path and deletes the intermediate PNGs.
  *
  * Usage:
  *   node scripts/capture-a11y-reduced/motion.mjs [options]
  *
  *   --screenshot=<path>  committed artefact destination
- *                         (default docs/verification/a11y/reduced-motion-on-off.webp)
+ *                         (default docs/verification/a11y/motion-parity.webp)
  *   --png-dir=<path>     temporary PNG directory (default .tmp/a11y-reduced-motion)
  *   --json-out=<path>    report destination (default .tmp/a11y-reduced-motion/report.json)
  *   --width=<n>          viewport width (default 900)
@@ -96,14 +103,13 @@ import { WCAG_MAPPING, collectEvidence } from '../check-reduced/motion.mjs';
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** The shipped story the capture renders, in both preference contexts. */
-export const STORY_MODULE = 'src/home/access/reduced-motion.stories.tsx';
+export const STORY_MODULE = 'src/home/access/motion-parity.stories.tsx';
 export const STORY_EXPORT = 'Fixture';
 
 /** Readiness markers the capture waits for before reading anything. */
-export const FIXTURE_TEST_ID = 'reduced-motion-fixture';
-export const MODE_TEST_ID = 'reduced-motion-mode';
+export const FIXTURE_TEST_ID = 'motion-parity-fixture';
 export const CASE_ATTRIBUTE = 'data-case';
-export const MOTION_HOOK = '[data-motion="counter-draw"][role="img"]';
+export const STRIP_SELECTOR = '[role="img"]';
 
 /**
  * The fixture states this Issue names, in render order. The capture
@@ -113,14 +119,8 @@ export const MOTION_HOOK = '[data-motion="counter-draw"][role="img"]';
  */
 export const EXPECTED_CASE_IDS = ['01-normal', '02-empty', '03-failure', '04-compact'];
 
-/**
- * How long to wait for the fixture's mode banner to settle, and how
- * many times to look. An unbounded retry turns a broken media query
- * (or a broken hydration) into a capture that hangs forever instead of
- * one that reports the cause.
- */
-export const MODE_WAIT_ATTEMPTS = 3;
-export const MODE_WAIT_TIMEOUT_MS = 10_000;
+/** The media query the capture evaluates to prove the emulation landed. */
+export const PREFERENCE_QUERY = '(prefers-reduced-motion: reduce)';
 
 /** The construction keyframe the browser must report on SVG paths. */
 export const EXPECTED_ANIMATION_NAME = 'counterDraw';
@@ -167,16 +167,6 @@ export function escapeXml(value) {
 }
 
 /**
- * The failure a settled-but-wrong mode banner produces (pure, so the
- * retry bound is assertable without a browser).
- */
-export function modeWaitFailure({ expectedMode, observedMode, attempts }) {
-	return new Error(
-		`the fixture reported prefers-reduced-motion: ${observedMode ?? 'no mode at all'} after ${attempts} wait(s), but the context was launched with ${expectedMode}. Either the emulated preference is not reaching the page or the fixture never hydrated. Waiting again would hang the capture instead of reporting the cause.`,
-	);
-}
-
-/**
  * Decide whether a browser observation proves the contract (pure).
  *
  * Kept pure and exported so the assertion is unit-testable without a
@@ -189,11 +179,15 @@ export function modeWaitFailure({ expectedMode, observedMode, attempts }) {
 export function evaluateObservation(observation) {
 	const failures = [];
 	const { animated, reduced } = observation;
-	if (animated.mode !== 'no-preference') {
-		failures.push(`no-preference context rendered mode "${animated.mode}"`);
+	if (animated.prefersReduced !== false) {
+		failures.push(
+			`no-preference context reports prefers-reduced-motion: ${animated.prefersReduced}; the emulation did not reach the page`,
+		);
 	}
-	if (reduced.mode !== 'reduce') {
-		failures.push(`reduce context rendered mode "${reduced.mode}"`);
+	if (reduced.prefersReduced !== true) {
+		failures.push(
+			`reduce context reports prefers-reduced-motion: ${reduced.prefersReduced}; the emulation did not reach the page`,
+		);
 	}
 
 	const animatedCases = animated.cases ?? [];
@@ -230,49 +224,41 @@ export function evaluateObservation(observation) {
 			// The failure state has nothing to animate; what matters is
 			// that both modes render the same text.
 			if (entry.text !== other.text) {
-				failures.push(`${where} rendered different text with motion off`);
+				failures.push(`${where} rendered different text across the preference contexts`);
 			}
 			continue;
 		}
-		if (entry.animationName !== EXPECTED_ANIMATION_NAME) {
-			failures.push(
-				`${where}: no-preference context animates with "${entry.animationName}", expected "${EXPECTED_ANIMATION_NAME}"`,
-			);
-		}
-		if (other.animationName !== 'none' || other.animatedSlots !== 0) {
-			// What a browser can measure here is the RENDERED result:
-			// nothing moves under `reduce`. That is deliberately not
-			// phrased as "the component emitted no declaration",
-			// because `src/styles.css:271` also forces
-			// `animation: none !important` on this hook and would
-			// mask a missing render-time opt-out. The render-time
-			// branch itself is proven in `src/home/access/tiles.test.tsx`.
-			failures.push(
-				`${where}: reduce context still animates ${other.animatedSlots} slot(s) with "${other.animationName}"; no digit slot may move under the reduce preference (the render-time opt-out is asserted separately in src/home/access/tiles.test.tsx)`,
-			);
-		}
-		if (entry.motionState !== 'animated' || other.motionState !== 'reduced') {
-			failures.push(
-				`${where}: data-motion-state disagrees with the preference (animated=${entry.motionState}, reduced=${other.motionState})`,
-			);
+		// Issue #1534: BOTH contexts must animate. The reduce side is
+		// asserted with the same strictness as the no-preference side —
+		// a strip that stopped moving under `reduce` is the defect this
+		// capture exists to catch.
+		for (const [sideName, side] of [
+			['no-preference', entry],
+			['reduce', other],
+		]) {
+			if (side.animationName !== EXPECTED_ANIMATION_NAME) {
+				failures.push(
+					`${where}: ${sideName} context animates with "${side.animationName}", expected "${EXPECTED_ANIMATION_NAME}" — the reduce preference must not stop the construction`,
+				);
+			}
+			if (side.animatedSlots !== side.slotCount || side.slotCount === 0) {
+				failures.push(
+					`${where}: ${sideName} context animates ${side.animatedSlots} of ${side.slotCount} slot(s)`,
+				);
+			}
 		}
 		if (entry.label !== other.label) {
 			failures.push(
-				`${where}: the accessible value changed with motion: "${entry.label}" vs "${other.label}"`,
+				`${where}: the accessible value changed with the preference: "${entry.label}" vs "${other.label}"`,
 			);
 		}
-		if (entry.slotCount !== other.slotCount || entry.slotCount === 0) {
+		if (entry.slotCount !== other.slotCount) {
 			failures.push(
-				`${where}: digit slots differ between modes (${entry.slotCount} vs ${other.slotCount})`,
+				`${where}: digit slots differ between contexts (${entry.slotCount} vs ${other.slotCount})`,
 			);
 		}
 		if (entry.text !== other.text) {
-			failures.push(`${where}: the rendered text changed with motion`);
-		}
-		if (entry.animatedSlots !== entry.slotCount) {
-			failures.push(
-				`${where}: only ${entry.animatedSlots} of ${entry.slotCount} slots animate in the no-preference context`,
-			);
+			failures.push(`${where}: the rendered text changed with the preference`);
 		}
 	}
 	return { ok: failures.length === 0, failures };
@@ -285,7 +271,7 @@ export function harnessIndexHtml() {
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title>reduced-motion fixture (#403)</title>
+		<title>motion parity fixture (#1534)</title>
 	</head>
 	<body style="margin:0;background:#ffffff">
 		<div id="root"></div>
@@ -406,7 +392,7 @@ export function serveDirectory(root) {
  * under and that the assertions passed, without opening the JSON report.
  */
 export function headerSvg({ animated, reduced, gate, panelWidth, width = SCREENSHOT_MAX_WIDTH }) {
-	const title = 'prefers-reduced-motion: on / off — Issue #403';
+	const title = 'prefers-reduced-motion parity — animations play in both modes (Issue #1534)';
 	const surface = gate.surfaces[0];
 	/** One compact clause per fixture state, so the header says what was compared. */
 	const describe = (side) =>
@@ -423,15 +409,18 @@ export function headerSvg({ animated, reduced, gate, panelWidth, width = SCREENS
 			entry.hasStrip === other.hasStrip &&
 			entry.label === other.label &&
 			entry.slotCount === other.slotCount &&
-			entry.text === other.text
+			entry.text === other.text &&
+			entry.animationName === other.animationName &&
+			entry.animatedSlots === other.animatedSlots
 		);
 	});
 	const rows = [
-		`left  ${animated.mode}: ${describe(animated)}`,
-		`right ${reduced.mode}: ${describe(reduced)}`,
-		`machine-checked: ${(animated.cases ?? []).length} fixture state(s) compared per mode; identical label, slot count and text in both modes: ${parity ? 'yes' : 'NO'}`,
-		`machine-checked: gate ${gate.violations.length} violation(s) · floor ${gate.stylesheet.floor.missing.length === 0 ? 'present' : 'MISSING'} (${gate.stylesheet.floor.declarations.filter((name) => ['animation-duration', 'transition-duration', 'scroll-behavior'].includes(name)).join(', ')}) · ${gate.violations.length === 0 ? 'no autoplaying media' : 'see report'}`,
-		`machine-checked: ${surface ? `${surface.file}#${surface.region} hook=${surface.hooks[0]?.name ?? 'none'}, render-time opt-out=${surface.renderTimeOptOut ? 'yes' : 'no'}, stylesheet opt-out=${surface.stylesheetOptOut}` : 'no motion surface found'}`,
+		`left  ${animated.prefersReduced ? 'reduce' : 'no-preference'}: ${describe(animated)}`,
+		`right ${reduced.prefersReduced ? 'reduce' : 'no-preference'}: ${describe(reduced)}`,
+		'machine-checked: emulated preference reached the page (matchMedia) in both contexts',
+		`machine-checked: ${(animated.cases ?? []).length} fixture state(s) compared per mode; identical animation, label, slot count and text in both modes: ${parity ? 'yes' : 'NO'}`,
+		`machine-checked: gate ${gate.violations.length} violation(s) · stylesheet prefers-reduced-motion mentions: ${gate.stylesheet.reducedMotionMentions.length} · ${gate.violations.length === 0 ? 'no autoplaying media' : 'see report'}`,
+		`machine-checked: ${surface ? `${surface.file}#${surface.region} ${surface.kind}` : 'no motion surface found'}`,
 		'not machine-checked: reading comfort, focus order, contrast, screen-reader pass (human evaluation)',
 		`WCAG 2.2: ${WCAG_MAPPING.map((entry) => `${entry.sc} ${entry.level}`).join(' · ')}`,
 	];
@@ -453,8 +442,8 @@ export function headerSvg({ animated, reduced, gate, panelWidth, width = SCREENS
 	<text x="16" y="${topPad}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="20" font-weight="700" fill="#0b1020">${escapeXml(title)}</text>
 	${lines}
 	<rect x="0" y="${height - labelStrip}" width="${width}" height="${labelStrip}" fill="#e8e2d0" />
-		<text x="16" y="${height - 11}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#5b6072">${escapeXml('motion ON — digit construction plays')}</text>
-	<text x="${panelWidth + PANEL_GUTTER + 16}" y="${height - 11}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#5b6072">${escapeXml('motion REDUCED — same slots, same label, no movement')}</text>
+		<text x="16" y="${height - 11}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#5b6072">${escapeXml('no-preference — digit construction plays')}</text>
+	<text x="${panelWidth + PANEL_GUTTER + 16}" y="${height - 11}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#5b6072">${escapeXml('reduce — same slots, same label, SAME animation (Issue #1534)')}</text>
 </svg>
 `,
 	};
@@ -462,7 +451,7 @@ export function headerSvg({ animated, reduced, gate, panelWidth, width = SCREENS
 
 function parseArgs(argv) {
 	const options = {
-		screenshot: 'docs/verification/a11y/reduced-motion-on-off.webp',
+		screenshot: 'docs/verification/a11y/motion-parity.webp',
 		pngDir: '.tmp/a11y-reduced-motion',
 		jsonOut: '.tmp/a11y-reduced-motion/report.json',
 		width: 900,
@@ -521,12 +510,12 @@ export function writeHarness(repoRoot = REPO_ROOT) {
  * `querySelector` would return the FIRST digit strip and the rest of
  * the document would go unread, so the four states are collected with
  * `querySelectorAll` and identified by the `data-case` the fixture
- * renders.
+ * renders. `prefersReduced` is the page's own answer to the media
+ * query — the proof that the context's emulation reached the document.
  */
-export const READ_FIXTURE = ({ hook, modeTestId, caseAttribute }) => {
-	const banner = document.querySelector(`[data-testid="${modeTestId}"]`);
+export const READ_FIXTURE = ({ stripSelector, caseAttribute, preferenceQuery }) => {
 	const cases = [...document.querySelectorAll(`[${caseAttribute}]`)].map((element) => {
-		const strip = element.querySelector(hook);
+		const strip = element.querySelector(stripSelector);
 		const slots = strip ? [...strip.querySelectorAll('svg[data-digit-construction]')] : [];
 		const paths = slots.flatMap((slot) => [...slot.querySelectorAll('path')]);
 		const animationNames = paths.flatMap((path) =>
@@ -547,44 +536,24 @@ export const READ_FIXTURE = ({ hook, modeTestId, caseAttribute }) => {
 				),
 			).length,
 			slotCount: slots.length,
-			motionState: strip?.getAttribute('data-motion-state') ?? null,
 			label: strip?.getAttribute('aria-label') ?? null,
 			text: (element.textContent ?? '').replace(/\s+/g, ' ').trim(),
 		};
 	});
-	return { mode: banner?.getAttribute('data-mode') ?? null, cases };
+	return {
+		prefersReduced: window.matchMedia(preferenceQuery).matches,
+		cases,
+	};
 };
 
 /** Read the contract-relevant facts out of a rendered fixture page. */
-async function observeFixture(page, expectedMode) {
+async function observeFixture(page) {
 	await page.waitForSelector(`[data-testid="${FIXTURE_TEST_ID}"]`, { timeout: 30_000 });
-	let attempt = 0;
-	let observedMode = null;
-	for (;;) {
-		const observation = await page.evaluate(READ_FIXTURE, {
-			hook: MOTION_HOOK,
-			modeTestId: MODE_TEST_ID,
-			caseAttribute: CASE_ATTRIBUTE,
-		});
-		observedMode = observation.mode;
-		if (observation.mode === expectedMode) return observation;
-		attempt += 1;
-		if (attempt >= MODE_WAIT_ATTEMPTS) {
-			throw modeWaitFailure({ expectedMode, observedMode, attempts: attempt });
-		}
-		process.stdout.write(
-			`[capture] attempt ${attempt}/${MODE_WAIT_ATTEMPTS}: the fixture still reports ${observation.mode}, waiting for ${expectedMode}\n`,
-		);
-		await page
-			.waitForFunction(
-				({ modeTestId, mode }) =>
-					document.querySelector(`[data-testid="${modeTestId}"]`)?.getAttribute('data-mode') ===
-					mode,
-				{ modeTestId: MODE_TEST_ID, mode: expectedMode },
-				{ timeout: MODE_WAIT_TIMEOUT_MS },
-			)
-			.catch(() => {});
-	}
+	return page.evaluate(READ_FIXTURE, {
+		stripSelector: STRIP_SELECTOR,
+		caseAttribute: CASE_ATTRIBUTE,
+		preferenceQuery: PREFERENCE_QUERY,
+	});
 }
 
 async function captureContext(browser, baseUrl, reducedMotion, width, pngPath) {
@@ -596,10 +565,7 @@ async function captureContext(browser, baseUrl, reducedMotion, width, pngPath) {
 	try {
 		const page = await context.newPage();
 		await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
-		const observation = await observeFixture(
-			page,
-			reducedMotion === 'reduce' ? 'reduce' : 'no-preference',
-		);
+		const observation = await observeFixture(page);
 		const png = await page.screenshot({ fullPage: true, type: 'png' });
 		writeFileSync(pngPath, png);
 		return { ...observation, reducedMotion, pngPath };
@@ -619,9 +585,9 @@ export async function composeArtefact({ sharp, animatedPng, reducedPng, header, 
 	const animatedMeta = await sharp(animated).metadata();
 	const reducedMeta = await sharp(reduced).metadata();
 	const height = Math.max(animatedMeta.height ?? 0, reducedMeta.height ?? 0);
-	// The two renders can differ by a pixel row or two (the reduced-mode
-	// document has no animation frame to settle), so the shorter panel is
-	// padded rather than the image being stretched.
+	// The two renders can differ by a pixel row or two (animation phase
+	// at capture time), so the shorter panel is padded rather than the
+	// image being stretched.
 	const pad = async (buffer, meta) =>
 		sharp(buffer)
 			.extend({
@@ -678,7 +644,7 @@ async function main() {
 	writeHarness();
 	const distRoot = resolve(REPO_ROOT, HARNESS_DIST);
 	if (options.build || !existsSync(join(distRoot, 'index.html'))) {
-		process.stdout.write('[capture] building the reduced-motion harness…\n');
+		process.stdout.write('[capture] building the motion-parity harness…\n');
 		execFileSync(
 			'pnpm',
 			['exec', 'vite', 'build', '--config', join(HARNESS_DIR, 'vite.config.ts')],
@@ -737,7 +703,7 @@ async function main() {
 			for (const failure of verdict.failures) process.stderr.write(`- ${failure}\n`);
 			if (!verdict.ok) {
 				throw new Error(
-					`the browser observations contradict the reduced-motion contract (${verdict.failures.length} failure(s)); no artefact was written`,
+					`the browser observations contradict the motion-parity contract (${verdict.failures.length} failure(s)); no artefact was written`,
 				);
 			}
 
@@ -782,7 +748,7 @@ async function main() {
 	}
 
 	const report = {
-		issue: '#403',
+		issue: '#1534',
 		generatedBy: 'scripts/capture-a11y-reduced/motion.mjs',
 		story: { module: STORY_MODULE, export: STORY_EXPORT, testId: FIXTURE_TEST_ID },
 		sourceSha: execFileSync('git', ['rev-parse', 'HEAD'], {
@@ -797,8 +763,7 @@ async function main() {
 			surfaces: gate.surfaces,
 			stylesheet: {
 				file: gate.stylesheet.file,
-				blockCount: gate.stylesheet.blockCount,
-				optedOutHooks: [...gate.stylesheet.optedOutHooks.keys()],
+				reducedMotionMentions: gate.stylesheet.reducedMotionMentions.length,
 			},
 		},
 		wcag: WCAG_MAPPING,
@@ -807,7 +772,8 @@ async function main() {
 			maxWidth: SCREENSHOT_MAX_WIDTH,
 			quality: SCREENSHOT_QUALITY,
 			budgetBytes: SCREENSHOT_BUDGET_BYTES,
-			issuePathSubstituted: 'docs/verification/a11y/reduced-motion-on-off.png -> .webp',
+			preference:
+				'animations play unconditionally; prefers-reduced-motion must change nothing (Issue #1534)',
 			reproducible:
 				'the encode step is deterministic; the browser capture is not byte-reproducible',
 		},

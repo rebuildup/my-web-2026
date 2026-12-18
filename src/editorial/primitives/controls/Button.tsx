@@ -28,6 +28,9 @@ const VARIANT_STYLES = {
 		color: 'text.inverse',
 	}),
 	secondary: css({
+		// Home basis (Issue #1565): the hero work-link controls
+		// (`src/routes/index.tsx:644-650`) read secondary as a quiet,
+		// hairline-framed surface chip, not a boxed standout control.
 		backgroundColor: 'bg.surface',
 		color: 'text.default',
 	}),
@@ -39,10 +42,20 @@ const VARIANT_STYLES = {
 		backgroundColor: 'transparent',
 		color: 'text.accent',
 		textDecoration: 'underline',
+		// Home text-hover standard (Issue #1565): underline carries a
+		// `0.2em` offset (`src/routes/index.tsx:778`, `:1008`) so the
+		// rule clears the glyph's descender band at both button sizes.
+		textUnderlineOffset: '0.2em',
 		_hover: { color: 'text.default', transitionDelay: '90ms' },
 	}),
 };
 const SIZE_STYLES = {
+	// Density already sits on the Home rhythm (spacing scale 1/2/4/6,
+	// tight gaps): the Home hero confirms the `sm` face as
+	// paddingBlock 2 / paddingInline 4 (`src/routes/index.tsx:602-622`,
+	// `:644-654` — no size override there); the footer nav's tighter
+	// `paddingInline` (`:691-697`) is a left-aligned-column layout
+	// override, not the control's face. No value change (Issue #1565).
 	sm: css({ paddingBlock: '2', paddingInline: '4', fontSize: 'sm' }),
 	md: css({ paddingBlock: '4', paddingInline: '6', fontSize: 'md' }),
 };
@@ -74,6 +87,9 @@ const BASE_STYLES = css({
 const FILL_COLOR = {
 	primary: css({ backgroundColor: 'accent.interactive' }),
 	secondary: css({ backgroundColor: 'bg.subtle' }),
+	// Home tonal hover standard (Issue #1565): the chip-class surfaces
+	// sweep `bg.subtle` (`src/routes/index.tsx:1059`), which this
+	// fill layer already encodes — ghost needs no extra color shift.
 	ghost: css({ backgroundColor: 'bg.subtle' }),
 	link: null,
 };
@@ -84,11 +100,13 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLElement> {
 	/** `pill` renders the capsule radius (`full`); default keeps `md`. */
 	shape?: ButtonShape;
 	/**
-	 * Weight of `secondary`'s inner frame. `strong` (default) is the
-	 * 3:1 identifying rule; `subtle` drops it to a hairline for
-	 * lightweight control rows (e.g. the reactions add button, which
-	 * sits beside hairline-framed chips). Ignored by other variants —
-	 * only `secondary` renders a frame.
+	 * Weight of `secondary`'s inner frame. `subtle` (default, Issue
+	 * #1565 Home basis) is the hairline the Home hero work links and
+	 * the public-nav trigger both choose (`src/routes/index.tsx:644-650`,
+	 * `src/editorial/menu/PublicNav.tsx:326-335`); `strong` keeps the
+	 * 3:1 identifying rule for callers that opt into a standout boxed
+	 * control. Ignored by other variants — only `secondary` renders a
+	 * frame.
 	 */
 	frame?: 'strong' | 'subtle';
 	/**
@@ -112,7 +130,12 @@ export function Button({
 	variant = 'primary',
 	size = 'md',
 	shape = 'default',
-	frame = 'strong',
+	// Default frame weight follows the Home basis (Issue #1565): every
+	// explicit `frame` choice in the shipped call sites is `subtle`
+	// (`src/routes/index.tsx:644-650`, `src/editorial/menu/PublicNav.tsx:334`),
+	// so the hairline — not the 3:1 `strong` rule — is the resting
+	// secondary face.
+	frame = 'subtle',
 	icon,
 	as,
 	className,

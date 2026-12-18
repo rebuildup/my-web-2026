@@ -46,9 +46,9 @@ import { execFileSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { serveDirectory } from './capture-a11y-reduced/motion.mjs';
+import { serveDirectory } from '../capture-a11y-reduced/motion.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const HARNESS_DIR = '.tmp/ds-portfolio/harness';
 const HARNESS_DIST = join(REPO_ROOT, '.tmp/ds-portfolio/harness-dist');
 

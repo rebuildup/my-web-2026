@@ -183,9 +183,9 @@ const evaluateObservation = (obs) => {
 	const failures = [];
 	const push = fail;
 	for (const [motion, perElement] of Object.entries(obs)) {
-		const reduce = motion === 'reduce';
-		const popExpected = reduce ? 'none' : 'buttonPop';
-		const floor = reduce ? '1e-05s' : null;
+		// Issue #1534 (ADR-0029): motion is unconditional — the one-shot fires
+		// in both contexts and no universal floor floors the durations.
+		const popExpected = 'buttonPop';
 		for (const [name, states] of Object.entries(perElement)) {
 			if (!states.focusVisible)
 				failures.push(push(`${motion}/${name}: focus-visible did not match`));
@@ -204,34 +204,20 @@ const evaluateObservation = (obs) => {
 						push(`${motion}/${name}: hover animation is ${states.hovered.animationName}`),
 					);
 				}
-				if (floor && !states.focus.transitionDuration.includes('1e-05s')) {
+				const durations = states.focus.transitionDuration.split(', ');
+				if (!durations.every((d) => d === '0.15s')) {
 					failures.push(
 						push(`${motion}/${name}: transition durations ${states.focus.transitionDuration}`),
 					);
 				}
-				if (!floor) {
-					const durations = states.focus.transitionDuration.split(', ');
-					if (!durations.every((d) => d === '0.15s')) {
-						failures.push(
-							push(
-								`no-preference/${name}: transition durations ${states.focus.transitionDuration}`,
-							),
-						);
-					}
-					if (states.focus.transitionProperty.split(', ').length !== 5) {
-						failures.push(
-							push(
-								`no-preference/${name}: transition properties ${states.focus.transitionProperty}`,
-							),
-						);
-					}
+				if (states.focus.transitionProperty.split(', ').length !== 5) {
+					failures.push(
+						push(`${motion}/${name}: transition properties ${states.focus.transitionProperty}`),
+					);
 				}
 				if (states.pressed.transform !== 'matrix(1, 0, 0, 1, 0, 1)') {
 					failures.push(push(`${motion}/${name}: active press is ${states.pressed.transform}`));
 				}
-			}
-			if (name === 'ControlLink' && reduce && states.hovered.opacity !== '0.8') {
-				failures.push(push(`reduce/ControlLink: reduced hover opacity ${states.hovered.opacity}`));
 			}
 			if (name.startsWith('TextLink') && states.focus.textDecorationLine !== 'underline') {
 				failures.push(
@@ -271,14 +257,12 @@ const cssRules = [
 	'transform: translateY(1px)',
 	'buttonPop keyframes',
 	'@keyframes buttonPop',
-	'Button hover one-shot (motion-safe)',
-	'.motionSafe\\:hover\\:anim-n_buttonPop:is(:hover, [data-hover])',
-	'ControlLink reduced hover fallback',
-	'.motionReduce\\:hover\\:op_0\\.8',
-	'Button secondary/ghost hover (motion-reduce)',
-	'.motionReduce\\:hover\\:bg-c_bg\\.subtle:is(:hover, [data-hover])',
-	'Button primary hover (motion-reduce)',
-	'.motionReduce\\:hover\\:bg-c_accent\\.interactive:is(:hover, [data-hover])',
+	'Button/ControlLink hover one-shot (unconditional, #1534)',
+	'.hover\\:anim-n_buttonPop:is(:hover, [data-hover])',
+	'Button secondary/ghost hover',
+	'.hover\\:bg-c_bg\\.subtle:is(:hover, [data-hover])',
+	'Button primary hover',
+	'.hover\\:bg-c_accent\\.interactive:is(:hover, [data-hover])',
 	'focus ring width/offset',
 	'.focusVisible\\:ring-w_2px:is(:focus-visible, [data-focus-visible])',
 	'focus ring style',

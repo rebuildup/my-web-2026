@@ -4876,7 +4876,11 @@
 			"window": "tracked",
 			"state": "implemented-and-verified",
 			"closure": "supported",
-			"evidence": ["#1538","scripts/capture-ds2.mjs","https://github.com/rebuildup/my-web-2026/pull/1538#issuecomment-7832176455"],
+			"evidence": [
+				"#1538",
+				"scripts/capture-ds2.mjs",
+				"https://github.com/rebuildup/my-web-2026/pull/1538#issuecomment-7832176455"
+			],
 			"decision": null,
 			"recordedBy": "agent",
 			"ownerConfirmation": "unconfirmed",
@@ -4891,7 +4895,12 @@
 			"window": "tracked",
 			"state": "implemented-and-verified",
 			"closure": "supported",
-			"evidence": ["#1539","docs/verification/design/issue-1520-ds4-public-chrome.md","docs/verification/design/issue-1520/","https://github.com/rebuildup/my-web-2026/pull/1539#issuecomment-7833678887"],
+			"evidence": [
+				"#1539",
+				"docs/verification/design/issue-1520-ds4-public-chrome.md",
+				"docs/verification/design/issue-1520/",
+				"https://github.com/rebuildup/my-web-2026/pull/1539#issuecomment-7833678887"
+			],
 			"decision": null,
 			"recordedBy": "agent",
 			"ownerConfirmation": "unconfirmed",
@@ -4906,7 +4915,15 @@
 			"window": "tracked",
 			"state": "implemented-and-verified",
 			"closure": "supported",
-			"evidence": ["#1485","docs/verification/design/issue-1484/","https://github.com/rebuildup/my-web-2026/pull/1485#issuecomment-7830913810","#1527","#1528","#1538","#1539"],
+			"evidence": [
+				"#1485",
+				"docs/verification/design/issue-1484/",
+				"https://github.com/rebuildup/my-web-2026/pull/1485#issuecomment-7830913810",
+				"#1527",
+				"#1528",
+				"#1538",
+				"#1539"
+			],
 			"decision": null,
 			"recordedBy": "agent",
 			"ownerConfirmation": "unconfirmed",

@@ -4,8 +4,8 @@
 共通 Proof（受入基準との対応）を完了させる。
 
 - branch `1522` / PR #1541（base: `release-0-25-0`）
-- before 基準: `origin/release-0-25-0` = `23261ca10`（DS-1 #1517 / DS-2 #1518 / DS-3 #1519 / DS-4 #1520 / ADR-0029 #1534 着地後）
-- after 基準: 本 branch の実装 commit `9e0f98197`（以降の commit は本記録・artefact・gate 追記のみ）
+- before 基準: `origin/release-0-25-0` = `23261ca10`（DS-1 #1517 / DS-2 #1518 / DS-3 #1519 / DS-4 #1520 / ADR-0029 #1534 着地後）。作業中に trunk が `34e705229`（#1540 = #1521 /about の spacing 調整 + ledger format）へ進んだため本 branch は rebase 済み。進分は `/about` と ledger format のみで、`/now`・`/activity` の描画には影響しない
+- after 基準: 本 branch の実装 commit `ba7c0925c`（以降の commit は本記録・artefact・gate 追記のみ）
 - 測定スクリプト: `scripts/capture-ds1522.mjs`（status-only 自動 assert。
   生の観測値は本ディレクトリの `ds1522-observations-before.json` /
   `ds1522-observations-after.json`、スクリーンショット 24 枚は同ディレクトリ）

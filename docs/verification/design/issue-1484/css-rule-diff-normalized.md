@@ -1,4 +1,4 @@
-served CSS rule count: base=1173 after=1194
+served CSS rule count: base=1176 after=1197
 (after が 21 多いのは、token 参照を含む class 名内の波括弧を「}」split が分割するための見かけ上の差分)
 
 ## BASE-ONLY (base にのみ存在するルール — 全て token 化で置換された literal 値ルール)
@@ -36,7 +36,7 @@ served CSS rule count: base=1173 after=1194
 - `.md\:--gutter_\{spacing\.6\`
 - `{--gutter: 24px`
 - `@media screen and (min-width:64rem){.lg\:--gutter_\{spacing\.8\`
-- `{--gutter: 2rem`
+- `{--gutter: 32px`
 - `.\[\&_\[data-work-color\]\]\:motionSafe\:trs_clip-path_\{durations\.mask\`
 - `_\{easings\.sweep\`
 - `[data-work-color]{transition:clip-path .32s cubic-bezier(.55, 0, .45, 1)`

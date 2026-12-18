@@ -1,8 +1,8 @@
 # #1484 — Home 実描画比較（基準 SHA vs 候補ビルド）
 
 - Date: 2026-12-18
-- 基準（before）: `25ba1e8fd` — `origin/release-0-25-0` head（本 ticket の変更を含まない状態）。`vite build` → `vite preview` で配信。Home のソースは `4bfcea781`（release cut, 本番反映済み v0.24.0 相当）と同一で、同 SHA との差分は `release-assets/portfolio/0.25.0/` のみ。
-- 候補（after）: 本 PR head（`25ba1e8fd` + #1484 のコミット）。同一手順でビルド・配信。
+- 基準（before）: `5cb8d6a24` — `origin/release-0-25-0` head（本 ticket の変更を含まない状態。DS-1 #1528 / DS-3 #1527 着地後）。`vite build` → `vite preview` で配信。
+- 候補（after）: 本 PR head（`5cb8d6a24` + #1484 のコミット）。同一手順でビルド・配信。
 - 手順: Playwright Chromium、`networkidle` 後にページ全体を step scroll して reveal / 遅延読み込みを全部起火させ、全 image の `complete && naturalWidth > 0` を待ってから top へ戻り、full-page screenshot。モードは desktop 1440×900 / mobile 390×844 × light/dark × 通常/reduced（`reducedMotion` emulation）。
 - 同一サーバーでの再取得（determinism control）: reduced motion の full-page は counter tile の値（`recordHomeHit` が page view を加算するため request ごとに値が進む）を除き pixel 一致。
 
@@ -14,8 +14,8 @@
 
 | 組み合わせ | artefact（before / after） | 結果 |
 | --- | --- | --- |
-| desktop × light × reduced | `renders/base-desktop-light-reduced.webp` / `after-desktop-light-reduced.webp` | 差分は access counter tile（y 2082–2181）のみ。hero・works・構図・余白・文字・リンク・全 section 配置は一致 |
-| desktop × dark × reduced | `renders/base-desktop-dark-reduced.webp` / `after-desktop-dark-reduced.webp` | 同上（counter tile のみ） |
+| desktop × light × reduced | `renders/base-desktop-light-reduced.webp` / `after-desktop-light-reduced.webp` | 差分は hero cover 滝の drift 位相の一部（y 405–591、2 397 bytes）のみ。works・構図・余白・文字・リンク・全 section 配置は一致（この run では counter が一致 — counter 差分は run ごとに現れる/現れない。dark の実測は下の行） |
+| desktop × dark × reduced | `renders/base-desktop-dark-reduced.webp` / `after-desktop-dark-reduced.webp` | 差分は access counter tile（y 2082–2181）のみ |
 | mobile × light × reduced | `renders/base-mobile-light-reduced.webp` / `after-mobile-light-reduced.webp` | 差分は works filmstrip の drift 位相（y 1493–1837）のみ |
 | mobile × dark × reduced | `renders/base-mobile-dark-reduced.webp` / `after-mobile-dark-reduced.webp` | 同上 |
 

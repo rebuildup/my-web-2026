@@ -1,7 +1,8 @@
 # #1484 Home デザイン決定 → デザインシステム還元 記録
 
 - Date: 2026-12-16（2026-12-18 更新 — #1486 系修正後の基準へ全面更新）
-- 基準 SHA（採取対象）: `25ba1e8fd` — `origin/release-0-25-0` head。内容は本番反映済み v0.24.0 の Home（#1486 系の統合退行復元 — hero full-bleed / footer 2 列 / `controlMotionClass` の生成 CSS 接続 — を含む）に 0.25.0 の portfolio release assets staging を重ねたもの。Home のソースは `4bfcea781`（release cut）と同一で、差分は `release-assets/portfolio/0.25.0/` のみ（`git diff --name-only 4bfcea781 25ba1e8fd` で確認）。
+- 基準 SHA（採取対象）: `5cb8d6a24` — `origin/release-0-25-0` head。内容は本番反映済み v0.24.0 の Home（#1486 系の統合退行復元 — hero full-bleed / footer 2 列 / `controlMotionClass` の生成 CSS 接続 — を含む）に、0.25.0 の release assets staging、**DS-1（#1517、PR #1528: `sizes.measure`/`sizes.page` と Container variant、`spacing.8`）と DS-3（#1519、PR #1527: layout-system.md §4.4 の Panel frame/float、`cardFloatClass`、contract.json C-5）の着地**を重ねたもの。本 ticket はこれらを既に着地済みの正本として、その上に載せる形で統合した（sizes の token 定義は DS-1 のものをそのまま使い、Home 側の参照統合のみを行う。DS-3 が触る C-5 とは C-6 を別条文として協調）。
+- 経過: 初回実装は v0.23.0（`d8f3fc525`）を基準にしていたが、#1486 復元後の公開状態（`25ba1e8fd`）→ DS-1/DS-3 着地後（`5cb8d6a24`）へ 2 回追従した。
 - 旧基準 `d8f3fc525`（v0.23.0）は #1486 が責任を持って復元した修正前の状態であり、本 ticket の基準は修正後の公開状態へ更新した。v0.23.0 では silent-drop により適用されていなかった 150ms transition / 1px press は、trunk では Issue #1512 の `controlMotionClass` によって生成 CSS に接続・本番適用済み。本 ticket はその修正後の挙動を「採用済み仕様」として一般化する（v0.23.0 時点の PR が抱えていた import const 由来の silent-drop は持ち込まない）。
 - 対象状態: desktop 1440×900 / mobile 390×844、light/dark、通常/reduced motion。
 - 実装差分の実測: `vite build` → `vite preview` で配信される `/assets/index-*.css` を基準 SHA ビルドと候補ビルドで対照（正規化 rule diff、下記 §5.2）。採用した token 参照は全て `var(--*)` 解決を確認。
@@ -12,8 +13,8 @@
 
 | Home の実値 | 役割 | 採用先 | 利用箇所 |
 | --- | --- | --- | --- |
-| `--gutter` {base 16px, md 24px, lg 32px} | ページ左右マージン | `spacing.4 / 6 / 8` 参照（単一正本） | `src/routes/index.tsx` main grid。値は Container の `paddingInline {base:'4',md:'6',lg:'8'}` と同一ランプ — 二重定義を解消。生成 CSS は `--gutter: var(--spacing-4)` に解決（computed 16px 不変） |
-| `min(800px, 100% - gutter*2)` | 本文カラムのメジャー | `sizes.measure`（新設 raw token） | main grid、hero content `width`、`WorkCaption` `maxWidth` — Home 内の 800px literal は 3 箇所とも token 参照に統一 |
+| `--gutter` {base 16px, md 24px, lg 32px} | ページ左右マージン | `spacing.4 / 6 / 8` 参照（単一正本。`spacing.8` の token 定義は DS-1 が所有） | `src/routes/index.tsx` main grid。値は Container の `paddingInline {base:'4',md:'6',lg:'8'}` と同一ランプ — 二重定義を解消。生成 CSS は `--gutter: var(--spacing-4)` に解決（computed 16px 不変） |
+| `min(800px, 100% - gutter*2)` | 本文カラムのメジャー | `sizes.measure`（DS-1 が正本定義 — Home からの昇格を DS-1 が引き取り、本 ticket は Home 側の参照に徹する） | main grid、hero content `width`、`WorkCaption` `maxWidth` — Home 内の 800px literal は 3 箇所とも token 参照に統一 |
 | `1fr minmax(0, measure) 1fr` + `& > #works, & > header` 全幅 | コンテンツ列 + 作品/hero セクションのブリード | ページ固有として維持 | gallery と hero のブリードは作品素材・没入構図のアートディレクションと一体の機構 |
 | hero `minHeight: calc(100svh - …)` | ページ入口の縦リズム | ページ固有（hero の役割） | `PageSection` の `hero` rhythm とは別物：Home の hero は 100svh の没入構図 |
 | footer `minmax(0,auto) minmax(40px,160px) minmax(0,auto) minmax(0,auto)`（base 2 列） | 4列リンク組版 | ページ固有（Home のフッター構成。#1516 task 7 修正後の形） | #1293 で他ページが必要になれば `Grid` preset 化を検討 |
@@ -81,7 +82,7 @@
 ## 3. raw / semantic の役割境界（本 ticket での整理）
 
 - `durations.*` / `easings.*` は appearance 非依存（light/dark 分岐が存在しない）ため semantic layer を介さず raw token のまま editorial が直接参照する。semantic indirection を足しても role の束ね方が増えるだけ（別名 2 段）で意味がないため、`src/editorial/type/tokens.ts` 冒頭の参照規約コメントにこの例外を明記した。「components は raw token を直接参照しない」規約は色・書体・余白（appearance 依存の値）についての規約であり、motion vocabulary は raw が役割名を直接担う
-- `sizes.measure` も appearance 非依存だが、#1517 (DS-1) がコンテンツ幅/gutter 段階の昇格を扱うため、本 ticket では Home の参照統合（literal 解消）までとする。`--gutter` は spacing 参照済み
+- `sizes.measure` / `sizes.page` / Container variant・`spacing.8` は DS-1（#1517）が着地済みの正本。本 ticket は Home 内の 800px literal 3 箇所を DS-1 の token 参照へ置き換えた（token 定義の再導入・上書きはしない）。`--gutter` は spacing 参照済み
 
 ## 4. #1293 への引き継ぎ
 
@@ -101,6 +102,6 @@
 
 1. **対応表**: §1–§2（実値→token/primitive→利用箇所、ページ固有の理由）
 2. **二重正本なし**: `--gutter` は spacing 参照、800px は `sizes.measure`、150ms は `durations.control`、Home は ControlLink を参照。`panda cssgen` + ビルド済み CSS で `var(--*)` 解決を実測
-3. **同条件実描画比較**: `docs/verification/design/issue-1484/render-comparison.md`（基準 SHA `25ba1e8fd` ビルド vs 候補ビルド、desktop/mobile × light/dark、通常/reduced。スクリーンショットは同ディレクトリ `renders/` に収録）。予期しない差分なし — 詳細は同文書
+3. **同条件実描画比較**: `docs/verification/design/issue-1484/render-comparison.md`（基準 SHA `5cb8d6a24` ビルド vs 候補ビルド、desktop/mobile × light/dark、通常/reduced。スクリーンショットは同ディレクトリ `renders/` に収録）。予期しない差分なし — 詳細は同文書
 4. **ゲート**: `validate:fast`（offline gate）73 ステップ + `tsc --noEmit` / `biome check` / `ui:contract:check`（0 violation）/ `a11y:reduced-motion:check` / `a11y:reflow:check` / `architecture:check` / `css:check` / `docs:contamination:check` — PASS（worktree 実行。`tools:provenance:check` のみ実行環境の machine-global `url.*.insteadOf` git 設定により環境失敗、rewrite を除いた同一マシン実行で PASS、CI 環境では無関係）
 5. **#1293 引き継ぎ**: §4

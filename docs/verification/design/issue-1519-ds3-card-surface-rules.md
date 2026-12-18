@@ -84,7 +84,7 @@
 
 ## 4. 検証コマンドと結果
 
-基準: worktree `/home/basic/work/my-web-2026-i1519`、head `dc8fe15e6` + 検証記録 commit。
+基準: worktree `/home/basic/work/my-web-2026-i1519`、base `origin/release-0-25-0` = `25ba1e8fd`、branch `1519` 先頭（本記録を含む 2 commit）。
 
 | Gate | 結果 |
 | --- | --- |
@@ -93,7 +93,15 @@
 | `pnpm run css:check` | exit 0（`panda cssgen` 生成 CSS に `cardFloatClass` / `panelFrameClass` の宣言が抽出済みであることを確認 — silent-drop なし） |
 | `pnpm exec biome check src/editorial/` | 120 files, no fixes applied（format:check / lint:check も全リポジトリで exit 0） |
 | `pnpm exec tsc --noEmit`（= `pnpm run typecheck`） | exit 0 |
-| `pnpm run validate:fast` | step 21/73 `release:assets:check` が **trunk 既存の失敗**（release cut commit `4bfcea781` が `release-assets/portfolio/0.25.0/manifest.json` を staging していない）。`origin/release-0-25-0` 単体でも同一失敗であり本 ticket の変更とは無関係。step 21 以外の全 gate は本記録 §4 の個別実行で全通（version:check / typecheck / format / lint 等を含む） |
+| `pnpm run validate:fast` | **全 73 step 通過（exit 0）**。初回記録時（分岐直後の古い base `4bfcea781`）は step 21 `release:assets:check` が失敗していたが、これは release cut commit が `release-assets/portfolio/0.25.0/` を staging していなかったことによる**分岐時点の一時的問題**であり、trunk 既存の問題ではなかった。上流 `25ba1e8fd`（stage 0.25.0 portfolio release assets）で解消済みで、rebase 後は failure なし。初回記録の「trunk 既存の失敗」という記述は訂正する |
+
+補記（ローカル sandbox のみの環境差）: このサンドボックスの global git config には
+`url.https://github.com/.insteadof`（`git@github.com:` → https の認証 shim）が入っており、
+`tools:provenance:check` は rewrite の存在そのものを fail 条件とするため、shim が有効な
+状態では step 29 で失敗する。submodule pin 自体は rewrite の有無に関わらず
+15/15 pass（0 warn / 0 fail）であり、shim を分離した effective config
+（= URL rewrite のない CI runner と同条件）では `validate:fast` 全 73 step が通過する。
+実装変更に起因する失敗は存在しない。
 
 ## 5. 下流への引き渡し
 

@@ -754,11 +754,12 @@ function HomeFooter() {
 	const { counter } = Route.useLoaderData();
 	const linkLabel = (href: string) =>
 		PUBLIC_NAV_ITEMS.find((item) => item.to === href)?.labelJa ?? ROUTE_LABELS[href].label;
-	const pageButton = (href: string, label: string) => (
+	const pageButton = (href: string, label: string, id?: string) => (
 		<Button
 			key={href}
 			as="a"
 			href={href}
+			id={id}
 			variant="ghost"
 			size="sm"
 			className={css({ justifyContent: 'flex-start', paddingInline: { base: '1', sm: '2' } })}
@@ -894,30 +895,15 @@ function HomeFooter() {
 			</div>
 			<div aria-hidden="true" className={css({ display: { base: 'none', md: 'block' } })} />
 			<nav aria-label="サイト内ページ" className={css({ display: 'contents' })}>
-				{linkGroups.map((group) => (
+				{linkGroups.map((group, groupIndex) => (
 					<div key={group[0]} className={linkColumnClass}>
 						{group.map((href) => pageButton(href, linkLabel(href)))}
+						{groupIndex === linkGroups.length - 1
+							? pageButton('/privacy#data-notice', 'データと保持期間', 'data-notice')
+							: null}
 					</div>
 				))}
 			</nav>
-			<a
-				id="data-notice"
-				href="/privacy#data-notice"
-				className={css({
-					gridColumn: '1 / -1',
-					justifySelf: 'start',
-					fontFamily: 'sans',
-					fontSize: 'sm',
-					color: 'text.muted',
-					textDecoration: 'underline',
-					textUnderlineOffset: '0.18em',
-					textDecorationThickness: '1px',
-					_hover: { color: 'text.default', textDecorationThickness: '2px' },
-					_focusVisible: focusRing,
-				})}
-			>
-				データと保持期間 / <span lang="en">Data and retention</span>
-			</a>
 		</footer>
 	);
 }

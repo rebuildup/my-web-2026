@@ -7,7 +7,6 @@ import {
 	eyebrowMonoXsLoose,
 	noteMonoSm,
 	noteMonoXs,
-	rowCenterGap2Min,
 } from '../../editorial/primitives/type/shared-styles.ts';
 import {
 	COUNTER_DRAW_MOTION,
@@ -133,56 +132,43 @@ export function CounterTile({
 	const enabled = data.enabled;
 	if (compact) {
 		// The footer strip is the snapshot's quiet composition (Issue
-		// #1516 task 3): period label, the live dot + digit strip on a
-		// two-track grid, and ONE meta line — no "page views" label and
-		// no delta row, which is what made the strip read as clutter.
+		// #1516 task 3, tightened by #1534): the digit strip alone —
+		// no period label, no live dot, no "last hit" meta line. Every
+		// one of those is a second voice next to the count, and the
+		// footer's job is to carry the number, not annotate it.
 		return (
 			<div
 				data-testid="home-access-tile"
 				className={css({
 					display: 'flex',
 					flexDirection: 'column',
-					gap: '2',
 					minWidth: '0',
 					alignItems: 'flex-start',
 				})}
 			>
-				{enabled && periodLabel ? <span className={css(noteMonoXs)}>{periodLabel}</span> : null}
-				<div className={css({ width: 'fit-content', maxWidth: '100%' })}>
-					<div className={css(rowCenterGap2Min)}>
-						{enabled ? <LiveDot reducedMotion={reduceMotion} /> : null}
-						{enabled ? (
-							<DigitStrip
-								count={data.count}
-								format={format}
-								reducedMotion={reduceMotion}
-								compact
-								effect={digitEffect}
-							/>
-						) : (
-							<span
-								aria-label="counter disabled"
-								className={css({
-									fontFamily: 'mono',
-									fontSize: 'md',
-									fontWeight: '700',
-									lineHeight: '1',
-									letterSpacing: '-0.04em',
-									color: 'text.muted',
-								})}
-							>
-								—
-							</span>
-						)}
-					</div>
-				</div>
-				<span className={css(noteMonoXs)}>
-					{enabled
-						? data.last_hit !== null
-							? `last hit: ${lastHitLabel}`
-							: null
-						: 'Page views unavailable'}
-				</span>
+				{enabled ? (
+					<DigitStrip
+						count={data.count}
+						format={format}
+						reducedMotion={reduceMotion}
+						compact
+						effect={digitEffect}
+					/>
+				) : (
+					<span
+						aria-label="counter disabled"
+						className={css({
+							fontFamily: 'mono',
+							fontSize: 'md',
+							fontWeight: '700',
+							lineHeight: '1',
+							letterSpacing: '-0.04em',
+							color: 'text.muted',
+						})}
+					>
+						—
+					</span>
+				)}
 			</div>
 		);
 	}

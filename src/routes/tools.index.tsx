@@ -1,4 +1,4 @@
-import { Link, createFileRoute } from '@tanstack/react-router';
+import { createFileRoute } from '@tanstack/react-router';
 import { css } from '../../styled-system/css';
 import { PublicNav } from '../editorial/menu';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
@@ -7,6 +7,7 @@ import { PageHero } from '../editorial/primitives/blocks/PageHero.tsx';
 import { PageSection } from '../editorial/primitives/blocks/PageSection.tsx';
 import { SectionHeading } from '../editorial/primitives/blocks/SectionHeading.tsx';
 import { Badge } from '../editorial/primitives/controls/Badge.tsx';
+import { ControlLink } from '../editorial/primitives/controls/ControlLink.tsx';
 import { Container } from '../editorial/primitives/layout/Container.tsx';
 import { listResetClassName } from '../editorial/primitives/layout/Flow.tsx';
 import { Grid } from '../editorial/primitives/layout/Grid.tsx';
@@ -30,7 +31,11 @@ import {
 	TEXT_FIELDS_PATH,
 	TIMER_PATH,
 } from '../editorial/primitives/media/materialSymbolToolPaths.ts';
-import { gridMin, noteSansMdPlain } from '../editorial/primitives/type/shared-styles.ts';
+import {
+	gridMin,
+	linkAccent,
+	noteSansMdPlain,
+} from '../editorial/primitives/type/shared-styles.ts';
 import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
 import { getCompactPrivacyNotice } from '../home/privacy/load.ts';
 import { getHomeReactions } from '../home/public.ts';
@@ -501,15 +506,27 @@ function ToolsIndexRoute() {
 const cardItem = css(gridMin);
 
 /**
- * The whole card is the link. `height: 100%` lets it fill the `1fr` row
- * track, so the two cards in a row share one height even when only one
- * of them carries a screenshot.
+ * The whole card is the link. It is a `ControlLink` (DS-2 C-6, Issue
+ * #1525): an anchor whose content is media + text — the same shape the
+ * Home filmstrip links use — so the shared control interaction
+ * contract (`controlMotionClass`: the 150ms `durations.control` step
+ * and the 1px activation press), the ink focus ring and the
+ * `buttonPop` hover one-shot are the primitive's, not hand-rolled
+ * here. `height: 100%` lets it fill the `1fr` row track, so the two
+ * cards in a row share one height even when only one of them carries
+ * a screenshot.
  *
- * No background, border or shadow: the affordance is the 「開く」 label
- * underlined at rest (Issue #887 — `text.accent` is ink, so colour can
- * no longer say "this is a link"), the title underline on hover, and
- * the focus ring — `layout-system.md` §5 forbids communicating state
- * by tinting something that then looks like a card.
+ * Still no background, border or shadow: the affordance is the
+ * 「開く」 label underlined at rest (Issue #887 — `text.accent` is
+ * ink, so colour can no longer say "this is a link"), the title
+ * underline on hover, and the primitive's focus ring. This is the
+ * DS-3 (layout-system.md §4.4) "never enclose" side for this grid:
+ * the cards are peer items of a repeated navigation list — the
+ * mechanical test (whitespace plus one hairline loses no meaning)
+ * fails them for a box — and the owner decisions of Issues #764 /
+ * #887 keep the public index borderless. `layout-system.md` §5
+ * forbids communicating state by tinting something that then looks
+ * like a card.
  */
 const cardLinkStyles = {
 	display: 'flex',
@@ -517,18 +534,7 @@ const cardLinkStyles = {
 	gap: '3',
 	height: '100%',
 	minWidth: '0',
-	color: 'inherit',
-	textDecoration: 'none',
-	// `sm` is the 4 px radii token. The literal `4px` this used to carry
-	// emitted a second utility for the same value (`.bdr_4px` next to the
-	// existing `.bdr_sm`), which is 28 B of shared CSS every route pays
-	// for; the token maps onto the class the rest of the platform already
-	// ships.
 	borderRadius: 'sm',
-	_focusVisible: {
-		outline: '2px solid {colors.border.focus}',
-		outlineOffset: '4px',
-	},
 	_hover: {
 		'& [data-tool-title]': {
 			textDecoration: 'underline',
@@ -598,20 +604,20 @@ const toolDescription = css({
 	maxWidth: '640px',
 });
 
-const cta = css({
+/**
+ * The card's CTA label. The ink + underline affordance is `linkAccent`
+ * (DS-2 — the shared const `shared-styles.ts` owns it; this used to be
+ * a byte-identical hand copy), with the label's own layout layered on
+ * top. Hover fattening comes from the const's own `_hover` plus the
+ * card-level `[data-tool-cta]` rule above.
+ */
+const cta = css(linkAccent, {
 	display: 'inline-flex',
 	alignItems: 'center',
 	gap: '1',
 	fontFamily: 'sans',
 	fontSize: 'sm',
 	fontWeight: '500',
-	// Issue #887: `text.accent` is INK, so the CTA earns its link
-	// affordance from a permanent underline (offset so it clears the
-	// Japanese glyphs) rather than from a hue. Hover fattens it.
-	color: 'text.accent',
-	textDecoration: 'underline',
-	textUnderlineOffset: '0.18em',
-	textDecorationThickness: '1px',
 });
 
 const plannedItem = css({
@@ -657,11 +663,7 @@ function ToolCard({ tool }: { tool: ToolIndexEntry }) {
 			    `label-content-name-mismatch` defect Issue #718 fixed on
 			    the home capability links. The axe scan on `/tools`
 			    caught it (Issue #785). */}
-			<Link
-				to="/tools/$slug"
-				params={{ slug: tool.slug }}
-				className={preview ? cardLink : cardLinkTextOnly}
-			>
+			<ControlLink href={`/tools/${tool.slug}`} className={preview ? cardLink : cardLinkTextOnly}>
 				{preview ? (
 					<img
 						alt={preview.alt}
@@ -693,7 +695,7 @@ function ToolCard({ tool }: { tool: ToolIndexEntry }) {
 					    external link carries. */}
 					<MaterialSymbol d={OPEN_IN_NEW_PATH} size={16} />
 				</span>
-			</Link>
+			</ControlLink>
 		</li>
 	);
 }

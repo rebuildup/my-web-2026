@@ -324,7 +324,7 @@ try {
 const report = {
 	issue: '#1518',
 	proof1: proof1,
-	generatedBy: 'scripts/capture-ds2-control-contract.mjs',
+	generatedBy: 'scripts/capture-ds2.mjs',
 	sourceSha: execFileSync('git', ['rev-parse', 'HEAD'], {
 		cwd: REPO_ROOT,
 		encoding: 'utf8',

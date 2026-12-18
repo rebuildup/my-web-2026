@@ -19,8 +19,9 @@
  *   - the shared 150ms `durations.control` transition step is emitted on
  *     ControlLink / Button (TextLink carries no control transition);
  *   - the 1px activation press (`translateY(1px)`) fires on :active;
- *   - the `buttonPop` hover one-shot fires only under no-preference, and
- *     ControlLink falls back to its 0.8-opacity hover under reduce;
+ *   - the `buttonPop` one-shot fires in BOTH contexts (ADR-0029 / #1534:
+ *     motion is unconditional — no preference read, no opt-out), so
+ *     parity across the two contexts is itself the assertion;
  *   - focus-visible is the 2px `border.focus` ring on every primitive.
  */
 const { chromium } = await import('@playwright/test');

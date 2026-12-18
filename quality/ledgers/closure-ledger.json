@@ -117,7 +117,11 @@
 			"window": "sweep-2026-10-31",
 			"state": "planned-unimplemented",
 			"closure": "unsupported",
-			"evidence": ["#63", "AGENTS.md", "#647"],
+			"evidence": [
+				"#63",
+				"AGENTS.md",
+				"#647"
+			],
 			"decision": null,
 			"recordedBy": "agent",
 			"ownerConfirmation": "unconfirmed",
@@ -202,7 +206,10 @@
 			"window": "sweep-2026-10-31",
 			"state": "research-complete-with-decision",
 			"closure": "supported",
-			"evidence": ["issue #254 comments (2026-10-05, 2026-10-08)", "scripts/d1/driver.mjs"],
+			"evidence": [
+				"issue #254 comments (2026-10-05, 2026-10-08)",
+				"scripts/d1/driver.mjs"
+			],
 			"decision": {
 				"kind": "owner",
 				"reason": "製品欠陥ではなくローカル node_modules 解決差であると調査で特定され、判定・workaround が記録済み。コード変更なしで閉じられる事案。"
@@ -2481,7 +2488,11 @@
 			"window": "sweep-2026-10-31",
 			"state": "partial",
 			"closure": "unsupported",
-			"evidence": ["docs/personal/domain.md", "361do-name-meanings.md", "#521"],
+			"evidence": [
+				"docs/personal/domain.md",
+				"361do-name-meanings.md",
+				"#521"
+			],
 			"decision": null,
 			"recordedBy": "agent",
 			"ownerConfirmation": "unconfirmed",
@@ -2613,7 +2624,11 @@
 			"window": "sweep-2026-10-31",
 			"state": "partial",
 			"closure": "unsupported",
-			"evidence": ["docs/influences/tech-interests.md", "#528", "docs/personal/knowledge-model.md"],
+			"evidence": [
+				"docs/influences/tech-interests.md",
+				"#528",
+				"docs/personal/knowledge-model.md"
+			],
 			"decision": null,
 			"recordedBy": "agent",
 			"ownerConfirmation": "unconfirmed",
@@ -2794,7 +2809,11 @@
 			"window": "sweep-2026-10-31",
 			"state": "implemented-and-verified",
 			"closure": "supported",
-			"evidence": ["src/cloudflare/d1/archive.ts", "src/cloudflare/d1/numeric.test.ts", "#705"],
+			"evidence": [
+				"src/cloudflare/d1/archive.ts",
+				"src/cloudflare/d1/numeric.test.ts",
+				"#705"
+			],
 			"decision": null,
 			"recordedBy": "agent",
 			"ownerConfirmation": "unconfirmed",
@@ -2943,7 +2962,11 @@
 			"window": "sweep-2026-10-31",
 			"state": "implemented-and-verified",
 			"closure": "supported",
-			"evidence": ["#731", "skills/herdr-runtime/SKILL.md", "AGENTS.md"],
+			"evidence": [
+				"#731",
+				"skills/herdr-runtime/SKILL.md",
+				"AGENTS.md"
+			],
 			"decision": null,
 			"recordedBy": "agent",
 			"ownerConfirmation": "unconfirmed",
@@ -3314,7 +3337,11 @@
 			"window": "tracked",
 			"state": "implemented-and-verified",
 			"closure": "supported",
-			"evidence": ["#789", ".mcp.json", "docs/runbook/sync/notion-mcp.md"],
+			"evidence": [
+				"#789",
+				".mcp.json",
+				"docs/runbook/sync/notion-mcp.md"
+			],
 			"decision": null,
 			"recordedBy": "agent",
 			"ownerConfirmation": "unconfirmed",
@@ -3330,7 +3357,10 @@
 			"window": "tracked",
 			"state": "implemented-and-verified",
 			"closure": "supported",
-			"evidence": ["#846", "src/tools/manifest.json"],
+			"evidence": [
+				"#846",
+				"src/tools/manifest.json"
+			],
 			"decision": null,
 			"recordedBy": "agent",
 			"ownerConfirmation": "unconfirmed",
@@ -4152,7 +4182,11 @@
 			"window": "tracked",
 			"state": "implemented-and-verified",
 			"closure": "supported",
-			"evidence": ["src/home/hero.tsx", "browser/viewport/visual-diff.spec.ts", "#1159"],
+			"evidence": [
+				"src/home/hero.tsx",
+				"browser/viewport/visual-diff.spec.ts",
+				"#1159"
+			],
 			"decision": null,
 			"recordedBy": "agent",
 			"ownerConfirmation": "unconfirmed",
@@ -4391,7 +4425,12 @@
 			"window": "tracked",
 			"state": "explicitly-rejected-with-reason",
 			"closure": "supported",
-			"evidence": ["#1266", "#1471", "#1472", "docs/verification/design/1471-handoff.md"],
+			"evidence": [
+				"#1266",
+				"#1471",
+				"#1472",
+				"docs/verification/design/1471-handoff.md"
+			],
 			"decision": {
 				"kind": "recorded",
 				"reason": "2026-12-12 の第四波（波状アートディレクション）実行計画は、2026-12-15 に確定した Proposal K `FIELD NOTES` 単一編集ベースライン（#1266 / #1471）へ置き換えられた。波別プロトタイプ・ストーリーボード・モーションスタディ等の中間工程は新ベースラインでは要求されず、Issue 固有の成果物としては実施しない。後続のページ再構成は draft PR stack（#1472 / #1477 / #1478）で継続する。"
@@ -4410,7 +4449,12 @@
 			"window": "tracked",
 			"state": "explicitly-rejected-with-reason",
 			"closure": "supported",
-			"evidence": ["#1266", "#1471", "#1472", "docs/verification/design/1471-handoff.md"],
+			"evidence": [
+				"#1266",
+				"#1471",
+				"#1472",
+				"docs/verification/design/1471-handoff.md"
+			],
 			"decision": {
 				"kind": "recorded",
 				"reason": "2026-12-12 の第四波（波状アートディレクション）実行計画は、2026-12-15 に確定した Proposal K `FIELD NOTES` 単一編集ベースライン（#1266 / #1471）へ置き換えられた。波別プロトタイプ・ストーリーボード・モーションスタディ等の中間工程は新ベースラインでは要求されず、Issue 固有の成果物としては実施しない。後続のページ再構成は draft PR stack（#1472 / #1477 / #1478）で継続する。"
@@ -4429,7 +4473,12 @@
 			"window": "tracked",
 			"state": "explicitly-rejected-with-reason",
 			"closure": "supported",
-			"evidence": ["#1266", "#1471", "#1472", "docs/verification/design/1471-handoff.md"],
+			"evidence": [
+				"#1266",
+				"#1471",
+				"#1472",
+				"docs/verification/design/1471-handoff.md"
+			],
 			"decision": {
 				"kind": "recorded",
 				"reason": "2026-12-12 の第四波（波状アートディレクション）実行計画は、2026-12-15 に確定した Proposal K `FIELD NOTES` 単一編集ベースライン（#1266 / #1471）へ置き換えられた。波別プロトタイプ・ストーリーボード・モーションスタディ等の中間工程は新ベースラインでは要求されず、Issue 固有の成果物としては実施しない。後続のページ再構成は draft PR stack（#1472 / #1477 / #1478）で継続する。"
@@ -4448,7 +4497,12 @@
 			"window": "tracked",
 			"state": "explicitly-rejected-with-reason",
 			"closure": "supported",
-			"evidence": ["#1266", "#1471", "#1472", "docs/verification/design/1471-handoff.md"],
+			"evidence": [
+				"#1266",
+				"#1471",
+				"#1472",
+				"docs/verification/design/1471-handoff.md"
+			],
 			"decision": {
 				"kind": "recorded",
 				"reason": "2026-12-12 の第四波（波状アートディレクション）実行計画は、2026-12-15 に確定した Proposal K `FIELD NOTES` 単一編集ベースライン（#1266 / #1471）へ置き換えられた。波別プロトタイプ・ストーリーボード・モーションスタディ等の中間工程は新ベースラインでは要求されず、Issue 固有の成果物としては実施しない。後続のページ再構成は draft PR stack（#1472 / #1477 / #1478）で継続する。"
@@ -4467,7 +4521,12 @@
 			"window": "tracked",
 			"state": "explicitly-rejected-with-reason",
 			"closure": "supported",
-			"evidence": ["#1266", "#1471", "#1472", "docs/verification/design/1471-handoff.md"],
+			"evidence": [
+				"#1266",
+				"#1471",
+				"#1472",
+				"docs/verification/design/1471-handoff.md"
+			],
 			"decision": {
 				"kind": "recorded",
 				"reason": "2026-12-12 の第四波（波状アートディレクション）実行計画は、2026-12-15 に確定した Proposal K `FIELD NOTES` 単一編集ベースライン（#1266 / #1471）へ置き換えられた。波別プロトタイプ・ストーリーボード・モーションスタディ等の中間工程は新ベースラインでは要求されず、Issue 固有の成果物としては実施しない。後続のページ再構成は draft PR stack（#1472 / #1477 / #1478）で継続する。"
@@ -4486,7 +4545,12 @@
 			"window": "tracked",
 			"state": "explicitly-rejected-with-reason",
 			"closure": "supported",
-			"evidence": ["#1266", "#1471", "#1472", "docs/verification/design/1471-handoff.md"],
+			"evidence": [
+				"#1266",
+				"#1471",
+				"#1472",
+				"docs/verification/design/1471-handoff.md"
+			],
 			"decision": {
 				"kind": "recorded",
 				"reason": "2026-12-12 の第四波（波状アートディレクション）実行計画は、2026-12-15 に確定した Proposal K `FIELD NOTES` 単一編集ベースライン（#1266 / #1471）へ置き換えられた。波別プロトタイプ・ストーリーボード・モーションスタディ等の中間工程は新ベースラインでは要求されず、Issue 固有の成果物としては実施しない。後続のページ再構成は draft PR stack（#1472 / #1477 / #1478）で継続する。"
@@ -4505,7 +4569,12 @@
 			"window": "tracked",
 			"state": "explicitly-rejected-with-reason",
 			"closure": "supported",
-			"evidence": ["#1266", "#1471", "#1472", "docs/verification/design/1471-handoff.md"],
+			"evidence": [
+				"#1266",
+				"#1471",
+				"#1472",
+				"docs/verification/design/1471-handoff.md"
+			],
 			"decision": {
 				"kind": "recorded",
 				"reason": "2026-12-12 の第四波（波状アートディレクション）実行計画は、2026-12-15 に確定した Proposal K `FIELD NOTES` 単一編集ベースライン（#1266 / #1471）へ置き換えられた。波別プロトタイプ・ストーリーボード・モーションスタディ等の中間工程は新ベースラインでは要求されず、Issue 固有の成果物としては実施しない。後続のページ再構成は draft PR stack（#1472 / #1477 / #1478）で継続する。"
@@ -4524,7 +4593,12 @@
 			"window": "tracked",
 			"state": "explicitly-rejected-with-reason",
 			"closure": "supported",
-			"evidence": ["#1266", "#1471", "#1472", "docs/verification/design/1471-handoff.md"],
+			"evidence": [
+				"#1266",
+				"#1471",
+				"#1472",
+				"docs/verification/design/1471-handoff.md"
+			],
 			"decision": {
 				"kind": "recorded",
 				"reason": "2026-12-12 の第四波（波状アートディレクション）実行計画は、2026-12-15 に確定した Proposal K `FIELD NOTES` 単一編集ベースライン（#1266 / #1471）へ置き換えられた。波別プロトタイプ・ストーリーボード・モーションスタディ等の中間工程は新ベースラインでは要求されず、Issue 固有の成果物としては実施しない。後続のページ再構成は draft PR stack（#1472 / #1477 / #1478）で継続する。"
@@ -4543,7 +4617,12 @@
 			"window": "tracked",
 			"state": "explicitly-rejected-with-reason",
 			"closure": "supported",
-			"evidence": ["#1266", "#1471", "#1472", "docs/verification/design/1471-handoff.md"],
+			"evidence": [
+				"#1266",
+				"#1471",
+				"#1472",
+				"docs/verification/design/1471-handoff.md"
+			],
 			"decision": {
 				"kind": "recorded",
 				"reason": "2026-12-12 の第四波（波状アートディレクション）実行計画は、2026-12-15 に確定した Proposal K `FIELD NOTES` 単一編集ベースライン（#1266 / #1471）へ置き換えられた。波別プロトタイプ・ストーリーボード・モーションスタディ等の中間工程は新ベースラインでは要求されず、Issue 固有の成果物としては実施しない。後続のページ再構成は draft PR stack（#1472 / #1477 / #1478）で継続する。"
@@ -4562,7 +4641,12 @@
 			"window": "tracked",
 			"state": "explicitly-rejected-with-reason",
 			"closure": "supported",
-			"evidence": ["#1266", "#1471", "#1472", "docs/verification/design/1471-handoff.md"],
+			"evidence": [
+				"#1266",
+				"#1471",
+				"#1472",
+				"docs/verification/design/1471-handoff.md"
+			],
 			"decision": {
 				"kind": "recorded",
 				"reason": "2026-12-12 の第四波（波状アートディレクション）実行計画は、2026-12-15 に確定した Proposal K `FIELD NOTES` 単一編集ベースライン（#1266 / #1471）へ置き換えられた。波別プロトタイプ・ストーリーボード・モーションスタディ等の中間工程は新ベースラインでは要求されず、Issue 固有の成果物としては実施しない。後続のページ再構成は draft PR stack（#1472 / #1477 / #1478）で継続する。"
@@ -4581,7 +4665,12 @@
 			"window": "tracked",
 			"state": "explicitly-rejected-with-reason",
 			"closure": "supported",
-			"evidence": ["#1266", "#1471", "#1472", "docs/verification/design/1471-handoff.md"],
+			"evidence": [
+				"#1266",
+				"#1471",
+				"#1472",
+				"docs/verification/design/1471-handoff.md"
+			],
 			"decision": {
 				"kind": "recorded",
 				"reason": "2026-12-12 の第四波（波状アートディレクション）実行計画は、2026-12-15 に確定した Proposal K `FIELD NOTES` 単一編集ベースライン（#1266 / #1471）へ置き換えられた。波別プロトタイプ・ストーリーボード・モーションスタディ等の中間工程は新ベースラインでは要求されず、Issue 固有の成果物としては実施しない。後続のページ再構成は draft PR stack（#1472 / #1477 / #1478）で継続する。"
@@ -4600,7 +4689,12 @@
 			"window": "tracked",
 			"state": "explicitly-rejected-with-reason",
 			"closure": "supported",
-			"evidence": ["#1266", "#1471", "#1472", "docs/verification/design/1471-handoff.md"],
+			"evidence": [
+				"#1266",
+				"#1471",
+				"#1472",
+				"docs/verification/design/1471-handoff.md"
+			],
 			"decision": {
 				"kind": "recorded",
 				"reason": "2026-12-12 の第四波（波状アートディレクション）実行計画は、2026-12-15 に確定した Proposal K `FIELD NOTES` 単一編集ベースライン（#1266 / #1471）へ置き換えられた。波別プロトタイプ・ストーリーボード・モーションスタディ等の中間工程は新ベースラインでは要求されず、Issue 固有の成果物としては実施しない。後続のページ再構成は draft PR stack（#1472 / #1477 / #1478）で継続する。"
@@ -4619,7 +4713,12 @@
 			"window": "tracked",
 			"state": "explicitly-rejected-with-reason",
 			"closure": "supported",
-			"evidence": ["#1266", "#1471", "#1472", "docs/verification/design/1471-handoff.md"],
+			"evidence": [
+				"#1266",
+				"#1471",
+				"#1472",
+				"docs/verification/design/1471-handoff.md"
+			],
 			"decision": {
 				"kind": "recorded",
 				"reason": "2026-12-12 の第四波（波状アートディレクション）実行計画は、2026-12-15 に確定した Proposal K `FIELD NOTES` 単一編集ベースライン（#1266 / #1471）へ置き換えられた。波別プロトタイプ・ストーリーボード・モーションスタディ等の中間工程は新ベースラインでは要求されず、Issue 固有の成果物としては実施しない。後続のページ再構成は draft PR stack（#1472 / #1477 / #1478）で継続する。"
@@ -4638,7 +4737,12 @@
 			"window": "tracked",
 			"state": "explicitly-rejected-with-reason",
 			"closure": "supported",
-			"evidence": ["#1266", "#1471", "#1472", "docs/verification/design/1471-handoff.md"],
+			"evidence": [
+				"#1266",
+				"#1471",
+				"#1472",
+				"docs/verification/design/1471-handoff.md"
+			],
 			"decision": {
 				"kind": "recorded",
 				"reason": "2026-12-12 の第四波（波状アートディレクション）実行計画は、2026-12-15 に確定した Proposal K `FIELD NOTES` 単一編集ベースライン（#1266 / #1471）へ置き換えられた。波別プロトタイプ・ストーリーボード・モーションスタディ等の中間工程は新ベースラインでは要求されず、Issue 固有の成果物としては実施しない。後続のページ再構成は draft PR stack（#1472 / #1477 / #1478）で継続する。"
@@ -4657,7 +4761,12 @@
 			"window": "tracked",
 			"state": "explicitly-rejected-with-reason",
 			"closure": "supported",
-			"evidence": ["#1266", "#1471", "#1472", "docs/verification/design/1471-handoff.md"],
+			"evidence": [
+				"#1266",
+				"#1471",
+				"#1472",
+				"docs/verification/design/1471-handoff.md"
+			],
 			"decision": {
 				"kind": "recorded",
 				"reason": "2026-12-12 の第四波（波状アートディレクション）実行計画は、2026-12-15 に確定した Proposal K `FIELD NOTES` 単一編集ベースライン（#1266 / #1471）へ置き換えられた。波別プロトタイプ・ストーリーボード・モーションスタディ等の中間工程は新ベースラインでは要求されず、Issue 固有の成果物としては実施しない。後続のページ再構成は draft PR stack（#1472 / #1477 / #1478）で継続する。"
@@ -4806,6 +4915,30 @@
 			"action": "kept-closed",
 			"note": "ページ/機能の再構成スコープは draft PR stack（#1472 FIELD NOTES 基盤・#1477 guard 回収・#1478 Home 再構成）へ回収済みだが、main 未統合・CI 修復中のため close 時点では未達。owner の merge 判断と検証完了待ち。",
 			"missing": "draft PR stack の main 統合・CI グリーン化・release-0-23-0 への取り込み。"
+		},
+		{
+			"issue": 1531,
+			"title": "ci(release): リリース時の CI 多重発火（pull_request / workflow_dispatch / push main）と直列待ちを解消する",
+			"closedAt": "2026-12-18",
+			"window": "tracked",
+			"state": "partial",
+			"closure": "awaiting-owner",
+			"evidence": [
+				"#1535",
+				".github/workflows/ci.yml",
+				".github/workflows/compat.yml",
+				".github/workflows/viewport.yml",
+				"docs/release.md",
+				"docs/development.md",
+				"scripts/check/repo/bootstrap.test.mjs"
+			],
+			"decision": null,
+			"recordedBy": "agent",
+			"ownerConfirmation": "unconfirmed",
+			"ownerReference": null,
+			"action": "kept-closed",
+			"note": "ci.yml / compat.yml / viewport.yml / docs/release.md / docs/development.md / AGENTS.md §5 を更新し、release PR (base main) を validate:integration + E2E + compat + viewport + storybook axe の唯一の正本 run に、freeze workflow_dispatch (release-*) を attested bytes 専用レグに、push main を validate:fast + 専用 build pair に変更（PR #1535 を release-0-25-0 へ land、merge commit af8ea9e1f）。gate-coverage.mjs / asvs coverage.mjs は pass（jobs.validate.steps[*].run と attested bytes の契約は維持）、actionlint / pinning / validate:fast 全体も pass。acceptance criteria の残り（次回 release-* → main リリースで同一候補 SHA の validate:integration 重複が発生しないことの Actions run 履歴確認）は v0.25.0 リリース時にのみ観測可能なため、close 時点では未達として記録。",
+			"missing": "v0.25.0 リリース時の Actions run 履歴による重複実行非発火の観測確認。"
 		}
 	]
 }

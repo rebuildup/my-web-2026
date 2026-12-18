@@ -1,6 +1,6 @@
 {
 	"label": "after",
-	"generatedAt": "2026-12-18T09:05:46.055Z",
+	"generatedAt": "2026-12-18T09:35:46.968Z",
 	"assertions": "document + regions: scrollWidth <= clientWidth (+1px rounding)",
 	"observations": [
 		{

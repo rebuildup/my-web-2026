@@ -1,6 +1,6 @@
 # Issue #1525: /tools 一覧・個別面のトーンとコントロールを新デザインシステムへ統一 — 検証記録
 
-作成: 2026-12-18 / branch `1525` / PR #1542（base: `release-0-25-0`。本記録は rebase 2回後 — 初回記録 base `23261ca10`、trunk に #1521（PR #1540）/ #1522（PR #1541）着地後は base `9179fe9c4`。同時に trunk へ本 ticket の ledger format 修正と同一の patch（`bad882c5c`）が着地したため、rebase で重複 commit は落とした）
+作成: 2026-12-18 / branch `1525` / PR #1542（base: `release-0-25-0`。本記録は rebase 3回後 — 初回記録 base `23261ca10`、trunk に #1521（PR #1540）/ #1522（PR #1541）/ #1523（PR #1544）/ #1524（portfolio 面改修）が着地後は base `8ae5c7372`。同時に trunk へ本 ticket の ledger format 修正と同一の patch（`bad882c5c`）が着地したため、rebase で重複 commit は落とした）。#1523/#1524 の着地により before/after を base `8ae5c7372` から同一スクリプトで採り直した。
 
 ## 0. 受入基準との対応表（Issue 本文の要件 ↔ 実装 ↔ 証拠）
 
@@ -39,13 +39,15 @@
 
 ### 2.2 計測結果
 
-- before（base `9179fe9c4` = rebase 後 trunk head、本 ticket の変更なし）: 18 組 54 region 観測、overflow **0**
-- after（本 branch、同一 base）: 18 組 54 region 観測、overflow **0**
+- before（base `8ae5c7372` = rebase 後 trunk head、本 ticket の変更なし）: 18 組 72 region 観測、overflow **0**
+- after（本 branch、同一 base）: 18 組 72 region 観測、overflow **0**
+
+（初回記録 base `9179fe9c4` では 54 region だったが、trunk に #1523（/portfolio 改修）が着地したことで base 側の計測対象領域が増えた — before/after 同数で比較可能。）
 
 生の観測値（領域ごとの scrollWidth / clientWidth の実測）は各ラベル配下の
 `tools-ds-observations-<label>.json` に commit した。スクリーンショット（19 ファイル/ラベル）:
 
-- `docs/verification/design/issue-1525/before/` — base `9179fe9c4` の実描画
+- `docs/verification/design/issue-1525/before/` — base `8ae5c7372` の実描画
 - `docs/verification/design/issue-1525/after/` — 本 branch の実描画
 
 | 面 | Before（代表例） | After（代表例） |
@@ -67,13 +69,13 @@
 | --- | --- |
 | `tsc --noEmit` | OK（exit 0） |
 | `biome check`（対象ファイル + capture script） | OK |
-| `ui:contract:check` | 0 violation(s), 431 suppressed, 0 stale across 384 files |
+| `ui:contract:check` | 0 violation(s), 420 suppressed, 0 stale across 384 files |
 | `css:check` | OK（panda cssgen 生成 CSS への抽出確認） |
 | `a11y:reduced-motion:check` | clean（preference read / opt-out の新設なし — ADR-0029 整合。`buttonPop` は #1534 後の契約どおり無条件再生） |
 | 対象テスト: `test/contract/tools/public-projection.test.ts` + `src/tools/registry.test.ts` | 51 passed |
 | 対象テスト: `browser/tools/index.spec.ts` | 5 passed / 1 skipped（skipped は「manifest に `host_disabled` が存在しない」ことによる既存の skip。本 ticket で生じていない） |
 | `validate:fast` | **全 73 step 通過（exit 0）** — `GIT_CONFIG_GLOBAL=$(mktemp)`（下記環境差の注記を参照）。初回記録では step 45（vitest 全体）の cors test が高負荷タイムアウト、step 48 で knip が新規スクリプトを報告したが、どちらも本 ticket の変更への追従（knip entry 登録）または非再現であり、rebase 後の再実行で解消 |
-| `docs:contamination:check` | clean — 3207 file(s) scanned |
+| `docs:contamination:check` | clean — 3215 file(s) scanned |
 | `publication:check` | PASS — 106 public URLs +0/-0、external hosts +0/-0（公開 URL の不変を機械確認） |
 
 ### 環境差の注記（ローカル sandbox のみ）

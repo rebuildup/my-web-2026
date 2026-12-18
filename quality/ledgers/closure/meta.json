@@ -1,0 +1,26 @@
+{
+	"schemaVersion": 2,
+	"purpose": "Living per-issue record of closure decisions (Issue #741): the 2026-10-31 bulk closure and every closure recorded after it. One entry per issue, attributed to the audit window that covers its close date. The count of closed issues is NOT a metric; see docs/runbook/review/issue-lifecycle.md.",
+	"audit": {
+		"windows": [
+			{
+				"id": "sweep-2026-10-31",
+				"label": "2026-10-31 bulk closure (the incident)",
+				"from": "2026-10-31",
+				"to": "2026-10-31",
+				"population": 133,
+				"method": "GitHub search API, is:issue closed:2026-10-31, paginated (issueCount 132), corrected on 2026-11-02 to 133 with the issue-events API (closed events on 2026-10-31 = 157 numbers, of which 24 are pull requests, so 133 issues): #534 was closed and reopened on the same day, so its closedAt is null and the closedAt-based search missed it (docs/verification/backlog/closure-population-correction-2026-11-02.md)",
+				"sweepComment": "回収完了。release-0-8-0統合完了（#679待機中）。",
+				"sweepCommentCount": 124
+			},
+			{
+				"id": "tracked",
+				"label": "every closure recorded after the sweep",
+				"from": "2026-11-01",
+				"to": null,
+				"population": null,
+				"method": "population = the entries attributed to this window (derived, not frozen); an entry must still fall inside the window date range"
+			}
+		]
+	}
+}

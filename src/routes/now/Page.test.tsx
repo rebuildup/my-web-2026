@@ -1,7 +1,11 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import type {
+	CurrentProjectRecord,
+	ProjectFact,
+	ProjectWeightLevel,
+} from '../../home/now/data/types.ts';
 import { NowPage } from './Page.tsx';
-import type { CurrentProjectRecord, ProjectFact, ProjectWeightLevel } from '../../home/now/data/types.ts';
 
 /**
  * `/now` page composition (Issue #1522).

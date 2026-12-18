@@ -23,8 +23,7 @@ Issue #517 は Miro の「見てて楽しい」を **制作動機側（作るの
 - **操作 — 遊ぶ体験** — 1 作品ずつめくる deck。前後ボタンと矢印キーで操作し、位置表示と進行バーを持つ。
   - 同時に 1 作品だけを表示し、残りは操作で辿る
   - 前後ボタン 2 本と ArrowLeft / ArrowRight キーで操作できる
-  - 作品の切り替えに 1 種類の step transition を持つ
-  - reduced motion では transition を emit せず即時に切り替わる
+  - 作品の切り替えに 1 種類の step transition を持ち、reduced motion でも同じ transition が再生される
 
 ### 比較の 4 軸（Issue の完了条件）
 

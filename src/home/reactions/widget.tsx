@@ -8,11 +8,6 @@ import {
 import { useControlHoverMotion } from '../../editorial/primitives/controls/control-hover';
 import { MaterialSymbol } from '../../editorial/primitives/media/Symbol';
 import { noteMonoSm, noteSansSm } from '../../editorial/primitives/type/shared-styles';
-import {
-	BUTTON_POP_MOTION,
-	PET_REACTION_MOTION,
-	usePrefersReducedMotion,
-} from '../../editorial/reduced-motion';
 import type { ReactionAggregate } from '../../http/reactions/schema';
 import { classifySlugCandidate } from '../../i18n/text/slug-identity';
 import { createAuditLogger } from '../../logging/logger';
@@ -130,8 +125,8 @@ const ADD_REACTION_LABEL = 'リアクションを追加';
  * Chrome shared by every control in the reactions row — recorded
  * chips AND the add button render this exact object so the row reads
  * as one control family: `bg.surface` tiles, hairline frame,
- * `controlFloat` shadow, the shared transition, the `buttonPop`
- * hover pop and the reduced-motion fill fallback.
+ * `controlFloat` shadow, the shared transition, and the `buttonPop`
+ * hover pop.
  */
 const REACTION_CONTROL_CHROME = css.raw({
 	display: 'inline-flex',
@@ -158,20 +153,17 @@ const REACTION_CONTROL_CHROME = css.raw({
 	fontSize: 'sm',
 	cursor: 'pointer',
 	// Literal for the same extractor reason as every other shared
-	// style: Panda cannot follow the `controlTransition` /
-	// `focusRing` imports, so the values are spelled out here.
+	// style: Panda cannot follow imported style objects here, so the
+	// list is spelled out — the 150ms step is the `durations.control`
+	// raw token (Issue #1484), resolved at generation time.
 	transition:
-		'background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease',
+		'background-color {durations.control} ease, color {durations.control} ease, border-color {durations.control} ease, transform {durations.control} ease, box-shadow {durations.control} ease',
 	boxShadow: '0 1px 2px rgba(11, 16, 32, 0.05), 0 12px 32px rgba(11, 16, 32, 0.14)',
 	_active: { transform: 'translateY(1px)' },
 	_hover: { boxShadow: '0 2px 4px rgba(11, 16, 32, 0.06), 0 20px 48px rgba(11, 16, 32, 0.18)' },
-	// NOTE: the `_motionSafe` `buttonPop` declaration is NOT in the
-	// shared chrome — it is inlined in each component's css() call so
-	// the reduced-motion gate pairs it with that component's own
-	// `usePrefersReducedMotion` read (a module-level const carrying
-	// `animationName` would itself be an unguarded motion region).
-	// Reduced motion keeps the plain hover fill below.
-	_motionReduce: { _hover: { backgroundColor: 'bg.subtle' } },
+	// NOTE: the `buttonPop` declaration is NOT in the shared chrome —
+	// it is inlined in each component's css() call so the animation
+	// and its hover trigger are declared in the same region.
 	_focusVisible: {
 		outline: '2px solid {colors.border.focus}',
 		outlineOffset: '2px',
@@ -191,13 +183,11 @@ const CHIP_PRESSED = css.raw({
 		backgroundColor: 'bg.accent',
 		color: 'text.inverse',
 	},
-	// Hover must not undo the ink fill: the shared chrome's
-	// `_motionReduce._hover` repaints `bg.subtle`, and the fill
-	// sweep's `bg.subtle` disc would both drop `text.inverse`
-	// below WCAG AA on the accent plate. Restate the accent
-	// ground on hover (higher specificity than the reduced-motion
-	// rule, so it wins in both motion modes) and give the sweep a
-	// translucent light disc that keeps the plate dark.
+	// Hover must not undo the ink fill: a hover repaint of `bg.subtle`
+	// and the fill sweep's `bg.subtle` disc would both drop
+	// `text.inverse` below WCAG AA on the accent plate. Restate the
+	// accent ground on hover and give the sweep a translucent light
+	// disc that keeps the plate dark.
 	'&[aria-pressed="true"]:hover': { backgroundColor: 'bg.accent' },
 	'&[aria-pressed="true"] [data-btn-fill]': {
 		backgroundColor: 'rgba(255, 255, 255, 0.16)',
@@ -482,10 +472,7 @@ interface ReactionChipProps {
  * a layout border would leave a rim the sweep cannot reach.
  */
 function ReactionChip({ chip, glyph, pressed, onToggle }: ReactionChipProps) {
-	// The preference read stays in this component — the reduced-motion
-	// gate pairs it with the `buttonPop` declaration emitted below.
-	const reducedMotion = usePrefersReducedMotion();
-	const hover = useControlHoverMotion(reducedMotion);
+	const hover = useControlHoverMotion();
 	return (
 		<button
 			ref={hover.rootRef}
@@ -493,16 +480,13 @@ function ReactionChip({ chip, glyph, pressed, onToggle }: ReactionChipProps) {
 			onClick={onToggle}
 			title={`:${chip.value}:`}
 			aria-pressed={pressed}
-			data-motion={BUTTON_POP_MOTION}
 			onPointerEnter={hover.onPointerEnter}
 			onPointerLeave={hover.onPointerLeave}
 			className={css(REACTION_CONTROL_CHROME, CHIP_PRESSED, {
-				_motionSafe: {
-					_hover: {
-						animationName: 'buttonPop',
-						animationDuration: '200ms',
-						animationTimingFunction: 'ease-out',
-					},
+				_hover: {
+					animationName: 'buttonPop',
+					animationDuration: '200ms',
+					animationTimingFunction: 'ease-out',
 				},
 			})}
 		>
@@ -541,25 +525,21 @@ function ReactionChip({ chip, glyph, pressed, onToggle }: ReactionChipProps) {
  * and a per-character label wave.
  */
 function AddReactionButton({ onOpen }: { onOpen: () => void }) {
-	const reducedMotion = usePrefersReducedMotion();
-	const hover = useControlHoverMotion(reducedMotion);
+	const hover = useControlHoverMotion();
 	return (
 		<button
 			ref={hover.rootRef}
 			type="button"
 			onClick={onOpen}
-			data-motion={BUTTON_POP_MOTION}
 			aria-label={ADD_REACTION_LABEL}
 			data-testid="home-reactions-open-picker"
 			onPointerEnter={hover.onPointerEnter}
 			onPointerLeave={hover.onPointerLeave}
 			className={css(REACTION_CONTROL_CHROME, {
-				_motionSafe: {
-					_hover: {
-						animationName: 'buttonPop',
-						animationDuration: '200ms',
-						animationTimingFunction: 'ease-out',
-					},
+				_hover: {
+					animationName: 'buttonPop',
+					animationDuration: '200ms',
+					animationTimingFunction: 'ease-out',
 				},
 			})}
 		>
@@ -604,11 +584,9 @@ function AddReactionButton({ onOpen }: { onOpen: () => void }) {
  *
  * The overflow-hidden box only crops the sprite STRIP to one frame
  * (the idle sheet is six frames wide); it is not a size constraint.
- * Under reduced motion the `petIdle` class is never applied and the
- * strip's first frame — the breathing pose — is the picture.
+ * The `petIdle` loop plays unconditionally (Issue #1534).
  */
 function MeltyOnCard() {
-	const reducedMotion = usePrefersReducedMotion();
 	return (
 		<div
 			aria-hidden="true"
@@ -632,17 +610,13 @@ function MeltyOnCard() {
 				// footnote row, below the fold.
 				loading="lazy"
 				decoding="async"
-				// The `pet-reaction` opt-out stops EVERY animation on the
-				// element, so it backstops `petIdle` here exactly as it
-				// does for the companion's own strip.
-				data-motion={PET_REACTION_MOTION}
 				className={cx(
 					css({
 						display: 'block',
 						height: '140px',
 						maxWidth: 'none',
 					}),
-					reducedMotion ? '' : css({ animation: 'petIdle 3000ms steps(6, jump-none) infinite' }),
+					css({ animation: 'petIdle 3000ms steps(6, jump-none) infinite' }),
 				)}
 			/>
 		</div>

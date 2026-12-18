@@ -1,5 +1,6 @@
 import { css } from '../../styled-system/css';
 import { ScrollRegion } from '../editorial/blocks/table.tsx';
+import { PageHero } from '../editorial/primitives/blocks/PageHero.tsx';
 import { PageSection } from '../editorial/primitives/blocks/PageSection.tsx';
 import { SectionHeading } from '../editorial/primitives/blocks/SectionHeading.tsx';
 import { SkipLink } from '../editorial/primitives/blocks/SkipLink.tsx';
@@ -9,10 +10,9 @@ import { Disclosure } from '../editorial/primitives/controls/Disclosure.tsx';
 import { Panel } from '../editorial/primitives/feedback/Panel.tsx';
 import { StateMark } from '../editorial/primitives/feedback/StateMark.tsx';
 import { TextLink } from '../editorial/primitives/feedback/TextLink.tsx';
-import { Container } from '../editorial/primitives/layout/Container.tsx';
 import { Cluster, Stack, listResetClassName } from '../editorial/primitives/layout/Flow.tsx';
 import { Grid } from '../editorial/primitives/layout/Grid.tsx';
-import { noteMonoSm, noteSansSm } from '../editorial/primitives/type/shared-styles.ts';
+import { noteSansSm } from '../editorial/primitives/type/shared-styles.ts';
 import { RichText } from './RichText.tsx';
 import type {
 	FreshnessState,
@@ -68,13 +68,15 @@ const FRESHNESS_MARK: Readonly<Record<FreshnessState, 'ok' | 'degraded' | 'unrea
 	unknown: 'degraded',
 };
 
+// Issue #1526 (DS-1 §5.0): the page no longer caps its own prose at
+// 720px — the reading measure is Container's business, and the page
+// composes on `containerVariant="default"` (800px).
 const bodyTextClassName = css({
 	margin: '0',
 	fontFamily: 'sans',
 	fontSize: 'md',
 	lineHeight: '1.8',
 	color: 'text.default',
-	maxWidth: '720px',
 });
 
 const sourceNoteClassName = css({
@@ -83,7 +85,6 @@ const sourceNoteClassName = css({
 	fontSize: 'sm',
 	lineHeight: '1.6',
 	color: 'text.muted',
-	maxWidth: '720px',
 });
 
 function formatDate(iso: string): string {
@@ -118,68 +119,31 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 		<>
 			<SkipLink />
 			<main id="main">
-				<PageSection rhythm="hero" labelledBy="dotfiles-hero-title">
-					<span className={css(noteMonoSm)}>projects · dotfiles</span>
-					<div
-						className={css({
-							display: 'flex',
-							flexDirection: { base: 'column', lg: 'row' },
-							alignItems: { base: 'flex-start', lg: 'flex-end' },
-							justifyContent: 'space-between',
-							gap: '6',
-							marginBlockStart: '2',
-						})}
-					>
-						<div>
-							<h1
-								id="dotfiles-hero-title"
-								className={css({
-									margin: '0',
-									fontFamily: 'heading',
-									fontSize: { base: '3xl', lg: '4xl' },
-									fontWeight: '700',
-									lineHeight: { base: '1.15', lg: '1.05' },
-									letterSpacing: '-0.03em',
-									color: 'text.default',
-								})}
-							>
-								dotfiles
-							</h1>
-							<p
-								lang="ja"
-								className={css({
-									margin: '0',
-									marginBlockStart: '2',
-									fontFamily: 'sans',
-									fontSize: 'md',
-									color: 'text.muted',
-								})}
-							>
-								ユーザー設定・エージェント配線・実行時 secret 注入
-							</p>
-						</div>
-						<Cluster gap="2">
-							<Badge>user-level config</Badge>
-							<Badge>agent wiring</Badge>
-							<Badge>runtime secrets</Badge>
-						</Cluster>
-					</div>
+				{/* Issue #1526 — the entry composition is the shared
+				    `PageHero` primitive (Issue #1163) on the 800px reading
+				    measure (DS-1 §5.0, `containerVariant="default"`). The
+				    page's own facts (the snapshot impact counts) are the
+				    right column, the same band structure /keyboard uses. */}
+				<PageHero
+					containerVariant="default"
+					labelledBy="dotfiles-hero-title"
+					eyebrow="projects · dotfiles"
+					title="dotfiles"
+					description="dotfiles は、開発マシンのユーザーレベル設定をまとめた公開リポジトリです。OS とパッケージの導入は pc-setup が担い、dotfiles はその上に、home 設定のリンク、エージェント共通設定の固定、Infisical を介した実行時 secret 注入を重ねます。"
+					asideLabel="Snapshot"
+					aside={snapshot ? <ImpactStats snapshot={snapshot} /> : null}
+				>
 					<p
 						lang="ja"
 						className={css({
 							margin: '0',
-							marginBlockStart: '6',
+							marginBlockStart: '4',
 							fontFamily: 'sans',
-							fontSize: 'lg',
-							lineHeight: '1.8',
-							color: 'text.default',
-							maxWidth: '720px',
+							fontSize: 'md',
+							color: 'text.muted',
 						})}
 					>
-						dotfiles は、開発マシンのユーザーレベル設定をまとめた公開リポジトリです。OS
-						とパッケージの導入は pc-setup が担い、dotfiles はその上に、home
-						設定のリンク、エージェント共通設定の固定、Infisical を介した実行時 secret
-						注入を重ねます。
+						ユーザー設定・エージェント配線・実行時 secret 注入
 					</p>
 					{snapshot ? (
 						<blockquote
@@ -191,7 +155,6 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 								borderInlineStartWidth: '2px',
 								borderInlineStartStyle: 'solid',
 								borderInlineStartColor: 'border.subtle',
-								maxWidth: '720px',
 							})}
 						>
 							<p
@@ -226,12 +189,12 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 							</cite>
 						</blockquote>
 					) : null}
-					{/* Issue #1298 — the impact summary the README mirror
-					    lacked: what the excerpt actually contains, as
-					    counts a scanner can read before deciding to
-					    open the full text below. */}
-					{snapshot ? <ImpactStats snapshot={snapshot} /> : null}
-					<Cluster gap="4" className={css({ marginBlockStart: '6' })}>
+					<Cluster gap="2" className={css({ marginBlockStart: '6' })}>
+						<Badge>user-level config</Badge>
+						<Badge>agent wiring</Badge>
+						<Badge>runtime secrets</Badge>
+					</Cluster>
+					<Cluster gap="4" className={css({ marginBlockStart: '4' })}>
 						<Button
 							as="a"
 							variant="primary"
@@ -255,7 +218,7 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 							</Button>
 						) : null}
 					</Cluster>
-				</PageSection>
+				</PageHero>
 
 				<FreshnessNotice view={view} />
 
@@ -267,7 +230,12 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 				    disclosure instead of five full sections of mirror
 				    text. The full text stays one click away. */}
 				{snapshot ? (
-					<PageSection separator labelledBy="dotfiles-readme-heading" name="prose">
+					<PageSection
+						containerVariant="default"
+						separator
+						labelledBy="dotfiles-readme-heading"
+						name="prose"
+					>
 						<SectionHeading
 							id="dotfiles-readme-heading"
 							eyebrow="02 — README"
@@ -286,7 +254,7 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 				) : null}
 
 				{snapshot && snapshot.introduction['relatedRepositories'].length > 0 ? (
-					<PageSection labelledBy="dotfiles-related-heading">
+					<PageSection containerVariant="default" labelledBy="dotfiles-related-heading">
 						<SectionHeading
 							id="dotfiles-related-heading"
 							eyebrow="03 — Related"
@@ -339,7 +307,7 @@ function BoundarySection({
 	readonly snapshot: NonNullable<ProjectIntroductionView['snapshot']>;
 }) {
 	return (
-		<PageSection labelledBy="dotfiles-boundary-heading">
+		<PageSection containerVariant="default" labelledBy="dotfiles-boundary-heading">
 			<SectionHeading
 				id="dotfiles-boundary-heading"
 				eyebrow="01 — Boundary"
@@ -492,7 +460,6 @@ function ReadmeExcerpt({
 						fontSize: 'md',
 						lineHeight: '1.8',
 						color: 'text.default',
-						maxWidth: '720px',
 					})}
 				>
 					<RichText nodes={section.summary} />
@@ -548,7 +515,6 @@ function ReadmeExcerpt({
 						margin: '0',
 						marginBlockStart: section.structure.length > 0 ? '6' : '0',
 						paddingInlineStart: '4',
-						maxWidth: '720px',
 						fontFamily: 'sans',
 						fontSize: 'md',
 						lineHeight: '1.8',
@@ -573,74 +539,74 @@ function ReadmeExcerpt({
 
 function FreshnessNotice({ view }: { readonly view: ProjectIntroductionView }) {
 	const { snapshot, freshness } = view;
-	const isCurrent = freshness === 'current';
+	// Issue #1526 — the freshness record is a supporting band: a
+	// `PageSection tone="sunken"` (the same treatment as /keyboard's
+	// sync status) with an UNENCLOSED strip. The former raw `<section>`
+	// with a hand-assembled border + fill + radius box violated both
+	// C-1 (raw section, bespoke block padding) and DS-3 §4.4 ("the
+	// section already frames it" is the named anti-pattern). The
+	// current / not-current distinction is carried by the StateMark
+	// and the label, not by two different fills.
 	return (
-		<section
-			aria-labelledby="dotfiles-freshness-heading"
-			className={css({ paddingBlock: { base: '2', lg: '4' } })}
+		<PageSection
+			containerVariant="default"
+			separator
+			tone="sunken"
+			labelledBy="dotfiles-freshness-heading"
 		>
-			<Container>
-				<div
-					role="note"
-					aria-labelledby="dotfiles-freshness-heading"
+			<div
+				role="note"
+				aria-labelledby="dotfiles-freshness-heading"
+				className={css({
+					display: 'flex',
+					flexWrap: 'wrap',
+					alignItems: 'center',
+					gap: '4',
+				})}
+			>
+				<StateMark kind={FRESHNESS_MARK[freshness]} size="sm" />
+				<h2
+					id="dotfiles-freshness-heading"
 					className={css({
-						display: 'flex',
-						flexWrap: 'wrap',
-						alignItems: 'center',
-						gap: '4',
-						paddingBlock: '2',
-						paddingInline: '4',
-						borderWidth: '1px',
-						borderStyle: 'solid',
-						borderColor: 'border.subtle',
-						borderRadius: 'md',
-						backgroundColor: isCurrent ? 'bg.canvas' : 'bg.subtle',
+						margin: '0',
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						fontWeight: '600',
+						color: 'text.muted',
 					})}
 				>
-					<StateMark kind={FRESHNESS_MARK[freshness]} size="sm" />
-					<h2
-						id="dotfiles-freshness-heading"
+					{FRESHNESS_LABEL[freshness]}
+				</h2>
+				{snapshot ? (
+					<p className={css(noteSansSm)}>
+						最終確認 {formatDate(snapshot.verifiedAt)} · snapshot applied{' '}
+						{formatDate(snapshot.appliedAt)}
+					</p>
+				) : null}
+				{snapshot && freshness !== 'current' ? (
+					<p
 						className={css({
+							flexBasis: '100%',
 							margin: '0',
-							fontFamily: 'mono',
-							fontSize: 'xs',
-							fontWeight: '600',
-							color: 'text.muted',
+							fontFamily: 'sans',
+							fontSize: 'sm',
+							lineHeight: '1.6',
+							color: 'text.default',
 						})}
 					>
-						{FRESHNESS_LABEL[freshness]}
-					</h2>
-					{snapshot ? (
-						<p className={css(noteSansSm)}>
-							最終確認 {formatDate(snapshot.verifiedAt)} · snapshot applied{' '}
-							{formatDate(snapshot.appliedAt)}
-						</p>
-					) : null}
-					{snapshot && freshness !== 'current' ? (
-						<p
-							className={css({
-								flexBasis: '100%',
-								margin: '0',
-								fontFamily: 'sans',
-								fontSize: 'sm',
-								lineHeight: '1.6',
-								color: 'text.default',
-							})}
-						>
-							{freshness === 'unavailable'
-								? unavailableNotice(view.reason)
-								: '最終確認から時間が経過しています。表示している内容は最新ではない可能性があります。'}
-						</p>
-					) : null}
-				</div>
-			</Container>
-		</section>
+						{freshness === 'unavailable'
+							? unavailableNotice(view.reason)
+							: '最終確認から時間が経過しています。表示している内容は最新ではない可能性があります。'}
+					</p>
+				) : null}
+			</div>
+		</PageSection>
 	);
 }
 
 function MissingSnapshotSection() {
 	return (
-		<PageSection labelledBy="dotfiles-missing-heading">
+		<PageSection containerVariant="default" labelledBy="dotfiles-missing-heading">
 			<h2
 				id="dotfiles-missing-heading"
 				className={css({
@@ -673,7 +639,12 @@ function MissingSnapshotSection() {
 function ProvenanceSection({ view }: { readonly view: ProjectIntroductionView }) {
 	const { snapshot } = view;
 	return (
-		<PageSection separator labelledBy="dotfiles-provenance-heading" tone="raised">
+		<PageSection
+			containerVariant="default"
+			separator
+			labelledBy="dotfiles-provenance-heading"
+			tone="raised"
+		>
 			<SectionHeading
 				id="dotfiles-provenance-heading"
 				eyebrow="04 — Provenance"
@@ -828,7 +799,7 @@ function RepoRootPanel({
 			variant="surface"
 			padding="6"
 			radius="lg"
-			className={css({ margin: '0', marginBlockStart: '8', maxWidth: '420px' })}
+			className={css({ margin: '0', marginBlockStart: '8' })}
 		>
 			<figcaption
 				className={css({

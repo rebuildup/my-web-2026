@@ -46,7 +46,7 @@ export function InvitationsView({ invitations, createForm }: InvitationsViewProp
 				paddingBlock: spaceSection,
 			})}
 		>
-			<Container>
+			<Container variant="wide">
 				<SectionHeading
 					eyebrow="01 — Invitations"
 					title="招待 / Invitations"

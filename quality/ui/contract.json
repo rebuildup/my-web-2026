@@ -9,7 +9,9 @@
 		"notes": [
 			"The design system is a constraint system: this file is the machine-readable half of the composition contract. layout-system.md is the prose half; where they disagree the ADR wins.",
 			"Detection is property/context-aware, never a blanket text scan: a hex literal in a test fixture, a data file or an icon path table is not a violation. Only color-valued properties inside style objects (css({}), style props, cva variants) and the JSX patterns named per clause are inspected.",
-			"Every allowlist entry carries a reason. An entry that waives nothing fails. Growing an allowlist is a contract change reviewed like code; shrinking it is the migration tickets' job (#1109)."
+			"Every allowlist entry carries a reason. An entry that waives nothing fails. Growing an allowlist is a contract change reviewed like code; shrinking it is the migration tickets' job (#1109).",
+			"DS-3 (#1519): the card decision rule lives in layout-system.md §4.4. Enclose (Panel) only for interaction / state / classification / elevation; reading matter, section breaks and simple lists stay unenclosed. There is deliberately NO allowlist for a hand-assembled card (backgroundColor + border + borderRadius outside Panel): that is C-6-class hand-styling of component chrome, not a waivable debt entry.",
+			"Panel expresses the DS-3 card vocabulary: variant=\"surface\" + frame (border.subtle hairline) + float (controlFloat elevation). Cards are Panel; a boxed <li> or a bespoke card div is never an allowlist candidate under DS-3 — it is either a §4.4-qualified Panel or a violation."
 		]
 	},
 	"scope": {
@@ -43,11 +45,13 @@
 			"RecordRow",
 			"Disclosure",
 			"MediaFrame",
-			"MaterialSymbol"
+			"MaterialSymbol",
+			"ControlLink"
 		],
 		"notes": [
 			"Names are the L1/L2 vocabulary of layout-system.md §1. #1106 implements them; until a primitive exists its clause is enforced against the allowlist, not against the missing import.",
-			"SectionHeading is an L2 component that internally uses the split grid rule; it is NOT a Grid consumer violation."
+			"SectionHeading is an L2 component that internally uses the split grid rule; it is NOT a Grid consumer violation.",
+			"DS-3 (#1519): Panel is the single card primitive. Its frame (border.subtle hairline) and float (controlFloat elevation) variants express layout-system.md §4.4; no new surface primitive is introduced and no allowlist accepts a hand-assembled card."
 		]
 	},
 	"tones": [
@@ -171,7 +175,7 @@
 		},
 		"C-5": {
 			"name": "list-primitive-required",
-			"summary": "Repeated rows/lists use RecordList/RecordRow, Grid+Panel or Stack; no per-item boxes.",
+			"summary": "Repeated rows/lists use RecordList/RecordRow, Grid+Panel or Stack; no per-item boxes. Simple lists stay borderless (DS-3 §4.4); only blocks qualifying under layout-system.md §4.4 (interaction / state / classification / elevation) become a Panel card.",
 			"detection": {
 				"jsxPatterns": [
 					{
@@ -195,11 +199,11 @@
 					}
 				]
 			},
-			"rationale": "layout-system.md §4 (proximity, not boxes) and C-8 (bounded lists) both depend on lists being composed, not decorated per item."
+			"rationale": "layout-system.md §4.4 (DS-3, #1519) and C-8 (bounded lists) both depend on lists being composed, not decorated per item: proximity and hairline separators structure a simple list; a box is reserved for blocks that qualify as §4.4 cards, and those render as Grid+Panel, never as a styled <li>."
 		},
 		"C-6": {
 			"name": "control-primitives-required",
-			"summary": "Button/link affordances use Button/TextLink variants; hand-styled lookalikes are forbidden.",
+			"summary": "Button/link affordances use Button/TextLink/ControlLink primitives; hand-styled lookalikes are forbidden.",
 			"detection": {
 				"jsxPatterns": [
 					{
@@ -218,7 +222,7 @@
 							"borderColor",
 							"borderRadius"
 						],
-						"note": "an <a>/<button> styled as a control must be Button/TextLink or an allowlisted non-control (semantic row, tab, resize handle, swatch, editor surface)"
+						"note": "an <a>/<button> styled as a control must be Button/TextLink/ControlLink or an allowlisted non-control (semantic row, tab, resize handle, swatch, editor surface)"
 					}
 				]
 			},
@@ -412,30 +416,6 @@
 			"signatures": {
 				"gridAutoFlow": 1,
 				"gridAutoRows": 1,
-				"gridTemplateColumns": 1
-			}
-		},
-		{
-			"path": "src/portfolio/components/views/DevelopView.tsx",
-			"clauses": ["C-4"],
-			"reason": "justified: role/period meta row uses auto auto tracks, not a Grid preset",
-			"signatures": {
-				"gridTemplateColumns": 1
-			}
-		},
-		{
-			"path": "src/portfolio/components/entry/PortfolioDetail.tsx",
-			"clauses": ["C-4"],
-			"reason": "justified: role/period <dl> uses auto key-value tracks, not a Grid preset",
-			"signatures": {
-				"gridTemplateColumns": 1
-			}
-		},
-		{
-			"path": "src/portfolio/components/cards/Tile.tsx",
-			"clauses": ["C-4"],
-			"reason": "justified: role/period meta row uses auto auto tracks, not a Grid preset",
-			"signatures": {
 				"gridTemplateColumns": 1
 			}
 		},
@@ -638,17 +618,17 @@
 		{
 			"path": "src/keyboard/components/KeyboardDiagram.tsx",
 			"clauses": ["C-1", "C-3"],
-			"reason": "justified: diagram canvas surface and key caps are illustration chrome, not PageSection bands",
+			"reason": "justified: diagram canvas / key caps are illustration chrome and the inline code chip is token chrome, not PageSection bands (Issue #1526 removed the KeyDetail hand-assembled box in favour of Panel)",
 			"signatures": {
 				"backgroundColor: bg.canvas": 1,
 				"paddingBlock on surface object": 1,
-				"surface + block padding/min-height outside PageSection": 3
+				"surface + block padding/min-height outside PageSection": 2
 			}
 		},
 		{
 			"path": "src/keyboard/components/KeyboardPage.tsx",
 			"clauses": ["C-1", "C-3"],
-			"reason": "justified: diagram grid uses asymmetric minmax(0,1fr)+fixed-rail tracks, not a Grid preset",
+			"reason": "justified: the platform / layer tab controls keep a bg.canvas chrome (semantic role=\"tab\" non-controls, DS-2 C-6); Issue #1526 unenclosed the status strip, flow blocks and callouts per DS-3 §4.4",
 			"signatures": {
 				"backgroundColor: bg.canvas": 2,
 				"paddingBlock on surface object": 2,
@@ -704,11 +684,10 @@
 		{
 			"path": "src/projects/DotfilesIntroductionPage.tsx",
 			"clauses": ["C-1", "C-3"],
-			"reason": "justified: provenance <dl> uses asymmetric 3fr/9fr label/value tracks, not a Grid preset",
+			"reason": "justified: the inline code chip inside the README excerpt listing is token chrome, not a section band (Issue #1526 moved the freshness record into PageSection tone=\"sunken\" and dropped the raw <section> + hand-assembled box)",
 			"signatures": {
-				"paddingBlock on surface object": 2,
-				"raw <section> element": 1,
-				"surface + block padding/min-height outside PageSection": 2
+				"paddingBlock on surface object": 1,
+				"surface + block padding/min-height outside PageSection": 1
 			}
 		},
 		{
@@ -903,7 +882,7 @@
 		{
 			"path": "src/keyboard/components/KeyboardDiagram.tsx",
 			"clauses": ["C-6"],
-			"reason": "justified: diagram canvas surface and key caps are illustration chrome, not PageSection bands",
+			"reason": "justified: diagram key caps are illustration chrome (a spatial keyboard drawing, not page controls); Issue #1526 keeps the no-motion contract on the caps",
 			"signatures": {
 				"<button> backgroundColor": 1,
 				"<button> borderColor": 1,
@@ -916,7 +895,7 @@
 		{
 			"path": "src/keyboard/components/KeyboardPage.tsx",
 			"clauses": ["C-6"],
-			"reason": "justified: diagram grid uses asymmetric minmax(0,1fr)+fixed-rail tracks, not a Grid preset",
+			"reason": "justified: semantic role=\"tab\" controls are C-6's named intentional non-control; chrome uses DS tokens and the shared controlMotionClass interaction step (Issue #1526)",
 			"signatures": {
 				"<button> backgroundColor": 2,
 				"<button> borderColor": 2,
@@ -947,15 +926,6 @@
 			"reason": "justified: dense variable-span tile mosaic (gridAutoFlow dense + minmax auto rows + per-item column spans) has no Grid preset",
 			"signatures": {
 				"<a> height": 1
-			}
-		},
-		{
-			"path": "src/portfolio/components/entry/PortfolioDetail.tsx",
-			"clauses": ["C-6"],
-			"reason": "justified: role/period <dl> uses auto key-value tracks, not a Grid preset",
-			"signatures": {
-				"<a> borderRadius": 2,
-				"<a> paddingBlock": 2
 			}
 		},
 		{
@@ -1072,17 +1042,6 @@
 			"reason": "justified: dense variable-span tile mosaic (gridAutoFlow dense + minmax auto rows + per-item column spans) has no Grid preset",
 			"signatures": {
 				"<ol> display": 1
-			}
-		},
-		{
-			"path": "src/portfolio/components/views/DevelopView.tsx",
-			"clauses": ["C-5"],
-			"reason": "justified: role/period meta row uses auto auto tracks, not a Grid preset",
-			"signatures": {
-				"<li> borderColor": 1,
-				"<li> borderRadius": 1,
-				"<li> borderStyle": 1,
-				"<li> borderWidth": 1
 			}
 		},
 		{
@@ -1306,9 +1265,9 @@
 		{
 			"path": "src/routes/tools.$slug.tsx",
 			"clauses": ["C-8"],
-			"reason": "justified: policy-violation list is a closed diagnostic vocabulary, not an open data collection",
+			"reason": "justified: policy-violation list is a closed diagnostic vocabulary, not an open data collection. Was 3 signatures; #1525 moved the back-link onto the TextLink primitive (href within the scanner's proximity window), so the third .map (allViolations) is no longer counted — the semantic justification for the remaining two is unchanged",
 			"signatures": {
-				"unbounded .map(": 3
+				"unbounded .map(": 2
 			}
 		},
 		{
@@ -1344,14 +1303,5 @@
 			}
 		}
 	],
-	"duplicateAllowlist": [
-		{
-			"files": [
-				"src/keyboard/components/KeyboardPage.tsx",
-				"src/portfolio/components/cards/Tile.tsx",
-				"src/routes/index.tsx"
-			],
-			"reason": "justified: shared flex/wrap chip-row layout literal across page files, pending extraction to a shared style (third file introduced by the Issue #1479 Home port)"
-		}
-	]
+	"duplicateAllowlist": []
 }

@@ -18,8 +18,9 @@
 
 **出荷コード `src/**` に `<video>` は 1 つも存在しない。**
 `video` は `src/portfolio/**` では *facet*（作品カテゴリ）として現れるだけで、
-メディア要素ではない。`src/home/access/reduced-motion.stories.tsx` と
-`src/editorial/reduced-motion.ts` にある `<video>` はコメント内の言及だけである。
+メディア要素ではない。当時 `src/home/access/reduced-motion.stories.tsx` と
+`src/editorial/reduced-motion.ts` にあった `<video>` はコメント内の言及だけだった
+（両ファイルは Issue #1534 で削除済み）。
 
 したがって本 Issue は**存在しない動画を作らない**。成果物は
 「**動画が公開されたときに満たすべき契約**」を固定する **gate + fixture** であり、

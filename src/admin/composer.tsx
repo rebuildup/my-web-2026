@@ -53,7 +53,7 @@ export function AdminDashboard({ email, role, signOutForm, capabilities }: Admin
 				paddingBlock: spaceSection,
 			})}
 		>
-			<Container>
+			<Container variant="wide">
 				<SectionHeading
 					eyebrow="00 — Admin"
 					title="管理画面 / Admin"

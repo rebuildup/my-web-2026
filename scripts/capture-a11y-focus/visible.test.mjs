@@ -126,8 +126,18 @@ test('the two states differ only by the compensation', () => {
 });
 
 test('the focus ring is read from the shipped navigation', () => {
+	// Issue #1520 (DS-2/DS-4): the navigation composes its links from the
+	// TextLink primitive, which owns the focus ring — the ring is read
+	// from the primitive (split outline* form), and the composition
+	// itself is pinned so the chain nav → TextLink cannot rot silently.
 	const navigation = readFileSync(join(REPO_ROOT, 'src/editorial/menu/PublicNav.tsx'), 'utf8');
-	const ring = readShippedFocusRing(navigation, { focusColor: '#0284c7' });
+	assert.match(navigation, /import\s*\{[^}]*TextLink[^}]*\}\s*from/);
+
+	const textLink = readFileSync(
+		join(REPO_ROOT, 'src/editorial/primitives/feedback/TextLink.tsx'),
+		'utf8',
+	);
+	const ring = readShippedFocusRing(textLink, { focusColor: '#0284c7' });
 
 	assert.ok(ring, 'the navigation must declare a focus outline');
 	assert.equal(ring.condition, '_focusVisible');

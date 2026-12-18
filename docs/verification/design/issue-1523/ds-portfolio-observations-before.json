@@ -1,0 +1,464 @@
+{
+	"issue": "#1523",
+	"label": "before",
+	"generatedBy": "scripts/capture-portfolio/ds-frame.mjs",
+	"sourceSha": "23261ca10ff3face333c55e8c3d62efdd7fe5f40",
+	"screenshots": ".tmp/ds-portfolio/before",
+	"runs": [
+		{
+			"viewport": "desktop",
+			"scheme": "light",
+			"surface": "list",
+			"overflow": {
+				"document": {
+					"scrollWidth": 1280,
+					"clientWidth": 1280,
+					"scrollHeight": 3102,
+					"clientHeight": 800
+				},
+				"main": {
+					"scrollWidth": 1280,
+					"clientWidth": 1280,
+					"scrollHeight": 3042,
+					"clientHeight": 3042
+				},
+				"header": {
+					"scrollWidth": 1280,
+					"clientWidth": 1280,
+					"scrollHeight": 690,
+					"clientHeight": 690
+				},
+				"body": {
+					"scrollWidth": 960,
+					"clientWidth": 960,
+					"scrollHeight": 545,
+					"clientHeight": 545
+				}
+			},
+			"checks": {
+				"loadMoreIsButtonPrimitive": {
+					"hasFillSpan": true,
+					"borderRadius": "9999px"
+				}
+			}
+		},
+		{
+			"viewport": "desktop",
+			"scheme": "light",
+			"surface": "detail",
+			"overflow": {
+				"document": {
+					"scrollWidth": 1280,
+					"clientWidth": 1280,
+					"scrollHeight": 3782,
+					"clientHeight": 800
+				},
+				"main": {
+					"scrollWidth": 1280,
+					"clientWidth": 1280,
+					"scrollHeight": 3722,
+					"clientHeight": 3722
+				},
+				"header": {
+					"scrollWidth": 1280,
+					"clientWidth": 1280,
+					"scrollHeight": 1158,
+					"clientHeight": 1158
+				},
+				"body": {
+					"scrollWidth": 1280,
+					"clientWidth": 1280,
+					"scrollHeight": 3722,
+					"clientHeight": 3722
+				}
+			},
+			"checks": {
+				"backLink": {
+					"underline": "none",
+					"offset": "auto"
+				}
+			}
+		},
+		{
+			"viewport": "desktop",
+			"scheme": "dark",
+			"surface": "list",
+			"overflow": {
+				"document": {
+					"scrollWidth": 1280,
+					"clientWidth": 1280,
+					"scrollHeight": 3102,
+					"clientHeight": 800
+				},
+				"main": {
+					"scrollWidth": 1280,
+					"clientWidth": 1280,
+					"scrollHeight": 3042,
+					"clientHeight": 3042
+				},
+				"header": {
+					"scrollWidth": 1280,
+					"clientWidth": 1280,
+					"scrollHeight": 690,
+					"clientHeight": 690
+				},
+				"body": {
+					"scrollWidth": 960,
+					"clientWidth": 960,
+					"scrollHeight": 545,
+					"clientHeight": 545
+				}
+			},
+			"checks": {
+				"loadMoreIsButtonPrimitive": {
+					"hasFillSpan": true,
+					"borderRadius": "9999px"
+				}
+			}
+		},
+		{
+			"viewport": "desktop",
+			"scheme": "dark",
+			"surface": "detail",
+			"overflow": {
+				"document": {
+					"scrollWidth": 1280,
+					"clientWidth": 1280,
+					"scrollHeight": 3782,
+					"clientHeight": 800
+				},
+				"main": {
+					"scrollWidth": 1280,
+					"clientWidth": 1280,
+					"scrollHeight": 3722,
+					"clientHeight": 3722
+				},
+				"header": {
+					"scrollWidth": 1280,
+					"clientWidth": 1280,
+					"scrollHeight": 1158,
+					"clientHeight": 1158
+				},
+				"body": {
+					"scrollWidth": 1280,
+					"clientWidth": 1280,
+					"scrollHeight": 3722,
+					"clientHeight": 3722
+				}
+			},
+			"checks": {
+				"backLink": {
+					"underline": "none",
+					"offset": "auto"
+				}
+			}
+		},
+		{
+			"viewport": "mobile-375",
+			"scheme": "light",
+			"surface": "list",
+			"overflow": {
+				"document": {
+					"scrollWidth": 375,
+					"clientWidth": 375,
+					"scrollHeight": 5542,
+					"clientHeight": 812
+				},
+				"main": {
+					"scrollWidth": 375,
+					"clientWidth": 375,
+					"scrollHeight": 5487,
+					"clientHeight": 5487
+				},
+				"header": {
+					"scrollWidth": 375,
+					"clientWidth": 375,
+					"scrollHeight": 669,
+					"clientHeight": 669
+				},
+				"body": {
+					"scrollWidth": 343,
+					"clientWidth": 343,
+					"scrollHeight": 637,
+					"clientHeight": 637
+				}
+			},
+			"checks": {
+				"loadMoreIsButtonPrimitive": {
+					"hasFillSpan": true,
+					"borderRadius": "9999px"
+				}
+			}
+		},
+		{
+			"viewport": "mobile-375",
+			"scheme": "light",
+			"surface": "detail",
+			"overflow": {
+				"document": {
+					"scrollWidth": 375,
+					"clientWidth": 375,
+					"scrollHeight": 3372,
+					"clientHeight": 812
+				},
+				"main": {
+					"scrollWidth": 375,
+					"clientWidth": 375,
+					"scrollHeight": 3317,
+					"clientHeight": 3317
+				},
+				"header": {
+					"scrollWidth": 375,
+					"clientWidth": 375,
+					"scrollHeight": 916,
+					"clientHeight": 916
+				},
+				"body": {
+					"scrollWidth": 375,
+					"clientWidth": 375,
+					"scrollHeight": 3317,
+					"clientHeight": 3317
+				}
+			},
+			"checks": {
+				"backLink": {
+					"underline": "none",
+					"offset": "auto"
+				}
+			}
+		},
+		{
+			"viewport": "mobile-375",
+			"scheme": "dark",
+			"surface": "list",
+			"overflow": {
+				"document": {
+					"scrollWidth": 375,
+					"clientWidth": 375,
+					"scrollHeight": 5542,
+					"clientHeight": 812
+				},
+				"main": {
+					"scrollWidth": 375,
+					"clientWidth": 375,
+					"scrollHeight": 5487,
+					"clientHeight": 5487
+				},
+				"header": {
+					"scrollWidth": 375,
+					"clientWidth": 375,
+					"scrollHeight": 669,
+					"clientHeight": 669
+				},
+				"body": {
+					"scrollWidth": 343,
+					"clientWidth": 343,
+					"scrollHeight": 637,
+					"clientHeight": 637
+				}
+			},
+			"checks": {
+				"loadMoreIsButtonPrimitive": {
+					"hasFillSpan": true,
+					"borderRadius": "9999px"
+				}
+			}
+		},
+		{
+			"viewport": "mobile-375",
+			"scheme": "dark",
+			"surface": "detail",
+			"overflow": {
+				"document": {
+					"scrollWidth": 375,
+					"clientWidth": 375,
+					"scrollHeight": 3372,
+					"clientHeight": 812
+				},
+				"main": {
+					"scrollWidth": 375,
+					"clientWidth": 375,
+					"scrollHeight": 3317,
+					"clientHeight": 3317
+				},
+				"header": {
+					"scrollWidth": 375,
+					"clientWidth": 375,
+					"scrollHeight": 916,
+					"clientHeight": 916
+				},
+				"body": {
+					"scrollWidth": 375,
+					"clientWidth": 375,
+					"scrollHeight": 3317,
+					"clientHeight": 3317
+				}
+			},
+			"checks": {
+				"backLink": {
+					"underline": "none",
+					"offset": "auto"
+				}
+			}
+		},
+		{
+			"viewport": "mobile-390",
+			"scheme": "light",
+			"surface": "list",
+			"overflow": {
+				"document": {
+					"scrollWidth": 390,
+					"clientWidth": 390,
+					"scrollHeight": 5532,
+					"clientHeight": 844
+				},
+				"main": {
+					"scrollWidth": 390,
+					"clientWidth": 390,
+					"scrollHeight": 5477,
+					"clientHeight": 5477
+				},
+				"header": {
+					"scrollWidth": 390,
+					"clientWidth": 390,
+					"scrollHeight": 669,
+					"clientHeight": 669
+				},
+				"body": {
+					"scrollWidth": 358,
+					"clientWidth": 358,
+					"scrollHeight": 602,
+					"clientHeight": 602
+				}
+			},
+			"checks": {
+				"loadMoreIsButtonPrimitive": {
+					"hasFillSpan": true,
+					"borderRadius": "9999px"
+				}
+			}
+		},
+		{
+			"viewport": "mobile-390",
+			"scheme": "light",
+			"surface": "detail",
+			"overflow": {
+				"document": {
+					"scrollWidth": 390,
+					"clientWidth": 390,
+					"scrollHeight": 3380,
+					"clientHeight": 844
+				},
+				"main": {
+					"scrollWidth": 390,
+					"clientWidth": 390,
+					"scrollHeight": 3325,
+					"clientHeight": 3325
+				},
+				"header": {
+					"scrollWidth": 390,
+					"clientWidth": 390,
+					"scrollHeight": 925,
+					"clientHeight": 925
+				},
+				"body": {
+					"scrollWidth": 390,
+					"clientWidth": 390,
+					"scrollHeight": 3325,
+					"clientHeight": 3325
+				}
+			},
+			"checks": {
+				"backLink": {
+					"underline": "none",
+					"offset": "auto"
+				}
+			}
+		},
+		{
+			"viewport": "mobile-390",
+			"scheme": "dark",
+			"surface": "list",
+			"overflow": {
+				"document": {
+					"scrollWidth": 390,
+					"clientWidth": 390,
+					"scrollHeight": 5532,
+					"clientHeight": 844
+				},
+				"main": {
+					"scrollWidth": 390,
+					"clientWidth": 390,
+					"scrollHeight": 5477,
+					"clientHeight": 5477
+				},
+				"header": {
+					"scrollWidth": 390,
+					"clientWidth": 390,
+					"scrollHeight": 669,
+					"clientHeight": 669
+				},
+				"body": {
+					"scrollWidth": 358,
+					"clientWidth": 358,
+					"scrollHeight": 602,
+					"clientHeight": 602
+				}
+			},
+			"checks": {
+				"loadMoreIsButtonPrimitive": {
+					"hasFillSpan": true,
+					"borderRadius": "9999px"
+				}
+			}
+		},
+		{
+			"viewport": "mobile-390",
+			"scheme": "dark",
+			"surface": "detail",
+			"overflow": {
+				"document": {
+					"scrollWidth": 390,
+					"clientWidth": 390,
+					"scrollHeight": 3380,
+					"clientHeight": 844
+				},
+				"main": {
+					"scrollWidth": 390,
+					"clientWidth": 390,
+					"scrollHeight": 3325,
+					"clientHeight": 3325
+				},
+				"header": {
+					"scrollWidth": 390,
+					"clientWidth": 390,
+					"scrollHeight": 925,
+					"clientHeight": 925
+				},
+				"body": {
+					"scrollWidth": 390,
+					"clientWidth": 390,
+					"scrollHeight": 3325,
+					"clientHeight": 3325
+				}
+			},
+			"checks": {
+				"backLink": {
+					"underline": "none",
+					"offset": "auto"
+				}
+			}
+		}
+	],
+	"verdict": {
+		"ok": false,
+		"failures": [
+			"detail/desktop/light: back link carries no TextLink underline",
+			"detail/desktop/dark: back link carries no TextLink underline",
+			"detail/mobile-375/light: back link carries no TextLink underline",
+			"detail/mobile-375/dark: back link carries no TextLink underline",
+			"detail/mobile-390/light: back link carries no TextLink underline",
+			"detail/mobile-390/dark: back link carries no TextLink underline"
+		]
+	}
+}

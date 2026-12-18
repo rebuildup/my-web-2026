@@ -460,7 +460,6 @@ async function main() {
 				const context = await browser.newContext({
 					viewport: { width: vp.width, height: vp.height },
 					deviceScaleFactor: 1,
-					reducedMotion: 'reduce',
 				});
 				// Deny analytics consent so captures are deterministic.
 				await context.addInitScript(() => {
@@ -488,6 +487,15 @@ async function main() {
 						await context.close();
 						continue;
 					}
+					// Geometry must be a function of the page, not of
+					// animation phase: since Issue #1534 there is no
+					// reduced-motion opt-out, so the collector freezes
+					// motion explicitly instead of emulating the
+					// preference.
+					await page.addStyleTag({
+						content:
+							'*, *::before, *::after { animation: none !important; transition: none !important; }',
+					});
 					await page.waitForTimeout(400);
 					// Scroll through the document so lazy media loads, then
 					// settle back at the top before measuring geometry.

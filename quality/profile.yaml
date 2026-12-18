@@ -22,10 +22,13 @@
 # roster and its quality-gate coverage in sync. See the
 # `route_quality_coverage` block below.
 #
-# Issue #403 adds `a11y:reduced-motion:check` to `gates.fast`: the
-# reduced-motion opt-out pairing is a property of the shipped source,
-# so it is decided on every `validate:fast` run rather than only when
-# someone remembers to capture the verification artefact.
+# Issue #403 added `a11y:reduced-motion:check` to `gates.fast`; Issue
+# #1534 inverted the contract it enforces — there is no reduced-motion
+# opt-out, so the gate now refuses any preference read, media query,
+# Panda condition or data-motion hook that would let
+# `prefers-reduced-motion` stop an animation. Same placement rationale:
+# a property of the shipped source, decided on every `validate:fast`
+# run rather than only when someone remembers to capture the artefact.
 #
 # Issue #407 adds `a11y:table:code:check` to `gates.fast` for the same
 # reason: whether a shipped table keeps its caption and a scoped header,
@@ -344,15 +347,19 @@ gates:
       # by .gitignore itself). Status-only findings; a matched value is never
       # rendered (AGENTS.md section 4).
       - 'pnpm run secret:scan'
-      # Issue #403: the shipped reduced-motion contract. Every motion
-      # surface in `src/**` must carry the `data-motion` hook, must read
-      # (or receive and branch on) the shared preference, and must be
-      # nameable by a reduced-motion selector in `src/styles.css`; the
-      # universal reduced-motion floor has to exist. Pure Node text
-      # analysis, so it costs a source walk. The browser half of the
-      # same evidence is `pnpm run capture:a11y-reduced-motion`, which
-      # is an artefact capture and therefore not a fast gate.
-      - 'pnpm run a11y:reduced-motion:check' # reduced-motion opt-out pairing (Issue #403)
+      # Issue #1534 (inverting #403): the unconditional-motion
+      # contract. No `prefers-reduced-motion` opt-out may exist anywhere
+      # in `src/**` — no preference reads, no media queries, no Panda
+      # `_motionSafe`/`_motionReduce` conditions, no `data-motion`
+      # hooks, no `src/editorial/reduced-motion.ts` contract module,
+      # no stylesheet floor — because every animation must play under
+      # `reduce` too. Autoplaying media stays forbidden (WCAG 2.2.2).
+      # Pure Node text analysis, so it costs a source walk. The browser
+      # half of the same evidence is `pnpm run
+      # capture:a11y-reduced-motion`, which renders the motion-parity
+      # fixture under both Playwright emulations and is an artefact
+      # capture, therefore not a fast gate.
+      - 'pnpm run a11y:reduced-motion:check' # unconditional-motion contract (Issue #1534)
       # Issue #396: the icon-button accessible-name contract. Every
       # icon-only button under `src/**` must carry a mechanism that
       # supplies an accessible name (aria-label / aria-labelledby /
@@ -1295,7 +1302,7 @@ css_syntax:
       covers: 'preflight + tokens + recipes + utilities generated from panda.config.ts and src/**'
     - id: src-css
       kind: 'files (src/**/*.css)'
-      covers: 'hand-written sheets — src/styles.css @font-face descriptors, @layer order, reduced-motion override'
+      covers: 'hand-written sheets — src/styles.css @font-face descriptors and @layer order'
   rules:
     syntax:
       - 'unclosed_block / stray_close_brace'

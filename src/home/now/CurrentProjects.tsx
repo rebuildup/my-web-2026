@@ -1,15 +1,12 @@
-import { css, cx } from '../../../styled-system/css';
+import { css } from '../../../styled-system/css';
 import { PageSection } from '../../editorial/primitives/blocks/PageSection.tsx';
 import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
+import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
 import { Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
 import { Grid, GridItem } from '../../editorial/primitives/layout/Grid.tsx';
 import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/media/materialSymbolPaths.ts';
 import { noteSansMd } from '../../editorial/primitives/type/shared-styles.ts';
-import {
-	CURRENT_LOCATION_CHANGE_MOTION,
-	usePrefersReducedMotion,
-} from '../../editorial/reduced-motion.ts';
 import { daysBetween, formatCount, formatDuration, formatRelativeDay } from './data/derive.ts';
 import {
 	RECENT_UPDATE_WINDOW_DAYS,
@@ -59,8 +56,9 @@ import { useChangedProjectIds } from './useChangedProjects.ts';
  * Motion
  * ------
  * One surface: a row that CHANGED since this browser last rendered the
- * section gets a marker, and — unless the visitor asked for reduced motion —
- * that marker fades up once (200ms, `current-location-change`). The set of
+ * section gets a marker, and that marker fades up once (200ms,
+ * `current-location-change`) — unconditionally, since Issue #1534
+ * removed the reduced-motion opt-out. The set of
  * changed ids comes from `useChangedProjectIds`, which compares committed
  * facts and never derived values, so a day passing animates nothing. On a
  * first visit there is nothing to compare and nothing moves.
@@ -128,28 +126,13 @@ export interface CurrentProjectsProps {
 // A module-scope `css()` is the normal pattern in this repository; it only has
 // to be annotatable where an excluded importer is the sole edge to the entry.
 
-/** The shared link treatment — the home capabilities grid's link. */
-const linkClassName = /* @__PURE__ */ css({
-	display: 'inline-flex',
-	alignItems: 'center',
-	gap: '2',
-	marginBlockStart: '3',
-	fontFamily: 'sans',
-	fontSize: 'sm',
-	fontWeight: '600',
-	color: 'text.accent',
-	textDecoration: 'underline',
-	textUnderlineOffset: '0.18em',
-	textDecorationThickness: '1px',
-	_focusVisible: {
-		outline: '2px solid {colors.border.focus}',
-		outlineOffset: '4px',
-		borderRadius: '2px',
-	},
-	_hover: {
-		textDecorationThickness: '2px',
-	},
-});
+/**
+ * Issue #1522 (DS-2) — the row's transition element is a `TextLink`
+ * (`standalone` — the list-row affordance: ink + underline, block
+ * padding for the row hit area). The link affordance, hover ink step
+ * and focus ring are the primitive's contract; the drawn arrow glyph
+ * stays `aria-hidden` (Issue #823 — the label carries the name).
+ */
 
 const seeAllLinkClassName = /* @__PURE__ */ css({
 	marginBlockStart: '1',
@@ -345,16 +328,13 @@ function metaRows(project: CurrentProjectRecord, today: string): MetaRow[] {
 /**
  * The change marker.
  *
- * `data-motion` names the hook the stylesheet's reduced-motion block
- * targets, and the `reducedMotion` branch means the reduced document emits
- * no animation at all — the marker is still there, because the marker is
- * information and the fade is decoration.
+ * The marker is information — "this row changed since you last looked"
+ * — and its one-time fade is decoration that plays unconditionally
+ * (Issue #1534).
  */
-function ChangeMarker({ reducedMotion }: { reducedMotion: boolean }) {
+function ChangeMarker() {
 	return (
 		<span
-			data-motion={CURRENT_LOCATION_CHANGE_MOTION}
-			data-motion-state={reducedMotion ? 'reduced' : 'animated'}
 			data-testid="home-current-project-changed"
 			className={css({
 				fontFamily: 'sans',
@@ -371,14 +351,10 @@ function ChangeMarker({ reducedMotion }: { reducedMotion: boolean }) {
 				borderRadius: 'full',
 				backgroundColor: 'bg.surface',
 				color: 'text.accent',
-				...(reducedMotion
-					? {}
-					: {
-							animationName: 'currentLocationChange',
-							animationDuration: '200ms',
-							animationTimingFunction: 'ease-out',
-							animationFillMode: 'both',
-						}),
+				animationName: 'currentLocationChange',
+				animationDuration: '200ms',
+				animationTimingFunction: 'ease-out',
+				animationFillMode: 'both',
 			})}
 		>
 			前回の表示から更新
@@ -390,14 +366,13 @@ interface ProjectRowProps {
 	readonly project: CurrentProjectRecord;
 	readonly today: string;
 	readonly changed: boolean;
-	readonly reducedMotion: boolean;
 	/** `true` when the list is grouped, so the level is already in the heading. */
 	readonly grouped: boolean;
 	/** Position in the ordered published list (1-based) — the row's index number. */
 	readonly index: number;
 }
 
-function ProjectRow({ project, today, changed, reducedMotion, grouped, index }: ProjectRowProps) {
+function ProjectRow({ project, today, changed, grouped, index }: ProjectRowProps) {
 	const Heading = grouped ? 'h4' : 'h3';
 	const rows = metaRows(project, today);
 	const level = project.weight?.level;
@@ -424,16 +399,16 @@ function ProjectRow({ project, today, changed, reducedMotion, grouped, index }: 
 								{WEIGHT_LEVEL_LABELS[level.value]}
 							</span>
 						) : null}
-						{changed ? <ChangeMarker reducedMotion={reducedMotion} /> : null}
+						{changed ? <ChangeMarker /> : null}
 					</div>
 					<p lang="ja" className={statusClassName}>
 						{project.statusJa}
 					</p>
 					{project.link ? (
-						<a href={project.link.href} className={linkClassName}>
+						<TextLink variant="standalone" href={project.link.href}>
 							<span>{project.link.label}</span>
 							<MaterialSymbol d={ARROW_FORWARD_PATH} size={16} />
-						</a>
+						</TextLink>
 					) : null}
 				</GridItem>
 				{rows.length > 0 ? (
@@ -521,7 +496,6 @@ export function CurrentProjects({
 	const published = selectPublishedProjects(projects, today);
 	const visible = limit === undefined ? published : published.slice(0, limit);
 	const groups = groupByWeight(visible);
-	const reducedMotion = usePrefersReducedMotion();
 	const changedIds = useChangedProjectIds(published);
 	const _recent = recentlyUpdatedCount(published, today);
 	const summary = currentProjectsSummary(projects, today);
@@ -562,7 +536,6 @@ export function CurrentProjects({
 									project={project}
 									today={today}
 									changed={changedIds.has(project.id)}
-									reducedMotion={reducedMotion}
 									grouped
 									index={orderIndex.get(project.id) ?? 1}
 								/>
@@ -579,7 +552,6 @@ export function CurrentProjects({
 						project={project}
 						today={today}
 						changed={changedIds.has(project.id)}
-						reducedMotion={reducedMotion}
 						grouped={false}
 						index={orderIndex.get(project.id) ?? 1}
 					/>
@@ -628,13 +600,14 @@ export function CurrentProjects({
 			) : null}
 			{renderEnumeration('h3')}
 			{seeAllHref && published.length > visible.length ? (
-				<a
+				<TextLink
+					variant="standalone"
 					href={seeAllHref}
-					className={cx(linkClassName, seeAllLinkClassName)}
+					className={seeAllLinkClassName}
 					data-testid="home-current-projects-see-all"
 				>
 					すべて見る ({published.length} 件)
-				</a>
+				</TextLink>
 			) : null}
 		</PageSection>
 	);

@@ -1,5 +1,6 @@
 import { css, cx } from '../../../../styled-system/css';
 import { StateMark } from '../../../editorial/primitives/feedback/StateMark.tsx';
+import { TextLink } from '../../../editorial/primitives/feedback/TextLink.tsx';
 import { Cluster, Stack, listResetClassName } from '../../../editorial/primitives/layout/Flow.tsx';
 import { Grid, GridItem } from '../../../editorial/primitives/layout/Grid.tsx';
 import { MaterialSymbol } from '../../../editorial/primitives/media/Symbol.tsx';
@@ -291,7 +292,11 @@ function WorkMeta({ project }: { project: PortfolioProject }) {
 
 function CaseStudyLink({ slug }: { slug: string }) {
 	return (
-		<a
+		// Issue #1523 — the link affordance is `TextLink` (DS-2 C-6):
+		// the accent ink, underline, hover step and focus ring are the
+		// primitive's; the mono register is this element's own and is
+		// carried as a className extension.
+		<TextLink
 			href={`/portfolio/${slug}`}
 			className={css({
 				display: 'inline-flex',
@@ -300,15 +305,11 @@ function CaseStudyLink({ slug }: { slug: string }) {
 				alignSelf: 'flex-start',
 				fontFamily: 'mono',
 				fontSize: 'sm',
-				color: 'text.default',
-				textDecoration: 'none',
-				_hover: { textDecoration: 'underline' },
-				_focusVisible: focusRing,
 			})}
 		>
 			case study
 			<MaterialSymbol d={ARROW_FORWARD_PATH} size={16} />
-		</a>
+		</TextLink>
 	);
 }
 

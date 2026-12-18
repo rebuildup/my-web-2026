@@ -1,4 +1,4 @@
-import { css } from '../../../../styled-system/css';
+import { css, cx } from '../../../../styled-system/css';
 import { Badge } from '../../../editorial/primitives/controls/Badge.tsx';
 
 import { PageSection } from '../../../editorial/primitives/blocks/PageSection.tsx';
@@ -10,7 +10,6 @@ import { Grid, Split } from '../../../editorial/primitives/layout/Grid.tsx';
 import {
 	eyebrowMonoXs,
 	eyebrowMonoXsLoose,
-	focusRing,
 	pageTitleFlush,
 	rowWrapGap3,
 	tagMonoXsCaps,
@@ -49,6 +48,37 @@ export interface PortfolioDetailProps {
 	project: PortfolioProject;
 	adjacent: PortfolioAdjacent;
 }
+
+/**
+ * Issue #1523 — the page's own registers, carried as extensions on
+ * the DS-2 primitives (never restyled INTO them):
+ *
+ * - `backLinkClassName` keeps the back link's mono eyebrow register;
+ *   the ink, underline, hover and focus ring are `TextLink`'s.
+ * - `adjacentLinkClassName` turns the standalone row link into a
+ *   two-line stack (eyebrow over title); padding, hover surface and
+ *   focus ring are `TextLink variant="standalone"`'s.
+ * - `adjacentTitleClassName` is the adjacent nav's title line.
+ */
+const backLinkClassName = css({
+	fontFamily: 'mono',
+	fontSize: 'xs',
+	letterSpacing: '0.04em',
+	textTransform: 'uppercase',
+});
+
+const adjacentLinkClassName = css({
+	flexDirection: 'column',
+	alignItems: 'flex-start',
+});
+
+const adjacentTitleClassName = css({
+	fontFamily: 'sans',
+	fontSize: 'md',
+	fontWeight: '600',
+	color: 'text.default',
+	lineHeight: '1.4',
+});
 
 const SECTION_DEFINITIONS: ReadonlyArray<{
 	id: string;
@@ -135,12 +165,17 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 	// Issue #1278 — the hero split and the no-media fallback render the
 	// same role/period `<dl>`; one element keeps the two branches from
 	// drifting (and from doubling the C-4 grid signature).
+	// Issue #1523 — the pair rows are a wrapping flex row now, not a
+	// bespoke `gridTemplateColumns` track list: label–value metadata is
+	// structure without a grid (C-4 reserves the grid for real track
+	// decisions; layout-system.md §4.4 "never enclose").
 	const rolePeriodList = (
 		<dl
 			className={css({
 				margin: '0',
-				display: 'grid',
-				gridTemplateColumns: { base: '1fr', sm: 'auto auto auto auto' },
+				display: 'flex',
+				flexWrap: 'wrap',
+				alignItems: 'baseline',
 				columnGap: '6',
 				rowGap: '2',
 				fontFamily: 'sans',
@@ -180,23 +215,14 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 					<PageSection rhythm="hero" labelledBy="portfolio-detail-heading">
 						<div className={css(vStackGap6)}>
 							<div className={css(rowWrapGap3)}>
-								<a
-									href="/portfolio"
-									className={css({
-										fontFamily: 'mono',
-										fontSize: 'xs',
-										letterSpacing: '0.04em',
-										textTransform: 'uppercase',
-										color: 'text.muted',
-										textDecoration: 'none',
-										_focusVisible: focusRing,
-										_hover: {
-											color: 'text.default',
-										},
-									})}
-								>
+								{/* Issue #1523 — the back link is a `TextLink` (DS-2
+								    C-6): the ink, underline, hover step and focus
+								    ring are the primitive's; the mono eyebrow
+								    register is this page's own and is carried as
+								    a className extension. */}
+								<TextLink href="/portfolio" className={backLinkClassName}>
 									← Back to portfolio
-								</a>
+								</TextLink>
 								{project.facets[0] ? (
 									<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
 										· {FACET_LABEL[project.facets[0]]}
@@ -354,7 +380,21 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 							<Stack as="ul" gap="3" className={listResetClassName}>
 								{project.links.map((link) => (
 									<li key={link.id}>
-										<a
+										{/* Issue #1523 — the link affordance is `TextLink`
+										    (DS-2 C-6): the accent ink, underline, hover
+										    step and focus ring are the primitive's. The
+										    className extension keeps ONLY the URL-breaking
+										    layout contract (Issue #871): `flexWrap` lets
+										    the label and the URL sit on separate lines,
+										    `minWidth: 0` lets the flex item shrink below
+										    its content size, and `overflowWrap` supplies
+										    the break opportunity inside a URL with no
+										    break opportunity (e.g.
+										    `https://github.com/rebuildup/Aulymo_v03`) —
+										    without them the anchor's max-content width
+										    exceeds the viewport at 390px and the WHOLE
+										    document scrolls sideways (measured 410 / 390). */}
+										<TextLink
 											href={link.url}
 											target="_blank"
 											rel="noopener noreferrer"
@@ -362,34 +402,15 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 												display: 'inline-flex',
 												gap: '3',
 												alignItems: 'baseline',
-												// Issue #871: a URL with no break opportunity
-												// (e.g. `https://github.com/rebuildup/Aulymo_v03`)
-												// is one unbreakable run. Without these three
-												// properties the anchor's max-content width
-												// exceeds the viewport at 390px and the WHOLE
-												// document scrolls sideways (measured
-												// 410 / 390). `flexWrap` lets the label and the
-												// URL sit on separate lines; `minWidth: 0` lets
-												// the flex item shrink below its content size;
-												// `overflowWrap` supplies the break opportunity
-												// inside the URL itself.
 												flexWrap: 'wrap',
 												minWidth: '0',
 												maxWidth: '100%',
 												overflowWrap: 'anywhere',
-												fontFamily: 'sans',
-												fontSize: 'md',
-												color: 'text.accent',
-												textDecoration: 'underline',
-												textUnderlineOffset: '0.18em',
-												textDecorationThickness: '1px',
-												_focusVisible: focusRing,
-												_hover: { textDecorationThickness: '2px' },
 											})}
 										>
 											<span className={css(eyebrowMonoXs)}>{LINK_LABEL[link.kind]}</span>
 											<span>{link.label ?? link.url}</span>
-										</a>
+										</TextLink>
 									</li>
 								))}
 							</Stack>
@@ -420,40 +441,24 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 								<Grid as="ul" columns={2} columnGap="6" rowGap="4" className={listResetClassName}>
 									<li>
 										{adjacent.prev ? (
-											<a
+											/* Issue #1523 — the adjacent nav links are
+											    `TextLink variant="standalone"` (DS-2 C-6):
+											    the row-level padding/radius, hover and the
+											    ink focus ring are the primitive's — the
+											    hand-rolled `_focusVisible` outline and
+											    block padding (the last C-6 debt on this
+											    file) are gone. The extension only turns
+											    the row into a two-line stack. */
+											<TextLink
 												href={`/portfolio/${adjacent.prev.slug}`}
-												className={css({
-													display: 'flex',
-													flexDirection: 'column',
-													gap: '2',
-													paddingBlock: '4',
-													color: 'text.default',
-													textDecoration: 'none',
-													_focusVisible: {
-														outline: '2px solid {colors.border.focus}',
-														outlineOffset: '4px',
-														borderRadius: '2px',
-													},
-													_hover: {
-														textDecoration: 'underline',
-													},
-												})}
+												variant="standalone"
+												className={adjacentLinkClassName}
 											>
 												<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
 													← Previous
 												</span>
-												<span
-													className={css({
-														fontFamily: 'sans',
-														fontSize: 'md',
-														fontWeight: '600',
-														color: 'text.default',
-														lineHeight: '1.4',
-													})}
-												>
-													{adjacent.prev.title}
-												</span>
-											</a>
+												<span className={adjacentTitleClassName}>{adjacent.prev.title}</span>
+											</TextLink>
 										) : (
 											<span
 												aria-hidden="true"
@@ -473,41 +478,19 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 									</li>
 									<li>
 										{adjacent.next ? (
-											<a
+											<TextLink
 												href={`/portfolio/${adjacent.next.slug}`}
-												className={css({
-													display: 'flex',
-													flexDirection: 'column',
-													gap: '2',
-													paddingBlock: '4',
-													color: 'text.default',
-													textDecoration: 'none',
-													textAlign: 'right',
-													_focusVisible: {
-														outline: '2px solid {colors.border.focus}',
-														outlineOffset: '4px',
-														borderRadius: '2px',
-													},
-													_hover: {
-														textDecoration: 'underline',
-													},
-												})}
+												variant="standalone"
+												className={cx(adjacentLinkClassName, css({ textAlign: 'right' }))}
 											>
-												<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
+												<span
+													aria-hidden="true"
+													className={css(eyebrowMonoXsLoose, { textAlign: 'right' })}
+												>
 													Next →
 												</span>
-												<span
-													className={css({
-														fontFamily: 'sans',
-														fontSize: 'md',
-														fontWeight: '600',
-														color: 'text.default',
-														lineHeight: '1.4',
-													})}
-												>
-													{adjacent.next.title}
-												</span>
-											</a>
+												<span className={adjacentTitleClassName}>{adjacent.next.title}</span>
+											</TextLink>
 										) : (
 											<span
 												aria-hidden="true"

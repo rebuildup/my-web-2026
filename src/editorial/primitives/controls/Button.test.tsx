@@ -14,7 +14,6 @@ describe('Button motion contract', () => {
 		expect(html).toContain('data-btn-frame');
 		expect(html).toContain('data-btn-icon');
 		expect(html.match(/data-btn-char/g)).toHaveLength(4);
-		expect(html).toContain('data-motion="button-pop"');
 	});
 
 	it('preserves native disabled and link attributes', () => {

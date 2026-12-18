@@ -172,8 +172,13 @@ function PortfolioFacetView() {
 			    itself, so on this route it started at the viewport's left
 			    edge while every other block on the page sits on the
 			    container's left key line. The Container puts it back on
-			    the page's shared axis. */}
-			<Container>
+			    the page's shared axis. Issue #1523 — the band joins the
+			    SAME canvas every PageSection below renders: `Container`
+			    variant="wide" (the 1024px page canvas of layout-system.md
+			    §5.0), not the narrower reading measure, so the widget's
+			    edges sit on the page grid instead of a second, narrower
+			    axis. */}
+			<Container variant="wide">
 				<ReactionsWidget data={reactions} />
 			</Container>
 			<PortfolioList

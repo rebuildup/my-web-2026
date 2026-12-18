@@ -118,10 +118,16 @@ below are in place; ruleset id `#22942689` (`main-protection`).
       `release-*` the additional `cf-typegen check` step must pass.
       Issue #937: heavy verification is not repeated per ticket
       merge — ticket PRs run `validate:fast`, `release-*` pushes run
-      `validate:fast` + `cf-typegen:check`, and the frozen candidate
-      is verified once by `workflow_dispatch` (full
-      `validate:integration` + Playwright E2E). Playwright E2E also
-      runs on the release PR and on PRs labelled `ui-change`.
+      `validate:fast` + `cf-typegen:check`. Issue #1531 pins ONE full
+      validation per candidate tree: the release PR (base `main`) is
+      the only `validate:integration` + Playwright E2E + compat +
+      viewport + storybook-axe run a candidate gets; the freeze
+      `workflow_dispatch` on the release branch produces the attested
+      bytes pair only (build + cf-typegen + attestation, no second
+      full suite), and the post-merge push to `main` runs
+      `validate:fast` + `cf-typegen:check` + the dedicated build pair
+      that leaves the Phase B attested bytes. Playwright E2E and the
+      heavy browser suites also run on PRs labelled `ui-change`.
 - [x] `release-* -> main` only is enforced via the head-ref
       policy check in `.github/workflows/ci.yml` (PRs into `main`
       whose `head_ref` does not match `^release-` fail the check).
@@ -264,7 +270,9 @@ production domain to be wired (Issue #43 / ADR-0014):
 
 9. The artifact attestation manifest (Issue #476) has been produced for
    the release branch head. `pnpm run artifact:attestation:check` runs at
-   the end of `validate:integration`, hashes the exact
+   the end of `validate:integration` and, since Issue #1531, as the
+   dedicated generation step of the freeze `workflow_dispatch` on
+   `release-*`. It hashes the exact
    `.cloudflare/output/v0` Build Output produced by the GitHub Actions
    `validate` job in production mode, and records its source commit,
    `package.json` version, declared dependency ranges, `pnpm-lock.yaml`
@@ -349,8 +357,8 @@ production domain to be wired (Issue #43 / ADR-0014):
    | Who | the release owner (human). The manifest, the bytes and the tag live outside the runner, and `AGENTS.md` §6 keeps the release PR merge / tag / publish under the same human gate. |
    | Phase A — when | after the **freeze run** (`workflow_dispatch` on the candidate SHA) is green and **before** the release PR is merged (step 10 / 11). |
    | Phase B — when | after step 11 created the merge commit and step 12 created the tag, and **before** the GitHub Release is published. |
-   | Phase A — which run | the freeze run — the `workflow_dispatch` run whose `github.sha` is the frozen candidate commit (= the release head at freeze). Issue #937: a `release-*` push no longer builds, so the push run is NOT the evidence; the pull_request run builds the merge commit, not the released commit, so it is not the evidence either. |
-   | Phase B — which run | the `push` run on `main` whose `github.sha` is the merge commit the tag names. It runs `validate:integration` and retains `artifact-attestation-<merge-sha>` + `cf-build-output-<merge-sha>`; find it with `gh run list --branch main --commit <merge-sha>`. If the tag was placed on any other commit, the same rule applies — the run must be the tag target commit's own. |
+   | Phase A — which run | the freeze run — the `workflow_dispatch` run whose `github.sha` is the frozen candidate commit (= the release head at freeze). Issue #937: a `release-*` push no longer builds, so the push run is NOT the evidence; the pull_request run builds the merge commit, not the released commit, so it is not the evidence either. Issue #1531: the freeze dispatch runs the attested-bytes obligations only (dedicated `build:production` + `artifact:attestation:check` + cf-typegen + uploads) — the full-suite validation of the same tree is the release PR run, so the freeze run is NOT a second full validation. |
+   | Phase B — which run | the `push` run on `main` whose `github.sha` is the merge commit the tag names. Issue #1531 removed the full `validate:integration` re-run from push `main` (the merge commit's tree is the merge ref the release PR just validated); the run builds through the dedicated production-build steps and retains `artifact-attestation-<merge-sha>` + `cf-build-output-<merge-sha>`; find it with `gh run list --branch main --commit <merge-sha>`. If the tag was placed on any other commit, the same rule applies — the run must be the tag target commit's own. |
    | Phase A — which commands | `gh run download <run-id> -n artifact-attestation-<sha> -D .tmp/release-manifest/<sha>` and `gh run download <run-id> -n cf-build-output-<sha> -D .tmp/release-bytes/<sha>`, then `pnpm run artifact:attestation:check -- --manifest=<downloaded manifest> --artifact-dir=.tmp/release-bytes/<sha>` and `pnpm run artifact:bytes:check -- --artifact-dir=.tmp/release-bytes/<sha> --manifest=<downloaded manifest>` (the second command states the reason code when the retained bytes differ from the recorded ones, and scans the retained bytes for a secret shape). release ブランチの head 以外の commit（チケットブランチの push run など）を照合するときは、checkout の HEAD ではなく manifest の source.commit と比較させるため `--source-sha=<run の commit>` を渡す。渡さないと byte が一致していても `SOURCE_COMMIT_MISMATCH` で FAIL する。 |
    | Phase B — which commands | the same two downloads against the merge commit's run, then `git fetch --tags` and `pnpm run artifact:attestation:check -- --manifest=<downloaded manifest> --artifact-dir=.tmp/release-bytes/<merge-sha> --release-tag="v<version>"` (the tag supplies the expected source commit, so no `--source-sha` is needed) plus the same `artifact:bytes:check`. |
    | Where the result is recorded | the release report, and the verification record `docs/verification/supply-chain/attestation-byte-comparison-<date>.md` (run id, commit, artifact names, both verdicts, the tag). A run without that record is "not executed". Phase B gets its own record (or dated section) naming the merge commit, the tag and both verdicts; the phase-A record stays as the candidate evidence and is not rewritten. |

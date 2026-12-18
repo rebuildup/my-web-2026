@@ -358,12 +358,17 @@ allowlist エントリだけを受理する（何も抑止していないエン�
 [`docs/verification/standards/css-validated.md`](verification/standards/css-validated.md)。
 
 CI (`.github/workflows/ci.yml`) splits verification by trigger
-(Issue #937): a ticket PR (base `release-*` or a numeric branch) runs
-`validate:fast` on the merge ref; a `release-*` push runs
-`validate:fast` + `cf-typegen:check`; the release PR, `workflow_dispatch`
-(the candidate freeze) and pushes to `main` run `validate:integration`.
-The same job also installs the Playwright Chromium binary and runs
-the E2E suite against `pnpm dev`.
+(Issue #937, deduped by Issue #1531): a ticket PR (base `release-*` or
+a numeric branch) runs `validate:fast` on the merge ref; a `release-*`
+push runs `validate:fast` + `cf-typegen:check`; the release PR (base
+`main`) is the ONE full candidate run (`validate:integration` + E2E),
+a freeze `workflow_dispatch` on `release-*` produces the attested-bytes
+pair only (dedicated `build:production` + `artifact:attestation:check`
++ cf-typegen, no second full suite), and a push to `main` runs
+`validate:fast` + `cf-typegen:check` + the same dedicated build pair
+for the merge commit's Phase B attested bytes. The same job also
+installs the Playwright Chromium binary and runs the E2E suite against
+`pnpm dev` on the release PR (and on `ui-change` PRs).
 
 ## Route bundle budget (Issue #482)
 
@@ -822,8 +827,11 @@ pnpm run verify:compat-screenshot  # render the matrix + write the WebP
 | `playwright-report/`              | Playwright HTML report (CI only, uploaded for failure inspection) |
 | `docs/verification/compat/browsers-matrix.webp` | committed verification screenshot       |
 
-CI runs the same command from `.github/workflows/compat.yml` (push to
-`main` / `release-*`, every PR into them, and `workflow_dispatch`) and
+CI runs the same command from `.github/workflows/compat.yml` (the
+release PR, `ui-change` labelled ticket PRs, and a `workflow_dispatch`
+on a non-release branch — Issue #1531 removed the push-to-`main` and
+release-branch-dispatch triggers, which re-measured the tree the
+release PR just measured) and
 uploads the matrix plus the raw report as artefacts. The workflow's
 `runner` input exists so a host-dependent engine behaviour can be
 measured on `macos-latest` as well as `ubuntu-latest`.
@@ -896,8 +904,11 @@ pnpm run verify:viewport-diff-grid  # render the grid + write the WebP
 | `.tmp/viewport-screenshots/`             | per-cell and per-control captures                   |
 | `docs/verification/compat/viewport-diff-grid.webp` | committed verification screenshot       |
 
-CI runs the same command from `.github/workflows/viewport.yml` (push to
-`main` / `release-*`, every PR into them, and `workflow_dispatch`) and
+CI runs the same command from `.github/workflows/viewport.yml` (the
+release PR, `ui-change` labelled ticket PRs, and a `workflow_dispatch`
+on a non-release branch — Issue #1531 removed the push-to-`main` and
+release-branch-dispatch triggers, which re-measured the tree the
+release PR just measured) and
 uploads the grid plus the raw report as artefacts. The workflow's
 `runner` input exists so a host-dependent layout measurement can be
 re-measured on `macos-latest` as well as `ubuntu-latest`.

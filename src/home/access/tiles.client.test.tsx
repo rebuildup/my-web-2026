@@ -17,9 +17,7 @@ afterEach(() => cleanup());
 
 describe('CounterTile pointer behavior', () => {
 	it('does not build on a non-primary pointer press and builds on a primary press', () => {
-		const { container } = render(
-			<CounterTile data={normal} digitEffect={DIGIT_EFFECTS.counter} reducedMotion={false} />,
-		);
+		const { container } = render(<CounterTile data={normal} digitEffect={DIGIT_EFFECTS.counter} />);
 		const slot = container.querySelector('[data-digit]');
 		expect(slot?.querySelector('svg')?.getAttribute('data-digit-construction')).toBe('false');
 		if (!slot) throw new Error('digit slot did not render');
@@ -32,19 +30,13 @@ describe('CounterTile pointer behavior', () => {
 
 	it('replays the ink sweep on hover and leaves the count readable after an update', () => {
 		const { container, rerender } = render(
-			<CounterTile data={normal} digitEffect={DIGIT_EFFECTS.counter} reducedMotion={false} />,
+			<CounterTile data={normal} digitEffect={DIGIT_EFFECTS.counter} />,
 		);
 		const slot = container.querySelector('[data-digit]');
 		if (!slot) throw new Error('digit slot did not render');
 		fireEvent.pointerEnter(slot, { pointerType: 'mouse', clientX: 1, clientY: 1 });
 		expect(slot.querySelectorAll('mask').length).toBeGreaterThan(0);
-		rerender(
-			<CounterTile
-				data={{ ...normal, count: 1235 }}
-				digitEffect={DIGIT_EFFECTS.counter}
-				reducedMotion={false}
-			/>,
-		);
+		rerender(<CounterTile data={{ ...normal, count: 1235 }} digitEffect={DIGIT_EFFECTS.counter} />);
 		expect(screen.getByRole('img', { name: '1,235 page views' })).toBeTruthy();
 		expect(container.querySelectorAll('[data-digit]').length).toBe(7);
 	});

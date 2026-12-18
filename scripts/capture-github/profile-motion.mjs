@@ -16,19 +16,20 @@
  *    Frames are taken at fixed offsets after image decode; pixel
  *    diffs between frames are the machine verdict that the entrance
  *    animation actually progresses, settles once and does not replay.
- * 3. Also captures two reduced-motion probes per variant so the
- *    record distinguishes DECLARATION from EFFECTIVENESS:
+ * 3. Also captures two reduced-motion probes per variant. Since
+ *    Issue #1534 there is no reduced-motion opt-out anywhere, so the
+ *    probes now prove PARITY, not suppression:
  *      - `<img>` embed inside a `reducedMotion: 'reduce'` context —
- *        Chromium does NOT propagate the embedder's preference into
- *        the SVG image document, so the animation still runs
- *        (recorded, not failed — engine limitation, see README).
+ *        recorded alongside the settle frame.
  *      - the SVG as a TOP-LEVEL document (`file://` navigation) in a
- *        reduce context — the `@media` kill rule IS evaluated there,
- *        proving the shipped declaration works where the engine
- *        honours it.
+ *        reduce context — the computed animation-name read must
+ *        report the SAME animated elements a no-preference document
+ *        reports. That is the machine verdict that the preference
+ *        changes nothing.
  * 4. Asserts the SVG markup contract: `animation-fill-mode: both`
  *    longhand present, the `backwards forwards` shorthand absent,
- *    the reduce opt-out passes `selfContainedStylesheetOptOut`.
+ *    and NO `prefers-reduced-motion` opt-out anywhere in the
+ *    stylesheet (Issue #1534).
  * 5. Writes the 16 SVGs to `docs/verification/github-profile/
  *    v22-motion/svg/` and 7-tile contact sheets next to them.
  *
@@ -48,7 +49,6 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { selfContainedStylesheetOptOut } from '../check-reduced/motion.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const ENTRY_TS = join(REPO_ROOT, 'scripts', 'scripts/github-profile/motion-entry.ts');
@@ -238,9 +238,11 @@ async function captureVariant(browser, variant, svgAbsPath) {
 	}
 	// reduced-motion probes. The img-reduce frame is compared against
 	// the img-embed settle frame (same geometry). The doc probes use a
-	// computed animation-name read: reduce must report ZERO animated
-	// elements while a no-preference doc context reports >0 — this
-	// certifies the @media kill rule independent of animation timing.
+	// computed animation-name read in BOTH contexts: since Issue #1534
+	// the reduce document must report the SAME animated elements as
+	// the no-preference document — parity is the contract, and the
+	// read is timing-independent (a finished animation still reports
+	// its keyframe name).
 	const imgReduce = await shotInContext('img', REDUCE_PROBE_AT, 'reduce');
 	const docReduce = await shotInContext('doc', REDUCE_PROBE_AT, 'reduce');
 	const docNormal = await shotInContext('doc', REDUCE_PROBE_AT, 'no-preference');
@@ -289,11 +291,13 @@ function assertMarkup(svg, name) {
 	if (/animation:[^;]*\bbackwards\b[^;]*\bforwards\b/.test(svg)) {
 		problems.push('shorthand fill-mode keywords still present');
 	}
-	if (!/@media[^{]*prefers-reduced-motion/.test(svg)) problems.push('missing reduce @media rule');
-	// reuse the gate's own opt-out classifier on the <style> region
-	const style = /<style[^>]*>([\s\S]*?)<\/style>/.exec(svg)?.[1] ?? '';
-	if (style && !selfContainedStylesheetOptOut(`<style>${style}</style>`)) {
-		problems.push('selfContainedStylesheetOptOut rejected the stylesheet');
+	// Issue #1534: the SVG must carry NO reduced-motion opt-out — the
+	// preference is not consulted anywhere in the shipped markup.
+	if (/@media[^{]*prefers-reduced-motion/.test(svg)) {
+		problems.push('a prefers-reduced-motion @media rule is still shipped');
+	}
+	if (/prefers-reduced-motion/.test(svg)) {
+		problems.push('prefers-reduced-motion appears in the SVG markup');
 	}
 	if (problems.length > 0) {
 		throw new Error(`${name}: markup contract failed — ${problems.join('; ')}`);
@@ -402,18 +406,17 @@ export async function run({ checkOnly = false } = {}) {
 					`post-settle change exceeds 2.5% local ambient budget (settleVsReplay=${settleVsReplay}, ratio=${(settleVsReplayRatio * 100).toFixed(2)}%)`,
 				);
 			}
-			// reduced-motion probes: the img-embed non-propagation is a
-			// documented engine limitation (recorded, not gated); the
-			// doc-mode computed animation-name pair gates that the
-			// @media kill rule actually applies where the engine honours
-			// it — timing-independent (Issue #1368 review).
-			if (docAnim.reduce?.animated !== 0) {
+			// reduced-motion probes: the img-embed frame is recorded for
+			// the contact sheet; the doc-mode computed animation-name
+			// pair gates that the reduce document reports the SAME
+			// animations as the no-preference document — Issue #1534
+			// parity, timing-independent (Issue #1368 review).
+			const docReduceCount = docAnim.reduce?.animated ?? null;
+			const docNormalCount = docAnim.normal?.animated ?? null;
+			if (docReduceCount === null || docReduceCount !== docNormalCount || docNormalCount === 0) {
 				problems.push(
-					`document-context reduce still declares animations (animated=${docAnim.reduce?.animated})`,
+					`document-context reduce/normal animation counts differ or are empty (reduce=${docReduceCount}, normal=${docNormalCount}) — the preference must not change the rendered motion`,
 				);
-			}
-			if (!docAnim.normal || docAnim.normal.animated === 0) {
-				problems.push('document-context no-preference reports no animations (probe broken)');
 			}
 			if (problems.length > 0) failures.push(`${variant.name}: ${problems.join('; ')}`);
 

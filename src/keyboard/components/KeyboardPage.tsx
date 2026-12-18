@@ -1,17 +1,22 @@
 import { useId, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
-import { css } from '../../../styled-system/css';
+import { css, cx } from '../../../styled-system/css';
 import { ScrollRegion } from '../../editorial/blocks/table.tsx';
 import { PageHero } from '../../editorial/primitives/blocks/PageHero.tsx';
 import { PageSection } from '../../editorial/primitives/blocks/PageSection.tsx';
 import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
 import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
 import { Disclosure } from '../../editorial/primitives/controls/Disclosure.tsx';
+import { Panel } from '../../editorial/primitives/feedback/Panel.tsx';
 import { StateMark } from '../../editorial/primitives/feedback/StateMark.tsx';
 import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
 import { Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
 import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
-import { focusRing, vStackGap2 } from '../../editorial/primitives/type/shared-styles.ts';
+import {
+	controlMotionClass,
+	focusRing,
+	vStackGap2,
+} from '../../editorial/primitives/type/shared-styles.ts';
 import { formatDate, layerLabel, shortRef } from '../format.ts';
 import { KEYBOARD_DEFAULT_LAYER } from '../types.ts';
 import type {
@@ -66,44 +71,6 @@ const GROUP_LABEL: Readonly<Record<KeyboardLayerGroup, string>> = {
 	extra: '追加',
 };
 
-const _heroInnerStyle = css({
-	display: 'flex',
-	flexDirection: 'column',
-	alignItems: 'flex-start',
-	gap: '5',
-	maxWidth: '52rem',
-});
-
-const _eyebrowStyle = css({
-	margin: '0',
-	fontFamily: 'mono',
-	fontSize: 'xs',
-	letterSpacing: '0.08em',
-	textTransform: 'uppercase',
-	// Issue #887: `text.accent` is the LINK ink now, and this eyebrow is
-	// not a link. It keeps plain ink and no underline — an underline
-	// here would advertise an anchor that does not exist.
-	color: 'text.default',
-});
-
-const _titleStyle = css({
-	margin: '0',
-	fontFamily: 'heading',
-	fontSize: { base: '3xl', md: '5xl' },
-	fontWeight: '700',
-	lineHeight: '1.15',
-	letterSpacing: '-0.02em',
-	color: 'text.default',
-});
-
-const _leadStyle = css({
-	margin: '0',
-	fontSize: { base: 'md', md: 'lg' },
-	lineHeight: '1.75',
-	color: 'text.muted',
-	textWrap: 'pretty',
-});
-
 const factRowStyle = css({
 	display: 'flex',
 	flexWrap: 'wrap',
@@ -117,17 +84,15 @@ const bodyStyle = css({
 	gap: '5',
 });
 
+// Issue #1526 (DS-3 §4.4): the sync status sits inside a
+// `PageSection tone="sunken"` band — the section already frames it,
+// so the strip itself is NOT a card ("the section already frames it"
+// is the named anti-pattern). Structure without a box.
 const statusStripStyle = css({
 	display: 'flex',
 	flexDirection: { base: 'column', md: 'row' },
 	alignItems: { base: 'flex-start', md: 'center' },
 	gap: '3',
-	padding: '4',
-	borderRadius: 'md',
-	borderWidth: '1px',
-	borderStyle: 'solid',
-	borderColor: 'border.subtle',
-	backgroundColor: 'bg.surface',
 });
 
 const statusTextStyle = css({
@@ -145,16 +110,15 @@ const metaTextStyle = css({
 	color: 'text.muted',
 });
 
+// Issue #1526 (DS-3 §4.4): the two platform flow blocks are peer
+// reading matter in a Grid pair — the mechanical test (replace the box
+// with whitespace plus one hairline separator and lose no meaning)
+// says they must NOT be cards. Proximity and the step list carry the
+// structure; no border, no fill.
 const flowCardStyle = css({
 	display: 'flex',
 	flexDirection: 'column',
 	gap: '3',
-	padding: '5',
-	borderRadius: 'md',
-	borderWidth: '1px',
-	borderStyle: 'solid',
-	borderColor: 'border.subtle',
-	backgroundColor: 'bg.surface',
 });
 
 const flowTitleStyle = css({
@@ -226,6 +190,13 @@ const platformTabStyle = css({
 	},
 });
 
+// Issue #1526 (DS-2): the tab controls stay semantic `role="tab"`
+// buttons (the DS-2 closed set has no tab primitive, C-6's named
+// intentional non-control), but their state change now rides the
+// shared control interaction contract — `controlMotionClass` (the
+// `durations.control` 150ms step) — instead of restating a transition
+// per tab style. Both tab styles compose it at the call site.
+
 const layerTablistStyle = css(vStackGap2);
 
 const layerGroupStyle = css({
@@ -284,24 +255,19 @@ const captionStyle = css({
 	color: 'text.muted',
 });
 
-const safePanelStyle = css({
+// Issue #1526 (DS-3 §4.4): the safe state is an explicit state block
+// (decision criterion 2), so it renders as a `Panel` — never as a
+// hand-assembled border + fill + radius combo.
+const safePanelLayoutStyle = css({
 	display: 'flex',
 	alignItems: 'flex-start',
 	gap: '3',
-	padding: '5',
-	borderRadius: 'md',
-	borderWidth: '1px',
-	borderStyle: 'solid',
-	borderColor: 'border.strong',
-	backgroundColor: 'bg.surface',
 });
 
-const tableWrapStyle = css({
-	borderWidth: '1px',
-	borderStyle: 'solid',
-	borderColor: 'border.subtle',
-	borderRadius: 'md',
-});
+// Issue #1526 (DS-3): a table does not get a box — the header rule
+// and the caption carry the structure (the same rule the shared
+// `DataTable` records). The `ScrollRegion` owns the overflow contract,
+// so the reference tables render straight inside it.
 
 const tableStyle = css({
 	width: '100%',
@@ -342,14 +308,11 @@ const tableStyle = css({
 	},
 });
 
+// Issue #1526 (DS-3 §4.4): the adoption / sync notes are reading
+// matter — one-off emphasis is typography, not a box. No fill, no
+// hairline enclosure.
 const calloutStyle = css({
 	margin: '0',
-	padding: '4',
-	borderRadius: 'md',
-	borderWidth: '1px',
-	borderStyle: 'solid',
-	borderColor: 'border.subtle',
-	backgroundColor: 'bg.subtle',
 	fontSize: 'sm',
 	lineHeight: '1.7',
 	color: 'text.default',
@@ -538,7 +501,7 @@ function KeyboardPageReady({
 										aria-selected={selected}
 										aria-controls={`${baseId}-panel-${entry.id}`}
 										tabIndex={selected ? 0 : -1}
-										className={platformTabStyle}
+										className={cx(platformTabStyle, controlMotionClass)}
 										onClick={() => selectPlatform(entry)}
 										onKeyDown={(event) => onPlatformKeyDown(event, index)}
 									>
@@ -596,7 +559,7 @@ function KeyboardPageReady({
 															aria-controls={`${baseId}-layer-panel-${platform.id}`}
 															tabIndex={selected ? 0 : -1}
 															aria-label={`${layerLabel(layer.id)}（${GROUP_LABEL[layer.group]}）`}
-															className={layerTabStyle}
+															className={cx(layerTabStyle, controlMotionClass)}
 															onClick={() => selectLayer(layer)}
 															onKeyDown={(event) => onLayerKeyDown(event, index)}
 														>
@@ -684,10 +647,7 @@ function KeyboardPageReady({
 						<Disclosure
 							summary={`hidutil UserKeyMapping の全対応（${platform.hidutil.mappings.length} 件）`}
 						>
-							<ScrollRegion
-								label="hidutil UserKeyMapping の対応表。横にスクロールできます。"
-								className={tableWrapStyle}
-							>
+							<ScrollRegion label="hidutil UserKeyMapping の対応表。横にスクロールできます。">
 								<table className={tableStyle}>
 									<caption>
 										hidutil UserKeyMapping（{platform.hidutil.mappings.length} 件、元の JSON の順）
@@ -735,10 +695,7 @@ function KeyboardPageReady({
 					    callout above already states the decision a reader
 					    needs (which ref is adopted, by whom). */}
 					<Disclosure summary={`出典と最終同期の一覧（${data.manifest.sources.length} sources）`}>
-						<ScrollRegion
-							label="出典と最終同期の一覧。横にスクロールできます。"
-							className={tableWrapStyle}
-						>
+						<ScrollRegion label="出典と最終同期の一覧。横にスクロールできます。">
 							<table className={tableStyle}>
 								<caption>
 									{syncedLine(data.syncedAt)} / stale 判定 {data.staleAfterDays} 日
@@ -808,8 +765,10 @@ function SafePanel({ title, message }: { title: string; message: string }) {
 	return (
 		// `role="status"` announces the state change textually. `<output>`
 		// is phrasing content, and this panel contains block paragraphs.
+		// The block itself is a Panel (DS-3 §4.4 state block, Issue #1526);
+		// `variant="subtle"` separates it from the page by FILL.
 		// biome-ignore lint/a11y/useSemanticElements: the panel contains block content, so a div with role=status is the right element.
-		<div className={safePanelStyle} role="status">
+		<Panel variant="subtle" padding="4" role="status" className={safePanelLayoutStyle}>
 			<StateMark kind="unreachable" size="sm" />
 			<div>
 				<p
@@ -825,7 +784,7 @@ function SafePanel({ title, message }: { title: string; message: string }) {
 				</p>
 				<p className={captionStyle}>{message}</p>
 			</div>
-		</div>
+		</Panel>
 	);
 }
 

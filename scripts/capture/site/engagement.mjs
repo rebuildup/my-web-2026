@@ -25,10 +25,10 @@
  *     position readout, a progressbar, and ArrowLeft / ArrowRight on
  *     the deck region (exercised for real, not assumed).
  *   - The interactive variant is opened a SECOND time in a
- *     `reducedMotion: 'reduce'` context: the step panel must report
- *     `data-motion-state="reduced"` and computed `animation-name:
- *     none`, while the normal context reports `animated` — the
- *     reduced-motion row of the Issue's comparison is a DOM fact.
+ *     `reducedMotion: 'reduce'` context: since Issue #1534 there is
+ *     no reduced-motion opt-out, the step panel must report the SAME
+ *     `engagementStep` animation in both contexts — the
+ *     motion-parity row of the Issue's comparison is a DOM fact.
  *   - No undeclared link may appear, every colophon note must render,
  *     and neither variant may scroll sideways.
  *
@@ -513,20 +513,21 @@ function assertWorkCardFacts(card, work, variant, failures) {
 
 /**
  * The reduced-motion assertion (pure): the interactive deck's step
- * panel must be animated in the normal context and fully opted out
- * in the reduce context — same facts, no motion.
+ * panel must report the SAME `engagementStep` animation in the
+ * normal and the reduce context — Issue #1534 removed the opt-out,
+ * so the preference must not change the rendered motion.
  */
 export function verifyReducedMotionPair(normal, reduced) {
 	const failures = [];
-	if (normal?.motionState !== 'animated' || normal?.animationName === 'none') {
-		failures.push(
-			`the normal context did not animate the step (state=${normal?.motionState}, animation=${normal?.animationName})`,
-		);
-	}
-	if (reduced?.motionState !== 'reduced' || reduced?.animationName !== 'none') {
-		failures.push(
-			`the reduce context still animates the step (state=${reduced?.motionState}, animation=${reduced?.animationName})`,
-		);
+	for (const [sideName, side] of [
+		['normal', normal],
+		['reduce', reduced],
+	]) {
+		if (side?.animationName !== 'engagementStep') {
+			failures.push(
+				`the ${sideName} context did not animate the step (animation=${side?.animationName})`,
+			);
+		}
 	}
 	return { ok: failures.length === 0, failures };
 }
@@ -548,7 +549,7 @@ export const READ_DOCUMENT = () => {
 	const text = (element) => (element?.textContent ?? '').replace(/\s+/g, ' ').trim();
 	const cardText = (element) => (element?.innerText ?? '').replace(/\s+/g, ' ').trim();
 	const root = document.querySelector('[data-engagement-variant]');
-	const stepPanel = document.querySelector('[data-motion="engagement-step"]');
+	const stepPanel = document.querySelector('[data-engagement-step]');
 	return {
 		title: text(document.querySelector('h1')),
 		variant: root?.getAttribute('data-engagement-variant') ?? null,
@@ -568,7 +569,6 @@ export const READ_DOCUMENT = () => {
 		},
 		motion: stepPanel
 			? {
-					motionState: stepPanel.getAttribute('data-motion-state'),
 					animationName: getComputedStyle(stepPanel).animationName,
 				}
 			: null,
@@ -751,7 +751,8 @@ async function main() {
 					}
 
 					// The reduced-motion pair — only the interactive
-					// variant has motion to opt out of.
+					// variant has motion, and since Issue #1534 the
+					// reduce preference must not stop it.
 					let reducedMotion = null;
 					if (capture.variant === 'interactive') {
 						const normalMotion = observation.motion;

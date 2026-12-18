@@ -520,8 +520,9 @@ describe('renderBand2Svg', () => {
  * standalone profile surface embeds one `<style>` + `@keyframes`
  * block, animates each element once with `both` fill (backwards +
  * forwards — the only valid single keyword covering both phases),
- * keeps base presentation at the final state, and dies instantly
- * under `prefers-reduced-motion: reduce`.
+ * keeps base presentation at the final state, and plays every
+ * entrance and ambient role unconditionally — Issue #1534 removed
+ * the `prefers-reduced-motion` kill-switch platform-wide.
  */
 describe('entrance motion (§27)', () => {
 	const surfaces: Record<string, () => string> = {
@@ -569,34 +570,16 @@ describe('entrance motion (§27)', () => {
 				expect(svg).toContain('animation-fill-mode:both');
 			});
 
-			it('carries the reduced-motion kill-switch for every entrance and ambient role', () => {
-				expect(svg).toContain('@media (prefers-reduced-motion:reduce)');
-				expect(svg).toContain('animation:none!important');
-				const reduceBlock =
-					svg.match(/@media \(prefers-reduced-motion:reduce\)\{[^}]+\}/)?.[0] ?? '';
-				for (const role of [
-					'rise',
-					'fade',
-					'pop',
-					'settle',
-					'drawx',
-					'drawy',
-					'drawarc',
-					'halo',
-					'breath',
-					'sheen',
-					'arcgleam',
-				]) {
-					expect(reduceBlock).toContain(`.gp-${role}`);
-				}
+			it('emits no prefers-reduced-motion kill-switch (Issue #1534)', () => {
+				expect(svg).not.toContain('prefers-reduced-motion');
 			});
 
 			it('keeps base presentation at the final state and emits valid XML without duplicate attributes (§27.4 / §29.20)', () => {
 				// Entrance-animated data elements never carry a hidden base —
 				// the from-state exists only inside @keyframes. Additive ambient
 				// overlays (`gp-halo`, `gp-sheen`, `gp-arcgleam`) intentionally
-				// carry base `opacity="0"` so CSS-less / reduced-motion renders
-				// remain clean and identical to the static design.
+				// carry base `opacity="0"` so CSS-less renders remain clean
+				// and identical to the static design.
 				expect(svg).not.toMatch(
 					/<[a-z]+[^>]*opacity="0"[^>]*class="gp-(?:rise|fade|pop|settle|drawx|drawy|drawarc)"/,
 				);

@@ -84,13 +84,6 @@ export const rowGap3 = css.raw({
 	gap: '3',
 });
 
-export const rowCenterGap2Min = css.raw({
-	display: 'flex',
-	alignItems: 'center',
-	gap: '2',
-	minWidth: '0',
-});
-
 export const spaceSection = { base: '16', lg: '24' } as const;
 
 export const eyebrowMonoSm = css.raw({
@@ -359,9 +352,13 @@ export const inlineIconRow = css.raw({
  */
 
 // Literal classes are visible to Panda's static extractor at their source.
+// The 150ms step is `durations.control` (raw token, Issue #1484) — the
+// shared control transition is its single consumer, so the generated CSS
+// resolves it to `var(--durations-control)` and the token has no unused
+// alias beside the contract.
 export const controlMotionClass = css({
 	transition:
-		'background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease',
+		'background-color {durations.control} ease, color {durations.control} ease, border-color {durations.control} ease, transform {durations.control} ease, box-shadow {durations.control} ease',
 	_active: { transform: 'translateY(1px)' },
 });
 
@@ -387,4 +384,15 @@ export const focusRingMediaFocus = css.raw({
 		outlineOffset: '4px',
 		borderRadius: '6px',
 	},
+});
+
+/**
+ * Card-level elevation for the DS-3 `float` expression
+ * (layout-system.md §4.4): the `controlFloat` resting shadow without
+ * the hover/active steps — a card lifts off the page ground, it does
+ * not respond as a control. The resting shadow must stay
+ * byte-identical to `controlFloatClass`'s base value.
+ */
+export const cardFloatClass = css({
+	boxShadow: '0 1px 2px rgba(11, 16, 32, 0.05), 0 12px 32px rgba(11, 16, 32, 0.14)',
 });

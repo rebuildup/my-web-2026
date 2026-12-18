@@ -6,11 +6,11 @@ import { SectionHeading } from '../editorial/primitives/blocks/SectionHeading.ts
 import { SkipLink } from '../editorial/primitives/blocks/SkipLink.tsx';
 import { Panel } from '../editorial/primitives/feedback/Panel.tsx';
 import { TextLink } from '../editorial/primitives/feedback/TextLink.tsx';
+import { Container } from '../editorial/primitives/layout/Container.tsx';
 import { Stack, listResetClassName } from '../editorial/primitives/layout/Flow.tsx';
 import { Split } from '../editorial/primitives/layout/Grid.tsx';
 import {
 	bodySansMdReset,
-	focusRing,
 	noteMonoSm,
 	vStackGap1,
 } from '../editorial/primitives/type/shared-styles.ts';
@@ -92,22 +92,30 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 				</p>
 			</PageHero>
 			<main id="main">
+				{/* Issue #1524 — /contact is a reading surface: the channel
+				    rows sit on the 800 px reading measure (`Container`
+				    default, DS-1 §5.0), not the 1024 px section canvas the
+				    `PageSection` primitive renders. The section's tone band
+				    keeps spanning the page; only the reading column is
+				    narrowed. */}
 				<PageSection labelledBy="channels-heading">
-					<SectionHeading
-						id="channels-heading"
-						eyebrow="01 — Channels"
-						title="現在利用可能な channel"
-						description="各 channel には用途を明示しています。掲載中の channel は実在が確認されたものです。最終確認から時間が経過した channel には要再検証の注記を付けています。"
-						variant="default"
-					/>
-					{empty ? (
-						<EmptyState unverifiable={unverifiableCount > 0} />
-					) : (
-						<>
-							{channels.some((ch) => ch.audit === 'due') ? <AuditDueNotice /> : null}
-							<ChannelList channels={channels} />
-						</>
-					)}
+					<Container>
+						<SectionHeading
+							id="channels-heading"
+							eyebrow="01 — Channels"
+							title="現在利用可能な channel"
+							description="各 channel には用途を明示しています。掲載中の channel は実在が確認されたものです。最終確認から時間が経過した channel には要再検証の注記を付けています。"
+							variant="default"
+						/>
+						{empty ? (
+							<EmptyState unverifiable={unverifiableCount > 0} />
+						) : (
+							<>
+								{channels.some((ch) => ch.audit === 'due') ? <AuditDueNotice /> : null}
+								<ChannelList channels={channels} />
+							</>
+						)}
+					</Container>
 				</PageSection>
 			</main>
 		</>
@@ -182,36 +190,25 @@ function ChannelRow({ channel }: { channel: PublicContactChannel }) {
 					<span lang="ja">用途: {PURPOSE_LABEL_JA[channel.purpose]}</span>
 					<span lang="en"> · {PURPOSE_LABEL_EN[channel.purpose]}</span>
 				</p>
-				<a
+				{/* Issue #1524 — the external-link affordance is the
+				    TextLink primitive's (DS-2 C-6): ink + underline + hover
+				    ink step + focus ring are the same contract the Home
+				    rows use — `standalone` is the row-level variant. The
+				    safe `rel`/`target` pair and the `→` leave-site mark are
+				    unchanged. */}
+				<TextLink
+					variant="standalone"
 					href={channel.url}
 					rel="noopener noreferrer"
 					target="_blank"
 					data-testid="contact-channel-link"
-					className={css({
-						display: 'inline-flex',
-						alignItems: 'center',
-						gap: '2',
-						fontFamily: 'sans',
-						fontSize: 'md',
-						fontWeight: '600',
-						color: 'text.accent',
-						// Issue #887: `text.accent` is ink, so the underline carries
-						// the affordance at rest; the `→` still marks it as leaving
-						// this site.
-						textDecoration: 'underline',
-						textUnderlineOffset: '0.18em',
-						textDecorationThickness: '1px',
-						overflowWrap: 'break-word',
-						_hover: { textDecorationThickness: '2px' },
-						_focusVisible: focusRing,
-					})}
 				>
 					<span
-						// Flex item inside the inline-flex anchor: a single
+						// Flex item inside the inline-flex link: a single
 						// over-long URL segment must be allowed to shrink
 						// below its min-content width, or the row overflows
 						// at 375px instead of wrapping at a `<wbr>`.
-						className={css({ minWidth: '0' })}
+						className={css({ minWidth: '0', overflowWrap: 'break-word' })}
 					>
 						{urlSegments.map((segment, index) => (
 							<Fragment key={`${index}:${segment}`}>
@@ -226,7 +223,7 @@ function ChannelRow({ channel }: { channel: PublicContactChannel }) {
 						))}
 					</span>
 					<span aria-hidden="true">→</span>
-				</a>
+				</TextLink>
 				<span className={css(noteMonoSm)}>{verifiedLabel}</span>
 			</div>
 		</Split>

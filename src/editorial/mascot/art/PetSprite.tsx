@@ -10,11 +10,6 @@ import {
 } from 'react';
 import { css } from '../../../../styled-system/css';
 import { ANALYTICS_CONSENT_OFFSET_PROPERTY } from '../../measurement/consent.ts';
-import {
-	PET_REACTION_MOTION,
-	resolveReducedMotion,
-	usePrefersReducedMotion,
-} from '../../reduced-motion.ts';
 import { rawTokens } from '../../type/tokens.ts';
 import {
 	PET_DRAG_THRESHOLD_PX,
@@ -73,14 +68,13 @@ import {
  *     reads as alive rather than a pasted image. It is the only
  *     ambient motion — every other reaction stays finite (0.7 s
  *     greeting, 0.9 s gaze) or bound to an interaction (drag). The
- *     loop is decorative (`aria-hidden`), carries no information,
- *     never moves the sprite's position, and is fully suppressed
- *     under `prefers-reduced-motion: reduce` at both the render and
- *     the stylesheet layer.
+ *     loop is decorative (`aria-hidden`), carries no information, and
+ *     never moves the sprite's position. It plays unconditionally
+ *     (Issue #1534): `prefers-reduced-motion: reduce` does not stop it.
  *   - No JS frame-stepping. Multi-frame poses are committed strips
  *     translated by a CSS `steps()` animation, so the motion is
- *     visible to the reduced-motion gate and can be stopped by the
- *     stylesheet as well as by the render-time branch.
+ *     visible to the motion gate and cannot be stopped by the
+ *     stylesheet either.
  *
  * Accessibility
  * -------------
@@ -252,22 +246,7 @@ interface DragState {
 	direction: 'run-left' | 'run-right' | null;
 }
 
-export interface PetSpriteProps {
-	/**
-	 * Force the preference answer instead of reading the media query.
-	 *
-	 * Production callers pass nothing: the component asks the shared
-	 * contract, which answers `false` on the server and the visitor's
-	 * real preference after hydration. A unit test and a Storybook
-	 * fixture pass a value so the renders are deterministic.
-	 */
-	readonly reducedMotion?: boolean;
-}
-
-export function PetSprite({ reducedMotion: override }: PetSpriteProps = {}) {
-	const systemPrefersReducedMotion = usePrefersReducedMotion();
-	const reducedMotion = override ?? systemPrefersReducedMotion;
-
+export function PetSprite() {
 	const boxRef = useRef<HTMLDivElement | null>(null);
 	const [pose, setPose] = useState<PetPose>('idle');
 	const [position, setPosition] = useState<PetPositionPixels | null>(null);
@@ -345,17 +324,12 @@ export function PetSprite({ reducedMotion: override }: PetSpriteProps = {}) {
 	);
 
 	// The greeting is a reaction to arriving on the page, so it starts
-	// after hydration and never in the server document. The preference
-	// is read LIVE here rather than taken from the render: the first
-	// client render still carries the server snapshot (`false`), so a
-	// render-time guard would start the greeting for exactly the
-	// visitors who asked it not to start. Reading it inside the effect
-	// also means a later preference flip cannot replay it — the effect
-	// has no dependency that changes with the preference.
+	// after hydration and never in the server document. Motion is
+	// unconditional (Issue #1534): the greeting plays for every
+	// visitor.
 	useEffect(() => {
-		if (resolveReducedMotion(override)) return;
 		showPose('wave', ARRIVAL_MS, 'wave');
-	}, [override, showPose]);
+	}, [showPose]);
 
 	// Publish the footprint the document reserves so a focused element is
 	// never left behind the character (see FOCUS_OFFSET_PROPERTY). The
@@ -423,7 +397,6 @@ export function PetSprite({ reducedMotion: override }: PetSpriteProps = {}) {
 	// Reaction 2 — the reader's scroll direction. Asking for an animation
 	// frame first keeps a fast scroll from flooding React with renders.
 	useEffect(() => {
-		if (reducedMotion) return;
 		let last = window.scrollY;
 		let frame: number | null = null;
 		const onScroll = () => {
@@ -432,7 +405,7 @@ export function PetSprite({ reducedMotion: override }: PetSpriteProps = {}) {
 				frame = null;
 				if (dragRef.current !== null) return;
 				const current = window.scrollY;
-				const next = scrollPose(false, current - last);
+				const next = scrollPose(current - last);
 				if (next === null) return;
 				last = current;
 				markActive();
@@ -444,21 +417,16 @@ export function PetSprite({ reducedMotion: override }: PetSpriteProps = {}) {
 			window.removeEventListener('scroll', onScroll);
 			if (frame !== null) cancelAnimationFrame(frame);
 		};
-	}, [reducedMotion, markActive, showPose]);
+	}, [markActive, showPose]);
 
 	// Reaction 3 — the pointer coming near. This only reads coordinates:
 	// the listener is passive and the page keeps every event it had.
 	useEffect(() => {
-		if (reducedMotion) return;
 		const onPointerMove = (event: PointerEvent) => {
 			if (dragRef.current !== null) return;
 			const box = boxRef.current;
 			if (box === null) return;
-			const next = lookPose(
-				false,
-				{ x: event.clientX, y: event.clientY },
-				box.getBoundingClientRect(),
-			);
+			const next = lookPose({ x: event.clientX, y: event.clientY }, box.getBoundingClientRect());
 			if (next === null) {
 				if (poseSourceRef.current === 'pointer') showPose('idle', null, 'pointer');
 				return;
@@ -468,7 +436,7 @@ export function PetSprite({ reducedMotion: override }: PetSpriteProps = {}) {
 		};
 		window.addEventListener('pointermove', onPointerMove, { passive: true });
 		return () => window.removeEventListener('pointermove', onPointerMove);
-	}, [reducedMotion, markActive, showPose]);
+	}, [markActive, showPose]);
 
 	const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
 		if (event.pointerType === 'mouse' && event.button !== 0) return;
@@ -505,7 +473,7 @@ export function PetSprite({ reducedMotion: override }: PetSpriteProps = {}) {
 			return;
 		}
 		drag.moved = true;
-		drag.direction = dragPose(reducedMotion, event.clientX - drag.lastX, drag.direction);
+		drag.direction = dragPose(event.clientX - drag.lastX, drag.direction);
 		drag.lastX = event.clientX;
 		setPosition(
 			clampPosition(
@@ -594,23 +562,17 @@ export function PetSprite({ reducedMotion: override }: PetSpriteProps = {}) {
 	const idleStyle = css({ animation: 'petIdle 3000ms steps(6, jump-none) infinite' });
 
 	let animationStyle: string | null = null;
-	if (!reducedMotion) {
-		if (pose === 'wave') animationStyle = waveStyle;
-		else if (pose === 'run-right' || pose === 'run-left') animationStyle = runStyle;
-		else if (pose === 'idle') animationStyle = idleStyle;
-	}
+	if (pose === 'wave') animationStyle = waveStyle;
+	else if (pose === 'run-right' || pose === 'run-left') animationStyle = runStyle;
+	else if (pose === 'idle') animationStyle = idleStyle;
 
-	// Growing is itself a reaction, so it is one of the things reduced
-	// motion turns off: the character keeps its resting size and never
-	// resizes on scroll, approach or drag.
-	//
 	// Issue #767 — below `xl` the active pose keeps the resting scale.
 	// The page reserves a corridor sized to the resting footprint
 	// (`./safe-area.ts`), and growing to 1.0 would push the sprite back
 	// into that corridor on narrow screens. From `xl` up the centred
 	// reading column leaves the full box clear, so the growth returns.
 	const wideViewport = useWideViewport();
-	const scale = active && !reducedMotion && wideViewport ? 1 : REST_SCALE;
+	const scale = active && wideViewport ? 1 : REST_SCALE;
 	const positionStyle: CSSProperties =
 		position === null
 			? {
@@ -644,7 +606,6 @@ export function PetSprite({ reducedMotion: override }: PetSpriteProps = {}) {
 					src={POSE_SOURCE[pose]}
 					alt=""
 					aria-hidden="true"
-					data-motion={PET_REACTION_MOTION}
 					width={FRAME_WIDTH * POSE_FRAMES[pose]}
 					height={FRAME_HEIGHT}
 					draggable={false}

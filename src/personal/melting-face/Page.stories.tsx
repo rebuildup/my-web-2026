@@ -11,7 +11,7 @@ import {
 	MELTING_FACE_LEGEND,
 	MELTING_FACE_SECTIONS,
 } from './Page.preview.ts';
-import { MeltingFaceFallback, MeltingFaceMark, MeltingFaceMotif } from './Page.tsx';
+import { MeltingFaceFallback, MeltingFaceMotif } from './Page.tsx';
 
 /**
  * Preview of the "melting face" brand motif (Issue #522).
@@ -215,64 +215,6 @@ export function MeltingFaceFallbackPreview() {
 	);
 }
 
-const motionCompareClassName = css({
-	display: 'grid',
-	gridTemplateColumns: { base: '1fr', sm: '1fr 1fr' },
-	gap: '4',
-});
-
-const motionCompareCellClassName = css({
-	display: 'flex',
-	flexDirection: 'column',
-	alignItems: 'center',
-	gap: '2',
-	padding: '4',
-	borderRadius: 'md',
-	borderWidth: '1px',
-	borderStyle: 'solid',
-	borderColor: 'border.subtle',
-	backgroundColor: 'bg.surface',
-});
-
-/**
- * The two motion states side by side.
- *
- * The left mark follows the live `prefers-reduced-motion` query; the
- * right mark is pinned to the reduced frame (`reducedMotion` prop),
- * so a reader can see that the resting markup is identical either
- * way — only the drip animation differs. In a reduced-motion
- * environment BOTH marks render the resting frame.
- */
-export function MeltingFaceMotionStates() {
-	return (
-		<main className={pageClassName} data-testid="melting-face-motion-states">
-			<Container>
-				<div className={contentClassName}>
-					<DocumentHeader />
-					<section className={sectionClassName} aria-label="motion states">
-						<h2 className={sectionTitleClassName}>motion states</h2>
-						<p className={metaItemClassName}>
-							左は live の prefers-reduced-motion、右は reducedMotion prop で固定した resting
-							frame。drip の animation だけが違い、頭・目・口と alt テキストは同じ。
-						</p>
-						<div className={motionCompareClassName}>
-							<div className={motionCompareCellClassName}>
-								<MeltingFaceMark icon={MELTING_FACE_ICON} />
-								<p className={metaItemClassName}>live preference</p>
-							</div>
-							<div className={motionCompareCellClassName}>
-								<MeltingFaceMark icon={MELTING_FACE_ICON} reducedMotion />
-								<p className={metaItemClassName}>reducedMotion pinned</p>
-							</div>
-						</div>
-					</section>
-					<NoteSections />
-				</div>
-			</Container>
-		</main>
-	);
-}
-
 const meta = {
 	title: 'Preview / Melting face',
 	parameters: { layout: 'fullscreen' },
@@ -290,11 +232,6 @@ export const Default: Story = {
 /** The text-only fallback / alt rendering of the same motif. */
 export const Fallback: Story = {
 	render: () => <MeltingFaceFallbackPreview />,
-};
-
-/** The two motion states side by side (live preference vs pinned reduced). */
-export const MotionStates: Story = {
-	render: () => <MeltingFaceMotionStates />,
 };
 
 /** The whole preview at the narrowest supported width (320 px). */

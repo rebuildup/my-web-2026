@@ -83,13 +83,18 @@ function ContactRoute() {
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
 			<ContactPage channels={channels} empty={empty} unverifiableCount={unverifiableCount} />
-			<ReactionsWidget data={reactions} />
-			{/* Issue #1298 — the page must close on the contact contract,
-			    not on a padded legal band: the notice renders as one
-			    muted line (`bare`) inside the canonical container. */}
+			{/* Issue #1524 — the reactions surface is the page's contact
+			    route: it renders INSIDE the closing band's reading
+			    measure, not as a bare line floating at the viewport
+			    edge (the widget is page chrome that belongs on the same
+			    `Container` grid the body composes on). The privacy
+			    pointer follows it as the one muted line. */}
 			<div className={css({ paddingBlock: '8' })}>
 				<Container>
-					<PrivacyNoticeCompact {...privacyNotice} bare />
+					<ReactionsWidget data={reactions} />
+					<div className={css({ marginBlockStart: '4' })}>
+						<PrivacyNoticeCompact {...privacyNotice} bare />
+					</div>
 				</Container>
 			</div>
 		</>

@@ -2,8 +2,14 @@
  * Raw design tokens for my-web-2026.
  *
  * `panda.config.ts` imports these via its `theme.extend.tokens` block.
- * Components should never reference raw tokens directly; consume the
+ * Components should not reference raw tokens directly; consume the
  * semantic layer in `src/editorial/type/semantic-tokens.ts` instead.
+ * The exception is the appearance-independent motion vocabulary
+ * (`durations.*` / `easings.*`, Issue #1484): those values carry no
+ * light/dark split, so a semantic indirection would add an alias
+ * without adding a role — editorial primitives consume them directly
+ * (`{durations.control}` …) and they are the single source of the
+ * shared interaction contract (`controlMotionClass`).
  *
  * Issue #31 — golden-ratio scale revision. The type and spacing
  * scales are designed to make a 1:1.618 jump between adjacent
@@ -280,6 +286,45 @@ export const rawTokens = {
 		sm: { value: '0 1px 2px rgba(11, 16, 32, 0.06)' },
 		md: { value: '0 4px 12px rgba(11, 16, 32, 0.08)' },
 	},
+	sizes: {
+		// Content measures (Issue #1517, DS-1 — promoted from the Home
+		// composition's width decisions, Issue #1484 harvest).
+		//
+		// `measure` is the reading column: 800px, the width every
+		// long-form / editorial surface centers its body text on.
+		// Container's default variant resolves to it.
+		//
+		// `page` is the page canvas: 1024px, the wider measure the
+		// utility / index surfaces (lists, admin, dashboards) compose
+		// on. Container's `wide` variant resolves to it. It matches the
+		// `lg` breakpoint value by measurement, not by identity — a
+		// breakpoint and a content measure are different decisions that
+		// happen to share a number today.
+		measure: { value: '800px' },
+		page: { value: '1024px' },
+	},
+	durations: {
+		// Motion durations harvested from the shipped Home
+		// (Issue #1484). Named by the role they play in the motion
+		// vocabulary, not by magnitude — a value appears here when
+		// more than one decision shares its reason to change.
+		control: { value: '150ms' }, // shared control transition step (controlMotionClass)
+		pop: { value: '200ms' }, // buttonPop one-shot on pointer enter
+		spring: { value: '260ms' }, // work-frame hover lift (pairs with easings.spring)
+		mask: { value: '320ms' }, // outer clip reveal, completing before the colour layer
+		sweep: { value: '520ms' }, // colour-layer reveal inside the work frame
+	},
+	easings: {
+		// Curves harvested from the shipped Home (Issue #1484).
+		// `easings.hero` (the heroLetter glyph entrance overshoot,
+		// `cubic-bezier(0.22, 0.7, 0.32, 1)`) is deliberately NOT a
+		// token: it lives only inside the hero intro's one-shot
+		// `animation` shorthand, where Panda cannot resolve a token
+		// reference, and the entrance sequence is page-specific
+		// art direction — promoting it would add an unused alias.
+		spring: { value: 'cubic-bezier(0.22, 1.45, 0.36, 1)' }, // frame hover lift settle
+		sweep: { value: 'cubic-bezier(0.55, 0, 0.45, 1)' }, // clip-path colour reveal
+	},
 	spacing: {
 		// Whitespace scale — values step at ≈1.618x so the contrast
 		// between small clusters and page-level beats is dramatic.
@@ -289,6 +334,13 @@ export const rawTokens = {
 		2: { value: '8px' }, // tight cluster, sibling gap
 		4: { value: '16px' }, // cluster close, body block end
 		6: { value: '24px' }, // cluster separator, column gap
+		// 8 (Issue #1517, DS-1) — the wide step of the page gutter ramp.
+		// Container's `paddingInline` resolves to `4 / 6 / 8`
+		// (16 / 24 / 32 px); `8` was previously resolved from the Panda
+		// default preset (2rem), which made one step of the shipped
+		// gutter ladder live outside the project token file. Same
+		// computed value, now owned here.
+		8: { value: '32px' },
 		10: { value: '40px' }, // section block end, list gap
 		16: { value: '64px' }, // section padding
 		24: { value: '96px' }, // page-level beat

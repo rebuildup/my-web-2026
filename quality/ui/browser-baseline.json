@@ -963,26 +963,6 @@
 			"fallback": null
 		},
 		{
-			"id": "prefers-reduced-motion",
-			"label": "`@media (prefers-reduced-motion: reduce)` (access counter draw opt-out)",
-			"kind": "css",
-			"detect": ["prefers-reduced-motion"],
-			"dataset": {
-				"feature_id": "prefers-reduced-motion",
-				"baseline": "high",
-				"baseline_low_date": "2020-01-15",
-				"baseline_high_date": "2022-07-15",
-				"support": {
-					"chrome": "74",
-					"edge": "79",
-					"firefox": "63",
-					"safari": "10.1",
-					"safari_ios": "10.3"
-				}
-			},
-			"fallback": null
-		},
-		{
 			"id": "prefers-color-scheme",
 			"label": "`@media (prefers-color-scheme: dark)` (OS-level dark appearance: the `dark` Panda condition in `panda.config.ts` plus the UA control / scrollbar rules in `src/styles.css`)",
 			"kind": "css",
@@ -1199,7 +1179,7 @@
 					"safari_ios": "26"
 				}
 			},
-			"rationale": "Below the bar and purely decorative. The access motion is a time-based keyframe animation gated by `prefers-reduced-motion` instead."
+			"rationale": "Below the bar and purely decorative. The access motion is a time-based keyframe animation that plays unconditionally (Issue #1534)."
 		},
 		{
 			"id": "popover",

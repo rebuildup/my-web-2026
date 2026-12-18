@@ -6,7 +6,8 @@ import { css } from '../../../../styled-system/css';
 // every export is wrapped in `css.raw()` — an identity function whose
 // argument the extractor DOES see (Issue #1512). Nested values such as
 // the shared transition and focus ring are inlined as literals for the
-// same reason.
+// same reason. The 150ms step is the `durations.control` raw token
+// (Issue #1484), so the shared control contract has one duration source.
 export const SHARE_CONTROL_CHROME = css.raw({
 	display: 'inline-flex',
 	alignItems: 'center',
@@ -22,14 +23,13 @@ export const SHARE_CONTROL_CHROME = css.raw({
 	color: 'text.muted',
 	cursor: 'pointer',
 	transition:
-		'background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease',
+		'background-color {durations.control} ease, color {durations.control} ease, border-color {durations.control} ease, transform {durations.control} ease, box-shadow {durations.control} ease',
 	boxShadow: '0 1px 2px rgba(11, 16, 32, 0.05), 0 12px 32px rgba(11, 16, 32, 0.14)',
 	_active: { transform: 'translateY(1px)' },
 	_hover: {
 		boxShadow: '0 2px 4px rgba(11, 16, 32, 0.06), 0 20px 48px rgba(11, 16, 32, 0.18)',
 		color: 'text.default',
 	},
-	_motionReduce: { _hover: { backgroundColor: 'bg.subtle', color: 'text.default' } },
 	_focusVisible: {
 		outline: '2px solid {colors.border.focus}',
 		outlineOffset: '2px',

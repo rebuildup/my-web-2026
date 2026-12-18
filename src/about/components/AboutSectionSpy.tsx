@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { ScrollRegion } from '../../editorial/blocks/table.tsx';
+import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
 import { Container } from '../../editorial/primitives/layout/Container.tsx';
 import { Cluster, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
-import { focusRing, noteMonoSm } from '../../editorial/primitives/type/shared-styles.ts';
+import { noteMonoSm } from '../../editorial/primitives/type/shared-styles.ts';
 
 /**
  * AboutSectionSpy — the sticky section index for the long `/about`
@@ -145,6 +146,10 @@ export function AboutSectionSpy() {
 				visibility: visible ? 'visible' : 'hidden',
 			})}
 		>
+			{/* Issue #1521 — the content axis follows the page's width
+			    decision: the sections below compose on the 800 px
+			    reading measure, so the pinned strip aligns to the same
+			    Container default instead of the wide canvas. */}
 			<Container>
 				<ScrollRegion label="Sections" className={css({ scrollbarWidth: 'none' })}>
 					<Cluster as="ul" gap="6" className={cx(listResetClassName, css({ flexWrap: 'nowrap' }))}>
@@ -152,23 +157,33 @@ export function AboutSectionSpy() {
 							const active = item.id === activeId;
 							return (
 								<li key={item.id} className={css({ flexShrink: '0' })}>
-									<a
+									{/* Issue #1521 — the link affordance is the
+									    shared `TextLink` primitive (DS-2 C-6), the
+									    same move the PublicNav strip made in DS-4:
+									    ink + underline + the primitive's hover ink
+									    step and focus ring are not restated here.
+									    The spy's own state vocabulary (mono type,
+									    quieter inactive ink, `aria-current` marked
+									    by TWO channels — heavier rule + heavier
+									    weight, never colour alone) layers on top
+									    through `[aria-current]` selectors, per the
+									    PublicNav precedent. */}
+									<TextLink
 										href={`#${SECTION_ID_PREFIX}${item.id}`}
 										aria-current={active ? 'location' : undefined}
 										className={css({
 											...noteMonoSm,
-											display: 'inline-flex',
-											alignItems: 'baseline',
-											gap: '1',
-											color: active ? 'text.default' : 'text.muted',
-											textDecoration: 'none',
-											_hover: { color: 'text.default' },
-											_focusVisible: focusRing,
+											'&:not([aria-current="location"])': { color: 'text.muted' },
+											'&[aria-current="location"]': {
+												color: 'text.default',
+												fontWeight: '700',
+												textDecorationThickness: '2px',
+											},
 										})}
 									>
 										<span aria-hidden="true">{item.number}</span>
 										{item.label}
-									</a>
+									</TextLink>
 								</li>
 							);
 						})}

@@ -7,6 +7,10 @@ import {
 	type ActivityTimeline,
 	type ActivityTimelineItem,
 } from '../../activity/contract.ts';
+import { ControlLink } from '../../editorial/primitives/controls/ControlLink.tsx';
+import { Panel } from '../../editorial/primitives/feedback/Panel.tsx';
+import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
+import { listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
 import { Grid, GridItem } from '../../editorial/primitives/layout/Grid.tsx';
 import { noteSansMdPlain } from '../../editorial/primitives/type/shared-styles.ts';
 
@@ -52,10 +56,6 @@ import { noteSansMdPlain } from '../../editorial/primitives/type/shared-styles.t
  *     it as a thumbnail, the one piece of media the sources record.
  */
 
-const mutedClassName = css({
-	color: 'text.muted',
-});
-
 const badgeClassName = css({
 	display: 'inline-flex',
 	alignItems: 'center',
@@ -73,15 +73,18 @@ const badgeClassName = css({
 	color: 'text.muted',
 });
 
-const linkClassName = css({
-	color: 'text.default',
-	fontFamily: 'sans',
-	fontSize: 'md',
+/**
+ * Issue #1522 (DS-2) — the item title link and the cover link are the
+ * chronology's only transition elements; both now go through the
+ * shared control primitives (`TextLink` / `ControlLink`), so the
+ * underline affordance, the hover ink step and the focus ring come
+ * from the DS-2 contract instead of a local style block. A title the
+ * source does not give a permalink for stays plain text — it keeps
+ * `titleClassName` and gets NO link affordance, so a reader can tell
+ * navigable rows from recorded facts.
+ */
+const titleLinkClassName = css({
 	fontWeight: '600',
-	textDecoration: 'underline',
-	textUnderlineOffset: '0.18em',
-	textDecorationThickness: '1px',
-	_hover: { textDecorationThickness: '2px' },
 });
 
 const titleClassName = css({
@@ -187,10 +190,6 @@ const thumbClassName = css({
 
 const thumbLinkClassName = css({
 	display: 'block',
-	_focusVisible: {
-		outline: '2px solid {colors.border.focus}',
-		outlineOffset: '2px',
-	},
 });
 
 const metaCellClassName = css({
@@ -305,13 +304,17 @@ function CoverMedia({ item }: { readonly item: ActivityTimelineItem }) {
 	);
 	if (!item.href) return img;
 	return (
-		<a
+		// Issue #1522 (DS-2) — the cover link's CONTENT is media, not
+		// text, so the anchor shape is `ControlLink` (the media-content
+		// control): the shared focus ring and control motion come from
+		// the primitive; the outer sizing stays here.
+		<ControlLink
 			href={item.href}
 			className={thumbLinkClassName}
 			{...(isInternalHref(item.href) ? {} : { rel: 'noopener noreferrer', target: '_blank' })}
 		>
 			{img}
-		</a>
+		</ControlLink>
 	);
 }
 
@@ -331,15 +334,16 @@ function TimelineItemRow({ item }: { readonly item: ActivityTimelineItem }) {
 				) : null}
 				<GridItem span={{ base: 12, md: hasCover ? 6 : 8 }}>
 					{item.href ? (
-						<a
+						<TextLink
 							href={item.href}
-							className={linkClassName}
+							className={titleLinkClassName}
+							data-timeline-link={item.id}
 							{...(isInternalHref(item.href)
 								? {}
 								: { rel: 'noopener noreferrer', target: '_blank' })}
 						>
 							{item.title}
-						</a>
+						</TextLink>
 					) : (
 						<span className={titleClassName}>{item.title}</span>
 					)}
@@ -421,10 +425,20 @@ export interface ActivityTimelineProps {
 
 export function ActivityTimelineView({ timeline }: ActivityTimelineProps) {
 	if (!timeline) {
+		// Issue #1522 (DS-3 §4.4) — the unreadable timeline is an
+		// independent state block: it must read apart from the page, so
+		// it is the one place the chronology earns a surface
+		// (`Panel variant="subtle"`). The populated list stays unenclosed
+		// (C-5 hairline separators).
 		return (
-			<p className={css(noteSansMdPlain)} data-testid="activity-timeline">
-				活動タイムラインを読み込めませんでした。
-			</p>
+			<Panel variant="subtle" data-testid="activity-timeline">
+				<p
+					data-testid="activity-timeline-unavailable"
+					className={css({ ...noteSansMdPlain, margin: 0 })}
+				>
+					活動タイムラインを読み込めませんでした。
+				</p>
+			</Panel>
 		);
 	}
 	const noSourceOk =
@@ -440,9 +454,15 @@ export function ActivityTimelineView({ timeline }: ActivityTimelineProps) {
 			    not only when the list happens to be empty. */}
 			<ActivitySourceStatus timeline={timeline} />
 			{timeline.items.length === 0 ? (
-				<p className={mutedClassName}>
-					{noSourceOk ? '活動ソースを取得できませんでした。' : '掲載できる活動はまだありません。'}
-				</p>
+				// Issue #1522 (DS-3 §4.4) — the empty state is the second
+				// state block: a quiet subtle surface, still refusing to
+				// fabricate items. The 取得失敗 sentence (a failed source,
+				// not an empty archive) reads in the same block.
+				<Panel variant="subtle" data-testid="activity-timeline-empty">
+					<p className={css({ ...noteSansMdPlain, margin: 0 })}>
+						{noSourceOk ? '活動ソースを取得できませんでした。' : '掲載できる活動はまだありません。'}
+					</p>
+				</Panel>
 			) : (
 				<>
 					<KindCounts items={timeline.items} />
@@ -460,7 +480,7 @@ export function ActivityTimelineView({ timeline }: ActivityTimelineProps) {
 										<span>{monthLabel(month.month)}</span>
 										<span className={yearCountClassName}>{`${month.items.length} 件`}</span>
 									</h4>
-									<ul className={css({ margin: '0', padding: '0', listStyle: 'none' })}>
+									<ul className={listResetClassName}>
 										{month.items.map((item) => (
 											<TimelineItemRow key={item.id} item={item} />
 										))}

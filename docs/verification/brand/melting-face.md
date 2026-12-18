@@ -4,6 +4,7 @@
 - Issue: #522（`feat(brand): 「時間を溶かしています」モチーフの表示コンポーネント`）
 - 成果物: `docs/verification/brand/melting-face-preview.png`・`docs/verification/brand/melting-face-fallback.png`
 - 状態: **本 Issue で実装・検証済み**。残る未決事項は文書の「未確認（owner 確認待ち）」節
+- 注意: reduced-motion に関する記述（`data-motion-state`、2 層 opt-out、reduce pass の実測）は Issue #403 時点の記録。Issue #1534 で契約が反転し、motion は `prefers-reduced-motion` に関わらず無条件再生・`data-motion*` 属性と preference 読み取りは撤去済み。現行契約は `scripts/check-reduced/motion.mjs` と `docs/verification/a11y/README.md` を参照
 
 ## 1. 何を撮ったか（条件・対象範囲）
 

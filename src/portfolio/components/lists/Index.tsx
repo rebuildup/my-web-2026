@@ -210,10 +210,10 @@ export function PortfolioList({
 							<Button
 								type="button"
 								variant="secondary"
+								shape="pill"
 								onClick={onLoadMore}
 								disabled={busy}
 								aria-busy={busy}
-								className={css({ height: '10', paddingInline: '6', borderRadius: 'full' })}
 							>
 								{busy ? 'Loading…' : 'Load more'}
 							</Button>

@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { type ComponentPropsWithoutRef, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { css, cx } from '../../styled-system/css';
 import { ABOUT_DATA } from '../about/profile/data.ts';
 import { ABOUT_LINKS } from '../about/profile/links.ts';
@@ -9,6 +9,7 @@ import { PUBLIC_NAV_ITEMS } from '../editorial/menu/PublicNav.tsx';
 import { ROUTE_LABELS } from '../editorial/menu/route-labels.ts';
 import { SkipLink } from '../editorial/primitives/blocks/SkipLink.tsx';
 import { Button } from '../editorial/primitives/controls/Button.tsx';
+import { ControlLink } from '../editorial/primitives/controls/ControlLink.tsx';
 import { useControlHoverMotion } from '../editorial/primitives/controls/control-hover.ts';
 import { BrandGlyph, X_PATH } from '../editorial/primitives/media/BrandGlyph.tsx';
 import { MaterialSymbol } from '../editorial/primitives/media/Symbol.tsx';
@@ -24,14 +25,6 @@ import {
 	noteSansSm,
 	sizeTitle,
 } from '../editorial/primitives/type/shared-styles.ts';
-import {
-	BUTTON_POP_MOTION,
-	HOME_HERO_FLOW_MOTION,
-	HOME_HERO_MOTION,
-	HOME_REVEAL_MOTION,
-	HOME_WORK_SWEEP_MOTION,
-	usePrefersReducedMotion,
-} from '../editorial/reduced-motion';
 import { CounterTile } from '../home/access/tiles';
 import { ProfileIcon } from '../home/profile-icon.tsx';
 import { getDiscordPresence } from '../home/public';
@@ -268,63 +261,12 @@ const heroGlyphs = heroPhrases.flatMap(({ text, start }) =>
 	Array.from(text, (glyph, index) => ({ glyph, delay: start + index * 22 })),
 );
 
-function MediaLink({
-	className,
-	onPointerEnter,
-	onPointerLeave,
-	pop = true,
-	...props
-}: ComponentPropsWithoutRef<'a'> & { pop?: boolean }) {
-	const hover = useControlHoverMotion(usePrefersReducedMotion(), { iconPopScale: 0.35 });
-	return (
-		<a
-			{...props}
-			ref={hover.rootRef}
-			onPointerEnter={(event) => {
-				onPointerEnter?.(event);
-				if (event.pointerType !== 'touch') hover.onPointerEnter(event);
-			}}
-			onPointerLeave={(event) => {
-				onPointerLeave?.(event);
-				if (event.pointerType !== 'touch') hover.onPointerLeave(event);
-			}}
-			data-motion={BUTTON_POP_MOTION}
-			className={cx(
-				css({
-					position: 'relative',
-					color: 'text.default',
-					textDecoration: 'none',
-					_focusVisible: focusRing,
-					_motionSafe: pop
-						? {
-								_hover: {
-									animationName: 'buttonPop',
-									animationDuration: '200ms',
-									animationTimingFunction: 'ease-out',
-								},
-							}
-						: undefined,
-					_motionReduce: { _hover: { opacity: 0.8 } },
-				}),
-				controlMotionClass,
-				className,
-			)}
-		/>
-	);
-}
-
 function LinkLabel({ text, stagger = false }: { text: string; stagger?: boolean }) {
-	const reduced = usePrefersReducedMotion();
 	return Array.from(text, (char, index) => (
 		<span
 			key={`${index}-${char}`}
 			data-btn-char=""
-			data-motion={HOME_HERO_MOTION}
-			style={
-				stagger && !reduced
-					? { animationDelay: `var(--profile-delay, ${55 + index * 22}ms)` }
-					: undefined
-			}
+			style={stagger ? { animationDelay: `var(--profile-delay, ${55 + index * 22}ms)` } : undefined}
 			className={css({ display: 'inline-block', whiteSpace: 'pre' })}
 		>
 			{char}
@@ -334,18 +276,14 @@ function LinkLabel({ text, stagger = false }: { text: string; stagger?: boolean 
 
 function HeroFlow({ covers }: { covers: readonly string[] }) {
 	const flow = useRef<HTMLDivElement>(null);
-	const reduced = usePrefersReducedMotion();
-	// Region-local on purpose: the reduced-motion gate pairs animation
-	// declarations with the preference read and the data-motion hook
-	// inside the same top-level region, so the drift table cannot live
-	// at module scope.
+	// The drift table lives inside the component so the animation
+	// declarations stay in the same region that applies them.
 	const drift = [
-		css({ _motionSafe: { animation: 'heroFlow 34s linear infinite' } }),
-		css({ _motionSafe: { animation: 'heroFlow 45s linear infinite' } }),
-		css({ _motionSafe: { animation: 'heroFlow 56s linear infinite' } }),
+		css({ animation: 'heroFlow 34s linear infinite' }),
+		css({ animation: 'heroFlow 45s linear infinite' }),
+		css({ animation: 'heroFlow 56s linear infinite' }),
 	];
 	useEffect(() => {
-		if (reduced) return;
 		let frame = 0;
 		const update = () => {
 			frame = 0;
@@ -361,7 +299,7 @@ function HeroFlow({ covers }: { covers: readonly string[] }) {
 			window.removeEventListener('scroll', onScroll);
 			if (frame) cancelAnimationFrame(frame);
 		};
-	}, [reduced]);
+	}, []);
 	const columns = ['first', 'second', 'third'].map((key, slot) => ({
 		key,
 		covers: covers.filter((_, index) => index % 3 === slot),
@@ -399,8 +337,6 @@ function HeroFlow({ covers }: { covers: readonly string[] }) {
 			{columns.map((column, index) => (
 				<div
 					key={column.key}
-					data-motion={HOME_HERO_FLOW_MOTION}
-					data-motion-state={reduced ? 'reduced' : 'animated'}
 					className={cx(
 						css({
 							display: index === 2 ? { base: 'none', md: 'flex' } : 'flex',
@@ -470,7 +406,7 @@ function HomeHero({
 		};
 	}, [onComplete]);
 	const { discordPresence } = Route.useLoaderData();
-	const hover = useControlHoverMotion(usePrefersReducedMotion(), { displayType: true });
+	const hover = useControlHoverMotion({ displayType: true });
 	const { handle, firstName, lastName } = ABOUT_DATA.identity;
 	const fullName = [firstName, lastName].filter(Boolean).join(' ');
 	return (
@@ -487,7 +423,6 @@ function HomeHero({
 		>
 			{background?.length ? <HeroFlow covers={background} /> : null}
 			<div
-				data-motion={HOME_HERO_MOTION}
 				className={css({
 					position: 'relative',
 					display: 'grid',
@@ -501,39 +436,37 @@ function HomeHero({
 					// the hero CONTENT re-applies the 800px column measure
 					// (`--gutter` inherits from `main`) so text alignment
 					// stays identical to the other sections.
-					width: 'min(800px, 100% - var(--gutter) * 2)',
+					width: 'min({sizes.measure}, 100% - var(--gutter) * 2)',
 					marginInline: 'auto',
-					_motionSafe: {
-						'& [data-hero-portrait]': {
-							transformOrigin: '50% 75%',
-							animation: 'heroSettle 480ms ease-out backwards',
-						},
-						'& strong > [data-btn-char], & [data-hero-glyph]': {
-							animation: 'heroLetter 365ms cubic-bezier(0.22, 0.7, 0.32, 1) backwards',
-						},
-						'& [data-hero-glyph]:last-child': {
-							transformOrigin: '50% 80%',
-							animation: 'heroSettle 410ms ease-out backwards',
-						},
-						'& [data-hero-name], & [data-hero-year], & p, & [data-hero-links]': {
-							animation: 'heroDetail 310ms ease-out backwards',
-						},
-						'& [data-hero-name]': { animationDelay: '180ms' },
-						'& p': { animationDelay: '410ms' },
-						'& [data-hero-year]': { animationDelay: '480ms' },
-						'& [data-hero-links="social"]': { animationDelay: { base: '480ms', md: '205ms' } },
-						'& [data-hero-links="work"]': { animationDelay: '525ms' },
-						'& [data-hero-links="more"]': { animationDelay: '590ms' },
-						'&:focus-within [data-hero-links], & > a:focus-visible span, & > a:focus-visible strong':
-							{
-								animationDuration: '0s',
-								'--profile-delay': '0s',
-								animationDelay: '0s',
-							},
+					'& [data-hero-portrait]': {
+						transformOrigin: '50% 75%',
+						animation: 'heroSettle 480ms ease-out backwards',
 					},
+					'& strong > [data-btn-char], & [data-hero-glyph]': {
+						animation: 'heroLetter 365ms cubic-bezier(0.22, 0.7, 0.32, 1) backwards',
+					},
+					'& [data-hero-glyph]:last-child': {
+						transformOrigin: '50% 80%',
+						animation: 'heroSettle 410ms ease-out backwards',
+					},
+					'& [data-hero-name], & [data-hero-year], & p, & [data-hero-links]': {
+						animation: 'heroDetail 310ms ease-out backwards',
+					},
+					'& [data-hero-name]': { animationDelay: '180ms' },
+					'& p': { animationDelay: '410ms' },
+					'& [data-hero-year]': { animationDelay: '480ms' },
+					'& [data-hero-links="social"]': { animationDelay: { base: '480ms', md: '205ms' } },
+					'& [data-hero-links="work"]': { animationDelay: '525ms' },
+					'& [data-hero-links="more"]': { animationDelay: '590ms' },
+					'&:focus-within [data-hero-links], & > a:focus-visible span, & > a:focus-visible strong':
+						{
+							animationDuration: '0s',
+							'--profile-delay': '0s',
+							animationDelay: '0s',
+						},
 				})}
 			>
-				<MediaLink
+				<ControlLink
 					href="/about"
 					aria-label={`${handle} ${fullName}`}
 					className={css({
@@ -598,7 +531,7 @@ function HomeHero({
 							<LinkLabel text={fullName} />
 						</span>
 					</span>
-				</MediaLink>
+				</ControlLink>
 				<div
 					className={css({
 						position: 'relative',
@@ -754,11 +687,12 @@ function HomeFooter() {
 	const { counter } = Route.useLoaderData();
 	const linkLabel = (href: string) =>
 		PUBLIC_NAV_ITEMS.find((item) => item.to === href)?.labelJa ?? ROUTE_LABELS[href].label;
-	const pageButton = (href: string, label: string) => (
+	const pageButton = (href: string, label: string, id?: string) => (
 		<Button
 			key={href}
 			as="a"
 			href={href}
+			id={id}
 			variant="ghost"
 			size="sm"
 			className={css({ justifyContent: 'flex-start', paddingInline: { base: '1', sm: '2' } })}
@@ -816,7 +750,7 @@ function HomeFooter() {
 				})}
 			>
 				<div className={css({ display: 'flex', alignItems: 'center', gap: '3' })}>
-					<MediaLink
+					<ControlLink
 						href="/"
 						aria-label="ホーム"
 						className={css({
@@ -826,7 +760,7 @@ function HomeFooter() {
 						})}
 					>
 						<ProfileIcon />
-					</MediaLink>
+					</ControlLink>
 					<div
 						className={css({
 							display: 'flex',
@@ -835,7 +769,7 @@ function HomeFooter() {
 							gap: '1',
 						})}
 					>
-						<MediaLink
+						<ControlLink
 							href="/"
 							className={css({
 								fontWeight: '700',
@@ -847,13 +781,13 @@ function HomeFooter() {
 							<span className={css({ display: 'inline-flex', overflow: 'hidden' })}>
 								<LinkLabel text={ABOUT_DATA.identity.handle} />
 							</span>
-						</MediaLink>
+						</ControlLink>
 						<nav
 							aria-label="SNS・ショップ"
 							className={css({ display: 'flex', alignItems: 'center' })}
 						>
 							{socialLinks.map((link) => (
-								<MediaLink
+								<ControlLink
 									key={link.id}
 									href={link.url}
 									target="_blank"
@@ -883,7 +817,7 @@ function HomeFooter() {
 									<span data-btn-icon="" className={css({ display: 'flex', position: 'relative' })}>
 										<BrandGlyph d={socialIcons[link.id]} size={20} />
 									</span>
-								</MediaLink>
+								</ControlLink>
 							))}
 						</nav>
 					</div>
@@ -894,30 +828,15 @@ function HomeFooter() {
 			</div>
 			<div aria-hidden="true" className={css({ display: { base: 'none', md: 'block' } })} />
 			<nav aria-label="サイト内ページ" className={css({ display: 'contents' })}>
-				{linkGroups.map((group) => (
+				{linkGroups.map((group, groupIndex) => (
 					<div key={group[0]} className={linkColumnClass}>
 						{group.map((href) => pageButton(href, linkLabel(href)))}
+						{groupIndex === linkGroups.length - 1
+							? pageButton('/privacy#data-notice', 'データと保持期間', 'data-notice')
+							: null}
 					</div>
 				))}
 			</nav>
-			<a
-				id="data-notice"
-				href="/privacy#data-notice"
-				className={css({
-					gridColumn: '1 / -1',
-					justifySelf: 'start',
-					fontFamily: 'sans',
-					fontSize: 'sm',
-					color: 'text.muted',
-					textDecoration: 'underline',
-					textUnderlineOffset: '0.18em',
-					textDecorationThickness: '1px',
-					_hover: { color: 'text.default', textDecorationThickness: '2px' },
-					_focusVisible: focusRing,
-				})}
-			>
-				データと保持期間 / <span lang="en">Data and retention</span>
-			</a>
 		</footer>
 	);
 }
@@ -927,16 +846,14 @@ type HomeWork = Awaited<ReturnType<typeof listHomeWorks>>[number];
 const workFrame = css({
 	'& [data-work-frame]': {
 		position: 'relative',
-		_motionSafe: {
-			_after: {
-				content: '""',
-				position: 'absolute',
-				inset: '-50%',
-				pointerEvents: 'none',
-				backgroundImage:
-					'linear-gradient(to bottom right, transparent 45%, rgba(255,255,255,0.28) 50%, transparent 53%)',
-				opacity: 0,
-			},
+		_after: {
+			content: '""',
+			position: 'absolute',
+			inset: '-50%',
+			pointerEvents: 'none',
+			backgroundImage:
+				'linear-gradient(to bottom right, transparent 45%, rgba(255,255,255,0.28) 50%, transparent 53%)',
+			opacity: 0,
 		},
 	},
 	'& [data-work-color]': {
@@ -945,29 +862,27 @@ const workFrame = css({
 		pointerEvents: 'none',
 		// The outer mask clears toward the bottom right while the inner reveal finishes.
 		clipPath: 'polygon(100% 100%, 100% 100%, 100% 100%)',
-		_motionSafe: { transition: 'clip-path 320ms cubic-bezier(0.55, 0, 0.45, 1)' },
+		transition: 'clip-path {durations.mask} {easings.sweep}',
 	},
 	'& [data-work-color] img': {
 		clipPath: 'polygon(0 0, 0 0, 0 0)',
-		_motionSafe: { transition: 'clip-path 0s 320ms' },
+		transition: 'clip-path 0s 320ms',
 	},
 	_hover: {
 		'& [data-work-color]': {
 			clipPath: 'polygon(100% 100%, -100% 100%, 100% -100%)',
-			_motionSafe: { transition: 'none' },
+			transition: 'none',
 		},
 		'& [data-work-color] img': {
 			clipPath: 'polygon(0 0, 200% 0, 0 200%)',
-			_motionSafe: { transition: 'clip-path 520ms cubic-bezier(0.55, 0, 0.45, 1)' },
+			transition: 'clip-path {durations.sweep} {easings.sweep}',
 		},
+		'& [data-work-frame]:not([data-btn-char])': { translate: '0 -3px' },
 	},
-	_motionSafe: {
-		'& [data-work-frame]:not([data-btn-char])': {
-			transition: 'translate 260ms cubic-bezier(0.22, 1.45, 0.36, 1)',
-		},
-		_hover: { '& [data-work-frame]:not([data-btn-char])': { translate: '0 -3px' } },
-		_active: { '& [data-work-frame]': { translate: '0 0' } },
+	'& [data-work-frame]:not([data-btn-char])': {
+		transition: 'translate {durations.spring} {easings.spring}',
 	},
+	_active: { '& [data-work-frame]': { translate: '0 0' } },
 });
 
 function WorkCover({ work, thumbnail = false }: { work: HomeWork; thumbnail?: boolean }) {
@@ -1001,15 +916,13 @@ function WorkCover({ work, thumbnail = false }: { work: HomeWork; thumbnail?: bo
 }
 
 function WorkLink({ work, duplicate }: { work: HomeWork; duplicate: boolean }) {
-	const reduced = usePrefersReducedMotion();
 	return (
-		<MediaLink
+		<ControlLink
 			pop={false}
 			href={`/portfolio/${work.slug}`}
 			aria-label={work.title}
 			aria-hidden={duplicate || undefined}
 			tabIndex={duplicate ? -1 : undefined}
-			data-motion-state={reduced ? 'reduced' : 'animated'}
 			className={cx(
 				workFrame,
 				controlMotionClass,
@@ -1019,15 +932,9 @@ function WorkLink({ work, duplicate }: { work: HomeWork; duplicate: boolean }) {
 					minWidth: '0',
 					scrollSnapAlign: 'center',
 					gridTemplateColumns: 'minmax(0, 1fr)',
-					// The sweep lives in the component region, not the
-					// shared `workFrame` table: the reduced-motion gate
-					// pairs animation declarations with the preference
-					// read and the data-motion hook in one region.
 					_hover: {
-						_motionSafe: {
-							'& [data-work-frame]::after': {
-								animation: 'workColorSweep 520ms cubic-bezier(0.55, 0, 0.45, 1)',
-							},
+						'& [data-work-frame]::after': {
+							animation: 'workColorSweep {durations.sweep} {easings.sweep}',
 						},
 					},
 				}),
@@ -1035,7 +942,6 @@ function WorkLink({ work, duplicate }: { work: HomeWork; duplicate: boolean }) {
 		>
 			<span
 				data-work-frame=""
-				data-motion={HOME_WORK_SWEEP_MOTION}
 				className={css({
 					display: 'grid',
 					placeItems: 'center',
@@ -1050,12 +956,11 @@ function WorkLink({ work, duplicate }: { work: HomeWork; duplicate: boolean }) {
 			>
 				<WorkCover work={work} />
 			</span>
-		</MediaLink>
+		</ControlLink>
 	);
 }
 
 function WorkCaption({ work }: { work: HomeWork }) {
-	const reduced = usePrefersReducedMotion();
 	const caption = useRef<HTMLDivElement>(null);
 	const shown = useRef(work.slug);
 	useEffect(() => {
@@ -1066,30 +971,28 @@ function WorkCaption({ work }: { work: HomeWork }) {
 		if (shown.current === work.slug) return;
 		shown.current = work.slug;
 		const element = caption.current;
-		if (!element || reduced) return;
+		if (!element) return;
 		element.style.animation = 'none';
 		void element.offsetHeight;
 		element.style.animation = '';
-	}, [work.slug, reduced]);
+	}, [work.slug]);
 	return (
 		<div
 			ref={caption}
 			data-work-caption=""
-			data-motion={HOME_REVEAL_MOTION}
-			data-motion-state={reduced ? 'reduced' : 'animated'}
 			className={css({
 				width: 'fit-content',
-				maxWidth: 'min(800px, var(--slide), 100% - 2 * var(--gutter))',
+				maxWidth: 'min({sizes.measure}, var(--slide), 100% - 2 * var(--gutter))',
 				marginInline: 'auto',
 				display: 'flex',
 				alignItems: 'center',
 				minHeight: '9',
 				gap: { base: '2', md: '4' },
 				whiteSpace: 'nowrap',
-				_motionSafe: { animation: 'heroDetail 220ms ease-out backwards' },
+				animation: 'heroDetail 220ms ease-out backwards',
 			})}
 		>
-			<MediaLink
+			<ControlLink
 				href={`/portfolio/${work.slug}`}
 				aria-label={work.title}
 				title={work.title}
@@ -1106,7 +1009,7 @@ function WorkCaption({ work }: { work: HomeWork }) {
 				})}
 			>
 				<LinkLabel text={work.title} />
-			</MediaLink>
+			</ControlLink>
 			{work.description && (
 				<p
 					title={work.description}
@@ -1134,7 +1037,7 @@ function WorkCaption({ work }: { work: HomeWork }) {
 					{work.links.map(({ href, label }) => {
 						const icon = label === 'X' ? X_PATH : socialIcons[label.toLowerCase()];
 						return (
-							<MediaLink
+							<ControlLink
 								key={href}
 								href={href}
 								target="_blank"
@@ -1175,7 +1078,7 @@ function WorkCaption({ work }: { work: HomeWork }) {
 										<LinkLabel text={label} />
 									</span>
 								)}
-							</MediaLink>
+							</ControlLink>
 						);
 					})}
 				</ScrollRegion>
@@ -1209,14 +1112,13 @@ function WorkThumbnail({
 	selected: boolean;
 	onSelect: () => void;
 }) {
-	const hover = useControlHoverMotion(usePrefersReducedMotion(), { frameTravel: true });
+	const hover = useControlHoverMotion({ frameTravel: true });
 	return (
 		<button
 			type="button"
 			ref={hover.rootRef}
 			onPointerEnter={hover.onPointerEnter}
 			onPointerLeave={hover.onPointerLeave}
-			data-motion={BUTTON_POP_MOTION}
 			aria-label={work.title}
 			aria-current={selected ? 'true' : undefined}
 			onClick={onSelect}
@@ -1236,10 +1138,8 @@ function WorkThumbnail({
 					_focusVisible: focusRing,
 					_hover: {
 						opacity: 1,
-						_motionSafe: {
-							'& [data-work-frame]::after': {
-								animation: 'workColorSweep 520ms cubic-bezier(0.55, 0, 0.45, 1)',
-							},
+						'& [data-work-frame]::after': {
+							animation: 'workColorSweep {durations.sweep} {easings.sweep}',
 						},
 					},
 					'&[aria-current]': { opacity: 1 },
@@ -1248,7 +1148,7 @@ function WorkThumbnail({
 						outlineColor: 'text.default',
 						outlineOffset: '2px',
 					},
-					_motionSafe: { animation: 'heroDetail 310ms ease-out backwards' },
+					animation: 'heroDetail 310ms ease-out backwards',
 				}),
 			)}
 			style={{ animationDelay: `${Math.min(index, 5) * 35}ms` }}
@@ -1256,7 +1156,6 @@ function WorkThumbnail({
 			<span
 				data-work-frame=""
 				data-btn-char=""
-				data-motion={HOME_WORK_SWEEP_MOTION}
 				className={css({
 					pointerEvents: 'none',
 					display: 'block',
@@ -1277,7 +1176,6 @@ function WorkGallery({ works }: { works: readonly HomeWork[] }) {
 	const track = useRef<HTMLDivElement>(null);
 	const map = useRef<HTMLDivElement>(null);
 	const [current, setCurrent] = useState(0);
-	const reduced = usePrefersReducedMotion();
 	const count = works.length;
 	// One extra neighbour beyond each end keeps both edges filled during a wrap.
 	const buffer = count > 1 ? 2 : 0;
@@ -1318,16 +1216,15 @@ function WorkGallery({ works }: { works: readonly HomeWork[] }) {
 				left: item.offsetLeft + (item.offsetWidth - strip.clientWidth) / 2,
 				behavior,
 			});
-		center(reduced ? 'instant' : 'smooth');
+		center('smooth');
 		const resize = () => center('instant');
 		window.addEventListener('resize', resize);
 		return () => window.removeEventListener('resize', resize);
-	}, [current, reduced]);
+	}, [current]);
 	return (
 		<section
 			id="works"
 			aria-labelledby="works-heading"
-			data-motion={HOME_REVEAL_MOTION}
 			onBlur={(event) => {
 				// `sync` defers `setCurrent` while the focus sits inside the
 				// caption. Once the focus leaves it, catch the caption up to
@@ -1340,13 +1237,12 @@ function WorkGallery({ works }: { works: readonly HomeWork[] }) {
 				const read = scrollIndexOf(row, buffer, count);
 				if (read) setCurrent(read.index);
 			}}
-			data-motion-state={reduced ? 'reduced' : 'animated'}
 			className={css({
 				'--slide': { base: '82%', md: 'min(68%, 1000px)' },
 				display: 'grid',
 				gridTemplateColumns: 'minmax(0, 1fr)',
 				gap: { base: '3', md: '5' },
-				_motionSafe: { animation: 'heroDetail 420ms ease-out 800ms backwards' },
+				animation: 'heroDetail 420ms ease-out 800ms backwards',
 			})}
 		>
 			<h2 id="works-heading" className={css({ srOnly: true })}>
@@ -1384,7 +1280,7 @@ function WorkGallery({ works }: { works: readonly HomeWork[] }) {
 							const target = adjacent ? (index === 0 ? count : -1) : index;
 							row.scrollTo({
 								left: (buffer + target) * slideStride(row),
-								behavior: reduced ? 'instant' : 'smooth',
+								behavior: 'smooth',
 							});
 						}}
 					/>
@@ -1404,7 +1300,7 @@ function WorkGallery({ works }: { works: readonly HomeWork[] }) {
 					scrollSnapType: 'x mandatory',
 					scrollbarWidth: 'none',
 					paddingBlock: '1',
-					_motionSafe: { animation: 'heroDetail 380ms ease-out 180ms backwards' },
+					animation: 'heroDetail 380ms ease-out 180ms backwards',
 				})}
 			>
 				{slides.map((work, index) => {
@@ -1432,8 +1328,8 @@ function HomeRoute() {
 				id="main"
 				className={css({
 					display: 'grid',
-					gridTemplateColumns: '1fr minmax(0, min(800px, 100% - var(--gutter) * 2)) 1fr',
-					'--gutter': { base: '16px', md: '24px', lg: '32px' },
+					gridTemplateColumns: '1fr minmax(0, min({sizes.measure}, 100% - var(--gutter) * 2)) 1fr',
+					'--gutter': { base: '{spacing.4}', md: '{spacing.6}', lg: '{spacing.8}' },
 					'& > *': { gridColumn: '2', minWidth: '0' },
 					'& > #works, & > header': { gridColumn: '1 / -1' },
 					rowGap: { base: '6', md: '8' },

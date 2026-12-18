@@ -1,5 +1,6 @@
 import { css, cx } from '../../../styled-system/css';
 import { ScrollRegion } from '../../editorial/blocks/table.tsx';
+import { Panel } from '../../editorial/primitives/feedback/Panel.tsx';
 import { StateMark } from '../../editorial/primitives/feedback/StateMark.tsx';
 import {
 	eyebrowMonoXsReset,
@@ -19,9 +20,7 @@ import type { KeyboardAction, KeyboardLayer, KeyboardPlatform } from '../types.t
  * width and scrolls horizontally below that, which keeps the caps
  * readable at phone width instead of shrinking 14 keys into 320px.
  *
- * No motion is used. The only state change is colour, which the
- * reduced-motion gate treats as exempt (there is no transform or
- * animation).
+ * No motion is used. The only state change is colour.
  */
 
 export interface KeyboardDiagramProps {
@@ -198,16 +197,16 @@ export interface KeyDetailProps {
 	readonly selectedIndex: number | null;
 }
 
+// Issue #1526 (DS-3 §4.4): the detail rail hosts the live selection
+// state of the interactive diagram — a state block, so it renders as
+// a `Panel` (`variant="surface"` + `frame`), never a hand-assembled
+// border + fill + radius combo. `aria-live` and `data-keyboard-detail`
+// stay on a plain wrapper (the Panel passes through only `role` /
+// `aria-busy` / `data-*`).
 const detailShellStyle = css({
 	display: 'flex',
 	flexDirection: 'column',
 	gap: '3',
-	padding: '4',
-	borderRadius: 'md',
-	borderWidth: '1px',
-	borderStyle: 'solid',
-	borderColor: 'border.subtle',
-	backgroundColor: 'bg.surface',
 	minHeight: '40',
 });
 
@@ -250,21 +249,21 @@ export function KeyDetail({ platform, layer, selectedIndex }: KeyDetailProps) {
 	const geometry = resolveGeometry(platform.id, platform.defsrc);
 	if (selectedIndex === null || geometry === null) {
 		return (
-			<div className={detailShellStyle}>
+			<Panel variant="surface" frame padding="4" className={detailShellStyle}>
 				<p className={detailLabelStyle}>key detail</p>
 				<p className={detailValueStyle}>
 					キーを選択すると、その位置のアクション、tap / hold の分岐、alias と元の構文を表示します。
 				</p>
-			</div>
+			</Panel>
 		);
 	}
 
 	const action = layer.keys[selectedIndex];
 	if (action === undefined) {
 		return (
-			<div className={detailShellStyle}>
+			<Panel variant="surface" frame padding="4" className={detailShellStyle}>
 				<p className={detailValueStyle}>この位置にはアクションがありません。</p>
-			</div>
+			</Panel>
 		);
 	}
 
@@ -284,75 +283,77 @@ export function KeyDetail({ platform, layer, selectedIndex }: KeyDetailProps) {
 	const cap = geometry.caps[selectedIndex] ?? `#${selectedIndex}`;
 
 	return (
-		<div className={detailShellStyle} aria-live="polite" data-keyboard-detail>
-			<div>
-				<p className={detailLabelStyle}>key detail · {layer.label}</p>
-				<p
-					className={css({
-						margin: '0',
-						fontFamily: 'heading',
-						fontSize: 'xl',
-						fontWeight: '700',
-						color: 'text.default',
-					})}
-				>
-					{cap}
-				</p>
-			</div>
+		<div aria-live="polite" data-keyboard-detail>
+			<Panel variant="surface" frame padding="4" className={detailShellStyle}>
+				<div>
+					<p className={detailLabelStyle}>key detail · {layer.label}</p>
+					<p
+						className={css({
+							margin: '0',
+							fontFamily: 'heading',
+							fontSize: 'xl',
+							fontWeight: '700',
+							color: 'text.default',
+						})}
+					>
+						{cap}
+					</p>
+				</div>
 
-			<DetailRow label="位置">
-				第 {rowIndex + 1} 行 / {columnIndex + 1} 列（{platform.layout}・
-				{platform.capSource === 'physical' ? '物理キー位置' : 'Kanata 入力順'}）
-			</DetailRow>
-
-			<DetailRow label="アクション">
-				{action.kind === 'blocked' ? (
-					<span className={css(inlineIconRow)}>
-						<StateMark kind="unreachable" size="sm" />
-						{actionDescription(action, platform.id)}
-					</span>
-				) : (
-					actionDescription(action, platform.id)
-				)}
-			</DetailRow>
-
-			{action.reference !== undefined ? (
-				<DetailRow label="alias">
-					<code className={codeStyle}>{action.reference}</code> を展開した結果
+				<DetailRow label="位置">
+					第 {rowIndex + 1} 行 / {columnIndex + 1} 列（{platform.layout}・
+					{platform.capSource === 'physical' ? '物理キー位置' : 'Kanata 入力順'}）
 				</DetailRow>
-			) : null}
 
-			{action.kind === 'tap-hold' ? (
-				<>
-					<DetailRow label="tap">
-						{action.tap ? branchSummary(action.tap, platform) : '未定義'}
-					</DetailRow>
-					<DetailRow label="hold">
-						{action.hold ? branchSummary(action.hold, platform) : '未定義'}
-					</DetailRow>
-					<DetailRow label="timing">
-						tap {action.timing?.tapMs ?? '?'}ms / hold {action.timing?.holdMs ?? '?'}ms
-					</DetailRow>
-				</>
-			) : null}
-
-			{action.kind === 'one-shot' ? (
-				<DetailRow label="one-shot">
-					{action.timeoutMs ?? '?'}ms 以内の次の入力を{' '}
-					{action.action ? actionDescription(action.action, platform.id) : '未定義'}
+				<DetailRow label="アクション">
+					{action.kind === 'blocked' ? (
+						<span className={css(inlineIconRow)}>
+							<StateMark kind="unreachable" size="sm" />
+							{actionDescription(action, platform.id)}
+						</span>
+					) : (
+						actionDescription(action, platform.id)
+					)}
 				</DetailRow>
-			) : null}
 
-			<DetailRow label="元の構文">
-				<code className={codeStyle}>{actionRaw(action)}</code>
-			</DetailRow>
+				{action.reference !== undefined ? (
+					<DetailRow label="alias">
+						<code className={codeStyle}>{action.reference}</code> を展開した結果
+					</DetailRow>
+				) : null}
 
-			{action.note !== undefined ? (
-				<p className={css({ margin: '0', fontSize: 'xs', color: 'text.muted' })}>
-					<StateMark kind="degraded" size="sm" /> 表示のみの構文です（
-					{action.note}）。
-				</p>
-			) : null}
+				{action.kind === 'tap-hold' ? (
+					<>
+						<DetailRow label="tap">
+							{action.tap ? branchSummary(action.tap, platform) : '未定義'}
+						</DetailRow>
+						<DetailRow label="hold">
+							{action.hold ? branchSummary(action.hold, platform) : '未定義'}
+						</DetailRow>
+						<DetailRow label="timing">
+							tap {action.timing?.tapMs ?? '?'}ms / hold {action.timing?.holdMs ?? '?'}ms
+						</DetailRow>
+					</>
+				) : null}
+
+				{action.kind === 'one-shot' ? (
+					<DetailRow label="one-shot">
+						{action.timeoutMs ?? '?'}ms 以内の次の入力を{' '}
+						{action.action ? actionDescription(action.action, platform.id) : '未定義'}
+					</DetailRow>
+				) : null}
+
+				<DetailRow label="元の構文">
+					<code className={codeStyle}>{actionRaw(action)}</code>
+				</DetailRow>
+
+				{action.note !== undefined ? (
+					<p className={css({ margin: '0', fontSize: 'xs', color: 'text.muted' })}>
+						<StateMark kind="degraded" size="sm" /> 表示のみの構文です（
+						{action.note}）。
+					</p>
+				) : null}
+			</Panel>
 		</div>
 	);
 }

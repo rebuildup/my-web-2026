@@ -92,14 +92,25 @@ or is recorded as an allowlist entry with its reason.
 Repeated content uses `RecordList`/`RecordRow` (label/value),
 `Grid`+`Panel` (card-like repetition) or `Stack`+reset list (plain
 lists). A `<li>` must not carry its own border / background /
-borderRadius — that draws a box the section already frames. A
+borderRadius — that draws a box the section already frames. This is
+the list half of the DS-3 rule (§4.4): simple lists are structured by
+proximity and hairline separators, never per-item boxes; when an item
+block genuinely qualifies as a card under §4.4's criteria, it is one
+`Panel` (Grid+Panel repetition), not a styled `<li>`. A
 `.map()`-rendered list on a public page must be bounded (§C-8) or live
 on a dedicated index route.
 
 ### C-6 — Controls are primitives
 
-Button-like and link-like affordances use `Button` / `TextLink`
-variants. Hand-styling a raw `<a>` or `<button>` with padding, radius,
+Button-like and link-like affordances use `Button` / `TextLink` /
+`ControlLink`. `Button` owns the boxed control, `TextLink` the
+inline-link affordance (ink + underline), and `ControlLink` the anchor
+whose content is not text but media — the hero identity lockup, social
+glyphs, cover-frame and caption links promoted from the shipped Home
+(Issue #1484); it binds the shared control interaction contract
+(`controlMotionClass`: the `durations.control` 150ms transition step
+and the 1px activation press) instead of restating it per call site.
+Hand-styling a raw `<a>` or `<button>` with padding, radius,
 background or border to look like a control is forbidden. Intentional
 non-controls (semantic rows, tabs, resize handles, swatches, editor
 surfaces) are allowlisted per file with a reason — the same exemption
@@ -126,7 +137,7 @@ page that mentions the collection.
 
 ```text
 PageSection (tone, rhythm, optional borderTop)
-  └─ Container (max-width 1024, responsive paddingInline)
+  └─ Container variant="wide" (max-width 1024, responsive paddingInline)
        ├─ SectionHeading (default | spread)
        └─ content — Grid / Stack / Cluster / Split / Panel / lists
 ```
@@ -134,9 +145,10 @@ PageSection (tone, rhythm, optional borderTop)
 `PageSection` owns: `<section>` element, `aria-labelledby` wiring
 (`labelledBy` prop pairs with the heading's `id`), the rhythm
 `paddingBlock`, the `tone` surface, and the optional full-width
-`borderTop` hairline. It renders `Container` internally; the content
-column is therefore always the canonical 1024 px measure unless a
-future `width` variant is added through the contract, not per page.
+`borderTop` hairline. It renders `Container` internally on the
+`wide` variant (§5.1); the section canvas is therefore always the
+canonical 1024 px page measure unless a variant is chosen through the
+contract, not per page.
 
 Rhythm roles (the beat comes from the section's role, never its
 density):
@@ -202,7 +214,8 @@ not ship.
 
 #### Panel × tone pairing
 
-Not every `Panel` variant is meaningful on every `PageSection` tone.
+Not every `Panel` variant is meaningful on every `PageSection` tone
+(see §4.4 for when a block earns a Panel at all).
 The tone rebind replaces the page surface/ink ladder for its whole
 subtree, so a panel is only valid where its own ink rule still
 resolves at 4.5:1 in BOTH appearances:
@@ -225,13 +238,117 @@ resolves at 4.5:1 in BOTH appearances:
   contract, not by accident.
   `browser/a11y/system-tones.spec.ts` measures exactly this matrix.
 
+### 4.4 When to enclose — the card decision rule (DS-3, Issue #1519)
+
+The founding rule of this file (#184) was **borderless**: public
+surfaces use grid + whitespace, never a bordered box around ordinary
+content. That rule was a correction against *mechanical per-item
+boxing*, not a ban on containment. The Home composition (Issue #1484
+harvest) reintroduced legitimate containment — `ReactionsWidget` and
+its control family read as `bg.surface` + a `border.subtle` hairline
++ the `controlFloat` shadow — and this section reconciles the two:
+**enclose when the box carries meaning; never enclose for rhythm.**
+
+**Enclose (a card, always through `Panel`):**
+
+| Block earns a card when it is… | Expression | Examples |
+| --- | --- | --- |
+| an **interactive widget** — a self-contained cluster the reader operates | `Panel variant="surface" frame float` | reactions widget, share / presence control cluster |
+| an **independent operation block** — one purpose, one set of controls inside a reading flow | `Panel variant="surface" frame` (no float unless it visually lifts) | contact action cluster, settings block |
+| an **explicit state block** — empty / error / loading / skeleton that must read apart from the page | `Panel variant="subtle"` (or `Disclosure`) | "nothing published yet", mutation error band |
+
+`frame` is the `border.subtle` hairline (1px, `sm`–`lg` radius);
+`float` is the shared `controlFloat` elevation shadow from
+`shared-styles.ts`. Both are Panel variants — a page never
+hand-assembles `backgroundColor + border + borderRadius` to fake one
+(same no-restyle logic as C-6).
+
+**Never enclose (structure without a box):**
+
+| Block | Structure instead | Anchor |
+| --- | --- | --- |
+| reading matter — prose, articles, long-form | whitespace + type hierarchy | §7 |
+| section breaks / rhythm | `PageSection` tone + `borderTop` hairline | §3, C-1 |
+| simple lists / enumerations / label–value rows | `Stack`, `RecordList`, hairline `borderBlockStart` separators | C-5 |
+
+**Anti-cardification criteria.** A card is justified only when at
+least one of these holds — otherwise enclosing is a defect, however
+it looks:
+
+1. **Interaction** — the block hosts controls or live state that must
+   read as one operable unit (a widget the reader acts on).
+2. **State** — the block communicates a runtime state (pending /
+   error / empty) distinct from the page around it.
+3. **Classification** — the content carries a field classification
+   (`Panel variant="field.*"`).
+4. **Elevation** — the block genuinely floats above the page
+   (picker, dialog, tooltip, overlay).
+
+None of these justify a card: "it needs padding" (that is `Stack`
+gap or `Panel padding`), "it would look nicer boxed", "peer items in
+a list" (hairline separators, C-5), "one-off emphasis" (typography,
+§7), "the section already frames it" (redundant box, the original
+#184 anti-pattern). **Mechanical test:** if replacing the card with
+whitespace plus one hairline separator loses no meaning, it must not
+be a card. Identical cards repeated across a reading page are a
+review finding; uniform card grids on editorial pages re-create the
+box anti-pattern at section scale.
+
+**One nesting level.** A card never contains another same-level
+card — surface stacking inside surface stacking reads as boxes-in-
+boxes. Compact controls (chips, icon buttons) inside a card are
+controls, not cards, and are the allowed exception.
+
 ## 5. Grid and flow
+
+### 5.0 Content widths and gutters (Issue #1517, DS-1)
+
+The page coordinate system has exactly TWO width decisions and ONE
+gutter ramp, all owned by raw tokens
+(`src/editorial/type/tokens.ts`):
+
+| Token | Value | Role | Consumed by |
+| --- | --- | --- | --- |
+| `sizes.measure` | 800px | the reading column — body copy, notices, long-form surfaces | `Container variant="default"` |
+| `sizes.page` | 1024px | the page canvas — utility / index / multi-column surfaces | `Container variant="wide"` |
+| `spacing.4 / 6 / 8` | 16 / 24 / 32px | the page gutter ramp (`paddingInline` base / md / lg) | every `Container` variant; page-level margin decisions read the same steps |
+
+`spacing.8` (32px) was promoted into `tokens.ts` (Issue #1517): the
+gutter ramp previously resolved its wide step from the Panda default
+preset (2rem), so one third of the shipped ladder lived outside the
+project token file. Same computed value, now owned here.
+
+Rules:
+
+- A page NEVER carries its own width decision. It picks a `Container`
+  variant by meaning (reading content → `default`, utility/index →
+  `wide`, galleries/media bands → `fullBleed`).
+- A new width value requires a new `sizes.*` token and a variant
+  behind it — never an ad-hoc `maxWidth` literal in a page or feature
+  component.
+- `fullBleed` removes only the width cap; the gutter ramp still
+  applies so full-bleed content keeps its edges aligned with the page
+  grid.
 
 ### 5.1 `Container`
 
-`max-width: 1024px`, centered, `paddingInline` `4 / 6 / 8` (16 / 24 /
-32 px) → content width ≤ 960 px. Unchanged. Every page section's
-content sits inside it (via `PageSection`).
+Centered, `paddingInline` `4 / 6 / 8` (16 / 24 / 32 px), with the
+width variants of §5.0:
+
+| Variant | Max width | Use |
+| --- | --- | --- |
+| `default` | `sizes.measure` (800px) → content ≤ 768px | reading column, notices, editorial body |
+| `wide` | `sizes.page` (1024px) → content ≤ 960px | utility / index surfaces; what `PageSection` renders by default |
+| `fullBleed` | none | galleries, media-led bands |
+
+Every page section's content sits inside it (via `PageSection`, which
+renders `wide` unless the page opts into a variant through its
+`containerVariant` prop — Issue #1522). A reading-focused page whose
+sections are prose-shaped (e.g. `/about`, Issue #1521; `/now` ·
+`/activity`, Issue #1522) passes `containerVariant="default"` to its
+`PageSection`s / `PageHero` and composes the whole page on the 800 px
+reading column; index- and utility-shaped pages keep the default
+`wide` canvas.
 
 ### 5.2 `Grid` presets
 
@@ -278,10 +395,10 @@ applies) and never an arbitrary negative margin.
   empty tracks and offset placements are the point; uniform
   `span=4`-style repetition is what CL-5 warns about.
 - **`Breakout`** — lets ONE block inside a `PageSection` exceed the
-  canonical 1024 px measure (full viewport width or a declared wider
-  measure). Intended for media, figures and large display type only.
-  It is a declaration, not a margin hack: the escape is owned by the
-  primitive and the block still sits inside the section's tone.
+  canonical 1024 px page canvas (full viewport width or a declared
+  wider measure). Intended for media, figures and large display type
+  only. It is a declaration, not a margin hack: the escape is owned by
+  the primitive and the block still sits inside the section's tone.
 - **`Overlap`** — places children into the same grid cell
   (`grid-area` sharing) with declarative `align`/`justify` per layer.
   For figure/ground inversion (text over image, caption over media).
@@ -355,7 +472,8 @@ Unchanged in principle, now owned by primitives:
   isn't a semantic token.
 
 Do not communicate state by toggling a background that looks like a
-card; communicate it through the control's own surface.
+card; communicate it through the control's own surface. Whether a
+block is a card at all is decided by §4.4, not by a state hover.
 
 ## 9. Information density and disclosure
 
@@ -395,12 +513,17 @@ Before a public surface PR merges:
    lookalikes (C-6).
 7. No third copy of a styling literal (C-7).
 8. Public pages curate; enumerations live on index routes (C-8).
-9. The rendered page passes the visual review in
+9. Every card passes the §4.4 decision rule: it earns enclosure by
+   interaction / state / classification / elevation — not decoration
+   — and is rendered as a `Panel` variant (`frame` / `float`
+   included), never a hand-assembled border+radius+background combo.
+   Reading matter, section breaks and simple lists stay unenclosed.
+10. The rendered page passes the visual review in
    `docs/runbook/review/ui-visual.md` — whitespace, alignment,
    proximity, contrast, repetition, eye flow, density and color-field
    composition judged on desktop/mobile × light/dark captures, not
    on code or axe output alone.
-10. `pnpm run composition:lint` (ADR-0023, Issue #1133) reports no
+11. `pnpm run composition:lint` (ADR-0023, Issue #1133) reports no
     Blocking Error for the changed routes, and every Warning it
     raises is either resolved or carried into the visual review as
     a required input (`docs/visual/composition-principles.md`).

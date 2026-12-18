@@ -1397,7 +1397,7 @@
 		},
 		{
 			"id": "now-hero-title",
-			"path": "src/routes/now.tsx",
+			"path": "src/routes/now/Page.tsx",
 			"expression": "現在地",
 			"locale": "ja",
 			"dimension": "prose",
@@ -1412,7 +1412,7 @@
 					{
 						"type": "issue",
 						"reference": "https://github.com/rebuildup/my-web-2026/issues/1185",
-						"note": "The /now page title moved into the PageHero (Issue #1185). 「現在地」 is the page's name — a stable label, not a freshness claim; the freshness sentence beside it is the summary line, which carries its own record."
+						"note": "The /now page title moved into the PageHero (Issue #1185). 「現在地」 is the page's name — a stable label, not a freshness claim; the freshness sentence beside it is the summary line, which carries its own record.（Issue #1522 — この文は src/routes/now.tsx から src/routes/now/Page.tsx への抽出で移動した。文字列は同一バイトで、レビュー日・判定は引き継ぐ。）"
 					}
 				]
 			},
@@ -1466,7 +1466,7 @@
 		},
 		{
 			"id": "now-closing-description-1297",
-			"path": "src/routes/now.tsx",
+			"path": "src/routes/now/Page.tsx",
 			"expression": "現在地の記録は portfolio の case study と活動タイムラインにも展開しています。仕事の相談・掲載の訂正は contact の verified channel からどうぞ。",
 			"locale": "ja",
 			"dimension": "prose",
@@ -1481,7 +1481,7 @@
 					{
 						"type": "issue",
 						"reference": "https://github.com/rebuildup/my-web-2026/issues/1297",
-						"note": "Issue #1297 — /now closing band. Same contact-freshness basis as the /activity closing record: corrections route through /contact's verified channel set only."
+						"note": "Issue #1297 — /now closing band. Same contact-freshness basis as the /activity closing record: corrections route through /contact's verified channel set only.（Issue #1522 — この文は src/routes/now.tsx から src/routes/now/Page.tsx への抽出で移動した。文字列は同一バイトで、レビュー日・判定は引き継ぐ。）"
 					}
 				]
 			},

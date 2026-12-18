@@ -76,7 +76,7 @@ export function ImagesView({ images }: ImagesViewProps) {
 				paddingBlock: spaceSection,
 			})}
 		>
-			<Container>
+			<Container variant="wide">
 				<SectionHeading
 					eyebrow="03 — Reaction images"
 					title="リアクション画像 / Reaction images"

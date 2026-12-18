@@ -222,13 +222,6 @@ export const AUDITED_STORY_FILES: readonly AuditedStoryFile[] = [
 		note: 'External read card — the third-party read surface (Issue #499).',
 	},
 	{
-		file: 'src/home/access/reduced-motion.stories.tsx',
-		title: 'home/ReducedMotion',
-		exports: ['MotionOn', 'MotionOff'],
-		expect: 'pass',
-		note: 'Reduced motion — the motion pair a reader can switch off.',
-	},
-	{
 		file: 'src/home/access/tiles.stories.tsx',
 		title: 'home/CounterTile',
 		exports: [
@@ -356,7 +349,7 @@ export interface PendingStory {
  */
 export const PENDING_STORIES: readonly PendingStory[] = [
 	{
-		file: 'src/home/access/reduced-motion.stories.tsx',
+		file: 'src/home/access/motion-parity.stories.tsx',
 		export: 'Fixture',
 		reason: 'the fixture story renders the comparison harness itself, not a shipped surface',
 	},

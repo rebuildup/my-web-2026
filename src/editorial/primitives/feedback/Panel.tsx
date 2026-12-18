@@ -1,5 +1,6 @@
 import { type ElementType, type ReactNode, useContext } from 'react';
-import { cva, cx } from '../../../../styled-system/css';
+import { css, cva, cx } from '../../../../styled-system/css';
+import { cardFloatClass } from '../type/shared-styles.ts';
 import {
 	type FieldTone,
 	type SectionTone,
@@ -79,12 +80,37 @@ const panelRecipe = cva({
 /** Panel padding is the cva variant set — a strict subset of `FlowGap`. */
 export type PanelPadding = '1' | '2' | '4' | '6' | '10' | '16' | '24' | '32';
 
+/**
+ * DS-3 frame expression (layout-system.md §4.4): the `border.subtle`
+ * hairline that completes `variant="surface"` as a card. Meaningful
+ * only on the page-ladder variants (`surface` / `subtle` / `plain`) —
+ * a hairline over an `inverse` plate or a `field.*` classification is
+ * decoration, not structure.
+ */
+const panelFrameClass = css({
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.subtle',
+});
+
 export interface PanelProps {
 	variant?: PanelVariant;
 	/** Inner spacing from the rhythm set (default `6` = 24px). */
 	padding?: PanelPadding;
 	/** Corner radius (default `md`). */
 	radius?: 'sm' | 'md' | 'lg';
+	/**
+	 * DS-3 `frame`: draw the `border.subtle` hairline. Use only when
+	 * the block qualifies as a card under layout-system.md §4.4
+	 * (interaction / state / classification / elevation).
+	 */
+	frame?: boolean;
+	/**
+	 * DS-3 `float`: the shared card elevation shadow (no hover/active
+	 * steps — a card lifts, it does not respond). For interactive
+	 * widgets that visually sit above the page ground.
+	 */
+	float?: boolean;
 	as?: ElementType;
 	className?: string;
 	/** ARIA role for landmark/section panels (e.g. `note`). */
@@ -100,6 +126,8 @@ export function Panel({
 	variant = 'surface',
 	padding = '6',
 	radius = 'md',
+	frame = false,
+	float = false,
 	as,
 	className,
 	children,
@@ -120,7 +148,15 @@ export function Panel({
 				: 'ground';
 	const content = tone === 'ground' ? children : <div style={toneRebinds(tone)}>{children}</div>;
 	return (
-		<Tag {...rest} className={cx(panelRecipe({ variant, padding, radius }), className)}>
+		<Tag
+			{...rest}
+			className={cx(
+				panelRecipe({ variant, padding, radius }),
+				frame && panelFrameClass,
+				float && cardFloatClass,
+				className,
+			)}
+		>
 			{content}
 		</Tag>
 	);

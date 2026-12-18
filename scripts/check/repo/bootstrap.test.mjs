@@ -195,23 +195,20 @@ describe('E2E local D1 bootstrap wiring (Issue #262)', () => {
 		assert.match(body, /run: pnpm run e2e/, 'the E2E step must still run the suite.');
 		// Issue #937 — the E2E gate moved from "every release-branch push"
 		// to the candidate model. Issue #1531 pinned it to exactly one run
-		// per candidate tree: the release PR (base `main`), a `ui-change`
-		// labelled ticket PR, and a `workflow_dispatch` on a NON-release
-		// branch (the escape hatch). A `release-*` push, the freeze
-		// dispatch (attested-bytes leg) and the post-merge `main` push
-		// must not re-run the suite — the release PR already exercised
-		// the same tree, and the post-merge re-run was the tail that
-		// delayed tag publication.
+		// per candidate tree: the release PR (base `main`) and a
+		// `workflow_dispatch` on a NON-release branch (the escape hatch).
+		// Issue #1504 moved the `ui-change` ticket-PR leg out of `validate`
+		// into the sharded `e2e-build` / `e2e` jobs, which run the same
+		// suite against one shared production build. A `release-*` push,
+		// the freeze dispatch (attested-bytes leg) and the post-merge
+		// `main` push must not re-run the suite — the release PR already
+		// exercised the same tree, and the post-merge re-run was the tail
+		// that delayed tag publication.
 		assert.match(
 			body,
 			/github\.base_ref == 'main'/,
 			'the E2E step must still run for the release PR (base `main`) —\n' +
 				'that is how a red release trunk is observed at the candidate gate.',
-		);
-		assert.match(
-			body,
-			/ui-change/,
-			'the E2E step must keep the `ui-change` label escape hatch for ticket PRs.',
 		);
 		assert.match(
 			body,
@@ -223,9 +220,27 @@ describe('E2E local D1 bootstrap wiring (Issue #262)', () => {
 			body,
 			/github\.event_name == 'push'/,
 			'Issue #1531 — the E2E step must NOT run on any push event: the suite\n' +
-				'runs once per candidate tree on the release PR (`ui-change` ticket\n' +
-				'PRs excepted), and the post-merge `main` push re-running it was the\n' +
-				'tail that delayed tag publication.',
+				'runs once per candidate tree on the release PR, and the post-merge\n' +
+				'`main` push re-running it was the tail that delayed tag publication.',
+		);
+		// The `ui-change` escape hatch moved with the suite: ticket PRs
+		// carrying the label get the sharded e2e jobs instead of the
+		// in-validate step. Both jobs must keep the label gate AND the
+		// non-main base, or ticket PRs silently lose E2E coverage.
+		const shardedLegs = workflow.match(
+			/if: github\.event_name == 'pull_request' && github\.base_ref != 'main' && contains\(github\.event\.pull_request\.labels\.\*\.name, 'ui-change'\)/g,
+		);
+		assert.equal(
+			shardedLegs?.length,
+			2,
+			'the e2e-build and e2e jobs must both gate on a `ui-change` labelled\n' +
+				'non-main-base PR — that is the ticket-PR E2E escape hatch after\n' +
+				'Issue #1504 moved the suite out of `validate`.',
+		);
+		assert.match(
+			workflow,
+			/run: pnpm exec playwright test --shard=\$\{\{ matrix\.shard \}\}\/4/,
+			'the sharded e2e job must run the suite as four Playwright shards.',
 		);
 	});
 });

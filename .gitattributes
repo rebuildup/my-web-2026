@@ -1,0 +1,6 @@
+# The closure ledger is an append-only log: every ticket PR appends its
+# own entry lines at EOF. The built-in union merge driver keeps both
+# sides' appended lines so parallel closures cannot conflict (Issue
+# #1504). Entries are immutable once written — a correction is a new
+# entry, never an edit — so union semantics are safe here.
+quality/ledgers/closure/entries.jsonl merge=union

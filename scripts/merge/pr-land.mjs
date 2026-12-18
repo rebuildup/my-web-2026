@@ -6,7 +6,7 @@
  * the v0-21-2 incident landed the release PR when the ticket PR was
  * meant. This CLI closes that path:
  *
- *   node scripts/merge/pr-merge.mjs <pr-number> \
+ *   node scripts/merge/pr-land.mjs <pr-number> \
  *     --expect-head=<branch> --expect-base=<branch> \
  *     [--reason "<why this merge is authorized>"] \
  *     [--allow-release-merge]   # release PR (release-* → main) only,
@@ -28,7 +28,7 @@ import { spawn } from 'node:child_process';
 
 /** @returns {never} */
 function usage() {
-	process.stderr.write(`usage: node scripts/merge/pr-merge.mjs <pr-number> \\
+	process.stderr.write(`usage: node scripts/merge/pr-land.mjs <pr-number> \\
   --expect-head=<branch> --expect-base=<branch> \\
   [--reason "<why this merge is authorized>"] \\
   [--allow-release-merge] [--execute]\n`);
@@ -93,7 +93,7 @@ async function main() {
 		);
 	} catch (error) {
 		console.log(
-			`[pr-merge] REFUSED PR_UNREADABLE — ${error instanceof Error ? error.message : String(error)}`,
+			`[pr-land] REFUSED PR_UNREADABLE — ${error instanceof Error ? error.message : String(error)}`,
 		);
 		process.exit(1);
 	}
@@ -108,32 +108,32 @@ async function main() {
 
 	// Status-only audit line — what was verified, at which decision.
 	console.log(
-		`[pr-merge] PR #${number}: head=${pr.headRefName} base=${pr.baseRefName} state=${pr.state} draft=${pr.isDraft} mergeStateStatus=${pr.mergeStateStatus}`,
+		`[pr-land] PR #${number}: head=${pr.headRefName} base=${pr.baseRefName} state=${pr.state} draft=${pr.isDraft} mergeStateStatus=${pr.mergeStateStatus}`,
 	);
 	console.log(
-		`[pr-merge] expectation: head=${expected.expectHead} base=${expected.expectBase} allowReleaseMerge=${expected.allowReleaseMerge}`,
+		`[pr-land] expectation: head=${expected.expectHead} base=${expected.expectBase} allowReleaseMerge=${expected.allowReleaseMerge}`,
 	);
 
 	if (!verdict.ok) {
-		console.log(`[pr-merge] REFUSED ${verdict.reason} — ${verdict.message}`);
+		console.log(`[pr-land] REFUSED ${verdict.reason} — ${verdict.message}`);
 		process.exit(1);
 	}
 
 	const { subject, body } = buildMergeCommitMessage(pr, {
 		number: Number(number),
 		reason: typeof args.reason === 'string' ? args.reason : undefined,
-		verifiedBy: execute ? 'operator (scripts/merge/pr-merge.mjs --execute)' : 'verify-only',
+		verifiedBy: execute ? 'operator (scripts/merge/pr-land.mjs --execute)' : 'verify-only',
 	});
 
 	if (!execute) {
 		console.log(
-			'[pr-merge] VERIFIED — verify-only run, no merge executed. Re-run with --execute to merge.',
+			'[pr-land] VERIFIED — verify-only run, no merge executed. Re-run with --execute to merge.',
 		);
-		console.log(`[pr-merge] merge commit subject: ${subject}`);
+		console.log(`[pr-land] merge commit subject: ${subject}`);
 		process.exit(0);
 	}
 
-	console.log(`[pr-merge] MERGING with merge-commit subject: ${subject}`);
+	console.log(`[pr-land] MERGING with merge-commit subject: ${subject}`);
 	const code = await new Promise((resolve) => {
 		const child = spawn(
 			'gh',
@@ -145,10 +145,10 @@ async function main() {
 		child.on('close', resolve);
 	});
 	if (code !== 0) {
-		console.log(`[pr-merge] FAILED — gh pr merge exited ${code}`);
+		console.log(`[pr-land] FAILED — gh pr merge exited ${code}`);
 		process.exit(code);
 	}
-	console.log(`[pr-merge] MERGED PR #${number} (head=${pr.headRefName} base=${pr.baseRefName})`);
+	console.log(`[pr-land] MERGED PR #${number} (head=${pr.headRefName} base=${pr.baseRefName})`);
 }
 
 main();

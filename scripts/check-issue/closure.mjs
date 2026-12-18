@@ -4,6 +4,7 @@
  *
  * Usage:
  *   node scripts/check-issue/closure.mjs
+ *   node scripts/check-issue/closure.mjs --record=quality/ledgers/closure/
  *   node scripts/check-issue/closure.mjs --record=quality/ledgers/closure-ledger.json
  *
  * Why this exists
@@ -20,7 +21,11 @@
  * feature.
  *
  * This gate is the offline half of the repair. It reads ONE committed
- * record — `quality/ledgers/closure-ledger.json` — and checks that every
+ * record — `quality/ledgers/closure/` (meta.json + entries.jsonl,
+ * an append-only union-merged log since Issue #1504; the pre-split
+ * single file `closure-ledger.json` is still accepted via
+ * `--record=`) — and
+ * checks that every
  * closed issue the repository knows about carries:
  *
  *   - a state from the closure vocabulary (not a free-text claim),
@@ -51,8 +56,7 @@
  * 2 = unusable input (unreadable record / root).
  */
 
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { CLOSURE_LEDGER_DIR, loadClosureLedger } from './closure-ledger.mjs';
 
 /**
  * The closure vocabulary (Issue #741). A closed issue is in exactly one
@@ -115,20 +119,6 @@ function looksLikeEvidence(text) {
 
 function isSweepTemplate(text) {
 	return SWEEP_TEMPLATE_MARKERS.some((marker) => text.includes(marker));
-}
-
-function readLedger(path) {
-	let raw;
-	try {
-		raw = readFileSync(path, 'utf8');
-	} catch {
-		return { error: `unreadable record: ${path}` };
-	}
-	try {
-		return { value: JSON.parse(raw) };
-	} catch (error) {
-		return { error: `unparsable record: ${path} (${error.message})` };
-	}
 }
 
 /**
@@ -318,13 +308,12 @@ function formatSummary(summary) {
 
 export function main(argv) {
 	const args = argv.slice(2);
-	let recordPath = 'quality/ledgers/closure-ledger.json';
+	let recordPath = CLOSURE_LEDGER_DIR;
 	for (const arg of args) {
 		const match = /^--record=(.+)$/.exec(arg);
 		if (match) recordPath = match[1];
 	}
-	const path = resolve(process.cwd(), recordPath);
-	const { value, error } = readLedger(path);
+	const { value, error } = loadClosureLedger(recordPath);
 	if (error) {
 		process.stderr.write(`${error}\n`);
 		return 2;

@@ -1,0 +1,305 @@
+{
+	"issue": "#1520",
+	"label": "before",
+	"generatedBy": "scripts/capture-ds4.mjs",
+	"sourceSha": "d023e63996c862942efd200187dddc8aa6f2e5f0",
+	"screenshots": ".tmp/ds4-chrome/before",
+	"runs": [
+		{
+			"viewport": "desktop",
+			"scheme": "light",
+			"overflow": {
+				"document": {
+					"scrollWidth": 1440,
+					"clientWidth": 1440,
+					"scrollHeight": 1036,
+					"clientHeight": 900
+				},
+				"nav": {
+					"scrollWidth": 1440,
+					"clientWidth": 1440,
+					"scrollHeight": 61,
+					"clientHeight": 61
+				},
+				"hero": {
+					"scrollWidth": 1440,
+					"clientWidth": 1440,
+					"scrollHeight": 608,
+					"clientHeight": 608
+				},
+				"footer": {
+					"scrollWidth": 1440,
+					"clientWidth": 1440,
+					"scrollHeight": 294,
+					"clientHeight": 294
+				}
+			},
+			"checks": {
+				"linkFocus": {
+					"tag": "a",
+					"text": "ホーム",
+					"focusVisible": true,
+					"outlineStyle": "solid",
+					"outlineWidth": "2px",
+					"outlineColor": "rgb(16, 16, 18)"
+				},
+				"linkHover": {
+					"before": {
+						"color": "rgb(84, 85, 94)",
+						"thickness": "1px",
+						"animation": "none"
+					},
+					"after": {
+						"color": "rgb(16, 16, 18)",
+						"thickness": "2px",
+						"animation": "none"
+					}
+				}
+			}
+		},
+		{
+			"viewport": "desktop",
+			"scheme": "dark",
+			"overflow": {
+				"document": {
+					"scrollWidth": 1440,
+					"clientWidth": 1440,
+					"scrollHeight": 1036,
+					"clientHeight": 900
+				},
+				"nav": {
+					"scrollWidth": 1440,
+					"clientWidth": 1440,
+					"scrollHeight": 61,
+					"clientHeight": 61
+				},
+				"hero": {
+					"scrollWidth": 1440,
+					"clientWidth": 1440,
+					"scrollHeight": 608,
+					"clientHeight": 608
+				},
+				"footer": {
+					"scrollWidth": 1440,
+					"clientWidth": 1440,
+					"scrollHeight": 294,
+					"clientHeight": 294
+				}
+			},
+			"checks": {
+				"linkFocus": {
+					"tag": "a",
+					"text": "ホーム",
+					"focusVisible": true,
+					"outlineStyle": "solid",
+					"outlineWidth": "2px",
+					"outlineColor": "rgb(242, 242, 239)"
+				},
+				"linkHover": {
+					"before": {
+						"color": "rgb(141, 141, 150)",
+						"thickness": "1px",
+						"animation": "none"
+					},
+					"after": {
+						"color": "rgb(242, 242, 239)",
+						"thickness": "2px",
+						"animation": "none"
+					}
+				}
+			}
+		},
+		{
+			"viewport": "mobile-375",
+			"scheme": "light",
+			"overflow": {
+				"document": {
+					"scrollWidth": 375,
+					"clientWidth": 375,
+					"scrollHeight": 1194,
+					"clientHeight": 812
+				},
+				"nav": {
+					"scrollWidth": 375,
+					"clientWidth": 375,
+					"scrollHeight": 60,
+					"clientHeight": 60
+				},
+				"hero": {
+					"scrollWidth": 375,
+					"clientWidth": 375,
+					"scrollHeight": 573,
+					"clientHeight": 573
+				},
+				"footer": {
+					"scrollWidth": 375,
+					"clientWidth": 375,
+					"scrollHeight": 488,
+					"clientHeight": 488
+				},
+				"panelOpen": {
+					"scrollWidth": 375,
+					"clientWidth": 375,
+					"scrollHeight": 352,
+					"clientHeight": 352
+				}
+			},
+			"checks": {
+				"escapeReturnsFocusToTrigger": true,
+				"linkFocus": {
+					"tag": "a",
+					"text": "Source",
+					"focusVisible": true,
+					"outlineStyle": "solid",
+					"outlineWidth": "2px",
+					"outlineColor": "rgb(16, 16, 18)"
+				}
+			}
+		},
+		{
+			"viewport": "mobile-375",
+			"scheme": "dark",
+			"overflow": {
+				"document": {
+					"scrollWidth": 375,
+					"clientWidth": 375,
+					"scrollHeight": 1194,
+					"clientHeight": 812
+				},
+				"nav": {
+					"scrollWidth": 375,
+					"clientWidth": 375,
+					"scrollHeight": 60,
+					"clientHeight": 60
+				},
+				"hero": {
+					"scrollWidth": 375,
+					"clientWidth": 375,
+					"scrollHeight": 573,
+					"clientHeight": 573
+				},
+				"footer": {
+					"scrollWidth": 375,
+					"clientWidth": 375,
+					"scrollHeight": 488,
+					"clientHeight": 488
+				},
+				"panelOpen": {
+					"scrollWidth": 375,
+					"clientWidth": 375,
+					"scrollHeight": 352,
+					"clientHeight": 352
+				}
+			},
+			"checks": {
+				"escapeReturnsFocusToTrigger": true,
+				"linkFocus": {
+					"tag": "a",
+					"text": "Source",
+					"focusVisible": true,
+					"outlineStyle": "solid",
+					"outlineWidth": "2px",
+					"outlineColor": "rgb(242, 242, 239)"
+				}
+			}
+		},
+		{
+			"viewport": "mobile-390",
+			"scheme": "light",
+			"overflow": {
+				"document": {
+					"scrollWidth": 390,
+					"clientWidth": 390,
+					"scrollHeight": 1194,
+					"clientHeight": 844
+				},
+				"nav": {
+					"scrollWidth": 390,
+					"clientWidth": 390,
+					"scrollHeight": 60,
+					"clientHeight": 60
+				},
+				"hero": {
+					"scrollWidth": 390,
+					"clientWidth": 390,
+					"scrollHeight": 573,
+					"clientHeight": 573
+				},
+				"footer": {
+					"scrollWidth": 390,
+					"clientWidth": 390,
+					"scrollHeight": 488,
+					"clientHeight": 488
+				},
+				"panelOpen": {
+					"scrollWidth": 390,
+					"clientWidth": 390,
+					"scrollHeight": 352,
+					"clientHeight": 352
+				}
+			},
+			"checks": {
+				"escapeReturnsFocusToTrigger": true,
+				"linkFocus": {
+					"tag": "a",
+					"text": "Source",
+					"focusVisible": true,
+					"outlineStyle": "solid",
+					"outlineWidth": "2px",
+					"outlineColor": "rgb(16, 16, 18)"
+				}
+			}
+		},
+		{
+			"viewport": "mobile-390",
+			"scheme": "dark",
+			"overflow": {
+				"document": {
+					"scrollWidth": 390,
+					"clientWidth": 390,
+					"scrollHeight": 1194,
+					"clientHeight": 844
+				},
+				"nav": {
+					"scrollWidth": 390,
+					"clientWidth": 390,
+					"scrollHeight": 60,
+					"clientHeight": 60
+				},
+				"hero": {
+					"scrollWidth": 390,
+					"clientWidth": 390,
+					"scrollHeight": 573,
+					"clientHeight": 573
+				},
+				"footer": {
+					"scrollWidth": 390,
+					"clientWidth": 390,
+					"scrollHeight": 488,
+					"clientHeight": 488
+				},
+				"panelOpen": {
+					"scrollWidth": 390,
+					"clientWidth": 390,
+					"scrollHeight": 352,
+					"clientHeight": 352
+				}
+			},
+			"checks": {
+				"escapeReturnsFocusToTrigger": true,
+				"linkFocus": {
+					"tag": "a",
+					"text": "Source",
+					"focusVisible": true,
+					"outlineStyle": "solid",
+					"outlineWidth": "2px",
+					"outlineColor": "rgb(242, 242, 239)"
+				}
+			}
+		}
+	],
+	"verdict": {
+		"ok": true,
+		"failures": []
+	}
+}

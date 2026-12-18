@@ -214,23 +214,40 @@ export function compensationCss(rules, { enabled }) {
  * The focus ring the shipped navigation draws (pure over the source).
  *
  * The harness must not invent a focus ring: the claim this artefact makes
- * is about the ring the repository SHIPS, so the ring is read from
- * `src/editorial/menu/PublicNav.tsx` and the token reference in it is
- * resolved with the colour the token modules publish. A navigation that
- * stopped declaring an outline makes the capture fail instead of
- * photographing a ring the repository does not draw.
+ * is about the ring the repository SHIPS. Since Issue #1520 (DS-2) the
+ * public navigation composes its links from the `TextLink` primitive —
+ * the ring the nav ships IS TextLink's `_focusVisible` declaration — so
+ * the ring is read from the source the caller hands in (the navigation
+ * itself, or the primitive that now owns the affordance) and the token
+ * reference in it is resolved with the colour the token modules publish.
+ * Both the composite `outline: 2px solid …` form and the split
+ * `outlineWidth` / `outlineStyle` / `outlineColor` form are accepted.
+ * A source that stopped declaring an outline makes the capture fail
+ * instead of photographing a ring the repository does not draw.
  */
 export function readShippedFocusRing(source, { focusColor }) {
+	const resolveFocusColor = (value) =>
+		value
+			.replace(/\{[^}]*border\.focus[^}]*\}/g, focusColor)
+			.replace(/(^|[\s"'])border\.focus(?=$|[\s"'])/g, `$1${focusColor}`);
 	for (const object of findStyleObjects(source)) {
 		for (const [key, declaration] of object.declarations) {
 			if (!FOCUS_CONDITIONS.includes(key)) continue;
 			if (declaration.kind !== 'object' || !declaration.object) continue;
 			const outline = declaration.object.get('outline');
-			if (!outline) continue;
-			return {
-				condition: key,
-				value: outline.value.replace(/\{[^}]*border\.focus[^}]*\}/g, focusColor),
-			};
+			if (outline) {
+				return { condition: key, value: resolveFocusColor(outline.value) };
+			}
+			// The split form TextLink uses (DS-2 primitive).
+			const width = declaration.object.get('outlineWidth');
+			const style = declaration.object.get('outlineStyle');
+			const color = declaration.object.get('outlineColor');
+			if (width && style && color) {
+				return {
+					condition: key,
+					value: `${width.value} ${style.value} ${resolveFocusColor(color.value)}`,
+				};
+			}
 		}
 	}
 	return null;
@@ -686,11 +703,23 @@ async function main() {
 		);
 	}
 
+	// Issue #1520 (DS-2/DS-4): the navigation composes its links from the
+	// TextLink primitive, which owns the focus ring — read the ring from
+	// the primitive the nav ships, and verify the composition itself.
 	const navigation = readFileSync(resolve(REPO_ROOT, 'src/editorial/menu/PublicNav.tsx'), 'utf8');
-	const focusRing = readShippedFocusRing(navigation, { focusColor });
+	if (!/import\s*\{[^}]*TextLink[^}]*\}\s*from/.test(navigation)) {
+		throw new Error(
+			'src/editorial/menu/PublicNav.tsx no longer composes TextLink; the focus ring this artefact photographs must be re-pointed at the primitive that owns it',
+		);
+	}
+	const textLink = readFileSync(
+		resolve(REPO_ROOT, 'src/editorial/primitives/feedback/TextLink.tsx'),
+		'utf8',
+	);
+	const focusRing = readShippedFocusRing(textLink, { focusColor });
 	if (!focusRing) {
 		throw new Error(
-			'src/editorial/menu/PublicNav.tsx declares no focus outline; the artefact would photograph a focus ring the repository does not draw',
+			'src/editorial/primitives/feedback/TextLink.tsx declares no focus outline; the artefact would photograph a focus ring the repository does not draw',
 		);
 	}
 

@@ -420,30 +420,6 @@
 			}
 		},
 		{
-			"path": "src/portfolio/components/views/DevelopView.tsx",
-			"clauses": ["C-4"],
-			"reason": "justified: role/period meta row uses auto auto tracks, not a Grid preset",
-			"signatures": {
-				"gridTemplateColumns": 1
-			}
-		},
-		{
-			"path": "src/portfolio/components/entry/PortfolioDetail.tsx",
-			"clauses": ["C-4"],
-			"reason": "justified: role/period <dl> uses auto key-value tracks, not a Grid preset",
-			"signatures": {
-				"gridTemplateColumns": 1
-			}
-		},
-		{
-			"path": "src/portfolio/components/cards/Tile.tsx",
-			"clauses": ["C-4"],
-			"reason": "justified: role/period meta row uses auto auto tracks, not a Grid preset",
-			"signatures": {
-				"gridTemplateColumns": 1
-			}
-		},
-		{
 			"path": "src/projects/DotfilesIntroductionPage.tsx",
 			"clauses": ["C-4"],
 			"reason": "justified: provenance <dl> uses asymmetric 3fr/9fr label/value tracks, not a Grid preset",
@@ -954,15 +930,6 @@
 			}
 		},
 		{
-			"path": "src/portfolio/components/entry/PortfolioDetail.tsx",
-			"clauses": ["C-6"],
-			"reason": "justified: role/period <dl> uses auto key-value tracks, not a Grid preset",
-			"signatures": {
-				"<a> borderRadius": 2,
-				"<a> paddingBlock": 2
-			}
-		},
-		{
 			"path": "src/portfolio/components/views/VideoView.tsx",
 			"clauses": ["C-6"],
 			"reason": "justified: circular play/close overlay media controls + cover/title link focus rings are not Button/TextLink vocabulary",
@@ -1076,17 +1043,6 @@
 			"reason": "justified: dense variable-span tile mosaic (gridAutoFlow dense + minmax auto rows + per-item column spans) has no Grid preset",
 			"signatures": {
 				"<ol> display": 1
-			}
-		},
-		{
-			"path": "src/portfolio/components/views/DevelopView.tsx",
-			"clauses": ["C-5"],
-			"reason": "justified: role/period meta row uses auto auto tracks, not a Grid preset",
-			"signatures": {
-				"<li> borderColor": 1,
-				"<li> borderRadius": 1,
-				"<li> borderStyle": 1,
-				"<li> borderWidth": 1
 			}
 		},
 		{
@@ -1348,14 +1304,5 @@
 			}
 		}
 	],
-	"duplicateAllowlist": [
-		{
-			"files": [
-				"src/keyboard/components/KeyboardPage.tsx",
-				"src/portfolio/components/cards/Tile.tsx",
-				"src/routes/index.tsx"
-			],
-			"reason": "justified: shared flex/wrap chip-row layout literal across page files, pending extraction to a shared style (third file introduced by the Issue #1479 Home port)"
-		}
-	]
+	"duplicateAllowlist": []
 }

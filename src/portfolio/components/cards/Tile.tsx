@@ -8,6 +8,7 @@ import {
 import {
 	noteSansMd,
 	rowGap3,
+	rowWrapGap3,
 	tagMonoXsCaps,
 	vStackGap2,
 } from '../../../editorial/primitives/type/shared-styles.ts';
@@ -221,11 +222,16 @@ export function ProjectCard({ project }: ProjectCardProps) {
 					</h3>
 				</header>
 				<p className={css(noteSansMd)}>{project.summary}</p>
+				{/* Issue #1523 — the meta rows are a wrapping flex row of
+				    label→value pairs, not a bespoke `gridTemplateColumns`
+				    track list (C-4: label–value rows are structure without
+				    a grid; layout-system.md §4.4). */}
 				<dl
 					className={css({
 						margin: '0',
-						display: 'grid',
-						gridTemplateColumns: { base: '1fr', sm: 'auto auto' },
+						display: 'flex',
+						flexWrap: 'wrap',
+						alignItems: 'baseline',
 						columnGap: '6',
 						rowGap: '1',
 						fontFamily: 'sans',
@@ -253,11 +259,12 @@ export function ProjectCard({ project }: ProjectCardProps) {
 					// <div> silently drops it.
 					role="group"
 					aria-label="facets"
-					className={css({
-						display: 'flex',
-						flexWrap: 'wrap',
-						gap: '2',
-					})}
+					// Issue #1523 — the chip-row layout is the shared
+					// `rowWrapGap3` raw style, not a third copy of the
+					// same literal (the C-7 duplicate debt this file
+					// carried with the keyboard page and Home is
+					// extracted here).
+					className={css(rowWrapGap3)}
 				>
 					{project.facets.map((facet) => (
 						<Badge key={facet} tone="neutral">

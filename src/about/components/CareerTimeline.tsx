@@ -55,7 +55,7 @@ const itemStyle = css({
 	display: 'flex',
 	flexDirection: 'column',
 	gap: '2',
-	paddingBlock: '5',
+	paddingBlock: '6',
 	borderBlockStartWidth: '1px',
 	borderBlockStartColor: 'border.subtle',
 	borderBlockStartStyle: 'solid',

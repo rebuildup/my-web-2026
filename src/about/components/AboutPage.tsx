@@ -528,7 +528,7 @@ function CurrentSection({ items }: { items: readonly string[] }) {
 								borderBlockStartWidth: '1px',
 								borderBlockStartStyle: 'solid',
 								borderBlockStartColor: 'border.subtle',
-								paddingBlockStart: '3',
+								paddingBlockStart: '4',
 							})}
 						>
 							<MaterialSymbol
@@ -606,7 +606,7 @@ function PlanLane({ entries }: { entries: readonly CareerEntry[] }) {
 							borderBlockStartWidth: '1px',
 							borderBlockStartStyle: 'solid',
 							borderBlockStartColor: 'border.subtle',
-							paddingBlock: '3',
+							paddingBlock: '4',
 						})}
 					>
 						<span
@@ -654,7 +654,7 @@ function FutureColumn({
 							borderBlockStartWidth: '1px',
 							borderBlockStartStyle: 'solid',
 							borderBlockStartColor: 'border.subtle',
-							paddingBlockStart: '3',
+							paddingBlockStart: '4',
 						})}
 					>
 						<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>

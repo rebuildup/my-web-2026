@@ -1,0 +1,110 @@
+[
+	{
+		"name": "contact-desktop-light",
+		"scrollWidth": 1280,
+		"clientWidth": 1280,
+		"overflow": false
+	},
+	{
+		"name": "commission-desktop-light",
+		"scrollWidth": 1280,
+		"clientWidth": 1280,
+		"overflow": false
+	},
+	{
+		"name": "links-desktop-light",
+		"scrollWidth": 1280,
+		"clientWidth": 1280,
+		"overflow": false
+	},
+	{
+		"name": "contact-desktop-dark",
+		"scrollWidth": 1280,
+		"clientWidth": 1280,
+		"overflow": false
+	},
+	{
+		"name": "commission-desktop-dark",
+		"scrollWidth": 1280,
+		"clientWidth": 1280,
+		"overflow": false
+	},
+	{
+		"name": "links-desktop-dark",
+		"scrollWidth": 1280,
+		"clientWidth": 1280,
+		"overflow": false
+	},
+	{
+		"name": "contact-mobile-375-light",
+		"scrollWidth": 375,
+		"clientWidth": 375,
+		"overflow": false
+	},
+	{
+		"name": "commission-mobile-375-light",
+		"scrollWidth": 375,
+		"clientWidth": 375,
+		"overflow": false
+	},
+	{
+		"name": "links-mobile-375-light",
+		"scrollWidth": 375,
+		"clientWidth": 375,
+		"overflow": false
+	},
+	{
+		"name": "contact-mobile-375-dark",
+		"scrollWidth": 375,
+		"clientWidth": 375,
+		"overflow": false
+	},
+	{
+		"name": "commission-mobile-375-dark",
+		"scrollWidth": 375,
+		"clientWidth": 375,
+		"overflow": false
+	},
+	{
+		"name": "links-mobile-375-dark",
+		"scrollWidth": 375,
+		"clientWidth": 375,
+		"overflow": false
+	},
+	{
+		"name": "contact-mobile-390-light",
+		"scrollWidth": 390,
+		"clientWidth": 390,
+		"overflow": false
+	},
+	{
+		"name": "commission-mobile-390-light",
+		"scrollWidth": 390,
+		"clientWidth": 390,
+		"overflow": false
+	},
+	{
+		"name": "links-mobile-390-light",
+		"scrollWidth": 390,
+		"clientWidth": 390,
+		"overflow": false
+	},
+	{
+		"name": "contact-mobile-390-dark",
+		"scrollWidth": 390,
+		"clientWidth": 390,
+		"overflow": false
+	},
+	{
+		"name": "commission-mobile-390-dark",
+		"scrollWidth": 390,
+		"clientWidth": 390,
+		"overflow": false
+	},
+	{
+		"name": "links-mobile-390-dark",
+		"scrollWidth": 390,
+		"clientWidth": 390,
+		"overflow": false
+	}
+]

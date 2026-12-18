@@ -48,3 +48,34 @@ describe('ActivityTimelineView', () => {
 		expect(html).toContain('活動ソースを取得できませんでした。');
 	});
 });
+
+describe('ActivityTimelineView — DS-2/DS-3 alignment (Issue #1522)', () => {
+	it('surfaces the unavailable state as an independent state block (Panel subtle)', () => {
+		const html = renderToStaticMarkup(<ActivityTimelineView timeline={null} />);
+		// §4.4 — an explicit state block earns a surface; the sentence is
+		// no longer a bare paragraph floating in the section.
+		expect(html).toContain('data-testid="activity-timeline-unavailable"');
+		expect(html).toContain('活動タイムラインを読み込めませんでした。');
+	});
+
+	it('surfaces the empty state as an independent state block (Panel subtle)', () => {
+		const html = renderToStaticMarkup(
+			<ActivityTimelineView timeline={emptyActivityTimelineFixture} />,
+		);
+		expect(html).toContain('data-testid="activity-timeline-empty"');
+		expect(html).toContain('掲載できる活動はまだありません。');
+	});
+
+	it('renders item title links through TextLink and keeps the external-link contract', () => {
+		const timeline = {
+			...activityTimelineFixture,
+			items: sortActivityTimelineItems(activityTimelineFixture.items),
+		};
+		const html = renderToStaticMarkup(<ActivityTimelineView timeline={timeline} />);
+		// DS-2 C-6: the inline-link affordance is TextLink's, not a local
+		// style block; the external href keeps `rel`/`target`.
+		expect(html).toContain('data-timeline-link=');
+		expect(html).toContain('rel="noopener noreferrer"');
+		expect(html).toContain('target="_blank"');
+	});
+});

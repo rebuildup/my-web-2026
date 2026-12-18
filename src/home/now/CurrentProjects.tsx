@@ -1,6 +1,7 @@
-import { css, cx } from '../../../styled-system/css';
+import { css } from '../../../styled-system/css';
 import { PageSection } from '../../editorial/primitives/blocks/PageSection.tsx';
 import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
+import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
 import { Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
 import { Grid, GridItem } from '../../editorial/primitives/layout/Grid.tsx';
 import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
@@ -125,28 +126,13 @@ export interface CurrentProjectsProps {
 // A module-scope `css()` is the normal pattern in this repository; it only has
 // to be annotatable where an excluded importer is the sole edge to the entry.
 
-/** The shared link treatment — the home capabilities grid's link. */
-const linkClassName = /* @__PURE__ */ css({
-	display: 'inline-flex',
-	alignItems: 'center',
-	gap: '2',
-	marginBlockStart: '3',
-	fontFamily: 'sans',
-	fontSize: 'sm',
-	fontWeight: '600',
-	color: 'text.accent',
-	textDecoration: 'underline',
-	textUnderlineOffset: '0.18em',
-	textDecorationThickness: '1px',
-	_focusVisible: {
-		outline: '2px solid {colors.border.focus}',
-		outlineOffset: '4px',
-		borderRadius: '2px',
-	},
-	_hover: {
-		textDecorationThickness: '2px',
-	},
-});
+/**
+ * Issue #1522 (DS-2) — the row's transition element is a `TextLink`
+ * (`standalone` — the list-row affordance: ink + underline, block
+ * padding for the row hit area). The link affordance, hover ink step
+ * and focus ring are the primitive's contract; the drawn arrow glyph
+ * stays `aria-hidden` (Issue #823 — the label carries the name).
+ */
 
 const seeAllLinkClassName = /* @__PURE__ */ css({
 	marginBlockStart: '1',
@@ -419,10 +405,10 @@ function ProjectRow({ project, today, changed, grouped, index }: ProjectRowProps
 						{project.statusJa}
 					</p>
 					{project.link ? (
-						<a href={project.link.href} className={linkClassName}>
+						<TextLink variant="standalone" href={project.link.href}>
 							<span>{project.link.label}</span>
 							<MaterialSymbol d={ARROW_FORWARD_PATH} size={16} />
-						</a>
+						</TextLink>
 					) : null}
 				</GridItem>
 				{rows.length > 0 ? (
@@ -614,13 +600,14 @@ export function CurrentProjects({
 			) : null}
 			{renderEnumeration('h3')}
 			{seeAllHref && published.length > visible.length ? (
-				<a
+				<TextLink
+					variant="standalone"
 					href={seeAllHref}
-					className={cx(linkClassName, seeAllLinkClassName)}
+					className={seeAllLinkClassName}
 					data-testid="home-current-projects-see-all"
 				>
 					すべて見る ({published.length} 件)
-				</a>
+				</TextLink>
 			) : null}
 		</PageSection>
 	);

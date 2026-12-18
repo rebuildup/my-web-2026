@@ -28,6 +28,12 @@ import { ActivityTimelineView } from './Timeline.tsx';
  *   - the page ends with a closing CTA instead of dead-ending at
  *     the last timeline row.
  *
+ * Issue #1522 — the whole page (hero + sections) composes on the
+ * 800 px reading measure (`Container` default, DS-1 §5.0): `/activity`
+ * is a reading surface, so every section passes
+ * `containerVariant="default"` and the hero, the chronology and the
+ * closing band share one content column.
+ *
  * The honest-state vocabulary (per-source 観測中 / 未接続 / 取得失敗,
  * the empty list, the unreadable timeline) all lives inside
  * `ActivityTimelineView` — this page only frames it.
@@ -38,12 +44,18 @@ export function ActivityPage({ timeline }: { timeline: ActivityTimeline }) {
 			<SkipLink />
 			<PageHero
 				labelledBy="activity-hero-title"
+				containerVariant="default"
 				eyebrow="my-web-2026 · /activity"
 				title="活動タイムライン / Activity"
 				description="GitHub のリリース、公開された記事、Portfolio の公開作品を一つの時系列にまとめた読み取り専用の一覧です。各項目はソースが記録した日付だけを表示し、日付が分からない項目に日付を補いません。"
 			/>
 			<main id="main">
-				<PageSection labelledBy="activity-timeline-heading" separator testId="activity-page">
+				<PageSection
+					labelledBy="activity-timeline-heading"
+					containerVariant="default"
+					separator
+					testId="activity-page"
+				>
 					<SectionHeading
 						id="activity-timeline-heading"
 						eyebrow="01 — Chronology"
@@ -59,6 +71,7 @@ export function ActivityPage({ timeline }: { timeline: ActivityTimeline }) {
 				    next step instead of a dead end (contact / portfolio). */}
 				<PageSection
 					labelledBy="activity-closing-heading"
+					containerVariant="default"
 					rhythm="closing"
 					tone="inverse"
 					separator

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { css, cva, cx } from '../../../../styled-system/css';
-import { Container } from '../layout/Container.tsx';
+import { Container, type ContainerVariant } from '../layout/Container.tsx';
 import { type SectionTone, SectionToneContext, toneRebinds } from '../type/tone-styles.ts';
 
 /**
@@ -13,7 +13,9 @@ import { type SectionTone, SectionToneContext, toneRebinds } from '../type/tone-
  * internally (Issue #1517, DS-1) on the `wide` variant — the section
  * canvas stays the canonical 1024 px page measure; the narrower 800 px
  * reading measure is Container's `default` variant and is chosen
- * explicitly by reading-focused surfaces.
+ * explicitly by reading-focused surfaces via `containerVariant`
+ * (Issue #1522): a page picks the width by meaning, never by setting
+ * its own max-width.
  *
  * Feature code composes inside it; it never sets section padding,
  * page background or a section-separating rule by hand.
@@ -50,6 +52,16 @@ export interface PageSectionProps {
 	separator?: boolean;
 	/** `data-testid` hook for browser/integration selectors. */
 	testId?: string;
+	/**
+	 * The semantic content width the section's content composes on
+	 * (Issue #1522). The default stays `wide` — the 1024 px page
+	 * canvas every existing section renders. A reading-focused page
+	 * passes `default` (the 800 px reading measure) instead of
+	 * hand-picking a width; the tone plate and the separator stay
+	 * full-bleed regardless, because they belong to the section, not
+	 * to the content column.
+	 */
+	containerVariant?: ContainerVariant;
 	className?: string;
 	children?: ReactNode;
 }
@@ -94,13 +106,14 @@ export function PageSection({
 	id,
 	separator = false,
 	testId,
+	containerVariant = 'wide',
 	className,
 	children,
 }: PageSectionProps) {
 	// `wide` keeps every existing section on the 1024 px page canvas
 	// the primitive has always rendered (Issue #1517 compatibility):
 	// the Container default is the 800 px reading measure.
-	const content = <Container variant="wide">{children}</Container>;
+	const content = <Container variant={containerVariant}>{children}</Container>;
 	return (
 		<section
 			id={id}

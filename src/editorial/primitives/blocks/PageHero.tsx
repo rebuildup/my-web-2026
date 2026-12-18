@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { css, cx } from '../../../../styled-system/css';
+import type { ContainerVariant } from '../layout/Container.tsx';
 import { Grid, GridItem } from '../layout/Grid.tsx';
 import { ledeSansLg, pageTitleFlush } from '../type/shared-styles.ts';
 import { PageSection } from './PageSection.tsx';
@@ -61,6 +62,15 @@ export interface PageHeroProps {
 	readonly aside?: ReactNode;
 	/** Extra content under the title block (chips, a status line). */
 	readonly children?: ReactNode;
+	/**
+	 * The semantic content width the hero composes on (Issue #1522),
+	 * passed through to the underlying `PageSection`. The default
+	 * keeps every existing hero on the 1024 px page canvas; a
+	 * reading-focused page passes `default` (the 800 px reading
+	 * measure) so the hero and the sections below it share one
+	 * content column.
+	 */
+	readonly containerVariant?: ContainerVariant;
 }
 
 const eyebrowClassName = css({
@@ -102,9 +112,10 @@ export function PageHero({
 	asideLabel,
 	aside,
 	children,
+	containerVariant,
 }: PageHeroProps) {
 	return (
-		<PageSection rhythm="hero" labelledBy={labelledBy}>
+		<PageSection rhythm="hero" labelledBy={labelledBy} containerVariant={containerVariant}>
 			<Grid template="12" gap="6">
 				<GridItem span={{ base: 12, md: 12, lg: 7 }}>
 					{eyebrow ? <p className={eyebrowClassName}>{eyebrow}</p> : null}

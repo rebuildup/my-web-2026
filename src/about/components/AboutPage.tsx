@@ -301,7 +301,12 @@ function InterestsSection({ interests }: { interests: AboutPageData['interests']
 		   「Active」/「Parked」 labels) has no ink pair that survives
 		   the inverse plate — light label on a light pill — so the
 		   page turns with the monochrome ladder instead. */
-		<PageSection labelledBy="about-section-interests" separator tone="sunken" containerVariant="default">
+		<PageSection
+			labelledBy="about-section-interests"
+			separator
+			tone="sunken"
+			containerVariant="default"
+		>
 			<SectionHeading
 				id="about-section-interests"
 				eyebrow="02 — Interests"
@@ -392,7 +397,12 @@ function SkillsSection({ skills }: { skills: readonly SkillEntry[] }) {
 
 function ExperienceSection({ projects }: { projects: readonly PortfolioProject[] }) {
 	return (
-		<PageSection labelledBy="about-section-experience" separator tone="sunken" containerVariant="default">
+		<PageSection
+			labelledBy="about-section-experience"
+			separator
+			tone="sunken"
+			containerVariant="default"
+		>
 			<SectionHeading
 				id="about-section-experience"
 				eyebrow="04 — Experience"
@@ -516,7 +526,12 @@ function CareerSection({ entries }: { entries: readonly CareerEntry[] }) {
 
 function CurrentSection({ items }: { items: readonly string[] }) {
 	return (
-		<PageSection labelledBy="about-section-current" separator tone="sunken" containerVariant="default">
+		<PageSection
+			labelledBy="about-section-current"
+			separator
+			tone="sunken"
+			containerVariant="default"
+		>
 			<SectionHeading
 				id="about-section-current"
 				eyebrow="06 — Current"
@@ -569,7 +584,12 @@ function FutureSection({
 	plans: readonly CareerEntry[];
 }) {
 	return (
-		<PageSection labelledBy="about-section-future" separator tone="raised" containerVariant="default">
+		<PageSection
+			labelledBy="about-section-future"
+			separator
+			tone="raised"
+			containerVariant="default"
+		>
 			<SectionHeading
 				id="about-section-future"
 				eyebrow="07 — Future"

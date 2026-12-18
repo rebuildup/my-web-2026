@@ -2,7 +2,7 @@
 	"issue": "#1521",
 	"label": "before",
 	"expectMeasure": false,
-	"generatedAt": "2026-12-18T08:01:44.514Z",
+	"generatedAt": "2026-12-18T09:12:53.787Z",
 	"runs": [
 		{
 			"viewport": "desktop",
@@ -11,7 +11,7 @@
 				"document": {
 					"scrollWidth": 1280,
 					"clientWidth": 1280,
-					"scrollHeight": 7405,
+					"scrollHeight": 7465,
 					"clientHeight": 900
 				},
 				"hero": {
@@ -23,8 +23,8 @@
 				"main": {
 					"scrollWidth": 1280,
 					"clientWidth": 1280,
-					"scrollHeight": 6179,
-					"clientHeight": 6179
+					"scrollHeight": 6239,
+					"clientHeight": 6239
 				},
 				"sections": [
 					{
@@ -141,7 +141,7 @@
 				"document": {
 					"scrollWidth": 1280,
 					"clientWidth": 1280,
-					"scrollHeight": 7405,
+					"scrollHeight": 7465,
 					"clientHeight": 900
 				},
 				"hero": {
@@ -153,8 +153,8 @@
 				"main": {
 					"scrollWidth": 1280,
 					"clientWidth": 1280,
-					"scrollHeight": 6179,
-					"clientHeight": 6179
+					"scrollHeight": 6239,
+					"clientHeight": 6239
 				},
 				"sections": [
 					{
@@ -271,7 +271,7 @@
 				"document": {
 					"scrollWidth": 375,
 					"clientWidth": 375,
-					"scrollHeight": 9302,
+					"scrollHeight": 9374,
 					"clientHeight": 812
 				},
 				"hero": {
@@ -283,8 +283,8 @@
 				"main": {
 					"scrollWidth": 375,
 					"clientWidth": 375,
-					"scrollHeight": 7740,
-					"clientHeight": 7740
+					"scrollHeight": 7812,
+					"clientHeight": 7812
 				},
 				"sections": [
 					{
@@ -401,7 +401,7 @@
 				"document": {
 					"scrollWidth": 375,
 					"clientWidth": 375,
-					"scrollHeight": 9302,
+					"scrollHeight": 9374,
 					"clientHeight": 812
 				},
 				"hero": {
@@ -413,8 +413,8 @@
 				"main": {
 					"scrollWidth": 375,
 					"clientWidth": 375,
-					"scrollHeight": 7740,
-					"clientHeight": 7740
+					"scrollHeight": 7812,
+					"clientHeight": 7812
 				},
 				"sections": [
 					{
@@ -531,7 +531,7 @@
 				"document": {
 					"scrollWidth": 390,
 					"clientWidth": 390,
-					"scrollHeight": 9179,
+					"scrollHeight": 9251,
 					"clientHeight": 844
 				},
 				"hero": {
@@ -543,8 +543,8 @@
 				"main": {
 					"scrollWidth": 390,
 					"clientWidth": 390,
-					"scrollHeight": 7617,
-					"clientHeight": 7617
+					"scrollHeight": 7689,
+					"clientHeight": 7689
 				},
 				"sections": [
 					{
@@ -661,7 +661,7 @@
 				"document": {
 					"scrollWidth": 390,
 					"clientWidth": 390,
-					"scrollHeight": 9179,
+					"scrollHeight": 9251,
 					"clientHeight": 844
 				},
 				"hero": {
@@ -673,8 +673,8 @@
 				"main": {
 					"scrollWidth": 390,
 					"clientWidth": 390,
-					"scrollHeight": 7617,
-					"clientHeight": 7617
+					"scrollHeight": 7689,
+					"clientHeight": 7689
 				},
 				"sections": [
 					{

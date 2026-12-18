@@ -140,8 +140,8 @@ frame 付き Panel になり、図の横スクロールが region 内に留ま�
 | `pnpm run css:check` | OK（panda-generated / src-css とも ok、exit 0） |
 | `pnpm run a11y:reduced-motion:check` | clean（preference read / opt-out / autoplay なし） |
 | 対象テスト（`vitest run src/keyboard src/projects`） | 8 files / 74 tests pass（新設: `KeyboardPage.test.tsx` 4 tests / `DotfilesIntroductionPage.test.tsx` 5 tests — 800px 契約・ScrollRegion 契約・Panel state block・TextLink rel 契約を pin） |
-| `pnpm run docs:contamination:check` | clean（3207 file(s) scanned） |
-| `pnpm run validate:fast` | 実行結果は PR 本文 / 末尾に記載（offline gate。`tools:provenance:check` のみ global git config の `url.*.insteadOf` がある環境では `GIT_CONFIG_GLOBAL` を空にして再実行する既知の環境差） |
+| `pnpm run docs:contamination:check` | clean（3212 file(s) scanned） |
+| `pnpm run validate:fast` | **OK — 73 declared step(s)、exit 0**（submodule checkout 後。`tools:provenance:check` は global git config の `url.*.insteadOf` がある環境では `GIT_CONFIG_GLOBAL=$(mktemp)` で実行する既知の環境差）。publication snapshot は本 ticket の DOM 変更に追従して `publication:write` で再生成し commit（public URL 106 件、+0/-0 = 公開 URL 集合は不変、外部 host / boundary も不変）。`knip:check` は新規 entry point `scripts/capture-ds1526.mjs` を `knip.json` に申請（capture-ds1522.mjs と同一の位置づけ） |
 
 ## 5. 再現手順
 

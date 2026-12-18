@@ -3,7 +3,7 @@
 - **Issue**: rebuildup/my-web-2026#1523（親: #1293）
 - **PR**: rebuildup/my-web-2026#1544（branch `1523` → `release-0-25-0`）
 - **before**: `origin/release-0-25-0` = `23261ca10`（DS-1 #1517 / DS-2 #1518 / DS-3 #1519 / DS-4 #1520 / #1484 着地済み trunk）
-- **after**: `1523` branch = `ea5487056`（実装コミット。以降の rebase があれば観測 JSON の `sourceSha` が正）
+- **after**: `1523` branch = `6fb6fd4f8`（実装コミット。観測 JSON / after スクリーンショットの `sourceSha` は `7ef1ec6e2` = 実装コミット直上の記録コミット（同一内容の rebase `ea5487056` → `6fb6fd4f8` 後に再取得））
 - **実測方法**: `scripts/capture-portfolio/ds-frame.mjs`（status-only 自動 assert）。実装済みの `PortfolioList` / `PortfolioDetail` をコミット済み seed データ（`src/portfolio/data/seed.ts`、公開済み copy のみ）でマウントしたハーネスを Playwright Chromium で実描画し、DOM から計測する。`.tmp` のみで証明せず、本記録と artefact を commit する。
 
 ## 1. 実測マトリクスと結果
@@ -11,7 +11,7 @@
 対象: `/portfolio` 一覧（list）+ 代表作品詳細（detail、`my-web-2026` seed。隣接 nav 付き）
 条件: desktop 1280×800 / mobile 375×812 / mobile 390×844 × light / dark = 12 組み合わせ × before / after。
 
-### `scrollWidth <= clientWidth` 実測（after = `ea9f3e69e`）
+### `scrollWidth <= clientWidth` 実測（after = `6fb6fd4f8`）
 
 全 12 組み合わせで、`html` / `main#main` / hero バンド / 本文ブロック（list: カード `<ol>`、detail: `<article id="portfolio-detail">`）の全リージョンで `scrollWidth == clientWidth`（横オーバーフローなし）。生値は `ds-portfolio-observations-after.json` の `runs[].overflow`。
 
@@ -28,7 +28,7 @@ before（`23261ca10`）も横オーバーフローは無し（Issue #871 / #1136
 
 ### DS-2 コントロール語彙の実測差分
 
-| 観測 | before (`23261ca10`) | after (`ea5487056`) |
+| 観測 | before (`23261ca10`) | after (`6fb6fd4f8`) |
 | --- | --- | --- |
 | 詳細の back link の `text-decoration-line` | `none`（手書き mono アンカー、下線なし） | `underline`（`TextLink`、offset 1.8px = 0.15em） |
 | 一覧の Load more（`Button` プリミティブ判定: `[data-btn-fill]` + radius） | `true` / `9999px`（ただし className で height/padding/radius を再スタイル） | `true` / `9999px`（`shape="pill"`、再スタイルなし） |

@@ -2,7 +2,7 @@
 	"issue": "#1523",
 	"label": "after",
 	"generatedBy": "scripts/capture-portfolio/ds-frame.mjs",
-	"sourceSha": "ea9f3e69ec2c0901e2799a285c8001c42381121c",
+	"sourceSha": "7ef1ec6e25db660d3e1ab12533d37869b989bcc0",
 	"screenshots": ".tmp/ds-portfolio/after",
 	"runs": [
 		{

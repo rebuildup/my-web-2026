@@ -45,7 +45,8 @@
 			"RecordRow",
 			"Disclosure",
 			"MediaFrame",
-			"MaterialSymbol"
+			"MaterialSymbol",
+			"ControlLink"
 		],
 		"notes": [
 			"Names are the L1/L2 vocabulary of layout-system.md §1. #1106 implements them; until a primitive exists its clause is enforced against the allowlist, not against the missing import.",
@@ -202,7 +203,7 @@
 		},
 		"C-6": {
 			"name": "control-primitives-required",
-			"summary": "Button/link affordances use Button/TextLink variants; hand-styled lookalikes are forbidden.",
+			"summary": "Button/link affordances use Button/TextLink/ControlLink primitives; hand-styled lookalikes are forbidden.",
 			"detection": {
 				"jsxPatterns": [
 					{
@@ -221,7 +222,7 @@
 							"borderColor",
 							"borderRadius"
 						],
-						"note": "an <a>/<button> styled as a control must be Button/TextLink or an allowlisted non-control (semantic row, tab, resize handle, swatch, editor surface)"
+						"note": "an <a>/<button> styled as a control must be Button/TextLink/ControlLink or an allowlisted non-control (semantic row, tab, resize handle, swatch, editor surface)"
 					}
 				]
 			},

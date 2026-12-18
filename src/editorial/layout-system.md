@@ -102,8 +102,15 @@ on a dedicated index route.
 
 ### C-6 — Controls are primitives
 
-Button-like and link-like affordances use `Button` / `TextLink`
-variants. Hand-styling a raw `<a>` or `<button>` with padding, radius,
+Button-like and link-like affordances use `Button` / `TextLink` /
+`ControlLink`. `Button` owns the boxed control, `TextLink` the
+inline-link affordance (ink + underline), and `ControlLink` the anchor
+whose content is not text but media — the hero identity lockup, social
+glyphs, cover-frame and caption links promoted from the shipped Home
+(Issue #1484); it binds the shared control interaction contract
+(`controlMotionClass`: the `durations.control` 150ms transition step
+and the 1px activation press) instead of restating it per call site.
+Hand-styling a raw `<a>` or `<button>` with padding, radius,
 background or border to look like a control is forbidden. Intentional
 non-controls (semantic rows, tabs, resize handles, swatches, editor
 surfaces) are allowlisted per file with a reason — the same exemption

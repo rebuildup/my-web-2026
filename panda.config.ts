@@ -49,6 +49,11 @@ export default defineConfig({
 				// tokens so Container's width variants resolve from the
 				// token file, not literals.
 				sizes: rawTokens.sizes,
+				// Motion vocabulary harvested from the shipped Home
+				// (Issue #1484) — appearance-independent, so these stay
+				// raw tokens consumed directly by editorial primitives.
+				durations: rawTokens.durations,
+				easings: rawTokens.easings,
 				spacing: rawTokens.spacing,
 			},
 			semanticTokens,

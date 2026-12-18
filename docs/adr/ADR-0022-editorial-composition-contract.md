@@ -129,8 +129,8 @@ L1 layout        面の構成プリミティブ: PageSection / Container /
                  Grid / Stack / Cluster / Split
                  （src/editorial/primitives/ 配下に追加）
                  → 変更理由: 構成契約（本 ADR §3）の改訂のみ
-L2 components    操作・表示プリミティブ: Button / TextLink / Panel /
-                 Badge / StateMark / RecordList / Disclosure /
+L2 components    操作・表示プリミティブ: Button / TextLink / ControlLink /
+                 Panel / Badge / StateMark / RecordList / Disclosure /
                  MediaFrame 等
                  → 変更理由: 同一 governing invariant を持つ消費者が
                    2 つ以上観測されたとき（token-audit §3-4 と同じ
@@ -168,9 +168,11 @@ L3 pages         obligation（home / portfolio / about / …）と
   `Panel` の grid 配置、縦の流れは `Stack` の named gap を使う。
   feature 内での `<ul>` 直接スタイル指定は `Stack`/`Grid` + `listStyle`
   リセットの定型に限定する。
-- **C-6 操作要素**: button / link の見た目は `Button` / `TextLink`
-  の variant で選ぶ。生の `<a>` / `<button>` への padding・radius・
-  background の手書きスタイルを禁ずる（semantic row・tab・
+- **C-6 操作要素**: button / link の見た目は `Button` / `TextLink` /
+  `ControlLink` の variant で選ぶ（`ControlLink` は中身がテキストでない
+  anchor — メディアリンク形 — を担い、共有 control 契約
+  `controlMotionClass` を束ねる。Issue #1484）。生の `<a>` / `<button>` への
+  padding・radius・background の手書きスタイルを禁ずる（semantic row・tab・
   resize handle 等、T3 Code と同じ「意図的にプリミティブでない」
   例外は allowlist で個別登録する）。
 - **C-7 重複の禁止**: 同一の正規化 `css({...})` リテラルが 3 ファイル

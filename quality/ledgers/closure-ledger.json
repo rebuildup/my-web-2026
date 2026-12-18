@@ -4806,6 +4806,30 @@
 			"action": "kept-closed",
 			"note": "ページ/機能の再構成スコープは draft PR stack（#1472 FIELD NOTES 基盤・#1477 guard 回収・#1478 Home 再構成）へ回収済みだが、main 未統合・CI 修復中のため close 時点では未達。owner の merge 判断と検証完了待ち。",
 			"missing": "draft PR stack の main 統合・CI グリーン化・release-0-23-0 への取り込み。"
+		},
+		{
+			"issue": 1531,
+			"title": "ci(release): リリース時の CI 多重発火（pull_request / workflow_dispatch / push main）と直列待ちを解消する",
+			"closedAt": "2026-12-18",
+			"window": "tracked",
+			"state": "partial",
+			"closure": "awaiting-owner",
+			"evidence": [
+				"#1535",
+				".github/workflows/ci.yml",
+				".github/workflows/compat.yml",
+				".github/workflows/viewport.yml",
+				"docs/release.md",
+				"docs/development.md",
+				"scripts/check/repo/bootstrap.test.mjs"
+			],
+			"decision": null,
+			"recordedBy": "agent",
+			"ownerConfirmation": "unconfirmed",
+			"ownerReference": null,
+			"action": "kept-closed",
+			"note": "ci.yml / compat.yml / viewport.yml / docs/release.md / docs/development.md / AGENTS.md §5 を更新し、release PR (base main) を validate:integration + E2E + compat + viewport + storybook axe の唯一の正本 run に、freeze workflow_dispatch (release-*) を attested bytes 専用レグに、push main を validate:fast + 専用 build pair に変更（PR #1535、release-0-25-0 へ land）。gate-coverage.mjs / asvs coverage.mjs は pass（jobs.validate.steps[*].run と attested bytes の契約は維持）、actionlint / pinning / validate:fast 全体も pass。acceptance criteria の残り（次回 release-* → main リリースで同一候補 SHA の validate:integration 重複が発生しないことの Actions run 履歴確認）は v0.25.0 リリース時にのみ観測可能なため、close 時点では未達として記録。",
+			"missing": "v0.25.0 リリース時の Actions run 履歴による重複実行非発火の観測確認。"
 		}
 	]
 }

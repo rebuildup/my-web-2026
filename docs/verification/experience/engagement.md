@@ -6,6 +6,7 @@
   - `docs/verification/experience/engagement-static.png`（静的案・広幅 1440px）
   - `docs/verification/experience/engagement-interactive.png`（操作案・広幅 1440px）
 - 状態: **本 Issue で実装・検証済み**。採用・不採用・ページ適用の判断は §7 に記し、本 preview では決めない
+- 注意: reduced-motion に関する記述（`data-motion-state`、reduce context での `animation-name: none` 実測）は Issue #517 時点の記録。Issue #1534 で契約が反転し、step transition は `prefers-reduced-motion` に関わらず無条件再生・`data-motion*` 属性は撤去済み。現行契約は `scripts/check-reduced/motion.mjs` を参照
 
 ## 1. 何を比較したか
 
@@ -22,8 +23,7 @@ Issue #517 は Miro の「見てて楽しい」を **制作動機側（作るの
 - **操作 — 遊ぶ体験** — 1 作品ずつめくる deck。前後ボタンと矢印キーで操作し、位置表示と進行バーを持つ。
   - 同時に 1 作品だけを表示し、残りは操作で辿る
   - 前後ボタン 2 本と ArrowLeft / ArrowRight キーで操作できる
-  - 作品の切り替えに 1 種類の step transition を持つ
-  - reduced motion では transition を emit せず即時に切り替わる
+  - 作品の切り替えに 1 種類の step transition を持ち、reduced motion でも同じ transition が再生される
 
 ### 比較の 4 軸（Issue の完了条件）
 

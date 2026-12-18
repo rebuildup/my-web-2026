@@ -23,8 +23,8 @@ import {
  * (`listPortfolioProjects`, mapped by the route into
  * `HomeAdProject`). Rich-media-style units carry their own entrance
  * variant while feed/native/install/product units stay static; the
- * in-creative chrome pulses (`ad-pulse`). All honour the shared
- * reduced-motion contract.
+ * in-creative chrome pulses (`ad-pulse`). All play unconditionally
+ * (Issue #1534: no reduced-motion opt-out).
  *
  * The roster mixes every observed format — banner, feed link card,
  * carousel, video spot, playable, display rect, app-install, product

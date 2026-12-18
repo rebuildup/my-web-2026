@@ -20,12 +20,9 @@ import { PetSprite } from './PetSprite.tsx';
  *   - the only image in the server document is the idle cell: the
  *     greeting / gaze / travel strips are fetched when a pose first
  *     needs them, not on page load;
- *   - the box carries the `data-motion` hook the stylesheet opt-out and
- *     `scripts/check-reduced/motion.mjs` both name;
- *   - under reduced motion the markup is the same resting frame — the
- *     automatic reactions are never started (their decisions live in
- *     `./reactions.ts`, and `reactions.test.ts` pins that the same
- *     `reducedMotion` argument turns each one off).
+ *   - every reaction plays unconditionally (Issue #1534): there is no
+ *     `prefers-reduced-motion` opt-out anywhere in the pose pipeline,
+ *     and `./reactions.test.ts` pins the reaction decisions.
  *
  * What they cannot prove: that the strip frames line up under the CSS
  * `steps()` animation, that the drag tracks a pointer, or that the
@@ -34,12 +31,12 @@ import { PetSprite } from './PetSprite.tsx';
  *
  * The behaviours that need a live browser are pinned as DECISIONS in
  * `./reactions.test.ts` (drag threshold and direction, scroll gaze,
- * pointer gaze, reduced-motion silence) and as arithmetic in
- * `./position.test.ts` (clamping, persistence, unusable storage).
+ * pointer gaze) and as arithmetic in `./position.test.ts` (clamping,
+ * persistence, unusable storage).
  */
 
-function markup(props: { reducedMotion?: boolean } = {}): string {
-	return renderToStaticMarkup(<PetSprite {...props} />);
+function markup(): string {
+	return renderToStaticMarkup(<PetSprite />);
 }
 
 /** Every image element in a fragment of markup. */
@@ -88,13 +85,6 @@ describe('PetSprite (Issue #274)', () => {
 		}
 	});
 
-	it('names the frame with the contract motion hook', () => {
-		// The constant lives in `src/editorial/reduced-motion.ts`; writing
-		// the literal here would let the stylesheet selector and the
-		// component drift apart without either gate noticing.
-		expect(markup()).toContain('data-motion="pet-reaction"');
-	});
-
 	it('reserves the strip frame box at its intrinsic size so decoding cannot shift layout', () => {
 		const [resting] = images(markup());
 		// Six 96 px frames of the idle strip: the width attribute is the
@@ -127,13 +117,5 @@ describe('PetSprite (Issue #274)', () => {
 			expect(tag).toContain('decoding="async"');
 			expect(tag).toMatch(/fetchpriority="low"/i);
 		}
-	});
-
-	it('renders the same resting strip under reduced motion', () => {
-		const html = markup({ reducedMotion: true });
-		expect(html).toContain('/pets/melty/idle.webp');
-		expect(html).not.toContain('waving.webp');
-		expect(html).not.toContain('running-right.webp');
-		expect(html).not.toContain('<button');
 	});
 });

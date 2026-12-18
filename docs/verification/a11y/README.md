@@ -10,7 +10,7 @@
 | `form-error-story.webp` | #404 | the shipped form gallery in five states, with the failure panel's Chromium accessibility snapshot. `form-error-story.md` is the write-up |
 | `icon-button-names.webp` | #396 | the repository's own icon-button fixtures side by side — one named, one not — with the accessible name Chromium resolves for each and the accessibility tree it reports. `icon-button-names.md` is the write-up |
 | `category-appearance.webp`, `category-monochrome*.webp`, `status-*.webp` | earlier issues | monochrome / appearance proofs kept alongside the a11y artefacts |
-| `reduced-motion-on-off.webp` | #403 | the shipped counter fixture rendered twice in one Chromium — `no-preference` and `reduce` — with the browser-reported `animation-name`, the accessible label, the machine gate's verdict and the WCAG mapping printed above the two panels |
+| `motion-parity.webp` | #1534 | the shipped counter fixture rendered twice in one Chromium — `no-preference` and `reduce` — with the browser-reported `animation-name` (`counterDraw` in BOTH contexts), the emulated preference read back via `matchMedia`, the accessible label, the machine gate's verdict and the WCAG mapping printed above the two panels |
 | `image-alt.webp` | #397 | the image alt / decorative-image contract on one screen: the two states a shipped surface may be in (a meaningful image with an alt, a decorative image with an empty alt plus a decorative mark) and the three states the gate rejects (no alt, an empty alt with no decorative mark, a blank alt), with every image's `alt` attribute and decorative mark read from the live DOM. `image-alt.md` is the write-up |
 | `focus-visible.webp` | #395 | the focus contract on one screen: the SAME page in two states — without the focus compensation (the focused element is entirely behind the fixed overlay) and with the compensation `src/styles.css` ships (the element is clear of it). The focus ring is the one `src/editorial/menu/PublicNav.tsx` declares, it is painted by the `:focus-visible` state (the pointer control paints no ring), and the covering element is read from `document.elementFromPoint()`. `focus-visible.md` is the write-up |
 | `heading-landmarks.webp` | #398 | the heading outline / landmark contract on one screen: a conforming page (one `main`, one `h1`, contiguous levels) next to a violating one (two `h1`, a skipped level, no `main`), with the per-page verdict of the source gate and the declared rule exemptions printed beside it. `heading-landmarks.md` is the write-up |
@@ -88,65 +88,47 @@ conforms to WCAG 2.2 AA. The write-up
 list of A/AA criteria the table does not carry, the required fields, the
 rules, and the procedure for releasing a false positive.
 
-## Reduced motion (Issue #403)
+## Motion parity (Issue #1534)
 
-`reduced-motion-on-off.webp` is the committed screenshot of
-`docs/verification/a11y/reduced-motion-on-off.png` with the `.webp`
-extension (Issue #403 names a `.png` path; see "WebP, not PNG" below).
+`motion-parity.webp` is the committed screenshot of
+`docs/verification/a11y/motion-parity.png` with the `.webp` extension.
+
+Issue #1534 reversed the Issue #403 policy: every animation on the
+site plays unconditionally, including under
+`prefers-reduced-motion: reduce`. There is no opt-out left to verify —
+the contract is now that the preference changes NOTHING, and this
+artefact is the proof.
 
 ## What the image shows
 
 Two panels of the SAME fixture
-(`src/home/access/reduced-motion.stories.tsx` → the `Fixture` story),
+(`src/home/access/motion-parity.stories.tsx` → the `Fixture` story),
 captured from the same Chromium with only the emulated OS preference
 different:
 
 | | left panel | right panel |
 | --- | --- | --- |
 | context | `reducedMotion: 'no-preference'` | `reducedMotion: 'reduce'` |
-| `getComputedStyle(path).animationName` | `counterDraw` | `none` |
-| `data-motion-state` on the digit strip | `animated` | `reduced` |
+| `matchMedia('(prefers-reduced-motion: reduce)')` | `false` | `true` |
+| `getComputedStyle(path).animationName` | `counterDraw` | `counterDraw` |
+| digit slots animating | 7 / 7 | 7 / 7 |
 | `aria-label` on the digit strip | `1,234 page views` | `1,234 page views` |
-| digit slots | 7 | 7 |
 
-The completion condition of the Issue is the last two rows: turning
-motion off removes movement and **nothing else**. The capture script
-fails (exit 1, no artefact written) if any of those pairs disagree, so
-the image cannot be "regenerated until it looks right".
-
-### Every state is compared, not the first strip on the page
-
-Each row of the fixture is identified by the `data-case` it renders
-(`01-normal`, `02-empty`, `03-failure`, `04-compact`) and the capture
-reads all four in BOTH contexts. For each state it compares, per mode:
-
-| Field | Compared as |
-| --- | --- |
-| `animationName` of the first slot, and how many slots still animate | the animation must exist in the no-preference context and must be `none` / `0` of `0` in the reduce context |
-| `data-motion-state` | must agree with the context the browser was launched with |
-| `aria-label` | the value has to be byte-identical across the two modes |
-| slot count | 7 slots in both modes, per state |
-| rendered text | the labels around the value have to be identical across the two modes |
-| strip presence | the failure state has no strip in either mode |
-
-The expected set of four state ids is asserted in both contexts, so a
-fixture that stopped rendering one of them fails the capture instead of
-quietly reducing the coverage it claims. Reading only the first strip
-(which is what `querySelector` returns) would have let a defect that
-only affects the zero-count or the compact state pass.
-
-If the fixture never reaches the mode the context was launched with,
-the capture gives up after `MODE_WAIT_ATTEMPTS` bounded waits and fails
-with the mode it actually saw. It does not retry indefinitely: a
-capture that hangs reports nothing, and CI has to be able to fail.
+The `matchMedia` row is what makes the comparison honest: the capture
+reads the preference inside the page itself, so a context whose
+emulation never arrived cannot pass as "parity". The completion
+condition of the Issue is the animation rows: turning the preference
+on must not remove movement OR anything else. The capture script fails
+(exit 1, no artefact written) if any pair disagrees, so the image
+cannot be "regenerated until it looks right".
 
 The states reproduced in each panel:
 
-| Row | State | What it shows under reduced motion |
+| Row | State | What it shows |
 | --- | --- | --- |
-| 01 | normal — 1,234 views, delta, period, last hit | path construction and ink sweeps are gone; the value and every label remain |
-| 02 | empty — count 0, no first hit, no last hit | seven zero slots, `aria-label="0 page views"`, and the absent labels are still absent rather than animated into existence |
-| 03 | failure — consumer API key not configured | the `—` placeholder and the reason it is unavailable; this state is text, so there is nothing to animate in the first place |
+| 01 | normal — 1,234 views, delta, period, last hit | path construction and ink sweeps play identically in both contexts; the value and every label are identical |
+| 02 | empty — count 0, no first hit, no last hit | seven zero slots, `aria-label="0 page views"`, and the absent labels stay absent rather than animated into existence |
+| 03 | failure — consumer API key not configured | the `—` placeholder and the reason it is unavailable; this state is text, so there is nothing to animate in either context |
 | 04 | compact — the same tile in a 320 px column | the narrow layout keeps the full value; motion is not what makes it fit |
 
 ## Machine-checked vs. human evaluation
@@ -156,19 +138,18 @@ conformance claim, and a screenshot is not an accessibility audit.
 
 | SC (WCAG 2.2) | Level | Claim | How it is checked |
 | --- | --- | --- | --- |
-| 2.2.2 Pause, Stop, Hide | A | nothing that moves starts by itself and runs longer than five seconds | **machine**: `scripts/check-reduced/motion.mjs` `no-autoplay-motion-media` refuses an autoplaying `<video>` / `<audio>`; the capture reads `animation-name: none` in the reduced context for every state |
-| 4.1.2 Name, Role, Value | A | the counter value is carried by an accessible name, not by the animation | **machine**: `src/home/access/tiles.test.tsx` asserts the label is identical in both modes; the capture reads it from both contexts, per state |
-| 1.4.13 Content on Hover or Focus | AA | the state a visitor triggers is conveyed by something other than movement | **machine** for the pairing (each motion surface, per component, must have a render-time opt-out and a stylesheet opt-out); **human** for focus order, visible ring and contrast — not checked here |
-| 2.3.3 Animation from Interactions | AAA | interaction-triggered motion can be turned off | **machine**: the preference contract + the universal floor. Recorded as AAA so the A/AA claim above is not inflated by citing the most-quoted criterion |
+| 2.3.3 Animation from Interactions | AAA | the owner's policy is that motion plays for every visitor; the preference is not consulted | **machine**: `scripts/check-reduced/motion.mjs` refuses every opt-out form (`usePrefersReducedMotion`, `prefers-reduced-motion` media queries, `_motionSafe` / `_motionReduce` Panda conditions, `data-motion` hooks, the deleted `src/editorial/reduced-motion.ts` contract, the stylesheet floor); the capture reads `animation-name: counterDraw` in BOTH contexts, per state |
+| 4.1.2 Name, Role, Value | A | the counter value is carried by an accessible name, not by the animation | **machine**: `src/home/access/tiles.test.tsx` asserts the label; the capture reads it from both contexts, per state |
+| 1.4.13 Content on Hover or Focus | AA | the state a visitor triggers is conveyed by something other than movement | **human** for focus order, visible ring and contrast — not checked here |
+| 2.2.2 Pause, Stop, Hide | A | nothing that moves starts by itself and runs longer than five seconds | **machine**: `scripts/check-reduced/motion.mjs` `no-autoplay-motion-media` refuses an autoplaying `<video>` / `<audio>`; looping decoration (the counter live dot, the mascot) is recorded in the WCAG review matrix as an owner decision |
 
 Still human, and NOT claimed by this artefact:
 
 - a screen-reader pass (VoiceOver / NVDA) reading the digit strip and
   the reactions chips end to end;
-- reading comfort with path animation disabled (contrast of the SVG
-  contours against the canvas in both colour schemes);
-- focus order and focus visibility across the home page with motion
-  reduced.
+- reading comfort (contrast of the SVG contours against the canvas in
+  both colour schemes);
+- focus order and focus visibility across the home page.
 
 ## How to reproduce it
 
@@ -188,85 +169,42 @@ port for the duration of the run.
 
 ### WebP, not PNG
 
-Chromium only writes PNG and Issue #403 names a `.png` path, but a
-verification artefact does not justify a permanently large binary in the
-tree. The capture is taken into `.tmp/`, encoded with the existing
-`sharp` devDependency at width <= 1600 / quality 80 with a 300 kB
-budget, and the committed file is the `.webp` sibling. The script
-**refuses** any non-`.webp` output path and deletes the intermediate
-PNGs. Chromium screenshots are not byte-reproducible across processes,
-so the report records conditions instead of claiming a deterministic
-artefact.
+Chromium only writes PNG and the Issue's verification convention is a
+`.webp` artefact. The capture is taken into `.tmp/`, encoded with the
+existing `sharp` devDependency at width <= 1600 / quality 80 with a
+300 kB budget, and the committed file is the `.webp` sibling. The
+script **refuses** any non-`.webp` output path and deletes the
+intermediate PNGs. Chromium screenshots are not byte-reproducible
+across processes, so the report records conditions instead of claiming
+a deterministic artefact.
 
-## The two layers, and why both exist
+## The gate, and why it exists
 
-1. **Render-time opt-out** — `usePrefersReducedMotion()`
-   (`src/editorial/reduced-motion.ts`) makes `DigitSlot` omit its
-   construction and ink-sweep animation declarations, and stops the
-   live indicator pulse. The reduced document is the resting markup,
-   which is the only version a unit test can assert.
-2. **Stylesheet floor** — `@media (prefers-reduced-motion: reduce)` in
-   `src/styles.css` reduces animation / transition duration for every
-   element and forces `scroll-behavior: auto`, so motion nobody has
-   classified is still reduced. `0.01ms` rather than `none`, because a
-   `none` animation never fires `animationend` and a future JS state
-   machine waiting on that event would hang for exactly the visitors who
-   asked for less motion.
+`scripts/check-reduced/motion.mjs` is wired into `validate:fast` (and
+registered in `quality/profile.yaml#gates.fast.components`). Its job
+inverted with the policy: instead of requiring every motion surface to
+carry an opt-out, it refuses the opt-out itself. The forbidden forms,
+matched per top-level declaration in `src/**`:
 
-`scripts/check-reduced/motion.mjs` requires both, per motion surface,
-and is wired into `validate:fast` (and registered in
-`quality/profile.yaml#gates.fast.components`).
+- `usePrefersReducedMotion`, `prefersReducedMotion`,
+  `resolveReducedMotion`, `REDUCED_MOTION_*` names, `matchMedia(` on a
+  `prefers-reduced-motion` query, and the `reducedMotion` identifier —
+  the whole preference-reading vocabulary;
+- `prefers-reduced-motion` anywhere, including `@media` blocks in
+  `src/styles.css`;
+- the Panda `_motionSafe` / `_motionReduce` conditions;
+- `data-motion` / `data-motion-state` attributes (the #403 hooks;
+  `data-motion-part`, which names a decorative layer rather than a
+  motion state, is deliberately not matched);
+- the deleted contract module `src/editorial/reduced-motion.ts`
+  reappearing;
+- autoplaying `<video>` / `<audio>` (WCAG 2.2 SC 2.2.2, unchanged from
+  #403).
 
-Which layer the evidence belongs to: the browser capture measures the
-**rendered result** under `reduce` ("no digit slot moves"), and layer 2
-would produce that value even if layer 1 were missing — so the
-capture is evidence for the rendered contract, while layer 1 itself is
-proven by recomputing the `css()` classes in
-`src/home/access/tiles.test.tsx` ("emits the animation utility class
-only when motion is allowed").
-
-### What "per motion surface" means in the gate
-
-The pairing is decided per **component**, not per file. A file is a
-container, not a protection boundary: if the check were file-level, a
-component that already declares `data-motion` and reads the preference
-would launder any animation added next to it, and adding an
-unguarded animation to an already-protected file would pass. So the
-gate splits each source file into regions (one per top-level
-declaration) and, for every region that emits an animation declaration
-— longhand or the `animation:` shorthand Panda also accepts — requires:
-
-1. a `data-motion` attribute in that region, whose value resolves
-   through the contract (`src/editorial/reduced-motion.ts` publishes
-   each hook as a `*_MOTION` constant; a literal or a computed value the
-   contract cannot resolve is `motion-without-contract-hook`);
-2. a **call** to the preference contract in that region — or the
-   decision received under the contract's published prop name
-   (`REDUCED_MOTION_PROP`) **and branched on** there. Naming the prop
-   is not enough either: a component that destructures `reducedMotion`
-   and animates regardless of it is exactly the surface the rule
-   refuses. Importing the module is not a read: a component can import
-   its hook constant and still animate in both modes;
-3. a selector inside a reduced-motion block in `src/styles.css` that
-   names that hook.
-
-## Forced stories and the stylesheet layer
-
-`home/ReducedMotion` has three stories. `Fixture` is the one the
-capture renders, in two browser contexts with the OS preference
-emulated — that is the only way to observe the real media query.
-`MotionOn` / `MotionOff` pin the answer so a human can look at both
-modes on one machine, where the OS setting cannot be changed per
-window.
-
-Forcing the React branch alone is not enough for `MotionOn`: on a
-machine whose OS asks for reduced motion, `src/styles.css` reduces
-every animation duration to `0.01ms !important` and neutralises the
-hook's selector with `animation: none !important`. The fixture
-therefore re-arms the stylesheet layer with a scoped,
-higher-specificity rule (`MOTION_EMULATION_CSS`) for the SVG paths,
-and the banner says which layer is being shown, so a forced fixture
-that does not move cannot claim a comparison it never performed.
+A detector that finds nothing is indistinguishable from a broken one,
+so the gate also prints the motion inventory — every declaration that
+emits an animation — and the shipped-tree test asserts the inventory
+still sees the hero, counter and mascot surfaces.
 
 ## Implementation traps from the previous WebP counter
 
@@ -290,16 +228,16 @@ present, and nothing animates.
    Its runtime template literal produced only the `index = 0` rule, so
    all WebP digits animated with `animation-delay: 0s`. The restored SVG
    implementation builds the per-slot timing string in `--digit-motion`
-   and the reduced-motion capture reads computed animation from the
-   actual paths.
+   and the capture reads computed animation from the actual paths.
 
 ## Out of scope for this issue
 
-- The reactions widget and the portfolio surfaces ship **no** animation
-  today; they are states the fixture's rows 01–04 contrast against, not
-  motion surfaces of their own.
+- Whether unconditional motion is the right accessibility policy is the
+  owner's decision recorded in Issue #1534; this document verifies the
+  implementation matches it, it does not re-litigate it.
 - The repository has **no video asset at all** (no `<video>`, no
-  autoplaying iframe), which is why the video half of the Issue reduces
+  autoplaying iframe), which is why the media half of the gate reduces
   to the `no-autoplay-motion-media` rule keeping that true.
-- The old WebP stagger issue described above; the current SVG timeline
-  carries each slot's delay directly.
+- Looping decoration (the counter live dot, the mascot idle loops) has
+  no pause control; whether SC 2.2.2 applies to it is an open owner
+  question in `wcag-review-matrix.md`, not resolved here.

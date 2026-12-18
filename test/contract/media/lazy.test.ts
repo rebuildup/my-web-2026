@@ -201,12 +201,9 @@ describe('lazy media / iframe contract (Issue #487)', () => {
 
 	it('enabled home counter renders seven inline SVG digits with an accessible name', () => {
 		const html = markup(home);
-		const digits = [...html.matchAll(/<svg\b[^>]*data-motion="counter-draw"[^>]*>/g)];
+		const digits = [...html.matchAll(/<svg\b[^>]*data-digit-construction[^>]*>/g)];
 		const namedStrip = [...html.matchAll(/<[^>]+>/g)].some(
-			([tag]) =>
-				/role="img"/.test(tag) &&
-				/aria-label="[^"]*page views"/.test(tag) &&
-				/data-motion="counter-draw"/.test(tag),
+			([tag]) => /role="img"/.test(tag) && /aria-label="[^"]*page views"/.test(tag),
 		);
 		expect(namedStrip).toBe(true);
 		expect(digits).toHaveLength(DIGIT_SLOTS);

@@ -5,11 +5,16 @@
  *
  * Carrier decision (§27.3): embedded `<style>` + `@keyframes`.
  * CSS animations DO run inside an `<img>`-embedded SVG on GitHub
- * (verified by the §27.2 probe), `prefers-reduced-motion` is
- * reachable through the SVG's own `@media` rule, and Camo proxies
- * the bytes untouched. SMIL cannot express reduced-motion, so it
- * stays reserved for the stack marquee — an infinite loop, not an
+ * (verified by the §27.2 probe), and Camo proxies the bytes
+ * untouched. SMIL cannot express per-element delays, so it stays
+ * reserved for the stack marquee — an infinite loop, not an
  * entrance, and explicitly out of this contract's scope.
+ *
+ * Issue #1534 reversed the platform's reduced-motion policy: every
+ * animation plays unconditionally, including under
+ * `prefers-reduced-motion: reduce`, so this contract emits no
+ * `@media (prefers-reduced-motion)` kill-switch either — the same
+ * entrance and ambient classes run in every context.
  *
  * Fallback rules (§27.4) this module enforces structurally:
  *
@@ -21,9 +26,10 @@
  *      after the run (`both` is the single valid CSS keyword; the
  *      earlier `backwards forwards` pair was invalid and dropped by
  *      browsers, Issue #1370).
- *   3. `@media (prefers-reduced-motion: reduce)` kills every
- *      entrance AND ambient class — the base final state shows
- *      instantly (additive ambient overlays carry base `opacity="0"`).
+ *   3. No `prefers-reduced-motion` opt-out (Issue #1534): entrance
+ *      and ambient classes run in every context; the base final
+ *      state remains the fallback for a CSS-less renderer because
+ *      the `from` state lives only in the keyframes.
  *   4. Two-layer contract (§29.20): entrance roles (`rise`..`drawarc`)
  *      run ONCE ONLY (no `infinite`, last element ends ≤1.8s);
  *      restrained meaning-bound local ambient roles (`halo`, `breath`,
@@ -95,7 +101,7 @@ export const SHEEN_GRADIENT_DEF =
  *      `gp-sheen`, `gp-arcgleam`) that keep 100% of text, numerals, tracks,
  *      and measured fills permanently solid while remaining visibly alive
  *      during normal GitHub README scroll viewing.
- * Every class is killed under `prefers-reduced-motion: reduce`.
+ * No class is disabled by `prefers-reduced-motion` (Issue #1534).
  */
 export const ENTRANCE_STYLE = `<style>
 .gp-rise{animation:gp-rise .45s ${EASE};animation-fill-mode:both}
@@ -120,7 +126,6 @@ export const ENTRANCE_STYLE = `<style>
 @keyframes gp-breath{0%,100%{opacity:1}50%{opacity:.58}}
 @keyframes gp-sheen{0%{opacity:0;transform:translateX(-68px)}8%{opacity:var(--gp-sheen-op,.3)}24%{opacity:var(--gp-sheen-op,.26)}32%{opacity:0;transform:translateX(var(--gp-sheen-to,240px))}100%{opacity:0;transform:translateX(var(--gp-sheen-to,240px))}}
 @keyframes gp-arcgleam{0%{opacity:0;stroke-dashoffset:var(--gp-gleam-from,22)}6%{opacity:.68}26%{opacity:.58}34%{opacity:0;stroke-dashoffset:var(--gp-gleam-to,-180)}100%{opacity:0;stroke-dashoffset:var(--gp-gleam-to,-180)}}
-@media (prefers-reduced-motion:reduce){.gp-rise,.gp-fade,.gp-pop,.gp-settle,.gp-drawx,.gp-drawy,.gp-drawarc,.gp-halo,.gp-breath,.gp-sheen,.gp-arcgleam{animation:none!important}}
 </style>`;
 
 /**

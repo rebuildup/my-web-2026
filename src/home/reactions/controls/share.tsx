@@ -6,7 +6,6 @@ import {
 } from '../../../editorial/primitives/controls/compact-surfaces';
 import { useControlHoverMotion } from '../../../editorial/primitives/controls/control-hover';
 import { BrandGlyph, X_PATH } from '../../../editorial/primitives/media/BrandGlyph';
-import { usePrefersReducedMotion } from '../../../editorial/reduced-motion';
 import { ControlFillLayer, ControlFrameLayer } from './control-layers';
 import { CHECK_PATH, LINK_PATH } from './glyph-paths';
 
@@ -138,10 +137,9 @@ interface ShareControlProps {
  * only scale is the shared `[data-btn-icon]` slot pop on the glyph.
  */
 function ShareControl({ href, label, onClick, children }: ShareControlProps) {
-	const reducedMotion = usePrefersReducedMotion();
 	// Half the chip icon pop — these are 20 px footnote glyphs, so the
 	// full 1.32 peak reads as a lurch rather than a nudge.
-	const hover = useControlHoverMotion(reducedMotion, { iconPopScale: 0.5 });
+	const hover = useControlHoverMotion({ iconPopScale: 0.5 });
 	const controlProps = {
 		ref: hover.rootRef,
 		'aria-label': label,
@@ -231,5 +229,4 @@ const LINE_PATH =
 // `bg.accent`/`text.inverse` is the platform's inverse pairing, and
 // `floatDeep` lifts it off the card surface. The copy confirmation
 // and the mutation-failure alert share it; each appears and leaves
-// with its state; no animation, so the reduced-motion gate has
-// nothing to pair.
+// with its state; no animation.

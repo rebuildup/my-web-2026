@@ -19,9 +19,7 @@ import type { KeyboardAction, KeyboardLayer, KeyboardPlatform } from '../types.t
  * width and scrolls horizontally below that, which keeps the caps
  * readable at phone width instead of shrinking 14 keys into 320px.
  *
- * No motion is used. The only state change is colour, which the
- * reduced-motion gate treats as exempt (there is no transform or
- * animation).
+ * No motion is used. The only state change is colour.
  */
 
 export interface KeyboardDiagramProps {

@@ -14,8 +14,8 @@ import { type ComponentType, useEffect, useState } from 'react';
  * What the visitor sees is unchanged in kind: the server document and the
  * first client render are empty, then the character appears once its
  * chunk has arrived and plays the same arrival greeting it always did.
- * Reduced motion, persistence and the consent-surface inset all live in
- * `PetSprite` itself and are unaffected by when it mounts.
+ * Unconditional motion, persistence and the consent-surface inset all
+ * live in `PetSprite` itself and are unaffected by when it mounts.
  *
  * If the chunk fails to load — offline, a stale deploy — the page simply
  * has no companion. That is the correct failure for decoration.

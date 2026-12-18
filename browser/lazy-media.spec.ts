@@ -398,10 +398,8 @@ async function measure(
 	const videoSrcs = await embeddedMediaSrcs(page, 'video');
 	const audioSrcs = await embeddedMediaSrcs(page, 'audio');
 	const embeddedMediaCount = iframeSrcs.length + videoSrcs.length + audioSrcs.length;
-	const digitStrip = page.locator(`${COUNTER_TILE} [role="img"][data-motion="counter-draw"]`);
-	const digitSvgCount = await page
-		.locator(`${COUNTER_TILE} svg[data-motion="counter-draw"]`)
-		.count();
+	const digitStrip = page.locator(`${COUNTER_TILE} [role="img"]`);
+	const digitSvgCount = await page.locator(`${COUNTER_TILE} svg[data-digit-construction]`).count();
 	const digitStripCount = await digitStrip.count();
 	const digitStripName = digitStripCount === 0 ? null : await digitStrip.getAttribute('aria-label');
 

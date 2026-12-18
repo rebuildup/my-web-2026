@@ -1,10 +1,5 @@
 import { type ReactNode, useState } from 'react';
 import { css, cx } from '../../../styled-system/css';
-import {
-	AD_PULSE_MOTION,
-	AD_REVEAL_MOTION,
-	usePrefersReducedMotion,
-} from '../../editorial/reduced-motion.ts';
 import { SiteMark } from '../chrome/mark.tsx';
 
 /**
@@ -141,18 +136,15 @@ const offerChipClassName = /* @__PURE__ */ css({
  * The slot every ad unit renders inside. Owns the unit's entrance
  * motion (`adReveal`, Issue #925): real ad surfaces animate creatives
  * into the flow instead of snapping them in. The reveal is decoration
- * — the unit's full content is in the resting document — so the
- * reduced-motion branch emits no `animation-name` at all, the
- * `data-motion` hook lets the stylesheet opt out the same elements,
- * and `data-motion-state` records which side of the contract rendered
- * (the same fact the access counter publishes).
+ * — the unit's full content is in the resting document — and it plays
+ * unconditionally (Issue #1534): `prefers-reduced-motion: reduce` does
+ * not stop it.
  */
 /**
  * Entrance variants — one per observed format, because real ad
  * surfaces do NOT animate every unit identically (owner feedback,
  * eighth pass). The variant changes how the unit arrives, never what
- * it says; all of them share the `ad-reveal` data-motion hook, so the
- * reduced-motion stylesheet opt-out covers every variant at once.
+ * it says.
  */
 export type AdMotion = 'rise' | 'drop' | 'slideLeft' | 'slideRight' | 'scale' | 'pop' | 'wipe';
 
@@ -161,8 +153,8 @@ export type AdMotion = 'rise' | 'drop' | 'slideLeft' | 'slideRight' | 'scale' | 
 // spread would emit no `animation-name` rule and the slot would render
 // unanimated (the same failure mode documented in
 // `src/home/access/tiles.tsx`). The table is declared inside `AdSlot`
-// (see the comment there) so the reduced-motion gate sees the
-// animation and the preference read in one region.
+// so the animation declarations stay inside the component that applies
+// them.
 export function AdSlot({
 	testid,
 	as: Tag = 'div',
@@ -176,13 +168,9 @@ export function AdSlot({
 	readonly motion?: AdMotion | 'none';
 	readonly children: ReactNode;
 }) {
-	const reducedMotion = usePrefersReducedMotion();
-	const animated = !reducedMotion && motion !== 'none';
-	// The variant table lives inside the component on purpose: the
-	// reduced-motion gate pairs animation declarations with the
-	// preference read and the data-motion hook written in the SAME
-	// top-level region, so a module-level table would read as an
-	// unguarded surface even though AdSlot applies both correctly.
+	const animated = motion !== 'none';
+	// The variant table lives inside the component on purpose so the
+	// animation declarations stay in the same region that applies them.
 	const motionCss: Record<AdMotion, string> = {
 		rise: css({
 			animationName: 'adReveal',
@@ -230,8 +218,6 @@ export function AdSlot({
 	return (
 		<Tag
 			data-testid={testid}
-			data-motion={AD_REVEAL_MOTION}
-			data-motion-state={reducedMotion ? 'reduced' : animated ? 'animated' : 'static'}
 			className={cx(
 				css({ fontFamily: 'sans' }),
 				animated ? motionCss[motion] : undefined,
@@ -245,29 +231,22 @@ export function AdSlot({
 
 /**
  * The attention pulse real ad chrome carries (play affordance, TRY IT
- * badge). Same two-layer contract as `AdSlot`: the render-time branch
- * decides, the `data-motion` hook is the stylesheet backstop.
+ * badge). Plays unconditionally, like every other motion on the page
+ * (Issue #1534).
  */
 function AdPulse({
 	children,
 	delay = '0s',
 }: { readonly children: ReactNode; readonly delay?: string }) {
-	const reducedMotion = usePrefersReducedMotion();
 	return (
 		<span
-			data-motion={AD_PULSE_MOTION}
-			data-motion-state={reducedMotion ? 'reduced' : 'animated'}
 			className={css({
 				display: 'inline-flex',
-				...(reducedMotion
-					? {}
-					: {
-							animationName: 'adPulse',
-							animationDuration: '2.4s',
-							animationTimingFunction: 'ease-in-out',
-							animationIterationCount: 'infinite',
-							animationDelay: delay,
-						}),
+				animationName: 'adPulse',
+				animationDuration: '2.4s',
+				animationTimingFunction: 'ease-in-out',
+				animationIterationCount: 'infinite',
+				animationDelay: delay,
 			})}
 		>
 			{children}

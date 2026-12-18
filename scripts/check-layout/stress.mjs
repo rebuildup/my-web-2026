@@ -92,7 +92,6 @@ async function measureVariant(browser, variant, viewport) {
 	const context = await browser.newContext({
 		viewport: { width: viewport.width, height: viewport.height },
 		deviceScaleFactor: STRESS_VIEWPORT.deviceScaleFactor,
-		reducedMotion: 'reduce',
 	});
 	try {
 		const page = await context.newPage();

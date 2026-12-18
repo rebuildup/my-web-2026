@@ -443,7 +443,7 @@ export const SCOPE_DECISIONS = [
 		disposition: 'not-applicable',
 		reason: '事前録音の音声・動画だけのコンテンツを出荷していない。',
 		evidence:
-			'`src/**` に `<audio>` / `<video>` 要素も `autoplay` 属性も無く（`src/editorial/reduced-motion.ts` の該当箇所は将来の自動再生メディアを検出する条文）、事前録音のメディアを同梱する Tool も無い（`src/tools/manifest.json` にメディアの記載が無い）。',
+			'`src/**` に `<audio>` / `<video>` 要素も `autoplay` 属性も無く（`scripts/check-reduced/motion.mjs` の `no-autoplay-motion-media` 条文が将来の自動再生メディアを検出する）、事前録音のメディアを同梱する Tool も無い（`src/tools/manifest.json` にメディアの記載が無い）。',
 	},
 	{
 		sc: '1.2.3',
@@ -523,12 +523,12 @@ export const SCOPE_DECISIONS = [
 		sc: '2.2.2',
 		disposition: 'applicable-unverified',
 		reason:
-			'アクセスカウンターの live dot は 2.4 秒周期で自動的に繰り返す。reduced-motion 対応はあるが、ページ内に pause / stop / hide 操作が無く、装飾として適用対象外になるかの owner 判断が必要。',
+			'アクセスカウンターの live dot は 2.4 秒周期で自動的に繰り返し、Issue #1534 以降は prefers-reduced-motion: reduce でも停止しない。ページ内に pause / stop / hide 操作が無く、装飾として適用対象外になるかの owner 判断が必要。',
 		evidence:
-			'`counterPulse` は `counter-live` hook で `animationIterationCount: infinite` を指定しており、reduced-motion preference では無効になる（`src/home/access/tiles.tsx`, `src/styles.css`）。ページ内 pause / stop / hide が必要か、dot が情報として不可欠かを確認する。',
+			'`counterPulse` は `animationIterationCount: infinite` を指定しており、Issue #1534 の方針で全モーションが無条件再生のため preference による停止経路は存在しない（`src/home/access/tiles.tsx`）。ページ内 pause / stop / hide が必要か、dot が情報として不可欠かを確認する。',
 		reviewer: 'owner',
 		steps: [
-			'OS の prefers-reduced-motion が off の状態で Home の counter live dot を確認する。',
+			'OS の motion 設定に関わらず Home の counter live dot を確認する。',
 			'この継続 pulse が SC 2.2.2 の適用対象か、装飾として停止できるか、pause / stop / hide 操作を追加する必要があるか判断し根拠を記録する。',
 		],
 	},

@@ -8,11 +8,6 @@ import {
 	noteMonoSm,
 	noteMonoXs,
 } from '../../editorial/primitives/type/shared-styles.ts';
-import {
-	COUNTER_DRAW_MOTION,
-	COUNTER_LIVE_MOTION,
-	usePrefersReducedMotion,
-} from '../../editorial/reduced-motion.ts';
 import type { HomeFormat, HomeLocale } from '../text/format.ts';
 import { createHomeFormat } from '../text/format.ts';
 import { DIGIT_EFFECTS, type DigitEffect, type InkSweep, milliseconds } from './digit-effects';
@@ -38,14 +33,6 @@ export interface CounterTileProps {
 	 * rendered instant is deterministic.
 	 */
 	now?: () => number;
-	/**
-	 * Force the reduced-motion answer instead of asking the OS
-	 * (Issue #403). Production passes nothing and the live
-	 * `prefers-reduced-motion` preference decides; the Storybook
-	 * fixture and the unit tests pass an explicit boolean so one
-	 * document can show both modes on one machine.
-	 */
-	reducedMotion?: boolean;
 	/**
 	 * Footer-compact presentation: the same count with the section
 	 * chrome (eyebrow, large display digits, stacked metadata rows)
@@ -110,21 +97,19 @@ const DIGIT_SLOTS = 7;
  * metadata copy ("page views", "last hit:", "since") stays English
  * until an approved translation exists; only the value is localised.
  *
- * Reduced motion (Issue #403): construction and ink sweeps are
- * decoration over a value. With motion reduced, `DigitStrip` omits
- * the animated guide and mask layers and renders the final contours;
- * the slot count, label, and metadata remain the same.
+ * Motion policy (Issue #1534, superseding the #403 opt-out): the
+ * construction and ink sweeps are decoration over a value that the
+ * resting document already carries, and they play unconditionally —
+ * the owner's policy is that `prefers-reduced-motion: reduce` must
+ * not stop them.
  */
 export function CounterTile({
 	data,
 	locale,
 	now,
-	reducedMotion,
 	compact,
 	digitEffect = DIGIT_EFFECTS.counter,
 }: CounterTileProps) {
-	const systemPrefersReducedMotion = usePrefersReducedMotion();
-	const reduceMotion = reducedMotion ?? systemPrefersReducedMotion;
 	const format = createHomeFormat({ locale, now });
 	const lastHitLabel = format.formatRelative(data.last_hit);
 	const periodLabel = formatPeriod(data.first_hit, format);
@@ -147,13 +132,7 @@ export function CounterTile({
 				})}
 			>
 				{enabled ? (
-					<DigitStrip
-						count={data.count}
-						format={format}
-						reducedMotion={reduceMotion}
-						compact
-						effect={digitEffect}
-					/>
+					<DigitStrip count={data.count} format={format} compact effect={digitEffect} />
 				) : (
 					<span
 						aria-label="counter disabled"
@@ -204,13 +183,8 @@ export function CounterTile({
 			>
 				{enabled ? (
 					<>
-						<LiveDot reducedMotion={reduceMotion} />
-						<DigitStrip
-							count={data.count}
-							format={format}
-							reducedMotion={reduceMotion}
-							effect={digitEffect}
-						/>
+						<LiveDot />
+						<DigitStrip count={data.count} format={format} effect={digitEffect} />
 					</>
 				) : (
 					<span
@@ -273,54 +247,29 @@ function padCount(count: number): string {
  * complications (commas would break the fixed-width odometer look).
  *
  * The construction keyframes in `panda.config.ts` draw guides, anchors,
- * edges and fill masks with a per-slot stagger. The reduced-motion
- * opt-out has two layers: the render-time branch emits no path animation
- * declarations, and the scoped `data-motion` rule in `src/styles.css`
- * neutralizes server-rendered markup under the OS preference.
- *
- * `data-motion={COUNTER_DRAW_MOTION}` is the hook the stylesheet
- * pairs with this element (`MOTION_HOOK_ATTRIBUTE` in
- * `src/editorial/reduced-motion.ts` is the attribute's one owner; JSX
- * writes the name literally, the value comes from the constant).
+ * edges and fill masks with a per-slot stagger. Motion is unconditional
+ * (Issue #1534): every slot carries the `--digit-motion` timeline and
+ * the effect layers, whatever the OS preference reports.
  */
 function DigitStrip({
 	count,
 	format,
-	reducedMotion,
 	compact = false,
 	effect,
 }: {
 	count: number;
 	format: HomeFormat;
-	reducedMotion: boolean;
 	compact?: boolean;
 	effect: DigitEffect;
 }) {
 	const digits = padCount(count);
 	// Literal argument to `css()` so Panda's extractor sees the
-	// declaration unconditionally; the reduced-motion branch emits no
-	// class at all rather than an animation the stylesheet must
-	// neutralise (Issue #1516 task 1).
-	const motion = reducedMotion ? '' : css({ animation: 'var(--digit-motion)' });
+	// declaration unconditionally.
+	const motion = css({ animation: 'var(--digit-motion)' });
 	return (
 		<div
 			role="img"
 			aria-label={`${format.formatCount(count)} page views`}
-			data-motion={COUNTER_DRAW_MOTION}
-			// The applied motion state as a DOM fact, not a test hook: the
-			// reduced-motion capture script reads it next to
-			// `getComputedStyle(...).animationName` in a real browser, and a
-			// reviewer can check the same pairing by hand. Same idea as the
-			// `data-state` grid on `/design-system`.
-			data-motion-state={
-				reducedMotion
-					? 'reduced'
-					: effect.construction
-						? 'animated'
-						: effect.hover || effect.hoverFill
-							? 'hover'
-							: 'light'
-			}
 			className={css({
 				display: 'inline-flex',
 				alignItems: 'baseline',
@@ -334,7 +283,6 @@ function DigitStrip({
 					char={char}
 					index={index}
 					effect={effect}
-					reducedMotion={reducedMotion}
 					motion={motion}
 					compact={compact}
 				/>
@@ -343,26 +291,20 @@ function DigitStrip({
 	);
 }
 
-function LiveDot({ reducedMotion }: { reducedMotion: boolean }) {
+function LiveDot() {
 	return (
 		<span
 			aria-hidden="true"
-			data-motion={COUNTER_LIVE_MOTION}
 			className={cx(
 				css(liveIndicator),
-				// Literal declarations for the same reason the outline
-				// draw keeps them literal: Panda extracts the utility
-				// classes by reading this object at build time, and the
-				// reduced-motion branch must contribute NOTHING rather
-				// than an animation the stylesheet has to neutralise.
-				reducedMotion
-					? ''
-					: css({
-							animationName: 'counterPulse',
-							animationDuration: '2400ms',
-							animationTimingFunction: 'ease-in-out',
-							animationIterationCount: 'infinite',
-						}),
+				// Literal declarations so Panda's extractor sees them at
+				// build time.
+				css({
+					animationName: 'counterPulse',
+					animationDuration: '2400ms',
+					animationTimingFunction: 'ease-in-out',
+					animationIterationCount: 'infinite',
+				}),
 			)}
 		/>
 	);
@@ -372,14 +314,12 @@ function DigitSlot({
 	char,
 	index,
 	effect,
-	reducedMotion,
 	motion,
 	compact = false,
 }: {
 	char: string;
 	index: number;
 	effect: DigitEffect;
-	reducedMotion: boolean;
 	motion: string;
 	compact?: boolean;
 }) {
@@ -387,14 +327,14 @@ function DigitSlot({
 	const [hoverRun, setHoverRun] = useState(0);
 	const [buildRun, setBuildRun] = useState(0);
 	const plan = DIGIT_PLANS[char];
-	const construction = reducedMotion ? undefined : effect.construction;
+	const construction = effect.construction;
 	const build =
 		construction && (construction.auto === true || buildRun > 0) ? construction : undefined;
-	const hover = reducedMotion ? undefined : effect.hover;
-	const fillReplay = !reducedMotion && effect.hoverFill === true;
+	const hover = effect.hover;
+	const fillReplay = effect.hoverFill === true;
 	const hoverable = Boolean(hover || fillReplay);
-	const pop = useControlHoverMotion(reducedMotion);
-	const popEnabled = (hoverable || Boolean(construction)) && !reducedMotion;
+	const pop = useControlHoverMotion();
+	const popEnabled = hoverable || Boolean(construction);
 	const duration = build ? milliseconds(build.durationMs, 840) : 0;
 	const scale = duration / 840;
 	const manual = buildRun > 0;
@@ -524,7 +464,6 @@ function DigitSlot({
 						key={buildRun}
 						viewBox={DIGIT_VIEW_BOX}
 						aria-hidden="true"
-						data-motion={COUNTER_DRAW_MOTION}
 						data-digit-construction={build ? 'true' : 'false'}
 						className={css({
 							display: 'block',

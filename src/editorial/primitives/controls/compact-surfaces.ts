@@ -30,7 +30,6 @@ export const SHARE_CONTROL_CHROME = css.raw({
 		boxShadow: '0 2px 4px rgba(11, 16, 32, 0.06), 0 20px 48px rgba(11, 16, 32, 0.18)',
 		color: 'text.default',
 	},
-	_motionReduce: { _hover: { backgroundColor: 'bg.subtle', color: 'text.default' } },
 	_focusVisible: {
 		outline: '2px solid {colors.border.focus}',
 		outlineOffset: '2px',

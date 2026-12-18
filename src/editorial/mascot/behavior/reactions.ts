@@ -5,9 +5,7 @@
  * capture — and this module owns the question those listeners ask:
  * *given what the visitor just did, which pose (if any) should the
  * character take?* Keeping the decision here means the rules can be
- * tested without a DOM, and that "reduced motion stops the automatic
- * reactions" is a property of one argument rather than of an
- * untestable side effect.
+ * tested without a DOM.
  *
  * Every constant is a product decision recorded in
  * `docs/domain/pet-companion.md` §5.4, not a tuning knob.
@@ -57,16 +55,11 @@ export function isAnimatedPose(pose: PetPose): boolean {
  * `previous` is the pose already showing: a mostly-vertical drag keeps
  * the last horizontal direction rather than snapping to a default, so
  * the character does not reverse mid-drag.
- *
- * Under reduced motion the character keeps its resting frame — the drag
- * still moves it, but nothing plays while it moves.
  */
 export function dragPose(
-	reducedMotion: boolean,
 	deltaX: number,
 	previous: 'run-left' | 'run-right' | null,
 ): 'run-left' | 'run-right' | null {
-	if (reducedMotion) return null;
 	if (deltaX >= PET_DRAG_THRESHOLD_PX) return 'run-right';
 	if (deltaX <= -PET_DRAG_THRESHOLD_PX) return 'run-left';
 	return previous;
@@ -80,8 +73,7 @@ export function dragPose(
  * moving, the character is not, and showing travel would draw a state
  * that is not happening.
  */
-export function scrollPose(reducedMotion: boolean, deltaY: number): PetPose | null {
-	if (reducedMotion) return null;
+export function scrollPose(deltaY: number): PetPose | null {
 	if (deltaY >= PET_SCROLL_REACTION_PX) return 'look-down';
 	if (deltaY <= -PET_SCROLL_REACTION_PX) return 'look-up';
 	return null;
@@ -108,12 +100,7 @@ export interface PetBoxRect {
  * would cost more bytes than the decoration is worth
  * (`docs/domain/pet-companion.md` §5.4).
  */
-export function lookPose(
-	reducedMotion: boolean,
-	pointer: PetPointerPosition,
-	box: PetBoxRect,
-): PetPose | null {
-	if (reducedMotion) return null;
+export function lookPose(pointer: PetPointerPosition, box: PetBoxRect): PetPose | null {
 	const deltaX = pointer.x - (box.left + box.width / 2);
 	const deltaY = pointer.y - (box.top + box.height / 2);
 	if (Math.hypot(deltaX, deltaY) > PET_POINTER_NEAR_PX) return null;

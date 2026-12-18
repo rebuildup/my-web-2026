@@ -96,8 +96,7 @@ describe('ReactionsWidget', () => {
 		expect(html.match(/aria-pressed="true"/g)).toHaveLength(2);
 		expect(html).not.toContain('aria-pressed="false"');
 		// Pressed hover must keep the ink plate: the accent ground is
-		// restated on `:hover` (overriding the chrome's reduced-motion
-		// `bg.subtle` repaint) and the fill sweep is recoloured so the
+		// restated on `:hover` and the fill sweep is recoloured so the
 		// `bg.subtle` disc cannot drop `text.inverse` below WCAG AA.
 		const pressedChip = html.match(/<button[^>]*aria-pressed="true"[^>]*>/)?.[0] ?? '';
 		expect(pressedChip).toContain(':hover]:bg-c_bg.accent');

@@ -15,13 +15,14 @@
  *   - mobile 390 × light / dark — the single-column layout at the width
  *     the section has to survive without a horizontal scroll;
  *   - reduced motion (desktop, light) — the same document with
- *     `prefers-reduced-motion: reduce`, so the artefact shows that turning
- *     motion off removes nothing but movement;
+ *     `prefers-reduced-motion: reduce`. Since Issue #1534 there is no
+ *     reduced-motion opt-out, so this artefact proves the reduce
+ *     preference changes NOTHING: same information, same animation;
  *   - change marker (desktop, light) — the ONE motion surface, after a real
  *     fact changed between two visits;
- *   - change marker under reduced motion — the same marker with the fade
- *     suppressed. The marker is information and stays; only the animation
- *     is gone.
+ *   - change marker under reduced motion — the same marker with the
+ *     reduce preference emulated. The marker and its fade play exactly
+ *     as they do without the preference (Issue #1534).
  *
  * It is an ASSERTION, not only a screenshot
  * -----------------------------------------
@@ -34,7 +35,8 @@
  *     changed yet, and a first paint that animates is the fake-live
  *     behaviour the design forbids);
  *   - a changed fact must render exactly one marker, animated under
- *     `no-preference` and NOT animated under `reduce`;
+ *     `no-preference` AND under `reduce` — Issue #1534 removed the
+ *     reduced-motion opt-out, so the preference must not suppress it;
  *   - the reduced document must carry the same information as the
  *     unreduced one.
  *
@@ -448,17 +450,23 @@ export function evaluateObservation({ observations }) {
 		failures.push('change-marker: the marker did not report the currentLocationChange animation');
 	}
 
-	// Under the reduce preference the marker is still information, and only
-	// the animation is gone.
+	// Under the reduce preference the marker is still information — and,
+	// since Issue #1534, it still animates: the preference must not
+	// suppress motion anywhere on the page.
 	const reducedMarker = observations['change-marker-reduced'];
 	if (reducedMarker.markers !== 1) {
 		failures.push(
 			`change-marker-reduced: ${reducedMarker.markers} marker(s); the marker is information and must stay`,
 		);
 	}
-	if (reducedMarker.animated !== 0) {
+	if (reducedMarker.animated !== 1) {
 		failures.push(
-			`change-marker-reduced: ${reducedMarker.animated} animated element(s) under the reduce preference`,
+			`change-marker-reduced: ${reducedMarker.animated} animated element(s) under the reduce preference, expected exactly the marker`,
+		);
+	}
+	if (!reducedMarker.animationNames.includes('currentLocationChange')) {
+		failures.push(
+			'change-marker-reduced: the marker did not report the currentLocationChange animation under the reduce preference',
 		);
 	}
 

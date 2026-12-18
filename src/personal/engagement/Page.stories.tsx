@@ -39,8 +39,8 @@ import { EngagementInteractivePreview, EngagementStaticPreview } from './Page.ts
  * (`scripts/parity/site/engagement.test.mjs`) re-reads those
  * records. The interactive variant is honest about its cost — one
  * piece of state, two buttons, one keydown handler, one animation —
- * and degrades honestly under reduced motion: the swap becomes
- * instant and the `aria-live` readout still announces the change.
+ * and the step transition plays unconditionally (Issue #1534): the
+ * `aria-live` readout announces the change in every motion mode.
  */
 const meta = {
 	title: 'Preview / Engagement',

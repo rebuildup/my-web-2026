@@ -1,6 +1,5 @@
 import type { ComponentPropsWithoutRef } from 'react';
 import { css, cx } from '../../../../styled-system/css';
-import { BUTTON_POP_MOTION, usePrefersReducedMotion } from '../../reduced-motion.ts';
 import { controlMotionClass, focusRing } from '../type/shared-styles';
 import { useControlHoverMotion } from './control-hover.ts';
 
@@ -29,6 +28,11 @@ import { useControlHoverMotion } from './control-hover.ts';
  * behavior restored by the regression fixes (Issue #1516 task 4):
  * hover callers can observe enter/leave while touch devices keep the
  * hover one-shot from firing on tap.
+ *
+ * Motion is unconditional (Issue #1534, owner policy change that
+ * supersedes the #403 opt-out): the `buttonPop` one-shot plays for
+ * every visitor, including environments that report
+ * `prefers-reduced-motion: reduce`.
  */
 export function ControlLink({
 	className,
@@ -37,7 +41,7 @@ export function ControlLink({
 	pop = true,
 	...props
 }: ComponentPropsWithoutRef<'a'> & { pop?: boolean }) {
-	const hover = useControlHoverMotion(usePrefersReducedMotion(), { iconPopScale: 0.35 });
+	const hover = useControlHoverMotion({ iconPopScale: 0.35 });
 	return (
 		<a
 			{...props}
@@ -50,14 +54,16 @@ export function ControlLink({
 				onPointerLeave?.(event);
 				if (event.pointerType !== 'touch') hover.onPointerLeave(event);
 			}}
-			data-motion={BUTTON_POP_MOTION}
 			className={cx(
 				css({
 					position: 'relative',
 					color: 'text.default',
 					textDecoration: 'none',
 					_focusVisible: focusRing,
-					_motionSafe: pop
+					// The `buttonPop` declaration stays inside this
+					// component region on purpose so the animation and
+					// its hover trigger are declared together.
+					...(pop
 						? {
 								_hover: {
 									animationName: 'buttonPop',
@@ -65,8 +71,7 @@ export function ControlLink({
 									animationTimingFunction: 'ease-out',
 								},
 							}
-						: undefined,
-					_motionReduce: { _hover: { opacity: 0.8 } },
+						: {}),
 				}),
 				// Literal class (not an imported const) so Panda's static
 				// extractor emits the 150ms / 1px-press contract into the

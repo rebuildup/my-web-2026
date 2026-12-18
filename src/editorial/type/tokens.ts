@@ -2,8 +2,14 @@
  * Raw design tokens for my-web-2026.
  *
  * `panda.config.ts` imports these via its `theme.extend.tokens` block.
- * Components should never reference raw tokens directly; consume the
+ * Components should not reference raw tokens directly; consume the
  * semantic layer in `src/editorial/type/semantic-tokens.ts` instead.
+ * The exception is the appearance-independent motion vocabulary
+ * (`durations.*` / `easings.*`, Issue #1484): those values carry no
+ * light/dark split, so a semantic indirection would add an alias
+ * without adding a role — editorial primitives consume them directly
+ * (`{durations.control}` …) and they are the single source of the
+ * shared interaction contract (`controlMotionClass`).
  *
  * Issue #31 — golden-ratio scale revision. The type and spacing
  * scales are designed to make a 1:1.618 jump between adjacent

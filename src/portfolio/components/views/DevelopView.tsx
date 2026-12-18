@@ -1,11 +1,11 @@
 import { css } from '../../../../styled-system/css';
 import { Badge } from '../../../editorial/primitives/controls/Badge.tsx';
 import { StateMark } from '../../../editorial/primitives/feedback/StateMark.tsx';
+import { TextLink } from '../../../editorial/primitives/feedback/TextLink.tsx';
 import { Cluster, Stack, listResetClassName } from '../../../editorial/primitives/layout/Flow.tsx';
 import { cardTitleLinkClassName } from '../../../editorial/primitives/type/card-title.ts';
 import {
 	eyebrowMonoXs,
-	focusRing,
 	focusRingMediaFocus,
 	noteSansMd,
 	rowWrapGap3,
@@ -168,11 +168,17 @@ function DevelopRow({ project, index }: { project: PortfolioProject; index: numb
 					</header>
 					<p className={css(noteSansMd)}>{project.summary}</p>
 					{hasRole || hasPeriod ? (
+						/* Issue #1523 — the meta rows are a wrapping flex
+						    row of label→value pairs, not a bespoke
+						    `gridTemplateColumns` track list (C-4:
+						    label–value rows are structure without a grid;
+						    layout-system.md §4.4). */
 						<dl
 							className={css({
 								margin: '0',
-								display: 'grid',
-								gridTemplateColumns: { base: '1fr', sm: 'auto auto' },
+								display: 'flex',
+								flexWrap: 'wrap',
+								alignItems: 'baseline',
 								columnGap: '6',
 								rowGap: '1',
 								fontFamily: 'sans',
@@ -195,24 +201,15 @@ function DevelopRow({ project, index }: { project: PortfolioProject; index: numb
 						</dl>
 					) : null}
 					{hasTechnologies ? (
+						/* Issue #1523 — a technology chip is a Badge (the DS
+						    tag vocabulary), not a hand-framed `<li>`: the
+						    list semantics stay on the `<ul>`/`<li>` pair and
+						    the pill surface moves into the C-6 primitive, so
+						    the list row draws no box of its own (C-5). */
 						<Cluster as="ul" gap="2" className={listResetClassName}>
 							{project.technologies.map((technology) => (
-								<li
-									key={technology}
-									className={css({
-										fontFamily: 'mono',
-										fontSize: 'xs',
-										letterSpacing: '0.04em',
-										color: 'text.muted',
-										borderWidth: '1px',
-										borderStyle: 'solid',
-										borderColor: 'border.subtle',
-										borderRadius: 'full',
-										paddingInline: '3',
-										paddingBlock: '1',
-									})}
-								>
-									{technology}
+								<li key={technology}>
+									<Badge>{technology}</Badge>
 								</li>
 							))}
 						</Cluster>
@@ -221,7 +218,10 @@ function DevelopRow({ project, index }: { project: PortfolioProject; index: numb
 						<Cluster as="ul" gap="4" className={listResetClassName}>
 							{project.links.map((link) => (
 								<li key={link.id}>
-									<a
+									{/* Issue #1523 — the link affordance is
+									    `TextLink` (DS-2 C-6); the ink, underline,
+									    hover and focus ring are the primitive's. */}
+									<TextLink
 										href={link.url}
 										target="_blank"
 										rel="noopener noreferrer"
@@ -229,21 +229,14 @@ function DevelopRow({ project, index }: { project: PortfolioProject; index: numb
 											display: 'inline-flex',
 											gap: '2',
 											alignItems: 'baseline',
-											fontFamily: 'sans',
-											fontSize: 'sm',
+											minWidth: '0',
+											overflowWrap: 'anywhere',
 											fontWeight: '600',
-											color: 'text.default',
-											textDecoration: 'underline',
-											textUnderlineOffset: '0.18em',
-											textDecorationThickness: '1px',
-											textDecorationColor: 'border.strong',
-											_focusVisible: focusRing,
-											_hover: { textDecorationThickness: '2px' },
 										})}
 									>
 										<span className={css(eyebrowMonoXs)}>{LINK_LABEL[link.kind]}</span>
 										<span>{link.label ?? link.url}</span>
-									</a>
+									</TextLink>
 								</li>
 							))}
 						</Cluster>

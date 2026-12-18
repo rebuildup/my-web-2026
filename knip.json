@@ -9,6 +9,7 @@
 		"scripts/capture-ds2.mjs",
 		"scripts/capture-ds4.mjs",
 		"scripts/capture-ds1522.mjs",
+		"scripts/capture-portfolio/ds-frame.mjs",
 		"scripts/audit/profile-frames.mjs",
 		"scripts/github-profile/motion-entry.ts",
 		"scripts/github-profile/typography-entry.ts",

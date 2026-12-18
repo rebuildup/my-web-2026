@@ -158,10 +158,11 @@ const REACTION_CONTROL_CHROME = css.raw({
 	fontSize: 'sm',
 	cursor: 'pointer',
 	// Literal for the same extractor reason as every other shared
-	// style: Panda cannot follow the `controlTransition` /
-	// `focusRing` imports, so the values are spelled out here.
+	// style: Panda cannot follow imported style objects here, so the
+	// list is spelled out — the 150ms step is the `durations.control`
+	// raw token (Issue #1484), resolved at generation time.
 	transition:
-		'background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease',
+		'background-color {durations.control} ease, color {durations.control} ease, border-color {durations.control} ease, transform {durations.control} ease, box-shadow {durations.control} ease',
 	boxShadow: '0 1px 2px rgba(11, 16, 32, 0.05), 0 12px 32px rgba(11, 16, 32, 0.14)',
 	_active: { transform: 'translateY(1px)' },
 	_hover: { boxShadow: '0 2px 4px rgba(11, 16, 32, 0.06), 0 20px 48px rgba(11, 16, 32, 0.18)' },

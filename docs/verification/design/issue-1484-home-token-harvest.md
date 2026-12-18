@@ -1,9 +1,10 @@
 # #1484 Home デザイン決定 → デザインシステム還元 記録
 
-- Date: 2026-12-16
-- 対象 SHA（基準）: `d8f3fc525` — v0.23.0 の main merge commit（= 公開版 `v0.23.0`、#1479 で先行公開した本人編集 Home）
-- 対象状態: desktop 1440×900 / mobile 390×844、light/dark、通常/reduced motion。実描画の比較は `.tmp/1479-captures/prod-v0.23.0.png`（本番）と本 ticket の after capture。
-- 実装差分の実測: `panda cssgen` で抽出した CSS を変更前後で対照。採用した参照は全て `var(--*)` 解決を確認（下表）。
+- Date: 2026-12-16（2026-12-18 更新 — #1486 系修正後の基準へ全面更新）
+- 基準 SHA（採取対象）: `25ba1e8fd` — `origin/release-0-25-0` head。内容は本番反映済み v0.24.0 の Home（#1486 系の統合退行復元 — hero full-bleed / footer 2 列 / `controlMotionClass` の生成 CSS 接続 — を含む）に 0.25.0 の portfolio release assets staging を重ねたもの。Home のソースは `4bfcea781`（release cut）と同一で、差分は `release-assets/portfolio/0.25.0/` のみ（`git diff --name-only 4bfcea781 25ba1e8fd` で確認）。
+- 旧基準 `d8f3fc525`（v0.23.0）は #1486 が責任を持って復元した修正前の状態であり、本 ticket の基準は修正後の公開状態へ更新した。v0.23.0 では silent-drop により適用されていなかった 150ms transition / 1px press は、trunk では Issue #1512 の `controlMotionClass` によって生成 CSS に接続・本番適用済み。本 ticket はその修正後の挙動を「採用済み仕様」として一般化する（v0.23.0 時点の PR が抱えていた import const 由来の silent-drop は持ち込まない）。
+- 対象状態: desktop 1440×900 / mobile 390×844、light/dark、通常/reduced motion。
+- 実装差分の実測: `vite build` → `vite preview` で配信される `/assets/index-*.css` を基準 SHA ビルドと候補ビルドで対照（正規化 rule diff、下記 §5.2）。採用した token 参照は全て `var(--*)` 解決を確認。
 
 ## 1. 採取した決定 → 採用先 → 利用箇所
 
@@ -11,17 +12,17 @@
 
 | Home の実値 | 役割 | 採用先 | 利用箇所 |
 | --- | --- | --- | --- |
-| `--gutter` {base 16px, md 24px, lg 32px} | ページ左右マージン | `spacing.4 / 6 / 8` 参照（単一正本） | `src/routes/index.tsx` main grid。値は Container の `paddingInline {base:'4',md:'6',lg:'8'}` と同一ランプであることを実測確認 — 二重定義を解消 |
-| `min(800px, 100% - gutter*2)` | 本文カラムのメジャー | `sizes.measure`（新設 raw token） | main grid `minmax(0, min({sizes.measure}, …))`、`WorkCaption` `maxWidth` |
-| `1fr minmax(0, measure) 1fr` + `& > #works` 全幅 | コンテンツ列 + 作品セクションのブリード | ページ固有として維持 | gallery は作品素材のアートディレクションと一体の機構 |
+| `--gutter` {base 16px, md 24px, lg 32px} | ページ左右マージン | `spacing.4 / 6 / 8` 参照（単一正本） | `src/routes/index.tsx` main grid。値は Container の `paddingInline {base:'4',md:'6',lg:'8'}` と同一ランプ — 二重定義を解消。生成 CSS は `--gutter: var(--spacing-4)` に解決（computed 16px 不変） |
+| `min(800px, 100% - gutter*2)` | 本文カラムのメジャー | `sizes.measure`（新設 raw token） | main grid、hero content `width`、`WorkCaption` `maxWidth` — Home 内の 800px literal は 3 箇所とも token 参照に統一 |
+| `1fr minmax(0, measure) 1fr` + `& > #works, & > header` 全幅 | コンテンツ列 + 作品/hero セクションのブリード | ページ固有として維持 | gallery と hero のブリードは作品素材・没入構図のアートディレクションと一体の機構 |
 | hero `minHeight: calc(100svh - …)` | ページ入口の縦リズム | ページ固有（hero の役割） | `PageSection` の `hero` rhythm とは別物：Home の hero は 100svh の没入構図 |
-| footer `auto minmax(40px,160px) auto auto` | 4列リンク組版 | ページ固有（Home のフッター構成） | #1293 で他ページが必要になれば `Grid` preset 化を検討 |
+| footer `minmax(0,auto) minmax(40px,160px) minmax(0,auto) minmax(0,auto)`（base 2 列） | 4列リンク組版 | ページ固有（Home のフッター構成。#1516 task 7 修正後の形） | #1293 で他ページが必要になれば `Grid` preset 化を検討 |
 
 ### 1.2 type（文字）
 
 | Home の実値 | 役割 | 採用先 | 利用箇所 |
 | --- | --- | --- | --- |
-| `sizeTitle` {base xl, lg 2xl} + weight 700 + lh 1.4 | hero h1「時間を溶かしています」 | 既存 `shared-styles.sizeTitle`（新設不要、記録のみ） | `src/routes/index.tsx` h1 |
+| `sizeTitle` {base xl, lg 2xl} + weight 700 + lh 1.4 | hero h1「時間を溶かしています」 | 既存 shared style（新設不要、記録のみ。#1516 修正で `css(sizeTitle, …)` spread 形に統一済み） | `src/routes/index.tsx` h1 |
 | h1 の先頭 2 glyph に `WebkitTextStroke 0.16em canvas` + `paintOrder: stroke fill` | 白抜き縁取りの署名表現 | ページ固有（hero のアートディレクション） | 同上 — 他ページへ機械的に適用しない |
 | `noteSansSm` / `bodySansMd` / `lg`+700 | 注記・本文・フッター identity | 既存 shared styles | name/year/caption/description/footer |
 | caption title `md/600 lh1.6` | 作品タイトル | ページ固有（gallery caption の密度） | `WorkCaption` |
@@ -37,71 +38,69 @@
 
 ### 1.4 motion（duration / easing / stagger）
 
-新設 raw token（`tokens.ts#durations` / `#easings` → `panda.config.ts` `theme.tokens`）。役割名で命名し、値の別名乱立を避けた。
+新設 raw token（`tokens.ts#durations` / `#easings` → `panda.config.ts` `theme.tokens`）。役割名で命名し、値の別名乱立を避けた。**全 token が実参照を持つ（未使用 token は残さない）。**
 
-| token | 値 | 役割（変更理由） | 利用箇所 |
+| token | 値 | 役割（変更理由） | 利用箇所（実参照・生成 CSS 接続済み） |
 | --- | --- | --- | --- |
-| `durations.control` | 150ms | 共有 control transition の刻み | `shared-styles.controlTransition` の正本値として記録（後述の制約で参照化は見送り） |
-| `durations.pop` | 200ms | `buttonPop` ホバーのワンショット | `ControlLink` `animationDuration` |
-| `durations.spring` | 260ms | 作品フレーム hover の持ち上げ | `workFrame` `transition: translate` |
-| `durations.mask` | 320ms | 外側 clip の先行開示 | `workFrame` `[data-work-color]` transition |
-| `durations.sweep` | 520ms | 色レイヤーの reveal | `workFrame` hover transition + `workColorSweep` animation ×2箇所 |
-| `easings.hero` | `cubic-bezier(0.22,0.7,0.32,1)` | heroLetter glyph のオーバーシュート | hero intro（animation shorthand 内のため参照化は対象外 — 下記） |
-| `easings.spring` | `cubic-bezier(0.22,1.45,0.36,1)` | フレーム持ち上げの着地 | `workFrame` translate transition |
-| `easings.sweep` | `cubic-bezier(0.55,0,0.45,1)` | clip-path reveal の対称 | `workFrame` transitions + sweep animations |
+| `durations.control` | 150ms | 共有 control transition の刻み | `controlMotionClass`（`src/editorial/primitives/type/shared-styles.ts`）の正本値。生成 CSS は `var(--durations-control)` に解決。reactions widget / AnalyticsConsent / compact-surfaces の同値 literal も本 token 参照へ統一し、150ms の正本は 1 つ |
+| `durations.pop` | 200ms | `buttonPop` ホバーのワンショット | `ControlLink` `animationDuration` → `var(--durations-pop)` |
+| `durations.spring` | 260ms | 作品フレーム hover の持ち上げ | `workFrame` `transition: translate` → `var(--durations-spring)` |
+| `durations.mask` | 320ms | 外側 clip の先行開示 | `workFrame` `[data-work-color]` transition → `var(--durations-mask)` |
+| `durations.sweep` | 520ms | 色レイヤーの reveal | `workFrame` hover transition + `workColorSweep` animation → `var(--durations-sweep)` |
+| `easings.spring` | `cubic-bezier(0.22,1.45,0.36,1)` | フレーム持ち上げの着地 | `workFrame` translate transition → `var(--easings-spring)` |
+| `easings.sweep` | `cubic-bezier(0.55,0,0.45,1)` | clip-path reveal の対称 | `workFrame` transitions + sweep animations → `var(--easings-sweep)` |
 
-トークン参照の実測（`panda cssgen`）:
+**token 化しなかったもの（ページ固有として分類、未使用 token は残さない）**:
 
-- `transition: 'clip-path {durations.mask} {easings.sweep}'` → `var(--durations-mask) var(--easings-sweep)` に解決、値は変更前と同一
-- `animationDuration: '{durations.pop}'` → `var(--durations-pop)` に解決
-- `'--gutter': { base: '{spacing.4}', … }` → `--gutter: var(--spacing-4)` に解決、computed 値 16px 不変
-- `min({sizes.measure}, …)` → `min(var(--sizes-measure), …)` に解決
-
-**参照化しなかった箇所と理由**:
-
-- `animation: 'heroDetail 310ms ease-out backwards'` 等の shorthand 文字列 — Panda の token 参照は shorthand 内の部分文字列を解決しない。各所の duration（220/310/365/380/410/420/480ms）は hero 導入の一回性 stagger で、役割を共有する値ではないため token 化しない（エイリアス乱立の禁止に該当）
-- `controlTransition`（`shared-styles.ts` の import 文字列）— **Panda は import された文字列 const を transition 値として解決しない**（実測: 本番 CSS に `150ms` の transition 宣言は存在しない）。token 参照を埋め込んでも同じく drop されるため、リテラルのまま維持し値のみ `durations.control` に一致させた。**これは既存の silent-drop であり本 ticket では挙動を変えない**（§3 観察事項）
+- `easings.hero`（初回 PR で新設した `cubic-bezier(0.22, 0.7, 0.32, 1)`）は**撤去**した。heroLetter glyph のオーバーシュート曲線は hero 導入の one-shot `animation` shorthand の中にしか現れず、Panda は shorthand 文字列内の token 参照を解決しないため、token は生成 CSS に接続できない。hero 導入シーケンスはページ固有のアートディレクション（§2）なので、曲線は `src/routes/index.tsx` の hero 内にリテラルで残し、raw token からは削除した
+- hero 導入の各所 duration（220/310/365/380/410/420/480ms）は one-shot stagger の演出値で、役割を共有する値ではないため token 化しない（エイリアス乱立の禁止に該当）
 
 ### 1.5 interaction / component
 
 | Home の実装 | 採用先 | 利用箇所 |
 | --- | --- | --- |
-| `MediaLink`（anchor + controlTransition/controlPress/focusRing + buttonPop + `useControlHoverMotion` iconPopScale 0.35） | **`src/editorial/primitives/controls/ControlLink.tsx` に昇格**（C-6 の第 3 のリンク形：text link でも boxed control でもないメディアリンク）。`quality/ui/contract.json#primitives.components` に登録 | hero identity、SNS アイコン、footer identity/social、gallery links、caption links — index.tsx 内 13 箇所を `ControlLink` に置換。#1293 の他ページが同じ形を必要とした時の正本 |
+| `MediaLink`（anchor + control contract + focusRing + buttonPop + `useControlHoverMotion` iconPopScale 0.35 + pointer passthrough） | **`src/editorial/primitives/controls/ControlLink.tsx` に昇格**（C-6 の第 3 のリンク形：text link でも boxed control でもないメディアリンク）。`quality/ui/contract.json#primitives.components` に登録 | hero identity、SNS アイコン、footer identity/social、gallery links、caption links — index.tsx 内 13 箇所を `ControlLink` に置換。#1293 の他ページが同じ形を必要とした時の正本（#1518 DS-2 が本 PR を先行 PR として参照） |
 | `WorkThumbnail`（scroll-snap frame selector、opacity 0.65→1、aria-current outline） | ページ固有 + 既存 C-6 allowlist 継続 | gallery 機構の一部 |
-| `useControlHoverMotion`（animejs の fill sweep / glyph wave / icon pop） | 既存 primitive hook（変更なし、ControlLink が消費） | Button / ControlLink / WorkThumbnail |
+| `useControlHoverMotion`（fill sweep / glyph wave / icon pop） | 既存 primitive hook（変更なし、ControlLink が消費） | Button / ControlLink / Home hero name / WorkThumbnail |
+
+**ControlLink の操作契約（実動作と一致）**:
+
+- 150ms transition と 1px press は `controlMotionClass`（literal `css()` class — Panda の静的 extractor が source で見える形）で束ねられ、生成 CSS に実出力される。基準 SHA ビルドと候補ビルドで computed 値は同一（`transition-duration: 0.15s × 5` / `:active{transform:translateY(1px)}` — §5.2）
+- focus-visible は既存 `focusRing`（`outline: 2px solid {colors.border.focus}`）
+- `_motionSafe` hover で `buttonPop`（`{durations.pop}`・ease-out）、`_motionReduce` hover は `opacity: 0.8` に floor（生成 CSS で確認、reduced-motion guard の `data-motion=button-pop` 対象）
+- pointer passthrough（caller の `onPointerEnter/Leave` を先に呼び、`pointerType !== 'touch'` の時だけ hover one-shot を発火）は #1516 修正後の shipped Home の挙動をそのまま保持する
 
 ## 2. ページ固有として残すもの（昇格しない理由）
 
-- **HeroFlow**（背景 cover 滝・scroll parallax 0.14・34/45/56s drift）— hero 没入のアートディレクション
+- **HeroFlow**（背景 cover 滝・scroll parallax・34/45/56s drift）— hero 没入のアートディレクション。`heroLetter` の overshoot 曲線もここに属する（§1.4）
 - **hero stagger**（150–590ms の per-element delay、22ms/char）— 導入シーケンス固有の演出値
 - **gallery 機構**（`--slide` 82%/min(68%,1000px)、`--thumb` 52/72px、buffer wrap、scrollIndexOf）— 作品ギャラリーの機構
 - **`data-work-*` の grayscale→color reveal** — direction B の「色は重ねる」拡張として Home 固有のモチーフ
 - **`pageIcons` の path テーブル** — ページ→アイコンの写像（データ）
 
-## 3. 観察事項（本 ticket の範囲外・挙動不変）
+## 3. raw / semantic の役割境界（本 ticket での整理）
 
-- `controlTransition` / `controlPress` は import 文字列/オブジェクト const として Panda に解決されず、**宣言はあるが生成 CSS に出ていない**（prod CSS 実測で `transition:150ms` / `translateY(1px)` ともに不在）。本番でも同じく未適用だったため本 ticket では変更しない。#1293 で interaction を正式に再設計する際に、Panda が解決できる形（同一ファイル literal または recipe/cva）へ移すか判断が必要
-- `rawTokens.spacing` のカスタム値（4/8/16/24/40/64/96/128px）は Panda preset の 4px ランプと全キーで同一値。preset が同値を供給するため実害はないが、「golden-ratio scale」というコメントの説明と実態（4px グリッド + preset 補完）は一致しない。トークン削除は破壊的変更を避けるため見送り、記録のみ
+- `durations.*` / `easings.*` は appearance 非依存（light/dark 分岐が存在しない）ため semantic layer を介さず raw token のまま editorial が直接参照する。semantic indirection を足しても role の束ね方が増えるだけ（別名 2 段）で意味がないため、`src/editorial/type/tokens.ts` 冒頭の参照規約コメントにこの例外を明記した。「components は raw token を直接参照しない」規約は色・書体・余白（appearance 依存の値）についての規約であり、motion vocabulary は raw が役割名を直接担う
+- `sizes.measure` も appearance 非依存だが、#1517 (DS-1) がコンテンツ幅/gutter 段階の昇格を扱うため、本 ticket では Home の参照統合（literal 解消）までとする。`--gutter` は spacing 参照済み
 
 ## 4. #1293 への引き継ぎ
 
 採用済み正本:
 
 - `sizes.measure`（800px カラム）/ `spacing.4→6→8`（ページガター）— 他ページが Home と同じリズムで組む場合の参照先
-- `durations.*` / `easings.*` — sweep/spring/pop/control の 5+3 語彙
-- `ControlLink` primitive — メディアリンク形の唯一の正本
+- `durations.*` / `easings.*` — control/pop/spring/mask/sweep + spring/sweep の語彙（全て実参照接続済み、`controlMotionClass` が control の正本）
+- `ControlLink` primitive — メディアリンク形の唯一の正本。150ms/1px press/focusRing/buttonPop/reduced floor を束ねる。#1518 DS-2 の先行 PR
 - `useControlHoverMotion` + `data-btn-*` DOM 契約
 
 残るページ差分（#1293 の作業対象、未着手）:
 
 - 他ページは `PageSection`/`Container`(1024px)/`Grid` preset の旧 composition のまま。Home の 800px measure・ガター・ブリード構造への移行判断が各ページで必要
-- `controlTransition`/`controlPress` の silent-drop 修復（Panda 解決可能な形への移行）
 - grayscale→color reveal を media 面へ展開するかの意思決定（`MediaFrame` variant 案）
 
 ## 5. Proof 対応
 
-1. 対応表: §1–§2（実値→token/primitive→利用箇所、ページ固有の理由）
-2. 二重正本なし: `--gutter` は spacing 参照、`800px` は `sizes.measure`、Home は ControlLink/durations/easings を参照。`panda cssgen` で `var(--*)` 解決を実測
-3. 描画比較: 生成 CSS は token 参照化と変数追加のみで computed 値は同一（`16px→var(--spacing-4)`、`800px→var(--sizes-measure)`、`150/260/320/520ms`・bezier → `var(--*)`）。after capture を `.tmp/1484-captures/` に保存
-4. ゲート: `tsc --noEmit`、`biome check`、`ui:contract:check`（0 violation）、`a11y:reduced-motion:check`、`a11y:reflow:check`、`architecture:check`、`css:check` 全て PASS（本 worktree 実行）
-5. #1293 引き継ぎ: §4
+1. **対応表**: §1–§2（実値→token/primitive→利用箇所、ページ固有の理由）
+2. **二重正本なし**: `--gutter` は spacing 参照、800px は `sizes.measure`、150ms は `durations.control`、Home は ControlLink を参照。`panda cssgen` + ビルド済み CSS で `var(--*)` 解決を実測
+3. **同条件実描画比較**: `docs/verification/design/issue-1484/render-comparison.md`（基準 SHA `25ba1e8fd` ビルド vs 候補ビルド、desktop/mobile × light/dark、通常/reduced。スクリーンショットは同ディレクトリ `renders/` に収録）。予期しない差分なし — 詳細は同文書
+4. **ゲート**: `validate:fast`（offline gate）73 ステップ + `tsc --noEmit` / `biome check` / `ui:contract:check`（0 violation）/ `a11y:reduced-motion:check` / `a11y:reflow:check` / `architecture:check` / `css:check` / `docs:contamination:check` — PASS（worktree 実行。`tools:provenance:check` のみ実行環境の machine-global `url.*.insteadOf` git 設定により環境失敗、rewrite を除いた同一マシン実行で PASS、CI 環境では無関係）
+5. **#1293 引き継ぎ**: §4

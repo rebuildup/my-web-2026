@@ -457,7 +457,7 @@ function HomeHero({
 					// the hero CONTENT re-applies the 800px column measure
 					// (`--gutter` inherits from `main`) so text alignment
 					// stays identical to the other sections.
-					width: 'min(800px, 100% - var(--gutter) * 2)',
+					width: 'min({sizes.measure}, 100% - var(--gutter) * 2)',
 					marginInline: 'auto',
 					_motionSafe: {
 						'& [data-hero-portrait]': {

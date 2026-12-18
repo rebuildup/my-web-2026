@@ -173,7 +173,6 @@ export function AboutSectionSpy() {
 										aria-current={active ? 'location' : undefined}
 										className={css({
 											...noteMonoSm,
-											whiteSpace: 'nowrap',
 											'&:not([aria-current="location"])': { color: 'text.muted' },
 											'&[aria-current="location"]': {
 												color: 'text.default',

@@ -690,8 +690,25 @@ describe('the fixture still mirrors the shipped tokens', () => {
 		assert.equal(spacing.get('4'), '16px', 'the spacing base is 4px');
 		const base = Number.parseInt(spacing.get('4'), 10) / 4;
 		const spacingPx = (step) => spacing.get(step) ?? `${Number(step) * base}px`;
-		const maxWidth = containerSource.match(/maxWidth:\s*'(\d+px)'/)?.[1];
-		assert.ok(maxWidth, 'Container must declare a maxWidth');
+		/*
+		 * Issue #1517 — Container's width variants resolve from the
+		 * `sizes` raw tokens (`default` → `sizes.measure`, `wide` →
+		 * `sizes.page`), so the literal `maxWidth: '1024px'` this test
+		 * used to read is gone by design. Resolve the wide variant's
+		 * token through the token file: the stress fixture paints the
+		 * page canvas, which is the `wide` variant's measure.
+		 */
+		const sizes = entries('sizes');
+		const wideToken = containerSource.match(/wide:\s*\{\s*maxWidth:\s*'\{sizes\.([\w-]+)\}'/)?.[1];
+		assert.ok(wideToken, 'the wide variant must resolve its width from a sizes token');
+		const maxWidth = sizes.get(wideToken);
+		assert.ok(maxWidth, `tokens.ts must declare sizes.${wideToken}`);
+		const defaultToken = containerSource.match(
+			/default:\s*\{\s*maxWidth:\s*'\{sizes\.([\w-]+)\}'/,
+		)?.[1];
+		assert.ok(defaultToken, 'the default variant must resolve its width from a sizes token');
+		assert.ok(sizes.get(defaultToken), `tokens.ts must declare sizes.${defaultToken}`);
+		assert.notEqual(defaultToken, wideToken, 'default and wide must be distinct measures');
 		assert.ok(FIXTURE_CSS.includes(`max-width: ${maxWidth}`));
 		const margins = containerSource.match(
 			/paddingInline:\s*\{\s*base:\s*'(\d+)',\s*md:\s*'(\d+)',\s*lg:\s*'(\d+)'\s*\}/,

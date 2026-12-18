@@ -48,7 +48,7 @@ export function KeysView({ keys, createSection }: KeysViewProps) {
 				paddingBlock: spaceSection,
 			})}
 		>
-			<Container>
+			<Container variant="wide">
 				<SectionHeading
 					eyebrow="02 — API keys"
 					title="API キー / API keys"

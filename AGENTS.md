@@ -661,12 +661,19 @@ candidate instead of once per ticket merge:
 - **`release-*` push**: `validate:fast` + `cf-typegen:check` only —
   an integration event, not a new candidate.
 - **Candidate freeze**: `workflow_dispatch` on the frozen release
-  SHA runs the full `validate:integration` leg and produces the
-  attested bytes the release procedure consumes; the release PR
-  (`release-* → main`) and pushes to `main` run the same leg.
-- **Playwright E2E / viewport / compat**: the release PR, PRs
-  labelled `ui-change`, pushes to `main`, and `workflow_dispatch`.
-  They are not part of the local `validate:release` command.
+  SHA produces the attested bytes the release procedure consumes
+  (dedicated `build:production` + `artifact:attestation:check` +
+  `cf-typegen:check`). Issue #1531 removed the full-suite duplicates:
+  the release PR (`release-* → main`) is the ONE
+  `validate:integration` + E2E run per candidate tree, the freeze
+  dispatch no longer repeats it, and a push to `main` runs
+  `validate:fast` + `cf-typegen:check` + the dedicated build pair for
+  the merge commit's Phase B attested bytes.
+- **Playwright E2E / viewport / compat / storybook axe**: the release
+  PR and PRs labelled `ui-change` (plus a `workflow_dispatch` on a
+  non-release branch). Pushes to `main` and freeze dispatches on
+  `release-*` skip — the release PR measured the same tree (Issue
+  #1531). They are not part of the local `validate:release` command.
 
 `validate:fast` also runs `install:scripts:check` (Issue #474): the
 dependency install-lifecycle audit that keeps

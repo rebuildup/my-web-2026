@@ -686,7 +686,7 @@ function ExternalHandlesFooter({
 				paddingBlock: spaceSection,
 			})}
 		>
-			<Container>
+			<Container variant="wide">
 				<Stack gap="6">
 					<Stack gap="2">
 						<span aria-hidden="true" className={css(eyebrowMonoSm)}>

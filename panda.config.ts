@@ -44,6 +44,16 @@ export default defineConfig({
 				fontSizes: rawTokens.fontSizes,
 				radii: rawTokens.radii,
 				shadows: rawTokens.shadows,
+				// Content measures (Issue #1517, DS-1). The Home reading
+				// column (800px) and the page canvas (1024px) become raw
+				// tokens so Container's width variants resolve from the
+				// token file, not literals.
+				sizes: rawTokens.sizes,
+				// Motion vocabulary harvested from the shipped Home
+				// (Issue #1484) — appearance-independent, so these stay
+				// raw tokens consumed directly by editorial primitives.
+				durations: rawTokens.durations,
+				easings: rawTokens.easings,
 				spacing: rawTokens.spacing,
 			},
 			semanticTokens,

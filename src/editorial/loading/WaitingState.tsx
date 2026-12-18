@@ -86,7 +86,7 @@ export interface WaitingSurfaceProps {
  */
 export function WaitingSurface({ retryHref }: WaitingSurfaceProps) {
 	return (
-		<Container>
+		<Container variant="wide">
 			<section
 				aria-busy="true"
 				data-testid="waiting-state"

@@ -10,7 +10,10 @@ import { type SectionTone, SectionToneContext, toneRebinds } from '../type/tone-
  * Owns: the `<section>` element, `aria-labelledby` wiring, the rhythm
  * `paddingBlock`, the `tone` surface (with its ink rebinding), and an
  * optional full-width hairline separator. Renders `Container`
- * internally so content always sits on the canonical 1024 px measure.
+ * internally (Issue #1517, DS-1) on the `wide` variant — the section
+ * canvas stays the canonical 1024 px page measure; the narrower 800 px
+ * reading measure is Container's `default` variant and is chosen
+ * explicitly by reading-focused surfaces.
  *
  * Feature code composes inside it; it never sets section padding,
  * page background or a section-separating rule by hand.
@@ -94,7 +97,10 @@ export function PageSection({
 	className,
 	children,
 }: PageSectionProps) {
-	const content = <Container>{children}</Container>;
+	// `wide` keeps every existing section on the 1024 px page canvas
+	// the primitive has always rendered (Issue #1517 compatibility):
+	// the Container default is the 800 px reading measure.
+	const content = <Container variant="wide">{children}</Container>;
 	return (
 		<section
 			id={id}

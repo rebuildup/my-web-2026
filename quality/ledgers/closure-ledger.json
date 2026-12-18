@@ -5234,6 +5234,28 @@
 			"ownerReference": null,
 			"action": "kept-closed",
 			"note": "release-0-23-1 統合内で解消（13b5fec36 + ed41f6450）。origin/main 先端で ui:contract:check exit 0（0 violation / 416 suppressed / 0 stale / 0 duplicate / 384 files）を実測。contract.mjs の allowlist から stale エントリ除去済み。独立検証として issue-1293-final-check.md §1 も同一結果"
+		},
+		{
+			"issue": 1461,
+			"title": "release PR 誤 merge 防止: merge 前の PR 同一性検証を機械化する",
+			"closedAt": "2026-12-18",
+			"window": "tracked",
+			"state": "implemented-and-verified",
+			"closure": "supported",
+			"evidence": [
+				"#1572",
+				"67a1d630b",
+				"scripts/merge/pr-identity.mjs",
+				"scripts/merge/pr-merge.mjs",
+				"scripts/merge/pr-identity.test.mjs",
+				"docs/release.md"
+			],
+			"decision": null,
+			"recordedBy": "agent",
+			"ownerConfirmation": "unconfirmed",
+			"ownerReference": null,
+			"action": "kept-closed",
+			"note": "PR #1572 を merge（67a1d630b、merge は新 wrapper 自身で実行 — merge commit body に検証済み identity と承認根拠を記録）。expect-head/base 宣言必須化・Draft/非OPEN/merge不能 fail-closed・base=main は release-* 由来のみ + --allow-release-merge 必須で誤 merge 経路を遮断。判定表 unit test 12 pass、validate:fast 73 step OK、docs/release.md step 6/11 を canonical path に更新"
 		}
 	]
 }

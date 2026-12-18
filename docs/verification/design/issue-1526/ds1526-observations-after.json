@@ -1,0 +1,865 @@
+{
+  "issue": "#1526",
+  "label": "after",
+  "generatedBy": "scripts/capture-ds1526.mjs",
+  "sourceSha": "c3862c6fcd4206d4e92fc6ad2b69b52b0ac97e5e",
+  "screenshots": ".tmp/ds-1526/after",
+  "runs": [
+    {
+      "route": "/keyboard",
+      "viewport": "desktop",
+      "scheme": "light",
+      "overflow": {
+        "document": {
+          "scrollWidth": 1280,
+          "clientWidth": 1280,
+          "scrollHeight": 3458,
+          "clientHeight": 800,
+          "offsetWidth": 1280
+        },
+        "hero": {
+          "scrollWidth": 1280,
+          "clientWidth": 1280,
+          "scrollHeight": 491,
+          "clientHeight": 491,
+          "offsetWidth": 1280
+        }
+      },
+      "containers": [
+        {
+          "variant": "wide",
+          "scrollWidth": 1024,
+          "clientWidth": 1024,
+          "scrollHeight": 235,
+          "clientHeight": 235,
+          "offsetWidth": 1024
+        },
+        {
+          "variant": "wide",
+          "scrollWidth": 1024,
+          "clientWidth": 1024,
+          "scrollHeight": 22,
+          "clientHeight": 22,
+          "offsetWidth": 1024
+        },
+        {
+          "variant": "wide",
+          "scrollWidth": 1024,
+          "clientWidth": 1024,
+          "scrollHeight": 871,
+          "clientHeight": 871,
+          "offsetWidth": 1024
+        },
+        {
+          "variant": "wide",
+          "scrollWidth": 1024,
+          "clientWidth": 1024,
+          "scrollHeight": 418,
+          "clientHeight": 418,
+          "offsetWidth": 1024
+        },
+        {
+          "variant": "wide",
+          "scrollWidth": 1024,
+          "clientWidth": 1024,
+          "scrollHeight": 268,
+          "clientHeight": 268,
+          "offsetWidth": 1024
+        },
+        {
+          "variant": "wide",
+          "scrollWidth": 1024,
+          "clientWidth": 1024,
+          "scrollHeight": 362,
+          "clientHeight": 362,
+          "offsetWidth": 1024
+        }
+      ]
+    },
+    {
+      "route": "/keyboard",
+      "viewport": "desktop",
+      "scheme": "dark",
+      "overflow": {
+        "document": {
+          "scrollWidth": 1280,
+          "clientWidth": 1280,
+          "scrollHeight": 3458,
+          "clientHeight": 800,
+          "offsetWidth": 1280
+        },
+        "hero": {
+          "scrollWidth": 1280,
+          "clientWidth": 1280,
+          "scrollHeight": 491,
+          "clientHeight": 491,
+          "offsetWidth": 1280
+        }
+      },
+      "containers": [
+        {
+          "variant": "wide",
+          "scrollWidth": 1024,
+          "clientWidth": 1024,
+          "scrollHeight": 235,
+          "clientHeight": 235,
+          "offsetWidth": 1024
+        },
+        {
+          "variant": "wide",
+          "scrollWidth": 1024,
+          "clientWidth": 1024,
+          "scrollHeight": 22,
+          "clientHeight": 22,
+          "offsetWidth": 1024
+        },
+        {
+          "variant": "wide",
+          "scrollWidth": 1024,
+          "clientWidth": 1024,
+          "scrollHeight": 871,
+          "clientHeight": 871,
+          "offsetWidth": 1024
+        },
+        {
+          "variant": "wide",
+          "scrollWidth": 1024,
+          "clientWidth": 1024,
+          "scrollHeight": 418,
+          "clientHeight": 418,
+          "offsetWidth": 1024
+        },
+        {
+          "variant": "wide",
+          "scrollWidth": 1024,
+          "clientWidth": 1024,
+          "scrollHeight": 268,
+          "clientHeight": 268,
+          "offsetWidth": 1024
+        },
+        {
+          "variant": "wide",
+          "scrollWidth": 1024,
+          "clientWidth": 1024,
+          "scrollHeight": 362,
+          "clientHeight": 362,
+          "offsetWidth": 1024
+        }
+      ]
+    },
+    {
+      "route": "/keyboard",
+      "viewport": "mobile-375",
+      "scheme": "light",
+      "overflow": {
+        "document": {
+          "scrollWidth": 375,
+          "clientWidth": 375,
+          "scrollHeight": 4333,
+          "clientHeight": 812,
+          "offsetWidth": 375
+        },
+        "hero": {
+          "scrollWidth": 375,
+          "clientWidth": 375,
+          "scrollHeight": 523,
+          "clientHeight": 523,
+          "offsetWidth": 375
+        }
+      },
+      "containers": [
+        {
+          "variant": "wide",
+          "scrollWidth": 375,
+          "clientWidth": 375,
+          "scrollHeight": 395,
+          "clientHeight": 395,
+          "offsetWidth": 375
+        },
+        {
+          "variant": "wide",
+          "scrollWidth": 375,
+          "clientWidth": 375,
+          "scrollHeight": 95,
+          "clientHeight": 95,
+          "offsetWidth": 375
+        },
+        {
+          "variant": "wide",
+          "scrollWidth": 375,
+          "clientWidth": 375,
+          "scrollHeight": 1346,
+          "clientHeight": 1346,
+          "offsetWidth": 375
+        },
+        {
+          "variant": "wide",
+          "scrollWidth": 375,
+          "clientWidth": 375,
+          "scrollHeight": 786,
+          "clientHeight": 786,
+          "offsetWidth": 375
+        },
+        {
+          "variant": "wide",
+          "scrollWidth": 375,
+          "clientWidth": 375,
+          "scrollHeight": 353,
+          "clientHeight": 353,
+          "offsetWidth": 375
+        },
+        {
+          "variant": "wide",
+          "scrollWidth": 375,
+          "clientWidth": 375,
+          "scrollHeight": 531,
+          "clientHeight": 531,
+          "offsetWidth": 375
+        }
+      ]
+    },
+    {
+      "route": "/keyboard",
+      "viewport": "mobile-375",
+      "scheme": "dark",
+      "overflow": {
+        "document": {
+          "scrollWidth": 375,
+          "clientWidth": 375,
+          "scrollHeight": 4333,
+          "clientHeight": 812,
+          "offsetWidth": 375
+        },
+        "hero": {
+          "scrollWidth": 375,
+          "clientWidth": 375,
+          "scrollHeight": 523,
+          "clientHeight": 523,
+          "offsetWidth": 375
+        }
+      },
+      "containers": [
+        {
+          "variant": "wide",
+          "scrollWidth": 375,
+          "clientWidth": 375,
+          "scrollHeight": 395,
+          "clientHeight": 395,
+          "offsetWidth": 375
+        },
+        {
+          "variant": "wide",
+          "scrollWidth": 375,
+          "clientWidth": 375,
+          "scrollHeight": 95,
+          "clientHeight": 95,
+          "offsetWidth": 375
+        },
+        {
+          "variant": "wide",
+          "scrollWidth": 375,
+          "clientWidth": 375,
+          "scrollHeight": 1346,
+          "clientHeight": 1346,
+          "offsetWidth": 375
+        },
+        {
+          "variant": "wide",
+          "scrollWidth": 375,
+          "clientWidth": 375,
+          "scrollHeight": 786,
+          "clientHeight": 786,
+          "offsetWidth": 375
+        },
+        {
+          "variant": "wide",
+          "scrollWidth": 375,
+          "clientWidth": 375,
+          "scrollHeight": 353,
+          "clientHeight": 353,
+          "offsetWidth": 375
+        },
+        {
+          "variant": "wide",
+          "scrollWidth": 375,
+          "clientWidth": 375,
+          "scrollHeight": 531,
+          "clientHeight": 531,
+          "offsetWidth": 375
+        }
+      ]
+    },
+    {
+      "route": "/keyboard",
+      "viewport": "mobile-390",
+      "scheme": "light",
+      "overflow": {
+        "document": {
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "scrollHeight": 4143,
+          "clientHeight": 844,
+          "offsetWidth": 390
+        },
+        "hero": {
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "scrollHeight": 494,
+          "clientHeight": 494,
+          "offsetWidth": 390
+        }
+      },
+      "containers": [
+        {
+          "variant": "wide",
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "scrollHeight": 366,
+          "clientHeight": 366,
+          "offsetWidth": 390
+        },
+        {
+          "variant": "wide",
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "scrollHeight": 95,
+          "clientHeight": 95,
+          "offsetWidth": 390
+        },
+        {
+          "variant": "wide",
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "scrollHeight": 1294,
+          "clientHeight": 1294,
+          "offsetWidth": 390
+        },
+        {
+          "variant": "wide",
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "scrollHeight": 786,
+          "clientHeight": 786,
+          "offsetWidth": 390
+        },
+        {
+          "variant": "wide",
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "scrollHeight": 291,
+          "clientHeight": 291,
+          "offsetWidth": 390
+        },
+        {
+          "variant": "wide",
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "scrollHeight": 483,
+          "clientHeight": 483,
+          "offsetWidth": 390
+        }
+      ]
+    },
+    {
+      "route": "/keyboard",
+      "viewport": "mobile-390",
+      "scheme": "dark",
+      "overflow": {
+        "document": {
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "scrollHeight": 4143,
+          "clientHeight": 844,
+          "offsetWidth": 390
+        },
+        "hero": {
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "scrollHeight": 494,
+          "clientHeight": 494,
+          "offsetWidth": 390
+        }
+      },
+      "containers": [
+        {
+          "variant": "wide",
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "scrollHeight": 366,
+          "clientHeight": 366,
+          "offsetWidth": 390
+        },
+        {
+          "variant": "wide",
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "scrollHeight": 95,
+          "clientHeight": 95,
+          "offsetWidth": 390
+        },
+        {
+          "variant": "wide",
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "scrollHeight": 1294,
+          "clientHeight": 1294,
+          "offsetWidth": 390
+        },
+        {
+          "variant": "wide",
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "scrollHeight": 786,
+          "clientHeight": 786,
+          "offsetWidth": 390
+        },
+        {
+          "variant": "wide",
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "scrollHeight": 291,
+          "clientHeight": 291,
+          "offsetWidth": 390
+        },
+        {
+          "variant": "wide",
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "scrollHeight": 483,
+          "clientHeight": 483,
+          "offsetWidth": 390
+        }
+      ]
+    },
+    {
+      "route": "/projects/dotfiles",
+      "viewport": "desktop",
+      "scheme": "light",
+      "overflow": {
+        "document": {
+          "scrollWidth": 1280,
+          "clientWidth": 1280,
+          "scrollHeight": 3704,
+          "clientHeight": 800,
+          "offsetWidth": 1280
+        },
+        "hero": {
+          "scrollWidth": 1280,
+          "clientWidth": 1280,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "offsetWidth": 1280
+        }
+      },
+      "containers": [
+        {
+          "variant": "default",
+          "scrollWidth": 800,
+          "clientWidth": 800,
+          "scrollHeight": 640,
+          "clientHeight": 640,
+          "offsetWidth": 800
+        },
+        {
+          "variant": "default",
+          "scrollWidth": 800,
+          "clientWidth": 800,
+          "scrollHeight": 59,
+          "clientHeight": 59,
+          "offsetWidth": 800
+        },
+        {
+          "variant": "default",
+          "scrollWidth": 800,
+          "clientWidth": 800,
+          "scrollHeight": 790,
+          "clientHeight": 790,
+          "offsetWidth": 800
+        },
+        {
+          "variant": "default",
+          "scrollWidth": 800,
+          "clientWidth": 800,
+          "scrollHeight": 226,
+          "clientHeight": 226,
+          "offsetWidth": 800
+        },
+        {
+          "variant": "default",
+          "scrollWidth": 800,
+          "clientWidth": 800,
+          "scrollHeight": 227,
+          "clientHeight": 227,
+          "offsetWidth": 800
+        },
+        {
+          "variant": "default",
+          "scrollWidth": 800,
+          "clientWidth": 800,
+          "scrollHeight": 483,
+          "clientHeight": 483,
+          "offsetWidth": 800
+        }
+      ]
+    },
+    {
+      "route": "/projects/dotfiles",
+      "viewport": "desktop",
+      "scheme": "dark",
+      "overflow": {
+        "document": {
+          "scrollWidth": 1280,
+          "clientWidth": 1280,
+          "scrollHeight": 3704,
+          "clientHeight": 800,
+          "offsetWidth": 1280
+        },
+        "hero": {
+          "scrollWidth": 1280,
+          "clientWidth": 1280,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "offsetWidth": 1280
+        }
+      },
+      "containers": [
+        {
+          "variant": "default",
+          "scrollWidth": 800,
+          "clientWidth": 800,
+          "scrollHeight": 640,
+          "clientHeight": 640,
+          "offsetWidth": 800
+        },
+        {
+          "variant": "default",
+          "scrollWidth": 800,
+          "clientWidth": 800,
+          "scrollHeight": 59,
+          "clientHeight": 59,
+          "offsetWidth": 800
+        },
+        {
+          "variant": "default",
+          "scrollWidth": 800,
+          "clientWidth": 800,
+          "scrollHeight": 790,
+          "clientHeight": 790,
+          "offsetWidth": 800
+        },
+        {
+          "variant": "default",
+          "scrollWidth": 800,
+          "clientWidth": 800,
+          "scrollHeight": 226,
+          "clientHeight": 226,
+          "offsetWidth": 800
+        },
+        {
+          "variant": "default",
+          "scrollWidth": 800,
+          "clientWidth": 800,
+          "scrollHeight": 227,
+          "clientHeight": 227,
+          "offsetWidth": 800
+        },
+        {
+          "variant": "default",
+          "scrollWidth": 800,
+          "clientWidth": 800,
+          "scrollHeight": 483,
+          "clientHeight": 483,
+          "offsetWidth": 800
+        }
+      ]
+    },
+    {
+      "route": "/projects/dotfiles",
+      "viewport": "mobile-375",
+      "scheme": "light",
+      "overflow": {
+        "document": {
+          "scrollWidth": 375,
+          "clientWidth": 375,
+          "scrollHeight": 4411,
+          "clientHeight": 812,
+          "offsetWidth": 375
+        },
+        "hero": {
+          "scrollWidth": 375,
+          "clientWidth": 375,
+          "scrollHeight": 1063,
+          "clientHeight": 1063,
+          "offsetWidth": 375
+        }
+      },
+      "containers": [
+        {
+          "variant": "default",
+          "scrollWidth": 375,
+          "clientWidth": 375,
+          "scrollHeight": 935,
+          "clientHeight": 935,
+          "offsetWidth": 375
+        },
+        {
+          "variant": "default",
+          "scrollWidth": 375,
+          "clientWidth": 375,
+          "scrollHeight": 137,
+          "clientHeight": 137,
+          "offsetWidth": 375
+        },
+        {
+          "variant": "default",
+          "scrollWidth": 375,
+          "clientWidth": 375,
+          "scrollHeight": 1175,
+          "clientHeight": 1175,
+          "offsetWidth": 375
+        },
+        {
+          "variant": "default",
+          "scrollWidth": 375,
+          "clientWidth": 375,
+          "scrollHeight": 252,
+          "clientHeight": 252,
+          "offsetWidth": 375
+        },
+        {
+          "variant": "default",
+          "scrollWidth": 375,
+          "clientWidth": 375,
+          "scrollHeight": 275,
+          "clientHeight": 275,
+          "offsetWidth": 375
+        },
+        {
+          "variant": "default",
+          "scrollWidth": 375,
+          "clientWidth": 375,
+          "scrollHeight": 812,
+          "clientHeight": 812,
+          "offsetWidth": 375
+        }
+      ]
+    },
+    {
+      "route": "/projects/dotfiles",
+      "viewport": "mobile-375",
+      "scheme": "dark",
+      "overflow": {
+        "document": {
+          "scrollWidth": 375,
+          "clientWidth": 375,
+          "scrollHeight": 4411,
+          "clientHeight": 812,
+          "offsetWidth": 375
+        },
+        "hero": {
+          "scrollWidth": 375,
+          "clientWidth": 375,
+          "scrollHeight": 1063,
+          "clientHeight": 1063,
+          "offsetWidth": 375
+        }
+      },
+      "containers": [
+        {
+          "variant": "default",
+          "scrollWidth": 375,
+          "clientWidth": 375,
+          "scrollHeight": 935,
+          "clientHeight": 935,
+          "offsetWidth": 375
+        },
+        {
+          "variant": "default",
+          "scrollWidth": 375,
+          "clientWidth": 375,
+          "scrollHeight": 137,
+          "clientHeight": 137,
+          "offsetWidth": 375
+        },
+        {
+          "variant": "default",
+          "scrollWidth": 375,
+          "clientWidth": 375,
+          "scrollHeight": 1175,
+          "clientHeight": 1175,
+          "offsetWidth": 375
+        },
+        {
+          "variant": "default",
+          "scrollWidth": 375,
+          "clientWidth": 375,
+          "scrollHeight": 252,
+          "clientHeight": 252,
+          "offsetWidth": 375
+        },
+        {
+          "variant": "default",
+          "scrollWidth": 375,
+          "clientWidth": 375,
+          "scrollHeight": 275,
+          "clientHeight": 275,
+          "offsetWidth": 375
+        },
+        {
+          "variant": "default",
+          "scrollWidth": 375,
+          "clientWidth": 375,
+          "scrollHeight": 812,
+          "clientHeight": 812,
+          "offsetWidth": 375
+        }
+      ]
+    },
+    {
+      "route": "/projects/dotfiles",
+      "viewport": "mobile-390",
+      "scheme": "light",
+      "overflow": {
+        "document": {
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "scrollHeight": 4350,
+          "clientHeight": 844,
+          "offsetWidth": 390
+        },
+        "hero": {
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "scrollHeight": 1031,
+          "clientHeight": 1031,
+          "offsetWidth": 390
+        }
+      },
+      "containers": [
+        {
+          "variant": "default",
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "scrollHeight": 903,
+          "clientHeight": 903,
+          "offsetWidth": 390
+        },
+        {
+          "variant": "default",
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "scrollHeight": 137,
+          "clientHeight": 137,
+          "offsetWidth": 390
+        },
+        {
+          "variant": "default",
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "scrollHeight": 1146,
+          "clientHeight": 1146,
+          "offsetWidth": 390
+        },
+        {
+          "variant": "default",
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "scrollHeight": 252,
+          "clientHeight": 252,
+          "offsetWidth": 390
+        },
+        {
+          "variant": "default",
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "scrollHeight": 275,
+          "clientHeight": 275,
+          "offsetWidth": 390
+        },
+        {
+          "variant": "default",
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "scrollHeight": 812,
+          "clientHeight": 812,
+          "offsetWidth": 390
+        }
+      ]
+    },
+    {
+      "route": "/projects/dotfiles",
+      "viewport": "mobile-390",
+      "scheme": "dark",
+      "overflow": {
+        "document": {
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "scrollHeight": 4350,
+          "clientHeight": 844,
+          "offsetWidth": 390
+        },
+        "hero": {
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "scrollHeight": 1031,
+          "clientHeight": 1031,
+          "offsetWidth": 390
+        }
+      },
+      "containers": [
+        {
+          "variant": "default",
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "scrollHeight": 903,
+          "clientHeight": 903,
+          "offsetWidth": 390
+        },
+        {
+          "variant": "default",
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "scrollHeight": 137,
+          "clientHeight": 137,
+          "offsetWidth": 390
+        },
+        {
+          "variant": "default",
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "scrollHeight": 1146,
+          "clientHeight": 1146,
+          "offsetWidth": 390
+        },
+        {
+          "variant": "default",
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "scrollHeight": 252,
+          "clientHeight": 252,
+          "offsetWidth": 390
+        },
+        {
+          "variant": "default",
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "scrollHeight": 275,
+          "clientHeight": 275,
+          "offsetWidth": 390
+        },
+        {
+          "variant": "default",
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "scrollHeight": 812,
+          "clientHeight": 812,
+          "offsetWidth": 390
+        }
+      ]
+    }
+  ],
+  "verdict": {
+    "ok": true,
+    "failures": []
+  }
+}

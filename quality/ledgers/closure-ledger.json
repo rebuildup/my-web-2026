@@ -5066,6 +5066,174 @@
 			"ownerReference": null,
 			"action": "kept-closed",
 			"note": "owner の統括指示（2026-12-18 セッション goal）に基づき、子 Issue 10 件（#1517-#1526 + #1484 実装 PR #1485）がすべて独立レビュー + CI pass で release-0-25-0 へ着地したことをもって完了と定義。最終全ページ検証（106 URL × 424 probe、契約 gate 全 pass）は docs/verification/design/issue-1293-final-check.md。既知残差: portfolio 詳細 12 URL の mobile overflow（#1130/#1109 由来の既存課題、本統一の regression なし）。epic の広義のコンセプト探索（IA/キュレーション/#1266 比較残スレッド）は各固有 Issue で継続。"
+		},
+		{
+			"issue": 1487,
+			"title": "共通コントロール（Button/TextLink）のホバー・押下モーションを本人確認済みプレビュー水準へ復元する",
+			"closedAt": "2026-12-18",
+			"window": "tracked",
+			"state": "implemented-and-verified",
+			"closure": "supported",
+			"evidence": [
+				"#1496",
+				"#1518",
+				"docs/verification/design/issue-1518-ds2-control-contract.md",
+				"83419428a"
+			],
+			"decision": null,
+			"recordedBy": "agent",
+			"ownerConfirmation": "unconfirmed",
+			"ownerReference": null,
+			"action": "kept-closed",
+			"note": "PR #1496（83419428a）で Button の hover/press モーション契約を復元。生成 CSS 抽出と実ブラウザ計測（hover one-shot / press / transition、no-preference/reduce）は issue-1518-ds2-control-contract.md §2–3 で機械検証。TextLink は DS-2（#1518）で ink+underline 規約へ再定義、reduced-motion は #1534/ADR-0029 で無条件再生へ反転（いずれも owner 決定の意図的置換）"
+		},
+		{
+			"issue": 1488,
+			"title": "Home アクセスカウンターの対話表現（数字ごとの構築・hover・live pulse）を復元する",
+			"closedAt": "2026-12-18",
+			"window": "tracked",
+			"state": "implemented-and-verified",
+			"closure": "supported",
+			"evidence": [
+				"#1493",
+				"#1503",
+				"aea9fa106",
+				"src/home/access/tiles.tsx",
+				"src/home/access/tiles.client.test.tsx"
+			],
+			"decision": null,
+			"recordedBy": "agent",
+			"ownerConfirmation": "unconfirmed",
+			"ownerReference": null,
+			"action": "kept-closed",
+			"note": "PR #1493（bd8392290）+ PR #1503（aea9fa106、SVG 桁実装への置換）。tiles.client.test.tsx が press 構築・hover ink sweep・更新後可読性を担保、実 Chromium capture 記録あり。compact strip は #1516 タスク3 + #1534 の owner 指示により quiet 構成へ意図的変更"
+		},
+		{
+			"issue": 1501,
+			"title": "アクセスカウンターのSVG桁構築演出（counter-draw）を復元する",
+			"closedAt": "2026-12-18",
+			"window": "tracked",
+			"state": "implemented-and-verified",
+			"closure": "supported",
+			"evidence": [
+				"#1503",
+				"aea9fa106",
+				"src/home/access/digit-outlines.ts",
+				"src/home/access/digit-effects.ts"
+			],
+			"decision": null,
+			"recordedBy": "agent",
+			"ownerConfirmation": "unconfirmed",
+			"ownerReference": null,
+			"action": "kept-closed",
+			"note": "PR #1503（本文に Closes #1501）が snapshot 7a45dc804 基準で digit-outlines/digit-effects を復元、tiles.tsx DigitSlot を inline SVG 構築 + ink sweep へ置換。panda cssgen で全 counter keyframes 生成確認、ui:contract:check / css:check / a11y:reduced-motion:check / vitest src/home/access 13 passed、実 Chromium capture で counterDraw 再生確認。data-motion opt-out は ADR-0029 で無条件再生へ反転（owner 決定）"
+		},
+		{
+			"issue": 1490,
+			"title": "「データと保持期間」の長文を Home から専用プライバシー面へ分離する",
+			"closedAt": "2026-12-18",
+			"window": "tracked",
+			"state": "implemented-and-verified",
+			"closure": "supported",
+			"evidence": [
+				"#1495",
+				"6e0de82fd",
+				"src/routes/privacy.tsx",
+				"browser/pages/privacy.spec.ts",
+				"docs/verification/release/0.24.0-post-deploy.md"
+			],
+			"decision": null,
+			"recordedBy": "agent",
+			"ownerConfirmation": "unconfirmed",
+			"ownerReference": null,
+			"action": "kept-closed",
+			"note": "PR #1495（6e0de82fd）で Home footer を短い導線のみにし、詳細を専用面 /privacy（details#data-notice 初期 open、標準 entry 構成は #1508 フォローアップ a4d5d5ca7）へ分離。privacy/data-lifecycle.ts 単一正本の fail-closed 投影を維持、compact.test.tsx が /privacy#data-notice を assert、privacy.spec.ts が Home→詳細到達を検証、本番 /privacy 200 を post-deploy 記録"
+		},
+		{
+			"issue": 1492,
+			"title": "AnalyticsConsent の表示・開示・ボタンが退行（snapshot の短文+詳細開示+共通Button構成を復元）",
+			"closedAt": "2026-12-18",
+			"window": "tracked",
+			"state": "implemented-and-verified",
+			"closure": "supported",
+			"evidence": [
+				"#1497",
+				"#1509",
+				"9ccb7d921",
+				"src/editorial/measurement/AnalyticsConsent.tsx",
+				"src/editorial/measurement/AnalyticsConsent.client.test.tsx"
+			],
+			"decision": null,
+			"recordedBy": "agent",
+			"ownerConfirmation": "unconfirmed",
+			"ownerReference": null,
+			"action": "kept-closed",
+			"note": "PR #1497 の details 版を #1509 で snapshot 7a45dc804 準拠の tooltip 版へ置換修復（commit 9ccb7d921、PR #1529 統合）。状態別短文・tooltip 開示（aria-describedby・実 button）・共通 Button・折りたたみトグルを復元、AnalyticsConsent.client.test.tsx（DNT/GPC・storage 失敗・取り消し）と Storybook axe 97/97 で検証"
+		},
+		{
+			"issue": 1508,
+			"title": "fix(privacy): /privacy が見出し構造を持たず data-notice が浮いて表示される",
+			"closedAt": "2026-12-18",
+			"window": "tracked",
+			"state": "implemented-and-verified",
+			"closure": "supported",
+			"evidence": ["a4d5d5ca7", "src/routes/privacy.tsx", "browser/pages/privacy.spec.ts"],
+			"decision": null,
+			"recordedBy": "agent",
+			"ownerConfirmation": "unconfirmed",
+			"ownerReference": null,
+			"action": "kept-closed",
+			"note": "commit a4d5d5ca7 で /privacy に PageHero（h1「データと保持期間 / Data and retention」+ eyebrow + lead）を復元し notice が main 内に浮く状態を解消。details#data-notice 契約と privacy.spec.ts は不変。Breadcrumbs は structured-data contract に記録済みの別判断のため適用せず"
+		},
+		{
+			"issue": 1509,
+			"title": "fix(consent): AnalyticsConsent が確認済みプレビュー版でなく旧 details 版のまま",
+			"closedAt": "2026-12-18",
+			"window": "tracked",
+			"state": "implemented-and-verified",
+			"closure": "supported",
+			"evidence": ["#1497", "9ccb7d921", "src/editorial/measurement/AnalyticsConsent.tsx"],
+			"decision": null,
+			"recordedBy": "agent",
+			"ownerConfirmation": "unconfirmed",
+			"ownerReference": null,
+			"action": "kept-closed",
+			"note": "commit 9ccb7d921（Issue #1509 直引用）で確認済みプレビュー版（baseline 7a45dc804）の consent バンド構成へ復元: 単一帯レイアウト・状態別短文・上方向 info tooltip（aria-describedby・実 button）・共通 Button + 専用 SVG アイコン・折りたたみトグル。INFO_PATH は materialSymbolPaths.ts へ分離。PR #1529 統合、v0.24.0 で公開"
+		},
+		{
+			"issue": 1512,
+			"title": "Panda css() が import したスタイル定数を抽出せず一部スタイルが未生成",
+			"closedAt": "2026-12-18",
+			"window": "tracked",
+			"state": "implemented-and-verified",
+			"closure": "supported",
+			"evidence": [
+				"7e0108398",
+				"src/editorial/primitives/type/shared-styles.ts",
+				"src/editorial/primitives/controls/compact-surfaces.ts",
+				"docs/verification/release/0.24.0-post-deploy.md"
+			],
+			"decision": null,
+			"recordedBy": "agent",
+			"ownerConfirmation": "unconfirmed",
+			"ownerReference": null,
+			"action": "kept-closed",
+			"note": "commit 7e0108398 で共有スタイル定数を全て css.raw() 化し値位置定数を spread 可能形へ置換。origin/main ツリーで panda cssgen を実行し旧欠落ルール（privacyTooltip / TOAST_STYLE / buttonGhost / pageTitle / focusVisible 系）の生成を実証。恒久策（lint 禁止 / Panda v2）は別 ticket"
+		},
+		{
+			"issue": 1499,
+			"title": "ui:contract:check が復元コードで失敗（widget/share/tiles の surface・map 規約違反と stale allowlist）",
+			"closedAt": "2026-12-18",
+			"window": "tracked",
+			"state": "implemented-and-verified",
+			"closure": "supported",
+			"evidence": ["13b5fec36", "ed41f6450", "docs/verification/design/issue-1293-final-check.md"],
+			"decision": null,
+			"recordedBy": "agent",
+			"ownerConfirmation": "unconfirmed",
+			"ownerReference": null,
+			"action": "kept-closed",
+			"note": "release-0-23-1 統合内で解消（13b5fec36 + ed41f6450）。origin/main 先端で ui:contract:check exit 0（0 violation / 416 suppressed / 0 stale / 0 duplicate / 384 files）を実測。contract.mjs の allowlist から stale エントリ除去済み。独立検証として issue-1293-final-check.md §1 も同一結果"
 		}
 	]
 }

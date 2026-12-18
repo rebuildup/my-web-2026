@@ -4938,7 +4938,12 @@
 			"window": "tracked",
 			"state": "implemented-and-verified",
 			"closure": "supported",
-			"evidence": ["#1540","#1545","docs/verification/design/issue-1521-about-ds.md","https://github.com/rebuildup/my-web-2026/pull/1545#issuecomment-7835874687"],
+			"evidence": [
+				"#1540",
+				"#1545",
+				"docs/verification/design/issue-1521-about-ds.md",
+				"https://github.com/rebuildup/my-web-2026/pull/1545#issuecomment-7835874687"
+			],
 			"decision": null,
 			"recordedBy": "agent",
 			"ownerConfirmation": "unconfirmed",
@@ -4953,7 +4958,7 @@
 			"window": "tracked",
 			"state": "implemented-and-verified",
 			"closure": "supported",
-			"evidence": ["#1541","docs/verification/design/issue-1522-now-activity-ds.md"],
+			"evidence": ["#1541", "docs/verification/design/issue-1522-now-activity-ds.md"],
 			"decision": null,
 			"recordedBy": "agent",
 			"ownerConfirmation": "unconfirmed",
@@ -4968,7 +4973,11 @@
 			"window": "tracked",
 			"state": "implemented-and-verified",
 			"closure": "supported",
-			"evidence": ["#1544","docs/verification/design/issue-1523-ds-portfolio-frame.md","https://github.com/rebuildup/my-web-2026/pull/1544#issuecomment-7836184935"],
+			"evidence": [
+				"#1544",
+				"docs/verification/design/issue-1523-ds-portfolio-frame.md",
+				"https://github.com/rebuildup/my-web-2026/pull/1544#issuecomment-7836184935"
+			],
 			"decision": null,
 			"recordedBy": "agent",
 			"ownerConfirmation": "unconfirmed",
@@ -4983,7 +4992,7 @@
 			"window": "tracked",
 			"state": "implemented-and-verified",
 			"closure": "supported",
-			"evidence": ["#1543","docs/verification/design/issue-1524-route-surfaces.md"],
+			"evidence": ["#1543", "docs/verification/design/issue-1524-route-surfaces.md"],
 			"decision": null,
 			"recordedBy": "agent",
 			"ownerConfirmation": "unconfirmed",
@@ -4998,7 +5007,11 @@
 			"window": "tracked",
 			"state": "implemented-and-verified",
 			"closure": "supported",
-			"evidence": ["#1542","docs/verification/design/issue-1525-tools-ds-unification.md","https://github.com/rebuildup/my-web-2026/pull/1542#issuecomment-7836386247"],
+			"evidence": [
+				"#1542",
+				"docs/verification/design/issue-1525-tools-ds-unification.md",
+				"https://github.com/rebuildup/my-web-2026/pull/1542#issuecomment-7836386247"
+			],
 			"decision": null,
 			"recordedBy": "agent",
 			"ownerConfirmation": "unconfirmed",
@@ -5013,7 +5026,11 @@
 			"window": "tracked",
 			"state": "implemented-and-verified",
 			"closure": "supported",
-			"evidence": ["#1546","docs/verification/design/issue-1526-keyboard-dotfiles-ds.md","https://github.com/rebuildup/my-web-2026/pull/1546#issuecomment-7837158356"],
+			"evidence": [
+				"#1546",
+				"docs/verification/design/issue-1526-keyboard-dotfiles-ds.md",
+				"https://github.com/rebuildup/my-web-2026/pull/1546#issuecomment-7837158356"
+			],
 			"decision": null,
 			"recordedBy": "agent",
 			"ownerConfirmation": "unconfirmed",

@@ -338,11 +338,17 @@ width variants of §5.0:
 | Variant | Max width | Use |
 | --- | --- | --- |
 | `default` | `sizes.measure` (800px) → content ≤ 768px | reading column, notices, editorial body |
-| `wide` | `sizes.page` (1024px) → content ≤ 960px | utility / index surfaces; what `PageSection` renders |
+| `wide` | `sizes.page` (1024px) → content ≤ 960px | utility / index surfaces; what `PageSection` renders by default |
 | `fullBleed` | none | galleries, media-led bands |
 
-Every page section's content sits inside it (via `PageSection`,
-always `wide`).
+Every page section's content sits inside it (via `PageSection`, which
+renders `wide` unless the page opts into a variant through its
+`containerVariant` prop — Issue #1522). A reading-focused page whose
+sections are prose-shaped (e.g. `/about`, Issue #1521; `/now` ·
+`/activity`, Issue #1522) passes `containerVariant="default"` to its
+`PageSection`s / `PageHero` and composes the whole page on the 800 px
+reading column; index- and utility-shaped pages keep the default
+`wide` canvas.
 
 ### 5.2 `Grid` presets
 

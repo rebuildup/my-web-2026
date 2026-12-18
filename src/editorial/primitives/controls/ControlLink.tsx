@@ -33,14 +33,76 @@ import { useControlHoverMotion } from './control-hover.ts';
  * supersedes the #403 opt-out): the `buttonPop` one-shot plays for
  * every visitor, including environments that report
  * `prefers-reduced-motion: reduce`.
+ *
+ * ## Variants (Issue #1564 — Home basis)
+ *
+ * `variant` is a closed vocabulary that owns the two Home text-face
+ * link shapes so future callers stop hand-rolling bare underlined
+ * links (the standalone `TextLink` rows the Goal retires):
+ *
+ * - `plain` (default) — today's rendering, unchanged for the
+ *   existing callers (hero lockup, filmstrip, tool cards, timeline
+ *   covers): no owned surface beyond the interaction contract.
+ * - `text` — the Home caption/name text link (src/routes/index.tsx
+ *   :775-778 footer name link, :1004-1008 work caption link): no
+ *   underline at rest, hover draws the underline `0.2em` below the
+ *   baseline, and the `md` radius keeps the focus ring hugging the
+ *   text block. Typeface size and weight stay CALLER-owned on
+ *   purpose — the two Home text faces deliberately differ
+ *   (700/`lg` footer name vs 600/`md` work caption) — and the label
+ *   stays inside an overflow-hidden wrapper span exactly as Home
+ *   renders it, so long labels clip instead of reflowing.
+ * - `chip` — the Home related-link chip (src/routes/index.tsx
+ *   :1050-1060): a fixed-height pill-adjacent face
+ *   (`minWidth: 9` / `height: 9` / `paddingInline: 2`) at
+ *   `fontSize: sm` / `fontWeight: 600` that tints `bg.subtle` on
+ *   hover instead of drawing an underline, with the focus ring
+ *   tucked inside the chip (`outlineOffset: -2px`) so it does not
+ *   collide with neighbouring chips in the scroll row.
  */
+
+export type ControlLinkVariant = 'plain' | 'text' | 'chip';
+
+// Home text-link affordance (src/routes/index.tsx:775-778, :1004-1008):
+// quiet at rest, underlined on hover with the 0.2em offset.
+const TEXT_VARIANT_STYLES = css({
+	borderRadius: 'md',
+	_hover: { textDecoration: 'underline', textUnderlineOffset: '0.2em' },
+});
+
+// Home related-link chip face (src/routes/index.tsx:1050-1060):
+// fixed-height tinted chip, inset focus ring.
+const CHIP_VARIANT_STYLES = css({
+	display: 'inline-flex',
+	alignItems: 'center',
+	justifyContent: 'center',
+	gap: '1',
+	minWidth: '9',
+	height: '9',
+	paddingInline: '2',
+	borderRadius: 'md',
+	fontSize: 'sm',
+	fontWeight: '600',
+	_hover: { backgroundColor: 'bg.subtle' },
+	// The chip sits in a dense scroll row, so the ring tucks inside
+	// instead of overlapping the neighbouring chips.
+	_focusVisible: { outlineOffset: '-2px' },
+});
+
+const VARIANT_STYLES: Record<ControlLinkVariant, string | undefined> = {
+	plain: undefined,
+	text: TEXT_VARIANT_STYLES,
+	chip: CHIP_VARIANT_STYLES,
+};
+
 export function ControlLink({
 	className,
 	onPointerEnter,
 	onPointerLeave,
 	pop = true,
+	variant = 'plain',
 	...props
-}: ComponentPropsWithoutRef<'a'> & { pop?: boolean }) {
+}: ComponentPropsWithoutRef<'a'> & { pop?: boolean; variant?: ControlLinkVariant }) {
 	const hover = useControlHoverMotion({ iconPopScale: 0.35 });
 	return (
 		<a
@@ -79,6 +141,10 @@ export function ControlLink({
 				// `controlPress` import consts were silently dropped
 				// (Issue #1512 fixed the same defect on the trunk).
 				controlMotionClass,
+				// Owned surface for the opted-in Home faces; `plain`
+				// contributes nothing so existing callers render
+				// byte-identical markup.
+				VARIANT_STYLES[variant],
 				className,
 			)}
 		/>

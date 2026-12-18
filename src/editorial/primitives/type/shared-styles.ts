@@ -84,13 +84,6 @@ export const rowGap3 = css.raw({
 	gap: '3',
 });
 
-export const rowCenterGap2Min = css.raw({
-	display: 'flex',
-	alignItems: 'center',
-	gap: '2',
-	minWidth: '0',
-});
-
 export const spaceSection = { base: '16', lg: '24' } as const;
 
 export const eyebrowMonoSm = css.raw({

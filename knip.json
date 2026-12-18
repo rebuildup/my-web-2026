@@ -27,7 +27,7 @@
 		"skills/system-quality/scripts/*.mts",
 		"test/fixtures/content/stale-review/src/fixture/page.tsx",
 		"src/cloudflare/workers-stub.ts",
-		"scripts/merge/pr-merge.mjs"
+		"scripts/merge/pr-land.mjs"
 	],
 	"ignoreDependencies": [
 		"cloudflare",

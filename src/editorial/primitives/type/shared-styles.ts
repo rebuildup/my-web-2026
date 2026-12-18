@@ -388,3 +388,14 @@ export const focusRingMediaFocus = css.raw({
 		borderRadius: '6px',
 	},
 });
+
+/**
+ * Card-level elevation for the DS-3 `float` expression
+ * (layout-system.md §4.4): the `controlFloat` resting shadow without
+ * the hover/active steps — a card lifts off the page ground, it does
+ * not respond as a control. The resting shadow must stay
+ * byte-identical to `controlFloatClass`'s base value.
+ */
+export const cardFloatClass = css({
+	boxShadow: '0 1px 2px rgba(11, 16, 32, 0.05), 0 12px 32px rgba(11, 16, 32, 0.14)',
+});

@@ -113,13 +113,14 @@ describe('repository workflows', () => {
 		//           cache — Issue #392, plus the e2e-build job's checkout,
 		//           setup-node, pnpm, cache, upload-artifact and the e2e
 		//           job's checkout, setup-node, pnpm, cache,
-		//           download-artifact, upload-artifact — Issue #1504)
+		//           download-artifact, upload-artifact, and both jobs' bun
+		//           setup — Issue #1504)
 		// + compat.yml (checkout, setup-node, pnpm, bun, cache, upload-artifact x2)
 		// + prod-smoke.yml (checkout, setup-node, pnpm, cache, upload-artifact)
 		// + viewport.yml (checkout, setup-node, pnpm, bun, cache, upload-artifact x2)
 		// + projects-sync.yml (checkout, setup-node, pnpm)
 		// + keyboard-sync.yml (checkout, setup-node, pnpm) — Issue #719
-		assert.equal(audit.summary.pins, 51);
+		assert.equal(audit.summary.pins, 53);
 		assert.deepEqual([...new Set(audit.pins.map((pin) => pin.repo))].sort(), [
 			'actions/cache',
 			'actions/checkout',
@@ -974,18 +975,18 @@ describe('cli', () => {
 		assert.equal(result.code, 0);
 		const parsed = JSON.parse(result.stdout);
 		assert.equal(parsed.summary.status, 'PASS');
-		// 51 = the pinned `uses:` entries across the six workflows. The
+		// 53 = the pinned `uses:` entries across the six workflows. The
 		// Storybook axe job (Issue #392) added four of them to ci.yml
 		// (checkout, setup-node, pnpm setup, cache) and reuses the same
 		// pins, so no new action entered the manifest. The keyboard
 		// layout sync (Issue #719) added three more — checkout,
 		// setup-node and pnpm setup — and reuses the same pins too.
-		// The sharded E2E jobs (Issue #1504) added eleven — e2e-build's
-		// checkout/setup-node/pnpm/cache/upload-artifact and e2e's
-		// checkout/setup-node/pnpm/cache/download-artifact/
+		// The sharded E2E jobs (Issue #1504) added thirteen — e2e-build's
+		// checkout/setup-node/pnpm/bun/cache/upload-artifact and e2e's
+		// checkout/setup-node/pnpm/bun/cache/download-artifact/
 		// upload-artifact — and download-artifact is the one new repo
 		// in the manifest.
-		assert.equal(parsed.summary.pins, 51);
+		assert.equal(parsed.summary.pins, 53);
 		// A Set serialises to `{}`, which would make the machine-readable
 		// output look like it referenced nothing.
 		assert.deepEqual(parsed.referenced, [

@@ -1266,9 +1266,9 @@
 		{
 			"path": "src/routes/tools.$slug.tsx",
 			"clauses": ["C-8"],
-			"reason": "justified: policy-violation list is a closed diagnostic vocabulary, not an open data collection",
+			"reason": "justified: policy-violation list is a closed diagnostic vocabulary, not an open data collection. Was 3 signatures; #1525 moved the back-link onto the TextLink primitive (href within the scanner's proximity window), so the third .map (allViolations) is no longer counted — the semantic justification for the remaining two is unchanged",
 			"signatures": {
-				"unbounded .map(": 3
+				"unbounded .map(": 2
 			}
 		},
 		{

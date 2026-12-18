@@ -1,4 +1,4 @@
-import { Link, createFileRoute, notFound } from '@tanstack/react-router';
+import { createFileRoute, notFound } from '@tanstack/react-router';
 import { useCallback, useRef } from 'react';
 import type { HTMLAttributeReferrerPolicy, ReactNode } from 'react';
 import { css } from '../../styled-system/css';
@@ -6,8 +6,8 @@ import { PublicNav } from '../editorial/menu';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
 import { SectionHeading } from '../editorial/primitives/blocks/SectionHeading.tsx';
+import { TextLink } from '../editorial/primitives/feedback/TextLink.tsx';
 import { Container } from '../editorial/primitives/layout/Container.tsx';
-import { linkAccent } from '../editorial/primitives/type/shared-styles.ts';
 import type {
 	AcceptedToolMessage,
 	EmbedViolation,
@@ -311,9 +311,10 @@ function ToolNotFound() {
 							color: 'text.default',
 						})}
 					>
-						<a href="/tools" className={css(linkAccent)}>
-							ツール一覧に戻る / Back to the Tool list
-						</a>
+						{/* DS-2 (Issue #1525): the affordance is TextLink's
+						    (ink + underline, hover ink step, focus ring) —
+						    this used to be a hand copy of `linkAccent`. */}
+						<TextLink href="/tools">ツール一覧に戻る / Back to the Tool list</TextLink>
 					</p>
 				</div>
 			</Container>
@@ -514,7 +515,11 @@ function BlockedPlaceholder({
 					data-testid="tools-embed-blocked"
 					className={css({
 						paddingBlock: { base: '16', lg: '32' },
-						maxWidth: '720px',
+						// No width here (DS-1, Issue #1525): the ad-hoc
+						// `maxWidth: 720px` literal this used to carry is
+						// gone — the wrapping `Container` (default variant)
+						// owns the width decision, and a page never carries
+						// its own max-width (layout-system.md §5.0).
 					})}
 				>
 					<SectionHeading
@@ -556,9 +561,11 @@ function BlockedPlaceholder({
 							color: 'text.default',
 						})}
 					>
-						<Link to="/tools" className={css(linkAccent)}>
-							ツール一覧に戻る / Back to the Tool list
-						</Link>
+						{/* DS-2 (Issue #1525): the affordance is TextLink's
+						    (ink + underline, hover ink step, focus ring) —
+						    this used to be a hand copy of `linkAccent` on a
+						    router `Link`. */}
+						<TextLink href="/tools">ツール一覧に戻る / Back to the Tool list</TextLink>
 					</p>
 				</div>
 			</Container>
@@ -593,7 +600,9 @@ function DisabledPlaceholder({ tool }: { tool: DisabledToolView }) {
 					data-tool-state="host_disabled"
 					className={css({
 						paddingBlock: { base: '16', lg: '32' },
-						maxWidth: '720px',
+						// No width here (DS-1, Issue #1525): same reasoning
+						// as the blocked placeholder — the wrapping
+						// `Container` (default variant) owns the width.
 					})}
 				>
 					<SectionHeading
@@ -609,9 +618,11 @@ function DisabledPlaceholder({ tool }: { tool: DisabledToolView }) {
 							color: 'text.default',
 						})}
 					>
-						<Link to="/tools" className={css(linkAccent)}>
-							ツール一覧に戻る / Back to the Tool list
-						</Link>
+						{/* DS-2 (Issue #1525): the affordance is TextLink's
+						    (ink + underline, hover ink step, focus ring) —
+						    this used to be a hand copy of `linkAccent` on a
+						    router `Link`. */}
+						<TextLink href="/tools">ツール一覧に戻る / Back to the Tool list</TextLink>
 					</p>
 				</div>
 			</Container>

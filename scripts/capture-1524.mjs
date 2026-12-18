@@ -21,6 +21,11 @@
  *   - the channel / link rows render (a non-empty body check — a
  *     blank frame fails the capture instead of being committed).
  *
+ * The analytics consent panel is a fixed overlay that would sit over
+ * the page in every full-page capture, so the context grants consent
+ * through the panel's own button — the way a visitor can — before the
+ * screenshot (banner-free capture context, review of PR #1543).
+ *
  * Full-page screenshots and the raw observations JSON are written to
  * the output dir (default `.tmp/1524-route-surfaces/<label>/`). The
  * script exits 1 when any assertion fails; the JSON is still written
@@ -57,42 +62,78 @@ const SCHEMES = ['light', 'dark'];
 const observations = [];
 let failures = 0;
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({
+	// A headless renderer can die mid-matrix ("Page crashed") under the
+	// container's memory shape, with no relation to the surface under
+	// test — each combination therefore gets ONE retry on a freshly
+	// built context; a combination that fails twice is a real failure.
+	args: ['--disable-dev-shm-usage'],
+});
+
+async function captureCombination(browser, viewport, colorScheme, route) {
+	const context = await browser.newContext({
+		viewport: { width: viewport.width, height: viewport.height },
+		colorScheme,
+		deviceScaleFactor: 2,
+	});
+	try {
+		const page = await context.newPage();
+		await page.goto(`${baseUrl}/${route}`, { waitUntil: 'networkidle', timeout: 60_000 });
+		// The route renders through the loader; a frame that fails to
+		// draw its body is a broken page, not an empty one.
+		await page.waitForSelector('main *', { timeout: 10_000 });
+		// Grant consent the way a visitor can (the panel's own grant
+		// button) so the proof shows the surface, not the overlay.
+		const consent = page.getByTestId('analytics-consent-grant');
+		if (await consent.isVisible().catch(() => false)) {
+			await consent.click();
+			await page
+				.waitForSelector('[data-testid="analytics-consent"]', {
+					state: 'detached',
+					timeout: 10_000,
+				})
+				.catch(() => {});
+		}
+		await page.waitForTimeout(400);
+		const m = await page.evaluate(() => ({
+			scrollWidth: document.documentElement.scrollWidth,
+			clientWidth: document.documentElement.clientWidth,
+		}));
+		const name = `${route}-${viewport.name}-${colorScheme}`;
+		await page.screenshot({ path: `${OUT_DIR}/${name}.png`, fullPage: true });
+		return {
+			route,
+			viewport: viewport.name,
+			colorScheme,
+			...m,
+			overflow: m.scrollWidth > m.clientWidth,
+		};
+	} finally {
+		await context.close();
+	}
+}
+
 for (const viewport of VIEWPORTS) {
 	for (const colorScheme of SCHEMES) {
-		const context = await browser.newContext({
-			viewport: { width: viewport.width, height: viewport.height },
-			colorScheme,
-			deviceScaleFactor: 2,
-		});
-		const page = await context.newPage();
 		for (const route of ROUTES) {
-			const name = `${route}-${viewport.name}-${colorScheme}`;
-			await page.goto(`${baseUrl}/${route}`, { waitUntil: 'networkidle' });
-			// The route renders through the loader; a frame that fails
-			// to draw its body is a broken page, not an empty one.
-			await page.waitForSelector('main *', { timeout: 10_000 });
-			await page.waitForTimeout(400);
-			const m = await page.evaluate(() => ({
-				scrollWidth: document.documentElement.scrollWidth,
-				clientWidth: document.documentElement.clientWidth,
-			}));
-			const overflow = m.scrollWidth > m.clientWidth;
-			observations.push({
-				route,
-				viewport: viewport.name,
-				colorScheme,
-				...m,
-				overflow,
-			});
-			if (overflow) failures += 1;
-			console.log(`${name} ${m.scrollWidth}/${m.clientWidth}${overflow ? ' OVERFLOW' : ' ok'}`);
-			await page.screenshot({
-				path: `${OUT_DIR}/${name}.png`,
-				fullPage: true,
-			});
+			let observation = null;
+			for (let attempt = 0; ; attempt += 1) {
+				try {
+					observation = await captureCombination(browser, viewport, colorScheme, route);
+					break;
+				} catch (error) {
+					if (attempt > 0) throw error;
+					console.log(
+						`${route}-${viewport.name}-${colorScheme} renderer failure, retrying: ${String(error.message).split('\n')[0]}`,
+					);
+				}
+			}
+			observations.push(observation);
+			if (observation.overflow) failures += 1;
+			console.log(
+				`${route}-${viewport.name}-${colorScheme} ${observation.scrollWidth}/${observation.clientWidth}${observation.overflow ? ' OVERFLOW' : ' ok'}`,
+			);
 		}
-		await context.close();
 	}
 }
 await browser.close();

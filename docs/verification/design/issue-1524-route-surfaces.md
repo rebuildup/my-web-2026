@@ -77,7 +77,13 @@ route file が境界の正本（Issue 境界: 3 route）。page composition（`s
 
 `docs/verification/design/issue-1524/` 配下に before / after を commit した
 （撮影条件: desktop 1280×900 / mobile 375×812 / mobile 390×844 × light / dark、
-`deviceScaleFactor: 2`、自己ホスト webfont 読込済み、`pnpm run dev` 実測）。
+`deviceScaleFactor: 2`、自己ホスト webfont 読込済み、`pnpm run dev` 実測。
+before = `23261ca10` を実サーブした同条件ハーネス。analytics consent panel は
+固定オーバーレイのため全ページ capture に重なる — panel 自身の同意ボタンで
+訪問者が可能な形で同意したコンテキストで撮影し、表面そのものを証跡にした
+（PR #1543 レビュー指摘への対応）。観測 JSON のスキーマは commit 済み
+`scripts/capture-1524.mjs` の出力（`route` / `viewport` / `colorScheme` /
+`scrollWidth` / `clientWidth` / `overflow`）に一致）。
 
 | ファイル群 | 内容 |
 | --- | --- |

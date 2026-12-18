@@ -1,108 +1,144 @@
 [
 	{
-		"name": "contact-desktop-light",
+		"route": "contact",
+		"viewport": "desktop",
+		"colorScheme": "light",
 		"scrollWidth": 1280,
 		"clientWidth": 1280,
 		"overflow": false
 	},
 	{
-		"name": "commission-desktop-light",
+		"route": "commission",
+		"viewport": "desktop",
+		"colorScheme": "light",
 		"scrollWidth": 1280,
 		"clientWidth": 1280,
 		"overflow": false
 	},
 	{
-		"name": "links-desktop-light",
+		"route": "links",
+		"viewport": "desktop",
+		"colorScheme": "light",
 		"scrollWidth": 1280,
 		"clientWidth": 1280,
 		"overflow": false
 	},
 	{
-		"name": "contact-desktop-dark",
+		"route": "contact",
+		"viewport": "desktop",
+		"colorScheme": "dark",
 		"scrollWidth": 1280,
 		"clientWidth": 1280,
 		"overflow": false
 	},
 	{
-		"name": "commission-desktop-dark",
+		"route": "commission",
+		"viewport": "desktop",
+		"colorScheme": "dark",
 		"scrollWidth": 1280,
 		"clientWidth": 1280,
 		"overflow": false
 	},
 	{
-		"name": "links-desktop-dark",
+		"route": "links",
+		"viewport": "desktop",
+		"colorScheme": "dark",
 		"scrollWidth": 1280,
 		"clientWidth": 1280,
 		"overflow": false
 	},
 	{
-		"name": "contact-mobile-375-light",
+		"route": "contact",
+		"viewport": "mobile-375",
+		"colorScheme": "light",
 		"scrollWidth": 375,
 		"clientWidth": 375,
 		"overflow": false
 	},
 	{
-		"name": "commission-mobile-375-light",
+		"route": "commission",
+		"viewport": "mobile-375",
+		"colorScheme": "light",
 		"scrollWidth": 375,
 		"clientWidth": 375,
 		"overflow": false
 	},
 	{
-		"name": "links-mobile-375-light",
+		"route": "links",
+		"viewport": "mobile-375",
+		"colorScheme": "light",
 		"scrollWidth": 375,
 		"clientWidth": 375,
 		"overflow": false
 	},
 	{
-		"name": "contact-mobile-375-dark",
+		"route": "contact",
+		"viewport": "mobile-375",
+		"colorScheme": "dark",
 		"scrollWidth": 375,
 		"clientWidth": 375,
 		"overflow": false
 	},
 	{
-		"name": "commission-mobile-375-dark",
+		"route": "commission",
+		"viewport": "mobile-375",
+		"colorScheme": "dark",
 		"scrollWidth": 375,
 		"clientWidth": 375,
 		"overflow": false
 	},
 	{
-		"name": "links-mobile-375-dark",
+		"route": "links",
+		"viewport": "mobile-375",
+		"colorScheme": "dark",
 		"scrollWidth": 375,
 		"clientWidth": 375,
 		"overflow": false
 	},
 	{
-		"name": "contact-mobile-390-light",
+		"route": "contact",
+		"viewport": "mobile-390",
+		"colorScheme": "light",
 		"scrollWidth": 390,
 		"clientWidth": 390,
 		"overflow": false
 	},
 	{
-		"name": "commission-mobile-390-light",
+		"route": "commission",
+		"viewport": "mobile-390",
+		"colorScheme": "light",
 		"scrollWidth": 390,
 		"clientWidth": 390,
 		"overflow": false
 	},
 	{
-		"name": "links-mobile-390-light",
+		"route": "links",
+		"viewport": "mobile-390",
+		"colorScheme": "light",
 		"scrollWidth": 390,
 		"clientWidth": 390,
 		"overflow": false
 	},
 	{
-		"name": "contact-mobile-390-dark",
+		"route": "contact",
+		"viewport": "mobile-390",
+		"colorScheme": "dark",
 		"scrollWidth": 390,
 		"clientWidth": 390,
 		"overflow": false
 	},
 	{
-		"name": "commission-mobile-390-dark",
+		"route": "commission",
+		"viewport": "mobile-390",
+		"colorScheme": "dark",
 		"scrollWidth": 390,
 		"clientWidth": 390,
 		"overflow": false
 	},
 	{
-		"name": "links-mobile-390-dark",
+		"route": "links",
+		"viewport": "mobile-390",
+		"colorScheme": "dark",
 		"scrollWidth": 390,
 		"clientWidth": 390,
 		"overflow": false

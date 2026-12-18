@@ -74,9 +74,11 @@ name: CI
 #       producing legs through `push_obligations`.
 #
 #   e2e               = pull_request whose BASE is `main` (the
-#                        release PR) or that carries the `ui-change`
-#                        label | workflow_dispatch on a branch that is
-#                        NOT `release-*`
+#                        release PR) | workflow_dispatch on a branch
+#                        that is NOT `release-*` — inside `validate`;
+#                        a ticket PR carrying the `ui-change` label
+#                        runs the SAME suite in the dedicated
+#                        `e2e-build` / `e2e` shard jobs below instead
 #     → Playwright install + `pnpm run e2e`. Issue #937 removes the
 #       `release-*` push trigger: every ticket merge used to re-run
 #       the browser suite; the suite now runs once per candidate
@@ -85,6 +87,14 @@ name: CI
 #       merge commit's tree is the merge ref the release PR just
 #       exercised, so re-running the suite there is a duplicate that
 #       only delays tag publication.
+#       Issue #1504 moves the `ui-change` ticket-PR leg out of the
+#       serial `validate` job: the ~200-test suite ran workers=1 for
+#       11-12 minutes on the critical path. `e2e-build` produces the
+#       production Build Output ONCE per merge ref and the four
+#       `e2e` matrix shards run `playwright test --shard=N/4` against
+#       it — the same inputs are built once, not once per shard, and
+#       the shards run in parallel with `validate` instead of after
+#       `validate:fast`.
 #
 # WHY THE SPLIT (measured 2026-11-04, release-0-8-1; methodology and
 # tables: docs/verification/quality/ci-execution-cost-2026-11-04.md):
@@ -511,20 +521,16 @@ jobs:
       # suite for the same reason; a non-release dispatch keeps it.
       #
       # A ticket PR (`validate:fast` leg) into a `release-*` branch
-      # produces no build artifact, but the `ui-change` label still
-      # opts it into Playwright E2E and the webServer previews the
-      # production build output (`.cloudflare/output/v0/config.json`).
-      # Build it here — the same artifact the main-PR leg gets from
-      # `validate:integration` — without the attestation manifest,
-      # which stays excluded for ticket PRs (see the upload step).
-      - name: Build production artifact (ui-change release-PR leg)
-        if: github.event_name == 'pull_request' && github.base_ref != 'main' && contains(github.event.pull_request.labels.*.name, 'ui-change')
-        run: pnpm run build:production
+      # produces no build artifact here. The `ui-change` label still
+      # opts it into Playwright E2E, but Issue #1504 runs that suite in
+      # the dedicated `e2e-build` / `e2e` shard jobs below — building
+      # it a second time inside this job would duplicate the same
+      # merge-ref tree the shard job already builds once.
       - name: Install Playwright Chromium
-        if: (github.event_name == 'pull_request' && (github.base_ref == 'main' || contains(github.event.pull_request.labels.*.name, 'ui-change'))) || (github.event_name == 'workflow_dispatch' && !startsWith(github.ref, 'refs/heads/release-'))
+        if: (github.event_name == 'pull_request' && github.base_ref == 'main') || (github.event_name == 'workflow_dispatch' && !startsWith(github.ref, 'refs/heads/release-'))
         run: pnpm exec playwright install --with-deps chromium
       - name: Playwright E2E
-        if: (github.event_name == 'pull_request' && (github.base_ref == 'main' || contains(github.event.pull_request.labels.*.name, 'ui-change'))) || (github.event_name == 'workflow_dispatch' && !startsWith(github.ref, 'refs/heads/release-'))
+        if: (github.event_name == 'pull_request' && github.base_ref == 'main') || (github.event_name == 'workflow_dispatch' && !startsWith(github.ref, 'refs/heads/release-'))
         run: pnpm run e2e
       - name: Upload Playwright report
         if: always()
@@ -585,6 +591,118 @@ jobs:
           include-hidden-files: true
           retention-days: 90
           if-no-files-found: error
+
+  # Issue #1504 — the `ui-change` ticket-PR E2E leg, sharded.
+  #
+  # Until this change the suite ran inside `validate` AFTER
+  # `validate:fast`, serially (`workers: 1` on the local D1 preview —
+  # see playwright.config.ts): ~200 tests, 11-12 minutes appended to
+  # every UI ticket PR's critical path. The suite now runs here as a
+  # matrix of four shards, each `playwright test --shard=N/4`.
+  #
+  # `e2e-build` produces the production Build Output ONCE for the
+  # merge ref and hands it to the shards as a workflow artifact
+  # (`e2e-build-<sha>`). Building per shard would run the same
+  # `build:production` four times on an identical tree — the same
+  # duplicate-input waste this issue removes elsewhere. An artifact,
+  # not the Actions cache, carries the bytes: the upload is gated on
+  # `success()`, so a failed build can never leave a partial tree for
+  # the shards to pick up, and `if-no-files-found: error` makes a path
+  # drift a red run instead of an empty hand-off.
+  #
+  # Both jobs run only for a pull_request whose base is NOT `main`
+  # and that carries the `ui-change` label — the same opt-in set the
+  # old in-`validate` leg used. The release PR (base `main`) and the
+  # non-release `workflow_dispatch` escape hatch keep the unsharded
+  # `pnpm run e2e` step inside `validate`, where
+  # `pnpm run e2e` stays visible to the `ci` surface contract
+  # (scripts/check-release/gate-coverage.mjs reads
+  # `jobs.validate.steps[*].run`).
+  e2e-build:
+    name: e2e build
+    if: github.event_name == 'pull_request' && github.base_ref != 'main' && contains(github.event.pull_request.labels.*.name, 'ui-change')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: { submodules: recursive }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22.18 }
+      # corepack is forbidden in this repository (see ADR-0003).
+      # pnpm/action-setup@v4 downloads the pnpm 12.3.4 standalone binary
+      # directly from pnpm's release CDN; it does not use corepack.
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+        with: { version: 12.3.4 }
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.local/share/pnpm/store
+          key: pnpm-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: pnpm-${{ runner.os }}-
+      - run: pnpm install --frozen-lockfile
+      - name: Build production artifact (shared by the e2e shards)
+        run: pnpm run build:production
+      - name: Upload the production Build Output for the e2e shards
+        # `vite preview` serves both trees: the Cloudflare worker
+        # output (`.cloudflare/output/v0`, including the
+        # `worker.config.json` the bootstrap's preview reads) and the
+        # client build under `dist/` (Tool bundles live in
+        # `dist/client/tools/`). Hidden paths must be uploaded — the
+        # `.cloudflare` directory is dot-prefixed, the same trap
+        # Issue #906 hit for the attested bytes.
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: e2e-build-${{ github.sha }}
+          path: |
+            dist/
+            .cloudflare/output/
+          include-hidden-files: true
+          retention-days: 1
+          if-no-files-found: error
+
+  e2e:
+    name: e2e (${{ matrix.shard }}/4)
+    needs: e2e-build
+    if: github.event_name == 'pull_request' && github.base_ref != 'main' && contains(github.event.pull_request.labels.*.name, 'ui-change')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      # A red shard must not cancel its siblings: the report has to
+      # show every shard's verdict, not just the first failure.
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: { submodules: recursive }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22.18 }
+      # corepack is forbidden in this repository (see ADR-0003).
+      # pnpm/action-setup@v4 downloads the pnpm 12.3.4 standalone binary
+      # directly from pnpm's release CDN; it does not use corepack.
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+        with: { version: 12.3.4 }
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.local/share/pnpm/store
+          key: pnpm-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: pnpm-${{ runner.os }}-
+      - run: pnpm install --frozen-lockfile
+      - name: Download the production Build Output (e2e-build)
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: e2e-build-${{ github.sha }}
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Playwright E2E (shard ${{ matrix.shard }}/4)
+        run: pnpm exec playwright test --shard=${{ matrix.shard }}/4
+      - name: Upload Playwright report (shard ${{ matrix.shard }})
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: playwright-report-${{ github.sha }}-shard-${{ matrix.shard }}
+          path: playwright-report/
+          retention-days: 7
 
   # Issue #392 — the Storybook axe audit as its own job.
   #

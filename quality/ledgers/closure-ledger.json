@@ -5037,6 +5037,21 @@
 			"ownerReference": null,
 			"action": "kept-closed",
 			"note": "PR #1546 を merge（ad9f58b3d、head f5aede57b）。手組み box を DS-3 §4.4 判定で解消、ScrollRegion 契約と ADR-0029 motion parity を独立レビュワーが実測確認、allowlist 3 エントリ縮小。capture-ds1526.mjs 12 組み合わせ全 assert pass。CI head f5aede57b 全 pass。"
+		},
+		{
+			"issue": 1293,
+			"title": "サイト全体デザインコンセプト再構築: IA / grid / 色面 / 書体 / 階層 / モーション / ページ間関係",
+			"closedAt": "2026-12-18",
+			"window": "tracked",
+			"state": "implemented-and-verified",
+			"closure": "supported",
+			"evidence": ["#1484", "#1517", "#1518", "#1519", "#1520", "#1521", "#1522", "#1523", "#1524", "#1525", "#1526", "docs/verification/design/issue-1293-final-check.md", "scripts/capture/site/final-crawl.mjs"],
+			"decision": null,
+			"recordedBy": "agent",
+			"ownerConfirmation": "unconfirmed",
+			"ownerReference": null,
+			"action": "kept-closed",
+			"note": "owner の統括指示（2026-12-18 セッション goal）に基づき、子 Issue 10 件（#1517-#1526 + #1484 実装 PR #1485）がすべて独立レビュー + CI pass で release-0-25-0 へ着地したことをもって完了と定義。最終全ページ検証（106 URL × 424 probe、契約 gate 全 pass）は docs/verification/design/issue-1293-final-check.md。既知残差: portfolio 詳細 12 URL の mobile overflow（#1130/#1109 由来の既存課題、本統一の regression なし）。epic の広義のコンセプト探索（IA/キュレーション/#1266 比較残スレッド）は各固有 Issue で継続。"
 		}
 	]
 }

@@ -119,7 +119,7 @@ for (const combo of COMBOS) {
 			if (probe.fatalMarker) problems.push(`fatal marker: ${probe.fatalMarker}`);
 			record.ok = problems.length === 0;
 			record.problems = problems;
-		} catch (error) {
+		} catch {
 			// One retry on a transient navigation/probe error before the
 			// record is judged.
 			await page.close().catch(() => {});

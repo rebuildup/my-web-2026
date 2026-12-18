@@ -4868,6 +4868,51 @@
 			"ownerReference": null,
 			"action": "kept-closed",
 			"note": "PR #1528 を release-0-25-0 へ merge（33c8077bf）。sizes.measure/sizes.page/spacing.8 を単一正本へ昇格し Container variant (default/wide) で消費。未使用 token なし、実測幅を Playwright/Chromium で記録。独立レビュワーが APPROVE（blocking なし）。CI head bc979e94b で validate / storybook axe pass。"
+		},
+		{
+			"issue": 1518,
+			"title": "feat(editorial): ControlLink 昇格とボタン・リンク体系の契約統一（DS-2）",
+			"closedAt": "2026-12-18",
+			"window": "tracked",
+			"state": "implemented-and-verified",
+			"closure": "supported",
+			"evidence": ["#1538","scripts/capture-ds2.mjs","https://github.com/rebuildup/my-web-2026/pull/1538#issuecomment-7832176455"],
+			"decision": null,
+			"recordedBy": "agent",
+			"ownerConfirmation": "unconfirmed",
+			"ownerReference": null,
+			"action": "kept-closed",
+			"note": "PR #1538 を release-0-25-0 へ merge（d023e6399）。trunk 着地済み #1485 の ControlLink/Button/TextLink/ToggleChip 役割境界を機械検証（capture-ds2.mjs: 両モーションモードで全状態クラスの計算値実測・motion parity）。レビュー指摘 3 件（偽の保証ヘッダ含む）修正済み、CI head ef7824af5 で validate ×2 pass。"
+		},
+		{
+			"issue": 1520,
+			"title": "feat(editorial): 共通クローム（PublicNav / PageHero / 共通フッター）を新デザイン体系へ統一する（DS-4）",
+			"closedAt": "2026-12-18",
+			"window": "tracked",
+			"state": "implemented-and-verified",
+			"closure": "supported",
+			"evidence": ["#1539","docs/verification/design/issue-1520-ds4-public-chrome.md","docs/verification/design/issue-1520/","https://github.com/rebuildup/my-web-2026/pull/1539#issuecomment-7833678887"],
+			"decision": null,
+			"recordedBy": "agent",
+			"ownerConfirmation": "unconfirmed",
+			"ownerReference": null,
+			"action": "kept-closed",
+			"note": "PR #1539 を release-0-25-0 へ merge（0d8bb7835）。PublicNav を Container variant=wide + TextLink/Button secondary へ統一、モバイルパネル lg ガター欠落バグ修正。28 測定 × before/after の実測（scrollWidth==clientWidth、focus ring、hover、Escape フォーカス返還）を capture-ds4.mjs が自動 assert。非ブロッキング指摘 2 件（測定数記載・節構造）修正済み。CI head 30566a56c で全チェック pass。"
+		},
+		{
+			"issue": 1484,
+			"title": "feat(editorial): 本人編集のHomeからデザイントークンと視覚言語を正式体系へ還元する",
+			"closedAt": "2026-12-18",
+			"window": "tracked",
+			"state": "implemented-and-verified",
+			"closure": "supported",
+			"evidence": ["#1485","docs/verification/design/issue-1484/","https://github.com/rebuildup/my-web-2026/pull/1485#issuecomment-7830913810","#1527","#1528","#1538","#1539"],
+			"decision": null,
+			"recordedBy": "agent",
+			"ownerConfirmation": "unconfirmed",
+			"ownerReference": null,
+			"action": "kept-closed",
+			"note": "収束条件 1〜4 は PR #1485（merge 00ca8beb1）で充足し独立レビュワーが検証（実ビルド CSS 再現・証跡 docs/verification/design/issue-1484/）。子 Issue #1517/#1518/#1519/#1520（DS-1〜DS-4）がすべて独立レビュー + CI pass で release-0-25-0 へ着地し DAG 1段目完了。#1293 への引き渡し正本は着地済みの layout-system.md / quality/ui/contract.json / editorial tokens。"
 		}
 	]
 }

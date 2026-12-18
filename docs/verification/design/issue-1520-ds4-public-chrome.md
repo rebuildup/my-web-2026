@@ -119,10 +119,11 @@ before/after の全組み合わせで以下を自動検証し、**全件 PASS（
 ### 4.1 横オーバーフロー（scrollWidth ≤ clientWidth）
 
 測定対象: `html`（ドキュメント全体）/ nav bar / 開いたモバイルパネル /
-PageHero セクション / footer。全 30 測定（6 組み合わせ × 5 領域）×
-before/after とも `scrollWidth == clientWidth`（例: desktop 1440/1440、
-mobile-375 375/375、mobile-390 390/390）。折り返し崩れ（2 行化・はみ出し）も
-スクリーンショット目視で無し。
+PageHero セクション / footer。計 **28 測定**（desktop の 2 組み合わせは
+モバイルパネルが存在しないため 4 領域、mobile の 4 組み合わせは 5 領域 —
+2×4 + 4×5 = 28）× before/after とも `scrollWidth == clientWidth`
+（例: desktop 1440/1440、mobile-375 375/375、mobile-390 390/390）。
+折り返し崩れ（2 行化・はみ出し）もスクリーンショット目視で無し。
 
 ### 4.2 キーボードフォーカス
 
@@ -163,10 +164,11 @@ mobile = 本文リンク）について:
 | `tsc --noEmit` | OK |
 | `pnpm exec biome check`（本 ticket の変更ファイル） | OK（`scripts/capture-a11y-reduced/motion.test.mjs` / `scripts/check-cf/secrets.mjs` の既存エラーは trunk 起因で本 ticket とは無関係） |
 | `pnpm exec vitest run`（全体） | 256 files / 3988 passed + 1 expected fail + 1 skipped |
-| `node --test scripts/capture-a11y-focus/visible.test.mjs` | 23 passed（focus ring の読み出し元を TextLink へ更新 — §7） |
+| `vitest run src/editorial/menu/PublicNav.test.ts` | 10 passed |
+| `node --test scripts/capture-a11y-focus/visible.test.mjs` | 23 passed（focus ring の読み出し元を TextLink へ更新 — §6） |
 | `pnpm run docs:contamination:check` | clean — 3196 file(s) scanned |
 
-## 7. 既存ツールの追従修正（PublicNav のリファクタに伴う）
+## 6. 既存ツールの追従修正（PublicNav のリファクタに伴う）
 
 - `scripts/capture-a11y-focus/`（Issue #395 の focus gate）は
   `PublicNav.tsx` から複合 `outline: 2px solid …` を読み取っていたが、
@@ -179,9 +181,8 @@ mobile = 本文リンク）について:
     切れたら capture が fail する。
 - `knip.json` に `scripts/capture-ds4.mjs` を entry 追加
   （`capture-ds2.mjs` と同じ位置づけ）。
-| `vitest run src/editorial/menu/PublicNav.test.ts` | 10 passed |
 
-## 6. 再現手順
+## 7. 再現手順
 
 ```bash
 pnpm install

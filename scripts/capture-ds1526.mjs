@@ -268,8 +268,7 @@ const evaluate = (runs) => {
 			}
 			// The rendered column: the variant's measure on desktop, the
 			// viewport width on mobile (gutter ramp included).
-			const expectedMeasure =
-				EXPECTED_VARIANT[run.route] === 'wide' ? 1024 : 800;
+			const expectedMeasure = EXPECTED_VARIANT[run.route] === 'wide' ? 1024 : 800;
 			const expected =
 				run.viewport === 'desktop' ? expectedMeasure : run.viewport === 'mobile-375' ? 375 : 390;
 			if (label === 'after' && container.offsetWidth !== expected) {

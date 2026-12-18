@@ -618,17 +618,17 @@
 		{
 			"path": "src/keyboard/components/KeyboardDiagram.tsx",
 			"clauses": ["C-1", "C-3"],
-			"reason": "justified: diagram canvas surface and key caps are illustration chrome, not PageSection bands",
+			"reason": "justified: diagram canvas / key caps are illustration chrome and the inline code chip is token chrome, not PageSection bands (Issue #1526 removed the KeyDetail hand-assembled box in favour of Panel)",
 			"signatures": {
 				"backgroundColor: bg.canvas": 1,
 				"paddingBlock on surface object": 1,
-				"surface + block padding/min-height outside PageSection": 3
+				"surface + block padding/min-height outside PageSection": 2
 			}
 		},
 		{
 			"path": "src/keyboard/components/KeyboardPage.tsx",
 			"clauses": ["C-1", "C-3"],
-			"reason": "justified: diagram grid uses asymmetric minmax(0,1fr)+fixed-rail tracks, not a Grid preset",
+			"reason": "justified: the platform / layer tab controls keep a bg.canvas chrome (semantic role=\"tab\" non-controls, DS-2 C-6); Issue #1526 unenclosed the status strip, flow blocks and callouts per DS-3 §4.4",
 			"signatures": {
 				"backgroundColor: bg.canvas": 2,
 				"paddingBlock on surface object": 2,
@@ -684,11 +684,10 @@
 		{
 			"path": "src/projects/DotfilesIntroductionPage.tsx",
 			"clauses": ["C-1", "C-3"],
-			"reason": "justified: provenance <dl> uses asymmetric 3fr/9fr label/value tracks, not a Grid preset",
+			"reason": "justified: the inline code chip inside the README excerpt listing is token chrome, not a section band (Issue #1526 moved the freshness record into PageSection tone=\"sunken\" and dropped the raw <section> + hand-assembled box)",
 			"signatures": {
-				"paddingBlock on surface object": 2,
-				"raw <section> element": 1,
-				"surface + block padding/min-height outside PageSection": 2
+				"paddingBlock on surface object": 1,
+				"surface + block padding/min-height outside PageSection": 1
 			}
 		},
 		{
@@ -883,7 +882,7 @@
 		{
 			"path": "src/keyboard/components/KeyboardDiagram.tsx",
 			"clauses": ["C-6"],
-			"reason": "justified: diagram canvas surface and key caps are illustration chrome, not PageSection bands",
+			"reason": "justified: diagram key caps are illustration chrome (a spatial keyboard drawing, not page controls); Issue #1526 keeps the no-motion contract on the caps",
 			"signatures": {
 				"<button> backgroundColor": 1,
 				"<button> borderColor": 1,
@@ -896,7 +895,7 @@
 		{
 			"path": "src/keyboard/components/KeyboardPage.tsx",
 			"clauses": ["C-6"],
-			"reason": "justified: diagram grid uses asymmetric minmax(0,1fr)+fixed-rail tracks, not a Grid preset",
+			"reason": "justified: semantic role=\"tab\" controls are C-6's named intentional non-control; chrome uses DS tokens and the shared controlMotionClass interaction step (Issue #1526)",
 			"signatures": {
 				"<button> backgroundColor": 2,
 				"<button> borderColor": 2,

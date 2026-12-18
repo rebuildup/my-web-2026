@@ -7,27 +7,32 @@ name: CI
 # (Issue #897). Nothing moved to another job and nothing moved to
 # another workflow file, because `scripts/check-release/gate-coverage.mjs` and
 # `scripts/check-asvs/coverage.mjs` read `jobs.validate.steps[*].run` from
-# THIS file. (The separate `storybook axe` job is untouched: it runs
-# unconditionally by its own documented decision.)
+# THIS file. (The separate `storybook axe` job is conditioned to the
+# same candidate set as the other heavy browser suites — Issue #1531.)
 #
 # Named condition sets. GitHub's expression language has no
 # variables and this file uses no anchors, so each set is written out
 # in full at every use; the set name is the comment above the step.
 #
 #   release_validation = pull_request whose BASE is `main` (the
-#                        release PR — the candidate gate)
-#                      | workflow_dispatch
-#                      | push to `main`
+#                        release PR — THE candidate gate)
+#                      | workflow_dispatch on a branch that is NOT
+#                        `release-*` (the ticket-branch escape hatch)
 #     → `pnpm run validate:integration` plus the CI-only steps
 #       (dependency advisory audit, issue-closure audit, SBOM).
 #       A `release-*` PUSH deliberately does NOT run this set
 #       (Issue #937): the release branch is an integration line, and
 #       re-running the full suite on every ticket merge is the
-#       repeated heavy verification that policy removes. The
-#       comprehensive check happens ONCE per candidate SHA — freeze
-#       the candidate, then `workflow_dispatch` this workflow on the
-#       release branch, which produces the identical step set (and
-#       the identical attested bytes) for that SHA.
+#       repeated heavy verification that policy removes.
+#       Issue #1531 pins ONE full validation per candidate tree: the
+#       release PR run is the only `validate:integration` a release
+#       candidate gets. A `workflow_dispatch` on the release branch
+#       (the freeze) no longer repeats the suite — it runs the
+#       attested-bytes obligations only (see `push_obligations`) —
+#       and a push to `main` no longer re-runs it: the merge commit's
+#       tree is byte-identical to the merge ref the release PR just
+#       validated, so the push-main leg is the fast gate plus the
+#       dedicated build pair (Phase B attested bytes).
 #
 #   ticket_pr          = pull_request whose BASE is not `main`
 #                        (every ticket PR into `release-*` or a
@@ -36,20 +41,25 @@ name: CI
 #       typecheck, contract and local test chain — plus the same
 #       CI-only advisory steps. No production build, no Storybook,
 #       no dry-run: a ticket PR is verified by the merge-ref fast
-#       gate; heavy verification is deferred to the frozen candidate.
+#       gate; heavy verification is deferred to the release PR.
 #
-#   push_obligations = push to a numeric ticket branch
-#                      | workflow_dispatch
-#     → what a run owes through a push or a dispatch: cf-typegen
-#       check, a production Build Output, the attestation manifest
-#       and the byte upload. On a numeric ticket push the first two
-#       are delivered by the dedicated steps below (release_validation
-#       does not run there); on workflow_dispatch the identical
-#       obligations arrive through `validate:integration` (its last
-#       component generates the manifest) plus the cf-typegen and
-#       upload steps, so the dedicated pair is conditioned on
-#       `push_obligations && !(release_validation)` and never repeats a
-#       build that already happened in the same run.
+#   push_obligations = push to `main` or a numeric ticket branch
+#                      | workflow_dispatch on `release-*` (the freeze)
+#     → what a run owes when it must produce a production Build
+#       Output WITHOUT the full `validate:integration` leg: the
+#       dedicated `build:production` + `artifact:attestation:check`
+#       pair below, the cf-typegen check and the uploads. Three legs
+#       need it (Issue #1531):
+#         - a numeric ticket push (unchanged): release_validation
+#           does not run there;
+#         - a push to `main` (new): the merge commit's Phase B
+#           attested pair (docs/release.md §9.1) must still exist,
+#           but the full suite must not re-run on the tree the
+#           release PR just validated;
+#         - the freeze dispatch on `release-*` (new): the Phase A
+#           candidate pair must name the candidate SHA itself, which
+#           only a run on that ref can produce — the bytes leg is the
+#           whole job of that dispatch now.
 #
 #   attested_bytes   = push (any branch EXCEPT `release-*`) |
 #                      workflow_dispatch
@@ -59,16 +69,22 @@ name: CI
 #       longer builds, so it no longer produces attested bytes — the
 #       freeze dispatch on the candidate SHA is the run that leaves
 #       the pair the release procedure consumes (docs/release.md
-#       step 9 reads the freeze run, not "the push run").
+#       step 9 reads the freeze run, not "the push run"). Issue #1531
+#       keeps the event set and adds the freeze dispatch to the
+#       producing legs through `push_obligations`.
 #
 #   e2e               = pull_request whose BASE is `main` (the
 #                        release PR) or that carries the `ui-change`
-#                        label | push to `main` | workflow_dispatch
+#                        label | workflow_dispatch on a branch that is
+#                        NOT `release-*`
 #     → Playwright install + `pnpm run e2e`. Issue #937 removes the
 #       `release-*` push trigger: every ticket merge used to re-run
 #       the browser suite; the suite now runs once per candidate
-#       (release PR / freeze dispatch) or on demand for a labelled
-#       UI ticket.
+#       (the release PR) or on demand for a labelled UI ticket.
+#       Issue #1531 also removes the push-to-`main` trigger: the
+#       merge commit's tree is the merge ref the release PR just
+#       exercised, so re-running the suite there is a duplicate that
+#       only delays tag publication.
 #
 # WHY THE SPLIT (measured 2026-11-04, release-0-8-1; methodology and
 # tables: docs/verification/quality/ci-execution-cost-2026-11-04.md):
@@ -264,11 +280,15 @@ jobs:
       # validation — the pull_request run on the tree that lands — and
       # docs/development.md only ever promised "every PR and every push
       # to `main` / `release-*`".
-      # release_validation (Issue #937): the release PR (base `main`),
-      # workflow_dispatch (the candidate freeze), and push to `main`.
-      # A `release-*` push and a ticket PR do NOT run the heavy suite —
-      # see the ticket_pr step below and the header comment.
-      - if: (github.event_name == 'pull_request' && github.base_ref == 'main') || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+      # release_validation (Issue #937, narrowed by #1531): the release
+      # PR (base `main`) is the ONE full candidate run, and
+      # `workflow_dispatch` on a non-release branch keeps the
+      # ticket-branch escape hatch. A `release-*` dispatch runs the
+      # attested-bytes leg instead (see the dedicated pair below), a
+      # `release-*` push and a ticket PR run the fast gate, and a push
+      # to `main` runs the fast gate plus that pair — the full suite
+      # never re-runs on a tree a release PR just validated.
+      - if: (github.event_name == 'pull_request' && github.base_ref == 'main') || (github.event_name == 'workflow_dispatch' && !startsWith(github.ref, 'refs/heads/release-'))
         run: pnpm run validate:integration
       # ticket_pr (Issue #937): every pull_request whose base is not
       # `main` — ticket PRs into `release-*` and stacked numeric
@@ -278,8 +298,17 @@ jobs:
       # release_push_fast (Issue #937): a push to `release-*` is an
       # integration event, not a new candidate — it re-runs only the
       # fast gate so a broken merge is caught cheaply. The frozen
-      # candidate is verified once by workflow_dispatch.
+      # candidate's full validation is the release PR run (Issue #1531).
       - if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/release-')
+        run: pnpm run validate:fast
+      # push_main_fast (Issue #1531): a push to `main` re-runs only the
+      # fast gate. The merge commit's tree is the merge ref the release
+      # PR validated seconds earlier; re-running
+      # `validate:integration` / E2E / compat / viewport there was the
+      # 10-minute tail that blocked tag publication after the merge.
+      # The Phase B attested pair is produced by the dedicated build
+      # leg below.
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: pnpm run validate:fast
       # Dependency advisory gate (Issue #470). It reads the committed
       # lockfile through `pnpm audit --json` and evaluates the result
@@ -374,10 +403,11 @@ jobs:
           name: sbom-${{ github.sha }}
           path: release-assets/supply-chain/*/sbom.cdx.json
           retention-days: 90
-      # Issue #897 — push_obligations && !(full_validation): the numeric
-      # ticket-branch push leg. `validate:integration` does NOT run on
-      # that leg, so the two artefacts every full leg gets from the
-      # gate's last component are produced here instead:
+      # Issue #897 — push_obligations: the legs that must produce a
+      # production Build Output without the full `validate:integration`
+      # gate. `validate:integration` does NOT run on these legs, so the
+      # two artefacts every full leg gets from the gate's last component
+      # are produced here instead:
       #
       #   - `build:production` (vite build + `cf build` + Build Output
       #     verification) writes `.cloudflare/output/v0/`, the directory
@@ -391,27 +421,40 @@ jobs:
       #     command is the last component of
       #     `quality/profile.yaml#gates.integration.components`.
       #
-      # On workflow_dispatch this pair is deliberately skipped: both
-      # named sets hold there and `validate:integration` has already
-      # built the artifact and generated the manifest, so running them
-      # again would be a second `build:production` inside one run. The
-      # obligation is still met — by the gate itself.
-      - name: Build production artifact (ticket-push leg)
-        if: github.event_name == 'push' && github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/release-')
+      # Three legs run the pair (Issue #1531):
+      #   - a numeric ticket-branch push (unchanged): the same change
+      #     gets exactly one full validation — the pull_request run on
+      #     the tree that lands — but Issue #816's "leave the bytes for
+      #     the pushed commit" obligation still applies;
+      #   - a push to `main` (new): the merge commit's Phase B pair
+      #     (docs/release.md §9.1) must exist, and the full suite must
+      #     not re-run on the tree the release PR just validated;
+      #   - the freeze `workflow_dispatch` on `release-*` (new): the
+      #     Phase A pair must name the candidate SHA itself, and the
+      #     release PR already ran the full suite on the same tree.
+      #
+      # On a non-release `workflow_dispatch` this pair is deliberately
+      # skipped: both named sets hold there and `validate:integration`
+      # has already built the artifact and generated the manifest, so
+      # running them again would be a second `build:production` inside
+      # one run. The obligation is still met — by the gate itself.
+      - name: Build production artifact (dedicated build leg)
+        if: (github.event_name == 'push' && !startsWith(github.ref, 'refs/heads/release-')) || (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/release-'))
         run: pnpm run build:production
-      - name: Generate artifact attestation manifest (ticket-push leg)
-        if: github.event_name == 'push' && github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/release-')
+      - name: Generate artifact attestation manifest (dedicated build leg)
+        if: (github.event_name == 'push' && !startsWith(github.ref, 'refs/heads/release-')) || (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/release-'))
         run: pnpm run artifact:attestation:check
       # Issue #476 — the deployment artifact attestation manifest. It is
       # produced by `artifact:attestation:check` at the end of
       # `validate:integration` on every full-validation leg (PR, main /
       # release-* push, dispatch) and by the generation step directly
-      # above on a numeric ticket push, so every leg of this job
-      # publishes the manifest for its own `github.sha`. It describes
-      # the exact production-mode Build Output CI built at this SHA:
-      # artifact sha-256, source commit, package version, declared
-      # dependency ranges and lockfile digest. It is an integrity
-      # record, not a signature (`unsigned`), and carries no
+      # above on every dedicated-build leg (numeric ticket push, push
+      # to `main`, the freeze dispatch on `release-*`), so every leg of
+      # this job publishes the manifest for its own `github.sha`. It
+      # describes the exact production-mode Build Output CI built at
+      # this SHA: artifact sha-256, source commit, package version,
+      # declared dependency ranges and lockfile digest. It is an
+      # integrity record, not a signature (`unsigned`), and carries no
       # credential. See docs/security/supply-chain/artifact-attestation.md.
       #
       # Which pair is RELEASE evidence does not change: docs/release.md
@@ -420,12 +463,14 @@ jobs:
       # the release tag names (phase B, §9.1); a ticket-push pair is
       # not release evidence, yet Issue #816's "leave the bytes for the
       # pushed commit" obligation still applies to it — that is one of
-      # the two obligations this job's ticket-push leg exists for.
+      # the two obligations this job's dedicated-build legs exist for.
       - name: Upload artifact attestation manifest
-        # Issue #937 — the manifest exists only where a build ran:
-        # the release PR / dispatch / main-push leg (validate:integration)
-        # and the numeric ticket-push leg. A ticket PR (validate:fast)
-        # and a `release-*` push produce none, so they skip the upload.
+        # Issue #937 / #1531 — the manifest exists only where a build
+        # ran: the release PR / non-release dispatch leg
+        # (validate:integration), and the dedicated-build legs (numeric
+        # ticket push, main push, freeze dispatch). A ticket PR
+        # (validate:fast) and a `release-*` push produce none, so they
+        # skip the upload.
         if: (github.event_name == 'pull_request' && github.base_ref == 'main') || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && !startsWith(github.ref, 'refs/heads/release-'))
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -447,18 +492,23 @@ jobs:
       - name: cf-typegen check
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         run: pnpm run cf-typegen:check
-      # Playwright E2E is gated to push on main / release-* and to PRs
-      # with the `ui-change` label. The push gate does NOT include
-      # numeric ticket branches — ticket branches force-push frequently
-      # during a sprint, and Playwright install + run is ~3min of
-      # runner time that does not change the per-PR review. The
-      # webServer block in playwright.config.ts starts `pnpm dev`
+      # Playwright E2E is gated to the release PR (base `main`), to PRs
+      # with the `ui-change` label, and to a `workflow_dispatch` on a
+      # non-release branch (the escape hatch). The push gate does NOT
+      # include numeric ticket branches — ticket branches force-push
+      # frequently during a sprint, and Playwright install + run is
+      # ~3min of runner time that does not change the per-PR review.
+      # The webServer block in playwright.config.ts starts `pnpm dev`
       # automatically when PLAYWRIGHT_BASE_URL points at localhost.
       # Browser binaries install with sudo on GitHub Actions runners.
       #
       # Issue #897 — `workflow_dispatch` joins this set: a dispatch is
       # "verify this branch tip exactly as a push to main / release-*
       # would", so it must not run fewer suites than that push.
+      # Issue #1531 — the push-to-`main` trigger is removed (the merge
+      # commit's tree is the merge ref the release PR just exercised),
+      # and a `release-*` dispatch (the freeze bytes leg) skips the
+      # suite for the same reason; a non-release dispatch keeps it.
       #
       # A ticket PR (`validate:fast` leg) into a `release-*` branch
       # produces no build artifact, but the `ui-change` label still
@@ -471,10 +521,10 @@ jobs:
         if: github.event_name == 'pull_request' && github.base_ref != 'main' && contains(github.event.pull_request.labels.*.name, 'ui-change')
         run: pnpm run build:production
       - name: Install Playwright Chromium
-        if: (github.event_name == 'pull_request' && (github.base_ref == 'main' || contains(github.event.pull_request.labels.*.name, 'ui-change'))) || (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+        if: (github.event_name == 'pull_request' && (github.base_ref == 'main' || contains(github.event.pull_request.labels.*.name, 'ui-change'))) || (github.event_name == 'workflow_dispatch' && !startsWith(github.ref, 'refs/heads/release-'))
         run: pnpm exec playwright install --with-deps chromium
       - name: Playwright E2E
-        if: (github.event_name == 'pull_request' && (github.base_ref == 'main' || contains(github.event.pull_request.labels.*.name, 'ui-change'))) || (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+        if: (github.event_name == 'pull_request' && (github.base_ref == 'main' || contains(github.event.pull_request.labels.*.name, 'ui-change'))) || (github.event_name == 'workflow_dispatch' && !startsWith(github.ref, 'refs/heads/release-'))
         run: pnpm run e2e
       - name: Upload Playwright report
         if: always()
@@ -546,12 +596,17 @@ jobs:
   # job ran it: a pull request could ship a violation with every check
   # green, because the static gate cannot see one.
   #
-  # The job runs UNCONDITIONALLY, on purpose. A story's rendered output
-  # can change through a component, a dependency, a Storybook config or
-  # a token — not only through a `.stories.tsx` diff — so a diff-based
-  # or label-based condition would leave exactly the hole this job
-  # closes. The cost is runner time; the benefit is that no pull
-  # request reaches `main` without being measured.
+  # The job used to run UNCONDITIONALLY (Issue #392's original
+  # decision). Issue #1531 narrows it to the same candidate set as the
+  # other heavy browser suites (compat / viewport / E2E): the release
+  # PR (base `main`), a `ui-change` labelled ticket PR, and a
+  # `workflow_dispatch` on a non-release branch. The #392 hole stays
+  # closed on the only path that reaches `main`: every change lands
+  # through a release PR, and THAT run measures the rendered stories
+  # on the exact tree the release ships. What changed is the duplicate
+  # measurement of the same stories on the same tree — the ticket PR
+  # run, the `release-*` push run, the freeze dispatch and the
+  # post-merge `main` push run no longer re-render them.
   #
   # The lifecycle — start the server on loopback, wait for the origin,
   # wait until a story actually RENDERS (the cold start of a fresh
@@ -563,6 +618,12 @@ jobs:
   # result, and the same script runs locally with the same verdict.
   storybook-axe:
     name: storybook axe
+    if: >-
+      (github.event_name == 'pull_request' &&
+        (github.base_ref == 'main' ||
+         contains(github.event.pull_request.labels.*.name, 'ui-change'))) ||
+      (github.event_name == 'workflow_dispatch' &&
+        !startsWith(github.ref, 'refs/heads/release-'))
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:

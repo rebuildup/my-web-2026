@@ -834,7 +834,9 @@ hide validation logic inside workflow YAML. Coverage thresholds are
   comment, a decision record) points at it. The owner may not be
   simulated, and an approval record may never be fabricated.
 - Every closure the repository knows about is recorded in
-  `quality/ledgers/closure-ledger.json` and checked by
+  `quality/ledgers/closure/` (`meta.json` + `entries.jsonl`, an
+  append-only log merged with `merge=union` — Issue #1504 split the
+  single file so parallel PRs cannot conflict on it) and checked by
   `pnpm run issue:closure:check` (offline, part of `validate:fast`) and
   `pnpm run issue:closure:audit` (network, CI step). The canonical
   procedure is [`docs/runbook/review/issue-lifecycle.md`](docs/runbook/review/issue-lifecycle.md).

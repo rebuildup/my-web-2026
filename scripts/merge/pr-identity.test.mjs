@@ -138,7 +138,7 @@ describe('buildMergeCommitMessage', () => {
 			verifiedBy: 'operator',
 		});
 		assert.equal(subject, 'release: v0-21-2 (#1530)');
-		assert.match(body, /Merged via scripts\/merge\/pr-merge\.mjs \(operator\)/);
+		assert.match(body, /Merged via scripts\/merge\/pr-land\.mjs \(operator\)/);
 		assert.match(body, /head=release-0-21-2 base=main state=OPEN mergeStateStatus=CLEAN/);
 		assert.match(body, /Merge authorization: owner approved the v0-21-2 release/);
 	});

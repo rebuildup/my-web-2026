@@ -8,7 +8,7 @@
  * operator or agent.
  *
  * This module owns the QUESTION "is this the PR the caller intends to
- * merge" — the CLI wrapper (`pr-merge.mjs`) owns asking GitHub and
+ * merge" — the CLI wrapper (`pr-land.mjs`) owns asking GitHub and
  * executing. The logic is pure so the whole decision table is unit
  * tested without network access.
  */
@@ -148,7 +148,7 @@ export function evaluateMergeCandidate(pr, expected) {
 export function buildMergeCommitMessage(pr, ctx) {
 	const subject = `${pr.title} (#${ctx.number})`;
 	const lines = [
-		`Merged via scripts/merge/pr-merge.mjs (${ctx.verifiedBy}).`,
+		`Merged via scripts/merge/pr-land.mjs (${ctx.verifiedBy}).`,
 		`Verified identity: head=${pr.headRefName} base=${pr.baseRefName} state=${pr.state} mergeStateStatus=${pr.mergeStateStatus}.`,
 	];
 	if (ctx.reason) {

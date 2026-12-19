@@ -368,7 +368,12 @@ pair only (dedicated `build:production` + `artifact:attestation:check`
 `validate:fast` + `cf-typegen:check` + the same dedicated build pair
 for the merge commit's Phase B attested bytes. The same job also
 installs the Playwright Chromium binary and runs the E2E suite against
-`pnpm dev` on the release PR (and on `ui-change` PRs).
+`pnpm dev` on the release PR and on a non-release `workflow_dispatch`.
+A ticket PR carrying the `ui-change` label gets the same suite through
+the dedicated `e2e-build` / `e2e` jobs (Issue #1504): one shared
+`build:production` artifact feeds four `playwright test --shard=N/4`
+matrix legs that run in parallel with `validate`, replacing the
+11–12 minute serial tail the suite used to append inside `validate`.
 
 ## Route bundle budget (Issue #482)
 

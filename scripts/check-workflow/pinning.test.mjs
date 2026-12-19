@@ -110,16 +110,21 @@ describe('repository workflows', () => {
 		assert.equal(audit.summary.workflows, 6);
 		// ci.yml (checkout, setup-node, pnpm, bun, cache, upload-artifact x6,
 		//           plus the Storybook axe job's checkout, setup-node, pnpm,
-		//           cache — Issue #392)
+		//           cache — Issue #392, plus the e2e-build job's checkout,
+		//           setup-node, pnpm, cache, upload-artifact and the e2e
+		//           job's checkout, setup-node, pnpm, cache,
+		//           download-artifact, upload-artifact, and both jobs' bun
+		//           setup — Issue #1504)
 		// + compat.yml (checkout, setup-node, pnpm, bun, cache, upload-artifact x2)
 		// + prod-smoke.yml (checkout, setup-node, pnpm, cache, upload-artifact)
 		// + viewport.yml (checkout, setup-node, pnpm, bun, cache, upload-artifact x2)
 		// + projects-sync.yml (checkout, setup-node, pnpm)
 		// + keyboard-sync.yml (checkout, setup-node, pnpm) — Issue #719
-		assert.equal(audit.summary.pins, 40);
+		assert.equal(audit.summary.pins, 53);
 		assert.deepEqual([...new Set(audit.pins.map((pin) => pin.repo))].sort(), [
 			'actions/cache',
 			'actions/checkout',
+			'actions/download-artifact',
 			'actions/setup-node',
 			'actions/upload-artifact',
 			'oven-sh/setup-bun',
@@ -140,6 +145,10 @@ describe('repository workflows', () => {
 		);
 		assert.deepEqual(effective.sort(), [
 			'compat:map:contents=read',
+			// The sharded E2E jobs (Issue #1504) inherit the workflow-level
+			// `contents: read` like every other ci.yml job.
+			'e2e-build:map:contents=read',
+			'e2e:map:contents=read',
 			'prod-smoke:map:contents=read',
 			// The Storybook axe job (Issue #392) inherits the workflow-level
 			// `contents: read`; a job with no token scope of its own is
@@ -966,18 +975,24 @@ describe('cli', () => {
 		assert.equal(result.code, 0);
 		const parsed = JSON.parse(result.stdout);
 		assert.equal(parsed.summary.status, 'PASS');
-		// 40 = the pinned `uses:` entries across the six workflows. The
+		// 53 = the pinned `uses:` entries across the six workflows. The
 		// Storybook axe job (Issue #392) added four of them to ci.yml
 		// (checkout, setup-node, pnpm setup, cache) and reuses the same
 		// pins, so no new action entered the manifest. The keyboard
 		// layout sync (Issue #719) added three more — checkout,
 		// setup-node and pnpm setup — and reuses the same pins too.
-		assert.equal(parsed.summary.pins, 40);
+		// The sharded E2E jobs (Issue #1504) added thirteen — e2e-build's
+		// checkout/setup-node/pnpm/bun/cache/upload-artifact and e2e's
+		// checkout/setup-node/pnpm/bun/cache/download-artifact/
+		// upload-artifact — and download-artifact is the one new repo
+		// in the manifest.
+		assert.equal(parsed.summary.pins, 53);
 		// A Set serialises to `{}`, which would make the machine-readable
 		// output look like it referenced nothing.
 		assert.deepEqual(parsed.referenced, [
 			'actions/cache',
 			'actions/checkout',
+			'actions/download-artifact',
 			'actions/setup-node',
 			'actions/upload-artifact',
 			'oven-sh/setup-bun',

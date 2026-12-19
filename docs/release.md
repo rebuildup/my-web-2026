@@ -65,7 +65,7 @@ below remain literal records.
    - Independent ticket: PR merge into `release-x-y-z`.
    - Stacked ticket: stack landing from the bottom of the stack.
    - Either way the merge goes through the verified-merge wrapper
-     (`node scripts/merge/pr-merge.mjs <pr-number> --expect-head=<head>
+     (`node scripts/merge/pr-land.mjs <pr-number> --expect-head=<head>
      --expect-base=<base> [--reason ...] --execute`, Issue #1461) —
      see step 11 — so a ticket-PR merge can never silently land the
      release PR.
@@ -102,7 +102,7 @@ below remain literal records.
    **Merge through the verified-merge wrapper (Issue #1461).** Every
    PR merge on the release critical path — the release PR and ticket
    PRs alike — goes through
-   `scripts/merge/pr-merge.mjs`, not a bare `gh pr merge <number>`:
+   `scripts/merge/pr-land.mjs`, not a bare `gh pr merge <number>`:
    the v0.21.2 incident landed the release PR when a ticket PR merge
    was intended, because `gh pr merge` takes only a number and
    verifies nothing. The wrapper refuses unless the caller declares
@@ -116,7 +116,7 @@ below remain literal records.
    runs with `--execute`:
 
    ```bash
-   node scripts/merge/pr-merge.mjs <pr-number> \
+   node scripts/merge/pr-land.mjs <pr-number> \
      --expect-head=<head-branch> --expect-base=<base-branch> \
      --reason "<owner approval in this interaction>" \
      --allow-release-merge --execute
@@ -537,7 +537,11 @@ production deploy, verify and record in `docs/verification/`:
    ordinary releases cache-efficient. A smoke test then fails until
    the README carries the current generation across all 20 required
    surface/theme/layout images; `pnpm run profile:readme:check`
-   audits the same contract read-only at any time. On a marker
+   audits the same contract read-only at any time. The smoke polls
+   the README for up to four minutes before failing, so a sync that
+   lands while the run is in flight — or a raw.githubusercontent.com
+   edge cache still serving the pre-sync bytes — does not red the
+   run (Issue #1548). On a marker
    mismatch inside the TTL window before the sync lands, wait for
    the TTL and re-run the smoke — see ADR-0028 §2.3 for the full
    recovery path.

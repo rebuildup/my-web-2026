@@ -369,6 +369,7 @@ function IdentitySection({ identity }: { identity: AboutPageData['identity'] }) 
 	return (
 		<PageSection labelledBy="about-section-identity">
 			<SectionHeading
+				variant="spread"
 				id="about-section-identity"
 				title="人物像 / Identity"
 				description="学校・制作・開発の surface が分かれても、一人の人物から自然に生えているように。"
@@ -399,6 +400,7 @@ function InterestsSection({ interests }: { interests: AboutPageData['interests']
 	return (
 		<PageSection labelledBy="about-section-interests">
 			<SectionHeading
+				variant="spread"
 				id="about-section-interests"
 				title="興味 / Throughlines"
 				description="バラバラに見える活動が同じ人物から出てくる理由。プロジェクトを貫く throughline。"
@@ -431,6 +433,7 @@ function SkillsSection({ skills }: { skills: readonly SkillEntry[] }) {
 	return (
 		<PageSection labelledBy="about-section-skills">
 			<SectionHeading
+				variant="spread"
 				id="about-section-skills"
 				title="技術 / Skills"
 				description="制作記録で裏付けられた技術だけを掲載。習熟度の数値化はしません。"
@@ -481,6 +484,7 @@ function ExperienceSection({ projects }: { projects: readonly PortfolioProject[]
 	return (
 		<PageSection labelledBy="about-section-experience">
 			<SectionHeading
+				variant="spread"
 				id="about-section-experience"
 				title="経験 / Selected work"
 				description="公開作品の中から語り順で選んだ subset。canonical list は /portfolio 側。"
@@ -553,6 +557,7 @@ function CareerSection({ entries }: { entries: readonly CareerEntry[] }) {
 	return (
 		<PageSection labelledBy="about-section-career">
 			<SectionHeading
+				variant="spread"
 				id="about-section-career"
 				title="経歴 / History"
 				description="旧サイトの年表を出典つきで再構成し、確認済みの項目だけを掲載しています。"
@@ -607,6 +612,7 @@ function CurrentSection({ items }: { items: readonly string[] }) {
 	return (
 		<PageSection labelledBy="about-section-current">
 			<SectionHeading
+				variant="spread"
 				id="about-section-current"
 				title="現在 / Today"
 				description="今、時間を割いていること。半年程度の freshness を想定。"
@@ -637,6 +643,7 @@ function FutureSection({
 	return (
 		<PageSection labelledBy="about-section-future">
 			<SectionHeading
+				variant="spread"
 				id="about-section-future"
 				title="今後 / Active & parked"
 				description="active = 今、方向として進めていること。parked = 意図的に保留しているもの。"

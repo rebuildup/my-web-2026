@@ -326,6 +326,15 @@ export interface SplitProps {
 	[key: `data-${string}`]: string | number | boolean | undefined;
 }
 
+// The Split track set, exported for the unit test: every track must
+// carry the `minmax(0, …)` 0-clamp (a bare `1fr` track min is `auto` =
+// item min-content, which inflated the mobile track past the viewport
+// on all 12 portfolio detail pages — issue-1293-final-check.md §3.2).
+export const SPLIT_TRACKS = {
+	base: 'minmax(0, 1fr)',
+	lg: 'minmax(0, 4fr) minmax(0, 8fr)',
+};
+
 export function Split({
 	gap = '10',
 	rowGap = '6',
@@ -343,8 +352,8 @@ export function Split({
 				css({
 					display: 'grid',
 					gridTemplateColumns: {
-						base: '1fr',
-						lg: 'minmax(0, 4fr) minmax(0, 8fr)',
+						base: SPLIT_TRACKS.base,
+						lg: SPLIT_TRACKS.lg,
 					},
 					columnGap: { base: '0', lg: gap },
 					rowGap: { base: rowGap, lg: '0' },

@@ -19,6 +19,13 @@ import {
  * `field.*` variants re-bind ink to `mono.ink.onColour` inside the
  * panel subtree, the same mechanism `PageSection` uses for tones.
  *
+ * The DEFAULT face is the Home card basis (Issue #1554): Home
+ * hand-rolls its cards as flat `bg.surface` faces with `radius md`
+ * (`radius sm` on small card frames), no hairline and no shadow —
+ * see `src/routes/index.tsx` `WorkLink` / `WorkThumbnail` frames.
+ * `frame` / `float` remain opt-in escape hatches whose values follow
+ * Home usage; they no longer define the default card.
+ *
  * Pairing contract (layout-system.md §4.3): `surface` / `subtle`
  * are valid only on tones that keep the page ladder and normal ink
  * (`ground` / `sunken` / `raised` / `field.tool`); `inverse` is
@@ -54,22 +61,35 @@ const panelRecipe = cva({
 			'field.code': { backgroundColor: 'accent.field.code' },
 			'field.writing': { backgroundColor: 'accent.field.writing' },
 		},
+		// The closed padding set is the Home rhythm (Issue #1554): Home
+		// spaces its sections and cards with gaps 1/2/3/4/6 and section
+		// padding 6–10 at md (src/routes/index.tsx — grid `columnGap` 8
+		// with `rowGap: '4'`, `paddingBlockStart: '6'`, card clusters at
+		// gap 2/3). `16` / `24` / `32` sat outside that rhythm and had
+		// no consumer, so the set is the rhythm, not a superset of it.
 		padding: {
 			'1': { padding: '1' },
 			'2': { padding: '2' },
+			'3': { padding: '3' },
 			'4': { padding: '4' },
 			'6': { padding: '6' },
 			'10': { padding: '10' },
-			'16': { padding: '16' },
-			'24': { padding: '24' },
-			'32': { padding: '32' },
 		},
 		radius: {
+			// Home pairs card radius md with radius sm on small
+			// card-scale frames (src/routes/index.tsx WorkLink frame
+			// span `borderRadius: 'md'`, WorkThumbnail frame
+			// `borderRadius: 'sm'`), so the sm/md/lg ladder mirrors
+			// that usage instead of an abstract size scale.
 			sm: { borderRadius: 'sm' },
 			md: { borderRadius: 'md' },
 			lg: { borderRadius: 'lg' },
 		},
 	},
+	// The default face IS the Home card: flat `bg.surface`, radius md,
+	// Home-rhythm padding, no hairline, no shadow (Issue #1554) —
+	// exactly what src/routes/index.tsx hand-rolls for WorkLink /
+	// WorkThumbnail frames.
 	defaultVariants: {
 		variant: 'surface',
 		padding: '6',
@@ -77,15 +97,21 @@ const panelRecipe = cva({
 	},
 });
 
-/** Panel padding is the cva variant set — a strict subset of `FlowGap`. */
-export type PanelPadding = '1' | '2' | '4' | '6' | '10' | '16' | '24' | '32';
+/**
+ * Panel padding is the cva variant set — the Home rhythm steps
+ * (Issue #1554), a strict subset of `FlowGap`.
+ */
+export type PanelPadding = '1' | '2' | '3' | '4' | '6' | '10';
 
 /**
  * DS-3 frame expression (layout-system.md §4.4): the `border.subtle`
- * hairline that completes `variant="surface"` as a card. Meaningful
- * only on the page-ladder variants (`surface` / `subtle` / `plain`) —
- * a hairline over an `inverse` plate or a `field.*` classification is
- * decoration, not structure.
+ * hairline. Home cards are hairline-free — the flat `bg.surface` face
+ * IS the card there (src/routes/index.tsx WorkLink / WorkThumbnail
+ * frames carry no border) — so `frame` stays opt-in, and its value
+ * stays the one hairline token Home itself uses for rules
+ * (`border.subtle`). Meaningful only on the page-ladder variants
+ * (`surface` / `subtle` / `plain`) — a hairline over an `inverse`
+ * plate or a `field.*` classification is decoration, not structure.
  */
 const panelFrameClass = css({
 	borderWidth: '1px',
@@ -100,15 +126,18 @@ export interface PanelProps {
 	/** Corner radius (default `md`). */
 	radius?: 'sm' | 'md' | 'lg';
 	/**
-	 * DS-3 `frame`: draw the `border.subtle` hairline. Use only when
-	 * the block qualifies as a card under layout-system.md §4.4
-	 * (interaction / state / classification / elevation).
+	 * DS-3 `frame`: draw the `border.subtle` hairline. Opt-in — the
+	 * Home basis shows cards as flat faces with no hairline
+	 * (Issue #1554) — for blocks that qualify as a card under
+	 * layout-system.md §4.4 (interaction / state / classification /
+	 * elevation) and need the enclosure on top of the flat face.
 	 */
 	frame?: boolean;
 	/**
 	 * DS-3 `float`: the shared card elevation shadow (no hover/active
-	 * steps — a card lifts, it does not respond). For interactive
-	 * widgets that visually sit above the page ground.
+	 * steps — a card lifts, it does not respond). Opt-in — Home cards
+	 * carry no resting shadow (Issue #1554) — for interactive widgets
+	 * that visually sit above the page ground.
 	 */
 	float?: boolean;
 	as?: ElementType;

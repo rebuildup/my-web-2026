@@ -1,5 +1,7 @@
 import { css } from '../../../styled-system/css';
+import { Fragment } from 'react';
 import { EditorialIndex } from '../../editorial/primitives/blocks/EditorialIndex.tsx';
+import { Divider } from '../../editorial/primitives/blocks/Divider.tsx';
 import { PageHero } from '../../editorial/primitives/blocks/PageHero.tsx';
 import { PageSection } from '../../editorial/primitives/blocks/PageSection.tsx';
 import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
@@ -90,7 +92,10 @@ export function LinksPage({ groups }: LinksPageProps) {
 						<LinksEmptyState />
 					) : (
 						visibleGroups.map((group, index) => (
-							<LinkGroupSection key={group.id} group={group} index={index + 1} />
+							<Fragment key={group.id}>
+								{index > 0 ? <Divider decorative /> : null}
+								<LinkGroupSection group={group} index={index + 1} />
+							</Fragment>
 						))
 					)}
 				</Container>

@@ -249,7 +249,7 @@ function IdentitySection({ identity }: { identity: AboutPageData['identity'] }) 
 		{ label: 'Role', value: identity.role },
 	];
 	return (
-		<PageSection labelledBy="about-section-identity" separator containerVariant="default">
+		<PageSection labelledBy="about-section-identity" containerVariant="default">
 			<SectionHeading
 				id="about-section-identity"
 				eyebrow="01 — Identity"
@@ -301,12 +301,7 @@ function InterestsSection({ interests }: { interests: AboutPageData['interests']
 		   「Active」/「Parked」 labels) has no ink pair that survives
 		   the inverse plate — light label on a light pill — so the
 		   page turns with the monochrome ladder instead. */
-		<PageSection
-			labelledBy="about-section-interests"
-			separator
-			tone="sunken"
-			containerVariant="default"
-		>
+		<PageSection labelledBy="about-section-interests" tone="sunken" containerVariant="default">
 			<SectionHeading
 				id="about-section-interests"
 				eyebrow="02 — Interests"
@@ -377,7 +372,7 @@ function InterestsSection({ interests }: { interests: AboutPageData['interests']
 
 function SkillsSection({ skills }: { skills: readonly SkillEntry[] }) {
 	return (
-		<PageSection labelledBy="about-section-skills" separator containerVariant="default">
+		<PageSection labelledBy="about-section-skills" containerVariant="default">
 			<SectionHeading
 				id="about-section-skills"
 				eyebrow="03 — Skills"
@@ -397,12 +392,7 @@ function SkillsSection({ skills }: { skills: readonly SkillEntry[] }) {
 
 function ExperienceSection({ projects }: { projects: readonly PortfolioProject[] }) {
 	return (
-		<PageSection
-			labelledBy="about-section-experience"
-			separator
-			tone="sunken"
-			containerVariant="default"
-		>
+		<PageSection labelledBy="about-section-experience" tone="sunken" containerVariant="default">
 			<SectionHeading
 				id="about-section-experience"
 				eyebrow="04 — Experience"
@@ -506,7 +496,7 @@ function ExperienceCard({ project }: { project: PortfolioProject }) {
 
 function CareerSection({ entries }: { entries: readonly CareerEntry[] }) {
 	return (
-		<PageSection labelledBy="about-section-career" separator containerVariant="default">
+		<PageSection labelledBy="about-section-career" containerVariant="default">
 			<SectionHeading
 				id="about-section-career"
 				eyebrow="05 — Career"
@@ -526,12 +516,7 @@ function CareerSection({ entries }: { entries: readonly CareerEntry[] }) {
 
 function CurrentSection({ items }: { items: readonly string[] }) {
 	return (
-		<PageSection
-			labelledBy="about-section-current"
-			separator
-			tone="sunken"
-			containerVariant="default"
-		>
+		<PageSection labelledBy="about-section-current" tone="sunken" containerVariant="default">
 			<SectionHeading
 				id="about-section-current"
 				eyebrow="06 — Current"
@@ -584,12 +569,7 @@ function FutureSection({
 	plans: readonly CareerEntry[];
 }) {
 	return (
-		<PageSection
-			labelledBy="about-section-future"
-			separator
-			tone="raised"
-			containerVariant="default"
-		>
+		<PageSection labelledBy="about-section-future" tone="raised" containerVariant="default">
 			<SectionHeading
 				id="about-section-future"
 				eyebrow="07 — Future"

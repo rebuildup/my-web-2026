@@ -101,7 +101,7 @@ export function LinksPage({ groups }: LinksPageProps) {
 
 function LinksEmptyState() {
 	return (
-		<PageSection labelledBy="links-empty-title" separator>
+		<PageSection labelledBy="links-empty-title">
 			<h2
 				id="links-empty-title"
 				lang="ja"
@@ -169,7 +169,7 @@ function linkHost(url: string): string | null {
 function LinkGroupSection({ group, index }: { group: AboutLinkGroup; index: number }) {
 	const icon = GROUP_ICONS[group.id] ?? FALLBACK_GROUP_ICON;
 	return (
-		<PageSection labelledBy={`links-group-${group.id}`} separator>
+		<PageSection labelledBy={`links-group-${group.id}`}>
 			<SectionHeading
 				id={`links-group-${group.id}`}
 				eyebrow={

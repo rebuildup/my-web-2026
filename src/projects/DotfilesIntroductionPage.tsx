@@ -230,12 +230,7 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 				    disclosure instead of five full sections of mirror
 				    text. The full text stays one click away. */}
 				{snapshot ? (
-					<PageSection
-						containerVariant="default"
-						separator
-						labelledBy="dotfiles-readme-heading"
-						name="prose"
-					>
+					<PageSection containerVariant="default" labelledBy="dotfiles-readme-heading" name="prose">
 						<SectionHeading
 							id="dotfiles-readme-heading"
 							eyebrow="02 — README"
@@ -548,12 +543,7 @@ function FreshnessNotice({ view }: { readonly view: ProjectIntroductionView }) {
 	// current / not-current distinction is carried by the StateMark
 	// and the label, not by two different fills.
 	return (
-		<PageSection
-			containerVariant="default"
-			separator
-			tone="sunken"
-			labelledBy="dotfiles-freshness-heading"
-		>
+		<PageSection containerVariant="default" tone="sunken" labelledBy="dotfiles-freshness-heading">
 			<div
 				role="note"
 				aria-labelledby="dotfiles-freshness-heading"
@@ -639,12 +629,7 @@ function MissingSnapshotSection() {
 function ProvenanceSection({ view }: { readonly view: ProjectIntroductionView }) {
 	const { snapshot } = view;
 	return (
-		<PageSection
-			containerVariant="default"
-			separator
-			labelledBy="dotfiles-provenance-heading"
-			tone="raised"
-		>
+		<PageSection containerVariant="default" labelledBy="dotfiles-provenance-heading" tone="raised">
 			<SectionHeading
 				id="dotfiles-provenance-heading"
 				eyebrow="04 — Provenance"

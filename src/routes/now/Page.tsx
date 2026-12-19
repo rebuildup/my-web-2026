@@ -121,7 +121,6 @@ export function NowPage({
 				<PageSection
 					labelledBy="now-observed-heading"
 					containerVariant="default"
-					separator
 					name="now"
 					testId="now-observed-section"
 				>
@@ -149,7 +148,6 @@ export function NowPage({
 					containerVariant="default"
 					rhythm="closing"
 					tone="inverse"
-					separator
 					name="contact"
 				>
 					<SectionHeading

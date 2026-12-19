@@ -641,6 +641,9 @@ test.describe('production representative routes (Issue #500)', () => {
 		baseURL,
 		page,
 	}) => {
+		// Three gotos + client navigations against the live origin; the
+		// default 30s budget leaves no room for a cold edge (Issue #1548).
+		test.setTimeout(60_000);
 		const origin = smokeOrigin(baseURL);
 		await guardOutboundTraffic(page, origin);
 		for (const entry of ONE_CLICK_ENTRIES) {
@@ -661,13 +664,15 @@ test.describe('production representative routes (Issue #500)', () => {
 
 			// Follow it. A link that 200s into the 404 surface, that
 			// dead-ends, or that leaves the origin entirely must not pass
-			// as "reachable".
+			// as "reachable". These are plain <a href> navigations, so the
+			// URL only settles once the browser commits the new document —
+			// reading page.url() synchronously after click() races the
+			// navigation and flakes under production latency (Issue #1548).
 			await link.click();
-			const landed = new URL(page.url());
-			expect(
-				`${landed.origin}${landed.pathname}`,
+			await expect(
+				page,
 				`clicking the ${entry.from} → ${entry.to} entry left the origin it was pointed at or landed somewhere else`,
-			).toBe(`${origin}${entry.to}`);
+			).toHaveURL((url) => url.origin === origin && url.pathname === entry.to, { timeout: 15_000 });
 			const destination = REPRESENTATIVE_ROUTES.find((candidate) => candidate.path === entry.to);
 			await expect(
 				page.locator(destination?.h1 ?? 'h1').first(),
@@ -680,6 +685,10 @@ test.describe('production representative routes (Issue #500)', () => {
 		baseURL,
 		page,
 	}) => {
+		// 3 chrome routes × 3 siblings = 9 full page loads plus navigations
+		// against the live origin; the default 30s budget is exhausted by
+		// production latency alone (Issue #1548).
+		test.setTimeout(120_000);
 		const origin = smokeOrigin(baseURL);
 		await guardOutboundTraffic(page, origin);
 		for (const from of CHROME_NAV_ROUTES) {
@@ -708,11 +717,15 @@ test.describe('production representative routes (Issue #500)', () => {
 					`${from} renders the ${sibling.path} link but it is not visible`,
 				).toBeVisible();
 				await link.click();
-				const landed = new URL(page.url());
-				expect(
-					`${landed.origin}${landed.pathname}`,
+				// Same race as the one-click path above: wait for the
+				// navigation to commit instead of reading page.url()
+				// synchronously (Issue #1548).
+				await expect(
+					page,
 					`clicking ${from} → ${sibling.path} in the PublicNav left the origin it was pointed at or landed somewhere else`,
-				).toBe(`${origin}${sibling.path}`);
+				).toHaveURL((url) => url.origin === origin && url.pathname === sibling.path, {
+					timeout: 15_000,
+				});
 				await expect(
 					page.locator(sibling.h1 ?? 'h1').first(),
 					`${sibling.path} rendered without its page heading after the PublicNav path`,
@@ -890,12 +903,33 @@ test.describe('production github-profile surfaces (Issue #1254)', () => {
 			PROD_SMOKE_PHASE === 'transition',
 			'Smoke #1 runs PRE merge/deploy; the README can only be pinned to the generation after the release carrying it ships.',
 		);
-		const response = await request.get(
-			'https://raw.githubusercontent.com/rebuildup/rebuildup/HEAD/README.md',
-		);
-		expect(response.status(), 'public README must answer 200').toBe(200);
-		const problems = auditReadmeMarkdown(await response.text(), GITHUB_PROFILE_RENDER_CONTRACT);
-		expect(problems, problems.join('\n')).toEqual([]);
+		// ADR-0028 §2.3 fixes the order merge → deploy →
+		// `profile:readme:sync` → Smoke #2, but the README is served
+		// through raw.githubusercontent.com, whose edge cache can keep
+		// answering the pre-sync bytes for minutes after the sync commit
+		// lands — and an operator may legitimately run the sync while
+		// this run is in flight. A stale pin read inside that
+		// propagation window is transition noise, not drift (Issue
+		// #1548: a generation-bump release went red twice while the sync
+		// commit was already on rebuildup/rebuildup@main, then passed
+		// once the CDN caught up). Poll within a bounded budget so the
+		// check tolerates the window; a README that was never synced
+		// still fails — after the budget, not silently.
+		test.setTimeout(300_000);
+		await expect
+			.poll(
+				async () => {
+					const response = await request.get(
+						'https://raw.githubusercontent.com/rebuildup/rebuildup/HEAD/README.md',
+					);
+					if (!response.ok()) {
+						return [`public README must answer 200, got HTTP ${response.status()}`];
+					}
+					return auditReadmeMarkdown(await response.text(), GITHUB_PROFILE_RENDER_CONTRACT);
+				},
+				{ timeout: 240_000, intervals: 20_000 },
+			)
+			.toEqual([]);
 	});
 });
 

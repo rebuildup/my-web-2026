@@ -12,7 +12,7 @@ import { PageSection } from './PageSection.tsx';
  *     `min({sizes.measure}, 100% - var(--gutter) * 2)`
  *     （`src/routes/index.tsx:1331-1333`）に組まれており、1024px
  *     ページキャンバス（`wide`）は utility / index 面の明示オプトイン
- *     に降格した。**これは v0.26.0 以前からの既定変更である**
+ *     に降格した。**これは既定値の変更である**
  *     （旧既定は `wide` — Issue #1517/#1522 の互換措置）。
  *   - 余白リズムは Home の拍に再設定された: hero は HomeHero の
  *     `paddingBlock: { base: '6', md: '10' }`（index.tsx:420）、

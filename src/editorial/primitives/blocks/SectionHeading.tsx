@@ -1,43 +1,45 @@
 import type { ReactNode } from 'react';
 import { css, cx } from '../../../../styled-system/css';
+import { bodySansMd, noteSansSm, sizeTitle } from '../type/shared-styles.ts';
 
 /**
- * Shared section-title style — one `h2` for every section on every
- * public page (Issue #300).
+ * Section title — the Home heading voice (Issue #1563).
  *
- * `2xl` (32px) at every viewport replaces the previous
- * `2xl/3xl` (32/40) spread size: the title span measures 306.67px
- * at the Container width, and a 10-character Japanese phrase at
- * 40px measures 312px — it cannot resolve at any phrase boundary,
- * so the only way to a mid-word wrap was to shrink the type or the
- * span. 2xl fits every current JP title (longest: プラットフォーム
- * = 250px) with margin, and unifies the `default` variant's
- * `xl/2xl` (24/32) which rendered a different size for the same
- * heading level. Measured rationale: `src/editorial/layout-system.md`
- * §3.4.
+ * Home is the heading standard: its only display heading — the hero
+ * `h1` — rides the shared `sizeTitle` scale (`{ base: 'xl', lg: '2xl' }`),
+ * weight 700, `lineHeight: 1.4`, and sets NO negative tracking
+ * (`src/routes/index.tsx:556-561`; the page declares neither
+ * `letterSpacing` nor `textTransform` anywhere). The previous
+ * section-title treatment — fixed `2xl`, `1.15`, `-0.025em` — was the
+ * old text-led display voice; at the Home scale a 32px fixed size also
+ * demoted the section `h2` BELOW the page voice instead of matching it.
  *
- * `text-wrap: balance` lets multi-line titles (JP title + ` / EN`)
- * settle at phrase boundaries instead of stranding a two-character
- * tail. `word-break` itself is inherited from the site-wide base
- * rule in `src/styles.css`.
+ * `text-wrap: balance` is kept: multi-line titles (JP title + ` / EN`)
+ * still settle at phrase boundaries instead of stranding a
+ * two-character tail. `word-break` itself is inherited from the
+ * site-wide base rule in `src/styles.css`.
  */
-const sectionTitleClassName = css({
+const sectionTitleClassName = css(sizeTitle, {
 	fontFamily: 'heading',
-	fontSize: '2xl',
 	fontWeight: '700',
-	lineHeight: '1.15',
-	letterSpacing: '-0.025em',
+	lineHeight: '1.4',
 	textWrap: 'balance',
 	color: 'text.default',
 	margin: '0',
 });
 
-const sectionDescriptionClassName = css({
-	margin: '0',
-	fontFamily: 'sans',
-	fontSize: 'md',
-	lineHeight: '1.6',
-	color: 'text.muted',
+/**
+ * Section description — the Home sub-line voice (Issue #1563).
+ *
+ * Home sets its title's supporting line in the default ink at `md` /
+ * `1.6` (`bodySansMd`, `src/routes/index.tsx:584-585「Web制作 / 映像制作
+ * / ツール制作」), one `2` step below the title. The muted colour moves
+ * to the eyebrow, which is the cluster's muted tier on Home
+ * (`noteSansSm`, `src/routes/index.tsx:580-582「高専4年」) — so the
+ * hierarchy is note (muted sm) → title (700 xl/2xl) → lead-in (md
+ * default ink), the same three voices the Home hero composes.
+ */
+const sectionDescriptionClassName = css(bodySansMd, {
 	textWrap: 'pretty',
 });
 
@@ -67,12 +69,16 @@ function SectionTitle({ title, titleEn }: { title: string; titleEn?: string }) {
 
 export interface SectionHeadingProps {
 	/**
-	 * Short, all-caps label above the title. Stays in `text.muted`
-	 * so the eyebrow reads as a section identifier rather than a
-	 * heading. Keep it to a single word or two — never a sentence.
+	 * Short label above the title, in the Home note voice: sans `sm`
+	 * in `text.muted`, normal case — Home's auxiliary labels are
+	 * plain muted notes (`src/routes/index.tsx:580-582「高専4年」), and
+	 * the page declares no `textTransform` / `letterSpacing` at all.
+	 * The label reads as a section identifier rather than a heading;
+	 * keep it to a single word or two — never a sentence.
 	 * `ReactNode` since Issue #1298 so a caller can lead the label
 	 * with a glyph (e.g. a group's Material Symbol on `/links`);
-	 * strings render unchanged.
+	 * strings render unchanged. (Issue #1563: the previous all-caps
+	 * tracked `600` face was the old text-led standard.)
 	 */
 	eyebrow?: ReactNode;
 	title: string;
@@ -93,9 +99,12 @@ export interface SectionHeadingProps {
 	 */
 	titleEn?: string;
 	/**
-	 * Optional description rendered as a muted paragraph below
-	 * the title. Rendered as plain text; pass JSX only when the
-	 * content genuinely needs formatting.
+	 * Optional description rendered as the section's lead-in line
+	 * below the title — the Home sub-line voice (`bodySansMd`: md /
+	 * 1.6 in the default ink, one `2` step below the title,
+	 * `src/routes/index.tsx:584-585`). The muted tier of the cluster
+	 * is the eyebrow, not this line. Rendered as plain text; pass
+	 * JSX only when the content genuinely needs formatting.
 	 */
 	description?: ReactNode;
 	/**
@@ -133,19 +142,21 @@ export interface SectionHeadingProps {
 /**
  * SectionHeading — `<h2>` + optional eyebrow + optional description.
  *
- * Establishes the section-rhythm rule used across the Marketing
- * layout family. The `default` variant keeps one eyebrow / one
- * title / one description per section, sharing the same vertical
- * spacing. The `spread` variant promotes the heading to the
- * section's visual anchor in a narrow left column (4/12) and lets
- * the caller drop its own list / grid / table into the right
- * column (8/12) via `children`.
+ * Issue #1563 — the heading cluster's typographic hierarchy, spacing
+ * and auxiliary-label expression follow the Home standard
+ * (`src/routes/index.tsx`): the title rides the shared `sizeTitle`
+ * scale at the hero `h1`'s weight / leading, the eyebrow is the Home
+ * muted note (`noteSansSm`), the description is the Home sub-line
+ * (`bodySansMd`, one `2` step below the title), and the cluster's
+ * gaps are Home's `2` / section-rhythm `6`–`8` steps. The public API
+ * (props / variants) is unchanged — only the rendered faces moved.
  *
- * Issue #31 — editorial spread (fourth pass). The `spread` variant
- * is restored. The heading cluster (eyebrow / h2 / description)
- * fills the left column so it carries semantic content instead of
- * an empty space below the title. Per-element `marginBlockStart`
- * encodes the proximity rule within the cluster.
+ * The `default` variant keeps one eyebrow / one title / one
+ * description per section, sharing the same vertical spacing. The
+ * `spread` variant promotes the heading to the section's visual
+ * anchor in a narrow left column (4/12) and lets the caller drop its
+ * own list / grid / table into the right column (8/12) via
+ * `children`.
  *
  * When a section needs no eyebrow or no description, simply omit the
  * prop — do not render an empty wrapper.
@@ -166,7 +177,10 @@ export function SectionHeading({
 					display: 'grid',
 					gridTemplateColumns: { base: '1fr', lg: 'minmax(0, 4fr) minmax(0, 8fr)' },
 					columnGap: { base: '0', lg: '10' },
-					rowGap: { base: '10', lg: '0' },
+					// Home's stacked gap is the main rowGap's base step
+					// (`src/routes/index.tsx:1335 rowGap: { base: '6', md: '8' }`),
+					// not the `10` peer-item beat.
+					rowGap: { base: '6', lg: '0' },
 					marginBlockEnd: '0',
 				})}
 			>
@@ -176,20 +190,7 @@ export function SectionHeading({
 						flexDirection: 'column',
 					})}
 				>
-					{eyebrow ? (
-						<span
-							className={css({
-								fontFamily: 'sans',
-								fontSize: 'sm',
-								fontWeight: '600',
-								letterSpacing: '0.04em',
-								textTransform: 'uppercase',
-								color: 'text.muted',
-							})}
-						>
-							{eyebrow}
-						</span>
-					) : null}
+					{eyebrow ? <span className={css(noteSansSm)}>{eyebrow}</span> : null}
 					<h2
 						id={id}
 						className={cx(sectionTitleClassName, css({ marginBlockStart: eyebrow ? '2' : '0' }))}
@@ -197,7 +198,7 @@ export function SectionHeading({
 						<SectionTitle title={title} titleEn={titleEn} />
 					</h2>
 					{description ? (
-						<p className={cx(sectionDescriptionClassName, css({ marginBlockStart: '4' }))}>
+						<p className={cx(sectionDescriptionClassName, css({ marginBlockStart: '2' }))}>
 							{description}
 						</p>
 					) : null}
@@ -220,23 +221,18 @@ export function SectionHeading({
 			className={css({
 				display: 'flex',
 				flexDirection: 'column',
-				marginBlockEnd: '10',
+				// The gap to the content below is Home's section rhythm,
+				// not the `10` peer-item beat: Home separates its sections
+				// with the main grid's `rowGap: { base: '6', md: '8' }`
+				// (`src/routes/index.tsx:1335`) and draws no rule between
+				// them — the only hairline on the page is the footer's
+				// `borderTop` (`src/routes/index.tsx:737`). Section-level
+				// bands and separators stay `PageSection`'s decision (C-1);
+				// this margin only closes the heading cluster.
+				marginBlockEnd: { base: '6', md: '8' },
 			})}
 		>
-			{eyebrow ? (
-				<span
-					className={css({
-						fontFamily: 'sans',
-						fontSize: 'sm',
-						fontWeight: '600',
-						letterSpacing: '0.04em',
-						textTransform: 'uppercase',
-						color: 'text.muted',
-					})}
-				>
-					{eyebrow}
-				</span>
-			) : null}
+			{eyebrow ? <span className={css(noteSansSm)}>{eyebrow}</span> : null}
 			<h2
 				id={id}
 				className={cx(sectionTitleClassName, css({ marginBlockStart: eyebrow ? '2' : '0' }))}
@@ -247,7 +243,7 @@ export function SectionHeading({
 				<p
 					className={cx(
 						sectionDescriptionClassName,
-						css({ marginBlockStart: '3', maxWidth: '640px' }),
+						css({ marginBlockStart: '2', maxWidth: '640px' }),
 					)}
 				>
 					{description}

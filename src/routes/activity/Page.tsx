@@ -53,7 +53,6 @@ export function ActivityPage({ timeline }: { timeline: ActivityTimeline }) {
 				<PageSection
 					labelledBy="activity-timeline-heading"
 					containerVariant="default"
-					separator
 					testId="activity-page"
 				>
 					<SectionHeading
@@ -74,7 +73,6 @@ export function ActivityPage({ timeline }: { timeline: ActivityTimeline }) {
 					containerVariant="default"
 					rhythm="closing"
 					tone="inverse"
-					separator
 					name="contact"
 				>
 					<SectionHeading

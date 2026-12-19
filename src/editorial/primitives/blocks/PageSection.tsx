@@ -8,11 +8,11 @@ import { type SectionTone, SectionToneContext, toneRebinds } from '../type/tone-
  * (ADR-0022 C-1/C-3, layout-system.md §3–§4).
  *
  * Owns: the `<section>` element, `aria-labelledby` wiring, the rhythm
- * `paddingBlock`, the `tone` surface (with its ink rebinding), and an
- * optional full-width hairline separator. Renders `Container`
- * internally (Issue #1517, DS-1). Issue #1562 re-anchors every section
- * decision to the Home standard (`src/routes/index.tsx`, the only
- * visual reference the owner approved):
+ * `paddingBlock`, and the `tone` surface (with its ink rebinding).
+ * Renders `Container` internally (Issue #1517, DS-1). Issue #1562
+ * re-anchors every section decision to the Home standard
+ * (`src/routes/index.tsx`, the only visual reference the owner
+ * approved):
  *
  * - **Content measure** — Home composes every section on the 800 px
  *   reading measure (`min({sizes.measure}, 100% - var(--gutter) * 2)`,
@@ -25,13 +25,13 @@ import { type SectionTone, SectionToneContext, toneRebinds } from '../type/tone-
  *   viewport (`gridColumn: '1 / -1'`, `src/routes/index.tsx:1334`)
  *   while its content re-applies the 800 px measure
  *   (`src/routes/index.tsx:439`). The section element is that band:
- *   it always spans the viewport, the tone plate and the separator
- *   with it, and only the inner `Container` is width-capped.
- * - **Separator** — Home separates sections by whitespace alone; its
- *   single full-width hairline is the footer band's
- *   `borderTopWidth: '1px'` + `border.subtle`
- *   (`src/routes/index.tsx:735-738`). `separator` stays an opt-in
- *   rendering exactly that hairline — never a default.
+ *   it always spans the viewport, the tone plate with it, and only
+ *   the inner `Container` is width-capped.
+ * - **No section separator** — Home separates sections by whitespace
+ *   alone. The `separator` prop and its full-bleed `borderTop` are
+ *   removed entirely (Issue #1562 owner review): a content-width
+ *   `<Divider />` inside the section's Container is the only
+ *   sanctioned rule, and it never reaches the screen edge.
  *
  * Feature code composes inside it; it never sets section padding,
  * page background or a section-separating rule by hand.
@@ -64,8 +64,6 @@ export interface PageSectionProps {
 	label?: string;
 	/** Anchor `id` for in-page links (e.g. `#keyboard-layers`). */
 	id?: string;
-	/** Full-width hairline above the section (e.g. before a closing band). */
-	separator?: boolean;
 	/** `data-testid` hook for browser/integration selectors. */
 	testId?: string;
 	/**
@@ -75,10 +73,10 @@ export interface PageSectionProps {
 	 * (`src/routes/index.tsx:1331-1333` — the grid's centre column is
 	 * `min({sizes.measure}, …)`), so the default is now `default`.
 	 * Utility / index surfaces opt into the 1024 px canvas with
-	 * `wide`; the tone plate and the separator stay full-bleed
-	 * regardless, because they belong to the section, not to the
-	 * content column (Home's band keeps its 800 px content inside the
-	 * full-bleed span — `src/routes/index.tsx:439`).
+	 * `wide`; the tone plate stays full-bleed regardless, because it
+	 * belongs to the section, not to the content column (Home's band
+	 * keeps its 800 px content inside the full-bleed span —
+	 * `src/routes/index.tsx:439`).
 	 */
 	containerVariant?: ContainerVariant;
 	className?: string;
@@ -150,7 +148,6 @@ export function PageSection({
 	label,
 	name,
 	id,
-	separator = false,
 	testId,
 	// Issue #1562 — the default content measure follows Home: the 800px
 	// reading column (`src/routes/index.tsx:1331-1333`), not the 1024px
@@ -161,11 +158,11 @@ export function PageSection({
 }: PageSectionProps) {
 	// The section element is Home's full-bleed band: it always spans
 	// the viewport (Home's `gridColumn: '1 / -1'`,
-	// `src/routes/index.tsx:1334`) — the tone plate and the separator
-	// belong to the section, not to the content column. Only the inner
-	// Container is width-capped, so the content stays on the measure
-	// the section chose (Home's band re-applies the 800px measure
-	// inside the full-bleed span — `src/routes/index.tsx:439`).
+	// `src/routes/index.tsx:1334`) — the tone plate belongs to the
+	// section, not to the content column. Only the inner Container is
+	// width-capped, so the content stays on the measure the section
+	// chose (Home's band re-applies the 800px measure inside the
+	// full-bleed span — `src/routes/index.tsx:439`).
 	const content = <Container variant={containerVariant}>{children}</Container>;
 	return (
 		<section
@@ -179,14 +176,6 @@ export function PageSection({
 			className={cx(
 				css({
 					paddingBlock: RHYTHM_PADDING[rhythm],
-					// The opt-in hairline is Home's only full-width rule: the
-					// footer band's `borderTopWidth: '1px'` +
-					// `borderColor: 'border.subtle'`
-					// (`src/routes/index.tsx:735-738`). Home separates
-					// sections by whitespace alone — never render it by
-					// default.
-					borderTop: separator ? '1px solid' : undefined,
-					borderTopColor: separator ? 'border.subtle' : undefined,
 				}),
 				sectionRecipe({ tone }),
 				className,

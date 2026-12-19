@@ -99,7 +99,7 @@ export function CommissionPage() {
  */
 function StatusSection() {
 	return (
-		<PageSection labelledBy="commission-status-heading" separator>
+		<PageSection labelledBy="commission-status-heading">
 			<SectionHeading
 				id="commission-status-heading"
 				eyebrow="Status"
@@ -163,7 +163,7 @@ function ServicesSection() {
 	// takes the deliberate `feature` beat; the uniform body/body/body
 	// rhythm was the audit's 「text-only, no 緩急」 finding.
 	return (
-		<PageSection labelledBy="commission-services-heading" separator rhythm="feature">
+		<PageSection labelledBy="commission-services-heading" rhythm="feature">
 			<SectionHeading
 				id="commission-services-heading"
 				eyebrow="01 — Services"
@@ -243,7 +243,7 @@ function ServicesSection() {
 
 function ProcessSection() {
 	return (
-		<PageSection labelledBy="commission-process-heading" separator>
+		<PageSection labelledBy="commission-process-heading">
 			<SectionHeading
 				id="commission-process-heading"
 				eyebrow="02 — Process"
@@ -317,7 +317,7 @@ function ProcessSection() {
 
 function RequirementsSection() {
 	return (
-		<PageSection labelledBy="commission-requirements-heading" separator>
+		<PageSection labelledBy="commission-requirements-heading">
 			<SectionHeading
 				id="commission-requirements-heading"
 				eyebrow="03 — Requirements"
@@ -359,7 +359,7 @@ function RequirementsSection() {
 
 function SoftwareSection() {
 	return (
-		<PageSection labelledBy="commission-software-heading" separator tone="sunken">
+		<PageSection labelledBy="commission-software-heading" tone="sunken">
 			<SectionHeading
 				id="commission-software-heading"
 				eyebrow="04 — Software"
@@ -404,7 +404,7 @@ function SoftwareSection() {
 
 function ContactSection() {
 	return (
-		<PageSection labelledBy="commission-contact-heading" separator>
+		<PageSection labelledBy="commission-contact-heading">
 			<SectionHeading
 				id="commission-contact-heading"
 				eyebrow="05 — Contact"

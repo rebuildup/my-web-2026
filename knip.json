@@ -14,7 +14,6 @@
 		"scripts/capture/tools-ds.mjs",
 		"scripts/capture-ds1526.mjs",
 		"scripts/capture-1524.mjs",
-		"scripts/capture-1562.mjs",
 		"scripts/capture/site/final-crawl.mjs",
 		"scripts/audit/profile-frames.mjs",
 		"scripts/github-profile/motion-entry.ts",

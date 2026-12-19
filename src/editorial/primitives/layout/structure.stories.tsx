@@ -70,7 +70,7 @@ export const Rhythms: Story = {
 			<PageSection rhythm="body" labelledBy="rhythm-body">
 				<SectionHeading id="rhythm-body" title="body" />
 			</PageSection>
-			<PageSection rhythm="closing" labelledBy="rhythm-closing" separator>
+			<PageSection rhythm="closing" labelledBy="rhythm-closing">
 				<SectionHeading id="rhythm-closing" title="closing" />
 			</PageSection>
 		</div>

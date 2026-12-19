@@ -350,7 +350,6 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 							<PageSection
 								key={section.id}
 								labelledBy={`portfolio-section-${section.id}`}
-								separator
 								name="prose"
 							>
 								{/* Issue #1149 — the markdown body sections are the
@@ -369,7 +368,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 						);
 					})}
 					{project.links.length > 0 ? (
-						<PageSection labelledBy="portfolio-section-links" separator tone="sunken">
+						<PageSection labelledBy="portfolio-section-links" tone="sunken">
 							{/* Issue #1166 — the links are SUPPORTING material: a
 							    recessed band says so without a hue. The case-study
 							    body above stays on the ground (it is the page's
@@ -417,7 +416,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 						</PageSection>
 					) : null}
 					{showAdjacent ? (
-						<PageSection labelledBy="portfolio-section-adjacent" separator tone="raised">
+						<PageSection labelledBy="portfolio-section-adjacent" tone="raised">
 							<nav aria-labelledby="portfolio-section-adjacent">
 								{/*
 								 * Issue #767 — no eyebrow here. The numbered

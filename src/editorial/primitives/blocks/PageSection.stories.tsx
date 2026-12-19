@@ -8,8 +8,10 @@ import { SectionHeading } from './SectionHeading.tsx';
  * C-1/C-3). Since Issue #1562 its defaults are the Home standard
  * (`src/routes/index.tsx`): the 800px reading measure as the default
  * content width, the whitespace beat of Home's `rowGap 6 / 8`, and
- * the full-bleed tone plate with an opt-in `border.subtle` hairline.
- * Each story exercises a different rhythm / tone / separator face.
+ * the full-bleed tone plate. The `separator` prop and its full-bleed
+ * `borderTop` are removed entirely (Issue #1562 owner review) —
+ * a content-width `<Divider />` is the only sanctioned rule.
+ * Each story exercises a different rhythm / tone face.
  */
 const meta = {
 	title: 'editorial/PageSection',
@@ -64,28 +66,6 @@ export const Hero: Story = {
 					description="hero リズム。Home のヒーロー帯と同じ paddingBlock（base 6 / md 10）。"
 				/>
 				<p className={demoText}>1 ページに 1 つだけ置けるエントリーセクション。</p>
-			</>
-		),
-	},
-};
-
-/**
- * The opt-in full-width hairline — Home のフッター帯と同じ
- * `border.subtle` の 1px（`src/routes/index.tsx:735-738`）。
- */
-export const SeparatorHairline: Story = {
-	args: {
-		labelledBy: 'separator-heading',
-		separator: true,
-		children: (
-			<>
-				<SectionHeading
-					id="separator-heading"
-					eyebrow="Separator"
-					title="罫線区切り"
-					description="separator を指定したときだけ、セクション上端に Home のフッター髪線と同一の border.subtle 1px が引かれる。"
-				/>
-				<p className={demoText}>Home はセクション間を余白だけで区切る。罫線はオプトイン。</p>
 			</>
 		),
 	},

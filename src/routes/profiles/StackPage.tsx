@@ -87,7 +87,6 @@ export function StackPage({ data }: { data: StackPageData }) {
 					labelledBy="stack-closing-heading"
 					rhythm="closing"
 					tone="inverse"
-					separator
 					name="contact"
 				>
 					<SectionHeading
@@ -137,11 +136,7 @@ function StackSectionBlock({
 	index: number;
 }) {
 	return (
-		<PageSection
-			labelledBy={`stack-section-${section.id}`}
-			separator
-			testId={`stack-section-${section.id}`}
-		>
+		<PageSection labelledBy={`stack-section-${section.id}`} testId={`stack-section-${section.id}`}>
 			<SectionHeading
 				id={`stack-section-${section.id}`}
 				eyebrow={`${String(index).padStart(2, '0')} — ${section.titleEn}`}

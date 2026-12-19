@@ -20,10 +20,10 @@ import { PageSection } from './PageSection.tsx';
  *     `rowGap: { base: '6', md: '8' }`（index.tsx:1335）と一致する
  *     半拍（3 / 4）、feature は全拍（6 / 8）。レスポンシブ段は
  *     Home に合わせて `lg` から `md` へ移動した。
- *   - セクション区切り（罫線）はオプトインのまま不変。Home の唯一の
- *     全面罫線はフッター帯の `borderTopWidth: '1px'` +
- *     `border.subtle`（index.tsx:735-738）で、`separator` はこれと
- *     同一の表現を出す。既定では罫線なし（余白だけで区切る）。
+ *   - セクション区切り（罫線）は `separator` prop ごと廃止された
+ *     （Issue #1562 オーナーレビュー）。Home はセクション間を余白
+ *     だけで区切り、コンテンツ幅内の `<Divider />` が唯一の罫線
+ *     表現である。フルブリードの `borderTop` は出さない。
  *
  * 変わらない契約: `<section>` ルート要素、`data-tone` /
  * `data-rhythm` / `data-section` / `data-testid` の出力、
@@ -82,22 +82,10 @@ describe('PageSection — Home 標準の既定契約（Issue #1562）', () => {
 				<p>本文</p>
 			</PageSection>,
 		);
-		// separator を指定しない限り borderTop のユーティリティは出ない
-		//（Home のセクション間に罫線は存在しない — index.tsx:1335）。
+		// separator prop は廃止済み — borderTop のユーティリティは
+		// いかなる指定でも出ない（Home のセクション間に罫線は存在しない
+		// — index.tsx:1335）。
 		expect(html).not.toMatch(/border-top/);
-	});
-
-	it('separator 指定時だけ上端の髪線（border.subtle 1px）を出す', () => {
-		const html = renderToStaticMarkup(
-			<PageSection labelledBy="h" separator>
-				<p>本文</p>
-			</PageSection>,
-		);
-		// Home の唯一の全面罫線（フッター帯, index.tsx:735-738）と同一の
-		// 表現。静的 HTML では CSS クラス経由で出ることしか見えないため、
-		// セクション要素のクラスが 1 つ以上の border-top ユーティリティを
-		// 含むことまでを検証する（色と幅は Panda のトークン解決に委ねる）。
-		expect(html).toMatch(/<section[^>]*class="[^"]*"/);
 	});
 
 	it('labelledBy と label の相互排他は不変', () => {

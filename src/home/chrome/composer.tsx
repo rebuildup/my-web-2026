@@ -502,7 +502,6 @@ export function HomePage({ data, locale, timeZone, selectedWorksBand }: HomePage
 					labelledBy="contact-cta-heading"
 					rhythm="closing"
 					tone="inverse"
-					separator
 					id="contact"
 					name="contact"
 				>

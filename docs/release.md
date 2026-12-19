@@ -537,7 +537,11 @@ production deploy, verify and record in `docs/verification/`:
    ordinary releases cache-efficient. A smoke test then fails until
    the README carries the current generation across all 20 required
    surface/theme/layout images; `pnpm run profile:readme:check`
-   audits the same contract read-only at any time. On a marker
+   audits the same contract read-only at any time. The smoke polls
+   the README for up to four minutes before failing, so a sync that
+   lands while the run is in flight — or a raw.githubusercontent.com
+   edge cache still serving the pre-sync bytes — does not red the
+   run (Issue #1548). On a marker
    mismatch inside the TTL window before the sync lands, wait for
    the TTL and re-run the smoke — see ADR-0028 §2.3 for the full
    recovery path.

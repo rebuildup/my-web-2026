@@ -7,10 +7,11 @@ import { PageSection } from './PageSection.tsx';
 
 /**
  * PageHero — the entry composition every public page opens with
- * (Issue #1163, ADR-0023 §3).
+ * (Issue #1163, ADR-0023 §3; refreshed onto the Home band basis in
+ * Issue #1553).
  *
  * Why a primitive
- * --------------
+ * ---------------
  * The L-C review (F-12) recorded the same defect on every public
  * page: the entry block sat in the left half of the measure and the
  * right half stayed empty from the masthead to the first section.
@@ -25,8 +26,41 @@ import { PageSection } from './PageSection.tsx';
  * tracks, the alignment) and every page owns the CONTENT of the
  * right column. The composition is shared; the meaning is not.
  *
- * The structure
- * -------------
+ * The band (Issue #1553 — the Home basis)
+ * ---------------------------------------
+ * Home opens with a FULL-BLEED header band: the band spans the whole
+ * grid row, a decorative background layer bleeds to the viewport
+ * edges (`insetInline: 0`, vertically masked, low opacity —
+ * `src/routes/index.tsx`, `HeroFlow`), and the CONTENT re-applies the
+ * 800px reading measure so text alignment stays identical to the
+ * sections below (`src/routes/index.tsx:437-439`). Issue #1553 moves
+ * PageHero onto the same composition:
+ *
+ *   - the BAND is the design system's own recessed plate
+ *     (`tone="sunken"`, `tone-styles.ts`), spanning edge-to-edge —
+ *     the `<section>` element is already full-width; the `Container`
+ *     inside caps the content column, never the plate;
+ *   - a decorative wash rides on the band's own background. Home's
+ *     layer is its photo-column flow, which a shared primitive
+ *     cannot own, so the wash is a token gradient instead, fading
+ *     out toward the band's lower edge like Home's vertical mask
+ *     (`src/routes/index.tsx:344-347`). It is painted as a
+ *     `backgroundImage` layer, so it always sits BELOW the content —
+ *     the same order Home keeps (background flow first, content
+ *     above it) — with no stacking context and no z-index;
+ *   - the CONTENT composes on the 800px reading measure: PageHero
+ *     resolves `containerVariant` to `default` when the page does
+ *     not pass one, mirroring Home's `width:
+ *     min({sizes.measure}, …)` content column. Pages that already
+ *     pass `containerVariant="default"` (about / now / activity /
+ *     dotfiles) render unchanged; index- and utility-shaped pages
+ *     move their hero CONTENT from the 1024px canvas onto the
+ *     reading measure — the deliberate #1553 change. A page can
+ *     still opt back onto the page canvas with
+ *     `containerVariant="wide"`.
+ *
+ * The structure (unchanged contract, ADR-0023 §3)
+ * -----------------------------------------------
  *   - the title block takes 7 of 12 tracks: the eyebrow, the h1,
  *     the optional second title line, the lead and any chips stay
  *     on one measure, so the reading column is unchanged from the
@@ -64,14 +98,30 @@ export interface PageHeroProps {
 	readonly children?: ReactNode;
 	/**
 	 * The semantic content width the hero composes on (Issue #1522),
-	 * passed through to the underlying `PageSection`. The default
-	 * keeps every existing hero on the 1024 px page canvas; a
-	 * reading-focused page passes `default` (the 800 px reading
-	 * measure) so the hero and the sections below it share one
-	 * content column.
+	 * passed through to the underlying `PageSection`. Since #1553 the
+	 * default is the 800px reading measure (`sizes.measure`) — the
+	 * Home band's content re-applies the reading measure inside its
+	 * full-bleed band (`src/routes/index.tsx:437-439`), and the page
+	 * hero follows the same basis. A page may still pass `wide` to
+	 * compose the hero on the 1024px page canvas.
 	 */
 	readonly containerVariant?: ContainerVariant;
 }
+
+/**
+ * The full-bleed band's decorative wash (Issue #1553). Home's hero
+ * band carries an edge-to-edge, vertically masked decorative layer at
+ * low opacity (`src/routes/index.tsx:322-347`, `HeroFlow`). A shared
+ * primitive owns no media, so the wash is a token gradient: the step
+ * just below the sunken plate (`mono-surface-control`) fades to
+ * transparent down the band, echoing Home's vertical mask without
+ * copying its photo columns. As a `backgroundImage` layer it can
+ * never paint above the content.
+ */
+const bandClassName = css({
+	backgroundImage:
+		'linear-gradient(to bottom, var(--colors-mono-surface-control), transparent 72%)',
+});
 
 const eyebrowClassName = css({
 	margin: '0',
@@ -83,8 +133,8 @@ const eyebrowClassName = css({
 
 /**
  * The title is the page's DISPLAY size (`pageTitleFlush`), the same
- * one the pages used before the primitive — the primitive changes the
- * composition, not the type scale.
+ * one the pages used before the primitive — the #1553 refresh changes
+ * the composition, not the type scale.
  */
 const titleClassName = css(pageTitleFlush);
 
@@ -112,10 +162,26 @@ export function PageHero({
 	asideLabel,
 	aside,
 	children,
-	containerVariant,
+	// #1553: the hero content defaults onto the 800px reading measure —
+	// the Home band's content re-applies the reading measure inside the
+	// full-bleed band (`src/routes/index.tsx:437-439`). Pages that
+	// already pass `containerVariant="default"` are unchanged.
+	containerVariant = 'default',
 }: PageHeroProps) {
 	return (
-		<PageSection rhythm="hero" labelledBy={labelledBy} containerVariant={containerVariant}>
+		<PageSection
+			rhythm="hero"
+			// The recessed plate is what makes the hero read as a BAND
+			// rather than floating text on the page canvas: `sunken` is
+			// the DS's own full-bleed band surface (`tone-styles.ts`),
+			// and the `<section>` element already spans the viewport
+			// edge-to-edge — only the Container inside it was capping
+			// the content.
+			tone="sunken"
+			labelledBy={labelledBy}
+			containerVariant={containerVariant}
+			className={bandClassName}
+		>
 			<Grid template="12" gap="6">
 				<GridItem span={{ base: 12, md: 12, lg: 7 }}>
 					{eyebrow ? <p className={eyebrowClassName}>{eyebrow}</p> : null}

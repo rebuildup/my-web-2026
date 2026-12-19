@@ -57,8 +57,13 @@ const WALL_RATIOS = ['16 / 10', '4 / 3', '3 / 2'] as const;
  * chrome that competes with the media. The affordance moves to
  * hover (underline draws in) and focus (ring), so at rest the title
  * reads as typography, not as a link row.
+ *
+ * Issue #1556 — exported so the rebuilt index card shares the exact
+ * same link posture: both surfaces are thumbnail-led now, and the
+ * title link must not read as "default browser link" chrome on
+ * either.
  */
-const workTitleLinkClassName = /*#__PURE__*/ css({
+export const workTitleLinkClassName = /*#__PURE__*/ css({
 	color: 'inherit',
 	textDecoration: 'none',
 	_focusVisible: focusRing,

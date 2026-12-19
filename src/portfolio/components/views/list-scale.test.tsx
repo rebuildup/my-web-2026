@@ -58,11 +58,12 @@ import { ProjectCard } from '../cards/Tile.tsx';
 /**
  * Per-card DOM node ceiling; mirrors `PER_CARD_NODE_CEILING` in the harness.
  *
- * Issue #411 moved it from 20 to 22 because every card now renders the
- * `StateMark` (Issue #411): ONE `<span>` per card, no children. The
- * measured card is 20 nodes (21 when pinned), so the ceiling still
- * leaves exactly one node of headroom — the property this gate protects
- * is that the per-card cost stays CONSTANT, not that it stays at 19.
+ * The ceiling stays at 22 through the Issue #1556 rebuild: the
+ * thumbnail-led flat Panel card measures FEWER nodes than the plane it
+ * replaced (the summary / Role-Period dl / facet pills are gone), and
+ * a pinned row still carries exactly one extra node (the `Pinned`
+ * badge). The property this gate protects is that the per-card cost
+ * stays CONSTANT, not that it stays at any particular number.
  */
 const PER_CARD_NODE_CEILING = 22;
 
@@ -147,14 +148,11 @@ describe('project card — 100+ row pagination boundary', () => {
 		}
 	});
 
-	it('keeps the facet pills reachable as a named group', () => {
+	it('keeps the category word as reachable text (Issue #1556 rebuild)', () => {
 		const [markup] = renderCards(firstPage.projects);
-		// The facet group must expose its name through a real role,
-		// which is what the accessibility tree actually reads.
-		expect(markup).toMatch(/role="group"[^>]*aria-label="facets"/);
-		// …and the group must not be empty: a named group with no
-		// pills announces nothing.
-		expect(markup).toContain('aria-label="facets"');
+		// The Issue #1556 rebuild stripped the facet pills; the eyebrow
+		// word beside the `StateMark` is the category's text channel
+		// now (SC 1.4.1), so it must stay present per card.
 		expect(markup).toContain('Develop');
 	});
 

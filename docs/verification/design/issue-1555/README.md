@@ -2,12 +2,10 @@
 
 PC(1280px) / SP(390px) Before / After / Home comparison screenshots.
 
-## Pending
+## Captured (mock mode)
+- `after-links-pc1280.png` / `after-links-sp390.png` — /links after Divider additions
+- `home-pc1280.png` / `home-sp390.png` — Home reference
 
-Screenshot capture requires a running dev server + Playwright.
-Files to be added:
-- `before-pc1280.png` / `before-sp390.png`
-- `after-pc1280.png` / `after-sp390.png`
-- `home-pc1280.png` / `home-sp390.png`
-- `1555-pc.png` (composed Before/After/Home)
-- `1555-sp.png` (composed Before/After/Home)
+## Pending (requires production data)
+- `/about` page — returns 500 in mock mode (requires D1 data)
+- Before screenshots — require dev server on base branch

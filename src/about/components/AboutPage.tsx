@@ -1,77 +1,82 @@
-import { Fragment, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { PetCompanion, petSafeAreaStyle } from '../../editorial/mascot';
-import { EditorialIndex } from '../../editorial/primitives/blocks/EditorialIndex.tsx';
-import { PageHero } from '../../editorial/primitives/blocks/scaffold/PageHero.tsx';
-import { PageSection } from '../../editorial/primitives/blocks/scaffold/PageSection.tsx';
-import { SectionHeading } from '../../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
+import { PageHero } from '../../editorial/primitives/blocks/PageHero.tsx';
+import { PageSection } from '../../editorial/primitives/blocks/PageSection.tsx';
+import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
 import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
 import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
+import { Panel } from '../../editorial/primitives/feedback/Panel.tsx';
 import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
 import { Container } from '../../editorial/primitives/layout/Container.tsx';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
 import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
 import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
-import { ARROW_FORWARD_PATH } from '../../editorial/primitives/media/materialSymbolPaths.ts';
+import {
+	ARROW_FORWARD_PATH,
+	CODE_BRACKETS_PATH,
+	COMPUTER_PATH,
+	EMOTICONS_PATH,
+	INFO_PATH,
+	OPEN_IN_NEW_PATH,
+	PERSON_PATH,
+	PUBLIC_PATH,
+	TV_PATH,
+} from '../../editorial/primitives/media/materialSymbolPaths.ts';
 import {
 	cardTitleClassName,
 	cardTitleLinkClassName,
 } from '../../editorial/primitives/type/card-title.ts';
 import {
 	bodySansMd,
-	eyebrowMonoSm,
-	eyebrowMonoXs,
-	eyebrowMonoXsLoose,
-	noteSansMd,
 	noteSansSm,
-	rowGap3,
 	rowWrapGap3,
 	sizeTitle,
 	spaceSection,
 } from '../../editorial/primitives/type/shared-styles.ts';
 import type { PortfolioProject } from '../../portfolio/data/schema.ts';
-import type { CareerEntry } from '../profile/career.ts';
-import type { SkillEntry } from '../profile/skills.ts';
+import type { CareerEntry, CareerEntryKind } from '../profile/career.ts';
+import {
+	SKILL_CATEGORY_LABELS,
+	SKILL_CONTEXTS,
+	type SkillCategory,
+	type SkillEntry,
+	groupSkillsByContext,
+} from '../profile/skills.ts';
 import type { AboutPageData } from '../profile/types.ts';
 import { AboutSectionSpy } from './AboutSectionSpy.tsx';
-import { CareerTimeline } from './CareerTimeline.tsx';
-import { SkillsList } from './SkillsList.tsx';
 
 /**
  * AboutPage — `/about` route surface (presentation only).
  *
+ * Layout (Issue #1555): the page is rebuilt in the style of the
+ * home route (`src/routes/index.tsx`) — flat sections on the 800 px
+ * reading measure (`PageSection` default `containerVariant`, no tone
+ * plates), a stacked `SectionHeading` (no numbered eyebrows) above
+ * each body, and every body composed as a `Grid` of flat `Panel`
+ * cards. A card carries an icon + title, a short summary, and where
+ * the data backs it a link; the card markup is inlined here, and the
+ * former child renderers (`SkillsList`, `CareerTimeline`, the hero's
+ * `NarrativeIndex` aside, `PlanLane`) are gone.
+ *
  * Reading order (per `docs/personal/domain.md` §12):
  *   - Hero: identity (name + handle + role)
- *   - 01 — Identity      (name / handle / role cluster as data)
- *   - 02 — Interests     (the throughlines that connect portfolio items)
- *   - 03 — Skills        (evidence-linked toolchain, current vs past)
- *   - 04 — Experience    (curated narrative subset of /portfolio)
- *   - 05 — Career        (verified history timeline, Issue #389)
- *   - 06 — Current       (today)
- *   - 07 — Future        (active vs parked)
- *   - Footer             (finds-me-elsewhere external handles)
+ *   - Identity   (name / handle / role cluster as data)
+ *   - Interests  (the throughlines that connect portfolio items)
+ *   - Skills     (evidence-linked toolchain, current vs past)
+ *   - Experience (curated narrative subset of /portfolio)
+ *   - Career     (verified history timeline, Issue #389)
+ *   - Current    (today)
+ *   - Future     (plans, active vs parked)
+ *   - Footer     (finds-me-elsewhere external handles)
  *
- * The companion character (Issue #274) is not a section and owns no
- * number: owner instruction 2026-11-01 moved Melty to a page-level
- * floating overlay, drawn once after the footer.
+ * Section ids stay `about-section-identity` … `about-section-future`:
+ * `AboutSectionSpy` observes them by convention and its strip must
+ * keep working across this rebuild.
  *
- * The Hero adopts the same 4/12 (rail) + 8/12 (lead) grid split
- * as the home hero. The body sections use the spread
- * `SectionHeading` variant so the heading cluster sits in the
- * narrow left column and the section body sits in the wide right
- * column — same coordinate system as the home / portfolio
- * surfaces.
- *
- * Width (Issue #1521): `/about` is a reading page, so every section
- * composes on the 800 px reading measure (`PageSection
- * containerVariant="default"` — the prop #1541 added, shared with
- * /now · /activity) — layout-system.md §5.0's "reading content →
- * `default`". No section carries its own width.
- *
- * Each section heading is `01`–`05` (the page header is the hero).
- * Numbers stay in editorial order; inserting / removing a section
- * means renumbering the remaining ones (per the home `01`–`04`
- * pattern).
+ * The companion character (Issue #274) is not a section: owner
+ * instruction 2026-11-01 moved Melty to a page-level floating
+ * overlay, drawn once after the footer.
  *
  * Per narrative invariant (`docs/personal/domain.md` §11.4) the
  * page must NOT hard-code skill percentages or "current value"
@@ -111,11 +116,58 @@ const SITE_REFERENCE_LINKS: ReadonlyArray<{ href: string; label: string }> = [
 	{ href: '/stack', label: '開発スタック / Stack' },
 ];
 
+/** Career kinds keep the knowledge-model vocabulary on the cards. */
+const CAREER_KIND_LABELS: Readonly<Record<CareerEntryKind, string>> = {
+	event: '出来事',
+	state: '現在の状態',
+	planned: '予定',
+};
+
+const CAREER_KIND_TONES: Readonly<Record<CareerEntryKind, 'accent' | 'neutral'>> = {
+	event: 'neutral',
+	state: 'accent',
+	planned: 'neutral',
+};
+
+/** Decorative per-category glyph for the skill cards. */
+const SKILL_CATEGORY_ICONS: Readonly<Record<SkillCategory, string>> = {
+	language: CODE_BRACKETS_PATH,
+	framework: CODE_BRACKETS_PATH,
+	platform: COMPUTER_PATH,
+	sdk: COMPUTER_PATH,
+	tool: OPEN_IN_NEW_PATH,
+	'design-tool': TV_PATH,
+};
+
 const bodyText = css({
 	fontFamily: 'sans',
 	fontSize: 'md',
 	color: 'text.default',
 	lineHeight: '1.6',
+});
+
+const cardMetaStyle = css({
+	margin: '0',
+	fontFamily: 'mono',
+	fontSize: 'xs',
+	letterSpacing: '0.04em',
+	color: 'text.muted',
+});
+
+const cardSummaryStyle = css({
+	margin: '0',
+	fontFamily: 'sans',
+	fontSize: 'md',
+	lineHeight: '1.6',
+	color: 'text.default',
+});
+
+const cardLinkListStyle = css({
+	listStyle: 'none',
+	margin: '0',
+	padding: '0',
+	fontFamily: 'sans',
+	fontSize: 'sm',
 });
 
 export function AboutPage({ data, footerExtras }: AboutPageProps) {
@@ -124,8 +176,8 @@ export function AboutPage({ data, footerExtras }: AboutPageProps) {
 	// Issue #1296 — `planned` entries are intentions with a date, not
 	// facts (the knowledge model keeps the kinds distinct). They must
 	// not sit inside the verified-history timeline where a recruiter
-	// reads "what happened"; they move to the Future section's plan
-	// lane, next to the active/parked intentions they belong with.
+	// reads "what happened"; they move to the Future section's grid,
+	// next to the active/parked intentions they belong with.
 	const careerHistory = career.filter((entry) => entry.kind !== 'planned');
 	const careerPlans = career.filter((entry) => entry.kind === 'planned');
 	return (
@@ -156,45 +208,12 @@ export function AboutPage({ data, footerExtras }: AboutPageProps) {
 /* -------------------------------------------------------------------------- */
 
 /**
- * The narrative order the hero rail names (Issue #823).
- *
- * The separators between the steps are DRAWN, not typed: the `→`
- * is a Material Symbols glyph, so the rail carries no `→`
- * character in the text layer any more (the rail itself is
- * `aria-hidden`, so the sequence stays a visual cue).
+ * Title-led hero: identity only. Issue #1555 removes the
+ * `NarrativeIndex` aside — the wayfinding role it played is owned by
+ * `AboutSectionSpy`, and the hero keeps the whitespace-as-title-page
+ * composition the `PageHero` primitive documents for pages with no
+ * right-column content.
  */
-const NARRATIVE_ORDER = [
-	'identity',
-	'interests',
-	'skills',
-	'experience',
-	'career',
-	'current',
-	'future',
-] as const;
-
-/**
- * The narrative index — the page's own seven sections, in order.
- *
- * Issue #1163 — the index used to be one wrapped mono line in the
- * left column: unreadable, and the right half of the entry stayed
- * empty. It is now the hero's right column, one row per section, and
- * each row links to its section, so the index is a way into the page
- * rather than a caption.
- */
-function NarrativeIndex() {
-	return (
-		<EditorialIndex
-			ariaLabel="Sections"
-			items={NARRATIVE_ORDER.map((step, index) => ({
-				href: `#about-section-${step}`,
-				number: String(index + 1).padStart(2, '0'),
-				label: step,
-			}))}
-		/>
-	);
-}
-
 function Hero({ identity }: { identity: AboutPageData['identity'] }) {
 	return (
 		<PageHero
@@ -202,9 +221,6 @@ function Hero({ identity }: { identity: AboutPageData['identity'] }) {
 			eyebrow="/about · profile"
 			title={identity.name}
 			description={identity.role}
-			asideLabel="Narrative"
-			aside={<NarrativeIndex />}
-			containerVariant="default"
 		>
 			<p
 				lang="ja"
@@ -239,45 +255,129 @@ function Hero({ identity }: { identity: AboutPageData['identity'] }) {
 }
 
 /* -------------------------------------------------------------------------- */
+/* Card                                                                       */
+/* -------------------------------------------------------------------------- */
+
+interface CardLink {
+	readonly label: string;
+	readonly href: string;
+}
+
+interface InfoCardProps {
+	/** Decorative Material Symbol glyph identifying the card's kind. */
+	readonly icon: string;
+	readonly title?: string;
+	/** In-page target for a linked card title (e.g. `/portfolio/<slug>`). */
+	readonly titleHref?: string;
+	readonly badge?: { readonly label: string; readonly tone: 'accent' | 'neutral' };
+	/** Small mono line under the title row (dates, context labels). */
+	readonly meta?: string;
+	/** The card's short summary — Japanese copy, verbatim from data. */
+	readonly summary?: string;
+	/** Optional trailing link list (evidence, provenance sources). */
+	readonly links?: readonly CardLink[];
+	readonly linksLabel?: string;
+	readonly children?: ReactNode;
+}
+
+/**
+ * InfoCard — the one flat card every body section composes from
+ * (Issue #1555). Inlined here on purpose: the section bodies are the
+ * only consumers, and a child renderer per section is what the
+ * rebuild removes. `Panel` carries the surface vocabulary; the card
+ * adds icon / title / summary / optional link on top of it.
+ */
+function InfoCard({
+	icon,
+	title,
+	titleHref,
+	badge,
+	meta,
+	summary,
+	links,
+	linksLabel,
+	children,
+}: InfoCardProps) {
+	return (
+		<Panel as="article" variant="surface" frame padding="6">
+			<Stack gap="3">
+				{icon || title || badge ? (
+					<header className={css(rowWrapGap3)}>
+						{icon ? (
+							<MaterialSymbol
+								d={icon}
+								size={20}
+								className={css({ color: 'text.muted', flexShrink: '0' })}
+							/>
+						) : null}
+						{title ? (
+							<h3 className={cardTitleClassName}>
+								{titleHref ? (
+									<a href={titleHref} className={cardTitleLinkClassName}>
+										{title}
+									</a>
+								) : (
+									title
+								)}
+							</h3>
+						) : null}
+						{badge ? <Badge tone={badge.tone}>{badge.label}</Badge> : null}
+					</header>
+				) : null}
+				{meta ? <p className={cardMetaStyle}>{meta}</p> : null}
+				{summary ? (
+					<p lang="ja" className={cardSummaryStyle}>
+						{summary}
+					</p>
+				) : null}
+				{children}
+				{links && links.length > 0 ? (
+					<Cluster
+						as="ul"
+						gap="4"
+						align="start"
+						aria-label={linksLabel}
+						className={cardLinkListStyle}
+					>
+						{links.map((link) => (
+							<li key={link.href}>
+								<TextLink
+									href={link.href}
+									rel={link.href.startsWith('http') ? 'noreferrer' : undefined}
+								>
+									{link.label}
+								</TextLink>
+							</li>
+						))}
+					</Cluster>
+				) : null}
+			</Stack>
+		</Panel>
+	);
+}
+
+/* -------------------------------------------------------------------------- */
 /* Identity section                                                           */
 /* -------------------------------------------------------------------------- */
 
 function IdentitySection({ identity }: { identity: AboutPageData['identity'] }) {
-	const rows: ReadonlyArray<{ label: string; value: string }> = [
-		{ label: 'Name', value: identity.name },
-		{ label: 'Handle', value: identity.handle },
-		{ label: 'Role', value: identity.role },
+	const rows: ReadonlyArray<{ label: string; value: string; icon: string }> = [
+		{ label: 'Name', value: identity.name, icon: PERSON_PATH },
+		{ label: 'Handle', value: identity.handle, icon: PUBLIC_PATH },
+		{ label: 'Role', value: identity.role, icon: COMPUTER_PATH },
 	];
 	return (
-		<PageSection labelledBy="about-section-identity" containerVariant="default">
+		<PageSection labelledBy="about-section-identity">
 			<SectionHeading
 				id="about-section-identity"
-				eyebrow="01 — Identity"
 				title="人物像 / Identity"
 				description="学校・制作・開発の surface が分かれても、一人の人物から自然に生えているように。"
-				variant="spread"
 			>
-				<dl
-					className={css({
-						margin: '0',
-						display: 'grid',
-						gridTemplateColumns: 'auto 1fr',
-						columnGap: '6',
-						rowGap: '3',
-						fontFamily: 'sans',
-						fontSize: 'md',
-						color: 'text.default',
-					})}
-				>
+				<Grid columns={3}>
 					{rows.map((row) => (
-						<Fragment key={row.label}>
-							<dt className={css(eyebrowMonoXs)}>{row.label}</dt>
-							<dd lang="ja" className={css({ margin: '0' })}>
-								{row.value}
-							</dd>
-						</Fragment>
+						<InfoCard key={row.label} icon={row.icon} title={row.label} summary={row.value} />
 					))}
-				</dl>
+				</Grid>
 			</SectionHeading>
 		</PageSection>
 	);
@@ -287,80 +387,32 @@ function IdentitySection({ identity }: { identity: AboutPageData['identity'] }) 
 /* Interests section                                                          */
 /* -------------------------------------------------------------------------- */
 
+/** Decorative glyph per throughline card, in narrative order. */
+const INTEREST_ICONS: ReadonlyArray<string> = [
+	CODE_BRACKETS_PATH,
+	OPEN_IN_NEW_PATH,
+	EMOTICONS_PATH,
+	INFO_PATH,
+];
+
 function InterestsSection({ interests }: { interests: AboutPageData['interests'] }) {
 	return (
-		/* Issue #1166 — the page's sections get a surface rhythm.
-		   The L-C review (F-13) recorded nine body sections on one
-		   flat ground: every band looked the same, so the reader had
-		   no way to feel the change of subject. The monochrome ladder
-		   (sunken / raised) marks the CONTENT's kinds — thinking,
-		   record, now — and the closing section is lifted off the page
-		   as its last statement. No hue: a colour field here would be
-		   decoration, and the contract forbids it. The closing band is
-		   `raised`, not `inverse`: the neutral Badge inside it (the
-		   「Active」/「Parked」 labels) has no ink pair that survives
-		   the inverse plate — light label on a light pill — so the
-		   page turns with the monochrome ladder instead. */
-		<PageSection labelledBy="about-section-interests" tone="sunken" containerVariant="default">
+		<PageSection labelledBy="about-section-interests">
 			<SectionHeading
 				id="about-section-interests"
-				eyebrow="02 — Interests"
 				title="興味 / Throughlines"
 				description="バラバラに見える活動が同じ人物から出てくる理由。プロジェクトを貫く throughline。"
-				variant="spread"
 			>
-				<Stack as="ol" gap="10" className={listResetClassName}>
+				<Grid columns={2}>
 					{interests.map((interest, index) => (
-						<li
+						<InfoCard
 							key={interest.title}
-							className={css({
-								display: 'flex',
-								flexDirection: 'column',
-								gap: '2',
-								borderBlockStartWidth: '1px',
-								borderBlockStartStyle: 'solid',
-								borderBlockStartColor: 'border.subtle',
-								paddingBlockStart: '4',
-							})}
-						>
-							<header
-								className={css({
-									display: 'flex',
-									alignItems: 'baseline',
-									gap: '3',
-								})}
-							>
-								<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
-									{String(index + 1).padStart(2, '0')}
-								</span>
-								<h3
-									className={css({
-										margin: '0',
-										fontFamily: 'heading',
-										fontSize: 'lg',
-										fontWeight: '700',
-										color: 'text.default',
-										letterSpacing: '-0.01em',
-									})}
-								>
-									{interest.title}
-								</h3>
-							</header>
-							<p
-								lang="ja"
-								className={css({
-									margin: '0',
-									fontFamily: 'sans',
-									fontSize: 'md',
-									lineHeight: '1.6',
-									color: 'text.default',
-								})}
-							>
-								{interest.description}
-							</p>
-						</li>
+							icon={INTEREST_ICONS[index] ?? ARROW_FORWARD_PATH}
+							title={interest.title}
+							summary={interest.description}
+						/>
 					))}
-				</Stack>
+				</Grid>
 			</SectionHeading>
 		</PageSection>
 	);
@@ -370,17 +422,52 @@ function InterestsSection({ interests }: { interests: AboutPageData['interests']
 /* Skills section                                                             */
 /* -------------------------------------------------------------------------- */
 
+function skillContextLabel(skill: SkillEntry): string | undefined {
+	return SKILL_CONTEXTS.find((context) => context.id === skill.context)?.label;
+}
+
 function SkillsSection({ skills }: { skills: readonly SkillEntry[] }) {
+	const buckets = groupSkillsByContext(skills);
 	return (
-		<PageSection labelledBy="about-section-skills" containerVariant="default">
+		<PageSection labelledBy="about-section-skills">
 			<SectionHeading
 				id="about-section-skills"
-				eyebrow="03 — Skills"
 				title="技術 / Skills"
 				description="制作記録で裏付けられた技術だけを掲載。習熟度の数値化はしません。"
-				variant="spread"
 			>
-				<SkillsList skills={skills} />
+				{buckets.length === 0 ? (
+					<output
+						className={css({
+							display: 'flex',
+							flexDirection: 'column',
+							gap: '3',
+							paddingBlock: '8',
+							color: 'text.muted',
+						})}
+					>
+						<p className={css(bodySansMd)}>根拠となる制作記録が確認できた技術はまだありません。</p>
+					</output>
+				) : (
+					<Grid columns={2}>
+						{buckets.flatMap((bucket) =>
+							bucket.skills.map((skill) => (
+								<InfoCard
+									key={skill.id}
+									icon={SKILL_CATEGORY_ICONS[skill.category]}
+									title={skill.name}
+									badge={{
+										label: SKILL_CATEGORY_LABELS[skill.category],
+										tone: skill.category === 'language' ? 'accent' : 'neutral',
+									}}
+									meta={skillContextLabel(skill)}
+									summary={skill.summary}
+									links={skill.evidence}
+									linksLabel={`${skill.name} の根拠`}
+								/>
+							)),
+						)}
+					</Grid>
+				)}
 			</SectionHeading>
 		</PageSection>
 	);
@@ -392,13 +479,11 @@ function SkillsSection({ skills }: { skills: readonly SkillEntry[] }) {
 
 function ExperienceSection({ projects }: { projects: readonly PortfolioProject[] }) {
 	return (
-		<PageSection labelledBy="about-section-experience" tone="sunken" containerVariant="default">
+		<PageSection labelledBy="about-section-experience">
 			<SectionHeading
 				id="about-section-experience"
-				eyebrow="04 — Experience"
 				title="経験 / Selected work"
 				description="公開作品の中から語り順で選んだ subset。canonical list は /portfolio 側。"
-				variant="spread"
 			>
 				{projects.length === 0 ? (
 					<output
@@ -415,13 +500,33 @@ function ExperienceSection({ projects }: { projects: readonly PortfolioProject[]
 						</p>
 					</output>
 				) : (
-					<Stack as="ol" gap="0" className={listResetClassName}>
+					<Grid columns={2}>
 						{projects.map((project) => (
-							<li key={project.id}>
-								<ExperienceCard project={project} />
-							</li>
+							<InfoCard
+								key={project.id}
+								icon={ARROW_FORWARD_PATH}
+								title={project.title}
+								titleHref={`/portfolio/${project.slug}`}
+								meta={
+									[
+										project.facets[0]
+											? (FACET_LABEL[project.facets[0]] ?? project.facets[0])
+											: undefined,
+										project.periodLabel,
+									]
+										.filter(Boolean)
+										.join(' / ') || undefined
+								}
+								summary={project.summary}
+							>
+								{project.role ? (
+									<p lang="ja" className={css(noteSansSm)}>
+										役割: {project.role}
+									</p>
+								) : null}
+							</InfoCard>
 						))}
-					</Stack>
+					</Grid>
 				)}
 				<p
 					lang="ja"
@@ -440,71 +545,55 @@ function ExperienceSection({ projects }: { projects: readonly PortfolioProject[]
 	);
 }
 
-function ExperienceCard({ project }: { project: PortfolioProject }) {
-	const type = project.facets[0]
-		? (FACET_LABEL[project.facets[0]] ?? project.facets[0])
-		: 'Project';
-	return (
-		<article
-			className={css({
-				display: 'flex',
-				flexDirection: 'column',
-				gap: '3',
-				paddingBlock: '6',
-				borderBlockStartWidth: '1px',
-				borderBlockStartColor: 'border.subtle',
-				borderBlockStartStyle: 'solid',
-			})}
-		>
-			<header className={css(rowWrapGap3)}>
-				<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
-					{type}
-				</span>
-				{project.periodLabel ? (
-					<span
-						className={css({
-							fontFamily: 'mono',
-							fontSize: 'xs',
-							letterSpacing: '0.04em',
-							color: 'text.muted',
-						})}
-					>
-						{project.periodLabel}
-					</span>
-				) : null}
-			</header>
-			<h3 className={cardTitleClassName}>
-				<a href={`/portfolio/${project.slug}`} className={cardTitleLinkClassName}>
-					{project.title}
-				</a>
-			</h3>
-			<p lang="ja" className={css(noteSansMd)}>
-				{project.summary}
-			</p>
-			{project.role ? (
-				<p lang="ja" className={css(noteSansSm)}>
-					役割: {project.role}
-				</p>
-			) : null}
-		</article>
-	);
-}
-
 /* -------------------------------------------------------------------------- */
 /* Career section                                                             */
 /* -------------------------------------------------------------------------- */
 
 function CareerSection({ entries }: { entries: readonly CareerEntry[] }) {
 	return (
-		<PageSection labelledBy="about-section-career" containerVariant="default">
+		<PageSection labelledBy="about-section-career">
 			<SectionHeading
 				id="about-section-career"
-				eyebrow="05 — Career"
 				title="経歴 / History"
 				description="旧サイトの年表を出典つきで再構成し、確認済みの項目だけを掲載しています。"
-				variant="spread"
 			>
-				<CareerTimeline entries={entries} />
+				{entries.length === 0 ? (
+					<output
+						className={css({
+							display: 'flex',
+							flexDirection: 'column',
+							gap: '3',
+							paddingBlock: '8',
+							color: 'text.muted',
+						})}
+					>
+						<p className={css(bodySansMd)}>公開が承認された経歴項目はまだありません。</p>
+						<p className={css(noteSansSm)}>
+							旧サイトの記録は確認待ちの項目として保持しています。確認が済み次第、ここに表示されます。
+						</p>
+					</output>
+				) : (
+					<Grid columns={2}>
+						{entries.map((entry) => (
+							<InfoCard
+								key={entry.id}
+								icon={INFO_PATH}
+								title={entry.title}
+								badge={{
+									label: CAREER_KIND_LABELS[entry.kind],
+									tone: CAREER_KIND_TONES[entry.kind],
+								}}
+								meta={entry.dateLabel}
+								summary={entry.summary}
+								links={entry.sources.map((source) => ({
+									label: source.label ?? source.url,
+									href: source.url,
+								}))}
+								linksLabel={`${entry.title} の出典`}
+							/>
+						))}
+					</Grid>
+				)}
 			</SectionHeading>
 		</PageSection>
 	);
@@ -516,40 +605,17 @@ function CareerSection({ entries }: { entries: readonly CareerEntry[] }) {
 
 function CurrentSection({ items }: { items: readonly string[] }) {
 	return (
-		<PageSection labelledBy="about-section-current" tone="sunken" containerVariant="default">
+		<PageSection labelledBy="about-section-current">
 			<SectionHeading
 				id="about-section-current"
-				eyebrow="06 — Current"
 				title="現在 / Today"
 				description="今、時間を割いていること。半年程度の freshness を想定。"
-				variant="spread"
 			>
-				<Stack as="ul" gap="4" className={cx(listResetClassName, bodyText)}>
+				<Grid columns={2}>
 					{items.map((item) => (
-						<li
-							key={item}
-							className={css({
-								display: 'flex',
-								gap: '3',
-								alignItems: 'baseline',
-								borderBlockStartWidth: '1px',
-								borderBlockStartStyle: 'solid',
-								borderBlockStartColor: 'border.subtle',
-								paddingBlockStart: '4',
-							})}
-						>
-							<MaterialSymbol
-								className={css({
-									flexShrink: '0',
-									color: 'text.muted',
-								})}
-								d={ARROW_FORWARD_PATH}
-								size={12}
-							/>
-							<span>{item}</span>
-						</li>
+						<InfoCard key={item} icon={ARROW_FORWARD_PATH} summary={item} />
 					))}
-				</Stack>
+				</Grid>
 			</SectionHeading>
 		</PageSection>
 	);
@@ -569,109 +635,40 @@ function FutureSection({
 	plans: readonly CareerEntry[];
 }) {
 	return (
-		<PageSection labelledBy="about-section-future" tone="raised" containerVariant="default">
+		<PageSection labelledBy="about-section-future">
 			<SectionHeading
 				id="about-section-future"
-				eyebrow="07 — Future"
 				title="今後 / Active & parked"
 				description="active = 今、方向として進めていること。parked = 意図的に保留しているもの。"
-				variant="spread"
 			>
-				{plans.length > 0 ? <PlanLane entries={plans} /> : null}
-				<Grid columns={2} columnGap="6" rowGap="6">
-					<FutureColumn tone="active" label="Active" items={active} />
-					<FutureColumn tone="parked" label="Parked" items={parked} />
+				<Grid columns={2}>
+					{plans.map((entry) => (
+						<InfoCard
+							key={entry.id}
+							icon={ARROW_FORWARD_PATH}
+							title={entry.title}
+							badge={{ label: CAREER_KIND_LABELS[entry.kind], tone: CAREER_KIND_TONES[entry.kind] }}
+							meta={entry.dateLabel}
+							summary={entry.summary}
+						/>
+					))}
+					<InfoCard icon={ARROW_FORWARD_PATH} title="Active">
+						<Stack as="ul" gap="3" className={cx(listResetClassName, bodyText)}>
+							{active.map((item) => (
+								<li key={item}>{item}</li>
+							))}
+						</Stack>
+					</InfoCard>
+					<InfoCard icon={INFO_PATH} title="Parked">
+						<Stack as="ul" gap="3" className={cx(listResetClassName, bodyText)}>
+							{parked.map((item) => (
+								<li key={item}>{item}</li>
+							))}
+						</Stack>
+					</InfoCard>
 				</Grid>
 			</SectionHeading>
 		</PageSection>
-	);
-}
-
-/**
- * The dated-plan lane (Issue #1296). `kind: 'planned'` career entries
- * are intentions with a date — keeping them here, visually distinct
- * from both the verified timeline and the undated active/parked
- * lists, is what stops a future date from reading as a fact.
- */
-function PlanLane({ entries }: { entries: readonly CareerEntry[] }) {
-	return (
-		<Stack
-			as="section"
-			gap="3"
-			aria-label="予定 / Planned"
-			className={css({ marginBlockEnd: '6' })}
-		>
-			<span className={css(eyebrowMonoXs)}>予定 / Planned</span>
-			<Stack as="ul" gap="0" className={listResetClassName}>
-				{entries.map((entry) => (
-					<li
-						key={entry.id}
-						className={css({
-							display: 'flex',
-							gap: '3',
-							alignItems: 'baseline',
-							borderBlockStartWidth: '1px',
-							borderBlockStartStyle: 'solid',
-							borderBlockStartColor: 'border.subtle',
-							paddingBlock: '4',
-						})}
-					>
-						<span
-							className={css({
-								fontFamily: 'mono',
-								fontSize: 'sm',
-								letterSpacing: '0.04em',
-								color: 'text.muted',
-								minWidth: '7ch',
-								flexShrink: '0',
-							})}
-						>
-							{entry.dateLabel}
-						</span>
-						<span className={bodyText}>{entry.title}</span>
-					</li>
-				))}
-			</Stack>
-		</Stack>
-	);
-}
-
-function FutureColumn({
-	tone,
-	label,
-	items,
-}: {
-	tone: 'active' | 'parked';
-	label: string;
-	items: readonly string[];
-}) {
-	return (
-		<Stack gap="4">
-			<header className={css(rowGap3)}>
-				<Badge tone={tone === 'active' ? 'accent' : 'neutral'}>{label}</Badge>
-			</header>
-			<Stack as="ul" gap="4" className={cx(listResetClassName, bodyText)}>
-				{items.map((item) => (
-					<li
-						key={item}
-						className={css({
-							display: 'flex',
-							gap: '3',
-							alignItems: 'baseline',
-							borderBlockStartWidth: '1px',
-							borderBlockStartStyle: 'solid',
-							borderBlockStartColor: 'border.subtle',
-							paddingBlockStart: '4',
-						})}
-					>
-						<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
-							{tone === 'active' ? '◆' : '·'}
-						</span>
-						<span>{item}</span>
-					</li>
-				))}
-			</Stack>
-		</Stack>
 	);
 }
 
@@ -696,27 +693,22 @@ function ExternalHandlesFooter({
 			{/* Issue #1521 — the page reads on the 800 px measure. The
 			    footer's "elsewhere" block sits on the same column as the
 			    sections above it, so the closing band shares the page's
-			    single width decision (Container `default`, not `wide`). */}
+			    single width decision. */}
 			<Container>
 				<Stack gap="6">
-					<Stack gap="2">
-						<span aria-hidden="true" className={css(eyebrowMonoSm)}>
-							08 — Finds me elsewhere
-						</span>
-						<h2
-							id="about-footer-heading"
-							className={css(sizeTitle, {
-								margin: '0',
-								fontFamily: 'heading',
-								fontWeight: '700',
-								lineHeight: '1.15',
-								letterSpacing: '-0.02em',
-								color: 'text.default',
-							})}
-						>
-							他の場所で見つける / Elsewhere
-						</h2>
-					</Stack>
+					<h2
+						id="about-footer-heading"
+						className={css(sizeTitle, {
+							margin: '0',
+							fontFamily: 'heading',
+							fontWeight: '700',
+							lineHeight: '1.15',
+							letterSpacing: '-0.02em',
+							color: 'text.default',
+						})}
+					>
+						他の場所で見つける / Elsewhere
+					</h2>
 					<Cluster as="ul" gap="3" className={listResetClassName}>
 						{handles.map((handle) => (
 							<li key={handle.href}>

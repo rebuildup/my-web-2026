@@ -1,10 +1,13 @@
 import { css, cx } from '../../../../styled-system/css';
+import { Fragment } from 'react';
 import { Badge } from '../../../editorial/primitives/controls/Badge.tsx';
 
+import { Divider } from '../../../editorial/primitives/blocks/Divider.tsx';
 import { PageSection } from '../../../editorial/primitives/blocks/PageSection.tsx';
 import { SectionHeading } from '../../../editorial/primitives/blocks/SectionHeading.tsx';
 import { SkipLink } from '../../../editorial/primitives/blocks/SkipLink.tsx';
 import { TextLink } from '../../../editorial/primitives/feedback/TextLink.tsx';
+import { Container } from '../../../editorial/primitives/layout/Container.tsx';
 import { Cluster, Stack, listResetClassName } from '../../../editorial/primitives/layout/Flow.tsx';
 import { Grid, Split } from '../../../editorial/primitives/layout/Grid.tsx';
 import {
@@ -343,28 +346,31 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 							    the asset. */}
 						<PortfolioEvidenceNotice evidenceStatus={project.evidenceStatus} />
 					</PageSection>
-					{SECTION_DEFINITIONS.map((section) => {
+					{SECTION_DEFINITIONS.map((section, sectionIndex) => {
 						const body = project[section.field];
 						if (!body || body.trim() === '') return null;
 						return (
-							<PageSection
-								key={section.id}
-								labelledBy={`portfolio-section-${section.id}`}
-								name="prose"
-							>
-								{/* Issue #1149 — the markdown body sections are the
+							<Fragment key={section.id}>
+								{sectionIndex > 0 ? (
+									<Container variant="default">
+										<Divider decorative />
+									</Container>
+								) : null}
+								<PageSection labelledBy={`portfolio-section-${section.id}`} name="prose">
+									{/* Issue #1149 — the markdown body sections are the
 								    PROSE sections the composition contract's
 								    CL-11 exemption is scoped to. Naming them
 								    makes the exemption exact: the hero, the
 								    links section and the adjacent-works section
 								    are still judged. */}
-								<SectionHeading
-									id={`portfolio-section-${section.id}`}
-									eyebrow={section.eyebrow}
-									title={section.title}
-								/>
-								<PortfolioMarkdown source={body} />
-							</PageSection>
+									<SectionHeading
+										id={`portfolio-section-${section.id}`}
+										eyebrow={section.eyebrow}
+										title={section.title}
+									/>
+									<PortfolioMarkdown source={body} />
+								</PageSection>
+							</Fragment>
 						);
 					})}
 					{project.links.length > 0 ? (

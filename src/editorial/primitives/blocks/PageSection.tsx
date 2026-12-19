@@ -10,12 +10,28 @@ import { type SectionTone, SectionToneContext, toneRebinds } from '../type/tone-
  * Owns: the `<section>` element, `aria-labelledby` wiring, the rhythm
  * `paddingBlock`, the `tone` surface (with its ink rebinding), and an
  * optional full-width hairline separator. Renders `Container`
- * internally (Issue #1517, DS-1) on the `wide` variant — the section
- * canvas stays the canonical 1024 px page measure; the narrower 800 px
- * reading measure is Container's `default` variant and is chosen
- * explicitly by reading-focused surfaces via `containerVariant`
- * (Issue #1522): a page picks the width by meaning, never by setting
- * its own max-width.
+ * internally (Issue #1517, DS-1). Issue #1562 re-anchors every section
+ * decision to the Home standard (`src/routes/index.tsx`, the only
+ * visual reference the owner approved):
+ *
+ * - **Content measure** — Home composes every section on the 800 px
+ *   reading measure (`min({sizes.measure}, 100% - var(--gutter) * 2)`,
+ *   `src/routes/index.tsx:1331-1332`), so the default
+ *   `containerVariant` is now `default` (800 px). The 1024 px page
+ *   canvas stays available as the explicit `wide` opt-in for
+ *   utility / index surfaces — a page picks the width by meaning,
+ *   never by setting its own max-width.
+ * - **Full-bleed band vs content** — Home's band (`#works`) spans the
+ *   viewport (`gridColumn: '1 / -1'`, `src/routes/index.tsx:1334`)
+ *   while its content re-applies the 800 px measure
+ *   (`src/routes/index.tsx:439`). The section element is that band:
+ *   it always spans the viewport, the tone plate and the separator
+ *   with it, and only the inner `Container` is width-capped.
+ * - **Separator** — Home separates sections by whitespace alone; its
+ *   single full-width hairline is the footer band's
+ *   `borderTopWidth: '1px'` + `border.subtle`
+ *   (`src/routes/index.tsx:735-738`). `separator` stays an opt-in
+ *   rendering exactly that hairline — never a default.
  *
  * Feature code composes inside it; it never sets section padding,
  * page background or a section-separating rule by hand.
@@ -54,26 +70,56 @@ export interface PageSectionProps {
 	testId?: string;
 	/**
 	 * The semantic content width the section's content composes on
-	 * (Issue #1522). The default stays `wide` — the 1024 px page
-	 * canvas every existing section renders. A reading-focused page
-	 * passes `default` (the 800 px reading measure) instead of
-	 * hand-picking a width; the tone plate and the separator stay
-	 * full-bleed regardless, because they belong to the section, not
-	 * to the content column.
+	 * (Issue #1522). Issue #1562 aligns the default with Home: every
+	 * Home section composes on the 800 px reading measure
+	 * (`src/routes/index.tsx:1331-1333` — the grid's centre column is
+	 * `min({sizes.measure}, …)`), so the default is now `default`.
+	 * Utility / index surfaces opt into the 1024 px canvas with
+	 * `wide`; the tone plate and the separator stay full-bleed
+	 * regardless, because they belong to the section, not to the
+	 * content column (Home's band keeps its 800 px content inside the
+	 * full-bleed span — `src/routes/index.tsx:439`).
 	 */
 	containerVariant?: ContainerVariant;
 	className?: string;
 	children?: ReactNode;
 }
 
-const RHYTHM_PADDING: Record<SectionRhythm, { base: string; lg: string }> = {
-	hero: { base: '16', lg: '32' },
-	body: { base: '16', lg: '24' },
+// Issue #1562 — the rhythm roles re-anchor to Home's beat ladder.
+// Home separates sections by whitespace alone: one beat of
+// `rowGap: { base: '6', md: '8' }` between siblings
+// (`src/routes/index.tsx:1335`), the hero carries its own
+// `paddingBlock: { base: '6', md: '10' }`
+// (`src/routes/index.tsx:420`), and the page closes with a
+// `paddingBlockEnd: { base: '6', md: '10' }` breath
+// (`src/routes/index.tsx:1336`). PageSection owns the beat through
+// its own `paddingBlock` (layout-system.md §6 — the beat is never a
+// hand-set margin), so:
+//
+// - `hero` takes Home's hero padding verbatim (`6 / 10`).
+// - `body` / `closing` take HALF the Home beat on each side
+//   (`3 / 4`): two adjacent sections then separate by exactly one
+//   Home beat (24 / 32 px) — the same visual rhythm Home's `rowGap`
+//   produces — while a section standing alone keeps a minimum of
+//   breathing room. `closing` shares the body beat, as it did before;
+//   the page-end breath (`paddingBlockEnd 6 / 10`) stays with the
+//   page, as it is on Home.
+// - `feature` is the deliberate rhythm change (ADR-0023 §3) — a full
+//   Home beat on each side (`6 / 8`), twice the body half-beat, so a
+//   section whose role earns it visibly breathes larger. Consecutive
+//   `feature` sections are a review finding (layout-system.md §3).
+//
+// The responsive step moves from `lg` to `md` with the same change:
+// Home's beat expressions step at `md`
+// (`src/routes/index.tsx:1335`, `:420`).
+const RHYTHM_PADDING: Record<SectionRhythm, { base: string; md: string }> = {
+	hero: { base: '6', md: '10' },
+	body: { base: '3', md: '4' },
 	// ADR-0023 §3: `feature` is the deliberate rhythm change — a larger
 	// beat for a section whose role earns it. Consecutive `feature`
 	// sections are a review finding (layout-system.md §3).
-	feature: { base: '24', lg: '32' },
-	closing: { base: '16', lg: '24' },
+	feature: { base: '6', md: '8' },
+	closing: { base: '3', md: '4' },
 };
 
 // The tone → surface map is a `cva` recipe, not a lookup record:
@@ -106,13 +152,20 @@ export function PageSection({
 	id,
 	separator = false,
 	testId,
-	containerVariant = 'wide',
+	// Issue #1562 — the default content measure follows Home: the 800px
+	// reading column (`src/routes/index.tsx:1331-1333`), not the 1024px
+	// page canvas. `wide` is the explicit opt-in for utility surfaces.
+	containerVariant = 'default',
 	className,
 	children,
 }: PageSectionProps) {
-	// `wide` keeps every existing section on the 1024 px page canvas
-	// the primitive has always rendered (Issue #1517 compatibility):
-	// the Container default is the 800 px reading measure.
+	// The section element is Home's full-bleed band: it always spans
+	// the viewport (Home's `gridColumn: '1 / -1'`,
+	// `src/routes/index.tsx:1334`) — the tone plate and the separator
+	// belong to the section, not to the content column. Only the inner
+	// Container is width-capped, so the content stays on the measure
+	// the section chose (Home's band re-applies the 800px measure
+	// inside the full-bleed span — `src/routes/index.tsx:439`).
 	const content = <Container variant={containerVariant}>{children}</Container>;
 	return (
 		<section
@@ -126,6 +179,12 @@ export function PageSection({
 			className={cx(
 				css({
 					paddingBlock: RHYTHM_PADDING[rhythm],
+					// The opt-in hairline is Home's only full-width rule: the
+					// footer band's `borderTopWidth: '1px'` +
+					// `borderColor: 'border.subtle'`
+					// (`src/routes/index.tsx:735-738`). Home separates
+					// sections by whitespace alone — never render it by
+					// default.
 					borderTop: separator ? '1px solid' : undefined,
 					borderTopColor: separator ? 'border.subtle' : undefined,
 				}),

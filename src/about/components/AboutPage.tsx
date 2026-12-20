@@ -496,8 +496,13 @@ const workThumb = css({
  * the composition.
  */
 function WorksSection({ projects }: { projects: AboutPageData['experience'] }) {
-	const [first, ...rest] = projects;
-	const bento = projects.length === 3 && first !== undefined;
+	// The works pickup shows THREE projects, no more: the bento (1 large +
+	// 2 small) needs exactly three so no slot is left half-filled, and the
+	// full catalogue has its own owner — the "もっと見る" link hands the
+	// visitor to /portfolio instead of duplicating it here.
+	const pickup = projects.slice(0, 3);
+	const [first, ...rest] = pickup;
+	const bento = pickup.length === 3 && first !== undefined;
 	return (
 		<section aria-labelledby="about-works-heading" className={css({ display: 'grid', gap: '3' })}>
 			<h2 id="about-works-heading" className={sectionHeading}>
@@ -646,7 +651,10 @@ type WorkProject = AboutPageData['experience'][number];
 
 function ProjectThumb({ project }: { project: WorkProject }) {
 	const cover = project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
-	if (cover === null) {
+	// A media row with no published URL paints the same plain fill the
+	// null-media branch paints: an `<img>` with no `src` renders as the
+	// browser's broken-image glyph, which is an error state, not a fact.
+	if (cover === null || cover.url === null) {
 		return (
 			<span
 				aria-hidden="true"

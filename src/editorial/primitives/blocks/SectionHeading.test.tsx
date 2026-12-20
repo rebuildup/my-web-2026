@@ -112,8 +112,11 @@ describe('SectionHeading — Home-basis faces (Issue #1563)', () => {
 		const html = renderToStaticMarkup(
 			<SectionHeading title="見出し" description="リード文です。" />,
 		);
+		// `color: 'text.default'` is part of the contract: the sub-line
+		// declares its ink so the `tone="inverse"` rebind can retarget it
+		// (axe color-contrast on the composer stories, Issue #1563).
 		const probe = cx(
-			css(bodySansMd, { textWrap: 'pretty' }),
+			css(bodySansMd, { color: 'text.default', textWrap: 'pretty' }),
 			css({ marginBlockStart: '2', maxWidth: '640px' }),
 		);
 		expect(classAttr(html, 'p')).toBe(probe);

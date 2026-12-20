@@ -3,9 +3,11 @@ import { useState } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { PetCompanion, petSafeAreaStyle } from '../../editorial/mascot';
 import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
+import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
 import { Button } from '../../editorial/primitives/controls/Button.tsx';
 import { ControlLink } from '../../editorial/primitives/controls/ControlLink.tsx';
 import { Disclosure } from '../../editorial/primitives/controls/Disclosure.tsx';
+import { Panel } from '../../editorial/primitives/feedback/Panel.tsx';
 import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
 import {
 	ARROW_FORWARD_PATH,
@@ -25,24 +27,23 @@ import type { AboutPageData } from '../profile/types.ts';
 /**
  * AboutPage — `/about` route surface (presentation only).
  *
- * Issue #1555 (owner review round 2 — zero-base rebuild). The page is
- * FIVE blocks on the home route's reading grid (`src/routes/index.tsx`):
- * the same off-white canvas, the same 800px measure, headings on top
- * and full width. The previous submission's editorial page primitives
- * (`PageHero`, `SectionHeading variant="spread"`, the card-grid
- * multiplication of Skills) are gone — the page composes the same
- * controls the home hero composes (`ProfileIcon` portrait, name, a
- * one-line copy, the SNS icon row, `Button` / `ControlLink`).
+ * Issue #1555 (owner review round 3 — 図式・レイアウト構成思考). The
+ * page is a BENTO on the home route's reading grid: the round-2
+ * submission stacked "heading + elements" vertically; round 3 gives
+ * every block a FIGURE —
  *
- * Reading order (mirrors `my-web-2025` `AboutStitchClient.tsx`, the
- * information-design source of truth):
- *   1. Hero        — portrait + name + one-line copy + SNS icon row
- *   2. 自己紹介     — one or two sentences, nothing more
- *   3. スキル       — one icon row, no per-skill cards, no prose
- *   4. 経歴         — one line per entry; entry details live behind a
- *                     collapsed toggle readers opt into
- *   5. 制作物・リンク — thumbnail-led featured works + "もっと見る" to
- *                     /portfolio + the site-internal link row
+ *   1. Top bento  — left: the profile white card (portrait + name +
+ *      one-line copy + SNS row); right: the Web / 映像 / ツール icon
+ *      tiles, each a colored category glyph on its own tile.
+ *   2. スキル     — the home colored-icon plane: one white panel whose
+ *      icon row carries the category hue per skill (accent.category.*),
+ *      no per-skill cards, no prose.
+ *   3. 経歴       — a vertical-AXIS timeline figure: one axis line, a
+ *      node per entry, the current state highlighted (filled node +
+ *      「現在地」badge); entry details behind one collapsed toggle.
+ *   4. 制作物     — the asymmetric grid: 1 large + 2 small, exactly
+ *      three works so the bento has no remainder.
+ *   5. リンク     — the site-internal ghost `Button` row.
  *
  * `portrait` and `social` arrive as rendered nodes from the route:
  * the glyph assets (the home `ProfileIcon`, the brand glyph paths in
@@ -98,7 +99,6 @@ const sectionNote = css(noteSansSm, {
 });
 
 export function AboutPage({ data, footerExtras, portrait, social }: AboutPageProps) {
-	const { identity, skills, experience } = data;
 	return (
 		// Issue #767 — the fixed companion occupies the bottom-right
 		// corner; the page reserves that corridor so its text never
@@ -106,11 +106,10 @@ export function AboutPage({ data, footerExtras, portrait, social }: AboutPagePro
 		<div className={petSafeAreaStyle}>
 			<SkipLink href="#about-main" />
 			<main id="about-main" className={pageGrid}>
-				<Hero identity={identity} portrait={portrait} social={social} />
-				<BioSection />
-				<SkillsSection skills={skills} />
+				<TopBento identity={data.identity} portrait={portrait} social={social} />
+				<SkillsSection skills={data.skills} />
 				<HistorySection entries={data.career} />
-				<WorksSection projects={experience} />
+				<WorksSection projects={data.experience} />
 				<SiteLinksSection />
 				{footerExtras ? <div>{footerExtras}</div> : null}
 			</main>
@@ -120,10 +119,37 @@ export function AboutPage({ data, footerExtras, portrait, social }: AboutPagePro
 }
 
 /* -------------------------------------------------------------------------- */
-/* 1. Hero                                                                    */
+/* 1. Top bento — profile card + icon tiles                                   */
 /* -------------------------------------------------------------------------- */
 
-function Hero({
+/** The three maker tiles: label + one line, colored category glyph. */
+const MAKER_TILES: ReadonlyArray<{
+	label: string;
+	note: string;
+	icon: string;
+	hue: string;
+}> = [
+	{
+		label: 'Web制作',
+		note: 'サイト・アプリ・ツールの設計と実装',
+		icon: CODE_BRACKETS_PATH,
+		hue: 'accent.category.code',
+	},
+	{
+		label: '映像制作',
+		note: 'MV・モーショングラフィックス・ロゴ',
+		icon: TV_PATH,
+		hue: 'accent.category.design',
+	},
+	{
+		label: 'ツール制作',
+		note: '配布・運用まで含む product',
+		icon: COMPUTER_PATH,
+		hue: 'accent.category.tool',
+	},
+];
+
+function TopBento({
 	identity,
 	portrait,
 	social,
@@ -133,77 +159,109 @@ function Hero({
 	social?: ReactNode;
 }) {
 	return (
-		<header
+		<div
 			className={css({
 				display: 'grid',
-				rowGap: '3',
-				paddingBlock: { base: '6', md: '10' },
-				fontFamily: 'sans',
+				gap: '3',
+				gridTemplateColumns: { base: 'minmax(0, 1fr)', md: 'minmax(0, 3fr) minmax(0, 2fr)' },
+				alignItems: 'stretch',
 			})}
 		>
-			<div className={css({ display: 'flex', alignItems: 'flex-end', gap: '3' })}>
-				{portrait ? (
-					<span
-						aria-hidden="true"
-						className={css({
-							display: 'flex',
-							width: { base: '64px', md: '84px' },
-							aspectRatio: '1',
-							flexShrink: '0',
-							'& > *': { width: '100%', height: '100%' },
-						})}
-					>
-						{portrait}
-					</span>
-				) : null}
-				<span className={css({ display: 'flex', flexDirection: 'column', minWidth: '0' })}>
-					<strong className={css({ fontSize: 'lg', lineHeight: '1.2' })}>{identity.handle}</strong>
-					<h1 className={css(sizeTitle, { margin: '0', fontWeight: '700', lineHeight: '1.3' })}>
-						{identity.name}
-					</h1>
-				</span>
-			</div>
-			{/* The hero copy is the identity `lead` (one line); the
-			    自己紹介 block below renders `shortBio` — the two
-			    sentences stay distinct so the hero does not repeat
-			    the bio the next block owns. */}
-			<p lang="ja" className={css(bodySansMd, { margin: '0' })}>
-				{identity.lead}
-			</p>
-			{social ? (
-				<nav
-					aria-label="SNS"
-					className={css({ display: 'flex', alignItems: 'center', gap: '1', flexWrap: 'wrap' })}
-				>
-					{social}
-				</nav>
-			) : null}
-		</header>
+			{/* Left: the profile white card. */}
+			<Panel variant="surface" radius="lg" padding="6">
+				<div className={css({ display: 'grid', rowGap: '3' })}>
+					<div className={css({ display: 'flex', alignItems: 'flex-end', gap: '3' })}>
+						{portrait ? (
+							<span
+								aria-hidden="true"
+								className={css({
+									display: 'flex',
+									width: { base: '64px', md: '76px' },
+									aspectRatio: '1',
+									flexShrink: '0',
+									'& > *': { width: '100%', height: '100%' },
+								})}
+							>
+								{portrait}
+							</span>
+						) : null}
+						<span className={css({ display: 'flex', flexDirection: 'column', minWidth: '0' })}>
+							<strong className={css({ fontSize: 'lg', lineHeight: '1.2' })}>
+								{identity.handle}
+							</strong>
+							<h1 className={css(sizeTitle, { margin: '0', fontWeight: '700', lineHeight: '1.3' })}>
+								{identity.name}
+							</h1>
+						</span>
+					</div>
+					<p lang="ja" className={css(bodySansMd, { margin: '0' })}>
+						{identity.lead}
+					</p>
+					{social ? (
+						<nav
+							aria-label="SNS"
+							className={css({ display: 'flex', alignItems: 'center', gap: '1', flexWrap: 'wrap' })}
+						>
+							{social}
+						</nav>
+					) : null}
+				</div>
+			</Panel>
+			{/* Right: the maker icon tiles, one colored glyph each. */}
+			<ul
+				aria-label="制作の分野"
+				className={css({
+					listStyle: 'none',
+					margin: '0',
+					padding: '0',
+					display: 'grid',
+					gap: '3',
+					alignContent: 'stretch',
+				})}
+			>
+				{MAKER_TILES.map((tile) => (
+					<li key={tile.label}>
+						<Panel variant="surface" radius="md" padding="4">
+							<div
+								className={css({ display: 'flex', alignItems: 'center', gap: '3', minWidth: '0' })}
+							>
+								<span
+									aria-hidden="true"
+									className={css({
+										display: 'flex',
+										alignItems: 'center',
+										justifyContent: 'center',
+										width: '10',
+										height: '10',
+										borderRadius: 'md',
+										backgroundColor: 'bg.subtle',
+										flexShrink: '0',
+									})}
+								>
+									<MaterialSymbol d={tile.icon} size={22} className={css({ color: tile.hue })} />
+								</span>
+								<span className={css({ display: 'flex', flexDirection: 'column', minWidth: '0' })}>
+									<span className={css({ fontFamily: 'sans', fontSize: 'md', fontWeight: '700' })}>
+										{tile.label}
+									</span>
+									<span lang="ja" className={css(noteSansSm)}>
+										{tile.note}
+									</span>
+								</span>
+							</div>
+						</Panel>
+					</li>
+				))}
+			</ul>
+		</div>
 	);
 }
 
 /* -------------------------------------------------------------------------- */
-/* 2. 自己紹介                                                                 */
+/* 2. スキル — the colored icon plane                                         */
 /* -------------------------------------------------------------------------- */
 
-function BioSection() {
-	return (
-		<section aria-labelledby="about-bio-heading" className={css({ display: 'grid', gap: '2' })}>
-			<h2 id="about-bio-heading" className={sectionHeading}>
-				自己紹介 / Profile
-			</h2>
-			<p lang="ja" className={css(bodySansMd, { margin: '0' })}>
-				Web制作/映像制作/ツール制作などをしている高専生です
-			</p>
-		</section>
-	);
-}
-
-/* -------------------------------------------------------------------------- */
-/* 3. スキル                                                                   */
-/* -------------------------------------------------------------------------- */
-
-/** Decorative per-family glyph for the icon row. */
+/** Per-category hue: the same category colors the portfolio cards carry. */
 const SKILL_ICONS: Readonly<Record<SkillCategory, string>> = {
 	language: CODE_BRACKETS_PATH,
 	framework: CODE_BRACKETS_PATH,
@@ -211,6 +269,15 @@ const SKILL_ICONS: Readonly<Record<SkillCategory, string>> = {
 	sdk: COMPUTER_PATH,
 	tool: ARROW_FORWARD_PATH,
 	'design-tool': TV_PATH,
+};
+
+const SKILL_HUES: Readonly<Record<SkillCategory, string>> = {
+	language: 'accent.category.code',
+	framework: 'accent.category.code',
+	platform: 'accent.category.tool',
+	sdk: 'accent.category.tool',
+	tool: 'accent.category.tool',
+	'design-tool': 'accent.category.design',
 };
 
 function SkillsSection({ skills }: { skills: AboutPageData['skills'] }) {
@@ -224,53 +291,97 @@ function SkillsSection({ skills }: { skills: AboutPageData['skills'] }) {
 					掲載できるスキルはまだありません。
 				</p>
 			) : (
-				<ul
-					aria-label="使用している技術"
-					className={css({
-						listStyle: 'none',
-						margin: '0',
-						padding: '0',
-						display: 'flex',
-						flexWrap: 'wrap',
-						alignItems: 'center',
-						gap: '2',
-					})}
-				>
-					{skills.map((skill) => (
-						<li
-							key={skill.id}
-							title={skill.name}
-							className={css({
-								display: 'flex',
-								alignItems: 'center',
-								gap: '1',
-								padding: '1',
-								borderRadius: 'md',
-							})}
-						>
-							<MaterialSymbol
-								d={SKILL_ICONS[skill.category]}
-								size={22}
-								className={css({ color: 'text.default' })}
-							/>
-							<span className={css(noteSansSm)}>{skill.name}</span>
-						</li>
-					))}
-				</ul>
+				<Panel variant="surface" radius="lg" padding="6">
+					<ul
+						aria-label="使用している技術"
+						className={css({
+							listStyle: 'none',
+							margin: '0',
+							padding: '0',
+							display: 'flex',
+							flexWrap: 'wrap',
+							alignItems: 'center',
+							gap: '4',
+						})}
+					>
+						{skills.map((skill) => (
+							<li
+								key={skill.id}
+								title={skill.name}
+								className={css({
+									display: 'flex',
+									flexDirection: 'column',
+									alignItems: 'center',
+									gap: '1',
+								})}
+							>
+								<MaterialSymbol
+									d={SKILL_ICONS[skill.category]}
+									size={28}
+									className={css({ color: SKILL_HUES[skill.category] })}
+								/>
+								<span className={css(noteSansSm)}>{skill.name}</span>
+							</li>
+						))}
+					</ul>
+				</Panel>
 			)}
 		</section>
 	);
 }
 
 /* -------------------------------------------------------------------------- */
-/* 4. 経歴                                                                     */
+/* 3. 経歴 — the axis timeline figure                                         */
 /* -------------------------------------------------------------------------- */
 
-const historyRow = css({
+const timelineList = css({
+	listStyle: 'none',
+	margin: '0',
+	padding: '0',
+	display: 'grid',
+	gap: '4',
+	position: 'relative',
+	// The axis: one vertical line every node sits on.
+	paddingInlineStart: '6',
+	_before: {
+		content: '""',
+		position: 'absolute',
+		insetBlock: '1',
+		insetInlineStart: '4px',
+		width: '2px',
+		backgroundColor: 'border.subtle',
+	},
+});
+
+const timelineRow = css({
 	display: 'flex',
 	gap: '3',
 	alignItems: 'baseline',
+	position: 'relative',
 	minWidth: '0',
+	// The node: a filled circle riding the axis.
+	_before: {
+		content: '""',
+		position: 'absolute',
+		insetInlineStart: '-6px',
+		top: '0.5em',
+		width: '10px',
+		height: '10px',
+		borderRadius: 'full',
+		backgroundColor: 'bg.surface',
+		border: '2px solid',
+		borderColor: 'accent.category.code',
+		transform: 'translateX(-50%)',
+	},
+});
+
+const timelineRowCurrent = css({
+	_before: {
+		backgroundColor: 'accent.category.code',
+		borderColor: 'accent.category.code',
+		width: '14px',
+		height: '14px',
+	},
 });
 
 const historyDate = css({
@@ -288,13 +399,16 @@ const historyTitle = css({
 });
 
 /**
- * One line per entry. Entries whose record carries a summary keep the
+ * The timeline figure: one vertical axis, a node per verified entry,
+ * the CURRENT state entry carrying the filled node + the 「現在地」
+ * badge (the highlight answers "where am I on this line" without a
+ * word of prose). Entries whose record carries a summary keep the
  * line itself as the visible 要点; the summaries live behind the one
- * collapsed toggle below the rows — a reader who wants the detail
- * expands it, everyone else scans the years.
+ * collapsed toggle below the rows.
  */
 function HistorySection({ entries }: { entries: AboutPageData['career'] }) {
 	const detailed = entries.filter((entry) => entry.summary);
+	const currentIndex = entries.findIndex((entry) => entry.kind === 'state');
 	return (
 		<section aria-labelledby="about-history-heading" className={css({ display: 'grid', gap: '3' })}>
 			<h2 id="about-history-heading" className={sectionHeading}>
@@ -306,21 +420,17 @@ function HistorySection({ entries }: { entries: AboutPageData['career'] }) {
 				</p>
 			) : (
 				<>
-					<ul
-						className={css({
-							listStyle: 'none',
-							margin: '0',
-							padding: '0',
-							display: 'grid',
-							gap: '1',
-						})}
-					>
-						{entries.map((entry) => (
-							<li key={entry.id} className={historyRow}>
+					<ul className={timelineList}>
+						{entries.map((entry, index) => (
+							<li
+								key={entry.id}
+								className={cx(timelineRow, index === currentIndex && timelineRowCurrent)}
+							>
 								<span className={historyDate}>{entry.dateLabel}</span>
 								<span lang="ja" className={historyTitle}>
 									{entry.title}
 								</span>
+								{index === currentIndex ? <Badge tone="accent">現在地</Badge> : null}
 							</li>
 						))}
 					</ul>
@@ -359,10 +469,35 @@ function HistorySection({ entries }: { entries: AboutPageData['career'] }) {
 }
 
 /* -------------------------------------------------------------------------- */
-/* 5. 制作物・リンク                                                            */
+/* 4. 制作物 — the asymmetric bento                                           */
 /* -------------------------------------------------------------------------- */
 
+const workFrame = css({
+	display: 'block',
+	aspectRatio: '16 / 9',
+	borderRadius: 'md',
+	overflow: 'hidden',
+	backgroundColor: 'bg.subtle',
+});
+
+const workThumb = css({
+	display: 'block',
+	width: '100%',
+	height: '100%',
+	objectFit: 'cover',
+});
+
+/**
+ * The asymmetric grid: EXACTLY three works, 1 large + 2 small, no
+ * remainder. The large work spans the two left columns and both rows
+ * (its 16:9 frame fills the double area); the two smalls stack in the
+ * right column. A catalogue with fewer than three renders the plain
+ * grid instead — an asymmetric layout with a hole is the defect, not
+ * the composition.
+ */
 function WorksSection({ projects }: { projects: AboutPageData['experience'] }) {
+	const [first, ...rest] = projects;
+	const bento = projects.length === 3 && first !== undefined;
 	return (
 		<section aria-labelledby="about-works-heading" className={css({ display: 'grid', gap: '3' })}>
 			<h2 id="about-works-heading" className={sectionHeading}>
@@ -372,51 +507,69 @@ function WorksSection({ projects }: { projects: AboutPageData['experience'] }) {
 				<p lang="ja" className={sectionNote}>
 					公開作品はまだありません。
 				</p>
+			) : bento && first ? (
+				<div
+					className={css({
+						display: 'grid',
+						gridTemplateColumns: { base: 'minmax(0, 1fr)', md: 'repeat(3, minmax(0, 1fr))' },
+						gridTemplateRows: { md: 'repeat(2, minmax(0, 1fr))' },
+						gap: '3',
+					})}
+				>
+					<ControlLink
+						href={`/portfolio/${first.slug}`}
+						className={css({
+							display: 'grid',
+							gap: '1',
+							minWidth: '0',
+							gridColumn: { md: '1 / 3' },
+							gridRow: { md: '1 / 3' },
+						})}
+					>
+						<span className={workFrame}>
+							<ProjectThumb project={first} />
+						</span>
+						<span lang="ja" className={workTitle}>
+							{first.title}
+						</span>
+					</ControlLink>
+					{rest.slice(0, 2).map((project) => (
+						<ControlLink
+							key={project.id}
+							href={`/portfolio/${project.slug}`}
+							className={css({ display: 'grid', gap: '1', minWidth: '0', alignContent: 'start' })}
+						>
+							<span className={workFrame}>
+								<ProjectThumb project={project} />
+							</span>
+							<span lang="ja" className={workTitle}>
+								{project.title}
+							</span>
+						</ControlLink>
+					))}
+				</div>
 			) : (
 				<div
 					className={css({
 						display: 'grid',
-						gridTemplateColumns: {
-							base: 'minmax(0, 1fr)',
-							md: 'repeat(3, minmax(0, 1fr))',
-						},
+						gridTemplateColumns: { base: 'minmax(0, 1fr)', md: 'repeat(3, minmax(0, 1fr))' },
 						gap: '3',
 					})}
 				>
-					{projects.map((project) => {
-						const cover = project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
-						return (
-							<ControlLink
-								key={project.id}
-								href={`/portfolio/${project.slug}`}
-								className={css({ display: 'grid', gap: '1', minWidth: '0' })}
-							>
-								<span
-									className={css({
-										display: 'block',
-										aspectRatio: '16 / 9',
-										borderRadius: 'md',
-										overflow: 'hidden',
-										backgroundColor: 'bg.subtle',
-									})}
-								>
-									{cover?.url ? <WorkThumb cover={cover} /> : null}
-								</span>
-								<span
-									className={css({
-										fontFamily: 'sans',
-										fontSize: 'sm',
-										color: 'text.default',
-										whiteSpace: 'nowrap',
-										overflow: 'hidden',
-										textOverflow: 'ellipsis',
-									})}
-								>
-									{project.title}
-								</span>
-							</ControlLink>
-						);
-					})}
+					{projects.map((project) => (
+						<ControlLink
+							key={project.id}
+							href={`/portfolio/${project.slug}`}
+							className={css({ display: 'grid', gap: '1', minWidth: '0' })}
+						>
+							<span className={workFrame}>
+								<ProjectThumb project={project} />
+							</span>
+							<span lang="ja" className={workTitle}>
+								{project.title}
+							</span>
+						</ControlLink>
+					))}
 				</div>
 			)}
 			<ControlLink
@@ -437,6 +590,19 @@ function WorksSection({ projects }: { projects: AboutPageData['experience'] }) {
 		</section>
 	);
 }
+
+const workTitle = css({
+	fontFamily: 'sans',
+	fontSize: 'sm',
+	color: 'text.default',
+	whiteSpace: 'nowrap',
+	overflow: 'hidden',
+	textOverflow: 'ellipsis',
+});
+
+/* -------------------------------------------------------------------------- */
+/* 5. リンク                                                                   */
+/* -------------------------------------------------------------------------- */
 
 /** The site-internal reference row — the same ghost `Button` row the home hero and footer use. */
 const SITE_REFERENCE_LINKS: ReadonlyArray<{ href: string; label: string }> = [
@@ -476,6 +642,26 @@ function SiteLinksSection() {
  * the plain fill instead of rendering the broken-image glyph — the
  * same non-destructive fallback the portfolio media figure paints.
  */
+type WorkProject = AboutPageData['experience'][number];
+
+function ProjectThumb({ project }: { project: WorkProject }) {
+	const cover = project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
+	if (cover === null) {
+		return (
+			<span
+				aria-hidden="true"
+				className={css({
+					display: 'block',
+					width: '100%',
+					height: '100%',
+					backgroundColor: 'bg.subtle',
+				})}
+			/>
+		);
+	}
+	return <WorkThumb cover={cover} />;
+}
+
 function WorkThumb({ cover }: { cover: AboutPageData['experience'][number]['media'][number] }) {
 	const [errored, setErrored] = useState(false);
 	return (
@@ -498,12 +684,7 @@ function WorkThumb({ cover }: { cover: AboutPageData['experience'][number]['medi
 					loading="lazy"
 					decoding="async"
 					onError={() => setErrored(true)}
-					className={css({
-						display: 'block',
-						width: '100%',
-						height: '100%',
-						objectFit: 'cover',
-					})}
+					className={workThumb}
 				/>
 			)}
 		</span>

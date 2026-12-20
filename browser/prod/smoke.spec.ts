@@ -927,7 +927,7 @@ test.describe('production github-profile surfaces (Issue #1254)', () => {
 					}
 					return auditReadmeMarkdown(await response.text(), GITHUB_PROFILE_RENDER_CONTRACT);
 				},
-				{ timeout: 240_000, intervals: 20_000 },
+				{ timeout: 240_000, intervals: [20_000] },
 			)
 			.toEqual([]);
 	});

@@ -606,7 +606,8 @@ gates:
       - 'pnpm run assets:license:check'
       # Issue #741: issue-closure evidence gate. Offline, status-only:
       # every closure the repository records in
-      # quality/ledgers/closure-ledger.json must carry a state from the
+      # quality/ledgers/closure/ (meta.json + entries.jsonl, an
+      # append-only union-merged log) must carry a state from the
       # closure vocabulary, evidence a reader can open (or a written
       # decision reason where the state needs one), and a truthful author
       # mark — an agent-written record may not claim owner confirmation it

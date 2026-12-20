@@ -64,6 +64,11 @@ below remain literal records.
 6. Land via the canonical merge path:
    - Independent ticket: PR merge into `release-x-y-z`.
    - Stacked ticket: stack landing from the bottom of the stack.
+   - Either way the merge goes through the verified-merge wrapper
+     (`node scripts/merge/pr-land.mjs <pr-number> --expect-head=<head>
+     --expect-base=<base> [--reason ...] --execute`, Issue #1461) —
+     see step 11 — so a ticket-PR merge can never silently land the
+     release PR.
 7. Reconcile Issue / Project state after landing.
 8. Run `pnpm run validate:release` on `release-x-y-z`. Its `fast`
    half includes the Cloudflare configuration drift gate (Issue #480,
@@ -93,6 +98,29 @@ below remain literal records.
     allows it AND the repository owner has given explicit human
     approval in the current interaction — see the Release PR
     merge human gate above).
+
+   **Merge through the verified-merge wrapper (Issue #1461).** Every
+   PR merge on the release critical path — the release PR and ticket
+   PRs alike — goes through
+   `scripts/merge/pr-land.mjs`, not a bare `gh pr merge <number>`:
+   the v0.21.2 incident landed the release PR when a ticket PR merge
+   was intended, because `gh pr merge` takes only a number and
+   verifies nothing. The wrapper refuses unless the caller declares
+   the head/base it intends (`--expect-head=` / `--expect-base=`),
+   fails closed on draft / non-OPEN / non-mergeable states, blocks
+   release-PR merges (`base == main`) without `--allow-release-merge`
+   (which is only legitimate with the owner's explicit approval), and
+   records the verified identity plus the authorization reason
+   (`--reason`) into the merge commit body — so Git answers "which PR
+   was merged and why" afterwards. Default is verify-only; the merge
+   runs with `--execute`:
+
+   ```bash
+   node scripts/merge/pr-land.mjs <pr-number> \
+     --expect-head=<head-branch> --expect-base=<base-branch> \
+     --reason "<owner approval in this interaction>" \
+     --allow-release-merge --execute
+   ```
 12. Tag the merged commit with `v<version>` (also gated by the
     human approval rule above).
 13. Re-plan any unfinished tickets for the next sprint.
@@ -509,7 +537,11 @@ production deploy, verify and record in `docs/verification/`:
    ordinary releases cache-efficient. A smoke test then fails until
    the README carries the current generation across all 20 required
    surface/theme/layout images; `pnpm run profile:readme:check`
-   audits the same contract read-only at any time. On a marker
+   audits the same contract read-only at any time. The smoke polls
+   the README for up to four minutes before failing, so a sync that
+   lands while the run is in flight — or a raw.githubusercontent.com
+   edge cache still serving the pre-sync bytes — does not red the
+   run (Issue #1548). On a marker
    mismatch inside the TTL window before the sync lands, wait for
    the TTL and re-run the smoke — see ADR-0028 §2.3 for the full
    recovery path.

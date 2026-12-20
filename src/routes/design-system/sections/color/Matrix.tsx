@@ -65,7 +65,7 @@ function panelsForTone(tone: SectionTone): readonly PanelVariant[] {
 export function ToneMatrix() {
 	return (
 		<>
-			{TONES.map((tone, index) => {
+			{TONES.map((tone) => {
 				const key = toneKey(tone);
 				return (
 					<PageSection
@@ -73,7 +73,6 @@ export function ToneMatrix() {
 						tone={tone}
 						labelledBy={`tone-matrix-${key}`}
 						testId={`tone-matrix-${key}`}
-						separator={index > 0}
 					>
 						<Stack gap="4">
 							<div>

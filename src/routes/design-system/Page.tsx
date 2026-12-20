@@ -252,7 +252,7 @@ function SectionIndex() {
 
 function ColorSection({ tokenData }: { tokenData: DesignSystemTokenData }) {
 	return (
-		<PageSection labelledBy="design-system-color" separator>
+		<PageSection labelledBy="design-system-color">
 			<SectionHeading
 				id="design-system-color"
 				eyebrow="01 — Color"
@@ -268,7 +268,7 @@ function ColorSection({ tokenData }: { tokenData: DesignSystemTokenData }) {
 
 function TypographySection() {
 	return (
-		<PageSection labelledBy="design-system-typography" separator>
+		<PageSection labelledBy="design-system-typography">
 			<SectionHeading
 				id="design-system-typography"
 				eyebrow="02 — Typography"
@@ -284,7 +284,7 @@ function TypographySection() {
 
 function SpacingSection() {
 	return (
-		<PageSection labelledBy="design-system-spacing" separator>
+		<PageSection labelledBy="design-system-spacing">
 			<SectionHeading
 				id="design-system-spacing"
 				eyebrow="03 — Spacing"
@@ -300,7 +300,7 @@ function SpacingSection() {
 
 function SurfaceSection() {
 	return (
-		<PageSection labelledBy="design-system-surface" separator>
+		<PageSection labelledBy="design-system-surface">
 			<SectionHeading
 				id="design-system-surface"
 				eyebrow="04 — Surface"
@@ -316,7 +316,7 @@ function SurfaceSection() {
 
 function InteractiveSection() {
 	return (
-		<PageSection labelledBy="design-system-states" separator>
+		<PageSection labelledBy="design-system-states">
 			<SectionHeading
 				id="design-system-states"
 				eyebrow="05 — Interactive"
@@ -333,7 +333,7 @@ function InteractiveSection() {
 
 function StatusSection() {
 	return (
-		<PageSection labelledBy="design-system-status" separator>
+		<PageSection labelledBy="design-system-status">
 			<SectionHeading
 				id="design-system-status"
 				eyebrow="06 — Status"
@@ -349,7 +349,7 @@ function StatusSection() {
 
 function ImageSection() {
 	return (
-		<PageSection labelledBy="design-system-image" separator>
+		<PageSection labelledBy="design-system-image">
 			<SectionHeading
 				id="design-system-image"
 				eyebrow="07 — Image"
@@ -374,7 +374,7 @@ function ImageSection() {
  */
 function CjkSection() {
 	return (
-		<PageSection labelledBy="design-system-cjk" separator>
+		<PageSection labelledBy="design-system-cjk">
 			<SectionHeading
 				id="design-system-cjk"
 				eyebrow="08 — CJK line-break"
@@ -390,7 +390,7 @@ function CjkSection() {
 
 function TableCodeSection() {
 	return (
-		<PageSection labelledBy="design-system-table-code" separator>
+		<PageSection labelledBy="design-system-table-code">
 			<SectionHeading
 				id="design-system-table-code"
 				eyebrow="09 — table & code"
@@ -414,7 +414,7 @@ function TableCodeSection() {
  */
 function CompositionSection() {
 	return (
-		<PageSection labelledBy="design-system-composition" separator rhythm="feature">
+		<PageSection labelledBy="design-system-composition" rhythm="feature">
 			<SectionHeading
 				id="design-system-composition"
 				eyebrow="10 — Composition"

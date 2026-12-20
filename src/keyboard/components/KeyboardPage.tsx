@@ -112,7 +112,7 @@ const metaTextStyle = css({
 
 // Issue #1526 (DS-3 §4.4): the two platform flow blocks are peer
 // reading matter in a Grid pair — the mechanical test (replace the box
-// with whitespace plus one hairline separator and lose no meaning)
+// with whitespace plus one hairline and lose no meaning)
 // says they must NOT be cards. Proximity and the step list carry the
 // structure; no border, no fill.
 const flowCardStyle = css({
@@ -463,7 +463,7 @@ function KeyboardPageReady({
 			    section directly under this band: the keyboard drawing is
 			    the page's best visual asset and was buried under the
 			    spec tables, so it now leads the reading order. */}
-			<PageSection separator label="同期状態" tone="sunken">
+			<PageSection label="同期状態" tone="sunken">
 				<div className={statusStripStyle}>
 					<StateMark kind={data.freshness === 'fresh' ? 'ok' : 'degraded'} size="sm" />
 					<p className={statusTextStyle}>
@@ -477,7 +477,7 @@ function KeyboardPageReady({
 				</div>
 			</PageSection>
 
-			<PageSection separator labelledBy={`${baseId}-layers`} id="keyboard-layers">
+			<PageSection labelledBy={`${baseId}-layers`} id="keyboard-layers">
 				<SectionHeading
 					id={`${baseId}-layers`}
 					eyebrow="01 — layers"
@@ -614,7 +614,7 @@ function KeyboardPageReady({
 				</div>
 			</PageSection>
 
-			<PageSection separator labelledBy={`${baseId}-how`}>
+			<PageSection labelledBy={`${baseId}-how`}>
 				<SectionHeading
 					id={`${baseId}-how`}
 					eyebrow="02 — mechanism"
@@ -631,7 +631,7 @@ function KeyboardPageReady({
 			</PageSection>
 
 			{platform.status === 'ready' && platform.hidutil ? (
-				<PageSection separator labelledBy={`${baseId}-hidutil`}>
+				<PageSection labelledBy={`${baseId}-hidutil`}>
 					<SectionHeading
 						id={`${baseId}-hidutil`}
 						eyebrow="03 — hidutil"
@@ -681,7 +681,7 @@ function KeyboardPageReady({
 				</PageSection>
 			) : null}
 
-			<PageSection separator labelledBy={`${baseId}-sources`} tone="raised">
+			<PageSection labelledBy={`${baseId}-sources`} tone="raised">
 				<SectionHeading
 					id={`${baseId}-sources`}
 					eyebrow="04 — provenance"

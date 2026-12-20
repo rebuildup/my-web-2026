@@ -26,7 +26,8 @@ delivered feature.
 ## 1. The states a closed issue may be in
 
 A closed issue is in **exactly one** of these states, and the state is
-written down in `quality/ledgers/closure-ledger.json`.
+written down in `quality/ledgers/closure/` (one JSON object per line
+in `entries.jsonl`; the window declarations live in `meta.json`).
 
 | State | Meaning | What it requires |
 | --- | --- | --- |
@@ -74,9 +75,21 @@ open; the failure is losing it.
 
 ## 4. The mechanism
 
-### 4.1 The ledger — `quality/ledgers/closure-ledger.json`
+### 4.1 The ledger — `quality/ledgers/closure/`
 
-One entry per closed issue the repository knows about:
+The record is a directory (Issue #1504): `meta.json` carries the
+schema version, the purpose and the `audit.windows` declarations —
+the parts that change rarely — and `entries.jsonl` is an append-only
+JSON Lines log with one entry object per line, marked `merge=union`
+in `.gitattributes`. Two PRs appending different entries at EOF merge
+cleanly instead of conflicting on one shared `entries` array, and no
+hand-resolved JSON can trip `format:check`. Before #1504 the record
+was the single file `quality/ledgers/closure-ledger.json`; both gates
+still accept that shape through `--record=` for fixtures and old
+checkouts.
+
+One entry per closed issue the repository knows about, one JSON
+object per line in `quality/ledgers/closure/entries.jsonl`:
 
 ```jsonc
 {
@@ -173,7 +186,12 @@ green through it.
    none exists, the issue is not complete — it may still be closed, but
    its state is `planned-unimplemented` / `partial` / `unassessed`, and
    the reason is written down.
-3. **Record the entry** in `quality/ledgers/closure-ledger.json`.
+3. **Record the entry** by appending one JSON object per line to
+   `quality/ledgers/closure/entries.jsonl` — the entry's `issue`
+   field is the decimal issue number and must be unique in the log
+   (the loader fails closed on a duplicate). Append at end of file;
+   never edit or reorder existing lines — entries are immutable, a
+   correction is a new entry.
    - **Choose the window that covers `closedAt`.** Any close from
      2026-11-01 on goes in `tracked`; a repair of the 2026-10-31 history
      goes in `sweep-2026-10-31`. The `closedAt` you write must fall
@@ -228,7 +246,7 @@ incident described above.
   window was redefined (Issue #815), with before / after gate verdicts.
 - `scripts/check-issue/closure.mjs` / `scripts/check-issue/closure-remote.mjs`
   — the two gates.
-- `quality/ledgers/closure-ledger.json` — the record.
+- `quality/ledgers/closure/` — the record (`meta.json` + `entries.jsonl`).
 - AGENTS.md §6 — the project-level rule this runbook implements.
 - `skills/github-delivery/SKILL.md` — the delivery procedure this rule
   constrains.

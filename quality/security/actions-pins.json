@@ -17,6 +17,13 @@
 			"reviewed_on": "2026-10-18",
 			"review_issue": 472
 		},
+		"actions/download-artifact": {
+			"sha": "d3f86a106a0bac45b974a628896c90dbdf5c8093",
+			"ref": "v4.3.0",
+			"repository": "https://github.com/actions/download-artifact",
+			"reviewed_on": "2026-12-18",
+			"review_issue": 1504
+		},
 		"actions/setup-node": {
 			"sha": "49933ea5288caeca8642d1e84afbd3f7d6820020",
 			"ref": "v4.4.0",

@@ -111,10 +111,8 @@
  * derived from them is ever printed.
  */
 
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-
 import { SWEEP_TEMPLATE_MARKERS } from './closure.mjs';
+import { CLOSURE_LEDGER_DIR, loadClosureLedger } from './closure-ledger.mjs';
 
 const DEFAULT_REPO = 'rebuildup/my-web-2026';
 const API = 'https://api.github.com';
@@ -146,7 +144,7 @@ function parseArgs(argv) {
 	const args = {
 		repo: DEFAULT_REPO,
 		since: null,
-		record: 'quality/ledgers/closure-ledger.json',
+		record: CLOSURE_LEDGER_DIR,
 	};
 	for (const arg of argv.slice(2)) {
 		const repo = /^--repo=(.+)$/.exec(arg);
@@ -165,14 +163,6 @@ function parseArgs(argv) {
 		}
 	}
 	return args;
-}
-
-function readLedger(path) {
-	try {
-		return { value: JSON.parse(readFileSync(path, 'utf8')) };
-	} catch (error) {
-		return { error: `unusable record: ${path} (${error.message})` };
-	}
 }
 
 function headersFor(token) {
@@ -638,7 +628,7 @@ export function detectMassClosure({ closed, states, byIssue }) {
 
 export async function main(argv) {
 	const args = parseArgs(argv);
-	const { value: ledger, error } = readLedger(resolve(process.cwd(), args.record));
+	const { value: ledger, error } = loadClosureLedger(args.record);
 	if (error) {
 		process.stderr.write(`${error}\n`);
 		return 2;

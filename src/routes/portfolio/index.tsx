@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
 import { z } from 'zod';
-import { css } from '../../../styled-system/css';
+import { css, cx } from '../../../styled-system/css';
 import { PublicNav } from '../../editorial/menu';
 import { breadcrumbsChrome } from '../../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/menu/Breadcrumbs.tsx';
@@ -265,7 +265,10 @@ function FeaturedBento({ latest }: { latest: readonly PortfolioProject[] }) {
 			<div
 				className={css({
 					display: 'grid',
-					gridTemplateColumns: { base: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' },
+					// SP keeps the hierarchy too: the large cover takes the full
+					// width, the two auxiliaries sit BESIDE each other — not three
+					// equal stacked rows (round-3 audit).
+					gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
 					gap: '3',
 				})}
 			>
@@ -276,7 +279,7 @@ function FeaturedBento({ latest }: { latest: readonly PortfolioProject[] }) {
 						gap: '2',
 						minWidth: '0',
 						alignContent: 'start',
-						gridColumn: { md: '1 / 3' },
+						gridColumn: '1 / 3',
 					})}
 				>
 					<span className={featuredFrame}>
@@ -353,10 +356,16 @@ function FeaturedMedia({ project }: { project: PortfolioProject }) {
 const OVERVIEW_FACETS = ['develop', 'video', 'design'] as const;
 
 /** facet → the category hue the Home surface paints its icons with. */
-const OVERVIEW_BAR_COLOR = {
-	develop: 'accent.category.code',
-	video: 'accent.category.tool',
-	design: 'accent.category.design',
+/**
+ * One STATIC css class per facet — the color token is a literal inside the
+ * class call, so Panda's static extraction always generates it (the round-3
+ * audit found the runtime-indexed token produced no color: every bar painted
+ * the same grey lane).
+ */
+const OVERVIEW_BAR_CLASS = {
+	develop: css({ backgroundColor: 'accent.category.code' }),
+	video: css({ backgroundColor: 'accent.category.tool' }),
+	design: css({ backgroundColor: 'accent.category.design' }),
 } as const;
 
 function OverviewBand({
@@ -376,7 +385,7 @@ function OverviewBand({
 			<div
 				className={css({
 					display: 'grid',
-					gridTemplateColumns: { base: 'minmax(0, 1fr)', sm: 'repeat(3, minmax(0, 1fr))' },
+					gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
 					gap: '4',
 				})}
 			>
@@ -429,15 +438,10 @@ function OverviewBand({
 								})}
 							>
 								<span
-									className={css({
-										display: 'block',
-										height: '100%',
-										borderRadius: 'full',
-										backgroundColor: OVERVIEW_BAR_COLOR[facet] as
-											| 'accent.category.code'
-											| 'accent.category.tool'
-											| 'accent.category.design',
-									})}
+									className={cx(
+										OVERVIEW_BAR_CLASS[facet],
+										css({ display: 'block', height: '100%', borderRadius: 'full' }),
+									)}
 									style={{ width: `${Math.round((count / max) * 100)}%` }}
 								/>
 							</span>
@@ -449,7 +453,8 @@ function OverviewBand({
 				lang="ja"
 				className={css({ margin: '0', fontFamily: 'sans', fontSize: 'sm', color: 'text.muted' })}
 			>
-				公開 {total} 件。カードを選ぶと一覧をそのカテゴリで絞り込みます。
+				公開 {total}{' '}
+				件（分野別の件数は複数分野を持つ作品で重複計上）。カードを選ぶと一覧をそのカテゴリで絞り込みます。
 			</p>
 		</Panel>
 	);
@@ -468,47 +473,73 @@ function AllWorksSection({
 	active: readonly PortfolioFacet[];
 	onSelect: (facet: PortfolioFacet | null) => void;
 }) {
-	const [visible, setVisible] = useState(WINDOW_SIZE);
-	const windowed = items.slice(0, visible);
+	// Round-3 audit: PAGE replacement, not accumulate-on-click — a pile-up
+	// "もっと見る" re-creates the vertical wall the rebuild removed. Each
+	// page REPLACES the grid; 前へ / 次へ walk it.
+	const pageCount = Math.max(1, Math.ceil(items.length / WINDOW_SIZE));
+	const [pageRaw, setPage] = useState(0);
+	const page = Math.min(pageRaw, pageCount - 1);
+	const pageItems = items.slice(page * WINDOW_SIZE, (page + 1) * WINDOW_SIZE);
 	return (
 		<section aria-labelledby="portfolio-all-heading" className={css({ display: 'grid', gap: '3' })}>
 			<h2 id="portfolio-all-heading" className={sectionHeading}>
 				すべての作品 / All works
 			</h2>
+			{/* The tab row renders ALWAYS — a category with zero works still
+			    shows its tab and the visitor can always come back (round-3
+			    audit: tabs must never disappear with the empty state). */}
+			{/* biome-ignore lint/a11y/useSemanticElements: a row of
+			    view filters is not a form control grouping; the
+			    same ignore the old facet-pill row carried. */}
+			<div
+				role="group"
+				aria-label="カテゴリで絞り込み"
+				className={css({
+					display: 'flex',
+					alignItems: 'center',
+					gap: '2',
+					// One操作群 as ONE row: the tabs never wrap into a
+					// lonely 3+1 (round-3 audit).
+					flexWrap: 'nowrap',
+					overflowX: 'auto',
+				})}
+			>
+				<Button
+					variant={active.length === 0 ? 'primary' : 'ghost'}
+					size="sm"
+					aria-pressed={active.length === 0}
+					onClick={() => onSelect(null)}
+				>
+					All
+				</Button>
+				{(['develop', 'video', 'design'] as const).map((facet) => (
+					<Button
+						key={facet}
+						variant={active.includes(facet) ? 'primary' : 'ghost'}
+						size="sm"
+						aria-pressed={active.includes(facet)}
+						onClick={() => onSelect(facet)}
+					>
+						{FACET_LABEL[facet]}
+					</Button>
+				))}
+				<span
+					className={css({
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						color: 'text.muted',
+						marginInlineStart: '1',
+					})}
+				>
+					{items.length} 件
+				</span>
+			</div>
 			{items.length === 0 ? (
 				<p lang="ja" className={sectionNote}>
 					このカテゴリの公開作品はまだありません。
 				</p>
 			) : (
 				<>
-					{/* biome-ignore lint/a11y/useSemanticElements: a row of
-					    view filters is not a form control grouping; the
-					    same ignore the old facet-pill row carried. */}
-					<div
-						role="group"
-						aria-label="カテゴリで絞り込み"
-						className={css({ display: 'flex', alignItems: 'center', gap: '2', flexWrap: 'wrap' })}
-					>
-						<Button
-							variant={active.length === 0 ? 'primary' : 'ghost'}
-							size="sm"
-							aria-pressed={active.length === 0}
-							onClick={() => onSelect(null)}
-						>
-							All
-						</Button>
-						{(['develop', 'video', 'design'] as const).map((facet) => (
-							<Button
-								key={facet}
-								variant={active.includes(facet) ? 'primary' : 'ghost'}
-								size="sm"
-								aria-pressed={active.includes(facet)}
-								onClick={() => onSelect(facet)}
-							>
-								{FACET_LABEL[facet]}
-							</Button>
-						))}
-					</div>
 					<div
 						className={css({
 							display: 'grid',
@@ -520,19 +551,42 @@ function AllWorksSection({
 							gap: '3',
 						})}
 					>
-						{windowed.map((project) => (
+						{pageItems.map((project) => (
 							<ProjectCard key={project.id} project={project} />
 						))}
 					</div>
-					{items.length > visible ? (
-						<Button
-							variant="secondary"
-							size="sm"
-							onClick={() => setVisible((v) => v + WINDOW_SIZE)}
-							className={css({ width: 'fit-content' })}
+					{pageCount > 1 ? (
+						<nav
+							aria-label="ページ送り"
+							className={css({
+								display: 'flex',
+								alignItems: 'center',
+								gap: '2',
+								width: 'fit-content',
+							})}
 						>
-							もっと見る（残り {items.length - visible} 件）
-						</Button>
+							<Button
+								variant="secondary"
+								size="sm"
+								aria-label="前のページ"
+								disabled={page === 0}
+								onClick={() => setPage((p) => Math.max(0, p - 1))}
+							>
+								前へ
+							</Button>
+							<span className={css({ fontFamily: 'mono', fontSize: 'sm', color: 'text.muted' })}>
+								{page + 1} / {pageCount}
+							</span>
+							<Button
+								variant="secondary"
+								size="sm"
+								aria-label="次のページ"
+								disabled={page >= pageCount - 1}
+								onClick={() => setPage((p) => Math.min(pageCount - 1, p + 1))}
+							>
+								次へ
+							</Button>
+						</nav>
 					) : null}
 				</>
 			)}

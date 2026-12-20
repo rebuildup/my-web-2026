@@ -73,7 +73,21 @@ export const ABOUT_DATA: AboutData = {
 	// canonical `pinned → display_order → updated_at → id` sort.
 	// Slugs that no longer resolve to a public project are dropped
 	// at load time — this list does not pin visibility itself.
-	experienceSlugs: ['my-web-2025', 'multislicer', 'aulymo-v03', 'reel-2025'],
+	// Round-3 audit (comment 7885122154): the works pickup must render
+	// EXISTING real thumbnails — aulymo-v03 / reel-2025 have no published
+	// image at all (production og:image falls back to the site default),
+	// so their same-work sibling versions that DO publish real covers
+	// (aulymo-v02, reel-2024) join the narrative list. The page's pickup
+	// prefers cover-bearing entries in this narrative order; image-less
+	// entries stay reachable through /portfolio.
+	experienceSlugs: [
+		'my-web-2025',
+		'multislicer',
+		'aulymo-v03',
+		'aulymo-v02',
+		'reel-2025',
+		'reel-2024',
+	],
 	current: [
 		'my-web-2026 — personal Web Platform の再構築。foundation release を 2026-09 に終え、portfolio / about はこの release に統合済み。content / activity を順次移行中。',
 		'Tastile — scheduling を扱う product。Web / Android / desktop / backend を含む multi-client development。',

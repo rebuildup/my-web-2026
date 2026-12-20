@@ -559,7 +559,12 @@ function WorksSection({ projects }: { projects: AboutPageData['experience'] }) {
 	// 2 small) needs exactly three so no slot is left half-filled, and the
 	// full catalogue has its own owner — the "もっと見る" link hands the
 	// visitor to /portfolio instead of duplicating it here.
-	const pickup = projects.slice(0, 3);
+	// Round-3 audit: a slot must never sit empty — the pickup walks the
+	// narrative order and takes the first three projects that can render
+	// their OWN published cover (a project without a usable cover stays
+	// reachable through /portfolio, never faked here).
+	const coverBearing = projects.filter((p) => (p.media.find((m) => m.isCover) ?? p.media[0])?.url);
+	const pickup = coverBearing.slice(0, 3);
 	const [first, ...rest] = pickup;
 	const bento = pickup.length === 3 && first !== undefined;
 	return (

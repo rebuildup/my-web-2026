@@ -38,7 +38,7 @@ import type { AboutLink, AboutLinkGroup } from '../profile/links.ts';
  * adapter passes the committed `ABOUT_LINK_GROUPS`. A group with no
  * links is not rendered at all, and when NOTHING is publishable the
  * page renders an honest empty message rather than an empty frame
- * (same contract as `AboutPage`'s section bodies).
+ * (same contract as `SkillsList` / `CareerTimeline`).
  */
 export interface LinksPageProps {
 	readonly groups: readonly AboutLinkGroup[];

@@ -107,7 +107,7 @@ export function AboutPage({ data, footerExtras, portrait, social }: AboutPagePro
 			<SkipLink href="#about-main" />
 			<main id="about-main" className={pageGrid}>
 				<TopBento identity={data.identity} portrait={portrait} social={social} />
-				<SkillsSection skills={data.skills} />
+				<SkillsSection />
 				<HistorySection entries={data.career} />
 				<WorksSection projects={data.experience} />
 				<SiteLinksSection />
@@ -197,6 +197,20 @@ function TopBento({
 					<p lang="ja" className={css(bodySansMd, { margin: '0' })}>
 						{identity.lead}
 					</p>
+					{/* Round-3 audit: the Before profile carried the affiliation
+					    and the school year — keep them on the After card too,
+					    as the card's own attribute line. */}
+					<p
+						lang="ja"
+						className={css({
+							margin: '0',
+							fontFamily: 'sans',
+							fontSize: 'sm',
+							color: 'text.muted',
+						})}
+					>
+						{identity.role}
+					</p>
 					{social ? (
 						<nav
 							aria-label="SNS"
@@ -216,6 +230,9 @@ function TopBento({
 					padding: '0',
 					display: 'grid',
 					gap: '3',
+					// SP: the three tiles sit in one compact row (icon above the
+					// word) so the top bento is not a plain vertical card stack.
+					gridTemplateColumns: { base: 'repeat(3, minmax(0, 1fr))', md: 'minmax(0, 1fr)' },
 					alignContent: 'stretch',
 				})}
 			>
@@ -271,61 +288,96 @@ const SKILL_ICONS: Readonly<Record<SkillCategory, string>> = {
 	'design-tool': TV_PATH,
 };
 
-const SKILL_HUES: Readonly<Record<SkillCategory, string>> = {
-	language: 'accent.category.code',
-	framework: 'accent.category.code',
-	platform: 'accent.category.tool',
-	sdk: 'accent.category.tool',
-	tool: 'accent.category.tool',
-	'design-tool': 'accent.category.design',
-};
+/**
+ * Skills (round-3 audit): the SAME tech-specific colored icon strip the
+ * owner's published 2025 site renders (`skillicons.dev`, one icon per
+ * technology, its own brand color). The round-3 audit rejected the
+ * generic MaterialSymbol plane — TypeScript / React / Rust etc. sharing
+ * one glyph is not the Home / 2025 icon face — and forbade inventing
+ * another generic icon classification. The strip is the 2025 site's
+ * own icon plane, so the two surfaces read as the same face.
+ *
+ * The id list is the 2025 site's `skillIconIds` (the owner-published
+ * set), read from the committed `.reference` source at authoring time
+ * and pinned here verbatim.
+ */
+const SKILL_ICON_IDS = [
+	'ae',
+	'unity',
+	'pr',
+	'androidstudio',
+	'react',
+	'bash',
+	'blender',
+	'bun',
+	'c',
+	'cloudflare',
+	'cpp',
+	'cs',
+	'css',
+	'debian',
+	'dotnet',
+	'figma',
+	'gcp',
+	'git',
+	'github',
+	'go',
+	'gradle',
+	'html',
+	'ai',
+	'xd',
+	'js',
+	'linux',
+	'md',
+	'nextjs',
+	'nodejs',
+	'notion',
+	'npm',
+	'p5js',
+	'ps',
+	'pnpm',
+	'powershell',
+	'py',
+	'rust',
+	'sass',
+	'sqlite',
+	'supabase',
+	'swift',
+	'tailwind',
+	'ts',
+	'ubuntu',
+	'vercel',
+	'visualstudio',
+	'vite',
+	'vscode',
+].join(',');
 
-function SkillsSection({ skills }: { skills: AboutPageData['skills'] }) {
+function SkillsSection() {
 	return (
 		<section aria-labelledby="about-skills-heading" className={css({ display: 'grid', gap: '3' })}>
 			<h2 id="about-skills-heading" className={sectionHeading}>
 				スキル / Skills
 			</h2>
-			{skills.length === 0 ? (
-				<p lang="ja" className={sectionNote}>
-					掲載できるスキルはまだありません。
-				</p>
-			) : (
-				<Panel variant="surface" radius="lg" padding="6">
-					<ul
-						aria-label="使用している技術"
-						className={css({
-							listStyle: 'none',
-							margin: '0',
-							padding: '0',
-							display: 'flex',
-							flexWrap: 'wrap',
-							alignItems: 'center',
-							gap: '4',
-						})}
-					>
-						{skills.map((skill) => (
-							<li
-								key={skill.id}
-								title={skill.name}
-								className={css({
-									display: 'flex',
-									flexDirection: 'column',
-									alignItems: 'center',
-									gap: '1',
-								})}
-							>
-								<MaterialSymbol
-									d={SKILL_ICONS[skill.category]}
-									size={28}
-									className={css({ color: SKILL_HUES[skill.category] })}
-								/>
-								<span className={css(noteSansSm)}>{skill.name}</span>
-							</li>
-						))}
-					</ul>
-				</Panel>
-			)}
+			<Panel variant="surface" radius="lg" padding="6">
+				{/* eslint-disable-next-line @next/next/no-img-element -- the
+				    same posture the 2025 site renders the strip with: a
+				    remote sprite image, no next/image in this codebase. */}
+				<img
+					src={`https://skillicons.dev/icons?i=${SKILL_ICON_IDS}&perline=10`}
+					alt="samuido のスキルアイコン（After Effects / Unity / React / Cloudflare / TypeScript など）"
+					width={666}
+					height={217}
+					loading="lazy"
+					decoding="async"
+					className={css({
+						width: '100%',
+						maxWidth: '640px',
+						height: 'auto',
+						marginInline: 'auto',
+						display: 'block',
+					})}
+				/>
+			</Panel>
 		</section>
 	);
 }
@@ -407,21 +459,27 @@ const historyTitle = css({
  * collapsed toggle below the rows.
  */
 function HistorySection({ entries }: { entries: AboutPageData['career'] }) {
-	const detailed = entries.filter((entry) => entry.summary);
-	const currentIndex = entries.findIndex((entry) => entry.kind === 'state');
+	// Round-3 audit: the axis shows the MAJOR entries (awards, published
+	// works, the current state); activity texture sits behind the one
+	// collapsed Details toggle. The file's own order IS the chronological
+	// order (the data contract test pins it), and the planned entry keeps
+	// a 予定 badge so 予定と実績 never read as the same kind of row.
+	const major = entries.filter((entry) => entry.tier !== 'detail');
+	const details = entries.filter((entry) => entry.tier === 'detail');
+	const currentIndex = major.findIndex((entry) => entry.kind === 'state');
 	return (
 		<section aria-labelledby="about-history-heading" className={css({ display: 'grid', gap: '3' })}>
 			<h2 id="about-history-heading" className={sectionHeading}>
 				経歴 / History
 			</h2>
-			{entries.length === 0 ? (
+			{major.length === 0 ? (
 				<p lang="ja" className={sectionNote}>
 					公開が承認された経歴項目はまだありません。
 				</p>
 			) : (
 				<>
 					<ul className={timelineList}>
-						{entries.map((entry, index) => (
+						{major.map((entry, index) => (
 							<li
 								key={entry.id}
 								className={cx(timelineRow, index === currentIndex && timelineRowCurrent)}
@@ -430,11 +488,12 @@ function HistorySection({ entries }: { entries: AboutPageData['career'] }) {
 								<span lang="ja" className={historyTitle}>
 									{entry.title}
 								</span>
+								{entry.kind === 'planned' ? <Badge tone="neutral">予定</Badge> : null}
 								{index === currentIndex ? <Badge tone="accent">現在地</Badge> : null}
 							</li>
 						))}
 					</ul>
-					{detailed.length > 0 ? (
+					{details.length > 0 ? (
 						<Disclosure summary={<span className={css(noteSansSm)}>詳しく見る / Details</span>}>
 							<ul
 								className={css({
@@ -446,7 +505,7 @@ function HistorySection({ entries }: { entries: AboutPageData['career'] }) {
 									paddingBlockStart: '2',
 								})}
 							>
-								{detailed.map((entry) => (
+								{details.map((entry) => (
 									<li key={entry.id} lang="ja" className={css(noteSansSm)}>
 										<span
 											className={cx(
@@ -456,7 +515,7 @@ function HistorySection({ entries }: { entries: AboutPageData['career'] }) {
 										>
 											{entry.dateLabel}
 										</span>
-										{entry.summary}
+										{entry.title}
 									</li>
 								))}
 							</ul>
@@ -516,8 +575,17 @@ function WorksSection({ projects }: { projects: AboutPageData['experience'] }) {
 				<div
 					className={css({
 						display: 'grid',
-						gridTemplateColumns: { base: 'minmax(0, 1fr)', md: 'repeat(3, minmax(0, 1fr))' },
-						gridTemplateRows: { md: 'repeat(2, minmax(0, 1fr))' },
+						// SP keeps the hierarchy too: the large work takes the full
+						// width (both columns) and the two auxiliaries sit beside
+						// each other — not three equal stacked rows (round-3 audit).
+						gridTemplateColumns: {
+							base: 'repeat(2, minmax(0, 1fr))',
+							md: 'repeat(3, minmax(0, 1fr))',
+						},
+						gridTemplateRows: {
+							base: 'repeat(2, minmax(0, auto))',
+							md: 'repeat(2, minmax(0, 1fr))',
+						},
 						gap: '3',
 					})}
 				>
@@ -527,8 +595,8 @@ function WorksSection({ projects }: { projects: AboutPageData['experience'] }) {
 							display: 'grid',
 							gap: '1',
 							minWidth: '0',
-							gridColumn: { md: '1 / 3' },
-							gridRow: { md: '1 / 3' },
+							gridColumn: '1 / 3',
+							gridRow: { base: '1', md: '1 / 3' },
 						})}
 					>
 						<span className={workFrame}>

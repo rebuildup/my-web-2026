@@ -19,6 +19,7 @@ import {
 const ENTRY_KEYS = new Set([
 	'id',
 	'kind',
+	'tier',
 	'dateLabel',
 	'title',
 	'summary',
@@ -75,6 +76,22 @@ describe('CAREER_TIMELINE data contract', () => {
 		expect(legacyBacked.length).toBeGreaterThan(0);
 	});
 
+	it('orders entries chronologically: events ascending, current state after them, planned last', () => {
+		// Round-3 audit: the timeline must read as time. The committed
+		// order IS the render order (the component does not re-sort), so
+		// the file itself must be in time order: dated events ascending,
+		// then the current state (現在), then plans.
+		const kinds = CAREER_TIMELINE.map((entry) =>
+			entry.kind === 'planned' ? 'planned' : entry.kind === 'state' ? 'state' : 'event',
+		);
+		const lastEvent = kinds.lastIndexOf('event');
+		const firstPlanned = kinds.indexOf('planned');
+		const stateIndex = kinds.indexOf('state');
+		expect(lastEvent).toBeLessThan(stateIndex);
+		expect(stateIndex).toBeLessThan(firstPlanned);
+		expect(CAREER_TIMELINE[stateIndex].dateLabel).toBe('現在');
+	});
+
 	it('covers all three temporal kinds', () => {
 		const kinds = new Set(CAREER_TIMELINE.map((entry) => entry.kind));
 		expect(kinds.has('event')).toBe(true);
@@ -102,13 +119,21 @@ describe('selectPublishableCareerEntries (fail-closed gate)', () => {
 		}
 	});
 
-	it('holds the unverified award claims off the publishable list', () => {
-		// Issue #389: 不明な受賞名/年次は現状の文面を無条件に正しいとしない。
+	it('publishes the award claims the owner corroborated via the 2025 site (round-3 audit)', () => {
+		// Round-3 audit (comment 7885122154, 2026-12-20): the owner ordered
+		// the published award / activity facts of the 2025 site's
+		// historyData into the timeline, verified against that published
+		// 正本. The old Issue #389 hold (「受賞名を確認できていない」) is
+		// superseded by that owner decision, so the pin flips: the award
+		// entries are now REQUIRED to be publishable.
 		const publishableTitles = selectPublishableCareerEntries().map((entry) => entry.title);
-		expect(publishableTitles.some((title) => title.includes('U-16'))).toBe(false);
+		expect(publishableTitles.some((title) => title.includes('U-16'))).toBe(true);
 		expect(publishableTitles.some((title) => title.includes('コンピュータフェスティバル'))).toBe(
-			false,
+			true,
 		);
+		expect(publishableTitles.some((title) => title.includes('Aulymo'))).toBe(true);
+		expect(publishableTitles.some((title) => title.includes('高専祭'))).toBe(true);
+		expect(publishableTitles.some((title) => title.includes('コンフェス'))).toBe(true);
 	});
 
 	it('returns an empty list when nothing is approved (empty-state contract)', () => {

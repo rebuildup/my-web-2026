@@ -79,6 +79,13 @@ export interface CareerEntry {
 	readonly id: string;
 	readonly kind: CareerEntryKind;
 	/**
+	 * Timeline tier (round-3 audit): `major` renders on the always-visible
+	 * axis; `detail` sits behind the collapsed Details toggle. The tier is
+	 * authored per entry — awards, published works and the current state
+	 * are major; activity texture is detail.
+	 */
+	readonly tier?: 'major' | 'detail';
+	/**
 	 * Display date. Precision follows the knowledge model: year-only
 	 * facts say `2023`, month-precision facts say `2023.04`, an open
 	 * state says `現在`, a plan says its target `2028.03`. The label
@@ -119,31 +126,175 @@ export const CAREER_TIMELINE: readonly CareerEntry[] = [
 	{
 		id: 'kosen-enroll-2023-04',
 		kind: 'event',
+		tier: 'major',
 		dateLabel: '2023.04',
 		title: '宇部工業高等専門学校 制御情報工学科 入学',
 		summary: '制御情報工学科に入学。',
 		sources: [LEGACY_SOURCE],
 		verification: {
 			status: 'verified',
-			checkedOn: '2026-11-19',
-			note: '公開済みの about identity（宇部高専 制御情報工学科 本科4年）と整合。',
+			checkedOn: '2026-12-20',
+			note: '公開済みの about identity（宇部高専 制御情報工学科 本科4年）とオーナー公開中の 2025 site /about に整合。',
 		},
 	},
 	{
-		id: 'kosen-enrolled-current',
-		kind: 'state',
-		dateLabel: '現在',
-		title: '宇部工業高等専門学校 在学中',
+		id: 'u16-programming-contest-2023-idea',
+		kind: 'event',
+		tier: 'major',
+		dateLabel: '2023',
+		title: 'U-16 プログラミングコンテスト2023 アイデア賞',
+		summary: 'Scratch で作成した掛け算ゲームがアイデア賞を受賞。',
 		sources: [LEGACY_SOURCE],
 		verification: {
 			status: 'verified',
-			checkedOn: '2026-11-19',
-			note: '公開済みの about identity と同一の現在状態。',
+			checkedOn: '2026-12-20',
+			note: 'オーナーが公開中の 2025 site /about historyData に記載（ラウンド3監査 comment 7885122154 の照合指示により正本で確認）。',
+		},
+	},
+	{
+		id: 'u16-programming-contest-2024-awards',
+		kind: 'event',
+		tier: 'major',
+		dateLabel: '2023.11',
+		title: 'U-16 プログラミングコンテスト2024 技術賞・企業賞',
+		summary: 'Unity で作成した音ゲーが技術賞・企業賞を受賞。',
+		sources: [LEGACY_SOURCE],
+		verification: {
+			status: 'verified',
+			checkedOn: '2026-12-20',
+			note: 'オーナー公開中の 2025 site /about historyData に記載（ラウンド3監査の照合指示により正本で確認）。',
+		},
+	},
+	{
+		id: 'samuido-activity-start-2024-02',
+		kind: 'event',
+		tier: 'detail',
+		dateLabel: '2024.02',
+		title: 'samuido として活動を開始',
+		summary: '自作音ゲーのプレイ映像の投稿から活動を開始。',
+		sources: [LEGACY_SOURCE],
+		verification: {
+			status: 'verified',
+			checkedOn: '2026-12-20',
+			note: 'オーナー公開中の 2025 site /about historyData に記載（ラウンド3監査の照合指示により正本で確認）。',
+		},
+	},
+	{
+		id: 'chugoku-cf-2024-game-first',
+		kind: 'event',
+		tier: 'major',
+		dateLabel: '2024.03',
+		title: '中国地区コンピュータフェスティバル ゲーム部門1位',
+		summary: 'U-16 プロコンの作品を改善して出場し、ユーザー投票による1位。',
+		sources: [LEGACY_SOURCE],
+		verification: {
+			status: 'verified',
+			checkedOn: '2026-12-20',
+			note: 'オーナー公開中の 2025 site /about historyData に1位として記載（ラウンド3監査の照合指示により正本で確認）。旧サイト本文に「企業賞ももらった気がします」とある不確かな記憶は要約に含めない。',
+		},
+	},
+	{
+		id: 'portfolio-v1-2024-09',
+		kind: 'event',
+		tier: 'detail',
+		dateLabel: '2024.09',
+		title: 'ポートフォリオサイト第1版を公開',
+		summary: 'ポートフォリオサイト第1版を公開。このとき rebuildup.dev のドメインを取得。',
+		sources: [LEGACY_SOURCE],
+		verification: {
+			status: 'verified',
+			checkedOn: '2026-12-20',
+			note: 'オーナー公開中の 2025 site /about historyData に記載（ラウンド3監査の照合指示により正本で確認）。',
+		},
+	},
+	{
+		id: 'procon-nara-2024-10',
+		kind: 'event',
+		tier: 'detail',
+		dateLabel: '2024.10',
+		title: '全国高専プロコン 奈良大会 出場',
+		summary: 'CO2測定をデータ化する教育教材をコンピュータ部の先輩と制作。UI 担当。',
+		sources: [LEGACY_SOURCE],
+		verification: {
+			status: 'verified',
+			checkedOn: '2026-12-20',
+			note: 'オーナー公開中の 2025 site /about historyData に記載（ラウンド3監査の照合指示により正本で確認）。',
+		},
+	},
+	{
+		id: 'aulymo-release-2024-12',
+		kind: 'event',
+		tier: 'major',
+		dateLabel: '2024.12',
+		title: 'Aulymo を公開',
+		summary: 'After Effects スクリプト Aulymo を公開。初めて有償販売が動いた。',
+		sources: [LEGACY_SOURCE],
+		verification: {
+			status: 'verified',
+			checkedOn: '2026-12-20',
+			note: 'オーナー公開中の 2025 site /about historyData に記載（ラウンド3監査の照合指示により正本で確認）。portfolio カタログの aulymo-v03 と同一作品系列。',
+		},
+	},
+	{
+		id: 'computer-club-lead-2025-04',
+		kind: 'event',
+		tier: 'detail',
+		dateLabel: '2025.04',
+		title: 'コンピュータ部 部長',
+		summary: 'コンピュータ部の部長を務める。',
+		sources: [LEGACY_SOURCE],
+		verification: {
+			status: 'verified',
+			checkedOn: '2026-12-20',
+			note: 'オーナー公開中の 2025 site /about historyData に記載（ラウンド3監査の照合指示により正本で確認）。',
+		},
+	},
+	{
+		id: 'procon-yonago-2025-10',
+		kind: 'event',
+		tier: 'detail',
+		dateLabel: '2025.10',
+		title: '全国高専プロコン 米子大会 出場',
+		summary: '特定空間向けノイズキャンセリングスマホアプリのフロント全般を担当。',
+		sources: [LEGACY_SOURCE],
+		verification: {
+			status: 'verified',
+			checkedOn: '2026-12-20',
+			note: 'オーナー公開中の 2025 site /about historyData に記載（ラウンド3監査の照合指示により正本で確認）。',
+		},
+	},
+	{
+		id: 'kosenfes-site-2025-11',
+		kind: 'event',
+		tier: 'major',
+		dateLabel: '2025.11',
+		title: '宇部高専祭2025 公式Webサイト 制作',
+		summary: '高専祭実行委員会からの依頼で公式 Web サイトを制作。',
+		sources: [LEGACY_SOURCE],
+		verification: {
+			status: 'verified',
+			checkedOn: '2026-12-20',
+			note: 'オーナー公開中の 2025 site /about historyData に記載（ラウンド3監査の照合指示により正本で確認）。',
+		},
+	},
+	{
+		id: 'confes-site-2026-03',
+		kind: 'event',
+		tier: 'major',
+		dateLabel: '2026.03',
+		title: 'コンフェス2026 公式サイト 制作',
+		summary: '中国地区高専の幹事校だった宇部高専の担当として公式サイトを制作。実行委員長も務めた。',
+		sources: [LEGACY_SOURCE],
+		verification: {
+			status: 'verified',
+			checkedOn: '2026-12-20',
+			note: 'オーナー公開中の 2025 site /about historyData に記載（ラウンド3監査の照合指示により正本で確認）。',
 		},
 	},
 	{
 		id: 'my-web-2026-release-2026-09',
 		kind: 'event',
+		tier: 'major',
 		dateLabel: '2026.09',
 		title: 'my-web-2026 foundation release',
 		summary:
@@ -151,61 +302,35 @@ export const CAREER_TIMELINE: readonly CareerEntry[] = [
 		sources: [{ url: MY_WEB_2026_REPO_URL, label: 'Repository' }],
 		verification: {
 			status: 'verified',
-			checkedOn: '2026-11-19',
+			checkedOn: '2026-12-20',
 			note: '公開済みの about current 節と portfolio の my-web-2026 記録に整合。',
+		},
+	},
+	{
+		id: 'kosen-enrolled-current',
+		kind: 'state',
+		tier: 'major',
+		dateLabel: '現在',
+		title: '宇部工業高等専門学校 在学中',
+		sources: [LEGACY_SOURCE],
+		verification: {
+			status: 'verified',
+			checkedOn: '2026-12-20',
+			note: '公開済みの about identity と同一の現在状態。',
 		},
 	},
 	{
 		id: 'kosen-graduate-2028-03',
 		kind: 'planned',
+		tier: 'major',
 		dateLabel: '2028.03',
 		title: '宇部工業高等専門学校 卒業見込み',
 		summary: 'software engineer / frontend engineer を主軸として就職する予定。',
 		sources: [LEGACY_SOURCE],
 		verification: {
 			status: 'verified',
-			checkedOn: '2026-11-19',
+			checkedOn: '2026-12-20',
 			note: '公開済みの about future 節の記載と整合。予定であり確定事実ではない。',
-		},
-	},
-	// --- Below: observed on the legacy site, NOT publishable yet. -------
-	{
-		id: 'u16-programming-contest-2023-idea',
-		kind: 'event',
-		dateLabel: '2023',
-		title: 'U-16 プログラミングコンテスト2023 アイデア賞',
-		summary: 'Scratch で作成した掛け算ゲームがアイデア賞を受賞（旧サイト記載）。',
-		sources: [LEGACY_SOURCE],
-		verification: {
-			status: 'legacy-only',
-			checkedOn: '2026-11-19',
-			note: '旧サイトにのみ記載。受賞名・年次を独立した公開記録で確認できていないため公開保留。',
-		},
-	},
-	{
-		id: 'u16-programming-contest-2024-awards',
-		kind: 'event',
-		dateLabel: '2023.11',
-		title: 'U-16 プログラミングコンテスト2024 技術賞・企業賞',
-		summary: 'Unity で作成した音ゲーが技術賞・企業賞を受賞（旧サイト記載）。',
-		sources: [LEGACY_SOURCE],
-		verification: {
-			status: 'legacy-only',
-			checkedOn: '2026-11-19',
-			note: '旧サイトにのみ記載。受賞名・年次を独立した公開記録で確認できていないため公開保留。',
-		},
-	},
-	{
-		id: 'chugoku-cf-2024-game-first',
-		kind: 'event',
-		dateLabel: '2024.03',
-		title: '中国地区コンピュータフェスティバル ゲーム部門1位',
-		summary: 'U-16 プロコンの作品を改善して出場。ユーザー投票による1位（旧サイト記載）。',
-		sources: [LEGACY_SOURCE],
-		verification: {
-			status: 'unverified',
-			checkedOn: '2026-11-19',
-			note: '旧サイト本文自体が「なにか他に企業賞ももらった気がします」と不確かさを示しており、受賞内容を確定できない。',
 		},
 	},
 ];

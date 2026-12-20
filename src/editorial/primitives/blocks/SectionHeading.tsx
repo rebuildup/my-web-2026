@@ -40,6 +40,13 @@ const sectionTitleClassName = css(sizeTitle, {
  * default ink), the same three voices the Home hero composes.
  */
 const sectionDescriptionClassName = css(bodySansMd, {
+	// The sub-line rides the default ink, one `2` step below the title
+	// (`src/routes/index.tsx:584-585`). The colour must be declared,
+	// not inherited: under `tone="inverse"` the tone rebind retargets
+	// `text.*` vars to the inverse ink, and an undeclared colour falls
+	// back to the UA default — dark-on-dark (axe color-contrast,
+	// composer.stories.tsx#AllReachable / #Degraded).
+	color: 'text.default',
 	textWrap: 'pretty',
 });
 

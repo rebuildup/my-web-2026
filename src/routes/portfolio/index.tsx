@@ -6,14 +6,19 @@ import { PublicNav } from '../../editorial/menu';
 import { breadcrumbsChrome } from '../../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/menu/Breadcrumbs.tsx';
 import { Button } from '../../editorial/primitives/controls/Button.tsx';
+import { ControlLink } from '../../editorial/primitives/controls/ControlLink.tsx';
+import { Panel } from '../../editorial/primitives/feedback/Panel.tsx';
 import { Container } from '../../editorial/primitives/layout/Container.tsx';
-import { bodySansMd, sizeTitle } from '../../editorial/primitives/type/shared-styles.ts';
+import { cardTitleClassName } from '../../editorial/primitives/type/card-title.ts';
+import { bodySansMd, focusRing, sizeTitle } from '../../editorial/primitives/type/shared-styles.ts';
 import { composeSocialCard } from '../../editorial/share';
 import { PrivacyNoticeCompact } from '../../home/privacy/compact.tsx';
 import { getCompactPrivacyNotice } from '../../home/privacy/load.ts';
 import { getHomeReactions } from '../../home/public.ts';
 import { ReactionsWidget } from '../../home/reactions/widget.tsx';
+import { MediaPlaceholder } from '../../portfolio/components/MediaPlaceholder.tsx';
 import { ProjectCard } from '../../portfolio/components/cards/Tile.tsx';
+import { PortfolioMediaFigure } from '../../portfolio/components/lists/Media.tsx';
 import {
 	FacetSchema,
 	type PortfolioFacet,
@@ -116,17 +121,6 @@ function PortfolioRoute() {
 
 	const counts = useMemo(() => countByFacet(projects), [projects]);
 	const latest = useMemo(() => latestProjects(projects, 3), [projects]);
-	const facetPicks = useMemo(
-		() =>
-			(['develop', 'video', 'design'] as const).map((facet) => ({
-				facet,
-				items: latestProjects(
-					projects.filter((p) => p.facets.includes(facet)),
-					3,
-				),
-			})),
-		[projects],
-	);
 	const filtered = useMemo(
 		() =>
 			activeFacets.length === 0
@@ -166,24 +160,13 @@ function PortfolioRoute() {
 				})}
 			>
 				<Hero total={projects.length} />
-				<CategoryEntry counts={counts} active={activeFacets} onSelect={selectFacet} />
-				<PickupSection
-					id="portfolio-latest"
-					title="最新の作品 / Latest"
-					items={latest}
-					emptyNote="公開作品はまだありません。"
+				<FeaturedBento latest={latest} />
+				<OverviewBand
+					counts={counts}
+					total={projects.length}
+					active={activeFacets}
+					onSelect={selectFacet}
 				/>
-				{facetPicks.map(({ facet, items }) =>
-					items.length > 0 ? (
-						<PickupSection
-							key={facet}
-							id={`portfolio-${facet}`}
-							title={`${FACET_LABEL[facet]} の作品`}
-							items={items}
-							emptyNote="この分野の公開作品はまだありません。"
-						/>
-					) : null,
-				)}
 				<AllWorksSection items={filtered} active={activeFacets} onSelect={selectFacet} />
 				<Container variant="default">
 					<ReactionsWidget data={reactions} />
@@ -232,50 +215,11 @@ function countByFacet(projects: readonly PortfolioProject[]) {
 	return counts;
 }
 
-function CategoryEntry({
-	counts,
-	active,
-	onSelect,
-}: {
-	counts: ReadonlyMap<PortfolioFacet, number>;
-	active: readonly PortfolioFacet[];
-	onSelect: (facet: PortfolioFacet | null) => void;
-}) {
-	const chips: ReadonlyArray<{ facet: PortfolioFacet | null; label: string }> = [
-		{ facet: null, label: 'All' },
-		{ facet: 'develop', label: FACET_LABEL.develop },
-		{ facet: 'video', label: FACET_LABEL.video },
-		{ facet: 'design', label: FACET_LABEL.design },
-	];
-	return (
-		<nav
-			aria-label="カテゴリ"
-			className={css({ display: 'flex', alignItems: 'center', gap: '2', flexWrap: 'wrap' })}
-		>
-			{chips.map(({ facet, label }) => (
-				<Button
-					key={label}
-					variant={facet === null && active.length === 0 ? 'primary' : 'ghost'}
-					size="sm"
-					aria-pressed={facet === null ? active.length === 0 : active.includes(facet)}
-					onClick={() => onSelect(facet)}
-				>
-					{facet !== null && counts.get(facet) ? `${label} ${counts.get(facet)}` : label}
-				</Button>
-			))}
-		</nav>
-	);
-}
-
-/* -------------------------------------------------------------------------- */
-/* 3. Pickup sections (latest + per-facet top 3)                              */
-/* -------------------------------------------------------------------------- */
-
 /**
  * The newest `n` projects in the loader's canonical order basis
  * (`updated_at DESC` among equal `pinned` / `display_order`). The
  * index pickups re-sort by recency deliberately: the list order is
- * the curation order, the pickups answer "what is new".
+ * the curation order, the featured bento answers "what is new".
  */
 function latestProjects(
 	projects: readonly PortfolioProject[],
@@ -284,43 +228,213 @@ function latestProjects(
 	return [...projects].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, n);
 }
 
-function PickupSection({
-	id,
-	title,
-	items,
-	emptyNote,
-}: {
-	id: string;
-	title: string;
-	items: readonly PortfolioProject[];
-	emptyNote: string;
-}) {
+/**
+ * Featured bento (round 3): the page's 主役ビジュアル. The top 3 by
+ * recency — one LARGE 16:9 cover the width of the measure, two small
+ * cards beside each other beneath it — so the page opens on a face,
+ * not on a heading followed by rows. When fewer than three projects
+ * exist the bento degrades to a plain grid of whatever is published.
+ */
+function FeaturedBento({ latest }: { latest: readonly PortfolioProject[] }) {
+	if (latest.length === 0) {
+		return (
+			<p lang="ja" className={sectionNote}>
+				公開作品はまだありません。
+			</p>
+		);
+	}
+	const [first, ...rest] = latest;
 	return (
-		<section aria-labelledby={`${id}-heading`} className={css({ display: 'grid', gap: '3' })}>
-			<h2 id={`${id}-heading`} className={sectionHeading}>
-				{title}
+		<section
+			aria-labelledby="portfolio-featured-heading"
+			className={css({ display: 'grid', gap: '3' })}
+		>
+			<h2 id="portfolio-featured-heading" className={sectionHeading}>
+				最新の作品 / Featured
 			</h2>
-			{items.length === 0 ? (
-				<p lang="ja" className={sectionNote}>
-					{emptyNote}
-				</p>
-			) : (
-				<div
+			<div
+				className={css({
+					display: 'grid',
+					gridTemplateColumns: { base: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' },
+					gap: '3',
+				})}
+			>
+				<ControlLink
+					href={`/portfolio/${first.slug}`}
 					className={css({
 						display: 'grid',
-						gridTemplateColumns: {
-							base: 'minmax(0, 1fr)',
-							md: 'repeat(3, minmax(0, 1fr))',
-						},
-						gap: '3',
+						gap: '2',
+						minWidth: '0',
+						alignContent: 'start',
+						gridColumn: { md: '1 / 3' },
 					})}
 				>
-					{items.map((project) => (
-						<ProjectCard key={project.id} project={project} />
-					))}
-				</div>
-			)}
+					<span className={featuredFrame}>
+						<FeaturedMedia project={first} />
+					</span>
+					<span
+						className={css({ display: 'flex', alignItems: 'center', gap: '2', flexWrap: 'wrap' })}
+					>
+						<span lang="ja" className={cardTitleClassName}>
+							{first.title}
+						</span>
+						{first.facets[0] ? (
+							<span
+								className={css({
+									fontFamily: 'mono',
+									fontSize: 'xs',
+									letterSpacing: '0.06em',
+									textTransform: 'uppercase',
+									color: 'text.muted',
+								})}
+							>
+								{FACET_LABEL[first.facets[0]]}
+							</span>
+						) : null}
+					</span>
+				</ControlLink>
+				{rest.map((project) => (
+					<ProjectCard key={project.id} project={project} />
+				))}
+			</div>
 		</section>
+	);
+}
+
+/**
+ * The featured hero's media. The large slot is the one place the page
+ * paints a cover at full measure width, so the 16:9 frame is reserved
+ * inline (the Issue #486 CLS posture `ProjectCard` uses) and a project
+ * without a published cover paints the same labelled placeholder frame
+ * instead of a hole.
+ */
+function FeaturedMedia({ project }: { project: PortfolioProject }) {
+	const cover = project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
+	return cover ? (
+		<PortfolioMediaFigure
+			media={cover}
+			loading="eager"
+			frameAspectRatio="16 / 9"
+			withCaption={false}
+		/>
+	) : (
+		<MediaPlaceholder ratio="16 / 9" />
+	);
+}
+
+/**
+ * Overview 図式帯 (round 3): a single white Panel carrying the catalogue's
+ * shape — one count card per facet with a proportional bar. The bar
+ * length is the facet's share of its largest sibling, so the band reads
+ * as a diagram, not as a table. Each card is a BUTTON: pressing it
+ * applies the facet filter to the one list below (the カテゴリ別導線),
+ * and `aria-pressed` reports the active filter — the same contract the
+ * list's own chips carry, so the band and the list can never disagree.
+ *
+ * Accessibility: the ratio is decorative; the count is visible text and
+ * the bar sits beside the label, so the diagram never carries the
+ * category by colour alone (WCAG 2.2 SC 1.4.1).
+ */
+const OVERVIEW_FACETS = ['develop', 'video', 'design'] as const;
+
+/** facet → the category hue the Home surface paints its icons with. */
+const OVERVIEW_BAR_COLOR = {
+	develop: 'accent.category.code',
+	video: 'accent.category.tool',
+	design: 'accent.category.design',
+} as const;
+
+function OverviewBand({
+	counts,
+	total,
+	active,
+	onSelect,
+}: {
+	counts: ReadonlyMap<PortfolioFacet, number>;
+	total: number;
+	active: readonly PortfolioFacet[];
+	onSelect: (facet: PortfolioFacet | null) => void;
+}) {
+	const max = Math.max(1, ...OVERVIEW_FACETS.map((f) => counts.get(f) ?? 0));
+	return (
+		<Panel variant="surface" padding="4" radius="lg">
+			<div
+				className={css({
+					display: 'grid',
+					gridTemplateColumns: { base: 'minmax(0, 1fr)', sm: 'repeat(3, minmax(0, 1fr))' },
+					gap: '4',
+				})}
+			>
+				{OVERVIEW_FACETS.map((facet) => {
+					const count = counts.get(facet) ?? 0;
+					const isActive = active.includes(facet);
+					return (
+						<button
+							key={facet}
+							type="button"
+							aria-pressed={isActive}
+							onClick={() => onSelect(isActive ? null : facet)}
+							className={css({
+								display: 'grid',
+								gap: '2',
+								justifyItems: 'start',
+								textAlign: 'start',
+								padding: '0',
+								borderWidth: '0',
+								backgroundColor: 'transparent',
+								cursor: 'pointer',
+								fontFamily: 'sans',
+								color: 'text.default',
+								_focusVisible: focusRing,
+							})}
+						>
+							<span className={css({ fontSize: '2xl', fontWeight: '700', lineHeight: '1' })}>
+								{count}
+							</span>
+							<span
+								className={css({
+									fontFamily: 'mono',
+									fontSize: 'xs',
+									letterSpacing: '0.06em',
+									textTransform: 'uppercase',
+									color: 'text.muted',
+								})}
+							>
+								{FACET_LABEL[facet]}
+							</span>
+							<span
+								aria-hidden="true"
+								className={css({
+									display: 'block',
+									width: '100%',
+									height: '2',
+									borderRadius: 'full',
+									backgroundColor: 'bg.subtle',
+									overflow: 'hidden',
+								})}
+							>
+								<span
+									className={css({
+										display: 'block',
+										height: '100%',
+										borderRadius: 'full',
+										backgroundColor:
+											OVERVIEW_BAR_COLOR[facet] as 'accent.category.code' | 'accent.category.tool' | 'accent.category.design',
+									})}
+									style={{ width: `${Math.round((count / max) * 100)}%` }}
+								/>
+							</span>
+						</button>
+					);
+				})}
+			</div>
+			<p
+				lang="ja"
+				className={css({ margin: '0', fontFamily: 'sans', fontSize: 'sm', color: 'text.muted' })}
+			>
+				公開 {total} 件。カードを選ぶと一覧をそのカテゴリで絞り込みます。
+			</p>
+		</Panel>
 	);
 }
 
@@ -427,6 +541,20 @@ const sectionNote = css({
 	fontSize: 'sm',
 	color: 'text.muted',
 	margin: '0',
+});
+
+/**
+ * The featured slot's media frame: the hairline + fill box every
+ * media surface on the platform paints, rounded to `md` so the
+ * 16:9 cover reads as the card's face (Home `#works` posture).
+ */
+const featuredFrame = css({
+	display: 'block',
+	width: '100%',
+	aspectRatio: '16 / 9',
+	overflow: 'hidden',
+	borderRadius: 'md',
+	backgroundColor: 'bg.subtle',
 });
 
 function parseFacets(raw: string | undefined): PortfolioFacet[] {

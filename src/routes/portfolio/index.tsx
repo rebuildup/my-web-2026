@@ -243,7 +243,17 @@ function FeaturedBento({ latest }: { latest: readonly PortfolioProject[] }) {
 			</p>
 		);
 	}
-	const [first, ...rest] = latest;
+	// The LARGE slot must be filled by a project that can actually paint
+	// a cover (the bento is the page's 主役ビジュアル): walk the recency
+	// order until one carries a published cover URL, and let the small
+	// slots take the rest in the same order. A catalogue where nothing
+	// resolves a cover degrades to placeholders everywhere — honest,
+	// never a fabricated thumbnail.
+	const firstCoverIdx = latest.findIndex(
+		(p) => (p.media.find((m) => m.isCover) ?? p.media[0])?.url,
+	);
+	const first = latest[firstCoverIdx === -1 ? 0 : firstCoverIdx];
+	const rest = latest.filter((p) => p.id !== first.id);
 	return (
 		<section
 			aria-labelledby="portfolio-featured-heading"
@@ -310,7 +320,12 @@ function FeaturedBento({ latest }: { latest: readonly PortfolioProject[] }) {
  */
 function FeaturedMedia({ project }: { project: PortfolioProject }) {
 	const cover = project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
-	return cover ? (
+	// Only a cover with a published URL may take the 主役 slot: a media
+	// row whose `url` is null paints the placeholder frame instead of a
+	// loaded bitmap, and the page's one large slot must not open on
+	// "no media" — the fallback is the honest placeholder, but the
+	// slot choice prefers a project that can actually fill it.
+	return cover?.url ? (
 		<PortfolioMediaFigure
 			media={cover}
 			loading="eager"
@@ -418,8 +433,10 @@ function OverviewBand({
 										display: 'block',
 										height: '100%',
 										borderRadius: 'full',
-										backgroundColor:
-											OVERVIEW_BAR_COLOR[facet] as 'accent.category.code' | 'accent.category.tool' | 'accent.category.design',
+										backgroundColor: OVERVIEW_BAR_COLOR[facet] as
+											| 'accent.category.code'
+											| 'accent.category.tool'
+											| 'accent.category.design',
 									})}
 									style={{ width: `${Math.round((count / max) * 100)}%` }}
 								/>

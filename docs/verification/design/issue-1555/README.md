@@ -1,18 +1,18 @@
 # Issue #1555 — Design Verification Screenshots
 
 PC(1280px) / SP(390px) の Before / After / Home 並置スクショ。
-ラウンド 3（図式・レイアウト構成思考）反映後の再取得分。
+ラウンド 3 監査 (comment 7885122154) の再取得分。
 
 ## Files
 
-- `before-about-pc1280.png` / `before-about-sp390.png` — `main` の /about（改修前）
+- `before-about-*.png` — `main` の /about（改修前）
 - `composite-about-pc1280.png` / `composite-about-sp390.png` — Before(main) / After(1555) / Home 並置
-- `composite-home-pc1280.png` / `composite-home-sp390.png` — Home 単体参照
-- `home-pc1280.png` / `home-sp390.png` — Home 参照の素スクショ
+- `composite-home-*.png` / `home-*.png` — Home 参照
 
-## Capture conditions
+## Capture conditions（監査要件: 同一条件・実画像）
 
-モック D1（`MY_WEB_2026_DATA_SOURCE=mock`）+ ローカル dev server。
-コンカレントにキャプチャしたため、カバー画像の URL がローカル R2 に無い
-プロジェクトは placeholder frame（実装の仕様どおり、URL 無しメディアは
-「no media」フレームを描く）で表示される。
+3 サーバーすべて `MY_WEB_2026_DATA_SOURCE=local` のローカル D1 モード。
+ローカル D1 には本番公開データ（rebuildup.dev の公開 index から取得した
+74 project + 41 実カバー）をシードし、ローカル R2 (miniflare) に実
+オブジェクト (content-type 付き) を格納 — Before / After / Home が
+**同一のデータ条件・同意条件**で実サムネイルを描画する。

@@ -249,11 +249,14 @@ function FeaturedBento({ latest }: { latest: readonly PortfolioProject[] }) {
 	// slots take the rest in the same order. A catalogue where nothing
 	// resolves a cover degrades to placeholders everywhere — honest,
 	// never a fabricated thumbnail.
-	const firstCoverIdx = latest.findIndex(
-		(p) => (p.media.find((m) => m.isCover) ?? p.media[0])?.url,
-	);
-	const first = latest[firstCoverIdx === -1 ? 0 : firstCoverIdx];
-	const rest = latest.filter((p) => p.id !== first.id);
+	const bearing = (p: PortfolioProject) =>
+		(p.media.find((m) => m.isCover) ?? p.media[0])?.url != null;
+	const covered = latest.filter(bearing);
+	const firstIdx = covered.findIndex((p) => (p.media.find((m) => m.isCover) ?? p.media[0])?.url);
+	const first = covered[firstIdx === -1 ? 0 : firstIdx] ?? latest[0];
+	// The small slots obey the same rule as the large one (round-3 audit):
+	// no empty-frame auxiliary — only cover-bearing works fill the bento.
+	const rest = covered.filter((p) => p.id !== first.id).slice(0, 2);
 	return (
 		<section
 			aria-labelledby="portfolio-featured-heading"

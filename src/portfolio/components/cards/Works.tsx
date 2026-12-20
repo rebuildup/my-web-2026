@@ -150,7 +150,10 @@ function isSeriesWork(project: PortfolioProject): boolean {
 
 /** `2025` / `2025 — Video production` — absent parts drop out. */
 function workMeta(project: PortfolioProject): string | null {
-	const year = project.periodLabel ?? (project.periodStart ? String(project.periodStart) : null);
+	// The publisher stores a calendar year as UTC January 1 in milliseconds.
+	const startYear = new Date(project.periodStart).getUTCFullYear();
+	const year =
+		project.periodLabel?.trim() || (Number.isFinite(startYear) ? String(startYear) : null);
 	return [year, project.role].filter(Boolean).join(' — ') || null;
 }
 

@@ -44,6 +44,7 @@ export const ABOUT_DATA: AboutData = {
 		lead: 'ソフトウェアと映像・デザインを行き来しながら、作ったものを公開・運用まで持っていく developer / creator。',
 		secondary:
 			'samuido / 361do / rebuildup はすべて同じ人物。my-web-2026 は、それらを一つの platform として束ねる個人 site の再構築です。',
+		shortBio: 'Web制作/映像制作/ツール制作などをしている高専生です',
 	},
 	interests: [
 		{

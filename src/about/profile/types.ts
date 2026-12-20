@@ -39,6 +39,12 @@ export interface AboutIdentity {
 	readonly lead: string;
 	readonly secondary: string | null;
 	/**
+	 * The one-line bio the page hero and the 自己紹介 block render
+	 * (Issue #1555 round 2): the short sentence a scanning visitor
+	 * gets, distinct from the longer `lead` the social card uses.
+	 */
+	readonly shortBio: string;
+	/**
 	 * Latin-script name parts for the `profile:first_name` /
 	 * `profile:last_name` Open Graph meta (Issue #1000). `name` is a
 	 * bilingual display string and cannot be split reliably, so the

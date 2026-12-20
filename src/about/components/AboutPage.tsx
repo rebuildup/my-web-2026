@@ -1,751 +1,480 @@
 import type { ReactNode } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { PetCompanion, petSafeAreaStyle } from '../../editorial/mascot';
-import { PageHero } from '../../editorial/primitives/blocks/PageHero.tsx';
-import { PageSection } from '../../editorial/primitives/blocks/PageSection.tsx';
-import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
 import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
-import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
-import { Panel } from '../../editorial/primitives/feedback/Panel.tsx';
-import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
-import { Container } from '../../editorial/primitives/layout/Container.tsx';
-import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
-import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
+import { Button } from '../../editorial/primitives/controls/Button.tsx';
+import { ControlLink } from '../../editorial/primitives/controls/ControlLink.tsx';
+import { Disclosure } from '../../editorial/primitives/controls/Disclosure.tsx';
 import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
 import {
 	ARROW_FORWARD_PATH,
 	CODE_BRACKETS_PATH,
 	COMPUTER_PATH,
-	EMOTICONS_PATH,
-	INFO_PATH,
-	OPEN_IN_NEW_PATH,
-	PERSON_PATH,
-	PUBLIC_PATH,
 	TV_PATH,
 } from '../../editorial/primitives/media/materialSymbolPaths.ts';
-import {
-	cardTitleClassName,
-	cardTitleLinkClassName,
-} from '../../editorial/primitives/type/card-title.ts';
 import {
 	bodySansMd,
 	noteSansSm,
 	rowWrapGap3,
 	sizeTitle,
-	spaceSection,
 } from '../../editorial/primitives/type/shared-styles.ts';
-import type { PortfolioProject } from '../../portfolio/data/schema.ts';
-import type { CareerEntry, CareerEntryKind } from '../profile/career.ts';
-import {
-	SKILL_CATEGORY_LABELS,
-	SKILL_CONTEXTS,
-	type SkillCategory,
-	type SkillEntry,
-	groupSkillsByContext,
-} from '../profile/skills.ts';
+import type { SkillCategory } from '../profile/skills.ts';
 import type { AboutPageData } from '../profile/types.ts';
-import { AboutSectionSpy } from './AboutSectionSpy.tsx';
 
 /**
  * AboutPage — `/about` route surface (presentation only).
  *
- * Layout (Issue #1555): the page is rebuilt in the style of the
- * home route (`src/routes/index.tsx`) — flat sections on the 800 px
- * reading measure (`PageSection` default `containerVariant`, no tone
- * plates), a stacked `SectionHeading` (no numbered eyebrows) above
- * each body, and every body composed as a `Grid` of flat `Panel`
- * cards. A card carries an icon + title, a short summary, and where
- * the data backs it a link; the card markup is inlined here, and the
- * former child renderers (`SkillsList`, `CareerTimeline`, the hero's
- * `NarrativeIndex` aside, `PlanLane`) are gone.
+ * Issue #1555 (owner review round 2 — zero-base rebuild). The page is
+ * FIVE blocks on the home route's reading grid (`src/routes/index.tsx`):
+ * the same off-white canvas, the same 800px measure, headings on top
+ * and full width. The previous submission's editorial page primitives
+ * (`PageHero`, `SectionHeading variant="spread"`, the card-grid
+ * multiplication of Skills) are gone — the page composes the same
+ * controls the home hero composes (`ProfileIcon` portrait, name, a
+ * one-line copy, the SNS icon row, `Button` / `ControlLink`).
  *
- * Reading order (per `docs/personal/domain.md` §12):
- *   - Hero: identity (name + handle + role)
- *   - Identity   (name / handle / role cluster as data)
- *   - Interests  (the throughlines that connect portfolio items)
- *   - Skills     (evidence-linked toolchain, current vs past)
- *   - Experience (curated narrative subset of /portfolio)
- *   - Career     (verified history timeline, Issue #389)
- *   - Current    (today)
- *   - Future     (plans, active vs parked)
- *   - Footer     (finds-me-elsewhere external handles)
+ * Reading order (mirrors `my-web-2025` `AboutStitchClient.tsx`, the
+ * information-design source of truth):
+ *   1. Hero        — portrait + name + one-line copy + SNS icon row
+ *   2. 自己紹介     — one or two sentences, nothing more
+ *   3. スキル       — one icon row, no per-skill cards, no prose
+ *   4. 経歴         — one line per entry; entry details live behind a
+ *                     collapsed toggle readers opt into
+ *   5. 制作物・リンク — thumbnail-led featured works + "もっと見る" to
+ *                     /portfolio + the site-internal link row
  *
- * Section ids stay `about-section-identity` … `about-section-future`:
- * `AboutSectionSpy` observes them by convention and its strip must
- * keep working across this rebuild.
+ * `portrait` and `social` arrive as rendered nodes from the route:
+ * the glyph assets (the home `ProfileIcon`, the brand glyph paths in
+ * `src/home/social-icons.ts`) are home-owned, and `about` may not
+ * import `home` (AGENTS.md §3) — the route composes them, the page
+ * owns the placement.
  *
- * The companion character (Issue #274) is not a section: owner
- * instruction 2026-11-01 moved Melty to a page-level floating
- * overlay, drawn once after the footer.
- *
- * Per narrative invariant (`docs/personal/domain.md` §11.4) the
- * page must NOT hard-code skill percentages or "current value"
- * metrics that drift; the experience list and the
- * external-handles list are both derived from data the page
- * can stand behind at deploy time.
+ * The companion character (Issue #274) is not a section: it is a
+ * page-level floating overlay drawn once after the footer.
  */
 
 export interface AboutPageProps {
 	data: AboutPageData;
 	/**
-	 * Route-owned chrome rendered inside the page footer (Issue
-	 * #1296): the reactions widget and the compact privacy pointer
-	 * used to trail the page as sibling bands AFTER the footer,
-	 * which read as legal chrome tacked onto the editorial close.
-	 * The route still owns the data; the page owns the placement.
+	 * Route-owned page chrome rendered inside the page footer (Issue
+	 * #1296): the reactions widget and the compact privacy pointer.
 	 */
 	footerExtras?: ReactNode;
+	/** Route-supplied portrait glyph (the home `ProfileIcon`). */
+	portrait?: ReactNode;
+	/** Route-supplied SNS icon link row (home brand glyphs). */
+	social?: ReactNode;
 }
 
-const FACET_LABEL: Readonly<Record<string, string>> = {
-	develop: 'Develop',
-	video: 'Video',
-	design: 'Design',
-	other: 'Other',
-};
-
 /**
- * On-site reference links in the footer (Issue #390 added `/links`
- * and `/commission`; `/keyboard` predates them; Issue #381 added
- * `/stack`). Order is editorial.
+ * The page reads on the home route's exact column: one 800px measure
+ * between two flexible gutters, every direct child on column 2.
+ * (`src/routes/index.tsx` `HomeRoute` main.)
  */
-const SITE_REFERENCE_LINKS: ReadonlyArray<{ href: string; label: string }> = [
-	{ href: '/links', label: 'リンク集 / Links' },
-	{ href: '/commission', label: '制作依頼 / Commission' },
-	{ href: '/keyboard', label: 'キーボード配列 / Keyboard' },
-	{ href: '/stack', label: '開発スタック / Stack' },
-];
-
-/** Career kinds keep the knowledge-model vocabulary on the cards. */
-const CAREER_KIND_LABELS: Readonly<Record<CareerEntryKind, string>> = {
-	event: '出来事',
-	state: '現在の状態',
-	planned: '予定',
-};
-
-const CAREER_KIND_TONES: Readonly<Record<CareerEntryKind, 'accent' | 'neutral'>> = {
-	event: 'neutral',
-	state: 'accent',
-	planned: 'neutral',
-};
-
-/** Decorative per-category glyph for the skill cards. */
-const SKILL_CATEGORY_ICONS: Readonly<Record<SkillCategory, string>> = {
-	language: CODE_BRACKETS_PATH,
-	framework: CODE_BRACKETS_PATH,
-	platform: COMPUTER_PATH,
-	sdk: COMPUTER_PATH,
-	tool: OPEN_IN_NEW_PATH,
-	'design-tool': TV_PATH,
-};
-
-const bodyText = css({
-	fontFamily: 'sans',
-	fontSize: 'md',
-	color: 'text.default',
-	lineHeight: '1.6',
-});
-
-const cardMetaStyle = css({
-	margin: '0',
-	fontFamily: 'mono',
-	fontSize: 'xs',
-	letterSpacing: '0.04em',
-	color: 'text.muted',
-});
-
-const cardSummaryStyle = css({
-	margin: '0',
-	fontFamily: 'sans',
-	fontSize: 'md',
-	lineHeight: '1.6',
+const pageGrid = css({
+	display: 'grid',
+	gridTemplateColumns: '1fr minmax(0, min({sizes.measure}, 100% - var(--gutter) * 2)) 1fr',
+	'--gutter': { base: '{spacing.4}', md: '{spacing.6}', lg: '{spacing.8}' },
+	'& > *': { gridColumn: '2', minWidth: '0' },
+	rowGap: { base: '6', md: '8' },
+	paddingBlockEnd: { base: '6', md: '10' },
 	color: 'text.default',
 });
 
-const cardLinkListStyle = css({
-	listStyle: 'none',
+/** Section heading — stacked, full width, the home title voice. */
+const sectionHeading = css({
 	margin: '0',
-	padding: '0',
-	fontFamily: 'sans',
-	fontSize: 'sm',
+	fontFamily: 'heading',
+	fontWeight: '700',
+	fontSize: 'lg',
+	lineHeight: '1.4',
+	letterSpacing: '-0.01em',
 });
 
-export function AboutPage({ data, footerExtras }: AboutPageProps) {
-	const { identity, interests, skills, experience, career, current, future, externalHandles } =
-		data;
-	// Issue #1296 — `planned` entries are intentions with a date, not
-	// facts (the knowledge model keeps the kinds distinct). They must
-	// not sit inside the verified-history timeline where a recruiter
-	// reads "what happened"; they move to the Future section's grid,
-	// next to the active/parked intentions they belong with.
-	const careerHistory = career.filter((entry) => entry.kind !== 'planned');
-	const careerPlans = career.filter((entry) => entry.kind === 'planned');
+/** Small Japanese section note (the home muted note voice). */
+const sectionNote = css(noteSansSm, {
+	margin: '0',
+});
+
+export function AboutPage({ data, footerExtras, portrait, social }: AboutPageProps) {
+	const { identity, skills, experience } = data;
 	return (
 		// Issue #767 — the fixed companion occupies the bottom-right
 		// corner; the page reserves that corridor so its text never
 		// scrolls underneath. See `src/editorial/mascot/behavior/safe-area.ts`.
 		<div className={petSafeAreaStyle}>
 			<SkipLink href="#about-main" />
-			<AboutSectionSpy />
-			<Hero identity={identity} />
-			<main id="about-main">
-				<IdentitySection identity={identity} />
-				<InterestsSection interests={interests} />
+			<main id="about-main" className={pageGrid}>
+				<Hero identity={identity} portrait={portrait} social={social} />
+				<BioSection />
 				<SkillsSection skills={skills} />
-				<ExperienceSection projects={experience} />
-				<CareerSection entries={careerHistory} />
-				<CurrentSection items={current} />
-				<FutureSection active={future.active} parked={future.parked} plans={careerPlans} />
+				<HistorySection entries={data.career} />
+				<WorksSection projects={experience} />
+				<SiteLinksSection />
+				{footerExtras ? <div>{footerExtras}</div> : null}
 			</main>
-			<ExternalHandlesFooter handles={externalHandles} extras={footerExtras} />
 			<PetCompanion />
 		</div>
 	);
 }
 
 /* -------------------------------------------------------------------------- */
-/* Hero                                                                       */
+/* 1. Hero                                                                    */
 /* -------------------------------------------------------------------------- */
 
-/**
- * Title-led hero: identity only. Issue #1555 removes the
- * `NarrativeIndex` aside — the wayfinding role it played is owned by
- * `AboutSectionSpy`, and the hero keeps the whitespace-as-title-page
- * composition the `PageHero` primitive documents for pages with no
- * right-column content.
- */
-function Hero({ identity }: { identity: AboutPageData['identity'] }) {
-	return (
-		<PageHero
-			labelledBy="about-hero-title"
-			eyebrow="/about · profile"
-			title={identity.name}
-			description={identity.role}
-		>
-			<p
-				lang="ja"
-				className={css({
-					margin: '0',
-					marginBlockStart: '4',
-					fontFamily: 'sans',
-					fontSize: 'md',
-					lineHeight: '1.6',
-					color: 'text.muted',
-				})}
-			>
-				{identity.lead}
-			</p>
-			{identity.secondary ? (
-				<p
-					lang="ja"
-					className={css({
-						margin: '0',
-						marginBlockStart: '4',
-						fontFamily: 'sans',
-						fontSize: 'md',
-						lineHeight: '1.6',
-						color: 'text.muted',
-					})}
-				>
-					{identity.secondary}
-				</p>
-			) : null}
-		</PageHero>
-	);
-}
-
-/* -------------------------------------------------------------------------- */
-/* Card                                                                       */
-/* -------------------------------------------------------------------------- */
-
-interface CardLink {
-	readonly label: string;
-	readonly href: string;
-}
-
-interface InfoCardProps {
-	/** Decorative Material Symbol glyph identifying the card's kind. */
-	readonly icon: string;
-	readonly title?: string;
-	/** In-page target for a linked card title (e.g. `/portfolio/<slug>`). */
-	readonly titleHref?: string;
-	readonly badge?: { readonly label: string; readonly tone: 'accent' | 'neutral' };
-	/** Small mono line under the title row (dates, context labels). */
-	readonly meta?: string;
-	/** The card's short summary — Japanese copy, verbatim from data. */
-	readonly summary?: string;
-	/** Optional trailing link list (evidence, provenance sources). */
-	readonly links?: readonly CardLink[];
-	readonly linksLabel?: string;
-	readonly children?: ReactNode;
-}
-
-/**
- * InfoCard — the one flat card every body section composes from
- * (Issue #1555). Inlined here on purpose: the section bodies are the
- * only consumers, and a child renderer per section is what the
- * rebuild removes. `Panel` carries the surface vocabulary; the card
- * adds icon / title / summary / optional link on top of it.
- */
-function InfoCard({
-	icon,
-	title,
-	titleHref,
-	badge,
-	meta,
-	summary,
-	links,
-	linksLabel,
-	children,
-}: InfoCardProps) {
-	return (
-		<Panel as="article" variant="surface" frame padding="6">
-			<Stack gap="3">
-				{icon || title || badge ? (
-					<header className={css(rowWrapGap3)}>
-						{icon ? (
-							<MaterialSymbol
-								d={icon}
-								size={20}
-								className={css({ color: 'text.muted', flexShrink: '0' })}
-							/>
-						) : null}
-						{title ? (
-							<h3 className={cardTitleClassName}>
-								{titleHref ? (
-									<a href={titleHref} className={cardTitleLinkClassName}>
-										{title}
-									</a>
-								) : (
-									title
-								)}
-							</h3>
-						) : null}
-						{badge ? <Badge tone={badge.tone}>{badge.label}</Badge> : null}
-					</header>
-				) : null}
-				{meta ? <p className={cardMetaStyle}>{meta}</p> : null}
-				{summary ? (
-					<p lang="ja" className={cardSummaryStyle}>
-						{summary}
-					</p>
-				) : null}
-				{children}
-				{links && links.length > 0 ? (
-					<Cluster
-						as="ul"
-						gap="4"
-						align="start"
-						aria-label={linksLabel}
-						className={cardLinkListStyle}
-					>
-						{links.map((link) => (
-							<li key={link.href}>
-								<TextLink
-									href={link.href}
-									rel={link.href.startsWith('http') ? 'noreferrer' : undefined}
-								>
-									{link.label}
-								</TextLink>
-							</li>
-						))}
-					</Cluster>
-				) : null}
-			</Stack>
-		</Panel>
-	);
-}
-
-/* -------------------------------------------------------------------------- */
-/* Identity section                                                           */
-/* -------------------------------------------------------------------------- */
-
-function IdentitySection({ identity }: { identity: AboutPageData['identity'] }) {
-	const rows: ReadonlyArray<{ label: string; value: string; icon: string }> = [
-		{ label: 'Name', value: identity.name, icon: PERSON_PATH },
-		{ label: 'Handle', value: identity.handle, icon: PUBLIC_PATH },
-		{ label: 'Role', value: identity.role, icon: COMPUTER_PATH },
-	];
-	return (
-		<PageSection labelledBy="about-section-identity">
-			<SectionHeading
-				variant="spread"
-				id="about-section-identity"
-				title="人物像 / Identity"
-				description="学校・制作・開発の surface が分かれても、一人の人物から自然に生えているように。"
-			>
-				<Grid columns={3}>
-					{rows.map((row) => (
-						<InfoCard key={row.label} icon={row.icon} title={row.label} summary={row.value} />
-					))}
-				</Grid>
-			</SectionHeading>
-		</PageSection>
-	);
-}
-
-/* -------------------------------------------------------------------------- */
-/* Interests section                                                          */
-/* -------------------------------------------------------------------------- */
-
-/** Decorative glyph per throughline card, in narrative order. */
-const INTEREST_ICONS: ReadonlyArray<string> = [
-	CODE_BRACKETS_PATH,
-	OPEN_IN_NEW_PATH,
-	EMOTICONS_PATH,
-	INFO_PATH,
-];
-
-function InterestsSection({ interests }: { interests: AboutPageData['interests'] }) {
-	return (
-		<PageSection labelledBy="about-section-interests">
-			<SectionHeading
-				variant="spread"
-				id="about-section-interests"
-				title="興味 / Throughlines"
-				description="バラバラに見える活動が同じ人物から出てくる理由。プロジェクトを貫く throughline。"
-			>
-				<Grid columns={2}>
-					{interests.map((interest, index) => (
-						<InfoCard
-							key={interest.title}
-							icon={INTEREST_ICONS[index] ?? ARROW_FORWARD_PATH}
-							title={interest.title}
-							summary={interest.description}
-						/>
-					))}
-				</Grid>
-			</SectionHeading>
-		</PageSection>
-	);
-}
-
-/* -------------------------------------------------------------------------- */
-/* Skills section                                                             */
-/* -------------------------------------------------------------------------- */
-
-function skillContextLabel(skill: SkillEntry): string | undefined {
-	return SKILL_CONTEXTS.find((context) => context.id === skill.context)?.label;
-}
-
-function SkillsSection({ skills }: { skills: readonly SkillEntry[] }) {
-	const buckets = groupSkillsByContext(skills);
-	return (
-		<PageSection labelledBy="about-section-skills">
-			<SectionHeading
-				variant="spread"
-				id="about-section-skills"
-				title="技術 / Skills"
-				description="制作記録で裏付けられた技術だけを掲載。習熟度の数値化はしません。"
-			>
-				{buckets.length === 0 ? (
-					<output
-						className={css({
-							display: 'flex',
-							flexDirection: 'column',
-							gap: '3',
-							paddingBlock: '8',
-							color: 'text.muted',
-						})}
-					>
-						<p className={css(bodySansMd)}>根拠となる制作記録が確認できた技術はまだありません。</p>
-					</output>
-				) : (
-					<Grid columns={2}>
-						{buckets.flatMap((bucket) =>
-							bucket.skills.map((skill) => (
-								<InfoCard
-									key={skill.id}
-									icon={SKILL_CATEGORY_ICONS[skill.category]}
-									title={skill.name}
-									badge={{
-										label: SKILL_CATEGORY_LABELS[skill.category],
-										tone: skill.category === 'language' ? 'accent' : 'neutral',
-									}}
-									meta={skillContextLabel(skill)}
-									summary={skill.summary}
-									links={skill.evidence}
-									linksLabel={`${skill.name} の根拠`}
-								/>
-							)),
-						)}
-					</Grid>
-				)}
-			</SectionHeading>
-		</PageSection>
-	);
-}
-
-/* -------------------------------------------------------------------------- */
-/* Experience section                                                         */
-/* -------------------------------------------------------------------------- */
-
-function ExperienceSection({ projects }: { projects: readonly PortfolioProject[] }) {
-	return (
-		<PageSection labelledBy="about-section-experience">
-			<SectionHeading
-				variant="spread"
-				id="about-section-experience"
-				title="経験 / Selected work"
-				description="公開作品の中から語り順で選んだ subset。canonical list は /portfolio 側。"
-			>
-				{projects.length === 0 ? (
-					<output
-						className={css({
-							display: 'flex',
-							flexDirection: 'column',
-							gap: '3',
-							paddingBlock: '8',
-							color: 'text.muted',
-						})}
-					>
-						<p className={css(bodySansMd)}>
-							現在、narrative subset に該当する公開作品はありません。
-						</p>
-					</output>
-				) : (
-					<Grid columns={2}>
-						{projects.map((project) => (
-							<InfoCard
-								key={project.id}
-								icon={ARROW_FORWARD_PATH}
-								title={project.title}
-								titleHref={`/portfolio/${project.slug}`}
-								meta={
-									[
-										project.facets[0]
-											? (FACET_LABEL[project.facets[0]] ?? project.facets[0])
-											: undefined,
-										project.periodLabel,
-									]
-										.filter(Boolean)
-										.join(' / ') || undefined
-								}
-								summary={project.summary}
-							>
-								{project.role ? (
-									<p lang="ja" className={css(noteSansSm)}>
-										役割: {project.role}
-									</p>
-								) : null}
-							</InfoCard>
-						))}
-					</Grid>
-				)}
-				<p
-					lang="ja"
-					className={css({
-						margin: '0',
-						marginBlockStart: '6',
-						fontFamily: 'sans',
-						fontSize: 'sm',
-						color: 'text.muted',
-					})}
-				>
-					すべての作品と解説は <TextLink href="/portfolio">/portfolio</TextLink> にあります。
-				</p>
-			</SectionHeading>
-		</PageSection>
-	);
-}
-
-/* -------------------------------------------------------------------------- */
-/* Career section                                                             */
-/* -------------------------------------------------------------------------- */
-
-function CareerSection({ entries }: { entries: readonly CareerEntry[] }) {
-	return (
-		<PageSection labelledBy="about-section-career">
-			<SectionHeading
-				variant="spread"
-				id="about-section-career"
-				title="経歴 / History"
-				description="旧サイトの年表を出典つきで再構成し、確認済みの項目だけを掲載しています。"
-			>
-				{entries.length === 0 ? (
-					<output
-						className={css({
-							display: 'flex',
-							flexDirection: 'column',
-							gap: '3',
-							paddingBlock: '8',
-							color: 'text.muted',
-						})}
-					>
-						<p className={css(bodySansMd)}>公開が承認された経歴項目はまだありません。</p>
-						<p className={css(noteSansSm)}>
-							旧サイトの記録は確認待ちの項目として保持しています。確認が済み次第、ここに表示されます。
-						</p>
-					</output>
-				) : (
-					<Grid columns={2}>
-						{entries.map((entry) => (
-							<InfoCard
-								key={entry.id}
-								icon={INFO_PATH}
-								title={entry.title}
-								badge={{
-									label: CAREER_KIND_LABELS[entry.kind],
-									tone: CAREER_KIND_TONES[entry.kind],
-								}}
-								meta={entry.dateLabel}
-								summary={entry.summary}
-								links={entry.sources.map((source) => ({
-									label: source.label ?? source.url,
-									href: source.url,
-								}))}
-								linksLabel={`${entry.title} の出典`}
-							/>
-						))}
-					</Grid>
-				)}
-			</SectionHeading>
-		</PageSection>
-	);
-}
-
-/* -------------------------------------------------------------------------- */
-/* Current section                                                            */
-/* -------------------------------------------------------------------------- */
-
-function CurrentSection({ items }: { items: readonly string[] }) {
-	return (
-		<PageSection labelledBy="about-section-current">
-			<SectionHeading
-				variant="spread"
-				id="about-section-current"
-				title="現在 / Today"
-				description="今、時間を割いていること。半年程度の freshness を想定。"
-			>
-				<Grid columns={2}>
-					{items.map((item) => (
-						<InfoCard key={item} icon={ARROW_FORWARD_PATH} summary={item} />
-					))}
-				</Grid>
-			</SectionHeading>
-		</PageSection>
-	);
-}
-
-/* -------------------------------------------------------------------------- */
-/* Future section                                                             */
-/* -------------------------------------------------------------------------- */
-
-function FutureSection({
-	active,
-	parked,
-	plans,
+function Hero({
+	identity,
+	portrait,
+	social,
 }: {
-	active: readonly string[];
-	parked: readonly string[];
-	plans: readonly CareerEntry[];
+	identity: AboutPageData['identity'];
+	portrait?: ReactNode;
+	social?: ReactNode;
 }) {
 	return (
-		<PageSection labelledBy="about-section-future">
-			<SectionHeading
-				variant="spread"
-				id="about-section-future"
-				title="今後 / Active & parked"
-				description="active = 今、方向として進めていること。parked = 意図的に保留しているもの。"
-			>
-				<Grid columns={2}>
-					{plans.map((entry) => (
-						<InfoCard
-							key={entry.id}
-							icon={ARROW_FORWARD_PATH}
-							title={entry.title}
-							badge={{ label: CAREER_KIND_LABELS[entry.kind], tone: CAREER_KIND_TONES[entry.kind] }}
-							meta={entry.dateLabel}
-							summary={entry.summary}
-						/>
-					))}
-					<InfoCard icon={ARROW_FORWARD_PATH} title="Active">
-						<Stack as="ul" gap="3" className={cx(listResetClassName, bodyText)}>
-							{active.map((item) => (
-								<li key={item}>{item}</li>
-							))}
-						</Stack>
-					</InfoCard>
-					<InfoCard icon={INFO_PATH} title="Parked">
-						<Stack as="ul" gap="3" className={cx(listResetClassName, bodyText)}>
-							{parked.map((item) => (
-								<li key={item}>{item}</li>
-							))}
-						</Stack>
-					</InfoCard>
-				</Grid>
-			</SectionHeading>
-		</PageSection>
-	);
-}
-
-/* -------------------------------------------------------------------------- */
-/* External handles footer                                                    */
-/* -------------------------------------------------------------------------- */
-
-function ExternalHandlesFooter({
-	handles,
-	extras,
-}: {
-	handles: AboutPageData['externalHandles'];
-	extras?: ReactNode;
-}) {
-	return (
-		<footer
-			aria-labelledby="about-footer-heading"
+		<header
 			className={css({
-				paddingBlock: spaceSection,
+				display: 'grid',
+				rowGap: '3',
+				paddingBlock: { base: '6', md: '10' },
+				fontFamily: 'sans',
 			})}
 		>
-			{/* Issue #1521 — the page reads on the 800 px measure. The
-			    footer's "elsewhere" block sits on the same column as the
-			    sections above it, so the closing band shares the page's
-			    single width decision. */}
-			<Container>
-				<Stack gap="6">
-					<h2
-						id="about-footer-heading"
-						className={css(sizeTitle, {
-							margin: '0',
-							fontFamily: 'heading',
-							fontWeight: '700',
-							lineHeight: '1.15',
-							letterSpacing: '-0.02em',
-							color: 'text.default',
+			<div className={css({ display: 'flex', alignItems: 'flex-end', gap: '3' })}>
+				{portrait ? (
+					<span
+						aria-hidden="true"
+						className={css({
+							display: 'flex',
+							width: { base: '64px', md: '84px' },
+							aspectRatio: '1',
+							flexShrink: '0',
+							'& > *': { width: '100%', height: '100%' },
 						})}
 					>
-						他の場所で見つける / Elsewhere
-					</h2>
-					<Cluster as="ul" gap="3" className={listResetClassName}>
-						{handles.map((handle) => (
-							<li key={handle.href}>
-								<TextLink
-									variant="chip"
-									href={handle.href}
-									target="_blank"
-									rel="noopener noreferrer"
-								>
-									{handle.label}
-									<span aria-hidden="true">↗</span>
-								</TextLink>
+						{portrait}
+					</span>
+				) : null}
+				<span className={css({ display: 'flex', flexDirection: 'column', minWidth: '0' })}>
+					<strong className={css({ fontSize: 'lg', lineHeight: '1.2' })}>{identity.handle}</strong>
+					<h1 className={css(sizeTitle, { margin: '0', fontWeight: '700', lineHeight: '1.3' })}>
+						{identity.name}
+					</h1>
+				</span>
+			</div>
+			{/* The hero copy is the identity `lead` (one line); the
+			    自己紹介 block below renders `shortBio` — the two
+			    sentences stay distinct so the hero does not repeat
+			    the bio the next block owns. */}
+			<p lang="ja" className={css(bodySansMd, { margin: '0' })}>
+				{identity.lead}
+			</p>
+			{social ? (
+				<nav
+					aria-label="SNS"
+					className={css({ display: 'flex', alignItems: 'center', gap: '1', flexWrap: 'wrap' })}
+				>
+					{social}
+				</nav>
+			) : null}
+		</header>
+	);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 2. 自己紹介                                                                 */
+/* -------------------------------------------------------------------------- */
+
+function BioSection() {
+	return (
+		<section aria-labelledby="about-bio-heading" className={css({ display: 'grid', gap: '2' })}>
+			<h2 id="about-bio-heading" className={sectionHeading}>
+				自己紹介 / Profile
+			</h2>
+			<p lang="ja" className={css(bodySansMd, { margin: '0' })}>
+				Web制作/映像制作/ツール制作などをしている高専生です
+			</p>
+		</section>
+	);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 3. スキル                                                                   */
+/* -------------------------------------------------------------------------- */
+
+/** Decorative per-family glyph for the icon row. */
+const SKILL_ICONS: Readonly<Record<SkillCategory, string>> = {
+	language: CODE_BRACKETS_PATH,
+	framework: CODE_BRACKETS_PATH,
+	platform: COMPUTER_PATH,
+	sdk: COMPUTER_PATH,
+	tool: ARROW_FORWARD_PATH,
+	'design-tool': TV_PATH,
+};
+
+function SkillsSection({ skills }: { skills: AboutPageData['skills'] }) {
+	return (
+		<section aria-labelledby="about-skills-heading" className={css({ display: 'grid', gap: '3' })}>
+			<h2 id="about-skills-heading" className={sectionHeading}>
+				スキル / Skills
+			</h2>
+			{skills.length === 0 ? (
+				<p lang="ja" className={sectionNote}>
+					掲載できるスキルはまだありません。
+				</p>
+			) : (
+				<ul
+					aria-label="使用している技術"
+					className={css({
+						listStyle: 'none',
+						margin: '0',
+						padding: '0',
+						display: 'flex',
+						flexWrap: 'wrap',
+						alignItems: 'center',
+						gap: '2',
+					})}
+				>
+					{skills.map((skill) => (
+						<li
+							key={skill.id}
+							title={skill.name}
+							className={css({
+								display: 'flex',
+								alignItems: 'center',
+								gap: '1',
+								padding: '1',
+								borderRadius: 'md',
+							})}
+						>
+							<MaterialSymbol
+								d={SKILL_ICONS[skill.category]}
+								size={22}
+								className={css({ color: 'text.default' })}
+							/>
+							<span className={css(noteSansSm)}>{skill.name}</span>
+						</li>
+					))}
+				</ul>
+			)}
+		</section>
+	);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 4. 経歴                                                                     */
+/* -------------------------------------------------------------------------- */
+
+const historyRow = css({
+	display: 'flex',
+	gap: '3',
+	alignItems: 'baseline',
+	minWidth: '0',
+});
+
+const historyDate = css({
+	fontFamily: 'mono',
+	fontSize: 'xs',
+	color: 'text.muted',
+	flexShrink: '0',
+	width: '7ch',
+});
+
+const historyTitle = css({
+	fontFamily: 'sans',
+	fontSize: 'md',
+	color: 'text.default',
+});
+
+/**
+ * One line per entry. Entries whose record carries a summary keep the
+ * line itself as the visible 要点; the summaries live behind the one
+ * collapsed toggle below the rows — a reader who wants the detail
+ * expands it, everyone else scans the years.
+ */
+function HistorySection({ entries }: { entries: AboutPageData['career'] }) {
+	const detailed = entries.filter((entry) => entry.summary);
+	return (
+		<section aria-labelledby="about-history-heading" className={css({ display: 'grid', gap: '3' })}>
+			<h2 id="about-history-heading" className={sectionHeading}>
+				経歴 / History
+			</h2>
+			{entries.length === 0 ? (
+				<p lang="ja" className={sectionNote}>
+					公開が承認された経歴項目はまだありません。
+				</p>
+			) : (
+				<>
+					<ul
+						className={css({
+							listStyle: 'none',
+							margin: '0',
+							padding: '0',
+							display: 'grid',
+							gap: '1',
+						})}
+					>
+						{entries.map((entry) => (
+							<li key={entry.id} className={historyRow}>
+								<span className={historyDate}>{entry.dateLabel}</span>
+								<span lang="ja" className={historyTitle}>
+									{entry.title}
+								</span>
 							</li>
 						))}
-					</Cluster>
-					<nav aria-label="サイト内リファレンス">
-						<Cluster as="ul" gap="3" className={listResetClassName}>
-							{SITE_REFERENCE_LINKS.map((item) => (
-								<li key={item.href}>
-									<TextLink variant="chip" href={item.href}>
-										{item.label}
-										<MaterialSymbol d={ARROW_FORWARD_PATH} size={16} />
-									</TextLink>
-								</li>
-							))}
-						</Cluster>
-					</nav>
-					{extras}
-				</Stack>
-			</Container>
-		</footer>
+					</ul>
+					{detailed.length > 0 ? (
+						<Disclosure summary={<span className={css(noteSansSm)}>詳しく見る / Details</span>}>
+							<ul
+								className={css({
+									listStyle: 'none',
+									margin: '0',
+									padding: '0',
+									display: 'grid',
+									gap: '2',
+									paddingBlockStart: '2',
+								})}
+							>
+								{detailed.map((entry) => (
+									<li key={entry.id} lang="ja" className={css(noteSansSm)}>
+										<span
+											className={cx(
+												historyDate,
+												css({ display: 'inline-block', marginInlineEnd: '2' }),
+											)}
+										>
+											{entry.dateLabel}
+										</span>
+										{entry.summary}
+									</li>
+								))}
+							</ul>
+						</Disclosure>
+					) : null}
+				</>
+			)}
+		</section>
+	);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 5. 制作物・リンク                                                            */
+/* -------------------------------------------------------------------------- */
+
+function WorksSection({ projects }: { projects: AboutPageData['experience'] }) {
+	return (
+		<section aria-labelledby="about-works-heading" className={css({ display: 'grid', gap: '3' })}>
+			<h2 id="about-works-heading" className={sectionHeading}>
+				制作物 / Works
+			</h2>
+			{projects.length === 0 ? (
+				<p lang="ja" className={sectionNote}>
+					公開作品はまだありません。
+				</p>
+			) : (
+				<div
+					className={css({
+						display: 'grid',
+						gridTemplateColumns: {
+							base: 'minmax(0, 1fr)',
+							md: 'repeat(3, minmax(0, 1fr))',
+						},
+						gap: '3',
+					})}
+				>
+					{projects.map((project) => {
+						const cover = project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
+						return (
+							<ControlLink
+								key={project.id}
+								href={`/portfolio/${project.slug}`}
+								className={css({ display: 'grid', gap: '1', minWidth: '0' })}
+							>
+								<span
+									className={css({
+										display: 'block',
+										aspectRatio: '16 / 9',
+										borderRadius: 'md',
+										overflow: 'hidden',
+										backgroundColor: 'bg.subtle',
+									})}
+								>
+									{cover?.url ? (
+										<img
+											src={cover.url}
+											alt={cover.alt}
+											width={cover.width ?? undefined}
+											height={cover.height ?? undefined}
+											loading="lazy"
+											decoding="async"
+											className={css({
+												display: 'block',
+												width: '100%',
+												height: '100%',
+												objectFit: 'cover',
+											})}
+										/>
+									) : null}
+								</span>
+								<span
+									className={css({
+										fontFamily: 'sans',
+										fontSize: 'sm',
+										color: 'text.default',
+										whiteSpace: 'nowrap',
+										overflow: 'hidden',
+										textOverflow: 'ellipsis',
+									})}
+								>
+									{project.title}
+								</span>
+							</ControlLink>
+						);
+					})}
+				</div>
+			)}
+			<ControlLink
+				href="/portfolio"
+				className={css({
+					display: 'inline-flex',
+					alignItems: 'center',
+					gap: '1',
+					fontFamily: 'sans',
+					fontSize: 'sm',
+					width: 'fit-content',
+					borderRadius: 'md',
+				})}
+			>
+				もっと見る / Portfolio
+				<MaterialSymbol d={ARROW_FORWARD_PATH} size={14} />
+			</ControlLink>
+		</section>
+	);
+}
+
+/** The site-internal reference row — the same ghost `Button` row the home hero and footer use. */
+const SITE_REFERENCE_LINKS: ReadonlyArray<{ href: string; label: string }> = [
+	{ href: '/links', label: 'リンク集' },
+	{ href: '/commission', label: '制作依頼' },
+	{ href: '/keyboard', label: 'キーボード配列' },
+	{ href: '/stack', label: '開発スタック' },
+];
+
+function SiteLinksSection() {
+	return (
+		<nav aria-label="サイト内リファレンス" className={css(rowWrapGap3)}>
+			{SITE_REFERENCE_LINKS.map((item) => (
+				<Button
+					key={item.href}
+					as="a"
+					href={item.href}
+					variant="ghost"
+					size="sm"
+					icon={<MaterialSymbol d={ARROW_FORWARD_PATH} size={14} />}
+				>
+					{item.label}
+				</Button>
+			))}
+		</nav>
 	);
 }

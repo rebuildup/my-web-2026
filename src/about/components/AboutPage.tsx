@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useState } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { PetCompanion, petSafeAreaStyle } from '../../editorial/mascot';
 import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
@@ -399,22 +400,7 @@ function WorksSection({ projects }: { projects: AboutPageData['experience'] }) {
 										backgroundColor: 'bg.subtle',
 									})}
 								>
-									{cover?.url ? (
-										<img
-											src={cover.url}
-											alt={cover.alt}
-											width={cover.width ?? undefined}
-											height={cover.height ?? undefined}
-											loading="lazy"
-											decoding="async"
-											className={css({
-												display: 'block',
-												width: '100%',
-												height: '100%',
-												objectFit: 'cover',
-											})}
-										/>
-									) : null}
+									{cover?.url ? <WorkThumb cover={cover} /> : null}
 								</span>
 								<span
 									className={css({
@@ -476,5 +462,50 @@ function SiteLinksSection() {
 				</Button>
 			))}
 		</nav>
+	);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Work thumbnail                                                             */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * One featured-work cover. The media URL is composed by the portfolio
+ * loader from the published media row; when the object cannot be
+ * fetched (unbound media domain, missing object) the frame swaps to
+ * the plain fill instead of rendering the broken-image glyph — the
+ * same non-destructive fallback the portfolio media figure paints.
+ */
+function WorkThumb({ cover }: { cover: AboutPageData['experience'][number]['media'][number] }) {
+	const [errored, setErrored] = useState(false);
+	return (
+		<span
+			role={errored ? undefined : 'img'}
+			aria-label={errored ? undefined : cover.alt}
+			className={css({
+				display: 'block',
+				width: '100%',
+				height: '100%',
+				backgroundColor: errored ? 'bg.subtle' : 'transparent',
+			})}
+		>
+			{errored ? null : (
+				<img
+					src={cover.url ?? undefined}
+					alt=""
+					width={cover.width ?? undefined}
+					height={cover.height ?? undefined}
+					loading="lazy"
+					decoding="async"
+					onError={() => setErrored(true)}
+					className={css({
+						display: 'block',
+						width: '100%',
+						height: '100%',
+						objectFit: 'cover',
+					})}
+				/>
+			)}
+		</span>
 	);
 }

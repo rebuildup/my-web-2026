@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { PetCompanion, petSafeAreaStyle } from '../../editorial/mascot';
 import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
@@ -672,6 +672,17 @@ function ProjectThumb({ project }: { project: WorkProject }) {
 
 function WorkThumb({ cover }: { cover: AboutPageData['experience'][number]['media'][number] }) {
 	const [errored, setErrored] = useState(false);
+	const imgRef = useRef<HTMLImageElement>(null);
+	// A cover whose request fails BEFORE hydration (the SSR `<img>` 404s
+	// while the client bundle is still downloading) fires no `onError` a
+	// React handler sees — the browser's broken-image glyph would persist
+	// for the page's whole life. On mount, an img that already finished
+	// loading with no natural width IS a failed load: retire it to the
+	// plain fill, exactly as a post-hydration `onError` would.
+	useEffect(() => {
+		const img = imgRef.current;
+		if (img?.complete && img.naturalWidth === 0) setErrored(true);
+	}, []);
 	return (
 		<span
 			role={errored ? undefined : 'img'}
@@ -685,6 +696,7 @@ function WorkThumb({ cover }: { cover: AboutPageData['experience'][number]['medi
 		>
 			{errored ? null : (
 				<img
+					ref={imgRef}
 					src={cover.url ?? undefined}
 					alt=""
 					width={cover.width ?? undefined}

@@ -6,7 +6,6 @@ import { cardTitleClassName } from '../../../editorial/primitives/type/card-titl
 import {
 	focusRing,
 	rowGap3,
-	vStackGap2,
 } from '../../../editorial/primitives/type/shared-styles.ts';
 import type { PortfolioProject } from '../../data/schema.ts';
 import { FACET_LABEL } from '../../data/vocabulary.ts';
@@ -145,7 +144,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
 				className={thumbLinkClassName}
 			>
 				{cover ? (
-					<PortfolioMediaFigure media={cover} loading="lazy" frameAspectRatio={COVER_FRAME_RATIO} />
+					<PortfolioMediaFigure media={cover} loading="lazy" frameAspectRatio={COVER_FRAME_RATIO} withCaption={false} />
 				) : (
 					/* Issue #1136 — a project with no published cover still
 					   occupies the grid's media slot, painted as the same

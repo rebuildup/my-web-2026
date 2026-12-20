@@ -1,55 +1,49 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { useServerFn } from '@tanstack/react-start';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { z } from 'zod';
+import { css } from '../../../styled-system/css';
 import { PublicNav } from '../../editorial/menu';
 import { breadcrumbsChrome } from '../../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/menu/Breadcrumbs.tsx';
+import { Button } from '../../editorial/primitives/controls/Button.tsx';
 import { Container } from '../../editorial/primitives/layout/Container.tsx';
+import { bodySansMd, sizeTitle } from '../../editorial/primitives/type/shared-styles.ts';
 import { composeSocialCard } from '../../editorial/share';
 import { PrivacyNoticeCompact } from '../../home/privacy/compact.tsx';
 import { getCompactPrivacyNotice } from '../../home/privacy/load.ts';
 import { getHomeReactions } from '../../home/public.ts';
 import { ReactionsWidget } from '../../home/reactions/widget.tsx';
-import { PortfolioList } from '../../portfolio/components';
+import { ProjectCard } from '../../portfolio/components/cards/Tile.tsx';
 import {
 	FacetSchema,
 	type PortfolioFacet,
-	type PortfolioListPage,
 	type PortfolioProject,
 } from '../../portfolio/data/schema.ts';
+import { FACET_LABEL } from '../../portfolio/data/vocabulary.ts';
 import { listPortfolioProjects } from '../../portfolio/public.ts';
-import { effectivePortfolioFacets, parsePortfolioView } from '../../portfolio/views.ts';
 
 /** Target key for the portfolio list page reactions. */
 export const PORTFOLIO_REACTIONS_TARGET = 'portfolio-list';
+
 /**
  * `/portfolio` — list route (Issue #77, Issue #199).
  *
- * The route owns the server-fn call so client bundles do not
- * transitively pull `cloudflare:workers`. The `loader` runs on
- * the Worker at request time, returns the first page, and the
- * page component fetches further pages through `useServerFn` on
- * demand.
+ * Issue #1556 (owner review round 2 — zero-base rebuild). The page is
+ * the home route's tone applied to the catalogue: the off-white
+ * canvas, the 800px reading measure, headings on top and full width,
+ * and THUMBNAIL-led cards. The predecessor's composition — a
+ * `Selected works` frame of its own, the exhibition views, and the
+ * ~100-project vertical wall the default 100-row page rendered in
+ * one 17,000px column — is gone. The loader reads the catalogue ONCE
+ * (capped at the loader's own 500-row ceiling); everything after that
+ * — the category filter, the counts, the per-facet pickups, the
+ * full-list windowing — is client state, so the page never renders
+ * more rows than the visitor asked for.
  *
  * URL search-param contract:
- *   `?facets=develop,design`  any-of filter (closed enum)
- *   `?view=develop|video|design`  exhibition mode (Issue #1048;
- *                              absent = `all`, the card grid)
- *   `?cursor=<opaque>`         cursor for the next page (set by
- *                              the route after the first load)
- *
- * `facets` and `view` compose per the Issue #1048 contract: an
- * explicit `?facets=` selection is the catalogue query verbatim;
- * when it is absent the view's implied facet scope applies (the
- * predecessor's gallery routes were category-scoped pages), so
- * `?view=video` lists video works without the visitor having to
- * know the facet vocabulary. Because the scope changes the query,
- * `view` participates in `loaderDeps` — a view switch refetches
- * the first page exactly like a facet change does.
- *
- * Both are validated server-side. Malformed cursors fall back to
- * the first page per Decision 4; malformed facets are dropped.
+ *   `?facets=develop,design`  any-of filter (closed enum). The chips
+ *                             below the hero drive it, so a category
+ *                             selection is deep-linkable.
  *
  * Chrome convention (Issue #199). The `<PublicNav />`,
  * `<Breadcrumbs />`, and `<BreadcrumbJsonLd />` components are
@@ -59,28 +53,26 @@ export const PORTFOLIO_REACTIONS_TARGET = 'portfolio-list';
 
 const SearchSchema = z.object({
 	facets: z.string().optional(),
-	view: z.string().optional(),
 });
+
+/** The list window the page renders before the visitor asks for more. */
+const WINDOW_SIZE = 12;
 
 export const Route = createFileRoute('/portfolio/')({
 	validateSearch: (search) => SearchSchema.parse(search ?? {}),
-	loaderDeps: ({ search }) => ({ facets: search.facets, view: search.view }),
-	loader: async ({ deps }) => {
-		const view = parsePortfolioView(deps.view);
-		const activeFacets = parseFacets(deps.facets);
-		const queryFacets = effectivePortfolioFacets(view, activeFacets);
-		// Issue #1000: the two reads are independent — awaiting them in
-		// sequence added a full server-fn round trip to every list load.
-		const [page, reactions, privacyNotice] = await Promise.all([
-			listPortfolioProjects({
-				data: { facets: queryFacets.length > 0 ? [...queryFacets] : undefined },
-			}),
+	loader: async () => {
+		// One catalogue read. `limit: 500` is the loader's own hard cap:
+		// the index page needs the WHOLE published catalogue to compute
+		// the overview counts and the per-facet pickups honestly — a
+		// 100-row default would silently misstate them.
+		const [all, reactions, privacyNotice] = await Promise.all([
+			listPortfolioProjects({ data: { limit: 500 } }),
 			getHomeReactions({ data: { target: PORTFOLIO_REACTIONS_TARGET } }),
 			// Issue #370 — compact data-notice pointer for the reaction
 			// surface on this page (see `src/routes/about.tsx`).
 			getCompactPrivacyNotice(),
 		]);
-		return { initialPage: page, activeFacets, queryFacets, reactions, privacyNotice };
+		return { all, reactions, privacyNotice };
 	},
 	head: ({ loaderData }) => {
 		const title = 'Portfolio — rebuildup.dev';
@@ -98,7 +90,7 @@ export const Route = createFileRoute('/portfolio/')({
 			description,
 			url,
 			ogType: 'website',
-			image: loaderData ? firstProjectCover(loaderData.initialPage.projects) : null,
+			image: loaderData ? firstProjectCover(loaderData.all.projects) : null,
 		});
 		return {
 			meta: [
@@ -115,52 +107,45 @@ export const Route = createFileRoute('/portfolio/')({
 });
 
 function PortfolioRoute() {
-	const { activeFacets: _activeFacets, queryFacets } = Route.useLoaderData();
-	// Issue #1000: `extra` / `cursor` are client-side pagination state
-	// for ONE catalogue query. The query is the EFFECTIVE facet set —
-	// explicit `?facets=` or the view's implied scope (Issue #1048) —
-	// so the remount key follows `queryFacets`, not the raw params:
-	// two param combinations that resolve to the same query share
-	// their loaded pages, and any real query change resets them.
-	return <PortfolioFacetView key={queryFacets.join(',')} />;
-}
+	const { all, reactions, privacyNotice } = Route.useLoaderData();
+	const { facets: rawFacets } = Route.useSearch();
+	const activeFacets = parseFacets(rawFacets);
+	const navigate = Route.useNavigate();
 
-function PortfolioFacetView() {
-	const { initialPage, activeFacets, queryFacets, reactions, privacyNotice } =
-		Route.useLoaderData();
-	// Issue #1048: the exhibition view is presentation layered on the
-	// catalogue query the loader already ran for the effective facet
-	// set — it is read from the validated search params here rather
-	// than the loader. The loader DOES rerun on a view change (the
-	// implied scope is part of `loaderDeps`), but the pagination
-	// state below survives it whenever the effective query is
-	// unchanged, because the remount key is `queryFacets`.
-	const { view: rawView } = Route.useSearch();
-	const view = parsePortfolioView(rawView);
-	const [extra, setExtra] = useState<PortfolioProject[]>([]);
-	const [cursor, setCursor] = useState<string | null>(initialPage.nextCursor);
-	const [busy, setBusy] = useState(false);
-	const [error, setError] = useState<string | null>(null);
-	const loadMore = useServerFn(listPortfolioProjects);
+	const projects = all.projects;
 
-	const onLoadMore = async () => {
-		if (!cursor) return;
-		setBusy(true);
-		setError(null);
-		try {
-			const page: PortfolioListPage = await loadMore({
-				data: {
-					facets: queryFacets.length > 0 ? [...queryFacets] : undefined,
-					cursor,
-				},
-			});
-			setExtra((prev) => [...prev, ...page.projects]);
-			setCursor(page.nextCursor);
-		} catch (err) {
-			setError((err as Error).message ?? 'failed to load more');
-		} finally {
-			setBusy(false);
-		}
+	const counts = useMemo(() => countByFacet(projects), [projects]);
+	const latest = useMemo(() => latestProjects(projects, 3), [projects]);
+	const facetPicks = useMemo(
+		() =>
+			(['develop', 'video', 'design'] as const).map((facet) => ({
+				facet,
+				items: latestProjects(
+					projects.filter((p) => p.facets.includes(facet)),
+					3,
+				),
+			})),
+		[projects],
+	);
+	const filtered = useMemo(
+		() =>
+			activeFacets.length === 0
+				? projects
+				: projects.filter((p) => activeFacets.some((f) => p.facets.includes(f))),
+		[projects, activeFacets],
+	);
+
+	const selectFacet = (facet: PortfolioFacet | null) => {
+		const next =
+			facet === null
+				? []
+				: activeFacets.includes(facet)
+					? activeFacets.filter((f) => f !== facet)
+					: [...activeFacets, facet];
+		void navigate({
+			to: '.',
+			search: next.length > 0 ? { facets: next.join(',') } : {},
+		});
 	};
 
 	return (
@@ -168,36 +153,281 @@ function PortfolioFacetView() {
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
-			{/* Issue #1136 — the reactions band is a full-bleed row by
-			    itself, so on this route it started at the viewport's left
-			    edge while every other block on the page sits on the
-			    container's left key line. The Container puts it back on
-			    the page's shared axis. Issue #1556 — Phase 1 (Issue #1562)
-			    changed the PageSection default from variant="wide" (1024px)
-			    to variant="default" (800px reading measure), so the band
-			    now joins the SAME canvas every PageSection below renders:
-			    `Container` variant="default", not the wider page canvas. */}
-			<Container variant="default">
-				<ReactionsWidget data={reactions} />
-			</Container>
-			<PortfolioList
-				initialPage={initialPage}
-				activeFacets={activeFacets}
-				queryFacets={queryFacets}
-				view={view}
-				hasMore={cursor !== null}
-				busy={busy}
-				error={error}
-				extra={extra}
-				onLoadMore={onLoadMore}
-			/>
-			{/* Issue #370 — the widget sits above the list on this
-			    route, so the notice goes at the foot of the page
-			    instead, where the reader finishes. */}
-			<PrivacyNoticeCompact {...privacyNotice} />
+			<main
+				id="main"
+				className={css({
+					display: 'grid',
+					gridTemplateColumns: '1fr minmax(0, min({sizes.measure}, 100% - var(--gutter) * 2)) 1fr',
+					'--gutter': { base: '{spacing.4}', md: '{spacing.6}', lg: '{spacing.8}' },
+					'& > *': { gridColumn: '2', minWidth: '0' },
+					rowGap: { base: '6', md: '8' },
+					paddingBlockEnd: { base: '6', md: '10' },
+					color: 'text.default',
+				})}
+			>
+				<Hero total={projects.length} />
+				<CategoryEntry counts={counts} active={activeFacets} onSelect={selectFacet} />
+				<PickupSection
+					id="portfolio-latest"
+					title="最新の作品 / Latest"
+					items={latest}
+					emptyNote="公開作品はまだありません。"
+				/>
+				{facetPicks.map(({ facet, items }) =>
+					items.length > 0 ? (
+						<PickupSection
+							key={facet}
+							id={`portfolio-${facet}`}
+							title={`${FACET_LABEL[facet]} の作品`}
+							items={items}
+							emptyNote="この分野の公開作品はまだありません。"
+						/>
+					) : null,
+				)}
+				<AllWorksSection items={filtered} active={activeFacets} onSelect={selectFacet} />
+				<Container variant="default">
+					<ReactionsWidget data={reactions} />
+				</Container>
+				<PrivacyNoticeCompact {...privacyNotice} />
+			</main>
 		</>
 	);
 }
+
+/* -------------------------------------------------------------------------- */
+/* 1. Hero                                                                    */
+/* -------------------------------------------------------------------------- */
+
+function Hero({ total }: { total: number }) {
+	return (
+		<header
+			className={css({
+				display: 'grid',
+				rowGap: '2',
+				paddingBlock: { base: '6', md: '10' },
+				fontFamily: 'sans',
+			})}
+		>
+			<h1 className={css(sizeTitle, { margin: '0', fontWeight: '700', lineHeight: '1.3' })}>
+				Portfolio
+			</h1>
+			<p lang="ja" className={css(bodySansMd, { margin: '0' })}>
+				これまでに制作した作品・プロジェクトの一覧です（公開 {total} 件）。
+			</p>
+		</header>
+	);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 2. Overview + category entry                                               */
+/* -------------------------------------------------------------------------- */
+
+function countByFacet(projects: readonly PortfolioProject[]) {
+	const counts = new Map<PortfolioFacet, number>();
+	for (const project of projects) {
+		for (const facet of project.facets) {
+			counts.set(facet, (counts.get(facet) ?? 0) + 1);
+		}
+	}
+	return counts;
+}
+
+function CategoryEntry({
+	counts,
+	active,
+	onSelect,
+}: {
+	counts: ReadonlyMap<PortfolioFacet, number>;
+	active: readonly PortfolioFacet[];
+	onSelect: (facet: PortfolioFacet | null) => void;
+}) {
+	const chips: ReadonlyArray<{ facet: PortfolioFacet | null; label: string }> = [
+		{ facet: null, label: 'All' },
+		{ facet: 'develop', label: FACET_LABEL.develop },
+		{ facet: 'video', label: FACET_LABEL.video },
+		{ facet: 'design', label: FACET_LABEL.design },
+	];
+	return (
+		<nav
+			aria-label="カテゴリ"
+			className={css({ display: 'flex', alignItems: 'center', gap: '2', flexWrap: 'wrap' })}
+		>
+			{chips.map(({ facet, label }) => (
+				<Button
+					key={label}
+					variant={facet === null && active.length === 0 ? 'primary' : 'ghost'}
+					size="sm"
+					aria-pressed={facet === null ? active.length === 0 : active.includes(facet)}
+					onClick={() => onSelect(facet)}
+				>
+					{facet !== null && counts.get(facet) ? `${label} ${counts.get(facet)}` : label}
+				</Button>
+			))}
+		</nav>
+	);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 3. Pickup sections (latest + per-facet top 3)                              */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * The newest `n` projects in the loader's canonical order basis
+ * (`updated_at DESC` among equal `pinned` / `display_order`). The
+ * index pickups re-sort by recency deliberately: the list order is
+ * the curation order, the pickups answer "what is new".
+ */
+function latestProjects(
+	projects: readonly PortfolioProject[],
+	n: number,
+): readonly PortfolioProject[] {
+	return [...projects].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, n);
+}
+
+function PickupSection({
+	id,
+	title,
+	items,
+	emptyNote,
+}: {
+	id: string;
+	title: string;
+	items: readonly PortfolioProject[];
+	emptyNote: string;
+}) {
+	return (
+		<section aria-labelledby={`${id}-heading`} className={css({ display: 'grid', gap: '3' })}>
+			<h2 id={`${id}-heading`} className={sectionHeading}>
+				{title}
+			</h2>
+			{items.length === 0 ? (
+				<p lang="ja" className={sectionNote}>
+					{emptyNote}
+				</p>
+			) : (
+				<div
+					className={css({
+						display: 'grid',
+						gridTemplateColumns: {
+							base: 'minmax(0, 1fr)',
+							md: 'repeat(3, minmax(0, 1fr))',
+						},
+						gap: '3',
+					})}
+				>
+					{items.map((project) => (
+						<ProjectCard key={project.id} project={project} />
+					))}
+				</div>
+			)}
+		</section>
+	);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 4. Full list — category filter + windowing, never a scroll wall            */
+/* -------------------------------------------------------------------------- */
+
+function AllWorksSection({
+	items,
+	active,
+	onSelect,
+}: {
+	items: readonly PortfolioProject[];
+	active: readonly PortfolioFacet[];
+	onSelect: (facet: PortfolioFacet | null) => void;
+}) {
+	const [visible, setVisible] = useState(WINDOW_SIZE);
+	const windowed = items.slice(0, visible);
+	return (
+		<section aria-labelledby="portfolio-all-heading" className={css({ display: 'grid', gap: '3' })}>
+			<h2 id="portfolio-all-heading" className={sectionHeading}>
+				すべての作品 / All works
+			</h2>
+			{items.length === 0 ? (
+				<p lang="ja" className={sectionNote}>
+					このカテゴリの公開作品はまだありません。
+				</p>
+			) : (
+				<>
+					{/* biome-ignore lint/a11y/useSemanticElements: a row of
+					    view filters is not a form control grouping; the
+					    same ignore the old facet-pill row carried. */}
+					<div
+						role="group"
+						aria-label="カテゴリで絞り込み"
+						className={css({ display: 'flex', alignItems: 'center', gap: '2', flexWrap: 'wrap' })}
+					>
+						<Button
+							variant={active.length === 0 ? 'primary' : 'ghost'}
+							size="sm"
+							aria-pressed={active.length === 0}
+							onClick={() => onSelect(null)}
+						>
+							All
+						</Button>
+						{(['develop', 'video', 'design'] as const).map((facet) => (
+							<Button
+								key={facet}
+								variant={active.includes(facet) ? 'primary' : 'ghost'}
+								size="sm"
+								aria-pressed={active.includes(facet)}
+								onClick={() => onSelect(facet)}
+							>
+								{FACET_LABEL[facet]}
+							</Button>
+						))}
+					</div>
+					<div
+						className={css({
+							display: 'grid',
+							gridTemplateColumns: {
+								base: 'minmax(0, 1fr)',
+								md: 'repeat(2, minmax(0, 1fr))',
+								lg: 'repeat(3, minmax(0, 1fr))',
+							},
+							gap: '3',
+						})}
+					>
+						{windowed.map((project) => (
+							<ProjectCard key={project.id} project={project} />
+						))}
+					</div>
+					{items.length > visible ? (
+						<Button
+							variant="secondary"
+							size="sm"
+							onClick={() => setVisible((v) => v + WINDOW_SIZE)}
+							className={css({ width: 'fit-content' })}
+						>
+							もっと見る（残り {items.length - visible} 件）
+						</Button>
+					) : null}
+				</>
+			)}
+		</section>
+	);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Shared styles                                                              */
+/* -------------------------------------------------------------------------- */
+
+const sectionHeading = css({
+	margin: '0',
+	fontFamily: 'heading',
+	fontWeight: '700',
+	fontSize: 'lg',
+	lineHeight: '1.4',
+	letterSpacing: '-0.01em',
+});
+
+const sectionNote = css({
+	fontFamily: 'sans',
+	fontSize: 'sm',
+	color: 'text.muted',
+	margin: '0',
+});
 
 function parseFacets(raw: string | undefined): PortfolioFacet[] {
 	if (!raw) return [];

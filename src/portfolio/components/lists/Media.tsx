@@ -64,6 +64,13 @@ export interface PortfolioMediaProps {
 	loading?: 'eager' | 'lazy';
 	className?: string;
 	/**
+	 * Issue #1556 — the index card renders the caption's content
+	 * itself (the card copy IS the minimal label), so the figure's
+	 * own caption line is suppressed there. Detail surfaces keep the
+	 * default (`true`).
+	 */
+	withCaption?: boolean;
+	/**
 	 * Issue #912 — render this media inside a FIXED frame instead of
 	 * the row's intrinsic ratio.
 	 *
@@ -116,6 +123,7 @@ export function PortfolioMediaFigure({
 	loading = 'lazy',
 	className,
 	frameAspectRatio,
+	withCaption = true,
 }: PortfolioMediaProps) {
 	const [errored, setErrored] = useState(false);
 	const handleError: ReactEventHandler<HTMLImageElement> = () => {
@@ -160,7 +168,7 @@ export function PortfolioMediaFigure({
 				className={cx(imageStyle, frameAspectRatio ? frameCropStyle : undefined)}
 				style={aspectRatio ? { aspectRatio } : undefined}
 			/>
-			{media.caption ? <figcaption className={captionStyle}>{media.caption}</figcaption> : null}
+			{withCaption && media.caption ? <figcaption className={captionStyle}>{media.caption}</figcaption> : null}
 		</Stack>
 	);
 }

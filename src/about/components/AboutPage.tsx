@@ -21,7 +21,7 @@ import {
 	rowWrapGap3,
 	sizeTitle,
 } from '../../editorial/primitives/type/shared-styles.ts';
-import type { SkillCategory } from '../profile/skills.ts';
+import { SKILL_ICON_GROUPS } from '../profile/skills.ts';
 import type { AboutPageData } from '../profile/types.ts';
 
 /**
@@ -239,8 +239,19 @@ function TopBento({
 				{MAKER_TILES.map((tile) => (
 					<li key={tile.label}>
 						<Panel variant="surface" radius="md" padding="4">
+							{/* SP: a compact VISUAL tile — icon on top, the short word
+							    under it, auxiliary note hidden — so three tiles compare
+							    at a glance and no text wraps character by character
+							    (re-audit). md+: the wide tile keeps its note. */}
 							<div
-								className={css({ display: 'flex', alignItems: 'center', gap: '3', minWidth: '0' })}
+								className={css({
+									display: 'flex',
+									alignItems: 'center',
+									gap: '3',
+									minWidth: '0',
+									flexDirection: { base: 'column', md: 'row' },
+									justifyContent: 'center',
+								})}
 							>
 								<span
 									aria-hidden="true"
@@ -257,11 +268,29 @@ function TopBento({
 								>
 									<MaterialSymbol d={tile.icon} size={22} className={css({ color: tile.hue })} />
 								</span>
-								<span className={css({ display: 'flex', flexDirection: 'column', minWidth: '0' })}>
-									<span className={css({ fontFamily: 'sans', fontSize: 'md', fontWeight: '700' })}>
+								<span
+									className={css({
+										display: 'flex',
+										flexDirection: 'column',
+										minWidth: '0',
+										alignItems: { base: 'center', md: 'flex-start' },
+									})}
+								>
+									<span
+										lang="ja"
+										className={css({
+											fontFamily: 'sans',
+											fontSize: { base: 'sm', md: 'md' },
+											fontWeight: '700',
+											whiteSpace: 'nowrap',
+										})}
+									>
 										{tile.label}
 									</span>
-									<span lang="ja" className={css(noteSansSm)}>
+									<span
+										lang="ja"
+										className={css(noteSansSm, { display: { base: 'none', md: 'inline' } })}
+									>
 										{tile.note}
 									</span>
 								</span>
@@ -278,80 +307,16 @@ function TopBento({
 /* 2. スキル — the colored icon plane                                         */
 /* -------------------------------------------------------------------------- */
 
-/** Per-category hue: the same category colors the portfolio cards carry. */
-const SKILL_ICONS: Readonly<Record<SkillCategory, string>> = {
-	language: CODE_BRACKETS_PATH,
-	framework: CODE_BRACKETS_PATH,
-	platform: COMPUTER_PATH,
-	sdk: COMPUTER_PATH,
-	tool: ARROW_FORWARD_PATH,
-	'design-tool': TV_PATH,
-};
-
-/**
- * Skills (round-3 audit): the SAME tech-specific colored icon strip the
- * owner's published 2025 site renders (`skillicons.dev`, one icon per
- * technology, its own brand color). The round-3 audit rejected the
- * generic MaterialSymbol plane — TypeScript / React / Rust etc. sharing
- * one glyph is not the Home / 2025 icon face — and forbade inventing
- * another generic icon classification. The strip is the 2025 site's
- * own icon plane, so the two surfaces read as the same face.
- *
- * The id list is the 2025 site's `skillIconIds` (the owner-published
- * set), read from the committed `.reference` source at authoring time
- * and pinned here verbatim.
+/* Skills — two category rows inside one white plane, grouped per the
+ * committed stack lane grouping (the same `Design & media` /
+ * `Code & platform` lanes the GitHub profile renders, owner instruction
+ * round-3: 「Home と同じカラーアイコン群を白い面の中にカテゴリ行で配置」).
+ * The icon FILES are the committed public assets
+ * (`public/github-profile/skills/*.svg` — the dark chip face the 2025
+ * site's skillicons wall also used); the id lists are authored content
+ * owned by `about/profile/skills.ts`, which cross-checks every id
+ * against the committed files.
  */
-const SKILL_ICON_IDS = [
-	'ae',
-	'unity',
-	'pr',
-	'androidstudio',
-	'react',
-	'bash',
-	'blender',
-	'bun',
-	'c',
-	'cloudflare',
-	'cpp',
-	'cs',
-	'css',
-	'debian',
-	'dotnet',
-	'figma',
-	'gcp',
-	'git',
-	'github',
-	'go',
-	'gradle',
-	'html',
-	'ai',
-	'xd',
-	'js',
-	'linux',
-	'md',
-	'nextjs',
-	'nodejs',
-	'notion',
-	'npm',
-	'p5js',
-	'ps',
-	'pnpm',
-	'powershell',
-	'py',
-	'rust',
-	'sass',
-	'sqlite',
-	'supabase',
-	'swift',
-	'tailwind',
-	'ts',
-	'ubuntu',
-	'vercel',
-	'visualstudio',
-	'vite',
-	'vscode',
-].join(',');
-
 function SkillsSection() {
 	return (
 		<section aria-labelledby="about-skills-heading" className={css({ display: 'grid', gap: '3' })}>
@@ -359,24 +324,67 @@ function SkillsSection() {
 				スキル / Skills
 			</h2>
 			<Panel variant="surface" radius="lg" padding="6">
-				{/* eslint-disable-next-line @next/next/no-img-element -- the
-				    same posture the 2025 site renders the strip with: a
-				    remote sprite image, no next/image in this codebase. */}
-				<img
-					src={`https://skillicons.dev/icons?i=${SKILL_ICON_IDS}&perline=10`}
-					alt="samuido のスキルアイコン（After Effects / Unity / React / Cloudflare / TypeScript など）"
-					width={666}
-					height={217}
-					loading="lazy"
-					decoding="async"
-					className={css({
-						width: '100%',
-						maxWidth: '640px',
-						height: 'auto',
-						marginInline: 'auto',
-						display: 'block',
-					})}
-				/>
+				<div className={css({ display: 'grid', gap: '5' })}>
+					{SKILL_ICON_GROUPS.map((group) => (
+						<div key={group.label} className={css({ display: 'grid', gap: '3' })}>
+							<h3
+								className={css({
+									margin: '0',
+									fontFamily: 'mono',
+									fontSize: 'xs',
+									fontWeight: '600',
+									letterSpacing: '0.06em',
+									textTransform: 'uppercase',
+									color: 'text.muted',
+								})}
+							>
+								{group.label}
+							</h3>
+							<ul
+								aria-label={group.label}
+								className={css({
+									listStyle: 'none',
+									margin: '0',
+									padding: '0',
+									display: 'flex',
+									flexWrap: 'wrap',
+									alignItems: 'center',
+									gap: '3',
+								})}
+							>
+								{group.icons.map((icon) => (
+									<li key={icon.id} title={icon.title}>
+										<img
+											src={icon.src}
+											alt=""
+											width={32}
+											height={32}
+											loading="lazy"
+											decoding="async"
+											className={css({
+												display: 'block',
+												width: '32px',
+												height: '32px',
+												borderRadius: 'sm',
+											})}
+										/>
+										<span
+											className={css({
+												position: 'absolute',
+												width: '1px',
+												height: '1px',
+												overflow: 'hidden',
+												clipPath: 'inset(50%)',
+											})}
+										>
+											{icon.title}
+										</span>
+									</li>
+								))}
+							</ul>
+						</div>
+					))}
+				</div>
 			</Panel>
 		</section>
 	);

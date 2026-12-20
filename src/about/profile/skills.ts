@@ -353,3 +353,174 @@ export function groupSkillsByContext(
 		skills: skills.filter((skill) => skill.context === context.id),
 	})).filter((bucket) => bucket.skills.length > 0);
 }
+
+/**
+ * The /about skills plane's CATEGORY ROWS (Issue #1555 round-3 audit):
+ * the same lane grouping the GitHub profile's stack band renders
+ * (`src/http/github-profile/works/stack-icons.ts#STACK_GROUPS` — the
+ * owner's approved `Design & media` / `Code & platform` split), pointed
+ * at the committed public icon assets
+ * (`public/github-profile/skills/*.svg`, dark chip face). This file
+ * does NOT import the HTTP obligation (AGENTS.md §3): the grouping is
+ * restated here as owned page content, and
+ * `skills-icon-assets.test.ts` cross-checks every id against the
+ * committed files, which is what keeps the restatement honest.
+ */
+export interface SkillIconGroup {
+	readonly label: string;
+	readonly icons: readonly { readonly id: string; readonly src: string; readonly title: string }[];
+}
+
+const ICON_ASSET_BASE = '/github-profile/skills';
+
+function icon(id: string, title: string) {
+	return { id, src: `${ICON_ASSET_BASE}/${iconSrc(id)}`, title };
+}
+
+/**
+ * The committed asset's variant name: most icons carry a `-dark` /
+ * `-light` chip pair (the DARK chip is the skillicons.dev face the 2025
+ * wall used); some ship one variant only.
+ */
+function iconSrc(id: string): string {
+	// Keep in sync with the committed files; the test verifies.
+	const singleVariant = new Set([
+		'aftereffects',
+		'c',
+		'cpp',
+		'csharp',
+		'css',
+		'dotnet',
+		'git',
+		'golang',
+		'html',
+		'illustrator',
+		'javascript',
+		'p5js',
+		'photoshop',
+		'premiere',
+		'rust',
+		'sass',
+		'sqlite',
+		'swift',
+		'typescript',
+		'xd',
+	]);
+	return singleVariant.has(id) ? `${id}.svg` : `${id}-dark.svg`;
+}
+
+const DESIGN_MEDIA_IDS = [
+	'figma',
+	'blender',
+	'photoshop',
+	'illustrator',
+	'aftereffects',
+	'premiere',
+	'xd',
+	'p5js',
+	'unity',
+	'tailwind',
+	'sass',
+] as const;
+
+const CODE_PLATFORM_IDS = [
+	'typescript',
+	'javascript',
+	'python',
+	'rust',
+	'golang',
+	'csharp',
+	'cpp',
+	'c',
+	'swift',
+	'bash',
+	'powershell',
+	'react',
+	'nextjs',
+	'nodejs',
+	'bun',
+	'dotnet',
+	'html',
+	'css',
+	'vite',
+	'vercel',
+	'supabase',
+	'pnpm',
+	'npm',
+	'gradle',
+	'androidstudio',
+	'visualstudio',
+	'vscode',
+	'github',
+	'git',
+	'gcp',
+	'cloudflare',
+	'sqlite',
+	'markdown',
+	'notion',
+	'linux',
+	'ubuntu',
+	'debian',
+] as const;
+
+const TITLES: Readonly<Record<string, string>> = {
+	figma: 'Figma',
+	blender: 'Blender',
+	photoshop: 'Photoshop',
+	illustrator: 'Illustrator',
+	aftereffects: 'After Effects',
+	premiere: 'Premiere Pro',
+	xd: 'Adobe XD',
+	p5js: 'p5.js',
+	unity: 'Unity',
+	tailwind: 'Tailwind CSS',
+	sass: 'Sass',
+	typescript: 'TypeScript',
+	javascript: 'JavaScript',
+	python: 'Python',
+	rust: 'Rust',
+	golang: 'Go',
+	csharp: 'C#',
+	cpp: 'C++',
+	c: 'C',
+	swift: 'Swift',
+	bash: 'Bash',
+	powershell: 'PowerShell',
+	react: 'React',
+	nextjs: 'Next.js',
+	nodejs: 'Node.js',
+	bun: 'Bun',
+	dotnet: '.NET',
+	html: 'HTML',
+	css: 'CSS',
+	vite: 'Vite',
+	vercel: 'Vercel',
+	supabase: 'Supabase',
+	pnpm: 'pnpm',
+	npm: 'npm',
+	gradle: 'Gradle',
+	androidstudio: 'Android Studio',
+	visualstudio: 'Visual Studio',
+	vscode: 'VS Code',
+	github: 'GitHub',
+	git: 'Git',
+	gcp: 'Google Cloud',
+	cloudflare: 'Cloudflare',
+	sqlite: 'SQLite',
+	markdown: 'Markdown',
+	notion: 'Notion',
+	linux: 'Linux',
+	ubuntu: 'Ubuntu',
+	debian: 'Debian',
+};
+
+export const SKILL_ICON_GROUPS: readonly SkillIconGroup[] = [
+	{
+		label: 'Design & media',
+		icons: DESIGN_MEDIA_IDS.map((id) => icon(id, TITLES[id] ?? id)),
+	},
+	{
+		label: 'Code & platform',
+		icons: CODE_PLATFORM_IDS.map((id) => icon(id, TITLES[id] ?? id)),
+	},
+];

@@ -3,10 +3,7 @@ import { Badge } from '../../../editorial/primitives/controls/Badge.tsx';
 import { Panel } from '../../../editorial/primitives/feedback/Panel.tsx';
 import { StateMark } from '../../../editorial/primitives/feedback/StateMark.tsx';
 import { cardTitleClassName } from '../../../editorial/primitives/type/card-title.ts';
-import {
-	focusRing,
-	rowGap3,
-} from '../../../editorial/primitives/type/shared-styles.ts';
+import { focusRing, rowGap3 } from '../../../editorial/primitives/type/shared-styles.ts';
 import type { PortfolioProject } from '../../data/schema.ts';
 import { FACET_LABEL } from '../../data/vocabulary.ts';
 import { MediaPlaceholder } from '../MediaPlaceholder.tsx';
@@ -86,6 +83,15 @@ const FACET_CATEGORY: Readonly<Record<string, 'design' | 'code' | 'writing' | 't
 const COVER_FRAME_RATIO = '16 / 9';
 
 /**
+ * The word the empty frame paints. axe `label-content-name-mismatch`
+ * (WCAG 2.5.3 Label in Name) requires the thumbnail link's accessible
+ * name to contain the visible text inside it, so the coverless label
+ * is built as `${title} — ${EMPTY_MEDIA_LABEL}` — the sighted word
+ * stays speakable by voice control.
+ */
+const EMPTY_MEDIA_LABEL = 'no media';
+
+/**
  * The whole thumbnail is the card's primary link, like Home's
  * `#works` slides: the frame is the affordance, so it carries the
  * focus ring and names itself with the project title (the bitmap is
@@ -118,6 +124,13 @@ const eyebrowStyle = css({
 
 export function ProjectCard({ project }: ProjectCardProps) {
 	const cover = project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
+	// A cover row whose object URL was never published (`url === null`,
+	// e.g. the R2 custom domain is unset) would make the figure paint
+	// its own "placeholder" frame — visible text inside this labelled
+	// link, the same axe `label-content-name-mismatch` the empty frame
+	// below avoids. A url-less cover takes the card's single honest
+	// empty frame instead.
+	const thumb = cover?.url ? cover : null;
 	const type = project.facets[0] ? FACET_LABEL[project.facets[0]] : 'Project';
 	const category = project.facets[0] ? (FACET_CATEGORY[project.facets[0]] ?? null) : null;
 	return (
@@ -140,11 +153,16 @@ export function ProjectCard({ project }: ProjectCardProps) {
 		>
 			<a
 				href={`/portfolio/${project.slug}`}
-				aria-label={project.title}
+				aria-label={thumb ? project.title : `${project.title} — ${EMPTY_MEDIA_LABEL}`}
 				className={thumbLinkClassName}
 			>
-				{cover ? (
-					<PortfolioMediaFigure media={cover} loading="lazy" frameAspectRatio={COVER_FRAME_RATIO} withCaption={false} />
+				{thumb ? (
+					<PortfolioMediaFigure
+						media={thumb}
+						loading="lazy"
+						frameAspectRatio={COVER_FRAME_RATIO}
+						withCaption={false}
+					/>
 				) : (
 					/* Issue #1136 — a project with no published cover still
 					   occupies the grid's media slot, painted as the same
@@ -155,7 +173,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
 					   recorded it as a card-shaped void. The frame keeps
 					   the grid's rhythm and states the fact (this project
 					   has no published image) instead of leaving a hole. */
-					<MediaPlaceholder ratio={COVER_FRAME_RATIO} />
+					<MediaPlaceholder ratio={COVER_FRAME_RATIO} label={EMPTY_MEDIA_LABEL} />
 				)}
 			</a>
 			<div

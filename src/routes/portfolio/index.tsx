@@ -504,7 +504,6 @@ function AllWorksSection({
 					// One操作群 as ONE row: the tabs never wrap into a
 					// lonely 3+1 (round-3 audit).
 					flexWrap: 'nowrap',
-					overflowX: 'auto',
 				})}
 			>
 				<Button
@@ -512,6 +511,7 @@ function AllWorksSection({
 					size="sm"
 					aria-pressed={active.length === 0}
 					onClick={() => onSelect(null)}
+					className={tabChip}
 				>
 					All
 				</Button>
@@ -522,6 +522,7 @@ function AllWorksSection({
 						size="sm"
 						aria-pressed={active.includes(facet)}
 						onClick={() => onSelect(facet)}
+						className={tabChip}
 					>
 						{FACET_LABEL[facet]}
 					</Button>
@@ -547,7 +548,9 @@ function AllWorksSection({
 						className={css({
 							display: 'grid',
 							gridTemplateColumns: {
-								base: 'minmax(0, 1fr)',
+								// SP 2-col compact (1-col 12-card repeat stretched
+								// the page to ~5,000px); md+ keeps the APPROVED 3-col.
+								base: 'repeat(2, minmax(0, 1fr))',
 								md: 'repeat(2, minmax(0, 1fr))',
 								lg: 'repeat(3, minmax(0, 1fr))',
 							},
@@ -600,6 +603,19 @@ function AllWorksSection({
 /* -------------------------------------------------------------------------- */
 /* Shared styles                                                              */
 /* -------------------------------------------------------------------------- */
+
+/**
+ * Compact tab chips so All / Develop / Video / Design + the count
+ * all READ at 390px in one row — flex-shrink must never clip a
+ * label to 「Devel」 (re-audit PNG).
+ */
+const tabChip = css({
+	paddingInline: '2',
+	paddingBlock: '1',
+	fontSize: 'xs',
+	flexShrink: '0',
+	whiteSpace: 'nowrap',
+});
 
 const sectionHeading = css({
 	margin: '0',

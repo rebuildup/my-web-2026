@@ -10,7 +10,7 @@
 	"availability": "public",
 	"unavailableReason": null,
 	"observedAt": "2026-11-26T02:55:32.694Z",
-	"contentDigest": "sha256:824c8df21a4a0abfb369a466ed3c616c65dc224bfb8c7736afed427e8fb9f549",
+	"contentDigest": "sha256:b5b4b0d69e6e51cd6cff1c2b8a7f57f6a60f0f0d78079834140aa8a43c357bf8",
 	"records": [
 		{
 			"pageId": "423d54e3-32c3-817f-bc73-feab36936e70",
@@ -672,7 +672,7 @@
 					"height": null,
 					"alt": "AtCoder の問題ページからサンプルを自動取得し、cargo-compete の testcases/a.yml に保存。cargo compete test で全ケース Accepted を確認。",
 					"caption": "AtCoder の問題ページからサンプルを自動取得し、cargo-compete の testcases/a.yml に保存。cargo compete test で全ケース Accepted を確認。",
-					"isCover": true,
+					"isCover": false,
 					"displayOrder": 0,
 					"rights": "unrecorded"
 				},
@@ -683,7 +683,7 @@
 					"height": null,
 					"alt": "問題ページ右下に表示される ac-test バッジの実スクリーンショット（abc460_a）。",
 					"caption": "問題ページ右下に表示される ac-test バッジの実スクリーンショット（abc460_a）。",
-					"isCover": false,
+					"isCover": true,
 					"displayOrder": 1,
 					"rights": "unrecorded"
 				}
@@ -2134,17 +2134,6 @@
 					"rights": "unrecorded"
 				},
 				{
-					"r2Key": "portfolio/kosen-fes2025-ending/kosen-fes2025-ending/media_1763992067922_j122vo5a7-vlcsnap-2025-11-24-19h38m34s975.png",
-					"contentType": "image/png",
-					"width": null,
-					"height": null,
-					"alt": "",
-					"caption": null,
-					"isCover": false,
-					"displayOrder": 22,
-					"rights": "unrecorded"
-				},
-				{
 					"r2Key": "portfolio/nulloto/NullOto/media_1763992036391_huawvw3hr-app10032_pages-to-jpg-0001.jpg",
 					"contentType": "image/jpeg",
 					"width": null,
@@ -3379,17 +3368,6 @@
 					"isCover": false,
 					"displayOrder": 5,
 					"rights": "unrecorded"
-				},
-				{
-					"r2Key": "portfolio/kakumei/kakumei/media_1786780004253_09119921df504256a0ba073f564bde68-test-upload.png",
-					"contentType": "image/png",
-					"width": null,
-					"height": null,
-					"alt": "upload-test",
-					"caption": "upload-test",
-					"isCover": false,
-					"displayOrder": 6,
-					"rights": "unrecorded"
 				}
 			],
 			"editedAt": "2026-11-05T06:58:00.000Z"
@@ -3689,7 +3667,7 @@
 					"height": null,
 					"alt": "videoframe_22232.png",
 					"caption": "videoframe_22232.png",
-					"isCover": true,
+					"isCover": false,
 					"displayOrder": 0,
 					"rights": "unrecorded"
 				},
@@ -3775,9 +3753,9 @@
 					"contentType": "image/png",
 					"width": null,
 					"height": null,
-					"alt": "",
-					"caption": null,
-					"isCover": false,
+					"alt": "videoframe_105087.png",
+					"caption": "videoframe_105087.png",
+					"isCover": true,
 					"displayOrder": 8,
 					"rights": "unrecorded"
 				}

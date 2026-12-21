@@ -291,11 +291,23 @@ function ToolChrome({ children }: { children: ReactNode }) {
  * with elements stacked under it, bare on the ground); each is now one
  * white Panel (the Home card basis — flat `bg.surface`, radius `md`,
  * Issue #1554) on the page ground, read as state mark → explanation →
- * detail → action. The composition varies with what the state has to
- * say — the 404 carries the code itself as its mark, the disabled
+ * action. The composition varies with what the state has to say — the
+ * 404 carries the code itself as its mark, the disabled
  * placeholder carries the Tool's identity, and the blocked placeholder
- * carries the violation report as a `field.code` sub-face — so the
- * three states are one family, not one template stamped three times.
+ * carries a quiet violation-report record under a hairline rule below
+ * the action — so the three states are one family, not one template
+ * stamped three times.
+ *
+ * Round-4 audit (rebuildup, 2026-12-21) on the blocked state: the
+ * violation report used to be a large strong-cyan `field.code` plate —
+ * the loudest face on the page — which let the implementation detail
+ * outprioritise the visitor's judgement. The re-submission keeps the
+ * report (the manifest contract renders each violation's `code` and
+ * `message` verbatim, `data-tool-policy-violations` /
+ * `data-violation-code` unchanged) but demotes it to a secondary,
+ * hairline-separated record under the recovery CTA; no strong colour
+ * plane remains in the state.
+ *
  * No new primitive is introduced: PageSection / Panel / Button /
  * Badge / MaterialSymbol only.
  */
@@ -345,6 +357,24 @@ const stateBodyClassName = css({
 	display: 'flex',
 	flexDirection: 'column',
 	gap: '2',
+});
+
+/**
+ * The blocked state's violation-report record (round-4 re-submission,
+ * Issue #1570): a secondary block under the recovery CTA, separated by
+ * one `border.subtle` hairline — the DS-3 frame expression — instead
+ * of a colour plane. The report is machine-facing detail; the hairline
+ * is the information boundary, so no strong-cyan plate is needed to
+ * classify it.
+ */
+const violationReportClassName = css({
+	display: 'flex',
+	flexDirection: 'column',
+	gap: '2',
+	borderTopWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.subtle',
+	paddingTop: '4',
 });
 
 /**
@@ -596,6 +626,16 @@ function ToolEmbedShell({
  * page instead of at the browser. Each violation code is rendered so
  * the fix is mechanical.
  *
+ * Composition (round-4 re-submission, Issue #1570): the protagonist is
+ * what a visitor needs — the state explanation and the recovery CTA.
+ * The violation report is the state's record, not its face: it sits
+ * below the action, under a `border.subtle` hairline, in muted ink.
+ * The report is still rendered verbatim (each entry's `code` and
+ * `message`, `data-tool-policy-violations` / `data-violation-code`
+ * kept) because the fix is mechanical only if the report is exact —
+ * the earlier strong-cyan `field.code` plate was removed, not the
+ * contract it carried.
+ *
  * It carries the site chrome (`ToolChrome`, owner decision
  * 2026-11-01, kept by the owner decision of 2026-11-05 — Issue
  * #911): a blocked Tool shows no Tool, so #911's chrome removal does
@@ -643,10 +683,12 @@ function BlockedPlaceholder({
 								</h2>
 							</div>
 						</header>
-						{/* The explanation stays a two-step read: what happened
+						{/* The protagonist read is two steps: what happened
 						    (Japanese, body voice) then the exact contract scope
-						    (English, note voice). Both sentences are the page's
-						    published record — they are kept verbatim. */}
+						    (English, note voice). The Japanese sentence is the
+						    state's published explanation and stays verbatim; the
+						    English note no longer announces the report's position —
+						    the report carries its own label below. */}
 						<div className={stateBodyClassName}>
 							<p lang="ja" className={css(bodySansMd)}>
 								この Tool はホストの埋め込みポリシー（referrerPolicy / origin
@@ -654,18 +696,27 @@ function BlockedPlaceholder({
 							</p>
 							<p lang="en" className={css(noteSansSm)}>
 								This Tool is not embedded: its registry entry violates the host embed policy or the
-								third-party contact contract, so the host renders no iframe. The violations are
-								listed below.
+								third-party contact contract, so the host renders no iframe.
 							</p>
 						</div>
-						{/* The violation report is the state's DETAIL, so it gets
-						    its own face inside the card: a `field.code` panel —
-						    the same code-field step the Home surfaces use — keeps
-						    the machine-facing codes readable as a block, separate
-						    from the prose above. The codes and messages are
-						    rendered verbatim (the fix is mechanical only if the
-						    report is exact). */}
-						<Panel variant="field.code" padding="4" radius="sm">
+						{/* The recovery CTA is the page's one next action, placed
+						    directly after the explanation — the visitor's read
+						    ends in the way out, not in operator detail. */}
+						<div>
+							<BackToToolsAction />
+						</div>
+						{/* The violation report is the state's RECORD, not its
+						    face (round-4 audit: the strong-cyan `field.code` plate
+						    outprioritised the visitor's judgement). It sits below
+						    the action, under one `border.subtle` hairline — the
+						    DS-3 frame expression — in muted ink. The manifest's
+						    report contract is preserved verbatim: every entry's
+						    `code` and `message`, `data-tool-policy-violations` and
+						    per-entry `data-violation-code` unchanged. */}
+						<div className={violationReportClassName}>
+							<p lang="en" className={css(eyebrowMonoXs, { color: 'text.muted' })}>
+								Violation report
+							</p>
 							<ul
 								data-tool-policy-violations
 								className={css({
@@ -674,9 +725,7 @@ function BlockedPlaceholder({
 									listStyleType: 'none',
 									display: 'flex',
 									flexDirection: 'column',
-									gap: '3',
-									fontFamily: 'mono',
-									fontSize: 'sm',
+									gap: '2',
 								})}
 							>
 								{allViolations.map((v) => (
@@ -689,14 +738,19 @@ function BlockedPlaceholder({
 											gap: '1',
 										})}
 									>
-										<code>{v.code}</code>
-										<span>{v.message}</span>
+										<code
+											className={css({
+												fontFamily: 'mono',
+												fontSize: 'sm',
+												color: 'text.default',
+											})}
+										>
+											{v.code}
+										</code>
+										<span className={css(noteSansSm, { color: 'text.muted' })}>{v.message}</span>
 									</li>
 								))}
 							</ul>
-						</Panel>
-						<div>
-							<BackToToolsAction />
 						</div>
 					</div>
 				</Panel>

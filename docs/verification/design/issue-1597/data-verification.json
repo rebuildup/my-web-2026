@@ -1,0 +1,42 @@
+[
+ {
+  "name": "ac-test cover = own badge screenshot",
+  "ok": true,
+  "detail": "portfolio/notion/ca20751a8a539950cb234adab00960c2e0bc056f5d46e6287e72e2e7a40ff22b.png"
+ },
+ {
+  "name": "homura cover = own MV frame_105087",
+  "ok": true,
+  "detail": "portfolio/homura/homura/media_1763979419960_eivupgusy-videoframe_105087.png"
+ },
+ {
+  "name": "nulloto has no media byte-identical to kosen-fes2025-ending cover",
+  "ok": true,
+  "detail": "kakumei removed; nulloto media count = 24"
+ },
+ {
+  "name": "kakumei has no \"upload-test\" non-image entry",
+  "ok": true,
+  "detail": "kakumei media count = 6"
+ },
+ {
+  "name": "exactly 0..1 cover per published record",
+  "ok": true,
+  "detail": "all 74 records ok"
+ },
+ {
+  "name": "all media keys of changed records resolve via /media (visibility gate)",
+  "ok": true,
+  "detail": "200 ac-test 68e61e9cf17c3fcb8ff07619dd26f9 | 200 ac-test ca20751a8a539950cb234adab00960 | 200 homura media_1763979365296_rd5fl2mhf- | 200 homura media_1763979376403_e7u5lpj31- | 200 homura media_1763979388793_eissqptn5- | 200 homura media_1763979412499_vzw6y53ux- | 200 homura media_1763979430216_fvlvq51w6- | 200 homura media_1763979449648_2u2rt7vpc- | 200 homura media_1763979456756_wxbl4ot2b- | 200 homura media_1763979398461_fxx4el0uv- | 200 homura media_1763979419960_eivupgusy- | 200 nulloto media_1763992036391_huawvw3hr- | 200 nulloto media_1763997225833_vnkbgc529- | 200 nulloto media_1763997453701_pcoqln5y6- | 200 nulloto media_1763997463153_512x6ast7- | 200 nulloto media_1763997365407_ecwsu9kzc- | 200 nulloto media_1763997373367_rwy0yjnw7- | 200 nulloto media_1763997380310_55qd6yvr3- | 200 nulloto media_1763997386478_scsl5ogug- | 200 nulloto media_1763997392456_zmqi0vz61- | 200 nulloto media_1763992036391_huawvw3hr- | 200 nulloto media_1763997260469_je0gq1lt2- | 200 nulloto media_1763997268590_2yjjazm7b- | 200 nulloto media_1763997274804_yim0y56r2- | 200 nulloto media_1763997284564_obwtelca1- | 200 nulloto media_1763997290650_5mdmbl1mw- | 200 nulloto media_1763997297360_ev9r752pl- | 200 nulloto media_1763997327508_9jz5srog2- | 200 nulloto media_1763997333760_wby82hlzj- | 200 nulloto media_1763997339688_qcn0vju6c- | 200 nulloto media_1763997346734_jtnax87h5- | 200 nulloto media_1763997355190_n1vcrfh42- | 200 nulloto media_1763997494054_munqjnmhp- | 200 nulloto media_1763992036391_huawvw3hr- | 200 nulloto media_1763992036391_huawvw3hr- | 200 kakumei media_1763977937881_onb6tcnh5- | 200 kakumei media_1763977947554_dq0naunso- | 200 kakumei media_1763977955512_4c2doso1c- | 200 kakumei media_1763977963720_zb8qbbung- | 200 kakumei media_1763977971524_4hjx54qvf- | 200 kakumei media_1763977985018_nivrkc5uz-"
+ },
+ {
+  "name": "diff touches only src/portfolio/notion/snapshot.json (canonical data file)",
+  "ok": true,
+  "detail": "src/portfolio/notion/snapshot.json"
+ },
+ {
+  "name": "contentDigest recomputed = stored",
+  "ok": true,
+  "detail": "sha256:b5b4b0d69e6e51cd6cff1c2b8a7f57f6a60f0f0d78079834140aa8a43c357bf8"
+ }
+]

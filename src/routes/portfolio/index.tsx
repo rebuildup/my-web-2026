@@ -7,7 +7,6 @@ import { breadcrumbsChrome } from '../../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/menu/Breadcrumbs.tsx';
 import { Button } from '../../editorial/primitives/controls/Button.tsx';
 import { ControlLink } from '../../editorial/primitives/controls/ControlLink.tsx';
-import { Panel } from '../../editorial/primitives/feedback/Panel.tsx';
 import { Container } from '../../editorial/primitives/layout/Container.tsx';
 import { cardTitleClassName } from '../../editorial/primitives/type/card-title.ts';
 import { bodySansMd, focusRing, sizeTitle } from '../../editorial/primitives/type/shared-styles.ts';
@@ -33,21 +32,42 @@ export const PORTFOLIO_REACTIONS_TARGET = 'portfolio-list';
 /**
  * `/portfolio` — list route (Issue #77, Issue #199).
  *
- * Issue #1556 (owner review round 2 — zero-base rebuild). The page is
- * the home route's tone applied to the catalogue: the off-white
- * canvas, the 800px reading measure, headings on top and full width,
- * and THUMBNAIL-led cards. The predecessor's composition — a
- * `Selected works` frame of its own, the exhibition views, and the
- * ~100-project vertical wall the default 100-row page rendered in
- * one 17,000px column — is gone. The loader reads the catalogue ONCE
- * (capped at the loader's own 500-row ceiling); everything after that
- * — the category filter, the counts, the per-facet pickups, the
- * full-list windowing — is client state, so the page never renders
- * more rows than the visitor asked for.
+ * Issue #1556 round 4 — the page is composed as TWO movements, not a
+ * stack of section boxes:
+ *
+ *   1. **Entrance** — title, intro and the Featured 主役 are ONE unit.
+ *      The h1 + the one-line intro sit in a narrow rail; the featured
+ *      cover hangs beside them at exhibition scale (8 of 12 tracks);
+ *      the two auxiliary picks tuck UNDER the intro in the same rail.
+ *      There is no standalone section-heading band and no aimless
+ *      whitespace between "heading" and "image": the eyebrow is
+ *      attached to the media block itself. Featured is NOT a scaled-up
+ *      list row — its slot order is pinned-first-then-latest, i.e. the
+ *      published canon's representatives, and only works that actually
+ *      paint a published cover may take a slot (an honest degrade when
+ *      none do).
+ *   2. **Exploration** — category counts, the selection operation, the
+ *      work list and pagination are one region on the canvas. The
+ *      round-3 overview's floating white ratio bar is GONE: each
+ *      category chip carries its own proportional hue bar on a shared
+ *      baseline, so the diagram and the filter are the same object and
+ *      the same colour plane. Pressing a chip re-windows the grid
+ *      below (page replacement, never a wall) and the trailing count
+ *      reports the displayed target.
+ *
+ * Colour-plane policy (round 4, Issue #1551): the canvas is continuous
+ * from the hero to the footer. Planes appear only where they carry a
+ * boundary — the media frames, the chip surfaces, the pagination
+ * buttons — never as a decorative band after a heading.
+ *
+ * Rhythm: three spacing tiers — inside a group (`gap: 2–3`), between
+ * blocks of one movement (`gap: 5`), between the movements
+ * (`rowGap: 12/16`). Shared baselines: the rail's left edge, the
+ * grid's columns and the pagination row all hang off the same measure.
  *
  * URL search-param contract:
- *   `?facets=develop,design`  any-of filter (closed enum). The chips
- *                             below the hero drive it, so a category
+ *   `?facets=develop,design`  any-of filter (closed enum). The
+ *                             category chips drive it, so a category
  *                             selection is deep-linkable.
  *
  * Chrome convention (Issue #199). The `<PublicNav />`,
@@ -68,7 +88,7 @@ export const Route = createFileRoute('/portfolio/')({
 	loader: async () => {
 		// One catalogue read. `limit: 500` is the loader's own hard cap:
 		// the index page needs the WHOLE published catalogue to compute
-		// the overview counts and the per-facet pickups honestly — a
+		// the overview counts and the featured picks honestly — a
 		// 100-row default would silently misstate them.
 		const [all, reactions, privacyNotice] = await Promise.all([
 			listPortfolioProjects({ data: { limit: 500 } }),
@@ -120,7 +140,7 @@ function PortfolioRoute() {
 	const projects = all.projects;
 
 	const counts = useMemo(() => countByFacet(projects), [projects]);
-	const latest = useMemo(() => latestProjects(projects, 3), [projects]);
+	const featured = useMemo(() => featuredWorks(projects, 3), [projects]);
 	const filtered = useMemo(
 		() =>
 			activeFacets.length === 0
@@ -154,20 +174,24 @@ function PortfolioRoute() {
 					gridTemplateColumns: '1fr minmax(0, min({sizes.measure}, 100% - var(--gutter) * 2)) 1fr',
 					'--gutter': { base: '{spacing.4}', md: '{spacing.6}', lg: '{spacing.8}' },
 					'& > *': { gridColumn: '2', minWidth: '0' },
-					rowGap: { base: '6', md: '8' },
-					paddingBlockEnd: { base: '6', md: '10' },
+					// Movement gap — the one LARGE tier. Everything inside a
+					// movement keeps its own smaller tiers (entrance: 3–5,
+					// exploration: 3–4), so the page reads intro → exhibition
+					// → catalogue without separators or floating bands.
+					rowGap: { base: '10', md: '14' },
+					paddingBlockStart: { base: '4', md: '6' },
+					paddingBlockEnd: { base: '8', md: '12' },
 					color: 'text.default',
 				})}
 			>
-				<Hero total={projects.length} />
-				<FeaturedBento latest={latest} />
-				<OverviewBand
+				<Entrance projects={projects} total={projects.length} featured={featured} />
+				<Explorer
+					items={filtered}
 					counts={counts}
 					total={projects.length}
 					active={activeFacets}
 					onSelect={selectFacet}
 				/>
-				<AllWorksSection items={filtered} active={activeFacets} onSelect={selectFacet} />
 				<Container variant="default">
 					<ReactionsWidget data={reactions} />
 				</Container>
@@ -178,33 +202,13 @@ function PortfolioRoute() {
 }
 
 /* -------------------------------------------------------------------------- */
-/* 1. Hero                                                                    */
+/* 1. Entrance — title + intro + featured 主役 as ONE unit                     */
 /* -------------------------------------------------------------------------- */
 
-function Hero({ total }: { total: number }) {
-	return (
-		<header
-			className={css({
-				display: 'grid',
-				rowGap: '2',
-				paddingBlock: { base: '6', md: '10' },
-				fontFamily: 'sans',
-			})}
-		>
-			<h1 className={css(sizeTitle, { margin: '0', fontWeight: '700', lineHeight: '1.3' })}>
-				Portfolio
-			</h1>
-			<p lang="ja" className={css(bodySansMd, { margin: '0' })}>
-				これまでに制作した作品・プロジェクトの一覧です（公開 {total} 件）。
-			</p>
-		</header>
-	);
-}
-
-/* -------------------------------------------------------------------------- */
-/* 2. Overview + category entry                                               */
-/* -------------------------------------------------------------------------- */
-
+/**
+ * The catalogue's shape for the header line: per-facet counts, shared
+ * with the exploration chips.
+ */
 function countByFacet(projects: readonly PortfolioProject[]) {
 	const counts = new Map<PortfolioFacet, number>();
 	for (const project of projects) {
@@ -215,105 +219,203 @@ function countByFacet(projects: readonly PortfolioProject[]) {
 	return counts;
 }
 
-/**
- * The newest `n` projects in the loader's canonical order basis
- * (`updated_at DESC` among equal `pinned` / `display_order`). The
- * index pickups re-sort by recency deliberately: the list order is
- * the curation order, the featured bento answers "what is new".
- */
-function latestProjects(
-	projects: readonly PortfolioProject[],
-	n: number,
-): readonly PortfolioProject[] {
-	return [...projects].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, n);
+function coverUrlOf(project: PortfolioProject): string | null {
+	return (project.media.find((m) => m.isCover) ?? project.media[0])?.url ?? null;
 }
 
 /**
- * Featured bento (round 3): the page's 主役ビジュアル. The top 3 by
- * recency — one LARGE 16:9 cover the width of the measure, two small
- * cards beside each other beneath it — so the page opens on a face,
- * not on a heading followed by rows. When fewer than three projects
- * exist the bento degrades to a plain grid of whatever is published.
+ * Featured selection (round 4 — the slot's meaning, 照合済み): the
+ * page's 主役 is a REPRESENTATIVE of the published canon, not merely
+ * "a big card above the list". The order is pinned-first-then-latest —
+ * `pinned` is the owner's own curation act, recency breaks ties — and
+ * every slot must be fillable by a work that actually paints a
+ * published cover: the bento is the page's face, so a slot the data
+ * cannot fill is dropped rather than parked as an empty frame. A
+ * catalogue where nothing resolves a cover degrades to the honest
+ * placeholder (never a fabricated or borrowed bitmap).
  */
-function FeaturedBento({ latest }: { latest: readonly PortfolioProject[] }) {
-	if (latest.length === 0) {
-		return (
-			<p lang="ja" className={sectionNote}>
-				公開作品はまだありません。
-			</p>
-		);
-	}
-	// The LARGE slot must be filled by a project that can actually paint
-	// a cover (the bento is the page's 主役ビジュアル): walk the recency
-	// order until one carries a published cover URL, and let the small
-	// slots take the rest in the same order. A catalogue where nothing
-	// resolves a cover degrades to placeholders everywhere — honest,
-	// never a fabricated thumbnail.
-	const bearing = (p: PortfolioProject) =>
-		(p.media.find((m) => m.isCover) ?? p.media[0])?.url != null;
-	const covered = latest.filter(bearing);
-	const firstIdx = covered.findIndex((p) => (p.media.find((m) => m.isCover) ?? p.media[0])?.url);
-	const first = covered[firstIdx === -1 ? 0 : firstIdx] ?? latest[0];
-	// The small slots obey the same rule as the large one (round-3 audit):
-	// no empty-frame auxiliary — only cover-bearing works fill the bento.
-	const rest = covered.filter((p) => p.id !== first.id).slice(0, 2);
+function featuredWorks(
+	projects: readonly PortfolioProject[],
+	n: number,
+): readonly PortfolioProject[] {
+	const ordered = [...projects].sort(
+		(a, b) => Number(b.pinned) - Number(a.pinned) || b.updatedAt - a.updatedAt,
+	);
+	const bearing = ordered.filter((p) => coverUrlOf(p) != null);
+	if (bearing.length === 0) return ordered.slice(0, n);
+	const lead = bearing[0];
+	return [lead, ...bearing.filter((p) => p.id !== lead.id).slice(0, n - 1)];
+}
+
+/**
+ * The entrance. DOM order (SP): intro → featured media → auxiliary
+ * picks. On `lg` the SAME three blocks place as a composed unit —
+ * intro top-left, the auxiliaries under it in the rail, the featured
+ * cover hanging right at full height. One grid, one entrance; no
+ * separate heading band, no whitespace consumed for nothing.
+ */
+function Entrance({
+	projects,
+	total,
+	featured,
+}: {
+	projects: readonly PortfolioProject[];
+	total: number;
+	featured: readonly PortfolioProject[];
+}) {
+	const [lead, ...aux] = featured;
 	return (
 		<section
-			aria-labelledby="portfolio-featured-heading"
-			className={css({ display: 'grid', gap: '3' })}
+			aria-labelledby="portfolio-heading"
+			className={css({
+				display: 'grid',
+				gridTemplateColumns: { base: 'minmax(0, 1fr)', lg: 'repeat(12, minmax(0, 1fr))' },
+				gridTemplateAreas: {
+					base: '"intro" "media" "aux"',
+					lg: '"intro intro intro intro media media media media media media media media" "aux aux aux aux media media media media media media media media"',
+				},
+				columnGap: { base: '3', lg: '6' },
+				rowGap: { base: '4', lg: '5' },
+			})}
 		>
-			<h2 id="portfolio-featured-heading" className={sectionHeading}>
-				最新の作品 / Featured
-			</h2>
 			<div
 				className={css({
+					gridArea: 'intro',
 					display: 'grid',
-					// SP keeps the hierarchy too: the large cover takes the full
-					// width, the two auxiliaries sit BESIDE each other — not three
-					// equal stacked rows (round-3 audit).
-					gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-					gap: '3',
+					gap: '2',
+					alignContent: 'start',
+					fontFamily: 'sans',
 				})}
 			>
-				<ControlLink
-					href={`/portfolio/${first.slug}`}
-					className={css({
-						display: 'grid',
-						gap: '2',
-						minWidth: '0',
-						alignContent: 'start',
-						gridColumn: '1 / 3',
-					})}
-				>
-					<span className={featuredFrame}>
-						<FeaturedMedia project={first} />
-					</span>
-					<span
-						className={css({ display: 'flex', alignItems: 'center', gap: '2', flexWrap: 'wrap' })}
-					>
-						<span lang="ja" className={cardTitleClassName}>
-							{first.title}
-						</span>
-						{first.facets[0] ? (
+				{/* The h1 is pinned to the exact Latin surface title by
+				    `browser/compat/contract.ts` — keep it literal. */}
+				<h1 className={css(sizeTitle, { margin: '0', fontWeight: '700', lineHeight: '1.3' })}>
+					Portfolio
+				</h1>
+				<p lang="ja" className={css(bodySansMd, { margin: '0', color: 'text.muted' })}>
+					これまでに制作した作品・プロジェクトの一覧です。公開 {total} 件。
+				</p>
+			</div>
+
+			{/* The 主役 media block: eyebrow ATTACHED (gap 1.5), then the
+			    full-measure 16:9 cover, then its caption row — one unit. */}
+			<div
+				className={css({
+					gridArea: 'media',
+					display: 'grid',
+					gap: '1.5',
+					minWidth: '0',
+					alignContent: 'start',
+				})}
+			>
+				{lead ? (
+					<>
+						<p lang="ja" className={css({ ...eyebrowMono, margin: '0' })}>
+							Featured — 代表・最新
+						</p>
+						<ControlLink
+							href={`/portfolio/${lead.slug}`}
+							className={css({ display: 'grid', gap: '2', minWidth: '0' })}
+						>
+							<span className={featuredFrame}>
+								<FeaturedMedia project={lead} />
+							</span>
 							<span
 								className={css({
-									fontFamily: 'mono',
-									fontSize: 'xs',
-									letterSpacing: '0.06em',
-									textTransform: 'uppercase',
-									color: 'text.muted',
+									display: 'flex',
+									alignItems: 'baseline',
+									gap: '3',
+									flexWrap: 'wrap',
 								})}
 							>
-								{FACET_LABEL[first.facets[0]]}
+								<span lang="ja" className={cx(cardTitleClassName, css({ fontSize: 'md' }))}>
+									{lead.title}
+								</span>
+								<span className={css({ ...eyebrowMono })}>
+									{lead.facets[0] ? FACET_LABEL[lead.facets[0]] : null}
+									{lead.pinned ? ' · Pinned' : null}
+								</span>
 							</span>
-						) : null}
-					</span>
-				</ControlLink>
-				{rest.map((project) => (
-					<ProjectCard key={project.id} project={project} />
-				))}
+						</ControlLink>
+					</>
+				) : (
+					<p lang="ja" className={css(bodySansMd, { margin: '0' })}>
+						公開作品はまだありません。
+					</p>
+				)}
 			</div>
+
+			{/* Auxiliary picks — the rail's second block on PC, a compact
+			    2-up row on SP. Only cover-bearing works fill them, so the
+			    entrance never opens on an empty frame. */}
+			{aux.length > 0 ? (
+				<div
+					className={css({
+						gridArea: 'aux',
+						display: 'grid',
+						gridTemplateColumns: { base: 'repeat(2, minmax(0, 1fr))', lg: 'minmax(0, 1fr)' },
+						gap: '3',
+						alignContent: 'start',
+					})}
+				>
+					{aux.map((project) => (
+						<AuxPick key={project.id} project={project} />
+					))}
+				</div>
+			) : null}
 		</section>
+	);
+}
+
+/**
+ * Auxiliary featured pick: a compact media-led row — thumbnail left,
+ * category·year eyebrow and title right. The deliberate SCALE STEP
+ * down from the 主役 (16:9 full measure → 88px plate) is what makes
+ * the entrance read as 主役 + 補助 instead of three equal cards.
+ */
+function AuxPick({ project }: { project: PortfolioProject }) {
+	const media = project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
+	const year = workYear(project);
+	return (
+		<ControlLink
+			href={`/portfolio/${project.slug}`}
+			className={css({
+				display: 'grid',
+				gridTemplateColumns: { base: 'minmax(0, 1fr)', lg: '88px minmax(0, 1fr)' },
+				gap: '2.5',
+				alignItems: 'start',
+				minWidth: '0',
+			})}
+		>
+			<span className={auxFrame}>
+				{media?.url ? (
+					<PortfolioMediaFigure
+						media={media}
+						loading="lazy"
+						frameAspectRatio="16 / 9"
+						withCaption={false}
+					/>
+				) : (
+					<MediaPlaceholder ratio="16 / 9" label="no media" />
+				)}
+			</span>
+			<span
+				className={css({
+					display: 'grid',
+					gap: '1',
+					minWidth: '0',
+					alignContent: 'start',
+				})}
+			>
+				<span className={css({ ...eyebrowMono })}>
+					{project.facets[0] ? FACET_LABEL[project.facets[0]] : null}
+					{year ? ` · ${year}` : null}
+				</span>
+				<span lang="ja" className={cx(cardTitleClassName, css({ fontSize: 'sm' }))}>
+					{project.title}
+				</span>
+			</span>
+		</ControlLink>
 	);
 }
 
@@ -326,11 +428,6 @@ function FeaturedBento({ latest }: { latest: readonly PortfolioProject[] }) {
  */
 function FeaturedMedia({ project }: { project: PortfolioProject }) {
 	const cover = project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
-	// Only a cover with a published URL may take the 主役 slot: a media
-	// row whose `url` is null paints the placeholder frame instead of a
-	// loaded bitmap, and the page's one large slot must not open on
-	// "no media" — the fallback is the honest placeholder, but the
-	// slot choice prefers a project that can actually fill it.
 	return cover?.url ? (
 		<PortfolioMediaFigure
 			media={cover}
@@ -343,136 +440,156 @@ function FeaturedMedia({ project }: { project: PortfolioProject }) {
 	);
 }
 
-/**
- * Overview 図式帯 (round 3): a single white Panel carrying the catalogue's
- * shape — one count card per facet with a proportional bar. The bar
- * length is the facet's share of its largest sibling, so the band reads
- * as a diagram, not as a table. Each card is a BUTTON: pressing it
- * applies the facet filter to the one list below (the カテゴリ別導線),
- * and `aria-pressed` reports the active filter — the same contract the
- * list's own chips carry, so the band and the list can never disagree.
- *
- * Accessibility: the ratio is decorative; the count is visible text and
- * the bar sits beside the label, so the diagram never carries the
- * category by colour alone (WCAG 2.2 SC 1.4.1).
- */
-const OVERVIEW_FACETS = ['develop', 'video', 'design'] as const;
+/** `2025` — the publisher stores a calendar year as UTC January 1. */
+function workYear(project: PortfolioProject): string | null {
+	const startYear = new Date(project.periodStart).getUTCFullYear();
+	return project.periodLabel?.trim() || (Number.isFinite(startYear) ? String(startYear) : null);
+}
 
-/** facet → the category hue the Home surface paints its icons with. */
+/* -------------------------------------------------------------------------- */
+/* 2. Exploration — counts, selection, list, pagination as ONE region         */
+/* -------------------------------------------------------------------------- */
+
+const EXPLORER_FACETS = ['develop', 'video', 'design'] as const;
+
 /**
- * One STATIC css class per facet — the color token is a literal inside the
- * class call, so Panda's static extraction always generates it (the round-3
- * audit found the runtime-indexed token produced no color: every bar painted
- * the same grey lane).
+ * One STATIC css class per facet — the color token is a literal inside
+ * the class call, so Panda's static extraction always generates it
+ * (the round-3 audit found the runtime-indexed token produced no
+ * color: every bar painted the same grey lane). The `category` step is
+ * the approved step for a classification hue on the ground (3:1).
  */
-const OVERVIEW_BAR_CLASS = {
+const FACET_BAR_CLASS = {
 	develop: css({ backgroundColor: 'accent.category.code' }),
 	video: css({ backgroundColor: 'accent.category.tool' }),
 	design: css({ backgroundColor: 'accent.category.design' }),
 } as const;
 
-function OverviewBand({
+/** Active chip lane fill — the surface hue on the ink face. */
+const CHIP_BAR_SURFACE = css({ backgroundColor: 'bg.surface' });
+
+/** The All chip's lane — the neutral ink step (a total, not a category). */
+const CHIP_BAR_NEUTRAL = css({ backgroundColor: 'border.strong' });
+
+/**
+ * The category chip: the operation AND the diagram in one element. The
+ * label + count are the readable facts; the lane under them carries
+ * the facet's share of the largest value at the facet's hue, so the
+ * row of chips reads as one proportional diagram with a shared
+ * baseline — the round-3 overview's separate white ratio panel is gone
+ * because there is no second plane to float. Selection state follows
+ * the design system's operation face (ink fill + inverse text, the
+ * `Button` primary posture); an active chip paints its lane in the
+ * surface hue so the length comparison never disappears.
+ *
+ * Accessibility: the proportion is decorative (`aria-hidden`); the
+ * count is visible text beside the label, and `aria-pressed` carries
+ * the filter state — the diagram never carries the category by colour
+ * alone (WCAG 2.2 SC 1.4.1).
+ */
+function CategoryChip({
+	label,
+	count,
+	share,
+	active,
+	onSelect,
+	barClass,
+}: {
+	label: string;
+	count: number;
+	share: number;
+	active: boolean;
+	onSelect: () => void;
+	barClass: string | null;
+}) {
+	return (
+		<button
+			type="button"
+			aria-pressed={active}
+			onClick={onSelect}
+			className={css({
+				display: 'grid',
+				gap: '1.5',
+				justifyItems: 'start',
+				textAlign: 'start',
+				paddingInline: '3',
+				paddingBlock: '2',
+				borderWidth: '1px',
+				borderStyle: 'solid',
+				borderColor: active ? 'transparent' : 'border.subtle',
+				borderRadius: 'md',
+				backgroundColor: active ? 'bg.accent' : 'bg.surface',
+				color: active ? 'text.inverse' : 'text.default',
+				cursor: 'pointer',
+				fontFamily: 'sans',
+				fontWeight: active ? '700' : '500',
+				flexShrink: '0',
+				whiteSpace: 'nowrap',
+				fontSize: 'xs',
+				_focusVisible: focusRing,
+			})}
+		>
+			<span className={css({ display: 'flex', alignItems: 'baseline', gap: '1.5' })}>
+				{label}
+				<span
+					className={css({
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						color: active ? 'text.inverse' : 'text.muted',
+					})}
+				>
+					{count}
+				</span>
+			</span>
+			<span
+				aria-hidden="true"
+				className={css({
+					display: 'block',
+					width: '100%',
+					height: '0.5',
+					borderRadius: 'full',
+					backgroundColor: 'bg.subtle',
+					overflow: 'hidden',
+				})}
+			>
+				{/* The fill keeps the facet hue on an inactive chip; an
+				    active chip is the ink face and paints its lane in the
+				    surface hue (the label already names the category). */}
+				<span
+					className={cx(
+						css({
+							display: 'block',
+							height: '100%',
+							borderRadius: 'full',
+						}),
+						active ? CHIP_BAR_SURFACE : (barClass ?? CHIP_BAR_NEUTRAL),
+					)}
+					style={{ width: `${Math.round(share * 100)}%` }}
+				/>
+			</span>
+		</button>
+	);
+}
+
+/**
+ * The exploration region. One section holds: the category operation row
+ * (each chip = label + count + proportional hue bar, on the canvas —
+ * no floating overview plane), the displayed-target count, the work
+ * grid (PC 3-col / SP 2-col — the approved densities) and the page
+ * replacement control. Everything a visitor needs to go from "what is
+ * here" to "the work I was looking for" happens inside this one
+ * movement, on one colour plane.
+ */
+function Explorer({
+	items,
 	counts,
 	total,
 	active,
 	onSelect,
 }: {
+	items: readonly PortfolioProject[];
 	counts: ReadonlyMap<PortfolioFacet, number>;
 	total: number;
-	active: readonly PortfolioFacet[];
-	onSelect: (facet: PortfolioFacet | null) => void;
-}) {
-	const max = Math.max(1, ...OVERVIEW_FACETS.map((f) => counts.get(f) ?? 0));
-	return (
-		<Panel variant="surface" padding="4" radius="lg">
-			<div
-				className={css({
-					display: 'grid',
-					gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-					gap: '4',
-				})}
-			>
-				{OVERVIEW_FACETS.map((facet) => {
-					const count = counts.get(facet) ?? 0;
-					const isActive = active.includes(facet);
-					return (
-						<button
-							key={facet}
-							type="button"
-							aria-pressed={isActive}
-							onClick={() => onSelect(isActive ? null : facet)}
-							className={css({
-								display: 'grid',
-								gap: '2',
-								justifyItems: 'start',
-								textAlign: 'start',
-								padding: '0',
-								borderWidth: '0',
-								backgroundColor: 'transparent',
-								cursor: 'pointer',
-								fontFamily: 'sans',
-								color: 'text.default',
-								_focusVisible: focusRing,
-							})}
-						>
-							<span className={css({ fontSize: '2xl', fontWeight: '700', lineHeight: '1' })}>
-								{count}
-							</span>
-							<span
-								className={css({
-									fontFamily: 'mono',
-									fontSize: 'xs',
-									letterSpacing: '0.06em',
-									textTransform: 'uppercase',
-									color: 'text.muted',
-								})}
-							>
-								{FACET_LABEL[facet]}
-							</span>
-							<span
-								aria-hidden="true"
-								className={css({
-									display: 'block',
-									width: '100%',
-									height: '2',
-									borderRadius: 'full',
-									backgroundColor: 'bg.subtle',
-									overflow: 'hidden',
-								})}
-							>
-								<span
-									className={cx(
-										OVERVIEW_BAR_CLASS[facet],
-										css({ display: 'block', height: '100%', borderRadius: 'full' }),
-									)}
-									style={{ width: `${Math.round((count / max) * 100)}%` }}
-								/>
-							</span>
-						</button>
-					);
-				})}
-			</div>
-			<p
-				lang="ja"
-				className={css({ margin: '0', fontFamily: 'sans', fontSize: 'sm', color: 'text.muted' })}
-			>
-				公開 {total}{' '}
-				件（分野別の件数は複数分野を持つ作品で重複計上）。カードを選ぶと一覧をそのカテゴリで絞り込みます。
-			</p>
-		</Panel>
-	);
-}
-
-/* -------------------------------------------------------------------------- */
-/* 4. Full list — category filter + windowing, never a scroll wall            */
-/* -------------------------------------------------------------------------- */
-
-function AllWorksSection({
-	items,
-	active,
-	onSelect,
-}: {
-	items: readonly PortfolioProject[];
 	active: readonly PortfolioFacet[];
 	onSelect: (facet: PortfolioFacet | null) => void;
 }) {
@@ -483,13 +600,25 @@ function AllWorksSection({
 	const [pageRaw, setPage] = useState(0);
 	const page = Math.min(pageRaw, pageCount - 1);
 	const pageItems = items.slice(page * WINDOW_SIZE, (page + 1) * WINDOW_SIZE);
+
+	// The diagram's common scale: the largest value on the row (All's
+	// total included) sets 100%, so the four lanes compare directly.
+	const max = Math.max(1, total, ...EXPLORER_FACETS.map((f) => counts.get(f) ?? 0));
+
 	return (
-		<section aria-labelledby="portfolio-all-heading" className={css({ display: 'grid', gap: '3' })}>
-			<h2 id="portfolio-all-heading" className={sectionHeading}>
-				すべての作品 / All works
+		<section
+			aria-labelledby="portfolio-explore-heading"
+			className={css({ display: 'grid', gap: '4' })}
+		>
+			{/* sr-only: the chip row itself (labelled, count-bearing) is the
+			    region's visible head — a visible heading band would re-create
+			    the detached stack the round-4 review rejected. */}
+			<h2 id="portfolio-explore-heading" className={css({ srOnly: true })}>
+				作品を探す
 			</h2>
+
 			{/* The tab row renders ALWAYS — a category with zero works still
-			    shows its tab and the visitor can always come back (round-3
+			    shows its chip and the visitor can always come back (round-3
 			    audit: tabs must never disappear with the empty state). */}
 			{/* biome-ignore lint/a11y/useSemanticElements: a row of
 			    view filters is not a form control grouping; the
@@ -499,48 +628,53 @@ function AllWorksSection({
 				aria-label="カテゴリで絞り込み"
 				className={css({
 					display: 'flex',
-					alignItems: 'center',
+					alignItems: 'stretch',
 					gap: '2',
-					// One操作群 as ONE row: the tabs never wrap into a
+					// One操作群 as ONE row: the chips never wrap into a
 					// lonely 3+1 (round-3 audit).
 					flexWrap: 'nowrap',
 				})}
 			>
-				<Button
-					variant={active.length === 0 ? 'primary' : 'ghost'}
-					size="sm"
-					aria-pressed={active.length === 0}
-					onClick={() => onSelect(null)}
-					className={tabChip}
-				>
-					All
-				</Button>
-				{(['develop', 'video', 'design'] as const).map((facet) => (
-					<Button
+				<CategoryChip
+					label="All"
+					count={total}
+					share={total / max}
+					active={active.length === 0}
+					onSelect={() => onSelect(null)}
+					barClass={null}
+				/>
+				{EXPLORER_FACETS.map((facet) => (
+					<CategoryChip
 						key={facet}
-						variant={active.includes(facet) ? 'primary' : 'ghost'}
-						size="sm"
-						aria-pressed={active.includes(facet)}
-						onClick={() => onSelect(facet)}
-						className={tabChip}
-					>
-						{FACET_LABEL[facet]}
-					</Button>
+						label={FACET_LABEL[facet]}
+						count={counts.get(facet) ?? 0}
+						share={(counts.get(facet) ?? 0) / max}
+						active={active.includes(facet)}
+						onSelect={() => onSelect(active.includes(facet) ? null : facet)}
+						barClass={FACET_BAR_CLASS[facet]}
+					/>
 				))}
 				<span
+					lang="ja"
 					className={css({
 						fontFamily: 'mono',
 						fontSize: 'xs',
 						color: 'text.muted',
-						marginInlineStart: '1',
+						marginInlineStart: 'auto',
+						alignSelf: 'center',
+						whiteSpace: 'nowrap',
 					})}
 				>
-					{items.length} 件
+					表示 {items.length} 件
 				</span>
 			</div>
+			<p lang="ja" className={css(overlapNote, { margin: 0 })}>
+				分野別の件数は複数分野を持つ作品で重複計上。
+			</p>
+
 			{items.length === 0 ? (
-				<p lang="ja" className={sectionNote}>
-					このカテゴリの公開作品はまだありません。
+				<p lang="ja" className={css(bodySansMd, { margin: '0', color: 'text.muted' })}>
+					このカテゴリの公開作品はまだありません。All で戻ります。
 				</p>
 			) : (
 				<>
@@ -554,7 +688,7 @@ function AllWorksSection({
 								md: 'repeat(2, minmax(0, 1fr))',
 								lg: 'repeat(3, minmax(0, 1fr))',
 							},
-							gap: '3',
+							gap: '4',
 						})}
 					>
 						{pageItems.map((project) => (
@@ -604,34 +738,22 @@ function AllWorksSection({
 /* Shared styles                                                              */
 /* -------------------------------------------------------------------------- */
 
-/**
- * Compact tab chips so All / Develop / Video / Design + the count
- * all READ at 390px in one row — flex-shrink must never clip a
- * label to 「Devel」 (re-audit PNG).
- */
-const tabChip = css({
-	paddingInline: '2',
-	paddingBlock: '1',
+/** Mono eyebrow register — attached labels, captions, chip counts. */
+const eyebrowMono = {
+	fontFamily: 'mono',
 	fontSize: 'xs',
-	flexShrink: '0',
-	whiteSpace: 'nowrap',
-});
-
-const sectionHeading = css({
-	margin: '0',
-	fontFamily: 'heading',
-	fontWeight: '700',
-	fontSize: 'lg',
-	lineHeight: '1.4',
-	letterSpacing: '-0.01em',
-});
-
-const sectionNote = css({
-	fontFamily: 'sans',
-	fontSize: 'sm',
+	letterSpacing: '0.06em',
+	textTransform: 'uppercase',
 	color: 'text.muted',
-	margin: '0',
-});
+} as const;
+
+/** The 重複計上 caption belongs to the chip diagram — one tier under it. */
+const overlapNote = {
+	fontFamily: 'sans',
+	fontSize: 'xs',
+	color: 'text.muted',
+	marginTop: '-2',
+} as const;
 
 /**
  * The featured slot's media frame: the hairline + fill box every
@@ -644,6 +766,16 @@ const featuredFrame = css({
 	aspectRatio: '16 / 9',
 	overflow: 'hidden',
 	borderRadius: 'md',
+	backgroundColor: 'bg.subtle',
+});
+
+/** The auxiliary pick's plate — the same frame at the small scale step. */
+const auxFrame = css({
+	display: 'block',
+	width: '100%',
+	aspectRatio: '16 / 9',
+	overflow: 'hidden',
+	borderRadius: 'sm',
 	backgroundColor: 'bg.subtle',
 });
 

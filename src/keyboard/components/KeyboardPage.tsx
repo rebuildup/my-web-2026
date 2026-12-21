@@ -46,9 +46,11 @@ import { KeyDetail, KeyboardDiagram, layerCaption, syncedLine } from './Keyboard
  *
  * Interaction: two tablists (platform, layer). Both use roving
  * tabindex, Arrow keys, Home and End, and touch-sized buttons. The
- * diagram is a focusable horizontal scroll region below 710px, so a
- * phone keeps the key caps legible instead of shrinking six rows into
- * 320px. There is no motion at all.
+ * diagram is a focusable horizontal scroll region that engages only
+ * below the drawing's ~572px natural width, so a phone keeps the key
+ * caps legible instead of shrinking six rows into 320px — and at PC
+ * 1280 the WHOLE figure is visible next to the key detail rail. There
+ * is no motion at all.
  *
  * Round 4 composition (Issue #1561): the whole page — hero AND every
  * section — composes on the 1024px page canvas (`wide`, the utility
@@ -517,11 +519,13 @@ function KeyboardPageReady({
 				labelledBy={`${baseId}-layers`}
 				id="keyboard-layers"
 				rhythm="feature"
-				// The key-position drawing is the page's hero figure and its
-				// intrinsic canvas is ~710px wide; the wide canvas keeps the
-				// first view of the diagram nearly complete next to the key
-				// detail rail instead of scrolled (the internal scroll
-				// region stays the phone contract).
+				// The key-position drawing is the page's hero figure. Its
+				// natural width is ~572px (measured, both platforms), and
+				// the wide canvas's diagram column (~584px inside the
+				// panel) shows the WHOLE figure at PC 1280 with the key
+				// detail rail coexisting — no display-frame clipping (the
+				// round-4 audit finding). The internal scroll region
+				// stays the phone contract.
 				containerVariant="wide"
 			>
 				<SectionHeading

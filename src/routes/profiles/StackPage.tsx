@@ -30,28 +30,29 @@ import type { StackCheckStatus, StackFactRow } from './stack.ts';
  * this component renders exactly what the server resolved and never
  * re-derives a fact.
  *
- * Round-3 information design (Issue #1595): the page reads on the
- * Home route's column as a bento of white panels on the off-white
- * ground. Every block is a FIGURE, not a heading plus stacked text:
+ * Round-4 re-submission (Issue #1595). The previous round stacked one
+ * white panel per section, each repeating full prose, evidence links
+ * and code blocks — an 8,900px (PC) / 14,500px (SP) vertical wall.
+ * This version reads as two movements on the Home route's column:
  *
- *   1. Hero        — title, lede and a stat row (section / item
- *                    counts, the request-time version contract).
- *   2. Run figure  — the request path (edge runtime → app framework
- *                    → data) as three labelled nodes with arrows,
- *                    versions resolved from the same loader data.
- *   3. Icon plane  — the two committed skill lanes (`Design & media`
- *                    11 / `Code & platform` 37) as color icon faces
- *                    on the white panel — the deeper surface behind
- *                    `/about`'s skill row, with group-level counts.
- *   4. Stack sections — one panel per committed section; the lead
- *                    entry of the runtime / quality sections renders
- *                    large, the rest as compact entries; data and
- *                    styling share a two-column row.
- *   5. Reference   — Biome settings (collapsed Disclosure), the
- *                    delivery gate steps, the component-integration
- *                    checks and the Exploration deferral, each in
- *                    its own panel.
- *   6. Closing     — contact / repository next steps.
+ *   1. Overview  — everything a first pass needs, no click:
+ *      a. Hero: title, lede, stat chips.
+ *      b. Section anchor chips (移動 layer of the hierarchy).
+ *      c. Run figure: the request path (edge runtime → app
+ *         framework → data) as three labelled nodes — the site
+ *         structure diagram, the page's primary figure.
+ *      d. Icon plane: the committed 48-skill inventory as two
+ *         colour icon lanes, with the /about division stated.
+ *   2. Catalog   — the adopted stack on the continuous ground (no
+ *      per-section white panels). Each item keeps ONE visible line
+ *      of role (name + version + 責務) and collapses 採用理由,
+ *      evidence links, code samples, verification verdicts and the
+ *      case-study hook behind a single per-item Disclosure —
+ *      展開 for the reader who needs the proof. The biome.json
+ *      settings table keeps its own top-level Disclosure (Issue
+ *      #1297, and the browser spec clicks it directly). No fact is
+ *      dropped: every collapsed layer renders the same fact set the
+ *      data module commits.
  *
  * Undetermined contract: an item whose version could not be resolved
  * renders the 「未確定」 badge instead of a guessed value — the same
@@ -278,6 +279,7 @@ export function StackPage({ data }: { data: StackPageData }) {
 			<SkipLink />
 			<main id="main" className={pageGrid}>
 				<StackHero sectionCount={sectionCount} itemCount={itemCount} />
+				<SectionAnchorNav sections={data.sections} />
 				<RunFigure data={data} />
 				<IconPlane />
 				{data.sections.map((section) => (
@@ -316,9 +318,9 @@ function StackHero({ sectionCount, itemCount }: { sectionCount: number; itemCoun
 				開発スタック / Stack
 			</h1>
 			<p lang="ja" className={css(bodySansMd, { margin: '0', maxWidth: '46em' })}>
-				このサイトを動かしている技術を、採用理由と根拠ファイルへのリンク付きで記録した一覧です。
-				version はリクエスト時に package.json と quality/profile.yaml
-				から読み取るため、表示がソースから置き後れることはありません。
+				このサイトを動かしている技術の一覧です。まず「このサイトの構成」で全体の関係を俯瞰し、各項目の採用理由と根拠は
+				「採用理由と根拠」から展開して参照できます。version はリクエスト時に package.json と
+				quality/profile.yaml から読み取るため、表示がソースから置き後れることはありません。
 			</p>
 			<Cluster gap="2" className={css({ flexWrap: 'wrap' })}>
 				<span className={countChip}>{sectionCount} セクション</span>
@@ -330,7 +332,34 @@ function StackHero({ sectionCount, itemCount }: { sectionCount: number; itemCoun
 }
 
 /* -------------------------------------------------------------------------- */
-/* 2. Run figure — the request path as a three-node diagram                   */
+/* 2. Section anchor nav — the 移動 layer                                     */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Anchor chips over the catalog's eight groups. The overview layer
+ * (figure + icon plane) answers "how does this fit together"; this
+ * row is the jump surface for the reader who arrived looking for one
+ * specific technology group, so the detail layer never has to be
+ * scrolled blind.
+ */
+function SectionAnchorNav({ sections }: { sections: readonly StackSectionView[] }) {
+	return (
+		<nav
+			aria-label="セクション移動"
+			data-testid="stack-section-nav"
+			className={css({ display: 'flex', flexWrap: 'wrap', gap: '2' })}
+		>
+			{sections.map((section) => (
+				<TextLink key={section.id} href={`#stack-section-${section.id}`} variant="chip">
+					<span lang="ja">{section.title}</span>
+				</TextLink>
+			))}
+		</nav>
+	);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 3. Run figure — the request path as a three-node diagram                   */
 /* -------------------------------------------------------------------------- */
 
 /**
@@ -338,7 +367,7 @@ function StackHero({ sectionCount, itemCount }: { sectionCount: number; itemCoun
  * summarise. Node composition is fixed (the site's own architecture,
  * stated by the entries' 責務 fields); the version labels are read
  * from the resolved loader data, so the figure cannot drift from the
- * list below it.
+ * catalog below it.
  */
 const RUN_FIGURE_NODES: ReadonlyArray<{
 	label: string;
@@ -441,7 +470,7 @@ function RunFigure({ data }: { data: StackPageData }) {
 				<p lang="ja" className={cx(sectionNote, css({ margin: '0', marginBlockStart: '4' }))}>
 					リクエストは Workers の edge で受け、TanStack Start が描画し、Hono が /api/v1/*
 					の外部境界を担い、D1 / R2 / Static Assets
-					がデータとメディアを保持します。各項目の採用理由は以下のセクションにあります。
+					がデータとメディアを保持します。各技術の役割と採用要点は以下のカタログに項目別にあります。
 				</p>
 			</Panel>
 		</section>
@@ -449,14 +478,22 @@ function RunFigure({ data }: { data: StackPageData }) {
 }
 
 /* -------------------------------------------------------------------------- */
-/* 3. Icon plane — the two committed skill lanes with counts                  */
+/* 4. Icon plane — the committed skill inventory                              */
 /* -------------------------------------------------------------------------- */
 
+/**
+ * The full committed inventory (48 skills / 2 lanes) — the deeper
+ * surface behind /about: /about extracts the technologies currently
+ * in use; this plane shows the whole recorded inventory. The
+ * division is stated on the page so the two surfaces stop reading
+ * as duplicates.
+ */
 function IconPlane() {
 	const groups = [
 		{ label: 'Design & media', icons: DESIGN_MEDIA_ICONS },
 		{ label: 'Code & platform', icons: CODE_PLATFORM_ICONS },
 	];
+	const total = DESIGN_MEDIA_ICONS.length + CODE_PLATFORM_ICONS.length;
 	return (
 		<section aria-labelledby="stack-icons-heading" className={css({ display: 'grid', gap: '3' })}>
 			<div className={css({ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', gap: '3' })}>
@@ -464,9 +501,7 @@ function IconPlane() {
 					スキル全体像
 				</h2>
 				<span className={groupLabel}>Skills</span>
-				<p lang="ja" className={cx(sectionNote, css({ marginInlineStart: 'auto' }))}>
-					「/about」では、このうち現在使用している技術を抽出して表示しています。
-				</p>
+				<span className={countChip}>{total} technologies</span>
 			</div>
 			<Panel variant="surface" radius="lg" padding="6">
 				<div className={css({ display: 'grid', gap: '5' })}>
@@ -521,50 +556,39 @@ function IconPlane() {
 						</div>
 					))}
 				</div>
+				<p lang="ja" className={cx(sectionNote, css({ margin: '0', marginBlockStart: '5' }))}>
+					GitHub プロフィールと共通のコミット済みスキル登録簿です。公開活動で
+					<span className={css(emphasisDefault)}>現在使用している</span>
+					技術だけを抽出した面は<TextLink href="/about">/about</TextLink>
+					にあります。この面とカタログの重複は意図的ではありません —
+					ここは登録簿全体、カタログはこのサイトが実際に載っている技術のみです。
+				</p>
 			</Panel>
 		</section>
 	);
 }
 
 /* -------------------------------------------------------------------------- */
-/* 4. Stack sections                                                          */
+/* 5. Stack catalog — the adopted stack on the continuous ground              */
 /* -------------------------------------------------------------------------- */
 
 /**
- * Per-section layout. The runtime / quality panels lead with their
- * defining entry (rendered large) and lay the rest out in a compact
- * two-column grid; data / styling are small enough to read as
- * uniform tile rows; every other section stacks. Section order stays
- * the committed data order — this map only chooses the arrangement.
+ * One section of the catalog. NO white panel: the catalog reads on
+ * the page ground, separated by whitespace and a hairline between
+ * items, so the page's white faces stay reserved for the two
+ * overview figures (構成 figure / icon plane) instead of repeating
+ * as same-rank boxes.
  */
-type SectionLayout = 'lead-grid' | 'tile-row' | 'stack';
-
-const SECTION_LAYOUT: Readonly<Record<string, SectionLayout>> = {
-	runtime: 'lead-grid',
-	data: 'tile-row',
-	styling: 'tile-row',
-	quality: 'lead-grid',
-};
-
-const SECTION_LEADS: Readonly<Record<string, string>> = {
-	runtime: 'cloudflare-workers',
-	quality: 'biome',
-};
-
 function StackSectionBlock({ section }: { section: StackSectionView }) {
-	const layout = SECTION_LAYOUT[section.id] ?? 'stack';
-	const leadId = layout === 'lead-grid' ? SECTION_LEADS[section.id] : undefined;
-	const ordered = leadId
-		? [...section.items].sort((a, b) => Number(b.id === leadId) - Number(a.id === leadId))
-		: section.items;
 	return (
 		<section
-			aria-labelledby={`stack-section-${section.id}`}
-			className={css({ display: 'grid', gap: '3' })}
+			id={`stack-section-${section.id}`}
+			aria-labelledby={`stack-section-heading-${section.id}`}
+			className={css({ display: 'grid', gap: { base: '2', md: '3' } })}
 			data-testid={`stack-section-${section.id}`}
 		>
 			<div className={css({ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', gap: '3' })}>
-				<h2 id={`stack-section-${section.id}`} className={sectionHeading}>
+				<h2 id={`stack-section-heading-${section.id}`} className={sectionHeading}>
 					{section.title}
 				</h2>
 				<span className={groupLabel}>{section.titleEn}</span>
@@ -577,58 +601,82 @@ function StackSectionBlock({ section }: { section: StackSectionView }) {
 					{section.description}
 				</p>
 			) : null}
-			<Panel variant="surface" radius="lg" padding="6">
-				<ul
-					data-testid={`stack-items-${section.id}`}
-					aria-label={section.title}
-					className={cx(
-						listResetClassName,
-						css({
-							margin: '0',
-							display: 'grid',
-							gap: { base: '5', md: layout === 'stack' ? '6' : '4' },
-							gridTemplateColumns:
-								layout === 'stack'
-									? undefined
-									: layout === 'tile-row'
-										? {
-												base: 'minmax(0, 1fr)',
-												md: 'repeat(auto-fit, minmax(240px, 1fr))',
-											}
-										: {
-												base: 'minmax(0, 1fr)',
-												md: 'repeat(2, minmax(0, 1fr))',
-											},
-						}),
-					)}
-				>
-					{ordered.map((item) => (
-						<StackItemRow
-							key={item.id}
-							item={item}
-							emphasis={item.id === leadId ? 'lead' : layout === 'stack' ? 'row' : 'tile'}
-						/>
-					))}
-				</ul>
-			</Panel>
+			<ul
+				data-testid={`stack-items-${section.id}`}
+				aria-label={section.title}
+				className={cx(
+					listResetClassName,
+					css({
+						margin: '0',
+						marginBlockStart: { base: '2', md: '3' },
+						display: 'grid',
+						'& > li': {
+							paddingBlockEnd: { base: '4', md: '4' },
+						},
+						'& > li + li': {
+							borderTop: '1px solid',
+							borderTopColor: 'border.subtle',
+							paddingBlockStart: { base: '4', md: '4' },
+						},
+					}),
+				)}
+			>
+				{section.items.map((item) => (
+					<StackItemRow key={item.id} item={item} />
+				))}
+			</ul>
 		</section>
 	);
 }
 
 /**
- * One stack entry. `lead` renders the defining entry large (icon
- * face 44px, body-scale prose); `tile` is the compact grid cell;
- * `row` is the full-width compact row the stacked reference sections
- * use. All three keep the same fact set: responsibility, 採用理由,
- * evidence links and the optional case-study / verification hooks.
+ * One stack entry. The entry IS a native `<details>`: its summary is
+ * the visible layer and carries the ROLE — icon face, name, resolved
+ * version and the responsibility sentence — so a first pass reads
+ * every role with zero clicks, and everything that answers
+ * "why / says who" (採用理由, evidence links, committed code samples,
+ * verification verdicts, the case-study hook) is one click away in
+ * the body. No fact is dropped: the body renders the same fact set
+ * the data module commits, and the browser spec reads it in the DOM.
+ * The biome.json settings table keeps its own top-level Disclosure
+ * outside the toggle (Issue #1297): it is runtime-resolved reference
+ * data, not narrative.
  */
-function StackItemRow({
-	item,
-	emphasis,
-}: {
-	item: StackItemView;
-	emphasis: 'lead' | 'tile' | 'row';
-}) {
+const itemDetails = css({
+	minWidth: '0',
+	'& > summary': {
+		display: 'grid',
+		position: 'relative',
+		gridTemplateColumns: { base: 'minmax(0, 1fr)', md: 'minmax(0, 18rem) minmax(0, 1fr)' },
+		alignItems: 'start',
+		columnGap: { base: '0', md: '5' },
+		rowGap: '1',
+		paddingBlock: '3',
+		paddingInlineEnd: { base: '6', md: '8' },
+		cursor: 'pointer',
+		listStyle: 'none',
+		color: 'text.default',
+		_hover: { color: 'text.muted' },
+		_focusVisible: {
+			outlineWidth: '2px',
+			outlineStyle: 'solid',
+			outlineColor: 'border.focus',
+			outlineOffset: '2px',
+			borderRadius: 'sm',
+		},
+		'&::-webkit-details-marker': { display: 'none' },
+	},
+	'&[open] > summary': {
+		color: 'text.default',
+		'& svg': { transform: 'rotate(90deg)' },
+	},
+	'& > div': {
+		paddingBlock: '2',
+		paddingBlockEnd: '4',
+	},
+});
+
+function StackItemRow({ item }: { item: StackItemView }) {
 	const icon = itemIcon(item.id);
 	return (
 		<li
@@ -638,60 +686,125 @@ function StackItemRow({
 				gap: '2',
 				alignContent: 'start',
 				minWidth: '0',
-				gridColumn: emphasis === 'lead' ? { base: 'auto', md: '1 / -1' } : 'auto',
 			})}
 		>
-			<div className={itemNameRow}>
-				{icon !== undefined ? (
-					<img
-						src={icon.src}
-						alt=""
-						width={emphasis === 'lead' ? 44 : 28}
-						height={emphasis === 'lead' ? 44 : 28}
-						loading="lazy"
-						decoding="async"
+			<details className={itemDetails} data-testid={`stack-item-details-${item.id}`}>
+				<summary>
+					<span className={itemNameRow}>
+						{icon !== undefined ? (
+							<img
+								src={icon.src}
+								alt=""
+								width={28}
+								height={28}
+								loading="lazy"
+								decoding="async"
+								className={css({
+									display: 'block',
+									width: '28px',
+									height: '28px',
+									borderRadius: 'sm',
+									flexShrink: '0',
+								})}
+							/>
+						) : null}
+						<h3
+							className={css({
+								margin: '0',
+								fontFamily: 'sans',
+								fontSize: 'md',
+								fontWeight: '700',
+								color: 'inherit',
+								minWidth: '0',
+							})}
+						>
+							{item.name}
+						</h3>
+						<VersionBadge version={item.version} />
+						<span
+							aria-hidden="true"
+							className={css({ display: 'inline-flex', color: 'text.muted' })}
+						>
+							<MaterialSymbol d={ARROW_FORWARD_PATH} size={16} />
+						</span>
+					</span>
+					<p
+						lang="ja"
 						className={css({
-							display: 'block',
-							width: emphasis === 'lead' ? '44px' : '28px',
-							height: emphasis === 'lead' ? '44px' : '28px',
-							borderRadius: 'sm',
-							flexShrink: '0',
+							margin: '0',
+							gridColumn: { base: '1', md: '2' },
+							gridRow: { base: '2', md: '1' },
+							fontFamily: 'sans',
+							fontSize: 'sm',
+							lineHeight: '1.7',
+							color: 'inherit',
+							maxWidth: '46em',
 						})}
-					/>
-				) : null}
-				<h3
-					className={css({
-						margin: '0',
-						fontFamily: 'sans',
-						fontSize: emphasis === 'lead' ? 'lg' : 'md',
-						fontWeight: '700',
-						color: 'text.default',
-						minWidth: '0',
-					})}
-				>
-					{item.name}
-				</h3>
-				<VersionBadge version={item.version} />
-			</div>
-			<p
-				className={css({
-					margin: '0',
-					fontFamily: 'sans',
-					fontSize: emphasis === 'lead' ? 'md' : 'sm',
-					lineHeight: '1.7',
-					color: 'text.default',
-				})}
-			>
-				{item.responsibility}
-			</p>
-			<p className={css(noteSansXsBody, { margin: '0' })}>
-				<span className={css(emphasisDefault)}>採用理由 — </span>
-				{item.reason}
-			</p>
+					>
+						{item.responsibility}
+					</p>
+				</summary>
+				<div>
+					<Stack gap="4" className={css({ minWidth: '0' })}>
+						<p className={css(noteSansXsBody, { margin: '0' })}>
+							<span className={css(emphasisDefault)}>採用理由 — </span>
+							{item.reason}
+						</p>
+						{item.samples !== undefined && item.samples.length > 0 ? (
+							<Stack
+								data-testid={`stack-samples-${item.id}`}
+								gap="4"
+								className={css({ minWidth: '0' })}
+							>
+								{item.samples.map((sample) => (
+									<Stack key={sample.label} gap="2" className={css({ minWidth: '0' })}>
+										<CodeBlock label={sample.label} code={sample.code} language={sample.language} />
+										{sample.note !== undefined ? (
+											<p className={css(noteSansXsBody, { margin: '0' })}>{sample.note}</p>
+										) : null}
+									</Stack>
+								))}
+							</Stack>
+						) : null}
+						{item.checks !== undefined && item.checks.length > 0 ? (
+							<StackChecks checks={item.checks} itemId={item.id} />
+						) : null}
+						{item.caseStudy !== undefined ? (
+							// Issue #1297 — a stack item that a published project
+							// documents links INTO that case study, so the
+							// reference list connects to the narrative surface.
+							<p className={css({ margin: '0' })}>
+								<TextLink href={item.caseStudy.href}>
+									<span>{item.caseStudy.label}</span>
+									<span aria-hidden="true"> →</span>
+								</TextLink>
+							</p>
+						) : null}
+						{item.evidence.length > 0 ? (
+							<Cluster as="ul" aria-label="根拠 source" gap="3" className={listResetClassName}>
+								{item.evidence.map((link) => (
+									<li key={link.href}>
+										<TextLink
+											href={link.href}
+											target="_blank"
+											rel="noopener noreferrer"
+											className={evidenceLink}
+										>
+											<span>{link.label}</span>
+											<span aria-hidden="true">↗</span>
+										</TextLink>
+									</li>
+								))}
+							</Cluster>
+						) : null}
+					</Stack>
+				</div>
+			</details>
 			{item.settings !== undefined && item.settings.length > 0 ? (
 				// Issue #1297 — the biome.json dump is reference data,
-				// not narrative: it collapses behind a Disclosure so
-				// the decision (採用理由 / before-after) reads first.
+				// not narrative: it collapses behind its own Disclosure
+				// OUTSIDE the item toggle, so the collapsed catalog
+				// rhythm keeps a single summary line for it.
 				<div data-testid={`stack-settings-${item.id}`}>
 					<Disclosure summary="biome.json の設定値（リクエスト時にファイルから読み取り）">
 						<DataTable
@@ -703,63 +816,27 @@ function StackItemRow({
 					</Disclosure>
 				</div>
 			) : null}
-			{item.samples !== undefined && item.samples.length > 0 ? (
-				<Stack data-testid={`stack-samples-${item.id}`} gap="4" className={css({ minWidth: '0' })}>
-					{item.samples.map((sample) => (
-						<Stack key={sample.label} gap="2" className={css({ minWidth: '0' })}>
-							<CodeBlock label={sample.label} code={sample.code} language={sample.language} />
-							{sample.note !== undefined ? (
-								<p className={css(noteSansXsBody, { margin: '0' })}>{sample.note}</p>
-							) : null}
-						</Stack>
-					))}
-				</Stack>
-			) : null}
-			{item.checks !== undefined && item.checks.length > 0 ? (
-				<StackChecks checks={item.checks} itemId={item.id} />
-			) : null}
-			{item.caseStudy !== undefined ? (
-				// Issue #1297 — a stack item that a published project
-				// documents links INTO that case study, so the
-				// reference list connects to the narrative surface.
-				<p className={css({ margin: '0' })}>
-					<TextLink href={item.caseStudy.href}>
-						<span>{item.caseStudy.label}</span>
-						<span aria-hidden="true"> →</span>
-					</TextLink>
-				</p>
-			) : null}
-			{item.evidence.length > 0 ? (
-				<Cluster as="ul" aria-label="根拠 source" gap="3" className={listResetClassName}>
-					{item.evidence.map((link) => (
-						<li key={link.href}>
-							<TextLink
-								href={link.href}
-								target="_blank"
-								rel="noopener noreferrer"
-								className={evidenceLink}
-							>
-								<span>{link.label}</span>
-								<span aria-hidden="true">↗</span>
-							</TextLink>
-						</li>
-					))}
-				</Cluster>
-			) : null}
 		</li>
 	);
 }
 
 /* -------------------------------------------------------------------------- */
-/* 5. Closing band                                                            */
+/* 6. Closing band                                                            */
 /* -------------------------------------------------------------------------- */
 
 function ClosingBand() {
 	return (
 		// Issue #1297 — the reference list ends with a next step
 		// (contact / the repository itself) instead of dead-ending at
-		// the last item.
-		<Panel variant="surface" radius="lg" padding="6">
+		// the last item. On the ground with a hairline, like the
+		// catalog above — no extra white face at the page's end.
+		<footer
+			className={css({
+				borderTop: '1px solid',
+				borderTopColor: 'border.subtle',
+				paddingBlockStart: { base: '4', md: '6' },
+			})}
+		>
 			<Stack gap="3">
 				<div
 					className={css({ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', gap: '3' })}
@@ -790,7 +867,7 @@ function ClosingBand() {
 					</TextLink>
 				</Cluster>
 			</Stack>
-		</Panel>
+		</footer>
 	);
 }
 

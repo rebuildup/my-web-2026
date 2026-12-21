@@ -15,8 +15,6 @@ import {
 	pageTitleFlush,
 	rowWrapGap3,
 	tagMonoXsCaps,
-	vStackGap2,
-	vStackGap4,
 	vStackGap6,
 } from '../../../editorial/primitives/type/shared-styles.ts';
 import { isFacetDerivedRole } from '../../data/kind-labels.ts';

@@ -3,19 +3,18 @@ import { css } from '../../styled-system/css';
 import { PublicNav } from '../editorial/menu';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
+import { PageSection } from '../editorial/primitives/blocks/PageSection.tsx';
 import { Badge } from '../editorial/primitives/controls/Badge.tsx';
 import { ControlLink } from '../editorial/primitives/controls/ControlLink.tsx';
 import { Panel } from '../editorial/primitives/feedback/Panel.tsx';
-import { PageSection } from '../editorial/primitives/blocks/PageSection.tsx';
 import { Container } from '../editorial/primitives/layout/Container.tsx';
 import { listResetClassName } from '../editorial/primitives/layout/Flow.tsx';
-import { Grid, GridItem } from '../editorial/primitives/layout/Grid.tsx';
+import { Grid } from '../editorial/primitives/layout/Grid.tsx';
 import { MaterialSymbol } from '../editorial/primitives/media/Symbol.tsx';
 import {
 	ARROW_FORWARD_PATH,
 	CODE_BRACKETS_PATH,
 	INFO_PATH,
-	OPEN_IN_NEW_PATH,
 	SPORTS_ESPORTS_PATH,
 } from '../editorial/primitives/media/materialSymbolPaths.ts';
 import {
@@ -38,10 +37,8 @@ import {
 } from '../editorial/primitives/media/materialSymbolToolPaths.ts';
 import {
 	gridMin,
-	linkAccent,
 	noteMonoSm,
 	noteSansMd,
-	noteSansSm,
 	pageTitle,
 } from '../editorial/primitives/type/shared-styles.ts';
 import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
@@ -60,25 +57,37 @@ import type { ToolIndexEntry } from '../tools/public.ts';
  * non-interactive row with a 「準備中」 badge.
  *
  * Issue #1560 (2026-12) recomposes the page in the Home tone under the
- * approved round-3/round-4 rules (#1551, owner comment 7883927867): the
- * mechanical 「01 — / 02 —」 eyebrow numbering is gone, the hero's aside
- * count box is folded into the header as a quiet mono note, and the flat
- * 2-column equal-row card grid becomes a FACETED directory:
+ * approved round-3/round-4 rules (#1551, owner comment 7883927867; round-4
+ * audit re-submission): the mechanical 「01 — / 02 —」 eyebrow numbering is
+ * gone, the hero's aside count box is folded into the header as a quiet
+ * mono note, and the flat 2-column equal-row card grid becomes a FACETED
+ * directory:
  *
  *   - The visit purpose is 「目的のツールへ即座に到達すること」. The page's
  *     operative split is by what the visitor wants to DO (つくる /
  *     書く・学ぶ / 日常の作業 / 遊ぶ), regrouping the page-local
- *     `TOOL_TAGS` classification for reach.
- *   - Two entry FACES carry the hierarchy (主役大 + 補助小): the featured
- *     facets lead with the Tool's real screen (the committed
- *     `/tool-previews/*.webp` captures — サムネイル主役) as whole-card
- *     links on the Home card basis; the compact facets are icon-led rows
- *     on one white Panel, so the page reads as a directory index instead
- *     of a wall of equal cards.
- *   - Rhythm: full-row card facet → half-row row-panels → full-row card
- *     facet. Panels differ in size with their content; no full-bleed
- *     lines; no new primitives (Panel / Grid / GridItem / ControlLink /
- *     Badge / MaterialSymbol only).
+ *     `TOOL_TAGS` classification for reach. The round-4 audit's reach
+ *     condition is answered at the TOP of the list: a quiet chip row
+ *     under the header jumps straight to each purpose facet (the same
+ *     approved `ControlLink variant="chip"` entry face Home's related
+ *     links carry), so the purpose's Tool is reachable in one step
+ *     from the page top.
+ *   - One row face for EVERY entry (round-4 audit: the featured card
+ *     face's 2-column repeats — the leftover card on PC, the unaligned
+ *     half-row panels, and the SP large-thumbnail repetition — were the
+ *     NO-GO; a box-type switch is not a hierarchy). The 主役/補助
+ *     relationship lives INSIDE the row: the 主役 is the Tool's real
+ *     screen (the committed `/tool-previews/*.webp` capture, the mark
+ *     the visitor judges actual use by), the 補助 is the name + fine
+ *     tag + one-line purpose text. The rows sit on ONE white Panel per
+ *     facet (the audited compact idiom — the facet boundary), stacked
+ *     full-width so the facet edges align and no entry is isolated;
+ *     every entry keeps its whole-row link (機能・状態・全件到達は保護).
+ *   - Rhythm: the facet step (heading + count) → the entry rows share
+ *     one title baseline per facet on the Panel; three whitespace tiers
+ *     (Home beat between sections, heading→Panel gap, the Panel's own
+ *     padding). No full-bleed lines; no new primitives (PageSection /
+ *     Panel / Grid / ControlLink / Badge / MaterialSymbol only).
  */
 
 export const Route = createFileRoute('/tools/')({
@@ -177,144 +186,50 @@ const TOOL_TAGS: Readonly<Record<string, string>> = {
 };
 
 /**
- * Screenshots, for the Tools whose screen explains them better than a
+ * Screens, for the Tools whose screen explains them better than a
  * sentence does. Each file is generated by
  * `scripts/capture/design/previews.mjs` and recorded in
- * `quality/licensing/license-inventory.json`; the alt text describes the
- * captured screen.
+ * `quality/licensing/license-inventory.json`. In the round-4 row face
+ * the capture is the row's identification mark (主役) sitting INSIDE
+ * the whole-row link: the row's own visible text (name + one-line
+ * purpose) already names the Tool, so the image is decorative
+ * (`alt=""` — the alt text a card face needed would otherwise leak
+ * into the link's accessible name, the Label-in-Name defect Issue
+ * #718 fixed; the axe scan on `/tools` caught it, Issue #785). A
+ * slug missing from the map falls back to the icon tile.
  *
- * `readmark` returned with the Issue #786 fix: its then-sandboxed frame
- * used to stop on 「読み込み中…」 (an opaque-origin frame is denied every
- * storage API): a picture of a broken screen is worse than no picture, and
- * the owner's rule is that an image may not be faked. The fix was the
- * upstream storage-free redesign (rebuildup/readmark ADR-0008 — no
- * browser storage at all), which made its screen real again, so the
- * capture script shoots it like any other target. The no-image branch
- * still exists: the text block stays centred so a grid row stays even
- * without a frame.
+ * `readmark` returned with the Issue #786 fix: its then-sandboxed
+ * frame used to stop on 「読み込み中…」 (an opaque-origin frame is
+ * denied every storage API): a picture of a broken screen is worse
+ * than no picture, and the owner's rule is that an image may not be
+ * faked. The fix was the upstream storage-free redesign
+ * (rebuildup/readmark ADR-0008 — no browser storage at all), which
+ * made its screen real again, so the capture script shoots it like
+ * any other target.
+ *
+ * `/tools/<slug>/` is the Tool's OWN artifact namespace: the
+ * deploy-artifact gates compare the built `tools/**` file set with
+ * the copied one exactly (`scripts/sync-cf/build-output.mjs`,
+ * `scripts/verify/cf-output.mjs`), so a host-rendered thumbnail
+ * must not sit in that tree — the previews live in their own
+ * namespace instead.
  */
-const TOOL_PREVIEWS: Readonly<
-	Record<string, { src: string; alt: string; width: number; height: number }>
-> = {
-	prototype: {
-		// `/tools/<slug>/` is the Tool's OWN artifact namespace: the
-		// deploy-artifact gates compare the built `tools/**` file set
-		// with the copied one exactly (`scripts/sync-cf/build-output.mjs`,
-		// `scripts/verify/cf-output.mjs`), so a host-rendered
-		// thumbnail must not sit in that tree — it made the sync count
-		// 14 files against 13 built and failed `build:production`. The
-		// preview lives in its own namespace instead.
-		src: '/tool-previews/prototype.webp',
-		alt: 'ProtoType のタイトル画面。中央に Game Start、左にゲーム・ランキング・サイト設定のメニューが並んでいる。',
-		// The capture is the Tool FRAME's box, not the page: at the
-		// script's 1440 × 900 context the frame is 811 px tall (900 minus
-		// the 62 px nav and the 27 px breadcrumb band), and the 1200 px
-		// width is that box scaled by 1200/1440. The numbers here are the
-		// committed file's real dimensions, so a stale pair cannot
-		// reserve the wrong box and shift the card on load.
-		width: 1200,
-		height: 676,
-	},
-	readmark: {
-		// Same namespace reasoning as the entry above: a host-rendered
-		// thumbnail must not sit inside the Tool's own artifact tree.
-		src: '/tool-previews/readmark.webp',
-		alt: 'readmark のライブラリ画面。冒頭に「この readmark は保存しません」という一行の明示があり、空の一覧に「まだ文書がありません」と import の案内が出ている。',
-		// The capture is the Tool FRAME's box at the script's
-		// 1440 × 900 context, scaled to 1200 px wide. The numbers are the
-		// committed file's real dimensions (measured), so a stale pair
-		// cannot reserve the wrong box and shift the card on load.
-		width: 1200,
-		height: 669,
-	},
-	'color-palette': {
-		// Same namespace reasoning as the entries above: a host-rendered
-		// thumbnail must not sit inside the Tool's own artifact tree.
-		src: '/tool-previews/color-palette.webp',
-		alt: 'Color Palette Generator の初期画面。左に Algorithm & Limits の設定欄（Algorithm / Count / Sort By と Hue・Sat スライダー）と Saved Palettes（No saved palettes.）、右に Generate Colors と Save Palette のボタン、Generated Palette（Click "Generate Colors" to begin.）と Export がある。',
-		width: 1200,
-		height: 669,
-	},
-	'qr-generator': {
-		// Same namespace reasoning as the entries above: a host-rendered
-		// thumbnail must not sit inside the Tool's own artifact tree.
-		src: '/tool-previews/qr-generator.webp',
-		alt: 'QR Generator の画面。左に入力設定・QRパラメータ・色の設定、右に生成結果パネル（初期状態はデータなし）が並ぶ。',
-		width: 1200,
-		height: 669,
-	},
-	'text-counter': {
-		src: '/tool-previews/text-counter.webp',
-		alt: 'Text Counter の画面。テキスト入力欄と、文字数・単語数・行数・バイト数・文字種別（かな・漢字など）の集計結果が並ぶ。',
-		width: 1200,
-		height: 669,
-	},
-	'sequential-png-preview': {
-		src: '/tool-previews/sequential-png-preview.webp',
-		alt: 'Sequential PNG Preview の画面。複数ファイル・フォルダ・ZIP の読み込みタブと、PNG ファイルをドロップする領域が並ぶ。',
-		width: 1200,
-		height: 669,
-	},
-	svg2tsx: {
-		src: '/tool-previews/svg2tsx.webp',
-		alt: 'SVG to TSX の画面。SVGの入力欄、変換オプションのトグル、TSXの出力ペインが並ぶ。',
-		width: 1200,
-		height: 669,
-	},
-	'business-mail-block': {
-		src: '/tool-previews/business-mail-block.webp',
-		alt: 'Business Mail Block Tool の画面。見出しと説明の下に「Business」バッジとブロック検索欄・カテゴリフィルタ、テンプレート・バリデーション・ガイドライン・カスタムブロックのタブ、左に「利用可能なブロック」の挨拶ブロック一覧、右に「メール作成エリア」が並ぶ。',
-		width: 1200,
-		height: 669,
-	},
-	'ae-expression': {
-		src: '/tool-previews/ae-expression.webp',
-		alt: 'AE Expression の画面。Tool 内のヘッダーの下にカテゴリ・難易度・詳細設定のフィルタが並び、その下にエクスプレッションの一覧（Wiggle、Loop Out、Time-based Rotation、Bounce など）がカードで並ぶ。',
-		width: 1200,
-		height: 669,
-	},
-	pomodoro: {
-		src: '/tool-previews/pomodoro.webp',
-		alt: 'Pomodoro の実行中の画面。左上に「Warm up」のフェーズ表示、その下にカウントダウン表示（14:58.75 のように減っている）、さらに下に作業／休憩のスケジュール一覧（Warm up 15 min / Short Break 3 min / Deep Work I 30 min など）が並ぶ。',
-		width: 1200,
-		height: 669,
-	},
-	'pi-game': {
-		src: '/tool-previews/pi-game.webp',
-		alt: 'Pi Memory Game の初期画面。タイトル「Pi Memory Game」と説明文、左に「全画面」ボタン、中央に「3 to Start」と数字の盤面（7 8 9 / 4 5 6 / 1 2 3）が並んでいる。',
-		width: 1200,
-		height: 669,
-	},
-	fillgen: {
-		src: '/tool-previews/fillgen.webp',
-		alt: '穴埋めプリントジェネレーターの初期画面。上に「+ ページ追加」ボタン付きのエディタ（ページ1）、下にプレビュー／HTML／React タブの出力欄がある。',
-		width: 1200,
-		height: 669,
-	},
-	'code-type-p5': {
-		src: '/tool-previews/code-type-p5.webp',
-		alt: 'Code Type p5 の再生中の画面。操作欄に「Play」「Edit Code」のボタンがあり、下のキャンバスにサンプルプログラム（Rust のソースコード）が色付きで描かれている。',
-		width: 1200,
-		height: 669,
-	},
-	'history-quiz': {
-		src: '/tool-previews/history-quiz.webp',
-		alt: 'History Quiz の出題中の画面。上部に第1回〜第5回のタブが並び、その下に「第1回 第二次世界大戦の終焉」の見出しと、空欄入りの問題文（枢軸国の敗北・日本の敗戦）が続く。',
-		width: 1200,
-		height: 669,
-	},
-	'mic-level': {
-		// Same namespace reasoning as the entries above: a host-rendered
-		// thumbnail must not sit inside the Tool's own artifact tree.
-		src: '/tool-previews/mic-level.webp',
-		alt: 'Mic Level Checker の初期画面。冒頭に Home / Tools / Mic Level Checker のパンくずとタイトル「Mic Level Checker」、説明文、プライバシーに関する注記（音声はこのブラウザ内だけで処理します / 録音・保存・アップロードは一切行いません / サーバーへ送信されることはありません / 音量解析はブラウザ内のみ）、「マイクを使用する」ボタンが並ぶ。',
-		// The capture is the Tool FRAME's box at the script's
-		// 1440 × 900 context, scaled to 1200 px wide. The numbers are
-		// the committed file's real dimensions (measured), so a stale
-		// pair cannot reserve the wrong box and shift the card on load.
-		width: 1200,
-		height: 669,
-	},
+const TOOL_PREVIEWS: Readonly<Record<string, string>> = {
+	prototype: '/tool-previews/prototype.webp',
+	readmark: '/tool-previews/readmark.webp',
+	'color-palette': '/tool-previews/color-palette.webp',
+	'qr-generator': '/tool-previews/qr-generator.webp',
+	'text-counter': '/tool-previews/text-counter.webp',
+	'sequential-png-preview': '/tool-previews/sequential-png-preview.webp',
+	svg2tsx: '/tool-previews/svg2tsx.webp',
+	'business-mail-block': '/tool-previews/business-mail-block.webp',
+	'ae-expression': '/tool-previews/ae-expression.webp',
+	pomodoro: '/tool-previews/pomodoro.webp',
+	'pi-game': '/tool-previews/pi-game.webp',
+	fillgen: '/tool-previews/fillgen.webp',
+	'code-type-p5': '/tool-previews/code-type-p5.webp',
+	'history-quiz': '/tool-previews/history-quiz.webp',
+	'mic-level': '/tool-previews/mic-level.webp',
 };
 
 /**
@@ -323,15 +238,15 @@ const TOOL_PREVIEWS: Readonly<
  * 「その他」 group instead of dropping it, so the index can never silently
  * hide a shipped Tool. The grouping is a page-local editorial decision
  * (Issue #1560): it regroups `TOOL_TAGS` for reach, and the fine tag stays
- * on the entry.
+ * on the entry. Round 4: the facets share ONE row face — the facet step
+ * differs only in its heading, never in a box type (the featured/compact
+ * box switch was the round-4 NO-GO).
  */
 const TOOL_FACETS: readonly {
 	readonly id: string;
 	readonly icon: string;
 	readonly label: string;
 	readonly labelEn: string;
-	readonly variant: 'featured' | 'compact';
-	readonly span: 12 | { readonly md: 6 };
 	readonly slugs: readonly string[];
 }[] = [
 	{
@@ -339,8 +254,6 @@ const TOOL_FACETS: readonly {
 		icon: CODE_BRACKETS_PATH,
 		label: 'つくる',
 		labelEn: 'Create',
-		variant: 'featured',
-		span: 12,
 		slugs: ['color-palette', 'sequential-png-preview', 'svg2tsx', 'code-type-p5', 'ae-expression'],
 	},
 	{
@@ -348,8 +261,6 @@ const TOOL_FACETS: readonly {
 		icon: MENU_BOOK_PATH,
 		label: '書く・学ぶ',
 		labelEn: 'Write & learn',
-		variant: 'compact',
-		span: { md: 6 },
 		slugs: ['text-counter', 'readmark', 'business-mail-block', 'fillgen', 'history-quiz'],
 	},
 	{
@@ -357,8 +268,6 @@ const TOOL_FACETS: readonly {
 		icon: INFO_PATH,
 		label: '日常の作業',
 		labelEn: 'Everyday',
-		variant: 'compact',
-		span: { md: 6 },
 		slugs: ['qr-generator', 'pomodoro', 'mic-level'],
 	},
 	{
@@ -366,8 +275,6 @@ const TOOL_FACETS: readonly {
 		icon: SPORTS_ESPORTS_PATH,
 		label: '遊ぶ',
 		labelEn: 'Play',
-		variant: 'featured',
-		span: 12,
 		slugs: ['prototype', 'pi-game'],
 	},
 ];
@@ -377,8 +284,6 @@ interface ToolFacetGroup {
 	readonly icon: string;
 	readonly label: string;
 	readonly labelEn: string;
-	readonly variant: 'featured' | 'compact';
-	readonly span: 12 | { readonly md: 6 };
 	readonly tools: ToolIndexEntry[];
 }
 
@@ -397,8 +302,6 @@ function groupByFacets(available: readonly ToolIndexEntry[]): ToolFacetGroup[] {
 			icon: facet.icon,
 			label: facet.label,
 			labelEn: facet.labelEn,
-			variant: facet.variant,
-			span: facet.span,
 			tools: [],
 		});
 	}
@@ -411,8 +314,6 @@ function groupByFacets(available: readonly ToolIndexEntry[]): ToolFacetGroup[] {
 				icon: FALLBACK_TOOL_ICON,
 				label: 'その他',
 				labelEn: 'Other',
-				variant: 'compact',
-				span: { md: 6 },
 				tools: [],
 			};
 			other.tools.push(tool);
@@ -451,31 +352,40 @@ function ToolsIndexRoute() {
 								公開 {available.length} 本 ・ 準備中 {planned.length} 本
 							</p>
 						</header>
+						{facets.length > 0 ? (
+							// The round-4 reach entry: from the page top, one step to
+							// the purpose facet. The chips are the approved Home
+							// related-link face (`ControlLink variant="chip"`), NOT a
+							// new coloured box: quiet at rest, `bg.subtle` tint on
+							// hover, focus ring tucked inside. Anchor targets are
+							// the facet headings below.
+							<nav aria-label="目的から辿る" className={css({ minWidth: '0' })}>
+								<div className={css({ display: 'flex', flexWrap: 'wrap', gap: '2' })}>
+									{facets.map((facet) => (
+										<ControlLink key={facet.id} variant="chip" href={`#tools-facet-${facet.id}`}>
+											{facet.label}
+										</ControlLink>
+									))}
+								</div>
+							</nav>
+						) : null}
 						{available.length === 0 && planned.length === 0 ? (
 							<p lang="ja" className={css(noteSansMd)}>
 								登録されているツールはまだありません。
 							</p>
 						) : null}
-						{facets.length > 0 ? (
-							// The facet enumeration — one section per visit purpose,
-							// placed on the 12-column grid by the facet's own span
-							// (full-row card facets, half-row row-panels). The facet
-							// steps carry no per-entry targets; the entries inside
-							// each section do, at their call site below.
-							<Grid template="12" gap={{ base: '4', md: '6' }}>
-								{facets.map((facet) => (
-									<GridItem key={facet.id} span={facet.span}>
-										<ToolsFacetSection facet={facet} />
-									</GridItem>
-								))}
-							</Grid>
-						) : null}
+						{facets.length > 0
+							? // The facet enumeration — one section per visit purpose,
+								// stacked full-width on Home's beat (PageSection owns
+								// the section rhythm; no 2-column card grid and no
+								// half-row panels, whose unaligned edges and leftover
+								// card were the round-4 NO-GO). The facet steps carry
+								// no per-entry targets; the entries inside each
+								// section do, at their call site below.
+								facets.map((facet) => <ToolsFacetSection key={facet.id} facet={facet} />)
+							: null}
 						{planned.length > 0 ? (
-							<PageSection
-								rhythm="body"
-								labelledBy="tools-planned-heading"
-								containerVariant="wide"
-							>
+							<PageSection rhythm="body" labelledBy="tools-planned-heading" containerVariant="wide">
 								<h2 id="tools-planned-heading" lang="ja" className={facetHeading}>
 									<MaterialSymbol
 										d={TIMER_PATH}
@@ -493,8 +403,8 @@ function ToolsIndexRoute() {
 										    catalogue map of this page. A waiting row is
 										    deliberately NOT a link (the prod-smoke row probe
 										    treats any anchor on it as a misclassification), so it
-										    cannot carry the per-entry pointer the facet maps
-										    above bound themselves with. */}
+										    shares the row anatomy without the whole-row
+										    pointer the facet rows above bind. */}
 										{planned.map((tool) => (
 											<PlannedToolItem key={tool.slug} tool={tool} />
 										))}
@@ -520,33 +430,25 @@ function ToolsIndexRoute() {
 }
 
 /**
- * One facet of the catalogue: a white Panel on Home's ground holding the
- * facet's entries. The face follows the facet's role (Issue #1560):
- *
- *   - `featured` — the whole-card face: each entry IS its real screen
- *     (the committed `/tool-previews/*.webp` capture, the identification
- *     mark the visit purpose names first), on the Home card basis (flat
- *     `bg.surface`, radius `md`, the shared control press/hover motion).
- *     The card fills top-down so two cards in a row share their top
- *     alignment; the entry keeps no box of its own beyond the card face
- *     (DS-3 — the panel is the face).
- *   - `compact` — the row face: icon tile + name + fine tag + one-line
- *     purpose + the entry arrow, so a facet with many Tools scans as a
- *     directory instead of repeating the large card.
- *
- * Both faces are one whole-entry `ControlLink` whose accessible name is
- * the entry's own visible text (WCAG 2.2 SC 2.5.3 Label in Name — the
- * `label-content-name-mismatch` defect Issue #718 fixed on the home
- * capability links; the axe scan on `/tools` caught it, Issue #785).
+ * One facet of the catalogue (round 4): the facet heading, then the
+ * facet's entries as ONE row face on one white Panel — the audited
+ * compact idiom, now full-width and identical across facets (the
+ * audited page's featured-card / compact-row box switch was the
+ * round-4 NO-GO: a type change is not a hierarchy, and the SP
+ * large-thumbnail repetition plus the PC leftover card were its
+ * product). The 主役/補助 relationship lives INSIDE the uniform row:
+ * the 主役 is the Tool's real screen (the committed
+ * `/tool-previews/*.webp` capture — the mark the visitor judges
+ * actual use by), the 補助 is the name + fine tag + one-line purpose
+ * text. The row is one whole-entry
+ * `ControlLink` whose accessible name is the entry's own visible text
+ * (WCAG 2.2 SC 2.5.3 Label in Name — the `label-content-name-mismatch`
+ * defect Issue #718 fixed on the home capability links; the axe scan on
+ * `/tools` caught it, Issue #785).
  */
 function ToolsFacetSection({ facet }: { facet: ToolFacetGroup }) {
-	const featured = facet.variant === 'featured';
 	return (
-		<PageSection
-			rhythm="body"
-			labelledBy={`tools-facet-${facet.id}`}
-			containerVariant="wide"
-		>
+		<PageSection rhythm="body" labelledBy={`tools-facet-${facet.id}`} containerVariant="wide">
 			<h2 id={`tools-facet-${facet.id}`} lang="ja" className={facetHeading}>
 				<MaterialSymbol
 					d={facet.icon}
@@ -558,21 +460,13 @@ function ToolsFacetSection({ facet }: { facet: ToolFacetGroup }) {
 					{facet.labelEn} · {facet.tools.length} 件
 				</span>
 			</h2>
-			{featured ? (
-				<Grid as="ul" columns={2} columnGap="4" rowGap="6" className={listResetClassName}>
+			<Panel padding="4" radius="md">
+				<Grid as="ul" columns={1} columnGap="6" rowGap="4" className={listResetClassName}>
 					{facet.tools.map((tool) => (
-						<ToolCard key={tool.slug} tool={tool} href={`/tools/${tool.slug}`} />
+						<ToolRow key={tool.slug} tool={tool} href={`/tools/${tool.slug}`} />
 					))}
 				</Grid>
-			) : (
-				<Panel padding="4" radius="md">
-					<Grid as="ul" columns={1} columnGap="6" rowGap="4" className={listResetClassName}>
-						{facet.tools.map((tool) => (
-							<ToolRow key={tool.slug} tool={tool} href={`/tools/${tool.slug}`} />
-						))}
-					</Grid>
-				</Panel>
-			)}
+			</Panel>
 		</PageSection>
 	);
 }
@@ -589,124 +483,15 @@ const facetHeading = css({
 	color: 'text.default',
 });
 
-const cardItem = css(gridMin);
+const rowItem = css(gridMin);
 
 /**
- * The featured card face (Issue #1554 Home basis, as `LinksPage` #1569
- * draws it): flat `bg.surface`, radius `md`, no hairline, no shadow —
- * the shared control interaction contract (`controlMotionClass`: the
- * 150ms step and the 1px activation press) comes from `ControlLink`;
- * the lift is the card's own spring translate. The title underline and
- * the CTA fattening are the hover affordances (Issue #887 — ink +
- * underline instead of a colour repaint).
- */
-/** A featured card whose Tool has no committed capture centres its text block. */
-const cardLinkStyles = {
-	display: 'grid',
-	alignContent: 'start',
-	gap: '3',
-	minWidth: '0',
-	padding: '4',
-	backgroundColor: 'bg.surface',
-	borderRadius: 'md',
-	transition: 'translate {durations.spring} {easings.spring}',
-	_hover: {
-		translate: '0 -3px',
-		'& [data-tool-title]': {
-			textDecoration: 'underline',
-		},
-		'& [data-tool-cta]': {
-			// Issue #887: the CTA carries a PERMANENT underline (see
-			// `cta` below), so hover only fattens it instead of
-			// repainting an ink that no longer differs from the body.
-			textDecorationThickness: '2px',
-		},
-	},
-	_active: { translate: '0 0' },
-} as const;
-
-const cardLink = css(cardLinkStyles);
-
-/**
- * Screenshot box. `width` / `height` attributes reserve the aspect ratio
- * before the bytes arrive (the same CLS rule `PortfolioMedia` documents
- * for Issue #486), the fill is `bg.subtle` rather than a border, and
- * `borderRadius` matches the media primitive. No `srcset`: this
- * repository has no image-variant pipeline, so inventing one here would
- * promise renditions the delivery surface cannot produce.
- */
-const previewImage = css({
-	display: 'block',
-	width: '100%',
-	height: 'auto',
-	borderRadius: '6px',
-	backgroundColor: 'bg.subtle',
-});
-
-/** A featured card whose Tool has no committed capture centres its text block. */
-const cardLinkTextOnly = css({
-	...cardLinkStyles,
-	alignContent: 'center',
-});
-
-const titleRow = css({
-	display: 'flex',
-	alignItems: 'center',
-	gap: '2',
-	minWidth: '0',
-});
-
-const toolIcon = css({
-	flexShrink: '0',
-	color: 'text.muted',
-});
-
-const toolTitleBase = css.raw({
-	fontFamily: 'heading',
-	fontWeight: '700',
-	color: 'text.default',
-	lineHeight: '1.25',
-	letterSpacing: '-0.01em',
-	// Declared on the element rather than inside the card's `_hover`
-	// block: the offset only has an effect once the hover rule draws the
-	// underline, and a static declaration is one plain utility instead of
-	// a second compound `:hover [data-tool-title]` selector (~78 B of
-	// shared CSS for the same rendering).
-	textUnderlineOffset: '3px',
-});
-
-const toolTitle = css(toolTitleBase, { fontSize: 'lg' });
-
-const rowTitleText = css(toolTitleBase, { fontSize: 'md' });
-
-const toolDescription = css({
-	fontFamily: 'sans',
-	fontSize: 'md',
-	color: 'text.muted',
-	lineHeight: '1.6',
-});
-
-/**
- * The card's CTA label. The ink + underline affordance is `linkAccent`
- * (DS-2 — the shared const `shared-styles.ts` owns it; this used to be
- * a byte-identical hand copy), with the label's own layout layered on
- * top. Hover fattening comes from the const's own `_hover` plus the
- * card-level `[data-tool-cta]` rule above.
- */
-const cta = css(linkAccent, {
-	display: 'inline-flex',
-	alignItems: 'center',
-	gap: '1',
-	fontFamily: 'sans',
-	fontSize: 'sm',
-	fontWeight: '500',
-});
-
-/**
- * One icon tile (the compact row's leading mark), shared by every row.
- * `aspectRatio` (not a fixed block-size declaration) keeps the tile
- * square without pairing the surface fill with a block-size property —
- * the fill is the tile's classification, not a hand-drawn band.
+ * One icon tile — the FALLBACK leading mark for the rare Tool with no
+ * committed capture (every current entry has one, so the tile renders only
+ * for a future unclassified Tool). `aspectRatio` (not a fixed block-size
+ * declaration) keeps the tile square without pairing the surface fill with
+ * a block-size property — the fill is the tile's classification, not a
+ * hand-drawn band.
  */
 const iconTile = css({
 	display: 'grid',
@@ -719,7 +504,48 @@ const iconTile = css({
 	color: 'text.default',
 });
 
-const rowItem = css(gridMin);
+const toolTitleBase = css.raw({
+	fontFamily: 'heading',
+	fontWeight: '700',
+	color: 'text.default',
+	lineHeight: '1.25',
+	letterSpacing: '-0.01em',
+	// Declared on the element rather than inside the row's `_hover`
+	// block: the offset only has an effect once the hover rule draws the
+	// underline, and a static declaration is one plain utility instead of
+	// a second compound `:hover [data-tool-title]` selector (~78 B of
+	// shared CSS for the same rendering).
+	textUnderlineOffset: '3px',
+});
+
+const rowTitleText = css(toolTitleBase, { fontSize: 'md' });
+
+/**
+ * The row's real-screen mark (round-4 主役). A FIXED box (the committed
+ * capture's 1200:669 ratio, rounded to 120 × 68) with `objectFit: cover`:
+ * every row shares one mark size, so the directory's baseline stays on one
+ * line and the facet's rows scan as a table, not as a filmstrip of mixed
+ * boxes. The fill is `bg.subtle` (not a border) and `borderRadius` matches
+ * the media primitive. No `srcset`: this repository has no image-variant
+ * pipeline, so inventing one here would promise renditions the delivery
+ * surface cannot produce.
+ */
+const rowThumb = css({
+	display: 'block',
+	flexShrink: '0',
+	width: '120px',
+	height: '68px',
+	borderRadius: 'sm',
+	backgroundColor: 'bg.subtle',
+	objectFit: 'cover',
+});
+
+const titleRow = css({
+	display: 'flex',
+	alignItems: 'center',
+	gap: '2',
+	minWidth: '0',
+});
 
 const rowLink = css({
 	display: 'flex',
@@ -754,71 +580,29 @@ const rowArrow = css({
 	rotate: '-45deg',
 });
 
-function ToolCard({ tool, href }: { tool: ToolIndexEntry; href: string }) {
+function ToolRow({ tool, href }: { tool: ToolIndexEntry; href: string }) {
 	const icon = TOOL_ICONS[tool.slug] ?? FALLBACK_TOOL_ICON;
 	const preview = TOOL_PREVIEWS[tool.slug];
-	// No `data-tool-state` on an OPEN card: the attribute is the disabled
+	// No `data-tool-state` on an OPEN row: the attribute is the disabled
 	// marker the prod-smoke row-classification probe reads
 	// (`browser/prod/smoke.spec.ts`), and it treats "linked kind" as "carries
 	// a /tools/<slug> anchor and NO state attribute". A state value on
 	// this row would read there as a misclassified row even though
 	// nothing is disabled.
 	return (
-		<li data-tool-slug={tool.slug} className={cardItem}>
-			{/* The accessible name comes from the card's own content, NOT
-			    from `aria-labelledby`/`aria-label`. The whole card is the
-			    link, so its visible text is the name plus the description
-			    plus 「開く」; pinning the name to the name alone is what
-			    WCAG 2.2 SC 2.5.3 (Label in Name) forbids — the same
-			    `label-content-name-mismatch` defect Issue #718 fixed on
-			    the home capability links. The axe scan on `/tools`
-			    caught it (Issue #785). */}
-			<ControlLink href={href} className={preview ? cardLink : cardLinkTextOnly}>
-				{preview ? (
-					<img
-						alt={preview.alt}
-						className={previewImage}
-						decoding="async"
-						height={preview.height}
-						loading="lazy"
-						src={preview.src}
-						width={preview.width}
-					/>
-				) : null}
-				<span className={titleRow}>
-					<MaterialSymbol className={toolIcon} d={icon} size={18} />
-					<span data-tool-title className={toolTitle}>
-						{tool.display_name}
-					</span>
-					{TOOL_TAGS[tool.slug] ? (
-						<Badge className={css({ flexShrink: '0', fontFamily: 'mono' })}>
-							{TOOL_TAGS[tool.slug]}
-						</Badge>
-					) : null}
-				</span>
-				<span className={toolDescription}>{tool.description_ja}</span>
-				<span data-tool-cta className={cta}>
-					開く
-					{/* Issue #1298 — `open_in_new` marks that activating the
-					    card leaves this index for the Tool's own
-					    full-viewport surface, the same affordance an
-					    external link carries. */}
-					<MaterialSymbol d={OPEN_IN_NEW_PATH} size={16} />
-				</span>
-			</ControlLink>
-		</li>
-	);
-}
-
-function ToolRow({ tool, href }: { tool: ToolIndexEntry; href: string }) {
-	const icon = TOOL_ICONS[tool.slug] ?? FALLBACK_TOOL_ICON;
-	// Same no-`data-tool-state` rule as `ToolCard` above.
-	return (
 		<li data-tool-slug={tool.slug} className={rowItem}>
+			{/* The accessible name comes from the row's own visible text, NOT
+			    from `aria-labelledby`/`aria-label`; the real-screen mark is
+			    decorative (`alt=""`) because the row's text already names the
+			    Tool — the same Label-in-Name rule Issues #718/#785 fixed. */}
 			<ControlLink href={href} className={rowLink}>
-				<span className={iconTile}>
-					<MaterialSymbol d={icon} size={20} />
-				</span>
+				{preview ? (
+					<img alt="" className={rowThumb} decoding="async" loading="lazy" src={preview} />
+				) : (
+					<span className={iconTile}>
+						<MaterialSymbol d={icon} size={20} />
+					</span>
+				)}
 				<span className={rowBody}>
 					<span className={titleRow}>
 						<span data-tool-title className={rowTitleText}>
@@ -841,6 +625,9 @@ function ToolRow({ tool, href }: { tool: ToolIndexEntry; href: string }) {
 function PlannedToolItem({ tool }: { tool: ToolIndexEntry }) {
 	const icon = TOOL_ICONS[tool.slug] ?? FALLBACK_TOOL_ICON;
 	return (
+		// A waiting row is deliberately NOT a link (the prod-smoke row probe
+		// treats any anchor on it as a misclassification), so it shares the row
+		// anatomy without a `ControlLink` and without the arrow.
 		<li data-tool-slug={tool.slug} data-tool-state="host_disabled" className={rowItem}>
 			<span className={titleRow}>
 				<span className={iconTile}>

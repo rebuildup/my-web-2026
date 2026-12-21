@@ -298,43 +298,22 @@ export function PortfolioDetail({ project, adjacent, adjacentProjects }: Portfol
 									</span>
 								) : null}
 							</Cluster>
-							{cover !== null || video !== null ? (
-								<div className={css(vStackGap4)}>
-									{/* The work is the page's primary plane: the
-									    representative cover fills the white rounded
-									    16/9 card (the index card frame, enlarged),
-									    and the validated video facade rides below
-									    it. A project with a video but no cover
-									    gets the facade alone — an empty card would
-									    be a dead plane. */}
-									{cover ? (
-										<div className={coverCardClassName}>
-											<PortfolioMediaFigure
-												media={cover}
-												loading="eager"
-												frameAspectRatio="16 / 9"
-												className={css({ '& img': { borderRadius: '0', border: 'none' } })}
-											/>
-										</div>
-									) : null}
-									{video ? <PortfolioVideoFacade video={video} /> : null}
-									<div className={css(vStackGap4)}>
-										{detailHeading}
-										{summaryLine}
-										{rolePeriodList}
-										{facetChips}
-										{linkChips}
-									</div>
+							{detailHeading}
+							{summaryLine}
+							{cover ? (
+								<div className={coverCardClassName}>
+									<PortfolioMediaFigure
+										media={cover}
+										loading="eager"
+										frameAspectRatio="16 / 9"
+										className={css({ '& img': { borderRadius: '0', border: 'none' } })}
+									/>
 								</div>
-							) : (
-								<div className={css(vStackGap4)}>
-									{detailHeading}
-									{summaryLine}
-									{rolePeriodList}
-									{facetChips}
-									{linkChips}
-								</div>
-							)}
+							) : null}
+							{video ? <PortfolioVideoFacade video={video} /> : null}
+							{rolePeriodList}
+							{facetChips}
+							{linkChips}
 							{/* ADR-0019 §2.5 — an asset published without a
 							    rights record says so, on the page that shows
 							    the asset. */}

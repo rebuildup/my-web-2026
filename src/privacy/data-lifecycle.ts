@@ -238,22 +238,26 @@ export const DELETION_REQUEST_CHANNEL = {
  *     analytics" — and it stays scoped to analytics, because the
  *     access counter records aggregate hits regardless of consent
  *     and a blanket「同意まで記録はありません」would overstate.
- *   - Issue #1593 split the sentence along the consent/notice line:
- *     what stays here is only what a visitor needs BEFORE acting
- *     (the reaction is recorded, an identifier cookie is issued,
- *     analytics does not run until consent). The storage detail —
- *     what is written where and for how long — is the registry's
- *     job and is delegated to the linked notice; restating the D1
- *     row here created a second prose source that could drift and
- *     bloated the end of every page that embeds the widget.
+ *   - Issue #1593 split the sentence along the consent/notice line,
+ *     then narrowed it to the round-5 audit bar (comment on PR
+ *     #1609): what stays here is only what a visitor needs BEFORE
+ *     acting (the reaction is recorded, an identifier cookie is
+ *     issued, analytics does not run until consent) plus the
+ *     shortest pointer to the details. The vendor name, the storage
+ *     detail (what is written where and for how long) and the
+ *     deletion wording are all delegated to the linked notice —
+ *     restating them here created a second prose source that could
+ *     drift and bloated the end of every page that embeds the
+ *     widget. `compact.test.tsx` pins the size so the line cannot
+ *     quietly grow back.
  *   - It names no retention number and no deletion channel — those
  *     are the registry entries' job, and restating them here would
  *     create a second source that can drift.
  */
 export const PUBLIC_COMPACT_DATA_NOTICE = {
 	statement: {
-		ja: 'このページでリアクションを記録・解除すると、訪問者識別子 Cookie（`mw_actor_id`）が発行されます。閲覧解析（Google Analytics 4）は同意するまで行われません。保存される項目・保持期間・削除方法の詳細は、次の通知に記載しています。',
-		en: 'Recording or removing a reaction on this page issues the visitor-identifier cookie `mw_actor_id`. Web analytics (Google Analytics 4) does not run until consent is given. What is stored, how long it is kept and how it is deleted is described in the notice linked below.',
+		ja: 'リアクションを記録・解除すると、訪問者識別子 Cookie（`mw_actor_id`）が発行されます。閲覧解析は同意するまで行われません。詳細は次の通知に。',
+		en: 'Recording or removing a reaction issues the visitor-identifier cookie `mw_actor_id`. Web analytics does not run until consent. Details: the notice below.',
 	},
 	/**
 	 * The label of the link into the home footer notice. It restates

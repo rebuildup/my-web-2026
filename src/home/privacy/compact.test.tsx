@@ -55,6 +55,14 @@ describe('PrivacyNoticeCompact', () => {
 		expect(html).toContain('does not run until consent');
 	});
 
+	it('stays compact — the size cap is the round-5 audit bar (Issue #1593)', () => {
+		// The round-3 → round-5 audits kept rejecting the end-of-page
+		// block because the bilingual prose grew back. Pin the size the
+		// audit accepted: the whole JA statement fits in ~4 SP lines.
+		expect(PUBLIC_COMPACT_DATA_NOTICE.statement.ja.length).toBeLessThan(90);
+		expect(PUBLIC_COMPACT_DATA_NOTICE.statement.en.length).toBeLessThan(180);
+	});
+
 	it('delegates the storage detail to the linked notice (Issue #1593)', () => {
 		// What is stored where and for how long belongs to the
 		// 「データと保持期間」 registry, not to this line: restating the
@@ -62,7 +70,8 @@ describe('PrivacyNoticeCompact', () => {
 		// The link — not a local restatement — is the delegation.
 		const html = renderCompact();
 		expect(html).not.toContain('データベース');
-		expect(html).not.toContain('reaction row in the database');
+		expect(html).not.toContain('保存される項目');
+		expect(html).not.toContain('What is stored');
 		expect(html).not.toContain('31536000');
 		expect(html).toContain('href="/privacy#data-notice"');
 	});

@@ -440,10 +440,16 @@ function FeaturedMedia({ project }: { project: PortfolioProject }) {
 	);
 }
 
-/** `2025` — the publisher stores a calendar year as UTC January 1. */
+/**
+ * `2025` — the publisher stores a calendar year as UTC January 1. A
+ * row without a period label whose `periodStart` is the epoch (0 ms —
+ * the seed data carries several) contributes NO year: rendering
+ * "1970" would state a production fact the data does not hold.
+ */
 function workYear(project: PortfolioProject): string | null {
+	if (project.periodLabel?.trim()) return project.periodLabel.trim();
 	const startYear = new Date(project.periodStart).getUTCFullYear();
-	return project.periodLabel?.trim() || (Number.isFinite(startYear) ? String(startYear) : null);
+	return Number.isFinite(startYear) && startYear > 1970 ? String(startYear) : null;
 }
 
 /* -------------------------------------------------------------------------- */

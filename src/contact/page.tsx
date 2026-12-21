@@ -12,6 +12,7 @@ import {
 	bodySansMdReset,
 	noteMonoSm,
 	noteSansSm,
+	noteSansSmBare,
 	vStackGap1,
 } from '../editorial/primitives/type/shared-styles.ts';
 import { PURPOSE_LABEL_EN, PURPOSE_LABEL_JA } from './labels.ts';
@@ -34,58 +35,85 @@ export interface ContactPageProps {
 }
 
 /**
- * `/contact` page composition (Issue #103; visual refresh #1558).
+ * `/contact` page composition (Issue #103; round-4 re-submission of
+ * the Issue #1558 refresh — the round-3 audit verdict is about the
+ * ORDER: the contact route surfaced only after a long lead, a
+ * full-width band and a right panel, explanations and the freshness
+ * note; on SP the prose outweighed the route; the raw address and
+ * the re-verification circumstances carried too much weight).
  *
- * Information design: the CONTACT ROUTE is the protagonist. The
- * hero states the fail-closed contract (verified-only, count) and
- * carries the "before you write" panel in its right column — the
- * two adjacent surfaces (/commission for commission intake, /links
- * for the public-account index) — so the hero band answers "where
- * do I write?" and the section below answers "which channel is
- * live?" without repeating one another.
+ * The composition now answers "how do I reach the owner?" FIRST:
  *
- * The channel list sits on ONE white rounded Panel (the Home card
- * basis): the freshest channel is the large primary entry, any
- * further channels are compact entries separated by content-width
- * hairlines inside the same panel — 主役大 + 補助小, never a
- * uniform row repetition.
+ *   1. the hero is a compact TITLE BAND — the eyebrow, the h1 and
+ *      one short lead (the count + the fail-closed fact, once).
+ *      `PageHero` endorses the title-led variant when a page has
+ *      nothing for the right column (activity / privacy), so the
+ *      band reads as one small entry unit and the empty right
+ *      half is a deliberate title page, not a hole;
+ *   2. the channel card is the page's PROTAGONIST: the first
+ *      content block under the band, full reading measure. The
+ *      route's display name IS the action link — the first thing
+ *      a visitor can read is also the first thing they can
+ *      click. The address and the verification facts follow as
+ *      small meta (reference / status), never the headline;
+ *   3. the freshness note sits AFTER the card (compact), not
+ *      before it;
+ *   4. /commission and /links close the page as clearly
+ *      auxiliary text rows — 補助導線, one quiet block, no
+ *      second card (one protagonist face, no equal-rank boxes).
  *
- * Each channel entry carries: label / label-en / purpose label
- * (用途) / verified-relative date with a StateMark status cue /
- * external link with safe rel-target attrs. No JS interactivity —
- * the page is fully static SSR.
+ * Facts kept: fail-closed display validity (only verified
+ * channels listed), publication conditions (what is NOT listed),
+ * the freshness contract (re-verification note for `due`
+ * channels). What was consolidated: the count / verification
+ * sentences the hero, the section heading and the aside each
+ * repeated — every fact now appears exactly once, in the block
+ * the visitor reads it in.
  */
+
+/**
+ * The hero lead: the count and the fail-closed fact, in two short
+ * sentences. The empty case renders no lead at all — the
+ * empty-state panel below carries the sentence, and the hero stays
+ * a bare title page.
+ */
+function heroLead(channels: readonly PublicContactChannel[]): string | undefined {
+	if (channels.length === 0) return undefined;
+	return `連絡先は ${channels.length} 件です。実在を確認できた channel だけを掲載しています。`;
+}
+
 export function ContactPage({ channels, empty, unverifiableCount }: ContactPageProps) {
 	const auditDue = !empty && channels.some((ch) => ch.audit === 'due');
 	return (
 		<>
 			<SkipLink />
-			{/* The hero band (sunken plate + wash) states the CONTRACT;
-			    the aside panel carries the destinations. The two columns
-			    read as one entry band (PageHero, Issue #1553 basis). */}
+			{/* Issue #1553 basis: the compact title band. The contact card
+			    right below it is the protagonist — the band stays an entry
+			    unit, never an essay before the route. */}
 			<PageHero
 				labelledBy="contact-hero-title"
 				eyebrow="my-web-2026 · /contact"
 				title="Contact"
-				description={`現在掲載している連絡手段は ${channels.length} 件です。いずれも公開前に実在を確認した channel で、最終確認から時間が経過したものには要再検証の注記を付けています。メール直送やフォームなど、掲載されていない手段は現在公開していません。`}
-				asideLabel="連絡の前に / Before you write"
-				aside={<BeforeYouWritePanel />}
+				description={heroLead(channels)}
 			/>
 			<main id="main">
 				<PageSection labelledBy="channels-heading" name="contact">
 					<SectionHeading
 						id="channels-heading"
 						eyebrow="Channels"
-						title="現在利用可能な channel"
-						description="各 channel には用途を明示しています。連絡も返信も、掲載先（GitHub の Issue / Discussion など）の公開の場で行われます。"
+						title="連絡先"
 						variant="default"
 					/>
 					{empty ? (
 						<EmptyState unverifiable={unverifiableCount > 0} />
 					) : (
-						<Stack gap="3">
-							{auditDue ? <AuditDueNotice /> : null}
+						<Stack gap="4">
+							{/* 主役大: the route card, first in the reading order. */}
 							<ChannelPanel channels={channels} />
+							{/* the freshness note follows the route it describes. */}
+							{auditDue ? <AuditDueNote /> : null}
+							{/* 補助導線: auxiliary routes as quiet text rows. */}
+							<OtherRoutes />
 						</Stack>
 					)}
 				</PageSection>
@@ -95,41 +123,42 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 }
 
 /**
- * The hero's right-column panel: the two adjacent destinations and
- * the boundary of this page, as labelled rows instead of a bare
- * paragraph (every link states WHAT it is for).
+ * 補助導線. The two destinations adjacent to this page, as quiet
+ * text rows — not a second card, so the page keeps ONE protagonist
+ * face and the auxiliary tier never reads as an equal-rank box.
  */
-function BeforeYouWritePanel() {
+function OtherRoutes() {
 	return (
-		<Panel variant="surface" padding="4" radius="md" data-testid="contact-before-panel">
-			<Stack as="ul" gap="3" className={listResetClassName}>
-				<li className={css(vStackGap1)}>
-					<span lang="ja" className={css(noteSansSm, { fontWeight: '600' })}>
-						制作依頼・受付状況
-					</span>
+		<div data-testid="contact-other-routes" className={css(vStackGap1)}>
+			<p lang="ja" className={css(noteSansSmBare, { margin: '0' })}>
+				ほかの入り口
+			</p>
+			<Stack as="ul" gap="2" className={listResetClassName}>
+				<li className={css(noteSansSm)}>
+					<span lang="ja">制作依頼・受付状況 — </span>
 					<TextLink href="/commission" data-testid="contact-commission-link">
 						/commission
 					</TextLink>
 				</li>
-				<li className={css(vStackGap1)}>
-					<span lang="ja" className={css(noteSansSm, { fontWeight: '600' })}>
-						公開アカウントの一覧
-					</span>
+				<li className={css(noteSansSm)}>
+					<span lang="ja">公開アカウントの一覧 — </span>
 					<TextLink href="/links" data-testid="contact-links-link">
 						/links
 					</TextLink>
 				</li>
 			</Stack>
-			<p lang="ja" className={css(noteSansSm, { margin: '0', marginBlockStart: '3' })}>
-				上記以外の連絡経路は、このページの channel からご利用ください。
+			{/* the boundary of this page, stated once: what is NOT listed. */}
+			<p lang="ja" className={css(noteSansSmBare, { margin: '0' })}>
+				メール直送やフォームなど、上記以外の連絡手段は現在公開していません。
 			</p>
-		</Panel>
+		</div>
 	);
 }
 
 /**
- * The one channel panel. `freshest` order is the data layer's
- * listing order; the first entry renders large, the rest compact.
+ * The channel card. `freshest` order is the data layer's listing
+ * order; the first entry renders large, the rest compact — 主役大 +
+ * 補助小, never a uniform row repetition.
  */
 function ChannelPanel({ channels }: { channels: readonly PublicContactChannel[] }) {
 	return (
@@ -148,8 +177,8 @@ function ChannelPanel({ channels }: { channels: readonly PublicContactChannel[] 
 					className={
 						index > 0
 							? css({
-									marginBlockStart: '6',
-									paddingBlockStart: '6',
+									marginBlockStart: '4',
+									paddingBlockStart: '4',
 									borderBlockStartWidth: '1px',
 									borderBlockStartStyle: 'solid',
 									borderBlockStartColor: 'border.subtle',
@@ -164,117 +193,88 @@ function ChannelPanel({ channels }: { channels: readonly PublicContactChannel[] 
 	);
 }
 
-/** The single-entry anchor target (the link lives in the entry). */
 function ChannelEntry({ channel, primary }: { channel: PublicContactChannel; primary: boolean }) {
-	const days = channel.verifiedDaysAgo;
 	// Issue #300: `word-break: break-all` tore long links mid-segment
 	// (「my-web-2/**026**」 on a 375px line — a three-character orphan).
 	// A `<wbr>` after each "/" gives the line breaker a path-segment
 	// boundary to prefer; `overflow-wrap: break-word` stays as the
 	// fallback for a single segment wider than the column. `<wbr>`
 	// (rather than an embedded U+200B) keeps the copyable text EXACTLY
-	// the URL — selecting the rendered link yields no invisible
+	// the URL — selecting the rendered address yields no invisible
 	// characters.
 	const urlSegments = channel.url.split('/');
 	const verified = verifiedLabel(channel);
 	return (
 		<>
-			{/* the index row's anchor target — the link lives in the entry
-			    column, the destination lives here. It sits OUTSIDE the
-			    entry's grid: a visually-hidden but in-flow child would
-			    still claim the first grid cell and flip the columns. */}
+			{/* the entry's anchor target — the link lives in the entry.
+			    It sits OUTSIDE the entry's flow: a visually-hidden but
+			    in-flow child would still claim the first flex cell and
+			    shift the content. */}
 			<span id={`contact-channel-${channel.id}`} className="sr-only" />
-			<div
-				className={css({
-					display: 'grid',
-					gridTemplateColumns: {
-						base: 'minmax(0, 1fr)',
-						lg: primary ? 'minmax(0, 5fr) minmax(0, 7fr)' : 'minmax(0, 1fr)',
-					},
-					columnGap: '6',
-					rowGap: { base: '3', lg: '2' },
-					alignItems: 'start',
-				})}
-			>
-				<div className={css(vStackGap1)}>
-					<span
-						lang="ja"
-						className={css({
-							fontFamily: 'sans',
-							fontSize: primary ? 'xl' : 'md',
-							fontWeight: '700',
-							color: 'text.default',
-							lineHeight: '1.3',
-						})}
-					>
-						{channel.label}
-					</span>
-					<span lang="en" className={css(noteMonoSm)}>
-						{channel.labelEn}
-					</span>
-					{primary ? (
-						<p
-							lang="ja"
-							className={css(bodySansMdReset, {
-								margin: '0',
-								marginBlockStart: '3',
-								color: 'text.muted',
-							})}
-						>
-							<span lang="ja">用途: {PURPOSE_LABEL_JA[channel.purpose]}</span>
-							<span lang="en"> · {PURPOSE_LABEL_EN[channel.purpose]}</span>
-						</p>
-					) : (
-						<p lang="ja" className={css(noteSansSm, { margin: '0' })}>
-							<span lang="ja">用途: {PURPOSE_LABEL_JA[channel.purpose]}</span>
-							<span lang="en"> · {PURPOSE_LABEL_EN[channel.purpose]}</span>
-						</p>
-					)}
-				</div>
-				<div
+			<div className={css({ display: 'flex', flexDirection: 'column', gap: '2', minWidth: '0' })}>
+				{/* The route itself is the ACTION: the channel's display
+				    name is the link, so the first thing a visitor can READ
+				    is the first thing they can CLICK (the round-4 fix). The
+				    address follows as a small meta note — reference and
+				    copyable, never the headline. */}
+				<TextLink
+					variant="standalone"
+					href={channel.url}
+					rel="noopener noreferrer"
+					target="_blank"
+					data-testid="contact-channel-link"
 					className={css({
-						display: 'flex',
-						flexDirection: 'column',
-						gap: '2',
-						minWidth: '0',
+						alignSelf: 'flex-start',
+						fontFamily: 'sans',
+						fontSize: primary ? 'xl' : 'md',
+						fontWeight: '700',
+						lineHeight: '1.3',
 					})}
 				>
-					{/* Issue #1524 — the external-link affordance is the
-				    TextLink primitive's (DS-2 C-6): ink + underline + hover
-				    ink step + focus ring are the same contract the Home
-				    rows use — `standalone` is the row-level variant. The
-				    safe `rel`/`target` pair and the `→` leave-site mark are
-				    unchanged. */}
-					<TextLink
-						variant="standalone"
-						href={channel.url}
-						rel="noopener noreferrer"
-						target="_blank"
-						data-testid="contact-channel-link"
+					{channel.label}
+					<span aria-hidden="true">→</span>
+				</TextLink>
+				<span lang="en" className={css(noteMonoSm)}>
+					{channel.labelEn}
+				</span>
+				<p
+					lang="ja"
+					className={css(primary ? bodySansMdReset : noteSansSm, {
+						margin: '0',
+						color: primary ? 'text.muted' : undefined,
+					})}
+				>
+					<span lang="ja">用途: {PURPOSE_LABEL_JA[channel.purpose]}</span>
+					<span lang="en"> · {PURPOSE_LABEL_EN[channel.purpose]}</span>
+				</p>
+				{primary ? (
+					<p
+						lang="ja"
+						className={css(noteSansSm, {
+							margin: '0',
+							color: 'text.muted',
+						})}
 					>
-						<span
-							// Flex item inside the inline-flex link: a single
-							// over-long URL segment must be allowed to shrink
-							// below its min-content width, or the row overflows
-							// at 375px instead of wrapping at a `<wbr>`.
-							className={css({ minWidth: '0', overflowWrap: 'break-word' })}
-						>
-							{urlSegments.map((segment, index) => (
-								<Fragment key={`${index}:${segment}`}>
-									{index > 0 ? (
-										<>
-											/
-											<wbr />
-										</>
-									) : null}
-									{segment}
-								</Fragment>
-							))}
-						</span>
-						<span aria-hidden="true">→</span>
-					</TextLink>
-					<span className={css(noteMonoSm)}>{verified}</span>
-				</div>
+						連絡も返信も、掲載先の公開の場で行われます。
+					</p>
+				) : null}
+				{/* the address — reference meta, small and copyable */}
+				<span className={css(noteMonoSm)}>
+					{urlSegments.map((segment, index) => (
+						<Fragment key={`${index}:${segment}`}>
+							{index > 0 ? (
+								<>
+									/
+									<wbr />
+								</>
+							) : null}
+							{segment}
+						</Fragment>
+					))}
+				</span>
+				<span lang="ja" className={css(noteMonoSm, { color: 'text.muted' })}>
+					{verified}
+				</span>
 			</div>
 		</>
 	);
@@ -287,7 +287,7 @@ function verifiedLabel(channel: PublicContactChannel): string {
 		// audit window has elapsed. It stays listed — date age alone
 		// must not remove a real route — with an explicit
 		// re-verification note instead of a freshness claim.
-		return `${days} 日前に最終確認・要再検証 / last verified ${days} day${days === 1 ? '' : 's'} ago — re-verification due`;
+		return `最終確認 ${days} 日前 — 要再検証 / last verified ${days} day${days === 1 ? '' : 's'} ago · re-verification due`;
 	}
 	if (Number.isNaN(days)) {
 		return '検証日を確認できません / verification date unavailable';
@@ -297,32 +297,38 @@ function verifiedLabel(channel: PublicContactChannel): string {
 		// `unknown`, which never reaches the page.
 		return '検証日が未来です / verification date is in the future';
 	}
-	return `${days} 日前に検証 / verified ${days} day${days === 1 ? '' : 's'} ago`;
+	return `最終確認 ${days} 日前 / last verified ${days} day${days === 1 ? '' : 's'} ago`;
 }
 
-function AuditDueNotice() {
+/**
+ * The freshness note — compact, AFTER the card, one sentence per
+ * fact. The shared-data retention prose the earlier audit recorded
+ * at the page end is #1593's surface and stays untouched by this
+ * PR (the reactions widget and its privacy pointer in the route
+ * file are likewise unchanged).
+ */
+function AuditDueNote() {
 	return (
 		<Panel
 			as="p"
 			variant="subtle"
-			padding="4"
+			padding="3"
 			radius="md"
 			data-testid="contact-audit-due"
 			className={css({
 				margin: '0',
 				display: 'flex',
 				alignItems: 'center',
-				gap: '3',
+				gap: '2',
 				fontFamily: 'sans',
-				fontSize: 'md',
+				fontSize: 'sm',
 				lineHeight: '1.6',
 				color: 'text.muted',
 			})}
 		>
 			<StateMark kind="unobserved" size="sm" />
-			<span>
-				最終確認から時間が経過した channel があります。
-				経路の実在は確認済みですが、最新の状態は未確認です。
+			<span lang="ja">
+				最終確認から時間が経過した channel があります。経路の実在は確認済みです。
 			</span>
 		</Panel>
 	);

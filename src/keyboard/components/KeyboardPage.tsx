@@ -81,15 +81,16 @@ const bodyStyle = css({
 	gap: '5',
 });
 
-// Issue #1526 (DS-3 §4.4): the sync status sits inside a
-// `PageSection tone="sunken"` band — the section already frames it,
-// so the strip itself is NOT a card ("the section already frames it"
-// is the named anti-pattern). Structure without a box.
+// Round-3 refresh (Issue #1561): the freshness record is no longer a
+// full-bleed sunken band — it is a compact meta row that sits between
+// the section heading and the explorer panel. Structure by proximity
+// and the StateMark, not by a tone plate.
 const statusStripStyle = css({
 	display: 'flex',
 	flexDirection: { base: 'column', md: 'row' },
 	alignItems: { base: 'flex-start', md: 'center' },
 	gap: '3',
+	marginBlockEnd: '4',
 });
 
 const statusTextStyle = css({
@@ -107,15 +108,15 @@ const metaTextStyle = css({
 	color: 'text.muted',
 });
 
-// Issue #1526 (DS-3 §4.4): the two platform flow blocks are peer
-// reading matter in a Grid pair — the mechanical test (replace the box
-// with whitespace plus one hairline and lose no meaning)
-// says they must NOT be cards. Proximity and the step list carry the
-// structure; no border, no fill.
+// Round-3 refresh (Issue #1561): the two platform flows read as a
+// figure — each flow is a white rounded Panel whose steps ride a
+// vertical node rail (タイムライン縦軸＋ノード), replacing the mono
+// `01 — 02 —` index list. The rail is feature-level composition of
+// existing tokens; no new primitive.
 const flowCardStyle = css({
 	display: 'flex',
 	flexDirection: 'column',
-	gap: '3',
+	gap: '4',
 });
 
 const flowTitleStyle = css({
@@ -129,22 +130,42 @@ const flowTitleStyle = css({
 	color: 'text.default',
 });
 
-const flowStepStyle = css({
+const flowRailStyle = css({
+	margin: '0',
+	paddingInlineStart: '0',
+	listStyle: 'none',
 	display: 'flex',
-	gap: '2',
-	alignItems: 'baseline',
-	fontSize: 'sm',
-	lineHeight: '1.6',
-	color: 'text.default',
-});
-
-const flowIndexStyle = css({
-	fontFamily: 'mono',
-	fontSize: 'xs',
-	// Issue #887: a step index, not a link — same rule as the hero
-	// eyebrow above: `text.accent` is reserved for real anchors.
-	color: 'text.default',
-	minWidth: '1.5rem',
+	flexDirection: 'column',
+	'& li': {
+		position: 'relative',
+		borderInlineStartWidth: '1px',
+		borderInlineStartStyle: 'solid',
+		borderInlineStartColor: 'border.subtle',
+		paddingInlineStart: '4',
+		paddingBlockEnd: '4',
+		fontSize: 'sm',
+		lineHeight: '1.6',
+		color: 'text.default',
+	},
+	'& li:last-child': {
+		borderInlineStartColor: 'transparent',
+		paddingBlockEnd: '0',
+	},
+	// The node dot sits on the rail. The fill matches the panel face so
+	// the rail line reads as interrupted by a node, not crossed.
+	'& li::before': {
+		content: '""',
+		position: 'absolute',
+		insetInlineStart: 'calc(-0.375rem - 0.5px)',
+		insetBlockStart: '0.1875rem',
+		width: '0.75rem',
+		height: '0.75rem',
+		borderRadius: 'full',
+		backgroundColor: 'bg.surface',
+		borderWidth: '1px',
+		borderStyle: 'solid',
+		borderColor: 'border.strong',
+	},
 });
 
 const noteListStyle = css({
@@ -450,35 +471,42 @@ function KeyboardPageReady({
 
 	return (
 		<div>
-			{/* Issue #1166 — the sync status is a supporting band (the
-			    page's freshness record), and the source list at the end is
-			    the last statement. Issue #1298 promoted the diagram
-			    section directly under this band: the keyboard drawing is
-			    the page's best visual asset and was buried under the
-			    spec tables, so it now leads the reading order. */}
-			<PageSection label="同期状態" tone="sunken">
-				<div className={statusStripStyle}>
-					<StateMark kind={data.freshness === 'fresh' ? 'ok' : 'degraded'} size="sm" />
-					<p className={statusTextStyle}>
-						{data.freshness === 'fresh'
-							? '公開リポジトリから取得した時点の内容を表示しています。ページはリクエスト時に外部へアクセスしません。'
-							: `最終同期から ${data.ageDays} 日経過しています。表示は取得時点の内容で、現在の設定と異なる可能性があります。`}
-					</p>
-					<p className={metaTextStyle}>
-						{formatDate(data.syncedAt)} 同期 / {data.manifest.sources.length} sources
-					</p>
-				</div>
-			</PageSection>
-
-			<PageSection labelledBy="keyboard-layers-heading" id="keyboard-layers">
+			{/* Issue #1166 — the diagram is the page's best visual asset
+			    and leads the reading order (Issue #1298). Round 3
+			    (Issue #1561): the freshness record is a compact meta row
+			    above the explorer panel, and the explorer itself —
+			    tabs, diagram, key detail — sits in one white rounded
+			    panel (the Home card face) as the page's 主役 block.
+			    The numbered `01 —` eyebrows are gone. */}
+			<PageSection
+				labelledBy={`${baseId}-layers`}
+				id="keyboard-layers"
+				rhythm="feature"
+				// The key-position drawing is the page's hero figure and its
+				// intrinsic canvas is ~710px wide; the wide canvas keeps the
+				// first view of the diagram nearly complete next to the key
+				// detail rail instead of scrolled (the internal scroll
+				// region stays the phone contract).
+				containerVariant="wide"
+			>
 				<SectionHeading
-					id="keyboard-layers-heading"
-					eyebrow="01 — layers"
+					id={`${baseId}-layers`}
 					title="配列とレイヤー"
 					description="プラットフォームを選び、次にレイヤーを選びます。キーを選ぶと、tap / hold の分岐と元の構文を表示します。"
 				/>
 				<div className={bodyStyle}>
-					<div>
+					<div className={statusStripStyle}>
+						<StateMark kind={data.freshness === 'fresh' ? 'ok' : 'degraded'} size="sm" />
+						<p className={statusTextStyle}>
+							{data.freshness === 'fresh'
+								? '公開リポジトリから取得した時点の内容を表示しています。ページはリクエスト時に外部へアクセスしません。'
+								: `最終同期から ${data.ageDays} 日経過しています。表示は取得時点の内容で、現在の設定と異なる可能性があります。`}
+						</p>
+						<p className={metaTextStyle}>
+							{formatDate(data.syncedAt)} 同期 / {data.manifest.sources.length} sources
+						</p>
+					</div>
+					<Panel padding="4" radius="md">
 						<div role="tablist" aria-label="プラットフォーム" className={tabListStyle}>
 							{data.catalog.platforms.map((entry, index) => {
 								const selected = entry.id === platform.id;
@@ -592,7 +620,7 @@ function KeyboardPageReady({
 								</div>
 							)}
 						</div>
-					</div>
+					</Panel>
 
 					{data.catalog.warnings.length > 0 ? (
 						<div>
@@ -610,7 +638,6 @@ function KeyboardPageReady({
 			<PageSection labelledBy={`${baseId}-how`}>
 				<SectionHeading
 					id={`${baseId}-how`}
-					eyebrow="02 — mechanism"
 					title="二段階で決まる"
 					description="macOS は OS 側のキー差し替えと Kanata のレイヤーが直列に重なります。Windows は Kanata の入力順そのものを表示します。"
 				/>
@@ -627,7 +654,6 @@ function KeyboardPageReady({
 				<PageSection labelledBy={`${baseId}-hidutil`}>
 					<SectionHeading
 						id={`${baseId}-hidutil`}
-						eyebrow="03 — hidutil"
 						title="macOS のベース差し替え"
 						description="hidutil は物理キーの出力を先に変えます。Kanata はその後の入力をレイヤーで解釈します。"
 					/>
@@ -674,15 +700,16 @@ function KeyboardPageReady({
 				</PageSection>
 			) : null}
 
-			<PageSection labelledBy={`${baseId}-sources`} tone="raised">
+			<PageSection labelledBy={`${baseId}-sources`}>
 				<SectionHeading
 					id={`${baseId}-sources`}
-					eyebrow="04 — provenance"
 					title="出典と同期"
 					description="表示しているのは公開リポジトリの特定 commit から取得したバイト列です。採用元と最新 head を分けて記録します。"
 				/>
 				<div className={bodyStyle}>
-					<AdoptionCallout manifest={data.manifest} />
+					<Panel padding="4">
+						<AdoptionCallout manifest={data.manifest} />
+					</Panel>
 					{/* Issue #1298 — the per-source table is provenance
 					    detail: it folds behind a disclosure. The adoption
 					    callout above already states the decision a reader
@@ -819,23 +846,18 @@ function PlatformFlow({ platform }: { platform: KeyboardPlatform }) {
 				];
 
 	return (
-		<div className={flowCardStyle}>
+		<Panel variant="surface" padding="4" radius="md" className={flowCardStyle}>
 			<p className={flowTitleStyle}>
 				<StateMark kind={ready ? 'ok' : 'unreachable'} size="sm" />
 				{platform.label}
 				<Badge tone="neutral">{platform.layout}</Badge>
 			</p>
 			{ready ? (
-				<Stack as="ol" gap="2" className={listResetClassName}>
-					{steps.map((step, index) => (
-						<li key={step} className={flowStepStyle}>
-							<span className={flowIndexStyle} aria-hidden="true">
-								{String(index + 1).padStart(2, '0')}
-							</span>
-							<span>{step}</span>
-						</li>
+				<ol className={cx(listResetClassName, flowRailStyle)}>
+					{steps.map((step) => (
+						<li key={step}>{step}</li>
 					))}
-				</Stack>
+				</ol>
 			) : (
 				<p className={captionStyle}>
 					{platform.reason ??
@@ -849,7 +871,7 @@ function PlatformFlow({ platform }: { platform: KeyboardPlatform }) {
 					))}
 				</Stack>
 			) : null}
-		</div>
+		</Panel>
 	);
 }
 

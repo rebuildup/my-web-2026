@@ -249,7 +249,7 @@ export function KeyDetail({ platform, layer, selectedIndex }: KeyDetailProps) {
 	const geometry = resolveGeometry(platform.id, platform.defsrc);
 	if (selectedIndex === null || geometry === null) {
 		return (
-			<Panel variant="surface" frame padding="4" className={detailShellStyle}>
+			<Panel variant="subtle" padding="4" className={detailShellStyle}>
 				<p className={detailLabelStyle}>key detail</p>
 				<p className={detailValueStyle}>
 					キーを選択すると、その位置のアクション、tap / hold の分岐、alias と元の構文を表示します。
@@ -261,7 +261,7 @@ export function KeyDetail({ platform, layer, selectedIndex }: KeyDetailProps) {
 	const action = layer.keys[selectedIndex];
 	if (action === undefined) {
 		return (
-			<Panel variant="surface" frame padding="4" className={detailShellStyle}>
+			<Panel variant="subtle" padding="4" className={detailShellStyle}>
 				<p className={detailValueStyle}>この位置にはアクションがありません。</p>
 			</Panel>
 		);
@@ -284,7 +284,7 @@ export function KeyDetail({ platform, layer, selectedIndex }: KeyDetailProps) {
 
 	return (
 		<div aria-live="polite" data-keyboard-detail>
-			<Panel variant="surface" frame padding="4" className={detailShellStyle}>
+			<Panel variant="subtle" padding="4" className={detailShellStyle}>
 				<div>
 					<p className={detailLabelStyle}>key detail · {layer.label}</p>
 					<p

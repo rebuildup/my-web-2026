@@ -187,4 +187,30 @@ describe('PrivacyRegistry', () => {
 			expect(html).toContain(`href="#lifecycle-${entry.id}"`);
 		}
 	});
+
+	it('composes the body as per-item disclosures at the reading measure (round 4)', () => {
+		// The legal body is a reader structure: the outer registry plus
+		// one native disclosure per entry — nothing else is rendered as
+		// a `<details>`, and no entry rides a shared half-width card
+		// grid. Each entry's five-question dl sits inside its own
+		// disclosure, after the summary row that carries its label.
+		const html = renderRegistry();
+		const disclosures = html.match(/<details[^>]*>/g) ?? [];
+		expect(disclosures).toHaveLength(1 + NOTICE_DATA.entries.length);
+		const summaryRowEnd = html.indexOf('</summary>');
+		expect(summaryRowEnd).toBeGreaterThan(-1);
+		for (const entry of NOTICE_DATA.entries) {
+			const itemStart = html.indexOf(`id="lifecycle-${entry.id}"`);
+			const fieldsStart = html.indexOf('保存項目:', itemStart);
+			expect(itemStart).toBeGreaterThan(summaryRowEnd);
+			expect(fieldsStart).toBeGreaterThan(itemStart);
+			// The per-item body keeps the five-question grid inside the
+			// entry's own disclosure — the fields are never shared with a
+			// half-width column outside it.
+			const fieldsEnd = html.indexOf('公開範囲:', fieldsStart);
+			const nextItem = html.indexOf('data-lifecycle-id', fieldsStart);
+			expect(fieldsEnd).toBeGreaterThan(-1);
+			expect(fieldsEnd < nextItem || nextItem === -1).toBe(true);
+		}
+	});
 });

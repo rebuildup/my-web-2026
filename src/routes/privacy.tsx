@@ -23,12 +23,17 @@ import { PrivacyRegistry } from '../home/privacy/registry.tsx';
  * contract.json`) records `/privacy` as a minimal composition
  * that emits no JSON-LD; adding the chain is a separate decision.
  *
- * The registry composition (Issue #1559) lives in
- * `src/home/privacy/registry.tsx`: the same published projection
- * `PrivacyNotice` renders in the Home footer, re-composed for the
- * dedicated surface (white panels on the off-white ground, one
- * `<details open id="data-notice">` around the registry, grouped by
- * whether data leaves the deployment). `PrivacyNotice` itself is
+ * The registry composition (Issue #1559; round-4 recomposition per
+ * Issue #1551) lives in `src/home/privacy/registry.tsx`: the same
+ * published projection `PrivacyNotice` renders in the Home footer,
+ * re-composed as a READER structure for the dedicated surface — the
+ * overview (要点: the deletion channel as the one operation face, the
+ * two-group index on the ground) and, inside the one
+ * `<details open id="data-notice">`, each entry as its own native
+ * disclosure at the 800 px reading measure on the unbroken page
+ * ground, grouped by whether data leaves the deployment. No
+ * half-width card columns, no sunken plate.
+ * `PrivacyNotice` itself is
  * untouched — Home's footer mounts it, and Home is not in this
  * Issue's scope. The published-entry fail-closed filter still runs
  * inside `getPrivacyNoticeData()`.

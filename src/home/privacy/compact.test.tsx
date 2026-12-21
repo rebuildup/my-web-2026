@@ -42,4 +42,28 @@ describe('PrivacyNoticeCompact', () => {
 		expect(html).not.toContain('匿名');
 		expect(html).not.toContain('<script');
 	});
+
+	it('keeps the consent/notice meaning the compact surface owes (Issue #1593)', () => {
+		// The compact line is the only on-page disclosure a visitor of
+		// `/about` or `/portfolio` gets before acting, so it must still
+		// say, in one place: the reaction is recorded, the identifier
+		// cookie is issued, and analytics does not run until consent.
+		const html = renderCompact();
+		expect(html).toContain('リアクションを記録・解除すると');
+		expect(html).toContain('mw_actor_id');
+		expect(html).toContain('同意するまで行われません');
+		expect(html).toContain('does not run until consent');
+	});
+
+	it('delegates the storage detail to the linked notice (Issue #1593)', () => {
+		// What is stored where and for how long belongs to the
+		// 「データと保持期間」 registry, not to this line: restating the
+		// D1 row here created a second prose source that could drift.
+		// The link — not a local restatement — is the delegation.
+		const html = renderCompact();
+		expect(html).not.toContain('データベース');
+		expect(html).not.toContain('reaction row in the database');
+		expect(html).not.toContain('31536000');
+		expect(html).toContain('href="/privacy#data-notice"');
+	});
 });

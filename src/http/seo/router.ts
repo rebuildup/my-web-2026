@@ -52,7 +52,7 @@ const seoLogger = createAuditLogger('http.seo');
 /**
  * Factory (DI seam). `loadProjects` defaults to the D1-backed
  * portfolio loader; tests hand it a fixture instead, which is the
- * pattern `src/portfolio/load.ts` and `src/home/reactions/load.ts`
+ * pattern `src/portfolio/load.ts` and `home/reactions/load.ts`
  * already use. The visibility filter itself is never injected — it
  * lives in the loader, so a fake here cannot weaken the contract, only
  * bypass D1.

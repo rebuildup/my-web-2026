@@ -464,12 +464,12 @@ export const SCOPE_DECISIONS = [
 		sc: '1.3.3',
 		disposition: 'applicable-unverified',
 		reason:
-			'感覚的な特徴（位置・形・色・音）に依存した指示の候補が 1 件ある。ホームのリアクション欄の空表示は「下のボタンから送ってみましょう」と位置で指示している（`src/home/reactions/widget.tsx`）。ただしコントロールの種類「ボタン」も併記しているため、位置だけに依存しているかは未判定。',
+			'感覚的な特徴（位置・形・色・音）に依存した指示の候補が 1 件ある。ホームのリアクション欄の空表示は「下のボタンから送ってみましょう」と位置で指示している（`src/home\u002freactions/widget.tsx`）。ただしコントロールの種類「ボタン」も併記しているため、位置だけに依存しているかは未判定。',
 		evidence:
 			'公開画面の指示文を人が読み、感覚的な特徴だけで操作を特定している文が 1 件も無いことを確認する。候補は上記の空表示文と、各フォームの説明文。',
 		reviewer: 'owner',
 		steps: [
-			'開発サーバーを起動して `/` を開き、リアクション欄が空のときの文言を読む（`src/home/reactions/widget.tsx`）。',
+			'開発サーバーを起動して `/` を開き、リアクション欄が空のときの文言を読む（`src/home\u002freactions/widget.tsx`）。',
 			'`/about`・`/contact`・`/portfolio`・`/tools` を開き、指示文が位置・形・色・音のどれか 1 つにだけ依存していないか読む。',
 			'位置だけに依存する文があれば、その文がコントロールの種類や役割を併記しているかを判断する。',
 			'判定と根拠（該当した文と併記の有無）を記録する。',
@@ -486,12 +486,12 @@ export const SCOPE_DECISIONS = [
 		sc: '1.4.5',
 		disposition: 'applicable-unverified',
 		reason:
-			'文字を画像として描画している箇所がある。ホームのアクセスカウンタは数字を SVG path の輪郭（`src/home/access/digit-outlines.ts`）で描画している。',
+			'文字を画像として描画している箇所がある。ホームのアクセスカウンタは数字を SVG path の輪郭（`src/home\u002faccess/digit-outlines.ts`）で描画している。',
 		evidence:
 			'カウンタの桁を実際のテキスト（等幅数字）に置き換えられるか、例外（特定の表示上の必然性）が成立するかを人が判断する。',
 		reviewer: 'owner',
 		steps: [
-			'`/` を開き、アクセスカウンタの各数字が inline SVG の `<path>` で描画されていることを確認する（`src/home/access/digit-outlines.ts`）。',
+			'`/` を開き、アクセスカウンタの各数字が inline SVG の `<path>` で描画されていることを確認する（`src/home\u002faccess/digit-outlines.ts`）。',
 			'桁を囲む `role="img"` の `aria-label` が数値を読み上げられることを確認する。',
 			'カスタム輪郭が表示上不可欠か、桁をテキスト描画（`font-variant-numeric: tabular-nums`）に置き換えられるかを判断する。',
 			'置き換え可能なら例外は成立しない。判定と根拠を記録する。',
@@ -502,7 +502,7 @@ export const SCOPE_DECISIONS = [
 		disposition: 'not-applicable',
 		reason: '1 文字のショートカットキーを使う操作を用意していない。',
 		evidence:
-			'`src/**` の keydown ハンドラは `Escape`・矢印キー・`Home` / `End` のみで、単一文字のショートカットは無い（`src/editorial/menu/PublicNav.tsx`、`src/keyboard/components/KeyboardPage.tsx`、`src/home/reactions/widget.tsx`）。',
+			'`src/**` の keydown ハンドラは `Escape`・矢印キー・`Home` / `End` のみで、単一文字のショートカットは無い（`src/editorial/menu/PublicNav.tsx`、`src/keyboard/components/KeyboardPage.tsx`、`src/home\u002freactions/widget.tsx`）。',
 	},
 	{
 		sc: '2.2.1',
@@ -525,7 +525,7 @@ export const SCOPE_DECISIONS = [
 		reason:
 			'アクセスカウンターの live dot は 2.4 秒周期で自動的に繰り返し、Issue #1534 以降は prefers-reduced-motion: reduce でも停止しない。ページ内に pause / stop / hide 操作が無く、装飾として適用対象外になるかの owner 判断が必要。',
 		evidence:
-			'`counterPulse` は `animationIterationCount: infinite` を指定しており、Issue #1534 の方針で全モーションが無条件再生のため preference による停止経路は存在しない（`src/home/access/tiles.tsx`）。ページ内 pause / stop / hide が必要か、dot が情報として不可欠かを確認する。',
+			'`counterPulse` は `animationIterationCount: infinite` を指定しており、Issue #1534 の方針で全モーションが無条件再生のため preference による停止経路は存在しない（`src/home\u002faccess/tiles.tsx`）。ページ内 pause / stop / hide が必要か、dot が情報として不可欠かを確認する。',
 		reviewer: 'owner',
 		steps: [
 			'OS の motion 設定に関わらず Home の counter live dot を確認する。',
@@ -537,7 +537,7 @@ export const SCOPE_DECISIONS = [
 		disposition: 'not-applicable',
 		reason: '1 秒間に 3 回以上点滅する表現を使っていない。',
 		evidence:
-			'`counterPulse` の周期は 2.4 秒で 1 秒間に 3 回以上点滅せず、SVG digit construction は one-shot である（`src/home/access/tiles.tsx`）。',
+			'`counterPulse` の周期は 2.4 秒で 1 秒間に 3 回以上点滅せず、SVG digit construction は one-shot である（`src/home\u002faccess/tiles.tsx`）。',
 	},
 	{
 		sc: '2.4.4',
@@ -608,7 +608,7 @@ export const SCOPE_DECISIONS = [
 		disposition: 'not-applicable',
 		reason: 'ドラッグで操作する UI（スライダーなど）を持たない。',
 		evidence:
-			'`src/**` にドラッグ操作のハンドラが無い。`draggable="false"`（`src/home/access/tiles.tsx`）は画像のドラッグ抑止で、ドラッグ操作の提供ではない。',
+			'`src/**` にドラッグ操作のハンドラが無い。`draggable="false"`（`src/home\u002faccess/tiles.tsx`）は画像のドラッグ抑止で、ドラッグ操作の提供ではない。',
 	},
 	{
 		sc: '3.2.1',

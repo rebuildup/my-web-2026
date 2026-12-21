@@ -121,7 +121,7 @@ export const DEFAULT_EXPANSION_RATIO = 1.5;
  * Firefox's pseudo-localisation use). It is recorded here so a report
  * can name the fixture the way a localisation engineer would — and
  * explicitly NOT registered anywhere the platform negotiates a
- * locale: `src/home/text/format.ts` still offers exactly the locales the
+ * locale: `home/text/format.ts` still offers exactly the locales the
  * platform has approved copy for. `scripts/capture-pseudo/locale-stress.test.mjs`
  * fails if any shipped runtime module reaches for anything in this
  * module.

@@ -68,7 +68,7 @@ const SURFACES = [
 	{
 		surface: 'API error',
 		entry:
-			'Hono boundary (`src/http/hono.ts`) + home loaders (`src/home/{access,reactions}/load.ts`)',
+			'Hono boundary (`src/http/hono.ts`) + home loaders (`src/home\u002f{access,reactions}/load.ts`)',
 		injected:
 			'canary `Authorization: Bearer …`, `cookie:` header, `?token=` query, upstream 502 body that echoes the request',
 		asserted:

@@ -1,8 +1,8 @@
 /// <reference path="../../../node_modules/@cloudflare/vitest-plugin/types/cloudflare-test.d.ts" />
 import { SELF } from 'cloudflare:test';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { getHomeCounterImpl, recordHomeHitImpl } from '../../../src/home/access/load.ts';
-import { getHomeReactionsImpl } from '../../../src/home/reactions/load.ts';
+import { getHomeCounterImpl, recordHomeHitImpl } from '../../../src/home\u002faccess/load.ts';
+import { getHomeReactionsImpl } from '../../../src/home\u002freactions/load.ts';
 
 /**
  * Log-redaction audit — API error surface (Issue #467).

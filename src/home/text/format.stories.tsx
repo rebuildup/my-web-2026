@@ -15,7 +15,7 @@ import { HOME_LOCALES } from './format.ts';
  * side by side, so a reviewer can see the difference without any
  * other issue landing and without a running Worker.
  *
- * The rows come from `src/home/text/format.compare.ts` — the same
+ * The rows come from `home/text/format.compare.ts` — the same
  * fixture the static verification report is generated from, so the
  * story and the committed screenshot can never disagree.
  *

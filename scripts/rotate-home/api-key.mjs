@@ -32,7 +32,7 @@
  * the request plaintext against the D1 `apikey.key` hash directly
  * (`src/http/api-keys/middleware.ts:17`). The Worker
  * `MY_WEB_2026_CONSUMER_API_KEY` binding is the **internal
- * self-consumption key** (the loaders in `src/home/{access,reactions}/load.ts`
+ * self-consumption key** (the loaders in `home/{access,reactions}/load.ts`
  * pass it as their own authorization header when the home surfaces
  * call `/api/v1/*`). It is NOT the external-auth source-of-truth.
  *
@@ -235,7 +235,7 @@ const SUBPROCESS_TIMEOUT_MS = 30_000;
 // consumer key carries that scope (per
 // `src/http/api-keys/middleware.test.ts`). The `home-page` counter
 // key is one of the canonical surfaces (see
-// `src/home/access/load.ts`). The URL is FIXED — there is no
+// `home/access/load.ts`). The URL is FIXED — there is no
 // `--smoke-url` override, because supplying `Authorization: Bearer
 // <fresh>` to an arbitrary host would exfiltrate the new credential
 // (PR #141 re-review, 2026-09-28).

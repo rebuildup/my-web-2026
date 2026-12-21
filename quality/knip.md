@@ -17,10 +17,10 @@ in a versioned baseline, and only *new* findings fail `validate:fast`.
 - Do **not** bulk-remove the baselined findings in an unrelated PR — the
   cleanup is a separate ticket.
 - Every *structural* exception (legitimate dynamic reference) must live
-  in `knip.json` as an explicit, reviewable entrypoint/ignore, not in
+  in `.config/knip.json` as an explicit, reviewable entrypoint/ignore, not in
   the baseline.
 
-## Structural exceptions in `knip.json` and their root causes
+## Structural exceptions in `.config/knip.json` and their root causes
 
 | Entry | Root cause |
 | --- | --- |

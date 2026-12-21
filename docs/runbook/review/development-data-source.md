@@ -113,7 +113,7 @@ binding target and the write policy cannot drift apart.
 
 ## Verification artefacts
 
-- [`docs/verification/development/README.md`](../../verification/development/README.md)
+- [`docs/verification/development/README.md`](../../verification/development/ABOUT.md)
   — what the two screenshots show and how they were captured.
 - `test/contract/platform/data-source.test.ts` — the refusal, the reads
   that keep working, the admin guard, and the agreement between the

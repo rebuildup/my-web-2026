@@ -162,7 +162,7 @@ const FIXTURE_PASSWORD = 'authz-matrix-fixture-password';
  * `csrfGuard` (`src/http/middleware/csrf.ts`) refuses an unsafe method
  * that carries no same-origin signal, so the write rows below declare
  * this origin — the same thing a first-party caller such as
- * `src/home/{access,reactions}/load.ts` sends. The CSRF contract itself
+ * `home/{access,reactions}/load.ts` sends. The CSRF contract itself
  * is asserted in `test/contract/edge/csrf-contract.test.ts`; declaring the
  * origin here keeps each row measuring only the authorization outcome.
  */

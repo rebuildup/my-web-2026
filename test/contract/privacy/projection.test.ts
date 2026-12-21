@@ -84,7 +84,7 @@ import { applyReactionsSchema } from '../fixtures/reactions-d1.ts';
  *   - `reaction_images` (same migration, `0003_reactions.sql`) —
  *     no image reaction can be stored here.
  *   - the access migrations `0002` / `0005` / `0006` — and,
- *     independently of the DDL, `src/home/access/load.ts` reaches the
+ *     independently of the DDL, `home/access/load.ts` reaches the
  *     counter through a self-call to `/api/v1/access/*`, which leaves
  *     the pool (workerd answers it with the outbound stub, hence the
  *     `[home.access.*] upstream failed` stderr). Either way the home

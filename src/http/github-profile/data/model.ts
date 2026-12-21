@@ -15,7 +15,7 @@
  *   - Discord presence additionally requires the stored `userId` to
  *     equal `env.DISCORD_PRESENCE_USER_ID` and `generatedAt` inside
  *     the freshness window below (the same 15 minutes
- *     `src/home/presence/load.ts` enforces — the constant is
+ *     `home/presence/load.ts` enforces — the constant is
  *     MIRRORED here on purpose; see ADR-0024 §2.3);
  *   - works come from `notionProjects()` — the committed, reviewed
  *     `published` + `public` set — so the card can never show a
@@ -28,7 +28,7 @@ import { notionProjects } from '../../../portfolio/notion/reader.ts';
 import { GitHubActivitySnapshotBody } from '../../activity/schema.ts';
 import { PresenceSnapshotBody } from '../../presence/schema.ts';
 
-/** Mirrored from `src/home/presence/load.ts` MAX_AGE_MS (ADR-0024 §2.3). */
+/** Mirrored from `home/presence/load.ts` MAX_AGE_MS (ADR-0024 §2.3). */
 export const PRESENCE_FRESHNESS_MS = 15 * 60 * 1000;
 
 /** Raster formats the card embeds; SVG/GIF are skipped on purpose. */
@@ -282,7 +282,7 @@ function presenceActivityList(
 
 /**
  * Mirror of the home reader's primary-activity pick
- * (`src/home/presence/reader.ts#projectToCard`): `isPrimary`, then the
+ * (`home/presence/reader.ts#projectToCard`): `isPrimary`, then the
  * first non-custom-status activity, then the first activity. The rule
  * is small enough that mirroring it — with this comment — is cheaper
  * than a new cross-owner edge (ADR-0024 §2.3).

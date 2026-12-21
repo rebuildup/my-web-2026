@@ -23,12 +23,12 @@
 	],
 	"excludedExpressions": [
 		{
-			"path": "src/home/reactions/widget.tsx",
+			"path": "src/home\u002freactions/widget.tsx",
 			"expression": "リアクションは現在記録できません。時間をおいてお試しください。",
 			"reason": "runtime-message"
 		},
 		{
-			"path": "src/home/now/data/derive.ts",
+			"path": "src/home\u002fnow/data/derive.ts",
 			"expression": "今日",
 			"reason": "runtime-message"
 		}
@@ -440,7 +440,7 @@
 					}
 				]
 			},
-			"note": "current-projects-signature entry (approved 2026-11-17, owner decision on PR #926). Label of the localStorage signature store; matches src/home/now/useChangedProjects.ts key mw_home_current_projects_v1."
+			"note": "current-projects-signature entry (approved 2026-11-17, owner decision on PR #926). Label of the localStorage signature store; matches src/home\u002fnow/useChangedProjects.ts key mw_home_current_projects_v1."
 		},
 		{
 			"id": "current-projects-signature-stores-en",
@@ -509,7 +509,7 @@
 					}
 				]
 			},
-			"note": "Same entry, ja retention sentence. Single-row upsert (src/http/presence/store.ts) and generatedAt freshness fail-closed (src/home/presence/reader.ts) match the wording."
+			"note": "Same entry, ja retention sentence. Single-row upsert (src/http/presence/store.ts) and generatedAt freshness fail-closed (src/home\u002fpresence/reader.ts) match the wording."
 		},
 		{
 			"id": "discord-presence-snapshot-stores",
@@ -606,7 +606,7 @@
 					}
 				]
 			},
-			"note": "Same entry, ja visibility sentence (名称非公開 wording). Render scope matches src/home/feed/live/stream.ts + GitHubActivityCard.tsx."
+			"note": "Same entry, ja visibility sentence (名称非公開 wording). Render scope matches src/home\u002ffeed/live/stream.ts + GitHubActivityCard.tsx."
 		},
 		{
 			"id": "github-activity-snapshot-visibility-en",
@@ -633,7 +633,7 @@
 		},
 		{
 			"id": "guide-github-current-location",
-			"path": "src/home/guide/ledger.ts",
+			"path": "src/home\u002fguide/ledger.ts",
 			"expression": "リポジトリとコミット履歴の一次情報。サイト内の「現在地」はここから要約している。",
 			"locale": "ja",
 			"dimension": "prose",
@@ -656,7 +656,7 @@
 		},
 		{
 			"id": "guide-keyboard-reference",
-			"path": "src/home/guide/ledger.ts",
+			"path": "src/home\u002fguide/ledger.ts",
 			"expression": "現在使っているキーボード配列の一覧と、その配置を確認するリファレンス。",
 			"locale": "ja",
 			"dimension": "prose",
@@ -679,7 +679,7 @@
 		},
 		{
 			"id": "home-ad-video-play-cta",
-			"path": "src/home/ads/placements.tsx",
+			"path": "src/home\u002fads/placements.tsx",
 			"expression": "今すぐプレイ",
 			"locale": "ja",
 			"dimension": "prose",
@@ -703,11 +703,11 @@
 					}
 				]
 			},
-			"note": "動画スポット型広告ユニットの CTA (src/home/ads/placements.tsx:141)。遷移先 /tools/prototype はブラウザで実際に遊べるタイピングゲームであり、「今すぐプレイ」はその行動をそのまま述べる。緊急性・期限・数量の主張は含まない。"
+			"note": "動画スポット型広告ユニットの CTA (src/home\u002fads/placements.tsx:141)。遷移先 /tools/prototype はブラウザで実際に遊べるタイピングゲームであり、「今すぐプレイ」はその行動をそのまま述べる。緊急性・期限・数量の主張は含まない。"
 		},
 		{
 			"id": "home-contact-cta-832",
-			"path": "src/home/chrome/composer.tsx",
+			"path": "src/home\u002fchrome/composer.tsx",
 			"expression": "現在 re-verified されている contact channel だけを掲載しています。Channel には用途別の説明が添えてあります。",
 			"locale": "ja",
 			"dimension": "prose",
@@ -731,11 +731,11 @@
 					}
 				]
 			},
-			"note": "Home CTA into `/contact`. True against src/contact/channels.json: only channels inside the 30-day freshness window of src/contact/schema.ts are rendered, and each row carries its purpose label. (src/home/chrome/composer.tsx:186)"
+			"note": "Home CTA into `/contact`. True against src/contact/channels.json: only channels inside the 30-day freshness window of src/contact/schema.ts are rendered, and each row carries its purpose label. (src/home\u002fchrome/composer.tsx:186)"
 		},
 		{
 			"id": "home-current-projects-empty",
-			"path": "src/home/now/CurrentProjects.tsx",
+			"path": "src/home\u002fnow/CurrentProjects.tsx",
 			"expression": "現在、公開している進行中のプロジェクトはありません。",
 			"locale": "ja",
 			"dimension": "prose",
@@ -764,11 +764,11 @@
 					}
 				]
 			},
-			"note": "The fail-closed sentence of the home current-projects section (src/home/now/CurrentProjects.tsx:105): when the snapshot publishes nothing, the section says so in one sentence instead of rendering an empty list. It mirrors the about page's own empty sentence (src/about/components/AboutPage.tsx). OWNER REVIEW PENDING: the owner has not read this wording yet."
+			"note": "The fail-closed sentence of the home current-projects section (src/home\u002fnow/CurrentProjects.tsx:105): when the snapshot publishes nothing, the section says so in one sentence instead of rendering an empty list. It mirrors the about page's own empty sentence (src/about/components/AboutPage.tsx). OWNER REVIEW PENDING: the owner has not read this wording yet."
 		},
 		{
 			"id": "home-current-projects-heading",
-			"path": "src/home/now/CurrentProjects.tsx",
+			"path": "src/home\u002fnow/CurrentProjects.tsx",
 			"expression": "現在地",
 			"locale": "ja",
 			"dimension": "prose",
@@ -797,7 +797,7 @@
 					}
 				]
 			},
-			"note": "The JA half of the home current-projects heading (src/home/now/CurrentProjects.tsx). Issue #1110 split the bilingual title into title/titleEn blocks (Issue #792 pattern) so the JA title and its EN rendering never share a line; the EN half \"Where I am now\" is not a ja-locale expression. The section publishes a committed snapshot of the projects the owner is working on, so the heading itself is a claim about *now* and decays with it. OWNER REVIEW PENDING: the owner has not read this wording yet."
+			"note": "The JA half of the home current-projects heading (src/home\u002fnow/CurrentProjects.tsx). Issue #1110 split the bilingual title into title/titleEn blocks (Issue #792 pattern) so the JA title and its EN rendering never share a line; the EN half \"Where I am now\" is not a ja-locale expression. The section publishes a committed snapshot of the projects the owner is working on, so the heading itself is a claim about *now* and decays with it. OWNER REVIEW PENDING: the owner has not read this wording yet."
 		},
 		{
 			"id": "home-hero-index-current",
@@ -820,7 +820,7 @@
 					}
 				]
 			},
-			"note": "The hero's section index rail (src/home/hero.tsx) restates the titles of the sections the page itself renders. 「現在地」 is the literal name of the home current-projects section (src/home/now/CurrentProjects.tsx) — a destination label, not a freshness claim; the rail introduces no date, count or period. The rail carries no wording of its own: each label is the section's published title. OWNER REVIEW PENDING: the owner has not read this wording yet."
+			"note": "The hero's section index rail (src/home/hero.tsx) restates the titles of the sections the page itself renders. 「現在地」 is the literal name of the home current-projects section (src/home\u002fnow/CurrentProjects.tsx) — a destination label, not a freshness claim; the rail introduces no date, count or period. The rail carries no wording of its own: each label is the section's published title. OWNER REVIEW PENDING: the owner has not read this wording yet."
 		},
 		{
 			"id": "home-hero-secondary-current-status",
@@ -852,7 +852,7 @@
 		},
 		{
 			"id": "home-status-latest-reachability",
-			"path": "src/home/status/tiles.tsx",
+			"path": "src/home\u002fstatus/tiles.tsx",
 			"expression": "各 binding と外部境界の最新到達性。createServerFn で観測したスナップショット。観測できなかった状態は「未観測」として、到達障害と区別して表示します。",
 			"locale": "ja",
 			"dimension": "prose",
@@ -881,7 +881,7 @@
 					}
 				]
 			},
-			"note": "status セクション (SectionHeading) の説明文 (src/home/status/tiles.tsx:129)。各 binding と外部境界の最新到達性を createServerFn で観測したスナップショットとして示し、観測できなかった状態を「未観測」として到達障害と区別して表示することを述べる。実装が保証しているのは観測値が得られない state が unreachable とは別に存在すること (src/home/status/health.ts の health = 'unobserved'、src/home/status/tiles.tsx の 'unobserved' ラベル) で、この文はその区別を人に伝える表現になっている。"
+			"note": "status セクション (SectionHeading) の説明文 (src/home\u002fstatus/tiles.tsx:129)。各 binding と外部境界の最新到達性を createServerFn で観測したスナップショットとして示し、観測できなかった状態を「未観測」として到達障害と区別して表示することを述べる。実装が保証しているのは観測値が得られない state が unreachable とは別に存在すること (src/home\u002fstatus/health.ts の health = 'unobserved'、src/home\u002fstatus/tiles.tsx の 'unobserved' ラベル) で、この文はその区別を人に伝える表現になっている。"
 		},
 		{
 			"id": "keyboard-adoption-note",
@@ -1184,7 +1184,7 @@
 					}
 				]
 			},
-			"note": "鮮度ラベルの unavailable の表示 (src/projects/DotfilesIntroductionPage.tsx:50)。鮮度は evaluateFreshness (src/home/feed/live/state.ts:105) が判定し、snapshot の availability が public でない場合に unavailable を返す。このラベルが述べるのは snapshot が上流の現在の状態を反映していないという状態そのものであり、公開されている内容の正誤や件数には言及しない。"
+			"note": "鮮度ラベルの unavailable の表示 (src/projects/DotfilesIntroductionPage.tsx:50)。鮮度は evaluateFreshness (src/home\u002ffeed/live/state.ts:105) が判定し、snapshot の availability が public でない場合に unavailable を返す。このラベルが述べるのは snapshot が上流の現在の状態を反映していないという状態そのものであり、公開されている内容の正誤や件数には言及しない。"
 		},
 		{
 			"id": "projects-dotfiles-missing-snapshot",
@@ -1240,7 +1240,7 @@
 					}
 				]
 			},
-			"note": "鮮度が stale のときの注記 (src/projects/DotfilesIntroductionPage.tsx:719)。stale は verify 済みの日時から MAX_AGE_HOURS (src/projects/types.ts:24、336 時間) を超えた場合に判定される (src/home/feed/live/state.ts:113)。この文は表示している内容が最新ではない可能性があると述べるだけで、snapshot の中身が誤っているとは述べていない。"
+			"note": "鮮度が stale のときの注記 (src/projects/DotfilesIntroductionPage.tsx:719)。stale は verify 済みの日時から MAX_AGE_HOURS (src/projects/types.ts:24、336 時間) を超えた場合に判定される (src/home\u002ffeed/live/state.ts:113)。この文は表示している内容が最新ではない可能性があると述べるだけで、snapshot の中身が誤っているとは述べていない。"
 		},
 		{
 			"id": "projects-unavailable-fallback-notice",
@@ -1393,7 +1393,7 @@
 					}
 				]
 			},
-			"note": "Section description of the component-integration example on /stack. 「現在地」 is the literal name of the Home section (src/home/now/), not a freshness claim; the sentence describes a stable structural fact."
+			"note": "Section description of the component-integration example on /stack. 「現在地」 is the literal name of the Home section (src/home\u002fnow/), not a freshness claim; the sentence describes a stable structural fact."
 		},
 		{
 			"id": "now-hero-title",

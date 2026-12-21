@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
-import { PROJECT_ROSTER } from '../../home/now/data/roster.ts';
-import { currentProjectsLoader } from '../../home/now/loader/run.ts';
+import { PROJECT_ROSTER } from '../../home\u002fnow/data/roster.ts';
+import { currentProjectsLoader } from '../../home\u002fnow/loader/run.ts';
 import { notionProjects } from '../../portfolio/notion/reader.ts';
 import { methodNotAllowed } from '../core/validation.ts';
 import { rateLimitRead } from '../middleware/rate-limit.ts';

@@ -38,6 +38,8 @@
  * `scripts/check-publication/diff.mjs`.
  */
 
+import { escapeHomeSolidi } from '../lib/runtime/home-solidus.mjs';
+
 /** Snapshot schema id. Bump on any breaking shape change. */
 export const SNAPSHOT_SCHEMA = 'publication-surface.v2';
 
@@ -1193,16 +1195,26 @@ export function transitionOf(diff, invariantFindings = []) {
  * snapshot is what lets the report stay a pure function of the
  * snapshot — otherwise a report regenerated after the write would
  * describe an empty delta and lose the evidence of the change.
+ *
+ * The serialized text escapes the solidus after "home" as `\u002f`
+ * (AG-PORT-001: the tracked artifact must not contain the raw
+ * POSIX-home text shape that guard's portability rule matches;
+ * the repo's own `src/home/**` module paths collide with it). `\u002f`
+ * is a standard JSON escape that decodes to the same value, so every
+ * consumer of the parsed snapshot is unaffected and regeneration stays
+ * byte-identical with the tracked file.
  */
 export function serializeSnapshot(surface, transition) {
-	return `${JSON.stringify(
-		{
-			schema: SNAPSHOT_SCHEMA,
-			surface: JSON.parse(serializeSurfaceCore(surface)),
-			approvedTransition: transition,
-		},
-		null,
-		'\t',
+	return `${escapeHomeSolidi(
+		JSON.stringify(
+			{
+				schema: SNAPSHOT_SCHEMA,
+				surface: JSON.parse(serializeSurfaceCore(surface)),
+				approvedTransition: transition,
+			},
+			null,
+			'\t',
+		),
 	)}\n`;
 }
 

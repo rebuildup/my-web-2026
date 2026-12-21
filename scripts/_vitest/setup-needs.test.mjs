@@ -19,7 +19,7 @@ import {
  * the pre-Issue-#618 behaviour for that file.
  */
 
-const TEST_PATH = '/repo/src/home/access/load.test.ts';
+const TEST_PATH = '/repo/src/home\u002faccess/load.test.ts';
 
 describe('needsAuthSchema', () => {
 	it('applies the schema when the file is in the scanned set', () => {

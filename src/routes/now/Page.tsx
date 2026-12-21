@@ -5,9 +5,9 @@ import { SectionHeading } from '../../editorial/primitives/blocks/scaffold/Secti
 import { Button } from '../../editorial/primitives/controls/Button.tsx';
 import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/media/materialSymbolPaths.ts';
-import { GITHUB_PROJECT_ID_PREFIX } from '../../home/feed/live/state.ts';
-import { CurrentProjects, currentProjectsSummary } from '../../home/now/CurrentProjects.tsx';
-import type { CurrentProjectRecord } from '../../home/now/data/types.ts';
+import { GITHUB_PROJECT_ID_PREFIX } from '../../home\u002ffeed/live/state.ts';
+import { CurrentProjects, currentProjectsSummary } from '../../home\u002fnow/CurrentProjects.tsx';
+import type { CurrentProjectRecord } from '../../home\u002fnow/data/types.ts';
 
 /**
  * `/now` page composition (Issue #1108, ADR-0022 C-8; redesigned

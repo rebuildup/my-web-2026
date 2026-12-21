@@ -6,9 +6,9 @@ import { HOME_LOCALES, type HomeFormat, createHomeFormat } from './format.ts';
  * The canonical "one instant, three locales" table. It is the single
  * source for every surface that shows the adapter's behaviour:
  *
- *   - `src/home/text/format.stories.tsx` renders it as the Storybook
+ *   - `home/text/format.stories.tsx` renders it as the Storybook
  *     preview.
- *   - `src/home/text/format.report.test.ts` renders it as the static
+ *   - `home/text/format.report.test.ts` renders it as the static
  *     verification report the committed screenshot is taken from, and
  *     asserts its content as a CI fixture.
  *

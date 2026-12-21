@@ -214,7 +214,7 @@ accepted exception and should be read as such.
 
 The same output appears in the `validate` job log of any CI run, and
 as a screenshot in
-[`docs/verification/supply-chain/`](../../verification/supply-chain/README.md)
+[`docs/verification/supply-chain/`](../../verification/supply-chain/ABOUT.md)
 (`actions-pin-check.webp`, ≤1600 px, <300 KB).
 
 ## 7. Abnormal observation (異常)

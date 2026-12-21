@@ -1,7 +1,7 @@
 # Tool first-party delivery — 実装検証記録（Issue #825 / ADR-0020）
 
 - 対象: `refactor(tools): Tool を sandbox 付き iframe から first-party 同一 origin 配信へ変える`
-- ADR: [`docs/adr/ADR-0020-tool-first-party-same-origin-delivery.md`](../../adr/ADR-0020-tool-first-party-same-origin-delivery.md)
+- ADR: [`docs/adr/ADR-0020.md`](../../adr/ADR-0020.md)
 - 実装仕様: [`docs/tools/tool-first-party-delivery-implementation-spec.md`](../../tools/tool-first-party-delivery-implementation-spec.md)
 - 記録者: agent（Claude Code）
 - owner confirmation: **unconfirmed**（この記録は agent が測った事実のみ。owner の承認ではない）

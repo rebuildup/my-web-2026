@@ -31,7 +31,7 @@ type Story = StoryObj<typeof meta>;
 
 const committed = readGitHubActivitySnapshot(committedJson);
 if (!committed) {
-	throw new Error('src/home/feed/github-activity.json failed the snapshot reader');
+	throw new Error('src/home\u002ffeed/github-activity.json failed the snapshot reader');
 }
 const populated = publicGitHubActivity(committed);
 

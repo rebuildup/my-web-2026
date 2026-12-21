@@ -6,7 +6,7 @@ import type { ActivityTimelineItem } from './contract.ts';
  *
  * The inputs are narrow structural types, NOT the owner contracts:
  * `GitHubFeedItemLike` is satisfied by `HomeGitHubActivityFeedItem`
- * (`src/home/feed/contract.ts`) and `PortfolioWorkLike` by
+ * (`home/feed/contract.ts`) and `PortfolioWorkLike` by
  * `PortfolioProject` (`src/portfolio/data/schema.ts`) without this module
  * importing either owner. The route layer (or a later server
  * function) owns the adaptation call; the FILTER rules — which

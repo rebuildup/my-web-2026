@@ -122,7 +122,7 @@ employment-facing Portfolio surface の data model と publication contract を�
 **leaf obligation**（repository 内の import なし）。`scripts/check/repo/architecture.mjs` が強制する。
 slug grammar の所有は各 obligation のまま（`reactions/slug-regex.ts` の `EMOJI_SLUG_GRAMMAR`、`portfolio/schema.ts` の `PORTFOLIO_SLUG_GRAMMAR`）。
 request path の読み方も同じ方針で 1 箇所に集約する（Issue #700）。`http/admin-path.ts`（Admin cache policy・anomaly surface）と `editorial/measurement/consent.ts`（GA4 mount 判定）が同じ owner を読む。`editorial` は `http` を import できないので、共通 rule は leaf 置于只能是ここ。どの route が存在するかの決定権は route tree にあり、公開した namespace は `test/contract/analytics/admin-path.test.ts` が route tree と突き合わせる。
-決定記録は `docs/adr/ADR-0017-unicode-normalization-and-url-slug-separation.md`、説明は `docs/domain/i18n.md`。
+決定記録は `docs/adr/ADR-0017.md`、説明は `docs/domain/i18n.md`。
 
 ### `external-api/` (Issue #499)
 
@@ -482,7 +482,7 @@ manifest 駆動の生成 precedent がある。ただし shared namespace につ
 数値/否定/権限の保持・禁則は `scripts/check-text/i18n.mjs` が判定する。
 locale は capability ごとに opt-in であり、全機能に全言語を要求しない
 （`docs/personal/owner.md`「Working languages」）。
-詳しくは [`copy/README.md`](../copy/README.md)。
+詳しくは [`copy/README.md`](../copy/ABOUT.md)。
 
 ## Verification
 

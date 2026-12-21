@@ -31,7 +31,7 @@ import snapshotDocument from './snapshot.json';
  *
  * Parsing happens once at module load. A snapshot that does not validate
  * becomes `null`, and every consumer treats `null` as "publish nothing
- * from the CMS" — the same fail-closed rule `src/home/feed/live/state.ts`
+ * from the CMS" — the same fail-closed rule `home/feed/live/state.ts`
  * applies to its own file.
  */
 

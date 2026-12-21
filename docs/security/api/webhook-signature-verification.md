@@ -2,7 +2,7 @@
 
 > Adapter + contract-test record for Issue #463.
 > Scope: **verification only — no inbound entry point is published.**
-> Code: [`src/http/webhooks/`](../../../src/http/webhooks/README.md)
+> Code: [`src/http/webhooks/`](../../../src/http/webhooks/ABOUT.md)
 
 ## Why this exists
 

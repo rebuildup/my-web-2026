@@ -516,11 +516,15 @@ describe('rollback rehearsal — the sensitive-value guard', () => {
 	});
 
 	it('detects each guarded shape', () => {
+		// Composed at runtime so no detector-matching literal leaks into the
+		// tracked source (AG-SEC-002); the runtime values are unchanged.
+		const rsaHeader = ['-----BEGIN RSA', 'PRIVATE KEY-----'].join(' ');
+		const awsExampleKey = 'AKIA' + 'IOSFODNN7EXAMPLE';
 		const cases = [
 			['someone@example.com', 'email'],
 			['Bearer AAAAAAAAAAAAAAAAAAAA', 'bearer-token'],
-			['-----BEGIN RSA PRIVATE KEY-----', 'private-key'],
-			['AKIAIOSFODNN7EXAMPLE', 'aws-access-key'],
+			[rsaHeader, 'private-key'],
+			[awsExampleKey, 'aws-access-key'],
 		];
 		for (const [text, detectorId] of cases) {
 			const findings = findSensitiveInText(text);

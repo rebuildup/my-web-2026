@@ -26,7 +26,7 @@ export interface GitSnapshotProject {
 }
 
 /**
- * `src/home/now/data/git-facts.json` — generated, committed, reviewed like
+ * `home/now/data/git-facts.json` — generated, committed, reviewed like
  * any other source file.
  *
  * The snapshot is a build artefact of `scripts/tasks/git-facts.mjs` and

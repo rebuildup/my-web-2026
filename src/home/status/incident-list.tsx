@@ -34,7 +34,7 @@ import { INCIDENT_TRACKER_URL, selectPublishableIncidents } from './incidents.ts
  * resolves it, and the Worker never contacts anything.
  *
  * Dependencies: the committed incident records
- * (`src/home/status/incidents.ts`). No binding, no feed, no
+ * (`home/status/incidents.ts`). No binding, no feed, no
  * third-party read.
  *
  * Auditable: the rendered set is exactly

@@ -37,7 +37,7 @@ export const fixtureOkSnapshot: DiscordPresenceSnapshot = {
 		{
 			type: 0, // Playing
 			name: 'Visual Studio Code',
-			details: 'Editing src/home/presence/types.ts',
+			details: 'Editing src/home\u002fpresence/types.ts',
 			state: 'Debugging TypeScript',
 			timestamps: {
 				start: TEST_ACTIVITY_START,

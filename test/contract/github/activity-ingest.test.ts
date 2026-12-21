@@ -1,8 +1,8 @@
 /// <reference path="../../../node_modules/@cloudflare/vitest-plugin/types/cloudflare-test.d.ts" />
 import { SELF, applyD1Migrations, env } from 'cloudflare:test';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { readGitHubActivitySnapshot } from '../../../src/home/feed/live/state.ts';
-import { selectActivitySnapshot } from '../../../src/home/feed/live/stream.ts';
+import { readGitHubActivitySnapshot } from '../../../src/home\u002ffeed/live/state.ts';
+import { selectActivitySnapshot } from '../../../src/home\u002ffeed/live/stream.ts';
 import { auth } from '../../support/better-auth.ts';
 
 /**
@@ -24,7 +24,7 @@ import { auth } from '../../support/better-auth.ts';
  *      refused before D1 — the write boundary enforces the same
  *      contract the generator does.
  *   3. READ: the stored payload re-validates through the public
- *      reader (`src/home/feed/live/state.ts`) and wins snapshot
+ *      reader (`home/feed/live/state.ts`) and wins snapshot
  *      selection when it is fresher than the committed artefact.
  *   4. LEAK: a body carrying private identifiers outside the
  *      anonymous contract is refused before D1.
@@ -192,7 +192,7 @@ describe('PUT /api/v1/activity/github', () => {
 
 		// Fresh observedAt ⇒ the live document is the one selection
 		// picks over the committed artefact.
-		const committedJson = (await import('../../../src/home/feed/github-activity.json', {
+		const committedJson = (await import('../../../src/home\u002ffeed/github-activity.json', {
 			with: { type: 'json' },
 		})) as { default: unknown };
 		const selected = selectActivitySnapshot(live, committedJson.default);

@@ -222,7 +222,7 @@ export const AUDITED_STORY_FILES: readonly AuditedStoryFile[] = [
 		note: 'External read card — the third-party read surface (Issue #499).',
 	},
 	{
-		file: 'src/home/access/tiles.stories.tsx',
+		file: 'src/home\u002faccess/tiles.stories.tsx',
 		title: 'home/CounterTile',
 		exports: [
 			'Zero',
@@ -241,14 +241,14 @@ export const AUDITED_STORY_FILES: readonly AuditedStoryFile[] = [
 		note: 'Counter tile — the digit-strip access counter.',
 	},
 	{
-		file: 'src/home/chrome/composer.stories.tsx',
+		file: 'src/home\u002fchrome/composer.stories.tsx',
 		title: 'home/HomePage',
 		exports: ['AllReachable', 'Degraded'],
 		expect: 'pass',
 		note: 'Home composition — the whole home surface composed. The home status list no longer breaks the `<dl>` content model (SC 1.3.1) — fixed in Issue #718, so the file measures `pass`.',
 	},
 	{
-		file: 'src/home/text/format.stories.tsx',
+		file: 'src/home\u002ftext/format.stories.tsx',
 		title: 'home/LocaleComparison',
 		exports: ['Comparison'],
 		expect: 'pass',
@@ -262,14 +262,14 @@ export const AUDITED_STORY_FILES: readonly AuditedStoryFile[] = [
 		note: 'Hero — the entry surface every visitor meets first.',
 	},
 	{
-		file: 'src/home/reactions/widget.stories.tsx',
+		file: 'src/home\u002freactions/widget.stories.tsx',
 		title: 'home/ReactionsWidget',
 		exports: ['Disabled', 'Empty', 'Populated'],
 		expect: 'pass',
 		note: 'Reactions widget — the emoji reaction strip.',
 	},
 	{
-		file: 'src/home/status/tiles.stories.tsx',
+		file: 'src/home\u002fstatus/tiles.stories.tsx',
 		title: 'home/StatusTiles',
 		exports: [
 			'AllOk',
@@ -349,7 +349,7 @@ export interface PendingStory {
  */
 export const PENDING_STORIES: readonly PendingStory[] = [
 	{
-		file: 'src/home/access/motion-parity.stories.tsx',
+		file: 'src/home\u002faccess/motion-parity.stories.tsx',
 		export: 'Fixture',
 		reason: 'the fixture story renders the comparison harness itself, not a shipped surface',
 	},

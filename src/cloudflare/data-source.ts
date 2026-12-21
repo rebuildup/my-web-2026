@@ -20,7 +20,7 @@
  * `http` may import `cloudflare` (AGENTS.md §3) and `home/status` may
  * import `cloudflare` (AGENTS.md §3, "home/status -> cloudflare"), so
  * one module can serve both. The home's other directories reach the
- * same rule through `src/home/status/data-source.ts`, which re-exports
+ * same rule through `home/status/data-source.ts`, which re-exports
  * it — `home` itself may not import `cloudflare`.
  *
  * The three axes, and why they are three

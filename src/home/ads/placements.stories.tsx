@@ -18,7 +18,7 @@ import {
  * page — banner, feed link card, carousel, video spot, playable,
  * display rectangle, app-install, product listing and native card —
  * each promoting a real published Tool. See
- * `docs/verification/home/925-ad-reproduction/README.md` for the
+ * `925-ad-reproduction` README under `docs/verification` for the
  * source ads, anatomy mapping and verification evidence.
  */
 const meta = {

@@ -127,7 +127,7 @@ export const MY_WEB_2026_PROJECT_HISTORY: PortfolioProjectHistoryFixture = {
 			[
 				{ label: 'docs/verification/portfolio/production-publication-2026-11-05.md' },
 				{ label: 'docs/migration/portfolio-2025/publication.json' },
-				{ label: 'docs/adr/ADR-0019-publication-authority-and-unreviewed-assets.md' },
+				{ label: 'docs/adr/ADR-0019.md' },
 			],
 		),
 		event(

@@ -19,7 +19,7 @@ import type { DataSourceDescriptor } from './status/data-source.ts';
  * mock screenshot and the production-readonly screenshot comparable
  * (the acceptance criterion of Issue #377).
  *
- * The descriptor comes from the runtime (`src/home/status/data-source.ts`
+ * The descriptor comes from the runtime (`home/status/data-source.ts`
  * → `src/cloudflare/data-source.ts`), so the indicator cannot claim a
  * source the runtime does not have.
  */

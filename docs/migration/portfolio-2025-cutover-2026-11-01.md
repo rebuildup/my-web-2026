@@ -4,11 +4,11 @@ Issue #766。台帳 (`portfolio-2025-inventory.json`) に対する**実行の記
 台帳そのものは `scripts/audit/legacy-portfolio.mjs` が生成する。
 Notion の page id・token・secret はここに書かない（台帳も `recorded` / `null` の状態だけを持つ）。
 
-本移行は `docs/adr/ADR-0018-notion-as-portfolio-cms-source-of-truth.md` に従う。
+本移行は `docs/adr/ADR-0018.md` に従う。
 
 > **2026-11-02 の追記（Issue #811）。この文書は 2026-11-01 時点の実行記録であり、
 > 以下は書き換えない。** その後の owner 決定は
-> [`ADR-0019`](../adr/ADR-0019-publication-authority-and-unreviewed-assets.md) が持つ。
+> [`ADR-0019`](../adr/ADR-0019.md) が持つ。
 > 本文中で「未決」「owner の決定待ち」と書かれた 2 件は、どちらも決着した。
 >
 > | 本文の箇所 | いまの状態 |

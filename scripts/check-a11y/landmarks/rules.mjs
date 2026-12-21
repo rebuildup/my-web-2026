@@ -191,7 +191,7 @@ export const PAGE_UNITS = [
 	{
 		id: 'now',
 		kind: 'page',
-		files: ['src/routes/now.tsx', 'src/routes/now/**', 'src/home/now/CurrentProjects.tsx'],
+		files: ['src/routes/now.tsx', 'src/routes/now/**', 'src/home\u002fnow/CurrentProjects.tsx'],
 		// Issue #1522 — the page composition moved to `now/Page.tsx` on
 		// the same thin-route pattern as `activity`: the route file and
 		// its colocated modules are one unit, so the h1 (PageHero) and

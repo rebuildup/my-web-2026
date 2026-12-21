@@ -15,7 +15,7 @@ deferred 扱い）はどれも **promote されていない**。つまり現時�
  companion: [`docs/domain/surface/integrations.md`](../../domain/surface/integrations.md) /
  [`docs/security.md`](../../security.md) /
  [`docs/runbook/secrets/infisical.md`](../../runbook/secrets/infisical.md) /
- [`src/http/integrations/README.md`](../../../src/http/integrations/README.md)
+ [`src/http/integrations/README.md`](../../../src/http/integrations/ABOUT.md)
 
 ## 1. SoT は ledger、判定は adapter、照合は gate
 

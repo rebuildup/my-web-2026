@@ -6,9 +6,9 @@ import { Hero } from './hero.tsx';
  *
  * The hero is the page's editorial entry — the 現在地 statement in
  * normal flow content. The advertising surfaces are a separate axis
- * and live in `src/home/ads/` (see `home/Ads` stories), placed around
+ * and live in `home/ads/` (see `home/Ads` stories), placed around
  * the content sections by the composer. See
- * `docs/verification/home/925-ad-reproduction/README.md` for the
+ * `925-ad-reproduction` README under `docs/verification` for the
  * observed source ads and verification evidence.
  *
  * Accessibility contract kept from Issue #287: exactly one `h1`

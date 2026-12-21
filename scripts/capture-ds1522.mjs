@@ -138,8 +138,8 @@ import { SectionHeading } from '${up}src/editorial/primitives/blocks/scaffold/Se
 import { Button } from '${up}src/editorial/primitives/controls/Button.tsx';
 import { MaterialSymbol } from '${up}src/editorial/primitives/media/Symbol.tsx';
 import { ARROW_FORWARD_PATH } from '${up}src/editorial/primitives/media/materialSymbolPaths.ts';
-import { CurrentProjects, currentProjectsSummary } from '${up}src/home/now/CurrentProjects.tsx';
-import { GITHUB_PROJECT_ID_PREFIX } from '${up}src/home/feed/live/state.ts';
+import { CurrentProjects, currentProjectsSummary } from '${up}src/home\u002fnow/CurrentProjects.tsx';
+import { GITHUB_PROJECT_ID_PREFIX } from '${up}src/home\u002ffeed/live/state.ts';
 
 const summaryClassName = css({
 	fontFamily: 'mono',

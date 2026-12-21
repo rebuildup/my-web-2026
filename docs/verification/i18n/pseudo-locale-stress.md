@@ -23,7 +23,7 @@
 | 再現性 | 判定は決定的ながら **browser / platform に依存する実測**。CI の gate ではなく証跡である |
 
 Issue は `docs/verification/i18n/pseudo-locale-stress.png` を指定しているが、リポジトリの検証 artefact の規約
-（[`README.md`](README.md)）に合わせて **`.webp`** を commit した。script は 300 kB を超えると失敗し、
+（[`README.md`](ABOUT.md)）に合わせて **`.webp`** を commit した。script は 300 kB を超えると失敗し、
 中間 PNG は `.tmp/` に残して commit しない。
 
 ## 2. 画面が示している条件

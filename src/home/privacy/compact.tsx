@@ -10,7 +10,7 @@ import type { BilingualText } from '../../privacy/data-lifecycle.ts';
  * Where the copy lives
  * --------------------
  * The sentences are NOT written here. They arrive as props projected
- * by `getCompactPrivacyNotice` (`src/home/privacy/load.ts`), which
+ * by `getCompactPrivacyNotice` (`home/privacy/load.ts`), which
  * reads `PUBLIC_COMPACT_DATA_NOTICE` from `src/privacy/data-lifecycle.ts`
  * — the obligation that owns the published wording. This component
  * only decides the shape: one muted line at the foot of the page,

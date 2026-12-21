@@ -112,7 +112,7 @@ describe('target separation contract', () => {
 
 	it('registry is the single source of truth for validation', () => {
 		// Both the HTTP boundary (src/http/reactions/router.ts) and the
-		// server functions (src/home/reactions/load.ts) import
+		// server functions (home/reactions/load.ts) import
 		// isValidReactionTarget from this module. No other validation
 		// logic exists — this test ensures the registry is the gate.
 		const allRegisteredKeys = REACTION_TARGETS.map((t) => t.key);

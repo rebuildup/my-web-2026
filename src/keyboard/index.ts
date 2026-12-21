@@ -17,8 +17,9 @@ import manifestJson from './sources/manifest.json';
 import onishiJson from './sources/pc-setup/platforms/macos/keyboard/onishi.json?raw';
 import type { KeyboardManifest } from './types.ts';
 
-/** The committed manifest, typed at this boundary. */
-export const KEYBOARD_MANIFEST = manifestJson as unknown as KeyboardManifest;
+/** The committed manifest, typed at this boundary (internal to this
+ * obligation; consumed via KEYBOARD_SOURCES). */
+const KEYBOARD_MANIFEST = manifestJson as unknown as KeyboardManifest;
 
 /** The committed source set the page parses. */
 export const KEYBOARD_SOURCES: KeyboardSourceBundle = {

@@ -47,7 +47,7 @@ const CAPTURE_PREFIX = '[capture]';
  * `externalBoundary.request(path, init, env)` resolves a relative path
  * against `http://localhost` (Hono's default), so that is the origin a
  * first-party caller has to send here — the same shape
- * `src/home/{access,reactions}/load.ts` sends in production.
+ * `home/{access,reactions}/load.ts` sends in production.
  */
 const BOUNDARY_ORIGIN = 'http://localhost';
 

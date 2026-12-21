@@ -240,7 +240,7 @@ home -> privacy (Issue #496 — `src/home/privacy/notice.tsx` renders the
   `EMOJI_SLUG_GRAMMAR`, `src/portfolio/data/schema.ts`
   publishes `PORTFOLIO_SLUG_GRAMMAR`, and `i18n`
   owns only the rule for applying them. See
-  `docs/adr/ADR-0017-unicode-normalization-and-url-slug-separation.md`
+  `docs/adr/ADR-0017.md`
   and `docs/domain/i18n.md`.
   Issue #432 adds the glyph half of the same policy:
   `src/i18n/locale/glyphs.fixture.ts` is the shared fr / de / pt / ru
@@ -466,7 +466,7 @@ Vectorize, Workers AI) requires its own ticket and ADR entry, and
 
 The canonical production origin is `https://rebuildup.dev` (owned
 in Cloudflare). Home, Admin, and `/api/v1/*` all serve from that
-origin. Wiring is documented in `docs/adr/ADR-0014-rebuildup-dev-canonical-production-domain.md`
+origin. Wiring is documented in `docs/adr/ADR-0014.md`
 (Issue #43); `BETTER_AUTH_URL=https://rebuildup.dev` and the
 `routes[]` binding for the bare hostname live in the companion
 file `wrangler.production.jsonc`. Production delivery is owned by Cloudflare
@@ -503,7 +503,7 @@ reconciliation path MUST NOT be executed.
 
 Authority:
 
-- ADR-0015 [`docs/adr/ADR-0015-infisical-env-management.md`](docs/adr/ADR-0015-infisical-env-management.md)
+- ADR-0015 [`docs/adr/ADR-0015.md`](docs/adr/ADR-0015.md)
   §1 (Infisical SoT) / §6 (consumer API key) / §9 (staged design +
   audit-only semantics).
 - Issues #71 (runbook) / #89 (Phase B) / #124 (canonical sequence) /

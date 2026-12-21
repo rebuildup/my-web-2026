@@ -15,7 +15,7 @@ channel.
 The mechanism is complete: the RFC 9116 §4 grammar, the field-order
 rules, value validation, the expiry gate, the HTTP contract and the
 browser screenshot all exist and are tested
-([`src/http/security-txt/README.md`](../../src/http/security-txt/README.md)
+([`src/http/security-txt/README.md`](../../src/http/security-txt/ABOUT.md)
 owns the module contract). What is missing is an owner's answer to a
 question this repository cannot answer for itself: **which mailbox or
 form is actually monitored?**

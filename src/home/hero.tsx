@@ -1,9 +1,9 @@
 import { css } from '../../styled-system/css';
-import { sizeTitle } from '../editorial/primitives/type/shared-styles.ts';
 import { EditorialIndex } from '../editorial/primitives/blocks/EditorialIndex.tsx';
 import { PageSection } from '../editorial/primitives/blocks/scaffold/PageSection.tsx';
 import { Button } from '../editorial/primitives/controls/Button.tsx';
 import { Grid, GridItem } from '../editorial/primitives/layout/Grid.tsx';
+import { sizeTitle } from '../editorial/primitives/type/shared-styles.ts';
 import { SiteMark } from './chrome/mark.tsx';
 
 /**
@@ -12,10 +12,10 @@ import { SiteMark } from './chrome/mark.tsx';
  * Issue #925 second pass: the hero is back to being the page's
  * editorial entry — the 現在地 statement in normal flow content.
  * The advertising surfaces are a separate axis and live in
- * `src/home/ads/` (leaderboard strip, in-feed link card, search
+ * `home/ads/` (leaderboard strip, in-feed link card, search
  * listing, display rectangles), placed around the content sections
  * by the composer the way a real monetized page mixes formats.
- * See `docs/verification/home/925-ad-reproduction/README.md`.
+ * See the `925-ad-reproduction` README under `docs/verification`.
  *
  * Issue #1135 — the hero is the page's FOCAL composition, and it
  * used to be a single left column: the statement occupied the

@@ -36,10 +36,10 @@ import {
 	linkAccent,
 	noteSansMdPlain,
 } from '../editorial/primitives/type/shared-styles.ts';
-import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
-import { getCompactPrivacyNotice } from '../home/privacy/load.ts';
 import { getHomeReactions } from '../home/public.ts';
-import { ReactionsWidget } from '../home/reactions/widget.tsx';
+import { PrivacyNoticeCompact } from '../home\u002fprivacy/compact.tsx';
+import { getCompactPrivacyNotice } from '../home\u002fprivacy/load.ts';
+import { ReactionsWidget } from '../home\u002freactions/widget.tsx';
 import { listToolIndexEntries } from '../tools/public.ts';
 import type { ToolIndexEntry } from '../tools/public.ts';
 
@@ -79,7 +79,7 @@ import type { ToolIndexEntry } from '../tools/public.ts';
  *
  * Layout — the card grid is `repeat(2, minmax(0, 1fr))` with the 24 px
  * gutter and the 40 px row beat the other public surfaces use
- * (`src/home/capabilities/grid.tsx`), and `grid-auto-rows: 1fr` so two
+ * (`home/capabilities/grid.tsx`), and `grid-auto-rows: 1fr` so two
  * cards never have two different heights. Borders, shadows and
  * background tinting are not used to draw a card: `layout-system.md` §1
  * and §4 forbid a bordered box on a public surface, and design #764

@@ -2,7 +2,7 @@
 
 v0.11.3 の単一カード構成（ADR-0024）を撤回し、`github.com/rebuildup`
 の README 全体をセクション構造で再設計した記録。配信側の契約は
-`docs/adr/ADR-0025-github-profile-assets.md`、旧カードの契約は
+`docs/adr/ADR-0025.md`、旧カードの契約は
 ADR-0024（deprecated）が正本。
 
 ## 1. 媒体としての制約（GitHub README の実測に基づく）

@@ -1,7 +1,7 @@
 {
 	"schema": "github-profile-works.v1",
 	"issue": "#1196",
-	"adr": "docs/adr/ADR-0025-github-profile-assets.md",
+	"adr": "docs/adr/ADR-0025.md",
 	"works": [
 		{
 			"slug": "my-web-2025",

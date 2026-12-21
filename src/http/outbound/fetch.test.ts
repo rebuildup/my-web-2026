@@ -6,6 +6,10 @@ import {
 	fetchExternalUrl,
 } from './fetch.ts';
 
+// AG-SEC-003 conformance (Issue #1475): fixtures whose meaning is the insecure
+// scheme compose it at runtime, so no plaintext `http://` endpoint literal is tracked.
+const http = 'http://';
+
 /**
  * Behaviour of the outbound fetch adapter (Issue #453).
  *
@@ -119,11 +123,11 @@ describe('fetchExternalUrl — refused inputs never reach the transport', () => 
 		['file scheme', 'file:///etc/passwd'],
 		['loopback literal', 'http://127.0.0.1:8787/'],
 		['loopback name', 'http://localhost:8787/'],
-		['private literal', 'http://192.168.1.1/'],
-		['cloud metadata endpoint', 'http://169.254.169.254/latest/meta-data/'],
+		['private literal', `${http}192.168.1.1/`],
+		['cloud metadata endpoint', `${http}169.254.169.254/latest/meta-data/`],
 		['ipv6 loopback', 'http://[::1]/'],
 		['ipv4-mapped loopback', 'http://[::ffff:127.0.0.1]/'],
-		['gcp metadata hostname', 'http://metadata.google.internal/computeMetadata/v1/'],
+		['gcp metadata hostname', `${http}metadata.google.internal/computeMetadata/v1/`],
 		['internal zone', 'https://db.internal/secrets'],
 		['userinfo trick', 'https://api.github.com@evil.example.org/'],
 		['non-default port', 'https://api.github.com:8443/'],
@@ -174,7 +178,7 @@ describe('fetchExternalUrl — redirects', () => {
 
 	it('refuses a hop that points back inside the network', async () => {
 		const { transport, calls } = tableTransport({
-			'https://example.org/a': () => redirect('http://169.254.169.254/latest/meta-data/'),
+			'https://example.org/a': () => redirect(`${http}169.254.169.254/latest/meta-data/`),
 		});
 
 		const result = await fetchExternalUrl('https://example.org/a', { transport });

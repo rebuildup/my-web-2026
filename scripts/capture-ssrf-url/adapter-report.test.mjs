@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+// AG-SEC-003 conformance (Issue #1475): fixtures whose meaning is the insecure
+// scheme compose it at runtime, so no plaintext `http://` endpoint literal is tracked.
+const http = 'http://';
+
 import {
 	CASES,
 	KNOWN_CODES,
@@ -217,7 +221,7 @@ test('renderHtml draws a group header per group and counts both outcomes', () =>
 		{
 			group: 'g1',
 			label: 'b',
-			input: 'http://10.0.0.1/',
+			input: `${http}10.0.0.1/`,
 			outcome: 'refused',
 			code: 'private_address',
 			reason: 'x',

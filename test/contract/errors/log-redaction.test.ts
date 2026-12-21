@@ -112,7 +112,11 @@ describe('Hono boundary — request-shaped canaries never reach logs or response
 				const res = await SELF.fetch(`https://rebuildup.dev${path}`, {
 					headers: { cookie: `better-auth.session_token=${CANARY_TOKEN}` },
 				});
-				expectNoCanary(await res.text(), `${path} response body`);
+				const body = await res.text();
+				expectNoCanary(body, `${path} response body`);
+				// Direct assertion (AG-TEST-001, Issue #1475) on the same
+				// real value: the canary token itself never appears.
+				expect(body).not.toContain(CANARY_TOKEN);
 			}
 		});
 		expectNoCanary(response, 'console');

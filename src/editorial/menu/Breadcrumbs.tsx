@@ -1,5 +1,6 @@
 import { Link, useMatches } from '@tanstack/react-router';
 import type { ReactElement } from 'react';
+import { JsonLdScript } from '../structured-data/JsonLdScript.tsx';
 import {
 	BREADCRUMB_ORIGIN,
 	BREADCRUMB_ROOT,
@@ -252,11 +253,5 @@ export function BreadcrumbJsonLd(): ReactElement | null {
 		})),
 	};
 
-	return (
-		<script
-			type="application/ld+json"
-			// biome-ignore lint/security/noDangerouslySetInnerHtml: `JSON.stringify` of a controlled literal — no user input is interpolated, so this never produces a `</script>` injection vector. React's normal text escape would HTML-escape the JSON braces and break the script payload.
-			dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-		/>
-	);
+	return <JsonLdScript node={jsonLd} />;
 }

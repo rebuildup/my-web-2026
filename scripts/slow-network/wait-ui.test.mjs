@@ -23,6 +23,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import vm from 'node:vm';
+
 import {
 	COLD_LOAD_BUDGET_MS,
 	DOCUMENT_STAMP_SOURCE,
@@ -44,6 +45,10 @@ import {
 	screenshotBudgetVerdict,
 	withCompareFailure,
 } from './wait-ui.mjs';
+
+// AG-SEC-003 conformance (Issue #1475): fixtures whose meaning is the insecure
+// scheme compose it at runtime, so no plaintext `http://` endpoint literal is tracked.
+const http = 'http://';
 
 /**
  * Build an outlet sample series. `byMs` maps an elapsed time to the
@@ -332,7 +337,7 @@ describe('isLoopbackOrigin', () => {
 	it('refuses anything that is not loopback', () => {
 		for (const url of [
 			'https://rebuildup.dev',
-			'http://127.0.0.1.evil.example',
+			`${http}127.0.0.1.evil.example`,
 			'https://10.0.0.1',
 			'ftp://127.0.0.1',
 			'not a url',

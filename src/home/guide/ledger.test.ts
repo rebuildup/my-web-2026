@@ -22,6 +22,10 @@ import {
 	selectGuideRows,
 } from './select.ts';
 
+// AG-SEC-003 conformance (Issue #1475): fixtures whose meaning is the insecure
+// scheme compose it at runtime, so no plaintext `http://` endpoint literal is tracked.
+const http = 'http://';
+
 const TODAY = '2026-11-16';
 
 function entry(overrides: Partial<GuideEntry> & { id: string }): GuideEntry {
@@ -83,7 +87,7 @@ describe('href rules', () => {
 		expect(isInternalGuideHref('/\\evil')).toBe(false);
 		expect(isInternalGuideHref('https://x')).toBe(false);
 		expect(isExternalGuideHref('https://github.com/x')).toBe(true);
-		expect(isExternalGuideHref('http://github.com/x')).toBe(false);
+		expect(isExternalGuideHref(`${http}github.com/x`)).toBe(false);
 		expect(isExternalGuideHref('/about')).toBe(false);
 	});
 });

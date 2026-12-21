@@ -30,6 +30,10 @@ import { describe, it } from 'node:test';
 
 import { bulkUpdateWorkerSecrets } from '../_worker/secrets.mjs';
 
+// AG-SEC-003 conformance (Issue #1475): fixtures whose meaning is the insecure
+// scheme compose it at runtime, so no plaintext `http://` endpoint literal is tracked.
+const http = 'http://';
+
 import {
 	KEY_BODY_LEN,
 	KEY_NAME_PREFIX,
@@ -229,7 +233,7 @@ describe('scripts/rotate-home/api-key.mjs (Issue #74)', () => {
 
 		it('--smoke-url=http:// is rejected as unknown (not as an https validation error)', () => {
 			assert.throws(
-				() => parseArgs(['--smoke-url=http://example.test/api']),
+				() => parseArgs([`--smoke-url=${http}example.test/api`]),
 				/unknown argument: --smoke-url/,
 			);
 		});

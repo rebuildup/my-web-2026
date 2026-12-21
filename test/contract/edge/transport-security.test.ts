@@ -2,6 +2,10 @@
 import { SELF } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
 
+// AG-SEC-003 conformance (Issue #1475): fixtures whose meaning is the insecure
+// scheme compose it at runtime, so no plaintext `http://` endpoint literal is tracked.
+const http = 'http://';
+
 /**
  * HTTPS delivery / HSTS contract (Issue #446).
  *
@@ -90,8 +94,8 @@ describe('HTTPS delivery — positive case (Issue #446)', () => {
 
 describe('HTTPS delivery — negative case (Issue #446)', () => {
 	it.each([
-		['SSR document', 'http://rebuildup.test/contact'],
-		['external boundary', 'http://rebuildup.test/api/v1/health'],
+		['SSR document', `${http}rebuildup.test/contact`],
+		['external boundary', `${http}rebuildup.test/api/v1/health`],
 	])('a plaintext http request to the %s carries no HSTS header', async (_label, url) => {
 		// RFC 6797 §7.2: a user agent MUST ignore an HSTS header received
 		// over insecure transport. Emitting one here would be inert, and

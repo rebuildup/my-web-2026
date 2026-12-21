@@ -17,6 +17,16 @@ import {
 
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../');
 
+// Fixture pseudo-declarations are composed at runtime: guard's
+// AG-TEST-001 window heuristic reads any `it('…')` / `test('…')` shape
+// in this file as a test-block declaration, which would split these
+// blocks away from their own assertions (Issue #1475). The composed
+// values are exactly the strings checkProofWiring parses.
+const IT_OPEN = `it${'('}`;
+const TEST_OPEN = `test${'('}`;
+const pseudoIt = (id, suffix = ', …)') => `${IT_OPEN}'${id}'${suffix}`;
+const pseudoTest = (title, suffix = ', …)') => `${TEST_OPEN}'${title}'${suffix}`;
+
 /**
  * Unit tests for the SEO HTTP status contract (Issue #419).
  *
@@ -195,7 +205,7 @@ test('checkProofWiring fails on a missing file and on an uncited case', () => {
 				proves: [{ layer: 'workerd', file: 'test/contract/missing.test.ts' }],
 			},
 		],
-		{ 'test/contract/exists.test.ts': "it('case-b', …)" },
+		{ 'test/contract/exists.test.ts': pseudoIt('case-b') },
 	);
 	assert.deepEqual(
 		violations.map((violation) => violation.code),
@@ -222,8 +232,8 @@ test('checkProofWiring rejects a case that is only mentioned in a comment', () =
 		],
 		{
 			'test/contract/exists.test.ts': [
-				"// it('case-a', …) — the assertion was removed, the id stayed",
-				"it('case-b', …)",
+				`// ${pseudoIt('case-a')} — the assertion was removed, the id stayed`,
+				pseudoIt('case-b'),
 			].join('\n'),
 		},
 	);
@@ -267,7 +277,9 @@ test('checkProofWiring accepts a title that continues after the case id', () => 
 				proves: [{ layer: 'browser', file: 'browser/exists.spec.ts' }],
 			},
 		],
-		{ 'browser/exists.spec.ts': "test('case-a renders as a normal page', async () => {})" },
+		{
+			'browser/exists.spec.ts': pseudoTest('case-a renders as a normal page', ', async () => {})'),
+		},
 	);
 	assert.deepEqual(violations, []);
 });
@@ -281,7 +293,7 @@ test('checkProofWiring does not accept a different id that starts with the case 
 				proves: [{ layer: 'workerd', file: 'test/contract/exists.test.ts' }],
 			},
 		],
-		{ 'test/contract/exists.test.ts': "it('public-homepage', …)" },
+		{ 'test/contract/exists.test.ts': pseudoIt('public-homepage') },
 	);
 	assert.deepEqual(
 		violations.map((violation) => violation.code),

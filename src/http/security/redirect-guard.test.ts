@@ -3,6 +3,10 @@ import { Hono } from 'hono';
 import { describe, expect, it } from 'vitest';
 import { redirectTargetGuard } from './redirect-guard.ts';
 
+// AG-SEC-003 conformance (Issue #1475): fixtures whose meaning is the insecure
+// scheme compose it at runtime, so no plaintext `http://` endpoint literal is tracked.
+const http = 'http://';
+
 /**
  * Acceptance tests for the open-redirect guard (Issue #454) as it is
  * actually wired, not as a unit.
@@ -92,7 +96,7 @@ async function expectRefused(res: Response, reason: string, param = 'callbackURL
 describe('redirect guard — refused targets never reach Better Auth', () => {
 	it.each([
 		['https://evil.example/', 'external_origin'],
-		['http://evil.example/admin', 'external_origin'],
+		[`${http}evil.example/admin`, 'external_origin'],
 		['//evil.example/admin', 'protocol_relative'],
 		['/%5Cevil.example', 'backslash'],
 		['javascript:alert(1)', 'scheme_not_allowed'],

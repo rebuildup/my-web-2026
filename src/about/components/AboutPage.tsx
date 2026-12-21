@@ -18,8 +18,8 @@ import {
 import {
 	bodySansMd,
 	noteSansSm,
+	pageTitle,
 	rowWrapGap3,
-	sizeTitle,
 } from '../../editorial/primitives/type/shared-styles.ts';
 import { SKILL_ICON_GROUPS } from '../profile/skills.ts';
 import type { AboutPageData } from '../profile/types.ts';
@@ -27,23 +27,33 @@ import type { AboutPageData } from '../profile/types.ts';
 /**
  * AboutPage — `/about` route surface (presentation only).
  *
- * Issue #1555 (owner review round 3 — 図式・レイアウト構成思考). The
- * page is a BENTO on the home route's reading grid: the round-2
- * submission stacked "heading + elements" vertically; round 3 gives
- * every block a FIGURE —
+ * Issue #1555 (owner review round 4 — 全体構成の再設計). The page is
+ * ONE continuous composition on the home route's reading grid, and it
+ * is narrated as a single figure — 「この人物は誰か → 何を作れるか →
+ * それを裏づける経歴 → 実際の作品 → 次の操作」:
  *
- *   1. Top bento  — left: the profile white card (portrait + name +
- *      one-line copy + SNS row); right: the Web / 映像 / ツール icon
- *      tiles, each a colored category glyph on its own tile.
- *   2. スキル     — the home colored-icon plane: one white panel whose
- *      icon row carries the category hue per skill (accent.category.*),
- *      no per-skill cards, no prose.
- *   3. 経歴       — a vertical-AXIS timeline figure: one axis line, a
- *      node per entry, the current state highlighted (filled node +
- *      「現在地」badge); entry details behind one collapsed toggle.
- *   4. 制作物     — the asymmetric grid: 1 large + 2 small, exactly
- *      three works so the bento has no remainder.
- *   5. リンク     — the site-internal ghost `Button` row.
+ *   1. 人物導入 — the page PROTAGONIST, on the bare canvas ground with
+ *      no card under the breadcrumb (the home hero's voice): portrait,
+ *      handle, name (h1), affiliation, lead, the 制作領域 line, and
+ *      the SNS row read as ONE block.
+ *   2. 何を作れるか — the page's SINGLE white plane: the Web / 映像 /
+ *      ツール areas (colored glyph + label + note, NOT tiles) flow
+ *      directly into the 48-skill icon wall's two category rows. One
+ *      information boundary, one heading.
+ *   3. 経歴 — the vertical-axis timeline figure on the ground: the
+ *      裏づけ of the person introduced above, 現在地 highlighted.
+ *   4. 制作物 — the asymmetric media grid on the ground (1 large + 2
+ *      small); only the work covers are planes (media frames), the
+ *      home `WorkLink` pattern.
+ *   5. リンク — the site-internal ghost `Button` row.
+ *
+ * Planes appear at exactly two kinds of boundary: the capability
+ * catalogue (one surface) and published media (cover frames). Every
+ * text section sits on the ground, the way home renders its hero and
+ * prose — no per-section white cards, no stacked boxes under the
+ * breadcrumb. Spacing follows the golden-ratio ramp in three levels:
+ * the hero→capability handoff (8/10 — one continuous unit), the
+ * chapter gaps (10/16), and in-group gaps (2–4).
  *
  * `portrait` and `social` arrive as rendered nodes from the route:
  * the glyph assets (the home `ProfileIcon`, the brand glyph paths in
@@ -71,15 +81,17 @@ export interface AboutPageProps {
 /**
  * The page reads on the home route's exact column: one 800px measure
  * between two flexible gutters, every direct child on column 2.
- * (`src/routes/index.tsx` `HomeRoute` main.)
+ * (`src/routes/index.tsx` `HomeRoute` main.) Children carry their own
+ * chapter spacing so the page owns one explicit three-level rhythm
+ * instead of one uniform row gap.
  */
 const pageGrid = css({
 	display: 'grid',
 	gridTemplateColumns: '1fr minmax(0, min({sizes.measure}, 100% - var(--gutter) * 2)) 1fr',
 	'--gutter': { base: '{spacing.4}', md: '{spacing.6}', lg: '{spacing.8}' },
 	'& > *': { gridColumn: '2', minWidth: '0' },
-	rowGap: { base: '6', md: '8' },
-	paddingBlockEnd: { base: '6', md: '10' },
+	rowGap: '0',
+	paddingBlockEnd: { base: '10', md: '16' },
 	color: 'text.default',
 });
 
@@ -98,6 +110,26 @@ const sectionNote = css(noteSansSm, {
 	margin: '0',
 });
 
+/**
+ * Chapter gap — the LARGE beat between the page's acts (level 2 of
+ * the spacing hierarchy). The hero→capability handoff is deliberately
+ * tighter (see `handoffGap`): the two read as one unit.
+ */
+const chapterGap = css.raw({
+	marginBlockStart: { base: '10', md: '16' },
+});
+
+/** Hero → capability: one continuous unit, a smaller beat than a chapter gap. */
+const handoffGap = css.raw({
+	marginBlockStart: { base: '8', md: '10' },
+});
+
+/** Heading → content: the shared in-section beat (level 3). */
+const headingGap = css.raw({
+	display: 'grid',
+	gap: '4',
+});
+
 export function AboutPage({ data, footerExtras, portrait, social }: AboutPageProps) {
 	return (
 		// Issue #767 — the fixed companion occupies the bottom-right
@@ -106,12 +138,12 @@ export function AboutPage({ data, footerExtras, portrait, social }: AboutPagePro
 		<div className={petSafeAreaStyle}>
 			<SkipLink href="#about-main" />
 			<main id="about-main" className={pageGrid}>
-				<TopBento identity={data.identity} portrait={portrait} social={social} />
-				<SkillsSection />
+				<IdentityHero identity={data.identity} portrait={portrait} social={social} />
+				<CapabilitySection />
 				<HistorySection entries={data.career} />
 				<WorksSection projects={data.experience} />
 				<SiteLinksSection />
-				{footerExtras ? <div>{footerExtras}</div> : null}
+				{footerExtras ? <div className={css(chapterGap)}>{footerExtras}</div> : null}
 			</main>
 			<PetCompanion />
 		</div>
@@ -119,11 +151,108 @@ export function AboutPage({ data, footerExtras, portrait, social }: AboutPagePro
 }
 
 /* -------------------------------------------------------------------------- */
-/* 1. Top bento — profile card + icon tiles                                   */
+/* 1. 人物導入 — the protagonist, on the ground                               */
 /* -------------------------------------------------------------------------- */
 
-/** The three maker tiles: label + one line, colored category glyph. */
-const MAKER_TILES: ReadonlyArray<{
+/**
+ * The identity block: name・所属・制作領域・SNS as ONE unit, no card.
+ * The portrait anchors the block at the left; the name is the page's
+ * h1 at the home hero's display voice; the 制作領域 line closes the
+ * unit and hands the reader to the capability section below.
+ */
+function IdentityHero({
+	identity,
+	portrait,
+	social,
+}: {
+	identity: AboutPageData['identity'];
+	portrait?: ReactNode;
+	social?: ReactNode;
+}) {
+	return (
+		<section
+			aria-labelledby="about-identity-heading"
+			className={css({
+				display: 'grid',
+				rowGap: '4',
+				paddingBlockStart: { base: '10', md: '16' },
+			})}
+		>
+			<div
+				className={css({
+					display: 'flex',
+					alignItems: 'center',
+					gap: '4',
+					minWidth: '0',
+				})}
+			>
+				{portrait ? (
+					<span
+						aria-hidden="true"
+						className={css({
+							display: 'flex',
+							width: { base: '64px', md: '96px' },
+							aspectRatio: '1',
+							flexShrink: '0',
+							'& > *': { width: '100%', height: '100%' },
+						})}
+					>
+						{portrait}
+					</span>
+				) : null}
+				<span
+					className={css({
+						display: 'flex',
+						flexDirection: 'column',
+						minWidth: '0',
+						gap: '1',
+					})}
+				>
+					<strong className={css({ fontSize: 'xl', lineHeight: '1.2' })}>{identity.handle}</strong>
+					<h1 className={css(pageTitle, { margin: '0' })}>{identity.name}</h1>
+					{/* Round-3 audit: the Before profile carried the affiliation
+					    and the school year — keep them on the hero as its own
+					    attribute line. */}
+					<p
+						lang="ja"
+						className={css({
+							margin: '0',
+							fontFamily: 'sans',
+							fontSize: 'sm',
+							color: 'text.muted',
+						})}
+					>
+						{identity.role}
+					</p>
+				</span>
+			</div>
+			<p lang="ja" className={css(bodySansMd, { margin: '0' })}>
+				{identity.lead}
+			</p>
+			{/* The 制作領域 line — the same sentence the home hero carries.
+			    It closes the identity unit and hands off to the capability
+			    section below; the area columns there unpack it. */}
+			<p lang="ja" className={css(bodySansMd, { margin: '0' })}>
+				Web制作 / 映像制作 / ツール制作
+			</p>
+			{social ? (
+				<nav
+					aria-label="SNS"
+					className={css({ display: 'flex', alignItems: 'center', gap: '1', flexWrap: 'wrap' })}
+				>
+					{social}
+				</nav>
+			) : null}
+		</section>
+	);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 2. 何を作れるか — the page's single white plane                            */
+/* -------------------------------------------------------------------------- */
+
+/** The three maker areas: label + one line, colored category glyph. */
+const MAKER_AREAS: ReadonlyArray<{
 	label: string;
 	note: string;
 	icon: string;
@@ -149,182 +278,90 @@ const MAKER_TILES: ReadonlyArray<{
 	},
 ];
 
-function TopBento({
-	identity,
-	portrait,
-	social,
-}: {
-	identity: AboutPageData['identity'];
-	portrait?: ReactNode;
-	social?: ReactNode;
-}) {
+/**
+ * The capability section — the ONE information boundary the page
+ * draws. Inside a single white plane, the three 制作領域 columns (the
+ * hero's 領域 line, unpacked) sit above the two 48-skill category
+ * rows, so areas and skills read as one answer to 「この人物が何を
+ * 作れるか」 — not three floating tiles plus a detached icon band.
+ * SP stacks the areas as icon-left rows so the notes never wrap
+ * character by character (re-audit).
+ */
+function CapabilitySection() {
 	return (
-		<div
-			className={css({
-				display: 'grid',
-				gap: '3',
-				gridTemplateColumns: { base: 'minmax(0, 1fr)', md: 'minmax(0, 3fr) minmax(0, 2fr)' },
-				alignItems: 'stretch',
-			})}
-		>
-			{/* Left: the profile white card. */}
+		<section aria-labelledby="about-skills-heading" className={css(handoffGap, headingGap)}>
+			<h2 id="about-skills-heading" className={sectionHeading}>
+				スキル / Skills
+			</h2>
 			<Panel variant="surface" radius="lg" padding="6">
-				<div className={css({ display: 'grid', rowGap: '3' })}>
-					<div className={css({ display: 'flex', alignItems: 'flex-end', gap: '3' })}>
-						{portrait ? (
-							<span
-								aria-hidden="true"
-								className={css({
-									display: 'flex',
-									width: { base: '64px', md: '76px' },
-									aspectRatio: '1',
-									flexShrink: '0',
-									'& > *': { width: '100%', height: '100%' },
-								})}
-							>
-								{portrait}
-							</span>
-						) : null}
-						<span className={css({ display: 'flex', flexDirection: 'column', minWidth: '0' })}>
-							<strong className={css({ fontSize: 'lg', lineHeight: '1.2' })}>
-								{identity.handle}
-							</strong>
-							<h1 className={css(sizeTitle, { margin: '0', fontWeight: '700', lineHeight: '1.3' })}>
-								{identity.name}
-							</h1>
-						</span>
-					</div>
-					<p lang="ja" className={css(bodySansMd, { margin: '0' })}>
-						{identity.lead}
-					</p>
-					{/* Round-3 audit: the Before profile carried the affiliation
-					    and the school year — keep them on the After card too,
-					    as the card's own attribute line. */}
-					<p
-						lang="ja"
+				<div
+					className={css({
+						display: 'grid',
+						rowGap: { base: '6', md: '8' },
+					})}
+				>
+					{/* The three areas: one row of columns on md, stacked
+					    icon-left rows on SP — shared glyph size, label and
+					    note baselines, no per-area boxes. */}
+					<ul
+						aria-label="制作の分野"
 						className={css({
+							listStyle: 'none',
 							margin: '0',
-							fontFamily: 'sans',
-							fontSize: 'sm',
-							color: 'text.muted',
+							padding: '0',
+							display: 'grid',
+							gap: '4',
+							gridTemplateColumns: { base: 'minmax(0, 1fr)', md: 'repeat(3, minmax(0, 1fr))' },
 						})}
 					>
-						{identity.role}
-					</p>
-					{social ? (
-						<nav
-							aria-label="SNS"
-							className={css({ display: 'flex', alignItems: 'center', gap: '1', flexWrap: 'wrap' })}
-						>
-							{social}
-						</nav>
-					) : null}
-				</div>
-			</Panel>
-			{/* Right: the maker icon tiles, one colored glyph each. */}
-			<ul
-				aria-label="制作の分野"
-				className={css({
-					listStyle: 'none',
-					margin: '0',
-					padding: '0',
-					display: 'grid',
-					gap: '3',
-					// SP: the three tiles sit in one compact row (icon above the
-					// word) so the top bento is not a plain vertical card stack.
-					gridTemplateColumns: { base: 'repeat(3, minmax(0, 1fr))', md: 'minmax(0, 1fr)' },
-					alignContent: 'stretch',
-				})}
-			>
-				{MAKER_TILES.map((tile) => (
-					<li key={tile.label}>
-						<Panel variant="surface" radius="md" padding="4">
-							{/* SP: a compact VISUAL tile — icon on top, the short word
-							    under it, auxiliary note hidden — so three tiles compare
-							    at a glance and no text wraps character by character
-							    (re-audit). md+: the wide tile keeps its note. */}
-							<div
+						{MAKER_AREAS.map((area) => (
+							<li
+								key={area.label}
 								className={css({
 									display: 'flex',
-									alignItems: 'center',
+									alignItems: 'flex-start',
 									gap: '3',
 									minWidth: '0',
-									flexDirection: { base: 'column', md: 'row' },
-									justifyContent: 'center',
 								})}
 							>
-								<span
-									aria-hidden="true"
-									className={css({
-										display: 'flex',
-										alignItems: 'center',
-										justifyContent: 'center',
-										width: '10',
-										height: '10',
-										borderRadius: 'md',
-										backgroundColor: 'bg.subtle',
-										flexShrink: '0',
-									})}
-								>
-									<MaterialSymbol d={tile.icon} size={22} className={css({ color: tile.hue })} />
-								</span>
+								<MaterialSymbol
+									d={area.icon}
+									size={24}
+									className={css({ color: area.hue, flexShrink: '0', marginBlockStart: '1' })}
+								/>
 								<span
 									className={css({
 										display: 'flex',
 										flexDirection: 'column',
+										gap: '1',
 										minWidth: '0',
-										alignItems: { base: 'center', md: 'flex-start' },
 									})}
 								>
 									<span
 										lang="ja"
 										className={css({
 											fontFamily: 'sans',
-											fontSize: { base: 'sm', md: 'md' },
+											fontSize: 'md',
 											fontWeight: '700',
-											whiteSpace: 'nowrap',
+											lineHeight: '1.5',
 										})}
 									>
-										{tile.label}
+										{area.label}
 									</span>
-									<span
-										lang="ja"
-										className={css(noteSansSm, { display: { base: 'none', md: 'inline' } })}
-									>
-										{tile.note}
+									<span lang="ja" className={css(noteSansSm, { margin: '0' })}>
+										{area.note}
 									</span>
 								</span>
-							</div>
-						</Panel>
-					</li>
-				))}
-			</ul>
-		</div>
-	);
-}
-
-/* -------------------------------------------------------------------------- */
-/* 2. スキル — the colored icon plane                                         */
-/* -------------------------------------------------------------------------- */
-
-/* Skills — two category rows inside one white plane, grouped per the
- * committed stack lane grouping (the same `Design & media` /
- * `Code & platform` lanes the GitHub profile renders, owner instruction
- * round-3: 「Home と同じカラーアイコン群を白い面の中にカテゴリ行で配置」).
- * The icon FILES are the committed public assets
- * (`public/github-profile/skills/*.svg` — the dark chip face the 2025
- * site's skillicons wall also used); the id lists are authored content
- * owned by `about/profile/skills.ts`, which cross-checks every id
- * against the committed files.
- */
-function SkillsSection() {
-	return (
-		<section aria-labelledby="about-skills-heading" className={css({ display: 'grid', gap: '3' })}>
-			<h2 id="about-skills-heading" className={sectionHeading}>
-				スキル / Skills
-			</h2>
-			<Panel variant="surface" radius="lg" padding="6">
-				<div className={css({ display: 'grid', gap: '5' })}>
+							</li>
+						))}
+					</ul>
+					{/* Skills — two category rows, grouped per the committed
+					    stack lane grouping (the same `Design & media` /
+					    `Code & platform` lanes the GitHub profile renders). The
+					    icon FILES are the committed public assets
+					    (`public/github-profile/skills/*.svg`); the id lists are
+					    authored content owned by `about/profile/skills.ts`,
+					    which cross-checks every id against the committed files. */}
 					{SKILL_ICON_GROUPS.map((group) => (
 						<div key={group.label} className={css({ display: 'grid', gap: '3' })}>
 							<h3
@@ -391,7 +428,7 @@ function SkillsSection() {
 }
 
 /* -------------------------------------------------------------------------- */
-/* 3. 経歴 — the axis timeline figure                                         */
+/* 3. 経歴 — the axis timeline figure (the profile's 裏づけ)                   */
 /* -------------------------------------------------------------------------- */
 
 const timelineList = css({
@@ -459,12 +496,14 @@ const historyTitle = css({
 });
 
 /**
- * The timeline figure: one vertical axis, a node per verified entry,
- * the CURRENT state entry carrying the filled node + the 「現在地」
- * badge (the highlight answers "where am I on this line" without a
- * word of prose). Entries whose record carries a summary keep the
- * line itself as the visible 要点; the summaries live behind the one
- * collapsed toggle below the rows.
+ * The timeline figure on the bare ground: one vertical axis, a node
+ * per verified entry, the CURRENT state entry carrying the filled
+ * node + the 「現在地」 badge (the highlight answers "where am I on
+ * this line" without a word of prose). Entries whose record carries a
+ * summary keep the line itself as the visible 要点; the summaries
+ * live behind the one collapsed toggle below the rows. The section
+ * reads as the 裏づけ of the person introduced above — the axis ends
+ * at 現在地, and the works grid below is what that line produced.
  */
 function HistorySection({ entries }: { entries: AboutPageData['career'] }) {
 	// Round-3 audit: the axis shows the MAJOR entries (awards, published
@@ -476,7 +515,7 @@ function HistorySection({ entries }: { entries: AboutPageData['career'] }) {
 	const details = entries.filter((entry) => entry.tier === 'detail');
 	const currentIndex = major.findIndex((entry) => entry.kind === 'state');
 	return (
-		<section aria-labelledby="about-history-heading" className={css({ display: 'grid', gap: '3' })}>
+		<section aria-labelledby="about-history-heading" className={css(chapterGap, headingGap)}>
 			<h2 id="about-history-heading" className={sectionHeading}>
 				経歴 / History
 			</h2>
@@ -536,7 +575,7 @@ function HistorySection({ entries }: { entries: AboutPageData['career'] }) {
 }
 
 /* -------------------------------------------------------------------------- */
-/* 4. 制作物 — the asymmetric bento                                           */
+/* 4. 制作物 — the asymmetric media grid                                      */
 /* -------------------------------------------------------------------------- */
 
 const workFrame = css({
@@ -544,7 +583,7 @@ const workFrame = css({
 	aspectRatio: '16 / 9',
 	borderRadius: 'md',
 	overflow: 'hidden',
-	backgroundColor: 'bg.subtle',
+	backgroundColor: 'bg.surface',
 });
 
 const workThumb = css({
@@ -560,7 +599,9 @@ const workThumb = css({
  * (its 16:9 frame fills the double area); the two smalls stack in the
  * right column. A catalogue with fewer than three renders the plain
  * grid instead — an asymmetric layout with a hole is the defect, not
- * the composition.
+ * the composition. The covers are the section's only planes (media
+ * frames, the home `WorkLink` basis); titles sit under the frames on
+ * the ground.
  */
 function WorksSection({ projects }: { projects: AboutPageData['experience'] }) {
 	// The works pickup shows THREE projects, no more: the bento (1 large +
@@ -576,7 +617,7 @@ function WorksSection({ projects }: { projects: AboutPageData['experience'] }) {
 	const [first, ...rest] = pickup;
 	const bento = pickup.length === 3 && first !== undefined;
 	return (
-		<section aria-labelledby="about-works-heading" className={css({ display: 'grid', gap: '3' })}>
+		<section aria-labelledby="about-works-heading" className={css(chapterGap, headingGap)}>
 			<h2 id="about-works-heading" className={sectionHeading}>
 				制作物 / Works
 			</h2>
@@ -599,17 +640,18 @@ function WorksSection({ projects }: { projects: AboutPageData['experience'] }) {
 							base: 'repeat(2, minmax(0, auto))',
 							md: 'repeat(2, minmax(0, 1fr))',
 						},
-						gap: '3',
+						gap: '4',
 					})}
 				>
 					<ControlLink
 						href={`/portfolio/${first.slug}`}
 						className={css({
 							display: 'grid',
-							gap: '1',
+							gap: '2',
 							minWidth: '0',
 							gridColumn: '1 / 3',
 							gridRow: { base: '1', md: '1 / 3' },
+							alignContent: 'start',
 						})}
 					>
 						<span className={workFrame}>
@@ -623,7 +665,7 @@ function WorksSection({ projects }: { projects: AboutPageData['experience'] }) {
 						<ControlLink
 							key={project.id}
 							href={`/portfolio/${project.slug}`}
-							className={css({ display: 'grid', gap: '1', minWidth: '0', alignContent: 'start' })}
+							className={css({ display: 'grid', gap: '2', minWidth: '0', alignContent: 'start' })}
 						>
 							<span className={workFrame}>
 								<ProjectThumb project={project} />
@@ -639,14 +681,14 @@ function WorksSection({ projects }: { projects: AboutPageData['experience'] }) {
 					className={css({
 						display: 'grid',
 						gridTemplateColumns: { base: 'minmax(0, 1fr)', md: 'repeat(3, minmax(0, 1fr))' },
-						gap: '3',
+						gap: '4',
 					})}
 				>
 					{projects.map((project) => (
 						<ControlLink
 							key={project.id}
 							href={`/portfolio/${project.slug}`}
-							className={css({ display: 'grid', gap: '1', minWidth: '0' })}
+							className={css({ display: 'grid', gap: '2', minWidth: '0' })}
 						>
 							<span className={workFrame}>
 								<ProjectThumb project={project} />
@@ -700,7 +742,12 @@ const SITE_REFERENCE_LINKS: ReadonlyArray<{ href: string; label: string }> = [
 
 function SiteLinksSection() {
 	return (
-		<nav aria-label="サイト内リファレンス" className={css(rowWrapGap3)}>
+		<nav
+			aria-label="サイト内リファレンス"
+			className={css(rowWrapGap3, chapterGap, {
+				justifyContent: { base: 'flex-start', md: 'flex-start' },
+			})}
+		>
 			{SITE_REFERENCE_LINKS.map((item) => (
 				<Button
 					key={item.href}

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { css } from '../../../styled-system/css';
 import {
 	ACTIVITY_KIND_LABELS_JA,
@@ -7,6 +8,7 @@ import {
 	type ActivityTimeline,
 	type ActivityTimelineItem,
 } from '../../activity/contract.ts';
+import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
 import { ControlLink } from '../../editorial/primitives/controls/ControlLink.tsx';
 import { Panel } from '../../editorial/primitives/feedback/Panel.tsx';
 import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
@@ -29,62 +31,60 @@ import { noteSansMdPlain } from '../../editorial/primitives/type/shared-styles.t
  *   - `観測日` is the freshest `observedAt` any source carries (or the
  *     assembly instant when none do) — the page never claims to be
  *     fresher than its sources.
- *   - An item prints exactly what its source recorded: kind badge,
+ *   - An item prints exactly what its source recorded: 種別 badge,
  *     出典 label, the authored date (`dateLabel` when the source
  *     authored a coarse period label, else the `at` day) and a real
  *     permalink when one exists.
  *
- * The chronology's shape (Issue #1165, L-C review F-14)
+ * The chronology as a timeline DIAGRAM (Issue #1567)
  * ------------------------------------------------------
- * The first cut was one flat run of small lines: date, kind, source
- * and title all at the same size, one per row, with nothing between
- * them. Twenty such rows read as a log dump — the reader could not
- * see the SHAPE of the archive (which month was busy, which entries
- * are the same kind, which title carries the weight).
+ * The previous cut stacked year / month headings over hairline-
+ * separated rows on the bare page ground: a text pile with
+ * full-bleed rules, where every entry carried the same visual
+ * weight no matter how recent it was. A chronology is a timeline —
+ * a vertical AXIS with NODES — and the surface now draws it as
+ * one:
  *
- * A chronology has three levels, and the surface now states them
- * (Issue #1297 re-cut the grouping year → month → row):
- *
- *   - the YEAR is a display-size heading with a rule under it, so
- *     the archive reads as a sequence of periods rather than a
- *     list; the MONTH is a quiet sub-label inside it;
- *   - the DATE is a column of its own (tabular mono), so the eye can
- *     find a day without reading the text;
- *   - the TITLE is the dominant element, with the kind and the
- *     source demoted to a quiet suffix — the subject of the entry is
- *     what the reader came for. Works that published a cover show
- *     it as a thumbnail, the one piece of media the sources record.
+ *   - the whole chronology sits on ONE white rounded Panel (the
+ *     Home card face), and the axis runs INSIDE it, so the page
+ *     keeps the off-white ground / white face rhythm of Home and
+ *     no rule ever bleeds to the viewport edges;
+ *   - the most recent item is the FEATURE entry: a larger title,
+ *     an accent node and the kind badge in the accent tone — the
+ *     reader's question ("what has this person published lately?")
+ *     is answered before they read anything else;
+ *   - older entries are compact rows on the same axis, and each
+ *     year change is a small marker pill ON the axis — the year
+ *     rhythm is the browsing path through a long archive, not a
+ *     display-size heading pile. This highlighted-vs-quiet split
+ *     is the information-design move the 2025 site used for its
+ *     history rows (highlighted entries vs muted groups).
  */
 
-const badgeClassName = css({
-	display: 'inline-flex',
-	alignItems: 'center',
-	paddingInline: '2',
-	paddingBlock: '1',
-	borderRadius: 'full',
-	borderWidth: '1px',
-	borderStyle: 'solid',
-	borderColor: 'border.subtle',
-	fontFamily: 'sans',
+const dateClassName = css({
+	fontFamily: 'mono',
 	fontSize: 'xs',
-	fontWeight: '600',
-	letterSpacing: '0.02em',
-	lineHeight: '1.4',
+	fontVariantNumeric: 'tabular-nums',
+	color: 'text.muted',
+	lineHeight: '1.8',
+});
+
+const featureDateClassName = css({
+	fontFamily: 'mono',
+	fontSize: 'sm',
+	fontVariantNumeric: 'tabular-nums',
 	color: 'text.muted',
 });
 
-/**
- * Issue #1522 (DS-2) — the item title link and the cover link are the
- * chronology's only transition elements; both now go through the
- * shared control primitives (`TextLink` / `ControlLink`), so the
- * underline affordance, the hover ink step and the focus ring come
- * from the DS-2 contract instead of a local style block. A title the
- * source does not give a permalink for stays plain text — it keeps
- * `titleClassName` and gets NO link affordance, so a reader can tell
- * navigable rows from recorded facts.
- */
 const titleLinkClassName = css({
+	fontSize: 'md',
 	fontWeight: '600',
+});
+
+const featureTitleLinkClassName = css({
+	fontSize: 'lg',
+	fontWeight: '700',
+	letterSpacing: '-0.01em',
 });
 
 const titleClassName = css({
@@ -94,82 +94,107 @@ const titleClassName = css({
 	color: 'text.default',
 });
 
-const dateClassName = css({
-	fontFamily: 'mono',
-	fontSize: 'sm',
-	fontVariantNumeric: 'tabular-nums',
-	color: 'text.muted',
-});
-
-/**
- * Issue #1297 — the YEAR is the chronology's rhythm unit, so it
- * reads as a real heading now (heading face, display size) instead
- * of the mono micro-label it was. The month sits under it as a
- * quiet sub-label: year → month → row is the archive's three
- * levels, and each level has its own voice.
- */
-const yearHeadingClassName = css({
-	display: 'flex',
-	alignItems: 'baseline',
-	justifyContent: 'space-between',
-	gap: '4',
-	margin: '0',
-	paddingBlock: '3',
-	paddingBlockEnd: '2',
-	borderBottomWidth: '1px',
-	borderBottomStyle: 'solid',
-	borderBottomColor: 'border.strong',
-	fontFamily: 'heading',
-	// 18px, not the 24px `xl` step: a year bucket is a GROUP label under
-	// the section heading, and Issue #1618 keeps group / card titles on
-	// the 16–18 step. The 24px face also carried `-0.01em`, the tracking
-	// the issue retired for anything below a page title. The rule under
-	// the label still carries the grouping.
+const featureTitleClassName = css({
+	fontFamily: 'sans',
 	fontSize: 'lg',
 	fontWeight: '700',
 	color: 'text.default',
 });
 
-const yearCountClassName = css({
-	fontFamily: 'mono',
+const metaRowClassName = css({
+	display: 'flex',
+	flexWrap: 'wrap',
+	alignItems: 'center',
+	gap: '2',
+	margin: '0',
+});
+
+const sourceLabelClassName = css({
+	fontFamily: 'sans',
 	fontSize: 'xs',
-	fontWeight: '400',
-	letterSpacing: '0.04em',
 	color: 'text.muted',
 });
 
-const monthLabelClassName = css({
-	display: 'flex',
-	alignItems: 'baseline',
-	gap: '3',
-	margin: '0',
-	marginBlockStart: '6',
+/**
+ * The compact row: no hairline separators — the axis and the row
+ * spacing carry the rhythm. Rows are items on ONE shared axis, so
+ * the list itself is position:relative and the axis is its ::before.
+ */
+const compactItemClassName = css({
+	position: 'relative',
+	paddingBlock: '3',
+	paddingInlineStart: '6',
+	'&::before': {
+		content: '""',
+		position: 'absolute',
+		left: '1',
+		top: '17px',
+		width: '2',
+		height: '2',
+		borderRadius: 'full',
+		backgroundColor: 'border.strong',
+	},
+});
+
+/**
+ * The feature entry — the chronology's subject. The accent node and
+ * the larger type promote it above the compact rows without any
+ * enclosing box of its own (the Panel is the surface; boxing every
+ * entry would be the mechanical repetition the page brief bans).
+ */
+const featureItemClassName = css({
+	position: 'relative',
+	paddingBlockStart: '2',
+	paddingBlockEnd: '5',
+	paddingInlineStart: '6',
+	'&::before': {
+		content: '""',
+		position: 'absolute',
+		left: '0.5',
+		top: '19px',
+		width: '3',
+		height: '3',
+		borderRadius: 'full',
+		backgroundColor: 'bg.accent',
+	},
+});
+
+/** A year marker pill sitting ON the axis — the pill itself is the node. */
+const yearMarkerClassName = css({
+	position: 'relative',
+	paddingInlineStart: '6',
+	paddingBlockStart: '3',
+	paddingBlockEnd: '1',
+});
+
+const yearPillClassName = css({
+	display: 'inline-block',
+	paddingInline: '2',
+	paddingBlock: '0.5',
+	borderRadius: 'full',
+	backgroundColor: 'bg.subtle',
 	fontFamily: 'mono',
 	fontSize: 'xs',
 	letterSpacing: '0.08em',
+	fontVariantNumeric: 'tabular-nums',
 	color: 'text.muted',
 });
 
-/** The kind wayfinding strip above the groups (Issue #1297). */
-const kindCountsClassName = css({
-	display: 'flex',
-	flexWrap: 'wrap',
-	alignItems: 'baseline',
-	gap: '3',
-	margin: '0',
-	fontFamily: 'mono',
-	fontSize: 'xs',
-	letterSpacing: '0.04em',
-	color: 'text.muted',
-});
-
-const itemClassName = css({
-	paddingBlock: '4',
-	borderBottomWidth: '1px',
-	borderBottomStyle: 'solid',
-	borderBottomColor: 'border.subtle',
-	'&:last-child': {
-		borderBottomWidth: '0',
+/**
+ * The axis line. It lives on the list wrapper so it runs behind the
+ * nodes continuously across year groups, and it stays INSIDE the
+ * Panel — the page keeps its full-bleed rule ban.
+ */
+const axisListClassName = css({
+	position: 'relative',
+	'&::before': {
+		content: '""',
+		position: 'absolute',
+		left: '7px',
+		top: '6px',
+		bottom: '6px',
+		width: '1px',
+		backgroundColor: 'border.subtle',
 	},
 });
 
@@ -196,24 +221,6 @@ const thumbLinkClassName = css({
 	display: 'block',
 });
 
-const metaCellClassName = css({
-	display: 'flex',
-	flexDirection: 'column',
-	alignItems: 'flex-start',
-	gap: '2',
-});
-
-const sourceRowClassName = css({
-	display: 'flex',
-	flexWrap: 'wrap',
-	alignItems: 'baseline',
-	gap: '2',
-	margin: '0',
-	fontFamily: 'sans',
-	fontSize: 'xs',
-	color: 'text.muted',
-});
-
 const statusStripClassName = css({
 	display: 'flex',
 	flexWrap: 'wrap',
@@ -237,6 +244,32 @@ const statusValueClassName = css({
 	color: 'text.default',
 });
 
+/** The kind wayfinding strip above the groups (Issue #1297). */
+const kindCountsClassName = css({
+	display: 'flex',
+	flexWrap: 'wrap',
+	alignItems: 'baseline',
+	gap: '3',
+	margin: '0',
+	fontFamily: 'mono',
+	fontSize: 'xs',
+	letterSpacing: '0.04em',
+	color: 'text.muted',
+});
+
+const panelHeaderClassName = css({
+	display: 'flex',
+	flexDirection: 'column',
+	gap: '1',
+	paddingBlockEnd: '4',
+	marginBlockEnd: '5',
+	// The header's quiet rule is INSIDE the panel (an inset rule
+	// between the context strip and the axis, not a full-bleed one).
+	borderBottomWidth: '1px',
+	borderBottomStyle: 'solid',
+	borderBottomColor: 'border.subtle',
+});
+
 function isInternalHref(href: string): boolean {
 	return href.startsWith('/');
 }
@@ -255,19 +288,14 @@ function observedDay(timeline: ActivityTimeline): string {
  * The per-source status strip.
  *
  * Issue #1163 — this is the page's own context: which source feeds
- * the chronology and how fresh each one is. Issue #1297 moved it
- * out of the hero's aside (where the table competed with the title)
- * into the chronology section as one quiet line.
+ * the chronology and how fresh each one is. It renders as one quiet
+ * mono line at the TOP of the chronology Panel — same facts
+ * (per-source health + 観測日), no table chrome.
  */
 export function ActivitySourceStatus({ timeline }: { readonly timeline: ActivityTimeline | null }) {
 	if (!timeline) {
 		return <p className={css(noteSansMdPlain)}>観測状態を表示できません。</p>;
 	}
-	// Issue #1297 — the status used to be a bordered table in the
-	// hero's right column, where it competed with the page's own
-	// title for attention. It is context for the LIST, so it now
-	// renders as one quiet mono line inside the chronology section:
-	// same facts (per-source health + 観測日), no table chrome.
 	return (
 		<p className={statusStripClassName} data-testid="activity-source-status">
 			{timeline.sources.map((source) => (
@@ -322,41 +350,81 @@ function CoverMedia({ item }: { readonly item: ActivityTimelineItem }) {
 	);
 }
 
-function TimelineItemRow({ item }: { readonly item: ActivityTimelineItem }) {
+function itemTitle(item: ActivityTimelineItem, feature: boolean) {
+	const titleClass = feature ? featureTitleClassName : titleClassName;
+	const linkClass = feature ? featureTitleLinkClassName : titleLinkClassName;
+	if (item.href) {
+		return (
+			<TextLink
+				href={item.href}
+				className={linkClass}
+				data-timeline-link={item.id}
+				{...(isInternalHref(item.href) ? {} : { rel: 'noopener noreferrer', target: '_blank' })}
+			>
+				{item.title}
+			</TextLink>
+		);
+	}
+	return <span className={titleClass}>{item.title}</span>;
+}
+
+function ItemMeta({
+	item,
+	feature,
+}: { readonly item: ActivityTimelineItem; readonly feature: boolean }) {
+	return (
+		<p className={metaRowClassName}>
+			<Badge tone={feature ? 'accent' : 'neutral'}>{ACTIVITY_KIND_LABELS_JA[item.kind]}</Badge>
+			<span className={sourceLabelClassName}>
+				{ACTIVITY_SOURCE_LABELS_JA[item.source] ?? item.source}
+			</span>
+		</p>
+	);
+}
+
+/**
+ * The FEATURE entry — the most recent item. The title is the
+ * dominant element of the whole chronology; the recorded cover (the
+ * one piece of media the sources publish) rides beside it when the
+ * source recorded one.
+ */
+function FeatureItemRow({ item }: { readonly item: ActivityTimelineItem }) {
 	const dateText = item.dateLabel ?? item.at.slice(0, 10);
 	const hasCover = item.cover !== undefined;
 	return (
-		<li className={itemClassName} data-timeline-item={item.id}>
-			<Grid template="12" columnGap="4" rowGap="2">
-				<GridItem span={{ base: 12, md: 2 }} className={dateClassName}>
-					{dateText}
+		<li className={featureItemClassName} data-timeline-item={item.id}>
+			<Grid template="12" columnGap="4" rowGap="3">
+				<GridItem span={{ base: 12, md: hasCover ? 8 : 12 }}>
+					<p className={featureDateClassName}>{dateText}</p>
+					<div className={css({ marginBlockStart: '1' })}>{itemTitle(item, true)}</div>
+					<div className={css({ marginBlockStart: '2' })}>
+						<ItemMeta item={item} feature={true} />
+					</div>
 				</GridItem>
 				{hasCover ? (
-					<GridItem span={{ base: 12, md: 2 }}>
+					<GridItem span={{ base: 12, md: 4 }}>
 						<CoverMedia item={item} />
 					</GridItem>
 				) : null}
-				<GridItem span={{ base: 12, md: hasCover ? 6 : 8 }}>
-					{item.href ? (
-						<TextLink
-							href={item.href}
-							className={titleLinkClassName}
-							data-timeline-link={item.id}
-							{...(isInternalHref(item.href)
-								? {}
-								: { rel: 'noopener noreferrer', target: '_blank' })}
-						>
-							{item.title}
-						</TextLink>
-					) : (
-						<span className={titleClassName}>{item.title}</span>
-					)}
+			</Grid>
+		</li>
+	);
+}
+
+/** A compact row — an older entry on the same axis. */
+function CompactItemRow({ item }: { readonly item: ActivityTimelineItem }) {
+	const dateText = item.dateLabel ?? item.at.slice(0, 10);
+	return (
+		<li className={compactItemClassName} data-timeline-item={item.id}>
+			<Grid template="12" columnGap="4" rowGap="1">
+				<GridItem span={{ base: 12, md: 2 }} className={dateClassName}>
+					{dateText}
 				</GridItem>
-				<GridItem span={{ base: 12, md: 2 }} className={metaCellClassName}>
-					<span className={badgeClassName}>{ACTIVITY_KIND_LABELS_JA[item.kind]}</span>
-					<span className={sourceRowClassName}>
-						<span>{ACTIVITY_SOURCE_LABELS_JA[item.source] ?? item.source}</span>
-					</span>
+				<GridItem span={{ base: 12, md: 10 }}>
+					<div>{itemTitle(item, false)}</div>
+					<div className={css({ marginBlockStart: '1' })}>
+						<ItemMeta item={item} feature={false} />
+					</div>
 				</GridItem>
 			</Grid>
 		</li>
@@ -376,49 +444,29 @@ function yearOf(item: ActivityTimelineItem): string {
 	return item.at.slice(0, 4);
 }
 
-/** The month a row belongs to, inside its year group (same `at` rule). */
-function monthOf(item: ActivityTimelineItem): string {
-	return item.at.slice(5, 7);
-}
-
-/** `"09"` → `"9月"` — the month sub-label inside a year group. */
-function monthLabel(month: string): string {
-	return `${Number.parseInt(month, 10)}月`;
-}
-
-interface MonthGroup {
-	readonly month: string;
+interface YearGroup {
+	readonly year: string;
 	readonly items: ActivityTimelineItem[];
 }
 
-interface YearGroup {
-	readonly year: string;
-	readonly months: MonthGroup[];
-}
-
 /**
- * Issue #1297 — the chronology groups year → month → row. The input
- * is already date-descending, so consecutive runs of the same
- * (year, month) merge without a sort; a month boundary inside a
- * year starts a sub-label, and a year boundary starts the rhythm
- * heading.
+ * The chronology groups by YEAR only (Issue #1567): the input is
+ * already date-descending, so consecutive runs of the same year
+ * merge without a sort. The month sub-headings the previous cut used
+ * were scaffolding for a four-item page — the year marker on the
+ * axis is the period rhythm a reader actually navigates by, and the
+ * compact rows carry their own full dates.
  */
-function groupByYearMonth(items: readonly ActivityTimelineItem[]): YearGroup[] {
-	const years: { year: string; months: MonthGroup[] }[] = [];
+function groupByYear(items: readonly ActivityTimelineItem[]): YearGroup[] {
+	const years: YearGroup[] = [];
 	for (const item of items) {
 		const year = yearOf(item);
-		const month = monthOf(item);
-		let yearGroup = years[years.length - 1];
-		if (!yearGroup || yearGroup.year !== year) {
-			yearGroup = { year, months: [] };
-			years.push(yearGroup);
-		}
-		const lastMonth = yearGroup.months[yearGroup.months.length - 1];
-		if (lastMonth && lastMonth.month === month) {
-			lastMonth.items.push(item);
+		const last = years[years.length - 1];
+		if (last && last.year === year) {
+			last.items.push(item);
 			continue;
 		}
-		yearGroup.months.push({ month, items: [item] });
+		years.push({ year, items: [item] });
 	}
 	return years;
 }
@@ -432,8 +480,8 @@ export function ActivityTimelineView({ timeline }: ActivityTimelineProps) {
 		// Issue #1522 (DS-3 §4.4) — the unreadable timeline is an
 		// independent state block: it must read apart from the page, so
 		// it is the one place the chronology earns a surface
-		// (`Panel variant="subtle"`). The populated list stays unenclosed
-		// (C-5 hairline separators).
+		// (`Panel variant="subtle"`). The populated list stays the
+		// single white Panel below.
 		return (
 			<Panel variant="subtle" data-testid="activity-timeline">
 				<p
@@ -447,55 +495,60 @@ export function ActivityTimelineView({ timeline }: ActivityTimelineProps) {
 	}
 	const noSourceOk =
 		timeline.sources.length > 0 && timeline.sources.every((s) => s.status !== 'ok');
+	if (timeline.items.length === 0) {
+		// Issue #1522 (DS-3 §4.4) — the empty state is the second
+		// state block: a quiet subtle surface, still refusing to
+		// fabricate items. The 取得失敗 sentence (a failed source,
+		// not an empty archive) reads in the same block.
+		return (
+			<Panel variant="subtle" data-testid="activity-timeline">
+				<ActivitySourceStatus timeline={timeline} />
+				<p
+					data-testid="activity-timeline-empty"
+					className={css({ ...noteSansMdPlain, margin: 0, marginBlockStart: '3' })}
+				>
+					{noSourceOk ? '活動ソースを取得できませんでした。' : '掲載できる活動はまだありません。'}
+				</p>
+			</Panel>
+		);
+	}
 	return (
-		<div
-			className={css({ display: 'flex', flexDirection: 'column', gap: '6' })}
-			data-testid="activity-timeline"
-		>
+		<Panel variant="surface" padding="6" data-testid="activity-timeline">
 			{/* Issue #1297 — the source-health strip renders for EVERY
 			    assembled state (populated and empty alike): a failed
 			    source must stay visible next to the list it feeds,
-			    not only when the list happens to be empty. */}
-			<ActivitySourceStatus timeline={timeline} />
-			{timeline.items.length === 0 ? (
-				// Issue #1522 (DS-3 §4.4) — the empty state is the second
-				// state block: a quiet subtle surface, still refusing to
-				// fabricate items. The 取得失敗 sentence (a failed source,
-				// not an empty archive) reads in the same block.
-				<Panel variant="subtle" data-testid="activity-timeline-empty">
-					<p className={css({ ...noteSansMdPlain, margin: 0 })}>
-						{noSourceOk ? '活動ソースを取得できませんでした。' : '掲載できる活動はまだありません。'}
-					</p>
-				</Panel>
-			) : (
-				<>
-					<KindCounts items={timeline.items} />
-					{groupByYearMonth(timeline.items).map((year) => (
-						<div key={year.year}>
-							<h3 className={yearHeadingClassName}>
-								<span>{year.year}</span>
-								<span className={yearCountClassName}>
-									{`${year.months.reduce((total, m) => total + m.items.length, 0)} 件`}
-								</span>
-							</h3>
-							{year.months.map((month) => (
-								<div key={month.month}>
-									<h4 className={monthLabelClassName}>
-										<span>{monthLabel(month.month)}</span>
-										<span className={yearCountClassName}>{`${month.items.length} 件`}</span>
-									</h4>
-									<ul className={listResetClassName}>
-										{month.items.map((item) => (
-											<TimelineItemRow key={item.id} item={item} />
-										))}
-									</ul>
-								</div>
-							))}
-						</div>
-					))}
-				</>
-			)}
-		</div>
+			    not only when the list happens to be empty. It is the
+			    Panel's context header, next to the axis it feeds. */}
+			<div className={panelHeaderClassName}>
+				<ActivitySourceStatus timeline={timeline} />
+				<KindCounts items={timeline.items} />
+			</div>
+			<ol className={`${listResetClassName} ${axisListClassName}`}>
+				{(() => {
+					let first = true;
+					const rows: ReactNode[] = [];
+					for (const year of groupByYear(timeline.items)) {
+						rows.push(
+							<li key={year.year} className={yearMarkerClassName}>
+								<span className={yearPillClassName}>{year.year}</span>
+							</li>,
+						);
+						for (const item of year.items) {
+							const feature = first;
+							first = false;
+							rows.push(
+								feature ? (
+									<FeatureItemRow key={item.id} item={item} />
+								) : (
+									<CompactItemRow key={item.id} item={item} />
+								),
+							);
+						}
+					}
+					return rows;
+				})()}
+			</ol>
+		</Panel>
 	);
 }
 

@@ -16,7 +16,6 @@ import {
 	controlMotionClass,
 	focusRing,
 	titleHeadingLg,
-	vStackGap2,
 } from '../../editorial/primitives/type/shared-styles.ts';
 import { formatDate, layerLabel, shortRef } from '../format.ts';
 import { KEYBOARD_DEFAULT_LAYER } from '../types.ts';
@@ -50,6 +49,14 @@ import { KeyDetail, KeyboardDiagram, layerCaption, syncedLine } from './Keyboard
  * diagram is a focusable horizontal scroll region below 710px, so a
  * phone keeps the key caps legible instead of shrinking six rows into
  * 320px. There is no motion at all.
+ *
+ * Round 4 composition (Issue #1561): the whole page — hero AND every
+ * section — composes on the 1024px page canvas (`wide`, the utility
+ * opt-in of Issue #1562), so the h1 and the 主役 diagram share one
+ * baseline axis. The layer selector is a single wrapping cluster of
+ * inline-labelled groups (2–3 rows at phone width, not one row per
+ * group), and the freshness record captions the explorer panel from
+ * below, keeping the title → figure path short.
  */
 
 const PAGE_TITLE = 'キーボード配列';
@@ -81,16 +88,16 @@ const bodyStyle = css({
 	gap: '5',
 });
 
-// Round-3 refresh (Issue #1561): the freshness record is no longer a
-// full-bleed sunken band — it is a compact meta row that sits between
-// the section heading and the explorer panel. Structure by proximity
-// and the StateMark, not by a tone plate.
+// Round-3 refresh (Issue #1561): the freshness record is a compact
+// meta row. Round 4: it moves BELOW the explorer panel — it captions
+// the 主役 block instead of standing between the heading and the
+// figure, so the title → diagram path carries no intermediate band.
 const statusStripStyle = css({
 	display: 'flex',
 	flexDirection: { base: 'column', md: 'row' },
 	alignItems: { base: 'flex-start', md: 'center' },
-	gap: '3',
-	marginBlockEnd: '4',
+	gap: '2',
+	maxWidth: '{sizes.measure}',
 });
 
 const statusTextStyle = css({
@@ -211,10 +218,22 @@ const platformTabStyle = css({
 // `durations.control` 150ms step) — instead of restating a transition
 // per tab style. Both tab styles compose it at the call site.
 
-const layerTablistStyle = css(vStackGap2);
+// Round 4 (Issue #1561): the layer selector is ONE wrapping cluster,
+// not six label-column rows. Each group is an inline unit — its mono
+// micro-label rides inline before the group's chips — so the whole
+// tablist wraps to 2–3 rows on a phone instead of stacking one row per
+// group between the title and the diagram. Platform (pill tabs) stays
+// the first-level choice; the smaller chips read as the second level.
+const layerTablistStyle = css({
+	display: 'flex',
+	flexWrap: 'wrap',
+	alignItems: 'center',
+	columnGap: '5',
+	rowGap: '2',
+});
 
 const layerGroupStyle = css({
-	display: 'flex',
+	display: 'inline-flex',
 	flexWrap: 'wrap',
 	alignItems: 'center',
 	gap: '2',
@@ -222,7 +241,6 @@ const layerGroupStyle = css({
 
 const layerGroupLabelStyle = css({
 	margin: '0',
-	minWidth: '4.5rem',
 	fontFamily: 'mono',
 	fontSize: 'xs',
 	color: 'text.muted',
@@ -231,7 +249,7 @@ const layerGroupLabelStyle = css({
 const layerTabStyle = css({
 	appearance: 'none',
 	minHeight: '10',
-	paddingInline: '3',
+	paddingInline: { base: '2.5', md: '3' },
 	paddingBlock: '2',
 	borderRadius: 'sm',
 	borderWidth: '1px',
@@ -240,7 +258,7 @@ const layerTabStyle = css({
 	backgroundColor: 'bg.canvas',
 	color: 'text.default',
 	fontFamily: 'sans',
-	fontSize: 'sm',
+	fontSize: { base: 'xs', md: 'sm' },
 	cursor: 'pointer',
 	_hover: { borderColor: 'border.strong' },
 	_focusVisible: focusRing,
@@ -264,6 +282,9 @@ const diagramGridStyle = css({
 
 const captionStyle = css({
 	margin: '0',
+	// The page canvas is the 1024px utility measure (Round 4); reading
+	// matter still ends at the 800px reading measure.
+	maxWidth: '{sizes.measure}',
 	fontSize: 'sm',
 	lineHeight: '1.6',
 	color: 'text.muted',
@@ -327,6 +348,7 @@ const tableStyle = css({
 // hairline enclosure.
 const calloutStyle = css({
 	margin: '0',
+	maxWidth: '{sizes.measure}',
 	fontSize: 'sm',
 	lineHeight: '1.7',
 	color: 'text.default',
@@ -382,6 +404,15 @@ export function KeyboardPage({ data }: KeyboardPageProps) {
 				title={PAGE_TITLE}
 				description="大西配列を土台にした macOS / Windows のキーボード設定を、実際のキー位置に沿って表示します。macOS の hidutil によるベース差し替えと、Kanata のレイヤーを分けて扱い、Space 長押しや Shift 長押しで変わる操作も確認できます。"
 				asideLabel="Scope"
+				// Round 4 (Issue #1561): the page is a utility surface
+				// (Issue #1562's `wide` opt-in class), so the hero AND
+				// every section compose on the 1024px page canvas — one
+				// shared baseline axis from the title to the 主役 figure.
+				// On the 800px reading measure the 64px h1 had 456px of
+				// column and broke 「キーボード配列」 after six glyphs;
+				// the 7/12 column of the wide canvas fits the whole
+				// title on one line.
+				containerVariant="wide"
 				aside={
 					<div className={factRowStyle}>
 						<Badge tone="neutral">大西配列 + QWERTY</Badge>
@@ -477,7 +508,11 @@ function KeyboardPageReady({
 			    above the explorer panel, and the explorer itself —
 			    tabs, diagram, key detail — sits in one white rounded
 			    panel (the Home card face) as the page's 主役 block.
-			    The numbered `01 —` eyebrows are gone. */}
+			    The numbered `01 —` eyebrows are gone. Round 4
+			    (Issue #1561): the freshness record captions the panel
+			    from BELOW, so between the title and the figure stand
+			    only the section heading and the two compact selector
+			    rows. */}
 			<PageSection
 				labelledBy={`${baseId}-layers`}
 				id="keyboard-layers"
@@ -495,17 +530,6 @@ function KeyboardPageReady({
 					description="プラットフォームを選び、次にレイヤーを選びます。キーを選ぶと、tap / hold の分岐と元の構文を表示します。"
 				/>
 				<div className={bodyStyle}>
-					<div className={statusStripStyle}>
-						<StateMark kind={data.freshness === 'fresh' ? 'ok' : 'degraded'} size="sm" />
-						<p className={statusTextStyle}>
-							{data.freshness === 'fresh'
-								? '公開リポジトリから取得した時点の内容を表示しています。ページはリクエスト時に外部へアクセスしません。'
-								: `最終同期から ${data.ageDays} 日経過しています。表示は取得時点の内容で、現在の設定と異なる可能性があります。`}
-						</p>
-						<p className={metaTextStyle}>
-							{formatDate(data.syncedAt)} 同期 / {data.manifest.sources.length} sources
-						</p>
-					</div>
 					<Panel padding="4" radius="md">
 						<div role="tablist" aria-label="プラットフォーム" className={tabListStyle}>
 							{data.catalog.platforms.map((entry, index) => {
@@ -544,7 +568,7 @@ function KeyboardPageReady({
 							role="tabpanel"
 							id={`${baseId}-panel-${platform.id}`}
 							aria-labelledby={`${baseId}-platform-${platform.id}`}
-							className={css({ marginBlockStart: '5' })}
+							className={css({ marginBlockStart: '4' })}
 						>
 							{platform.status === 'unavailable' || activeLayer === undefined ? (
 								<SafePanel
@@ -596,7 +620,7 @@ function KeyboardPageReady({
 										role="tabpanel"
 										id={`${baseId}-layer-panel-${platform.id}`}
 										aria-labelledby={`${baseId}-layer-${platform.id}-${activeLayer.id}`}
-										className={css({ marginBlockStart: '5' })}
+										className={css({ marginBlockStart: '4' })}
 									>
 										<div className={diagramGridStyle}>
 											<div>
@@ -622,6 +646,20 @@ function KeyboardPageReady({
 						</div>
 					</Panel>
 
+					{/* Freshness record: the 主役 panel's caption, below it
+					    (protected fact — visible in every state). */}
+					<div className={statusStripStyle}>
+						<StateMark kind={data.freshness === 'fresh' ? 'ok' : 'degraded'} size="sm" />
+						<p className={statusTextStyle}>
+							{data.freshness === 'fresh'
+								? '公開リポジトリから取得した時点の内容を表示しています。ページはリクエスト時に外部へアクセスしません。'
+								: `最終同期から ${data.ageDays} 日経過しています。表示は取得時点の内容で、現在の設定と異なる可能性があります。`}
+						</p>
+						<p className={metaTextStyle}>
+							{formatDate(data.syncedAt)} 同期 / {data.manifest.sources.length} sources
+						</p>
+					</div>
+
 					{data.catalog.warnings.length > 0 ? (
 						<div>
 							<p className={metaTextStyle}>解析メモ</p>
@@ -635,7 +673,7 @@ function KeyboardPageReady({
 				</div>
 			</PageSection>
 
-			<PageSection labelledBy={`${baseId}-how`}>
+			<PageSection labelledBy={`${baseId}-how`} containerVariant="wide">
 				<SectionHeading
 					id={`${baseId}-how`}
 					title="二段階で決まる"
@@ -651,7 +689,7 @@ function KeyboardPageReady({
 			</PageSection>
 
 			{platform.status === 'ready' && platform.hidutil ? (
-				<PageSection labelledBy={`${baseId}-hidutil`}>
+				<PageSection labelledBy={`${baseId}-hidutil`} containerVariant="wide">
 					<SectionHeading
 						id={`${baseId}-hidutil`}
 						title="macOS のベース差し替え"
@@ -700,7 +738,7 @@ function KeyboardPageReady({
 				</PageSection>
 			) : null}
 
-			<PageSection labelledBy={`${baseId}-sources`}>
+			<PageSection labelledBy={`${baseId}-sources`} containerVariant="wide">
 				<SectionHeading
 					id={`${baseId}-sources`}
 					title="出典と同期"

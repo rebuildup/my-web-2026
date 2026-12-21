@@ -53,14 +53,30 @@ describe('DotfilesIntroductionPage composition (#1526)', () => {
 	});
 
 	it('keeps the Panel-based state and figure blocks', () => {
-		// The page still renders the two boundary panels as articles and
-		// the repo root listing figure as a Panel figure.
-		expect((html.match(/<article/g) ?? []).length).toBe(2);
+		// The two environment panels (dotfiles primary / pc-setup
+		// supporting) and the related-repository card render as
+		// articles; the repo root listing stays a Panel figure.
+		expect((html.match(/<article/g) ?? []).length).toBe(3);
 		expect((html.match(/<figure/g) ?? []).length).toBe(1);
 	});
 
 	it('keeps external links on TextLink with the rel contract', () => {
 		expect(html).toContain('rel="noopener noreferrer"');
 		expect(html).toContain('https://github.com/rebuildup/dotfiles');
+	});
+
+	it('drops the mechanical section counter lines (Issue #1571)', () => {
+		expect(html).not.toMatch(/\d{2} — /);
+	});
+
+	it('diagrams the environment on the 12-track grid with asymmetric spans (Issue #1571)', () => {
+		// The dotfiles panel is the primary plane; pc-setup is the
+		// smaller supporting card — no equal-column boundary pair.
+		expect(html).toContain('id="dotfiles-environment-heading"');
+		expect(html).toContain('id="dotfiles-related-heading"');
+		// The related repositories render inside Panels, not a bare list.
+		const relatedIndex = html.indexOf('dotfiles-related-heading');
+		const pcSetupBadge = html.indexOf('<article', relatedIndex);
+		expect(html.slice(pcSetupBadge, pcSetupBadge + 4000)).toContain('rebuildup/pc-setup');
 	});
 });

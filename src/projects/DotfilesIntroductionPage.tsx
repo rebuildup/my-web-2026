@@ -1,4 +1,4 @@
-import { css } from '../../styled-system/css';
+import { css, cx } from '../../styled-system/css';
 import { ScrollRegion } from '../editorial/blocks/table.tsx';
 import { SkipLink } from '../editorial/primitives/blocks/SkipLink.tsx';
 import { PageHero } from '../editorial/primitives/blocks/scaffold/PageHero.tsx';
@@ -16,7 +16,7 @@ import {
 	listResetClassName,
 	rowBaselineGap2,
 } from '../editorial/primitives/layout/Flow.tsx';
-import { Grid } from '../editorial/primitives/layout/Grid.tsx';
+import { Grid, GridItem } from '../editorial/primitives/layout/Grid.tsx';
 import { flushBlockTop4, noteSansSm } from '../editorial/primitives/type/shared-styles.ts';
 import { RichText } from './RichText.tsx';
 import type {
@@ -89,6 +89,15 @@ const sourceNoteClassName = css({
 	fontFamily: 'sans',
 	fontSize: 'sm',
 	lineHeight: '1.6',
+	color: 'text.muted',
+});
+
+const monoLabelClassName = css({
+	margin: '0',
+	fontFamily: 'mono',
+	fontSize: 'xs',
+	letterSpacing: '0.08em',
+	textTransform: 'uppercase',
 	color: 'text.muted',
 });
 
@@ -227,10 +236,10 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 
 				<FreshnessNotice view={view} />
 
-				{snapshot ? <BoundarySection snapshot={snapshot} /> : <MissingSnapshotSection />}
+				{snapshot ? <EnvironmentSection snapshot={snapshot} /> : <MissingSnapshotSection />}
 
 				{/* Issue #1298 — curated, not mirrored: the authored
-				    boundary section above carries the "so what", and the
+				    environment section above carries the "so what", and the
 				    upstream README excerpt is now ONE collapsed
 				    disclosure instead of five full sections of mirror
 				    text. The full text stays one click away. */}
@@ -238,7 +247,6 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 					<PageSection containerVariant="default" labelledBy="dotfiles-readme-heading" name="prose">
 						<SectionHeading
 							id="dotfiles-readme-heading"
-							eyebrow="02 — README"
 							title="上流 README の抜粋"
 							description="公開 README から allowlist 抽出した全文です。通常は閉じたままにし、必要なときだけ開きます。"
 						/>
@@ -246,8 +254,8 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 							summary={`README の全 ${snapshot.introduction.sections.length} セクションを表示`}
 							className={css({ marginBlockStart: '6' })}
 						>
-							{snapshot.introduction.sections.map((section, index) => (
-								<ReadmeExcerpt key={section.id} section={section} index={index} />
+							{snapshot.introduction.sections.map((section) => (
+								<ReadmeExcerpt key={section.id} section={section} />
 							))}
 						</Disclosure>
 					</PageSection>
@@ -257,41 +265,37 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 					<PageSection containerVariant="default" labelledBy="dotfiles-related-heading">
 						<SectionHeading
 							id="dotfiles-related-heading"
-							eyebrow="03 — Related"
 							title="関連リポジトリ"
 							description="上流 README が名指ししている、役割の異なるリポジトリです。"
 						/>
-						<Stack as="ul" gap="4" className={listResetClassName}>
+						<Grid template="12" gap="4" className={css({ marginBlockStart: '6' })}>
 							{snapshot.introduction['relatedRepositories'].map((repo) => (
-								<li
-									key={repo.url}
-									className={css({
-										paddingBlock: '4',
-										borderBlockStartWidth: '1px',
-										borderBlockStartStyle: 'solid',
-										borderBlockStartColor: 'border.subtle',
-									})}
-								>
-									<TextLink
-										href={repo.url}
-										target="_blank"
-										rel="noopener noreferrer"
-										className={css({
-											fontFamily: 'mono',
-											fontSize: 'md',
-											fontWeight: '600',
-										})}
-									>
-										{repo.label}
-									</TextLink>
-									<p className={sourceNoteClassName} style={{ marginBlockStart: '4px' }}>
-										{repo.repo === 'pc-setup'
-											? 'OS とパッケージの provisioning。dotfiles が前提とするマシン状態を作ります。'
-											: '上流 README が参照する関連リポジトリです。'}
-									</p>
-								</li>
+								<GridItem key={repo.url} span={7} as="article">
+									<Panel variant="surface" padding="6" radius="lg">
+										<Badge>{repo.repo}</Badge>
+										<p className={bodyTextClassName} style={{ marginBlockStart: '8px' }}>
+											{repo.repo === 'pc-setup'
+												? 'OS とパッケージの provisioning。dotfiles が前提とするマシン状態を作ります。'
+												: '上流 README が参照する関連リポジトリです。'}
+										</p>
+										<p style={{ margin: '0', marginBlockStart: '8px' }}>
+											<TextLink
+												href={repo.url}
+												target="_blank"
+												rel="noopener noreferrer"
+												className={css({
+													fontFamily: 'mono',
+													fontSize: 'sm',
+													fontWeight: '600',
+												})}
+											>
+												{repo.label}
+											</TextLink>
+										</p>
+									</Panel>
+								</GridItem>
 							))}
-						</Stack>
+						</Grid>
 					</PageSection>
 				) : null}
 
@@ -301,86 +305,142 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 	);
 }
 
-function BoundarySection({
+/**
+ * Issue #1571 — the environment diagram (環境・構成要素・利用導線).
+ *
+ * The page's subject is the dotfiles repository, so the dotfiles panel
+ * is the PRIMARY plane (7 of 12 tracks) and the pc-setup layer is the
+ * smaller supporting card (5 tracks) beside it — 主役大 + 補助小, not
+ * two equal columns. The repository's own top level hangs BELOW the
+ * primary panel on the same 7 tracks, so the factual listing reads as
+ * the panel's ground truth, and the excerpt provenance note fills the
+ * remaining tracks. The agent names and the secret-injection sentence
+ * are the snapshot's own agent-configuration facts, rendered as chips
+ * so the composition carries them, not a prose mirror.
+ */
+function EnvironmentSection({
 	snapshot,
 }: {
 	readonly snapshot: NonNullable<ProjectIntroductionView['snapshot']>;
 }) {
 	return (
-		<PageSection containerVariant="default" labelledBy="dotfiles-boundary-heading">
+		<PageSection containerVariant="default" labelledBy="dotfiles-environment-heading">
 			<SectionHeading
-				id="dotfiles-boundary-heading"
-				eyebrow="01 — Boundary"
-				title="dotfiles と pc-setup の境界"
-				description="マシンを用意する層と、マシンが用意された後のユーザー設定を分けています。"
+				id="dotfiles-environment-heading"
+				title="環境と構成要素"
+				description="マシンを用意する層 (pc-setup) と、マシンが用意された後のユーザー設定 (dotfiles) を分けています。"
 			/>
-			<Grid columns={2} gap="4">
-				{/* Issue #887: the panel separates itself from the page
-				    by FILL, not by a hairline enclosure. `border.subtle`
-				    is the system's decorative separator; the two
-				    boundary panels are raised planes instead. */}
-				<Panel as="article" variant="surface" padding="6" radius="lg">
-					<Badge tone="accent">dotfiles</Badge>
-					<h3
+			<Grid template="12" gap="4" className={css({ marginBlockStart: '6' })}>
+				{/* Issue #887: the panels separate themselves from the
+				    page by FILL, not by a hairline enclosure. The two
+				    boundary cards are raised planes on the ground tone. */}
+				<GridItem span={7} as="article">
+					<Panel variant="surface" padding="6" radius="lg" className={css({ height: '100%' })}>
+						<Badge tone="accent">dotfiles</Badge>
+						<h3
+							className={css({
+								margin: '0',
+								marginBlockStart: '2',
+								fontFamily: 'heading',
+								fontSize: 'lg',
+								fontWeight: '700',
+								color: 'text.default',
+							})}
+						>
+							ユーザー設定
+						</h3>
+						<p className={bodyTextClassName} style={{ marginBlockStart: '8px' }}>
+							home/ を $HOME にリンクし、エージェントの共通設定を sibling submodule の commit
+							で固定します。clone ごとの差を作りません。
+						</p>
+						<div className={css({ marginBlockStart: '5' })}>
+							<p className={monoLabelClassName}>エージェント共通設定 — submodule で固定</p>
+							<Cluster
+								as="ul"
+								gap="2"
+								className={cx(listResetClassName, css({ marginBlockStart: '2' }))}
+							>
+								{['Claude Code', 'Codex', 'OpenCode'].map((agent) => (
+									<li key={agent}>
+										<code
+											className={css({
+												display: 'inline-block',
+												paddingBlock: '1',
+												paddingInline: '2',
+												borderWidth: '1px',
+												borderStyle: 'solid',
+												borderColor: 'border.subtle',
+												borderRadius: 'md',
+												backgroundColor: 'bg.subtle',
+												fontFamily: 'mono',
+												fontSize: 'sm',
+												color: 'text.default',
+											})}
+										>
+											{agent}
+										</code>
+									</li>
+								))}
+							</Cluster>
+						</div>
+						<div className={css({ marginBlockStart: '5' })}>
+							<p className={monoLabelClassName}>実行時 secret 注入</p>
+							<p className={sourceNoteClassName} style={{ marginBlockStart: '4px' }}>
+								secret はリポジトリに置かず、Infisical を介してプロセス単位で注入します。
+							</p>
+						</div>
+					</Panel>
+				</GridItem>
+				<GridItem span={5} as="article">
+					<Panel variant="surface" padding="6" radius="lg" className={css({ height: '100%' })}>
+						<Badge>pc-setup</Badge>
+						<h3
+							className={css({
+								margin: '0',
+								marginBlockStart: '2',
+								fontFamily: 'heading',
+								fontSize: 'lg',
+								fontWeight: '700',
+								color: 'text.default',
+							})}
+						>
+							マシンとパッケージ
+						</h3>
+						<p className={bodyTextClassName} style={{ marginBlockStart: '8px' }}>
+							OS の初期化、パッケージの導入、dotfiles を clone する前の bootstrap
+							を担います。ユーザー設定そのものは持ちません。
+						</p>
+						<p className={sourceNoteClassName} style={{ marginBlockStart: '8px' }}>
+							境界は上流 README の Principles と ADR-0002 に記録されています。
+						</p>
+						<TextLink
+							href="https://github.com/rebuildup/pc-setup"
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							rebuildup/pc-setup
+						</TextLink>
+					</Panel>
+				</GridItem>
+				<RepoRootPanel snapshot={snapshot} />
+				<GridItem span={5}>
+					<div
 						className={css({
-							margin: '0',
-							marginBlockStart: '2',
-							fontFamily: 'heading',
-							fontSize: 'lg',
-							fontWeight: '700',
-							color: 'text.default',
+							display: 'flex',
+							alignItems: 'flex-end',
+							height: '100%',
+							paddingBlockEnd: '2',
 						})}
 					>
-						ユーザー設定
-					</h3>
-					<p className={bodyTextClassName} style={{ marginBlockStart: '8px' }}>
-						home/ を $HOME にリンクし、Claude Code / Codex / OpenCode の共通設定を submodule の
-						commit で固定します。secret はリポジトリに置かず、プロセス単位で注入します。
-					</p>
-					<p className={sourceNoteClassName} style={{ marginBlockStart: '8px' }}>
-						上流 README の Principles と Layout が、この層の契約です。
-					</p>
-				</Panel>
-				<Panel as="article" variant="surface" padding="6" radius="lg">
-					<Badge>pc-setup</Badge>
-					<h3
-						className={css({
-							margin: '0',
-							marginBlockStart: '2',
-							fontFamily: 'heading',
-							fontSize: 'lg',
-							fontWeight: '700',
-							color: 'text.default',
-						})}
-					>
-						マシンとパッケージ
-					</h3>
-					<p className={bodyTextClassName} style={{ marginBlockStart: '8px' }}>
-						OS の初期化、パッケージの導入、dotfiles を clone する前の bootstrap
-						を担います。ユーザー設定そのものは持ちません。
-					</p>
-					<p className={sourceNoteClassName} style={{ marginBlockStart: '8px' }}>
-						境界は上流 README の Principles と ADR-0002 に記録されています。
-					</p>
-					<TextLink
-						href="https://github.com/rebuildup/pc-setup"
-						target="_blank"
-						rel="noopener noreferrer"
-					>
-						rebuildup/pc-setup
-					</TextLink>
-				</Panel>
+						<p className={sourceNoteClassName}>
+							このページの抜粋元:{' '}
+							<TextLink href={snapshot.source.readmeUrl} target="_blank" rel="noopener noreferrer">
+								README.md @ {snapshot.source.commitSha.slice(0, 7)}
+							</TextLink>
+						</p>
+					</div>
+				</GridItem>
 			</Grid>
-			{/* Issue #1298 — the visual anchor the README mirror lacked:
-			    the repository's own top level, drawn as a listing instead
-			    of buried as chip row inside the (now collapsed) excerpt. */}
-			<RepoRootPanel snapshot={snapshot} />
-			<p className={sourceNoteClassName} style={{ marginBlockStart: '16px' }}>
-				このページの抜粋元:{' '}
-				<TextLink href={snapshot.source.readmeUrl} target="_blank" rel="noopener noreferrer">
-					README.md @ {snapshot.source.commitSha.slice(0, 7)}
-				</TextLink>
-			</p>
 		</PageSection>
 	);
 }
@@ -390,15 +450,10 @@ function BoundarySection({
  * (Issue #1298). No `PageSection` wrapper: the five excerpts share
  * ONE disclosure, so each renders as a hairline-separated block with
  * an `h3` — the page-level `h2` ("上流 README の抜粋") already owns
- * the section landmark.
+ * the section landmark. Issue #1571 drops the mechanical `02.x`
+ * counter line the old excerpt header carried.
  */
-function ReadmeExcerpt({
-	section,
-	index,
-}: {
-	readonly section: IntroductionSection;
-	readonly index: number;
-}) {
+function ReadmeExcerpt({ section }: { readonly section: IntroductionSection }) {
 	const meta = SECTION_META[section.id] ?? {
 		title: section.heading,
 		description: '上流 README から抜粋したセクションです。',
@@ -413,23 +468,10 @@ function ReadmeExcerpt({
 				'&:first-of-type': { borderBlockStartWidth: '0' },
 			})}
 		>
-			<p
-				className={css({
-					margin: '0',
-					fontFamily: 'mono',
-					fontSize: 'xs',
-					letterSpacing: '0.08em',
-					textTransform: 'uppercase',
-					color: 'text.muted',
-				})}
-			>
-				{`02.${index + 1} — README`}
-			</p>
 			<h3
 				id={`dotfiles-excerpt-${section.id}`}
 				className={css({
 					margin: '0',
-					marginBlockStart: '2',
 					fontFamily: 'heading',
 					// 18px, not 24: Issue #1618 keeps a section heading on the
 					// 16–18 step and reserves 24 for a page's major sections.
@@ -649,70 +691,75 @@ function MissingSnapshotSection() {
 
 function ProvenanceSection({ view }: { readonly view: ProjectIntroductionView }) {
 	const { snapshot } = view;
+	// Issue #1571 — the provenance table sits on ONE white plane and
+	// the section drops the old `tone="raised"` plate, so the page no
+	// longer alternates sunken / raised bands. The pinned commit and
+	// the dates are the publication boundary's facts and all stay.
 	return (
-		<PageSection containerVariant="default" labelledBy="dotfiles-provenance-heading" tone="raised">
+		<PageSection containerVariant="default" labelledBy="dotfiles-provenance-heading">
 			<SectionHeading
 				id="dotfiles-provenance-heading"
-				eyebrow="04 — Provenance"
 				title="このページについて"
 				description="内容は公開 README から生成した snapshot です。表示のたびに上流へ問い合わせることはありません。"
 			/>
-			{snapshot ? (
-				<dl
-					className={css({
-						display: 'grid',
-						gridTemplateColumns: { base: '1fr', lg: 'minmax(0, 3fr) minmax(0, 9fr)' },
-						rowGap: '4',
-						columnGap: '6',
-						margin: '0',
-						fontFamily: 'sans',
-						fontSize: 'sm',
-					})}
-				>
-					<dt className={css({ color: 'text.muted' })}>README commit</dt>
-					<dd className={css({ margin: '0', color: 'text.default' })}>
-						<TextLink
-							href={commitUrl(snapshot.source)}
-							target="_blank"
-							rel="noopener noreferrer"
-							className={css({ fontFamily: 'mono' })}
-						>
-							{snapshot.source.commitSha}
-						</TextLink>
-					</dd>
-					<dt className={css({ color: 'text.muted' })}>README</dt>
-					<dd className={css({ margin: '0' })}>
-						<TextLink href={snapshot.source.readmeUrl} target="_blank" rel="noopener noreferrer">
-							{snapshot.source.readmePath} @ {snapshot.source.commitSha.slice(0, 7)}
-						</TextLink>
-					</dd>
-					<dt className={css({ color: 'text.muted' })}>README blob</dt>
-					<dd
+			<Panel variant="surface" padding="6" radius="lg" className={css({ marginBlockStart: '6' })}>
+				{snapshot ? (
+					<dl
 						className={css({
+							display: 'grid',
+							gridTemplateColumns: { base: '1fr', lg: 'minmax(0, 3fr) minmax(0, 9fr)' },
+							rowGap: '4',
+							columnGap: '6',
 							margin: '0',
-							fontFamily: 'mono',
-							overflowWrap: 'anywhere',
+							fontFamily: 'sans',
+							fontSize: 'sm',
 						})}
 					>
-						{snapshot.source.readmeBlobSha}
-					</dd>
-					<dt className={css({ color: 'text.muted' })}>commit date</dt>
-					<dd className={css({ margin: '0' })}>{formatDate(snapshot.source.committedAt)}</dd>
-					<dt className={css({ color: 'text.muted' })}>last verified</dt>
-					<dd className={css({ margin: '0' })}>{formatDate(snapshot.verifiedAt)}</dd>
-					<dt className={css({ color: 'text.muted' })}>snapshot applied</dt>
-					<dd className={css({ margin: '0' })}>{formatDate(snapshot.appliedAt)}</dd>
-					<dt className={css({ color: 'text.muted' })}>availability</dt>
-					<dd className={css({ margin: '0' })}>
-						{snapshot.availability === 'public' ? 'public' : availabilityLabel(view.reason)}
-					</dd>
-				</dl>
-			) : (
-				<p className={bodyTextClassName}>
-					snapshot の来歴を表示できません。上流リポジトリの README を直接確認してください。
-				</p>
-			)}
-			<p className={sourceNoteClassName} style={{ marginBlockStart: '24px' }}>
+						<dt className={css({ color: 'text.muted' })}>README commit</dt>
+						<dd className={css({ margin: '0', color: 'text.default' })}>
+							<TextLink
+								href={commitUrl(snapshot.source)}
+								target="_blank"
+								rel="noopener noreferrer"
+								className={css({ fontFamily: 'mono' })}
+							>
+								{snapshot.source.commitSha}
+							</TextLink>
+						</dd>
+						<dt className={css({ color: 'text.muted' })}>README</dt>
+						<dd className={css({ margin: '0' })}>
+							<TextLink href={snapshot.source.readmeUrl} target="_blank" rel="noopener noreferrer">
+								{snapshot.source.readmePath} @ {snapshot.source.commitSha.slice(0, 7)}
+							</TextLink>
+						</dd>
+						<dt className={css({ color: 'text.muted' })}>README blob</dt>
+						<dd
+							className={css({
+								margin: '0',
+								fontFamily: 'mono',
+								overflowWrap: 'anywhere',
+							})}
+						>
+							{snapshot.source.readmeBlobSha}
+						</dd>
+						<dt className={css({ color: 'text.muted' })}>commit date</dt>
+						<dd className={css({ margin: '0' })}>{formatDate(snapshot.source.committedAt)}</dd>
+						<dt className={css({ color: 'text.muted' })}>last verified</dt>
+						<dd className={css({ margin: '0' })}>{formatDate(snapshot.verifiedAt)}</dd>
+						<dt className={css({ color: 'text.muted' })}>snapshot applied</dt>
+						<dd className={css({ margin: '0' })}>{formatDate(snapshot.appliedAt)}</dd>
+						<dt className={css({ color: 'text.muted' })}>availability</dt>
+						<dd className={css({ margin: '0' })}>
+							{snapshot.availability === 'public' ? 'public' : availabilityLabel(view.reason)}
+						</dd>
+					</dl>
+				) : (
+					<p className={bodyTextClassName}>
+						snapshot の来歴を表示できません。上流リポジトリの README を直接確認してください。
+					</p>
+				)}
+			</Panel>
+			<p className={sourceNoteClassName} style={{ marginBlockStart: '16px' }}>
 				同期は公開 README・リポジトリ metadata・既定ブランチの commit の 3
 				読み取りだけを行い、内容が変わったとき、または週次の再確認が必要なときだけ snapshot
 				を更新します。
@@ -723,10 +770,9 @@ function ProvenanceSection({ view }: { readonly view: ProjectIntroductionView })
 
 /**
  * The impact summary (Issue #1298): counts computed from the committed
- * snapshot, so the hero states what the page contains before the
- * reader commits to the collapsed excerpt below. Nothing here is
- * authored prose — every number is read off the same data the sections
- * render.
+ * snapshot, so the hero states what the page contains before the reader
+ * commits to the collapsed excerpt below. Nothing here is authored
+ * prose — every number is read off the same data the sections render.
  */
 function ImpactStats({
 	snapshot,
@@ -782,11 +828,14 @@ function ImpactStats({
 }
 
 /**
- * The repository's top level as a listing (Issue #1298) — the page's
- * visual anchor. Entries come from the allowlisted `layout` README
- * section's `structure` field, so the panel can never show a path the
- * snapshot did not publish. Rendered as text, not an invented tree:
- * the snapshot does not record which entries are directories.
+ * The repository's top level as a listing (Issue #1298) — the
+ * environment section's factual anchor. Entries come from the
+ * allowlisted `layout` README section's `structure` field, so the
+ * panel can never show a path the snapshot did not publish. Rendered
+ * as text, not an invented tree: the snapshot does not record which
+ * entries are directories. Issue #1571 hangs it on the SAME 7 tracks
+ * as the primary dotfiles panel above, so it reads as that panel's
+ * ground truth instead of a detached block.
  */
 function RepoRootPanel({
 	snapshot,
@@ -797,40 +846,26 @@ function RepoRootPanel({
 	const entries = layout?.structure ?? [];
 	if (entries.length === 0) return null;
 	return (
-		<Panel
-			as="figure"
-			variant="surface"
-			padding="6"
-			radius="lg"
-			className={css({ margin: '0', marginBlockStart: '8' })}
-		>
-			<figcaption
-				className={css({
-					fontFamily: 'mono',
-					fontSize: 'xs',
-					letterSpacing: '0.08em',
-					textTransform: 'uppercase',
-					color: 'text.muted',
-				})}
-			>
-				dotfiles /
-			</figcaption>
-			<ScrollRegion label="dotfiles repository root listing">
-				<pre
-					className={css({
-						margin: '0',
-						marginBlockStart: '3',
-						padding: '0',
-						border: '0',
-						fontFamily: 'mono',
-						fontSize: 'sm',
-						lineHeight: '1.9',
-						color: 'text.default',
-					})}
-				>
-					{entries.join('\n')}
-				</pre>
-			</ScrollRegion>
-		</Panel>
+		<GridItem span={7} as="figure">
+			<Panel variant="surface" padding="6" radius="lg" className={css({ height: '100%' })}>
+				<figcaption className={monoLabelClassName}>dotfiles /</figcaption>
+				<ScrollRegion label="dotfiles repository root listing">
+					<pre
+						className={css({
+							margin: '0',
+							marginBlockStart: '3',
+							padding: '0',
+							border: '0',
+							fontFamily: 'mono',
+							fontSize: 'sm',
+							lineHeight: '1.9',
+							color: 'text.default',
+						})}
+					>
+						{entries.join('\n')}
+					</pre>
+				</ScrollRegion>
+			</Panel>
+		</GridItem>
 	);
 }

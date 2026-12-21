@@ -21,24 +21,19 @@ import { ActivityTimelineView } from './Timeline.tsx';
  * `src/activity` adapters. This component renders exactly what the
  * server assembled and never re-derives a fact.
  *
- * Issue #1567 — the page as one composition (round-3/4 rules)
+ * Issue #1567 round 4 — the activity is the protagonist
  * ----------------------------------------------------------------
  * The reading purpose of this page is one question: what has this
- * person published lately, and where can I see it. So the page
- * answers it in that order:
- *
- *   - the HERO band keeps the Home tone (recessed sunken band, the
- *     800px reading measure) and states the page's honesty rule once
- *     (recorded dates only, no interpolation);
- *   - the chronology section hands the section heading's right side
- *     to nothing and puts the whole axis inside ONE white rounded
- *     Panel (`ActivityTimelineView`) — the timeline is a diagram on
- *     a card, with the most recent entry as its feature row, not a
- *     text pile on the page ground;
- *   - the page CLOSES on the next action: a white Panel pairing the
- *     "talk about this" invitation with the contact button — the
- *     closing CTA is an operation, so it earns the card face instead
- *     of a full-bleed inverse plate.
+ * person published lately, and where can I see it. The round-4 audit
+ * found the previous cut made the reader climb a colored hero band
+ * plus TWO synonymous description lines before the timeline Panel
+ * appeared — the page's subject was not the first thing readable.
+ * So the composition now states the page's honesty rule ONCE, in
+ * the hero (the same single place Home states its own page
+ * purpose), and the chronology section heading carries NO
+ * description line of its own: the section title hands straight to
+ * the timeline Panel, whose own context header (per-source 観測状態
+ * + kind counts) is the only introduction the diagram needs.
  *
  * The honest-state vocabulary (per-source 観測中 / 未接続 / 取得失敗,
  * the empty list, the unreadable timeline) all lives inside
@@ -93,11 +88,7 @@ export function ActivityPage({ timeline }: { timeline: ActivityTimeline }) {
 					containerVariant="default"
 					testId="activity-page"
 				>
-					<SectionHeading
-						id="activity-timeline-heading"
-						title="公開アクティビティ"
-						description="GitHub のリリース、公開記事、公開作品を、各ソースが記録した日付の新しい順に並べます。"
-					/>
+					<SectionHeading id="activity-timeline-heading" title="公開アクティビティ" />
 					<div className={css({ marginBlockStart: '6' })}>
 						<ActivityTimelineView timeline={timeline} />
 					</div>
@@ -120,9 +111,7 @@ export function ActivityPage({ timeline }: { timeline: ActivityTimeline }) {
 									この活動について話す
 								</h2>
 								<p className={closingBodyClassName}>
-									タイムラインの元データは portfolio の case study
-									と現在地の記録にも展開しています。仕事の相談・掲載の訂正は contact の verified
-									channel からどうぞ。
+									仕事の相談・掲載の訂正は contact の verified channel からどうぞ。
 								</p>
 							</div>
 							<Button as="a" href="/contact" variant="primary">

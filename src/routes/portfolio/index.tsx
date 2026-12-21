@@ -638,7 +638,12 @@ function Explorer({
 					gap: '2',
 					// One操作群 as ONE row: the chips never wrap into a
 					// lonely 3+1 (round-3 audit).
-					flexWrap: 'nowrap',
+					// One操作群 as ONE row: the chips never wrap into a
+					// lonely 3+1 (round-3 audit). At 390px the six chips'
+					// intrinsic widths exceed the viewport, so the row
+					// wraps and keeps scrollWidth <= clientWidth; the
+					// count rides along on the last line.
+					flexWrap: 'wrap',
 				})}
 			>
 				<CategoryChip

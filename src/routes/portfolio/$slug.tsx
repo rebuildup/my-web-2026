@@ -55,7 +55,17 @@ export const Route = createFileRoute('/portfolio/$slug')({
 			loadPortfolioAdjacent({ data: { slug } }),
 		]);
 		if (!project) throw notFound();
-		return { project, adjacent };
+		// Issue #1566 — the closing section renders the neighbours as the
+		// SAME thumbnail-led cards the `/portfolio` index uses, which
+		// needs each neighbour's media row (the adjacent lookup returns
+		// bare slug/title refs on purpose). A neighbour that fails to
+		// resolve degrades to its ref (the component falls back to the
+		// text row), never to a fabricated card.
+		const [prevProject, nextProject] = await Promise.all([
+			adjacent.prev ? loadPortfolioProject({ data: { slug: adjacent.prev.slug } }) : null,
+			adjacent.next ? loadPortfolioProject({ data: { slug: adjacent.next.slug } }) : null,
+		]);
+		return { project, adjacent, adjacentProjects: { prev: prevProject, next: nextProject } };
 	},
 	head: ({ loaderData }) => {
 		if (!loaderData) {
@@ -91,7 +101,7 @@ export const Route = createFileRoute('/portfolio/$slug')({
 });
 
 function DetailRoute() {
-	const { project, adjacent } = Route.useLoaderData();
+	const { project, adjacent, adjacentProjects } = Route.useLoaderData();
 	return (
 		<>
 			<Breadcrumbs className={breadcrumbsChrome} />
@@ -100,7 +110,7 @@ function DetailRoute() {
 				facts={creativeWorkFactsFromProject(project)}
 				author={personFactsFromAbout(ABOUT_DATA)}
 			/>
-			<PortfolioDetail project={project} adjacent={adjacent} />
+			<PortfolioDetail project={project} adjacent={adjacent} adjacentProjects={adjacentProjects} />
 		</>
 	);
 }

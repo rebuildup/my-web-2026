@@ -5,7 +5,7 @@ import { css } from '../../styled-system/css';
 import { PublicNav } from '../editorial/menu';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
-import { SectionHeading } from '../editorial/primitives/blocks/SectionHeading.tsx';
+import { SectionHeading } from '../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
 import { TextLink } from '../editorial/primitives/feedback/TextLink.tsx';
 import { Container } from '../editorial/primitives/layout/Container.tsx';
 import type {

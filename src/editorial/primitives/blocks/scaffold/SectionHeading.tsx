@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { css, cx } from '../../../../styled-system/css';
-import { bodySansMd, noteSansSm, sizeTitle } from '../type/shared-styles.ts';
+import { css, cx } from '../../../../../styled-system/css';
+import { bodySansMd, noteSansSm, sizeTitle } from '../../type/shared-styles.ts';
 
 /**
  * Section title — the Home heading voice (Issue #1563).

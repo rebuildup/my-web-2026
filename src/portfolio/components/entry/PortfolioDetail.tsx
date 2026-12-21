@@ -1,8 +1,8 @@
 import { css, cx } from '../../../../styled-system/css';
 import { Badge } from '../../../editorial/primitives/controls/Badge.tsx';
 
-import { PageSection } from '../../../editorial/primitives/blocks/PageSection.tsx';
-import { SectionHeading } from '../../../editorial/primitives/blocks/SectionHeading.tsx';
+import { PageSection } from '../../../editorial/primitives/blocks/scaffold/PageSection.tsx';
+import { SectionHeading } from '../../../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
 import { SkipLink } from '../../../editorial/primitives/blocks/SkipLink.tsx';
 import { TextLink } from '../../../editorial/primitives/feedback/TextLink.tsx';
 import { Cluster, Stack, listResetClassName } from '../../../editorial/primitives/layout/Flow.tsx';

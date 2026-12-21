@@ -266,7 +266,7 @@ test('auditTypographySources passes on the shipped base rules', () => {
 test('auditTypographySources fails when a base rule is removed', () => {
 	const styles = readFileSync(join(REPO_ROOT, 'src/styles.css'), 'utf8');
 	const heading = readFileSync(
-		join(REPO_ROOT, 'src/editorial/primitives/blocks/SectionHeading.tsx'),
+		join(REPO_ROOT, 'src/editorial/primitives/blocks/scaffold/SectionHeading.tsx'),
 		'utf8',
 	);
 

@@ -1,5 +1,5 @@
 import { css } from '../../../../../styled-system/css';
-import { PageSection } from '../../../../editorial/primitives/blocks/PageSection.tsx';
+import { PageSection } from '../../../../editorial/primitives/blocks/scaffold/PageSection.tsx';
 import { Panel, type PanelVariant } from '../../../../editorial/primitives/feedback/Panel.tsx';
 import { Stack } from '../../../../editorial/primitives/layout/Flow.tsx';
 import { Grid } from '../../../../editorial/primitives/layout/Grid.tsx';

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { css } from '../../../styled-system/css';
-import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
+import { SectionHeading } from '../../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
 import { Container } from '../../editorial/primitives/layout/Container.tsx';
 import { SKILLS } from '../profile/skills.ts';
 import { SkillsList } from './SkillsList.tsx';

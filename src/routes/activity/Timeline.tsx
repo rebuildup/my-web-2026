@@ -414,18 +414,24 @@ function FeatureItemRow({ item }: { readonly item: ActivityTimelineItem }) {
 /** A compact row — an older entry on the same axis. */
 function CompactItemRow({ item }: { readonly item: ActivityTimelineItem }) {
 	const dateText = item.dateLabel ?? item.at.slice(0, 10);
+	const hasCover = item.cover !== undefined;
 	return (
 		<li className={compactItemClassName} data-timeline-item={item.id}>
 			<Grid template="12" columnGap="4" rowGap="1">
 				<GridItem span={{ base: 12, md: 2 }} className={dateClassName}>
 					{dateText}
 				</GridItem>
-				<GridItem span={{ base: 12, md: 10 }}>
+				<GridItem span={{ base: 12, md: hasCover ? 8 : 10 }}>
 					<div>{itemTitle(item, false)}</div>
 					<div className={css({ marginBlockStart: '1' })}>
 						<ItemMeta item={item} feature={false} />
 					</div>
 				</GridItem>
+				{hasCover ? (
+					<GridItem span={{ base: 12, md: 2 }}>
+						<CoverMedia item={item} />
+					</GridItem>
+				) : null}
 			</Grid>
 		</li>
 	);

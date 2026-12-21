@@ -181,9 +181,12 @@ function ItemDisclosure({ entry }: { entry: PublicDataLifecycleEntry }) {
 						<MaterialSymbol d={glyph} size={20} />
 					</span>
 				) : null}
-				<h4 className={itemTitleClass}>
-					<Bilingual ja={entry.label.ja} en={entry.label.en} />
-				</h4>
+			{/* summary takes phrasing content only (test/contract/edge/html-standards):
+			    the heading voice is carried by itemTitleClass and an
+			    aria-level heading role, not by an <h*> element. */}
+			<span role="heading" aria-level={4} className={itemTitleClass}>
+				<Bilingual ja={entry.label.ja} en={entry.label.en} />
+			</span>
 				<span
 					data-item-marker=""
 					aria-hidden="true"
@@ -421,24 +424,31 @@ export function PrivacyRegistry({ entries, deletionRequestChannel }: PrivacyNoti
 			</PageSection>
 			<details open id="data-notice" className={disclosureClass}>
 				<summary className={summaryClass}>
-					<Container variant="default">
-						<div className={summaryFaceClass}>
-							<span className={css(noteSansSm)}>
-								データと保持期間 / <span lang="en">Data and retention</span>
-							</span>
-							<h2
-								id="privacy-registry-title"
-								className={css({
-									margin: '0',
-									fontFamily: 'heading',
-									fontWeight: '700',
-									fontSize: { base: 'lg', md: 'xl' },
-									lineHeight: '1.4',
-									color: 'text.default',
-								})}
-							>
-								保存しているデータとその扱い
-							</h2>
+					{/* summary takes phrasing content only
+				    (test/contract/edge/html-standards): the Container,
+				    summary face and the registry title are rendered as
+				    spans (the heading voice via role="heading"), not as
+				    <div>/<h2>. */}
+				<Container as="span" variant="default" className={css({ display: 'block' })}>
+					<span className={summaryFaceClass}>
+						<span className={css(noteSansSm)}>
+							データと保持期間 / <span lang="en">Data and retention</span>
+						</span>
+						<span
+							role="heading"
+							aria-level={2}
+							id="privacy-registry-title"
+							className={css({
+								margin: '0',
+								fontFamily: 'heading',
+								fontWeight: '700',
+								fontSize: { base: 'lg', md: 'xl' },
+								lineHeight: '1.4',
+								color: 'text.default',
+							})}
+						>
+							保存しているデータとその扱い
+						</span>
 							<span
 								data-summary-marker=""
 								aria-hidden="true"
@@ -450,8 +460,8 @@ export function PrivacyRegistry({ entries, deletionRequestChannel }: PrivacyNoti
 							>
 								<MaterialSymbol d={ARROW_FORWARD_PATH} size={20} />
 							</span>
-						</div>
-					</Container>
+					</span>
+				</Container>
 				</summary>
 				<PageSection labelledBy="privacy-registry-title" rhythm="body" containerVariant="default">
 					<GroupSection entries={local} title="このサイトの中で完結するもの" />

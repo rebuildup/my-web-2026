@@ -5,9 +5,22 @@ import { css } from '../../styled-system/css';
 import { PublicNav } from '../editorial/menu';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
-import { SectionHeading } from '../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
-import { TextLink } from '../editorial/primitives/feedback/TextLink.tsx';
-import { Container } from '../editorial/primitives/layout/Container.tsx';
+import { PageSection } from '../editorial/primitives/blocks/PageSection.tsx';
+import { Badge } from '../editorial/primitives/controls/Badge.tsx';
+import { Button } from '../editorial/primitives/controls/Button.tsx';
+import { Panel } from '../editorial/primitives/feedback/Panel.tsx';
+import { MaterialSymbol } from '../editorial/primitives/media/Symbol.tsx';
+import {
+	ARROW_FORWARD_PATH,
+	CLOSE_PATH,
+	INFO_PATH,
+} from '../editorial/primitives/media/materialSymbolPaths.ts';
+import {
+	bodySansMd,
+	eyebrowMonoXs,
+	noteSansSm,
+	sizeTitle,
+} from '../editorial/primitives/type/shared-styles.ts';
 import type {
 	AcceptedToolMessage,
 	EmbedViolation,
@@ -267,6 +280,100 @@ function ToolChrome({ children }: { children: ReactNode }) {
 }
 
 /**
+ * Issue #1570 — the chrome states recomposed in the Home tone.
+ *
+ * The embeddable shell above is NOT part of this redesign: owner
+ * decision #911 gives the Tool the whole viewport, and #1551 protects
+ * every Tool's own operations and contract, so the recomposition lands
+ * on the three surfaces where a visitor is NOT inside a Tool — the
+ * 404, the `host_disabled` placeholder and the `blocked` placeholder.
+ * Each used to be the exact shape the round-3 rules forbid (a heading
+ * with elements stacked under it, bare on the ground); each is now one
+ * white Panel (the Home card basis — flat `bg.surface`, radius `md`,
+ * Issue #1554) on the page ground, read as state mark → explanation →
+ * detail → action. The composition varies with what the state has to
+ * say — the 404 carries the code itself as its mark, the disabled
+ * placeholder carries the Tool's identity, and the blocked placeholder
+ * carries the violation report as a `field.code` sub-face — so the
+ * three states are one family, not one template stamped three times.
+ * No new primitive is introduced: PageSection / Panel / Button /
+ * Badge / MaterialSymbol only.
+ */
+
+const stateCardClassName = css({
+	display: 'flex',
+	flexDirection: 'column',
+	gap: '4',
+});
+
+const stateHeaderClassName = css({
+	display: 'flex',
+	alignItems: 'center',
+	gap: '3',
+	flexWrap: 'wrap',
+});
+
+/**
+ * The state mark's tile: one quiet square carrying the state's glyph
+ * (or, for the 404, the code itself). `bg.subtle` on the white Panel —
+ * the same icon-tile step the /tools index rows use (Issue #1560).
+ */
+const stateTileClassName = css({
+	display: 'flex',
+	alignItems: 'center',
+	justifyContent: 'center',
+	flexShrink: '0',
+	width: '12',
+	height: '12',
+	borderRadius: 'md',
+	backgroundColor: 'bg.subtle',
+});
+
+const stateTitleClassName = css(sizeTitle, {
+	fontFamily: 'heading',
+	fontWeight: '700',
+	lineHeight: '1.4',
+	color: 'text.default',
+	margin: '0',
+});
+
+const stateEyebrowClassName = css(eyebrowMonoXs, {
+	margin: '0',
+});
+
+const stateBodyClassName = css({
+	display: 'flex',
+	flexDirection: 'column',
+	gap: '2',
+});
+
+/**
+ * The one recovery action every chrome state shares: the Tool list is
+ * where each of these states resolves, so the affordance is the same
+ * primary control everywhere (the DS-2 TextLink of the previous layout
+ * was a bare inline link with no visual exit — the action is now the
+ * page's one strong CTA, in the Home hero's control idiom).
+ */
+function BackToToolsAction() {
+	return (
+		<Button
+			as="a"
+			href="/tools"
+			variant="primary"
+			size="md"
+			icon={<MaterialSymbol d={ARROW_FORWARD_PATH} size={16} />}
+		>
+			{/* The label is Japanese only: the Button clips its label to a
+			    single line, and the bilingual string overflows the card on
+			    the 390 px viewport (sp390 capture). The English name of the
+			    destination stays in the nav / the /tools index; the state's
+			    English explanation sits right above the action. */}
+			ツール一覧に戻る
+		</Button>
+	);
+}
+
+/**
  * Empty state for `/tools/<unknown>` (Issue #183).
  *
  * Renders inside the same `<Outlet />` slot the iframe would occupy,
@@ -284,40 +391,47 @@ function ToolChrome({ children }: { children: ReactNode }) {
 function ToolNotFound() {
 	return (
 		<ToolChrome>
-			<Container as="section">
-				<div
-					data-testid="tools-not-found"
-					className={css({
-						paddingBlock: { base: '16', lg: '32' },
-					})}
-				>
-					<SectionHeading
-						eyebrow="404"
-						title="ツールが見つかりません / Tool not found"
-						description={
-							<>
+			<PageSection rhythm="hero" name="tool-not-found" labelledBy="tools-not-found-title">
+				<Panel variant="surface" padding="6" radius="md">
+					<div data-testid="tools-not-found" className={stateCardClassName}>
+						<header className={stateHeaderClassName}>
+							<span aria-hidden="true" className={stateTileClassName}>
+								<span
+									className={css({
+										fontFamily: 'mono',
+										fontSize: 'lg',
+										fontWeight: '700',
+										letterSpacing: '0.04em',
+										color: 'text.muted',
+									})}
+								>
+									404
+								</span>
+							</span>
+							<div>
+								<p lang="en" className={stateEyebrowClassName}>
+									Tool not found
+								</p>
+								<h2 lang="ja" id="tools-not-found-title" className={stateTitleClassName}>
+									ツールが見つかりません
+								</h2>
+							</div>
+						</header>
+						<div className={stateBodyClassName}>
+							<p lang="ja" className={css(bodySansMd)}>
 								指定されたツールは Tool Registry に見つかりませんでした。
-								<br />
-								The requested Tool is not in the Tool Registry. It may be a typo, or the Tool may be{' '}
-								<code>host_disabled</code> until its upstream repo adds a standalone build path.
-							</>
-						}
-					/>
-					<p
-						className={css({
-							marginBlockStart: '8',
-							fontFamily: 'sans',
-							fontSize: 'md',
-							color: 'text.default',
-						})}
-					>
-						{/* DS-2 (Issue #1525): the affordance is TextLink's
-						    (ink + underline, hover ink step, focus ring) —
-						    this used to be a hand copy of `linkAccent`. */}
-						<TextLink href="/tools">ツール一覧に戻る / Back to the Tool list</TextLink>
-					</p>
-				</div>
-			</Container>
+							</p>
+							<p lang="en" className={css(noteSansSm)}>
+								The requested Tool is not in the Tool Registry. It may be a typo, or the Tool may be
+								host_disabled until its upstream repo adds a standalone build path.
+							</p>
+						</div>
+						<div>
+							<BackToToolsAction />
+						</div>
+					</div>
+				</Panel>
+			</PageSection>
 		</ToolChrome>
 	);
 }
@@ -507,68 +621,86 @@ function BlockedPlaceholder({
 	];
 	return (
 		<ToolChrome>
-			<Container as="section">
-				<div
-					data-route="tools/$slug"
-					data-tool-slug={tool.slug}
-					data-tool-state="blocked"
-					data-testid="tools-embed-blocked"
-					className={css({
-						paddingBlock: { base: '16', lg: '32' },
-						// No width here (DS-1, Issue #1525): the ad-hoc
-						// `maxWidth: 720px` literal this used to carry is
-						// gone — the wrapping `Container` (default variant)
-						// owns the width decision, and a page never carries
-						// its own max-width (layout-system.md §5.0).
-					})}
-				>
-					<SectionHeading
-						eyebrow="Blocked by embed policy"
-						title={tool.display_name}
-						description={
-							<>
-								この Tool はホストの埋め込みポリシー（referrerPolicy / origin 契約）または
-								第三者通信の契約に違反するため、iframe は描画されません。
-								<br />
+			<PageSection rhythm="hero" name="tool-blocked" labelledBy="tools-blocked-title">
+				<Panel variant="surface" padding="6" radius="md">
+					<div
+						data-route="tools/$slug"
+						data-tool-slug={tool.slug}
+						data-tool-state="blocked"
+						data-testid="tools-embed-blocked"
+						className={stateCardClassName}
+					>
+						<header className={stateHeaderClassName}>
+							<span aria-hidden="true" className={stateTileClassName}>
+								<MaterialSymbol d={CLOSE_PATH} size={24} className={css({ color: 'text.muted' })} />
+							</span>
+							<div>
+								<p lang="en" className={stateEyebrowClassName}>
+									Blocked by embed policy
+								</p>
+								<h2 lang="ja" id="tools-blocked-title" className={stateTitleClassName}>
+									{tool.display_name}
+								</h2>
+							</div>
+						</header>
+						{/* The explanation stays a two-step read: what happened
+						    (Japanese, body voice) then the exact contract scope
+						    (English, note voice). Both sentences are the page's
+						    published record — they are kept verbatim. */}
+						<div className={stateBodyClassName}>
+							<p lang="ja" className={css(bodySansMd)}>
+								この Tool はホストの埋め込みポリシー（referrerPolicy / origin
+								契約）または第三者通信の契約に違反するため、 iframe は描画されません。
+							</p>
+							<p lang="en" className={css(noteSansSm)}>
 								This Tool is not embedded: its registry entry violates the host embed policy or the
 								third-party contact contract, so the host renders no iframe. The violations are
 								listed below.
-							</>
-						}
-					/>
-					<ul
-						data-tool-policy-violations
-						className={css({
-							marginBlockStart: '12',
-							paddingInlineStart: '20',
-							fontFamily: 'mono',
-							fontSize: 'sm',
-							color: 'text.muted',
-							listStyleType: 'disc',
-						})}
-					>
-						{allViolations.map((v) => (
-							<li key={`${v.code}-${v.message}`} data-violation-code={v.code}>
-								<code>{v.code}</code> — {v.message}
-							</li>
-						))}
-					</ul>
-					<p
-						className={css({
-							marginBlockStart: '16',
-							fontFamily: 'sans',
-							fontSize: 'md',
-							color: 'text.default',
-						})}
-					>
-						{/* DS-2 (Issue #1525): the affordance is TextLink's
-						    (ink + underline, hover ink step, focus ring) —
-						    this used to be a hand copy of `linkAccent` on a
-						    router `Link`. */}
-						<TextLink href="/tools">ツール一覧に戻る / Back to the Tool list</TextLink>
-					</p>
-				</div>
-			</Container>
+							</p>
+						</div>
+						{/* The violation report is the state's DETAIL, so it gets
+						    its own face inside the card: a `field.code` panel —
+						    the same code-field step the Home surfaces use — keeps
+						    the machine-facing codes readable as a block, separate
+						    from the prose above. The codes and messages are
+						    rendered verbatim (the fix is mechanical only if the
+						    report is exact). */}
+						<Panel variant="field.code" padding="4" radius="sm">
+							<ul
+								data-tool-policy-violations
+								className={css({
+									margin: '0',
+									padding: '0',
+									listStyleType: 'none',
+									display: 'flex',
+									flexDirection: 'column',
+									gap: '3',
+									fontFamily: 'mono',
+									fontSize: 'sm',
+								})}
+							>
+								{allViolations.map((v) => (
+									<li
+										key={`${v.code}-${v.message}`}
+										data-violation-code={v.code}
+										className={css({
+											display: 'flex',
+											flexDirection: 'column',
+											gap: '1',
+										})}
+									>
+										<code>{v.code}</code>
+										<span>{v.message}</span>
+									</li>
+								))}
+							</ul>
+						</Panel>
+						<div>
+							<BackToToolsAction />
+						</div>
+					</div>
+				</Panel>
+			</PageSection>
 		</ToolChrome>
 	);
 }
@@ -593,39 +725,42 @@ function BlockedPlaceholder({
 function DisabledPlaceholder({ tool }: { tool: DisabledToolView }) {
 	return (
 		<ToolChrome>
-			<Container as="section">
-				<div
-					data-route="tools/$slug"
-					data-tool-slug={tool.slug}
-					data-tool-state="host_disabled"
-					className={css({
-						paddingBlock: { base: '16', lg: '32' },
-						// No width here (DS-1, Issue #1525): same reasoning
-						// as the blocked placeholder — the wrapping
-						// `Container` (default variant) owns the width.
-					})}
-				>
-					<SectionHeading
-						eyebrow="Coming soon"
-						title={tool.display_name}
-						description={tool.description_ja}
-					/>
-					<p
-						className={css({
-							marginBlockStart: '8',
-							fontFamily: 'sans',
-							fontSize: 'md',
-							color: 'text.default',
-						})}
+			<PageSection rhythm="hero" name="tool-disabled" labelledBy="tools-disabled-title">
+				<Panel variant="surface" padding="6" radius="md">
+					<div
+						data-route="tools/$slug"
+						data-tool-slug={tool.slug}
+						data-tool-state="host_disabled"
+						className={stateCardClassName}
 					>
-						{/* DS-2 (Issue #1525): the affordance is TextLink's
-						    (ink + underline, hover ink step, focus ring) —
-						    this used to be a hand copy of `linkAccent` on a
-						    router `Link`. */}
-						<TextLink href="/tools">ツール一覧に戻る / Back to the Tool list</TextLink>
-					</p>
-				</div>
-			</Container>
+						<header className={stateHeaderClassName}>
+							<span aria-hidden="true" className={stateTileClassName}>
+								<MaterialSymbol d={INFO_PATH} size={24} className={css({ color: 'text.muted' })} />
+							</span>
+							<div>
+								<p lang="en" className={stateEyebrowClassName}>
+									Coming soon
+								</p>
+								<h2 lang="ja" id="tools-disabled-title" className={stateTitleClassName}>
+									{tool.display_name}
+								</h2>
+							</div>
+							<Badge tone="neutral">準備中</Badge>
+						</header>
+						{/* The Tool's public description is the body of THIS
+						    state: a visitor who clicked through from the index
+						    wants to know what the Tool will do, not that a build
+						    is missing (the internal reason never leaves the
+						    manifest — Issue #836). */}
+						<p lang="ja" className={css(bodySansMd)}>
+							{tool.description_ja}
+						</p>
+						<div>
+							<BackToToolsAction />
+						</div>
+					</div>
+				</Panel>
+			</PageSection>
 		</ToolChrome>
 	);
 }

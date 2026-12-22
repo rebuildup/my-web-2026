@@ -951,9 +951,10 @@ function StackEntryRow({
 				<details className={representativeDetails} data-testid={`stack-item-details-${item.id}`}>
 					<summary>
 						<EntryName item={item} size={28} nameSize="md" />
-						<p
+						<span
 							lang="ja"
 							className={css({
+								display: 'block',
 								margin: '0',
 								gridColumn: { base: '1', md: '2' },
 								gridRow: { base: '2', md: '1' },
@@ -965,7 +966,7 @@ function StackEntryRow({
 							})}
 						>
 							{item.responsibility}
-						</p>
+						</span>
 					</summary>
 					<div>
 						<ItemDetailBody item={item} />

@@ -30,40 +30,24 @@ import type { StackCheckStatus, StackFactRow } from './stack.ts';
  * this component renders exactly what the server resolved and never
  * re-derives a fact.
  *
- * Round-4 re-submission (Issue #1595). The previous round stacked one
- * white panel per section, each repeating full prose, evidence links
- * and code blocks — an 8,900px (PC) / 14,500px (SP) vertical wall.
- * This version reads as two movements on the Home route's column:
+ * Re-audit rework (Issue #1595, on top of the round-4 re-submission).
+ * The previous catalog stacked 31 same-type explanation rows — still
+ * a vertical wall. This version organizes the stack by PURPOSE and
+ * stops stacking explanations:
  *
- *   1. Overview  — everything a first pass needs, no click:
- *      a. Hero: title, lede, stat chips.
- *      b. Section anchor chips (移動 layer of the hierarchy).
- *      c. Run figure: the request path (edge runtime → app
- *         framework → data) as three labelled nodes — the site
- *         structure diagram, the page's primary figure.
- *      d. Icon plane: the committed 48-skill inventory as two
- *         colour icon lanes, with the /about division stated.
- *   2. Catalog   — the adopted stack on the continuous ground (no
- *      per-section white panels). Each item keeps ONE visible line
- *      of role (name + version + 責務) and collapses 採用理由,
- *      evidence links, code samples, verification verdicts and the
- *      case-study hook behind a single per-item Disclosure —
- *      展開 for the reader who needs the proof. The biome.json
- *      settings table keeps its own top-level Disclosure (Issue
- *      #1297, and the browser spec clicks it directly). No fact is
- *      dropped: every collapsed layer renders the same fact set the
- *      data module commits.
- *
- * Undetermined contract: an item whose version could not be resolved
- * renders the 「未確定」 badge instead of a guessed value — the same
- * fail-closed posture the data module documents.
- *
- * Icons are the committed public assets
- * (`public/github-profile/skills/*.svg`, tandpfun/skill-icons MIT)
- * referenced by URL — no `http/` module is imported. A technology
- * without a committed icon renders none; generic icon substitution
- * is deliberately avoided (Issue #1595).
- */
+ *   1. Overview  — hero → purpose map (4 clusters × section anchor
+ *      chips) → run figure (site structure) → 48-skill inventory
+ *      plane with the /about division stated.
+ *   2. Catalog   — the eight committed sections on the continuous
+ *      ground. Each section renders ONE representative entry as a
+ *      full definition row (icon + name + version + 責務 visible,
+ *      proof one click away) and an INDEX of the rest as compact
+ *      chips (icon + name + version) — every chip is a native
+ *      `<details>` whose body carries the entry's full fact set
+ *      (責務・採用理由・根拠・コード・検証・case study) and spans the
+ *      full measure when opened. All facts stay in the DOM; the
+ *      browser spec's contract is preserved.
+ * */
 
 /* -------------------------------------------------------------------------- */
 /* Page grid — the Home route's reading column                                */
@@ -279,7 +263,7 @@ export function StackPage({ data }: { data: StackPageData }) {
 			<SkipLink />
 			<main id="main" className={pageGrid}>
 				<StackHero sectionCount={sectionCount} itemCount={itemCount} />
-				<SectionAnchorNav sections={data.sections} />
+				<SectionPurposeMap sections={data.sections} />
 				<RunFigure data={data} />
 				<IconPlane />
 				{data.sections.map((section) => (
@@ -332,27 +316,65 @@ function StackHero({ sectionCount, itemCount }: { sectionCount: number; itemCoun
 }
 
 /* -------------------------------------------------------------------------- */
-/* 2. Section anchor nav — the 移動 layer                                     */
+/* 2. Purpose map — the 移動 layer, organized by PURPOSE                      */
 /* -------------------------------------------------------------------------- */
 
 /**
- * Anchor chips over the catalog's eight groups. The overview layer
- * (figure + icon plane) answers "how does this fit together"; this
- * row is the jump surface for the reader who arrived looking for one
- * specific technology group, so the detail layer never has to be
- * scrolled blind.
+ * The eight committed sections read as four PURPOSE clusters. This
+ * map is presentation-only grouping over the committed section order
+ * (no section is renamed, moved or dropped): it answers "which group
+ * serves which purpose" and carries the anchor chips, so the reader
+ * jumps straight to the group they need instead of scrolling the
+ * catalog blind.
  */
-function SectionAnchorNav({ sections }: { sections: readonly StackSectionView[] }) {
+const PURPOSE_CLUSTERS: ReadonlyArray<{
+	label: string;
+	labelEn: string;
+	sectionIds: readonly string[];
+}> = [
+	{ label: 'サイトを動かす', labelEn: 'Run', sectionIds: ['runtime', 'data', 'styling'] },
+	{ label: '品質を保つ', labelEn: 'Quality', sectionIds: ['quality', 'biome'] },
+	{ label: '届け続ける', labelEn: 'Ship', sectionIds: ['delivery'] },
+	{ label: '検証して記す', labelEn: 'Prove', sectionIds: ['component-integration', 'exploration'] },
+];
+
+function SectionPurposeMap({ sections }: { sections: readonly StackSectionView[] }) {
 	return (
 		<nav
 			aria-label="セクション移動"
 			data-testid="stack-section-nav"
-			className={css({ display: 'flex', flexWrap: 'wrap', gap: '2' })}
+			className={css({
+				display: 'grid',
+				gap: '3',
+				gridTemplateColumns: { base: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' },
+			})}
 		>
-			{sections.map((section) => (
-				<TextLink key={section.id} href={`#stack-section-${section.id}`} variant="chip">
-					<span lang="ja">{section.title}</span>
-				</TextLink>
+			{PURPOSE_CLUSTERS.map((cluster) => (
+				<div
+					key={cluster.label}
+					className={css({ display: 'grid', gap: '2', alignContent: 'start' })}
+				>
+					<div className={css({ display: 'flex', alignItems: 'baseline', gap: '2' })}>
+						<span
+							lang="ja"
+							className={css({ fontFamily: 'sans', fontSize: 'sm', fontWeight: '700' })}
+						>
+							{cluster.label}
+						</span>
+						<span className={groupLabel}>{cluster.labelEn}</span>
+					</div>
+					<div className={css({ display: 'flex', flexWrap: 'wrap', gap: '2' })}>
+						{cluster.sectionIds.map((id) => {
+							const section = sections.find((s) => s.id === id);
+							if (section === undefined) return null;
+							return (
+								<TextLink key={id} href={`#stack-section-${id}`} variant="chip">
+									<span lang="ja">{section.title}</span>
+								</TextLink>
+							);
+						})}
+					</div>
+				</div>
 			))}
 		</nav>
 	);
@@ -569,17 +591,44 @@ function IconPlane() {
 }
 
 /* -------------------------------------------------------------------------- */
-/* 5. Stack catalog — the adopted stack on the continuous ground              */
+/* 5. Stack catalog — purpose groups, representative entries, expandable index */
 /* -------------------------------------------------------------------------- */
 
 /**
+ * Per-section representative: the ONE entry that renders as the full
+ * definition row (icon + name + version + 責務 visible, proof one
+ * click away) — the section's defining technology, so every group
+ * shows a representative role without stacking 31 same-type
+ * explanation rows. The section's remaining entries render as a
+ * compact INDEX (icon + name + version chips), each chip itself a
+ * native `<details>` whose body carries the entry's full fact set
+ * (責務・採用理由・根拠・コード・検証・case study). Presentation-only
+ * curation over the committed data — nothing is removed or rewritten.
+ */
+const SECTION_REPRESENTATIVE: Readonly<Record<string, string>> = {
+	runtime: 'cloudflare-workers',
+	data: 'cloudflare-d1',
+	styling: 'panda-css',
+	quality: 'biome',
+	biome: 'biome-config',
+	delivery: 'workers-builds',
+	'component-integration': 'current-projects-preview',
+	exploration: 'biome-compression-decision',
+};
+
+/**
  * One section of the catalog. NO white panel: the catalog reads on
- * the page ground, separated by whitespace and a hairline between
- * items, so the page's white faces stay reserved for the two
- * overview figures (構成 figure / icon plane) instead of repeating
- * as same-rank boxes.
+ * the page ground. One grid holds the section: the representative
+ * spans the full measure, the rest of the section's entries sit
+ * behind it as a two-column chip index (one column on SP) — an index
+ * you scan, not 31 stacked explanations. A chip that opens expands
+ * across the full measure (`:has` selector) so its proof body always
+ * reads at reading width.
  */
 function StackSectionBlock({ section }: { section: StackSectionView }) {
+	const repId = SECTION_REPRESENTATIVE[section.id];
+	const representative = section.items.find((item) => item.id === repId) ?? section.items[0];
+	const rest = section.items.filter((item) => item !== representative);
 	return (
 		<section
 			id={`stack-section-${section.id}`}
@@ -610,39 +659,202 @@ function StackSectionBlock({ section }: { section: StackSectionView }) {
 						margin: '0',
 						marginBlockStart: { base: '2', md: '3' },
 						display: 'grid',
-						'& > li': {
-							paddingBlockEnd: { base: '4', md: '4' },
-						},
-						'& > li + li': {
-							borderTop: '1px solid',
-							borderTopColor: 'border.subtle',
-							paddingBlockStart: { base: '4', md: '4' },
-						},
+						gap: { base: '2', md: '2' },
+						gridTemplateColumns: { base: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' },
+						alignItems: 'start',
+						'& > li': { minWidth: 0 },
 					}),
 				)}
 			>
-				{section.items.map((item) => (
-					<StackItemRow key={item.id} item={item} />
+				<StackEntryRow item={representative} variant="representative" />
+				{rest.map((item) => (
+					<StackEntryRow key={item.id} item={item} variant="index" />
 				))}
 			</ul>
+			{rest.length > 0 ? (
+				<p lang="ja" className={cx(sectionNote, css({ margin: 0 }))}>
+					そのほか {rest.length} 件 — 項目名を展開すると責務・採用理由・根拠が読めます。
+				</p>
+			) : null}
 		</section>
 	);
 }
 
 /**
- * One stack entry. The entry IS a native `<details>`: its summary is
- * the visible layer and carries the ROLE — icon face, name, resolved
- * version and the responsibility sentence — so a first pass reads
- * every role with zero clicks, and everything that answers
- * "why / says who" (採用理由, evidence links, committed code samples,
- * verification verdicts, the case-study hook) is one click away in
- * the body. No fact is dropped: the body renders the same fact set
- * the data module commits, and the browser spec reads it in the DOM.
- * The biome.json settings table keeps its own top-level Disclosure
- * outside the toggle (Issue #1297): it is runtime-resolved reference
- * data, not narrative.
+ * Shared toggle affordance: the rotate-on-open arrow (decorative;
+ * the summary text carries the name, per the Material Symbol
+ * accessibility contract).
  */
-const itemDetails = css({
+function ToggleArrow() {
+	return (
+		<span aria-hidden="true" className={css({ display: 'inline-flex', color: 'text.muted' })}>
+			<MaterialSymbol d={ARROW_FORWARD_PATH} size={16} />
+		</span>
+	);
+}
+
+/** The proof body shared by every entry variant (same fact set). */
+function ItemDetailBody({
+	item,
+	withResponsibility,
+}: {
+	item: StackItemView;
+	withResponsibility?: boolean;
+}) {
+	return (
+		<Stack gap="4" className={css({ minWidth: '0' })}>
+			{withResponsibility ? (
+				<p
+					lang="ja"
+					className={css({ margin: '0', fontFamily: 'sans', fontSize: 'sm', lineHeight: '1.7' })}
+				>
+					<span className={css(emphasisDefault)}>責務 — </span>
+					{item.responsibility}
+				</p>
+			) : null}
+			<p className={css(noteSansXsBody, { margin: '0' })}>
+				<span className={css(emphasisDefault)}>採用理由 — </span>
+				{item.reason}
+			</p>
+			{item.samples !== undefined && item.samples.length > 0 ? (
+				<Stack data-testid={`stack-samples-${item.id}`} gap="4" className={css({ minWidth: '0' })}>
+					{item.samples.map((sample) => (
+						<Stack key={sample.label} gap="2" className={css({ minWidth: '0' })}>
+							<CodeBlock label={sample.label} code={sample.code} language={sample.language} />
+							{sample.note !== undefined ? (
+								<p className={css(noteSansXsBody, { margin: '0' })}>{sample.note}</p>
+							) : null}
+						</Stack>
+					))}
+				</Stack>
+			) : null}
+			{item.checks !== undefined && item.checks.length > 0 ? (
+				<StackChecks checks={item.checks} itemId={item.id} />
+			) : null}
+			{item.caseStudy !== undefined ? (
+				// Issue #1297 — a stack item that a published project
+				// documents links INTO that case study, so the
+				// reference list connects to the narrative surface.
+				<p className={css({ margin: '0' })}>
+					<TextLink href={item.caseStudy.href}>
+						<span>{item.caseStudy.label}</span>
+						<span aria-hidden="true"> →</span>
+					</TextLink>
+				</p>
+			) : null}
+			{item.evidence.length > 0 ? (
+				<Cluster as="ul" aria-label="根拠 source" gap="3" className={listResetClassName}>
+					{item.evidence.map((link) => (
+						<li key={link.href}>
+							<TextLink
+								href={link.href}
+								target="_blank"
+								rel="noopener noreferrer"
+								className={evidenceLink}
+							>
+								<span>{link.label}</span>
+								<span aria-hidden="true">↗</span>
+							</TextLink>
+						</li>
+					))}
+				</Cluster>
+			) : null}
+		</Stack>
+	);
+}
+
+/** Icon face at the entry scale (28px representative / 20px index). */
+function EntryIcon({ itemId, size }: { itemId: string; size: 20 | 28 }) {
+	const icon = itemIcon(itemId);
+	if (icon === undefined) return null;
+	return (
+		<img
+			src={icon.src}
+			alt=""
+			width={size}
+			height={size}
+			loading="lazy"
+			decoding="async"
+			className={css({
+				display: 'block',
+				width: `${size}px`,
+				height: `${size}px`,
+				borderRadius: 'sm',
+				flexShrink: '0',
+			})}
+		/>
+	);
+}
+
+/** Entry name row (shared): icon + name + version + toggle arrow. */
+function EntryName({
+	item,
+	size,
+	nameSize,
+}: {
+	item: StackItemView;
+	size: 20 | 28;
+	nameSize: 'sm' | 'md';
+}) {
+	return (
+		<span className={itemNameRow}>
+			<EntryIcon itemId={item.id} size={size} />
+			<h3
+				className={css({
+					margin: '0',
+					fontFamily: 'sans',
+					fontSize: nameSize,
+					fontWeight: '700',
+					color: 'inherit',
+					minWidth: '0',
+				})}
+			>
+				{item.name}
+			</h3>
+			<VersionBadge version={item.version} />
+			<ToggleArrow />
+		</span>
+	);
+}
+
+/**
+ * The biome.json settings Disclosure — rendered by the entry that
+ * owns it, OUTSIDE the entry toggle (Issue #1297): runtime-resolved
+ * reference data, and the browser spec clicks its summary directly.
+ */
+function EntrySettings({ item }: { item: StackItemView }) {
+	if (item.settings === undefined || item.settings.length === 0) return null;
+	return (
+		<div data-testid={`stack-settings-${item.id}`}>
+			<Disclosure summary="biome.json の設定値（リクエスト時にファイルから読み取り）">
+				<DataTable
+					caption="biome.json の設定値"
+					columns={BIOME_SETTINGS_COLUMNS}
+					rows={biomeSettingsRows(item.settings)}
+					compact
+				/>
+			</Disclosure>
+		</div>
+	);
+}
+
+/**
+ * One stack entry.
+ *
+ * - `representative`: the section's defining entry — a native
+ *   `<details>` whose summary IS the visible layer (icon, name,
+ *   version, 責務), proof one click away in the body.
+ * - `index`: the section's remaining entries — a compact chip in the
+ *   two-column index (name + version only); its body carries 責務
+ *   first, then the same fact set. An opened chip spans the full
+ *   measure so its proof reads at reading width.
+ */
+const representativeItem = css({
+	minWidth: 0,
+	gridColumn: { base: 'auto', md: '1 / -1' },
+});
+
+const representativeDetails = css({
 	minWidth: '0',
 	'& > summary': {
 		display: 'grid',
@@ -651,8 +863,7 @@ const itemDetails = css({
 		alignItems: 'start',
 		columnGap: { base: '0', md: '5' },
 		rowGap: '1',
-		paddingBlock: '3',
-		paddingInlineEnd: { base: '6', md: '8' },
+		paddingBlock: '2',
 		cursor: 'pointer',
 		listStyle: 'none',
 		color: 'text.default',
@@ -676,146 +887,104 @@ const itemDetails = css({
 	},
 });
 
-function StackItemRow({ item }: { item: StackItemView }) {
-	const icon = itemIcon(item.id);
-	return (
-		<li
-			data-testid={`stack-item-${item.id}`}
-			className={css({
-				display: 'grid',
-				gap: '2',
-				alignContent: 'start',
-				minWidth: '0',
-			})}
-		>
-			<details className={itemDetails} data-testid={`stack-item-details-${item.id}`}>
-				<summary>
-					<span className={itemNameRow}>
-						{icon !== undefined ? (
-							<img
-								src={icon.src}
-								alt=""
-								width={28}
-								height={28}
-								loading="lazy"
-								decoding="async"
-								className={css({
-									display: 'block',
-									width: '28px',
-									height: '28px',
-									borderRadius: 'sm',
-									flexShrink: '0',
-								})}
-							/>
-						) : null}
-						<h3
+const indexItem = css({
+	minWidth: 0,
+	'&:has(> details[open])': { gridColumn: '1 / -1' },
+});
+
+const indexDetails = css({
+	minWidth: 0,
+	border: '1px solid',
+	borderColor: 'border.subtle',
+	borderRadius: 'md',
+	backgroundColor: 'bg.subtle',
+	'& > summary': {
+		display: 'flex',
+		alignItems: 'center',
+		flexWrap: 'wrap',
+		gap: '2',
+		paddingInline: '3',
+		paddingBlock: '2',
+		cursor: 'pointer',
+		listStyle: 'none',
+		color: 'text.default',
+		minHeight: '8',
+		_hover: { color: 'text.muted' },
+		_focusVisible: {
+			outlineWidth: '2px',
+			outlineStyle: 'solid',
+			outlineColor: 'border.focus',
+			outlineOffset: '2px',
+			borderRadius: 'sm',
+		},
+		'&::-webkit-details-marker': { display: 'none' },
+		'& svg': {
+			marginInlineStart: 'auto',
+			transform: 'rotate(0deg)',
+		},
+	},
+	'&[open]': {
+		backgroundColor: 'bg.surface',
+		'& > summary': {
+			'& svg': { transform: 'rotate(90deg)' },
+		},
+	},
+	'& > div': {
+		paddingInline: '3',
+		paddingBlock: '2',
+		paddingBlockEnd: '4',
+		borderTop: '1px solid',
+		borderTopColor: 'border.subtle',
+	},
+});
+
+function StackEntryRow({
+	item,
+	variant,
+}: {
+	item: StackItemView;
+	variant: 'representative' | 'index';
+}) {
+	if (variant === 'representative') {
+		return (
+			<li data-testid={`stack-item-${item.id}`} className={representativeItem}>
+				<details className={representativeDetails} data-testid={`stack-item-details-${item.id}`}>
+					<summary>
+						<EntryName item={item} size={28} nameSize="md" />
+						<p
+							lang="ja"
 							className={css({
 								margin: '0',
+								gridColumn: { base: '1', md: '2' },
+								gridRow: { base: '2', md: '1' },
 								fontFamily: 'sans',
-								fontSize: 'md',
-								fontWeight: '700',
+								fontSize: 'sm',
+								lineHeight: '1.7',
 								color: 'inherit',
-								minWidth: '0',
+								maxWidth: '46em',
 							})}
 						>
-							{item.name}
-						</h3>
-						<VersionBadge version={item.version} />
-						<span
-							aria-hidden="true"
-							className={css({ display: 'inline-flex', color: 'text.muted' })}
-						>
-							<MaterialSymbol d={ARROW_FORWARD_PATH} size={16} />
-						</span>
-					</span>
-					<p
-						lang="ja"
-						className={css({
-							margin: '0',
-							gridColumn: { base: '1', md: '2' },
-							gridRow: { base: '2', md: '1' },
-							fontFamily: 'sans',
-							fontSize: 'sm',
-							lineHeight: '1.7',
-							color: 'inherit',
-							maxWidth: '46em',
-						})}
-					>
-						{item.responsibility}
-					</p>
+							{item.responsibility}
+						</p>
+					</summary>
+					<div>
+						<ItemDetailBody item={item} />
+					</div>
+				</details>
+				<EntrySettings item={item} />
+			</li>
+		);
+	}
+	return (
+		<li data-testid={`stack-item-${item.id}`} className={indexItem}>
+			<details className={indexDetails} data-testid={`stack-item-details-${item.id}`}>
+				<summary>
+					<EntryName item={item} size={20} nameSize="sm" />
 				</summary>
 				<div>
-					<Stack gap="4" className={css({ minWidth: '0' })}>
-						<p className={css(noteSansXsBody, { margin: '0' })}>
-							<span className={css(emphasisDefault)}>採用理由 — </span>
-							{item.reason}
-						</p>
-						{item.samples !== undefined && item.samples.length > 0 ? (
-							<Stack
-								data-testid={`stack-samples-${item.id}`}
-								gap="4"
-								className={css({ minWidth: '0' })}
-							>
-								{item.samples.map((sample) => (
-									<Stack key={sample.label} gap="2" className={css({ minWidth: '0' })}>
-										<CodeBlock label={sample.label} code={sample.code} language={sample.language} />
-										{sample.note !== undefined ? (
-											<p className={css(noteSansXsBody, { margin: '0' })}>{sample.note}</p>
-										) : null}
-									</Stack>
-								))}
-							</Stack>
-						) : null}
-						{item.checks !== undefined && item.checks.length > 0 ? (
-							<StackChecks checks={item.checks} itemId={item.id} />
-						) : null}
-						{item.caseStudy !== undefined ? (
-							// Issue #1297 — a stack item that a published project
-							// documents links INTO that case study, so the
-							// reference list connects to the narrative surface.
-							<p className={css({ margin: '0' })}>
-								<TextLink href={item.caseStudy.href}>
-									<span>{item.caseStudy.label}</span>
-									<span aria-hidden="true"> →</span>
-								</TextLink>
-							</p>
-						) : null}
-						{item.evidence.length > 0 ? (
-							<Cluster as="ul" aria-label="根拠 source" gap="3" className={listResetClassName}>
-								{item.evidence.map((link) => (
-									<li key={link.href}>
-										<TextLink
-											href={link.href}
-											target="_blank"
-											rel="noopener noreferrer"
-											className={evidenceLink}
-										>
-											<span>{link.label}</span>
-											<span aria-hidden="true">↗</span>
-										</TextLink>
-									</li>
-								))}
-							</Cluster>
-						) : null}
-					</Stack>
+					<ItemDetailBody item={item} withResponsibility />
 				</div>
 			</details>
-			{item.settings !== undefined && item.settings.length > 0 ? (
-				// Issue #1297 — the biome.json dump is reference data,
-				// not narrative: it collapses behind its own Disclosure
-				// OUTSIDE the item toggle, so the collapsed catalog
-				// rhythm keeps a single summary line for it.
-				<div data-testid={`stack-settings-${item.id}`}>
-					<Disclosure summary="biome.json の設定値（リクエスト時にファイルから読み取り）">
-						<DataTable
-							caption="biome.json の設定値"
-							columns={BIOME_SETTINGS_COLUMNS}
-							rows={biomeSettingsRows(item.settings)}
-							compact
-						/>
-					</Disclosure>
-				</div>
-			) : null}
 		</li>
 	);
 }

@@ -38,6 +38,21 @@
  *      keep the cover with the lowest `display_order` (ties: lowest
  *      `id`) and set `is_cover = 0` on the rest.
  *
+ *   4. `cover-curation` (Issue #1610): the committed Notion snapshot is
+ *      the owner-reviewed curation (ADR-0018: Notion is the authoring
+ *      store; consistency is kept by one-shot operator operations and
+ *      the reviewed committed snapshot — never automatically). The
+ *      read-time CMS merge deliberately keeps "the cover D1 curated"
+ *      (`src/portfolio/data/cms-merge.ts`), so a snapshot curation flip
+ *      only reaches the page when the D1 rows follow. This repair
+ *      applies the snapshot's per-slug cover decision — `is_cover`
+ *      and `display_order` on the matching `r2_key` rows, and
+ *      `is_cover = 0` on D1 covers the reviewed snapshot no longer
+ *      curates — as UPDATE-only statements, with snapshot + rollback.
+ *      It never INSERTs a missing media row (reported as
+ *      `cover-row-missing` instead) and never touches rows of a slug
+ *      the snapshot does not carry.
+ *
  * What it does NOT repair — reported under `manualFindings`, no SQL:
  *   * empty title / summary / period_start = 0 (identity the merge
  *     cannot supply — needs an owner decision, not a guess);
@@ -155,7 +170,7 @@ function isPublicPublished(project) {
  * column/row. `current`/`proposed` are report summaries, not the full
  * payload.
  */
-export function detectPortfolioViolations({ projects, links, media }) {
+export function detectPortfolioViolations({ projects, links, media, snapshot }) {
 	const repairs = [];
 	const manualFindings = [];
 
@@ -338,6 +353,136 @@ export function detectPortfolioViolations({ projects, links, media }) {
 		}
 	}
 
+	// --- Repairable: cover curation from the reviewed snapshot (Issue #1610)
+	// The snapshot is optional so the existing unit tests (which call this
+	// function without one) keep their exact behaviour.
+	if (snapshot) {
+		const curation = planCoverCurationRepairs({ projects, media, snapshot });
+		repairs.push(...curation.repairs);
+		manualFindings.push(...curation.manualFindings);
+	}
+
+	return { repairs, manualFindings };
+}
+
+/**
+ * Plan the `cover-curation` repairs: align the D1 media rows of every
+ * snapshot-carried, public+published project with the reviewed cover
+ * decision in the committed snapshot (Issue #1610).
+ *
+ * Pure — no D1 access, no env. Statement order inside one repair entry
+ * is significant: covers the snapshot no longer curates are cleared
+ * (is_cover = 0) BEFORE the new cover is set, so the partial UNIQUE
+ * index never sees two covers at once.
+ *
+ * Never invented: every written value comes from the reviewed snapshot
+ * record's own `media` entries (`isCover` / `displayOrder`). A snapshot
+ * cover whose media row does not exist in D1 is reported as
+ * `cover-row-missing` (manual) — this script never INSERTs.
+ */
+export function planCoverCurationRepairs({ projects, media, snapshot }) {
+	const repairs = [];
+	const manualFindings = [];
+	if (!snapshot) {
+		return { repairs, manualFindings };
+	}
+	const projectBySlug = new Map(
+		projects.filter((p) => isPublicPublished(p)).map((p) => [p.slug, p]),
+	);
+	const mediaByProject = new Map();
+	for (const row of media) {
+		const list = mediaByProject.get(row.project_id);
+		if (list) list.push(row);
+		else mediaByProject.set(row.project_id, [row]);
+	}
+
+	for (const record of snapshot.records ?? []) {
+		const slug = record.slug;
+		if (!slug) continue;
+		const project = projectBySlug.get(slug);
+		if (!project) continue; // snapshot-only record: served via the CMS path, no shadow to fix
+		const rows = mediaByProject.get(project.id) ?? [];
+		const snapshotMedia = Array.isArray(record.media) ? record.media : [];
+		if (snapshotMedia.length === 0) continue; // record curates no media; storage stays as-is
+
+		const expectedCover = snapshotMedia.filter((m) => m.isCover);
+		if (expectedCover.length > 1) {
+			manualFindings.push({
+				kind: 'snapshot-multi-cover',
+				table: 'portfolio_media',
+				rowId: null,
+				projectId: project.id,
+				slug,
+				detail: `snapshot flags ${expectedCover.length} covers; consumers take the first — curation must pick one`,
+			});
+		}
+		const expectedCoverKey = expectedCover[0]?.r2Key ?? null;
+		const expectedByKey = new Map(snapshotMedia.map((m) => [m.r2Key, m]));
+
+		const statements = [];
+		const changes = [];
+		// The curation speaks in r2_keys, but D1 can carry DUPLICATE rows
+		// for the same key (an ingest artefact observed in the local
+		// store: `prodm_prod_<slug>_0` and `prodm_home_<n>` rows holding
+		// one r2_key). Planning per-row would promote two rows of one
+		// key and trip `idx_portfolio_media_one_cover`. Plan per KEY
+		// instead, and make the promotion pick exactly one row.
+		//
+		// Pass 1 — demote every current cover whose key is not the
+		// curated cover key. Every demotion precedes every promotion so
+		// the partial UNIQUE index never observes two covers at once.
+		for (const row of rows) {
+			if (row.is_cover === 1 && row.r2_key !== expectedCoverKey) {
+				statements.push(`UPDATE portfolio_media SET is_cover = 0 WHERE id = ${sqlLiteral(row.id)}`);
+				changes.push({ r2_key: row.r2_key, column: 'is_cover', from: 1, to: 0 });
+			}
+		}
+		// Pass 2 — align display_order with the reviewed curation, for
+		// every row holding a curated key (duplicates included).
+		for (const row of rows) {
+			const curated = expectedByKey.get(row.r2_key);
+			if (!curated || !Number.isInteger(curated.displayOrder)) continue;
+			if (row.display_order !== curated.displayOrder) {
+				statements.push(
+					`UPDATE portfolio_media SET display_order = ${curated.displayOrder} WHERE id = ${sqlLiteral(row.id)}`,
+				);
+				changes.push({ r2_key: row.r2_key, column: 'display_order', from: row.display_order, to: curated.displayOrder });
+			}
+		}
+		// Pass 3 — promote exactly ONE row of the cover key. A row that
+		// already holds the flag wins (no-op); otherwise the lowest id —
+		// deterministic under duplicate keys.
+		if (expectedCoverKey !== null) {
+			const keyRows = rows.filter((row) => row.r2_key === expectedCoverKey);
+			if (keyRows.length === 0) {
+				manualFindings.push({
+					kind: 'cover-row-missing',
+					table: 'portfolio_media',
+					rowId: null,
+					projectId: project.id,
+					slug,
+					detail: `snapshot cover r2_key ${summariseValue(expectedCoverKey)} has no D1 row; this tool never INSERTs`,
+				});
+			} else if (!keyRows.some((row) => row.is_cover === 1)) {
+				const winner = [...keyRows].sort((a, b) => String(a.id).localeCompare(String(b.id)))[0];
+				statements.push(`UPDATE portfolio_media SET is_cover = 1 WHERE id = ${sqlLiteral(winner.id)}`);
+				changes.push({ r2_key: winner.r2_key, column: 'is_cover', from: 0, to: 1 });
+			}
+		}
+		if (statements.length > 0) {
+			repairs.push({
+				kind: 'cover-curation',
+				table: 'portfolio_media',
+				rowId: project.id,
+				slug,
+				current: { cover: rows.find((r) => r.is_cover === 1)?.r2_key ?? null },
+				proposed: { cover: expectedCoverKey, changes },
+				rationale:
+					'Issue #1610: the committed snapshot is the reviewed curation (ADR-0018); the read-time merge deliberately keeps the D1 cover, so curation reaches the page only through the D1 rows.',
+				statements,
+			});
+		}
+	}
 	return { repairs, manualFindings };
 }
 
@@ -426,7 +571,7 @@ function facetsViolation(project, kind, raw, proposedJson, rationale) {
  */
 export const SNAPSHOT_COLUMNS = Object.freeze({
 	portfolio_project: ['id', 'slug', 'role', 'facets'],
-	portfolio_media: ['id', 'project_id', 'is_cover'],
+	portfolio_media: ['id', 'project_id', 'is_cover', 'display_order'],
 });
 
 /** SELECT statement fetching the snapshot columns for the affected ids. */
@@ -534,7 +679,13 @@ function loadRows(target) {
 
 function runDetection(target) {
 	const { projects, links, media } = loadRows(target);
-	return detectPortfolioViolations({ projects, links, media });
+	const snapshot = JSON.parse(readFileSync(snapshotPath(), 'utf8'));
+	return detectPortfolioViolations({ projects, links, media, snapshot });
+}
+
+/** The committed, owner-reviewed Notion snapshot (ADR-0018 §2.1). */
+function snapshotPath() {
+	return resolve(root, 'src', 'portfolio', 'notion', 'snapshot.json');
 }
 
 function writeArtifacts(outDir, target, detection, stamp) {
@@ -664,7 +815,6 @@ async function main() {
 	const rollbackSqlPath = join(outDir, `rollback-${ts}.sql`);
 	writeFileSync(snapshotPath, `${JSON.stringify(snapshotDoc, null, '\t')}\n`, { mode: 0o600 });
 	const rollbackStatements = buildRollbackStatements(snapshotDoc);
-	writeFileSync(`${rollbackStatements.join(';\n')}\n`, { mode: 0o600 });
 	writeFileSync(rollbackSqlPath, `${rollbackStatements.join(';\n')}\n`, { mode: 0o600 });
 	process.stdout.write(
 		`[repair] snapshot written: ${snapshotPath}\n` +

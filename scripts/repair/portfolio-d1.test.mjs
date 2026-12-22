@@ -189,6 +189,123 @@ describe('detectPortfolioViolations — duplicate cover media', () => {
 	});
 });
 
+describe('detectPortfolioViolations — cover curation from the reviewed snapshot (Issue #1610)', () => {
+	const snapshot = {
+		records: [
+			{
+				slug: 'demo',
+				media: [
+					{ r2Key: 'portfolio/demo/new-cover.webp', isCover: true, displayOrder: 0 },
+					{ r2Key: 'portfolio/demo/cover.webp', isCover: false, displayOrder: 1 },
+				],
+			},
+		],
+	};
+
+	it('demotes the stale D1 cover, promotes the curated one, in index-safe order', () => {
+		const { repairs } = detectPortfolioViolations({
+			...EMPTY,
+			projects: [project()],
+			media: [
+				mediaRow({ id: 'm_old', is_cover: 1, display_order: 0 }),
+				mediaRow({ id: 'm_new', r2_key: 'portfolio/demo/new-cover.webp', is_cover: 0, display_order: 1 }),
+			],
+			snapshot,
+		});
+		assert.equal(repairs.length, 1);
+		assert.equal(repairs[0].kind, 'cover-curation');
+		// Every demotion precedes every promotion (the partial UNIQUE index
+		// never sees two covers at once); display-order updates ride with
+		// their row before the single promotion.
+		assert.deepEqual(repairs[0].statements, [
+			"UPDATE portfolio_media SET is_cover = 0 WHERE id = 'm_old'",
+			"UPDATE portfolio_media SET display_order = 1 WHERE id = 'm_old'",
+			"UPDATE portfolio_media SET display_order = 0 WHERE id = 'm_new'",
+			"UPDATE portfolio_media SET is_cover = 1 WHERE id = 'm_new'",
+		]);
+	});
+
+	it('promotes exactly ONE row when D1 carries duplicate rows of the cover key', () => {
+		const { repairs } = detectPortfolioViolations({
+			...EMPTY,
+			projects: [project()],
+			media: [
+				mediaRow({ id: 'm_dup_a', r2_key: 'portfolio/demo/new-cover.webp', is_cover: 0, display_order: 1 }),
+				mediaRow({ id: 'm_dup_b', r2_key: 'portfolio/demo/new-cover.webp', is_cover: 0, display_order: 1 }),
+				mediaRow({ id: 'm_old', is_cover: 1, display_order: 0 }),
+			],
+			snapshot,
+		});
+		assert.equal(repairs.length, 1);
+		const promos = repairs[0].statements.filter((s) => s.includes('is_cover = 1'));
+		assert.equal(promos.length, 1);
+		assert.ok(promos[0].includes("'m_dup_a'")); // lowest id wins, deterministically
+	});
+
+	it('stays silent about the promotion when a duplicate row already holds the flag', () => {
+		const { repairs } = detectPortfolioViolations({
+			...EMPTY,
+			projects: [project()],
+			media: [
+				mediaRow({ id: 'm_dup_a', r2_key: 'portfolio/demo/new-cover.webp', is_cover: 1, display_order: 0 }),
+				mediaRow({ id: 'm_dup_b', r2_key: 'portfolio/demo/new-cover.webp', is_cover: 0, display_order: 1 }),
+			],
+			snapshot,
+		});
+		assert.equal(repairs.filter((r) => r.statements.some((s) => s.includes('is_cover'))).length, 0);
+	});
+
+	it('clears a D1 cover the snapshot no longer curates at all', () => {
+		const { repairs } = detectPortfolioViolations({
+			...EMPTY,
+			projects: [project()],
+			media: [mediaRow({ id: 'm_orphan', r2_key: 'portfolio/demo/borrowed.webp', is_cover: 1 })],
+			snapshot,
+		});
+		assert.equal(repairs.length, 1);
+		assert.ok(repairs[0].statements.includes("UPDATE portfolio_media SET is_cover = 0 WHERE id = 'm_orphan'"));
+	});
+
+	it('reports a snapshot cover with no D1 row as manual (never INSERTs)', () => {
+		const { repairs, manualFindings } = detectPortfolioViolations({
+			...EMPTY,
+			projects: [project()],
+			media: [mediaRow({ id: 'm_old', is_cover: 1 })],
+			snapshot,
+		});
+		assert.equal(manualFindings.filter((f) => f.kind === 'cover-row-missing').length, 1);
+		assert.equal(repairs.length, 1); // the demotion still plans
+	});
+
+	it('is silent when D1 already matches the curation', () => {
+		const { repairs } = detectPortfolioViolations({
+			...EMPTY,
+			projects: [project()],
+			media: [
+				mediaRow({ id: 'm_new', r2_key: 'portfolio/demo/new-cover.webp', is_cover: 1, display_order: 0 }),
+				mediaRow({ id: 'm_old', is_cover: 0, display_order: 1 }),
+			],
+			snapshot,
+		});
+		assert.equal(repairs.length, 0);
+	});
+
+	it('skips snapshot slugs that have no public D1 row (CMS-only path)', () => {
+		const { repairs } = detectPortfolioViolations({
+			...EMPTY,
+			projects: [],
+			media: [],
+			snapshot,
+		});
+		assert.equal(repairs.length, 0);
+	});
+
+	it('without a snapshot argument the behaviour is unchanged (existing callers)', () => {
+		const { repairs } = detectPortfolioViolations({ ...EMPTY, projects: [project()] });
+		assert.equal(repairs.length, 0);
+	});
+});
+
 describe('detectPortfolioViolations — legal-empty states are NOT violations', () => {
 	it('empty role / empty media / empty links produce no repairs and no findings', () => {
 		const { repairs, manualFindings } = detectPortfolioViolations({
@@ -308,14 +425,14 @@ describe('sql / snapshot / rollback helpers', () => {
 				},
 				{
 					table: 'portfolio_media',
-					values: { id: 'm1', project_id: 'p1', is_cover: 1 },
+					values: { id: 'm1', project_id: 'p1', is_cover: 1, display_order: 2 },
 				},
 			],
 		};
 		const statements = buildRollbackStatements(snapshot);
 		assert.deepEqual(statements, [
 			"UPDATE portfolio_project SET slug = 'demo', role = 'Development', facets = '[\"design\"]' WHERE id = 'p1'",
-			"UPDATE portfolio_media SET project_id = 'p1', is_cover = 1 WHERE id = 'm1'",
+			"UPDATE portfolio_media SET project_id = 'p1', is_cover = 1, display_order = 2 WHERE id = 'm1'",
 		]);
 	});
 });

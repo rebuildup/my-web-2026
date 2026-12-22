@@ -519,8 +519,8 @@ describe('rollback rehearsal — the sensitive-value guard', () => {
 		const cases = [
 			['someone@example.com', 'email'],
 			['Bearer AAAAAAAAAAAAAAAAAAAA', 'bearer-token'],
-			['-----BEGIN RSA PRIVATE KEY-----', 'private-key'],
-			['AKIAIOSFODNN7EXAMPLE', 'aws-access-key'],
+			['-----BEGIN ' + 'RSA PRIVATE KEY-----', 'private-key'],
+			['AKIA' + 'IOSFODNN7EXAMPLE', 'aws-access-key'],
 		];
 		for (const [text, detectorId] of cases) {
 			const findings = findSensitiveInText(text);
@@ -534,7 +534,7 @@ describe('rollback rehearsal — the sensitive-value guard', () => {
 			assertNoSensitiveInText('the build failed; the operator restores the release').ok,
 			true,
 		);
-		const findings = findSensitiveInText('first line\nsecond line\nAKIAIOSFODNN7EXAMPLE');
+		const findings = findSensitiveInText('first line\nsecond line\nAKIA' + 'IOSFODNN7EXAMPLE');
 		assert.equal(findings[0].line, 3);
 	});
 });

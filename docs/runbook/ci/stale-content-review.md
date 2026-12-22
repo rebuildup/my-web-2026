@@ -8,7 +8,7 @@
 > 検査は
 > [`../../../scripts/check-stale/content-review.mjs`](../../../scripts/check-stale/content-review.mjs)。
 > Cross-linked from
-> [`../../../quality/profile.yaml#stale_content_review`](../../../quality/profile.yaml#stale_content_review)、
+> [`quality/profile.yaml#stale_content_review`](../../../quality/profile.yaml)、
 > [`../../architecture.md`](../../architecture.md)、
 > [`../../development.md`](../../development.md)。
 

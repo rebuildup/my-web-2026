@@ -1,0 +1,24 @@
+{
+	"exceptions": [
+		{
+			"prefix": "docs/verification/",
+			"reason": "Durable issue/release verification evidence (AGENTS.md §6 issue-closure evidence). Screenshots must preserve capture bytes; transcoding would invalidate the evidence record."
+		},
+		{
+			"prefix": "public/icons/",
+			"reason": "Platform icon standards (favicon, apple-touch-icon, maskable PWA icon) require PNG raster assets."
+		},
+		{
+			"prefix": "public/og/",
+			"reason": "Open Graph image consumers require raster PNG; SVG/WebP support is unreliable across scrapers."
+		},
+		{
+			"prefix": "public/fixtures/",
+			"reason": "CLS/layout regression fixtures require deterministic raster images for pixel-stable measurement."
+		},
+		{
+			"prefix": "public/share/",
+			"reason": "Photographic content assets for share/procon2026 pages; raster content cannot be expressed as SVG and WebP conversion is a separate content decision."
+		}
+	]
+}

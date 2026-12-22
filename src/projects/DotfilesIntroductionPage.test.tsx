@@ -5,7 +5,7 @@ import { getDotfilesIntroduction } from './snapshot.ts';
 
 /**
  * `/projects/dotfiles` page composition (Issue #1526, reworked by
- * Issue #1571 round 4).
+ * Issue #1571 rounds 3–4).
  *
  * The route (`projects.dotfiles.tsx`) owns the loader, the reactions
  * widget and the privacy pointer; this spec pins the page's DS
@@ -15,16 +15,15 @@ import { getDotfilesIntroduction } from './snapshot.ts';
  *     AND every section render `Container variant="default"` (DS-1
  *     §5.0, `data-container-variant="default"`);
  *   - the entry composition is the shared `PageHero` primitive (one
- *     `<h1>`, id `dotfiles-hero-title` kept for the landmarks unit);
- *   - pc-setup and dotfiles are presented as ONE layered structure
- *     diagram (pc-setup underlay → connector → dotfiles primary
- *     plane), not a row of boxes, and the related repository is
- *     integrated into the diagram instead of an orphaned section;
- *   - each diagram responsibility links into the upstream README body
- *     it is recorded by;
- *   - the freshness record is a `PageSection tone="sunken"` band with
- *     an unenclosed strip — no raw `<section>`, no hand-assembled box
- *     (DS-3 §4.4, C-1);
+ *     `<h1>`, id `dotfiles-hero-title` kept for the landmarks unit),
+ *     whose right column carries the page's own snapshot facts
+ *     (freshness state + pinned README revision) — no blank aside;
+ *   - the structure section is ONE connected hierarchy, ordered
+ *     主役 (dotfiles tree) → 操作 (tree annotations with README
+ *     links) → 関係 (rail continuing down to the pc-setup node) →
+ *     詳細 (README excerpt), not boxes that list relations in text;
+ *   - the freshness state, pinned commit, README excerpt disclosure
+ *     and per-section sources are protected;
  *   - provenance is layered as auxiliary information: the pinned
  *     commit + last-verified date stay visible in the collapsed
  *     summary, the full record sits inside a disclosure;
@@ -58,56 +57,69 @@ describe('DotfilesIntroductionPage composition (#1526)', () => {
 		expect(html).not.toContain('トップレベル構成');
 	});
 
-	it('renders the freshness record as a sunken PageSection strip, not a hand box', () => {
-		expect(html).toContain('data-tone="sunken"');
-		expect(html).toContain('dotfiles-freshness-status');
-		// The freshness state is carried by the StateMark + label.
+	it('fills the hero right column with the snapshot status facts (Issue #1571 re-audit)', () => {
+		// Freshness state (protected) is displayed in the hero aside.
 		expect(html).toContain('current — 最終確認から 14 日以内');
-		// No bespoke note box fill/radius outside a Panel.
-		expect(html).not.toContain('border-radius:8px');
+		expect(html).toContain('data-tone="sunken"'); // the hero band itself
+		const heroIndex = html.indexOf('dotfiles-hero-title');
+		const structureIndex = html.indexOf('dotfiles-structure-heading');
+		const hero = html.slice(heroIndex, structureIndex);
+		// Pinned README revision + verification dates live there too.
+		expect(hero).toContain('README @ 237af59');
+		expect(hero).toContain('最終確認 2026-10-20');
 	});
 
-	it('presents pc-setup and dotfiles as one layered structure diagram (Issue #1571)', () => {
+	it('does not restate the pc-setup division twice (日英重複の整理, Issue #1571)', () => {
+		const heroIndex = html.indexOf('dotfiles-hero-title');
+		const structureIndex = html.indexOf('dotfiles-structure-heading');
+		const hero = html.slice(heroIndex, structureIndex);
+		// The authored JA description no longer duplicates the README
+		// lead's division statement — the diagram carries it.
+		expect(hero).not.toContain('pc-setup が担い');
+	});
+
+	it('presents the structure as one connected hierarchy, 主役 first (Issue #1571 re-audit)', () => {
 		expect(html).toContain('id="dotfiles-structure-heading"');
-		// Source order is the machine's order: pc-setup underlay first,
-		// the connector, then the dotfiles primary plane.
+		// Source order is 主役 → 関係: the dotfiles plane first, the
+		// rail and the pc-setup node after it.
 		const structureIndex = html.indexOf('dotfiles-structure-heading');
-		const pcSetupIndex = html.indexOf('rebuildup/pc-setup', structureIndex);
 		const dotfilesLayerIndex = html.indexOf('id="dotfiles-layer"');
-		expect(pcSetupIndex).toBeGreaterThan(-1);
+		const pcSetupIndex = html.indexOf('rebuildup/pc-setup', structureIndex);
 		expect(dotfilesLayerIndex).toBeGreaterThan(structureIndex);
-		expect(pcSetupIndex).toBeLessThan(dotfilesLayerIndex);
-		// The connector names the relationship, not adjacency.
-		expect(html.slice(structureIndex, dotfilesLayerIndex)).toContain('bootstrap 完了後');
+		expect(pcSetupIndex).toBeGreaterThan(dotfilesLayerIndex);
+		// The connection names the hierarchy: what pc-setup manages and
+		// what dotfiles lays on top.
+		const relation = html.slice(dotfilesLayerIndex, pcSetupIndex);
+		expect(relation).toContain('この層の下');
+		expect(relation).toContain('pc-setup が管理');
+		expect(relation).toContain('bootstrap');
 	});
 
-	it('integrates the related repository into the diagram — no orphan section (Issue #1571)', () => {
-		expect(html).not.toContain('dotfiles-related-heading');
-		// pc-setup is the underlay layer inside the structure section.
-		const structureIndex = html.indexOf('dotfiles-structure-heading');
-		const readmeIndex = html.indexOf('dotfiles-readme-heading');
-		expect(html.slice(structureIndex, readmeIndex)).toContain('rebuildup/pc-setup');
-	});
-
-	it('links each diagram responsibility into the upstream README body (Issue #1571)', () => {
-		const structureIndex = html.indexOf('dotfiles-structure-heading');
-		const readmeIndex = html.indexOf('dotfiles-readme-heading');
-		const diagram = html.slice(structureIndex, readmeIndex);
-		expect(diagram).toContain('README「Principles」');
-		expect(diagram).toContain('README「Agent configuration」');
-		expect(diagram).toContain('README「Decisions and research」');
-		expect(diagram).toContain('README「Layout」');
-	});
-
-	it('attaches the repository root listing to the dotfiles layer as its ground truth', () => {
+	it('draws the repository top level as the dotfiles tree with annotated operations (Issue #1571)', () => {
 		const layerIndex = html.indexOf('id="dotfiles-layer"');
-		const readmeIndex = html.indexOf('dotfiles-readme-heading');
-		const layer = html.slice(layerIndex, readmeIndex);
-		expect((layer.match(/<figure/g) ?? []).length).toBe(1);
-		expect(layer).toContain('dotfiles /');
-		expect(layer).toContain('home');
-		// Only the allowlisted snapshot entries, as text.
-		expect(layer).toContain('.infisical.json');
+		const relationIndex = html.indexOf('この層の下');
+		const layer = html.slice(layerIndex, relationIndex);
+		// The full allowlisted listing is the tree.
+		for (const entry of [
+			'.infisical.json',
+			'config',
+			'agents',
+			'home',
+			'script',
+			'docs',
+			'AGENTS.md',
+		]) {
+			expect(layer).toContain(entry);
+		}
+		// The three operations the snapshot text supports are annotated
+		// with what they manage/use and their README sections.
+		expect(layer).toContain('→ $HOME へ個別にリンク');
+		expect(layer).toContain('→ 共通設定を sibling submodule として commit で固定し');
+		expect(layer).toContain('→ ランチャー (agent.ts) と Infisical ラッパー (with-secrets) の入口');
+		expect(layer).toContain('README「Principles」');
+		expect(layer).toContain('README「Agent configuration」');
+		expect(layer).toContain('README「Decisions and research」');
+		expect(layer).toContain('README「Layout」');
 	});
 
 	it('keeps the README excerpt disclosure and per-section sources', () => {

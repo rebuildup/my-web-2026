@@ -1,6 +1,4 @@
 import { css, cx } from '../../styled-system/css';
-import { ScrollRegion } from '../editorial/blocks/table.tsx';
-import { SkipLink } from '../editorial/primitives/blocks/SkipLink.tsx';
 import { PageHero } from '../editorial/primitives/blocks/scaffold/PageHero.tsx';
 import { PageSection } from '../editorial/primitives/blocks/scaffold/PageSection.tsx';
 import { SectionHeading } from '../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
@@ -118,6 +116,55 @@ const chipClassName = css({
 	color: 'text.default',
 });
 
+/**
+ * The structure tree's drawn hierarchy (Issue #1571 round 4 rework):
+ * ONE vertical rail with a tick per entry, so the repository's own
+ * top level reads as a hierarchy the eye can follow — not a prose
+ * listing and not a grid of same-type boxes.
+ */
+const treeClassName = css({
+	margin: '0',
+	marginBlockStart: '5',
+	marginInlineStart: '1',
+	paddingInlineStart: '4',
+	listStyleType: 'none',
+	borderInlineStartWidth: '1px',
+	borderInlineStartStyle: 'solid',
+	borderInlineStartColor: 'border.strong',
+});
+
+const treeItemClassName = css({
+	position: 'relative',
+	paddingBlock: '2',
+	paddingInlineStart: '0',
+	'&::before': {
+		content: '""',
+		position: 'absolute',
+		top: '1.05em',
+		insetInlineStart: '-4',
+		width: '4',
+		borderTopWidth: '1px',
+		borderTopStyle: 'solid',
+		borderTopColor: 'border.strong',
+	},
+});
+
+/**
+ * The connection from the primary dotfiles plane down to the
+ * pc-setup node: the rail continues below the panel, so the two
+ * layers are JOINED in one hierarchy (what manages what, what uses
+ * what) instead of sitting beside each other as text boxes.
+ */
+const relationRailClassName = css({
+	marginBlockStart: '4',
+	marginInlineStart: '3',
+	paddingInlineStart: '5',
+	paddingBlockEnd: '1',
+	borderInlineStartWidth: '1px',
+	borderInlineStartStyle: 'solid',
+	borderInlineStartColor: 'border.strong',
+});
+
 function formatDate(iso: string): string {
 	const parsed = Date.parse(iso);
 	if (!Number.isFinite(parsed)) return '不明';
@@ -145,7 +192,7 @@ function commitUrl(source: ProjectSourceProvenance): string {
  * state, never a silent claim that the text is current.
  */
 export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps) {
-	const { snapshot, freshness: _freshness } = view;
+	const { snapshot } = view;
 	return (
 		<>
 			<SkipLink />
@@ -153,18 +200,21 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 				{/* Issue #1526 — the entry composition is the shared
 				    `PageHero` primitive (Issue #1163) on the 800px reading
 				    measure (DS-1 §5.0, `containerVariant="default"`).
-				    Issue #1571 round 4 narrows the hero to the page's ONE
-				    purpose sentence plus the upstream README lead (出典 /
-				    本文は保護): the impact counts (意味の弱い件数) and the
-				    duplicated tagline / badge row are gone — the division
-				    of labour they restated is the structure diagram's
-				    job below. */}
+				    Issue #1571 re-audit: the hero's right column carries the
+				    page's own SNAPSHOT FACTS (freshness state + pinned
+				    README revision + dates — 保護対象), so the intro keeps
+				    one JA purpose sentence and no longer restates the
+				    pc-setup division in both JA and EN; the aside is where
+				    the old sunken freshness band's facts now live (one
+				    status surface instead of two). */}
 				<PageHero
 					containerVariant="default"
 					labelledBy="dotfiles-hero-title"
 					eyebrow="projects · dotfiles"
 					title="dotfiles"
-					description="開発マシンのユーザーレベル設定をまとめた公開リポジトリです。マシンとパッケージの導入は pc-setup が担い、dotfiles はその上に home 設定のリンク、エージェント共通設定の固定、実行時 secret 注入を重ねます。"
+					description="このリポジトリが管理するものを構造図で示し、根拠となる本文を上流 README の抜粋で続けます。"
+					asideLabel="Snapshot"
+					aside={<SnapshotStatus view={view} />}
 				>
 					{snapshot ? (
 						<blockquote
@@ -236,15 +286,12 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 					</Cluster>
 				</PageHero>
 
-				<FreshnessNotice view={view} />
-
 				{snapshot ? <StructureSection snapshot={snapshot} /> : <MissingSnapshotSection />}
 
 				{/* Issue #1298 — curated, not mirrored: the authored
 				    structure section above carries the "so what", and the
 				    upstream README excerpt is ONE collapsed disclosure.
-				    The full text stays one click away (Issue #1571 round 4:
-				    この展開と出典は保護). */}
+				    The full text stays one click away (展開と出典は保護). */}
 				{snapshot ? (
 					<PageSection containerVariant="default" labelledBy="dotfiles-readme-heading" name="prose">
 						<SectionHeading
@@ -270,33 +317,97 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 }
 
 /**
- * Issue #1571 round 4 — ONE structure diagram, not a row of boxes.
+ * The hero's right column: the snapshot's own status facts — the
+ * freshness state (StateMark + label, 保護対象), the verification
+ * dates, and the pinned README revision. Issue #1571 re-audit: this
+ * replaces BOTH the removed impact counts and the separate sunken
+ * freshness band, so the page's status lives in exactly one place.
+ */
+function SnapshotStatus({ view }: { readonly view: ProjectIntroductionView }) {
+	const { snapshot, freshness } = view;
+	return (
+		<div
+			role="note"
+			aria-label="snapshot の状態"
+			className={css({
+				display: 'flex',
+				flexDirection: 'column',
+				alignItems: 'flex-start',
+				gap: '2',
+			})}
+		>
+			<Cluster gap="2">
+				<StateMark kind={FRESHNESS_MARK[freshness]} size="sm" />
+				<p
+					className={css({
+						margin: '0',
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						fontWeight: '600',
+						color: 'text.muted',
+					})}
+				>
+					{FRESHNESS_LABEL[freshness]}
+				</p>
+			</Cluster>
+			{snapshot ? (
+				<p className={css(noteSansSm)}>
+					最終確認 {formatDate(snapshot.verifiedAt)} · snapshot applied{' '}
+					{formatDate(snapshot.appliedAt)}
+				</p>
+			) : null}
+			{snapshot ? (
+				<p className={css({ margin: '0' })}>
+					<TextLink
+						href={snapshot.source.readmeUrl}
+						target="_blank"
+						rel="noopener noreferrer"
+						className={css({ fontFamily: 'mono', fontSize: 'xs' })}
+					>
+						README @ {snapshot.source.commitSha.slice(0, 7)}
+					</TextLink>
+				</p>
+			) : null}
+			{snapshot && freshness !== 'current' ? (
+				<p className={css({ margin: '0', ...noteSansSm })}>
+					{freshness === 'unavailable'
+						? unavailableNotice(view.reason)
+						: '最終確認から時間が経過しています。表示している内容は最新ではない可能性があります。'}
+				</p>
+			) : null}
+		</div>
+	);
+}
+
+/**
+ * Issue #1571 — ONE structure diagram, ordered 主役 → 操作 → 詳細.
  *
- * The audit rejected the previous side-by-side card pair (dotfiles 7
- * tracks / pc-setup 5 tracks, a detached directory card, an orphaned
- * half-width related-repository panel). The composition is now a
- * vertical 2-layer diagram in the order the machine experiences it:
+ * The re-audit rejected (a) the blank right of the intro and (b)
+ * relation boxes that only LIST relations in text. The composition
+ * now is a single connected hierarchy:
  *
- *   1. pc-setup — the SUPPORTING underlay plane (`Panel subtle`):
- *      machine + package provisioning, no user configuration. The
- *      related repository (rebuildup/pc-setup) IS this layer, so the
- *      old orphaned 関連リポジトリ section is gone.
- *   2. a connector — the one sentence that makes the stacking a
- *      relationship (bootstrap → link), not adjacency.
- *   3. dotfiles — the PRIMARY plane (`Panel surface`, accent badge):
- *      its three responsibilities as definition rows, each linked to
- *      the upstream README section that records it, with the
- *      repository's own top level attached below as the layer's
- *      ground truth (allowlisted `layout.structure` only).
- *
- * The page never shows a path the snapshot did not publish, and the
- * pinned README is linked next to the listing.
+ *   1. 主役 — the dotfiles plane (`Panel surface`, accent badge)
+ *      holding the repository's own top level as a DRAWN TREE (one
+ *      rail, one tick per allowlisted `layout.structure` entry — the
+ *      old separate directory box is gone).
+ *   2. 操作 — three entries of the tree carry what they MANAGE and
+ *      what they USE (home/ → $HOME link, agents/ → sibling
+ *      submodule pins of Claude Code / Codex / OpenCode, script/ →
+ *      the launcher and the Infisical runtime injection), each
+ *      annotated with its upstream README section.
+ *   3. 関係 — the rail continues BELOW the panel into the pc-setup
+ *      node (subtle plane), so pc-setup ↔ dotfiles is an actual
+ *      connection (pc-setup manages the machine; dotfiles is laid on
+ *      top after bootstrap), not a prose sentence.
+ *   4. 詳細 — the README excerpt section follows (protected).
  */
 function StructureSection({
 	snapshot,
 }: {
 	readonly snapshot: NonNullable<ProjectIntroductionView['snapshot']>;
 }) {
+	const layout = snapshot.introduction.sections.find((section) => section.id === 'layout');
+	const entries = layout?.structure ?? [];
 	const readmeSections = new Map(snapshot.introduction.sections.map((s) => [s.id, s]));
 	const otherRelated = snapshot.introduction['relatedRepositories'].filter(
 		(repo) => repo.repo !== 'pc-setup',
@@ -310,32 +421,68 @@ function StructureSection({
 			<SectionHeading
 				id="dotfiles-structure-heading"
 				title="構造"
-				description="pc-setup が用意したマシンの上に dotfiles が重なる、2 層の構造です。図の各要素は、続く上流 README の抜粋に対応します。"
+				description="主役は dotfiles の層です。リポジトリの内容と操作を 1 本の構造図に示し、下層 pc-setup との接続、詳細は上流 README の抜粋へ続きます。"
 			/>
 
-			{/* Layer 1 — the supporting underlay: pc-setup. */}
-			<article className={css({ marginBlockStart: '6' })}>
-				<Panel variant="subtle" padding="6" radius="lg">
-					<Badge>pc-setup</Badge>
-					<h3 className={layerTitleClassName}>マシンとパッケージ</h3>
-					<p className={bodyTextClassName} style={{ marginBlockStart: '8px' }}>
-						OS の初期化、パッケージの導入、dotfiles を clone する前の bootstrap
-						を担います。ユーザー設定そのものは持ちません。
-					</p>
-					<p className={sourceNoteClassName} style={{ marginBlockStart: '8px' }}>
-						境界は上流 README の Principles と ADR-0002 に記録されています。
-					</p>
-					<p style={{ margin: '0', marginBlockStart: '8px' }}>
-						<TextLink
-							href="https://github.com/rebuildup/pc-setup"
-							target="_blank"
-							rel="noopener noreferrer"
-						>
-							rebuildup/pc-setup
-						</TextLink>
-					</p>
+			{/* Layer — 主役: dotfiles, with its operations on the tree. */}
+			<article id="dotfiles-layer" className={css({ marginBlockStart: '6' })}>
+				<Panel variant="surface" padding="6" radius="lg">
+					<Badge tone="accent">dotfiles</Badge>
+					<h3 className={layerTitleClassName}>ユーザー設定</h3>
+					{entries.length > 0 ? (
+						<ul className={cx(listResetClassName, treeClassName)}>
+							{entries.map((entry) => (
+								<li key={entry} className={treeItemClassName}>
+									<code className={chipClassName}>{entry}</code>
+									<TreeNote entry={entry} readmeSections={readmeSections} />
+								</li>
+							))}
+						</ul>
+					) : null}
+					<ReadmeLink section={readmeSections.get('layout')} label="Layout" />
 				</Panel>
 			</article>
+
+			{/* Layer — 関係: the rail continues down to pc-setup. */}
+			<div className={relationRailClassName}>
+				<p className={css({ margin: '0', maxWidth: '48ch' })}>
+					<span className={monoLabelClassName}>この層の下</span>
+					<span
+						className={css({
+							display: 'block',
+							marginBlockStart: '1',
+							fontFamily: 'sans',
+							fontSize: 'sm',
+							lineHeight: '1.6',
+							color: 'text.default',
+						})}
+					>
+						マシンとパッケージは pc-setup が管理します。bootstrap が済んだマシンの上に、script/link
+						と script/bootstrap がこの層を重ねます。
+					</span>
+				</p>
+				<article className={css({ marginBlockStart: '3' })}>
+					<Panel variant="subtle" padding="4" radius="lg">
+						<Badge>pc-setup</Badge>
+						<p className={bodyTextClassName} style={{ marginBlockStart: '8px' }}>
+							OS の初期化、パッケージの導入、dotfiles を clone する前の bootstrap
+							を担います。ユーザー設定そのものは持ちません。
+						</p>
+						<p className={sourceNoteClassName} style={{ marginBlockStart: '8px' }}>
+							境界は上流 README の Principles と ADR-0002 に記録されています。
+						</p>
+						<p style={{ margin: '0', marginBlockStart: '8px' }}>
+							<TextLink
+								href="https://github.com/rebuildup/pc-setup"
+								target="_blank"
+								rel="noopener noreferrer"
+							>
+								rebuildup/pc-setup
+							</TextLink>
+						</p>
+					</Panel>
+				</article>
+			</div>
 
 			{otherRelated.length > 0 ? (
 				<Stack as="ul" gap="2" className={cx(listResetClassName, css({ marginBlockStart: '4' }))}>
@@ -349,108 +496,84 @@ function StructureSection({
 					))}
 				</Stack>
 			) : null}
-
-			{/* The connector — the relationship, not adjacency. */}
-			<div
-				className={css({
-					display: 'flex',
-					alignItems: 'flex-start',
-					gap: '3',
-					marginBlockStart: '5',
-					paddingInlineStart: '3',
-					borderInlineStartWidth: '2px',
-					borderInlineStartStyle: 'solid',
-					borderInlineStartColor: 'border.strong',
-				})}
-			>
-				<p className={css({ margin: '0', maxWidth: '44ch' })}>
-					<span className={monoLabelClassName}>bootstrap 完了後</span>
-					<span
-						className={css({
-							display: 'block',
-							marginBlockStart: '1',
-							fontFamily: 'sans',
-							fontSize: 'sm',
-							lineHeight: '1.6',
-							color: 'text.default',
-						})}
-					>
-						script/link が home/ を $HOME へリンクし、script/bootstrap が agents/ の submodule
-						を初期化します。
-					</span>
-				</p>
-			</div>
-
-			{/* Layer 2 — the primary plane: dotfiles. */}
-			<article id="dotfiles-layer" className={css({ marginBlockStart: '5' })}>
-				<Panel variant="surface" padding="6" radius="lg">
-					<Badge tone="accent">dotfiles</Badge>
-					<h3 className={layerTitleClassName}>ユーザー設定</h3>
-					<Stack as="dl" gap="4" className={css({ margin: '0', marginBlockStart: '5' })}>
-						<div>
-							<dt className={monoLabelClassName}>home 設定のリンク</dt>
-							<dd className={css({ margin: '0', marginBlockStart: '1' })}>
-								<p className={bodyTextClassName}>
-									home/ を $HOME
-									へ個別にリンクします。リンクは冪等で、未管理のファイルを上書きしません。
-								</p>
-								<ReadmeLink section={readmeSections.get('principles')} label="Principles" />
-							</dd>
-						</div>
-						<div>
-							<dt className={monoLabelClassName}>エージェント共通設定の固定</dt>
-							<dd className={css({ margin: '0', marginBlockStart: '1' })}>
-								<p className={bodyTextClassName}>
-									agents/ 配下に sibling submodule として固定し、clone ごとの差を作りません。
-								</p>
-								<Cluster
-									as="ul"
-									gap="2"
-									className={cx(listResetClassName, css({ marginBlockStart: '2' }))}
-								>
-									{['Claude Code', 'Codex', 'OpenCode'].map((agent) => (
-										<li key={agent}>
-											<code className={chipClassName}>{agent}</code>
-										</li>
-									))}
-								</Cluster>
-								<Cluster gap="4" className={css({ marginBlockStart: '2' })}>
-									<ReadmeLink
-										section={readmeSections.get('agent-configuration')}
-										label="Agent configuration"
-									/>
-									<ReadmeLink
-										section={readmeSections.get('agent-launcher')}
-										label="Agent launcher — provider 切替は opt-in"
-									/>
-								</Cluster>
-							</dd>
-						</div>
-						<div>
-							<dt className={monoLabelClassName}>実行時 secret 注入</dt>
-							<dd className={css({ margin: '0', marginBlockStart: '1' })}>
-								<p className={bodyTextClassName}>
-									secret の値はリポジトリに置かず、Infisical を介してプロセス単位で注入します。
-								</p>
-								<ReadmeLink
-									section={readmeSections.get('decisions-and-research')}
-									label="Decisions and research"
-								/>
-							</dd>
-						</div>
-					</Stack>
-					<RepoRootFigure snapshot={snapshot} />
-				</Panel>
-			</article>
 		</PageSection>
 	);
 }
 
 /**
- * One responsibility's link into the upstream README body — the
- * diagram's continuity into the README text. The URL comes from the
- * allowlisted section's own `sourceUrl`, so the page never invents a
- * README anchor. A missing section id renders no link.
+ * One tree entry's operation — what that path manages/uses. Only the
+ * three paths the snapshot's own README text names are annotated
+ * (home/ mirrors $HOME; agents/ pins the sibling submodules;
+ * script/agent.ts is the launcher and script/with-secrets the
+ * Infisical wrapper); the remaining allowlisted entries render as
+ * plain rows. Each annotation links into the upstream README section
+ * that records it — the diagram's continuity into the README body.
+ * The URL comes from the allowlisted section's `sourceUrl`, so the
+ * page never invents a README anchor.
+ */
+function TreeNote({
+	entry,
+	readmeSections,
+}: {
+	readonly entry: string;
+	readonly readmeSections: Map<string, IntroductionSection>;
+}) {
+	if (entry === 'home') {
+		return (
+			<div className={css({ marginBlockStart: '2' })}>
+				<p className={bodyTextClassName}>
+					→ $HOME へ個別にリンク。冪等で、未管理のファイルを上書きしません。
+				</p>
+				<ReadmeLink section={readmeSections.get('principles')} label="Principles" />
+			</div>
+		);
+	}
+	if (entry === 'agents') {
+		return (
+			<div className={css({ marginBlockStart: '2' })}>
+				<p className={bodyTextClassName}>
+					→ 共通設定を sibling submodule として commit で固定し、clone ごとの差を作りません。
+				</p>
+				<Cluster as="ul" gap="2" className={cx(listResetClassName, css({ marginBlockStart: '2' }))}>
+					{['Claude Code', 'Codex', 'OpenCode'].map((agent) => (
+						<li key={agent}>
+							<code className={chipClassName}>{agent}</code>
+						</li>
+					))}
+				</Cluster>
+				<Cluster gap="4" className={css({ marginBlockStart: '2' })}>
+					<ReadmeLink
+						section={readmeSections.get('agent-configuration')}
+						label="Agent configuration"
+					/>
+					<ReadmeLink section={readmeSections.get('agent-launcher')} label="Agent launcher" />
+				</Cluster>
+			</div>
+		);
+	}
+	if (entry === 'script') {
+		return (
+			<div className={css({ marginBlockStart: '2' })}>
+				<p className={bodyTextClassName}>
+					→ ランチャー (agent.ts) と Infisical ラッパー (with-secrets) の入口。secret
+					の値はリポジトリに置かず、プロセス単位で注入します。
+				</p>
+				<Cluster gap="4" className={css({ marginBlockStart: '2' })}>
+					<ReadmeLink section={readmeSections.get('agent-launcher')} label="Agent launcher" />
+					<ReadmeLink
+						section={readmeSections.get('decisions-and-research')}
+						label="Decisions and research"
+					/>
+				</Cluster>
+			</div>
+		);
+	}
+	return null;
+}
+
+/**
+ * One responsibility's link into the upstream README body. A missing
+ * section id renders no link.
  */
 function ReadmeLink({
 	section,
@@ -466,57 +589,6 @@ function ReadmeLink({
 				README「{label}」
 			</TextLink>
 		</p>
-	);
-}
-
-/**
- * The repository's top level as the dotfiles layer's ground truth
- * (Issue #1298). Entries come from the allowlisted `layout` README
- * section's `structure` field, so the page can never show a path the
- * snapshot did not publish. Rendered as text, not an invented tree:
- * the snapshot does not record which entries are directories.
- * Issue #1571 round 4 attaches it INSIDE the primary panel (below the
- * responsibilities), so the factual listing reads as that layer's
- * composition instead of a detached directory card.
- */
-function RepoRootFigure({
-	snapshot,
-}: {
-	readonly snapshot: NonNullable<ProjectIntroductionView['snapshot']>;
-}) {
-	const layout = snapshot.introduction.sections.find((section) => section.id === 'layout');
-	const entries = layout?.structure ?? [];
-	if (entries.length === 0) return null;
-	return (
-		<figure
-			className={css({
-				margin: '0',
-				marginBlockStart: '6',
-				paddingBlockStart: '5',
-				borderTopWidth: '1px',
-				borderTopStyle: 'solid',
-				borderTopColor: 'border.subtle',
-			})}
-		>
-			<figcaption className={monoLabelClassName}>dotfiles /</figcaption>
-			<ScrollRegion label="dotfiles repository root listing">
-				<pre
-					className={css({
-						margin: '0',
-						marginBlockStart: '3',
-						padding: '0',
-						border: '0',
-						fontFamily: 'mono',
-						fontSize: 'sm',
-						lineHeight: '1.9',
-						color: 'text.default',
-					})}
-				>
-					{entries.join('\n')}
-				</pre>
-			</ScrollRegion>
-			<ReadmeLink section={layout} label="Layout" />
-		</figure>
 	);
 }
 
@@ -642,74 +714,6 @@ function ReadmeExcerpt({ section }: { readonly section: IntroductionSection }) {
 	);
 }
 
-function FreshnessNotice({ view }: { readonly view: ProjectIntroductionView }) {
-	const { snapshot, freshness } = view;
-	// Issue #1526 — the freshness record is a supporting band: a
-	// `PageSection tone="sunken"` (the same treatment as /keyboard's
-	// sync status) with an UNENCLOSED strip. The current / not-current
-	// distinction is carried by the StateMark and the label, not by two
-	// different fills. (Issue #1571: freshness state の表示は保護.)
-	return (
-		<PageSection containerVariant="default" tone="sunken" labelledBy="dotfiles-freshness-status">
-			<div
-				role="note"
-				aria-labelledby="dotfiles-freshness-status"
-				className={css({
-					display: 'flex',
-					flexWrap: 'wrap',
-					alignItems: 'center',
-					gap: '4',
-				})}
-			>
-				<StateMark kind={FRESHNESS_MARK[freshness]} size="sm" />
-				{/* A STATUS, not a section title. This word ("stale — 最終確認
-				    から 14 日以上経過") is the visible state of the snapshot, so
-				    it is a `<p>`: marking it `h2` put a status badge into the
-				    document outline as if the page had a section about
-				    staleness, and made the outline entry start at x=264
-				    (after the mark) instead of the page key line
-				    (Issue #1618 / #1657). The band keeps its accessible name
-				    through `aria-labelledby`, which may reference a
-				    non-heading element. */}
-				<p
-					id="dotfiles-freshness-status"
-					className={css({
-						margin: '0',
-						fontFamily: 'mono',
-						fontSize: 'xs',
-						fontWeight: '600',
-						color: 'text.muted',
-					})}
-				>
-					{FRESHNESS_LABEL[freshness]}
-				</p>
-				{snapshot ? (
-					<p className={css(noteSansSm)}>
-						最終確認 {formatDate(snapshot.verifiedAt)} · snapshot applied{' '}
-						{formatDate(snapshot.appliedAt)}
-					</p>
-				) : null}
-				{snapshot && freshness !== 'current' ? (
-					<p
-						className={css({
-							flexBasis: '100%',
-							margin: '0',
-							fontFamily: 'sans',
-							fontSize: 'sm',
-							lineHeight: '1.6',
-							color: 'text.default',
-						})}
-					>
-						{freshness === 'unavailable'
-							? unavailableNotice(view.reason)
-							: '最終確認から時間が経過しています。表示している内容は最新ではない可能性があります。'}
-					</p>
-				) : null}
-			</div>
-		</PageSection>
-	);
-}
-
 function MissingSnapshotSection() {
 	return (
 		<PageSection containerVariant="default" labelledBy="dotfiles-missing-heading">
@@ -746,16 +750,15 @@ function MissingSnapshotSection() {
 }
 
 /**
- * Issue #1571 round 4 — provenance as AUXILIARY information.
+ * Issue #1571 — provenance as AUXILIARY information.
  *
- * The audit found the provenance hash/dates carrying body-level
- * weight (a full section with a white panel and a 7-row table on SP).
  * The facts are protected — the pinned commit, the dates and the
  * availability stay rendered and linkable — but they are layered: the
  * collapsed summary line always shows the pinned README revision and
  * the last-verified date in one muted line, and the full record sits
  * inside the disclosure. No panel box: the section is a muted
- * footnote band on the ground tone.
+ * footnote band on the ground tone. (The freshness STATE itself now
+ * lives in the hero's snapshot aside; this section is the record.)
  */
 function ProvenanceSection({ view }: { readonly view: ProjectIntroductionView }) {
 	const { snapshot } = view;

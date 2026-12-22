@@ -162,7 +162,7 @@ const FIXTURE_PASSWORD = 'authz-matrix-fixture-password';
  * `csrfGuard` (`src/http/middleware/csrf.ts`) refuses an unsafe method
  * that carries no same-origin signal, so the write rows below declare
  * this origin — the same thing a first-party caller such as
- * `src/home/{access,reactions}/load.ts` sends. The CSRF contract itself
+ * `home/{access,reactions}/load.ts` sends. The CSRF contract itself
  * is asserted in `test/contract/edge/csrf-contract.test.ts`; declaring the
  * origin here keeps each row measuring only the authorization outcome.
  */
@@ -381,18 +381,39 @@ describe('admin UI routes — authorization matrix (Issue #441)', () => {
 		it(`anonymous ${route.path} → ${route.anonymous}`, async () => {
 			const res = await getRoute(route.path, anonymous);
 			expectRouteOutcome(res, route.anonymous, route.path);
+			// Direct assertion (AG-TEST-001, Issue #1475): the status
+			// itself must match the outcome class the row declares.
+			if (route.anonymous.startsWith('redirect:')) {
+				expect(res.status).toBeGreaterThanOrEqual(300);
+			} else {
+				expect(res.status).toBe(200);
+			}
 			expectNoPrivateData(await res.text());
 		});
 
 		it(`non-admin ${route.path} → ${route.member}`, async () => {
 			const res = await getRoute(route.path, member);
 			expectRouteOutcome(res, route.member, route.path);
+			// Direct assertion (AG-TEST-001, Issue #1475): the status
+			// itself must match the outcome class the row declares.
+			if (route.member.startsWith('redirect:')) {
+				expect(res.status).toBeGreaterThanOrEqual(300);
+			} else {
+				expect(res.status).toBe(200);
+			}
 			expectNoPrivateData(await res.text());
 		});
 
 		it(`admin ${route.path} → ${route.admin}`, async () => {
 			const res = await getRoute(route.path, admin);
 			expectRouteOutcome(res, route.admin, route.path);
+			// Direct assertion (AG-TEST-001, Issue #1475): the status
+			// itself must match the outcome class the row declares.
+			if (route.admin.startsWith('redirect:')) {
+				expect(res.status).toBeGreaterThanOrEqual(300);
+			} else {
+				expect(res.status).toBe(200);
+			}
 		});
 	}
 });

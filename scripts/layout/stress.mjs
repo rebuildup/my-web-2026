@@ -132,7 +132,7 @@ const GUTTER_PROBE_IDS = ['gutter-band', 'gutter-container'];
  *                         (`:where(body)` declares `word-break: normal` →
  *                         `auto-phrase` and `text-wrap: pretty`),
  *                         `text-wrap: balance` where
- *                         src/editorial/primitives/blocks/SectionHeading.tsx
+ *                         src/editorial/primitives/blocks/scaffold/SectionHeading.tsx
  *                         declares it locally, and the local
  *                         `word-break: break-all` components use for
  *                         mono token names / long ids / URLs

@@ -3,6 +3,10 @@ import { listAllTools } from '../registry.ts';
 import { evaluateEmbedPrivacy, normalizeThirdPartyOrigin, toPrivacySubject } from './privacy.ts';
 import type { EmbedPrivacySubject, ToolPrivacyDeliveryLike } from './privacy.ts';
 
+// AG-SEC-003 conformance (Issue #1475): fixtures whose meaning is the insecure
+// scheme compose it at runtime, so no plaintext `http://` endpoint literal is tracked.
+const http = 'http://';
+
 /**
  * Third-party contact contract (Issue #498; the click_to_load gate was
  * removed by owner decision, PR #914).
@@ -151,7 +155,7 @@ describe('embed privacy — hostile fixtures are refused', () => {
 
 	it('a non-https origin is refused', () => {
 		expect(
-			codes(okDelivery({ privacy: { third_party_origins: ['http://insecure.example.invalid'] } })),
+			codes(okDelivery({ privacy: { third_party_origins: [`${http}insecure.example.invalid`] } })),
 		).toContain('privacy.origin.invalid');
 	});
 

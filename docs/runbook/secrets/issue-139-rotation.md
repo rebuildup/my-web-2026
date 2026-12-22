@@ -3,7 +3,7 @@
 > Canonical production operator runbook for the fresh
 > `BETTER_AUTH_SECRET` rotation. Cross-referenced from
 > [`AGENTS.md §4`](../../../AGENTS.md) and
-> [`docs/adr/ADR-0015-infisical-env-management.md`](../../adr/ADR-0015-infisical-env-management.md).
+> [`docs/adr/ADR-0015.md`](../../adr/ADR-0015.md).
 >
 > ## Security context
 >
@@ -276,7 +276,7 @@ value is the exposed one and is unsafe; rolling back re-uses it.
 
 - [`AGENTS.md §4`](../../../AGENTS.md) — canonical architecture
   boundary.
-- [`docs/adr/ADR-0015-infisical-env-management.md`](../../adr/ADR-0015-infisical-env-management.md)
+- [`docs/adr/ADR-0015.md`](../../adr/ADR-0015.md)
   §1 (Infisical SoT) / §6 (consumer API key) / §9 (audit-only
   legacy semantics).
 - [`docs/runbook/ci/cloudflare-workers-builds.md`](../ci/cloudflare-workers-builds.md)

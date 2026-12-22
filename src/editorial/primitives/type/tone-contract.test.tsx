@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { PageSection } from '../blocks/PageSection.tsx';
+import { PageSection } from '../blocks/scaffold/PageSection.tsx';
 import { Panel, type PanelVariant } from '../feedback/Panel.tsx';
 import { type SectionTone, panelVariantAllowedOnTone, toneRebinds } from './tone-styles.ts';
 

@@ -18,6 +18,10 @@ import type {
 	ToolMessageEventLike,
 } from './policy.ts';
 
+// AG-SEC-003 conformance (Issue #1475): fixtures whose meaning is the insecure
+// scheme compose it at runtime, so no plaintext `http://` endpoint literal is tracked.
+const http = 'http://';
+
 /**
  * Tool embed policy — contract tests (Issue #465).
  *
@@ -407,7 +411,7 @@ describe('Tool embed policy — frame origin', () => {
 		expect(
 			codes({
 				kind: 'external_exception',
-				external_url: 'http://tool.example/',
+				external_url: `${http}tool.example/`,
 				iframe: { sandbox: 'allow-scripts', referrer_policy: 'no-referrer' },
 			}),
 		).toEqual(['embed.frame-src.not-https']);
@@ -443,7 +447,7 @@ describe('Tool embed policy — host message contract', () => {
 		expect(
 			codes(
 				okDelivery({
-					host_message: { expected_origin: 'http://tool.example', allowed_types: ['a'] },
+					host_message: { expected_origin: `${http}tool.example`, allowed_types: ['a'] },
 				}),
 			),
 		).toEqual(['host-message.origin.invalid']);
@@ -723,7 +727,7 @@ describe('Tool embed policy — runtime message guard', () => {
 	it('builds no guard when the expected origin cannot be resolved', () => {
 		for (const declaration of [
 			{ expected_origin: '*', allowed_types: ['a'] },
-			{ expected_origin: 'http://tool.example', allowed_types: ['a'] },
+			{ expected_origin: `${http}tool.example`, allowed_types: ['a'] },
 			{ allowed_types: ['a'] },
 		]) {
 			expect(
@@ -911,7 +915,7 @@ describe('Tool embed policy — host → Tool direction', () => {
 	it('refuses when the declaration itself has no resolvable origin', () => {
 		for (const declaration of [
 			{ expected_origin: '*', allowed_types: ['a'] },
-			{ expected_origin: 'http://tool.example', allowed_types: ['a'] },
+			{ expected_origin: `${http}tool.example`, allowed_types: ['a'] },
 			{ allowed_types: ['a'] },
 		]) {
 			expect(

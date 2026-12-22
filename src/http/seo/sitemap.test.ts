@@ -9,6 +9,7 @@ import {
 	SITEMAP_LOCALE,
 	SITEMAP_ORIGIN,
 	SITEMAP_SEGMENT_PATTERN,
+	SITEMAP_XMLNS,
 	absoluteUrl,
 	buildSitemapUrls,
 	escapeXml,
@@ -32,7 +33,7 @@ describe('sitemap — document shape', () => {
 	it('declares the sitemaps.org and xhtml namespaces', () => {
 		const xml = renderSitemapXml([]);
 		expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);
-		expect(xml).toContain('xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"');
+		expect(xml).toContain(`xmlns="${SITEMAP_XMLNS}"`);
 		expect(xml).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
 		expect(xml.endsWith('</urlset>\n')).toBe(true);
 	});

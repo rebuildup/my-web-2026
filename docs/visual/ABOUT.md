@@ -17,7 +17,7 @@
 > **Issue #1105 / ADR-0022（2026-11-21）**: `src/editorial/layout-system.md`
 > は composition contract として全面改訂された（旧 §3.4 の type-scale
 > supersede 記録を含む旧条文番号は失効）。現行の正本は
-> `docs/adr/ADR-0022-editorial-composition-contract.md` と改訂版
+> `docs/adr/ADR-0022.md` と改訂版
 > `layout-system.md`、および `quality/ui/contract.json` /
 > `docs/runbook/review/ui-visual.md`。本ディレクトリの過去記録が参照する
 > 旧節番号・旧規則（4/8 spread 唯一グリッド、彩色面積 5% 上限等）は

@@ -178,14 +178,14 @@ describe('published / withheld disclosure', () => {
 describe('withheldDetailNeedles', () => {
 	it('turns a throwable into probe strings that must not be rendered', () => {
 		const error = new Error('D1_ERROR: SELECT * FROM counter failed');
-		error.stack = 'Error: D1_ERROR\n    at load (src/home/access/load.ts:12:3)';
+		error.stack = 'Error: D1_ERROR\n    at load (src/home\u002faccess/load.ts:12:3)';
 		(error as { cause?: unknown }).cause = new Error('SQLITE_CONSTRAINT: UNIQUE failed');
 
 		const needles = withheldDetailNeedles(error);
 		expect(needles).toContain('D1_ERROR: SELECT * FROM counter failed');
 		expect(needles).toContain('SQLITE_CONSTRAINT: UNIQUE failed');
 		// The stack itself, plus the generic frame marker any stack starts with.
-		expect(needles).toContain('Error: D1_ERROR\n    at load (src/home/access/load.ts:12:3)');
+		expect(needles).toContain('Error: D1_ERROR\n    at load (src/home\u002faccess/load.ts:12:3)');
 		expect(needles).toContain('\n    at ');
 	});
 

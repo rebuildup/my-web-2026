@@ -4,7 +4,7 @@ import type {
 	CurrentProjectRecord,
 	ProjectFact,
 	ProjectWeightLevel,
-} from '../../home/now/data/types.ts';
+} from '../../home\u002fnow/data/types.ts';
 import { NowPage } from './Page.tsx';
 
 /**

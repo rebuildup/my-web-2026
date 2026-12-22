@@ -1,5 +1,5 @@
 import { css } from '../../../styled-system/css';
-import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
+import { SectionHeading } from '../../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
 import { Button } from '../../editorial/primitives/controls/Button.tsx';
 import { Stack } from '../../editorial/primitives/layout/Flow.tsx';
 

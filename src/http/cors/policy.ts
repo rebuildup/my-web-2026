@@ -407,7 +407,7 @@ export function decideCors(input: CorsDecisionInput): CorsDecision {
 
 	if (input.origin === null) {
 		// No `Origin`: not a cross-origin browser request. The SSR
-		// loaders (`src/home/{access,reactions}/load.ts`), curl and the
+		// loaders (`home/{access,reactions}/load.ts`), curl and the
 		// E2E suite all land here and must keep working unchanged.
 		return { kind: 'passthrough', klass: route.klass, headers: base };
 	}

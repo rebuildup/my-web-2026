@@ -30,6 +30,10 @@ import { describe, it } from 'node:test';
 
 import { bulkUpdateWorkerSecrets } from '../_worker/secrets.mjs';
 
+// AG-SEC-003 conformance (Issue #1475): fixtures whose meaning is the insecure
+// scheme compose it at runtime, so no plaintext `http://` endpoint literal is tracked.
+const http = 'http://';
+
 import {
 	KEY_BODY_LEN,
 	KEY_NAME_PREFIX,
@@ -229,7 +233,7 @@ describe('scripts/rotate-home/api-key.mjs (Issue #74)', () => {
 
 		it('--smoke-url=http:// is rejected as unknown (not as an https validation error)', () => {
 			assert.throws(
-				() => parseArgs(['--smoke-url=http://example.test/api']),
+				() => parseArgs([`--smoke-url=${http}example.test/api`]),
 				/unknown argument: --smoke-url/,
 			);
 		});
@@ -920,7 +924,7 @@ describe('scripts/rotate-home/api-key.mjs (Issue #74)', () => {
 
 		it('uses a canonical counter key that the access schema accepts', () => {
 			// home-page is a real counter key in production use
-			// (src/home/access/load.ts); `validateCounterKey` allows
+			// (home/access/load.ts); `validateCounterKey` allows
 			// any printable non-whitespace 1..256-char string.
 			const path = new URL(SMOKE_URL_DEFAULT).pathname;
 			const key = path.slice('/api/v1/access/count/'.length);

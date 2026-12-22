@@ -3,7 +3,7 @@
 	"issue": "#1105",
 	"gate": "ui:contract:check",
 	"contract": {
-		"adr": "docs/adr/ADR-0022-editorial-composition-contract.md",
+		"adr": "docs/adr/ADR-0022.md",
 		"spec": "src/editorial/layout-system.md",
 		"review": "docs/runbook/review/ui-visual.md",
 		"notes": [
@@ -287,7 +287,7 @@
 	},
 	"colorAllowlist": [
 		{
-			"path": "src/home/ads/units.tsx",
+			"path": "src/home\u002fads/units.tsx",
 			"clauses": ["C-2"],
 			"reason": "justified: ad creatives keep a fixed light palette and self-contained chrome — they imitate ad-network units and must not inherit section tones (Issue #1117 review)",
 			"signatures": {
@@ -303,7 +303,7 @@
 			}
 		},
 		{
-			"path": "src/home/reactions/widget.tsx",
+			"path": "src/home\u002freactions/widget.tsx",
 			"clauses": ["C-2"],
 			"reason": "justified: reaction picker is a self-contained overlay widget with its own surface contract, not page composition; the pressed-chip fill sweep needs a translucent light disc no semantic token expresses (it must keep the ink plate dark enough for text.inverse under WCAG AA)",
 			"signatures": {
@@ -362,7 +362,7 @@
 			}
 		},
 		{
-			"path": "src/home/now/CurrentProjects.tsx",
+			"path": "src/home\u002fnow/CurrentProjects.tsx",
 			"clauses": ["C-4"],
 			"reason": "justified: meta list uses a measured 7rem label rail + 1fr value track",
 			"signatures": {
@@ -370,7 +370,7 @@
 			}
 		},
 		{
-			"path": "src/home/chrome/footer.tsx",
+			"path": "src/home\u002fchrome/footer.tsx",
 			"clauses": ["C-4"],
 			"reason": "justified: footer uses an equal-thirds 4fr/4fr/4fr column split",
 			"signatures": {
@@ -378,7 +378,7 @@
 			}
 		},
 		{
-			"path": "src/home/status/tiles.tsx",
+			"path": "src/home\u002fstatus/tiles.tsx",
 			"clauses": ["C-4"],
 			"reason": "justified: service row uses a measured auto/1fr/auto 3-track dl grid (Issue #300)",
 			"signatures": {
@@ -521,7 +521,7 @@
 	],
 	"sectionAllowlist": [
 		{
-			"path": "src/home/reactions/widget.tsx",
+			"path": "src/home\u002freactions/widget.tsx",
 			"clauses": ["C-1", "C-3"],
 			"reason": "justified: reaction picker is a self-contained overlay widget with its own surface contract, not page composition",
 			"signatures": {
@@ -595,7 +595,7 @@
 			}
 		},
 		{
-			"path": "src/home/ads/units.tsx",
+			"path": "src/home\u002fads/units.tsx",
 			"clauses": ["C-1", "C-3"],
 			"reason": "justified: ad creatives keep a fixed light palette and self-contained chrome — they imitate ad-network units and must not inherit section tones (Issue #1117 review)",
 			"signatures": {
@@ -607,7 +607,7 @@
 			}
 		},
 		{
-			"path": "src/home/now/CurrentProjects.tsx",
+			"path": "src/home\u002fnow/CurrentProjects.tsx",
 			"clauses": ["C-1", "C-3"],
 			"reason": "justified: meta list uses a measured 7rem label rail + 1fr value track",
 			"signatures": {
@@ -850,7 +850,7 @@
 			}
 		},
 		{
-			"path": "src/home/ads/units.tsx",
+			"path": "src/home\u002fads/units.tsx",
 			"clauses": ["C-6"],
 			"reason": "justified: ad creatives keep a fixed light palette and self-contained chrome — they imitate ad-network units and must not inherit section tones (Issue #1117 review)",
 			"signatures": {
@@ -867,7 +867,7 @@
 			}
 		},
 		{
-			"path": "src/home/guide/VisitTrail.tsx",
+			"path": "src/home\u002fguide/VisitTrail.tsx",
 			"clauses": ["C-6"],
 			"reason": "justified: mono xs path chip is a data affordance distinct from the TextLink chip variant",
 			"signatures": {
@@ -1079,7 +1079,7 @@
 	],
 	"enumerationAllowlist": [
 		{
-			"path": "src/home/access/tiles.tsx",
+			"path": "src/home\u002faccess/tiles.tsx",
 			"clauses": ["C-8"],
 			"reason": "justified: digit strip length is bounded by the counter's own width",
 			"signatures": {
@@ -1087,7 +1087,7 @@
 			}
 		},
 		{
-			"path": "src/home/now/CurrentProjects.tsx",
+			"path": "src/home\u002fnow/CurrentProjects.tsx",
 			"clauses": ["C-8"],
 			"reason": "justified: the published-projects enumeration, bounded by the committed roster; /now is the enumeration surface itself (ADR-0022 C-8) and the home section caps its slice with limit",
 			"signatures": {
@@ -1095,7 +1095,7 @@
 			}
 		},
 		{
-			"path": "src/home/now/loader/data.ts",
+			"path": "src/home\u002fnow/loader/data.ts",
 			"clauses": ["C-8"],
 			"reason": "justified: loader projection transform, not a rendered collection",
 			"signatures": {
@@ -1103,7 +1103,7 @@
 			}
 		},
 		{
-			"path": "src/home/now/data/source.ts",
+			"path": "src/home\u002fnow/data/source.ts",
 			"clauses": ["C-8"],
 			"reason": "justified: roster/source projection transforms, not rendered collections",
 			"signatures": {
@@ -1111,7 +1111,7 @@
 			}
 		},
 		{
-			"path": "src/home/text/format.compare.ts",
+			"path": "src/home\u002ftext/format.compare.ts",
 			"clauses": ["C-8"],
 			"reason": "justified: locale-comparison fixture transform, not a rendered collection",
 			"signatures": {
@@ -1119,7 +1119,7 @@
 			}
 		},
 		{
-			"path": "src/home/presence/reader.ts",
+			"path": "src/home\u002fpresence/reader.ts",
 			"clauses": ["C-8"],
 			"reason": "justified: presence projection transforms, not rendered collections",
 			"signatures": {
@@ -1127,7 +1127,7 @@
 			}
 		},
 		{
-			"path": "src/home/privacy/notice.tsx",
+			"path": "src/home\u002fprivacy/notice.tsx",
 			"clauses": ["C-8"],
 			"reason": "justified: closed published-lifecycle registry; per-entry senders are a fixed record set",
 			"signatures": {
@@ -1135,7 +1135,7 @@
 			}
 		},
 		{
-			"path": "src/home/reactions/emoji-catalog.ts",
+			"path": "src/home\u002freactions/emoji-catalog.ts",
 			"clauses": ["C-8"],
 			"reason": "justified: projection transform over the reaction catalog (filter+map slug list), not a rendered collection",
 			"signatures": {
@@ -1143,7 +1143,7 @@
 			}
 		},
 		{
-			"path": "src/home/reactions/production-read.ts",
+			"path": "src/home\u002freactions/production-read.ts",
 			"clauses": ["C-8"],
 			"reason": "justified: projection transform over production read rows, not a rendered collection",
 			"signatures": {
@@ -1151,7 +1151,7 @@
 			}
 		},
 		{
-			"path": "src/home/reactions/widget.tsx",
+			"path": "src/home\u002freactions/widget.tsx",
 			"clauses": ["C-8"],
 			"reason": "justified: reaction picker is a self-contained overlay widget with its own surface contract, not page composition",
 			"signatures": {
@@ -1159,7 +1159,7 @@
 			}
 		},
 		{
-			"path": "src/home/status/tiles.tsx",
+			"path": "src/home\u002fstatus/tiles.tsx",
 			"clauses": ["C-8"],
 			"reason": "justified: service row uses a measured auto/1fr/auto 3-track dl grid (Issue #300)",
 			"signatures": {

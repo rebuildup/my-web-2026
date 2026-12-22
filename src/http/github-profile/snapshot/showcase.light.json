@@ -1,7 +1,7 @@
 {
 	"schema": "github-profile-showcase.v3",
 	"issue": "rebuildup/rebuildup#8",
-	"adr": "docs/adr/ADR-0026-github-profile-redesign.md",
+	"adr": "docs/adr/ADR-0026.md",
 	"output": "public/github-profile/showcase-light.webp",
 	"canvas": {
 		"width": 800,

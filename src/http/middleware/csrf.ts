@@ -56,7 +56,7 @@ import { createMiddleware } from 'hono/factory';
  *     not apply to them. Exempting them anyway would have made this
  *     guard untestable for the very requests that matter, so instead
  *     the in-repo first-party callers declare their own origin: the
- *     Home self-call (`src/home/{access,reactions}/load.ts`) sends
+ *     Home self-call (`home/{access,reactions}/load.ts`) sends
  *     `Origin: <the origin it is calling>`. An operator driving the
  *     API from a script must send the same header; that is a
  *     documented cost, not an accident.

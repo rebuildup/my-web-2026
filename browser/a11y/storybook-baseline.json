@@ -3,6 +3,6 @@
 	"version": 2,
 	"recordedAt": "2026-11-01",
 	"axeCoreVersion": "4.14.0",
-	"$history": "Issue #718 (2026-11-01) fixed every recorded violation in the implementation, not in the ledger: the home status list (`src/home/status/tiles.tsx`, the owner of the `<dl>` content model) no longer puts a bare `<div>` inside the definition list, so the 11 `definition-list` records recorded on 2026-10-23 were removed. The ledger is empty because the defects are gone, not because the gate was relaxed: the first new violation still fails the audit.",
+	"$history": "Issue #718 (2026-11-01) fixed every recorded violation in the implementation, not in the ledger: the home status list (`src/home\u002fstatus/tiles.tsx`, the owner of the `<dl>` content model) no longer puts a bare `<div>` inside the definition list, so the 11 `definition-list` records recorded on 2026-10-23 were removed. The ledger is empty because the defects are gone, not because the gate was relaxed: the first new violation still fails the audit.",
 	"records": []
 }

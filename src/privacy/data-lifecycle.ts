@@ -6,7 +6,7 @@
  * --------------------------
  * The shipped public wording used to claim two things the code does not
  * support: that the visitor cookie is 「匿名」 ("anonymous", in
- * `src/home/chrome/footer.tsx` and the home reactions section description) and
+ * `home/chrome/footer.tsx` and the home reactions section description) and
  * that nothing identifies a visitor. It also stayed silent on the two
  * facts a reader can actually check in this repository — that the
  * cookie value is written into a D1 row, and that page views are sent
@@ -247,7 +247,7 @@ export const PUBLIC_COMPACT_DATA_NOTICE = {
 	/**
 	 * The label of the link into the home footer notice. It restates
 	 * the `<summary>` wording of `PrivacyNotice`
-	 * (`src/home/privacy/notice.tsx`) — kept as data here so the
+	 * (`home/privacy/notice.tsx`) — kept as data here so the
 	 * pointer and its target cannot drift into naming two different
 	 * notices.
 	 */
@@ -302,8 +302,8 @@ export const DATA_LIFECYCLE_ENTRIES = [
 			en: 'The identifier value appears in no public page, no public API response and no analytics payload.',
 		},
 		evidence: [
-			'src/home/reactions/cookie.ts (生成規則・属性・Max-Age)',
-			'src/home/reactions/load.ts (発行タイミング・actor_id としての転送)',
+			'home/reactions/cookie.ts (生成規則・属性・Max-Age)',
+			'home/reactions/load.ts (発行タイミング・actor_id としての転送)',
 			'migrations/0003_reactions.sql (reactions.actor_id 列)',
 		],
 		publication: {
@@ -353,7 +353,7 @@ export const DATA_LIFECYCLE_ENTRIES = [
 		evidence: [
 			'migrations/0003_reactions.sql (列・UNIQUE 制約)',
 			'src/http/reactions/api.ts (put / delete / aggregate)',
-			'src/home/reactions/load.ts (訪問者識別子の付与)',
+			'home/reactions/load.ts (訪問者識別子の付与)',
 		],
 		publication: {
 			status: 'approved',
@@ -402,7 +402,7 @@ export const DATA_LIFECYCLE_ENTRIES = [
 		evidence: [
 			'migrations/0002_access_counter.sql / 0005_access_counter_principal.sql (列・主キー)',
 			'src/http/access/counter.ts (失効削除・失効時刻の設定)',
-			'src/home/access/load.ts (リクエストごとの UUID・自オリジン呼び出し)',
+			'home/access/load.ts (リクエストごとの UUID・自オリジン呼び出し)',
 			'wrangler.jsonc (Cron 宣言なし)',
 		],
 		publication: {
@@ -734,9 +734,9 @@ export const DATA_LIFECYCLE_ENTRIES = [
 			en: 'The value is a comparison aid meaningful only to the visitor and appears in no public page or public API response.',
 		},
 		evidence: [
-			'src/home/now/useChangedProjects.ts (キー名・保存する項目・try/catch の失敗時挙動)',
-			'src/home/now/CurrentProjects.tsx (保存の読み書きに失敗しても表示を変えない)',
-			'src/home/now/useChangedProjects.test.ts (署名に導出値を含めない規則)',
+			'home/now/useChangedProjects.ts (キー名・保存する項目・try/catch の失敗時挙動)',
+			'home/now/CurrentProjects.tsx (保存の読み書きに失敗しても表示を変えない)',
+			'home/now/useChangedProjects.test.ts (署名に導出値を含めない規則)',
 		],
 		publication: {
 			status: 'approved',
@@ -783,10 +783,10 @@ export const DATA_LIFECYCLE_ENTRIES = [
 			en: 'The list is meaningful only inside the visitor’s own browser and appears in no SSR output or public API response.',
 		},
 		evidence: [
-			'src/home/guide/trail.ts (キー名・保存する項目・除外パス・失敗時挙動)',
-			'src/home/guide/VisitTrailRecorder.tsx (記録は公開ルートのみ・pathname のみ)',
-			'src/home/guide/VisitTrail.tsx (SSR/初回/ストレージ不可では何も描画しない)',
-			'src/home/guide/trail.test.ts (正規化・上限・重複・除外の規則)',
+			'home/guide/trail.ts (キー名・保存する項目・除外パス・失敗時挙動)',
+			'home/guide/VisitTrailRecorder.tsx (記録は公開ルートのみ・pathname のみ)',
+			'home/guide/VisitTrail.tsx (SSR/初回/ストレージ不可では何も描画しない)',
+			'home/guide/trail.test.ts (正規化・上限・重複・除外の規則)',
 		],
 		publication: {
 			status: 'approved',
@@ -836,7 +836,7 @@ export const DATA_LIFECYCLE_ENTRIES = [
 			'migrations/0011_discord_presence.sql (単一行テーブル)',
 			'src/http/presence/schema.ts (受理するフィールドの allowlist)',
 			'src/http/presence/store.ts (upsert のみ・追記しない)',
-			'src/home/presence/reader.ts (公開側の再検証と鮮度チェック)',
+			'home/presence/reader.ts (公開側の再検証と鮮度チェック)',
 			'scripts/sync/discord-presence.mjs (本人のみ追跡・他者プレゼンスを読まない)',
 		],
 		publication: {
@@ -887,7 +887,7 @@ export const DATA_LIFECYCLE_ENTRIES = [
 			'migrations/0012_github_activity.sql (単一行テーブル)',
 			'src/http/activity/schema.ts (受理するフィールドの allowlist・private 仮名契約)',
 			'src/http/activity/store.ts (upsert のみ・追記しない)',
-			'src/home/feed/live/stream.ts (公開側の再検証と鮮度による選択)',
+			'home/feed/live/stream.ts (公開側の再検証と鮮度による選択)',
 			'scripts/sync/github-activity.mjs (仮名化はシリアライズ前・ソルト未設定は fail-closed)',
 		],
 		publication: {

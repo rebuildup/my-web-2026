@@ -48,7 +48,7 @@
 			"match": "src/editorial/measurement/GoogleAnalytics.tsx"
 		},
 		{
-			"file": "src/home/now/providers.ts",
+			"file": "src/home\u002fnow/providers.ts",
 			"rule": "repo-path",
 			"match": "scripts/tasks/git-facts.mjs"
 		},
@@ -166,66 +166,6 @@
 			"file": "src/privacy/data-lifecycle.ts",
 			"rule": "repo-path",
 			"match": "src/editorial/measurement/GoogleAnalytics.tsx"
-		},
-		{
-			"file": "src/privacy/data-lifecycle.ts",
-			"rule": "repo-path",
-			"match": "src/home/access/load.ts"
-		},
-		{
-			"file": "src/privacy/data-lifecycle.ts",
-			"rule": "repo-path",
-			"match": "src/home/feed/live/stream.ts"
-		},
-		{
-			"file": "src/privacy/data-lifecycle.ts",
-			"rule": "repo-path",
-			"match": "src/home/guide/trail.test.ts"
-		},
-		{
-			"file": "src/privacy/data-lifecycle.ts",
-			"rule": "repo-path",
-			"match": "src/home/guide/trail.ts"
-		},
-		{
-			"file": "src/privacy/data-lifecycle.ts",
-			"rule": "repo-path",
-			"match": "src/home/guide/VisitTrail.tsx"
-		},
-		{
-			"file": "src/privacy/data-lifecycle.ts",
-			"rule": "repo-path",
-			"match": "src/home/guide/VisitTrailRecorder.tsx"
-		},
-		{
-			"file": "src/privacy/data-lifecycle.ts",
-			"rule": "repo-path",
-			"match": "src/home/now/CurrentProjects.tsx"
-		},
-		{
-			"file": "src/privacy/data-lifecycle.ts",
-			"rule": "repo-path",
-			"match": "src/home/now/useChangedProjects.test.ts"
-		},
-		{
-			"file": "src/privacy/data-lifecycle.ts",
-			"rule": "repo-path",
-			"match": "src/home/now/useChangedProjects.ts"
-		},
-		{
-			"file": "src/privacy/data-lifecycle.ts",
-			"rule": "repo-path",
-			"match": "src/home/presence/reader.ts"
-		},
-		{
-			"file": "src/privacy/data-lifecycle.ts",
-			"rule": "repo-path",
-			"match": "src/home/reactions/cookie.ts"
-		},
-		{
-			"file": "src/privacy/data-lifecycle.ts",
-			"rule": "repo-path",
-			"match": "src/home/reactions/load.ts"
 		},
 		{
 			"file": "src/privacy/data-lifecycle.ts",

@@ -494,5 +494,3 @@ export const themes: Record<string, Theme> = {
 		border_color: '2c2c2e',
 	},
 };
-
-export default themes;

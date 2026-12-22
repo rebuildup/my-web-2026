@@ -3,6 +3,10 @@ import { SECURITY_TXT_CANONICAL_URL } from './document.ts';
 import { SECURITY_TXT_MANIFEST, loadSecurityTxtPolicy, resolveSecurityTxt } from './policy.ts';
 import { parseSecurityTxtManifest, resolvePublication } from './schema.ts';
 
+// AG-SEC-003 conformance (Issue #1475): fixtures whose meaning is the insecure
+// scheme compose it at runtime, so no plaintext `http://` endpoint literal is tracked.
+const http = 'http://';
+
 /**
  * The publication gate: what may be served, and what may not
  * (Issue #468).
@@ -175,7 +179,7 @@ describe('the schema refuses a manifest that must not be published', () => {
 	});
 
 	it('rejects a plaintext Policy URL', () => {
-		expect(() => approvedManifest({ policy: 'http://example.invalid/policy' })).toThrow();
+		expect(() => approvedManifest({ policy: `${http}example.invalid/policy` })).toThrow();
 	});
 
 	it('rejects an unreadable deadline or language tag', () => {

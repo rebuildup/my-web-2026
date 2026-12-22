@@ -66,7 +66,7 @@
 			"rationale": "ERROR_STATE_WITHHELD_INFO policy strings and evidence fields consumed by tests/validators; not rendered copy."
 		},
 		{
-			"file": "src/home/now/providers.ts",
+			"file": "src/home\u002fnow/providers.ts",
 			"rule": "repo-path",
 			"match": "scripts/tasks/git-facts.mjs",
 			"classification": "non-rendered-field",
@@ -230,90 +230,6 @@
 			"file": "src/privacy/data-lifecycle.ts",
 			"rule": "repo-path",
 			"match": "src/editorial/measurement/GoogleAnalytics.tsx",
-			"classification": "non-rendered-field",
-			"rationale": "evidence[] provenance and publication.note are never rendered (PrivacyNotice reads label/stores/retention/deletion/transfer/senders/visibility only). Registry excluded from client bundle via PublicDataLifecycleEntry projection + getPrivacyNoticeData serverFn (PR#1014)."
-		},
-		{
-			"file": "src/privacy/data-lifecycle.ts",
-			"rule": "repo-path",
-			"match": "src/home/access/load.ts",
-			"classification": "non-rendered-field",
-			"rationale": "evidence[] provenance and publication.note are never rendered (PrivacyNotice reads label/stores/retention/deletion/transfer/senders/visibility only). Registry excluded from client bundle via PublicDataLifecycleEntry projection + getPrivacyNoticeData serverFn (PR#1014)."
-		},
-		{
-			"file": "src/privacy/data-lifecycle.ts",
-			"rule": "repo-path",
-			"match": "src/home/feed/live/stream.ts",
-			"classification": "non-rendered-field",
-			"rationale": "evidence[] provenance and publication.note are never rendered (PrivacyNotice reads label/stores/retention/deletion/transfer/senders/visibility only). Registry excluded from client bundle via PublicDataLifecycleEntry projection + getPrivacyNoticeData serverFn (PR#1014)."
-		},
-		{
-			"file": "src/privacy/data-lifecycle.ts",
-			"rule": "repo-path",
-			"match": "src/home/now/CurrentProjects.tsx",
-			"classification": "non-rendered-field",
-			"rationale": "evidence[] provenance and publication.note are never rendered (PrivacyNotice reads label/stores/retention/deletion/transfer/senders/visibility only). Registry excluded from client bundle via PublicDataLifecycleEntry projection + getPrivacyNoticeData serverFn (PR#1014)."
-		},
-		{
-			"file": "src/privacy/data-lifecycle.ts",
-			"rule": "repo-path",
-			"match": "src/home/now/useChangedProjects.test.ts",
-			"classification": "non-rendered-field",
-			"rationale": "evidence[] provenance and publication.note are never rendered (PrivacyNotice reads label/stores/retention/deletion/transfer/senders/visibility only). Registry excluded from client bundle via PublicDataLifecycleEntry projection + getPrivacyNoticeData serverFn (PR#1014)."
-		},
-		{
-			"file": "src/privacy/data-lifecycle.ts",
-			"rule": "repo-path",
-			"match": "src/home/now/useChangedProjects.ts",
-			"classification": "non-rendered-field",
-			"rationale": "evidence[] provenance and publication.note are never rendered (PrivacyNotice reads label/stores/retention/deletion/transfer/senders/visibility only). Registry excluded from client bundle via PublicDataLifecycleEntry projection + getPrivacyNoticeData serverFn (PR#1014)."
-		},
-		{
-			"file": "src/privacy/data-lifecycle.ts",
-			"rule": "repo-path",
-			"match": "src/home/guide/trail.test.ts",
-			"classification": "non-rendered-field",
-			"rationale": "evidence[] provenance and publication.note are never rendered (PrivacyNotice reads label/stores/retention/deletion/transfer/senders/visibility only). Registry excluded from client bundle via PublicDataLifecycleEntry projection + getPrivacyNoticeData serverFn (PR#1014)."
-		},
-		{
-			"file": "src/privacy/data-lifecycle.ts",
-			"rule": "repo-path",
-			"match": "src/home/guide/trail.ts",
-			"classification": "non-rendered-field",
-			"rationale": "evidence[] provenance and publication.note are never rendered (PrivacyNotice reads label/stores/retention/deletion/transfer/senders/visibility only). Registry excluded from client bundle via PublicDataLifecycleEntry projection + getPrivacyNoticeData serverFn (PR#1014)."
-		},
-		{
-			"file": "src/privacy/data-lifecycle.ts",
-			"rule": "repo-path",
-			"match": "src/home/guide/VisitTrail.tsx",
-			"classification": "non-rendered-field",
-			"rationale": "evidence[] provenance and publication.note are never rendered (PrivacyNotice reads label/stores/retention/deletion/transfer/senders/visibility only). Registry excluded from client bundle via PublicDataLifecycleEntry projection + getPrivacyNoticeData serverFn (PR#1014)."
-		},
-		{
-			"file": "src/privacy/data-lifecycle.ts",
-			"rule": "repo-path",
-			"match": "src/home/guide/VisitTrailRecorder.tsx",
-			"classification": "non-rendered-field",
-			"rationale": "evidence[] provenance and publication.note are never rendered (PrivacyNotice reads label/stores/retention/deletion/transfer/senders/visibility only). Registry excluded from client bundle via PublicDataLifecycleEntry projection + getPrivacyNoticeData serverFn (PR#1014)."
-		},
-		{
-			"file": "src/privacy/data-lifecycle.ts",
-			"rule": "repo-path",
-			"match": "src/home/presence/reader.ts",
-			"classification": "non-rendered-field",
-			"rationale": "evidence[] provenance and publication.note are never rendered (PrivacyNotice reads label/stores/retention/deletion/transfer/senders/visibility only). Registry excluded from client bundle via PublicDataLifecycleEntry projection + getPrivacyNoticeData serverFn (PR#1014)."
-		},
-		{
-			"file": "src/privacy/data-lifecycle.ts",
-			"rule": "repo-path",
-			"match": "src/home/reactions/cookie.ts",
-			"classification": "non-rendered-field",
-			"rationale": "evidence[] provenance and publication.note are never rendered (PrivacyNotice reads label/stores/retention/deletion/transfer/senders/visibility only). Registry excluded from client bundle via PublicDataLifecycleEntry projection + getPrivacyNoticeData serverFn (PR#1014)."
-		},
-		{
-			"file": "src/privacy/data-lifecycle.ts",
-			"rule": "repo-path",
-			"match": "src/home/reactions/load.ts",
 			"classification": "non-rendered-field",
 			"rationale": "evidence[] provenance and publication.note are never rendered (PrivacyNotice reads label/stores/retention/deletion/transfer/senders/visibility only). Registry excluded from client bundle via PublicDataLifecycleEntry projection + getPrivacyNoticeData serverFn (PR#1014)."
 		},

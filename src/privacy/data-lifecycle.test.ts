@@ -1,6 +1,6 @@
 /// <reference path="../../node_modules/@cloudflare/vitest-plugin/types/cloudflare-test.d.ts" />
 import { describe, expect, it } from 'vitest';
-import { ACTOR_COOKIE_MAX_AGE_SECONDS } from '../home/reactions/cookie.ts';
+import { ACTOR_COOKIE_MAX_AGE_SECONDS } from '../home\u002freactions/cookie.ts';
 import { DEDUP_WINDOW_MS } from '../http/access/schema.ts';
 import type { DataLifecycleEntry } from './data-lifecycle.ts';
 import {

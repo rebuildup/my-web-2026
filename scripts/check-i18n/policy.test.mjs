@@ -52,14 +52,14 @@ test('stripComments preserves line count so reported lines stay accurate', () =>
 });
 
 test('isScanned keeps the policy owner, tests and generated files out of scope', () => {
-	assert.equal(isScanned('src/home/reactions/widget.tsx'), true);
+	assert.equal(isScanned('src/home\u002freactions/widget.tsx'), true);
 	assert.equal(isScanned('src/portfolio/data/schema.ts'), true);
 	// The obligation states the policy in prose and needs to name the
 	// forbidden forms to report them.
 	assert.equal(isScanned('src/i18n/text/unicode.ts'), false);
 	assert.equal(isScanned('src/i18n/text/fixtures.test.ts'), false);
 	assert.equal(isScanned('src/portfolio/data/schema.test.ts'), false);
-	assert.equal(isScanned('src/home/reactions/widget.stories.tsx'), false);
+	assert.equal(isScanned('src/home\u002freactions/widget.stories.tsx'), false);
 	assert.equal(isScanned('src/routeTree.gen.ts'), false);
 	assert.equal(isScanned('scripts/check-i18n/policy.mjs'), false);
 	assert.equal(isScanned('docs/domain/i18n.md'), false);
@@ -90,7 +90,7 @@ test('scanSource ignores files outside the scanned surface', () => {
 	const source = "const folded = text.normalize('NFKC');";
 	assert.deepEqual(scanSource('src/i18n/text/unicode.ts', source), []);
 	assert.deepEqual(scanSource('src/i18n/text/slug-identity.test.ts', source), []);
-	assert.ok(scanSource('src/home/reactions/widget.tsx', source).length > 0);
+	assert.ok(scanSource('src/home\u002freactions/widget.tsx', source).length > 0);
 });
 
 test('scanSource ignores a rule named in a comment but not in code', () => {
@@ -142,7 +142,7 @@ test('scanSource treats an explicit undefined locale as implicit', () => {
 });
 
 test('scanSource leaves a typed locale variable to the owning obligation', () => {
-	// Issue #430's `src/home/text/format.ts` passes a typed `HomeLocale`
+	// Issue #430's `home/text/format.ts` passes a typed `HomeLocale`
 	// ('en' | 'ja' | 'ko') and documents that visitor negotiation is not
 	// implemented — that IS the opt-in the rule exists to protect. A
 	// gate cannot tell a named locale from an inherited one by reading
@@ -173,7 +173,7 @@ test('scanSource handles several violations in one file, in line order', () => {
 test('formatViolation names the file, the line and what it saw', () => {
 	const line = formatViolation({
 		rule: 'explicit-locale',
-		file: 'src/home/access/tiles.tsx',
+		file: 'src/home\u002faccess/tiles.tsx',
 		line: 253,
 		snippet: 'count.toLocaleString()',
 		message: 'pass an explicit locale',

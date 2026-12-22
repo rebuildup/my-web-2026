@@ -28,7 +28,7 @@ import { withPublicErrorBoundary } from './public-errors.ts';
  *   here — this module owns the public contract only).
  *
  * Cross-references:
- *   * `src/home/reactions/load.ts` — the pattern this file mirrors.
+ *   * `home/reactions/load.ts` — the pattern this file mirrors.
  *   * ADR-0011 consumer pattern — D1 is read by the loader,
  *     never by routes directly.
  *   * `src/portfolio/public-errors.ts` — the redaction boundary

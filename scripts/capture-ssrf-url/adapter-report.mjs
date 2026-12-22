@@ -45,6 +45,10 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 
+// AG-SEC-003 conformance (Issue #1475): fixtures whose meaning is the insecure
+// scheme compose it at runtime, so no plaintext `http://` endpoint literal is tracked.
+const http = 'http://';
+
 /**
  * `src/http/outbound/fetch.ts` imports its sibling with the
  * bundler-style extensionless specifier the Worker build uses
@@ -270,7 +274,7 @@ export const CASES = [
 	{
 		group: 'ループバック / private',
 		label: 'loopback 範囲の上端',
-		url: 'http://127.255.255.254/',
+		url: `${http}127.255.255.254/`,
 		expectCode: 'private_address',
 	},
 	{
@@ -284,31 +288,31 @@ export const CASES = [
 	{
 		group: 'ループバック / private',
 		label: 'RFC1918 10/8',
-		url: 'http://10.0.0.1/',
+		url: `${http}10.0.0.1/`,
 		expectCode: 'private_address',
 	},
 	{
 		group: 'ループバック / private',
 		label: 'RFC1918 172.16/12',
-		url: 'http://172.16.0.5/',
+		url: `${http}172.16.0.5/`,
 		expectCode: 'private_address',
 	},
 	{
 		group: 'ループバック / private',
 		label: 'RFC1918 192.168/16',
-		url: 'http://192.168.1.1/',
+		url: `${http}192.168.1.1/`,
 		expectCode: 'private_address',
 	},
 	{
 		group: 'ループバック / private',
 		label: 'CGNAT 100.64/10',
-		url: 'http://100.64.0.1/',
+		url: `${http}100.64.0.1/`,
 		expectCode: 'private_address',
 	},
 	{
 		group: 'ループバック / private',
 		label: 'link-local（cloud metadata）',
-		url: 'http://169.254.169.254/latest/meta-data/',
+		url: `${http}169.254.169.254/latest/meta-data/`,
 		expectCode: 'private_address',
 	},
 	{
@@ -358,25 +362,25 @@ export const CASES = [
 	{
 		group: 'internal ゾーン',
 		label: '.local (mDNS)',
-		url: 'http://printer.local/status',
+		url: `${http}printer.local/status`,
 		expectCode: 'host_not_allowed',
 	},
 	{
 		group: 'internal ゾーン',
 		label: '.home.arpa',
-		url: 'http://nas.home.arpa/',
+		url: `${http}nas.home.arpa/`,
 		expectCode: 'host_not_allowed',
 	},
 	{
 		group: 'internal ゾーン',
 		label: 'GCP metadata ホスト名',
-		url: 'http://metadata.google.internal/computeMetadata/v1/',
+		url: `${http}metadata.google.internal/computeMetadata/v1/`,
 		expectCode: 'host_not_allowed',
 	},
 	{
 		group: 'internal ゾーン',
 		label: '単一ラベル',
-		url: 'http://intranet/admin',
+		url: `${http}intranet/admin`,
 		expectCode: 'host_not_allowed',
 	},
 

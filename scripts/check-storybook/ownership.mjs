@@ -38,7 +38,7 @@
  * by the bindings a story imports is unsound. A seam is reported as an
  * annotation, never hidden, and a seam that reaches a foreign boundary
  * outside its handler bodies fails like any other story.
- * `src/home/reactions/widget.stories.tsx` documents that the on-screen
+ * `home/reactions/widget.stories.tsx` documents that the on-screen
  * mutations are inert in this preview.
  *
  * How the source is read
@@ -569,7 +569,7 @@ function isHandlerConfinedEdge(edge, handlerRanges) {
  * in the preview graph whichever export the story asked that module
  * for. Narrowing it by the bindings a story actually imports is
  * unsound, and unsound in the direction this gate exists to prevent:
- * `src/home/reactions/load.ts` binds `env` at module level while a
+ * `home/reactions/load.ts` binds `env` at module level while a
  * story imports only the export types, and the preview still has to
  * load the Workers virtual module.
  *
@@ -973,7 +973,7 @@ function main(argv) {
 		})),
 		notApplicableSubjects,
 		knownLimitations: [
-			"server-function seam: the walk stops inside a createServerFn(…).handler(…) body, because only the start compiler plugin removes it from the client build. Every module-level edge of the seam is walked — a module-level `import { env } from 'cloudflare:workers'` runs when the module loads, so a story that imports only the export types still has to load the virtual module and still fails. Server-only bindings must be resolved with `await import(…)` inside the handler body (see src/home/reactions/load.ts).",
+			"server-function seam: the walk stops inside a createServerFn(…).handler(…) body, because only the start compiler plugin removes it from the client build. Every module-level edge of the seam is walked — a module-level `import { env } from 'cloudflare:workers'` runs when the module loads, so a story that imports only the export types still has to load the virtual module and still fails. Server-only bindings must be resolved with `await import(…)` inside the handler body (see src/home\u002freactions/load.ts).",
 			'only the `~/` alias (the one `vite.config.ts` / `.storybook/main.ts` declare) is resolved. Any other alias-shaped specifier (`@/…`) reads as an external package and is a terminal leaf, so a boundary reached through a newly added alias would pass silently; add the alias here when one is added to the bundler config.',
 			'the walk reads ES import syntax, not JSX text: a story that renders an import example as literal JSX children (`<code>import … from …</code>`) instead of a string still needs a comment, not raw text.',
 			`${WORKER_VIRTUAL_MODULES.size} Workers virtual module (${[...WORKER_VIRTUAL_MODULES].join(', ')}) cannot resolve in a browser preview at all — this check treats any direct or transitive edge to it as a violation.`,
@@ -992,7 +992,7 @@ function main(argv) {
 
 	if (fail.length > 0) {
 		process.stderr.write(
-			`\n[storybook:ownership:check] ${fail.length} story/stories reach a foreign boundary.\nExtract the renderable part into the owning obligation and pass loader data as a prop (see src/home/status/tiles.stories.tsx); \`import type\` is allowed.\n`,
+			`\n[storybook:ownership:check] ${fail.length} story/stories reach a foreign boundary.\nExtract the renderable part into the owning obligation and pass loader data as a prop (see src/home\u002fstatus/tiles.stories.tsx); \`import type\` is allowed.\n`,
 		);
 		return 1;
 	}

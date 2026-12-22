@@ -5,7 +5,7 @@ import type { ReactionAggregate } from '../../http/reactions/schema.ts';
  *
  * Why this exists (Issue #377)
  * ----------------------------
- * Same reason as `src/home/access/production-read.ts`: in the
+ * Same reason as `home/access/production-read.ts`: in the
  * production-readonly development mode the API path cannot answer,
  * because the development API key is not a row in the production
  * database and the API scopes every answer to the calling principal.

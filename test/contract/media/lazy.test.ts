@@ -110,10 +110,10 @@ const UNGATED_TOOL = listAllTools().find(
 
 /**
  * Width of the counter digit strip (`DIGIT_SLOTS` in
- * `src/home/access/tiles.tsx`). Mirrored rather than imported because
+ * `home/access/tiles.tsx`). Mirrored rather than imported because
  * the import would make this contract depend on a private constant of
  * the component it is asserting on; the component's own unit test
- * (`src/home/access/tiles.test.tsx`) pins the same number from the
+ * (`home/access/tiles.test.tsx`) pins the same number from the
  * other side.
  */
 const DIGIT_SLOTS = 7;

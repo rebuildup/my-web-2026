@@ -116,7 +116,7 @@ function probeOrder(identity: 'anonymous' | 'member' | 'admin') {
  * Origin of the server under test, as `csrfGuard`
  * (`src/http/middleware/csrf.ts`) computes it: the origin it resolved
  * the request to. Every boundary WRITE below must declare it, exactly
- * as a first-party caller such as `src/home/{access,reactions}/load.ts`
+ * as a first-party caller such as `home/{access,reactions}/load.ts`
  * does; without it the guard refuses before authentication, and these
  * rows would measure the CSRF contract instead of the API-key scope.
  * The guard's own positive / negative cases live in

@@ -8,7 +8,7 @@
 > これは Issue #769 の棚卸し成果物であり、個別 Tool の実装判断ではない。
 > 個別の実装は §5 に記した各 Tool の Issue が持つ。
 >
-> 先行文書: ADR-0020（Accepted、`docs/adr/ADR-0020-tool-first-party-same-origin-delivery.md`）。
+> 先行文書: ADR-0020（Accepted、`docs/adr/ADR-0020.md`）。
 
 ## 0. 決定の出所
 

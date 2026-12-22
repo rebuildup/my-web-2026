@@ -175,8 +175,8 @@ the vitest worker bundle does not apply, so `createStartHandler` skips
 its server-function branch and the router answers 404. Probing it
 there would test the harness rather than the contract.
 
-See also: [`ADR-0002`](adr/ADR-0002-architecture-boundary.md) (the
-two-layer split), [`ADR-0010`](adr/ADR-0010-abuse-protection-rate-limit.md)
+See also: [`ADR-0002`](adr/ADR-0002.md) (the
+two-layer split), [`ADR-0010`](adr/ADR-0010.md)
 (the write-path rate limit that still applies after the guard).
 
 ## Session cookie attributes (Issue #438)

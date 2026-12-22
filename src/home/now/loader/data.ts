@@ -13,12 +13,12 @@ import type { CurrentProjectRecord, ProjectFact } from '../data/types.ts';
  * route in the application would download a roster it never renders, and
  * the git snapshot with it.
  *
- * `createServerFn` is the same boundary `src/home/{status,access,reactions}/
+ * `createServerFn` is the same boundary `home/{status,access,reactions}/
  * load.ts` uses, and it is what confines the composition to the server.
  * The loader module is therefore imported **inside** the handler: a
  * top-level import is evaluated when this module loads, which keeps it in
  * the graph of every client that imports this file (the same reason
- * `src/home/reactions/load.ts` resolves its bindings inside `.handler()`).
+ * `home/reactions/load.ts` resolves its bindings inside `.handler()`).
  *
  * `today` is the caller's, never a clock read here: the route passes the
  * same `observedAt` day it gives the status tiles, so the two cannot

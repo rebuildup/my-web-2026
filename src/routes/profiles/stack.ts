@@ -638,12 +638,7 @@ export const STACK_SECTIONS: readonly StackSection[] = [
 				version: { kind: 'none' },
 				evidence: [
 					evidence('infisical-secrets.md', 'docs', 'runbook', 'infisical-secrets.md'),
-					evidence(
-						'ADR-0015-infisical-env-management.md',
-						'docs',
-						'adr',
-						'ADR-0015-infisical-env-management.md',
-					),
+					evidence('ADR-0015.md', 'docs', 'adr', 'ADR-0015.md'),
 					evidence('with-secrets.mjs', 'scripts', 'deploy', 'with-secrets.mjs'),
 				],
 			},

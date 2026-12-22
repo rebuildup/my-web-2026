@@ -1,8 +1,8 @@
 import { css } from '../../../styled-system/css';
 import { EditorialIndex } from '../../editorial/primitives/blocks/EditorialIndex.tsx';
-import { PageHero } from '../../editorial/primitives/blocks/PageHero.tsx';
-import { PageSection } from '../../editorial/primitives/blocks/PageSection.tsx';
-import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
+import { PageHero } from '../../editorial/primitives/blocks/scaffold/PageHero.tsx';
+import { PageSection } from '../../editorial/primitives/blocks/scaffold/PageSection.tsx';
+import { SectionHeading } from '../../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
 import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
 import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
 import { Container } from '../../editorial/primitives/layout/Container.tsx';

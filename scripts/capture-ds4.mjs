@@ -4,7 +4,7 @@
  *
  * Builds a harness page that mounts the SHIPPED shared chrome —
  * `PublicNav`, `PageHero` and the shared `Footer`
- * (`src/home/chrome/footer.tsx`) — inside a minimal TanStack router
+ * (`home/chrome/footer.tsx`) — inside a minimal TanStack router
  * (PublicNav reads `useLocation`), then captures and measures that
  * page in Playwright Chromium across the DS-4 matrix:
  *
@@ -81,9 +81,9 @@ import {
 import '${up}src/styles.css';
 import { css } from '${up}styled-system/css';
 import { PublicNav } from '${up}src/editorial/menu/PublicNav.tsx';
-import { PageHero } from '${up}src/editorial/primitives/blocks/PageHero.tsx';
+import { PageHero } from '${up}src/editorial/primitives/blocks/scaffold/PageHero.tsx';
 import { TextLink } from '${up}src/editorial/primitives/feedback/TextLink.tsx';
-import { Footer } from '${up}src/home/chrome/footer.tsx';
+import { Footer } from '${up}src/home\u002fchrome/footer.tsx';
 
 const bodyText = css({ fontFamily: 'sans', fontSize: 'md', color: 'text.default' });
 

@@ -526,7 +526,7 @@ test('every exclusion carries a reason', () => {
 test('the exclusion list is used, not dead code', () => {
 	assert.equal(exclusionFor('src/home/a.test.tsx')?.id, 'test-files');
 	assert.equal(exclusionFor('src/home/a.stories.tsx')?.id, 'story-files');
-	assert.equal(exclusionFor('src/home/fixtures/a.tsx')?.id, 'fixture-directories');
+	assert.equal(exclusionFor('src/home\u002ffixtures/a.tsx')?.id, 'fixture-directories');
 	assert.equal(exclusionFor('src/routes/design-system/index.tsx')?.id, 'design-system-route');
 	assert.equal(exclusionFor('src/home/a.tsx'), null);
 });

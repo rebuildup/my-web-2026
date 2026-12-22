@@ -78,7 +78,7 @@
 		"protectedMutations": []
 	},
 	"isolation": {
-		"workdir": "/Users/rebui/.local/state/agent/agy-review/98ddc7f0-8337-4b8b-8ce3-2a534e4b6eeb",
+		"workdir": "~/.local/state/agent/agy-review/98ddc7f0-8337-4b8b-8ce3-2a534e4b6eeb",
 		"osSandbox": "seatbelt",
 		"permissionDeny": [
 			"write_file(*)",

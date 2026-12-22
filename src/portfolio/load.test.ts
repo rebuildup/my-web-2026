@@ -15,7 +15,7 @@ import { createD1PortfolioLoader, intersectsAny } from './load.ts';
  *
  * These tests exercise `createD1PortfolioLoader` against a real
  * workerd D1 binding. The schema is applied per-test (mirroring
- * the pattern in `src/home/reactions/load.test.ts`) because
+ * the pattern in `home/reactions/load.test.ts`) because
  * `vitest.config.ts` setupFiles already covers the Better Auth
  * schema; we add the portfolio migration on top.
  *

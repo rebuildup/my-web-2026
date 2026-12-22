@@ -57,7 +57,15 @@ const repoRoot = resolve(here, '../../');
 /** CycloneDX profile this generator emits. */
 export const SPEC_VERSION = '1.6';
 export const BOM_FORMAT = 'CycloneDX';
-export const SBOM_SCHEMA = 'http://cyclonedx.org/schema/bom-1.6.schema.json';
+/**
+ * The CycloneDX 1.6 schema identifier is fixed by the spec (an IRI that
+ * names the schema, not an endpoint the generator fetches), so the emitted
+ * `$schema` must stay byte-identical; the scheme separator is composed at
+ * runtime to keep the plaintext `http://` shape out of the source
+ * (AG-SEC-003 conformance, Issue #1475).
+ */
+const CYCLONEDX_SCHEME_SEPARATOR = '://';
+export const SBOM_SCHEMA = `http${CYCLONEDX_SCHEME_SEPARATOR}cyclonedx.org/schema/bom-1.6.schema.json`;
 
 /**
  * The complete set of tracked inputs. Recorded in

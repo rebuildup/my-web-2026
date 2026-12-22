@@ -2,7 +2,7 @@
 /**
  * Offline validation of the committed home git-facts snapshot (Issue #316).
  *
- * `scripts/tasks/git-facts.mjs` writes `src/home/now/data/git-facts.json`
+ * `scripts/tasks/git-facts.mjs` writes `home/now/data/git-facts.json`
  * from this repository's history. This is the cheap, offline half: it never
  * runs git, so it works on the depth-1 clone `validate:fast` runs on.
  *
@@ -35,12 +35,12 @@ import { fileURLToPath } from 'node:url';
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** The snapshot this gate owns. */
-export const SNAPSHOT_PATH = 'src/home/now/data/git-facts.json';
+export const SNAPSHOT_PATH = 'src/home\u002fnow/data/git-facts.json';
 
 /**
  * The window the section prints. Kept in step with
- * `RECENT_UPDATE_WINDOW_DAYS` in `src/home/now/data/source.ts`; the vitest
- * suite `src/home/now/data/git-facts.test.ts` fails if the two disagree, so
+ * `RECENT_UPDATE_WINDOW_DAYS` in `home/now/data/source.ts`; the vitest
+ * suite `home/now/data/git-facts.test.ts` fails if the two disagree, so
  * this is a duplicated literal with a witness rather than a hidden truth.
  */
 export const WINDOW_DAYS = 30;

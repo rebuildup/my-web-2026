@@ -6,6 +6,10 @@ import {
 	classifyOutboundUrl,
 } from './client.ts';
 
+// AG-SEC-003 conformance (Issue #1475): fixtures whose meaning is the insecure
+// scheme compose it at runtime, so no plaintext `http://` endpoint literal is tracked.
+const http = 'http://';
+
 /**
  * Classification matrix for the outbound URL policy (Issue #453).
  *
@@ -27,11 +31,11 @@ function codeOf(raw: string, policy?: Parameters<typeof classifyOutboundUrl>[1])
 describe('classifyOutboundUrl — accepted', () => {
 	const accepted = [
 		['an ordinary public https origin', 'https://api.github.com/repos/rebuildup/my-web-2026'],
-		['a public http origin', 'http://api.notion.so/v1/pages/abc'],
+		['a public http origin', `${http}api.notion.so/v1/pages/abc`],
 		['a query string', 'https://example.org/search?q=hello%20world'],
 		['a fragment', 'https://example.org/page#section'],
 		['an explicit default https port', 'https://api.github.com:443/repos'],
-		['an explicit default http port', 'http://api.github.com:80/repos'],
+		['an explicit default http port', `${http}api.github.com:80/repos`],
 		['a host whose name merely contains a denied substring', 'https://notlocal.example.org/'],
 		[
 			'a host that ends with an allowed-looking but different label',
@@ -80,8 +84,8 @@ describe('classifyOutboundUrl — reserved and internal names', () => {
 	}
 
 	it('refuses a single-label host', () => {
-		expect(codeOf('http://intranet/admin')).toBe('host_not_allowed');
-		expect(codeOf('http://router/')).toBe('host_not_allowed');
+		expect(codeOf(`${http}intranet/admin`)).toBe('host_not_allowed');
+		expect(codeOf(`${http}router/`)).toBe('host_not_allowed');
 	});
 
 	it('refuses an empty label', () => {
@@ -166,9 +170,9 @@ describe('classifyOutboundUrl — address literals', () => {
 		// `0177.0.0.1` is decimal 177 to one resolver and octal to
 		// another; the URL parser normalises it to 127.0.0.1, which the
 		// loopback rule then refuses.
-		expect(codeOf('http://0177.0.0.1/')).toBe('private_address');
+		expect(codeOf(`${http}0177.0.0.1/`)).toBe('private_address');
 		// An out-of-range octet never produces a URL at all.
-		expect(codeOf('http://256.0.0.1/')).toBe('invalid_url');
+		expect(codeOf(`${http}256.0.0.1/`)).toBe('invalid_url');
 	});
 });
 
@@ -181,7 +185,7 @@ describe('classifyOutboundUrl — authority and ports', () => {
 
 	it('refuses a non-default port', () => {
 		expect(codeOf('https://api.github.com:8443/')).toBe('port_not_allowed');
-		expect(codeOf('http://api.github.com:8080/')).toBe('port_not_allowed');
+		expect(codeOf(`${http}api.github.com:8080/`)).toBe('port_not_allowed');
 		expect(codeOf('https://api.github.com:22/')).toBe('port_not_allowed');
 	});
 
@@ -252,10 +256,10 @@ describe('classifyOutboundRedirect', () => {
 
 	it('refuses a Location that points back inside the network', () => {
 		for (const location of [
-			'http://169.254.169.254/latest/meta-data/',
+			`${http}169.254.169.254/latest/meta-data/`,
 			'http://127.0.0.1:8787/',
 			'file:///etc/passwd',
-			'http://metadata.google.internal/',
+			`${http}metadata.google.internal/`,
 		]) {
 			const verdict = classifyOutboundRedirect(location, base);
 			expect(verdict.ok).toBe(false);

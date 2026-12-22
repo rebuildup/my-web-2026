@@ -9,7 +9,7 @@ real Worker entrypoint. No production traffic is generated, and no
 credential, cookie, or personal field is logged, asserted on, or
 committed. See
 [`docs/security.md`](../security.md#login-enumeration-and-credential-brute-force)
-for the pointer and [`../adr/ADR-0009-better-auth-foundation.md`](../adr/ADR-0009-better-auth-foundation.md)
+for the pointer and [`../adr/ADR-0009.md`](../adr/ADR-0009.md)
 for the decision this implements.
 
 ## What the audit found

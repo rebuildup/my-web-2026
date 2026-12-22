@@ -221,7 +221,7 @@ function isMaxAgePart(part) {
 
 /**
  * The exact RFC 6265 §4.1 spelling of the Set-Cookie lifetime attribute.
- * `src/home/reactions/cookie.ts` builds its header from this one part, so a
+ * `home/reactions/cookie.ts` builds its header from this one part, so a
  * literal that is nothing but this attribute is a cookie, not a policy.
  */
 function isSetCookieMaxAge(part) {

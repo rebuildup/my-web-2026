@@ -6,8 +6,8 @@
 ドキュメントはその境界と、拒否応答が秘密鍵や内部情報を漏らさないことを固定する。
 
  companion: [`docs/security.md`](../../security.md)（security policy 全体） /
- [`docs/adr/ADR-0009-better-auth-foundation.md`](../../adr/ADR-0009-better-auth-foundation.md)§5・§6 /
- [`docs/adr/ADR-0010-abuse-protection-rate-limit.md`](../../adr/ADR-0010-abuse-protection-rate-limit.md) /
+ [`docs/adr/ADR-0009.md`](../../adr/ADR-0009.md)§5・§6 /
+ [`docs/adr/ADR-0010.md`](../../adr/ADR-0010.md) /
  [`docs/runbook/secrets/api-key-rotation.md`](../../runbook/secrets/api-key-rotation.md)
 
 ## 1. 権限スコープは resource / action の2段

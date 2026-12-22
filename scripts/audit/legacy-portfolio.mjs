@@ -277,7 +277,7 @@ export const DECIDED = Object.freeze([
 		// who is in D1. Execution is out of this release cycle (ADR-0019 §4).
 		resolution:
 			'Option (b): the old-site slug wins. The three D1 rows (aulymo-v01, aulymo-v02, multislicer) are retired when the migrated records land. No text or media has to move first — the migrated records are the old-site data.',
-		record: 'docs/adr/ADR-0019-publication-authority-and-unreviewed-assets.md',
+		record: 'docs/adr/ADR-0019.md',
 	},
 ]);
 

@@ -85,7 +85,17 @@ const GATED_KEYS = [
 function runKnip() {
 	const result = spawnSync(
 		process.execPath,
-		[KNIP_BIN, '--reporter', 'json', '--no-progress', '--no-exit-code'],
+		[
+			KNIP_BIN,
+			// knip.json moved to .config/ (AG-DOC-002 canonical placement),
+			// so the config must be passed explicitly; a `--root` fixture
+			// keeps its own default config discovery.
+			...(ROOT_ARG ? [] : ['--config', '.config/knip.json']),
+			'--reporter',
+			'json',
+			'--no-progress',
+			'--no-exit-code',
+		],
 		{ cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
 	);
 	// `--no-exit-code` keeps the exit status at 0 while findings exist, so a

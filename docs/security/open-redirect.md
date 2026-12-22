@@ -97,7 +97,7 @@ is safe to log and cannot be used as a reflector. The
 - Mounted behaviour through the real Worker entry and Better Auth:
   `src/http/security/redirect-guard.test.ts`
 - Rendered matrix + screenshot:
-  [`../verification/security/README.md`](../verification/security/README.md),
+  [`../verification/security/README.md`](../verification/security/ABOUT.md),
   regenerate with `pnpm run security:redirect:report`
 
 ## Known limits

@@ -5,7 +5,7 @@ import { css } from '../../styled-system/css';
 import { PublicNav } from '../editorial/menu';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
-import { SectionHeading } from '../editorial/primitives/blocks/SectionHeading.tsx';
+import { SectionHeading } from '../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
 import { TextLink } from '../editorial/primitives/feedback/TextLink.tsx';
 import { Container } from '../editorial/primitives/layout/Container.tsx';
 import type {
@@ -87,7 +87,7 @@ import { useToolHostMessage } from '../tools/useToolHostMessage.ts';
  * (`src/tools/manifest.schema.json`), so no non-ASCII character can
  * reach this path today; what stays unresolved is the case-folding
  * tolerance. Recorded as an open owner decision in
- * `docs/adr/ADR-0017-unicode-normalization-and-url-slug-separation.md`
+ * `docs/adr/ADR-0017.md`
  * §6.4 — do not read `pnpm run i18n:policy:check` as coverage here: the
  * gate has no rule for case folding a URL parameter. Retiring the
  * tolerance is Issue #183's behaviour change, not this file's call.

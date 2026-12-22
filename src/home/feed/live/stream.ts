@@ -22,7 +22,7 @@
  *
  * This module is imported INSIDE server-function handlers only —
  * it reaches `cloudflare:workers` dynamically, the same pattern as
- * `src/home/presence/load.ts`, so no client bundle ever sees the
+ * `home/presence/load.ts`, so no client bundle ever sees the
  * binding or the committed JSON through this path.
  */
 

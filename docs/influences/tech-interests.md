@@ -263,7 +263,7 @@ AI・OS・言語・フレームワーク・ライブラリに対する技術関�
 - 状態: 試した
 - 分類: ライブラリ
 - 観測日: 2026-10-18
-- 根拠: `docs/adr/ADR-0017-unicode-normalization-and-url-slug-separation.md`
+- 根拠: `docs/adr/ADR-0017.md`
 - 備考: Python の校正ライブラリ。校正と slug 規則は同じ obligation ではないうえ、Python はこのプラットフォームの runtime ではないため採用しなかった。
 
 ### `cf.botScore`
@@ -271,7 +271,7 @@ AI・OS・言語・フレームワーク・ライブラリに対する技術関�
 - 状態: 試した
 - 分類: プラットフォーム
 - 観測日: 2026-09-19
-- 根拠: `docs/adr/ADR-0010-abuse-protection-rate-limit.md`
+- 根拠: `docs/adr/ADR-0010.md`
 - 備考: Cloudflare の bot スコア。server-to-server API が自動的な呼び出しと区別できないため、明示的に採用しないと決めた。
 
 ### `Cursor`
@@ -345,7 +345,7 @@ AI・OS・言語・フレームワーク・ライブラリに対する技術関�
 - 状態: 現在使用
 - 分類: ツール
 - 観測日: 2026-10-04
-- 根拠: `docs/adr/ADR-0016-cf-migration-plan.md`
+- 根拠: `docs/adr/ADR-0016.md`
 - 備考: 当時の推奨だった Cloudflare CLI。移行が進行中のため依存は tree に残っているが、現在の推奨は cf CLI 側であり、Wrangler 単体を現在の推奨として表示しない。
 - 置き換え: `cf CLI`（観測日 2026-10-28）
 
@@ -354,7 +354,7 @@ AI・OS・言語・フレームワーク・ライブラリに対する技術関�
 - 状態: 現在使用
 - 分類: ツール
 - 観測日: 2026-10-04
-- 根拠: `docs/adr/ADR-0016-cf-migration-plan.md`
+- 根拠: `docs/adr/ADR-0016.md`
 - 備考: 当時の固定は ^1.0.0 だった。現在の固定は 2.0.0-beta 側であり、1.x の記述を現在の推奨として表示しない。
 - 置き換え: `@cloudflare/vite-plugin`（観測日 2026-10-28）
 

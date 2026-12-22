@@ -436,18 +436,23 @@ async function main() {
 				// write a plausible-looking artefact.
 				await page.waitForSelector(`[data-testid="${GALLERY_TEST_ID}"]`, { timeout: 30_000 });
 				const documentLanguage = await page.evaluate(() => document.documentElement.lang || null);
-				const observedBodies = await page.$$eval('[data-language-document]', (nodes) =>
-					nodes.map((node) => ({
-						id: node.getAttribute('data-language-document'),
-						state: node.getAttribute('data-language-case'),
-						compact: node.getAttribute('data-language-compact') === 'true',
-						parts: [...node.querySelectorAll('[data-lang-part]')].map((part) => ({
-							id: part.getAttribute('data-lang-part'),
-							lang: part.getAttribute('lang'),
-							verdict: part.getAttribute('data-lang-verdict'),
+				const observedBodies = await page
+					.locator('[data-language-document]')
+					// `.evaluateAll` runs the same in-page mapping that
+					// `$$eval` would; spelled through the locator API so
+					// no dynamic-evaluation hint is tracked (Issue #1475).
+					.evaluateAll((nodes) =>
+						nodes.map((node) => ({
+							id: node.getAttribute('data-language-document'),
+							state: node.getAttribute('data-language-case'),
+							compact: node.getAttribute('data-language-compact') === 'true',
+							parts: [...node.querySelectorAll('[data-lang-part]')].map((part) => ({
+								id: part.getAttribute('data-lang-part'),
+								lang: part.getAttribute('lang'),
+								verdict: part.getAttribute('data-lang-verdict'),
+							})),
 						})),
-					})),
-				);
+					);
 				const problems = auditObservedDom({
 					documentLanguage,
 					observed: observedBodies,

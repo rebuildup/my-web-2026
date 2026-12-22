@@ -191,7 +191,7 @@ export const PAGE_UNITS = [
 	{
 		id: 'now',
 		kind: 'page',
-		files: ['src/routes/now.tsx', 'src/routes/now/**', 'src/home/now/CurrentProjects.tsx'],
+		files: ['src/routes/now.tsx', 'src/routes/now/**', 'src/home\u002fnow/CurrentProjects.tsx'],
 		// Issue #1522 — the page composition moved to `now/Page.tsx` on
 		// the same thin-route pattern as `activity`: the route file and
 		// its colocated modules are one unit, so the h1 (PageHero) and
@@ -335,7 +335,8 @@ export const OUT_OF_SCOPE = [
  * heading; the level is read from the primitive's own source so a
  * change to the primitive cannot silently change the gate's model.
  */
-export const SECTION_HEADING_PRIMITIVE = 'src/editorial/primitives/blocks/SectionHeading.tsx';
+export const SECTION_HEADING_PRIMITIVE =
+	'src/editorial/primitives/blocks/scaffold/SectionHeading.tsx';
 
 /**
  * The page-entry primitive (Issue #1172). It renders exactly one `<h1>`
@@ -345,7 +346,7 @@ export const SECTION_HEADING_PRIMITIVE = 'src/editorial/primitives/blocks/Sectio
  * inside the primitive, and a page built from it would otherwise look
  * like it had no title.
  */
-export const PAGE_HERO_PRIMITIVE = 'src/editorial/primitives/blocks/PageHero.tsx';
+export const PAGE_HERO_PRIMITIVE = 'src/editorial/primitives/blocks/scaffold/PageHero.tsx';
 
 /**
  * The rule the gate reports when the FIXTURES no longer demonstrate

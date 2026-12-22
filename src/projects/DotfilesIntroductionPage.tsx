@@ -1,8 +1,8 @@
 import { css } from '../../styled-system/css';
 import { ScrollRegion } from '../editorial/blocks/table.tsx';
-import { PageHero } from '../editorial/primitives/blocks/PageHero.tsx';
-import { PageSection } from '../editorial/primitives/blocks/PageSection.tsx';
-import { SectionHeading } from '../editorial/primitives/blocks/SectionHeading.tsx';
+import { PageHero } from '../editorial/primitives/blocks/scaffold/PageHero.tsx';
+import { PageSection } from '../editorial/primitives/blocks/scaffold/PageSection.tsx';
+import { SectionHeading } from '../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
 import { SkipLink } from '../editorial/primitives/blocks/SkipLink.tsx';
 import { Badge } from '../editorial/primitives/controls/Badge.tsx';
 import { Button } from '../editorial/primitives/controls/Button.tsx';

@@ -188,5 +188,5 @@ git status --porcelain src/portfolio/notion/    # 空であること
 ```
 
 関連: `docs/runbook/sync/notion-portfolio.md`（ingest 手順）、
-`docs/adr/ADR-0018-notion-as-portfolio-cms-source-of-truth.md`（build-time 取り込み）、
-`docs/adr/ADR-0019-publication-authority-and-unreviewed-assets.md`（公開権限 / 権利）。
+`docs/adr/ADR-0018.md`（build-time 取り込み）、
+`docs/adr/ADR-0019.md`（公開権限 / 権利）。

@@ -54,4 +54,4 @@ by design. Full operator contract, decision rationale and known limits:
   is awkward to reach through the auth surface.
 
 Rendered matrix + screenshot:
-[`docs/verification/security/README.md`](../../../docs/verification/security/README.md).
+[`docs/verification/security/README.md`](../../../docs/verification/security/ABOUT.md).

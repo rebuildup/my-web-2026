@@ -1,0 +1,24 @@
+{
+	"exceptions": [
+		{
+			"prefix": "docs/verification/",
+			"reason": "Design-audit evidence captures. Issue #1551's proof contract requires the PC/SP full-page captures as rendered PNG artefacts tied to an implementation SHA; converting or re-encoding historical evidence would break byte-level provenance of the audit record."
+		},
+		{
+			"prefix": "public/icons/",
+			"reason": "Platform-mandated raster formats: apple-touch-icon must be PNG per Apple's home-screen icon requirements, and the favicon/PWA icon set referenced from src/routes/__root.tsx keeps PNG for renderer compatibility."
+		},
+		{
+			"path": "public/og/default-card.png",
+			"reason": "Social crawler og:image compatibility: several link-unfurlers still do not render WebP/AVIF OG images, so the default share card is served as PNG."
+		},
+		{
+			"prefix": "public/fixtures/",
+			"reason": "Layout-shift (CLS) measurement fixtures are pinned byte-exact so the recorded metric stays reproducible across runs; re-encoding would change decode timing and invalidate the recorded comparison."
+		},
+		{
+			"prefix": "public/share/",
+			"reason": "Published share-page assets whose bytes are recorded in quality/licensing/license-inventory.json (rights/attribution evidence is tied to these exact files); re-encoding would orphan the recorded licence evidence (Issue #497)."
+		}
+	]
+}

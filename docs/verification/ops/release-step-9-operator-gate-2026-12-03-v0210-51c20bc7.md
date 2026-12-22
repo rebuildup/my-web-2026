@@ -91,7 +91,7 @@ runtime_required 5 件 + audit_only 1 件すべて `MATCH`。contract 外の
   残る人間承認ゲート:
   - #1393 の実画像・実動画による最終視覚受入
     （Status コンパクト化の before/after 証跡:
-    [v36-status-compact](../github-profile/v36-status-compact/README.md)）
+    [v36-status-compact](../github-profile/v36-status-compact/ABOUT.md)）
   - PR #1432（`release-0-21-0 → main`）の正式公開
     （merge / tag `v0.21.0` / GitHub Release）は人間の明示承認待ち
     のまま維持する。

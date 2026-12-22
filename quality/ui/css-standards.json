@@ -568,7 +568,7 @@
 				"name": "-webkit-box-orient",
 				"kind": "engine-specific",
 				"surfaces": ["panda-generated"],
-				"reason": "Emitted by Panda's lineClamp utility for the two-line description clamp on the native/product ad cards (src/home/ads/units.tsx). box-orient is a legacy flexible-box property with no unprefixed spec counterpart — the standard line-clamp path is covered once 'line-clamp' sits in css-overflow-3, but the -webkit-box display mode still needs the orient declaration. Dropping it silently unclamps the text.",
+				"reason": "Emitted by Panda's lineClamp utility for the two-line description clamp on the native/product ad cards (src/home\u002fads/units.tsx). box-orient is a legacy flexible-box property with no unprefixed spec counterpart — the standard line-clamp path is covered once 'line-clamp' sits in css-overflow-3, but the -webkit-box display mode still needs the orient declaration. Dropping it silently unclamps the text.",
 				"basis": "https://developer.mozilla.org/en-US/docs/Web/CSS/-webkit-box-orient"
 			},
 			{

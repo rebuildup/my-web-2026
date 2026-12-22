@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import type { ComponentProps } from 'react';
 import { css } from '../../../../styled-system/css';
-import { PageSection } from '../blocks/PageSection.tsx';
+import { PageSection } from '../blocks/scaffold/PageSection.tsx';
 import { Panel } from './Panel.tsx';
 
 /**

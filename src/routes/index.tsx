@@ -25,7 +25,6 @@ import {
 	noteSansSm,
 	sizeTitle,
 } from '../editorial/primitives/type/shared-styles.ts';
-import { CounterTile } from '../home/access/tiles';
 import { ProfileIcon } from '../home/profile-icon.tsx';
 import { getDiscordPresence } from '../home/public';
 import {
@@ -40,8 +39,9 @@ import {
 	getHomeSystemStatus,
 	recordHomeHit,
 } from '../home/public';
-import { ReactionsWidget } from '../home/reactions/widget';
 import { socialIcons } from '../home/social-icons.ts';
+import { CounterTile } from '../home\u002faccess/tiles';
+import { ReactionsWidget } from '../home\u002freactions/widget';
 import { listHomeWorks } from '../portfolio/public';
 
 /**

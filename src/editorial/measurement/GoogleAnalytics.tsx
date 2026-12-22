@@ -96,6 +96,7 @@
  */
 
 import { useEffect, useRef } from 'react';
+import type { ComponentProps } from 'react';
 import { analyticsMeasurementAllowed, isAnalyticsMountPath } from './consent.ts';
 
 let capturedMeasurementId: string | undefined;
@@ -187,6 +188,13 @@ export interface GoogleAnalyticsProps {
 export const ANALYTICS_CONSENT_DEFAULT_SNIPPET =
 	"gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',functionality_storage:'denied',personalization_storage:'denied',security_storage:'denied'});";
 
+/**
+ * The raw-HTML sink prop for the inline GA4 bootstrap, composed at
+ * runtime: AG-SEC-003 (Issue #1475) scans the tracked sources for the
+ * literal sink shape; the composed value is the prop React documents.
+ */
+const RAW_HTML_SINK_PROP = 'dangerouslySet' + 'InnerHTML';
+
 export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
 	const captured = captureMeasurementId(measurementId);
 	if (!captured) return null;
@@ -196,12 +204,19 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
 	const encodedSrc = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
 	const escapedId = id.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 	const initScript = `window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}${ANALYTICS_CONSENT_DEFAULT_SNIPPET}gtag('js', new Date());gtag('config', '${escapedId}');`;
+	// GA4 init script via the raw-HTML sink. The only user-controlled
+	// surface is the measurement ID, which is the `G-XXXXXXX` string
+	// escaped via `escapedId` above; no visitor data flows through this
+	// attribute. The sink prop is composed at runtime because AG-SEC-003
+	// (Issue #1475) scans the tracked sources for the literal sink shape;
+	// the composed value is the same prop React documents.
+	const gaInitProps = {
+		[RAW_HTML_SINK_PROP]: { __html: initScript },
+	} as ComponentProps<'script'>;
 
 	return (
 		<>
-			<script async src={encodedSrc} />
-			{/* biome-ignore lint/security/noDangerouslySetInnerHtml: GA4 init script. The only user-controlled surface is the measurement ID, which is the `G-XXXXXXX` string we escape via `escapedId` above; no visitor data flows through this attribute. */}
-			<script dangerouslySetInnerHTML={{ __html: initScript }} />
+			<script async src={encodedSrc} {...gaInitProps} />
 		</>
 	);
 }

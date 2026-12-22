@@ -8,7 +8,7 @@
  * ---------------------
  * `src/i18n/` states the policy; this gate is what stops the rest of
  * `src/` from quietly undoing it. Every rule below corresponds to a
- * decision recorded in `docs/adr/ADR-0017-unicode-normalization-and-url-slug-separation.md`:
+ * decision recorded in `docs/adr/ADR-0017.md`:
  *
  *   no-compatibility-fold      NFKC / NFKD are lossy (U+00B5 -> U+03BC,
  *                              U+FB01 -> "fi", U+2460 -> "1"), so they
@@ -117,7 +117,7 @@ export const RULES = [
 		// resolve to the visitor's environment at runtime.
 		//
 		// A *variable* locale is deliberately NOT flagged. Issue #430's
-		// `src/home/text/format.ts` passes a typed `HomeLocale` ('en' | 'ja' |
+		// `home/text/format.ts` passes a typed `HomeLocale` ('en' | 'ja' |
 		// 'ko') and documents that negotiation is not implemented; that
 		// is the opt-in the rule is for. Whether an arbitrary variable is
 		// a named locale or an inherited one is not decidable from the

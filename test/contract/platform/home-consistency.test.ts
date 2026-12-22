@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ABOUT_DATA } from '../../../src/about/profile/data.ts';
-import { PROJECT_ROSTER } from '../../../src/home/now/data/roster.ts';
+import { PROJECT_ROSTER } from '../../../src/home\u002fnow/data/roster.ts';
 
 /**
  * Home ↔ About consistency for the "current" claim (Issue #316).
@@ -8,7 +8,7 @@ import { PROJECT_ROSTER } from '../../../src/home/now/data/roster.ts';
  * INTENT
  * ------
  * The home page publishes a "現在地 / Where I am now" section from the
- * owner's committed roster (`src/home/now/data/roster.ts`), and `/about`
+ * owner's committed roster (`home/now/data/roster.ts`), and `/about`
  * publishes its own "current" narrative (`src/about/profile/data.ts`). Both
  * make a claim about what the owner is working on at the time of
  * reading, so the two can drift apart silently — the home section

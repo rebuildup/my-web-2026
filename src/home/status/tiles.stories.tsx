@@ -174,7 +174,7 @@ export const Monochrome: Story = {
  *     tracker. It exists to prove the record renders (title, date,
  *     summary, link); it is NOT a published incident, and the
  *     published list stays empty until a real incident is recorded
- *     in `src/home/status/incidents.ts`.
+ *     in `home/status/incidents.ts`.
  *
  * The two panels together also show the whole health vocabulary:
  * reachable, degraded, not observed (panel 1) and unreachable

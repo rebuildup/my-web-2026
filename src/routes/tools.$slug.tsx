@@ -5,7 +5,7 @@ import { css } from '../../styled-system/css';
 import { PublicNav } from '../editorial/menu';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
-import { PageSection } from '../editorial/primitives/blocks/PageSection.tsx';
+import { PageSection } from '../editorial/primitives/blocks/scaffold/PageSection.tsx';
 import { Badge } from '../editorial/primitives/controls/Badge.tsx';
 import { Button } from '../editorial/primitives/controls/Button.tsx';
 import { Panel } from '../editorial/primitives/feedback/Panel.tsx';

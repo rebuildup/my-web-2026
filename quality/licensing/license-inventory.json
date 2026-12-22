@@ -341,7 +341,7 @@
 				{
 					"kind": "repository-file",
 					"path": "public/share/procon2026/index.html",
-					"sha256": "6a2284a020d07fa8f9080f7e92655f34f9ff78dce06e6d573eee9068e56c6545"
+					"sha256": "1512c7ecbdc3c1f28a479df5612b5d9c258c3cae8e442633de6f3ae6c4db8b56"
 				}
 			],
 			"publication": "published",
@@ -377,7 +377,7 @@
 				{
 					"kind": "repository-file",
 					"path": "public/share/procon2026/index.html",
-					"sha256": "6a2284a020d07fa8f9080f7e92655f34f9ff78dce06e6d573eee9068e56c6545"
+					"sha256": "1512c7ecbdc3c1f28a479df5612b5d9c258c3cae8e442633de6f3ae6c4db8b56"
 				}
 			],
 			"publication": "published",
@@ -417,10 +417,10 @@
 		{
 			"id": "share-procon2026-images",
 			"kind": "image",
-			"title": "競技仕様ガイド同梱スクリーンショット（PNG 35 個）",
+			"title": "競技仕様ガイド同梱スクリーンショット（WebP 35 個）",
 			"summary": "資料の図版を写した画像。元資料の作成者と転載条件がこのリポジトリに記録されていない。",
-			"covers": ["public/share/procon2026/assets/images/*.png"],
-			"publicPaths": ["/share/procon2026/assets/images/*.png"],
+			"covers": ["public/share/procon2026/assets/images/*.webp"],
+			"publicPaths": ["/share/procon2026/assets/images/*.webp"],
 			"origin": "unknown-provenance",
 			"rightsHolder": null,
 			"license": {

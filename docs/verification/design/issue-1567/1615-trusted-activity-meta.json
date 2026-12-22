@@ -1,0 +1,180 @@
+{
+  "pc1280": {
+    "pageHeight": 3787,
+    "pageWidth": 1280,
+    "clientWidth": 1280,
+    "hscroll": false,
+    "imgTotal": 17,
+    "imgBroken": 0,
+    "brokenSrcs": [],
+    "headings": [
+      {
+        "tag": "h1",
+        "text": "活動記録Activity"
+      },
+      {
+        "tag": "h2",
+        "text": "近況"
+      },
+      {
+        "tag": "h2",
+        "text": "これまでの活動"
+      },
+      {
+        "tag": "h2",
+        "text": "この活動について話す"
+      }
+    ],
+    "buttons": [
+      "samuido",
+      "ホーム",
+      "ポートフォリオ",
+      "ツール",
+      "自己紹介",
+      "お問い合わせ",
+      "デザインシステム",
+      "☰Menu",
+      "ホームHome",
+      "ポートフォリオPortfolio",
+      "ツールTools",
+      "自己紹介About",
+      "お問い合わせContact",
+      "デザインシステムDesign system",
+      "本文へスキップ",
+      "rebuildup/FlashBeat",
+      "青春コンプレックス / darupoi様",
+      "アイコン 手書きアニメーション",
+      "✓すべて",
+      "2026",
+      "2025",
+      "2024",
+      "2023",
+      "リリース",
+      "作品",
+      "SNSアイコン",
+      "Aeプラグイン FoldLayers",
+      "ac-test",
+      "ae-a8n",
+      "ae-devtools",
+      "ae-test",
+      "FlashBeat v0.2",
+      "herdr-plugins",
+      "herdr-t3",
+      "ido-bata-server-bot",
+      "ido-bata Website",
+      "my-web-2026",
+      "React Compiler Marker CLI",
+      "ty-plus",
+      "宇部高専キャンパスマップ",
+      "前へ",
+      "次へ",
+      "Contact を見る",
+      "解析の設定: 有効"
+    ],
+    "activityTestids": {
+      "activity-page": 1,
+      "activity-recent": 1,
+      "activity-archive": 1,
+      "activity-source-status": 1,
+      "activity-archive-count": 1,
+      "activity-archive-pager": 1
+    },
+    "fieldsets": [
+      "年で絞り込み",
+      "種別で絞り込み"
+    ],
+    "textSample": "samuido\nホーム\nポートフォリオ\nツール\n自己紹介\nお問い合わせ\nデザインシステム\nホーム\n/\n活動タイムライン\n本文へスキップ\n\nmy-web-2026 · /activity\n\n活動記録\nActivity\n\nGitHub のリリース、公開された記事、Portfolio の公開作品を一つの時系列にまとめた読み取り専用の一覧です。各項目はソースが記録した日付だけを表示し、日付が分からない項目に日付を補いません。\n\n近況\n\n公開日の新しい 5 件です。\n\n2026\n\n2026-11-20\n\nrebuildup/FlashBeat\n\nリリース\nGitHub\n\n2026-11-20\nrebuildup/FlashBeat\n\nリリース\nGitHub\n\n2026-11-20\nido-bata/ae-devtools\n\nリリース\nGitHub\n\n2026-07-18\n青春コンプレックス / darupoi様\n\n作品\nPortfolio\n\n2026-04-08\nアイコン 手書きアニメーション\n\n作品\nPortfolio\n\nこれまでの活動\n\n年と種別で絞り込み、ページで読めます。すべての記録は「すべて」とページ送りで到達できます。\n\nGitHub\n観測中 · 2026-11-20\nPortfolio\n観測中 · 2026-12-22\nContent\n未接続\n観測日\n2026-12-22\n\nリリース 3 · 作品 74\n\n年\n✓\nすべて\n2026\n2025\n2024\n2023\n区分\n✓\nすべて\nリリース\n作品\n\n77 件中 1–20 件目\n\n2026\n2026-11-20\nrebuildup/FlashBeat\n\nリリース\nGitHub\n\n2026-11-20\nrebuildup/FlashBeat\n\nリリース\nGitHub\n\n2026-11-20\nido-bata/ae-devtools\n\nリリース\nGitHub\n\n2026-07-18\n青春コンプレックス / darupoi様\n\n作品\nPortfolio\n\n2026-04-08\nアイコン 手書きアニメーション\n\n作品\nPortfolio\n\n2026-03-18\nSNSアイコン\n\n作品\nPortfolio\n\n2026-02-01\nAeプラグイン FoldLayers\n\n作品\nPortfolio\n\n2026-01-01\nac-test\n\n作品\nPortfolio\n\n2026-01-01\nae-a8n\n\n作品\nPortfolio\n\n2026-01-01\nae-devtools\n\n作品\nPortfolio\n\n2026-01-01\nae-test\n\n作品\nPortfolio\n\n2026-01-01\nFlashBeat v0.2\n\n作品\nPortfolio\n\n2026-01-01\nherdr-plugins\n\n作品\nPortfolio\n\n2026-01-01\nherdr-t3\n\n作品\nPortfolio\n\n2026-01-01\nido-bata-server-bot\n\n作品\nPortfolio\n\n2026-01-01\nido-bata Website\n\n作品\nPortfolio\n\n2026-01-01\nmy-web-2026\n\n作品\nPortfolio\n\n2026-01-01\nReact Compiler Marker CLI\n\n作品\nPortfolio\n\n2026-01-01\nty-plus\n\n作品\nPortfolio\n\n2026-01-01\n宇部高専キャンパスマップ\n\n作品\nPortfolio\n\n前\nへ\n1 / 4 ページ\n次\nへ\nこの活動について話す\n\n仕事の相談・掲載の訂正は contact の verified channel からどうぞ。\n\nContact を見る\n解析の設定: 有効",
+    "consentClicked": true,
+    "viewport": 1280,
+    "url": "http://localhost:4324/activity"
+  },
+  "sp390": {
+    "pageHeight": 7854,
+    "pageWidth": 390,
+    "clientWidth": 390,
+    "hscroll": false,
+    "imgTotal": 17,
+    "imgBroken": 0,
+    "brokenSrcs": [],
+    "headings": [
+      {
+        "tag": "h1",
+        "text": "活動記録Activity"
+      },
+      {
+        "tag": "h2",
+        "text": "近況"
+      },
+      {
+        "tag": "h2",
+        "text": "これまでの活動"
+      },
+      {
+        "tag": "h2",
+        "text": "この活動について話す"
+      }
+    ],
+    "buttons": [
+      "samuido",
+      "ホーム",
+      "ポートフォリオ",
+      "ツール",
+      "自己紹介",
+      "お問い合わせ",
+      "デザインシステム",
+      "☰Menu",
+      "ホームHome",
+      "ポートフォリオPortfolio",
+      "ツールTools",
+      "自己紹介About",
+      "お問い合わせContact",
+      "デザインシステムDesign system",
+      "本文へスキップ",
+      "rebuildup/FlashBeat",
+      "青春コンプレックス / darupoi様",
+      "アイコン 手書きアニメーション",
+      "✓すべて",
+      "2026",
+      "2025",
+      "2024",
+      "2023",
+      "リリース",
+      "作品",
+      "SNSアイコン",
+      "Aeプラグイン FoldLayers",
+      "ac-test",
+      "ae-a8n",
+      "ae-devtools",
+      "ae-test",
+      "FlashBeat v0.2",
+      "herdr-plugins",
+      "herdr-t3",
+      "ido-bata-server-bot",
+      "ido-bata Website",
+      "my-web-2026",
+      "React Compiler Marker CLI",
+      "ty-plus",
+      "宇部高専キャンパスマップ",
+      "前へ",
+      "次へ",
+      "Contact を見る",
+      "解析の設定: 有効"
+    ],
+    "activityTestids": {
+      "activity-page": 1,
+      "activity-recent": 1,
+      "activity-archive": 1,
+      "activity-source-status": 1,
+      "activity-archive-count": 1,
+      "activity-archive-pager": 1
+    },
+    "fieldsets": [
+      "年で絞り込み",
+      "種別で絞り込み"
+    ],
+    "textSample": "samuido\n☰\nMenu\nホーム\n/\n活動タイムライン\n本文へスキップ\n\nmy-web-2026 · /activity\n\n活動記録\nActivity\n\nGitHub のリリース、公開された記事、Portfolio の公開作品を一つの時系列にまとめた読み取り専用の一覧です。各項目はソースが記録した日付だけを表示し、日付が分からない項目に日付を補いません。\n\n近況\n\n公開日の新しい 5 件です。\n\n2026\n\n2026-11-20\n\nrebuildup/FlashBeat\n\nリリース\nGitHub\n\n2026-11-20\nrebuildup/FlashBeat\n\nリリース\nGitHub\n\n2026-11-20\nido-bata/ae-devtools\n\nリリース\nGitHub\n\n2026-07-18\n青春コンプレックス / darupoi様\n\n作品\nPortfolio\n\n2026-04-08\nアイコン 手書きアニメーション\n\n作品\nPortfolio\n\nこれまでの活動\n\n年と種別で絞り込み、ページで読めます。すべての記録は「すべて」とページ送りで到達できます。\n\nGitHub\n観測中 · 2026-11-20\nPortfolio\n観測中 · 2026-12-22\nContent\n未接続\n観測日\n2026-12-22\n\nリリース 3 · 作品 74\n\n年\n✓\nすべて\n2026\n2025\n2024\n2023\n区分\n✓\nすべて\nリリース\n作品\n\n77 件中 1–20 件目\n\n2026\n2026-11-20\nrebuildup/FlashBeat\n\nリリース\nGitHub\n\n2026-11-20\nrebuildup/FlashBeat\n\nリリース\nGitHub\n\n2026-11-20\nido-bata/ae-devtools\n\nリリース\nGitHub\n\n2026-07-18\n青春コンプレックス / darupoi様\n\n作品\nPortfolio\n\n2026-04-08\nアイコン 手書きアニメーション\n\n作品\nPortfolio\n\n2026-03-18\nSNSアイコン\n\n作品\nPortfolio\n\n2026-02-01\nAeプラグイン FoldLayers\n\n作品\nPortfolio\n\n2026-01-01\nac-test\n\n作品\nPortfolio\n\n2026-01-01\nae-a8n\n\n作品\nPortfolio\n\n2026-01-01\nae-devtools\n\n作品\nPortfolio\n\n2026-01-01\nae-test\n\n作品\nPortfolio\n\n2026-01-01\nFlashBeat v0.2\n\n作品\nPortfolio\n\n2026-01-01\nherdr-plugins\n\n作品\nPortfolio\n\n2026-01-01\nherdr-t3\n\n作品\nPortfolio\n\n2026-01-01\nido-bata-server-bot\n\n作品\nPortfolio\n\n2026-01-01\nido-bata Website\n\n作品\nPortfolio\n\n2026-01-01\nmy-web-2026\n\n作品\nPortfolio\n\n2026-01-01\nReact Compiler Marker CLI\n\n作品\nPortfolio\n\n2026-01-01\nty-plus\n\n作品\nPortfolio\n\n2026-01-01\n宇部高専キャンパスマップ\n\n作品\nPortfolio\n\n前\nへ\n1 / 4 ページ\n次\nへ\nこの活動について話す\n\n仕事の相談・掲載の訂正は contact の verified channel からどうぞ。\n\nContact を見る\n解析の設定: 有効",
+    "consentClicked": true,
+    "viewport": 390,
+    "url": "http://localhost:4324/activity"
+  }
+}

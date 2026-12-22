@@ -77,7 +77,10 @@ describe('/contact populated state', () => {
 
 	it('renders the channel row with a safe external link', () => {
 		expect(html).toContain('data-channel-id="example"');
-		expect(html).toContain('https://example.com/');
+		// The destination lives in the href alone (round-4 follow-up:
+		// the bare URL is off the visitor's surface; the labeled link
+		// carries the fact).
+		expect(html).toContain('href="https://example.com/"');
 		expect(html).toContain('rel="noopener noreferrer"');
 		expect(html).toContain('target="_blank"');
 	});
@@ -103,7 +106,7 @@ describe('/contact audit-due state (Issue #833)', () => {
 
 	it('keeps the due channel listed — age alone never removes a verified route', () => {
 		expect(html).toContain('data-channel-id="due-example"');
-		expect(html).toContain('https://example.com/');
+		expect(html).toContain('href="https://example.com/"');
 	});
 
 	it('labels the row as re-verification due instead of freshly verified', () => {

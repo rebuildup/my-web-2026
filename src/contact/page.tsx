@@ -1,4 +1,3 @@
-import { Fragment } from 'react';
 import { css } from '../../styled-system/css';
 import { PageHero } from '../editorial/primitives/blocks/scaffold/PageHero.tsx';
 import { PageSection } from '../editorial/primitives/blocks/scaffold/PageSection.tsx';
@@ -79,7 +78,7 @@ export interface ContactPageProps {
  */
 function heroLead(channels: readonly PublicContactChannel[]): string | undefined {
 	if (channels.length === 0) return undefined;
-	return `連絡先は ${channels.length} 件です。実在を確認できた channel だけを掲載しています。`;
+	return `連絡先は ${channels.length} 件です。実在を確認できた経路だけを掲載しています。`;
 }
 
 export function ContactPage({ channels, empty, unverifiableCount }: ContactPageProps) {
@@ -194,15 +193,6 @@ function ChannelPanel({ channels }: { channels: readonly PublicContactChannel[] 
 }
 
 function ChannelEntry({ channel, primary }: { channel: PublicContactChannel; primary: boolean }) {
-	// Issue #300: `word-break: break-all` tore long links mid-segment
-	// (「my-web-2/**026**」 on a 375px line — a three-character orphan).
-	// A `<wbr>` after each "/" gives the line breaker a path-segment
-	// boundary to prefer; `overflow-wrap: break-word` stays as the
-	// fallback for a single segment wider than the column. `<wbr>`
-	// (rather than an embedded U+200B) keeps the copyable text EXACTLY
-	// the URL — selecting the rendered address yields no invisible
-	// characters.
-	const urlSegments = channel.url.split('/');
 	const verified = verifiedLabel(channel);
 	return (
 		<>
@@ -214,9 +204,11 @@ function ChannelEntry({ channel, primary }: { channel: PublicContactChannel; pri
 			<div className={css({ display: 'flex', flexDirection: 'column', gap: '2', minWidth: '0' })}>
 				{/* The route itself is the ACTION: the channel's display
 				    name is the link, so the first thing a visitor can READ
-				    is the first thing they can CLICK (the round-4 fix). The
-				    address follows as a small meta note — reference and
-				    copyable, never the headline. */}
+				    is the first thing they can CLICK (the round-4 fix).
+				    The destination address lives in the href alone — the
+				    round-4 follow-up audit asked the bare URL and the
+				    technical metadata off the visitor's surface, and the
+				    labeled link IS the fact (safe rel/target kept). */}
 				<TextLink
 					variant="standalone"
 					href={channel.url}
@@ -258,20 +250,6 @@ function ChannelEntry({ channel, primary }: { channel: PublicContactChannel; pri
 						連絡も返信も、掲載先の公開の場で行われます。
 					</p>
 				) : null}
-				{/* the address — reference meta, small and copyable */}
-				<span className={css(noteMonoSm)}>
-					{urlSegments.map((segment, index) => (
-						<Fragment key={`${index}:${segment}`}>
-							{index > 0 ? (
-								<>
-									/
-									<wbr />
-								</>
-							) : null}
-							{segment}
-						</Fragment>
-					))}
-				</span>
 				<span lang="ja" className={css(noteMonoSm, { color: 'text.muted' })}>
 					{verified}
 				</span>
@@ -286,8 +264,11 @@ function verifiedLabel(channel: PublicContactChannel): string {
 		// Issue #833: a `due` channel was verified to exist but its
 		// audit window has elapsed. It stays listed — date age alone
 		// must not remove a real route — with an explicit
-		// re-verification note instead of a freshness claim.
-		return `最終確認 ${days} 日前 — 要再検証 / last verified ${days} day${days === 1 ? '' : 's'} ago · re-verification due`;
+		// re-verification note instead of a freshness claim. The EN
+		// half stays one short token (the round-4 follow-up audit asked
+		// the technical metadata minimized, and the row must still read
+		// 検証/verified for the row contract).
+		return `最終確認 ${days} 日前 — 要再検証 / re-verification due`;
 	}
 	if (Number.isNaN(days)) {
 		return '検証日を確認できません / verification date unavailable';
@@ -297,7 +278,7 @@ function verifiedLabel(channel: PublicContactChannel): string {
 		// `unknown`, which never reaches the page.
 		return '検証日が未来です / verification date is in the future';
 	}
-	return `最終確認 ${days} 日前 / last verified ${days} day${days === 1 ? '' : 's'} ago`;
+	return `最終確認 ${days} 日前 / verified`;
 }
 
 /**
@@ -328,7 +309,7 @@ function AuditDueNote() {
 		>
 			<StateMark kind="unobserved" size="sm" />
 			<span lang="ja">
-				最終確認から時間が経過した channel があります。経路の実在は確認済みです。
+				最終確認から時間が経過した連絡手段があります。経路の実在は確認済みです。
 			</span>
 		</Panel>
 	);

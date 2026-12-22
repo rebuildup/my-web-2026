@@ -184,7 +184,7 @@ function PortfolioRoute() {
 					color: 'text.default',
 				})}
 			>
-				<Entrance projects={projects} total={projects.length} featured={featured} />
+				<Entrance total={projects.length} featured={featured} />
 				<Explorer
 					items={filtered}
 					counts={counts}
@@ -241,7 +241,7 @@ function featuredWorks(
 	const ordered = [...projects].sort(
 		(a, b) => Number(b.pinned) - Number(a.pinned) || b.updatedAt - a.updatedAt,
 	);
-	const bearing = ordered.filter((p) => coverUrlOf(p) != null);
+	const bearing = ordered.filter((p) => coverUrlOf(p) !== null);
 	if (bearing.length === 0) return ordered.slice(0, n);
 	const lead = bearing[0];
 	return [lead, ...bearing.filter((p) => p.id !== lead.id).slice(0, n - 1)];
@@ -255,11 +255,9 @@ function featuredWorks(
  * separate heading band, no whitespace consumed for nothing.
  */
 function Entrance({
-	projects,
 	total,
 	featured,
 }: {
-	projects: readonly PortfolioProject[];
 	total: number;
 	featured: readonly PortfolioProject[];
 }) {

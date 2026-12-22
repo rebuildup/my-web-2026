@@ -1,0 +1,434 @@
+[
+  {
+    "viewport": "pc1280",
+    "httpStatus": 200,
+    "consentClicked": true,
+    "imgStats": {
+      "total": 1,
+      "broken": [],
+      "notLoaded": []
+    },
+    "meta": {
+      "title": "dotfiles — rebuildup.dev",
+      "pageHeightPx": 2756,
+      "scrollWidthPx": 1280,
+      "clientWidthPx": 1280,
+      "hasHorizontalScroll": false,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "dotfiles"
+        },
+        {
+          "tag": "h2",
+          "text": "構造"
+        },
+        {
+          "tag": "h3",
+          "text": "ユーザー設定"
+        },
+        {
+          "tag": "h2",
+          "text": "上流 README の抜粋"
+        },
+        {
+          "tag": "h3",
+          "text": "設計原則"
+        },
+        {
+          "tag": "h3",
+          "text": "リポジトリ構成"
+        },
+        {
+          "tag": "h3",
+          "text": "リポジトリ直下"
+        },
+        {
+          "tag": "h3",
+          "text": "エージェントランチャー"
+        },
+        {
+          "tag": "h3",
+          "text": "エージェント設定の固定"
+        },
+        {
+          "tag": "h3",
+          "text": "設計判断と調査"
+        },
+        {
+          "tag": "h2",
+          "text": "このページについて"
+        },
+        {
+          "tag": "h2",
+          "text": "リアクション"
+        },
+        {
+          "tag": "h2",
+          "text": "Frequently Used"
+        },
+        {
+          "tag": "h2",
+          "text": "Custom Emojis"
+        },
+        {
+          "tag": "h2",
+          "text": "Smileys & People"
+        },
+        {
+          "tag": "h2",
+          "text": "Animals & Nature"
+        },
+        {
+          "tag": "h2",
+          "text": "Food & Drink"
+        },
+        {
+          "tag": "h2",
+          "text": "Travel & Places"
+        },
+        {
+          "tag": "h2",
+          "text": "Activities"
+        },
+        {
+          "tag": "h2",
+          "text": "Objects"
+        },
+        {
+          "tag": "h2",
+          "text": "Symbols"
+        },
+        {
+          "tag": "h2",
+          "text": "Flags"
+        }
+      ],
+      "buttons": [
+        {
+          "text": "☰Menu",
+          "aria": "Open menu",
+          "testid": null
+        },
+        {
+          "text": "README の全 5 セクションを表示",
+          "aria": null,
+          "testid": null
+        },
+        {
+          "text": "README @ 237af59 · 最終確認 2026-10-20 (UTC)",
+          "aria": null,
+          "testid": null
+        },
+        {
+          "text": "リアクションを追加",
+          "aria": "リアクションを追加",
+          "testid": "home-reactions-open-picker"
+        },
+        {
+          "text": "",
+          "aria": "リアクションの記録について",
+          "testid": null
+        },
+        {
+          "text": "",
+          "aria": "リンクをコピー",
+          "testid": null
+        },
+        {
+          "text": "",
+          "aria": "Clear",
+          "testid": null
+        },
+        {
+          "text": "",
+          "aria": "Frequently Used",
+          "testid": null
+        },
+        {
+          "text": "",
+          "aria": "Smileys & People",
+          "testid": null
+        },
+        {
+          "text": "",
+          "aria": "Animals & Nature",
+          "testid": null
+        },
+        {
+          "text": "",
+          "aria": "Food & Drink",
+          "testid": null
+        },
+        {
+          "text": "",
+          "aria": "Travel & Places",
+          "testid": null
+        },
+        {
+          "text": "",
+          "aria": "Activities",
+          "testid": null
+        },
+        {
+          "text": "",
+          "aria": "Objects",
+          "testid": null
+        },
+        {
+          "text": "",
+          "aria": "Symbols",
+          "testid": null
+        },
+        {
+          "text": "",
+          "aria": "Flags",
+          "testid": null
+        },
+        {
+          "text": "解析の設定: 有効",
+          "aria": null,
+          "testid": "analytics-consent-toggle"
+        }
+      ],
+      "testids": [
+        "public-nav-desktop",
+        "public-nav-mobile-panel",
+        "home-reactions-open-picker",
+        "analytics-consent-toggle"
+      ],
+      "markers": {
+        "structureDiagram": true,
+        "pcSetupRelation": true,
+        "userConfigLayer": true,
+        "readmeSecondary": true,
+        "provenanceSection": false,
+        "freshnessDisplay": true,
+        "staleLabel": true,
+        "currentLabel": false,
+        "pinnedCommit": true,
+        "oldInfoWarning": false,
+        "oldFileList": false
+      },
+      "textSample": "samuido ホーム ポートフォリオ ツール 自己紹介 お問い合わせ デザインシステム ホーム / dotfiles 本文へスキップ projects · dotfiles dotfiles このリポジトリが管理するものを構造図で示し、根拠となる本文を上流 README の抜粋で続けます。 Personal user-level configuration for my development machines. Machine/package provisioning belongs in rebuildup/pc-setup. This repository owns the user configuration that is linked into $HOME, portable agent configuration composition, and Infisical runtime integration. — README, rebuildup/dotfiles G i t H u b で 見 る こ の s n a p s h o t の R E A D M E SNAPSHOT stale — 最終確認から 14 日以上経過 最終確認 2026-10-20 (UTC) · snapshot applied 2026-10-20 (UTC) README @ 237af59 最終確認から時間が経過しています。表示している内容は最新ではない可能性があります。 構造 主役は dotfiles の層です。リポジトリの内容と操作を 1 本の構造図に示し、下層 pc-setup との接続、詳細は上流 README の抜粋へ続きます。 dotfiles ユーザー設定 .infisical.json config agents → 共通設定を sibling submodule として commit で固定し、clone ごとの差を作りません。 Claude Code Codex OpenCode README「Agent configuration」 README「Agent launcher」 home → $HOME へ個別にリンク。冪等で、未管理のファイルを上書きしません。 README「Principles」 script → ランチャー (agent.ts) と Infisical ラッパー (with-secrets) の入口。secret の値はリポジトリに置かず、プロセス単位で注入します。 README「Agent launcher」 README「Decisions and research」 docs AGENTS.md README「Layout」 この層の下 マシンとパッケージは pc-setup が管理します。bootstrap が済んだマシンの上に、script/link と script/bootstrap がこの層を重ねます。 pc-setup OS の初期化、パッケージの導入、dotfiles を clone する前の bootstrap を担います。ユーザー設定そのものは持ちません。 境界は上流 README の Principles と ADR-0002 に記録されています。 rebuildup/pc-setup 上流 README の抜粋 公開 README から allowlist 抽出した全文です。通常は閉じたままにし、必要なときだけ開きます。 README の全 5 セクションを表示 このページについて 内容は公開 README から生成した snapshot です。表示のたびに上流へ問い合わせることはありません。 README @ 237af59 · 最終確認 2026-10-20 (UTC) 同期は公開 README・リポジトリ metadata・既定ブランチの commit の 3 読み取りだけを行い、内容が変わったとき、または週次の再確認が必要なときだけ snapshot を更新します。 リアクション まだ反応はありません — 右のボタンから送ってみましょう リ ア ク シ ョ ン を 追 加 👆気軽にリアクションをお願いします！ リアクションは訪問者識別子 Cookie と一緒に記録されます。同じチップをもう一度押すと取り消せます。 このページのリアクションを記録・解除すると、訪問者識別子 Cookie（`mw_actor_id`）が発行され、同じ値がデータベースのリアクション行に保存されます。同意後は閲覧解析（Google Analytics 4）にもページ情報が送信されます。保存項目・保持期間・削除方法は「データと保持期間」の通知に記載しています。 Recording or removing a reaction on this page issues the visitor-identifier cookie `mw_actor_id`, and the same value is stored in the reaction row in the database. After consent, page information is also sent to web analytics (Google Analytics 4). What is stored, how long it is kept and how it is deleted is described in the “Data and retention” notice. — データと保持期間 Data and retention 解析の設定: 有効"
+    },
+    "pageErrors": [],
+    "shotPath": "docs/verification/design/issue-1571/1615b-trusted-dotfiles-after-pc1280.png"
+  },
+  {
+    "viewport": "sp390",
+    "httpStatus": 200,
+    "consentClicked": true,
+    "imgStats": {
+      "total": 1,
+      "broken": [],
+      "notLoaded": []
+    },
+    "meta": {
+      "title": "dotfiles — rebuildup.dev",
+      "pageHeightPx": 3649,
+      "scrollWidthPx": 390,
+      "clientWidthPx": 390,
+      "hasHorizontalScroll": false,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "dotfiles"
+        },
+        {
+          "tag": "h2",
+          "text": "構造"
+        },
+        {
+          "tag": "h3",
+          "text": "ユーザー設定"
+        },
+        {
+          "tag": "h2",
+          "text": "上流 README の抜粋"
+        },
+        {
+          "tag": "h3",
+          "text": "設計原則"
+        },
+        {
+          "tag": "h3",
+          "text": "リポジトリ構成"
+        },
+        {
+          "tag": "h3",
+          "text": "リポジトリ直下"
+        },
+        {
+          "tag": "h3",
+          "text": "エージェントランチャー"
+        },
+        {
+          "tag": "h3",
+          "text": "エージェント設定の固定"
+        },
+        {
+          "tag": "h3",
+          "text": "設計判断と調査"
+        },
+        {
+          "tag": "h2",
+          "text": "このページについて"
+        },
+        {
+          "tag": "h2",
+          "text": "リアクション"
+        },
+        {
+          "tag": "h2",
+          "text": "Frequently Used"
+        },
+        {
+          "tag": "h2",
+          "text": "Custom Emojis"
+        },
+        {
+          "tag": "h2",
+          "text": "Smileys & People"
+        },
+        {
+          "tag": "h2",
+          "text": "Animals & Nature"
+        },
+        {
+          "tag": "h2",
+          "text": "Food & Drink"
+        },
+        {
+          "tag": "h2",
+          "text": "Travel & Places"
+        },
+        {
+          "tag": "h2",
+          "text": "Activities"
+        },
+        {
+          "tag": "h2",
+          "text": "Objects"
+        },
+        {
+          "tag": "h2",
+          "text": "Symbols"
+        },
+        {
+          "tag": "h2",
+          "text": "Flags"
+        }
+      ],
+      "buttons": [
+        {
+          "text": "☰Menu",
+          "aria": "Open menu",
+          "testid": null
+        },
+        {
+          "text": "README の全 5 セクションを表示",
+          "aria": null,
+          "testid": null
+        },
+        {
+          "text": "README @ 237af59 · 最終確認 2026-10-20 (UTC)",
+          "aria": null,
+          "testid": null
+        },
+        {
+          "text": "リアクションを追加",
+          "aria": "リアクションを追加",
+          "testid": "home-reactions-open-picker"
+        },
+        {
+          "text": "",
+          "aria": "リアクションの記録について",
+          "testid": null
+        },
+        {
+          "text": "",
+          "aria": "リンクをコピー",
+          "testid": null
+        },
+        {
+          "text": "",
+          "aria": "Clear",
+          "testid": null
+        },
+        {
+          "text": "",
+          "aria": "Frequently Used",
+          "testid": null
+        },
+        {
+          "text": "",
+          "aria": "Smileys & People",
+          "testid": null
+        },
+        {
+          "text": "",
+          "aria": "Animals & Nature",
+          "testid": null
+        },
+        {
+          "text": "",
+          "aria": "Food & Drink",
+          "testid": null
+        },
+        {
+          "text": "",
+          "aria": "Travel & Places",
+          "testid": null
+        },
+        {
+          "text": "",
+          "aria": "Activities",
+          "testid": null
+        },
+        {
+          "text": "",
+          "aria": "Objects",
+          "testid": null
+        },
+        {
+          "text": "",
+          "aria": "Symbols",
+          "testid": null
+        },
+        {
+          "text": "",
+          "aria": "Flags",
+          "testid": null
+        },
+        {
+          "text": "解析の設定: 有効",
+          "aria": null,
+          "testid": "analytics-consent-toggle"
+        }
+      ],
+      "testids": [
+        "public-nav-desktop",
+        "public-nav-mobile-panel",
+        "home-reactions-open-picker",
+        "analytics-consent-toggle"
+      ],
+      "markers": {
+        "structureDiagram": true,
+        "pcSetupRelation": true,
+        "userConfigLayer": true,
+        "readmeSecondary": true,
+        "provenanceSection": false,
+        "freshnessDisplay": true,
+        "staleLabel": true,
+        "currentLabel": false,
+        "pinnedCommit": true,
+        "oldInfoWarning": false,
+        "oldFileList": false
+      },
+      "textSample": "samuido ☰ Menu ホーム / dotfiles 本文へスキップ projects · dotfiles dotfiles このリポジトリが管理するものを構造図で示し、根拠となる本文を上流 README の抜粋で続けます。 Personal user-level configuration for my development machines. Machine/package provisioning belongs in rebuildup/pc-setup. This repository owns the user configuration that is linked into $HOME, portable agent configuration composition, and Infisical runtime integration. — README, rebuildup/dotfiles G i t H u b で 見 る こ の s n a p s h o t の R E A D M E SNAPSHOT stale — 最終確認から 14 日以上経過 最終確認 2026-10-20 (UTC) · snapshot applied 2026-10-20 (UTC) README @ 237af59 最終確認から時間が経過しています。表示している内容は最新ではない可能性があります。 構造 主役は dotfiles の層です。リポジトリの内容と操作を 1 本の構造図に示し、下層 pc-setup との接続、詳細は上流 README の抜粋へ続きます。 dotfiles ユーザー設定 .infisical.json config agents → 共通設定を sibling submodule として commit で固定し、clone ごとの差を作りません。 Claude Code Codex OpenCode README「Agent configuration」 README「Agent launcher」 home → $HOME へ個別にリンク。冪等で、未管理のファイルを上書きしません。 README「Principles」 script → ランチャー (agent.ts) と Infisical ラッパー (with-secrets) の入口。secret の値はリポジトリに置かず、プロセス単位で注入します。 README「Agent launcher」 README「Decisions and research」 docs AGENTS.md README「Layout」 この層の下 マシンとパッケージは pc-setup が管理します。bootstrap が済んだマシンの上に、script/link と script/bootstrap がこの層を重ねます。 pc-setup OS の初期化、パッケージの導入、dotfiles を clone する前の bootstrap を担います。ユーザー設定そのものは持ちません。 境界は上流 README の Principles と ADR-0002 に記録されています。 rebuildup/pc-setup 上流 README の抜粋 公開 README から allowlist 抽出した全文です。通常は閉じたままにし、必要なときだけ開きます。 README の全 5 セクションを表示 このページについて 内容は公開 README から生成した snapshot です。表示のたびに上流へ問い合わせることはありません。 README @ 237af59 · 最終確認 2026-10-20 (UTC) 同期は公開 README・リポジトリ metadata・既定ブランチの commit の 3 読み取りだけを行い、内容が変わったとき、または週次の再確認が必要なときだけ snapshot を更新します。 リアクション まだ反応はありません — 右のボタンから送ってみましょう リ ア ク シ ョ ン を 追 加 👆気軽にリアクションをお願いします！ リアクションは訪問者識別子 Cookie と一緒に記録されます。同じチップをもう一度押すと取り消せます。 このページのリアクションを記録・解除すると、訪問者識別子 Cookie（`mw_actor_id`）が発行され、同じ値がデータベースのリアクション行に保存されます。同意後は閲覧解析（Google Analytics 4）にもページ情報が送信されます。保存項目・保持期間・削除方法は「データと保持期間」の通知に記載しています。 Recording or removing a reaction on this page issues the visitor-identifier cookie `mw_actor_id`, and the same value is stored in the reaction row in the database. After consent, page information is also sent to web analytics (Google Analytics 4). What is stored, how long it is kept and how it is deleted is described in the “Data and retention” notice. — データと保持期間 Data and retention 解析の設定: 有効"
+    },
+    "pageErrors": [],
+    "shotPath": "docs/verification/design/issue-1571/1615b-trusted-dotfiles-after-sp390.png"
+  }
+]

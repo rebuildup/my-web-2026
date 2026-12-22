@@ -363,7 +363,7 @@ export function groupSkillsByContext(
  * (`public/github-profile/skills/*.svg`, dark chip face). This file
  * does NOT import the HTTP obligation (AGENTS.md §3): the grouping is
  * restated here as owned page content, and
- * `skills-icon-assets.test.ts` cross-checks every id against the
+ * `icon-assets.test.ts` cross-checks every id against the
  * committed files, which is what keeps the restatement honest.
  */
 export interface SkillIconGroup {

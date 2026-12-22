@@ -706,9 +706,9 @@ function runR2Put(env, key, filePath, contentType) {
  * together with the bytes. `cf r2 objects get` has no `--file`, so the
  * bytes are written here from the driver's Buffer return value.
  */
-function runR2Get(env, key, _filePath) {
+function runR2Get(env, key, filePath) {
 	const bytes = getObject(key, { target: r2Target(env) });
-	writeFileSync(localPath, bytes);
+	writeFileSync(filePath, bytes);
 	return { status: 0, stdout: '', stderr: '' };
 }
 

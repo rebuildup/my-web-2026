@@ -1,0 +1,168 @@
+{
+  "url": "http://127.0.0.1:4321/portfolio/ac-test",
+  "label": "1615-trusted-ac-test",
+  "capturedAt": "2026-12-22T16:27:41.297Z",
+  "devices": {
+    "pc1280": {
+      "viewport": {
+        "key": "pc1280",
+        "width": 1280,
+        "height": 900
+      },
+      "pageHeight": 2451,
+      "h1Text": "ac-test",
+      "h1Lines": 1,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "ac-test"
+        },
+        {
+          "tag": "h2",
+          "text": "動機 Motivation"
+        },
+        {
+          "tag": "h2",
+          "text": "実装 Implementation"
+        },
+        {
+          "tag": "h2",
+          "text": "成果 Evidence"
+        },
+        {
+          "tag": "h2",
+          "text": "関連作品 Adjacent projects"
+        },
+        {
+          "tag": "h3",
+          "text": "ido-bata Website"
+        },
+        {
+          "tag": "h3",
+          "text": "React Compiler Marker CLI"
+        }
+      ],
+      "buttons": [
+        "☰Menu",
+        "GitHub",
+        "解析の設定: 有効"
+      ],
+      "imgCount": 3,
+      "brokenImgs": [],
+      "horizontalScroll": false,
+      "scrollWidth": 1280,
+      "clientWidth": 1280,
+      "hasIframe": 0,
+      "iframeSrcs": [],
+      "bodyBg": "rgb(237, 237, 232)",
+      "sectionHeadings": [
+        {
+          "id": "portfolio-section-motivation",
+          "text": "動機 Motivation"
+        },
+        {
+          "id": "portfolio-section-implementation",
+          "text": "実装 Implementation"
+        },
+        {
+          "id": "portfolio-section-evidence",
+          "text": "成果 Evidence"
+        },
+        {
+          "id": "portfolio-section-adjacent",
+          "text": "関連作品 Adjacent projects"
+        }
+      ],
+      "linkRow": [
+        {
+          "text": "GitHub",
+          "href": "https://github.com/rebuildup/ac-test"
+        }
+      ],
+      "rawTextLinkCount": 5,
+      "bareUrlText": 0,
+      "png": "/home/basic/work/my-web-2026/.tmp/audit1551/captures/1615-trusted-ac-test-pc1280.png"
+    },
+    "sp390": {
+      "viewport": {
+        "key": "sp390",
+        "width": 390,
+        "height": 844
+      },
+      "pageHeight": 2574,
+      "h1Text": "ac-test",
+      "h1Lines": 1,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "ac-test"
+        },
+        {
+          "tag": "h2",
+          "text": "動機 Motivation"
+        },
+        {
+          "tag": "h2",
+          "text": "実装 Implementation"
+        },
+        {
+          "tag": "h2",
+          "text": "成果 Evidence"
+        },
+        {
+          "tag": "h2",
+          "text": "関連作品 Adjacent projects"
+        },
+        {
+          "tag": "h3",
+          "text": "ido-bata Website"
+        },
+        {
+          "tag": "h3",
+          "text": "React Compiler Marker CLI"
+        }
+      ],
+      "buttons": [
+        "☰Menu",
+        "GitHub",
+        "解析の設定: 有効"
+      ],
+      "imgCount": 3,
+      "brokenImgs": [],
+      "horizontalScroll": false,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "hasIframe": 0,
+      "iframeSrcs": [],
+      "bodyBg": "rgb(237, 237, 232)",
+      "sectionHeadings": [
+        {
+          "id": "portfolio-section-motivation",
+          "text": "動機 Motivation"
+        },
+        {
+          "id": "portfolio-section-implementation",
+          "text": "実装 Implementation"
+        },
+        {
+          "id": "portfolio-section-evidence",
+          "text": "成果 Evidence"
+        },
+        {
+          "id": "portfolio-section-adjacent",
+          "text": "関連作品 Adjacent projects"
+        }
+      ],
+      "linkRow": [
+        {
+          "text": "GitHub",
+          "href": "https://github.com/rebuildup/ac-test"
+        }
+      ],
+      "rawTextLinkCount": 5,
+      "bareUrlText": 0,
+      "png": "/home/basic/work/my-web-2026/.tmp/audit1551/captures/1615-trusted-ac-test-sp390.png"
+    }
+  },
+  "consentClicked": "button:has-text(\"同意\")"
+}

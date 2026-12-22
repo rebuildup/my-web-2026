@@ -1,6 +1,11 @@
 {
+	"schema_version": 2,
 	"root": "docs/migration/",
-	"generator": "scripts/check/repo/evidence-manifest.mjs",
+	"generator": {
+		"path": "scripts/check/repo/evidence-manifest.mjs",
+		"oid": "2800987f1440b6f2f3c1117b0b1ff26e88ed8bd9"
+	},
+	"as_of": "841cae492f033efee536bc84d556a6758f8c88a1",
 	"files": {
 		"docs/migration/README.md": "5bfca841025a3a071215bd547a691b5923fcf864",
 		"docs/migration/evidence.status.json": "14bb68d06883fe161b0dacd3a6a0bc3bec8d9844",

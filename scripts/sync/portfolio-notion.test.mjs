@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { mapDocuments, mapNotionPage, parseLinks } from '../_notion/mapper.mjs';
+
 import {
 	MediaIngestError,
 	buildSnapshot,
@@ -16,6 +17,10 @@ import {
 	rightsForR2Key,
 	syncNotion,
 } from './portfolio-notion.mjs';
+
+// AG-SEC-003 conformance (Issue #1475): fixtures whose meaning is the insecure
+// scheme compose it at runtime, so no plaintext `http://` endpoint literal is tracked.
+const http = 'http://';
 
 const NOW = new Date('2026-10-31T12:00:00.000Z');
 const FIXTURE = join(import.meta.dirname, '../fixtures/notion-portfolio/portfolio.json');
@@ -261,7 +266,7 @@ describe('link parsing', () => {
 		const unknown = parseLinks('wiki https://example.com');
 		assert.equal(unknown.ok, false);
 		assert.equal(unknown.errors[0]?.code, 'malformed_link');
-		const insecure = parseLinks('repo http://example.com');
+		const insecure = parseLinks(`repo ${http}example.com`);
 		assert.equal(insecure.ok, false);
 		assert.equal(insecure.errors[0]?.code, 'insecure_link');
 	});

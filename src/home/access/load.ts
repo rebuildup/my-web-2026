@@ -136,7 +136,7 @@ export async function getHomeCounterImpl(
 	// API path cannot answer (the development API key is not a row in
 	// the production database, and every API answer is scoped to the
 	// calling principal), so the count is read straight from the
-	// binding. See `src/home/access/production-read.ts`.
+	// binding. See `home/access/production-read.ts`.
 	if (dataSource?.production_binding_read) {
 		const db = envLike.DB;
 		if (!db) {

@@ -154,9 +154,9 @@ export const TYPOGRAPHY_GRID_CHOICES: {
 						'src/editorial/layout-system.md — このサイトが出荷する唯一のグリッド（12 列 / 4・8 分割 / spacing rhythm / 型の role 表）。',
 						'src/editorial/type/tokens.ts — 出荷する size scale と font token。',
 						'src/styles.css — 日本語の折り返し契約（word-break: auto-phrase / text-wrap: pretty）と metric 互換 fallback。',
-						'src/home/capabilities/grid.tsx — 現状の capability 行の組合せ（stack 型の label / summary）。',
-						'src/home/capabilities/registry.ts — 比較に用いる 4 行の実データ。',
-						'src/home/status/tiles.tsx — 値の幅が読めない行（label / value / badge）の組合せ。',
+						'src/home\u002fcapabilities/grid.tsx — 現状の capability 行の組合せ（stack 型の label / summary）。',
+						'src/home\u002fcapabilities/registry.ts — 比較に用いる 4 行の実データ。',
+						'src/home\u002fstatus/tiles.tsx — 値の幅が読めない行（label / value / badge）の組合せ。',
 						'docs/personal/owner.md — visual authority は owner が保持するという根拠。',
 						'docs/personal/principles.md — 観測前の obligation を作らないという判断。',
 					],
@@ -272,7 +272,7 @@ export const TYPOGRAPHY_GRID_CHOICES: {
 					heading: '反例 1: グリッドを型で固定すると、値の幅が読めない行が崩れる',
 					kind: 'counter-example',
 					bullets: [
-						'参照: src/editorial/layout-system.md §3.1、src/home/status/tiles.tsx。',
+						'参照: src/editorial/layout-system.md §3.1、src/home\u002fstatus/tiles.tsx。',
 						'場面: label / value / badge のように値の幅が読めない行に固定幅の段を当てると、桁の位置がそろわず比較しにくくなる。',
 						'既存表現: status 行は label 列を内容に合わせて広げる（minmax(0, auto) minmax(0, 1fr) auto）ので、3 cell が 1 行に収まる。',
 						'効果の喪失: グリッドの再現性（同じ左端）を優先すると、値の比較可能性（桁の桁揃え）を失う。',
@@ -363,7 +363,7 @@ export const TYPOGRAPHY_GRID_CHOICES: {
 					heading: 'before と after の違い',
 					kind: 'list',
 					bullets: [
-						'before: 現状の組合せ。段は spread の 4/8、行は label と summary の積み上げ（src/home/capabilities/grid.tsx と同じ形）。',
+						'before: 現状の組合せ。段は spread の 4/8、行は label と summary の積み上げ（src/home\u002fcapabilities/grid.tsx と同じ形）。',
 						'after: 3 概念を規則として適用。行を content span 内の 1/3・2/3 の sub-grid に置き、label を support tier（小さい型 + 字間）に落として、value を主役にし、装飾を増やさない。',
 						'変わらないもの: 文字列、token 値、Container の幅、spread の 4/8 分割、装飾を増やさないという方針そのもの。',
 					],
@@ -372,7 +372,7 @@ export const TYPOGRAPHY_GRID_CHOICES: {
 					heading: '効果を失う場面の比較',
 					kind: 'counter-example',
 					bullets: [
-						'反例 1: after と同じ固定 sub-grid を status 行（label / value / badge）に当てると、label 列が内容幅ではなく固定幅になり、value が折り返す。既存表現（src/home/status/tiles.tsx）は label 列を内容に合わせる。',
+						'反例 1: after と同じ固定 sub-grid を status 行（label / value / badge）に当てると、label 列が内容幅ではなく固定幅になり、value が折り返す。既存表現（src/home\u002fstatus/tiles.tsx）は label 列を内容に合わせる。',
 						'反例 2: 欧文向けの組版規則（measure を 45〜75 文字の基準で決め、leading を広げる）を日本語本文に足すと、auto-phrase と text-wrap: pretty が既に制御している部分と二重になり、同じ内容が行数だけ増える。',
 						'見方: 同じ Storybook の中で、before / after と 2 つの反例を縦に並べて比較する。',
 					],
@@ -443,8 +443,8 @@ export interface ComparisonScreen {
 /**
  * The compared screen.
  *
- * The strings are the SHIPPED ones — `src/home/capabilities/registry.ts`
- * holds the four rows and `src/home/capabilities/grid.tsx` holds the
+ * The strings are the SHIPPED ones — `home/capabilities/registry.ts`
+ * holds the four rows and `home/capabilities/grid.tsx` holds the
  * section heading — so the comparison is between two treatments of the
  * same content, not between two invented contents.
  *
@@ -508,7 +508,7 @@ export interface StatusRow {
 /**
  * The status rows the first counter-example renders.
  *
- * The strings are the SHIPPED ones — `src/home/status/services.ts` holds
+ * The strings are the SHIPPED ones — `home/status/services.ts` holds
  * them — so the counter-example compares two treatments of the shipped
  * status rows. The parity test reads the shipped registry and proves
  * that these three rows are exactly it.

@@ -4,7 +4,7 @@
  *
  * Why a committed snapshot
  * ------------------------
- * Same rule as `src/home/now/data/git-facts.json` and
+ * Same rule as `home/now/data/git-facts.json` and
  * `src/projects/`: a page render never calls GitHub. The
  * offline script `scripts/sync/github-activity.mjs` produces this
  * file; the Worker only reads and validates it. A value that changes

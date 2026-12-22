@@ -2,7 +2,7 @@
 
 - 対象: Issue #825 `refactor(tools): Tool を sandbox 付き iframe から first-party 同一 origin 配信へ変える`
 - branch: `825`（`release-0-8-1` から作成済み。base commit `4778028c`）
-- 決定: [ADR-0020](../adr/ADR-0020-tool-first-party-same-origin-delivery.md) を参照
+- 決定: [ADR-0020](../adr/ADR-0020.md) を参照
   （方向性は owner 承認済み、本文は PR review 待ち）
 - この文書は実装の指示であり、決定ではない。判断に迷ったら ADR-0020 と Issue #825 の
   受け入れ条件に戻る。
@@ -284,7 +284,7 @@ advisory で、実行時の authority は `embed-policy.ts` と
 | `vite.config.ts` L128–L145 | opaque origin の説明を削除。wildcard CORS は**挙動を変えず**、「ADR-0020 以前の理由で付いており、same-origin の module 読み込みには不要。公開 static asset なので残す。削除は別の header tightening ticket」と書く。 |
 | `scripts/ogp/card.mjs` L169 / `scripts/rewrite/asset-paths.mjs` L30 / `scripts/rewrite/asset-paths.test.mjs` L110 / `scripts/check-bundle/budget.mjs` L450 / `scripts/capture/design/previews.mjs` L18 | 「sandboxed iframe」を「Tool iframe」に。**挙動は変えない**。 |
 | `scripts/reports/audit/embed-policy.mjs` | レポート文言を新 policy に合わせる。first-party は「sandbox: none (first-party)」。 |
-| `docs/adr/ADR-0006-tools-submodule-policy.md` | Re-evaluation triggers に 1 行追加: 「The sandbox half of the trigger was decided by ADR-0020 (Issue #825): first-party Tool frames carry no sandbox.」 |
+| `docs/adr/ADR-0006.md` | Re-evaluation triggers に 1 行追加: 「The sandbox half of the trigger was decided by ADR-0020 (Issue #825): first-party Tool frames carry no sandbox.」 |
 
 **書き換えない（歴史的記録）**: `docs/verification/backlog/closure-audit-2026-10-31.md`、
 `docs/verification/tools/completion-inventory.md`、`quality/ledgers/closure-ledger.json`。

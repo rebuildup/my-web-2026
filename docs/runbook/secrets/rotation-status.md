@@ -4,7 +4,7 @@
 > [`infisical-secrets.md`](infisical.md) を拡張するものであり、
 > **置き換えない**。cross-link:
 > [`AGENTS.md §4`](../../../AGENTS.md) /
-> [`ADR-0015`](../../adr/ADR-0015-infisical-env-management.md) /
+> [`ADR-0015`](../../adr/ADR-0015.md) /
 > [`cloudflare-workers-builds.md`](../ci/cloudflare-workers-builds.md) /
 > [`release.md`](../../release.md).
 >

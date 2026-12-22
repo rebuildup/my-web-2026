@@ -8,7 +8,7 @@
  * photographs the card AS SERVED by the running app — the data comes
  * from the `getHomeGitHubActivity` server function, which prefers the
  * D1 snapshot when one is pushed and falls back to the committed
- * `src/home/feed/github-activity.json`. There is no story to render
+ * `home/feed/github-activity.json`. There is no story to render
  * instead: the card's content is decided server-side, so a harness
  * capture would prove nothing about what visitors see.
  *

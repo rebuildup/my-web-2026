@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { CurrentProjectRecord } from '../../../home/now/data/types.ts';
+import type { CurrentProjectRecord } from '../../../home\u002fnow/data/types.ts';
 import { CURRENT_HEIGHT, CURRENT_WIDTH, renderCurrentSvg } from './current.ts';
 
 /**

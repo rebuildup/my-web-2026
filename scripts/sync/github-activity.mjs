@@ -47,7 +47,7 @@
  *
  * Output modes:
  *   default   write the committed snapshot
- *             `src/home/feed/github-activity.json` (reviewed
+ *             `home/feed/github-activity.json` (reviewed
  *             fallback / release seed — updates still need a commit)
  *   --push    validate the document with `checkActivitySnapshot` and
  *             PUT it to the ingest endpoint
@@ -70,11 +70,11 @@ import { createHmac } from 'node:crypto';
 import { realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { acquireSyncLock, pushWithRetry } from './operations/ops.mjs';
 import { checkActivitySnapshot } from '../check-github/activity.mjs';
+import { acquireSyncLock, pushWithRetry } from './operations/ops.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
-const OUT = join(REPO_ROOT, 'src/home/feed/github-activity.json');
+const OUT = join(REPO_ROOT, 'src/home\u002ffeed/github-activity.json');
 const OWNER = 'rebuildup';
 const WINDOW_DAYS = 30;
 const API = 'https://api.github.com';

@@ -176,6 +176,6 @@ node --experimental-strip-types scripts/capture/site/coverage.mjs --probe-only
 ## 7. 参考
 
 - `docs/domain/i18n.md` §5 / §6 / §7
-- `docs/adr/ADR-0017-unicode-normalization-and-url-slug-separation.md`
+- `docs/adr/ADR-0017.md`
 - W3C i18n: <https://www.w3.org/International/>
 - nanaism/yomiyasu（校正ツール。**採用していない**: §2.4 のとおり編集補助であり、本 Issue の判定はそれに依存しない）

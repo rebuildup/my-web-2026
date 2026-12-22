@@ -84,7 +84,7 @@
 				"path": "src/routes/index.tsx",
 				"export": null,
 				"state": "normal",
-				"reproduce": "src/home/chrome/composer.tsx の <main id=\"main\"> へ向かう skip link（ビューポート 1280×720）"
+				"reproduce": "src/home\u002fchrome/composer.tsx の <main id=\"main\"> へ向かう skip link（ビューポート 1280×720）"
 			},
 			"assistiveTechnology": "VoiceOver",
 			"environment": "macOS 15 / Safari 18 / VoiceOver（Cmd+F5 で開始）",

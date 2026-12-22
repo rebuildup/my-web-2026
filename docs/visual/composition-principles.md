@@ -1,6 +1,6 @@
 # Composition principles — 検査対象・判定方法・例外の対応表
 
-> ADR-0023（`docs/adr/ADR-0023-composition-lint-rendered-contract.md`）の
+> ADR-0023（`docs/adr/ADR-0023.md`）の
 > 運用正本。一般的なデザイン原則ごとに「違反となる状態・検出可能な
 > 特徴量・検出方法・正当な例外・誤検出の可能性・検証 fixture」を
 > 対応付ける。機械可読な半分は `quality/composition-contract.json`。

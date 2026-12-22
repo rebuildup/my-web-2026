@@ -4,10 +4,10 @@ import { PublicNav } from '../editorial/menu';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
 import { Container } from '../editorial/primitives/layout/Container.tsx';
-import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
-import { getCompactPrivacyNotice } from '../home/privacy/load.ts';
 import { getHomeReactions } from '../home/public.ts';
-import { ReactionsWidget } from '../home/reactions/widget.tsx';
+import { PrivacyNoticeCompact } from '../home\u002fprivacy/compact.tsx';
+import { getCompactPrivacyNotice } from '../home\u002fprivacy/load.ts';
+import { ReactionsWidget } from '../home\u002freactions/widget.tsx';
 import { DotfilesIntroductionPage } from '../projects/DotfilesIntroductionPage.tsx';
 import { getDotfilesIntroduction } from '../projects/snapshot.ts';
 

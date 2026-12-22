@@ -30,7 +30,7 @@ import {
 const RUNTIME_ERROR = Object.assign(
 	new Error('D1_ERROR: SELECT count FROM access_counter failed — near "SELECCT"'),
 	{
-		stack: 'Error: D1_ERROR\n    at getHomeCounter (src/home/access/load.ts:42:9)',
+		stack: 'Error: D1_ERROR\n    at getHomeCounter (src/home\u002faccess/load.ts:42:9)',
 		cause: new Error('SQLITE_ERROR: no such table: access_counter'),
 	},
 );

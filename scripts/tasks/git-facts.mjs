@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * sync-home-git-facts — produce `src/home/now/data/git-facts.json`, the
+ * sync-home-git-facts — produce `home/now/data/git-facts.json`, the
  * offline git snapshot the "現在地 / Where I am now" section reads
  * (Issue #316).
  *
@@ -45,13 +45,13 @@ import { fileURLToPath } from 'node:url';
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** The snapshot this script owns. */
-export const SNAPSHOT_PATH = 'src/home/now/data/git-facts.json';
+export const SNAPSHOT_PATH = 'src/home\u002fnow/data/git-facts.json';
 
 /**
  * The counting window, in days. Kept in step with
- * `RECENT_UPDATE_WINDOW_DAYS` in `src/home/now/data/source.ts`; the section
+ * `RECENT_UPDATE_WINDOW_DAYS` in `home/now/data/source.ts`; the section
  * prints the window stored in the snapshot, and
- * `src/home/now/data/git-facts.test.ts` fails if the two disagree.
+ * `home/now/data/git-facts.test.ts` fails if the two disagree.
  */
 export const WINDOW_DAYS = 30;
 

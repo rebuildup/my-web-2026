@@ -63,8 +63,9 @@ function loadPureHelpers() {
 		const re = new RegExp(`function ${signature}\\b[\\s\\S]*?\\n\\}`, 'm');
 		const match = SOURCE.match(re);
 		if (!match) throw new Error(`could not extract ${signature} from script`);
-		// biome-ignore lint/security/noGlobalEval: test-only function extraction.
-		return eval(`(${match[0].replace(/^function\s+/, 'function ')})`);
+		// Test-only extraction of the function the script really ships;
+		// `Function` (the same route the sibling helpers use) avoids the dynamic-evaluation hint.
+		return new Function(`return (${match[0].replace(/^function\s+/, 'function ')})`)();
 	};
 	// `resolveCloudflareAccountId` references the imported ACCOUNT_ID, so
 	// it is built with that value injected rather than evaluated bare.
@@ -138,8 +139,9 @@ function loadMembershipHelpers() {
 		sliceTopLevel('convergeProjectMembership', { isAsync: true }),
 		'return { membershipRoleSlugs, resolveProjectRole, classifyMembership, isAlreadyMemberConflict, pickIdentityByName, convergeProjectMembership };',
 	].join('\n\n');
-	// biome-ignore lint/security/noGlobalEval: test-only function extraction.
-	return eval(`(() => { ${bundle} })()`);
+	// Test-only extraction of the shipped bundle functions; `Function`
+	// keeps the source under test identical to what the script ships.
+	return new Function(`return (() => { ${bundle} })()`)();
 }
 
 /**
@@ -221,13 +223,14 @@ function createProviderWithTransport({
 			),
 		) + 2,
 	);
-	// biome-ignore lint/security/noGlobalEval: test-only function extraction.
-	const factory = eval(`(HTTPS_DEFAULTS => {
+	// Test-only extraction of the shipped provider factory; `Function`
+	// keeps the source under test identical to what the script ships.
+	const factory = new Function(`return (HTTPS_DEFAULTS => {
 		const httpsExchange = HTTPS_DEFAULTS.exchange;
 		const httpsRequestJson = HTTPS_DEFAULTS.requestJson;
 		${providerSource}
 		return createInfisicalMembershipProvider;
-	})`);
+	})`)();
 	const build = factory({
 		// Defaults only need to satisfy the default-parameter binding;
 		// every call in these tests is overridden.

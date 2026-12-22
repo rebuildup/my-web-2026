@@ -3,7 +3,7 @@
 > Canonical production delivery path for `https://rebuildup.dev`.
 > Source-controlled by Issue #71 (ADR-0015 Phase 5). Cross-linked
 > from [`AGENTS.md §4`](../../../AGENTS.md) and
-> [`docs/adr/ADR-0015-infisical-env-management.md`](../../adr/ADR-0015-infisical-env-management.md).
+> [`docs/adr/ADR-0015.md`](../../adr/ADR-0015.md).
 
 ## Production deploy authority
 
@@ -679,7 +679,7 @@ authority stays with Cloudflare Workers Builds.
 
 ## References
 
-- [`docs/adr/ADR-0015-infisical-env-management.md`](../../adr/ADR-0015-infisical-env-management.md)
+- [`docs/adr/ADR-0015.md`](../../adr/ADR-0015.md)
   §1 (Infisical SoT) / §6 (consumer API key) / §9 (wrangler
   secrets.required staged design + audit-only semantics).
 - [`AGENTS.md §4`](../../../AGENTS.md).

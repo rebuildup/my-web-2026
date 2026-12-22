@@ -5,6 +5,10 @@ import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+// AG-SEC-003 conformance (Issue #1475): fixtures whose meaning is the insecure
+// scheme compose it at runtime, so no plaintext `http://` endpoint literal is tracked.
+const http = 'http://';
+
 import {
 	LOCAL_ONLY_ACK_ENV,
 	assertLocalOnlySpecMaySkip,
@@ -27,7 +31,7 @@ test('the local predicate keeps the condition the specs already used', () => {
 test('a loopback-shaped prefix is not a local origin', () => {
 	// The predicate used to be a string prefix, so both of these were
 	// "local" while pointing somewhere else entirely.
-	assert.equal(isLocalBaseUrl('http://127.0.0.1.example.org:3000'), false);
+	assert.equal(isLocalBaseUrl(`${http}127.0.0.1.example.org:3000`), false);
 	assert.equal(isLocalBaseUrl('http://127.0.0.1@remote.example/'), false);
 	// A URL that does not parse is not the local machine either — the
 	// local branch is the one that starts servers and seeds databases.

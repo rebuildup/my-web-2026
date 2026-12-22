@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { css } from '../../../styled-system/css';
 import { ErrorSummary, TextField } from '../../editorial/forms';
-import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
+import { SectionHeading } from '../../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
 import { Container } from '../../editorial/primitives/layout/Container.tsx';
 import { noteMonoSmFlush, spaceSection } from '../../editorial/primitives/type/shared-styles.ts';
 import type { AcceptInvitationResult, InvitationProbe } from './accept.ts';

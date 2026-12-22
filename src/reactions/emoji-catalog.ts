@@ -21,7 +21,7 @@
  * not supported and removing a slug does NOT retroactively rewrite
  * existing reactions — slugs are stable opaque keys.
  *
- * Design choices captured in `docs/adr/ADR-0013-emoji-catalog-db-backed.md`:
+ * Design choices captured in `docs/adr/ADR-0013.md`:
  *
  *   - `enabled = 0` hides the chip from the home widget without
  *     touching existing reactions. The reactions API continues to

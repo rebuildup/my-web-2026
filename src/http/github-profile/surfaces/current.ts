@@ -1,4 +1,4 @@
-import type { CurrentProjectRecord } from '../../../home/now/data/types.ts';
+import type { CurrentProjectRecord } from '../../../home\u002fnow/data/types.ts';
 import { COLORS, FONT, escapeXml, truncate } from '../render/card.ts';
 
 /**

@@ -12,7 +12,7 @@ import { z } from 'zod';
  * rejects unknown keys, every field is bounded, and the parsed
  * result is rebuilt field-by-field so nothing the sender included
  * outside the contract can reach `discord_presence_snapshot.payload`.
- * The public read path (`src/home/presence/reader.ts`) re-validates
+ * The public read path (`home/presence/reader.ts`) re-validates
  * the stored document independently — this schema guards the WRITE,
  * the reader guards the READ.
  */

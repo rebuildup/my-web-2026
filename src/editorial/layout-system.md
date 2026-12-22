@@ -7,7 +7,7 @@
 > past the semantic layer.
 >
 > **This file is the operative specification of ADR-0022**
-> (`docs/adr/ADR-0022-editorial-composition-contract.md`). The ADR records
+> (`docs/adr/ADR-0022.md`). The ADR records
 > the decision; this file is what reviewers, the `ui:contract:check` gate
 > (`scripts/check-ui/contract.mjs`, data in `quality/ui/contract.json`)
 > and page authors enforce. Where they disagree, the ADR wins and this

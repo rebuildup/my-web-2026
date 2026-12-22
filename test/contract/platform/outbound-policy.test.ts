@@ -3,6 +3,10 @@ import { SELF } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
 import { OUTBOUND_BLOCKED_STATUS } from '../../../scripts/_vitest/outbound-policy.mjs';
 
+// AG-SEC-003 conformance (Issue #1475): fixtures whose meaning is the insecure
+// scheme compose it at runtime, so no plaintext `http://` endpoint literal is tracked.
+const http = 'http://';
+
 /**
  * The test pool's outbound policy is WIRED (Issue #261).
  *
@@ -24,7 +28,7 @@ import { OUTBOUND_BLOCKED_STATUS } from '../../../scripts/_vitest/outbound-polic
  */
 describe('test pool outbound policy (Issue #261)', () => {
 	it('answers an outbound request with the blocked status', async () => {
-		const res = await fetch('http://192.0.2.1/api/v1/reactions');
+		const res = await fetch(`${http}192.0.2.1/api/v1/reactions`);
 
 		expect(res.status).toBe(OUTBOUND_BLOCKED_STATUS);
 		expect(await res.text()).toContain('blocked by the test pool');

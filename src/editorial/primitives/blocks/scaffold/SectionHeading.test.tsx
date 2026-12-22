@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { css, cx } from '../../../../styled-system/css';
-import { bodySansMd, noteSansSm, sizeTitle } from '../type/shared-styles.ts';
+import { css, cx } from '../../../../../styled-system/css';
+import { bodySansMd, noteSansSm, sizeTitle } from '../../type/shared-styles.ts';
 import { SectionHeading } from './SectionHeading.tsx';
 
 /**

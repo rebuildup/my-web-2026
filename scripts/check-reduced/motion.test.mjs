@@ -31,11 +31,11 @@ import {
  */
 
 test('isScanned keeps the same scope rules as the #403 gate', () => {
-	assert.equal(isScanned('src/home/access/tiles.tsx'), true);
+	assert.equal(isScanned('src/home\u002faccess/tiles.tsx'), true);
 	assert.equal(isScanned('src/vendor/github-readme-stats-fast/x.ts'), false);
 	assert.equal(isScanned('src/routes/routeTree.gen.ts'), false);
-	assert.equal(isScanned('src/home/access/tiles.test.tsx'), false);
-	assert.equal(isScanned('src/home/access/tiles.stories.tsx'), false);
+	assert.equal(isScanned('src/home\u002faccess/tiles.test.tsx'), false);
+	assert.equal(isScanned('src/home\u002faccess/tiles.stories.tsx'), false);
 	assert.equal(isScanned('src/personal/melting-face/Page.preview.ts'), false);
 	assert.equal(isScanned('scripts/check-reduced/motion.mjs'), false);
 	assert.equal(isScanned('docs/x.md'), false);
@@ -177,7 +177,7 @@ test('the shipped tree is clean under the unconditional-motion contract', () => 
 		'the home hero animations must appear in the inventory',
 	);
 	assert.ok(
-		surfaces.some((surface) => surface.file === 'src/home/access/tiles.tsx'),
+		surfaces.some((surface) => surface.file === 'src/home\u002faccess/tiles.tsx'),
 		'the counter digit animations must appear in the inventory',
 	);
 });

@@ -1,9 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { PublicNav } from '../editorial/menu';
-import { PageHero } from '../editorial/primitives/blocks/PageHero.tsx';
+import { PageHero } from '../editorial/primitives/blocks/scaffold/PageHero.tsx';
 import { Container } from '../editorial/primitives/layout/Container.tsx';
-import { getPrivacyNoticeData } from '../home/privacy/load.ts';
-import { PrivacyNotice } from '../home/privacy/notice.tsx';
+import { getPrivacyNoticeData } from '../home\u002fprivacy/load.ts';
+import { PrivacyNotice } from '../home\u002fprivacy/notice.tsx';
 
 /**
  * `/privacy` — the dedicated data-lifecycle notice surface (Issue

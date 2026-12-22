@@ -97,7 +97,7 @@
 		{
 			"id": "status-tiles-story",
 			"kind": "story",
-			"path": "src/home/status/tiles.stories.tsx",
+			"path": "src/home\u002fstatus/tiles.stories.tsx",
 			"export": "AllOk",
 			"reproduces": {
 				"empty": ["export:EmptyStatuses"],

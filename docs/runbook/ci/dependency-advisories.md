@@ -80,7 +80,7 @@ the same verdict is produced by `pnpm run dep-audit:check` locally. That
 divergence is a stated open decision, recorded in
 `quality/profile.yaml#security_gates.dependency_review`.
 
-Because the declaration is `block` ([§6](#6-the-live-state--block)),
+Because the declaration is `block` ([§6](#6-the-live-state-block)),
 this step is now a hard gate in CI: a `critical` / `high` advisory that
 no approved exception covers fails the `validate` job, and unreadable
 advisory data fails it with exit `3`.
@@ -102,7 +102,7 @@ advisory data fails it with exit `3`.
 That is the shape the repository ships today: the gate is **blocking**
 (Issue #645) and it carries **no exception at all**, so every
 `critical` / `high` finding blocks the build
-([§6](#6-the-live-state--block)). An empty ledger is the strictest
+([§6](#6-the-live-state-block)). An empty ledger is the strictest
 state; a record may only be added with an owner approval, and it has to
 name its grounds, an approver, a tracking Issue and an expiry date.
 
@@ -115,7 +115,7 @@ name its grounds, an approver, a tracking Issue and an expiry date.
   non-blocking list.
 - `enforcement` — `block` stops the build on a blocking finding; `audit`
   records it and exits `0`. It never changes what counts as blocking.
-  The repository runs `block` ([§6](#6-the-live-state--block)).
+  The repository runs `block` ([§6](#6-the-live-state-block)).
 - `dataUnavailable` — only `fail` is accepted. A policy that tolerates
   unreadable data would reintroduce the false green this gate exists to
   prevent.
@@ -233,7 +233,7 @@ the HTML report the gate writes, not hand-made; the PNG capture stays in
 | `exception records with no matching advisory`               | the advisory was fixed or renamed                         | delete the record; a stale exception is not a free pass                                                                                                                      |
 | `exception records that match no finding`                   | the record names a `package`/`severity` the document does not report for that advisory | fix the record to the package and severity actually reported, or delete it; a one-package approval does **not** cover the advisory's other packages |
 | `dependency advisory gate: DATA UNAVAILABLE`, exit `3`      | registry unreachable, rate-limited, error document, or an unparsable response | re-run; if it persists the CI runner or the local network is blocking the advisory endpoint. **Never** add `--ignore-registry-errors`: that flag converts an outage into an empty advisory set |
-| `gate declaration …` error, exit `2`                        | unreadable/invalid declaration, an unreadable `--input` path, or bad CLI usage (`--now`, `--format`) | fix the declaration against [§3](#the-declaration); `pnpm exec biome check quality/security/advisory-gate.json` covers formatting                              |
+| `gate declaration …` error, exit `2`                        | unreadable/invalid declaration, an unreadable `--input` path, or bad CLI usage (`--now`, `--format`) | fix the declaration against [§3](#3-the-declaration); `pnpm exec biome check quality/security/advisory-gate.json` covers formatting                              |
 | severity reported as unknown                                | the registry added a severity this gate does not know      | add it to the declaration explicitly, in review; the gate refuses to guess a ranking for it                                                                                  |
 | `severity "…" is declared neither blocking nor reported`     | the declaration leaves a known severity unclassified       | classify it in `blockingSeverities` or `reportedSeverities`; the gate fails closed rather than assuming it is non-blocking                                                    |
 

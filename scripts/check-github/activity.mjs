@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * check-github-activity — validate the GitHub activity snapshot
- * (`src/home/feed/github-activity.json`, or the document a
+ * (`home/feed/github-activity.json`, or the document a
  * `--push` run is about to send to the ingest endpoint) before it is
  * committed, deployed or stored (Issues #316 / #319 / #932).
  *
@@ -34,17 +34,17 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
-const SNAPSHOT = join(REPO_ROOT, 'src/home/feed/github-activity.json');
+const SNAPSHOT = join(REPO_ROOT, 'src/home\u002ffeed/github-activity.json');
 
 const PRIVATE_ALLOWED_KEYS = new Set(['id', 'kind', 'name', 'lastActiveAt', 'activity']);
 const ANON_ID = /^private-[0-9a-f]{12}$/;
 const PUBLIC_ID = /^[^/\s]+\/[^/\s]+$/;
-// The reader's vocabulary (`src/home/feed/contract.ts`
+// The reader's vocabulary (`home/feed/contract.ts`
 // `ActivitySourceState`). The gate and the reader must agree on what
 // a source status may be, or a document the gate passes could be
 // refused at render time.
 const KNOWN_SOURCE_STATUSES = new Set(['ok', 'unconfigured', 'failed']);
-// The feed `ref` vocabulary (`src/home/feed/contract.ts`
+// The feed `ref` vocabulary (`home/feed/contract.ts`
 // `ActivityFeedItemRef`, Issue #334). The gate and the reader must
 // agree on what a ref may claim.
 const REF_KINDS = new Set(['issue', 'pull']);

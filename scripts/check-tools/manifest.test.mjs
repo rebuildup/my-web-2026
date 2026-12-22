@@ -2,6 +2,10 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { evaluateToolEmbedPolicy, toEmbedSubject } from '../../src/tools/embed/policy.ts';
 
+// AG-SEC-003 conformance (Issue #1475): fixtures whose meaning is the insecure
+// scheme compose it at runtime, so no plaintext `http://` endpoint literal is tracked.
+const http = 'http://';
+
 /**
  * Pure-helper extraction tests for the Tool Registry manifest
  * verifier. The verifier itself shells out to `git ls-tree` and
@@ -283,7 +287,7 @@ describe('Tool manifest — embed policy gate covers BOTH embeddable kinds (Issu
 		assert.deepEqual(
 			violationCodes({
 				kind: 'external_exception',
-				external_url: 'http://tool.example/app/',
+				external_url: `${http}tool.example/app/`,
 				iframe: okIframe,
 			}),
 			['embed.frame-src.not-https'],

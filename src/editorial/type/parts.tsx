@@ -5,7 +5,7 @@ import {
 	type LanguageDocument,
 	resolveLanguageRuns,
 } from '../../i18n/locale/parts.ts';
-import { SectionHeading } from '../primitives/blocks/SectionHeading.tsx';
+import { SectionHeading } from '../primitives/blocks/scaffold/SectionHeading.tsx';
 
 /**
  * The shipped language-of-parts surface (Issue #409).

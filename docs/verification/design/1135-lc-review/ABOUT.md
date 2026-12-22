@@ -251,7 +251,7 @@ node scripts/collect/composition-lint.mjs
 
 - runbook: `docs/runbook/review/ui-visual.md`
 - 原則対応表: `docs/visual/composition-principles.md`
-- ADR: `docs/adr/ADR-0022-editorial-composition-contract.md` /
-  `docs/adr/ADR-0023-composition-lint-rendered-contract.md`
+- ADR: `docs/adr/ADR-0022.md` /
+  `docs/adr/ADR-0023.md`
 - 機械判定: `quality/composition-contract.json` / `scripts/judge/composition.mjs`
 - companion 契約: `docs/domain/pet-companion.md` §5.2 / §5.3.1 / §5.4

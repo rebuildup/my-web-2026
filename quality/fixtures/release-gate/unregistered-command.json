@@ -67,7 +67,7 @@
 				"state": "not_applicable",
 				"required": false,
 				"reason": "No staging or preview origin exists for this repository, and this Issue introduces no new service, so there is no scan target to point a scanner at.",
-				"documentation": "docs/adr/ADR-0014-rebuildup-dev-canonical-production-domain.md"
+				"documentation": "docs/adr/ADR-0014.md"
 			}
 		]
 	}

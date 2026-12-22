@@ -376,7 +376,7 @@ function authHeaders(): Record<string, string> {
  * (Issue #450) answers `415 unsupported_media_type` for a declared
  * non-JSON media type. Every body-carrying request in this suite is a
  * JSON request, so it declares `application/json` explicitly — the
- * same header `src/home/{access,reactions}/load.ts` sends in
+ * same header `home/{access,reactions}/load.ts` sends in
  * production.
  */
 function jsonBodyHeaders(base: Record<string, string>): Record<string, string> {

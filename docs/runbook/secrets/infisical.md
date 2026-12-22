@@ -3,7 +3,7 @@
 > Canonical operator reference for the `my-web-2026` Infisical
 > workspace. Source-controlled by Issue #167. Cross-linked from
 > [`AGENTS.md §4`](../../../AGENTS.md),
-> [`ADR-0015`](../../adr/ADR-0015-infisical-env-management.md), and
+> [`ADR-0015`](../../adr/ADR-0015.md), and
 > [`docs/runbook/ci/cloudflare-workers-builds.md`](../ci/cloudflare-workers-builds.md).
 >
 > **Scope.** This runbook answers three operator questions:
@@ -274,12 +274,12 @@ to confirm Tier 1 / Tier 3 name parity after any deploy.
 
 ## 5. Cross-references
 
-- [ADR-0015 §1 SoT boundary](../../adr/ADR-0015-infisical-env-management.md#1-sot-境界)
-- [ADR-0015 §2 Infisical project構成](../../adr/ADR-0015-infisical-env-management.md#2-infisical-project-構成)
-- [ADR-0015 §6 consumer API key rotation](../../adr/ADR-0015-infisical-env-management.md#6-my_web_2026_consumer_api_key-rotation-runbook)
-- [ADR-0015 §7 drift detection](../../adr/ADR-0015-infisical-env-management.md#7-drift-検出)
-- [ADR-0015 §9 wrangler secrets.required staged design](../../adr/ADR-0015-infisical-env-management.md#9-wranglerjsonc-への-secretsrequired-追加-phase-別-staged-設計)
-- [ADR-0015 §11 Initial migration](../../adr/ADR-0015-infisical-env-management.md#11-initial-migration)
+- [ADR-0015 §1 SoT boundary](../../adr/ADR-0015.md#1-sot-境界)
+- [ADR-0015 §2 Infisical project構成](../../adr/ADR-0015.md#2-infisical-project-構成)
+- [ADR-0015 §6 consumer API key rotation](../../adr/ADR-0015.md#6-my_web_2026_consumer_api_key-rotation-runbook)
+- [ADR-0015 §7 drift detection](../../adr/ADR-0015.md#7-drift-検出)
+- [ADR-0015 §9 wrangler secrets.required staged design](../../adr/ADR-0015.md#9-wranglerjsonc-への-secretsrequired-追加-phase-別-staged-設計)
+- [ADR-0015 §11 Initial migration](../../adr/ADR-0015.md#11-initial-migration)
 - [AGENTS.md §4 Cloudflare services policy](../../../AGENTS.md)
 - [Cloudflare Workers Builds runbook](../ci/cloudflare-workers-builds.md)
 - [Consumer API key rotation runbook](api-key-rotation.md)

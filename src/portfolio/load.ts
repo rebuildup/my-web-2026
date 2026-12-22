@@ -31,7 +31,7 @@ import { notionProjects } from './notion/reader.ts';
  *   * the file pulls in D1 / R2 binding types via `PortfolioEnv`,
  *   * those imports must stay server-side (TanStack Start's
  *     import-protection plugin forbids them in client-reachable
- *     modules — see `src/home/reactions/load.ts` for the same
+ *     modules — see `home/reactions/load.ts` for the same
  *     rationale),
  *   * `src/portfolio/index.ts` re-exports a thin surface for
  *     consumers.

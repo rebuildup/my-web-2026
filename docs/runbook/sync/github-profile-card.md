@@ -3,7 +3,7 @@
 Runbook for the images the `rebuildup/rebuildup` profile README
 embeds. The README was redesigned from a single card into a
 multi-section layout (rebuildup/rebuildup#5); the delivery contract is
-`docs/adr/ADR-0025-github-profile-assets.md` and the design record is
+`docs/adr/ADR-0025.md` and the design record is
 `docs/visual/github-profile-readme.md`.
 
 ## Current surface (ADR-0025)

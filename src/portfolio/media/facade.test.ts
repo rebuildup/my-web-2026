@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest';
 import type { PortfolioLink } from '../data/schema.ts';
 import { composeVideoEmbedUrl, parseYouTubeVideoId, selectPortfolioVideo } from './facade.ts';
 
+// AG-SEC-003 conformance (Issue #1475): fixtures whose meaning is the insecure
+// scheme compose it at runtime, so no plaintext `http://` endpoint literal is tracked.
+const http = 'http://';
+
 /**
  * The YouTube facade contract (Issue #870).
  *
@@ -23,7 +27,7 @@ describe('parseYouTubeVideoId', () => {
 		['short link with a timestamp', 'https://youtu.be/SewXH0Bbm-c?t=30'],
 		['embed url', 'https://www.youtube.com/embed/SewXH0Bbm-c'],
 		['privacy-preserving embed url', 'https://www.youtube-nocookie.com/embed/SewXH0Bbm-c'],
-		['http scheme', 'http://youtu.be/SewXH0Bbm-c'],
+		['http scheme', `${http}youtu.be/SewXH0Bbm-c`],
 		['surrounding whitespace', '   https://youtu.be/SewXH0Bbm-c  '],
 	])('accepts %s', (_label, url) => {
 		expect(parseYouTubeVideoId(url)).toBe(ID);

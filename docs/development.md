@@ -106,7 +106,7 @@ the agent. The versioned form activates only at the Phase 3+ flip
 ## Run
 
 > **Secrets flow from Infisical, not from `.dev.vars`.** See
-> [ADR-0015 §9](adr/ADR-0015-infisical-env-management.md) for the
+> [ADR-0015 §9](adr/ADR-0015.md) for the
 > staged design. Local dev uses the dev environment of the
 > Infisical project pinned by the committed `.infisical.json` in
 > the repo root.
@@ -710,7 +710,7 @@ node --test scripts/check-text/i18n.test.mjs   # fixture で finding class を�
 ```
 
 契約の意味、schema、2 番目の locale を opt-in する手順は
-[`copy/README.md`](../copy/README.md) を参照。
+[`copy/README.md`](../copy/ABOUT.md) を参照。
 
 ## 公開日本語 copy の編集レビュー承認 (Issue #506)
 
@@ -1003,7 +1003,7 @@ pnpm run cf-typegen
 ```
 
 Commit the regenerated `worker-configuration.d.ts` in the same PR.
-See [ADR-0004](adr/ADR-0004-cloudflare-services-policy.md) for the
+See [ADR-0004](adr/ADR-0004.md) for the
 "purpose-based service selection" rule and the deferred services
 list.
 
@@ -1109,7 +1109,7 @@ a pass. Details and the last report are in
    `src/http/<name>.ts` if the surface grows).
 5. Document the new binding in [docs/architecture.md](architecture.md).
 6. Add an ADR if the binding introduces a new Cloudflare service
-   (see [ADR-0004](adr/ADR-0004-cloudflare-services-policy.md)).
+   (see [ADR-0004](adr/ADR-0004.md)).
 
 ## Troubleshooting (quick reference)
 

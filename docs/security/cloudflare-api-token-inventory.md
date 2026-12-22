@@ -99,7 +99,7 @@ All test values are literal fake strings (`'fake-token-for-dry-run-mention'`, `'
 
 | File | Reference | Notes |
 | --- | --- | --- |
-| `docs/adr/ADR-0015-infisical-env-management.md:348` | "build_token_uuid と `CLOUDFLARE_API_TOKEN` の 2 系統を避け、Build token に集約" | ADR §11-type statement: production uses `build_token_uuid`, not `CLOUDFLARE_API_TOKEN` |
+| `docs/adr/ADR-0015.md:348` | "build_token_uuid と `CLOUDFLARE_API_TOKEN` の 2 系統を避け、Build token に集約" | ADR §11-type statement: production uses `build_token_uuid`, not `CLOUDFLARE_API_TOKEN` |
 | `docs/development.md:56` | `export CLOUDFLARE_API_TOKEN=...` | Local-development setup snippet (operator convention, not enforced) |
 | `docs/runbook/ci/cloudflare-workers-builds.md:196-197` | "An explicit `CLOUDFLARE_API_TOKEN` remains supported for operator/local diagnostics." | Explicit delineation: token is for operator diagnostics only, production uses Workers Builds |
 | `docs/security.md:48` | CI/deploy step reference | Outdated wording; the line still suggests CI may consume `CLOUDFLARE_API_TOKEN`, but the actual workflows (`ci.yml`, `prod-smoke.yml`) do NOT reference it. Follow-up: clarify the wording in `docs/security.md` |

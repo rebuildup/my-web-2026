@@ -128,15 +128,15 @@ describe('collectAuditedFiles', () => {
 describe('collectServedSourceAssets', () => {
 	it('finds assets named by a relative import, including ?url and the ~ alias', () => {
 		const root = makeFixture({
-			'src/home/access/tiles.tsx':
+			'src/home\u002faccess/tiles.tsx':
 				"import zero from '../digits/0.webp?url';\nimport icon from '~/entry/icon.svg';\n",
-			'src/home/digits/0.webp': 'bytes',
+			'src/home\u002fdigits/0.webp': 'bytes',
 			'src/entry/icon.svg': 'bytes',
 			'src/entry/unused.png': 'bytes',
 		});
 		assert.deepEqual(collectServedSourceAssets(root).files, [
 			'src/entry/icon.svg',
-			'src/home/digits/0.webp',
+			'src/home\u002fdigits/0.webp',
 		]);
 	});
 
@@ -157,8 +157,8 @@ describe('collectServedSourceAssets', () => {
 			// Only a test names this one. A test is not in the client
 			// build, so its `?url` import ships nothing — auditing it would
 			// make the scope larger than the bytes a visitor receives.
-			'src/home/digits/0.webp': 'bytes',
-			'src/home/access/tiles.test.tsx': "import zero from '../digits/0.webp?url';\n",
+			'src/home\u002fdigits/0.webp': 'bytes',
+			'src/home\u002faccess/tiles.test.tsx': "import zero from '../digits/0.webp?url';\n",
 		});
 		assert.deepEqual(collectServedSourceAssets(root).files, ['src/named.png']);
 	});
@@ -552,8 +552,8 @@ describe('the gate', () => {
 	it('fails when an asset imported from src/** has no record', () => {
 		const root = makeFixture({
 			'public/icons/one.png': 'bytes',
-			'src/home/access/tiles.tsx': "import zero from '../digits/0.webp?url';\n",
-			'src/home/digits/0.webp': 'bytes',
+			'src/home\u002faccess/tiles.tsx': "import zero from '../digits/0.webp?url';\n",
+			'src/home\u002fdigits/0.webp': 'bytes',
 			LICENSE: 'MIT fixture\n',
 			'quality/licensing/license-inventory.json': JSON.stringify(recordFor()),
 		});
@@ -570,15 +570,15 @@ describe('the gate', () => {
 	it('downgrades a declared-unreviewed asset to S002 without clearing it', () => {
 		const root = makeFixture({
 			'public/icons/one.png': 'bytes',
-			'src/home/access/tiles.tsx': "import zero from '../digits/0.webp?url';\n",
-			'src/home/digits/0.webp': 'bytes',
+			'src/home\u002faccess/tiles.tsx': "import zero from '../digits/0.webp?url';\n",
+			'src/home\u002fdigits/0.webp': 'bytes',
 			LICENSE: 'MIT fixture\n',
 			'quality/licensing/license-inventory.json': JSON.stringify(recordFor()),
 			'quality/licensing/license-pending.json': JSON.stringify({
 				schema: 'asset-license-pending.v1',
 				entries: [
 					{
-						path: 'src/home/digits/0.webp',
+						path: 'src/home\u002fdigits/0.webp',
 						reason: 'generated here, but the rasterised font rights are unverified',
 						ownerDecision: 'pending',
 					},
@@ -630,8 +630,8 @@ describe('the gate', () => {
 	it('fails when a ledger entry is now covered by a record', () => {
 		const root = makeFixture({
 			'public/icons/one.png': 'bytes',
-			'src/home/access/tiles.tsx': "import zero from '../digits/0.webp?url';\n",
-			'src/home/digits/0.webp': 'bytes',
+			'src/home\u002faccess/tiles.tsx': "import zero from '../digits/0.webp?url';\n",
+			'src/home\u002fdigits/0.webp': 'bytes',
 			LICENSE: 'MIT fixture\n',
 			'quality/licensing/license-inventory.json': JSON.stringify({
 				...recordFor(),
@@ -639,7 +639,7 @@ describe('the gate', () => {
 					{
 						...recordFor().assets[0],
 						id: 'fixture-digits',
-						covers: ['src/home/digits/**'],
+						covers: ['src/home\u002fdigits/**'],
 					},
 				],
 			}),
@@ -647,7 +647,7 @@ describe('the gate', () => {
 				schema: 'asset-license-pending.v1',
 				entries: [
 					{
-						path: 'src/home/digits/0.webp',
+						path: 'src/home\u002fdigits/0.webp',
 						reason: 'declared before a record existed; the record now covers it',
 						ownerDecision: 'pending',
 					},

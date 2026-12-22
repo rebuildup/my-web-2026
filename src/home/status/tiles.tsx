@@ -1,6 +1,6 @@
 import { css } from '../../../styled-system/css';
-import { PageSection } from '../../editorial/primitives/blocks/PageSection.tsx';
-import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
+import { PageSection } from '../../editorial/primitives/blocks/scaffold/PageSection.tsx';
+import { SectionHeading } from '../../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
 import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
 import { StateMark } from '../../editorial/primitives/feedback/StateMark.tsx';
 import { noteSansMd } from '../../editorial/primitives/type/shared-styles.ts';
@@ -47,7 +47,7 @@ export interface StatusTilesProps {
 	 * Issue #884 merges the three "is this site up right now" blocks —
 	 * platform health, page views, reactions — into ONE Home section.
 	 * The composition that groups them belongs to
-	 * `src/home/chrome/composer.tsx` (it owns the Home reading order), so the
+	 * `home/chrome/composer.tsx` (it owns the Home reading order), so the
 	 * composer renders the section heading and this component renders
 	 * `'body'`: the description it owns, the rows, the observed-at
 	 * line and the known incidents. The default `'section'` is the
@@ -129,7 +129,7 @@ function statusFor(
  * the absence instead of implying a fault.
  *
  * Issue #502 — the section also publishes the KNOWN INCIDENTS: the
- * committed incident records (`src/home/status/incidents.ts`) and a
+ * committed incident records (`home/status/incidents.ts`) and a
  * link to a public record of each one. The list is a committed data
  * file, never a runtime fetch of a third party, and this component
  * performs NO external communication of its own.

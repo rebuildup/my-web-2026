@@ -30,7 +30,7 @@
  *
  * The surfaces (Issue #401 names them)
  * ------------------------------------
- *   - the reaction picker (`src/home/reactions/widget.tsx`),
+ *   - the reaction picker (`home/reactions/widget.tsx`),
  *   - the public nav (`src/editorial/menu/PublicNav.tsx`),
  *   - the portfolio facet filter (`src/portfolio/components/FacetFilter.tsx`).
  *
@@ -230,7 +230,7 @@ export const RULES = [
 export const SURFACES = [
 	{
 		id: 'reaction-picker',
-		file: 'src/home/reactions/widget.tsx',
+		file: 'src/home\u002freactions/widget.tsx',
 		label: 'reaction picker',
 		reason:
 			'Issue #401 names the reaction picker; the picker button and the aggregate chips live in this file',

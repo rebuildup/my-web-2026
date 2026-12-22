@@ -14,7 +14,7 @@
 -- Single-row table (`id = 1`): the latest accepted snapshot only.
 -- `payload` is the validated JSON document; `received_at` is the
 -- server-side receipt instant used for audit. The public reader
--- (`src/home/presence/reader.ts`) enforces freshness on the
+-- (`home/presence/reader.ts`) enforces freshness on the
 -- snapshot's own `generatedAt`, so a stopped feed degrades to the
 -- unavailable state instead of showing a stale "online".
 --

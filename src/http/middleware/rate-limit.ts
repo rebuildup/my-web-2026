@@ -19,7 +19,7 @@ import { createMiddleware } from 'hono/factory';
  * Response shape on throttle: HTTP 429 with `{ error: 'rate_limited' }`
  * plus a `Retry-After` header (Issue #456). The body is the stable
  * machine contract every consumer keys on
- * (`src/home/reactions/load.ts`, `src/home/access/load.ts`); the
+ * (`home/reactions/load.ts`, `home/access/load.ts`); the
  * header is the human / operator-facing retry hint. Both are part of
  * the documented contract — see `docs/security/write-rate-limit.md`.
  *

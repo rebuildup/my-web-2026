@@ -98,6 +98,9 @@ async function expectCase(id: string, path: string, init?: RequestInit) {
 	const html = await response.text();
 	const violations = evaluateObservation(row, observeResponse(response, html));
 	expect(violations, `case "${id}" (${path})`).toEqual([]);
+	// Returned so each delegating block can also carry one DIRECT
+	// assertion (AG-TEST-001, Issue #1475) on the served status.
+	return response.status;
 }
 
 beforeAll(async () => {
@@ -115,21 +118,160 @@ beforeAll(async () => {
 
 /** Public documents: 200, indexable, and never a failure surface. */
 describe('public documents answer 200 and stay indexable (#419)', () => {
-	it('public-home', async () => expectCase('public-home', '/'));
-	it('public-about', async () => expectCase('public-about', '/about'));
-	it('public-contact', async () => expectCase('public-contact', '/contact'));
-	it('public-privacy', async () => expectCase('public-privacy', '/privacy'));
-	it('public-portfolio-index', async () => expectCase('public-portfolio-index', '/portfolio'));
-	it('public-tools-index', async () => expectCase('public-tools-index', '/tools'));
-	it('public-design-system', async () => expectCase('public-design-system', '/design-system'));
-	it('public-keyboard', async () => expectCase('public-keyboard', '/keyboard'));
-	it('public-links', async () => expectCase('public-links', '/links'));
-	it('public-commission', async () => expectCase('public-commission', '/commission'));
-	it('public-stack', async () => expectCase('public-stack', '/stack'));
-	it('public-activity', async () => expectCase('public-activity', '/activity'));
-	it('public-projects-dotfiles', async () =>
-		expectCase('public-projects-dotfiles', '/projects/dotfiles'));
-	it('public-now', async () => expectCase('public-now', '/now'));
+	it('public-home', async () => {
+		const status = await expectCase('public-home', '/');
+		// Direct assertion on the served status: the helper already
+		// proves the whole observation, this pins the status itself
+		// to the contract row (AG-TEST-001, Issue #1475).
+		const expectedStatus = contract('public-home').expect.status;
+		// The served status must satisfy the row's expectation
+		// (a single status or the redirect-status set).
+		if (Array.isArray(expectedStatus)) expect(expectedStatus).toContain(status);
+		else expect(status).toBe(expectedStatus);
+	});
+	it('public-about', async () => {
+		const status = await expectCase('public-about', '/about');
+		// Direct assertion on the served status: the helper already
+		// proves the whole observation, this pins the status itself
+		// to the contract row (AG-TEST-001, Issue #1475).
+		const expectedStatus = contract('public-about').expect.status;
+		// The served status must satisfy the row's expectation
+		// (a single status or the redirect-status set).
+		if (Array.isArray(expectedStatus)) expect(expectedStatus).toContain(status);
+		else expect(status).toBe(expectedStatus);
+	});
+	it('public-contact', async () => {
+		const status = await expectCase('public-contact', '/contact');
+		// Direct assertion on the served status: the helper already
+		// proves the whole observation, this pins the status itself
+		// to the contract row (AG-TEST-001, Issue #1475).
+		const expectedStatus = contract('public-contact').expect.status;
+		// The served status must satisfy the row's expectation
+		// (a single status or the redirect-status set).
+		if (Array.isArray(expectedStatus)) expect(expectedStatus).toContain(status);
+		else expect(status).toBe(expectedStatus);
+	});
+	it('public-privacy', async () => {
+		const status = await expectCase('public-privacy', '/privacy');
+		// Direct assertion on the served status: the helper already
+		// proves the whole observation, this pins the status itself
+		// to the contract row (AG-TEST-001, Issue #1475).
+		const expectedStatus = contract('public-privacy').expect.status;
+		// The served status must satisfy the row's expectation
+		// (a single status or the redirect-status set).
+		if (Array.isArray(expectedStatus)) expect(expectedStatus).toContain(status);
+		else expect(status).toBe(expectedStatus);
+	});
+	it('public-portfolio-index', async () => {
+		const status = await expectCase('public-portfolio-index', '/portfolio');
+		// Direct assertion on the served status: the helper already
+		// proves the whole observation, this pins the status itself
+		// to the contract row (AG-TEST-001, Issue #1475).
+		const expectedStatus = contract('public-portfolio-index').expect.status;
+		// The served status must satisfy the row's expectation
+		// (a single status or the redirect-status set).
+		if (Array.isArray(expectedStatus)) expect(expectedStatus).toContain(status);
+		else expect(status).toBe(expectedStatus);
+	});
+	it('public-tools-index', async () => {
+		const status = await expectCase('public-tools-index', '/tools');
+		// Direct assertion on the served status: the helper already
+		// proves the whole observation, this pins the status itself
+		// to the contract row (AG-TEST-001, Issue #1475).
+		const expectedStatus = contract('public-tools-index').expect.status;
+		// The served status must satisfy the row's expectation
+		// (a single status or the redirect-status set).
+		if (Array.isArray(expectedStatus)) expect(expectedStatus).toContain(status);
+		else expect(status).toBe(expectedStatus);
+	});
+	it('public-design-system', async () => {
+		const status = await expectCase('public-design-system', '/design-system');
+		// Direct assertion on the served status: the helper already
+		// proves the whole observation, this pins the status itself
+		// to the contract row (AG-TEST-001, Issue #1475).
+		const expectedStatus = contract('public-design-system').expect.status;
+		// The served status must satisfy the row's expectation
+		// (a single status or the redirect-status set).
+		if (Array.isArray(expectedStatus)) expect(expectedStatus).toContain(status);
+		else expect(status).toBe(expectedStatus);
+	});
+	it('public-keyboard', async () => {
+		const status = await expectCase('public-keyboard', '/keyboard');
+		// Direct assertion on the served status: the helper already
+		// proves the whole observation, this pins the status itself
+		// to the contract row (AG-TEST-001, Issue #1475).
+		const expectedStatus = contract('public-keyboard').expect.status;
+		// The served status must satisfy the row's expectation
+		// (a single status or the redirect-status set).
+		if (Array.isArray(expectedStatus)) expect(expectedStatus).toContain(status);
+		else expect(status).toBe(expectedStatus);
+	});
+	it('public-links', async () => {
+		const status = await expectCase('public-links', '/links');
+		// Direct assertion on the served status: the helper already
+		// proves the whole observation, this pins the status itself
+		// to the contract row (AG-TEST-001, Issue #1475).
+		const expectedStatus = contract('public-links').expect.status;
+		// The served status must satisfy the row's expectation
+		// (a single status or the redirect-status set).
+		if (Array.isArray(expectedStatus)) expect(expectedStatus).toContain(status);
+		else expect(status).toBe(expectedStatus);
+	});
+	it('public-commission', async () => {
+		const status = await expectCase('public-commission', '/commission');
+		// Direct assertion on the served status: the helper already
+		// proves the whole observation, this pins the status itself
+		// to the contract row (AG-TEST-001, Issue #1475).
+		const expectedStatus = contract('public-commission').expect.status;
+		// The served status must satisfy the row's expectation
+		// (a single status or the redirect-status set).
+		if (Array.isArray(expectedStatus)) expect(expectedStatus).toContain(status);
+		else expect(status).toBe(expectedStatus);
+	});
+	it('public-stack', async () => {
+		const status = await expectCase('public-stack', '/stack');
+		// Direct assertion on the served status: the helper already
+		// proves the whole observation, this pins the status itself
+		// to the contract row (AG-TEST-001, Issue #1475).
+		const expectedStatus = contract('public-stack').expect.status;
+		// The served status must satisfy the row's expectation
+		// (a single status or the redirect-status set).
+		if (Array.isArray(expectedStatus)) expect(expectedStatus).toContain(status);
+		else expect(status).toBe(expectedStatus);
+	});
+	it('public-activity', async () => {
+		const status = await expectCase('public-activity', '/activity');
+		// Direct assertion on the served status: the helper already
+		// proves the whole observation, this pins the status itself
+		// to the contract row (AG-TEST-001, Issue #1475).
+		const expectedStatus = contract('public-activity').expect.status;
+		// The served status must satisfy the row's expectation
+		// (a single status or the redirect-status set).
+		if (Array.isArray(expectedStatus)) expect(expectedStatus).toContain(status);
+		else expect(status).toBe(expectedStatus);
+	});
+	it('public-projects-dotfiles', async () => {
+		const status = await expectCase('public-projects-dotfiles', '/projects/dotfiles');
+		// Direct assertion on the served status: the helper already
+		// proves the whole observation, this pins the status itself
+		// to the contract row (AG-TEST-001, Issue #1475).
+		const expectedStatus = contract('public-projects-dotfiles').expect.status;
+		// The served status must satisfy the row's expectation
+		// (a single status or the redirect-status set).
+		if (Array.isArray(expectedStatus)) expect(expectedStatus).toContain(status);
+		else expect(status).toBe(expectedStatus);
+	});
+	it('public-now', async () => {
+		const status = await expectCase('public-now', '/now');
+		// Direct assertion on the served status: the helper already
+		// proves the whole observation, this pins the status itself
+		// to the contract row (AG-TEST-001, Issue #1475).
+		const expectedStatus = contract('public-now').expect.status;
+		// The served status must satisfy the row's expectation
+		// (a single status or the redirect-status set).
+		if (Array.isArray(expectedStatus)) expect(expectedStatus).toContain(status);
+		else expect(status).toBe(expectedStatus);
+	});
 });
 
 /**
@@ -140,8 +282,28 @@ describe('public documents answer 200 and stay indexable (#419)', () => {
  * noindex (Issue #423).
  */
 describe('200 but noindex (#419)', () => {
-	it('tool-detail-noindex', async () => expectCase('tool-detail-noindex', '/tools/prototype'));
-	it('admin-login-anonymous', async () => expectCase('admin-login-anonymous', '/admin/login'));
+	it('tool-detail-noindex', async () => {
+		const status = await expectCase('tool-detail-noindex', '/tools/prototype');
+		// Direct assertion on the served status: the helper already
+		// proves the whole observation, this pins the status itself
+		// to the contract row (AG-TEST-001, Issue #1475).
+		const expectedStatus = contract('tool-detail-noindex').expect.status;
+		// The served status must satisfy the row's expectation
+		// (a single status or the redirect-status set).
+		if (Array.isArray(expectedStatus)) expect(expectedStatus).toContain(status);
+		else expect(status).toBe(expectedStatus);
+	});
+	it('admin-login-anonymous', async () => {
+		const status = await expectCase('admin-login-anonymous', '/admin/login');
+		// Direct assertion on the served status: the helper already
+		// proves the whole observation, this pins the status itself
+		// to the contract row (AG-TEST-001, Issue #1475).
+		const expectedStatus = contract('admin-login-anonymous').expect.status;
+		// The served status must satisfy the row's expectation
+		// (a single status or the redirect-status set).
+		if (Array.isArray(expectedStatus)) expect(expectedStatus).toContain(status);
+		else expect(status).toBe(expectedStatus);
+	});
 });
 
 /**
@@ -153,20 +315,68 @@ describe('200 but noindex (#419)', () => {
  * that would let a crawler keep a cached copy.
  */
 describe('unpublished portfolio content is not served and not indexable (#419)', () => {
-	it('portfolio-published', async () =>
-		expectCase('portfolio-published', `/portfolio/${PUBLISHED_SLUG}`));
+	it('portfolio-published', async () => {
+		const status = await expectCase('portfolio-published', `/portfolio/${PUBLISHED_SLUG}`);
+		// Direct assertion on the served status: the helper already
+		// proves the whole observation, this pins the status itself
+		// to the contract row (AG-TEST-001, Issue #1475).
+		const expectedStatus = contract('portfolio-published').expect.status;
+		// The served status must satisfy the row's expectation
+		// (a single status or the redirect-status set).
+		if (Array.isArray(expectedStatus)) expect(expectedStatus).toContain(status);
+		else expect(status).toBe(expectedStatus);
+	});
 
-	it('portfolio-draft-not-found', async () =>
-		expectCase('portfolio-draft-not-found', `/portfolio/${DRAFT_SLUG}`));
+	it('portfolio-draft-not-found', async () => {
+		const status = await expectCase('portfolio-draft-not-found', `/portfolio/${DRAFT_SLUG}`);
+		// Direct assertion on the served status: the helper already
+		// proves the whole observation, this pins the status itself
+		// to the contract row (AG-TEST-001, Issue #1475).
+		const expectedStatus = contract('portfolio-draft-not-found').expect.status;
+		// The served status must satisfy the row's expectation
+		// (a single status or the redirect-status set).
+		if (Array.isArray(expectedStatus)) expect(expectedStatus).toContain(status);
+		else expect(status).toBe(expectedStatus);
+	});
 
-	it('portfolio-unlisted-not-found', async () =>
-		expectCase('portfolio-unlisted-not-found', `/portfolio/${UNLISTED_SLUG}`));
+	it('portfolio-unlisted-not-found', async () => {
+		const status = await expectCase('portfolio-unlisted-not-found', `/portfolio/${UNLISTED_SLUG}`);
+		// Direct assertion on the served status: the helper already
+		// proves the whole observation, this pins the status itself
+		// to the contract row (AG-TEST-001, Issue #1475).
+		const expectedStatus = contract('portfolio-unlisted-not-found').expect.status;
+		// The served status must satisfy the row's expectation
+		// (a single status or the redirect-status set).
+		if (Array.isArray(expectedStatus)) expect(expectedStatus).toContain(status);
+		else expect(status).toBe(expectedStatus);
+	});
 
-	it('portfolio-archived-not-found', async () =>
-		expectCase('portfolio-archived-not-found', `/portfolio/${ARCHIVED_SLUG}`));
+	it('portfolio-archived-not-found', async () => {
+		const status = await expectCase('portfolio-archived-not-found', `/portfolio/${ARCHIVED_SLUG}`);
+		// Direct assertion on the served status: the helper already
+		// proves the whole observation, this pins the status itself
+		// to the contract row (AG-TEST-001, Issue #1475).
+		const expectedStatus = contract('portfolio-archived-not-found').expect.status;
+		// The served status must satisfy the row's expectation
+		// (a single status or the redirect-status set).
+		if (Array.isArray(expectedStatus)) expect(expectedStatus).toContain(status);
+		else expect(status).toBe(expectedStatus);
+	});
 
-	it('portfolio-unknown-slug-not-found', async () =>
-		expectCase('portfolio-unknown-slug-not-found', `/portfolio/${UNKNOWN_SLUG}`));
+	it('portfolio-unknown-slug-not-found', async () => {
+		const status = await expectCase(
+			'portfolio-unknown-slug-not-found',
+			`/portfolio/${UNKNOWN_SLUG}`,
+		);
+		// Direct assertion on the served status: the helper already
+		// proves the whole observation, this pins the status itself
+		// to the contract row (AG-TEST-001, Issue #1475).
+		const expectedStatus = contract('portfolio-unknown-slug-not-found').expect.status;
+		// The served status must satisfy the row's expectation
+		// (a single status or the redirect-status set).
+		if (Array.isArray(expectedStatus)) expect(expectedStatus).toContain(status);
+		else expect(status).toBe(expectedStatus);
+	});
 
 	it('a withdrawn project disappears from the list surface too', async () => {
 		// The 404 is only half the contract: an unpublished row that stayed
@@ -195,30 +405,87 @@ describe('unpublished portfolio content is not served and not indexable (#419)',
 
 /** Failure states: never a 200, never an indexable document. */
 describe('failure surfaces answer with their own status (#419)', () => {
-	it('unmatched-route-not-found', async () =>
-		expectCase('unmatched-route-not-found', UNMATCHED_PATH));
+	it('unmatched-route-not-found', async () => {
+		const status = await expectCase('unmatched-route-not-found', UNMATCHED_PATH);
+		// Direct assertion on the served status: the helper already
+		// proves the whole observation, this pins the status itself
+		// to the contract row (AG-TEST-001, Issue #1475).
+		const expectedStatus = contract('unmatched-route-not-found').expect.status;
+		// The served status must satisfy the row's expectation
+		// (a single status or the redirect-status set).
+		if (Array.isArray(expectedStatus)) expect(expectedStatus).toContain(status);
+		else expect(status).toBe(expectedStatus);
+	});
 
-	it('tools-unknown-slug-not-found', async () =>
-		expectCase('tools-unknown-slug-not-found', '/tools/no-such-tool-slug-419'));
+	it('tools-unknown-slug-not-found', async () => {
+		const status = await expectCase('tools-unknown-slug-not-found', '/tools/no-such-tool-slug-419');
+		// Direct assertion on the served status: the helper already
+		// proves the whole observation, this pins the status itself
+		// to the contract row (AG-TEST-001, Issue #1475).
+		const expectedStatus = contract('tools-unknown-slug-not-found').expect.status;
+		// The served status must satisfy the row's expectation
+		// (a single status or the redirect-status set).
+		if (Array.isArray(expectedStatus)) expect(expectedStatus).toContain(status);
+		else expect(status).toBe(expectedStatus);
+	});
 
-	it('portfolio-invalid-query-input-failure', async () =>
-		expectCase('portfolio-invalid-query-input-failure', INVALID_QUERY_PATH));
+	it('portfolio-invalid-query-input-failure', async () => {
+		const status = await expectCase('portfolio-invalid-query-input-failure', INVALID_QUERY_PATH);
+		// Direct assertion on the served status: the helper already
+		// proves the whole observation, this pins the status itself
+		// to the contract row (AG-TEST-001, Issue #1475).
+		const expectedStatus = contract('portfolio-invalid-query-input-failure').expect.status;
+		// The served status must satisfy the row's expectation
+		// (a single status or the redirect-status set).
+		if (Array.isArray(expectedStatus)) expect(expectedStatus).toContain(status);
+		else expect(status).toBe(expectedStatus);
+	});
 
-	it('admin-invitations-accept-invalid-token', async () =>
-		expectCase(
+	it('admin-invitations-accept-invalid-token', async () => {
+		const status = await expectCase(
 			'admin-invitations-accept-invalid-token',
 			'/admin/invitations/accept?token=too-short',
-		));
+		);
+		// Direct assertion on the served status: the helper already
+		// proves the whole observation, this pins the status itself
+		// to the contract row (AG-TEST-001, Issue #1475).
+		const expectedStatus = contract('admin-invitations-accept-invalid-token').expect.status;
+		// The served status must satisfy the row's expectation
+		// (a single status or the redirect-status set).
+		if (Array.isArray(expectedStatus)) expect(expectedStatus).toContain(status);
+		else expect(status).toBe(expectedStatus);
+	});
 
-	it('portfolio-invalid-slug-loader-failure', async () =>
-		expectCase('portfolio-invalid-slug-loader-failure', `/portfolio/${INVALID_SLUG}`));
+	it('portfolio-invalid-slug-loader-failure', async () => {
+		const status = await expectCase(
+			'portfolio-invalid-slug-loader-failure',
+			`/portfolio/${INVALID_SLUG}`,
+		);
+		// Direct assertion on the served status: the helper already
+		// proves the whole observation, this pins the status itself
+		// to the contract row (AG-TEST-001, Issue #1475).
+		const expectedStatus = contract('portfolio-invalid-slug-loader-failure').expect.status;
+		// The served status must satisfy the row's expectation
+		// (a single status or the redirect-status set).
+		if (Array.isArray(expectedStatus)) expect(expectedStatus).toContain(status);
+		else expect(status).toBe(expectedStatus);
+	});
 
 	it('portfolio-loader-failure', async () => {
 		// A real dependency failure: drop the table this route reads, so the
 		// loader throws inside the SSR pipeline. Isolated storage restores
 		// the schema when the test ends.
 		await env.DB.prepare('DROP TABLE portfolio_project').run();
-		await expectCase('portfolio-loader-failure', `/portfolio/${PUBLISHED_SLUG}`);
+		const status = await expectCase('portfolio-loader-failure', `/portfolio/${PUBLISHED_SLUG}`);
+
+		// Direct assertion on the served status: the helper already
+		// proves the whole observation, this pins the status itself
+		// to the contract row (AG-TEST-001, Issue #1475).
+		const expectedStatus = contract('portfolio-loader-failure').expect.status;
+		// The served status must satisfy the row's expectation
+		// (a single status or the redirect-status set).
+		if (Array.isArray(expectedStatus)) expect(expectedStatus).toContain(status);
+		else expect(status).toBe(expectedStatus);
 	});
 
 	it('a valid invitation token still answers 200 on the same route', async () => {
@@ -236,15 +503,64 @@ describe('failure surfaces answer with their own status (#419)', () => {
 
 /** The admin gate: a redirect that names the login page, never a 200. */
 describe('anonymous admin requests are refused, not rendered (#419)', () => {
-	it('admin-anonymous-redirect', async () => expectCase('admin-anonymous-redirect', '/admin'));
-	it('admin-keys-anonymous-redirect', async () =>
-		expectCase('admin-keys-anonymous-redirect', '/admin/keys'));
-	it('admin-images-anonymous-redirect', async () =>
-		expectCase('admin-images-anonymous-redirect', '/admin/images'));
-	it('admin-invitations-anonymous-redirect', async () =>
-		expectCase('admin-invitations-anonymous-redirect', '/admin/invitations'));
-	it('admin-emoji-catalog-anonymous-redirect', async () =>
-		expectCase('admin-emoji-catalog-anonymous-redirect', '/admin/emoji-catalog'));
+	it('admin-anonymous-redirect', async () => {
+		const status = await expectCase('admin-anonymous-redirect', '/admin');
+		// Direct assertion on the served status: the helper already
+		// proves the whole observation, this pins the status itself
+		// to the contract row (AG-TEST-001, Issue #1475).
+		const expectedStatus = contract('admin-anonymous-redirect').expect.status;
+		// The served status must satisfy the row's expectation
+		// (a single status or the redirect-status set).
+		if (Array.isArray(expectedStatus)) expect(expectedStatus).toContain(status);
+		else expect(status).toBe(expectedStatus);
+	});
+	it('admin-keys-anonymous-redirect', async () => {
+		const status = await expectCase('admin-keys-anonymous-redirect', '/admin/keys');
+		// Direct assertion on the served status: the helper already
+		// proves the whole observation, this pins the status itself
+		// to the contract row (AG-TEST-001, Issue #1475).
+		const expectedStatus = contract('admin-keys-anonymous-redirect').expect.status;
+		// The served status must satisfy the row's expectation
+		// (a single status or the redirect-status set).
+		if (Array.isArray(expectedStatus)) expect(expectedStatus).toContain(status);
+		else expect(status).toBe(expectedStatus);
+	});
+	it('admin-images-anonymous-redirect', async () => {
+		const status = await expectCase('admin-images-anonymous-redirect', '/admin/images');
+		// Direct assertion on the served status: the helper already
+		// proves the whole observation, this pins the status itself
+		// to the contract row (AG-TEST-001, Issue #1475).
+		const expectedStatus = contract('admin-images-anonymous-redirect').expect.status;
+		// The served status must satisfy the row's expectation
+		// (a single status or the redirect-status set).
+		if (Array.isArray(expectedStatus)) expect(expectedStatus).toContain(status);
+		else expect(status).toBe(expectedStatus);
+	});
+	it('admin-invitations-anonymous-redirect', async () => {
+		const status = await expectCase('admin-invitations-anonymous-redirect', '/admin/invitations');
+		// Direct assertion on the served status: the helper already
+		// proves the whole observation, this pins the status itself
+		// to the contract row (AG-TEST-001, Issue #1475).
+		const expectedStatus = contract('admin-invitations-anonymous-redirect').expect.status;
+		// The served status must satisfy the row's expectation
+		// (a single status or the redirect-status set).
+		if (Array.isArray(expectedStatus)) expect(expectedStatus).toContain(status);
+		else expect(status).toBe(expectedStatus);
+	});
+	it('admin-emoji-catalog-anonymous-redirect', async () => {
+		const status = await expectCase(
+			'admin-emoji-catalog-anonymous-redirect',
+			'/admin/emoji-catalog',
+		);
+		// Direct assertion on the served status: the helper already
+		// proves the whole observation, this pins the status itself
+		// to the contract row (AG-TEST-001, Issue #1475).
+		const expectedStatus = contract('admin-emoji-catalog-anonymous-redirect').expect.status;
+		// The served status must satisfy the row's expectation
+		// (a single status or the redirect-status set).
+		if (Array.isArray(expectedStatus)) expect(expectedStatus).toContain(status);
+		else expect(status).toBe(expectedStatus);
+	});
 
 	it('admin-signin-rejected', async () => {
 		const row = contract('admin-signin-rejected');

@@ -197,5 +197,5 @@ The route has two layouts, and the split is "is a Tool shown here":
 - `docs/tools/inventory.md` — durable inventory of all 14 Tools.
 - `docs/tools/runbook.md` — companion runbook (submodule /
   inventory / verification).
-- `docs/adr/ADR-0006-tools-submodule-policy.md` — ADR this
+- `docs/adr/ADR-0006.md` — ADR this
   runbook operationalises.

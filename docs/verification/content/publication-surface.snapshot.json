@@ -752,7 +752,7 @@
 				"kind": "external",
 				"id": true,
 				"files": [
-					"src/http/seo/README.md",
+					"src/http/seo/ABOUT.md",
 					"src/http/seo/sitemap.ts"
 				]
 			},
@@ -762,7 +762,7 @@
 				"kind": "external",
 				"id": true,
 				"files": [
-					"src/http/seo/README.md",
+					"src/http/seo/ABOUT.md",
 					"src/http/seo/sitemap.ts"
 				]
 			},
@@ -866,8 +866,8 @@
 					"public/github-profile/stack/light-desktop.svg",
 					"public/github-profile/stack/light-mobile.svg",
 					"src/editorial/primitives/media/Symbol.tsx",
-					"src/home/chrome/mark.tsx",
-					"src/home/reactions/controls/share.tsx",
+					"src/home\u002fchrome/mark.tsx",
+					"src/home\u002freactions/controls/share.tsx",
 					"src/http/github-profile/data/bands.ts",
 					"src/http/github-profile/data/status.ts",
 					"src/http/github-profile/render/card.ts",
@@ -1201,7 +1201,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1210,7 +1210,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1219,7 +1219,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1228,7 +1228,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1237,7 +1237,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1246,7 +1246,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1255,7 +1255,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1264,7 +1264,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1273,7 +1273,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1282,7 +1282,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1291,7 +1291,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1300,7 +1300,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1309,7 +1309,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1318,7 +1318,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1327,7 +1327,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1336,7 +1336,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1345,7 +1345,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1354,7 +1354,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1363,7 +1363,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1372,7 +1372,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1381,7 +1381,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1390,7 +1390,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1399,7 +1399,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1408,7 +1408,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1417,7 +1417,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1426,7 +1426,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1435,7 +1435,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1444,7 +1444,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1453,7 +1453,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1462,7 +1462,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1471,7 +1471,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1480,7 +1480,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1489,7 +1489,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1498,7 +1498,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1507,7 +1507,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1516,7 +1516,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1525,7 +1525,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1534,7 +1534,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1543,7 +1543,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1552,7 +1552,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1561,7 +1561,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1570,7 +1570,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1579,7 +1579,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1588,7 +1588,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1597,7 +1597,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1606,7 +1606,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1615,7 +1615,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1624,7 +1624,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1633,7 +1633,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1642,7 +1642,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1651,7 +1651,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1660,7 +1660,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1669,7 +1669,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1678,7 +1678,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1687,7 +1687,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1696,7 +1696,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1705,7 +1705,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1714,7 +1714,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1723,7 +1723,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1732,7 +1732,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1741,7 +1741,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1750,7 +1750,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1759,7 +1759,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1768,7 +1768,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1777,7 +1777,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1786,7 +1786,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1795,7 +1795,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1804,7 +1804,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1813,7 +1813,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1822,7 +1822,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1831,7 +1831,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1840,7 +1840,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1849,7 +1849,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1858,7 +1858,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1867,7 +1867,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1876,7 +1876,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1885,7 +1885,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1894,7 +1894,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1903,7 +1903,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1912,7 +1912,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1921,7 +1921,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1930,7 +1930,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1939,7 +1939,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1948,7 +1948,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1957,7 +1957,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1966,7 +1966,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1975,7 +1975,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1984,7 +1984,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -1993,7 +1993,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2002,7 +2002,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2011,7 +2011,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2020,7 +2020,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2029,7 +2029,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2038,7 +2038,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2047,7 +2047,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2056,7 +2056,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2065,7 +2065,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2074,7 +2074,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2083,7 +2083,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2092,7 +2092,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2101,7 +2101,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2110,7 +2110,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2119,7 +2119,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2128,7 +2128,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2137,7 +2137,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2146,7 +2146,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2155,7 +2155,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2164,7 +2164,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2173,7 +2173,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2182,7 +2182,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2191,7 +2191,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2200,7 +2200,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2209,7 +2209,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2218,7 +2218,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2227,7 +2227,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2236,7 +2236,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2245,7 +2245,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2254,7 +2254,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2263,7 +2263,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2272,7 +2272,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2281,7 +2281,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2290,7 +2290,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2299,7 +2299,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2308,7 +2308,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2317,7 +2317,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2326,7 +2326,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2335,7 +2335,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2344,7 +2344,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2353,7 +2353,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2362,7 +2362,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2371,7 +2371,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2380,7 +2380,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2389,7 +2389,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2398,7 +2398,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2407,7 +2407,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2416,7 +2416,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2425,7 +2425,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2434,7 +2434,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2443,7 +2443,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2452,7 +2452,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2461,7 +2461,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2470,7 +2470,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2479,7 +2479,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2488,7 +2488,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2497,7 +2497,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2506,7 +2506,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2515,7 +2515,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2524,7 +2524,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2533,7 +2533,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2542,7 +2542,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2551,7 +2551,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2560,7 +2560,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2569,7 +2569,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2578,7 +2578,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2587,7 +2587,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2596,7 +2596,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2605,7 +2605,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2614,7 +2614,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2623,7 +2623,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2632,7 +2632,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2641,7 +2641,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2650,7 +2650,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2659,7 +2659,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2668,7 +2668,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2677,7 +2677,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2686,7 +2686,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2695,7 +2695,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2704,7 +2704,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2713,7 +2713,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2722,7 +2722,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2731,7 +2731,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2740,7 +2740,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2749,7 +2749,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2758,7 +2758,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2767,7 +2767,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2776,7 +2776,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2785,7 +2785,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2794,7 +2794,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2803,7 +2803,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2812,7 +2812,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2821,7 +2821,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2830,7 +2830,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2839,7 +2839,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2848,7 +2848,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2857,7 +2857,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2866,7 +2866,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2875,7 +2875,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2884,7 +2884,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2893,7 +2893,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2902,7 +2902,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2911,7 +2911,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2920,7 +2920,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2929,7 +2929,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2938,7 +2938,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2947,7 +2947,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2956,7 +2956,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2965,7 +2965,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2974,7 +2974,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2983,7 +2983,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -2992,7 +2992,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -3001,7 +3001,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -3010,7 +3010,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -3019,7 +3019,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -3028,7 +3028,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -3037,7 +3037,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -3046,7 +3046,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -3055,7 +3055,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -3064,7 +3064,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -3073,7 +3073,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -3082,7 +3082,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -3091,7 +3091,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -3100,7 +3100,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -3109,7 +3109,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -3118,7 +3118,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -3127,7 +3127,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -3136,7 +3136,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -3145,7 +3145,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -3154,7 +3154,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -3163,7 +3163,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -3172,7 +3172,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -3181,7 +3181,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -3190,7 +3190,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -3199,7 +3199,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -3208,7 +3208,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -3217,7 +3217,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -3226,7 +3226,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -3235,7 +3235,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -3244,7 +3244,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -3253,7 +3253,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -3262,7 +3262,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -3271,7 +3271,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/vendor/github-readme-stats-fast/themes/README.md"
+					"src/vendor/github-readme-stats-fast/themes/ABOUT.md"
 				]
 			},
 			{
@@ -3280,7 +3280,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/home/feed/live/state.ts",
+					"src/home\u002ffeed/live/state.ts",
 					"src/keyboard/components/KeyboardPage.tsx"
 				]
 			},
@@ -3644,7 +3644,7 @@
 					"src/about/profile/data.ts",
 					"src/about/profile/links.ts",
 					"src/contact/channels.json",
-					"src/home/guide/ledger.ts",
+					"src/home\u002fguide/ledger.ts",
 					"src/personal/handle-map/Page.preview.ts"
 				]
 			},
@@ -3699,7 +3699,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/home/feed/github-activity.json",
+					"src/home\u002ffeed/github-activity.json",
 					"src/portfolio/notion/snapshot.json"
 				]
 			},
@@ -3799,7 +3799,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/home/feed/github-activity.json",
+					"src/home\u002ffeed/github-activity.json",
 					"src/portfolio/notion/snapshot.json"
 				]
 			},
@@ -3845,7 +3845,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/home/feed/github-activity.json"
+					"src/home\u002ffeed/github-activity.json"
 				]
 			},
 			{
@@ -3854,7 +3854,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/home/feed/github-activity.json",
+					"src/home\u002ffeed/github-activity.json",
 					"src/personal/engagement/Page.preview.ts",
 					"src/portfolio/data/seed.ts"
 				]
@@ -3865,7 +3865,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/home/feed/github-activity.json",
+					"src/home\u002ffeed/github-activity.json",
 					"src/projects/DotfilesIntroductionPage.tsx",
 					"src/projects/dotfiles.json"
 				]
@@ -4002,7 +4002,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/home/chrome/composer.stories.tsx"
+					"src/home\u002fchrome/composer.stories.tsx"
 				]
 			},
 			{
@@ -4056,7 +4056,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/home/feed/github-activity.json"
+					"src/home\u002ffeed/github-activity.json"
 				]
 			},
 			{
@@ -4096,9 +4096,9 @@
 					"src/about/profile/skills.ts",
 					"src/activity/fixtures.ts",
 					"src/contact/channels.json",
-					"src/home/chrome/composer.stories.tsx",
-					"src/home/chrome/footer.tsx",
-					"src/home/feed/github-activity.json",
+					"src/home\u002fchrome/composer.stories.tsx",
+					"src/home\u002fchrome/footer.tsx",
+					"src/home\u002ffeed/github-activity.json",
 					"src/personal/engagement/Page.preview.ts",
 					"src/personal/manifesto/Page.preview.ts",
 					"src/portfolio/data/seed.ts",
@@ -4139,7 +4139,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/http/security-txt/README.md",
+					"src/http/security-txt/ABOUT.md",
 					"src/http/security-txt/policy.json"
 				]
 			},
@@ -4158,8 +4158,8 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/home/status/incidents.ts",
-					"src/home/status/tiles.stories.tsx"
+					"src/home\u002fstatus/incidents.ts",
+					"src/home\u002fstatus/tiles.stories.tsx"
 				]
 			},
 			{
@@ -4195,7 +4195,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/home/feed/github-activity.json",
+					"src/home\u002ffeed/github-activity.json",
 					"src/projects/DotfilesIntroductionPage.tsx",
 					"src/projects/dotfiles.json"
 				]
@@ -4206,7 +4206,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/home/feed/github-activity.json"
+					"src/home\u002ffeed/github-activity.json"
 				]
 			},
 			{
@@ -4215,7 +4215,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/home/feed/github-activity.json",
+					"src/home\u002ffeed/github-activity.json",
 					"src/personal/engagement/Page.preview.ts",
 					"src/portfolio/data/seed.ts"
 				]
@@ -4253,7 +4253,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/home/feed/github-activity.json"
+					"src/home\u002ffeed/github-activity.json"
 				]
 			},
 			{
@@ -4271,7 +4271,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/home/feed/github-activity.json"
+					"src/home\u002ffeed/github-activity.json"
 				]
 			},
 			{
@@ -4280,7 +4280,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/home/feed/github-activity.json"
+					"src/home\u002ffeed/github-activity.json"
 				]
 			},
 			{
@@ -4298,7 +4298,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/home/feed/github-activity.json"
+					"src/home\u002ffeed/github-activity.json"
 				]
 			},
 			{
@@ -4316,7 +4316,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/home/feed/github-activity.json"
+					"src/home\u002ffeed/github-activity.json"
 				]
 			},
 			{
@@ -4334,7 +4334,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/home/feed/github-activity.json"
+					"src/home\u002ffeed/github-activity.json"
 				]
 			},
 			{
@@ -4352,7 +4352,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/home/feed/github-activity.json"
+					"src/home\u002ffeed/github-activity.json"
 				]
 			},
 			{
@@ -4370,7 +4370,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/home/feed/github-activity.json"
+					"src/home\u002ffeed/github-activity.json"
 				]
 			},
 			{
@@ -4388,7 +4388,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/home/feed/github-activity.json"
+					"src/home\u002ffeed/github-activity.json"
 				]
 			},
 			{
@@ -4406,7 +4406,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/home/feed/github-activity.json"
+					"src/home\u002ffeed/github-activity.json"
 				]
 			},
 			{
@@ -4424,7 +4424,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/home/feed/github-activity.json"
+					"src/home\u002ffeed/github-activity.json"
 				]
 			},
 			{
@@ -4442,7 +4442,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/home/feed/github-activity.json"
+					"src/home\u002ffeed/github-activity.json"
 				]
 			},
 			{
@@ -4460,7 +4460,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/home/feed/github-activity.json"
+					"src/home\u002ffeed/github-activity.json"
 				]
 			},
 			{
@@ -4478,7 +4478,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/home/feed/github-activity.json"
+					"src/home\u002ffeed/github-activity.json"
 				]
 			},
 			{
@@ -4496,7 +4496,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/home/feed/github-activity.json"
+					"src/home\u002ffeed/github-activity.json"
 				]
 			},
 			{
@@ -4514,7 +4514,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/home/feed/github-activity.json",
+					"src/home\u002ffeed/github-activity.json",
 					"src/portfolio/notion/snapshot.json"
 				]
 			},
@@ -4569,7 +4569,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/home/feed/github-activity.json"
+					"src/home\u002ffeed/github-activity.json"
 				]
 			},
 			{
@@ -4723,7 +4723,7 @@
 					"src/http/outbound/fetch.ts",
 					"src/http/policy/security-headers.json",
 					"src/http/security-txt/document.ts",
-					"src/http/seo/README.md",
+					"src/http/seo/ABOUT.md",
 					"src/http/seo/sitemap.ts",
 					"src/personal/flat-vs-depth/Page.preview.ts",
 					"src/portfolio/components/Markdown.tsx",
@@ -4825,7 +4825,7 @@
 				"kind": "origin",
 				"id": false,
 				"files": [
-					"src/http/seo/README.md"
+					"src/http/seo/ABOUT.md"
 				]
 			},
 			{
@@ -4861,7 +4861,7 @@
 				"kind": "origin",
 				"id": false,
 				"files": [
-					"src/http/seo/README.md"
+					"src/http/seo/ABOUT.md"
 				]
 			},
 			{
@@ -4937,7 +4937,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/home/reactions/controls/share.tsx"
+					"src/home\u002freactions/controls/share.tsx"
 				]
 			},
 			{
@@ -4955,7 +4955,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/home/presence/fixtures.ts"
+					"src/home\u002fpresence/fixtures.ts"
 				]
 			},
 			{
@@ -5027,7 +5027,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/home/reactions/controls/share.tsx"
+					"src/home\u002freactions/controls/share.tsx"
 				]
 			},
 			{
@@ -5091,7 +5091,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/home/reactions/controls/share.tsx"
+					"src/home\u002freactions/controls/share.tsx"
 				]
 			},
 			{

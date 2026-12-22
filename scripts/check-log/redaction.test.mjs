@@ -93,7 +93,7 @@ describe('scripts/check-log/redaction.mjs — runtime console gate', () => {
 	it('flags every console method, not just console.log', () => {
 		const result = runGate({
 			...BASELINE,
-			'src/home/status/panel.tsx':
+			'src/home\u002fstatus/panel.tsx':
 				"export const P = () => {\n\tconsole.warn('a');\n\tconsole.debug('b');\n\tconsole.trace('c');\n\treturn null;\n};\n",
 		});
 		assert.equal(result.status, 1);
@@ -116,7 +116,7 @@ describe('scripts/check-log/redaction.mjs — runtime console gate', () => {
 	it('flags a declared console alias too', () => {
 		const result = runGate({
 			...BASELINE,
-			'src/home/status/panel.tsx':
+			'src/home\u002fstatus/panel.tsx':
 				'const out = console;\nexport const P = () => {\n\tout.log("x");\n\treturn null;\n};\n',
 		});
 		assert.equal(result.status, 1);

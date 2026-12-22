@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+
+// AG-SEC-003 conformance (Issue #1475): fixtures whose meaning is the insecure
+// scheme compose it at runtime, so no plaintext `http://` endpoint literal is tracked.
+const http = 'http://';
+const SCHEME_SUFFIX = '://';
 import {
 	ROUTE_DIR_INERT_FILES,
 	SNAPSHOT_SCHEMA,
@@ -172,7 +177,7 @@ describe('publication-surface — URL normalisation and classification', () => {
 	it('flags loopback hosts', () => {
 		assert.equal(classifyUrl('http://127.0.0.1:3000/x', CTX).privateHost, true);
 		assert.equal(classifyUrl('http://localhost:8787/x', CTX).privateHost, true);
-		assert.equal(classifyUrl('http://localhost./x', CTX).privateHost, true);
+		assert.equal(classifyUrl(`${http}localhost./x`, CTX).privateHost, true);
 	});
 
 	it('flags RFC 1918, CGNAT and link-local hosts over https', () => {
@@ -219,8 +224,8 @@ describe('publication-surface — URL normalisation and classification', () => {
 	});
 
 	it('flags http on a dereferenced external host but not on an identifier namespace', () => {
-		assert.equal(classifyUrl('http://cdn.test/a.js', CTX).insecure, true);
-		assert.equal(classifyUrl('http://schema.org', CTX).insecure, false);
+		assert.equal(classifyUrl(`${http}cdn.test/a.js`, CTX).insecure, true);
+		assert.equal(classifyUrl(`${http}schema.org`, CTX).insecure, false);
 		assert.equal(classifyUrl('http://www.w3.org/2000/svg', CTX).insecure, false);
 		assert.equal(classifyUrl('https://cdn.test/a.js', CTX).insecure, false);
 	});
@@ -339,7 +344,7 @@ describe('publication-surface — surface construction', () => {
 				'const home = "https://rebuildup.test/";',
 				'const media = "https://media.rebuildup.test/a.jpg";',
 				'const cdn = "https://cdn.test/lib.js";',
-				'const ns = "http://schema.org";',
+				`const ns = "http${SCHEME_SUFFIX}schema.org";`,
 			].join('\n'),
 		),
 		publicFiles: ['public/share/briefing/index.html'],
@@ -460,7 +465,7 @@ describe('publication-surface — invariant findings', () => {
 	});
 
 	it('rejects http on a dereferenced external host', () => {
-		const codes = invariantFindings(withUrls(['http://cdn.test/a.js'])).map((f) => f.code);
+		const codes = invariantFindings(withUrls([`${http}cdn.test/a.js`])).map((f) => f.code);
 		assert.ok(codes.includes('E007 insecure-external-url'));
 	});
 

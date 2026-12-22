@@ -4,7 +4,7 @@
  * 960` coordinate space as `editorial/primitives/media/materialSymbolPaths.ts`.
  *
  * The data lives in its own module rather than beside its JSX callers
- * under `src/home/reactions/` (that directory is at its file-count
+ * under `home/reactions/` (that directory is at its file-count
  * limit):
  * Panda's extractor resolves same-file string constants used as props,
  * and `d` is a property it knows — a literal path next to its usage is

@@ -270,5 +270,5 @@ Infisical は ADR-0015 の secret SoT の実体（`scripts/deploy/with-secrets.m
 - [`quality/security/install-scripts.json`](../../../quality/security/install-scripts.json)（判断記録）
 - [`pnpm-workspace.yaml`](../../../pnpm-workspace.yaml)（実行許可）
 - [`docs/security.md`](../../security.md)（security policy からの導線）
-- [`ADR-0015`](../../adr/ADR-0015-infisical-env-management.md)（secret SoT / `@infisical/cli` の位置づけ）
-- [`ADR-0003`](../../adr/ADR-0003-package-manager.md)（pnpm 採用の判断）
+- [`ADR-0015`](../../adr/ADR-0015.md)（secret SoT / `@infisical/cli` の位置づけ）
+- [`ADR-0003`](../../adr/ADR-0003.md)（pnpm 採用の判断）

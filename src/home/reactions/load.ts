@@ -189,7 +189,7 @@ export interface HomeReactionsRequestContext {
  * `ShallowErrorPlugin`.
  *
  * This mirrors the sibling home loaders, which already degrade rather
- * than throw (`getHomeCounter` in `src/home/access/load.ts`,
+ * than throw (`getHomeCounter` in `home/access/load.ts`,
  * `probeCloudflareHealth` in `src/cloudflare/health.ts`). The internal
  * error goes to the redacting logger only; the visitor sees an empty
  * catalog.

@@ -714,7 +714,7 @@ change_risk_mapping:
     gate: fast
   architecture_boundary:
     gate: fast
-    note: 'scripts/check/repo/architecture.mjs rejects reverse owner dependencies; src/home/status/** may use the documented runtime health edges and registered home→http schema edges must be import type only'
+    note: 'scripts/check/repo/architecture.mjs rejects reverse owner dependencies; the home status tree (home/status/**) may use the documented runtime health edges and registered home→http schema edges must be import type only'
   storybook_story_change:
     gate: fast
     note: 'scripts/check-storybook/ownership.mjs walks every story the .storybook/main.ts stories globs match; a runtime import of routes / server.ts / http / cloudflare / cloudflare:workers anywhere in the closure fails the gate, an unresolvable in-src specifier or an unreadable subject set exits 2 (not run) instead of passing, and comments/strings are masked so a documented import example is not read as an edge'
@@ -1368,6 +1368,7 @@ compatibility:
       - 'regex detection: comments match the same patterns as live declarations, for both feature detection and fallback evidence'
       - 'registry model: an adoption that nobody declares in features[] / guarded_features[] is not detected at all'
 
+# <a id="security_gates"></a> decision block (local Markdown links anchor here; see AG-SOT-001)
 security_gates:
   secret_rotation_status:
     enabled: true
@@ -1677,6 +1678,7 @@ cloudflare_config_drift:
   documentation: 'docs/runbook/ci/cloudflare-config-drift.md'
   verification_artifact: 'docs/verification/security/cloudflare-config-drift.webp'
   owner_issue: '#480'
+# <a id="r2_media_key_set_audit"></a> decision block (local Markdown links anchor here; see AG-SOT-001)
 r2_media_key_set_audit:
   command: 'pnpm run r2:media:audit'
   report_command: 'pnpm run r2:media:audit:report'
@@ -1710,6 +1712,7 @@ r2_media_key_set_audit:
   verification_artifact: 'docs/verification/security/r2-media-key-set-audit.webp'
   owner_issue: '#577'
 
+# <a id="operator_mfa_audit"></a> decision block (local Markdown links anchor here; see AG-SOT-001)
 operator_mfa_audit:
   command: 'pnpm run check:operator-mfa'
   report_command: 'pnpm run verify:operator-mfa-checklist-screenshot'
@@ -1767,6 +1770,7 @@ operator_mfa_audit:
 # is an offline, repository-state gate by contract, so the gate runs as
 # a step of the CI `validate` job instead - the same split as the
 # dependency advisory gate, which needs the registry.
+# <a id="copy_editorial_approval"></a> decision block (local Markdown links anchor here; see AG-SOT-001)
 copy_editorial_approval:
   surfaces: 'quality/text/editorial-surfaces.json (opt-in: a changed file is public copy only when it matches publicCopyGlobs, is named in publicCopyFiles, and matches no excludeGlobs)'
   ledger: 'quality/text/editorial-approvals.json (owner approval records - or records whose owner decision is still pending, Issue #754 - matched to a change set by fingerprint)'
@@ -1854,6 +1858,7 @@ copy_editorial_approval:
 # What it deliberately does NOT do: it never removes a sentence from the
 # publication, never proposes a replacement wording, and never declares
 # an expression to be untrue. Unpublishing is an owner decision.
+# <a id="stale_content_review"></a> decision block (local Markdown links anchor here; see AG-SOT-001)
 stale_content_review:
   registry: 'quality/stale-review.json (owner review dates, matched to the expression text)'
   surfaces: 'quality/text/editorial-surfaces.json (the same declaration the editorial approval gate reads - publicCopyGlobs + publicCopyFiles)'
@@ -1912,6 +1917,7 @@ stale_content_review:
 # change. The blocking decision belongs to #506, which asks whether a
 # public copy change carries an owner approval record. Only the explicit
 # local `--strict` flag turns an `attention` finding into exit 1.
+# <a id="japanese_copy_review"></a> decision block (local Markdown links anchor here; see AG-SOT-001)
 japanese_copy_review:
   surfaces: 'quality/text/japanese-surfaces.json (article Markdown globs plus a baseDeclaration pointer to quality/text/editorial-surfaces.json, so public UI copy and About prose have one definition)'
   command: 'pnpm run copy:diff:report -- --base=<ref>'

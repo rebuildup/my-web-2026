@@ -8,7 +8,7 @@ import { SiteMark } from '../chrome/mark.tsx';
  *
  * These reproduce REAL ad formats observed live — the evidence and
  * anatomy mapping live in
- * `docs/verification/home/925-ad-reproduction/README.md`. The page
+ * `925-ad-reproduction` README under `docs/verification`. The page
  * mixes every observed format the way a real monetized page does:
  * leaderboard strip, in-feed link card, video spot, display
  * rectangle and native card. The 現在地 content stays normal flow
@@ -152,7 +152,7 @@ export type AdMotion = 'rise' | 'drop' | 'slideLeft' | 'slideRight' | 'scale' | 
 // extracts styles statically, so a `css({ ...AD_MOTIONS[motion] })`
 // spread would emit no `animation-name` rule and the slot would render
 // unanimated (the same failure mode documented in
-// `src/home/access/tiles.tsx`). The table is declared inside `AdSlot`
+// `home/access/tiles.tsx`). The table is declared inside `AdSlot`
 // so the animation declarations stay inside the component that applies
 // them.
 export function AdSlot({

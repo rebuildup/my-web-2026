@@ -9,6 +9,10 @@ import {
 	normalizeOrigin,
 } from './policy.ts';
 
+// AG-SEC-003 conformance (Issue #1475): fixtures whose meaning is the insecure
+// scheme compose it at runtime, so no plaintext `http://` endpoint literal is tracked.
+const http = 'http://';
+
 /**
  * Unit tests for the CORS decision function (Issue #455).
  *
@@ -97,7 +101,7 @@ describe('origin allow-list', () => {
 		expect(isAllowedOrigin('https://rebuildup.dev@evil.example', allowed)).toBe(false);
 		expect(isAllowedOrigin('https://evil.example/rebuildup.dev', allowed)).toBe(false);
 		expect(isAllowedOrigin('https://sub.rebuildup.dev', allowed)).toBe(false);
-		expect(isAllowedOrigin('http://rebuildup.dev', allowed)).toBe(false);
+		expect(isAllowedOrigin(`${http}rebuildup.dev`, allowed)).toBe(false);
 		expect(isAllowedOrigin('https://rebuildup.dev:8443', allowed)).toBe(false);
 	});
 

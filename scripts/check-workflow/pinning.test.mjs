@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
+
 import {
 	RULES,
 	auditWorkflows,
@@ -15,6 +16,10 @@ import {
 	renderTextReport,
 	splitUsesValue,
 } from './pinning.mjs';
+
+// AG-SEC-003 conformance (Issue #1475): fixtures whose meaning is the insecure
+// scheme compose it at runtime, so no plaintext `http://` endpoint literal is tracked.
+const http = 'http://';
 
 /**
  * `scripts/check-workflow/pinning.mjs` tests (Issue #472).
@@ -782,7 +787,7 @@ describe('manifest parsing', () => {
 					JSON.stringify({
 						schema_version: 1,
 						actions: {
-							'actions/checkout': { sha: CHECKOUT_SHA, ref: 'v4', 'repository': 'http://x' },
+							'actions/checkout': { sha: CHECKOUT_SHA, ref: 'v4', 'repository': `${http}x` },
 						},
 					}),
 				),

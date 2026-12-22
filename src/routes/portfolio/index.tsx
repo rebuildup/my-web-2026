@@ -141,12 +141,22 @@ function PortfolioRoute() {
 
 	const counts = useMemo(() => countByFacet(projects), [projects]);
 	const featured = useMemo(() => featuredWorks(projects, 3), [projects]);
+	// Round-4 audit (2026-12-22): the featured picks are the entrance's
+	// exhibition — exhibiting them AGAIN as the catalogue's first cards
+	// re-stacked the same works directly below themselves. The browse
+	// grid therefore walks the catalogue MINUS the featured three; the
+	// picks stay reachable through their own featured links, and the
+	// census (tab counts, 公開 total) keeps describing the WHOLE canon.
+	const catalogue = useMemo(() => {
+		const featuredIds = new Set(featured.map((f) => f.id));
+		return projects.filter((p) => !featuredIds.has(p.id));
+	}, [projects, featured]);
 	const filtered = useMemo(
 		() =>
 			activeFacets.length === 0
-				? projects
-				: projects.filter((p) => activeFacets.some((f) => p.facets.includes(f))),
-		[projects, activeFacets],
+				? catalogue
+				: catalogue.filter((p) => activeFacets.some((f) => p.facets.includes(f))),
+		[catalogue, activeFacets],
 	);
 
 	const selectFacet = (facet: PortfolioFacet | null) => {

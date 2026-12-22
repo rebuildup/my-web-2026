@@ -133,7 +133,7 @@ export const GROWTH_THROUGH_MAKING = {
 						'docs/personal/knowledge-model.md — truth authority と publication authority の分離、および「my-web-2026 の public repository には private data 自体を置かない」。',
 						'docs/domain/content-review.md — 「断定しない」「採点しない」という review 契約。',
 						'docs/personal/principles.md — 観測前の obligation を作らないという判断。',
-						'docs/adr/ADR-0017-unicode-normalization-and-url-slug-separation.md — §6 で採用する事例の典拠。',
+						'docs/adr/ADR-0017.md — §6 で採用する事例の典拠。',
 					],
 				},
 				{
@@ -256,7 +256,7 @@ export const GROWTH_THROUGH_MAKING = {
 						'before: slug の妥当性は owner ごとの regex だけで判断されており、判断理由（reason code）も衝突監査もなかった。ADR-0017 §4 はこの状態を "the pre-#433 state" と記録し、emoji slug の regex が 3 箇所に複製されていたと書いている。',
 						'after: src/i18n/ が leaf obligation として判断表と拒否理由を所有し、emoji / portfolio の 2 つの URL 空間が classifySlugCandidate を通して同じ規則に載った。pnpm run i18n:policy:check が、src/ 側で NFKC や暗黙の locale 呼び出しを書くと落とす。',
 						'学び: 正規化は可逆ではない。一般の slugify は必ず lossy fold（NFKD / 結合記号の除去 / 音訳）で終わり、別語が 1 つの URL に統合されうる。ADR-0017 §3 の測定では 5 µm tolerance と 5 μm tolerance の naive slug はどちらも /5-m-tolerance になり、N ≠ 3 (非対応) は /n-3 になって否定が消える。よって「写像が一対一であること」を守れるのは、導出ではなく拒否である。',
-						'証拠: docs/adr/ADR-0017-unicode-normalization-and-url-slug-separation.md（§2.2 / §3 / §4）、docs/domain/i18n.md §3、docs/verification/i18n/unicode-slug-validation.md と .webp、src/i18n/text/slug-identity.ts、src/i18n/text/fixtures.ts、scripts/check-i18n/policy.mjs。',
+						'証拠: docs/adr/ADR-0017.md（§2.2 / §3 / §4）、docs/domain/i18n.md §3、docs/verification/i18n/unicode-slug-validation.md と .webp、src/i18n/text/slug-identity.ts、src/i18n/text/fixtures.ts、scripts/check-i18n/policy.mjs。',
 					],
 				},
 			],

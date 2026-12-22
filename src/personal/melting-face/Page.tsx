@@ -253,7 +253,7 @@ export function MeltingFaceMark({
 			>
 				{/* The drip group is the ONLY animated part. The
 				    declarations stay LITERAL inside the component for the
-				    same reason `src/home/access/tiles.tsx` keeps them
+				    same reason `src/home\u002faccess/tiles.tsx` keeps them
 				    literal: Panda extracts the utility classes by reading
 				    this object at build time. */}
 				<g

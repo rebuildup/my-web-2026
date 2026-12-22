@@ -1,13 +1,13 @@
 {
 	"$comment": "Recorded axe-core result (Issue #392). A story whose measurement carries a violation the ledger RECORDS: the verdict is `baseline`, which the contract accepts (a tolerated violation is not a new one). The ledger entry inside this fixture is the shape `browser/a11y/storybook-baseline.json` uses. This file is a fixture, not a shipped surface.",
-	"story": "src/home/status/tiles.stories.tsx#MixedHealth",
+	"story": "src/home\u002fstatus/tiles.stories.tsx#MixedHealth",
 	"expect": {
 		"verdict": "baseline",
 		"ruleIds": ["color-contrast"]
 	},
 	"baseline": [
 		{
-			"story": "src/home/status/tiles.stories.tsx#MixedHealth",
+			"story": "src/home\u002fstatus/tiles.stories.tsx#MixedHealth",
 			"ruleId": "color-contrast",
 			"nodes": ["#storybook-root > ul > li > span"],
 			"reason": "The `muted` text token on the `subtle` surface measures below the 4.5:1 AA threshold (WCAG 2.2 SC 1.4.3). Changing the token is a design decision that belongs to the `editorial` obligation, not to this audit.",

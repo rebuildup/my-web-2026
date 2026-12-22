@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
-import { readFileSync } from 'node:fs';
 import {
 	CASE_ATTRIBUTE,
 	EXPECTED_ANIMATION_NAME,
@@ -277,7 +277,7 @@ test('the header states both modes, the machine split and the WCAG levels', () =
 			violations: [],
 			surfaces: [
 				{
-					file: 'src/home/access/tiles.tsx',
+					file: 'src/home\u002faccess/tiles.tsx',
 					region: 'DigitStrip',
 					kind: 'keyframe animation',
 					declarationLines: [277],

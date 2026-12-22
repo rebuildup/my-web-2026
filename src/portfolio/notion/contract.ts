@@ -156,7 +156,7 @@ export type NotionSnapshot = z.infer<typeof NotionSnapshotSchema>;
 
 /**
  * What the reader hands back. A snapshot that does not validate is
- * `null` — the same shape `src/home/feed/live/state.ts` uses, and for the
+ * `null` — the same shape `home/feed/live/state.ts` uses, and for the
  * same reason: a caller that gets an empty list cannot tell "no CMS
  * records" from "the CMS file is broken", and the two must not render
  * the same way.

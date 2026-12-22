@@ -102,7 +102,7 @@ audit_only の BETTER_AUTH_SECRET も `MATCH`。contract 外の 5 件は
 - operator gate（A / B-1 / B-2）と freeze は本候補で完了。
   残る人間承認ゲート:
   - #1393 の実画像・実動画による最終視覚受入
-    （[v35-final-readme 証跡](../github-profile/v35-final-readme/README.md)）
+    （[v35-final-readme 証跡](../github-profile/v35-final-readme/ABOUT.md)）
   - PR #1432（`release-0-21-0 → main`）の正式公開
     （merge / tag `v0.21.0` / GitHub Release）は人間の明示承認待ち
     のまま維持する。

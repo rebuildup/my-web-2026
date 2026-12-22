@@ -79,7 +79,7 @@ after(async () => {
 describe('storybook ownership check — independent UI passes', () => {
 	it('passes when the story closure stays inside the owning obligation', async () => {
 		const root = await fixture({
-			'src/home/status/tiles.stories.tsx': `import type { Meta, StoryObj } from '@storybook/react';
+			'src/home\u002fstatus/tiles.stories.tsx': `import type { Meta, StoryObj } from '@storybook/react';
 import { StatusTiles } from './tiles';
 import type { SystemService } from './health';
 
@@ -87,7 +87,7 @@ const meta = { title: 'home/StatusTiles', component: StatusTiles } satisfies Met
 export default meta;
 export type Story = StoryObj<typeof meta>;
 `,
-			'src/home/status/tiles.tsx': `import { css } from '../../../styled-system/css';
+			'src/home\u002fstatus/tiles.tsx': `import { css } from '../../../styled-system/css';
 import { Badge } from '../../editorial/primitives/controls/Badge';
 import type { SystemService } from './health';
 
@@ -95,7 +95,7 @@ export function StatusTiles({ services }: { services: readonly SystemService[] }
 	return <section className={css({ display: 'flex' })}>{services.length}<Badge /></section>;
 }
 `,
-			'src/home/status/health.ts': 'export interface SystemService { id: string }\n',
+			'src/home\u002fstatus/health.ts': 'export interface SystemService { id: string }\n',
 			'src/editorial/primitives/controls/Badge.tsx':
 				'export function Badge() { return <span>badge</span>; }\n',
 		});
@@ -124,11 +124,11 @@ export function StatusTiles({ services }: { services: readonly SystemService[] }
 		// edge; `verbatimModuleSyntax` erases it, so it must not be read
 		// as a runtime reach into the external boundary.
 		const root = await fixture({
-			'src/home/reactions/widget.stories.tsx': `import { ReactionsWidget } from './widget';
+			'src/home\u002freactions/widget.stories.tsx': `import { ReactionsWidget } from './widget';
 
 export default { component: ReactionsWidget };
 `,
-			'src/home/reactions/widget.tsx': `import type { ReactionAggregate } from '../../http/reactions/schema';
+			'src/home\u002freactions/widget.tsx': `import type { ReactionAggregate } from '../../http/reactions/schema';
 
 export function ReactionsWidget({ rows }: { rows: readonly ReactionAggregate[] }) {
 	return <ul>{rows.length}</ul>;
@@ -149,11 +149,11 @@ export function ReactionsWidget({ rows }: { rows: readonly ReactionAggregate[] }
 		// not start with `type`, so a reader that only checks the clause
 		// head reports a violation the build never produces.
 		const root = await fixture({
-			'src/home/reactions/widget.stories.tsx': `import { ReactionsWidget } from './widget';
+			'src/home\u002freactions/widget.stories.tsx': `import { ReactionsWidget } from './widget';
 
 export default { component: ReactionsWidget };
 `,
-			'src/home/reactions/widget.tsx': `import { type ReactionAggregate } from '../../http/reactions/schema';
+			'src/home\u002freactions/widget.tsx': `import { type ReactionAggregate } from '../../http/reactions/schema';
 
 export function ReactionsWidget({ rows }: { rows: readonly ReactionAggregate[] }) {
 	return <ul>{rows.length}</ul>;
@@ -174,11 +174,11 @@ export function ReactionsWidget({ rows }: { rows: readonly ReactionAggregate[] }
 		// keyword would file this re-export as runtime surface and report
 		// a boundary hit the build never produces.
 		const root = await fixture({
-			'src/home/reactions/widget.stories.tsx': `import { ReactionsWidget } from './widget';
+			'src/home\u002freactions/widget.stories.tsx': `import { ReactionsWidget } from './widget';
 
 export default { component: ReactionsWidget };
 `,
-			'src/home/reactions/widget.tsx': `export { type ReactionAggregate } from '../../http/reactions/schema';
+			'src/home\u002freactions/widget.tsx': `export { type ReactionAggregate } from '../../http/reactions/schema';
 export function ReactionsWidget() {
 	return <ul />;
 }
@@ -196,11 +196,11 @@ export function ReactionsWidget() {
 		// The conservative half: `{ type A, b }` ships `b`, so the
 		// boundary really is in the preview graph.
 		const root = await fixture({
-			'src/home/reactions/widget.stories.tsx': `import { ReactionsWidget } from './widget';
+			'src/home\u002freactions/widget.stories.tsx': `import { ReactionsWidget } from './widget';
 
 export default { component: ReactionsWidget };
 `,
-			'src/home/reactions/widget.tsx': `export { type ReactionAggregate, reactionsApp } from '../../http/reactions/app';
+			'src/home\u002freactions/widget.tsx': `export { type ReactionAggregate, reactionsApp } from '../../http/reactions/app';
 export function ReactionsWidget() {
 	return <ul />;
 }
@@ -219,11 +219,11 @@ export const reactionsApp = {};
 		// The conservative half of the same rule: one runtime binding
 		// ships the module, so the boundary really is in the graph.
 		const root = await fixture({
-			'src/home/reactions/widget.stories.tsx': `import { ReactionsWidget } from './widget';
+			'src/home\u002freactions/widget.stories.tsx': `import { ReactionsWidget } from './widget';
 
 export default { component: ReactionsWidget };
 `,
-			'src/home/reactions/widget.tsx': `import { type ReactionAggregate, reactionsApp } from '../../http/reactions/app';
+			'src/home\u002freactions/widget.tsx': `import { type ReactionAggregate, reactionsApp } from '../../http/reactions/app';
 
 export function ReactionsWidget({ rows }: { rows: readonly ReactionAggregate[] }) {
 	return <ul>{rows.length}{String(reactionsApp)}</ul>;
@@ -243,11 +243,11 @@ export function ReactionsWidget({ rows }: { rows: readonly ReactionAggregate[] }
 		// handler range, the handler body counts as a client-reachable
 		// position, and this legitimate seam is reported as a violation.
 		const root = await fixture({
-			'src/home/status/tiles.stories.tsx': `import { addReaction } from './load';
+			'src/home\u002fstatus/tiles.stories.tsx': `import { addReaction } from './load';
 
 export default { component: addReaction };
 `,
-			'src/home/status/load.ts': `import { createServerFn as serverFn } from '@tanstack/react-start';
+			'src/home\u002fstatus/load.ts': `import { createServerFn as serverFn } from '@tanstack/react-start';
 
 export const addReaction = serverFn({ method: 'POST' }).handler(async () => {
 \tconst { env } = await import('cloudflare:workers');
@@ -273,11 +273,11 @@ export const addReaction = serverFn({ method: 'POST' }).handler(async () => {
 		// binding) cannot hide it. The regex must also be masked as one
 		// literal so its `/` does not swallow the rest of the file.
 		const root = await fixture({
-			'src/home/status/tiles.stories.tsx': `import { isHome } from './load';
+			'src/home\u002fstatus/tiles.stories.tsx': `import { isHome } from './load';
 
 export default { component: isHome };
 `,
-			'src/home/status/load.ts': `import { createServerFn as serverFn } from '@tanstack/react-start';
+			'src/home\u002fstatus/load.ts': `import { createServerFn as serverFn } from '@tanstack/react-start';
 import { route } from '../../routes/index';
 
 export const isHome = /home/gi.test(route.title);
@@ -302,11 +302,11 @@ export const addReaction = serverFn({ method: 'POST' }).handler(async () => {
 		// declarations at all: the import is evaluated when the module
 		// loads, so the alias changes nothing.
 		const root = await fixture({
-			'src/home/status/tiles.stories.tsx': `import { title } from './load';
+			'src/home\u002fstatus/tiles.stories.tsx': `import { title } from './load';
 
 export default { component: title };
 `,
-			'src/home/status/load.ts': `import { createServerFn } from '@tanstack/react-start';
+			'src/home\u002fstatus/load.ts': `import { createServerFn } from '@tanstack/react-start';
 import { route } from '../../routes/index';
 
 const routeTitle = route.title;
@@ -358,17 +358,17 @@ export const legacyTitle = route.title;
 
 	it('stops at the server-function seam instead of walking its handler imports', async () => {
 		const root = await fixture({
-			'src/home/status/tiles.stories.tsx': `import { StatusTiles } from './tiles';
+			'src/home\u002fstatus/tiles.stories.tsx': `import { StatusTiles } from './tiles';
 
 export default { component: StatusTiles };
 `,
-			'src/home/status/tiles.tsx': `import { addHomeReaction } from './load';
+			'src/home\u002fstatus/tiles.tsx': `import { addHomeReaction } from './load';
 
 export function StatusTiles() {
 	return <button onClick={() => addHomeReaction()} />;
 }
 `,
-			'src/home/status/load.ts': `import { createServerFn } from '@tanstack/react-start';
+			'src/home\u002fstatus/load.ts': `import { createServerFn } from '@tanstack/react-start';
 
 export const addHomeReaction = createServerFn({ method: 'POST' }).handler(async () => {
 \tconst { env } = await import('cloudflare:workers');
@@ -394,11 +394,11 @@ describe('storybook ownership check — foreign boundaries fail', () => {
 			name: 'a transitive route import',
 			boundary: 'routes',
 			files: {
-				'src/home/chrome/composer.stories.tsx': `import { HomePage } from './composer';
+				'src/home\u002fchrome/composer.stories.tsx': `import { HomePage } from './composer';
 
 export default { component: HomePage };
 `,
-				'src/home/chrome/composer.tsx': `import { route } from '../../routes/index';
+				'src/home\u002fchrome/composer.tsx': `import { route } from '../../routes/index';
 
 export function HomePage() {
 	return <main>{String(route)}</main>;
@@ -411,11 +411,11 @@ export function HomePage() {
 			name: 'a transitive Cloudflare binding import',
 			boundary: 'cloudflare',
 			files: {
-				'src/home/status/tiles.stories.tsx': `import { StatusTiles } from './tiles';
+				'src/home\u002fstatus/tiles.stories.tsx': `import { StatusTiles } from './tiles';
 
 export default { component: StatusTiles };
 `,
-				'src/home/status/tiles.tsx': `import { probeCloudflareHealth } from '../../cloudflare/health';
+				'src/home\u002fstatus/tiles.tsx': `import { probeCloudflareHealth } from '../../cloudflare/health';
 
 export function StatusTiles() {
 	return <main>{String(probeCloudflareHealth)}</main>;
@@ -445,11 +445,11 @@ export function Hero() {
 			name: 'the external HTTP boundary',
 			boundary: 'http',
 			files: {
-				'src/home/access/tiles.stories.tsx': `import { CounterTile } from './tiles';
+				'src/home\u002faccess/tiles.stories.tsx': `import { CounterTile } from './tiles';
 
 export default { component: CounterTile };
 `,
-				'src/home/access/tiles.tsx': `import { app } from '../../http/hono';
+				'src/home\u002faccess/tiles.tsx': `import { app } from '../../http/hono';
 
 export function CounterTile() {
 	return <main>{String(app)}</main>;
@@ -627,17 +627,17 @@ describe('storybook ownership check — a seam module is walked client-side', ()
 		// imports ROUTE_TITLE, so `src/routes/index` really does enter
 		// the preview graph.
 		const root = await fixture({
-			'src/home/status/tiles.stories.tsx': `import { StatusTiles } from './tiles';
+			'src/home\u002fstatus/tiles.stories.tsx': `import { StatusTiles } from './tiles';
 
 export default { component: StatusTiles };
 `,
-			'src/home/status/tiles.tsx': `import { ROUTE_TITLE } from './load';
+			'src/home\u002fstatus/tiles.tsx': `import { ROUTE_TITLE } from './load';
 
 export function StatusTiles() {
 \treturn <h1>{ROUTE_TITLE}</h1>;
 }
 `,
-			'src/home/status/load.ts': `import { createServerFn } from '@tanstack/react-start';
+			'src/home\u002fstatus/load.ts': `import { createServerFn } from '@tanstack/react-start';
 import { route } from '../../routes/index';
 
 export const ROUTE_TITLE = route.title;
@@ -664,11 +664,11 @@ export const addReaction = createServerFn({ method: 'POST' }).handler(async () =
 		// story imports without a block, so the walk finds no reference
 		// to `route` and passes.
 		const root = await fixture({
-			'src/home/status/tiles.stories.tsx': `import { title } from './load';
+			'src/home\u002fstatus/tiles.stories.tsx': `import { title } from './load';
 
 export default { component: title };
 `,
-			'src/home/status/load.ts': `import { createServerFn } from '@tanstack/react-start';
+			'src/home\u002fstatus/load.ts': `import { createServerFn } from '@tanstack/react-start';
 import { route } from '../../routes/index';
 
 export const unused: Map<string, number> = new Map(), title = route.title;
@@ -691,11 +691,11 @@ export const addReaction = createServerFn({ method: 'POST' }).handler(async () =
 		// The destructuring form binds `title` without a name after
 		// `const`, which the declaration header alone does not expose.
 		const root = await fixture({
-			'src/home/status/tiles.stories.tsx': `import { title } from './load';
+			'src/home\u002fstatus/tiles.stories.tsx': `import { title } from './load';
 
 export default { component: title };
 `,
-			'src/home/status/load.ts': `import { createServerFn } from '@tanstack/react-start';
+			'src/home\u002fstatus/load.ts': `import { createServerFn } from '@tanstack/react-start';
 import { route } from '../../routes/index';
 
 export const { title }: { title: string } = route;
@@ -718,17 +718,17 @@ export const addReaction = createServerFn({ method: 'POST' }).handler(async () =
 		// Same module shape, opposite answer: nothing but the handler
 		// body reaches `src/cloudflare/**`, so the preview stays clean.
 		const root = await fixture({
-			'src/home/status/tiles.stories.tsx': `import { StatusTiles } from './tiles';
+			'src/home\u002fstatus/tiles.stories.tsx': `import { StatusTiles } from './tiles';
 
 export default { component: StatusTiles };
 `,
-			'src/home/status/tiles.tsx': `import { addReaction } from './load';
+			'src/home\u002fstatus/tiles.tsx': `import { addReaction } from './load';
 
 export function StatusTiles() {
 \treturn <button onClick={() => addReaction()} />;
 }
 `,
-			'src/home/status/load.ts': `import { createServerFn } from '@tanstack/react-start';
+			'src/home\u002fstatus/load.ts': `import { createServerFn } from '@tanstack/react-start';
 
 export const addReaction = createServerFn({ method: 'POST' }).handler(async () => {
 \tconst { env } = await import('cloudflare:workers');
@@ -754,11 +754,11 @@ export const addReaction = createServerFn({ method: 'POST' }).handler(async () =
 		// static imports when it loads, so the virtual module is in the
 		// preview graph either way and the story must fail.
 		const root = await fixture({
-			'src/home/status/tiles.stories.tsx': `import { ROUTE_TITLE } from './load';
+			'src/home\u002fstatus/tiles.stories.tsx': `import { ROUTE_TITLE } from './load';
 
 export default { component: ROUTE_TITLE };
 `,
-			'src/home/status/load.ts': `import { createServerFn } from '@tanstack/react-start';
+			'src/home\u002fstatus/load.ts': `import { createServerFn } from '@tanstack/react-start';
 import { env } from 'cloudflare:workers';
 
 export const ROUTE_TITLE = 'home';
@@ -780,17 +780,17 @@ export const addReaction = createServerFn({ method: 'POST' }).handler(async () =
 		// is not a client edge even though a dynamic import has no
 		// binding the request could narrow it by.
 		const root = await fixture({
-			'src/home/status/tiles.stories.tsx': `import { StatusTiles } from './tiles';
+			'src/home\u002fstatus/tiles.stories.tsx': `import { StatusTiles } from './tiles';
 
 export default { component: StatusTiles };
 `,
-			'src/home/status/tiles.tsx': `import { addReaction } from './load';
+			'src/home\u002fstatus/tiles.tsx': `import { addReaction } from './load';
 
 export function StatusTiles() {
 	return <button onClick={() => addReaction()} />;
 }
 `,
-			'src/home/status/load.ts': `import { createServerFn } from '@tanstack/react-start';
+			'src/home\u002fstatus/load.ts': `import { createServerFn } from '@tanstack/react-start';
 
 export const addReaction = createServerFn({ method: 'POST' }).handler(async () => {
 	const { probeCloudflareHealth } = await import('../../cloudflare/health');
@@ -813,17 +813,17 @@ export const addReaction = createServerFn({ method: 'POST' }).handler(async () =
 		// preview reaches is evaluated by the preview, so it stays a
 		// violation.
 		const root = await fixture({
-			'src/home/status/tiles.stories.tsx': `import { StatusTiles } from './tiles';
+			'src/home\u002fstatus/tiles.stories.tsx': `import { StatusTiles } from './tiles';
 
 export default { component: StatusTiles };
 `,
-			'src/home/status/tiles.tsx': `import { addReaction, health } from './load';
+			'src/home\u002fstatus/tiles.tsx': `import { addReaction, health } from './load';
 
 export function StatusTiles() {
 	return <button onClick={() => addReaction()} data-health={String(health)} />;
 }
 `,
-			'src/home/status/load.ts': `import { createServerFn } from '@tanstack/react-start';
+			'src/home\u002fstatus/load.ts': `import { createServerFn } from '@tanstack/react-start';
 
 export const addReaction = createServerFn({ method: 'POST' }).handler(async () => {
 	return null;
@@ -847,17 +847,17 @@ export const health = () => import('../../cloudflare/health');
 		// the preview may never evaluate, but only `.handler(…)` is
 		// treated as Worker-only, so it stays a violation.
 		const root = await fixture({
-			'src/home/status/tiles.stories.tsx': `import { StatusTiles } from './tiles';
+			'src/home\u002fstatus/tiles.stories.tsx': `import { StatusTiles } from './tiles';
 
 export default { component: StatusTiles };
 `,
-			'src/home/status/tiles.tsx': `import { addReaction } from './load';
+			'src/home\u002fstatus/tiles.tsx': `import { addReaction } from './load';
 
 export function StatusTiles() {
 	return <button onClick={() => addReaction()} />;
 }
 `,
-			'src/home/status/load.ts': `import { createServerFn } from '@tanstack/react-start';
+			'src/home\u002fstatus/load.ts': `import { createServerFn } from '@tanstack/react-start';
 
 export const addReaction = createServerFn({ method: 'POST' }).handler(async () => {
 	return null;
@@ -879,17 +879,17 @@ const unused = () => import('../../routes/index');
 		// keyword and the parenthesis has to be allowed for or the edge
 		// disappears and the story passes.
 		const root = await fixture({
-			'src/home/status/tiles.stories.tsx': `import { StatusTiles } from './tiles';
+			'src/home\u002fstatus/tiles.stories.tsx': `import { StatusTiles } from './tiles';
 
 export default { component: StatusTiles };
 `,
-			'src/home/status/tiles.tsx': `import { addReaction } from './load';
+			'src/home\u002fstatus/tiles.tsx': `import { addReaction } from './load';
 
 export function StatusTiles() {
 	return <button onClick={() => addReaction()} />;
 }
 `,
-			'src/home/status/load.ts': `import { createServerFn } from '@tanstack/react-start';
+			'src/home\u002fstatus/load.ts': `import { createServerFn } from '@tanstack/react-start';
 
 export const addReaction = createServerFn({ method: 'POST' }).handler(async () => {
 	return null;
@@ -912,11 +912,11 @@ export const health = () =>
 		// alone would leave `route` out of `title`'s reference set and the
 		// walk would find nothing.
 		const root = await fixture({
-			'src/home/status/tiles.stories.tsx': `import { title } from './load';
+			'src/home\u002fstatus/tiles.stories.tsx': `import { title } from './load';
 
 export default { component: title };
 `,
-			'src/home/status/load.ts': `import { createServerFn } from '@tanstack/react-start';
+			'src/home\u002fstatus/load.ts': `import { createServerFn } from '@tanstack/react-start';
 import { route } from '../../routes/index';
 
 export const addReaction = createServerFn({ method: 'POST' }).handler(async () => {
@@ -943,11 +943,11 @@ export { title };
 		// binding the story never reaches. The module-level import still
 		// runs at load time, so the story fails.
 		const root = await fixture({
-			'src/home/status/tiles.stories.tsx': `import { title } from './load';
+			'src/home\u002fstatus/tiles.stories.tsx': `import { title } from './load';
 
 export default { component: title };
 `,
-			'src/home/status/load.ts': `import { createServerFn } from '@tanstack/react-start';
+			'src/home\u002fstatus/load.ts': `import { createServerFn } from '@tanstack/react-start';
 import { route } from '../../routes/index';
 
 export const addReaction = createServerFn({ method: 'POST' }).handler(async () => {
@@ -989,11 +989,11 @@ export const addReaction = createServerFn({ method: 'POST' }).handler(async () =
 
 	it('fails for an aliased named import of a client-reachable export', async () => {
 		const root = await fixture({
-			'src/home/status/tiles.stories.tsx': `import { ROUTE_TITLE as title } from './load';
+			'src/home\u002fstatus/tiles.stories.tsx': `import { ROUTE_TITLE as title } from './load';
 
 export default { component: title };
 `,
-			'src/home/status/load.ts': seam,
+			'src/home\u002fstatus/load.ts': seam,
 			'src/routes/index.tsx': "export const route = { id: '/', title: 'home' };\n",
 		});
 
@@ -1008,11 +1008,11 @@ export default { component: title };
 		// A namespace import may touch any export, so the walk is
 		// conservative rather than narrowing to the local name `load`.
 		const root = await fixture({
-			'src/home/status/tiles.stories.tsx': `import * as load from './load';
+			'src/home\u002fstatus/tiles.stories.tsx': `import * as load from './load';
 
 export default { component: load.ROUTE_TITLE };
 `,
-			'src/home/status/load.ts': seam,
+			'src/home\u002fstatus/load.ts': seam,
 			'src/routes/index.tsx': "export const route = { id: '/', title: 'home' };\n",
 		});
 
@@ -1025,11 +1025,11 @@ export default { component: load.ROUTE_TITLE };
 
 	it('fails for a default import of a seam module', async () => {
 		const root = await fixture({
-			'src/home/status/tiles.stories.tsx': `import load from './load';
+			'src/home\u002fstatus/tiles.stories.tsx': `import load from './load';
 
 export default { component: load.title };
 `,
-			'src/home/status/load.ts': `${seam}\nexport default { title: ROUTE_TITLE };\n`,
+			'src/home\u002fstatus/load.ts': `${seam}\nexport default { title: ROUTE_TITLE };\n`,
 			'src/routes/index.tsx': "export const route = { id: '/', title: 'home' };\n",
 		});
 
@@ -1045,11 +1045,11 @@ export default { component: load.title };
 		// imports. Blocking only the declaration leaves `route` out of
 		// `config`'s reference set, so the walk would find nothing.
 		const root = await fixture({
-			'src/home/status/tiles.stories.tsx': `import { config } from './load';
+			'src/home\u002fstatus/tiles.stories.tsx': `import { config } from './load';
 
 export default { component: config.title };
 `,
-			'src/home/status/load.ts': `import { createServerFn } from '@tanstack/react-start';
+			'src/home\u002fstatus/load.ts': `import { createServerFn } from '@tanstack/react-start';
 import { route } from '../../routes/index';
 
 export const config = { title: 'home' };
@@ -1072,11 +1072,11 @@ export const addReaction = createServerFn({ method: 'POST' }).handler(async () =
 		// division lets the quote inside the pattern open a "string",
 		// which masks `route.title` and hides the edge behind it.
 		const root = await fixture({
-			'src/home/status/tiles.stories.tsx': `import { hasRouteTitle } from './load';
+			'src/home\u002fstatus/tiles.stories.tsx': `import { hasRouteTitle } from './load';
 
 export default { component: hasRouteTitle };
 `,
-			'src/home/status/load.ts': `import { createServerFn } from '@tanstack/react-start';
+			'src/home\u002fstatus/load.ts': `import { createServerFn } from '@tanstack/react-start';
 import { route } from '../../routes/index';
 
 export const hasRouteTitle = () => /['"]/.test(route.title);
@@ -1098,11 +1098,11 @@ export const addReaction = createServerFn({ method: 'POST' }).handler(async () =
 		// template is one literal, and masking it whole would drop the
 		// edge the walk exists to report.
 		const root = await fixture({
-			'src/home/status/tiles.stories.tsx': `import { loadRoute } from './load';
+			'src/home\u002fstatus/tiles.stories.tsx': `import { loadRoute } from './load';
 
 export default { component: loadRoute };
 `,
-			'src/home/status/load.ts': `import { createServerFn } from '@tanstack/react-start';
+			'src/home\u002fstatus/load.ts': `import { createServerFn } from '@tanstack/react-start';
 
 export const addReaction = createServerFn({ method: 'POST' }).handler(async () => {
 	return null;
@@ -1124,11 +1124,11 @@ export const loadRoute = () => import(\`../../routes/index\`);
 		// evaluated when the module loads, so it is a violation whatever
 		// `meta` does with the name.
 		const root = await fixture({
-			'src/home/status/tiles.stories.tsx': `import { meta } from './load';
+			'src/home\u002fstatus/tiles.stories.tsx': `import { meta } from './load';
 
 export default { component: meta.title };
 `,
-			'src/home/status/load.ts': `import { createServerFn } from '@tanstack/react-start';
+			'src/home\u002fstatus/load.ts': `import { createServerFn } from '@tanstack/react-start';
 import { health } from '../../cloudflare/health';
 
 export const meta = { title: 'home', health: 'ok' };
@@ -1150,12 +1150,12 @@ export const addReaction = createServerFn({ method: 'POST' }).handler(async () =
 		// a narrowing: the seam's module-level edge is reported through
 		// the whole chain.
 		const root = await fixture({
-			'src/home/status/tiles.stories.tsx': `import { title } from './index';
+			'src/home\u002fstatus/tiles.stories.tsx': `import { title } from './index';
 
 export default { component: title };
 `,
-			'src/home/status/index.ts': "export { title } from './load';\n",
-			'src/home/status/load.ts': `import { createServerFn } from '@tanstack/react-start';
+			'src/home\u002fstatus/index.ts': "export { title } from './load';\n",
+			'src/home\u002fstatus/load.ts': `import { createServerFn } from '@tanstack/react-start';
 import { health } from '../../cloudflare/health';
 
 export const title = 'home';
@@ -1181,12 +1181,12 @@ export const addReaction = createServerFn({ method: 'POST'}).handler(async () =>
 		// The complement of the named re-export: `export *` can reach any
 		// export, so the request stays wide and the edge is reported.
 		const root = await fixture({
-			'src/home/status/tiles.stories.tsx': `import { title } from './index';
+			'src/home\u002fstatus/tiles.stories.tsx': `import { title } from './index';
 
 export default { component: title };
 `,
-			'src/home/status/index.ts': "export * from './load';\n",
-			'src/home/status/load.ts': `import { createServerFn } from '@tanstack/react-start';
+			'src/home\u002fstatus/index.ts': "export * from './load';\n",
+			'src/home\u002fstatus/load.ts': `import { createServerFn } from '@tanstack/react-start';
 import { health } from '../../cloudflare/health';
 
 export const title = 'home';

@@ -11,8 +11,8 @@ import type { DataSourceDescriptor, DataSourceEnv } from '../../cloudflare/data-
  * runtime, not of the home surface. The home may not import
  * `cloudflare` directly (AGENTS.md §3), but `home/status` MAY
  * (AGENTS.md §3, "home/status -> cloudflare"), so the rule reaches the
- * rest of the home through this one file. `src/home/access/load.ts` and
- * `src/home/reactions/load.ts` reach it from their `.handler(…)`
+ * rest of the home through this one file. `home/access/load.ts` and
+ * `home/reactions/load.ts` reach it from their `.handler(…)`
  * bodies; they never import the Cloudflare obligation.
  *
  * Why the import is DYNAMIC
@@ -28,7 +28,7 @@ import type { DataSourceDescriptor, DataSourceEnv } from '../../cloudflare/data-
  * A dynamic import inside the `.handler(…)` body satisfies both: the
  * start compiler plugin removes that body from the client build, so a
  * preview never evaluates it (the same rule the home's other
- * server-only imports follow — see `src/home/reactions/load.ts`), and
+ * server-only imports follow — see `home/reactions/load.ts`), and
  * the only module-level edge to the Cloudflare obligation is a TYPE,
  * which erases at build time.
  *

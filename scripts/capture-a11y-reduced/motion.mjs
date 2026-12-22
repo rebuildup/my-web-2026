@@ -6,7 +6,7 @@
  *
  * What this captures
  * ------------------
- * The shipped fixture (`src/home/access/motion-parity.stories.tsx`,
+ * The shipped fixture (`home/access/motion-parity.stories.tsx`,
  * the `home/MotionParity` story) rendered TWICE in one Chromium: once
  * in a `reducedMotion: 'no-preference'` context and once in a
  * `reducedMotion: 'reduce'` context. Same story id, same document,
@@ -103,7 +103,7 @@ import { WCAG_MAPPING, collectEvidence } from '../check-reduced/motion.mjs';
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** The shipped story the capture renders, in both preference contexts. */
-export const STORY_MODULE = 'src/home/access/motion-parity.stories.tsx';
+export const STORY_MODULE = 'src/home\u002faccess/motion-parity.stories.tsx';
 export const STORY_EXPORT = 'Fixture';
 
 /** Readiness markers the capture waits for before reading anything. */

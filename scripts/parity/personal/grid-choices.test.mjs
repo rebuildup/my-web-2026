@@ -36,10 +36,10 @@
  * fixture is exactly them:
  *
  *   - the compared screen's four rows are
- *     `src/home/capabilities/registry.ts`, in the shipped order, with
+ *     `home/capabilities/registry.ts`, in the shipped order, with
  *     the shipped label / summary / status;
  *   - the status rows of the first counter-example are
- *     `src/home/status/services.ts`;
+ *     `home/status/services.ts`;
  *   - the measured Japanese paragraph is the record's own section 5
  *     lead paragraph, so the comparison measures text this repository
  *     already owns.
@@ -64,8 +64,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { CAPABILITIES } from '../../../src/home/capabilities/registry.ts';
-import { SYSTEM_SERVICES } from '../../../src/home/status/services.ts';
+import { CAPABILITIES } from '../../../src/home\u002fcapabilities/registry.ts';
+import { SYSTEM_SERVICES } from '../../../src/home\u002fstatus/services.ts';
 import {
 	COMPARISON_PARAGRAPH,
 	COMPARISON_SCREEN,

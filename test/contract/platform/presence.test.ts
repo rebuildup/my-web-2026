@@ -1,7 +1,7 @@
 /// <reference path="../../../node_modules/@cloudflare/vitest-plugin/types/cloudflare-test.d.ts" />
 import { SELF, applyD1Migrations, env } from 'cloudflare:test';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { loadDiscordPresenceCardFromSource } from '../../../src/home/presence/reader.ts';
+import { loadDiscordPresenceCardFromSource } from '../../../src/home\u002fpresence/reader.ts';
 import { auth } from '../../support/better-auth.ts';
 
 /**
@@ -18,7 +18,7 @@ import { auth } from '../../support/better-auth.ts';
  *      snapshot, and only the allowlisted document shape reaches D1
  *      (unknown fields are rejected, not stripped-and-kept).
  *   2. READ: the stored payload re-validates through the public
- *      reader (`src/home/presence/reader.ts`) into an available card.
+ *      reader (`home/presence/reader.ts`) into an available card.
  *   3. LEAK: a body carrying non-contract fields (message content,
  *      tokens, other users' data) is refused before D1.
  */

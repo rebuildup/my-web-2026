@@ -1,7 +1,7 @@
 {
 	"schema_version": 1,
 	"issue": "#1129",
-	"adr": "docs/adr/ADR-0023-composition-lint-rendered-contract.md",
+	"adr": "docs/adr/ADR-0023.md",
 	"principles_doc": "docs/visual/composition-principles.md",
 	"gate": "composition:lint",
 	"notes": [

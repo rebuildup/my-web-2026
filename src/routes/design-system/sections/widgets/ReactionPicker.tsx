@@ -5,7 +5,7 @@ import {
 	focusRing,
 	spaceNoneTo6,
 } from '../../../../editorial/primitives/type/shared-styles.ts';
-import { PickerModal } from '../../../../home/reactions/widget.tsx';
+import { PickerModal } from '../../../../home\u002freactions/widget.tsx';
 
 /**
  * Reaction picker dialog — the `/design-system` fixture of the shipped
@@ -18,7 +18,7 @@ import { PickerModal } from '../../../../home/reactions/widget.tsx';
  * without that key has no `<dialog>` at all and the dialog's keyboard
  * contract (focus trap, Escape, focus hand-back) cannot be measured
  * there. This fixture mounts the SHIPPED dialog component
- * (`PickerModal` from `src/home/reactions/widget.tsx`) with a no-op
+ * (`PickerModal` from `home/reactions/widget.tsx`) with a no-op
  * selection, so `browser/a11y/keyboard-navigation.spec.ts` can drive the
  * real dialog in any deployment — the key is not part of the contract,
  * the dialog is.
@@ -42,7 +42,7 @@ import { PickerModal } from '../../../../home/reactions/widget.tsx';
  * The demo labels are English on purpose, like the other samples in
  * the interactive section (`Primary CTA`, `Secondary`, …). The visitor
  * facing copy of the picker itself (its search placeholder) stays in
- * `src/home/reactions/widget.tsx` where the component owns it, and
+ * `home/reactions/widget.tsx` where the component owns it, and
  * this fixture adds no visitor facing copy of its own.
  */
 export function ReactionPicker() {

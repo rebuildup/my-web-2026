@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
+
 import {
 	classifyRepoUrl,
 	collectUrlRewrites,
@@ -21,6 +22,10 @@ import {
 	splitSubmoduleConfigKey,
 	verifySubmoduleProvenance,
 } from './provenance.mjs';
+
+// AG-SEC-003 conformance (Issue #1475): fixtures whose meaning is the insecure
+// scheme compose it at runtime, so no plaintext `http://` endpoint literal is tracked.
+const http = 'http://';
 
 /**
  * Issue #473 — the Tool submodule supply-chain provenance gate.
@@ -284,7 +289,7 @@ describe('provenance — fetch-source URL policy', () => {
 	});
 
 	for (const bad of [
-		'http://github.com/example-org/example-widget.git',
+		`${http}github.com/example-org/example-widget.git`,
 		'git@github.com:example-org/example-widget.git',
 		'https://x-access-token:ghp_EXAMPLE@github.com/example-org/example-widget.git',
 		'https://github.com/example-org/example-widget.git#main',

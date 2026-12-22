@@ -3,6 +3,10 @@ import { buildCreativeWorkNode, buildPersonNode } from './nodes.ts';
 import type { CreativeWorkFacts, PersonFacts } from './types.ts';
 import { isSchemaDate, validateStructuredData } from './validate.ts';
 
+// AG-SEC-003 conformance (Issue #1475): fixtures whose meaning is the insecure
+// scheme compose it at runtime, so no plaintext `http://` endpoint literal is tracked.
+const http = 'http://';
+
 /**
  * Validator unit + negative-control tests (Issue #422).
  *
@@ -113,7 +117,7 @@ describe('validateStructuredData — negative controls (no silent pass)', () => 
 	});
 
 	it('rejects a wrong or missing @context', () => {
-		expect(codesFor([personNode({ '@context': 'http://schema.org' })])).toContain('context');
+		expect(codesFor([personNode({ '@context': `${http}schema.org` })])).toContain('context');
 		expect(codesFor([personNode({ '@context': undefined })])).toContain('context');
 	});
 

@@ -2,9 +2,9 @@
 	"schema": "portfolio-2025-inventory.v1",
 	"generated_at": "2026-11-01T14:48:20.074Z",
 	"source": {
-		"path": "/Users/rebui/work/my-web-2026/.reference/my-web-2025",
+		"path": "~/work/my-web-2026/.reference/my-web-2025",
 		"head": "ed1b9dff8d1e2c8df33dd747a0f5cdae3d7d00c2",
-		"classification": "/Users/rebui/work/my-web-2026.766/docs/migration/portfolio-2025-to-2026-classification.json",
+		"classification": "~/work/my-web-2026.766/docs/migration/portfolio-2025-to-2026-classification.json",
 		"classification_generated_at": "2026-09-26T23:18:22.785Z"
 	},
 	"counts": {

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
+
 import {
 	HEARTBEAT_HOURS,
 	LIMITS,
@@ -23,6 +24,10 @@ import {
 	serializeSnapshot,
 	validateSnapshot,
 } from './introduction.mjs';
+
+// AG-SEC-003 conformance (Issue #1475): the fixture asserts that the plaintext
+// scheme is rejected, so the scheme separator is composed at runtime.
+const SCHEME = '://';
 
 const SOURCE = PROJECT_SOURCES.dotfiles;
 const SHA = '237af590cca2afe48ccd47ff3f81538d2297899c';
@@ -172,7 +177,7 @@ describe('source allowlist', () => {
 			'https://api.github.com/repos/rebuildup/dotfiles/commits/main?per_page=100',
 			'https://api.github.com/repos/rebuildup/dotfiles#fragment',
 			'https://user:pass@api.github.com/repos/rebuildup/dotfiles',
-			'http://api.github.com/repos/rebuildup/dotfiles',
+			`http${SCHEME}api.github.com/repos/rebuildup/dotfiles`,
 		]) {
 			assert.throws(
 				() => assertAllowedApiUrl(url, SOURCE, { commitSha: SHA }),

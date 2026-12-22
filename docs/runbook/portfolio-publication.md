@@ -171,5 +171,5 @@ cf r2 object list --bucket-name my-web-2026 --prefix portfolio/   # 出力は op
 
 - [`docs/domain/portfolio/decisions.md`](../domain/portfolio/decisions.md)（決定）
 - [`docs/verification/portfolio/portfolio-publication.md`](../verification/portfolio/portfolio-publication.md)（local の実測）
-- [ADR-0019](../../docs/adr/ADR-0019-publication-authority-and-unreviewed-assets.md)
+- [ADR-0019](../../docs/adr/ADR-0019.md)
 - [`docs/runbook/data/legacy-media-migration.md`](data/legacy-media-migration.md)（Issue #850 のメディア手順）

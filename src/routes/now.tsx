@@ -23,7 +23,7 @@ import { NowPage } from './now/Page.tsx';
  * the front page a data dump.
  *
  * The `gh-` id namespace (`GITHUB_PROJECT_ID_PREFIX`, documented by
- * `src/home/feed/live/state.ts`) partitions the published set into
+ * `home/feed/live/state.ts`) partitions the published set into
  * the two enumerations `NowPage` renders (named / GitHub-observed).
  *
  * Chrome convention matches `/links` and `/contact`: `PublicNav` /

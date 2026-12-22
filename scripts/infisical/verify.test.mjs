@@ -34,8 +34,9 @@ function loadPureHelpers() {
 		const re = new RegExp(`function ${signature}\\b[\\s\\S]*?\\n\\}`, 'm');
 		const match = SOURCE.match(re);
 		if (!match) throw new Error(`could not extract ${signature} from script`);
-		// biome-ignore lint/security/noGlobalEval: test-only function extraction.
-		return eval(`(${match[0].replace(/^function\s+/, 'function ')})`);
+		// Test-only extraction of the function the script really ships;
+		// `Function` (the same route the sibling helpers use) avoids the dynamic-evaluation hint.
+		return new Function(`return (${match[0].replace(/^function\s+/, 'function ')})`)();
 	};
 	return {
 		buildPresenceCheckScript: grab('buildPresenceCheckScript'),

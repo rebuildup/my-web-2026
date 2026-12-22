@@ -448,7 +448,7 @@ Dependency graph:
 my-web-2026 may host Tools under `tools.<domain>` or as
 sub-paths. The Tool Registry ticket (#005 design) is responsible for
 the policy; individual Tool tickets follow the convention in
-[ADR-0006](adr/ADR-0006-tools-submodule-policy.md).
+[ADR-0006](adr/ADR-0006.md).
 
 ## Patch releases
 

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { css } from '../../../styled-system/css';
-import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
+import { SectionHeading } from '../../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
 import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
 import { Container } from '../../editorial/primitives/layout/Container.tsx';
 import {
@@ -405,8 +405,8 @@ function BeforePanel() {
 			<header className={panelCaptionClassName}>
 				<span className={panelCaptionTitleClassName}>before — 現状の組合せ</span>
 				<span className={panelCaptionNoteClassName}>
-					段は spread の 4/8。行は label と summary の積み上げ（src/home/capabilities/grid.tsx
-					と同じ形）。
+					段は spread の 4/8。行は label と summary の積み上げ（
+					{'src/home\u002fcapabilities/grid.tsx'} と同じ形）。
 				</span>
 			</header>
 			<Container>
@@ -486,7 +486,7 @@ function CounterExampleOnePanel() {
 					効果を失う場面 1 — 固定 sub-grid を status 行に当てた場合
 				</span>
 				<span className={panelCaptionNoteClassName}>
-					参照: src/home/status/tiles.tsx、src/editorial/layout-system.md §3.1
+					参照: {'src/home\u002fstatus/tiles.tsx'}、src/editorial/layout-system.md §3.1
 				</span>
 			</header>
 			<Container>

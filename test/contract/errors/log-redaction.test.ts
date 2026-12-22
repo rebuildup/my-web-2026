@@ -1,8 +1,8 @@
 /// <reference path="../../../node_modules/@cloudflare/vitest-plugin/types/cloudflare-test.d.ts" />
 import { SELF } from 'cloudflare:test';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { getHomeCounterImpl, recordHomeHitImpl } from '../../../src/home/access/load.ts';
-import { getHomeReactionsImpl } from '../../../src/home/reactions/load.ts';
+import { getHomeCounterImpl, recordHomeHitImpl } from '../../../src/home\u002faccess/load.ts';
+import { getHomeReactionsImpl } from '../../../src/home\u002freactions/load.ts';
 
 /**
  * Log-redaction audit — API error surface (Issue #467).
@@ -112,7 +112,11 @@ describe('Hono boundary — request-shaped canaries never reach logs or response
 				const res = await SELF.fetch(`https://rebuildup.dev${path}`, {
 					headers: { cookie: `better-auth.session_token=${CANARY_TOKEN}` },
 				});
-				expectNoCanary(await res.text(), `${path} response body`);
+				const body = await res.text();
+				expectNoCanary(body, `${path} response body`);
+				// Direct assertion (AG-TEST-001, Issue #1475) on the same
+				// real value: the canary token itself never appears.
+				expect(body).not.toContain(CANARY_TOKEN);
 			}
 		});
 		expectNoCanary(response, 'console');

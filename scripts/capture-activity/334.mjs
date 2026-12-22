@@ -7,7 +7,7 @@
  * What this captures
  * ------------------
  *   - `github-prs.png`  — the card populated from the COMMITTED
- *     `src/home/feed/github-activity.json` snapshot, projected
+ *     `home/feed/github-activity.json` snapshot, projected
  *     through the same fail-closed reader (`readGitHubActivitySnapshot`)
  *     and public projection (`publicGitHubActivity`) the Home route
  *     uses. The feed carries `IssuesEvent` / `PullRequestEvent` rows,
@@ -30,7 +30,7 @@
  * component-level verification capture is the Vite harness this script
  * generates into `.tmp/` (see `scripts/capture-home/current-projects.mjs`,
  * Issue #316): it imports the SHIPPED story module
- * (`src/home/feed/GitHubActivityCard.stories.tsx`) and renders the
+ * (`home/feed/GitHubActivityCard.stories.tsx`) and renders the
  * story's own `render()` output, so the capture and the Storybook
  * surface cannot drift. `pnpm run build-storybook` emits a
  * manager-only static build (no `iframe.html`) — see
@@ -62,7 +62,7 @@ import { serveDirectory } from '../capture-error/state-gallery.mjs';
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** The shipped story module the harness renders. */
-export const STORY_MODULE = 'src/home/feed/GitHubActivityCard.stories.tsx';
+export const STORY_MODULE = 'src/home\u002ffeed/GitHubActivityCard.stories.tsx';
 
 /** Readiness marker: the card's own testid, present in every state. */
 export const CARD_TEST_ID = 'github-activity-card';

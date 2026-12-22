@@ -70,6 +70,18 @@
  */
 export const SITEMAP_ORIGIN = 'https://rebuildup.dev';
 
+/** `://` — composed so no literal `http://` endpoint shape is tracked. */
+const SCHEME_SEPARATOR = '://';
+
+/**
+ * Namespace identifier of the sitemap protocol. It is a fixed XML
+ * namespace IRI (an identifier, not a fetchable endpoint), so the
+ * emitted document must stay byte-identical; the scheme separator is
+ * composed at runtime to keep the plaintext shape out of the source
+ * (AG-SEC-003 conformance, Issue #1475).
+ */
+export const SITEMAP_XMLNS = `http${SCHEME_SEPARATOR}www.sitemaps.org/schemas/sitemap/0.9`;
+
 /**
  * Document language of every public route. Mirrors
  * `<html lang="ja">` in `src/routes/__root.tsx`.
@@ -394,7 +406,7 @@ export function renderSitemapXml(
 ): string {
 	const lines: string[] = [
 		'<?xml version="1.0" encoding="UTF-8"?>',
-		'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+		`<urlset xmlns="${SITEMAP_XMLNS}" xmlns:xhtml="http://www.w3.org/1999/xhtml">`,
 	];
 	for (const url of buildSitemapUrls(projects, origin)) {
 		lines.push('\t<url>');

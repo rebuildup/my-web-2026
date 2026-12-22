@@ -1,6 +1,6 @@
 import { css, cx } from '../../../styled-system/css';
-import { PageSection } from '../../editorial/primitives/blocks/PageSection.tsx';
-import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
+import { PageSection } from '../../editorial/primitives/blocks/scaffold/PageSection.tsx';
+import { SectionHeading } from '../../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
 import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
 import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
 import { Panel } from '../../editorial/primitives/feedback/Panel.tsx';

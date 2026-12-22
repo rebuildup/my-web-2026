@@ -565,7 +565,7 @@ test.describe('/ — the reactions picker dialog (Issue #394)', () => {
 
 		const trigger = page.getByTestId('home-reactions-open-picker');
 		if (dialogCount === 0) {
-			// The picker in `src/home/reactions/widget.tsx` is the only
+			// The picker in `home/reactions/widget.tsx` is the only
 			// `<dialog>` in this repository, and it renders only in a
 			// deployment that has the home consumer API key (without it
 			// the widget shows the "reactions disabled" marker). A

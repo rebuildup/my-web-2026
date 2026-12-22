@@ -16,7 +16,7 @@ import type { DataTableState, TableColumn, TableRow } from './table.tsx';
  * Two rules follow, and both are why this file exists:
  *
  *   1. The WORDS live in a module that imports no style function, the
- *      same separation `src/home/text/format.compare.ts` uses for the locale
+ *      same separation `home/text/format.compare.ts` uses for the locale
  *      comparison rows. `table-code.tsx` keeps the components and the
  *      style vocabulary.
  *   2. The component API spells a column's identity `key` and its

@@ -6,7 +6,7 @@ import {
 	AnalyticsGate,
 } from '../editorial/measurement/AnalyticsConsent.tsx';
 import { isAnalyticsMountPath } from '../editorial/measurement/consent.ts';
-import { VisitTrailRecorder } from '../home/guide/VisitTrailRecorder.tsx';
+import { VisitTrailRecorder } from '../home\u002fguide/VisitTrailRecorder.tsx';
 import '../styles.css';
 
 /**

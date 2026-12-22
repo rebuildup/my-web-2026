@@ -25,8 +25,8 @@ without moving the architecture.
 3. Pin a specific commit SHA on the parent side.
 4. Wire the Tool into the relevant my-web-2026 page via the
    manifest contract described in
-   [ADR-0006](../docs/adr/ADR-0006-tools-submodule-policy.md).
+   [ADR-0006](../docs/adr/ADR-0006.md).
 5. Document the integration in `docs/architecture.md`.
 
-See [ADR-0006](../docs/adr/ADR-0006-tools-submodule-policy.md) for
+See [ADR-0006](../docs/adr/ADR-0006.md) for
 the full policy.

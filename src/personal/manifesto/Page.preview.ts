@@ -130,7 +130,7 @@ export const MANIFESTO_SOURCES: readonly ManifestoSource[] = [
 	{
 		id: 'adr-0017',
 		label: 'ADR-0017 — Unicode 正規化と URL slug の分離',
-		path: 'docs/adr/ADR-0017-unicode-normalization-and-url-slug-separation.md',
+		path: 'docs/adr/ADR-0017.md',
 		note: 'slug を「正規化して通す」から「拒否して通さない」へ変えた判断の記録。§3 に NFKC の非可逆性の実測、§4 に以前の状態の記述。',
 	},
 	{

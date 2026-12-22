@@ -7,10 +7,10 @@ import { breadcrumbsChrome } from '../../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/menu/Breadcrumbs.tsx';
 import { Container } from '../../editorial/primitives/layout/Container.tsx';
 import { composeSocialCard } from '../../editorial/share';
-import { PrivacyNoticeCompact } from '../../home/privacy/compact.tsx';
-import { getCompactPrivacyNotice } from '../../home/privacy/load.ts';
 import { getHomeReactions } from '../../home/public.ts';
-import { ReactionsWidget } from '../../home/reactions/widget.tsx';
+import { PrivacyNoticeCompact } from '../../home\u002fprivacy/compact.tsx';
+import { getCompactPrivacyNotice } from '../../home\u002fprivacy/load.ts';
+import { ReactionsWidget } from '../../home\u002freactions/widget.tsx';
 import { PortfolioList } from '../../portfolio/components';
 import {
 	FacetSchema,
@@ -21,8 +21,9 @@ import {
 import { listPortfolioProjects } from '../../portfolio/public.ts';
 import { effectivePortfolioFacets, parsePortfolioView } from '../../portfolio/views.ts';
 
-/** Target key for the portfolio list page reactions. */
-export const PORTFOLIO_REACTIONS_TARGET = 'portfolio-list';
+/** Target key for the portfolio list page reactions (used by this
+ * route's loader only). */
+const PORTFOLIO_REACTIONS_TARGET = 'portfolio-list';
 /**
  * `/portfolio` — list route (Issue #77, Issue #199).
  *

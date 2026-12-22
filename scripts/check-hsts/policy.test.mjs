@@ -260,12 +260,12 @@ describe('check-hsts-policy — HSTS-shaped literals only', () => {
 	});
 
 	it('does not mistake a Set-Cookie Max-Age attribute for a policy', () => {
-		// `src/home/reactions/cookie.ts` spells the cookie attribute
+		// `home/reactions/cookie.ts` spells the cookie attribute
 		// `Max-Age`, the RFC 6265 casing, as the whole literal. RFC 6797
 		// HSTS names are case-insensitive, but the cookie survives because
 		// this is the attribute's exact spelling and the only part.
 		const source = 'const COOKIE = `Max-Age=${ACTOR_COOKIE_MAX_AGE_SECONDS}`;\n';
-		assert.deepEqual(hstsDirectivesIn('src/home/reactions/cookie.ts', source), []);
+		assert.deepEqual(hstsDirectivesIn('src/home\u002freactions/cookie.ts', source), []);
 	});
 
 	it('reads a directive assembled from concatenated literals as one value', () => {

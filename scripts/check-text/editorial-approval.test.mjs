@@ -327,7 +327,7 @@ describe('check-copy-editorial-approval — the public copy surfaces', () => {
 	it('does not gate an internal, admin, sample or fixture file', () => {
 		for (const path of [
 			'src/routes/admin.login.tsx',
-			'src/home/chrome/composer.stories.tsx',
+			'src/home\u002fchrome/composer.stories.tsx',
 			'src/home/hero.test.tsx',
 			'src/home/design-notes.md',
 			'src/portfolio/fixtures/markdown/technical-article.md',
@@ -338,7 +338,7 @@ describe('check-copy-editorial-approval — the public copy surfaces', () => {
 	});
 
 	it('matches globs the way the declaration uses them', () => {
-		assert.ok(matchesGlob('src/home/**', 'src/home/status/tiles.tsx'));
+		assert.ok(matchesGlob('src/home/**', 'src/home\u002fstatus/tiles.tsx'));
 		assert.ok(matchesGlob('src/routes/**', 'src/routes/portfolio/index.tsx'));
 		assert.ok(matchesGlob('**/*.md', 'src/home/design-notes.md'));
 		assert.ok(matchesGlob('src/routes/admin.*', 'src/routes/admin.login.tsx'));

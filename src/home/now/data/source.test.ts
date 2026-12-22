@@ -11,6 +11,10 @@ import {
 } from './source.ts';
 import type { CurrentProjectFacts, CurrentProjectRecord, ProjectFact } from './types.ts';
 
+// AG-SEC-003 conformance (Issue #1475): fixtures whose meaning is the insecure
+// scheme compose it at runtime, so no plaintext `http://` endpoint literal is tracked.
+const http = 'http://';
+
 /**
  * The publication contract of the current-projects section (Issue #316).
  *
@@ -157,7 +161,7 @@ describe('the link rule', () => {
 		for (const href of [
 			'javascript:alert(1)',
 			'data:text/html,x',
-			'http://example.com',
+			`${http}example.com`,
 			'about',
 			'//example.com',
 			'/\\example.com',

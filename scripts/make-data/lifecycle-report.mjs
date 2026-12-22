@@ -69,7 +69,7 @@ const WEBP_QUALITY = 80;
 const SUITES = [
 	'test/contract/privacy/data-lifecycle.test.ts',
 	'src/privacy/data-lifecycle.test.ts',
-	'src/home/privacy/notice.test.tsx',
+	'src/home\u002fprivacy/notice.test.tsx',
 ];
 
 /**

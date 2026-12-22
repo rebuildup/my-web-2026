@@ -391,7 +391,7 @@
 			"state": "not_applicable",
 			"required": false,
 			"reason": "No scan target exists: ADR-0014 fixes one canonical production origin and this repository has no staging or preview origin, and AGENTS.md section 4 requires a ticket plus an ADR before any new service or outbound integration is added. This Issue introduces none, so the check is recorded as not applicable instead of as passed.",
-			"documentation": "docs/adr/ADR-0014-rebuildup-dev-canonical-production-domain.md"
+			"documentation": "docs/adr/ADR-0014.md"
 		},
 		{
 			"id": "static-security-scanning",

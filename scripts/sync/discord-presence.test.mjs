@@ -86,7 +86,7 @@ describe('buildSnapshot', () => {
 					{
 						type: 0,
 						name: 'Visual Studio Code',
-						details: 'Editing src/home/presence/load.ts',
+						details: 'Editing src/home\u002fpresence/load.ts',
 						state: 'Debugging',
 						timestamps: { start: 1763289600 },
 						assets: { large_image: 'vscode', large_text: 'VS Code', small_image: 'x' },

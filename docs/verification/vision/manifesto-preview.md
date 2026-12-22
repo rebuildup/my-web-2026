@@ -45,7 +45,7 @@ Issue の完了条件「Miro の少なくとも 2 価値を独立の問いとし
 
 | label | path |
 | --- | --- |
-| ADR-0017 — Unicode 正規化と URL slug の分離 | `docs/adr/ADR-0017-unicode-normalization-and-url-slug-separation.md` |
+| ADR-0017 — Unicode 正規化と URL slug の分離 | `docs/adr/ADR-0017.md` |
 | src/i18n/text/slug-identity.ts | `src/i18n/text/slug-identity.ts` |
 | docs/personal/growth-through-making.md §6 | `docs/personal/growth-through-making.md` |
 | src/portfolio/data/seed.ts | `src/portfolio/data/seed.ts` |

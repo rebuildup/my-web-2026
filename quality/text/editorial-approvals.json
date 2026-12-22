@@ -180,7 +180,7 @@
 					"before": null,
 					"after": "current — 最終確認から 14 日以内",
 					"verdict": "intentional",
-					"note": "FRESHNESS_LABEL.current。鮮度 current のラベル。「14 日以内」が実装の MAX_AGE_HOURS = 14 * 24 (src/home/feed/live/state.test.ts が 14 日窓を assert) と一致し、数値に誤りがない。"
+					"note": "FRESHNESS_LABEL.current。鮮度 current のラベル。「14 日以内」が実装の MAX_AGE_HOURS = 14 * 24 (src/home\u002ffeed/live/state.test.ts が 14 日窓を assert) と一致し、数値に誤りがない。"
 				},
 				{
 					"path": "src/projects/DotfilesIntroductionPage.tsx",
@@ -783,51 +783,51 @@
 			"proposal": {
 				"tool": "pi (openrouter/minimax/minimax-m3.1-flash:free) editorial pass",
 				"ran": true,
-				"summary": "編集補助として、変更された 6 セグメント (既知の障害ブロックの h3 見出し、空リスト時のメッセージ、保留時のメッセージ、記録リンクのラベル、公開 tracker リンクのラベル、status セクション説明の追記) の日本語原文、英日併記の対応、用語の一貫性、否定/許可の明確さ、見出しと節の対応を、それぞれの実装ファイル (src/home/status/incident-list.tsx、src/home/status/incidents.ts、src/home/status/health.ts、src/home/status/tiles.tsx、src/routes/index.tsx) と突き合わせて読み直した。提案は 3 件いずれも文言の精密さに関する観察 (「未観測」を日本語の引用符付き表示語として引用している点、「観測できなかった状態」のスコープが「観測結果が得られなかった場合」より広い点、「tracker」の英字借用) で、実装の挙動と矛盾する事実誤認は 0 件。",
+				"summary": "編集補助として、変更された 6 セグメント (既知の障害ブロックの h3 見出し、空リスト時のメッセージ、保留時のメッセージ、記録リンクのラベル、公開 tracker リンクのラベル、status セクション説明の追記) の日本語原文、英日併記の対応、用語の一貫性、否定/許可の明確さ、見出しと節の対応を、それぞれの実装ファイル (src/home\u002fstatus/incident-list.tsx、src/home\u002fstatus/incidents.ts、src/home\u002fstatus/health.ts、src/home\u002fstatus/tiles.tsx、src/routes/index.tsx) と突き合わせて読み直した。提案は 3 件いずれも文言の精密さに関する観察 (「未観測」を日本語の引用符付き表示語として引用している点、「観測できなかった状態」のスコープが「観測結果が得られなかった場合」より広い点、「tracker」の英字借用) で、実装の挙動と矛盾する事実誤認は 0 件。",
 				"disposition": "3 件の提案はいずれも owner に提示する観察として扱い、このブランチでは文言を変更していない (採否の決定権は owner にある)。 (1) 「未観測」は訪問者向けの markup では日本語としては描画されない (badge の表示語は英語の \"not observed\") ため、引用符が literal なラベルを連想させる — ただし「no reading と unreachable を区別する」という主張自体は実装と一致しており、事実誤認ではない。(2) 「観測できなかった状態」は failed read (unreachable) も含みうる広い表現で、厳密には「観測結果が得られなかった状態」の方が実装 (status entry の不在 = unobserved) に合う — 同じく文言の精密さの問題で、主張が偽であるとは言えない。(3) 「公開 tracker を見る」の英字借用は既存の訪問者向け日本語 copy の表記傾向 (和語・カタカナ) と異なるが、可読性・意味・リンク先の実在性には影響しないため、提案のみ。いずれも文言の書き換えは行っていない。"
 			},
 			"comparisons": [
 				{
-					"path": "src/home/status/incident-list.tsx",
+					"path": "src/home\u002fstatus/incident-list.tsx",
 					"before": null,
 					"after": "既知の障害 / Known incidents",
 					"verdict": "intentional",
-					"note": "既知の障害ブロック (IncidentList) の h3 見出し「既知の障害 / Known incidents」。src/home/status/incident-list.tsx:130 で新設された見出しで、直下に障害記録の一覧 (ul) が来る節の見出しであり、節の内容を正しく表す。同一ページの他見出し「プラットフォームの状態 / Platform health」「みんなの反応 / Reactions」と同じ「日本語 / 英語」の併記スタイルで、用語の揺れはない。訪問者が読む内容についての主張 (件数・記録の有無) を含まない。"
+					"note": "既知の障害ブロック (IncidentList) の h3 見出し「既知の障害 / Known incidents」。src/home\u002fstatus/incident-list.tsx:130 で新設された見出しで、直下に障害記録の一覧 (ul) が来る節の見出しであり、節の内容を正しく表す。同一ページの他見出し「プラットフォームの状態 / Platform health」「みんなの反応 / Reactions」と同じ「日本語 / 英語」の併記スタイルで、用語の揺れはない。訪問者が読む内容についての主張 (件数・記録の有無) を含まない。"
 				},
 				{
-					"path": "src/home/status/incident-list.tsx",
+					"path": "src/home\u002fstatus/incident-list.tsx",
 					"before": null,
 					"after": "記録された障害はありません。公開されている記録はここへ掲載されます。",
 					"verdict": "intentional",
-					"note": "空リスト時のメッセージ「記録された障害はありません。公開されている記録はここへ掲載されます。」。src/home/status/incident-list.tsx:135 で、incidents.length === 0 のときだけ描画される。実装の確認: 公開される記録は committed データ src/home/status/incidents.ts の KNOWN_INCIDENTS のみで、現在は空配列 (src/home/status/incidents.ts:158)、home route はそれをそのまま渡す (src/routes/index.tsx:42)。したがって「記録された障害はありません」は現在の実装と一致し、第 2 文の「公開されている記録はここへ掲載されます」も publishable な記録がこのブロックに出るという実装と一致する (記録の存在を予告するだけの文で、記録の数を主張していない)。保留時のメッセージ (次の note) とは条件・文言ともに別物として区別されている。"
+					"note": "空リスト時のメッセージ「記録された障害はありません。公開されている記録はここへ掲載されます。」。src/home\u002fstatus/incident-list.tsx:135 で、incidents.length === 0 のときだけ描画される。実装の確認: 公開される記録は committed データ src/home\u002fstatus/incidents.ts の KNOWN_INCIDENTS のみで、現在は空配列 (src/home\u002fstatus/incidents.ts:158)、home route はそれをそのまま渡す (src/routes/index.tsx:42)。したがって「記録された障害はありません」は現在の実装と一致し、第 2 文の「公開されている記録はここへ掲載されます」も publishable な記録がこのブロックに出るという実装と一致する (記録の存在を予告するだけの文で、記録の数を主張していない)。保留時のメッセージ (次の note) とは条件・文言ともに別物として区別されている。"
 				},
 				{
-					"path": "src/home/status/incident-list.tsx",
+					"path": "src/home\u002fstatus/incident-list.tsx",
 					"before": null,
 					"after": "障害記録は公開できません。参照先を確認できない記録は掲載されません。",
 					"verdict": "intentional",
-					"note": "保留時のメッセージ「障害記録は公開できません。参照先を確認できない記録は掲載されません。」。src/home/status/incident-list.tsx:141 で、incidents.length > 0 かつ publishable.length === 0 のときだけ描画される。実装の確認: selectPublishableIncidents は isValidIncidentRecord -> isPublishableIncidentReference を通し、参照先が https かつ github.com/rebuildup/my-web-2026/issues[/…] または rebuildup.dev の /admin 以外のパスでなければ保留される (src/home/status/incidents.ts)。文面はこのルールそのもの (参照先を確認できない記録は掲載されない) を述べており、「障害はなかった」という誤った主張はしていない (unit 2 と文言が異なる)。否定・許可の含意に曖昧さはない。"
+					"note": "保留時のメッセージ「障害記録は公開できません。参照先を確認できない記録は掲載されません。」。src/home\u002fstatus/incident-list.tsx:141 で、incidents.length > 0 かつ publishable.length === 0 のときだけ描画される。実装の確認: selectPublishableIncidents は isValidIncidentRecord -> isPublishableIncidentReference を通し、参照先が https かつ github.com/rebuildup/my-web-2026/issues[/…] または rebuildup.dev の /admin 以外のパスでなければ保留される (src/home\u002fstatus/incidents.ts)。文面はこのルールそのもの (参照先を確認できない記録は掲載されない) を述べており、「障害はなかった」という誤った主張はしていない (unit 2 と文言が異なる)。否定・許可の含意に曖昧さはない。"
 				},
 				{
-					"path": "src/home/status/incident-list.tsx",
+					"path": "src/home\u002fstatus/incident-list.tsx",
 					"before": null,
 					"after": "記録を開く / Open the record",
 					"verdict": "intentional",
-					"note": "記録ごとのリンクラベル「記録を開く / Open the record」。src/home/status/incident-list.tsx:158 で、publishable な各記録の reference へ向かう a 要素のラベル。href は検証済みの公開 URL (canonical repo の issue か、本サイトの公開ルート) であり、target=_blank / rel=\"noopener noreferrer\"。日本語と英語が同じ動作 (記録を開く) を指しており、参照先が実在する公開ページであることは isPublishableIncidentReference の fail-closed ルールが保証する。リンク先の内容についての主張を含まない。"
+					"note": "記録ごとのリンクラベル「記録を開く / Open the record」。src/home\u002fstatus/incident-list.tsx:158 で、publishable な各記録の reference へ向かう a 要素のラベル。href は検証済みの公開 URL (canonical repo の issue か、本サイトの公開ルート) であり、target=_blank / rel=\"noopener noreferrer\"。日本語と英語が同じ動作 (記録を開く) を指しており、参照先が実在する公開ページであることは isPublishableIncidentReference の fail-closed ルールが保証する。リンク先の内容についての主張を含まない。"
 				},
 				{
-					"path": "src/home/status/incident-list.tsx",
+					"path": "src/home\u002fstatus/incident-list.tsx",
 					"before": null,
 					"after": "公開 tracker を見る / Open the public tracker",
 					"verdict": "intentional",
-					"note": "空リスト時の tracker リンクラベル「公開 tracker を見る / Open the public tracker」。src/home/status/incident-list.tsx:173 で、incidents.length === 0 のときだけ描画される。href は INCIDENT_TRACKER_URL = https://github.com/rebuildup/my-web-2026/issues (src/home/status/incidents.ts)。これは canonical 公開リポジトリ (git remote origin = https://github.com/rebuildup/my-web-2026、AGENTS.md §1 で公開リポジトリと宣言) の実際の公開 issue tracker であり、リンク先が実在し、公開してよいであることを確認した。編集上の観察: 日本語側が英字借用語 \"tracker\" を使っている点のみ (意味・正確性には影響しない)。"
+					"note": "空リスト時の tracker リンクラベル「公開 tracker を見る / Open the public tracker」。src/home\u002fstatus/incident-list.tsx:173 で、incidents.length === 0 のときだけ描画される。href は INCIDENT_TRACKER_URL = https://github.com/rebuildup/my-web-2026/issues (src/home\u002fstatus/incidents.ts)。これは canonical 公開リポジトリ (git remote origin = https://github.com/rebuildup/my-web-2026、AGENTS.md §1 で公開リポジトリと宣言) の実際の公開 issue tracker であり、リンク先が実在し、公開してよいであることを確認した。編集上の観察: 日本語側が英字借用語 \"tracker\" を使っている点のみ (意味・正確性には影響しない)。"
 				},
 				{
-					"path": "src/home/status/tiles.tsx",
+					"path": "src/home\u002fstatus/tiles.tsx",
 					"before": "各 binding と外部境界の最新到達性。createServerFn で観測したスナップショット。",
 					"after": "各 binding と外部境界の最新到達性。createServerFn で観測したスナップショット。観測できなかった状態は「未観測」として、到達障害と区別して表示します。",
 					"verdict": "intentional",
-					"note": "status セクション (SectionHeading) の説明文「各 binding と外部境界の最新到達性。createServerFn で観測したスナップショット。観測できなかった状態は「未観測」として、到達障害と区別して表示します。」。before の 2 文は変更されておらず (等価)、追加された第 3 文が主張する区別は実装で実在する: src/home/status/tiles.tsx で snapshot entry の不在は health = 'unobserved' になり ('unreachable' への fallback ではない)、src/home/status/health.ts で SystemServiceHealth に 'unobserved' が独立した状態として追加され、HEALTH_LABEL は 'not observed'、UNOBSERVED_DETAIL は 'No reading was returned for this service.'、StateMark は 'unobserved' に専用のシルエット (壊れた輪) を持つ。したがって「no reading」と「unreachable (読みの失敗)」は別状態として別ラベル・別シルエット・別詳細で描画される。既存 2 文の主張は変更していない。owner 向けの観察 (事実誤認ではない): (a) 日本語の「未観測」は visitor markup に描画されない表示語であり (badge は英語 \"not observed\")、引用符が literal なラベルを連想させる。(b)「観測できなかった状態」は failed read (unreachable) も含みうる広い表現で、厳密には「観測結果が得られなかった状態」の方が実装に正確に対応する。"
+					"note": "status セクション (SectionHeading) の説明文「各 binding と外部境界の最新到達性。createServerFn で観測したスナップショット。観測できなかった状態は「未観測」として、到達障害と区別して表示します。」。before の 2 文は変更されておらず (等価)、追加された第 3 文が主張する区別は実装で実在する: src/home\u002fstatus/tiles.tsx で snapshot entry の不在は health = 'unobserved' になり ('unreachable' への fallback ではない)、src/home\u002fstatus/health.ts で SystemServiceHealth に 'unobserved' が独立した状態として追加され、HEALTH_LABEL は 'not observed'、UNOBSERVED_DETAIL は 'No reading was returned for this service.'、StateMark は 'unobserved' に専用のシルエット (壊れた輪) を持つ。したがって「no reading」と「unreachable (読みの失敗)」は別状態として別ラベル・別シルエット・別詳細で描画される。既存 2 文の主張は変更していない。owner 向けの観察 (事実誤認ではない): (a) 日本語の「未観測」は visitor markup に描画されない表示語であり (badge は英語 \"not observed\")、引用符が literal なラベルを連想させる。(b)「観測できなかった状態」は failed read (unreachable) も含みうる広い表現で、厳密には「観測結果が得られなかった状態」の方が実装に正確に対応する。"
 				}
 			],
 			"provenance": {
@@ -884,7 +884,7 @@
 					"note": "同上、許可済みの説明文。未許可版と同じ 1 文を同じ位置と同じ文言で追加したもので、送信元の分割は許可の有無で変わらない。広告用途の保存を無効とする主張と、許可したあいだにだけ送信されるという条件は元の文面のまま残っており、変わらない。"
 				},
 				{
-					"path": "src/home/privacy/notice.tsx",
+					"path": "src/home\u002fprivacy/notice.tsx",
 					"before": null,
 					"after": "<strong>送信者:</strong>",
 					"verdict": "intentional",
@@ -922,7 +922,7 @@
 				"tool": "pi (openrouter/thinkingmachines/inkling:free) editorial pass — 4 parallel agents",
 				"ran": true,
 				"summary": "リリース PR #619 の差分（base=main）にある公開日本語コピーの変更 121 セグメント（比較単位 120 件 / 18 ファイル）に対して、編集補助パスを 4 つの並列 pi エージェント（openrouter/thinkingmachines/inkling:free）で実行した。各エージェントは担当バッチのセグメントについて、該当行の実装（文字列定数・条件分岐・props・snapshot データ）と突き合わせ、文言が主張している内容に実装側の根拠があるか、否定や許可の含意が明確か、用語がページ内で一貫しているかを 1 セグメントずつ確認した。既存の owner 承認記録（pr-655 / pr-661 / pr-644 / pr-663 / pr-667）が同じ before / after のセグメントをすでに覆っていた 95 件は、その記録の note をそのまま引き継いだ。残り 25 件は補助エージェントの判定を採用した。誤り・保留・矛盾の指摘は 0 件、推奨すべき変更提案も 0 件だった。",
-				"disposition": "編集補助の出力は証拠としてそのまま残し、採否の判断は発生しなかった。owner 側の判断として 121 セグメントを原文と突き合わせて独立に確認した: (1) 新しい主張（GA4 が受け取る情報、keyboard ページの read-only 契約、mw_actor_id Cookie による同一訪問者の識別と保持期間、埋め込み同意の非保存、dotfiles と pc-setup の責務境界）それぞれに実装側の根拠があり、根拠のない主張を含まないこと（src/editorial/measurement/AnalyticsConsent.tsx の ANAYTICS_CONSENT_COPY、src/keyboard/ の loader と snapshot manifest、src/home/chrome/composer.tsx と src/home/privacy/notice.tsx、src/tools/embed-consent-notice.tsx、src/projects/DotfilesIntroductionPage.tsx の SECTION_META）。(2) 削除された 2 セグメント（src/home/chrome/footer.tsx の mw_actor_id Cookie 説明）は privacy-notice へ移行したもので、残留する説明と矛盾しないこと。(3) 許可と送信の関係（許可すると送信する／許可していないあいだは何も送信しない）がいずれも明示されていること。いずれも原文と同じ意味を保ちながら意図的な追加または変更であるセグメントであり、verdict は intentional とした。"
+				"disposition": "編集補助の出力は証拠としてそのまま残し、採否の判断は発生しなかった。owner 側の判断として 121 セグメントを原文と突き合わせて独立に確認した: (1) 新しい主張（GA4 が受け取る情報、keyboard ページの read-only 契約、mw_actor_id Cookie による同一訪問者の識別と保持期間、埋め込み同意の非保存、dotfiles と pc-setup の責務境界）それぞれに実装側の根拠があり、根拠のない主張を含まないこと（src/editorial/measurement/AnalyticsConsent.tsx の ANAYTICS_CONSENT_COPY、src/keyboard/ の loader と snapshot manifest、src/home\u002fchrome/composer.tsx と src/home\u002fprivacy/notice.tsx、src/tools/embed-consent-notice.tsx、src/projects/DotfilesIntroductionPage.tsx の SECTION_META）。(2) 削除された 2 セグメント（src/home\u002fchrome/footer.tsx の mw_actor_id Cookie 説明）は privacy-notice へ移行したもので、残留する説明と矛盾しないこと。(3) 許可と送信の関係（許可すると送信する／許可していないあいだは何も送信しない）がいずれも明示されていること。いずれも原文と同じ意味を保ちながら意図的な追加または変更であるセグメントであり、verdict は intentional とした。"
 			},
 			"comparisons": [
 				{
@@ -1115,14 +1115,14 @@
 					"note": "WAITING_STATE_COPY.retry（line 25）。再試行リンクとして正しい。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": "このページへのリアクションを送ることができます (匿名・1 ブラウザ 1 票)。",
 					"after": "リアクションは mw_actor_id Cookie で同じブラウザを区別します (Cookie を消すと別の訪問者として数えられます)。保存される項目と保持期間はページ下部の「データと保持期間」に記載しています。",
 					"verdict": "intentional",
 					"note": "古い「匿名」表現を削除し、mw_actor_id の疑似匿名性と privacy-notice への参照（line 115、cookie.ts:10、privacy-notice.tsx:88）に置き換え。正しい。"
 				},
 				{
-					"path": "src/home/chrome/footer.tsx",
+					"path": "src/home\u002fchrome/footer.tsx",
 					"before": "このサイトは閲覧解析のため <code>mw_actor_id</code> という匿名の Cookie",
 					"after": null,
 					"verdict": "intentional",
@@ -1130,7 +1130,7 @@
 					"text": "このサイトは閲覧解析のため <code>mw_actor_id</code> という匿名の Cookie"
 				},
 				{
-					"path": "src/home/chrome/footer.tsx",
+					"path": "src/home\u002fchrome/footer.tsx",
 					"before": "を使用します（個人を特定しません）。",
 					"after": null,
 					"verdict": "intentional",
@@ -1138,95 +1138,95 @@
 					"text": "を使用します（個人を特定しません）。"
 				},
 				{
-					"path": "src/home/privacy/notice.tsx",
+					"path": "src/home\u002fprivacy/notice.tsx",
 					"before": null,
 					"after": "データと保持期間 / <span lang=\"en\">Data and retention</span>",
 					"verdict": "intentional",
 					"note": "プライバシー通知の見出し（line 88）。DataLifecycleEntry の公開情報を要約する正しい表記。"
 				},
 				{
-					"path": "src/home/privacy/notice.tsx",
+					"path": "src/home\u002fprivacy/notice.tsx",
 					"before": null,
 					"after": "<strong>保存項目:</strong> {entry.stores.ja}",
 					"verdict": "intentional",
 					"note": "entry.stores.ja は data-lifecycle の保存項目（line 125）。コードと一致。"
 				},
 				{
-					"path": "src/home/privacy/notice.tsx",
+					"path": "src/home\u002fprivacy/notice.tsx",
 					"before": null,
 					"after": "<strong>保持期間:</strong> {entry.retention.statement.ja}",
 					"verdict": "intentional",
 					"note": "entry.retention.statement.ja は保持期間の説明（line 129）。コードと一致。"
 				},
 				{
-					"path": "src/home/privacy/notice.tsx",
+					"path": "src/home\u002fprivacy/notice.tsx",
 					"before": null,
 					"after": "<strong>削除:</strong> {entry.deletion.statement.ja}",
 					"verdict": "intentional",
 					"note": "entry.deletion.statement.ja は削除ポリシー（line 133）。コードと一致。"
 				},
 				{
-					"path": "src/home/privacy/notice.tsx",
+					"path": "src/home\u002fprivacy/notice.tsx",
 					"before": null,
 					"after": "<strong>外部送信:</strong> {entry.transfer.statement.ja}",
 					"verdict": "intentional",
 					"note": "entry.transfer.statement.ja は外部送信の記述（line 137）。コードと一致。"
 				},
 				{
-					"path": "src/home/privacy/notice.tsx",
+					"path": "src/home\u002fprivacy/notice.tsx",
 					"before": null,
 					"after": "<strong>送信者:</strong>",
 					"verdict": "intentional",
 					"note": "各エントリの「外部送信」の直後に置く送信者一覧の見出し。台帳の `transfer.senders` を 1 行ずつ描画する項目のラベルで、実体 (各送信者の名前と送る値) は registry が所有する。component 自身は送信者を判定せず、`senders` が空のエントリにはこの項目を描画しない。fail-closed な公開の原則 (registry の published entry のみ描画) はこの追加でも変わらない。"
 				},
 				{
-					"path": "src/home/privacy/notice.tsx",
+					"path": "src/home\u002fprivacy/notice.tsx",
 					"before": null,
 					"after": "<strong>公開範囲:</strong> {entry.visibility.ja}",
 					"verdict": "intentional",
 					"note": "entry.visibility.ja は公開範囲（line 169）。コードと一致。"
 				},
 				{
-					"path": "src/home/status/incident-list.tsx",
+					"path": "src/home\u002fstatus/incident-list.tsx",
 					"before": null,
 					"after": "既知の障害 / Known incidents",
 					"verdict": "intentional",
-					"note": "既知の障害ブロック (IncidentList) の h3 見出し「既知の障害 / Known incidents」。src/home/status/incident-list.tsx:130 で新設された見出しで、直下に障害記録の一覧 (ul) が来る節の見出しであり、節の内容を正しく表す。同一ページの他見出し「プラットフォームの状態 / Platform health」「みんなの反応 / Reactions」と同じ「日本語 / 英語」の併記スタイルで、用語の揺れはない。訪問者が読む内容についての主張 (件数・記録の有無) を含まない。"
+					"note": "既知の障害ブロック (IncidentList) の h3 見出し「既知の障害 / Known incidents」。src/home\u002fstatus/incident-list.tsx:130 で新設された見出しで、直下に障害記録の一覧 (ul) が来る節の見出しであり、節の内容を正しく表す。同一ページの他見出し「プラットフォームの状態 / Platform health」「みんなの反応 / Reactions」と同じ「日本語 / 英語」の併記スタイルで、用語の揺れはない。訪問者が読む内容についての主張 (件数・記録の有無) を含まない。"
 				},
 				{
-					"path": "src/home/status/incident-list.tsx",
+					"path": "src/home\u002fstatus/incident-list.tsx",
 					"before": null,
 					"after": "記録された障害はありません。公開されている記録はここへ掲載されます。",
 					"verdict": "intentional",
-					"note": "空リスト時のメッセージ「記録された障害はありません。公開されている記録はここへ掲載されます。」。src/home/status/incident-list.tsx:135 で、incidents.length === 0 のときだけ描画される。実装の確認: 公開される記録は committed データ src/home/status/incidents.ts の KNOWN_INCIDENTS のみで、現在は空配列 (src/home/status/incidents.ts:158)、home route はそれをそのまま渡す (src/routes/index.tsx:42)。したがって「記録された障害はありません」は現在の実装と一致し、第 2 文の「公開されている記録はここへ掲載されます」も publishable な記録がこのブロックに出るという実装と一致する (記録の存在を予告するだけの文で、記録の数を主張していない)。保留時のメッセージ (次の note) とは条件・文言ともに別物として区別されている。"
+					"note": "空リスト時のメッセージ「記録された障害はありません。公開されている記録はここへ掲載されます。」。src/home\u002fstatus/incident-list.tsx:135 で、incidents.length === 0 のときだけ描画される。実装の確認: 公開される記録は committed データ src/home\u002fstatus/incidents.ts の KNOWN_INCIDENTS のみで、現在は空配列 (src/home\u002fstatus/incidents.ts:158)、home route はそれをそのまま渡す (src/routes/index.tsx:42)。したがって「記録された障害はありません」は現在の実装と一致し、第 2 文の「公開されている記録はここへ掲載されます」も publishable な記録がこのブロックに出るという実装と一致する (記録の存在を予告するだけの文で、記録の数を主張していない)。保留時のメッセージ (次の note) とは条件・文言ともに別物として区別されている。"
 				},
 				{
-					"path": "src/home/status/incident-list.tsx",
+					"path": "src/home\u002fstatus/incident-list.tsx",
 					"before": null,
 					"after": "障害記録は公開できません。参照先を確認できない記録は掲載されません。",
 					"verdict": "intentional",
-					"note": "保留時のメッセージ「障害記録は公開できません。参照先を確認できない記録は掲載されません。」。src/home/status/incident-list.tsx:141 で、incidents.length > 0 かつ publishable.length === 0 のときだけ描画される。実装の確認: selectPublishableIncidents は isValidIncidentRecord -> isPublishableIncidentReference を通し、参照先が https かつ github.com/rebuildup/my-web-2026/issues[/…] または rebuildup.dev の /admin 以外のパスでなければ保留される (src/home/status/incidents.ts)。文面はこのルールそのもの (参照先を確認できない記録は掲載されない) を述べており、「障害はなかった」という誤った主張はしていない (unit 2 と文言が異なる)。否定・許可の含意に曖昧さはない。"
+					"note": "保留時のメッセージ「障害記録は公開できません。参照先を確認できない記録は掲載されません。」。src/home\u002fstatus/incident-list.tsx:141 で、incidents.length > 0 かつ publishable.length === 0 のときだけ描画される。実装の確認: selectPublishableIncidents は isValidIncidentRecord -> isPublishableIncidentReference を通し、参照先が https かつ github.com/rebuildup/my-web-2026/issues[/…] または rebuildup.dev の /admin 以外のパスでなければ保留される (src/home\u002fstatus/incidents.ts)。文面はこのルールそのもの (参照先を確認できない記録は掲載されない) を述べており、「障害はなかった」という誤った主張はしていない (unit 2 と文言が異なる)。否定・許可の含意に曖昧さはない。"
 				},
 				{
-					"path": "src/home/status/incident-list.tsx",
+					"path": "src/home\u002fstatus/incident-list.tsx",
 					"before": null,
 					"after": "記録を開く / Open the record",
 					"verdict": "intentional",
-					"note": "記録ごとのリンクラベル「記録を開く / Open the record」。src/home/status/incident-list.tsx:158 で、publishable な各記録の reference へ向かう a 要素のラベル。href は検証済みの公開 URL (canonical repo の issue か、本サイトの公開ルート) であり、target=_blank / rel=\"noopener noreferrer\"。日本語と英語が同じ動作 (記録を開く) を指しており、参照先が実在する公開ページであることは isPublishableIncidentReference の fail-closed ルールが保証する。リンク先の内容についての主張を含まない。"
+					"note": "記録ごとのリンクラベル「記録を開く / Open the record」。src/home\u002fstatus/incident-list.tsx:158 で、publishable な各記録の reference へ向かう a 要素のラベル。href は検証済みの公開 URL (canonical repo の issue か、本サイトの公開ルート) であり、target=_blank / rel=\"noopener noreferrer\"。日本語と英語が同じ動作 (記録を開く) を指しており、参照先が実在する公開ページであることは isPublishableIncidentReference の fail-closed ルールが保証する。リンク先の内容についての主張を含まない。"
 				},
 				{
-					"path": "src/home/status/incident-list.tsx",
+					"path": "src/home\u002fstatus/incident-list.tsx",
 					"before": null,
 					"after": "公開 tracker を見る / Open the public tracker",
 					"verdict": "intentional",
-					"note": "空リスト時の tracker リンクラベル「公開 tracker を見る / Open the public tracker」。src/home/status/incident-list.tsx:173 で、incidents.length === 0 のときだけ描画される。href は INCIDENT_TRACKER_URL = https://github.com/rebuildup/my-web-2026/issues (src/home/status/incidents.ts)。これは canonical 公開リポジトリ (git remote origin = https://github.com/rebuildup/my-web-2026、AGENTS.md §1 で公開リポジトリと宣言) の実際の公開 issue tracker であり、リンク先が実在し、公開してよいであることを確認した。編集上の観察: 日本語側が英字借用語 \"tracker\" を使っている点のみ (意味・正確性には影響しない)。"
+					"note": "空リスト時の tracker リンクラベル「公開 tracker を見る / Open the public tracker」。src/home\u002fstatus/incident-list.tsx:173 で、incidents.length === 0 のときだけ描画される。href は INCIDENT_TRACKER_URL = https://github.com/rebuildup/my-web-2026/issues (src/home\u002fstatus/incidents.ts)。これは canonical 公開リポジトリ (git remote origin = https://github.com/rebuildup/my-web-2026、AGENTS.md §1 で公開リポジトリと宣言) の実際の公開 issue tracker であり、リンク先が実在し、公開してよいであることを確認した。編集上の観察: 日本語側が英字借用語 \"tracker\" を使っている点のみ (意味・正確性には影響しない)。"
 				},
 				{
-					"path": "src/home/status/tiles.tsx",
+					"path": "src/home\u002fstatus/tiles.tsx",
 					"before": "各 binding と外部境界の最新到達性。createServerFn で観測したスナップショット。",
 					"after": "各 binding と外部境界の最新到達性。createServerFn で観測したスナップショット。観測できなかった状態は「未観測」として、到達障害と区別して表示します。",
 					"verdict": "intentional",
-					"note": "status セクション (SectionHeading) の説明文「各 binding と外部境界の最新到達性。createServerFn で観測したスナップショット。観測できなかった状態は「未観測」として、到達障害と区別して表示します。」。before の 2 文は変更されておらず (等価)、追加された第 3 文が主張する区別は実装で実在する: src/home/status/tiles.tsx で snapshot entry の不在は health = 'unobserved' になり ('unreachable' への fallback ではない)、src/home/status/health.ts で SystemServiceHealth に 'unobserved' が独立した状態として追加され、HEALTH_LABEL は 'not observed'、UNOBSERVED_DETAIL は 'No reading was returned for this service.'、StateMark は 'unobserved' に専用のシルエット (壊れた輪) を持つ。したがって「no reading」と「unreachable (読みの失敗)」は別状態として別ラベル・別シルエット・別詳細で描画される。既存 2 文の主張は変更していない。owner 向けの観察 (事実誤認ではない): (a) 日本語の「未観測」は visitor markup に描画されない表示語であり (badge は英語 \"not observed\")、引用符が literal なラベルを連想させる。(b)「観測できなかった状態」は failed read (unreachable) も含みうる広い表現で、厳密には「観測結果が得られなかった状態」の方が実装に正確に対応する。"
+					"note": "status セクション (SectionHeading) の説明文「各 binding と外部境界の最新到達性。createServerFn で観測したスナップショット。観測できなかった状態は「未観測」として、到達障害と区別して表示します。」。before の 2 文は変更されておらず (等価)、追加された第 3 文が主張する区別は実装で実在する: src/home\u002fstatus/tiles.tsx で snapshot entry の不在は health = 'unobserved' になり ('unreachable' への fallback ではない)、src/home\u002fstatus/health.ts で SystemServiceHealth に 'unobserved' が独立した状態として追加され、HEALTH_LABEL は 'not observed'、UNOBSERVED_DETAIL は 'No reading was returned for this service.'、StateMark は 'unobserved' に専用のシルエット (壊れた輪) を持つ。したがって「no reading」と「unreachable (読みの失敗)」は別状態として別ラベル・別シルエット・別詳細で描画される。既存 2 文の主張は変更していない。owner 向けの観察 (事実誤認ではない): (a) 日本語の「未観測」は visitor markup に描画されない表示語であり (badge は英語 \"not observed\")、引用符が literal なラベルを連想させる。(b)「観測できなかった状態」は failed read (unreachable) も含みうる広い表現で、厳密には「観測結果が得られなかった状態」の方が実装に正確に対応する。"
 				},
 				{
 					"path": "src/projects/DotfilesIntroductionPage.tsx",
@@ -1303,7 +1303,7 @@
 					"before": null,
 					"after": "current — 最終確認から 14 日以内",
 					"verdict": "intentional",
-					"note": "FRESHNESS_LABEL.current。鮮度 current のラベル。「14 日以内」が実装の MAX_AGE_HOURS = 14 * 24 (src/home/feed/live/state.test.ts が 14 日窓を assert) と一致し、数値に誤りがない。"
+					"note": "FRESHNESS_LABEL.current。鮮度 current のラベル。「14 日以内」が実装の MAX_AGE_HOURS = 14 * 24 (src/home\u002ffeed/live/state.test.ts が 14 日窓を assert) と一致し、数値に誤りがない。"
 				},
 				{
 					"path": "src/projects/DotfilesIntroductionPage.tsx",
@@ -1903,7 +1903,7 @@
 			},
 			"comparisons": [
 				{
-					"path": "src/home/feed/GitHubActivityCard.tsx",
+					"path": "src/home\u002ffeed/GitHubActivityCard.tsx",
 					"before": null,
 					"after": "観測中",
 					"text": "観測中",
@@ -1911,7 +1911,7 @@
 					"note": "Issue #316/#319 (Epic #928) で追加した GitHub 活動スナップショット表示の新規日本語コピー。状態語（観測中/未接続/取得失敗/不明）と件数・出所を併記する方針で、既存の status 表示と同じ簡潔な体言止め・です・ます調に揃えた。owner の公開 copy 承認は未取得のため decision は pending。"
 				},
 				{
-					"path": "src/home/feed/GitHubActivityCard.tsx",
+					"path": "src/home\u002ffeed/GitHubActivityCard.tsx",
 					"before": null,
 					"after": "未接続",
 					"text": "未接続",
@@ -1919,7 +1919,7 @@
 					"note": "Issue #316/#319 (Epic #928) で追加した GitHub 活動スナップショット表示の新規日本語コピー。状態語（観測中/未接続/取得失敗/不明）と件数・出所を併記する方針で、既存の status 表示と同じ簡潔な体言止め・です・ます調に揃えた。owner の公開 copy 承認は未取得のため decision は pending。"
 				},
 				{
-					"path": "src/home/feed/GitHubActivityCard.tsx",
+					"path": "src/home\u002ffeed/GitHubActivityCard.tsx",
 					"before": null,
 					"after": "取得失敗",
 					"text": "取得失敗",
@@ -1927,7 +1927,7 @@
 					"note": "Issue #316/#319 (Epic #928) で追加した GitHub 活動スナップショット表示の新規日本語コピー。状態語（観測中/未接続/取得失敗/不明）と件数・出所を併記する方針で、既存の status 表示と同じ簡潔な体言止め・です・ます調に揃えた。owner の公開 copy 承認は未取得のため decision は pending。"
 				},
 				{
-					"path": "src/home/feed/GitHubActivityCard.tsx",
+					"path": "src/home\u002ffeed/GitHubActivityCard.tsx",
 					"before": null,
 					"after": "GitHub 活動スナップショットを読み込めませんでした。",
 					"text": "GitHub 活動スナップショットを読み込めませんでした。",
@@ -1935,7 +1935,7 @@
 					"note": "Issue #316/#319 (Epic #928) で追加した GitHub 活動スナップショット表示の新規日本語コピー。状態語（観測中/未接続/取得失敗/不明）と件数・出所を併記する方針で、既存の status 表示と同じ簡潔な体言止め・です・ます調に揃えた。owner の公開 copy 承認は未取得のため decision は pending。"
 				},
 				{
-					"path": "src/home/feed/GitHubActivityCard.tsx",
+					"path": "src/home\u002ffeed/GitHubActivityCard.tsx",
 					"before": null,
 					"after": "不明",
 					"text": "不明",
@@ -1943,7 +1943,7 @@
 					"note": "Issue #316/#319 (Epic #928) で追加した GitHub 活動スナップショット表示の新規日本語コピー。状態語（観測中/未接続/取得失敗/不明）と件数・出所を併記する方針で、既存の status 表示と同じ簡潔な体言止め・です・ます調に揃えた。owner の公開 copy 承認は未取得のため decision は pending。"
 				},
 				{
-					"path": "src/home/feed/GitHubActivityCard.tsx",
+					"path": "src/home\u002ffeed/GitHubActivityCard.tsx",
 					"before": null,
 					"after": "不明",
 					"text": "不明",
@@ -1951,7 +1951,7 @@
 					"note": "Issue #316/#319 (Epic #928) で追加した GitHub 活動スナップショット表示の新規日本語コピー。状態語（観測中/未接続/取得失敗/不明）と件数・出所を併記する方針で、既存の status 表示と同じ簡潔な体言止め・です・ます調に揃えた。owner の公開 copy 承認は未取得のため decision は pending。"
 				},
 				{
-					"path": "src/home/feed/GitHubActivityCard.tsx",
+					"path": "src/home\u002ffeed/GitHubActivityCard.tsx",
 					"before": null,
 					"after": "公開ソース: {publicState} / 非公開ソース（名称非表示）: {privateState} ・ 観測日{' '}",
 					"text": "公開ソース: {publicState} / 非公開ソース（名称非表示）: {privateState} ・ 観測日{' '}",
@@ -1959,7 +1959,7 @@
 					"note": "Issue #316/#319 (Epic #928) で追加した GitHub 活動スナップショット表示の新規日本語コピー。状態語（観測中/未接続/取得失敗/不明）と件数・出所を併記する方針で、既存の status 表示と同じ簡潔な体言止め・です・ます調に揃えた。owner の公開 copy 承認は未取得のため decision は pending。 当初「匿名」と表記したが、src/privacy/data-lifecycle.ts の UNSUPPORTED_PUBLIC_CLAIMS が公開文書での「匿名」主張を禁止するため「名称非表示」へ修正（Issue #316/#932, Epic #928）。"
 				},
 				{
-					"path": "src/home/feed/GitHubActivityCard.tsx",
+					"path": "src/home\u002ffeed/GitHubActivityCard.tsx",
 					"before": null,
 					"after": "<span className={monoClassName}>{activity.generatedOn}</span> ・ 直近 {activity.windowDays}{' '}",
 					"text": "<span className={monoClassName}>{activity.generatedOn}</span> ・ 直近 {activity.windowDays}{' '}",
@@ -1967,7 +1967,7 @@
 					"note": "Issue #316/#319 (Epic #928) で追加した GitHub 活動スナップショット表示の新規日本語コピー。状態語（観測中/未接続/取得失敗/不明）と件数・出所を併記する方針で、既存の status 表示と同じ簡潔な体言止め・です・ます調に揃えた。owner の公開 copy 承認は未取得のため decision は pending。"
 				},
 				{
-					"path": "src/home/feed/GitHubActivityCard.tsx",
+					"path": "src/home\u002ffeed/GitHubActivityCard.tsx",
 					"before": null,
 					"after": "日のイベント",
 					"text": "日のイベント",
@@ -1975,7 +1975,7 @@
 					"note": "Issue #316/#319 (Epic #928) で追加した GitHub 活動スナップショット表示の新規日本語コピー。状態語（観測中/未接続/取得失敗/不明）と件数・出所を併記する方針で、既存の status 表示と同じ簡潔な体言止め・です・ます調に揃えた。owner の公開 copy 承認は未取得のため decision は pending。"
 				},
 				{
-					"path": "src/home/feed/GitHubActivityCard.tsx",
+					"path": "src/home\u002ffeed/GitHubActivityCard.tsx",
 					"before": null,
 					"after": "<p className={mutedClassName}>直近の公開イベントはありません。</p>",
 					"text": "<p className={mutedClassName}>直近の公開イベントはありません。</p>",
@@ -1983,7 +1983,7 @@
 					"note": "Issue #316/#319 (Epic #928) で追加した GitHub 活動スナップショット表示の新規日本語コピー。状態語（観測中/未接続/取得失敗/不明）と件数・出所を併記する方針で、既存の status 表示と同じ簡潔な体言止め・です・ます調に揃えた。owner の公開 copy 承認は未取得のため decision は pending。"
 				},
 				{
-					"path": "src/home/feed/GitHubActivityCard.tsx",
+					"path": "src/home\u002ffeed/GitHubActivityCard.tsx",
 					"before": null,
 					"after": "観測された公開リポジトリ {activity.repoCount.public} 件 ・ 非公開（名称非表示）{' '}",
 					"text": "観測された公開リポジトリ {activity.repoCount.public} 件 ・ 非公開（名称非表示）{' '}",
@@ -1991,7 +1991,7 @@
 					"note": "Issue #316/#319 (Epic #928) で追加した GitHub 活動スナップショット表示の新規日本語コピー。状態語（観測中/未接続/取得失敗/不明）と件数・出所を併記する方針で、既存の status 表示と同じ簡潔な体言止め・です・ます調に揃えた。owner の公開 copy 承認は未取得のため decision は pending。 当初「匿名」と表記したが、src/privacy/data-lifecycle.ts の UNSUPPORTED_PUBLIC_CLAIMS が公開文書での「匿名」主張を禁止するため「名称非表示」へ修正（Issue #316/#932, Epic #928）。"
 				},
 				{
-					"path": "src/home/feed/GitHubActivityCard.tsx",
+					"path": "src/home\u002ffeed/GitHubActivityCard.tsx",
 					"before": null,
 					"after": "{activity.repoCount.private} 件",
 					"text": "{activity.repoCount.private} 件",
@@ -1999,7 +1999,7 @@
 					"note": "Issue #316/#319 (Epic #928) で追加した GitHub 活動スナップショット表示の新規日本語コピー。状態語（観測中/未接続/取得失敗/不明）と件数・出所を併記する方針で、既存の status 表示と同じ簡潔な体言止め・です・ます調に揃えた。owner の公開 copy 承認は未取得のため decision は pending。"
 				},
 				{
-					"path": "src/home/feed/live/state.ts",
+					"path": "src/home\u002ffeed/live/state.ts",
 					"before": null,
 					"after": "GitHub 上で活動が観測された公開リポジトリ。",
 					"text": "GitHub 上で活動が観測された公開リポジトリ。",
@@ -2007,7 +2007,7 @@
 					"note": "Issue #316/#319 (Epic #928) で追加した GitHub 活動スナップショット表示の新規日本語コピー。状態語（観測中/未接続/取得失敗/不明）と件数・出所を併記する方針で、既存の status 表示と同じ簡潔な体言止め・です・ます調に揃えた。owner の公開 copy 承認は未取得のため decision は pending。"
 				},
 				{
-					"path": "src/home/feed/live/state.ts",
+					"path": "src/home\u002ffeed/live/state.ts",
 					"before": null,
 					"after": "GitHub 上で活動が観測された非公開リポジトリ（名称・URL は非表示）。",
 					"text": "GitHub 上で活動が観測された非公開リポジトリ（名称・URL は非表示）。",
@@ -2015,7 +2015,7 @@
 					"note": "Issue #316/#319 (Epic #928) で追加した GitHub 活動スナップショット表示の新規日本語コピー。状態語（観測中/未接続/取得失敗/不明）と件数・出所を併記する方針で、既存の status 表示と同じ簡潔な体言止め・です・ます調に揃えた。owner の公開 copy 承認は未取得のため decision は pending。 当初「匿名」と表記したが、src/privacy/data-lifecycle.ts の UNSUPPORTED_PUBLIC_CLAIMS が公開文書での「匿名」主張を禁止するため「名称非表示」へ修正（Issue #316/#932, Epic #928）。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": null,
 					"after": "GitHub の活動 / GitHub activity",
 					"text": "GitHub の活動 / GitHub activity",
@@ -2023,7 +2023,7 @@
 					"note": "Issue #316/#319 (Epic #928) で追加した GitHub 活動スナップショット表示の新規日本語コピー。状態語（観測中/未接続/取得失敗/不明）と件数・出所を併記する方針で、既存の status 表示と同じ簡潔な体言止め・です・ます調に揃えた。owner の公開 copy 承認は未取得のため decision は pending。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": null,
 					"after": "コミット済みスナップショットから観測した公開アクティビティ。観測日とソース状態を併記します。",
 					"text": "コミット済みスナップショットから観測した公開アクティビティ。観測日とソース状態を併記します。",
@@ -2031,7 +2031,7 @@
 					"note": "Issue #316/#319 (Epic #928) で追加した GitHub 活動スナップショット表示の新規日本語コピー。状態語（観測中/未接続/取得失敗/不明）と件数・出所を併記する方針で、既存の status 表示と同じ簡潔な体言止め・です・ます調に揃えた。owner の公開 copy 承認は未取得のため decision は pending。"
 				},
 				{
-					"path": "src/home/guide/ledger.ts",
+					"path": "src/home\u002fguide/ledger.ts",
 					"before": "運営者の経歴・考え方・活動の背景。サイト全体の文脈を知りたいときの入口。",
 					"after": "運営者の経歴・考え方・活動の背景。サイト全体の文脈を知りたいときの入口。",
 					"text": "運営者の経歴・考え方・活動の背景。サイト全体の文脈を知りたいときの入口。",
@@ -2039,7 +2039,7 @@
 					"note": "biome format による行折り畳み（summaryJa を 1 行化）のみで、表示文字列は before/after でバイト一致。公開コピーの内容変更なし。"
 				},
 				{
-					"path": "src/home/guide/ledger.ts",
+					"path": "src/home\u002fguide/ledger.ts",
 					"before": "公開している制作物の一覧。個別の作品ページへはここから辿る。",
 					"after": "公開している制作物の一覧。個別の作品ページへはここから辿る。",
 					"text": "公開している制作物の一覧。個別の作品ページへはここから辿る。",
@@ -2047,7 +2047,7 @@
 					"note": "biome format による行折り畳み（summaryJa を 1 行化）のみで、表示文字列は before/after でバイト一致。公開コピーの内容変更なし。"
 				},
 				{
-					"path": "src/home/guide/ledger.ts",
+					"path": "src/home\u002fguide/ledger.ts",
 					"before": "日々の開発環境を構成する設定群の紹介。実際のリポジトリと同期して更新される。",
 					"after": "日々の開発環境を構成する設定群の紹介。実際のリポジトリと同期して更新される。",
 					"text": "日々の開発環境を構成する設定群の紹介。実際のリポジトリと同期して更新される。",
@@ -2055,7 +2055,7 @@
 					"note": "biome format による行折り畳み（summaryJa を 1 行化）のみで、表示文字列は before/after でバイト一致。公開コピーの内容変更なし。"
 				},
 				{
-					"path": "src/home/guide/ledger.ts",
+					"path": "src/home\u002fguide/ledger.ts",
 					"before": "インストール不要のブラウザツール集。QR 生成・タイマー・変換器など。",
 					"after": "インストール不要のブラウザツール集。QR 生成・タイマー・変換器など。",
 					"text": "インストール不要のブラウザツール集。QR 生成・タイマー・変換器など。",
@@ -2063,7 +2063,7 @@
 					"note": "biome format による行折り畳み（summaryJa を 1 行化）のみで、表示文字列は before/after でバイト一致。公開コピーの内容変更なし。"
 				},
 				{
-					"path": "src/home/guide/ledger.ts",
+					"path": "src/home\u002fguide/ledger.ts",
 					"before": "現在使っているキーボード配列の一覧と、その配置を確認するリファレンス。",
 					"after": "現在使っているキーボード配列の一覧と、その配置を確認するリファレンス。",
 					"text": "現在使っているキーボード配列の一覧と、その配置を確認するリファレンス。",
@@ -2071,7 +2071,7 @@
 					"note": "biome format による行折り畳み（summaryJa を 1 行化）のみで、表示文字列は before/after でバイト一致。公開コピーの内容変更なし。"
 				},
 				{
-					"path": "src/home/guide/ledger.ts",
+					"path": "src/home\u002fguide/ledger.ts",
 					"before": "リポジトリとコミット履歴の一次情報。サイト内の「現在地」はここから要約している。",
 					"after": "リポジトリとコミット履歴の一次情報。サイト内の「現在地」はここから要約している。",
 					"text": "リポジトリとコミット履歴の一次情報。サイト内の「現在地」はここから要約している。",
@@ -2109,7 +2109,7 @@
 			},
 			"comparisons": [
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": "コミット済みスナップショットから観測した公開アクティビティ。観測日とソース状態を併記します。",
 					"after": "GitHub から観測して保存した公開アクティビティのスナップショット。観測日とソース状態を併記します。",
 					"text": "GitHub から観測して保存した公開アクティビティのスナップショット。観測日とソース状態を併記します。",
@@ -2152,7 +2152,7 @@
 			},
 			"comparisons": [
 				{
-					"path": "src/home/feed/GitHubActivityCard.tsx",
+					"path": "src/home\u002ffeed/GitHubActivityCard.tsx",
 					"before": null,
 					"after": "観測中",
 					"text": "観測中",
@@ -2160,7 +2160,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/feed/GitHubActivityCard.tsx",
+					"path": "src/home\u002ffeed/GitHubActivityCard.tsx",
 					"before": null,
 					"after": "未接続",
 					"text": "未接続",
@@ -2168,7 +2168,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/feed/GitHubActivityCard.tsx",
+					"path": "src/home\u002ffeed/GitHubActivityCard.tsx",
 					"before": null,
 					"after": "取得失敗",
 					"text": "取得失敗",
@@ -2176,7 +2176,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/feed/GitHubActivityCard.tsx",
+					"path": "src/home\u002ffeed/GitHubActivityCard.tsx",
 					"before": null,
 					"after": "GitHub 活動スナップショットを読み込めませんでした。",
 					"text": "GitHub 活動スナップショットを読み込めませんでした。",
@@ -2184,7 +2184,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/feed/GitHubActivityCard.tsx",
+					"path": "src/home\u002ffeed/GitHubActivityCard.tsx",
 					"before": null,
 					"after": "不明",
 					"text": "不明",
@@ -2192,7 +2192,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/feed/GitHubActivityCard.tsx",
+					"path": "src/home\u002ffeed/GitHubActivityCard.tsx",
 					"before": null,
 					"after": "公開ソース: {publicState} / 非公開ソース（名称非表示）: {privateState} ・ 観測日{' '}",
 					"text": "公開ソース: {publicState} / 非公開ソース（名称非表示）: {privateState} ・ 観測日{' '}",
@@ -2200,7 +2200,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/feed/GitHubActivityCard.tsx",
+					"path": "src/home\u002ffeed/GitHubActivityCard.tsx",
 					"before": null,
 					"after": "<span className={monoClassName}>{activity.generatedOn}</span> ・ 直近 {activity.windowDays}{' '}",
 					"text": "<span className={monoClassName}>{activity.generatedOn}</span> ・ 直近 {activity.windowDays}{' '}",
@@ -2208,7 +2208,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/feed/GitHubActivityCard.tsx",
+					"path": "src/home\u002ffeed/GitHubActivityCard.tsx",
 					"before": null,
 					"after": "日のイベント",
 					"text": "日のイベント",
@@ -2216,7 +2216,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/feed/GitHubActivityCard.tsx",
+					"path": "src/home\u002ffeed/GitHubActivityCard.tsx",
 					"before": null,
 					"after": "<p className={mutedClassName}>直近の公開イベントはありません。</p>",
 					"text": "<p className={mutedClassName}>直近の公開イベントはありません。</p>",
@@ -2224,7 +2224,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/feed/GitHubActivityCard.tsx",
+					"path": "src/home\u002ffeed/GitHubActivityCard.tsx",
 					"before": null,
 					"after": "観測された公開リポジトリ {activity.repoCount.public} 件 ・ 非公開（名称非表示）{' '}",
 					"text": "観測された公開リポジトリ {activity.repoCount.public} 件 ・ 非公開（名称非表示）{' '}",
@@ -2232,7 +2232,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/feed/GitHubActivityCard.tsx",
+					"path": "src/home\u002ffeed/GitHubActivityCard.tsx",
 					"before": null,
 					"after": "{activity.repoCount.private} 件",
 					"text": "{activity.repoCount.private} 件",
@@ -2240,7 +2240,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/feed/github-activity.json",
+					"path": "src/home\u002ffeed/github-activity.json",
 					"before": null,
 					"after": "非公開プロジェクト",
 					"text": "非公開プロジェクト",
@@ -2248,7 +2248,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/feed/live/state.ts",
+					"path": "src/home\u002ffeed/live/state.ts",
 					"before": null,
 					"after": "GitHub 上で活動が観測された公開リポジトリ。",
 					"text": "GitHub 上で活動が観測された公開リポジトリ。",
@@ -2256,7 +2256,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/feed/live/state.ts",
+					"path": "src/home\u002ffeed/live/state.ts",
 					"before": null,
 					"after": "GitHub 上で活動が観測された非公開リポジトリ（名称・URL は非表示）。",
 					"text": "GitHub 上で活動が観測された非公開リポジトリ（名称・URL は非表示）。",
@@ -2264,7 +2264,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/placements.tsx",
+					"path": "src/home\u002fads/placements.tsx",
 					"before": null,
 					"after": "Mic Level の画面。マイク入力レベルの目盛り表示。",
 					"text": "Mic Level の画面。マイク入力レベルの目盛り表示。",
@@ -2272,7 +2272,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/placements.tsx",
+					"path": "src/home\u002fads/placements.tsx",
 					"before": null,
 					"after": "マイクの音量、もう勘で合わせていませんか？",
 					"text": "マイクの音量、もう勘で合わせていませんか？",
@@ -2280,7 +2280,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/placements.tsx",
+					"path": "src/home\u002fads/placements.tsx",
 					"before": null,
 					"after": "OBS と同じ目盛り。適正ゲインをその場で提案。",
 					"text": "OBS と同じ目盛り。適正ゲインをその場で提案。",
@@ -2288,7 +2288,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/placements.tsx",
+					"path": "src/home\u002fads/placements.tsx",
 					"before": null,
 					"after": "レベルを確認",
 					"text": "レベルを確認",
@@ -2296,7 +2296,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/placements.tsx",
+					"path": "src/home\u002fads/placements.tsx",
 					"before": null,
 					"after": "URL を送るたび、QR を作り直していませんか？",
 					"text": "URL を送るたび、QR を作り直していませんか？",
@@ -2304,7 +2304,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/placements.tsx",
+					"path": "src/home\u002fads/placements.tsx",
 					"before": null,
 					"after": "QR Generator — ブラウザで作る QR コード",
 					"text": "QR Generator — ブラウザで作る QR コード",
@@ -2312,7 +2312,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/placements.tsx",
+					"path": "src/home\u002fads/placements.tsx",
 					"before": null,
 					"after": "テキストや URL から QR コードを生成。",
 					"text": "テキストや URL から QR コードを生成。",
@@ -2320,7 +2320,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/placements.tsx",
+					"path": "src/home\u002fads/placements.tsx",
 					"before": null,
 					"after": "QR Generator の画面。入力設定と生成結果パネルが並ぶ。",
 					"text": "QR Generator の画面。入力設定と生成結果パネルが並ぶ。",
@@ -2328,7 +2328,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/placements.tsx",
+					"path": "src/home\u002fads/placements.tsx",
 					"before": null,
 					"after": "QR を作る",
 					"text": "QR を作る",
@@ -2336,7 +2336,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/placements.tsx",
+					"path": "src/home\u002fads/placements.tsx",
 					"before": null,
 					"after": "Pomodoro の画面。カウントダウンと作業・休憩スケジュール。",
 					"text": "Pomodoro の画面。カウントダウンと作業・休憩スケジュール。",
@@ -2344,7 +2344,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/placements.tsx",
+					"path": "src/home\u002fads/placements.tsx",
 					"before": null,
 					"after": "Pomodoro — 作業と休憩のタイマー",
 					"text": "Pomodoro — 作業と休憩のタイマー",
@@ -2352,7 +2352,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/placements.tsx",
+					"path": "src/home\u002fads/placements.tsx",
 					"before": null,
 					"after": "History Quiz の画面。空欄入りの歴史クイズ。",
 					"text": "History Quiz の画面。空欄入りの歴史クイズ。",
@@ -2360,7 +2360,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/placements.tsx",
+					"path": "src/home\u002fads/placements.tsx",
 					"before": null,
 					"after": "History Quiz — 歴史の穴埋めクイズ",
 					"text": "History Quiz — 歴史の穴埋めクイズ",
@@ -2368,7 +2368,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/placements.tsx",
+					"path": "src/home\u002fads/placements.tsx",
 					"before": null,
 					"after": "Code Type p5 の画面。コードが打たれていくアニメーション。",
 					"text": "Code Type p5 の画面。コードが打たれていくアニメーション。",
@@ -2376,7 +2376,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/placements.tsx",
+					"path": "src/home\u002fads/placements.tsx",
 					"before": null,
 					"after": "Code Type p5 — タイプ演出メーカー",
 					"text": "Code Type p5 — タイプ演出メーカー",
@@ -2384,7 +2384,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/placements.tsx",
+					"path": "src/home\u002fads/placements.tsx",
 					"before": null,
 					"after": "ProtoType のタイトル画面。Game Start とメニューが並ぶ。",
 					"text": "ProtoType のタイトル画面。Game Start とメニューが並ぶ。",
@@ -2392,7 +2392,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/placements.tsx",
+					"path": "src/home\u002fads/placements.tsx",
 					"before": null,
 					"after": "3 分で始まる、ブラウザのタイピングゲーム",
 					"text": "3 分で始まる、ブラウザのタイピングゲーム",
@@ -2400,7 +2400,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/placements.tsx",
+					"path": "src/home\u002fads/placements.tsx",
 					"before": null,
 					"after": "今すぐプレイ",
 					"text": "今すぐプレイ",
@@ -2408,7 +2408,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/placements.tsx",
+					"path": "src/home\u002fads/placements.tsx",
 					"before": null,
 					"after": "Pi Memory Game — プレイアブル広告",
 					"text": "Pi Memory Game — プレイアブル広告",
@@ -2416,7 +2416,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/placements.tsx",
+					"path": "src/home\u002fads/placements.tsx",
 					"before": null,
 					"after": "フル画面で遊ぶ",
 					"text": "フル画面で遊ぶ",
@@ -2424,7 +2424,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/placements.tsx",
+					"path": "src/home\u002fads/placements.tsx",
 					"before": null,
 					"after": "プレイする",
 					"text": "プレイする",
@@ -2432,7 +2432,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/placements.tsx",
+					"path": "src/home\u002fads/placements.tsx",
 					"before": null,
 					"after": "作品を見る",
 					"text": "作品を見る",
@@ -2440,7 +2440,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/placements.tsx",
+					"path": "src/home\u002fads/placements.tsx",
 					"before": null,
 					"after": "SVG to TSX の画面。SVG 入力と TSX 出力ペイン。",
 					"text": "SVG to TSX の画面。SVG 入力と TSX 出力ペイン。",
@@ -2448,7 +2448,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/placements.tsx",
+					"path": "src/home\u002fads/placements.tsx",
 					"before": null,
 					"after": "SVG を React コンポーネントに変換。",
 					"text": "SVG を React コンポーネントに変換。",
@@ -2456,7 +2456,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/placements.tsx",
+					"path": "src/home\u002fads/placements.tsx",
 					"before": null,
 					"after": "変換する",
 					"text": "変換する",
@@ -2464,7 +2464,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/placements.tsx",
+					"path": "src/home\u002fads/placements.tsx",
 					"before": null,
 					"after": "Fillgen の画面。穴埋めプリントのエディタと出力欄。",
 					"text": "Fillgen の画面。穴埋めプリントのエディタと出力欄。",
@@ -2472,7 +2472,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/placements.tsx",
+					"path": "src/home\u002fads/placements.tsx",
 					"before": null,
 					"after": "Fillgen — 穴埋め教材ページ生成ツール",
 					"text": "Fillgen — 穴埋め教材ページ生成ツール",
@@ -2480,7 +2480,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/placements.tsx",
+					"path": "src/home\u002fads/placements.tsx",
 					"before": null,
 					"after": "Markdown 風テキストから穴埋め教材を生成。",
 					"text": "Markdown 風テキストから穴埋め教材を生成。",
@@ -2488,7 +2488,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/placements.tsx",
+					"path": "src/home\u002fads/placements.tsx",
 					"before": null,
 					"after": "教材を生成",
 					"text": "教材を生成",
@@ -2496,7 +2496,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/placements.tsx",
+					"path": "src/home\u002fads/placements.tsx",
 					"before": null,
 					"after": "readmark のライブラリ画面。",
 					"text": "readmark のライブラリ画面。",
@@ -2504,7 +2504,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/placements.tsx",
+					"path": "src/home\u002fads/placements.tsx",
 					"before": null,
 					"after": "PDF を、アプリなしで読む。",
 					"text": "PDF を、アプリなしで読む。",
@@ -2512,7 +2512,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/placements.tsx",
+					"path": "src/home\u002fads/placements.tsx",
 					"before": null,
 					"after": "ローカルファースト。文書は外へ出ません。",
 					"text": "ローカルファースト。文書は外へ出ません。",
@@ -2520,7 +2520,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/placements.tsx",
+					"path": "src/home\u002fads/placements.tsx",
 					"before": null,
 					"after": "Text Counter の画面。入力テキストと文字数の計測結果。",
 					"text": "Text Counter の画面。入力テキストと文字数の計測結果。",
@@ -2528,7 +2528,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/placements.tsx",
+					"path": "src/home\u002fads/placements.tsx",
 					"before": null,
 					"after": "テキストの文字数、秒で数えられます。",
 					"text": "テキストの文字数、秒で数えられます。",
@@ -2536,7 +2536,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/placements.tsx",
+					"path": "src/home\u002fads/placements.tsx",
 					"before": null,
 					"after": "文字数・バイト数・行数をブラウザだけで計測。",
 					"text": "文字数・バイト数・行数をブラウザだけで計測。",
@@ -2544,7 +2544,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/units.tsx",
+					"path": "src/home\u002fads/units.tsx",
 					"before": null,
 					"after": "広告",
 					"text": "広告",
@@ -2552,7 +2552,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/units.tsx",
+					"path": "src/home\u002fads/units.tsx",
 					"before": null,
 					"after": "スポンサー広告",
 					"text": "スポンサー広告",
@@ -2560,7 +2560,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/units.tsx",
+					"path": "src/home\u002fads/units.tsx",
 					"before": null,
 					"after": "‹ スワイプ ›",
 					"text": "‹ スワイプ ›",
@@ -2568,7 +2568,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/units.tsx",
+					"path": "src/home\u002fads/units.tsx",
 					"before": null,
 					"after": "広告カルーセル",
 					"text": "広告カルーセル",
@@ -2576,7 +2576,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/units.tsx",
+					"path": "src/home\u002fads/units.tsx",
 					"before": null,
 					"after": "プレイアブル広告",
 					"text": "プレイアブル広告",
@@ -2584,7 +2584,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/units.tsx",
+					"path": "src/home\u002fads/units.tsx",
 					"before": null,
 					"after": "その場でプレイ",
 					"text": "その場でプレイ",
@@ -2592,7 +2592,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/units.tsx",
+					"path": "src/home\u002fads/units.tsx",
 					"before": null,
 					"after": "${headline} — タップしてその場でプレイ",
 					"text": "${headline} — タップしてその場でプレイ",
@@ -2600,7 +2600,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/ads/units.tsx",
+					"path": "src/home\u002fads/units.tsx",
 					"before": null,
 					"after": "タップしてその場でプレイ",
 					"text": "タップしてその場でプレイ",
@@ -2608,7 +2608,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": "サイトの状態",
 					"after": null,
 					"text": "サイトの状態",
@@ -2616,7 +2616,7 @@
 					"note": "削除/書き換え対象の旧文面。hero は新キャッチコピーへ置換、composer の移動分は同一文面が added 側に残る。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": "このサイトが今動いているか。binding の到達性、ページビュー、訪問者の反応を 1 つの面にまとめています。",
 					"after": null,
 					"text": "このサイトが今動いているか。binding の到達性、ページビュー、訪問者の反応を 1 つの面にまとめています。",
@@ -2624,7 +2624,7 @@
 					"note": "削除/書き換え対象の旧文面。hero は新キャッチコピーへ置換、composer の移動分は同一文面が added 側に残る。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": "プラットフォームの状態 / Platform health",
 					"after": null,
 					"text": "プラットフォームの状態 / Platform health",
@@ -2632,7 +2632,7 @@
 					"note": "削除/書き換え対象の旧文面。hero は新キャッチコピーへ置換、composer の移動分は同一文面が added 側に残る。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": "みんなの反応 / Reactions",
 					"after": null,
 					"text": "みんなの反応 / Reactions",
@@ -2640,7 +2640,7 @@
 					"note": "削除/書き換え対象の旧文面。hero は新キャッチコピーへ置換、composer の移動分は同一文面が added 側に残る。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": "リアクションは mw_actor_id Cookie で同じブラウザを区別します (Cookie",
 					"after": null,
 					"text": "リアクションは mw_actor_id Cookie で同じブラウザを区別します (Cookie",
@@ -2648,7 +2648,7 @@
 					"note": "削除/書き換え対象の旧文面。hero は新キャッチコピーへ置換、composer の移動分は同一文面が added 側に残る。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": "を消すと別の訪問者として数えられます)。保存される項目と保持期間はページ下部の「データと保持期間」に記載しています。",
 					"after": null,
 					"text": "を消すと別の訪問者として数えられます)。保存される項目と保持期間はページ下部の「データと保持期間」に記載しています。",
@@ -2656,7 +2656,7 @@
 					"note": "削除/書き換え対象の旧文面。hero は新キャッチコピーへ置換、composer の移動分は同一文面が added 側に残る。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": "ページビュー / Page views",
 					"after": null,
 					"text": "ページビュー / Page views",
@@ -2664,7 +2664,7 @@
 					"note": "削除/書き換え対象の旧文面。hero は新キャッチコピーへ置換、composer の移動分は同一文面が added 側に残る。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": "各リクエストは短時間ウィンドウ内で重複加算されません。",
 					"after": null,
 					"text": "各リクエストは短時間ウィンドウ内で重複加算されません。",
@@ -2672,7 +2672,7 @@
 					"note": "削除/書き換え対象の旧文面。hero は新キャッチコピーへ置換、composer の移動分は同一文面が added 側に残る。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": "Contact / お問い合わせ",
 					"after": null,
 					"text": "Contact / お問い合わせ",
@@ -2680,7 +2680,7 @@
 					"note": "削除/書き換え対象の旧文面。hero は新キャッチコピーへ置換、composer の移動分は同一文面が added 側に残る。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": "現在 re-verified されている contact channel だけを掲載しています。Channel には用途別の説明が添えてあります。",
 					"after": null,
 					"text": "現在 re-verified されている contact channel だけを掲載しています。Channel には用途別の説明が添えてあります。",
@@ -2688,7 +2688,7 @@
 					"note": "削除/書き換え対象の旧文面。hero は新キャッチコピーへ置換、composer の移動分は同一文面が added 側に残る。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": "<span lang=\"ja\">Contact を見る</span>",
 					"after": null,
 					"text": "<span lang=\"ja\">Contact を見る</span>",
@@ -2696,7 +2696,7 @@
 					"note": "削除/書き換え対象の旧文面。hero は新キャッチコピーへ置換、composer の移動分は同一文面が added 側に残る。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": null,
 					"after": "GitHub の活動 / GitHub activity",
 					"text": "GitHub の活動 / GitHub activity",
@@ -2704,7 +2704,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": null,
 					"after": "から観測して保存した公開アクティビティのスナップショット。観測日とソース状態を併記します。",
 					"text": "から観測して保存した公開アクティビティのスナップショット。観測日とソース状態を併記します。",
@@ -2712,7 +2712,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": null,
 					"after": "rebuildup の GitHub 統計カード (コミット・PR・スター数など)",
 					"text": "rebuildup の GitHub 統計カード (コミット・PR・スター数など)",
@@ -2720,7 +2720,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": null,
 					"after": "Discord プレゼンス / Discord Presence",
 					"text": "Discord プレゼンス / Discord Presence",
@@ -2728,7 +2728,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/guide/GuideSection.tsx",
+					"path": "src/home\u002fguide/GuideSection.tsx",
 					"before": null,
 					"after": "サイト内案内",
 					"text": "サイト内案内",
@@ -2736,7 +2736,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/guide/GuideSection.tsx",
+					"path": "src/home\u002fguide/GuideSection.tsx",
 					"before": null,
 					"after": "このサイトに何があり、どう辿るか。主要ページは同列の施設として、必要なときだけ下の階層まで開けます。",
 					"text": "このサイトに何があり、どう辿るか。主要ページは同列の施設として、必要なときだけ下の階層まで開けます。",
@@ -2744,7 +2744,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/guide/GuideSection.tsx",
+					"path": "src/home\u002fguide/GuideSection.tsx",
 					"before": null,
 					"after": "{featured ? <span className={featuredBadgeClassName}>注目</span> : null}",
 					"text": "{featured ? <span className={featuredBadgeClassName}>注目</span> : null}",
@@ -2752,7 +2752,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/guide/GuideSection.tsx",
+					"path": "src/home\u002fguide/GuideSection.tsx",
 					"before": null,
 					"after": "<span className={externalMarkClassName}>外部 ↗</span>",
 					"text": "<span className={externalMarkClassName}>外部 ↗</span>",
@@ -2760,7 +2760,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/guide/GuideSection.tsx",
+					"path": "src/home\u002fguide/GuideSection.tsx",
 					"before": null,
 					"after": "下の階層を見る ({entry.children.length})",
 					"text": "下の階層を見る ({entry.children.length})",
@@ -2768,7 +2768,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/guide/VisitTrail.tsx",
+					"path": "src/home\u002fguide/VisitTrail.tsx",
 					"before": null,
 					"after": "このブラウザで見たページ",
 					"text": "このブラウザで見たページ",
@@ -2776,7 +2776,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/guide/VisitTrail.tsx",
+					"path": "src/home\u002fguide/VisitTrail.tsx",
 					"before": null,
 					"after": "<p className={trailLabelClassName}>このブラウザで見たページ</p>",
 					"text": "<p className={trailLabelClassName}>このブラウザで見たページ</p>",
@@ -2784,7 +2784,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/guide/VisitTrail.tsx",
+					"path": "src/home\u002fguide/VisitTrail.tsx",
 					"before": null,
 					"after": "この一覧はあなたのブラウザの中だけに保存され、サーバーには送信されません。",
 					"text": "この一覧はあなたのブラウザの中だけに保存され、サーバーには送信されません。",
@@ -2792,7 +2792,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/guide/ledger.ts",
+					"path": "src/home\u002fguide/ledger.ts",
 					"before": null,
 					"after": "About — この人について",
 					"text": "About — この人について",
@@ -2800,7 +2800,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/guide/ledger.ts",
+					"path": "src/home\u002fguide/ledger.ts",
 					"before": null,
 					"after": "運営者の経歴・考え方・活動の背景。サイト全体の文脈を知りたいときの入口。",
 					"text": "運営者の経歴・考え方・活動の背景。サイト全体の文脈を知りたいときの入口。",
@@ -2808,7 +2808,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/guide/ledger.ts",
+					"path": "src/home\u002fguide/ledger.ts",
 					"before": null,
 					"after": "Portfolio — 作品",
 					"text": "Portfolio — 作品",
@@ -2816,7 +2816,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/guide/ledger.ts",
+					"path": "src/home\u002fguide/ledger.ts",
 					"before": null,
 					"after": "公開している制作物の一覧。個別の作品ページへはここから辿る。",
 					"text": "公開している制作物の一覧。個別の作品ページへはここから辿る。",
@@ -2824,7 +2824,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/guide/ledger.ts",
+					"path": "src/home\u002fguide/ledger.ts",
 					"before": null,
 					"after": "作品一覧",
 					"text": "作品一覧",
@@ -2832,7 +2832,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/guide/ledger.ts",
+					"path": "src/home\u002fguide/ledger.ts",
 					"before": null,
 					"after": "公開作品の一覧と絞り込み。",
 					"text": "公開作品の一覧と絞り込み。",
@@ -2840,7 +2840,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/guide/ledger.ts",
+					"path": "src/home\u002fguide/ledger.ts",
 					"before": null,
 					"after": "Dotfiles — 開発環境の設計図",
 					"text": "Dotfiles — 開発環境の設計図",
@@ -2848,7 +2848,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/guide/ledger.ts",
+					"path": "src/home\u002fguide/ledger.ts",
 					"before": null,
 					"after": "日々の開発環境を構成する設定群の紹介。実際のリポジトリと同期して更新される。",
 					"text": "日々の開発環境を構成する設定群の紹介。実際のリポジトリと同期して更新される。",
@@ -2856,7 +2856,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/guide/ledger.ts",
+					"path": "src/home\u002fguide/ledger.ts",
 					"before": null,
 					"after": "Tools — ブラウザで使える小物",
 					"text": "Tools — ブラウザで使える小物",
@@ -2864,7 +2864,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/guide/ledger.ts",
+					"path": "src/home\u002fguide/ledger.ts",
 					"before": null,
 					"after": "インストール不要のブラウザツール集。QR 生成・タイマー・変換器など。",
 					"text": "インストール不要のブラウザツール集。QR 生成・タイマー・変換器など。",
@@ -2872,7 +2872,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/guide/ledger.ts",
+					"path": "src/home\u002fguide/ledger.ts",
 					"before": null,
 					"after": "Keyboard — キーボードレイアウト",
 					"text": "Keyboard — キーボードレイアウト",
@@ -2880,7 +2880,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/guide/ledger.ts",
+					"path": "src/home\u002fguide/ledger.ts",
 					"before": null,
 					"after": "現在使っているキーボード配列の一覧と、その配置を確認するリファレンス。",
 					"text": "現在使っているキーボード配列の一覧と、その配置を確認するリファレンス。",
@@ -2888,7 +2888,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/guide/ledger.ts",
+					"path": "src/home\u002fguide/ledger.ts",
 					"before": null,
 					"after": "Contact — 連絡先",
 					"text": "Contact — 連絡先",
@@ -2896,7 +2896,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/guide/ledger.ts",
+					"path": "src/home\u002fguide/ledger.ts",
 					"before": null,
 					"after": "re-verified 済みの連絡手段だけを掲載している窓口。",
 					"text": "re-verified 済みの連絡手段だけを掲載している窓口。",
@@ -2904,7 +2904,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/guide/ledger.ts",
+					"path": "src/home\u002fguide/ledger.ts",
 					"before": null,
 					"after": "GitHub — ソースと活動",
 					"text": "GitHub — ソースと活動",
@@ -2912,7 +2912,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/guide/ledger.ts",
+					"path": "src/home\u002fguide/ledger.ts",
 					"before": null,
 					"after": "リポジトリとコミット履歴の一次情報。サイト内の「現在地」はここから要約している。",
 					"text": "リポジトリとコミット履歴の一次情報。サイト内の「現在地」はここから要約している。",
@@ -3000,7 +3000,7 @@
 					"note": "削除/書き換え対象の旧文面。hero は新キャッチコピーへ置換、composer の移動分は同一文面が added 側に残る。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/presence/Card.tsx",
+					"path": "src/home\u002fpresence/Card.tsx",
 					"before": null,
 					"after": "Discordの本人プレゼンス / アクティビティ / リッチプレゼンス / カスタムステータス。運営者が実行するスクリプトで生成された確定スナップショットのみを表示。スナップショットが存在しない / 期限切れ / 検証失敗の場合は「未取得」として安全にデグレードします。",
 					"text": "Discordの本人プレゼンス / アクティビティ / リッチプレゼンス / カスタムステータス。運営者が実行するスクリプトで生成された確定スナップショットのみを表示。スナップショットが存在しない / 期限切れ / 検証失敗の場合は「未取得」として安全にデグレードします。",
@@ -3008,7 +3008,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/presence/Card.tsx",
+					"path": "src/home\u002fpresence/Card.tsx",
 					"before": null,
 					"after": "<span>Discordプレゼンス: 未取得 (スナップショットが存在しないか、期限切れ/検証失敗)</span>",
 					"text": "<span>Discordプレゼンス: 未取得 (スナップショットが存在しないか、期限切れ/検証失敗)</span>",
@@ -3016,7 +3016,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/presence/Card.tsx",
+					"path": "src/home\u002fpresence/Card.tsx",
 					"before": null,
 					"after": "Discord プレゼンス",
 					"text": "Discord プレゼンス",
@@ -3024,7 +3024,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/presence/Card.tsx",
+					"path": "src/home\u002fpresence/Card.tsx",
 					"before": null,
 					"after": "· ライブ接続",
 					"text": "· ライブ接続",
@@ -3032,7 +3032,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/presence/Card.tsx",
+					"path": "src/home\u002fpresence/Card.tsx",
 					"before": null,
 					"after": "· 古いスナップショット",
 					"text": "· 古いスナップショット",
@@ -3106,32 +3106,32 @@
 				{
 					"path": "src/privacy/data-lifecycle.ts",
 					"before": null,
-					"after": "src/home/guide/trail.ts (キー名・保存する項目・除外パス・失敗時挙動)",
-					"text": "src/home/guide/trail.ts (キー名・保存する項目・除外パス・失敗時挙動)",
+					"after": "src/home\u002fguide/trail.ts (キー名・保存する項目・除外パス・失敗時挙動)",
+					"text": "src/home\u002fguide/trail.ts (キー名・保存する項目・除外パス・失敗時挙動)",
 					"verdict": "intentional",
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
 					"path": "src/privacy/data-lifecycle.ts",
 					"before": null,
-					"after": "src/home/guide/VisitTrailRecorder.tsx (記録は公開ルートのみ・pathname のみ)",
-					"text": "src/home/guide/VisitTrailRecorder.tsx (記録は公開ルートのみ・pathname のみ)",
+					"after": "src/home\u002fguide/VisitTrailRecorder.tsx (記録は公開ルートのみ・pathname のみ)",
+					"text": "src/home\u002fguide/VisitTrailRecorder.tsx (記録は公開ルートのみ・pathname のみ)",
 					"verdict": "intentional",
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
 					"path": "src/privacy/data-lifecycle.ts",
 					"before": null,
-					"after": "src/home/guide/VisitTrail.tsx (SSR/初回/ストレージ不可では何も描画しない)",
-					"text": "src/home/guide/VisitTrail.tsx (SSR/初回/ストレージ不可では何も描画しない)",
+					"after": "src/home\u002fguide/VisitTrail.tsx (SSR/初回/ストレージ不可では何も描画しない)",
+					"text": "src/home\u002fguide/VisitTrail.tsx (SSR/初回/ストレージ不可では何も描画しない)",
 					"verdict": "intentional",
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
 					"path": "src/privacy/data-lifecycle.ts",
 					"before": null,
-					"after": "src/home/guide/trail.test.ts (正規化・上限・重複・除外の規則)",
-					"text": "src/home/guide/trail.test.ts (正規化・上限・重複・除外の規則)",
+					"after": "src/home\u002fguide/trail.test.ts (正規化・上限・重複・除外の規則)",
+					"text": "src/home\u002fguide/trail.test.ts (正規化・上限・重複・除外の規則)",
 					"verdict": "intentional",
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
@@ -3218,8 +3218,8 @@
 				{
 					"path": "src/privacy/data-lifecycle.ts",
 					"before": null,
-					"after": "src/home/presence/reader.ts (公開側の再検証と鮮度チェック)",
-					"text": "src/home/presence/reader.ts (公開側の再検証と鮮度チェック)",
+					"after": "src/home\u002fpresence/reader.ts (公開側の再検証と鮮度チェック)",
+					"text": "src/home\u002fpresence/reader.ts (公開側の再検証と鮮度チェック)",
 					"verdict": "intentional",
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
@@ -3322,8 +3322,8 @@
 				{
 					"path": "src/privacy/data-lifecycle.ts",
 					"before": null,
-					"after": "src/home/feed/live/stream.ts (公開側の再検証と鮮度による選択)",
-					"text": "src/home/feed/live/stream.ts (公開側の再検証と鮮度による選択)",
+					"after": "src/home\u002ffeed/live/stream.ts (公開側の再検証と鮮度による選択)",
+					"text": "src/home\u002ffeed/live/stream.ts (公開側の再検証と鮮度による選択)",
 					"verdict": "intentional",
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
@@ -3654,7 +3654,7 @@
 			},
 			"comparisons": [
 				{
-					"path": "src/home/feed/GitHubActivityCard.tsx",
+					"path": "src/home\u002ffeed/GitHubActivityCard.tsx",
 					"before": null,
 					"after": "コミット ${measure.commits} 件",
 					"text": "コミット ${measure.commits} 件",
@@ -3662,7 +3662,7 @@
 					"note": "測定値の件数表記（コミット N 件 / PR N 件）。snapshot の activity.commits / prs の実測値のみを表示し、未測定は 0 ではなく欠落とする既存の正直な縮退規則に従う。owner の公開 copy 承認は未取得のため decision は pending。"
 				},
 				{
-					"path": "src/home/feed/GitHubActivityCard.tsx",
+					"path": "src/home\u002ffeed/GitHubActivityCard.tsx",
 					"before": null,
 					"after": "PR ${measure.pullRequests} 件",
 					"text": "PR ${measure.pullRequests} 件",
@@ -3670,7 +3670,7 @@
 					"note": "測定値の件数表記（コミット N 件 / PR N 件）。snapshot の activity.commits / prs の実測値のみを表示し、未測定は 0 ではなく欠落とする既存の正直な縮退規則に従う。owner の公開 copy 承認は未取得のため decision は pending。"
 				},
 				{
-					"path": "src/home/feed/GitHubActivityCard.tsx",
+					"path": "src/home\u002ffeed/GitHubActivityCard.tsx",
 					"before": null,
 					"after": "・",
 					"text": "・",
@@ -3678,7 +3678,7 @@
 					"note": "測定値行の区切り記号（コミット件数と PR 件数の併記）。装飾ではなく列挙の区切りで、意味を持たない。owner の公開 copy 承認は未取得のため decision は pending。"
 				},
 				{
-					"path": "src/home/feed/GitHubActivityCard.tsx",
+					"path": "src/home\u002ffeed/GitHubActivityCard.tsx",
 					"before": null,
 					"after": "期間内の測定値（コミット / PR）・ 上位 {activity.topRepos.length} 件",
 					"text": "期間内の測定値（コミット / PR）・ 上位 {activity.topRepos.length} 件",
@@ -3686,7 +3686,7 @@
 					"note": "Issue #967 の測定値（authored commits / PRs）をカードに表示するための小見出し。snapshot の windowDays に基づく期間表現で「現在」「最新」等の時制主張を含まない。owner の公開 copy 承認は未取得のため decision は pending。"
 				},
 				{
-					"path": "src/home/feed/event-labels.ts",
+					"path": "src/home\u002ffeed/event-labels.ts",
 					"before": null,
 					"after": "コミットコメント",
 					"text": "コミットコメント",
@@ -3694,7 +3694,7 @@
 					"note": "Issue #319/#967 (Epic #928) で追加した GitHub 公開イベント type の日本語ラベル。GitHub Events API の type 値に対応する短い名詞で、既存の体言止め・簡潔な表示語彙に揃えた。未知の type は生の値にフォールバックするため推測した意味は表示されない。owner の公開 copy 承認は未取得のため decision は pending。"
 				},
 				{
-					"path": "src/home/feed/event-labels.ts",
+					"path": "src/home\u002ffeed/event-labels.ts",
 					"before": null,
 					"after": "作成",
 					"text": "作成",
@@ -3702,7 +3702,7 @@
 					"note": "Issue #319/#967 (Epic #928) で追加した GitHub 公開イベント type の日本語ラベル。GitHub Events API の type 値に対応する短い名詞で、既存の体言止め・簡潔な表示語彙に揃えた。未知の type は生の値にフォールバックするため推測した意味は表示されない。owner の公開 copy 承認は未取得のため decision は pending。"
 				},
 				{
-					"path": "src/home/feed/event-labels.ts",
+					"path": "src/home\u002ffeed/event-labels.ts",
 					"before": null,
 					"after": "削除",
 					"text": "削除",
@@ -3710,7 +3710,7 @@
 					"note": "Issue #319/#967 (Epic #928) で追加した GitHub 公開イベント type の日本語ラベル。GitHub Events API の type 値に対応する短い名詞で、既存の体言止め・簡潔な表示語彙に揃えた。未知の type は生の値にフォールバックするため推測した意味は表示されない。owner の公開 copy 承認は未取得のため decision は pending。"
 				},
 				{
-					"path": "src/home/feed/event-labels.ts",
+					"path": "src/home\u002ffeed/event-labels.ts",
 					"before": null,
 					"after": "デプロイキー",
 					"text": "デプロイキー",
@@ -3718,7 +3718,7 @@
 					"note": "Issue #319/#967 (Epic #928) で追加した GitHub 公開イベント type の日本語ラベル。GitHub Events API の type 値に対応する短い名詞で、既存の体言止め・簡潔な表示語彙に揃えた。未知の type は生の値にフォールバックするため推測した意味は表示されない。owner の公開 copy 承認は未取得のため decision は pending。"
 				},
 				{
-					"path": "src/home/feed/event-labels.ts",
+					"path": "src/home\u002ffeed/event-labels.ts",
 					"before": null,
 					"after": "デプロイ",
 					"text": "デプロイ",
@@ -3726,7 +3726,7 @@
 					"note": "Issue #319/#967 (Epic #928) で追加した GitHub 公開イベント type の日本語ラベル。GitHub Events API の type 値に対応する短い名詞で、既存の体言止め・簡潔な表示語彙に揃えた。未知の type は生の値にフォールバックするため推測した意味は表示されない。owner の公開 copy 承認は未取得のため decision は pending。"
 				},
 				{
-					"path": "src/home/feed/event-labels.ts",
+					"path": "src/home\u002ffeed/event-labels.ts",
 					"before": null,
 					"after": "デプロイ状態",
 					"text": "デプロイ状態",
@@ -3734,7 +3734,7 @@
 					"note": "Issue #319/#967 (Epic #928) で追加した GitHub 公開イベント type の日本語ラベル。GitHub Events API の type 値に対応する短い名詞で、既存の体言止め・簡潔な表示語彙に揃えた。未知の type は生の値にフォールバックするため推測した意味は表示されない。owner の公開 copy 承認は未取得のため decision は pending。"
 				},
 				{
-					"path": "src/home/feed/event-labels.ts",
+					"path": "src/home\u002ffeed/event-labels.ts",
 					"before": null,
 					"after": "ダウンロード",
 					"text": "ダウンロード",
@@ -3742,7 +3742,7 @@
 					"note": "Issue #319/#967 (Epic #928) で追加した GitHub 公開イベント type の日本語ラベル。GitHub Events API の type 値に対応する短い名詞で、既存の体言止め・簡潔な表示語彙に揃えた。未知の type は生の値にフォールバックするため推測した意味は表示されない。owner の公開 copy 承認は未取得のため decision は pending。"
 				},
 				{
-					"path": "src/home/feed/event-labels.ts",
+					"path": "src/home\u002ffeed/event-labels.ts",
 					"before": null,
 					"after": "フォーク",
 					"text": "フォーク",
@@ -3750,7 +3750,7 @@
 					"note": "Issue #319/#967 (Epic #928) で追加した GitHub 公開イベント type の日本語ラベル。GitHub Events API の type 値に対応する短い名詞で、既存の体言止め・簡潔な表示語彙に揃えた。未知の type は生の値にフォールバックするため推測した意味は表示されない。owner の公開 copy 承認は未取得のため decision は pending。"
 				},
 				{
-					"path": "src/home/feed/event-labels.ts",
+					"path": "src/home\u002ffeed/event-labels.ts",
 					"before": null,
 					"after": "Issue コメント",
 					"text": "Issue コメント",
@@ -3758,7 +3758,7 @@
 					"note": "Issue #319/#967 (Epic #928) で追加した GitHub 公開イベント type の日本語ラベル。GitHub Events API の type 値に対応する短い名詞で、既存の体言止め・簡潔な表示語彙に揃えた。未知の type は生の値にフォールバックするため推測した意味は表示されない。owner の公開 copy 承認は未取得のため decision は pending。"
 				},
 				{
-					"path": "src/home/feed/event-labels.ts",
+					"path": "src/home\u002ffeed/event-labels.ts",
 					"before": null,
 					"after": "ラベル",
 					"text": "ラベル",
@@ -3766,7 +3766,7 @@
 					"note": "Issue #319/#967 (Epic #928) で追加した GitHub 公開イベント type の日本語ラベル。GitHub Events API の type 値に対応する短い名詞で、既存の体言止め・簡潔な表示語彙に揃えた。未知の type は生の値にフォールバックするため推測した意味は表示されない。owner の公開 copy 承認は未取得のため decision は pending。"
 				},
 				{
-					"path": "src/home/feed/event-labels.ts",
+					"path": "src/home\u002ffeed/event-labels.ts",
 					"before": null,
 					"after": "メンバー",
 					"text": "メンバー",
@@ -3774,7 +3774,7 @@
 					"note": "Issue #319/#967 (Epic #928) で追加した GitHub 公開イベント type の日本語ラベル。GitHub Events API の type 値に対応する短い名詞で、既存の体言止め・簡潔な表示語彙に揃えた。未知の type は生の値にフォールバックするため推測した意味は表示されない。owner の公開 copy 承認は未取得のため decision は pending。"
 				},
 				{
-					"path": "src/home/feed/event-labels.ts",
+					"path": "src/home\u002ffeed/event-labels.ts",
 					"before": null,
 					"after": "マイルストーン",
 					"text": "マイルストーン",
@@ -3782,7 +3782,7 @@
 					"note": "Issue #319/#967 (Epic #928) で追加した GitHub 公開イベント type の日本語ラベル。GitHub Events API の type 値に対応する短い名詞で、既存の体言止め・簡潔な表示語彙に揃えた。未知の type は生の値にフォールバックするため推測した意味は表示されない。owner の公開 copy 承認は未取得のため decision は pending。"
 				},
 				{
-					"path": "src/home/feed/event-labels.ts",
+					"path": "src/home\u002ffeed/event-labels.ts",
 					"before": null,
 					"after": "公開",
 					"text": "公開",
@@ -3790,7 +3790,7 @@
 					"note": "Issue #319/#967 (Epic #928) で追加した GitHub 公開イベント type の日本語ラベル。GitHub Events API の type 値に対応する短い名詞で、既存の体言止め・簡潔な表示語彙に揃えた。未知の type は生の値にフォールバックするため推測した意味は表示されない。owner の公開 copy 承認は未取得のため decision は pending。"
 				},
 				{
-					"path": "src/home/feed/event-labels.ts",
+					"path": "src/home\u002ffeed/event-labels.ts",
 					"before": null,
 					"after": "PR レビューコメント",
 					"text": "PR レビューコメント",
@@ -3798,7 +3798,7 @@
 					"note": "Issue #319/#967 (Epic #928) で追加した GitHub 公開イベント type の日本語ラベル。GitHub Events API の type 値に対応する短い名詞で、既存の体言止め・簡潔な表示語彙に揃えた。未知の type は生の値にフォールバックするため推測した意味は表示されない。owner の公開 copy 承認は未取得のため decision は pending。"
 				},
 				{
-					"path": "src/home/feed/event-labels.ts",
+					"path": "src/home\u002ffeed/event-labels.ts",
 					"before": null,
 					"after": "PR レビュー",
 					"text": "PR レビュー",
@@ -3806,7 +3806,7 @@
 					"note": "Issue #319/#967 (Epic #928) で追加した GitHub 公開イベント type の日本語ラベル。GitHub Events API の type 値に対応する短い名詞で、既存の体言止め・簡潔な表示語彙に揃えた。未知の type は生の値にフォールバックするため推測した意味は表示されない。owner の公開 copy 承認は未取得のため decision は pending。"
 				},
 				{
-					"path": "src/home/feed/event-labels.ts",
+					"path": "src/home\u002ffeed/event-labels.ts",
 					"before": null,
 					"after": "プッシュ",
 					"text": "プッシュ",
@@ -3814,7 +3814,7 @@
 					"note": "Issue #319/#967 (Epic #928) で追加した GitHub 公開イベント type の日本語ラベル。GitHub Events API の type 値に対応する短い名詞で、既存の体言止め・簡潔な表示語彙に揃えた。未知の type は生の値にフォールバックするため推測した意味は表示されない。owner の公開 copy 承認は未取得のため decision は pending。"
 				},
 				{
-					"path": "src/home/feed/event-labels.ts",
+					"path": "src/home\u002ffeed/event-labels.ts",
 					"before": null,
 					"after": "リリース",
 					"text": "リリース",
@@ -3822,7 +3822,7 @@
 					"note": "Issue #319/#967 (Epic #928) で追加した GitHub 公開イベント type の日本語ラベル。GitHub Events API の type 値に対応する短い名詞で、既存の体言止め・簡潔な表示語彙に揃えた。未知の type は生の値にフォールバックするため推測した意味は表示されない。owner の公開 copy 承認は未取得のため decision は pending。"
 				},
 				{
-					"path": "src/home/feed/event-labels.ts",
+					"path": "src/home\u002ffeed/event-labels.ts",
 					"before": null,
 					"after": "リポジトリ",
 					"text": "リポジトリ",
@@ -3830,7 +3830,7 @@
 					"note": "Issue #319/#967 (Epic #928) で追加した GitHub 公開イベント type の日本語ラベル。GitHub Events API の type 値に対応する短い名詞で、既存の体言止め・簡潔な表示語彙に揃えた。未知の type は生の値にフォールバックするため推測した意味は表示されない。owner の公開 copy 承認は未取得のため decision は pending。"
 				},
 				{
-					"path": "src/home/feed/event-labels.ts",
+					"path": "src/home\u002ffeed/event-labels.ts",
 					"before": null,
 					"after": "ステータス",
 					"text": "ステータス",
@@ -3838,7 +3838,7 @@
 					"note": "Issue #319/#967 (Epic #928) で追加した GitHub 公開イベント type の日本語ラベル。GitHub Events API の type 値に対応する短い名詞で、既存の体言止め・簡潔な表示語彙に揃えた。未知の type は生の値にフォールバックするため推測した意味は表示されない。owner の公開 copy 承認は未取得のため decision は pending。"
 				},
 				{
-					"path": "src/home/feed/event-labels.ts",
+					"path": "src/home\u002ffeed/event-labels.ts",
 					"before": null,
 					"after": "チーム追加",
 					"text": "チーム追加",
@@ -3846,7 +3846,7 @@
 					"note": "Issue #319/#967 (Epic #928) で追加した GitHub 公開イベント type の日本語ラベル。GitHub Events API の type 値に対応する短い名詞で、既存の体言止め・簡潔な表示語彙に揃えた。未知の type は生の値にフォールバックするため推測した意味は表示されない。owner の公開 copy 承認は未取得のため decision は pending。"
 				},
 				{
-					"path": "src/home/feed/event-labels.ts",
+					"path": "src/home\u002ffeed/event-labels.ts",
 					"before": null,
 					"after": "スター",
 					"text": "スター",
@@ -3877,12 +3877,12 @@
 					},
 					{
 						"type": "document",
-						"reference": "src/home/feed/GitHubActivityCard.tsx",
+						"reference": "src/home\u002ffeed/GitHubActivityCard.tsx",
 						"note": "変更対象の公開 copy を持つカード。"
 					},
 					{
 						"type": "document",
-						"reference": "src/home/feed/event-labels.ts",
+						"reference": "src/home\u002ffeed/event-labels.ts",
 						"note": "変更対象のイベント type ラベル写像。"
 					}
 				]
@@ -4576,28 +4576,28 @@
 			"proposal": {
 				"tool": "agent editorial pass (Devin)",
 				"ran": true,
-				"summary": "Issue #510 component-integration 節の check note 3 セグメントを、parity 検証の実測結果に合わせて更新。preview/route の record 集合差分（roster 4 件 + gh-* 12 件 = 16 件）、github-merge-parity の pass 判定根拠（src/home/now/loader/parity.test.ts）、locale 非対応の根拠（locale 別 route 非存在・statusJa は契約上の日本語・HOME_LOCALES は Intl 整形専用）を記述。新規の時制主張・権限主張・数値の創作は無く、件数は parity.test.ts の実測値。",
+				"summary": "Issue #510 component-integration 節の check note 3 セグメントを、parity 検証の実測結果に合わせて更新。preview/route の record 集合差分（roster 4 件 + gh-* 12 件 = 16 件）、github-merge-parity の pass 判定根拠（src/home\u002fnow/loader/parity.test.ts）、locale 非対応の根拠（locale 別 route 非存在・statusJa は契約上の日本語・HOME_LOCALES は Intl 整形専用）を記述。新規の時制主張・権限主張・数値の創作は無く、件数は parity.test.ts の実測値。",
 				"disposition": "各セグメントの突合結果は comparisons の note に記録。owner 判断の artefact は未取得のため decision は pending (Issue #754 の語彙)。PR 番号は未採番のため pr は null、id は branch 名で記録する。"
 			},
 			"comparisons": [
 				{
 					"path": "src/routes/profiles/stack.ts",
 					"before": "route はさらに live の GitHub activity snapshot（D1 優先、committed artefact に fallback）を merge するため、`currentProjectsFor` の結果と record 集合が一致しない場合があります。この差分は意図的で、完全一致は本例の保証範囲外です（保留）。",
-					"after": "route はさらに GitHub activity snapshot 由来の `gh-*` record を merge するため、record 集合全体は一致しません。実測では preview が roster 由来 4 件、route が 16 件（同一の 4 件 + `gh-*` 12 件）で、`src/home/now/loader/parity.test.ts` が roster 由来 record の同一性（順序・公開 field を含む）を pin しています。集合全体の完全一致は意図的に保証範囲外です。",
+					"after": "route はさらに GitHub activity snapshot 由来の `gh-*` record を merge するため、record 集合全体は一致しません。実測では preview が roster 由来 4 件、route が 16 件（同一の 4 件 + `gh-*` 12 件）で、`src/home\u002fnow/loader/parity.test.ts` が roster 由来 record の同一性（順序・公開 field を含む）を pin しています。集合全体の完全一致は意図的に保証範囲外です。",
 					"verdict": "intentional",
 					"note": "preview-route-identical-output の note。「保留」だった差分説明を parity.test.ts の実測値（4 vs 16 件）に置き換え。status は not-applicable のまま。件数は 2026-11-20 時点の committed artefact に対する実測で、roster / snapshot 更新で変わりうる記録値。owner 承認未取得のため decision は pending。"
 				},
 				{
 					"path": "src/routes/profiles/stack.ts",
 					"before": "自動検証は roster + git の合成までを対象とし、live snapshot 由来の record を含む完全な route 出力との突合は未実施です。",
-					"after": "`parity.test.ts` が commit 済み activity snapshot を入力に route の merge 経路を実行し、preview の全 roster record が同じ順序・同じ公開 field で残り、追加分が `github` source の `gh-*` record のみであることを確認しています（roster 4 件 + `gh-*` 12 件 = 16 件）。live D1 snapshot の選択規則は `src/home/feed/live/stream.test.ts` が担保します。",
+					"after": "`parity.test.ts` が commit 済み activity snapshot を入力に route の merge 経路を実行し、preview の全 roster record が同じ順序・同じ公開 field で残り、追加分が `github` source の `gh-*` record のみであることを確認しています（roster 4 件 + `gh-*` 12 件 = 16 件）。live D1 snapshot の選択規則は `src/home\u002ffeed/live/stream.test.ts` が担保します。",
 					"verdict": "intentional",
 					"note": "github-merge-parity の note。「未実施」から pass の根拠記述へ。parity.test.ts の 2 テスト（roster record 同一性・gh-* 追加分の source 限定）と live.test.ts の選択規則テストが典拠。status は not-run から pass へ。owner 承認未取得のため decision は pending。"
 				},
 				{
 					"path": "src/routes/profiles/stack.ts",
 					"before": "`statusJa` は日本語主体の文で、他言語 locale での表示確認は本例の対象外です。ページ統合や全言語対応を前提にしません。",
-					"after": "サイトに locale 別 route は存在せず（`src/routes/` は flat で `/fr` 等を持たない）、`statusJa` は契約上の日本語の文（`types.ts`）です。`src/i18n` の fr / de / pt / ru は見出し glyph の fixture で locale routing ではなく、`src/home/text/format.ts` の `HOME_LOCALES`（en / ja / ko）は Intl 整形専用で CurrentProjects はこれを使いません（`derive.ts` の整形は locale 非依存）。他言語 locale での描画という検査対象が存在しません。",
+					"after": "サイトに locale 別 route は存在せず（`src/routes/` は flat で `/fr` 等を持たない）、`statusJa` は契約上の日本語の文（`types.ts`）です。`src/i18n` の fr / de / pt / ru は見出し glyph の fixture で locale routing ではなく、`src/home\u002ftext/format.ts` の `HOME_LOCALES`（en / ja / ko）は Intl 整形専用で CurrentProjects はこれを使いません（`derive.ts` の整形は locale 非依存）。他言語 locale での描画という検査対象が存在しません。",
 					"verdict": "intentional",
 					"note": "other-locale-render の note。「対象外」の曖昧な表現を、locale 別 route 非存在・statusJa の契約・HOME_LOCALES の適用範囲という検査可能な根拠に置き換え。status は not-run から not-applicable へ。owner 承認未取得のため decision は pending。"
 				}
@@ -4620,17 +4620,17 @@
 					},
 					{
 						"type": "document",
-						"reference": "src/home/now/loader/parity.test.ts",
+						"reference": "src/home\u002fnow/loader/parity.test.ts",
 						"note": "github-merge-parity = pass と record 集合の実測値（4 + 12 = 16）の典拠。"
 					},
 					{
 						"type": "document",
-						"reference": "src/home/now/data/types.ts",
+						"reference": "src/home\u002fnow/data/types.ts",
 						"note": "statusJa が契約上の日本語の文であることの典拠。"
 					},
 					{
 						"type": "document",
-						"reference": "src/home/text/format.ts",
+						"reference": "src/home\u002ftext/format.ts",
 						"note": "HOME_LOCALES が en / ja / ko の Intl 整形 opt-in であり prose 翻訳を持たないことの典拠。"
 					},
 					{
@@ -4793,33 +4793,33 @@
 			"proposal": {
 				"tool": "agent editorial pass (Devin)",
 				"ran": true,
-				"summary": "Issue #334 residual の feed item ref 表示に伴い追加された日本語セグメント 3 件(オープン / クローズ / マージ済み)と、再生成スナップショット内の非公開プロジェクト表示名の removed+added ペアをレビュー。state ラベルは GitHub の open/closed/merged 語彙への対応辞書(src/home/feed/event-labels.ts の REF_STATE_LABELS_JA)で、イベント種別ラベルと同じ「短い名詞・未知値は raw fallback」の規則に従う。merged は PR のみが取りうる状態で generator が pull_request.merged/merged_at からのみ導出し、issue には出さない。新規の時制主張・権限主張・数値の創作は無い。",
+				"summary": "Issue #334 residual の feed item ref 表示に伴い追加された日本語セグメント 3 件(オープン / クローズ / マージ済み)と、再生成スナップショット内の非公開プロジェクト表示名の removed+added ペアをレビュー。state ラベルは GitHub の open/closed/merged 語彙への対応辞書(src/home\u002ffeed/event-labels.ts の REF_STATE_LABELS_JA)で、イベント種別ラベルと同じ「短い名詞・未知値は raw fallback」の規則に従う。merged は PR のみが取りうる状態で generator が pull_request.merged/merged_at からのみ導出し、issue には出さない。新規の時制主張・権限主張・数値の創作は無い。",
 				"disposition": "3 つの state ラベルは contract.ts の ActivityFeedItemRef.state enum(open/closed/merged)と 1 対 1 で対応し、GitHub の Issue/PR state 語彙の一般的な日本語訳として一意。カードは ref.state が存在する場合のみ表示するため、state を持たないイベントに余計な主張を足さない。github-activity.json の 非公開プロジェクト ペアはジェネレータ再実行による同一文字列の再出力で、意味差分は無い。owner 判断の artefact は未取得のため decision は pending(Issue #754 の語彙)。PR 番号は未採番のため pr は null、id は branch 名で記録する。"
 			},
 			"comparisons": [
 				{
-					"path": "src/home/feed/event-labels.ts",
+					"path": "src/home\u002ffeed/event-labels.ts",
 					"before": null,
 					"after": "オープン",
 					"verdict": "intentional",
 					"note": "GitHub issue/PR state 'open' の表示ラベル。state が open と確認できたイベントにのみ付く。"
 				},
 				{
-					"path": "src/home/feed/event-labels.ts",
+					"path": "src/home\u002ffeed/event-labels.ts",
 					"before": null,
 					"after": "クローズ",
 					"verdict": "intentional",
 					"note": "GitHub issue/PR state 'closed' の表示ラベル。open でも merged でもない終了状態をそのまま訳したもの。"
 				},
 				{
-					"path": "src/home/feed/event-labels.ts",
+					"path": "src/home\u002ffeed/event-labels.ts",
 					"before": null,
 					"after": "マージ済み",
 					"verdict": "intentional",
 					"note": "PR が merged === true または merged_at を持つ場合のみ generator が付与する state 'merged' の表示ラベル。issue には適用されない。"
 				},
 				{
-					"path": "src/home/feed/github-activity.json",
+					"path": "src/home\u002ffeed/github-activity.json",
 					"before": "非公開プロジェクト",
 					"after": "非公開プロジェクト",
 					"verdict": "equivalent",
@@ -4844,7 +4844,7 @@
 					},
 					{
 						"type": "document",
-						"reference": "src/home/feed/contract.ts",
+						"reference": "src/home\u002ffeed/contract.ts",
 						"note": "ActivityFeedItemRef.state の enum(open/closed/merged)がラベル辞書の値域であることの典拠。"
 					},
 					{
@@ -4878,14 +4878,14 @@
 					"note": "/activity の route label。src/activity/contract.ts が timeline を「活動タイムライン」と呼ぶ語彙と一致。"
 				},
 				{
-					"path": "src/home/guide/ledger.ts",
+					"path": "src/home\u002fguide/ledger.ts",
 					"before": null,
 					"after": "Activity — 公開アクティビティ",
 					"verdict": "intentional",
 					"note": "Home guide ledger の /activity 駅名。公開 route であることだけを述べ、副題の「公開アクティビティ」は sitemap 非掲載だが crawl/index 可能という境界方針と矛盾しない。"
 				},
 				{
-					"path": "src/home/guide/ledger.ts",
+					"path": "src/home\u002fguide/ledger.ts",
 					"before": null,
 					"after": "GitHub のリリースや公開作品を一つの時系列で振り返る読み取り専用の一覧。",
 					"verdict": "intentional",
@@ -4998,63 +4998,63 @@
 			},
 			"comparisons": [
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": null,
 					"after": "サイトの状態",
 					"verdict": "equivalent",
 					"note": "旧「サイトの状態」見出しの削除側。digest band の h2 相当として同一文字列が unit 1 で再出現しており、内容の喪失ではなく再配置。 同一文字列が別位置で再出現しており内容の喪失なし。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": null,
 					"after": "このサイトが今動いているか。binding の到達性、ページビュー、訪問者の反応を 1 つの面にまとめています。",
 					"verdict": "equivalent",
 					"note": "旧 status セクション説明文の削除側。unit 2 の新説明文に置き換わり、収録範囲の記述は新しい面構成に合わせて更新。 同一文字列が別位置で再出現しており内容の喪失なし。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": null,
 					"after": "プラットフォームの状態 / Platform health",
 					"verdict": "equivalent",
 					"note": "旧「プラットフォームの状態 / Platform health」見出しの削除側。unit 3 で digest 内サブブロックとして同一文字列が再出現。 同一文字列が別位置で再出現しており内容の喪失なし。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": null,
 					"after": "みんなの反応 / Reactions",
 					"verdict": "equivalent",
 					"note": "旧「みんなの反応 / Reactions」見出しの削除側。unit 4 で同一文字列が再出現。 同一文字列が別位置で再出現しており内容の喪失なし。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": null,
 					"after": "リアクションは mw_actor_id Cookie で同じブラウザを区別します (Cookie",
 					"verdict": "equivalent",
 					"note": "reactions Cookie 説明前半の削除側。unit 5 で同一文字列が再出現。 同一文字列が別位置で再出現しており内容の喪失なし。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": null,
 					"after": "を消すと別の訪問者として数えられます)。保存される項目と保持期間はページ下部の「データと保持期間」に記載しています。",
 					"verdict": "equivalent",
 					"note": "reactions Cookie 説明後半の削除側。unit 6 で同一文字列が再出現。 同一文字列が別位置で再出現しており内容の喪失なし。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": null,
 					"after": "ページビュー / Page views",
 					"verdict": "equivalent",
 					"note": "旧「ページビュー / Page views」見出しの削除側。unit 7 で同一文字列が再出現。 同一文字列が別位置で再出現しており内容の喪失なし。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": null,
 					"after": "各リクエストは短時間ウィンドウ内で重複加算されません。",
 					"verdict": "equivalent",
 					"note": "ページビュー説明の削除側。unit 8 で同一文字列が再出現。 同一文字列が別位置で再出現しており内容の喪失なし。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": "サイトの状態",
 					"after": null,
 					"text": "サイトの状態",
@@ -5062,7 +5062,7 @@
 					"note": "旧「サイトの状態」見出しの削除側。digest band の h2 相当として同一文字列が unit 1 で再出現しており、内容の喪失ではなく再配置。 同一文字列が別位置で再出現しており内容の喪失なし。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": "このサイトが今動いているか。binding の到達性、ページビュー、訪問者の反応を 1 つの面にまとめています。",
 					"after": null,
 					"text": "このサイトが今動いているか。binding の到達性、ページビュー、訪問者の反応を 1 つの面にまとめています。",
@@ -5070,7 +5070,7 @@
 					"note": "旧 status セクション説明文の削除側。unit 2 の新説明文に置き換わり、収録範囲の記述は新しい面構成に合わせて更新。 同一文字列が別位置で再出現しており内容の喪失なし。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": "プラットフォームの状態 / Platform health",
 					"after": null,
 					"text": "プラットフォームの状態 / Platform health",
@@ -5078,7 +5078,7 @@
 					"note": "旧「プラットフォームの状態 / Platform health」見出しの削除側。unit 3 で digest 内サブブロックとして同一文字列が再出現。 同一文字列が別位置で再出現しており内容の喪失なし。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": "GitHub の活動 / GitHub activity",
 					"after": null,
 					"text": "GitHub の活動 / GitHub activity",
@@ -5086,7 +5086,7 @@
 					"note": "digest 内サブブロック見出し「GitHub の活動 / GitHub activity」。旧セクション見出しの移動で、説明文 (unit 22) と統計カード alt と対になる。 同一文字列の移動で内容の変更なし。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": "から観測して保存した公開アクティビティのスナップショット。観測日とソース状態を併記します。",
 					"after": null,
 					"text": "から観測して保存した公開アクティビティのスナップショット。観測日とソース状態を併記します。",
@@ -5094,7 +5094,7 @@
 					"note": "GitHub 活動スナップショット説明。観測・保存・観測日とソース状態の併記という主張は src/home の activity projection の実装どおり。 同一文字列の移動で内容の変更なし。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": "rebuildup の GitHub 統計カード (コミット・PR・スター数など)",
 					"after": null,
 					"text": "rebuildup の GitHub 統計カード (コミット・PR・スター数など)",
@@ -5102,7 +5102,7 @@
 					"note": "diff 上のペアリング artifact: before は Contact セクション見出し、after は GitHub 統計カードの alt 文。実際の変更は (a) Contact 見出しが contact セクションへ移動、(b) 統計カード alt が digest の GitHub 活動サブブロックへ移動、の 2 移動であり、文字列同士の意味的な書き換えではない。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": "みんなの反応 / Reactions",
 					"after": null,
 					"text": "みんなの反応 / Reactions",
@@ -5110,7 +5110,7 @@
 					"note": "旧「みんなの反応 / Reactions」見出しの削除側。unit 4 で同一文字列が再出現。 同一文字列が別位置で再出現しており内容の喪失なし。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": "リアクションは mw_actor_id Cookie で同じブラウザを区別します (Cookie",
 					"after": null,
 					"text": "リアクションは mw_actor_id Cookie で同じブラウザを区別します (Cookie",
@@ -5118,7 +5118,7 @@
 					"note": "reactions Cookie 説明前半の削除側。unit 5 で同一文字列が再出現。 同一文字列が別位置で再出現しており内容の喪失なし。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": "を消すと別の訪問者として数えられます)。保存される項目と保持期間はページ下部の「データと保持期間」に記載しています。",
 					"after": null,
 					"text": "を消すと別の訪問者として数えられます)。保存される項目と保持期間はページ下部の「データと保持期間」に記載しています。",
@@ -5126,7 +5126,7 @@
 					"note": "reactions Cookie 説明後半の削除側。unit 6 で同一文字列が再出現。 同一文字列が別位置で再出現しており内容の喪失なし。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": "ページビュー / Page views",
 					"after": null,
 					"text": "ページビュー / Page views",
@@ -5134,7 +5134,7 @@
 					"note": "旧「ページビュー / Page views」見出しの削除側。unit 7 で同一文字列が再出現。 同一文字列が別位置で再出現しており内容の喪失なし。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": "各リクエストは短時間ウィンドウ内で重複加算されません。",
 					"after": null,
 					"text": "各リクエストは短時間ウィンドウ内で重複加算されません。",
@@ -5142,7 +5142,7 @@
 					"note": "ページビュー説明の削除側。unit 8 で同一文字列が再出現。 同一文字列が別位置で再出現しており内容の喪失なし。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": "Discord プレゼンス / Discord Presence",
 					"after": null,
 					"text": "Discord プレゼンス / Discord Presence",
@@ -5150,28 +5150,28 @@
 					"note": "digest 内サブブロック見出し「Discord プレゼンス / Discord Presence」。旧セクション見出しの移動。 同一文字列の移動で内容の変更なし。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": null,
 					"after": "GitHub の活動 / GitHub activity",
 					"verdict": "equivalent",
 					"note": "digest 内サブブロック見出し「GitHub の活動 / GitHub activity」。旧セクション見出しの移動で、説明文 (unit 22) と統計カード alt と対になる。 同一文字列の移動で内容の変更なし。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": null,
 					"after": "から観測して保存した公開アクティビティのスナップショット。観測日とソース状態を併記します。",
 					"verdict": "equivalent",
 					"note": "GitHub 活動スナップショット説明。観測・保存・観測日とソース状態の併記という主張は src/home の activity projection の実装どおり。 同一文字列の移動で内容の変更なし。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": "Contact / お問い合わせ",
 					"after": "rebuildup の GitHub 統計カード (コミット・PR・スター数など)",
 					"verdict": "intentional",
 					"note": "diff 上のペアリング artifact: before は Contact セクション見出し、after は GitHub 統計カードの alt 文。実際の変更は (a) Contact 見出しが contact セクションへ移動、(b) 統計カード alt が digest の GitHub 活動サブブロックへ移動、の 2 移動であり、文字列同士の意味的な書き換えではない。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": "現在 re-verified されている contact channel だけを掲載しています。Channel には用途別の説明が添えてあります。",
 					"after": null,
 					"text": "現在 re-verified されている contact channel だけを掲載しています。Channel には用途別の説明が添えてあります。",
@@ -5179,14 +5179,14 @@
 					"note": "contact 説明文。re-verified channel のみ掲載という限定は src/home/contact の実装どおり。 同一文字列の移動で内容の変更なし。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": null,
 					"after": "Discord プレゼンス / Discord Presence",
 					"verdict": "equivalent",
 					"note": "digest 内サブブロック見出し「Discord プレゼンス / Discord Presence」。旧セクション見出しの移動。 同一文字列の移動で内容の変更なし。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": "<span lang=\"ja\">Contact を見る</span>",
 					"after": null,
 					"text": "<span lang=\"ja\">Contact を見る</span>",
@@ -5194,28 +5194,28 @@
 					"note": "「Contact を見る」リンク文言。href は /contact で、表示は日本語 + lang 属性付き。 同一文字列の移動で内容の変更なし。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": null,
 					"after": "Contact / お問い合わせ",
 					"verdict": "intentional",
 					"note": "contact セクション見出し「Contact / お問い合わせ」。旧見出しの移動。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": null,
 					"after": "現在 re-verified されている contact channel だけを掲載しています。Channel には用途別の説明が添えてあります。",
 					"verdict": "equivalent",
 					"note": "contact 説明文。re-verified channel のみ掲載という限定は src/home/contact の実装どおり。 同一文字列の移動で内容の変更なし。"
 				},
 				{
-					"path": "src/home/chrome/composer.tsx",
+					"path": "src/home\u002fchrome/composer.tsx",
 					"before": null,
 					"after": "<span lang=\"ja\">Contact を見る</span>",
 					"verdict": "equivalent",
 					"note": "「Contact を見る」リンク文言。href は /contact で、表示は日本語 + lang 属性付き。 同一文字列の移動で内容の変更なし。"
 				},
 				{
-					"path": "src/home/now/CurrentProjects.tsx",
+					"path": "src/home\u002fnow/CurrentProjects.tsx",
 					"before": null,
 					"after": "すべて見る ({published.length} 件)",
 					"verdict": "intentional",
@@ -5254,7 +5254,7 @@
 					},
 					{
 						"type": "document",
-						"reference": "src/home/chrome/composer.tsx",
+						"reference": "src/home\u002fchrome/composer.tsx",
 						"note": "digest band と contact セクションの新しい構成の典拠。"
 					},
 					{
@@ -5264,7 +5264,7 @@
 					},
 					{
 						"type": "document",
-						"reference": "src/home/now/CurrentProjects.tsx",
+						"reference": "src/home\u002fnow/CurrentProjects.tsx",
 						"note": "「すべて見る」導線と全件列挙の実装典拠。"
 					}
 				]
@@ -5313,7 +5313,7 @@
 					},
 					{
 						"type": "document",
-						"reference": "src/home/now/CurrentProjects.tsx",
+						"reference": "src/home\u002fnow/CurrentProjects.tsx",
 						"note": "見出しの title/titleEn 分割 (Issue #792) の実装典拠。"
 					},
 					{

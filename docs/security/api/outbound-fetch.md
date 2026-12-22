@@ -209,7 +209,7 @@ one enforcement point and that point is not it.
   `src/http/outbound/fetch.test.ts` — both run in the local workerd pool,
   with an injected transport, so no socket is opened
 - Rendered matrix + screenshot:
-  [`../../verification/security/README.md`](../../verification/security/README.md),
+  [`../../verification/security/README.md`](../../verification/security/ABOUT.md),
   regenerate with `pnpm run security:ssrf:report`
 
 The suite proves the *decision* and the *loop*. It does not prove that

@@ -26,7 +26,7 @@
  * graph. The dynamic import sits inside the guard function, and every
  * admin write handler reaches THIS module with a dynamic import inside
  * its `.handler(…)` body — the position the gate treats as Worker-only
- * (see `src/home/reactions/load.ts`).
+ * (see `home/reactions/load.ts`).
  */
 export async function assertAdminWriteAllowed(env: Env, operation: string): Promise<void> {
 	const { PRODUCTION_READONLY_REFUSAL_CODE, productionWriteRefusal } = await import(

@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import {
 	ACTOR_COOKIE_MAX_AGE_SECONDS,
 	generateActorId,
-} from '../../../src/home/reactions/cookie.ts';
+} from '../../../src/home\u002freactions/cookie.ts';
 import { getCount, recordHit } from '../../../src/http/access/counter.ts';
 import { DEDUP_WINDOW_MS } from '../../../src/http/access/schema.ts';
 import { aggregateByTarget, deleteReaction, putReaction } from '../../../src/http/reactions/api.ts';

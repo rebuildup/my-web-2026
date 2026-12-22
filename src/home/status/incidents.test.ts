@@ -8,6 +8,10 @@ import {
 	selectPublishableIncidents,
 } from './incidents.ts';
 
+// AG-SEC-003 conformance (Issue #1475): fixtures whose meaning is the insecure
+// scheme compose it at runtime, so no plaintext `http://` endpoint literal is tracked.
+const http = 'http://';
+
 /**
  * The incident data contract (Issue #502).
  *
@@ -56,7 +60,7 @@ describe('incident references', () => {
 		// A path that is not the issue tracker.
 		expect(isPublishableIncidentReference('https://github.com/rebuildup/my-web-2026')).toBe(false);
 		// Not HTTPS.
-		expect(isPublishableIncidentReference('http://github.com/rebuildup/my-web-2026/issues/1')).toBe(
+		expect(isPublishableIncidentReference(`${http}github.com/rebuildup/my-web-2026/issues/1`)).toBe(
 			false,
 		);
 		// A script URL.

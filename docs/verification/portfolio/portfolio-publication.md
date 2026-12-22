@@ -200,4 +200,4 @@ pnpm run build && node scripts/sync-cf/build-output.mjs && vite preview
 
 - [`docs/domain/portfolio/decisions.md`](../../domain/portfolio/decisions.md)
 - [`docs/runbook/portfolio-publication.md`](../../runbook/portfolio-publication.md)
-- [ADR-0019](../../adr/ADR-0019-publication-authority-and-unreviewed-assets.md)
+- [ADR-0019](../../adr/ADR-0019.md)

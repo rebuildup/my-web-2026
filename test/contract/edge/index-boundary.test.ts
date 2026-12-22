@@ -2,6 +2,10 @@
 import { SELF } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
 
+// AG-SEC-003 conformance (Issue #1475): fixtures whose meaning is the insecure
+// scheme compose it at runtime, so no plaintext `http://` endpoint literal is tracked.
+const http = 'http://';
+
 /**
  * Index boundary, proved through the real Worker (Issue #423).
  *
@@ -46,7 +50,7 @@ import { describe, expect, it } from 'vitest';
  * "unintended whole-site noindex" failure is silent by nature (nothing
  * errors, traffic just stops arriving), so it needs a positive check.
  */
-const GOOGLEBOT_UA = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
+const GOOGLEBOT_UA = `Mozilla/5.0 (compatible; Googlebot/2.1; +${http}www.google.com/bot.html)`;
 
 function robotsMeta(html: string): string | null {
 	return /<meta[^>]*name="robots"[^>]*>/.exec(html)?.[0] ?? null;

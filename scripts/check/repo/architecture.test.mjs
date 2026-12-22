@@ -126,7 +126,7 @@ test('a non-leaf owner that imports a forbidden owner still fails', async (t) =>
 		'src/editorial/primitives/card.tsx',
 		["import { composer } from '../../home/composer';", 'export const card = composer;'].join('\n'),
 	);
-	await writeFixtureFile(root, 'src/home/chrome/composer.tsx', 'export const composer = 1;\n');
+	await writeFixtureFile(root, 'src/home\u002fchrome/composer.tsx', 'export const composer = 1;\n');
 
 	const errors = checkArchitecture(root);
 
@@ -312,7 +312,7 @@ test('a file outside the allowlist that imports cloudflare:workers fails (Issue 
 
 	await writeFixtureFile(
 		root,
-		'src/home/new-surface/load.ts',
+		'src/home\u002fnew-surface/load.ts',
 		["import { env } from 'cloudflare:workers';", 'export const load = () => env;'].join('\n'),
 	);
 

@@ -3,7 +3,7 @@
 - 状態: **決定済み（owner 発言）**
 - 決定日: 2026-11-02
 - owner 確認: **confirmed**（owner 本人の発言。Issue #811 本文の原文を逐語で引用する）
-- 関係: [ADR-0019](../../adr/ADR-0019-publication-authority-and-unreviewed-assets.md)（公開権限の根拠）
+- 関係: [ADR-0019](../../adr/ADR-0019.md)（公開権限の根拠）
   / [`docs/migration/portfolio-2025/publication.json`](../../migration/portfolio-2025/publication.json)（151 行の台帳）
   / [`docs/runbook/portfolio-publication.md`](../../runbook/portfolio-publication.md)（本番手順）
 
@@ -128,8 +128,8 @@ ADR-0019 §「決定の出所」が同じ発言を逐語で引用している。
 ## 5. 関連
 
 - Issue #811（本 Issue）/ #766（旧サイト移行の親）/ #850（旧メディア移行）
-- [ADR-0019](../../adr/ADR-0019-publication-authority-and-unreviewed-assets.md)
-- [ADR-0018](../../adr/ADR-0018-notion-as-portfolio-cms-source-of-truth.md)
+- [ADR-0019](../../adr/ADR-0019.md)
+- [ADR-0018](../../adr/ADR-0018.md)
 - [`src/legal/contract.ts`](../../../src/legal/contract.ts) / [`src/legal/inventory.ts`](../../../src/legal/inventory.ts)
 - [`scripts/check-asset/licenses.mjs`](../../../scripts/check-asset/licenses.mjs) /
   [`scripts/check-portfolio/summary.mjs`](../../../scripts/check-portfolio/summary.mjs)

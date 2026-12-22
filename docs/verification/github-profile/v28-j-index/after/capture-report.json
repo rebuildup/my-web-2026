@@ -1,7 +1,7 @@
 {
 	"url": "https://github.com/rebuildup",
 	"phase": "after",
-	"svgDir": "/Users/rebui/work/my-web-2026-0200/.tmp/realdata/svg",
+	"svgDir": "~/work/my-web-2026-0200/.tmp/realdata/svg",
 	"capturedAt": "2026-12-01T09:08:40.621Z",
 	"variants": {
 		"desktop-light": {
@@ -9,7 +9,7 @@
 			"images": 29,
 			"broken": [],
 			"stillMethod": "scroll-stitch",
-			"svgOverrideDir": "/Users/rebui/work/my-web-2026-0200/.tmp/realdata/svg",
+			"svgOverrideDir": "~/work/my-web-2026-0200/.tmp/realdata/svg",
 			"tiles": 6,
 			"surfaceInk": {
 				"identity": {
@@ -59,7 +59,7 @@
 			"images": 29,
 			"broken": [],
 			"stillMethod": "scroll-stitch",
-			"svgOverrideDir": "/Users/rebui/work/my-web-2026-0200/.tmp/realdata/svg",
+			"svgOverrideDir": "~/work/my-web-2026-0200/.tmp/realdata/svg",
 			"tiles": 6,
 			"surfaceInk": {
 				"identity": {
@@ -109,7 +109,7 @@
 			"images": 29,
 			"broken": [],
 			"stillMethod": "scroll-stitch",
-			"svgOverrideDir": "/Users/rebui/work/my-web-2026-0200/.tmp/realdata/svg",
+			"svgOverrideDir": "~/work/my-web-2026-0200/.tmp/realdata/svg",
 			"tiles": 8,
 			"surfaceInk": {
 				"identity": {
@@ -159,7 +159,7 @@
 			"images": 29,
 			"broken": [],
 			"stillMethod": "scroll-stitch",
-			"svgOverrideDir": "/Users/rebui/work/my-web-2026-0200/.tmp/realdata/svg",
+			"svgOverrideDir": "~/work/my-web-2026-0200/.tmp/realdata/svg",
 			"tiles": 8,
 			"surfaceInk": {
 				"identity": {
@@ -206,11 +206,11 @@
 		},
 		"motion-desktop-light": {
 			"frames": 18,
-			"svgOverrideDir": "/Users/rebui/work/my-web-2026-0200/.tmp/realdata/svg"
+			"svgOverrideDir": "~/work/my-web-2026-0200/.tmp/realdata/svg"
 		},
 		"motion-mobile-light": {
 			"frames": 18,
-			"svgOverrideDir": "/Users/rebui/work/my-web-2026-0200/.tmp/realdata/svg"
+			"svgOverrideDir": "~/work/my-web-2026-0200/.tmp/realdata/svg"
 		}
 	},
 	"overrideHits": [

@@ -6,7 +6,7 @@ import type { PortfolioProject } from './schema.ts';
  * its proof (Issue #1295, Epic #1266, `docs/visual/site-concept-2026.md` §5).
  *
  * This is a COMMITTED artefact, the same pattern as
- * `src/home/now/data/roster.ts`: the owner edits this file in the
+ * `home/now/data/roster.ts`: the owner edits this file in the
  * repository, so the selection is reviewable in a diff, versioned
  * with the site, and needs no Notion write. It deliberately does NOT
  * reuse the `pinned` column — pinning is a data-layer flag with its

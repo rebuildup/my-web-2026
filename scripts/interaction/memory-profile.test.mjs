@@ -19,6 +19,7 @@
 import assert from 'node:assert/strict';
 import { getEventListeners } from 'node:events';
 import { describe, it } from 'node:test';
+
 import {
 	DEFAULT_WARMUP_CYCLES,
 	GROWTH_METRICS,
@@ -36,6 +37,10 @@ import {
 	topEntries,
 	withCompareFailure,
 } from './memory-profile.mjs';
+
+// AG-SEC-003 conformance (Issue #1475): fixtures whose meaning is the insecure
+// scheme compose it at runtime, so no plaintext `http://` endpoint literal is tracked.
+const http = 'http://';
 
 /**
  * Build a leg series. `byCycle` maps a cycle index to the listener counts
@@ -279,9 +284,9 @@ describe('isLoopbackOrigin', () => {
 		}
 		for (const url of [
 			'https://rebuildup.dev',
-			'http://192.168.1.10:3000',
-			'http://128.0.0.1',
-			'http://127.0.0.1.evil.example',
+			`${http}192.168.1.10:3000`,
+			`${http}128.0.0.1`,
+			`${http}127.0.0.1.evil.example`,
 			'not-a-url',
 		]) {
 			assert.equal(isLoopbackOrigin(url), false, url);

@@ -3,7 +3,7 @@
 - 対象: `src/i18n/**`（表示本文ポリシー + URL slug ポリシー + 判断表）と、それを適用した 3 つの seam
 - Issue: #433（`feat(i18n): Unicode正規化とURL slugの扱いを分離`）
 - 成果物: `docs/verification/i18n/unicode-slug-validation.webp`
-- 決定記録: `docs/adr/ADR-0017-unicode-normalization-and-url-slug-separation.md`
+- 決定記録: `docs/adr/ADR-0017.md`
 - 状態: **ポリシー / seam 適用 / 判断表 / CI gate / 検証画面まで実装済み**。未確定事項は §7
 
 ## 1. 何を撮ったか（条件・対象範囲）

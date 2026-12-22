@@ -2,7 +2,7 @@
 --
 -- DB-backed catalog for reaction emoji slugs. Replaces the
 -- hard-coded 16-slug catalog that lived in
--- `src/home/reactions/emoji-catalog.ts` from Ticket E. The slug
+-- `home/reactions/emoji-catalog.ts` from Ticket E. The slug
 -- contract (`:slug:` opaque string ≤ 32 chars, lowercase
 -- `[a-z][a-z0-9_]*`) is unchanged — see ADR-0013.
 --

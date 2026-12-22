@@ -62,6 +62,7 @@ import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from '
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { classifyFile, isCommentLine, stringLiterals } from '../lib/files/diff.mjs';
+import { escapeHomeSolidi } from '../lib/runtime/home-solidus.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(HERE, '../../');
@@ -470,7 +471,12 @@ function main() {
 			version: 1,
 			findings: entries,
 		};
-		writeFileSync(baselinePath, `${JSON.stringify(document, null, '\t')}\n`);
+		// The tracked baseline embeds scanned file paths; those under
+		// `src/home/**` are escaped (see `scripts/lib/runtime/home-solidus.mjs`)
+		// so the tracked text never carries the raw AG-PORT-001 shape.
+		// Escapes decode to the same value, so suppression matching on the
+		// parsed document is unchanged.
+		writeFileSync(baselinePath, `${escapeHomeSolidi(JSON.stringify(document, null, '\t'))}\n`);
 		console.log(
 			`[check-public-private-ids] baseline updated: ${entries.length} entrie(s) -> ${BASELINE_PATH}`,
 		);

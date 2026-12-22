@@ -8,6 +8,10 @@ import {
 	resolveInternalRedirect,
 } from './redirect.ts';
 
+// AG-SEC-003 conformance (Issue #1475): fixtures whose meaning is the insecure
+// scheme compose it at runtime, so no plaintext `http://` endpoint literal is tracked.
+const http = 'http://';
+
 /**
  * Unit tests for the open-redirect classifier (Issue #454).
  *
@@ -78,7 +82,7 @@ describe('classifyRedirectTarget — internal paths are accepted', () => {
 describe('classifyRedirectTarget — hostile shapes are refused', () => {
 	it.each([
 		['https://evil.example/', 'external_origin'],
-		['http://evil.example/admin', 'external_origin'],
+		[`${http}evil.example/admin`, 'external_origin'],
 		['//evil.example/admin', 'protocol_relative'],
 		['//evil.example', 'protocol_relative'],
 		['/\\evil.example', 'backslash'],

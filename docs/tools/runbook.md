@@ -616,5 +616,5 @@ change is required, that is a separate ADR-0006 revision ticket.
 - `scripts/reports/audit/embed-policy.mjs` — verification report used
   for the Issue #465 screenshot.
 - `scripts/build/tools.mjs` + `.test.mjs` — build orchestrator.
-- `docs/adr/ADR-0006-tools-submodule-policy.md` — the ADR this
+- `docs/adr/ADR-0006.md` — the ADR this
   runbook operationalises.

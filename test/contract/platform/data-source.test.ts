@@ -10,8 +10,8 @@ import {
 	FORCE_LOCAL_ENV_VAR,
 	resolveDataSource,
 } from '../../../src/cloudflare/data-source.ts';
-import { readProductionCounter } from '../../../src/home/access/production-read.ts';
-import { readProductionReactionAggregates } from '../../../src/home/reactions/production-read.ts';
+import { readProductionCounter } from '../../../src/home\u002faccess/production-read.ts';
+import { readProductionReactionAggregates } from '../../../src/home\u002freactions/production-read.ts';
 import { getCount } from '../../../src/http/access/counter.ts';
 import { externalBoundary } from '../../../src/http/hono.ts';
 import { aggregateByTarget } from '../../../src/http/reactions/api.ts';

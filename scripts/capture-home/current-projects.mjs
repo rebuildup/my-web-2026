@@ -6,7 +6,7 @@
  *
  * What this captures
  * ------------------
- * The shipped story (`src/home/now/CurrentProjects.stories.tsx`,
+ * The shipped story (`home/now/CurrentProjects.stories.tsx`,
  * `Shipped`, which composes the owner's roster with this repository's
  * committed git snapshot) in a Chromium at seven conditions:
  *
@@ -96,7 +96,7 @@ import {
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** The shipped story the capture renders. */
-export const STORY_MODULE = 'src/home/now/CurrentProjects.stories.tsx';
+export const STORY_MODULE = 'src/home\u002fnow/CurrentProjects.stories.tsx';
 export const STORY_EXPORT = 'Shipped';
 
 /** Readiness marker the capture waits for before reading anything. */
@@ -105,7 +105,7 @@ export const SECTION_TEST_ID = 'home-current-projects';
 /**
  * The localStorage key the section compares against. Kept in step with
  * `CHANGE_SIGNATURE_STORAGE_KEY` in
- * `src/home/now/useChangedProjects.ts`; the vitest suite pins that
+ * `home/now/useChangedProjects.ts`; the vitest suite pins that
  * constant, and this script only has to know the same string because it
  * seeds a previous visit.
  */

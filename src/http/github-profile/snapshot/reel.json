@@ -1,7 +1,7 @@
 {
 	"schema": "github-profile-reel.v1",
 	"issue": "#1204",
-	"adr": "docs/adr/ADR-0025-github-profile-assets.md",
+	"adr": "docs/adr/ADR-0025.md",
 	"output": "public/github-profile/reel.webp",
 	"canvas": { "width": 560, "height": 315, "fps": 4 },
 	"segments": [

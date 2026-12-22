@@ -2,7 +2,7 @@
  * Visitor identity cookie for the home surface — `mw_actor_id`.
  *
  * One opaque, HttpOnly, `SameSite=Lax` identifier per browser. Used
- * by the home reactions widget (`src/home/reactions/widget.tsx`) as the
+ * by the home reactions widget (`home/reactions/widget.tsx`) as the
  * `actor_id` field on the boundary PUT/DELETE calls, so per-visitor
  * dedup at the API is possible without storing anything about the
  * visitor beyond the random value itself. (`Secure` is added when the

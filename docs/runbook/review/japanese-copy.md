@@ -8,7 +8,7 @@
 > [`scripts/lib/files/diff.mjs`](../../../scripts/lib/files/diff.mjs)。
 > Cross-linked from
 > [`quality/profile.yaml`](../../../quality/profile.yaml#japanese_copy_review)、
-> [`copy/README.md`](../../../copy/README.md)、
+> [`copy/README.md`](../../../copy/ABOUT.md)、
 > [`docs/development.md`](../../development.md)。
 
 ## 1. このレポートは gate ではない

@@ -286,7 +286,7 @@
 		{
 			"rule": "html.invalid-nesting",
 			"message_pattern": "Element \"div\" not allowed as child of element \"button\"\\.",
-			"reason": "PRE-EXISTING, NOT FIXED BY #412 — the home emoji picker (editorial picker primitives rendered by src/home/reactions/) puts a <div> icon wrapper inside its clear-search <button>; <button> takes phrasing content only. Turning that div into a span is an editorial obligation decision with layout implications for the icon primitive."
+			"reason": "PRE-EXISTING, NOT FIXED BY #412 — the home emoji picker (editorial picker primitives rendered by src/home\u002freactions/) puts a <div> icon wrapper inside its clear-search <button>; <button> takes phrasing content only. Turning that div into a span is an editorial obligation decision with layout implications for the icon primitive."
 		},
 		{
 			"rule": "html.bad-idref",

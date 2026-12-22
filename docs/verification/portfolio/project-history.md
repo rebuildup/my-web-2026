@@ -85,7 +85,7 @@ fixture の各イベントの根拠（出典はイベントごとに画面にも
   `docs/verification/portfolio/production-publication-2026-11-05.md`
   の実測記録と `docs/migration/portfolio-2025-to-2026-publication.json`。
   権利レビュー未実施（`evidence_status=unreviewed`）は
-  `docs/adr/ADR-0019-publication-authority-and-unreviewed-assets.md`
+  `docs/adr/ADR-0019.md`
   の決定どおりの状態として明記した。
 - `移行は継続中 2026-11` — 同上 2 fixture / 検証記録の
   `current-evaluation` / 未了項目。完了を装わない。

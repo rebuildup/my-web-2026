@@ -25,7 +25,7 @@
  * and the `@cloudflare/vite-plugin` + TanStack Start plugins in it take
  * over the output. Fixing that Storybook build is a different ticket.
  * So the capture renders the SAME shipped story
- * (`src/home/status/tiles.stories.tsx`) through a small Vite harness
+ * (`home/status/tiles.stories.tsx`) through a small Vite harness
  * this script generates into `.tmp/`. The harness imports the story
  * module itself, so the capture and the Storybook surface cannot
  * diverge, and the component is reachable with NO Infisical, NO D1 and
@@ -88,7 +88,7 @@ const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
  * directly, so renaming the story or moving the gallery makes the
  * capture fail loudly instead of quietly photographing an empty page.
  */
-export const STORY_MODULE = 'src/home/status/tiles.stories.tsx';
+export const STORY_MODULE = 'src/home\u002fstatus/tiles.stories.tsx';
 export const STORY_EXPORT = 'IncidentContext';
 
 /** Readiness marker the capture waits for before taking the screenshot. */

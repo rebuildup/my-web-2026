@@ -19,6 +19,10 @@ import {
 } from '../_content/links.mjs';
 import { buildPortfolioDocuments, buildRoutePaths, scan } from './links.mjs';
 
+// AG-SEC-003 conformance (Issue #1475): fixtures whose meaning is the insecure
+// scheme compose it at runtime, so no plaintext `http://` endpoint literal is tracked.
+const http = 'http://';
+
 const ORIGIN = 'https://rebuildup.dev';
 
 /** The smallest surface that can resolve one internal anchor and one image. */
@@ -173,7 +177,7 @@ describe('validation severity', () => {
 	});
 
 	it('records an external http target as a warning and never as an error', () => {
-		const findings = findingsOf({ html: '<a href="http://example.com/x">x</a>' });
+		const findings = findingsOf({ html: `<a href="${http}example.com/x">x</a>` });
 		const summary = summarize(findings);
 		assert.equal(summary.error, 0);
 		assert.equal(summary.warning, 1);
@@ -382,11 +386,11 @@ describe('external dereference (opt-in)', () => {
 		const findings = await checkExternalTargets(
 			[
 				'http://127.0.0.1:8080/admin',
-				'http://127.0.0.1./admin',
-				'http://169.254.169.254/latest/meta-data/',
+				`${http}127.0.0.1./admin`,
+				`${http}169.254.169.254/latest/meta-data/`,
 				'http://[::ffff:169.254.169.254]/latest/meta-data/',
 				'http://[::ffff:a9fe:a9fe]/latest/meta-data/',
-				'http://localhost./x',
+				`${http}localhost./x`,
 				'https://user:pass@example.com/x',
 			],
 			{

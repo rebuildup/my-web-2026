@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { css, cx } from '../../../styled-system/css';
-import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
+import { SectionHeading } from '../../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
 import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
 import { Container } from '../../editorial/primitives/layout/Container.tsx';
 import {

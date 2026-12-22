@@ -219,5 +219,5 @@ production deploy is a substitute.
 - `wrangler.production.jsonc` — production config (Phase 3+ contract)
 - `wrangler.jsonc` — local-dev config (Phase 3+ contract)
 - `.infisical.json` — `workspaceId` SoT (`89cda9cb-31ab-4ace-afe9-f155024850d1`)
-- `docs/adr/ADR-0015-infisical-env-management.md` §9 — audit-only semantics
+- `docs/adr/ADR-0015.md` §9 — audit-only semantics
 - `docs/migration/portfolio-2025-publication-prep/` — companion #78 prep

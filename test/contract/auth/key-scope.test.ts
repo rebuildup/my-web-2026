@@ -108,7 +108,7 @@ const REACTIONS_READ_PATH = `/api/v1/reactions?target=${REACTION_TARGET}`;
  * `csrfGuard` (`src/http/middleware/csrf.ts`) refuses an unsafe method
  * that carries no same-origin signal, so every row below declares this
  * origin — the same thing a first-party caller such as
- * `src/home/{access,reactions}/load.ts` sends. It keeps the refusal out
+ * `home/{access,reactions}/load.ts` sends. It keeps the refusal out
  * of the way so each row still measures exactly the scope outcome it is
  * about; the CSRF contract itself is asserted in
  * `test/contract/edge/csrf-contract.test.ts`.

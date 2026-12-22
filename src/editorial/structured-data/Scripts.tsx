@@ -1,4 +1,5 @@
 import type { ReactElement } from 'react';
+import { JsonLdScript } from './JsonLdScript.tsx';
 import { buildCreativeWorkNode, buildPersonNode } from './nodes.ts';
 import type { CreativeWorkFacts, PersonFacts } from './types.ts';
 
@@ -38,14 +39,4 @@ export function CreativeWorkJsonLd({
 	const node = buildCreativeWorkNode(facts, author);
 	if (!node) return null;
 	return <JsonLdScript node={node} />;
-}
-
-function JsonLdScript({ node }: { node: object }): ReactElement {
-	return (
-		<script
-			type="application/ld+json"
-			// biome-ignore lint/security/noDangerouslySetInnerHtml: `JSON.stringify` of a controlled projection of approved repo facts — no visitor input is interpolated, so this never produces a `</script>` injection vector. React's normal text escape would HTML-escape the JSON braces and break the script payload.
-			dangerouslySetInnerHTML={{ __html: JSON.stringify(node) }}
-		/>
-	);
 }

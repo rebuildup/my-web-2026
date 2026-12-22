@@ -10,7 +10,7 @@
 	"availability": "public",
 	"unavailableReason": null,
 	"observedAt": "2026-11-26T02:55:32.694Z",
-	"contentDigest": "sha256:b5b4b0d69e6e51cd6cff1c2b8a7f57f6a60f0f0d78079834140aa8a43c357bf8",
+	"contentDigest": "sha256:b40aa391af869b91391c79674ab997c29e09a6c33e011cc0c1319bf526f088e8",
 	"records": [
 		{
 			"pageId": "423d54e3-32c3-817f-bc73-feab36936e70",
@@ -666,6 +666,17 @@
 			],
 			"media": [
 				{
+					"r2Key": "portfolio/notion/8e35207877682a04df6ebc4d062686c9bb28fae93dea9576ede431d605c764a5.png",
+					"contentType": "image/png",
+					"width": 800,
+					"height": 450,
+					"alt": "AtCoder の問題ページ（abc460_a）に表示される ac-test ステータスバッジの実スクリーンショット（portfolio-assets/ac-test main.png 左パネルのバッジ領域）。バッジは samples saved / stress unsupported の実状態を示す。",
+					"caption": "AtCoder の問題ページに表示される ac-test バッジの実スクリーンショット（main.png 左パネルのバッジ領域）。",
+					"isCover": true,
+					"displayOrder": 0,
+					"rights": "unrecorded"
+				},
+				{
 					"r2Key": "portfolio/notion/68e61e9cf17c3fcb8ff07619dd26f95fcd11001f81186ad78b298b50637c9c31.png",
 					"contentType": "image/png",
 					"width": null,
@@ -673,7 +684,7 @@
 					"alt": "AtCoder の問題ページからサンプルを自動取得し、cargo-compete の testcases/a.yml に保存。cargo compete test で全ケース Accepted を確認。",
 					"caption": "AtCoder の問題ページからサンプルを自動取得し、cargo-compete の testcases/a.yml に保存。cargo compete test で全ケース Accepted を確認。",
 					"isCover": false,
-					"displayOrder": 0,
+					"displayOrder": 1,
 					"rights": "unrecorded"
 				},
 				{
@@ -683,8 +694,8 @@
 					"height": null,
 					"alt": "問題ページ右下に表示される ac-test バッジの実スクリーンショット（abc460_a）。",
 					"caption": "問題ページ右下に表示される ac-test バッジの実スクリーンショット（abc460_a）。",
-					"isCover": true,
-					"displayOrder": 1,
+					"isCover": false,
+					"displayOrder": 2,
 					"rights": "unrecorded"
 				}
 			],

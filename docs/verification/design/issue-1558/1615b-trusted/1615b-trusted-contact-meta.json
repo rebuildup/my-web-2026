@@ -1,0 +1,162 @@
+{
+  "pc1280": {
+    "pageHeight": 1266,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "hscroll": false,
+    "headings": [
+      {
+        "tag": "H1",
+        "text": "Contact"
+      },
+      {
+        "tag": "H2",
+        "text": "連絡先"
+      },
+      {
+        "tag": "H2",
+        "text": "リアクション"
+      },
+      {
+        "tag": "H2",
+        "text": "Frequently Used"
+      },
+      {
+        "tag": "H2",
+        "text": "Custom Emojis"
+      },
+      {
+        "tag": "H2",
+        "text": "Smileys & People"
+      },
+      {
+        "tag": "H2",
+        "text": "Animals & Nature"
+      },
+      {
+        "tag": "H2",
+        "text": "Food & Drink"
+      },
+      {
+        "tag": "H2",
+        "text": "Travel & Places"
+      },
+      {
+        "tag": "H2",
+        "text": "Activities"
+      },
+      {
+        "tag": "H2",
+        "text": "Objects"
+      },
+      {
+        "tag": "H2",
+        "text": "Symbols"
+      },
+      {
+        "tag": "H2",
+        "text": "Flags"
+      }
+    ],
+    "buttons": [
+      "☰Menu",
+      "リアクションを追加",
+      "解析の設定: 有効"
+    ],
+    "dataTestids": [
+      "public-nav-desktop",
+      "public-nav-mobile-panel",
+      "contact-channels",
+      "contact-channel-link",
+      "contact-audit-due",
+      "contact-other-routes",
+      "contact-commission-link",
+      "contact-links-link",
+      "home-reactions-open-picker",
+      "analytics-consent-toggle"
+    ],
+    "imgTotal": 1,
+    "imgBroken": 0,
+    "consentClicked": true
+  },
+  "sp390": {
+    "pageHeight": 1519,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "hscroll": false,
+    "headings": [
+      {
+        "tag": "H1",
+        "text": "Contact"
+      },
+      {
+        "tag": "H2",
+        "text": "連絡先"
+      },
+      {
+        "tag": "H2",
+        "text": "リアクション"
+      },
+      {
+        "tag": "H2",
+        "text": "Frequently Used"
+      },
+      {
+        "tag": "H2",
+        "text": "Custom Emojis"
+      },
+      {
+        "tag": "H2",
+        "text": "Smileys & People"
+      },
+      {
+        "tag": "H2",
+        "text": "Animals & Nature"
+      },
+      {
+        "tag": "H2",
+        "text": "Food & Drink"
+      },
+      {
+        "tag": "H2",
+        "text": "Travel & Places"
+      },
+      {
+        "tag": "H2",
+        "text": "Activities"
+      },
+      {
+        "tag": "H2",
+        "text": "Objects"
+      },
+      {
+        "tag": "H2",
+        "text": "Symbols"
+      },
+      {
+        "tag": "H2",
+        "text": "Flags"
+      }
+    ],
+    "buttons": [
+      "☰Menu",
+      "リアクションを追加",
+      "解析の設定: 有効"
+    ],
+    "dataTestids": [
+      "public-nav-desktop",
+      "public-nav-mobile-panel",
+      "contact-channels",
+      "contact-channel-link",
+      "contact-audit-due",
+      "contact-other-routes",
+      "contact-commission-link",
+      "contact-links-link",
+      "home-reactions-open-picker",
+      "analytics-consent-toggle"
+    ],
+    "imgTotal": 1,
+    "imgBroken": 0,
+    "consentClicked": true
+  }
+}

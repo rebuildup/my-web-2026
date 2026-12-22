@@ -4,7 +4,6 @@ import { ControlLink } from '../../editorial/primitives/controls/ControlLink.tsx
 import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
 import { Container } from '../../editorial/primitives/layout/Container.tsx';
 import { listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
-import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
 import { BrandGlyph, X_PATH } from '../../editorial/primitives/media/BrandGlyph.tsx';
 import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
 import {
@@ -152,9 +151,14 @@ export function LinksPage({ groups }: LinksPageProps) {
 }
 
 /**
- * The on-site destinations are the page's featured row: three white
- * Home-basis cards (flat `bg.surface`, radius `md`, no hairline) that
- * read at a glance before the external directory below.
+ * The on-site destinations are the page's featured directory: ONE
+ * shared white face (`bg.surface`, radius `md`, no hairline) holding
+ * three compact rows in the same grammar as the external ledger below
+ * (icon tile + title/description + transition arrow on one visual
+ * line). PC gives each row its own compartment (3 parallel columns)
+ * only when the measure allows it; SP reflows the same face into
+ * three rows — never one big tile per link (2026-12-23 owner HOLD on
+ * card density).
  */
 function SiteCardRow({ group }: { group: AboutLinkGroup }) {
 	return (
@@ -163,50 +167,56 @@ function SiteCardRow({ group }: { group: AboutLinkGroup }) {
 			className={css({ display: 'grid', gap: '3' })}
 		>
 			<GroupHeading group={group} />
-			<Grid columns={5} gap="3">
+			<ul
+				className={cx(
+					listResetClassName,
+					css({
+						display: 'grid',
+						gridTemplateColumns: { base: '1fr', md: 'repeat(3, minmax(0, 1fr))' },
+						gap: '1',
+						padding: '2',
+						backgroundColor: 'bg.surface',
+						borderRadius: 'md',
+					}),
+				)}
+			>
 				{group.links.map((link) => (
-					<SiteCard key={link.id} link={link} />
+					<li key={link.id} className={css({ minWidth: '0' })}>
+						<SiteRow link={link} />
+					</li>
 				))}
-			</Grid>
+			</ul>
 		</section>
 	);
 }
 
-function SiteCard({ link }: { link: AboutLink }) {
+function SiteRow({ link }: { link: AboutLink }) {
 	return (
 		<ControlLink
 			href={link.url}
 			className={css({
-				display: 'grid',
-				alignContent: 'start',
+				display: 'flex',
+				alignItems: 'center',
 				gap: '3',
 				minWidth: '0',
-				padding: '4',
-				backgroundColor: 'bg.surface',
-				borderRadius: 'md',
-				transition: 'translate {durations.spring} {easings.spring}',
-				_hover: { translate: '0 -3px' },
-				_active: { translate: '0 0' },
+				width: '100%',
+				paddingBlock: '2.5',
+				paddingInline: '2',
+				borderRadius: 'sm',
+				_hover: { backgroundColor: 'bg.subtle' },
 			})}
 		>
-			<span className={css({ display: 'flex', alignItems: 'center' })}>
-				<span className={iconTileClass}>
-					<LinkIcon link={link} size={20} />
-				</span>
-				<MaterialSymbol
-					d={ARROW_FORWARD_PATH}
-					size={16}
-					className={css({ rotate: '-45deg', marginInlineStart: 'auto', color: 'text.muted' })}
-				/>
+			<span className={iconTileClass}>
+				<LinkIcon link={link} />
 			</span>
-			<span className={css({ display: 'grid', gap: '1', minWidth: '0' })}>
+			<span className={css({ display: 'grid', gap: '1', minWidth: '0', flex: '1' })}>
 				<span
 					lang="ja"
 					className={css({
 						fontFamily: 'heading',
-						fontSize: 'lg',
+						fontSize: 'md',
 						fontWeight: '700',
-						lineHeight: '1.25',
+						lineHeight: '1.5',
 						color: 'text.default',
 					})}
 				>
@@ -216,6 +226,11 @@ function SiteCard({ link }: { link: AboutLink }) {
 					{link.description}
 				</span>
 			</span>
+			<MaterialSymbol
+				d={ARROW_FORWARD_PATH}
+				size={16}
+				className={css({ rotate: '-45deg', color: 'text.muted', flexShrink: '0' })}
+			/>
 		</ControlLink>
 	);
 }

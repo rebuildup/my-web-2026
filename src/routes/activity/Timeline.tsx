@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { css } from '../../../styled-system/css';
 import {
@@ -7,14 +8,23 @@ import {
 	ACTIVITY_TIMELINE_KINDS,
 	type ActivityTimeline,
 	type ActivityTimelineItem,
+	type ActivityTimelineKind,
 } from '../../activity/contract.ts';
 import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
+import { Button } from '../../editorial/primitives/controls/Button.tsx';
 import { ControlLink } from '../../editorial/primitives/controls/ControlLink.tsx';
+import { ToggleChip } from '../../editorial/primitives/controls/ToggleChip.tsx';
 import { Panel } from '../../editorial/primitives/feedback/Panel.tsx';
 import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
 import { listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
 import { Grid, GridItem } from '../../editorial/primitives/layout/Grid.tsx';
 import { noteSansMdPlain } from '../../editorial/primitives/type/shared-styles.ts';
+import {
+	collectKinds,
+	collectYears,
+	filterItems,
+	paginateItems,
+} from './explore.ts';
 
 /**
  * ActivityTimeline — the unified read-only chronology of published
@@ -36,29 +46,34 @@ import { noteSansMdPlain } from '../../editorial/primitives/type/shared-styles.t
  *     authored a coarse period label, else the `at` day) and a real
  *     permalink when one exists.
  *
- * The chronology as a timeline DIAGRAM (Issue #1567)
+ * The chronology as a timeline DIAGRAM under the reader's control
+ * (Issue #1567 round 4)
  * ------------------------------------------------------
  * The previous cut stacked year / month headings over hairline-
  * separated rows on the bare page ground: a text pile with
  * full-bleed rules, where every entry carried the same visual
  * weight no matter how recent it was. A chronology is a timeline —
  * a vertical AXIS with NODES — and the surface now draws it as
- * one:
+ * one, SPLIT so the reader controls exploration:
  *
- *   - the whole chronology sits on ONE white rounded Panel (the
- *     Home card face), and the axis runs INSIDE it, so the page
- *     keeps the off-white ground / white face rhythm of Home and
- *     no rule ever bleeds to the viewport edges;
- *   - the most recent item is the FEATURE entry: a larger title,
- *     an accent node and the kind badge in the accent tone — the
- *     reader's question ("what has this person published lately?")
- *     is answered before they read anything else;
- *   - older entries are compact rows on the same axis, and each
- *     year change is a small marker pill ON the axis — the year
- *     rhythm is the browsing path through a long archive, not a
- *     display-size heading pile. This highlighted-vs-quiet split
- *     is the information-design move the 2025 site used for its
- *     history rows (highlighted entries vs muted groups).
+ *   - 近況 (`ActivityRecent`) is the protagonist: the latest
+ *     `RECENT_COUNT` items on the axis, the first as the FEATURE
+ *     entry (larger title, accent node, accent kind badge, real
+ *     cover). Fixed content — the reader's question ("what has
+ *     this person published lately?") is answered before any
+ *     control appears;
+ *   - アーカイブ (`ActivityArchive`) is the full history under
+ *     selection: 年 / 区分 `ToggleChip`s (active state carried by
+ *     `aria-pressed`) and pagination at `ARCHIVE_PAGE_SIZE`, so a
+ *     74-item history never becomes an unbounded scroll while
+ *     「すべて」+ paging keeps the whole history reachable. The
+ *     whole set still arrives from the route loader — filtering
+ *     here never re-derives a fact;
+ *   - both blocks sit on ONE white rounded Panel each (the Home
+ *     card face), the axis runs INSIDE, and each year change is a
+ *     small marker pill ON the axis — the year rhythm is the
+ *     browsing path through the archive, not a display-size
+ *     heading pile.
  */
 
 const dateClassName = css({
@@ -481,13 +496,15 @@ export interface ActivityTimelineProps {
 	readonly timeline: ActivityTimeline | null;
 }
 
-export function ActivityTimelineView({ timeline }: ActivityTimelineProps) {
+/**
+ * The state block (Issue #1522 DS-3 §4.4): the unreadable timeline and
+ * the empty archive are independent states on a quiet subtle surface —
+ * they never read as "no activity", and a failed source says so in the
+ * same block. The populated page renders the two sections below
+ * instead.
+ */
+export function ActivityTimelineStateBlock({ timeline }: ActivityTimelineProps) {
 	if (!timeline) {
-		// Issue #1522 (DS-3 §4.4) — the unreadable timeline is an
-		// independent state block: it must read apart from the page, so
-		// it is the one place the chronology earns a surface
-		// (`Panel variant="subtle"`). The populated list stays the
-		// single white Panel below.
 		return (
 			<Panel variant="subtle" data-testid="activity-timeline">
 				<p
@@ -501,39 +518,40 @@ export function ActivityTimelineView({ timeline }: ActivityTimelineProps) {
 	}
 	const noSourceOk =
 		timeline.sources.length > 0 && timeline.sources.every((s) => s.status !== 'ok');
-	if (timeline.items.length === 0) {
-		// Issue #1522 (DS-3 §4.4) — the empty state is the second
-		// state block: a quiet subtle surface, still refusing to
-		// fabricate items. The 取得失敗 sentence (a failed source,
-		// not an empty archive) reads in the same block.
-		return (
-			<Panel variant="subtle" data-testid="activity-timeline">
-				<ActivitySourceStatus timeline={timeline} />
-				<p
-					data-testid="activity-timeline-empty"
-					className={css({ ...noteSansMdPlain, margin: 0, marginBlockStart: '3' })}
-				>
-					{noSourceOk ? '活動ソースを取得できませんでした。' : '掲載できる活動はまだありません。'}
-				</p>
-			</Panel>
-		);
-	}
 	return (
-		<Panel variant="surface" padding="6" data-testid="activity-timeline">
-			{/* Issue #1297 — the source-health strip renders for EVERY
-			    assembled state (populated and empty alike): a failed
-			    source must stay visible next to the list it feeds,
-			    not only when the list happens to be empty. It is the
-			    Panel's context header, next to the axis it feeds. */}
-			<div className={panelHeaderClassName}>
-				<ActivitySourceStatus timeline={timeline} />
-				<KindCounts items={timeline.items} />
-			</div>
+		<Panel variant="subtle" data-testid="activity-timeline">
+			<ActivitySourceStatus timeline={timeline} />
+			<p
+				data-testid="activity-timeline-empty"
+				className={css({ ...noteSansMdPlain, margin: 0, marginBlockStart: '3' })}
+			>
+				{noSourceOk ? '活動ソースを取得できませんでした。' : '掲載できる活動はまだありません。'}
+			</p>
+		</Panel>
+	);
+}
+
+/** Latest-items count of the 近況 block — the page's protagonist. */
+export const RECENT_COUNT = 5;
+/** Rows per page of the paginated archive. */
+export const ARCHIVE_PAGE_SIZE = 20;
+
+/**
+ * 近況 — the protagonist block (Issue #1567 round 4). The latest
+ * `RECENT_COUNT` items on the axis: the first as the FEATURE entry,
+ * the rest as compact rows. Fixed content, no selection — the reader's
+ * question ("what has this person published lately?") is answered
+ * before any control appears.
+ */
+export function ActivityRecent({ timeline }: { readonly timeline: ActivityTimeline }) {
+	const recent = timeline.items.slice(0, RECENT_COUNT);
+	return (
+		<Panel variant="surface" padding="6" data-testid="activity-recent">
 			<ol className={`${listResetClassName} ${axisListClassName}`}>
 				{(() => {
 					let first = true;
 					const rows: ReactNode[] = [];
-					for (const year of groupByYear(timeline.items)) {
+					for (const year of groupByYear(recent)) {
 						rows.push(
 							<li key={year.year} className={yearMarkerClassName}>
 								<span className={yearPillClassName}>{year.year}</span>
@@ -555,6 +573,215 @@ export function ActivityTimelineView({ timeline }: ActivityTimelineProps) {
 				})()}
 			</ol>
 		</Panel>
+	);
+}
+
+/** The pure rendering of one archive state — `ActivityArchive` drives it. */
+export interface ArchiveViewProps {
+	readonly timeline: ActivityTimeline;
+	/** Selected year, or `null` for すべて. */
+	readonly year: string | null;
+	/** Selected kind, or `null` for すべて. */
+	readonly kind: ActivityTimelineKind | null;
+	/** 0-based page index. */
+	readonly page: number;
+	readonly onYear: (year: string | null) => void;
+	readonly onKind: (kind: ActivityTimelineKind | null) => void;
+	readonly onPage: (page: number) => void;
+}
+
+const filterRowClassName = css({
+	display: 'flex',
+	flexWrap: 'wrap',
+	alignItems: 'baseline',
+	gap: '2',
+	// <fieldset> reset — the group is a fieldset (Biome's semantic-
+	// element rule), so strip the UA chrome.
+	borderWidth: '0',
+	padding: '0',
+	margin: '0',
+	minInlineSize: '0',
+});
+
+const filterRowLabelClassName = css({
+	fontFamily: 'mono',
+	fontSize: 'xs',
+	letterSpacing: '0.04em',
+	color: 'text.muted',
+	marginInlineEnd: '1',
+});
+
+const resultLineClassName = css({
+	fontFamily: 'mono',
+	fontSize: 'xs',
+	fontVariantNumeric: 'tabular-nums',
+	letterSpacing: '0.04em',
+	color: 'text.muted',
+	margin: '0',
+	marginBlockStart: '4',
+});
+
+const resultValueClassName = css({
+	color: 'text.default',
+});
+
+const pagerRowClassName = css({
+	display: 'flex',
+	flexWrap: 'wrap',
+	alignItems: 'center',
+	gap: '3',
+	margin: '0',
+	marginBlockStart: '5',
+});
+
+const pageStatusLabelClassName = css({
+	fontFamily: 'mono',
+	fontSize: 'xs',
+	fontVariantNumeric: 'tabular-nums',
+	letterSpacing: '0.04em',
+	color: 'text.muted',
+});
+
+/**
+ * アーカイブ — the full history under the reader's control (Issue
+ * #1567 round 4). The 年 / 区分 chips are `ToggleChip`s (active state
+ * carried by `aria-pressed`, never hue alone); the rows paginate at
+ * `ARCHIVE_PAGE_SIZE` so a 74-item history never becomes an
+ * unbounded scroll, and 「すべて」+ paging keeps the whole history
+ * reachable. The filtered set is computed from the loader's list —
+ * nothing is re-fetched or re-derived.
+ */
+export function ArchiveView({
+	timeline,
+	year,
+	kind,
+	page,
+	onYear,
+	onKind,
+	onPage,
+}: ArchiveViewProps) {
+	const filtered = filterItems(timeline.items, { year, kind });
+	const slice = paginateItems(filtered, page, ARCHIVE_PAGE_SIZE);
+	const showYearMarkers = year === null;
+	return (
+		<Panel variant="surface" padding="6" data-testid="activity-archive">
+			<div className={panelHeaderClassName}>
+				<ActivitySourceStatus timeline={timeline} />
+				<KindCounts items={timeline.items} />
+			</div>
+			<fieldset aria-label="年で絞り込み" className={filterRowClassName}>
+				<span aria-hidden="true" className={filterRowLabelClassName}>
+					年
+				</span>
+				<ToggleChip active={year === null} onClick={() => onYear(null)}>
+					すべて
+				</ToggleChip>
+				{collectYears(timeline.items).map((y) => (
+					<ToggleChip key={y} active={year === y} onClick={() => onYear(y)}>
+						{y}
+					</ToggleChip>
+				))}
+			</fieldset>
+			<fieldset aria-label="種別で絞り込み" className={filterRowClassName}>
+				<span aria-hidden="true" className={filterRowLabelClassName}>
+					区分
+				</span>
+				<ToggleChip active={kind === null} onClick={() => onKind(null)}>
+					すべて
+				</ToggleChip>
+				{collectKinds(timeline.items).map((k) => (
+					<ToggleChip key={k} active={kind === k} onClick={() => onKind(k)}>
+						{ACTIVITY_KIND_LABELS_JA[k]}
+					</ToggleChip>
+				))}
+			</fieldset>
+			{slice.total === 0 ? (
+				<p
+					data-testid="activity-archive-empty"
+					className={css({ ...noteSansMdPlain, margin: 0, marginBlockStart: '4' })}
+				>
+					この条件に一致する活動はありません。
+				</p>
+			) : (
+				<>
+					<p className={resultLineClassName} data-testid="activity-archive-count">
+						<span className={resultValueClassName}>{slice.total}</span> 件中{' '}
+						<span className={resultValueClassName}>
+							{slice.start}–{slice.end}
+						</span>{' '}
+						件目
+					</p>
+					<ol className={`${listResetClassName} ${axisListClassName}`}>
+						{(() => {
+							const rows: ReactNode[] = [];
+							let lastYear: string | null = null;
+							for (const item of slice.items) {
+								const itemYear = item.at.slice(0, 4);
+								if (showYearMarkers && itemYear !== lastYear) {
+									lastYear = itemYear;
+									rows.push(
+										<li key={`year-${itemYear}`} className={yearMarkerClassName}>
+											<span className={yearPillClassName}>{itemYear}</span>
+										</li>,
+									);
+								}
+								rows.push(<CompactItemRow key={item.id} item={item} />);
+							}
+							return rows;
+						})()}
+					</ol>
+					{slice.pageCount > 1 ? (
+						<nav
+							aria-label="ページ送り"
+							className={pagerRowClassName}
+							data-testid="activity-archive-pager"
+						>
+							<Button
+								variant="secondary"
+								disabled={slice.page === 0}
+								onClick={() => onPage(slice.page - 1)}
+							>
+								前へ
+							</Button>
+							<span className={pageStatusLabelClassName}>
+								{slice.page + 1} / {slice.pageCount} ページ
+							</span>
+							<Button
+								variant="secondary"
+								disabled={slice.page + 1 >= slice.pageCount}
+								onClick={() => onPage(slice.page + 1)}
+							>
+								次へ
+							</Button>
+						</nav>
+					) : null}
+				</>
+			)}
+		</Panel>
+	);
+}
+
+/** The stateful wrapper — selection state lives here, rendering is `ArchiveView`. */
+export function ActivityArchive({ timeline }: { readonly timeline: ActivityTimeline }) {
+	const [year, setYear] = useState<string | null>(null);
+	const [kind, setKind] = useState<ActivityTimelineKind | null>(null);
+	const [page, setPage] = useState(0);
+	return (
+		<ArchiveView
+			timeline={timeline}
+			year={year}
+			kind={kind}
+			page={page}
+			onYear={(y) => {
+				setYear(y);
+				setPage(0);
+			}}
+			onKind={(k) => {
+				setKind(k);
+				setPage(0);
+			}}
+			onPage={setPage}
+		/>
 	);
 }
 

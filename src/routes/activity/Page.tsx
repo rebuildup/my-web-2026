@@ -9,7 +9,12 @@ import { Panel } from '../../editorial/primitives/feedback/Panel.tsx';
 import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/media/materialSymbolPaths.ts';
 import { bodySansMd } from '../../editorial/primitives/type/shared-styles.ts';
-import { ActivityTimelineView } from './Timeline.tsx';
+import {
+	ActivityArchive,
+	ActivityRecent,
+	ActivityTimelineStateBlock,
+	RECENT_COUNT,
+} from './Timeline.tsx';
 
 /**
  * `/activity` page composition (Issue #352; redesigned Issues #1297,
@@ -21,23 +26,34 @@ import { ActivityTimelineView } from './Timeline.tsx';
  * `src/activity` adapters. This component renders exactly what the
  * server assembled and never re-derives a fact.
  *
- * Issue #1567 round 4 — the activity is the protagonist
+ * Issue #1567 round 4 — 近況 is the protagonist, the archive is
+ * under the reader's control
  * ----------------------------------------------------------------
  * The reading purpose of this page is one question: what has this
  * person published lately, and where can I see it. The round-4 audit
- * found the previous cut made the reader climb a colored hero band
- * plus TWO synonymous description lines before the timeline Panel
- * appeared — the page's subject was not the first thing readable.
- * So the composition now states the page's honesty rule ONCE, in
- * the hero (the same single place Home states its own page
- * purpose), and the chronology section heading carries NO
- * description line of its own: the section title hands straight to
- * the timeline Panel, whose own context header (per-source 観測状態
- * + kind counts) is the only introduction the diagram needs.
+ * found two defects: a colored hero plus TWO synonymous description
+ * lines pushed the page's subject below the fold line, and 74
+ * same-type rows on one axis (PC 7654px / SP 17191px) gave the
+ * chronology no scanability and no way to control exploration. So
+ * the populated page now reads in this order:
+ *
+ *   1. the hero states the page's honesty rule ONCE (recorded dates
+ *      only, no interpolation) — the single intro, as accepted in
+ *      the previous round;
+ *   2. 近況 — the protagonist block: the latest `RECENT_COUNT` items
+ *      on the timeline axis, feature entry first. Fixed content; no
+ *      control appears before the reader's question is answered;
+ *   3. これまでの活動 — the full history under selection: 年 /
+ *      区分 ToggleChips and pagination at `ARCHIVE_PAGE_SIZE`,
+ *      with 「すべて」+ paging keeping the whole history reachable.
+ *      The panel's context header keeps the per-source 観測状態 and
+ *      the kind counts, so provenance survives every filtered view;
+ *   4. the page CLOSES on the next action (contact) on the Home
+ *      card face.
  *
  * The honest-state vocabulary (per-source 観測中 / 未接続 / 取得失敗,
  * the empty list, the unreadable timeline) all lives inside
- * `ActivityTimelineView` — this page only frames it.
+ * `ActivityTimelineStateBlock` — this page only frames it.
  */
 
 const closingTitleClassName = css({
@@ -65,6 +81,7 @@ const closingCopyClassName = css({
 });
 
 export function ActivityPage({ timeline }: { timeline: ActivityTimeline }) {
+	const populated = timeline !== null && timeline.items.length > 0;
 	return (
 		<>
 			<SkipLink />
@@ -76,23 +93,49 @@ export function ActivityPage({ timeline }: { timeline: ActivityTimeline }) {
 				description="GitHub のリリース、公開された記事、Portfolio の公開作品を一つの時系列にまとめた読み取り専用の一覧です。各項目はソースが記録した日付だけを表示し、日付が分からない項目に日付を補いません。"
 			/>
 			<main id="main">
-				<PageHero
-					labelledBy="activity-hero-title"
-					containerVariant="default"
-					eyebrow="my-web-2026 · /activity"
-					title="活動タイムライン / Activity"
-					description="GitHub のリリース、公開された記事、Portfolio の公開作品を一つの時系列にまとめた読み取り専用の一覧です。各項目はソースが記録した日付だけを表示し、日付が分からない項目に日付を補いません。"
-				/>
-				<PageSection
-					labelledBy="activity-timeline-heading"
-					containerVariant="default"
-					testId="activity-page"
-				>
-					<SectionHeading id="activity-timeline-heading" title="公開アクティビティ" />
-					<div className={css({ marginBlockStart: '6' })}>
-						<ActivityTimelineView timeline={timeline} />
-					</div>
-				</PageSection>
+				{populated ? (
+					<>
+						<PageSection
+							labelledBy="activity-recent-heading"
+							containerVariant="default"
+							testId="activity-page"
+						>
+							<SectionHeading
+								id="activity-recent-heading"
+								title="近況"
+								description={`公開日の新しい ${RECENT_COUNT} 件です。`}
+							/>
+							<div className={css({ marginBlockStart: '6' })}>
+								<ActivityRecent timeline={timeline} />
+							</div>
+						</PageSection>
+						<PageSection labelledBy="activity-archive-heading" containerVariant="default">
+							<SectionHeading
+								id="activity-archive-heading"
+								title="これまでの活動"
+								description="年と種別で絞り込み、ページで読めます。すべての記録は「すべて」とページ送りで到達できます。"
+							/>
+							<div className={css({ marginBlockStart: '6' })}>
+								<ActivityArchive timeline={timeline} />
+							</div>
+						</PageSection>
+					</>
+				) : (
+					<PageSection
+						labelledBy="activity-timeline-heading"
+						containerVariant="default"
+						testId="activity-page"
+					>
+						<SectionHeading id="activity-timeline-heading" title="公開アクティビティ" />
+						<div className={css({ marginBlockStart: '6' })}>
+							{/* The unreadable / empty state block keeps the
+							            subtle surface and the per-source 観測行 —
+							            a failed source never reads as "no
+							            activity" (Issue #1522 DS-3 §4.4). */}
+							<ActivityTimelineStateBlock timeline={timeline} />
+						</div>
+					</PageSection>
+				)}
 				{/* Issue #1297 — the closing band: the archive ends with a
 				    next step instead of a dead end (contact / portfolio).
 				    Issue #1567 — the CTA is an operation, so it sits on the

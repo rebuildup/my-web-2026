@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { PublicNav } from '../editorial/menu';
-import { PageHero } from '../editorial/primitives/blocks/PageHero.tsx';
+import { PageHero } from '../editorial/primitives/blocks/scaffold/PageHero.tsx';
 import { getPrivacyNoticeData } from '../home/privacy/load.ts';
 import { PrivacyRegistry } from '../home/privacy/registry.tsx';
 

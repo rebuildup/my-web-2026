@@ -1,8 +1,8 @@
 import { Fragment } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { Divider } from '../../editorial/primitives/blocks/Divider.tsx';
-import { PageSection } from '../../editorial/primitives/blocks/PageSection.tsx';
-import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
+import { PageSection } from '../../editorial/primitives/blocks/scaffold/PageSection.tsx';
+import { SectionHeading } from '../../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
 import { Panel } from '../../editorial/primitives/feedback/Panel.tsx';
 import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
 import { Container } from '../../editorial/primitives/layout/Container.tsx';

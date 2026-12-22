@@ -34,13 +34,14 @@ const SCRIPT = resolve(HERE, 'secrets.mjs');
 const DUMMY = Object.freeze({
 	homeKey: 'mk_home_DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD',
 	versionedSecret: `1:${'0'.repeat(48)}`,
-	awsKeyId: 'AKIAAAAAAAAAAAAAAAAA',
+	awsKeyId: `AKIA${'A'.repeat(16)}`,
 	githubToken: `ghp_${'A'.repeat(36)}`,
 	stripeKey: `sk_live_${'B'.repeat(24)}`,
 	cloudflareToken: `v1.0-${'c'.repeat(40)}-${'d'.repeat(43)}`,
 	googleKey: `AIza${'E'.repeat(35)}`,
 	jwt: `eyJ${'F'.repeat(20)}.${'G'.repeat(20)}.${'H'.repeat(20)}`,
-	privateKeyBlock: '-----BEGIN RSA PRIVATE KEY-----\nMIIBOgIBAAJBAK\n-----END RSA PRIVATE KEY-----',
+	privateKeyBlock:
+		'-----BEGIN ' + 'RSA PRIVATE KEY-----\nMIIBOgIBAAJBAK\n-----END RSA PRIVATE KEY-----',
 	r2Secret: 'R2SynteticAccessKeyMaterial00A',
 	envAssignment: 'InfsclSyntheticFixtureValueAAA000000',
 	hexAssignment: 'a'.repeat(64),

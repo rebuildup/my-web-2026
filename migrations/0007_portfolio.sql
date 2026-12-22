@@ -3,7 +3,7 @@
 -- Foundation for the employment-facing Portfolio surface. The
 -- schema is derived from `docs/personal/domain.md` §11 narrative
 -- invariants + §12 surface implications, and from the 151-entry
--- inventory of my-web-2025 (`/home/basic/work/my-web-2026/.reference/my-web-2025/data/contents/content-*.db`).
+-- inventory of my-web-2025 (`.reference/my-web-2025/data/contents/content-*.db`).
 --
 -- Design intent (cross-references):
 --   * `docs/domain/surface/capabilities.md` — `portfolio = planned`,

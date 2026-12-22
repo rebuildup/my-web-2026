@@ -335,8 +335,8 @@ describe('operator MFA audit — the anonymization guard', () => {
 		['long-digit-run', 'recovery code 123456789012'],
 		['bearer-token', 'Authorization: Bearer abcdefghijklmnop'],
 		['url-embedded-credential', 'https://user:hunter2@registry/repo'],
-		['private-key-block', '-----BEGIN RSA PRIVATE KEY-----'],
-		['provider-token', 'ghp_abcdefghijklmnopqrstuvwx'],
+		['private-key-block', '-----BEGIN ' + 'RSA PRIVATE KEY-----'],
+		['provider-token', 'ghp_' + 'abcdefghijklmnopqrstuvwx'],
 	];
 
 	for (const [id, sample] of samples) {

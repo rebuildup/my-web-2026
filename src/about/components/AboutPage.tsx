@@ -209,7 +209,7 @@ function IdentityHero({
 					})}
 				>
 					<strong className={css({ fontSize: 'xl', lineHeight: '1.2' })}>{identity.handle}</strong>
-					<h1 className={css(pageTitle, { margin: '0' })}>{identity.name}</h1>
+					<h1 id="about-identity-heading" className={css(pageTitle, { margin: '0' })}>{identity.name}</h1>
 					{/* Round-3 audit: the Before profile carried the affiliation
 					    and the school year — keep them on the hero as its own
 					    attribute line. */}

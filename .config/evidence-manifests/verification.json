@@ -1,6 +1,11 @@
 {
+	"schema_version": 2,
 	"root": "docs/verification/",
-	"generator": "scripts/check/repo/evidence-manifest.mjs",
+	"generator": {
+		"path": "scripts/check/repo/evidence-manifest.mjs",
+		"oid": "2800987f1440b6f2f3c1117b0b1ff26e88ed8bd9"
+	},
+	"as_of": "7745261f79c481e4829b66c6fdebfa96b333e346",
 	"files": {
 		"docs/verification/1474-home-recovery.md": "3b4f43ca06303ef119a48282d5252678b244b22e",
 		"docs/verification/a11y/README.md": "1523f05a21fb92bff201a5577f2d1fce788d6143",

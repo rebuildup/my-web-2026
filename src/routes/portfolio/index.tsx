@@ -287,7 +287,7 @@ function Entrance({
 			>
 				{/* The h1 is pinned to the exact Latin surface title by
 				    `browser/compat/contract.ts` — keep it literal. */}
-				<h1 className={css(sizeTitle, { margin: '0', fontWeight: '700', lineHeight: '1.3' })}>
+				<h1 id="portfolio-heading" className={css(sizeTitle, { margin: '0', fontWeight: '700', lineHeight: '1.3' })}>
 					Portfolio
 				</h1>
 				<p lang="ja" className={css(bodySansMd, { margin: '0', color: 'text.muted' })}>

@@ -122,8 +122,7 @@ function main() {
 		// as_of = the most recent commit that changed the prefix tree; it is
 		// the capture point the manifest describes and stays stable until
 		// the evidence tree itself changes again.
-		const asOf =
-			git(['log', '-1', '--format=%H', 'HEAD', '--', prefix]).trim() || head;
+		const asOf = git(['log', '-1', '--format=%H', 'HEAD', '--', prefix]).trim() || head;
 		const manifestPath = join(ROOT, manifest);
 		const next = `${JSON.stringify(buildManifest(prefix, asOf, generatorOid, treeBlobIds(asOf, prefix)), null, '\t')}\n`;
 		if (check) {
@@ -141,7 +140,9 @@ function main() {
 			mkdirSync(dirname(manifestPath), { recursive: true });
 			writeFileSync(manifestPath, next);
 			const count = Object.keys(JSON.parse(next).files).length;
-			console.log(`evidence-manifest: wrote ${manifest} (${count} files, as_of ${asOf.slice(0, 9)})`);
+			console.log(
+				`evidence-manifest: wrote ${manifest} (${count} files, as_of ${asOf.slice(0, 9)})`,
+			);
 		}
 	}
 	if (check && drift > 0) process.exit(1);

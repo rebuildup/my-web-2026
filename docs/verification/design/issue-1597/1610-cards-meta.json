@@ -1,0 +1,34 @@
+{
+  "base": "http://127.0.0.1:4319",
+  "capturedAt": "2026-12-22T16:17:17.927Z",
+  "cards": [
+    {
+      "slug": "ac-test",
+      "found": true,
+      "imgOk": false,
+      "src": "",
+      "file": "1610-card-ac-test.png"
+    },
+    {
+      "slug": "homura",
+      "found": true,
+      "imgOk": false,
+      "src": "",
+      "file": "1610-card-homura.png"
+    },
+    {
+      "slug": "kosen-fes2025",
+      "found": true,
+      "imgOk": false,
+      "src": "",
+      "file": "1610-card-kosen-fes2025.png"
+    },
+    {
+      "slug": "kakumei",
+      "found": true,
+      "imgOk": false,
+      "src": "",
+      "file": "1610-card-kakumei.png"
+    }
+  ]
+}

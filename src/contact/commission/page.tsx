@@ -250,6 +250,16 @@ function ProcessSection() {
 				data-testid="commission-steps"
 				className={css({
 					position: 'relative',
+					_before: {
+						content: '""',
+						position: 'absolute',
+						insetInlineStart: '13px',
+						top: '12px',
+						bottom: '12px',
+						borderInlineStartWidth: '1px',
+						borderInlineStartStyle: 'solid',
+						borderInlineStartColor: 'border.subtle',
+					},
 					margin: '0',
 					padding: '0',
 					listStyle: 'none',
@@ -259,22 +269,6 @@ function ProcessSection() {
 					maxWidth: '640px',
 				})}
 			>
-				{/* The timeline axis: one hairline behind the nodes. The
-				    nodes paint over it (both are positioned; the nodes come
-				    later in the DOM), and the inset top/bottom keep the rule
-				    between the first and last node's centres. */}
-				<span
-					aria-hidden="true"
-					className={css({
-						position: 'absolute',
-						insetInlineStart: '13px',
-						top: '12px',
-						bottom: '12px',
-						borderInlineStartWidth: '1px',
-						borderInlineStartStyle: 'solid',
-						borderInlineStartColor: 'border.subtle',
-					})}
-				/>
 				{COMMISSION_STEPS.map((step) => (
 					<li key={step.step} className={css({ position: 'relative', display: 'flex', gap: '4' })}>
 						<span

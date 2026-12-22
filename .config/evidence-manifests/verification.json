@@ -3,7 +3,7 @@
 	"root": "docs/verification/",
 	"generator": {
 		"path": "scripts/check/repo/evidence-manifest.mjs",
-		"oid": "2800987f1440b6f2f3c1117b0b1ff26e88ed8bd9"
+		"oid": "36ebcfbcb7ebb18473a10684c2fc77de079b4fcf"
 	},
 	"as_of": "7745261f79c481e4829b66c6fdebfa96b333e346",
 	"files": {

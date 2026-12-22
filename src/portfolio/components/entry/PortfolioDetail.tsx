@@ -148,9 +148,18 @@ export function PortfolioDetail({ project, adjacent, adjacentProjects }: Portfol
 	// the page does not say "Video" twice. A page whose only link is
 	// the video keeps the facade and drops the duplicate chip.
 	const video = selectPortfolioVideo(project.links);
-	const chipLinks = video
-		? project.links.filter((link) => link.id !== video.link.id)
-		: [...project.links];
+	// Round-4 audit (Issue #1586): the hero's link chips repeated links
+	// the section bodies already render in their reading context — the
+	// same target twice on one page. A link whose URL appears in a
+	// section body stays there (in context); the hero keeps only the
+	// links the bodies do not repeat.
+	const sectionBodies = SECTION_DEFINITIONS.map((definition) => project[definition.field]).filter(
+		(body): body is string => typeof body === 'string' && body.trim() !== '',
+	);
+	const bodyText = sectionBodies.join('\n');
+	const chipLinks = (video ? project.links.filter((link) => link.id !== video.link.id) : [...project.links]).filter(
+		(link) => !bodyText.includes(link.url),
+	);
 	const showAdjacent = adjacent.prev !== null || adjacent.next !== null;
 	// The `Role` row exists only when a role is actually recorded
 	// (Issue #813). A kind of work does not belong in this column — the

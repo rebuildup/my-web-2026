@@ -12,6 +12,7 @@ import {
 	CODE_BRACKETS_PATH,
 	COMPUTER_PATH,
 	OPEN_IN_NEW_PATH,
+	PUBLIC_PATH,
 	SPORTS_ESPORTS_PATH,
 } from '../../editorial/primitives/media/materialSymbolPaths.ts';
 import {
@@ -64,6 +65,11 @@ const SYMBOL_ICONS: Readonly<Record<string, string>> = {
 	atcoder: CODE_BRACKETS_PATH,
 	gitty: CODE_BRACKETS_PATH,
 	tetrio: SPORTS_ESPORTS_PATH,
+	// Duolingo ships no Simple Icons asset either; the honest category
+	// mark for a language-learning service is the globe. (Round-4 audit:
+	// the id previously fell through both maps and rendered an empty
+	// SVG tile.)
+	duolingo: PUBLIC_PATH,
 };
 
 /** One icon tile (the row's leading mark), shared by every link face. */

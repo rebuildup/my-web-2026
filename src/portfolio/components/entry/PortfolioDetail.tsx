@@ -1,7 +1,7 @@
 import { css, cx } from '../../../../styled-system/css';
+import { SkipLink } from '../../../editorial/primitives/blocks/SkipLink.tsx';
 import { PageSection } from '../../../editorial/primitives/blocks/scaffold/PageSection.tsx';
 import { SectionHeading } from '../../../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
-import { SkipLink } from '../../../editorial/primitives/blocks/SkipLink.tsx';
 import { Badge } from '../../../editorial/primitives/controls/Badge.tsx';
 import { ControlLink } from '../../../editorial/primitives/controls/ControlLink.tsx';
 import { TextLink } from '../../../editorial/primitives/feedback/TextLink.tsx';
@@ -46,12 +46,20 @@ import { PortfolioEvidenceNotice } from './PortfolioEvidenceNotice.tsx';
  *   - Role (only when a role is recorded) + period,
  *   - Facet pills and every external link as Home caption chips.
  *
- * Below-the-fold: data-driven Markdown sections — Motivation,
+ * Below-the-fold: the data-driven Markdown bodies — Motivation,
  * Architecture, Constraints, Implementation, Evidence,
- * Retrospective. Each section is **omitted when its markdown
- * body is empty** (the loader stores `null` for absent fields).
- * The bodies are the work's own prose (Issue #1473) and stay
- * untouched; only the page frame around them was rebuilt.
+ * Retrospective — rendered in that fixed reading order. Each body is
+ * **omitted when its markdown body is empty** (the loader stores
+ * `null` for absent fields). The bodies are the work's own prose
+ * (Issue #1473) and stay untouched; only the page frame around them
+ * was rebuilt.
+ *
+ * The bodies render WITHOUT a synthesised section heading: the CMS
+ * has no work-specific heading field, and inventing display copy the
+ * data does not carry (a fabricated 動機/実装/成果 label block) would
+ * put words in the author's mouth. The prose speaks for itself; the
+ * page frame (cover, summary, role/period, link chips) carries the
+ * orientation.
  *
  * The Markdown renderer intentionally omits every structure that
  * Portfolio bodies do not need (tables, images inline, footnotes,
@@ -88,11 +96,14 @@ const coverCardClassName = css({
 	minWidth: '0',
 });
 
-const SECTION_DEFINITIONS: ReadonlyArray<{
-	id: string;
-	title: string;
-	titleEn: string;
-	field: keyof Pick<
+/**
+ * The prose bodies, in their fixed reading order. There is no
+ * per-section heading: the CMS (`PortfolioProject`) carries no
+ * work-specific heading field, and a fabricated display label would
+ * put words in the work's mouth — the bodies speak for themselves.
+ */
+const SECTION_FIELDS: ReadonlyArray<
+	keyof Pick<
 		PortfolioProject,
 		| 'motivationMd'
 		| 'architectureMd'
@@ -100,44 +111,14 @@ const SECTION_DEFINITIONS: ReadonlyArray<{
 		| 'implementationMd'
 		| 'evidenceMd'
 		| 'retrospectiveMd'
-	>;
-}> = [
-	{
-		id: 'motivation',
-		title: '動機',
-		titleEn: 'Motivation',
-		field: 'motivationMd',
-	},
-	{
-		id: 'architecture',
-		title: '設計',
-		titleEn: 'Architecture',
-		field: 'architectureMd',
-	},
-	{
-		id: 'constraints',
-		title: '制約',
-		titleEn: 'Constraints',
-		field: 'constraintsMd',
-	},
-	{
-		id: 'implementation',
-		title: '実装',
-		titleEn: 'Implementation',
-		field: 'implementationMd',
-	},
-	{
-		id: 'evidence',
-		title: '成果',
-		titleEn: 'Evidence',
-		field: 'evidenceMd',
-	},
-	{
-		id: 'retrospective',
-		title: '振り返り',
-		titleEn: 'Retrospective',
-		field: 'retrospectiveMd',
-	},
+	>
+> = [
+	'motivationMd',
+	'architectureMd',
+	'constraintsMd',
+	'implementationMd',
+	'evidenceMd',
+	'retrospectiveMd',
 ];
 
 export function PortfolioDetail({ project, adjacent, adjacentProjects }: PortfolioDetailProps) {
@@ -153,13 +134,10 @@ export function PortfolioDetail({ project, adjacent, adjacentProjects }: Portfol
 	// same target twice on one page. A link whose URL appears in a
 	// section body stays there (in context); the hero keeps only the
 	// links the bodies do not repeat.
-	const sectionBodies = SECTION_DEFINITIONS.map((definition) => project[definition.field]).filter(
-		(body): body is string => typeof body === 'string' && body.trim() !== '',
-	);
-	const bodyText = sectionBodies.join('\n');
-	const chipLinks = (video ? project.links.filter((link) => link.id !== video.link.id) : [...project.links]).filter(
-		(link) => !bodyText.includes(link.url),
-	);
+	const bodyText = SECTION_FIELDS.map((field) => project[field]).join('\n');
+	const chipLinks = (
+		video ? project.links.filter((link) => link.id !== video.link.id) : [...project.links]
+	).filter((link) => !bodyText.includes(link.url));
 	const showAdjacent = adjacent.prev !== null || adjacent.next !== null;
 	// The `Role` row exists only when a role is actually recorded
 	// (Issue #813). A kind of work does not belong in this column — the
@@ -327,28 +305,11 @@ export function PortfolioDetail({ project, adjacent, adjacentProjects }: Portfol
 							<PortfolioEvidenceNotice evidenceStatus={project.evidenceStatus} />
 						</div>
 					</PageSection>
-					{SECTION_DEFINITIONS.map((section) => {
-						const body = project[section.field];
+					{SECTION_FIELDS.map((field) => {
+						const body = project[field];
 						if (!body || body.trim() === '') return null;
 						return (
-							<PageSection
-								key={section.id}
-								labelledBy={`portfolio-section-${section.id}`}
-								name="prose"
-							>
-								{/* Issue #1149 — the markdown body sections are the
-								    PROSE sections the composition contract's
-								    CL-11 exemption is scoped to. Naming them
-								    makes the exemption exact. The bodies are the
-								    work's own prose (Issue #1473); the numeric
-								    eyebrows of the previous frame are gone — the
-								    section identity is the bilingual heading
-								    itself. */}
-								<SectionHeading
-									id={`portfolio-section-${section.id}`}
-									title={section.title}
-									titleEn={section.titleEn}
-								/>
+							<PageSection key={field} name="prose">
 								<PortfolioMarkdown source={body} />
 							</PageSection>
 						);

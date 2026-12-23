@@ -1,4 +1,4 @@
-import { css } from '../../../styled-system/css';
+import { css, cx } from '../../../styled-system/css';
 import { PetCompanion, petSafeAreaStyle } from '../../editorial/mascot';
 import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
 import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
@@ -423,11 +423,11 @@ function SummaryCell({
 	footnote?: string;
 }) {
 	return (
-		<div className={summaryCell}>
+		<li className={summaryCell}>
 			<p className={summaryLabel}>{label}</p>
 			<p className={summaryValue}>{value}</p>
 			{footnote ? <p className={summaryFootnote}>{footnote}</p> : null}
-		</div>
+		</li>
 	);
 }
 
@@ -498,7 +498,7 @@ function PrimaryCard({ record, today }: { record: CurrentProjectRecord; today: s
 						<MaterialSymbol d={ARROW_FORWARD_PATH} size={16} />
 					</TextLink>
 				) : null}
-				<dl className={comparisonStrip}>
+				<ul className={cx(comparisonStrip, listResetClassName)} data-testid="now-comparison-strip">
 					{record.startedOn ? (
 						<SummaryCell
 							label="開始"
@@ -522,7 +522,7 @@ function PrimaryCard({ record, today }: { record: CurrentProjectRecord; today: s
 							}`}
 						/>
 					) : null}
-				</dl>
+				</ul>
 			</div>
 		</Panel>
 	);
@@ -766,7 +766,7 @@ export function NowPage({
 					{/* The page map: the two figures below, and the observation
 					    day every measured value was taken on. The 観測 cell
 					    prints the missing-data state instead of a stale claim. */}
-					<div data-testid="now-summary-band" className={comparisonStrip}>
+					<ul data-testid="now-summary-band" className={cx(comparisonStrip, listResetClassName)}>
 						<SummaryCell
 							label="公開中"
 							value={`${published.length} 件`}
@@ -782,7 +782,7 @@ export function NowPage({
 							value={observedDay ? `${observedDay} 時点` : '未取得'}
 							footnote={observationGapNote(observedDay, today)}
 						/>
-					</div>
+					</ul>
 					{summary ? (
 						<p data-testid="home-current-projects-summary" className={summaryClassName}>
 							{summary}

@@ -499,10 +499,15 @@ function PrimaryCard({ record, today }: { record: CurrentProjectRecord; today: s
 						className={css({
 							margin: '0',
 							fontFamily: 'heading',
-							fontSize: '2xl',
+							// Issue #1618 — the primary card is the page's one
+							// explicit hero work, so its name may step above the
+							// named-row face (md / 16px) to `lg` (18px), but the
+							// pre-#1618 `2xl` (32px) / 700 face out-shouted the
+							// page h1 on SP and is not a size the Home basis
+							// gives any card.
+							fontSize: 'lg',
 							fontWeight: '700',
-							letterSpacing: '-0.01em',
-							lineHeight: '1.2',
+							lineHeight: '1.3',
 							color: 'text.default',
 							overflowWrap: 'anywhere',
 						})}

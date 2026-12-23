@@ -265,7 +265,7 @@ Infisical は ADR-0015 の secret SoT の実体（`scripts/deploy/with-secrets.m
 
 ## 参照
 
-- [`AGENTS.md`](../../../AGENTS.md) §2（stack / pnpm 12.3.x）/ §5（quality gate）
+- [`AGENTS.md`](../../../AGENTS.md) §2（stack / pnpm 12.30.x）/ §5（quality gate）
 - [`quality/profile.yaml`](../../../quality/profile.yaml)（`gates.fast` / `security_gates.install_script_audit`）
 - [`quality/security/install-scripts.json`](../../../quality/security/install-scripts.json)（判断記録）
 - [`pnpm-workspace.yaml`](../../../pnpm-workspace.yaml)（実行許可）

@@ -39,3 +39,31 @@
   行われません。保存される項目・保持期間・削除方法の詳細は、次の通知に記載して
   います。」— 反応の記録 / 識別子 Cookie / 同意までの無記録の 3 点のみを残し、
   保存詳細は「データと保持期間」への導線に委譲 (PC 5 行 / SP 12 行)。
+
+## Round 9 — 現文言の実表示証明 (2026-12-23 再監査対応)
+
+再監査コメント (issue comment 7972042907) の指摘どおり、上記 After 文言は
+さらに短文化される前の旧版である。確定 HEAD `e4a7bd6ed` (branch `1593`)
+の現在 copy —
+
+> リアクションを記録・解除すると、訪問者識別子 Cookie（`mw_actor_id`）が
+> 発行されます。閲覧解析は同意するまで行われません。詳細は次の通知に。
+
+(`src/privacy/data-lifecycle.ts` `PUBLIC_COMPACT_DATA_NOTICE`、実装 diff
+での文言改変なし) が、実際にレンダリングされる反応面 `/about`
+(リアクションカード直下の `PrivacyNoticeCompact`) で表示されることを
+撮影した。
+
+- `after-r9-about-pc1280.webp` / `after-r9-about-sp390.webp` —
+  確定 HEAD e4a7bd6ed の /about 全ページ (PC 1280 / SP 390)
+- `notice-crop-r9-about-pc1280.webp` / `notice-crop-r9-about-sp390.webp` —
+  対象ブロック (リアクションカード + 直下の現文言通知行) のクロップ。
+  PC / SP とも現文言が判読可能、横スクロールなし
+  (scrollWidth == clientWidth 実測)。
+- `notice-text-r9-pc1280.txt` / `notice-text-r9-sp390.txt` — 撮影時に
+  DOM から取得した実表示テキスト。現在 copy と一致することを
+  スクリプトが検証済み (`current-copy match: OK`)。
+
+撮影条件: `MY_WEB_2026_DATA_SOURCE=local`、同意バナー「同意する」クリック後、
+`pnpm dev -- --port 4339 --strictPort`。実装ファイルへの変更はゼロ
+(撮影スクリプトと本証跡のみの追加)。

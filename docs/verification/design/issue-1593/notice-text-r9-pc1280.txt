@@ -1,0 +1,1 @@
+リアクションを記録・解除すると、訪問者識別子 Cookie（`mw_actor_id`）が発行されます。閲覧解析は同意するまで行われません。詳細は次の通知に。 Recording or removing a reaction issues the visitor-identifier cookie `mw_actor_id`. Web analytics does not run until consent. Details: the notice below. — データと保持期間 Data and retention

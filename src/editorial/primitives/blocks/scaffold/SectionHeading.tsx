@@ -1,25 +1,26 @@
 import type { ReactNode } from 'react';
 import { css, cx } from '../../../../../styled-system/css';
-import { bodySansMd, noteSansSm, sizeTitle } from '../../type/shared-styles.ts';
+import { bodySansMd, noteSansSm } from '../../type/shared-styles.ts';
 
 /**
- * Section title — the Home heading voice (Issue #1563).
+ * Section title — Issue #1618 Home-basis size contract.
  *
- * Home is the heading standard: its only display heading — the hero
- * `h1` — rides the shared `sizeTitle` scale (`{ base: 'xl', lg: '2xl' }`),
- * weight 700, `lineHeight: 1.4`, and sets NO negative tracking
- * (`src/routes/index.tsx:556-561`; the page declares neither
- * `letterSpacing` nor `textTransform` anywhere). The previous
- * section-title treatment — fixed `2xl`, `1.15`, `-0.025em` — was the
- * old text-led display voice; at the Home scale a 32px fixed size also
- * demoted the section `h2` BELOW the page voice instead of matching it.
+ * A section heading is `lg` (18px) at every viewport, weight 700, the
+ * heading family, `1.4` leading and NO negative tracking. Size is no
+ * longer how an `h2` is told apart from the page: the identification
+ * comes from weight, spacing and the cluster around it, and a section
+ * stays clearly BELOW the page `h1` (24px) instead of matching the
+ * Home hero scale (`sizeTitle`, `{ base: 'xl', lg: '2xl' }`) the
+ * pre-#1618 face rode. A major section that genuinely needs `xl`
+ * (24px) is an explicit per-page exception, not this shared face.
  *
  * `text-wrap: balance` is kept: multi-line titles (JP title + ` / EN`)
  * still settle at phrase boundaries instead of stranding a
  * two-character tail. `word-break` itself is inherited from the
  * site-wide base rule in `src/styles.css`.
  */
-const sectionTitleClassName = css(sizeTitle, {
+const sectionTitleClassName = css({
+	fontSize: 'lg',
 	fontFamily: 'heading',
 	fontWeight: '700',
 	lineHeight: '1.4',
@@ -151,11 +152,12 @@ export interface SectionHeadingProps {
  *
  * Issue #1563 — the heading cluster's typographic hierarchy, spacing
  * and auxiliary-label expression follow the Home standard
- * (`src/routes/index.tsx`): the title rides the shared `sizeTitle`
- * scale at the hero `h1`'s weight / leading, the eyebrow is the Home
- * muted note (`noteSansSm`), the description is the Home sub-line
- * (`bodySansMd`, one `2` step below the title), and the cluster's
- * gaps are Home's `2` / section-rhythm `6`–`8` steps. The public API
+ * (`src/routes/index.tsx`); Issue #1618 sizes the title itself to the
+ * Home-basis section face (`lg` / 18px, 700, no tracking — below the
+ * page `h1`'s 24px), the eyebrow is the Home muted note
+ * (`noteSansSm`), the description is the Home sub-line (`bodySansMd`,
+ * one `2` step below the title), and the cluster's gaps are Home's
+ * `2` / section-rhythm `6`–`8` steps. The public API
  * (props / variants) is unchanged — only the rendered faces moved.
  *
  * The `default` variant keeps one eyebrow / one title / one

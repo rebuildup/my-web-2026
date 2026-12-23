@@ -375,10 +375,17 @@ export function SelectedWorks({ works, headingLevel = 'h3' }: SelectedWorksProps
 							className={css({
 								margin: '0',
 								fontFamily: 'heading',
-								fontSize: { base: '2xl', lg: '3xl' },
+								// Issue #1618 — the feature is the page's one
+								// explicit hero work, so it may step above the
+								// `cardTitleClassName` (md / 600) standard:
+								// `lg` (18px) on SP, `xl` (24px) on PC. The
+								// pre-#1618 `{ base: '2xl', lg: '3xl' }` face
+								// (32/40) made a long SP title wrap 4–5 lines
+								// and out-shout the artwork; no display
+								// tracking at this scale.
+								fontSize: { base: 'lg', lg: 'xl' },
 								fontWeight: '700',
-								lineHeight: '1.2',
-								letterSpacing: '-0.015em',
+								lineHeight: '1.3',
 								color: 'text.default',
 								textWrap: 'balance',
 							})}

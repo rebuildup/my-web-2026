@@ -1,15 +1,17 @@
-import { css } from '../../../../styled-system/css';
+import { css, cx } from '../../../../styled-system/css';
 import { Badge } from '../../../editorial/primitives/controls/Badge.tsx';
 import { StateMark } from '../../../editorial/primitives/feedback/StateMark.tsx';
 import { TextLink } from '../../../editorial/primitives/feedback/TextLink.tsx';
 import { Cluster, Stack, listResetClassName } from '../../../editorial/primitives/layout/Flow.tsx';
-import { cardTitleLinkClassName } from '../../../editorial/primitives/type/card-title.ts';
+import {
+	cardTitleClassName,
+	cardTitleLinkClassName,
+} from '../../../editorial/primitives/type/card-title.ts';
 import {
 	eyebrowMonoXs,
 	focusRingMediaFocus,
 	noteSansMd,
 	rowWrapGap3,
-	sizeTitle,
 	tagMonoXsCaps,
 	vStackGap2,
 } from '../../../editorial/primitives/type/shared-styles.ts';
@@ -152,14 +154,13 @@ function DevelopRow({ project, index }: { project: PortfolioProject; index: numb
 							{project.pinned ? <Badge tone="accent">Pinned</Badge> : null}
 						</div>
 						<h3
-							className={css(sizeTitle, {
-								margin: '0',
-								fontFamily: 'heading',
-								fontWeight: '700',
-								color: 'text.default',
-								lineHeight: '1.25',
-								letterSpacing: '-0.01em',
-							})}
+							// Issue #1618 — this is the shared card-title
+							// responsibility, so the row rides the shared
+							// `cardTitleClassName` (Home work-name face,
+							// md / 600) instead of a `sizeTitle`
+							// re-declaration; `textWrap: balance` matches
+							// the works-wall titles.
+							className={cx(cardTitleClassName, css({ textWrap: 'balance' }))}
 						>
 							<a href={detailHref} className={cardTitleLinkClassName}>
 								{project.title}

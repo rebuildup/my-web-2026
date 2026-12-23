@@ -353,10 +353,11 @@ function buildInfisicalSetArgs(yamlPath, envName, workspaceId) {
 }
 
 /**
- * Build the d1 execute command for INSERTING a new api-key row.
- * Uses the production D1 binding `my-web-2026` via
- * `wrangler.production.jsonc`. The script never falls back to local
- * D1 — local D1 has no impact on production runtime.
+ * Build the D1 SQL for INSERTING a new api-key row.
+ * Uses the production D1 database `my-web-2026` (database ID from
+ * `scripts/_cloudflare/identity.mjs`, executed by the shared cf
+ * driver `scripts/d1/driver.mjs`). The script never falls back to
+ * local D1 — local D1 has no impact on production runtime.
  */
 function buildD1InsertCommand({
 	rowName,
@@ -639,7 +640,8 @@ function spawnInfisicalSet({ cliPath, yamlPath, envName, workspaceId, env, spawn
 }
 
 /**
- * Execute a D1 SQL command via `wrangler d1 execute`. Returns the
+ * Execute a D1 SQL command via the shared cf D1 driver
+ * (`scripts/d1/driver.mjs`). Returns the
  * parsed JSON results array (for SELECT) or `{ rows_written, ... }`
  * (for INSERT/UPDATE). Throws on non-zero exit code.
  *
@@ -1027,7 +1029,7 @@ async function materialiseSecretValue({ auth, apiUrl, cliPath, workspaceId, envN
 }
 
 async function runVerify({ apiUrl, auth, cliPath, workspaceId, envName, target }) {
-	const wranglerEnv = buildCfEnv(process.env);
+	const cfEnv = buildCfEnv(process.env);
 
 	// D1 state — list enabled rows (old + rotated). Used to surface the
 	// containment state of the old row (leaked plaintext rejected? yes if
@@ -1035,14 +1037,14 @@ async function runVerify({ apiUrl, auth, cliPath, workspaceId, envName, target }
 	const activeRotatedResult = execD1Sql({
 		target,
 		command: buildD1SelectActiveRotatedRowCommand(),
-		env: wranglerEnv,
+		env: cfEnv,
 	});
 	const activeRotatedRows = activeRotatedResult?.[0]?.results ?? [];
 
 	const oldHomeResult = execD1Sql({
 		target,
 		command: buildD1SelectOldHomeRowCommand(),
-		env: wranglerEnv,
+		env: cfEnv,
 	});
 	const oldHomeRows = oldHomeResult?.[0]?.results ?? [];
 
@@ -1059,7 +1061,7 @@ async function runVerify({ apiUrl, auth, cliPath, workspaceId, envName, target }
 	});
 
 	// Worker binding name (must use Wrangler env, no Infisical creds)
-	const bindings = await listWorkerBindingNames(wranglerEnv);
+	const bindings = await listWorkerBindingNames(cfEnv);
 	const hasBinding = bindings.includes(SECRET_NAME);
 
 	return {
@@ -1080,7 +1082,7 @@ async function runVerify({ apiUrl, auth, cliPath, workspaceId, envName, target }
 async function runWorkerRecovery({ rowId, apiUrl, auth, cliPath, workspaceId, envName, target }) {
 	console.log(`[worker-recovery] rowId=${rowId} target=${target}`);
 
-	const wranglerEnv = buildCfEnv(process.env);
+	const cfEnv = buildCfEnv(process.env);
 
 	const infisicalValue = await materialiseSecretValue({
 		auth,
@@ -1098,20 +1100,20 @@ async function runWorkerRecovery({ rowId, apiUrl, auth, cliPath, workspaceId, en
 
 	console.log(`[worker-recovery] writing ${SECRET_NAME} to Worker via the Merge Patch adapter...`);
 	const payload = buildWorkerBulkPayload(infisicalValue);
-	const wranglerResult = await writeWorkerSecretPatch({
+	const workerWriteResult = await writeWorkerSecretPatch({
 		payload,
-		env: wranglerEnv,
+		env: cfEnv,
 		execute: args.mode === 'execute',
 	});
-	if (wranglerResult.signal) {
-		throw new Error(`Worker secret write terminated by signal ${wranglerResult.signal}`);
+	if (workerWriteResult.signal) {
+		throw new Error(`Worker secret write terminated by signal ${workerWriteResult.signal}`);
 	}
-	if (wranglerResult.code !== 0) {
-		throw new Error(`Worker secret write failed: ${wranglerResult.stderr}`);
+	if (workerWriteResult.code !== 0) {
+		throw new Error(`Worker secret write failed: ${workerWriteResult.stderr}`);
 	}
 
 	console.log('[worker-recovery] verifying Worker binding names (no value read-back)...');
-	const bindings = await listWorkerBindingNames(wranglerEnv);
+	const bindings = await listWorkerBindingNames(cfEnv);
 	if (!bindings.includes(SECRET_NAME)) {
 		throw new Error(
 			`Worker binding-name verification failed: ${SECRET_NAME} not present in the Worker secret listing (got: [${bindings.join(', ')}])`,
@@ -1207,8 +1209,8 @@ async function main() {
 	if (args.mode === 'disable-row') {
 		console.log(`[disable-row] disabling D1 row id=${args.disableRowId}...`);
 		const cmd = buildD1DisableCommand(args.disableRowId);
-		const wranglerEnv = buildCfEnv(process.env);
-		execD1Sql({ target: args.target, command: cmd, env: wranglerEnv });
+		const cfEnv = buildCfEnv(process.env);
+		execD1Sql({ target: args.target, command: cmd, env: cfEnv });
 		console.log(`[disable-row] row id=${args.disableRowId} disabled (if it was enabled)`);
 		return;
 	}
@@ -1228,7 +1230,7 @@ async function main() {
 
 	// --execute path. `auth` was resolved above and failed closed there.
 
-	const wranglerEnv = buildCfEnv(process.env);
+	const cfEnv = buildCfEnv(process.env);
 
 	// Stage 1 — refuse if a rotated row is already enabled. Rotation is
 	// atomic from the operator's perspective; partial state must be
@@ -1240,7 +1242,7 @@ async function main() {
 	const inflightResult = execD1Sql({
 		target: args.target,
 		command: buildD1SelectActiveRotatedRowCommand(),
-		env: wranglerEnv,
+		env: cfEnv,
 	});
 	const inflightRows = inflightResult?.[0]?.results ?? [];
 	if (inflightRows.length > 0) {
@@ -1259,7 +1261,7 @@ async function main() {
 	const oldRowResult = execD1Sql({
 		target: args.target,
 		command: buildD1SelectOldHomeRowCommand(),
-		env: wranglerEnv,
+		env: cfEnv,
 	});
 	const oldRows = oldRowResult?.[0]?.results ?? [];
 	if (oldRows.length === 0) {
@@ -1283,7 +1285,7 @@ async function main() {
 	const adminRow = execD1Sql({
 		target: args.target,
 		command: "SELECT id FROM user WHERE role = 'admin' ORDER BY id ASC LIMIT 1",
-		env: wranglerEnv,
+		env: cfEnv,
 	});
 	const adminId = adminRow?.[0]?.results?.[0]?.id;
 	if (typeof adminId !== 'string' || adminId.length === 0) {
@@ -1309,11 +1311,11 @@ async function main() {
 		createdAt: now,
 	});
 	console.log(`[execute] INSERT new D1 row name=${rowName} (Phase 1 of D1 mutation)...`);
-	execD1Sql({ target: args.target, command: insertCmd, env: wranglerEnv });
+	execD1Sql({ target: args.target, command: insertCmd, env: cfEnv });
 	const verifyRow = execD1Sql({
 		target: args.target,
 		command: buildD1SelectRotatedByHashCommand(hash),
-		env: wranglerEnv,
+		env: cfEnv,
 	});
 	const insertedRows = verifyRow?.[0]?.results ?? [];
 	if (insertedRows.length === 0) {
@@ -1429,12 +1431,12 @@ async function main() {
 	execD1Sql({
 		target: args.target,
 		command: buildD1DisableCommand(oldRowId),
-		env: wranglerEnv,
+		env: cfEnv,
 	});
 	const oldDisabledResult = execD1Sql({
 		target: args.target,
 		command: buildD1SelectOldHomeRowCommand(),
-		env: wranglerEnv,
+		env: cfEnv,
 	});
 	if ((oldDisabledResult?.[0]?.results ?? []).length > 0) {
 		throw new Error(
@@ -1448,10 +1450,10 @@ async function main() {
 	// Stage 9 — write Worker via bulk (env without INFISICAL_TOKEN).
 	console.log(`[execute] writing ${SECRET_NAME} to Worker via the Merge Patch adapter...`);
 	const payload = buildWorkerBulkPayload(plaintext);
-	const wranglerResult = await writeWorkerSecretPatch({ payload, env: wranglerEnv });
-	if (wranglerResult.signal) {
+	const workerWriteResult = await writeWorkerSecretPatch({ payload, env: cfEnv });
+	if (workerWriteResult.signal) {
 		console.error(
-			`[execute] PARTIAL FAILURE: Infisical ${args.envName} holds the new ${SECRET_NAME}, but Worker write was terminated by signal ${wranglerResult.signal}.`,
+			`[execute] PARTIAL FAILURE: Infisical ${args.envName} holds the new ${SECRET_NAME}, but Worker write was terminated by signal ${workerWriteResult.signal}.`,
 		);
 		console.error(
 			`[execute] D1: new row id=${rotatedRowId} enabled; old row id=${oldRowId} disabled (containment)`,
@@ -1461,9 +1463,9 @@ async function main() {
 		);
 		process.exit(3);
 	}
-	if (wranglerResult.code !== 0) {
+	if (workerWriteResult.code !== 0) {
 		console.error(
-			`[execute] PARTIAL FAILURE: Infisical ${args.envName} holds the new ${SECRET_NAME}, but Worker write failed with exit=${wranglerResult.code}.`,
+			`[execute] PARTIAL FAILURE: Infisical ${args.envName} holds the new ${SECRET_NAME}, but Worker write failed with exit=${workerWriteResult.code}.`,
 		);
 		console.error(
 			`[execute] D1: new row id=${rotatedRowId} enabled; old row id=${oldRowId} disabled (containment)`,
@@ -1476,7 +1478,7 @@ async function main() {
 
 	// Stage 10 — Worker binding-name verification (env without Infisical creds).
 	console.log('[execute] verifying Worker binding names (no value read-back)...');
-	const bindings = await listWorkerBindingNames(wranglerEnv);
+	const bindings = await listWorkerBindingNames(cfEnv);
 	if (!bindings.includes(SECRET_NAME)) {
 		throw new Error(
 			`Worker binding-name verification failed: ${SECRET_NAME} not present in the Worker secret listing (got: [${bindings.join(', ')}])`,

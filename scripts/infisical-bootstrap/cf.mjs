@@ -68,8 +68,8 @@
  *      name — NOT an array of `{name, value, is_secret}`. Cloudflare
  *      API contract.
  *   4. **Trigger discovery via Worker tag → triggers list.** The
- *      production trigger UUID is NOT in `wrangler.production.jsonc`.
- *      The script discovers it via
+ *      production trigger UUID is NOT declared in
+ *      `cloudflare.config.ts`. The script discovers it via
  *      `GET /accounts/{accountId}/builds/workers/{tag}/triggers`.
  *
  * Usage:
@@ -288,8 +288,8 @@ export function parseJsonc(source) {
 	// Remove block comments (non-greedy, multi-line).
 	const noBlockComments = source.replace(/\/\*[\s\S]*?\*\//g, '');
 	// Remove line comments (// to end of line), but NOT inside string
-	// literals. The simple regex below is sufficient for wrangler
-	// config files (no // inside string values).
+	// literals. The simple regex below is sufficient for JSONC config
+	// sources (no // inside string values).
 	const noLineComments = noBlockComments.replace(/(^|[^:])\/\/.*$/gm, '$1');
 	return JSON.parse(noLineComments);
 }

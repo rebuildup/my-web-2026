@@ -244,7 +244,7 @@ test.describe('production smoke (Issue #43 / ADR-0014)', () => {
 		// - "reactions disabled" placeholder visible → the home API key
 		//   is not configured in production (the smoke should fail
 		//   loudly — operator forgot `pnpm run bootstrap:home-api-key`
-		//   or `wrangler secret put MY_WEB_2026_CONSUMER_API_KEY`).
+		//   or the out-of-band secret write path).
 		// - mutation response has no `mw_actor_id` cookie → server-fn
 		//   handler regressed to cookie-less mode (P1 #2 finding
 		//   repeated).

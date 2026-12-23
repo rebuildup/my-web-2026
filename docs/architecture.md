@@ -379,7 +379,7 @@ blast radius / ownership / navigation が改善しないなら無理に director
 
 ## Persistence and deployment
 
-Bindings は `wrangler.jsonc` が canonical source である。binding を変更したら
+Bindings は `cloudflare.config.ts` が canonical source である (Issue #247 で旧 `wrangler*.jsonc` pair を統合)。binding を変更したら
 `pnpm run cf-typegen` を実行し、`worker-configuration.d.ts` を同じ PR に含める。
 
 | Binding | Name | Purpose |
@@ -447,7 +447,7 @@ real Cloudflare resource smoke は release cut で確認する。
   差し替える前に size を確認する。
 - 1  版ごとに git blob が同 size 増える。共有物が 3 件（約 47 MiB）に達したら
   git-lfs または R2（`MEDIA`）への移管を再評価する。
-- `vite build` と `wrangler deploy` のたびに同 size が再 upload される。
+- deploy のたびに同 size が再 upload される。
 
 ### 意図的に作らないもの
 
@@ -462,8 +462,8 @@ manifest 駆動の生成 precedent がある。ただし shared namespace につ
 
 `src/` 以外の top-level directory も、耐久的な契約を持つものは存在する。
 以下は **resource 契約**として観測されたものの表で、全体像ではない。
-（`wrangler.jsonc` / `wrangler.production.jsonc` のような Cloudflare 構成契約も
-`src/` 外にある。AGENTS.md §4「Wrangler 構成に宣言されたものしか存在しない」の
+（`cloudflare.config.ts` のような Cloudflare 構成契約も
+`src/` 外にある。AGENTS.md §4「Worker 構成に宣言されたものしか存在しない」の
 相手であり、この表の対象外。）
 
 | Path | 所有する契約 | gate |

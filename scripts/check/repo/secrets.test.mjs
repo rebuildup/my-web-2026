@@ -9,9 +9,9 @@ import { dirname, join, resolve } from 'node:path';
  * The interesting invariants are:
  *   1. Arg parsing: --dry-run default, --execute explicit, conflicting
  *      mode flags rejected, --environment restricted to {prod, dev}.
- *   2. Wrangler config shape: missing file / malformed JSON / non-array
- *      `secrets.required` all handled.
- *   3. Phase detection from wrangler config:
+ *   2. Secret-contract shape: missing module export / malformed /
+ *      non-array `REQUIRED_RUNTIME_SECRETS` all handled.
+ *   3. Phase detection from the shared secret contract:
  *      - `BETTER_AUTH_SECRET` in required → phase-1-2
  *      - `BETTER_AUTH_SECRETS` in required → phase-3+
  *      - neither → unknown
@@ -74,9 +74,9 @@ function loadResolveWorkerContract() {
 /**
  * Run the check-cf-secrets script in an isolated `<repo>/scripts/...`
  * layout. The script reads from REPO_ROOT (parent of scripts/) so we
- * mirror that layout. Tests can supply a custom wrangler config via
- * `existingFiles.configPath` and a custom `.infisical.json` via
- * `infisicalJsonContent` (default: a valid workspaceId entry).
+ * mirror that layout. Tests can override the shared contract modules
+ * via the copied dependency files and supply a custom `.infisical.json`
+ * via `infisicalJsonContent` (default: a valid workspaceId entry).
  */
 function runInIsolatedRepo(
 	args,

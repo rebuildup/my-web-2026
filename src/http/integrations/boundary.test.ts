@@ -9,7 +9,8 @@ import { externalBoundary } from '../hono.ts';
  * The adapter in `src/http/integrations/scope-review.ts` answers "may
  * this granted token be used, and if not, why". It does not, by itself,
  * make a public entry point safe: no token store exists, no OAuth client
- * id / secret is registered in Infisical or `wrangler*.jsonc#secrets.required`,
+ * id / secret is registered in Infisical or the runtime secret
+ * contract (`scripts/_cloudflare/contract.mjs`),
  * and `quality/integrations-scope.json#allowlist.entries` is empty because
  * the **owner** has not approved any candidate for automatic
  * publication.

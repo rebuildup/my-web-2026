@@ -4,9 +4,9 @@
  * These tests exercise the SQL builders, manifest validation, asset
  * hash verification, and the 4 operations' pre/post-conditions.
  *
- * They do NOT spawn wrangler — they use the script's exported pure
- * helpers. The wrangler spawn wrapper is implicitly tested via the
- * dry-run path (default = dry-run, no spawn).
+ * They do NOT spawn any Cloudflare CLI — they use the script's
+ * exported pure helpers. The R2-driver call is implicitly tested via
+ * the dry-run path (default = dry-run, no spawn).
  *
  * Test framework: `node:test` + `node:assert/strict` (matches the
  * convention used by `scripts/migrate-portfolio/from-2025.test.mjs`).

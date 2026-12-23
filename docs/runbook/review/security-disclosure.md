@@ -38,7 +38,7 @@ literal を repository に書けば `pnpm run secret:scan` が fail するのが
 
 禁止される操作（`prohibited_operations`）:
 
-1. **値列挙** — `infisical secrets …` / `wrangler secret list` /
+1. **値列挙** — `infisical secrets …` / secret 値を表示する listing /
    `printenv` / `cat .dev.vars`。比較は status-only の専用
    script が行う。
 2. **本番再現** — 最初にProduction を叩くこと。再現は fixture か local の

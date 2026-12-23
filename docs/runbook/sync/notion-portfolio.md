@@ -124,8 +124,7 @@ code=media_content_type_refused detail=declared` を出してその block を記
 | 値 | **この文書にも repo にも Issue にも書かない**。operator が Infisical に直接入れる |
 | Infisical 環境 | **`dev`**（理由は下記） |
 | Infisical path | `/`（`scripts/infisical/seed.mjs` の既定と同じ） |
-| `wrangler.jsonc#secrets.required` | **入れない** |
-| `wrangler.production.jsonc#secrets.required` | **入れない** |
+| `cloudflare.config.ts` secret bindings / `REQUIRED_RUNTIME_SECRETS` (`scripts/_cloudflare/contract.mjs`) | **入れない** |
 | `scripts/run/deploy-inner.mjs#REQUIRED_RUNTIME_SECRETS` | **入れない** |
 | `NOTION_PORTFOLIO_DB_ID` | secret ではない。`--database-id` で渡すか、env に置く（**`--database-id` が env より優先**） |
 
@@ -137,7 +136,7 @@ credential** である。根拠:
 | `pnpm build` は Notion の取り込みを呼ばない（実測: `vite build` → `build-tools` → `check-client-bundle`） | build のたびに token を要さない |
 | Worker は Notion を読まない（snapshot を bundle しているだけ） | runtime secret ではない |
 | ADR-0018 §2.2 で定期実行を却下しており、CI / Workers Builds に取り込み step は無い | CI も token を要さない |
-| `wrangler*.jsonc#secrets.required` に名前を足さない | `prod` に置くと「宣言されていない prod secret」になり、`cf:config:drift:check` の観点で乖離する |
+| `REQUIRED_RUNTIME_SECRETS` / `cloudflare.config.ts` secret bindings に名前を足さない | `prod` に置くと「宣言されていない prod secret」になり、`cf:config:drift:check` の観点で乖離する |
 
 つまり `prod` に置くのは **本番 runtime が読む secret だけ**にする。
 
@@ -344,7 +343,7 @@ done < /tmp/keys.txt
 ## 8. やってはいけないこと
 
 - token の値を echo / printenv / log / Issue / PR / commit のどこにも出さない。
-- `wrangler*.jsonc#secrets.required` に `NOTION_TOKEN` を足さない。
+- `REQUIRED_RUNTIME_SECRETS` / `cloudflare.config.ts` secret bindings に `NOTION_TOKEN` を足さない。
 - `.github/workflows/` に portfolio の取り込みを実行する workflow を作らない。
 - `quality/integrations-scope.json#allowlist.entries` を agent が書かない
   （owner の記録である）。

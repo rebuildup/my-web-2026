@@ -39,9 +39,9 @@ export const corsMiddleware = createMiddleware<{ Bindings: Env }>(async (c, next
 		.filter((value) => value.length > 0);
 
 	// `BETTER_AUTH_URL` is intentionally not in the typegen'd `Env`: it
-	// is a production-only text var declared in the companion
-	// `wrangler.production.jsonc` (ADR-0014), and declaring it inside
-	// `wrangler.jsonc` would narrow every other binding. Same cast, same
+	// is a production-only text var declared in the production mode of
+	// `cloudflare.config.ts` (ADR-0014), and declaring it in the shared
+	// mode would narrow every other binding. Same cast, same
 	// reason, as `src/cloudflare/identity/better-auth.ts`. One value feeds
 	// both Better Auth's `trustedOrigins` and this allow-list.
 	const configuredOrigin = (c.env as { BETTER_AUTH_URL?: string }).BETTER_AUTH_URL;

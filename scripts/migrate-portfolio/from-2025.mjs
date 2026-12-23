@@ -84,8 +84,9 @@
  * Output:
  *   `--dry-run`         — prints SQL to stdout, never touches D1.
  *   `--apply --target=` — writes a temp `.sql` file and feeds it to
- *                         `wrangler d1 execute ... --file <tmp.sql>`. The
- *                         wrangler invocation is the same path
+ *                         the shared cf D1 driver
+ *                         (`scripts/d1/driver.mjs`, `executeSqlFile`).
+ *                         The invocation is the same path
  *                         `scripts/seed/portfolio.mjs` uses, so the
  *                         local / remote D1 surface is identical to
  *                         the seed.

@@ -5,16 +5,17 @@
  *
  * Why this helper exists
  * ----------------------
- * `wrangler.jsonc#secrets.required` declares the secret names that
- * wrangler's `getVarsForDev` lets through from `.dev.vars` into the
- * Worker bindings. Any `.dev.vars` entry that is NOT in `vars` AND
- * NOT in `secrets.required` is silently dropped (see wrangler
- * `getVarsForDev` in `node_modules/wrangler/wrangler-dist/cli.js`:
- *   `if (key in result || requiredSecrets.includes(key))`).
+ * `cloudflare.config.ts` (formerly `wrangler.jsonc#secrets.required`)
+ * declares the secret names that the Cloudflare dev toolchain lets
+ * through from `.dev.vars` into the Worker bindings. Any `.dev.vars`
+ * entry that is NOT in `vars` AND NOT in a required-secrets set is
+ * silently dropped (the historical wrangler `getVarsForDev` rule:
+ *   `if (key in result || requiredSecrets.includes(key))` — the
+ * `@cloudflare/vite-plugin` follows the same semantics).
  *
  * `LOCAL_API_MODE` is intentionally NOT declared in
- * `wrangler.jsonc#vars` (production must never see it — see the gate
- * at `src/http/hono.ts`) and NOT in `secrets.required` (it is not a
+ * `cloudflare.config.ts#vars` (production must never see it — see the
+ * gate at `src/http/hono.ts`) and NOT in a required-secrets set (it is not a
  * secret and adding it would widen the deploy contract). So
  * `LOCAL_API_MODE=mock` in `.dev.vars` never reaches `c.env` at
  * runtime, the gate falls through to the real routers, and the
@@ -23,7 +24,7 @@
  * The fix: read `.dev.vars` once at vite-config-load time and inject
  * `LOCAL_API_MODE` (only) into `workerConfig.vars` via the
  * `@cloudflare/vite-plugin`'s `config()` callback. Injecting into
- * `vars` makes the key satisfy `key in result` in wrangler's filter,
+ * `vars` makes the key satisfy `key in result` in the config filter,
  * so the existing `.dev.vars` flow carries it through to workerd as
  * a plain-text var. Production is unaffected because
  * `workerConfig.vars` is only mutated when `.dev.vars` has the entry.

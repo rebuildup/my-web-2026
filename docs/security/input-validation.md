@@ -116,7 +116,7 @@ Zod が表現できる型・長さ違反は `400 invalid_body` のまま。
 ## 5. 変更していない境界
 
 - `requireApiKey` / `verifyApiKey`（auth）と rate limit binding は変更なし。
-- Cloudflare binding（D1 / R2 / ASSETS / rate limit）と `wrangler*.jsonc` は変更なし。
+- Cloudflare binding（D1 / R2 / ASSETS / rate limit）と `cloudflare.config.ts` は変更なし。
 - Tool Registry（`src/tools/**`、`external/<slug>/**`）との依存は増やさない。
 - migration は追加していない（DDL は変化していない）。
 

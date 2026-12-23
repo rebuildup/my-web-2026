@@ -17,7 +17,7 @@ for the decision this implements.
 | Question | Before this change | Now |
 | --- | --- | --- |
 | Does a wrong password on an existing account differ from an attempt on a non-existent one? | No — both `401` / `INVALID_EMAIL_OR_PASSWORD`, no `set-cookie` and no `www-authenticate`. Correct, but unpinned. | Same, and pinned by an equality assertion over status + body + the whole header set. |
-| Does a burst of failed logins from one client get throttled? | **No.** 12 consecutive failures from one client IP all returned `401`. Better Auth 1.7.5 defaults `rateLimit.enabled` to `NODE_ENV === 'production'`, and this Worker declares no `NODE_ENV` (`wrangler.jsonc#vars` holds only the two `MY_WEB_2026_*` vars). | Yes: `401, 401, 401, 429`, then `429` with `X-Retry-After`. Pinned explicitly, so the control no longer depends on an ambient build/runtime variable. |
+| Does a burst of failed logins from one client get throttled? | **No.** 12 consecutive failures from one client IP all returned `401`. Better Auth 1.7.5 defaults `rateLimit.enabled` to `NODE_ENV === 'production'`, and this Worker declares no `NODE_ENV` (`cloudflare.config.ts` vars hold only the two `MY_WEB_2026_*` vars). | Yes: `401, 401, 401, 429`, then `429` with `X-Retry-After`. Pinned explicitly, so the control no longer depends on an ambient build/runtime variable. |
 | What identifies the client for throttling? | Better Auth's default header `x-forwarded-for`. On Cloudflare that header is a **chain**; a two-hop request resolves to *no* IP, which collapses every caller into one shared bucket — one caller could lock out every other caller, including the operator. | `CF-Connecting-IP`, which Cloudflare sets and overwrites on every request, and which `src/http/middleware/rate-limit.ts` already trusts for the Workers Rate Limiting binding. |
 
 ## The pinned configuration
@@ -183,4 +183,4 @@ pnpm run verification:login-rate-limit
 | --- | --- |
 | Budget / window / enablement | `src/cloudflare/identity/better-auth.ts` **and** `src/cloudflare/identity/better-auth.test.ts` **and** `test/contract/auth/login-hardening.test.ts` (it asserts the exact status sequence and the `X-Retry-After` bound) |
 | Client IP source | same three files, plus `src/http/middleware/rate-limit.ts` if the boundary middleware should key on the same header |
-| Durable storage | new migration + `wrangler.jsonc` / `cloudflare.config.ts` / `vitest.config.ts` bindings + an ADR |
+| Durable storage | new migration + `cloudflare.config.ts` / `vitest.config.ts` bindings + an ADR |

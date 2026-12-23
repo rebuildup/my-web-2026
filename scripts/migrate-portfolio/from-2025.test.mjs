@@ -7,8 +7,8 @@ import { fileURLToPath } from 'node:url';
 /**
  * `scripts/migrate-portfolio/from-2025.mjs` pure helper tests.
  *
- * The script's `--apply` path shells out to `wrangler d1 execute`
- * (a real CLI sub-process) which we cannot exercise from a unit
+ * The script's `--apply` path shells out to the shared cf D1 driver
+ * (a real `cf` CLI sub-process) which we cannot exercise from a unit
  * test, and its `--dry-run` path reads both the classification
  * artifact AND the legacy SQLite files (also an external side
  * effect). We instead extract the pure helper functions and assert

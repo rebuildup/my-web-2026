@@ -67,7 +67,7 @@ is safe to log and cannot be used as a reflector. The
 1. **`BETTER_AUTH_URL` is the origin allow-list.** The auth router
    reads it from `c.env` per request and passes it as
    `trustedOrigins`. Production pins it in
-   `wrangler.production.jsonc` to `https://rebuildup.dev` (ADR-0014).
+   `cloudflare.config.ts` (production mode) to `https://rebuildup.dev` (ADR-0014).
    If it is **missing**, the guard refuses *every* absolute URL —
    including same-origin ones. That is deliberate: a missing binding
    narrows the allow-list, it never widens it. A same-origin absolute
@@ -75,7 +75,7 @@ is safe to log and cannot be used as a reflector. The
    internal relative paths keep working, which is what the project's
    own login form sends.
 2. **Changing the canonical origin means changing two files.**
-   `wrangler.production.jsonc` (`BETTER_AUTH_URL`) and
+   `cloudflare.config.ts` (production mode, `BETTER_AUTH_URL`) and
    `BETTER_AUTH_URL` in the Infisical dev environment (see
    [`../runbook/secrets/infisical.md`](../runbook/secrets/infisical.md)).
    Nothing else needs touching; the guard reads the binding at

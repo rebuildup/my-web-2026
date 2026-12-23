@@ -249,9 +249,9 @@ ticket:
    `sha256-material:<hex>`) and decide the `body-only` replay horizon:
    `UNBOUNDED_REPLAY_RETENTION_MS` is correct only for a fixture run,
    a real deployment needs a stated horizon plus row retention for it.
-2. **HMAC key registration** — add the secret name to
-   `wrangler.jsonc#secrets.required` **and** its
-   `wrangler.production.jsonc` mirror, seed it in Infisical
+2. **HMAC key registration** — add the secret binding to
+   `cloudflare.config.ts` and the name to `REQUIRED_RUNTIME_SECRETS`
+   (`scripts/_cloudflare/contract.mjs`), seed it in Infisical
    (`docs/runbook/secrets/infisical.md`), type it in
    `src/cloudflare/identity/env.d.ts`, run `pnpm run cf-typegen`, and add
    the release-sequence step in

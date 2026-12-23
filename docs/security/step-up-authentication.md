@@ -108,7 +108,7 @@ confirmed_at)` に置く。
 
 - cookie だと改ざん不能にする**署名鍵**が要る。このリポジトリには
   Better Auth の secret 以外に署名鍵が存在せず、新規 secret の
-  追加は運用者（Infisical / `wrangler.jsonc#secrets.required`）の
+  追加は運用者（Infisical / runtime secret contract）の
   決定事項で、本 Issue の権限外（AGENTS.md §4）。
 - session id は**サーバ側が cookie から解決した値**であり、
   クライアントが持ち回る値ではない。セッション cookie だけを

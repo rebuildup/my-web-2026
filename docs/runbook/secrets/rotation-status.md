@@ -159,7 +159,7 @@ pnpm run secrets:status:report                      # ダッシュボードの�
 
 ## 9. 禁止事項（AGENTS.md §4 の再掲）
 
-- `infisical secrets …` / `wrangler secret list --format pretty` による値の listing。
+- `infisical secrets …` / secret 値を表示する listing surface による値の列挙。
 - 観測ファイルや Issue / PR に値を貼り付けること。
 - `--now` による時計の固定を **gate の判定に使わない**こと。`--now` は fixture 実行
   （`--case` と同時）にだけ受け付けられ、gate 単体では exit 2 で拒否されるので、

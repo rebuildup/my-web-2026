@@ -16,7 +16,7 @@
  *
  * The token was never a secrecy control. The #139 incident control is
  * the **value-handling** contract: values travel through 0600 temp
- * files, `wrangler secret bulk` stdin, and stripped child environments
+ * files, the Worker-secret adapter request body, and stripped child environments
  * — never argv, stdout, GitHub, or chat. That contract is unchanged
  * here. What the token requirement provided was an *explicit,
  * assertable* write identity; this module preserves that property by

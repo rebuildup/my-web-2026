@@ -11,7 +11,8 @@ import { signWebhookPayload } from './signature.ts';
  * sender (GitHub, or a CMS later) has a reviewed answer for signature,
  * freshness, and replay. It does not, by itself, make a public entry
  * point safe: the replay store is per-isolate, and no HMAC key is
- * registered in Infisical / `wrangler*.jsonc#secrets.required` yet.
+ * registered in Infisical / the runtime secret contract
+ * (`scripts/_cloudflare/contract.mjs`) yet.
  *
  * So this file pins the *absence*: even a perfectly signed, fresh,
  * never-seen delivery gets `404`. A future ticket that promotes the

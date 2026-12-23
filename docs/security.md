@@ -196,8 +196,8 @@ The `Secure` attribute and the `__Secure-` prefix are origin-dependent
 by design: Better Auth derives both from the resolved base URL, so the
 contract evaluates against an explicit profile.
 
-- **https** — production. `wrangler.production.jsonc` pins
-  `BETTER_AUTH_URL = https://rebuildup.dev` (ADR-0014) and
+- **https** — production. The production mode of `cloudflare.config.ts`
+  pins `BETTER_AUTH_URL = https://rebuildup.dev` (ADR-0014) and
   `scripts/check-cloudflare/contract.mjs --build` proves the built
   Worker carries it. `Secure` and `__Secure-` are required.
 - **http** — local dev and the test pool, where no origin is pinned.
@@ -524,7 +524,7 @@ Decisions behind the table:
   `/api/v1/authentication` do not inherit a denial.
 - **"Everything else" is a statement about Worker responses, not about
   every file this site serves.** Static Assets answer before the Worker
-  runs (`wrangler.jsonc` declares no `assets.run_worker_first` and no
+  runs (`cloudflare.config.ts` declares no `run_worker_first` and no
   `not_found_handling`), so the Worker's `'self'` default never reaches
   them. `/share/<slug>/` is the committed public HTML namespace
   (`docs/architecture.md`), and it carries its own `'self'` rule. The
@@ -637,7 +637,7 @@ This change adds no service, no binding, and no secret. Specifically:
   stamped on the response in the Worker entry, not by an auth
   middleware. No token, cookie, or session semantic changed.
 - **Cloudflare bindings untouched.** `ASSETS`, `DB`, `MEDIA` are
-  unchanged; `wrangler.jsonc` is unchanged, so `cf-typegen` output is
+  unchanged; `cloudflare.config.ts` is unchanged, so `cf-typegen` output is
   unchanged.
 - **Tool Registry untouched.** `src/tools/manifest.json` and
   `src/tools/registry.ts` are unchanged — the outbound Tool policy is
@@ -1192,13 +1192,13 @@ It does **not** prove that real Cloudflare D1 / R2 resources
 exist or are reachable. Real-resource smoke requires:
 
 1. Real D1 `database_id` and real R2 `bucket_name` declared in
-   `wrangler.jsonc`.
+   `cloudflare.config.ts`.
 2. Production deploy via Cloudflare Workers Builds (canonical
    path — uses the `build_token_uuid` binding registered in
    Cloudflare project settings, NOT `CLOUDFLARE_API_TOKEN`). For
    local-diagnostic deploys the operator may instead use
-   `pnpm deploy` with `wrangler login` (OAuth) or an explicit
-   `CLOUDFLARE_API_TOKEN` env var; see
+   `pnpm run deploy:cf:prebuilt:dry-run` / the with-secrets driver
+   with an explicit `CLOUDFLARE_API_TOKEN` env var; see
    [`docs/security/cloudflare-api-token-inventory.md`](security/cloudflare-api-token-inventory.md)
    for the consumer / non-consumer map.
 3. A `curl` smoke against the deployed Worker URL: `/`,
@@ -1397,9 +1397,8 @@ A redacted transcript of the observed responses is kept at
 
 | Package                     | Pinned version | Notes                                 |
 | --------------------------- | -------------- | ------------------------------------- |
-| `wrangler`                  | `^4.131.0`     | Cloudflare Workers toolchain          |
-| `@cloudflare/vite-plugin`   | `^1.0.0`       | Vite <-> Workers bundling             |
-| `@cloudflare/vitest-plugin` | `^1.0.0`       | Worker test pool (local Miniflare)    |
+| `@cloudflare/vite-plugin`   | `^1.0.0`       | Vite <-> Workers bundling (wrangler-free since Issue #247) |
+| `@cloudflare/vitest-plugin` | `~1.13.2`      | Worker test pool (local Miniflare)    |
 | `@tanstack/react-start`     | `^1.168.52`    | Framework                             |
 | `@tanstack/react-router`    | `^1.168.52`    | Router                                |
 | `hono`                      | `^4.13.7`      | External HTTP boundary                |

@@ -42,7 +42,8 @@ order and the credential layout only:
    `bootstrap:*-ingest-key` commands. Deploys and Worker secret
    bindings go through `cf deploy --prebuilt --secrets-file`, driven
    by `scripts/deploy/with-secrets.mjs` under Infisical `prod` —
-   there is NO `wrangler secret put` / `cf workers secrets` path
+   there is NO out-of-band Worker secret write path (`put`-style
+   commands or a direct API call)
    (Issue #969): a binding written outside the Infisical → deploy
    pipeline would diverge between local development and production.
 4. **Infisical CLI** authenticated for `dev` (feed secrets) and `prod`
@@ -91,7 +92,8 @@ Fastest feed; independent of the other two.
 
 ```sh
 # Infisical is the ONLY secret path (Issue #969). The name is already
-# in secrets.required on both wrangler configs + scripts/_cloudflare/contract.mjs,
+# in the runtime secret contract (scripts/_cloudflare/contract.mjs,
+# mirrored by cloudflare.config.ts),
 # so the next `cf deploy --prebuilt --secrets-file` binds it — and a
 # deploy attempted BEFORE the seed fails closed at run-deploy-inner.
 infisical secrets set --env=prod GITHUB_README_STATS_PAT_1   # paste the PAT

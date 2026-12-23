@@ -22,7 +22,8 @@
  *        legacy clone)
  *        → Uploads to R2 under `portfolio/<slug>/` and
  *          emits a `portfolio_media` INSERT. The actual R2 PUT
- *          uses `wrangler r2 object put` so the local / remote
+ *          goes through the repository R2 driver (`cf r2 objects put`,
+ *          `scripts/lib/runtime/r2.mjs`) so the local / remote
  *          surface is identical to the other scripts.
  *
  *     3. external_other (any other URL)
@@ -77,8 +78,8 @@ if (!dryRun && !apply) {
 if (apply && target !== 'local') {
 	// R2 remote uploads from a CI environment require Cloudflare
 	// account credentials that the agent does not have. Force the
-	// operator to run this locally with the production wrangler
-	// config when remote is needed.
+	// operator to run the publication driver locally with production
+	// credentials when remote is needed.
 	console.error(
 		'[media] --target=remote is not supported by this script; it is a LOCAL-ONLY seeding path. For a production R2 upload use the publication driver, which requires an explicit execute plus CLOUDFLARE_R2_API_TOKEN.',
 	);
@@ -325,7 +326,7 @@ function main() {
 		return;
 	}
 
-	// Apply: write SQL to a tmp file and execute via wrangler d1.
+	// Apply: write SQL to a tmp file and execute via the shared cf D1 driver.
 	const tmp = mkdtempSync(join(tmpdir(), 'media-portfolio-'));
 	const sqlPath = join(tmp, 'media.sql');
 	writeFileSync(sqlPath, sqlStatements.join('\n'), { mode: 0o600 });

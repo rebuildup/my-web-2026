@@ -332,7 +332,7 @@ advisory で、実行時の authority は `embed-policy.ts` と
 | `grep -rn '"sandbox"' src/tools/manifest.json` | 0 件 |
 | 描画 HTML の `/tools/readmark` | `<iframe ...>` に `sandbox` が無い |
 | `pnpm run validate:fast`（`.tmp/supervisor/bin/vfast` 経由） | 全 step green、step 数と exit code を報告 |
-| `pnpm run validate:integration` | green（build / bundle budget / wrangler dry-run / storybook） |
+| `pnpm run validate:integration` | green（build / bundle budget / deploy dry-run / storybook） |
 | `pnpm run tools:check` | green |
 | `pnpm run security:headers:check` | green |
 | 画面証跡 | `/tools/readmark` の 1440×900 と 390×844 を **WebP** で `docs/verification/tools/tool-first-party-delivery-{1440,390}.webp` に置く（PNG 禁止、quality 82） |

@@ -53,7 +53,7 @@ ADR-0018 §2 の方式（offline sync → committed snapshot）では:
 | --- | --- |
 | `/integrations/*` の mount | **なし**。`src/http/integrations/boundary.test.ts` の 404 を維持する |
 | `published_surface` | **`none` のまま**。公開面に接続 surface は現れない |
-| `wrangler*.jsonc#secrets.required` | **触らない**。token は Worker に到達しない（ADR-0018 §2.7） |
+| runtime secret contract（`cloudflare.config.ts` / `REQUIRED_RUNTIME_SECRETS`。旧 `wrangler*.jsonc#secrets.required`、Issue #247 で削除） | **触らない**。token は Worker に到達しない（ADR-0018 §2.7） |
 | `src/http/integrations/scope-review.ts` | **変更不要**。runtime で grant を評価しない |
 | allowlist entry | **必要**（§1: token 発行が trigger） |
 | roster の status | owner 判断。`uncommitted` のままでも gate は green |
@@ -143,7 +143,7 @@ ADR と scope を整える」）。**この PR は 1〜6 のどれも実行し�
 | 命名規則 | `{PRODUCT_OR_LIB}_{ROLE}`（`docs/runbook/secrets/infisical.md` §3.2、64 文字以内、env suffix を付けない） |
 | 所在 | Infisical。`dev` と `prod` を分ける場合も**同じ名前**で path / env を分ける |
 | 読み手 | offline sync スクリプト（`scripts/**`）**のみ** |
-| Worker | 読まない。`wrangler.jsonc` / `wrangler.production.jsonc` の `secrets.required` に**足さない** |
+| Worker | 読まない。`cloudflare.config.ts` の secret bindings / `REQUIRED_RUNTIME_SECRETS` に**足さない** |
 | 検証 | status-only。`scripts/check-cf/secrets.mjs` と同型の「MATCH / DIFFER / MISSING」出力のみ |
 | 保持 | 90 日（`token_retention.max_age_days`）。sync スクリプトは token の `issued_at` を読めないため、**発行日は Infisical の secret metadata か運用記録に残す**必要がある（§8） |
 | 失効 | ledger の `revocation.procedure`。24 時間以内 |

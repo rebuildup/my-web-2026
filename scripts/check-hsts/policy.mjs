@@ -13,7 +13,7 @@
  *   - `includeSubDomains` extends the policy to every hostname under
  *     the zone. The zone has more than one hostname today
  *     (`media.rebuildup.dev`, the R2 custom domain declared in
- *     `wrangler.production.jsonc`), and a subdomain that cannot serve
+ *     `cloudflare.config.ts`), and a subdomain that cannot serve
  *     HTTPS becomes unreachable for the whole `max-age` window.
  *     No test in this repository can observe a subdomain's HTTPS
  *     posture, so the gate is the only place that can hold the line.

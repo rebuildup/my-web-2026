@@ -17,7 +17,7 @@ import { runStatement } from '../../../scripts/d1/driver.mjs';
  *      draft / unlisted / archived rows even by slug, and
  *      the list MUST NOT include them in any facet selection.
  *      These tests seed mixed-visibility rows into the local D1
- *      binding via wrangler and then drive the public surface.
+ *      binding via the local Cloudflare toolchain and then drive the public surface.
  *      They run in the local webServer block of
  *      playwright.config.ts; the production `pnpm run e2e:prod`
  *      path ignores this file because the base URL is

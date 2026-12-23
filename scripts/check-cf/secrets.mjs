@@ -9,11 +9,13 @@
  *     `MY_WEB_2026_CONSUMER_API_KEY`, `GOOGLE_ANALYTICS_MEASUREMENT_ID` (Issue #187)
  *
  * Tier 2 (deploy-time contract) check (static, no Cloudflare API):
- *   - `wrangler.production.jsonc#secrets.required` matches the
- *     phase-specific 3-name contract exactly.
+ *   - the secret bindings declared in `cloudflare.config.ts`
+ *     (`REQUIRED_RUNTIME_SECRETS`, `scripts/_cloudflare/contract.mjs`)
+ *     match the phase-specific 3-name contract exactly.
  *
  * Tier 3 (live Worker contract):
- *   - `wrangler secret list` reads names only from the actual Worker.
+ *   - the live secret-binding listing (Cloudflare public API) reads
+ *     names only from the actual Worker.
  *   - optional by default for diagnostics; `--require-live-worker`
  *     makes inability to list a hard failure for production preflight.
  *
@@ -188,9 +190,9 @@ function readInfisicalWorkspaceId() {
 
 /**
  * Tier 3: list the actual Cloudflare Worker secret names bound to the
- * production worker. Requires `wrangler secret list --format json
- * -c <config>`. The command reads `CLOUDFLARE_API_TOKEN` (or OAuth
- * profile) from the env, which the operator gates.
+ * production worker. Requires `CLOUDFLARE_API_TOKEN` in the env, which
+ * the operator gates; the listing itself is a Cloudflare public API
+ * call (names and types only).
  *
  * Returns `null` when the CLI / credentials are not available so the
  * caller can degrade gracefully to a static-only check. Failure to

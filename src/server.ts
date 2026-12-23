@@ -471,7 +471,7 @@ function applyFrameAncestorsPolicy(request: Request, response: Response): Respon
  *   - `includeSubDomains` extends this policy to every hostname
  *     under the zone. The zone has more than one hostname today
  *     (`media.rebuildup.dev`, the R2 custom domain declared in
- *     `wrangler.production.jsonc`), and a subdomain that cannot
+ *     `cloudflare.config.ts`), and a subdomain that cannot
  *     answer over HTTPS becomes unreachable for the entire `max-age`
  *     window. This repository cannot observe each subdomain's HTTPS
  *     posture, so turning it on would be an unverified claim about

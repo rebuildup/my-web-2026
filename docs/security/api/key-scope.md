@@ -129,7 +129,7 @@ pnpm exec vitest run src/http/api-keys/middleware.test.ts
 ## 6. 本番を壊さないという制約
 
 - fixture の書き込み先は `@cloudflare/vitest-plugin` が run ごとに用意する
-  Miniflare D1 のみ。`wrangler d1 … --remote` も deploy も実行しない。
+  Miniflare D1 のみ。`cf d1 … --remote` も deploy も実行しない。
 - 本番に対する確認は destructive に行わない。本番で Key の状態を確かめる
   必要がある場合は、行を読み取る read-only 検査 +
   [`docs/runbook/secrets/api-key-rotation.md`](../../runbook/secrets/api-key-rotation.md)

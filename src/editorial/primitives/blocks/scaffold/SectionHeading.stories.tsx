@@ -5,8 +5,9 @@ import { SectionHeading } from './SectionHeading.tsx';
  * SectionHeading establishes the section rhythm used across the
  * Marketing layout family. Each story exercises a different eyebrow /
  * description / children combination. Issue #1563: the cluster's
- * faces follow the Home standard — the title rides the shared
- * `sizeTitle` scale, the eyebrow is the Home muted note
+ * faces follow the Home standard; Issue #1618 sizes the title to the
+ * Home-basis section face (`lg` / 18px, 700 — below the page `h1`'s
+ * 24px), the eyebrow is the Home muted note
  * (`noteSansSm`), the description is the Home sub-line
  * (`bodySansMd`).
  */

@@ -18,15 +18,30 @@ export const noteMonoSm = css.raw({
 	color: 'text.muted',
 });
 
+/**
+ * Page-title face — Issue #1618. A normal page's identifying `h1`
+ * sits at the Home basis: `xl` (24px) on every viewport, weight 700,
+ * the heading family, `1.3` leading and NO negative tracking (the
+ * `40px base / 64px PC` display face and its `-0.03em` tracking were
+ * the pre-#1618 pseudo-hero treatment). The `32px` (2xl) PC step is
+ * reserved for a hero with the same compositional necessity as the
+ * Home hero — which keeps its own `sizeTitle` scale.
+ *
+ * The shared face is factored once so `pageTitle` / `pageTitleFlush`
+ * cannot drift: they are the same type face with different framing.
+ */
+const pageTitleType = {
+	fontFamily: 'heading',
+	fontSize: 'xl',
+	fontWeight: '700',
+	lineHeight: '1.3',
+	color: 'text.default',
+} as const;
+
 export const pageTitle = css.raw({
 	margin: '0',
 	marginBlockStart: '2',
-	fontFamily: 'heading',
-	fontSize: { base: '3xl', lg: '4xl' },
-	fontWeight: '700',
-	lineHeight: { base: '1.15', lg: '1.05' },
-	color: 'text.default',
-	letterSpacing: '-0.03em',
+	...pageTitleType,
 });
 
 export const sizeTitle = css.raw({
@@ -316,12 +331,7 @@ export const labelAction = css.raw({
 
 export const pageTitleFlush = css.raw({
 	margin: '0',
-	fontFamily: 'heading',
-	fontSize: { base: '3xl', lg: '4xl' },
-	fontWeight: '700',
-	color: 'text.default',
-	lineHeight: '1.05',
-	letterSpacing: '-0.03em',
+	...pageTitleType,
 	maxWidth: '720px',
 });
 

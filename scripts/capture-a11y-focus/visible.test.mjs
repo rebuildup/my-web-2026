@@ -155,7 +155,8 @@ test('a recipe reference that no module defines yields nothing', () => {
 	// identifier the given module does not export is a missing ring, not a
 	// pass with a guessed value.
 	const controlLink = 'const a = css({ _focusVisible: noSuchRecipe });';
-	const recipes = "export const focusRing = css.raw({ outline: '2px solid {colors.border.focus}' });";
+	const recipes =
+		"export const focusRing = css.raw({ outline: '2px solid {colors.border.focus}' });";
 	assert.equal(
 		readShippedFocusRing(controlLink, { focusColor: '#0284c7', recipeSource: recipes }),
 		null,

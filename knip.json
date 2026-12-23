@@ -20,6 +20,7 @@
 		"scripts/github-profile/typography-entry.ts",
 		"scripts/render/profile-typography.mjs",
 		"scripts/check/repo/knip.mjs",
+		"scripts/check/repo/evidence-manifest.mjs",
 		"scripts/run/deploy-inner.mjs",
 		"scripts/fixtures/**/*.tsx",
 		"scripts/*.test.mjs",

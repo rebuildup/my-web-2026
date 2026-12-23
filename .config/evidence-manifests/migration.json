@@ -1,0 +1,30 @@
+{
+	"schema_version": 2,
+	"root": "docs/migration/",
+	"generator": {
+		"path": "scripts/check/repo/evidence-manifest.mjs",
+		"oid": "36ebcfbcb7ebb18473a10684c2fc77de079b4fcf"
+	},
+	"as_of": "841cae492f033efee536bc84d556a6758f8c88a1",
+	"files": {
+		"docs/migration/README.md": "5bfca841025a3a071215bd547a691b5923fcf864",
+		"docs/migration/evidence.status.json": "14bb68d06883fe161b0dacd3a6a0bc3bec8d9844",
+		"docs/migration/notion-cms-audit-2026-11-01.md": "54c7c314be2724f0ed3edd1176291666284caa96",
+		"docs/migration/notion-cms-integrations-scope-draft.md": "97dc9c830f1746ded25e931e3d9ff9859fe56e4d",
+		"docs/migration/personal-data-review/corpus.json": "d43c10571681b9acfb30fbd1405a9ef8919f925f",
+		"docs/migration/personal-data-review/evidence.status.json": "286bb35d198d5125633d2af4b0ab94c2c61ede59",
+		"docs/migration/phase-3-plus-prod-flip-preflight-2026-09-27.md": "4ba515060b29588a8de69bdd9acf8e6bfab57cf0",
+		"docs/migration/phase-3-plus-release-order-invariant-2026-09-27.md": "e4e19acafdf00327730e6bdf274e78af7dff2e70",
+		"docs/migration/portfolio-2025-cutover-2026-11-01.md": "d24f6ce76316ee0a503f90f56804d47b1892f546",
+		"docs/migration/portfolio-2025-owner-review.md": "daaffab39449323c23e9ef4ec29422e49959112e",
+		"docs/migration/portfolio-2025-publication-prep-2026-09-27.md": "9aa31dde6924d0b6015aeeb3bbc3bdd2c8b809ac",
+		"docs/migration/portfolio-2025-to-2026-classification.md": "5bc580e02111aeccf987747b1c5001fff8e4698a",
+		"docs/migration/portfolio-2025/classification.csv": "76e6f0872d98acb9b74bb19579daeb9cf9da1b1e",
+		"docs/migration/portfolio-2025/classification.json": "c37399901920d453663e74082e04b4f9623c090d",
+		"docs/migration/portfolio-2025/evidence.status.json": "405ec487978b8791a596edb1398a24e78f4c582b",
+		"docs/migration/portfolio-2025/inventory.json": "a41da0041a2755a4987d1795251787a0c3d49ca0",
+		"docs/migration/portfolio-2025/notion-pages.json": "9e1867f964aa70621f6070d353dbf5cd179eb4c8",
+		"docs/migration/portfolio-2025/publication.json": "19e06f86239a5898214e41ea022c5f961a78c430",
+		"docs/migration/portfolio-2025/role-overrides.json": "32ce1626721f9dd70b96d19aed0e0bba0b65a303"
+	}
+}

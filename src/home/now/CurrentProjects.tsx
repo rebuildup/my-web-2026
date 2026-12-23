@@ -1,6 +1,6 @@
 import { css } from '../../../styled-system/css';
-import { PageSection } from '../../editorial/primitives/blocks/PageSection.tsx';
-import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
+import { PageSection } from '../../editorial/primitives/blocks/scaffold/PageSection.tsx';
+import { SectionHeading } from '../../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
 import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
 import { Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
 import { Grid, GridItem } from '../../editorial/primitives/layout/Grid.tsx';

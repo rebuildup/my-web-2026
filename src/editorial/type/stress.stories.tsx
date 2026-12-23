@@ -134,7 +134,7 @@ function Frame({
 					color: 'text.default',
 					// Only what the shipped language actually declares for
 					// a heading: `text-wrap: balance` from
-					// `src/editorial/primitives/blocks/SectionHeading.tsx`, on
+					// `src/editorial/primitives/blocks/scaffold/SectionHeading.tsx`, on
 					// top of the site-wide base rule in `src/styles.css`
 					// (`word-break: normal` → `auto-phrase`). Nothing here
 					// grants a break opportunity the product does not
@@ -468,7 +468,7 @@ function PseudoLocaleStress() {
 					These frames carry only what the shipped language declares: the base breaking rule of
 					<code> src/styles.css</code> (<code>word-break: normal</code> then{' '}
 					<code>auto-phrase</code>, <code>text-wrap: pretty</code>) and the heading rule of{' '}
-					<code>src/editorial/primitives/blocks/SectionHeading.tsx</code> (
+					<code>src/editorial/primitives/blocks/scaffold/SectionHeading.tsx</code> (
 					<code>text-wrap: balance</code>
 					). No preview-only break rule is applied, so <code>de-compound</code> — 68 code points
 					with no break opportunity, 108 after the expansion — overflows its 320 px frame here

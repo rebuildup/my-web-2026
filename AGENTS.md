@@ -715,7 +715,7 @@ release step performed by an operator (step 9 of
 status-only (verdict, counts, reason codes — never an object key, a key
 fragment, a credential or a raw CLI error) and fail-closed: anything it
 cannot decide exits non-zero. Decision:
-[`quality/profile.yaml`](quality/profile.yaml#r2_media_key_set_audit).
+[`quality/profile.yaml#r2_media_key_set_audit`](quality/profile.yaml).
 Operator reference:
 [`docs/runbook/data/r2-media-key-set-audit.md`](docs/runbook/data/r2-media-key-set-audit.md).
 
@@ -735,7 +735,7 @@ the ledger and the rendered report go through a status-only anonymization
 guard. It stays out of `validate:*` because the shipped ledger is
 unconfirmed until the owner fills it in (a CI step would be permanently
 red for a condition only the owner can resolve). Decision:
-[`quality/profile.yaml`](quality/profile.yaml#operator_mfa_audit).
+[`quality/profile.yaml#operator_mfa_audit`](quality/profile.yaml).
 Operator reference:
 [`docs/runbook/secrets/mfa-verification.md`](docs/runbook/secrets/mfa-verification.md).
 
@@ -760,7 +760,7 @@ strict (exit 1), an explicit rejection or an inconsistent record still
 fails, and an unreadable diff still fails closed. The advisory mode
 never manufactures an owner decision — a record nobody confirmed stays
 `agent-recorded / unconfirmed`. Decision:
-[`quality/profile.yaml`](quality/profile.yaml#copy_editorial_approval).
+[`quality/profile.yaml#copy_editorial_approval`](quality/profile.yaml).
 Operator reference:
 [`docs/runbook/review/copy-editorial-approval.md`](docs/runbook/review/copy-editorial-approval.md).
 
@@ -1011,43 +1011,58 @@ copy and diff it into `skills/<name>/` by hand. Clone the upstream into
 `.reference/<name>` (§9) to diff against.
 
 ### Sprint / delivery
-- `skills/github-delivery/SKILL.md` — Issue / PR / release sprint
-- `skills/parallel-orchestration/SKILL.md` — multi-agent / stacked PR
-- `skills/onboarding/SKILL.md` — fresh contributor / fresh agent
-- `skills/agent-delivery-estimation/SKILL.md` — release / roadmap forecasting
-- `skills/skill-selection/SKILL.md` — aude-skills / external Skill selection
+
+| Skill | Purpose |
+| --- | --- |
+| `skills/github-delivery/SKILL.md` | Issue / PR / release sprint |
+| `skills/parallel-orchestration/SKILL.md` | multi-agent / stacked PR |
+| `skills/onboarding/SKILL.md` | fresh contributor / fresh agent |
+| `skills/agent-delivery-estimation/SKILL.md` | release / roadmap forecasting |
+| `skills/skill-selection/SKILL.md` | aude-skills / external Skill selection |
 
 ### Quality / evaluation
-- `skills/quality-gate/SKILL.md` — quality profile + change-risk
-- `skills/system-quality/SKILL.md` — requirement preservation + whole-system consistency
-- `skills/policy-evaluation/SKILL.md` — policy / Skill change evaluation
-- `skills/correctness-assurance/SKILL.md` — invariant → minimal guarantee mapping
-- `skills/security-maintenance/SKILL.md` — framework advisory workflow
-- `skills/security-audit/SKILL.md` — proactive unknown-defect exploration
-- `skills/secrets-management/SKILL.md` — Infisical secret lifecycle
+
+| Skill | Purpose |
+| --- | --- |
+| `skills/quality-gate/SKILL.md` | quality profile + change-risk |
+| `skills/system-quality/SKILL.md` | requirement preservation + whole-system consistency |
+| `skills/policy-evaluation/SKILL.md` | policy / Skill change evaluation |
+| `skills/correctness-assurance/SKILL.md` | invariant → minimal guarantee mapping |
+| `skills/security-maintenance/SKILL.md` | framework advisory workflow |
+| `skills/security-audit/SKILL.md` | proactive unknown-defect exploration |
+| `skills/secrets-management/SKILL.md` | Infisical secret lifecycle |
 
 ### Engineering / design
-- `skills/engineering-decisions/SKILL.md` — decision precedence
-- `skills/design-refinement/SKILL.md` — pre-implementation design refinement
-- `skills/code-naming/SKILL.md` — symbol / file / directory naming
-- `skills/diagnosing-bugs/SKILL.md` — tight feedback-loop debugging
-- `skills/tdd/SKILL.md` — red → green test-first slices
+
+| Skill | Purpose |
+| --- | --- |
+| `skills/engineering-decisions/SKILL.md` | decision precedence |
+| `skills/design-refinement/SKILL.md` | pre-implementation design refinement |
+| `skills/code-naming/SKILL.md` | symbol / file / directory naming |
+| `skills/diagnosing-bugs/SKILL.md` | tight feedback-loop debugging |
+| `skills/tdd/SKILL.md` | red → green test-first slices |
 
 ### Runtime / recovery
-- `skills/debug-execution/SKILL.md` — non-intrusive debug / GUI observation routes
-- `skills/resource-efficiency/SKILL.md` — resource-conscious execution / artifact hygiene
-- `skills/herdr-runtime/SKILL.md` — Herdr as an optional Supervisor / session runtime
-- `skills/sandbox-runtime/SKILL.md` — per-worker isolated runtime
-- `skills/worktree-workflow/SKILL.md` — Worktrunk / git worktree mechanics
-- `skills/agent-recovery/SKILL.md` — durable recovery
-- `skills/cf-cli/SKILL.md` — Cloudflare `cf` CLI surface
-- `skills/workers-best-practices/SKILL.md` — Workers runtime/config review
+
+| Skill | Purpose |
+| --- | --- |
+| `skills/debug-execution/SKILL.md` | non-intrusive debug / GUI observation routes |
+| `skills/resource-efficiency/SKILL.md` | resource-conscious execution / artifact hygiene |
+| `skills/herdr-runtime/SKILL.md` | Herdr as an optional Supervisor / session runtime |
+| `skills/sandbox-runtime/SKILL.md` | per-worker isolated runtime |
+| `skills/worktree-workflow/SKILL.md` | Worktrunk / git worktree mechanics |
+| `skills/agent-recovery/SKILL.md` | durable recovery |
+| `skills/cf-cli/SKILL.md` | Cloudflare `cf` CLI surface |
+| `skills/workers-best-practices/SKILL.md` | Workers runtime/config review |
 
 ### Communication
-- `skills/writing-discipline/SKILL.md` — reader-facing prose pipeline
-- `skills/natural-japanese/SKILL.md` — natural Japanese prose layer on writing-discipline
-- `skills/interaction-discipline/SKILL.md` — active-work interaction discipline
-- `skills/skill-authoring/SKILL.md` — creating / updating Agent Skills
+
+| Skill | Purpose |
+| --- | --- |
+| `skills/writing-discipline/SKILL.md` | reader-facing prose pipeline |
+| `skills/natural-japanese/SKILL.md` | natural Japanese prose layer on writing-discipline |
+| `skills/interaction-discipline/SKILL.md` | active-work interaction discipline |
+| `skills/skill-authoring/SKILL.md` | creating / updating Agent Skills |
 
 ### Design (general-purpose)
 
@@ -1057,41 +1072,43 @@ Vendor-specific design system / media production 系は含まない
 Issue #1275 で v0.7.1 の候補を再評価し 9 件追加して 34 件;
 現在の pin は **v0.7.1**)。
 
-- `skills/design-intent/SKILL.md` — DESIGN-BRIEF 起点の design direction
-- `skills/color-system/SKILL.md` — semantic color roles, light/dark
-- `skills/typesetting/SKILL.md` — text rhythm, mixed-script, hierarchy
-- `skills/layout-system/SKILL.md` — Marketing / Dashboard / Application / Swiss
-- `skills/composition-review/SKILL.md` — 完成画面の構図監査 (L-C、ADR-0023)
-- `skills/responsive-design/SKILL.md` — fluid / container query / breakpoint
-- `skills/interaction-states/SKILL.md` — hover / focus / pressed / loading 等 state
-- `skills/navigation-design/SKILL.md` — navigation model 選定
-- `skills/iconography-system/SKILL.md` — icon family 設計
-- `skills/motion-system/SKILL.md` — Marketing / Product UI / Navigation motion
-- `skills/motion-audit/SKILL.md` — 既存 UI の motion 調査
-- `skills/motion-implement/SKILL.md` — motion 実装
-- `skills/motion-review/SKILL.md` — motion review
-- `skills/token-audit/SKILL.md` — Panda CSS semantic-tokens 監査
-- `skills/document-design/SKILL.md` — long-form paginated docs
-- `skills/diagram-design/SKILL.md` — architecture / process diagram
-- `skills/dark-mode-design/SKILL.md` — dark appearance 設計
-- `skills/content-design/SKILL.md` — product / service content
-- `skills/form-design/SKILL.md` — form flow 設計
-- `skills/table-design/SKILL.md` — table / data grid
-- `skills/accessibility-audit/SKILL.md` — accessibility 監査・修正
-- `skills/cognitive-accessibility/SKILL.md` — 認知・学習障害への design
-- `skills/inclusive-design/SKILL.md` — exclusion 検出 + 多様な参加経路
-- `skills/high-contrast-design/SKILL.md` — high-contrast / forced-colors
-- `skills/touch-interface/SKILL.md` — touch / coarse-pointer interaction
-- `skills/keyboard-interface/SKILL.md` — keyboard interaction model
-- `skills/visual-hierarchy/SKILL.md` — cross-channel priority system (position / type / contrast / grouping)
-- `skills/visual-review/SKILL.md` — rendered-UI review: screenshots, baselines, bounded rerender (Issue #1275)
-- `skills/design-review-routing/SKILL.md` — who reviews what: agent / deterministic / independent / human (Issue #1275)
-- `skills/information-density/SKILL.md` — task-appropriate density without shrinking everything (Issue #1275)
-- `skills/numeric-typography/SKILL.md` — numbers as a first-class reading/comparison surface (Issue #1275)
-- `skills/ui-primitive-architecture/SKILL.md` — which controls become shared primitives vs feature-local (Issue #1275)
-- `skills/design-system-enforcement/SKILL.md` — drift prevention via component/token contracts + focused checks (Issue #1275)
-- `skills/design-discipline/SKILL.md` — meaning-first redesign of 2D visual artifacts before generating (Issue #1275)
-- `skills/reduced-motion-design/SKILL.md` — preserve task meaning while reducing non-essential motion (Issue #1275)
+| Skill | Purpose |
+| --- | --- |
+| `skills/design-intent/SKILL.md` | DESIGN-BRIEF 起点の design direction |
+| `skills/color-system/SKILL.md` | semantic color roles, light/dark |
+| `skills/typesetting/SKILL.md` | text rhythm, mixed-script, hierarchy |
+| `skills/layout-system/SKILL.md` | Marketing / Dashboard / Application / Swiss |
+| `skills/composition-review/SKILL.md` | 完成画面の構図監査 (L-C、ADR-0023) |
+| `skills/responsive-design/SKILL.md` | fluid / container query / breakpoint |
+| `skills/interaction-states/SKILL.md` | hover / focus / pressed / loading 等 state |
+| `skills/navigation-design/SKILL.md` | navigation model 選定 |
+| `skills/iconography-system/SKILL.md` | icon family 設計 |
+| `skills/motion-system/SKILL.md` | Marketing / Product UI / Navigation motion |
+| `skills/motion-audit/SKILL.md` | 既存 UI の motion 調査 |
+| `skills/motion-implement/SKILL.md` | motion 実装 |
+| `skills/motion-review/SKILL.md` | motion review |
+| `skills/token-audit/SKILL.md` | Panda CSS semantic-tokens 監査 |
+| `skills/document-design/SKILL.md` | long-form paginated docs |
+| `skills/diagram-design/SKILL.md` | architecture / process diagram |
+| `skills/dark-mode-design/SKILL.md` | dark appearance 設計 |
+| `skills/content-design/SKILL.md` | product / service content |
+| `skills/form-design/SKILL.md` | form flow 設計 |
+| `skills/table-design/SKILL.md` | table / data grid |
+| `skills/accessibility-audit/SKILL.md` | accessibility 監査・修正 |
+| `skills/cognitive-accessibility/SKILL.md` | 認知・学習障害への design |
+| `skills/inclusive-design/SKILL.md` | exclusion 検出 + 多様な参加経路 |
+| `skills/high-contrast-design/SKILL.md` | high-contrast / forced-colors |
+| `skills/touch-interface/SKILL.md` | touch / coarse-pointer interaction |
+| `skills/keyboard-interface/SKILL.md` | keyboard interaction model |
+| `skills/visual-hierarchy/SKILL.md` | cross-channel priority system (position / type / contrast / grouping) |
+| `skills/visual-review/SKILL.md` | rendered-UI review: screenshots, baselines, bounded rerender (Issue #1275) |
+| `skills/design-review-routing/SKILL.md` | who reviews what: agent / deterministic / independent / human (Issue #1275) |
+| `skills/information-density/SKILL.md` | task-appropriate density without shrinking everything (Issue #1275) |
+| `skills/numeric-typography/SKILL.md` | numbers as a first-class reading/comparison surface (Issue #1275) |
+| `skills/ui-primitive-architecture/SKILL.md` | which controls become shared primitives vs feature-local (Issue #1275) |
+| `skills/design-system-enforcement/SKILL.md` | drift prevention via component/token contracts + focused checks (Issue #1275) |
+| `skills/design-discipline/SKILL.md` | meaning-first redesign of 2D visual artifacts before generating (Issue #1275) |
+| `skills/reduced-motion-design/SKILL.md` | preserve task meaning while reducing non-essential motion (Issue #1275) |
 
 Architecture docs (`docs/architecture.md`), development docs
 (`docs/development.md`), and release docs (`docs/release.md`) are the

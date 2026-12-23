@@ -324,7 +324,7 @@ function firstDifference(a, b) {
 export function auditTypographySources(sources = {}) {
 	const styles = sources.styles ?? readRepoFile('src/styles.css');
 	const heading =
-		sources.heading ?? readRepoFile('src/editorial/primitives/blocks/SectionHeading.tsx');
+		sources.heading ?? readRepoFile('src/editorial/primitives/blocks/scaffold/SectionHeading.tsx');
 	const required = [
 		[styles, 'word-break: normal', 'src/styles.css must keep the Issue #300 base word-break'],
 		[

@@ -171,7 +171,7 @@ export const AUDITED_STORY_FILES: readonly AuditedStoryFile[] = [
 		note: 'Container — the layout primitive every surface is built on.',
 	},
 	{
-		file: 'src/editorial/primitives/blocks/SectionHeading.stories.tsx',
+		file: 'src/editorial/primitives/blocks/scaffold/SectionHeading.stories.tsx',
 		title: 'editorial/SectionHeading',
 		exports: ['Default', 'TitleOnly', 'WithIdForAria', 'WithChildren'],
 		expect: 'pass',

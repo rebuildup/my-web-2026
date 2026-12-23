@@ -1,7 +1,7 @@
 import { css } from '../../styled-system/css';
 import { sizeTitle } from '../editorial/primitives/type/shared-styles.ts';
 import { EditorialIndex } from '../editorial/primitives/blocks/EditorialIndex.tsx';
-import { PageSection } from '../editorial/primitives/blocks/PageSection.tsx';
+import { PageSection } from '../editorial/primitives/blocks/scaffold/PageSection.tsx';
 import { Button } from '../editorial/primitives/controls/Button.tsx';
 import { Grid, GridItem } from '../editorial/primitives/layout/Grid.tsx';
 import { SiteMark } from './chrome/mark.tsx';

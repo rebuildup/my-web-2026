@@ -1056,7 +1056,7 @@
 				"strategy": "Progressive enhancement: `textWrap: 'balance'` is a standalone Panda declaration, and an engine that does not implement the value drops that declaration at parse time. The title keeps the initial `text-wrap-style: auto` plus the site-wide `word-break: normal` base, so balancing stays typography polish and is never required for layout correctness.",
 				"evidence": [
 					{
-						"file": "src/editorial/primitives/blocks/SectionHeading.tsx",
+						"file": "src/editorial/primitives/blocks/scaffold/SectionHeading.tsx",
 						"pattern": "textWrap:[ \\t]*'balance'",
 						"proves": "the enhancement is one self-contained property; no other declaration in the rule is replaced when it is dropped"
 					},
@@ -1096,7 +1096,7 @@
 						"proves": "the body-level enhancement is a standalone declaration, not a value the rest of the rule depends on"
 					},
 					{
-						"file": "src/editorial/primitives/blocks/SectionHeading.tsx",
+						"file": "src/editorial/primitives/blocks/scaffold/SectionHeading.tsx",
 						"pattern": "textWrap:[ \\t]*'pretty'",
 						"proves": "the description-level enhancement is a standalone Panda declaration with no paired requirement"
 					}

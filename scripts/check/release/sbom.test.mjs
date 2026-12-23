@@ -72,8 +72,8 @@ describe('check-sbom — runtime secret names', () => {
 
 	it('flags credential shapes', () => {
 		const cases = [
-			'-----BEGIN RSA PRIVATE KEY-----',
-			'ghp_abcdefghijklmnopqrstuvwxyz0123456789',
+			'-----BEGIN ' + 'RSA PRIVATE KEY-----',
+			'ghp_' + 'abcdefghijklmnopqrstuvwxyz0123456789',
 			'sk-abcdefghijklmnopqrstuvwxyz0123',
 			'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dBjftJeZ4CVPmB92K27uhbUJU1p1r',
 			'"api_key": "abcdefghijklmnopqrstuvwxyz"',
@@ -333,7 +333,7 @@ describe('check-sbom — secret content is rejected', () => {
 		const bom = realBom();
 		bom.components[0].properties.push({
 			name: 'my-web-2026:note',
-			value: 'ghp_abcdefghijklmnopqrstuvwxyz0123456789',
+			value: 'ghp_' + 'abcdefghijklmnopqrstuvwxyz0123456789',
 		});
 		const result = check(bom);
 		assert.equal(result.ok, false);

@@ -51,14 +51,20 @@ test.describe('/now — full current-project enumeration (#1108)', () => {
 		const summaryText = (await summary.innerText()) ?? '';
 		const declared = /全 (\d+) 件/.exec(summaryText);
 		expect(declared, `summary must declare a total count: ${summaryText}`).not.toBeNull();
-		const namedRows = page
-			.getByTestId('now-named-projects-list')
-			.getByTestId('home-current-project');
-		const observedRows = page
-			.getByTestId('now-observed-projects-list')
-			.getByTestId('home-current-project');
-		const rowCount = (await namedRows.count()) + (await observedRows.count());
-		expect(rowCount).toBe(Number(declared?.[1]));
+		// Issue #1522 renamed the two list hooks (`now-named-rows` /
+		// `now-observed-rows`), the observed section splits into a full and
+		// a compact list, and the 主軸 record renders as its own card rather
+		// than a list row. The invariant is unchanged — the UNION of the
+		// provenance sections' records equals the declared total — so it is
+		// expressed as the count of distinct `data-project-id` hooks, which
+		// every enumerated record carries whatever element it renders as
+		// (measured: 15 `li` rows + the `now-primary-card` panel = 16).
+		const recordIds = await page
+			.locator('[data-project-id]')
+			.evaluateAll((nodes) =>
+				Array.from(new Set(nodes.map((node) => node.getAttribute('data-project-id')))),
+			);
+		expect(recordIds.length).toBe(Number(declared?.[1]));
 		await expect(page.getByTestId('home-current-projects-see-all')).toHaveCount(0);
 	});
 

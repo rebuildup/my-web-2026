@@ -648,7 +648,7 @@ function Explorer({
 			{/* The tab row renders ALWAYS — a category with zero works still
 			    shows its chip and the visitor can always come back (round-3
 			    audit: tabs must never disappear with the empty state). */}
-			{/* biome-ignore lint/a11y/useSemanticElements: a row of
+			{/* biome-ignore lint/a11y/useSemanticElements: justified — a row of
 			    view filters is not a form control grouping; the
 			    same ignore the old facet-pill row carried. */}
 			<div

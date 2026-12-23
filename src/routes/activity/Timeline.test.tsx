@@ -149,3 +149,54 @@ describe('Kind vocabulary (Issue #1297) survives the split', () => {
 		}
 	});
 });
+
+// The 2026-12-23 audit HOLD: on SP the archive repeated 20 near-full-width
+// covers (7854px of scroll) right after 近況 had shown the same works. The
+// archive demotes its covers to small auxiliary thumbnails at `base`; the
+// protagonist block keeps its strength. The Grid writes each breakpoint
+// span as an inline custom property, so the static markup pins the exact
+// placement contract.
+describe('SP archive density (2026-12-23 audit HOLD)', () => {
+	const noSelections = {
+		onYear: () => {},
+		onKind: () => {},
+		onPage: () => {},
+	};
+	const coveredTimeline = {
+		...populated,
+		items: [
+			{
+				id: 'portfolio:covered',
+				kind: 'work' as const,
+				source: 'portfolio' as const,
+				title: 'Covered work',
+				at: '2024-05-01T00:00:00.000Z',
+				href: '/portfolio/covered',
+				cover: {
+					url: 'https://media.example.test/covered.webp',
+					alt: 'Covered work cover',
+					width: 800,
+					height: 600,
+				},
+			},
+		],
+	};
+
+	it('archive covers demote to an auxiliary thumbnail at base, md unchanged', () => {
+		const html = renderToStaticMarkup(
+			<ArchiveView timeline={coveredTimeline} year={null} kind={null} page={0} {...noSelections} />,
+		);
+		// base: cover spans 3 of 12 tracks (small auxiliary thumbnail);
+		// md keeps the passed 2/8 composition.
+		expect(html).toContain('--gi-col:span 3');
+		expect(html).toContain('--gi-col:span 9');
+		expect(html).toContain('--gi-col-md:span 2');
+		expect(html).toContain('--gi-col-md:span 8');
+	});
+
+	it('recent keeps its full-strength cover (the protagonist is untouched)', () => {
+		const html = renderToStaticMarkup(<ActivityRecent timeline={coveredTimeline} />);
+		expect(html).toContain('--gi-col:span 12');
+		expect(html).not.toContain('--gi-col:span 3');
+	});
+});

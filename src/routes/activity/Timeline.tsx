@@ -19,12 +19,7 @@ import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
 import { listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
 import { Grid, GridItem } from '../../editorial/primitives/layout/Grid.tsx';
 import { noteSansMdPlain } from '../../editorial/primitives/type/shared-styles.ts';
-import {
-	collectKinds,
-	collectYears,
-	filterItems,
-	paginateItems,
-} from './explore.ts';
+import { collectKinds, collectYears, filterItems, paginateItems } from './explore.ts';
 
 /**
  * ActivityTimeline — the unified read-only chronology of published
@@ -68,7 +63,13 @@ import {
  *     74-item history never becomes an unbounded scroll while
  *     「すべて」+ paging keeps the whole history reachable. The
  *     whole set still arrives from the route loader — filtering
- *     here never re-derives a fact;
+ *     here never re-derives a fact. On phones (`base`) the archive's
+ *     recorded covers demote to small auxiliary thumbnails (the
+ *     2026-12-23 audit HOLD: 20 near-full-width covers repeated the
+ *     近況 works at full strength across 7854px of SP scroll) — the
+ *     protagonist block keeps its strength, the archive does not
+ *     repeat it, and from `md` up the passing composition is
+ *     untouched;
  *   - both blocks sit on ONE white rounded Panel each (the Home
  *     card face), the axis runs INSIDE, and each year change is a
  *     small marker pill ON the axis — the year rhythm is the
@@ -426,24 +427,54 @@ function FeatureItemRow({ item }: { readonly item: ActivityTimelineItem }) {
 	);
 }
 
+/**
+ * Which block a compact row serves. The two blocks share the row
+ * component and the axis, but not the same visual duty:
+ *
+ * - `recent` (近況): the protagonist block keeps its recorded cover at
+ *   full row width on phones — the audit's SP evidence reads those
+ *   covers as intentional media, and the protagonist block's visual
+ *   strength is protected as-is.
+ * - `archive` (アーカイブ): the 2026-12-23 audit HOLD found the archive
+ *   repeating 20 near-full-width covers (7854px of SP scroll) right
+ *   after the same works had just appeared in 近況. At the `base`
+ *   breakpoint the archive cover demotes to a small auxiliary
+ *   thumbnail (3 of 12 tracks, same 4:3 frame, same permalink); from
+ *   `md` up — the composition that already passed — the row is
+ *   untouched.
+ */
+type CompactRowVariant = 'recent' | 'archive';
+
 /** A compact row — an older entry on the same axis. */
-function CompactItemRow({ item }: { readonly item: ActivityTimelineItem }) {
+function CompactItemRow({
+	item,
+	variant = 'recent',
+}: {
+	readonly item: ActivityTimelineItem;
+	readonly variant?: CompactRowVariant;
+}) {
 	const dateText = item.dateLabel ?? item.at.slice(0, 10);
 	const hasCover = item.cover !== undefined;
+	const coverSpan = variant === 'archive' ? { base: 3, md: 2 } : ({ base: 12, md: 2 } as const);
+	const textSpan = hasCover
+		? variant === 'archive'
+			? ({ base: 9, md: 8 } as const)
+			: ({ base: 12, md: 8 } as const)
+		: ({ base: 12, md: 10 } as const);
 	return (
 		<li className={compactItemClassName} data-timeline-item={item.id}>
 			<Grid template="12" columnGap="4" rowGap="1">
 				<GridItem span={{ base: 12, md: 2 }} className={dateClassName}>
 					{dateText}
 				</GridItem>
-				<GridItem span={{ base: 12, md: hasCover ? 8 : 10 }}>
+				<GridItem span={textSpan}>
 					<div>{itemTitle(item, false)}</div>
 					<div className={css({ marginBlockStart: '1' })}>
 						<ItemMeta item={item} feature={false} />
 					</div>
 				</GridItem>
 				{hasCover ? (
-					<GridItem span={{ base: 12, md: 2 }}>
+					<GridItem span={coverSpan}>
 						<CoverMedia item={item} />
 					</GridItem>
 				) : null}
@@ -725,7 +756,7 @@ export function ArchiveView({
 										</li>,
 									);
 								}
-								rows.push(<CompactItemRow key={item.id} item={item} />);
+								rows.push(<CompactItemRow key={item.id} item={item} variant="archive" />);
 							}
 							return rows;
 						})()}

@@ -9,7 +9,7 @@ import { SectionHeading } from '../primitives/blocks/scaffold/SectionHeading.tsx
  * The rendering surface for the *typography* half of CJK text: where
  * the user agent may break a line, and what it must never leave
  * alone at a line head or a line tail. It renders the real shipped
- * recipes — `SectionHeading`'s `title` (`text-wrap: balance`, `2xl`,
+ * recipes — `SectionHeading`'s `title` (`text-wrap: balance`, `lg`,
  * `heading` family) for the heading role and its `description`
  * (`text-wrap: pretty`, `md`, `1.6`, `sans` family) for the body
  * role — so a measurement taken here is a measurement of what a

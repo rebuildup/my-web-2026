@@ -132,9 +132,11 @@ const eyebrowClassName = css({
 });
 
 /**
- * The title is the page's DISPLAY size (`pageTitleFlush`), the same
- * one the pages used before the primitive — the #1553 refresh changes
- * the composition, not the type scale.
+ * The title is the shared page-title face (`pageTitleFlush`): since
+ * Issue #1618 a normal page's `h1` sits at the Home basis — `xl`
+ * (24px), 700, no display tracking — instead of the pre-#1618
+ * `40px / 64px` display face. The hero band's framing (rhythm /
+ * recessed plate) is unchanged; only the type moved.
  */
 const titleClassName = css(pageTitleFlush);
 
@@ -206,10 +208,14 @@ export function PageHero({
 									display: 'block',
 									marginBlockStart: '2',
 									fontFamily: 'heading',
-									fontSize: '2xl',
+									// Issue #1618 — the EN half is the sub half of
+									// the h1: `lg` (18px) under the `xl` (24px)
+									// JA title, the same step the pre-#1618
+									// display pair kept (32 under 64), with the
+									// Home-standard no tracking.
+									fontSize: 'lg',
 									fontWeight: '700',
-									letterSpacing: '-0.02em',
-									lineHeight: '1.2',
+									lineHeight: '1.3',
 									color: 'text.default',
 								})}
 							>

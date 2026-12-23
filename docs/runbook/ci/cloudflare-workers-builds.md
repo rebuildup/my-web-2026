@@ -32,7 +32,7 @@ Settings → Builds**:
 | Build command | `pnpm run build` |
 | Deploy command | `pnpm run deploy:production:prepared` |
 | Root directory | repository root |
-| Build variables | `NODE_VERSION=22`, `PNPM_VERSION=12.3.4`, `BUN_VERSION=1.4.2` |
+| Build variables | `NODE_VERSION=22`, `PNPM_VERSION=12.3.4` (inert fallback — `package.json#packageManager` wins, see below), `BUN_VERSION=1.4.2` |
 | Build caching | enabled |
 | Non-production branch builds | **disabled** — GitHub Actions owns PR/release validation |
 | API token permissions | Worker deploy + route edit + **Account / D1 / Edit** (the deploy command applies pending D1 migrations before Wrangler deploy) |
@@ -71,6 +71,27 @@ explicit error at the Tool boundary instead of an opaque lockfile
 parse error several steps later. **Do not fix a toolchain-version
 failure by downgrading the Tool's lockfile** — the lockfile is the
 Tool's contract; the build runtime is what must be brought up to it.
+
+### pnpm version selection on Workers Builds (Issue #1625)
+
+Workers Builds runs pnpm through **Corepack**, and the build image's
+version-selection order is: `package.json#packageManager` →
+`devEngines.packageManager` → the `PNPM_VERSION` build variable → the
+image default. The repository pins `"packageManager":
+"pnpm@12.30.1"`, so Builds resolves pnpm **12.30.1** regardless of the
+`PNPM_VERSION=12.3.4` variable, which survives only as an unused
+fallback. ADR-0003's corepack prohibition governs how *this
+repository* installs pnpm (standalone binary via `pnpm/action-setup`
+/ `get.pnpm.io`), not Cloudflare's internal build-image mechanism.
+
+Toolchain parity after the bump: CI `pnpm/action-setup` → `12.30.1`,
+repo `packageManager` → `pnpm@12.30.1`, Builder (Corepack
+`packageManager` precedence) → `12.30.1`. Syncing the dashboard
+`PNPM_VERSION` variable to `12.30.1` is cosmetic — the Builds
+triggers API needs a scope the agent credentials do not hold (403 on
+`GET /accounts/{id}/builds/workers/{worker}/triggers`), so the var
+read-back / optional update is an operator action, not a release
+blocker.
 
 ### Build / Deploy phase contract (Issue #247)
 

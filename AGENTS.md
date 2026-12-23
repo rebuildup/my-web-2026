@@ -40,7 +40,7 @@ session. Domain-specific workflows are in `skills/<skill>/SKILL.md`.
 - Styling: Panda CSS (`@pandacss/dev` 1.12.x). The shipped visual language is `src/editorial/`: `tokens.ts`, `semantic-tokens.ts`, and `primitives/`. **Tailwind CSS is forbidden.**
 - Format / lint: Biome (`@biomejs/biome` 1.9.x). Replaces both
   Prettier and ESLint.
-- Package manager: pnpm 12.3.x. **Bun is not the default.** Do not
+- Package manager: pnpm 12.30.x. **Bun is not the default.** Do not
   add Bun to scripts or CI.
 - UI: React 19.2.x, Vite 7.1.x, TypeScript 5.9.x.
 - Tests: Vitest 4.1.x + `@cloudflare/vitest-plugin` (workerd pool).

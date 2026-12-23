@@ -100,7 +100,7 @@ single job because both jobs shared the same bootstrap and
 plus `cf-typegen:check`; the conditional `if:` gate replaces the
 job-level split. See `skills/quality-gate/SKILL.md` for the
 resource-efficiency rationale. `pnpm/action-setup@v4` downloads
-the pnpm 12.3.4 standalone binary directly; **corepack is
+the pnpm 12.30.1 standalone binary directly; **corepack is
 forbidden** (see ADR-0003).
 
 `validate:fast` is no longer a separate CI job; it is composed into

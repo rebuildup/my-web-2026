@@ -60,6 +60,15 @@ digest と一致し、そこから展開した binary は install 済み binary 
 （19–21 rules）には含まれない。個人 rule が常時有効になっている点は
 本 repository の設定ではなく machine 側の状態である。
 
+## 1.3 どの tree を測ったか（測定の適用範囲）
+
+§1–§2 の 861 件は **共有 checkout の `main` tree**（tracked 5853 files）を測った値である。
+`release-0-26-3` 系の candidate tree は、それ以前の cut 修理（媒体の per-file 例外、
+文書 anchor の修正）を含むため **同じ v0.2.0 binary で 16 件・すべて `AG-SEC-003`
+（advisory）** になる（2026-12-23、`git rev-parse HEAD` = `181f1a315` 系、
+`guard check --no-cache --all`）。`main` の 861 と candidate の 16 は同じ測定では
+ないので、どちらの数字かを必ず添えて読む。candidate tree の `AG-SOT-001` は 0 である。
+
 ## 2. 同一 tree・同一 flag での version 比較
 
 共有 checkout（branch `main`）で `guard check --no-cache --all --format json`。

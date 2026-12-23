@@ -60,14 +60,37 @@ digest と一致し、そこから展開した binary は install 済み binary 
 （19–21 rules）には含まれない。個人 rule が常時有効になっている点は
 本 repository の設定ではなく machine 側の状態である。
 
-## 1.3 どの tree を測ったか（測定の適用範囲）
+## 1.3 どの tree を測ったか、そして差の正体
 
-§1–§2 の 861 件は **共有 checkout の `main` tree**（tracked 5853 files）を測った値である。
-`release-0-26-3` 系の candidate tree は、それ以前の cut 修理（媒体の per-file 例外、
-文書 anchor の修正）を含むため **同じ v0.2.0 binary で 16 件・すべて `AG-SEC-003`
-（advisory）** になる（2026-12-23、`git rev-parse HEAD` = `181f1a315` 系、
-`guard check --no-cache --all`）。`main` の 861 と candidate の 16 は同じ測定では
-ないので、どちらの数字かを必ず添えて読む。candidate tree の `AG-SOT-001` は 0 である。
+`main` tree の **861** と `release-0-26-3` 系 candidate tree の **16** は同じ測定では
+ない。差の正体を 3 通りで確かめた。
+
+| 測定点 | 結果 |
+| --- | --- |
+| 共有 checkout（`main`、`.config/evidence-roots.json` なし） | 861（PORT 60 / MEDIA 761 / SEC-003 16 / SEC-002 11 / SOT 11 / DOC-001 1 / file-limit 1） |
+| linked worktree（candidate、`--root .`） | 16（すべて `AG-SEC-003`） |
+| **別の primary checkout**（`git clone --shared` で同 commit を checkout） | 16（上と同一） |
+
+primary checkout でも 16 だったので、**worktree 固有の取りこぼしではない**。
+（一度その説を立てて upstream へ起票したが、別 primary checkout の実測で反証し、
+`rebuildup/guard#178` は同日中に誤りとして retract・close した。）
+
+差の実体は candidate tree が持つ **`.config/evidence-roots.json`** と
+**`.config/evidence-manifests/*.json`** である。前者は `docs/verification/` と
+`docs/migration/` を evidence root として宣言し、後者は root ごとに **file と blob OID を
+1 件ずつ固定**している（schema v2、生成は `scripts/check/repo/evidence-manifest.mjs`）。
+実測した挙動:
+
+- 一覧に載っている 56 file は macOS user path を含んだまま **受理**される。
+- 一覧に載っていない file は同じ文字列で **検出**される（`docs/verification/governance/`
+  に probe を 1 件置いて確認、そのとき合計は 17 件になった）。
+- `main` tree は同 file 群を持つのに `.config/evidence-roots.json` を持たないため 60 件出る。
+
+つまり候補の PORT 0 は「消えた」のではなく **宣言された per-file 例外**である。
+件数（56 file）と生成器、pin の粒度をここに明示する。prefix 一括免除ではなく、
+file ごとに内容 hash を固定する仕組みだが、**例外であることに変わりはない**ので
+owner の判断材料として数を残す。`AG-SOT-001` は candidate で 0 であり、これは
+例外ではなく実修正（`181f1a315`）である。
 
 ## 2. 同一 tree・同一 flag での version 比較
 

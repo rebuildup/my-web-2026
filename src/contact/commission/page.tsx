@@ -12,7 +12,7 @@ import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
 import { Grid, GridItem } from '../../editorial/primitives/layout/Grid.tsx';
 import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
-import { MAIL_PATH } from '../../editorial/primitives/media/materialSymbolToolPaths.ts';
+import { MAIL_PATH } from '../../editorial/primitives/media/materialSymbolNavPaths.ts';
 import {
 	bodySansMdReset,
 	noteMonoSm,

@@ -19,11 +19,8 @@ import {
 } from '../editorial/primitives/layout/Flow.tsx';
 import { BrandGlyph, X_PATH } from '../editorial/primitives/media/BrandGlyph.tsx';
 import { MaterialSymbol } from '../editorial/primitives/media/Symbol.tsx';
+import { EXTENSION_PATH, MAIL_PATH } from '../editorial/primitives/media/materialSymbolNavPaths.ts';
 import { ARROW_FORWARD_PATH } from '../editorial/primitives/media/materialSymbolPaths.ts';
-import {
-	EXTENSION_PATH,
-	MAIL_PATH,
-} from '../editorial/primitives/media/materialSymbolToolPaths.ts';
 import {
 	bodySansMd,
 	controlMotionClass,

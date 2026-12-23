@@ -13,6 +13,10 @@ import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
 import { BrandGlyph, X_PATH } from '../../editorial/primitives/media/BrandGlyph.tsx';
 import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
 import {
+	EDIT_NOTE_PATH,
+	MAIL_PATH,
+} from '../../editorial/primitives/media/materialSymbolNavPaths.ts';
+import {
 	ARROW_FORWARD_PATH,
 	CODE_BRACKETS_PATH,
 	COMPUTER_PATH,
@@ -20,10 +24,6 @@ import {
 	PUBLIC_PATH,
 	SPORTS_ESPORTS_PATH,
 } from '../../editorial/primitives/media/materialSymbolPaths.ts';
-import {
-	EDIT_NOTE_PATH,
-	MAIL_PATH,
-} from '../../editorial/primitives/media/materialSymbolToolPaths.ts';
 import {
 	mutedGlyph,
 	noteMonoSm,

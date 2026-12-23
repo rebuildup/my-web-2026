@@ -181,7 +181,16 @@ function PortfolioRoute() {
 				id="main"
 				className={css({
 					display: 'grid',
-					gridTemplateColumns: '1fr minmax(0, min({sizes.measure}, 100% - var(--gutter) * 2)) 1fr',
+					// Issue #1616 axis unification — the middle track is the
+					// Container CONTENT width (`min(measure, 100%)` minus the
+					// gutter ramp on both sides), so the first glyph lands on
+					// the same key line as the header brand and the breadcrumb
+					// above it (x272 at 1280, x16 at 390). The pre-fix track
+					// kept the full 800px box and rendered flush at x240 — a
+					// second, narrower coordinate system floating left of the
+					// chrome.
+					gridTemplateColumns:
+						'1fr minmax(0, calc(min({sizes.measure}, 100%) - var(--gutter) * 2)) 1fr',
 					'--gutter': { base: '{spacing.4}', md: '{spacing.6}', lg: '{spacing.8}' },
 					'& > *': { gridColumn: '2', minWidth: '0' },
 					// Movement gap — the one LARGE tier. Everything inside a

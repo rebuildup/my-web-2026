@@ -83,6 +83,15 @@ import type { ToolIndexEntry } from '../tools/public.ts';
  *     facet (the audited compact idiom — the facet boundary), stacked
  *     full-width so the facet edges align and no entry is isolated;
  *     every entry keeps its whole-row link (機能・状態・全件到達は保護).
+ *     The row's INTERNAL arrangement is responsive (2026-12-23 audit,
+ *     PR #1605): on PC the audited 120px-thumbnail horizontal row
+ *     stands; on SP the row stacks — capture at full row width on top,
+ *     name + tag, then the description at full row width — because the
+ *     fixed side-by-side layout squeezed the description into a
+ *     ~150px column and every row grew tall while carrying almost no
+ *     readable text per line. The face (one whole-row link on one
+ *     Panel per facet) is identical on both breakpoints; no new
+ *     primitive, no box-type switch.
  *   - Rhythm: the facet step (heading + count) → the entry rows share
  *     one title baseline per facet on the Panel; three whitespace tiers
  *     (Home beat between sections, heading→Panel gap, the Panel's own
@@ -521,23 +530,42 @@ const toolTitleBase = css.raw({
 const rowTitleText = css(toolTitleBase, { fontSize: 'md' });
 
 /**
- * The row's real-screen mark (round-4 主役). A FIXED box (the committed
- * capture's 1200:669 ratio, rounded to 120 × 68) with `objectFit: cover`:
- * every row shares one mark size, so the directory's baseline stays on one
- * line and the facet's rows scan as a table, not as a filmstrip of mixed
- * boxes. The fill is `bg.subtle` (not a border) and `borderRadius` matches
- * the media primitive. No `srcset`: this repository has no image-variant
- * pipeline, so inventing one here would promise renditions the delivery
- * surface cannot produce.
+ * The row's real-screen mark (round-4 主役). The audit on the SP
+ * screenshot (PR #1605, 2026-12-23) found the fixed 120px thumbnail +
+ * side text squeezed the description into a ~150px column on SP390 —
+ * every line wrapped four or five times, so each row grew tall while
+ * carrying almost no readable information per line. The fix is
+ * responsive LAYOUT ONLY, and it is one-directional:
+ *
+ *   - SP (base): the row STACKS — the capture leads at the row's full
+ *     width with the committed capture's own 1200:669 ratio (no crop,
+ *     no fixed height: the height follows from the width the panel
+ *     gives it), then the name + fine tag, then the description at
+ *     full row width. The 主役 gets the width to actually show the
+ *     Tool, and the 補助 text stops being a sliver.
+ *   - PC (md+): the audited fixed 120 × 68 mark and the horizontal
+ *     row are UNCHANGED — the approved PC composition is not touched.
+ *
+ * Every row still shares one mark size per breakpoint, so the
+ * directory's baseline stays on one line and the facet's rows scan as
+ * a table. The fill is `bg.subtle` (not a border) and `borderRadius`
+ * matches the media primitive. No `srcset`: this repository has no
+ * image-variant pipeline, so inventing one here would promise
+ * renditions the delivery surface cannot produce.
  */
 const rowThumb = css({
 	display: 'block',
 	flexShrink: '0',
-	width: '120px',
-	height: '68px',
 	borderRadius: 'sm',
 	backgroundColor: 'bg.subtle',
 	objectFit: 'cover',
+	width: '100%',
+	aspectRatio: '1200 / 669',
+	md: {
+		width: '120px',
+		height: '68px',
+		aspectRatio: 'auto',
+	},
 });
 
 const titleRow = css({
@@ -545,14 +573,29 @@ const titleRow = css({
 	alignItems: 'center',
 	gap: '2',
 	minWidth: '0',
+	// Wrap (not clip) when name + tags exceed the line — on SP390 the
+	// waiting rows' name + two badges can exceed one line. On PC the
+	// row has enough width and never wraps, so the audited PC layout
+	// is unchanged.
+	flexWrap: 'wrap',
+	rowGap: '1',
 });
 
 const rowLink = css({
 	display: 'flex',
-	alignItems: 'flex-start',
-	gap: '3',
+	// SP (base): the row stacks (capture → name → description, each at
+	// full row width — see `rowThumb`). PC (md+): the audited
+	// horizontal row, unchanged.
+	flexDirection: 'column',
+	alignItems: 'stretch',
+	gap: '2',
 	minWidth: '0',
 	paddingBlock: '1',
+	md: {
+		flexDirection: 'row',
+		alignItems: 'flex-start',
+		gap: '3',
+	},
 	_hover: {
 		'& [data-tool-title]': {
 			textDecoration: 'underline',
@@ -578,6 +621,12 @@ const rowArrow = css({
 	marginInlineStart: 'auto',
 	color: 'text.muted',
 	rotate: '-45deg',
+	// SP: in the stacked row the arrow closes the card at its
+	// bottom-right corner (the whole surface is the tap target; the
+	// arrow keeps marking it as one). PC: the row's far right, as
+	// audited. `alignSelf` (not a `display` override) because the
+	// glyph primitive owns its own `display`.
+	alignSelf: { base: 'flex-end', md: 'auto' },
 });
 
 function ToolRow({ tool, href }: { tool: ToolIndexEntry; href: string }) {

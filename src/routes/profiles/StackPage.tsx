@@ -303,8 +303,8 @@ function StackHero({ sectionCount, itemCount }: { sectionCount: number; itemCoun
 			</h1>
 			<p lang="ja" className={css(bodySansMd, { margin: '0', maxWidth: '46em' })}>
 				このサイトを動かしている技術の一覧です。まず「このサイトの構成」で全体の関係を俯瞰し、各項目の採用理由と根拠は
-				「採用理由と根拠」から展開して参照できます。version はリクエスト時に package.json と
-				quality/profile.yaml から読み取るため、表示がソースから置き後れることはありません。
+				「採用理由と根拠」から展開して参照できます。version はリクエスト時にリポジトリの
+				マニフェストから読み取るため、表示がソースから置き後れることはありません。
 			</p>
 			<Cluster gap="2" className={css({ flexWrap: 'wrap' })}>
 				<span className={countChip}>{sectionCount} セクション</span>

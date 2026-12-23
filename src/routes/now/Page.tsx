@@ -1,4 +1,4 @@
-import { css, cx } from '../../../styled-system/css';
+import { css } from '../../../styled-system/css';
 import { PetCompanion, petSafeAreaStyle } from '../../editorial/mascot';
 import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
 import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
@@ -6,6 +6,8 @@ import { Button } from '../../editorial/primitives/controls/Button.tsx';
 import { Panel } from '../../editorial/primitives/feedback/Panel.tsx';
 import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
 import { listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
+import { PAGE_MEASURE_GRID_ROOMY } from '../../editorial/primitives/layout/Flow.tsx';
+import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
 import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/media/materialSymbolPaths.ts';
 import {
@@ -82,18 +84,7 @@ import type { CurrentProjectRecord } from '../../home/now/data/types.ts';
  */
 
 /** The page reads on the home route's exact column (AboutPage recipe). */
-const pageGrid = css({
-	display: 'grid',
-	gridTemplateColumns: '1fr minmax(0, min({sizes.measure}, 100% - var(--gutter) * 2)) 1fr',
-	'--gutter': { base: '{spacing.4}', md: '{spacing.6}', lg: '{spacing.8}' },
-	'& > *': { gridColumn: '2', minWidth: '0' },
-	// The chapter gap: one step per section boundary. In-group
-	// proximity is each section's own row rhythm (see the row/metric
-	// styles below), so the three spacing levels stay distinct.
-	rowGap: { base: '10', md: '12' },
-	paddingBlockEnd: { base: '6', md: '10' },
-	color: 'text.default',
-});
+const pageGrid = css(PAGE_MEASURE_GRID_ROOMY);
 
 /** Section heading — full width, the home title voice, with its count. */
 const sectionHeading = css({
@@ -206,14 +197,6 @@ const headingCount = css({
 	whiteSpace: 'nowrap',
 });
 
-/** The compact named rows below the 主軸 card — divider rows on the ground. */
-const rowList = css({
-	listStyle: 'none',
-	margin: '0',
-	padding: '0',
-	display: 'grid',
-});
-
 const rowItem = css({
 	display: 'flex',
 	flexWrap: 'wrap',
@@ -264,15 +247,6 @@ const observedMeta = css({
 	fontVariantNumeric: 'tabular-nums',
 	color: 'text.muted',
 	lineHeight: '1.7',
-});
-
-/** The full ranked rows (substantial contribution share). */
-const rankList = css({
-	listStyle: 'none',
-	margin: '0',
-	padding: '0',
-	display: 'grid',
-	gap: '4',
 });
 
 const rankItem = css({
@@ -358,14 +332,6 @@ const rankValue = css({
  * content needs. The rank numbers continue the ranked sequence, so
  * the order survives the density change.
  */
-const compactList = css({
-	listStyle: 'none',
-	margin: '0',
-	padding: '0',
-	display: 'grid',
-	gap: '2',
-});
-
 const compactItem = css({
 	display: 'flex',
 	flexWrap: 'wrap',
@@ -580,7 +546,7 @@ function NamedRows({
 	today,
 }: { records: readonly CurrentProjectRecord[]; today: string }) {
 	return (
-		<ul data-testid="now-named-rows" className={cx(rowList, listResetClassName)}>
+		<Grid as="ul" data-testid="now-named-rows" columns={1} gap="0" className={listResetClassName}>
 			{records.map((record) => {
 				const level = record.weight?.level?.value;
 				const relative = record.updatedOn ? formatRelativeDay(record.updatedOn.value, today) : null;
@@ -604,7 +570,7 @@ function NamedRows({
 					</li>
 				);
 			})}
-		</ul>
+		</Grid>
 	);
 }
 
@@ -731,14 +697,26 @@ function ObservedFigure({
 					{`・${observationGapNote(observedDay, today)}`}
 				</p>
 				{fullRows.length > 0 ? (
-					<ol data-testid="now-observed-rows" className={cx(rankList, listResetClassName)}>
+					<Grid
+						as="ol"
+						data-testid="now-observed-rows"
+						columns={1}
+						gap="4"
+						className={listResetClassName}
+					>
 						{fullRows.map((record, index) => renderRow(record, index))}
-					</ol>
+					</Grid>
 				) : null}
 				{compactRows.length > 0 ? (
-					<ol data-testid="now-observed-compact" className={cx(compactList, listResetClassName)}>
+					<Grid
+						as="ol"
+						data-testid="now-observed-compact"
+						columns={1}
+						gap="2"
+						className={listResetClassName}
+					>
 						{compactRows.map((record, index) => renderCompact(record, fullRows.length + index))}
-					</ol>
+					</Grid>
 				) : null}
 			</div>
 		</Panel>

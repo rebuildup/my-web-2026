@@ -53,6 +53,17 @@ alone. Feature code must not set block-direction padding on a section or
 page-level container, and must not paint a section background or draw a
 section-separating rule by hand.
 
+What the gate measures is the **surface decision**, not the element. A
+raw `<section>` is a violation when its own CSS sets block rhythm
+(`paddingBlock*`, `marginBlock*`), paints a page background
+(`background`, `backgroundColor`, `backgroundImage`) or draws a section
+separator (`borderTop`, `borderBottom`). A `<section>` that carries
+layout only (`display`, `gap`, `minWidth`, tracks) is the approved page
+composition — the reference Home (`src/routes/index.tsx`) is a page
+grid whose children are plain `<section>` elements and it composes no
+`PageSection` at all, so forcing that primitive on other pages would be
+forcing an abstraction the approved design does not use (Issue #1632).
+
 Allowed exceptions, all inside L2 primitives or the primitives'
 allowlist: inline cluster padding inside a control (`Button`, `Panel`,
 `Badge`), and the page chrome owned by `editorial` itself (masthead,

@@ -2,6 +2,13 @@ import { css } from '../../../../../../styled-system/css';
 
 const fine = css({ color: 'text.default', padding: '4', display: 'flex', gap: '2' });
 
+// C-1 negative fixture: the approved Home composition (src/routes/index.tsx)
+// is a page grid whose children are plain <section> elements carrying layout
+// only. It composes no PageSection, and Issue #1632 forbids forcing that
+// abstraction on the other pages.
+const pageGrid = css({ display: 'grid', gap: '10' });
+const sectionLayout = css({ display: 'grid', gap: '3', minWidth: '0' });
+
 export function CleanPage({ items }: { items: string[] }) {
 	return (
 		<div className={fine}>
@@ -12,6 +19,11 @@ export function CleanPage({ items }: { items: string[] }) {
 			<ul>
 				<li>plain item</li>
 			</ul>
+			<div className={pageGrid}>
+				<section className={sectionLayout} aria-labelledby="clean-h2">
+					<h2 id="clean-h2">layout-only section</h2>
+				</section>
+			</div>
 		</div>
 	);
 }

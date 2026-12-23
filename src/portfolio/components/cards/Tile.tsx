@@ -1,5 +1,6 @@
 import { css } from '../../../../styled-system/css';
 import { Badge } from '../../../editorial/primitives/controls/Badge.tsx';
+import { MEDIA_LINK_CHROME } from '../../../editorial/primitives/controls/compact-surfaces.ts';
 import { Panel } from '../../../editorial/primitives/feedback/Panel.tsx';
 import { StateMark } from '../../../editorial/primitives/feedback/StateMark.tsx';
 import { cardTitleClassName } from '../../../editorial/primitives/type/card-title.ts';
@@ -99,10 +100,7 @@ const EMPTY_MEDIA_LABEL = 'no media';
  * underline step is the hover response, and this surface stays
  * outside the `data-motion` contract.
  */
-const thumbLinkClassName = /*#__PURE__*/ css({
-	display: 'block',
-	minWidth: '0',
-	borderRadius: 'md',
+const thumbLinkClassName = /*#__PURE__*/ css(MEDIA_LINK_CHROME, {
 	_focusVisible: focusRing,
 });
 

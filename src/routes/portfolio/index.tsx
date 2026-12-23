@@ -7,6 +7,7 @@ import { breadcrumbsChrome } from '../../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/menu/Breadcrumbs.tsx';
 import { Button } from '../../editorial/primitives/controls/Button.tsx';
 import { ControlLink } from '../../editorial/primitives/controls/ControlLink.tsx';
+import { FACET_CHIP } from '../../editorial/primitives/controls/compact-surfaces.ts';
 import { Container } from '../../editorial/primitives/layout/Container.tsx';
 import { cardTitleClassName } from '../../editorial/primitives/type/card-title.ts';
 import { bodySansMd, focusRing, pageTitle } from '../../editorial/primitives/type/shared-styles.ts';
@@ -535,27 +536,7 @@ function CategoryChip({
 			type="button"
 			aria-pressed={active}
 			onClick={onSelect}
-			className={css({
-				display: 'grid',
-				gap: '1.5',
-				justifyItems: 'start',
-				textAlign: 'start',
-				paddingInline: '3',
-				paddingBlock: '2',
-				borderWidth: '1px',
-				borderStyle: 'solid',
-				borderColor: active ? 'transparent' : 'border.subtle',
-				borderRadius: 'md',
-				backgroundColor: active ? 'bg.accent' : 'bg.surface',
-				color: active ? 'text.inverse' : 'text.default',
-				cursor: 'pointer',
-				fontFamily: 'sans',
-				fontWeight: active ? '700' : '500',
-				flexShrink: '0',
-				whiteSpace: 'nowrap',
-				fontSize: 'xs',
-				_focusVisible: focusRing,
-			})}
+			className={cx(css(FACET_CHIP), css({ _focusVisible: focusRing }))}
 		>
 			<span className={css({ display: 'flex', alignItems: 'baseline', gap: '1.5' })}>
 				{label}

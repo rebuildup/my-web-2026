@@ -304,6 +304,44 @@ test('valid markup is not reported — false positives are the failure mode', as
 		assert.deepEqual(errorRules('<fieldset><legend>L</legend><p>b</p></fieldset>'), []);
 	});
 
+	await t.test('a <summary> may hold heading content, and nothing else block-level', () => {
+		// HTML spec: summary's content model is "phrasing content,
+		// optionally intermixed with heading content". The engine used to
+		// model it as bare `phrasing`, so a disclosure face that carried a
+		// real <h2> failed as invalid nesting and the /privacy registry
+		// imitated a heading with role="heading" instead (Issue #1632).
+		assert.deepEqual(
+			errorRules(
+				'<details><summary><span>eyebrow</span><h2>title</h2><span>marker</span></summary><p>body</p></details>',
+			),
+			[],
+			'a heading is heading content wherever it sits inside the summary',
+		);
+		assert.deepEqual(
+			errorRules('<details><summary><h4>item</h4></summary><p>body</p></details>'),
+			[],
+		);
+		// The hybrid is exactly phrasing + heading: block content is still
+		// an error, which is what keeps the old workaround honest.
+		assert.ok(
+			errorRules('<details><summary><div>block</div></summary></details>').includes(
+				'invalid-nesting',
+			),
+		);
+		// A heading is still not phrasing content, so it stays invalid in a
+		// phrasing-only parent — the hybrid is `summary`'s alone.
+		assert.ok(errorRules('<button><h2>title</h2></button>').includes('invalid-nesting'));
+		// ... and a summary may still not appear outside a <details>.
+		const orphan = validateHtml(document('<div><summary>x</summary></div>')).messages;
+		assert.ok(
+			orphan.some(
+				(message) =>
+					message.rule === 'invalid-nesting' &&
+					message.message === 'Element "summary" not allowed as child of element "div".',
+			),
+		);
+	});
+
 	await t.test('a JSON-LD script type is a MIME type, not a bad keyword', () => {
 		assert.ok(
 			!errorRules('<p>x</p>', { head: '<script type="application/ld+json">{}</script>' }).includes(

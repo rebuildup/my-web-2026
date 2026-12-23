@@ -410,16 +410,6 @@
 			}
 		},
 		{
-			"path": "src/portfolio/components/views/DesignView.tsx",
-			"clauses": ["C-4"],
-			"reason": "justified: dense variable-span tile mosaic (gridAutoFlow dense + minmax auto rows + per-item column spans) has no Grid preset",
-			"signatures": {
-				"gridAutoFlow": 1,
-				"gridAutoRows": 1,
-				"gridTemplateColumns": 1
-			}
-		},
-		{
 			"path": "src/projects/DotfilesIntroductionPage.tsx",
 			"clauses": ["C-4"],
 			"reason": "justified: provenance <dl> uses asymmetric 3fr/9fr label/value tracks, not a Grid preset",
@@ -534,7 +524,7 @@
 			"clauses": ["C-1"],
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
 			"signatures": {
-				"raw <section> element": 1
+				"<section> paddingBlock": 1
 			}
 		},
 		{
@@ -542,7 +532,7 @@
 			"clauses": ["C-1"],
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
 			"signatures": {
-				"raw <section> element": 1
+				"<section> paddingBlock": 1
 			}
 		},
 		{
@@ -550,9 +540,9 @@
 			"clauses": ["C-1", "C-3"],
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
 			"signatures": {
+				"<section> paddingBlock": 1,
 				"background: bg.accent": 1,
 				"paddingBlock on surface object": 1,
-				"raw <section> element": 1,
 				"surface + block padding/min-height outside PageSection": 1
 			}
 		},
@@ -561,9 +551,9 @@
 			"clauses": ["C-1", "C-3"],
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
 			"signatures": {
+				"<section> paddingBlock": 1,
 				"background: bg.accent": 1,
 				"paddingBlock on surface object": 1,
-				"raw <section> element": 1,
 				"surface + block padding/min-height outside PageSection": 1
 			}
 		},
@@ -572,7 +562,7 @@
 			"clauses": ["C-1"],
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
 			"signatures": {
-				"raw <section> element": 1
+				"<section> paddingBlock": 1
 			}
 		},
 		{
@@ -580,7 +570,7 @@
 			"clauses": ["C-1"],
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
 			"signatures": {
-				"raw <section> element": 1
+				"<section> paddingBlock": 1
 			}
 		},
 		{
@@ -588,9 +578,10 @@
 			"clauses": ["C-1", "C-3"],
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
 			"signatures": {
+				"<section> paddingBlock": 1,
+				"<section> background": 1,
 				"background: bg.surface": 2,
 				"paddingBlock on surface object": 2,
-				"raw <section> element": 1,
 				"surface + block padding/min-height outside PageSection": 2
 			}
 		},
@@ -641,8 +632,7 @@
 			"reason": "justified: non-route publication-rights review document (rendered in Storybook and the license gate report only — no route imports it, verified Issue #497); its <section> elements are per-record document subsections and its grid/list are the review table layout, not page composition",
 			"signatures": {
 				"background: bg.canvas": 1,
-				"background: bg.subtle": 1,
-				"raw <section> element": 4
+				"background: bg.subtle": 1
 			}
 		},
 		{
@@ -656,20 +646,11 @@
 			}
 		},
 		{
-			"path": "src/personal/handle-map/Page.tsx",
-			"clauses": ["C-1"],
-			"reason": "justified: Issue #709 personal-document preview — Storybook demo surface with no route importer (verified by import scan); boxed rows are the document specimen, not page composition",
-			"signatures": {
-				"raw <section> element": 1
-			}
-		},
-		{
 			"path": "src/personal/melting-face/Page.tsx",
 			"clauses": ["C-1", "C-3"],
 			"reason": "justified: Issue #709 personal-document preview — Storybook demo surface with no route importer (verified by import scan); specimen document layout, not page composition",
 			"signatures": {
 				"paddingBlock on surface object": 1,
-				"raw <section> element": 1,
 				"surface + block padding/min-height outside PageSection": 1
 			}
 		},
@@ -737,7 +718,7 @@
 			"clauses": ["C-1"],
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
 			"signatures": {
-				"raw <section> element": 1
+				"<section> paddingBlock": 1
 			}
 		},
 		{
@@ -745,7 +726,7 @@
 			"clauses": ["C-1", "C-3"],
 			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
 			"signatures": {
-				"raw <section> element": 6,
+				"<section> marginBlockStart": 1,
 				"surface + block padding/min-height outside PageSection": 2
 			}
 		},
@@ -763,7 +744,6 @@
 			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
 			"signatures": {
 				"paddingBlock on surface object": 2,
-				"raw <section> element": 1,
 				"surface + block padding/min-height outside PageSection": 2
 			}
 		},
@@ -788,7 +768,7 @@
 			"clauses": ["C-1"],
 			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
 			"signatures": {
-				"raw <section> element": 2
+				"<section> paddingBlock": 2
 			}
 		},
 		{
@@ -804,8 +784,9 @@
 			"clauses": ["C-1"],
 			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
 			"signatures": {
-				"borderTop: 1px solid {colors.border.subtle}": 1,
-				"raw <section> element": 1
+				"<section> paddingBlock": 1,
+				"<section> borderTop": 1,
+				"borderTop: 1px solid {colors.border.subtle}": 1
 			}
 		},
 		{
@@ -821,8 +802,39 @@
 			"clauses": ["C-1", "C-3"],
 			"reason": "justified: page chrome — the Home masthead band and footer are section-scale surfaces owned by the ported owner-edited composition, pending the PageSection migration (Issue #1479 port of #1478)",
 			"signatures": {
-				"raw <section> element": 2,
 				"surface + block padding/min-height outside PageSection": 2
+			}
+		},
+		{
+			"path": "src/about/components/LinksPage.tsx",
+			"clauses": ["C-3"],
+			"reason": "justified: icon-tile chrome, not a section band — the 36px leading mark of a link row carries `bg.subtle` + a radius so the glyph sits in a quiet well inside the ledger face (the same role Media.tsx exempts); its `height: 9` is the tile box, not section rhythm",
+			"signatures": {
+				"surface + block padding/min-height outside PageSection": 1
+			}
+		},
+		{
+			"path": "src/routes/now/Page.tsx",
+			"clauses": ["C-3"],
+			"reason": "justified: progress-bar chrome, not a section band — the ranked-contribution bar is a 2px track plus an absolutely-positioned accent fill (insetBlock 0); the measured `height` is the rule, never section rhythm",
+			"signatures": {
+				"surface + block padding/min-height outside PageSection": 1
+			}
+		},
+		{
+			"path": "src/routes/portfolio/index.tsx",
+			"clauses": ["C-3"],
+			"reason": "justified: progress-bar chrome, not a section band — the facet-share track is a 0.5-unit rule with `bg.subtle` behind the accent fill; a 2px rule is never a PageSection surface",
+			"signatures": {
+				"surface + block padding/min-height outside PageSection": 1
+			}
+		},
+		{
+			"path": "src/routes/tools.$slug.tsx",
+			"clauses": ["C-3"],
+			"reason": "justified: state-tile chrome, not a section band — the 48px square that carries a state glyph (or the 404 code) on the Panel ground, the same icon-tile step the /tools index rows use (Issue #1560); the measured width/height are the tile box",
+			"signatures": {
+				"surface + block padding/min-height outside PageSection": 1
 			}
 		}
 	],
@@ -921,26 +933,6 @@
 			}
 		},
 		{
-			"path": "src/portfolio/components/views/DesignView.tsx",
-			"clauses": ["C-6"],
-			"reason": "justified: dense variable-span tile mosaic (gridAutoFlow dense + minmax auto rows + per-item column spans) has no Grid preset",
-			"signatures": {
-				"<a> height": 1
-			}
-		},
-		{
-			"path": "src/portfolio/components/views/VideoView.tsx",
-			"clauses": ["C-6"],
-			"reason": "justified: circular play/close overlay media controls + cover/title link focus rings are not Button/TextLink vocabulary",
-			"signatures": {
-				"<button> backgroundColor": 2,
-				"<button> borderColor": 2,
-				"<button> borderRadius": 2,
-				"<button> borderStyle": 2,
-				"<button> borderWidth": 2
-			}
-		},
-		{
 			"path": "src/routes/admin.invitations.tsx",
 			"clauses": ["C-6"],
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
@@ -1034,14 +1026,6 @@
 				"<li> borderWidth": 1,
 				"<ol> display": 1,
 				"<ul> display": 1
-			}
-		},
-		{
-			"path": "src/portfolio/components/views/DesignView.tsx",
-			"clauses": ["C-5"],
-			"reason": "justified: dense variable-span tile mosaic (gridAutoFlow dense + minmax auto rows + per-item column spans) has no Grid preset",
-			"signatures": {
-				"<ol> display": 1
 			}
 		},
 		{
@@ -1241,9 +1225,9 @@
 		{
 			"path": "src/routes/portfolio/index.tsx",
 			"clauses": ["C-8"],
-			"reason": "justified: parseFacets is a query-param transform, not a rendered collection",
+			"reason": "justified: five sites, three grounds — /portfolio is a declared C-8 indexOwner: `pageItems` (708) is its already-paginated slice and the facet lanes (660) index the canon; the `catalogue` memo (152) and `parseFacets` (800) are projections, not rendered collections; `EXPLORER_FACETS` (615) is the closed facet vocabulary",
 			"signatures": {
-				"unbounded .map(": 1
+				"unbounded .map(": 5
 			}
 		},
 		{
@@ -1257,17 +1241,17 @@
 		{
 			"path": "src/routes/profiles/StackPage.tsx",
 			"clauses": ["C-8"],
-			"reason": "justified: /stack is the index route that owns full stack enumeration (ADR-0022 C-8)",
+			"reason": "justified: eight sites, three grounds — /stack is the declared C-8 indexOwner (section blocks 260, group and entry rows 521/650); `RUN_FIGURE_NODES` (431) and its `itemIds` (450) are the run figure’s closed node set, the icon groups (528) the committed skill registry, the check statuses (1053) the closed `StackCheckStatus` set; `biomeSettingsRows` (1124) builds table rows rather than rendering a collection",
 			"signatures": {
-				"unbounded .map(": 3
+				"unbounded .map(": 8
 			}
 		},
 		{
 			"path": "src/routes/tools.$slug.tsx",
 			"clauses": ["C-8"],
-			"reason": "justified: policy-violation list is a closed diagnostic vocabulary, not an open data collection. Was 3 signatures; #1525 moved the back-link onto the TextLink primitive (href within the scanner's proximity window), so the third .map (allViolations) is no longer counted — the semantic justification for the remaining two is unchanged",
+			"reason": "justified: three sites on the closed-diagnostic-vocabulary ground — the policy and privacy violation lists (660, 661) are a fixed set of codes, and the report list (722) renders them; /tools is a declared C-8 indexOwner for the catalogue",
 			"signatures": {
-				"unbounded .map(": 2
+				"unbounded .map(": 3
 			}
 		},
 		{
@@ -1300,6 +1284,22 @@
 			"reason": "justified: Home sections render the owner's curated pins-first selection; the full work enumeration lives on /portfolio (ADR-0022 C-8, Issue #1479 port of #1478)",
 			"signatures": {
 				"unbounded .map(": 10
+			}
+		},
+		{
+			"path": "src/home/privacy/registry.tsx",
+			"clauses": ["C-8"],
+			"reason": "justified: the registry is a CLOSED published-lifecycle record — one store’s field rows (315) and its per-entry sender set (342) are fixed data, and /privacy is the surface that must publish every store it keeps (same ground as src/home/privacy/notice.tsx)",
+			"signatures": {
+				"unbounded .map(": 2
+			}
+		},
+		{
+			"path": "src/routes/now/Page.tsx",
+			"clauses": ["C-8"],
+			"reason": "justified: /now is a declared C-8 indexOwner, so the named rows (569) and the observed rows (726, 737) ARE the enumeration; the other two are projections — Math.max over contributions (627) and the activity `.map(...).find(...)` lookup behind the page map (767)",
+			"signatures": {
+				"unbounded .map(": 5
 			}
 		}
 	],

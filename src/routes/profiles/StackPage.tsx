@@ -1,13 +1,17 @@
 import { Fragment } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { CodeBlock, DataTable, type TableRow } from '../../editorial/blocks/table.tsx';
+import { Divider } from '../../editorial/primitives/blocks/Divider.tsx';
 import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
 import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
 import { Button } from '../../editorial/primitives/controls/Button.tsx';
 import { Disclosure } from '../../editorial/primitives/controls/Disclosure.tsx';
+import { COUNT_CHIP } from '../../editorial/primitives/controls/compact-surfaces.ts';
 import { Panel } from '../../editorial/primitives/feedback/Panel.tsx';
 import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
+import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
+import { PAGE_MEASURE_GRID } from '../../editorial/primitives/layout/Flow.tsx';
 import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/media/materialSymbolPaths.ts';
 import {
@@ -58,15 +62,7 @@ import type { StackCheckStatus, StackFactRow } from './stack.ts';
  * between two flexible gutters, every direct child on column 2.
  * (`src/routes/index.tsx` `HomeRoute` main.)
  */
-const pageGrid = css({
-	display: 'grid',
-	gridTemplateColumns: '1fr minmax(0, min({sizes.measure}, 100% - var(--gutter) * 2)) 1fr',
-	'--gutter': { base: '{spacing.4}', md: '{spacing.6}', lg: '{spacing.8}' },
-	'& > *': { gridColumn: '2', minWidth: '0' },
-	rowGap: { base: '6', md: '8' },
-	paddingBlockEnd: { base: '6', md: '10' },
-	color: 'text.default',
-});
+const pageGrid = css(PAGE_MEASURE_GRID);
 
 /** Section heading — stacked, full width, the home title voice. */
 const sectionHeading = css({
@@ -93,20 +89,8 @@ const groupLabel = css({
 	color: 'text.muted',
 });
 
-/** The small stat / count chip (hero row, section counts). */
-const countChip = css({
-	display: 'inline-flex',
-	alignItems: 'center',
-	paddingInline: '2',
-	paddingBlock: '1',
-	borderRadius: 'sm',
-	backgroundColor: 'bg.subtle',
-	fontFamily: 'mono',
-	fontSize: 'xs',
-	fontWeight: '600',
-	color: 'text.muted',
-	whiteSpace: 'nowrap',
-});
+/** The small stat / count chip — the chrome itself is `editorial`'s. */
+const countChip = css(COUNT_CHIP);
 
 /** Item name row: icon face + name + version, inline. */
 const itemNameRow = css({
@@ -533,18 +517,7 @@ function IconPlane() {
 								<h3 className={groupLabel}>{group.label}</h3>
 								<span className={countChip}>{group.icons.length}</span>
 							</div>
-							<ul
-								aria-label={group.label}
-								className={css({
-									listStyle: 'none',
-									margin: '0',
-									padding: '0',
-									display: 'flex',
-									flexWrap: 'wrap',
-									alignItems: 'center',
-									gap: '2',
-								})}
-							>
+							<Cluster as="ul" aria-label={group.label} gap="2" className={listResetClassName}>
 								{group.icons.map(([id, title]) => (
 									<li key={id} title={title}>
 										<img
@@ -574,7 +547,7 @@ function IconPlane() {
 										</span>
 									</li>
 								))}
-							</ul>
+							</Cluster>
 						</div>
 					))}
 				</div>
@@ -650,17 +623,17 @@ function StackSectionBlock({ section }: { section: StackSectionView }) {
 					{section.description}
 				</p>
 			) : null}
-			<ul
+			<Grid
+				as="ul"
 				data-testid={`stack-items-${section.id}`}
 				aria-label={section.title}
+				columns={2}
+				gap="2"
 				className={cx(
 					listResetClassName,
 					css({
 						margin: '0',
 						marginBlockStart: { base: '2', md: '3' },
-						display: 'grid',
-						gap: { base: '2', md: '2' },
-						gridTemplateColumns: { base: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' },
 						alignItems: 'start',
 						'& > li': { minWidth: 0 },
 					}),
@@ -670,7 +643,7 @@ function StackSectionBlock({ section }: { section: StackSectionView }) {
 				{rest.map((item) => (
 					<StackEntryRow key={item.id} item={item} variant="index" />
 				))}
-			</ul>
+			</Grid>
 			{rest.length > 0 ? (
 				<p lang="ja" className={cx(sectionNote, css({ margin: 0 }))}>
 					そのほか {rest.length} 件 — 項目名を展開すると責務・採用理由・根拠が読めます。
@@ -933,8 +906,6 @@ const indexDetails = css({
 		paddingInline: '3',
 		paddingBlock: '2',
 		paddingBlockEnd: '4',
-		borderTop: '1px solid',
-		borderTopColor: 'border.subtle',
 	},
 });
 
@@ -982,6 +953,7 @@ function StackEntryRow({
 				<summary>
 					<EntryName item={item} size={20} nameSize="sm" />
 				</summary>
+				<Divider />
 				<div>
 					<ItemDetailBody item={item} withResponsibility />
 				</div>
@@ -1000,13 +972,8 @@ function ClosingBand() {
 		// (contact / the repository itself) instead of dead-ending at
 		// the last item. On the ground with a hairline, like the
 		// catalog above — no extra white face at the page's end.
-		<footer
-			className={css({
-				borderTop: '1px solid',
-				borderTopColor: 'border.subtle',
-				paddingBlockStart: { base: '4', md: '6' },
-			})}
-		>
+		<footer className={css({ paddingBlockStart: { base: '4', md: '6' } })}>
+			<Divider />
 			<Stack gap="3">
 				<div
 					className={css({ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', gap: '3' })}

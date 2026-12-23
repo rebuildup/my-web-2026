@@ -4,6 +4,8 @@ import { ControlLink } from '../../editorial/primitives/controls/ControlLink.tsx
 import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
 import { Container } from '../../editorial/primitives/layout/Container.tsx';
 import { listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
+import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
+import { LEDGER_FACE } from '../../editorial/primitives/layout/Flow.tsx';
 import { BrandGlyph, X_PATH } from '../../editorial/primitives/media/BrandGlyph.tsx';
 import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
 import {
@@ -167,19 +169,7 @@ function SiteCardRow({ group }: { group: AboutLinkGroup }) {
 			className={css({ display: 'grid', gap: '3' })}
 		>
 			<GroupHeading group={group} />
-			<ul
-				className={cx(
-					listResetClassName,
-					css({
-						display: 'grid',
-						gridTemplateColumns: { base: '1fr', md: 'repeat(3, minmax(0, 1fr))' },
-						gap: '1',
-						padding: '2',
-						backgroundColor: 'bg.surface',
-						borderRadius: 'md',
-					}),
-				)}
-			>
+			<ul className={cx(listResetClassName, css(LEDGER_FACE))}>
 				{group.links.map((link) => (
 					<li key={link.id} className={css({ minWidth: '0' })}>
 						<SiteRow link={link} />
@@ -247,16 +237,19 @@ function LinkGroupSection({ group }: { group: AboutLinkGroup }) {
 			className={css({ display: 'grid', gap: '3' })}
 		>
 			<GroupHeading group={group} />
-			<ul
+			<Grid
+				as="ul"
 				data-testid={`links-group-${group.id}`}
-				className={cx(listResetClassName, css({ display: 'grid', gap: '1' }))}
+				columns={1}
+				gap="1"
+				className={listResetClassName}
 			>
 				{group.links.map((link) => (
 					<li key={link.id} className={css({ minWidth: '0' })}>
 						<LinkRow link={link} />
 					</li>
 				))}
-			</ul>
+			</Grid>
 		</section>
 	);
 }

@@ -9,6 +9,7 @@ import { PageSection } from '../editorial/primitives/blocks/scaffold/PageSection
 import { Badge } from '../editorial/primitives/controls/Badge.tsx';
 import { Button } from '../editorial/primitives/controls/Button.tsx';
 import { Panel } from '../editorial/primitives/feedback/Panel.tsx';
+import { Stack, listResetClassName } from '../editorial/primitives/layout/Flow.tsx';
 import { MaterialSymbol } from '../editorial/primitives/media/Symbol.tsx';
 import {
 	ARROW_FORWARD_PATH,
@@ -717,17 +718,7 @@ function BlockedPlaceholder({
 							<p lang="en" className={css(eyebrowMonoXs, { color: 'text.muted' })}>
 								Violation report
 							</p>
-							<ul
-								data-tool-policy-violations
-								className={css({
-									margin: '0',
-									padding: '0',
-									listStyleType: 'none',
-									display: 'flex',
-									flexDirection: 'column',
-									gap: '2',
-								})}
-							>
+							<Stack as="ul" data-tool-policy-violations gap="2" className={listResetClassName}>
 								{allViolations.map((v) => (
 									<li
 										key={`${v.code}-${v.message}`}
@@ -750,7 +741,7 @@ function BlockedPlaceholder({
 										<span className={css(noteSansSm, { color: 'text.muted' })}>{v.message}</span>
 									</li>
 								))}
-							</ul>
+							</Stack>
 						</div>
 					</div>
 				</Panel>

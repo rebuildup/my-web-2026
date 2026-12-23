@@ -206,7 +206,7 @@ export const PORTFOLIO_SEED: readonly PortfolioSeedEntry[] = [
 		motivationMd:
 			'agent に workflow を渡すたびに同じ説明を繰り返す状況を減らすため、engineering / design の意思決定と ADR を Skill 形式で公開。',
 		retrospectiveMd:
-			'my-web-2026 側にも design / engineering / release / recovery / policy / quality / runtime の各 Skills を import 済み (`skills/<skill>/SKILL.md`)。',
+			'my-web-2026 側にも design / engineering / release / recovery / policy / quality / runtime の各 Skills を導入済み (`skills-lock.json` から復元)。',
 		pinned: false,
 		displayOrder: 40,
 	},

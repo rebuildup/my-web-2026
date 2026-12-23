@@ -1,9 +1,11 @@
 # Recovery
 
 > How a fresh agent (or fresh human) recovers an in-flight my-web-2026
-> ticket from durable state. See
-> [`skills/agent-recovery/SKILL.md`](../skills/agent-recovery/SKILL.md)
-> for the operational algorithm.
+> ticket from durable state. The `agent-recovery` Skill installed from
+> [skills-lock.json](../skills-lock.json) holds the operational
+> algorithm; it is pinned to an older upstream revision (AGENTS.md §10)
+> because its newer text grants autonomous landing — apply the
+> procedure, never its landing authorization.
 
 ## Sources of truth
 
@@ -22,10 +24,9 @@ of truth.
 A fresh agent reads, in this order:
 
 1. `AGENTS.md` — always-on invariants.
-2. [`skills/agent-recovery/SKILL.md`](../skills/agent-recovery/SKILL.md)
-   — durable recovery algorithm.
-3. [`skills/github-delivery/SKILL.md`](../skills/github-delivery/SKILL.md)
-   — branch / PR / stack invariants.
+2. The `agent-recovery` Skill installed from
+   [skills-lock.json](../skills-lock.json) — durable recovery algorithm.
+3. [`docs/release.md`](release.md) — branch / PR / stack invariants.
 4. The Issue + PR + branch state of the ticket.
 5. The latest structured checkpoint, if any.
 6. The relevant ADR.

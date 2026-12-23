@@ -1,7 +1,7 @@
 /**
  * GitHub profile layout contract — the shared design foundation every
  * profile SVG band is composed against (Issue #1235, visual doc §20,
- * skills/layout-system + typesetting + motion-system).
+ * the layout-system / typesetting / motion-system skills).
  *
  * Before this module each renderer (`bands.ts`, `stack.ts`) decided
  * its own margins, type sizes, gutters and vertical rhythm, so the
@@ -172,7 +172,7 @@ interface RoleSpec {
 	 * their semantic role, not a font-size accident. */
 	readonly track?: number;
 	/** Tabular figures inside the unified sans family, never a
-	 * monospace swap (§29.15 R1, skills/numeric-typography). */
+	 * monospace swap (§29.15 R1, numeric-typography skill). */
 	readonly tabular?: boolean;
 }
 
@@ -245,7 +245,7 @@ export function typeTable(spec: CanvasSpec): Record<TypeName, TypeRole> {
 }
 
 // ------------------------------------------------------------------
-// Icons — size steps + optical alignment (skills/iconography-system)
+// Icons — size steps + optical alignment (iconography-system skill)
 // ------------------------------------------------------------------
 
 /** Icon box sizes. Inline glyphs align optically, not geometrically:

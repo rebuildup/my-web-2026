@@ -1,458 +1,501 @@
 {
-	"version": 1,
-	"hashAlgorithm": {
-		"algorithm": "sha256",
-		"scope": "skill directory",
-		"definition": "sha256 over, for every regular file under the skill directory (recursive, excluding .git/ and node_modules/) in ascending order of the lower-cased relative path: the relative path (with '/' separators) followed by the raw file bytes."
-	},
 	"skills": {
 		"accessibility-audit": {
-			"source": "rebuildup/design-skills",
+			"commit": "5ca210a1b8a72ec3857a50caf7f25971b1b111b6",
+			"computedHash": "ab7e0fb8301ccb5981dc42873154f67b017eea3ad1e776626379fb3cba9d373e",
 			"ref": "v0.7.1",
-			"sourceType": "github",
 			"skillPath": "skills/accessibility-audit/SKILL.md",
-			"computedHash": "e23653bdb68e3e867e4cd4159846df8683279393ddbff0f6f846e41e5966f8a7"
+			"source": "rebuildup/design-skills",
+			"sourceType": "github"
 		},
 		"agent-delivery-estimation": {
-			"source": "rebuildup/aude-skills",
-			"ref": "v0.14.1",
-			"sourceType": "github",
+			"commit": "73b28b946ac59269363df1d1716f982e2b8a8e41",
+			"computedHash": "2e6a1cee81b02b8d806cdce8ad503875635ebe58afa4ea25063ce09f95886292",
+			"ref": "v0.20.1",
 			"skillPath": "skills/agent-delivery-estimation/SKILL.md",
-			"computedHash": "e3002785d5a936a92dd89413e4e76a88085b0c8fa178e084bd40bfe4dbae8de4"
+			"source": "rebuildup/aude-skills",
+			"sourceType": "github"
 		},
 		"agent-recovery": {
-			"source": "rebuildup/aude-skills",
+			"commit": "c4b2e6a704af1c31bb410733ddeb6e779e2a202d",
+			"computedHash": "e3b477e09f7abba588f4d17643af7664a2269edb2d9ce7c68b33a2216ca99de3",
 			"ref": "0.1.1",
-			"sourceType": "github",
 			"skillPath": "skills/agent-recovery/SKILL.md",
-			"computedHash": "af5ebbf366bb27880fd63b4ef1b87d6cdd42d7f4aacece76726118ba3af6e52f"
+			"source": "rebuildup/aude-skills",
+			"sourceType": "github"
 		},
 		"cf-cli": {
-			"source": "cloudflare/skills",
-			"ref": "ff191de7d903788eceaf516a514ae7d3b56b924a",
-			"sourceType": "github",
+			"commit": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+			"computedHash": "8e98793542b60a7c4a12496e90915ef4cf6d55fe8707061429cb4b0d6c6b0f3c",
+			"ref": "632f781b4a1f889050af7dbf70e83375135ba1ad",
 			"skillPath": "skills/cf-cli/SKILL.md",
-			"computedHash": "439ebbec66d43c5bf28dea7468625c118c136cb810e09a8ef8dcc33184a990b3"
+			"source": "cloudflare/skills",
+			"sourceType": "github"
 		},
 		"code-naming": {
-			"source": "rebuildup/aude-skills",
-			"ref": "v0.14.1",
-			"sourceType": "github",
+			"commit": "73b28b946ac59269363df1d1716f982e2b8a8e41",
+			"computedHash": "0d7d83dd0ea8a3d49688f0832e32f4430e0446a69740d31144cf3e62f9b9d911",
+			"ref": "v0.20.1",
 			"skillPath": "skills/code-naming/SKILL.md",
-			"computedHash": "6fb5ddde396c93953c82a44accdcec17e395f3cbdcc0fe62034261836f10f9d5"
+			"source": "rebuildup/aude-skills",
+			"sourceType": "github"
 		},
 		"cognitive-accessibility": {
-			"source": "rebuildup/design-skills",
+			"commit": "5ca210a1b8a72ec3857a50caf7f25971b1b111b6",
+			"computedHash": "ad2c3da2494d3b50ef0916c5e8a28ad2a8cb603c4750de863013e231721288c6",
 			"ref": "v0.7.1",
-			"sourceType": "github",
 			"skillPath": "skills/cognitive-accessibility/SKILL.md",
-			"computedHash": "3a4c5bfa64ae09694658ef526138cfc53dc2368e4e22cc7517914e043cd41a34"
+			"source": "rebuildup/design-skills",
+			"sourceType": "github"
 		},
 		"color-system": {
-			"source": "rebuildup/design-skills",
+			"commit": "5ca210a1b8a72ec3857a50caf7f25971b1b111b6",
+			"computedHash": "c479177c85cecb14e402f4eac1a02055083445f94f3f1d7a25345c47bfc7bcd6",
 			"ref": "v0.7.1",
-			"sourceType": "github",
 			"skillPath": "skills/color-system/SKILL.md",
-			"computedHash": "e472816781a66c00c97da3c50673a2b47eb71fafb69093f7977453331a4d3bff"
+			"source": "rebuildup/design-skills",
+			"sourceType": "github"
 		},
 		"composition-review": {
-			"source": "rebuildup/design-skills",
+			"commit": "5ca210a1b8a72ec3857a50caf7f25971b1b111b6",
+			"computedHash": "518c4f64ba99655435ccab7b0b033108e8a0e0a351bc0ac65ad4d534baf9ca09",
 			"ref": "v0.7.1",
-			"sourceType": "github",
 			"skillPath": "skills/composition-review/SKILL.md",
-			"computedHash": "5f3c437cdd99fdd653227896069024fc06b3c31ef0c52c43a065747ed2867c3f"
+			"source": "rebuildup/design-skills",
+			"sourceType": "github"
 		},
 		"content-design": {
-			"source": "rebuildup/design-skills",
+			"commit": "5ca210a1b8a72ec3857a50caf7f25971b1b111b6",
+			"computedHash": "d9cedbe1c9415c9fc316ea689b1c9929b13a402468c9bc61b05a1ae3ca8ffac1",
 			"ref": "v0.7.1",
-			"sourceType": "github",
 			"skillPath": "skills/content-design/SKILL.md",
-			"computedHash": "7e9bb6085607212074c142bc5cc247fbd8dc808d7ccf7497cf978a6f2f098382"
+			"source": "rebuildup/design-skills",
+			"sourceType": "github"
 		},
 		"correctness-assurance": {
-			"source": "rebuildup/aude-skills",
-			"ref": "v0.14.1",
-			"sourceType": "github",
+			"commit": "73b28b946ac59269363df1d1716f982e2b8a8e41",
+			"computedHash": "075a6d6eaf0e4899b2d736bfbca7d3b77bc229afcaaa941d9841b3bdb5a38b32",
+			"ref": "v0.20.1",
 			"skillPath": "skills/correctness-assurance/SKILL.md",
-			"computedHash": "c59b3d4227951dbfb2842198f981a7d303b5099bfad24f9ace3c97f3ce7a71dc"
+			"source": "rebuildup/aude-skills",
+			"sourceType": "github"
 		},
 		"dark-mode-design": {
-			"source": "rebuildup/design-skills",
+			"commit": "5ca210a1b8a72ec3857a50caf7f25971b1b111b6",
+			"computedHash": "6fdd01656f2c17a712c2c76e5a93881873a2d06f620dbc121afe930ede87d437",
 			"ref": "v0.7.1",
-			"sourceType": "github",
 			"skillPath": "skills/dark-mode-design/SKILL.md",
-			"computedHash": "49659161593ec35a2976ec80a571d5ace59e38097420ab49cb3e503d74517989"
-		},
-		"design-intent": {
 			"source": "rebuildup/design-skills",
-			"ref": "v0.7.1",
-			"sourceType": "github",
-			"skillPath": "skills/design-intent/SKILL.md",
-			"computedHash": "61a00f7bc2b3aa9563f64f7219339775f93cdfa546039e94102d3871dc495e11"
-		},
-		"design-refinement": {
-			"source": "rebuildup/aude-skills",
-			"ref": "v0.14.1",
-			"sourceType": "github",
-			"skillPath": "skills/design-refinement/SKILL.md",
-			"computedHash": "80511596e5b0769b6df730604365926c6b402ab9b475e459592d41f27cc4bfe1"
-		},
-		"diagnosing-bugs": {
-			"source": "mattpocock/skills",
-			"ref": "6f7f7831a625f040a8e06a0e7954826b87ce775a",
-			"sourceType": "github",
-			"skillPath": "skills/diagnosing-bugs/SKILL.md",
-			"computedHash": "ede7254edbd22fcab97a0941511f7d440d8f9a249348fea97c50987ad5501674"
-		},
-		"diagram-design": {
-			"source": "rebuildup/design-skills",
-			"ref": "v0.7.1",
-			"sourceType": "github",
-			"skillPath": "skills/diagram-design/SKILL.md",
-			"computedHash": "b3f332db6174dbb4c1722efb227e0f06b8516b45c08b17c4b8552b4c50916f92"
-		},
-		"document-design": {
-			"source": "rebuildup/design-skills",
-			"ref": "v0.7.1",
-			"sourceType": "github",
-			"skillPath": "skills/document-design/SKILL.md",
-			"computedHash": "6a1090b839f91bfc8bddffe50c0accc81dfa0557361a1cdb71e488e779b1151d"
-		},
-		"engineering-decisions": {
-			"source": "rebuildup/aude-skills",
-			"ref": "0.1.1",
-			"sourceType": "github",
-			"skillPath": "skills/engineering-decisions/SKILL.md",
-			"computedHash": "6f20fc9b2b20f9701f7103adf3c54226b6678cfb62e4d1128e85f694e8161e23"
-		},
-		"form-design": {
-			"source": "rebuildup/design-skills",
-			"ref": "v0.3.0",
-			"sourceType": "github",
-			"skillPath": "skills/form-design/SKILL.md",
-			"computedHash": "7eb1ff66ebb111a59788b40e962b0c2364c31228259f93fe2a0146945ebb7e65"
-		},
-		"github-delivery": {
-			"source": "rebuildup/aude-skills",
-			"ref": "14ce6d7f30ccb1a8bd0ec5dd93ab499015172924",
-			"sourceType": "github",
-			"skillPath": "skills/github-delivery/SKILL.md",
-			"computedHash": "80eb45acd32a5d395ccaaa2c1e2f3a63f81c3d4cd1685535b6d7f701c044930f"
-		},
-		"herdr-runtime": {
-			"source": "rebuildup/aude-skills",
-			"ref": "90cb29159b9da13431d19fd65e215e59bd48be0a",
-			"sourceType": "github",
-			"skillPath": "skills/herdr-runtime/SKILL.md",
-			"computedHash": "0e001925055b4c9f1e66cf449f00b47a733c174ac258eac3f2aff2910ec7670d"
-		},
-		"high-contrast-design": {
-			"source": "rebuildup/design-skills",
-			"ref": "v0.7.1",
-			"sourceType": "github",
-			"skillPath": "skills/high-contrast-design/SKILL.md",
-			"computedHash": "9800d70c8f7dfa10ecf2305f6213478534a90dc9862b3750f1cee3466e49fb2e"
-		},
-		"iconography-system": {
-			"source": "rebuildup/design-skills",
-			"ref": "v0.7.1",
-			"sourceType": "github",
-			"skillPath": "skills/iconography-system/SKILL.md",
-			"computedHash": "6dfe6fb7bc1b71a8d60023885124db102e7daf4f26d7c50a0c2eadde729645c8"
-		},
-		"inclusive-design": {
-			"source": "rebuildup/design-skills",
-			"ref": "v0.7.1",
-			"sourceType": "github",
-			"skillPath": "skills/inclusive-design/SKILL.md",
-			"computedHash": "76d04ea316605a7fc68ea891bffae04bd4e9e27301b58c25dcfd1f406d561562"
-		},
-		"interaction-discipline": {
-			"source": "rebuildup/aude-skills",
-			"ref": "v0.14.1",
-			"sourceType": "github",
-			"skillPath": "skills/interaction-discipline/SKILL.md",
-			"computedHash": "fec17787736fcc74042f5d566fdb9c09750dbb8f24b77a378ac374c69039867b"
-		},
-		"interaction-states": {
-			"source": "rebuildup/design-skills",
-			"ref": "v0.7.1",
-			"sourceType": "github",
-			"skillPath": "skills/interaction-states/SKILL.md",
-			"computedHash": "8ebc80eebda22036fdee55c46c0562b299dc26eca4efc495dc1486c84016dd75"
-		},
-		"keyboard-interface": {
-			"source": "rebuildup/design-skills",
-			"ref": "v0.7.1",
-			"sourceType": "github",
-			"skillPath": "skills/keyboard-interface/SKILL.md",
-			"computedHash": "bc9bc0f5e0ccd8c91b56deb77d87f24454c087dcd2dcdb9f8bb9ae947b9e82dd"
-		},
-		"layout-system": {
-			"source": "rebuildup/design-skills",
-			"ref": "v0.7.1",
-			"sourceType": "github",
-			"skillPath": "skills/layout-system/SKILL.md",
-			"computedHash": "264bbddcc7c18dfc2be51de0ac62c11470b2633fc3c98f5120591b8a693a0c8a"
-		},
-		"motion-audit": {
-			"source": "rebuildup/design-skills",
-			"ref": "v0.7.1",
-			"sourceType": "github",
-			"skillPath": "skills/motion-audit/SKILL.md",
-			"computedHash": "8dc07380244ada4b8f494badb5c3b86c57e83c0a5e385d37b34b8d78eacc2aac"
-		},
-		"motion-implement": {
-			"source": "rebuildup/design-skills",
-			"ref": "v0.7.1",
-			"sourceType": "github",
-			"skillPath": "skills/motion-implement/SKILL.md",
-			"computedHash": "90aa8d74fe6829e20450a474b4d034092496f216a8b1881b4d3629e52ee3adae"
-		},
-		"motion-review": {
-			"source": "rebuildup/design-skills",
-			"ref": "v0.7.1",
-			"sourceType": "github",
-			"skillPath": "skills/motion-review/SKILL.md",
-			"computedHash": "dc557636db0d02336aa11927bf35c0be3ff1b22d7aeddbf1222c6fb40470f905"
-		},
-		"motion-system": {
-			"source": "rebuildup/design-skills",
-			"ref": "v0.3.0",
-			"sourceType": "github",
-			"skillPath": "skills/motion-system/SKILL.md",
-			"computedHash": "d07a971cd04248c5178526f66760085c35066b85076bf2c919153bc54f7a692d"
-		},
-		"natural-japanese": {
-			"source": "rebuildup/writing-skills",
-			"ref": "43fecf59e91c3d309b4d0be1bbd53137b6b58281",
-			"sourceType": "github",
-			"skillPath": "skills/natural-japanese/SKILL.md",
-			"computedHash": "402da899bced745bfd68200227562ecb75a9319a108e5a23c52686754f3f6934"
-		},
-		"navigation-design": {
-			"source": "rebuildup/design-skills",
-			"ref": "v0.7.1",
-			"sourceType": "github",
-			"skillPath": "skills/navigation-design/SKILL.md",
-			"computedHash": "5dd1fbe335d32351a47ca1ff439a8023970049de57f3dfb93f44260c4a57f521"
-		},
-		"onboarding": {
-			"source": "rebuildup/aude-skills",
-			"ref": "0.1.1",
-			"sourceType": "github",
-			"skillPath": "skills/onboarding/SKILL.md",
-			"computedHash": "9df8226961f3ce224c900791b785771dd76b6f46fca26f0f25e36490b16a2ae5"
-		},
-		"parallel-orchestration": {
-			"source": "rebuildup/aude-skills",
-			"ref": "3d9f69a3228225f1bfd0c61605042606ebb2c479",
-			"sourceType": "github",
-			"skillPath": "skills/parallel-orchestration/SKILL.md",
-			"computedHash": "54d4d7a572ef70d1338bf19b4f499b35bb01c759f135300f352c8712eecde06b"
-		},
-		"policy-evaluation": {
-			"source": "rebuildup/aude-skills",
-			"ref": "0.1.1",
-			"sourceType": "github",
-			"skillPath": "skills/policy-evaluation/SKILL.md",
-			"computedHash": "50bcd987b360bff3e4864a0ca9c227b4f5b2fca47444e487a4428f95ef7ef98a"
-		},
-		"quality-gate": {
-			"source": "rebuildup/aude-skills",
-			"ref": "0.1.1",
-			"sourceType": "github",
-			"skillPath": "skills/quality-gate/SKILL.md",
-			"computedHash": "24891979677445657b590a6b319c5df47380bbc2d0dac2bdaee16c0437486da7"
-		},
-		"responsive-design": {
-			"source": "rebuildup/design-skills",
-			"ref": "v0.7.1",
-			"sourceType": "github",
-			"skillPath": "skills/responsive-design/SKILL.md",
-			"computedHash": "8f3ec29b8d2a62c397e89b85ff01c046825e1345d1a651b27a1151e85247c4ab"
-		},
-		"sandbox-runtime": {
-			"source": "rebuildup/aude-skills",
-			"ref": "0.1.1",
-			"sourceType": "github",
-			"skillPath": "skills/sandbox-runtime/SKILL.md",
-			"computedHash": "c9f611cd4f5feb96fb92daf6c5007989bc719d7f1dbaba0b2019e75839587fb1"
-		},
-		"secrets-management": {
-			"source": "rebuildup/aude-skills",
-			"ref": "v0.14.1",
-			"sourceType": "github",
-			"skillPath": "skills/secrets-management/SKILL.md",
-			"computedHash": "0503990897791cf757262598082f3ecfd45996f21c37837cb5300b41c4ea038d"
-		},
-		"security-audit": {
-			"source": "rebuildup/aude-skills",
-			"ref": "v0.14.1",
-			"sourceType": "github",
-			"skillPath": "skills/security-audit/SKILL.md",
-			"computedHash": "cf01f4d250eebc61162ea76d32bbb4a6b26d3b8d40c40138d52545b0245ed967"
-		},
-		"security-maintenance": {
-			"source": "rebuildup/aude-skills",
-			"ref": "v0.14.1",
-			"sourceType": "github",
-			"skillPath": "skills/security-maintenance/SKILL.md",
-			"computedHash": "e17934113a433328b82102f06b8222793c04a420849d3f1e5a303a34e2dcb35d"
-		},
-		"skill-authoring": {
-			"source": "rebuildup/writing-skills",
-			"ref": "43fecf59e91c3d309b4d0be1bbd53137b6b58281",
-			"sourceType": "github",
-			"skillPath": "skills/skill-authoring/SKILL.md",
-			"computedHash": "2c1e406f4e91d6348fd46b42c57f4bd3f5e7ff289de4549dd72bc5152c66e731"
-		},
-		"skill-selection": {
-			"source": "rebuildup/aude-skills",
-			"ref": "v0.14.2",
-			"sourceType": "github",
-			"skillPath": "skills/skill-selection/SKILL.md",
-			"computedHash": "7c42de2a174b9a25a8cfcff6ec688c7925326dd39858d82f3d2bbe2388a03993"
-		},
-		"system-quality": {
-			"source": "rebuildup/aude-skills",
-			"ref": "v0.14.1",
-			"sourceType": "github",
-			"skillPath": "skills/system-quality/SKILL.md",
-			"computedHash": "9a8e1f81b97c2a46586933c93ca346129dd78263e38e2e46b392ef37ac2559c2"
-		},
-		"table-design": {
-			"source": "rebuildup/design-skills",
-			"ref": "v0.7.1",
-			"sourceType": "github",
-			"skillPath": "skills/table-design/SKILL.md",
-			"computedHash": "8a8641e0ff2193f6d1f61f4b770c732ce7a70fd4715851bbb2dbad71a79608b2"
-		},
-		"tdd": {
-			"source": "mattpocock/skills",
-			"ref": "6f7f7831a625f040a8e06a0e7954826b87ce775a",
-			"sourceType": "github",
-			"skillPath": "skills/tdd/SKILL.md",
-			"computedHash": "daf55026f456af104a72fa43247f7bcec89e5127316dc5b1b8d675d6a9d8ce94"
-		},
-		"token-audit": {
-			"source": "rebuildup/design-skills",
-			"ref": "v0.7.1",
-			"sourceType": "github",
-			"skillPath": "skills/token-audit/SKILL.md",
-			"computedHash": "44ab2d06b44499d15a22fee61a4bf81dbc6cd24f7d76889a484889157d4889d2"
-		},
-		"touch-interface": {
-			"source": "rebuildup/design-skills",
-			"ref": "v0.7.1",
-			"sourceType": "github",
-			"skillPath": "skills/touch-interface/SKILL.md",
-			"computedHash": "df19b00349682aed007ae8ba9a0d0026909c654f72506d87d7a325dc95e97db3"
-		},
-		"typesetting": {
-			"source": "rebuildup/design-skills",
-			"ref": "v0.7.1",
-			"sourceType": "github",
-			"skillPath": "skills/typesetting/SKILL.md",
-			"computedHash": "fec513d57d87be47168cf5d738a4130bd4aeafc25c14cc24bce3ab7f6b55cd10"
-		},
-		"workers-best-practices": {
-			"source": "cloudflare/skills",
-			"ref": "ff191de7d903788eceaf516a514ae7d3b56b924a",
-			"sourceType": "github",
-			"skillPath": "skills/workers-best-practices/SKILL.md",
-			"computedHash": "afc1b560659bcbbf043741e04a865b99e7d5b094bf62573d6188a8b26de235ab"
-		},
-		"worktree-workflow": {
-			"source": "rebuildup/aude-skills",
-			"ref": "88203fc59b1fbaa8cfbc68788c88b46582d3fb2b",
-			"sourceType": "github",
-			"skillPath": "skills/worktree-workflow/SKILL.md",
-			"computedHash": "e6508c428ea36505c090f439e4dd4c5198dedc22c153350ba941fd0684cadb69"
-		},
-		"writing-discipline": {
-			"source": "rebuildup/writing-skills",
-			"ref": "43fecf59e91c3d309b4d0be1bbd53137b6b58281",
-			"sourceType": "github",
-			"skillPath": "skills/writing-discipline/SKILL.md",
-			"computedHash": "552cdb336da753e9fbffd12780b206ba740d5656720e567757d655f7b3665513"
-		},
-		"visual-hierarchy": {
-			"source": "rebuildup/design-skills",
-			"ref": "v0.7.1",
-			"sourceType": "github",
-			"skillPath": "skills/visual-hierarchy/SKILL.md",
-			"computedHash": "f134e6a2a34a72f643f972b7bf23e484eeffc34c90f09e1d9b590568a4630f70"
-		},
-		"visual-review": {
-			"source": "rebuildup/design-skills",
-			"ref": "v0.7.1",
-			"sourceType": "github",
-			"skillPath": "skills/visual-review/SKILL.md",
-			"computedHash": "1947a0377f3c9718692ae161dd50ea1128e21c4c0dd18ead944b5deed3af834b"
-		},
-		"information-density": {
-			"source": "rebuildup/design-skills",
-			"ref": "v0.7.1",
-			"sourceType": "github",
-			"skillPath": "skills/information-density/SKILL.md",
-			"computedHash": "148aec77ef9c83104adb8bd632cd94d49bcb76b1dde1f026a9919bf3ad448293"
-		},
-		"numeric-typography": {
-			"source": "rebuildup/design-skills",
-			"ref": "v0.7.1",
-			"sourceType": "github",
-			"skillPath": "skills/numeric-typography/SKILL.md",
-			"computedHash": "ea0892e96c100a588be6781faa41299cd4ea3d715ba113760c8d78cdf4ed6a3e"
-		},
-		"ui-primitive-architecture": {
-			"source": "rebuildup/design-skills",
-			"ref": "v0.7.1",
-			"sourceType": "github",
-			"skillPath": "skills/ui-primitive-architecture/SKILL.md",
-			"computedHash": "2d732b8de3cefbdf701f980f3237f5a20ed163106c990c16c7ddd8ecbd0d45e0"
-		},
-		"design-system-enforcement": {
-			"source": "rebuildup/design-skills",
-			"ref": "v0.7.1",
-			"sourceType": "github",
-			"skillPath": "skills/design-system-enforcement/SKILL.md",
-			"computedHash": "92136d76d8b27af826c79b690a58cf094708f4777c504d61ba78c56b44f8bd7c"
-		},
-		"design-review-routing": {
-			"source": "rebuildup/design-skills",
-			"ref": "v0.7.1",
-			"sourceType": "github",
-			"skillPath": "skills/design-review-routing/SKILL.md",
-			"computedHash": "793bbe64a100b2a75c8fced0f40e8466c1e4a740ec470ef3aa02f6c6acf3462a"
-		},
-		"design-discipline": {
-			"source": "rebuildup/design-skills",
-			"ref": "v0.7.1",
-			"sourceType": "github",
-			"skillPath": "skills/design-discipline/SKILL.md",
-			"computedHash": "86ad0b1ecedeab6ebea11cb7ee8516e54ba69280bba413885283c4f33c3bbe7a"
-		},
-		"reduced-motion-design": {
-			"source": "rebuildup/design-skills",
-			"ref": "v0.7.1",
-			"sourceType": "github",
-			"skillPath": "skills/reduced-motion-design/SKILL.md",
-			"computedHash": "4c49c9d8d8c5fc100cbbd7455060a58deeb13bae60889ac7e35ee944ad69ff46"
-		},
-		"resource-efficiency": {
-			"source": "rebuildup/aude-skills",
-			"ref": "v0.14.2",
-			"sourceType": "github",
-			"skillPath": "skills/resource-efficiency/SKILL.md",
-			"computedHash": "63f00f8b22a0e90fda86208c753770dc4664071242c993051c309beb2573d708"
+			"sourceType": "github"
 		},
 		"debug-execution": {
-			"source": "rebuildup/aude-skills",
-			"ref": "v0.15.0",
-			"sourceType": "github",
+			"commit": "73b28b946ac59269363df1d1716f982e2b8a8e41",
+			"computedHash": "a4f5eefcef7a6e0df198f623d4a63c993ac88cd71a7a988316d6fe68accf7566",
+			"ref": "v0.20.1",
 			"skillPath": "skills/debug-execution/SKILL.md",
-			"computedHash": "72ed3df5c12f22a4aae7c521feef268f7db442accd2682e6a92835e06ba6cef8"
+			"source": "rebuildup/aude-skills",
+			"sourceType": "github"
+		},
+		"design-discipline": {
+			"commit": "5ca210a1b8a72ec3857a50caf7f25971b1b111b6",
+			"computedHash": "6067c41b862c10b31bed686da0fce8400761b5eea6ff9542d6fc08175ca64586",
+			"ref": "v0.7.1",
+			"skillPath": "skills/design-discipline/SKILL.md",
+			"source": "rebuildup/design-skills",
+			"sourceType": "github"
+		},
+		"design-intent": {
+			"commit": "5ca210a1b8a72ec3857a50caf7f25971b1b111b6",
+			"computedHash": "c6d524d6950c72ecca3ac9ccda21fe832e48caa39bf733960a951247f2a5fcd2",
+			"ref": "v0.7.1",
+			"skillPath": "skills/design-intent/SKILL.md",
+			"source": "rebuildup/design-skills",
+			"sourceType": "github"
+		},
+		"design-refinement": {
+			"commit": "73b28b946ac59269363df1d1716f982e2b8a8e41",
+			"computedHash": "c510470b3744a81b584f3a4cfd033f1cb330039d4e7687690d52b5da26d449ed",
+			"ref": "v0.20.1",
+			"skillPath": "skills/design-refinement/SKILL.md",
+			"source": "rebuildup/aude-skills",
+			"sourceType": "github"
+		},
+		"design-review-routing": {
+			"commit": "5ca210a1b8a72ec3857a50caf7f25971b1b111b6",
+			"computedHash": "a295ec292881f094d2f76a42d777d0919df25d36430934afa24ffeee9a581b05",
+			"ref": "v0.7.1",
+			"skillPath": "skills/design-review-routing/SKILL.md",
+			"source": "rebuildup/design-skills",
+			"sourceType": "github"
+		},
+		"design-system-enforcement": {
+			"commit": "5ca210a1b8a72ec3857a50caf7f25971b1b111b6",
+			"computedHash": "60c1797560091b2a43cf9512b7d9f21ad0997f93d4049801f340a7fdf0598621",
+			"ref": "v0.7.1",
+			"skillPath": "skills/design-system-enforcement/SKILL.md",
+			"source": "rebuildup/design-skills",
+			"sourceType": "github"
+		},
+		"diagnosing-bugs": {
+			"commit": "d1478fcb140db0b93c0c8df17bcfd311844749d0",
+			"computedHash": "87c78ae966e591f9ceb177789cc5cc9de69277cd26679ffd36ca5300f430d513",
+			"ref": "v1.3.2",
+			"skillPath": "skills/engineering/diagnosing-bugs/SKILL.md",
+			"source": "mattpocock/skills",
+			"sourceType": "github"
+		},
+		"diagram-design": {
+			"commit": "5ca210a1b8a72ec3857a50caf7f25971b1b111b6",
+			"computedHash": "b22de04bbe61a74734a7c3537e0b1ae6fb1ed9e7f540d4546ebae11f5297749a",
+			"ref": "v0.7.1",
+			"skillPath": "skills/diagram-design/SKILL.md",
+			"source": "rebuildup/design-skills",
+			"sourceType": "github"
+		},
+		"document-design": {
+			"commit": "5ca210a1b8a72ec3857a50caf7f25971b1b111b6",
+			"computedHash": "e6535d515a70de71c17ccb9a448bb0720bd8b29795498db5eed1ecf03948a1bf",
+			"ref": "v0.7.1",
+			"skillPath": "skills/document-design/SKILL.md",
+			"source": "rebuildup/design-skills",
+			"sourceType": "github"
+		},
+		"engineering-decisions": {
+			"commit": "c4b2e6a704af1c31bb410733ddeb6e779e2a202d",
+			"computedHash": "07fe6c844ad31925d493061a1a5ae62a5597fbdf5ab2dcd5f1abe52a9d337792",
+			"ref": "0.1.1",
+			"skillPath": "skills/engineering-decisions/SKILL.md",
+			"source": "rebuildup/aude-skills",
+			"sourceType": "github"
+		},
+		"form-design": {
+			"commit": "5ca210a1b8a72ec3857a50caf7f25971b1b111b6",
+			"computedHash": "30b4b4d37ac252e266a45979675841efc15807b22bf561a86fa73df2cfb5eef5",
+			"ref": "v0.7.1",
+			"skillPath": "skills/form-design/SKILL.md",
+			"source": "rebuildup/design-skills",
+			"sourceType": "github"
+		},
+		"herdr-runtime": {
+			"commit": "73b28b946ac59269363df1d1716f982e2b8a8e41",
+			"computedHash": "f103cf4a6778eea882c788b1add05e6dbadfe7c5d789bf9db8b7935112c2bc8f",
+			"ref": "v0.20.1",
+			"skillPath": "skills/herdr-runtime/SKILL.md",
+			"source": "rebuildup/aude-skills",
+			"sourceType": "github"
+		},
+		"high-contrast-design": {
+			"commit": "5ca210a1b8a72ec3857a50caf7f25971b1b111b6",
+			"computedHash": "599fbfbeab9bd87d9b0c648b0bc86b4fb2bbbbdf21a7da3c8f34d7d99b8a6c33",
+			"ref": "v0.7.1",
+			"skillPath": "skills/high-contrast-design/SKILL.md",
+			"source": "rebuildup/design-skills",
+			"sourceType": "github"
+		},
+		"iconography-system": {
+			"commit": "5ca210a1b8a72ec3857a50caf7f25971b1b111b6",
+			"computedHash": "09fa027a5580d4d31cd6f268bfc95903d93f6ee49b75912fe1a0cd7569129241",
+			"ref": "v0.7.1",
+			"skillPath": "skills/iconography-system/SKILL.md",
+			"source": "rebuildup/design-skills",
+			"sourceType": "github"
+		},
+		"inclusive-design": {
+			"commit": "5ca210a1b8a72ec3857a50caf7f25971b1b111b6",
+			"computedHash": "5db6b408b80bfcfa3f38ab2aac7f458c9352763bce495c6cc27662bd2dcb06db",
+			"ref": "v0.7.1",
+			"skillPath": "skills/inclusive-design/SKILL.md",
+			"source": "rebuildup/design-skills",
+			"sourceType": "github"
+		},
+		"information-density": {
+			"commit": "5ca210a1b8a72ec3857a50caf7f25971b1b111b6",
+			"computedHash": "0d4b3fd94416b4395295d2f14aa87f6f8c614b5433cf8743f403e0019fa34027",
+			"ref": "v0.7.1",
+			"skillPath": "skills/information-density/SKILL.md",
+			"source": "rebuildup/design-skills",
+			"sourceType": "github"
+		},
+		"interaction-discipline": {
+			"commit": "73b28b946ac59269363df1d1716f982e2b8a8e41",
+			"computedHash": "4c8966d32a5895de9b96d30cd7b1e80655fda2f383943f68bb91b49f03ecd56a",
+			"ref": "v0.20.1",
+			"skillPath": "skills/interaction-discipline/SKILL.md",
+			"source": "rebuildup/aude-skills",
+			"sourceType": "github"
+		},
+		"interaction-states": {
+			"commit": "06bb4b14fdf5c5f89f54f5c68a0dda6ed56e8aab",
+			"computedHash": "d470210c2d4996388db9a5c44612177e36c684c5b2c3786854e77ea5757a2c7c",
+			"ref": "06bb4b14fdf5c5f89f54f5c68a0dda6ed56e8aab",
+			"skillPath": "skills/interaction-states/SKILL.md",
+			"source": "rebuildup/design-skills",
+			"sourceType": "github"
+		},
+		"keyboard-interface": {
+			"commit": "5ca210a1b8a72ec3857a50caf7f25971b1b111b6",
+			"computedHash": "408081417f6129001ce4e7a6b5f2dcbad1cb7411c4a3420068c70263cfb4ac1c",
+			"ref": "v0.7.1",
+			"skillPath": "skills/keyboard-interface/SKILL.md",
+			"source": "rebuildup/design-skills",
+			"sourceType": "github"
+		},
+		"layout-system": {
+			"commit": "5ca210a1b8a72ec3857a50caf7f25971b1b111b6",
+			"computedHash": "bdb7f9d1201b059b26387cbf0192ac0c3197d910201aa253bf49b2ecc46a3c5c",
+			"ref": "v0.7.1",
+			"skillPath": "skills/layout-system/SKILL.md",
+			"source": "rebuildup/design-skills",
+			"sourceType": "github"
+		},
+		"motion-audit": {
+			"commit": "5ca210a1b8a72ec3857a50caf7f25971b1b111b6",
+			"computedHash": "463ee07bc60c764d4dd4e46d5cd5b0d24e83d5e0b7ce8f9d7dc7316bd325a592",
+			"ref": "v0.7.1",
+			"skillPath": "skills/motion-audit/SKILL.md",
+			"source": "rebuildup/design-skills",
+			"sourceType": "github"
+		},
+		"motion-implement": {
+			"commit": "5ca210a1b8a72ec3857a50caf7f25971b1b111b6",
+			"computedHash": "de2af2fa8f8649b43e76c1bcefb59394a8127858981d13e5a0ab66e8fbeb2cb1",
+			"ref": "v0.7.1",
+			"skillPath": "skills/motion-implement/SKILL.md",
+			"source": "rebuildup/design-skills",
+			"sourceType": "github"
+		},
+		"motion-review": {
+			"commit": "5ca210a1b8a72ec3857a50caf7f25971b1b111b6",
+			"computedHash": "d9e6e592d0c932008b23b4c63cbe439767bf689148b24111f9433dd18585a18d",
+			"ref": "v0.7.1",
+			"skillPath": "skills/motion-review/SKILL.md",
+			"source": "rebuildup/design-skills",
+			"sourceType": "github"
+		},
+		"motion-system": {
+			"commit": "5ca210a1b8a72ec3857a50caf7f25971b1b111b6",
+			"computedHash": "ab541c24a5fd73a2ac953752415aaa8a584ba5fd5b039b1b98903a3b0d0cac86",
+			"ref": "v0.7.1",
+			"skillPath": "skills/motion-system/SKILL.md",
+			"source": "rebuildup/design-skills",
+			"sourceType": "github"
+		},
+		"natural-japanese": {
+			"commit": "15b4c08344be401ef06472fea839079db13c0586",
+			"computedHash": "65ea36e75631bfbaf35e4295e20aa515b499eaf6746ade6b9056b17ce6a874c6",
+			"ref": "15b4c08344be401ef06472fea839079db13c0586",
+			"skillPath": "skills/natural-japanese/SKILL.md",
+			"source": "rebuildup/writing-skills",
+			"sourceType": "github"
+		},
+		"navigation-design": {
+			"commit": "5ca210a1b8a72ec3857a50caf7f25971b1b111b6",
+			"computedHash": "fcfb4456f9401e39a55a823888f02474f9630c660755654fbc901475f957bb24",
+			"ref": "v0.7.1",
+			"skillPath": "skills/navigation-design/SKILL.md",
+			"source": "rebuildup/design-skills",
+			"sourceType": "github"
+		},
+		"numeric-typography": {
+			"commit": "5ca210a1b8a72ec3857a50caf7f25971b1b111b6",
+			"computedHash": "e0c93c22c6bd1e1340043dddf868cab2c4c69b9d7664b8c12ce0e7c71514aae8",
+			"ref": "v0.7.1",
+			"skillPath": "skills/numeric-typography/SKILL.md",
+			"source": "rebuildup/design-skills",
+			"sourceType": "github"
+		},
+		"onboarding": {
+			"commit": "c4b2e6a704af1c31bb410733ddeb6e779e2a202d",
+			"computedHash": "20f110bc9d4ee2bfbb98b65f3eaf7d7dc102fa6d976179c43b079e66eda61e1b",
+			"ref": "0.1.1",
+			"skillPath": "skills/onboarding/SKILL.md",
+			"source": "rebuildup/aude-skills",
+			"sourceType": "github"
+		},
+		"parallel-orchestration": {
+			"commit": "3d9f69a3228225f1bfd0c61605042606ebb2c479",
+			"computedHash": "7ac5af9ba793b2389f952e3b96f3fffd4b26490784c0a304494fccba0486175e",
+			"ref": "3d9f69a3228225f1bfd0c61605042606ebb2c479",
+			"skillPath": "skills/parallel-orchestration/SKILL.md",
+			"source": "rebuildup/aude-skills",
+			"sourceType": "github"
+		},
+		"policy-evaluation": {
+			"commit": "c4b2e6a704af1c31bb410733ddeb6e779e2a202d",
+			"computedHash": "2629e039df341724e9ef58b7058d07504ae731251c01feee1cf95eff9ba75877",
+			"ref": "0.1.1",
+			"skillPath": "skills/policy-evaluation/SKILL.md",
+			"source": "rebuildup/aude-skills",
+			"sourceType": "github"
+		},
+		"reduced-motion-design": {
+			"commit": "5ca210a1b8a72ec3857a50caf7f25971b1b111b6",
+			"computedHash": "ea8df1d3bd348949f790c6e65a7b51f74cdad3a7019d825a804fc229f7977744",
+			"ref": "v0.7.1",
+			"skillPath": "skills/reduced-motion-design/SKILL.md",
+			"source": "rebuildup/design-skills",
+			"sourceType": "github"
+		},
+		"resource-efficiency": {
+			"commit": "73b28b946ac59269363df1d1716f982e2b8a8e41",
+			"computedHash": "75c63823bea6f9098dad4a358fb2bd34bed63b42452d309cc0b5b2eb05cfbc4a",
+			"ref": "v0.20.1",
+			"skillPath": "skills/resource-efficiency/SKILL.md",
+			"source": "rebuildup/aude-skills",
+			"sourceType": "github"
+		},
+		"responsive-design": {
+			"commit": "5ca210a1b8a72ec3857a50caf7f25971b1b111b6",
+			"computedHash": "e317d1def1554bfcdc19df580c99e8cc38d6399e5380eb089e894d7414f6680e",
+			"ref": "v0.7.1",
+			"skillPath": "skills/responsive-design/SKILL.md",
+			"source": "rebuildup/design-skills",
+			"sourceType": "github"
+		},
+		"sandbox-runtime": {
+			"commit": "c4b2e6a704af1c31bb410733ddeb6e779e2a202d",
+			"computedHash": "6315cadcac1f8db3a08a04d96e9bfe2700f7437a521b695570b6de300a5939fc",
+			"ref": "0.1.1",
+			"skillPath": "skills/sandbox-runtime/SKILL.md",
+			"source": "rebuildup/aude-skills",
+			"sourceType": "github"
+		},
+		"secrets-management": {
+			"commit": "73b28b946ac59269363df1d1716f982e2b8a8e41",
+			"computedHash": "76e3a3c286ded119744d326e5c68bdc394f864f26bc98c1730348cb2fe5594eb",
+			"ref": "v0.20.1",
+			"skillPath": "skills/secrets-management/SKILL.md",
+			"source": "rebuildup/aude-skills",
+			"sourceType": "github"
+		},
+		"security-audit": {
+			"commit": "73b28b946ac59269363df1d1716f982e2b8a8e41",
+			"computedHash": "77284f7f2b16c200b4cc137b3fcdf60115c83882851e74a96448ef29ccd8c17a",
+			"ref": "v0.20.1",
+			"skillPath": "skills/security-audit/SKILL.md",
+			"source": "rebuildup/aude-skills",
+			"sourceType": "github"
+		},
+		"security-maintenance": {
+			"commit": "73b28b946ac59269363df1d1716f982e2b8a8e41",
+			"computedHash": "413365c99397e83ca94588de9512836f962f6ad1dc0701bba8f7c7914d3fe608",
+			"ref": "v0.20.1",
+			"skillPath": "skills/security-maintenance/SKILL.md",
+			"source": "rebuildup/aude-skills",
+			"sourceType": "github"
+		},
+		"skill-authoring": {
+			"commit": "15b4c08344be401ef06472fea839079db13c0586",
+			"computedHash": "0bc23f33eaa874374ae5c6ffa138e1f2e98d5f0f922d8a24e1a99badccb65865",
+			"ref": "15b4c08344be401ef06472fea839079db13c0586",
+			"skillPath": "skills/skill-authoring/SKILL.md",
+			"source": "rebuildup/writing-skills",
+			"sourceType": "github"
+		},
+		"skill-selection": {
+			"commit": "73b28b946ac59269363df1d1716f982e2b8a8e41",
+			"computedHash": "a20771bb74c56e16c137da2d74f61157f16c7ee84ee213381d88b44c5085bb77",
+			"ref": "v0.20.1",
+			"skillPath": "skills/skill-selection/SKILL.md",
+			"source": "rebuildup/aude-skills",
+			"sourceType": "github"
+		},
+		"system-quality": {
+			"commit": "73b28b946ac59269363df1d1716f982e2b8a8e41",
+			"computedHash": "cda60449867ce7e256d28ddac41d39442e2b1543b2b02daf9752a29657aee724",
+			"ref": "v0.20.1",
+			"skillPath": "skills/system-quality/SKILL.md",
+			"source": "rebuildup/aude-skills",
+			"sourceType": "github"
+		},
+		"table-design": {
+			"commit": "5ca210a1b8a72ec3857a50caf7f25971b1b111b6",
+			"computedHash": "a11715b9cd46983821377a5da11e9ffefc738a5d00b493b94e83737ae263042e",
+			"ref": "v0.7.1",
+			"skillPath": "skills/table-design/SKILL.md",
+			"source": "rebuildup/design-skills",
+			"sourceType": "github"
+		},
+		"tdd": {
+			"commit": "d1478fcb140db0b93c0c8df17bcfd311844749d0",
+			"computedHash": "e3e0f78ff1c2d52ffefa0378baa1e80e129d359288cf9a56f4e59afcd2aac86c",
+			"ref": "v1.3.2",
+			"skillPath": "skills/engineering/tdd/SKILL.md",
+			"source": "mattpocock/skills",
+			"sourceType": "github"
+		},
+		"token-audit": {
+			"commit": "5ca210a1b8a72ec3857a50caf7f25971b1b111b6",
+			"computedHash": "e12e96f856363e91335700b4ba2ddc067beb6f507903f43ea9406878312e59f4",
+			"ref": "v0.7.1",
+			"skillPath": "skills/token-audit/SKILL.md",
+			"source": "rebuildup/design-skills",
+			"sourceType": "github"
+		},
+		"touch-interface": {
+			"commit": "5ca210a1b8a72ec3857a50caf7f25971b1b111b6",
+			"computedHash": "810c60d168230b17a36d60f3f4eedab022663b3f51475555327d621a0a147e23",
+			"ref": "v0.7.1",
+			"skillPath": "skills/touch-interface/SKILL.md",
+			"source": "rebuildup/design-skills",
+			"sourceType": "github"
+		},
+		"typesetting": {
+			"commit": "5ca210a1b8a72ec3857a50caf7f25971b1b111b6",
+			"computedHash": "5c1a9a0629d3c2bccd33fd55ac264a545bff554b05f4a1fa478108d0db7ac46e",
+			"ref": "v0.7.1",
+			"skillPath": "skills/typesetting/SKILL.md",
+			"source": "rebuildup/design-skills",
+			"sourceType": "github"
+		},
+		"ui-primitive-architecture": {
+			"commit": "5ca210a1b8a72ec3857a50caf7f25971b1b111b6",
+			"computedHash": "a56d06b3a911a78856e57ed472e8d026f9eb44cb11bd4d39136de8b1992c64ab",
+			"ref": "v0.7.1",
+			"skillPath": "skills/ui-primitive-architecture/SKILL.md",
+			"source": "rebuildup/design-skills",
+			"sourceType": "github"
+		},
+		"visual-hierarchy": {
+			"commit": "5ca210a1b8a72ec3857a50caf7f25971b1b111b6",
+			"computedHash": "b933667771d32c8ea108d4005fded5efc88bbcd9c2a41ec996f5e40f900fb32b",
+			"ref": "v0.7.1",
+			"skillPath": "skills/visual-hierarchy/SKILL.md",
+			"source": "rebuildup/design-skills",
+			"sourceType": "github"
+		},
+		"visual-review": {
+			"commit": "5ca210a1b8a72ec3857a50caf7f25971b1b111b6",
+			"computedHash": "1b2013b7ee3eb68af8e6f6ceeea1670e25cf2f521e22dce7e64c7b19978fba40",
+			"ref": "v0.7.1",
+			"skillPath": "skills/visual-review/SKILL.md",
+			"source": "rebuildup/design-skills",
+			"sourceType": "github"
+		},
+		"workers-best-practices": {
+			"commit": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+			"computedHash": "c08ae4848ec2879deb708a7102c011b4303fd4355f9f7e312df96de89cc4639f",
+			"ref": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+			"skillPath": "skills/workers-best-practices/SKILL.md",
+			"source": "cloudflare/skills",
+			"sourceType": "github"
+		},
+		"worktree-workflow": {
+			"commit": "88203fc59b1fbaa8cfbc68788c88b46582d3fb2b",
+			"computedHash": "1c896979c3d71bfaed91b663593736b97d21eeccb461320ca57d3e69be613f99",
+			"ref": "88203fc59b1fbaa8cfbc68788c88b46582d3fb2b",
+			"skillPath": "skills/worktree-workflow/SKILL.md",
+			"source": "rebuildup/aude-skills",
+			"sourceType": "github"
+		},
+		"writing-discipline": {
+			"commit": "15b4c08344be401ef06472fea839079db13c0586",
+			"computedHash": "416298fe07a2c1e165c873db96f9c9222703703995853aefb8d5924a75221105",
+			"ref": "15b4c08344be401ef06472fea839079db13c0586",
+			"skillPath": "skills/writing-discipline/SKILL.md",
+			"source": "rebuildup/writing-skills",
+			"sourceType": "github"
 		}
-	}
+	},
+	"version": 2
 }

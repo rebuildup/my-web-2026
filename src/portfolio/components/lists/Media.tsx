@@ -1,4 +1,4 @@
-import { type ReactEventHandler, useState } from 'react';
+import { type ReactEventHandler, useEffect, useRef, useState } from 'react';
 import { css, cx } from '../../../../styled-system/css';
 import { Stack } from '../../../editorial/primitives/layout/Flow.tsx';
 import { eyebrowMonoXsLoose } from '../../../editorial/primitives/type/shared-styles.ts';
@@ -64,6 +64,13 @@ export interface PortfolioMediaProps {
 	loading?: 'eager' | 'lazy';
 	className?: string;
 	/**
+	 * Issue #1556 — the index card renders the caption's content
+	 * itself (the card copy IS the minimal label), so the figure's
+	 * own caption line is suppressed there. Detail surfaces keep the
+	 * default (`true`).
+	 */
+	withCaption?: boolean;
+	/**
 	 * Issue #912 — render this media inside a FIXED frame instead of
 	 * the row's intrinsic ratio.
 	 *
@@ -116,11 +123,23 @@ export function PortfolioMediaFigure({
 	loading = 'lazy',
 	className,
 	frameAspectRatio,
+	withCaption = true,
 }: PortfolioMediaProps) {
 	const [errored, setErrored] = useState(false);
+	const imgRef = useRef<HTMLImageElement>(null);
 	const handleError: ReactEventHandler<HTMLImageElement> = () => {
 		setErrored(true);
 	};
+	// An `<img>` whose request fails BEFORE hydration fires its `error`
+	// event while no React handler is attached yet — the SSR markup would
+	// keep carrying the browser's broken-image glyph (alt text and all)
+	// for the page's whole life. On mount, an img that already finished
+	// loading with no natural width IS a failed load: retire it to the
+	// same placeholder branch a post-hydration `onError` would take.
+	useEffect(() => {
+		const img = imgRef.current;
+		if (img?.complete && img.naturalWidth === 0) setErrored(true);
+	}, []);
 
 	const size = intrinsicSize(media);
 	// Issue #912: a frame ratio, when given, is the box decision — it
@@ -150,6 +169,7 @@ export function PortfolioMediaFigure({
 	return (
 		<Stack as="figure" gap="2" className={cx(css({ margin: '0' }), className)}>
 			<img
+				ref={imgRef}
 				src={media.url}
 				alt={media.alt}
 				width={size?.width}
@@ -160,7 +180,9 @@ export function PortfolioMediaFigure({
 				className={cx(imageStyle, frameAspectRatio ? frameCropStyle : undefined)}
 				style={aspectRatio ? { aspectRatio } : undefined}
 			/>
-			{media.caption ? <figcaption className={captionStyle}>{media.caption}</figcaption> : null}
+			{withCaption && media.caption ? (
+				<figcaption className={captionStyle}>{media.caption}</figcaption>
+			) : null}
 		</Stack>
 	);
 }

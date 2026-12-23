@@ -306,35 +306,44 @@ function collectText(node: MarkdownInline, parts: string[]): void {
 	}
 }
 
+/**
+ * Issue #1618 — the Markdown body's heading faces contract to the
+ * Home-basis set. These headings render as the ARTICLE's `h3`–`h5`
+ * (the page reserves `h1`/`h2` for the work title and its own
+ * sections), so they are body sub-headings, not display faces: the
+ * ladder rides the existing tokens only — `lg` (18px) / 700 →
+ * `md` (16px) / 700 → `md` (16px) / 600 — with the negative tracking
+ * of the old display gesture dropped. The pre-#1618 faces (`2xl` 32px
+ * / `xl` 24px repeated for every body heading) out-shouted the page's
+ * own section rhythm.
+ */
 function headingClass(level: 1 | 2 | 3): string {
 	if (level === 1) {
 		return css({
 			margin: '0',
 			fontFamily: 'heading',
-			fontSize: '2xl',
+			fontSize: 'lg',
 			fontWeight: '700',
 			color: 'text.default',
-			lineHeight: '1.2',
-			letterSpacing: '-0.02em',
+			lineHeight: '1.4',
 		});
 	}
 	if (level === 2) {
 		return css({
 			margin: '0',
 			fontFamily: 'heading',
-			fontSize: 'xl',
+			fontSize: 'md',
 			fontWeight: '700',
 			color: 'text.default',
-			lineHeight: '1.3',
-			letterSpacing: '-0.01em',
+			lineHeight: '1.4',
 		});
 	}
 	return css({
 		margin: '0',
 		fontFamily: 'heading',
-		fontSize: 'lg',
+		fontSize: 'md',
 		fontWeight: '600',
 		color: 'text.default',
-		lineHeight: '1.3',
+		lineHeight: '1.4',
 	});
 }

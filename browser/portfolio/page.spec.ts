@@ -75,19 +75,28 @@ test.describe('portfolio — list (/portfolio)', () => {
 		expect(res?.status()).toBe(200);
 		const h1 = page.locator('h1#portfolio-heading');
 		await expect(h1).toBeVisible();
-		await expect(h1).toContainText('Selected projects');
+		// Issue #1522's index refresh made the `h1` the short English
+		// label; the Japanese sentence sits beside it as a sibling, so
+		// the heading's own text is what a reader's outline sees.
+		await expect(h1).toContainText('Portfolio');
 	});
 
 	test('renders the facet filter and seed projects', async ({ page }) => {
 		await page.goto('/portfolio');
-		const facets = page.locator('fieldset:has(legend:text("Facet filter")) button[aria-pressed]');
+		// Issue #1522's index refresh replaced the fieldset + legend with a
+		// chip row that keeps the same four facets, so the filter contract
+		// is read from the chips themselves.
+		const facets = page.locator('button[aria-pressed]');
 		await expect(facets).toHaveCount(4); // develop / video / design / other
 
 		// At least one seed project from the portfolio obligation is
 		// visible. The seed has 'my-web-2026' as the canonical
 		// always-present entry; if no seed is present the visibility
 		// boundary test below still gates the surface.
-		const cards = page.locator('ol li article');
+		// Issue #1522's index refresh renders the tiles as a grid of
+		// `article` elements rather than an ordered list, so the card
+		// contract is read from the tiles themselves.
+		const cards = page.locator('article');
 		await expect(cards.first()).toBeVisible();
 	});
 
@@ -103,9 +112,7 @@ test.describe('portfolio — list (/portfolio)', () => {
 		await page.goto('/portfolio?facets=develop');
 
 		await expect(page).toHaveURL(/[?&]facets=develop(&|$)/);
-		const developChip = page
-			.locator('fieldset:has(legend:text("Facet filter")) button[aria-pressed]')
-			.filter({ hasText: 'Develop' });
+		const developChip = page.locator('button[aria-pressed]').filter({ hasText: 'Develop' });
 		await expect(developChip).toHaveAttribute('aria-pressed', 'true');
 
 		// Full reload — SSR must preserve the pressed state.
@@ -115,7 +122,10 @@ test.describe('portfolio — list (/portfolio)', () => {
 
 		// Sanity: the develop-only filter MUST still surface at
 		// least one seeded public project (the `my-web-2026` row).
-		const cards = page.locator('ol li article');
+		// Issue #1522's index refresh renders the tiles as a grid of
+		// `article` elements rather than an ordered list, so the card
+		// contract is read from the tiles themselves.
+		const cards = page.locator('article');
 		await expect(cards.first()).toBeVisible();
 	});
 

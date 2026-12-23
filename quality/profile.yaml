@@ -83,6 +83,11 @@ gates:
       - 'pnpm run format:check' # biome format (read-only)
       - 'pnpm run lint:check' # biome lint (read-only)
       - 'pnpm run architecture:check' # obligation dependency direction
+      # Issue #1621: the lane declaration guard reads (repository-root
+      # `quality-profile.yaml`) and this file's gate names must agree, or a
+      # renamed lane silently stops describing the entry point it claims.
+      # The root file declares lanes only; the components live here.
+      - 'pnpm run quality-profile:lanes:check'
       # Issue #467: log surface gate. `src/**` may only reach `console`
       # through the `src/logging/` redacting logger, and an operator
       # script may not print a secret-named value. Without this, a new

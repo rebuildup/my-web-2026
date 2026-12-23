@@ -12,6 +12,7 @@
 	"scripts": {
 		"app:icons:check": "node scripts/check-app/icons.mjs",
 		"architecture:check": "node scripts/check/repo/architecture.mjs",
+		"quality-profile:lanes:check": "node scripts/check-quality/lanes.mjs",
 		"assets:license:check": "node scripts/check-asset/licenses.mjs",
 		"portfolio:summary:check": "node scripts/check-portfolio/summary.mjs",
 		"portfolio:migrate:local": "node scripts/migrate-portfolio/from-2025.mjs --apply --target=local",

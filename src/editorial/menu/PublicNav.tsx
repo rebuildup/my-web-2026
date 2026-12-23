@@ -1,63 +1,57 @@
 import { useLocation } from '@tanstack/react-router';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { css } from '../../../styled-system/css';
+import { css, cx } from '../../../styled-system/css';
 import { Button } from '../primitives/controls/Button.tsx';
-import { TextLink } from '../primitives/feedback/TextLink.tsx';
+import { ControlLink } from '../primitives/controls/ControlLink.tsx';
 import { Container } from '../primitives/layout/Container.tsx';
+import { MaterialSymbol } from '../primitives/media/Symbol.tsx';
+import { CODE_BRACKETS_PATH, PERSON_PATH } from '../primitives/media/materialSymbolPaths.ts';
 
 /**
- * PublicNav — site-wide chrome for every public route (Issue #168).
+ * PublicNav — the shared chrome for the opt-in public routes, rebuilt
+ * on the current Home's operating vocabulary (Issue #1616).
  *
- * Surfaces the five canonical public surfaces (`/`, `/portfolio`,
- * `/tools`, `/about`, `/contact`) so a visitor can reach any of
- * them in one click from any other public route. Mounted in
- * `src/routes/__root.tsx` and gated there on `pathname !==
- * '/admin/...'` — the admin area keeps its own chrome.
+ * The visual and interaction language is the one `src/routes/index.tsx`
+ * ships: the same `Button` / `ControlLink` primitives, the same
+ * `controlMotionClass` press step, and the same `useControlHoverMotion`
+ * choreography (hover fill sweep, glyph wave, icon pop; the mirrored
+ * leave drop; the 1px press; the ink focus ring). The old chrome — a
+ * full-bleed bottom rule, the `wide` 1024px canvas, and underlined
+ * `TextLink` items — is gone. The bar now sits quietly on the page
+ * canvas with its content aligned to the same measure and gutter ramp
+ * as the Home body (`Container` default), and the roster reads as one
+ * grouped cluster of control faces, not a row of underlined strings
+ * and not a row of separate cards.
  *
- * Accessibility contract:
+ * Accessibility contract (preserved from #168 / #777 / #394 / #718):
  *
  *   - `<nav aria-label="Public">` is the only top-level landmark.
- *   - The desktop strip and the mobile panel are real lists: every
- *     entry is an `<li>` inside the `<ul>` (WCAG 2.2 SC 1.3.1 —
- *     Issue #718). The link text itself never changes.
+ *   - The desktop strip and the compact panel are real lists: every
+ *     entry is an `<li>` inside a `<ul>` (WCAG 2.2 SC 1.3.1). The
+ *     Japanese label text itself never changes.
  *   - The active route is announced via `aria-current="page"` on the
- *     matching `<a>`. Active styling is colour + weight + underline;
- *     the `aria-current` attribute is the programmatic signal so
- *     screen readers identify it independently of the visual cue.
- *   - The compact menu takes over when the Japanese roster no longer
- *     fits one line — below 44em of the nav's own font size (Issue
- *     #777). That threshold is a container query, not a viewport
- *     breakpoint, so it follows the reader's text size: the strip
- *     never wraps onto a second row.
- *   - The compact menu is a `<button>` with `aria-expanded` /
- *     `aria-controls`. The panel
- *     is closed by default; `Escape` and a route change both close
- *     it; clicking a link inside the panel closes it as well.
- *     `Escape` hands the focus back to the trigger, so closing the
- *     panel never strands the focus on the document body (Issue #394).
- *     The
- *     hamburger button is always rendered so the affordance is
- *     predictable across viewports — only its `display` changes.
- *   - The brand mark on the left ("samuido") is part of the same
- *     nav landmark, links to `/`, and carries the `<h1>`-equivalent
- *     visual weight (its actual tag is `<a>`, since the page hero
- *     already owns the canonical h1).
+ *     matching `<a>`. Visually the current page is marked by two
+ *     channels at once — the persistent `secondary`-plan face
+ *     (surface + hairline frame) plus the default ink, against the
+ *     quieter muted ink of the inactive entries — never colour alone
+ *     (WCAG SC 1.4.1). The attribute is the programmatic signal and
+ *     stays independent of the visual cue.
+ *   - The compact menu takes over when the roster no longer fits one
+ *     line at the reader's own text size (Issue #777): the threshold
+ *     is a container query in `em` (NAV_STRIP_QUERY), so the strip
+ *     never wraps onto a second row (`flex-wrap: nowrap`) and the
+ *     roster collapses into the panel exactly when it would overflow.
+ *   - The trigger is a `<button>` with `aria-expanded` / `aria-controls`,
+ *     always rendered so the affordance is stable. The panel is closed
+ *     by default; Escape closes it and hands focus back to the trigger
+ *     (#394, SC 2.1.2 / 2.4.3), a route change closes it (#1548), and
+ *     using a link inside it closes it as well.
  *
- * The nav is part of the editorial visual language, so it lives
- * under `src/editorial/` alongside `Container` and `SectionHeading`
- * (per AGENTS.md §3: `editorial` owns the shipped visual chrome).
- * The component is presentational — it reads only the router state
- * (`useLocation`) and emits `<a>` clicks; no data, no server fns.
- *
- * Design-system conformance (Issue #1520, DS-4): the bar's content
- * width and gutter are `Container variant="wide"` (DS-1 — the 1024px
- * `sizes.page` canvas and the shared 16/24/32px gutter ramp; the bar
- * no longer carries its own `maxWidth` decision), the links are
- * `TextLink` and the menu trigger is `Button` (DS-2 C-6 — the nav
- * no longer hand-styles raw anchors or a raw hamburger button). The
- * current-page emphasis stays a local concern layered on top of
- * `TextLink` via `[aria-current]` selectors: weight + a heavier
- * underline rule, never colour alone (Issue #887, WCAG 2.2 1.4.1).
+ * The component is presentational: it reads the router state
+ * (`useLocation`) and emits `<a>` clicks — no data, no server fns.
+ * Motion is unconditional (Issue #1534) and comes entirely from the
+ * shared primitives, which already carry the touch guard so a tap
+ * never leaves a hover state behind.
  */
 
 export interface PublicNavItem {
@@ -65,19 +59,15 @@ export interface PublicNavItem {
 	to: string;
 	/** Japanese label — first-class on Japanese-language pages. */
 	labelJa: string;
-	/** English label — secondary, set in the typographic eyebrow voice. */
+	/** English label — secondary voice, kept in the accessible name. */
 	labelEn: string;
 }
 
 /**
  * Canonical nav roster. Order matters — left-to-right on desktop,
- * top-to-bottom on mobile. Order is editorial, not alphabetical.
- *
- * `/` sits first because it is the platform entry; `/contact` sits
- * last because it is the lowest-friction action ("just send me a
- * note"). The other three (Portfolio / Tools / About) are arranged
- * by the same left-to-right discovery order they appear in the home
- * hero / capabilities section.
+ * top-to-bottom on the compact panel. Order is editorial, not
+ * alphabetical: `/` first as the platform entry, `/contact` last as
+ * the lowest-friction action, the rest in the hero's discovery order.
  */
 export const PUBLIC_NAV_ITEMS: ReadonlyArray<PublicNavItem> = [
 	{ to: '/', labelJa: 'ホーム', labelEn: 'Home' },
@@ -88,19 +78,41 @@ export const PUBLIC_NAV_ITEMS: ReadonlyArray<PublicNavItem> = [
 	{ to: '/design-system', labelJa: 'デザインシステム', labelEn: 'Design system' },
 ];
 
+/*
+ * Leading glyphs per destination, drawn with the shared MaterialSymbol
+ * primitive (`d` stays a prop — the surface owns the glyph choice).
+ * PERSON and CODE_BRACKETS come from the shared platform path module.
+ * The work-case, extension and mail outlines mirror exactly what Home
+ * (`src/routes/index.tsx` `pageIcons`) and the Tools index draw for the
+ * same destinations; they are restated here because editorial cannot
+ * import from home (AGENTS.md §3) and pulling the Tools chunk's path
+ * module into every route's chrome would hoist the whole tool-glyph
+ * table into every public route bundle (Issue #482 budget). All glyphs
+ * are Google Material Symbols (Apache-2.0).
+ */
+const NAV_ICON_PATHS: Record<string, string | undefined> = {
+	'/': undefined,
+	'/portfolio':
+		'M160-120q-33 0-56.5-23.5T80-200v-440q0-33 23.5-56.5T160-720h160v-80q0-33 23.5-56.5T400-880h160q33 0 56.5 23.5T640-800v80h160q33 0 56.5 23.5T880-640v440q0 33-23.5 56.5T800-120H160Zm0-80h640v-440H160v440Zm240-520h160v-80H400v80Z',
+	'/tools':
+		'M200-200h520v-184l45-22q16-8 25.5-22t9.5-32q0-17-9.5-31.5T765-514l-45-21v-185H528l-10-68q-3-22-19.5-37T460-840q-23 0-39.5 15T401-788l-10 68H200v86q56 21 88 68t32 106q0 60-32 107t-88 68v85Zm0 80q-34 0-57-23t-23-57v-152q48 0 84-30.5t36-77.5q0-46-36-76t-84-32v-152q0-33 23.5-56.5T200-800h122q7-51 46-85.5t92-34.5q52 0 91 34.5t47 85.5h122q33 0 56.5 23.5T800-720v134q36 18 58 52t22 74q0 41-22 75t-58 51v134q0 34-23.5 57T720-120H200Zm300-340Z',
+	'/about': PERSON_PATH,
+	'/contact':
+		'M160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm320-280L160-640v400h640v-400L480-440Zm0-80 320-200H160l320-200Z',
+	'/design-system': CODE_BRACKETS_PATH,
+};
+
 /**
- * Pure predicate — exported for unit testing so the active-route
- * rule can be checked without rendering the full component.
+ * Pure predicate — exported for unit testing so the active-route rule
+ * can be checked without rendering the component.
  *
- * Rules:
- *   - `/` is active only when the current path is exactly `/`
- *     (otherwise every page would highlight Home as well).
- *   - `/<segment>` is active when the current path is exactly the
- *     segment OR starts with `/<segment>/`. This covers both
- *     `/tools` and `/tools/prototype`.
+ * - `/` is active only on the exact path (otherwise Home would light
+ *   up on every page).
+ * - `/<segment>` is active on the segment itself or any descendant
+ *   (`/tools`, `/tools/pomodoro`).
  *
- * @param currentPath - `location.pathname`, e.g. `/about` or `/tools/prototype`
- * @param target      - one of `PUBLIC_NAV_ITEMS[*].to`
+ * @param currentPath - `location.pathname`, e.g. `/about` or `/tools/pomodoro`
+ * @param target - one of `PUBLIC_NAV_ITEMS[*].to`
  */
 export function isActiveRoute(currentPath: string, target: string): boolean {
 	if (target === '/') return currentPath === '/';
@@ -120,74 +132,166 @@ export interface PublicNavProps {
 const NAV_LABEL_TEXT = 'Public';
 
 /**
- * Width, in the nav's own `em`, at or above which the desktop strip
- * renders and the compact menu steps out (Issue #777).
- *
- * The threshold is expressed in `em` and asked of a CONTAINER query,
- * not the viewport, because the failure it prevents is a *text* one:
- * at the reader's 110% text size the six-item strip needed more room
- * than the bar had and `flex-wrap` split it into two rows. A viewport
- * `@media` query cannot see that — its `em` resolves against the
- * initial font size, so it keeps reporting the same pixel width while
- * the labels grow. A container query's `em` resolves against this
- * nav's own computed font size, so 44em is ~704px at 100% and
- * ~1408px at 200%: the roster collapses into the menu exactly when it
- * would no longer fit on one line.
- *
- * 44em is the smallest value that fits the six labels plus the brand,
- * the row gap and the editorial padding at 100% text size.
+ * Width, in the nav's own em, at or above which the desktop strip
+ * renders and the compact menu steps out (Issue #777). Expressed as a
+ * container query in `em`, not a viewport `@media`, because the failure
+ * it prevents is a text-fitting failure: the threshold must follow the
+ * reader's text size, so the strip collapses exactly when the roster
+ * would no longer fit one line. The value is the smallest width at
+ * which the full roster of Home-vocabulary control faces plus the
+ * brand fits the measure-aligned row (measured on the rendered strip;
+ * see the Issue #1616 verification record).
  */
-export const NAV_STRIP_QUERY = '@container (min-width: 44em)';
+export const NAV_STRIP_QUERY = '@container (min-width: 48em)';
+
+/* ---------------------------------------------------------------------------
+ * Chrome-local styling. Every face here is an existing editorial
+ * primitive (ControlLink / Button) plus a thin chrome layer — the same
+ * composition style Home uses on its own controls. No new primitive.
+ * -------------------------------------------------------------------------- */
+
+/** The hover fill sweep layer (`[data-btn-fill]` contract). */
+const fillLayerClass = css({
+	position: 'absolute',
+	backgroundColor: 'bg.subtle',
+	borderRadius: '50%',
+	opacity: 0,
+	pointerEvents: 'none',
+});
+
+const iconSlotClass = css({
+	position: 'relative',
+	display: 'flex',
+	flexShrink: 0,
+	alignItems: 'center',
+});
+
+const charClass = css({ display: 'inline-block', whiteSpace: 'pre' });
+
+/** Per-glyph wave units — the same splitting Home's `LinkLabel` does. */
+function NavLabel({ text }: { text: string }) {
+	return Array.from(text).map((char, index) => (
+		// Key carries the glyph order; glyphs repeat, so index alone is the identity.
+		<span key={`${index}-${char}`} data-btn-char="" className={charClass}>
+			{char}
+		</span>
+	));
+}
+
+/** Brand mark: the heading voice with the full hover choreography. */
+const brandClass = css({
+	display: 'inline-flex',
+	alignItems: 'center',
+	borderRadius: 'md',
+	overflow: 'hidden',
+	paddingInline: '1',
+	marginInlineStart: '-4px',
+	fontFamily: 'heading',
+	fontSize: 'lg',
+	fontWeight: '700',
+	letterSpacing: '-0.02em',
+	color: 'text.default',
+	whiteSpace: 'nowrap',
+});
 
 /**
- * Header bar + collapsible mobile panel. See module docstring for
- * the full accessibility contract.
+ * Desktop strip entry: a compact face on Home's chip plan (fixed
+ * height, quiet ink at rest). Hover, leave, press and focus feedback
+ * come from ControlLink itself — no transition restated here.
+ */
+const stripChipClass = css({
+	display: 'inline-flex',
+	alignItems: 'center',
+	gap: '1',
+	height: '9',
+	paddingInline: '2.5',
+	borderRadius: 'md',
+	fontSize: 'sm',
+	fontWeight: '600',
+	whiteSpace: 'nowrap',
+	overflow: 'hidden',
+	boxSizing: 'border-box',
+});
+
+/** Inactive ink sits quieter than the current page. The cue for the
+ * current page is the persistent face below (surface + frame + ink),
+ * never colour alone. */
+const idleChipClass = css({
+	'&:not([aria-current="page"])': { color: 'text.muted' },
+	'&:hover:not([aria-current="page"])': { color: 'text.default' },
+});
+
+/** The persistent current-page face: the Home `secondary` chip plan. */
+const activeChipClass = css({
+	backgroundColor: 'bg.surface',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.subtle',
+	color: 'text.default',
+});
+
+/** Compact panel: one grouped face holding the roster as rows. */
+const panelFaceClass = css({
+	backgroundColor: 'bg.surface',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.subtle',
+	borderRadius: 'md',
+	padding: '2',
+});
+
+const panelListClass = css({
+	display: 'flex',
+	flexDirection: 'column',
+	gap: '1',
+	margin: '0',
+	padding: '0',
+	listStyle: 'none',
+});
+
+/** Full-width quiet row, on the Home footer's page-button plan. */
+const panelRowClass = css({
+	// `&&` doubles the class specificity: the Button primitive's base
+	// centers its content, and same-specificity cascade order between
+	// two generated utilities is not a contract to lean on.
+	'&&': {
+		justifyContent: 'flex-start',
+	},
+	width: '100%',
+	boxSizing: 'border-box',
+	paddingInline: '2',
+});
+
+/**
+ * Header + compact panel. See the module docstring for the full
+ * accessibility contract.
  */
 export function PublicNav({ currentPath }: PublicNavProps = {}) {
 	const location = useLocation();
 	const resolvedPath = currentPath ?? location.pathname;
 	const [menuOpen, setMenuOpen] = useState(false);
 	const menuId = useId();
-	// The trigger keeps a stable `id` so `Escape` can hand the focus
-	// back to it (Issue #394). Closing the panel while the focus sits
-	// inside it removes the focused element from the accessibility
-	// tree, and the browser would drop the focus to the document body
-	// — the visitor would have to rediscover the trigger. The trigger
-	// itself is always rendered, so it is a valid focus target at any
-	// viewport. (The DS-2 `Button` primitive manages its own internal
-	// ref for the hover choreography, so the hand-back goes through
-	// the id — a second ref would collide with it.)
+	// The trigger keeps a stable id so Escape can hand the focus back
+	// (Issue #394). Closing the panel while the focus sits inside it
+	// would drop the focus to the document body; restoring after the
+	// DOM update (the panel `hidden`) avoids that race.
 	const buttonId = useId();
-	// Set only when `Escape` closed the menu, so the focus hand-back
-	// runs for that gesture and for nothing else.
-	//
-	// The focus is restored AFTER the DOM update (the panel's
-	// `hidden`): hiding the panel can drop the focus to the document
-	// body when the hidden subtree still held it, so restoring before
-	// the update would restore a focus that the update then takes
-	// away. Issue #394's keyboard regression spec observed that race.
+	// Set only when Escape closed the menu, so the focus hand-back runs
+	// for that gesture and nothing else.
 	const restoreFocusRef = useRef(false);
 
 	const closeMenu = useCallback(() => setMenuOpen(false), []);
 
-	// Close the mobile menu whenever the route changes — the
-	// visitor has clicked a link, the panel must not stay open over
-	// the new page. TanStack Router does not unmount the nav on
-	// navigation, so an effect is the only reliable signal.
-	// biome-ignore lint/correctness/useExhaustiveDependencies: the effect body is intentionally pure (no reads of `resolvedPath`) but must re-run on every route change.
+	// Close the panel on every route change (Issue #1548: TanStack
+	// Router keeps PublicNav mounted, so the effect is the reliable
+	// signal).
+	// biome-ignore lint/correctness/useExhaustiveDependencies: the effect body is intentionally pure but must re-run on every route change.
 	useEffect(() => {
 		setMenuOpen(false);
 	}, [resolvedPath]);
 
-	// `Escape` closes the mobile menu when it is open. The handler
-	// is mounted at all times but only acts when `menuOpen` is
-	// true, so desktop users are not affected.
-	//
-	// The focus goes back to the trigger: closing the panel hides the
-	// element that had the focus, and without this the focus would be
-	// lost to the document body (WCAG 2.2 SC 2.4.3 Focus Order /
-	// SC 2.1.2 No Keyboard Trap). Issue #394's keyboard regression
-	// spec asserts this hand-back.
+	// Escape closes the open panel and hands the focus back to the
+	// trigger (SC 2.1.2 / SC 2.4.3; Issue #394's spec asserts this).
 	useEffect(() => {
 		if (!menuOpen) return;
 		const onKeyDown = (event: KeyboardEvent) => {
@@ -198,13 +302,10 @@ export function PublicNav({ currentPath }: PublicNavProps = {}) {
 			}
 		};
 		document.addEventListener('keydown', onKeyDown);
-		return () => {
-			document.removeEventListener('keydown', onKeyDown);
-		};
+		return () => document.removeEventListener('keydown', onKeyDown);
 	}, [menuOpen]);
 
-	// The focus hand-back runs after the panel is actually hidden, so
-	// the browser cannot move it to the document body afterwards.
+	// The focus hand-back runs after the panel is actually hidden.
 	useEffect(() => {
 		if (menuOpen) return;
 		if (!restoreFocusRef.current) return;
@@ -216,62 +317,35 @@ export function PublicNav({ currentPath }: PublicNavProps = {}) {
 		<nav
 			aria-label={NAV_LABEL_TEXT}
 			className={css({
-				borderBlockEndWidth: '1px',
-				borderBlockEndColor: 'border.subtle',
-				borderBlockEndStyle: 'solid',
 				backgroundColor: 'bg.canvas',
-				// Issue #777: the strip's collapse threshold is a
-				// container query (see NAV_STRIP_QUERY), so the nav is
-				// the query container for the strip, the trigger and the
-				// panel alike.
+				// Issue #777: the strip/panel swap is a container query on
+				// the nav's own inline size (see NAV_STRIP_QUERY).
 				containerType: 'inline-size',
 			})}
 		>
-			{/* DS-1 (Issue #1520): the bar's width and gutter are the
-			    `Container` `wide` variant — the 1024px `sizes.page`
-			    canvas and the shared 16/24/32px gutter ramp. The bar no
-			    longer carries its own `maxWidth` decision (the old
-			    `64rem` literal) or a hand-rolled copy of the gutter
-			    ramp: those were a second, ad-hoc copy of the DS-1
-			    coordinate system. */}
+			{/* The bar's width and gutter are the default Container — the
+			    same reading measure and gutter ramp the Home body sits on
+			    (Issue #1616: the header answers the body's edges, not the
+			    old 1024px `wide` canvas). No ruling border: the bar reads
+			    as a quiet face on the page canvas. */}
 			<Container
-				variant="wide"
 				className={css({
 					display: 'flex',
 					alignItems: 'center',
 					justifyContent: 'space-between',
-					gap: '4',
-					paddingBlock: { base: '3', md: '4' },
+					gap: '2',
+					paddingBlock: '2',
 				})}
 			>
-				{/* DS-2 (Issue #1520): the wordmark is a text link, so the
-				    affordance (underline, hover ink step, focus ring) is
-				    TextLink's; the brand typography and the heading
-				    carve-out on the underline ink (the decoration stays at
-				    the rule tone so a brand mark does not read as body
-				    copy, Issue #887) are this mark's own overlay. */}
-				<TextLink
-					href="/"
-					aria-label="samuido — Home"
-					className={css({
-						display: 'inline-flex',
-						alignItems: 'baseline',
-						gap: '2',
-						fontFamily: 'heading',
-						fontSize: 'lg',
-						fontWeight: '700',
-						letterSpacing: '-0.02em',
-						textDecorationColor: 'border.strong',
-						_hover: {
-							textDecorationThickness: '2px',
-							textDecorationColor: 'currentColor',
-						},
-					})}
-				>
-					samuido
-				</TextLink>
+				<ControlLink href="/" aria-label="samuido — Home" className={brandClass}>
+					<span data-btn-fill="" aria-hidden="true" className={fillLayerClass} />
+					<span aria-hidden="true">
+						<NavLabel text="samuido" />
+					</span>
+				</ControlLink>
 
-				{/* Desktop nav — visible at md and above. */}
+				{/* Desktop strip: the roster as one row of Home-vocabulary
+				    control faces. A real list (Issue #718). */}
 				<ul
 					data-testid="public-nav-desktop"
 					className={css({
@@ -279,50 +353,23 @@ export function PublicNav({ currentPath }: PublicNavProps = {}) {
 						margin: '0',
 						padding: '0',
 						listStyle: 'none',
-						// Issue #777: one gap, one line. The strip has no
-						// second row to fall back to — when 44em of text
-						// does not fit, it is not rendered at all and the
-						// compact menu takes over (see NAV_STRIP_QUERY).
-						// `flex-wrap: nowrap` makes that contract
-						// explicit: a reader never sees the roster split
-						// across two lines.
-						gap: '5',
-						flexWrap: 'nowrap',
 						alignItems: 'center',
+						flexWrap: 'nowrap',
+						gap: '1',
 						[NAV_STRIP_QUERY]: { display: 'flex' },
 					})}
 				>
-					{/* Issue #718: the desktop strip is a real list, so every
-					    entry is an `<li>` (WCAG 2.2 SC 1.3.1 — a `<ul>` may
-					    only contain `<li>`). The `<li>` is `display: flex` so
-					    the link keeps exactly the box it had when the `<a>`
-					    was the flex item itself: the `<li>` generates no
-					    line box, so the row's height, the item widths and
-					    the wrap threshold are unchanged. */}
 					{PUBLIC_NAV_ITEMS.map((item) => (
 						<li key={item.to} className={css({ display: 'flex' })}>
-							<NavLink item={item} isActive={isActiveRoute(resolvedPath, item.to)} />
+							<NavChip item={item} isActive={isActiveRoute(resolvedPath, item.to)} />
 						</li>
 					))}
 				</ul>
 
-				{/* Mobile menu toggle — visible below md. Always
-				    rendered (not conditionally mounted) so the
-				    `aria-expanded` / `aria-controls` wiring is
-				    stable and the hamburger affordance is predictable
-				    even while the panel is closed. */}
-				{/* Mobile menu toggle — visible below md. Always
-				    rendered (not conditionally mounted) so the
-				    `aria-expanded` / `aria-controls` wiring is
-				    stable and the hamburger affordance is predictable
-				    even while the panel is closed.
-
-				    DS-2 (Issue #1520): the trigger is a `Button`
-				    (C-6 — the nav no longer hand-styles a raw
-				    `<button>` into a control). `secondary` with the
-				    `subtle` frame is the boxed-control vocabulary the
-				   DS-2 closed set offers for a quiet chrome control;
-				    the glyph rides the fixed-width icon slot. */}
+				{/* Compact trigger. Always rendered so the `aria-expanded` /
+				    `aria-controls` wiring stays stable; only its display
+				    follows the container query (conditional rules emit after
+				    the primitive's base layer, so this wins). */}
 				<Button
 					id={buttonId}
 					type="button"
@@ -334,172 +381,85 @@ export function PublicNav({ currentPath }: PublicNavProps = {}) {
 					frame="subtle"
 					size="sm"
 					icon={<span aria-hidden="true">{menuOpen ? '✕' : '☰'}</span>}
-					// Issue #777: the trigger and the strip are two
-					// faces of the same decision, so both read the
-					// same container query (conditional rules are
-					// emitted after the base layer, so this wins over
-					// the primitive's `display`).
 					className={css({ [NAV_STRIP_QUERY]: { display: 'none' } })}
 				>
-					<span>{menuOpen ? 'Close' : 'Menu'}</span>
+					{menuOpen ? 'Close' : 'Menu'}
 				</Button>
 			</Container>
 
-			{/* Mobile panel — collapsed by default; opens when
-			    `menuOpen` is true. Hidden entirely (with `hidden`
-			    attribute) when closed so it cannot receive focus
-			    order. */}
+			{/* Compact panel: one grouped face on the same surface
+			    vocabulary, holding the roster as rows. Hidden entirely
+			    (`hidden`) when closed so it leaves the focus order. */}
 			<div
 				id={menuId}
 				hidden={!menuOpen}
 				data-testid="public-nav-mobile-panel"
-				className={css({
-					borderBlockStartWidth: '1px',
-					borderBlockStartColor: 'border.subtle',
-					borderBlockStartStyle: 'solid',
-					paddingBlock: '4',
-					[NAV_STRIP_QUERY]: { display: 'none' },
-				})}
+				className={css({ [NAV_STRIP_QUERY]: { display: 'none' } })}
 			>
-				{/* DS-1 (Issue #1520): the panel's gutter is the same
-				    Container ramp as the bar's, so the panel edges stay
-				    aligned with the bar above at every step (the old
-				    hand-rolled `paddingInline` stopped at `md` and
-				    drifted out of alignment at `lg`). */}
-				<Container variant="wide">
-					<ul
-						className={css({
-							display: 'flex',
-							flexDirection: 'column',
-							gap: '1',
-							margin: '0',
-							padding: '0',
-							listStyle: 'none',
-						})}
-					>
-						{PUBLIC_NAV_ITEMS.map((item) => (
-							<li key={item.to}>
-								<NavLink
-									item={item}
-									isActive={isActiveRoute(resolvedPath, item.to)}
-									onNavigate={closeMenu}
-									variant="mobile"
-								/>
-							</li>
-						))}
-					</ul>
+				<Container className={css({ paddingBlock: '1', paddingBlockEnd: '4' })}>
+					<div className={panelFaceClass}>
+						<ul className={panelListClass}>
+							{PUBLIC_NAV_ITEMS.map((item) => {
+								const isActive = isActiveRoute(resolvedPath, item.to);
+								const iconPath = NAV_ICON_PATHS[item.to];
+								return (
+									<li key={item.to}>
+										<Button
+											as="a"
+											href={item.to}
+											aria-current={isActive ? 'page' : undefined}
+											aria-label={`${item.labelJa} / ${item.labelEn}`}
+											onClick={closeMenu}
+											variant={isActive ? 'secondary' : 'ghost'}
+											frame="subtle"
+											size="sm"
+											icon={iconPath ? <MaterialSymbol d={iconPath} size={14} /> : undefined}
+											className={panelRowClass}
+										>
+											{item.labelJa}
+										</Button>
+									</li>
+								);
+							})}
+						</ul>
+					</div>
 				</Container>
 			</div>
 		</nav>
 	);
 }
 
-interface NavLinkProps {
+interface NavChipProps {
 	item: PublicNavItem;
 	isActive: boolean;
-	/**
-	 * Optional click handler invoked AFTER the browser has handled
-	 * the navigation. The mobile menu uses this to close itself
-	 * after a link is tapped.
-	 */
-	onNavigate?: () => void;
-	/**
-	 * `desktop` (default) renders the Japanese label alone in the
-	 * horizontal strip; `mobile` renders a full-width row that also
-	 * carries the EN eyebrow (Issue #777).
-	 */
-	variant?: 'desktop' | 'mobile';
 }
 
 /**
- * Single nav link. The component is shared between the desktop
- * strip and the mobile panel — the only difference is the visual
- * treatment (`variant`). Both variants carry the same
- * `aria-current` semantics.
- *
- * DS-2 (Issue #1520): a nav link is text on a link affordance, so
- * the primitive is `TextLink` — the underline, its offset, the hover
- * ink step and the focus ring are the primitive's, not restated
- * here (the old hand-styled raw `<a>` duplicated all four). Only the
- * nav's own state vocabulary is layered on top, through
- * `[aria-current]` attribute selectors so the overlay wins the
- * cascade over the primitive's base ink without depending on
- * stylesheet order:
- *
- *   - an inactive link keeps the auxiliary ink (`text.muted` — the
- *     nav reads quieter than body copy);
- *   - the current page is marked by TWO channels at once — a heavier
- *     rule and a heavier weight — never by colour alone (Issue #887,
- *     WCAG 2.2 1.4.1).
- *
- * The old `transition: color 120ms` is gone deliberately: per the
- * DS-2 contract `TextLink` carries no control transition — its hover
- * is an ink step, not an animated one (Issue #1518).
+ * One desktop strip entry: a `ControlLink` on Home's chip plan. The
+ * hover fill sweep, glyph wave, icon pop, leave drop, press step and
+ * focus ring are the shared control vocabulary itself — restated
+ * nowhere. The current page carries the persistent surface face plus
+ * `aria-current="page"`; the inactive entries keep the quieter muted
+ * ink.
  */
-function NavLink({ item, isActive, onNavigate, variant = 'desktop' }: NavLinkProps) {
-	const isMobile = variant === 'mobile';
+function NavChip({ item, isActive }: NavChipProps) {
+	const iconPath = NAV_ICON_PATHS[item.to];
 	return (
-		<TextLink
+		<ControlLink
 			href={item.to}
 			aria-current={isActive ? 'page' : undefined}
 			aria-label={`${item.labelJa} / ${item.labelEn}`}
-			onClick={onNavigate}
-			variant={isMobile ? 'standalone' : 'inline'}
-			className={css({
-				fontFamily: 'sans',
-				fontSize: isMobile ? 'md' : 'sm',
-				fontWeight: '600',
-				// Direction B (Issue #887): a nav link is ink on an achromatic
-				// ground, so the underline is what says "interactive", and the
-				// current page is marked by TWO further channels at once — a
-				// heavier rule and a heavier weight — never by colour alone
-				// (WCAG 2.2 1.4.1).
-				'&:not([aria-current="page"])': { color: 'text.muted' },
-				'&[aria-current="page"]': {
-					color: 'text.default',
-					fontWeight: '700',
-					textDecorationThickness: '2px',
-				},
-				// Issue #300: a nav label is a unit — it may move to
-				// the next row as a whole, but never break inside a
-				// Japanese word.
-				whiteSpace: 'nowrap',
-				_hover: { textDecorationThickness: '2px' },
-				...(isMobile && {
-					// A mobile panel row spans the panel; the EN eyebrow
-					// below rides inside the same link.
-					alignItems: 'center',
-					gap: '2',
-					width: '100%',
-					boxSizing: 'border-box',
-				}),
-			})}
+			className={cx(stripChipClass, idleChipClass, isActive && activeChipClass)}
 		>
-			<span lang="ja">{item.labelJa}</span>
-			{/*
-			 * Issue #777: the EN label is a *mobile panel* affordance.
-			 * On the desktop strip it was a second, decorative copy of
-			 * the same destination inside the same link — six extra text
-			 * runs that bought ~380px of row width and no information
-			 * (the EN name is still on the link's `aria-label`, so a
-			 * screen reader announces it exactly once either way). The
-			 * strip now carries one label per destination.
-			 */}
-			{isMobile && (
-				<span
-					aria-hidden="true"
-					lang="en"
-					className={css({
-						fontFamily: 'mono',
-						fontSize: 'xs',
-						letterSpacing: '0.04em',
-						textTransform: 'uppercase',
-						color: 'text.muted',
-					})}
-				>
-					{item.labelEn}
+			<span data-btn-fill="" aria-hidden="true" className={fillLayerClass} />
+			{iconPath ? (
+				<span data-btn-icon="" className={iconSlotClass}>
+					<MaterialSymbol d={iconPath} size={14} />
 				</span>
-			)}
-		</TextLink>
+			) : null}
+			<span lang="ja">
+				<NavLabel text={item.labelJa} />
+			</span>
+		</ControlLink>
 	);
 }

@@ -9,13 +9,13 @@ import {
 import { CommissionPage } from './page.tsx';
 
 /**
- * `/commission` page composition contract (Issue #390; parked
- * intake per #368 / #369).
+ * `/commission` page composition contract (Issue #390; Home-tone
+ * rework per #1568, parked intake per #368 / #369).
  *
- * The page's first claim is the intake status. These assertions
- * pin that the paused state is rendered, that no intake affordance
- * (form / price / calculator) exists, and that the migrated
- * informational sections are present.
+ * The page's protagonist is the intake status: it renders in the
+ * hero band. These assertions pin the paused state, that no intake
+ * affordance (form / price / calculator) exists, and that the
+ * migrated informational sections are present.
  */
 
 describe('commission data', () => {
@@ -42,10 +42,21 @@ describe('commission data', () => {
 describe('CommissionPage', () => {
 	const html = renderToStaticMarkup(<CommissionPage />);
 
-	it('renders one h1 and the paused status notice', () => {
+	it('renders one h1 naming the page bilingually', () => {
 		expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
-		expect(html).toContain('制作依頼 / Commission');
+		expect(html).toContain('制作依頼');
+		expect(html).toContain('Commission');
+	});
+
+	it('renders the parked status notice as the hero protagonist', () => {
 		expect(html).toContain('現在、制作依頼の受付は休止しています');
+		expect(html).toContain('data-testid="commission-status"');
+		// the status panel sits inside the hero band's aside
+		const heroStart = html.indexOf('commission-hero-title');
+		const statusStart = html.indexOf('data-testid="commission-status"');
+		const mainStart = html.indexOf('<main');
+		expect(statusStart).toBeGreaterThan(heroStart);
+		expect(statusStart).toBeLessThan(mainStart);
 	});
 
 	it('renders no form and no input affordance', () => {
@@ -68,8 +79,32 @@ describe('CommissionPage', () => {
 		expect(html).toContain('連絡方法');
 	});
 
+	it('renders the process steps as one timeline with nodes', () => {
+		expect(html).toContain('data-testid="commission-steps"');
+		// the steps themselves carry no status mark — the timeline is
+		// numbered nodes + text (the degraded mark lives in the hero only)
+		const section = html.slice(
+			html.indexOf('data-testid="commission-steps"'),
+			html.indexOf('commission-requirements-heading'),
+		);
+		expect(section).not.toContain('data-state-mark');
+		// six numbered nodes, one per step
+		const nodes = section.match(/<span aria-hidden="true"[^>]*>\d+<\/span>/g) ?? [];
+		expect(nodes.length).toBe(COMMISSION_STEPS.length);
+	});
+
+	it('names the three service domains in the hero', () => {
+		expect(html).toContain('Web 開発');
+		expect(html).toContain('アプリケーション開発');
+		expect(html).toContain('映像制作');
+	});
+
 	it('routes contact to /contact and publishes no address', () => {
 		expect(html).toContain('href="/contact"');
 		expect(html).not.toMatch(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}/);
+	});
+
+	it('keeps the portfolio pointer for evaluating shipped work', () => {
+		expect(html).toContain('href="/portfolio"');
 	});
 });

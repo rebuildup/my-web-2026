@@ -27,9 +27,13 @@ test.describe('/now — full current-project enumeration (#1108)', () => {
 
 		// Issue #1185 — the page's title and its scale sentence live in the
 		// entry hero; the enumeration below is the section's list alone.
-		await expect(
-			page.getByRole('heading', { level: 1, name: '現在地 Where I am now' }),
-		).toBeVisible();
+		// Issue #1522 — the hero follows the same shape as `/portfolio`: the
+		// `h1` carries the short Japanese label and the English line is a
+		// sibling, so the heading's accessible name is `現在地` alone and the
+		// English is asserted on its own (a combined name would pin markup
+		// the recomposition deliberately changed).
+		await expect(page.getByRole('heading', { level: 1, name: '現在地' })).toBeVisible();
+		await expect(page.locator('h1 + [lang="en"]')).toHaveText('Where I am now');
 
 		// Issue #1297 — the enumeration split into two provenance
 		// sections (named roster records / GitHub-observed records),

@@ -1,0 +1,34 @@
+# quality-profile.yaml — the lane declaration guard reads
+#
+# WHY THIS FILE EXISTS AND WHY IT IS NOT A SECOND SOURCE OF TRUTH
+# ---------------------------------------------------------------
+# guard's `AG-CI-002` looks for a repository-root `quality-profile.yaml`
+# and checks that the mandatory lanes (`fast`, `integration`) are
+# declared in `lanes:`. This repository owns its quality contract at
+# `quality/profile.yaml` (`gates.fast` / `gates.integration` /
+# `gates.release`, each with the ordered `components` the runner
+# actually executes), so `AG-CI-002` used to report `NOT_RUN` on every
+# run — a check that never ran, which is worse than one that fails.
+#
+# The two files therefore have different jobs:
+#
+#   - `quality/profile.yaml` is the EXECUTION record: what runs, in
+#     which order, with which notes.
+#   - this file is the LANE DECLARATION guard can find: three names and
+#     the command each one runs. It holds no component list.
+#
+# A drift between them is a defect, not an edit someone has to remember:
+# `pnpm run quality-profile:lanes:check`
+# (`scripts/check-quality/lanes.mjs`) fails when the `lanes` keys here
+# and the `gates` keys there disagree, and it runs inside
+# `validate:fast`. Change a lane name in one file and the gate tells you
+# about the other.
+#
+# `release` is declared because this repository has a third entry point,
+# not because guard requires it; `fast` and `integration` are the two
+# guard mandates.
+
+lanes:
+  fast: pnpm run validate:fast
+  integration: pnpm run validate:integration
+  release: pnpm run validate:release

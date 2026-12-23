@@ -708,7 +708,7 @@ function Explorer({
 							<Button
 								variant="secondary"
 								size="sm"
-								aria-label="前のページ"
+								aria-label="前へ（前のページ）"
 								disabled={page === 0}
 								onClick={() => setPage((p) => Math.max(0, p - 1))}
 							>
@@ -720,7 +720,7 @@ function Explorer({
 							<Button
 								variant="secondary"
 								size="sm"
-								aria-label="次のページ"
+								aria-label="次へ（次のページ）"
 								disabled={page >= pageCount - 1}
 								onClick={() => setPage((p) => Math.min(pageCount - 1, p + 1))}
 							>

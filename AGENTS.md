@@ -715,7 +715,7 @@ release step performed by an operator (step 9 of
 status-only (verdict, counts, reason codes — never an object key, a key
 fragment, a credential or a raw CLI error) and fail-closed: anything it
 cannot decide exits non-zero. Decision:
-[`quality/profile.yaml#r2_media_key_set_audit`](quality/profile.yaml).
+[`quality/profile.yaml`](quality/profile.yaml) の `r2_media_key_set_audit`。
 Operator reference:
 [`docs/runbook/data/r2-media-key-set-audit.md`](docs/runbook/data/r2-media-key-set-audit.md).
 
@@ -735,7 +735,7 @@ the ledger and the rendered report go through a status-only anonymization
 guard. It stays out of `validate:*` because the shipped ledger is
 unconfirmed until the owner fills it in (a CI step would be permanently
 red for a condition only the owner can resolve). Decision:
-[`quality/profile.yaml#operator_mfa_audit`](quality/profile.yaml).
+[`quality/profile.yaml`](quality/profile.yaml) の `operator_mfa_audit`。
 Operator reference:
 [`docs/runbook/secrets/mfa-verification.md`](docs/runbook/secrets/mfa-verification.md).
 
@@ -760,7 +760,7 @@ strict (exit 1), an explicit rejection or an inconsistent record still
 fails, and an unreadable diff still fails closed. The advisory mode
 never manufactures an owner decision — a record nobody confirmed stays
 `agent-recorded / unconfirmed`. Decision:
-[`quality/profile.yaml#copy_editorial_approval`](quality/profile.yaml).
+[`quality/profile.yaml`](quality/profile.yaml) の `copy_editorial_approval`。
 Operator reference:
 [`docs/runbook/review/copy-editorial-approval.md`](docs/runbook/review/copy-editorial-approval.md).
 

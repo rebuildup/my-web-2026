@@ -4,7 +4,7 @@
 > 「暗黙のリスト」から「理由つきのレビュー記録」へ変えるための
 > 正本。Source-controlled by Issue #474。
 > Cross-linked from
-> [`quality/profile.yaml#security_gates`](../../../quality/profile.yaml)、
+> [`quality/profile.yaml`](../../../quality/profile.yaml)（`security_gates`）、
 > [`docs/security.md`](../../security.md)、
 > [`pnpm-workspace.yaml`](../../../pnpm-workspace.yaml)。
 

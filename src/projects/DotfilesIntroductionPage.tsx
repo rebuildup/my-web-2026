@@ -620,12 +620,14 @@ function ReadmeExcerpt({ section }: { readonly section: IntroductionSection }) {
 				className={css({
 					margin: '0',
 					fontFamily: 'heading',
-					// 18px, not 24: Issue #1618 keeps a section heading on the
-					// 16–18 step and reserves 24 for a page's major sections.
-					// Five README excerpts at 24px each made this document a
-					// column of page-title-sized headings.
+					// Issue #1618 — these are the article's own sub-headings
+					// (the page's `h2` owns the section landmark), so they
+					// ride the section-heading norm (lg / 18px) instead of
+					// the pre-#1618 repeated `xl` (24px) / 700 face, which
+					// out-sized the shared section heading above them.
 					fontSize: 'lg',
 					fontWeight: '700',
+					lineHeight: '1.4',
 					color: 'text.default',
 				})}
 			>
@@ -722,11 +724,12 @@ function MissingSnapshotSection() {
 				className={css({
 					margin: '0',
 					fontFamily: 'heading',
-					// 24px, not 32: Issue #1618 keeps a section heading on the
-					// Home basis (16–18, 24 only where the composition earns
-					// it) — a section title is never a second page title.
-					fontSize: 'xl',
+					// Issue #1618 — a section heading sits at the norm
+					// (lg / 18px, 700); the pre-#1618 `2xl` (32px) face was
+					// a pseudo-hero for an error state.
+					fontSize: 'lg',
 					fontWeight: '700',
+					lineHeight: '1.4',
 					color: 'text.default',
 				})}
 			>

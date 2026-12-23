@@ -1467,7 +1467,7 @@
 		{
 			"id": "now-closing-description-1297",
 			"path": "src/routes/now/Page.tsx",
-			"expression": "現在地の記録は portfolio の case study と活動タイムラインにも展開しています。仕事の相談・掲載の訂正は contact の verified channel からどうぞ。",
+			"expression": "現在地の記録は portfolio の case study",
 			"locale": "ja",
 			"dimension": "prose",
 			"reviewedAt": "2026-11-28",
@@ -1485,7 +1485,7 @@
 					}
 				]
 			},
-			"note": "Closing-band description of /now. Same claim class as activity-closing-description-1297. (src/routes/now.tsx)"
+			"note": " /now の結びの段落（src/routes/now/Page.tsx:877）。文は次の 2 行に続きます（`と活動タイムラインにも展開しています。…contact の verified channel からどうぞ。`）。抽出器は行単位のため、記録は先頭行に束縛されます。主張しているのは展開先（portfolio の case study と活動タイムライン）と、訂正の窓口が contact の verified channel であることの 2 点だけです。"
 		},
 		{
 			"id": "about-skills-context-past-1296",
@@ -1509,6 +1509,121 @@
 				]
 			},
 			"note": "Context-group description for the 'past' skills bucket in SkillsList (src/about/profile/skills.ts SKILL_CONTEXTS). Defines the bucket's membership rule; carries no date or freshness claim."
+		},
+		{
+			"id": "commission-request-description",
+			"path": "src/contact/commission/page.tsx",
+			"expression": "Web 開発・アプリケーション開発・映像制作の依頼についての案内です。現在の受付状況と、依頼できる範囲・進め方を掲載しています。",
+			"locale": "ja",
+			"dimension": "prose",
+			"reviewedAt": "2026-12-23",
+			"reviewedBy": "agent",
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed",
+				"evidence": [
+					{
+						"type": "commit",
+						"reference": "169519f6196f7123abc62d2ce4c2bfac58e0913f",
+						"note": "the release-branch head this record was written against"
+					}
+				]
+			},
+			"note": "/contact/commission の meta description（src/contact/commission/page.tsx:449）。PR #1600 系の再構成で入った依頼案内の要約で、受付状況・範囲・進め方の 3 点だけを述べており、数値・期限・断定的な約束を含みません。"
+		},
+		{
+			"id": "now-projects-empty-state",
+			"path": "src/routes/now/Page.tsx",
+			"expression": "現在、公開している名前のある進行中プロジェクトはありません。",
+			"locale": "ja",
+			"dimension": "prose",
+			"reviewedAt": "2026-12-23",
+			"reviewedBy": "agent",
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed",
+				"evidence": [
+					{
+						"type": "commit",
+						"reference": "169519f6196f7123abc62d2ce4c2bfac58e0913f",
+						"note": "the release-branch head this record was written against"
+					}
+				]
+			},
+			"note": "/now の空状態（src/routes/now/Page.tsx）。「名前のある」で公開範囲を限定しており、非公開の作業を否定しません。時点を主張しない現在形です。"
+		},
+		{
+			"id": "now-projects-note-1297",
+			"path": "src/routes/now/Page.tsx",
+			"expression": "続けているプロジェクトの現在地。始めた日・最後に動いた日・そこに入れている量を、出所（手書き",
+			"locale": "ja",
+			"dimension": "prose",
+			"reviewedAt": "2026-12-23",
+			"reviewedBy": "agent",
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed",
+				"evidence": [
+					{
+						"type": "commit",
+						"reference": "169519f6196f7123abc62d2ce4c2bfac58e0913f",
+						"note": "the release-branch head this record was written against"
+					}
+				]
+			},
+			"note": "/now の 進行中プロジェクト節の説明（src/routes/now/Page.tsx）。文は次の行に続きます（抽出器は行単位のため、記録は先頭行に束縛されます）。説明しているのは表示している 3 指標と出所だけで、成果や優劣を主張しません。"
+		},
+		{
+			"id": "portfolio-featured-eyebrow",
+			"path": "src/routes/portfolio/index.tsx",
+			"expression": "Featured — 代表・最新",
+			"locale": "ja",
+			"dimension": "typography",
+			"reviewedAt": "2026-12-23",
+			"reviewedBy": "agent",
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed",
+				"evidence": [
+					{
+						"type": "commit",
+						"reference": "169519f6196f7123abc62d2ce4c2bfac58e0913f",
+						"note": "the release-branch head this record was written against"
+					}
+				]
+			},
+			"note": "/portfolio の featured 見出し（src/routes/portfolio/index.tsx）。並び順の説明（代表＝curated、最新＝recent）だけで、件数や順位の優劣は主張しません。"
+		},
+		{
+			"id": "stack-current-usage-emphasis",
+			"path": "src/routes/profiles/StackPage.tsx",
+			"expression": "<span className={css(emphasisDefault)}>現在使用している</span>",
+			"locale": "ja",
+			"dimension": "typography",
+			"reviewedAt": "2026-12-23",
+			"reviewedBy": "agent",
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed",
+				"evidence": [
+					{
+						"type": "commit",
+						"reference": "169519f6196f7123abc62d2ce4c2bfac58e0913f",
+						"note": "the release-branch head this record was written against"
+					}
+				]
+			},
+			"note": "/profiles/stack の強調句（src/routes/profiles/StackPage.tsx）。抽出器が行内の JSX 断片まで含めるため、記録も表示テキストを含む行全体に束縛されます。主張は「現在使用している」という時制だけで、期間や習熟度は述べません。"
 		}
 	]
 }

@@ -550,6 +550,7 @@ function IconPlane() {
 										<img
 											src={icon(id, title).src}
 											alt=""
+											aria-hidden="true"
 											width={32}
 											height={32}
 											loading="lazy"
@@ -771,6 +772,7 @@ function EntryIcon({ itemId, size }: { itemId: string; size: 20 | 28 }) {
 		<img
 			src={icon.src}
 			alt=""
+			aria-hidden="true"
 			width={size}
 			height={size}
 			loading="lazy"

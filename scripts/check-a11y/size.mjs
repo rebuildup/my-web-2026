@@ -32,7 +32,8 @@
  * ------------------------------------
  *   - the reaction picker (`src/home/reactions/widget.tsx`),
  *   - the public nav (`src/editorial/menu/PublicNav.tsx`),
- *   - the portfolio facet filter (`src/portfolio/components/FacetFilter.tsx`).
+ *   - the portfolio facet filter (`src/routes/portfolio/index.tsx` since
+ *     Issue #1556 retired `components/FacetFilter.tsx`).
  *
  * The scope is those three surfaces and nothing else. A target on another
  * surface is NOT silently scanned: the exclusion is printed with its
@@ -243,9 +244,12 @@ export const SURFACES = [
 	},
 	{
 		id: 'filter',
-		file: 'src/portfolio/components/FacetFilter.tsx',
+		// Issue #1556 retired `components/FacetFilter.tsx`; the facet row is
+		// composed by the index route, so the measured surface moved with it.
+		file: 'src/routes/portfolio/index.tsx',
 		label: 'facet filter',
-		reason: 'Issue #401 names the filter; the facet chips and the clear button live in this file',
+		reason:
+			'Issue #401 names the filter; since Issue #1556 the facet chips and the clear control are composed by the index route',
 	},
 ];
 

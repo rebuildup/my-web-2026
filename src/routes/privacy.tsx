@@ -1,9 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { PublicNav } from '../editorial/menu';
 import { PageHero } from '../editorial/primitives/blocks/scaffold/PageHero.tsx';
-import { Container } from '../editorial/primitives/layout/Container.tsx';
 import { getPrivacyNoticeData } from '../home/privacy/load.ts';
-import { PrivacyNotice } from '../home/privacy/notice.tsx';
+import { PrivacyRegistry } from '../home/privacy/registry.tsx';
 
 /**
  * `/privacy` — the dedicated data-lifecycle notice surface (Issue
@@ -24,9 +23,20 @@ import { PrivacyNotice } from '../home/privacy/notice.tsx';
  * contract.json`) records `/privacy` as a minimal composition
  * that emits no JSON-LD; adding the chain is a separate decision.
  *
- * The notice itself is unchanged: `details#data-notice` stays
- * `open` with the same summary wording, and the published-entry
- * fail-closed filter still runs inside `getPrivacyNoticeData()`.
+ * The registry composition (Issue #1559; round-4 recomposition per
+ * Issue #1551) lives in `src/home/privacy/registry.tsx`: the same
+ * published projection `PrivacyNotice` renders in the Home footer,
+ * re-composed as a READER structure for the dedicated surface — the
+ * overview (要点: the deletion channel as the one operation face, the
+ * two-group index on the ground) and, inside the one
+ * `<details open id="data-notice">`, each entry as its own native
+ * disclosure at the 800 px reading measure on the unbroken page
+ * ground, grouped by whether data leaves the deployment. No
+ * half-width card columns, no sunken plate.
+ * `PrivacyNotice` itself is
+ * untouched — Home's footer mounts it, and Home is not in this
+ * Issue's scope. The published-entry fail-closed filter still runs
+ * inside `getPrivacyNoticeData()`.
  */
 export const Route = createFileRoute('/privacy')({
 	loader: () => getPrivacyNoticeData(),
@@ -61,9 +71,7 @@ function PrivacyRoute() {
 				description="このサイトが保存するデータ、保持期間、削除方法、第三者への送信を一覧にしています。"
 			/>
 			<main id="main">
-				<Container>
-					<PrivacyNotice {...notice} />
-				</Container>
+				<PrivacyRegistry {...notice} />
 			</main>
 		</>
 	);

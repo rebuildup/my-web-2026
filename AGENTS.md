@@ -28,7 +28,7 @@ restored with `bunx skills install --frozen-lockfile`.
 ## 2. Stack (do not invent alternatives without an ADR)
 
 - Runtime / deployment: Cloudflare Workers (`@cloudflare/vite-plugin`,
-  `wrangler`).
+  `cf` CLI — Wrangler is removed, Issue #247).
 - Web framework: TanStack Start (`@tanstack/react-start` 1.168.x).
 - External HTTP boundary: Hono (`hono` 4.13.x) at `/api/v1/*`,
   `/webhooks/*`, `/oauth/*`, `/integrations/*`.
@@ -469,26 +469,30 @@ Vectorize, Workers AI) requires its own ticket and ADR entry, and
 The canonical production origin is `https://rebuildup.dev` (owned
 in Cloudflare). Home, Admin, and `/api/v1/*` all serve from that
 origin. Wiring is documented in `docs/adr/ADR-0014-rebuildup-dev-canonical-production-domain.md`
-(Issue #43); `BETTER_AUTH_URL=https://rebuildup.dev` and the
-`routes[]` binding for the bare hostname live in the companion
-file `wrangler.production.jsonc`. Production delivery is owned by Cloudflare
+(Issue #43); `BETTER_AUTH_URL=https://rebuildup.dev` and the custom
+domain binding for the bare hostname live in `cloudflare.config.ts`
+(the single Worker-configuration SoT; Issue #247 removed the
+`wrangler*.jsonc` pair). Production delivery is owned by Cloudflare
 Workers Builds: pushes to `main` run the configured Cloudflare build command
 and production deploy command. GitHub Actions owns validation and the
 production-smoke workflow only (operator-triggered, plus a daily scheduled
 pass — Issue #733 V-4); it must not deploy production. The local
-`pnpm run deploy:production` command is a recovery/debugging fallback. The
-companion file exists because
-declaring `env.production` inside `wrangler.jsonc` causes wrangler
-4.x typegen to narrow `Env` to env-scoped bindings, breaking
-every `env.DB` / `env.MEDIA` call site. The `*.workers.dev` URL is
+`pnpm run deploy:production` command is a recovery/debugging fallback.
+Historically the production overrides lived in a companion
+`wrangler.production.jsonc` because declaring `env.production` inside
+`wrangler.jsonc` caused wrangler 4.x typegen to narrow `Env` to
+env-scoped bindings; `cloudflare.config.ts` expresses the same
+distinction with `ConfigContext.mode`, so the file pair is gone
+(Issue #247). The `*.workers.dev` URL is
 debug / infrastructure only — never referenced as canonical in
 ADRs, READMEs, user-facing copy, or example URLs.
 
 ### Runtime secret SoT + production release handshake
 
-Runtime secret **values** live in Infisical. The Wrangler configuration
-declares only the **names** (see `wrangler.jsonc#secrets.required` and
-its `wrangler.production.jsonc` mirror). The canonical production
+Runtime secret **values** live in Infisical. The Worker configuration
+declares only the **names** (`bindings.secret()` entries in
+`cloudflare.config.ts`, sourced from
+`scripts/_cloudflare/contract.mjs#REQUIRED_RUNTIME_SECRETS`). The canonical production
 release sequence and all failure / rollback paths are defined only in
 [`docs/runbook/ci/cloudflare-workers-builds.md`](docs/runbook/ci/cloudflare-workers-builds.md).
 Do not duplicate or reorder that sequence from memory. The canonical
@@ -511,9 +515,10 @@ Authority:
 - Issues #71 (runbook) / #89 (Phase B) / #124 (canonical sequence) /
   #139 (credential-containment incident). Issue #122 is historical
   only and is not an active release gate.
-- The companion `wrangler.production.jsonc` `secrets.required` block
-  header distinguishes the source-controlled desired contract from
-  the live Worker binding state during the Phase B window.
+- `cloudflare.config.ts` declares the source-controlled desired
+  contract; the distinction from the live Worker binding state during
+  the Phase B window (former `wrangler.production.jsonc#secrets.required`
+  header) is kept in `scripts/_cloudflare/contract.mjs` + the build runbook.
 
 ### Agent invariant: no value-listing of real secrets
 
@@ -526,10 +531,9 @@ credentials. The same anti-pattern includes (non-exhaustive):
 - `infisical secrets list ...` / `infisical secrets --env=... --path=...`
   / `infisical secrets get <name> --plain` (real value surfaces to
   stdout).
-- `wrangler secret:list --format pretty` or any wrangler secret
-  subcommand that exposes values (Wrangler exposes names only via
-  `wrangler secret list --format json`; the agent must rely on the
-  name-only contract).
+- any secret subcommand that exposes values (the `cf` CLI exposes
+  names only; the agent must rely on the
+  name-only contract). Historically the tool was `wrangler secret list`.
 - `curl https://app.infisical.com/api/v3/secrets/raw/<name>` or any
   HTTPS call that requests `viewSecretValue=true` against a real
   environment unless explicitly authorized in the current

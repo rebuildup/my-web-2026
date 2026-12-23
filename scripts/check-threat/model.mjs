@@ -50,7 +50,8 @@
  *   5. Every asset declares a `source_of_truth` that exists on disk or
  *      is the NAME of a runtime secret the Worker really binds
  *      (`scripts/_cloudflare/contract.mjs#REQUIRED_RUNTIME_SECRETS`,
- *      mirrored in `wrangler*.jsonc#secrets.required`). A name that is
+ *      declared as `bindings.secret()` entries in
+ *      `cloudflare.config.ts`). A name that is
  *      not bound — an invented one, or an audit-only one that is never
  *      uploaded to the Worker — points a reviewer at a binding that does
  *      not exist, so it fails instead of reading as a source.
@@ -492,7 +493,7 @@ export function evaluateThreatModel({
 					);
 				} else if (!declaredSecretNames.includes(source)) {
 					errors.push(
-						`${assetLabel}.source_of_truth: "${source}" is not a declared runtime secret name. A binding name is a source only if the Worker really binds it (scripts/_cloudflare/contract.mjs#REQUIRED_RUNTIME_SECRETS, mirrored in wrangler*.jsonc#secrets.required); an invented name points a reviewer at a binding that does not exist.`,
+						`${assetLabel}.source_of_truth: "${source}" is not a declared runtime secret name. A binding name is a source only if the Worker really binds it (scripts/_cloudflare/contract.mjs#REQUIRED_RUNTIME_SECRETS, declared as bindings.secret() entries in cloudflare.config.ts); an invented name points a reviewer at a binding that does not exist.`,
 					);
 				}
 			}

@@ -265,7 +265,7 @@ ${[live, ...entries].map(renderOutput).join('\n')}
   <li><strong>Build Output</strong>（実際に deploy される artifact）: <code>pnpm run cloudflare:contract:check:build</code> の責務。</li>
   <li><strong>Cloudflare Dashboard 実体</strong>（Workers Builds の build 変数、API token 権限）: local tool から読めないため、command が <code>package.json</code> script を指し続けることのみを gate する。</li>
   <li><strong>header の値と合成セマンティクス</strong>: <code>pnpm run security:headers:check</code>（Issue #449）の責務。本 gate は <code>public/_headers</code> の <strong>rule path 集合</strong>（記録と双方向に比較する: 記録の path には rule が要る / rule には記録の宣言が要る）と nosniff baseline のみを見る。</li>
-  <li><strong><code>wrangler.production.jsonc</code></strong>（production surface のもう 1 枚のコピー）: 本 gate は比較しない。実体として比較するのは <code>cloudflare.config.ts</code> 側だけ。</li>
+  <li><strong><code>wrangler.production.jsonc</code></strong>（歴史: Issue #247 で削除済み）: かつて production surface のもう 1 枚のコピーとして存在した。現在は <code>cloudflare.config.ts</code> が唯一の SoT。</li>
   <li><strong>runtime secret の値</strong>: Infisical が SoT（ADR-0015）。本 gate は名前集合だけを比較する。</li>
 </ul>
 

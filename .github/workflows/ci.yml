@@ -126,8 +126,8 @@ name: CI
 # the platform does. The push leg exists for that gap and for the two
 # obligations the pull_request leg structurally cannot satisfy:
 #
-#   1. `cf-typegen:check` (`worker-configuration.d.ts` vs
-#      `wrangler types`) is a push event set check — a pull_request
+#   1. `cf-typegen:check` (`.cloudflare/types/index.d.ts` vs
+#      `cf workers types`) is a push event set check — a pull_request
 #      run never executes it — so a conflicted PR, or a branch pushed
 #      before its Draft PR exists (AGENTS.md §6 calls that state a
 #      bug, but the window exists while a branch is being created),
@@ -487,8 +487,8 @@ jobs:
           name: artifact-attestation-${{ github.sha }}
           path: release-assets/supply-chain/*/artifact-attestation.json
           retention-days: 90
-      # On push, the worker-configuration.d.ts must match what
-      # `wrangler types` produces. Local `pnpm run validate:release`
+      # On push, the tracked typegen output must match what
+      # `cf workers types` produces (.cloudflare/types/index.d.ts). Local `pnpm run validate:release`
       # adds the same gate. GitHub Actions expression language does
       # not support regex / length / match, so we keep this gate on
       # every push and let the branch filter above restrict the

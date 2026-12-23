@@ -674,7 +674,8 @@ export async function serveWorkerRequest(
  * Cloudflare Worker entry for my-web-2026.
  *
  * Default export shape matches the Cloudflare Workers `ExportedHandler`
- * contract. The `@cloudflare/vite-plugin` reads `wrangler.jsonc.main`,
+ * contract. The `@cloudflare/vite-plugin` reads the entrypoint from
+ * `cloudflare.config.ts` (`entrypoint: './src/server.ts'`),
  * resolves it through Vite, and uses the default export's `fetch`.
  *
  * A route COMPONENT that throws during SSR is outside the reach of the

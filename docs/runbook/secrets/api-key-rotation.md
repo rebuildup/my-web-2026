@@ -50,20 +50,22 @@ plaintext case" below).
 ## Operations available now (no script change required)
 
 The following operations are available today using existing scripts
-and a few `wrangler d1 execute` invocations. They are **manual** in
+and a few `node scripts/d1/cli.mjs query` invocations. They are **manual** in
 the sense that there is no end-to-end driver.
 
 ### Inspect the current row
 
 ```bash
-# Local D1 (vitest workerd pool Miniflare)
-pnpm exec wrangler d1 execute my-web-2026 --local \
-    --command="SELECT id, name, prefix, start, created_at, enabled, reference_id
-               FROM apikey WHERE name='home-self-consumption';"
+# Local D1 (repository cf driver; miniflare local state)
+node scripts/d1/cli.mjs query \
+    --sql "SELECT id, name, prefix, start, created_at, enabled, reference_id
+           FROM apikey WHERE name='home-self-consumption';" \
+    --target=local
 
 # Production D1 (use only inside an operator-authorized session)
-pnpm exec wrangler d1 execute my-web-2026 -c wrangler.production.jsonc \
-    --remote --command="<same SELECT>"
+node scripts/d1/cli.mjs query \
+    --sql "<same SELECT>" \
+    --target=production --execute
 ```
 
 Output is **machine-readable JSON**; never include the row in
@@ -156,10 +158,11 @@ readable, and the row has no plaintext to mint from:
    operator gate below):
 
    ```bash
-   pnpm exec wrangler d1 execute my-web-2026 -c wrangler.production.jsonc \
-       --remote --command="UPDATE apikey
-                           SET enabled = 0
-                           WHERE id = '<oldRowId>';"
+   node scripts/d1/cli.mjs query \
+       --sql "UPDATE apikey
+              SET enabled = 0
+              WHERE id = '<oldRowId>';" \
+       --target=production
    # oldRowId is the UUID from step 2's pre-disable row inspection
    ```
 

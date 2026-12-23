@@ -5,7 +5,6 @@
 	"ceiling_rationale": "Issue #733 (V-6): these 141 unused-code findings are recorded debt from the 0.8.0 line, tracked for a separate cleanup ticket. The ceiling is the debt as it stood when the rule was introduced. The recorded debt may shrink below it; growing it is a hand-edited change to this file that carries a new reason, so no pull request can turn unused code into an accepted baseline merely by running `pnpm run knip:update`.",
 	"findings": [
 		"devDependencies package.json gifenc",
-		"devDependencies package.json wrangler",
 		"exports cloudflare.config.ts default",
 		"exports scripts/_cloudflare/contract.mjs PRODUCTION_ZONE_ID",
 		"exports scripts/_dev/vars-reader.mjs buildLocalApiModeConfigOverride",

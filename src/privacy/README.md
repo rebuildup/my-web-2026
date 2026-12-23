@@ -34,7 +34,7 @@ real constants. A changed constant that is not republished here fails
 | `contact-surface` | nothing — the page has no form | not applicable | not applicable | none | — |
 
 Each entry carries `evidence` pointers into `src/**`, `migrations/*.sql`
-and `wrangler.jsonc`, and `publication.status`:
+and `cloudflare.config.ts`, and `publication.status`:
 
 - `approved` — rendered by `<PrivacyNotice />`.
 - `pending` — kept here so the fact is not lost, rendered nowhere.

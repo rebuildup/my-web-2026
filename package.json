@@ -351,7 +351,7 @@
 	"devDependencies": {
 		"@biomejs/biome": "^1.9.4",
 		"@cloudflare/vite-plugin": "2.0.0-beta.sha-c82c3efb3",
-		"@cloudflare/vitest-plugin": "^1.0.0",
+		"@cloudflare/vitest-plugin": "~1.13.2",
 		"@infisical/cli": "0.43.137",
 		"@notionhq/notion-mcp-server": "^2.6.1",
 		"@pandacss/dev": "^1.12.1",
@@ -380,8 +380,7 @@
 		"storybook": "^8.6.19",
 		"typescript": "^5.9.0",
 		"vite": "^7.3.8",
-		"vitest": "~4.1.0",
-		"wrangler": "^4.131.0"
+		"vitest": "~4.1.0"
 	},
 	"patchedDependencies": {
 		"@infisical/cli@0.43.137": "patches/@infisical+cli@0.43.137.patch",

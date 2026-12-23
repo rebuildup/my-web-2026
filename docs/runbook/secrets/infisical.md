@@ -50,8 +50,9 @@ provisioned. If a future release requires a staging environment:
    (idempotent environment create path).
 2. The seed/rotation scripts that gate on `prod` (`scripts/infisical/seed.mjs`)
    must be extended first; do not bypass by passing `--env=staging`.
-3. `wrangler.jsonc` (default / local-dev) does not gain a `staging`
-   `vars.BETTER_AUTH_URL` until a Cloudflare zone is provisioned for it.
+3. `cloudflare.config.ts` (the single Worker-configuration SoT) does not
+   gain a `staging` `BETTER_AUTH_URL` binding until a Cloudflare zone is
+   provisioned for it.
 4. `scripts/check-cf/secrets.mjs` currently validates `--environment=prod|dev`
    only; add `--environment=staging` together with the env itself
    (gate: this runbook update + ADR amendment + a release ticket).
@@ -117,12 +118,11 @@ HTTPS POST body and never echoes them to stdout/log.
 
 | Contract source | Names |
 | --- | --- |
-| `wrangler.jsonc#secrets.required` | `BETTER_AUTH_SECRETS`, `MY_WEB_2026_CONSUMER_API_KEY`, `GOOGLE_ANALYTICS_MEASUREMENT_ID`, `GITHUB_README_STATS_PAT_1`, `DISCORD_PRESENCE_USER_ID` |
-| `wrangler.production.jsonc#secrets.required` | `BETTER_AUTH_SECRETS`, `MY_WEB_2026_CONSUMER_API_KEY`, `GOOGLE_ANALYTICS_MEASUREMENT_ID`, `GITHUB_README_STATS_PAT_1`, `DISCORD_PRESENCE_USER_ID` |
+| `cloudflare.config.ts` (`bindings.secret()` entries; Issue #247 folded the former `wrangler*.jsonc#secrets.required` pair into this single SoT) | `BETTER_AUTH_SECRETS`, `MY_WEB_2026_CONSUMER_API_KEY`, `GOOGLE_ANALYTICS_MEASUREMENT_ID`, `GITHUB_README_STATS_PAT_1`, `DISCORD_PRESENCE_USER_ID` |
 | `scripts/run/deploy-inner.mjs#REQUIRED_RUNTIME_SECRETS` | `BETTER_AUTH_SECRETS`, `MY_WEB_2026_CONSUMER_API_KEY`, `GOOGLE_ANALYTICS_MEASUREMENT_ID`, `GITHUB_README_STATS_PAT_1`, `DISCORD_PRESENCE_USER_ID` |
 | `scripts/run/deploy-inner.mjs#AUDIT_ONLY_SECRETS` | `BETTER_AUTH_SECRET` |
 
-These three static sources MUST agree. The agreement is enforced
+These two static sources MUST agree. The agreement is enforced
 by `scripts/check-infisical/coverage.mjs` (CI-runnable, pure
 static lint).
 

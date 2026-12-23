@@ -5,7 +5,6 @@ import { PageSection } from '../../editorial/primitives/blocks/scaffold/PageSect
 import { SectionHeading } from '../../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
 import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
 import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
-import { Container } from '../../editorial/primitives/layout/Container.tsx';
 import { Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
 import { Split } from '../../editorial/primitives/layout/Grid.tsx';
 import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
@@ -84,16 +83,20 @@ export function LinksPage({ groups }: LinksPageProps) {
 				{/* Issue #1524 — the directory rows are reading matter: they
 				    sit on the 800 px reading measure (`Container` default,
 				    DS-1 §5.0) while each group's tone band keeps spanning
-				    the page canvas. */}
-				<Container>
-					{visibleGroups.length === 0 ? (
-						<LinksEmptyState />
-					) : (
-						visibleGroups.map((group, index) => (
-							<LinkGroupSection key={group.id} group={group} index={index + 1} />
-						))
-					)}
-				</Container>
+				    the page canvas. Issue #1616 axis unification: no wrapper
+				    `Container` here — every child is a `PageSection`, which
+				    already renders its own `Container`; the extra wrapper
+				    nested a second 800px cap inside the first and pushed the
+				    section content to x304 while the header, the breadcrumb
+				    and the page hero all sat on the shared x272 key line
+				    (measured at 1280). */}
+				{visibleGroups.length === 0 ? (
+					<LinksEmptyState />
+				) : (
+					visibleGroups.map((group, index) => (
+						<LinkGroupSection key={group.id} group={group} index={index + 1} />
+					))
+				)}
 			</main>
 		</>
 	);

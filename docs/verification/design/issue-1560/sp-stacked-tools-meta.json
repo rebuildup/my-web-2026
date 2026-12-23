@@ -1,0 +1,46 @@
+[
+  {
+    "name": "sp-stacked-tools-pc1280",
+    "width": 1280,
+    "total": 16,
+    "loaded": 16,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "pageHeight": 2726,
+    "horizontalScroll": false,
+    "consentBannerRemaining": 0,
+    "rowMetrics": {
+      "row": {
+        "width": 864,
+        "height": 81
+      },
+      "img": {
+        "width": 120,
+        "height": 68
+      },
+      "description": null
+    }
+  },
+  {
+    "name": "sp-stacked-tools-sp390",
+    "width": 390,
+    "total": 16,
+    "loaded": 16,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "pageHeight": 6341,
+    "horizontalScroll": false,
+    "consentBannerRemaining": 0,
+    "rowMetrics": {
+      "row": {
+        "width": 294,
+        "height": 321
+      },
+      "img": {
+        "width": 294,
+        "height": 164
+      },
+      "description": null
+    }
+  }
+]

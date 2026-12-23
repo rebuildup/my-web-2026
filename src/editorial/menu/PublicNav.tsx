@@ -285,7 +285,7 @@ export function PublicNav({ currentPath }: PublicNavProps = {}) {
 	// Close the panel on every route change (Issue #1548: TanStack
 	// Router keeps PublicNav mounted, so the effect is the reliable
 	// signal).
-	// biome-ignore lint/correctness/useExhaustiveDependencies: the effect body is intentionally pure but must re-run on every route change.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: justified — the effect body is intentionally pure (no reads of `resolvedPath`) but must re-run on every route change (Issue #1548).
 	useEffect(() => {
 		setMenuOpen(false);
 	}, [resolvedPath]);

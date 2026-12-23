@@ -9,7 +9,7 @@ import { Button } from '../../editorial/primitives/controls/Button.tsx';
 import { ControlLink } from '../../editorial/primitives/controls/ControlLink.tsx';
 import { Container } from '../../editorial/primitives/layout/Container.tsx';
 import { cardTitleClassName } from '../../editorial/primitives/type/card-title.ts';
-import { bodySansMd, focusRing, sizeTitle } from '../../editorial/primitives/type/shared-styles.ts';
+import { bodySansMd, focusRing, pageTitle } from '../../editorial/primitives/type/shared-styles.ts';
 import { composeSocialCard } from '../../editorial/share';
 import { PrivacyNoticeCompact } from '../../home/privacy/compact.tsx';
 import { getCompactPrivacyNotice } from '../../home/privacy/load.ts';
@@ -305,8 +305,13 @@ function Entrance({
 				})}
 			>
 				{/* The h1 is pinned to the exact Latin surface title by
-				    `browser/compat/contract.ts` — keep it literal. */}
-				<h1 id="portfolio-heading" className={css(sizeTitle, { margin: '0', fontWeight: '700', lineHeight: '1.3' })}>
+				    `browser/compat/contract.ts` — keep it literal. Issue
+				    #1618 contract: a normal page's h1 rides the shared
+				    page-title face (`pageTitle`, xl / 24px fixed) — the
+				    `sizeTitle` 32px PC step is reserved for heroes with
+				    Home-hero-level compositional necessity, which an index
+				    catalogue entrance does not claim. */}
+				<h1 id="portfolio-heading" className={css(pageTitle, { margin: '0' })}>
 					Portfolio
 				</h1>
 				<p lang="ja" className={css(bodySansMd, { margin: '0', color: 'text.muted' })}>

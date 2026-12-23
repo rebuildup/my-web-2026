@@ -9,6 +9,8 @@ import { Button } from '../../editorial/primitives/controls/Button.tsx';
 import { ControlLink } from '../../editorial/primitives/controls/ControlLink.tsx';
 import { FACET_CHIP } from '../../editorial/primitives/controls/compact-surfaces.ts';
 import { Container } from '../../editorial/primitives/layout/Container.tsx';
+import { rowWrapBaselineGap3, spaceRamp4to6 } from '../../editorial/primitives/layout/Flow.tsx';
+import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
 import { cardTitleClassName } from '../../editorial/primitives/type/card-title.ts';
 import { bodySansMd, focusRing, pageTitle } from '../../editorial/primitives/type/shared-styles.ts';
 import { composeSocialCard } from '../../editorial/share';
@@ -199,7 +201,7 @@ function PortfolioRoute() {
 					// exploration: 3–4), so the page reads intro → exhibition
 					// → catalogue without separators or floating bands.
 					rowGap: { base: '10', md: '14' },
-					paddingBlockStart: { base: '4', md: '6' },
+					paddingBlockStart: spaceRamp4to6,
 					paddingBlockEnd: { base: '8', md: '12' },
 					color: 'text.default',
 				})}
@@ -343,14 +345,7 @@ function Entrance({
 							<span className={featuredFrame}>
 								<FeaturedMedia project={lead} />
 							</span>
-							<span
-								className={css({
-									display: 'flex',
-									alignItems: 'baseline',
-									gap: '3',
-									flexWrap: 'wrap',
-								})}
-							>
+							<span className={css(rowWrapBaselineGap3)}>
 								<span lang="ja" className={cx(cardTitleClassName, css({ fontSize: 'md' }))}>
 									{lead.title}
 								</span>
@@ -692,23 +687,14 @@ function Explorer({
 				</p>
 			) : (
 				<>
-					<div
-						className={css({
-							display: 'grid',
-							gridTemplateColumns: {
-								// SP 2-col compact (1-col 12-card repeat stretched
-								// the page to ~5,000px); md+ keeps the APPROVED 3-col.
-								base: 'repeat(2, minmax(0, 1fr))',
-								md: 'repeat(2, minmax(0, 1fr))',
-								lg: 'repeat(3, minmax(0, 1fr))',
-							},
-							gap: '4',
-						})}
-					>
+					{/* `Grid columns={3}` is the measured SP 2-col compact /
+					    md+ 3-col card sheet (ADR-0022 C-4): the preset carries
+					    exactly those tracks, so the page picks the preset. */}
+					<Grid columns={3} gap="4">
 						{pageItems.map((project) => (
 							<ProjectCard key={project.id} project={project} />
 						))}
-					</div>
+					</Grid>
 					{pageCount > 1 ? (
 						<nav
 							aria-label="ページ送り"

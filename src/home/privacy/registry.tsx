@@ -6,7 +6,12 @@ import { SectionHeading } from '../../editorial/primitives/blocks/scaffold/Secti
 import { Panel } from '../../editorial/primitives/feedback/Panel.tsx';
 import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
 import { Container } from '../../editorial/primitives/layout/Container.tsx';
-import { Cluster, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
+import {
+	Cluster,
+	listResetClassName,
+	rowBaselineGap3,
+	spaceRamp4to6,
+} from '../../editorial/primitives/layout/Flow.tsx';
 import { Grid, GridItem } from '../../editorial/primitives/layout/Grid.tsx';
 import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
 import {
@@ -124,7 +129,7 @@ function GroupIndexList({
 }) {
 	return (
 		<div className={css({ minWidth: '0' })}>
-			<header className={css({ display: 'flex', alignItems: 'baseline', gap: '3' })}>
+			<header className={css(rowBaselineGap3)}>
 				<h3 className={groupTitleClass}>{title}</h3>
 				<span className={css(noteMonoSm, { whiteSpace: 'nowrap' })}>{entries.length} 件</span>
 			</header>
@@ -489,5 +494,5 @@ const summaryFaceClass = css({
 	'&::-webkit-details-marker': { display: 'none' },
 	backgroundColor: 'bg.surface',
 	borderRadius: 'md',
-	padding: { base: '4', md: '6' },
+	padding: spaceRamp4to6,
 });

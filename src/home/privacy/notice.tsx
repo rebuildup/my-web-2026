@@ -1,5 +1,9 @@
 import { css } from '../../../styled-system/css';
-import { emphasisDefault, focusRing } from '../../editorial/primitives/type/shared-styles.ts';
+import {
+	emphasisDefault,
+	flushBlockTop4,
+	focusRing,
+} from '../../editorial/primitives/type/shared-styles.ts';
 import type { BilingualText, PublicDataLifecycleEntry } from '../../privacy/data-lifecycle.ts';
 
 /**
@@ -74,12 +78,7 @@ export function PrivacyNotice({ entries, deletionRequestChannel }: PrivacyNotice
 			>
 				データと保持期間 / <span lang="en">Data and retention</span>
 			</summary>
-			<p
-				className={css({
-					margin: '0',
-					marginBlockStart: '4',
-				})}
-			>
+			<p className={css(flushBlockTop4)}>
 				{deletionRequestChannel.statement.ja}
 				<span lang="en"> {deletionRequestChannel.statement.en}</span>
 			</p>

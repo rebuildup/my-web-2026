@@ -1,6 +1,7 @@
 import { css } from '../../../../../styled-system/css';
 import { Badge } from '../../../../editorial/primitives/controls/Badge.tsx';
 import { StateMark } from '../../../../editorial/primitives/feedback/StateMark.tsx';
+import { cols1to3, rowGap2 } from '../../../../editorial/primitives/layout/Flow.tsx';
 import {
 	cols1to2,
 	eyebrowMonoXsLoose,
@@ -91,7 +92,7 @@ function StatusRow() {
 					padding: '0',
 					listStyle: 'none',
 					display: 'grid',
-					gridTemplateColumns: { base: '1fr', md: 'repeat(3, minmax(0, 1fr))' },
+					gridTemplateColumns: cols1to3,
 					gap: '4',
 				})}
 			>
@@ -130,13 +131,7 @@ function StatusTile({ entry }: { entry: StatusEntry }) {
 			})}
 			data-status-mark={entry.mark}
 		>
-			<header
-				className={css({
-					display: 'flex',
-					alignItems: 'center',
-					gap: '2',
-				})}
-			>
+			<header className={css(rowGap2)}>
 				<Badge tone="neutral">{entry.role}</Badge>
 			</header>
 			<h3

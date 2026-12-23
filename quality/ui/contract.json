@@ -378,6 +378,14 @@
 			}
 		},
 		{
+			"path": "src/home/privacy/registry.tsx",
+			"clauses": ["C-4"],
+			"reason": "justified: the data-lifecycle definition list — an `auto` label track and a `1fr` value track from `md`, one column on SP (columnGap 5, rowGap 3, baseline). No Grid preset expresses an auto/1fr pair; the preset set is uniform-columns only.",
+			"signatures": {
+				"gridTemplateColumns": 1
+			}
+		},
+		{
 			"path": "src/home/status/tiles.tsx",
 			"clauses": ["C-4"],
 			"reason": "justified: service row uses a measured auto/1fr/auto 3-track dl grid (Issue #300)",
@@ -506,6 +514,31 @@
 				"gridTemplateRows": 1,
 				"gridAutoFlow": 1,
 				"gridAutoColumns": 1
+			}
+		},
+		{
+			"path": "src/routes/now/Page.tsx",
+			"clauses": ["C-4"],
+			"reason": "justified: two /now compositions no preset covers. (a) the comparative strip pairs the editorial `cols1to3` ramp with `gap: 0` on SP so the three cells become one bordered row-table and only separate from `md`; (b) the metric cell transposes a label|value pair (`auto minmax(0,1fr)`) into one stacked track from `md`. The track ramp itself is editorial-owned; the page declares only the SP row-table behaviour and the transpose.",
+			"signatures": {
+				"gridTemplateColumns": 2
+			}
+		},
+		{
+			"path": "src/routes/portfolio/index.tsx",
+			"clauses": ["C-4"],
+			"reason": "justified: the index owns four compositions the presets cannot express — (a) the Issue #1616 page-measure main grid (`calc(min(measure,100%) - gutter*2)` middle track, whose inset form differs from `PAGE_MEASURE_GRID`); (b) the featured work's named-area sheet (12 tracks + `gridTemplateAreas` intro/media/aux); (c) the aux column's 2-up SP → single desktop track; (d) the 88px cover rail beside the work title. Each is a distinct, unrepeated composition.",
+			"signatures": {
+				"gridTemplateColumns": 4,
+				"gridTemplateAreas": 1
+			}
+		},
+		{
+			"path": "src/routes/profiles/StackPage.tsx",
+			"clauses": ["C-4"],
+			"reason": "justified: (a) the run figure's five-track row `1fr auto 1fr auto 1fr` (the two `auto` tracks hold the connector arrows, so no uniform preset can hold it); (b) the representative-details `<summary>` label rail, a measured 18rem track beside a 1fr value — the same measured-rail shape as the home meta list.",
+			"signatures": {
+				"gridTemplateColumns": 2
 			}
 		}
 	],

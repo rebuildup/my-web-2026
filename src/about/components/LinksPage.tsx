@@ -3,9 +3,13 @@ import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
 import { ControlLink } from '../../editorial/primitives/controls/ControlLink.tsx';
 import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
 import { Container } from '../../editorial/primitives/layout/Container.tsx';
-import { listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
-import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
+import {
+	gridFlowGap3,
+	listResetClassName,
+	spaceRamp6to8,
+} from '../../editorial/primitives/layout/Flow.tsx';
 import { LEDGER_FACE } from '../../editorial/primitives/layout/Flow.tsx';
+import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
 import { BrandGlyph, X_PATH } from '../../editorial/primitives/media/BrandGlyph.tsx';
 import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
 import {
@@ -21,6 +25,7 @@ import {
 	MAIL_PATH,
 } from '../../editorial/primitives/media/materialSymbolToolPaths.ts';
 import {
+	mutedGlyph,
 	noteMonoSm,
 	noteSansMd,
 	noteSansSm,
@@ -121,7 +126,7 @@ export function LinksPage({ groups }: LinksPageProps) {
 			<SkipLink />
 			<main id="main" className={css({ paddingBlock: { base: '6', md: '10' } })}>
 				<Container variant="wide">
-					<div className={css({ display: 'grid', gap: { base: '6', md: '8' } })}>
+					<div className={css({ display: 'grid', gap: spaceRamp6to8 })}>
 						<header className={css({ display: 'grid', gap: '2' })}>
 							<h1 lang="ja" className={css(pageTitle)}>
 								リンク集 / Links
@@ -164,10 +169,7 @@ export function LinksPage({ groups }: LinksPageProps) {
  */
 function SiteCardRow({ group }: { group: AboutLinkGroup }) {
 	return (
-		<section
-			aria-labelledby={`links-group-${group.id}`}
-			className={css({ display: 'grid', gap: '3' })}
-		>
+		<section aria-labelledby={`links-group-${group.id}`} className={css(gridFlowGap3)}>
 			<GroupHeading group={group} />
 			<ul className={cx(listResetClassName, css(LEDGER_FACE))}>
 				{group.links.map((link) => (
@@ -232,10 +234,7 @@ function SiteRow({ link }: { link: AboutLink }) {
  */
 function LinkGroupSection({ group }: { group: AboutLinkGroup }) {
 	return (
-		<section
-			aria-labelledby={`links-group-${group.id}`}
-			className={css({ display: 'grid', gap: '3' })}
-		>
+		<section aria-labelledby={`links-group-${group.id}`} className={css(gridFlowGap3)}>
 			<GroupHeading group={group} />
 			<Grid
 				as="ul"
@@ -346,7 +345,7 @@ function LinkRow({ link }: { link: AboutLink }) {
 			<MaterialSymbol
 				d={link.external ? OPEN_IN_NEW_PATH : ARROW_FORWARD_PATH}
 				size={16}
-				className={css({ color: 'text.muted', flexShrink: '0' })}
+				className={css(mutedGlyph)}
 			/>
 		</ControlLink>
 	);

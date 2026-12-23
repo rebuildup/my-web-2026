@@ -19,6 +19,7 @@ import {
 import {
 	bodySansMd,
 	eyebrowMonoXs,
+	monoSmDefault,
 	noteSansSm,
 	sizeTitle,
 } from '../editorial/primitives/type/shared-styles.ts';
@@ -729,15 +730,7 @@ function BlockedPlaceholder({
 											gap: '1',
 										})}
 									>
-										<code
-											className={css({
-												fontFamily: 'mono',
-												fontSize: 'sm',
-												color: 'text.default',
-											})}
-										>
-											{v.code}
-										</code>
+										<code className={css(monoSmDefault)}>{v.code}</code>
 										<span className={css(noteSansSm, { color: 'text.muted' })}>{v.message}</span>
 									</li>
 								))}

@@ -4,6 +4,7 @@ import { Badge } from '../editorial/primitives/controls/Badge.tsx';
 import { Button } from '../editorial/primitives/controls/Button.tsx';
 import { Panel } from '../editorial/primitives/feedback/Panel.tsx';
 import { StateMark } from '../editorial/primitives/feedback/StateMark.tsx';
+import { rowBaselineGap2 } from '../editorial/primitives/layout/Flow.tsx';
 import {
 	bodySansMdReset,
 	noteMonoSm,
@@ -351,7 +352,7 @@ export function ExternalReadCard<T>({
 			>
 				<p className={css(noteMonoSmFlush)}>{timelineLine(snapshot)}</p>
 				{degraded === null ? null : (
-					<span className={css({ display: 'flex', alignItems: 'baseline', gap: '2' })}>
+					<span className={css(rowBaselineGap2)}>
 						{affordance.retryable ? null : (
 							<span data-testid="external-read-blocked" className={css(noteMonoSm)}>
 								{NEXT_ATTEMPT_LABEL} {formatInstant(affordance.retryAt)}

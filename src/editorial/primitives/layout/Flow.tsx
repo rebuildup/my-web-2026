@@ -177,3 +177,55 @@ export const PAGE_MEASURE_GRID_ROOMY = css.raw({
 	paddingBlockEnd: { base: '6', md: '10' },
 	color: 'text.default',
 });
+
+/**
+ * Shared one-axis recipes (ADR-0022 C-7, Issue #1632).
+ *
+ * These are the literals that `Stack`/`Cluster` do not cover because
+ * they intentionally do NOT wrap (a baseline row that must stay one
+ * line) or because the composition carries a track/gap ramp rather
+ * than a preset. Each one is exported only because the same literal
+ * appeared in three or more files with the same meaning.
+ */
+
+/** A non-wrapping inline row on the text baseline, 12px gap. */
+export const rowBaselineGap3 = css.raw({ display: 'flex', alignItems: 'baseline', gap: '3' });
+
+/** A non-wrapping inline row on the text baseline, 8px gap. */
+export const rowBaselineGap2 = css.raw({ display: 'flex', alignItems: 'baseline', gap: '2' });
+
+/** A non-wrapping centred inline row, 8px gap. */
+export const rowGap2 = css.raw({ display: 'flex', alignItems: 'center', gap: '2' });
+
+/** A wrapping inline row, 8px gap (no alignment claim — items centre by default). */
+export const rowWrapGap2 = css.raw({ display: 'flex', flexWrap: 'wrap', gap: '2' });
+
+/** A wrapping inline row on the text baseline, 12px gap. */
+export const rowWrapBaselineGap3 = css.raw({
+	display: 'flex',
+	alignItems: 'baseline',
+	flexWrap: 'wrap',
+	gap: '3',
+});
+
+/** A vertical stack inside a grid cell: `Stack` plus the shrink fix the cell needs. */
+export const vStackGap2Shrink = css.raw({
+	display: 'flex',
+	flexDirection: 'column',
+	gap: '2',
+	minWidth: '0',
+});
+
+/** A grid whose children flow one per row (no declared tracks), 12px gap. */
+export const gridFlowGap3 = css.raw({ display: 'grid', gap: '3' });
+
+/**
+ * Responsive spacing ramps: the value, not the property. `spaceSection`
+ * in `type/shared-styles.ts` is the same contract for the section beat;
+ * a gap, a padding and a row gap may all take the same step.
+ */
+export const spaceRamp4to6 = { base: '4', md: '6' } as const;
+export const spaceRamp6to8 = { base: '6', md: '8' } as const;
+
+/** One column on phones, three from `md` (peer of `cols1to2`). */
+export const cols1to3 = { base: '1fr', md: 'repeat(3, minmax(0, 1fr))' } as const;

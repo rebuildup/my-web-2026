@@ -406,3 +406,17 @@ export const focusRingMediaFocus = css.raw({
 export const cardFloatClass = css({
 	boxShadow: '0 1px 2px rgba(11, 16, 32, 0.05), 0 12px 32px rgba(11, 16, 32, 0.14)',
 });
+
+/**
+ * Shared inline recipes (ADR-0022 C-7, Issue #1632): the literals that
+ * repeated with one meaning across three or more files.
+ */
+
+/** A muted glyph — an arrow or bullet that must not shrink in a flex row. */
+export const mutedGlyph = css.raw({ color: 'text.muted', flexShrink: '0' });
+
+/** Inline monospace at the body colour (an identifier, not a note). */
+export const monoSmDefault = css.raw({ fontFamily: 'mono', fontSize: 'sm', color: 'text.default' });
+
+/** A block that follows a lead paragraph: no top margin, one 16px beat. */
+export const flushBlockTop4 = css.raw({ margin: '0', marginBlockStart: '4' });

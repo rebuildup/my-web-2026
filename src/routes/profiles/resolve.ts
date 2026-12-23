@@ -52,7 +52,7 @@ export interface StackFactSources {
 	readonly profileStack: Readonly<Record<string, string>>;
 	/** `package.json` spec lookup: dependencies first, then devDependencies. */
 	readonly npmSpec: (name: string) => string | null;
-	/** `package.json#packageManager`, e.g. `pnpm@12.3.4`. */
+	/** `package.json#packageManager`, e.g. `pnpm@12.30.1`. */
 	readonly packageManager: string | null;
 	/**
 	 * `biome.json` settings rows already extracted by

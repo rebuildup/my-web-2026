@@ -1,6 +1,6 @@
 {
 	"name": "my-web-2026",
-	"version": "0.26.1",
+	"version": "0.26.2",
 	"private": true,
 	"type": "module",
 	"description": "my-web-2026 — Personal Web Platform on Cloudflare Workers with TanStack Start, Hono and Panda CSS.",
@@ -8,7 +8,7 @@
 	"engines": {
 		"node": ">=22.18.0"
 	},
-	"packageManager": "pnpm@12.3.4",
+	"packageManager": "pnpm@12.30.1",
 	"scripts": {
 		"app:icons:check": "node scripts/check-app/icons.mjs",
 		"architecture:check": "node scripts/check/repo/architecture.mjs",
@@ -336,11 +336,11 @@
 		"composition:lint:test": "node --test scripts/judge/composition.test.mjs"
 	},
 	"dependencies": {
-		"@better-auth/api-key": "^1.7.7",
+		"@better-auth/api-key": "^1.7.16",
 		"@tanstack/react-router": "1.170.42",
 		"@tanstack/react-start": "1.168.61",
 		"animejs": "5.0.1",
-		"better-auth": "^1.7.7",
+		"better-auth": "^1.7.16",
 		"emoji-picker-react": "^4.22.2",
 		"hono": "^4.13.7",
 		"react": "^19.2.0",

@@ -381,7 +381,10 @@ function walkFiles(dir, out = []) {
 }
 
 function publicCopyFiles(root, surfaces) {
-	const roots = [join(root, 'src'), join(root, 'copy')];
+	// The copy resource contract lives under `src/i18n/publication/`
+	// (Issue #1623), so the `src` walk already covers it; a second
+	// root would visit the same files twice.
+	const roots = [join(root, 'src')];
 	const files = [];
 	for (const dir of roots) {
 		for (const path of walkFiles(dir)) {

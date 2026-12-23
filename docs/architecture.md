@@ -470,19 +470,20 @@ manifest 駆動の生成 precedent がある。ただし shared namespace につ
 | --- | --- | --- |
 | `migrations/` | D1 schema の逐次履歴 | `pnpm run db:migrate:*` / integration dry-run |
 | `quality/profile.yaml` | `validate:fast` / `:integration` / `:release` の構成 | 自身がレビュー対象（hidden step を workflow YAML に置かない） |
-| `copy/resources.json` | visitor-facing copy の capability ごとの公開 locale 宣言 | `pnpm run copy:i18n:check` |
+| `src/i18n/publication/resources.json` | visitor-facing copy の capability ごとの公開 locale 宣言 | `pnpm run copy:i18n:check` |
 | `quality/text/editorial-surfaces.json` | 公開日本語 copy を持つファイル（opt-in 宣言。ディレクトリ粒度の `publicCopyGlobs` と、ファイル粒度の `publicCopyFiles`） | `pnpm run copy:approval:check`（CI の `validate` ジョブ） |
 | `quality/text/editorial-approvals.json` | 公開日本語 copy の変更に対する owner の承認記録 | `pnpm run copy:approval:check`（CI の `validate` ジョブ） |
 | `quality/stale-review.json` | 「今」を指す公開 copy に対する owner の review date 記録 | `pnpm run copy:stale:check`（`validate:fast` の一部） |
 | `quality/text/japanese-surfaces.json` | 日本語レビュー対象の scope 宣言（記事 Markdown + #506 surface への参照） | `pnpm run copy:diff:report`（CI の `validate` ジョブ、report のみ） |
 
-`copy/` は src obligation ではない。copy の実体は各 obligation のコンポーネントが
-持ち、`copy/resources.json` は「どの文言を翻訳対象として登録し、どの locale に
-出荷済みか」だけを宣言する。未翻訳キー・未登録キー・fallback 連鎖の終端・
+copy の実体は各 obligation のコンポーネントが持ち、
+`src/i18n/publication/resources.json` は「どの文言を翻訳対象として登録し、どの locale に
+出荷済みか」だけを宣言する。`copy/` root は Issue #1623 で撤去し、locale 公開契約は
+Unicode text policy を持つ `src/i18n/` へ移した（独立 root を作らない）。未翻訳キー・未登録キー・fallback 連鎖の終端・
 数値/否定/権限の保持・禁則は `scripts/check-text/i18n.mjs` が判定する。
 locale は capability ごとに opt-in であり、全機能に全言語を要求しない
 （`docs/personal/owner.md`「Working languages」）。
-詳しくは [`copy/README.md`](../copy/README.md)。
+詳しくは [`src/i18n/publication/README.md`](../src/i18n/publication/README.md)。
 
 ## Verification
 

@@ -686,7 +686,7 @@ answered from another host cannot pass as a healthy canonical origin.
 ## UI copy の locale 契約
 
 visitor-facing copy がどの言語で公開されているかは
-[`copy/resources.json`](../copy/resources.json) が宣言し、
+[`src/i18n/publication/resources.json`](../src/i18n/publication/resources.json) が宣言し、
 `pnpm run copy:i18n:check` (`scripts/check-text/i18n.mjs`) が検査する。
 `validate:fast` の一部として CI でも走る。
 
@@ -710,7 +710,7 @@ node --test scripts/check-text/i18n.test.mjs   # fixture で finding class を�
 ```
 
 契約の意味、schema、2 番目の locale を opt-in する手順は
-[`copy/README.md`](../copy/README.md) を参照。
+[`src/i18n/publication/README.md`](../src/i18n/publication/README.md) を参照。
 
 ## 公開日本語 copy の編集レビュー承認 (Issue #506)
 

@@ -816,7 +816,13 @@ describe('the CLI over a temporary published root', () => {
 
 describe('repository wiring', () => {
 	it('declares the published-content roots and the deliberate exclusion', () => {
-		for (const root of ['copy', 'public', 'src/about', 'src/contact', 'src/portfolio']) {
+		for (const root of [
+			'public',
+			'src/about',
+			'src/contact',
+			'src/portfolio',
+			'src/i18n/publication',
+		]) {
 			assert.ok(PUBLISHED_CONTENT_ROOTS.includes(root), `${root} must be a scanned root`);
 		}
 		assert.deepEqual(PUBLISHED_CONTENT_EXCLUDE_PREFIXES, [
@@ -833,7 +839,9 @@ describe('repository wiring', () => {
 			'src/editorial/',
 			'src/routes/',
 			'src/admin/',
-			'src/i18n/',
+			'src/i18n/locale/',
+			'src/i18n/text/',
+			'src/i18n/router/',
 			'src/portfolio/notion/snapshot.json',
 		]) {
 			assert.ok(declared.includes(surface), `${surface} must be declared, not silently skipped`);

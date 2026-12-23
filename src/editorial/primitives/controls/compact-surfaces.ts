@@ -154,9 +154,9 @@ export const FACET_CHIP = css.raw({
 	flexShrink: '0',
 	whiteSpace: 'nowrap',
 	fontSize: 'xs',
-	// Selected state is carried by `aria-pressed`, never by hue alone — the
-	// same contract `ToggleChip` binds. Declaring it here is what keeps the
-	// call site from restating border / background / colour per state (C-6).
+	// Selected state is carried by `aria-pressed`, never by hue alone.
+	// Declaring it here is what keeps the call site from restating
+	// border / background / colour per state (C-6).
 	'&[aria-pressed="true"]': {
 		borderColor: 'transparent',
 		backgroundColor: 'bg.accent',

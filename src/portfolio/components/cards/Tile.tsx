@@ -10,7 +10,23 @@ import type { PortfolioProject } from '../../data/schema.ts';
 import { FACET_LABEL } from '../../data/vocabulary.ts';
 import { MediaPlaceholder } from '../MediaPlaceholder.tsx';
 import { PortfolioMediaFigure } from '../lists/Media.tsx';
-import { workTitleLinkClassName } from './Works.tsx';
+
+/**
+ * The work-title link posture (Issue #1556): the card is thumbnail-led,
+ * so the title link must not read as default browser link chrome. It was
+ * exported from the exhibition band until Issue #1632 retired that band;
+ * this card is its only consumer, so the class lives here.
+ */
+const workTitleLinkClassName = css({
+	color: 'inherit',
+	textDecoration: 'none',
+	_focusVisible: focusRing,
+	_hover: {
+		textDecoration: 'underline',
+		textUnderlineOffset: '0.18em',
+		textDecorationThickness: '2px',
+	},
+});
 
 /**
  * ProjectCard — list item for `/portfolio`.

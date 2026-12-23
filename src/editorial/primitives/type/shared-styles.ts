@@ -310,15 +310,6 @@ export const tagMonoXsCaps = css.raw({
 	textTransform: 'uppercase',
 });
 
-export const eyebrowSans = css.raw({
-	fontFamily: 'sans',
-	fontSize: 'sm',
-	fontWeight: '600',
-	letterSpacing: '0.04em',
-	textTransform: 'uppercase',
-	color: 'text.muted',
-});
-
 export const labelAction = css.raw({
 	display: 'inline-flex',
 	alignItems: 'center',
@@ -380,20 +371,12 @@ export const controlFloatClass = css({
 
 /**
  * Value-position styles cannot ride inside `css.raw()` (the extractor
- * needs the property name next to the value), so the compact gap and
- * the media focus ring ship as spread-able partial objects instead:
- * consumers write `...spaceCompactGap` / `...focusRingMediaFocus`.
+ * needs the property name next to the value), so the compact gap ships
+ * as a spread-able partial object instead: consumers write
+ * `...spaceCompactGap`.
  */
 export const spaceCompactGap = css.raw({
 	gap: { base: '2', md: '6' },
-});
-
-export const focusRingMediaFocus = css.raw({
-	_focusVisible: {
-		outline: '2px solid {colors.border.focus}',
-		outlineOffset: '4px',
-		borderRadius: '6px',
-	},
 });
 
 /**

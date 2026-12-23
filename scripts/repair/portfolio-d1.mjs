@@ -53,6 +53,34 @@
  *      `cover-row-missing` instead) and never touches rows of a slug
  *      the snapshot does not carry.
  *
+ *      Issue #1610 RE-AUDIT (comment 7978592552) — the curation is
+ *      EXPLICIT and FAIL-CLOSED, not a scan over every snapshot record:
+ *
+ *      - every snapshot record is enumerated in a target manifest
+ *        (`coverCuration.targets` in the JSON report; a dedicated
+ *        section in the markdown report) with slug / status / reason /
+ *        CURRENT D1 cover / EXPECTED snapshot cover / pinned rows;
+ *      - a target whose candidates are missing (`cover-row-missing`),
+ *        ambiguous (`snapshot-multi-cover`), duplicated in D1
+ *        (`duplicate-r2-key`), undecided (`no-curated-cover`) or
+ *        drifted from the pinned reviewed manifest (`current-drift`)
+ *        emits ZERO statements — the old cover is kept, never demoted
+ *        behind an explicit diff;
+ *      - `verifyCoverCurationPlan` mechanically resolves every
+ *        statement's `WHERE id` against the apply targets' pinned rows
+ *        before ANY artifact is written;
+ *      - `--apply --execute` REQUIRES `--manifest=<dry-run
+ *        target-manifest-*.json>`: apply can only write what a
+ *        reviewed dry-run pinned, and every target that drifted since
+ *        the review is refused (zero changes) and reported;
+ *      - the repair tool depends only on `scripts/d1/driver.mjs` — the
+ *        regular ingest paths
+ *        (`scripts/publish/portfolio-production.mjs`,
+ *        `scripts/seed/path-a.mjs`, `scripts/sync/portfolio-notion.mjs`)
+ *        create rows and stay the ONLY way to fill `cover-row-missing`
+ *        gaps; neither side imports the other
+ *        (`portfolio-d1.boundaries.test.mjs` pins this).
+ *
  * What it does NOT repair — reported under `manualFindings`, no SQL:
  *   * empty title / summary / period_start = 0 (identity the merge
  *     cannot supply — needs an owner decision, not a guess);
@@ -65,17 +93,21 @@
  *
  * Usage:
  *   node scripts/repair/portfolio-d1.mjs [--target=local|production]
- *   node scripts/repair/portfolio-d1.mjs --apply --execute [--target=…]
+ *   node scripts/repair/portfolio-d1.mjs --apply --execute --manifest=<target-manifest.json> [--target=…]
  *   node scripts/repair/portfolio-d1.mjs --rollback=<snapshot.json> [--execute]
  *
  * Modes:
  *   default            DRY-RUN. Read-only. Prints the diff report and
- *                      writes `repair-report.{json,md}` under
- *                      `--out-dir` (default `.tmp/portfolio-d1-repair/`).
- *   --apply            Requires --execute as well; without it exits 2.
- *                      With both: snapshots every touched row, writes
- *                      the forward batch + rollback SQL, executes the
- *                      batch through `scripts/d1/driver.mjs#executeBatch` (the same
+ *                      writes `repair-report.{json,md}` and the pinned
+ *                      `target-manifest-<stamp>.json` under `--out-dir`
+ *                      (default `.tmp/portfolio-d1-repair/`).
+ *   --apply            Requires --execute AND --manifest as well;
+ *                      without either it exits 2. With all: re-checks
+ *                      every target against the manifest pins (drifted
+ *                      targets are refused, zero changes), snapshots
+ *                      every touched row, writes the forward batch +
+ *                      rollback SQL, executes the batch through
+ *                      `scripts/d1/driver.mjs#executeBatch` (the same
  *                      production write gate every other mutation
  *                      uses), then re-runs detection as a post-check.
  *   --rollback=<file>  Reads a snapshot written by --apply and emits
@@ -164,15 +196,27 @@ function isPublicPublished(project) {
  * @param {Array<object>} input.projects  `portfolio_project` rows (snake_case)
  * @param {Array<object>} input.links     `portfolio_link` rows
  * @param {Array<object>} input.media     `portfolio_media` rows
- * @returns {{ repairs: Array<object>, manualFindings: Array<object> }}
+ * @param {object} [input.pinnedManifest] reviewed target manifest (Issue
+ *   #1610 re-audit). When present, every cover-curation target whose
+ *   live D1 state no longer matches the pinned current values is
+ *   demoted to `no-change:current-drift` and emits ZERO statements —
+ *   the apply step can only write what a reviewed dry-run pinned.
+ * @returns {{
+ *   repairs: Array<object>,
+ *   manualFindings: Array<object>,
+ *   targets: Array<object>,
+ * }}
  *
  * Repair entries carry `statements` — UPDATE-only SQL, one per changed
  * column/row. `current`/`proposed` are report summaries, not the full
- * payload.
+ * payload. `targets` is the explicit cover-curation target manifest
+ * (one entry per snapshot record), the auditable answer to "WHAT will
+ * this plan touch, and what does it deliberately NOT touch".
  */
-export function detectPortfolioViolations({ projects, links, media, snapshot }) {
+export function detectPortfolioViolations({ projects, links, media, snapshot, pinnedManifest }) {
 	const repairs = [];
 	const manualFindings = [];
+	const targets = [];
 
 	const mediaByProject = new Map();
 	for (const row of media) {
@@ -357,34 +401,72 @@ export function detectPortfolioViolations({ projects, links, media, snapshot }) 
 	// The snapshot is optional so the existing unit tests (which call this
 	// function without one) keep their exact behaviour.
 	if (snapshot) {
-		const curation = planCoverCurationRepairs({ projects, media, snapshot });
+		const curation = planCoverCurationRepairs({ projects, media, snapshot, pinnedManifest });
 		repairs.push(...curation.repairs);
 		manualFindings.push(...curation.manualFindings);
+		targets.push(...curation.targets);
 	}
 
-	return { repairs, manualFindings };
+	return { repairs, manualFindings, targets };
 }
 
+/** Target status of one cover-curation manifest entry (Issue #1610 re-audit). */
+export const CURATION_TARGET_STATUS = Object.freeze({
+	/** D1 differs from the reviewed snapshot and every candidate resolved — the diff is planned. */
+	APPLY: 'apply',
+	/** D1 already matches the reviewed snapshot — nothing to write. */
+	IN_SYNC: 'in-sync',
+	/** The tool refuses to plan ANY change for this slug (fail-closed). */
+	NO_CHANGE: 'no-change',
+});
+
 /**
- * Plan the `cover-curation` repairs: align the D1 media rows of every
- * snapshot-carried, public+published project with the reviewed cover
- * decision in the committed snapshot (Issue #1610).
- *
- * Pure — no D1 access, no env. Statement order inside one repair entry
- * is significant: covers the snapshot no longer curates are cleared
- * (is_cover = 0) BEFORE the new cover is set, so the partial UNIQUE
- * index never sees two covers at once.
- *
- * Never invented: every written value comes from the reviewed snapshot
- * record's own `media` entries (`isCover` / `displayOrder`). A snapshot
- * cover whose media row does not exist in D1 is reported as
- * `cover-row-missing` (manual) — this script never INSERTs.
+ * Closed vocabulary of fail-closed no-change reasons. A target classified
+ * with ANY of these emits zero statements — this is the mechanical answer
+ * to the re-audit finding that missing / multi / duplicate / drifted
+ * candidates used to keep planning changes.
  */
-export function planCoverCurationRepairs({ projects, media, snapshot }) {
+export const CURATION_NO_CHANGE_REASONS = Object.freeze([
+	/** Snapshot record without a public+published D1 project (served via the CMS path). */
+	'cms-only',
+	/** Snapshot record curates no media at all. */
+	'no-curated-media',
+	/** Snapshot media exist but flag no cover — demoting the D1 cover needs an explicit decision this snapshot does not carry. */
+	'no-curated-cover',
+	/** Snapshot flags more than one cover — the curation is ambiguous. */
+	'snapshot-multi-cover',
+	/** The curated cover key has no D1 row — this tool never INSERTs. */
+	'cover-row-missing',
+	/** D1 carries duplicate rows of a key the plan would have to write — the write target is ambiguous. */
+	'duplicate-r2-key',
+	/** Live D1 no longer matches the pinned reviewed manifest — refuse and re-dry-run. */
+	'current-drift',
+]);
+
+/**
+ * One line per snapshot record: what the plan would touch, what it
+ * deliberately refuses to touch, and the pinned current state an apply
+ * run must still observe. Pure over fixture rows.
+ *
+ * Fail-closed contract (Issue #1610 re-audit, supersedes the previous
+ * "scan everything, keep going past manual findings" behaviour):
+ *
+ *   * a target whose candidates are ambiguous (multi-cover), missing
+ *     (cover-row-missing), duplicated (duplicate-r2-key), unpinned or
+ *     drifted (current-drift) emits ZERO statements;
+ *   * demoting a D1 cover the snapshot no longer curates needs an
+ *     explicit decision — a snapshot without an isCover flag never
+ *     clears an existing cover;
+ *   * only `apply` targets contribute repairs, and every statement's
+ *     WHERE id is one of the target's pinned row ids (verified by
+ *     `verifyCoverCurationPlan` before any artifact is written).
+ */
+export function planCoverCurationRepairs({ projects, media, snapshot, pinnedManifest }) {
 	const repairs = [];
 	const manualFindings = [];
+	const targets = [];
 	if (!snapshot) {
-		return { repairs, manualFindings };
+		return { repairs, manualFindings, targets };
 	}
 	const projectBySlug = new Map(
 		projects.filter((p) => isPublicPublished(p)).map((p) => [p.slug, p]),
@@ -395,17 +477,66 @@ export function planCoverCurationRepairs({ projects, media, snapshot }) {
 		if (list) list.push(row);
 		else mediaByProject.set(row.project_id, [row]);
 	}
+	const pins =
+		pinnedManifest?.targets instanceof Map
+			? pinnedManifest.targets
+			: pinnedManifest?.targets
+				? new Map(Object.entries(pinnedManifest.targets))
+				: null;
+
+	const pushTarget = (target) => {
+		targets.push({
+			kind: 'cover-curation-target',
+			statements: [],
+			changes: [],
+			drift: [],
+			...target,
+		});
+	};
 
 	for (const record of snapshot.records ?? []) {
 		const slug = record.slug;
 		if (!slug) continue;
 		const project = projectBySlug.get(slug);
-		if (!project) continue; // snapshot-only record: served via the CMS path, no shadow to fix
+		if (!project) {
+			// Snapshot-only record: served via the CMS path, no shadow to fix.
+			pushTarget({
+				slug,
+				projectId: null,
+				status: CURATION_TARGET_STATUS.NO_CHANGE,
+				reason: 'cms-only',
+				currentCover: null,
+				expectedCover: null,
+				pinnedRows: [],
+			});
+			continue; // snapshot-only record: served via the CMS path, no shadow to fix
+		}
 		const rows = mediaByProject.get(project.id) ?? [];
 		const snapshotMedia = Array.isArray(record.media) ? record.media : [];
-		if (snapshotMedia.length === 0) continue; // record curates no media; storage stays as-is
+		const currentCover = rows.find((r) => r.is_cover === 1)?.r2_key ?? null;
+		const pinnedRows = [...rows]
+			.sort((a, b) => String(a.id).localeCompare(String(b.id)))
+			.map((r) => ({
+				id: r.id,
+				r2_key: r.r2_key,
+				is_cover: r.is_cover,
+				display_order: r.display_order,
+			}));
+		if (snapshotMedia.length === 0) {
+			pushTarget({
+				slug,
+				projectId: project.id,
+				status: CURATION_TARGET_STATUS.NO_CHANGE,
+				reason: 'no-curated-media',
+				currentCover,
+				expectedCover: null,
+				pinnedRows,
+			});
+			continue; // record curates no media; storage stays as-is
+		}
 
 		const expectedCover = snapshotMedia.filter((m) => m.isCover);
+		const expectedCoverKey = expectedCover[0]?.r2Key ?? null;
 		if (expectedCover.length > 1) {
 			manualFindings.push({
 				kind: 'snapshot-multi-cover',
@@ -413,24 +544,120 @@ export function planCoverCurationRepairs({ projects, media, snapshot }) {
 				rowId: null,
 				projectId: project.id,
 				slug,
-				detail: `snapshot flags ${expectedCover.length} covers; consumers take the first — curation must pick one`,
+				detail: `snapshot flags ${expectedCover.length} covers; curation is ambiguous — zero changes for this slug`,
 			});
+			pushTarget({
+				slug,
+				projectId: project.id,
+				status: CURATION_TARGET_STATUS.NO_CHANGE,
+				reason: 'snapshot-multi-cover',
+				currentCover,
+				expectedCover: null,
+				pinnedRows,
+			});
+			continue;
 		}
-		const expectedCoverKey = expectedCover[0]?.r2Key ?? null;
-		const expectedByKey = new Map(snapshotMedia.map((m) => [m.r2Key, m]));
+		if (expectedCoverKey === null) {
+			// The snapshot curates media but no cover. Demoting the D1 cover
+			// would be a change with no explicit decision behind it — the
+			// re-audit forbids exactly that. The old cover stays.
+			pushTarget({
+				slug,
+				projectId: project.id,
+				status: CURATION_TARGET_STATUS.NO_CHANGE,
+				reason: 'no-curated-cover',
+				currentCover,
+				expectedCover: null,
+				pinnedRows,
+			});
+			continue;
+		}
+
+		// Duplicate D1 rows of any key the plan would have to write to
+		// (the curated keys, which include the cover key) make the write
+		// target ambiguous. The previous behaviour — pick the lowest id —
+		// is exactly what the re-audit rejected; duplicates are now a
+		// no-change category to be resolved by the regular ingest path.
+		const keyCounts = new Map();
+		for (const row of rows) {
+			keyCounts.set(row.r2_key, (keyCounts.get(row.r2_key) ?? 0) + 1);
+		}
+		const curatedKeys = new Set(snapshotMedia.map((m) => m.r2Key));
+		const duplicatedCuratedKeys = [...curatedKeys].filter((key) => (keyCounts.get(key) ?? 0) > 1);
+		if (duplicatedCuratedKeys.length > 0) {
+			manualFindings.push({
+				kind: 'duplicate-r2-key',
+				table: 'portfolio_media',
+				rowId: null,
+				projectId: project.id,
+				slug,
+				detail: `${duplicatedCuratedKeys.length} curated key(s) carry duplicate D1 rows (${duplicatedCuratedKeys
+					.map((k) => summariseValue(k))
+					.join(', ')}); resolve via the regular ingest path — zero changes for this slug`,
+			});
+			pushTarget({
+				slug,
+				projectId: project.id,
+				status: CURATION_TARGET_STATUS.NO_CHANGE,
+				reason: 'duplicate-r2-key',
+				currentCover,
+				expectedCover: expectedCoverKey,
+				pinnedRows,
+			});
+			continue;
+		}
+
+		const keyRows = rows.filter((row) => row.r2_key === expectedCoverKey);
+		if (keyRows.length === 0) {
+			manualFindings.push({
+				kind: 'cover-row-missing',
+				table: 'portfolio_media',
+				rowId: null,
+				projectId: project.id,
+				slug,
+				detail: `snapshot cover r2_key ${summariseValue(expectedCoverKey)} has no D1 row; this tool never INSERTs — ingest the row first, zero changes for this slug`,
+			});
+			pushTarget({
+				slug,
+				projectId: project.id,
+				status: CURATION_TARGET_STATUS.NO_CHANGE,
+				reason: 'cover-row-missing',
+				currentCover,
+				expectedCover: expectedCoverKey,
+				pinnedRows,
+			});
+			continue;
+		}
+
+		// Pinned-manifest drift: apply must only ever write what a
+		// reviewed dry-run pinned and the live database still matches.
+		const drift = pins ? manifestDrift({ slug, pin: pins.get(slug), rows, currentCover }) : [];
+		if (pins && drift.length > 0) {
+			pushTarget({
+				slug,
+				projectId: project.id,
+				status: CURATION_TARGET_STATUS.NO_CHANGE,
+				reason: 'current-drift',
+				currentCover,
+				expectedCover: expectedCoverKey,
+				pinnedRows,
+				drift,
+			});
+			continue;
+		}
 
 		const statements = [];
 		const changes = [];
-		// The curation speaks in r2_keys, but D1 can carry DUPLICATE rows
-		// for the same key (an ingest artefact observed in the local
-		// store: `prodm_prod_<slug>_0` and `prodm_home_<n>` rows holding
-		// one r2_key). Planning per-row would promote two rows of one
-		// key and trip `idx_portfolio_media_one_cover`. Plan per KEY
-		// instead, and make the promotion pick exactly one row.
+		// The curation speaks in r2_keys over rows that passed the
+		// duplicate gate above. Statement order inside one repair entry
+		// is significant: every demotion precedes every promotion so the
+		// partial UNIQUE index never sees two covers at once.
 		//
 		// Pass 1 — demote every current cover whose key is not the
-		// curated cover key. Every demotion precedes every promotion so
-		// the partial UNIQUE index never observes two covers at once.
+		// curated cover key. This demotion is part of the EXPLICIT
+		// per-slug diff (current cover → expected cover) carried by this
+		// target; with no curated cover the target never reaches this
+		// point.
 		for (const row of rows) {
 			if (row.is_cover === 1 && row.r2_key !== expectedCoverKey) {
 				statements.push(`UPDATE portfolio_media SET is_cover = 0 WHERE id = ${sqlLiteral(row.id)}`);
@@ -438,7 +665,8 @@ export function planCoverCurationRepairs({ projects, media, snapshot }) {
 			}
 		}
 		// Pass 2 — align display_order with the reviewed curation, for
-		// every row holding a curated key (duplicates included).
+		// every row holding a curated key.
+		const expectedByKey = new Map(snapshotMedia.map((m) => [m.r2Key, m]));
 		for (const row of rows) {
 			const curated = expectedByKey.get(row.r2_key);
 			if (!curated || !Number.isInteger(curated.displayOrder)) continue;
@@ -446,44 +674,147 @@ export function planCoverCurationRepairs({ projects, media, snapshot }) {
 				statements.push(
 					`UPDATE portfolio_media SET display_order = ${curated.displayOrder} WHERE id = ${sqlLiteral(row.id)}`,
 				);
-				changes.push({ r2_key: row.r2_key, column: 'display_order', from: row.display_order, to: curated.displayOrder });
-			}
-		}
-		// Pass 3 — promote exactly ONE row of the cover key. A row that
-		// already holds the flag wins (no-op); otherwise the lowest id —
-		// deterministic under duplicate keys.
-		if (expectedCoverKey !== null) {
-			const keyRows = rows.filter((row) => row.r2_key === expectedCoverKey);
-			if (keyRows.length === 0) {
-				manualFindings.push({
-					kind: 'cover-row-missing',
-					table: 'portfolio_media',
-					rowId: null,
-					projectId: project.id,
-					slug,
-					detail: `snapshot cover r2_key ${summariseValue(expectedCoverKey)} has no D1 row; this tool never INSERTs`,
+				changes.push({
+					r2_key: row.r2_key,
+					column: 'display_order',
+					from: row.display_order,
+					to: curated.displayOrder,
 				});
-			} else if (!keyRows.some((row) => row.is_cover === 1)) {
-				const winner = [...keyRows].sort((a, b) => String(a.id).localeCompare(String(b.id)))[0];
-				statements.push(`UPDATE portfolio_media SET is_cover = 1 WHERE id = ${sqlLiteral(winner.id)}`);
-				changes.push({ r2_key: winner.r2_key, column: 'is_cover', from: 0, to: 1 });
 			}
 		}
-		if (statements.length > 0) {
-			repairs.push({
-				kind: 'cover-curation',
-				table: 'portfolio_media',
-				rowId: project.id,
+		// Pass 3 — promote the single row of the cover key. A row that
+		// already holds the flag wins (no-op); otherwise the lowest id —
+		// deterministic, and unambiguous because the duplicate gate above
+		// already refused multi-row keys.
+		const winner = [...keyRows].sort((a, b) => String(a.id).localeCompare(String(b.id)))[0];
+		if (!keyRows.some((row) => row.is_cover === 1)) {
+			statements.push(
+				`UPDATE portfolio_media SET is_cover = 1 WHERE id = ${sqlLiteral(winner.id)}`,
+			);
+			changes.push({ r2_key: winner.r2_key, column: 'is_cover', from: 0, to: 1 });
+		}
+
+		if (statements.length === 0) {
+			pushTarget({
 				slug,
-				current: { cover: rows.find((r) => r.is_cover === 1)?.r2_key ?? null },
-				proposed: { cover: expectedCoverKey, changes },
-				rationale:
-					'Issue #1610: the committed snapshot is the reviewed curation (ADR-0018); the read-time merge deliberately keeps the D1 cover, so curation reaches the page only through the D1 rows.',
-				statements,
+				projectId: project.id,
+				status: CURATION_TARGET_STATUS.IN_SYNC,
+				reason: null,
+				currentCover,
+				expectedCover: expectedCoverKey,
+				pinnedRows,
 			});
+			continue;
+		}
+		pushTarget({
+			slug,
+			projectId: project.id,
+			status: CURATION_TARGET_STATUS.APPLY,
+			reason: null,
+			currentCover,
+			expectedCover: expectedCoverKey,
+			pinnedRows,
+			statements,
+			changes,
+		});
+		repairs.push({
+			kind: 'cover-curation',
+			table: 'portfolio_media',
+			rowId: project.id,
+			slug,
+			current: { cover: currentCover },
+			proposed: { cover: expectedCoverKey, changes },
+			rationale:
+				'Issue #1610: the committed snapshot is the reviewed curation (ADR-0018); the read-time merge deliberately keeps the D1 cover, so curation reaches the page only through the D1 rows.',
+			statements,
+		});
+	}
+	return { repairs, manualFindings, targets };
+}
+
+/**
+ * Compare one target's live D1 rows against its pinned manifest entry.
+ * Returns a list of human-readable drift descriptions; empty when the
+ * pin is absent-matching (unpinned target under a manifest = drift, so
+ * a plan can never grow a target a reviewed dry-run did not contain).
+ */
+export function manifestDrift({ slug, pin, rows, currentCover }) {
+	const drift = [];
+	if (!pin) {
+		return [`slug ${slug} is not pinned by the reviewed manifest`];
+	}
+	if ((pin.currentCover ?? null) !== (currentCover ?? null)) {
+		drift.push(
+			`current cover drifted: pinned ${summariseValue(pin.currentCover)} vs live ${summariseValue(currentCover)}`,
+		);
+	}
+	const pinnedById = new Map((pin.pinnedRows ?? []).map((r) => [r.id, r]));
+	const liveById = new Map(rows.map((r) => [r.id, r]));
+	for (const [id, pinned] of pinnedById) {
+		const live = liveById.get(id);
+		if (!live) {
+			drift.push(`pinned row ${id} no longer exists`);
+			continue;
+		}
+		for (const column of ['r2_key', 'is_cover', 'display_order']) {
+			if ((live[column] ?? null) !== (pinned[column] ?? null)) {
+				drift.push(
+					`row ${id} ${column} drifted: pinned ${summariseValue(pinned[column])} vs live ${summariseValue(live[column])}`,
+				);
+			}
 		}
 	}
-	return { repairs, manualFindings };
+	for (const id of liveById.keys()) {
+		if (!pinnedById.has(id)) drift.push(`unpinned row ${id} appeared in live D1`);
+	}
+	return drift;
+}
+
+/** Value of a `WHERE id = <literal>` right-hand side, or null. */
+export function whereClauseId(statement) {
+	const match = statement.match(/\bWHERE\s+id\s*=\s*('(?:[^']|'')*'|[0-9]+)\s*$/i);
+	if (!match) return null;
+	const literal = match[1];
+	if (literal.startsWith("'")) return literal.slice(1, -1).replaceAll("''", "'");
+	return Number(literal);
+}
+
+/**
+ * Mechanically verify that a generated cover-curation plan only ever
+ * touches rows pinned by `apply` targets (Issue #1610 re-audit, negative
+ * test (c) — the check runs in production dry-run/apply too, not only in
+ * the unit suite).
+ */
+export function verifyCoverCurationPlan({ targets, repairs }) {
+	const problems = [];
+	const writableIds = new Set();
+	for (const target of targets) {
+		if (target.status !== CURATION_TARGET_STATUS.APPLY) continue;
+		for (const row of target.pinnedRows) writableIds.add(row.id);
+	}
+	for (const target of targets) {
+		if (target.status === CURATION_TARGET_STATUS.APPLY) continue;
+		for (const statement of target.statements ?? []) {
+			problems.push(
+				`${target.slug}: ${target.reason} target must emit zero statements, got: ${statement}`,
+			);
+		}
+	}
+	for (const repair of repairs) {
+		if (repair.kind !== 'cover-curation') continue;
+		const target = targets.find((t) => t.slug === repair.slug);
+		if (!target || target.status !== CURATION_TARGET_STATUS.APPLY) {
+			problems.push(`cover-curation repair for ${repair.slug} has no apply target`);
+			continue;
+		}
+		for (const statement of repair.statements) {
+			const id = whereClauseId(statement);
+			if (id === null) problems.push(`unparseable WHERE id clause: ${statement}`);
+			else if (!writableIds.has(id))
+				problems.push(`statement touches a row outside the apply targets: ${statement}`);
+		}
+	}
+	return { ok: problems.length === 0, problems };
 }
 
 /**
@@ -612,7 +943,7 @@ export function buildRollbackStatements(snapshot) {
 }
 
 /** Render the human-readable markdown diff report. */
-export function renderMarkdownReport({ target, repairs, manualFindings }) {
+export function renderMarkdownReport({ target, repairs, manualFindings, targets }) {
 	const lines = [];
 	lines.push(`# portfolio D1 repair report — target: ${target}`);
 	lines.push('');
@@ -653,7 +984,64 @@ export function renderMarkdownReport({ target, repairs, manualFindings }) {
 		}
 	}
 	lines.push('');
+	if (targets) {
+		lines.push(renderTargetManifestSection(targets));
+	}
 	return `${lines.join('\n')}\n`;
+}
+
+/**
+ * Explicit target manifest section (Issue #1610 re-audit): one line per
+ * snapshot record showing the pinned current cover, the expected cover,
+ * the status and — for every refused target — the closed no-change
+ * reason. A plan is only credible if it also states what it does NOT
+ * touch and why.
+ */
+export function renderTargetManifestSection(targets) {
+	const lines = [];
+	const byStatus = { apply: 0, 'in-sync': 0, 'no-change': 0 };
+	const byReason = new Map();
+	for (const target of targets) {
+		byStatus[target.status] = (byStatus[target.status] ?? 0) + 1;
+		if (target.reason) byReason.set(target.reason, (byReason.get(target.reason) ?? 0) + 1);
+	}
+	lines.push(
+		`## Cover curation target manifest — explicit, fail-closed (${targets.length} targets)`,
+	);
+	lines.push('');
+	lines.push(
+		'One line per snapshot record that could map to D1. Targets classified ' +
+			'`no-change` (missing / multi / duplicate / drifted / no explicit decision) ' +
+			'emit ZERO statements — the statements below are mechanically verified ' +
+			'(`verifyCoverCurationPlan`) to touch only pinned rows of `apply` targets.',
+	);
+	lines.push('');
+	lines.push(
+		`apply: ${byStatus.apply ?? 0} / in-sync: ${byStatus['in-sync'] ?? 0} / no-change: ${byStatus['no-change'] ?? 0}${
+			[...byReason].length > 0
+				? ` — no-change reasons: ${[...byReason].map(([r, n]) => `${r}=${n}`).join(', ')}`
+				: ''
+		}`,
+	);
+	lines.push('');
+	lines.push(
+		'| slug | status | reason | current cover (D1) | expected cover (snapshot) | pinned rows | statements |',
+	);
+	lines.push('| --- | --- | --- | --- | --- | --- | --- |');
+	for (const target of targets) {
+		lines.push(
+			`| \`${target.slug}\` | ${target.status} | ${target.reason ?? '-'} | ` +
+				`\`${target.currentCover ?? '(none)'}\` | \`${target.expectedCover ?? '(none)'}\` | ` +
+				`${target.pinnedRows.length} | ${(target.statements ?? []).length} |`,
+		);
+	}
+	for (const target of targets.filter((t) => (t.drift ?? []).length > 0)) {
+		lines.push('');
+		lines.push(`### drift — \`${target.slug}\` (${target.reason})`);
+		for (const item of target.drift) lines.push(`- ${item}`);
+	}
+	lines.push('');
+	return lines.join('\n');
 }
 
 // ---------------------------------------------------------------------------
@@ -677,10 +1065,10 @@ function loadRows(target) {
 	};
 }
 
-function runDetection(target) {
+function runDetection(target, { pinnedManifest } = {}) {
 	const { projects, links, media } = loadRows(target);
 	const snapshot = JSON.parse(readFileSync(snapshotPath(), 'utf8'));
-	return detectPortfolioViolations({ projects, links, media, snapshot });
+	return detectPortfolioViolations({ projects, links, media, snapshot, pinnedManifest });
 }
 
 /** The committed, owner-reviewed Notion snapshot (ADR-0018 §2.1). */
@@ -689,25 +1077,74 @@ function snapshotPath() {
 }
 
 function writeArtifacts(outDir, target, detection, stamp) {
+	// Fail-closed gate BEFORE any artifact is written: the plan's
+	// statements must mechanically resolve to pinned rows of `apply`
+	// targets only (Issue #1610 re-audit, negative test (c)).
+	const verification = verifyCoverCurationPlan({
+		targets: detection.targets ?? [],
+		repairs: detection.repairs,
+	});
+	if (!verification.ok) {
+		throw new Error(
+			`cover-curation plan verification failed — refusing to write artifacts:\n${verification.problems.map((p) => `  - ${p}`).join('\n')}`,
+		);
+	}
 	mkdirSync(outDir, { recursive: true });
 	const jsonPath = join(outDir, `repair-report-${stamp}.json`);
 	const mdPath = join(outDir, `repair-report-${stamp}.md`);
 	const sqlPath = join(outDir, `repair-${stamp}.sql`);
 	const batchPath = join(outDir, `repair-${stamp}.batch.json`);
+	const manifestPath = join(outDir, `target-manifest-${stamp}.json`);
+	const curationTargets = detection.targets ?? [];
+	const noChangeReasons = {};
+	for (const t of curationTargets) {
+		if (t.reason) noChangeReasons[t.reason] = (noChangeReasons[t.reason] ?? 0) + 1;
+	}
 	const document = {
-		version: 1,
+		version: 2,
 		target,
 		generatedAt: new Date().toISOString(),
 		summary: {
 			repairCount: detection.repairs.length,
 			statementCount: detection.repairs.reduce((n, r) => n + r.statements.length, 0),
 			manualCount: detection.manualFindings.length,
+			curationTargets: {
+				apply: curationTargets.filter((t) => t.status === CURATION_TARGET_STATUS.APPLY).length,
+				inSync: curationTargets.filter((t) => t.status === CURATION_TARGET_STATUS.IN_SYNC).length,
+				noChange: curationTargets.filter((t) => t.status === CURATION_TARGET_STATUS.NO_CHANGE)
+					.length,
+				noChangeReasons,
+			},
+		},
+		coverCuration: {
+			// Explicit target manifest: slug / current cover / expected
+			// cover / status / no-change reason / pinned rows per target.
+			targets: curationTargets,
 		},
 		repairs: detection.repairs,
 		manualFindings: detection.manualFindings,
 	};
 	writeFileSync(jsonPath, `${JSON.stringify(document, null, '\t')}\n`, { mode: 0o600 });
 	writeFileSync(mdPath, renderMarkdownReport({ target, ...detection }), { mode: 0o600 });
+	// The pinned manifest an --apply run must reference: it fixes the
+	// current D1 state this plan was reviewed against. Apply re-checks
+	// every target against these pins and refuses drifted ones.
+	const pinnedManifest = {
+		version: 1,
+		generatedFrom: jsonPath,
+		targets: Object.fromEntries(
+			curationTargets.map((t) => [
+				t.slug,
+				{
+					status: t.status,
+					currentCover: t.currentCover,
+					expectedCover: t.expectedCover,
+					pinnedRows: t.pinnedRows,
+				},
+			]),
+		),
+	};
+	writeFileSync(manifestPath, `${JSON.stringify(pinnedManifest, null, '\t')}\n`, { mode: 0o600 });
 	const statements = detection.repairs.flatMap((r) => r.statements);
 	writeFileSync(sqlPath, `${statements.join(';\n')}\n`, { mode: 0o600 });
 	writeFileSync(
@@ -719,7 +1156,7 @@ function writeArtifacts(outDir, target, detection, stamp) {
 		)}\n`,
 		{ mode: 0o600 },
 	);
-	return { jsonPath, mdPath, sqlPath, batchPath, statements };
+	return { jsonPath, mdPath, sqlPath, batchPath, manifestPath, statements };
 }
 
 /**
@@ -757,6 +1194,7 @@ async function main() {
 	const apply = args.has('--apply');
 	const execute = args.has('--execute');
 	const rollbackPath = parseArg(args, '--rollback');
+	const manifestPath = parseArg(args, '--manifest');
 
 	if (target !== 'local' && target !== 'production') {
 		process.stderr.write(`--target must be 'local' or 'production', got: ${target}\n`);
@@ -767,6 +1205,26 @@ async function main() {
 		return runRollback({ rollbackPath, target, outDir, execute });
 	}
 
+	if (apply && !manifestPath) {
+		process.stderr.write(
+			'[repair] --apply requires --manifest=<dry-run target-manifest>.json (Issue #1610 re-audit).\n' +
+				'        Apply can only write what a reviewed dry-run pinned: the manifest pins every\n' +
+				"        target's current D1 state, and any target that has drifted since the reviewed\n" +
+				'        dry-run is refused (zero changes) and reported. Run the dry-run first, review\n' +
+				'        target-manifest-*.json, then re-run with --apply --execute --manifest=<path>.\n',
+		);
+		return 2;
+	}
+	if (manifestPath && !apply) {
+		process.stderr.write(
+			'[repair] --manifest only matters for --apply; ignoring it for the dry-run.\n',
+		);
+	}
+	if (manifestPath && !existsSync(manifestPath)) {
+		process.stderr.write(`[repair] --manifest not found: ${manifestPath}\n`);
+		return 2;
+	}
+
 	if (apply && !execute) {
 		process.stderr.write(
 			'[repair] --apply requires --execute. Without --execute this tool is dry-run only;\n' +
@@ -775,7 +1233,17 @@ async function main() {
 		return 2;
 	}
 
-	const detection = runDetection(target);
+	const pinnedManifest = manifestPath ? JSON.parse(readFileSync(manifestPath, 'utf8')) : undefined;
+	const detection = runDetection(target, { pinnedManifest });
+	const drifted = (detection.targets ?? []).filter((t) => t.reason === 'current-drift');
+	if (apply && drifted.length > 0) {
+		for (const t of drifted) {
+			process.stderr.write(
+				`[repair] REFUSED (current-drift) ${t.slug}: zero changes for this target\n`,
+			);
+			for (const item of t.drift) process.stderr.write(`[repair]   - ${item}\n`);
+		}
+	}
 	const ts = stamp();
 	const artifacts = writeArtifacts(outDir, target, detection, ts);
 
@@ -784,7 +1252,11 @@ async function main() {
 		`[repair] ${detection.repairs.length} repairable violation(s), ` +
 			`${detection.manualFindings.length} manual finding(s) ` +
 			`(${artifacts.statements.length} statement(s)).\n` +
-			`[repair] artifacts: ${artifacts.jsonPath}\n`,
+			`[repair] curation targets: apply=${(detection.targets ?? []).filter((t) => t.status === 'apply').length} ` +
+			`in-sync=${(detection.targets ?? []).filter((t) => t.status === 'in-sync').length} ` +
+			`no-change=${(detection.targets ?? []).filter((t) => t.status === 'no-change').length}\n` +
+			`[repair] artifacts: ${artifacts.jsonPath}\n` +
+			`[repair] pinned manifest: ${artifacts.manifestPath}\n`,
 	);
 
 	if (detection.repairs.length === 0) {
@@ -831,8 +1303,10 @@ async function main() {
 		return 1;
 	}
 
-	// Post-check: the same detection must now report zero repairs.
-	const after = runDetection(target);
+	// Post-check: the same detection (same manifest pins) must now report
+	// zero repairs — drift-refused targets stay refused, so a clean
+	// post-check means every target that WAS writable is now in sync.
+	const after = runDetection(target, { pinnedManifest });
 	if (after.repairs.length > 0) {
 		process.stderr.write(
 			`[repair] POST-CHECK FAILED: ${after.repairs.length} violation(s) remain after apply.\n` +

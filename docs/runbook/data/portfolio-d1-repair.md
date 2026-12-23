@@ -78,12 +78,74 @@ node scripts/verify/portfolio.mjs --target=production
 
 で STORAGE / PUBLIC 両契約を再確認する。
 
+## カバー・キュレーション修復 (Issue #1610) — 対象限定・fail-closed
+
+`planCoverCurationRepairs` は、確定済み Notion snapshot
+(`src/portfolio/notion/snapshot.json`, ADR-0018) の cover 判断を D1 の
+`portfolio_media` 行へ揃える。Issue #1610 再監査 (2026-12-23) を受け、
+**対象限定と fail-closed が機械的に強制されている**:
+
+- **対象明示マニフェスト**: レポート (JSON `coverCuration.targets` /
+  Markdown「Cover curation target manifest」) に、snapshot の全 record
+  について `slug` / `status` (`apply` / `in-sync` / `no-change`) /
+  `reason` / **現 cover (D1)** / **期待 cover (snapshot)** / 対象行
+  (pinned rows) を 1 行ずつ列挙する。計画が触れない対象も黙ってスキップ
+  しない。
+- **無変更カテゴリ (no-change, ZERO statements)**: `cms-only` /
+  `no-curated-media` / `no-curated-cover` (旧 cover 解除には明示決定が
+  必要 — snapshot が isCover を立てない限り解除しない) /
+  `snapshot-multi-cover` / `cover-row-missing` (本ツールは INSERT
+  しない) / `duplicate-r2-key` / `current-drift`。
+- **機械的検証**: `verifyCoverCurationPlan` が全 statement の
+  `WHERE id` を解決し、`apply` 対象の pinned 行 id 以外に触れる文が
+  あれば artifact 書き出し前に例外で停止する (dry-run も apply も同 gate)。
+- **apply は pinned manifest 必須**: `--apply --execute` は
+  `--manifest=<dry-runが生成した target-manifest-*.json>` なしでは動かない。
+  manifest は dry-run 時点の現 D1 状態 (現 cover / 対象行の
+  id・r2_key・is_cover・display_order) を固定する。apply 時に Live D1 が
+  pin と食い違う対象は `current-drift` として **ゼロ変更で拒否** され、
+  stderr に食い違いが報告される。post-check も同一 manifest 条件で再検出する。
+
+### 正規 ingest との切り分け
+
+- 本ツールは行を **生成しない** (`cover-row-missing` は no-change)。
+  行の新規投入・コンテンツの取り込みは正規 ingest 経路
+  (`scripts/publish/portfolio-production.mjs` の prepare/publish、
+  ローカルは `scripts/seed/path-a.mjs`、Notion → snapshot は
+  `scripts/sync/portfolio-notion.mjs`) が**先行して**行う。
+- 依存方向は一方向かつ疎: 修復ツールは `scripts/d1/driver.mjs` のみに
+  依存し、ingest/publish/sync/migrate を import しない。逆に ingest 経路
+  が修復ツールに依存することもない
+  (`scripts/repair/portfolio-d1.boundaries.test.mjs` が import 文を
+  機械的に検査する)。したがって **修復前に正規 ingest を完了させる**
+  ことが runbook 上の前提であり、修復ツールは ingest の代わりにも
+  代替にもならない。
+- カバー帰属が不確定なデータは書き込まない — 該当 slug は no-change
+  カテゴリに退避し、owner が正本データに基づいて別途確定する。
+
+### 手順 (cover curation)
+
+```sh
+# 1. dry-run — 対象明示マニフェストを確認する
+node scripts/repair/portfolio-d1.mjs --target=local
+#    .tmp/portfolio-d1-repair/target-manifest-<stamp>.json が pin になる
+
+# 2. (確定後) apply — reviewed manifest を必ず渡す
+node scripts/repair/portfolio-d1.mjs --target=production \
+  --apply --execute --manifest=.tmp/portfolio-d1-repair/target-manifest-<stamp>.json
+```
+
 ## ローカル検証（credential 不要）
 
 ```sh
 node scripts/repair/portfolio-d1.mjs --target=local
 node --test scripts/repair/portfolio-d1.test.mjs
+node --test scripts/repair/portfolio-d1.targets.test.mjs
+node --test scripts/repair/portfolio-d1.boundaries.test.mjs
 ```
 
 テストは fixture 行で違反検出・diff 生成・rollback SQL を検証する
-（合法な空状態が違反にならないことを含む）。
+（合法な空状態が違反にならないことを含む）。`portfolio-d1.targets.test.mjs`
+は対象明示マニフェスト・非対象行不変（ハッシュ比較）・非対象 slug の
+cover 不変・WHERE 句の静的対象検証・drift/duplicate/missing/multi の
+ゼロ変更を検証する。

@@ -315,6 +315,18 @@ const FLOW_CONTENT = new Set([
 	...PHRASING_CONTENT,
 ]);
 
+/**
+ * Heading content (HTML5 §3.2.5.1.7): `h1`–`h6` and `hgroup`.
+ *
+ * Kept as its own category because one element — `summary` — takes
+ * `phrasing` content "optionally intermixed with heading content", which
+ * is neither category alone. While the engine modelled `summary` as bare
+ * `phrasing`, a real `<h2>` inside a disclosure face was reported as
+ * `invalid-nesting`, so the /privacy registry had to imitate a heading
+ * with `role="heading"` to get past the gate (Issue #1632).
+ */
+const HEADING_CONTENT = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'hgroup']);
+
 /** Elements whose only content is text (element children are an error). */
 const TEXT_ONLY_CONTENT = new Set(['title', 'option', 'textarea', 'style', 'script']);
 
@@ -322,8 +334,9 @@ const TEXT_ONLY_CONTENT = new Set(['title', 'option', 'textarea', 'style', 'scri
  * Per-element content model.
  *
  * `phrasing` / `flow` are the two HTML5 content categories; a list is an
- * exhaustive allow-list. `null` means "not checked" (unknown element or
- * a category this table does not model).
+ * exhaustive allow-list; `phrasing-or-heading` is the hybrid the spec
+ * gives `summary`. `null` means "not checked" (unknown element or a
+ * category this table does not model).
  */
 const CONTENT_MODEL = {
 	html: ['head', 'body'],
@@ -340,7 +353,7 @@ const CONTENT_MODEL = {
 	button: 'phrasing',
 	label: 'phrasing',
 	legend: 'phrasing',
-	summary: 'phrasing',
+	summary: 'phrasing-or-heading',
 	figcaption: 'flow',
 	blockquote: 'flow',
 	div: 'flow',
@@ -1461,6 +1474,9 @@ const KNOWN_ELEMENTS = new Set([
 function childAllowed(model, childTag) {
 	if (model === 'flow') return FLOW_CONTENT.has(childTag);
 	if (model === 'phrasing') return PHRASING_CONTENT.has(childTag);
+	if (model === 'phrasing-or-heading') {
+		return PHRASING_CONTENT.has(childTag) || HEADING_CONTENT.has(childTag);
+	}
 	if (model === 'text') return false;
 	return model.includes(childTag);
 }

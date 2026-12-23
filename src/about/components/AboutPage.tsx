@@ -2,14 +2,19 @@ import { Fragment, type ReactNode } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { PetCompanion, petSafeAreaStyle } from '../../editorial/mascot';
 import { EditorialIndex } from '../../editorial/primitives/blocks/EditorialIndex.tsx';
+import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
 import { PageHero } from '../../editorial/primitives/blocks/scaffold/PageHero.tsx';
 import { PageSection } from '../../editorial/primitives/blocks/scaffold/PageSection.tsx';
 import { SectionHeading } from '../../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
-import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
 import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
 import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
 import { Container } from '../../editorial/primitives/layout/Container.tsx';
-import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
+import {
+	Cluster,
+	Stack,
+	listResetClassName,
+	rowBaselineGap3,
+} from '../../editorial/primitives/layout/Flow.tsx';
 import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
 import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/media/materialSymbolPaths.ts';
@@ -22,6 +27,7 @@ import {
 	eyebrowMonoSm,
 	eyebrowMonoXs,
 	eyebrowMonoXsLoose,
+	mutedGlyph,
 	noteSansMd,
 	noteSansSm,
 	rowGap3,
@@ -323,13 +329,7 @@ function InterestsSection({ interests }: { interests: AboutPageData['interests']
 								paddingBlockStart: '4',
 							})}
 						>
-							<header
-								className={css({
-									display: 'flex',
-									alignItems: 'baseline',
-									gap: '3',
-								})}
-							>
+							<header className={css(rowBaselineGap3)}>
 								<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
 									{String(index + 1).padStart(2, '0')}
 								</span>
@@ -538,14 +538,7 @@ function CurrentSection({ items }: { items: readonly string[] }) {
 								paddingBlockStart: '4',
 							})}
 						>
-							<MaterialSymbol
-								className={css({
-									flexShrink: '0',
-									color: 'text.muted',
-								})}
-								d={ARROW_FORWARD_PATH}
-								size={12}
-							/>
+							<MaterialSymbol className={css(mutedGlyph)} d={ARROW_FORWARD_PATH} size={12} />
 							<span>{item}</span>
 						</li>
 					))}

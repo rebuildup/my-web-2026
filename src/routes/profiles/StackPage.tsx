@@ -1,18 +1,33 @@
 import { Fragment } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { CodeBlock, DataTable, type TableRow } from '../../editorial/blocks/table.tsx';
+import { Divider } from '../../editorial/primitives/blocks/Divider.tsx';
 import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
 import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
 import { Button } from '../../editorial/primitives/controls/Button.tsx';
 import { Disclosure } from '../../editorial/primitives/controls/Disclosure.tsx';
+import { COUNT_CHIP } from '../../editorial/primitives/controls/compact-surfaces.ts';
 import { Panel } from '../../editorial/primitives/feedback/Panel.tsx';
 import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
-import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
+import {
+	Cluster,
+	Stack,
+	gridFlowGap3,
+	listResetClassName,
+	rowBaselineGap2,
+	rowGap2,
+	rowWrapBaselineGap3,
+	rowWrapGap2,
+	spaceRamp4to6,
+} from '../../editorial/primitives/layout/Flow.tsx';
+import { PAGE_MEASURE_GRID } from '../../editorial/primitives/layout/Flow.tsx';
+import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
 import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/media/materialSymbolPaths.ts';
 import {
 	bodySansMd,
 	emphasisDefault,
+	flushBlockTop4,
 	noteSansSm,
 	noteSansXsBody,
 	vStackGap1,
@@ -58,15 +73,7 @@ import type { StackCheckStatus, StackFactRow } from './stack.ts';
  * between two flexible gutters, every direct child on column 2.
  * (`src/routes/index.tsx` `HomeRoute` main.)
  */
-const pageGrid = css({
-	display: 'grid',
-	gridTemplateColumns: '1fr minmax(0, min({sizes.measure}, 100% - var(--gutter) * 2)) 1fr',
-	'--gutter': { base: '{spacing.4}', md: '{spacing.6}', lg: '{spacing.8}' },
-	'& > *': { gridColumn: '2', minWidth: '0' },
-	rowGap: { base: '6', md: '8' },
-	paddingBlockEnd: { base: '6', md: '10' },
-	color: 'text.default',
-});
+const pageGrid = css(PAGE_MEASURE_GRID);
 
 /** Section heading — stacked, full width, the home title voice. */
 const sectionHeading = css({
@@ -93,20 +100,8 @@ const groupLabel = css({
 	color: 'text.muted',
 });
 
-/** The small stat / count chip (hero row, section counts). */
-const countChip = css({
-	display: 'inline-flex',
-	alignItems: 'center',
-	paddingInline: '2',
-	paddingBlock: '1',
-	borderRadius: 'sm',
-	backgroundColor: 'bg.subtle',
-	fontFamily: 'mono',
-	fontSize: 'xs',
-	fontWeight: '600',
-	color: 'text.muted',
-	whiteSpace: 'nowrap',
-});
+/** The small stat / count chip — the chrome itself is `editorial`'s. */
+const countChip = css(COUNT_CHIP);
 
 /** Item name row: icon face + name + version, inline. */
 const itemNameRow = css({
@@ -285,7 +280,7 @@ function StackHero({ sectionCount, itemCount }: { sectionCount: number; itemCoun
 			className={css({
 				display: 'grid',
 				gap: '3',
-				paddingBlockStart: { base: '4', md: '6' },
+				paddingBlockStart: spaceRamp4to6,
 			})}
 		>
 			<p className={cx(groupLabel, css({ margin: '0' }))}>my-web-2026 · /stack</p>
@@ -340,21 +335,13 @@ const PURPOSE_CLUSTERS: ReadonlyArray<{
 
 function SectionPurposeMap({ sections }: { sections: readonly StackSectionView[] }) {
 	return (
-		<nav
-			aria-label="セクション移動"
-			data-testid="stack-section-nav"
-			className={css({
-				display: 'grid',
-				gap: '3',
-				gridTemplateColumns: { base: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' },
-			})}
-		>
+		<Grid as="nav" columns={2} gap="3" aria-label="セクション移動" data-testid="stack-section-nav">
 			{PURPOSE_CLUSTERS.map((cluster) => (
 				<div
 					key={cluster.label}
 					className={css({ display: 'grid', gap: '2', alignContent: 'start' })}
 				>
-					<div className={css({ display: 'flex', alignItems: 'baseline', gap: '2' })}>
+					<div className={css(rowBaselineGap2)}>
 						<span
 							lang="ja"
 							className={css({ fontFamily: 'sans', fontSize: 'sm', fontWeight: '700' })}
@@ -363,7 +350,7 @@ function SectionPurposeMap({ sections }: { sections: readonly StackSectionView[]
 						</span>
 						<span className={groupLabel}>{cluster.labelEn}</span>
 					</div>
-					<div className={css({ display: 'flex', flexWrap: 'wrap', gap: '2' })}>
+					<div className={css(rowWrapGap2)}>
 						{cluster.sectionIds.map((id) => {
 							const section = sections.find((s) => s.id === id);
 							if (section === undefined) return null;
@@ -376,7 +363,7 @@ function SectionPurposeMap({ sections }: { sections: readonly StackSectionView[]
 					</div>
 				</div>
 			))}
-		</nav>
+		</Grid>
 	);
 }
 
@@ -411,15 +398,8 @@ function findItem(data: StackPageData, id: string): StackItemView | undefined {
 
 function RunFigure({ data }: { data: StackPageData }) {
 	return (
-		<section aria-labelledby="stack-figure-heading" className={css({ display: 'grid', gap: '3' })}>
-			<div
-				className={css({
-					display: 'flex',
-					alignItems: 'baseline',
-					flexWrap: 'wrap',
-					gap: '3',
-				})}
-			>
+		<section aria-labelledby="stack-figure-heading" className={css(gridFlowGap3)}>
+			<div className={css(rowWrapBaselineGap3)}>
 				<h2 id="stack-figure-heading" className={sectionHeading}>
 					このサイトの構成
 				</h2>
@@ -489,7 +469,7 @@ function RunFigure({ data }: { data: StackPageData }) {
 						</Fragment>
 					))}
 				</div>
-				<p lang="ja" className={cx(sectionNote, css({ margin: '0', marginBlockStart: '4' }))}>
+				<p lang="ja" className={cx(sectionNote, css(flushBlockTop4))}>
 					リクエストは Workers の edge で受け、TanStack Start が描画し、Hono が /api/v1/*
 					の外部境界を担い、D1 / R2 / Static Assets
 					がデータとメディアを保持します。各技術の役割と採用要点は以下のカタログに項目別にあります。
@@ -517,8 +497,8 @@ function IconPlane() {
 	];
 	const total = DESIGN_MEDIA_ICONS.length + CODE_PLATFORM_ICONS.length;
 	return (
-		<section aria-labelledby="stack-icons-heading" className={css({ display: 'grid', gap: '3' })}>
-			<div className={css({ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', gap: '3' })}>
+		<section aria-labelledby="stack-icons-heading" className={css(gridFlowGap3)}>
+			<div className={css(rowWrapBaselineGap3)}>
 				<h2 id="stack-icons-heading" className={sectionHeading}>
 					スキル全体像
 				</h2>
@@ -528,23 +508,12 @@ function IconPlane() {
 			<Panel variant="surface" radius="lg" padding="6">
 				<div className={css({ display: 'grid', gap: '5' })}>
 					{groups.map((group) => (
-						<div key={group.label} className={css({ display: 'grid', gap: '3' })}>
-							<div className={css({ display: 'flex', alignItems: 'center', gap: '2' })}>
+						<div key={group.label} className={css(gridFlowGap3)}>
+							<div className={css(rowGap2)}>
 								<h3 className={groupLabel}>{group.label}</h3>
 								<span className={countChip}>{group.icons.length}</span>
 							</div>
-							<ul
-								aria-label={group.label}
-								className={css({
-									listStyle: 'none',
-									margin: '0',
-									padding: '0',
-									display: 'flex',
-									flexWrap: 'wrap',
-									alignItems: 'center',
-									gap: '2',
-								})}
-							>
+							<Cluster as="ul" aria-label={group.label} gap="2" className={listResetClassName}>
 								{group.icons.map(([id, title]) => (
 									<li key={id} title={title}>
 										<img
@@ -575,7 +544,7 @@ function IconPlane() {
 										</span>
 									</li>
 								))}
-							</ul>
+							</Cluster>
 						</div>
 					))}
 				</div>
@@ -637,7 +606,7 @@ function StackSectionBlock({ section }: { section: StackSectionView }) {
 			className={css({ display: 'grid', gap: { base: '2', md: '3' } })}
 			data-testid={`stack-section-${section.id}`}
 		>
-			<div className={css({ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', gap: '3' })}>
+			<div className={css(rowWrapBaselineGap3)}>
 				<h2 id={`stack-section-heading-${section.id}`} className={sectionHeading}>
 					{section.title}
 				</h2>
@@ -651,17 +620,17 @@ function StackSectionBlock({ section }: { section: StackSectionView }) {
 					{section.description}
 				</p>
 			) : null}
-			<ul
+			<Grid
+				as="ul"
 				data-testid={`stack-items-${section.id}`}
 				aria-label={section.title}
+				columns={2}
+				gap="2"
 				className={cx(
 					listResetClassName,
 					css({
 						margin: '0',
 						marginBlockStart: { base: '2', md: '3' },
-						display: 'grid',
-						gap: { base: '2', md: '2' },
-						gridTemplateColumns: { base: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' },
 						alignItems: 'start',
 						'& > li': { minWidth: 0 },
 					}),
@@ -671,7 +640,7 @@ function StackSectionBlock({ section }: { section: StackSectionView }) {
 				{rest.map((item) => (
 					<StackEntryRow key={item.id} item={item} variant="index" />
 				))}
-			</ul>
+			</Grid>
 			{rest.length > 0 ? (
 				<p lang="ja" className={cx(sectionNote, css({ margin: 0 }))}>
 					そのほか {rest.length} 件 — 項目名を展開すると責務・採用理由・根拠が読めます。
@@ -935,8 +904,6 @@ const indexDetails = css({
 		paddingInline: '3',
 		paddingBlock: '2',
 		paddingBlockEnd: '4',
-		borderTop: '1px solid',
-		borderTopColor: 'border.subtle',
 	},
 });
 
@@ -984,6 +951,7 @@ function StackEntryRow({
 				<summary>
 					<EntryName item={item} size={20} nameSize="sm" />
 				</summary>
+				<Divider />
 				<div>
 					<ItemDetailBody item={item} withResponsibility />
 				</div>
@@ -1002,17 +970,10 @@ function ClosingBand() {
 		// (contact / the repository itself) instead of dead-ending at
 		// the last item. On the ground with a hairline, like the
 		// catalog above — no extra white face at the page's end.
-		<footer
-			className={css({
-				borderTop: '1px solid',
-				borderTopColor: 'border.subtle',
-				paddingBlockStart: { base: '4', md: '6' },
-			})}
-		>
+		<footer className={css({ paddingBlockStart: spaceRamp4to6 })}>
+			<Divider />
 			<Stack gap="3">
-				<div
-					className={css({ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', gap: '3' })}
-				>
+				<div className={css(rowWrapBaselineGap3)}>
 					<h2 className={sectionHeading}>スタックの判断について話す</h2>
 					<span className={groupLabel}>Keep in touch</span>
 				</div>

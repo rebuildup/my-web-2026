@@ -1,14 +1,32 @@
 import { css } from '../../../../styled-system/css';
 import { Badge } from '../../../editorial/primitives/controls/Badge.tsx';
+import { MEDIA_LINK_CHROME } from '../../../editorial/primitives/controls/compact-surfaces.ts';
 import { Panel } from '../../../editorial/primitives/feedback/Panel.tsx';
 import { StateMark } from '../../../editorial/primitives/feedback/StateMark.tsx';
+import { vStackGap2Shrink } from '../../../editorial/primitives/layout/Flow.tsx';
 import { cardTitleClassName } from '../../../editorial/primitives/type/card-title.ts';
 import { focusRing, rowGap3 } from '../../../editorial/primitives/type/shared-styles.ts';
 import type { PortfolioProject } from '../../data/schema.ts';
 import { FACET_LABEL } from '../../data/vocabulary.ts';
 import { MediaPlaceholder } from '../MediaPlaceholder.tsx';
 import { PortfolioMediaFigure } from '../lists/Media.tsx';
-import { workTitleLinkClassName } from './Works.tsx';
+
+/**
+ * The work-title link posture (Issue #1556): the card is thumbnail-led,
+ * so the title link must not read as default browser link chrome. It was
+ * exported from the exhibition band until Issue #1632 retired that band;
+ * this card is its only consumer, so the class lives here.
+ */
+const workTitleLinkClassName = css({
+	color: 'inherit',
+	textDecoration: 'none',
+	_focusVisible: focusRing,
+	_hover: {
+		textDecoration: 'underline',
+		textUnderlineOffset: '0.18em',
+		textDecorationThickness: '2px',
+	},
+});
 
 /**
  * ProjectCard — list item for `/portfolio`.
@@ -99,10 +117,7 @@ const EMPTY_MEDIA_LABEL = 'no media';
  * underline step is the hover response, and this surface stays
  * outside the `data-motion` contract.
  */
-const thumbLinkClassName = /*#__PURE__*/ css({
-	display: 'block',
-	minWidth: '0',
-	borderRadius: 'md',
+const thumbLinkClassName = /*#__PURE__*/ css(MEDIA_LINK_CHROME, {
 	_focusVisible: focusRing,
 });
 
@@ -144,12 +159,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
 			// stable hook for the regression tests and for the
 			// monochrome verification fixture.
 			data-category={category ?? undefined}
-			className={css({
-				display: 'flex',
-				flexDirection: 'column',
-				gap: '2',
-				minWidth: '0',
-			})}
+			className={css(vStackGap2Shrink)}
 		>
 			<a
 				href={`/portfolio/${project.slug}`}
@@ -176,14 +186,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
 					<MediaPlaceholder ratio={COVER_FRAME_RATIO} label={EMPTY_MEDIA_LABEL} />
 				)}
 			</a>
-			<div
-				className={css({
-					display: 'flex',
-					flexDirection: 'column',
-					gap: '2',
-					minWidth: '0',
-				})}
-			>
+			<div className={css(vStackGap2Shrink)}>
 				<div className={css(rowGap3)}>
 					{/* The category word is VISIBLE TEXT (the SC 1.4.1 text
 					    channel now that the pills are gone); only the mark

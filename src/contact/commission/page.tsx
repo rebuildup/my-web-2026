@@ -1,10 +1,11 @@
 import { css, cx } from '../../../styled-system/css';
+import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
 import { PageHero } from '../../editorial/primitives/blocks/scaffold/PageHero.tsx';
 import { PageSection } from '../../editorial/primitives/blocks/scaffold/PageSection.tsx';
 import { SectionHeading } from '../../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
-import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
 import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
 import { Button } from '../../editorial/primitives/controls/Button.tsx';
+import { STEP_MARKER } from '../../editorial/primitives/controls/compact-surfaces.ts';
 import { Panel } from '../../editorial/primitives/feedback/Panel.tsx';
 import { StateMark } from '../../editorial/primitives/feedback/StateMark.tsx';
 import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
@@ -246,50 +247,31 @@ function ProcessSection() {
 				titleEn="How a request flows"
 				description="受付再開後の進め方です。見積もりの後に制作が始まり、レビューを経て納品します。"
 			/>
-			<ol
+			<Stack
+				as="ol"
 				data-testid="commission-steps"
-				className={css({
-					position: 'relative',
-					_before: {
-						content: '""',
-						position: 'absolute',
-						insetInlineStart: '13px',
-						top: '12px',
-						bottom: '12px',
-						borderInlineStartWidth: '1px',
-						borderInlineStartStyle: 'solid',
-						borderInlineStartColor: 'border.subtle',
-					},
-					margin: '0',
-					padding: '0',
-					listStyle: 'none',
-					display: 'flex',
-					flexDirection: 'column',
-					gap: '5',
-					maxWidth: '640px',
-				})}
+				gap="6"
+				className={cx(
+					listResetClassName,
+					css({
+						position: 'relative',
+						_before: {
+							content: '""',
+							position: 'absolute',
+							insetInlineStart: '13px',
+							top: '12px',
+							bottom: '12px',
+							borderInlineStartWidth: '1px',
+							borderInlineStartStyle: 'solid',
+							borderInlineStartColor: 'border.subtle',
+						},
+						maxWidth: '640px',
+					}),
+				)}
 			>
 				{COMMISSION_STEPS.map((step) => (
 					<li key={step.step} className={css({ position: 'relative', display: 'flex', gap: '4' })}>
-						<span
-							aria-hidden="true"
-							className={css({
-								flexShrink: '0',
-								width: '6',
-								height: '6',
-								display: 'inline-flex',
-								alignItems: 'center',
-								justifyContent: 'center',
-								fontFamily: 'mono',
-								fontSize: 'xs',
-								fontWeight: '700',
-								backgroundColor: 'bg.canvas',
-								borderWidth: '1px',
-								borderStyle: 'solid',
-								borderColor: 'border.subtle',
-								borderRadius: 'full',
-							})}
-						>
+						<span aria-hidden="true" className={css(STEP_MARKER)}>
 							{step.step}
 						</span>
 						<div>
@@ -308,7 +290,7 @@ function ProcessSection() {
 						</div>
 					</li>
 				))}
-			</ol>
+			</Stack>
 		</PageSection>
 	);
 }

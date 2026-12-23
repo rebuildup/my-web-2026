@@ -115,3 +115,117 @@ export function Cluster({
 		</Tag>
 	);
 }
+
+/**
+ * Page-composition track declarations (ADR-0022 C-4, Issue #1632).
+ *
+ * C-4 says a track definition "may be declared only inside `src/editorial/**`
+ * and the page-composition allowlist" — this module is that first home. It is
+ * for surfaces whose rhythm the `Grid` presets genuinely cannot express, and
+ * each export must say why no preset covers it. Everything that a preset DOES
+ * cover still goes through `Grid`.
+ */
+
+/**
+ * The `/links` ledger face: ONE shared white surface holding three compact
+ * rows, which stay one column on SP and split into three parallel columns at
+ * `md` — the approved density decision ("SP reflows the same face into three
+ * rows — never one big tile per link").
+ *
+ * No `Grid` preset covers it: preset `3` is 2 / 2 / 3 (the home Explore
+ * destination grid, whose mobile pairing was an explicit v10 review decision),
+ * so using it here would turn the SP rows into a two-column card block and
+ * reverse the owner's density hold. The face also owns its own surface
+ * (padding / radius / ground), which a preset does not.
+ */
+export const LEDGER_FACE = css.raw({
+	display: 'grid',
+	gridTemplateColumns: { base: '1fr', md: 'repeat(3, minmax(0, 1fr))' },
+	gap: '1',
+	padding: '2',
+	backgroundColor: 'bg.surface',
+	borderRadius: 'md',
+});
+
+/**
+ * The reading column every page reads on — the Home route's own grid
+ * (`src/routes/index.tsx`, the only approved visual reference): one 800px
+ * measure between two flexible gutters, every direct child on column 2, on a
+ * gutter ramp that inherits down to the content.
+ *
+ * `rowGap` is the page's chapter beat, so it is a named variant rather than a
+ * parameter: a parameter would put the tracks back at the call site, which is
+ * what C-4 forbids.
+ */
+export const PAGE_MEASURE_GRID = css.raw({
+	display: 'grid',
+	gridTemplateColumns: '1fr minmax(0, min({sizes.measure}, 100% - var(--gutter) * 2)) 1fr',
+	'--gutter': { base: '{spacing.4}', md: '{spacing.6}', lg: '{spacing.8}' },
+	'& > *': { gridColumn: '2', minWidth: '0' },
+	rowGap: { base: '6', md: '8' },
+	paddingBlockEnd: { base: '6', md: '10' },
+	color: 'text.default',
+});
+
+/** The same column with a roomier chapter beat (`/now`). */
+export const PAGE_MEASURE_GRID_ROOMY = css.raw({
+	display: 'grid',
+	gridTemplateColumns: '1fr minmax(0, min({sizes.measure}, 100% - var(--gutter) * 2)) 1fr',
+	'--gutter': { base: '{spacing.4}', md: '{spacing.6}', lg: '{spacing.8}' },
+	'& > *': { gridColumn: '2', minWidth: '0' },
+	rowGap: { base: '10', md: '12' },
+	paddingBlockEnd: { base: '6', md: '10' },
+	color: 'text.default',
+});
+
+/**
+ * Shared one-axis recipes (ADR-0022 C-7, Issue #1632).
+ *
+ * These are the literals that `Stack`/`Cluster` do not cover because
+ * they intentionally do NOT wrap (a baseline row that must stay one
+ * line) or because the composition carries a track/gap ramp rather
+ * than a preset. Each one is exported only because the same literal
+ * appeared in three or more files with the same meaning.
+ */
+
+/** A non-wrapping inline row on the text baseline, 12px gap. */
+export const rowBaselineGap3 = css.raw({ display: 'flex', alignItems: 'baseline', gap: '3' });
+
+/** A non-wrapping inline row on the text baseline, 8px gap. */
+export const rowBaselineGap2 = css.raw({ display: 'flex', alignItems: 'baseline', gap: '2' });
+
+/** A non-wrapping centred inline row, 8px gap. */
+export const rowGap2 = css.raw({ display: 'flex', alignItems: 'center', gap: '2' });
+
+/** A wrapping inline row, 8px gap (no alignment claim — items centre by default). */
+export const rowWrapGap2 = css.raw({ display: 'flex', flexWrap: 'wrap', gap: '2' });
+
+/** A wrapping inline row on the text baseline, 12px gap. */
+export const rowWrapBaselineGap3 = css.raw({
+	display: 'flex',
+	alignItems: 'baseline',
+	flexWrap: 'wrap',
+	gap: '3',
+});
+
+/** A vertical stack inside a grid cell: `Stack` plus the shrink fix the cell needs. */
+export const vStackGap2Shrink = css.raw({
+	display: 'flex',
+	flexDirection: 'column',
+	gap: '2',
+	minWidth: '0',
+});
+
+/** A grid whose children flow one per row (no declared tracks), 12px gap. */
+export const gridFlowGap3 = css.raw({ display: 'grid', gap: '3' });
+
+/**
+ * Responsive spacing ramps: the value, not the property. `spaceSection`
+ * in `type/shared-styles.ts` is the same contract for the section beat;
+ * a gap, a padding and a row gap may all take the same step.
+ */
+export const spaceRamp4to6 = { base: '4', md: '6' } as const;
+export const spaceRamp6to8 = { base: '6', md: '8' } as const;
+
+/** One column on phones, three from `md` (peer of `cols1to2`). */
+export const cols1to3 = { base: '1fr', md: 'repeat(3, minmax(0, 1fr))' } as const;

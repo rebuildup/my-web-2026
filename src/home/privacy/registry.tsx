@@ -6,6 +6,12 @@ import { SectionHeading } from '../../editorial/primitives/blocks/scaffold/Secti
 import { Panel } from '../../editorial/primitives/feedback/Panel.tsx';
 import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
 import { Container } from '../../editorial/primitives/layout/Container.tsx';
+import {
+	Cluster,
+	listResetClassName,
+	rowBaselineGap3,
+	spaceRamp4to6,
+} from '../../editorial/primitives/layout/Flow.tsx';
 import { Grid, GridItem } from '../../editorial/primitives/layout/Grid.tsx';
 import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
 import {
@@ -123,17 +129,17 @@ function GroupIndexList({
 }) {
 	return (
 		<div className={css({ minWidth: '0' })}>
-			<header className={css({ display: 'flex', alignItems: 'baseline', gap: '3' })}>
+			<header className={css(rowBaselineGap3)}>
 				<h3 className={groupTitleClass}>{title}</h3>
 				<span className={css(noteMonoSm, { whiteSpace: 'nowrap' })}>{entries.length} 件</span>
 			</header>
-			<ul className={chipListClass}>
+			<Cluster as="ul" gap="2" className={cx(listResetClassName, chipListClass)}>
 				{entries.map((entry) => (
 					<li key={entry.id}>
 						<TextLink href={`#lifecycle-${entry.id}`}>{entry.label.ja}</TextLink>
 					</li>
 				))}
-			</ul>
+			</Cluster>
 		</div>
 	);
 }
@@ -181,12 +187,13 @@ function ItemDisclosure({ entry }: { entry: PublicDataLifecycleEntry }) {
 						<MaterialSymbol d={glyph} size={20} />
 					</span>
 				) : null}
-			{/* summary takes phrasing content only (test/contract/edge/html-standards):
-			    the heading voice is carried by itemTitleClass and an
-			    aria-level heading role, not by an <h*> element. */}
-			<span role="heading" aria-level={4} className={itemTitleClass}>
-				<Bilingual ja={entry.label.ja} en={entry.label.en} />
-			</span>
+				{/* `summary` accepts phrasing content *intermixed with heading
+			    content* (test/contract/edge/html-standards), so the item title
+			    is a real <h4>: the aria-level role it used to carry imitated a
+			    heading the document did not actually have. */}
+				<h4 className={itemTitleClass}>
+					<Bilingual ja={entry.label.ja} en={entry.label.en} />
+				</h4>
 				<span
 					data-item-marker=""
 					aria-hidden="true"
@@ -258,14 +265,12 @@ const groupTitleClass = css({
 	color: 'text.default',
 });
 
+/**
+ * The overview chip row's own spacing — the wrap layout belongs to `Cluster`
+ * (C-5), so this constant never declares `display`.
+ */
 const chipListClass = css({
-	margin: '0',
 	marginBlockStart: '3',
-	paddingInlineStart: '0',
-	listStyle: 'none',
-	display: 'flex',
-	flexWrap: 'wrap',
-	gap: '2',
 });
 
 const fieldLabelClass = css(eyebrowMonoXs, { whiteSpace: 'nowrap' });
@@ -423,46 +428,41 @@ export function PrivacyRegistry({ entries, deletionRequestChannel }: PrivacyNoti
 				</Grid>
 			</PageSection>
 			<details open id="data-notice" className={disclosureClass}>
-				<summary className={summaryClass}>
-					{/* summary takes phrasing content only
-				    (test/contract/edge/html-standards): the Container,
-				    summary face and the registry title are rendered as
-				    spans (the heading voice via role="heading"), not as
-				    <div>/<h2>. */}
-				<Container as="span" variant="default" className={css({ display: 'block' })}>
-					<span className={summaryFaceClass}>
-						<span className={css(noteSansSm)}>
-							データと保持期間 / <span lang="en">Data and retention</span>
-						</span>
-						<span
-							role="heading"
-							aria-level={2}
-							id="privacy-registry-title"
-							className={css({
-								margin: '0',
-								fontFamily: 'heading',
-								fontWeight: '700',
-								fontSize: { base: 'lg', md: 'xl' },
-								lineHeight: '1.4',
-								color: 'text.default',
-							})}
-						>
-							保存しているデータとその扱い
-						</span>
-							<span
-								data-summary-marker=""
-								aria-hidden="true"
-								className={css({
-									display: 'inline-flex',
-									marginInlineStart: 'auto',
-									color: 'text.muted',
-								})}
-							>
-								<MaterialSymbol d={ARROW_FORWARD_PATH} size={20} />
-							</span>
+				{/* `summary` takes phrasing content intermixed with heading
+				    content (test/contract/edge/html-standards), but a heading
+				    nested inside a <span> would be invalid HTML — so the
+				    Container IS the <summary> and the face classes ride on it,
+				    which keeps the real <h2> a direct child instead of a span
+				    imitating one with role="heading". */}
+				<Container as="summary" variant="default" className={summaryFaceClass}>
+					<span className={css(noteSansSm)}>
+						データと保持期間 / <span lang="en">Data and retention</span>
+					</span>
+					<h2
+						id="privacy-registry-title"
+						className={css({
+							margin: '0',
+							fontFamily: 'heading',
+							fontWeight: '700',
+							fontSize: { base: 'lg', md: 'xl' },
+							lineHeight: '1.4',
+							color: 'text.default',
+						})}
+					>
+						保存しているデータとその扱い
+					</h2>
+					<span
+						data-summary-marker=""
+						aria-hidden="true"
+						className={css({
+							display: 'inline-flex',
+							marginInlineStart: 'auto',
+							color: 'text.muted',
+						})}
+					>
+						<MaterialSymbol d={ARROW_FORWARD_PATH} size={20} />
 					</span>
 				</Container>
-				</summary>
 				<PageSection labelledBy="privacy-registry-title" rhythm="body" containerVariant="default">
 					<GroupSection entries={local} title="このサイトの中で完結するもの" />
 					<Divider decorative className={css({ marginBlock: '8' })} />
@@ -478,19 +478,21 @@ const disclosureClass = css({
 	'&[open] [data-summary-marker]': { transform: 'rotate(90deg)' },
 });
 
-const summaryClass = css({
-	display: 'block',
-	cursor: 'pointer',
-	listStyle: 'none',
-	_focusVisible: focusRing,
-	'&::-webkit-details-marker': { display: 'none' },
-});
-
+/**
+ * The face of the `<summary>` that fronts the registry. It rides on the
+ * Container that IS the summary, so it carries the disclosure interaction
+ * (cursor / marker removal / focus ring) as well as the surface panel the
+ * reader sees — one element, one face.
+ */
 const summaryFaceClass = css({
 	display: 'flex',
 	alignItems: 'center',
 	gap: '4',
+	cursor: 'pointer',
+	listStyle: 'none',
+	_focusVisible: focusRing,
+	'&::-webkit-details-marker': { display: 'none' },
 	backgroundColor: 'bg.surface',
 	borderRadius: 'md',
-	padding: { base: '4', md: '6' },
+	padding: spaceRamp4to6,
 });

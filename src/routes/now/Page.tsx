@@ -1,11 +1,18 @@
-import { css, cx } from '../../../styled-system/css';
+import { css } from '../../../styled-system/css';
 import { PetCompanion, petSafeAreaStyle } from '../../editorial/mascot';
 import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
 import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
 import { Button } from '../../editorial/primitives/controls/Button.tsx';
 import { Panel } from '../../editorial/primitives/feedback/Panel.tsx';
 import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
-import { listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
+import {
+	cols1to3,
+	listResetClassName,
+	rowWrapBaselineGap3,
+	rowWrapGap2,
+} from '../../editorial/primitives/layout/Flow.tsx';
+import { PAGE_MEASURE_GRID_ROOMY } from '../../editorial/primitives/layout/Flow.tsx';
+import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
 import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/media/materialSymbolPaths.ts';
 import {
@@ -82,18 +89,7 @@ import type { CurrentProjectRecord } from '../../home/now/data/types.ts';
  */
 
 /** The page reads on the home route's exact column (AboutPage recipe). */
-const pageGrid = css({
-	display: 'grid',
-	gridTemplateColumns: '1fr minmax(0, min({sizes.measure}, 100% - var(--gutter) * 2)) 1fr',
-	'--gutter': { base: '{spacing.4}', md: '{spacing.6}', lg: '{spacing.8}' },
-	'& > *': { gridColumn: '2', minWidth: '0' },
-	// The chapter gap: one step per section boundary. In-group
-	// proximity is each section's own row rhythm (see the row/metric
-	// styles below), so the three spacing levels stay distinct.
-	rowGap: { base: '10', md: '12' },
-	paddingBlockEnd: { base: '6', md: '10' },
-	color: 'text.default',
-});
+const pageGrid = css(PAGE_MEASURE_GRID_ROOMY);
 
 /** Section heading — full width, the home title voice, with its count. */
 const sectionHeading = css({
@@ -120,18 +116,20 @@ const summaryClassName = css({
 });
 
 /**
- * The page map — the entry band's summary strip. PC and up: three
- * equal columns (the same 3-cell rhythm the 主軸 card's fact strip
- * uses below, so the page previews its own figure language). On SP
- * the same three cells transpose into one bundled row-table — label
- * left, value right-aligned in the mono voice, the footnote under
- * it — so a date never breaks mid-digit inside a ~110px cell and
- * the band stays one compact, comparable table instead of stacked
- * wrapped fragments. On the bare ground: it is a summary, not a card.
+ * The comparative strip — ONE recipe for both strips on this page: the
+ * entry band's ページマップ and the 主軸 card's fact strip below it.
+ * They carry the same figure language (three equal cells on PC and up,
+ * one bundled row-table on SP), so they are the same composition and
+ * must not drift apart.
+ *
+ * PC and up: three equal columns. On SP the same three cells transpose into one bundled row-table — label
+ * left, value right-aligned in the mono voice, the footnote under it — so
+ * a date never breaks mid-digit inside a ~110px cell and the band stays
+ * one compact, comparable table instead of stacked wrapped fragments. On the bare ground: it is a summary, not a card.
  */
-const summaryBand = css({
+const comparisonStrip = css({
 	display: 'grid',
-	gridTemplateColumns: { base: '1fr', md: 'repeat(3, minmax(0, 1fr))' },
+	gridTemplateColumns: cols1to3,
 	gap: { base: '0', md: '3' },
 	margin: '0',
 	paddingBlockStart: '3',
@@ -206,14 +204,6 @@ const headingCount = css({
 	whiteSpace: 'nowrap',
 });
 
-/** The compact named rows below the 主軸 card — divider rows on the ground. */
-const rowList = css({
-	listStyle: 'none',
-	margin: '0',
-	padding: '0',
-	display: 'grid',
-});
-
 const rowItem = css({
 	display: 'flex',
 	flexWrap: 'wrap',
@@ -264,15 +254,6 @@ const observedMeta = css({
 	fontVariantNumeric: 'tabular-nums',
 	color: 'text.muted',
 	lineHeight: '1.7',
-});
-
-/** The full ranked rows (substantial contribution share). */
-const rankList = css({
-	listStyle: 'none',
-	margin: '0',
-	padding: '0',
-	display: 'grid',
-	gap: '4',
 });
 
 const rankItem = css({
@@ -358,14 +339,6 @@ const rankValue = css({
  * content needs. The rank numbers continue the ranked sequence, so
  * the order survives the density change.
  */
-const compactList = css({
-	listStyle: 'none',
-	margin: '0',
-	padding: '0',
-	display: 'grid',
-	gap: '2',
-});
-
 const compactItem = css({
 	display: 'flex',
 	flexWrap: 'wrap',
@@ -525,7 +498,7 @@ function PrimaryCard({ record, today }: { record: CurrentProjectRecord; today: s
 						<MaterialSymbol d={ARROW_FORWARD_PATH} size={16} />
 					</TextLink>
 				) : null}
-				<dl className={statStrip}>
+				<dl className={comparisonStrip}>
 					{record.startedOn ? (
 						<SummaryCell
 							label="開始"
@@ -556,19 +529,6 @@ function PrimaryCard({ record, today }: { record: CurrentProjectRecord; today: s
 }
 
 /**
- * The 主軸 card's comparative fact strip — the shared bundled
- * row-table on SP, three equal columns on PC and up.
- */
-const statStrip = css({
-	display: 'grid',
-	gridTemplateColumns: { base: '1fr', md: 'repeat(3, minmax(0, 1fr))' },
-	gap: { base: '0', md: '3' },
-	margin: '0',
-	paddingBlockStart: '3',
-	borderBlockStart: '1px solid {colors.border.subtle}',
-});
-
-/**
  * The compact rows for the records that are NOT the figure-head —
  * divider rows on the bare ground (the enumeration needs no plane of
  * its own; the 主役 card above is the plane). Name + level on the
@@ -580,14 +540,14 @@ function NamedRows({
 	today,
 }: { records: readonly CurrentProjectRecord[]; today: string }) {
 	return (
-		<ul data-testid="now-named-rows" className={cx(rowList, listResetClassName)}>
+		<Grid as="ul" data-testid="now-named-rows" columns={1} gap="0" className={listResetClassName}>
 			{records.map((record) => {
 				const level = record.weight?.level?.value;
 				const relative = record.updatedOn ? formatRelativeDay(record.updatedOn.value, today) : null;
 				return (
 					<li key={record.id} data-project-id={record.id} className={rowItem}>
 						<div className={css({ display: 'grid', gap: '1', minWidth: '0' })}>
-							<div className={css({ display: 'flex', flexWrap: 'wrap', gap: '2' })}>
+							<div className={css(rowWrapGap2)}>
 								<h3 className={rowName}>{record.name}</h3>
 								{level ? <Badge>{WEIGHT_LEVEL_LABELS[level]}</Badge> : null}
 							</div>
@@ -604,7 +564,7 @@ function NamedRows({
 					</li>
 				);
 			})}
-		</ul>
+		</Grid>
 	);
 }
 
@@ -731,14 +691,26 @@ function ObservedFigure({
 					{`・${observationGapNote(observedDay, today)}`}
 				</p>
 				{fullRows.length > 0 ? (
-					<ol data-testid="now-observed-rows" className={cx(rankList, listResetClassName)}>
+					<Grid
+						as="ol"
+						data-testid="now-observed-rows"
+						columns={1}
+						gap="4"
+						className={listResetClassName}
+					>
 						{fullRows.map((record, index) => renderRow(record, index))}
-					</ol>
+					</Grid>
 				) : null}
 				{compactRows.length > 0 ? (
-					<ol data-testid="now-observed-compact" className={cx(compactList, listResetClassName)}>
+					<Grid
+						as="ol"
+						data-testid="now-observed-compact"
+						columns={1}
+						gap="2"
+						className={listResetClassName}
+					>
 						{compactRows.map((record, index) => renderCompact(record, fullRows.length + index))}
-					</ol>
+					</Grid>
 				) : null}
 			</div>
 		</Panel>
@@ -779,9 +751,7 @@ export function NowPage({
 				{/* Entry band: the page's h1 + the scale sentence + the page map. */}
 				<header className={css({ display: 'grid', gap: '2', minWidth: '0' })}>
 					<p className={css(eyebrowMonoXs, { margin: '0' })}>/now</p>
-					<div
-						className={css({ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '3' })}
-					>
+					<div className={css(rowWrapBaselineGap3)}>
 						<h1 className={css(sizeTitle, { margin: '0', fontWeight: '700', lineHeight: '1.3' })}>
 							現在地
 						</h1>
@@ -796,7 +766,7 @@ export function NowPage({
 					{/* The page map: the two figures below, and the observation
 					    day every measured value was taken on. The 観測 cell
 					    prints the missing-data state instead of a stale claim. */}
-					<div data-testid="now-summary-band" className={summaryBand}>
+					<div data-testid="now-summary-band" className={comparisonStrip}>
 						<SummaryCell
 							label="公開中"
 							value={`${published.length} 件`}

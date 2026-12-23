@@ -2,7 +2,11 @@ import { css } from '../../../styled-system/css';
 import { PageSection } from '../../editorial/primitives/blocks/scaffold/PageSection.tsx';
 import { SectionHeading } from '../../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
 import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
-import { Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
+import {
+	Stack,
+	listResetClassName,
+	rowWrapBaselineGap3,
+} from '../../editorial/primitives/layout/Flow.tsx';
 import { Grid, GridItem } from '../../editorial/primitives/layout/Grid.tsx';
 import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/media/materialSymbolPaths.ts';
@@ -206,12 +210,7 @@ const factsColumnClassName = /* @__PURE__ */ css({
 	paddingInlineStart: { base: '0', md: '6' },
 });
 
-const rowHeaderClassName = /* @__PURE__ */ css({
-	display: 'flex',
-	flexWrap: 'wrap',
-	alignItems: 'baseline',
-	gap: '3',
-});
+const rowHeaderClassName = /* @__PURE__ */ css(rowWrapBaselineGap3);
 
 const nameClassName = /* @__PURE__ */ css({
 	margin: '0',

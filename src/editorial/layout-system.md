@@ -26,8 +26,7 @@ L1 layout        PageSection / Container / Grid / Stack / Cluster / Split
                  (src/editorial/primitives/). Owns section rhythm,
                  surface tone, page grid, flow gaps.
 L2 components    Button / TextLink / Panel / Badge / StateMark /
-                 RecordList / Disclosure / MediaFrame / SectionHeading /
-                 ToggleChip.
+                 RecordList / Disclosure / MediaFrame / SectionHeading.
                  Owns the look of one interactive or display element
                  through variant × size props.
 L3 pages         obligation dirs (src/home/**, src/portfolio/**, …) and
@@ -52,6 +51,17 @@ background, section separator (`borderTop`) — belong to `PageSection`
 alone. Feature code must not set block-direction padding on a section or
 page-level container, and must not paint a section background or draw a
 section-separating rule by hand.
+
+What the gate measures is the **surface decision**, not the element. A
+raw `<section>` is a violation when its own CSS sets block rhythm
+(`paddingBlock*`, `marginBlock*`), paints a page background
+(`background`, `backgroundColor`, `backgroundImage`) or draws a section
+separator (`borderTop`, `borderBottom`). A `<section>` that carries
+layout only (`display`, `gap`, `minWidth`, tracks) is the approved page
+composition — the reference Home (`src/routes/index.tsx`) is a page
+grid whose children are plain `<section>` elements and it composes no
+`PageSection` at all, so forcing that primitive on other pages would be
+forcing an abstraction the approved design does not use (Issue #1632).
 
 Allowed exceptions, all inside L2 primitives or the primitives'
 allowlist: inline cluster padding inside a control (`Button`, `Panel`,

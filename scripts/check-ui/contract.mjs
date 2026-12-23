@@ -136,6 +136,10 @@ const C1 = contract.clauses['C-1'];
 const C1_BLOCK_PAD = new Set(C1.detection.styleProperties);
 const C1_SURFACE = new Set(['backgroundColor', 'background', 'backgroundImage']);
 const C1_RULES = C1.detection.valueRules;
+/** Separator properties C-1 owns on a <section> (see the valueRules). */
+const C1_SEPARATOR = new Set(
+	C1_RULES.map((rule) => rule.property).filter((name) => name.startsWith('border')),
+);
 
 const C3_PROPS = new Set(contract.clauses['C-3'].detection.styleProperties);
 const C3_PAD =
@@ -300,9 +304,27 @@ function checkJsx(node, file, sf, constCss) {
 	const tag = jsxTagName(node);
 	if (!tag) return;
 
-	// raw <section> outside editorial
+	// C-1: a <section> is a violation when it makes a SECTION-LEVEL
+	// SURFACE decision of its own — block rhythm, a page-background
+	// paint, or a section separator (layout-system.md §C-1). The element
+	// itself is not the defect: the approved Home composition
+	// (src/routes/index.tsx) is a page grid whose children are plain
+	// <section> elements, and Issue #1632 forbids forcing an abstraction
+	// (PageSection) that the approved reference does not use.
 	if (tag === 'section') {
-		add('C-1', file, sf, node, 'raw <section> element');
+		for (const attr of node.attributes?.properties ?? []) {
+			if (!ts.isJsxAttribute(attr) || propName(attr.name) !== 'className') continue;
+			for (const obj of jsxClassNameObjects(attr, constCss)) {
+				for (const prop of obj.properties) {
+					if (!ts.isPropertyAssignment(prop)) continue;
+					const name = propName(prop.name);
+					if (!name) continue;
+					if (C1_BLOCK_PAD.has(name) || C1_SURFACE.has(name) || C1_SEPARATOR.has(name)) {
+						add('C-1', file, sf, prop, `<section> ${name}`);
+					}
+				}
+			}
+		}
 	}
 
 	// C-5: boxed <li> / styled lists

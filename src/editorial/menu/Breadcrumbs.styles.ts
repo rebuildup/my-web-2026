@@ -28,9 +28,8 @@ import { cva } from '../../../styled-system/css';
  * resolve from the same `sizes.*` tokens `Container` reads:
  *
  *   - `breadcrumbsChrome` — the `default` (measure) coordinates.
- *     Matches every page whose body sits on the reading measure.
- *   - `breadcrumbsChromeWide` — the `wide` (page canvas) coordinates.
- *     For index surfaces whose body is `<Container variant="wide">`.
+ *     Matches every page whose body sits on the reading measure; since
+ *     Issue #1616 settled the axis, no page draws the `wide` preset.
  *
  * A `cva` recipe, not a runtime factory: Panda resolves recipe
  * variants statically, while a function-of-a-parameter indirection
@@ -175,15 +174,3 @@ const breadcrumbsRecipe = cva({
  * contract (Issue #1616).
  */
 export const breadcrumbsChrome = breadcrumbsRecipe();
-
-/**
- * Breadcrumb chrome on the WIDE (`Container variant="wide"`) coordinates —
- * the 1024px page canvas with the same gutter ramp. For a page whose
- * BODY composes on `<Container variant="wide">` (a page that only wraps
- * a stray block in a wide `Container` keeps the default preset — the
- * chain follows the body's key line, not one widget's). No current
- * breadcrumb page sits on the wide canvas; the preset exists so the
- * coordinate system mirrors `Container`'s variants instead of forcing
- * one width on every page (Issue #1616).
- */
-export const breadcrumbsChromeWide = breadcrumbsRecipe({ variant: 'wide' });

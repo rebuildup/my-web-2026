@@ -34,6 +34,7 @@ import {
 import {
 	gridMin,
 	linkAccent,
+	mutedGlyph,
 	noteSansMdPlain,
 } from '../editorial/primitives/type/shared-styles.ts';
 import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
@@ -576,10 +577,7 @@ const titleRow = css({
 	minWidth: '0',
 });
 
-const toolIcon = css({
-	flexShrink: '0',
-	color: 'text.muted',
-});
+const toolIcon = css(mutedGlyph);
 
 const toolTitle = css({
 	fontFamily: 'heading',

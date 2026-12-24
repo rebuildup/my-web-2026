@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import test from 'node:test';
 
-const COUNTS = 'test/fixtures/miro-source-counts-small.json';
+const COUNTS = 'scripts/validate/miro/counts-small.json';
 
 const run = (fixture, extra = []) => {
 	try {
@@ -17,44 +17,44 @@ const run = (fixture, extra = []) => {
 };
 
 test('valid export passes schema, references and completeness floors', () => {
-	const out = run('test/fixtures/miro-board-valid.json');
+	const out = run('scripts/validate/miro/valid.json');
 	assert.match(out, /OK — 2 items \(2 stickies\), 1 connectors, 1 frames/);
 	assert.match(out, /floors/);
 });
 
 test('unresolved connector endpoint fails', () => {
-	const out = run('test/fixtures/miro-board-bad-connector.json');
+	const out = run('scripts/validate/miro/bad-connector.json');
 	assert.equal(out.code, 1);
 	assert.match(out.out, /unresolved/);
 });
 
 test('self-consistent but truncated export fails the source-counts floor', () => {
-	const out = run('test/fixtures/miro-board-truncated.json');
+	const out = run('scripts/validate/miro/truncated.json');
 	assert.equal(out.code, 1);
 	assert.match(out.out, /below the source-observed minimum/);
 });
 
 test('duplicate connector id fails', () => {
-	const out = run('test/fixtures/miro-board-dup-ids.json');
+	const out = run('scripts/validate/miro/dup-ids.json');
 	assert.equal(out.code, 1);
 	assert.match(out.out, /duplicate connector id/);
 });
 
 test('unknown parentFrameId fails while a frame endpoint resolves', () => {
-	const out = run('test/fixtures/miro-board-bad-frame.json');
+	const out = run('scripts/validate/miro/bad-frame.json');
 	assert.equal(out.code, 1);
 	assert.match(out.out, /references unknown frame/);
 	assert.doesNotMatch(out.out, /unresolved/);
 });
 
 test('wrong board id fails the identity check', () => {
-	const out = run('test/fixtures/miro-board-wrong-board.json');
+	const out = run('scripts/validate/miro/wrong-board.json');
 	assert.equal(out.code, 1);
 	assert.match(out.out, /does not match source-counts boardId/);
 });
 
 test('schema violation (additional property) fails', () => {
-	const out = run('test/fixtures/miro-board-schema-violation.json');
+	const out = run('scripts/validate/miro/schema-violation.json');
 	assert.equal(out.code, 1);
 	assert.match(out.out, /schema \/items\/0/);
 });

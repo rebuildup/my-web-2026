@@ -97,7 +97,7 @@ export interface CorsRoute {
 }
 
 /**
- * The classified inventory. `test/contract/edge/cors.test.ts` asserts
+ * The classified inventory. `tests/contract/edge/cors.test.ts` asserts
  * every route registered on `externalBoundary` appears here, so a new
  * endpoint cannot ship without a CORS decision.
  */
@@ -402,7 +402,7 @@ export function decideCors(input: CorsDecisionInput): CorsDecision {
 	// immutable reaction-image payload across shared caches for no
 	// reason. Issue #460's cache-isolation contract requires that
 	// payload to stay free of a `Vary` dimension
-	// (`test/contract/cache/isolation.test.ts`).
+	// (`tests/contract/cache/isolation.test.ts`).
 	const base: Record<string, string> = route.klass === 'credentialed' ? { Vary: 'Origin' } : {};
 
 	if (input.origin === null) {

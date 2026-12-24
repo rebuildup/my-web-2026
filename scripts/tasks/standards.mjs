@@ -21,7 +21,7 @@
  *
  * One engine, three front-ends
  * ---------------------------
- *   - `test/contract/edge/html-standards.test.ts` drives the REAL Worker
+ *   - `tests/contract/edge/html-standards.test.ts` drives the REAL Worker
  *     through `SELF.fetch` and feeds the SSR documents here. That is
  *     the CI gate, and it runs inside `pnpm run test`.
  *   - `scripts/check-html/standards.mjs` is the offline front-end: it

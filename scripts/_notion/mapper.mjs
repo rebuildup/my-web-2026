@@ -81,7 +81,7 @@ export const PORTFOLIO_LINK_KINDS = [
 /**
  * Mirrors `SLUG_REGEX` in `src/portfolio/data/schema.ts`.
  *
- * Exported so `test/contract/content/mapper-parity.test.ts` can pin
+ * Exported so `tests/contract/content/mapper-parity.test.ts` can pin
  * the mirror against the owner grammar — an unexported copy could
  * drift silently (Issue #998 suspicion item).
  */

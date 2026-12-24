@@ -176,7 +176,7 @@ no IP at all for multi-hop callers. The audit, the response contract, and
 the memory-backed counter's limits are in
 [`docs/security/login-enumeration-rate-limit.md`](../security/login-enumeration-rate-limit.md);
 the runtime assertions live in
-`test/contract/auth/login-hardening.test.ts`.
+`tests/contract/auth/login-hardening.test.ts`.
 
 ### 7. Bootstrap
 

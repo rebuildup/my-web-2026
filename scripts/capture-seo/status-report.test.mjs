@@ -50,7 +50,7 @@ function render(overrides = {}) {
 		captures: CAPTURES,
 		expectations: HTTP_STATUS_EXPECTATIONS,
 		assertions: ASSERTIONS,
-		suitePath: 'test/contract/seo/status-contract.test.ts',
+		suitePath: 'tests/contract/seo/status-contract.test.ts',
 		origin: 'http://127.0.0.1:3100',
 		...overrides,
 	});

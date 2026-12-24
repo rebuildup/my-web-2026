@@ -329,7 +329,7 @@ export const ERROR_STATE_WITHHELD_INFO: readonly string[] = [
  * lever is a custom `startInstance`, which AGENTS.md §2 forbids without an
  * ADR).
  *
- * `test/contract/errors/states.test.ts` pins both halves of this: the
+ * `tests/contract/errors/states.test.ts` pins both halves of this: the
  * rendered document publishes none of it, and the payload still carries the
  * message. The rendering half is what this Issue owns; the payload half is
  * recorded in `docs/verification/ops/error-state-gallery.md` as a follow-up.

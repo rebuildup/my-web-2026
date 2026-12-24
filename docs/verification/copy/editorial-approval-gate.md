@@ -33,7 +33,7 @@ exit code が 0 であること。
 
 | 受け入れ条件 | 実装 | どこで確かめるか |
 | --- | --- | --- |
-| 日本語変更時に review 未確認を FAIL / NEEDS REVIEW として扱い、確認した場合だけ通る | 3 つの review dimension（`proposal` / `semantic` / `approval`）のいずれも未達なら verdict は `not run`、CI は exit 1 | `test/fixtures/copy/editorial-approval/needs-review.json`（`not run`）、`approved.json`（`pass`） |
+| 日本語変更時に review 未確認を FAIL / NEEDS REVIEW として扱い、確認した場合だけ通る | 3 つの review dimension（`proposal` / `semantic` / `approval`）のいずれも未達なら verdict は `not run`、CI は exit 1 | `scripts/check-text/fixtures/editorial-approval/needs-review.json`（`not run`）、`approved.json`（`pass`） |
 | pass / fail / not run / not applicable を区別する | 4 つの verdict は gate の戻り値とレポートの section が別々に表現する | fixture 5 件が 4 状態すべてに解決することを `scripts/check-text/editorial-approval.test.mjs` が assert する |
 | 現行の obligation-oriented 依存方向を守り、ページ統合 / 他言語全完成を前提にしない | gate は `src/**` を **import しない**。差分と 2 つの JSON 宣言だけを読む。locale の opt-in は `copy/resources.json` のまま触らない | `pnpm run architecture:check`、`quality/profile.yaml#copy_editorial_approval` の `out_of_scope` |
 | 正常 / 不正常 fixture で検証し、対象外と将来の手作業を明記する | fixture 5 件（approved / needs-review / rejected / stale-approval / not-applicable）と、本 document §「対象外」 | `node --test scripts/check-text/editorial-approval.test.mjs` |

@@ -81,7 +81,7 @@ describe('scripts/cors/preflight-report.mjs measurement parsing (Issue #455)', (
 			() =>
 				extractMeasurement({
 					status: 1,
-					stdout: `${measurementLine([ROW])}\nFAIL test/contract/edge/cors.test.ts\n`,
+					stdout: `${measurementLine([ROW])}\nFAIL tests/contract/edge/cors.test.ts\n`,
 					stderr: 'AssertionError: inventory gate',
 				}),
 			/exited with status 1/,

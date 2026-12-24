@@ -73,7 +73,7 @@ const HTML_REPORT = join(TMP, 'seo-status-report.html');
 const WEBP_TARGET = join(REPO_ROOT, 'docs/verification/seo/404-and-500-state.webp');
 const WEBP_WIDTH = 1600;
 const WEBP_QUALITY = 80;
-const SUITE = 'test/contract/seo/status-contract.test.ts';
+const SUITE = 'tests/contract/seo/status-contract.test.ts';
 
 /** The two responses the Issue asks to be photographed. */
 const CAPTURE_TARGETS = [

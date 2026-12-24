@@ -73,7 +73,7 @@ const SURFACES = [
 			'canary `Authorization: Bearer …`, `cookie:` header, `?token=` query, upstream 502 body that echoes the request',
 		asserted:
 			'no canary in the HTTP response body or the console stream; loader still returns its degraded result',
-		proves: 'test/contract/errors/log-redaction.test.ts, src/logging/redact.test.ts',
+		proves: 'tests/contract/errors/log-redaction.test.ts, src/logging/redact.test.ts',
 	},
 	{
 		surface: 'Auth',

@@ -75,7 +75,7 @@
  * have to recognise it (the HTTP boundary's Admin classifiers and the
  * analytics mount gate) and neither may import the other.
  *
- * `test/contract/analytics/admin-path.test.ts` pins it
+ * `tests/contract/analytics/admin-path.test.ts` pins it
  * against the router's own route tree, so a renamed or moved Admin
  * surface fails a test instead of silently changing what the cache
  * policy, the anomaly monitor and the analytics gate exclude.

@@ -12,7 +12,7 @@ import {
 /**
  * Security header policy unit contract (Issue #449).
  *
- * The integration suite in `test/contract/edge/security-headers.test.ts`
+ * The integration suite in `tests/contract/edge/security-headers.test.ts`
  * proves the headers actually reach real responses through workerd.
  * These tests pin the decision logic itself, because that logic is
  * where a "blanket deny that breaks the Tools" regression would hide:

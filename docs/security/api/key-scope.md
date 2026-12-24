@@ -98,7 +98,7 @@ fixture は local workerd の Miniflare D1 に作られる。**本番には一�
 
 ```bash
 # 実測（workerd pool。Key を実際に発行して実 HTTP を通す）
-pnpm exec vitest run test/contract/auth/key-scope.test.ts
+pnpm exec vitest run tests/contract/auth/key-scope.test.ts
 
 # 上記を実行してスクリーンショットを再生成（Playwright + sharp）
 pnpm run verification:api-key-scope

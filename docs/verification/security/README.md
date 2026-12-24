@@ -11,13 +11,13 @@ of trusting the image.
 
 | Artefact | Issue | Regenerate |
 | --- | --- | --- |
-| `frame-ancestors-test.webp` | #448 | 画像は撤去。判定は `pnpm run security:embed:check` と `test/contract/edge/frame-ancestors.test.ts` |
-| `csp-report.webp` | #447 | 画像は撤去。判定は `src/http/policy/contentSecurity.test.ts` と `test/contract/edge/csp-report.test.ts` |
+| `frame-ancestors-test.webp` | #448 | 画像は撤去。判定は `pnpm run security:embed:check` と `tests/contract/edge/frame-ancestors.test.ts` |
+| `csp-report.webp` | #447 | 画像は撤去。判定は `src/http/policy/contentSecurity.test.ts` と `tests/contract/edge/csp-report.test.ts` |
 | `ssrf-url-adapter.webp` | #453 | `pnpm run security:ssrf:report` |
 | `hsts-response.webp` | #446 | 画像は撤去。判定は `pnpm run security:headers:check` と `src/http/policy/hsts.test.ts` |
-| `redirect-validation.webp` | #454 | 画像は撤去。判定は `pnpm run security:headers:check` と `test/contract/edge/transport-security.test.ts` |
-| `headers-browser.webp` | #449 | 画像は撤去。判定は `pnpm run security:headers:check`（`test/contract/edge/security-headers.test.ts`） |
-| `markdown-xss-fixture.webp` | #451 | capture generator is **not** in the repository — see [`## markdown-xss-fixture.webp`](#markdown-xss-fixturewebp); the same properties are asserted on every push by `pnpm exec vitest run test/contract/media/markdown-xss.test.ts` and by `pnpm run e2e` |
+| `redirect-validation.webp` | #454 | 画像は撤去。判定は `pnpm run security:headers:check` と `tests/contract/edge/transport-security.test.ts` |
+| `headers-browser.webp` | #449 | 画像は撤去。判定は `pnpm run security:headers:check`（`tests/contract/edge/security-headers.test.ts`） |
+| `markdown-xss-fixture.webp` | #451 | capture generator is **not** in the repository — see [`## markdown-xss-fixture.webp`](#markdown-xss-fixturewebp); the same properties are asserted on every push by `pnpm exec vitest run tests/contract/media/markdown-xss.test.ts` and by `pnpm run e2e` |
 | `webhook-signature-fixture.webp` | #463 | `pnpm run webhook:fixture:report` |
 | `integration-scope-review.webp` | #464 | `pnpm run verify:integrations-scope-screenshot` |
 | `error-redaction-page.webp` | #457 | `pnpm run capture:error-redaction-report` |
@@ -94,7 +94,7 @@ source path・credential を写していない（生成側が実行前に同じ 
 1 件でも検出すると非ゼロ終了する）。手順と失敗時挙動は
 [`docs/runbook/data/r2-media-restore.md`](../../runbook/data/r2-media-restore.md)、
 実 R2 binding での検証は
-`pnpm exec vitest run test/contract/r2/restore.test.ts`。
+`pnpm exec vitest run tests/contract/r2/restore.test.ts`。
 Regenerate:
 ```bash
 pnpm run r2:restore:proof          # fixture proof（status-only）
@@ -294,7 +294,7 @@ pnpm run capture:error-redaction-report
 # or: node scripts/capture-error/redaction-report.mjs
 ```
 
-The command runs `test/contract/errors/redaction.test.ts` in the
+The command runs `tests/contract/errors/redaction.test.ts` in the
 local workerd pool, reads the responses that suite captured, renders
 them as a static report in `.tmp/`, and screenshots it with the
 Playwright chromium already installed for the E2E suite.
@@ -523,7 +523,7 @@ unchanged.
 ### What is in the image
 
 1. **Worker responses** — measured by
-   `test/contract/edge/security-headers.test.ts` running the real Worker in
+   `tests/contract/edge/security-headers.test.ts` running the real Worker in
    the local workerd pool (`SELF.fetch`), over the host page, a 404, the
    external boundary (success + `notFound`), the admin redirect, the admin
    login, and the three Tool shell routes.
@@ -568,7 +568,7 @@ in the picture.
 - **Issue:** #451 (Markdown / Notion-derived HTML XSS boundary).
 - **What it shows:** the article route (`GET /portfolio/<slug>`)
   rendering a `portfolio_project` row whose `motivation_md` is the
-  shared attack corpus from `test/fixtures/markdown-xss-fixtures.ts`.
+  shared attack corpus from `tests/fixtures/markdown/xss.ts`.
 - **How to read it:**
   - Rows labelled *(accepted / text | markdown-link)* are normal
     article copy: bold, italic, an internal link and an external link.
@@ -599,7 +599,7 @@ artefact cannot be regenerated from the tree alone. To rebuild it:
 
 1. Seed the local D1 with the fixture row from the shared corpus:
    `markdownXssFixtureRowValues()` in
-   `test/fixtures/markdown-xss-fixtures.ts` (write it into the local
+   `tests/fixtures/markdown/xss.ts` (write it into the local
    `.tmp/d1state` binding with `scripts/d1/driver.mjs`; never into a remote
    binding).
 2. Start the local Worker (`pnpm run dev`, or `pnpm preview` after
@@ -612,7 +612,7 @@ artefact cannot be regenerated from the tree alone. To rebuild it:
    `docs/verification/security/markdown-xss-fixture.webp`.
 
 The automated equivalent of steps 1–3 runs on every push and does not
-need the generator: `test/contract/media/markdown-xss.test.ts`
+need the generator: `tests/contract/media/markdown-xss.test.ts`
 asserts the same properties over the served `<article>` region through
 `SELF.fetch`, and `browser/portfolio/markdown-xss.spec.ts` (part of
 `pnpm run e2e`) asserts them in a real browser.
@@ -744,7 +744,7 @@ directory it is committed as WebP (Playwright writes the capture to memory and
 
 ```bash
 pnpm exec vitest run src/http/media/router.test.ts
-pnpm exec vitest run test/contract/media/delivery.test.ts
+pnpm exec vitest run tests/contract/media/delivery.test.ts
 pnpm run r2:public-delivery:report   # -> docs/verification/security/r2-public-delivery-gate.webp
 ```
 

@@ -454,7 +454,7 @@ node scripts/check-text/editorial-approval.mjs --base=release-0-7-0 \
 node --test scripts/check-text/editorial-approval.test.mjs
 ```
 
-fixture は `test/fixtures/copy/editorial-approval/` に 7 件ある。
+fixture は `scripts/check-text/fixtures/editorial-approval/` に 7 件ある。
 
 | fixture | verdict | 何を証明するか |
 | --- | --- | --- |
@@ -463,7 +463,7 @@ fixture は `test/fixtures/copy/editorial-approval/` に 7 件ある。
 | `agent-recorded.json` | `not run` | agent が書いた記録（`ownerConfirmation: "unconfirmed"`）は owner 承認にならない (Issue #720) |
 | `pending.json` | `not run` | owner がまだ決めていない記録（`decision: "pending"`, `reviewer: null`）は承認にならない (Issue #754) |
 | `rejected.json` | `fail` | owner が拒否した変更集合 |
-| `stale-approval.json` | `fail` | 別の文面への承認は流用できない |
+| `stale.json` | `fail` | 別の文面への承認は流用できない |
 | `not-applicable.json` | `not applicable` | 公開日本語が変わらない PR はレビュー不要 |
 
 検証記録は

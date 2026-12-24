@@ -324,7 +324,7 @@ GitHub は匿名クライアントに対して private repository を 404 で返
 
 CI では、同じ検査が **更新後の snapshot に対して** additionally
 実行される（`pnpm run keyboard:check` と `pnpm exec vitest run src/keyboard
-test/contract/content/keyboard-page.test.ts`）。つまり、公開されるバイト列は
+tests/contract/content/keyboard-page.test.ts`）。つまり、公開されるバイト列は
 ページ自身のテストを通ってから PR になる。
 
 ## 11. スクリプトがしないこと

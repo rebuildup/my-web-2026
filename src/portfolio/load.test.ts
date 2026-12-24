@@ -4,7 +4,7 @@ import {
 	applyPortfolioSchema,
 	clearPortfolioTables,
 	seedPortfolioRow,
-} from '../../test/contract/fixtures/portfolio-d1.ts';
+} from '../../tests/contract/fixtures/portfolio-d1.ts';
 import type { PortfolioListPage, PortfolioProject } from './data/schema.ts';
 import { encodeCursor } from './data/schema.ts';
 import { PORTFOLIO_SEED } from './data/seed.ts';

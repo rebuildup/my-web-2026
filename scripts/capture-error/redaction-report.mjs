@@ -6,7 +6,7 @@
  *
  * What it does, in order:
  *
- *   1. Runs `test/contract/errors/redaction.test.ts` in the local
+ *   1. Runs `tests/contract/errors/redaction.test.ts` in the local
  *      workerd pool. That suite drives the REAL external boundary —
  *      real request-id middleware, real auth middleware, real rate
  *      limit binding, real D1 — and asserts the redaction contract
@@ -60,7 +60,7 @@ import sharp from 'sharp';
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../../');
 
-const TEST_FILE = 'test/contract/errors/redaction.test.ts';
+const TEST_FILE = 'tests/contract/errors/redaction.test.ts';
 const CAPTURE_PREFIX = '[capture]';
 const HTML_PATH = resolve(repoRoot, '.tmp/error-redaction-report.html');
 const SCREENSHOT_PATH = resolve(repoRoot, 'docs/verification/security/error-redaction-page.webp');

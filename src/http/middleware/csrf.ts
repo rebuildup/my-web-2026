@@ -47,7 +47,7 @@ import { createMiddleware } from 'hono/factory';
  * ----------------------------------------
  *   - **Safe methods are never checked.** `GET` / `HEAD` / `OPTIONS`
  *     answer no write; the boundary exposes no state-changing GET, and
- *     `test/contract/edge/csrf-contract.test.ts` pins that with a
+ *     `tests/contract/edge/csrf-contract.test.ts` pins that with a
  *     before/after D1 read. A safe method that is rejected would break
  *     legitimate readers, so the guard runs on unsafe methods only.
  *   - **No credential-based exemption.** The boundary's writes are

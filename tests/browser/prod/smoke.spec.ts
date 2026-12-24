@@ -740,7 +740,7 @@ test.describe('production representative routes (Issue #500)', () => {
  *
  * The Worker's HSTS policy (`src/server.ts` → `applyTransportSecurityPolicy`)
  * is proven against the local workerd pool in
- * `test/contract/edge/transport-security.test.ts`; this block observes the
+ * `tests/contract/edge/transport-security.test.ts`; this block observes the
  * real canonical origin, because only the deployed edge can prove that HTTPS
  * is actually reachable for visitors.
  *

@@ -20,7 +20,7 @@
 | 決定者 | 対象 | 値 | 検証 |
 | --- | --- | --- | --- |
 | `public/_headers` | fingerprinted asset | `public, max-age=31556952, immutable` | 読み手のみ（#291 で実測つき） |
-| `src/server.ts` | SSR HTML | `no-cache`、`/admin*` は `no-store` | `test/contract/cache/html-policy.test.ts` |
+| `src/server.ts` | SSR HTML | `no-cache`、`/admin*` は `no-store` | `tests/contract/cache/html-policy.test.ts` |
 | `src/http/reactions/*` | R2 画像 | `public, max-age=31536000, immutable` | fixture 内のみ |
 | （なし） | `/api/v1/*` の JSON | **方針なし** | なし |
 
@@ -48,10 +48,10 @@ error envelope は要求パスを含む。いずれも per-user 応答である�
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `immutable-build-asset` | fingerprinted ビルド資産 | `/assets/<name>-<hash>.js` | `public, max-age=31556952, immutable` | ETag（304） | `Accept-Encoding`（プラットフォーム付与・本リポジトリは宣言していない / §7-2） | Static Assets（`public/_headers`） | `scripts/cache/policy.test.mjs`（値の完全一致） |
 | `mutable-static-asset` | URL が内容より長い静的資産 | `/share/**`, `/favicon.svg` | `public, max-age=0, must-revalidate`（プラットフォーム既定＝`_headers` に書かない） | ETag（304） | `Accept-Encoding`（同上 / §7-2） | Static Assets 既定 | `scripts/cache/policy.test.mjs`（**immutable にしていないことのみ**）／正確な値は `cache:headers:measure` のみ |
-| `reaction-image` | R2 からストリームするリアクション画像 | `/api/v1/reaction-images/:id` | `public, max-age=31536000, immutable` | なし | なし | 外部 boundary の handler | `test/contract/reactions/images.test.ts`（**Worker entry 経由のランタイム実測**）／`test/contract/cache/policy-matrix.test.ts`（表 = ソース定数） |
-| `personal-page` | 個人ページ（リクエストごとに描画） | `/`, `/about`, `/contact`, `/portfolio` | `no-cache`（caller 付きリクエストは `private, no-cache` / #460） | なし | なし（caller 付きは `Cookie, Authorization` / #460） | Worker entry（`src/server.ts`） | `test/contract/cache/policy-matrix.test.ts` |
+| `reaction-image` | R2 からストリームするリアクション画像 | `/api/v1/reaction-images/:id` | `public, max-age=31536000, immutable` | なし | なし | 外部 boundary の handler | `tests/contract/reactions/images.test.ts`（**Worker entry 経由のランタイム実測**）／`tests/contract/cache/policy-matrix.test.ts`（表 = ソース定数） |
+| `personal-page` | 個人ページ（リクエストごとに描画） | `/`, `/about`, `/contact`, `/portfolio` | `no-cache`（caller 付きリクエストは `private, no-cache` / #460） | なし | なし（caller 付きは `Cookie, Authorization` / #460） | Worker entry（`src/server.ts`） | `tests/contract/cache/policy-matrix.test.ts` |
 | `admin-page` | 管理画面（HTML / redirect） | `/admin*` | `no-store` | なし | `Cookie, Authorization`（`no-store` と同じ呼び出しで宣言 / #460） | Worker entry（`src/server.ts`） | 同上 |
-| `api-json` | 外部 API JSON | `/api/v1/health`, `/api/v1/*` | `private, no-store` | なし | `Cookie, Authorization`（boundary isolation middleware が宣言 / #460） | 外部 boundary の isolation（`src/http/middleware/cache-policy.ts`）が `src/server.ts` の既定に上乗せ | `test/contract/cache/policy-matrix.test.ts` / `test/contract/cache/isolation.test.ts` |
+| `api-json` | 外部 API JSON | `/api/v1/health`, `/api/v1/*` | `private, no-store` | なし | `Cookie, Authorization`（boundary isolation middleware が宣言 / #460） | 外部 boundary の isolation（`src/http/middleware/cache-policy.ts`）が `src/server.ts` の既定に上乗せ | `tests/contract/cache/policy-matrix.test.ts` / `tests/contract/cache/isolation.test.ts` |
 
 **この表の対象範囲。** 表は本契約が所有する外部レスポンスクラスだけを列挙する。
 次の 2 系統は**別の契約が決定する**ため意図的に含めていない（表の外にあること自体が「方針なし」を意味しない）:
@@ -98,7 +98,7 @@ probe は資格情報なしで実行されるため `personal-page` は無認証
   再検証のラウンドトリップが発生する（#291 が直した当のもの）。
 
 検査は静的側（`scripts/cache/policy.test.mjs`）と
-Worker 実測側（`test/contract/cache/policy-matrix.test.ts`）の
+Worker 実測側（`tests/contract/cache/policy-matrix.test.ts`）の
 **両方**から同じ不変条件を突く。片側だけの検査では、
 もう片側のコード変更に気づけない。
 
@@ -314,7 +314,7 @@ cache headers matrix
 ### 5.1 測定できなかったもの（隠さない）
 
 - `reaction-image` 行: R2 に実在する画像が無く probe 対象 URL を持たない。
-  ランタイム実測は D1/R2 fixture がある `test/contract/reactions/images.test.ts` で、
+  ランタイム実測は D1/R2 fixture がある `tests/contract/reactions/images.test.ts` で、
   **Worker entry（`SELF.fetch`）経由**で行う。
   ルータを直接呼ぶと `src/server.ts` の `applyExternalCachePolicy` を通らないため、
   「既定が handler の宣言を downgrade しない」ことが検証にならない。

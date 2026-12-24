@@ -41,7 +41,7 @@ resource — it reproduces offline.
 ```bash
 # 1. the runtime evidence (the renderer that drew the image was removed
 #    in Issue #1621)
-pnpm exec vitest run test/contract/content/keyboard-page.test.ts
+pnpm exec vitest run tests/contract/content/keyboard-page.test.ts
 pnpm exec playwright test browser/pages/keyboard.spec.ts
 ```
 
@@ -55,7 +55,7 @@ refuses an artefact over 300 kB.
 Both viewports render the committed snapshot (macOS 12 layers, Windows 3),
 and the document width equals the viewport width at 390 px. The image is
 **supporting evidence**; the authority is the integration test
-(`test/contract/content/keyboard-page.test.ts`) and the Playwright spec
+(`tests/contract/content/keyboard-page.test.ts`) and the Playwright spec
 (`browser/pages/keyboard.spec.ts`), which assert the same facts without a
 screenshot.
 
@@ -119,10 +119,10 @@ index boundary OK: 15 routes (7 indexable), 6 sitemap entries, 0 Disallow rules,
 ### Related runtime evidence (no image needed)
 
 The HTML half of the boundary is asserted against the real Worker in
-`test/contract/edge/index-boundary.test.ts`:
+`tests/contract/edge/index-boundary.test.ts`:
 
 ```bash
-pnpm exec vitest run test/contract/edge/index-boundary.test.ts
+pnpm exec vitest run tests/contract/edge/index-boundary.test.ts
 ```
 
 - `GET /admin/login` (anonymous) renders

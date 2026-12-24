@@ -16,7 +16,7 @@
  *      route from a real server (dev server, `vite preview`, or any
  *      origin the operator already trusts) and evaluate the same
  *      engine over the SSR documents. This is the report surface and
- *      the local reproduction of `test/contract/edge/html-standards.test.ts`,
+ *      the local reproduction of `tests/contract/edge/html-standards.test.ts`,
  *      which is the half that runs in CI against the real Worker.
  *
  * Nothing is uploaded anywhere. The public Nu validator would send every

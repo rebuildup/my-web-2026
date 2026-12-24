@@ -132,9 +132,9 @@
  *   node scripts/check-stale/content-review.mjs --format=html \
  *     --out=.tmp/stale-content-review.html
  *   node scripts/check-stale/content-review.mjs \
- *     --root=test/fixtures/content/stale-review \
- *     --registry=test/fixtures/content/stale-review/registry.json \
- *     --surfaces=test/fixtures/content/stale-review/surfaces.json \
+ *     --root=tests/fixtures/content/stale-review \
+ *     --registry=tests/fixtures/content/stale-review/registry.json \
+ *     --surfaces=tests/fixtures/content/stale-review/surfaces.json \
  *     --today=2026-10-22
  *
  * Options:
@@ -186,7 +186,7 @@ export const REGISTRY_PATH = 'quality/stale-review.json';
 export { SURFACES_PATH };
 
 /** The committed fixtures (the gate's own test corpus). */
-export const FIXTURE_DIR = 'test/fixtures/content/stale-review';
+export const FIXTURE_DIR = 'tests/fixtures/content/stale-review';
 
 /** The four classifications, in report order. */
 export const CLASSIFICATIONS = ['current', 'stale', 'unrecorded', 'not-scanned'];

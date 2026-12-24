@@ -8,7 +8,7 @@ import { PortfolioMediaFigure } from './Media.tsx';
  *
  * `PortfolioMediaFigure` is the only `<img>` renderer outside the
  * home surface, so it carries the second half of the same contract
- * `test/contract/media/lazy.test.ts` proves for `/`:
+ * `tests/contract/media/lazy.test.ts` proves for `/`:
  * every image states its own loading mode instead of relying on the
  * implicit `eager` UA default.
  *

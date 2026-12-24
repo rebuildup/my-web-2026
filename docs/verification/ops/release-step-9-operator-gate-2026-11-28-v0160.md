@@ -65,7 +65,7 @@ contract check を含む）。
 **gate 43 `pnpm run test` がローカル環境起因で FAIL**:
 
 - vitest 全体で 245 files 中 3 files・計 3–20 tests が
-  `Test timed out in 5000ms`（`test/contract/` の SSR fetch 系）。
+  `Test timed out in 5000ms`（`tests/contract/` の SSR fetch 系）。
 - ログに `[warm-up] cold start over budget: 16446–46668ms` —
   workerd の cold start が test timeout 5s を恒常的に超過。
 - 原因はホスト負荷: 実行時の load average が **16.98（10 cores）**、

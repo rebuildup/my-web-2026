@@ -17,7 +17,7 @@ import { PrivacyNotice } from './notice.tsx';
  * `renderToStaticMarkup` is the shipped rendering path — the same call
  * the SSR document is built from — so what is asserted here is the
  * markup a browser receives, not an internal string. The served
- * document (`test/contract/privacy/data-lifecycle.test.ts`) is the other
+ * document (`tests/contract/privacy/data-lifecycle.test.ts`) is the other
  * half of the same contract.
  */
 const NOTICE_DATA: PrivacyNoticeData = {

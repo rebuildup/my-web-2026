@@ -340,7 +340,7 @@ describe('check-copy-i18n — the gate as CI runs it', () => {
 	});
 
 	it('rejects an unreadable or unknown input instead of reporting success', () => {
-		assert.equal(runCli(['--contract=test/fixtures/i18n/does-not-exist.json']).status, 2);
+		assert.equal(runCli(['--contract=tests/fixtures/i18n/does-not-exist.json']).status, 2);
 		assert.equal(runCli(['--format=nope']).status, 2);
 		assert.equal(runCli(['--unknown-flag']).status, 2);
 	});

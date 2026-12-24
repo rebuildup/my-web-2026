@@ -27,8 +27,8 @@
  * Why a written contract instead of more assertions per suite
  * -----------------------------------------------------------
  * The 404 / 500 / publication assertions already existed, but they were
- * scattered across `test/contract/errors/states.test.ts`,
- * `test/contract/edge/index-boundary.test.ts`, `tests/browser/portfolio/page.spec.ts`
+ * scattered across `tests/contract/errors/states.test.ts`,
+ * `tests/contract/edge/index-boundary.test.ts`, `tests/browser/portfolio/page.spec.ts`
  * and `tests/browser/pages/about.spec.ts`, each restating its own expectation. That
  * shape has two failure modes this contract removes:
  *
@@ -54,7 +54,7 @@
  *     (route coverage + proof wiring + `--report` table).
  *   - `scripts/check-seo/status-contract.test.mjs` — node:test unit
  *     tests for the evaluator below.
- *   - `test/contract/seo/status-contract.test.ts` — the workerd
+ *   - `tests/contract/seo/status-contract.test.ts` — the workerd
  *     proof: it fetches each case through the real Worker and feeds the
  *     observation back into `evaluateObservation`, so the suite cannot
  *     assert less than the contract says.
@@ -106,7 +106,7 @@ export const NON_ROUTE_MARKERS = Object.freeze(['(unmatched)', '(external-bounda
 
 const WORKERD_PROOF = Object.freeze({
 	layer: 'workerd',
-	file: 'test/contract/seo/status-contract.test.ts',
+	file: 'tests/contract/seo/status-contract.test.ts',
 });
 const BROWSER_PROOF = Object.freeze({ layer: 'browser', file: 'tests/browser/seo-status.spec.ts' });
 

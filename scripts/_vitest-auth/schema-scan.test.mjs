@@ -12,7 +12,7 @@ import {
 /**
  * Pool-connection scanner (Issue #618).
  *
- * `test/setup/betterAuthSchema.ts` only connects a test file to the
+ * `tests/setup/betterAuthSchema.ts` only connects a test file to the
  * Workers pool when the scanner says the file can reach
  * `cloudflare:test` (bindings) or `cloudflare:workers` (the `env`
  * accessor). The two failure directions are not symmetric: including a
@@ -116,9 +116,9 @@ describe('discoverAuthSchemaTestFiles', () => {
 		assert.ok(!discovered().includes('src/cycle.test.ts'));
 	});
 
-	it('finds test files under test/ as well as src/', () => {
-		write('test/contract/runtime.test.ts', "import { SELF } from 'cloudflare:test';\n");
-		assert.ok(discovered().includes('test/contract/runtime.test.ts'));
+	it('finds test files under tests/ as well as src/', () => {
+		write('tests/contract/runtime.test.ts', "import { SELF } from 'cloudflare:test';\n");
+		assert.ok(discovered().includes('tests/contract/runtime.test.ts'));
 	});
 
 	it('returns only test entry points, sorted and absolute', () => {

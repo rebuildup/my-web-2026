@@ -8,7 +8,7 @@ import {
 	blockedRawHtmlFixtures,
 	composeMarkdownFixtureBody,
 	executableMarkupFindings,
-} from '../../../test/fixtures/markdown-xss-fixtures.ts';
+} from '../../../tests/fixtures/markdown/xss.ts';
 import { PortfolioMarkdown } from '../components/Markdown.tsx';
 import { BLOCKED_LINK_CLASS, classifyHref, decodeHtmlEntities, safeHref } from './lexer.ts';
 
@@ -20,9 +20,9 @@ import { BLOCKED_LINK_CLASS, classifyHref, decodeHtmlEntities, safeHref } from '
  * the rendered HTML must contain no executable markup, and every
  * refused link must be visible rather than silently rewritten to `#`.
  *
- * The corpus lives in `test/fixtures/markdown-xss-fixtures.ts` because
+ * The corpus lives in `tests/fixtures/markdown/xss.ts` because
  * the same bytes drive the Worker-level SSR test
- * (`test/contract/media/markdown-xss.test.ts`) and the screenshot
+ * (`tests/contract/media/markdown-xss.test.ts`) and the screenshot
  * in `docs/verification/security/markdown-xss-fixture.webp`. A corpus
  * copied into a test file is a corpus that drifts.
  */

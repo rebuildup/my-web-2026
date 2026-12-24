@@ -20,7 +20,7 @@ import {
  *
  * These are pure assertions about the PUBLISHED contract — no rendering.
  * The rendered half lives in `error-states.test.tsx`; the end-to-end SSR
- * half lives in `test/contract/errors/states.test.ts`.
+ * half lives in `tests/contract/errors/states.test.ts`.
  */
 
 const CANONICAL_ROSTER = Object.keys(PUBLIC_SURFACE_DEPENDENCIES);
@@ -148,7 +148,7 @@ describe('published / withheld disclosure', () => {
 	it('records the measured publication exception instead of hiding it', () => {
 		// The SSR hydration payload carries the failed match's message. That is
 		// a fact about the response, so the contract states it and a test pins
-		// it — see `test/contract/errors/states.test.ts`.
+		// it — see `tests/contract/errors/states.test.ts`.
 		expect(ERROR_STATE_PUBLICATION_EXCEPTIONS.length).toBeGreaterThan(0);
 		expect(ERROR_STATE_PUBLICATION_EXCEPTIONS.join(' ')).toContain('$_TSR');
 		expect(ERROR_STATE_PUBLICATION_EXCEPTIONS.join(' ')).toContain('ShallowErrorPlugin');

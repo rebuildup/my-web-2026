@@ -11,7 +11,7 @@
  * (width ≤ 1600, WebP quality 80 — the repository verification rule).
  *
  * Why two suites: `src/http/media/router.test.ts` states each gate with
- * fakes, and `test/contract/media/delivery.test.ts` issues real
+ * fakes, and `tests/contract/media/delivery.test.ts` issues real
  * requests through the Worker entry against a local D1 + R2 fixture.
  * The artefact is evidence for the *pair* — the decision and the path a
  * visitor actually reaches — so neither run alone is enough.
@@ -42,7 +42,7 @@ const TARGET = join(ROOT, 'docs/verification/security/r2-public-delivery-gate.we
 const WIDTH = 1600;
 const QUALITY = 80;
 
-const SUITES = ['src/http/media/router.test.ts', 'test/contract/media/delivery.test.ts'];
+const SUITES = ['src/http/media/router.test.ts', 'tests/contract/media/delivery.test.ts'];
 
 /**
  * What the request-level fixture puts in the bucket. Declared here so

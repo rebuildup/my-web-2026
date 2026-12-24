@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 /**
  * Cross-site request forgery contract over real HTTP (Issue #440).
  *
- * `test/contract/edge/csrf-contract.test.ts` proves the same contract
+ * `tests/contract/edge/csrf-contract.test.ts` proves the same contract
  * inside the workerd pool. This spec covers the two things that pool
  * cannot:
  *

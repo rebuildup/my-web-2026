@@ -16,7 +16,7 @@ import { auth } from '../../cloudflare/identity/better-auth.ts';
  * Worker entrypoint via `SELF.fetch` so the request flows through
  * `src/server.ts` → `externalBoundary` → `authRouter` → `auth.handler`.
  *
- * Schema setup: `test/setup/betterAuthSchema.ts` (registered via
+ * Schema setup: `tests/setup/betterAuthSchema.ts` (registered via
  * `setupFiles` in `vitest.config.ts`) applies the canonical Better
  * Auth schema once per test file, before the auth module is imported.
  * Better Auth eagerly validates its schema at module load and caches
@@ -77,7 +77,7 @@ function parseCookie(setCookieHeader: string | null, name: string): string | nul
  * request in this file would share the localhost fallback bucket and the
  * suite would trip its own throttle. Distinct IPs model distinct clients,
  * which is what the throttle is about; the throttle itself is asserted on
- * purpose in `test/contract/auth/login-hardening.test.ts`.
+ * purpose in `tests/contract/auth/login-hardening.test.ts`.
  *
  * The throttle's counter is module-level memory, so a fresh IP per call
  * is sufficient only while Vitest gives every test file its own module

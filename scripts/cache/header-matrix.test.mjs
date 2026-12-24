@@ -10,7 +10,7 @@
  *
  * The network half is covered where it can be: the policies it observes
  * are pinned by `scripts/cache/policy.test.mjs` (Static Assets) and
- * `test/contract/cache/policy-matrix.test.ts` (Worker responses).
+ * `tests/contract/cache/policy-matrix.test.ts` (Worker responses).
  *
  * Run: `node --test scripts/cache/header-matrix.test.mjs` (wired into
  * `pnpm run test`).
@@ -74,7 +74,7 @@ test('the reaction-image row explains why it is skipped instead of disappearing'
 	const targets = buildTargets(ASSET);
 	const row = targets.find((target) => target.id === 'reaction-image');
 	assert.equal(row.path, null);
-	assert.match(row.note, /test\/contract\/reactions\/images.test.ts/);
+	assert.match(row.note, /tests\/contract\/reactions\/images.test.ts/);
 });
 
 test('evaluation flags a Worker response that claims a validator', () => {

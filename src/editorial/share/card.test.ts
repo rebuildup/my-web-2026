@@ -18,7 +18,7 @@ import {
  *
  * Scope note: these tests assert what the composer DECIDES. The
  * document a crawler actually receives is asserted once more, against
- * real SSR HTML, by `test/contract/media/ogp-card.test.ts` — because the
+ * real SSR HTML, by `tests/contract/media/ogp-card.test.ts` — because the
  * head merge and the SSR render are exactly the parts a composer unit
  * test cannot see.
  *

@@ -13,7 +13,7 @@
  *   - `contract.json` — canonical origin, fallback card, route coverage
  *   - `card.ts` — the composer
  *   - `scripts/ogp/card-contract.mjs` — the policy engine
- *   - `test/contract/media/ogp-card.test.ts` — the CI gate
+ *   - `tests/contract/media/ogp-card.test.ts` — the CI gate
  *   - `docs/verification/seo/ogp-preview.md` — reproduction
  */
 export {

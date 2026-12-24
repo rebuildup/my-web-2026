@@ -59,7 +59,7 @@ test.describe('deployed Worker smoke', () => {
 		);
 		test.skip(
 			new URL(origin).protocol !== 'http:',
-			'an HTTPS base URL was supplied; the positive case is covered by test/contract/edge/transport-security.test.ts and the production smoke',
+			'an HTTPS base URL was supplied; the positive case is covered by tests/contract/edge/transport-security.test.ts and the production smoke',
 		);
 		const res = await request.get('/');
 		expect(res.headers()['strict-transport-security']).toBeUndefined();

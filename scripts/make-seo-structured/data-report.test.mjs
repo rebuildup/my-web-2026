@@ -10,7 +10,7 @@ const REGISTRY = JSON.parse(
 	readFileSync(join(ROOT, 'src/editorial/structured-data/contract.json'), 'utf8'),
 );
 const SNAPSHOT = JSON.parse(
-	readFileSync(join(ROOT, 'test/contract/fixtures/structuredDataSnapshot.json'), 'utf8'),
+	readFileSync(join(ROOT, 'tests/contract/fixtures/structuredDataSnapshot.json'), 'utf8'),
 );
 
 const REPORT = {

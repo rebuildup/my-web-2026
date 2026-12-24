@@ -77,7 +77,7 @@ function worldWithDeferredCapability() {
 		'A second synthetic feature unit that is built but not shipped, so its threat may stay unowned as long as the work is written down.';
 	deferred.boundaries[0].controls = [{ kind: 'gate', ref: 'scripts/fixture-deferred-gate.mjs' }];
 	deferred.boundaries[1].controls = [
-		{ kind: 'test', ref: 'test/contract/edge/csrf-contract.test.ts' },
+		{ kind: 'test', ref: 'tests/contract/edge/csrf-contract.test.ts' },
 	];
 	deferred.threats[0].id = 'fixture-deferred-forgery';
 	deferred.threats[0].mitigations = [
@@ -181,7 +181,7 @@ describe('a threat nobody shipped is not a mitigation', () => {
 	it('fails on a control and a mitigation that point at a missing file', () => {
 		const world = passWorld();
 		const capability = world.manifest.capabilities[0];
-		capability.threats[0].mitigations[0].ref = 'test/contract/deleted-gate.test.ts';
+		capability.threats[0].mitigations[0].ref = 'tests/contract/deleted-gate.test.ts';
 		const errors = evaluate(world).errors.join('\n');
 		assert.match(errors, /does not exist on disk/);
 	});

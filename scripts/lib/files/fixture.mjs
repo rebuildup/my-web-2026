@@ -183,7 +183,7 @@ ${ROWS(outcomes)}
     external HTTP boundary but has no mounted handler, so a signed delivery
     still answers <code>404 {"not_found"}</code>
     (<code>src/http/webhooks/boundary.test.ts</code>,
-    <code>test/contract/edge/webhook-entry.test.ts</code>).
+    <code>tests/contract/edge/webhook-entry.test.ts</code>).
     <br /><br />
     <strong>Reproduce.</strong> <code>node scripts/webhook-signature/fixture-report.mjs</code>
     · <code>pnpm exec vitest run src/http/webhooks</code>

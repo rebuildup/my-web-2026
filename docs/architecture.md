@@ -121,7 +121,7 @@ employment-facing Portfolio surface の data model と publication contract を�
 
 **leaf obligation**（repository 内の import なし）。`scripts/check/repo/architecture.mjs` が強制する。
 slug grammar の所有は各 obligation のまま（`reactions/slug-regex.ts` の `EMOJI_SLUG_GRAMMAR`、`portfolio/schema.ts` の `PORTFOLIO_SLUG_GRAMMAR`）。
-request path の読み方も同じ方針で 1 箇所に集約する（Issue #700）。`http/admin-path.ts`（Admin cache policy・anomaly surface）と `editorial/measurement/consent.ts`（GA4 mount 判定）が同じ owner を読む。`editorial` は `http` を import できないので、共通 rule は leaf 置于只能是ここ。どの route が存在するかの決定権は route tree にあり、公開した namespace は `test/contract/analytics/admin-path.test.ts` が route tree と突き合わせる。
+request path の読み方も同じ方針で 1 箇所に集約する（Issue #700）。`http/admin-path.ts`（Admin cache policy・anomaly surface）と `editorial/measurement/consent.ts`（GA4 mount 判定）が同じ owner を読む。`editorial` は `http` を import できないので、共通 rule は leaf 置于只能是ここ。どの route が存在するかの決定権は route tree にあり、公開した namespace は `tests/contract/analytics/admin-path.test.ts` が route tree と突き合わせる。
 決定記録は `docs/adr/ADR-0017-unicode-normalization-and-url-slug-separation.md`、説明は `docs/domain/i18n.md`。
 
 ### `external-api/` (Issue #499)
@@ -163,7 +163,7 @@ site name / locale・既定 fallback card・route ごとの宣言（og:type と
 どちらにも import しない）。「media が無いとき」の分岐を無言にしないことが
 契約の主眼で、fallback card の URL が `og:image` に出ることが劣化の可視化に
 なる。検証は `scripts/check-ogp/card.mjs`（宣言 vs route tree）と
-`test/contract/media/ogp-card.test.ts`（宣言 vs 実 SSR HTML）が同じ engine を
+`tests/contract/media/ogp-card.test.ts`（宣言 vs 実 SSR HTML）が同じ engine を
 使い分ける。
 
 `error-states/`（Issue #501）は failure surface の**公開契約**を所有する。
@@ -246,7 +246,7 @@ entrypoint である。
   `$_TSR` にも入らないことは #836 / #994 / #1005 で 3 度踏んだ欠陥クラス。
 - loader が throw する error もペイロードの一部である:
   `ShallowErrorPlugin` は失敗した match の `error.message` だけを
-  `$_TSR` にシリアライズする (`test/contract/errors/states.test.ts` が
+  `$_TSR` にシリアライズする (`tests/contract/errors/states.test.ts` が
   message-only を pin)。loader / server function が投げる error は
   redact 済みの固定コード (例: `portfolio_unavailable (ref=…)`) でなければ
   ならず、内部値を message に埋め込まない。
@@ -271,7 +271,7 @@ entrypoint である。
 
 機械検査は 2 層で効く:
 
-- `test/contract/privacy/id-surface.test.ts` —
+- `tests/contract/privacy/id-surface.test.ts` —
   `quality/release/route-coverage.json` の public addressable route 全件と
   `/tools/<slug>` 全 manifest slug の SSR HTML、および error document
   (unmatched / `notFound()` / `validateSearch` 失敗 / loader throw) に

@@ -35,10 +35,10 @@ unreadable / partial / digest 不一致は手順の一部であり、抜け道�
 ## 2. 適用範囲と禁止事項
 
 - この repository が自動実行するのは **local fixture のみ**:
-  [`test/contract/d1/archive-restore.test.ts`](../../../test/contract/d1/archive-restore.test.ts)
+  [`tests/contract/d1/archive-restore.test.ts`](../../../tests/contract/d1/archive-restore.test.ts)
   が workerd の local `env.DB` に対して seed → export → drop → import →
   read-back を行う。整数精度の境界は
-  [`test/contract/d1/integer-precision.test.ts`](../../../test/contract/d1/integer-precision.test.ts)
+  [`tests/contract/d1/integer-precision.test.ts`](../../../tests/contract/d1/integer-precision.test.ts)
   が同じ binding に対して検証する（Issue #701）。
 - **production の D1 に対して export / import / drop を実行しない。**
   canonical な production database id を引数に取る操作は、この手順の
@@ -83,7 +83,7 @@ suite は 7 ケースを実行する。
 ### 3.1.1 整数精度の fixture（Issue #701）
 
 同じ `pnpm run d1:backup:proof` が
-[`test/contract/d1/integer-precision.test.ts`](../../../test/contract/d1/integer-precision.test.ts)
+[`tests/contract/d1/integer-precision.test.ts`](../../../tests/contract/d1/integer-precision.test.ts)
 も実行する。比較の基準は **fixture に書かれたリテラル**であり、export した
 文書の値ではない。export した値と比較すると、両者が同じ丸め後の値を持つの
 で通ってしまうため。
@@ -285,9 +285,9 @@ int64 を正確に保持し（SQLite の JSON surface は 9223372036854775807 �
   export / parse / restore の契約（status-only）。
 - [`src/cloudflare/d1/numeric.ts`](../../../src/cloudflare/d1/numeric.ts) —
   D1 と JavaScript の数値境界の規則（Issue #701）。
-- [`test/contract/d1/archive-restore.test.ts`](../../../test/contract/d1/archive-restore.test.ts) —
+- [`tests/contract/d1/archive-restore.test.ts`](../../../tests/contract/d1/archive-restore.test.ts) —
   local workerd D1 に対する 7 ケース。
-- [`test/contract/d1/integer-precision.test.ts`](../../../test/contract/d1/integer-precision.test.ts) —
+- [`tests/contract/d1/integer-precision.test.ts`](../../../tests/contract/d1/integer-precision.test.ts) —
   整数精度の fixture（Issue #701）。
 - [`docs/runbook/data/r2-media-restore.md`](r2-media-restore.md) —
   同じ「復元したことを read-back で証明する」契約。

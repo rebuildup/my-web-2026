@@ -22,7 +22,7 @@ the **live** verdict for the current change set (including which
 changed files were treated as public copy, and why every other file was
 out of scope) and the **fixture matrix**: the four verdicts the gate can
 print, each produced by a committed fixture under
-`test/fixtures/copy/editorial-approval/`.
+`scripts/check-text/fixtures/editorial-approval/`.
 
 The image is **not** a substitute for the tests: the four states are
 asserted by `scripts/check-text/editorial-approval.test.mjs`. The
@@ -53,7 +53,7 @@ the acceptance-criteria mapping and the out-of-scope list are in
 
 `meaning-diff-evaluation.webp` is the committed screenshot of the
 meaning-diff corpus evaluation. It shows every proposal pair in
-`test/fixtures/copy/meaning-diff/corpus.json` with the classification
+`scripts/check-text/fixtures/meaning-corpus.json` with the classification
 the gate gave it — the meaning axis (a claim is a number, a negation or
 a permission marker), the surface axis (a mechanical typography
 difference vs. a prose difference no rule decides) and the disposition

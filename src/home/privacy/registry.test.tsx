@@ -18,7 +18,7 @@ import { PrivacyRegistry } from './registry.tsx';
  * (`notice.test.tsx`) pins, re-asserted over the page composition:
  * `renderToStaticMarkup` is the shipped rendering path, so what is
  * asserted here is the markup a browser receives. The served document
- * itself (`test/contract/privacy/data-lifecycle.test.ts`) is the
+ * itself (`tests/contract/privacy/data-lifecycle.test.ts`) is the
  * other half of the same contract.
  */
 const NOTICE_DATA: PrivacyNoticeData = {

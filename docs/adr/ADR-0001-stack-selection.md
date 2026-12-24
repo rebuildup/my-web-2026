@@ -130,7 +130,7 @@ CMS structured content lives in Cloudflare D1 as the source of truth.
 R2 is used for image / video / download blobs. D1 (`DB`) and R2
 (`MEDIA`) bindings are declared in `wrangler.jsonc` at 0.1.0 with
 placeholder ids; both have a Vitest SELF smoke in
-`test/contract/`.
+`tests/contract/`.
 
 ### 12. Cloudflare service selection
 

@@ -13,7 +13,7 @@ import {
 	blockedRawHtmlFixtures,
 	executableMarkupFindings,
 	markdownXssFixtureRowValues,
-} from '../../../test/fixtures/markdown-xss-fixtures.ts';
+} from '../../../tests/fixtures/markdown/xss.ts';
 
 /**
  * Browser-level XSS boundary for the article renderer (Issue #451).
@@ -21,11 +21,11 @@ import {
  * Scope
  * -----
  *   1. `src/portfolio/markdown/security.test.tsx` — renderer level.
- *   2. `test/contract/media/markdown-xss.test.ts` — Worker HTTP level.
+ *   2. `tests/contract/media/markdown-xss.test.ts` — Worker HTTP level.
  *   3. This file — the only layer that can answer "did a payload
  *      actually EXECUTE?", because it is a real browser.
  *
- * The corpus is the shared one (`test/fixtures/markdown-xss-fixtures.ts`),
+ * The corpus is the shared one (`tests/fixtures/markdown/xss.ts`),
  * so the three layers cannot drift. It is seeded into the LOCAL D1
  * binding through `scripts/d1/driver.mjs#runStatement`, which is the same
  * write path (and the same production-write gate) the rest of the E2E

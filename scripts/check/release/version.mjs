@@ -75,8 +75,7 @@ const activePaths = [
 	'README.md',
 	'.dev.vars.example',
 	...collectFiles('src'),
-	...collectFiles('test'),
-	...collectFiles(join('tests', 'browser')),
+	...collectFiles('tests'),
 	...collectFiles('scripts'),
 ];
 // `src/portfolio/publication/<version>/` holds published release snapshots:

@@ -82,13 +82,13 @@ describe('discoverWarmupTestFiles', () => {
 	});
 
 	it('scans the integration tree too', () => {
-		write('test/contract/uses-self.test.ts', "import { SELF } from 'cloudflare:test';\n");
-		assert.ok(discovered().includes('test/contract/uses-self.test.ts'));
+		write('tests/contract/uses-self.test.ts', "import { SELF } from 'cloudflare:test';\n");
+		assert.ok(discovered().includes('tests/contract/uses-self.test.ts'));
 	});
 
 	it('returns absolute sorted paths', () => {
-		write('test/contract/b.test.ts', "import { SELF } from 'cloudflare:test';\n");
-		write('test/contract/a.test.ts', "import { SELF } from 'cloudflare:test';\n");
+		write('tests/contract/b.test.ts', "import { SELF } from 'cloudflare:test';\n");
+		write('tests/contract/a.test.ts', "import { SELF } from 'cloudflare:test';\n");
 		const found = discoverWarmupTestFiles(root);
 		assert.ok(found.every((path) => path.startsWith(resolve(root))));
 		assert.deepEqual(found, [...found].sort());

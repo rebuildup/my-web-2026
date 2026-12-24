@@ -28,7 +28,7 @@ import { ProjectCard } from './Tile.tsx';
  * Every row is a SYNTHETIC placeholder on purpose. A story must never
  * be able to invent a portfolio fact: the titles, roles and periods
  * here are numbered placeholders, exactly like
- * `test/fixtures/large-portfolio-fixture.ts`.
+ * `tests/fixtures/large-portfolio-fixture.ts`.
  *
  * Media is left empty on purpose — `cover = null` is the real branch
  * for a project with no uploaded media, and it keeps the fixture free

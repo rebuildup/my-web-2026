@@ -58,7 +58,7 @@ Issue は `docs/verification/privacy/analytics-disabled.png` を指定してい�
 | GA4 bootstrap | 許可が解決するまで `GoogleAnalytics` は描画されない。描画後も `analyticsMeasurementAllowed()` が偽なら page_view を送らない | `GoogleAnalytics.test.tsx`（26） |
 | 拒否の実効性 | withdraw で `window['ga-disable-<ID>'] = true` と `gtag('consent','update',{…denied})` の両方が発行される。再許可ではフラグを false に戻し、**既に動いているタグに対して** `consent update {analytics_storage:'granted'}` を発行する。保存拒否時は記録も計測も残らない | `AnalyticsConsent.client.test.tsx`（13） |
 | `/admin/*` 除外 | `isAnalyticsMountPath` が `/admin`・`/admin/`・`/admin/**` を偽、`/administration` のような単なる前方一致を真と答える。router は static segment を小文字化して照合するため、`/ADMIN/INVITATIONS/ACCEPT` のような case variant も偽になる。mount 側はこの 1 関数を呼ぶだけである | `src/editorial/measurement/consent.test.ts` の `isAnalyticsMountPath` case |
-| 公開 SSR HTML | `/` `/about` `/contact` の document に `googletagmanager.com` / `gtag(` / consent test id が一切含まれない。query / cookie では武装できない（SSR はどの route でもタグを出さないため、これは「描画されない」ことの確認であって admin 除外の証明ではない。除外の証明は上の行） | `test/contract/analytics/consent.test.ts`（5）、`test/contract/privacy/projection.test.ts`（26） |
+| 公開 SSR HTML | `/` `/about` `/contact` の document に `googletagmanager.com` / `gtag(` / consent test id が一切含まれない。query / cookie では武装できない（SSR はどの route でもタグを出さないため、これは「描画されない」ことの確認であって admin 除外の証明ではない。除外の証明は上の行） | `tests/contract/analytics/consent.test.ts`（5）、`tests/contract/privacy/projection.test.ts`（26） |
 | 公開する情報 | 生きた `page_view` の param は `page_path` / `page_location` / `page_title` のみ。query は strip され、owner 未承認データの検出器に掛からない | `privacy-projection.test.ts` の granted case |
 
 ## 4. 実行手順
@@ -66,8 +66,8 @@ Issue は `docs/verification/privacy/analytics-disabled.png` を指定してい�
 ```bash
 # 判定契約・GA4 bootstrap・request-level 要件（workerd pool）
 pnpm exec vitest run src/editorial/measurement \
-  test/contract/analytics/consent.test.ts \
-  test/contract/privacy/projection.test.ts
+  tests/contract/analytics/consent.test.ts \
+  tests/contract/privacy/projection.test.ts
 
 # DOM / localStorage を伴う同意 UI の挙動（happy-dom pool）
 pnpm run test:client

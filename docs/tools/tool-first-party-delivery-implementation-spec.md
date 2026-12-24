@@ -248,11 +248,11 @@ advisory で、実行時の authority は `embed-policy.ts` と
 | --- | --- |
 | `src/tools/embed/policy.test.ts` | `okDelivery`（L48）を `iframe: { referrer_policy: 'no-referrer' }` に。sandbox token suite（L103–L240）は **external fixture**（`external_url: 'https://tool.example/app'`）に対して実行する。first-party 用に「`sandbox` があると `embed.sandbox.not-allowed-for-first-party`」「ないと違反 0」の 2 test を追加。`host_message` suite（L526–L560）を書き直し、same-origin + `'self'` が runtime で**一致する**ことを assert する。 |
 | `src/tools/registry.test.ts` | L153 の `assert.equal(summary?.iframe.sandbox, 'allow-scripts')` を `assert.equal(summary?.iframe.sandbox, undefined)` に。L54 のコメント（sandbox-safe storage layer）を更新。 |
-| `test/contract/media/lazy.test.ts` | L219–L221 の `expect(iframes[0]).toContain('sandbox="allow-scripts"')` を `expect(iframes[0]).not.toContain('sandbox=')` に。コメントを「the frame is first-party; the shell is not sandboxed (ADR-0020)」に。 |
+| `tests/contract/media/lazy.test.ts` | L219–L221 の `expect(iframes[0]).toContain('sandbox="allow-scripts"')` を `expect(iframes[0]).not.toContain('sandbox=')` に。コメントを「the frame is first-party; the shell is not sandboxed (ADR-0020)」に。 |
 | `scripts/check-tools/manifest.test.mjs` | `okIframe`（L144, L266）を `{ referrer_policy: 'no-referrer' }` に。escape 系（L164–L166, L317–L319, L351）は external fixture に移す。first-party の `sandbox` 追加は新 code を期待。L187 / L328 の期待 code を更新。 |
 | `scripts/reports/tooling/artifact-fixture.mjs` | L201 の fixture から `sandbox` を削除。 |
 | `scripts/reports/tooling/provenance-fixture.mjs` | L157 の fixture から `sandbox` を削除。 |
-| `test/contract/edge/cors.test.ts` L271 | label を `'opaque-origin request (Origin: null) on the auth route'` に、meaning を「an opaque origin (null) is never allow-listed; this case no longer describes the shipped first-party Tool frame」に。リクエスト自体は変更しない。 |
+| `tests/contract/edge/cors.test.ts` L271 | label を `'opaque-origin request (Origin: null) on the auth route'` に、meaning を「an opaque origin (null) is never allow-listed; this case no longer describes the shipped first-party Tool frame」に。リクエスト自体は変更しない。 |
 | `scripts/cors/preflight-report.mjs` L206 | 同じ label / meaning に。 |
 | `tests/browser/tools/prototype.spec.ts` | 冒頭の「The iframe is sandboxed at allow-scripts only」と history note を更新。mount test に「`window.origin === new URL(page.url()).origin`」を追加（`page.frames()` から frame を取って `evaluate`）。 |
 | `tests/browser/lazy-media.spec.ts` L641 | コメントを「The shell must still mount its Tool iframe」に。 |

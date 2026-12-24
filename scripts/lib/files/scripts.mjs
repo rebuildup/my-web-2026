@@ -440,7 +440,7 @@ function unquote(value) {
  * `node_modules` directory (scope directories one level down), the
  * `.pnpm` virtual-store slots, and each package's own nested
  * `node_modules`. Files a dependency merely *ships* — `examples/`,
- * `test/fixtures/`, `vendor/` — are not package boundaries: pnpm
+ * `tests/fixtures/`, `vendor/` — are not package boundaries: pnpm
  * never builds them, so counting their manifests would invent
  * install-time code that does not exist and make the gate fail on a
  * fixture. Records are keyed by realpath so the top-level symlink and

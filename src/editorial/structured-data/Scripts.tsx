@@ -15,7 +15,7 @@ import type { CreativeWorkFacts, PersonFacts } from './types.ts';
  * Both components render `null` when the facts they were handed
  * cannot produce a meaningful node — the fail-closed contract of
  * `src/about/profile/data.ts`. The route coverage suite
- * (`test/contract/seo/structured-data.test.ts`) asserts that a node
+ * (`tests/contract/seo/structured-data.test.ts`) asserts that a node
  * IS present on `/about` and `/portfolio/<slug>`, so "silently
  * missing" is a failing test, not a passing one.
  */

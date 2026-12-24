@@ -32,7 +32,7 @@
  * state and a way back into the choice. Nothing about the page changes
  * with the decision: this component never disables navigation, never
  * blocks input, and never re-renders a route. The integration suite
- * (`test/contract/analytics/consent.test.ts`) proves the no-script
+ * (`tests/contract/analytics/consent.test.ts`) proves the no-script
  * half at the request level.
  *
  * A refusal is also enforced against a tag that is already running.

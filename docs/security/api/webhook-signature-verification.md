@@ -28,7 +28,7 @@ sees an unverified body.
 | `src/http/webhooks/fixtures.ts` — local fixtures | implemented, 20 inputs |
 | Contract tests (`src/http/webhooks/*.test.ts`) | implemented |
 | Report generator + its own test (`scripts/webhook-signature-fixture-report*.{mjs,test.mjs}`) | implemented, wired into `pnpm run test` |
-| Entry-point absence tests (`boundary.test.ts`, `test/contract/edge/webhook-entry.test.ts`) | implemented |
+| Entry-point absence tests (`boundary.test.ts`, `tests/contract/edge/webhook-entry.test.ts`) | implemented |
 | `POST /webhooks/*` handler | **not implemented — must stay 404** |
 
 `GET` / `POST /webhooks/**` answers `404 {"error":"not_found"}` even
@@ -203,7 +203,7 @@ delivery-id equality check.
 pnpm exec vitest run src/http/webhooks
 
 # Entry-point absence, through the real Worker
-pnpm exec vitest run test/contract/edge/webhook-entry.test.ts
+pnpm exec vitest run tests/contract/edge/webhook-entry.test.ts
 
 # Verification report (writes .tmp/webhook-signature-fixture-report.html,
 # exits 1 if any fixture deviates from its declared verdict)

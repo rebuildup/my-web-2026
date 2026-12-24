@@ -1044,7 +1044,7 @@ export function evaluateIndexBoundary(input) {
  * would be accepted here. That is recorded as known looseness rather
  * than over-engineered — every sitemap page today declares its
  * canonical in `head()`, and the rendered half is asserted by
- * `test/contract/edge/index-boundary.test.ts`.
+ * `tests/contract/edge/index-boundary.test.ts`.
  */
 export function canonicalOf(rawSource) {
 	const source = stripComments(rawSource);

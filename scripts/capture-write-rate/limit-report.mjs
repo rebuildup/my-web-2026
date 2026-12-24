@@ -4,7 +4,7 @@
  * Capture the write-rate-limit verification artefact (Issue #456).
  *
  * The table is **measured**, not declared: it is printed by
- * `test/contract/abuse/rate-limit.test.ts`, which drives real HTTP
+ * `tests/contract/abuse/rate-limit.test.ts`, which drives real HTTP
  * requests through the production `externalBoundary` inside the local
  * workerd pool against the Miniflare rate-limit binding declared in
  * `vitest.config.ts`. This script runs that suite, extracts the table
@@ -37,7 +37,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
-const TEST_FILE = 'test/contract/abuse/rate-limit.test.ts';
+const TEST_FILE = 'tests/contract/abuse/rate-limit.test.ts';
 const START = '<!-- write-rate-limit-matrix:start -->';
 const END = '<!-- write-rate-limit-matrix:end -->';
 export const OUTPUT = 'docs/verification/security/reactions-rate-limit.webp';

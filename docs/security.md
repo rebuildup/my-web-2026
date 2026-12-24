@@ -132,12 +132,12 @@ applies in-process: a workerd integration suite that writes through the
 real boundary must declare the origin in its shared request headers,
 otherwise it measures the guard instead of what it was written to prove.
 The suites that write today do exactly that —
-`test/contract/d1/parameter-binding.test.ts` (`http://localhost`, the
+`tests/contract/d1/parameter-binding.test.ts` (`http://localhost`, the
 origin Hono's `app.request()` resolves a relative path against),
-`test/contract/admin/authorization.test.ts` and
-`test/contract/auth/key-scope.test.ts` (`https://example.com`, the
+`tests/contract/admin/authorization.test.ts` and
+`tests/contract/auth/key-scope.test.ts` (`https://example.com`, the
 pool's Worker origin). The guard's refusal behaviour is asserted
-separately in `test/contract/edge/csrf-contract.test.ts`.
+separately in `tests/contract/edge/csrf-contract.test.ts`.
 
 ### What breaks the contract, and what catches it
 
@@ -147,13 +147,13 @@ separately in `test/contract/edge/csrf-contract.test.ts`.
 | Turning on `skipCSRFCheck` / `disableCSRFCheck` / `disableOriginCheck` / `disableCsrfMiddlewareWarning` | `pnpm run csrf:contract:check` |
 | Removing or unmounting `csrfGuard`                    | `pnpm run csrf:contract:check`, workerd integration test       |
 | Moving the guard mount below `route()` (Hono dispatches in registration order) | `pnpm run csrf:contract:check` (order rule) |
-| Changing the rejection code / behaviour               | `src/http/middleware/csrf.test.ts`, `test/contract/edge/csrf-contract.test.ts` |
-| A write endpoint answering on `GET`                   | `test/contract/edge/csrf-contract.test.ts` (D1 before/after read on `GET /api/v1/reactions`) |
+| Changing the rejection code / behaviour               | `src/http/middleware/csrf.test.ts`, `tests/contract/edge/csrf-contract.test.ts` |
+| A write endpoint answering on `GET`                   | `tests/contract/edge/csrf-contract.test.ts` (D1 before/after read on `GET /api/v1/reactions`) |
 
 Where the assertions live:
 
 - `src/http/middleware/csrf.test.ts` — decision matrix (unit).
-- `test/contract/edge/csrf-contract.test.ts` — end-to-end through the
+- `tests/contract/edge/csrf-contract.test.ts` — end-to-end through the
   real Worker in the local workerd pool: a cross-site write with a
   **valid** API key is refused and leaves no D1 row; a same-origin
   write is accepted; cross-site reads stay readable and write nothing.
@@ -258,7 +258,7 @@ with the rest of the `docs/verification/` pipeline (Issue #1621 /
 
 `POST /api/v1/auth/sign-in/email` is the only unauthenticated
 credential endpoint on the boundary. Two properties are pinned and
-asserted in `test/contract/auth/login-hardening.test.ts`:
+asserted in `tests/contract/auth/login-hardening.test.ts`:
 
 - A wrong password on an **existing** account and an attempt on a
   **non-existent** account return byte-identical responses (status,
@@ -374,7 +374,7 @@ never fail open per-header. A limiter error answers `503
 The local proof boundary matters: `src/http/management/rate-limit.test.ts`
 runs against stub limiter bindings and proves the middleware's key
 choice, bucket separation, 429/`Retry-After`, and fail-closed 503;
-`test/contract/management/*.test.ts` proves the real workerd bindings
+`tests/contract/management/*.test.ts` proves the real workerd bindings
 enforce the budgets end-to-end. Neither can prove the *edge* property
 that `CF-Connecting-IP` cannot be spoofed by a client — that is a
 Cloudflare platform guarantee, verified post-deploy, not by the local
@@ -439,7 +439,7 @@ feeds Better Auth's `trustedOrigins`. A wildcard never reaches a
 credentialed route, and that invariant is asserted over the whole
 route × origin × method matrix in `src/http/cors/policy.test.ts` and
 again against the real response bytes in
-`test/contract/edge/cors.test.ts`.
+`tests/contract/edge/cors.test.ts`.
 
 The echo is rendered onto the **finalized** response, after
 `await next()`. Hono only merges `c.header()` calls made before
@@ -448,7 +448,7 @@ returning a raw `Response` — `auth.handler(c.req.raw)` and the
 `LOCAL_API_MODE=mock` gate's `mockApp.fetch(...)` — would otherwise
 drop the whole allow branch. Both shapes are asserted in
 `src/http/cors/middleware.test.ts` and on the wire in
-`test/contract/edge/cors.test.ts`.
+`tests/contract/edge/cors.test.ts`.
 
 Full contract, the measured matrix and the known local-dev deviation
 (`vite dev` answers preflights itself, so the Worker is never consulted):
@@ -567,7 +567,7 @@ omission.
 
 | Gate | What it proves | Where |
 | --- | --- | --- |
-| Runtime suite | Real headers through `SELF.fetch` for every Worker response: `/admin*` and `/api/v1/auth/*` are `'none'`, public surfaces are `'self'`, the anonymous `/admin` redirect carries the header with no content-type, lookalike paths do not inherit a denial, and `/tools/prototype` still mounts its same-origin artefact. | `test/contract/edge/frame-ancestors.test.ts` (workerd pool) |
+| Runtime suite | Real headers through `SELF.fetch` for every Worker response: `/admin*` and `/api/v1/auth/*` are `'none'`, public surfaces are `'self'`, the anonymous `/admin` redirect carries the header with no content-type, lookalike paths do not inherit a denial, and `/tools/prototype` still mounts its same-origin artefact. | `tests/contract/edge/frame-ancestors.test.ts` (workerd pool) |
 | Static gate | The Static Assets half, which no runtime test can observe: every `_headers` rule under `/tools` carries `frame-ancestors 'self'`; every rule that is **not** written under `/tools` but whose pattern still matches a Tool delivery URL (`/*`, `/tools*`, …) carries `'self'` too, because Static Assets applies every matching rule and comma-joins same-named headers, so a wide `'none'` would deny the host shell's iframe even though the rule never mentions `/tools`; every served URL of every committed public HTML document under `public/` (directory and explicit `index.html`) is matched by a rule that carries one; no shipped value is permissive (`*`, `https:`, absolute origins); no rule targets a Worker-owned path; and the Worker half still exists. | `scripts/check-frame/ancestors-policy.mjs`, wired via `scripts/check-frame/ancestors-policy.test.mjs` |
 
 Run the static gate on its own with `pnpm run security:embed:check`
@@ -576,7 +576,7 @@ Run the static gate on its own with `pnpm run security:embed:check`
 targets a path Cloudflare never applies `_headers` to, or leaves a
 committed public HTML document without a framing policy.
 
-`test/contract/edge/frame-ancestors.test.ts` is the only runtime proof
+`tests/contract/edge/frame-ancestors.test.ts` is the only runtime proof
 of the Worker half, because it is the only layer that observes the
 actual response headers the runtime emits.
 
@@ -599,7 +599,7 @@ actual response headers the runtime emits.
   per-endpoint decision.
 - **The existing-CSP branches of `withFrameAncestors` are not observed
   at runtime.** No shipped layer emits a CSP today, so every case in
-  `test/contract/edge/frame-ancestors.test.ts` reaches the Worker with no
+  `tests/contract/edge/frame-ancestors.test.ts` reaches the Worker with no
   pre-existing header. "A CSP that already carries `frame-ancestors` is
   left untouched, byte-for-byte" and "a CSP with other directives gains
   ours as one more directive" are therefore defensive code for a future
@@ -641,7 +641,7 @@ This change adds no service, no binding, and no secret. Specifically:
   commit that touched either file. Revert both together.
 - **Verification.** `pnpm run security:embed:check`
   (`scripts/check-frame/ancestors-policy.mjs`) is the static gate, and
-  `test/contract/edge/frame-ancestors.test.ts` is the runtime half. The
+  `tests/contract/edge/frame-ancestors.test.ts` is the runtime half. The
   screenshot renderer and its committed image were removed (Issue #1621 /
   #1622).
 ## CSP Report-Only
@@ -713,9 +713,9 @@ Detection is the browser's native report surface
 | Gate | What it proves | Where |
 | --- | --- | --- |
 | Unit contract | The emitted value has the measured origins, no unobserved origin, no `'unsafe-eval'`, no blanket `*`, and no invented reporting endpoint; an existing header is not overwritten. | `src/http/policy/contentSecurity.test.ts` |
-| Runtime contract | Real `SELF.fetch` responses carry the header on public, Tool, Admin and API surfaces while the enforcing `frame-ancestors` value is unchanged; the negative case checks that the policy is report-only and does not claim an unmeasured origin. | `test/contract/edge/csp-report.test.ts` (workerd pool) |
+| Runtime contract | Real `SELF.fetch` responses carry the header on public, Tool, Admin and API surfaces while the enforcing `frame-ancestors` value is unchanged; the negative case checks that the policy is report-only and does not claim an unmeasured origin. | `tests/contract/edge/csp-report.test.ts` (workerd pool) |
 | Browser contract | A normal page load emits no violation; an unlisted image origin emits exactly one `img-src` event with `disposition: report` and is not blocked. | `tests/browser/security/csp-report.spec.ts` |
-| Browser / runtime contract | A normal page load emits no violation; an unlisted image origin emits exactly one `img-src` event with `disposition: report` and is not blocked. | `src/http/policy/contentSecurity.test.ts`, `test/contract/edge/csp-report.test.ts` |
+| Browser / runtime contract | A normal page load emits no violation; an unlisted image origin emits exactly one `img-src` event with `disposition: report` and is not blocked. | `src/http/policy/contentSecurity.test.ts`, `tests/contract/edge/csp-report.test.ts` |
 
 ### Known limitations
 
@@ -849,7 +849,7 @@ Two gates, both run by `pnpm run test` (and therefore by
 
 | Gate | What it proves | Where |
 | --- | --- | --- |
-| Runtime suite | Attack fixtures reach the real endpoints through `externalBoundary`; the recorded SQL text is byte-identical to the benign run, no payload appears in a statement, and the seeded rows survive. | `test/contract/d1/parameter-binding.test.ts` (workerd pool) |
+| Runtime suite | Attack fixtures reach the real endpoints through `externalBoundary`; the recorded SQL text is byte-identical to the benign run, no payload appears in a statement, and the seeded rows survive. | `tests/contract/d1/parameter-binding.test.ts` (workerd pool) |
 | Static gate | The **literal argument** of every `prepare()` / `exec()` / `batch()` call in `src/**` contains no `${…}` interpolation. A statement assembled into a variable before the call is out of scope by design — that is a dataflow judgement, not a scan. | `scripts/check-d1/sql-binding.mjs`, wired via `scripts/check-d1/sql-binding.test.mjs` |
 
 Run the static gate on its own with `node scripts/check-d1/sql-binding.mjs`.
@@ -892,7 +892,7 @@ combination of that reading and review:
 | `src/http/reactions/api.ts` (`REACTION_INSERT_SQL`, `REACTION_LOOKUP_SQL`) | module-level string constant | runtime suite (`PUT` / `DELETE` / `GET /api/v1/reactions`) |
 | `src/portfolio/load.ts` (`prevSql`, `nextSql` in `loadPortfolioAdjacent`) | local string constant | runtime suite (portfolio slug read) |
 | `src/reactions/emoji-catalog.ts` (`loadCatalog`) | `cond ? 'literal A' : 'literal B'` | `src/reactions/emoji-catalog.test.ts` (home widget read; no user input reaches either branch) |
-| `src/http/management/store.ts` (`Cond.sql` fragments via `buildGuard`, `referenceConds`, `noCycleCond`, `orderRevisionsCond`, `sessionGoalRemovalCond`, `quotaConds`) | fixed SQL literals joined with ` AND `, values bound through `.bind(...)`; `noCycleCond` interpolates only `linkField`, a closed union of two column names (`parent_session_id`, `supersedes`) — never a value | management contract suite (`test/contract/management/*.test.ts`) exercises every fragment through real D1; fragments are literals or `?`-chains in the same file |
+| `src/http/management/store.ts` (`Cond.sql` fragments via `buildGuard`, `referenceConds`, `noCycleCond`, `orderRevisionsCond`, `sessionGoalRemovalCond`, `quotaConds`) | fixed SQL literals joined with ` AND `, values bound through `.bind(...)`; `noCycleCond` interpolates only `linkField`, a closed union of two column names (`parent_session_id`, `supersedes`) — never a value | management contract suite (`tests/contract/management/*.test.ts`) exercises every fragment through real D1; fragments are literals or `?`-chains in the same file |
 
 Two further limits are deliberate and documented in the gate's own
 docstring: string concatenation inside a call argument
@@ -990,8 +990,8 @@ second HTML path is a review failure, not a style preference.
 
 - Renderer level: `src/portfolio/markdown/security.test.tsx` and
   `src/portfolio/markdown/notion.test.tsx` over the shared corpus in
-  `test/fixtures/markdown-xss-fixtures.ts`.
-- Worker level: `test/contract/media/markdown-xss.test.ts` drives
+  `tests/fixtures/markdown/xss.ts`.
+- Worker level: `tests/contract/media/markdown-xss.test.ts` drives
   `GET /portfolio/<fixture>` through `SELF.fetch` with the corpus in a
   D1 row, and asserts over the served `<article>` region.
 - Browser level: `tests/browser/portfolio/markdown-xss.spec.ts` seeds the same
@@ -1046,7 +1046,7 @@ Strict-Transport-Security: max-age=31536000
 
 | Layer | 何を証明するか | Where |
 | --- | --- | --- |
-| 実行時スイート | HTTPS での SSR / 外部境界 / リダイレクトが正確に意図した値を 1 つだけ持つこと、http では 0 個であること、値に `includeSubDomains` / `preload` が無いこと | `test/contract/edge/transport-security.test.ts`（workerd pool） |
+| 実行時スイート | HTTPS での SSR / 外部境界 / リダイレクトが正確に意図した値を 1 つだけ持つこと、http では 0 個であること、値に `includeSubDomains` / `preload` が無いこと | `tests/contract/edge/transport-security.test.ts`（workerd pool） |
 | 静的 gate | 宣言が 1 箇所だけであること、`max-age` が許可域（1 日〜2 年）であること、未知 directive が無いこと、`includeSubDomains` / `preload` が無いこと、コード全体のリテラルが canonical と一致すること | `scripts/check-hsts/policy.mjs`（fixture は `scripts/check-hsts/policy.test.mjs`） |
 | E2E（local） | `pnpm preview`（`http://127.0.0.1:3000`）の応答に HSTS が無いこと。plaintext 配信を「HTTPS 化済み」に見せない | `tests/browser/smoke.spec.ts` |
 | E2E（production、read-only） | canonical origin の**各 surface**（`/` と `/api/v1/health`）がそれぞれ host-scoped な値であること | `tests/browser/prod/smoke.spec.ts`（`workflow_dispatch` 手動 / 毎日 schedule / `pnpm run e2e:prod`） |
@@ -1080,7 +1080,7 @@ doc comment の markdown（`` `max-age=0` ``）を宣言と誤読しない。
 「読み飛ばす」のではなく**違反として報告する**。fixture ファイル
 （`*.test.*` / `*.spec.*`）は違反を意図的に植えるため対象外で、
 実行時スイートと canonical 値の不一致は
-`test/contract/edge/transport-security.test.ts` が落とす。
+`tests/contract/edge/transport-security.test.ts` が落とす。
 
 production smoke は **deploy 後**の観測専用である。HSTS を返す Worker
 が本番に載る前に `pnpm run e2e:prod` を走らせると
@@ -1222,7 +1222,7 @@ production caller and no listing route exists.
 
 Verified against the local workerd R2 fixture only — object enumeration
 and a `cover-<n>` sequential sweep over the published key layout — by
-`test/contract/r2/media-visibility.test.ts`. The bucket-level half
+`tests/contract/r2/media-visibility.test.ts`. The bucket-level half
 (unpublished objects must not sit in a custom-domain-served bucket) is
 operator-side; the **key-set** half of it is closed since Issue #577 by
 a read-only audit that classifies every key in the `MEDIA` bucket with
@@ -1295,7 +1295,7 @@ that ran, and no object key, key fragment, namespace, or source path.
 
 Verified against the local workerd R2 fixture — an object is really
 deleted and then really restored, and delivery returns to 200 — by
-`test/contract/r2/media-restore.test.ts`, plus a credential-free
+`tests/contract/r2/media-restore.test.ts`, plus a credential-free
 fixture proof (`pnpm run r2:restore:proof`, seven recorded cases
 under `quality/fixtures/r2-media-restore/`). **No production write is
 performed by the repository**: a real restore needs an R2-scoped
@@ -1313,7 +1313,7 @@ Better Auth (`src/cloudflare/identity/better-auth.ts`, ADR-0009) owns the
 session; the admin gates that consume it live in
 `src/admin/auth/load.ts` and the `/admin/*` route loaders. The
 behavioural contract is pinned by
-`test/contract/auth/session-logout.test.ts` (Issue #439):
+`tests/contract/auth/session-logout.test.ts` (Issue #439):
 
 | Property                                                          | How it is proven                                                                 |
 | ----------------------------------------------------------------- | -------------------------------------------------------------------------------- |
@@ -1338,7 +1338,7 @@ prefix is a transport attribute, not a contract change.
 Run it locally:
 
 ```bash
-pnpm exec vitest run test/contract/auth/session-logout.test.ts
+pnpm exec vitest run tests/contract/auth/session-logout.test.ts
 ```
 
 Every request goes through the local workerd pool, because sign-in and
@@ -1509,7 +1509,7 @@ only the diff that introduced it.
   one-off renderer and its committed image were removed (Issue #1621 /
   #1622).
 - Embed policy (Issue #448) is asserted at runtime by
-  `test/contract/edge/frame-ancestors.test.ts` and, for the Static
+  `tests/contract/edge/frame-ancestors.test.ts` and, for the Static
   Assets half no runtime test can observe, by
   `pnpm run security:embed:check`; the committed report is in
   [`docs/verification/security/`](verification/security/).
@@ -1582,7 +1582,7 @@ a property of the surface:
 - Unit: `src/http/core/errors.test.ts`,
   `src/portfolio/public-errors.test.ts`, and the degradation cases in
   `src/home/reactions/load.test.ts`.
-- Local worker: `test/contract/errors/redaction.test.ts` drives the
+- Local worker: `tests/contract/errors/redaction.test.ts` drives the
   real boundary (real middleware, real rate-limit binding, real D1)
   for accepted, rejected, and failed requests — including a real D1
   failure produced by dropping the `reactions` table, and injected
@@ -1638,7 +1638,7 @@ Neither half is authentication. `robots.txt` is a public document
 served to anonymous clients — `curl`, a browser, or a scraper ignores
 it — so the admin surface stays protected by `requireAdmin()`
 (`src/admin/auth/require-admin.ts`) and `/api/v1/*` by the API-key
-middleware. `test/contract/edge/index-boundary.test.ts` proves the two
+middleware. `tests/contract/edge/index-boundary.test.ts` proves the two
 are independent: a `Googlebot` User-Agent gets no privilege on
 `/admin` or `/admin/keys`, and the API boundary still answers `401`.
 

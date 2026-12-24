@@ -605,7 +605,7 @@ Its rules are pinned in two places, on purpose:
 
 | 层 | ファイル | 種別 | 実行場所 |
 | --- | --- | --- | --- |
-| markup 契約 | `test/contract/media/lazy.test.ts` | 決定的な契約 | `validate:fast`（全 PR / 全 release push） |
+| markup 契約 | `tests/contract/media/lazy.test.ts` | 決定的な契約 | `validate:fast`（全 PR / 全 release push） |
 | browser 測定 | `browser/lazy-media.spec.ts` | 分散のある実測 | Playwright E2E（main / release push、`ui-change` PR） |
 | 画像レポート | `scripts/render-lazy/media-report.mjs` | 成果物生成 | 手動（PR 作成時） |
 | 構成の契約 | `src/portfolio/components/lists/Media.test.tsx` | 決定的な契約（media の loading 契約） | `validate:fast` |

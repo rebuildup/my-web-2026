@@ -360,7 +360,7 @@ requires Node >= 22.18).
   sandbox for a first-party Tool.
 - `scripts/check-tools/manifest.test.mjs` — the same decisions through
   the verifier's own entry point.
-- `test/contract/media/lazy.test.ts` — the rendered shell
+- `tests/contract/media/lazy.test.ts` — the rendered shell
   for a shipped Tool contains `referrerPolicy="no-referrer"` and no
   `sandbox=` attribute.
 

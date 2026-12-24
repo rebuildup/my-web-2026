@@ -5,7 +5,7 @@
  *
  * Why this gate exists
  * --------------------
- * `test/contract/edge/transport-security.test.ts` proves that the
+ * `tests/contract/edge/transport-security.test.ts` proves that the
  * responses it exercises carry the intended directive. What it cannot
  * do is stop somebody from widening that directive in a way the
  * Issue explicitly refuses:
@@ -42,7 +42,7 @@
  *      contract, and a token nobody recognises is a silent no-op.
  *   3. **No subdomain or preload scope.** See above.
  *   4. **No drift.** Every HSTS directive written anywhere in `src/`,
- *      `test/`, `tests/browser/`, `scripts/` and `public/` — the test's
+ *      `tests/`, `scripts/` and `public/` — the test's
  *      restated contract, a `_headers` rule, a future report
  *      generator — must carry the canonical directive. This is what
  *      keeps those from disagreeing with the runtime. Prose in
@@ -94,7 +94,7 @@
  * between the shipped value and the contract the runtime suite
  * restates is caught where it actually matters — by comparing the
  * observed response header against that restated literal inside
- * `test/contract/edge/transport-security.test.ts`.
+ * `tests/contract/edge/transport-security.test.ts`.
  *
  * Scope limits (documented, not hidden)
  * --------------------------------------
@@ -479,7 +479,7 @@ const MIN_MAX_AGE_SECONDS = 86_400;
 const MAX_MAX_AGE_SECONDS = 63_072_000;
 
 /** Trees scanned for `max-age` drift. Prose trees are excluded. */
-const SCAN_ROOTS = ['src', 'test', 'tests/browser', 'scripts', 'public'];
+const SCAN_ROOTS = ['src', 'tests', 'scripts', 'public'];
 const SCAN_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.headers']);
 /** This file documents the band; it is not a declaration site. */
 const SELF = 'scripts/check-hsts/policy.mjs';

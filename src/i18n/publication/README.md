@@ -100,10 +100,10 @@ node scripts/check-text/i18n.mjs --include-fixture --format=html \
   --out=.tmp/missing-keys-report.html
 
 # fixture 契約単体をゲート相当の判定で確認する（fixture は通常 gate しない）
-node scripts/check-text/i18n.mjs --contract=test/fixtures/i18n/missing-keys.contract.json --strict
+node scripts/check-text/i18n.mjs --contract=tests/fixtures/i18n/missing-keys.contract.json --strict
 ```
 
-fixture 契約 [`test/fixtures/i18n/missing-keys.contract.json`](../../../test/fixtures/i18n/missing-keys.contract.json)
+fixture 契約 [`tests/fixtures/i18n/missing-keys.contract.json`](../../../tests/fixtures/i18n/missing-keys.contract.json)
 は finding class ごとに違反を 1 つずつ植えた検証用データで、
 `scripts/check-text/i18n.test.mjs` がそれを走らせて各 class が今も発火することを確認する。
 fixture の finding が gate を赤くすることはない（`--include-fixture` は非 gate）。

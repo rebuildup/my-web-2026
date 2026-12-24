@@ -164,13 +164,13 @@ export function buildTargets(asset) {
 	targets.push({ id: 'mutable-static-asset', path: '/favicon.svg' });
 	// Content-addressed R2 bytes. Probing it needs a stored image id,
 	// which no local fixture guarantees; the policy is asserted in
-	// `test/contract/reactions/images.test.ts` through the Worker
+	// `tests/contract/reactions/images.test.ts` through the Worker
 	// entry (`SELF.fetch`), because a router-level call would bypass the
 	// boundary default this row has to survive.
 	targets.push({
 		id: 'reaction-image',
 		path: null,
-		note: 'needs a stored reaction image id; asserted through the Worker entry in test/contract/reactions/images.test.ts',
+		note: 'needs a stored reaction image id; asserted through the Worker entry in tests/contract/reactions/images.test.ts',
 	});
 	for (const path of PERSONAL_PAGE_PATHS) targets.push({ id: 'personal-page', path });
 	targets.push({ id: 'admin-page', path: '/admin/login' });

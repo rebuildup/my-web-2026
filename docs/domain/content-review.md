@@ -152,7 +152,7 @@ pnpm run copy:stale:check -- --format=html --out=.tmp/stale.html
 node --test scripts/check-stale/content-review.test.mjs
 ```
 
-fixture は `test/fixtures/content/stale-review/` にあり、**live tree に
+fixture は `tests/fixtures/content/stale-review/` にあり、**live tree に
 依存しない**。fixture は 4 状態（`current` / `stale` / `unrecorded` /
 `not-scanned`）と typography dimension と「文を書き換えると記録が失効
 する」ことを、1 つの小さな公開 copy tree で証明する。

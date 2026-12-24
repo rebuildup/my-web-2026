@@ -8,7 +8,7 @@
  * screenshot the Issue requires — from MEASUREMENTS, so the image cannot
  * drift away from what the boundary actually does:
  *
- *   1. Runs `test/contract/edge/cors.test.ts` in the workerd pool and
+ *   1. Runs `tests/contract/edge/cors.test.ts` in the workerd pool and
  *      reads the `CORS_PREFLIGHT_MEASUREMENT <json>` line the suite
  *      prints. Those rows are real responses from the real Worker
  *      (`SELF.fetch` → `src/server.ts` → the Hono boundary), so status
@@ -105,7 +105,7 @@ function runIntegrationSuite() {
 	return extractMeasurement(
 		spawnSync(
 			'pnpm',
-			['exec', 'vitest', 'run', 'test/contract/edge/cors.test.ts', '--disableConsoleIntercept'],
+			['exec', 'vitest', 'run', 'tests/contract/edge/cors.test.ts', '--disableConsoleIntercept'],
 			{ cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
 		),
 	);

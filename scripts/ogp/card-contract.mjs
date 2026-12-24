@@ -3,7 +3,7 @@
  *
  * ## One engine, two front-ends
  *
- * The CI gate is `test/contract/media/ogp-card.test.ts`, which drives the
+ * The CI gate is `tests/contract/media/ogp-card.test.ts`, which drives the
  * REAL Worker through `SELF.fetch` and evaluates the SSR `<head>` each
  * public surface actually renders. `scripts/check-ogp/card.mjs --live
  * <baseUrl>` is the same engine pointed at a real origin. A rule cannot
@@ -524,7 +524,7 @@ ${findingRows}
     </tbody>
   </table>
 
-  <footer>my-web-2026 · Issue #421 · scripts/check-ogp/card.mjs / test/contract/media/ogp-card.test.ts</footer>
+  <footer>my-web-2026 · Issue #421 · scripts/check-ogp/card.mjs / tests/contract/media/ogp-card.test.ts</footer>
 </body>
 </html>
 `;

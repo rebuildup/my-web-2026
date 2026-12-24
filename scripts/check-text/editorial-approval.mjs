@@ -238,7 +238,7 @@ export const SURFACES_PATH = 'quality/text/editorial-surfaces.json';
 export const LEDGER_PATH = 'quality/text/editorial-approvals.json';
 
 /** The committed fixtures (the gate's own test corpus). */
-export const FIXTURE_DIR = 'test/fixtures/copy/editorial-approval';
+export const FIXTURE_DIR = 'scripts/check-text/fixtures/editorial-approval';
 
 /** The four verdicts, in report order. */
 export const VERDICTS = ['pass', 'fail', 'not run', 'not applicable'];
@@ -962,7 +962,7 @@ export function renderHtml(result, { fixtures = [], sourceSha = null, changeSet 
 </section>
 <section>
 	<h2>The four verdicts (fixtures)</h2>
-	<p class="meta">The committed fixtures under <code>test/fixtures/copy/editorial-approval/</code> resolve to these four states.</p>
+	<p class="meta">The committed fixtures under <code>scripts/check-text/fixtures/editorial-approval/</code> resolve to these four states.</p>
 	<table>
 		<thead><tr><th>fixture</th><th>verdict</th><th>what it proves</th></tr></thead>
 		<tbody>${fixtureRows}</tbody>

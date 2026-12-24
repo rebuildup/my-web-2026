@@ -48,7 +48,7 @@ drift 検出）になる。**出力された URL そのもの**が `content` / `
 
 | | CI ゲート | live チェック / レポート |
 | --- | --- | --- |
-| 入口 | `test/contract/media/ogp-card.test.ts` | `scripts/check-ogp/card.mjs --live <baseUrl>` |
+| 入口 | `tests/contract/media/ogp-card.test.ts` | `scripts/check-ogp/card.mjs --live <baseUrl>` |
 | 宣言の網羅性 | `scripts/check-ogp/card.mjs`（coverage mode、`validate:fast` 入り） | 同左 |
 | データ取得 | `SELF.fetch`（local worker / workerd test pool） | 実サーバーへの HTTP GET |
 | ポリシー | `scripts/ogp/card-contract.mjs` | 同左（1 engine, 2 front-ends） |
@@ -81,7 +81,7 @@ Chromium が必要（`pnpm run e2e:install`）。
 pnpm run ogp:card:check
 
 # 2. 実 SSR HTML に対するゲート（workerd test pool）
-pnpm exec vitest run test/contract/media/ogp-card.test.ts
+pnpm exec vitest run tests/contract/media/ogp-card.test.ts
 
 # 3. engine と coverage の unit test（node --test）
 node --test scripts/check-ogp/card.test.mjs
@@ -131,7 +131,7 @@ negative control つき）と、本番 shaped の media URL を固定してい�
   `docs/verification/seo/ogp-preview.png` の `.webp` 版（width 1200, quality 68）。
   中間 PNG はディスクに書かず、メモリ上の Buffer を `sharp` で WebP に
   再エンコードしている（`scripts/make-ogp-card/verification-report.mjs`）。
-- レポートの各行は `test/contract/fixtures/ogp-card-snapshot.json` から読む。
+- レポートの各行は `tests/contract/fixtures/ogp-card-snapshot.json` から読む。
   同ファイルは integration suite が実 SSR HTML と `toEqual` で照合している
   ため、画像は CI が検証していない document を描写し得ない。
 - リモート media URL は `<img>` として埋め込まず、URL をそのまま表示する

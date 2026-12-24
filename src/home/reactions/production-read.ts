@@ -17,7 +17,7 @@ import type { ReactionAggregate } from '../../http/reactions/schema.ts';
  * The query mirrors `aggregateByTarget` in
  * `src/http/reactions/api.ts` (the boundary owns the
  * per-principal variant). The two must not drift:
- * `test/contract/platform/data-source.test.ts` asserts that this
+ * `tests/contract/platform/data-source.test.ts` asserts that this
  * aggregate equals the boundary's aggregate over the same rows.
  *
  * The visitor's own reactions are NOT read here. They are scoped to

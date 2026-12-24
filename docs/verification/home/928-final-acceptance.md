@@ -52,7 +52,7 @@ skip link・`main#main` landmark あり。
 - reduced-motion: `prefers-reduced-motion: reduce` での全ページ capture
   済み。既存の `current-projects-reduced-motion.webp`（#968）と併せ、
   モーション抑制時も情報が失われないことを確認
-- 公開データ境界: `test/contract/privacy/projection.test.ts` の
+- 公開データ境界: `tests/contract/privacy/projection.test.ts` の
   契約（owner 未承認の位置・活動・予定データを公開面に出さない）に
   適合。プライバシー通知は footer の「データと保持期間」として描画
 

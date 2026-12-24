@@ -4,7 +4,7 @@
  * Capture the API key scope / revocation matrix artefact (Issue #442).
  *
  * The matrix is **measured**, not declared: it is printed by
- * `test/contract/auth/key-scope.test.ts`, which mints real keys with
+ * `tests/contract/auth/key-scope.test.ts`, which mints real keys with
  * `auth.api.createApiKey` against the local Miniflare D1 binding and
  * drives real requests through the Worker entry (`src/server.ts` →
  * Hono `externalBoundary`). This script runs that suite, extracts the
@@ -33,7 +33,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
-const TEST_FILE = 'test/contract/auth/key-scope.test.ts';
+const TEST_FILE = 'tests/contract/auth/key-scope.test.ts';
 const START = '<!-- api-key-scope-matrix:start -->';
 const END = '<!-- api-key-scope-matrix:end -->';
 const OUTPUT = 'docs/verification/security/api-key-scope-matrix.webp';

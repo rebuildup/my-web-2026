@@ -128,13 +128,13 @@ Zod が表現できる型・長さ違反は `400 invalid_body` のまま。
 ```bash
 # 1. 境界検証の unit テスト + local worker (workerd) での HTTP matrix
 pnpm exec vitest run src/http/core/validation.test.ts
-pnpm exec vitest run --reporter=verbose test/contract/edge/input-validation.test.ts
+pnpm exec vitest run --reporter=verbose tests/contract/edge/input-validation.test.ts
 
 # 2. 検証アーティファクト（WebP）の再生成
 pnpm run verification:input-matrix
 ```
 
-`test/contract/edge/input-validation.test.ts` は 33 ケースを実際の HTTP リクエストとして
+`tests/contract/edge/input-validation.test.ts` は 33 ケースを実際の HTTP リクエストとして
 local workerd pool（D1 / R2 binding 実物、API key は `withVerifyApiKey` seam の fixture）で
 実行し、観測した status / `error` code から matrix を出力する。WebP はその実測値の
 レンダリングであり、secret は含まれない（capture script が credential らしき行を検出したら

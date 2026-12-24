@@ -32,11 +32,11 @@ index route はどちらも `/admin` に正規化されるため1件に畳まれ
 
 | | CI ゲート | live チェック / レポート |
 | --- | --- | --- |
-| 入口 | `test/contract/seo/head.test.ts` | `scripts/check-seo/head.mjs --live <baseUrl>` |
+| 入口 | `tests/contract/seo/head.test.ts` | `scripts/check-seo/head.mjs --live <baseUrl>` |
 | データ取得 | `SELF.fetch`（local worker / workerd test pool） | 実サーバーへの HTTP GET |
 | ポリシー | `scripts/ogp/card.mjs` | `scripts/ogp/card.mjs`（同一） |
 
-`test/contract/seo/head.test.ts` は `pnpm run validate:fast` の `pnpm run test` 内で CI ごとに走る。
+`tests/contract/seo/head.test.ts` は `pnpm run validate:fast` の `pnpm run test` 内で CI ごとに走る。
 `scripts/check-seo/head.mjs` は手元で任意の origin を pointed して確認するためのもの。
 
 ## 再現手順
@@ -44,7 +44,7 @@ index route はどちらも `/admin` に正規化されるため1件に畳まれ
 ### CI ゲート（リポジトリローカル）
 
 ```bash
-pnpm exec vitest run test/contract/seo/head.test.ts
+pnpm exec vitest run tests/contract/seo/head.test.ts
 ```
 
 期待結果: `Test Files 1 passed` / `Tests 20 passed`。workerd test pool 上で実行し、
@@ -70,7 +70,7 @@ live 実行先の D1 に published 行が無いと `/portfolio/my-web-2026` は 
 pnpm run seo:head:check -- --live http://localhost:5173 --html .tmp/seo-head-report.html
 ```
 
-`test/contract/seo/head.test.ts` の判定を HTML 化して `.tmp/` に置く。画像版の
+`tests/contract/seo/head.test.ts` の判定を HTML 化して `.tmp/` に置く。画像版の
 renderer（chromium で撮影し `sharp` で WebP へ変換していた）は Issue #1621 で削除した。
 
 ## このゲートが見つけた実際の欠陥（Issue #418 で修正）

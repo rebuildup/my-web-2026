@@ -21,7 +21,7 @@
  * devDependency and is never imported by the Worker / SSR.
  *
  * The JSON-LD shown in the report is read from
- * `test/contract/fixtures/structured-data-snapshot.json`, which the
+ * `tests/contract/fixtures/structured-data-snapshot.json`, which the
  * integration suite compares with `toEqual` against real SSR HTML —
  * so the committed screenshot can never describe a document that CI
  * did not verify.
@@ -58,7 +58,7 @@ const WEBP_QUALITY = 75;
 const CAPTURE_SCALE = 0.9;
 
 const CONTRACT = join(ROOT, 'src/editorial/structured-data/contract.json');
-const SNAPSHOT = join(ROOT, 'test/contract/fixtures/structured-data-snapshot.json');
+const SNAPSHOT = join(ROOT, 'tests/contract/fixtures/structured-data-snapshot.json');
 
 /** Every suite whose file path contains this filter. */
 const SUITE_FILTER = 'structured-data';

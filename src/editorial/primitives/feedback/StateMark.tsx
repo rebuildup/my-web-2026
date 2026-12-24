@@ -32,11 +32,11 @@ import { css, cx } from '../../../../styled-system/css';
  * ------------------------------------
  * An `<svg>` is the obvious way to draw these and it was the first
  * implementation. It does not survive this repository's own XSS
- * boundary test: `test/fixtures/markdown-xss-fixtures.ts` treats ANY
+ * boundary test: `tests/fixtures/markdown/xss.ts` treats ANY
  * `<svg` inside the rendered article region as executable markup
  * (Issue #451, `<svg onload>`), and the portfolio list renders one
  * card per `<article>` — so a decorative inline svg fails
- * `test/contract/media/markdown-xss.test.ts`. Weakening that oracle
+ * `tests/contract/media/markdown-xss.test.ts`. Weakening that oracle
  * to admit first-party svg would trade a security invariant for a
  * decorative convenience, so the shapes are drawn with CSS
  * `clip-path` / `border-radius` instead. Each kind is ONE element

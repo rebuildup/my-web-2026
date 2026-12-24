@@ -4903,7 +4903,7 @@
 					"before": null,
 					"after": "GitHub のリリース、公開記事、Portfolio の公開作品を一つの時系列で読むページ。各項目はソースが記録した日付と出典を併記し、ソースごとの観測状態を表示します。",
 					"verdict": "intentional",
-					"note": "head() の description。OGP snapshot (test/contract/fixtures/ogp-card-snapshot.json) と同一文字列。ソース状態併記・日付はソース記録値のみという契約をそのまま述べる。"
+					"note": "head() の description。OGP snapshot (tests/contract/fixtures/ogp-card-snapshot.json) と同一文字列。ソース状態併記・日付はソース記録値のみという契約をそのまま述べる。"
 				},
 				{
 					"path": "src/routes/activity/Page.tsx",

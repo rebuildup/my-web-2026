@@ -5,6 +5,13 @@ v0.11.3 の単一カード構成（ADR-0024）を撤回し、`github.com/rebuild
 `docs/adr/ADR-0025-github-profile-assets.md`、旧カードの契約は
 ADR-0024（deprecated）が正本。
 
+> **記録の読み方**: 本文が測定根拠として引用する
+> `scripts/capture-github/profile-motion.mjs` と
+> `scripts/audit/profile-frames.mjs` は Issue #1621 で削除した（出力していた
+> 証跡画像は Issue #1622 で撤去済み）。以下の「16/16 PASS」「TOTAL issues=0」
+> は削除時点の実測記録であり、現在の再現手順ではない。幾何・モーションの
+> 現在の担保は `pnpm run test` と `pnpm run typecheck` が持つ。
+
 ## 1. 媒体としての制約（GitHub README の実測に基づく）
 
 - カスタム CSS・`style` 属性・`class` はサニタイズされる。使える

@@ -334,6 +334,34 @@ describe('AC2 — remaining order semantics', () => {
 	});
 });
 
+/**
+ * Drive a fixed-window budget until the limiter refuses one request.
+ *
+ * The budget is counted per client in a fixed one-minute window, so a sweep
+ * that straddles a minute boundary starts counting again mid-loop and the
+ * burst finishes under the limit even though the limiter is correct. Each
+ * attempt therefore uses its own client IP: a client the limiter has never
+ * seen starts inside a fresh window, and the sweep that trips has proved the
+ * budget for a real client (120 or 30 successes, then a 429).
+ */
+async function sweepBudget(
+	budget: number,
+	ipPrefix: string,
+	send: (index: number, ip: string) => Promise<Response>,
+	attempts = 3,
+): Promise<number[]> {
+	let last: number[] = [];
+	for (let attempt = 0; attempt < attempts; attempt += 1) {
+		const ip = `${ipPrefix}${attempt}`;
+		last = [];
+		for (let i = 0; i <= budget; i += 1) last.push((await send(i, ip)).status);
+		if (last[budget] === 429) return last;
+	}
+	throw new Error(
+		`a budget of ${budget} requests was never refused (statuses: ${last.join(', ')})`,
+	);
+}
+
 describe('AC3/AC4 — limits and abuse surface', () => {
 	it('rejects a serialized record over 16 KiB', async () => {
 		// Every field stays inside its own cap, but the SUM exceeds the
@@ -390,10 +418,8 @@ VALUES ('runtimes', ?, '{"name":"filler"}', 1, '2026-01-01T00:00:00.000Z', '2026
 	});
 
 	it('enforces the 30/min write budget per client', async () => {
-		const ip = '10.55.0.9';
-		const statuses: number[] = [];
-		for (let i = 0; i < 31; i += 1) {
-			const res = await api('/runtimes', {
+		const statuses = await sweepBudget(30, '10.66.1.', (i, ip) =>
+			api('/runtimes', {
 				method: 'POST',
 				body: {
 					name: `rt-${i}`,
@@ -403,20 +429,16 @@ VALUES ('runtimes', ?, '{"name":"filler"}', 1, '2026-01-01T00:00:00.000Z', '2026
 					updated_by: 't',
 				},
 				ip,
-			});
-			statuses.push(res.status);
-		}
+			}),
+		);
 		expect(statuses.slice(0, 30)).toEqual(Array(30).fill(201));
 		expect(statuses[30]).toBe(429);
 	});
 
 	it('enforces the 120/min read budget per client', async () => {
-		const ip = '10.55.0.10';
-		let last = 0;
-		for (let i = 0; i < 121; i += 1) {
-			last = (await api('/projects', { ip })).status;
-		}
-		expect(last).toBe(429);
+		const statuses = await sweepBudget(120, '10.66.2.', (i, ip) => api('/projects', { ip }));
+		expect(statuses.slice(0, 120)).toEqual(Array(120).fill(200));
+		expect(statuses[120]).toBe(429);
 	});
 
 	it('rejects credential-shaped values without echoing them', async () => {

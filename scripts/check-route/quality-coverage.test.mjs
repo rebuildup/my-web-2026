@@ -5,14 +5,12 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { isDynamicId, isSampleUnderRoute, publishedPathForId } from '../lib/route-id.mjs';
 import {
 	checkRouteQualityCoverage,
 	deriveRoutesFromFiles,
 	evaluateCoverage,
-	isDynamicId,
-	isSampleUnderRoute,
 	parseRouteTreeIds,
-	publishedPathForId,
 	renderReport,
 } from './quality-coverage.mjs';
 

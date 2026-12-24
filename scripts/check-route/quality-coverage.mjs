@@ -78,7 +78,13 @@ import { dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArg } from '../lib/cli.mjs';
 import { headSha } from '../lib/git.mjs';
-import { escapeHtml, escapeRegExp } from '../lib/text/escape.mjs';
+import {
+	ROUTE_ID_PATTERN,
+	isDynamicId,
+	isSampleUnderRoute,
+	publishedPathForId,
+} from '../lib/route-id.mjs';
+import { escapeHtml } from '../lib/text/escape.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
@@ -93,46 +99,6 @@ const AUDIENCES = new Set(['public', 'admin', 'internal']);
 
 /** Reasons that mean "the author wrote nothing". */
 const PLACEHOLDER_REASONS = new Set(['tbd', 'todo', 'n/a', 'na', 'none', 'later', '-']);
-
-/** `createFileRoute('/admin/invitations_/accept')` — the route id. */
-const ROUTE_ID_PATTERN = /createFileRoute\(\s*(['"])([^'"]+)\1/;
-
-/**
- * Normalise a TanStack route id to the path a visitor types.
- *
- * The id carries two conventions that are not part of the URL: a
- * trailing `_` opts a segment out of nesting (`/admin/invitations_`
- * is the URL `/admin/invitations`), and an index route keeps a trailing
- * slash (`/portfolio/`). Both are directory/parent mechanics.
- */
-export function publishedPathForId(id) {
-	const segments = id
-		.split('/')
-		.filter((segment) => segment.length > 0)
-		.map((segment) => segment.replace(/_$/, ''));
-	return `/${segments.join('/')}`;
-}
-
-/** A route is dynamic when any segment is a `$param`. */
-export function isDynamicId(id) {
-	return id.split('/').some((segment) => segment.startsWith('$'));
-}
-
-/**
- * Is `sample` a concrete instance of the route published as `id`?
- *
- * A dynamic segment (`$slug`) is a placeholder, so it matches exactly
- * one concrete segment: `/portfolio/my-web-2026` is an instance of
- * `/portfolio/$slug`, while `/portfolio` and `/portfolio/a/b` are not.
- */
-export function isSampleUnderRoute(id, sample) {
-	const pattern = id
-		.split('/')
-		.filter((segment) => segment.length > 0)
-		.map((segment) => (segment.startsWith('$') ? '[^/]+' : escapeRegExp(segment.replace(/_$/, ''))))
-		.join('/');
-	return new RegExp(`^/${pattern}$`).test(sample);
-}
 
 /** Characters that can continue a URL path token in an evidence file. */
 const PATH_TOKEN_CHAR = /[A-Za-z0-9_./$-]/;

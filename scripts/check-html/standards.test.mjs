@@ -20,6 +20,7 @@ import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { publishedPathForId } from '../lib/route-id.mjs';
 import {
 	effectiveFindings,
 	evaluateRoutes,
@@ -32,7 +33,6 @@ import {
 	ManifestError,
 	evaluateInventory,
 	loadManifest,
-	publishedPathForId,
 	runOfflineCheck,
 } from './standards.mjs';
 

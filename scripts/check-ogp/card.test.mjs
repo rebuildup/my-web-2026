@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { isSampleUnderRoute } from '../lib/route-id.mjs';
 import {
 	evaluateSocialCard,
 	evaluateSocialCards,
@@ -12,7 +13,6 @@ import {
 } from '../ogp/card-contract.mjs';
 import {
 	evaluateCoverage,
-	isSampleUnderRoute,
 	parseRoutePaths,
 	policyFromContract,
 	publicSurfaces,

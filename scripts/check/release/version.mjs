@@ -83,7 +83,10 @@ const activePaths = [
 // explicitly historical records whose manifests legitimately name past
 // releases (guard#179 / Issue #1623). The exemption is one literal subtree,
 // never `src/portfolio` at large: a literal anywhere else under `src/` still
-// fails.
+// fails. The subtree boundary is enforced by checkPublicationSnapshots in
+// scripts/check/release/assets.mjs — only released <semver>/ snapshot
+// records may live there, so off-contract content fails that gate instead
+// of inheriting this exemption.
 const historicalRecordPrefixes = ['src/portfolio/publication/'];
 const releaseLiteral = /(?<![\d.])v?0\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?![\d.])/;
 const offenders = activePaths.filter(

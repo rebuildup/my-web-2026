@@ -32,7 +32,7 @@ of trusting the image.
 | `operator-mfa-checklist.webp` | #469 | `pnpm run verify:operator-mfa-checklist-screenshot` |
 | `r2-restore-proof.webp` | #462 | `pnpm run r2:restore:proof:report` |
 | `d1-backup-restore.webp` | #461 | 画像は撤去。判定は `pnpm run d1:backup:proof` |
-| `cloudflare-config-drift.webp` | #480 | `pnpm run cf:config:drift:report` |
+| `cloudflare-config-drift.webp` | #480 | 画像は撤去。判定は `pnpm run cf:config:drift:check`（`pnpm run cf:config:drift:report` は `.tmp/` に HTML を書く） |
 | `anomaly-monitor-fixture.webp` | #481 | `pnpm run verify:anomaly-monitor-screenshot` |
 | `r2-public-delivery-gate.webp` | #634 | `pnpm run r2:public-delivery:report` — see [`## r2-public-delivery-gate.webp`](#r2-public-delivery-gatewebp-issue-634) |
 

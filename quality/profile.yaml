@@ -994,7 +994,6 @@ release_quality_dashboard:
   command: 'pnpm run quality:dashboard:check'
   record_command: 'pnpm run quality:dashboard:record'
   report_command: 'pnpm run quality:dashboard:report'
-  screenshot_command: 'pnpm run verify:quality-dashboard-screenshot'
   tests:
     - 'node --test scripts/release/quality-dashboard.test.mjs'
     - 'node --test scripts/record-release/quality-runs.test.mjs'
@@ -1036,7 +1035,6 @@ release_gate_coverage:
   fixtures: 'quality/fixtures/release-gate/{pass,missing-required-check,unregistered-command}.json'
   command: 'pnpm run release:gate:check'
   report_command: 'pnpm run release:gate:report'
-  screenshot_command: 'pnpm run verify:release-gate-screenshot'
   tests: 'node --test scripts/check-release/gate-coverage.test.mjs'
   gate: fast
   gate_placement: 'validate:fast, after `pnpm run app:icons:check` and before the trailing `pnpm run tools:artifact:check`'
@@ -1078,7 +1076,6 @@ integration_scope_ledger:
   fixtures: 'src/http/integrations/fixtures.ts (local, synthetic requirements; frozen clock)'
   probe_fixtures: 'quality/fixtures/integration-scope/{pass,published-without-allowlist,missing-revocation,false-green-approval,roster-drift,deferred-with-requirement}.json'
   command: 'pnpm run integration:scope:check'
-  screenshot_command: 'pnpm run verify:integrations-scope-screenshot'
   tests: 'node --test scripts/check-integrations/scope.test.mjs && node --test scripts/make-integrations/scope-report.test.mjs'
   gate: fast
   gate_placement: 'validate:fast, immediately after `pnpm run release:gate:check`'
@@ -1704,7 +1701,6 @@ r2_media_key_set_audit:
 
 operator_mfa_audit:
   command: 'pnpm run check:operator-mfa'
-  report_command: 'pnpm run verify:operator-mfa-checklist-screenshot'
   implementation: 'scripts/check-operator/mfa.mjs (gate) + scripts/lib/runtime/mfa-audit.mjs (pure policy seam)'
   tests: 'node --test scripts/check-operator/mfa.test.mjs && node --test scripts/make-operator-mfa/checklist-report.test.mjs'
   fixtures: 'quality/fixtures/operator-mfa/*.json'

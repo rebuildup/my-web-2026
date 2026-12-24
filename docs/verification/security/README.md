@@ -19,21 +19,21 @@ of trusting the image.
 | `headers-browser.webp` | #449 | 画像は撤去。判定は `pnpm run security:headers:check`（`tests/contract/edge/security-headers.test.ts`） |
 | `markdown-xss-fixture.webp` | #451 | capture generator is **not** in the repository — see [`## markdown-xss-fixture.webp`](#markdown-xss-fixturewebp); the same properties are asserted on every push by `pnpm exec vitest run tests/contract/media/markdown-xss.test.ts` and by `pnpm run e2e` |
 | `webhook-signature-fixture.webp` | #463 | `pnpm run webhook:fixture:report` |
-| `integration-scope-review.webp` | #464 | `pnpm run verify:integrations-scope-screenshot` |
+| `integration-scope-review.webp` | #464 | 画像は撤去。判定は `pnpm run integration:scope:check` |
 | `error-redaction-page.webp` | #457 | `pnpm run capture:error-redaction-report` |
 | `log-redaction-test.webp` | #467 | HTML: `node scripts/log/redaction-report.mjs` — see [`## log-redaction-test.webp`](#log-redaction-testwebp) |
 | `reactions-rate-limit.webp` | #456 | `pnpm run verification:write-rate-limit` |
 | `tool-artifact-inventory.webp` | #466 | 画像は撤去。判定は `pnpm run tools:artifact:check` と `src/tools/artifact-inventory.ts` の test |
-| `release-gate-missing-check.webp` | #508 | `pnpm run verify:release-gate-screenshot` |
+| `release-gate-missing-check.webp` | #508 | 画像は撤去。判定は `pnpm run release:gate:check` |
 | `security-txt-browser.webp` | #468 | 画像は撤去。判定は `src/http/security-txt/document.test.ts` と `src/http/security-txt/router.test.ts` |
 | `secrets-status-only.webp` | #477 | `pnpm run secrets:status:report` |
 | `disclosure-runbook.webp` | #478 | 画像は撤去。判定は `pnpm run security:disclosure:check` |
 | `threat-model-diagram.webp` | #479 | 画像は撤去。判定は `pnpm run threat:model:report` と `scripts/check-threat/model.test.mjs` |
-| `operator-mfa-checklist.webp` | #469 | `pnpm run verify:operator-mfa-checklist-screenshot` |
+| `operator-mfa-checklist.webp` | #469 | 画像は撤去。判定は `pnpm run check:operator-mfa` |
 | `r2-restore-proof.webp` | #462 | `pnpm run r2:restore:proof:report` |
 | `d1-backup-restore.webp` | #461 | 画像は撤去。判定は `pnpm run d1:backup:proof` |
 | `cloudflare-config-drift.webp` | #480 | 画像は撤去。判定は `pnpm run cf:config:drift:check`（`pnpm run cf:config:drift:report` は `.tmp/` に HTML を書く） |
-| `anomaly-monitor-fixture.webp` | #481 | `pnpm run verify:anomaly-monitor-screenshot` |
+| `anomaly-monitor-fixture.webp` | #481 | 画像は撤去。判定は `pnpm run anomaly:fixture:proof` |
 | `r2-public-delivery-gate.webp` | #634 | `pnpm run r2:public-delivery:report` — see [`## r2-public-delivery-gate.webp`](#r2-public-delivery-gatewebp-issue-634) |
 
 ## `anomaly-monitor-fixture.webp` (Issue #481)
@@ -55,7 +55,7 @@ Regenerate:
 
 ```bash
 pnpm run anomaly:fixture:proof             # fixture proof（status-only）
-pnpm run verify:anomaly-monitor-screenshot # -> この画像（WebP）
+pnpm run anomaly:fixture:proof   # 判定（画像は Issue #1621 で撤去）
 ```
 
 ## `disclosure-runbook.webp` (Issue #478)
@@ -228,7 +228,7 @@ Regenerate:
 ```bash
 pnpm run release:gate:check             # the verdict (exit 0 / 1)
 pnpm run release:gate:report            # .tmp/release-gate-report.html
-pnpm run verify:release-gate-screenshot # WebP at the path above
+pnpm run release:gate:check   # verdict（画像は撤去）
 ```
 
 The Issue names `release-gate-missing-check.png`; the artefact ships as
@@ -262,7 +262,7 @@ adapter を記録したものであり、公開済み接続を記録したもの
 契約の本文は
 [`docs/security/api/token-scope.md`](../../security/api/token-scope.md)。
 判定は `pnpm run integration:scope:check`、画像は
-`pnpm run verify:integrations-scope-screenshot` が生成する。
+`pnpm run integration:scope:check` が判定する（画像は Issue #1621 で撤去）。
 
 ## `webhook-signature-fixture.webp`
 
@@ -725,7 +725,7 @@ Regenerate:
 
 ```bash
 pnpm run check:operator-mfa                              # verdict (exit 0 / 1 / 2)
-pnpm run verify:operator-mfa-checklist-screenshot       # HTML + WebP at the path above
+pnpm run check:operator-mfa   # verdict（画像は撤去）
 node --test scripts/check-operator/mfa.test.mjs         # the assertions behind both
 ```
 

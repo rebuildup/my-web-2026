@@ -87,7 +87,7 @@ pnpm exec vitest run tests/contract/media/ogp-card.test.ts
 node --test scripts/check-ogp/card.test.mjs
 
 # 4. このディレクトリのレポート画像と、その元になる HTML
-pnpm run verify:ogp-card-screenshot
+pnpm run ogp:card:check
 ```
 
 ### live チェック（任意の実サーバーに対して）
@@ -130,7 +130,7 @@ negative control つき）と、本番 shaped の media URL を固定してい�
 - `ogp-preview.webp` — Issue が要求する
   `docs/verification/seo/ogp-preview.png` の `.webp` 版（width 1200, quality 68）。
   中間 PNG はディスクに書かず、メモリ上の Buffer を `sharp` で WebP に
-  再エンコードしている（`scripts/make-ogp-card/verification-report.mjs`）。
+  再エンコードしていた（`scripts/make-ogp-card/verification-report.mjs`、Issue #1621 で撤去）。
 - レポートの各行は `tests/contract/fixtures/ogp-card-snapshot.json` から読む。
   同ファイルは integration suite が実 SSR HTML と `toEqual` で照合している
   ため、画像は CI が検証していない document を描写し得ない。

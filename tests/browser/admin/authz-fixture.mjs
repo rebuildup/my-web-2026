@@ -6,7 +6,7 @@
  *
  *   - `tests/browser/admin/authorization.spec.ts` — asserts the matrix in a real
  *     browser against the local preview server.
- *   - `scripts/admin/authz-shoot.mjs` — probes the same matrix and
+ *   - `tests/browser/admin/authorization.spec.ts` — probes the same matrix and
  *     renders the verification artefact
  *     `docs/verification/security/admin-authorization-matrix.webp`.
  *
@@ -37,77 +37,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { makeSignature } from 'better-auth/crypto';
-import { executeBatch } from '../d1/driver.mjs';
-
-/** The three caller identities the matrix compares. */
-export const IDENTITIES = Object.freeze(['anonymous', 'member', 'admin']);
-
-export const IDENTITY_LABELS = Object.freeze({
-	anonymous: '匿名 (未認証)',
-	member: 'サインイン済・非管理者',
-	admin: '管理者 (role=admin)',
-});
-
-/**
- * Identities whose responses must carry NO private marker at all. The
- * admin column is different: it is ALLOWED to render the rows it
- * manages, so only the API key plaintext (which the product never shows
- * twice) is asserted absent there.
- */
-export const NEGATIVE_IDENTITIES = Object.freeze(['anonymous', 'member']);
-
-/** Column labels + expectations for the internal API matrix. */
-export const API_COLUMNS = Object.freeze(['anonymous', 'insufficient', 'authorized']);
-
-export const API_LABELS = Object.freeze({
-	anonymous: 'API key なし',
-	insufficient: '別スコープの key',
-	authorized: '必要スコープの key',
-});
-
-/**
- * Fixture constants. `.invalid` is reserved by RFC 2606, so none of
- * these can address a real person; `KEY_NAME` is the display name the
- * admin UI renders, and is what the leak assertions hunt for.
- */
-export const FIXTURE = Object.freeze({
-	adminUserId: 'e2e-authz-admin',
-	adminEmail: 'authz-admin@e2e.invalid',
-	memberUserId: 'e2e-authz-member',
-	memberEmail: 'authz-member@e2e.invalid',
-	inviteeEmail: 'authz-invitee@e2e.invalid',
-	keyName: 'authz-e2e-key',
-	/** Opaque session tokens for the two fixture identities. */
-	adminToken: 'e2e-authz-admin-session-token',
-	memberToken: 'e2e-authz-member-session-token',
-	acceptToken: 'authz-e2e-accept-token-aaaaaaaaaaaa',
-	counterKey: 'authz-e2e',
-	/**
-	 * Reactions targets are registry-gated (Issue #934): the fixture
-	 * uses the registered `home-page` key rather than the counter key,
-	 * which is not a reaction target and is refused with
-	 * `invalid_target` before the scope check can matter.
-	 */
-	reactionTargetKey: 'home-page',
-});
-
-/**
- * The two scoped API keys, regenerated per run.
- *
- * They are random, not constants: the fixture writes the row the api-key
- * plugin would have written (see `seedAdminAuthzFixture`) and the
- * plaintext stays in memory, so a leaked copy of this module still
- * cannot authenticate anything.
- */
-export function generateApiKeyPlaintexts() {
-	const bytes = new Uint8Array(24);
-	crypto.getRandomValues(bytes);
-	const suffix = Buffer.from(bytes).toString('hex');
-	return {
-		access_counter: `mk_e2elocal_${suffix}_a`,
-		reactions: `mk_e2elocal_${suffix}_r`,
-	};
-}
+import { executeBatch } from '../../../scripts/d1/driver.mjs';
 
 /**
  * Admin UI routes and the outcome each identity gets.
@@ -415,24 +345,7 @@ export function leakedMarkerIds(body, markers) {
 	return markers.filter((marker) => body.includes(marker.value)).map((marker) => marker.id);
 }
 
-/** Resolve a `Location` header against the request path. */
-export function resolveLocation(res, requestPath) {
-	const location = res.headers.get('location');
-	if (!location) return null;
-	return new URL(location, `https://example.com${requestPath}`).pathname;
-}
-
 /** `redirect:<path>` / `page` → whether the response matches. */
-export function routeOutcomeMatches(outcome, res, requestPath) {
-	if (outcome === 'page') return res.status === 200;
-	if (typeof outcome === 'string' && outcome.startsWith('redirect:')) {
-		const target = outcome.slice('redirect:'.length);
-		const inRange = res.status >= 300 && res.status < 400;
-		const location = resolveLocation(res, requestPath);
-		return inRange && location === target && location !== requestPath;
-	}
-	return false;
-}
 
 /**
  * `fetch` with a bounded timeout and one retry.
@@ -474,151 +387,4 @@ export function markerOutcomeMatches(identity, allowedIds, seenIds) {
 	const allowed = [...allowedIds].sort();
 	if (identity !== 'admin') return seen.length === 0;
 	return seen.length === allowed.length && seen.every((id, index) => id === allowed[index]);
-}
-
-/**
- * Run the whole matrix once against a live local server.
- *
- * Returns one row per matrix entry with the observed result per
- * identity plus whether it matched the expectation. Both callers
- * (`tests/browser/admin/authorization.spec.ts` and `scripts/admin/authz-shoot.mjs`)
- * consume this same shape, so the assertion and the picture can never
- * disagree about what was observed.
- */
-export async function collectMatrix({ baseUrl, fixture, fetchImpl = probeFetch }) {
-	const { cookies, markers, keys } = fixture;
-	if (!cookies || !markers || !keys) {
-		throw new Error('collectMatrix needs the bundle returned by seedAdminAuthzFixture()');
-	}
-	const results = { routes: [], api: [], markers };
-
-	// Probe one identity at a time, column by column, instead of one
-	// route at a time across all identities. `/admin/keys` loads the
-	// Better Auth API-key plugin, and after that page has been rendered
-	// the local preview server stops answering session-authenticated
-	// requests (see the PR body). Keeping that page until every other
-	// observation is captured is what makes the local run complete
-	// instead of truncating halfway down the table.
-	const observedByRoute = new Map(ADMIN_ROUTE_MATRIX.map((row) => [row.path, { observed: {} }]));
-	for (const identity of IDENTITIES) {
-		const rows = ADMIN_ROUTE_MATRIX.filter(
-			(row) => !(identity === 'admin' && row.path === '/admin/keys'),
-		);
-		for (const row of rows) {
-			const res = await fetchImpl(new URL(row.path, baseUrl), {
-				redirect: 'manual',
-				headers: cookies[identity] ? { cookie: cookies[identity] } : undefined,
-			});
-			const body = await res.text();
-			const seen = leakedMarkerIds(body, markers);
-			observedByRoute.get(row.path).observed[identity] = {
-				status: res.status,
-				location: resolveLocation(res, row.path),
-				markers: seen,
-				matched:
-					routeOutcomeMatches(row.expected[identity], res, row.path) &&
-					markerOutcomeMatches(identity, identity === 'admin' ? row.adminSees : [], seen),
-			};
-		}
-	}
-
-	for (const row of API_MATRIX) {
-		const sufficient = keys[row.scope];
-		const insufficient = keys[row.scope === 'access_counter' ? 'reactions' : 'access_counter'];
-		const observed = {};
-		for (const [column, token] of Object.entries({
-			anonymous: null,
-			insufficient,
-			authorized: sufficient,
-		})) {
-			const res = await fetchImpl(new URL(row.path, baseUrl), {
-				method: row.method,
-				redirect: 'manual',
-				// `csrfGuard` refuses an unsafe method that carries no
-				// same-origin signal, so every probe declares the origin
-				// it is calling — the same thing a first-party caller
-				// does. `tests/browser/security/csrf.spec.ts` owns the refusal contract.
-				headers: {
-					origin: new URL(baseUrl).origin,
-					...(row.body ? { 'content-type': 'application/json' } : {}),
-					...(token ? { authorization: `Bearer ${token}` } : {}),
-				},
-				...(row.body ? { body: JSON.stringify(row.body) } : {}),
-			});
-			const text = await res.text();
-			const seen = leakedMarkerIds(text, markers);
-			observed[column] = {
-				status: res.status,
-				markers: seen,
-				matched: res.status === API_EXPECTED[column] && seen.length === 0,
-			};
-		}
-		results.api.push({ ...row, observed });
-	}
-
-	// Last, because it is the observation that can wedge the local
-	// preview server. Everything else is already captured at this point.
-	const keysRoute = ADMIN_ROUTE_MATRIX.find((row) => row.path === '/admin/keys');
-	const res = await fetchImpl(new URL(keysRoute.path, baseUrl), {
-		redirect: 'manual',
-		headers: { cookie: cookies.admin },
-	});
-	const keysBody = await res.text();
-	const keysSeen = leakedMarkerIds(keysBody, markers);
-	observedByRoute.get(keysRoute.path).observed.admin = {
-		status: res.status,
-		location: resolveLocation(res, keysRoute.path),
-		markers: keysSeen,
-		matched:
-			routeOutcomeMatches(keysRoute.expected.admin, res, keysRoute.path) &&
-			markerOutcomeMatches('admin', keysRoute.adminSees, keysSeen),
-	};
-
-	for (const row of ADMIN_ROUTE_MATRIX)
-		results.routes.push({ ...row, ...observedByRoute.get(row.path) });
-
-	return results;
-}
-
-/**
- * Refuse to probe a port that already has a server on it.
- *
- * `waitForServer` would otherwise be satisfied by a STALE server (left
- * over from an earlier run, or a sibling worker) while the bootstrap
- * this script just spawned is still applying migrations. Every probe
- * would then hit the wrong process, and the matrix would report the
- * other server's behaviour. Failing loudly is the only honest option.
- */
-export async function assertPortFree(baseUrl) {
-	try {
-		await fetch(new URL('/api/v1/health', baseUrl), {
-			signal: AbortSignal.timeout(2000),
-		});
-	} catch {
-		return;
-	}
-	const remedy = [
-		'Stop it first, or point the run at another port (ADMIN_AUTHZ_PORT). Probing a server this',
-		"script did not start would report that other process's behaviour as this environment's matrix.",
-	].join(' ');
-	throw new Error(`something is already serving ${baseUrl}. ${remedy}`);
-}
-
-/**
- * Wait for a local server to answer. Used by the screenshot script after
- * it starts `scripts/tasks/bootstrap.mjs`, so the artefact is
- * reproducible from one command.
- */
-export async function waitForServer(baseUrl, { timeoutMs = 60_000 } = {}) {
-	const deadline = Date.now() + timeoutMs;
-	while (Date.now() < deadline) {
-		try {
-			const res = await fetch(new URL('/api/v1/health', baseUrl));
-			if (res.ok) return;
-		} catch {
-			// Not listening yet.
-		}
-		await new Promise((r) => setTimeout(r, 500));
-	}
-	throw new Error(`server at ${baseUrl} did not become ready within ${timeoutMs}ms`);
 }

@@ -25,7 +25,7 @@ deferred 扱い）はどれも **promote されていない**。つまり現時�
 | 候補 roster と現在の status | [`docs/domain/surface/integrations.md`](../../domain/surface/integrations.md) の Current state 表 | domain 文書が roster を所有 |
 | 「その grant を使ってよいか」の判定 | [`src/http/integrations/scope-review.ts`](../../../src/http/integrations/scope-review.ts) `reviewConnection()` | adapter（純関数） |
 | 宣言と判定の照合 | [`scripts/check-integrations/scope.mjs`](../../../scripts/check-integrations/scope.mjs) | gate（`pnpm run integration:scope:check`） |
-| 上記の測定結果 | `.tmp/`（`pnpm run verify:integrations-scope-screenshot` が描画） | 検証 report |
+| 上記の測定結果 | `.tmp/`（`pnpm run integration:scope:check` が出力） | 検証 report |
 
 宣言（ledger）と判定（adapter）は別ファイルなので、**一致は gate が測定する**。
 ledger が `approved` と書いても、gate が adapter を実行して verdict が違えば
@@ -131,7 +131,7 @@ snake_case 固定で message を持たない（upstream の error 文字列は�
 
 ```bash
 pnpm run integration:scope:check             # 判定（exit 0 / 1）
-pnpm run verify:integrations-scope-screenshot # WebP report
+pnpm run integration:scope:check
 node --test scripts/check-integrations/scope.test.mjs
 pnpm exec vitest run src/http/integrations   # adapter / fixtures / 未公開の固定
 ```

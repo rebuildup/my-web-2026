@@ -46,7 +46,7 @@ exist, no retention number nobody can read off a table.
   ```bash
   pnpm exec vitest run tests/contract/privacy/data-lifecycle.test.ts \
     src/privacy/data-lifecycle.test.ts src/home/privacy/notice.test.tsx
-  pnpm run verify:data-lifecycle-screenshot   # 同じ suite を実行し、レポートを撮影する
+  pnpm run test                              # src/privacy/data-lifecycle.test.ts と同じ suite
   ```
 
 - **画像について**
@@ -60,8 +60,8 @@ exist, no retention number nobody can read off a table.
   超過したら何も書かずに失敗する。
   dev サーバーは Infisical の secret に依存するため、この作業環境からは実画面を
   起動できない（Issue #511 と同じ制約）。生成器
-  `scripts/make-data/lifecycle-report.mjs` は commit 済みで、fixture による契約テスト
-  （`scripts/make-data/lifecycle-report.test.mjs`）を持つ。レポート本文には secret・
+  `src/privacy/data-lifecycle.test.ts` が契約テストを持ち、レポートの公開可否も
+  そこで判定する（撮影 entry point は Issue #1621 で撤去）。レポート本文には secret・
   Cookie 値・保存行は一切含まれない。
 
 - **将来の手作業**

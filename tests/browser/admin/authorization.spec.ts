@@ -9,7 +9,7 @@ import {
 	leakedMarkerLabels,
 	markerOutcomeMatches,
 	seedAdminAuthzFixture,
-} from '../../../scripts/admin/authz-fixture.mjs';
+} from './authz-fixture.mjs';
 
 /**
  * @typedef {Awaited<ReturnType<typeof seedAdminAuthzFixture>>} Fixture

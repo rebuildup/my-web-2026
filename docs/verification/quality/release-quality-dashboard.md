@@ -119,7 +119,7 @@ fail-open しかけだった分岐をそれぞれテストしています。
 ```bash
 pnpm run quality:dashboard:record          # 既存 command を実行し .tmp/release-quality-runs.json を書く
 pnpm run quality:dashboard:report          # .tmp/release-quality-dashboard.html を再生成（読み取り専用）
-pnpm run verify:quality-dashboard-screenshot  # 上記 HTML を WebP 化して docs/verification/quality/ へ
+pnpm run quality:dashboard:check   # roster を解決して verdict を出す（画像は撤去）
 ```
 
 `quality:dashboard:check` は roster の構造を検証し、集計 1 行を標準出力に出します。

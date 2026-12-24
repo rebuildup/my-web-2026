@@ -3,7 +3,6 @@ import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
 import { PageHero } from '../../editorial/primitives/blocks/scaffold/PageHero.tsx';
 import { PageSection } from '../../editorial/primitives/blocks/scaffold/PageSection.tsx';
 import { SectionHeading } from '../../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
-import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
 import { Button } from '../../editorial/primitives/controls/Button.tsx';
 import { STEP_MARKER } from '../../editorial/primitives/controls/compact-surfaces.ts';
 import { Panel } from '../../editorial/primitives/feedback/Panel.tsx';
@@ -454,16 +453,7 @@ export function CommissionPage() {
 					description="Web 開発・アプリケーション開発・映像制作の依頼についての案内です。現在の受付状況と、依頼できる範囲・進め方を掲載しています。"
 					asideLabel="受付状況 / Intake status"
 					aside={<StatusPanel />}
-				>
-					{/* Issue #1298 — the entry names the three service domains
-				    up front so the suspended-intake status reads as "this
-				    scope, currently paused" rather than a dead end. */}
-					<Cluster gap="2" className={css({ marginBlockStart: '6' })}>
-						<Badge>Web 開発</Badge>
-						<Badge>アプリケーション開発</Badge>
-						<Badge>映像制作</Badge>
-					</Cluster>
-				</PageHero>
+				/>
 				<ServicesSection />
 				<ProcessSection />
 				<RequirementsSection />

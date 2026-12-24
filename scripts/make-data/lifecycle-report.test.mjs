@@ -33,7 +33,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const SUMMARY = summariseReport({
 	testResults: [
 		{
-			name: '/repo/test/contract/privacy/data-lifecycle.test.ts',
+			name: '/repo/tests/contract/privacy/data-lifecycle.test.ts',
 			assertionResults: [
 				{
 					fullName: 'the served document publishes the registry',

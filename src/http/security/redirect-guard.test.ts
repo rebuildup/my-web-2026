@@ -38,7 +38,7 @@ const ORIGIN = 'https://example.com';
  * IP every request would share the localhost fallback bucket and a case
  * that should reach the guard would answer `429` instead. The throttle
  * itself is asserted deliberately in
- * `test/contract/auth/login-hardening.test.ts`.
+ * `tests/contract/auth/login-hardening.test.ts`.
  */
 let signInIpCounter = 0;
 

@@ -214,7 +214,7 @@ node --test scripts/check-stale/content-review.test.mjs
 
 ```
 
-fixture は `test/fixtures/content/stale-review/` に 1 つ。4 状態
+fixture は `tests/fixtures/content/stale-review/` に 1 つ。4 状態
 （`current` / `stale` / `unrecorded` / `not-scanned`）、typography dimension、
 そして「文を書き換えると記録が失効する」ことを 1 つの小さな tree で
 示す。

@@ -231,7 +231,7 @@ Final40 =最終 pin での再実行（同構成）、readmark6 =§10 の Library
 ### 8.1 validate:integration の実行履歴（すべて実測、推測・期待値なし）
 
 - **run1〜run4: exit 1** — いずれも step 39/80（`pnpm run test`）のみ失敗。
-  失敗形態は `test/setup/warm-up.ts:60` の `beforeAll` が
+  失敗形態は `tests/setup/warm-up.ts:60` の `beforeAll` が
   `Error: Hook timed out in10000ms`（Issue #261 が busy machine の既知 flake として
   記録した warm-up）。失敗 suite の集合は実行ごとに **5 → 9 → 22 → 9 件**と変動し、
   実行中の load average は **9〜16**（共有マシンの他ジョブが起源。当方のプロセスは CPU 0%）。

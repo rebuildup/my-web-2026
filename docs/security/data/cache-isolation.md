@@ -68,7 +68,7 @@ Deny by default, opt in explicitly:
   one and renders `Origin` first, then `mergeVary` appends the
   identity fields, producing `Origin, Cookie, Authorization`. That
   order is deliberate — if it were reversed, a CORS `set('Vary', …)`
-  would erase the isolation fields. `test/contract/cache/isolation.test.ts`
+  would erase the isolation fields. `tests/contract/cache/isolation.test.ts`
   pins the merged value on `/api/v1/reactions` and
   `/api/v1/auth/get-session`; see `docs/security/api/cors.md` §4.
 - An explicit public opt-in is left completely untouched, `Vary`
@@ -130,7 +130,7 @@ migrations plus local inserts.
 
 ```bash
 pnpm exec vitest run src/http/middleware/cache-policy.test.ts
-pnpm exec vitest run test/contract/cache/isolation.test.ts
+pnpm exec vitest run tests/contract/cache/isolation.test.ts
 ```
 
 `src/http/middleware/cache-policy.test.ts` pins the decision
@@ -138,7 +138,7 @@ functions and the middleware: the explicit opt-in, the refusals
 (`no-store`, `private`, zero lifetimes, `s-maxage` precedence), `Vary`
 merging and de-duplication, and the sealed-header path.
 
-`test/contract/cache/isolation.test.ts` is the acceptance test.
+`tests/contract/cache/isolation.test.ts` is the acceptance test.
 It models a shared cache (`SharedCache`, a literal reading of the
 RFC 9111 §3 storage rules) and drives two auth contexts —
 `Authorization: Bearer test-key-alpha` and `…/test-key-beta`, mapped
@@ -168,7 +168,7 @@ what the suites assert:
 ```bash
 pnpm exec vitest run --reporter=json \
   --outputFile=.tmp/cache-isolation-results.json \
-  test/contract/cache/isolation.test.ts src/http/middleware/cache-policy.test.ts
+  tests/contract/cache/isolation.test.ts src/http/middleware/cache-policy.test.ts
 ```
 
 The JSON report contains assertion names, results and durations only — no

@@ -7,11 +7,11 @@
  *
  *   1. `src/routeTree.gen.ts`  — the routes the Worker actually serves.
  *   2. `scripts/_seo/status-contract.mjs` — the declared status matrix.
- *   3. the proof files the matrix names (`test/contract/…`,
+ *   3. the proof files the matrix names (`tests/contract/…`,
  *      `tests/browser/…`) — whether a case id is really exercised there.
  *
  * It makes NO request and starts no Worker: the runtime half of the
- * contract is proved by `test/contract/seo/status-contract.test.ts`
+ * contract is proved by `tests/contract/seo/status-contract.test.ts`
  * (workerd) and `tests/browser/seo-status.spec.ts` (a real browser), both of which
  * feed their observation back into the same evaluator. What this gate
  * owns is the property those two cannot express on their own: that the

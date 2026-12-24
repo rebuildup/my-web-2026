@@ -67,7 +67,7 @@ const WEBP_QUALITY = 80;
 
 /** The suites that hold the public wording to the registry. */
 const SUITES = [
-	'test/contract/privacy/data-lifecycle.test.ts',
+	'tests/contract/privacy/data-lifecycle.test.ts',
 	'src/privacy/data-lifecycle.test.ts',
 	'src/home/privacy/notice.test.tsx',
 ];

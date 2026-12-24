@@ -18,7 +18,7 @@ import {
  *   - an extra origin silently widens the policy before it is ever
  *     enforced, which is the thing Report-Only exists to avoid.
  *
- * The workerd suite (`test/contract/edge/csp-report.test.ts`) proves
+ * The workerd suite (`tests/contract/edge/csp-report.test.ts`) proves
  * the header reaches real responses; this file pins the value itself.
  */
 describe('contentSecurityPolicyValue', () => {

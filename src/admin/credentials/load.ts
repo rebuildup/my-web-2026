@@ -53,7 +53,7 @@ import { StepUpError, assertStepUpGranted } from '../auth/step-up.ts';
  * `requireAdmin()`) plus the request `headers`. Tests exercise those
  * functions directly without going through `createServerFn`'s
  * AsyncLocalStorage context — see `src/admin/credentials/load.test.ts` for
- * the ungated CRUD and `test/contract/admin/step-up.test.ts`
+ * the ungated CRUD and `tests/contract/admin/step-up.test.ts`
  * for the gated create composition.
  */
 
@@ -182,7 +182,7 @@ export async function createApiKeyImpl(
  * Ordering is the whole point: the gate runs BEFORE `createApiKeyImpl`,
  * so a session without a fresh confirmation cannot reach the code that
  * mints a bearer token. Keeping both halves in one exported function is
- * what lets `test/contract/admin/step-up.test.ts` assert that
+ * what lets `tests/contract/admin/step-up.test.ts` assert that
  * the operation is refused and nothing is written — calling the gate
  * and the impl separately would leave that composition untested, and a
  * deleted gate line would keep the suite green.

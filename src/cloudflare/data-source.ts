@@ -212,7 +212,7 @@ export function isRemoteBindingsEnabled(env: Record<string, string | undefined>)
  * cannot import this module (the Cloudflare config loader runs
  * OUTSIDE the Worker module graph — see the note in that file). The
  * vocabulary below is the one both sides use, and
- * `test/contract/platform/data-source.test.ts` asserts that every value
+ * `tests/contract/platform/data-source.test.ts` asserts that every value
  * the configuration declares is recognised here.
  */
 

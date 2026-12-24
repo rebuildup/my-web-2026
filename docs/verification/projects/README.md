@@ -21,7 +21,7 @@ offline snapshot から表示する。このディレクトリの画像は、そ
 
 ```bash
 pnpm run projects:check
-pnpm exec vitest run test/contract/content/dotfiles.test.ts
+pnpm exec vitest run tests/contract/content/dotfiles.test.ts
 pnpm exec playwright test browser/pages/dotfiles.spec.ts browser/seo-status.spec.ts
 ```
 

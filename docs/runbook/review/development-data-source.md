@@ -107,7 +107,7 @@ binding target and the write policy cannot drift apart.
 > instead of importing `src/cloudflare/data-source.ts`: the Cloudflare
 > config loader runs outside the Worker module graph, and importing a
 > `src/` module from it breaks the dev server. The restatement is
-> guarded by `test/contract/platform/data-source.test.ts`, which asserts
+> guarded by `tests/contract/platform/data-source.test.ts`, which asserts
 > that every value the configuration declares is recognised by the
 > runtime.
 
@@ -115,7 +115,7 @@ binding target and the write policy cannot drift apart.
 
 - [`docs/verification/development/README.md`](../../verification/development/README.md)
   — what the two screenshots show and how they were captured.
-- `test/contract/platform/data-source.test.ts` — the refusal, the reads
+- `tests/contract/platform/data-source.test.ts` — the refusal, the reads
   that keep working, the admin guard, and the agreement between the
   configuration's vocabulary and the runtime's.
 - `src/cloudflare/data-source.test.ts` — the mode resolution itself.

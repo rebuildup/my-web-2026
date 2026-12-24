@@ -4,7 +4,7 @@
  * Capture the login-throttle verification artefact (Issue #443).
  *
  * The table is **measured**, not declared: it is printed by
- * `test/contract/auth/login-hardening.test.ts`, which drives real HTTP
+ * `tests/contract/auth/login-hardening.test.ts`, which drives real HTTP
  * requests through the production `externalBoundary` inside the local
  * workerd pool against the local Miniflare D1. This script runs that
  * suite, extracts the matrix it prints, renders it as a self-contained
@@ -56,7 +56,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
-const TEST_FILE = 'test/contract/auth/login-hardening.test.ts';
+const TEST_FILE = 'tests/contract/auth/login-hardening.test.ts';
 const START = '<!-- login-rate-limit-matrix:start -->';
 const END = '<!-- login-rate-limit-matrix:end -->';
 export const OUTPUT = 'docs/verification/security/login-rate-limit.webp';

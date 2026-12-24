@@ -42,7 +42,7 @@
  *     Worker, verifiable only by reading the file.
  *   - `src/server.ts` owned Worker-generated HTML (`no-cache`, and
  *     `no-store` for `/admin*`) — pinned by
- *     `test/contract/cache/html-policy.test.ts`.
+ *     `tests/contract/cache/html-policy.test.ts`.
  *   - `src/http/reactions/*` owned the R2 image policy
  *     (`public, max-age=31536000, immutable`).
  *   - everything else under `/api/v1/*` carried NO policy at all, so
@@ -178,7 +178,7 @@ export const CACHE_POLICY_MATRIX = [
 		vary: 'none',
 		owner: 'external boundary (src/http/reactions/router.ts)',
 		enforcedBy:
-			'test/contract/reactions/images.test.ts (runtime, through the Worker entry), test/contract/cache/policy-matrix.test.ts (table = source constant)',
+			'tests/contract/reactions/images.test.ts (runtime, through the Worker entry), tests/contract/cache/policy-matrix.test.ts (table = source constant)',
 	},
 	{
 		id: 'readme-stats-card',
@@ -203,7 +203,7 @@ export const CACHE_POLICY_MATRIX = [
 		varyNote:
 			'the anonymous form. A request that carries Cookie / Authorization, or a response that issues Set-Cookie, is declared `private, no-cache` with `Vary: Cookie, Authorization` by src/server.ts (Issue #460); probes run without credentials, so they observe the anonymous value',
 		owner: 'Worker entry (src/server.ts)',
-		enforcedBy: 'test/contract/cache/policy-matrix.test.ts',
+		enforcedBy: 'tests/contract/cache/policy-matrix.test.ts',
 	},
 	{
 		id: 'admin-page',
@@ -216,7 +216,7 @@ export const CACHE_POLICY_MATRIX = [
 		varyNote:
 			'declared by src/server.ts in the same call as `no-store` (Issue #460): the directive documents the per-caller request, and `no-store` is what forbids storing it',
 		owner: 'Worker entry (src/server.ts)',
-		enforcedBy: 'test/contract/cache/policy-matrix.test.ts',
+		enforcedBy: 'tests/contract/cache/policy-matrix.test.ts',
 	},
 	{
 		id: 'api-json',
@@ -230,7 +230,8 @@ export const CACHE_POLICY_MATRIX = [
 			'declared by src/http/middleware/cache-policy.ts (Issue #460), which rewrites every boundary response that is not an explicit public + positive-lifetime opt-in. The `no-store` default in src/server.ts is the subset of this value; `private` is the part that additionally forbids a browser cache',
 		owner:
 			'external boundary isolation (src/http/middleware/cache-policy.ts) over the boundary default (src/server.ts)',
-		enforcedBy: 'test/contract/cache/policy-matrix.test.ts, test/contract/cache/isolation.test.ts',
+		enforcedBy:
+			'tests/contract/cache/policy-matrix.test.ts, tests/contract/cache/isolation.test.ts',
 	},
 ];
 

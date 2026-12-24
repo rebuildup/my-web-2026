@@ -418,7 +418,7 @@ would also pass "nothing executes" while destroying the evidence.
 
 - `src/portfolio/markdown/lexer.ts` — the oracle.
 - `src/portfolio/markdown/notion.ts` — the HTML adapter.
-- `test/fixtures/markdown-xss-fixtures.ts` — the shared corpus.
+- `tests/fixtures/markdown/xss.ts` — the shared corpus.
 - `docs/security.md` §"Markdown / Notion-derived HTML input boundary".
 ## Decision 7 — unsupported Markdown degrades to literal text, and locale stays opt-in
 

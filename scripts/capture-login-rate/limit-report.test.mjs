@@ -96,7 +96,7 @@ test('extractTable survives a runner prefix on every line', () => {
 	// The runner interleaves its own stdout with the worker's console.log.
 	// A cosmetic runner change must not corrupt the measured rows — the
 	// parser recognises a row by its tail, so the chatter is discarded.
-	const prefix = 'stdout | test/contract/auth/login-hardening.test.ts > suite > matrix';
+	const prefix = 'stdout | tests/contract/auth/login-hardening.test.ts > suite > matrix';
 	const output = [
 		START,
 		prefix,

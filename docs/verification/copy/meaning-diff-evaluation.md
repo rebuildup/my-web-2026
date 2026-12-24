@@ -17,7 +17,7 @@
 
 | 区分 | 対象 | 理由 |
 | --- | --- | --- |
-| **適用対象** | `test/fixtures/copy/meaning-diff/corpus.json` の全 case | Issue #426 の回帰集合。提案 pair（`before` / `after`）ごとに、意味軸・surface 軸・disposition の 3 つを、gate が出した値のまま並べる |
+| **適用対象** | `scripts/check-text/fixtures/meaning-corpus.json` の全 case | Issue #426 の回帰集合。提案 pair（`before` / `after`）ごとに、意味軸・surface 軸・disposition の 3 つを、gate が出した値のまま並べる |
 | **適用対象** | `copy/resources.json` の locale opt-in 状態 | corpus が「どの locale の主張をカバーしているか」を主張する根拠。gate が読むだけなので、このスクリプトは書き換えない |
 | **対象外** | 実際の公開 copy | この Issue の主題は「推敲の自動採用をしない」契約であって、公開文面の採点ではない。corpus の文面はすべて合成された例であり、どれも公開も採用もされない |
 | **対象外** | prose quality（語調・敬称・文の長さ） | 機械が決めない。`surface: prose` は人が読む axis であり、この Issue の gate はそれを scoring しない（`#428` と同じ「機械は prose を決定しない」拒否を継承する） |

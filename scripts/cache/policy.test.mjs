@@ -1,7 +1,7 @@
 /**
  * Static-asset half of the cache-policy contract (Issue #484).
  *
- * The runtime half lives in `test/contract/cache/policy-matrix.test.ts`
+ * The runtime half lives in `tests/contract/cache/policy-matrix.test.ts`
  * and drives the real Worker through `SELF.fetch`. This file covers the
  * half no test can reach: `public/_headers` is read by Cloudflare
  * Workers Static Assets at DEPLOY time and by `vite preview` locally —

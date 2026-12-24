@@ -1,6 +1,6 @@
 import { SELF, env } from 'cloudflare:test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { auth } from '../../../test/support/better-auth.ts';
+import { auth } from '../../../tests/support/better-auth.ts';
 import { resolveHomeDataSource } from '../status/data-source.ts';
 import { getHomeCounterImpl, recordHomeHitImpl } from './load.ts';
 

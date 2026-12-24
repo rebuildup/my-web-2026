@@ -274,7 +274,7 @@ function render({ before, after, tool }) {
   ${ab}
   ${waterfall}
   <p class="foot">再現: <code>pnpm run build &amp;&amp; pnpm run e2e -- tests/browser/lazy-media.spec.ts &amp;&amp; pnpm run lazy-media:report</code>
-  / 契約テスト: <code>test/contract/media/lazy.test.ts</code>（validate:fast で常時実行）</p>
+  / 契約テスト: <code>tests/contract/media/lazy.test.ts</code>（validate:fast で常時実行）</p>
 </body></html>`;
 }
 

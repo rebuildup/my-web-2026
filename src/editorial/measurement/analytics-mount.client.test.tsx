@@ -13,7 +13,7 @@ import {
 /**
  * The analytics mount site, in a browser (Issue #700).
  *
- * `test/contract/analytics/admin-path.test.ts` proves that
+ * `tests/contract/analytics/admin-path.test.ts` proves that
  * the mount DECISION agrees with the router, and
  * `src/editorial/measurement/GoogleAnalytics.test.tsx` proves that the
  * route tracker stays silent for the Admin surface. This file proves

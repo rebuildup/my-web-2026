@@ -367,7 +367,7 @@ ${entries
 </p>
 <pre>pnpm run r2:restore:proof                                # fixture proof（status-only）
 pnpm run r2:restore:proof:report                         # この HTML
-pnpm exec vitest run test/contract/r2/media-restore.test.ts   # 実 R2 binding（workerd ローカル）</pre>
+pnpm exec vitest run tests/contract/r2/media-restore.test.ts   # 実 R2 binding（workerd ローカル）</pre>
 
 <footer>
   status-only 契約: object key・key 断片・namespace・source path・credential は出力しません。

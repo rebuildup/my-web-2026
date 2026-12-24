@@ -1007,7 +1007,7 @@ Two test locations under a single Vitest config (workerd pool):
 
 - `src/**/*.{test,spec}.{ts,tsx}` — Hono unit smoke
   (`src/http/hono.test.ts`).
-- `test/contract/**/*.{test,spec}.{ts,tsx}` — D1 / R2 SELF smoke
+- `tests/contract/**/*.{test,spec}.{ts,tsx}` — D1 / R2 SELF smoke
   using `@cloudflare/vitest-plugin` `SELF` helper.
 
 Run them:
@@ -1027,7 +1027,7 @@ home route is its own consumer of the access and reactions
 APIs (ADR-0011), so rendering `/` makes the Worker call *its own*
 origin — and in this pool that origin is a public host name, so a
 home render used to spend real DNS + TLS + round-trip time on the
-internet, and `test/contract/edge/cors.test.ts` used to send that
+internet, and `tests/contract/edge/cors.test.ts` used to send that
 traffic to the **production** origin. A test that needs an outbound
 answer must mock it deliberately, per host; a test that does not must
 not reach the network by accident.
@@ -1035,7 +1035,7 @@ not reach the network by accident.
 **The cold start happens outside the timed tests.** A file that
 imports the `SELF` binding pays the workerd cold start (measured
 2230–3240 ms) on its first request, which used to land inside the
-first test's 5000 ms budget. `test/setup/warm-up.ts` issues that one
+first test's 5000 ms budget. `tests/setup/warm-up.ts` issues that one
 request in a `beforeAll` hook instead, so the cost lands in the hook
 budget and every test measures a warm worker. The set of files that
 need it is computed by `scripts/_vitest/warmup-scan.mjs` — only a
@@ -1056,7 +1056,7 @@ documents, and a query-free canonical for search-query URLs.
 
 ```bash
 # CI gate (runs inside `pnpm run validate:fast` via `pnpm test`):
-pnpm exec vitest run test/contract/seo/head.test.ts
+pnpm exec vitest run tests/contract/seo/head.test.ts
 
 # Point the same policy at any origin (dev server, vite preview, …):
 pnpm run seo:head:check -- --live http://localhost:5173

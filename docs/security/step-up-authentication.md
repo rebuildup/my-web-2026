@@ -144,7 +144,7 @@ confirmed_at)` に置く。
   hydration は時計を持たないため hydration mismatch も起きない）。
   `*.client.test.tsx` は happy-dom 用 config（`pnpm run test:client`）
   のため `pnpm test` には含まれない。
-- `test/contract/admin/step-up.test.ts` — local workerd
+- `tests/contract/admin/step-up.test.ts` — local workerd
   プール上の positive / negative ペア。実 entrypoint、実 D1、実
   Better Auth。gate と発行処理は**一つの関数
   `createApiKeyOutcome`** として実行するので、

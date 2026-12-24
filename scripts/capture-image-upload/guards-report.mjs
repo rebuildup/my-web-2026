@@ -4,7 +4,7 @@
  * Capture the image-upload guard verification artefact (Issue #458).
  *
  * The table is **measured**, not declared: it is printed by
- * `test/contract/media/upload-guards.test.ts`, which drives the real admin
+ * `tests/contract/media/upload-guards.test.ts`, which drives the real admin
  * upload path (`uploadReactionImageImpl` → `uploadImage`) inside the
  * local workerd pool against the Miniflare D1 / R2 bindings declared
  * in `vitest.config.ts`. This script runs that suite, extracts the
@@ -36,7 +36,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
-const TEST_FILE = 'test/contract/media/upload-guards.test.ts';
+const TEST_FILE = 'tests/contract/media/upload-guards.test.ts';
 const START = '<!-- image-upload-guards-matrix:start -->';
 const END = '<!-- image-upload-guards-matrix:end -->';
 const OUTPUT = 'docs/verification/security/image-upload-guards.webp';
@@ -211,7 +211,7 @@ export function renderHtml(rows) {
   <p class="lede">各行はローカル workerd プールの中で admin の実アップロード経路
   （<code>uploadReactionImageImpl</code> → <code>uploadImage</code>）に投入した実測結果である。
   binding は <code>vitest.config.ts</code> が宣言する Miniflare D1 / R2、入力は全て
-  <code>test/support/image-fixtures.ts</code> の手書きバイト列であり、本番 D1 / R2 への書き込みは一切行わない。
+  <code>tests/support/image-fixtures.ts</code> の手書きバイト列であり、本番 D1 / R2 への書き込みは一切行わない。
   判定は宣言 MIME だけでなく先頭バイト（PNG / JPEG / GIF87a / GIF89a / RIFF+WEBP、<code>&lt;svg&gt;</code> は明示検出）に
   一致するかで行う。拒否行は D1 行・R2 オブジェクトを一切増やさないことも同時に検証している。</p>
   <table>

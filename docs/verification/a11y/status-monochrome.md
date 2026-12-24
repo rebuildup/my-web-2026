@@ -223,9 +223,9 @@ emulate** した（story 側を 2 つに増やしていない）。
   [`portfolio/category-surface-fill.md`](../portfolio/category-surface-fill.md)。
 
 - **形状は inline `<svg>` ではなく CSS（`clip-path` / `border-radius`）で描画している。**
-  当初 `<svg>` で実装したが、`test/fixtures/markdown-xss-fixtures.ts` は
+  当初 `<svg>` で実装したが、`tests/fixtures/markdown/xss.ts` は
   article 領域内の `<svg` を「実行可能 markup」として検出する（Issue #451 の
   `<svg onload>` コーパス）ため、`/portfolio` 一覧の card（1 行 = 1 `<article>`）が
-  `test/contract/media/markdown-xss.test.ts` を落とした。セキュリティ不変条件を
+  `tests/contract/media/markdown-xss.test.ts` を落とした。セキュリティ不変条件を
   装飾のために弱める判断はしなかった。副次的に、1 要素・子要素 0 で
   per-card DOM cost も最小（+1 node）になった。

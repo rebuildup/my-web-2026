@@ -18,7 +18,7 @@ import {
 /**
  * Admin authorization matrix — browser layer (Issue #441).
  *
- * The workerd contract test (`test/contract/admin/authorization.test.ts`)
+ * The workerd contract test (`tests/contract/admin/authorization.test.ts`)
  * drives every admin route and every internal API through the real
  * Worker entry `src/server.ts`. This spec covers what only a browser
  * can see: the redirect is FOLLOWED, so the caller lands somewhere

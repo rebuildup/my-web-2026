@@ -130,7 +130,7 @@ never confused.
 
 ## Test inputs
 
-`test/contract/r2/media-visibility.test.ts` seeds the local workerd
+`tests/contract/r2/media-visibility.test.ts` seeds the local workerd
 R2 binding with synthetic 1×1 PNG bytes. Nothing leaves the machine;
 there is no production bucket, deploy, or remote mutation.
 
@@ -163,8 +163,8 @@ Two attack legs run against those objects:
   and the key names are what the audit must not become.
 
 The probe itself is **test data, not policy**: it lives in
-[`test/support/r2-sequential.ts`](../../../test/support/r2-sequential.ts)
-(`test/support/better-auth.ts` is the precedent for a shared helper),
+[`tests/support/r2-sequential.ts`](../../../tests/support/r2-sequential.ts)
+(`tests/support/better-auth.ts` is the precedent for a shared helper),
 so the shipped module carries the rule and not the attacker's script.
 
 The HTTP leg adds `GET /api/v1/reaction-images/:id` for a row whose
@@ -233,7 +233,7 @@ wins; otherwise `reactions/` keys (SHA-256 addressed) get
 The refusal path is `no-store`.
 
 Proven at two levels: `src/http/media/router.test.ts` states each gate
-with fakes, and `test/contract/media/delivery.test.ts` issues real
+with fakes, and `tests/contract/media/delivery.test.ts` issues real
 requests through the Worker entry against a local D1 + R2 fixture whose
 bucket deliberately holds an object for **every** refusal case — so a
 404 cannot be mistaken for a missing object.
@@ -398,7 +398,7 @@ so "could not check" never shares a signal with "checked and fine".
 
 Proven against the local workerd R2 fixture by an object that is
 really deleted and then really restored
-(`test/contract/r2/media-restore.test.ts`), and by a
+(`tests/contract/r2/media-restore.test.ts`), and by a
 credential-free fixture proof over seven recorded cases
 (`pnpm run r2:restore:proof`). **No production write is performed by
 the repository** — a real restore needs an R2-scoped credential that
@@ -416,12 +416,12 @@ is deliberately not taken here.
 
 ```bash
 # policy + local R2 fixture + HTTP leg (workerd pool, no network)
-pnpm exec vitest run test/contract/r2/media-visibility.test.ts
+pnpm exec vitest run tests/contract/r2/media-visibility.test.ts
 pnpm exec vitest run src/cloudflare/media/visibility.test.ts
 
 # the production delivery route (Issue #634): decision and wiring
 pnpm exec vitest run src/http/media/router.test.ts
-pnpm exec vitest run test/contract/media/delivery.test.ts
+pnpm exec vitest run tests/contract/media/delivery.test.ts
 
 # regenerate the review artefact from that run
 pnpm run r2:visibility:report
@@ -434,7 +434,7 @@ pnpm run r2:media:audit -- --fixture=quality/fixtures/r2-media-key-set/out-of-al
 # the restore procedure (Issue #462): a deleted public image, its
 # refusal and fail-closed states, and the status-only output contract
 node --test scripts/r2-media/restore-proof.test.mjs
-pnpm exec vitest run test/contract/r2/media-restore.test.ts
+pnpm exec vitest run tests/contract/r2/media-restore.test.ts
 pnpm run r2:restore:proof          # seven recorded cases, no credential
 pnpm run r2:restore:proof:report   # -> .tmp/r2-restore-proof.html
 ```
@@ -453,7 +453,7 @@ rest of the `docs/verification/` media (Issue #1622 unit C).
 
 - `src/cloudflare/media/visibility.ts` — the rule, the adapter, the
   listing walk.
-- `test/support/r2-sequential.ts` — the attacker's probe, kept
+- `tests/support/r2-sequential.ts` — the attacker's probe, kept
   in test support.
 - `src/portfolio/media/assets.ts` — URL composition gate.
 - `src/http/reactions/images.ts` — reaction-image read gate.
@@ -462,7 +462,7 @@ rest of the `docs/verification/` media (Issue #1622 unit C).
   404, cache policy.
 - `src/portfolio/media/approval.ts` — portfolio's publication
   approval, owned by the portfolio obligation rather than the route.
-- `test/contract/media/delivery.test.ts` — the request-level proof
+- `tests/contract/media/delivery.test.ts` — the request-level proof
   through the Worker entry.
 - `scripts/check-r2-media/key-set.mjs` — the read-only key-set audit
   (Issue #577); procedure in

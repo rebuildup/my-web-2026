@@ -13,7 +13,7 @@ import { d1RowToStatus, safeProbe } from './health.ts';
  *   fields `id`, `health`, and (when successful) a stable `detail`.
  *
  * The probe runs in isolation from the real D1 binding; the
- * integration test in `test/contract/d1/database.test.ts` covers the
+ * integration test in `tests/contract/d1/database.test.ts` covers the
  * canonical SELECT 1 → 1 path through the live Worker.
  *
  * `console.error` is silenced inside the safeProbe failure tests

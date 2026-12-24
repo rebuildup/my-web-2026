@@ -48,7 +48,7 @@
  *
  * The corpus
  * ----------
- * `test/fixtures/copy/meaning-diff/corpus.json` is the regression set:
+ * `scripts/check-text/fixtures/meaning-corpus.json` is the regression set:
  * one example sentence per class, each with the classification it must
  * produce. The corpus is a FIXTURE, not shipped copy — every sentence
  * in it is synthetic, and no case authorises its own rewrite. The
@@ -93,7 +93,7 @@ import { NEGATION_MARKERS, PERMISSION_MARKERS, SEVERITIES, typographyFindings } 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** Repo-relative path of the corpus fixture. */
-export const CORPUS_PATH = 'test/fixtures/copy/meaning-diff/corpus.json';
+export const CORPUS_PATH = 'scripts/check-text/fixtures/meaning-corpus.json';
 
 /** Repo-relative path of the copy contract (the locale opt-in source). */
 export const CONTRACT_PATH = 'src/i18n/publication/resources.json';

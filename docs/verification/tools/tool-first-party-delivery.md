@@ -25,10 +25,10 @@ manifest の `delivery.iframe` は `sandbox` を宣言しない。`external_exce
 | 1 | shipped manifest の `sandbox` 宣言数 | `grep -o '"sandbox"' src/tools/manifest.json \| wc -l` | **0** |
 | 2 | manifest 検証 | `pnpm run tools:check` | `15 tools, ok. Delivery breakdown: {"same_origin_static":15}` |
 | 3 | negative control（fail closed） | readmark に一時的に `"sandbox": "allow-scripts"` を足し `node scripts/check-tools/manifest.mjs --manifest=…` | exit **1**、`embed.sandbox.not-allowed-for-first-party: readmark: delivery.iframe.sandbox must not be declared for same_origin_static; a first-party Tool is served without a sandbox (ADR-0020)` |
-| 4 | 描画 iframe（shipped Tool） | `pnpm exec vitest run test/contract/media/lazy.test.ts` が SSR 出力から抽出 | `<iframe title="readmark Tool" src="/tools/readmark/app/index.html" referrerPolicy="no-referrer" style="…">` — **`sandbox=` なし** |
+| 4 | 描画 iframe（shipped Tool） | `pnpm exec vitest run tests/contract/media/lazy.test.ts` が SSR 出力から抽出 | `<iframe title="readmark Tool" src="/tools/readmark/app/index.html" referrerPolicy="no-referrer" style="…">` — **`sandbox=` なし** |
 | 5 | embed policy の全件 verdict | `pnpm run tools:embed:check`（`scripts/check-tools/manifest.mjs`。report renderer は Issue #1621 で削除） | `15 entries, 15/15 embeddable entries policy-clean, 1 accepted / 7 rejected message fixtures` |
 | 6 | セキュリティヘッダ契約 | `pnpm run security:headers:check` | ok。`Tool grants: pi-game -> fullscreen; mic-level -> microphone` |
-| 7 | unit / integration（対象） | `pnpm exec vitest run src/tools/embed/policy.test.ts src/tools/registry.test.ts test/contract/media/lazy.test.ts` | **103 passed**（embed-policy + registry）、**8 passed / 1 skipped**（lazy-media） |
+| 7 | unit / integration（対象） | `pnpm exec vitest run src/tools/embed/policy.test.ts src/tools/registry.test.ts tests/contract/media/lazy.test.ts` | **103 passed**（embed-policy + registry）、**8 passed / 1 skipped**（lazy-media） |
 | 8 | script tests（対象） | `node --test scripts/check-tools/manifest.test.mjs scripts/check-security/headers.test.mjs scripts/rewrite/asset-paths.test.mjs scripts/parity/personal/usable-product.test.mjs` | **83 passed / 0 failed** |
 | 9 | 変更ファイルの format / lint | `pnpm exec biome check <git diff --name-only>` | `Checked 34 files … No fixes applied` |
 | 10 | fast gate | `/Users/rebui/work/my-web-2026/.tmp/supervisor/bin/vfast` | `validate:fast OK — 67 declared step(s)` / `validate exit=0` |
@@ -57,7 +57,7 @@ preview の assets snapshot（`.cloudflare/output/v0/workers/default/assets/`）
   - sandbox token grammar は `external_exception` fixture に対してのみ実行
 - `scripts/check-tools/manifest.test.mjs`
   - `fails the build for ANY sandbox on a first-party entry (ADR-0020)`
-- `test/contract/media/lazy.test.ts`
+- `tests/contract/media/lazy.test.ts`
   - 描画 HTML に `sandbox=` がなく、`referrerPolicy="no-referrer"` を持つ
 - `src/tools/registry.test.ts`
   - `ProtoType summary flattens delivery.iframe without a sandbox (ADR-0020)`

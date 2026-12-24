@@ -31,7 +31,7 @@
  *   6. a `deferredSurfaces` entry (Issue #421's 記事) has grown a real
  *      route without its contract entry being written.
  *
- * The companion gate is `test/contract/media/ogp-card.test.ts`, which
+ * The companion gate is `tests/contract/media/ogp-card.test.ts`, which
  * proves each entry against real SSR HTML. This one proves the list is
  * complete; that one proves it is true.
  *

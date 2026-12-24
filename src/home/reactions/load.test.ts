@@ -1,6 +1,6 @@
 import { SELF, env } from 'cloudflare:test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { auth } from '../../../test/support/better-auth.ts';
+import { auth } from '../../../tests/support/better-auth.ts';
 import type { AdminSession } from '../../admin/auth/load.ts';
 import { resolveHomeDataSource } from '../status/data-source.ts';
 import {
@@ -27,7 +27,7 @@ import {
  *      actor_id, kind, value)` makes the second one idempotent
  *      (`created: false`).
  *
- * Schema setup mirrors `test/setup/betterAuthSchema.ts` for the
+ * Schema setup mirrors `tests/setup/betterAuthSchema.ts` for the
  * `apikey` + `user` tables, plus the reactions table from
  * `migrations/0003_reactions.sql`. The setup is duplicated inline so
  * the test is self-contained against `vitest.config.ts`

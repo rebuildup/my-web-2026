@@ -139,7 +139,7 @@ gates:
       # committed asset, and that a surface Issue #421 names but the
       # repository does not have (記事) stays an explicit declaration
       # rather than a silent gap. The document side of the same engine is
-      # `test/contract/media/ogp-card.test.ts`, inside the `test` component.
+      # `tests/contract/media/ogp-card.test.ts`, inside the `test` component.
       - 'pnpm run ogp:card:check'
       # Issue #423: robots.txt / sitemap.xml / per-route noindex meta must
       # agree with the generated route inventory. Runs as a fast gate
@@ -310,7 +310,7 @@ gates:
       # (scripts/tasks/standards.mjs). The fast half re-runs the
       # committed invalid/valid fixtures, the route roster and the rule
       # ledger; the live half runs in the workerd pool
-      # (test/contract/edge/html-standards.test.ts) over the real SSR
+      # (tests/contract/edge/html-standards.test.ts) over the real SSR
       # output, inside `pnpm run test`. Nothing is sent to an external
       # validator.
       - 'pnpm run html:standards:check' # HTML conformance of the rendered documents (Issue #412)
@@ -760,7 +760,7 @@ change_risk_mapping:
 #
 #   node --test scripts/cache/policy.test.mjs          (public/_headers)
 #   node --test scripts/cache/header-matrix.test.mjs    (the measurement tool)
-#   test/contract/cache/policy-matrix.test.ts         (vitest, SELF.fetch)
+#   tests/contract/cache/policy-matrix.test.ts         (vitest, SELF.fetch)
 #
 # `pnpm run cache:headers:measure` is deliberately OPT-IN and is called
 # by no gate: it needs a running production-equivalent server, it is a
@@ -1158,11 +1158,11 @@ html_standards:
   live_command: 'node scripts/check-html/standards.mjs --live <baseUrl>'
   tests:
     - 'node --test scripts/check-html/standards.test.mjs'
-    - 'test/contract/edge/html-standards.test.ts (workerd SELF, SSR half)'
+    - 'tests/contract/edge/html-standards.test.ts (workerd SELF, SSR half)'
   gate_placement: 'validate:fast, beside the other pure-Node policy gates'
   fixture_suite:
-    valid: 'test/fixtures/html-standards/valid-page.html'
-    invalid: 'test/fixtures/html-standards/invalid-page.html'
+    valid: 'tests/fixtures/html-standards/valid-page.html'
+    invalid: 'tests/fixtures/html-standards/invalid-page.html'
     note: >-
       The Issue's first acceptance condition is enforced structurally:
       the invalid fixture MUST fail and the valid fixture MUST pass on
@@ -1771,7 +1771,7 @@ copy_editorial_approval:
   command: 'pnpm run copy:approval:check'
   ci_command: 'pnpm run copy:approval:check -- --allow-unreviewed'
   tests: 'node --test scripts/check-text/editorial-approval.test.mjs'
-  fixtures: 'test/fixtures/copy/editorial-approval/{approved,needs-review,agent-recorded,pending,rejected,stale-approval,not-applicable}.json'
+  fixtures: 'scripts/check-text/fixtures/editorial-approval/{approved,needs-review,agent-recorded,pending,rejected,stale,not-applicable}.json'
   gate: ci
   gate_placement: >-
     the `Copy editorial evidence (pending owner review is advisory)`
@@ -1855,7 +1855,7 @@ stale_content_review:
   surfaces: 'quality/text/editorial-surfaces.json (the same declaration the editorial approval gate reads - publicCopyGlobs + publicCopyFiles)'
   command: 'pnpm run copy:stale:check'
   tests: 'node --test scripts/check-stale/content-review.test.mjs'
-  fixtures: 'test/fixtures/content/stale-review/{registry,surfaces}.json + src/fixture/page.tsx'
+  fixtures: 'tests/fixtures/content/stale-review/{registry,surfaces}.json + src/fixture/page.tsx'
   freshness_window_days: 90
   statuses:
     - 'current - a record exists and its review date is inside the freshness window'
@@ -1911,7 +1911,7 @@ japanese_copy_review:
   command: 'pnpm run copy:diff:report -- --base=<ref>'
   formats: 'text (default), json, html'
   tests: 'node --test scripts/collect-japanese/text-review.test.mjs'
-  fixtures: 'test/fixtures/copy/japanese-diff-review/{article-markdown,meaning-risk,modified-ui,no-change}.json plus a credential fixture generated at run time'
+  fixtures: 'scripts/check-text/fixtures/japanese-diff/{article-markdown,meaning-risk,modified-ui,no-change}.json plus a credential fixture generated at run time'
   gate: none
   gate_placement: >-
     the `Japanese copy review targets` step of the CI `validate` job

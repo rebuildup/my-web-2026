@@ -20,7 +20,7 @@
  *      their individual results.
  *
  * The node bodies come from
- * `test/contract/fixtures/structured-data-snapshot.json`, which the
+ * `tests/contract/fixtures/structured-data-snapshot.json`, which the
  * integration suite asserts with `toEqual` against real SSR HTML. The
  * screenshot therefore cannot describe a document that CI did not
  * verify: change the node and the suite fails before the report can

@@ -134,7 +134,7 @@ sitemap target にはしません。**prefix の増減も差分対象**で、減
 
 ## 5. 監査対象外（out of scope）とその理由
 
-- **`docs/`, `browser/`, `migrations/`, `scripts/`, `test/`** — 訪問者に配信されません。
+- **`docs/`, `migrations/`, `scripts/`, `tests/`** — 訪問者に配信されません。
 - **`release-assets/`** — publication pipeline の入力であって shipped surface ではありません。
   既に `scripts/check/release/release-assets.mjs` が manifest 整合を gate しています。
 - **Tool の build 成果物そのもの（`dist/client/tools/**`）** — `publication:check` は

@@ -245,7 +245,7 @@ export const auth = betterAuth({
 	// Credential-endpoint throttle (Issue #443). See
 	// `docs/security/login-enumeration-rate-limit.md` for the audit and
 	// the evidence this config is pinned by
-	// (`test/contract/auth/login-hardening.test.ts`).
+	// (`tests/contract/auth/login-hardening.test.ts`).
 	//
 	// `enabled: true` is the load-bearing line. Better Auth 1.7.5
 	// defaults this option to `isProduction` (`NODE_ENV === 'production'`),
@@ -328,7 +328,7 @@ export const auth = betterAuth({
 	// We manage the schema via `migrations/0001_better_auth.sql` (and
 	// follow-ups) and `cf d1 migrations apply`, so per-request
 	// schema validation is redundant. See ADR-0009 §6 and the test
-	// setup notes in `test/contract/` for the migration-driven
+	// setup notes in `tests/contract/` for the migration-driven
 	// pattern.
 	advanced: {
 		database: { validateSchema: false },

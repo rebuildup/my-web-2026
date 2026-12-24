@@ -120,7 +120,7 @@ the same checks once.
   `validate:integration`; a broken Panda recipe / Storybook story
   fails the PR gate without needing a browser.
 - **Integration** — `@cloudflare/vitest-plugin` SELF tests in
-  `test/contract/**`. 0.1.0 ships D1 (`/api/v1/db/ping`) and R2
+  `tests/contract/**`. 0.1.0 ships D1 (`/api/v1/db/ping`) and R2
   (`/api/v1/media/ping`) SELF smokes; they run inside the workerd
   pool with Miniflare-simulated local bindings.
 - **Contract / schema** — Type tests for Hono handlers and the

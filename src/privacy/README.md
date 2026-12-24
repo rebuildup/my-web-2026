@@ -100,7 +100,7 @@ never make, each with the repository fact that falsifies it: anonymity,
 a deletion-request channel, an unqualified "nothing leaves", automatic
 deletion. `findUnsupportedClaims()` is asserted against the published
 sentence set and against a served document in
-`test/contract/privacy/data-lifecycle.test.ts`.
+`tests/contract/privacy/data-lifecycle.test.ts`.
 
 A missing or unproven fact is a `pending` entry or an open decision, not
 a sentence. Nothing here is inferred from what a typical site would say.

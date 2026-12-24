@@ -69,7 +69,7 @@ import { applyMigrations, executeBatch, runStatement } from '../d1/driver.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
-/** Fixed clock, shared with `test/fixtures/large-portfolio-fixture.ts`. */
+/** Fixed clock, shared with `tests/fixtures/large-portfolio-fixture.ts`. */
 export const FIXTURE_EPOCH_MS = 1_700_000_000_000;
 
 /** Every synthetic row id carries this prefix; cleanup is scoped to it. */

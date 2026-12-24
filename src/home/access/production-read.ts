@@ -30,7 +30,7 @@ import type { GetCountOutput } from '../../http/access/schema.ts';
  *
  * The query mirrors `getCount` in `src/http/access/counter.ts`
  * (the boundary owns the per-principal variant). The two must not
- * drift: `test/contract/platform/data-source.test.ts` asserts that this
+ * drift: `tests/contract/platform/data-source.test.ts` asserts that this
  * aggregate equals the boundary's aggregate over the same rows.
  */
 export async function readProductionCounter(db: D1Database, key: string): Promise<GetCountOutput> {

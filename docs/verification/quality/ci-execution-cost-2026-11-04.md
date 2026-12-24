@@ -373,9 +373,9 @@ project-init の ADR-0033（適応的スケジューリング）が扱うのは
 補足（ローカル実行の経緯・自分で確認した事実）:
 
 - 初回のローカル `validate:integration` は step 39/80 で
-  `test/contract/auth/session-logout.test.ts` の warm-up hook timeout
-  （10 s、`test/setup/warm-up.ts:60`）により失敗。同一ファイルの単体実行
-  （`npx vitest run test/contract/auth/session-logout.test.ts`）は green
+  `tests/contract/auth/session-logout.test.ts` の warm-up hook timeout
+  （10 s、`tests/setup/warm-up.ts:60`）により失敗。同一ファイルの単体実行
+  （`npx vitest run tests/contract/auth/session-logout.test.ts`）は green
   （9 passed / 1 expected fail）、同一 SHA の GitHub CI（run 41827977968）も
   green であり、共有マシンの並行負荷起因の一過性と確認した。
 - 2 回目の実行は 80/80 中 79 まで通り、最後の `artifact:attestation:check` が

@@ -29,7 +29,7 @@
  * Cross-references:
  *   - `src/portfolio/markdown/lexer.ts` — `classifyHref` is the URL
  *     oracle; this module does not re-implement scheme filtering.
- *   - `test/fixtures/markdown-xss-fixtures.ts` — `executableMarkupFindings`,
+ *   - `tests/fixtures/markdown/xss.ts` — `executableMarkupFindings`,
  *     the oracle the round-trip test asserts against.
  *   - `docs/security.md` §"Markdown / Notion-derived HTML input boundary".
  */

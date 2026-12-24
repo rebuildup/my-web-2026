@@ -221,7 +221,7 @@ describe('isAnalyticsMountPath', () => {
 	//
 	// The table is a ROUTER-PARITY table (Issue #700): every row is a
 	// path TanStack Router resolves one way, and the gate has to
-	// resolve it the same way. `test/contract/analytics-admin-path-
+	// resolve it the same way. `tests/contract/analytics-admin-path-
 	// parity.test.ts` runs the same paths through the real Worker, so
 	// the rows here and the router's own answers cannot drift apart.
 	it.each([

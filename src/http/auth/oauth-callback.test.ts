@@ -234,7 +234,7 @@ async function fetchCallback(path: string, options: CallbackOptions = {}): Promi
  * every request in this file would share the localhost fallback bucket
  * and the suite would trip the throttle instead of exercising the
  * guards it is about. The throttle itself is asserted deliberately in
- * `test/contract/auth/login-hardening.test.ts`.
+ * `tests/contract/auth/login-hardening.test.ts`.
  */
 let signInIpCounter = 0;
 

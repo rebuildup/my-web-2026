@@ -21,7 +21,7 @@ const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../');
  * Unit tests for the SEO HTTP status contract (Issue #419).
  *
  * The runtime half of the contract is proved over the real Worker in
- * `test/contract/seo/status-contract.test.ts`; this file pins the
+ * `tests/contract/seo/status-contract.test.ts`; this file pins the
  * evaluator itself, because a gate whose comparison logic is never
  * exercised in isolation fails in the one direction that matters: a
  * mismatch that the evaluator silently ignores.
@@ -187,15 +187,15 @@ test('checkProofWiring fails on a missing file and on an uncited case', () => {
 			{
 				id: 'case-a',
 				route: '/',
-				proves: [{ layer: 'workerd', file: 'test/contract/exists.test.ts' }],
+				proves: [{ layer: 'workerd', file: 'tests/contract/exists.test.ts' }],
 			},
 			{
 				id: 'case-b',
 				route: '/',
-				proves: [{ layer: 'workerd', file: 'test/contract/missing.test.ts' }],
+				proves: [{ layer: 'workerd', file: 'tests/contract/missing.test.ts' }],
 			},
 		],
-		{ 'test/contract/exists.test.ts': "it('case-b', …)" },
+		{ 'tests/contract/exists.test.ts': "it('case-b', …)" },
 	);
 	assert.deepEqual(
 		violations.map((violation) => violation.code),
@@ -217,11 +217,11 @@ test('checkProofWiring rejects a case that is only mentioned in a comment', () =
 			{
 				id: 'case-a',
 				route: '/',
-				proves: [{ layer: 'workerd', file: 'test/contract/exists.test.ts' }],
+				proves: [{ layer: 'workerd', file: 'tests/contract/exists.test.ts' }],
 			},
 		],
 		{
-			'test/contract/exists.test.ts': [
+			'tests/contract/exists.test.ts': [
 				"// it('case-a', …) — the assertion was removed, the id stayed",
 				"it('case-b', …)",
 			].join('\n'),
@@ -245,10 +245,10 @@ test('checkProofWiring rejects a skipped or grouped declaration', () => {
 				{
 					id: 'case-a',
 					route: '/',
-					proves: [{ layer: 'workerd', file: 'test/contract/exists.test.ts' }],
+					proves: [{ layer: 'workerd', file: 'tests/contract/exists.test.ts' }],
 				},
 			],
-			{ 'test/contract/exists.test.ts': declaration },
+			{ 'tests/contract/exists.test.ts': declaration },
 		);
 		assert.deepEqual(
 			violations.map((violation) => violation.code),
@@ -278,10 +278,10 @@ test('checkProofWiring does not accept a different id that starts with the case 
 			{
 				id: 'public-home',
 				route: '/',
-				proves: [{ layer: 'workerd', file: 'test/contract/exists.test.ts' }],
+				proves: [{ layer: 'workerd', file: 'tests/contract/exists.test.ts' }],
 			},
 		],
-		{ 'test/contract/exists.test.ts': "it('public-homepage', …)" },
+		{ 'tests/contract/exists.test.ts': "it('public-homepage', …)" },
 	);
 	assert.deepEqual(
 		violations.map((violation) => violation.code),

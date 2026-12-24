@@ -457,7 +457,7 @@ export const STRESS_SECTIONS = [
 			{ id: 'code-inline', label: '段落内のインライン code' },
 		],
 		body: `
-      <pre class="code-block" data-stress-target="code-block">pnpm exec vitest run test/contract/layout-stress-fixture.test.ts --reporter=dot</pre>
+      <pre class="code-block" data-stress-target="code-block">pnpm exec vitest run tests/contract/layout-stress-fixture.test.ts --reporter=dot</pre>
       <p class="paragraph" data-stress-target="code-inline">段落の途中で <code class="mono">MY_WEB_2026_CONSUMER_API_KEY</code> のような長い識別子が进来了ときに、段落ごと横スクロールしないことを確認します。</p>`,
 	},
 	{

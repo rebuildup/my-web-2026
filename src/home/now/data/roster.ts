@@ -42,7 +42,7 @@
  *
  * Owner confirmation: PENDING. The four ids below are the projects the
  * `/about` "current" narrative already publishes (`src/about/profile/data.ts`), and
- * `test/contract/platform/home-consistency.test.ts` pins the two
+ * `tests/contract/platform/home-consistency.test.ts` pins the two
  * pages together. No dates, levels or links are written yet — this file has
  * no invented values in it, and the section is designed to render correctly
  * while that stays true.

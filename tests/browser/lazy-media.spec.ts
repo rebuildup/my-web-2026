@@ -14,7 +14,7 @@ import {
  * Lazy media / iframe — browser waterfall measurement (Issue #487).
  *
  * The deterministic half of this ticket is
- * `test/contract/media/lazy.test.ts`, which runs in
+ * `tests/contract/media/lazy.test.ts`, which runs in
  * `validate:fast` on every PR. This spec is the half that can only
  * come from a real browser: what the first paint of `/` actually
  * pulls over the wire under a declared CPU / network profile, before
@@ -52,7 +52,7 @@ import {
  * The contract is stated over `<iframe>` AND `<video>` AND `<audio>`
  * (none of them on the home surface), so this spec collects all three
  * from the live DOM after `load`. The SSR contract test
- * (`test/contract/media/lazy.test.ts`) reads server
+ * (`tests/contract/media/lazy.test.ts`) reads server
  * markup and therefore cannot see an element that hydration inserts
  * afterwards; a browser leg that only counted iframes would report a
  * green `0` for a page that had just started downloading a video.
@@ -273,7 +273,7 @@ async function openContext(
  * `src` descriptors for every `<iframe>` / `<video>` / `<audio>` in
  * the live DOM, `<source>` children included.
  *
- * The SSR contract in `test/contract/media/lazy.test.ts`
+ * The SSR contract in `tests/contract/media/lazy.test.ts`
  * can only see what the server rendered, so anything that hydration
  * or client-side code inserts afterwards is invisible to it. This leg
  * reads the DOM after `load` (and after the scroll on the digit
@@ -487,7 +487,7 @@ test.describe('lazy media / iframe waterfall (Issue #487)', () => {
 		//    its disabled `—` state and there is nothing to defer. The
 		//    measurement is still recorded either way — the markup rule
 		//    for the enabled case is pinned by
-		//    `test/contract/media/lazy.test.ts`, which binds a
+		//    `tests/contract/media/lazy.test.ts`, which binds a
 		//    dummy key in the workerd pool.
 		if (home.digitSvgCount === 0) {
 			test.info().annotations.push({

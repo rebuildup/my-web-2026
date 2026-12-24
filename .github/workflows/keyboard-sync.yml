@@ -103,7 +103,7 @@ jobs:
       - name: verify the refreshed snapshot
         run: |
           pnpm run keyboard:check
-          pnpm exec vitest run src/keyboard test/contract/content/keyboard-page.test.ts
+          pnpm exec vitest run src/keyboard tests/contract/content/keyboard-page.test.ts
       - name: commit only when the snapshot changed
         id: commit
         env:

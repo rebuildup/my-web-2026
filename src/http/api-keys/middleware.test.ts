@@ -225,7 +225,7 @@ describe('requireApiKey middleware', () => {
 
 	// Issue #442: the middleware decides the *shape* of a refusal; the
 	// real denial semantics (revoked / expired / wrong hash) belong to
-	// Better Auth and are pinned in `test/contract/auth/key-scope.test.ts`.
+	// Better Auth and are pinned in `tests/contract/auth/key-scope.test.ts`.
 	// What is asserted here is that our half never turns a missing scope
 	// into a 500 and never widens what a key may do.
 

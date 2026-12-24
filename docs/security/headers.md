@@ -266,7 +266,7 @@ below.
 
 | What | Command |
 | --- | --- |
-| Worker responses (real routes, real workerd) | `pnpm exec vitest run test/contract/edge/security-headers.test.ts` |
+| Worker responses (real routes, real workerd) | `pnpm exec vitest run tests/contract/edge/security-headers.test.ts` |
 | Policy logic (deny list, grant, origin scope, sealed headers) | `pnpm exec vitest run src/http/policy/security-headers.test.ts` |
 | Tool grant resolution | `pnpm exec vitest run src/tools/registry.test.ts` |
 | Static Assets parity + grant namespace | `node scripts/check-security/headers.mjs` |

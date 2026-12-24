@@ -91,7 +91,7 @@ export function importsSelf(source) {
  *
  * `rootDir` is the repository root.
  */
-export function discoverWarmupTestFiles(rootDir, { dirs = ['src', 'test'] } = {}) {
+export function discoverWarmupTestFiles(rootDir, { dirs = ['src', 'tests'] } = {}) {
 	const root = resolve(rootDir);
 	const found = [];
 

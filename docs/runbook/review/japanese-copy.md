@@ -169,7 +169,7 @@ node --test scripts/collect-japanese/text-review.test.mjs
 
 ```
 
-fixture は `test/fixtures/copy/japanese-diff-review/` に 4 件ある。
+fixture は `scripts/check-text/fixtures/japanese-diff/` に 4 件ある。
 credential の 1 件は **実行時に組み立てる**（token 形の literal を
 リポジトリに置かないため）。
 

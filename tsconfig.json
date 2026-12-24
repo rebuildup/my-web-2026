@@ -53,7 +53,7 @@
 		// deliberately invalid attributes (`alt={false}`), so they stay
 		// out of the type check.
 		"scripts/fixtures/a11y-reflow/**/*.tsx",
-		"test/contract/**/*.ts",
+		"tests/contract/**/*.ts",
 		// The accessibility suites are type-checked too (Issue #392). The
 		// Storybook manifest declares the audited story set and its
 		// verdict as a TYPE (`StoryVerdict = 'pass' | 'baseline'`), and a

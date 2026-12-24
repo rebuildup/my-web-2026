@@ -12,12 +12,12 @@ Issue #495 — 解析の同意・拒否の挙動。同意が無い document は�
 
 - **判定基準**: `docs/verification/privacy/analytics-disabled.md` §3。
   判定契約・GA4 bootstrap・request-level 要件は workerd pool の
-  `src/editorial/measurement/**` と `test/contract/{analytics-consent,
+  `src/editorial/measurement/**` と `tests/contract/{analytics-consent,
   privacy-projection}.test.ts`、DOM / `localStorage` の挙動は
   `pnpm run test:client` が担う。
 - **実行手順**: `pnpm exec vitest run src/editorial/measurement
-  test/contract/analytics/consent.test.ts
-  test/contract/privacy/projection.test.ts`
+  tests/contract/analytics/consent.test.ts
+  tests/contract/privacy/projection.test.ts`
 - **画像**: `pnpm run capture:analytics-consent` が shipped story
   `AllStates` を Vite harness で描画し、1280px で撮影して WebP
   (quality 80, budget 300 kB) に変換する。Issue の `.png` 経路は
@@ -44,7 +44,7 @@ exist, no retention number nobody can read off a table.
 - **実行手順**
 
   ```bash
-  pnpm exec vitest run test/contract/privacy/data-lifecycle.test.ts \
+  pnpm exec vitest run tests/contract/privacy/data-lifecycle.test.ts \
     src/privacy/data-lifecycle.test.ts src/home/privacy/notice.test.tsx
   pnpm run verify:data-lifecycle-screenshot   # 同じ suite を実行し、レポートを撮影する
   ```
@@ -95,7 +95,7 @@ the surface must still show something when the data is private.
 - **実行手順**
 
   ```bash
-  pnpm exec vitest run test/contract/privacy/projection.test.ts
+  pnpm exec vitest run tests/contract/privacy/projection.test.ts
   ```
 
 - **受け入れ条件の状態**
@@ -167,7 +167,7 @@ the surface must still show something when the data is private.
 
   `/about` と `/portfolio` は portfolio D1 schema を bootstrap する
   ことで 200 を返すので、**除外ではなくスキャン側に倒している**
-  （schema は `test/contract/fixtures/portfolio-d1.ts`（Issue #422）
+  （schema は `tests/contract/fixtures/portfolio-d1.ts`（Issue #422）
   の共有 fixture から使い、migration のコピーを二重に持たない）。
 
 - **対象外**

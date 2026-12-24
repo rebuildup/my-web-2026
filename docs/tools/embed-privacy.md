@@ -129,7 +129,7 @@ route, crawlers included.
 | Question | Where it is answered |
 | --- | --- |
 | Policy over hostile fixtures (wildcards, undeclared external frame, missing purpose, …) | `src/tools/embed/privacy.test.ts` |
-| The served document's host markup adds no third-party request beyond the chrome's own, and the detector is not vacuous | `test/contract/media/privacy.test.ts` |
+| The served document's host markup adds no third-party request beyond the chrome's own, and the detector is not vacuous | `tests/contract/media/privacy.test.ts` |
 | The frame mounts directly; the declared contacts are the disclosure | `tests/browser/tools/prototype.spec.ts`, `tests/browser/lazy-media.spec.ts` |
 
 The integration suite's headline assertion is a subset, not a count:

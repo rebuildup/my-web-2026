@@ -15,7 +15,7 @@ import { runStatement } from '../../scripts/d1/driver.mjs';
 /**
  * The SEO HTTP status contract, proved in a real browser (Issue #419).
  *
- * `test/contract/seo/status-contract.test.ts` proves every row over
+ * `tests/contract/seo/status-contract.test.ts` proves every row over
  * the real SSR pipeline inside workerd. This file proves the half a
  * headless HTTP assertion cannot see: what the browser actually
  * RENDERS for those responses — the failure surface a visitor reads,

@@ -28,8 +28,8 @@
  *   4. **the gate's own test run** — the real integration suite, not a
  *      re-render.
  *
- * The data comes from `test/contract/fixtures/ogp-card-snapshot.json`,
- * which `test/contract/media/ogp-card.test.ts` compares with `toEqual`
+ * The data comes from `tests/contract/fixtures/ogp-card-snapshot.json`,
+ * which `tests/contract/media/ogp-card.test.ts` compares with `toEqual`
  * against the real SSR HTML. So the screenshot cannot describe a
  * document CI does not verify (same arrangement as Issue #422's
  * structured-data report).
@@ -63,8 +63,8 @@ const WEBP_TARGET = join(ROOT, 'docs/verification/seo/ogp-preview.webp');
 const WEBP_WIDTH = 1200;
 const WEBP_QUALITY = 68;
 
-const SUITE = 'test/contract/media/ogp-card.test.ts';
-const SNAPSHOT = join(ROOT, 'test/contract/fixtures/ogp-card-snapshot.json');
+const SUITE = 'tests/contract/media/ogp-card.test.ts';
+const SNAPSHOT = join(ROOT, 'tests/contract/fixtures/ogp-card-snapshot.json');
 const CONTRACT = join(ROOT, 'src/editorial/share/contract.json');
 
 /** The policy, in the words a reviewer needs to judge a verdict. */
@@ -296,7 +296,7 @@ export function renderReport({ report, contract, snapshot, fallbackImageDataUri 
   <h1>Open Graph / Twitter card — 代表URLの card preview（Issue #421）</h1>
   <p class="sub">
     workerd test pool 上の <code>${escapeHtml(SUITE)}</code> が実 SSR HTML から観測した meta を
-    <code>test/contract/fixtures/ogp-card-snapshot.json</code> に固定し、それをこの report が描いている（同じ gate が同じ値を
+    <code>tests/contract/fixtures/ogp-card-snapshot.json</code> に固定し、それをこの report が描いている（同じ gate が同じ値を
     <code>toEqual</code> で照合しているので、画像は CI が検証していない document を描写し得ない）。
     canonical origin は <code>${escapeHtml(contract.canonicalOrigin)}</code>、fallback card は
     <code>${escapeHtml(contract.fallbackCard.path)}</code>（${contract.fallbackCard.width}×${contract.fallbackCard.height}、生成: <code>${escapeHtml(contract.fallbackCard.generator)}</code>）。

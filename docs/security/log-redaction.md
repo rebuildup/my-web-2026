@@ -112,7 +112,7 @@ node --test scripts/check-log/redaction.test.mjs              # gate 自体の f
 node --test scripts/log/redaction-report.test.mjs             # 検証レポートの自己検査
 pnpm exec vitest run src/logging src/cloudflare/identity/better-auth.test.ts \
   src/editorial/measurement/GoogleAnalytics.test.tsx \
-  test/contract/errors/log-redaction.test.ts                      # runtime 面
+  tests/contract/errors/log-redaction.test.ts                      # runtime 面
 node --test scripts/infisical/verify.test.mjs                 # Infisical 面 (stub CLI)
 node scripts/log/redaction-report.mjs                         # 検証レポート生成 → .tmp/
 ```
@@ -133,7 +133,7 @@ node scripts/log/redaction-report.mjs                         # 検証レポー�
 
 | ログ面 | 入口 | 注入する疑似入力 | 主張 | 証跡 |
 | --- | --- | --- | --- | --- |
-| API error | `src/http/core/errors.ts` (`publicErrorResponse` ← `src/http/hono.ts`) / `src/home/{access,reactions}/load.ts` / `src/portfolio/public-errors.ts` | canary Authorization / cookie / `?token=`、upstream 502 が request を echo、canary を含む例外 | response body と console のどちらにも canary なし。loader は縮小結果を返す | `test/contract/errors/log-redaction.test.ts`, `src/http/core/errors.test.ts`, `src/portfolio/public-errors.test.ts` |
+| API error | `src/http/core/errors.ts` (`publicErrorResponse` ← `src/http/hono.ts`) / `src/home/{access,reactions}/load.ts` / `src/portfolio/public-errors.ts` | canary Authorization / cookie / `?token=`、upstream 502 が request を echo、canary を含む例外 | response body と console のどちらにも canary なし。loader は縮小結果を返す | `tests/contract/errors/log-redaction.test.ts`, `src/http/core/errors.test.ts`, `src/portfolio/public-errors.test.ts` |
 | Auth | `src/cloudflare/identity/better-auth.ts` (`sendEmail`) | 宛先 address + `?token=` を含む本文 | `to: [redacted-email]` / `hasBody` / `bodyLength` のみ | `src/cloudflare/identity/better-auth.test.ts` |
 | Infisical | `scripts/infisical/verify.mjs` ほか | stdout と stderr に canary を吐く stub CLI | driver の出力は status 行のみ | `scripts/infisical/verify.test.mjs` |
 | Analytics | `src/editorial/measurement/GoogleAnalytics.tsx` | `?token=…&email=…` 付き location key | `page_path` / `page_location` は pathname のみ (SPA 遷移の page_view。初回 page_view の制約は Known limits) | `src/editorial/measurement/GoogleAnalytics.test.tsx` |

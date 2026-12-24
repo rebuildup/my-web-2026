@@ -56,7 +56,7 @@ import { discoverWarmupTestFiles } from './scripts/_vitest/warmup-scan.mjs';
  *
  * Tests:
  *   - `src/**\/*.{test,spec}.{ts,tsx}`           — Hono unit smoke
- *   - `test/contract/**\/*.{test,spec}.{ts,tsx}` — D1 / R2 SELF smoke
+ *   - `tests/contract/**\/*.{test,spec}.{ts,tsx}` — D1 / R2 SELF smoke
  *
  * Both kinds run inside workerd; bindings are real (D1 / R2 / ASSETS).
  *
@@ -74,7 +74,7 @@ import { discoverWarmupTestFiles } from './scripts/_vitest/warmup-scan.mjs';
  *
  * Warm-up scope (Issue #261)
  * --------------------------
- * `test/setup/warm-up.ts` uses the SAME file-scoped principle: only a
+ * `tests/setup/warm-up.ts` uses the SAME file-scoped principle: only a
  * file that imports the `SELF` binding can issue a worker request, so
  * only those files pay for the pool connection the warm-up needs.
  * `scripts/_vitest/warmup-scan.mjs` computes that set and carries it
@@ -187,7 +187,7 @@ export default defineConfig({
 			[AUTH_SCHEMA_ENV_VAR]: encodeAuthSchemaTestFiles(authSchemaTestFiles),
 			[WARMUP_ENV_VAR]: encodeWarmupTestFiles(warmupTestFiles),
 		},
-		include: ['src/**/*.{test,spec}.{ts,tsx}', 'test/contract/**/*.{test,spec}.{ts,tsx}'],
+		include: ['src/**/*.{test,spec}.{ts,tsx}', 'tests/contract/**/*.{test,spec}.{ts,tsx}'],
 		exclude: [
 			'node_modules',
 			'dist',
@@ -211,7 +211,7 @@ export default defineConfig({
 		// Apply the canonical Better Auth + auth_invitation schema to
 		// the local D1 binding BEFORE any test file is loaded. The
 		// Better Auth module eagerly validates its schema at import
-		// time and caches the verdict — see test/setup/betterAuthSchema.ts.
-		setupFiles: ['./test/setup/betterAuthSchema.ts', './test/setup/warm-up.ts'],
+		// time and caches the verdict — see tests/setup/betterAuthSchema.ts.
+		setupFiles: ['./tests/setup/betterAuthSchema.ts', './tests/setup/warm-up.ts'],
 	},
 });

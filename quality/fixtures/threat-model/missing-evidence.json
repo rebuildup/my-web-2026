@@ -3,7 +3,7 @@
 	"files": [
 		"src/http/hono.ts",
 		"src/logging/redact.ts",
-		"test/contract/edge/csrf-contract.test.ts",
+		"tests/contract/edge/csrf-contract.test.ts",
 		"docs/security/api/cors.md",
 		"scripts/fixture-gate.mjs"
 	],
@@ -86,7 +86,7 @@
 							},
 							{
 								"kind": "test",
-								"ref": "test/contract/edge/csrf-contract.test.ts"
+								"ref": "tests/contract/edge/csrf-contract.test.ts"
 							}
 						]
 					},
@@ -111,7 +111,7 @@
 						"scenario": "A synthetic caller presents a key it does not own, and the handler cannot tell the forgery from the genuine request.",
 						"mitigations": [
 							{
-								"ref": "test/contract/deleted-gate.test.ts",
+								"ref": "tests/contract/deleted-gate.test.ts",
 								"kind": "test",
 								"state": "implemented",
 								"note": "The fixture suite refuses the unknown key before any handler runs."

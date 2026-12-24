@@ -37,7 +37,7 @@ SSR が返す HTML には、これまで「機械的に検証されるもの」�
 
 | front-end | 入力 | どこで走るか |
 | --- | --- | --- |
-| `test/contract/edge/html-standards.test.ts` | 実 Worker の SSR document（`SELF.fetch`） | `pnpm run test` の中（= CI `validate`） |
+| `tests/contract/edge/html-standards.test.ts` | 実 Worker の SSR document（`SELF.fetch`） | `pnpm run test` の中（= CI `validate`） |
 | `scripts/check-html/standards.mjs`（offline） | commit 済み fixture + route roster + rule ledger | `validate:fast` |
 | `scripts/check-html/standards.mjs --live <baseUrl>` | dev server / `vite preview` / 任意の origin の SSR document | 手動（report 用） |
 
@@ -82,8 +82,8 @@ engine の誤検知（false positive）に対する canary として意図的に
 
 `validate:fast` が毎回行うこと:
 
-- `test/fixtures/html-standards/invalid-page.html` は **必ず error を出す**
-- `test/fixtures/html-standards/valid-page.html` は **必ず 0 error**
+- `tests/fixtures/html-standards/invalid-page.html` は **必ず error を出す**
+- `tests/fixtures/html-standards/valid-page.html` は **必ず 0 error**
 - `fixtures.expect` に挙げた rule が invalid fixture で **全部発火する**
   （発火しなくなった rule = 検出漏れ）
 - `fixtures.forbidden` に挙げた rule が invalid fixture で **発火しない**
@@ -165,7 +165,7 @@ pnpm run html:standards:check
 node --test scripts/check-html/standards.test.mjs
 
 # SSR half（実 Worker / workerd）
-pnpm exec vitest run test/contract/edge/html-standards.test.ts
+pnpm exec vitest run tests/contract/edge/html-standards.test.ts
 
 # 実サーバーに対して同じ engine（dev server / vite preview / 任意の origin）
 pnpm run dev                       # terminal 1
@@ -206,7 +206,7 @@ exit 2 は manifest が読めない/使えない場合です。
   fallback」状態で評価されます（shell / nav / editorial primitive / picker の
   SSR markup / portfolio / design-system は対象。counter と reaction list の
   成功時 markup は対象外）。成功時をCover するのは `--live <baseUrl>` です。
-  詳細は `test/contract/edge/html-standards.test.ts` の冒頭。
+  詳細は `tests/contract/edge/html-standards.test.ts` の冒頭。
 - **foreign content**（`<svg>` / `<math>`）は属性・nesting を検査しません。
   SVG の属性名は大文字小文字が意味を持つ（`viewBox`）ため、naive に検査すると
   誤検知しか出ません。`id` の重複検査だけは foreign をまたいで効きます。

@@ -11,7 +11,7 @@ const ROOT = resolve(HERE, '../../');
 
 const CONTRACT = JSON.parse(readFileSync(join(ROOT, 'src/editorial/share/contract.json'), 'utf8'));
 const SNAPSHOT = JSON.parse(
-	readFileSync(join(ROOT, 'test/contract/fixtures/ogpCardSnapshot.json'), 'utf8'),
+	readFileSync(join(ROOT, 'tests/contract/fixtures/ogpCardSnapshot.json'), 'utf8'),
 );
 
 const DATA_URI = 'data:image/png;base64,iVBORw0KGgo=';

@@ -122,7 +122,7 @@ Exit codes:
 ### 4.2 実 R2 binding（local fixture）
 
 ```bash
-pnpm exec vitest run test/contract/r2/media-restore.test.ts   # 削除→復旧→配信
+pnpm exec vitest run tests/contract/r2/media-restore.test.ts   # 削除→復旧→配信
 pnpm exec vitest run src/cloudflare/media/restore.test.ts        # 純ロジック
 ```
 

@@ -98,7 +98,7 @@ export const REPO_ROOT = resolve(here, '../../');
 export const CONTRACT_PATH = 'src/i18n/publication/resources.json';
 
 /** Demonstration fixture: one planted violation per finding class. */
-export const FIXTURE_CONTRACT_PATH = 'test/fixtures/i18n/missing-keys.contract.json';
+export const FIXTURE_CONTRACT_PATH = 'tests/fixtures/i18n/missing-keys.contract.json';
 
 /** Contract schema this gate understands. */
 export const SUPPORTED_SCHEMA_VERSION = 1;

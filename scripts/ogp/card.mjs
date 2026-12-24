@@ -4,7 +4,7 @@
  *
  * One engine, two front-ends
  * --------------------------
- *   - `test/contract/seo/head.test.ts` drives the REAL Worker
+ *   - `tests/contract/seo/head.test.ts` drives the REAL Worker
  *     (`SELF.fetch`) and feeds the parsed SSR `<head>` here. That is
  *     the CI gate: it runs inside `pnpm run validate:fast`.
  *   - `scripts/check-seo/head.mjs --live <baseUrl>` drives a real
@@ -205,7 +205,7 @@ export const INDEX_EXCLUSIONS = Object.freeze({
 
 /**
  * One observed document. Produced either by parsing an SSR response
- * (`test/contract/seo/head.test.ts`, `scripts/check-seo/head.mjs`)
+ * (`tests/contract/seo/head.test.ts`, `scripts/check-seo/head.mjs`)
  * or, in the engine's own unit tests, by hand.
  *
  * `head` is the normalized form; `tags` is the raw tag list. Supplying
@@ -626,7 +626,7 @@ function callArguments(source, openIndex) {
  * the shape of the fix is pinned here instead: a deterministic
  * assertion on the script the SSR document actually ships, which runs
  * in `validate:fast` through
- * `test/contract/seo/head.test.ts`.
+ * `tests/contract/seo/head.test.ts`.
  *
  * The rules are deliberately literal string shapes, not a JavaScript
  * parse: the script is minified-by-hand on purpose (it is an inline

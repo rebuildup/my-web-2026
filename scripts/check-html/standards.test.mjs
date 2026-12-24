@@ -232,7 +232,7 @@ test('invalid markup — the three defect classes the Issue names', async (t) =>
 test('valid markup is not reported — false positives are the failure mode', async (t) => {
 	await t.test('the committed valid fixture is clean', () => {
 		const result = validateHtml(
-			readFileSync(join(REPO_ROOT, 'test/fixtures/html-standards/valid-page.html'), 'utf8'),
+			readFileSync(join(REPO_ROOT, 'tests/fixtures/html-standards/valid-page.html'), 'utf8'),
 		);
 		assert.deepEqual(result.stats.errors, 0, JSON.stringify(result.messages, null, 2));
 		assert.deepEqual(result.stats.warnings, 0, JSON.stringify(result.messages, null, 2));

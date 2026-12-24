@@ -356,7 +356,7 @@ describe('check-hsts-policy — drift scan', () => {
 		withStaged(
 			{
 				...ENTRY,
-				'test/contract/hsts.test.ts': "const D = 'max-age=63072000';\n",
+				'tests/contract/hsts.test.ts': "const D = 'max-age=63072000';\n",
 			},
 			(root) => {
 				assert.deepEqual(driftedDirectives({ root, canonical: 'max-age=31536000' }), []);

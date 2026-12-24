@@ -10,7 +10,7 @@ import { resetMockState } from './mock/fixtures.ts';
  * Runs in the `unit` project (Node environment) — no workerd, no real
  * bindings. The D1 / R2 ping handlers are tested through the
  * `integration` project (workerd via `@cloudflare/vitest-plugin` SELF)
- * in `test/contract/`.
+ * in `tests/contract/`.
  */
 describe('externalBoundary', () => {
 	it('returns ok from /api/v1/health', async () => {

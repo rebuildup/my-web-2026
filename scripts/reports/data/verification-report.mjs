@@ -61,7 +61,7 @@ const TARGET = process.env.R2_VISIBILITY_TARGET
 	? resolve(ROOT, process.env.R2_VISIBILITY_TARGET)
 	: WEBP_TARGET;
 
-const SUITE = 'test/contract/r2/media-visibility.test.ts';
+const SUITE = 'tests/contract/r2/media-visibility.test.ts';
 
 /**
  * The fixture the suite seeds into the local R2 bucket. Declared here

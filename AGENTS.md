@@ -262,7 +262,7 @@ home -> privacy (Issue #496 — `src/home/privacy/notice.tsx` renders the
   `editorial` may not import `http` (AGENTS.md §3), so a rule both of
   them need cannot live in the HTTP boundary. The route tree stays the
   authority for WHICH routes exist;
-  `test/contract/analytics/admin-path.test.ts` pins the
+  `tests/contract/analytics/admin-path.test.ts` pins the
   published namespace against the router's own route tree.
 
 - `src/home/**` owns the canonical Home surface and its presentation decisions.

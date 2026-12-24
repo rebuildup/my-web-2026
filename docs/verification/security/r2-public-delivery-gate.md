@@ -86,7 +86,7 @@ key の無い prefix（`/media/`）は `:key{.+}` に一致しないため
 上の「同一 404」契約の対象外である。
 
 2026-10-20 の実行で `src/http/media/router.test.ts`（17 件）と
-`test/contract/media/delivery.test.ts`（11 件）の計 28 件が
+`tests/contract/media/delivery.test.ts`（11 件）の計 28 件が
 すべて成功した。画像の件数と時間はこの実行の JSON reporter 出力
 そのものである。
 

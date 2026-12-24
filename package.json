@@ -282,7 +282,7 @@
 		"r2:media:audit": "node scripts/check-r2-media/key-set.mjs --target=production",
 		"r2:restore:proof": "node scripts/r2-media/restore-proof.mjs",
 		"r2:restore:proof:report": "node scripts/r2-media/restore-proof.mjs --html=.tmp/r2-restore-proof.html",
-		"d1:backup:proof": "vitest run test/contract/d1/archive-restore.test.ts test/contract/d1/integer-precision.test.ts",
+		"d1:backup:proof": "vitest run tests/contract/d1/archive-restore.test.ts tests/contract/d1/integer-precision.test.ts",
 		"artifact:attestation:check": "node scripts/check-artifact/attestation.mjs",
 		"artifact:bytes:check": "node scripts/check-build/output-artifact.mjs",
 		"compat:stress:check": "node scripts/check-layout/stress.mjs",

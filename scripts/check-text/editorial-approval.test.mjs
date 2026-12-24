@@ -42,7 +42,7 @@ import {
 
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../');
 const SCRIPT = join(REPO_ROOT, 'scripts/check-text/editorial-approval.mjs');
-const FIXTURE_DIR = join(REPO_ROOT, 'test/fixtures/copy/editorial-approval');
+const FIXTURE_DIR = join(REPO_ROOT, 'scripts/check-text/fixtures/editorial-approval');
 
 /**
  * Fixture coverage for the public Japanese copy editorial approval gate
@@ -181,7 +181,7 @@ describe('check-copy-editorial-approval — an unreviewed change set', () => {
 	});
 
 	it('reports a stale approval for the same pull request as a failure', () => {
-		const { result } = runFixture('stale-approval');
+		const { result } = runFixture('stale');
 		assert.equal(result.verdict, 'fail');
 		assert.ok(result.findings.some((item) => item.code === 'stale-approval'));
 	});

@@ -156,7 +156,7 @@ async function bootstrapUser(input: {
  * one localhost fallback bucket would let this file's five sign-ins trip
  * the throttle it is not testing. The throttle behaviour itself is
  * asserted deliberately in
- * `test/contract/auth/login-hardening.test.ts`.
+ * `tests/contract/auth/login-hardening.test.ts`.
  *
  * The throttle's counter is module-level memory, so a fresh IP per call
  * is sufficient only while Vitest gives every test file its own module

@@ -69,7 +69,7 @@ suite 側で期待値を書き直す余地がない（`status-mismatch` /
 
 | 層 | ファイル | 何が証明されるか |
 | --- | --- | --- |
-| workerd | `test/contract/seo/status-contract.test.ts` | `SELF.fetch` → `src/server.ts` を通した実 SSR 応答の status / robots / surface |
+| workerd | `tests/contract/seo/status-contract.test.ts` | `SELF.fetch` → `src/server.ts` を通した実 SSR 応答の status / robots / surface |
 | ブラウザ | `browser/seo-status.spec.ts` | 実ブラウザが受け取った document の描画、DOM 上の `meta[name=robots]`、admin の redirect |
 
 2 層は**同じ契約・同じ evaluator** を読む。ブラウザ側の assertion が
@@ -108,7 +108,7 @@ pnpm run seo:status:check
 pnpm run seo:status:check -- --report        # 全 case の表 + open decision
 
 # 2. HTTP 層の実測（workerd）
-pnpm exec vitest run test/contract/seo/status-contract.test.ts
+pnpm exec vitest run tests/contract/seo/status-contract.test.ts
 
 # 3. ブラウザ層の実測（local origin のみ）
 pnpm run build

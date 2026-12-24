@@ -806,14 +806,6 @@
 			}
 		},
 		{
-			"path": "src/routes/tools.index.tsx",
-			"clauses": ["C-3"],
-			"reason": "justified: preview image well fill (bg.subtle), a media asset surface not a Panel",
-			"signatures": {
-				"surface + block padding/min-height outside PageSection": 1
-			}
-		},
-		{
 			"path": "src/routes/index.tsx",
 			"clauses": ["C-1", "C-3"],
 			"reason": "justified: page chrome — the Home masthead band and footer are section-scale surfaces owned by the ported owner-edited composition, pending the PageSection migration (Issue #1479 port of #1478)",

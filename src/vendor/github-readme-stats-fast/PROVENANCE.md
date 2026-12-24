@@ -30,7 +30,16 @@ Only the following upstream modules are vendored (adapted for Workers runtime):
 - `src/common/svgCache.js` → `common/svgCache.ts`
 - `src/translations.js` → `translations.ts`
 - `src/calculateRank.js` → `calculateRank.ts`
-- `themes/index.js` → `themes/index.ts`
+- `themes/index.js` → `themes/index.ts` (the upstream `.js` original is **not**
+  carried: it is the same 65 themes without the adapted `Theme` type, and
+  no module imported it)
+
+Upstream's generated theme catalogue (`themes/README.md`, marked "DO NOT EDIT
+THIS FILE DIRECTLY" upstream) is **not** carried either: it is a table of
+preview images served by upstream's own deployment, this repository serves
+none of them, and it contributed 231 external image URLs to the publication
+surface for a document no route reads. The theme table itself lives inline in
+`themes/index.ts`.
 
 Upstream's own test suite (`src/__tests__/**`: `calculateRank.test.js`,
 `cards.test.js`, `utils.test.js`) is **not carried**: the three files failed

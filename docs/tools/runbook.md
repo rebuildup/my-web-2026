@@ -71,14 +71,12 @@ the **recorded gitlink**; §6 covers the remaining provenance (the
 fetched source, the checked-out commit, the collected artefact).
 
 The Issue #465 PR screenshot showed the audit this gate prints; the
-renderer that drew it was removed in Issue #1621. `pnpm run
-tools:embed:check` (`scripts/check-tools/manifest.mjs`) is the gate, and
-`src/tools/embed/policy.test.ts` asserts the per-entry decision.
-
-It renders every manifest entry with its sandbox (first-party: none) /
-referrer / message verdict, plus the hostile-message fixture matrix
-(what the host guard does with each injected event). The report is generated
-into `.tmp/` and is never committed.
+renderer that drew it was removed in Issue #1621. `pnpm run tools:check`
+(`scripts/check-tools/manifest.mjs`) is the gate, and
+`src/tools/embed/policy.test.ts` asserts the per-entry decision: every
+manifest entry with its sandbox (first-party: none) / referrer / message
+verdict, plus the hostile-message fixture matrix (what the host guard does
+with each injected event).
 
 ## 3. Run the build orchestrator
 
@@ -609,8 +607,10 @@ change is required, that is a separate ADR-0006 revision ticket.
 - `scripts/reports/tooling/provenance-fixture.mjs` — synthetic host repository
   behind the §6.2 abnormal observation and the report image.
 - `.tmp/` — rendered provenance report (normal + drift), §6.2.
-- `scripts/reports/audit/embed-policy.mjs` — verification report used
-  for the Issue #465 screenshot.
+- ~~`scripts/reports/audit/embed-policy.mjs`~~ — verification report used for
+  the Issue #465 screenshot; the screenshot and the renderer were removed in
+  Issue #1622 / #1621, so `pnpm run tools:check` and
+  `src/tools/embed/policy.test.ts` are the judgement.
 - `scripts/build/tools.mjs` + `.test.mjs` — build orchestrator.
 - `docs/adr/ADR-0006-tools-submodule-policy.md` — the ADR this
   runbook operationalises.

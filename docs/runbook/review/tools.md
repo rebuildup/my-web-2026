@@ -98,7 +98,7 @@ The full preconditions for a remote seed:
    (the shared driver rejects any other credential). A CI
    environment with no token will fail; this is the
    no-canonical-case-of-silent-fallback guard.
-3. **`pnpm run db:migrate:list:remote` is clean** (no pending
+3. **`pnpm run db:migrate:list:production` is clean** (no pending
    migrations on the production D1). The seed script does not run
    migrations; if the schema is stale, run migrations first.
 

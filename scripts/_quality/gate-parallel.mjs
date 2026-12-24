@@ -46,6 +46,9 @@ export const PARALLEL_SAFE_SCRIPTS = new Set([
 	'format:check',
 	'lint:check',
 	'architecture:check',
+	// Issue #1624: reads `skills-lock.json`, `skills/**` and the installed
+	// copies to compare hashes; no write path, no network, no spawned tool.
+	'skills:lock:check',
 	// Issue #1621: reads `quality-profile.yaml` and `quality/profile.yaml`
 	// and prints names only — no write path, no network, no spawned tool.
 	'quality-profile:lanes:check',

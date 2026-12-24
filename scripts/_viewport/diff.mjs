@@ -12,9 +12,9 @@
  *
  * They must not drift. A report that printed a ratio computed with a
  * looser tolerance than the gate asserted would be a false green
- * (skills/quality-gate §14), so the thresholds below are constants
- * rather than per-call options, and `renderOverlay` is the only
- * function that decides what "red" looks like.
+ * (the false-green rule in AGENTS.md §5), so the thresholds below are
+ * constants rather than per-call options, and `renderOverlay` is the
+ * only function that decides what "red" looks like.
  *
  * What is compared, and what is deliberately not
  * ----------------------------------------------

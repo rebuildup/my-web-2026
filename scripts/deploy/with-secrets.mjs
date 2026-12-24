@@ -25,7 +25,7 @@
  *   - `--execute` is the operator gate for production side effects.
  *     Workers Builds CI uses `--execute`; local recovery requires
  *     operator authorization in the current interaction
- *     (`skills/github-delivery/SKILL.md §Release PR merge human gate`).
+ *     (`docs/release.md` §Release PR merge human gate; AGENTS.md §6).
  *
  * Invariants (ADR-0015 §4):
  *   - runtime secrets / `INFISICAL_TOKEN` / `INFISICAL_CLIENT_SECRET`

@@ -101,7 +101,7 @@ infisical secrets set \
 **`BETTER_AUTH_SECRETS` for prod** is intentionally NOT seeded by
 the agent. The versioned form activates only at the Phase 3+ flip
 (separate production-side deploy ticket, human-gated per
-`skills/github-delivery/SKILL.md` §Release PR merge human gate).
+[`docs/release.md` §Release PR merge human gate](release.md#release-pr-merge-human-gate)).
 
 ## Run
 

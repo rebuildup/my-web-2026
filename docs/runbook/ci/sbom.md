@@ -204,7 +204,7 @@ regenerate instead.
 `pnpm run sbom:check` — its trailing clause flips to
 `matches a fresh generation`. Attaching the document to the GitHub
 Release is part of release publication and therefore **human-gated**
-(AGENTS.md section 6 / `skills/github-delivery/SKILL.md#release-pr-merge-human-gate-canonical-rule`);
+(AGENTS.md section 6 / [`docs/release.md`](../../release.md#release-pr-merge-human-gate));
 agents prepare it and stop.
 
 > **The staged comparison is machine-sensitive.** License evidence is
@@ -253,5 +253,6 @@ Those are separate obligations with their own change authority and
 their own runbooks: dependency review shipped as its own reviewed
 declaration-driven gate (`quality/profile.yaml#security_gates.dependency_review`,
 `docs/runbook/ci/dependency-advisories.md`) and license policy has no
-implementation yet; see `skills/security-maintenance/SKILL.md` for how
+implementation yet; see the `security-maintenance` Skill (installed
+from `skills-lock.json`) for how
 a future ticket would scope them.

@@ -10,8 +10,8 @@
  *
  * They must not drift. A report that used a shorter delay or no CPU
  * throttling would print a number the gate never asserted, which is
- * the classic false green (skills/quality-gate §14). So the
- * conditions below are constants, not defaults.
+ * the classic false green (the false-green rule in AGENTS.md §5). So
+ * the conditions below are constants, not defaults.
  *
  * Conditions and why each one is pinned
  * -------------------------------------

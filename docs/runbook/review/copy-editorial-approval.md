@@ -313,7 +313,7 @@ fingerprint は変わらない。
 
 | 対象 | 理由 |
 | --- | --- |
-| `docs/**` / `skills/**` / `AGENTS.md` / `README.md` の日本語 | contributor 向きの文書であり、visitor-facing copy ではない |
+| `docs/**` / `AGENTS.md` / `README.md` の日本語 (外部 Skill の `skills-lock.json` を含む) | contributor 向きの文書であり、visitor-facing copy ではない |
 | `scripts/**` / `test/**` の日本語 | 開発用 artefact の日本語であり、公開文面ではない |
 | `src/admin/**` / `src/routes/admin.*` | 認証の背後にある owner 専用 surface |
 | `*.stories.tsx` / `**/fixtures/**` / `**/fixtures.ts` / `src/routes/design-system/**` | サンプルとデモであり publish される copy ではない。`fixtures.ts` は `fixtures/` ディレクトリと同じくテスト用 fixture module であり、visitor が読む文面を持たない（例: `src/home/presence/fixtures.ts` は `reader.test.ts` のみが import する） |

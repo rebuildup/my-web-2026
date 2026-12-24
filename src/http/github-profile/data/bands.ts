@@ -522,7 +522,7 @@ export function bandText(
 	return `<text ${attrs}>${esc(content)}</text>`;
 }
 
-// ---- cohesive 16×16 geometric icon family (skills/iconography-system) ----
+// ---- cohesive 16×16 geometric icon family (iconography-system skill) ----
 // Single 1.6px rounded-stroke grammar across all metric and event marks.
 // Color stays on the geometric mark; accompanying text remains neutral ink (P2/C6).
 

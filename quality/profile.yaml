@@ -164,9 +164,10 @@ gates:
       # policy is `quality/security/install-scripts.json`; the runbook is
       # docs/runbook/ci/install-script-audit.md.
       - 'pnpm run install:scripts:check' # dependency install lifecycle script audit (Issue #474)
-      # Issue #247: the converted production scripts must load with
-      # `wrangler` genuinely unresolvable, so no operator path depends
-      # on a CLI that the Worker does not ship.
+      # Issue #247: no runtime path may reach for `wrangler`. The scan
+      # covers every `scripts/**` module and every Playwright spec, so a
+      # re-introduced Wrangler call is a red gate instead of a script
+      # that breaks the next time an operator runs it.
       - 'pnpm run wrangler:independence:check'
       # Issue #247: the non-secret Cloudflare contract check. This is the
       # static half (no build); the `--build` half runs in

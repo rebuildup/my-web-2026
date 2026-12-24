@@ -59,8 +59,9 @@ pnpm run deploy:production
 
 `validate:fast` runs format, lint, architecture, release-version consistency,
 typecheck, and unit/integration tests. `validate:integration` additionally builds
-both the application and Storybook and dry-runs the default and production
-Wrangler configurations. `validate:release` adds Cloudflare type generation. See [`quality/profile.yaml`](quality/profile.yaml).
+both the application and Storybook and dry-runs the `cf` prebuilt deploy in
+development and production mode. `validate:release` adds Cloudflare type
+generation. See [`quality/profile.yaml`](quality/profile.yaml).
 
 ## Internal docs index
 

@@ -139,7 +139,6 @@ page, and the SSR shell must never answer one with a `200` HTML page.
 ## Rendering the verification report
 
 ```bash
-pnpm run verify:security-txt-screenshot
 # renders the APPROVED fixture through the shipped renderer
 # (src/http/security-txt/document.ts) over loopback HTTP into `.tmp/`
 # (the committed image was removed with the rest of the

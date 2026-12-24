@@ -35,9 +35,8 @@ import {
  * a regression in the scanner cannot become a silent no-op.
  *
  * The on-disk fixtures in `quality/fixtures/threat-model/` are the same
- * ones `scripts/reports/platform/threat-model.mjs` renders as the report's
- * false-green probe, so the committed screenshot and this suite cannot
- * disagree.
+ * ones `pnpm run threat:model:report` renders as the report's false-green
+ * probe, so the report and this suite cannot disagree.
  */
 
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../');

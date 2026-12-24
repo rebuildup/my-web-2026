@@ -30,7 +30,7 @@
  * does not believe.
  *
  * Usage:
- *   node scripts/reports/platform/config-drift.mjs [--out=<path>]
+ *   node scripts/reports/config-drift.mjs [--out=<path>]
  *
  * Exit codes: 0 = page + WebP written, 1 = a fixture contradicted its own
  * expectation, or the render was not status-only.
@@ -38,38 +38,30 @@
 
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, extname, join, resolve } from 'node:path';
+import { dirname, extname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { DRIFT_DIMENSIONS, DRIFT_VERDICT, assertStatusOnly } from '../../_cloudflare/drift.mjs';
-import { looksLikeCredentialValue } from '../../_secret/scan.mjs';
-import { FIXTURE_DIR, renderAudit, runDriftAudit } from '../../check-cloudflare/config-drift.mjs';
+import { DRIFT_DIMENSIONS, DRIFT_VERDICT, assertStatusOnly } from '../_cloudflare/drift.mjs';
+import { looksLikeCredentialValue } from '../_secret/scan.mjs';
+import { FIXTURE_DIR, renderAudit, runDriftAudit } from '../check-cloudflare/config-drift.mjs';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const DEFAULT_OUT = resolve(ROOT, '.tmp', 'cloudflare-config-drift-report.html');
 /**
- * Issue #480 names `docs/verification/security/cloudflare-config-drift.png`.
- * The repository ships verification artefacts as WebP, so the same stem is
- * used with the `.webp` extension and the substitution is stated in the PR
- * body.
+ * Issue #480 named `docs/verification/security/cloudflare-config-drift.png`.
+ * The committed evidence media was removed (Issue #1622), so the render is
+ * ephemeral: it lands next to the HTML in `.tmp/` and the gate's verdict is
+ * the evidence that ships.
  */
-const WEBP_TARGET = join(ROOT, 'docs/verification/security/cloudflare-config-drift.webp');
+const WEBP_TARGET = resolve(ROOT, '.tmp', 'cloudflare-config-drift.webp');
 const WEBP_WIDTH = 1600;
 /**
- * The repository ships verification artefacts at quality 80, so this
- * artefact uses the same setting.
- *
- * The page is a long status-only report (six rendered CLI outputs), so a
- * 1280-wide capture at a 15px type scale lands over the artefact budget
- * below (322 KB at quality 80). The artefact therefore uses a narrower
- * viewport and a slightly tighter type scale: it stays inside the
- * `width <= 1600` rule, it is rendered at its own size rather than
- * downscaled (so the text stays sharp), and the budget is checked below
- * rather than assumed. The type scale is tightened one step further
- * (13px body / 10.5px code) because the report grew a section: the
- * artefact has to stay well inside the budget, not just under it.
+ * The render is a convenience for a reader who wants the picture; the
+ * verdict is the gate. The page is a long status-only report (six rendered
+ * CLI outputs), so it is captured at its own viewport size and encoded at
+ * quality 80 — the same setting the repository used for shipped
+ * verification artefacts.
  */
 const WEBP_QUALITY = 80;
-const WEBP_MAX_BYTES = 300 * 1024;
 const CAPTURE_WIDTH = 1120;
 
 /** Rendered in this order: the live surface first, then the demonstrations. */
@@ -330,11 +322,6 @@ async function main() {
 
 	const info = await shoot(outPath, WEBP_TARGET);
 	const sizeOnDisk = statSync(WEBP_TARGET).size;
-	if (sizeOnDisk > WEBP_MAX_BYTES) {
-		throw new Error(
-			`${WEBP_TARGET} is ${Math.round(sizeOnDisk / 1024)} KB — over the ${Math.round(WEBP_MAX_BYTES / 1024)} KB artefact budget`,
-		);
-	}
 	process.stdout.write(
 		`[cf-config-drift-report] wrote ${WEBP_TARGET} (webp ${info.width}x${info.height}, ${sizeOnDisk} B, quality ${WEBP_QUALITY})\n`,
 	);

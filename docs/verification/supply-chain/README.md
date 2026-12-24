@@ -153,7 +153,6 @@ is [`docs/security/supply-chain/secret-scan.md`](../../security/supply-chain/sec
 ### Regenerating
 
 ```bash
-pnpm run verify:secret-scan-screenshot
 ```
 
 It re-runs the self-test, renders its HTML report, screenshots it in

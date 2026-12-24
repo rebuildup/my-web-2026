@@ -452,9 +452,6 @@ node scripts/check-text/editorial-approval.mjs --base=release-0-7-0 \
 
 # fixture による 4 状態の検証
 node --test scripts/check-text/editorial-approval.test.mjs
-
-# 検証画像（WebP）を再生成
-pnpm run verify:copy-editorial-approval-screenshot -- --base=origin/release-0-7-0
 ```
 
 fixture は `test/fixtures/copy/editorial-approval/` に 7 件ある。

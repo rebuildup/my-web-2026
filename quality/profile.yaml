@@ -1085,7 +1085,6 @@ integration_scope_ledger:
   gate: fast
   gate_placement: 'validate:fast, immediately after `pnpm run release:gate:check`'
   documentation: 'docs/security/api/token-scope.md'
-  verification_artifact: 'docs/verification/security/integration-scope-review.webp'
   surfaces:
     - 'fast / integration / release — the `gates.<level>.components` plan executed by `scripts/run/quality-gates.mjs`, counted only when the entry point is exactly `node scripts/run/quality-gates.mjs <gate>` (run mode)'
   statuses:
@@ -1117,7 +1116,6 @@ threat_model_coverage:
   fixtures: 'quality/fixtures/threat-model/{pass,missing-evidence,unowned-threat,secret-literal,fabricated-binding}.json'
   command: 'pnpm run threat:model:check'
   report_command: 'pnpm run threat:model:report'
-  screenshot_command: 'pnpm run verify:threat-model-screenshot'
   tests: 'node --test scripts/check-threat/model.test.mjs'
   gate: fast
   gate_placement: 'validate:fast, before `pnpm run release:gate:check`'
@@ -1157,7 +1155,6 @@ html_standards:
   engine: 'scripts/tasks/standards.mjs'
   gate: 'scripts/check-html/standards.mjs'
   command: 'pnpm run html:standards:check'
-  report_command: 'pnpm run verify:html-nu-validator-screenshot'
   live_command: 'node scripts/check-html/standards.mjs --live <baseUrl>'
   tests:
     - 'node --test scripts/check-html/standards.test.mjs'
@@ -1409,7 +1406,6 @@ security_gates:
       records the dates, and whether the DUE_SOON window stays a gate default,
       are owner calls recorded in docs/runbook/secrets/rotation-status.md section 10.
     runbook: 'docs/runbook/secrets/rotation-status.md'
-    verification_artifact: 'docs/verification/security/secrets-status-only.webp'
   security_disclosure:
     enabled: true
     issue: '#478'
@@ -1681,7 +1677,6 @@ cloudflare_config_drift:
     - 'a `--case` run is a demonstration: its output says source=fixture and it is never a release verdict'
   mutation: 'none - the gate reads repository files and evaluates the configuration in-process'
   documentation: 'docs/runbook/ci/cloudflare-config-drift.md'
-  verification_artifact: 'docs/verification/security/cloudflare-config-drift.webp'
   owner_issue: '#480'
 r2_media_key_set_audit:
   command: 'pnpm run r2:media:audit'
@@ -1712,7 +1707,6 @@ r2_media_key_set_audit:
     - 'a bucket of 1000 keys or more cannot be enumerated by this driver (no pagination cursor is exposed by the CLI), so a full page is reported as listing_incomplete rather than read as a whole bucket'
   mutation: 'none — the gate issues one read (`cf r2 objects list`) and cannot reach a production write path'
   documentation: 'docs/runbook/data/r2-media-key-set-audit.md + docs/security/data/r2-media-visibility.md'
-  verification_artifact: 'docs/verification/security/r2-media-key-set-audit.webp'
   owner_issue: '#577'
 
 operator_mfa_audit:
@@ -1753,7 +1747,6 @@ operator_mfa_audit:
     - 'the report refuses to be written when a fixture drifted from its declared verdict, so the page cannot disagree with the assertions in scripts/check-operator/mfa.test.mjs'
   mutation: 'none — the gate reads one local file and has no write path'
   documentation: 'docs/runbook/secrets/mfa-verification.md'
-  verification_artifact: 'docs/verification/security/operator-mfa-checklist.webp'
   open_owner_decision: 'policy.status is "proposed": min_factors=2, require_phishing_resistant=true and max_confirmation_age_days=180 are Issue #469 defaults awaiting owner ratification. A pass while the status is proposed prints a note saying so.'
   open_owner_decisions:
     - 'factor counting: two entries of the same kind currently count as two factors (the schema cannot express factor identity). Counting distinct kinds, rejecting a duplicated kind, or adding an identity-free ordinal is a policy change, recorded in docs/runbook/secrets/mfa-verification.md §5.1 and left undecided.'
@@ -1777,7 +1770,6 @@ copy_editorial_approval:
   ledger: 'quality/text/editorial-approvals.json (owner approval records - or records whose owner decision is still pending, Issue #754 - matched to a change set by fingerprint)'
   command: 'pnpm run copy:approval:check'
   ci_command: 'pnpm run copy:approval:check -- --allow-unreviewed'
-  screenshot_command: 'pnpm run verify:copy-editorial-approval-screenshot'
   tests: 'node --test scripts/check-text/editorial-approval.test.mjs'
   fixtures: 'test/fixtures/copy/editorial-approval/{approved,needs-review,agent-recorded,pending,rejected,stale-approval,not-applicable}.json'
   gate: ci
@@ -1840,7 +1832,6 @@ copy_editorial_approval:
     - 'locale coverage: a capability''s published languages stay an opt-in copy decision in src/i18n/publication/resources.json.'
     - 'page consolidation and the completion of the other languages - neither is a premise of this gate.'
   documentation: 'docs/runbook/review/copy-editorial-approval.md'
-  verification_artifact: 'docs/verification/copy/editorial-approval-gate.webp'
   owner_issue: '#506'
 
 # Issue #437 - the owner review-date gate for the time-sensitive public
@@ -1901,7 +1892,6 @@ stale_content_review:
     - 'removing a sentence from the publication - that is an owner decision this repository cannot make for the owner.'
   documentation: 'docs/domain/content-review.md'
   runbook: 'docs/runbook/ci/stale-content-review.md'
-  verification_artifact: 'docs/verification/content/stale-copy-review.webp'
   owner_issue: '#437'
 # Issue #425 - the Japanese copy review-target report. It is the
 # COLLECTION half of the same concern as #506: it lists the Japanese text
@@ -1949,5 +1939,4 @@ japanese_copy_review:
     repository and cannot appear in a pull request diff; it is outside
     the declaration rather than silently skipped.
   documentation: 'docs/runbook/review/japanese-copy.md'
-  verification_artifact: 'docs/verification/copy/japanese-diff-report.webp'
   owner_issue: '#425'

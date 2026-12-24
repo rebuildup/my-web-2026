@@ -64,7 +64,6 @@ node scripts/check-text/editorial-approval.mjs --base=release-0-7-0 \
 node --test scripts/check-text/editorial-approval.test.mjs
 
 # 検証画像（WebP）を再生成
-pnpm run verify:copy-editorial-approval-screenshot -- --base=origin/release-0-7-0
 ```
 
 CI では `validate` ジョブの `Copy editorial approval gate` ステップ

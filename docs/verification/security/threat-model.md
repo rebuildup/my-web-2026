@@ -13,7 +13,7 @@
 - manifest: [`quality/security/threat-model.json`](../../../quality/security/threat-model.json)（schema v1）
 - gate: `pnpm run threat:model:check`（`validate:fast` に結線されるので `validate:release` にも載る）
 - report: `pnpm run threat:model:report` → `.tmp/threat-model-report.html`
-- screenshot: `pnpm run verify:threat-model-screenshot` → `threat-model-diagram.webp`
+- report: `pnpm run threat:model:report` → `.tmp/threat-model-report.html`（画像は Issue #1621 で撤去）
 - fixtures: `quality/fixtures/threat-model/{pass,missing-evidence,unowned-threat,secret-literal,fabricated-binding}.json`
 - tests: `node --test scripts/check-threat/model.test.mjs`
 - profile: [`quality/profile.yaml`](../../../quality/profile.yaml) の `threat_model_coverage` block
@@ -107,7 +107,7 @@ report は `manifest.diagram_capability`（Issue #479 の「独立した 1 機�
 ```bash
 pnpm run threat:model:check             # 判定 (exit 0 / 1)
 pnpm run threat:model:report            # .tmp/threat-model-report.html
-pnpm run verify:threat-model-screenshot # docs/verification/security/threat-model-diagram.webp
+pnpm run threat:model:report            # .tmp/threat-model-report.html
 ```
 
 台帳の描画は text scan のみ（Node の text scan だけで HTML を書く。Worker・binding・

@@ -271,7 +271,6 @@ below.
 | Tool grant resolution | `pnpm exec vitest run src/tools/registry.test.ts` |
 | Static Assets parity + grant namespace | `node scripts/check-security/headers.mjs` |
 
-| Regenerate the verification screenshot | `node scripts/reports/platform/security-header.mjs` |
 
 The integration suite prints its measurements as
 `SECURITY_HEADERS_MEASUREMENT <json>`; the verification report under
@@ -321,18 +320,16 @@ path:
 ]
 ```
 
-and pass it to `node scripts/reports/platform/security-header.mjs
---static-measurements=.tmp/security-headers/static-headers.json`. The
-report labels which of the two sources it used, so the image never
-implies a measurement it did not take.
+and the static gate compares it. The screenshot renderer was removed with
+the evidence media (Issue #1621); the table in §3 is the integration
+suite's own result, and the report is that same run rendered into `.tmp/`.
 
 ### The browser pass
 
-`node scripts/reports/platform/security-header.mjs` re-runs the workerd
-measurement, re-resolves the `_headers` rules, and lets Chromium try the
-microphone against documents carrying exactly those values, including the
-full iframe chain, drawing the result into `.tmp/`. The table in §3 is the
-result of that pass; the report is the same run rendered.
+The integration suite lets Chromium try the microphone against documents
+carrying exactly the measured values, including the full iframe chain, and
+records the outcome as `SECURITY_HEADERS_MEASUREMENT`. The table in §3 is
+the result of that pass.
 
 ## 5. Known constraints
 

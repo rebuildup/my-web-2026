@@ -194,7 +194,7 @@ export const REPRESENTATIVE_ROUTES = Object.freeze([
 			Object.freeze({
 				name: 'about-identity',
 				description:
-					'the repo-controlled identity snapshot renders (identity heading + seven narrative sections)',
+					'the repo-controlled identity snapshot renders (identity heading + three chapters)',
 				probes: Object.freeze({ identityHeading: true, narrativeSections: true }),
 			}),
 		]),
@@ -349,6 +349,12 @@ export const PAGE_CONTENT_SECTIONS = '#app-root section[aria-labelledby]';
  * (Issue #391) and `about-section-career` (Issue #389) — so its count
  * went 5 -> 7.
  *
+ * Issue #1555 rebuilt `/about` from seven heartbeat sections into three
+ * chapters (works / skills / record) with a hero, so the count went
+ * 7 -> 3. The number is the guard: a page that quietly grows a fourth
+ * prose band is the owner's complaint ("そもそも何も変わってない")
+ * returning, and this contract plus the local suite fail together.
+ *
  * Issue #1294 (the site redesign) added `selected-works-heading` —
  * the proof band leads the page — and moved the Now records ahead of
  * the site guide, so the home count went 6 -> 7.
@@ -363,7 +369,7 @@ export const PAGE_CONTENT_SECTIONS = '#app-root section[aria-labelledby]';
  */
 export const EXPECTED_SECTION_COUNTS = Object.freeze({
 	'/': Object.freeze({ labelled: 2 }),
-	'/about': Object.freeze({ narrative: 7 }),
+	'/about': Object.freeze({ narrative: 3 }),
 });
 
 /** @returns {ReadonlyArray<RepresentativeRoute>} */

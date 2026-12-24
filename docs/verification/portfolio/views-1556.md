@@ -82,21 +82,33 @@ Issue #1556（親: #1551 v0.26.3 本番再監査）。owner 指摘は
 
 `node scripts/check-ui/contract.mjs` は **0 violation / 0 stale / 0 duplicate**。
 
-## 5. 途中で見つけた primitive の欠陥（Issue #1556 の範囲外・要修正）
+## 5. `Grid` プリセットでは表現できない構成（実測で確定）
 
-`src/editorial/primitives/layout/Grid.tsx` は
-`gridTemplateColumns: COLUMN_TRACKS[columns]` と**実行時の参照**で
-トラックを渡している。Panda の静的抽出は「見えているオブジェクト
-リテラル」しか CSS にできないため、この class は付くが**規則が 1 つも
-生成されない**。結果 `Grid columns={4}` は 1280 でも 2 トラックになる。
+最初の実装は 4 見方を `Grid columns={n}` のプリセットで組んでいました。実測すると
+`/portfolio?view=all` の 390 で **1 トラック**（ページ高 4,838）でした。プリセット 4 は
+`base: 1fr / md: 2 / lg: 4` なので、これは実装の誤りではなく **プリセットの表現力の限界**です。
+`all` は「一望」が役割なので、390 でも 2 列を保つ必要があります（現行 2 トラック、
+ページ高 2,620）。プリセット 5 も `base: 1fr` なので同じです。
 
-- 再現: `/design-system` の `Grid columns={4}` 標本（`sections/color/Matrix.tsx`）
-- 実害: `columns` preset を使う全 surface。今回は `/portfolio` 側で
-  `Grid` を使わず、トラックのリテラルを
-  `src/editorial/primitives/layout/Flow.tsx` の `CATALOGUE_*_GRID`
-  （`css.raw`）に置いて回避した（抽出対象ファイルにリテラルがあるので規則が出る）。
-- 恒久修正は `Grid` 側（preset を `css.raw` 化して `css(PRESET[n], {...})` で
-  合成する）で、`editorial` の持ち物なので別単位で行う。
+そこで 4 つの座標系を `src/editorial/primitives/layout/Flow.tsx` の `css.raw`
+定数（`CATALOGUE_HUB_GRID` / `INDEX` / `WATCH` / `EXHIBIT`）として **トラック語彙の
+owner 側**に置き、ページは名前を選ぶだけにしました。C-4（ページは座標を作らない）は
+満たしたままで、プリセット表を「4 つの別構成」に押し広げる必要もありません。
+
+### この節で訂正した誤診（記録として残す）
+
+途中、「`Grid columns={4}` は 1280 でも 2 トラックになる = Panda の静的抽出が
+`COLUMN_TRACKS[columns]` を解決できていない」と報告しましたが、**これは誤り**でした。
+確定 tree で測り直すと
+
+- ビルド済みプレビュー（`scripts/tasks/bootstrap.mjs`）の `/design-system` 標本:
+  `188px × 4` = **4 トラック**（クラスは `lg:grid-tc_repeat(4,_minmax(0,_1fr))`）
+- 同じ dev サーバでも、編集直後の過渡状態を外して測り直すと **4 トラック**
+
+で、抽出は正常でした。2 トラックという値は **編集直後の dev サーバが過渡的な
+スタイルシートを返していた**タイミングの測定値です。教訓として、抽出 CSS に依存する
+性質は **ビルド済み tree** で測る（本記録の数値は production-readonly の dev サーバで
+取得した後、ビルド済みプレビューでも同じ値になることを確認済み）。
 
 ## 6. 再生成手順
 
@@ -109,3 +121,22 @@ node scripts/check-ui/contract.mjs                           # 0 violation / 0 s
 ```
 
 `docs/` は画像を置かない方針なので、この記録は**数値のみ**で構成している。
+
+## 7. ビルド済み tree での確認（同じ tree の `vite preview`）
+
+抽出 CSS に依存する性質は dev サーバではなくビルドで測る、というのが§5の結論なので、
+同じ tree を `pnpm run build` → `node scripts/tasks/bootstrap.mjs --port=3010` で配信して
+同じ 12 条件を測り直しました。数値は seeded local D1（production-readonly ではない）なので
+ページ高だけが違いますが、**構成（列数）と canvas と横溢れは一致**します。
+
+| 幅 | view | canvas | 構成 | 横 overflow |
+| --- | --- | --- | --- | --- |
+| 1280 / 1440 | all | 1024 | 4 トラック | 0 |
+| 1280 / 1440 | development | 1024 | 1（行内 12 トラック） | 0 |
+| 1280 / 1440 | video | 1024 | 2 トラック | 0 |
+| 1280 / 1440 | design | 1024 | 3 段（`columns`） | 0 |
+| 390 | all | 358 | **2 トラック** | 0 |
+| 390 | development / video / design | 358 | 1 トラック | 0 |
+
+同時に `/design-system` の `Grid columns={4}` 標本が `188px × 4` = 4 トラックであることを
+確認しています（§5 の誤診の訂正根拠）。

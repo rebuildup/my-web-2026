@@ -158,6 +158,21 @@ const NAV_LABEL_TEXT = 'Public';
  */
 export const NAV_STRIP_QUERY = '@container (min-width: 48em)';
 
+/**
+ * The custom property this bar publishes for the document's scroll
+ * compensation (WCAG 2.2 SC 2.4.11 Focus Not Obscured).
+ *
+ * A sticky bar occupies the top of the scrollport, and the browser's
+ * default scroll-into-view parks a focused element at the viewport
+ * edge — exactly under the bar. `panda.config.ts#globalCss` consumes
+ * this variable as `html { scroll-padding-block-start: var(…, 5rem) }`;
+ * the bar MEASURES itself and publishes the real height, so the
+ * reserved room follows the bar at every breakpoint (the strip and the
+ * panel row are different heights) instead of restating a literal that
+ * would drift the first time the bar changes.
+ */
+export const PUBLIC_NAV_OFFSET_VAR = '--public-nav-offset';
+
 /* ---------------------------------------------------------------------------
  * Chrome-local styling. Every face here is an existing editorial
  * primitive (ControlLink / Button) plus a thin chrome layer — the same
@@ -293,6 +308,7 @@ export function PublicNav({ currentPath }: PublicNavProps = {}) {
 	// Set only when Escape closed the menu, so the focus hand-back runs
 	// for that gesture and nothing else.
 	const restoreFocusRef = useRef(false);
+	const barRef = useRef<HTMLElement>(null);
 
 	const closeMenu = useCallback(() => setMenuOpen(false), []);
 
@@ -319,6 +335,29 @@ export function PublicNav({ currentPath }: PublicNavProps = {}) {
 		return () => document.removeEventListener('keydown', onKeyDown);
 	}, [menuOpen]);
 
+	// Publish the bar's own height for the document's scroll
+	// compensation (SC 2.4.11). SSR emits the fallback in
+	// `panda.config.ts`; this effect replaces it with the measured value
+	// as soon as the bar exists, and re-measures when the bar's own size
+	// changes (a breakpoint swap between the strip and the panel row).
+	useEffect(() => {
+		const bar = barRef.current;
+		if (!bar) return;
+		const publish = () => {
+			const height = Math.round(bar.getBoundingClientRect().height);
+			if (height > 0) {
+				document.documentElement.style.setProperty(PUBLIC_NAV_OFFSET_VAR, `${height}px`);
+			}
+		};
+		publish();
+		const observer = new ResizeObserver(publish);
+		observer.observe(bar);
+		return () => {
+			observer.disconnect();
+			document.documentElement.style.removeProperty(PUBLIC_NAV_OFFSET_VAR);
+		};
+	}, []);
+
 	// The focus hand-back runs after the panel is actually hidden.
 	useEffect(() => {
 		if (menuOpen) return;
@@ -329,6 +368,7 @@ export function PublicNav({ currentPath }: PublicNavProps = {}) {
 
 	return (
 		<nav
+			ref={barRef}
 			aria-label={NAV_LABEL_TEXT}
 			data-public-nav=""
 			className={css({

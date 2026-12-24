@@ -52,15 +52,6 @@ export default defineConfig({
 		':root': {
 			'--gutter': { base: '16px', md: '24px', lg: '32px' },
 		},
-		// Issue #1616 — the public header is sticky, so an anchor jump (a
-		// table-of-contents link, a skip link, a deep-link hash) must not
-		// land under the bar. `scroll-padding` is the one global that
-		// fixes every in-page target at once; the value clears the bar's
-		// own height (compact bar + the panel's top edge) without
-		// touching a page's own scroll decisions.
-		html: {
-			scrollPaddingBlockStart: '5rem',
-		},
 	},
 
 	theme: {

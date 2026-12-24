@@ -69,6 +69,7 @@
 				"background-repeat",
 				"background-size"
 			],
+			"https://www.w3.org/TR/css-break-3/": ["break-inside"],
 			"https://www.w3.org/TR/css-box-4/": [
 				"border",
 				"border-bottom",
@@ -250,6 +251,7 @@
 				"mask-size"
 			],
 			"https://www.w3.org/TR/css-multicol-1/": [
+				"columns",
 				"column-count",
 				"column-fill",
 				"column-rule",
@@ -279,6 +281,7 @@
 			"https://www.w3.org/TR/css-scroll-snap-1/": [
 				"scroll-margin",
 				"scroll-padding",
+				"scroll-padding-block-start",
 				"scroll-snap-align",
 				"scroll-snap-stop",
 				"scroll-snap-type"

@@ -10,7 +10,7 @@ import type { PublicContactChannel } from './public.ts';
  *
  * `renderToStaticMarkup` is the shipped rendering path, so what is
  * asserted here is the markup a browser receives. The deployment is
- * observed by `browser/pages/contact.spec.ts`; this file pins the copy defect
+ * observed by `tests/browser/pages/contact.spec.ts`; this file pins the copy defect
  * that spec could not see: the empty state used to print the
  * repository path an operator would edit, which is internal
  * instruction text on a public surface.

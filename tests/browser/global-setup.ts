@@ -50,7 +50,7 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { LOCAL_STATE_DIR } from '../scripts/_cloudflare/identity.mjs';
+import { LOCAL_STATE_DIR } from '../../scripts/_cloudflare/identity.mjs';
 
 /**
  * Tables the portfolio E2E specs depend on. `portfolio_project` is the

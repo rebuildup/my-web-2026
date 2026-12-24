@@ -5,7 +5,7 @@
  *
  * What this gate inspects
  * -----------------------
- * `copy/resources.json` is the **resource contract** for visitor-facing
+ * `src/i18n/publication/resources.json` is the **resource contract** for visitor-facing
  * copy: which capability (feature) is published in which locale, where
  * its source text lives, and — for every non-source locale a feature
  * opts into — the translated resources themselves.
@@ -71,7 +71,7 @@
  *     --out=.tmp/missing-keys-report.html
  *
  * Options:
- *   --contract=<path>    Check this contract instead of `copy/resources.json`.
+ *   --contract=<path>    Check this contract instead of `src/i18n/publication/resources.json`.
  *                        Repeatable; when present, the repository contract
  *                        is NOT loaded (a report run must not silently mix
  *                        demonstration data into the gate).
@@ -95,7 +95,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = resolve(here, '../../');
 
 /** Repository-owned resource contract (the gate's default input). */
-export const CONTRACT_PATH = 'copy/resources.json';
+export const CONTRACT_PATH = 'src/i18n/publication/resources.json';
 
 /** Demonstration fixture: one planted violation per finding class. */
 export const FIXTURE_CONTRACT_PATH = 'test/fixtures/i18n/missing-keys.contract.json';
@@ -286,7 +286,7 @@ function numericTokens(text) {
  * Placeholder names in one text, compared as a **set**, not a
  * sequence: the check answers "did the translation keep every
  * placeholder?", and word order legitimately differs between
- * locales. The trade-off is recorded in `copy/README.md`: a
+ * locales. The trade-off is recorded in `src/i18n/publication/README.md`: a
  * translation that swaps the arguments of two or more placeholders
  * (`{a} を {b}` -> `{b} を {a}`) is not reported by this gate.
  */
@@ -817,7 +817,7 @@ export function fallbackChain(feature, locale) {
  *
  * Only a `reviewed` resource is ever served. A `draft` is *skipped*, not
  * short-circuited: the walk continues down the chain so the nearest
- * reviewed translation wins, exactly as the header and `copy/README.md`
+ * reviewed translation wins, exactly as the header and `src/i18n/publication/README.md`
  * describe. If nothing later in the chain is reviewed, the answer is
  * the ordinary `missing` case (the author's own text, `ok: true`) with
  * `draftsSkipped` recording which locales held an unserved draft.

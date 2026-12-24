@@ -8,7 +8,7 @@
 > [`scripts/check-text/editorial-approval.mjs`](../../../scripts/check-text/editorial-approval.mjs)。
 > Cross-linked from
 > [`quality/profile.yaml`](../../../quality/profile.yaml)（`copy_editorial_approval`）、
-> [`copy/README.md`](../../../copy/README.md)、
+> [`src/i18n/publication/README.md`](../../../src/i18n/publication/README.md)、
 > [`docs/architecture.md`](../../architecture.md)、
 > [`docs/development.md`](../../development.md)。
 

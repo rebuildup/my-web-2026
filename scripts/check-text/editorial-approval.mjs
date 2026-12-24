@@ -101,7 +101,7 @@
  * every locale to be complete. The public copy surfaces are an explicit,
  * opt-in list (`quality/text/editorial-surfaces.json`), and the copy
  * contract's per-capability locale opt-in
- * (`copy/resources.json`) is untouched by this gate.
+ * (`src/i18n/publication/resources.json`) is untouched by this gate.
  *
  * The unit of the surface declaration
  * ------------------------------------
@@ -984,7 +984,7 @@ export function renderHtml(result, { fixtures = [], sourceSha = null, changeSet 
 		<li>Admin surfaces (<code>src/admin/**</code>, <code>src/routes/admin.*</code>) — owner-only, behind authentication.</li>
 		<li>Storybook samples, fixtures and design-system demo routes — not published copy.</li>
 		<li>Prose quality itself: register, honorifics, word order. The gate records a human decision; it never grades Japanese.</li>
-		<li>Locale coverage: a capability's published languages stay an opt-in copy decision in <code>copy/resources.json</code>.</li>
+		<li>Locale coverage: a capability's published languages stay an opt-in copy decision in <code>src/i18n/publication/resources.json</code>.</li>
 	</ul>
 </section>
 </body>

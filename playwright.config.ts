@@ -6,21 +6,21 @@ import { isLocalOrigin } from './scripts/_local/origin.mjs';
  * Playwright configuration for my-web-2026.
  *
  * Tests cover these surfaces today:
- *   1. `browser/smoke.spec.ts` — HTTP + home composition.
- *   2. `browser/prod/smoke.spec.ts` — production-only smoke, runs via
+ *   1. `tests/browser/smoke.spec.ts` — HTTP + home composition.
+ *   2. `tests/browser/prod/smoke.spec.ts` — production-only smoke, runs via
  *      `pnpm run e2e:prod` (= `PLAYWRIGHT_BASE_URL=https://rebuildup.dev
- *      playwright test browser/prod/smoke.spec.ts`). Triggers the GH
+ *      playwright test tests/browser/prod/smoke.spec.ts`). Triggers the GH
  *      Actions `production smoke` workflow on `workflow_dispatch`. The
  *      Issue #500 representative-route group in that file also runs
  *      offline via `pnpm run e2e:prod:local`, which keeps
  *      `PLAYWRIGHT_BASE_URL` on localhost so nothing resolves the
  *      production hostname.
- *   3. `browser/tools/index.spec.ts` — `/tools` index page contract.
- *   4. `browser/tools/prototype.spec.ts` — `/tools/prototype` iframe
+ *   3. `tests/browser/tools/index.spec.ts` — `/tools` index page contract.
+ *   4. `tests/browser/tools/prototype.spec.ts` — `/tools/prototype` iframe
  *      contract against the **built** Tool artifact.
- *   5. `browser/security/csrf.spec.ts` — boundary CSRF contract over real HTTP
+ *   5. `tests/browser/security/csrf.spec.ts` — boundary CSRF contract over real HTTP
  *      (same-origin write accepted, cross-site write refused).
- *   6. `browser/admin/authorization.spec.ts` — admin route / API-key scope
+ *   6. `tests/browser/admin/authorization.spec.ts` — admin route / API-key scope
  *      matrix in a real browser (Issue #441).
  *
  * The webServer block below spins up `pnpm preview` (= `vite preview`
@@ -71,13 +71,13 @@ const BASE_URL = LOCAL_SMOKE
 // `release-0-6-0` spent eight commits on a 600s `spawnSync pnpm
 // ETIMEDOUT` (Issue #262).
 export default defineConfig({
-	testDir: './browser',
+	testDir: './tests/browser',
 	// `globalSetup` no longer prepares anything — it VERIFIES that the
 	// pre-server bootstrap produced the schema the specs need, and
 	// throws if it did not. Production runs against
 	// `https://rebuildup.dev`, which already owns its D1 and has no
 	// local state directory to check, so it is skipped there.
-	globalSetup: isLocalOrigin(BASE_URL) ? './browser/global-setup.ts' : undefined,
+	globalSetup: isLocalOrigin(BASE_URL) ? './tests/browser/global-setup.ts' : undefined,
 	timeout: 30_000,
 	expect: { timeout: 5_000 },
 	fullyParallel: true,
@@ -99,21 +99,21 @@ export default defineConfig({
 			use: { ...devices['Desktop Chrome'] },
 		},
 	],
-	// `browser/prod/*.spec.ts` (production-only specs targeting the canonical
+	// `tests/browser/prod/*.spec.ts` (production-only specs targeting the canonical
 	// production origin `https://rebuildup.dev`) only run via the
 	// dedicated production scripts — `pnpm run e2e:prod` (Smoke #2),
 	// `pnpm run e2e:prod:transition` (Smoke #1), or
 	// `pnpm run e2e:prod:portfolio` (post-publication G15) — or the
 	// GH Actions `production smoke` workflow, which the operator
 	// triggers manually after `pnpm run deploy:production`. When the
-	// local preview webServer is up, ignore the `browser/prod/` specs
+	// local preview webServer is up, ignore the `tests/browser/prod/` specs
 	// so the regular `pnpm run e2e` (CI on push, local dev) does not
 	// DNS-fail against a domain that may not be deployed yet.
 	//
 	// ONE documented exception: `pnpm run e2e:prod:local`, which sets
 	// `E2E_LOCAL_PROD_SMOKE=1` and runs the production spec file
 	// against the LOCAL preview build. It is safe precisely because
-	// `browser/prod/smoke.spec.ts` navigates to the `baseURL` this config
+	// `tests/browser/prod/smoke.spec.ts` navigates to the `baseURL` this config
 	// resolves (here: `http://127.0.0.1:3000`) instead of a hardcoded
 	// production origin, and because its Issue #43 group — which does
 	// hardcode the canonical origin, including the one deliberate write
@@ -122,7 +122,7 @@ export default defineConfig({
 	// exists so the Issue #500 representative-route contract is
 	// reproducible offline and its verification screenshot can be
 	// captured without reading production.
-	// `browser/prod/portfolio.spec.ts` stays ignored either way: it is the
+	// `tests/browser/prod/portfolio.spec.ts` stays ignored either way: it is the
 	// separate G15 post-publication contract and needs published entries
 	// plus production media.
 	//
@@ -142,12 +142,12 @@ export default defineConfig({
 	// the production scripts name their spec) cannot seed a row against
 	// a deployed origin either.
 	//
-	// Issue #415: `browser/compat/**` is owned by
+	// Issue #415: `tests/browser/compat/**` is owned by
 	// `playwright.compat.config.ts` (Chromium / Firefox / WebKit) and is
 	// always ignored here, so the two suites never run each other and the
 	// default chromium-only gate keeps its current cost.
 	//
-	// Issue #417: `browser/viewport/**` is owned by
+	// Issue #417: `tests/browser/viewport/**` is owned by
 	// `playwright.viewport.config.ts` (one engine, four viewport
 	// widths). Same reason — the viewport grid is its own question, and
 	// running it here would multiply the required gate by 16 cells.

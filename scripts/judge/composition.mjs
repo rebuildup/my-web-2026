@@ -15,7 +15,7 @@
  * feeds it the positive/negative fixtures under
  * `quality/fixtures/composition-lint/` so a gate that has only ever
  * been seen green proves nothing (same falsifiability contract as
- * `browser/viewport/contract.ts`).
+ * `tests/browser/viewport/contract.ts`).
  */
 
 import { readFileSync } from 'node:fs';

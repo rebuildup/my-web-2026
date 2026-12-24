@@ -16,7 +16,7 @@
  *   --check   (default) Fetch the live README and audit it against the
  *             committed generation. Read-only; exits 1 on any problem
  *             (missing required image, missing/stale `v`). This is the
- *             same contract `browser/prod/smoke.spec.ts` asserts post-deploy.
+ *             same contract `tests/browser/prod/smoke.spec.ts` asserts post-deploy.
  *   --write   Fetch README.md + blob sha via `gh api`, rewrite every
  *             contract image URL to `v=<generation>` (idempotent — a
  *             same-generation README is left untouched), and commit the

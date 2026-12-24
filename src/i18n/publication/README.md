@@ -8,7 +8,7 @@
 宣言するリソース契約である。文言の実体は各 obligation のコンポーネントが持ち、このファイルは
 **どの文言を翻訳 대상으로登録し、どの locale に出荷済みか**だけを宣言する。
 
-検査は [`scripts/check-text/i18n.mjs`](../scripts/check-text/i18n.mjs) が担い、
+検査は [`scripts/check-text/i18n.mjs`](../../../scripts/check-text/i18n.mjs) が担い、
 `pnpm run copy:i18n:check`（`validate:fast` の一部）として CI で走る。
 
 ## この契約が持たないもの
@@ -43,7 +43,7 @@
 
 `locales` に列挙した locale だけが、その feature の公開言語である。すべての機能に
 すべての言語を求めることはしない — 公開言語は capability ごとの copy decision であり、
-[`docs/personal/owner.md`](../docs/personal/owner.md)「Working languages」が
+[`docs/personal/owner.md`](../../../docs/personal/owner.md)「Working languages」が
 「visitor-facing content の言語は capability ごとに決める」と宣言しているため、
 gate は「宣言していない locale」を `info` として記録するだけに留める。
 
@@ -89,7 +89,7 @@ Issue の参考先（yomiyasu を含む編集補助ツール）は **推敲の�
 ## 実行と再現
 
 ```bash
-# gate（既定で copy/resources.json を見る）
+# gate（既定で src/i18n/publication/resources.json を見る）
 pnpm run copy:i18n:check
 
 # 上のレポートをファイルへ
@@ -103,14 +103,14 @@ node scripts/check-text/i18n.mjs --include-fixture --format=html \
 node scripts/check-text/i18n.mjs --contract=test/fixtures/i18n/missing-keys.contract.json --strict
 ```
 
-fixture 契約 [`test/fixtures/i18n/missing-keys.contract.json`](../test/fixtures/i18n/missing-keys.contract.json)
+fixture 契約 [`test/fixtures/i18n/missing-keys.contract.json`](../../../test/fixtures/i18n/missing-keys.contract.json)
 は finding class ごとに違反を 1 つずつ植えた検証用データで、
 `scripts/check-text/i18n.test.mjs` がそれを走らせて各 class が今も発火することを確認する。
 fixture の finding が gate を赤くすることはない（`--include-fixture` は非 gate）。
 
 終了コード: `0` = gate 対象の run に error なし、`1` = error あり、`2` = 入力エラー。
 
-検証画像: [`docs/verification/i18n/missing-keys-report.webp`](../docs/verification/i18n/missing-keys-report.webp)
+検証画像: [`docs/verification/i18n/missing-keys-report.webp`](../../../docs/verification/i18n/missing-keys-report.webp)
 （repository 契約の opt-in matrix と、fixture 契約の finding 一覧をまとめたレポート）。
 
 ## 2 番目の locale を opt-in する手順
@@ -177,7 +177,7 @@ pnpm run copy:approval:check -- --base=release-0-7-0   # gate（base 必須）
 
 この gate は差分を対象にするため `validate:fast` ではなく CI の `validate`
 ジョブで走る。運用手順は
-[`docs/runbook/review/copy-editorial-approval.md`](../docs/runbook/review/copy-editorial-approval.md)。
+[`docs/runbook/review/copy-editorial-approval.md`](../../../docs/runbook/review/copy-editorial-approval.md)。
 
 ## 日本語 copy のレビュー対象レポート (Issue #425)
 
@@ -207,4 +207,4 @@ pnpm run copy:diff:report -- --base=release-0-7-0 --strict   # attention を exi
 CI では `validate` ジョブの `Japanese copy review targets` ステップが
 `pull_request` イベントでのみ実行され、JSON / text を artifact として残す。
 運用手順は
-[`docs/runbook/review/japanese-copy.md`](../docs/runbook/review/japanese-copy.md)。
+[`docs/runbook/review/japanese-copy.md`](../../../docs/runbook/review/japanese-copy.md)。

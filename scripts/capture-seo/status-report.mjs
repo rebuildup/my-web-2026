@@ -260,7 +260,7 @@ async function main() {
 		}
 		const mismatches = captures.filter((capture) => capture.violations.length > 0);
 		process.stdout.write(
-			'reproduce: pnpm run build && pnpm run capture:seo-status && pnpm exec playwright test browser/seo-status.spec.ts\n',
+			'reproduce: pnpm run build && pnpm run capture:seo-status && pnpm exec playwright test tests/browser/seo-status.spec.ts\n',
 		);
 		return mismatches.length === 0 ? 0 : 1;
 	} finally {

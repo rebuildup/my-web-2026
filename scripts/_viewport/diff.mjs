@@ -5,7 +5,7 @@
  * One definition of "how two viewport captures are compared", used by
  * BOTH consumers:
  *
- *   - `browser/viewport/visual-diff.spec.ts` — the gate (red on a layout
+ *   - `tests/browser/viewport/visual-diff.spec.ts` — the gate (red on a layout
  *     change it can see),
  *   - `scripts/make-viewport-diff/grid-report.mjs` — the evidence
  *     WebP in `docs/verification/compat/viewport-diff-grid.webp`.

@@ -246,7 +246,7 @@ resolves at 4.5:1 in BOTH appearances:
   card steps. There is no token for "one step off the plate/field",
   and ADR-0022 §3.3 forbids adding one — the pairings are invalid by
   contract, not by accident.
-  `browser/a11y/system-tones.spec.ts` measures exactly this matrix.
+  `tests/browser/a11y/system-tones.spec.ts` measures exactly this matrix.
 
 ### 4.4 When to enclose — the card decision rule (DS-3, Issue #1519)
 

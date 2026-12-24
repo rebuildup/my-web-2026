@@ -133,18 +133,26 @@ export function collectPublicAssetFiles() {
  * otherwise the audit would depend on whether the local clone happened
  * to have submodules, and the same commit would record two different
  * surfaces.
+ *
+ * "Absent" is decided by the entry document, not by the directory: an
+ * un-checked-out gitlink still materialises an EMPTY directory, so a
+ * `existsSync(toolRoot)` test said "present" in exactly the case this
+ * guard exists for. A worktree without submodules then measured a
+ * smaller surface, and `publication:write` recorded it (the removal
+ * showed up as an approved W003 transition) instead of failing closed
+ * with `E013 tool-source-missing`.
  */
-export function collectToolShippedSources(toolsManifest) {
+export function collectToolShippedSources(toolsManifest, root = repoRoot) {
 	const files = [];
 	const missing = [];
 	for (const tool of sameOriginStaticToolSubmodules(toolsManifest)) {
-		const toolRoot = join(repoRoot, tool.submodulePath);
-		if (!existsSync(toolRoot)) {
+		const toolRoot = join(root, tool.submodulePath);
+		const entry = join(toolRoot, 'index.html');
+		if (!existsSync(entry)) {
 			missing.push(tool.submodulePath);
 			continue;
 		}
-		const entry = join(toolRoot, 'index.html');
-		if (existsSync(entry)) files.push({ path: rel(entry), text: readFileSync(entry, 'utf8') });
+		files.push({ path: rel(entry), text: readFileSync(entry, 'utf8') });
 		const staticRoot = join(toolRoot, 'public');
 		if (existsSync(staticRoot)) {
 			walk(staticRoot, (full) => {

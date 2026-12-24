@@ -23,7 +23,7 @@
  *     without production. A classifier that silently degraded into
  *     "always returns []" would be a false-success gate, and this test
  *     is what makes that impossible to ship.
- *   - `browser/prod/smoke.spec.ts` is then a thin adapter: fetch the route
+ *   - `tests/browser/prod/smoke.spec.ts` is then a thin adapter: fetch the route
  *     read-only, observe it, assert the problem list is empty.
  *
  * Read-only by construction
@@ -325,25 +325,25 @@ export const PAGE_CONTENT_SECTIONS = '#app-root section[aria-labelledby]';
  * instead of as literals inside the Playwright adapter: one place to
  * edit when `/` or `/about` changes shape, and the same prose the
  * failure report names. The local Playwright suites pin the same facts
- * against a real render (`browser/smoke.spec.ts` for the home sections,
- * `browser/pages/about.spec.ts` for the seven narrative sections), so a composition
+ * against a real render (`tests/browser/smoke.spec.ts` for the home sections,
+ * `tests/browser/pages/about.spec.ts` for the seven narrative sections), so a composition
  * change is caught locally long before a production smoke can see it.
  *
  * `/` gained one section in Issue #316: `current-projects-heading`
  * ("現在地 / Where I am now") sits between the hero and the capabilities
- * grid, so the count went 6 -> 7 and `browser/smoke.spec.ts` pins each id in
+ * grid, so the count went 6 -> 7 and `tests/browser/smoke.spec.ts` pins each id in
  * its new position rather than only the total. Issue #884 merged the
  * three "is this site working right now" blocks (system status,
  * reactions, page views) into the single `site-status-heading` section,
  * so the count went 7 -> 5; those blocks still render as `h3`
- * sub-blocks inside it, and `browser/smoke.spec.ts` pins their ids there.
+ * sub-blocks inside it, and `tests/browser/smoke.spec.ts` pins their ids there.
  * Epic #928 / Issue #930 added `site-guide-heading` as the FIRST body
  * section ("what exists here and how do I reach it"), so the count went
  * 5 -> 6. Issue #1110's v13 visual review then added the labelled
  * `sponsored-heading` ad zone between the status section and the
  * closing contact CTA, so the count went 5 -> 6 labelled page
  * sections (the guide/capabilities merge had already netted the
- * earlier 6 -> 5 in `browser/smoke.spec.ts`'s own trail).
+ * earlier 6 -> 5 in `tests/browser/smoke.spec.ts`'s own trail).
  *
  * `/about` gained two narrative sections — `about-section-skills`
  * (Issue #391) and `about-section-career` (Issue #389) — so its count
@@ -383,8 +383,8 @@ export const REPRESENTATIVE_API_ROUTES = Object.freeze(
  *
  * `/` carries no `PublicNav` (Issue #199), so the entry points live in
  * its content: the hero's profile link for `/about` and its page-link
- * cluster for `/portfolio` and `/tools` (Issue #1474). `browser/nav.spec.ts` and
- * `browser/pages/about.spec.ts` already pin these locally; registering them here
+ * cluster for `/portfolio` and `/tools` (Issue #1474). `tests/browser/nav.spec.ts` and
+ * `tests/browser/pages/about.spec.ts` already pin these locally; registering them here
  * is what makes production carry the same contract.
  *
  * @type {ReadonlyArray<{from: string, to: string, selector: string}>}

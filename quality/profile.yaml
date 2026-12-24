@@ -533,10 +533,10 @@ gates:
       - 'pnpm run a11y:focus-visible:check' # focus visible / not obscured contract (Issue #395)
       # Issue #392: the Storybook story audit. The gate is the OFFLINE
       # half of the axe-core audit: it checks that the audited-story
-      # manifest (browser/a11y/storybook-manifest.ts) still matches the
+      # manifest (tests/browser/a11y/storybook-manifest.ts) still matches the
       # stories the source declares, that every registered story carries
       # a decision and a note, that the known-violation ledger
-      # (browser/a11y/storybook-baseline.json) only contains records for
+      # (tests/browser/a11y/storybook-baseline.json) only contains records for
       # registered stories and always states a reason, and that the
       # pass/fail self-check fixtures reproduce their declared verdicts.
       # The browser half — axe-core over the rendered story — is
@@ -732,7 +732,7 @@ change_risk_mapping:
     note: 'scripts/check-storybook/ownership.mjs walks every story the .storybook/main.ts stories globs match; a runtime import of routes / server.ts / http / cloudflare / cloudflare:workers anywhere in the closure fails the gate, an unresolvable in-src specifier or an unreadable subject set exits 2 (not run) instead of passing, and comments/strings are masked so a documented import example is not read as an edge'
   copy_locale_contract:
     gate: fast
-    note: 'copy/resources.json declares which locale each capability is published in; scripts/check-text/i18n.mjs rejects untranslated keys, keys a resource names but the feature never registered, fallback chains that cannot reach the source locale, and drift in numbers / placeholders / negation / permissions / typography. Locale coverage is opt-in per feature, so an unopted locale is information, not a failure.'
+    note: 'src/i18n/publication/resources.json declares which locale each capability is published in; scripts/check-text/i18n.mjs rejects untranslated keys, keys a resource names but the feature never registered, fallback chains that cannot reach the source locale, and drift in numbers / placeholders / negation / permissions / typography. Locale coverage is opt-in per feature, so an unopted locale is information, not a failure.'
   binding_change:
     gate: integration
     note: 'cloudflare.config.ts + .cloudflare/types/index.d.ts must be in the same PR'
@@ -871,7 +871,6 @@ personal_data_review:
   documentation: 'docs/security/data/privacy.md'
   artefact: 'docs/verification/privacy/publication-redaction-review.{md,webp}'
   published_content_roots:
-    - 'copy'
     - 'public'
     - 'src/about'
     - 'src/contact'
@@ -879,7 +878,7 @@ personal_data_review:
   published_content_exclusions:
     - 'public/share/ - the `/share/<slug>/` static document surface is a separate delivery obligation with its own publication decision; this gate reviews migrated content, so it does not re-decide what is already published there.'
     - 'src/portfolio/notion/snapshot.json - the committed projection of the owner-controlled Notion data source. Its publication decision is the per-record status / visibility the owner sets there (and the migration publication ledger); its prose is not authored in this repository, and the corpus holds synthetic fixtures only, so no owner-approved record covering its literals can exist here. The residual personal-data-shaped candidates this surface carries are stated in docs/security/data/privacy.md ("対象外と残るリスク"), not hidden.'
-    - 'src/home/, src/editorial/, src/routes/, src/admin/, src/i18n/ - component / route code whose copy is authored in this repository and reviewed in the pull request that added it, not migrated content. The scanned roots are the surfaces that carry migrated or declared identity data, the platform copy resources and the static assets a visitor can fetch. Extending the reverse scan to component copy needs a stated policy for placeholder contact values (a `user@example.com` form placeholder is shaped like a personal address), and that policy is an owner decision, not this gate''s to invent.'
+    - 'src/home/, src/editorial/, src/routes/, src/admin/, src/i18n/ (except `src/i18n/publication/`, the copy resource contract this gate does scan) - component / route code whose copy is authored in this repository and reviewed in the pull request that added it, not migrated content. The scanned roots are the surfaces that carry migrated or declared identity data, the platform copy resources and the static assets a visitor can fetch. Extending the reverse scan to component copy needs a stated policy for placeholder contact values (a `user@example.com` form placeholder is shaped like a personal address), and that policy is an owner decision, not this gate''s to invent.'
   statuses:
     - 'pass - no error finding (a corpus with no pending record)'
     - 'review - warnings only: records still awaiting the owner decision (W001) or withheld by owner decision (W002)'
@@ -1205,7 +1204,7 @@ ci:
   # E2E only — cf-typegen:check is not meaningful on a draft PR).
   #
   # Issue #486: the image CLS regression spec
-  # (`browser/image-cls.spec.ts`) rides this same Playwright step. No new
+  # (`tests/browser/image-cls.spec.ts`) rides this same Playwright step. No new
   # job, trigger, script or budget entry was added for it — a CLS
   # budget is #386's axis, and re-running the E2E step on another
   # trigger is a `disallowed_patterns` violation. The recorded impact
@@ -1268,7 +1267,7 @@ compat:
   local_command: 'pnpm run e2e:compat'
   report_command: 'pnpm run verify:compat-screenshot'
   config: playwright.compat.config.ts
-  specs: 'browser/compat/**'
+  specs: 'tests/browser/compat/**'
   engines:
     - chromium
     - firefox
@@ -1276,7 +1275,7 @@ compat:
   preconditions:
     - 'pnpm run build (vite preview serves the built Worker)'
     - 'pnpm run e2e:compat:install (all three engine binaries)'
-  negative_control: 'browser/compat/negative-control.spec.ts'
+  negative_control: 'tests/browser/compat/negative-control.spec.ts'
   artefacts:
     - path: '.tmp/compat-results.json'
       source: 'Playwright JSON reporter'
@@ -1844,7 +1843,7 @@ copy_editorial_approval:
     Extending the list is an owner copy decision.
   out_of_scope:
     - 'prose quality itself: register, honorifics, word order. The gate records a human decision; it never grades Japanese.'
-    - 'locale coverage: a capability''s published languages stay an opt-in copy decision in copy/resources.json.'
+    - 'locale coverage: a capability''s published languages stay an opt-in copy decision in src/i18n/publication/resources.json.'
     - 'page consolidation and the completion of the other languages - neither is a premise of this gate.'
   documentation: 'docs/runbook/review/copy-editorial-approval.md'
   verification_artifact: 'docs/verification/copy/editorial-approval-gate.webp'
@@ -1952,7 +1951,7 @@ japanese_copy_review:
     - 'approval: Issue #506 owns the blocking owner-approval decision; #425 never reads the ledger.'
     - 'typography: Issue #428 (copy:i18n:check) owns mechanical line-break / full-width / spacing rules; #425 never grades typography.'
     - 'prose quality: register, honorifics and word order are human judgments; #425 only lists the text.'
-    - 'locale opt-in: copy/resources.json remains the authority; #425 changes no locale and applies to Japanese only.'
+    - 'locale opt-in: src/i18n/publication/resources.json remains the authority; #425 changes no locale and applies to Japanese only.'
   known_gap: >-
     article prose that lives only in D1 or a Notion import is not in the
     repository and cannot appear in a pull request diff; it is outside

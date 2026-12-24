@@ -59,7 +59,7 @@
  * Locale opt-in
  * -------------
  * The corpus is evaluated per locale, and a locale is only evaluated
- * when the copy contract (`copy/resources.json`) knows it AND at least
+ * when the copy contract (`src/i18n/publication/resources.json`) knows it AND at least
  * one feature opted into it. A corpus case for a locale nobody opted
  * into is an error — the corpus would be claiming coverage the
  * platform does not ship. A locale the contract knows but the corpus
@@ -96,7 +96,7 @@ const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 export const CORPUS_PATH = 'test/fixtures/copy/meaning-diff/corpus.json';
 
 /** Repo-relative path of the copy contract (the locale opt-in source). */
-export const CONTRACT_PATH = 'copy/resources.json';
+export const CONTRACT_PATH = 'src/i18n/publication/resources.json';
 
 /** Corpus schema this gate understands. */
 export const SUPPORTED_SCHEMA_VERSION = 1;

@@ -76,7 +76,7 @@ function entryFor(route, overrides = {}) {
 		addressable: true,
 		...(route.dynamic ? { sample_path: '/portfolio/my-web-2026' } : {}),
 		gates: {
-			e2e: { status: 'covered', evidence: ['browser/pages/about.spec.ts'] },
+			e2e: { status: 'covered', evidence: ['tests/browser/pages/about.spec.ts'] },
 			a11y: {
 				status: 'excluded',
 				reason: 'No axe-core scan exists yet, so no surface can be covered by it.',
@@ -91,9 +91,9 @@ function manifestWith(entries, families = FAMILIES) {
 }
 
 const EVIDENCE = {
-	'browser/pages/about.spec.ts': "await page.goto('/about');\n",
-	'browser/home.spec.ts': "await page.goto('/');\n",
-	'browser/portfolio/page.spec.ts': "await page.goto('/portfolio/my-web-2026');\n",
+	'tests/browser/pages/about.spec.ts': "await page.goto('/about');\n",
+	'tests/browser/home.spec.ts': "await page.goto('/');\n",
+	'tests/browser/portfolio/page.spec.ts': "await page.goto('/portfolio/my-web-2026');\n",
 };
 
 describe('route id → published path', () => {
@@ -200,7 +200,7 @@ describe('coverage evaluation — the cell itself', () => {
 	it('fails when a (route, family) pair is neither covered nor excluded', () => {
 		const broken = entryFor(ABOUT_ROUTE, {
 			gates: {
-				e2e: { status: 'covered', evidence: ['browser/pages/about.spec.ts'] },
+				e2e: { status: 'covered', evidence: ['tests/browser/pages/about.spec.ts'] },
 			},
 		});
 		const result = evaluateCoverage({
@@ -217,7 +217,7 @@ describe('coverage evaluation — the cell itself', () => {
 			manifest: manifestWith([
 				entryFor(ABOUT_ROUTE, {
 					gates: {
-						e2e: { status: 'covered', evidence: ['browser/home.spec.ts'] },
+						e2e: { status: 'covered', evidence: ['tests/browser/home.spec.ts'] },
 						a11y: { status: 'excluded', reason: 'No axe-core scan exists yet for any surface.' },
 					},
 				}),
@@ -229,7 +229,7 @@ describe('coverage evaluation — the cell itself', () => {
 		assert.ok(
 			result.errors.some(
 				(error) =>
-					error.includes('browser/home.spec.ts') && error.includes('never mentions "/about"'),
+					error.includes('tests/browser/home.spec.ts') && error.includes('never mentions "/about"'),
 			),
 		);
 	});
@@ -245,7 +245,7 @@ describe('coverage evaluation — the cell itself', () => {
 			manifest: manifestWith([
 				entryFor(toolsRoute, {
 					gates: {
-						e2e: { status: 'covered', evidence: ['browser/prototype.spec.ts'] },
+						e2e: { status: 'covered', evidence: ['tests/browser/prototype.spec.ts'] },
 					},
 				}),
 			]),
@@ -253,12 +253,13 @@ describe('coverage evaluation — the cell itself', () => {
 			routeTreeIds: ['/tools/'],
 			// `/tools` is a substring of the nested path, so a bare
 			// `content.includes()` would have called this coverage.
-			evidence: { 'browser/prototype.spec.ts': "await page.goto('/tools/prototype');\n" },
+			evidence: { 'tests/browser/prototype.spec.ts': "await page.goto('/tools/prototype');\n" },
 		});
 		assert.ok(
 			result.errors.some(
 				(error) =>
-					error.includes('browser/prototype.spec.ts') && error.includes('never mentions "/tools"'),
+					error.includes('tests/browser/prototype.spec.ts') &&
+					error.includes('never mentions "/tools"'),
 			),
 		);
 	});
@@ -268,7 +269,7 @@ describe('coverage evaluation — the cell itself', () => {
 			manifest: manifestWith([
 				entryFor(ABOUT_ROUTE, {
 					gates: {
-						e2e: { status: 'covered', evidence: ['browser/ghost.spec.ts'] },
+						e2e: { status: 'covered', evidence: ['tests/browser/ghost.spec.ts'] },
 						a11y: { status: 'excluded', reason: 'No axe-core scan exists yet for any surface.' },
 					},
 				}),
@@ -279,7 +280,8 @@ describe('coverage evaluation — the cell itself', () => {
 		});
 		assert.ok(
 			result.errors.some(
-				(error) => error.includes('browser/ghost.spec.ts') && error.includes('does not exist'),
+				(error) =>
+					error.includes('tests/browser/ghost.spec.ts') && error.includes('does not exist'),
 			),
 		);
 	});
@@ -306,7 +308,7 @@ describe('coverage evaluation — the cell itself', () => {
 			manifest: manifestWith([
 				entryFor(ABOUT_ROUTE, {
 					gates: {
-						e2e: { status: 'covered', evidence: ['browser/pages/about.spec.ts'] },
+						e2e: { status: 'covered', evidence: ['tests/browser/pages/about.spec.ts'] },
 						a11y: { status: 'excluded', reason: 'TBD' },
 					},
 				}),
@@ -323,8 +325,8 @@ describe('coverage evaluation — the cell itself', () => {
 			manifest: manifestWith([
 				entryFor(ABOUT_ROUTE, {
 					gates: {
-						e2e: { status: 'covered', evidence: ['browser/pages/about.spec.ts'] },
-						a11y: { status: 'covered', evidence: ['browser/pages/about.spec.ts'] },
+						e2e: { status: 'covered', evidence: ['tests/browser/pages/about.spec.ts'] },
+						a11y: { status: 'covered', evidence: ['tests/browser/pages/about.spec.ts'] },
 					},
 				}),
 			]),
@@ -439,7 +441,7 @@ describe('coverage evaluation — the cell itself', () => {
 	it('accepts a dynamic route measured at a concrete sample named in its evidence', () => {
 		const entry = entryFor(SLUG_ROUTE, {
 			gates: {
-				e2e: { status: 'covered', evidence: ['browser/portfolio/page.spec.ts'] },
+				e2e: { status: 'covered', evidence: ['tests/browser/portfolio/page.spec.ts'] },
 				a11y: { status: 'excluded', reason: 'No axe-core scan exists yet for any surface.' },
 			},
 		});
@@ -471,7 +473,7 @@ describe('coverage evaluation — generated tree drift', () => {
 				entryFor(ABOUT_ROUTE),
 				entryFor(HOME_ROUTE, {
 					gates: {
-						e2e: { status: 'covered', evidence: ['browser/home.spec.ts'] },
+						e2e: { status: 'covered', evidence: ['tests/browser/home.spec.ts'] },
 						a11y: { status: 'excluded', reason: 'No axe-core scan exists yet for any surface.' },
 					},
 				}),
@@ -563,7 +565,7 @@ describe('route discovery from a staged repository', () => {
 		const root = stageRepo({
 			'src/routes/about.tsx': ROUTE_FILE,
 			'src/routes/notes.tsx': "export const Route = createFileRoute('/notes')({});\n",
-			'browser/pages/about.spec.ts': "await page.goto('/about');\n",
+			'tests/browser/pages/about.spec.ts': "await page.goto('/about');\n",
 			'quality/release/route-coverage.json': JSON.stringify(
 				manifestWith([entryFor({ source: 'src/routes/about.tsx', id: '/about', path: '/about' })]),
 			),
@@ -617,7 +619,7 @@ describe('the --report writer', () => {
 	it('creates the missing parent directory of the report target', () => {
 		const root = stageRepo({
 			'src/routes/about.tsx': ROUTE_FILE,
-			'browser/pages/about.spec.ts': "await page.goto('/about');\n",
+			'tests/browser/pages/about.spec.ts': "await page.goto('/about');\n",
 			'quality/release/route-coverage.json': JSON.stringify(
 				manifestWith([entryFor({ source: 'src/routes/about.tsx', id: '/about', path: '/about' })]),
 			),

@@ -330,7 +330,7 @@ Smoke #2 — versioned-runtime smoke (POST #91-merge/deploy; automated)
        │  in production: login form reachable without auth gate).
        │  `wrangler secret list` confirms both bindings still present.
        │  `pnpm run e2e:prod` deliberately EXCLUDES
-       │  `browser/prod/portfolio.spec.ts`: that spec is the G15
+       │  `tests/browser/prod/portfolio.spec.ts`: that spec is the G15
        │  post-publication contract (see its header) and cannot pass
        │  while the Portfolio candidates are still `visibility=draft`.
        │  Portfolio verification is a separate, later gate — see
@@ -363,7 +363,7 @@ final drift check — `pnpm run infisical:check:cf -- --execute
        │  their media becomes readable on the R2 custom domain.
        ▼
 Portfolio publication smoke — `pnpm run e2e:prod:portfolio`
-       │  `browser/prod/portfolio.spec.ts` only. Verifies the G15
+       │  `tests/browser/prod/portfolio.spec.ts` only. Verifies the G15
        │  post-publish contract: `/portfolio` lists every published
        │  manifest entry, each `/portfolio/<slug>` returns 200 with
        │  canonical + OGP metadata, and every `media.rebuildup.dev`
@@ -376,7 +376,7 @@ Portfolio publication smoke — `pnpm run e2e:prod:portfolio`
 
 ### Portfolio publication smoke is a separate gate
 
-`browser/prod/portfolio.spec.ts` is **not** part of `pnpm run e2e:prod` or
+`tests/browser/prod/portfolio.spec.ts` is **not** part of `pnpm run e2e:prod` or
 `pnpm run e2e:prod:transition`, by design. The spec's own header states
 the contract: it is the G15 end-to-end public-surface verification that
 is only valid **after** G14 (`--operation=publish`). Before publication
@@ -393,12 +393,12 @@ Two distinct preconditions, do not conflate them:
 | Precondition | When it must hold |
 | --- | --- |
 | `media.rebuildup.dev` resolves (R2 custom domain attached) | **Pre-release preparation** (#82). Can and should be attached + verified before #91 so it is not a surprise during the publication window. |
-| Portfolio candidates published (`visibility=public`) | **After** `--operation=publish`. Until then `browser/prod/portfolio.spec.ts` cannot pass. |
+| Portfolio candidates published (`visibility=public`) | **After** `--operation=publish`. Until then `tests/browser/prod/portfolio.spec.ts` cannot pass. |
 
 ## Representative route coverage (Issue #500)
 
 Smoke #2 (`pnpm run e2e:prod`, POST-deploy) runs
-`browser/prod/smoke.spec.ts` with the five **representative routes**
+`tests/browser/prod/smoke.spec.ts` with the five **representative routes**
 registered:
 
 | Route | Default state the smoke requires |
@@ -453,7 +453,7 @@ in [`scripts/prod/smoke-routes.mjs`](../../../scripts/prod/smoke-routes.mjs).
 [`scripts/prod/smoke-routes.test.mjs`](../../../scripts/prod/smoke-routes.test.mjs)
 feeds it fabricated observations offline (no network, no workerd, no
 browser), so the smoke's pass/fail logic cannot silently degrade into
-"always green". `browser/prod/smoke.spec.ts` is the read-only browser adapter.
+"always green". `tests/browser/prod/smoke.spec.ts` is the read-only browser adapter.
 When a smoke goes red, the report names the absolute URL and every
 individual defect; an empty defect list is the only pass.
 
@@ -480,7 +480,7 @@ Read-only boundary
 
 The representative-route coverage issues **GET only**. It writes nothing
 to D1, nothing to R2, performs no auth mutation, and clears no cookie.
-The anonymous reaction mutation elsewhere in `browser/prod/smoke.spec.ts` is
+The anonymous reaction mutation elsewhere in `tests/browser/prod/smoke.spec.ts` is
 the one deliberate write in the file; it predates #500, it proves the
 `mw_actor_id` cookie is issued with `Secure`, and it is deliberately NOT
 part of the representative-route registry.
@@ -499,7 +499,7 @@ What it deliberately does not check
 ----------------------------------
 
 - `/portfolio/<slug>` detail pages and R2 media. Those remain the G15
-  post-publication contract in `browser/prod/portfolio.spec.ts`, gated by the
+  post-publication contract in `tests/browser/prod/portfolio.spec.ts`, gated by the
   publication window below.
 - Anything authenticated. `/admin/*` stays outside the representative set;
   `GET /admin/login` is still asserted separately, with its own documented

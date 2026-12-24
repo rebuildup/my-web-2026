@@ -3,14 +3,14 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 import type { APIRequestContext, Page } from '@playwright/test';
-import { auditReadmeMarkdown } from '../../scripts/github/profile-readme.mjs';
+import { auditReadmeMarkdown } from '../../../scripts/github/profile-readme.mjs';
 import {
 	GITHUB_PROFILE_RENDER_CONTRACT,
 	GITHUB_PROFILE_SURFACES,
 	auditProfileImageSurface,
 	auditSnapshotHealth,
 	camoContractExpectation,
-} from '../../scripts/prod-smoke/github-profile.mjs';
+} from '../../../scripts/prod-smoke/github-profile.mjs';
 import {
 	CANONICAL_PRODUCTION_ORIGIN,
 	CHROME_NAV_ROUTES,
@@ -23,8 +23,8 @@ import {
 	REPRESENTATIVE_ROUTES,
 	auditRoute,
 	formatAuditReport,
-} from '../../scripts/prod/smoke-routes.mjs';
-import type { RepresentativeRoute, RouteObservation } from '../../scripts/prod/smoke-routes.mjs';
+} from '../../../scripts/prod/smoke-routes.mjs';
+import type { RepresentativeRoute, RouteObservation } from '../../../scripts/prod/smoke-routes.mjs';
 
 /**
  * Production smoke (Issue #43 / ADR-0014, representative routes added by
@@ -372,7 +372,7 @@ test.describe('production smoke (Issue #43 / ADR-0014)', () => {
  * holds for everything the page loads on its own.
  * ------------------------------------------------------------------------ */
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 
 /**
  * What the `/tools` index is contracted to render, read from the Tool

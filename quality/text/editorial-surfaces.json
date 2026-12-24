@@ -11,7 +11,7 @@
 		"src/tools/**",
 		"src/routes/**",
 		"src/editorial/**",
-		"copy/resources.json"
+		"src/i18n/publication/resources.json"
 	],
 	"publicCopyFiles": [
 		"src/keyboard/catalog.ts",

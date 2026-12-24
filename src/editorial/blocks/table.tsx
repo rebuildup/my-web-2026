@@ -164,14 +164,14 @@ export interface ScrollRegionProps {
  * box that is focusable but unnamed cannot be found by a screen
  * reader. A named `role="region"` is exposed as a landmark — and it
  * is a `div`, not a `section`, because the browser keyboard-walk
- * contract (`browser/a11y/keyboard-navigation.spec.ts`) admits only
+ * contract (`tests/browser/a11y/keyboard-navigation.spec.ts`) admits only
  * the interactive tag list on a Tab stop, which `SECTION` is not.
  */
 export function ScrollRegion({ label, children, className, ref }: ScrollRegionProps) {
 	return (
 		<div
 			ref={ref}
-			// biome-ignore lint/a11y/useSemanticElements: `<section>` would be the semantic element, but the browser keyboard-walk contract (browser/a11y/keyboard-navigation.spec.ts) admits only its interactive tag list on a Tab stop, and SECTION is not on it — `role="region"` keeps the identical landmark on an allowed tag.
+			// biome-ignore lint/a11y/useSemanticElements: `<section>` would be the semantic element, but the browser keyboard-walk contract (tests/browser/a11y/keyboard-navigation.spec.ts) admits only its interactive tag list on a Tab stop, and SECTION is not on it — `role="region"` keeps the identical landmark on an allowed tag.
 			role="region"
 			// A scrollable box that cannot be focused cannot be scrolled
 			// with a keyboard (SC 2.1.1). Focus here means "arrow keys

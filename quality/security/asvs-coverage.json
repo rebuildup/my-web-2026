@@ -189,7 +189,7 @@
 				},
 				{
 					"kind": "test",
-					"path": "browser/portfolio/markdown-xss.spec.ts"
+					"path": "tests/browser/portfolio/markdown-xss.spec.ts"
 				}
 			]
 		},
@@ -347,7 +347,7 @@
 				},
 				{
 					"kind": "test",
-					"path": "browser/security/csrf.spec.ts"
+					"path": "tests/browser/security/csrf.spec.ts"
 				}
 			]
 		},
@@ -540,7 +540,7 @@
 				},
 				{
 					"kind": "test",
-					"path": "browser/admin/authorization.spec.ts"
+					"path": "tests/browser/admin/authorization.spec.ts"
 				}
 			]
 		},

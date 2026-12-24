@@ -7,7 +7,7 @@ tickets:
 | --- | --- | --- |
 | `intl-date-number.webp` | #430 | one instant, one count and a set of relative spans rendered per locale by the shipped home format adapter |
 | `cjk-line-break.webp` | #431 | 72 measured CJK line-breaking rows (禁則 / `word-break` / wrap mode) from the shipped editorial recipes |
-| `missing-keys-report.webp` | #428 | copy locale contract gate: opt-in matrix, fixture findings, legend (see [`copy/README.md`](../../../copy/README.md)) |
+| `missing-keys-report.webp` | #428 | copy locale contract gate: opt-in matrix, fixture findings, legend (see [`src/i18n/publication/README.md`](../../../src/i18n/publication/README.md)) |
 | `unicode-slug-validation.webp` | #433 | the 17-row Unicode / URL-slug decision table classified by the shipped `EMOJI_SLUG_GRAMMAR` / `PORTFOLIO_SLUG_GRAMMAR`, plus the counterfactual lossy-slug results |
 | `diacritic-cyrillic-font.webp` | #432 | 16 fr / de / pt / ru heading fixtures rendered with the shipped font stack, plus 53 measured code points (missing glyph, webfont vs platform fallback) and a clipboard round trip |
 | `pseudo-locale-stress.webp` | #429 | 11 pseudo-localised stress rows at 1.5x expansion (a long-form paragraph, long compounds, combining marks, digit systems, Arabic / Hebrew), five of them drawn in a 320 px UI surface before and after expansion, plus the audit verdict table and the list of things the fixture does not prove |

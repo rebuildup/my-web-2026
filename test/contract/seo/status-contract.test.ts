@@ -25,7 +25,7 @@ import { applyPortfolioSchema, seedPortfolioRow } from '../fixtures/portfolio-d1
  *
  * What this file adds on top of the suites that already existed
  * ---------------------------------------------------------------
- *   - The PUBLICATION boundary as one matrix. `browser/portfolio/page.spec.ts`
+ *   - The PUBLICATION boundary as one matrix. `tests/browser/portfolio/page.spec.ts`
  *     proved draft / unlisted / archived 404 in a browser; nothing
  *     proved the same over HTTP together with the robots state and the
  *     rendered surface, and nothing compared them to one written
@@ -40,7 +40,7 @@ import { applyPortfolioSchema, seedPortfolioRow } from '../fixtures/portfolio-d1
  * Why workerd and not only Playwright
  * ------------------------------------
  * This suite is part of `validate:fast`, the gate every PR and every
- * release-branch push runs. `browser/seo-status.spec.ts` proves the same
+ * release-branch push runs. `tests/browser/seo-status.spec.ts` proves the same
  * rows in a real browser; the two are not merged because a browser run
  * needs a built `dist/` tree and a bootstrapped local D1, and a gate
  * that needs those cannot stay deterministic.

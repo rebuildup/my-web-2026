@@ -264,10 +264,10 @@ test('checkProofWiring accepts a title that continues after the case id', () => 
 			{
 				id: 'case-a',
 				route: '/',
-				proves: [{ layer: 'browser', file: 'browser/exists.spec.ts' }],
+				proves: [{ layer: 'browser', file: 'tests/browser/exists.spec.ts' }],
 			},
 		],
-		{ 'browser/exists.spec.ts': "test('case-a renders as a normal page', async () => {})" },
+		{ 'tests/browser/exists.spec.ts': "test('case-a renders as a normal page', async () => {})" },
 	);
 	assert.deepEqual(violations, []);
 });

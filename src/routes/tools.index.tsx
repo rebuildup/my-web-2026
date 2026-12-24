@@ -649,7 +649,7 @@ function ToolCard({ tool }: { tool: ToolIndexEntry }) {
 	const preview = TOOL_PREVIEWS[tool.slug];
 	// No `data-tool-state` on an OPEN card: the attribute is the disabled
 	// marker the prod-smoke row-classification probe reads
-	// (`browser/prod/smoke.spec.ts`), and it treats "linked kind" as "carries
+	// (`tests/browser/prod/smoke.spec.ts`), and it treats "linked kind" as "carries
 	// a /tools/<slug> anchor and NO state attribute". A state value on
 	// this row would read there as a misclassified row even though
 	// nothing is disabled.
@@ -712,7 +712,7 @@ function PlannedToolItem({ tool }: { tool: ToolIndexEntry }) {
 						{TOOL_TAGS[tool.slug]}
 					</Badge>
 				) : null}
-				{/* `data-tool-badge` is the hook browser/tools/index.spec.ts
+				{/* `data-tool-badge` is the hook tests/browser/tools/index.spec.ts
 				    asserts a host_disabled row by (Issue #195); the
 				    visible word stays Japanese. */}
 				<Badge

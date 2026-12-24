@@ -6,8 +6,8 @@
  * Two e2e specs seed a row into the LOCAL D1 file
  * (`.tmp/d1state`) and assert on it:
  *
- *   - `browser/seo-status.spec.ts`
- *   - `browser/portfolio/markdown-xss.spec.ts`
+ *   - `tests/browser/seo-status.spec.ts`
+ *   - `tests/browser/portfolio/markdown-xss.spec.ts`
  *
  * A deployed origin cannot read that file, so both specs are
  * local-only. Two mechanisms keep them local:

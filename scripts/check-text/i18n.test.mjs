@@ -318,7 +318,10 @@ describe('check-copy-i18n — the gate as CI runs it', () => {
 	it('passes on the repository contract', () => {
 		const result = runCli([]);
 		assert.equal(result.status, 0, result.stderr || result.stdout);
-		assert.match(result.stdout, /repository contract \(copy\/resources\.json\)/);
+		// The header names whichever contract the gate read, so the
+		// assertion derives the path from the published constant instead of
+		// restating it (Issue #1623 moved the contract under `src/i18n/`).
+		assert.ok(result.stdout.includes(`repository contract (${CONTRACT_PATH})`));
 	});
 
 	it('fails the repository contract if one is supplied by hand', () => {
@@ -426,7 +429,7 @@ describe('check-copy-i18n — the shipped repository contract', () => {
 		// The shipped contract records `ja` for every feature. `/tools`
 		// and `/contact` ship bilingual / English-authored copy, so
 		// whether their `sourceLocale` should be `en` is an owner copy
-		// decision (recorded in `copy/README.md`), not something this
+		// decision (recorded in `src/i18n/publication/README.md`), not something this
 		// gate may settle. This test pins the shape as it is, so the
 		// decision shows up as a diff when it is taken.
 		const contract = JSON.parse(readFileSync(join(REPO_ROOT, CONTRACT_PATH), 'utf8'));

@@ -461,7 +461,10 @@ export const STACK_SECTIONS: readonly StackSection[] = [
 				reason:
 					'実際に配信される document を browser で測るため。route 品質の e2e / seo / a11y coverage はこの runner の spec が根拠です。',
 				version: { kind: 'npm', name: '@playwright/test' },
-				evidence: [evidenceDir('browser/', 'browser'), evidence('package.json', 'package.json')],
+				evidence: [
+					evidenceDir('tests/browser/', 'browser'),
+					evidence('package.json', 'package.json'),
+				],
 			},
 			{
 				id: 'pnpm',

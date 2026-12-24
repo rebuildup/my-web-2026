@@ -130,9 +130,6 @@ export const PRODUCTION_BETTER_AUTH_URL = `https://${PRODUCTION_CUSTOM_DOMAIN}`;
  */
 export const PRODUCTION_MEDIA_PUBLIC_BASE_URL = `https://${PRODUCTION_CUSTOM_DOMAIN}/media`;
 
-/** Cloudflare zone for the canonical production domain (verified 2026-09-20). */
-export const PRODUCTION_ZONE_ID = '7dde90c8a7be8a304300daa719a7de0a';
-
 /**
  * Per-consumer-principal rate-limit bindings (ADR-0010).
  *

@@ -345,30 +345,10 @@ export function getObject(
 	return cf(args, { env, local: resolved === 'local', encoding: text ? 'utf8' : 'buffer' });
 }
 
-/** List object keys in the bucket. */
-export function listObjects({
-	target = 'local',
-	bucketName = R2_BUCKET_NAME,
-	accountId = ACCOUNT_ID,
-	env = process.env,
-} = {}) {
-	const resolved = resolveTarget(target);
-	assertCanonicalIdentity({ bucketName, accountId, target: resolved, kind: 'list' });
-	const args = [
-		'r2',
-		'objects',
-		'list',
-		'--bucket-name',
-		bucketName,
-		...(resolved === 'local' ? localArgs() : []),
-	];
-	return parseCfJson(cf(args, { env, local: resolved === 'local' }));
-}
-
 /**
  * One page of object keys (Issue #577).
  *
- * `listObjects` returns whatever the CLI printed, which is fine for a
+ * A plain key listing returns whatever the CLI printed, which is fine for a
  * caller that only wants to look. A key-set AUDIT is not fine with that:
  * it has to know whether it read the WHOLE bucket, so the page size is
  * explicit (`--per-page`) and the caller applies the completeness rule

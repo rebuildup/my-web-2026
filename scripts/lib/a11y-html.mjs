@@ -65,3 +65,60 @@ export function findTagEnd(code, start) {
 	}
 	return -1;
 }
+
+/** Attribute tokens of a tag body: a bare name, name="value", or a {...spread}. */ export function parseAttributes(
+	text,
+) {
+	const attributes = [];
+	let index = 0;
+	while (index < text.length) {
+		const char = text[index];
+		if (/\s/.test(char)) {
+			index += 1;
+			continue;
+		}
+		if (char === '{') {
+			// A spread (`{...props}`) or a bare expression container.
+			const end = matchBrace(text, index);
+			if (end === -1) break;
+			index = end + 1;
+			continue;
+		}
+		let nameEnd = index;
+		while (nameEnd < text.length && /[A-Za-z0-9_:.-]/.test(text[nameEnd])) nameEnd += 1;
+		if (nameEnd === index) {
+			index += 1;
+			continue;
+		}
+		const name = text.slice(index, nameEnd);
+		index = nameEnd;
+		let cursor = index;
+		while (cursor < text.length && /\s/.test(text[cursor])) cursor += 1;
+		if (text[cursor] !== '=') {
+			attributes.push({ name, kind: 'boolean', value: 'true' });
+			continue;
+		}
+		cursor += 1;
+		while (cursor < text.length && /\s/.test(text[cursor])) cursor += 1;
+		const valueChar = text[cursor];
+		if (valueChar === '"' || valueChar === "'") {
+			const end = text.indexOf(valueChar, cursor + 1);
+			const stop = end === -1 ? text.length : end;
+			attributes.push({ name, kind: 'string', value: text.slice(cursor + 1, stop) });
+			index = stop + 1;
+			continue;
+		}
+		if (valueChar === '{') {
+			const end = matchBrace(text, cursor);
+			const stop = end === -1 ? text.length : end;
+			attributes.push({ name, kind: 'expression', value: text.slice(cursor + 1, stop) });
+			index = stop + 1;
+			continue;
+		}
+		let end = cursor;
+		while (end < text.length && !/\s/.test(text[end])) end += 1;
+		attributes.push({ name, kind: 'string', value: text.slice(cursor, end) });
+		index = end;
+	}
+	return attributes;
+}

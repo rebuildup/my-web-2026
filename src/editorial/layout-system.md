@@ -39,10 +39,15 @@ L3 pages         obligation dirs (src/home/**, src/portfolio/**, …) and
 The dependency direction is unchanged: obligations import `editorial`
 primitives; `editorial` imports no obligation. See AGENTS.md §3.
 
-## 2. The clauses (C-1 … C-8)
+## 2. The clauses (C-1 … C-7)
 
 Each clause is enforced by `scripts/check-ui/contract.mjs` against
-`quality/ui/contract.json`. Violation codes are `C-1` … `C-8`.
+`quality/ui/contract.json`. Violation codes are `C-1` … `C-7`.
+
+C-8 was **retired** on 2026-12-24 (owner re-audit, #1105/#1107): it is
+kept below as history because the reason it failed is the reason no
+replacement was written. `quality/ui/contract.json#contract.notes`
+carries the same record for the machine-readable half.
 
 ### C-1 — Section surface is owned by `PageSection`
 
@@ -107,8 +112,8 @@ the list half of the DS-3 rule (§4.4): simple lists are structured by
 proximity and hairline separators, never per-item boxes; when an item
 block genuinely qualifies as a card under §4.4's criteria, it is one
 `Panel` (Grid+Panel repetition), not a styled `<li>`. A
-`.map()`-rendered list on a public page must be bounded (§C-8) or live
-on a dedicated index route.
+`.map()`-rendered list on a public page is a §9 density decision —
+judged on the rendered page, not by a static rule (C-8 retired).
 
 ### C-6 — Controls are primitives
 
@@ -133,15 +138,31 @@ more files is a missing primitive: extract it into `editorial` (L2) or
 a page-owned shared module, not a third copy. The gate reports the
 literal's hash and the file list.
 
-### C-8 — Public pages curate, index routes enumerate
+### C-8 — Retired (2026-12-24): public pages curate, index routes enumerate
 
-A public page is a curated entrance: it shows representative items and
-links to the full set. A section that maps a data collection must
-bound the render (`.slice()`, a `limit`, a `Disclosure`, or a link to
-a dedicated index route) unless the page's obligation IS the index
-(`/portfolio`, `/tools`, `/activity`, `/now`, …). "A stopped item must
-not be hidden" survives as a rule — on the index route, not on every
-page that mentions the collection.
+**Withdrawn from the gate.** The clause is kept here as history, not as
+a rule to satisfy.
+
+It asked every `.map()`-rendered collection on a public page to carry a
+`slice` / `limit` / `Disclosure` / index-route link nearby, and its 28
+allowlist entries were the pages that could not be written that way. The
+owner's re-audit of the shipped production build measured what that
+produced: content removed or truncated to satisfy a text scan, a
+`href` token accepted as proof of curation, and pages whose density was
+decided by the checker instead of by what the page is for. A rule that
+can be satisfied by hiding data is not protecting the reader.
+
+How much a page shows is a page-design decision, made on the rendered
+page at 1280 / 1440 / 390 with real data (#1657 / #1556 / #1560 /
+#1321), and recorded in that page's design note. §9 keeps the guidance —
+representative content, disclosure by `Disclosure` or a dedicated route,
+a link to the index when a full set exists — as prose advice for the
+designer, with no mechanical threshold.
+
+What survives as a *machine* rule is what has an unambiguous subject:
+C-5 (no per-item boxes) and the §4.4 card rule keep lists composed;
+C-1 keeps section surfaces owned. Nothing replaces C-8 because "the
+right amount of content" is not a property of the source text.
 
 ## 3. Section anatomy
 
@@ -513,9 +534,11 @@ block is a card at all is decided by §4.4, not by a state hover.
 
 ## 9. Information density and disclosure
 
-- A public page shows representative content; the full set lives on
-  the index route (C-8). "See everything" is a `Button variant="link"`
-  or `TextLink` to that route.
+- A public page shows representative content; when a full set exists,
+  it lives on the index route, and "see everything" is a
+  `Button variant="link"` or `TextLink` to that route. How many items
+  a section carries is a design decision measured on the rendered page
+  (C-8 was retired for being a text-scan proxy for it).
 - Progressive disclosure uses `Disclosure` (native `<details>`) or a
   dedicated route — never an unbounded in-page expansion.
 - Density is a section-role decision recorded in the page's design
@@ -537,7 +560,7 @@ break the reading column's alignment or the section rhythm.
 
 Before a public surface PR merges:
 
-1. `pnpm run ui:contract:check` is clean for the changed files (C-1…C-8).
+1. `pnpm run ui:contract:check` is clean for the changed files (C-1…C-7).
 2. No section-level `paddingBlock` / page background / separator
    outside `PageSection` (C-1).
 3. No raw color values or palette references outside the allowlist
@@ -548,7 +571,9 @@ Before a public surface PR merges:
 6. Controls use `Button`/`TextLink`; no hand-styled button/link
    lookalikes (C-6).
 7. No third copy of a styling literal (C-7).
-8. Public pages curate; enumerations live on index routes (C-8).
+8. The section's amount of content is a design decision taken on the
+   rendered page (no C-8 to satisfy): representative items, a route or
+   `Disclosure` for the rest, and no item dropped to make a check pass.
 9. Every card passes the §4.4 decision rule: it earns enclosure by
    interaction / state / classification / elevation — not decoration
    — and is rendered as a `Panel` variant (`frame` / `float`

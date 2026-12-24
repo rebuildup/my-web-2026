@@ -11,7 +11,8 @@
 			"Detection is property/context-aware, never a blanket text scan: a hex literal in a test fixture, a data file or an icon path table is not a violation. Only color-valued properties inside style objects (css({}), style props, cva variants) and the JSX patterns named per clause are inspected.",
 			"Every allowlist entry carries a reason. An entry that waives nothing fails. Growing an allowlist is a contract change reviewed like code; shrinking it is the migration tickets' job (#1109).",
 			"DS-3 (#1519): the card decision rule lives in layout-system.md §4.4. Enclose (Panel) only for interaction / state / classification / elevation; reading matter, section breaks and simple lists stay unenclosed. There is deliberately NO allowlist for a hand-assembled card (backgroundColor + border + borderRadius outside Panel): that is C-6-class hand-styling of component chrome, not a waivable debt entry.",
-			"Panel expresses the DS-3 card vocabulary: variant=\"surface\" + frame (border.subtle hairline) + float (controlFloat elevation). Cards are Panel; a boxed <li> or a bespoke card div is never an allowlist candidate under DS-3 — it is either a §4.4-qualified Panel or a violation."
+			"Panel expresses the DS-3 card vocabulary: variant=\"surface\" + frame (border.subtle hairline) + float (controlFloat elevation). Cards are Panel; a boxed <li> or a bespoke card div is never an allowlist candidate under DS-3 — it is either a §4.4-qualified Panel or a violation.",
+			"RETIRED (2026-12-24 owner re-audit, #1105/#1107): clause C-8 (\"public pages curate, index routes enumerate\") is withdrawn from the gate. Its detector rewarded a slice/limit/href token next to every .map(), and its 28-entry enumerationAllowlist was the record of the pages that could not satisfy that shape — the measurable effect was content hidden to satisfy a text scan, which the re-audit forbids. How much a page shows is a page-design decision made on the rendered page (#1657 / #1556 / #1560 / #1321), not a static property of a mapped array. layout-system.md §9 keeps the disclosure guidance as prose."
 		]
 	},
 	"scope": {
@@ -82,7 +83,7 @@
 				"jsxPatterns": [
 					{
 						"element": "section",
-						"note": "a raw <section> outside editorial must be a PageSection or an allowlisted page-composition file"
+						"note": "a raw <section> is a violation ONLY when its own CSS makes a section-level surface decision (block rhythm / page-background paint / separator). A layout-only <section> is the approved composition: the reference Home (src/routes/index.tsx) is a page grid of plain <section> elements and composes no PageSection (Issue #1632, 2026-12-24 re-audit)"
 					}
 				],
 				"valueRules": [
@@ -199,7 +200,7 @@
 					}
 				]
 			},
-			"rationale": "layout-system.md §4.4 (DS-3, #1519) and C-8 (bounded lists) both depend on lists being composed, not decorated per item: proximity and hairline separators structure a simple list; a box is reserved for blocks that qualify as §4.4 cards, and those render as Grid+Panel, never as a styled <li>."
+			"rationale": "layout-system.md §4.4 (DS-3, #1519) depends on lists being composed, not decorated per item: proximity and hairline separators structure a simple list; a box is reserved for blocks that qualify as §4.4 cards, and those render as Grid+Panel, never as a styled <li>."
 		},
 		"C-6": {
 			"name": "control-primitives-required",
@@ -237,41 +238,6 @@
 				"exemptNote": "single-property resets (margin:0, padding:0, listStyle:none) below minProperties are ignored"
 			},
 			"rationale": "Duplication is the observable symptom of a missing abstraction; three copies is the promotion threshold (token-audit evidence rule)."
-		},
-		"C-8": {
-			"name": "curated-pages-enumerate-on-index",
-			"summary": "Public pages bound mapped collections; full sets live on dedicated index routes.",
-			"detection": {
-				"jsxPatterns": [
-					{
-						"pattern": ".map(",
-						"requiredNearby": [
-							".slice(",
-							"limit",
-							"Disclosure",
-							"ShowMore",
-							"showMore",
-							"SeeAll",
-							"すべて",
-							"href"
-						],
-						"scope": "src/home/**, src/routes/** page components",
-						"note": "a data collection rendered on a public page must bound the render or link to the index route that owns the enumeration"
-					}
-				],
-				"indexOwners": [
-					"/portfolio",
-					"/tools",
-					"/activity",
-					"/now",
-					"/projects/dotfiles",
-					"/stack",
-					"/links",
-					"/keyboard",
-					"/design-system"
-				]
-			},
-			"rationale": "HOME became a long list because every section mapped its whole collection. The full set must remain reachable — on the route whose obligation IS enumeration."
 		}
 	},
 	"allowlists": {
@@ -281,8 +247,7 @@
 			"gridAllowlist: files allowed bespoke gridTemplate* (page-composition files only, with reason).",
 			"sectionAllowlist: files allowed section-level properties outside PageSection (page chrome: masthead/footer/skip-link owned by editorial or composer).",
 			"controlAllowlist: elements intentionally not Button/TextLink (semantic rows, tabs, resize handles, swatches, editor surfaces).",
-			"listAllowlist: files allowed <li> boxes or unstyled list layout pending migration.",
-			"enumerationAllowlist: page files allowed unbounded .map pending the /now + index-route migration (#1108)."
+			"listAllowlist: files allowed <li> boxes or unstyled list layout pending migration."
 		]
 	},
 	"colorAllowlist": [
@@ -1025,232 +990,6 @@
 			"reason": "justified: the two fact strips on /now are a responsive 1→3 track list (`cols1to3`: one column at base, three at md). No Grid preset expresses that shape — preset 3 is 2/2/3 and preset 5 is 1/2/3 at lg — so the strip carries its own track preset, and because its items are facts (a native list, chosen over the `dl` that axe rejected as `definition-list`) the element that holds the grid is the `<ul>` itself. `listStyle`/`margin`/`padding` come from the owned `listResetClassName`; nothing is drawn per item.",
 			"signatures": {
 				"<ul> display": 1
-			}
-		}
-	],
-	"enumerationAllowlist": [
-		{
-			"path": "src/home/access/tiles.tsx",
-			"clauses": ["C-8"],
-			"reason": "justified: digit strip length is bounded by the counter's own width",
-			"signatures": {
-				"unbounded .map(": 1
-			}
-		},
-		{
-			"path": "src/home/now/CurrentProjects.tsx",
-			"clauses": ["C-8"],
-			"reason": "justified: the published-projects enumeration, bounded by the committed roster; /now is the enumeration surface itself (ADR-0022 C-8) and the home section caps its slice with limit",
-			"signatures": {
-				"unbounded .map(": 4
-			}
-		},
-		{
-			"path": "src/home/now/data/source.ts",
-			"clauses": ["C-8"],
-			"reason": "justified: roster/source projection transforms, not rendered collections",
-			"signatures": {
-				"unbounded .map(": 3
-			}
-		},
-		{
-			"path": "src/home/now/loader/data.ts",
-			"clauses": ["C-8"],
-			"reason": "justified: loader projection transform, not a rendered collection",
-			"signatures": {
-				"unbounded .map(": 1
-			}
-		},
-		{
-			"path": "src/home/presence/reader.ts",
-			"clauses": ["C-8"],
-			"reason": "justified: presence projection transforms, not rendered collections",
-			"signatures": {
-				"unbounded .map(": 2
-			}
-		},
-		{
-			"path": "src/home/privacy/notice.tsx",
-			"clauses": ["C-8"],
-			"reason": "justified: closed published-lifecycle registry; per-entry senders are a fixed record set",
-			"signatures": {
-				"unbounded .map(": 2
-			}
-		},
-		{
-			"path": "src/home/privacy/registry.tsx",
-			"clauses": ["C-8"],
-			"reason": "justified: the registry is a CLOSED published-lifecycle record — one store’s field rows (315) and its per-entry sender set (342) are fixed data, and /privacy is the surface that must publish every store it keeps (same ground as src/home/privacy/notice.tsx)",
-			"signatures": {
-				"unbounded .map(": 2
-			}
-		},
-		{
-			"path": "src/home/reactions/emoji-catalog.ts",
-			"clauses": ["C-8"],
-			"reason": "justified: projection transform over the reaction catalog (filter+map slug list), not a rendered collection",
-			"signatures": {
-				"unbounded .map(": 1
-			}
-		},
-		{
-			"path": "src/home/reactions/production-read.ts",
-			"clauses": ["C-8"],
-			"reason": "justified: projection transform over production read rows, not a rendered collection",
-			"signatures": {
-				"unbounded .map(": 1
-			}
-		},
-		{
-			"path": "src/home/reactions/widget.tsx",
-			"clauses": ["C-8"],
-			"reason": "justified: reaction picker is a self-contained overlay widget with its own surface contract, not page composition",
-			"signatures": {
-				"unbounded .map(": 2
-			}
-		},
-		{
-			"path": "src/home/status/tiles.tsx",
-			"clauses": ["C-8"],
-			"reason": "justified: service row uses a measured auto/1fr/auto 3-track dl grid (Issue #300)",
-			"signatures": {
-				"unbounded .map(": 1
-			}
-		},
-		{
-			"path": "src/home/text/format.compare.ts",
-			"clauses": ["C-8"],
-			"reason": "justified: locale-comparison fixture transform, not a rendered collection",
-			"signatures": {
-				"unbounded .map(": 3
-			}
-		},
-		{
-			"path": "src/routes/activity/load.ts",
-			"clauses": ["C-8"],
-			"reason": "justified: toWorkLike is a projection transform onto the activity adapter's narrow input, not a rendered collection (same class as stack/resolve.ts)",
-			"signatures": {
-				"unbounded .map(": 1
-			}
-		},
-		{
-			"path": "src/routes/activity/Timeline.tsx",
-			"clauses": ["C-8"],
-			"reason": "justified: the /activity page IS the enumeration surface for the activity timeline — every published item is listed here, so there is no index route beyond it (Issue #1297 added the year/month group maps and the kind-count strip; same enumeration contract)",
-			"signatures": {
-				"unbounded .map(": 4
-			}
-		},
-		{
-			"path": "src/routes/admin.keys.tsx",
-			"clauses": ["C-8"],
-			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
-			"signatures": {
-				"unbounded .map(": 1
-			}
-		},
-		{
-			"path": "src/routes/design-system/sections/color/Matrix.tsx",
-			"clauses": ["C-8"],
-			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
-			"signatures": {
-				"unbounded .map(": 2
-			}
-		},
-		{
-			"path": "src/routes/design-system/sections/color/Swatches.tsx",
-			"clauses": ["C-8"],
-			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
-			"signatures": {
-				"unbounded .map(": 3
-			}
-		},
-		{
-			"path": "src/routes/design-system/sections/layout/SpacingRuler.tsx",
-			"clauses": ["C-8"],
-			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
-			"signatures": {
-				"unbounded .map(": 1
-			}
-		},
-		{
-			"path": "src/routes/design-system/sections/type/CjkLineBreak.tsx",
-			"clauses": ["C-8"],
-			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
-			"signatures": {
-				"unbounded .map(": 1
-			}
-		},
-		{
-			"path": "src/routes/design-system/sections/type/Typography.tsx",
-			"clauses": ["C-8"],
-			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
-			"signatures": {
-				"unbounded .map(": 1
-			}
-		},
-		{
-			"path": "src/routes/design-system/tokens.ts",
-			"clauses": ["C-8"],
-			"reason": "justified: closed token-path registry transforms (FAMILY_PATHS/LEDGER_PATHS/MONO_ROLES constants), not an open rendered collection",
-			"signatures": {
-				"unbounded .map(": 4
-			}
-		},
-		{
-			"path": "src/routes/index.tsx",
-			"clauses": ["C-8"],
-			"reason": "justified: Home sections render the owner's curated pins-first selection; the full work enumeration lives on /portfolio (ADR-0022 C-8, Issue #1479 port of #1478)",
-			"signatures": {
-				"unbounded .map(": 10
-			}
-		},
-		{
-			"path": "src/routes/now/Page.tsx",
-			"clauses": ["C-8"],
-			"reason": "justified: /now is a declared C-8 indexOwner, so the named rows (569) and the observed rows (726, 737) ARE the enumeration; the other two are projections — Math.max over contributions (627) and the activity `.map(...).find(...)` lookup behind the page map (767)",
-			"signatures": {
-				"unbounded .map(": 5
-			}
-		},
-		{
-			"path": "src/routes/portfolio/index.tsx",
-			"clauses": ["C-8"],
-			"reason": "justified: Issue #1556 shrank the index to the page composition — the two remaining sites are projections, not rendered collections: the facet-filter notice (230) maps the already-validated `?facets=` array (at most four closed vocabulary values) to its labels, and `parseFacets` (279) maps the same closed set to `PortfolioFacet`. The catalogue itself renders through `src/portfolio/components/gallery/views.tsx`, whose lists are the four declared views.",
-			"signatures": {
-				"unbounded .map(": 2
-			}
-		},
-		{
-			"path": "src/routes/profiles/resolve.ts",
-			"clauses": ["C-8"],
-			"reason": "justified: resolveItem/resolveSection are projection transforms, not rendered collections",
-			"signatures": {
-				"unbounded .map(": 2
-			}
-		},
-		{
-			"path": "src/routes/profiles/StackPage.tsx",
-			"clauses": ["C-8"],
-			"reason": "justified: eight sites, three grounds — /stack is the declared C-8 indexOwner (section blocks 260, group and entry rows 521/650); `RUN_FIGURE_NODES` (431) and its `itemIds` (450) are the run figure’s closed node set, the icon groups (528) the committed skill registry, the check statuses (1053) the closed `StackCheckStatus` set; `biomeSettingsRows` (1124) builds table rows rather than rendering a collection",
-			"signatures": {
-				"unbounded .map(": 8
-			}
-		},
-		{
-			"path": "src/routes/tools.$slug.tsx",
-			"clauses": ["C-8"],
-			"reason": "justified: three sites on the closed-diagnostic-vocabulary ground — the policy and privacy violation lists (660, 661) are a fixed set of codes, and the report list (722) renders them; /tools is a declared C-8 indexOwner for the catalogue",
-			"signatures": {
-				"unbounded .map(": 3
-			}
-		},
-		{
-			"path": "src/routes/tools.index.tsx",
-			"clauses": ["C-8"],
-			"reason": "justified: /tools IS the enumeration surface for the Tool catalogue (ADR-0022 C-8 indexOwners includes /tools) — the available and planned sections each render the committed manifest's complete list; available cards additionally carry per-tool hrefs to /tools/<slug>",
-			"signatures": {
-				"unbounded .map(": 2
 			}
 		}
 	],

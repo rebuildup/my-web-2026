@@ -2,7 +2,7 @@
 /**
  * UI composition-contract gate (Issue #1107, ADR-0022).
  *
- * Statically enforces clauses C-1 … C-8 of src/editorial/layout-system.md
+ * Statically enforces clauses C-1 … C-7 of src/editorial/layout-system.md
  * against src/** consumers. Detection is AST-based (TypeScript compiler
  * API) and property/context-aware — never a blanket text scan. Policy
  * data lives in quality/ui/contract.json; allowlists live there too and
@@ -119,7 +119,6 @@ function clauseToList(clause) {
 		'C-5': 'listAllowlist',
 		'C-6': 'controlAllowlist',
 		'C-7': 'sectionAllowlist',
-		'C-8': 'enumerationAllowlist',
 	}[clause];
 }
 function pathMatch(pattern, file) {
@@ -159,13 +158,6 @@ const C6_PROPS = new Set(C6.controlStyleProperties);
 const C7_MIN_FILES = contract.clauses['C-7'].detection.minFiles;
 const C7_MIN_PROPS = 2;
 const CSS_CALLS = new Set(['css', 'cva']);
-
-const C8 = contract.clauses['C-8'].detection.jsxPatterns[0];
-// C-8 scope is relative to the SCAN ROOT: 'home/' and 'routes/' trees
-// directly under it (src/home, src/routes in production; a fixture
-// root lays out the same shape).
-const C8_SCOPE = /^(home|routes)\//;
-const C8_NEARBY = C8.requiredNearby;
 
 // C-7 accumulator: normalized literal -> Set(files)
 const styleLiterals = new Map();
@@ -364,21 +356,7 @@ function checkJsx(node, file, sf, constCss) {
 for (const { abs, rel } of files) {
 	const text = readFileSync(abs, 'utf8');
 	const sf = ts.createSourceFile(abs, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-	const relScan = toPosix(relative(SRC, abs));
 	const constCss = buildConstCssMap(sf);
-
-	// C-8: unbounded .map( in home/routes scope
-	if (C8_SCOPE.test(relScan)) {
-		let idx = text.indexOf('.map(');
-		while (idx !== -1) {
-			const window = text.slice(idx, idx + 800);
-			if (!C8_NEARBY.some((tok) => window.includes(tok))) {
-				const pos = sf.getLineAndCharacterOfPosition(idx).line + 1;
-				violations.push({ clause: 'C-8', file: rel, line: pos, detail: 'unbounded .map(' });
-			}
-			idx = text.indexOf('.map(', idx + 5);
-		}
-	}
 
 	const visit = (node) => {
 		// css()/cva() object literals -> full clause scan + C-7 dedup
@@ -447,7 +425,6 @@ const ALLOWLIST_KEYS = {
 	gridAllowlist: ['C-4'],
 	listAllowlist: ['C-5'],
 	controlAllowlist: ['C-6'],
-	enumerationAllowlist: ['C-8'],
 };
 
 // budget: entryKey -> { listName, path, clauses, remaining: { detail: count } }

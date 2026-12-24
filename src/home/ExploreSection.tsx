@@ -239,7 +239,12 @@ function ExploreCard({ destination }: { readonly destination: ExploreDestination
 	);
 }
 
-/** Hard bound on the destination grid (C-8); see `ExploreSection`. */
+/**
+ * Hard bound on the destination grid. What the home shows is a design
+ * decision (#1551), not a gate clause — C-8 ("bound every .map()") was
+ * retired on 2026-12-24 because it could be satisfied by hiding data.
+ * The number stays while the ledger is authored curation.
+ */
 const EXPLORE_DESTINATION_LIMIT = 12;
 
 export interface ExploreSectionProps {
@@ -254,10 +259,10 @@ export interface ExploreSectionProps {
  */
 export function ExploreSection({ today }: ExploreSectionProps) {
 	const rows = selectGuideRows(GUIDE_LEDGER, today);
-	// The ledger is the authored curation; the slice is the hard bound
-	// the C-8 contract asks every public enumeration to declare. If the
-	// ledger outgrows the grid, the overflow belongs on a dedicated
-	// index route, not in a taller home page.
+	// The ledger is the authored curation; the slice is the bound this
+	// section declares for itself. If the ledger outgrows the grid, the
+	// overflow belongs on a dedicated index route, not in a taller home
+	// page — a judgement made on the rendered page, not by a gate.
 	const destinations: readonly ExploreDestination[] = rows
 		.map(({ entry, featured }) => destinationFor(entry, featured))
 		.slice(0, EXPLORE_DESTINATION_LIMIT);

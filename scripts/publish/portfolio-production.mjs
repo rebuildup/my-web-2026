@@ -45,7 +45,7 @@
  *
  * Media source:
  *
- *   3 immutable release assets under release-assets/portfolio/${version}/,
+ *   3 immutable release assets under src/portfolio/publication/${version}/,
  *   described by manifest.json. Production execution never re-downloads
  *   from external sources; assets are committed to the repo.
  *
@@ -89,7 +89,7 @@ const repoRoot = resolve(here, '../../');
 // Canonical version source: package.json#version (per AGENTS.md §1).
 // Never hard-code the current version in this script.
 const RELEASE_VERSION = JSON.parse(readFileSync(resolve(repoRoot, 'package.json'), 'utf8')).version;
-const DEFAULT_MANIFEST_PATH = `release-assets/portfolio/${RELEASE_VERSION}/manifest.json`;
+const DEFAULT_MANIFEST_PATH = `src/portfolio/publication/${RELEASE_VERSION}/manifest.json`;
 
 const ALLOWED_CANDIDATE_IDS = new Set([
 	'legacy_multislicer',
@@ -606,8 +606,9 @@ export async function sha256OfFile(filePath) {
 export async function verifyAssetHash(assetRelativePath, expectedSha256) {
 	const fullPath = resolve(
 		repoRoot,
-		'release-assets',
+		'src',
 		'portfolio',
+		'publication',
 		RELEASE_VERSION,
 		assetRelativePath,
 	);

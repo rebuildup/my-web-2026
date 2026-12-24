@@ -658,6 +658,7 @@
 			"github.com",
 			"gitty-code.com",
 			"host.invalid",
+			"i.ytimg.com",
 			"ido-bata.github.io",
 			"json-schema.org",
 			"note.com",
@@ -4631,6 +4632,108 @@
 				]
 			},
 			{
+				"url": "https://i.ytimg.com/vi/EbtybmiN5pM/maxresdefault.jpg",
+				"host": "i.ytimg.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/portfolio/publication/0.10.0/manifest.json",
+					"src/portfolio/publication/0.11.0/manifest.json",
+					"src/portfolio/publication/0.11.1/manifest.json",
+					"src/portfolio/publication/0.11.2/manifest.json",
+					"src/portfolio/publication/0.11.3/manifest.json",
+					"src/portfolio/publication/0.12.0/manifest.json",
+					"src/portfolio/publication/0.13.0/manifest.json",
+					"src/portfolio/publication/0.13.1/manifest.json",
+					"src/portfolio/publication/0.14.0/manifest.json",
+					"src/portfolio/publication/0.15.0/manifest.json",
+					"src/portfolio/publication/0.15.1/manifest.json",
+					"src/portfolio/publication/0.15.2/manifest.json",
+					"src/portfolio/publication/0.16.0/manifest.json",
+					"src/portfolio/publication/0.17.0/manifest.json",
+					"src/portfolio/publication/0.18.0/manifest.json",
+					"src/portfolio/publication/0.18.1/manifest.json",
+					"src/portfolio/publication/0.19.0/manifest.json",
+					"src/portfolio/publication/0.20.0/manifest.json",
+					"src/portfolio/publication/0.20.1/manifest.json",
+					"src/portfolio/publication/0.21.0/manifest.json",
+					"src/portfolio/publication/0.21.1/manifest.json",
+					"src/portfolio/publication/0.21.2/manifest.json",
+					"src/portfolio/publication/0.22.0/manifest.json",
+					"src/portfolio/publication/0.23.0/manifest.json",
+					"src/portfolio/publication/0.23.1/manifest.json",
+					"src/portfolio/publication/0.24.0/manifest.json",
+					"src/portfolio/publication/0.25.0/manifest.json",
+					"src/portfolio/publication/0.26.0/manifest.json",
+					"src/portfolio/publication/0.26.1/manifest.json",
+					"src/portfolio/publication/0.26.2/manifest.json",
+					"src/portfolio/publication/0.26.3/manifest.json",
+					"src/portfolio/publication/0.5.0/manifest.json",
+					"src/portfolio/publication/0.6.0/manifest.json",
+					"src/portfolio/publication/0.6.1/manifest.json",
+					"src/portfolio/publication/0.6.2/manifest.json",
+					"src/portfolio/publication/0.6.3/manifest.json",
+					"src/portfolio/publication/0.7.0/manifest.json",
+					"src/portfolio/publication/0.8.0/manifest.json",
+					"src/portfolio/publication/0.8.1/manifest.json",
+					"src/portfolio/publication/0.8.2/manifest.json",
+					"src/portfolio/publication/0.8.3/manifest.json",
+					"src/portfolio/publication/0.8.4/manifest.json",
+					"src/portfolio/publication/0.9.0/manifest.json"
+				]
+			},
+			{
+				"url": "https://i.ytimg.com/vi/SewXH0Bbm-c/maxresdefault.jpg",
+				"host": "i.ytimg.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/portfolio/publication/0.10.0/manifest.json",
+					"src/portfolio/publication/0.11.0/manifest.json",
+					"src/portfolio/publication/0.11.1/manifest.json",
+					"src/portfolio/publication/0.11.2/manifest.json",
+					"src/portfolio/publication/0.11.3/manifest.json",
+					"src/portfolio/publication/0.12.0/manifest.json",
+					"src/portfolio/publication/0.13.0/manifest.json",
+					"src/portfolio/publication/0.13.1/manifest.json",
+					"src/portfolio/publication/0.14.0/manifest.json",
+					"src/portfolio/publication/0.15.0/manifest.json",
+					"src/portfolio/publication/0.15.1/manifest.json",
+					"src/portfolio/publication/0.15.2/manifest.json",
+					"src/portfolio/publication/0.16.0/manifest.json",
+					"src/portfolio/publication/0.17.0/manifest.json",
+					"src/portfolio/publication/0.18.0/manifest.json",
+					"src/portfolio/publication/0.18.1/manifest.json",
+					"src/portfolio/publication/0.19.0/manifest.json",
+					"src/portfolio/publication/0.20.0/manifest.json",
+					"src/portfolio/publication/0.20.1/manifest.json",
+					"src/portfolio/publication/0.21.0/manifest.json",
+					"src/portfolio/publication/0.21.1/manifest.json",
+					"src/portfolio/publication/0.21.2/manifest.json",
+					"src/portfolio/publication/0.22.0/manifest.json",
+					"src/portfolio/publication/0.23.0/manifest.json",
+					"src/portfolio/publication/0.23.1/manifest.json",
+					"src/portfolio/publication/0.24.0/manifest.json",
+					"src/portfolio/publication/0.25.0/manifest.json",
+					"src/portfolio/publication/0.26.0/manifest.json",
+					"src/portfolio/publication/0.26.1/manifest.json",
+					"src/portfolio/publication/0.26.2/manifest.json",
+					"src/portfolio/publication/0.26.3/manifest.json",
+					"src/portfolio/publication/0.5.0/manifest.json",
+					"src/portfolio/publication/0.6.0/manifest.json",
+					"src/portfolio/publication/0.6.1/manifest.json",
+					"src/portfolio/publication/0.6.2/manifest.json",
+					"src/portfolio/publication/0.6.3/manifest.json",
+					"src/portfolio/publication/0.7.0/manifest.json",
+					"src/portfolio/publication/0.8.0/manifest.json",
+					"src/portfolio/publication/0.8.1/manifest.json",
+					"src/portfolio/publication/0.8.2/manifest.json",
+					"src/portfolio/publication/0.8.3/manifest.json",
+					"src/portfolio/publication/0.8.4/manifest.json",
+					"src/portfolio/publication/0.9.0/manifest.json"
+				]
+			},
+			{
 				"url": "https://ido-bata.github.io",
 				"host": "ido-bata.github.io",
 				"kind": "external",
@@ -6545,40 +6648,10 @@
 		"addedPublicUrls": [],
 		"removedPublicUrls": [],
 		"addedExternalUrls": [
-			"https://github.com/rebuildup/ac",
-			"https://github.com/rebuildup/aude-skills",
-			"https://github.com/rebuildup/github-delivery-work",
-			"https://github.com/rebuildup/guard",
-			"https://github.com/rebuildup/hand-rs",
-			"https://github.com/rebuildup/homebrew-tap",
-			"https://github.com/rebuildup/hoxay",
-			"https://github.com/rebuildup/hoxay-plugins",
-			"https://github.com/rebuildup/mace",
-			"https://github.com/rebuildup/my-blog",
-			"https://github.com/rebuildup/res",
-			"https://github.com/rebuildup/restro-pv",
-			"https://github.com/rebuildup/skill-graph",
-			"https://github.com/rebuildup/test-otu-2026-3q",
-			"https://github.com/rebuildup/tiny-chess-01",
-			"https://github.com/rebuildup/u-sekai",
-			"https://github.com/rebuildup/video-editor-concept"
+			"http://www.w3.org/1999/xlink",
+			"https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100..900&family=Shippori+Antique+B1&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic&display=swap"
 		],
-		"removedExternalUrls": [
-			"https://github.com/rebuildup/procon-2026",
-			"https://github.com/rebuildup/tool-ae-expression",
-			"https://github.com/rebuildup/tool-business-mail-block",
-			"https://github.com/rebuildup/tool-code-type-p5",
-			"https://github.com/rebuildup/tool-color-palette",
-			"https://github.com/rebuildup/tool-fillgen",
-			"https://github.com/rebuildup/tool-history-quiz",
-			"https://github.com/rebuildup/tool-mic-level",
-			"https://github.com/rebuildup/tool-pi-game",
-			"https://github.com/rebuildup/tool-pomodoro",
-			"https://github.com/rebuildup/tool-qr-generator",
-			"https://github.com/rebuildup/tool-sequential-png-preview",
-			"https://github.com/rebuildup/tool-svg2tsx",
-			"https://github.com/rebuildup/tool-text-counter"
-		],
+		"removedExternalUrls": [],
 		"addedExternalHosts": [],
 		"removedExternalHosts": [],
 		"addedBoundaryPrefixes": [],
@@ -6588,157 +6661,12 @@
 			{
 				"code": "W002 external-url-added",
 				"severity": "warn",
-				"message": "External URL added: https://github.com/rebuildup/ac"
+				"message": "External URL added: http://www.w3.org/1999/xlink"
 			},
 			{
 				"code": "W002 external-url-added",
 				"severity": "warn",
-				"message": "External URL added: https://github.com/rebuildup/aude-skills"
-			},
-			{
-				"code": "W002 external-url-added",
-				"severity": "warn",
-				"message": "External URL added: https://github.com/rebuildup/github-delivery-work"
-			},
-			{
-				"code": "W002 external-url-added",
-				"severity": "warn",
-				"message": "External URL added: https://github.com/rebuildup/guard"
-			},
-			{
-				"code": "W002 external-url-added",
-				"severity": "warn",
-				"message": "External URL added: https://github.com/rebuildup/hand-rs"
-			},
-			{
-				"code": "W002 external-url-added",
-				"severity": "warn",
-				"message": "External URL added: https://github.com/rebuildup/homebrew-tap"
-			},
-			{
-				"code": "W002 external-url-added",
-				"severity": "warn",
-				"message": "External URL added: https://github.com/rebuildup/hoxay"
-			},
-			{
-				"code": "W002 external-url-added",
-				"severity": "warn",
-				"message": "External URL added: https://github.com/rebuildup/hoxay-plugins"
-			},
-			{
-				"code": "W002 external-url-added",
-				"severity": "warn",
-				"message": "External URL added: https://github.com/rebuildup/mace"
-			},
-			{
-				"code": "W002 external-url-added",
-				"severity": "warn",
-				"message": "External URL added: https://github.com/rebuildup/my-blog"
-			},
-			{
-				"code": "W002 external-url-added",
-				"severity": "warn",
-				"message": "External URL added: https://github.com/rebuildup/res"
-			},
-			{
-				"code": "W002 external-url-added",
-				"severity": "warn",
-				"message": "External URL added: https://github.com/rebuildup/restro-pv"
-			},
-			{
-				"code": "W002 external-url-added",
-				"severity": "warn",
-				"message": "External URL added: https://github.com/rebuildup/skill-graph"
-			},
-			{
-				"code": "W002 external-url-added",
-				"severity": "warn",
-				"message": "External URL added: https://github.com/rebuildup/test-otu-2026-3q"
-			},
-			{
-				"code": "W002 external-url-added",
-				"severity": "warn",
-				"message": "External URL added: https://github.com/rebuildup/tiny-chess-01"
-			},
-			{
-				"code": "W002 external-url-added",
-				"severity": "warn",
-				"message": "External URL added: https://github.com/rebuildup/u-sekai"
-			},
-			{
-				"code": "W002 external-url-added",
-				"severity": "warn",
-				"message": "External URL added: https://github.com/rebuildup/video-editor-concept"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github.com/rebuildup/procon-2026"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github.com/rebuildup/tool-ae-expression"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github.com/rebuildup/tool-business-mail-block"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github.com/rebuildup/tool-code-type-p5"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github.com/rebuildup/tool-color-palette"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github.com/rebuildup/tool-fillgen"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github.com/rebuildup/tool-history-quiz"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github.com/rebuildup/tool-mic-level"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github.com/rebuildup/tool-pi-game"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github.com/rebuildup/tool-pomodoro"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github.com/rebuildup/tool-qr-generator"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github.com/rebuildup/tool-sequential-png-preview"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github.com/rebuildup/tool-svg2tsx"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github.com/rebuildup/tool-text-counter"
+				"message": "External URL added: https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100..900&family=Shippori+Antique+B1&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic&display=swap"
 			}
 		]
 	}

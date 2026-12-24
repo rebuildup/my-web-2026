@@ -828,6 +828,7 @@ describe('repository wiring', () => {
 		assert.deepEqual(PUBLISHED_CONTENT_EXCLUDE_PREFIXES, [
 			'public/share/',
 			'src/portfolio/notion/snapshot.json',
+			'src/portfolio/publication/',
 		]);
 	});
 
@@ -843,6 +844,7 @@ describe('repository wiring', () => {
 			'src/i18n/text/',
 			'src/i18n/router/',
 			'src/portfolio/notion/snapshot.json',
+			'src/portfolio/publication/',
 		]) {
 			assert.ok(declared.includes(surface), `${surface} must be declared, not silently skipped`);
 		}

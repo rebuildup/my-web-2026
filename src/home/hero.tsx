@@ -36,7 +36,7 @@ import { SiteMark } from './chrome/mark.tsx';
  *   - the index labels are the section titles the page already
  *     publishes — the rail restates them, it does not invent copy.
  *
- * Invariants kept (browser/smoke.spec.ts, browser/pages/about.spec.ts):
+ * Invariants kept (tests/browser/smoke.spec.ts, tests/browser/pages/about.spec.ts):
  *   - exactly one `<h1>` on the page, accessible name `my-web-2026`
  *   - the section stays `aria-labelledby="hero-title"`
  *   - one visible `/about` link and one visible `/portfolio` link

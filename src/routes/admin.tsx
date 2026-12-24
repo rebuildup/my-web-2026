@@ -21,7 +21,7 @@ import { Outlet, createFileRoute } from '@tanstack/react-router';
  * The initial admin-surface commit `7801d0e` (2026-09-18) shipped
  * this self-redirecting shape; it surfaced in production after the
  * Issue #99 incident recovery smoke exposed the broken
- * `/admin/login` 200 contract from `browser/prod/smoke.spec.ts`.
+ * `/admin/login` 200 contract from `tests/browser/prod/smoke.spec.ts`.
  *
  * Server-fn authorization via `requireAdmin()` in the
  * `src/admin/<obligation>/load.ts` obligations is independent of

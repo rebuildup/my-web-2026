@@ -148,7 +148,7 @@ const allowedOwnerDependencies = new Map([
  * Tool-boundary rule. The parent MUST NOT import from any path
  * matching `external/<slug>/src/**`.
  */
-const parentSourceRoots = ['src', 'scripts', 'browser', 'migrations'];
+const parentSourceRoots = ['src', 'scripts', 'tests/browser', 'migrations'];
 
 /**
  * Leaf obligations (Issue #433): pure policy that owns a rule, not a

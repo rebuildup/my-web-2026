@@ -494,7 +494,7 @@ A release that changes the GitHub profile surfaces or the stats /
 activity sync pipeline is not accepted on HTTP 200 alone. After the
 production deploy, verify and record in `docs/verification/`:
 
-1. **Delivery**: `browser/prod/smoke.spec.ts` profile-surfaces block —
+1. **Delivery**: `tests/browser/prod/smoke.spec.ts` profile-surfaces block —
    every surface variant 200 with byte floor, `/snapshot-health`
    reports all sources `fresh`, and the camo end-to-end check passes
    (GitHub profile page → camo → origin render).

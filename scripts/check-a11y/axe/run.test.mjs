@@ -14,7 +14,7 @@ import {
 	AUDITED_STORIES,
 	AUDITED_STORY_FILES,
 	PENDING_STORIES,
-} from '../../../browser/a11y/storybook-manifest.ts';
+} from '../../../tests/browser/a11y/storybook-manifest.ts';
 import {
 	DECLARABLE_VERDICTS,
 	reportedRuleIds,
@@ -22,7 +22,7 @@ import {
 	storyKey,
 	storyNameFromExport,
 	verdictFor,
-} from '../../../browser/a11y/storybook-verdict.ts';
+} from '../../../tests/browser/a11y/storybook-verdict.ts';
 import {
 	BASELINE_PATH,
 	EXPECTED_FAIL_FIXTURES,
@@ -440,5 +440,5 @@ test('the gate exits 0 on a clean repository', () => {
 });
 
 test('the ledger path is the one the browser audit reads', () => {
-	assert.equal(BASELINE_PATH, 'browser/a11y/storybook-baseline.json');
+	assert.equal(BASELINE_PATH, 'tests/browser/a11y/storybook-baseline.json');
 });

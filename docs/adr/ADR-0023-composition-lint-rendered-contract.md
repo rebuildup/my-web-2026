@@ -91,7 +91,7 @@ L-C 視覚評価      composition-review Skill（design-skills#191）+
 
 ### 2.1 観測と判定の分離
 
-`browser/viewport/contract.ts` の確立済み規約を一般化する:
+`tests/browser/viewport/contract.ts` の確立済み規約を一般化する:
 
 - **collector**（browser half）は事実だけを集める。route ×
   viewport ごとに正規化した構図モデル JSON を出力する。判定も

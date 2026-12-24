@@ -255,7 +255,7 @@ gate は理由と証跡の文言をパターンで判定し、`scope-exclusion-n
 | 2.4.5 | AA | Multiple Ways | applicable-unverified | 複数の到達経路を出す必要がある。公開ナビ（`src/editorial/menu/PublicNav.tsx`）と `GET /sitemap.xml` は同じ URL 群を advertise するが、公開ナビを表示しない画面がある（`/`・`/tools`・`/tools/<slug>`）。公開ナビからも内部リンクからも到達できず、Sitemap にも無い URL があれば、到達経路は 1 通りしかない。 | 各公開 URL について、公開ナビ・内部リンク・サイトマップの何通りで到達できるかを数え、1 通りしかない URL を洗い出す。 | owner | `GET /sitemap.xml` を取得し、掲載されている URL を記録する。<br>各公開 URL について、(a) 公開ナビ、(b) 内部リンク、(c) サイトマップ のうち何通りで到達できるかを記録する。<br>1 通りしかない URL を洗い出す（`/projects/dotfiles` が候補）。<br>判定と、1 通りしかない URL が有ればその URL を記録する。 |
 | 2.5.1 | A | Pointer Gestures | not-applicable | パス操作（スワイプなど）を使う操作を用意していない。 | `src/**` に `touchstart` / `touchmove` やパスベクトルのハンドラが無い。 | — | — |
 | 2.5.2 | A | Pointer Cancellation | not-applicable | 単一のポインタ操作だけで操作できる UI に絞っている。 | `src/**` に複数ポインタ（マルチタッチ）の操作が無い。`onPointer*` と `touch*` のハンドラ自体が無い。 | — | — |
-| 2.5.3 | A | Label in Name | applicable-unverified | 可視ラベルとアクセシブル名の不一致が既知の違反として残っている。`/` の capability リンクは可視テキストが「Portfolio を開く」で `aria-label` は「ポートフォリオ を開く」、`/portfolio` の facet ボタンも可視テキストと `aria-label` が食い違う（`browser/a11y/axe-baseline.json` の `label-content-name-mismatch`）。 | 可視テキストが `aria-label` に含まれるかを全リンク・ボタンで判断し、食い違う箇所を洗い出す。 | owner | `pnpm run a11y:axe:check` を実行し、`browser/a11y/axe-baseline.json` の `label-content-name-mismatch` 記録（`/` の `a[aria-label="ポートフォリオ を開く"]` と `/portfolio` の facet ボタン）を確認する。<br>`/` の capability リンクごとに、可視テキストと `aria-label` を突き合わせる。<br>`/portfolio` の facet ボタンごとに、可視テキストと `aria-label` を突き合わせる。<br>不一致ごとに `aria-label` を直すか可視テキストを直すかを判断し、判定と該当箇所を記録する。 |
+| 2.5.3 | A | Label in Name | applicable-unverified | 可視ラベルとアクセシブル名の不一致が既知の違反として残っている。`/` の capability リンクは可視テキストが「Portfolio を開く」で `aria-label` は「ポートフォリオ を開く」、`/portfolio` の facet ボタンも可視テキストと `aria-label` が食い違う（`tests/browser/a11y/axe-baseline.json` の `label-content-name-mismatch`）。 | 可視テキストが `aria-label` に含まれるかを全リンク・ボタンで判断し、食い違う箇所を洗い出す。 | owner | `pnpm run a11y:axe:check` を実行し、`tests/browser/a11y/axe-baseline.json` の `label-content-name-mismatch` 記録（`/` の `a[aria-label="ポートフォリオ を開く"]` と `/portfolio` の facet ボタン）を確認する。<br>`/` の capability リンクごとに、可視テキストと `aria-label` を突き合わせる。<br>`/portfolio` の facet ボタンごとに、可視テキストと `aria-label` を突き合わせる。<br>不一致ごとに `aria-label` を直すか可視テキストを直すかを判断し、判定と該当箇所を記録する。 |
 | 2.5.4 | A | Motion Actuation | not-applicable | 端末を振って操作する機能を持たない。 | `src/**` に `DeviceMotion` / `DeviceOrientation` を使うコードが無い。 | — | — |
 | 2.5.7 | AA | Dragging Movements | not-applicable | ドラッグで操作する UI（スライダーなど）を持たない。 | `src/**` にドラッグ操作のハンドラが無い。`draggable="false"`（`src/home/access/tiles.tsx`）は画像のドラッグ抑止で、ドラッグ操作の提供ではない。 | — | — |
 | 3.2.1 | A | On Focus | not-applicable | フォーカスしただけで自動で開く UI を持たない。 | `src/**` に `onFocus` / `onFocusCapture` のハンドラが無い。 | — | — |
@@ -295,7 +295,7 @@ Issue #722 が名指しした 6 基準（2.4.4 / 2.4.5 / 3.2.3 / 3.2.4 / 3.2.6 /
 2.5.3 について、かつて記録されていた `label-content-name-mismatch`
 （`/` の capability リンクと `/portfolio` の facet ボタンの可視テキストと
 `aria-label` の食い違い）は、**Issue #718 の実装側の修正（PR #745）で解消済み**で、
-`browser/a11y/axe-baseline.json` と `browser/a11y/storybook-baseline.json` は
+`tests/browser/a11y/axe-baseline.json` と `tests/browser/a11y/storybook-baseline.json` は
 現在 **0 レコード**。
 **Issue が open であることと、記録された違反が未修正であることは別**である。
 未修正なのは **手動監査項目** であり、違反記録そのものではない。
@@ -448,8 +448,8 @@ gate の出力は **2 つを分けて** 報告する。**混ぜない。**
 | **AA 準拠の主張** | **手動項目が 1 件残らず `human-verified`** で、その行が **この表を正確に指している** ときだけ | `auto-pass` だけの台帳 |
 
 **未実施の項目は「未実施」のまま報告する。** 「不合格」とも「合格」とも書かない。
-**axe 違反の記録**（`browser/a11y/axe-baseline.json` と
-`browser/a11y/storybook-baseline.json`）は **別の品質項目** であり、
+**axe 違反の記録**（`tests/browser/a11y/axe-baseline.json` と
+`tests/browser/a11y/storybook-baseline.json`）は **別の品質項目** であり、
 この gate はそれを **閉じても許さない**（ excuse もしない）。
 ただし **現在の記録は 0 件** であり、**Issue #718 が open であることを
 「記録された未修正の違反がある」こととして読まない。**

@@ -4,7 +4,7 @@
  * into the committed verification image.
  *
  * Input  : `.tmp/lazy-media/{home-before,home-after,tool-route}.json`
- *          (written by `browser/lazy-media.spec.ts`)
+ *          (written by `tests/browser/lazy-media.spec.ts`)
  * Output : `docs/verification/perf/lazy-media-waterfall.webp`
  *
  * Usage:
@@ -273,7 +273,7 @@ function render({ before, after, tool }) {
   ${criteria}
   ${ab}
   ${waterfall}
-  <p class="foot">再現: <code>pnpm run build &amp;&amp; pnpm run e2e -- browser/lazy-media.spec.ts &amp;&amp; pnpm run lazy-media:report</code>
+  <p class="foot">再現: <code>pnpm run build &amp;&amp; pnpm run e2e -- tests/browser/lazy-media.spec.ts &amp;&amp; pnpm run lazy-media:report</code>
   / 契約テスト: <code>test/contract/media/lazy.test.ts</code>（validate:fast で常時実行）</p>
 </body></html>`;
 }
@@ -307,7 +307,7 @@ function assertSameRun(legs) {
 			const b = JSON.stringify(leg[field] ?? null);
 			if (a !== b) {
 				throw new Error(
-					`render-lazy-media-report: leg "${leg.label}" has ${field}=${b}, but "${reference.label}" has ${a} — the legs come from different runs, so the A/B would compare unrelated numbers. Re-run the whole spec: pnpm run e2e -- browser/lazy-media.spec.ts`,
+					`render-lazy-media-report: leg "${leg.label}" has ${field}=${b}, but "${reference.label}" has ${a} — the legs come from different runs, so the A/B would compare unrelated numbers. Re-run the whole spec: pnpm run e2e -- tests/browser/lazy-media.spec.ts`,
 				);
 			}
 		}

@@ -2,7 +2,7 @@
  * Run the production smoke spec against a LOCAL preview build.
  *
  * `pnpm run e2e:prod:local` is the Issue #500 rehearsal path: it exercises
- * `browser/prod/smoke.spec.ts` against `vite preview` (built from the current
+ * `tests/browser/prod/smoke.spec.ts` against `vite preview` (built from the current
  * working tree) without ever resolving the canonical production origin.
  *
  * Why this is a wrapper instead of a bare `playwright test`:
@@ -40,7 +40,7 @@ const build = spawnSync('pnpm', ['run', 'build'], { stdio: 'inherit', env });
 if (build.error) throw build.error;
 if (build.status !== 0) process.exit(build.status ?? 1);
 
-const run = spawnSync('pnpm', ['exec', 'playwright', 'test', 'browser/prod/smoke.spec.ts'], {
+const run = spawnSync('pnpm', ['exec', 'playwright', 'test', 'tests/browser/prod/smoke.spec.ts'], {
 	stdio: 'inherit',
 	env,
 });

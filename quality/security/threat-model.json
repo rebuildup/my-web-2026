@@ -420,7 +420,7 @@
 							"note": "The boundary classifier refuses anything that is not a same-origin path, and the login route additionally restricts the accepted prefixes."
 						},
 						{
-							"ref": "browser/admin/login-return.spec.ts",
+							"ref": "tests/browser/admin/login-return.spec.ts",
 							"kind": "test",
 							"state": "implemented",
 							"note": "The browser test walks the accepted and refused return targets through the real login screen."
@@ -588,7 +588,7 @@
 							"note": "Raw HTML is rendered as escaped text and a refused link keeps its reason without becoming an anchor."
 						},
 						{
-							"ref": "browser/portfolio/markdown-xss.spec.ts",
+							"ref": "tests/browser/portfolio/markdown-xss.spec.ts",
 							"kind": "test",
 							"state": "implemented",
 							"note": "The browser test asserts the payload never fires on the real page."
@@ -860,7 +860,7 @@
 					"controls": [
 						{ "kind": "test", "ref": "src/tools/embed/policy.test.ts" },
 						{ "kind": "code", "ref": "src/tools/registry.ts" },
-						{ "kind": "test", "ref": "browser/tools/prototype.spec.ts" },
+						{ "kind": "test", "ref": "tests/browser/tools/prototype.spec.ts" },
 						{ "kind": "gate", "ref": "scripts/check-submodule/provenance.mjs" }
 					]
 				}

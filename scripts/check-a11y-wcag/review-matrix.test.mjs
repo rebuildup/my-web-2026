@@ -1220,7 +1220,7 @@ test('the report reads the recorded axe-violation state from the ledger', () => 
 			issue: '#718',
 			state: 'fixed',
 			recordedViolations: 0,
-			ledgers: ['browser/a11y/axe-baseline.json'],
+			ledgers: ['tests/browser/a11y/axe-baseline.json'],
 		},
 	};
 	const evidence = { ...collectEvidence({ today: TODAY, repoRoot: REPO_ROOT }), matrix };

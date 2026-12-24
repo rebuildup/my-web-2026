@@ -578,7 +578,7 @@ security boundary ではない」と明記する。`docs/security/headers.md`
    `undefined` のとき出力しない。コメントと blocked 文言を更新する。
 6. テスト: `embed-policy.test.ts` の sandbox token suite を external 用に
    残しつつ、first-party の「sandbox 禁止」test を追加する。
-   `registry.test.ts`、`lazy-media-contract.test.ts`、`browser/tools/prototype.spec.ts`、
+   `registry.test.ts`、`lazy-media-contract.test.ts`、`tests/browser/tools/prototype.spec.ts`、
    `scripts/check-tools/manifest.test.mjs`、fixture 生成 script を追随させる。
 7. docs: `docs/tools/embed-policy.md` §1–§2 / §5a、`docs/tools/runbook.md`、
    `docs/tools/inventory.md`、`docs/security/headers.md` §3、

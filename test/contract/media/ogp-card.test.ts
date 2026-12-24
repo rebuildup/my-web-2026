@@ -53,7 +53,7 @@ import SNAPSHOT from '../fixtures/ogpCardSnapshot.json';
  * The `content` branch is asserted where it can be, without lying about
  * the environment: at the composer (`card.test.ts`, both branches, with
  * negative controls) and against the production-shaped media URL the
- * E2E spec already pins (`browser/prod/portfolio.spec.ts`).
+ * E2E spec already pins (`tests/browser/prod/portfolio.spec.ts`).
  *
  * No silent passes
  * ----------------

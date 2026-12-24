@@ -126,7 +126,7 @@ the same checks once.
 - **Contract / schema** — Type tests for Hono handlers and the
   generated Cloudflare types (`pnpm run cf-typegen:check` is part of
   `validate:release`). Out of scope as separate gates at 0.1.0.
-- **E2E** — Playwright 1.63.x suite in `browser/`. The 0.1.0 suite is
+- **E2E** — Playwright 1.63.x suite in `tests/browser/`. The 0.1.0 suite is
   HTTP-only (`request` fixture) and covers `/`, `/api/v1/health`,
   `/api/v1/db/ping`, `/api/v1/media/ping`. Runs in CI via
   `pnpm run e2e` after Playwright Chromium is installed

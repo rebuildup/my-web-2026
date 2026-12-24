@@ -308,7 +308,7 @@ function Entrance({
 				})}
 			>
 				{/* The h1 is pinned to the exact Latin surface title by
-				    `browser/compat/contract.ts` — keep it literal. Issue
+				    `tests/browser/compat/contract.ts` — keep it literal. Issue
 				    #1618 contract: a normal page's h1 rides the shared
 				    page-title face (`pageTitle`, xl / 24px fixed) — the
 				    `sizeTitle` 32px PC step is reserved for heroes with

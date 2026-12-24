@@ -13,7 +13,7 @@ import type { PortfolioMedia as PortfolioMediaData } from '../../../../portfolio
  * ImageCls — `07 — Image / CLS regression fixture` (Issue #486).
  *
  * This section exists so the image-layout contract can be MEASURED
- * instead of described. `browser/image-cls.spec.ts` drives it in
+ * instead of described. `tests/browser/image-cls.spec.ts` drives it in
  * Chromium and `scripts/reports/audit/image-cls.mjs` renders the evidence
  * PNG from the same page.
  *

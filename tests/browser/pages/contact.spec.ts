@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { PAGE_CONTENT_SECTIONS } from '../../scripts/prod/smoke-routes.mjs';
+import { PAGE_CONTENT_SECTIONS } from '../../../scripts/prod/smoke-routes.mjs';
 
 /**
  * `/contact` route E2E (Issue #103).

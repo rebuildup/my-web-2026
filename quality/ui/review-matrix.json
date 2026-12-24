@@ -16,7 +16,10 @@
 			"issue": "#718",
 			"state": "fixed",
 			"recordedViolations": 0,
-			"ledgers": ["browser/a11y/axe-baseline.json", "browser/a11y/storybook-baseline.json"],
+			"ledgers": [
+				"tests/browser/a11y/axe-baseline.json",
+				"tests/browser/a11y/storybook-baseline.json"
+			],
 			"note": "The axe-core violations Issue #718 tracked were fixed in the implementation (PR #745) and both ledgers now hold 0 records. Issue #718 stays open for the MANUAL audit items below, not for a recorded axe violation. An open Issue is not an unfixed violation — read \"recordedViolations\" for that."
 		},
 		"note": "This ledger is NOT a completed WCAG 2.2 AA audit. The 21 manual items are still outstanding, and 12 of the 25 criteria outside this table are applicable but unverified. The axe-core violations Issue #718 tracked were fixed in the implementation (PR #745) and both ledgers hold 0 records, so Issue #718 remains open for the manual items above rather than for a recorded axe violation. The gate refuses a ledger that claims the AA audit is complete while this is true (release-assessment-unbacked)."

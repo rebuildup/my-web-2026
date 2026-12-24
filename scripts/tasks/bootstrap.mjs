@@ -4,13 +4,13 @@
  * Why this exists (Issue #262)
  * -----------------------------
  * `release-0-6-0` had a red E2E gate on every commit. The failing call
- * was `applyMigrations({ target: 'local' })` from `browser/global-setup.ts`:
+ * was `applyMigrations({ target: 'local' })` from `tests/browser/global-setup.ts`:
  * `spawnSync pnpm ETIMEDOUT` after the full 600s budget, with not one
  * line of child output. Reproduced locally — it is not a CI-only
  * failure.
  *
  * The cause is an ordering assumption, not a timing one.
- * `browser/global-setup.ts` and `playwright.config.ts` both asserted that
+ * `tests/browser/global-setup.ts` and `playwright.config.ts` both asserted that
  * `globalSetup` runs BEFORE the webServer. Playwright does the
  * opposite. In `playwright@1.63.0` `lib/runner/index.js`:
  *

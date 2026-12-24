@@ -4,7 +4,7 @@
  *
  * The profile README (rebuildup/rebuildup) embeds independent SVG
  * surfaces served by `/api/v1/github-profile/*` (ADR-0027). This
- * module is the pure classifier half — `browser/prod/smoke.spec.ts` is a
+ * module is the pure classifier half — `tests/browser/prod/smoke.spec.ts` is a
  * thin adapter that fetches each surface read-only and hands the
  * observation here, and `scripts/prod-smoke/github-profile.test.mjs`
  * feeds fabricated observations offline so the pass/fail logic cannot

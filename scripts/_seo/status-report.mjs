@@ -184,9 +184,9 @@ ${suiteRows(assertions)}
   <footer>my-web-2026 · Issue #419 ·
     宣言: <code>scripts/_seo/status-contract.mjs</code> ·
     gate: <code>pnpm run seo:status:check</code> ·
-    実測: <code>${escapeHtml(suitePath)}</code>（workerd）+ <code>browser/seo-status.spec.ts</code>（実ブラウザ） ·
+    実測: <code>${escapeHtml(suitePath)}</code>（workerd）+ <code>tests/browser/seo-status.spec.ts</code>（実ブラウザ） ·
     撮影: local origin のみ（canonical production origin へはアクセスしていない） ·
-    再現: <code>pnpm run build &amp;&amp; pnpm run capture:seo-status &amp;&amp; pnpm exec playwright test browser/seo-status.spec.ts</code> ·
+    再現: <code>pnpm run build &amp;&amp; pnpm run capture:seo-status &amp;&amp; pnpm exec playwright test tests/browser/seo-status.spec.ts</code> ·
     値はすべて応答から読み取り済み。committed artefact は WebP（幅 ≤1600, quality 80）。
   </footer>
 </body>

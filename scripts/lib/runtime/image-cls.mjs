@@ -4,7 +4,7 @@
  * One definition of "how the image CLS regression is measured", used
  * by BOTH consumers:
  *
- *   - `browser/image-cls.spec.ts` — the gate (fails the build),
+ *   - `tests/browser/image-cls.spec.ts` — the gate (fails the build),
  *   - `scripts/reports/audit/image-cls.mjs` — the evidence PNG in
  *     `docs/verification/perf/images-cls-fixture.webp`.
  *

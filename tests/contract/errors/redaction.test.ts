@@ -32,7 +32,7 @@ import { externalBoundary } from '../../../src/http/hono.ts';
  * restored right after.
  *
  * Every case also emits a `[capture]` line so
- * `scripts/capture-error/redaction-report.mjs` can render the
+ * `scripts/log/redaction-report.mjs` renders the
  * verification screenshot (`docs/verification/security/error-redaction-page.webp`)
  * from responses the Worker actually produced. Nothing secret is
  * captured: the verifier stub is a literal fake key, and only

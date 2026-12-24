@@ -15,7 +15,7 @@
 | 項目 | 値 |
 | --- | --- |
 | 描画対象 | `src/editorial/measurement/AnalyticsConsent.stories.tsx` の `Editorial/AnalyticsConsent` → `AllStates`（shipped story を harness が直接 import して描画） |
-| capture 手段 | `pnpm run capture:analytics-consent`（`node scripts/capture/site/consent.mjs`。`.tmp/` に Vite harness を生成 → loopback 配信 → Playwright Chromium → `sharp` で WebP 化） |
+| capture 手段 | 撤去（Issue #1621）。当時は `pnpm run capture:analytics-consent`（`.tmp/` に Vite harness → loopback 配信 → Playwright Chromium → `sharp`） |
 | 描画 CSS | リポジトリの Panda 設定（`postcss.config.mjs` → `panda.config.ts`）を harness の Vite build に渡したもの。すなわち実際の `src/styles.css` |
 | viewport / DPR | 1280 x 900 / 1（`fullPage` 撮影） |
 | 生成物サイズ | 1280 x 2068 px、**76 kB** WebP（quality 80、budget 300 kB、最大幅 1600）。帯化（#783）で各状態の stage が高くなったため、Issue #495 時点の 1280 x 1722 px から変わっている |
@@ -25,7 +25,7 @@
 Issue は `docs/verification/privacy/analytics-disabled.png` を指定しているが、
 本リポジトリの検証画像は **WebP** で commit する規約であり、
 `scripts/capture-error/state-gallery.mjs`（Issue #501）がその先例である。
-`scripts/capture/site/consent.mjs` は `.webp` 以外の出力先を拒否し、
+撤去した `scripts/capture/site/consent.mjs` は `.webp` 以外の出力先を拒否し、
 中間 PNG は `.tmp/` に置いて削除する。この差分は PR 本文にも記載する。
 
 ## 2. 画面が示している状態
@@ -73,7 +73,7 @@ pnpm exec vitest run src/editorial/measurement \
 pnpm run test:client
 
 # 画像 artefact の再生成
-pnpm run capture:analytics-consent
+pnpm run test   # tests/contract/analytics/consent.test.ts
 ```
 
 2026-10-20 時点の実測: 上記 workerd 側 4 files / 91 tests passed、
@@ -158,6 +158,6 @@ client 側 7 files / 51 tests passed。`validate:fast` は `pnpm run test`
    この視覚的な重みの差を dark pattern と見るか、product / legal の
    判断であり、本 Issue では変えていない。既定の状態は
    「未選択 = 非計測」であり、何もしない訪問者は計測されない。
-6. **画像 artefact の再生成は手元実行**。`capture:analytics-consent` は
+6. **画像 artefact の再生成は手元実行**だった。`capture:analytics-consent` は
    `.tmp/` に harness を生成するため repo には残らず、CI では撮らない。
    suite が正であり、画像は補助資料である。

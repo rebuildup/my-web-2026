@@ -17,7 +17,7 @@
 | 膨張 | `expandPseudoText()` — 結合記号（U+0301 / U+0304）と幅を持つ U+00B7 のみを挿入する。書き換え・翻訳・機械的変換以外の編集は**しない** |
 | font stack | `src/editorial/type/tokens.ts` の `rawTokens.fonts.*` をそのまま CSS に展開。fixture 側は font を宣言しない |
 | webfont | `src/styles.css` の self-hosted `@font-face` を `scripts/lib/runtime/selfhosted-css.mjs` 経由で読み、`MY_WEB_FONT_BASE_URL`（既定は本番 origin）に rebase して report へ inline する（Issue #876。script は font のリテラルを持たない）。実行時 `webfont loaded: true` — ページが実際に使った weight の face が `status: loaded` であることを family ごとに確認する |
-| capture 手段 | `node --experimental-strip-types scripts/capture-pseudo/locale-stress.mjs`（= `pnpm run capture:pseudo-locale`） |
+| capture 手段 | 撤去（Issue #1621）。以下は当時の測定条件の記録であり、再実行 entry point は無い |
 | 実測 | headless Chromium / frame 幅 320 px。判定は「横方向 overflow が無い」「宣言した meaning token が**描画された見出し**に連続して残っている」「**ブラウザが描いた** isolate 数が宣言数と一致する」の 3 種 |
 | 実測 2 通り | 出荷済みの折り返し規則だけ（`src/styles.css` の body ルール + `SectionHeading`）と、それに fixture ローカルの `overflow-wrap: anywhere` を足したもの（§2.2） |
 | viewport / DPR | 1440 x 1000 / 1、`fullPage` 撮影 |
@@ -157,9 +157,9 @@ ratio は **膨張のみ**で測る。RTL 行は膨張の後に isolate が付�
 | 対象 | コマンド | 何が緑になること |
 | --- | --- | --- |
 | fixture 契約 | `pnpm exec vitest run src/i18n/locale/pseudo.test.ts` | 37 テスト。膨張・可逆性・数値 run・空白・protected span・bidi 隔離・limit の扱い・意味 token・長文行、そして「全描画面が同じ 1 本の膨張文字列を読む」ことと surface 行の選択が fixture 側だけに立っていること |
-| capture の純粋部分 | `node --experimental-strip-types --test scripts/capture-pseudo/locale-stress.test.mjs` | 23 テスト。report の escape、limits の逐語表示、`before` frame が原文であること、verdict ロジック（overflow / token 消失 / **描画された isolate 数**の不一致 / webfont 未読込 / fixture 失敗）、2 通りの実測の合成（`evaluateRun`：出荷済み規則だけで overflow した frame は「記録」であって失敗ではない）、そして「出荷モジュールが fixture を import しない」こと |
+| capture の純粋部分 | 撤去（Issue #1621）。当時の判定は | 23 テスト。report の escape、limits の逐語表示、`before` frame が原文であること、verdict ロジック（overflow / token 消失 / **描画された isolate 数**の不一致 / webfont 未読込 / fixture 失敗）、2 通りの実測の合成（`evaluateRun`：出荷済み規則だけで overflow した frame は「記録」であって失敗ではない）、そして「出荷モジュールが fixture を import しない」こと |
 | wiring | `pnpm run test:wiring:check` | 新しい `scripts/*.test.mjs` が `pnpm test` から到達可能 |
-| 実測 | `pnpm run capture:pseudo-locale` | Chromium で 320 px frame を出荷済み規則と fixture-local 回避策の両方で実測し、文字レベルの違反があれば非ゼロ終了 |
+| 実測 | 撤去（Issue #1621、当時は Chromium） | 320 px frame を出荷済み規則と fixture-local 回避策の両方で実測し、文字レベルの違反があれば非ゼロ終了 |
 
 Storybook は同じ fixture を同じ関数で `editorial/Pseudo locale stress` として描く
 （`src/editorial/pseudo-locale-stress.stories.tsx`）。fixture は `src/i18n/` が持ち、描画は `src/editorial/` が持つ。
@@ -181,10 +181,9 @@ capture と Storybook が同じ 1 本の膨張文字列（`pseudoExpandedText()`
 ```sh
 # 1. CI 側（browser / network 不要）
 pnpm exec vitest run src/i18n/locale/pseudo.test.ts
-node --experimental-strip-types --test scripts/capture-pseudo/locale-stress.test.mjs
+# capture entry point は Issue #1621 で撤去（判定は i18n:policy:check）
 
 # 2. 実測 artefact の再生成（headless Chromium と webfont への network が必要）
-pnpm run capture:pseudo-locale
 
 # 3. Storybook での目視確認
 pnpm run storybook   # editorial/Pseudo locale stress

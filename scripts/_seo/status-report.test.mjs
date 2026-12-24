@@ -1,13 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { HTTP_STATUS_EXPECTATIONS, openDecisions } from '../_seo/status-contract.mjs';
-import {
-	captureRows,
-	escapeHtml,
-	matrixRows,
-	reportHtml,
-	suiteRows,
-} from '../_seo/status-report.mjs';
+import { captureRows, escapeHtml, matrixRows, reportHtml, suiteRows } from './status-report.mjs';
 
 /**
  * Unit tests for the Issue #419 report renderer.

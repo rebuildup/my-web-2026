@@ -14,7 +14,7 @@
 | --- | --- |
 | 描画対象 | `src/legal/AssetLicenseReview.stories.tsx` の `AssetLicenseReviewGallery`（shipped story module を harness が直接 import して描画） |
 | データ | **commit 済みの記録** `quality/asset-license-inventory.json`（story が import）。手書きのサンプルではない — 誰も出荷しないライセンスを証拠として撮らないため |
-| capture 手段 | `node scripts/capture-asset/license-review.mjs`（`.tmp/` に Vite harness を生成 → loopback 配信 → Playwright Chromium → `sharp` で WebP 化） |
+| capture 手段 | 撤去（Issue #1621）。当時は `node scripts/capture-asset/license-review.mjs`（`.tmp/` に Vite harness → loopback 配信 → Playwright Chromium → `sharp`） |
 | 描画 CSS | リポジトリの Panda 設定（`postcss.config.mjs` → `panda.config.ts`）を harness の Vite build に渡したもの（実際の `src/styles.css`） |
 | viewport / DPR | 1440 x 900 / 1（`fullPage` 撮影） |
 | 生成物サイズ | 1440 x 4242 px、**253 kB** WebP（quality 80、budget 300 kB） |
@@ -25,7 +25,7 @@
 | 再現性 | **encode 段は決定的、ブラウザ撮影は byte 再現ではない**（プロセス間でも差が出る）。再生成は視覚的に同一であることを目標とする |
 | 時刻依存 | なし。`checkedOn` は記録が持つ日付で、`Date.now()` を使わない（Issue #499 の gallery と同じ方針） |
 
-Issue は `.png` 経路を指定しているが、**同名の圧縮 WebP**（幅 1440、quality 80）で commit した。`scripts/capture-asset/license-review.mjs` は `.webp` 以外の出力先を拒否し、PNG はメモリ上の buffer のみでファイルを書かない。これは `release-0-6-3` 以降の `docs/verification/**` 規約（`docs/verification/security/README.md`）に従ったもので、Issue の置き換えは未決の owner 判断ではない。
+Issue は `.png` 経路を指定しているが、**同名の圧縮 WebP**（幅 1440、quality 80）で commit した。撤去した `scripts/capture-asset/license-review.mjs` は `.webp` 以外の出力先を拒否し、PNG はメモリ上の buffer のみでファイルを書かなかった。これは `release-0-6-3` 以降の `docs/verification/**` 規約（`docs/verification/security/README.md`）に従ったもので、Issue の置き換えは未決の owner 判断ではない。
 
 ## 2. 画面が示している条件
 
@@ -146,10 +146,10 @@ Issue は `.png` 経路を指定しているが、**同名の圧縮 WebP**（幅
 pnpm run assets:license:check   # CI が走る判定（WARN でも exit 0、error が出たら exit 1）
 pnpm run assets:license:report  # .tmp/ の HTML レポート
 pnpm run assets:license:doc     # docs/verification/legal/asset-license-review-report.md を再生成
-pnpm run capture:asset-license-review  # 検証画面（WebP）を再撮影
+pnpm run assets:license:check   # 権利記録の判定（画面の再撮影は Issue #1621 で撤去）
 
 # テスト（cheap）
-node --test scripts/check-asset/licenses.test.mjs scripts/capture-asset/license-review.test.mjs
+node --test scripts/check-asset/licenses.test.mjs
 pnpm exec vitest run src/legal
 ```
 

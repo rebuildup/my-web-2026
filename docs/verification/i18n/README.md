@@ -112,7 +112,7 @@ cannot drift from the code. The report, scope and reproduction commands
 are in [`unicode-slug-validation.md`](unicode-slug-validation.md).
 
 ```sh
-pnpm run capture:i18n-verification
+pnpm run i18n:policy:check   # 撮影 entry point は Issue #1621 で撤去
 ```
 
 The script imports the shipped modules directly, uses no network, and
@@ -174,10 +174,9 @@ The report, the measured numbers, the reproduction commands and the
 ```sh
 # the CI half (no browser, no network)
 pnpm exec vitest run src/i18n/locale/pseudo.test.ts
-node --experimental-strip-types --test scripts/capture-pseudo/locale-stress.test.mjs
+pnpm run i18n:policy:check
 
 # the browser half: regenerate the artefact
-pnpm run capture:pseudo-locale
 ```
 
 The browser half needs the network (it loads the same webfont the

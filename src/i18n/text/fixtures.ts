@@ -7,8 +7,8 @@
  *     shipped policy plus the two owner-owned grammars.
  *   * `scripts/check-i18n/policy.mjs` — the CI gate reports the same
  *     rows as its fixture section.
- *   * `scripts/capture-i18n/unicode-slug.mjs` — renders the same rows
- *     into `docs/verification/i18n/unicode-slug-validation.webp`.
+ *   * `docs/verification/i18n/unicode-slug-validation.md` — the record of
+ *     the removed capture that rendered the same rows (Issue #1621).
  *
  * This module holds DATA only. It deliberately does not import the
  * slug grammars: `i18n` is a leaf obligation, and the grammars belong

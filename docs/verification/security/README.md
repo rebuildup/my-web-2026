@@ -20,7 +20,7 @@ of trusting the image.
 | `markdown-xss-fixture.webp` | #451 | capture generator is **not** in the repository — see [`## markdown-xss-fixture.webp`](#markdown-xss-fixturewebp); the same properties are asserted on every push by `pnpm exec vitest run tests/contract/media/markdown-xss.test.ts` and by `pnpm run e2e` |
 | `webhook-signature-fixture.webp` | #463 | `pnpm run webhook:fixture:report` |
 | `integration-scope-review.webp` | #464 | 画像は撤去。判定は `pnpm run integration:scope:check` |
-| `error-redaction-page.webp` | #457 | `pnpm run capture:error-redaction-report` |
+| `error-redaction-page.webp` | #457 | 画像は撤去。判定は `pnpm run log:redaction:check` |
 | `log-redaction-test.webp` | #467 | HTML: `node scripts/log/redaction-report.mjs` — see [`## log-redaction-test.webp`](#log-redaction-testwebp) |
 | `reactions-rate-limit.webp` | #456 | `pnpm run verification:write-rate-limit` |
 | `tool-artifact-inventory.webp` | #466 | 画像は撤去。判定は `pnpm run tools:artifact:check` と `src/tools/artifact-inventory.ts` の test |
@@ -290,8 +290,7 @@ message. The last rows are real SSR renders of `/portfolio`,
 Regenerate:
 
 ```bash
-pnpm run capture:error-redaction-report
-# or: node scripts/capture-error/redaction-report.mjs
+pnpm run log:redaction:check   # 判定（撮影部は Issue #1621 で撤去）
 ```
 
 The command runs `tests/contract/errors/redaction.test.ts` in the

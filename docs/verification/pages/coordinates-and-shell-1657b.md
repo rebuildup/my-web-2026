@@ -95,3 +95,52 @@ overflow 0。`/tools/prototype` は Tool が viewport を所有する shell（#9
 - 座標 gate は `/design-system` を対象外にしている（行列ページのため）。公開面が語彙 5 節に縮んだ今、
   対象へ戻せるかは #1321 の判断。
 - `/privacy` の段落幅 752（measure 800 の内側）は独自の読み幅。共通化するかは #1559 の範囲。
+
+## 6. 文字サイズ体系と、座標 gate の対象拡大（#1618 / #1657）
+
+### 6.1 座標 gate の対象を全公開コンテンツ面へ
+
+`scripts/layout/audit-check.mjs` の `PAGES` は `/` `/about` `/contact` `/portfolio`
+`/tools` `/tools/prototype` の 6 面しか見ていなかった。長尾の本文面は「開いてみるまで
+自前の座標・自前の文字サイズで描かれていることが分からない」状態で、実際 `/privacy` と
+`/projects/dotfiles` が key line から外れていた。対象を 15 面（`/portfolio/my-web-2026`
+`/stack` `/now` `/activity` `/keyboard` `/links` `/commission` `/privacy`
+`/projects/dotfiles` を追加）へ広げた。`/design-system` だけは従来どおり対象外
+（行列ページ、#1321 の判断）。
+
+広げた初回実行で 2 面 4 件が落ちた。どちらも「見出しが key line に無い」で、原因は
+別々だった。
+
+| 面 | 実測 | 原因 | 修正 |
+| --- | --- | --- | --- |
+| `/privacy` | h2 x=519（1280）/ 176（390） | 開閉見出し（`<summary>`）が eyebrow と h2 を同じ flex 行に並べ、h2 が eyebrow の後ろへ押し出されていた。さらに白いカード面が本文面の唯一のカードだった | eyebrow と chevron を 1 行、h2 をその下へ。`bg.surface` + radius + 全周 padding のカードを廃し、hairline の区切りに。h2 は x=240 / 16 |
+| `/projects/dotfiles` | h2 x=264（1280）/ 40（390） | 鮮度ラベル（`stale — 最終確認から 14 日以上経過`）を `h2` にしていた。状態語が文書構造の見出しとして並び、しかも行頭の `StateMark` の後ろに置かれていた | 状態は `<p>`（id は `dotfiles-freshness-status`）。帯の accessible name は `aria-labelledby` が非見出し要素を参照して維持 |
+
+`/projects/dotfiles` の「紹介データを表示できません」は 32px だった。セクション見出しは
+24px 上限（#1618）へ。
+
+### 6.2 ページ題名の文字サイズを描画後 DOM で固定（#1618）
+
+`/stack` だけが旧 display face（`2xl`→`3xl` = 32→40px、`-0.01em`）を残していた。
+`pageTitleHero`（24px、PC のみ 32px）へ寄せ、台帳は 1 箇所に戻した。
+
+再発防止は**描画後 DOM のテスト**: `tests/browser/a11y/public-routes.spec.ts` に
+「type scale」describe を追加し、公開ルートごとに PC1280 で h1 ≤ 32px、SP390 で
+h1 ≤ 24px、`letter-spacing` が `normal` であることを assert する（15 面 × 2 幅）。
+文字サイズは source 側の判断なので `validate:fast`（静的门）では見えず、旧 face を
+残したページは「開くまで分からない」状態だった。
+
+### 6.3 実測（確定 tree）
+
+| 項目 | 1280 | 390 |
+| --- | --- | --- |
+| h1 サイズ | 24 または 32（`/` `/about` `/contact` `/now` `/tools` `/stack` `/design-system` は 32、他は 24） | 全 15 面 24 |
+| h1 tracking | `normal` | `normal` |
+| 座標 gate | 15 面すべて pass | 15 面すべて pass |
+
+## 7. 検証（追加分）
+
+- `node scripts/layout/audit-check.mjs <preview>` — ALL GATES PASS（15 面 × 1280 / 375）
+- `npx playwright test tests/browser/a11y/public-routes.spec.ts` — **52 pass**（landmark 15 + type scale 15 + axe）
+- `npx vitest run src/projects src/home/privacy src/routes src/editorial` — **577 pass**
+- `pnpm run validate:fast` — **75/75**、`tsc --noEmit` / `biome check` clean

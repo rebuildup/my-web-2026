@@ -374,6 +374,68 @@ test.describe('heading and landmark relationship (rendered)', () => {
 	}
 });
 
+test.describe('page title type scale (rendered, Issue #1618)', () => {
+	/**
+	 * The type scale is a SOURCE decision (`src/editorial/type/tokens.ts`,
+	 * `pageTitleHero`), so `pnpm run validate:fast` cannot see whether a
+	 * page's own literal ended up in the shipped CSS. This block reads
+	 * the rendered document instead, on the two widths the owner reviews
+	 * (PC 1280 / SP 390), and pins the two numbers #1618 published:
+	 *
+	 *   - PC: the identifying `h1` is at most `2xl` (32px). `3xl` (40px)
+	 *     and `4xl` (64px) are display duties (Home hero, Footer `04`,
+	 *     preview specimens), never a normal page title;
+	 *   - SP: exactly `xl` (24px) — a 390px viewport has no room for a
+	 *     larger identifying line, and the pre-#1618 40px heading wrapped
+	 *     to three lines before the reader reached any content;
+	 *   - no negative tracking: the `-0.03em` display tracking is what
+	 *     made the old face read as a pseudo-hero at a normal page size.
+	 *
+	 * `/stack` is the route this caught: it kept `{ base: '2xl', md:
+	 * '3xl' }` and `-0.01em` after every other page had moved onto the
+	 * shared face.
+	 */
+	const LIMITS = [
+		{ width: 1280, max: 32 },
+		{ width: 390, max: 24 },
+	] as const;
+
+	for (const route of AUDITED_ROUTES) {
+		// The admin sign-in is a standalone gate, not a content page.
+		if (route.path.startsWith('/admin')) continue;
+
+		test(`${route.path} — the h1 stays on the Home type scale`, async ({ page }) => {
+			const response = await page.goto(route.path, { waitUntil: 'networkidle' });
+			expect(response?.status(), `${route.path} must resolve, not 404`).toBe(200);
+
+			for (const { width, max } of LIMITS) {
+				await page.setViewportSize({ width, height: 900 });
+				// Let the media queries settle before measuring the
+				// computed face: a stale layout would read the previous
+				// viewport's size and pass a heading that is too large
+				// at this one.
+				const measured = await page.evaluate(async () => {
+					await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
+					const h1 = document.querySelector('h1');
+					if (!h1) return null;
+					const style = getComputedStyle(h1);
+					return { size: Number.parseFloat(style.fontSize), tracking: style.letterSpacing };
+				});
+
+				expect(measured, `${route.path}: an <h1> must exist at ${width}px`).not.toBeNull();
+				expect(
+					measured?.size,
+					`${route.path} @${width}px: the identifying h1 is ${measured?.size}px, over the ${max}px Home-basis ceiling (Issue #1618). A normal page title is 24px (32px only for a hero with Home's compositional necessity): use the shared pageTitle / pageTitleHero face instead of a local literal.`,
+				).toBeLessThanOrEqual(max);
+				expect(
+					measured?.tracking,
+					`${route.path} @${width}px: the h1 carries ${measured?.tracking} tracking — the negative-tracking display face was retired by Issue #1618 for normal page titles.`,
+				).toBe('normal');
+			}
+		});
+	}
+});
+
 test.describe('public route axe-core scan (#393)', () => {
 	test.beforeEach(async ({ page, baseURL }) => {
 		// The scan measures the release candidate, never a deployment.

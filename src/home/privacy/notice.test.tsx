@@ -20,6 +20,16 @@ import { PrivacyNotice } from './notice.tsx';
  * document (`tests/contract/privacy/data-lifecycle.test.ts`) is the other
  * half of the same contract.
  */
+/**
+ * The rendered markup with its `<code>` spans unwrapped, and the same text
+ * without the authoring backticks `inline-code.tsx` consumes. The registry's
+ * sentences mark identifiers with backticks in the SOURCE; the display layer
+ * turns them into `<code>`, so a raw `toContain(entry.label.ja)` would compare
+ * against markup the reader never sees (Issue #1559).
+ */
+const plain = (html: string) => html.replace(/<code[^>]*>/g, '').replace(/<\/code>/g, '');
+const bare = (text: string) => text.replace(/`/g, '');
+
 const NOTICE_DATA: PrivacyNoticeData = {
 	entries: getPublishedPublicDataLifecycle(),
 	deletionRequestChannel: PUBLIC_DELETION_REQUEST_CHANNEL,
@@ -62,10 +72,10 @@ describe('PrivacyNotice', () => {
 		const html = renderNotice();
 		for (const entry of NOTICE_DATA.entries) {
 			expect(html).toContain(`data-lifecycle-id="${entry.id}"`);
-			expect(html).toContain(entry.label.ja);
-			expect(html).toContain(entry.label.en);
+			expect(plain(html)).toContain(bare(entry.label.ja));
+			expect(plain(html)).toContain(bare(entry.label.en));
 		}
-		expect(html).toContain(PUBLIC_DELETION_REQUEST_CHANNEL.statement.ja);
+		expect(plain(html)).toContain(bare(PUBLIC_DELETION_REQUEST_CHANNEL.statement.ja));
 	});
 
 	it('names stored fields, retention, deletion, transfer and visibility per entry', () => {
@@ -92,8 +102,8 @@ describe('PrivacyNotice', () => {
 		expect(html).toContain('GA4 自身の自動収集');
 		for (const entry of NOTICE_DATA.entries) {
 			for (const sender of entry.transfer.senders) {
-				expect(html).toContain(sender.label.ja);
-				expect(html).toContain(sender.statement.ja);
+				expect(plain(html)).toContain(bare(sender.label.ja));
+				expect(plain(html)).toContain(bare(sender.statement.ja));
 			}
 		}
 	});

@@ -28,6 +28,7 @@ import {
 	noteSansSm,
 } from '../../editorial/primitives/type/shared-styles.ts';
 import type { PublicDataLifecycleEntry } from '../../privacy/data-lifecycle.ts';
+import { BilingualPassage, inlineCode } from './inline-code.tsx';
 import type { PrivacyNoticeData } from './load.ts';
 
 /**
@@ -136,7 +137,7 @@ function GroupIndexList({
 			<Cluster as="ul" gap="2" className={cx(listResetClassName, chipListClass)}>
 				{entries.map((entry) => (
 					<li key={entry.id}>
-						<TextLink href={`#lifecycle-${entry.id}`}>{entry.label.ja}</TextLink>
+						<TextLink href={`#lifecycle-${entry.id}`}>{inlineCode(entry.label.ja)}</TextLink>
 					</li>
 				))}
 			</Cluster>
@@ -294,17 +295,11 @@ const definitionListClass = css({
 });
 
 /**
- * One bilingual `ja` + `lang="en"` passage pair, the unit every
- * registry sentence renders as.
+ * One bilingual `ja` + `lang="en"` passage pair, the unit every registry
+ * sentence renders as. `BilingualPassage` also renders the data's backtick-marked
+ * identifiers as `<code>` (Issue #1559).
  */
-function Bilingual({ ja, en }: { ja: string; en: string }) {
-	return (
-		<>
-			{ja}
-			<span lang="en"> {en}</span>
-		</>
-	);
-}
+const Bilingual = BilingualPassage;
 
 /** The five questions the registry answers, as one definition grid. */
 function LifecycleFields({ entry }: { entry: PublicDataLifecycleEntry }) {

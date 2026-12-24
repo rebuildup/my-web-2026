@@ -81,6 +81,7 @@
  */
 
 import { execFileSync } from 'node:child_process';
+import { buildHarnessViteConfig } from '../lib/harness-vite.mjs';
 import { existsSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -206,23 +207,7 @@ createRoot(container).render(<>{${STORY_EXPORT}.render?.()}</>);
 
 /** The generated Vite config (harness root, repo PostCSS config). */
 export function harnessViteConfig(harnessDir = HARNESS_DIR, repoRoot = REPO_ROOT) {
-	const outDir = join(repoRoot, HARNESS_DIST);
-	return `import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
-
-export default defineConfig({
-	root: '${harnessDir}',
-	base: './',
-	plugins: [react()],
-	css: {
-		postcss: '${join(repoRoot, 'postcss.config.mjs')}',
-	},
-	build: {
-		outDir: '${outDir}',
-		emptyOutDir: true,
-	},
-});
-`;
+	return buildHarnessViteConfig({ harnessDir, harnessDist: HARNESS_DIST, repoRoot });
 }
 
 function parseArgs(argv) {

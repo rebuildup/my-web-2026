@@ -1,5 +1,4 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PublicNav } from '../editorial/menu';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
 import { composeSocialCard } from '../editorial/share';
@@ -55,7 +54,6 @@ function KeyboardRoute() {
 	const data = Route.useLoaderData();
 	return (
 		<>
-			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
 			<KeyboardPage data={data} />

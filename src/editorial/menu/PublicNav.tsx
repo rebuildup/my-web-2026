@@ -1,4 +1,4 @@
-import { useLocation } from '@tanstack/react-router';
+import { Link, useLocation } from '@tanstack/react-router';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { Button } from '../primitives/controls/Button.tsx';
@@ -48,7 +48,21 @@ import { CODE_BRACKETS_PATH, PERSON_PATH } from '../primitives/media/materialSym
  *     using a link inside it closes it as well.
  *
  * The component is presentational: it reads the router state
- * (`useLocation`) and emits `<a>` clicks — no data, no server fns.
+ * (`useLocation`) and emits link clicks — no data, no server fns.
+ *
+ * Persistent shell (Issue #1616)
+ * -----------------------------
+ * This component is mounted ONCE by `src/routes/__root.tsx` for the
+ * paths `isPublicShellPath()` accepts (see `public-shell.ts`), not by
+ * each page. The per-page `<PublicNav />` calls of Issue #199 are gone
+ * for every shell path, so an internal transition keeps the header's DOM
+ * identity instead of rebuilding it. Every entry is a router `<Link>`
+ * (`ControlLink to` / `Button as={Link}`), so a normal click is a client
+ * transition with no document reload, while modifier clicks, new-tab,
+ * external URLs and the Tool page's own chrome keep their native
+ * contract. The nav is sticky (`position: sticky`) because a persistent
+ * shell that scrolls away is not persistent from the reader's point of
+ * view.
  * Motion is unconditional (Issue #1534) and comes entirely from the
  * shared primitives, which already carry the touch guard so a tap
  * never leaves a hover state behind.
@@ -316,11 +330,25 @@ export function PublicNav({ currentPath }: PublicNavProps = {}) {
 	return (
 		<nav
 			aria-label={NAV_LABEL_TEXT}
+			data-public-nav=""
 			className={css({
 				backgroundColor: 'bg.canvas',
 				// Issue #777: the strip/panel swap is a container query on
 				// the nav's own inline size (see NAV_STRIP_QUERY).
 				containerType: 'inline-size',
+				// Issue #1616 — the header stays reachable while the reader
+				// scrolls. The shell mounts it once, so "sticky" is a
+				// property of the shell, not of each page. `scroll-padding`
+				// on `html` (panda.config.ts#globalCss) keeps an anchor
+				// jump or a focus move from landing UNDER the bar.
+				position: 'sticky',
+				top: '0',
+				zIndex: '30',
+				// A hairline only while it is actually pinned would need a
+				// scroll observer; the bar instead carries the canvas
+				// ground so content passing beneath it never shows
+				// through — no rule, no second surface.
+				boxShadow: 'none',
 			})}
 		>
 			{/* The bar's width and gutter are the default Container — the
@@ -337,7 +365,7 @@ export function PublicNav({ currentPath }: PublicNavProps = {}) {
 					paddingBlock: '2',
 				})}
 			>
-				<ControlLink href="/" aria-label="samuido — Home" className={brandClass}>
+				<ControlLink to="/" aria-label="samuido — Home" className={brandClass}>
 					<span data-btn-fill="" aria-hidden="true" className={fillLayerClass} />
 					<span aria-hidden="true">
 						<NavLabel text="samuido" />
@@ -405,8 +433,8 @@ export function PublicNav({ currentPath }: PublicNavProps = {}) {
 								return (
 									<li key={item.to}>
 										<Button
-											as="a"
-											href={item.to}
+											as={Link}
+											to={item.to}
 											aria-current={isActive ? 'page' : undefined}
 											aria-label={`${item.labelJa} / ${item.labelEn}`}
 											onClick={closeMenu}
@@ -446,7 +474,7 @@ function NavChip({ item, isActive }: NavChipProps) {
 	const iconPath = NAV_ICON_PATHS[item.to];
 	return (
 		<ControlLink
-			href={item.to}
+			to={item.to}
 			aria-current={isActive ? 'page' : undefined}
 			aria-label={`${item.labelJa} / ${item.labelEn}`}
 			className={cx(stripChipClass, idleChipClass, isActive && activeChipClass)}

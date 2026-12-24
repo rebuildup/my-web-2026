@@ -1,7 +1,6 @@
 import { createFileRoute, notFound } from '@tanstack/react-router';
 import { ABOUT_DATA } from '../../about/profile/data.ts';
 import { personFactsFromAbout } from '../../about/render/structured-data.ts';
-import { PublicNav } from '../../editorial/menu';
 import { breadcrumbsChrome } from '../../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/menu/Breadcrumbs.tsx';
 import { composeSocialCard } from '../../editorial/share';
@@ -95,7 +94,6 @@ function DetailRoute() {
 	const { project, adjacent } = Route.useLoaderData();
 	return (
 		<>
-			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
 			<CreativeWorkJsonLd

@@ -2,7 +2,6 @@ import { createFileRoute } from '@tanstack/react-router';
 import { AboutPage } from '../about/components';
 import { loadAboutPage } from '../about/render/public.ts';
 import { personFactsFromAbout } from '../about/render/structured-data.ts';
-import { PublicNav } from '../editorial/menu';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
 import { composeSocialCard } from '../editorial/share';
@@ -25,12 +24,16 @@ import { ReactionsWidget } from '../home/reactions/widget.tsx';
  * `src/portfolio/load.ts`). The page component is a pure presentational
  * shell — no other server-fn calls land here.
  *
- * Chrome convention (Issue #199). The `<PublicNav />`,
- * `<Breadcrumbs />`, and `<BreadcrumbJsonLd />` components are
- * imported and rendered here explicitly rather than mounted at the
- * `__root` level. This is the user-mandated convention: each page
- * owns its own chrome decisions and references the primitives
- * directly, preserving per-page design freedom.
+ * Chrome convention (Issue #199, revised by Issue #1616). The shared
+ * header is mounted ONCE by `src/routes/__root.tsx` for every path in
+ * `src/editorial/menu/public-shell.ts`, so it keeps its DOM identity
+ * across internal transitions and follows the reader while scrolling.
+ * This route no longer renders `<PublicNav />` itself.
+ *
+ * Breadcrumbs stay page-owned: `<Breadcrumbs />` and
+ * `<BreadcrumbJsonLd />` are rendered here because the chain is a
+ * statement about where THIS page sits, and the root cannot know a
+ * page's own label.
  *
  * OGP / metadata contract mirrors `/portfolio` (Issue #421): title,
  * description, `og:type=profile` (the page IS a person), canonical
@@ -118,7 +121,6 @@ function AboutRoute() {
 	const { data, reactions, privacyNotice } = Route.useLoaderData();
 	return (
 		<>
-			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
 			<PersonJsonLd facts={personFactsFromAbout(data)} />

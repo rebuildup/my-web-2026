@@ -1,6 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { CommissionPage } from '../contact/commission/page.tsx';
-import { PublicNav } from '../editorial/menu';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
 
@@ -59,7 +58,6 @@ export const Route = createFileRoute('/commission')({
 function CommissionRoute() {
 	return (
 		<>
-			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
 			<CommissionPage />

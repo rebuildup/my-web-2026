@@ -1,5 +1,4 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PublicNav } from '../editorial/menu';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
 import { ActivityPage } from './activity/Page.tsx';
@@ -57,7 +56,6 @@ function ActivityRoute() {
 	const timeline = Route.useLoaderData();
 	return (
 		<>
-			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
 			<ActivityPage timeline={timeline} />

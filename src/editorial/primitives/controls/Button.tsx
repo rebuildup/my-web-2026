@@ -119,6 +119,14 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLElement> {
 	as?: ElementType;
 	/** Anchor target when `as="a"` — forwarded through `...rest`. */
 	href?: string;
+	/**
+	 * Internal router target when `as={Link}` — forwarded through
+	 * `...rest` (Issue #1616). The public header's compact panel renders
+	 * its rows as link-shaped buttons; with `href` the click would
+	 * reload the document, which is exactly what the persistent shell
+	 * exists to stop.
+	 */
+	to?: string;
 	/** Anchor `target` when `as="a"`. */
 	target?: string;
 	/** Anchor `rel` when `as="a"`. */

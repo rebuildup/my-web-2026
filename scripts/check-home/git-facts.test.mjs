@@ -23,12 +23,21 @@ import {
  */
 
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../');
+/**
+ * A fixed day for the FIXTURE assertions: they mutate a clone of the
+ * snapshot, so the day they judge it against has to be stable.
+ */
 const TODAY = '2026-11-01';
 
 const COMMITTED = JSON.parse(readFileSync(join(REPO_ROOT, SNAPSHOT_PATH), 'utf8'));
 
 function clone() {
 	return structuredClone(COMMITTED);
+}
+
+/** Today as `YYYY-MM-DD`, the same shape the snapshot records. */
+function realToday() {
+	return new Date().toISOString().slice(0, 10);
 }
 
 function errorsOf(mutate) {
@@ -43,7 +52,12 @@ function project(snapshot) {
 
 describe('the committed snapshot', () => {
 	it('is valid', () => {
-		const { errors } = validateSnapshot(clone(), { today: TODAY });
+		// The COMMITTED file is judged against the real day, not the fixed
+		// fixture day: `generatedOn` records when the snapshot was taken, so
+		// a snapshot regenerated after TODAY is not a defect. The gate's
+		// own CLI run (next test) reads the same real day, and age stays
+		// advisory there.
+		const { errors } = validateSnapshot(clone(), { today: realToday() });
 		assert.deepEqual(errors, []);
 	});
 

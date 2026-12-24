@@ -137,7 +137,7 @@ describe('PortfolioMediaFigure — image load failure fallback', () => {
  * The CLS regression this pins: `portfolio_media` already carries the
  * intrinsic size, so a `loading="lazy"` cover must occupy its final
  * box from the first paint. The assertions here are the DOM half of
- * the contract; `browser/image-cls.spec.ts` measures the layout half in
+ * the contract; `tests/browser/image-cls.spec.ts` measures the layout half in
  * a real browser, and `scripts/reports/audit/image-cls.mjs` renders the
  * evidence PNG.
  */

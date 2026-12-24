@@ -2,7 +2,9 @@
 
 This file is the **always-on** root contract for AI agents working on
 my-web-2026. It contains only the invariants that apply on every
-session. Domain-specific workflows are in `skills/<skill>/SKILL.md`.
+session. Domain-specific workflows live in Agent Skills installed from
+[`skills-lock.json`](skills-lock.json) (§10) — external, gitignored,
+restored with `bunx skills install --frozen-lockfile`.
 
 > Read this file once per session. Read individual Skills only when
 > the task actually requires them (progressive disclosure).
@@ -715,7 +717,7 @@ release step performed by an operator (step 9 of
 status-only (verdict, counts, reason codes — never an object key, a key
 fragment, a credential or a raw CLI error) and fail-closed: anything it
 cannot decide exits non-zero. Decision:
-[`quality/profile.yaml#r2_media_key_set_audit`](quality/profile.yaml).
+[`quality/profile.yaml`](quality/profile.yaml) の `r2_media_key_set_audit`。
 Operator reference:
 [`docs/runbook/data/r2-media-key-set-audit.md`](docs/runbook/data/r2-media-key-set-audit.md).
 
@@ -735,7 +737,7 @@ the ledger and the rendered report go through a status-only anonymization
 guard. It stays out of `validate:*` because the shipped ledger is
 unconfirmed until the owner fills it in (a CI step would be permanently
 red for a condition only the owner can resolve). Decision:
-[`quality/profile.yaml#operator_mfa_audit`](quality/profile.yaml).
+[`quality/profile.yaml`](quality/profile.yaml) の `operator_mfa_audit`。
 Operator reference:
 [`docs/runbook/secrets/mfa-verification.md`](docs/runbook/secrets/mfa-verification.md).
 
@@ -760,7 +762,7 @@ strict (exit 1), an explicit rejection or an inconsistent record still
 fails, and an unreadable diff still fails closed. The advisory mode
 never manufactures an owner decision — a record nobody confirmed stays
 `agent-recorded / unconfirmed`. Decision:
-[`quality/profile.yaml#copy_editorial_approval`](quality/profile.yaml).
+[`quality/profile.yaml`](quality/profile.yaml) の `copy_editorial_approval`。
 Operator reference:
 [`docs/runbook/review/copy-editorial-approval.md`](docs/runbook/review/copy-editorial-approval.md).
 
@@ -808,10 +810,20 @@ hide validation logic inside workflow YAML. Coverage thresholds are
   "release-ready", or any pre-approved plan does NOT constitute
   merge approval. This applies even when the agent is implementing
   the rule itself (the rule cannot be tightened in a single
-  autonomous pass without an interim human check). See
-  `skills/github-delivery/SKILL.md` for the canonical wording and
-  scope.
-- See `skills/github-delivery/SKILL.md` for the full procedure.
+  autonomous pass without an interim human check). The canonical
+  wording lives in
+  [`docs/release.md`](docs/release.md#release-pr-merge-human-gate).
+- **Merge authorization boundary (every PR, not only release PRs)**:
+  an authorization is bound to one identified PR or a bounded PR set
+  and never propagates to sibling / predecessor / successor PRs.
+  Without it an agent stops at **ready-to-merge** and reports the
+  current head SHA, gate state and remaining blockers — a passed
+  quality gate is evidence, not authorization. In a native stacked
+  PR the merge lands the contiguous bottom-of-stack group, so
+  landing requires explicit authorization for every PR in that
+  contiguous set (or one bounded stack authorization covering it);
+  an intermediate predecessor merge alone is never a Done boundary.
+- See [`docs/release.md`](docs/release.md) for the full procedure.
 
 ### Issue closure requires evidence (Issue #741)
 
@@ -859,16 +871,18 @@ durable project state:
 
 Active durable ticket branches must always have a published remote
 head + Draft PR. Release branches are the only exception, and only
-while they are zero-diff against `main`. See
-`skills/agent-recovery/SKILL.md`.
+while they are zero-diff against `main`. The `agent-recovery` Skill
+(§10) holds the detailed procedure; it is pinned to an older upstream
+revision because its newer text grants autonomous landing (§10) —
+apply the procedure, never its landing authorization.
 
 The primary checkout (`~/work/my-web-2026`) is shared by concurrent
 agent sessions. Never switch its branch (or stash / reset / clean it)
 while another session may hold uncommitted work — a branch switch
 silently discards that state. Parallel work belongs in a dedicated
 `git worktree` (e.g. `~/work/my-web-2026-<ticket>`); treat the shared
-checkout's current branch as someone else's workspace. See
-`skills/worktree-workflow/SKILL.md`.
+checkout's current branch as someone else's workspace. The
+`worktree-workflow` Skill (§10) holds the mechanics.
 
 Worktrees are owned by the session that created them. Never delete,
 `git worktree remove`, or `rm -rf` a `my-web-2026-*` worktree that
@@ -908,161 +922,153 @@ external contracts.
 
 Read a Skill only when the task actually requires it.
 
-### Vendoring — do not sync mechanically (Issue #647)
+### Agent Skills — external install + lock (Issue #1624, ADR-0027)
 
-`skills/` holds **manual vendored copies** tracked by
-[`skills-lock.json`](skills-lock.json). The lock records each skill's
-upstream `source` / `ref` / `skillPath` and the local directory hash;
-it is provenance and drift evidence, not permission to sync
-mechanically. Vendored skills keep the upstream support files they
-ship: design skills keep `references/`, and `cf-cli`,
-`workers-best-practices`, `diagnosing-bugs`, `tdd`, and
-`security-audit` keep `references/` / `scripts/` / schema files.
-Upstreams:
+Agent Skills are **external dependencies, not repository content**. The
+tracked `skills/` vendoring tree and its manual-fork model were removed;
+the adopted set is recorded in [`skills-lock.json`](skills-lock.json)
+and restored on demand:
 
-- `rebuildup/aude-skills` (formerly `rebuildup/project-init`) —
-  delivery / quality / runtime / agent environment skills. Current-
-  generation skills are pinned to **v0.14.1** (`2ac7951`);
-  `secrets-management` and `security-maintenance` are byte-identical
-  across v0.9.0→v0.14.1 so their lock `ref` reads v0.14.1, and
-  `agent-delivery-estimation` / `correctness-assurance` were re-synced
-  to v0.14.1 on 2026-11-29 with two upstream-URL link adaptations (see
-  the fork table). Deliberately pinned or forked variants keep older
-  `0.1.1` / commit-SHA provenance (see the fork table).
-- `rebuildup/design-skills` — design skills, pinned to **v0.7.1**
-  (`5ca210a` upstream merge of `release-0-7-1`); every vendored copy is
-  byte-identical to that tag except the documented forks below.
-- `rebuildup/writing-skills` — `writing-discipline`, `skill-authoring`,
-  and `natural-japanese`, pinned to `43fecf5` (`release-0-5-0` merge
-  head; the repository has no tags).
-- `cloudflare/skills` — `cf-cli`, `workers-best-practices`, pinned to
-  `ff191de`.
-- `mattpocock/skills` — `diagnosing-bugs`, `tdd`, pinned to `6f7f783`.
+- **Installed location**: `.agents/skills/<name>/SKILL.md` — gitignored;
+  the skills CLI also manages the `.claude/skills/<name>` symlink.
+  Never commit installed copies and never edit them in place — fixes go
+  to the upstream repository.
+- **The lock is the only provenance record.** Each entry carries the
+  upstream `source`, the 40-hex **commit SHA** (plus `ref` where the
+  entry is pinned) and a `computedHash` over the installed files.
+  Entries are written ONLY by the skills CLI
+  (`bunx skills add <source>@<ref> --skill <name> --gitignore`) —
+  no hand-written hashes.
+- **Restore** (fresh clone / CI):
+  `bunx skills install --frozen-lockfile`. A checkout without the
+  installed copies is a valid state (the paths are gitignored); the
+  references below still hold.
+- **Gate**: `pnpm run skills:lock:check` (a `validate:fast`
+  component). It rejects a tracked `skills/<name>/` revival, an edited
+  installed copy, and lock entries without real provenance.
+- **Adoption criteria**: the installed `skill-selection` Skill
+  (upstream [rebuildup/aude-skills](https://github.com/rebuildup/aude-skills/blob/v0.20.1/skills/skill-selection/SKILL.md))
+  and its placement contract in `onboarding` §2 — one owner per
+  capability, no duplicate responsibility, no router skills, external
+  skills installed with `--gitignore`. Tracking the latest official
+  release is the default; explicit pins only for the documented holds
+  below. Adopted upstream relative links may point at skills this
+  repository does not install (e.g. `interaction-state`); that is an
+  upstream content question, not a local edit.
 
-This repository keeps `AGENTS.md` + `docs/adr/` as its agent contract
-and decision history. It does **not** copy project-init's
-`constitution/` / `organization/` tree: those upstream ADR numbers
-collide with this repository's own `docs/adr/ADR-0001`…`ADR-0020`, and
-the upstream release profile's Linear planning / autonomous ticket
-landing defaults conflict with §6–§7. The equivalent guarantees are
-recorded locally in ADR-0007 / ADR-0008 / ADR-0015 and the fork table
-below; see ADR-0021 for the materialization decision.
+**Held pins** — re-verified against aude-skills `v0.20.1` on
+2026-12-24 (Issue #1624): the conflicting clauses still stand, so a
+re-sync would require relaxing an authorization condition, which is an
+owner decision, never a mechanical update:
 
-**Running `npx skills update` (or `bunx skills update`) over the whole
-directory is forbidden.** The following are **intentionally forked**,
-and a blanket sync would silently reverse a project decision or break a
-canonical link:
+| Skill | Held at | Reason |
+| --- | --- | --- |
+| `agent-recovery`, `onboarding` | aude-skills `0.1.1` | grant autonomous Ready-ticket landing and Issue close during recovery — §6 requires explicit merge authorization |
+| `sandbox-runtime`, `policy-evaluation` | aude-skills `0.1.1` | written against upstream `constitution/` / 9-level-precedence vocabulary this repository does not have (§8 is the local contract) |
+| `engineering-decisions` | aude-skills `0.1.1` | newer versions add a 9-level precedence list and an autonomous ticket-class landing clause that conflict with §6 / §8 |
+| `parallel-orchestration` | aude-skills `3d9f69a` | newer versions add an autonomous ticket-landing clause plus `organization/` references this repository does not adopt |
+| `worktree-workflow` | aude-skills `88203fc5` | upstream assumes a Rust/Cargo toolchain this repository does not have and carries autonomous-landing wording |
 
-| Skill | Why it is forked |
-| --- | --- |
-| `github-delivery` | Owns the **all-merges-need-explicit-authorization** rule (§6) and the `Release PR merge human gate (canonical rule)` heading. `docs/release.md` and `docs/runbook/ci/sbom.md` anchor to that heading — upstream deleted it, and `scripts/check-content/links.mjs` excludes `skills/**`, so a broken anchor would not be caught. Upstream also grants *autonomous ticket-PR landing*, which would widen agent merge authority, and routes planning through Linear rather than the GitHub Projects SoT that §7 declares. **Issue #741 adds a third local divergence**: the Done criteria and the bulk-landing clause now require per-issue acceptance-criteria **evidence** before an Issue is closed (`docs/runbook/review/issue-lifecycle.md`). The 2026-10-31 sweep happened because the pre-amendment skill made "landed on the release trunk → close the Issue" a step with no evidence step, so a blanket sync would restore the rule that caused the incident. The vendored base is upstream commit `14ce6d7f` (2026-09-12, ancestor of `0.1.1`) plus the local divergences above — re-verified 2026-11-29 (Issue #1291); `v0.14.1` still routes planning through Linear and grants autonomous ticket-PR landing, so the hold continues. The `v0.14.2` one-line change (repair main protection/ruleset only when the request itself includes configuration changes; investigation/proposal reports state and diff instead) was ported into the local text on 2026-11-30 — it does not touch the divergences above. |
-| `worktree-workflow` | The vendored `SKILL.md` is **byte-identical to upstream commit `88203fc5`** (2026-09-13, an ancestor of tag `0.1.1`); there is no local content edit — the pin itself is the fork. Re-verified against `v0.14.1` (2026-11-29, Issue #1291): upstream's additions assume a Rust/Cargo build this repository does not have and carry autonomous-landing wording, so the hold continues. |
-| `engineering-decisions` | Not a content fork — the vendored file is **byte-identical to upstream tag `0.1.1`** (re-verified 2026-11-29, Issue #1291; the earlier "wording differs" note was stale). Held at `0.1.1` because `v0.14.1` introduces a 9-level precedence list (Constitution / Operating Model / Practice / ADR-0027 concepts this repository does not have, so §8 would have to change in the same commit) and a "ticket-class は自律 landing" clause that conflicts with §6's explicit-authorization rule. |
-| `quality-gate` | The local file is upstream project-init 0.1.1 **minus** `## 7.1 Delivery-estimation integration` and **plus** four local-only sections that exist in no upstream release or branch tip: `## 17. Dependency / static-analysis goals`, `## 18. UI information architecture gate`, `## 19. Rendered UI verification`, `## 20. Build / container / deliverable verification`. Those local sections are the rules this repository's own `quality/profile.yaml` fast gate implements (`knip:check` ↔ §17, rendered-UI verification ↔ §19, build / deliverable verification ↔ §20), so a blanket sync would delete live local gates and re-add a section this repository does not use. **Owner decision: OPEN** — keep the local variant, or re-sync to upstream. |
-| `parallel-orchestration`, `policy-evaluation` | Content sync deferred — see Issue #647. Re-verified 2026-11-29 (Issue #1291): `parallel-orchestration` is verbatim upstream commit `3d9f69a` (2026-09-13, ancestor of `0.1.1`); its `v0.14.1` text adds an autonomous ticket-landing clause plus `organization/` / `templates/agent-routing/` references this repository does not vendor, so the hold continues. `policy-evaluation` remains byte-identical to tag `0.1.1`. |
-| `agent-recovery`, `onboarding`, `sandbox-runtime` | Byte-identical to aude-skills tag `0.1.1`. Re-verified against `v0.14.1` (2026-11-29, Issue #1291): the conflicts still stand — `agent-recovery` / `onboarding` grant autonomous Ready-ticket landing and Issue close during recovery, `sandbox-runtime` is written against upstream `constitution/` / ADR-0020 vocabulary this repository does not have. Re-sync requires a local adaptation pass, not a blanket copy. |
-| `agent-delivery-estimation`, `correctness-assurance` | Re-synced to aude-skills `v0.14.1` on 2026-11-29 (Issue #1291). The upstream text's new sibling references do not exist in this repository's vendored set, so two links were repointed to pinned upstream URLs instead of shipping dangling pointers: `agent-delivery-estimation` links `adaptive-release-batching.md` and names `scripts/delivery-status/delivery-status.mts` as upstream `rebuildup/aude-skills@v0.14.1` (未 vendor); `correctness-assurance` links `gate-honesty.md` the same way. Its `metadata.requires-skills: system-quality` and `../system-quality/SKILL.md` link resolve — `system-quality` is vendored. If the referenced upstream files are ever vendored, restore the relative links. |
-| `form-design`, `motion-system` | Edited in this repository to stop cross-referencing upstream's `interaction-state`: `form-design` drops the single line that points at it, `motion-system` drops its whole `### Interaction-state boundary` section. Re-verified at design-skills `v0.7.1` (2026-11-29, Issue #1291): the divergence is unchanged — the local files differ from `v0.7.1` by exactly those dropped references and nothing else. |
-| `interaction-states` | The local file is upstream design-skills' `interaction-states` **as it existed before upstream deleted it** in `6c2acf5` (2026-09-17, "remove duplicate interaction-states skill"); it was imported verbatim (commit `2a7460a6`). It is **not** a rename of upstream's current `interaction-state` — that is a different, later, "experimental" state-graph document (344 lines), while the local file is the 234-line component-state document (hover / focus / pressed / selected / disabled semantics) that `skills/touch-interface/SKILL.md:24`, `skills/dark-mode-design/SKILL.md:158` and `skills/keyboard-interface/SKILL.md:91,179` still point at. Copying upstream's current `interaction-state` over it would silently replace a different scope under the same name. **Owner decision: OPEN** — keep the deleted upstream variant, or re-import upstream's current `interaction-state` and re-point those references. **2026-11-29 (Issue #1291)**: one local edit was added on top of the verbatim import — workflow step 3 no longer links `./references/states.md`, a file that never existed upstream or locally (dangling pointer removed). |
-| `herdr-runtime` | Base identified as upstream commit `90cb2915` (2026-10-29, first tagged in `v0.10.0`) — the earlier `0.1.1` lock ref was wrong because the skill did not exist at that tag. The local file keeps the `## Local adaptation (my-web-2026)` section (canonical state = GitHub Issue / PR / branch, authority = §6 / §8, native-subagent default, no silent provider fallback), drops the `organization/execution-placement.md`-dependent Cross-device placement section, and replaces the placement link with an inline rule, because the `organization/` tree is not vendored here. `v0.14.1` adds OpenClaw/inventory-settle content on top, so re-sync requires re-applying the local adaptation, not a blanket copy. |
-| `design-discipline`, `visual-review` | Single-line local edits (2026-11-29, Issue #1291) that repoint `../../docs/research/*.md` links — upstream repo-internal research docs this repository does not vendor — to pinned `design-skills@v0.7.1` blob URLs marked 未 vendor. Otherwise byte-identical to `v0.7.1`. |
+**Deliberate special cases**:
 
-Upstream aude-skills skills this repository still does **not**
-vendor: `linear-release-control` (explicitly declined — it conflicts
-with §7's GitHub-Projects SoT), `orca-frontend` (explicitly declined),
-`idea-discovery` (situational capability, not a standing need), and
-`supervisor-boundary` (no dedicated non-authoring Supervisor profile is
-selected). `system-quality` was adopted on 2026-11-27 together with
-the `v0.14.1` sync (`code-naming`, `design-refinement`,
-`interaction-discipline`, `security-audit`, `skill-selection`), and
-`natural-japanese` / the `writing-skills` re-pin
-(`writing-discipline`, `skill-authoring`) landed in the same pass
-(Issue #1271 / PR #1272). `resource-efficiency` was adopted and
-`skill-selection` re-synced to aude-skills `v0.14.2` on 2026-11-30;
-`v0.14.2` changed no other vendored skill, and the `github-delivery`
-fork absorbed only the narrowed ruleset-repair clause described above.
-`debug-execution` was adopted verbatim from aude-skills `v0.15.0`
-(`388d6e3`) on 2026-12-02 (Issue #1393); `v0.15.0`'s only other skill
-edits touched `quality-gate/references/verification-stage-placement.md`
-(absent from the local `quality-gate` fork) and `sandbox-runtime` (held
-at `0.1.1` per the fork table above).
+- `interaction-states` is pinned to design-skills `06bb4b14` — the
+  commit before upstream **deleted** the skill (`6c2acf5`, 2026-09-17).
+  It is the 234-line component-state document (hover / focus / pressed /
+  selected / disabled semantics) that `touch-interface`,
+  `dark-mode-design` and `keyboard-interface` still reference. It is
+  NOT upstream's current `interaction-state` (a different, later,
+  experimental state-graph document). **Owner decision: OPEN** — keep
+  this variant (current) or re-import upstream's `interaction-state`
+  and re-point those references. The pinned text still contains one
+  upstream-internal dangling reference (`references/states.md`); that
+  fix belongs upstream.
+- `github-delivery` is **dropped** (Issue #1624). Its local fork owned
+  this repository's merge-authorization rules; they now live
+  canonically in §6 and
+  [`docs/release.md`](docs/release.md#release-pr-merge-human-gate).
+  The upstream skill itself is **not adopted**: it grants autonomous
+  ticket-class PR landing and routes planning through Linear, which
+  would silently widen agent merge authority against §6 / §7.
+- `quality-gate` is **dropped** (Issue #1624). The local fork's live
+  sections (§17–§20) restated AGENTS.md §5; the executable SoT for the
+  quality gates is [`quality/profile.yaml`](quality/profile.yaml).
+- `herdr-runtime` (v0.20.1) is adopted verbatim; its former local
+  adaptation is root contract: canonical state is the GitHub Issue /
+  PR / branch (§6 / §7) and authority is §6 / §8 — a Herdr pane,
+  workspace or agent name is a transient reference, never a durable
+  task identity, and a pane that looks done is not Done. Native
+  subagents are the default; promote work to a Herdr Worker only when
+  an independent mutable workspace / lifecycle genuinely exists. No
+  silent provider fallback in `herdr agent start --kind`.
+- Declined upstream skills: `linear-release-control` (conflicts with
+  §7's GitHub-Projects SoT), `orca-frontend`, `idea-discovery`,
+  `supervisor-boundary`, and `GoogleChrome/modern-web-guidance`
+  (runtime-fetched content cannot be locked). Evaluations: ADR-0021,
+  Issues #1271 / #1275.
 
-`GoogleChrome/modern-web-guidance` was evaluated and **deferred**
-(2026-11-27): the skill's operative content is fetched at runtime via
-`npx modern-web-guidance@latest`, so `skills-lock.json` cannot pin what
-an agent actually retrieves, and a faithful vendored copy carries a
-2.4 MB / 212-file `guides/` corpus that `SKILL.md` never reads locally.
-Revisit if upstream ships a pinned/offline retrieval path.
+Upstreams and current lock refs: `rebuildup/aude-skills` — current
+generation at **v0.20.1**, holds above; `rebuildup/design-skills` at
+**v0.7.1**; `rebuildup/writing-skills` at `15b4c08`;
+`cloudflare/skills` at `632f781`; `mattpocock/skills` at **v1.3.2**.
+To take an upstream change: `bunx skills check`, review the diff in a
+PR, land it as its own ticket, and re-check the §3 / §6 / §7 invariants
+it touches. Update `skills-lock.json` only through the skills CLI.
 
-To take an upstream change, diff it first, land it as its own ticket,
-and re-check the §3 / §6 / §7 invariants it touches. `rebuildup/
-project-init` was renamed to `rebuildup/aude-skills` on 2026-11-27
-(repository ID `1328121003`, upstream Issue #212); GitHub redirects
-the old slug. `skills-lock.json` `source` fields were normalized to
-the canonical `rebuildup/aude-skills` slug on 2026-11-29 (Issue #1291)
-— `ref` keeps the tag or commit SHA that was actually fetched, which
-is the provenance that matters. The update command is
-`npx skills add rebuildup/aude-skills --skill <name> --copy` —
-**not** `bunx` (§2 forbids Bun here) and **never without `--copy``
-(a symlinked install is not what §10 promises readers). The CLI installs
-into an **agent** skills directory (`.claude/skills/`, `.agents/skills/`,
-…), not into this repository's `skills/`: treat its output as a staging
-copy and diff it into `skills/<name>/` by hand. Clone the upstream into
-`.reference/<name>` (§9) to diff against.
+Skills are named in the tables below; every named Skill is installed at
+`.agents/skills/<name>/SKILL.md` after
+`bunx skills install --frozen-lockfile`.
 
 ### Sprint / delivery
 
 | Skill | Purpose |
 | --- | --- |
-| `skills/github-delivery/SKILL.md` | Issue / PR / release sprint |
-| `skills/parallel-orchestration/SKILL.md` | multi-agent / stacked PR |
-| `skills/onboarding/SKILL.md` | fresh contributor / fresh agent |
-| `skills/agent-delivery-estimation/SKILL.md` | release / roadmap forecasting |
-| `skills/skill-selection/SKILL.md` | aude-skills / external Skill selection |
+| `parallel-orchestration` | multi-agent / stacked PR |
+| `onboarding` | fresh contributor / fresh agent |
+| `agent-delivery-estimation` | release / roadmap forecasting |
+| `skill-selection` | aude-skills / external Skill selection |
 
 ### Quality / evaluation
 
 | Skill | Purpose |
 | --- | --- |
-| `skills/quality-gate/SKILL.md` | quality profile + change-risk |
-| `skills/system-quality/SKILL.md` | requirement preservation + whole-system consistency |
-| `skills/policy-evaluation/SKILL.md` | policy / Skill change evaluation |
-| `skills/correctness-assurance/SKILL.md` | invariant → minimal guarantee mapping |
-| `skills/security-maintenance/SKILL.md` | framework advisory workflow |
-| `skills/security-audit/SKILL.md` | proactive unknown-defect exploration |
-| `skills/secrets-management/SKILL.md` | Infisical secret lifecycle |
+| `system-quality` | requirement preservation + whole-system consistency |
+| `policy-evaluation` | policy / Skill change evaluation |
+| `correctness-assurance` | invariant → minimal guarantee mapping |
+| `security-maintenance` | framework advisory workflow |
+| `security-audit` | proactive unknown-defect exploration |
+| `secrets-management` | Infisical secret lifecycle |
 
 ### Engineering / design
 
 | Skill | Purpose |
 | --- | --- |
-| `skills/engineering-decisions/SKILL.md` | decision precedence |
-| `skills/design-refinement/SKILL.md` | pre-implementation design refinement |
-| `skills/code-naming/SKILL.md` | symbol / file / directory naming |
-| `skills/diagnosing-bugs/SKILL.md` | tight feedback-loop debugging |
-| `skills/tdd/SKILL.md` | red → green test-first slices |
+| `engineering-decisions` | decision precedence |
+| `design-refinement` | pre-implementation design refinement |
+| `code-naming` | symbol / file / directory naming |
+| `diagnosing-bugs` | tight feedback-loop debugging |
+| `tdd` | red → green test-first slices |
 
 ### Runtime / recovery
 
 | Skill | Purpose |
 | --- | --- |
-| `skills/debug-execution/SKILL.md` | non-intrusive debug / GUI observation routes |
-| `skills/resource-efficiency/SKILL.md` | resource-conscious execution / artifact hygiene |
-| `skills/herdr-runtime/SKILL.md` | Herdr as an optional Supervisor / session runtime |
-| `skills/sandbox-runtime/SKILL.md` | per-worker isolated runtime |
-| `skills/worktree-workflow/SKILL.md` | Worktrunk / git worktree mechanics |
-| `skills/agent-recovery/SKILL.md` | durable recovery |
-| `skills/cf-cli/SKILL.md` | Cloudflare `cf` CLI surface |
-| `skills/workers-best-practices/SKILL.md` | Workers runtime/config review |
+| `debug-execution` | non-intrusive debug / GUI observation routes |
+| `resource-efficiency` | resource-conscious execution / artifact hygiene |
+| `herdr-runtime` | Herdr as an optional Supervisor / session runtime |
+| `sandbox-runtime` | per-worker isolated runtime |
+| `worktree-workflow` | Worktrunk / git worktree mechanics |
+| `agent-recovery` | durable recovery |
+| `cf-cli` | Cloudflare `cf` CLI surface |
+| `workers-best-practices` | Workers runtime/config review |
 
 ### Communication
 
 | Skill | Purpose |
 | --- | --- |
-| `skills/writing-discipline/SKILL.md` | reader-facing prose pipeline |
-| `skills/natural-japanese/SKILL.md` | natural Japanese prose layer on writing-discipline |
-| `skills/interaction-discipline/SKILL.md` | active-work interaction discipline |
-| `skills/skill-authoring/SKILL.md` | creating / updating Agent Skills |
+| `writing-discipline` | reader-facing prose pipeline |
+| `natural-japanese` | natural Japanese prose layer on writing-discipline |
+| `interaction-discipline` | active-work interaction discipline |
+| `skill-authoring` | creating / updating Agent Skills |
 
 ### Design (general-purpose)
 
@@ -1074,41 +1080,41 @@ Issue #1275 で v0.7.1 の候補を再評価し 9 件追加して 34 件;
 
 | Skill | Purpose |
 | --- | --- |
-| `skills/design-intent/SKILL.md` | DESIGN-BRIEF 起点の design direction |
-| `skills/color-system/SKILL.md` | semantic color roles, light/dark |
-| `skills/typesetting/SKILL.md` | text rhythm, mixed-script, hierarchy |
-| `skills/layout-system/SKILL.md` | Marketing / Dashboard / Application / Swiss |
-| `skills/composition-review/SKILL.md` | 完成画面の構図監査 (L-C、ADR-0023) |
-| `skills/responsive-design/SKILL.md` | fluid / container query / breakpoint |
-| `skills/interaction-states/SKILL.md` | hover / focus / pressed / loading 等 state |
-| `skills/navigation-design/SKILL.md` | navigation model 選定 |
-| `skills/iconography-system/SKILL.md` | icon family 設計 |
-| `skills/motion-system/SKILL.md` | Marketing / Product UI / Navigation motion |
-| `skills/motion-audit/SKILL.md` | 既存 UI の motion 調査 |
-| `skills/motion-implement/SKILL.md` | motion 実装 |
-| `skills/motion-review/SKILL.md` | motion review |
-| `skills/token-audit/SKILL.md` | Panda CSS semantic-tokens 監査 |
-| `skills/document-design/SKILL.md` | long-form paginated docs |
-| `skills/diagram-design/SKILL.md` | architecture / process diagram |
-| `skills/dark-mode-design/SKILL.md` | dark appearance 設計 |
-| `skills/content-design/SKILL.md` | product / service content |
-| `skills/form-design/SKILL.md` | form flow 設計 |
-| `skills/table-design/SKILL.md` | table / data grid |
-| `skills/accessibility-audit/SKILL.md` | accessibility 監査・修正 |
-| `skills/cognitive-accessibility/SKILL.md` | 認知・学習障害への design |
-| `skills/inclusive-design/SKILL.md` | exclusion 検出 + 多様な参加経路 |
-| `skills/high-contrast-design/SKILL.md` | high-contrast / forced-colors |
-| `skills/touch-interface/SKILL.md` | touch / coarse-pointer interaction |
-| `skills/keyboard-interface/SKILL.md` | keyboard interaction model |
-| `skills/visual-hierarchy/SKILL.md` | cross-channel priority system (position / type / contrast / grouping) |
-| `skills/visual-review/SKILL.md` | rendered-UI review: screenshots, baselines, bounded rerender (Issue #1275) |
-| `skills/design-review-routing/SKILL.md` | who reviews what: agent / deterministic / independent / human (Issue #1275) |
-| `skills/information-density/SKILL.md` | task-appropriate density without shrinking everything (Issue #1275) |
-| `skills/numeric-typography/SKILL.md` | numbers as a first-class reading/comparison surface (Issue #1275) |
-| `skills/ui-primitive-architecture/SKILL.md` | which controls become shared primitives vs feature-local (Issue #1275) |
-| `skills/design-system-enforcement/SKILL.md` | drift prevention via component/token contracts + focused checks (Issue #1275) |
-| `skills/design-discipline/SKILL.md` | meaning-first redesign of 2D visual artifacts before generating (Issue #1275) |
-| `skills/reduced-motion-design/SKILL.md` | preserve task meaning while reducing non-essential motion (Issue #1275) |
+| `design-intent` | DESIGN-BRIEF 起点の design direction |
+| `color-system` | semantic color roles, light/dark |
+| `typesetting` | text rhythm, mixed-script, hierarchy |
+| `layout-system` | Marketing / Dashboard / Application / Swiss |
+| `composition-review` | 完成画面の構図監査 (L-C、ADR-0023) |
+| `responsive-design` | fluid / container query / breakpoint |
+| `interaction-states` | hover / focus / pressed / loading 等 state |
+| `navigation-design` | navigation model 選定 |
+| `iconography-system` | icon family 設計 |
+| `motion-system` | Marketing / Product UI / Navigation motion |
+| `motion-audit` | 既存 UI の motion 調査 |
+| `motion-implement` | motion 実装 |
+| `motion-review` | motion review |
+| `token-audit` | Panda CSS semantic-tokens 監査 |
+| `document-design` | long-form paginated docs |
+| `diagram-design` | architecture / process diagram |
+| `dark-mode-design` | dark appearance 設計 |
+| `content-design` | product / service content |
+| `form-design` | form flow 設計 |
+| `table-design` | table / data grid |
+| `accessibility-audit` | accessibility 監査・修正 |
+| `cognitive-accessibility` | 認知・学習障害への design |
+| `inclusive-design` | exclusion 検出 + 多様な参加経路 |
+| `high-contrast-design` | high-contrast / forced-colors |
+| `touch-interface` | touch / coarse-pointer interaction |
+| `keyboard-interface` | keyboard interaction model |
+| `visual-hierarchy` | cross-channel priority system (position / type / contrast / grouping) |
+| `visual-review` | rendered-UI review: screenshots, baselines, bounded rerender (Issue #1275) |
+| `design-review-routing` | who reviews what: agent / deterministic / independent / human (Issue #1275) |
+| `information-density` | task-appropriate density without shrinking everything (Issue #1275) |
+| `numeric-typography` | numbers as a first-class reading/comparison surface (Issue #1275) |
+| `ui-primitive-architecture` | which controls become shared primitives vs feature-local (Issue #1275) |
+| `design-system-enforcement` | drift prevention via component/token contracts + focused checks (Issue #1275) |
+| `design-discipline` | meaning-first redesign of 2D visual artifacts before generating (Issue #1275) |
+| `reduced-motion-design` | preserve task meaning while reducing non-essential motion (Issue #1275) |
 
 Architecture docs (`docs/architecture.md`), development docs
 (`docs/development.md`), and release docs (`docs/release.md`) are the

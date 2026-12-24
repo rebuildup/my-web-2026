@@ -247,6 +247,5 @@ incident described above.
 - `scripts/check-issue/closure.mjs` / `scripts/check-issue/closure-remote.mjs`
   — the two gates.
 - `quality/ledgers/closure/` — the record (`meta.json` + `entries.jsonl`).
-- AGENTS.md §6 — the project-level rule this runbook implements.
-- `skills/github-delivery/SKILL.md` — the delivery procedure this rule
-  constrains.
+- AGENTS.md §6 — the project-level rule this runbook implements, plus
+  the delivery procedure it constrains ([`docs/release.md`](../../release.md)).

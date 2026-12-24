@@ -1,9 +1,11 @@
 # ADR-0021: Agent skill materialization and operating-model boundary
 
-- Status: Accepted
+- Status: Accepted — materialization model superseded by
+  [ADR-0030](ADR-0030-agent-skill-lock-restore.md) (Issue #1624).
 - Date: 2026-11-16
 - Extends: ADR-0007, ADR-0008, ADR-0015, Issue #647
-- Superseded by: None
+- Superseded by: ADR-0030 (the tracked `skills/` vendoring model only;
+  the operating-model boundary in Decision 1 below remains in force)
 
 ## Context
 

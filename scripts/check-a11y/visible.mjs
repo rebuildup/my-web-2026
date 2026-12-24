@@ -529,18 +529,27 @@ export function parseStyleObject(text) {
 }
 
 /**
- * Every `css({…})` call in a source, with its parsed object (pure).
+ * Every style-object call in a source, with its parsed object (pure).
  *
- * `css()` is the only style entry point this repository uses, so the gate
- * reads the same objects the browser compiles.
+ * The repository has three style entry points, not one: `css({…})` for a
+ * one-off style, `css.raw({…})` for a recipe that is later spread or
+ * passed to `css()`, and `cva({…})` for a variant recipe. All three
+ * compile to the same declarations in the browser, so all three are
+ * evidence: scanning only `css(` left the variant recipes (the
+ * breadcrumb chrome, for one) outside the gate's sight, which is a hole
+ * rather than a pass. Issue #1632 closes it.
  */
+const STYLE_CALL = /\b(cva|css\.raw|css)\(/g;
+
 export function findStyleObjects(source) {
 	const objects = [];
 	let cursor = 0;
 	while (cursor < source.length) {
-		const start = source.indexOf('css(', cursor);
-		if (start === -1) break;
-		const open = start + 3;
+		STYLE_CALL.lastIndex = cursor;
+		const match = STYLE_CALL.exec(source);
+		if (match === null) break;
+		const start = match.index;
+		const open = start + match[0].length - 1;
 		const close = matchParen(source, open);
 		if (close === -1) break;
 		const argument = source.slice(open + 1, close).trim();

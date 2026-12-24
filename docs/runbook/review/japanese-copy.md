@@ -7,8 +7,8 @@
 > [`scripts/collect-japanese/text-review.mjs`](../../../scripts/collect-japanese/text-review.mjs)、
 > [`scripts/lib/files/diff.mjs`](../../../scripts/lib/files/diff.mjs)。
 > Cross-linked from
-> [`quality/profile.yaml#japanese_copy_review`](../../../quality/profile.yaml)、
-> [`copy/README.md`](../../../copy/README.md)、
+> [`quality/profile.yaml`](../../../quality/profile.yaml)（`japanese_copy_review`）、
+> [`src/i18n/publication/README.md`](../../../src/i18n/publication/README.md)、
 > [`docs/development.md`](../../development.md)。
 
 ## 1. このレポートは gate ではない
@@ -156,7 +156,7 @@ diff base は #506 と同じ規則で決める。
   CLI は `<diff base>..HEAD` を読む。ローカルで未コミットの文章を見たい場合は
   commit してから実行する（CI は常に commit 済みの head を読む）。
 - **locale opt-in には触れない。** どの capability がどの言語を公開するかは
-  `copy/resources.json` の決定であり、本レポートは日本語テキストだけを扱う。
+  `src/i18n/publication/resources.json` の決定であり、本レポートは日本語テキストだけを扱う。
 
 ## 9. 検証と再現
 

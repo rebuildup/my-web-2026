@@ -321,7 +321,7 @@ describe('check-copy-editorial-approval — the extraction rules', () => {
 describe('check-copy-editorial-approval — the public copy surfaces', () => {
 	it('gates a visitor-facing file', () => {
 		assert.equal(classifyFile('src/home/hero.tsx', surfaces).public, true);
-		assert.equal(classifyFile('copy/resources.json', surfaces).public, true);
+		assert.equal(classifyFile('src/i18n/publication/resources.json', surfaces).public, true);
 	});
 
 	it('does not gate an internal, admin, sample or fixture file', () => {

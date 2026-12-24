@@ -1,8 +1,8 @@
 # Release
 
-> my-web-2026 release workflow. Built on the project-init GitHub
-> delivery policy. See [`skills/github-delivery/SKILL.md`](../skills/github-delivery/SKILL.md)
-> for the operational details.
+> my-web-2026 release workflow. The authorization boundaries (release
+> PR merge human gate, merge authorization boundary) are codified in
+> [`AGENTS.md` §6](../AGENTS.md#6-sprint-workflow).
 
 ## Cadence
 
@@ -25,7 +25,7 @@ below remain literal records.
 1. Decide target version, sprint window, release date.
 2. Branch `release-x-y-z` from `main`. In the cut commit, set
    `package.json#version` to `<version>` AND stage
-   `release-assets/portfolio/<version>/` in the same step: when the
+   `src/portfolio/publication/<version>/` in the same step: when the
    portfolio publication inputs changed, author the new directory; when
    unchanged, copy the previous version directory and swap the version
    references (e.g. `manifest.release`). A version-only cut is born red —
@@ -169,12 +169,39 @@ below are in place; ruleset id `#22942689` (`main-protection`).
 
 The repository owner is the sole authority that can approve a
 release PR merge, the release tag push, and the GitHub Release
-publication. See
-[`skills/github-delivery/SKILL.md#release-pr-merge-human-gate-canonical-rule`](../skills/github-delivery/SKILL.md)
-for the canonical wording. Agents MUST stop before any of those
-three operations and surface the readiness status for explicit
-human approval. This rule is codified in AGENTS.md §6 and was
-introduced after the v0.1.0 retrospective.
+publication. This rule exists because an autonomous agent must not
+have unilateral control over the moment a release becomes canonical.
+This section is the canonical wording (Issue #1624 moved it here from
+the former vendored `github-delivery` Skill; the rule is codified in
+AGENTS.md §6 and was introduced after the v0.1.0 retrospective).
+
+**Agents MAY:**
+
+- Create and update the release PR.
+- Run `pnpm run validate:release` and any other local / CI
+  validation gate.
+- Surface "CI green, release-ready" status to the repository owner
+  and request explicit approval to proceed.
+
+**Agents MUST NOT, without explicit human approval in the current
+interaction:**
+
+- Merge the release PR (`release-x-y-z -> main`).
+- Push the release tag (`git push origin v<version>`).
+- Create the GitHub Release (`gh release create v<version>`).
+
+"CI is green", "release-ready", an existing release plan, or any
+prior approval in an earlier interaction does NOT constitute merge
+approval. The approval must be given in the same interaction in
+which the merge / tag / Release would otherwise happen. The agent
+MUST stop before each of those three operations and wait for the
+repository owner's explicit go-ahead.
+
+**Self-application:** This rule applies even to autonomous edits
+that tighten the rule itself (for example, the `Release workflow
+hardening after 0.1.0` governance ticket). The rule cannot be
+strengthened in a single autonomous pass without an interim human
+check.
 
 ### Bootstrap exception (0.1.0 RC only, historical)
 
@@ -494,7 +521,7 @@ A release that changes the GitHub profile surfaces or the stats /
 activity sync pipeline is not accepted on HTTP 200 alone. After the
 production deploy, verify and record in `docs/verification/`:
 
-1. **Delivery**: `browser/prod/smoke.spec.ts` profile-surfaces block —
+1. **Delivery**: `tests/browser/prod/smoke.spec.ts` profile-surfaces block —
    every surface variant 200 with byte floor, `/snapshot-health`
    reports all sources `fresh`, and the camo end-to-end check passes
    (GitHub profile page → camo → origin render).

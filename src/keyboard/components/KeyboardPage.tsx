@@ -10,7 +10,7 @@ import { Disclosure } from '../../editorial/primitives/controls/Disclosure.tsx';
 import { Panel } from '../../editorial/primitives/feedback/Panel.tsx';
 import { StateMark } from '../../editorial/primitives/feedback/StateMark.tsx';
 import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
-import { Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
+import { Stack, listResetClassName, rowWrapGap2 } from '../../editorial/primitives/layout/Flow.tsx';
 import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
 import {
 	controlMotionClass,
@@ -71,11 +71,7 @@ const GROUP_LABEL: Readonly<Record<KeyboardLayerGroup, string>> = {
 	extra: '追加',
 };
 
-const factRowStyle = css({
-	display: 'flex',
-	flexWrap: 'wrap',
-	gap: '2',
-});
+const factRowStyle = css(rowWrapGap2);
 
 const bodyStyle = css({
 	marginBlockStart: '6',
@@ -158,11 +154,7 @@ const noteListStyle = css({
 	color: 'text.muted',
 });
 
-const tabListStyle = css({
-	display: 'flex',
-	flexWrap: 'wrap',
-	gap: '2',
-});
+const tabListStyle = css(rowWrapGap2);
 
 const platformTabStyle = css({
 	appearance: 'none',
@@ -241,7 +233,7 @@ const diagramGridStyle = css({
 	// `minmax(0, 1fr)`, not `1fr`: a bare `1fr` track is sized by its
 	// items' min-content width, so the diagram's intrinsic width would
 	// widen the DOCUMENT at phone width instead of scrolling inside the
-	// diagram's own region. `browser/pages/keyboard.spec.ts` asserts that the
+	// diagram's own region. `tests/browser/pages/keyboard.spec.ts` asserts that the
 	// document does not scroll horizontally at 390px.
 	gridTemplateColumns: { base: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) 21rem' },
 	gap: '5',

@@ -28,8 +28,8 @@
  * -----------------------------------------------------------
  * The 404 / 500 / publication assertions already existed, but they were
  * scattered across `test/contract/errors/states.test.ts`,
- * `test/contract/edge/index-boundary.test.ts`, `browser/portfolio/page.spec.ts`
- * and `browser/pages/about.spec.ts`, each restating its own expectation. That
+ * `test/contract/edge/index-boundary.test.ts`, `tests/browser/portfolio/page.spec.ts`
+ * and `tests/browser/pages/about.spec.ts`, each restating its own expectation. That
  * shape has two failure modes this contract removes:
  *
  *   1. An UNREVIEWED request class is nobody's job. A new route, a new
@@ -58,7 +58,7 @@
  *     proof: it fetches each case through the real Worker and feeds the
  *     observation back into `evaluateObservation`, so the suite cannot
  *     assert less than the contract says.
- *   - `browser/seo-status.spec.ts` — the browser proof over a real
+ *   - `tests/browser/seo-status.spec.ts` — the browser proof over a real
  *     `vite preview` origin.
  *   - `scripts/capture-seo/status-report.mjs` — the committed
  *     verification screenshot, rendered from the same table.
@@ -108,7 +108,7 @@ const WORKERD_PROOF = Object.freeze({
 	layer: 'workerd',
 	file: 'test/contract/seo/status-contract.test.ts',
 });
-const BROWSER_PROOF = Object.freeze({ layer: 'browser', file: 'browser/seo-status.spec.ts' });
+const BROWSER_PROOF = Object.freeze({ layer: 'browser', file: 'tests/browser/seo-status.spec.ts' });
 
 /**
  * The exhaustive status matrix.

@@ -7,8 +7,8 @@
 > [`quality/text/editorial-approvals.json`](../../../quality/text/editorial-approvals.json)、
 > [`scripts/check-text/editorial-approval.mjs`](../../../scripts/check-text/editorial-approval.mjs)。
 > Cross-linked from
-> [`quality/profile.yaml#copy_editorial_approval`](../../../quality/profile.yaml)、
-> [`copy/README.md`](../../../copy/README.md)、
+> [`quality/profile.yaml`](../../../quality/profile.yaml)（`copy_editorial_approval`）、
+> [`src/i18n/publication/README.md`](../../../src/i18n/publication/README.md)、
 > [`docs/architecture.md`](../../architecture.md)、
 > [`docs/development.md`](../../development.md)。
 
@@ -313,7 +313,7 @@ fingerprint は変わらない。
 
 | 対象 | 理由 |
 | --- | --- |
-| `docs/**` / `skills/**` / `AGENTS.md` / `README.md` の日本語 | contributor 向きの文書であり、visitor-facing copy ではない |
+| `docs/**` / `AGENTS.md` / `README.md` の日本語 (外部 Skill の `skills-lock.json` を含む) | contributor 向きの文書であり、visitor-facing copy ではない |
 | `scripts/**` / `test/**` の日本語 | 開発用 artefact の日本語であり、公開文面ではない |
 | `src/admin/**` / `src/routes/admin.*` | 認証の背後にある owner 専用 surface |
 | `*.stories.tsx` / `**/fixtures/**` / `**/fixtures.ts` / `src/routes/design-system/**` | サンプルとデモであり publish される copy ではない。`fixtures.ts` は `fixtures/` ディレクトリと同じくテスト用 fixture module であり、visitor が読む文面を持たない（例: `src/home/presence/fixtures.ts` は `reader.test.ts` のみが import する） |
@@ -376,6 +376,7 @@ data / schema / 純ロジックが混在するため、**ファイル 1 個ず�
 | `src/legal/inventory.ts` | 記録の **schema reader**。`J` 系の finding は **Storybook サンプルの中だけ**に描画され、公開面には出ない |
 | `src/legal/inventory-table.ts` | Storybook の roster 射影。公開面に載ることはない |
 | `src/portfolio/notion/snapshot.json` | `scripts/sync/portfolio-notion.mjs` が owner 管理の Notion データソースから書き出す生成 projection。本文はこの repository で著されたものではなく、expression 単位の owner review record は存在できない（ingest のたびに gate が再オープンするため）。copy を黙って落とすのではない — `scripts/check-stale/content-review.mjs` は同じ本文を article source `notion-import` として宣言しており、そこでは `unobserved` として report され、reviewed とは決して扱われない |
+| `src/portfolio/publication/**` | 公開済み release snapshot の記録（`manifest.json` と asset）であり、publish pipeline の入力データ。visitor が読む文字列を持たず、runtime の `src/` コードからも参照されない（consumer は `scripts/publish/` と `scripts/check/` のみ）。manifest 内の provenance 注記は公開 artifact の来歴であって editorial copy ではない（Issue #1623 / guard#179 で `release-assets/` から移設）。subtree の境界は `checkPublicationSnapshots`（`scripts/check/release/assets.mjs`）が機械的に担保する — released `<semver>/` snapshot 記録以外の entry は同 gate が fail させるため、この除外の内側に未承認の内容を隠せない |
 | `**/*.stories.tsx` / `**/fixtures/**` / `**/fixtures.ts` / `**/*.md` / `**/*.test.*` | サンプル・デモ・内部文書・テスト。publish される copy ではない。`**/fixtures.ts` は `**/fixtures/**` と同じ fixture の file 版で、テストデータ module を visitor copy として数えない |
 
 この表の除外は **宣言として残す** ガードである。上の 9 ファイルは

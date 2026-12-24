@@ -263,18 +263,32 @@ export const rawTokens = {
 	fontSizes: {
 		// 8-step scale. Major tiers jump at ≈1.618x.
 		// body (md 16) → subhead (xl 24, ×1.5) → heading (3xl 40, ×1.67) → display (4xl 64, ×1.6).
+		//
+		// Issue #1618 — the public page role→size contract rides xs–2xl
+		// only: page h1 = xl (24px), section heading = lg (18px), card /
+		// work title = md (16px) / 600, body = md, support = sm, meta =
+		// xs/sm. `3xl` / `4xl` have NO normal-public-page consumer (see
+		// each step's comment); the VALUES are untouched — the
+		// contraction happened in the shared styles, not here.
 		xs: { value: '0.75rem' }, // 12 — mono caption, label
 		sm: { value: '0.875rem' }, // 14 — body support
-		md: { value: '1rem' }, // 16 — body
-		lg: { value: '1.125rem' }, // 18 — lead body
-		xl: { value: '1.5rem' }, // 24 — subhead, card h3
-		'2xl': { value: '2rem' }, // 32 — footer identity, large subhead
-		'3xl': { value: '2.5rem' }, // 40 — section h2 (mid display)
-		// Display tier. On the home surface the consumer is the Footer `04`
-		// decoration only — the Hero h1 renders the identity mark since
+		md: { value: '1rem' }, // 16 — body, card / work title (600)
+		lg: { value: '1.125rem' }, // 18 — section heading, lead body
+		xl: { value: '1.5rem' }, // 24 — page h1 (normal pages), major subhead
+		'2xl': { value: '2rem' }, // 32 — Home hero h1 (PC), footer identity
+		// No normal-public-page consumer since Issue #1618. Remaining
+		// consumers are documentation / preview duties: the
+		// /design-system section samples and Storybook preview stories
+		// (personal/**, editorial, http api-directory). Kept for those
+		// duties only — do not reintroduce it into public page UI.
+		'3xl': { value: '2.5rem' }, // 40 — docs / preview duty only
+		// Display tier. Kept for Home's own display duties (a separate
+		// responsibility from the normal-page contract): the Footer `04`
+		// decoration and the access-counter disabled fallback in
+		// `src/home/**`. The Hero h1 renders the identity mark since
 		// Issue #287. See docs/visual/home-design-brief.md (Issue #31, historical
 		// record per Issue #843) for the rationale.
-		'4xl': { value: '4rem' }, // 64 — super display (home: Footer `04`)
+		'4xl': { value: '4rem' }, // 64 — home display duty (Footer `04`)
 	},
 	radii: {
 		sm: { value: '4px' },

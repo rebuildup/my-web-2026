@@ -168,10 +168,15 @@ export function ErrorState({
 						margin: '0',
 						marginBlockStart: '2',
 						fontFamily: 'heading',
-						fontSize: { base: '2xl', lg: '3xl' },
+						// Issue #1618 — an error page's identifying `h1`
+						// sits at the Home basis (`xl`, 24px) on every
+						// viewport, like every other normal page; the
+						// pre-#1618 `{ base: '2xl', lg: '3xl' }` face
+						// (32/40) was the display treatment this contract
+						// retired. No display tracking at this scale.
+						fontSize: 'xl',
 						fontWeight: '700',
-						lineHeight: '1.15',
-						letterSpacing: '-0.025em',
+						lineHeight: '1.3',
 						textWrap: 'balance',
 						color: 'text.default',
 					})}

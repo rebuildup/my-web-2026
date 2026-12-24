@@ -13,7 +13,7 @@
 | Publicly reachable surfaces | 18 |
 | Sitemap target URLs | 80 |
 | Publicly reachable URLs (surface + Static Assets) | 106 |
-| External hosts | 66 |
+| External hosts | 67 |
 | First-party hosts | 0 |
 | Approved transition | 2 finding(s) |
 | Verdict of the approved transition | **review** |
@@ -563,7 +563,7 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://github.com/ido-bata/ae-a8n/blob/main/docs/sessions.md` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/ido-bata/ae-a8n/blob/main/docs/verification.md` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/ido-bata/ae-a8n/blob/main/examples/render-compare.ts` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
-| `https://github.com/ido-bata/ae-devtools` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
+| `https://github.com/ido-bata/ae-devtools` | `github.com` | external | `src/home/feed/github-activity.json`, `src/portfolio/notion/snapshot.json` |
 | `https://github.com/ido-bata/ae-devtools/blob/main/README.md` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/ido-bata/ae-devtools/blob/main/docs/vision.md` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/ido-bata/ae-devtools/blob/main/packages/ae-devtools-cli/README.md` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
@@ -602,17 +602,19 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://github.com/rebuildup/FlashBeat/blob/main/docs/architecture/game-runtime.md` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/FlashBeat/blob/main/docs/operations/README.md` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/LiteGlow` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
-| `https://github.com/rebuildup/Looker` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
+| `https://github.com/rebuildup/Looker` | `github.com` | external | `src/home/feed/github-activity.json`, `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/Looker/blob/master/README.md` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/Looker/blob/master/README.md#%E3%81%A7%E3%81%8D%E3%82%8B%E3%81%93%E3%81%A8` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/Looker/blob/master/README.md#%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/M5_Clock` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/ProtoType` | `github.com` | external | `src/home/feed/github-activity.json`, `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/ProtoType.git` | `github.com` | external | `src/tools/manifest.json` |
-| `https://github.com/rebuildup/ac-test` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
+| `https://github.com/rebuildup/ac` | `github.com` | external | `src/home/feed/github-activity.json` |
+| `https://github.com/rebuildup/ac-test` | `github.com` | external | `src/home/feed/github-activity.json`, `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/ac-test/blob/master/README.md` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/ac-test/blob/master/README.md#%E9%85%8D%E7%BD%AE` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/atcoder-kit` | `github.com` | external | `src/home/feed/github-activity.json` |
+| `https://github.com/rebuildup/aude-skills` | `github.com` | external | `src/home/feed/github-activity.json` |
 | `https://github.com/rebuildup/design-skills` | `github.com` | external | `src/home/feed/github-activity.json`, `src/personal/engagement/Page.preview.ts`, `src/portfolio/data/seed.ts` |
 | `https://github.com/rebuildup/dotfiles` | `github.com` | external | `src/home/feed/github-activity.json`, `src/projects/DotfilesIntroductionPage.tsx`, `src/projects/dotfiles.json` |
 | `https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md` | `github.com` | external | `src/projects/dotfiles.json` |
@@ -630,15 +632,23 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0007.md` | `github.com` | external | `src/projects/dotfiles.json` |
 | `https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0008.md` | `github.com` | external | `src/projects/dotfiles.json` |
 | `https://github.com/rebuildup/example-repo` | `github.com` | external | `src/home/chrome/composer.stories.tsx` |
+| `https://github.com/rebuildup/github-delivery-work` | `github.com` | external | `src/home/feed/github-activity.json` |
+| `https://github.com/rebuildup/guard` | `github.com` | external | `src/home/feed/github-activity.json` |
+| `https://github.com/rebuildup/hand-rs` | `github.com` | external | `src/home/feed/github-activity.json` |
 | `https://github.com/rebuildup/herdr-plugins` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/herdr-plugins/blob/main/README.md` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/herdr-plugins/tree/main/plugins/inbox` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/herdr-t3` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/herdr-t3/blob/main/README.md` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
+| `https://github.com/rebuildup/homebrew-tap` | `github.com` | external | `src/home/feed/github-activity.json` |
+| `https://github.com/rebuildup/hoxay` | `github.com` | external | `src/home/feed/github-activity.json` |
+| `https://github.com/rebuildup/hoxay-plugins` | `github.com` | external | `src/home/feed/github-activity.json` |
 | `https://github.com/rebuildup/key-map-kanata` | `github.com` | external | `src/home/feed/github-activity.json` |
 | `https://github.com/rebuildup/kosen-fes-2025` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/kosen-fes-2025/blob/main/README.txt` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
-| `https://github.com/rebuildup/my-web-2025` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
+| `https://github.com/rebuildup/mace` | `github.com` | external | `src/home/feed/github-activity.json` |
+| `https://github.com/rebuildup/my-blog` | `github.com` | external | `src/home/feed/github-activity.json` |
+| `https://github.com/rebuildup/my-web-2025` | `github.com` | external | `src/home/feed/github-activity.json`, `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/my-web-2026` | `github.com` | external | `src/about/profile/career.ts`, `src/about/profile/skills.ts`, `src/activity/fixtures.ts`, `src/contact/channels.json`, `src/home/chrome/composer.stories.tsx`, `src/home/chrome/footer.tsx`, `src/home/feed/github-activity.json`, `src/personal/engagement/Page.preview.ts`, `src/personal/manifesto/Page.preview.ts`, `src/portfolio/data/seed.ts`, `src/portfolio/notion/snapshot.json`, `src/routes/profiles/StackPage.tsx` |
 | `https://github.com/rebuildup/my-web-2026/blob/main` | `github.com` | external | `src/routes/profiles/stack.ts` |
 | `https://github.com/rebuildup/my-web-2026/blob/main/README.md` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
@@ -650,50 +660,45 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://github.com/rebuildup/my-web-2026/tree/main` | `github.com` | external | `src/routes/profiles/stack.ts` |
 | `https://github.com/rebuildup/my-web-2026/tree/main/docs/adr` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/pc-setup` | `github.com` | external | `src/home/feed/github-activity.json`, `src/projects/DotfilesIntroductionPage.tsx`, `src/projects/dotfiles.json` |
-| `https://github.com/rebuildup/procon-2026` | `github.com` | external | `src/home/feed/github-activity.json` |
-| `https://github.com/rebuildup/project-init` | `github.com` | external | `src/home/feed/github-activity.json`, `src/personal/engagement/Page.preview.ts`, `src/portfolio/data/seed.ts` |
-| `https://github.com/rebuildup/react-compiler-marker-cli` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
+| `https://github.com/rebuildup/project-init` | `github.com` | external | `src/personal/engagement/Page.preview.ts`, `src/portfolio/data/seed.ts` |
+| `https://github.com/rebuildup/react-compiler-marker-cli` | `github.com` | external | `src/home/feed/github-activity.json`, `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/react-compiler-marker-cli/blob/main/README.md` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/react-compiler-marker-cli/blob/main/README.md#installation` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/readmark` | `github.com` | external | `src/home/feed/github-activity.json` |
 | `https://github.com/rebuildup/readmark.git` | `github.com` | external | `src/tools/manifest.json` |
 | `https://github.com/rebuildup/rebuildup` | `github.com` | external | `src/home/feed/github-activity.json` |
-| `https://github.com/rebuildup/tool-ae-expression` | `github.com` | external | `src/home/feed/github-activity.json` |
+| `https://github.com/rebuildup/res` | `github.com` | external | `src/home/feed/github-activity.json` |
+| `https://github.com/rebuildup/restro-pv` | `github.com` | external | `src/home/feed/github-activity.json` |
+| `https://github.com/rebuildup/skill-graph` | `github.com` | external | `src/home/feed/github-activity.json` |
+| `https://github.com/rebuildup/test-otu-2026-3q` | `github.com` | external | `src/home/feed/github-activity.json` |
+| `https://github.com/rebuildup/tiny-chess-01` | `github.com` | external | `src/home/feed/github-activity.json` |
 | `https://github.com/rebuildup/tool-ae-expression.git` | `github.com` | external | `src/tools/manifest.json` |
-| `https://github.com/rebuildup/tool-business-mail-block` | `github.com` | external | `src/home/feed/github-activity.json` |
 | `https://github.com/rebuildup/tool-business-mail-block.git` | `github.com` | external | `src/tools/manifest.json` |
-| `https://github.com/rebuildup/tool-code-type-p5` | `github.com` | external | `src/home/feed/github-activity.json` |
 | `https://github.com/rebuildup/tool-code-type-p5.git` | `github.com` | external | `src/tools/manifest.json` |
-| `https://github.com/rebuildup/tool-color-palette` | `github.com` | external | `src/home/feed/github-activity.json` |
 | `https://github.com/rebuildup/tool-color-palette.git` | `github.com` | external | `src/tools/manifest.json` |
-| `https://github.com/rebuildup/tool-fillgen` | `github.com` | external | `src/home/feed/github-activity.json` |
 | `https://github.com/rebuildup/tool-fillgen.git` | `github.com` | external | `src/tools/manifest.json` |
-| `https://github.com/rebuildup/tool-history-quiz` | `github.com` | external | `src/home/feed/github-activity.json` |
 | `https://github.com/rebuildup/tool-history-quiz.git` | `github.com` | external | `src/tools/manifest.json` |
-| `https://github.com/rebuildup/tool-mic-level` | `github.com` | external | `src/home/feed/github-activity.json` |
 | `https://github.com/rebuildup/tool-mic-level.git` | `github.com` | external | `src/tools/manifest.json` |
-| `https://github.com/rebuildup/tool-pi-game` | `github.com` | external | `src/home/feed/github-activity.json` |
 | `https://github.com/rebuildup/tool-pi-game.git` | `github.com` | external | `src/tools/manifest.json` |
-| `https://github.com/rebuildup/tool-pomodoro` | `github.com` | external | `src/home/feed/github-activity.json` |
 | `https://github.com/rebuildup/tool-pomodoro.git` | `github.com` | external | `src/tools/manifest.json` |
-| `https://github.com/rebuildup/tool-qr-generator` | `github.com` | external | `src/home/feed/github-activity.json` |
 | `https://github.com/rebuildup/tool-qr-generator.git` | `github.com` | external | `src/tools/manifest.json` |
-| `https://github.com/rebuildup/tool-sequential-png-preview` | `github.com` | external | `src/home/feed/github-activity.json` |
 | `https://github.com/rebuildup/tool-sequential-png-preview.git` | `github.com` | external | `src/tools/manifest.json` |
-| `https://github.com/rebuildup/tool-svg2tsx` | `github.com` | external | `src/home/feed/github-activity.json` |
 | `https://github.com/rebuildup/tool-svg2tsx.git` | `github.com` | external | `src/tools/manifest.json` |
-| `https://github.com/rebuildup/tool-text-counter` | `github.com` | external | `src/home/feed/github-activity.json` |
 | `https://github.com/rebuildup/tool-text-counter.git` | `github.com` | external | `src/tools/manifest.json` |
+| `https://github.com/rebuildup/u-sekai` | `github.com` | external | `src/home/feed/github-activity.json` |
 | `https://github.com/rebuildup/ube-kosen-map` | `github.com` | external | `src/home/feed/github-activity.json`, `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/ube-kosen-map/blob/main/README.md` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/ube-kosen-map/blob/main/docs/data-provenance.md` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/ube-kosen-map/blob/main/docs/evidence/campus3d-demo.gif` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/ube-kosen-map/blob/main/docs/evidence/readme/readme-01-campus.png` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/ube-kosen-map/blob/main/docs/evidence/readme/readme-03-floor.png` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
+| `https://github.com/rebuildup/video-editor-concept` | `github.com` | external | `src/home/feed/github-activity.json` |
 | `https://github.com/rebuildup/writing-skills` | `github.com` | external | `src/home/feed/github-activity.json` |
 | `https://github.com/tastile/tastile-android` | `github.com` | external | `src/activity/fixtures.ts` |
 | `https://gitty-code.com/user/rebuildup` | `gitty-code.com` | external | `src/about/profile/links.ts` |
 | `https://host.invalid` | `host.invalid` | external | `src/tools/embed/policy.ts` |
+| `https://i.ytimg.com/vi/EbtybmiN5pM/maxresdefault.jpg` | `i.ytimg.com` | external | `src/portfolio/publication/0.10.0/manifest.json`, `src/portfolio/publication/0.11.0/manifest.json`, `src/portfolio/publication/0.11.1/manifest.json`, `src/portfolio/publication/0.11.2/manifest.json`, `src/portfolio/publication/0.11.3/manifest.json`, `src/portfolio/publication/0.12.0/manifest.json`, `src/portfolio/publication/0.13.0/manifest.json`, `src/portfolio/publication/0.13.1/manifest.json`, `src/portfolio/publication/0.14.0/manifest.json`, `src/portfolio/publication/0.15.0/manifest.json`, `src/portfolio/publication/0.15.1/manifest.json`, `src/portfolio/publication/0.15.2/manifest.json`, `src/portfolio/publication/0.16.0/manifest.json`, `src/portfolio/publication/0.17.0/manifest.json`, `src/portfolio/publication/0.18.0/manifest.json`, `src/portfolio/publication/0.18.1/manifest.json`, `src/portfolio/publication/0.19.0/manifest.json`, `src/portfolio/publication/0.20.0/manifest.json`, `src/portfolio/publication/0.20.1/manifest.json`, `src/portfolio/publication/0.21.0/manifest.json`, `src/portfolio/publication/0.21.1/manifest.json`, `src/portfolio/publication/0.21.2/manifest.json`, `src/portfolio/publication/0.22.0/manifest.json`, `src/portfolio/publication/0.23.0/manifest.json`, `src/portfolio/publication/0.23.1/manifest.json`, `src/portfolio/publication/0.24.0/manifest.json`, `src/portfolio/publication/0.25.0/manifest.json`, `src/portfolio/publication/0.26.0/manifest.json`, `src/portfolio/publication/0.26.1/manifest.json`, `src/portfolio/publication/0.26.2/manifest.json`, `src/portfolio/publication/0.26.3/manifest.json`, `src/portfolio/publication/0.5.0/manifest.json`, `src/portfolio/publication/0.6.0/manifest.json`, `src/portfolio/publication/0.6.1/manifest.json`, `src/portfolio/publication/0.6.2/manifest.json`, `src/portfolio/publication/0.6.3/manifest.json`, `src/portfolio/publication/0.7.0/manifest.json`, `src/portfolio/publication/0.8.0/manifest.json`, `src/portfolio/publication/0.8.1/manifest.json`, `src/portfolio/publication/0.8.2/manifest.json`, `src/portfolio/publication/0.8.3/manifest.json`, `src/portfolio/publication/0.8.4/manifest.json`, `src/portfolio/publication/0.9.0/manifest.json` |
+| `https://i.ytimg.com/vi/SewXH0Bbm-c/maxresdefault.jpg` | `i.ytimg.com` | external | `src/portfolio/publication/0.10.0/manifest.json`, `src/portfolio/publication/0.11.0/manifest.json`, `src/portfolio/publication/0.11.1/manifest.json`, `src/portfolio/publication/0.11.2/manifest.json`, `src/portfolio/publication/0.11.3/manifest.json`, `src/portfolio/publication/0.12.0/manifest.json`, `src/portfolio/publication/0.13.0/manifest.json`, `src/portfolio/publication/0.13.1/manifest.json`, `src/portfolio/publication/0.14.0/manifest.json`, `src/portfolio/publication/0.15.0/manifest.json`, `src/portfolio/publication/0.15.1/manifest.json`, `src/portfolio/publication/0.15.2/manifest.json`, `src/portfolio/publication/0.16.0/manifest.json`, `src/portfolio/publication/0.17.0/manifest.json`, `src/portfolio/publication/0.18.0/manifest.json`, `src/portfolio/publication/0.18.1/manifest.json`, `src/portfolio/publication/0.19.0/manifest.json`, `src/portfolio/publication/0.20.0/manifest.json`, `src/portfolio/publication/0.20.1/manifest.json`, `src/portfolio/publication/0.21.0/manifest.json`, `src/portfolio/publication/0.21.1/manifest.json`, `src/portfolio/publication/0.21.2/manifest.json`, `src/portfolio/publication/0.22.0/manifest.json`, `src/portfolio/publication/0.23.0/manifest.json`, `src/portfolio/publication/0.23.1/manifest.json`, `src/portfolio/publication/0.24.0/manifest.json`, `src/portfolio/publication/0.25.0/manifest.json`, `src/portfolio/publication/0.26.0/manifest.json`, `src/portfolio/publication/0.26.1/manifest.json`, `src/portfolio/publication/0.26.2/manifest.json`, `src/portfolio/publication/0.26.3/manifest.json`, `src/portfolio/publication/0.5.0/manifest.json`, `src/portfolio/publication/0.6.0/manifest.json`, `src/portfolio/publication/0.6.1/manifest.json`, `src/portfolio/publication/0.6.2/manifest.json`, `src/portfolio/publication/0.6.3/manifest.json`, `src/portfolio/publication/0.7.0/manifest.json`, `src/portfolio/publication/0.8.0/manifest.json`, `src/portfolio/publication/0.8.1/manifest.json`, `src/portfolio/publication/0.8.2/manifest.json`, `src/portfolio/publication/0.8.3/manifest.json`, `src/portfolio/publication/0.8.4/manifest.json`, `src/portfolio/publication/0.9.0/manifest.json` |
 | `https://ido-bata.github.io` | `ido-bata.github.io` | external | `src/portfolio/notion/snapshot.json` |
 | `https://note.com/alert_toad4443` | `note.com` | external | `src/about/profile/links.ts` |
 | `https://osu.ppy.sh/users/36986836` | `osu.ppy.sh` | external | `src/about/profile/links.ts` |

@@ -324,7 +324,7 @@ Actions `workflow_dispatch`). It is NOT a CI gate.
   cross-link this ADR. No code change.
 - `playwright.config.ts` — header comment updated to mention
   `https://rebuildup.dev` as the canonical production URL.
-- `browser/prod/smoke.spec.ts` (NEW) — production-only smoke against
+- `tests/browser/prod/smoke.spec.ts` (NEW) — production-only smoke against
   the canonical origin.
 - `package.json` — `e2e:prod` and `deploy:production` scripts added.
 - `.github/workflows/prod-smoke.yml` (NEW) — `workflow_dispatch`
@@ -393,4 +393,4 @@ Actions `workflow_dispatch`). It is NOT a CI gate.
 - `wrangler.jsonc` — default / local-dev config.
 - `wrangler.production.jsonc` — production-only overrides.
 - `src/cloudflare/identity/better-auth.ts` — `baseURL` + `trustedOrigins`.
-- `browser/prod/smoke.spec.ts` — production smoke.
+- `tests/browser/prod/smoke.spec.ts` — production smoke.

@@ -10,6 +10,7 @@ import {
 	buttonGhost,
 	eyebrowMonoSm,
 	listStackGap3,
+	monoSmDefault,
 	noteSansMdPlain,
 	noteSansXs,
 	rowGap3,
@@ -95,15 +96,7 @@ function CatalogRow({ entry }: { entry: AdminCatalogEntry }) {
 			>
 				{entry.codepoint}
 			</span>
-			<span
-				className={css({
-					fontFamily: 'mono',
-					fontSize: 'sm',
-					color: 'text.default',
-				})}
-			>
-				:{entry.slug}:
-			</span>
+			<span className={css(monoSmDefault)}>:{entry.slug}:</span>
 			<span className={css(noteSansXs)} title={`updated ${entry.updatedAt}`}>
 				{entry.enabled ? 'enabled' : 'disabled'} · by {entry.createdBy ?? 'system'} ·{' '}
 				{entry.codepoint.length} cp

@@ -101,10 +101,14 @@ export const REPORT_RELATIVE_PATH = 'docs/verification/privacy/publication-redac
  * migrated contact has to be caught.
  */
 export const PUBLISHED_CONTENT_ROOTS = [
-	'copy',
 	'public',
 	'src/about',
 	'src/contact',
+	// The copy resource contract: `keys[].source` is authored Japanese /
+	// English prose a visitor reads, so it is published content. Issue
+	// #1623 moved it here from the retired `copy/` root, and this list
+	// follows the real path rather than the old directory name.
+	'src/i18n/publication',
 	'src/portfolio',
 ];
 
@@ -141,6 +145,7 @@ export const PUBLISHED_CONTENT_ROOTS = [
 export const PUBLISHED_CONTENT_EXCLUDE_PREFIXES = [
 	'public/share/',
 	'src/portfolio/notion/snapshot.json',
+	'src/portfolio/publication/',
 ];
 
 /**
@@ -190,13 +195,27 @@ export const PUBLISHED_CONTENT_NOT_SCANNED = [
 			'admin code: the admin surface is not a public published-content surface, and it carries operator-side placeholders',
 	},
 	{
-		surface: 'src/i18n/',
+		surface: 'src/i18n/locale/',
 		reason: 'the Unicode / glyph policy tables are synthetic decision fixtures, not published copy',
+	},
+	{
+		surface: 'src/i18n/text/',
+		reason:
+			'display-text policy and its grammars: rules about text, carrying no visitor-facing copy',
+	},
+	{
+		surface: 'src/i18n/router/',
+		reason: 'request-path reading policy: a URL rule, carrying no visitor-facing copy',
 	},
 	{
 		surface: 'src/portfolio/notion/snapshot.json',
 		reason:
 			'the committed projection of the owner-controlled Notion data source: its publication decision is the per-record status / visibility the owner sets in that data source (and the migration publication ledger), its prose is not authored in this repository, and the corpus holds synthetic fixtures only — so no owner-approved record covering its literals can exist here. The residual personal-data-shaped candidates this surface carries are stated in docs/security/data/privacy.md, not hidden',
+	},
+	{
+		surface: 'src/portfolio/publication/',
+		reason:
+			'the versioned publication snapshots moved here from release-assets/ (Issue #1623 / guard#179): each manifest records an already-shipped release whose publication decision was made by the release process and the owner at publish time, and no visitor reads these files — the site renders portfolio data from its own obligations, while scripts/publish and scripts/check consume the snapshots. Re-scanning them would re-open decided publications on every snapshot addition, the same failure mode the notion/snapshot.json exclusion records. The subtree boundary is mechanical: checkPublicationSnapshots (scripts/check/release/assets.mjs) fails on anything that is not a released <semver>/ snapshot record, so unapproved content cannot hide behind this exclusion',
 	},
 ];
 

@@ -225,32 +225,67 @@ export function compensationCss(rules, { enabled }) {
  * A source that stopped declaring an outline makes the capture fail
  * instead of photographing a ring the repository does not draw.
  */
-export function readShippedFocusRing(source, { focusColor }) {
+export function readShippedFocusRing(source, { focusColor, recipeSource = '' }) {
 	const resolveFocusColor = (value) =>
 		value
 			.replace(/\{[^}]*border\.focus[^}]*\}/g, focusColor)
 			.replace(/(^|[\s"'])border\.focus(?=$|[\s"'])/g, `$1${focusColor}`);
-	for (const object of findStyleObjects(source)) {
-		for (const [key, declaration] of object.declarations) {
-			if (!FOCUS_CONDITIONS.includes(key)) continue;
-			if (declaration.kind !== 'object' || !declaration.object) continue;
-			const outline = declaration.object.get('outline');
-			if (outline) {
-				return { condition: key, value: resolveFocusColor(outline.value) };
+
+	const scan = (text) => {
+		for (const object of findStyleObjects(text)) {
+			for (const [key, declaration] of object.declarations) {
+				if (!FOCUS_CONDITIONS.includes(key)) continue;
+				if (declaration.kind !== 'object' || !declaration.object) continue;
+				const outline = declaration.object.get('outline');
+				if (outline) {
+					return { condition: key, value: resolveFocusColor(outline.value) };
+				}
+				// The split form TextLink uses (DS-2 primitive).
+				const width = declaration.object.get('outlineWidth');
+				const style = declaration.object.get('outlineStyle');
+				const color = declaration.object.get('outlineColor');
+				if (width && style && color) {
+					return {
+						condition: key,
+						value: `${width.value} ${style.value} ${resolveFocusColor(color.value)}`,
+					};
+				}
 			}
-			// The split form TextLink uses (DS-2 primitive).
-			const width = declaration.object.get('outlineWidth');
-			const style = declaration.object.get('outlineStyle');
-			const color = declaration.object.get('outlineColor');
-			if (width && style && color) {
-				return {
-					condition: key,
-					value: `${width.value} ${style.value} ${resolveFocusColor(color.value)}`,
-				};
+		}
+		return null;
+	};
+
+	const direct = scan(source);
+	if (direct) return direct;
+
+	// Issue #1632: the public navigation now composes `ControlLink`, whose
+	// `_focusVisible` NAMES a shared recipe instead of restating the ring
+	// (`_focusVisible: focusRing`). The ring the nav ships is therefore the
+	// recipe's own `outline` declaration, so the identifier is resolved
+	// against the module that defines it rather than duplicating the value.
+	if (!recipeSource) return null;
+	const reference = /_focusVisible\s*:\s*(?!\{)([A-Za-z_$][\w$]*)/.exec(source);
+	if (!reference) return null;
+	const name = reference[1];
+	const declaration = new RegExp(`export const ${name} = css\\.raw\\(\\{`).exec(recipeSource);
+	if (!declaration) return null;
+	const open = declaration.index + declaration[0].length - 1;
+	let depth = 0;
+	let close = -1;
+	for (let index = open; index < recipeSource.length; index += 1) {
+		const character = recipeSource[index];
+		if (character === '{') depth += 1;
+		else if (character === '}') {
+			depth -= 1;
+			if (depth === 0) {
+				close = index;
+				break;
 			}
 		}
 	}
-	return null;
+	if (close === -1) return null;
+	const body = recipeSource.slice(open + 1, close);
+	return scan(`css({ _focusVisible: {${body}} })`);
 }
 
 /**
@@ -703,23 +738,29 @@ async function main() {
 		);
 	}
 
-	// Issue #1520 (DS-2/DS-4): the navigation composes its links from the
-	// TextLink primitive, which owns the focus ring — read the ring from
-	// the primitive the nav ships, and verify the composition itself.
+	// Issue #1520 (DS-2/DS-4), re-pointed by Issue #1632: the navigation
+	// composes its links from the `ControlLink` primitive, which owns the
+	// affordance and applies the shared `focusRing` recipe — read the ring
+	// from the primitive the nav ships plus the module that declares the
+	// recipe, and verify the composition itself.
 	const navigation = readFileSync(resolve(REPO_ROOT, 'src/editorial/menu/PublicNav.tsx'), 'utf8');
-	if (!/import\s*\{[^}]*TextLink[^}]*\}\s*from/.test(navigation)) {
+	if (!/import\s*\{[^}]*ControlLink[^}]*\}\s*from/.test(navigation)) {
 		throw new Error(
-			'src/editorial/menu/PublicNav.tsx no longer composes TextLink; the focus ring this artefact photographs must be re-pointed at the primitive that owns it',
+			'src/editorial/menu/PublicNav.tsx no longer composes ControlLink; the focus ring this artefact photographs must be re-pointed at the primitive that owns it',
 		);
 	}
-	const textLink = readFileSync(
-		resolve(REPO_ROOT, 'src/editorial/primitives/feedback/TextLink.tsx'),
+	const controlLink = readFileSync(
+		resolve(REPO_ROOT, 'src/editorial/primitives/controls/ControlLink.tsx'),
 		'utf8',
 	);
-	const focusRing = readShippedFocusRing(textLink, { focusColor });
+	const recipes = readFileSync(
+		resolve(REPO_ROOT, 'src/editorial/primitives/type/shared-styles.ts'),
+		'utf8',
+	);
+	const focusRing = readShippedFocusRing(controlLink, { focusColor, recipeSource: recipes });
 	if (!focusRing) {
 		throw new Error(
-			'src/editorial/primitives/feedback/TextLink.tsx declares no focus outline; the artefact would photograph a focus ring the repository does not draw',
+			'src/editorial/primitives/controls/ControlLink.tsx declares no focus outline; the artefact would photograph a focus ring the repository does not draw',
 		);
 	}
 

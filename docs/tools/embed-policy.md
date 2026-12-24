@@ -67,8 +67,8 @@ that PR red. So the contract is split by what each half can know:
   structural invariants (unique slugs, a non-empty `disabled_reason` on
   every waiting Tool, a non-empty Japanese description) — never on a
   frozen count or a frozen slug.
-- **E2E = the shipped manifest, derived.** `browser/nav.spec.ts` and
-  `browser/tools/index.spec.ts` read `src/tools/manifest.json` and branch
+- **E2E = the shipped manifest, derived.** `tests/browser/nav.spec.ts` and
+  `tests/browser/tools/index.spec.ts` read `src/tools/manifest.json` and branch
   on it: with a waiting Tool they assert the placeholder surface on the
   FIRST waiting slug; with none they assert that the index carries NO
   coming-soon badge and that every card links to its detail route, and

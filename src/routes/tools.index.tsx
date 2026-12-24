@@ -12,16 +12,18 @@ import { Container } from '../editorial/primitives/layout/Container.tsx';
 import { listResetClassName } from '../editorial/primitives/layout/Flow.tsx';
 import { Grid } from '../editorial/primitives/layout/Grid.tsx';
 import { MaterialSymbol } from '../editorial/primitives/media/Symbol.tsx';
+import {
+	EDIT_NOTE_PATH,
+	EXTENSION_PATH,
+	MAIL_PATH,
+} from '../editorial/primitives/media/materialSymbolNavPaths.ts';
 import { OPEN_IN_NEW_PATH } from '../editorial/primitives/media/materialSymbolPaths.ts';
 import {
 	CALCULATE_PATH,
 	CODE_PATH,
-	EDIT_NOTE_PATH,
-	EXTENSION_PATH,
 	FUNCTIONS_PATH,
 	HISTORY_EDU_PATH,
 	KEYBOARD_PATH,
-	MAIL_PATH,
 	MENU_BOOK_PATH,
 	MIC_PATH,
 	MOTION_PATH,
@@ -34,6 +36,7 @@ import {
 import {
 	gridMin,
 	linkAccent,
+	mutedGlyph,
 	noteSansMdPlain,
 } from '../editorial/primitives/type/shared-styles.ts';
 import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
@@ -576,10 +579,7 @@ const titleRow = css({
 	minWidth: '0',
 });
 
-const toolIcon = css({
-	flexShrink: '0',
-	color: 'text.muted',
-});
+const toolIcon = css(mutedGlyph);
 
 const toolTitle = css({
 	fontFamily: 'heading',
@@ -649,7 +649,7 @@ function ToolCard({ tool }: { tool: ToolIndexEntry }) {
 	const preview = TOOL_PREVIEWS[tool.slug];
 	// No `data-tool-state` on an OPEN card: the attribute is the disabled
 	// marker the prod-smoke row-classification probe reads
-	// (`browser/prod/smoke.spec.ts`), and it treats "linked kind" as "carries
+	// (`tests/browser/prod/smoke.spec.ts`), and it treats "linked kind" as "carries
 	// a /tools/<slug> anchor and NO state attribute". A state value on
 	// this row would read there as a misclassified row even though
 	// nothing is disabled.
@@ -712,7 +712,7 @@ function PlannedToolItem({ tool }: { tool: ToolIndexEntry }) {
 						{TOOL_TAGS[tool.slug]}
 					</Badge>
 				) : null}
-				{/* `data-tool-badge` is the hook browser/tools/index.spec.ts
+				{/* `data-tool-badge` is the hook tests/browser/tools/index.spec.ts
 				    asserts a host_disabled row by (Issue #195); the
 				    visible word stays Japanese. */}
 				<Badge

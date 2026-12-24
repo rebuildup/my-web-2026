@@ -11,7 +11,7 @@
 			"id": "e2e",
 			"state": "implemented",
 			"evidence_kind": "spec",
-			"contract": "A Playwright spec under browser/ opens the surface against a running Worker (local `pnpm dev`, or the deployed origin in the production smoke workflow) and asserts what it renders."
+			"contract": "A Playwright spec under tests/browser/ opens the surface against a running Worker (local `pnpm dev`, or the deployed origin in the production smoke workflow) and asserts what it renders."
 		},
 		{
 			"id": "seo",
@@ -23,7 +23,7 @@
 			"id": "a11y",
 			"state": "implemented",
 			"evidence_kind": "spec",
-			"contract": "An automated axe-core scan runs over the rendered surface (the DOM a visitor receives, not the source) and its violations are gated: a violation that is not recorded in browser/a11y/axe-baseline.json fails the release candidate, and a baseline record that no longer matches an observed violation fails too. Hand-written landmark / heading assertions in the e2e specs do not satisfy this family — they are a weaker, different check."
+			"contract": "An automated axe-core scan runs over the rendered surface (the DOM a visitor receives, not the source) and its violations are gated: a violation that is not recorded in tests/browser/a11y/axe-baseline.json fails the release candidate, and a baseline record that no longer matches an observed violation fails too. Hand-written landmark / heading assertions in the e2e specs do not satisfy this family — they are a weaker, different check."
 		},
 		{
 			"id": "performance",
@@ -53,7 +53,7 @@
 			"gates": {
 				"e2e": {
 					"status": "covered",
-					"evidence": ["browser/smoke.spec.ts", "browser/nav.spec.ts"]
+					"evidence": ["tests/browser/smoke.spec.ts", "tests/browser/nav.spec.ts"]
 				},
 				"seo": {
 					"status": "excluded",
@@ -61,7 +61,7 @@
 				},
 				"a11y": {
 					"status": "covered",
-					"evidence": ["browser/a11y/public-routes.spec.ts"]
+					"evidence": ["tests/browser/a11y/public-routes.spec.ts"]
 				},
 				"performance": {
 					"status": "excluded",
@@ -73,7 +73,7 @@
 				},
 				"security_headers": {
 					"status": "excluded",
-					"reason": "No response-security-header assertion exists. browser/prod/smoke.spec.ts checks the Secure cookie flag, which is a different check."
+					"reason": "No response-security-header assertion exists. tests/browser/prod/smoke.spec.ts checks the Secure cookie flag, which is a different check."
 				}
 			}
 		},
@@ -85,15 +85,15 @@
 			"gates": {
 				"e2e": {
 					"status": "covered",
-					"evidence": ["browser/pages/about.spec.ts", "browser/nav.spec.ts"]
+					"evidence": ["tests/browser/pages/about.spec.ts", "tests/browser/nav.spec.ts"]
 				},
 				"seo": {
 					"status": "covered",
-					"evidence": ["browser/pages/about.spec.ts"]
+					"evidence": ["tests/browser/pages/about.spec.ts"]
 				},
 				"a11y": {
 					"status": "covered",
-					"evidence": ["browser/a11y/public-routes.spec.ts"]
+					"evidence": ["tests/browser/a11y/public-routes.spec.ts"]
 				},
 				"performance": {
 					"status": "excluded",
@@ -105,7 +105,7 @@
 				},
 				"security_headers": {
 					"status": "excluded",
-					"reason": "No response-security-header assertion exists. browser/prod/smoke.spec.ts checks the Secure cookie flag, which is a different check."
+					"reason": "No response-security-header assertion exists. tests/browser/prod/smoke.spec.ts checks the Secure cookie flag, which is a different check."
 				}
 			}
 		},
@@ -117,15 +117,15 @@
 			"gates": {
 				"e2e": {
 					"status": "covered",
-					"evidence": ["browser/pages/keyboard.spec.ts"]
+					"evidence": ["tests/browser/pages/keyboard.spec.ts"]
 				},
 				"seo": {
 					"status": "covered",
-					"evidence": ["browser/pages/keyboard.spec.ts"]
+					"evidence": ["tests/browser/pages/keyboard.spec.ts"]
 				},
 				"a11y": {
 					"status": "covered",
-					"evidence": ["browser/a11y/public-routes.spec.ts"]
+					"evidence": ["tests/browser/a11y/public-routes.spec.ts"]
 				},
 				"performance": {
 					"status": "excluded",
@@ -137,7 +137,7 @@
 				},
 				"security_headers": {
 					"status": "excluded",
-					"reason": "No response-security-header assertion exists. browser/prod/smoke.spec.ts checks the Secure cookie flag, which is a different check."
+					"reason": "No response-security-header assertion exists. tests/browser/prod/smoke.spec.ts checks the Secure cookie flag, which is a different check."
 				}
 			}
 		},
@@ -149,7 +149,7 @@
 			"gates": {
 				"e2e": {
 					"status": "covered",
-					"evidence": ["browser/pages/contact.spec.ts", "browser/nav.spec.ts"]
+					"evidence": ["tests/browser/pages/contact.spec.ts", "tests/browser/nav.spec.ts"]
 				},
 				"seo": {
 					"status": "excluded",
@@ -157,7 +157,7 @@
 				},
 				"a11y": {
 					"status": "covered",
-					"evidence": ["browser/a11y/public-routes.spec.ts"]
+					"evidence": ["tests/browser/a11y/public-routes.spec.ts"]
 				},
 				"performance": {
 					"status": "excluded",
@@ -169,7 +169,7 @@
 				},
 				"security_headers": {
 					"status": "excluded",
-					"reason": "No response-security-header assertion exists. browser/prod/smoke.spec.ts checks the Secure cookie flag, which is a different check."
+					"reason": "No response-security-header assertion exists. tests/browser/prod/smoke.spec.ts checks the Secure cookie flag, which is a different check."
 				}
 			}
 		},
@@ -181,15 +181,15 @@
 			"gates": {
 				"e2e": {
 					"status": "covered",
-					"evidence": ["browser/links.spec.ts"]
+					"evidence": ["tests/browser/links.spec.ts"]
 				},
 				"seo": {
 					"status": "covered",
-					"evidence": ["browser/links.spec.ts"]
+					"evidence": ["tests/browser/links.spec.ts"]
 				},
 				"a11y": {
 					"status": "covered",
-					"evidence": ["browser/a11y/public-routes.spec.ts"]
+					"evidence": ["tests/browser/a11y/public-routes.spec.ts"]
 				},
 				"performance": {
 					"status": "excluded",
@@ -201,7 +201,7 @@
 				},
 				"security_headers": {
 					"status": "excluded",
-					"reason": "No response-security-header assertion exists. browser/prod/smoke.spec.ts checks the Secure cookie flag, which is a different check."
+					"reason": "No response-security-header assertion exists. tests/browser/prod/smoke.spec.ts checks the Secure cookie flag, which is a different check."
 				}
 			}
 		},
@@ -213,15 +213,15 @@
 			"gates": {
 				"e2e": {
 					"status": "covered",
-					"evidence": ["browser/pages/commission.spec.ts"]
+					"evidence": ["tests/browser/pages/commission.spec.ts"]
 				},
 				"seo": {
 					"status": "covered",
-					"evidence": ["browser/pages/commission.spec.ts"]
+					"evidence": ["tests/browser/pages/commission.spec.ts"]
 				},
 				"a11y": {
 					"status": "covered",
-					"evidence": ["browser/a11y/public-routes.spec.ts"]
+					"evidence": ["tests/browser/a11y/public-routes.spec.ts"]
 				},
 				"performance": {
 					"status": "excluded",
@@ -233,7 +233,7 @@
 				},
 				"security_headers": {
 					"status": "excluded",
-					"reason": "No response-security-header assertion exists. browser/prod/smoke.spec.ts checks the Secure cookie flag, which is a different check."
+					"reason": "No response-security-header assertion exists. tests/browser/prod/smoke.spec.ts checks the Secure cookie flag, which is a different check."
 				}
 			}
 		},
@@ -245,15 +245,15 @@
 			"gates": {
 				"e2e": {
 					"status": "covered",
-					"evidence": ["browser/pages/stack.spec.ts"]
+					"evidence": ["tests/browser/pages/stack.spec.ts"]
 				},
 				"seo": {
 					"status": "covered",
-					"evidence": ["browser/pages/stack.spec.ts"]
+					"evidence": ["tests/browser/pages/stack.spec.ts"]
 				},
 				"a11y": {
 					"status": "covered",
-					"evidence": ["browser/a11y/public-routes.spec.ts"]
+					"evidence": ["tests/browser/a11y/public-routes.spec.ts"]
 				},
 				"performance": {
 					"status": "excluded",
@@ -265,7 +265,7 @@
 				},
 				"security_headers": {
 					"status": "excluded",
-					"reason": "No response-security-header assertion exists. browser/prod/smoke.spec.ts checks the Secure cookie flag, which is a different check."
+					"reason": "No response-security-header assertion exists. tests/browser/prod/smoke.spec.ts checks the Secure cookie flag, which is a different check."
 				}
 			}
 		},
@@ -277,15 +277,15 @@
 			"gates": {
 				"e2e": {
 					"status": "covered",
-					"evidence": ["browser/pages/activity.spec.ts"]
+					"evidence": ["tests/browser/pages/activity.spec.ts"]
 				},
 				"seo": {
 					"status": "covered",
-					"evidence": ["browser/pages/activity.spec.ts"]
+					"evidence": ["tests/browser/pages/activity.spec.ts"]
 				},
 				"a11y": {
 					"status": "covered",
-					"evidence": ["browser/a11y/public-routes.spec.ts"]
+					"evidence": ["tests/browser/a11y/public-routes.spec.ts"]
 				},
 				"performance": {
 					"status": "excluded",
@@ -297,7 +297,7 @@
 				},
 				"security_headers": {
 					"status": "excluded",
-					"reason": "No response-security-header assertion exists. browser/prod/smoke.spec.ts checks the Secure cookie flag, which is a different check."
+					"reason": "No response-security-header assertion exists. tests/browser/prod/smoke.spec.ts checks the Secure cookie flag, which is a different check."
 				}
 			}
 		},
@@ -309,15 +309,15 @@
 			"gates": {
 				"e2e": {
 					"status": "covered",
-					"evidence": ["browser/pages/dotfiles.spec.ts"]
+					"evidence": ["tests/browser/pages/dotfiles.spec.ts"]
 				},
 				"seo": {
 					"status": "covered",
-					"evidence": ["browser/pages/dotfiles.spec.ts"]
+					"evidence": ["tests/browser/pages/dotfiles.spec.ts"]
 				},
 				"a11y": {
 					"status": "covered",
-					"evidence": ["browser/a11y/public-routes.spec.ts"]
+					"evidence": ["tests/browser/a11y/public-routes.spec.ts"]
 				},
 				"performance": {
 					"status": "excluded",
@@ -329,7 +329,7 @@
 				},
 				"security_headers": {
 					"status": "excluded",
-					"reason": "No response-security-header assertion exists. browser/prod/smoke.spec.ts checks the Secure cookie flag, which is a different check."
+					"reason": "No response-security-header assertion exists. tests/browser/prod/smoke.spec.ts checks the Secure cookie flag, which is a different check."
 				}
 			}
 		},
@@ -341,15 +341,15 @@
 			"gates": {
 				"e2e": {
 					"status": "covered",
-					"evidence": ["browser/pages/now.spec.ts"]
+					"evidence": ["tests/browser/pages/now.spec.ts"]
 				},
 				"seo": {
 					"status": "covered",
-					"evidence": ["browser/seo-status.spec.ts", "browser/pages/now.spec.ts"]
+					"evidence": ["tests/browser/seo-status.spec.ts", "tests/browser/pages/now.spec.ts"]
 				},
 				"a11y": {
 					"status": "covered",
-					"evidence": ["browser/a11y/public-routes.spec.ts"]
+					"evidence": ["tests/browser/a11y/public-routes.spec.ts"]
 				},
 				"performance": {
 					"status": "excluded",
@@ -361,7 +361,7 @@
 				},
 				"security_headers": {
 					"status": "excluded",
-					"reason": "No response-security-header assertion exists. browser/prod/smoke.spec.ts checks the Secure cookie flag, which is a different check."
+					"reason": "No response-security-header assertion exists. tests/browser/prod/smoke.spec.ts checks the Secure cookie flag, which is a different check."
 				}
 			}
 		},
@@ -373,15 +373,15 @@
 			"gates": {
 				"e2e": {
 					"status": "covered",
-					"evidence": ["browser/pages/privacy.spec.ts"]
+					"evidence": ["tests/browser/pages/privacy.spec.ts"]
 				},
 				"seo": {
 					"status": "covered",
-					"evidence": ["browser/seo-status.spec.ts", "browser/pages/privacy.spec.ts"]
+					"evidence": ["tests/browser/seo-status.spec.ts", "tests/browser/pages/privacy.spec.ts"]
 				},
 				"a11y": {
 					"status": "covered",
-					"evidence": ["browser/a11y/public-routes.spec.ts"]
+					"evidence": ["tests/browser/a11y/public-routes.spec.ts"]
 				},
 				"performance": {
 					"status": "excluded",
@@ -393,7 +393,7 @@
 				},
 				"security_headers": {
 					"status": "excluded",
-					"reason": "No response-security-header assertion exists. browser/prod/smoke.spec.ts checks the Secure cookie flag, which is a different check."
+					"reason": "No response-security-header assertion exists. tests/browser/prod/smoke.spec.ts checks the Secure cookie flag, which is a different check."
 				}
 			}
 		},
@@ -405,7 +405,7 @@
 			"gates": {
 				"e2e": {
 					"status": "covered",
-					"evidence": ["browser/portfolio/page.spec.ts", "browser/nav.spec.ts"]
+					"evidence": ["tests/browser/portfolio/page.spec.ts", "tests/browser/nav.spec.ts"]
 				},
 				"seo": {
 					"status": "excluded",
@@ -413,7 +413,7 @@
 				},
 				"a11y": {
 					"status": "covered",
-					"evidence": ["browser/a11y/public-routes.spec.ts"]
+					"evidence": ["tests/browser/a11y/public-routes.spec.ts"]
 				},
 				"performance": {
 					"status": "excluded",
@@ -425,7 +425,7 @@
 				},
 				"security_headers": {
 					"status": "excluded",
-					"reason": "No response-security-header assertion exists. browser/prod/smoke.spec.ts checks the Secure cookie flag, which is a different check."
+					"reason": "No response-security-header assertion exists. tests/browser/prod/smoke.spec.ts checks the Secure cookie flag, which is a different check."
 				}
 			}
 		},
@@ -438,15 +438,15 @@
 			"gates": {
 				"e2e": {
 					"status": "covered",
-					"evidence": ["browser/portfolio/page.spec.ts"]
+					"evidence": ["tests/browser/portfolio/page.spec.ts"]
 				},
 				"seo": {
 					"status": "covered",
-					"evidence": ["browser/portfolio/page.spec.ts"]
+					"evidence": ["tests/browser/portfolio/page.spec.ts"]
 				},
 				"a11y": {
 					"status": "covered",
-					"evidence": ["browser/a11y/public-routes.spec.ts"]
+					"evidence": ["tests/browser/a11y/public-routes.spec.ts"]
 				},
 				"performance": {
 					"status": "excluded",
@@ -458,7 +458,7 @@
 				},
 				"security_headers": {
 					"status": "excluded",
-					"reason": "No response-security-header assertion exists. browser/prod/smoke.spec.ts checks the Secure cookie flag, which is a different check."
+					"reason": "No response-security-header assertion exists. tests/browser/prod/smoke.spec.ts checks the Secure cookie flag, which is a different check."
 				}
 			}
 		},
@@ -470,7 +470,7 @@
 			"gates": {
 				"e2e": {
 					"status": "covered",
-					"evidence": ["browser/tools/index.spec.ts", "browser/nav.spec.ts"]
+					"evidence": ["tests/browser/tools/index.spec.ts", "tests/browser/nav.spec.ts"]
 				},
 				"seo": {
 					"status": "excluded",
@@ -478,7 +478,7 @@
 				},
 				"a11y": {
 					"status": "covered",
-					"evidence": ["browser/a11y/public-routes.spec.ts"]
+					"evidence": ["tests/browser/a11y/public-routes.spec.ts"]
 				},
 				"performance": {
 					"status": "excluded",
@@ -490,7 +490,7 @@
 				},
 				"security_headers": {
 					"status": "excluded",
-					"reason": "No response-security-header assertion exists. browser/prod/smoke.spec.ts checks the Secure cookie flag, which is a different check."
+					"reason": "No response-security-header assertion exists. tests/browser/prod/smoke.spec.ts checks the Secure cookie flag, which is a different check."
 				}
 			}
 		},
@@ -504,9 +504,9 @@
 				"e2e": {
 					"status": "covered",
 					"evidence": [
-						"browser/tools/prototype.spec.ts",
-						"browser/tools/index.spec.ts",
-						"browser/nav.spec.ts"
+						"tests/browser/tools/prototype.spec.ts",
+						"tests/browser/tools/index.spec.ts",
+						"tests/browser/nav.spec.ts"
 					]
 				},
 				"seo": {
@@ -527,7 +527,7 @@
 				},
 				"security_headers": {
 					"status": "excluded",
-					"reason": "No response-security-header assertion exists; the iframe sandbox contract is asserted inside browser/tools/prototype.spec.ts instead."
+					"reason": "No response-security-header assertion exists; the iframe sandbox contract is asserted inside tests/browser/tools/prototype.spec.ts instead."
 				}
 			}
 		},
@@ -539,7 +539,7 @@
 			"gates": {
 				"e2e": {
 					"status": "covered",
-					"evidence": ["browser/nav.spec.ts"]
+					"evidence": ["tests/browser/nav.spec.ts"]
 				},
 				"seo": {
 					"status": "excluded",
@@ -547,7 +547,7 @@
 				},
 				"a11y": {
 					"status": "covered",
-					"evidence": ["browser/a11y/public-routes.spec.ts"]
+					"evidence": ["tests/browser/a11y/public-routes.spec.ts"]
 				},
 				"performance": {
 					"status": "excluded",
@@ -559,7 +559,7 @@
 				},
 				"security_headers": {
 					"status": "excluded",
-					"reason": "No response-security-header assertion exists. browser/prod/smoke.spec.ts checks the Secure cookie flag, which is a different check."
+					"reason": "No response-security-header assertion exists. tests/browser/prod/smoke.spec.ts checks the Secure cookie flag, which is a different check."
 				}
 			}
 		},
@@ -604,7 +604,7 @@
 			"gates": {
 				"e2e": {
 					"status": "excluded",
-					"reason": "Better Auth gates the dashboard and browser/ has no fixture that signs a session in, so no spec can reach it yet."
+					"reason": "Better Auth gates the dashboard and tests/browser/ has no fixture that signs a session in, so no spec can reach it yet."
 				},
 				"seo": {
 					"status": "excluded",
@@ -616,15 +616,15 @@
 				},
 				"performance": {
 					"status": "excluded",
-					"reason": "Unreachable from an automated run: Better Auth gates the surface and browser/ has no sign-in fixture."
+					"reason": "Unreachable from an automated run: Better Auth gates the surface and tests/browser/ has no sign-in fixture."
 				},
 				"cross_browser": {
 					"status": "excluded",
-					"reason": "Unreachable from an automated run: Better Auth gates the surface and browser/ has no sign-in fixture."
+					"reason": "Unreachable from an automated run: Better Auth gates the surface and tests/browser/ has no sign-in fixture."
 				},
 				"security_headers": {
 					"status": "excluded",
-					"reason": "Unreachable from an automated run: Better Auth gates the surface and browser/ has no sign-in fixture."
+					"reason": "Unreachable from an automated run: Better Auth gates the surface and tests/browser/ has no sign-in fixture."
 				}
 			}
 		},
@@ -636,7 +636,7 @@
 			"gates": {
 				"e2e": {
 					"status": "covered",
-					"evidence": ["browser/nav.spec.ts", "browser/prod/smoke.spec.ts"]
+					"evidence": ["tests/browser/nav.spec.ts", "tests/browser/prod/smoke.spec.ts"]
 				},
 				"seo": {
 					"status": "excluded",
@@ -644,7 +644,7 @@
 				},
 				"a11y": {
 					"status": "covered",
-					"evidence": ["browser/a11y/public-routes.spec.ts"]
+					"evidence": ["tests/browser/a11y/public-routes.spec.ts"]
 				},
 				"performance": {
 					"status": "excluded",
@@ -668,7 +668,7 @@
 			"gates": {
 				"e2e": {
 					"status": "excluded",
-					"reason": "Better Auth gates the surface and browser/ has no fixture that signs a session in, so no spec can reach it yet."
+					"reason": "Better Auth gates the surface and tests/browser/ has no fixture that signs a session in, so no spec can reach it yet."
 				},
 				"seo": {
 					"status": "excluded",
@@ -676,19 +676,19 @@
 				},
 				"a11y": {
 					"status": "excluded",
-					"reason": "Unreachable from an automated run: Better Auth gates the surface and browser/ has no sign-in fixture."
+					"reason": "Unreachable from an automated run: Better Auth gates the surface and tests/browser/ has no sign-in fixture."
 				},
 				"performance": {
 					"status": "excluded",
-					"reason": "Unreachable from an automated run: Better Auth gates the surface and browser/ has no sign-in fixture."
+					"reason": "Unreachable from an automated run: Better Auth gates the surface and tests/browser/ has no sign-in fixture."
 				},
 				"cross_browser": {
 					"status": "excluded",
-					"reason": "Unreachable from an automated run: Better Auth gates the surface and browser/ has no sign-in fixture."
+					"reason": "Unreachable from an automated run: Better Auth gates the surface and tests/browser/ has no sign-in fixture."
 				},
 				"security_headers": {
 					"status": "excluded",
-					"reason": "Unreachable from an automated run: Better Auth gates the surface and browser/ has no sign-in fixture."
+					"reason": "Unreachable from an automated run: Better Auth gates the surface and tests/browser/ has no sign-in fixture."
 				}
 			}
 		},
@@ -700,7 +700,7 @@
 			"gates": {
 				"e2e": {
 					"status": "excluded",
-					"reason": "Reached through an invitation link; browser/ has no fixture that provisions an invitation and a session."
+					"reason": "Reached through an invitation link; tests/browser/ has no fixture that provisions an invitation and a session."
 				},
 				"seo": {
 					"status": "excluded",
@@ -732,7 +732,7 @@
 			"gates": {
 				"e2e": {
 					"status": "excluded",
-					"reason": "Better Auth gates the surface and browser/ has no fixture that signs a session in, so no spec can reach it yet."
+					"reason": "Better Auth gates the surface and tests/browser/ has no fixture that signs a session in, so no spec can reach it yet."
 				},
 				"seo": {
 					"status": "excluded",
@@ -740,19 +740,19 @@
 				},
 				"a11y": {
 					"status": "excluded",
-					"reason": "Unreachable from an automated run: Better Auth gates the surface and browser/ has no sign-in fixture."
+					"reason": "Unreachable from an automated run: Better Auth gates the surface and tests/browser/ has no sign-in fixture."
 				},
 				"performance": {
 					"status": "excluded",
-					"reason": "Unreachable from an automated run: Better Auth gates the surface and browser/ has no sign-in fixture."
+					"reason": "Unreachable from an automated run: Better Auth gates the surface and tests/browser/ has no sign-in fixture."
 				},
 				"cross_browser": {
 					"status": "excluded",
-					"reason": "Unreachable from an automated run: Better Auth gates the surface and browser/ has no sign-in fixture."
+					"reason": "Unreachable from an automated run: Better Auth gates the surface and tests/browser/ has no sign-in fixture."
 				},
 				"security_headers": {
 					"status": "excluded",
-					"reason": "Unreachable from an automated run: Better Auth gates the surface and browser/ has no sign-in fixture."
+					"reason": "Unreachable from an automated run: Better Auth gates the surface and tests/browser/ has no sign-in fixture."
 				}
 			}
 		},
@@ -764,7 +764,7 @@
 			"gates": {
 				"e2e": {
 					"status": "excluded",
-					"reason": "Better Auth gates the surface and browser/ has no fixture that signs a session in, so no spec can reach it yet."
+					"reason": "Better Auth gates the surface and tests/browser/ has no fixture that signs a session in, so no spec can reach it yet."
 				},
 				"seo": {
 					"status": "excluded",
@@ -772,19 +772,19 @@
 				},
 				"a11y": {
 					"status": "excluded",
-					"reason": "Unreachable from an automated run: Better Auth gates the surface and browser/ has no sign-in fixture."
+					"reason": "Unreachable from an automated run: Better Auth gates the surface and tests/browser/ has no sign-in fixture."
 				},
 				"performance": {
 					"status": "excluded",
-					"reason": "Unreachable from an automated run: Better Auth gates the surface and browser/ has no sign-in fixture."
+					"reason": "Unreachable from an automated run: Better Auth gates the surface and tests/browser/ has no sign-in fixture."
 				},
 				"cross_browser": {
 					"status": "excluded",
-					"reason": "Unreachable from an automated run: Better Auth gates the surface and browser/ has no sign-in fixture."
+					"reason": "Unreachable from an automated run: Better Auth gates the surface and tests/browser/ has no sign-in fixture."
 				},
 				"security_headers": {
 					"status": "excluded",
-					"reason": "Unreachable from an automated run: Better Auth gates the surface and browser/ has no sign-in fixture."
+					"reason": "Unreachable from an automated run: Better Auth gates the surface and tests/browser/ has no sign-in fixture."
 				}
 			}
 		},
@@ -796,7 +796,7 @@
 			"gates": {
 				"e2e": {
 					"status": "excluded",
-					"reason": "Better Auth gates the surface and browser/ has no fixture that signs a session in, so no spec can reach it yet."
+					"reason": "Better Auth gates the surface and tests/browser/ has no fixture that signs a session in, so no spec can reach it yet."
 				},
 				"seo": {
 					"status": "excluded",
@@ -804,19 +804,19 @@
 				},
 				"a11y": {
 					"status": "excluded",
-					"reason": "Unreachable from an automated run: Better Auth gates the surface and browser/ has no sign-in fixture."
+					"reason": "Unreachable from an automated run: Better Auth gates the surface and tests/browser/ has no sign-in fixture."
 				},
 				"performance": {
 					"status": "excluded",
-					"reason": "Unreachable from an automated run: Better Auth gates the surface and browser/ has no sign-in fixture."
+					"reason": "Unreachable from an automated run: Better Auth gates the surface and tests/browser/ has no sign-in fixture."
 				},
 				"cross_browser": {
 					"status": "excluded",
-					"reason": "Unreachable from an automated run: Better Auth gates the surface and browser/ has no sign-in fixture."
+					"reason": "Unreachable from an automated run: Better Auth gates the surface and tests/browser/ has no sign-in fixture."
 				},
 				"security_headers": {
 					"status": "excluded",
-					"reason": "Unreachable from an automated run: Better Auth gates the surface and browser/ has no sign-in fixture."
+					"reason": "Unreachable from an automated run: Better Auth gates the surface and tests/browser/ has no sign-in fixture."
 				}
 			}
 		}

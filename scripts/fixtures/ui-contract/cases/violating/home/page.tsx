@@ -6,6 +6,12 @@ const band = css({
 	minHeight: '20rem',
 });
 
+// C-1 positive fixture: a <section> that decides a section-level surface —
+// block rhythm, the page ground, or a separator — is still a violation.
+const sectionRhythm = css({ display: 'grid', gap: '2', paddingBlock: '10' });
+const sectionGround = css({ backgroundColor: 'bg.canvas' });
+const sectionSeparator = css({ borderTop: '1px solid {colors.border.subtle}' });
+
 const raw = css({ color: '#ff0000', backgroundColor: 'rgb(1, 2, 3)' });
 
 const grid = css({ display: 'grid', gridTemplateColumns: '1fr 1fr' });
@@ -28,6 +34,9 @@ export function ViolatingPage({ items }: { items: string[] }) {
 			</ul>
 			{/* biome-ignore lint/a11y/useValidAnchor: fixture intentionally violates the contract */}
 			<a className={control}>hand styled link</a>
+			<section className={sectionRhythm}>own block rhythm</section>
+			<section className={sectionGround}>own page ground</section>
+			<section className={sectionSeparator}>own separator</section>
 		</section>
 	);
 }

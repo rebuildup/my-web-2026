@@ -1,18 +1,23 @@
 import { css } from '../../styled-system/css';
 import { ScrollRegion } from '../editorial/blocks/table.tsx';
+import { SkipLink } from '../editorial/primitives/blocks/SkipLink.tsx';
 import { PageHero } from '../editorial/primitives/blocks/scaffold/PageHero.tsx';
 import { PageSection } from '../editorial/primitives/blocks/scaffold/PageSection.tsx';
 import { SectionHeading } from '../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
-import { SkipLink } from '../editorial/primitives/blocks/SkipLink.tsx';
 import { Badge } from '../editorial/primitives/controls/Badge.tsx';
 import { Button } from '../editorial/primitives/controls/Button.tsx';
 import { Disclosure } from '../editorial/primitives/controls/Disclosure.tsx';
 import { Panel } from '../editorial/primitives/feedback/Panel.tsx';
 import { StateMark } from '../editorial/primitives/feedback/StateMark.tsx';
 import { TextLink } from '../editorial/primitives/feedback/TextLink.tsx';
-import { Cluster, Stack, listResetClassName } from '../editorial/primitives/layout/Flow.tsx';
+import {
+	Cluster,
+	Stack,
+	listResetClassName,
+	rowBaselineGap2,
+} from '../editorial/primitives/layout/Flow.tsx';
 import { Grid } from '../editorial/primitives/layout/Grid.tsx';
-import { noteSansSm } from '../editorial/primitives/type/shared-styles.ts';
+import { flushBlockTop4, noteSansSm } from '../editorial/primitives/type/shared-styles.ts';
 import { RichText } from './RichText.tsx';
 import type {
 	FreshnessState,
@@ -523,7 +528,7 @@ function ReadmeExcerpt({
 					))}
 				</Stack>
 			) : null}
-			<p className={css({ margin: '0', marginBlockStart: '4' })}>
+			<p className={css(flushBlockTop4)}>
 				<TextLink href={section.sourceUrl} target="_blank" rel="noopener noreferrer">
 					README の「{section.heading}」を読む
 				</TextLink>
@@ -613,7 +618,7 @@ function MissingSnapshotSection() {
 				このページが参照する snapshot
 				を読み込めませんでした。再同期が完了するまで、内容は表示しません。最新の情報は上流リポジトリで確認できます。
 			</p>
-			<p className={css({ margin: '0', marginBlockStart: '4' })}>
+			<p className={css(flushBlockTop4)}>
 				<TextLink
 					href="https://github.com/rebuildup/dotfiles"
 					target="_blank"
@@ -735,10 +740,7 @@ function ImpactStats({
 			})}
 		>
 			{stats.map((stat) => (
-				<div
-					key={stat.label}
-					className={css({ display: 'flex', alignItems: 'baseline', gap: '2' })}
-				>
+				<div key={stat.label} className={css(rowBaselineGap2)}>
 					<dt
 						className={css({ order: 2, fontFamily: 'sans', fontSize: 'sm', color: 'text.muted' })}
 					>

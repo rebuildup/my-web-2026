@@ -46,7 +46,7 @@
  *     detector is a marker heuristic (it errs toward reporting); the
  *     human decides.
  *   - **locale opt-in vs this report** — which capability publishes which
- *     locale stays `copy/resources.json`'s decision (Issue #428). This
+ *     locale stays `src/i18n/publication/resources.json`'s decision (Issue #428). This
  *     script does not read or alter it, and it applies to Japanese text
  *     only.
  *
@@ -833,7 +833,7 @@ export function renderText(result) {
 	lines.push('  - Typography is mechanical and owned by `pnpm run copy:i18n:check` (Issue #428).');
 	lines.push('  - Prose quality (register, honorifics, word order) is never machine-decided.');
 	lines.push(
-		'  - Locale opt-in per capability stays in copy/resources.json; this report changes none.',
+		'  - Locale opt-in per capability stays in src/i18n/publication/resources.json; this report changes none.',
 	);
 	return `${lines.join('\n')}\n`;
 }
@@ -1087,7 +1087,7 @@ ${
 		<li><strong>Issue #506</strong> — the approval gate for public UI copy: did this change carry a recorded owner decision? It blocks a pull request. This report does not read that ledger and cannot approve on its behalf.</li>
 		<li><strong>Issue #428</strong> — typography (line-start / line-end prohibitions, full-width residue, spacing) is mechanical and checked by <code>pnpm run copy:i18n:check</code>. A typography finding is not a prose review target.</li>
 		<li><strong>Prose quality</strong> — register, honorifics, word order and cultural adaptation are never machine-decided. This report lists the text; a human decides.</li>
-		<li><strong>Locale opt-in</strong> — which capability publishes which locale stays <code>copy/resources.json</code>'s decision. This report changes none of it and applies to Japanese text only.</li>
+		<li><strong>Locale opt-in</strong> — which capability publishes which locale stays <code>src/i18n/publication/resources.json</code>'s decision. This report changes none of it and applies to Japanese text only.</li>
 		<li><strong>Not observable in a diff</strong> — article prose that lives only in D1 or a Notion import is not in the repository, so no pull request can show it. That gap is stated in the runbook rather than guessed at.</li>
 	</ul>
 </section>

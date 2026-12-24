@@ -26,8 +26,7 @@ L1 layout        PageSection / Container / Grid / Stack / Cluster / Split
                  (src/editorial/primitives/). Owns section rhythm,
                  surface tone, page grid, flow gaps.
 L2 components    Button / TextLink / Panel / Badge / StateMark /
-                 RecordList / Disclosure / MediaFrame / SectionHeading /
-                 ToggleChip.
+                 RecordList / Disclosure / MediaFrame / SectionHeading.
                  Owns the look of one interactive or display element
                  through variant × size props.
 L3 pages         obligation dirs (src/home/**, src/portfolio/**, …) and
@@ -52,6 +51,17 @@ background, section separator (`borderTop`) — belong to `PageSection`
 alone. Feature code must not set block-direction padding on a section or
 page-level container, and must not paint a section background or draw a
 section-separating rule by hand.
+
+What the gate measures is the **surface decision**, not the element. A
+raw `<section>` is a violation when its own CSS sets block rhythm
+(`paddingBlock*`, `marginBlock*`), paints a page background
+(`background`, `backgroundColor`, `backgroundImage`) or draws a section
+separator (`borderTop`, `borderBottom`). A `<section>` that carries
+layout only (`display`, `gap`, `minWidth`, tracks) is the approved page
+composition — the reference Home (`src/routes/index.tsx`) is a page
+grid whose children are plain `<section>` elements and it composes no
+`PageSection` at all, so forcing that primitive on other pages would be
+forcing an abstraction the approved design does not use (Issue #1632).
 
 Allowed exceptions, all inside L2 primitives or the primitives'
 allowlist: inline cluster padding inside a control (`Button`, `Panel`,
@@ -236,7 +246,7 @@ resolves at 4.5:1 in BOTH appearances:
   card steps. There is no token for "one step off the plate/field",
   and ADR-0022 §3.3 forbids adding one — the pairings are invalid by
   contract, not by accident.
-  `browser/a11y/system-tones.spec.ts` measures exactly this matrix.
+  `tests/browser/a11y/system-tones.spec.ts` measures exactly this matrix.
 
 ### 4.4 When to enclose — the card decision rule (DS-3, Issue #1519)
 

@@ -72,7 +72,9 @@ Wrangler configurations. `validate:release` adds Cloudflare type generation. See
 - [docs/recovery.md](docs/recovery.md) — durable agent recovery.
 - [docs/troubleshooting.md](docs/troubleshooting.md) — recurring failures.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — contribution workflow.
-- [skills/](skills/) — project-local Agent Skills.
+- [skills-lock.json](skills-lock.json) — external Agent Skill lock
+  (installed gitignored at `.agents/skills/`; restore with
+  `bunx skills install --frozen-lockfile`).
 - [docs/adr/](docs/adr/) — Architecture Decision Records.
 
 ## Recovery entry
@@ -80,8 +82,10 @@ Wrangler configurations. `validate:release` adds Cloudflare type generation. See
 A fresh agent recovering an active ticket reads:
 
 1. [AGENTS.md](AGENTS.md)
-2. [skills/agent-recovery/SKILL.md](skills/agent-recovery/SKILL.md)
-3. [skills/github-delivery/SKILL.md](skills/github-delivery/SKILL.md)
+2. the `agent-recovery` Skill installed from
+   [skills-lock.json](skills-lock.json) (§10 of AGENTS.md lists every
+   adopted Skill)
+3. [docs/release.md](docs/release.md) (the delivery procedure)
 4. The GitHub Issue + PR + branch state for the ticket.
 
 A human recovering the same ticket reads:

@@ -62,7 +62,7 @@ export interface ErrorSummaryProps {
 	/**
 	 * Test hook. A caller that adopts the summary for a screen it
 	 * already tests (e.g. `/admin/login`'s refused redirect target,
-	 * asserted by `browser/admin/login-return.spec.ts`) keeps its own
+	 * asserted by `tests/browser/admin/login-return.spec.ts`) keeps its own
 	 * selector instead of having its contract renamed by this module.
 	 */
 	testId?: string;

@@ -363,7 +363,7 @@
 			"state": "implemented",
 			"required": true,
 			"surfaces": ["ci"],
-			"documentation": "browser/README.md"
+			"documentation": "tests/browser/README.md"
 		},
 		{
 			"id": "production-smoke",

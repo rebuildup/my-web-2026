@@ -7,8 +7,9 @@
 >
 > Cross-linked from [`docs/security.md`](../../security.md),
 > [`AGENTS.md §5`](../../../AGENTS.md),
-> [`quality/profile.yaml`](../../../quality/profile.yaml),
-> [`skills/security-maintenance/SKILL.md`](../../../skills/security-maintenance/SKILL.md).
+> [`quality/profile.yaml`](../../../quality/profile.yaml)。外部 Skill
+> `security-maintenance` は `skills-lock.json` から導入
+> (`.agents/skills/security-maintenance/SKILL.md`)。
 
 **この runbook はインシデント記録ではない。** ここに現れる報告は
 `quality/fixtures/security-disclosure/` の合成 fixture であり、判定は
@@ -72,8 +73,8 @@ literal を repository に書けば `pnpm run secret:scan` が fail するのが
 
 ## 3. 優先度判定 / triage
 
-判定材料は **severity ではなく、project への到達可能性**（
-[`skills/security-maintenance/SKILL.md` §3](../../../skills/security-maintenance/SKILL.md)）。
+判定材料は **severity ではなく、project への到達可能性**（外部 Skill
+`security-maintenance` §3 — `skills-lock.json` から導入）。
 ledger の `priority_rules` は先頭一致の順序付きルールで、次の上から評価する。
 
 | # | Priority | 条件 | 意味 |
@@ -256,7 +257,7 @@ gate 側）。
 - [`docs/runbook/ci/cloudflare-workers-builds.md`](../ci/cloudflare-workers-builds.md) —
   release 順序と rollback。
 - [`docs/runbook/ci/dependency-advisories.md`](../ci/dependency-advisories.md) — 依存側の flow。
-- [`skills/security-maintenance/SKILL.md`](../../../skills/security-maintenance/SKILL.md) —
+- 外部 Skill `security-maintenance` (`skills-lock.json` から導入) —
   source priority・inventory・P0-P3。
 - [`AGENTS.md` §4 / §6](../../../AGENTS.md) — 値列挙の禁止と release merge の owner gate。
 

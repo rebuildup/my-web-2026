@@ -658,6 +658,7 @@
 			"github.com",
 			"gitty-code.com",
 			"host.invalid",
+			"i.ytimg.com",
 			"ido-bata.github.io",
 			"json-schema.org",
 			"note.com",
@@ -3398,6 +3399,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
+					"src/home/feed/github-activity.json",
 					"src/portfolio/notion/snapshot.json"
 				]
 			},
@@ -3754,6 +3756,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
+					"src/home/feed/github-activity.json",
 					"src/portfolio/notion/snapshot.json"
 				]
 			},
@@ -3813,11 +3816,21 @@
 				]
 			},
 			{
+				"url": "https://github.com/rebuildup/ac",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/home/feed/github-activity.json"
+				]
+			},
+			{
 				"url": "https://github.com/rebuildup/ac-test",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
 				"files": [
+					"src/home/feed/github-activity.json",
 					"src/portfolio/notion/snapshot.json"
 				]
 			},
@@ -3841,6 +3854,15 @@
 			},
 			{
 				"url": "https://github.com/rebuildup/atcoder-kit",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/home/feed/github-activity.json"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/aude-skills",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -4006,6 +4028,33 @@
 				]
 			},
 			{
+				"url": "https://github.com/rebuildup/github-delivery-work",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/home/feed/github-activity.json"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/guard",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/home/feed/github-activity.json"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/hand-rs",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/home/feed/github-activity.json"
+				]
+			},
+			{
 				"url": "https://github.com/rebuildup/herdr-plugins",
 				"host": "github.com",
 				"kind": "external",
@@ -4051,6 +4100,33 @@
 				]
 			},
 			{
+				"url": "https://github.com/rebuildup/homebrew-tap",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/home/feed/github-activity.json"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/hoxay",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/home/feed/github-activity.json"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/hoxay-plugins",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/home/feed/github-activity.json"
+				]
+			},
+			{
 				"url": "https://github.com/rebuildup/key-map-kanata",
 				"host": "github.com",
 				"kind": "external",
@@ -4078,11 +4154,30 @@
 				]
 			},
 			{
+				"url": "https://github.com/rebuildup/mace",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/home/feed/github-activity.json"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/my-blog",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/home/feed/github-activity.json"
+				]
+			},
+			{
 				"url": "https://github.com/rebuildup/my-web-2025",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
 				"files": [
+					"src/home/feed/github-activity.json",
 					"src/portfolio/notion/snapshot.json"
 				]
 			},
@@ -4201,21 +4296,11 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/procon-2026",
-				"host": "github.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/home/feed/github-activity.json"
-				]
-			},
-			{
 				"url": "https://github.com/rebuildup/project-init",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/home/feed/github-activity.json",
 					"src/personal/engagement/Page.preview.ts",
 					"src/portfolio/data/seed.ts"
 				]
@@ -4226,6 +4311,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
+					"src/home/feed/github-activity.json",
 					"src/portfolio/notion/snapshot.json"
 				]
 			},
@@ -4275,7 +4361,43 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/tool-ae-expression",
+				"url": "https://github.com/rebuildup/res",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/home/feed/github-activity.json"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/restro-pv",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/home/feed/github-activity.json"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/skill-graph",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/home/feed/github-activity.json"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/test-otu-2026-3q",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/home/feed/github-activity.json"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/tiny-chess-01",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -4293,30 +4415,12 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/tool-business-mail-block",
-				"host": "github.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/home/feed/github-activity.json"
-				]
-			},
-			{
 				"url": "https://github.com/rebuildup/tool-business-mail-block.git",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
 				"files": [
 					"src/tools/manifest.json"
-				]
-			},
-			{
-				"url": "https://github.com/rebuildup/tool-code-type-p5",
-				"host": "github.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/home/feed/github-activity.json"
 				]
 			},
 			{
@@ -4329,30 +4433,12 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/tool-color-palette",
-				"host": "github.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/home/feed/github-activity.json"
-				]
-			},
-			{
 				"url": "https://github.com/rebuildup/tool-color-palette.git",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
 				"files": [
 					"src/tools/manifest.json"
-				]
-			},
-			{
-				"url": "https://github.com/rebuildup/tool-fillgen",
-				"host": "github.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/home/feed/github-activity.json"
 				]
 			},
 			{
@@ -4365,30 +4451,12 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/tool-history-quiz",
-				"host": "github.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/home/feed/github-activity.json"
-				]
-			},
-			{
 				"url": "https://github.com/rebuildup/tool-history-quiz.git",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
 				"files": [
 					"src/tools/manifest.json"
-				]
-			},
-			{
-				"url": "https://github.com/rebuildup/tool-mic-level",
-				"host": "github.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/home/feed/github-activity.json"
 				]
 			},
 			{
@@ -4401,30 +4469,12 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/tool-pi-game",
-				"host": "github.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/home/feed/github-activity.json"
-				]
-			},
-			{
 				"url": "https://github.com/rebuildup/tool-pi-game.git",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
 				"files": [
 					"src/tools/manifest.json"
-				]
-			},
-			{
-				"url": "https://github.com/rebuildup/tool-pomodoro",
-				"host": "github.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/home/feed/github-activity.json"
 				]
 			},
 			{
@@ -4437,30 +4487,12 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/tool-qr-generator",
-				"host": "github.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/home/feed/github-activity.json"
-				]
-			},
-			{
 				"url": "https://github.com/rebuildup/tool-qr-generator.git",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
 				"files": [
 					"src/tools/manifest.json"
-				]
-			},
-			{
-				"url": "https://github.com/rebuildup/tool-sequential-png-preview",
-				"host": "github.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/home/feed/github-activity.json"
 				]
 			},
 			{
@@ -4473,15 +4505,6 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/tool-svg2tsx",
-				"host": "github.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/home/feed/github-activity.json"
-				]
-			},
-			{
 				"url": "https://github.com/rebuildup/tool-svg2tsx.git",
 				"host": "github.com",
 				"kind": "external",
@@ -4491,21 +4514,21 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/tool-text-counter",
-				"host": "github.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/home/feed/github-activity.json"
-				]
-			},
-			{
 				"url": "https://github.com/rebuildup/tool-text-counter.git",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
 				"files": [
 					"src/tools/manifest.json"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/u-sekai",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/home/feed/github-activity.json"
 				]
 			},
 			{
@@ -4564,6 +4587,15 @@
 				]
 			},
 			{
+				"url": "https://github.com/rebuildup/video-editor-concept",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/home/feed/github-activity.json"
+				]
+			},
+			{
 				"url": "https://github.com/rebuildup/writing-skills",
 				"host": "github.com",
 				"kind": "external",
@@ -4597,6 +4629,108 @@
 				"id": false,
 				"files": [
 					"src/tools/embed/policy.ts"
+				]
+			},
+			{
+				"url": "https://i.ytimg.com/vi/EbtybmiN5pM/maxresdefault.jpg",
+				"host": "i.ytimg.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/portfolio/publication/0.10.0/manifest.json",
+					"src/portfolio/publication/0.11.0/manifest.json",
+					"src/portfolio/publication/0.11.1/manifest.json",
+					"src/portfolio/publication/0.11.2/manifest.json",
+					"src/portfolio/publication/0.11.3/manifest.json",
+					"src/portfolio/publication/0.12.0/manifest.json",
+					"src/portfolio/publication/0.13.0/manifest.json",
+					"src/portfolio/publication/0.13.1/manifest.json",
+					"src/portfolio/publication/0.14.0/manifest.json",
+					"src/portfolio/publication/0.15.0/manifest.json",
+					"src/portfolio/publication/0.15.1/manifest.json",
+					"src/portfolio/publication/0.15.2/manifest.json",
+					"src/portfolio/publication/0.16.0/manifest.json",
+					"src/portfolio/publication/0.17.0/manifest.json",
+					"src/portfolio/publication/0.18.0/manifest.json",
+					"src/portfolio/publication/0.18.1/manifest.json",
+					"src/portfolio/publication/0.19.0/manifest.json",
+					"src/portfolio/publication/0.20.0/manifest.json",
+					"src/portfolio/publication/0.20.1/manifest.json",
+					"src/portfolio/publication/0.21.0/manifest.json",
+					"src/portfolio/publication/0.21.1/manifest.json",
+					"src/portfolio/publication/0.21.2/manifest.json",
+					"src/portfolio/publication/0.22.0/manifest.json",
+					"src/portfolio/publication/0.23.0/manifest.json",
+					"src/portfolio/publication/0.23.1/manifest.json",
+					"src/portfolio/publication/0.24.0/manifest.json",
+					"src/portfolio/publication/0.25.0/manifest.json",
+					"src/portfolio/publication/0.26.0/manifest.json",
+					"src/portfolio/publication/0.26.1/manifest.json",
+					"src/portfolio/publication/0.26.2/manifest.json",
+					"src/portfolio/publication/0.26.3/manifest.json",
+					"src/portfolio/publication/0.5.0/manifest.json",
+					"src/portfolio/publication/0.6.0/manifest.json",
+					"src/portfolio/publication/0.6.1/manifest.json",
+					"src/portfolio/publication/0.6.2/manifest.json",
+					"src/portfolio/publication/0.6.3/manifest.json",
+					"src/portfolio/publication/0.7.0/manifest.json",
+					"src/portfolio/publication/0.8.0/manifest.json",
+					"src/portfolio/publication/0.8.1/manifest.json",
+					"src/portfolio/publication/0.8.2/manifest.json",
+					"src/portfolio/publication/0.8.3/manifest.json",
+					"src/portfolio/publication/0.8.4/manifest.json",
+					"src/portfolio/publication/0.9.0/manifest.json"
+				]
+			},
+			{
+				"url": "https://i.ytimg.com/vi/SewXH0Bbm-c/maxresdefault.jpg",
+				"host": "i.ytimg.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/portfolio/publication/0.10.0/manifest.json",
+					"src/portfolio/publication/0.11.0/manifest.json",
+					"src/portfolio/publication/0.11.1/manifest.json",
+					"src/portfolio/publication/0.11.2/manifest.json",
+					"src/portfolio/publication/0.11.3/manifest.json",
+					"src/portfolio/publication/0.12.0/manifest.json",
+					"src/portfolio/publication/0.13.0/manifest.json",
+					"src/portfolio/publication/0.13.1/manifest.json",
+					"src/portfolio/publication/0.14.0/manifest.json",
+					"src/portfolio/publication/0.15.0/manifest.json",
+					"src/portfolio/publication/0.15.1/manifest.json",
+					"src/portfolio/publication/0.15.2/manifest.json",
+					"src/portfolio/publication/0.16.0/manifest.json",
+					"src/portfolio/publication/0.17.0/manifest.json",
+					"src/portfolio/publication/0.18.0/manifest.json",
+					"src/portfolio/publication/0.18.1/manifest.json",
+					"src/portfolio/publication/0.19.0/manifest.json",
+					"src/portfolio/publication/0.20.0/manifest.json",
+					"src/portfolio/publication/0.20.1/manifest.json",
+					"src/portfolio/publication/0.21.0/manifest.json",
+					"src/portfolio/publication/0.21.1/manifest.json",
+					"src/portfolio/publication/0.21.2/manifest.json",
+					"src/portfolio/publication/0.22.0/manifest.json",
+					"src/portfolio/publication/0.23.0/manifest.json",
+					"src/portfolio/publication/0.23.1/manifest.json",
+					"src/portfolio/publication/0.24.0/manifest.json",
+					"src/portfolio/publication/0.25.0/manifest.json",
+					"src/portfolio/publication/0.26.0/manifest.json",
+					"src/portfolio/publication/0.26.1/manifest.json",
+					"src/portfolio/publication/0.26.2/manifest.json",
+					"src/portfolio/publication/0.26.3/manifest.json",
+					"src/portfolio/publication/0.5.0/manifest.json",
+					"src/portfolio/publication/0.6.0/manifest.json",
+					"src/portfolio/publication/0.6.1/manifest.json",
+					"src/portfolio/publication/0.6.2/manifest.json",
+					"src/portfolio/publication/0.6.3/manifest.json",
+					"src/portfolio/publication/0.7.0/manifest.json",
+					"src/portfolio/publication/0.8.0/manifest.json",
+					"src/portfolio/publication/0.8.1/manifest.json",
+					"src/portfolio/publication/0.8.2/manifest.json",
+					"src/portfolio/publication/0.8.3/manifest.json",
+					"src/portfolio/publication/0.8.4/manifest.json",
+					"src/portfolio/publication/0.9.0/manifest.json"
 				]
 			},
 			{

@@ -22,7 +22,7 @@ import { type SectionTone, panelVariantAllowedOnTone, toneRebinds } from './tone
  * SSR markup is the cheapest place all three are visible: the surface
  * class, the inline `--colors-*` rebinds and WHICH element carries
  * each. Computed style, contrast and rule generation are verified in
- * the real browser by `browser/a11y/system-tones.spec.ts` against the
+ * the real browser by `tests/browser/a11y/system-tones.spec.ts` against the
  * `/design-system` tone matrix — this file is the fast gate that runs
  * in `pnpm test`.
  */

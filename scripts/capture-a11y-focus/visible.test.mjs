@@ -126,22 +126,41 @@ test('the two states differ only by the compensation', () => {
 });
 
 test('the focus ring is read from the shipped navigation', () => {
-	// Issue #1520 (DS-2/DS-4): the navigation composes its links from the
-	// TextLink primitive, which owns the focus ring — the ring is read
-	// from the primitive (split outline* form), and the composition
-	// itself is pinned so the chain nav → TextLink cannot rot silently.
+	// Issue #1520 (DS-2/DS-4), re-pointed by Issue #1632: the navigation
+	// composes its links from the `ControlLink` primitive, which owns the
+	// affordance and NAMES the shared `focusRing` recipe instead of
+	// restating the ring. The chain nav → ControlLink → focusRing is
+	// pinned here so it cannot rot silently, and the ring is read through
+	// the recipe the primitive references.
 	const navigation = readFileSync(join(REPO_ROOT, 'src/editorial/menu/PublicNav.tsx'), 'utf8');
-	assert.match(navigation, /import\s*\{[^}]*TextLink[^}]*\}\s*from/);
+	assert.match(navigation, /import\s*\{[^}]*ControlLink[^}]*\}\s*from/);
 
-	const textLink = readFileSync(
-		join(REPO_ROOT, 'src/editorial/primitives/feedback/TextLink.tsx'),
+	const controlLink = readFileSync(
+		join(REPO_ROOT, 'src/editorial/primitives/controls/ControlLink.tsx'),
 		'utf8',
 	);
-	const ring = readShippedFocusRing(textLink, { focusColor: '#0284c7' });
+	const recipes = readFileSync(
+		join(REPO_ROOT, 'src/editorial/primitives/type/shared-styles.ts'),
+		'utf8',
+	);
+	const ring = readShippedFocusRing(controlLink, { focusColor: '#0284c7', recipeSource: recipes });
 
 	assert.ok(ring, 'the navigation must declare a focus outline');
 	assert.equal(ring.condition, '_focusVisible');
 	assert.equal(ring.value, '2px solid #0284c7');
+});
+
+test('a recipe reference that no module defines yields nothing', () => {
+	// The resolution added by Issue #1632 must not invent a ring: an
+	// identifier the given module does not export is a missing ring, not a
+	// pass with a guessed value.
+	const controlLink = 'const a = css({ _focusVisible: noSuchRecipe });';
+	const recipes =
+		"export const focusRing = css.raw({ outline: '2px solid {colors.border.focus}' });";
+	assert.equal(
+		readShippedFocusRing(controlLink, { focusColor: '#0284c7', recipeSource: recipes }),
+		null,
+	);
 });
 
 test('a navigation without a focus ring yields nothing', () => {

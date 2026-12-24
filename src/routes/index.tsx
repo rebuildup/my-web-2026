@@ -11,13 +11,16 @@ import { SkipLink } from '../editorial/primitives/blocks/SkipLink.tsx';
 import { Button } from '../editorial/primitives/controls/Button.tsx';
 import { ControlLink } from '../editorial/primitives/controls/ControlLink.tsx';
 import { useControlHoverMotion } from '../editorial/primitives/controls/control-hover.ts';
+import {
+	gridFlowGap3,
+	rowWrapGap2,
+	spaceRamp4to6,
+	spaceRamp6to8,
+} from '../editorial/primitives/layout/Flow.tsx';
 import { BrandGlyph, X_PATH } from '../editorial/primitives/media/BrandGlyph.tsx';
 import { MaterialSymbol } from '../editorial/primitives/media/Symbol.tsx';
+import { EXTENSION_PATH, MAIL_PATH } from '../editorial/primitives/media/materialSymbolNavPaths.ts';
 import { ARROW_FORWARD_PATH } from '../editorial/primitives/media/materialSymbolPaths.ts';
-import {
-	EXTENSION_PATH,
-	MAIL_PATH,
-} from '../editorial/primitives/media/materialSymbolToolPaths.ts';
 import {
 	bodySansMd,
 	controlMotionClass,
@@ -537,7 +540,7 @@ function HomeHero({
 						position: 'relative',
 						gridColumn: '1 / -1',
 						gridRow: '2',
-						paddingInlineStart: { base: '4', md: '6' },
+						paddingInlineStart: spaceRamp4to6,
 					})}
 				>
 					<div
@@ -633,10 +636,7 @@ function HomeHero({
 						gap: '2',
 					})}
 				>
-					<div
-						data-hero-links="work"
-						className={css({ display: 'flex', gap: '2', flexWrap: 'wrap' })}
-					>
+					<div data-hero-links="work" className={css(rowWrapGap2)}>
 						{[
 							['/portfolio', '作品を見る'],
 							['/tools', 'Webツールを使う'],
@@ -654,10 +654,7 @@ function HomeHero({
 							</Button>
 						))}
 					</div>
-					<div
-						data-hero-links="more"
-						className={css({ display: 'flex', gap: '2', flexWrap: 'wrap' })}
-					>
+					<div data-hero-links="more" className={css(rowWrapGap2)}>
 						<Button
 							as="a"
 							href="/links"
@@ -1332,7 +1329,7 @@ function HomeRoute() {
 					'--gutter': { base: '{spacing.4}', md: '{spacing.6}', lg: '{spacing.8}' },
 					'& > *': { gridColumn: '2', minWidth: '0' },
 					'& > #works, & > header': { gridColumn: '1 / -1' },
-					rowGap: { base: '6', md: '8' },
+					rowGap: spaceRamp6to8,
 					paddingBlockEnd: { base: '6', md: '10' },
 					color: 'text.default',
 				})}
@@ -1342,11 +1339,7 @@ function HomeRoute() {
 					background={works.flatMap((work) => (work.cover ? [work.cover] : []))}
 				/>
 				{works.length > 0 && <WorkGallery works={works} />}
-				<section
-					id="github"
-					aria-labelledby="github-heading"
-					className={css({ display: 'grid', gap: '3' })}
-				>
+				<section id="github" aria-labelledby="github-heading" className={css(gridFlowGap3)}>
 					<h2 id="github-heading" className={css({ srOnly: true })}>
 						GitHub
 					</h2>

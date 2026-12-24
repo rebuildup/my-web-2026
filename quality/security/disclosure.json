@@ -77,7 +77,7 @@
 		},
 		"triage_priority_recorded": {
 			"duty": "P0-P3 and the rule that produced it are written down next to the report record.",
-			"enforced_by": ["skills/security-maintenance/SKILL.md"]
+			"enforced_by": ["skills-lock.json"]
 		},
 		"status_only_evidence": {
 			"duty": "Reproduction information is recorded status-only: ids, booleans, counts and reason codes.",
@@ -97,7 +97,7 @@
 		},
 		"owner_release_approval": {
 			"duty": "The release PR merge, the tag and the GitHub Release wait for an explicit owner approval; readiness is reported, never merged.",
-			"enforced_by": ["AGENTS.md", "skills/github-delivery/SKILL.md"]
+			"enforced_by": ["AGENTS.md", "docs/release.md"]
 		},
 		"advisory_recorded": {
 			"duty": "The public decision is recorded: publish an advisory / release note, or record why nothing is published.",
@@ -116,7 +116,7 @@
 		},
 		"tracked_ticket": {
 			"duty": "The remaining work is a ticket on a target release, not an intention.",
-			"enforced_by": ["skills/github-delivery/SKILL.md"]
+			"enforced_by": ["docs/release.md"]
 		}
 	},
 	"priority_rules": [
@@ -256,11 +256,11 @@
 			"purpose": "What may be written to an operator-visible stream."
 		},
 		{
-			"path": "skills/security-maintenance/SKILL.md",
+			"path": "skills-lock.json",
 			"purpose": "Source priority, inventory and the P0-P3 prioritisation this flow reuses."
 		},
 		{
-			"path": "skills/github-delivery/SKILL.md",
+			"path": "docs/release.md",
 			"purpose": "Issue / branch / Draft PR / release rules."
 		},
 		{

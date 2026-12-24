@@ -11,7 +11,7 @@
 		"src/tools/**",
 		"src/routes/**",
 		"src/editorial/**",
-		"copy/resources.json"
+		"src/i18n/publication/resources.json"
 	],
 	"publicCopyFiles": [
 		"src/keyboard/catalog.ts",
@@ -34,6 +34,7 @@
 		"**/fixtures.ts",
 		"src/projects/*.json",
 		"src/portfolio/notion/snapshot.json",
+		"src/portfolio/publication/**",
 		"src/routes/admin.*",
 		"src/routes/design-system/**",
 		"src/editorial/type/break.tsx",

@@ -1,12 +1,23 @@
 import { css } from '../../../../styled-system/css';
 
 /**
- * Card title — the `xl` heading every entity card shares
- * (ADR-0022 C-5, layout-system.md §4.3).
+ * Card title — the Home work-name standard (Issue #1618, ADR-0022 C-5,
+ * layout-system.md §4.3).
  *
- * One style for "the name of the thing this card is about":
- * Explore destinations, portfolio index cards, about-page project
- * rows. The ink is declared explicitly (`text.default`) so a Panel
+ * One style for "the name of the thing this card is about": Explore
+ * destinations, portfolio index cards, about-page project rows. The
+ * face is the same one Home gives every work name — `md` (16px) at
+ * weight 600 — so a card is never louder than the page around it: the
+ * pre-#1618 fixed `xl` (24px) / 700 face made every card title a
+ * repeated display heading (and folded long portfolio titles into
+ * 4–5 SP lines that out-shouted the artwork). Emphasis beyond this
+ * face is an explicit single-hero decision (18–24px), never a
+ * per-card escalation.
+ *
+ * The full text wraps naturally — no fixed height, no clipping; line
+ * count is a consequence of the measure, not a style decision.
+ *
+ * The ink is declared explicitly (`text.default`) so a Panel
  * or PageSection tone rebinding reaches it — inherited colour keeps
  * the page's computed value and would stay dark on an inverse or
  * colour-field plate (Issue #1110).
@@ -14,10 +25,9 @@ import { css } from '../../../../styled-system/css';
 export const cardTitleClassName = /*#__PURE__*/ css({
 	margin: '0',
 	fontFamily: 'heading',
-	fontSize: 'xl',
-	fontWeight: '700',
-	lineHeight: '1.25',
-	letterSpacing: '-0.01em',
+	fontSize: 'md',
+	fontWeight: '600',
+	lineHeight: '1.5',
 	color: 'text.default',
 });
 

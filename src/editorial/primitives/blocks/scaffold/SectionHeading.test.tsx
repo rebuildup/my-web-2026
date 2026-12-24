@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { css, cx } from '../../../../../styled-system/css';
-import { bodySansMd, noteSansSm, sizeTitle } from '../../type/shared-styles.ts';
+import { bodySansMd, noteSansSm } from '../../type/shared-styles.ts';
 import { SectionHeading } from './SectionHeading.tsx';
 
 /**
@@ -57,13 +57,14 @@ describe('SectionHeading — bilingual title (Issue #792)', () => {
  * below and the component's literal resolve to the same class exactly
  * when they are the same style.
  *
- * New default contract (previously: fixed `2xl` / `1.15` / `-0.025em`
+ * Default contract (previously: fixed `2xl` / `1.15` / `-0.025em`
  * title, all-caps tracked `600` eyebrow, muted description, `10`
  * cluster tail):
  *
- *   - title   → `sizeTitle` (`{ base: 'xl', lg: '2xl' }`) + 700 +
- *     `lineHeight: 1.4`, no tracking — the hero `h1` voice
- *     (`src/routes/index.tsx:556-561`);
+ *   - title   → `lg` (18px) + 700 + `lineHeight: 1.4`, no tracking —
+ *     a section stays clearly BELOW the page `h1` (24px) instead of
+ *     riding the Home hero scale (`sizeTitle`,
+ *     `{ base: 'xl', lg: '2xl' }`) the #1563 face used;
  *   - eyebrow → `noteSansSm` (sans `sm`, `text.muted`, normal case) —
  *     Home's auxiliary note (`src/routes/index.tsx:580-582`);
  *   - description → `bodySansMd` (md / `1.6`, default ink), one `2`
@@ -77,14 +78,15 @@ describe('SectionHeading — bilingual title (Issue #792)', () => {
  * `2xl / 1.15 / -0.025em` face; correcting that doc row is the
  * owner's follow-up (the doc file is outside this PR's scope).
  */
-describe('SectionHeading — Home-basis faces (Issue #1563)', () => {
+describe('SectionHeading — Home-basis faces (Issue #1563, #1618)', () => {
 	const classAttr = (html: string, tag: string) =>
 		html.match(new RegExp(`<${tag}[^>]*class="([^"]*)"`))?.[1] ?? '';
 
-	it('renders the title on the shared sizeTitle scale at the Home weight / leading', () => {
+	it('renders the title on the Home-basis section face (lg, below the page h1)', () => {
 		const html = renderToStaticMarkup(<SectionHeading title="名付けたプロジェクト" />);
 		const probe = cx(
-			css(sizeTitle, {
+			css({
+				fontSize: 'lg',
 				fontFamily: 'heading',
 				fontWeight: '700',
 				lineHeight: '1.4',

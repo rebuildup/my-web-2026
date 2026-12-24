@@ -51,6 +51,7 @@ import { fileURLToPath } from 'node:url';
 import { R2_BUCKET_NAME } from '../_cloudflare/identity.mjs';
 import { parseArg } from '../lib/cli.mjs';
 import { putObject } from '../lib/runtime/r2.mjs';
+import { sqlLiteral as escapeSql } from '../lib/sql.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../../');
@@ -147,11 +148,6 @@ function deriveSlug(legacyId) {
 		.replace(/[^a-z0-9-]/g, '')
 		.replace(/-+/g, '-')
 		.replace(/^-|-$/g, '');
-}
-
-function escapeSql(value) {
-	if (value === null || value === undefined) return 'NULL';
-	return `'${String(value).replace(/'/g, "''")}'`;
 }
 
 /**

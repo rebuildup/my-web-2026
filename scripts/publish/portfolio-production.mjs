@@ -82,6 +82,7 @@ import { fileURLToPath } from 'node:url';
 import { ACCOUNT_ID, R2_BUCKET_NAME } from '../_cloudflare/identity.mjs';
 import { executeSqlFile, queryRows } from '../d1/driver.mjs';
 import { getObject, putObject } from '../lib/runtime/r2.mjs';
+import { sqlLiteral as sqlEscape } from '../lib/sql.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../../');
@@ -350,11 +351,6 @@ function parseArgs(argv) {
 // ---------------------------------------------------------------------------
 // SQL primitives.
 // ---------------------------------------------------------------------------
-function sqlEscape(value) {
-	if (value === null || value === undefined) return 'NULL';
-	return `'${String(value).replace(/'/g, "''")}'`;
-}
-
 function sqlStrOrEmpty(value) {
 	return sqlEscape(value ?? '');
 }

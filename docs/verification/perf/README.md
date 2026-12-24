@@ -415,20 +415,16 @@ says so per run, but a runner without egress turns `baseline` and
 > はそれぞれ Issue 本文と PR body が canonical。ファイル名は
 > `docs/verification/perf/<topic>.{md,webp}` の形で Issue 名に依存しない。
 
-`images-cls-fixture.webp` は Issue #486 が要求するスクリーンショットであり、
-`/design-system` の `07 — Image` セクションで実測した**ブラウザ / CI レポート**である。
+image CLS regression — Issue #486（`/design-system` の `07 — Image` セクションで
+実測した**ブラウザ / CI レポート**）
 
-image CLS regression — Issue #486
+本節は「その測定が何を主張しているか」の正本。Issue #486 が要求したスクリーンショットは
+Issue #1622（unit C）で撤去した。数値は `browser/image-cls.spec.ts` の実測と `.tmp/` の
+レポートに残る。
 
-このファイルは「その画像が何を主張しているか」の正本。数値は
-`.tmp/image-cls-report.json`（未 commit）にも machine-readable で残る。
-
-> **拡張子は Issue が名指しした `.png` ではなく `.webp`。** Chromium の full-page
-> capture を PNG で持つと 1 枚 360KB になり、再生成のたびにそれが repository に
-> 積み上がる。WebP quality 80 は平坦な UI color と mono 文字・flat gradient には
-> 視覚差が無く、121KB で収まる。生成 script 側で **幅 ≤ 1600px / quality 80 /
-> 300KB 上限**を assert しており、超過したら commit せず終了する
-> （`scripts/reports/audit/image-cls.mjs#encodeEvidence`）。PNG は commit していない。
+> **画像は存在しない。** Issue #1622（unit C）で committed な証跡 media を撤去し、
+> これを描いていた one-off renderer も Issue #1621 で削除した。数値の正本は
+> `.tmp/image-cls-report.json`（未 commit）と `browser/image-cls.spec.ts` の実測である。
 
 ### 何の回帰を測るか
 
@@ -578,14 +574,13 @@ gate を増やす判断は owner 決定として次 Issue に残す。
 
 ```bash
 pnpm run build
-node scripts/reports/audit/image-cls.mjs              # 4310 番で preview を自分で上げる
-node scripts/reports/audit/image-cls.mjs --base-url=http://127.0.0.1:3000  # 既存 server に|population
+pnpm exec playwright test browser/image-cls.spec.ts   # 実測（レポートは `.tmp/`）
 node scripts/generate/image-fixtures.mjs       # fixture raster を書き直す
 node scripts/generate/image-fixtures.mjs --check  # commit 済みバイト列との drift を検出
 ```
 
-証跡画像は timestamp と commit SHA を含むので、再生成すると必ず差分が出る。
-policy / fixture / component を触った changeset と同じ commit で更新する。
+測定は spec が持ち、レポートは `.tmp/` に出る。policy / fixture / component を
+触った changeset では fixture raster の drift を同じ commit で解消する。
 
 ---
 

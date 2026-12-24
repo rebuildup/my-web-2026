@@ -167,7 +167,7 @@ const KNOWN_DIRECTIVES = new Set(['max-age', 'includesubdomains', 'preload']);
  * them is that header's value and not an HSTS policy:
  *
  *   - Cache-Control directives (RFC 9111 §5.2), which is how this repository
- *     spells its own cache lifetimes — `scripts/reports/tooling/cache-isolation.mjs`
+ *     spells its own cache lifetimes — `src/http/middleware/cache-policy.ts`
  *     carries `'public, max-age=31536000, immutable'` in code;
  *   - Set-Cookie attributes (RFC 6265 §4.1), which is why the cookie literal
  *     `'Max-Age=31536000; Path=/; HttpOnly; Secure'` is not a policy.

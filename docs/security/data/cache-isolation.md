@@ -160,22 +160,22 @@ The document half runs through `SELF.fetch` rather than an in-isolate
 call, because `applyHtmlCachePolicy` lives in the Worker entry and no
 in-process call can observe the headers it sets.
 
-### Producing the verification report
+### Reproducing the observation
 
-The review report for this contract is generated from a real run into
-`.tmp/`, so it can never drift from what the suites assert:
+The contract is asserted by a real run, so nothing here can drift from
+what the suites assert:
 
 ```bash
 pnpm exec vitest run --reporter=json \
   --outputFile=.tmp/cache-isolation-results.json \
   test/contract/cache/isolation.test.ts src/http/middleware/cache-policy.test.ts
-node scripts/reports/tooling/cache-isolation.mjs   # JSON -> .tmp/cache-isolation-report.html
-node scripts/reports/data/cache-isolation.mjs    # Chromium screenshot -> docs/verification/security/
 ```
 
-The report contains assertion names, results and durations only — no
-header dump of a live response, no environment value, no credential.
-The intermediate PNG and HTML stay in the gitignored `.tmp/`.
+The JSON report contains assertion names, results and durations only — no
+header dump of a live response, no environment value, no credential. The
+two one-off renderers that turned it into HTML and a screenshot were
+removed with the rest of the `docs/verification/` pipeline (Issue #1621 /
+#1622); the assertion is the evidence.
 
 ## Adding an endpoint
 

@@ -1,6 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { css } from '../../styled-system/css';
-import { PublicNav } from '../editorial/menu';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
 import { PageClosing } from '../editorial/primitives/blocks/PageClosing.tsx';
@@ -417,7 +416,6 @@ function ToolsIndexRoute() {
 	const { available, planned, reactions, privacyNotice } = Route.useLoaderData();
 	return (
 		<>
-			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
 			{/* Issue #1298 — the right column states the catalogue's

@@ -1,7 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { LinksPage } from '../about/components';
 import { ABOUT_LINK_GROUPS } from '../about/profile/links.ts';
-import { PublicNav } from '../editorial/menu';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
 
@@ -52,7 +51,6 @@ export const Route = createFileRoute('/links')({
 function LinksRoute() {
 	return (
 		<>
-			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
 			<LinksPage groups={ABOUT_LINK_GROUPS} />

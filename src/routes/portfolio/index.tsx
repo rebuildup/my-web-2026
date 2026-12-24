@@ -2,7 +2,6 @@ import { createFileRoute } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
 import { z } from 'zod';
 import { css, cx } from '../../../styled-system/css';
-import { PublicNav } from '../../editorial/menu';
 import { breadcrumbsChrome } from '../../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/menu/Breadcrumbs.tsx';
 import { PageClosing } from '../../editorial/primitives/blocks/PageClosing.tsx';
@@ -77,10 +76,10 @@ export const PORTFOLIO_REACTIONS_TARGET = 'portfolio-list';
  *                             category chips drive it, so a category
  *                             selection is deep-linkable.
  *
- * Chrome convention (Issue #199). The `<PublicNav />`,
- * `<Breadcrumbs />`, and `<BreadcrumbJsonLd />` components are
- * imported and rendered here explicitly rather than mounted at the
- * `__root` level — see `src/routes/about.tsx` for the rationale.
+ * Chrome convention (Issue #199, revised by Issue #1616). The shared
+ * header is mounted once at the `__root` level — see
+ * `src/routes/about.tsx` for the rationale. This route renders only its
+ * own `<Breadcrumbs />` / `<BreadcrumbJsonLd />`.
  */
 
 const SearchSchema = z.object({
@@ -181,7 +180,6 @@ function PortfolioRoute() {
 
 	return (
 		<>
-			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
 			<main

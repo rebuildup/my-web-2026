@@ -1,5 +1,4 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PublicNav } from '../editorial/menu';
 import { DesignSystemPage } from './design-system/Page.tsx';
 import { getDesignSystemTokenData } from './design-system/tokens.ts';
 
@@ -28,10 +27,9 @@ import { getDesignSystemTokenData } from './design-system/tokens.ts';
  * them on the server (`./design-system/tokens`) and hands the pairs to
  * the page as props; the rendered result is identical.
  *
- * Chrome convention (Issue #199). The `<PublicNav />` is rendered
- * here explicitly (rather than mounted at the `__root` level) so the
- * showcase page stays a self-contained surface — see
- * `src/routes/about.tsx` for the rationale. `<Breadcrumbs />` is
+ * Chrome convention (Issue #199, revised by Issue #1616). The shared
+ * header comes from `__root` — `/design-system` is in the shell list.
+ * `<Breadcrumbs />` is
  * intentionally NOT rendered here: `/design-system` is in
  * `SUPPRESS_BREADCRUMB_LEAF_IDS` (it is a top-level storybook-style
  * entry, not part of the editorial IA), and `<Breadcrumbs />` would
@@ -67,7 +65,6 @@ function DesignSystemRoute() {
 	const tokenData = Route.useLoaderData();
 	return (
 		<>
-			<PublicNav />
 			<DesignSystemPage tokenData={tokenData} />
 		</>
 	);

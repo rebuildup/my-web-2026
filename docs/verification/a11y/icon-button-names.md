@@ -1,5 +1,9 @@
 # アイコンボタンのアクセシブル名称を検証する（Issue #396）
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 > 検証対象: `src/**/*.tsx` のすべての `<button>` 要素（element 単位の走査）と、
 > gate 自身的 fixture `scripts/fixtures/a11y-icon-button-names/`。
 > 判定の物差しは [WCAG 2.2](https://www.w3.org/TR/WCAG22/) の

@@ -323,8 +323,9 @@ The gate is **operator-run, not a CI step**: no workflow in
 for CI to authenticate with. Procedure and credential policy:
 [`docs/runbook/data/r2-media-key-set-audit.md`](../../runbook/data/r2-media-key-set-audit.md);
 recorded decision: `quality/profile.yaml#r2_media_key_set_audit`.
-The committed status-only artefact is
-`docs/verification/security/r2-media-key-set-audit.webp`.
+The status-only output is what an operator records; the committed image
+that used to sit here was removed with the rest of the
+`docs/verification/` media (Issue #1622 unit C).
 
 This closes the *key-set* half of the gap. It does not replace the
 requirement to keep unpublished objects out of the bucket, and
@@ -443,20 +444,10 @@ run by an operator holding the R2-scoped credential; see
 [`docs/runbook/data/r2-media-key-set-audit.md`](../../runbook/data/r2-media-key-set-audit.md).
 It is never taken from CI, because CI holds no Cloudflare credential.
 
-The committed screenshot
-`docs/verification/security/r2-public-private.webp`
-is rendered from the JSON reporter output of the integration run, so a
-number in the image cannot drift from the assertions that produced it.
-
-**Deviation from Issue #459's file path (recorded, not silent):** the
-Issue names `docs/verification/security/r2-public-private.png`. This
-repository's verification-pipeline rule commits screenshots as
-moderately compressed WebP, so the committed artefact keeps the same
-path stem with a `.webp` extension. Nothing else about the artefact
-differs. The generator is *not* hard-wired to that choice — it accepts
-either extension and encodes to match, so
-`R2_VISIBILITY_TARGET=docs/verification/security/r2-public-private.png`
-produces the Issue's literal path if that decision is ever reversed.
+The report is rendered from the JSON reporter output of the integration
+run, so a number in it cannot drift from the assertions that produced it.
+It is written under `.tmp/`; the committed screenshot was removed with the
+rest of the `docs/verification/` media (Issue #1622 unit C).
 
 ## Cross-references
 

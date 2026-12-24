@@ -162,7 +162,7 @@ pnpm exec vitest run test/contract/abuse/rate-limit.test.ts
 # middleware 単体 + Retry 契約のドリフト防止
 pnpm exec vitest run src/http/middleware/rate-limit.test.ts
 
-# スクリーンショット（docs/verification/security/reactions-rate-limit.webp）を再生成
+# 検証レポートを `.tmp/` に再生成
 pnpm run verification:write-rate-limit
 ```
 
@@ -187,13 +187,13 @@ pnpm run verification:write-rate-limit
 - namespace_id（`scripts/_cloudflare/contract.mjs` の placeholder）が
   本番 Worker の実値であること。
 
-## スクリーンショット
+## 検証レポート
 
-`docs/verification/security/reactions-rate-limit.webp` は
 `test/contract/abuse/rate-limit.test.ts` が**実測して印字した**
 matrix（成功 200 / 拒否 400・401・403 / 抑制 429 と `Retry-After` /
-read budget の生存）を HTML 化して Playwright で撮影したものである。
-生成スクリプトは `scripts/capture-write-rate/limit-report.mjs`。
+read budget の生存）を HTML 化する。生成スクリプトは
+`scripts/capture-write-rate/limit-report.mjs` で、出力先は `.tmp/`
+（committed な画像は Issue #1622 unit C で撤去した）。
 credential らしき文字列を含む行は描画前に拒否する（描画しないまま
 異常終了する）。API key は DI seam のスタブであり、実値は読まない。
 

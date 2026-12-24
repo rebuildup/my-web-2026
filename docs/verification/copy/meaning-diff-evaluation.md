@@ -1,5 +1,9 @@
 # 意味差分（意味保持）の評価レポート — 検証記録 (Issue #426)
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 > `scripts/make-text-meaning/diff-report.mjs` が、corpus 評価の HTML / text レポートを
 > `.tmp/copy-meaning-diff-report/` に生成し、そのページを Chromium で撮影して
 > `docs/verification/copy/meaning-diff-evaluation.webp` に書き出す。

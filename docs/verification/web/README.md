@@ -1,5 +1,9 @@
 # Verification artefacts — web
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 Screenshots and reproduction steps that back a verification claim in a
 pull request. An image alone is not evidence: every entry records the
 command, the URL and the expected result so a reviewer can re-run it.
@@ -66,9 +70,6 @@ Vite dev server (`@cloudflare/vite-plugin`), captured by
 1280×900 @2x, `sharp` → WebP q80 at 1600px wide).
 
 - Issue: #423 — robots.txt / noindex boundary
-- Path: `docs/verification/web/robots-txt-browser.webp`
-  (the Issue names `.png`; the committed file is WebP to keep the
-  repository light — same pixels, ~18 kB instead of ~250 kB)
 - Document owner: `src/http/seo/sitemap.ts#renderRobotsTxt()` (Issue
   #420), reached at `/robots.txt` through the external HTTP boundary.
   The capture verifies the served body against that function's output,

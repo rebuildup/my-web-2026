@@ -1,5 +1,9 @@
 # 状態表示の色依存を検証する（Issue #411）
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 > 検証対象: `/` の Status セクション（`src/home/status/`）と `/portfolio` の
 > カード category 表现（`src/portfolio/components/cards/Tile.tsx`）。
 > 判定の物差しは [WCAG 2.2](https://www.w3.org/TR/WCAG22/) の

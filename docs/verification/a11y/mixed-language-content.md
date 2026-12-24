@@ -1,8 +1,11 @@
 # 言語が混在する本文の部分 lang（WCAG 2.2 3.1.2）の検証 — 正常 / 空 / 失敗 / 縮小表示 (#409)
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 - 対象: `src/i18n/language-of-parts.ts`（契約 + fixture）と `src/editorial/language-of-parts.tsx`（出荷レンダリング）
 - Issue: #409（`feat(a11y): 言語が混在する本文に部分lang属性を適用`）
-- 成果物: `docs/verification/a11y/mixed-language-content.webp`
 - 状態: **機械検査の半分は実装・検証済み**。実スクリーンリーダーでの読み上げは §6 に残る open decision
 
 ## 1. 何を撮ったか（条件・対象範囲）

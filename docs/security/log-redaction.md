@@ -117,8 +117,7 @@ node --test scripts/infisical/verify.test.mjs                 # Infisical 面 (s
 node scripts/log/redaction-report.mjs                         # 検証レポート生成 → .tmp/
 ```
 
-検証レポート (`node scripts/log/redaction-report.mjs`) は
-`docs/verification/security/log-redaction-test.webp` の元になる HTML で、
+検証レポート (`node scripts/log/redaction-report.mjs`) は `.tmp/` に置く HTML で、
 「after」列は `src/logging/redact.ts` を**実行して**得た値。
 
 - canary が 1 件でも残れば非ゼロ終了し、HTML は書かない。さらに以前

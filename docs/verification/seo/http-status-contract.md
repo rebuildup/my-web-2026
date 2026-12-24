@@ -1,5 +1,9 @@
 # 404 / 500 / noindex と公開可否の HTTP 契約（Issue #419）
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 > Issue #419 の検証成果物。対象は「この URL に対して Worker は
 > どの status を返し、どの `robots` meta とどの document を返すか」という
 > HTTP 契約と、その契約が route 全体を網羅していることを証明する仕組み。

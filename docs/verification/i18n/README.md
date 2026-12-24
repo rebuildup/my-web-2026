@@ -1,5 +1,9 @@
 # Verification — i18n artifacts
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 This directory holds the committed screenshots for five verification
 tickets:
 

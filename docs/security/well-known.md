@@ -145,8 +145,7 @@ gate, the derived `Canonical:` or TLS (RFC 9116 §5.7 explicitly
 contemplates a file served without HTTPS "such as localhost" and asks
 for extra human validation there); those claims live in
 `router.test.ts` and `policy.test.ts`, where they belong. The deployed
-`404` is asserted there too, derived from the shipped manifest. See
-`docs/verification/security/security-txt-browser.webp`.
+`404` is asserted there too, derived from the shipped manifest.
 
 ## Open decisions (owner level)
 

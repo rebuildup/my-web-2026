@@ -1,8 +1,11 @@
 # 外部 API 表示のタイムアウト・再試行・遮断 — 検証レポート (#499)
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 - 対象: `src/external-api/**`（外部 read の信頼性契約 + reader + アダプタ 1 件 + 表示 component）
 - Issue: #499（`ops(reliability): 公開APIのタイムアウト・再試行・遮断状態を検証`）
-- 成果物: `docs/verification/ops/api-timeout-fallback.webp`
 - 状態: **契約・adapter・表示component・検証画面まで実装済み**。本番 route への結線（promotion）は §7 の owner 決定事項として未決
 
 ## 1. 何を撮ったか（条件・対象範囲）

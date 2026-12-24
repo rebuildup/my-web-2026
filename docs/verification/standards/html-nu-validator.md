@@ -1,5 +1,9 @@
 # HTML standards ゲート（Nu Validator 互換サブセット）
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 Issue #412 / gate: `pnpm run html:standards:check` / 宣言:
 `quality/ui/html-standards.json` / engine: `scripts/tasks/standards.mjs`
 

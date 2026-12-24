@@ -315,17 +315,11 @@ Access-Control-Allow-Methods: GET,HEAD,PUT,PATCH,POST,DELETE
   workerd pool（Worker 全体が実行される）と (b) Chromium が実ヘッダ
   に従うかの 2 段構え。dev サーバの挙動は production の挙動ではない。
 
-## 10. 検証スクリーンショット
-
-`docs/verification/security/cors-preflight-matrix.webp`
+## 10. 検証レポート
 
 生成: `pnpm run security:cors:report`（`node scripts/cors/preflight-report.mjs` と同じ）
+→ `.tmp/` の HTML。committed な画像は Issue #1622（unit C）で撤去した。
 
-- 形式は **WebP**（`sharp` で幅 1600px 以下・quality 80 に再圧縮）。
-  Issue 本文のスクリーンショット要件はパス名だけを `.png` で指定して
-  いるが、リポジトリのスクリーンショット規約（圧縮 WebP）に合わせて
-  `.webp` を採用している。テキスト表を PNG にすると 450KB 級になり、
-  リポジトリの重みに対して割に合わない。
 - 上段: `test/contract/edge/cors.test.ts` が `SELF.fetch` で実測した
   行（status / allow-origin / allow-credentials / allow-methods）。
   文字起こしではなく測定値。`mock` のラベルがある行だけは

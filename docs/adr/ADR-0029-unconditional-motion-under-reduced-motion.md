@@ -47,8 +47,7 @@ v0.24.0 リリース後の実機確認で、Windows の「視覚効果」設定
   検査は維持する。
 - 検証契約も反転した: `capture-a11y-reduced/motion.mjs` は
   `reducedMotion: 'reduce'` context で `counterDraw` 等の
-  animation が通常 context と同様に再生されることを実測する
-  （`docs/verification/a11y/motion-parity.webp`）。
+  animation が通常 context と同様に再生されることを実測する。
 
 WCAG 2.2.2（Pause, Stop, Hide）の観点では、ページ上の
 animation はいずれも装飾的・短時間で情報伝達を担わず、

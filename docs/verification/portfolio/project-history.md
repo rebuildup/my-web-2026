@@ -1,5 +1,9 @@
 # portfolio 制作史タイムライン要素の実描画証跡 (Issue #518)
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 対象は `src/portfolio/components/lists/History.tsx` — 公開済み
 作品 1 件の**制作開始 / 改版 / 公開**イベントを日付順に並べ、各イベントに
 出典を添えて表示する要素。個人の経歴 (#389) やサイトの release 履歴

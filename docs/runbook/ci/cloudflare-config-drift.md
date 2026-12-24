@@ -116,9 +116,8 @@ gate の header 面の SoT** である。片方向（記録 → rule）だけだ
 # gate 本体（validate:fast の一部 / CI でも同じ command が走る）
 pnpm run cf:config:drift:check
 
-# 検証用 HTML レポート + スクリーンショット（下記 3 章の画像の元）
+# 検証用 HTML レポート（`.tmp/` に出力。committed 画像は Issue #1622 で撤去）
 pnpm run cf:config:drift:report   # -> .tmp/cloudflare-config-drift-report.html
-                                #    docs/verification/security/cloudflare-config-drift.webp
 
 # 記録済み fixture での観測（release verdict ではない。出力に source=fixture と出る）
 pnpm run cf:config:drift:check -- --case=one-missing-binding
@@ -175,15 +174,12 @@ Exit codes:
 
 `verdict=MATCH` かつ `findings=0` で初めて release gate を通過する。
 
-### スクリーンショット
+### レポートの扱い
 
-コミット済み検証物
-`docs/verification/security/cloudflare-config-drift.webp`
-は `pnpm run cf:config:drift:report` の出力（live verdict + 4 つの異常ケース
-+ 1 つの正常ケースの実測結果と status-only の CLI 出力）を撮影したもので
-ある。binding 値・credential は写っていない（生成側が同じ leak guard を
-通している）。Issue #480 が指定した `cloudflare-config-drift.png` はリポジトリの
-WebP 規約に従い同じ stem の `.webp` として commit している。
+`pnpm run cf:config:drift:report` は live verdict + 4 つの異常ケース + 1 つの
+正常ケースの実測結果と status-only の CLI 出力を 1 枚の HTML に描画し、
+`.tmp/` に置く。binding 値・credential は写らない（生成側が同じ leak guard を
+通している）。committed な画像は Issue #1622（unit C）で撤去した。
 
 ## 4. 異常時の観測と手順
 

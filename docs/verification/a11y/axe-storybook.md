@@ -1,5 +1,9 @@
 # 独立 story の axe-core 実測と既知違反台帳（Issue #392）
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 > 検証対象: Storybook の独立 story（28 ファイル / 101 story）の **描画済みの DOM**。
 > 判定の物差しは [WCAG 2.2](https://www.w3.org/TR/WCAG22/) の **A / AA**。
 > ブラウザ実測は `browser/a11y/storybook.spec.ts`、

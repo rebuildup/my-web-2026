@@ -1,5 +1,9 @@
 # Issue #382 — `/stack`「コード品質・Biome」節の検証記録
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 > `/stack` に追加した Biome 節の**検証記録**です。gate の仕様書ではなく、
 > 掲載した設定値・コードサンプルが実際の `biome.json` と実バイナリの
 > 出力に基づくことの再現手順と、1 行圧縮案の採否判断を記録します。
@@ -83,10 +87,6 @@ Issue #382 のユーザー案「コード読まない前提で改行・インデ
    ADR 相当の判断が必要。
 
 ## スクリーンショット
-
-- `docs/verification/stack/biome-config.png` — 設定値テーブル部分。
-- `docs/verification/stack/biome-before-after.png` — before / after と
-  圧縮案比較のコードブロック部分。
 
 撮影対象は `pnpm dev`（vite dev）で配信した `/stack` の
 `[data-testid="stack-settings-biome-config"]` /

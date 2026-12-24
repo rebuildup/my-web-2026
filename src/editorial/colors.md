@@ -542,8 +542,7 @@ and what a person decides (whether a colour is semantically adequate).
   measures the declared pair matrix in both appearances against WCAG 2.2
   SC 1.4.3 (4.5 : 1 normal text, 3 : 1 large text and non-text). An
   unresolvable reference is a violation, never a guess. The gate runs in
-  `validate:fast`; the browser artefact is
-  `docs/verification/a11y/contrast.webp`. One repair shipped with it:
+  `validate:fast`. One repair shipped with it:
   the light `text.muted` step moved `neutral.500` → the new raw step
   `neutral.600` (`#475569`), which closes the two known light gaps
   (`text.muted` on `bg.subtle` 4.34 : 1 → 6.91 : 1, on

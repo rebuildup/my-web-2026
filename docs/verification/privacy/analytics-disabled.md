@@ -1,10 +1,13 @@
 # 解析の同意と拒否 — 拒否状態でも読めるサイト (#495)
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 - 対象: `src/editorial/measurement/**`（`consent.ts` の判定契約、
   `AnalyticsGate` / `AnalyticsConsentControl`、GA4 bootstrap）と、
   その結線 `src/routes/__root.tsx`
 - Issue: #495（`privacy(data): 解析Cookieと同意/拒否の挙動を検証`）
-- 成果物: `docs/verification/privacy/analytics-disabled.webp`
 - 状態: **本 Issue で実装・検証済み**。残る未決事項は §8 に列挙
 
 ## 1. 何を撮ったか（条件・対象範囲）

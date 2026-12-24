@@ -1,5 +1,9 @@
 # 公開route の `<head>` メタデータ検証（Issue #418）
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 `docs/verification/seo/head-metadata-check.webp` はこのゲートの実行レポートのスクリーンショット。
 Issue #418 が要求する `docs/verification/seo/head-metadata-check.png` のパスを、**拡張子のみ `.webp` に置換**して
 commit している（PNG は WebP の約2倍サイズで、証拠としての価値が変わらないまま repository を膨らませるため）。

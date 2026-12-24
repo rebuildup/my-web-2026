@@ -1,5 +1,9 @@
 # SEO / structured data verification
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 > Issue #422 / #418 / #421 の検証成果物と、その再現手順。
 > 対象は schema.org の `Person` / `CreativeWork`、公開 route の `<head>`
 > メタデータ、そして link unfurler へ公開する Open Graph / Twitter card。

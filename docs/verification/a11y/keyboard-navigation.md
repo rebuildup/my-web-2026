@@ -1,5 +1,9 @@
 # キーボードのみのナビゲーションを検証する（Issue #394）
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 > 検証対象: 既存の公開 route（`/` / `/about` / `/tools` / `/contact`）に
 > shipping されているヘッダー nav、mobile menu、skip link、リアクション
 > picker の `<dialog>`。

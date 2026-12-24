@@ -90,9 +90,8 @@ fixture は local workerd の Miniflare D1 に作られる。**本番には一�
 **Better Auth が期限切れをどう扱うか**であり、この書き込み経路は本番の
 運用手順ではない。
 
-実測表（26 行）は
-`docs/verification/security/api-key-scope-matrix.webp`。
-表の status / error code はレスポンスから読み戻した値で、契約から
+実測表（26 行）は `pnpm run verification:api-key-scope` が `.tmp/` に
+描画する。表の status / error code はレスポンスから読み戻した値で、契約から
 写したものではない。
 
 ### 手順

@@ -1,5 +1,9 @@
 # Performance evidence (`docs/verification/perf/`)
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 Measurement records live in this directory, one per Issue. They answer
 different questions, so they are kept as separate documents appended here
 rather than merged into one narrative.

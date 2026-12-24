@@ -1,5 +1,9 @@
 # レイアウト stress fixture（Issue #416）
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 > `scrollbar-gutter`、長いリンク / 見出し / 多言語テキストを使う**独立した fixture**で、
 > 320px 幅・スクロールバー常時表示の条件下にレイアウト破綻がないことを検出し、
 > 「検査そのものが空回りしていない」ことも同じ実行で証明する。
@@ -211,9 +215,6 @@ CI では「検出器が必ず落ちること」が毎回検証される。実�
 
 ## スクリーンショット
 
-- 保存先: `docs/verification/compat/stress-story.webp`
-  （Issue 本文の `stress-story.png` と同じ path stem を使い、拡張子のみ `.webp`。
-  PNG は repository を不必要に膨らませるため commit しない）
 - 生成: `pnpm run verify:compat-stress-screenshot`
   （gate が落ちている場合は report を生成せず exit 1。
   capture は Chromium の PNG buffer を memory 上だけで持ち、最後に `sharp` で

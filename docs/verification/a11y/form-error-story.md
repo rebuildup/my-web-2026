@@ -1,8 +1,11 @@
 # フォーム入力のラベル・説明・エラー関連付けの検証 — 正常 / 空欄 / 形式違反 / 失敗 / 縮小表示 (#404)
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 - 対象: `src/editorial/forms/**`（フォームフィールド契約 + component）と、その利用側 4 フォーム
 - Issue: #404（`feat(a11y): フォーム入力エラーをラベル・説明へ関連付ける`）
-- 成果物: `docs/verification/a11y/form-error-story.webp`
 - 状態: **本 Issue で実装・検証済み**。残る未決事項は §7 に列挙
 
 ## 1. 何を撮ったか（条件・対象範囲）
@@ -54,7 +57,6 @@ accessibility snapshot）と §5 の人間の評価（実スクリーンリー�
 | `/admin/invitations`（作成） | **label が無く placeholder のみ**、サーバー refusal は form 外の無地 `<p>` | `TextField`（`email`）+ 要約。`email_already_registered` は該当 field に紐付け、それ以外は form-level の refusal |
 | `/admin/invitations/accept` | refusal が form 末尾の無地 `<p>`。どの control が悪いか不明 | 要約 + `weak_password` のみ password control に `aria-invalid` |
 | `/admin/images`（upload） | `role="alert"` が field error と二重、label はあったが説明なし | `FileField` + 要約（client 3 gate と server policy code を全て該当 field に集約） |
-
 
 エラーメッセージの**文言は変更していない**（`describeUploadFailure` / `FAILURE_COPY` / 分類器が
 返す message）。変更したのは「その文言をどう関連付けるか」だけである。ただし

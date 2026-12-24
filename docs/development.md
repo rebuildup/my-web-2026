@@ -609,16 +609,10 @@ specifier (`@/…`) reads as an external package and would hide a
 boundary behind it — add the alias to the checker when it is added to
 the bundler config.
 
-The `docs/verification/platform/storybook-ownership-check.webp`
-screenshot in #576 is a rendering of this gate's text report; re-create
-it from `--json` output, the gate itself needs nothing but the command
-above. Issue #509 names a `.png` for this screenshot; the repository
-ships it as `.webp` at the same path stem under the WebP policy / #452
-precedent, and the intermediate PNG is not committed. Whether the
-Issue path should be amended to `.webp` or a `.png` should also be
-added is an owner decision, recorded as an open item in the PR body
-(the same substitution is already stated for
-`docs/verification/perf/bundle-map.webp` above).
+The text report this gate prints is the whole evidence; a rendering of
+it into `.tmp/` needs nothing but the command above. Issue #1622 unit C
+removed the committed verification images, so the screenshots #509 and
+#576 asked for no longer exist in the tree.
 
 ## Playwright E2E
 
@@ -832,7 +826,6 @@ pnpm run verify:compat-screenshot  # render the matrix + write the WebP
 | `.tmp/compat-screenshots/`        | per-engine, per-route captures (matrix source)     |
 | `.tmp/compat-matrix.html`         | rendered engine x test matrix                     |
 | `playwright-report/`              | Playwright HTML report (CI only, uploaded for failure inspection) |
-| `docs/verification/compat/browsers-matrix.webp` | committed verification screenshot       |
 
 CI runs the same command from `.github/workflows/compat.yml` (the
 release PR, `ui-change` labelled ticket PRs, and a `workflow_dispatch`
@@ -909,7 +902,6 @@ pnpm run verify:viewport-diff-grid  # render the grid + write the WebP
 | `.tmp/viewport-cells/`                   | per-cell layout fingerprints (numbers shown in the grid) |
 | `.tmp/viewport-controls/`                | the three visual-diff control records               |
 | `.tmp/viewport-screenshots/`             | per-cell and per-control captures                   |
-| `docs/verification/compat/viewport-diff-grid.webp` | committed verification screenshot       |
 
 CI runs the same command from `.github/workflows/viewport.yml` (the
 release PR, `ui-change` labelled ticket PRs, and a `workflow_dispatch`
@@ -980,10 +972,10 @@ files; the route matrix and the Home Tool-isolation finding need the
 measurement and are reported as not measured.
 
 The committed snapshot lives at
-[`docs/verification/perf/bundle-map.md`](../docs/verification/perf/bundle-map.md),
-with its screenshot at `docs/verification/perf/bundle-map.webp`
-(Issue #483 names a `.png`; the WebP substitution is stated in the PR body).
-Regenerate both when the client chunking changes.
+[`docs/verification/perf/bundle-map.md`](../docs/verification/perf/bundle-map.md).
+Regenerate it when the client chunking changes (the screenshot Issue #483
+asked for was removed with the rest of the `docs/verification/` media,
+Issue #1622 unit C).
 
 ## Format and lint
 

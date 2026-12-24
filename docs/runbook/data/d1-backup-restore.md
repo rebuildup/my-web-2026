@@ -62,10 +62,9 @@ unreadable / partial / digest 不一致は手順の一部であり、抜け道�
 
 ```bash
 pnpm run d1:backup:proof
-# 検証レポート（Issue が求めるスクリーンショットの生成元）
+# 検証レポート（`.tmp/` に出力。committed 画像は Issue #1622 で撤去）
 pnpm run verify:d1-archive-restore-screenshot
 #   -> .tmp/d1-archive-restore.html
-#   -> docs/verification/security/d1-archive-restore.webp
 ```
 
 suite は 7 ケースを実行する。
@@ -295,8 +294,6 @@ int64 を正確に保持し（SQLite の JSON surface は 9223372036854775807 �
   整数精度の fixture（Issue #701）。
 - [`scripts/reports/data/restore-report.mjs`](../../../scripts/reports/data/restore-report.mjs) —
   検証レポートと WebP の生成元。
-- `docs/verification/security/d1-archive-restore.webp` —
-  Issue #461 の検証画像。
 - [`docs/runbook/data/r2-media-restore.md`](r2-media-restore.md) —
   同じ「復元したことを read-back で証明する」契約。
 - [`docs/runbook/secrets/infisical.md`](../secrets/infisical.md) —

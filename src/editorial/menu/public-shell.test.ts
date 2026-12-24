@@ -4,7 +4,7 @@ import { PUBLIC_SHELL_ROUTES, isPublicShellPath } from './public-shell.ts';
 /**
  * Persistent public shell — membership predicate (Issue #1616).
  *
- * The owner's v0.26.3 review asked for a header that is mounted ONCE and
+ * The owner's production review asked for a header that is mounted ONCE and
  * survives an internal transition. That makes "which paths belong to the
  * shell" a contract, and the contract has three deliberate exclusions
  * that are easy to break by accident:

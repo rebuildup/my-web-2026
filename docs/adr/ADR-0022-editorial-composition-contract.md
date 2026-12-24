@@ -190,7 +190,7 @@ L3 pages         obligation（home / portfolio / about / …）と
 
 v0.26.3 本番の owner 再監査（#1551）は「あらゆる構図を `PageSection` /
 `Panel` / `Grid` へ強制する規則」と「一覧の無条件 `slice` / `limit`」を
-明確に否定した。したがって次の 2 点で §2.2 を改訂する。条文の原文は
+明確に否定した。したがって次の 4 点で §2.2 を改訂する。条文の原文は
 **決定の履歴**として残す（二重正本を作らないため、運用正本は引き続き
 `src/editorial/layout-system.md` と `quality/ui/contract.json`）。
 
@@ -210,10 +210,26 @@ v0.26.3 本番の owner 再監査（#1551）は「あらゆる構図を `PageSec
   `jsxPatterns[].note` はこの実態に同期した（旧文は「PageSection でなければ
   ならない」と読めた）。
 
-維持するもの: C-2（semantic token）、C-5（行の箱を作らない／§4.4 のカード
-判定）、C-6（共通操作）、C-7（3 ファイル目の重複 literal）、C-1/C-3/C-4 の
-「実退行」を捕まえる部分（面の所有・tone・座標）。allowlist で規範を迂回
-させる解決は引き続き禁止で、規範側を実態へ合わせるのが本節の指示である。
+- **C-3 を帯（band）に限定する。** 旧文は「任意の `backgroundColor` は
+  section-scale 面の決定」と読め、カードと帯を区別できなかった。結果として
+  正当な component surface がすべて allowlist 行きになった。新しい主語は
+  「同じ style object が surface を持ち、かつ viewport に跨り
+  （`width: 100%` / `gridColumn: 1 / -1`）、かつ block rhythm を持つ」帯のみ。
+  component surface の可否は §4.4（カード判定）、色は C-2（semantic token）。
+- **C-4 を「grid は preset」から「content coordinate の所有者は 1 つ」へ
+  置き換える。** bespoke な `gridTemplateColumns` は競合座標系ではなく
+  ページ構成の判断である（旧規則は 23 件の allowlist を生んだ）。実退行は
+  #1657 が実測した「measure から gutter をもう一度引く」型で、これは
+  `--gutter` / `sizes.measure` を含む幅・track・inline padding の式を
+  `editorial` と参照 Home 以外のファイルが再記述していることで検出できる。
+  C-4 には**allowlist を作らない**（第 2 の座標系は債務ではなく欠陥）。
+
+維持するもの: C-1（面決定の所有）、C-2（semantic token）、C-5（行の箱を
+作らない／§4.4 のカード判定）、C-6（共通操作）、C-7（3 ファイル目の重複
+literal）。allowlist で規範を迂回させる解決は引き続き禁止で、規範側を
+実態へ合わせるのが本節の指示である。allowlist は 105 件 → 46 件、
+suppressed 署名は 386 → 217 になった（規範を緩めたのではなく、実害の
+あった条項を撤回・限定した）。
 
 ### 2.3 variant / slot / composition の規則
 

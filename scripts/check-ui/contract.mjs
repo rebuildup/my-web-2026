@@ -112,7 +112,6 @@ function clauseToList(clause) {
 		'C-1': 'sectionAllowlist',
 		'C-2': 'colorAllowlist',
 		'C-3': 'sectionAllowlist',
-		'C-4': 'gridAllowlist',
 		'C-5': 'listAllowlist',
 		'C-6': 'controlAllowlist',
 		'C-7': 'sectionAllowlist',
@@ -137,11 +136,21 @@ const C1_SEPARATOR = new Set(
 	C1_RULES.map((rule) => rule.property).filter((name) => name.startsWith('border')),
 );
 
-const C3_PROPS = new Set(contract.clauses['C-3'].detection.styleProperties);
-const C3_PAD =
-	/^(paddingBlock|paddingBlockStart|paddingBlockEnd|marginBlock|marginBlockStart|marginBlockEnd|minHeight|height)$/;
+const C3 = contract.clauses['C-3'].detection;
+const C3_PROPS = new Set(C3.styleProperties);
+const C3_BLOCK = new Set(C3.blockRhythmProperties);
+const C3_BLEED_WIDTH = new Set(C3.fullBleed.widthProperties);
+const C3_BLEED_VALUES = C3.fullBleed.values.map((v) => v.replace(/\s+/g, ''));
+const C3_OWNERS = C3.ownerPaths ?? [];
 
-const C4_PROPS = new Set(contract.clauses['C-4'].styleProperties);
+// C-4 names the ONE owner of the content coordinate (the reading measure)
+// and forbids every other file from restating the formula. It deliberately
+// has no allowlist: a second copy of `min({sizes.measure}, 100% - var(--gutter)
+// * 2)` is the #1657 defect, not a debt entry.
+const C4 = contract.clauses['C-4'].detection;
+const C4_WIDTH = new Set(C4.widthProperties);
+const C4_COORDINATE = C4.coordinatePatterns.map((p) => new RegExp(p));
+const C4_OWNERS = C4.ownerPaths ?? [];
 
 const C5 = contract.clauses['C-5'].detection.jsxPatterns;
 const C5_FORBIDDEN_LI = new Set(C5[0].forbiddenStyleProperties);
@@ -175,6 +184,10 @@ function normalizeObject(node) {
 function checkObjectLiteral(node, file, sf, inCssCall) {
 	const names = new Set();
 	const values = new Map();
+	// raw initializer text, whitespace-stripped — C-4 matches the coordinate
+	// formula inside template literals and calc() calls, which `literalValue`
+	// (string/number literals only) cannot see.
+	const raw = new Map();
 	let hasSurface = false;
 	let hasBlockPad = false;
 	for (const prop of node.properties) {
@@ -184,9 +197,11 @@ function checkObjectLiteral(node, file, sf, inCssCall) {
 		names.add(name);
 		const v = literalValue(prop.initializer);
 		if (v !== null) values.set(name, v);
+		raw.set(name, prop.initializer.getText().replace(/\s+/g, ''));
 		if (C1_SURFACE.has(name)) hasSurface = true;
-		if (C1_BLOCK_PAD.has(name) || C3_PAD.test(name)) hasBlockPad = true;
+		if (C1_BLOCK_PAD.has(name) || C3_BLOCK.has(name)) hasBlockPad = true;
 	}
+	const owned = C3_OWNERS.includes(file) || C4_OWNERS.includes(file);
 
 	// C-2: color-valued properties with forbidden values
 	for (const name of names) {
@@ -216,16 +231,29 @@ function checkObjectLiteral(node, file, sf, inCssCall) {
 		}
 	}
 
-	// C-3: section-scale band (surface + block padding/min-height)
-	const hasC3Surface = [...names].some((n) => C3_PROPS.has(n));
-	if (hasC3Surface && hasBlockPad) {
-		add('C-3', file, sf, node, 'surface + block padding/min-height outside PageSection');
+	// C-3: a section BAND, not "any surface". Three facts must hold on the
+	// same style object: a surface, viewport span, and block rhythm. A
+	// component surface is C-2's subject (a semantic token) plus §4.4's
+	// "is this a card at all" decision — the narrower rule is what the
+	// 2026-12-24 re-audit asked for.
+	if (!owned) {
+		const hasC3Surface = [...names].some((n) => C3_PROPS.has(n));
+		const hasC3Bleed = [...names].some(
+			(n) => C3_BLEED_WIDTH.has(n) && C3_BLEED_VALUES.includes(values.get(n) ?? ''),
+		);
+		if (hasC3Surface && hasC3Bleed && hasBlockPad) {
+			add('C-3', file, sf, node, 'full-bleed surface band outside PageSection');
+		}
 	}
 
-	// C-4: bespoke grid tracks
-	for (const name of names) {
-		if (C4_PROPS.has(name)) {
-			add('C-4', file, sf, node, name);
+	// C-4: the content coordinate has ONE owner. Restating the reading-measure
+	// formula anywhere else is the #1657 double-gutter defect.
+	if (!owned) {
+		for (const name of C4_WIDTH) {
+			const text = raw.get(name);
+			if (text && C4_COORDINATE.some((re) => re.test(text))) {
+				add('C-4', file, sf, node, `${name} restates the content coordinate`);
+			}
 		}
 	}
 
@@ -419,7 +447,6 @@ const deduped = violations.filter((v) => {
 const ALLOWLIST_KEYS = {
 	sectionAllowlist: ['C-1', 'C-3'],
 	colorAllowlist: ['C-2'],
-	gridAllowlist: ['C-4'],
 	listAllowlist: ['C-5'],
 	controlAllowlist: ['C-6'],
 };

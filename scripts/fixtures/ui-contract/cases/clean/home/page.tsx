@@ -8,6 +8,10 @@ const fine = css({ color: 'text.default', padding: '4', display: 'flex', gap: '2
 // abstraction on the other pages.
 const pageGrid = css({ display: 'grid', gap: '10' });
 const sectionLayout = css({ display: 'grid', gap: '3', minWidth: '0' });
+// C-4 negative fixture: a bespoke track list is a page decision, and the
+// content coordinate is composed from the token, not restated.
+const bespokeGrid = css({ display: 'grid', gridTemplateColumns: '1fr 1fr' });
+const measureBox = css({ maxWidth: 'measure' });
 
 export function CleanPage({ items }: { items: string[] }) {
 	return (
@@ -22,6 +26,9 @@ export function CleanPage({ items }: { items: string[] }) {
 			<div className={pageGrid}>
 				<section className={sectionLayout} aria-labelledby="clean-h2">
 					<h2 id="clean-h2">layout-only section</h2>
+					<div className={bespokeGrid}>
+						<div className={measureBox}>measure</div>
+					</div>
 				</section>
 			</div>
 		</div>

@@ -52,7 +52,6 @@ describe('check-ui-contract', () => {
 		}
 		for (const key of [
 			'colorAllowlist',
-			'gridAllowlist',
 			'sectionAllowlist',
 			'controlAllowlist',
 			'listAllowlist',
@@ -75,6 +74,19 @@ describe('check-ui-contract', () => {
 		assert.ok(
 			contract.contract.notes.some((n) => n.startsWith('RETIRED') && n.includes('C-8')),
 			'the retirement is recorded in contract.notes',
+		);
+	});
+
+	it('gives C-4 no waiver list (one owner for the content coordinate)', () => {
+		const contract = JSON.parse(readFileSync(REAL_CONTRACT, 'utf8'));
+		assert.equal(
+			contract.gridAllowlist,
+			undefined,
+			'the grid allowlist is retired with the preset rule',
+		);
+		assert.ok(
+			contract.clauses['C-4'].detection.ownerPaths.includes('src/routes/index.tsx'),
+			'the reference Home is named as the coordinate owner inside the clause',
 		);
 	});
 
@@ -106,14 +118,17 @@ describe('check-ui-contract', () => {
 			'C-1': 'sectionAllowlist',
 			'C-2': 'colorAllowlist',
 			'C-3': 'sectionAllowlist',
-			'C-4': 'gridAllowlist',
 			'C-5': 'listAllowlist',
 			'C-6': 'controlAllowlist',
 		};
+		// C-4 deliberately has no allowlist: the content coordinate has one
+		// owner, so "restates the formula" is a fix, not a debt entry. Those
+		// violations stay live through the whole test.
 		const contract = JSON.parse(readFileSync(FIXTURE_CONTRACT, 'utf8'));
 		const groups = new Map();
 		for (const v of first.data.violations) {
 			const ln = LIST[v.clause];
+			if (!ln) continue;
 			const key = `${ln}${v.file}`;
 			if (!groups.has(key)) groups.set(key, { ln, file: v.file, sig: new Map() });
 			const g = groups.get(key);
@@ -135,9 +150,14 @@ describe('check-ui-contract', () => {
 		const contractPath = join(dir, 'contract.json');
 		writeFileSync(contractPath, JSON.stringify(contract));
 
-		// 2. mirrored allowlist -> gate green
-		const second = runGate(['--root', VIOLATING, '--contract', contractPath]);
-		assert.equal(second.status, 0, second.stdout + second.stderr);
+		// 2. mirrored allowlist -> only the unwaivable C-4 stays live
+		const second = runJson(['--root', VIOLATING, '--contract', contractPath]);
+		assert.equal(second.status, 1);
+		assert.deepEqual(
+			[...new Set(second.data.violations.map((v) => v.clause))],
+			['C-4'],
+			'every clause except C-4 is waived by its mirror entry',
+		);
 
 		// 3. remove one signature -> that violation is live again
 		const narrowed = JSON.parse(JSON.stringify(contract));

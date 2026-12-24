@@ -117,7 +117,7 @@ PR レビューでは変更行だけを見て次の 3 問に答える
    生要素をスタイルしていないか。同じ見た目が他で必要なら
    variant/slot の追加を提案する。
 2. **契約外スタイル**: `quality/ui/contract.json` の C-1〜C-7 に
-   触れる変更（section 級 padding・raw color・独自 grid・
+   触れる変更（section 級 padding・raw color・座標式の再記述・
    `<li>` box・手書き control・3 ファイル目の重複 literal）が
    ないか。allowlist 追加は理由の記載を要求する。一覧の件数は
    契約ではなく、実画面の密度として判断する。

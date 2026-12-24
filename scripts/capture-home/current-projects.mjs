@@ -48,7 +48,7 @@
  * Why a generated harness instead of the Storybook gallery
  * --------------------------------------------------------
  * `pnpm run build-storybook` in this repository emits a MANAGER-ONLY static
- * build (no `iframe.html`) — see `scripts/capture-error/state-gallery.mjs`
+ * build (no `iframe.html`) — see `scripts/lib/capture.mjs`
  * (Issue #501). So the harness below imports the SHIPPED story module and
  * renders the story's own `render()` output: the capture and the Storybook
  * gallery cannot drift.
@@ -90,8 +90,8 @@ import {
 	SCREENSHOT_QUALITY,
 	assertWebpOutputPath,
 	screenshotBudgetVerdict,
-	serveDirectory,
-} from '../capture-error/state-gallery.mjs';
+} from '../lib/capture.mjs';
+import { serveDirectory } from '../lib/runtime/server.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 

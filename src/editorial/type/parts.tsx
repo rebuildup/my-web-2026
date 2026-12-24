@@ -36,13 +36,13 @@ import { SectionHeading } from '../primitives/blocks/scaffold/SectionHeading.tsx
  * decide (the Issue explicitly says not to depend on an undetermined
  * page placement). The Storybook gallery
  * (`language-of-parts.stories.tsx`) and
- * `scripts/capture-language/of-parts.mjs` both render THIS module, so
+ * the (Issue #1621 removed) capture both rendered THIS module, so
  * the picture a reviewer reads and the picture the capture measures are
  * the same DOM.
  *
  * Contract with the harness
  * -------------------------
- * `scripts/capture-language/of-parts.mjs` reads, in the live DOM:
+ * the removed capture read, in the live DOM:
  *   - `document.documentElement.lang` — SC 3.1.1, which must equal
  *     {@link DOCUMENT_LANGUAGE};
  *   - `[data-language-document]` — one per body, valued by the fixture

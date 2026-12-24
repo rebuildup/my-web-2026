@@ -13,7 +13,7 @@
 | 項目 | 値 |
 | --- | --- |
 | 描画対象 | `src/editorial/errors/error-states.stories.tsx` の `Editorial/ErrorStates` → `Gallery`（shipped story を harness が直接 import して描画） |
-| capture 手段 | `pnpm run capture:error-states`（`node scripts/capture-error/state-gallery.mjs`。`.tmp/` に Vite harness を生成 → loopback 配信 → Playwright Chromium → `sharp` で WebP 化） |
+| capture 手段 | 撤去（Issue #1621）。当時は `pnpm run capture:error-states`（`.tmp/` に Vite harness → loopback 配信 → Playwright Chromium → `sharp`）。共有 helper は `scripts/lib/capture.mjs` と `scripts/lib/runtime/server.mjs` が引き継ぐ |
 | 描画 CSS | リポジトリの Panda 設定（`postcss.config.mjs` → `panda.config.ts`）を harness の Vite build に渡したもの。すなわち実際の `src/styles.css` |
 | viewport / DPR | 1440 x 900 / 1（`fullPage` 撮影） |
 | 生成物サイズ | 1440 x 2768 px、**114 kB** WebP（quality 80、budget 300 kB） |
@@ -21,7 +21,7 @@
 | 再現性 | **encode 段は決定的、ブラウザ撮影は byte 再現ではない**（プロセス間でも差が出る）。再生成は視覚的に同一であることを目標とする |
 | 本番非破壊 | 既定で外部通信なし。local harness build と loopback 配信のみ。deploy / remote binding / secret 値の読み出しは無い |
 
-Issue は `.png` 経路を指定しているが、本リポジトリで **初めて commit する画像 artefact** であり、PNG のままでは 1440x2768 の本文稠密画面に対して検証 artefact として大きすぎる（117,188 bytes → WebP 114 kB、quality 80、budget 300 kB）ため **`.webp`** を commit した。`scripts/capture-error/state-gallery.mjs` は `.webp` 以外の出力先を拒否し、中間 PNG は削除する。
+Issue は `.png` 経路を指定しているが、本リポジトリで **初めて commit する画像 artefact** であり、PNG のままでは 1440x2768 の本文稠密画面に対して検証 artefact として大きすぎる（117,188 bytes → WebP 114 kB、quality 80、budget 300 kB）ため **`.webp`** を commit した。当時の harness は `.webp` 以外の出力先を拒否し、中間 PNG は削除していた（その契約は `scripts/lib/capture.mjs` の `assertWebpOutputPath` が引き継ぐ）。
 
 ## 2. 画面が示している条件
 

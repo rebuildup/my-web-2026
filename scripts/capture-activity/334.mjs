@@ -34,7 +34,7 @@
  * story's own `render()` output, so the capture and the Storybook
  * surface cannot drift. `pnpm run build-storybook` emits a
  * manager-only static build (no `iframe.html`) — see
- * `scripts/capture-error/state-gallery.mjs` (Issue #501).
+ * `scripts/lib/capture.mjs` (Issue #501).
  *
  * Safety
  * ------
@@ -57,7 +57,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { serveDirectory } from '../capture-error/state-gallery.mjs';
+import { serveDirectory } from '../lib/runtime/server.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 

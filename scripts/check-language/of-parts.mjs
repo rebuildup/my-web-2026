@@ -82,9 +82,6 @@ const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 /** The shipped document element (SC 3.1.1). */
 export const DOCUMENT_ROOT = 'src/routes/__root.tsx';
 
-/** The capture that photographs the Storybook gallery for this Issue. */
-export const CAPTURE_SCRIPT = 'scripts/capture-language/of-parts.mjs';
-
 /** The story the capture renders, and the marker it waits for. */
 export const STORY_MODULE = 'src/editorial/type/parts.stories.tsx';
 export const STORY_EXPORT = 'Gallery';
@@ -292,37 +289,28 @@ export function readExportedString(source, name) {
 }
 
 /**
- * The capture-drift rule: the capture must still point at this fixture
- * (pure, over source text).
+ * The story contract: the gallery the verification rendered must still be
+ * the story this gate expects (pure, over source text).
+ *
+ * It used to read the capture script's declared constants as well — the
+ * capture told the reader which story it photographed. The capture was
+ * removed with its committed image (Issue #1621), so the story module is now
+ * the only participant and the check is about the story alone.
  */
-export function auditCaptureDrift({ storySource, captureSource }) {
+export function auditStoryContract({ storySource }) {
 	const errors = [];
 	const fail = (rule, message) => errors.push({ rule, message });
 	// A story may export the gallery as a component (`export function`) or
 	// as a Storybook story object (`export const … = { render }`); the
-	// capture reads `.render?.()`, so both shapes have to be recognised
-	// here rather than only the one this repository happens to use.
+	// removed capture read `.render?.()`, so both shapes are still accepted.
 	if (!new RegExp(`export (?:function|const) ${STORY_EXPORT}\\b`).test(storySource)) {
-		fail('capture-drift', `${STORY_MODULE} does not export ${STORY_EXPORT}.`);
+		fail('story-drift', `${STORY_MODULE} does not export ${STORY_EXPORT}.`);
 	}
 	if (!storySource.includes(`data-testid="${STORY_TEST_ID}"`)) {
 		fail(
-			'capture-drift',
-			`${STORY_MODULE} does not carry data-testid="${STORY_TEST_ID}", the capture's readiness marker. Without it the capture would photograph an empty page and still write a plausible artefact.`,
+			'story-drift',
+			`${STORY_MODULE} does not carry data-testid="${STORY_TEST_ID}", the readiness marker the verification used. Without it a renderer would photograph an empty page and still write a plausible artefact.`,
 		);
-	}
-	for (const [name, expected] of [
-		['STORY_MODULE', STORY_MODULE],
-		['STORY_EXPORT', STORY_EXPORT],
-		['GALLERY_TEST_ID', STORY_TEST_ID],
-	]) {
-		const declared = readExportedString(captureSource, name);
-		if (declared !== expected) {
-			fail(
-				'capture-drift',
-				`${CAPTURE_SCRIPT} declares ${name} = ${JSON.stringify(declared)}, the gate expects ${JSON.stringify(expected)}; the verification artefact would go stale.`,
-			);
-		}
 	}
 	return errors;
 }
@@ -365,9 +353,8 @@ export async function runGate(argv = process.argv.slice(2)) {
 	const audit = auditLanguageFixture(policy, declaredDocumentLanguage);
 	const errors = [
 		...audit.errors,
-		...auditCaptureDrift({
+		...auditStoryContract({
 			storySource: readFileSync(join(REPO_ROOT, STORY_MODULE), 'utf8'),
-			captureSource: readFileSync(join(REPO_ROOT, CAPTURE_SCRIPT), 'utf8'),
 		}),
 	];
 

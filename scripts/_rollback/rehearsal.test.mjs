@@ -1,25 +1,9 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import {
-	PAGE_TEST_ID,
-	PATH_TEST_ID,
-	SCREENSHOT_BUDGET_BYTES,
-	SCREENSHOT_MAX_WIDTH,
-	SCREENSHOT_QUALITY_LADDER,
-	assertWebpOutputPath,
-	isLoopbackRequestUrl,
-	parseArgs,
-	promoteStagedCapture,
-	renderRollbackRehearsalHtml,
-	resolveStaticTarget,
-	screenshotBudgetVerdict,
-	stagedCapturePath,
-} from '../capture/design/rollback.mjs';
 import {
 	SIMULATION_SCENARIOS,
 	UNKNOWN_FAILURE_SCENARIO,
@@ -536,101 +520,5 @@ describe('rollback rehearsal — the sensitive-value guard', () => {
 		);
 		const findings = findSensitiveInText('first line\nsecond line\nAKIA' + 'IOSFODNN7EXAMPLE');
 		assert.equal(findings[0].line, 3);
-	});
-});
-
-describe('rollback rehearsal — the capture artefact', () => {
-	it('refuses a non-WebP output path', () => {
-		assert.throws(() => assertWebpOutputPath('docs/verification/ops/rollback-rehearsal.png'));
-		assert.doesNotThrow(() =>
-			assertWebpOutputPath('docs/verification/ops/rollback-rehearsal.webp'),
-		);
-	});
-
-	it('keeps the width cap and the budget, and offers a descending quality ladder', () => {
-		assert.equal(SCREENSHOT_MAX_WIDTH, 1600);
-		assert.equal(SCREENSHOT_BUDGET_BYTES, 300 * 1024);
-		assert.deepEqual(SCREENSHOT_QUALITY_LADDER, [80, 72, 64, 56]);
-		for (let index = 1; index < SCREENSHOT_QUALITY_LADDER.length; index += 1) {
-			assert.ok(SCREENSHOT_QUALITY_LADDER[index] < SCREENSHOT_QUALITY_LADDER[index - 1]);
-		}
-	});
-
-	it('decides the budget verdict on the byte count', () => {
-		assert.equal(screenshotBudgetVerdict(SCREENSHOT_BUDGET_BYTES).withinBudget, true);
-		assert.equal(screenshotBudgetVerdict(SCREENSHOT_BUDGET_BYTES + 1).withinBudget, false);
-	});
-
-	it('renders one path card per rehearsed path', () => {
-		const result = runRollbackRehearsal();
-		const html = renderRollbackRehearsalHtml(result);
-		assert.ok(html.includes(`data-testid="${PAGE_TEST_ID}"`));
-		const cards = html.split(`data-testid="${PATH_TEST_ID}"`).length - 1;
-		assert.equal(cards, result.summary.pathCount);
-		assert.equal(assertNoSensitiveInText(html).ok, true);
-	});
-
-	it('advertises a regeneration command that exists in package.json', () => {
-		const html = renderRollbackRehearsalHtml(runRollbackRehearsal());
-		const match = /Regenerate: <code>pnpm run ([^<]+)<\/code>/.exec(html);
-		assert.ok(match, 'the page states how to regenerate the artefact');
-		const pkg = JSON.parse(readFileSync(join(REPO_ROOT, 'package.json'), 'utf8'));
-		assert.ok(
-			typeof pkg.scripts[match[1]] === 'string',
-			`package.json has no "${match[1]}" script to regenerate the artefact with`,
-		);
-	});
-
-	it('serves the report page at the root instead of the directory', () => {
-		const dir = mkdtempSync(join(tmpdir(), 'rollback-rehearsal-'));
-		try {
-			writeFileSync(join(dir, 'index.html'), '<!doctype html><title>x</title>');
-			const root = resolveStaticTarget(dir, '/');
-			assert.equal(root.status, 200);
-			assert.equal(root.file, join(dir, 'index.html'));
-			assert.equal(resolveStaticTarget(dir, '/missing.html').status, 404);
-			assert.equal(resolveStaticTarget(dir, '/../escape').status, 403);
-		} finally {
-			rmSync(dir, { recursive: true, force: true });
-		}
-	});
-
-	it('stages a candidate away from the committed path and promotes it only on success', () => {
-		const dir = mkdtempSync(join(tmpdir(), 'rollback-rehearsal-'));
-		try {
-			const screenshot = join(dir, 'rollback-rehearsal.webp');
-			const staged = stagedCapturePath(screenshot, dir);
-			assert.notEqual(staged, screenshot);
-			mkdirSync(dirname(staged), { recursive: true });
-			writeFileSync(staged, 'candidate');
-			promoteStagedCapture({ staged, screenshot, repoRoot: dir });
-			assert.equal(readFileSync(screenshot, 'utf8'), 'candidate');
-		} finally {
-			rmSync(dir, { recursive: true, force: true });
-		}
-	});
-});
-
-describe('rollback rehearsal — the capture stays on the loopback host', () => {
-	it('treats loopback URLs as local and everything else as outbound', () => {
-		assert.equal(isLoopbackRequestUrl('http://127.0.0.1:51234/index.html'), true);
-		assert.equal(isLoopbackRequestUrl('http://localhost:51234/index.html'), true);
-		assert.equal(isLoopbackRequestUrl('https://api.github.com/repos'), false);
-		assert.equal(isLoopbackRequestUrl('https://rebuildup.dev/'), false);
-	});
-});
-
-describe('rollback rehearsal — the CLI contract', () => {
-	it('defaults to the committed WebP path and rejects an unknown option', () => {
-		const options = parseArgs([]);
-		assert.equal(options.screenshot, 'docs/verification/ops/rollback-rehearsal.webp');
-		assert.throws(() => parseArgs(['--unknown-option']));
-	});
-
-	it('reads the base options', () => {
-		const options = parseArgs(['--width=1200', '--no-capture', '--json-out=.tmp/r.json']);
-		assert.equal(options.width, 1200);
-		assert.equal(options.capture, false);
-		assert.equal(options.jsonOut, '.tmp/r.json');
 	});
 });

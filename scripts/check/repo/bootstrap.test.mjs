@@ -128,6 +128,29 @@ describe('E2E local D1 bootstrap wiring (Issue #262)', () => {
 		);
 	});
 
+	it('locates the repository root without counting parent segments', () => {
+		const code = stripComments(readFileSync(GLOBAL_SETUP, 'utf8'));
+
+		// Issue #1623: the file's depth changed when `browser/` became
+		// `tests/browser/`, and a hard-coded number of `..` segments
+		// silently resolved to `<repoRoot>/tests`. The state directory then
+		// looked empty and the whole E2E gate went red for a state that was
+		// there. Anchor on `package.json` instead of on depth.
+		assert.match(
+			code,
+			/findRepoRoot\(dirname\(fileURLToPath\(import\.meta\.url\)\)\)/,
+			'tests/browser/global-setup.ts must find the repository root by walking up from its\n' +
+				'own directory to the nearest package.json. Counting `..` segments encodes this\n' +
+				"file's depth, which is exactly what the tests/ move changed.",
+		);
+		assert.doesNotMatch(
+			code,
+			/resolve\(\s*fileURLToPath\(import\.meta\.url\)\s*,\s*['"]\.\./,
+			'tests/browser/global-setup.ts must not compute the repository root by appending\n' +
+				'parent segments to its own file path.',
+		);
+	});
+
 	it('makes globalSetup a real, fail-closed artifact check', () => {
 		const code = stripComments(readFileSync(GLOBAL_SETUP, 'utf8'));
 

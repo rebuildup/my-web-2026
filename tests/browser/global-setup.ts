@@ -48,7 +48,7 @@
  *   run before the server binds.
  */
 import { existsSync, readdirSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LOCAL_STATE_DIR } from '../../scripts/_cloudflare/identity.mjs';
 
@@ -60,9 +60,29 @@ import { LOCAL_STATE_DIR } from '../../scripts/_cloudflare/identity.mjs';
  */
 const REQUIRED_TABLES = ['portfolio_project', 'portfolio_link', 'portfolio_media'];
 
-// `import.meta.url` for `browser/global-setup.ts` is `<repoRoot>/browser/global-setup.ts`.
-// Walk up to reach the repository root that owns the local D1 state directory.
-const repoRoot = resolve(fileURLToPath(import.meta.url), '..', '..');
+/**
+ * The repository root that owns the local D1 state directory.
+ *
+ * Found by walking UP to the nearest ancestor with a `package.json`, never by
+ * counting `..` segments (Issue #1623). Counting encoded this file's depth in
+ * the path: when `browser/` became `tests/browser/`, the same pair of parent
+ * segments resolved to `<repoRoot>/tests`, so the gate looked for `.tmp/d1state`
+ * one level short and reported "holds no database" for a state that was there.
+ * Depth is a property of the move; the root is a property of the repository.
+ */
+export function findRepoRoot(start: string): string {
+	let dir = start;
+	for (;;) {
+		if (existsSync(resolve(dir, 'package.json'))) return dir;
+		const parent = dirname(dir);
+		if (parent === dir) {
+			throw new Error(`no package.json above ${start}: cannot locate the repository root`);
+		}
+		dir = parent;
+	}
+}
+
+const repoRoot = findRepoRoot(dirname(fileURLToPath(import.meta.url)));
 
 /**
  * The local D1 database `cf d1 --persist-to` writes, as opposed to the

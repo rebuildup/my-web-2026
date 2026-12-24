@@ -73,7 +73,7 @@
 	"/links": {
 		"ogType": "website",
 		"ogTitle": "リンク集 / Links — rebuildup.dev",
-		"ogDescription": "公開している外部アカウントとサイト内ページの一覧。連絡先は /contact の verified channel を参照。",
+		"ogDescription": "公開している外部アカウントとサイト内ページの一覧。連絡先は /contact の連絡経路を参照。",
 		"ogUrl": "https://rebuildup.dev/links"
 	},
 	"/commission": {
@@ -97,7 +97,7 @@
 	"/contact": {
 		"ogType": "website",
 		"ogTitle": "Contact — rebuildup.dev",
-		"ogDescription": "現在 re-verified されている contact channel だけを掲載しています。Channel は用途別に明示しています。",
+		"ogDescription": "公開している連絡経路の一覧です。各アカウントの用途を添えているので、用件に合うものを選べます。",
 		"ogUrl": "https://rebuildup.dev/contact"
 	},
 	"/tools": {

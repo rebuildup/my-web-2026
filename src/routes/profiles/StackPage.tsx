@@ -979,7 +979,7 @@ function ClosingBand() {
 				</div>
 				<p lang="ja" className={cx(sectionNote, css({ margin: '0' }))}>
 					この一覧は公開リポジトリの設定ファイルと検証記録から生成しています。技術選定の背景・記事執筆の相談・掲載の訂正は
-					contact の verified channel から、実装の一次情報は GitHub repository からどうぞ。
+					contact の連絡経路から、実装の一次情報は GitHub repository からどうぞ。
 				</p>
 				<Cluster gap="3">
 					<Button as="a" href="/contact" variant="primary">

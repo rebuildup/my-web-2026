@@ -49,6 +49,7 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { R2_BUCKET_NAME } from '../_cloudflare/identity.mjs';
+import { parseArg } from '../lib/cli.mjs';
 import { putObject } from '../lib/runtime/r2.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -84,13 +85,6 @@ if (apply && target !== 'local') {
 		'[media] --target=remote is not supported by this script; it is a LOCAL-ONLY seeding path. For a production R2 upload use the publication driver, which requires an explicit execute plus CLOUDFLARE_R2_API_TOKEN.',
 	);
 	process.exit(2);
-}
-
-function parseArg(set, name) {
-	for (const a of set) {
-		if (a.startsWith(`${name}=`)) return a.slice(name.length + 1);
-	}
-	return null;
 }
 
 /** Host → asset classification. */

@@ -89,6 +89,7 @@ import {
 } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseArg } from '../lib/cli.mjs';
 import { escapeHtml } from '../lib/html.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -1354,13 +1355,6 @@ ${rows}
 // ---------------------------------------------------------------------------
 // CLI
 // ---------------------------------------------------------------------------
-
-function parseArg(args, name) {
-	for (const arg of args) {
-		if (arg.startsWith(`${name}=`)) return arg.slice(name.length + 1);
-	}
-	return null;
-}
 
 export function main(argv) {
 	const args = argv.slice(2);

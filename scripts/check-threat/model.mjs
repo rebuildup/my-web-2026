@@ -120,6 +120,7 @@ import { fileURLToPath } from 'node:url';
 import { AUDIT_ONLY_SECRETS, REQUIRED_RUNTIME_SECRETS } from '../_cloudflare/contract.mjs';
 import { parseGateProfile, resolveGatePlan } from '../_quality/gate-plan.mjs';
 import { looksLikeCredentialValue } from '../_secret/scan.mjs';
+import { parseArg } from '../lib/cli.mjs';
 import { escapeHtml } from '../lib/html.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
@@ -981,13 +982,6 @@ export const PROBE_FIXTURES = [
 ];
 
 export { escapeHtml };
-
-function parseArg(argv, name) {
-	for (const arg of argv) {
-		if (arg.startsWith(`${name}=`)) return arg.slice(name.length + 1);
-	}
-	return null;
-}
 
 function main(argv) {
 	const root = resolve(argv.includes('--root') ? argv[argv.indexOf('--root') + 1] : REPO_ROOT);

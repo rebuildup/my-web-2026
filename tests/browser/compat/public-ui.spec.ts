@@ -28,7 +28,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
-import { NAV_ROSTER } from '../../../browser/nav-roster.ts';
+import { NAV_ROSTER } from '../nav-roster.ts';
 import { COMPAT_ROUTES, assertRouteContract, observeRoute } from './contract.ts';
 import type { CompatRoute } from './contract.ts';
 

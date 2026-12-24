@@ -365,11 +365,27 @@ function WorkCard({ project }: { project: PortfolioProject }) {
 	const media = coverOf(project);
 	const facts = [kindWords(project), yearOf(project)].filter(Boolean).join(' · ');
 	return (
-		<article className={css({ display: 'flex', flexDirection: 'column', gap: '3', minWidth: '0' })}>
+		<article className={css({ display: 'flex', minWidth: '0' })}>
+			{/*
+			 * ONE link per card, wrapping the frame AND the title.
+			 *
+			 * The first cut had two anchors (frame, title) and the frame
+			 * anchor's only content was an `<img>`: for a work whose cover
+			 * row carries an empty `alt`, that anchor had NO accessible
+			 * name at all — axe `link-name` on the built tree, and a
+			 * screen reader announcing "link" twice for one work. The
+			 * owner's own words are the other half of the same fix: the
+			 * whole card is the target.
+			 */}
 			<a
 				href={`/portfolio/${project.slug}`}
 				className={css({
-					display: 'block',
+					display: 'flex',
+					flexDirection: 'column',
+					gap: '3',
+					minWidth: '0',
+					textDecoration: 'none',
+					color: 'text.default',
 					_focusVisible: {
 						outlineWidth: '2px',
 						outlineStyle: 'solid',
@@ -409,16 +425,17 @@ function WorkCard({ project }: { project: PortfolioProject }) {
 						<span className={css(noteSansSm, { color: 'text.muted' })}>プレビュー未登録</span>
 					</span>
 				)}
+				<h3 className={cx(cardTitleClassName, css({ margin: '0' }))}>{project.title}</h3>
+				{facts ? (
+					<span className={css(eyebrowMonoXs, { color: 'text.muted' })}>{facts}</span>
+				) : null}
+				<p
+					lang="ja"
+					className={css(noteSansSm, { lineClamp: '2', overflowWrap: 'anywhere', margin: '0' })}
+				>
+					{project.summary}
+				</p>
 			</a>
-			<h3 className={cardTitleClassName}>
-				<a href={`/portfolio/${project.slug}`} className={cardTitleLinkClassName}>
-					{project.title}
-				</a>
-			</h3>
-			{facts ? <span className={css(eyebrowMonoXs, { color: 'text.muted' })}>{facts}</span> : null}
-			<p lang="ja" className={css(noteSansSm, { lineClamp: '2', overflowWrap: 'anywhere' })}>
-				{project.summary}
-			</p>
 		</article>
 	);
 }

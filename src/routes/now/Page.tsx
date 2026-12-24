@@ -710,10 +710,18 @@ function ObservedFigure({
 					</Grid>
 				) : null}
 				{compactRows.length > 0 ? (
+					/*
+					 * The tail of the ranking is SHORT rows (rank, name, commits,
+					 * last update), so on a wide viewport they pair up instead of
+					 * running as a single column — the PC composition uses the
+					 * width the row does not need, while the phone keeps the
+					 * single stack (Issue #1557, #1551 requirement 2: the mobile
+					 * stack is not the PC layout).
+					 */
 					<Grid
 						as="ol"
 						data-testid="now-observed-compact"
-						columns={1}
+						columns={2}
 						gap="2"
 						className={listResetClassName}
 					>

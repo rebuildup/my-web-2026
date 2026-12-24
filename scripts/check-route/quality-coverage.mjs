@@ -76,9 +76,9 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseArg } from '../lib/cli.mjs';
 import { headSha } from '../lib/git.mjs';
-import { escapeHtml } from '../lib/text/escape.mjs';
-import { escapeRegExp } from '../lib/text/escape.mjs';
+import { escapeHtml, escapeRegExp } from '../lib/text/escape.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
@@ -704,13 +704,6 @@ ${reasonRows}
 </body>
 </html>
 `;
-}
-
-function parseArg(argv, name) {
-	for (const arg of argv) {
-		if (arg.startsWith(`${name}=`)) return arg.slice(name.length + 1);
-	}
-	return null;
 }
 
 function main(argv) {

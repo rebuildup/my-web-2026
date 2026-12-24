@@ -36,6 +36,7 @@ import { basename, dirname, extname, join, resolve } from 'node:path';
  */
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
+import { parseArg } from '../lib/cli.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../../');
@@ -95,13 +96,6 @@ const HEADING_TO_SECTION = [
 		patterns: [/^#{1,3}\s*(振り返り|レトロスペクティブ|retrospective)(?=\s|$)/i],
 	},
 ];
-
-function parseArg(set, name) {
-	for (const a of set) {
-		if (a.startsWith(`${name}=`)) return a.slice(name.length + 1);
-	}
-	return null;
-}
 
 function findRefRoot(startDir) {
 	const cwdCandidate = resolve(process.cwd(), '.reference/my-web-2025');

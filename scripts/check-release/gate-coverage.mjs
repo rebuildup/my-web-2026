@@ -111,6 +111,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseArg } from '../lib/cli.mjs';
 import { headSha } from '../lib/git.mjs';
 import { escapeHtml } from '../lib/text/escape.mjs';
 
@@ -964,13 +965,6 @@ ${probeBlocks}
 </body>
 </html>
 `;
-}
-
-function parseArg(argv, name) {
-	for (const arg of argv) {
-		if (arg.startsWith(`${name}=`)) return arg.slice(name.length + 1);
-	}
-	return null;
 }
 
 function main(argv) {

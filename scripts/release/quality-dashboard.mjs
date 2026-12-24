@@ -74,6 +74,7 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'no
 import os from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseArg } from '../lib/cli.mjs';
 import { escapeHtml } from '../lib/text/escape.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -846,13 +847,6 @@ ${envInfoRows}
 </body>
 </html>
 `;
-}
-
-function parseArg(argv, name) {
-	for (const arg of argv) {
-		if (arg.startsWith(`${name}=`)) return arg.slice(name.length + 1);
-	}
-	return null;
 }
 
 /** Value of a space-separated flag, or null when the next token is another flag. */

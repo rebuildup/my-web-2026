@@ -51,6 +51,7 @@ import { mkdirSync, statSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseArg } from '../lib/cli.mjs';
 import {
 	DEFAULT_ROSTER_PATH,
 	DEFAULT_RUN_RECORD_PATH,
@@ -165,13 +166,6 @@ function parseList(value) {
 		.split(',')
 		.map((entry) => entry.trim())
 		.filter((entry) => entry.length > 0);
-}
-
-function parseArg(argv, name) {
-	for (const arg of argv) {
-		if (arg.startsWith(`${name}=`)) return arg.slice(name.length + 1);
-	}
-	return null;
 }
 
 /** Value of a space-separated flag, or null when the next token is another flag. */

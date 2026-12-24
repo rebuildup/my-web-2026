@@ -81,6 +81,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { executeBatch, queryRows } from '../d1/driver.mjs';
+import { parseArg } from '../lib/cli.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../../');
@@ -514,13 +515,6 @@ export function renderMarkdownReport({ target, repairs, manualFindings }) {
 // ---------------------------------------------------------------------------
 // CLI boundary
 // ---------------------------------------------------------------------------
-
-function parseArg(set, name) {
-	for (const arg of set) {
-		if (arg.startsWith(`${name}=`)) return arg.slice(name.length + 1);
-	}
-	return null;
-}
 
 function loadRows(target) {
 	// Same read surface as scripts/verify/portfolio.mjs: `scripts/d1/driver.mjs#queryRows`,

@@ -62,6 +62,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { looksLikeCredentialValue } from '../_secret/scan.mjs';
+import { parseArg } from '../lib/cli.mjs';
 import { headSha } from '../lib/git.mjs';
 import { escapeHtml } from '../lib/text/escape.mjs';
 
@@ -657,13 +658,6 @@ working tree only — no Worker, no network, no D1/R2, no secret, and it merges 
 /* ------------------------------------------------------------------ *
  * CLI
  * ------------------------------------------------------------------ */
-
-function parseArg(argv, name) {
-	for (const arg of argv) {
-		if (arg.startsWith(`${name}=`)) return arg.slice(name.length + 1);
-	}
-	return null;
-}
 
 const USAGE = `Usage: node scripts/check-security/disclosure.mjs [--manifest=<path>] [--report=<file>] [--fixture=<file>]
 

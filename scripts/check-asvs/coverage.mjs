@@ -72,6 +72,7 @@ import {
 	collectSurfaces as collectRunnerAwareSurfaces,
 	parseProfileComponents,
 } from '../check-release/gate-coverage.mjs';
+import { parseArg } from '../lib/cli.mjs';
 import { headSha } from '../lib/git.mjs';
 import { escapeHtml } from '../lib/text/escape.mjs';
 
@@ -676,13 +677,6 @@ node --test scripts/check-asvs/coverage.test.mjs</pre>
 /* ------------------------------------------------------------------ *
  * CLI
  * ------------------------------------------------------------------ */
-
-function parseArg(argv, name) {
-	for (const arg of argv) {
-		if (arg.startsWith(`${name}=`)) return arg.slice(name.length + 1);
-	}
-	return null;
-}
 
 function main(argv) {
 	const rootArg = parseArg(argv, '--root');

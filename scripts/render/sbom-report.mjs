@@ -28,6 +28,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { generateSbom, identityKey } from '../generate/sbom.mjs';
+import { parseArg } from '../lib/cli.mjs';
 import { escapeHtml } from '../lib/text/escape.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -313,12 +314,6 @@ export function renderReport(bom, model = buildReportModel(bom)) {
   </body>
 </html>
 `;
-}
-
-function parseArg(argv, name) {
-	const prefix = `--${name}=`;
-	const found = argv.find((value) => value.startsWith(prefix));
-	return found ? found.slice(prefix.length) : null;
 }
 
 function main() {

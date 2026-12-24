@@ -25,8 +25,6 @@ in a versioned baseline, and only *new* findings fail `validate:fast`.
 | Entry | Root cause |
 | --- | --- |
 | `postcss.config.mjs` (entry) | Loaded implicitly by Vite/Panda's PostCSS pipeline; not imported anywhere. |
-| `scripts/_no/wrangler-hook.mjs` (entry) | Loaded via `node --import` by `scripts/check/repo/wrangler.mjs` (string reference, not an import). |
-| `scripts/_no/wrangler-resolver.mjs` (entry) | Referenced by `scripts/_no/wrangler-hook.mjs` through `import.meta.resolve` string. |
 | `scripts/run/deploy-inner.mjs` (entry) | Spawned as a child process by `scripts/deploy/with-secrets.mjs`. |
 | `src/cloudflare/workers-stub.ts` (entry) | Client-bundle alias target resolved by string in `vite.config.ts`. |
 | `ignoreDependencies: cloudflare` | Ambient virtual module emitted by `cf workers types`; not an npm package. |

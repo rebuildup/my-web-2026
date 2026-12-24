@@ -1,30 +1,29 @@
 /**
- * Runtime independence from Wrangler (Issue #247, cleanup slice).
+ * Runtime independence from Wrangler (Issue #247).
  *
- * Two halves, because neither alone is sufficient:
+ * The runtime reaches Cloudflare only through the repository adapters —
+ * `scripts/d1/driver.mjs`, `scripts/lib/runtime/r2.mjs`,
+ * `scripts/_worker/secrets.mjs` and the `cf` CLI. This gate keeps a live
+ * Wrangler reference from coming back into a runtime path.
  *
- *   1. LOAD. Import each converted production script with `wrangler`
- *      made genuinely unresolvable (`scripts/_no/wrangler-hook.mjs`). This is
- *      the half that matters: `require.resolve('wrangler/package.json')`
- *      at module scope is not an invocation, so an invocation grep
- *      misses it, but it still breaks the script the moment the
- *      dependency is removed.
+ * Why it is a source scan and not an import
+ * -----------------------------------------
+ * `wrangler` is no longer a dependency (Issue #247 / #1628), so "this
+ * script still loads when `wrangler` cannot be resolved" is now a
+ * statement about a package that is not installed: it passes whether or
+ * not the script references it, and the reference only breaks the script
+ * the moment someone runs it. The scan below is what actually holds the
+ * invariant, and it covers the same files plus the ones that cannot be
+ * imported (a self-executing script runs its work on import).
  *
- *   2. STATIC. Reject any live wrangler reference in the runtime
- *      paths. This covers the scripts that execute at module scope
- *      (`scripts/verify/portfolio.mjs`, `scripts/seed/portfolio.mjs`,
- *      `scripts/upload/portfolio-media.mjs`) and cannot be imported to test,
- *      and it catches references a future edit reintroduces.
- *
- * The static half distinguishes a *live* reference from prose: matches
- * inside a comment or a docstring are allowed, because ADRs, runbooks,
- * and migration notes record what the pipeline used to do and rewriting
- * that history is not this check's job.
+ * Comments are stripped first: ADRs, runbooks and migration notes record
+ * what the pipeline used to do, and rewriting that history is not this
+ * check's job. What must never reappear is Wrangler as a thing the code
+ * resolves, spawns, imports or reads a config file for.
  *
  * Exit: 0 independent, 1 dependent, 2 bad input.
  */
 
-import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -33,52 +32,26 @@ const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const SCRIPTS_DIR = join(REPO_ROOT, 'scripts');
 const E2E_DIR = join(REPO_ROOT, 'tests', 'browser');
 
-/**
- * Converted production scripts that are safe to import: they parse
- * arguments and act inside a function, not at module scope.
- */
-const IMPORTABLE = [
-	'scripts/phase-3-plus/prod-flip.mjs',
-	'scripts/rotate-better/auth-secret.mjs',
-	'scripts/rotate-home/api-key.mjs',
-	'scripts/publish/portfolio-production.mjs',
-];
-
-/**
- * This check's own infrastructure necessarily names wrangler, so it is
- * excluded — otherwise the gate fails on the file that implements it.
- */
-const SELF = new Set([
-	join('scripts/check/repo/wrangler.mjs'),
-	join('scripts/_no/wrangler-hook.mjs'),
-	join('scripts/_no/wrangler-resolver.mjs'),
-]);
+/** This check's own body necessarily names wrangler, so it is excluded. */
+const SELF = new Set([join('scripts/check/repo/wrangler.mjs')]);
 
 /**
  * Runtime paths scanned statically. Self-executing scripts live here
  * because importing them would run them.
  *
  * Test files are EXCLUDED, and that is a deliberate trade rather than an
- * oversight. A test that asserts wrangler is gone necessarily contains
- * the string: `assert.ok(!source.includes('wrangler.production.jsonc'))`,
- * or a case that passes `--config=wrangler.production.jsonc` expecting a
+ * oversight. A test that asserts wrangler is gone necessarily contains the
+ * string: `assert.ok(!source.includes('wrangler.production.jsonc'))`, or a
+ * case that passes `--config=wrangler.production.jsonc` expecting a
  * rejection. Flagging those would mean a check that fails on its own
- * regression guards, and a check like that gets deleted rather than
- * fixed.
+ * regression guards, and a check like that gets deleted rather than fixed.
  *
- * The coverage those tests would have provided is not lost: the load
- * half above imports the real production scripts with wrangler made
- * unresolvable, which is a stronger statement than scanning text. What
- * this half adds is the self-executing scripts that cannot be imported.
- */
-/**
  * Walk a directory tree and yield every file below it.
  *
- * Issue #247 closure review: the previous enumeration was TOP-LEVEL
- * only, so a live wrangler reference in `scripts/lib/**` or
- * `browser/prod/**` was invisible to this gate. Depth is not safety —
- * a runtime path three levels down reaches Cloudflare just as really
- * as one at the top.
+ * Issue #247 closure review: the previous enumeration was TOP-LEVEL only,
+ * so a live wrangler reference in `scripts/lib/**` was invisible to this
+ * gate. Depth is not safety — a runtime path three levels down reaches
+ * Cloudflare just as really as one at the top.
  */
 function walkFiles(root, relativePrefix = '') {
 	const entries = [];
@@ -141,8 +114,7 @@ const EXECUTABLE_REFERENCE = [
 	// `(\.[a-z-]+)?` rather than `production?`: the latter means
 	// "productio" plus an optional "n", so it matched ONLY
 	// `wrangler.production.jsonc` and silently missed plain
-	// `wrangler.jsonc` — which is exactly the file this gate is meant to
-	// catch, and exactly the one `scripts/generate/dev-vars.mjs` still reads.
+	// `wrangler.jsonc`.
 	/['"`][^'"`]*wrangler(\.[a-z-]+)?\.jsonc['"`]/,
 ];
 
@@ -164,52 +136,18 @@ function staticOffenders() {
 	return offenders;
 }
 
-function loadUnderNoWrangler() {
-	const failures = [];
-	for (const relative of IMPORTABLE) {
-		const absolute = join(REPO_ROOT, relative);
-		try {
-			execFileSync(
-				process.execPath,
-				[
-					'--import',
-					join(SCRIPTS_DIR, '_no/wrangler-hook.mjs'),
-					'--input-type=module',
-					'-e',
-					`await import(${JSON.stringify(absolute)});`,
-				],
-				{ cwd: REPO_ROOT, stdio: 'pipe', timeout: 120_000 },
-			);
-		} catch (error) {
-			const stderr = String(error.stderr ?? error.message);
-			failures.push({ file: relative, detail: stderr.split('\n').slice(0, 4).join(' ') });
-		}
-	}
-	return failures;
-}
-
 function main() {
-	const failures = loadUnderNoWrangler();
 	const offenders = staticOffenders();
 
-	if (failures.length === 0 && offenders.length === 0) {
+	if (offenders.length === 0) {
 		process.stdout.write(
-			`wrangler independence OK: ${IMPORTABLE.length} scripts load with wrangler unresolvable; ` +
-				`${STATIC_TARGETS.length} runtime files free of live wrangler references\n`,
+			`wrangler independence OK: ${STATIC_TARGETS.length} runtime files free of live wrangler references\n`,
 		);
 		return 0;
 	}
 
-	if (failures.length > 0) {
-		process.stderr.write('these scripts fail to load when wrangler is unresolvable:\n');
-		for (const { file, detail } of failures) {
-			process.stderr.write(`  - ${file}\n      ${detail}\n`);
-		}
-	}
-	if (offenders.length > 0) {
-		process.stderr.write('\nlive wrangler references in runtime paths (outside comments):\n');
-		for (const file of offenders) process.stderr.write(`  - ${file}\n`);
-	}
+	process.stderr.write('live wrangler references in runtime paths (outside comments):\n');
+	for (const file of offenders) process.stderr.write(`  - ${file}\n`);
 	process.stderr.write(
 		'\nRuntime code must reach Cloudflare only through the repository adapters:\n' +
 			'  D1            -> scripts/d1/driver.mjs\n' +

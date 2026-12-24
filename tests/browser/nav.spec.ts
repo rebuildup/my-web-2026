@@ -330,3 +330,58 @@ test.describe('public nav — mobile collapse (≤600px)', () => {
 		await expect(button).toHaveAttribute('aria-expanded', 'false');
 	});
 });
+
+test.describe('public nav — internal moves keep the document and the shell (Issue #1616)', () => {
+	/*
+	 * Issue #1616 asks for a persistent public shell: a normal internal
+	 * move must not reload the document and must not remount the
+	 * header. Both halves are observable from the browser, and both
+	 * have been violated before (#199 mounted the nav per page, and the
+	 * owner-edited Home kept `as="a"` page buttons, so the most common
+	 * move of all — leaving Home — reloaded everything).
+	 *
+	 * A document request is the honest signal for "reload": a
+	 * client-side transition issues none, a native anchor one.
+	 */
+	test('leaving Home is a client transition, not a document load', async ({ page }) => {
+		const documentRequests: string[] = [];
+		page.on('request', (request) => {
+			if (request.resourceType() === 'document') documentRequests.push(request.url());
+		});
+		await page.goto('/');
+		await page.evaluate(() => {
+			(window as unknown as { __shellMarker?: string }).__shellMarker = 'kept';
+		});
+		documentRequests.length = 0;
+
+		await page.locator('header a[href="/tools"]').first().click();
+		await expect(page).toHaveURL(/\/tools$/);
+		await expect(page.locator('h1').first()).toHaveText(/ツール/);
+
+		expect(documentRequests, 'a document request means the page reloaded').toEqual([]);
+		const marker = await page.evaluate(
+			() => (window as unknown as { __shellMarker?: string }).__shellMarker ?? null,
+		);
+		expect(marker, 'window state survives only when the document does').toBe('kept');
+	});
+
+	test('the shell nav keeps its DOM identity across a move', async ({ page }) => {
+		await page.goto('/portfolio');
+		const nav = page.locator('nav[aria-label="Public"]');
+		await expect(nav).toBeVisible();
+		await page.evaluate(() => {
+			const shell = document.querySelector('nav[aria-label="Public"]');
+			(window as unknown as { __shellNav?: Element | null }).__shellNav = shell;
+		});
+
+		await nav.locator('a[href="/tools"]').first().click();
+		await expect(page).toHaveURL(/\/tools$/);
+
+		const sameNode = await page.evaluate(() => {
+			const shell = document.querySelector('nav[aria-label="Public"]');
+			return (window as unknown as { __shellNav?: Element | null }).__shellNav === shell;
+		});
+		expect(sameNode, 'the shell is mounted once, so the element must be the same node').toBe(true);
+		await expect(page.locator('nav[aria-label="Public"]')).toHaveCount(1);
+	});
+});

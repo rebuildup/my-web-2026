@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { Link, createFileRoute } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
 import { css, cx } from '../../styled-system/css';
 import { ABOUT_DATA } from '../about/profile/data.ts';
@@ -643,8 +643,8 @@ function HomeHero({
 						].map(([href, label]) => (
 							<Button
 								key={href}
-								as="a"
-								href={href}
+								as={Link}
+								to={href}
 								variant="secondary"
 								frame="subtle"
 								size="sm"
@@ -656,8 +656,8 @@ function HomeHero({
 					</div>
 					<div data-hero-links="more" className={css(rowWrapGap2)}>
 						<Button
-							as="a"
-							href="/links"
+							as={Link}
+							to="/links"
 							variant="ghost"
 							size="sm"
 							icon={<MaterialSymbol d={ARROW_FORWARD_PATH} size={14} />}
@@ -665,8 +665,8 @@ function HomeHero({
 							リンク集
 						</Button>
 						<Button
-							as="a"
-							href="/contact"
+							as={Link}
+							to="/contact"
 							variant="ghost"
 							size="sm"
 							icon={<MaterialSymbol d={MAIL_PATH} size={14} />}
@@ -687,8 +687,8 @@ function HomeFooter() {
 	const pageButton = (href: string, label: string, id?: string) => (
 		<Button
 			key={href}
-			as="a"
-			href={href}
+			as={Link}
+			to={href}
 			id={id}
 			variant="ghost"
 			size="sm"

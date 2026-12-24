@@ -5,7 +5,7 @@
  *
  * Why committed binaries
  * ----------------------
- * `tests/browser/image-cls.spec.ts` and `scripts/reports/audit/image-cls.mjs` need a
+ * `tests/browser/image-cls.spec.ts` needs a
  * REAL image that is fetched over HTTP, arrives late enough to be
  * observable, and has an intrinsic size the test can state up front.
  * An inline data URI would defeat all three: it decodes synchronously

@@ -138,8 +138,7 @@ describe('PortfolioMediaFigure — image load failure fallback', () => {
  * intrinsic size, so a `loading="lazy"` cover must occupy its final
  * box from the first paint. The assertions here are the DOM half of
  * the contract; `tests/browser/image-cls.spec.ts` measures the layout half in
- * a real browser, and `scripts/reports/audit/image-cls.mjs` renders the
- * evidence PNG.
+ * a real browser (the evidence renderer was removed in Issue #1619).
  */
 describe('PortfolioMediaFigure — intrinsic size reservation (#486)', () => {
 	afterEach(() => {

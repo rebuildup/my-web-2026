@@ -152,27 +152,46 @@
 			"rationale": "Raw palette references and literals bypass the semantic layer, so a palette change ripples through feature code and per-component color decisions drift (the current accent-color-on-some-cards failure mode)."
 		},
 		"C-3": {
-			"name": "section-tone-owner",
-			"summary": "Colored/shaded section bands are expressed only through PageSection tone.",
+			"name": "section-band-owner",
+			"summary": "A surface that spans the viewport (a section band) is expressed through PageSection tone; a component surface is a token + the §4.4 card decision, not this clause.",
 			"detection": {
 				"styleProperties": ["backgroundColor", "background", "backgroundImage"],
-				"sectionScaleHeuristic": "a style object containing both a band surface property AND (paddingBlock* OR minHeight OR width:'100%' with block padding) is section-scale and must use PageSection tone",
-				"panelPath": "smaller classified surfaces use Panel variant=\"field.*\"; arbitrary backgroundColor on a non-allowlisted element is a violation"
+				"blockRhythmProperties": [
+					"paddingBlock",
+					"paddingBlockStart",
+					"paddingBlockEnd",
+					"marginBlock",
+					"marginBlockStart",
+					"marginBlockEnd"
+				],
+				"fullBleed": {
+					"widthProperties": ["width", "minWidth", "gridColumn"],
+					"values": ["100%", "100vw", "1 / -1", "1/-1"]
+				},
+				"ownerPaths": ["src/routes/index.tsx"],
+				"note": "Violation only when the SAME style object paints a surface, spans the viewport (width/minWidth 100%… or gridColumn 1 / -1) and carries block rhythm. That is the section band PageSection owns. A smaller surface is governed by C-2 (semantic token) and layout-system.md §4.4 (is this a card at all) — a blanket 'no backgroundColor outside PageSection' rule forced ordinary panels into an allowlist instead of deciding their meaning."
 			},
-			"rationale": "Color must carry section-level meaning (classification or emphasis), assigned by the composition contract — not invented per component. Decorative color is a review failure even when undetectable statically (layout-system.md §4.2)."
+			"rationale": "Color carries section-level meaning only at band scale (ADR-0022 §3.3, layout-system.md §4.2). The 2026-12-24 re-audit measured the cost of the wider rule: it could not tell a card from a band, so every legitimate component surface became a waiver entry. What the band rule protects — that a page's ground and its tone are decided in one place — is unchanged."
 		},
 		"C-4": {
-			"name": "grid-presets-only",
-			"summary": "Grid track definitions live in editorial layout primitives or the page-composition allowlist.",
-			"styleProperties": [
-				"gridTemplateColumns",
-				"gridTemplateRows",
-				"gridTemplateAreas",
-				"gridAutoFlow",
-				"gridAutoColumns",
-				"gridAutoRows"
-			],
-			"rationale": "Every bespoke grid is a competing coordinate system. The measured 4/8 + container contract only holds if feature code cannot invent tracks."
+			"name": "content-coordinate-owner",
+			"summary": "The reading measure (measure / measure-fluid / --gutter) is stated once, by editorial (and by the reference Home); a page composes it instead of restating the formula.",
+			"detection": {
+				"widthProperties": [
+					"maxWidth",
+					"minWidth",
+					"width",
+					"gridTemplateColumns",
+					"gridTemplateRows",
+					"paddingInline",
+					"paddingInlineStart",
+					"paddingInlineEnd"
+				],
+				"coordinatePatterns": ["--gutter", "measure-fluid", "sizes\\.measure"],
+				"ownerPaths": ["src/routes/index.tsx"],
+				"note": "A width / track / inline-padding value that restates the coordinate formula (`min({sizes.measure}, 100% - var(--gutter) * 2)` and friends) outside editorial and the reference Home is a violation. Use Container / PageSection / the `measure-fluid` token. Ordinary grids are NOT restricted: a bespoke track list is a page decision, not a competing coordinate system, and the old grid-preset rule only produced a 23-entry allowlist."
+			},
+			"rationale": "Issue #1657 measured the real defect: Portfolio subtracted the gutter a second time from a measure it had already been given, because two files each held their own copy of the formula. One owner for the coordinate, composed everywhere else, is what keeps Home and every other page on the same 800 px column. The rule names that owner; it does not dictate how a page arranges its tracks."
 		},
 		"C-5": {
 			"name": "list-primitive-required",
@@ -244,7 +263,6 @@
 		"notes": [
 			"Known-debt entries land here as the #1107 gate inventories current violations; migration tickets (#1108/#1109) shrink them. An allowlist entry is { path, clause, reason } and must still match a live violation.",
 			"colorAllowlist: files allowed raw color values (brand marks, icon assets, ad creatives).",
-			"gridAllowlist: files allowed bespoke gridTemplate* (page-composition files only, with reason).",
 			"sectionAllowlist: files allowed section-level properties outside PageSection (page chrome: masthead/footer/skip-link owned by editorial or composer).",
 			"controlAllowlist: elements intentionally not Button/TextLink (semantic rows, tabs, resize handles, swatches, editor surfaces).",
 			"listAllowlist: files allowed <li> boxes or unstyled list layout pending migration."
@@ -285,204 +303,7 @@
 			}
 		}
 	],
-	"gridAllowlist": [
-		{
-			"path": "src/admin/credentials/keys.tsx",
-			"clauses": ["C-4"],
-			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
-			"signatures": {
-				"gridTemplateColumns": 1
-			}
-		},
-		{
-			"path": "src/admin/emoji/catalog.tsx",
-			"clauses": ["C-4"],
-			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
-			"signatures": {
-				"gridTemplateColumns": 1
-			}
-		},
-		{
-			"path": "src/admin/invites/invitations.tsx",
-			"clauses": ["C-4"],
-			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
-			"signatures": {
-				"gridTemplateColumns": 1
-			}
-		},
-		{
-			"path": "src/admin/media/images.tsx",
-			"clauses": ["C-4"],
-			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
-			"signatures": {
-				"gridTemplateColumns": 1
-			}
-		},
-		{
-			"path": "src/home/chrome/footer.tsx",
-			"clauses": ["C-4"],
-			"reason": "justified: footer uses an equal-thirds 4fr/4fr/4fr column split",
-			"signatures": {
-				"gridTemplateColumns": 1
-			}
-		},
-		{
-			"path": "src/home/now/CurrentProjects.tsx",
-			"clauses": ["C-4"],
-			"reason": "justified: meta list uses a measured 7rem label rail + 1fr value track",
-			"signatures": {
-				"gridTemplateColumns": 1
-			}
-		},
-		{
-			"path": "src/home/privacy/registry.tsx",
-			"clauses": ["C-4"],
-			"reason": "justified: the data-lifecycle definition list — an `auto` label track and a `1fr` value track from `md`, one column on SP (columnGap 5, rowGap 3, baseline). No Grid preset expresses an auto/1fr pair; the preset set is uniform-columns only.",
-			"signatures": {
-				"gridTemplateColumns": 1
-			}
-		},
-		{
-			"path": "src/home/status/tiles.tsx",
-			"clauses": ["C-4"],
-			"reason": "justified: service row uses a measured auto/1fr/auto 3-track dl grid (Issue #300)",
-			"signatures": {
-				"gridTemplateColumns": 1
-			}
-		},
-		{
-			"path": "src/keyboard/components/KeyboardPage.tsx",
-			"clauses": ["C-4"],
-			"reason": "justified: diagram grid uses asymmetric minmax(0,1fr)+fixed-rail tracks, not a Grid preset",
-			"signatures": {
-				"gridTemplateColumns": 1
-			}
-		},
-		{
-			"path": "src/legal/AssetLicenseReview.tsx",
-			"clauses": ["C-4"],
-			"reason": "justified: non-route publication-rights review document (rendered in Storybook and the license gate report only — no route imports it, verified Issue #497); its <section> elements are per-record document subsections and its grid/list are the review table layout, not page composition",
-			"signatures": {
-				"gridTemplateColumns": 1
-			}
-		},
-		{
-			"path": "src/personal/melting-face/Page.tsx",
-			"clauses": ["C-4"],
-			"reason": "justified: Issue #709 personal-document preview — Storybook demo surface with no route importer (verified by import scan); specimen document layout, not page composition",
-			"signatures": {
-				"gridTemplateColumns": 2
-			}
-		},
-		{
-			"path": "src/projects/DotfilesIntroductionPage.tsx",
-			"clauses": ["C-4"],
-			"reason": "justified: provenance <dl> uses asymmetric 3fr/9fr label/value tracks, not a Grid preset",
-			"signatures": {
-				"gridTemplateColumns": 1
-			}
-		},
-		{
-			"path": "src/routes/admin.emoji-catalog.tsx",
-			"clauses": ["C-4"],
-			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
-			"signatures": {
-				"gridTemplateColumns": 1
-			}
-		},
-		{
-			"path": "src/routes/admin.keys.tsx",
-			"clauses": ["C-4"],
-			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
-			"signatures": {
-				"gridTemplateColumns": 1
-			}
-		},
-		{
-			"path": "src/routes/design-system/sections/color/Swatches.tsx",
-			"clauses": ["C-4"],
-			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
-			"signatures": {
-				"gridTemplateColumns": 4
-			}
-		},
-		{
-			"path": "src/routes/design-system/sections/layout/SpacingRuler.tsx",
-			"clauses": ["C-4"],
-			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
-			"signatures": {
-				"gridTemplateColumns": 2
-			}
-		},
-		{
-			"path": "src/routes/design-system/sections/layout/SurfaceTreatments.tsx",
-			"clauses": ["C-4"],
-			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
-			"signatures": {
-				"gridTemplateColumns": 2
-			}
-		},
-		{
-			"path": "src/routes/design-system/sections/type/Typography.tsx",
-			"clauses": ["C-4"],
-			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
-			"signatures": {
-				"gridTemplateColumns": 1
-			}
-		},
-		{
-			"path": "src/routes/design-system/sections/widgets/ImageCls.tsx",
-			"clauses": ["C-4"],
-			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
-			"signatures": {
-				"gridTemplateColumns": 1
-			}
-		},
-		{
-			"path": "src/routes/design-system/sections/widgets/ReactionPicker.tsx",
-			"clauses": ["C-4"],
-			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
-			"signatures": {
-				"gridTemplateColumns": 1
-			}
-		},
-		{
-			"path": "src/routes/index.tsx",
-			"clauses": ["C-4"],
-			"reason": "justified: page-composition file — the owner-edited Home hero/gallery/footer grids are bespoke composition pending the #1109 migration (Issue #1479 port of #1478)",
-			"signatures": {
-				"gridAutoColumns": 1,
-				"gridAutoFlow": 1,
-				"gridTemplateColumns": 6,
-				"gridTemplateRows": 1
-			}
-		},
-		{
-			"path": "src/routes/now/Page.tsx",
-			"clauses": ["C-4"],
-			"reason": "justified: two /now compositions no preset covers. (a) the comparative strip pairs the editorial `cols1to3` ramp with `gap: 0` on SP so the three cells become one bordered row-table and only separate from `md`; (b) the metric cell transposes a label|value pair (`auto minmax(0,1fr)`) into one stacked track from `md`. The track ramp itself is editorial-owned; the page declares only the SP row-table behaviour and the transpose.",
-			"signatures": {
-				"gridTemplateColumns": 2
-			}
-		},
-		{
-			"path": "src/routes/profiles/StackPage.tsx",
-			"clauses": ["C-4"],
-			"reason": "justified: (a) the run figure's five-track row `1fr auto 1fr auto 1fr` (the two `auto` tracks hold the connector arrows, so no uniform preset can hold it); (b) the representative-details `<summary>` label rail, a measured 18rem track beside a 1fr value — the same measured-rail shape as the home meta list.",
-			"signatures": {
-				"gridTemplateColumns": 2
-			}
-		}
-	],
 	"sectionAllowlist": [
-		{
-			"path": "src/about/components/LinksPage.tsx",
-			"clauses": ["C-3"],
-			"reason": "justified: icon-tile chrome, not a section band — the 36px leading mark of a link row carries `bg.subtle` + a radius so the glyph sits in a quiet well inside the ledger face (the same role Media.tsx exempts); its `height: 9` is the tile box, not section rhythm",
-			"signatures": {
-				"surface + block padding/min-height outside PageSection": 1
-			}
-		},
 		{
 			"path": "src/admin/composer.tsx",
 			"clauses": ["C-1"],
@@ -507,8 +328,7 @@
 				"<section> background": 1,
 				"<section> paddingBlock": 1,
 				"background: bg.surface": 2,
-				"paddingBlock on surface object": 2,
-				"surface + block padding/min-height outside PageSection": 2
+				"paddingBlock on surface object": 2
 			}
 		},
 		{
@@ -526,8 +346,7 @@
 			"signatures": {
 				"<section> paddingBlock": 1,
 				"background: bg.accent": 1,
-				"paddingBlock on surface object": 1,
-				"surface + block padding/min-height outside PageSection": 1
+				"paddingBlock on surface object": 1
 			}
 		},
 		{
@@ -545,8 +364,7 @@
 			"signatures": {
 				"<section> paddingBlock": 1,
 				"background: bg.accent": 1,
-				"paddingBlock on surface object": 1,
-				"surface + block padding/min-height outside PageSection": 1
+				"paddingBlock on surface object": 1
 			}
 		},
 		{
@@ -557,8 +375,7 @@
 				"borderBottom: 8px solid transparent": 2,
 				"borderTop: 8px solid transparent": 2,
 				"marginBlockStart on surface object": 7,
-				"paddingBlock on surface object": 3,
-				"surface + block padding/min-height outside PageSection": 19
+				"paddingBlock on surface object": 3
 			}
 		},
 		{
@@ -566,8 +383,7 @@
 			"clauses": ["C-1", "C-3"],
 			"reason": "justified: meta list uses a measured 7rem label rail + 1fr value track",
 			"signatures": {
-				"paddingBlock on surface object": 1,
-				"surface + block padding/min-height outside PageSection": 1
+				"paddingBlock on surface object": 1
 			}
 		},
 		{
@@ -575,8 +391,7 @@
 			"clauses": ["C-1", "C-3"],
 			"reason": "justified: reaction picker is a self-contained overlay widget with its own surface contract, not page composition",
 			"signatures": {
-				"backgroundColor: bg.canvas": 1,
-				"surface + block padding/min-height outside PageSection": 3
+				"backgroundColor: bg.canvas": 1
 			}
 		},
 		{
@@ -585,8 +400,7 @@
 			"reason": "justified: diagram canvas / key caps are illustration chrome and the inline code chip is token chrome, not PageSection bands (Issue #1526 removed the KeyDetail hand-assembled box in favour of Panel)",
 			"signatures": {
 				"backgroundColor: bg.canvas": 1,
-				"paddingBlock on surface object": 1,
-				"surface + block padding/min-height outside PageSection": 2
+				"paddingBlock on surface object": 1
 			}
 		},
 		{
@@ -595,8 +409,7 @@
 			"reason": "justified: the platform / layer tab controls keep a bg.canvas chrome (semantic role=\"tab\" non-controls, DS-2 C-6); Issue #1526 unenclosed the status strip, flow blocks and callouts per DS-3 §4.4",
 			"signatures": {
 				"backgroundColor: bg.canvas": 2,
-				"paddingBlock on surface object": 2,
-				"surface + block padding/min-height outside PageSection": 2
+				"paddingBlock on surface object": 2
 			}
 		},
 		{
@@ -614,8 +427,7 @@
 			"reason": "justified: Issue #709 personal-document preview — Storybook demo surface with no route importer (verified by import scan); boxed rows are the document specimen, not page composition",
 			"signatures": {
 				"backgroundColor: bg.canvas": 1,
-				"paddingBlock on surface object": 2,
-				"surface + block padding/min-height outside PageSection": 4
+				"paddingBlock on surface object": 2
 			}
 		},
 		{
@@ -623,16 +435,7 @@
 			"clauses": ["C-1", "C-3"],
 			"reason": "justified: Issue #709 personal-document preview — Storybook demo surface with no route importer (verified by import scan); specimen document layout, not page composition",
 			"signatures": {
-				"paddingBlock on surface object": 1,
-				"surface + block padding/min-height outside PageSection": 1
-			}
-		},
-		{
-			"path": "src/portfolio/components/lists/Media.tsx",
-			"clauses": ["C-3"],
-			"reason": "justified: bg.subtle is the media well fill behind figures, not a Panel surface",
-			"signatures": {
-				"surface + block padding/min-height outside PageSection": 1
+				"paddingBlock on surface object": 1
 			}
 		},
 		{
@@ -640,8 +443,7 @@
 			"clauses": ["C-1", "C-3"],
 			"reason": "justified: the inline code chip inside the README excerpt listing is token chrome, not a section band (Issue #1526 moved the freshness record into PageSection tone=\"sunken\" and dropped the raw <section> + hand-assembled box)",
 			"signatures": {
-				"paddingBlock on surface object": 1,
-				"surface + block padding/min-height outside PageSection": 1
+				"paddingBlock on surface object": 1
 			}
 		},
 		{
@@ -650,8 +452,7 @@
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
 			"signatures": {
 				"background: bg.surface": 2,
-				"paddingBlock on surface object": 2,
-				"surface + block padding/min-height outside PageSection": 2
+				"paddingBlock on surface object": 2
 			}
 		},
 		{
@@ -660,8 +461,7 @@
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
 			"signatures": {
 				"background: transparent": 1,
-				"paddingBlock on surface object": 1,
-				"surface + block padding/min-height outside PageSection": 1
+				"paddingBlock on surface object": 1
 			}
 		},
 		{
@@ -671,8 +471,7 @@
 			"signatures": {
 				"background: bg.accent": 2,
 				"background: bg.surface": 1,
-				"paddingBlock on surface object": 3,
-				"surface + block padding/min-height outside PageSection": 3
+				"paddingBlock on surface object": 3
 			}
 		},
 		{
@@ -682,8 +481,7 @@
 			"signatures": {
 				"background: bg.accent": 1,
 				"background: bg.surface": 2,
-				"paddingBlock on surface object": 3,
-				"surface + block padding/min-height outside PageSection": 3
+				"paddingBlock on surface object": 3
 			}
 		},
 		{
@@ -699,16 +497,7 @@
 			"clauses": ["C-1", "C-3"],
 			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
 			"signatures": {
-				"<section> marginBlockStart": 1,
-				"surface + block padding/min-height outside PageSection": 2
-			}
-		},
-		{
-			"path": "src/routes/design-system/sections/layout/SpacingRuler.tsx",
-			"clauses": ["C-3"],
-			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
-			"signatures": {
-				"surface + block padding/min-height outside PageSection": 1
+				"<section> marginBlockStart": 1
 			}
 		},
 		{
@@ -727,46 +516,6 @@
 				"<section> borderTop": 1,
 				"<section> paddingBlock": 1,
 				"borderTop: 1px solid {colors.border.subtle}": 1
-			}
-		},
-		{
-			"path": "src/routes/design-system/sections/widgets/ImageCls.tsx",
-			"clauses": ["C-3"],
-			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
-			"signatures": {
-				"surface + block padding/min-height outside PageSection": 1
-			}
-		},
-		{
-			"path": "src/routes/design-system/sections/widgets/ReactionPicker.tsx",
-			"clauses": ["C-3"],
-			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
-			"signatures": {
-				"surface + block padding/min-height outside PageSection": 1
-			}
-		},
-		{
-			"path": "src/routes/index.tsx",
-			"clauses": ["C-3"],
-			"reason": "justified: page chrome — the Home masthead band and footer are section-scale surfaces owned by the ported owner-edited composition, pending the PageSection migration (Issue #1479 port of #1478)",
-			"signatures": {
-				"surface + block padding/min-height outside PageSection": 2
-			}
-		},
-		{
-			"path": "src/routes/now/Page.tsx",
-			"clauses": ["C-3"],
-			"reason": "justified: progress-bar chrome, not a section band — the ranked-contribution bar is a 2px track plus an absolutely-positioned accent fill (insetBlock 0); the measured `height` is the rule, never section rhythm",
-			"signatures": {
-				"surface + block padding/min-height outside PageSection": 1
-			}
-		},
-		{
-			"path": "src/routes/tools.$slug.tsx",
-			"clauses": ["C-3"],
-			"reason": "justified: state-tile chrome, not a section band — the 48px square that carries a state glyph (or the 404 code) on the Panel ground, the same icon-tile step the /tools index rows use (Issue #1560); the measured width/height are the tile box",
-			"signatures": {
-				"surface + block padding/min-height outside PageSection": 1
 			}
 		}
 	],

@@ -85,22 +85,46 @@ and named CSS colors are forbidden outside `src/editorial/**` and the
 explicit allowlist in `quality/ui/contract.json` (brand marks, icon
 assets, ad creatives — each entry states its reason).
 
-### C-3 — Section tone is a `PageSection` prop
+### C-3 — A section band is a `PageSection` tone
 
-A colored or shaded **section band** is expressed only through
-`PageSection`'s `tone` prop (§4.2). Feature code may not create a
-section-scale surface with an arbitrary `backgroundColor`; smaller
-classified surfaces go through `Panel variant="field.*"`. Decorative
-color — a field that carries no classification or emphasis meaning —
-is a review failure even when the gate cannot see intent.
+A colored or shaded **section band** — a surface that spans the
+viewport and carries block rhythm — is expressed only through
+`PageSection`'s `tone` prop (§4.2). That is what the gate measures:
+the same style object painting a surface, spanning the viewport
+(`width: '100%'`, `minWidth: '100vw'`, `gridColumn: '1 / -1'`) and
+setting block padding.
 
-### C-4 — Grids are presets
+**A component surface is not this clause's subject.** Whether a box
+should be shaded at all is the §4.4 card decision, and *which* shade is
+C-2's semantic token. The pre-2026-12-24 wording ("feature code may not
+create a section-scale surface with an arbitrary backgroundColor") could
+not tell a card from a band, so every legitimate panel became an
+allowlist entry; the re-audit measured that cost and narrowed the rule.
 
-`gridTemplateColumns` / `gridTemplateRows` / `gridAutoFlow` may be
-declared only inside `src/editorial/**` and the page-composition
-allowlist. Feature content uses `Grid` presets (§5) or `Split`. A
-bespoke grid is a composition-contract change: it lands in `editorial`
-or is recorded as an allowlist entry with its reason.
+Decorative color — a field that carries no classification or emphasis
+meaning — remains a review failure even when the gate cannot see intent.
+
+### C-4 — The content coordinate has one owner
+
+The reading measure — `sizes.measure` (800 px), `measure-fluid`, the
+gutter `--gutter` — is stated **once**: in `src/editorial/**`, which
+publishes `Container` / `PageSection` / the tokens, and in the
+reference Home (`src/routes/index.tsx`), which is where the shipped
+formula is proven. Any other file that restates the formula in
+`maxWidth` / `width` / `minWidth` / `gridTemplateColumns` / inline
+padding is a violation.
+
+That is the regression Issue #1657 measured: Portfolio subtracted the
+gutter a second time from a measure it had already been given, because
+two files each held a copy of `min({sizes.measure}, 100% - var(--gutter)
+* 2)`. Composing `Container` / `PageSection` keeps every page on the
+same 800 px column.
+
+There is deliberately **no allowlist** for this clause, and **no rule
+about grids**. A bespoke `gridTemplateColumns` (e.g. `1fr 1fr`, or a
+column count no preset expresses) is a page-composition decision, not a
+competing coordinate system. The pre-2026-12-24 "grids are presets"
+rule could not tell those apart and accumulated 23 waivers.
 
 ### C-5 — Lists and rows use the list primitives
 
@@ -409,6 +433,11 @@ reading column; index- and utility-shaped pages keep the default
 
 ### 5.2 `Grid` presets
 
+The presets below are the vocabulary the shipped pages use; a page may
+also declare its own track list when no preset expresses the shape it
+needs (C-4, 2026-12-24 re-audit). What a page may not do is restate the
+content coordinate.
+
 | preset | base | md | lg | use |
 | --- | --- | --- | --- | --- |
 | `columns=1` | 1fr | 1fr | 1fr | single flow |
@@ -440,8 +469,9 @@ content (contact channel rows, detail pages).
 The preset grids above cover uniform and split compositions. When a
 section's meaning calls for asymmetry, intentional grid departure,
 media-led structure or layered figure/ground, use the composition
-primitives — never a hand-written `gridTemplateColumns` (C-4 still
-applies) and never an arbitrary negative margin.
+primitives — prefer them over a hand-written `gridTemplateColumns`
+(which C-4 permits as long as it composes the content coordinate) and
+never an arbitrary negative margin.
 
 - **`Grid template="12"`** — a 12-track coordinate grid
   (`repeat(12, minmax(0, 1fr))`). Children are `GridItem`s carrying
@@ -564,9 +594,11 @@ Before a public surface PR merges:
 2. No section-level `paddingBlock` / page background / separator
    outside `PageSection` (C-1).
 3. No raw color values or palette references outside the allowlist
-   (C-2); every colored band uses a `tone` prop (C-3).
-4. Grids use `Grid`/`Split` presets; no bespoke
-   `gridTemplateColumns` outside the allowlist (C-4).
+   (C-2); every full-bleed colored band uses a `tone` prop (C-3). A
+   component surface is a §4.4 decision, not a C-3 one.
+4. No file outside `editorial` / the reference Home restates the content
+   coordinate (`--gutter`, `sizes.measure` inside a width or track)
+   (C-4). A bespoke grid that composes the coordinate is fine.
 5. Lists/rows use the list primitives; no `<li>` boxes (C-5).
 6. Controls use `Button`/`TextLink`; no hand-styled button/link
    lookalikes (C-6).

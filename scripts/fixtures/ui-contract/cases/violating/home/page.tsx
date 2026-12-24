@@ -1,9 +1,11 @@
 import { css } from '../../../../../../styled-system/css';
 
+// C-3 positive fixture: a SURFACE that also spans the viewport and carries
+// block rhythm is a section band — that is PageSection's decision.
 const band = css({
 	paddingBlock: '16',
 	backgroundColor: 'bg.surface',
-	minHeight: '20rem',
+	width: '100%',
 });
 
 // C-1 positive fixture: a <section> that decides a section-level surface —
@@ -14,7 +16,9 @@ const sectionSeparator = css({ borderTop: '1px solid {colors.border.subtle}' });
 
 const raw = css({ color: '#ff0000', backgroundColor: 'rgb(1, 2, 3)' });
 
-const grid = css({ display: 'grid', gridTemplateColumns: '1fr 1fr' });
+// C-4 positive fixture: restating the reading-measure formula is the #1657
+// double-gutter defect. An ordinary bespoke grid is NOT a violation.
+const coordinate = css({ maxWidth: 'min({sizes.measure}, 100% - var(--gutter) * 2)' });
 
 const liBox = css({ border: '1px solid', borderRadius: 'md', padding: '4' });
 
@@ -24,7 +28,7 @@ export function ViolatingPage({ items }: { items: string[] }) {
 	return (
 		<section className={band}>
 			<div className={raw}>raw color</div>
-			<div className={grid}>bespoke grid</div>
+			<div className={coordinate}>own coordinate</div>
 			<ul>
 				{items.map((item) => (
 					<li key={item} className={liBox}>

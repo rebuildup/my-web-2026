@@ -125,32 +125,12 @@
 				]
 			}
 		},
-		"C-7": { "detection": { "minFiles": 3 } },
-		"C-8": {
-			"detection": {
-				"jsxPatterns": [
-					{
-						"pattern": ".map(",
-						"requiredNearby": [
-							".slice(",
-							"limit",
-							"Disclosure",
-							"ShowMore",
-							"showMore",
-							"SeeAll",
-							"すべて",
-							"href"
-						]
-					}
-				]
-			}
-		}
+		"C-7": { "detection": { "minFiles": 3 } }
 	},
 	"colorAllowlist": [],
 	"gridAllowlist": [],
 	"sectionAllowlist": [],
 	"controlAllowlist": [],
 	"listAllowlist": [],
-	"enumerationAllowlist": [],
 	"duplicateAllowlist": []
 }

@@ -12,7 +12,10 @@ import { describe, it } from 'node:test';
  * quality/ui/contract.json (fixture variant:
  * scripts/fixtures/ui-contract/contract.json). These tests pin:
  *
- *  - the real contract file is well-formed and declares C-1…C-8;
+ *  - the real contract file is well-formed and declares C-1…C-7;
+ *  - the retired C-8 (2026-12-24 owner re-audit) stays retired: it is
+ *    gone from the policy data, the detector and the allowlists, so a
+ *    later "bound the .map()" rule cannot come back through data only;
  *  - the gate is green on the current tree (legacy debt lives in
  *    signature allowlists, which the gate keeps honest by failing on
  *    stale entries);
@@ -44,7 +47,7 @@ function runJson(args) {
 describe('check-ui-contract', () => {
 	it('real contract JSON is well-formed and declares all clauses', () => {
 		const contract = JSON.parse(readFileSync(REAL_CONTRACT, 'utf8'));
-		for (const clause of ['C-1', 'C-2', 'C-3', 'C-4', 'C-5', 'C-6', 'C-7', 'C-8']) {
+		for (const clause of ['C-1', 'C-2', 'C-3', 'C-4', 'C-5', 'C-6', 'C-7']) {
 			assert.ok(contract.clauses[clause], `missing clause ${clause}`);
 		}
 		for (const key of [
@@ -53,11 +56,26 @@ describe('check-ui-contract', () => {
 			'sectionAllowlist',
 			'controlAllowlist',
 			'listAllowlist',
-			'enumerationAllowlist',
 			'duplicateAllowlist',
 		]) {
 			assert.ok(Array.isArray(contract[key]), `missing allowlist ${key}`);
 		}
+	});
+
+	it('keeps the retired C-8 out of the policy data and the allowlists', () => {
+		const contract = JSON.parse(readFileSync(REAL_CONTRACT, 'utf8'));
+		assert.equal(contract.clauses['C-8'], undefined, 'C-8 is retired (2026-12-24 re-audit)');
+		assert.equal(
+			contract.enumerationAllowlist,
+			undefined,
+			'the C-8 allowlist is gone with the clause',
+		);
+		// The retiring decision lives in the notes so the next reader does
+		// not "restore" the rule from the ADR history alone.
+		assert.ok(
+			contract.contract.notes.some((n) => n.startsWith('RETIRED') && n.includes('C-8')),
+			'the retirement is recorded in contract.notes',
+		);
 	});
 
 	it('gate exits 0 on the current tree', () => {
@@ -65,11 +83,11 @@ describe('check-ui-contract', () => {
 		assert.equal(r.status, 0, r.stdout + r.stderr);
 	});
 
-	it('detects every clause C-1…C-8 on the violating fixture', () => {
+	it('detects every clause C-1…C-7 on the violating fixture', () => {
 		const { status, data } = runJson(['--root', VIOLATING, '--contract', FIXTURE_CONTRACT]);
 		assert.equal(status, 1);
 		const clauses = new Set(data.violations.map((v) => v.clause));
-		for (const c of ['C-1', 'C-2', 'C-3', 'C-4', 'C-5', 'C-6', 'C-8']) {
+		for (const c of ['C-1', 'C-2', 'C-3', 'C-4', 'C-5', 'C-6']) {
 			assert.ok(clauses.has(c), `clause ${c} not detected`);
 		}
 		assert.ok(data.c7.length >= 1, 'C-7 duplicate literal group not detected');
@@ -91,7 +109,6 @@ describe('check-ui-contract', () => {
 			'C-4': 'gridAllowlist',
 			'C-5': 'listAllowlist',
 			'C-6': 'controlAllowlist',
-			'C-8': 'enumerationAllowlist',
 		};
 		const contract = JSON.parse(readFileSync(FIXTURE_CONTRACT, 'utf8'));
 		const groups = new Map();

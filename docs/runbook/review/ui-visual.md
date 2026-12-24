@@ -92,7 +92,8 @@ route × viewport × appearance の matrix を `.tmp/` に生成する。
 ### 情報密度・開示
 
 - [ ] HOME がキュレーションされた入口であり、全データの
-      表示先になっていない（C-8）。全件への導線がある。
+      表示先になっていない。全件への導線がある（分量は実画面で
+      判断する。C-8 は 2026-12-24 に撤回済み）。
 - [ ] 一覧が無制限に展開されていない。代表数件 + 導線、または
       専用 index route へのリンクがある。
 - [ ] 情報の優先順位が視覚的重み（型サイズ・面積・tone）と
@@ -115,10 +116,11 @@ PR レビューでは変更行だけを見て次の 3 問に答える
    `Grid`/`Stack`/`RecordList` 等の既存プリミティブを迂回して
    生要素をスタイルしていないか。同じ見た目が他で必要なら
    variant/slot の追加を提案する。
-2. **契約外スタイル**: `quality/ui/contract.json` の C-1〜C-8 に
+2. **契約外スタイル**: `quality/ui/contract.json` の C-1〜C-7 に
    触れる変更（section 級 padding・raw color・独自 grid・
-   `<li>` box・手書き control・3 ファイル目の重複 literal・
-   無制限一覧）がないか。allowlist 追加は理由の記載を要求する。
+   `<li>` box・手書き control・3 ファイル目の重複 literal）が
+   ないか。allowlist 追加は理由の記載を要求する。一覧の件数は
+   契約ではなく、実画面の密度として判断する。
 3. **composition 違反**: `PageSection`/`SectionHeading`/`Grid`
    preset の組合せとして不自然な構成（tone の無意味な連続、
    heading と content の分断、密度の局所逸脱）がないか。

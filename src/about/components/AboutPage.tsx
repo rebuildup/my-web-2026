@@ -7,6 +7,7 @@ import { SectionHeading } from '../../editorial/primitives/blocks/scaffold/Secti
 import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
 import { ControlLink } from '../../editorial/primitives/controls/ControlLink.tsx';
 import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
+import { Container } from '../../editorial/primitives/layout/Container.tsx';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
 import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
 import {
@@ -291,7 +292,15 @@ function WorksSection({
 	interests: AboutPageData['interests'];
 }) {
 	return (
-		<PageSection labelledBy="about-section-works" data-section="works" containerVariant="wide">
+		/*
+		 * Issue #1657 (2026-12-24 re-audit): the three body chapters share
+		 * ONE content lane. This section used the wide canvas while the two
+		 * below it kept the reading measure, so the spread grid put their
+		 * content columns at 496 and 533 — a 37px drift the layout gate
+		 * reports. The hero above keeps `wide` (its cover strip is the one
+		 * full-canvas composition); the chapters read on the measure.
+		 */
+		<PageSection labelledBy="about-section-works" data-section="works">
 			<SectionHeading
 				id="about-section-works"
 				eyebrow="01 — Works"
@@ -569,54 +578,63 @@ function ExternalHandlesFooter({
 	extras?: ReactNode;
 }) {
 	return (
+		/*
+		 * Issue #1657 (2026-12-24 re-audit): the footer is a page region,
+		 * not a band — it carries text, so it sits on the reading measure
+		 * like every other paragraph on the site. Without the Container it
+		 * spanned the viewport and drew its heading at x=0 (the gate reads
+		 * that as "title x off key lines 32/240/128: 0").
+		 */
 		<footer aria-labelledby="about-footer-heading" className={css({ paddingBlock: '16' })}>
-			<Stack gap="6">
-				<Stack gap="2">
-					<span className={css(eyebrowMonoSm, { color: 'text.muted' })}>Elsewhere</span>
-					<h2
-						id="about-footer-heading"
-						className={css(bodySansMd, { fontWeight: '700', margin: '0' })}
-					>
-						よその場所で / Elsewhere
-					</h2>
+			<Container variant="default">
+				<Stack gap="6">
+					<Stack gap="2">
+						<span className={css(eyebrowMonoSm, { color: 'text.muted' })}>Elsewhere</span>
+						<h2
+							id="about-footer-heading"
+							className={css(bodySansMd, { fontWeight: '700', margin: '0' })}
+						>
+							よその場所で / Elsewhere
+						</h2>
+					</Stack>
+					<Grid columns={2} gap="6">
+						<Stack gap="2">
+							<span className={css(eyebrowMonoXs, { color: 'text.muted' })}>外部 / External</span>
+							<Stack as="ul" gap="2" className={cx(listResetClassName, bodyText)}>
+								{handles.map((handle) => (
+									<li key={handle.href}>
+										<a
+											href={handle.href}
+											className={css({
+												color: 'text.default',
+												textDecoration: 'underline',
+												textUnderlineOffset: '0.2em',
+											})}
+										>
+											{handle.label}
+										</a>
+									</li>
+								))}
+							</Stack>
+						</Stack>
+						<Stack gap="2">
+							<span className={css(eyebrowMonoXs, { color: 'text.muted' })}>
+								このサイト / On site
+							</span>
+							<Stack as="ul" gap="2" className={cx(listResetClassName, bodyText)}>
+								{SITE_REFERENCE_LINKS.map((link) => (
+									<li key={link.href}>
+										<ControlLink to={link.href} variant="text">
+											{link.label}
+										</ControlLink>
+									</li>
+								))}
+							</Stack>
+						</Stack>
+					</Grid>
+					{extras}
 				</Stack>
-				<Grid columns={2} gap="6">
-					<Stack gap="2">
-						<span className={css(eyebrowMonoXs, { color: 'text.muted' })}>外部 / External</span>
-						<Stack as="ul" gap="2" className={cx(listResetClassName, bodyText)}>
-							{handles.map((handle) => (
-								<li key={handle.href}>
-									<a
-										href={handle.href}
-										className={css({
-											color: 'text.default',
-											textDecoration: 'underline',
-											textUnderlineOffset: '0.2em',
-										})}
-									>
-										{handle.label}
-									</a>
-								</li>
-							))}
-						</Stack>
-					</Stack>
-					<Stack gap="2">
-						<span className={css(eyebrowMonoXs, { color: 'text.muted' })}>
-							このサイト / On site
-						</span>
-						<Stack as="ul" gap="2" className={cx(listResetClassName, bodyText)}>
-							{SITE_REFERENCE_LINKS.map((link) => (
-								<li key={link.href}>
-									<ControlLink to={link.href} variant="text">
-										{link.label}
-									</ControlLink>
-								</li>
-							))}
-						</Stack>
-					</Stack>
-				</Grid>
-				{extras}
-			</Stack>
+			</Container>
 		</footer>
 	);
 }

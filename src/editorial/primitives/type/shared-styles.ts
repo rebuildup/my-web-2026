@@ -110,6 +110,24 @@ export const bodySansMdPretty = css.raw({
 	textWrap: 'pretty',
 });
 
+/**
+ * The reading column, stated once — for content that sits inside a
+ * `wide` page canvas but is prose, not a list.
+ *
+ * `PageSection`'s own `Container` already centres the measure, so a
+ * section that keeps the default variant needs nothing. A page that
+ * widens the canvas to 1024 for its list (`/portfolio`, `/tools`,
+ * `/contact`, `/design-system`) and then drops a `maxWidth: 'measure'`
+ * block inside it left-aligns that block on the canvas edge — 240px
+ * becomes 128px at 1280 — which breaks the #1657 key line the rest of
+ * the site sits on. `marginInline: auto` puts the block back on the
+ * 240 / 320 / 16 column without changing the canvas.
+ */
+export const readingColumn = css.raw({
+	maxWidth: 'measure',
+	marginInline: 'auto',
+});
+
 export const rowWrapGap3 = css.raw({
 	display: 'flex',
 	alignItems: 'center',

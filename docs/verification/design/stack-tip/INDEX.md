@@ -4,7 +4,7 @@
 一時提出し、repo 本体へ証跡を再蓄積しない」に従い、確定 tree の実画面だけを固定 SHA で
 参照できるようにするための入れ物です。
 
-撮影対象: ブランチ `1568` の HEAD（当時 `ab58c00a5`）を `pnpm run build` → `vite preview` で配信し、
+撮影対象: ブランチ `1568` の HEAD（当時 `48d3ed248`）を `pnpm run build` → `vite preview` で配信し、
 Playwright `chromium` / `deviceScaleFactor: 1` / full-page PNG で撮影。
 解析同意バーは「拒否する」で閉じた状態。
 

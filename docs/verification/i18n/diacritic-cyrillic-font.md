@@ -152,7 +152,7 @@ node --experimental-strip-types scripts/capture/site/coverage.mjs --probe-only
 - **行が無い tier の platform 差**。該当行が無い code point はその tier を判定しないため、本文行にしか
   現れない 7 code point の heading stack の platform fallback 挙動（Windows 等）はこの artefact からは出ない。
 - **platform 差**。実測は macOS arm64 / Chromium 153 のみ。Windows / Linux の fallback face は別の質問であり、
-  `docs/verification/compat/browsers-matrix.webp` の責務。
+  `docs/verification/compat/README.md`（Issue #415 の engine matrix）の責務。
 - **どの tier の stack で supply されたか**。差分判定は「出荷 family が描かなかった」ことまでで、実際に描いた face の**名前**は取らない。
   `.notdef` 判定だけは tier ごとに行う（§2.2）。ある tier に該当行が無い code point はその列を判定하지、
   表も stdout も `no row` と読む。

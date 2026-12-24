@@ -1016,7 +1016,6 @@ release_quality_dashboard:
     returns NOT RUN, so a missing report cannot read as PASS. A run record
     from a different source SHA invalidates every row it covers.
   documentation: 'docs/verification/quality/release-quality-dashboard.md'
-  artefact: 'docs/verification/quality/release-quality-dashboard.webp'
 
 # Issue #412 - HTML standards gate. An offline, Nu-Validator-compatible
 # engine checks the SSR documents for the three defect classes the
@@ -1180,8 +1179,6 @@ html_standards:
   artefacts:
     - path: 'docs/verification/standards/html-nu-validator.md'
       source: 'the gate contract and its reproduction commands'
-    - path: 'docs/verification/standards/html-nu-validator.webp'
-      source: 'scripts/reports/tooling/nu-validator.mjs (Playwright chromium + sharp)'
   known_limits:
     - 'subset of HTML5: the rule table covers the elements this repository renders, and an element name outside the table is not a finding'
     - 'a `<` that does not open a tag is literal text (HTML5 text), and parsing continues after it'
@@ -1279,8 +1276,6 @@ compat:
       source: 'scripts/make-compat/matrix-report.mjs'
     - path: 'playwright-report/'
       source: 'Playwright html reporter (CI only)'
-    - path: 'docs/verification/compat/browsers-matrix.webp'
-      source: 'committed verification screenshot (Issue #415 PR evidence)'
   os_differential:
     note: >-
       `workflow_dispatch` takes a `runner` input (ubuntu-latest /
@@ -1616,7 +1611,6 @@ diagnostic_entry_points:
     output: '.tmp/bundle-report/bundle-map.{json,md,html} (gitignored)'
     committed_artefacts:
       - 'docs/verification/perf/bundle-map.md'
-      - 'docs/verification/perf/bundle-map.webp'
     gates: none
     owner_issue: '#483'
     prerequisites: 'a built client output (pnpm exec vite build; scripts/build/tools.mjs + scripts/sync-cf/build-output.mjs for Tool artefacts) and, for the route matrix, a preview server'

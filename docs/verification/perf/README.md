@@ -8,7 +8,7 @@ Measurement records live in this directory, one per Issue. They answer
 different questions, so they are kept as separate documents appended here
 rather than merged into one narrative.
 
-| Document | Issue | Committed screenshot |
+| Document | Issue | Screenshot (撤去済み) |
 | --- | --- | --- |
 | First-visit webfont measurement | #485 | `font-firstpaint-snapshot.webp` |
 | 画像 CLS 回帰の証跡 | #486 | `images-cls-fixture.webp` |

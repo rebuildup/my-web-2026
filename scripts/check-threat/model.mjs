@@ -120,6 +120,7 @@ import { fileURLToPath } from 'node:url';
 import { AUDIT_ONLY_SECRETS, REQUIRED_RUNTIME_SECRETS } from '../_cloudflare/contract.mjs';
 import { parseGateProfile, resolveGatePlan } from '../_quality/gate-plan.mjs';
 import { looksLikeCredentialValue } from '../_secret/scan.mjs';
+import { escapeHtml } from '../lib/html.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
@@ -978,14 +979,6 @@ export const PROBE_FIXTURES = [
 	'secret-literal',
 	'fabricated-binding',
 ];
-
-function escapeHtml(value) {
-	return String(value)
-		.replaceAll('&', '&amp;')
-		.replaceAll('<', '&lt;')
-		.replaceAll('>', '&gt;')
-		.replaceAll('"', '&quot;');
-}
 
 export { escapeHtml };
 

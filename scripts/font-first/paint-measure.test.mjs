@@ -725,9 +725,12 @@ describe('font-first-paint-measure — renderReportHtml', () => {
 		});
 		assert.match(
 			html,
-			/<th scope="row">command<\/th><td>pnpm run perf:fonts:measure -- '--out' '\.tmp\/font report' '--routes' '\/, \/about'/,
+			/<th scope="row">command<\/th><td>pnpm run perf:fonts:measure -- &#39;--out&#39; &#39;\.tmp\/font report&#39; &#39;--routes&#39; &#39;\/, \/about&#39;/,
 		);
-		assert.match(html, /<th scope="row">arguments<\/th><td>'--out' '\.tmp\/font report'/);
+		assert.match(
+			html,
+			/<th scope="row">arguments<\/th><td>&#39;--out&#39; &#39;\.tmp\/font report&#39;/,
+		);
 	});
 
 	it('warns loudly when the webfont pipeline was not fully reachable', () => {
@@ -986,7 +989,7 @@ describe('font-first-paint-measure — renderReportHtml', () => {
 		assert.match(html, /<th scope="row">captured at<\/th><td>2026-10-17T23:00:00\.000Z/);
 		assert.match(html, /<th scope="row">browser<\/th><td>chromium 141\.0\.7000\.0/);
 		assert.match(html, /<th scope="row">source SHA<\/th><td>aaaaaaa \(dirty tree\)/);
-		assert.match(html, /<th scope="row">arguments<\/th><td>'--no-screenshots'/);
+		assert.match(html, /<th scope="row">arguments<\/th><td>&#39;--no-screenshots&#39;/);
 		// The after side's own SHA stays in the environment table above.
 		assert.match(html, /<th scope="row">source SHA<\/th><td>abc1234/);
 		// A different browser build is stated, not assumed comparable.

@@ -112,6 +112,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { escapeHtml } from '../lib/html.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
@@ -804,10 +805,6 @@ export function loadFixture(root, name) {
 
 /** The two probe fixtures the report renders, in that order. */
 export const PROBE_FIXTURES = ['pass', 'missing-required-check'];
-
-function escapeHtml(value) {
-	return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-}
 
 const STATUS_LABEL = {
 	pass: 'pass',

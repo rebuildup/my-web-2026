@@ -63,6 +63,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { looksLikeCredentialValue } from '../_secret/scan.mjs';
+import { escapeHtml } from '../lib/html.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
@@ -481,14 +482,6 @@ export function checkDisclosureFlow({
 /* ------------------------------------------------------------------ *
  * HTML report
  * ------------------------------------------------------------------ */
-
-function escapeHtml(value) {
-	return String(value)
-		.replace(/&/g, '&amp;')
-		.replace(/</g, '&lt;')
-		.replace(/>/g, '&gt;')
-		.replace(/"/g, '&quot;');
-}
 
 function clip(value, length = 180) {
 	const text = String(value ?? '');

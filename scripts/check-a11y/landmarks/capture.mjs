@@ -74,12 +74,13 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { serveDirectory } from '../../lib/runtime/server.mjs';
 import { mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { serveDirectory } from '../../lib/runtime/server.mjs';
 
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { collectEvidence, renderGateSummary } from '../../check-a11y/landmarks/rules.mjs';
+import { escapeHtml as escapeXml } from '../../lib/html.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 
@@ -132,15 +133,6 @@ export function assertWebpOutputPath(path, repoRoot = REPO_ROOT) {
 		throw new Error(`refusing to write outside the repository: ${path}`);
 	}
 	return rel;
-}
-
-/** Minimal XML escaping: the panel text is computed, not source. */
-export function escapeXml(value) {
-	return String(value)
-		.replace(/&/g, '&amp;')
-		.replace(/</g, '&lt;')
-		.replace(/>/g, '&gt;')
-		.replace(/"/g, '&quot;');
 }
 
 /**
@@ -632,3 +624,5 @@ if (process.argv[1]?.endsWith('scripts/check-a11y/landmarks/capture.mjs')) {
 		},
 	);
 }
+
+export { escapeXml };

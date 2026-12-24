@@ -29,6 +29,7 @@
  * (quality/profile.yaml records that it is wired into no `validate:*`
  * entry point).
  */
+import { escapeHtml } from '../lib/html.mjs';
 
 /** Everything the Cloudflare static-asset directory serves under `/assets/`. */
 export const HOST_PREFIX = 'assets/';
@@ -670,14 +671,6 @@ export function renderMarkdownReport(report) {
 	}
 
 	return out.join('\n');
-}
-
-function escapeHtml(value) {
-	return String(value)
-		.replaceAll('&', '&amp;')
-		.replaceAll('<', '&lt;')
-		.replaceAll('>', '&gt;')
-		.replaceAll('"', '&quot;');
 }
 
 /**

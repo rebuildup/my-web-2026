@@ -33,6 +33,7 @@
 
 import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { join as joinNodePath } from 'node:path';
+import { escapeHtml } from '../html.mjs';
 
 /**
  * Hooks pnpm may execute for an installed dependency. `prepare` is
@@ -898,12 +899,6 @@ export function formatTextReport(audit, context = {}) {
 		'Status-only output: package names, versions, hook names and policy text. No secret value is read or printed by this audit.',
 	);
 	return lines.join('\n');
-}
-
-const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-
-function escapeHtml(value) {
-	return String(value).replace(/[&<>"']/g, (char) => HTML_ESCAPES[char]);
 }
 
 /**

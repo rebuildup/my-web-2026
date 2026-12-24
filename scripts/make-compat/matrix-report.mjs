@@ -57,6 +57,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { arch, platform, release, type } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { escapeHtml } from '../lib/html.mjs';
 import { assertArtefactTarget, shootReportPage } from '../lib/report-artefact.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
@@ -197,15 +198,6 @@ export function findUncoveredRoutes(roster, rows) {
 	return roster
 		.filter((route) => !titles.includes(`${route.path} satisfies the public display contract`))
 		.map((route) => route.path);
-}
-
-function escapeHtml(value) {
-	return String(value)
-		.replaceAll('&', '&amp;')
-		.replaceAll('<', '&lt;')
-		.replaceAll('>', '&gt;')
-		.replaceAll('"', '&quot;')
-		.replaceAll("'", '&#39;');
 }
 
 /**

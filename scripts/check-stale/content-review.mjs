@@ -171,6 +171,7 @@ import {
 	readJson,
 	stringLiterals,
 } from '../check-text/editorial-approval.mjs';
+import { escapeHtml } from '../lib/html.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = resolve(here, '../../');
@@ -1228,14 +1229,6 @@ export function provenanceState(record) {
 		ownerConfirmed: false,
 		label: `awaiting owner confirmation (kind=${provenance.kind}, recordedBy=${provenance.recordedBy ?? '—'}, reference=${provenance.reference ?? 'none'})`,
 	};
-}
-
-function escapeHtml(value) {
-	return String(value)
-		.replace(/&/g, '&amp;')
-		.replace(/</g, '&lt;')
-		.replace(/>/g, '&gt;')
-		.replace(/"/g, '&quot;');
 }
 
 /**

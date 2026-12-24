@@ -35,6 +35,7 @@ import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 
 import { MAX_EVIDENCE_WIDTH, assertEvidenceSize } from '../_lazy/media-image.mjs';
+import { escapeHtml } from '../lib/html.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../../');
@@ -57,10 +58,6 @@ function kb(bytes) {
 	if (bytes < 1024) return `${bytes} B`;
 	if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
 	return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-}
-
-function escapeHtml(value) {
-	return String(value).replace(/[&<>"]/g, (char) => `&#${char.charCodeAt(0)};`);
 }
 
 /** Short, human-readable identity for the commit under measurement. */

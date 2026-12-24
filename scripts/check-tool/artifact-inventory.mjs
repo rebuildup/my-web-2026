@@ -70,6 +70,7 @@ import {
 	evaluateToolArtifactInventory,
 	summarizeToolInventory,
 } from '../../src/tools/artifact-inventory.ts';
+import { escapeHtml } from '../lib/html.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../../');
@@ -439,14 +440,6 @@ export function renderMarkdownReport(result) {
 
 export function renderJsonReport(result) {
 	return `${JSON.stringify(result, null, 2)}\n`;
-}
-
-function escapeHtml(value) {
-	return String(value ?? '')
-		.replace(/&/g, '&amp;')
-		.replace(/</g, '&lt;')
-		.replace(/>/g, '&gt;')
-		.replace(/"/g, '&quot;');
 }
 
 export function renderHtmlReport(result) {

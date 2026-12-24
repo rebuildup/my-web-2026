@@ -108,6 +108,7 @@ import {
 	resolveDiffBase,
 	stringLiterals,
 } from '../lib/files/diff.mjs';
+import { escapeHtml } from '../lib/html.mjs';
 
 /** The review-target declaration (scopes and their opt-in globs). */
 export const DECLARATION_PATH = 'quality/text/japanese-surfaces.json';
@@ -735,14 +736,6 @@ export function findingsFor(result) {
 export function statusLabel(status) {
 	if (status === 'attention') return 'ATTENTION';
 	return status.toUpperCase();
-}
-
-function escapeHtml(value) {
-	return String(value)
-		.replace(/&/g, '&amp;')
-		.replace(/</g, '&lt;')
-		.replace(/>/g, '&gt;')
-		.replace(/"/g, '&quot;');
 }
 
 function riskText(target) {

@@ -29,7 +29,7 @@
  * merges the project's `vite.config.ts`, and the `@cloudflare/vite-plugin`
  * + TanStack Start plugins in it take over the output. That defect is
  * recorded in `scripts/capture-error/state-gallery.mjs` (Issue #501)
- * and `scripts/capture-a11y/code/snippet.mjs` (Issue #407).
+ * and `scripts/check-table/code-a11y.mjs` (Issue #407).
  *
  * `storybook dev` itself DOES start and DOES render the stories
  * (measured 2026-10-31, recorded in `scripts/capture-music/connections.mjs`).

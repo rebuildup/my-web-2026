@@ -61,7 +61,7 @@
  * and deletes the intermediate PNG.
  *
  * Usage:
- *   node scripts/capture-a11y/dialog/landmarks.mjs [options]
+ *   node scripts/check-a11y/landmarks/capture.mjs [options]
  *
  *   --screenshot=<path>  committed artefact destination
  *                         (default docs/verification/a11y/heading-landmarks.webp)
@@ -638,7 +638,7 @@ async function main() {
 
 	const report = {
 		issue: '#398',
-		generatedBy: 'scripts/capture-a11y/dialog/landmarks.mjs',
+		generatedBy: 'scripts/check-a11y/landmarks/capture.mjs',
 		sourceSha: execFileSync('git', ['rev-parse', 'HEAD'], {
 			cwd: REPO_ROOT,
 			encoding: 'utf8',
@@ -679,7 +679,7 @@ async function main() {
 	return 0;
 }
 
-if (process.argv[1]?.endsWith('scripts/capture-a11y/dialog/landmarks.mjs')) {
+if (process.argv[1]?.endsWith('scripts/check-a11y/landmarks/capture.mjs')) {
 	main().then(
 		(code) => {
 			process.exitCode = code;

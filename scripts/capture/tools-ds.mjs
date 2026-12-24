@@ -38,7 +38,7 @@ const { chromium } = await import('@playwright/test');
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { startPreviewServer } from './a11y/reflow.mjs';
+import { startPreviewServer } from '../lib/runtime/server.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 

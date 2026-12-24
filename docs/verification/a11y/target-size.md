@@ -15,7 +15,7 @@
 | 段 | 入口 | 決まるもの | 決まらないもの |
 | --- | --- | --- | --- |
 | 静的 | `pnpm run a11y:target-size:check` | 要素が**宣言している**ヒット領域のサイズ、宣言された例外の妥当性、ドラッグ操作に**代替の宣言**があるか | 描画された箱が実際にどれほどの大きさか（描画結果はソースに書かれない） |
-| 実測 | `pnpm run capture:a11y-target-size` | Chromium が測った**箱**、例外の実測（inline / spacing / equivalent） | 作者の意図、代替の適切さ、押しやすさ |
+| 実測 | `pnpm run a11y:target-size:check` | Chromium が測った**箱**、例外の実測（inline / spacing / equivalent） | 作者の意図、代替の適切さ、押しやすさ |
 
 片方だけでは結論にならない。静的段は「作者が 16 px と宣言した」という
 **宣言**を裁き、実測段は「描画された箱が何 px か」という**結果**を測る。
@@ -113,7 +113,7 @@ status-only）は次の規則を適用する。
 
 ## 実測段が読むもの
 
-`scripts/capture-a11y-target/size.mjs` は Chromium で次を測る。
+`scripts/check-a11y/size.mjs` は Chromium で次を測る。
 
 1. **fixture 標本**（`scripts/fixtures/a11y-target-size/{pass,fail}`）。
    ハーネスが fixture ファイル本体を読み込むので、ゲートと実測段が別の
@@ -309,10 +309,10 @@ pnpm run a11y:target-size:check
 
 # 2. ゲートと実測段の単体テスト
 node --test scripts/check-a11y/size.test.mjs
-node --test scripts/capture-a11y-target/size.test.mjs
+node --test scripts/check-a11y/size.test.mjs
 
 # 3. ブラウザ実測（ビルドが必要: pnpm run build）
-pnpm run capture:a11y-target-size
+pnpm run a11y:target-size:check
 ```
 
 実測段は `.tmp/a11y-target-size/report.json` に書き出す（実測値・判定・

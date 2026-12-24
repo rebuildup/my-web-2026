@@ -34,7 +34,7 @@
  * `@cloudflare/vite-plugin` + TanStack Start plugins in it take over
  * the output. There is therefore no static gallery to photograph.
  * That defect is recorded in `scripts/capture-error/state-gallery.mjs`
- * (Issue #501) and `scripts/capture-a11y/code/snippet.mjs` (Issue #407).
+ * (Issue #501) and `scripts/check-table/code-a11y.mjs` (Issue #407).
  *
  * `storybook dev` itself DOES work (measured 2026-10-31:
  * `pnpm exec storybook dev --port 6013` serves the index with HTTP

@@ -55,7 +55,7 @@
  *   - It is a TEXT rule over `src/**` and the stylesheet. It cannot see
  *     motion a dependency produces on its own, and it cannot prove a
  *     browser actually runs the animations — the browser-side half is
- *     `scripts/capture-a11y-reduced/motion.mjs`, which renders a real
+ *     `scripts/check-reduced/motion.mjs`, which renders a real
  *     surface in Chromium under both `no-preference` and `reduce` and
  *     fails if the two renders differ.
  *   - It says nothing about whether a visitor can *read* the resting

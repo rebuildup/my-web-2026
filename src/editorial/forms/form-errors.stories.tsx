@@ -16,7 +16,7 @@ import { TextField } from './Field.tsx';
  *
  * The gallery is a fixture, not a page: no route mounts it, because
  * page composition is not this Issue's to decide. It is what
- * `scripts/capture-a11y/forms/errors.mjs` screenshots for
+ * `scripts/check-a11y-wcag/review-matrix.mjs` screenshots for
  * `docs/verification/a11y/form-error-story.webp` — the capture imports
  * THIS module, so the image cannot drift from the component.
  *

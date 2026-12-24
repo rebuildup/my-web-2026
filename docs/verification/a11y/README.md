@@ -3,6 +3,9 @@
 > **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
 > 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
 > 判定は各 gate の終了コードと unit test が担保する。
+> 同じ理由で、画像を生成していた capture entry point（`capture:a11y-*`）も
+> Issue #1621 で撤去した。本文が capture の手順を述べる箇所は当時の記録であり、
+> 現在の判定は末尾の gate 表が示す `pnpm run a11y:*:check` である。
 
 | Artefact | Issue | What it proves |
 | --- | --- | --- |
@@ -50,7 +53,7 @@ halves, because the two halves can only say half of it:
 | half | entry point | decides |
 | --- | --- | --- |
 | static | `pnpm run a11y:target-size:check` | the size a target **declares**, the validity of a declared exception, and whether a drag gesture has a click (or keyboard) alternative |
-| measured | `pnpm run capture:a11y-target-size` | the **rendered** box in Chromium, and the exceptions the source cannot settle (the inline and the spacing exception) |
+| measured | `pnpm run a11y:target-size:check` | the **rendered** box in Chromium, and the exceptions the source cannot settle (the inline and the spacing exception) |
 
 The scope is the three surfaces Issue #401 names — the reaction picker,
 the nav, the facet filter. Everything else under `src/**` is excluded
@@ -74,7 +77,7 @@ The artefact of this issue is a **record**, not a verdict:
 | the criterion universe | the WCAG 2.2 Level A/AA criteria (55 of them, transcribed from the specification on 2026-10-23) with their level and name; the table's vocabulary and the scope decisions both read it, so the two can never disagree | `scripts/check-a11y-wcag/review-matrix.mjs` (`WCAG_22_A_AA_UNIVERSE`) |
 | the scope decisions | the 25 A/AA criteria the table does not carry, each with a reason; the gate holds the list and the write-up mirrors it, so a drift is red | `scripts/check-a11y-wcag/review-matrix.mjs` (`SCOPE_DECISIONS`) and `docs/verification/a11y/wcag-review-matrix.md` |
 | the gate | a pure Node / offline check that the record is intact | `scripts/check-a11y-wcag/review-matrix.mjs` (`pnpm run a11y:wcag-review-matrix:check`) |
-| the capture | the shipped state gallery rendered in Chromium, plus that gate's report | `pnpm run capture:a11y-wcag-review-matrix` |
+| the capture | the shipped state gallery rendered in Chromium, plus that gate's report | `pnpm run a11y:wcag-review-matrix:check` |
 
 The review states are physically distinct, and the gate refuses to let
 them blur into each other: `auto-pass` (a machine gate decided it — no
@@ -170,7 +173,7 @@ Still human, and NOT claimed by this artefact:
 pnpm run a11y:reduced-motion:check
 
 # 2. build the harness, render both contexts, assert, write the WebP
-pnpm run capture:a11y-reduced-motion
+pnpm run a11y:reduced-motion:check
 ```
 
 The capture writes `.tmp/a11y-reduced-motion/report.json` (observations,

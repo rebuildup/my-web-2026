@@ -33,7 +33,7 @@
  *      forbids wrapping is reported (`reflow-specimen-nowrap`).
  *
  * The browser half of the same evidence is
- * `scripts/capture/a11y/reflow.mjs`, which renders the SAME fixture
+ * `scripts/check/a11y/reflow.mjs`, which renders the SAME fixture
  * files (the case table is derived from them, not written twice) in
  * Chromium at 320 px and at 200% text, measures `scrollWidth >
  * clientWidth`, and opens the SHIPPED routes at the same 320 px budget

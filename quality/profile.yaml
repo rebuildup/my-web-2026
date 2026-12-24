@@ -366,11 +366,10 @@ gates:
       # hooks, no `src/editorial/reduced-motion.ts` contract module,
       # no stylesheet floor — because every animation must play under
       # `reduce` too. Autoplaying media stays forbidden (WCAG 2.2.2).
-      # Pure Node text analysis, so it costs a source walk. The browser
-      # half of the same evidence is `pnpm run
-      # capture:a11y-reduced-motion`, which renders the motion-parity
-      # fixture under both Playwright emulations and is an artefact
-      # capture, therefore not a fast gate.
+      # Pure Node text analysis, so it costs a source walk. The
+      # human-readable motion-parity record lives under
+      # docs/verification/a11y/; the capture entry point that rendered it
+      # was removed with the committed image (Issue #1621).
       - 'pnpm run a11y:reduced-motion:check' # unconditional-motion contract (Issue #1534)
       # Issue #396: the icon-button accessible-name contract. Every
       # icon-only button under `src/**` must carry a mechanism that
@@ -379,7 +378,7 @@ gates:
       # must not be empty or point at an id the file does not declare.
       # Pure Node text analysis over `src/**/*.tsx`, so it costs a
       # source walk. The browser half of the same evidence is
-      # `pnpm run capture:a11y-icon-button-names`, which is an artefact
+      # `pnpm run a11y:icon-button-names:check`, which is an artefact
       # capture and therefore not a fast gate.
       - 'pnpm run a11y:icon-button-names:check' # icon-button accessible name contract (Issue #396)
       # Issue #407: the shipped table / code-block readability contract.
@@ -388,7 +387,7 @@ gates:
       # and both come from `src/editorial/blocks/table.tsx` rather than an
       # ad-hoc element. Pure Node text analysis, so it costs a source
       # walk. The browser half of the same evidence is
-      # `pnpm run capture:a11y:table-code`, an artefact capture and
+      # `pnpm run a11y:table:code:check`, an artefact capture and
       # therefore not a fast gate.
       - 'pnpm run a11y:table:code:check' # table / code readability contract (Issue #407)
       # Issue #397: the shipped image alt / decorative-image contract
@@ -400,7 +399,7 @@ gates:
       # `validate:fast` run rather than only when someone remembers to
       # capture the verification artefact. Pure Node text analysis, so it
       # costs a source walk. The browser half of the same evidence is
-      # `pnpm run capture:a11y-image-alt`, an artefact capture and
+      # `pnpm run a11y:image-alt:check`, an artefact capture and
       # therefore not a fast gate.
       - 'pnpm run a11y:image-alt:check' # image alt / decorative-image contract (Issue #397)
       # Issue #400: the shipped text-reflow contract (WCAG 2.2 SC 1.4.10
@@ -410,7 +409,7 @@ gates:
       # no break boundary, a box pinned wider than the 320 px budget, and
       # unbreakable content with wrapping forbidden). Pure Node text
       # analysis, so it costs a source + fixture walk. The browser half of
-      # the same evidence is `pnpm run capture:a11y-reflow`, an artefact
+      # the same evidence is `pnpm run a11y:reflow:check`, an artefact
       # capture and therefore not a fast gate.
       - 'pnpm run a11y:reflow:check' # text reflow / resize-text contract (Issue #400)
       # Issue #409: the shipped language-of-parts contract (WCAG 2.2
@@ -445,7 +444,7 @@ gates:
       # conformance on the strength of an automatic pass. Static data
       # (quality/ui/review-matrix.json), pure Node, no binding, no
       # network. The browser half of the same evidence is
-      # `pnpm run capture:a11y-wcag-review-matrix`, which is an artefact
+      # `pnpm run a11y:wcag-review-matrix:check`, which is an artefact
       # capture and therefore not a fast gate. It is anchored after the
       # heading / landmark gate so that a gate which needs the position
       # right after the colour-contrast gate does not collide with it.
@@ -466,7 +465,7 @@ gates:
       # SC 1.4.3 (4.5:1 normal text, 3:1 large text, 3:1 non-text). A
       # reference that does not resolve is a violation, never a guess.
       # Offline, credential-free, status-only. The browser half of the
-      # same evidence is `pnpm run capture:a11y-contrast`.
+      # same evidence is `pnpm run a11y:contrast:check`.
       - 'pnpm run a11y:contrast:check' # colour contrast AA contract (Issue #399)
       # Issue #401: the tap / click target size contract (WCAG 2.2
       # SC 2.5.8 Target Size (Minimum), level AA). The three surfaces
@@ -477,7 +476,7 @@ gates:
       # control / essential) has to be declared with a reason instead of
       # being ignored in silence. Pure Node source analysis, so it costs
       # a source walk. The browser half of the same evidence is
-      # `pnpm run capture:a11y-target-size`, an artefact capture and
+      # `pnpm run a11y:target-size:check`, an artefact capture and
       # therefore not a fast gate.
       - 'pnpm run a11y:target-size:check' # tap / click target size contract (Issue #401)
       # Issue #406: the modal / menu focus contract. The shipped picker is a
@@ -491,7 +490,7 @@ gates:
       # to its trigger.
       # The focus trap and the focus return are the user agent's when
       # `showModal()` is used. Offline, status-only. The browser half of the
-      # same evidence is `pnpm run capture:a11y-dialog-focus`.
+      # same evidence is `pnpm run a11y:dialog-focus:check`.
       - 'pnpm run a11y:dialog-focus:check' # modal / menu focus contract (Issue #406)
       # Issue #402: the screen-reader procedure ledger. The gate reads
       # `quality/ui/screenreader-steps.json` and decides only whether the
@@ -504,7 +503,7 @@ gates:
       # a green run means "the ledger is intact", never "the site was
       # read aloud". Pure Node text analysis (no browser, no binding, no
       # network). The browser half of the same evidence is
-      # `pnpm run capture:a11y-screenreader-steps`, an artefact capture
+      # `pnpm run a11y:screenreader-steps:check`, an artefact capture
       # and therefore not a fast gate.
       - 'pnpm run a11y:screenreader-steps:check' # screen reader procedure ledger (Issue #402)
       # Issue #405: the live-region / status-message contract (WCAG 2.2
@@ -514,7 +513,7 @@ gates:
       # another live region, must keep `aria-busy` boolean, and must not
       # publish the same expression as another region. Pure Node text
       # analysis, so it costs a source walk. The browser half of the same
-      # evidence is `pnpm run capture:a11y-live-region`, an artefact
+      # evidence is `pnpm run a11y:live-region:check`, an artefact
       # capture and therefore not a fast gate.
       - 'pnpm run a11y:live-region:check' # live region / status message contract (Issue #405)
       # Issue #395: the focus visibility / focus-not-obscured contract. The
@@ -528,7 +527,7 @@ gates:
       # a chain with a missing end is a violation. A native modal dialog
       # is not an overlay: the user agent makes the rest of the document
       # inert. Offline, credential-free, status-only. The browser half of
-      # the same evidence is `pnpm run capture:a11y-focus-visible`, an
+      # the same evidence is `pnpm run a11y:focus-visible:check`, an
       # artefact capture and therefore not a fast gate.
       - 'pnpm run a11y:focus-visible:check' # focus visible / not obscured contract (Issue #395)
       # Issue #392: the Storybook story audit. The gate is the OFFLINE
@@ -558,7 +557,7 @@ gates:
       # `not-required` when a human decided the work needs none.
       # No `<video>` ships yet, so this fixes the contract for the first one.
       # Pure Node text analysis, so it costs a source walk. The browser half
-      # of the same evidence is `pnpm run capture:a11y-video-caption`, an
+      # of the same evidence is `pnpm run a11y:video-caption:check`, an
       # artefact capture and therefore not a fast gate.
       - 'pnpm run a11y:video-caption:check' # prerecorded video caption / text alternative contract (Issue #408)
       # Issue #504: the published app-icon contract. Its own test

@@ -55,7 +55,7 @@
 
 本 Issue の要求どおり、**機械で決まること**と**人が評価すること**を混ぜない。
 
-### 機械検査（`pnpm run a11y:icon-button-names:check` / `pnpm run capture:a11y-icon-button-names`）
+### 機械検査（`pnpm run a11y:icon-button-names:check` / `pnpm run a11y:icon-button-names:check`）
 
 | 検査 | 内容 | 判定方法 |
 | --- | --- | --- |
@@ -113,7 +113,7 @@ fixture が期待どおりに再現しなくなれば `fixture-expectation-misma
 `docs/verification/a11y/icon-button-names.webp`（Issue #396 が指定する
 `icon-button-names.png` の WebP 版。PNG はリポジトリに置いていない）。
 
-- 生成: `pnpm run capture:a11y-icon-button-names`
+- 生成: `pnpm run a11y:icon-button-names:check`
 - 対象: 1280 px / deviceScaleFactor 2 の Chromium に、**リポジトリの fixture をそのまま**描画
 - 左: 実表示（名前を持つアイコンボタン / 名前のないアイコンボタン を同じ画面に並べる）
 - 右: 機械検査の結果（名前解決の手段 / 解決した名前 / Chromium のアクセシビリティツリー）
@@ -128,8 +128,8 @@ harness は fixture ファイルを **直接 import** するため、fixture を
 
 ```bash
 pnpm run a11y:icon-button-names:check   # 機械検査（gate）
-pnpm run capture:a11y-icon-button-names # Chromium で実測して WebP を生成
-node --test scripts/check-a11y-icon/button-names.test.mjs scripts/capture-a11y-icon/button-names.test.mjs
+pnpm run a11y:icon-button-names:check # Chromium で実測して WebP を生成
+node --test scripts/check-a11y-icon/button-names.test.mjs
 ```
 
 ## 誤検知時の対応（機械検査が誤検知したら）

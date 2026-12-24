@@ -11,7 +11,7 @@
  * primitive (all three TextLink variants).
  *
  * The harness is generated and served over a loopback-only HTTP server
- * (same policy as `scripts/capture-a11y-reduced/motion.mjs`, whose
+ * (same policy as `scripts/check-reduced/motion.mjs`, whose
  * `serveDirectory` is reused): Chromium refuses ES modules from `file://`.
  * The capture fails (exit 1) unless the observations match the DS-2
  * contract recorded in `docs/verification/design/issue-1518-ds2-control-contract.md`:
@@ -29,7 +29,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { serveDirectory } from './capture-a11y-reduced/motion.mjs';
+import { serveDirectory } from './lib/runtime/server.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const HARNESS_DIR = '.tmp/ds2-control-contract/harness';

@@ -29,6 +29,7 @@ const SCRIPT = 'scripts/check-ui/contract.mjs';
 const REAL_CONTRACT = 'quality/ui/contract.json';
 const FIXTURE_CONTRACT = 'scripts/fixtures/ui-contract/contract.json';
 const VIOLATING = 'scripts/fixtures/ui-contract/cases/violating';
+const INLINE_DISPLAY = 'scripts/fixtures/ui-contract/cases/inline-display';
 const CLEAN = 'scripts/fixtures/ui-contract/cases/clean';
 
 function runGate(args) {
@@ -103,6 +104,19 @@ describe('check-ui-contract', () => {
 			assert.ok(clauses.has(c), `clause ${c} not detected`);
 		}
 		assert.ok(data.c7.length >= 1, 'C-7 duplicate literal group not detected');
+	});
+
+	it('C-1 ignores an inline box and keeps flagging a block surface (#1619)', () => {
+		// The clause owns a SECTION's vertical rhythm. An inline chip carries a
+		// surface and block padding but sets its own tiny padding, so flagging it
+		// only produced allowlist entries explaining that they were not bands.
+		// The block-level object beside it must stay a violation.
+		const { status, data } = runJson(['--root', INLINE_DISPLAY, '--contract', FIXTURE_CONTRACT]);
+		assert.equal(status, 1);
+		const c1 = data.violations.filter((v) => v.clause === 'C-1');
+		assert.equal(c1.length, 1, `expected exactly one C-1 violation, got ${JSON.stringify(c1)}`);
+		assert.ok(c1[0].file.endsWith('block.tsx'), `flagged ${c1[0].file}`);
+		assert.equal(c1[0].detail, 'paddingBlock on surface object');
 	});
 
 	it('passes the clean fixture', () => {

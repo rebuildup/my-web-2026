@@ -513,9 +513,54 @@ export const SHIPPED_DECLARATION_EXCLUSIONS = [
 		file: 'src/editorial/menu/PublicNav.tsx',
 		property: 'white-space',
 		value: 'nowrap',
+		occurrences: 2,
+		reason:
+			'a navigation label is a unit (Issue #300): it may move to the next row as a whole, but it never breaks inside a Japanese word; the labels are short and the nav wraps between items. Two classes declare it — the strip entry label and the pill, which CLIPS a too-long label instead of widening the row (`overflow: hidden`)',
+	},
+	{
+		id: 'nav-label-glyph-cell',
+		file: 'src/editorial/menu/PublicNav.tsx',
+		property: 'white-space',
+		value: 'pre',
 		occurrences: 1,
 		reason:
-			'a navigation label is a unit (Issue #300): it may move to the next row as a whole, but it never breaks inside a Japanese word; the labels are short and the nav wraps between items',
+			'one per-glyph span of the wave animation (Issue #300 pass): `pre` keeps the glyph its own box so the spans can be animated, and the line breaker still wraps BETWEEN the inline-block spans, so no unbreakable run exists — the label-level unit is covered by the `nav-label` exclusion above',
+	},
+	{
+		id: 'compact-surface-chip',
+		file: 'src/editorial/primitives/controls/compact-surfaces.ts',
+		property: 'white-space',
+		value: 'nowrap',
+		occurrences: 1,
+		reason:
+			'a compact surface chip (count / facet / step marker) is one short token — a number with its unit, or one word — that reads wrong split across two lines; the chips sit in a wrapping cluster, so the ROW still reflows and nothing is pinned wider than the budget',
+	},
+	{
+		id: 'data-lifecycle-derived-fields',
+		file: 'src/home/privacy/registry.tsx',
+		property: 'white-space',
+		value: 'nowrap',
+		occurrences: 2,
+		reason:
+			'two single tokens of the data-lifecycle registry: a `N 件` count badge and the mono field label beside each stored value. Neither may break mid-unit, and both sit in a grid that reflows by row, so the surfaces still reflow at 320 px',
+	},
+	{
+		id: 'portfolio-facet-count',
+		file: 'src/routes/portfolio/index.tsx',
+		property: 'white-space',
+		value: 'nowrap',
+		occurrences: 1,
+		reason:
+			"the facet row's `表示 N 件` count is one number plus its counter: the two halves must stay on one line, and the row itself wraps (the count is pushed with `margin-inline-start: auto` inside a wrapping facet strip)",
+	},
+	{
+		id: 'now-mono-figure',
+		file: 'src/routes/now/Page.tsx',
+		property: 'white-space',
+		value: 'nowrap',
+		occurrences: 3,
+		reason:
+			'three mono figures on /now (a summary value, a row fact and the row-facts meta) use `tabular-nums`: a date, a commit count or a window must not break between digits, and the declarations are the reason the SP summary reads as one comparable table. One of them declares `nowrap` only at `base` and returns to normal wrapping from `md`, so the desktop composition is unaffected; the surrounding rows wrap between figures',
 	},
 	{
 		id: 'breadcrumb-title',

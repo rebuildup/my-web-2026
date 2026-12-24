@@ -1,5 +1,6 @@
 import { css, cx } from '../../../../../styled-system/css';
 import { StateMark } from '../../../../editorial/primitives/feedback/StateMark.tsx';
+import { cols1to3, spaceRamp6to8 } from '../../../../editorial/primitives/layout/Flow.tsx';
 import {
 	cols1to2,
 	inlineIconRow,
@@ -179,7 +180,7 @@ function reportedRatio(foreground: string, background: string): number {
 const listResetClassName = css({ margin: '0', padding: '0', listStyle: 'none' });
 
 const gridThreeClassName = css({
-	gridTemplateColumns: { base: '1fr', md: 'repeat(3, minmax(0, 1fr))' },
+	gridTemplateColumns: cols1to3,
 });
 
 const flexBetweenClassName = css({
@@ -398,7 +399,7 @@ export function ColorSwatches({ tokenData }: { tokenData: DesignSystemTokenData 
 						listResetClassName,
 						css({
 							display: 'grid',
-							gridTemplateColumns: { base: '1fr', md: 'repeat(3, minmax(0, 1fr))' },
+							gridTemplateColumns: cols1to3,
 							gap: '6',
 						}),
 					)}
@@ -612,7 +613,7 @@ function FamilyBand({
 				rowGap: '3',
 				alignItems: 'center',
 				paddingBlock: { base: '6', md: '7' },
-				paddingInline: { base: '6', md: '8' },
+				paddingInline: spaceRamp6to8,
 			})}
 			style={{ backgroundColor: family.fieldHex, color: inkHex }}
 		>

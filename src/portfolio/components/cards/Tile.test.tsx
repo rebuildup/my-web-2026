@@ -25,14 +25,11 @@ import { ProjectCard } from './Tile.tsx';
  *      utility classes). This file cannot see geometry: it would stay
  *      green if two kinds were renamed apart while drawing the same
  *      polygon, which is the regression SC 1.4.1 forbids;
- *   2. **the word** — the category still renders as upper-case text
- *      beside the mark, and the facet pills still name the facet for
- *      the accessibility tree.
- *
- * The mark itself is decorative. If a future change made it the
- * accessible name (`aria-hidden` removed) the redundancy would be
- * one channel instead of two, which is the failure this file exists
- * to catch.
+ *   2. **the word** — the category renders as upper-case TEXT beside
+ *      the mark. Since the Issue #1556 rebuild stripped the facet
+ *      pills, this word is the category's text channel in the
+ *      accessibility tree, so the tests also pin that the word is NOT
+ *      hidden behind `aria-hidden` — only the mark is decorative.
  *
  * Issue #794 also pins the ABSENCE of the cue that was removed: no
  * absolutely positioned bar, no left border, and no `accent.category.*`
@@ -91,7 +88,7 @@ function marks(html: string): string[] {
 	return [...html.matchAll(/data-state-mark="([^"]+)"/g)].map((match) => match[1]);
 }
 
-/** The `<article>` element's class attribute (the card's own plane). */
+/** The `<article>` element's class attribute (the card's own Panel root). */
 function articleClass(html: string): string {
 	return html.match(/<article[^>]*class="([^"]*)"/)?.[1] ?? '';
 }
@@ -109,19 +106,26 @@ describe('ProjectCard category cue (Issue #411)', () => {
 		expect(new Set(rendered.flat()).size).toBe(4);
 	});
 
-	it('keeps the category word beside the shape', () => {
+	it('keeps the category word beside the shape as reachable text', () => {
 		const html = renderToStaticMarkup(<ProjectCard project={project(['develop'])} />);
 		expect(html).toContain('Develop');
 		expect(html).toContain('data-category="code"');
+		// The Issue #1556 rebuild stripped the facet pills, so the
+		// eyebrow word IS the category's text channel now. The
+		// eyebrow span carries no `aria-hidden`: only the mark inside
+		// it stays decorative (pinned below).
+		const eyebrow = html.match(
+			/<span class="[^"]*"[^>]*>[^<]*<span aria-hidden="true" data-state-mark/,
+		);
+		expect(eyebrow).not.toBeNull();
 	});
 
-	it('keeps the shape decorative so the text stays the accessible name', () => {
+	it('keeps the shape decorative so the text stays readable', () => {
 		const html = renderToStaticMarkup(<ProjectCard project={project(['video'])} />);
-		// The mark is `aria-hidden`; the facet pills are what name the
-		// category to assistive technology. A mark that carried the name
-		// would leave one channel instead of the two 1.4.1 asks for.
+		// The mark is `aria-hidden` (its own span, rendered by the
+		// primitive). A mark that carried the name would still be one
+		// channel instead of the two 1.4.1 asks for.
 		expect(html).toContain('<span aria-hidden="true" data-state-mark="tool"');
-		expect(html).toContain('aria-label="facets"');
 	});
 
 	it('renders no category cue for a project without facets', () => {
@@ -130,10 +134,8 @@ describe('ProjectCard category cue (Issue #411)', () => {
 		expect(html).not.toContain('data-category=');
 	});
 
-	it('paints its own surface and no left category rule (Issue #794)', () => {
+	it('paints no left category rule and no category hue (Issue #794)', () => {
 		const html = renderToStaticMarkup(<ProjectCard project={project(['design'])} />);
-		// The face is the card's own fill — a luminance step, not a hue.
-		expect(articleClass(html)).toContain('bg-c_bg.surface');
 		// The removed cue must stay removed: no absolutely positioned
 		// bar, no 4px rule, and no category colour on this surface, so
 		// the owner's "no left rule, no left border" holds against a
@@ -152,97 +154,27 @@ describe('ProjectCard category cue (Issue #411)', () => {
 });
 
 /**
- * The `role` row (Issue #813).
+ * Issue #1556 (owner review, full redesign) — the card is a
+ * THUMBNAIL-LED flat Panel card on the Home `#works` tone.
  *
- * The column mixes two claims — the role a person held ("Tool
- * developer") and the kind of work ("Development", derived from the
- * facets). The corrected decision keeps the first one and takes the
- * second one out of the column: the eyebrow word and the facet pills
- * already carry it, and 5 of the 64 derived values contradicted the
- * eyebrow because the derivation order and the display order differ.
- *
- * The component only sees a stored string, so these cases pin the
- * PUBLIC CONTRACT in two layers: `role: null` is the state Issue #811's
- * ingest writes (the column is NOT NULL today, so no live row can be
- * null yet), and a stored facet-kind word is covered by the surface's
- * `isFacetDerivedRole` guard for rows written before that ingest ran.
- */
-
-/** How many times `needle` occurs in `haystack`. */
-function count(haystack: string, needle: string): number {
-	return haystack.split(needle).length - 1;
-}
-
-describe('ProjectCard — the role row (Issue #813)', () => {
-	it('prints a recorded role under the Role label', () => {
-		const html = renderToStaticMarkup(
-			<ProjectCard project={project(['develop'], { role: 'Tool developer' })} />,
-		);
-		expect(html).toContain('>Role</dt>');
-		expect(html).toContain('Tool developer');
-		// The label is `Role`: a person's role, not a kind of work.
-		expect(html).not.toContain('>Kind</dt>');
-	});
-
-	it('drops the role row for a derived value and keeps the facet wording', () => {
-		// `role: null` is the value Issue #811's ingest writes for a
-		// `facet-derived` row (the column is NOT NULL today, so no live
-		// row can be null yet). The kind of work stays where the facets
-		// are.
-		const html = renderToStaticMarkup(<ProjectCard project={project(['video'], { role: null })} />);
-		expect(html).not.toContain('>Role</dt>');
-		// The facet still names the work: the eyebrow word and the pill.
-		expect(count(html, '>Video<')).toBe(2);
-		// Neither the derived value nor a kind-of-work label appears.
-		expect(html).not.toContain('Video production');
-		expect(html).not.toContain('>Kind</dt>');
-	});
-
-	it('drops the role row for a stored facet-kind word', () => {
-		// Rows written before the write-path guard can still carry a
-		// kind-of-work word in `role` (the loader carries no
-		// `role_source`). The surface applies the closed label set, so
-		// none of the derived words may print under `Role`.
-		for (const role of ['Development', 'Video production', 'Design', 'Production']) {
-			const html = renderToStaticMarkup(<ProjectCard project={project(['develop'], { role })} />);
-			expect(html).not.toContain('>Role</dt>');
-			expect(html).not.toContain(role);
-		}
-	});
-
-	it('leaves no empty value cell behind when no role is recorded', () => {
-		for (const role of [null, '']) {
-			const html = renderToStaticMarkup(<ProjectCard project={project(['develop'], { role })} />);
-			expect(html).not.toContain('>Role</dt>');
-			expect(html).not.toMatch(/<dd[^>]*>\s*<\/dd>/);
-			// The period row is unconditional.
-			expect(html).toContain('>Period</dt>');
-			expect(html).toContain('2020 — 2021');
-		}
-	});
-});
-
-/**
- * Grid fit (Issue #912, round 2 — owner feedback 2026-11-05).
- *
- * Round 1 fitted the card's INTERNAL cover/copy split to the site grid
- * rule; the owner then rejected the result as stretched-out ("間延びして
- * てダサい") and asked for more columns. The card is now a COMPACT
- * vertical plane (cover bleeding to the top edge, padded copy) and the
- * multi-column grid lives on the LIST (`PortfolioList`: 2 columns at
- * `md`, 3 at `lg` — the same declaration the tools index and the home
- * capabilities grid use). This file pins the card half of that
- * contract; the list's columns are measured in
- * `docs/verification/design/912-portfolio-grid.md` (this file cannot
- * render `PortfolioList` — it needs a router match).
+ * The card root is a `Panel variant="plain"`: it adds no plane of its
+ * own, and the cover frame (the media primitive's hairline + fill) is
+ * what separates the card — the same posture as Home's
+ * `[data-work-frame]` slides. The copy below the thumbnail is stripped
+ * to the category word + `Pinned` badge and the title; the summary
+ * paragraph, the Role / Period `<dl>` rows and the facet-pill group
+ * are gone from this surface (the detail route stays the single owner
+ * of the full record).
  *
  * Regressions these assertions catch:
- *   - a card that re-adds an internal cover/copy SPLIT: inside a ~300px
- *     grid column a 4fr/8fr split cannot resolve — the round-1 shape;
- *   - a card that drops the compact-plane contract (the `bg.surface`
- *     fill, the compact vertical stack);
+ *   - a card that re-adds the removed meta planes (summary / dl /
+ *     pills), reopening the text sprawl the owner rejected;
+ *   - a card that re-adds an internal cover/copy SPLIT: inside a
+ *     ~300px grid column a split cannot resolve — the Issue #912
+ *     round-1 shape;
  *   - a cover that leaves the fixed 16/9 frame or the Issue #486
- *     `width` / `height` reservation.
+ *     `width` / `height` reservation;
+ *   - a thumbnail that stops being a link to the detail route.
  */
 const coverMedia: PortfolioMediaData = {
 	id: 'm-cover',
@@ -257,18 +189,46 @@ const coverMedia: PortfolioMediaData = {
 	url: 'https://media.example.com/cover.png',
 };
 
-describe('ProjectCard grid fit (Issue #912 round 2)', () => {
-	it('is a compact vertical plane — no internal cover/copy split', () => {
+describe('ProjectCard — thumbnail-led flat panel (Issue #1556)', () => {
+	it('is a flat panel — no own plane, no float, no internal cover/copy split', () => {
 		const html = renderToStaticMarkup(
 			<ProjectCard project={project(['develop'], { media: [coverMedia] })} />,
 		);
 		const cls = articleClass(html);
-		// The plane is the card's own fill — a luminance step, not a hue.
-		expect(cls).toContain('bg-c_bg.surface');
+		// Flat: the Panel adds no fill of its own — the cover frame is
+		// the card's body (Home `#works` posture).
+		expect(cls).not.toContain('bg-c_bg.surface');
+		// No float elevation.
+		expect(cls).not.toContain('shadow');
 		// The round-1 split must stay gone: no grid-template-columns on
 		// the card, at any breakpoint.
 		expect(cls).not.toContain('grid-tc_');
 		expect(cls).not.toContain('cg_');
+	});
+
+	it('strips the excess meta: no summary, no Role/Period rows, no facet pills', () => {
+		const html = renderToStaticMarkup(
+			<ProjectCard
+				project={project(['develop'], {
+					media: [coverMedia],
+					role: 'Tool developer',
+					summary: 'A long summary that must not render.',
+				})}
+			/>,
+		);
+		expect(html).not.toContain('A long summary');
+		expect(html).not.toContain('>Role</dt>');
+		expect(html).not.toContain('>Period</dt>');
+		expect(html).not.toContain('aria-label="facets"');
+		expect(html).not.toContain('<dl');
+	});
+
+	it('makes the thumbnail a named link to the detail route', () => {
+		const html = renderToStaticMarkup(
+			<ProjectCard project={project(['develop'], { media: [coverMedia] })} />,
+		);
+		expect(html).toContain('href="/portfolio/a-project"');
+		expect(html).toContain('aria-label="A project"');
 	});
 
 	it('keeps the cover in the fixed 16/9 frame, cropped not stretched', () => {
@@ -288,12 +248,18 @@ describe('ProjectCard grid fit (Issue #912 round 2)', () => {
 		expect(img).toContain('obj-f_cover');
 	});
 
-	it('keeps a coverless card on the same compact plane', () => {
+	it('keeps a coverless card on the same labelled-frame slot (Issue #1136)', () => {
 		const html = renderToStaticMarkup(<ProjectCard project={project(['develop'])} />);
-		const cls = articleClass(html);
-		expect(cls).toContain('bg-c_bg.surface');
-		expect(cls).not.toContain('grid-tc_');
 		// No cover → no frame, and nothing pretending to reserve one.
 		expect(html).not.toMatch(/<img/);
+		// The slot stays: the honest labelled placeholder frame.
+		expect(html).toContain('no media');
+	});
+
+	it('keeps the title as a detail link inside the card heading', () => {
+		const html = renderToStaticMarkup(<ProjectCard project={project(['develop'])} />);
+		// The copy block keeps the entity-card semantics: an `h3` whose
+		// whole content is the detail link.
+		expect(html).toMatch(/<h3[^>]*><a[^>]*href="\/portfolio\/a-project"[^>]*>A project<\/a><\/h3>/);
 	});
 });

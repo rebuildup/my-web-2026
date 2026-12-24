@@ -2,13 +2,19 @@
  * Material Symbols glyph paths — the glyphs ONLY the Tools index draws
  * (Issue #823).
  *
- * This module is the sibling of `material-symbol-paths.ts`, and the
- * split is deliberate: it is imported by `src/routes/tools.index.tsx`
- * alone, so its bytes land in that route's own chunk and never in the
- * client entry shell. Merging it back into the shared module would put
- * ~5.7 KB of glyph data the entry never draws into the first paint of
- * every route and push the per-route JS budget (Issue #482) over its
- * cap.
+ * This module is the sibling of `materialSymbolPaths.ts`, and the split
+ * is deliberate: it is imported by `src/routes/tools.index.tsx` alone, so
+ * its bytes land in that route's own chunk and never in the client entry
+ * shell. Merging it back into the shared module would put ~5 KB of glyph
+ * data the entry never draws into the first paint of every route and push
+ * the per-route JS budget (Issue #482) over its cap.
+ *
+ * The contract is only worth anything if it holds. `MAIL_PATH`,
+ * `EDIT_NOTE_PATH` and `EXTENSION_PATH` used to live here while `/`,
+ * `/links`, `/commission` and the Tools index all drew them, which put
+ * this chunk in four closures instead of one; they now live in the shared
+ * module and this file is Tools-only again. Add a glyph here only when
+ * `src/routes/tools.index.tsx` is its sole importer.
  *
  * Each `d` below is the path data of the corresponding 24 px outline
  * SVG from Google's short-term release endpoint
@@ -61,14 +67,6 @@ export const CALCULATE_PATH =
 export const CODE_PATH =
 	'M320-240 80-480l240-240 57 57-184 184 183 183-56 56Zm320 0-57-57 184-184-183-183 56-56 240 240-240 240Z';
 
-/** The edit note glyph. */
-export const EDIT_NOTE_PATH =
-	'M160-400v-80h280v80H160Zm0-160v-80h440v80H160Zm0-160v-80h440v80H160Zm360 560v-123l221-220q9-9 20-13t22-4q12 0 23 4.5t20 13.5l37 37q8 9 12.5 20t4.5 22q0 11-4 22.5T863-380L643-160H520Zm300-263-37-37 37 37ZM580-220h38l121-122-18-19-19-18-122 121v38Zm141-141-19-18 37 37-18-19Z';
-
-/** The extension glyph. */
-export const EXTENSION_PATH =
-	'M200-200h520v-184l45-22q16-8 25.5-22t9.5-32q0-17-9.5-31.5T765-514l-45-21v-185H528l-10-68q-3-22-19.5-37T460-840q-23 0-39.5 15T401-788l-10 68H200v86q56 21 88 68t32 106q0 60-32 107t-88 68v85Zm0 80q-34 0-57-23t-23-57v-152q48 0 84-30.5t36-77.5q0-46-36-76t-84-32v-152q0-33 23.5-56.5T200-800h122q7-51 46-85.5t92-34.5q52 0 91 34.5t47 85.5h122q33 0 56.5 23.5T800-720v134q36 18 58 52t22 74q0 41-22 75t-58 51v134q0 34-23.5 57T720-120H200Zm300-340Z';
-
 /** The functions glyph. */
 export const FUNCTIONS_PATH =
 	'M240-160v-80l260-240-260-240v-80h480v120H431l215 200-215 200h289v120H240Z';
@@ -80,10 +78,6 @@ export const HISTORY_EDU_PATH =
 /** The keyboard glyph. */
 export const KEYBOARD_PATH =
 	'M160-200q-33 0-56.5-23.5T80-280v-400q0-33 23.5-56.5T160-760h640q33 0 56.5 23.5T880-680v400q0 33-23.5 56.5T800-200H160Zm0-80h640v-400H160v400Zm160-40h320v-80H320v80ZM200-440h80v-80h-80v80Zm120 0h80v-80h-80v80Zm120 0h80v-80h-80v80Zm120 0h80v-80h-80v80Zm120 0h80v-80h-80v80ZM200-560h80v-80h-80v80Zm120 0h80v-80h-80v80Zm120 0h80v-80h-80v80Zm120 0h80v-80h-80v80Zm120 0h80v-80h-80v80ZM160-280v-400 400Z';
-
-/** The mail glyph. */
-export const MAIL_PATH =
-	'M160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm320-280L160-640v400h640v-400L480-440Zm0-80 320-200H160l320 200ZM160-640v-80 480-400Z';
 
 /** The menu book glyph. */
 export const MENU_BOOK_PATH =

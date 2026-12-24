@@ -482,8 +482,13 @@ test('C5: the shipped nested focus condition is judged, and it keeps its indicat
 	});
 
 	assert.deepEqual(violations, []);
+	// The condition now carries the `cva()` variant path, because the
+	// scanner reads variant recipes too (Issue #1632): the breadcrumb
+	// chrome is a `cva` recipe, and before that widening its focus block
+	// was invisible to the gate — the assertion passed only as long as
+	// the file was not scanned at all.
 	assert.ok(
-		focusBlocks.some((block) => block.condition === '& a › _focusVisible'),
+		focusBlocks.some((block) => block.condition === 'base › & a › _focusVisible'),
 		'the nested focus block must be part of the evidence',
 	);
 });

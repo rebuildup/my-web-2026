@@ -27,7 +27,13 @@ and be future-friendly to a workspace layout for future Tool submodules.
 
 ## Decision
 
-We adopt **pnpm 12.3.x** as the package manager for my-web-2026.
+We adopt **pnpm 12.30.x** as the package manager for my-web-2026.
+
+The adopted line moved from 12.3.x to 12.30.x on 2026-12-23 for
+GHSA-jg5c-8mvg-5wph (critical, patched `>=12.10.0`): the dependency
+advisory gate blocks `critical`/`high` findings, and the fix ships in
+the v0.26.2 patch release (Issue #1625). All rationale below is
+unchanged; pnpm 12.x remains one toolchain line.
 
 ### Rationale
 
@@ -52,9 +58,9 @@ We adopt **pnpm 12.3.x** as the package manager for my-web-2026.
 
 ### What is **not** decided here
 
-- We do not commit to any particular `pnpm` patch release — `12.3.4`
-  is the version that happened to be installed during initialization
-  and is pinned in `package.json#packageManager`.
+- We do not commit to any particular `pnpm` patch release — `12.30.1`
+  is the pinned release; the line moved from 12.3.x for
+  GHSA-jg5c-8mvg-5wph (see Decision).
 - We do not adopt `pnpm` for build orchestration (e.g. pnpm-only
   scripts) beyond what npm scripts already do. Wrangler, Vite, Vitest
   and Panda CLI are all invoked through npm scripts so the runner can
@@ -65,7 +71,7 @@ We adopt **pnpm 12.3.x** as the package manager for my-web-2026.
 
 ### `packageManager` and corepack — **corepack is forbidden**
 
-`package.json` pins `"packageManager": "pnpm@12.3.4"` so pnpm itself
+`package.json` pins `"packageManager": "pnpm@12.30.1"` so pnpm itself
 can warn when invoked at the wrong version. **corepack is forbidden in
 this repository.** We do not use `corepack enable pnpm`, and CI must
 not enable corepack either.
@@ -73,7 +79,7 @@ not enable corepack either.
 The reasons are operational, not ideological:
 
 1. **Reproducibility.** pnpm's standalone binary (downloaded via
-   `pnpm/action-setup@v4` in CI and `npm install -g pnpm@12.3.4` or
+   `pnpm/action-setup@v4` in CI and `npm install -g pnpm@12.30.1` or
    the official `get.pnpm.io` installer locally) gives a single
    determinate pnpm version. corepack adds a second indirection that
    silently proxies to the same pnpm release but with its own caching,
@@ -90,10 +96,10 @@ The reasons are operational, not ideological:
 
 **How pnpm is installed**
 
-- Local: `npm install -g pnpm@12.3.4`, or the official
-  `curl -fsSL https://get.pnpm.io/install.sh | env PNPM_VERSION=12.3.4 sh -`.
-- CI: `pnpm/action-setup@v4` with `version: 12.3.4` downloads the
-  pnpm 12.3.4 standalone binary directly from pnpm's release CDN.
+- Local: `npm install -g pnpm@12.30.1`, or the official
+  `curl -fsSL https://get.pnpm.io/install.sh | env PNPM_VERSION=12.30.1 sh -`.
+- CI: `pnpm/action-setup@v4` with `version: 12.30.1` downloads the
+  pnpm 12.30.1 standalone binary directly from pnpm's release CDN.
   No `corepack enable` step.
 
 **Why `packageManager` stays**

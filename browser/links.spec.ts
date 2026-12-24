@@ -21,11 +21,16 @@ test.describe('links — /links inventory', () => {
 
 		await expect(page.locator('h1')).toHaveText('リンク集 / Links');
 
-		// Every declared group renders its rows.
+		// Every declared group renders its rows. The group identity is
+		// `aria-labelledby` on the section, which both presentations
+		// share: the featured on-site row (`SiteCardRow`) and the
+		// external ledger (`LinkGroupSection`, which also carries a
+		// `data-testid` on its `<ul>`). Reading the section keeps the
+		// assertion working for whichever presentation owns the group.
 		for (const group of ['site', 'accounts', 'development', 'games']) {
-			const list = page.locator(`[data-testid="links-group-${group}"]`);
-			await expect(list).toBeVisible();
-			expect(await list.locator('li').count()).toBeGreaterThan(0);
+			const section = page.locator(`section[aria-labelledby="links-group-${group}"]`);
+			await expect(section).toBeVisible();
+			expect(await section.locator('li').count()).toBeGreaterThan(0);
 		}
 
 		// Spot-check migrated entries. The row renders the account

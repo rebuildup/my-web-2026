@@ -7,7 +7,7 @@
 > [`scripts/collect-japanese/text-review.mjs`](../../../scripts/collect-japanese/text-review.mjs)、
 > [`scripts/lib/files/diff.mjs`](../../../scripts/lib/files/diff.mjs)。
 > Cross-linked from
-> [`quality/profile.yaml#japanese_copy_review`](../../../quality/profile.yaml)、
+> [`quality/profile.yaml`](../../../quality/profile.yaml)（`japanese_copy_review`）、
 > [`copy/README.md`](../../../copy/README.md)、
 > [`docs/development.md`](../../development.md)。
 

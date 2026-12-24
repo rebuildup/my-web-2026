@@ -125,9 +125,9 @@ A Tool is integrated through a registry entry in
 - `build.command`: an idempotent command run inside the submodule
   cwd. Conventions: `pnpm install --frozen-lockfile && pnpm run build`
   for `pnpm`; `bun install --frozen-lockfile && bun run build` for
-  `bun`. `--frozen-lockfile` is the canonical pnpm 12.3.x form —
-  `--frozen-lockfile=false` is not valid in pnpm 12.3.4 and was
-  removed from the manifest at the start of Issue #81.
+  `bun`. `--frozen-lockfile` is the canonical pnpm form —
+  `--frozen-lockfile=false` was removed from the manifest at the
+  start of Issue #81.
 - `build.output_dir`: path relative to the submodule root (typically
   `dist`).
 
@@ -232,7 +232,7 @@ case — at the end of Issue #80, all 14 Tools are SKIPPED.
   ships a standalone Vite build. That work is owned by those Tool
   repos and is not on my-web-2026's critical path.
 - Submodule bumps are extra ceremony compared to a flat monorepo.
-- Two package managers coexist in the parent (pnpm 12.3.x as the
+- Two package managers coexist in the parent (pnpm 12.30.x as the
   default; bun is accepted inside the Tool submodules only when the
   Tool itself declares it). `scripts/check-tools/manifest.mjs`
   enforces this.

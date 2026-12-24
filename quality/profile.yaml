@@ -73,7 +73,7 @@ stack:
   test_runner: vitest@4.1.x
   worker_test: '@cloudflare/vitest-plugin@1.1.x'
   language: typescript@5.9.x
-  package_manager: pnpm@12.3.4
+  package_manager: pnpm@12.30.1
   unused_code: knip@6.42.x
 
 gates:
@@ -90,6 +90,11 @@ gates:
       # rejects a tracked `skills/<name>/` revival, a locally edited
       # installed copy, and lock entries without real provenance.
       - 'pnpm run skills:lock:check'
+      # Issue #1621: the lane declaration guard reads (repository-root
+      # `quality-profile.yaml`) and this file's gate names must agree, or a
+      # renamed lane silently stops describing the entry point it claims.
+      # The root file declares lanes only; the components live here.
+      - 'pnpm run quality-profile:lanes:check'
       # Issue #467: log surface gate. `src/**` may only reach `console`
       # through the `src/logging/` redacting logger, and an operator
       # script may not print a secret-named value. Without this, a new
@@ -1243,7 +1248,7 @@ ci:
     cancel_in_progress: true
     group: 'ci-${{ github.workflow }}-${{ github.ref }}'
   bootstrap:
-    pnpm_version: 12.3.4
+    pnpm_version: 12.30.1
     bun_version: 1.4.2 # same_origin_static readmark Tool build (#215)
     node_version: 22.18 # >=22.18: cloudflare.config.ts is loaded by Node and cannot load under Bun
     cache_path: '~/.local/share/pnpm/store'

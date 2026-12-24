@@ -261,9 +261,9 @@ export const TECH_INTEREST_SECTIONS: readonly TechInterestSection[] = [
 				name: 'pnpm',
 				category: 'tool',
 				state: 'currently-using',
-				observedOn: '2026-10-28',
+				observedOn: '2026-12-23',
 				evidence: 'package.json',
-				note: 'package manager。12.3.4。',
+				note: 'package manager。12.30.1。',
 			},
 			{
 				id: 'biome',

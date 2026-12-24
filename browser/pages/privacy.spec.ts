@@ -24,7 +24,9 @@ test.describe('/privacy — data and retention notice (#1490)', () => {
 
 		const notice = page.locator('details#data-notice');
 		await expect(notice).toBeVisible();
-		await expect(notice.locator('summary')).toContainText('データと保持期間');
+		// The notice is one outer `details` whose body lists a nested
+		// `details` per store, so the heading summary is the direct child.
+		await expect(notice.locator('> summary')).toContainText('データと保持期間');
 	});
 
 	test('home footer links to the dedicated notice', async ({ page }) => {

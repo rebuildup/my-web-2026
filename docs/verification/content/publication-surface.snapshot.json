@@ -3398,6 +3398,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
+					"src/home/feed/github-activity.json",
 					"src/portfolio/notion/snapshot.json"
 				]
 			},
@@ -3754,6 +3755,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
+					"src/home/feed/github-activity.json",
 					"src/portfolio/notion/snapshot.json"
 				]
 			},
@@ -3813,11 +3815,21 @@
 				]
 			},
 			{
+				"url": "https://github.com/rebuildup/ac",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/home/feed/github-activity.json"
+				]
+			},
+			{
 				"url": "https://github.com/rebuildup/ac-test",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
 				"files": [
+					"src/home/feed/github-activity.json",
 					"src/portfolio/notion/snapshot.json"
 				]
 			},
@@ -3841,6 +3853,15 @@
 			},
 			{
 				"url": "https://github.com/rebuildup/atcoder-kit",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/home/feed/github-activity.json"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/aude-skills",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -4006,6 +4027,33 @@
 				]
 			},
 			{
+				"url": "https://github.com/rebuildup/github-delivery-work",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/home/feed/github-activity.json"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/guard",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/home/feed/github-activity.json"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/hand-rs",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/home/feed/github-activity.json"
+				]
+			},
+			{
 				"url": "https://github.com/rebuildup/herdr-plugins",
 				"host": "github.com",
 				"kind": "external",
@@ -4051,6 +4099,33 @@
 				]
 			},
 			{
+				"url": "https://github.com/rebuildup/homebrew-tap",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/home/feed/github-activity.json"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/hoxay",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/home/feed/github-activity.json"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/hoxay-plugins",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/home/feed/github-activity.json"
+				]
+			},
+			{
 				"url": "https://github.com/rebuildup/key-map-kanata",
 				"host": "github.com",
 				"kind": "external",
@@ -4078,11 +4153,30 @@
 				]
 			},
 			{
+				"url": "https://github.com/rebuildup/mace",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/home/feed/github-activity.json"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/my-blog",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/home/feed/github-activity.json"
+				]
+			},
+			{
 				"url": "https://github.com/rebuildup/my-web-2025",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
 				"files": [
+					"src/home/feed/github-activity.json",
 					"src/portfolio/notion/snapshot.json"
 				]
 			},
@@ -4201,21 +4295,11 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/procon-2026",
-				"host": "github.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/home/feed/github-activity.json"
-				]
-			},
-			{
 				"url": "https://github.com/rebuildup/project-init",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/home/feed/github-activity.json",
 					"src/personal/engagement/Page.preview.ts",
 					"src/portfolio/data/seed.ts"
 				]
@@ -4226,6 +4310,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
+					"src/home/feed/github-activity.json",
 					"src/portfolio/notion/snapshot.json"
 				]
 			},
@@ -4275,7 +4360,43 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/tool-ae-expression",
+				"url": "https://github.com/rebuildup/res",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/home/feed/github-activity.json"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/restro-pv",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/home/feed/github-activity.json"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/skill-graph",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/home/feed/github-activity.json"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/test-otu-2026-3q",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/home/feed/github-activity.json"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/tiny-chess-01",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -4293,30 +4414,12 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/tool-business-mail-block",
-				"host": "github.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/home/feed/github-activity.json"
-				]
-			},
-			{
 				"url": "https://github.com/rebuildup/tool-business-mail-block.git",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
 				"files": [
 					"src/tools/manifest.json"
-				]
-			},
-			{
-				"url": "https://github.com/rebuildup/tool-code-type-p5",
-				"host": "github.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/home/feed/github-activity.json"
 				]
 			},
 			{
@@ -4329,30 +4432,12 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/tool-color-palette",
-				"host": "github.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/home/feed/github-activity.json"
-				]
-			},
-			{
 				"url": "https://github.com/rebuildup/tool-color-palette.git",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
 				"files": [
 					"src/tools/manifest.json"
-				]
-			},
-			{
-				"url": "https://github.com/rebuildup/tool-fillgen",
-				"host": "github.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/home/feed/github-activity.json"
 				]
 			},
 			{
@@ -4365,30 +4450,12 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/tool-history-quiz",
-				"host": "github.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/home/feed/github-activity.json"
-				]
-			},
-			{
 				"url": "https://github.com/rebuildup/tool-history-quiz.git",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
 				"files": [
 					"src/tools/manifest.json"
-				]
-			},
-			{
-				"url": "https://github.com/rebuildup/tool-mic-level",
-				"host": "github.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/home/feed/github-activity.json"
 				]
 			},
 			{
@@ -4401,30 +4468,12 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/tool-pi-game",
-				"host": "github.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/home/feed/github-activity.json"
-				]
-			},
-			{
 				"url": "https://github.com/rebuildup/tool-pi-game.git",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
 				"files": [
 					"src/tools/manifest.json"
-				]
-			},
-			{
-				"url": "https://github.com/rebuildup/tool-pomodoro",
-				"host": "github.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/home/feed/github-activity.json"
 				]
 			},
 			{
@@ -4437,30 +4486,12 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/tool-qr-generator",
-				"host": "github.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/home/feed/github-activity.json"
-				]
-			},
-			{
 				"url": "https://github.com/rebuildup/tool-qr-generator.git",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
 				"files": [
 					"src/tools/manifest.json"
-				]
-			},
-			{
-				"url": "https://github.com/rebuildup/tool-sequential-png-preview",
-				"host": "github.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/home/feed/github-activity.json"
 				]
 			},
 			{
@@ -4473,15 +4504,6 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/tool-svg2tsx",
-				"host": "github.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/home/feed/github-activity.json"
-				]
-			},
-			{
 				"url": "https://github.com/rebuildup/tool-svg2tsx.git",
 				"host": "github.com",
 				"kind": "external",
@@ -4491,21 +4513,21 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/tool-text-counter",
-				"host": "github.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/home/feed/github-activity.json"
-				]
-			},
-			{
 				"url": "https://github.com/rebuildup/tool-text-counter.git",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
 				"files": [
 					"src/tools/manifest.json"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/u-sekai",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/home/feed/github-activity.json"
 				]
 			},
 			{
@@ -4561,6 +4583,15 @@
 				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/video-editor-concept",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/home/feed/github-activity.json"
 				]
 			},
 			{
@@ -6514,10 +6545,40 @@
 		"addedPublicUrls": [],
 		"removedPublicUrls": [],
 		"addedExternalUrls": [
-			"http://www.w3.org/1999/xlink",
-			"https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100..900&family=Shippori+Antique+B1&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic&display=swap"
+			"https://github.com/rebuildup/ac",
+			"https://github.com/rebuildup/aude-skills",
+			"https://github.com/rebuildup/github-delivery-work",
+			"https://github.com/rebuildup/guard",
+			"https://github.com/rebuildup/hand-rs",
+			"https://github.com/rebuildup/homebrew-tap",
+			"https://github.com/rebuildup/hoxay",
+			"https://github.com/rebuildup/hoxay-plugins",
+			"https://github.com/rebuildup/mace",
+			"https://github.com/rebuildup/my-blog",
+			"https://github.com/rebuildup/res",
+			"https://github.com/rebuildup/restro-pv",
+			"https://github.com/rebuildup/skill-graph",
+			"https://github.com/rebuildup/test-otu-2026-3q",
+			"https://github.com/rebuildup/tiny-chess-01",
+			"https://github.com/rebuildup/u-sekai",
+			"https://github.com/rebuildup/video-editor-concept"
 		],
-		"removedExternalUrls": [],
+		"removedExternalUrls": [
+			"https://github.com/rebuildup/procon-2026",
+			"https://github.com/rebuildup/tool-ae-expression",
+			"https://github.com/rebuildup/tool-business-mail-block",
+			"https://github.com/rebuildup/tool-code-type-p5",
+			"https://github.com/rebuildup/tool-color-palette",
+			"https://github.com/rebuildup/tool-fillgen",
+			"https://github.com/rebuildup/tool-history-quiz",
+			"https://github.com/rebuildup/tool-mic-level",
+			"https://github.com/rebuildup/tool-pi-game",
+			"https://github.com/rebuildup/tool-pomodoro",
+			"https://github.com/rebuildup/tool-qr-generator",
+			"https://github.com/rebuildup/tool-sequential-png-preview",
+			"https://github.com/rebuildup/tool-svg2tsx",
+			"https://github.com/rebuildup/tool-text-counter"
+		],
 		"addedExternalHosts": [],
 		"removedExternalHosts": [],
 		"addedBoundaryPrefixes": [],
@@ -6527,12 +6588,157 @@
 			{
 				"code": "W002 external-url-added",
 				"severity": "warn",
-				"message": "External URL added: http://www.w3.org/1999/xlink"
+				"message": "External URL added: https://github.com/rebuildup/ac"
 			},
 			{
 				"code": "W002 external-url-added",
 				"severity": "warn",
-				"message": "External URL added: https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100..900&family=Shippori+Antique+B1&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic&display=swap"
+				"message": "External URL added: https://github.com/rebuildup/aude-skills"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://github.com/rebuildup/github-delivery-work"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://github.com/rebuildup/guard"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://github.com/rebuildup/hand-rs"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://github.com/rebuildup/homebrew-tap"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://github.com/rebuildup/hoxay"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://github.com/rebuildup/hoxay-plugins"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://github.com/rebuildup/mace"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://github.com/rebuildup/my-blog"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://github.com/rebuildup/res"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://github.com/rebuildup/restro-pv"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://github.com/rebuildup/skill-graph"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://github.com/rebuildup/test-otu-2026-3q"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://github.com/rebuildup/tiny-chess-01"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://github.com/rebuildup/u-sekai"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://github.com/rebuildup/video-editor-concept"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://github.com/rebuildup/procon-2026"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://github.com/rebuildup/tool-ae-expression"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://github.com/rebuildup/tool-business-mail-block"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://github.com/rebuildup/tool-code-type-p5"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://github.com/rebuildup/tool-color-palette"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://github.com/rebuildup/tool-fillgen"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://github.com/rebuildup/tool-history-quiz"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://github.com/rebuildup/tool-mic-level"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://github.com/rebuildup/tool-pi-game"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://github.com/rebuildup/tool-pomodoro"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://github.com/rebuildup/tool-qr-generator"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://github.com/rebuildup/tool-sequential-png-preview"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://github.com/rebuildup/tool-svg2tsx"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://github.com/rebuildup/tool-text-counter"
 			}
 		]
 	}

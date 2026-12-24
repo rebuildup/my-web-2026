@@ -18,15 +18,30 @@ export const noteMonoSm = css.raw({
 	color: 'text.muted',
 });
 
+/**
+ * Page-title face — Issue #1618. A normal page's identifying `h1`
+ * sits at the Home basis: `xl` (24px) on every viewport, weight 700,
+ * the heading family, `1.3` leading and NO negative tracking (the
+ * `40px base / 64px PC` display face and its `-0.03em` tracking were
+ * the pre-#1618 pseudo-hero treatment). The `32px` (2xl) PC step is
+ * reserved for a hero with the same compositional necessity as the
+ * Home hero — which keeps its own `sizeTitle` scale.
+ *
+ * The shared face is factored once so `pageTitle` / `pageTitleFlush`
+ * cannot drift: they are the same type face with different framing.
+ */
+const pageTitleType = {
+	fontFamily: 'heading',
+	fontSize: 'xl',
+	fontWeight: '700',
+	lineHeight: '1.3',
+	color: 'text.default',
+} as const;
+
 export const pageTitle = css.raw({
 	margin: '0',
 	marginBlockStart: '2',
-	fontFamily: 'heading',
-	fontSize: { base: '3xl', lg: '4xl' },
-	fontWeight: '700',
-	lineHeight: { base: '1.15', lg: '1.05' },
-	color: 'text.default',
-	letterSpacing: '-0.03em',
+	...pageTitleType,
 });
 
 export const sizeTitle = css.raw({
@@ -295,15 +310,6 @@ export const tagMonoXsCaps = css.raw({
 	textTransform: 'uppercase',
 });
 
-export const eyebrowSans = css.raw({
-	fontFamily: 'sans',
-	fontSize: 'sm',
-	fontWeight: '600',
-	letterSpacing: '0.04em',
-	textTransform: 'uppercase',
-	color: 'text.muted',
-});
-
 export const labelAction = css.raw({
 	display: 'inline-flex',
 	alignItems: 'center',
@@ -316,12 +322,7 @@ export const labelAction = css.raw({
 
 export const pageTitleFlush = css.raw({
 	margin: '0',
-	fontFamily: 'heading',
-	fontSize: { base: '3xl', lg: '4xl' },
-	fontWeight: '700',
-	color: 'text.default',
-	lineHeight: '1.05',
-	letterSpacing: '-0.03em',
+	...pageTitleType,
 	maxWidth: '720px',
 });
 
@@ -370,20 +371,12 @@ export const controlFloatClass = css({
 
 /**
  * Value-position styles cannot ride inside `css.raw()` (the extractor
- * needs the property name next to the value), so the compact gap and
- * the media focus ring ship as spread-able partial objects instead:
- * consumers write `...spaceCompactGap` / `...focusRingMediaFocus`.
+ * needs the property name next to the value), so the compact gap ships
+ * as a spread-able partial object instead: consumers write
+ * `...spaceCompactGap`.
  */
 export const spaceCompactGap = css.raw({
 	gap: { base: '2', md: '6' },
-});
-
-export const focusRingMediaFocus = css.raw({
-	_focusVisible: {
-		outline: '2px solid {colors.border.focus}',
-		outlineOffset: '4px',
-		borderRadius: '6px',
-	},
 });
 
 /**
@@ -396,3 +389,17 @@ export const focusRingMediaFocus = css.raw({
 export const cardFloatClass = css({
 	boxShadow: '0 1px 2px rgba(11, 16, 32, 0.05), 0 12px 32px rgba(11, 16, 32, 0.14)',
 });
+
+/**
+ * Shared inline recipes (ADR-0022 C-7, Issue #1632): the literals that
+ * repeated with one meaning across three or more files.
+ */
+
+/** A muted glyph — an arrow or bullet that must not shrink in a flex row. */
+export const mutedGlyph = css.raw({ color: 'text.muted', flexShrink: '0' });
+
+/** Inline monospace at the body colour (an identifier, not a note). */
+export const monoSmDefault = css.raw({ fontFamily: 'mono', fontSize: 'sm', color: 'text.default' });
+
+/** A block that follows a lead paragraph: no top margin, one 16px beat. */
+export const flushBlockTop4 = css.raw({ margin: '0', marginBlockStart: '4' });

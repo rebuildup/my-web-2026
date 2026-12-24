@@ -13,7 +13,7 @@
 
 ```bash
 # corepack is forbidden (see ADR-0003); install pnpm directly.
-npm install -g pnpm@12.3.4
+npm install -g pnpm@12.30.1
 pnpm install
 pnpm prepare
 pnpm run validate:fast

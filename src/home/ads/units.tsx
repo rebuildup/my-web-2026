@@ -1,5 +1,6 @@
 import { type ReactNode, useState } from 'react';
 import { css, cx } from '../../../styled-system/css';
+import { rowGap2 } from '../../editorial/primitives/layout/Flow.tsx';
 import { SiteMark } from '../chrome/mark.tsx';
 
 /**
@@ -776,7 +777,7 @@ export function AdNative({
 }: AdNativeProps) {
 	return (
 		<AdSlot testid="home-ad-native" motion={motion}>
-			<div className={css({ display: 'flex', alignItems: 'center', gap: '2' })}>
+			<div className={css(rowGap2)}>
 				<AdTag label="PR" />
 				<span className={css({ color: 'text.muted' })}>·</span>
 				<span
@@ -1066,7 +1067,7 @@ export function AdPlayable({
 	const [started, setStarted] = useState(false);
 	return (
 		<AdSlot testid="home-ad-playable" motion="pop">
-			<div className={css({ display: 'flex', alignItems: 'center', gap: '2' })}>
+			<div className={css(rowGap2)}>
 				<AdTag label="プレイアブル広告" />
 				<AdPulse delay="0.6s">
 					<span

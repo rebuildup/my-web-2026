@@ -64,7 +64,6 @@ describe('portfolio vocabulary', () => {
 		// `ProjectCard.test.tsx` / `PortfolioDetail.test.tsx`) and not
 		// in the source that renders it.
 		expect(Object.keys(surfaceSources).sort()).toEqual([
-			'../components/FacetFilter.tsx',
 			'../components/cards/Tile.tsx',
 			'../components/entry/PortfolioDetail.tsx',
 			'./vocabulary.ts',

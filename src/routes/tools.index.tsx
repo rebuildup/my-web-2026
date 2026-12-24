@@ -12,16 +12,18 @@ import { Container } from '../editorial/primitives/layout/Container.tsx';
 import { listResetClassName } from '../editorial/primitives/layout/Flow.tsx';
 import { Grid } from '../editorial/primitives/layout/Grid.tsx';
 import { MaterialSymbol } from '../editorial/primitives/media/Symbol.tsx';
+import {
+	EDIT_NOTE_PATH,
+	EXTENSION_PATH,
+	MAIL_PATH,
+} from '../editorial/primitives/media/materialSymbolNavPaths.ts';
 import { OPEN_IN_NEW_PATH } from '../editorial/primitives/media/materialSymbolPaths.ts';
 import {
 	CALCULATE_PATH,
 	CODE_PATH,
-	EDIT_NOTE_PATH,
-	EXTENSION_PATH,
 	FUNCTIONS_PATH,
 	HISTORY_EDU_PATH,
 	KEYBOARD_PATH,
-	MAIL_PATH,
 	MENU_BOOK_PATH,
 	MIC_PATH,
 	MOTION_PATH,
@@ -34,6 +36,7 @@ import {
 import {
 	gridMin,
 	linkAccent,
+	mutedGlyph,
 	noteSansMdPlain,
 } from '../editorial/primitives/type/shared-styles.ts';
 import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
@@ -576,10 +579,7 @@ const titleRow = css({
 	minWidth: '0',
 });
 
-const toolIcon = css({
-	flexShrink: '0',
-	color: 'text.muted',
-});
+const toolIcon = css(mutedGlyph);
 
 const toolTitle = css({
 	fontFamily: 'heading',

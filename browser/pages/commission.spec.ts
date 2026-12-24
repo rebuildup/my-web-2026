@@ -22,7 +22,11 @@ test.describe('commission — /commission status surface', () => {
 		const res = await page.goto('/commission');
 		expect(res?.status()).toBe(200);
 
-		await expect(page.locator('h1')).toHaveText('制作依頼 / Commission');
+		// `PageHero` composes the h1 from `title` + `titleEn`, so the visual
+		// separator between them is presentation, not text content (measured:
+		// `制作依頼Commission`). Assert the bilingual claim and let the
+		// separator live in the stylesheet rather than pinning it here.
+		await expect(page.locator('h1')).toHaveText(/^制作依頼\s*\/?\s*Commission$/);
 
 		const status = page.locator('[data-testid="commission-status"]');
 		await expect(status).toBeVisible();

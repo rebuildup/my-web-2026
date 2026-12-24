@@ -1,5 +1,6 @@
 import { css } from '../../../../../styled-system/css';
 import { Badge } from '../../../../editorial/primitives/controls/Badge.tsx';
+import { vStackGap2Shrink } from '../../../../editorial/primitives/layout/Flow.tsx';
 import {
 	eyebrowMonoXsLoose,
 	noteMonoXs,
@@ -112,7 +113,7 @@ function SurfaceBand({ token, title, description, eyebrow, badges, variant }: Su
 			data-surface-token={token}
 			data-surface-variant={variant}
 		>
-			<div className={css({ display: 'flex', flexDirection: 'column', gap: '2', minWidth: '0' })}>
+			<div className={css(vStackGap2Shrink)}>
 				<span className={css(eyebrowMonoXsLoose)}>{eyebrow}</span>
 				<h3
 					className={css({

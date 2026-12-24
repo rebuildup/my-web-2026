@@ -46,6 +46,9 @@ export const PARALLEL_SAFE_SCRIPTS = new Set([
 	'format:check',
 	'lint:check',
 	'architecture:check',
+	// Issue #1621: reads `quality-profile.yaml` and `quality/profile.yaml`
+	// and prints names only — no write path, no network, no spawned tool.
+	'quality-profile:lanes:check',
 	'log:redaction:check',
 	'docs:contamination:check',
 	'structured-data:check',

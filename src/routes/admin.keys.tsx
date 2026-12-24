@@ -10,6 +10,7 @@ import { type StepUpStatus, getCurrentSession, getStepUpStatus } from '../admin/
 import {
 	buttonAccent,
 	eyebrowMonoSm,
+	monoSmDefault,
 	noteSansSm,
 	noteSansSmBare,
 	vStackGap1,
@@ -225,9 +226,7 @@ function CreateKeyForm({
 								borderRadius: '4',
 							})}
 						>
-							<span className={css({ fontFamily: 'mono', fontSize: 'sm', color: 'text.default' })}>
-								{RESOURCE_LABELS[resource]}
-							</span>
+							<span className={css(monoSmDefault)}>{RESOURCE_LABELS[resource]}</span>
 							<ScopeCheckbox
 								label="read"
 								checked={scopes[resource]?.read ?? false}

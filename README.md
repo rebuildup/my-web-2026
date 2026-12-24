@@ -31,7 +31,7 @@ styling.
 | External HTTP  | Hono 4.13.x                                  |
 | Styling        | Panda CSS 1.12.x (no Tailwind)               |
 | Format / lint  | Biome 1.9.x (replaces Prettier + ESLint)     |
-| Package mgr    | pnpm 12.3.x                                  |
+| Package mgr    | pnpm 12.30.x                                 |
 | Tests          | Vitest 4.1.x + `@cloudflare/vitest-plugin`   |
 
 See [`docs/architecture.md`](docs/architecture.md) and
@@ -41,7 +41,7 @@ See [`docs/architecture.md`](docs/architecture.md) and
 
 ```bash
 # Bootstrap (corepack is forbidden; install pnpm directly)
-npm install -g pnpm@12.3.4
+npm install -g pnpm@12.30.1
 pnpm install
 
 # Develop locally (Cloudflare runtime via @cloudflare/vite-plugin)

@@ -3,6 +3,7 @@ import { css } from '../../styled-system/css';
 import { SectionHeading } from '../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
 import { Badge } from '../editorial/primitives/controls/Badge.tsx';
 import { Container } from '../editorial/primitives/layout/Container.tsx';
+import { rowBaselineGap3 } from '../editorial/primitives/layout/Flow.tsx';
 import {
 	eyebrowMonoSm,
 	listStackGap3,
@@ -92,14 +93,7 @@ export function AdminDashboard({ email, role, signOutForm, capabilities }: Admin
 							<span className={css(eyebrowMonoSm)}>Capabilities</span>
 							<ul className={css(listStackGap3)}>
 								{capabilities.map((cap) => (
-									<li
-										key={cap.id}
-										className={css({
-											display: 'flex',
-											alignItems: 'baseline',
-											gap: '3',
-										})}
-									>
+									<li key={cap.id} className={css(rowBaselineGap3)}>
 										{cap.href ? (
 											<a
 												href={cap.href}

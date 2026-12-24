@@ -1,5 +1,6 @@
 import { css, cx } from '../../styled-system/css';
 import { Badge } from '../editorial/primitives/controls/Badge.tsx';
+import { rowWrapBaselineGap3 } from '../editorial/primitives/layout/Flow.tsx';
 import {
 	bodySansSmLoose,
 	cols1to2,
@@ -113,12 +114,7 @@ const cardClassName = css({
 	maxWidth: '72rem',
 });
 
-const headerClassName = css({
-	display: 'flex',
-	flexWrap: 'wrap',
-	alignItems: 'baseline',
-	gap: '3',
-});
+const headerClassName = css(rowWrapBaselineGap3);
 
 const titleClassName = css({
 	fontFamily: 'heading',

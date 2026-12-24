@@ -98,7 +98,10 @@ const NAV_OPT_IN_PAGES: ReadonlyArray<{ path: string; h1: RegExp }> = [
 	{ path: '/about', h1: /木村友亮/ },
 	{ path: '/contact', h1: /Contact/ },
 	{ path: '/tools', h1: /ツール/ },
-	{ path: '/portfolio', h1: /主要な制作物/ },
+	// Issue #1522 refreshed the index hero: the `h1` is the short English
+	// label (`Portfolio`) and the Japanese sentence is its sibling, so the
+	// nav's "canonical h1 still renders" check reads the h1 itself.
+	{ path: '/portfolio', h1: /Portfolio/ },
 	{ path: '/design-system', h1: /Design System/ },
 ];
 

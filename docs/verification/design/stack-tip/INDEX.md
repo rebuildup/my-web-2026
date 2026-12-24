@@ -4,14 +4,19 @@
 一時提出し、repo 本体へ証跡を再蓄積しない」に従い、確定 tree の実画面だけを固定 SHA で
 参照できるようにするための入れ物です。
 
-撮影対象（最新）: スタック tip `482b` の HEAD `94b9e5aa8` を `pnpm run build` → `vite preview`
+撮影対象（最新）: スタック tip `482b` の HEAD `31e59b301` を `pnpm run build` → `vite preview`
 （build 後に preview を起動し直した状態）で配信し、Playwright `chromium` /
 `deviceScaleFactor: 1` / full-page PNG で撮影。解析同意バーは「拒否する」で閉じた状態。
 同じ tree で `pnpm run layout:check` は ALL GATES PASS、`node scripts/check-bundle/budget.mjs`
-は PASS（45 枚の高さは下表のとおりで、撮影時の `document.body.scrollHeight` とは
-数 px ずれることがあるため **PNG の画素数を正** としている）。
+は PASS、`pnpm run validate:fast` は 75/75 OK（45 枚の高さは下表のとおりで、撮影時の
+`document.body.scrollHeight` とは数 px ずれることがあるため **PNG の画素数を正** としている）。
 
-撮影対象（前回）: ブランチ `1568` の HEAD（当時 `48d3ed248`）。
+`94b9e5aa8` → `31e59b301` の差は `knip.json` の entry 1 行と
+`scripts/capture-portfolio/views.mjs`（どちらも描画に触れない）だけなので、
+45 枚のうち 38 枚はバイト単位で一致し、差し替わった 7 枚は日付依存の
+`/home`（3 枚）・`/activity`（3 枚）とサブピクセルの `/tools/prototype` PC1440 です。
+
+撮影対象（前回）: スタック tip `482b` の HEAD `94b9e5aa8`。
 
 注意: preview には D1 / R2 の binding が無いため、反応 widget は開発用の
 「Reactions disabled in this environment.」表示になります（本番では実データで描画されます）。

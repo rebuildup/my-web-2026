@@ -98,10 +98,12 @@ const NAV_OPT_IN_PAGES: ReadonlyArray<{ path: string; h1: RegExp }> = [
 	{ path: '/about', h1: /木村友亮/ },
 	{ path: '/contact', h1: /Contact/ },
 	{ path: '/tools', h1: /ツール/ },
-	// Issue #1522 refreshed the index hero: the `h1` is the short English
-	// label (`Portfolio`) and the Japanese sentence is its sibling, so the
-	// nav's "canonical h1 still renders" check reads the h1 itself.
-	{ path: '/portfolio', h1: /Portfolio/ },
+	// Issue #1556 rebuilt the catalogue as four views: the `h1` now names
+	// the page AND the active view (「制作物 / All · 79」), so the nav's
+	// "canonical h1 still renders" check reads the stable half. The view
+	// name and the count belong to the catalogue's own contract, asserted
+	// in `tests/browser/portfolio/views.spec.ts`.
+	{ path: '/portfolio', h1: /制作物/ },
 	{ path: '/design-system', h1: /Design System/ },
 ];
 

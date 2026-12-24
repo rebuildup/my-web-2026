@@ -65,16 +65,9 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import {
-	createReadStream,
-	existsSync,
-	mkdirSync,
-	renameSync,
-	rmSync,
-	statSync,
-	writeFileSync,
-} from 'node:fs';
-import { createServer } from 'node:http';
+import { serveDirectory } from '../lib/runtime/server.mjs';
+import { existsSync, mkdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+
 import { basename, dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -215,21 +208,6 @@ export default defineConfig({
 `;
 }
 
-/** Content types the generated harness build needs. */
-const CONTENT_TYPES = {
-	'.html': 'text/html; charset=utf-8',
-	'.js': 'text/javascript; charset=utf-8',
-	'.css': 'text/css; charset=utf-8',
-	'.json': 'application/json; charset=utf-8',
-	'.svg': 'image/svg+xml',
-	'.png': 'image/png',
-	'.webp': 'image/webp',
-	'.woff': 'font/woff',
-	'.woff2': 'font/woff2',
-	'.ttf': 'font/ttf',
-	'.map': 'application/json; charset=utf-8',
-};
-
 /**
  * Whether a request URL is the loopback harness itself (pure).
  *
@@ -257,63 +235,11 @@ export function isLoopbackRequestUrl(url) {
  * is not valid percent-encoding is refused as a bad request instead of
  * throwing out of the request listener.
  */
-export function resolveStaticTarget(root, requestPath) {
-	const base = resolve(root);
-	let decoded;
-	try {
-		decoded = decodeURIComponent(requestPath);
-	} catch {
-		return { status: 400, file: null };
-	}
-	const candidate = resolve(base, `.${decoded}`);
-	if (candidate !== base && !candidate.startsWith(`${base}/`)) {
-		return { status: 403, file: null };
-	}
-	const isDirectory = existsSync(candidate) && statSync(candidate).isDirectory();
-	const target = existsSync(candidate) && !isDirectory ? candidate : join(candidate, 'index.html');
-	if (!existsSync(target)) return { status: 404, file: null };
-	return {
-		status: 200,
-		file: target,
-		contentType: CONTENT_TYPES[extname(target)] ?? 'application/octet-stream',
-	};
-}
 
 /**
  * Serve `root` over loopback on an ephemeral port, for the duration of
  * the capture only.
  */
-export function serveDirectory(root) {
-	const server = createServer((req, res) => {
-		const url = new URL(req.url ?? '/', 'http://127.0.0.1');
-		const resolved = resolveStaticTarget(root, url.pathname);
-		if (resolved.status !== 200) {
-			const body =
-				resolved.status === 403
-					? 'forbidden'
-					: resolved.status === 400
-						? 'bad request'
-						: 'not found';
-			res.writeHead(resolved.status).end(body);
-			return;
-		}
-		res.writeHead(200, { 'content-type': resolved.contentType });
-		createReadStream(resolved.file).pipe(res);
-	});
-	return new Promise((resolveServer) => {
-		server.listen(0, '127.0.0.1', () => {
-			const { port } = server.address();
-			resolveServer({
-				baseUrl: `http://127.0.0.1:${port}`,
-				close: () =>
-					new Promise((done) => {
-						server.closeAllConnections?.();
-						server.close(() => done());
-					}),
-			});
-		});
-	});
-}
 
 export function parseArgs(argv) {
 	const options = {

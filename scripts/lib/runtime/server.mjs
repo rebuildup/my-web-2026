@@ -84,7 +84,16 @@ const CONTENT_TYPES = {
 /** Resolve a request path inside `root`, refusing to escape it. */
 export function resolveStaticTarget(root, requestPath) {
 	const base = resolve(root);
-	const candidate = resolve(base, `.${decodeURIComponent(requestPath)}`);
+	let decoded;
+	try {
+		decoded = decodeURIComponent(requestPath);
+	} catch {
+		// A malformed percent-escape is a bad request, not a missing file: the
+		// capture scripts' own copies returned 400 for it, and a thrown
+		// URIError inside a request handler kills the server instead.
+		return { status: 400, file: null };
+	}
+	const candidate = resolve(base, `.${decoded}`);
 	if (candidate !== base && !candidate.startsWith(`${base}/`)) {
 		return { status: 403, file: null };
 	}

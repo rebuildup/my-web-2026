@@ -295,9 +295,9 @@ $ pnpm run secret:scan --report=.tmp/secret-scan.html
 accepted and ignored.)
 
 Screenshot of that failing report:
-[`docs/verification/supply-chain/secret-scan-fail.webp`](../../verification/supply-chain/secret-scan-fail.webp).
+`docs/verification/supply-chain/secret-scan-fail.webp`.
 
-![Failing secret-scan report rendered from synthetic dummy credentials](../../verification/supply-chain/secret-scan-fail.webp)
+Failing secret-scan report rendered from synthetic dummy credentials
 
 The image is a *picture of a report*, not proof on its own. The
 reproducible proof is `pnpm run secret:scan:self-test` plus

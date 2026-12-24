@@ -91,7 +91,7 @@ fixture は local workerd の Miniflare D1 に作られる。**本番には一�
 運用手順ではない。
 
 実測表（26 行）は
-[`docs/verification/security/api-key-scope-matrix.webp`](../../verification/security/api-key-scope-matrix.webp)。
+`docs/verification/security/api-key-scope-matrix.webp`。
 表の status / error code はレスポンスから読み戻した値で、契約から
 写したものではない。
 

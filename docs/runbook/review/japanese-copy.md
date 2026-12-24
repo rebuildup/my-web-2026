@@ -183,7 +183,7 @@ credential の 1 件は **実行時に組み立てる**（token 形の literal �
 | `no-change.json` | `clear` | 英語値・コメント・日本語識別子は prose ではない |
 | `secret-redaction`（runtime） | `attention` | credential 形の行を伏せ、値ではなく detector id だけを出す |
 
-検証画像: [`docs/verification/copy/japanese-diff-report.webp`](../../verification/copy/japanese-diff-report.webp)
+検証画像: `docs/verification/copy/japanese-diff-report.webp`
 （検証記録は
 [`docs/verification/copy/japanese-diff-report.md`](../../verification/copy/japanese-diff-report.md)）。
 

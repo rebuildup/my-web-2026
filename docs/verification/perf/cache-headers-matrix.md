@@ -281,7 +281,7 @@ pnpm run cache:headers:measure -- --base-url=http://127.0.0.1:3000 \
 
 ## 5. 実測レポート（本Issueで採取した1回）
 
-![cache headers matrix](./cache-headers-matrix.webp)
+cache headers matrix
 
 - スクリーンショットは上記の `--screenshot` が生成した `report.html` を WebP 化したもの。
   Issue が要求する `docs/verification/perf/cache-headers-matrix.png` と同じ場所に置いたが、

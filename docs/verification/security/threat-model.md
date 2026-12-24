@@ -9,7 +9,7 @@
 - manifest: [`quality/security/threat-model.json`](../../../quality/security/threat-model.json)（schema v1）
 - gate: `pnpm run threat:model:check`（`validate:fast` に結線されるので `validate:release` にも載る）
 - report: `pnpm run threat:model:report` → `.tmp/threat-model-report.html`
-- screenshot: `pnpm run verify:threat-model-screenshot` → [`threat-model-diagram.webp`](threat-model-diagram.webp)
+- screenshot: `pnpm run verify:threat-model-screenshot` → `threat-model-diagram.webp`
 - fixtures: `quality/fixtures/threat-model/{pass,missing-evidence,unowned-threat,secret-literal,fabricated-binding}.json`
 - tests: `node --test scripts/check-threat/model.test.mjs`
 - profile: [`quality/profile.yaml`](../../../quality/profile.yaml) の `threat_model_coverage` block

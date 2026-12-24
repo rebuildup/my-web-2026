@@ -4,7 +4,7 @@
 Issue #421 が要求する `docs/verification/seo/ogp-preview.png` のパスを、**拡張子のみ `.webp` に置換**して
 commit している（PNG は WebP の約2倍サイズで、証拠としての価値が変わらないまま repository を膨らませるため）。
 
-![代表 URL の OGP / social card プレビュー](ogp-preview.webp)
+代表 URL の OGP / social card プレビュー
 
 ## 何が検証されるか
 

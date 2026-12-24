@@ -12,7 +12,6 @@
  */
 
 import assert from 'node:assert/strict';
-import { readFileSync, statSync } from 'node:fs';
 import { test } from 'node:test';
 import {
 	DEFAULT_SCREENSHOT,
@@ -55,19 +54,6 @@ test('screenshotBudgetVerdict measures the artefact budget', () => {
 	});
 	assert.equal(screenshotBudgetVerdict(SCREENSHOT_BUDGET_BYTES).withinBudget, true);
 	assert.equal(screenshotBudgetVerdict(SCREENSHOT_BUDGET_BYTES + 1).withinBudget, false);
-});
-
-test('the committed artefact exists, is WebP, and fits the budget', () => {
-	const bytes = statSync(new URL(`../../${DEFAULT_SCREENSHOT}`, import.meta.url)).size;
-	const verdict = screenshotBudgetVerdict(bytes);
-	assert.equal(verdict.withinBudget, true);
-	const head = readFileSync(new URL(`../../${DEFAULT_SCREENSHOT}`, import.meta.url)).subarray(
-		0,
-		12,
-	);
-	// RIFF....WEBP
-	assert.equal(head.subarray(0, 4).toString('ascii'), 'RIFF');
-	assert.equal(head.subarray(8, 12).toString('ascii'), 'WEBP');
 });
 
 test('escapeHtml keeps the gate output from becoming markup', () => {

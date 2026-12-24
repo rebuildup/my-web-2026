@@ -6,7 +6,7 @@
 > この document はその gate の**検証記録**であり、gate 実行の仕様書では
 > ない。
 
-![route × quality gate coverage](route-quality-coverage.webp)
+route × quality gate coverage
 
 ## before / after と合格基準
 

@@ -4,7 +4,7 @@
 Issue #418 が要求する `docs/verification/seo/head-metadata-check.png` のパスを、**拡張子のみ `.webp` に置換**して
 commit している（PNG は WebP の約2倍サイズで、証拠としての価値が変わらないまま repository を膨らませるため）。
 
-![公開route の head メタデータ検証レポート](head-metadata-check.webp)
+公開route の head メタデータ検証レポート
 
 ## 何が検証されるか
 

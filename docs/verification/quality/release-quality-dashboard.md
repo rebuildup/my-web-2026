@@ -6,7 +6,7 @@
 > この document はそのダッシュボードの**検証記録**であり、ゲートや測定の仕様書では
 > ありません。
 
-![release quality dashboard](release-quality-dashboard.webp)
+release quality dashboard
 
 ## 何をしないか（線引き）
 

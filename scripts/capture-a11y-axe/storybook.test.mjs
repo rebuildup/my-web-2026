@@ -9,7 +9,7 @@
  */
 
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -26,8 +26,6 @@ import {
 	reportHtml,
 	serveDirectory,
 } from './storybook.mjs';
-
-const REPO_ROOT = process.cwd();
 
 /** One GET with the path sent verbatim (no normalisation). */
 function rawGet(baseUrl, path) {
@@ -146,9 +144,4 @@ test('the report server answers on loopback and refuses a path escape', async ()
 	} finally {
 		rmSync(directory, { recursive: true, force: true });
 	}
-});
-
-test('the committed artefact exists and is a WebP', () => {
-	const artefact = join(REPO_ROOT, 'docs/verification/a11y/axe-storybook-pass-fail.webp');
-	assert.ok(existsSync(artefact), 'the capture has been run');
 });

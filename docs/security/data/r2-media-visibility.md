@@ -324,7 +324,7 @@ for CI to authenticate with. Procedure and credential policy:
 [`docs/runbook/data/r2-media-key-set-audit.md`](../../runbook/data/r2-media-key-set-audit.md);
 recorded decision: `quality/profile.yaml#r2_media_key_set_audit`.
 The committed status-only artefact is
-[`docs/verification/security/r2-media-key-set-audit.webp`](../../verification/security/r2-media-key-set-audit.webp).
+`docs/verification/security/r2-media-key-set-audit.webp`.
 
 This closes the *key-set* half of the gap. It does not replace the
 requirement to keep unpublished objects out of the bucket, and
@@ -445,7 +445,7 @@ run by an operator holding the R2-scoped credential; see
 It is never taken from CI, because CI holds no Cloudflare credential.
 
 The committed screenshot
-[`docs/verification/security/r2-public-private.webp`](../../verification/security/r2-public-private.webp)
+`docs/verification/security/r2-public-private.webp`
 is rendered from the JSON reporter output of the integration run, so a
 number in the image cannot drift from the assertions that produced it.
 

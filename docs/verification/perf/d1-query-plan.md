@@ -6,7 +6,7 @@ fixture 環境で実測し、N+1 を検出できる境界値をコードとし�
 
 - 測定コード: `src/portfolio/load.query-budget.test.ts`（workerd pool / 実 D1 binding）
 - レポート生成: `scripts/d1-query/plan-report.mjs`（+ `scripts/d1-query/plan-report.test.mjs`）
-- スクリーンショット: [`d1-query-plan.webp`](./d1-query-plan.webp)（Issue は PNG を要求するが、リポジトリ規約に従い **WebP** に差し替え。1280×1524 / 97 KB）
+- スクリーンショット: `d1-query-plan.webp`（Issue は PNG を要求するが、リポジトリ規約に従い **WebP** に差し替え。1280×1524 / 97 KB）
 - 対象 PR: #546 / Issue #491 / base `release-0-6-3`
 
 ## 1. 何が壊れていたか

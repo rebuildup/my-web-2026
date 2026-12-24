@@ -9,7 +9,7 @@
 > [`quality/text/japanese-review-surfaces.json`](../../../quality/text/japanese-surfaces.json)。
 > この document は gate の仕様書ではない（本レポートは gate ではない）。
 
-![日本語 copy のレビュー対象レポート](japanese-diff-report.webp)
+日本語 copy のレビュー対象レポート
 
 ## before / after と合格基準
 

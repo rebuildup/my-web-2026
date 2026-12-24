@@ -295,7 +295,7 @@ int64 を正確に保持し（SQLite の JSON surface は 9223372036854775807 �
   整数精度の fixture（Issue #701）。
 - [`scripts/reports/data/restore-report.mjs`](../../../scripts/reports/data/restore-report.mjs) —
   検証レポートと WebP の生成元。
-- [`docs/verification/security/d1-archive-restore.webp`](../../verification/security/d1-backup-restore.webp) —
+- `docs/verification/security/d1-archive-restore.webp` —
   Issue #461 の検証画像。
 - [`docs/runbook/data/r2-media-restore.md`](r2-media-restore.md) —
   同じ「復元したことを read-back で証明する」契約。

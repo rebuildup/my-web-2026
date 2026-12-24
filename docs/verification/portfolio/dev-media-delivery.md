@@ -57,8 +57,8 @@ port が operator の選択だから。Wrangler 設定・drift 記録・本番�
 - 404 になった `/media/…` リクエスト: **0**
 - `document.scrollWidth > innerWidth`（横 overflow）: 1440 / 390 とも **false**
 
-画像: [`dev-media-after-1440.webp`](dev-media-after-1440.webp) /
-[`dev-media-after-390.webp`](dev-media-after-390.webp)（Chromium、
+画像: `dev-media-after-1440.webp` /
+`dev-media-after-390.webp`（Chromium、
 `page.screenshot()` → WebP quality 82）。
 
 ## 5. 再現手順

@@ -212,7 +212,7 @@ Issue #525 はこの音楽クラスタを、楽曲・制作文化・映像表現
 - preview データ：src/personal/music-connections/Page.preview.ts
 - preview story：src/personal/music-connections/Page.stories.tsx（Storybook の Preview / Music connections）
 - 一致検証：scripts/parity/site/music-connections.test.mjs（pnpm run test が scripts/*.test.mjs を discovery する）
-- 検証画像：docs/verification/influences/music-connections-preview.webp（node scripts/capture-music/connections.mjs で再生成）
+- 検証画像：`node scripts/capture-music/connections.mjs` で生成する（evidence capture は tracked しない — Issue #1622）
 
 ### 一致が壊れたら
 

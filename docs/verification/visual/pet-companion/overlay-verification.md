@@ -22,44 +22,44 @@ PNG は中間ファイルとしてのみ存在し、commit しない。
 
 ### Home — 休憩
 
-![Home の右下、解析同意トグルの上に小さく置かれた休憩状態のキャラクター](home-resting.webp)
+Home の右下、解析同意トグルの上に小さく置かれた休憩状態のキャラクター
 
-![休憩状態の原寸](home-resting-detail.webp)
+休憩状態の原寸
 
 下端 72 px / 右端 24 px、0.62 倍（表示 59.5 × 64.5 px）。解析同意トグル
 （下端 12 px・高さ 36 px）とは重ならない。
 
 ### Home — ポインタ接近
 
-![ポインタが近づくと 1.0 倍になり、左を見る](home-pointer-gaze.webp)
+ポインタが近づくと 1.0 倍になり、左を見る
 
-![視線の原寸](home-pointer-gaze-detail.webp)
+視線の原寸
 
 `look-left.webp` を表示し、同時に 0.62 倍 → 1.0 倍（96 × 104 px）へ移る。
 
 ### Home — ドラッグ中
 
-![ドラッグ中は走るストリップが再生される](home-drag-running.webp)
+ドラッグ中は走るストリップが再生される
 
-![ドラッグ中の原寸（`running-left` のフレーム、ドロップシャドウ付き）](home-drag-running-detail.webp)
+ドラッグ中の原寸（`running-left` のフレーム、ドロップシャドウ付き）
 
 `running-left.webp` + `petRun` アニメーション、`cursor: grabbing`。
 
 ### Home — スクロール
 
-![下方向へスクロールすると下を見る](home-scroll-gaze.webp)
+下方向へスクロールすると下を見る
 
 `look-down.webp`。移動はしない（走る絵は出さない）。
 
 ### Home — 再読み込み後
 
-![ドラッグした位置が再読み込み後も復元される](home-restored-position.webp)
+ドラッグした位置が再読み込み後も復元される
 
 同じブラウザで `pet-position.v1`（比率）から復元。座標は 936, 504。
 
 ### Home — 文書末尾
 
-![文書末尾に確保される余白](home-document-end.webp)
+文書末尾に確保される余白
 
 固定オーバーレイの focus compensation（WCAG 2.2 SC 2.4.11）。`body` の
 `padding-bottom` が `max(--analytics-consent-offset, --pet-overlay-offset)` に
@@ -71,15 +71,15 @@ PNG は中間ファイルとしてのみ存在し、commit しない。
 
 ### /about
 
-![`/about` でも同じコンポーネントが同じ位置に出る](about-resting.webp)
+`/about` でも同じコンポーネントが同じ位置に出る
 
-![`/about` の原寸](about-resting-detail.webp)
+`/about` の原寸
 
 ### ドラッグの座標検証
 
-![右下の角で掴んだ場合](grab-from-rest-detail.webp)
+右下の角で掴んだ場合
 
-![角ではない位置で掴んだ場合](grab-away-from-edge-detail.webp)
+角ではない位置で掴んだ場合
 
 角ではない位置（比率 0.4 / 0.5）で掴み、40 × 30 px 動かしたとき、
 掴んだ点と表示中心のずれは **1 px 以内**（0 → 0.4 px）。0.62 倍の実体に対する
@@ -87,13 +87,13 @@ PNG は中間ファイルとしてのみ存在し、commit しない。
 
 ### reduced motion
 
-![`prefers-reduced-motion: reduce` では休憩フレームのまま](reduced-motion-resting.webp)
+`prefers-reduced-motion: reduce` では休憩フレームのまま
 
-![reduced motion の原寸（挨拶なし・拡大なし）](reduced-motion-resting-detail.webp)
+reduced motion の原寸（挨拶なし・拡大なし）
 
-![ポインタ接近とスクロールをしても姿勢が変わらない](reduced-motion-after-input.webp)
+ポインタ接近とスクロールをしても姿勢が変わらない
 
-![reduced motion でもドラッグはできるが、走るストリップは出ない](reduced-motion-mid-drag-detail.webp)
+reduced motion でもドラッグはできるが、走るストリップは出ない
 
 ## 測定値
 
@@ -148,17 +148,17 @@ Issue #783 は同意パネルを下辺全幅の帯にする。帯が未実装の
 | 実物の未選択パネル 1440 | 276 px | 288 px | 392 px |
 | 実物の未選択パネル 390 | 371 px | 383 px | 487 px |
 
-![1440×900、下辺 198 px の帯を模擬した状態。ペットは帯の 24 px 上](consent-1440x900-band.webp)
+1440×900、下辺 198 px の帯を模擬した状態。ペットは帯の 24 px 上
 
-![1440×900、同意面がピルに畳まれた状態。ペットは従来どおり下 72 px](consent-1440x900-pill.webp)
+1440×900、同意面がピルに畳まれた状態。ペットは従来どおり下 72 px
 
-![1440×900、同意面が無い状態。ペットは下 72 px](consent-1440x900-none.webp)
+1440×900、同意面が無い状態。ペットは下 72 px
 
-![390×844、下辺 341 px の帯を模擬した状態。ペットは y 414.5 まで上がる](consent-390x844-band.webp)
+390×844、下辺 341 px の帯を模擬した状態。ペットは y 414.5 まで上がる
 
-![390×844、同意面がピルに畳まれた状態](consent-390x844-pill.webp)
+390×844、同意面がピルに畳まれた状態
 
-![390×844、同意面が無い状態](consent-390x844-none.webp)
+390×844、同意面が無い状態
 
 実測値の生データは `.tmp/pet-consent/measurements.json`（6 状態）と、
 未選択パネルの別プローブ出力（`.tmp/probe-panel.mjs`、commit しない）。

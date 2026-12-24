@@ -203,10 +203,10 @@ Final40 =最終 pin での再実行（同構成）、readmark6 =§10 の Library
 
 | 証跡 | 内容 |
 | --- | --- |
-| [`before-readmark-desktop.webp`](./root-absolute-404-2026-11-04/before-readmark-desktop.webp) | import失敗のインライン通知（Before） |
-| [`after-readmark-desktop.webp`](./root-absolute-404-2026-11-04/after-readmark-desktop.webp) | import成功・ライブラリに文書1件（After） |
-| [`before-prototype-play-desktop.webp`](./root-absolute-404-2026-11-04/before-prototype-play-desktop.webp) / [`after-prototype-play-desktop.webp`](./root-absolute-404-2026-11-04/after-prototype-play-desktop.webp) | ラウンド進行中の desktop |
-| [`after-prototype-play-mobile.webp`](./root-absolute-404-2026-11-04/after-prototype-play-mobile.webp) | ラウンド進行中の mobile |
+| `before-readmark-desktop.webp` | import失敗のインライン通知（Before） |
+| `after-readmark-desktop.webp` | import成功・ライブラリに文書1件（After） |
+| `before-prototype-play-desktop.webp` / `after-prototype-play-desktop.webp` | ラウンド進行中の desktop |
+| `after-prototype-play-mobile.webp` | ラウンド進行中の mobile |
 
 （Before / After とも同じ操作手順・同じ viewport で撮影。）
 

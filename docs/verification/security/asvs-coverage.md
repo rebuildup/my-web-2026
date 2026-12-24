@@ -8,7 +8,7 @@ repository に存在しない場合は `fail` であり、「未検証」では�
 - manifest: [`quality/security/asvs-coverage.json`](../../../quality/security/asvs-coverage.json)（schema v1）
 - gate: `pnpm run asvs:check`（`validate:fast` に結線されるので `validate:integration` / `validate:release` にも載る）
 - report: `pnpm run asvs:report` → `.tmp/asvs-coverage-report.html`
-- screenshot: `pnpm run verify:asvs-coverage-screenshot` → [`asvs-coverage-matrix.webp`](asvs-coverage-matrix.webp)（coverage matrix）と [`asvs-coverage-probes.webp`](asvs-coverage-probes.webp)（false-green probe）
+- screenshot: `pnpm run verify:asvs-coverage-screenshot` → `asvs-coverage-matrix.webp`（coverage matrix）と `asvs-coverage-probes.webp`（false-green probe）
 - fixtures: `quality/fixtures/asvs-coverage/{pass,missing-evidence,missing-follow-up,unregistered-gate}.json`
 - tests: `node --test scripts/check-asvs/coverage.test.mjs`
 - profile: [`quality/profile.yaml`](../../../quality/profile.yaml) の `gates.fast.components`

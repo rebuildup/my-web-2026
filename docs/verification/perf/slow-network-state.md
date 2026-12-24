@@ -1,6 +1,6 @@
 # 低速回線・CPU 制限で待機 UI が成立するかの測定（Issue #489）
 
-![slow network wait UI](./slow-network-state.webp)
+slow network wait UI
 
 > **拡張子は Issue のチェックボックスが名指しした `.png` ではなく `.webp`。**
 > Chromium の capture を PNG で持つと 1 枚数百 KB の blob が repository に

@@ -7,32 +7,32 @@ of trusting the image.
 
 | Artefact | Issue | Regenerate |
 | --- | --- | --- |
-| [`frame-ancestors-test.webp`](frame-ancestors-test.webp) | #448 | `pnpm run verify:frame-ancestors-screenshot` |
-| [`csp-report.webp`](csp-report.webp) | #447 | `pnpm run verify:csp-report-only-screenshot` |
-| [`ssrf-url-adapter.webp`](ssrf-url-adapter.webp) | #453 | `pnpm run security:ssrf:report` |
-| [`hsts-response.webp`](hsts-response.webp) | #446 | `pnpm run verify:hsts-screenshot` |
-| [`redirect-validation.webp`](redirect-validation.webp) | #454 | `pnpm run security:redirect:report` |
-| [`headers-browser.webp`](headers-browser.webp) | #449 | `node scripts/reports/platform/security-header.mjs` |
-| [`markdown-xss-fixture.webp`](markdown-xss-fixture.webp) | #451 | capture generator is **not** in the repository — see [`## markdown-xss-fixture.webp`](#markdown-xss-fixturewebp); the same properties are asserted on every push by `pnpm exec vitest run test/contract/media/markdown-xss.test.ts` and by `pnpm run e2e` |
-| [`webhook-signature-fixture.webp`](webhook-signature-fixture.webp) | #463 | `pnpm run webhook:fixture:report` |
-| [`integration-scope-review.webp`](integration-scope-review.webp) | #464 | `pnpm run verify:integrations-scope-screenshot` |
-| [`error-redaction-page.webp`](error-redaction-page.webp) | #457 | `pnpm run capture:error-redaction-report` |
-| [`log-redaction-test.webp`](log-redaction-test.webp) | #467 | HTML: `node scripts/log/redaction-report.mjs` — see [`## log-redaction-test.webp`](#log-redaction-testwebp) |
-| [`reactions-rate-limit.webp`](reactions-rate-limit.webp) | #456 | `pnpm run verification:write-rate-limit` |
-| [`tool-artifact-inventory.webp`](tool-artifact-inventory.webp) | #466 | `pnpm run verify:tool-artifact-inventory-screenshot` |
-| [`release-gate-missing-check.webp`](release-gate-missing-check.webp) | #508 | `pnpm run verify:release-gate-screenshot` |
-| [`asvs-coverage-matrix.webp`](asvs-coverage-matrix.webp) | #507 | `pnpm run verify:asvs-coverage-screenshot` |
-| [`asvs-coverage-probes.webp`](asvs-coverage-probes.webp) | #507 | `pnpm run verify:asvs-coverage-screenshot` |
-| [`security-txt-browser.webp`](security-txt-browser.webp) | #468 | `pnpm run verify:security-txt-screenshot` |
-| [`secrets-status-only.webp`](secrets-status-only.webp) | #477 | `pnpm run secrets:status:report` |
-| [`disclosure-runbook.webp`](disclosure-runbook.webp) | #478 | `pnpm run verify:security-disclosure-screenshot` |
-| [`threat-model-diagram.webp`](threat-model-diagram.webp) | #479 | `pnpm run verify:threat-model-screenshot` |
-| [`operator-mfa-checklist.webp`](operator-mfa-checklist.webp) | #469 | `pnpm run verify:operator-mfa-checklist-screenshot` |
-| [`r2-restore-proof.webp`](r2-restore-proof.webp) | #462 | `pnpm run r2:restore:proof:report` |
-| [`d1-backup-restore.webp`](d1-backup-restore.webp) | #461 | `pnpm run verify:d1-archive-restore-screenshot` |
-| [`cloudflare-config-drift.webp`](cloudflare-config-drift.webp) | #480 | `pnpm run cf:config:drift:report` |
-| [`anomaly-monitor-fixture.webp`](anomaly-monitor-fixture.webp) | #481 | `pnpm run verify:anomaly-monitor-screenshot` |
-| [`r2-public-delivery-gate.webp`](r2-public-delivery-gate.webp) | #634 | `pnpm run r2:public-delivery:report` — see [`## r2-public-delivery-gate.webp`](#r2-public-delivery-gatewebp-issue-634) |
+| `frame-ancestors-test.webp` | #448 | `pnpm run verify:frame-ancestors-screenshot` |
+| `csp-report.webp` | #447 | `pnpm run verify:csp-report-only-screenshot` |
+| `ssrf-url-adapter.webp` | #453 | `pnpm run security:ssrf:report` |
+| `hsts-response.webp` | #446 | `pnpm run verify:hsts-screenshot` |
+| `redirect-validation.webp` | #454 | `pnpm run security:redirect:report` |
+| `headers-browser.webp` | #449 | `node scripts/reports/platform/security-header.mjs` |
+| `markdown-xss-fixture.webp` | #451 | capture generator is **not** in the repository — see [`## markdown-xss-fixture.webp`](#markdown-xss-fixturewebp); the same properties are asserted on every push by `pnpm exec vitest run test/contract/media/markdown-xss.test.ts` and by `pnpm run e2e` |
+| `webhook-signature-fixture.webp` | #463 | `pnpm run webhook:fixture:report` |
+| `integration-scope-review.webp` | #464 | `pnpm run verify:integrations-scope-screenshot` |
+| `error-redaction-page.webp` | #457 | `pnpm run capture:error-redaction-report` |
+| `log-redaction-test.webp` | #467 | HTML: `node scripts/log/redaction-report.mjs` — see [`## log-redaction-test.webp`](#log-redaction-testwebp) |
+| `reactions-rate-limit.webp` | #456 | `pnpm run verification:write-rate-limit` |
+| `tool-artifact-inventory.webp` | #466 | `pnpm run verify:tool-artifact-inventory-screenshot` |
+| `release-gate-missing-check.webp` | #508 | `pnpm run verify:release-gate-screenshot` |
+| `asvs-coverage-matrix.webp` | #507 | `pnpm run verify:asvs-coverage-screenshot` |
+| `asvs-coverage-probes.webp` | #507 | `pnpm run verify:asvs-coverage-screenshot` |
+| `security-txt-browser.webp` | #468 | `pnpm run verify:security-txt-screenshot` |
+| `secrets-status-only.webp` | #477 | `pnpm run secrets:status:report` |
+| `disclosure-runbook.webp` | #478 | `pnpm run verify:security-disclosure-screenshot` |
+| `threat-model-diagram.webp` | #479 | `pnpm run verify:threat-model-screenshot` |
+| `operator-mfa-checklist.webp` | #469 | `pnpm run verify:operator-mfa-checklist-screenshot` |
+| `r2-restore-proof.webp` | #462 | `pnpm run r2:restore:proof:report` |
+| `d1-backup-restore.webp` | #461 | `pnpm run verify:d1-archive-restore-screenshot` |
+| `cloudflare-config-drift.webp` | #480 | `pnpm run cf:config:drift:report` |
+| `anomaly-monitor-fixture.webp` | #481 | `pnpm run verify:anomaly-monitor-screenshot` |
+| `r2-public-delivery-gate.webp` | #634 | `pnpm run r2:public-delivery:report` — see [`## r2-public-delivery-gate.webp`](#r2-public-delivery-gatewebp-issue-634) |
 
 ## `anomaly-monitor-fixture.webp` (Issue #481)
 
@@ -140,7 +140,7 @@ test / doc / gate が repository に無ければ `not run` ではなく `fail` �
 下半分は false-green probe。`quality/fixtures/asvs-coverage/` の 4 fixture
 （`pass` / `missing-evidence` / `missing-follow-up` / `unregistered-gate`）を
 同じ評価関数で走らせ、不正な主張が fail に落ちることを見せる。probe と実行手順は
-[`asvs-coverage-probes.webp`](asvs-coverage-probes.webp)（同じコマンドが生成）に分けた。
+`asvs-coverage-probes.webp`（同じコマンドが生成）に分けた。
 画像は証拠であってテストの代用ではない。判定は `pnpm run asvs:check` の終了コードと
 `node --test scripts/check-asvs/coverage.test.mjs` が担保する。
 

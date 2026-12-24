@@ -52,8 +52,8 @@
 | 観測結果 | Total Characters **23** / Words **7** / Lines **2** / Byte Size (UTF-8) **45 B** |
 | 390px host 横スクロール | なし（`scrollWidth` 390 = `clientWidth` 390） |
 | 390px frame 横スクロール | なし（`scrollWidth` 390 = `clientWidth` 390） |
-| 1440 スクリーンショット | [text-counter-desktop.webp](./text-counter-desktop.webp)（2880×2000 / DPR 2） |
-| 390 スクリーンショット | [text-counter-mobile.webp](./text-counter-mobile.webp)（780×1688 / DPR 2） |
+| 1440 スクリーンショット | text-counter-desktop.webp（2880×2000 / DPR 2） |
+| 390 スクリーンショット | text-counter-mobile.webp（780×1688 / DPR 2） |
 
 未確認:
 
@@ -75,8 +75,8 @@
 | 観測結果 | 生成表示 `#1: https://example.com`、`canvas` 256×256 が出現 |
 | 390px host 横スクロール | なし（390 = 390） |
 | 390px frame 横スクロール | 初回 **686 / 390** → 修正後 **390 / 390**（Issue #867 再測定） |
-| 1440 スクリーンショット | [qr-generator-desktop.webp](./qr-generator-desktop.webp)（2880×1800、Issue #867 再取得） |
-| 390 スクリーンショット | [qr-generator-mobile.webp](./qr-generator-mobile.webp)（780×1688、Issue #867 再取得） |
+| 1440 スクリーンショット | qr-generator-desktop.webp（2880×1800、Issue #867 再取得） |
+| 390 スクリーンショット | qr-generator-mobile.webp（780×1688、Issue #867 再取得） |
 
 再測定は 2026-11-03、Tool pin を `2a7d643`（rebuildup/tool-qr-generator PR #6）へ
 bump した後に行った。詳細は §12。
@@ -101,8 +101,8 @@ bump した後に行った。詳細は §12。
 | 観測結果 | `1 / 2 フレーム` 表示、`frame-01.png`、`240 × 160px`、再生 / リセット / エクスポート / グリッド表示が出現 |
 | 390px host 横スクロール | なし（390 = 390） |
 | 390px frame 横スクロール | なし（390 = 390） |
-| 1440 スクリーンショット | [sequential-png-preview-desktop.webp](./sequential-png-preview-desktop.webp)（2880×2000） |
-| 390 スクリーンショット | [sequential-png-preview-mobile.webp](./sequential-png-preview-mobile.webp)（780×1688） |
+| 1440 スクリーンショット | sequential-png-preview-desktop.webp（2880×2000） |
+| 390 スクリーンショット | sequential-png-preview-mobile.webp（780×1688） |
 
 未確認:
 
@@ -124,8 +124,8 @@ bump した後に行った。詳細は §12。
 | 観測結果 | `変換完了 (20 行)`、出力に `import React from 'react';` / `interface IconProps` / `function MyIcon(...)` が出現 |
 | 390px host 横スクロール | なし（390 = 390） |
 | 390px frame 横スクロール | なし（390 = 390） |
-| 1440 スクリーンショット | [svg2tsx-desktop.webp](./svg2tsx-desktop.webp)（2880×2000） |
-| 390 スクリーンショット | [svg2tsx-mobile.webp](./svg2tsx-mobile.webp)（780×1688） |
+| 1440 スクリーンショット | svg2tsx-desktop.webp（2880×2000） |
+| 390 スクリーンショット | svg2tsx-mobile.webp（780×1688） |
 
 未確認:
 
@@ -148,8 +148,8 @@ bump した後に行った。詳細は §12。
 | 観測結果 | タイマー表示が `15:00.00` → `14:57.41` に減少（カウントダウン開始） |
 | 390px host 横スクロール | なし（390 = 390） |
 | 390px frame 横スクロール | なし（390 = 390） |
-| 1440 スクリーンショット | [pomodoro-desktop.webp](./pomodoro-desktop.webp)（2880×1800、Issue #868 再取得） |
-| 390 スクリーンショット | [pomodoro-mobile.webp](./pomodoro-mobile.webp)（780×1688、Issue #868 再取得） |
+| 1440 スクリーンショット | pomodoro-desktop.webp（2880×1800、Issue #868 再取得） |
+| 390 スクリーンショット | pomodoro-mobile.webp（780×1688、Issue #868 再取得） |
 
 再測定は 2026-11-03、Tool pin を `d4add8a`（rebuildup/tool-pomodoro PR #10）へ
 bump した後に行った。詳細は §12。
@@ -188,8 +188,8 @@ bump した後に行った。詳細は §12。
 | 観測結果 | 空欄 class が `blank correct` / `blank incorrect` / `blank` / `blank`（正解 1・不正解 1） |
 | 390px host 横スクロール | なし（390 = 390） |
 | 390px frame 横スクロール | なし（390 = 390） |
-| 1440 スクリーンショット | [fillgen-desktop.webp](./fillgen-desktop.webp)（2880×2000） |
-| 390 スクリーンショット | [fillgen-mobile.webp](./fillgen-mobile.webp)（780×1688） |
+| 1440 スクリーンショット | fillgen-desktop.webp（2880×2000） |
+| 390 スクリーンショット | fillgen-mobile.webp（780×1688） |
 
 未確認:
 
@@ -212,8 +212,8 @@ bump した後に行った。詳細は §12。
 | 観測結果 | 結果画面に `結果 : 0桁` / `3..` / `3 to Retry` が出現 |
 | 390px host 横スクロール | なし（390 = 390） |
 | 390px frame 横スクロール | 初回 **422 / 390** → 修正後 **390 / 390**（Issue #867 再測定） |
-| 1440 スクリーンショット | [pi-game-desktop.webp](./pi-game-desktop.webp)（2880×1800、Issue #867 再取得） |
-| 390 スクリーンショット | [pi-game-mobile.webp](./pi-game-mobile.webp)（780×1688、Issue #867 再取得） |
+| 1440 スクリーンショット | pi-game-desktop.webp（2880×1800、Issue #867 再取得） |
+| 390 スクリーンショット | pi-game-mobile.webp（780×1688、Issue #867 再取得） |
 
 再測定は 2026-11-03、Tool pin を `b234aa0`（rebuildup/tool-pi-game PR #6）へ
 bump した後に行った。詳細は §12。
@@ -239,8 +239,8 @@ bump した後に行った。詳細は §12。
 | 観測結果 | ボタンが `Play` → `Pause` に変化し、p5 canvas（720×720、補助 canvas 100×100）が描画される |
 | 390px host 横スクロール | なし（390 = 390） |
 | 390px frame 横スクロール | なし（390 = 390） |
-| 1440 スクリーンショット | [code-type-p5-desktop.webp](./code-type-p5-desktop.webp)（2880×2000） |
-| 390 スクリーンショット | [code-type-p5-mobile.webp](./code-type-p5-mobile.webp)（780×1688） |
+| 1440 スクリーンショット | code-type-p5-desktop.webp（2880×2000） |
+| 390 スクリーンショット | code-type-p5-mobile.webp（780×1688） |
 
 未確認:
 
@@ -263,8 +263,8 @@ bump した後に行った。詳細は §12。
 | 観測結果 | `Close` ボタンが出現し、`プレイ記録` / `ゲーム選択` / `ゲーム設定` のメニューが描画される |
 | 390px host 横スクロール | なし（390 = 390） |
 | 390px frame 横スクロール | なし（390 = 390） |
-| 1440 スクリーンショット | [prototype-desktop.webp](./prototype-desktop.webp)（2880×2000） |
-| 390 スクリーンショット | [prototype-mobile.webp](./prototype-mobile.webp)（780×1688） |
+| 1440 スクリーンショット | prototype-desktop.webp（2880×2000） |
+| 390 スクリーンショット | prototype-mobile.webp（780×1688） |
 
 実測した注意点:
 
@@ -294,8 +294,8 @@ bump した後に行った。詳細は §12。
 | 観測結果 | `filechooser` イベント 1 件。取り込みは `取り込みに失敗しました。時間をおいて再度お試しください。` で失敗 |
 | 390px host 横スクロール | なし（390 = 390） |
 | 390px frame 横スクロール | なし（390 = 390） |
-| 1440 スクリーンショット | [readmark-desktop.webp](./readmark-desktop.webp)（2880×2000） |
-| 390 スクリーンショット | [readmark-mobile.webp](./readmark-mobile.webp)（780×1688） |
+| 1440 スクリーンショット | readmark-desktop.webp（2880×2000） |
+| 390 スクリーンショット | readmark-mobile.webp（780×1688） |
 
 実測した注意点:
 
@@ -381,10 +381,10 @@ host 側は iframe を置くだけで、`overflow: hidden` などで差分を隠
 
 ### 証跡
 
-- [qr-generator-desktop.webp](./qr-generator-desktop.webp)（2880×1800）
-- [qr-generator-mobile.webp](./qr-generator-mobile.webp)（780×1688）
-- [pi-game-desktop.webp](./pi-game-desktop.webp)（2880×1800）
-- [pi-game-mobile.webp](./pi-game-mobile.webp)（780×1688）
+- qr-generator-desktop.webp（2880×1800）
+- qr-generator-mobile.webp（780×1688）
+- pi-game-desktop.webp（2880×1800）
+- pi-game-mobile.webp（780×1688）
 
 未確認:
 
@@ -433,8 +433,8 @@ host 側は gitlink の pin bump と manifest / inventory の更新のみ。
 
 ### 証跡
 
-- [pomodoro-desktop.webp](./pomodoro-desktop.webp)（2880×1800）
-- [pomodoro-mobile.webp](./pomodoro-mobile.webp)（780×1688）
+- pomodoro-desktop.webp（2880×1800）
+- pomodoro-mobile.webp（780×1688）
 
 未確認:
 

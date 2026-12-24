@@ -182,7 +182,7 @@ command がすべて解決し、5 本の probe が期待どおりの verdict を
 ### スクリーンショット
 
 コミット済み検証物
-[`docs/verification/security/disclosure-runbook.webp`](../../verification/security/disclosure-runbook.webp)
+`docs/verification/security/disclosure-runbook.webp`
 は上記と同じ evaluator と fixture から生成した report の撮影である
 （`pnpm run verify:security-disclosure-screenshot`）。Issue が `.png` と
 書いているが、同ディレクトリの他 artefact と同じく WebP で納める（Playwright

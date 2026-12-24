@@ -108,7 +108,7 @@ describe('planRuns', () => {
 		assert.match(network.reason, /requires network/);
 
 		const build = plan.find((entry) => entry.id === 'build-gate');
-		assert.match(build.reason, /requires build \+ tests/browser/);
+		assert.match(build.reason, /requires build \+ browser/);
 	});
 
 	it('runs a requirement-bearing signal only when the requirement is allowed', () => {

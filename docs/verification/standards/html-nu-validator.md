@@ -170,8 +170,6 @@ pnpm exec vitest run tests/contract/edge/html-standards.test.ts
 # 実サーバーに対して同じ engine（dev server / vite preview / 任意の origin）
 pnpm run dev                       # terminal 1
 node scripts/check-html/standards.mjs --live http://127.0.0.1:5173
-
-# report + スクリーンショット再生成
 ```
 
 期待結果: offline / live / vitest はいずれも **exit 0**。exit 1 は finding、
@@ -179,14 +177,14 @@ exit 2 は manifest が読めない/使えない場合です。
 
 ## スクリーンショット
 
-`docs/verification/standards/html-nu-validator.webp`（Issue が要求する
-`html-nu-validator.png` の stem をそのまま使い、拡張子だけ `.webp` に
-置き換えています。PNG を commit しない規約のため）。
+committed な画像は持ちません（Issue #1622 で撤去）。判定は
+`pnpm run html:standards:check` の終了コードと
+`tests/fixtures/html-standards/**` が担保します。
 
-- 画像は撤去（Issue #1621）。判定は `pnpm run html:standards:check`
-- 含まれるもの: offline gate の verdict、valid / invalid fixture の実結果、
-  invalid fixture の Nu message リスト、route roster、rule ledger、再現コマンド
-- 環境: 完全オフライン（network なし / secret なし / D1・R2 なし）、
+- 撤去した画像が記録していたもの: offline gate の verdict、valid / invalid
+  fixture の実結果、invalid fixture の Nu message リスト、route roster、
+  rule ledger、再現コマンド
+- 撮影環境: 完全オフライン（network なし / secret なし / D1・R2 なし）、
   Playwright chromium + sharp（devDependency のみ、Worker には入らない）
 
 ## 既知の制約

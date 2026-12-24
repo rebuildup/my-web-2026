@@ -70,14 +70,15 @@
  *   --no-screenshot      skip the capture
  */
 
-import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { arch, platform as osPlatform, release as osRelease } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
-import { startPreview, stopPreview, waitForServer } from '../lib/runtime/preview.mjs';
+import { isLoopbackOrigin } from '../lib/runtime/measure/loopback.mjs';
+import { startPreview, stopPreview, waitForServer } from '../lib/runtime/measure/preview.mjs';
+import { git, playwrightVersion } from '../lib/runtime/measure/run-identity.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
@@ -311,32 +312,6 @@ export function documentReloadFailures(leg, reloads) {
 		(reload) =>
 			`${leg} cycle ${reload.cycle ?? '?'}: the document was reloaded (documentId ${reload.from} -> ${reload.to}); the ledger restarted, so this cycle measures a fresh page load and not a client-side transition`,
 	);
-}
-
-/**
- * Whether an origin is a loopback target (pure).
- *
- * The harness clicks real emoji and performs real route changes, so a
- * non-loopback `--base-url` can mutate a shared or production database
- * while the report still records `productionTouched: false`. A remote
- * target is therefore an explicit opt-in, never the default.
- */
-export function isLoopbackOrigin(value) {
-	let url;
-	try {
-		url = new URL(value);
-	} catch {
-		return false;
-	}
-	if (url.protocol !== 'http:' && url.protocol !== 'https:') return false;
-	const hostname = url.hostname.replace(/^\[|\]$/g, '').toLowerCase();
-	if (hostname === 'localhost' || hostname.endsWith('.localhost')) return true;
-	if (hostname === '::1' || hostname === '0:0:0:0:0:0:0:1') return true;
-	const ipv4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(hostname);
-	if (!ipv4) return false;
-	const octets = ipv4.slice(1).map(Number);
-	if (octets.some((octet) => octet > 255)) return false;
-	return octets[0] === 127;
 }
 
 /**
@@ -648,23 +623,6 @@ export function topEntries(counts, limit = 8) {
 		.sort((a, b) => b[1] - a[1])
 		.slice(0, limit)
 		.map(([key, count]) => ({ key, count }));
-}
-
-function git(args) {
-	try {
-		return execFileSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8' }).trim();
-	} catch {
-		return 'unknown';
-	}
-}
-
-function playwrightVersion() {
-	try {
-		const pkg = JSON.parse(readFileSync(join(REPO_ROOT, 'package.json'), 'utf8'));
-		return pkg.devDependencies?.['@playwright/test'] ?? 'unknown';
-	} catch {
-		return 'unknown';
-	}
 }
 
 /**

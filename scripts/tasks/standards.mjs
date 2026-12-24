@@ -57,6 +57,7 @@
  *     a misnest), because a validator that fires on valid shorthand is
  *     one nobody runs.
  */
+import { escapeHtml } from '../lib/html.mjs';
 
 /* ------------------------------------------------------------------ *
  * Rule catalogue
@@ -2133,14 +2134,6 @@ export function effectiveFindings(findings) {
  * Report rendering
  * ------------------------------------------------------------------ */
 
-export function escapeHtml(value) {
-	return String(value)
-		.replace(/&/g, '&amp;')
-		.replace(/</g, '&lt;')
-		.replace(/>/g, '&gt;')
-		.replace(/"/g, '&quot;');
-}
-
 /** Text report — the operator surface (`pnpm run html:standards:check`). */
 export function renderTextReport(result) {
 	const lines = [];
@@ -2283,3 +2276,5 @@ ${
 </html>
 `;
 }
+
+export { escapeHtml };

@@ -65,6 +65,7 @@ import {
 	restoreMediaObject,
 	sha256Hex,
 } from '../../src/cloudflare/media/restore.ts';
+import { escapeHtml } from '../lib/html.mjs';
 import { assertNoKeyInText } from '../lib/runtime/key-set.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
@@ -219,14 +220,6 @@ function projectVersion() {
 	} catch {
 		return 'unknown';
 	}
-}
-
-function escapeHtml(value) {
-	return String(value)
-		.replace(/&/g, '&amp;')
-		.replace(/</g, '&lt;')
-		.replace(/>/g, '&gt;')
-		.replace(/"/g, '&quot;');
 }
 
 /**

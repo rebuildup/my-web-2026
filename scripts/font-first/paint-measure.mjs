@@ -70,6 +70,7 @@ import { arch, cpus, platform, release, totalmem } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
+import { escapeHtml } from '../lib/html.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../../');
@@ -449,14 +450,6 @@ function directionOf(key, delta) {
 	const lowerIsBetter = ['fcpMs', 'lcpMs', 'cls', 'fontSwapMs', 'fallbackProbes'].includes(metric);
 	if (!lowerIsBetter) return 'unknown';
 	return delta < 0 ? 'better' : 'worse';
-}
-
-function escapeHtml(value) {
-	return String(value)
-		.replaceAll('&', '&amp;')
-		.replaceAll('<', '&lt;')
-		.replaceAll('>', '&gt;')
-		.replaceAll('"', '&quot;');
 }
 
 /** Self-contained HTML rendering of a report. Relative `<img>` srcs

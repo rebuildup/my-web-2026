@@ -41,6 +41,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { cpus, type as osType, release, totalmem } from 'node:os';
 import { dirname } from 'node:path';
+import { escapeHtml } from '../lib/html.mjs';
 
 export const RECORD_PREFIX = 'D1_QUERY_PLAN_V1 ';
 
@@ -94,14 +95,6 @@ export function hostFacts() {
 		memoryGiB: Math.round(totalmem() / 1024 ** 3),
 		node: process.version,
 	};
-}
-
-function escapeHtml(value) {
-	return String(value)
-		.replace(/&/g, '&amp;')
-		.replace(/</g, '&lt;')
-		.replace(/>/g, '&gt;')
-		.replace(/"/g, '&quot;');
 }
 
 /** Compact a statement onto one line for the report body. */

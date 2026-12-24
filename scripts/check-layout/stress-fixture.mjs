@@ -65,6 +65,7 @@
  *
  * No secret, no network, no D1 / R2, no production access.
  */
+import { escapeHtml } from '../lib/html.mjs';
 
 /* ------------------------------------------------------------------ *
  * policy
@@ -539,10 +540,6 @@ const ALL_DECLARED_TARGETS = [...DECLARED_TARGETS, ...DECLARED_OPTIONAL_TARGETS]
 /* ------------------------------------------------------------------ *
  * fixture rendering
  * ------------------------------------------------------------------ */
-
-function escapeHtml(value) {
-	return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-}
 
 function renderSection(section) {
 	return `  <section class="story" data-stress-section="${section.id}" aria-labelledby="story-${section.id}">

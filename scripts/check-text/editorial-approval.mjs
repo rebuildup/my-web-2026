@@ -196,6 +196,7 @@ import {
 	resolveDiffBase,
 	stringLiterals,
 } from '../lib/files/diff.mjs';
+import { escapeHtml } from '../lib/html.mjs';
 
 /**
  * The Japanese-segment extraction and git change-set helpers are shared
@@ -660,14 +661,6 @@ export function evaluateApproval({ units, ledger, pr = null, diffBase = null }) 
 /** Verdict label used in the report (the human wording of `not run`). */
 export function verdictLabel(verdict) {
 	return verdict === 'not run' ? 'NEEDS REVIEW' : verdict.toUpperCase();
-}
-
-function escapeHtml(value) {
-	return String(value)
-		.replace(/&/g, '&amp;')
-		.replace(/</g, '&lt;')
-		.replace(/>/g, '&gt;')
-		.replace(/"/g, '&quot;');
 }
 
 /** Terminal report. Default output; also the text pasted into a PR. */

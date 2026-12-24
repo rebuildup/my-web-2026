@@ -28,19 +28,12 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { generateSbom, identityKey } from '../generate/sbom.mjs';
+import { escapeHtml } from '../lib/html.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../../');
 
 export const DEFAULT_REPORT_PATH = '.tmp/sbom-report.html';
-
-function escapeHtml(text) {
-	return String(text)
-		.replace(/&/g, '&amp;')
-		.replace(/</g, '&lt;')
-		.replace(/>/g, '&gt;')
-		.replace(/"/g, '&quot;');
-}
 
 function propertyValue(component, name) {
 	return component.properties?.find((p) => p.name === name)?.value ?? '';

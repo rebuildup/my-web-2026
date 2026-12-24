@@ -65,6 +65,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { PRODUCTION_BETTER_AUTH_URL } from '../_cloudflare/contract.mjs';
+import { escapeHtml } from '../lib/html.mjs';
 
 /** Canonical production origin (ADR-0014). Imported, not restated. */
 export const CANONICAL_ORIGIN = PRODUCTION_BETTER_AUTH_URL;
@@ -1111,14 +1112,6 @@ export function renderTextReport(result) {
 		}
 	}
 	return lines.join('\n');
-}
-
-function escapeHtml(value) {
-	return String(value)
-		.replaceAll('&', '&amp;')
-		.replaceAll('<', '&lt;')
-		.replaceAll('>', '&gt;')
-		.replaceAll('"', '&quot;');
 }
 
 /**

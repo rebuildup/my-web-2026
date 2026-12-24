@@ -19,6 +19,7 @@ import {
 	harnessIndexHtml,
 	screenshotBudgetVerdict,
 } from './capture.mjs';
+import { escapeHtml } from '../../lib/html.mjs';
 import { collectEvidence } from './rules.mjs';
 
 test('a conforming outline reports no rule', () => {
@@ -106,7 +107,9 @@ test('the evidence panel prints the declared exemption with its reason', () => {
 	assert.match(panel.svg, /exempted rules \(declared, with the reason\)/);
 	assert.ok(gate.exemptions.length > 0);
 	for (const exemption of gate.exemptions) {
-		assert.ok(panel.svg.includes(exemption.reason), 'the reason must be printed');
-		assert.ok(panel.svg.includes(`${exemption.unit}: ${exemption.rule}`));
+		// The panel is SVG: the reason is printed as escaped text, so a reason
+		// that itself quotes a contract (`main: 'none'`) still renders literally.
+		assert.ok(panel.svg.includes(escapeHtml(exemption.reason)), 'the reason must be printed');
+		assert.ok(panel.svg.includes(`${escapeHtml(exemption.unit)}: ${escapeHtml(exemption.rule)}`));
 	}
 });

@@ -65,6 +65,7 @@ import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { escapeHtml } from '../lib/html.mjs';
 import {
 	CACHE_POLICY_MATRIX,
 	USER_SPECIFIC_VARY_HEADERS,
@@ -523,10 +524,6 @@ export function envBlock(baseUrl, browserVersion) {
 	};
 }
 
-export function escapeHtml(value) {
-	return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
-
 /** Markdown rendering — the form a PR body or a CI log can show inline. */
 export function toMarkdown(rows, env) {
 	const header =
@@ -898,3 +895,5 @@ async function main() {
 if (import.meta.url === `file://${process.argv[1]}`) {
 	process.exitCode = await main();
 }
+
+export { escapeHtml };

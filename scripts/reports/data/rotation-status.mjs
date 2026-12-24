@@ -53,6 +53,7 @@ import {
 	parseObservation,
 	undecidableStatus,
 } from '../../_secret/rotation-status.mjs';
+import { escapeHtml } from '../../lib/html.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const FIXTURE_DIR = resolve(ROOT, 'quality', 'fixtures', 'secret-rotation-status');
@@ -77,13 +78,6 @@ function projectVersion() {
 	} catch {
 		return 'unknown';
 	}
-}
-
-function escapeHtml(value) {
-	return String(value).replace(
-		/[&<>"']/g,
-		(ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch],
-	);
 }
 
 /**

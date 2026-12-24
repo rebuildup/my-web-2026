@@ -88,6 +88,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { DRIFT_FLAGS, analyzeUnit } from '../collect-japanese/text-review.mjs';
+import { escapeHtml } from '../lib/html.mjs';
 import { NEGATION_MARKERS, PERMISSION_MARKERS, SEVERITIES, typographyFindings } from './i18n.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
@@ -428,14 +429,6 @@ export function evaluateCorpus(corpus, { contract = null } = {}) {
 			locales: corpusLocales,
 		},
 	};
-}
-
-function escapeHtml(value) {
-	return String(value ?? '')
-		.replace(/&/g, '&amp;')
-		.replace(/</g, '&lt;')
-		.replace(/>/g, '&gt;')
-		.replace(/"/g, '&quot;');
 }
 
 /** A sentence rendered as a side-by-side pair. */

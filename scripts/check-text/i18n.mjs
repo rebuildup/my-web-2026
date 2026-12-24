@@ -90,6 +90,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { escapeHtml } from '../lib/html.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = resolve(here, '../../');
@@ -1196,14 +1197,6 @@ function textCoverageMatrix(contract) {
 		`    ${matrix.head.join(' | ')}`,
 		...matrix.rows.map((row) => `    ${row.join(' | ')}`),
 	];
-}
-
-function escapeHtml(value) {
-	return String(value)
-		.replace(/&/g, '&amp;')
-		.replace(/</g, '&lt;')
-		.replace(/>/g, '&gt;')
-		.replace(/"/g, '&quot;');
 }
 
 function locationOf(item) {

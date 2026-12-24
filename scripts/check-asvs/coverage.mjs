@@ -73,6 +73,7 @@ import {
 	collectSurfaces as collectRunnerAwareSurfaces,
 	parseProfileComponents,
 } from '../check-release/gate-coverage.mjs';
+import { escapeHtml } from '../lib/html.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
@@ -456,14 +457,6 @@ export function evaluateFixture(fixture) {
 /* ------------------------------------------------------------------ *
  * report
  * ------------------------------------------------------------------ */
-
-function escapeHtml(value) {
-	return String(value)
-		.replaceAll('&', '&amp;')
-		.replaceAll('<', '&lt;')
-		.replaceAll('>', '&gt;')
-		.replaceAll('"', '&quot;');
-}
 
 function reqSortValue(id) {
 	const match = /^V(\d+)\.(\d+)\.(\d+)$/.exec(id);

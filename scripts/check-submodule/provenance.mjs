@@ -89,6 +89,7 @@ import {
 } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { escapeHtml } from '../lib/html.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../../');
@@ -1256,14 +1257,6 @@ export function renderMarkdownReport(rawResult) {
 export function renderJsonReport(rawResult) {
 	const result = summarize(rawResult);
 	return `${JSON.stringify(result, null, 2)}\n`;
-}
-
-function escapeHtml(value) {
-	return String(value ?? '')
-		.replace(/&/g, '&amp;')
-		.replace(/</g, '&lt;')
-		.replace(/>/g, '&gt;')
-		.replace(/"/g, '&quot;');
 }
 
 export function renderHtmlReport(rawResult) {

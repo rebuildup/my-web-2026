@@ -56,6 +56,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 import { SCREENSHOT_MAX_WIDTH, SCREENSHOT_QUALITY } from '../lib/capture.mjs';
+import { escapeHtml } from '../lib/html.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const OUT = resolve(root, 'docs/verification/security/cors-preflight-matrix.webp');
@@ -105,10 +106,6 @@ function runIntegrationSuite() {
 			{ cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
 		),
 	);
-}
-
-export function escapeHtml(value) {
-	return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 /**
@@ -445,3 +442,5 @@ async function main() {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
 	await main();
 }
+
+export { escapeHtml };

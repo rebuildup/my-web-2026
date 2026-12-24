@@ -12,15 +12,8 @@
  * it as markup would be a second bug, not evidence about the first.
  */
 
+import { escapeHtml } from '../lib/html.mjs';
 import { redactTarget } from './links.mjs';
-
-/** Escape the five characters that can start markup in HTML text and attributes. */
-export function escapeHtml(value) {
-	return String(value ?? '').replace(
-		/[&<>"']/g,
-		(ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch],
-	);
-}
 
 /** One severity badge. */
 function severityBadge(severity) {
@@ -192,3 +185,5 @@ export function renderMarkdownSummary({ scan, fixtures }) {
 	lines.push('');
 	return `${lines.join('\n')}\n`;
 }
+
+export { escapeHtml };

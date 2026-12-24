@@ -38,6 +38,7 @@
  *     representative URL rendered its own media and which one fell
  *     back — the missing-media case is a row, not an absence.
  */
+import { escapeHtml } from '../lib/html.mjs';
 
 /** @typedef {{ url: string, alt: string, width: number|null, height: number|null }} ResolvedImage */
 
@@ -418,14 +419,6 @@ export function evaluateSocialCards({ surfaces, observations, policy }) {
 /* ------------------------------------------------------------------ *
  * Reporting
  * ------------------------------------------------------------------ */
-
-function escapeHtml(value) {
-	return String(value)
-		.replaceAll('&', '&amp;')
-		.replaceAll('<', '&lt;')
-		.replaceAll('>', '&gt;')
-		.replaceAll('"', '&quot;');
-}
 
 /** Plain-text report — the shape an operator reads in a terminal. */
 export function renderTextReport(result) {

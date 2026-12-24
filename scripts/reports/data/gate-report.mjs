@@ -33,6 +33,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { escapeHtml } from '../../lib/html.mjs';
 import { shootReportPage } from '../../lib/report-artefact.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
@@ -97,10 +98,6 @@ function run() {
 		{ cwd: ROOT, stdio: 'inherit' },
 	);
 	return JSON.parse(readFileSync(JSON_REPORT, 'utf8'));
-}
-
-function escapeHtml(value) {
-	return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }
 
 function render(report) {

@@ -43,6 +43,7 @@ import { fileURLToPath } from 'node:url';
 import { DRIFT_DIMENSIONS, DRIFT_VERDICT, assertStatusOnly } from '../_cloudflare/drift.mjs';
 import { looksLikeCredentialValue } from '../_secret/scan.mjs';
 import { FIXTURE_DIR, renderAudit, runDriftAudit } from '../check-cloudflare/config-drift.mjs';
+import { escapeHtml } from '../lib/html.mjs';
 import { shootReportPage } from '../lib/report-artefact.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
@@ -92,14 +93,6 @@ function headSha() {
 	} catch {
 		return 'unknown';
 	}
-}
-
-function escapeHtml(value) {
-	return String(value)
-		.replace(/&/g, '&amp;')
-		.replace(/</g, '&lt;')
-		.replace(/>/g, '&gt;')
-		.replace(/"/g, '&quot;');
 }
 
 /**

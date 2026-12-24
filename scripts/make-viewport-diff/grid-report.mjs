@@ -59,6 +59,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { arch, platform, release, type } from 'node:os';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { escapeHtml } from '../lib/html.mjs';
 import { assertArtefactTarget, shootReportPage } from '../lib/report-artefact.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
@@ -226,15 +227,6 @@ export function formatRatio(ratio) {
 	if (!Number.isFinite(ratio)) return '—';
 	const percent = ratio * 100;
 	return `${percent >= 10 ? percent.toFixed(1) : percent.toFixed(3)}%`;
-}
-
-function escapeHtml(value) {
-	return String(value)
-		.replaceAll('&', '&amp;')
-		.replaceAll('<', '&lt;')
-		.replaceAll('>', '&gt;')
-		.replaceAll('"', '&quot;')
-		.replaceAll("'", '&#39;');
 }
 
 /** Read every JSON document in a directory into a Map keyed by stem. */

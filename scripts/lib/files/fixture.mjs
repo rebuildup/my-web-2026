@@ -20,6 +20,7 @@ import {
 	TIMESTAMPED_WEBHOOK_SCHEME,
 	schemeTimestampHeader,
 } from '../../../src/http/webhooks/signature.ts';
+import { escapeHtml } from '../html.mjs';
 
 /**
  * Outcomes whose observed verdict differs from the declared one.
@@ -49,10 +50,6 @@ export function failureReport(failures) {
 	return `\n${failures.length} fixture(s) did not match their declared verdict:\n${failures
 		.map((failure) => `  - ${failure.fixture.id}: ${JSON.stringify(failure.result)}`)
 		.join('\n')}\n`;
-}
-
-export function escapeHtml(value) {
-	return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }
 
 const ROWS = (outcomes) =>
@@ -193,3 +190,5 @@ ${ROWS(outcomes)}
 </html>
 `;
 }
+
+export { escapeHtml };

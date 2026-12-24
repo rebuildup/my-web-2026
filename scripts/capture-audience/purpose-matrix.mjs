@@ -76,8 +76,9 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { createReadStream, existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
-import { createServer } from 'node:http';
+import { serveDirectory } from '../lib/runtime/server.mjs';
+import { existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
+
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -190,65 +191,6 @@ export default defineConfig({
 	},
 });
 `;
-}
-
-/** Content types the generated harness build needs. */
-const CONTENT_TYPES = {
-	'.html': 'text/html; charset=utf-8',
-	'.js': 'text/javascript; charset=utf-8',
-	'.css': 'text/css; charset=utf-8',
-	'.json': 'application/json; charset=utf-8',
-	'.svg': 'image/svg+xml',
-	'.png': 'image/png',
-	'.webp': 'image/webp',
-	'.woff': 'font/woff',
-	'.woff2': 'font/woff2',
-	'.ttf': 'font/ttf',
-	'.map': 'application/json; charset=utf-8',
-};
-
-/** Resolve one request path inside the served root (pure). */
-export function resolveStaticTarget(root, requestPath) {
-	const base = resolve(root);
-	const candidate = resolve(base, `.${decodeURIComponent(requestPath)}`);
-	if (candidate !== base && !candidate.startsWith(`${base}/`)) {
-		return { status: 403, file: null };
-	}
-	const isDirectory = existsSync(candidate) && statSync(candidate).isDirectory();
-	const target = existsSync(candidate) && !isDirectory ? candidate : join(candidate, 'index.html');
-	if (!existsSync(target)) return { status: 404, file: null };
-	return {
-		status: 200,
-		file: target,
-		contentType: CONTENT_TYPES[extname(target)] ?? 'application/octet-stream',
-	};
-}
-
-/** Serve `root` over loopback on an ephemeral port, for the capture only. */
-export function serveDirectory(root) {
-	const server = createServer((req, res) => {
-		const url = new URL(req.url ?? '/', 'http://127.0.0.1');
-		const resolved = resolveStaticTarget(root, url.pathname);
-		if (resolved.status !== 200) {
-			res.writeHead(resolved.status).end(resolved.status === 403 ? 'forbidden' : 'not found');
-			return;
-		}
-		res.writeHead(200, { 'content-type': resolved.contentType });
-		createReadStream(resolved.file).pipe(res);
-	});
-	return new Promise((resolveServer) => {
-		server.listen(0, '127.0.0.1', () => {
-			const { port } = server.address();
-			resolveServer({
-				baseUrl: `http://127.0.0.1:${port}`,
-				close: () =>
-					new Promise((done) => {
-						server.closeAllConnections?.();
-						server.close(() => done());
-					}),
-			});
-		});
-	});
 }
 
 /** Write the generated harness (idempotent, so `--no-build` can reuse it). */

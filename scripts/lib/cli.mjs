@@ -1,6 +1,5 @@
 /**
- * The `--name=value` reader every operator script was writing itself
- * (Issue #1621).
+ * How an operator script reads its arguments (Issue #1621).
  *
  * Twenty-two `scripts/**` entry points read a named argument out of
  * `process.argv`, and each carried a private copy of the loop. They were not
@@ -11,14 +10,24 @@
  * copied the convention of whichever sibling it started from, and an operator
  * who typed the other form got a silent `null` and the default.
  *
- * This module accepts BOTH spellings, because the ambiguity is in the caller's
- * head, not in the command line: `--name=value` is the only form parsed, and
- * `name` / `--name` both name it.
+ * Two more shapes were copied around the same time, and they are different
+ * QUESTIONS, not different spellings of one:
  *
- * Deliberately narrow: it does not split `--flag value` (a bare flag is a
- * boolean the caller reads from `argv.includes('--flag')`) and it does not
- * reject a repeated argument. A script that needs either can say so where it
- * parses, instead of a shared helper guessing.
+ *   - `parseArg`    — "what value came with `--name=value`?" (a value)
+ *   - `flagValue`   — "was `--name` passed, and did it carry `--name <value>`?"
+ *                     (a presence, plus an optional value)
+ *   - `parseFlags`  — "give me every flag in this argv as a map" (the whole
+ *                     command line, for a script that accepts several)
+ *
+ * Three functions, because collapsing them would force every caller to carry
+ * the union of three return types. What they DO share is the one decision this
+ * module now owns: `--` is the pnpm/npm separator and never a flag, and
+ * `--name` / `name` name the same flag.
+ *
+ * Deliberately strict elsewhere: a repeated argument is not rejected (the
+ * first match wins for `parseArg`, the last for `parseFlags`), because no
+ * caller has needed a rule for it and inventing one here would silently reform
+ * a command line an operator typed on purpose.
  */
 
 /**
@@ -35,4 +44,58 @@ export function parseArg(argv, name) {
 		if (argument.startsWith(prefix)) return argument.slice(prefix.length);
 	}
 	return null;
+}
+
+/**
+ * A space-separated flag and its optional value.
+ *
+ * `flagValue(argv, '--root')` on `['--root', '/repo']` is
+ * `{ present: true, value: '/repo' }`; on `['--root']` it is
+ * `{ present: true, value: null }` (a boolean flag); on `[]` it is
+ * `{ present: false, value: null }`.
+ *
+ * The `present` / `value` split exists because "the flag was not given" and
+ * "the flag was given without a value" are different operator mistakes, and
+ * two report drivers need to tell them apart before deciding whether to use
+ * their default.
+ *
+ * @param {string[]} argv the arguments to read
+ * @param {string} name the flag, with its leading `--`
+ * @returns {{ present: boolean, value: string | null }} presence and value
+ */
+export function flagValue(argv, name) {
+	const index = argv.indexOf(name);
+	if (index === -1) return { present: false, value: null };
+	const next = argv[index + 1];
+	if (next === undefined || next.startsWith('-')) return { present: true, value: null };
+	return { present: true, value: next };
+}
+
+/**
+ * Every flag in an argv list, as a `Map`.
+ *
+ * Reads `--name=value`, `--name value` and bare `--name` (as `'true'`), and
+ * skips `--` so `pnpm run x -- --flag` behaves like `node x.js --flag`. Used by
+ * the two matrix report drivers, which accept a handful of flags each and want
+ * them in one place rather than five `parseArg` calls.
+ *
+ * @param {string[]} argv the arguments to read
+ * @returns {Map<string, string>} flag name (without `--`) to its value
+ */
+export function parseFlags(argv) {
+	const flags = new Map();
+	for (let index = 0; index < argv.length; index += 1) {
+		const argument = argv[index];
+		if (!argument.startsWith('--') || argument === '--') continue;
+		const [name, inlineValue] = argument.slice(2).split('=');
+		if (inlineValue !== undefined) {
+			flags.set(name, inlineValue);
+		} else if (argv[index + 1] && !argv[index + 1].startsWith('--')) {
+			flags.set(name, argv[index + 1]);
+			index += 1;
+		} else {
+			flags.set(name, 'true');
+		}
+	}
+	return flags;
 }

@@ -61,7 +61,7 @@ difference vs. a prose difference no rule decides) and the disposition
 state.
 
 The report is the **presentation** of the gate, not a second verdict:
-`scripts/make-text-meaning/diff-report.mjs` renders what
+`scripts/check-text/meaning-diff.mjs` reports what
 `scripts/check-text/meaning-diff.mjs` decided, using the gate's own
 `renderHtml` / `renderText`. The rule Issue #426 states — a proposal is
 never adopted automatically — is a type in the gate (the list of
@@ -70,7 +70,7 @@ of auto-appliable cases beside it.
 
 The image is **not** a substitute for the tests: the classification is
 asserted by `scripts/check-text/meaning-diff.test.mjs` and the report by
-`scripts/make-text-meaning/diff-report.test.mjs`. The record is in
+`scripts/check-text/meaning-diff.test.mjs`. The record is in
 [`meaning-diff-evaluation.md`](meaning-diff-evaluation.md).
 
 ## How to reproduce it
@@ -89,7 +89,7 @@ pnpm run copy:diff:report -- --base=release-0-7-0 --format=html \
 # 4. render and screenshot the meaning-diff corpus evaluation
 pnpm run copy:meaning:check -- --format=html \
   --out=.tmp/copy-meaning-diff.html
-pnpm run verify:copy-meaning-diff-screenshot
+pnpm run copy:meaning:check
 ```
 
 Step 1 writes `.tmp/copy-editorial-approval.html` (gitignored). Step 2

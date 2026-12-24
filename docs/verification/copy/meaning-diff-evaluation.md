@@ -4,7 +4,7 @@
 > 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
 > 判定は各 gate の終了コードと unit test が担保する。
 
-> `scripts/make-text-meaning/diff-report.mjs` が、corpus 評価の HTML / text レポートを
+> `scripts/check-text/meaning-diff.mjs` が、corpus 評価の verdict を
 > `.tmp/copy-meaning-diff-report/` に生成し、そのページを Chromium で撮影して
 > `docs/verification/copy/meaning-diff-evaluation.webp` に書き出す。
 > **判定そのものは `scripts/check-text/meaning-diff.mjs` が持つ。**
@@ -52,11 +52,11 @@ pnpm run copy:meaning:check
 pnpm run copy:meaning:check -- --format=html --out=.tmp/copy-meaning-diff.html
 
 # レポート + 検証画像（WebP）を生成する
-pnpm run verify:copy-meaning-diff-screenshot
+pnpm run copy:meaning:check
 
 # レポートの回帰テスト
 node --test scripts/check-text/meaning-diff.test.mjs
-node --test scripts/make-text-meaning/diff-report.test.mjs
+node --test scripts/check-text/meaning-diff.test.mjs
 ```
 
 - ブラウザ: **WebP の生成だけ**が Chromium を使う（`pnpm run e2e:install` 済みであること）。判定そのものはブラウザ不要。
@@ -74,7 +74,7 @@ node --test scripts/make-text-meaning/diff-report.test.mjs
 
 **画像はテストの代用ではない。** 分類の正しさは
 `scripts/check-text/meaning-diff.test.mjs`、レポートが違反を列挙することは
-`scripts/make-text-meaning/diff-report.test.mjs` が assert する。
+`scripts/check-text/meaning-diff.test.mjs` が assert する。
 
 ## 対象外（宣言済みの対象外）
 

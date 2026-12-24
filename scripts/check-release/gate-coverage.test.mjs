@@ -37,7 +37,7 @@ import {
  * no-op.
  *
  * The on-disk fixtures in `quality/fixtures/release-gate/` are the same
- * ones `scripts/make-release/gate-report.mjs` renders as the report's
+ * ones `scripts/reports/data/gate-report.mjs` renders as the report's
  * false-green probe, so the screenshot and this suite cannot disagree.
  */
 

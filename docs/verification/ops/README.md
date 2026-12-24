@@ -24,7 +24,7 @@ The committed screenshot of
 extension — this repository ships verification images as WebP, never
 PNG (see `docs/verification/web/README.md`).
 
-- Generator: `scripts/capture-status/incident-context.mjs`
+- Generator: 撤去（Issue #1621）。描画対象は `src/home/status/tiles.tsx`
 - Story: `src/home/status/tiles.stories.tsx` → the `IncidentContext`
   story, imported by the generated harness itself (the capture cannot
   photograph a copy of the component)
@@ -90,8 +90,7 @@ The capture refuses to run rather than write a meaningless artefact:
 ### Regenerate
 
 ```bash
-pnpm run verify:status-incident-screenshot
-# equivalent: node scripts/capture-status/incident-context.mjs
+pnpm run test   # src/home/status/** の契約テスト
 ```
 
 The run writes `.tmp/status-incident-context/report.json` (gitignored):

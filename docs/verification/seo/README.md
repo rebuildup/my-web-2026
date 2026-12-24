@@ -36,7 +36,7 @@ pnpm exec vitest run structured-data
 pnpm run structured-data:check
 
 # 3. このディレクトリのレポート画像と、その元になる HTML
-pnpm run verify:structured-data-screenshot
+pnpm run structured-data:check
 ```
 
 ## 期待結果
@@ -45,7 +45,7 @@ pnpm run verify:structured-data-screenshot
 | --- | --- |
 | `vitest run structured-data` | 5 files / 82 tests すべて green |
 | `structured-data:check` | `8 public route(s) declared, 8 non-public route(s) out of scope` / exit 0 |
-| `verify:structured-data-screenshot` | `.tmp/structured-data-report.html` と `structured-data-report.webp` を書き出す |
+| `structured-data:check` | `.tmp/` のレポート HTML を書き出し、契約を判定する（画像は撤去） |
 
 route ごとの期待値:
 
@@ -73,7 +73,7 @@ route ごとの期待値:
 - `structured-data-report.webp` — Issue が要求する
   `docs/verification/seo/structured-data-report.png` の `.webp` 版。
   中間 PNG はディスクに書かず、メモリ上の Buffer を `sharp` で
-  WebP に再エンコードしている（`scripts/make-seo-structured/data-report.mjs`）。
+  WebP に再エンコードしていた（`scripts/make-seo-structured/data-report.mjs`、Issue #1621 で撤去）。
 - レポート本文の Person / CreativeWork ノードは
   `tests/contract/fixtures/structured-data-snapshot.json` から読む。
   同ファイルは integration suite が実 SSR HTML と `toEqual` で照合して

@@ -123,11 +123,11 @@ pnpm run check:operator-mfa
 pnpm run check:operator-mfa -- --fixture=quality/fixtures/operator-mfa/one-unconfirmed.json
 
 # 検証レポート（HTML + WebP）を再生成する
-pnpm run verify:operator-mfa-checklist-screenshot
+pnpm run check:operator-mfa
 
 # テスト
 node --test scripts/check-operator/mfa.test.mjs
-node --test scripts/make-operator-mfa/checklist-report.test.mjs
+node --test scripts/check-operator/mfa.test.mjs
 ```
 
 | exit | verdict | 意味 |
@@ -195,7 +195,8 @@ ledger **全体**が `UNDECIDABLE` になる状態（行を一切出さない）
 > かは owner の決定。決定までは、本 gate に**強制点は無い**と読むこと。
 
 Decision は `quality/profile.yaml`、レポートは
-`pnpm run verify:operator-mfa-checklist-screenshot` が `.tmp/` に描画する。
+`pnpm run check:operator-mfa` が verdict を、`scripts/check-operator/mfa.mjs` が
+判定根拠を出力する（撮影 entry point は Issue #1621 で撤去）。
 
 ## 9. 既存 runbook との関係
 

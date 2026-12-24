@@ -279,6 +279,7 @@
 			"https://www.w3.org/TR/css-scroll-snap-1/": [
 				"scroll-margin",
 				"scroll-padding",
+				"scroll-padding-block-start",
 				"scroll-snap-align",
 				"scroll-snap-stop",
 				"scroll-snap-type"

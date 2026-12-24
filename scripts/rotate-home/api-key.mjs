@@ -198,7 +198,13 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bulkUpdateWorkerSecrets, listWorkerSecretNameList } from '../_worker/secrets.mjs';
 import { queryRows } from '../d1/driver.mjs';
-import { classifyInfisicalHttpStatus, httpsGetJson } from '../lib/infisical/https.mjs';
+import {
+	buildSecretReadUrl,
+	classifyInfisicalHttpStatus,
+	httpsGetJson,
+	interpretInfisicalReadResponse,
+	readInfisicalSecret,
+} from '../lib/infisical/https.mjs';
 import { awaitExit } from '../lib/subprocess.mjs';
 
 const require = createRequire(import.meta.url);
@@ -656,39 +662,6 @@ function execD1Sql({ target, command, env }) {
 	const cfTarget = target === 'remote' ? 'production' : 'local';
 	// Reads do not need the write gate; a statement here is a SELECT.
 	return queryRows(command, { target: cfTarget, env: env ?? process.env });
-}
-
-function buildSecretReadUrl({ apiUrl, workspaceId, envName, name }) {
-	const params = new URLSearchParams({
-		workspaceId,
-		// Infisical API query-param name; quoted so the key stays the wire contract.
-		'environment': envName,
-		secretPath: '/',
-		viewSecretValue: 'true',
-	});
-	return `${apiUrl.replace(/\/+$/, '')}/api/v3/secrets/raw/${name}?${params.toString()}`;
-}
-
-function interpretInfisicalReadResponse({ response, allowMissing, envName, name }) {
-	if (response === null && allowMissing) return null;
-	const value = response?.secret?.secretValue;
-	if (typeof value !== 'string' || value.length === 0) {
-		throw new Error(`${name} is missing or empty in environment=${envName}`);
-	}
-	return value;
-}
-
-async function readInfisicalSecret({
-	apiUrl,
-	token,
-	workspaceId,
-	envName,
-	name,
-	allowMissing = false,
-}) {
-	const url = buildSecretReadUrl({ apiUrl, workspaceId, envName, name });
-	const response = await httpsGetJson(url, token, { allowNotFound: allowMissing });
-	return interpretInfisicalReadResponse({ response, allowMissing, envName, name });
 }
 
 /**

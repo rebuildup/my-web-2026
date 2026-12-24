@@ -142,7 +142,13 @@ import {
 	resolveInfisicalAuth,
 	summarizeSecretPairViaAuth,
 } from '../infisical/auth/strategy.mjs';
-import { classifyInfisicalHttpStatus, httpsGetJson } from '../lib/infisical/https.mjs';
+import {
+	buildSecretReadUrl,
+	classifyInfisicalHttpStatus,
+	httpsGetJson,
+	interpretInfisicalReadResponse,
+	readInfisicalSecret,
+} from '../lib/infisical/https.mjs';
 import { secretValuesEqual } from '../lib/infisical/secrets.mjs';
 import { buildInfisicalSetArgs } from '../lib/infisical/secrets.mjs';
 import { awaitExit } from '../lib/subprocess.mjs';
@@ -486,39 +492,6 @@ function spawnInfisicalSet({ cliPath, yamlPath, envName, workspaceId, env, deps 
 		env,
 	});
 	return child;
-}
-
-function buildSecretReadUrl({ apiUrl, workspaceId, envName, name }) {
-	const params = new URLSearchParams({
-		workspaceId,
-		// Infisical API query-param name; quoted so the key stays the wire contract.
-		'environment': envName,
-		secretPath: '/',
-		viewSecretValue: 'true',
-	});
-	return `${apiUrl.replace(/\/+$/, '')}/api/v3/secrets/raw/${name}?${params.toString()}`;
-}
-
-function interpretInfisicalReadResponse({ response, allowMissing, envName, name }) {
-	if (response === null && allowMissing) return null;
-	const value = response?.secret?.secretValue;
-	if (typeof value !== 'string' || value.length === 0) {
-		throw new Error(`${name} is missing or empty in environment=${envName}`);
-	}
-	return value;
-}
-
-async function readInfisicalSecret({
-	apiUrl,
-	token,
-	workspaceId,
-	envName,
-	name,
-	allowMissing = false,
-}) {
-	const url = buildSecretReadUrl({ apiUrl, workspaceId, envName, name });
-	const response = await httpsGetJson(url, token, { allowNotFound: allowMissing });
-	return interpretInfisicalReadResponse({ response, allowMissing, envName, name });
 }
 
 /**

@@ -228,7 +228,6 @@ Issue #494 — 移行（Miro / 旧サイト / Notion）した文章と画像に�
   ```bash
   pnpm run publication:redaction:check   # gate（validate:fast の一部）
   pnpm run publication:redaction:write   # レポートの再生成
-  pnpm run verify:publication-redaction-screenshot
   node --test scripts/check-publication/redaction.test.mjs
   ```
 

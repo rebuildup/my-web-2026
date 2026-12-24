@@ -83,8 +83,6 @@ gate の **committed スクリーンショット**である。desktop 1440 と m
 # gate 自体
 pnpm run copy:stale:check
 
-# 検証画像を本のパスへ取り直す
-pnpm run verify:stale-text-review-screenshot
 ```
 
 契約の本文は [`docs/domain/content-review.md`](../../domain/content-review.md)、

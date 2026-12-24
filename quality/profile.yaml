@@ -860,7 +860,6 @@ personal_data_review:
   library: 'scripts/reports/content/personal-data.mjs (pure, zero npm dependency)'
   command: 'pnpm run publication:redaction:check'
   write_command: 'pnpm run publication:redaction:write'
-  report_command: 'pnpm run verify:publication-redaction-screenshot'
   tests: 'node --test scripts/check-publication/redaction.test.mjs'
   gate: fast
   gate_placement: >-
@@ -1306,7 +1305,6 @@ css_syntax:
   tool: 'scripts/check/repo/syntax.mjs'
   fixture_suite: 'node --test scripts/check/repo/syntax.test.mjs'
   command: 'pnpm run css:check'
-  report_command: 'pnpm run verify:css-screenshot'
   documentation: 'docs/verification/standards/css-validated.md'
   surfaces:
     - id: panda-generated
@@ -1358,7 +1356,6 @@ compatibility:
   dataset: 'web-features (vendored snapshot; refreshed out-of-band, re-verified with --dataset)'
   command: 'pnpm run compat:check'
   fixture_suite: 'node --test scripts/check-browser/baseline.test.mjs'
-  report: 'pnpm run verify:browser-baseline-screenshot'
   semantics:
     above_bar: 'pass (declared in features[] with its Baseline status)'
     below_bar_with_verified_fallback: 'warning (fallback requirement is explicit and its evidence is re-checked against the working tree)'
@@ -1507,7 +1504,6 @@ security_gates:
     tool: 'scripts/check-artifact/attestation.mjs'
     gate: integration
     command: 'pnpm run artifact:attestation:check'
-    report_command: 'pnpm run artifact:attestation:report'
     manifest: 'release-assets/supply-chain/<version>/artifact-attestation.json (generated, gitignored)'
     ci_artifact: 'artifact-attestation-<sha> (actions/upload-artifact@v4, 90 day retention)'
     inputs:
@@ -1690,7 +1686,6 @@ cloudflare_config_drift:
   owner_issue: '#480'
 r2_media_key_set_audit:
   command: 'pnpm run r2:media:audit'
-  report_command: 'pnpm run r2:media:audit:report'
   local_command: 'pnpm run r2:media:audit:local'
   implementation: 'scripts/check-r2-media/key-set.mjs (gate) + scripts/lib/runtime/key-set.mjs (pure policy seam)'
   tests: 'node --test scripts/check-r2-media/key-set.test.mjs'
@@ -1869,7 +1864,6 @@ stale_content_review:
   registry: 'quality/stale-review.json (owner review dates, matched to the expression text)'
   surfaces: 'quality/text/editorial-surfaces.json (the same declaration the editorial approval gate reads - publicCopyGlobs + publicCopyFiles)'
   command: 'pnpm run copy:stale:check'
-  screenshot_command: 'pnpm run verify:stale-text-review-screenshot'
   tests: 'node --test scripts/check-stale/content-review.test.mjs'
   fixtures: 'test/fixtures/content/stale-review/{registry,surfaces}.json + src/fixture/page.tsx'
   freshness_window_days: 90
@@ -1927,7 +1921,6 @@ japanese_copy_review:
   surfaces: 'quality/text/japanese-surfaces.json (article Markdown globs plus a baseDeclaration pointer to quality/text/editorial-surfaces.json, so public UI copy and About prose have one definition)'
   command: 'pnpm run copy:diff:report -- --base=<ref>'
   formats: 'text (default), json, html'
-  screenshot_command: 'pnpm run verify:copy-diff-report-screenshot'
   tests: 'node --test scripts/collect-japanese/text-review.test.mjs'
   fixtures: 'test/fixtures/copy/japanese-diff-review/{article-markdown,meaning-risk,modified-ui,no-change}.json plus a credential fixture generated at run time'
   gate: none

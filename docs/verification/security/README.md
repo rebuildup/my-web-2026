@@ -21,8 +21,6 @@ of trusting the image.
 | `reactions-rate-limit.webp` | #456 | `pnpm run verification:write-rate-limit` |
 | `tool-artifact-inventory.webp` | #466 | `pnpm run verify:tool-artifact-inventory-screenshot` |
 | `release-gate-missing-check.webp` | #508 | `pnpm run verify:release-gate-screenshot` |
-| `asvs-coverage-matrix.webp` | #507 | `pnpm run verify:asvs-coverage-screenshot` |
-| `asvs-coverage-probes.webp` | #507 | `pnpm run verify:asvs-coverage-screenshot` |
 | `security-txt-browser.webp` | #468 | `pnpm run verify:security-txt-screenshot` |
 | `secrets-status-only.webp` | #477 | `pnpm run secrets:status:report` |
 | `disclosure-runbook.webp` | #478 | `pnpm run verify:security-disclosure-screenshot` |
@@ -149,7 +147,6 @@ Regenerate:
 ```bash
 pnpm run asvs:check             # 判定（exit 0 / 1）
 pnpm run asvs:report            # .tmp/asvs-coverage-report.html
-pnpm run verify:asvs-coverage-screenshot # WebP at the path above
 ```
 
 Issue は `asvs-coverage-matrix.png` と書いているが、同ディレクトリの他 artefact と同じく

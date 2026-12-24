@@ -82,7 +82,6 @@ pnpm run verify:copy-editorial-approval-screenshot -- --base=origin/release-0-7-
 # 3. render and screenshot the Japanese copy review-target report
 pnpm run copy:diff:report -- --base=release-0-7-0 --format=html \
   --out=.tmp/japanese-text-review-report.html
-pnpm run verify:copy-diff-report-screenshot -- --base=origin/release-0-7-0
 
 # 4. render and screenshot the meaning-diff corpus evaluation
 pnpm run copy:meaning:check -- --format=html \

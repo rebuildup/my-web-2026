@@ -129,6 +129,5 @@
 
 - `docs/migration/personal-data-review/corpus.json` の `publication.decision` を `approved` / `rejected` / 削除 のいずれかにする。`decided_by` は `owner`、`basis` には実際に依拠した許可・ライセンス・出典を書く
 - `pnpm run publication:redaction:write` でレポートを更新する
-- `pnpm run verify:publication-redaction-screenshot` で検証画像を更新する
 - 根拠が無いまま `approved` にすると `E002` / `E003` で fail する。推測で公開することはできない
 

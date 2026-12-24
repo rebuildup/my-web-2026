@@ -221,7 +221,6 @@ privacy に関係する変更は依然として失効する。
    - 保留するなら `review_required` のまま
 4. `pnpm run publication:redaction:write` でレポートを更新する
    （corpus を変えたのにレポートを更新しないと gate が stale で fail する）
-5. `pnpm run verify:publication-redaction-screenshot` で検証画像も更新する
 
 ## 対象外と残るリスク
 

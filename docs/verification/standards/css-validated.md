@@ -114,7 +114,6 @@ node scripts/check/repo/syntax.mjs --json                    # 機械可読な�
 node scripts/check/repo/syntax.mjs --artifact <path>.css     # ビルド済みスタイルシートを検証する（読み取り専用）
 node scripts/check/repo/syntax.mjs --no-generate             # 直近の生成物を再検証する
 node --test scripts/check/repo/syntax.test.mjs               # fixture suite（60 cases）
-pnpm run verify:css-screenshot                              # report HTML + WebP を再生成
 ```
 
 > `--artifact <path>` は**書き込まない**。指定されたスタイルシートをその場で
@@ -171,18 +170,15 @@ fixture が「通る」ことは、fixture 用の緩い語彙を別途用意し�
 - manifest 整合性 4 ケース / tokenizer・parser 3 ケース / repository 2 ケース /
   CLI 1 ケース — 合計 60 cases
 
-PR 添付の report `css-validated.webp` にも同じ checker の
-実行結果として fixture A（意図的な誤り → exit 1）と fixture B（仕様どおりに書いた
-同じ意図 → exit 0）が載っている。
+fixture A（意図的な誤り → exit 1）と fixture B（仕様どおりに書いた同じ意図 →
+exit 0）の判定は `scripts/check/repo/syntax.test.mjs` が assertion する。
 
-## スクリーンショット
+## 再現
 
-- 保存先: `docs/verification/standards/css-validated.webp`
-  （Issue 本文の `css-validated.png` と同じ path を使い、拡張子のみ `.webp`。
-  PNG はリポジトリを不必要に膨らませるため commit しない）
-- 生成: `pnpm run verify:css-screenshot`
-  （Playwright chromium で HTML report を capture → `sharp` で WebP 化。
-  中間 PNG はメモリ上のみ）
+この記録は以前 committed WebP を対象にしていたが、Issue #1622（unit C/E）で
+証跡 media を撤去したため画像は存在しない。判定は gate の終了コードと、
+fixture を固定した unit test が担保する。
+
 - 同一条件の再現: 上記コマンド。gate が fail のときは report を生成せず終了し、
   fixture の期待（`A` が fail / `B` が pass）が崩れていればそれも終了する。
 

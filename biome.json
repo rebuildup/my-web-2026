@@ -67,7 +67,7 @@
 				"scripts/_project/introduction.test.mjs",
 				"scripts/run/dev.mjs",
 				"scripts/_secret/rotation-status.mjs",
-				"scripts/capture/a11y/screenreader-steps.mjs",
+				"scripts/check-a11y/steps/screenreader.mjs",
 				"scripts/cf/build-status.mjs",
 				"scripts/check-a11y/axe/run.mjs",
 				"scripts/check-issue/closure-remote.mjs",

@@ -189,7 +189,7 @@ pnpm run a11y:screenreader-steps:check
 node --test scripts/check-a11y/steps/check.test.mjs
 
 # 3. 記録欄の画像を書き出す
-pnpm run capture:a11y-screenreader-steps
+pnpm run a11y:screenreader-steps:check
 ```
 
 ## 既存 gate との関係

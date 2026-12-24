@@ -38,7 +38,7 @@ import {
  * `<section>` that carries an accessible name is exposed as a
  * `region` landmark (HTML-AAM), so the reader can list it and jump to
  * it, and a scroll container has to be operable without a pointer.
- * `scripts/capture-a11y/code/snippet.mjs` proves that by focusing the
+ * `scripts/check-table/code-a11y.mjs` proves that by focusing the
  * region in Chromium and pressing ArrowRight.
  *
  * What this component deliberately does NOT do

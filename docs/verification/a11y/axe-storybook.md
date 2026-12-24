@@ -24,7 +24,7 @@ Issue #393 は公開ルートの描画済み DOM を測った。ここが測る�
 | `browser/a11y/storybook.spec.ts` | manifest の各 story を Chromium で開き、axe-core で WCAG 2.2 A/AA の違反を収集し、宣言・実測・台帳の 3 者を突き合わせる |
 | `browser/a11y/storybook-baseline.json` | 既知の既存違反の台帳。**Issue #718 で記録されていた 11 story × 1 rule = 11 レコードは実装側で直して削除した。現在 0 レコード** |
 | `scripts/check-a11y/axe/axe.mjs` | 静的ゲート（manifest と台帳の整合、登録 story の実在、自己チェック fixture の再現） |
-| `scripts/capture-a11y-axe/storybook.mjs` | ゲート自身の実測結果から検証画像（WebP）を作る |
+| `scripts/check-a11y/axe/run.mjs` | ゲート自身の実測結果から検証画像（WebP）を作る |
 
 ## 2 段構え: 静的ゲートとブラウザ実測
 
@@ -268,7 +268,7 @@ pnpm run a11y:axe-storybook:e2e
 pnpm run a11y:axe-storybook:ci
 
 # 3. 検証画像を生成する（Storybook を自分で起動する）
-pnpm run capture:a11y-axe-storybook
+pnpm run a11y:axe-storybook:check
 ```
 
 ## 実行環境: Storybook の dev サーバが story を描画できること

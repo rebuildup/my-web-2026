@@ -251,7 +251,7 @@ node --test scripts/check-a11y/focus-visible.test.mjs
 node --test scripts/capture-a11y-focus/visible.test.mjs
 
 # 3. ブラウザで 2 状態を実測し、画像を書き出す
-pnpm run capture:a11y-focus-visible
+pnpm run a11y:focus-visible:check
 ```
 
 capture は `.tmp/a11y-focus-visible/report.json` に実測値

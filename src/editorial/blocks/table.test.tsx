@@ -16,7 +16,7 @@ import { CodeBlock, DataTable, TableCodeFixture, cellText } from './table.tsx';
  * nothing but `react-dom/server`. What a browser actually does with
  * the markup (does arrow-key scrolling move the region, does the
  * document stay viewport-wide at 375 px) is measured by
- * `scripts/capture-a11y/code/snippet.mjs`, not asserted here.
+ * `scripts/check-table/code-a11y.mjs`, not asserted here.
  *
  * What these assertions can and cannot prove:
  *

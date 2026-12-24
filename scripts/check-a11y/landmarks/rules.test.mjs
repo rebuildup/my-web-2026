@@ -1,5 +1,5 @@
 /**
- * The Issue #398 capture's own unit tests.
+ * The Issue #398 rendered-outline checks (formerly the capture's own tests).
  *
  * The capture is an ASSERTION as well as a screenshot: it reads the
  * rendered DOM back out of Chromium and applies the same five rules
@@ -18,7 +18,7 @@ import {
 	evidencePanelSvg,
 	harnessIndexHtml,
 	screenshotBudgetVerdict,
-} from '../../capture-a11y/dialog/landmarks.mjs';
+} from './capture.mjs';
 import { collectEvidence } from './rules.mjs';
 
 test('a conforming outline reports no rule', () => {

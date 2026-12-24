@@ -10,7 +10,7 @@ import { CounterTile } from './tiles.tsx';
  * This story is the reproducible surface the Issue asks for: every
  * state the counter renders — normal / empty / failure / compact —
  * in one document, captured TWICE by
- * `scripts/capture-a11y-reduced/motion.mjs`, once in a Playwright
+ * `scripts/check-reduced/motion.mjs`, once in a Playwright
  * `no-preference` context and once in a `reduce` context.
  *
  * The policy this fixture verifies is the INVERSE of the Issue #403
@@ -39,7 +39,7 @@ const clock = () => NOW;
 
 /**
  * The fixture states, identified for the capture script
- * (`scripts/capture-a11y-reduced/motion.mjs` asserts this exact set in
+ * (`scripts/check-reduced/motion.mjs` asserts this exact set in
  * both preference contexts, so a state that stopped rendering fails
  * instead of shrinking the coverage silently).
  */

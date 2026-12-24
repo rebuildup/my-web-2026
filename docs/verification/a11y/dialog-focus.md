@@ -13,7 +13,7 @@
 
 本 Issue は **実在するモーダルの焦点契約を測り、その契約を静的に固定する**
 もので、新しい画面は作らない。測定は
-`pnpm run capture:a11y-dialog-focus`、静的検査は
+`pnpm run a11y:dialog-focus:check`、静的検査は
 `pnpm run a11y:dialog-focus:check`。
 
 ## 対象（実在するモーダル / メニューの列挙）
@@ -138,7 +138,7 @@ close 経路を消す / 独自実装で focus を戻さない）を赤にする*
 
 ## 機械検査と人間の評価の区別
 
-### 機械検査（`pnpm run a11y:dialog-focus:check` / `pnpm run capture:a11y-dialog-focus`）
+### 機械検査（`pnpm run a11y:dialog-focus:check` / `pnpm run a11y:dialog-focus:check`）
 
 | 検査 | 内容 | 判定方法 |
 | --- | --- | --- |
@@ -184,7 +184,7 @@ capture は **同じ測定を 2 回** 走らせる:
 
 | attack | 壊したもの | 結果 |
 | --- | --- | --- |
-| A | `src/home/reactions/widget.tsx` の `dialog.showModal()` を `dialog.show()` に置き換え（非 modal にする） | `pnpm run a11y:dialog-focus:check` が **exit 1**（`dialog-non-modal-open`）。`pnpm run capture:a11y-dialog-focus` も **exit 1**（`:modal` が false / 背景が inert でない / `Escape` で閉じない / focus が戻らない）で成果物を書かない |
+| A | `src/home/reactions/widget.tsx` の `dialog.showModal()` を `dialog.show()` に置き換え（非 modal にする） | `pnpm run a11y:dialog-focus:check` が **exit 1**（`dialog-non-modal-open`）。`pnpm run a11y:dialog-focus:check` も **exit 1**（`:modal` が false / 背景が inert でない / `Escape` で閉じない / focus が戻らない）で成果物を書かない |
 | B | `fail` fixture の期待 rule を 1 つ減らす | gate が **exit 1**（`fixture-fail-not-detected`） |
 | C | `src/home/reactions/widget.tsx` の `dialog.close()` を消す（ダイアログを閉じる手段を無くす） | `pnpm run a11y:dialog-focus:check` が **exit 1**（`dialog-escape-close-missing`）。`Escape` キーの handler が `preventDefault()` でネイティブの既定を消しており、代替の `dialog.close()` も無いため、trap になる |
 | D | `src/editorial/menu/PublicNav.tsx` の `Escape` ハンドラから trigger への `.focus()` を外す（menu の focus hand-back を無くす） | `pnpm run a11y:dialog-focus:check` が **exit 1**（`menu-focus-return-missing`） |
@@ -204,9 +204,9 @@ capture は **同じ測定を 2 回** 走らせる:
 | 乖離 | Issue の指定 | 成果物 | 理由 |
 | --- | --- | --- | --- |
 | ファイル名 | `dialog-focus-return.png` | `dialog-focus.webp`（名前部分 = `dialog-focus`） | Issue は「return」と書いているが、本 PR の主題は focus の復帰だけでなく **trap / 背景 inert / `Escape` を含む modal の焦点契約全体** である。成果物の名前を `dialog-focus` に改めた |
-| 拡張子 | `.png` | `.webp` | 本リポジトリの capture script は **WebP のみ**（`.png` の出力パスを拒否する。既存の `scripts/capture-a11y/code/snippet.mjs` と同じ扱い）。Chromium の PNG を `sharp` で WebP に変換し、中間 PNG は削除する |
+| 拡張子 | `.png` | `.webp` | 本リポジトリの capture script は **WebP のみ**（`.png` の出力パスを拒否する。既存の `scripts/check-table/code-a11y.mjs` と同じ扱い）。Chromium の PNG を `sharp` で WebP に変換し、中間 PNG は削除する |
 
-- 生成: `pnpm run capture:a11y-dialog-focus`
+- 生成: `pnpm run a11y:dialog-focus:check`
 - 対象: ローカルの preview server（`scripts/tasks/bootstrap.mjs`）が
   serve した **実際の Worker** の `/design-system`。fixture は使わない
   （`/design-system` の Issue #394 fixture が mount するのは出荷している
@@ -223,9 +223,9 @@ capture は **同じ測定を 2 回** 走らせる:
 
 ```bash
 pnpm run a11y:dialog-focus:check       # 静的 gate（fast gate の一部）
-pnpm run capture:a11y-dialog-focus     # Chromium で実測して WebP を生成
+pnpm run a11y:dialog-focus:check     # Chromium で実測して WebP を生成
 node --test scripts/check-a11y/focus.test.mjs
-node --test scripts/capture-a11y/code/focus.test.mjs
+node --test scripts/check/a11y/focus.test.mjs
 ```
 
 capture は preview server を必要とする（`dist/client` が必要な場合は先に

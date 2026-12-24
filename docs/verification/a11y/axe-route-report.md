@@ -23,7 +23,7 @@
 | `browser/a11y/axe-manifest.ts` | 監査したルートの明示的な記録。-route / 期待する title / 期待する判定 / skip 理由を持つ。**nav roster から自動生成しない**（監査した範囲を自動生成すると、監査記録として反証できなくなるため） |
 | `browser/a11y/public-routes.spec.ts` | manifest の各ルートを Chromium で開き、axe-core で WCAG 2.2 A/AA の違反を収集し、宣言・実測・台帳の 3 者を突き合わせる |
 | `browser/a11y/axe-baseline.json` | 既知の既存違反の台帳（1 違反 1 レコード）。**Issue #718 で記録されていた 10 レコードは実装側で直して削除した。現在 0 レコード** |
-| `scripts/capture-a11y-axe/routes.mjs` | ゲート自身の実測結果から検証画像（WebP）を作る |
+| `tests/browser/a11y/public-routes.spec.ts` | ゲート自身の実測結果から検証画像（WebP）を作る |
 
 判定は 4 段構えで、**どれかが 1 つでも red なら spec が落ちる**。
 
@@ -239,7 +239,7 @@ axe-core 4.14.0 の **70 個の rule** を有効にする。rule id と達成基
 `docs/verification/a11y/axe-route-report.webp`（Issue #393 が指定する
 `axe-route-report.png` の WebP 版。PNG はリポジトリに置いていない）。
 
-- 生成: `pnpm run capture:a11y-axe-routes`
+- 生成: `pnpm run a11y:axe:check`
 - 中身: **ゲート自身の JSON レポート**（`browser/a11y/public-routes.spec.ts` が
   添付する route ごとの実測 summary）から描いた監査表（route / 判定 /
   台帳の既知件数と新規件数 / rule id と WCAG タグ / 要素数）と、
@@ -254,7 +254,7 @@ axe-core 4.14.0 の **70 個の rule** を有効にする。rule id と達成基
 
 ```bash
 pnpm run a11y:axe:check          # ゲート本体（Playwright spec）
-pnpm run capture:a11y-axe-routes # 検証画像（WebP）の生成
+pnpm run a11y:axe:check # 検証画像（WebP）の生成
 pnpm run routes:quality:check    # route × gate family の台帳との整合
 pnpm run e2e                     # 既存スイートも含めて走る（CI の release step）
 ```

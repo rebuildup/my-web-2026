@@ -17,7 +17,7 @@
  *      decides the DECLARED size of every interactive element on the
  *      surfaces the Issue names, and whether a drag gesture DECLARES an
  *      alternative operation at all.
- *   2. `scripts/capture-a11y-target/size.mjs` — the browser half. It
+ *   2. `scripts/check-a11y/size.mjs` — the browser half. It
  *      opens the same surfaces in Chromium, measures the real hit boxes,
  *      and applies the exceptions the source cannot settle (the inline
  *      exception and the spacing exception).

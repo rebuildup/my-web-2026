@@ -139,7 +139,7 @@ server（`pnpm run preview`、`pnpm run build` + `build:cf:production` 後）に
 - 由来 commit: `Split` の `base: '1fr'` と `alignSelf: 'center'` の組合せは
   #1130 / #1109（ADR-0023 composition primitives / portfolio 移行）時に遡れ、
   **0.25.0 統一（#1517–#1526）で新規に持ち込まれた regression ではない**。
-- 既存 gate が検出しない理由: `scripts/capture/a11y/reflow.mjs`（SC 1.4.10）の
+- 既存 gate が検出しない理由: `scripts/check/a11y/reflow.mjs`（SC 1.4.10）の
   shipped routes は `/` と `/portfolio/my-web-2026` のみで、他の 91 件の
   portfolio 詳細は未計測。本クロールが初めて全件を測った。
 

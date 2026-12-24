@@ -26,13 +26,13 @@
  *   pnpm run infisical:verify
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readInfisicalWorkspaceId } from '../lib/infisical/project.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(HERE, '../../');
-const INFISICAL_JSON_PATH = resolve(REPO_ROOT, '.infisical.json');
 
 const INFISICAL_API_URL_DEFAULT = 'https://secrets.rebuildup.dev';
 const DEV_SECRET_NAMES = [
@@ -116,19 +116,6 @@ function parsePresenceMarkers(stdout) {
 	return out;
 }
 
-function readInfisicalWorkspaceId() {
-	if (!existsSync(INFISICAL_JSON_PATH)) {
-		throw new Error(
-			`.infisical.json not found at ${INFISICAL_JSON_PATH}. Run \`pnpm run infisical:bootstrap:api\` first.`,
-		);
-	}
-	const parsed = JSON.parse(readFileSync(INFISICAL_JSON_PATH, 'utf8'));
-	if (typeof parsed.workspaceId !== 'string' || parsed.workspaceId.length === 0) {
-		throw new Error('.infisical.json#workspaceId must be a non-empty string');
-	}
-	return parsed.workspaceId;
-}
-
 /* ------------------------------------------------------------------ */
 /* Spawn (side-effectful)                                             */
 /* ------------------------------------------------------------------ */
@@ -168,7 +155,7 @@ async function main() {
 		throw new Error('INFISICAL_TOKEN env var is required');
 	}
 
-	const workspaceId = readInfisicalWorkspaceId();
+	const workspaceId = readInfisicalWorkspaceId(REPO_ROOT);
 
 	// Resolve the devDep-pinned CLI via Node module resolution.
 	// `@infisical/cli` exposes a NATIVE executable at

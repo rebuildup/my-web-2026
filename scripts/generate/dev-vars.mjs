@@ -41,11 +41,12 @@
  *   INFISICAL_API_URL — defaults to `https://secrets.rebuildup.dev`.
  */
 
-import { existsSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
+import { readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { request as httpsRequest } from 'node:https';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { REQUIRED_RUNTIME_SECRETS } from '../_cloudflare/contract.mjs';
+import { readInfisicalWorkspaceId } from '../lib/infisical/project.mjs';
 
 export const INFISICAL_API_URL_DEFAULT = 'https://secrets.rebuildup.dev';
 export const HTTPS_TIMEOUT_MS = 15_000;
@@ -196,20 +197,6 @@ export function writeDevVarsAtomic({
 		}
 		throw cause;
 	}
-}
-
-function readInfisicalWorkspaceId(repoRoot = REPO_ROOT) {
-	const path = resolve(repoRoot, '.infisical.json');
-	if (!existsSync(path)) {
-		throw new Error(
-			`.infisical.json not found at ${path}. Run \`pnpm run infisical:bootstrap\` first.`,
-		);
-	}
-	const parsed = JSON.parse(readFileSync(path, 'utf8'));
-	if (typeof parsed?.workspaceId !== 'string' || parsed.workspaceId.length === 0) {
-		throw new Error('.infisical.json#workspaceId must be a non-empty string');
-	}
-	return parsed.workspaceId;
 }
 
 function httpsJson({ method, url, headers, body }) {

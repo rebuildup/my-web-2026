@@ -49,6 +49,7 @@ import { dirname, resolve } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { REQUIRED_RUNTIME_SECRETS } from '../_cloudflare/contract.mjs';
+import { readInfisicalWorkspaceId } from '../lib/infisical/project.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SCRIPT = resolve(HERE, './dev-vars.mjs');
@@ -173,21 +174,10 @@ async function loadRunMain() {
 	];
 	const extracted = Object.fromEntries(helperNames.map((n) => [n, extractFunction(source, n)]));
 
-	// `readInfisicalWorkspaceId` takes `repoRoot` as a defaulted
-	// parameter, referencing the module's REPO_ROOT const as the
-	// default. Rewrite the default to `null` so the injected `repoRoot`
-	// is always used. Strip the defaulting expressions:
-	function stripDefaults(body, paramNames) {
-		let out = body;
-		for (const p of paramNames) {
-			out = out.replace(new RegExp(`(${p}\\s*=\\s*)[A-Za-z_$][A-Za-z0-9_$.]*`, 'g'), '$1null');
-		}
-		return out;
-	}
-	const readInfisicalWorkspaceId = stripDefaults(
-		extractFunction(source, 'readInfisicalWorkspaceId'),
-		['repoRoot'],
-	);
+	// `readInfisicalWorkspaceId` is imported by the module under test
+	// (Issue #1619 moved it to `scripts/lib/infisical/project.mjs`), so it
+	// is injected as the REAL function instead of being extracted from the
+	// script text — the same reason `REQUIRED_RUNTIME_SECRETS` is injected.
 	// `runMain` itself. We rewrite the parameter defaults so the
 	// factory closure's own constants take over.
 	const runMainBody = extractFunction(source, 'runMain').replace(
@@ -217,6 +207,7 @@ async function loadRunMain() {
 		// outside that module, so the REAL contract array is injected
 		// rather than a local copy that could drift from it.
 		'REQUIRED_RUNTIME_SECRETS',
+		'readInfisicalWorkspaceId',
 		`
 		const REPO_ROOT = ${JSON.stringify('placeholder')};
 		const INFISICAL_API_URL_DEFAULT = ${JSON.stringify('https://secrets.rebuildup.dev')};
@@ -231,7 +222,6 @@ async function loadRunMain() {
 		${extracted.parseSecretsResponse}
 		${extracted.formatDevVarsContent}
 		${extracted.writeDevVarsAtomic}
-		${readInfisicalWorkspaceId}
 		${runMainBody}
 		return { runMain };
 	`,
@@ -244,6 +234,7 @@ async function loadRunMain() {
 		renameSync,
 		unlinkSync,
 		REQUIRED_RUNTIME_SECRETS,
+		readInfisicalWorkspaceId,
 	);
 }
 

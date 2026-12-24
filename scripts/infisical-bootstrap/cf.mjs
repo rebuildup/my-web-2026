@@ -79,15 +79,14 @@
  *   INFISICAL_IDENTITY_ID=<uuid-of-existing-identity> \  # optional override
  *   node scripts/infisical-bootstrap/cf.mjs
  */
-import { existsSync, readFileSync } from 'node:fs';
 import { request as httpsRequest } from 'node:https';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ACCOUNT_ID, WORKER_NAME } from '../_cloudflare/identity.mjs';
+import { readInfisicalWorkspaceId } from '../lib/infisical/project.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(HERE, '../../');
-const INFISICAL_JSON_PATH = resolve(REPO_ROOT, '.infisical.json');
 
 const INFISICAL_API_URL_DEFAULT = 'https://secrets.rebuildup.dev';
 const MACHINE_IDENTITY_NAME = 'my-web-2026-cf-worker';
@@ -331,19 +330,6 @@ function jwtOrganizationId(jwtOrMultiLine) {
 	} catch {
 		return null;
 	}
-}
-
-function readInfisicalWorkspaceId() {
-	if (!existsSync(INFISICAL_JSON_PATH)) {
-		throw new Error(
-			`.infisical.json not found at ${INFISICAL_JSON_PATH}. Run \`pnpm run infisical:bootstrap:api\` first.`,
-		);
-	}
-	const parsed = JSON.parse(readFileSync(INFISICAL_JSON_PATH, 'utf8'));
-	if (typeof parsed.workspaceId !== 'string' || parsed.workspaceId.length === 0) {
-		throw new Error('.infisical.json#workspaceId must be a non-empty string');
-	}
-	return parsed.workspaceId;
 }
 
 /**
@@ -1184,7 +1170,7 @@ async function main() {
 		);
 	}
 
-	const workspaceId = readInfisicalWorkspaceId();
+	const workspaceId = readInfisicalWorkspaceId(REPO_ROOT);
 	const workerName = WORKER_NAME;
 	console.log(`Worker name (canonical): ${workerName}`);
 	console.log(`Workspace (from .infisical.json): ${workspaceId}`);

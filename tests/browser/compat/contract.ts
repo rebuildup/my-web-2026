@@ -139,7 +139,7 @@ export const COMPAT_ROUTES: ReadonlyArray<CompatRoute> = [
 		h1: /Design System/,
 		nav: 'present',
 		main: 'design-system-main',
-		skipLink: false,
+		skipLink: true,
 	},
 ];
 

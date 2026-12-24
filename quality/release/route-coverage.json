@@ -819,6 +819,38 @@
 					"reason": "Unreachable from an automated run: Better Auth gates the surface and tests/browser/ has no sign-in fixture."
 				}
 			}
+		},
+		{
+			"source": "src/routes/design-system_.fixtures.tsx",
+			"path": "/design-system/fixtures",
+			"audience": "internal",
+			"addressable": true,
+			"gates": {
+				"e2e": {
+					"status": "covered",
+					"evidence": ["tests/browser/a11y/system-tones.spec.ts", "tests/browser/image-cls.spec.ts"]
+				},
+				"seo": {
+					"status": "excluded",
+					"reason": "意図的に canonical / OG metadata を出さない内部計測面（noindex, 共有対象外）。unfurl 契約を持たないので seo family の対象外。"
+				},
+				"a11y": {
+					"status": "excluded",
+					"reason": "計測面。axe の対象は公開ページ（tests/browser/a11y/public-routes.spec.ts の manifest）で、この面は noindex の instrumentation なので対象外。"
+				},
+				"performance": {
+					"status": "excluded",
+					"reason": "Lighthouse は未実装（#384/#385/#386）。計測面は性能予算の対象外。"
+				},
+				"cross_browser": {
+					"status": "excluded",
+					"reason": "CI は Chromium のみ。計測面の契約は Chromium のレイアウトエンジンで測る。"
+				},
+				"security_headers": {
+					"status": "excluded",
+					"reason": "独自のレスポンスヘッダ契約を持たない（Worker 既定のヘッダのみ）。"
+				}
+			}
 		}
 	]
 }

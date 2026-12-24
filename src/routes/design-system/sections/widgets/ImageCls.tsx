@@ -10,7 +10,8 @@ import { PortfolioMediaFigure } from '../../../../portfolio/components/lists/Med
 import type { PortfolioMedia as PortfolioMediaData } from '../../../../portfolio/data/schema.ts';
 
 /**
- * ImageCls — `07 — Image / CLS regression fixture` (Issue #486).
+ * ImageCls — 「画像の枠」/ CLS regression fixture (Issue #486), mounted on
+ * `/design-system/fixtures` (not on the public `/design-system`).
  *
  * This section exists so the image-layout contract can be MEASURED
  * instead of described. `tests/browser/image-cls.spec.ts` drives it in

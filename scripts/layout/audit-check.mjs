@@ -34,10 +34,23 @@
  *   node scripts/layout/audit-check.mjs [baseUrl]
  */
 import { chromium } from '@playwright/test';
+import { isLoopbackOrigin } from '../lib/runtime/measure/loopback.mjs';
+import { keyLinesFor, PAGES } from './key-lines.mjs';
 
 const base = process.argv[2] || 'http://localhost:15907';
 
-import { keyLinesFor, PAGES } from './key-lines.mjs';
+// A measurement that walks a non-loopback origin is measuring somebody
+// else's deployment: the key lines it reports would be read as this
+// tree's, and the numbers in the verification documents would describe a
+// build nobody in this session produced. `isLoopbackOrigin` is the shared
+// rule (`scripts/lib/runtime/measure/loopback.mjs`, Issue #1619), so this
+// script cannot grow a second definition of "local".
+if (!isLoopbackOrigin(base)) {
+	console.error(
+		`layout-audit-check: refusing a non-loopback origin (${base}) — this measurement describes THIS tree, so point it at a local preview`,
+	);
+	process.exit(2);
+}
 
 // The widths the owner reviews (Issue #1551 proof): PC 1280 and 1440, SP 390.
 // 375 stays because the long-standing SP regression set was captured there and

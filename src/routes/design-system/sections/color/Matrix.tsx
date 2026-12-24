@@ -3,6 +3,7 @@ import { PageSection } from '../../../../editorial/primitives/blocks/scaffold/Pa
 import { Panel, type PanelVariant } from '../../../../editorial/primitives/feedback/Panel.tsx';
 import { Stack } from '../../../../editorial/primitives/layout/Flow.tsx';
 import { Grid } from '../../../../editorial/primitives/layout/Grid.tsx';
+import { titleHeadingLg } from '../../../../editorial/primitives/type/shared-styles.ts';
 import type { SectionTone } from '../../../../editorial/primitives/type/tone-styles.ts';
 
 /**
@@ -76,16 +77,7 @@ export function ToneMatrix() {
 					>
 						<Stack gap="4">
 							<div>
-								<h3
-									id={`tone-matrix-${key}`}
-									className={css({
-										margin: '0',
-										fontFamily: 'heading',
-										fontSize: 'lg',
-										fontWeight: '700',
-										color: 'text.default',
-									})}
-								>
+								<h3 id={`tone-matrix-${key}`} className={css(titleHeadingLg)}>
 									tone / {tone}
 								</h3>
 								<p

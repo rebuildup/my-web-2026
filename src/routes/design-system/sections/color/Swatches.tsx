@@ -209,10 +209,12 @@ const subSectionClassName = css({
 const subHeadingClassName = css({
 	margin: '0',
 	fontFamily: 'heading',
-	fontSize: 'xl',
+	// 18px, not `xl` (24) with `-0.01em`: Issue #1618 keeps a section
+	// heading on the 16–18 step. This sheet writes seven of these, and at
+	// 24px each they out-shouted the page title above them.
+	fontSize: 'lg',
 	fontWeight: '700',
-	lineHeight: '1.2',
-	letterSpacing: '-0.01em',
+	lineHeight: '1.3',
 	color: 'text.default',
 });
 

@@ -144,3 +144,37 @@ h1 ≤ 24px、`letter-spacing` が `normal` であることを assert する（1
 - `npx playwright test tests/browser/a11y/public-routes.spec.ts` — **52 pass**（landmark 15 + type scale 15 + axe）
 - `npx vitest run src/projects src/home/privacy src/routes src/editorial` — **577 pass**
 - `pnpm run validate:fast` — **75/75**、`tsc --noEmit` / `biome check` clean
+
+## 8. セクション見出し以下の段階（#1618）
+
+h1 だけを固定しても、その下の段階は各ページが自由に選べた。段階を機械で見えるようにした結果、
+4 面で「レベルごとに表示サイズを上げる」旧習慣が残っていた。
+
+| 面 | 実測（修正前） | 原因 | 修正 |
+| --- | --- | --- | --- |
+| `/activity` | 年の区切り h3 = 24px + `-0.01em` | 年バケットを `xl`（24px）で描いていた | `lg`（18px）。区切りは罫線が担う |
+| `/projects/dotfiles` | README 抜粋 h3 = 24px × 5 | 摘出セクションの見出しを `xl` で反復 | `lg`（18px） |
+| `/design-system` | 色の下位見出し h3 = 24px × 7（`-0.01em`） | 下位見出しの共通 literal が `xl` | `lg`（18px）。C-7 の重複 literal 検出により `titleHeadingLg` へ集約 |
+| `/design-system` | サーフェス帯 h3 = 24px × 3（`-0.01em`） | 同上 | `titleHeadingLg` へ集約 |
+
+`titleHeadingLg`（`src/editorial/primitives/type/shared-styles.ts`）は既に存在していた共有 face で、
+3 ファイルが同じ literal を書き写していたのを UI-contract C-7 が検出したため、そこへ寄せた。
+
+### 8.1 段階の上限（実測 14 面 × 1280 / 1440 / 390）
+
+| レベル | 上限 | 実測最大 |
+| --- | --- | --- |
+| h2 | 24px | 24（`/privacy` の開閉見出しのみ） |
+| h3 / h4 / h5 / h6 | 18px | 18 |
+| h1 | 32px（PC）/ 24px（SP） | 32 / 24 |
+
+`tests/browser/a11y/public-routes.spec.ts` の type scale describe に、この上限を描画後 DOM で
+assert する検査を追加した（h1 の 2 幅検査と同じ test 内）。`heading-order`（axe）は順序しか
+見ないため、大きさの逆転は機械では見えていなかった。
+
+## 9. 検証（追加分 2）
+
+- `pnpm run ui:contract:check` — 0 violation / 217 suppressed / 0 duplicate group
+- `npx playwright test tests/browser/a11y/public-routes.spec.ts` — **52 pass**
+- `npx vitest run src/keyboard src/routes/design-system src/projects src/routes/activity` — **94 pass**
+- `pnpm run validate:fast` — **75/75**、座標 gate は 15 面 ALL GATES PASS

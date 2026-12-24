@@ -15,6 +15,7 @@ import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
 import {
 	controlMotionClass,
 	focusRing,
+	titleHeadingLg,
 	vStackGap2,
 } from '../../editorial/primitives/type/shared-styles.ts';
 import { formatDate, layerLabel, shortRef } from '../format.ts';
@@ -763,17 +764,7 @@ function SafePanel({ title, message }: { title: string; message: string }) {
 		<Panel variant="subtle" padding="4" role="status" className={safePanelLayoutStyle}>
 			<StateMark kind="unreachable" size="sm" />
 			<div>
-				<p
-					className={css({
-						margin: '0',
-						fontFamily: 'heading',
-						fontSize: 'lg',
-						fontWeight: '700',
-						color: 'text.default',
-					})}
-				>
-					{title}
-				</p>
+				<p className={css(titleHeadingLg)}>{title}</p>
 				<p className={captionStyle}>{message}</p>
 			</div>
 		</Panel>

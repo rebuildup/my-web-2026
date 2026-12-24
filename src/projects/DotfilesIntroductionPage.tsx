@@ -431,7 +431,11 @@ function ReadmeExcerpt({
 					margin: '0',
 					marginBlockStart: '2',
 					fontFamily: 'heading',
-					fontSize: 'xl',
+					// 18px, not 24: Issue #1618 keeps a section heading on the
+					// 16–18 step and reserves 24 for a page's major sections.
+					// Five README excerpts at 24px each made this document a
+					// column of page-title-sized headings.
+					fontSize: 'lg',
 					fontWeight: '700',
 					color: 'text.default',
 				})}

@@ -73,7 +73,15 @@ function runInIsolatedRepo(args, { env = {} } = {}) {
 	// so the isolated repo needs it too. A missing dependency here
 	// surfaces as ERR_MODULE_NOT_FOUND rather than a contract failure,
 	// which is how a new shared module can be forgotten in this harness.
-	for (const dep of ['d1/driver.mjs', '_cloudflare/identity.mjs', '_cloudflare/contract.mjs']) {
+	// Issue #1619: `cf/build-output.mjs` counts the build output with the
+	// shared walker, so the isolated repo needs that module too.
+	for (const dep of [
+		'd1/driver.mjs',
+		'_cloudflare/identity.mjs',
+		'_cloudflare/contract.mjs',
+		'lib/files/tree.mjs',
+	]) {
+		mkdirSync(dirname(join(scriptsDir, dep)), { recursive: true });
 		writeFileSync(
 			join(scriptsDir, dep),
 			readFileSync(resolve(HERE, '../../scripts/', dep), 'utf8'),

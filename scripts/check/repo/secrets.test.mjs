@@ -102,6 +102,9 @@ function runInIsolatedRepo(
 		'_cloudflare/identity.mjs',
 		'_cloudflare/contract.mjs',
 		'_worker/secrets.mjs',
+		// Issue #1619: `cf/build-output.mjs` counts the build output with the
+		// shared walker, so the isolated repo needs that module as well.
+		'lib/files/tree.mjs',
 	]) {
 		mkdirSync(dirname(join(scriptsDir, dep)), { recursive: true });
 		writeFileSync(

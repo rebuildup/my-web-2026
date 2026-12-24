@@ -479,7 +479,7 @@ const MIN_MAX_AGE_SECONDS = 86_400;
 const MAX_MAX_AGE_SECONDS = 63_072_000;
 
 /** Trees scanned for `max-age` drift. Prose trees are excluded. */
-const SCAN_ROOTS = ['src', 'test', 'browser', 'scripts', 'public'];
+const SCAN_ROOTS = ['src', 'test', 'tests/browser', 'scripts', 'public'];
 const SCAN_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.headers']);
 /** This file documents the band; it is not a declaration site. */
 const SELF = 'scripts/check-hsts/policy.mjs';

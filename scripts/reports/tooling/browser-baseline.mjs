@@ -2,7 +2,7 @@
 /**
  * Verification report generator for Issue #414.
  *
- * The Web feature adoption gate (`scripts/check-tests/browser/baseline.mjs`) is
+ * The Web feature adoption gate (`scripts/check-browser/baseline.mjs`) is
  * machine-readable, but a gate that is only readable by running it is
  * hard to review. This script renders the same result as a static HTML
  * "CI report" and screenshots it with the Playwright chromium already
@@ -48,7 +48,7 @@ import { tmpdir } from 'node:os';
 import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { runCheck } from '../../check-tests/browser/baseline.mjs';
+import { runCheck } from '../../check-browser/baseline.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const TMP = join(ROOT, '.tmp');
@@ -59,9 +59,9 @@ const WEBP_QUALITY = 62;
 
 const REPRODUCTION = [
 	'pnpm run compat:check                              # the gate itself (exit 0 + warnings)',
-	'node --test scripts/check-tests/browser/baseline.test.mjs # the fixture suite behind this report',
+	'node --test scripts/check-browser/baseline.test.mjs # the fixture suite behind this report',
 	'pnpm run verify:browser-baseline-screenshot         # regenerate this report + WebP',
-	'node scripts/check-tests/browser/baseline.mjs --json      # machine-readable result',
+	'node scripts/check-browser/baseline.mjs --json      # machine-readable result',
 ];
 
 /* ------------------------------------------------------------------ *

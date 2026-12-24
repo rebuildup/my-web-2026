@@ -146,7 +146,7 @@
 		"verification:input-matrix": "node scripts/capture/site/matrix.mjs",
 		"webhook:fixture:report": "node scripts/webhook-signature/fixture-report.mjs",
 		"verification:login-rate-limit": "node scripts/capture-login-rate/limit-report.mjs",
-		"compat:check": "node scripts/check-tests/browser/baseline.mjs",
+		"compat:check": "node scripts/check-browser/baseline.mjs",
 		"verify:browser-baseline-screenshot": "node scripts/reports/tooling/browser-baseline.mjs",
 		"publication:write": "node scripts/check-publication/diff.mjs --write",
 		"projects:sync": "node scripts/sync/project-introductions.mjs --source dotfiles",

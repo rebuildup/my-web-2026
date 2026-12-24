@@ -1350,7 +1350,7 @@ compatibility:
   manifest: 'quality/ui/browser-baseline.json'
   dataset: 'web-features (vendored snapshot; refreshed out-of-band, re-verified with --dataset)'
   command: 'pnpm run compat:check'
-  fixture_suite: 'node --test scripts/check-tests/browser/baseline.test.mjs'
+  fixture_suite: 'node --test scripts/check-browser/baseline.test.mjs'
   report: 'pnpm run verify:browser-baseline-screenshot'
   semantics:
     above_bar: 'pass (declared in features[] with its Baseline status)'

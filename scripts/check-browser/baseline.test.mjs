@@ -1,5 +1,5 @@
 /**
- * `scripts/check-tests/browser/baseline.mjs` — fixture suite (Issue #414).
+ * `scripts/check-browser/baseline.mjs` — fixture suite (Issue #414).
  *
  * Every rule the Web feature adoption gate claims to enforce is proven
  * here against a synthetic repository laid out in a temp directory, plus
@@ -8,7 +8,7 @@
  * running the shipped code against the shipped surfaces, what "fails",
  * what "warns", and which mistakes are impossible to pass silently.
  *
- * `node --test scripts/check-tests/browser/baseline.test.mjs`
+ * `node --test scripts/check-browser/baseline.test.mjs`
  */
 
 import assert from 'node:assert/strict';
@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 import { ManifestError, formatReport, loadManifest, runCheck } from './baseline.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
-const CHECKER = join(REPO_ROOT, 'scripts/check-tests/browser/baseline.mjs');
+const CHECKER = join(REPO_ROOT, 'scripts/check-browser/baseline.mjs');
 
 const SUPPORT_HIGH = {
 	chrome: '129',

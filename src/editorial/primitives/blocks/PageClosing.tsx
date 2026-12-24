@@ -13,7 +13,7 @@ import { Container } from '../layout/Container.tsx';
  * width and left edge), `/contact` wrapped it in a padded band,
  * `/tools` and `/projects/dotfiles` rendered it bare at the viewport
  * edge, and `/about` reached it through the footer's slot. The
- * owner's v0.26.3 review measured the result: the same widget, four
+ * owner's production review measured the result: the same widget, four
  * widths, none of them Home's.
  *
  * Home is the reference. There the widget is a direct child of the

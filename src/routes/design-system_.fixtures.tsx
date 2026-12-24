@@ -8,6 +8,7 @@ import {
 	bodySansMd,
 	eyebrowMonoSm,
 	pageTitleHero,
+	readingColumn,
 } from '../editorial/primitives/type/shared-styles.ts';
 import { ToneMatrix } from './design-system/sections/color/Matrix.tsx';
 import { CjkLineBreak } from './design-system/sections/type/CjkLineBreak.tsx';
@@ -81,7 +82,7 @@ function DesignSystemFixturesRoute() {
 					containerVariant="wide"
 					rhythm="hero"
 				>
-					<Stack gap="2" className={css({ maxWidth: 'measure' })}>
+					<Stack gap="2" className={css(readingColumn)}>
 						<span className={css(eyebrowMonoSm, { color: 'text.muted' })}>計測面 · 内部</span>
 						<h1 id="design-system-fixtures-title" className={css(pageTitleHero)}>
 							計測用フィクスチャ

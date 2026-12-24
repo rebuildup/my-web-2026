@@ -41,6 +41,7 @@ import {
 	noteSansMdPlain,
 	noteSansSm,
 	pageTitleHero,
+	readingColumn,
 } from '../editorial/primitives/type/shared-styles.ts';
 import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
 import { getCompactPrivacyNotice } from '../home/privacy/load.ts';
@@ -351,7 +352,7 @@ function ToolsIndexRoute() {
 					data-section="tools"
 					rhythm="hero"
 				>
-					<Stack gap="2" className={css({ maxWidth: 'measure' })}>
+					<Stack gap="2" className={css(readingColumn)}>
 						<span className={css(eyebrowMonoSm, { color: 'text.muted' })}>
 							Tools · {available.length} 個
 						</span>

@@ -13,6 +13,7 @@ import {
 	eyebrowMonoSm,
 	noteSansSm,
 	pageTitleHero,
+	readingColumn,
 } from '../../editorial/primitives/type/shared-styles.ts';
 import { ColorSwatches } from './sections/color/Swatches.tsx';
 import { SpacingRuler } from './sections/layout/SpacingRuler.tsx';
@@ -99,7 +100,7 @@ function Hero() {
 			rhythm="hero"
 			data-section="design-system"
 		>
-			<Stack gap="3" className={css({ maxWidth: 'measure' })}>
+			<Stack gap="3" className={css(readingColumn)}>
 				<span className={css(eyebrowMonoSm, { color: 'text.muted' })}>
 					Design System · 実装から
 				</span>

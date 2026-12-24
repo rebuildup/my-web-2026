@@ -141,7 +141,7 @@ export function buildReportHtml({ scan, fixtures }) {
 	</table>
 
 	<p class="footnote">
-		生成: <code>node --experimental-strip-types scripts/reports/content/link.mjs --capture</code>。
+		生成: <code>pnpm run content:links:check</code>。
 		画像は WebP（Issue の <code>.png</code> 指定を <code>.webp</code> に置換）。
 		secret は含まない。外部リンクの live 検査は明示的な <code>--external</code> でのみ実行し、CI では network を触らない。
 	</p>

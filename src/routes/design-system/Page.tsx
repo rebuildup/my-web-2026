@@ -1,25 +1,26 @@
-import { css, cx } from '../../../styled-system/css';
+import { css } from '../../../styled-system/css';
+import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
 import { PageSection } from '../../editorial/primitives/blocks/scaffold/PageSection.tsx';
 import { SectionHeading } from '../../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
+import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
 import { Button } from '../../editorial/primitives/controls/Button.tsx';
-import { Cluster, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
-import { Split } from '../../editorial/primitives/layout/Grid.tsx';
+import { Panel } from '../../editorial/primitives/feedback/Panel.tsx';
+import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
+import { Cluster, Stack } from '../../editorial/primitives/layout/Flow.tsx';
 import {
+	bodySansMd,
+	bodySansMdPretty,
 	eyebrowMonoSm,
-	focusRing,
-	noteMonoSm,
-	pageTitle,
+	noteSansSm,
+	pageTitleHero,
 } from '../../editorial/primitives/type/shared-styles.ts';
-import { StatusAccents } from './sections/color/Accents.tsx';
 import { ToneMatrix } from './sections/color/Matrix.tsx';
 import { ColorSwatches } from './sections/color/Swatches.tsx';
-import { Composition } from './sections/layout/Composition.tsx';
 import { SpacingRuler } from './sections/layout/SpacingRuler.tsx';
 import { SurfaceTreatments } from './sections/layout/SurfaceTreatments.tsx';
 import { CjkLineBreak } from './sections/type/CjkLineBreak.tsx';
 import { Typography } from './sections/type/Typography.tsx';
 import { ImageCls } from './sections/widgets/ImageCls.tsx';
-import { InteractiveStates } from './sections/widgets/InteractiveStates.tsx';
 import { ReactionPicker } from './sections/widgets/ReactionPicker.tsx';
 import { TableCode } from './sections/widgets/TableCode.tsx';
 import type { DesignSystemTokenData } from './tokens.ts';
@@ -27,237 +28,131 @@ import type { DesignSystemTokenData } from './tokens.ts';
 /**
  * DesignSystemPage — `/design-system` route surface (presentation only).
  *
- * Cross-references `src/editorial/colors.md` so the showcase reads
- * as a verifiable companion to the editorial color guide. Both the
- * guide and this page consume the same semantic token layer; the
- * guide documents the contract, this page demonstrates it.
+ * Issue #1321 (owner re-review of the shipped production build): 「現在の
+ * デザインシステムは意味を成していない」 — the page had grown to ~22,600 px
+ * (desktop) / ~30,800 px (phone) and ~50 `<section>` elements, most of them
+ * specimens of primitives and variants no shipped page uses, each with a
+ * paragraph explaining the internal rule behind it. The owner's instruction
+ * for this ticket: keep the public URL, but show ONLY the vocabulary the
+ * live site actually builds with, and show it as EXAMPLES.
  *
- * Reading order:
- *   - Hero          (page title + intro)
- *   - 01 Color surfaces   three content-classification colour fields
- *                          (design / code / writing), the status row
- *                          that BORROWS a classification colour, the
- *                          ink-only operation row, and the token
- *                          ledger. Colour is the subject here; the
- *                          word, the shape (StateMark) and the
- *                          position carry the meaning.
- *   - 02 Typography        size scale + heading / body / mono families.
- *   - 03 Spacing ruler      page-level beat scale.
- *   - 04 Surface treatments three card-style tiles using primitives.
- *   - — Tone matrix         Issue #1110: the full 8-tone × 7-variant
- *                            `PageSection`/`Panel` surface contract as
- *                            real bands, measured by
- *                            `tests/browser/a11y/system-tones.spec.ts`.
- *   - 05 Interactive states default / hover / focus / pressed on `<a>` + `<button>`.
- *                            It also carries the Issue #394 keyboard
- *                            fixture: the shipped reaction picker
- *                            dialog, so its focus trap and its Escape
- *                            hand-back can be measured in a deployment
- *                            without a home consumer API key.
- *   - 06 Status / category  status as shape + word with NO hue (Issue
- *                            #887) and the four content-category marks,
- *                            the only colour this section carries.
- *   - 07 Image / CLS         Issue #486 measurement fixture: the real
- *                            `PortfolioMediaFigure` rendered with
- *                            fixture rows (eager / lazy / placeholder /
- *                            unknown size) so the reserved-box contract
- *                            is measured in a browser instead of
- *                            asserted in prose. See
- *                            `docs/verification/perf/README.md`.
- *   - 08 CJK line-break      ja / zh-Hans / zh-Hant / ko headings and body
- *                            in three opt-in levels, so 禁則処理 and 折り返し
- *                            can be read at narrow widths (Issue #431).
- *   - 09 Table / code        the Issue #407 readability fixture: caption,
- *                            scoped header cells, a keyboard-reachable
- *                            scroll box, in the normal / empty / failure /
- *                            compact states.
+ * What this page is now
+ * ---------------------
+ * The Home implementation is the visual source of truth (#1551 owner
+ * review), not an ADR clause list. So the page demonstrates, in this
+ * order, the five things a reader can actually see on the site:
  *
- * Section 07 is the only one that composes an obligation other than
- * editorial: it imports the portfolio media component, which is the
- * production element the CLS regression lives in. The import is
- * deliberate and allowed — `routes -> portfolio` is a registered
- * dependency direction (AGENTS.md §3).
+ *   01 色      the semantic surfaces / ink roles and the four field
+ *              colours the cards borrow (ColorSwatches).
+ *   02 文字    the shipped type scale and the three families.
+ *   03 幅と余白 the two content measures and the spacing steps.
+ *   04 面      the three surface levels a card can sit on.
+ *   05 部品と状態 the real Button / TextLink / Panel / Badge, and the
+ *              shipped reaction dialog, one of each — not a matrix of
+ *              every state of every control.
  *
- * The interactive section does the same for the home obligation: it
- * imports the shipped reaction picker dialog, the production element
- * the keyboard regression lives in. `routes -> home` is a registered
- * dependency direction (AGENTS.md §3) as well.
+ * Removed from the public composition (they were specimen matrices or
+ * evidence dumps, not vocabulary): the status/category matrix, the
+ * four-system interactive-state matrix, the raw palette ramp, the
+ * contrast ledger, and the eleven-anchor section index that existed only
+ * because the page was too large to scan.
  *
- * Each section uses `SectionHeading` with the same editorial spread
- * (4/12 heading cluster + 8/12 body) the home / about / portfolio
- * surfaces share, so the page sits on the same coordinate system as
- * the rest of the public site.
+ * Still here, and why
+ * -------------------
+ * Three blocks stay because a measurement harness reads their DOM in a
+ * real browser, and this repository's Storybook build cannot host that
+ * measurement (`scripts/cjk-line/break-measure.mjs` says so in its own
+ * header — the build emits no preview `iframe.html`):
  *
- * The page never references raw palette tokens or hard-codes
- * accent hex values — every color is sourced through the semantic
- * layer so the showcase stays accurate when the palette evolves.
+ *   - the tone × variant matrix (`src/routes/design-system/sections/color/Matrix.tsx`)
+ *     measured by `tests/browser/a11y/system-tones.spec.ts`;
+ *   - the image / CLS fixture (`sections/widgets/ImageCls.tsx`) measured by
+ *     `tests/browser/image-cls.spec.ts`;
+ *   - the table / code and CJK fixtures (`sections/widgets/TableCode.tsx`,
+ *     `sections/type/CjkLineBreak.tsx`) measured by
+ *     `scripts/capture-a11y/code/snippet.mjs` and
+ *     `scripts/cjk-line/break-measure.mjs`.
+ *
+ * Moving those to a non-public measurement route is the follow-up half of
+ * Issue #1321 (it touches the SEO status matrix, the OGP contract, the
+ * publication inventory and three capture scripts, so it is its own unit).
+ * Until then they are labelled as fixtures in the copy instead of being
+ * presented as design vocabulary.
  */
 export function DesignSystemPage({ tokenData }: { tokenData: DesignSystemTokenData }) {
 	return (
 		<>
-			<Hero />
-			<main id="design-system-main">
+			<SkipLink />
+			{/* Issue #1321 — the `h1` sits INSIDE the main landmark now: it
+			    used to render above `<main>`, so the page's only heading was
+			    outside the region it named. */}
+			<main id="design-system-main" data-testid="design-system-main">
+				<Hero />
 				<ColorSection tokenData={tokenData} />
 				<TypographySection />
 				<SpacingSection />
 				<SurfaceSection />
-				<ToneMatrix />
-				<InteractiveSection />
-				<StatusSection />
+				<ToneSection />
+				<PartsSection />
 				<ImageSection />
-				<CjkSection />
 				<TableCodeSection />
-				<CompositionSection />
+				<CjkSection />
 			</main>
 		</>
 	);
 }
 
-function Hero() {
-	return (
-		<PageSection rhythm="hero" labelledBy="design-system-hero-title">
-			<Split rowGap="10" className={css({ alignItems: 'start' })}>
-				<aside
-					aria-hidden="true"
-					className={css({
-						display: { base: 'none', lg: 'flex' },
-						flexDirection: 'column',
-						gap: '1',
-						fontFamily: 'mono',
-						fontSize: 'sm',
-						color: 'text.muted',
-						lineHeight: '1.6',
-					})}
-				>
-					<span lang="en">design system</span>
-					<span lang="en">samuido · editorial</span>
-					<span lang="en">color → typography → spacing → surface → states → status</span>
-				</aside>
-				<div
-					className={css({
-						display: 'flex',
-						flexDirection: 'column',
-						minWidth: '0',
-					})}
-				>
-					<span className={css(eyebrowMonoSm)}>/design-system · editorial showcase</span>
-					<h1 id="design-system-hero-title" className={css(pageTitle)}>
-						Design System
-					</h1>
-					<p
-						className={css({
-							margin: '0',
-							marginBlockStart: '4',
-							fontFamily: 'sans',
-							fontSize: 'lg',
-							lineHeight: '1.6',
-							color: 'text.default',
-						})}
-					>
-						src/editorial/ の semantic token / primitive を type 層から読み直せる showcase。
-					</p>
-					<p
-						className={css({
-							margin: '0',
-							marginBlockStart: '4',
-							fontFamily: 'sans',
-							fontSize: 'md',
-							lineHeight: '1.6',
-							color: 'text.muted',
-						})}
-					>
-						すべての color / typography / spacing は editorial visual language の contract
-						を通ってレンダリングされます。
-						<a
-							href="https://github.com/rebuildup/my-web-2026/blob/main/src/editorial/colors.md"
-							className={css({
-								// Issue #887: `text.accent` is ink now, so the
-								// permanent underline is what marks this as a
-								// link; hover only fattens it.
-								color: 'text.accent',
-								textDecoration: 'underline',
-								textUnderlineOffset: '0.18em',
-								textDecorationThickness: '1px',
-								marginInlineStart: '1',
-								_hover: { textDecorationThickness: '2px' },
-								_focusVisible: focusRing,
-							})}
-						>
-							colors.md
-						</a>{' '}
-						が正本、 このページは視覚的な検証用 mirror。
-					</p>
-				</div>
-			</Split>
-			{/* Issue #1298 — wayfinding for a 24k px specimen: the audit
-			    flagged the page as too large to scan, so the entry now
-			    carries a compact index of every section. Compression or
-			    removal of sections remains an owner decision (Epic
-			    #1266 §8.3); this is the navigation half only. */}
-			<SectionIndex />
-		</PageSection>
-	);
-}
-
-/**
- * The page's own section index — one anchor per rendered section,
- * including the unnumbered tone matrix (which anchors to its first
- * band). Numbers match the eyebrow numbering where one exists.
- */
-const SECTION_INDEX: readonly { readonly href: string; readonly label: string }[] = [
-	{ href: '#design-system-color', label: '01 Color' },
-	{ href: '#design-system-typography', label: '02 Typography' },
-	{ href: '#design-system-spacing', label: '03 Spacing' },
-	{ href: '#design-system-surface', label: '04 Surface' },
-	{ href: '#tone-matrix-ground', label: '05 Tone matrix' },
-	{ href: '#design-system-states', label: '06 Interactive' },
-	{ href: '#design-system-status', label: '07 Status' },
-	{ href: '#design-system-image', label: '08 Image / CLS' },
-	{ href: '#design-system-cjk', label: '09 CJK' },
-	{ href: '#design-system-table-code', label: '10 Table & code' },
-	{ href: '#design-system-composition', label: '11 Composition' },
+/** The real pages, so the vocabulary has somewhere to be checked against. */
+const EXAMPLE_LINKS: readonly { readonly href: string; readonly label: string }[] = [
+	{ href: '/', label: 'ホーム' },
+	{ href: '/about', label: '自己紹介' },
+	{ href: '/portfolio', label: '制作物' },
+	{ href: '/tools', label: 'ツール' },
+	{ href: '/contact', label: '連絡' },
 ];
 
-function SectionIndex() {
+function Hero() {
 	return (
-		<nav aria-label="セクション index" className={css({ marginBlockStart: '10' })}>
-			<p className={css(noteMonoSm)}>Sections</p>
-			<Cluster as="ul" gap="2" className={cx(listResetClassName, css({ marginBlockStart: '3' }))}>
-				{SECTION_INDEX.map((item) => (
-					<li key={item.href}>
-						<Button
-							as="a"
-							href={item.href}
-							variant="secondary"
-							size="sm"
-							className={css({
-								minHeight: '8',
-								borderRadius: 'full',
-								fontFamily: 'mono',
-								fontSize: 'xs',
-								fontWeight: '400',
-								letterSpacing: '0.04em',
-								color: 'text.muted',
-								_hover: { borderColor: 'border.strong', color: 'text.default' },
-							})}
-						>
-							{item.label}
-						</Button>
-					</li>
-				))}
-			</Cluster>
-		</nav>
+		<PageSection
+			labelledBy="design-system-hero-title"
+			containerVariant="wide"
+			rhythm="hero"
+			data-section="design-system"
+		>
+			<Stack gap="3" className={css({ maxWidth: 'measure' })}>
+				<span className={css(eyebrowMonoSm, { color: 'text.muted' })}>
+					Design System · 実装から
+				</span>
+				<h1 id="design-system-hero-title" className={css(pageTitleHero)}>
+					Design System
+				</h1>
+				<p lang="ja" className={css(bodySansMdPretty)}>
+					このサイトが実際に使っている色・文字・幅・面・部品だけを載せています。規範はコードと各ページの実装が持ちます。
+				</p>
+			</Stack>
+			<nav aria-label="実例のページ" className={css({ marginBlockStart: '6' })}>
+				<p className={css(noteSansSm, { margin: '0' })}>
+					<Cluster as="span" gap="3">
+						{EXAMPLE_LINKS.map((item) => (
+							<span key={item.href}>
+								<TextLink href={item.href}>{item.label}</TextLink>
+							</span>
+						))}
+					</Cluster>
+				</p>
+			</nav>
+		</PageSection>
 	);
 }
 
 function ColorSection({ tokenData }: { tokenData: DesignSystemTokenData }) {
 	return (
-		<PageSection labelledBy="design-system-color">
+		<PageSection labelledBy="design-system-color" containerVariant="wide">
 			<SectionHeading
 				id="design-system-color"
 				eyebrow="01 — Color"
-				title="色 / Colour as surface"
-				description="色はモノクロの地の上にだけ載ります。分類は語・形・位置が担い、色面の文字は色ではなく地の墨（mono.ink）です。状態は分類色を借り、操作は墨です。"
+				title="色"
+				description="色はモノクロの地の上にだけ載ります。分類は語・形・位置が担い、状態は分類色を借り、操作は墨です。"
 				variant="spread"
 			>
 				<ColorSwatches tokenData={tokenData} />
@@ -268,12 +163,12 @@ function ColorSection({ tokenData }: { tokenData: DesignSystemTokenData }) {
 
 function TypographySection() {
 	return (
-		<PageSection labelledBy="design-system-typography">
+		<PageSection labelledBy="design-system-typography" containerVariant="wide">
 			<SectionHeading
 				id="design-system-typography"
 				eyebrow="02 — Typography"
-				title="組版 / Type scale"
-				description="heading (Zen Kaku Gothic New) / body (Noto Sans JP) / mono (JetBrains Mono) を text.xs〜text.2xl の scale で並べます。"
+				title="文字"
+				description="heading (Zen Kaku Gothic New) / body (Noto Sans JP) / mono (JetBrains Mono) を、実際に使う scale で並べます。"
 				variant="spread"
 			>
 				<Typography />
@@ -284,12 +179,12 @@ function TypographySection() {
 
 function SpacingSection() {
 	return (
-		<PageSection labelledBy="design-system-spacing">
+		<PageSection labelledBy="design-system-spacing" containerVariant="wide">
 			<SectionHeading
 				id="design-system-spacing"
 				eyebrow="03 — Spacing"
-				title="余白 / Whitespace scale"
-				description="editorial の余白は ≈1.618x で段階を刻みます。 左端は固定のラベル列で揃え、バーは塗りの幅だけで示します。"
+				title="幅と余白"
+				description="読み物は 800px の段、索引は 1024px の段（#1657）。余白はその段の上で ≈1.618x に刻みます。左端は固定のラベル列で揃え、バーは塗りの幅だけで示します。"
 				variant="spread"
 			>
 				<SpacingRuler />
@@ -300,11 +195,11 @@ function SpacingSection() {
 
 function SurfaceSection() {
 	return (
-		<PageSection labelledBy="design-system-surface">
+		<PageSection labelledBy="design-system-surface" containerVariant="wide">
 			<SectionHeading
 				id="design-system-surface"
 				eyebrow="04 — Surface"
-				title="面 / Surface treatments"
+				title="面"
 				description="bg.canvas / bg.surface / accent.surface の三段を、border ではなく塗りの差だけで区別して示します。"
 				variant="spread"
 			>
@@ -314,34 +209,58 @@ function SurfaceSection() {
 	);
 }
 
-function InteractiveSection() {
+/**
+ * The section grounds (`tone`), as real bands rather than a swatch table:
+ * this is the matrix the tone × variant contrast gate measures.
+ */
+function ToneSection() {
 	return (
-		<PageSection labelledBy="design-system-states">
+		<PageSection labelledBy="design-system-tone" containerVariant="wide">
 			<SectionHeading
-				id="design-system-states"
-				eyebrow="05 — Interactive"
-				title="状態 / Default · Hover · Focus · Pressed"
-				description="primary / secondary / link / button の四系統で、 default / hover / pressed / focus の状態差を semantic token だけで読みます。secondary は border を持たず、塗りと反転で示します。"
+				id="design-system-tone"
+				eyebrow="— Section ground"
+				title="面の地"
+				description="セクションの地は 8 種類。地ごとに墨を差し替え、地の上に置けるカードの variant が決まります。墨と地の対比は実画面で実測しています。"
 				variant="spread"
-			>
-				<InteractiveStates />
-				<ReactionPicker />
-			</SectionHeading>
+			/>
+			<ToneMatrix />
 		</PageSection>
 	);
 }
 
-function StatusSection() {
+function PartsSection() {
 	return (
-		<PageSection labelledBy="design-system-status">
+		<PageSection labelledBy="design-system-parts" containerVariant="wide">
 			<SectionHeading
-				id="design-system-status"
-				eyebrow="06 — Status"
-				title="識別子 / Status & category marks"
-				description="状態は形（StateMark）と語で示し、色では示しません。状態を示す色トークンはなく、印は見出しの墨（text.default）を継承します（Issue #887）。分類は design / code / writing / tool の 4 形と語で示し、色は 8px の印だけに載せます。"
+				id="design-system-parts"
+				eyebrow="05 — Parts"
+				title="部品と状態"
+				description="実際に使っているボタン・リンク・カード・バッジを 1 つずつ。状態は hover / focus で、その場で確認できます。"
 				variant="spread"
 			>
-				<StatusAccents />
+				<Stack gap="6">
+					<Cluster gap="3">
+						<Button variant="primary">Primary</Button>
+						<Button variant="secondary">Secondary</Button>
+						<TextLink href="/about">インラインリンク</TextLink>
+					</Cluster>
+					<Panel variant="surface" frame radius="lg" padding="4">
+						<Stack gap="2">
+							<Cluster gap="2">
+								<Badge>BADGE</Badge>
+								<span lang="ja" className={css(noteSansSm, { margin: '0' })}>
+									カード / 見出し + 一行の説明
+								</span>
+							</Cluster>
+							<span lang="ja" className={css(bodySansMd, { margin: '0' })}>
+								Panel は面・境界・radius を持ち、中のリンクや文字は呼び出し側が持ちます。
+							</span>
+						</Stack>
+					</Panel>
+					{/* The shipped dialog, measured by
+					    tests/browser/a11y/keyboard-navigation.spec.ts. */}
+					<ReactionPicker />
+				</Stack>
 			</SectionHeading>
 		</PageSection>
 	);
@@ -349,12 +268,12 @@ function StatusSection() {
 
 function ImageSection() {
 	return (
-		<PageSection labelledBy="design-system-image">
+		<PageSection labelledBy="design-system-image" containerVariant="wide">
 			<SectionHeading
 				id="design-system-image"
-				eyebrow="07 — Image"
-				title="画像 / CLS fixture"
-				description="Issue #486 の計測面。実運用の PortfolioMediaFigure を固定データで描画し、width/height・loading=lazy・placeholder の枠予約を E2E で実測する（tests/browser/image-cls.spec.ts、証跡は docs/verification/perf/images-cls-fixture.webp）。"
+				eyebrow="— Image"
+				title="画像の枠"
+				description="計測用の固定データです。実運用の PortfolioMediaFigure をそのまま描画し、width/height・loading=lazy・placeholder の枠予約をブラウザで実測します。"
 				variant="spread"
 			>
 				<ImageCls />
@@ -363,39 +282,14 @@ function ImageSection() {
 	);
 }
 
-/**
- * 08 — CJK line-break (Issue #431).
- *
- * The only section whose content is a *fixture* rather than a token
- * demonstration, and it says so in its description: the text is
- * verification copy, rendered with the shipped `SectionHeading`
- * recipes so the browser's 禁則処理 can be read on the same page a
- * designer already uses for typography.
- */
-function CjkSection() {
-	return (
-		<PageSection labelledBy="design-system-cjk">
-			<SectionHeading
-				id="design-system-cjk"
-				eyebrow="08 — CJK line-break"
-				title="禁則処理 / Line breaking"
-				description="ja / zh-Hans / zh-Hant / ko の見出しと本文を 3 段階の opt-in（出荷状態 → lang のみ → lang + CJK タイポグラフィ）で並べます。表示用の検証文言であり、公開コピーの推敲ではありません。幅を狭くして禁則と折り返しの実挙動を確認してください。"
-				variant="spread"
-			>
-				<CjkLineBreak />
-			</SectionHeading>
-		</PageSection>
-	);
-}
-
 function TableCodeSection() {
 	return (
-		<PageSection labelledBy="design-system-table-code">
+		<PageSection labelledBy="design-system-table-code" containerVariant="wide">
 			<SectionHeading
 				id="design-system-table-code"
-				eyebrow="09 — table & code"
-				title="表とコードブロックの読みやすさ"
-				description="Issue #407 の fixture です。caption と scope 付きヘッダーセルで表構造を伝え、横スクロールはコンポーネント内部に閉じ込め、スクロール領域はキーボードから到達できます。正常 / 空 / 失敗 / 縮小表示の 4 状態をそのまま再現します。"
+				eyebrow="— Table & code"
+				title="表とコード"
+				description="計測用の固定データです。caption と scope 付きヘッダー、内部に閉じた横スクロール、キーボードで到達できるスクロール領域を、正常 / 空 / 失敗 / 縮小の 4 状態で示します。"
 				variant="spread"
 			>
 				<TableCode />
@@ -404,32 +298,18 @@ function TableCodeSection() {
 	);
 }
 
-/**
- * 10 — Composition primitives (ADR-0023, Issue #1130).
- *
- * The vocabulary that keeps "intentional composition" inside the
- * contract: 12-track asymmetric grid, declared measure breakout and
- * figure/ground overlap. `rhythm="feature"` demonstrates the
- * deliberate larger beat.
- */
-function CompositionSection() {
+function CjkSection() {
 	return (
-		<PageSection labelledBy="design-system-composition" rhythm="feature">
+		<PageSection labelledBy="design-system-cjk" containerVariant="wide">
 			<SectionHeading
-				id="design-system-composition"
-				eyebrow="10 — Composition"
-				title="構図 / Composition primitives"
-				description="ADR-0023 の構成原語です。Grid template=&quot;12&quot; + GridItem の非対称配置、Breakout による measure 逸脱、Overlap による figure/ground の重なりを、契約内で宣言的に組みます。"
+				id="design-system-cjk"
+				eyebrow="— CJK line-break"
+				title="禁則処理"
+				description="計測用の固定データです。ja / zh-Hans / zh-Hant / ko を 3 段階の opt-in で並べ、狭い幅での折り返しと禁則を実測します。"
+				variant="spread"
 			>
-				{/* Issue #1161 — the showcase sits BELOW the heading, not
-				    in the `spread` heading's 8/12 content column: a
-				    Breakout measures its escape against its own parent,
-				    so inside that column the wide block would be centred
-				    on the column and reach past the viewport at `lg`. On
-				    the canonical Container it breaks out of the measure
-				    and stays centred on the page. */}
+				<CjkLineBreak />
 			</SectionHeading>
-			<Composition />
 		</PageSection>
 	);
 }

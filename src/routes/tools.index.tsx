@@ -35,7 +35,7 @@ import {
 } from '../editorial/primitives/media/materialSymbolToolPaths.ts';
 import { cardTitleClassName } from '../editorial/primitives/type/card-title.ts';
 import {
-	bodySansMd,
+	bodySansMdPretty,
 	eyebrowMonoSm,
 	eyebrowMonoXs,
 	noteSansMdPlain,
@@ -358,7 +358,7 @@ function ToolsIndexRoute() {
 						<h1 id="tools-hero-title" className={css(pageTitleHero)}>
 							ツール
 						</h1>
-						<p lang="ja" className={css(bodySansMd, { margin: '0', textWrap: 'pretty' })}>
+						<p lang="ja" className={css(bodySansMdPretty)}>
 							ブラウザだけで動く小さなツール。タイルを選ぶと、そのまま開きます。
 						</p>
 					</Stack>

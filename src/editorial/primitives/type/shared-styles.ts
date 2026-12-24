@@ -96,6 +96,20 @@ export const bodySansMd = css.raw({
 	lineHeight: '1.6',
 });
 
+/**
+ * The page-entry lede: `bodySansMd` with `text-wrap: pretty`.
+ *
+ * Three entries (`/tools` #1560, `/contact` #1558, `/design-system`
+ * #1321) wrote the same `css(bodySansMd, { margin: '0', textWrap:
+ * 'pretty' })` pair, and the UI-contract C-7 rule reported it as a
+ * missing primitive. `pretty` is what keeps a Japanese lede from
+ * stranding a short final line under the hero.
+ */
+export const bodySansMdPretty = css.raw({
+	...bodySansMd,
+	textWrap: 'pretty',
+});
+
 export const rowWrapGap3 = css.raw({
 	display: 'flex',
 	alignItems: 'center',

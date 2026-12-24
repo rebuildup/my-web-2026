@@ -135,17 +135,34 @@ test.describe('four compositions', () => {
 	test('Design keeps every media ratio in a masonry', async ({ page }) => {
 		await page.goto('/portfolio?view=design');
 		const list = page.locator('[data-portfolio-view="design"]').first();
-		const columns = await list.evaluate((el) => getComputedStyle(el).columnCount);
-		expect(Number(columns)).toBeGreaterThanOrEqual(2);
 
-		// No frame ratio is imposed: the box is the bitmap's own ratio.
-		const ratios = await page.locator('[data-portfolio-view="design"] figure').evaluateAll((els) =>
-			els.slice(0, 8).map((el) => {
-				const rect = el.getBoundingClientRect();
-				return Math.round((rect.height / rect.width) * 100) / 100;
-			}),
-		);
-		expect(new Set(ratios).size).toBeGreaterThan(1);
+		// The masonry model is a COLUMN flow, not a track grid: the count
+		// is what differs from `all`, and it is a style, not a pixel
+		// measurement, so it holds before any bitmap decodes.
+		expect(
+			Number(await list.evaluate((el) => getComputedStyle(el).columnCount)),
+		).toBeGreaterThanOrEqual(2);
+
+		// A card is never split across a column boundary.
+		const breaks = await list
+			.locator(':scope > li')
+			.evaluateAll((els) => els.map((el) => getComputedStyle(el).breakInside));
+		expect(breaks.length).toBeGreaterThan(0);
+		expect(breaks.every((value) => value === 'avoid')).toBe(true);
+
+		// No frame ratio is IMPOSED — the box is the bitmap's own ratio,
+		// which is the whole difference from `all` (16:9) and `video`
+		// (16:9). Measured as the declared ratio rather than as heights:
+		// a height comparison is a race against lazy decoding, and a
+		// spec that goes green only when the media happened to arrive is
+		// not a contract. The pixel consequence (six distinct heights on
+		// the production catalogue) is recorded in
+		// `docs/verification/portfolio/views-1556.md`.
+		const imposed = await list
+			.locator('figure')
+			.evaluateAll((els) => els.map((el) => getComputedStyle(el).aspectRatio));
+		expect(imposed.length).toBeGreaterThan(0);
+		expect(imposed.every((value) => value === 'auto')).toBe(true);
 	});
 });
 

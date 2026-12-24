@@ -1,5 +1,15 @@
 import { Link } from '@tanstack/react-router';
 import { css, cx } from '../../../../styled-system/css';
+import { ControlLink } from '../../../editorial/primitives/controls/ControlLink.tsx';
+import {
+	CATALOGUE_EXHIBIT_GRID,
+	CATALOGUE_HUB_GRID,
+	CATALOGUE_INDEX_GRID,
+	CATALOGUE_WATCH_GRID,
+	Cluster,
+	Stack,
+	listResetClassName,
+} from '../../../editorial/primitives/layout/Flow.tsx';
 import {
 	bodySansMd,
 	eyebrowMonoXs,
@@ -9,9 +19,6 @@ import {
 } from '../../../editorial/primitives/type/shared-styles.ts';
 import type { PortfolioLink, PortfolioProject } from '../../data/schema.ts';
 import { FACET_LABEL, FACET_LABEL_JA, LINK_LABEL } from '../../data/vocabulary.ts';
-import { ControlLink } from '../../../editorial/primitives/controls/ControlLink.tsx';
-import { Grid, GridItem } from '../../../editorial/primitives/layout/Grid.tsx';
-import { Cluster, listResetClassName, Stack } from '../../../editorial/primitives/layout/Flow.tsx';
 import { PortfolioMediaFigure } from '../lists/Media.tsx';
 import {
 	PORTFOLIO_VIEW_DEFINITIONS,
@@ -98,7 +105,7 @@ export function ViewEntries({
 }) {
 	return (
 		<nav aria-label="見方 / Views" className={css({ minWidth: '0' })}>
-			<Grid as="ul" columns={4} gap={{ base: '2', md: '3' }} className={listResetClassName}>
+			<ul className={cx(listResetClassName, css(CATALOGUE_HUB_GRID))}>
 				{PORTFOLIO_VIEW_DEFINITIONS.map((definition) => (
 					<li key={definition.view} className={css({ minWidth: '0' })}>
 						<ViewEntry
@@ -108,7 +115,7 @@ export function ViewEntries({
 						/>
 					</li>
 				))}
-			</Grid>
+			</ul>
 		</nav>
 	);
 }
@@ -172,12 +179,9 @@ function ViewEntry({
 
 export function AllGallery({ projects }: { projects: readonly PortfolioProject[] }) {
 	return (
-		<Grid
-			as="ul"
+		<ul
 			data-portfolio-view="all"
-			columns={4}
-			gap={{ base: '3', md: '4' }}
-			className={listResetClassName}
+			className={cx(listResetClassName, css(CATALOGUE_INDEX_GRID, { gap: { base: '3', md: '4' } }))}
 		>
 			{projects.map((project) => (
 				<li key={project.id} className={css({ minWidth: '0' })}>
@@ -213,7 +217,7 @@ export function AllGallery({ projects }: { projects: readonly PortfolioProject[]
 					</ControlLink>
 				</li>
 			))}
-		</Grid>
+		</ul>
 	);
 }
 
@@ -343,12 +347,12 @@ function DevelopRow({ project, reversed }: { project: PortfolioProject; reversed
 	// large exhibit must not be a large empty rectangle.
 	const cover = candidate?.url ? candidate : null;
 	return (
-		<Grid
-			as="article"
-			template="12"
-			columnGap={{ base: '0', lg: '6' }}
-			rowGap={{ base: '4', lg: '0' }}
-			className={css({ alignItems: 'center' })}
+		<article
+			className={css(CATALOGUE_EXHIBIT_GRID, {
+				columnGap: { base: '0', lg: '6' },
+				rowGap: { base: '4', lg: '0' },
+				alignItems: 'center',
+			})}
 		>
 			{/*
 			 * A work with no cover renders NO frame. The 16:9 box used to
@@ -359,13 +363,14 @@ function DevelopRow({ project, reversed }: { project: PortfolioProject; reversed
 			 * absence reads as a narrower entry, never as a broken image.
 			 */}
 			{cover ? (
-				<GridItem
-					span={7}
+				<div
 					className={css({
+						gridColumn: { base: 'auto', lg: 'span 7' },
 						// `order` does the alternation, so the DOM keeps the
 						// reading order (title → media) for assistive tech and
 						// for the SP stack.
 						order: { base: '0', lg: reversed ? '2' : '0' },
+						minWidth: '0',
 					})}
 				>
 					<PortfolioMediaFigure
@@ -374,13 +379,16 @@ function DevelopRow({ project, reversed }: { project: PortfolioProject; reversed
 						withCaption={false}
 						className={css({ borderRadius: 'md', overflow: 'hidden' })}
 					/>
-				</GridItem>
+				</div>
 			) : null}
-			<GridItem
-				// No cover: the copy takes the wider side of the row, so a
-				// text-only exhibit is not a narrow column in a wide blank.
-				span={cover ? 5 : 8}
-				className={css({ order: { base: '1', lg: reversed ? '1' : '2' } })}
+			<div
+				className={css({
+					// No cover: the copy takes the wider side of the row, so a
+					// text-only exhibit is not a narrow column in a wide blank.
+					gridColumn: { base: 'auto', lg: cover ? 'span 5' : 'span 8' },
+					order: { base: '1', lg: reversed ? '1' : '2' },
+					minWidth: '0',
+				})}
 			>
 				<Stack gap="2" className={css({ overflowWrap: 'anywhere' })}>
 					<span className={css(eyebrowMonoXs)}>
@@ -427,8 +435,8 @@ function DevelopRow({ project, reversed }: { project: PortfolioProject; reversed
 						</Cluster>
 					) : null}
 				</Stack>
-			</GridItem>
-		</Grid>
+			</div>
+		</article>
 	);
 }
 
@@ -438,12 +446,9 @@ function DevelopRow({ project, reversed }: { project: PortfolioProject; reversed
 
 export function VideoGallery({ projects }: { projects: readonly PortfolioProject[] }) {
 	return (
-		<Grid
-			as="ul"
+		<ul
 			data-portfolio-view="video"
-			columns={2}
-			gap={{ base: '4', md: '6' }}
-			className={listResetClassName}
+			className={cx(listResetClassName, css(CATALOGUE_WATCH_GRID, { gap: { base: '4', md: '6' } }))}
 		>
 			{projects.map((project) => (
 				<li key={project.id} className={css({ minWidth: '0' })}>
@@ -502,7 +507,7 @@ export function VideoGallery({ projects }: { projects: readonly PortfolioProject
 					</ControlLink>
 				</li>
 			))}
-		</Grid>
+		</ul>
 	);
 }
 

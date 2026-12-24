@@ -193,6 +193,75 @@ export const PAGE_CANVAS_GRID = css.raw({
 	color: 'text.default',
 });
 
+/*
+ * The `/portfolio` catalogue's four coordinate systems (Issue #1556).
+ *
+ * They live with the layout primitives because that is what C-4 asks for:
+ * a page does not invent tracks, and a preset cannot express these. Each
+ * view is DELIBERATELY a different composition — that is the whole point
+ * of the rebuild — so one preset table would have to collapse them back
+ * into the single card grid the owner rejected.
+ *
+ * They are also `css.raw` constants rather than values passed through the
+ * `Grid` primitive on purpose: Panda extracts a style object it can SEE.
+ * A track value reached through a lookup table (`COLUMN_TRACKS[columns]`)
+ * emits the class at runtime but no rule, which is why `Grid
+ * columns={4}` renders two tracks at 1280 — measured on this build, and
+ * reproduced on the pre-existing `/design-system` specimen, so it is a
+ * primitive-level defect to fix where the primitive is owned, not by
+ * every caller. Declaring the literal here keeps the rule and the class
+ * together.
+ */
+
+/** The hub's four faces: one column, pairs on `sm`, four across on `lg`. */
+export const CATALOGUE_HUB_GRID = css.raw({
+	display: 'grid',
+	gap: { base: '2', md: '3' },
+	gridTemplateColumns: {
+		base: '1fr',
+		sm: 'repeat(2, minmax(0, 1fr))',
+		lg: 'repeat(4, minmax(0, 1fr))',
+	},
+});
+
+/**
+ * `all` — the dense overview: two thumbnails on a phone, three on a
+ * tablet, four on desktop. The density IS the view (a visitor scanning
+ * for a known work), which is why this one keeps two columns at 390.
+ */
+export const CATALOGUE_INDEX_GRID = css.raw({
+	display: 'grid',
+	gap: { base: '3', md: '4' },
+	gridTemplateColumns: {
+		base: 'repeat(2, minmax(0, 1fr))',
+		md: 'repeat(3, minmax(0, 1fr))',
+		lg: 'repeat(4, minmax(0, 1fr))',
+	},
+});
+
+/** `video` — 16:9 watch frames, one per row on a phone, pairs above `md`. */
+export const CATALOGUE_WATCH_GRID = css.raw({
+	display: 'grid',
+	gap: { base: '4', md: '6' },
+	gridTemplateColumns: {
+		base: 'minmax(0, 1fr)',
+		md: 'repeat(2, minmax(0, 1fr))',
+	},
+});
+
+/**
+ * `development` — one exhibit per row, its 12 tracks only from `lg`.
+ * Below that the exhibit is a single full-width column, which is the
+ * mobile recomposition, not the desktop composition squeezed.
+ */
+export const CATALOGUE_EXHIBIT_GRID = css.raw({
+	display: 'grid',
+	gridTemplateColumns: {
+		base: 'minmax(0, 1fr)',
+		lg: 'repeat(12, minmax(0, 1fr))',
+	},
+});
+
 /** The same column with a roomier chapter beat (`/now`). */
 export const PAGE_MEASURE_GRID_ROOMY = css.raw({
 	display: 'grid',

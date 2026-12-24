@@ -68,6 +68,7 @@ import {
 	serializeSbom,
 	sha256Hex,
 } from '../../generate/sbom.mjs';
+import { parseArg } from '../../lib/cli.mjs';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const repoRoot = resolve(here, '../../../');
@@ -490,12 +491,6 @@ export function readInputs(root = repoRoot) {
 		workspaceText: readFileSync(resolve(root, 'pnpm-workspace.yaml'), 'utf8'),
 		toolsManifestText: readFileSync(resolve(root, 'src/tools/manifest.json'), 'utf8'),
 	};
-}
-
-function parseArg(argv, name) {
-	const prefix = `--${name}=`;
-	const found = argv.find((value) => value.startsWith(prefix));
-	return found ? found.slice(prefix.length) : null;
 }
 
 function remedy() {

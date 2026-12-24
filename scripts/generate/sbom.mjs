@@ -50,6 +50,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseArg } from '../lib/cli.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../../');
@@ -851,12 +852,6 @@ export function resolveTimestamp(env = process.env) {
 /** Serialize with stable 2-space indentation and a trailing newline. */
 export function serializeSbom(bom) {
 	return `${JSON.stringify(bom, null, 2)}\n`;
-}
-
-function parseArg(argv, name) {
-	const prefix = `--${name}=`;
-	const found = argv.find((value) => value.startsWith(prefix));
-	return found ? found.slice(prefix.length) : null;
 }
 
 function propertyValue(properties, name) {

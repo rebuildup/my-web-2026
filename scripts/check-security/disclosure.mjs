@@ -63,6 +63,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { looksLikeCredentialValue } from '../_secret/scan.mjs';
+import { parseArg } from '../lib/cli.mjs';
 import { escapeHtml } from '../lib/html.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
@@ -667,13 +668,6 @@ function headSha(root) {
 	} catch {
 		return 'unknown';
 	}
-}
-
-function parseArg(argv, name) {
-	for (const arg of argv) {
-		if (arg.startsWith(`${name}=`)) return arg.slice(name.length + 1);
-	}
-	return null;
 }
 
 const USAGE = `Usage: node scripts/check-security/disclosure.mjs [--manifest=<path>] [--report=<file>] [--fixture=<file>]

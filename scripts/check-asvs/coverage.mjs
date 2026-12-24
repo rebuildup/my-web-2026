@@ -73,6 +73,7 @@ import {
 	collectSurfaces as collectRunnerAwareSurfaces,
 	parseProfileComponents,
 } from '../check-release/gate-coverage.mjs';
+import { parseArg } from '../lib/cli.mjs';
 import { escapeHtml } from '../lib/html.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
@@ -686,13 +687,6 @@ function headSha(root) {
 	} catch {
 		return 'unknown';
 	}
-}
-
-function parseArg(argv, name) {
-	for (const arg of argv) {
-		if (arg.startsWith(`${name}=`)) return arg.slice(name.length + 1);
-	}
-	return null;
 }
 
 function main(argv) {

@@ -146,6 +146,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { executeSqlFile, queryRows } from '../d1/driver.mjs';
+import { parseArg } from '../lib/cli.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../../');
@@ -595,13 +596,6 @@ function buildLinkUpsertSql({ id: _id, values }) {
 	const updateClause = refreshCols.map((c) => `${c} = excluded.${c}`).join(', ');
 	return `INSERT INTO portfolio_link (id, project_id, kind, label, url, display_order, created_at) VALUES (${values})
 		ON CONFLICT(id) DO UPDATE SET ${updateClause};`;
-}
-
-function parseArg(set, name) {
-	for (const a of set) {
-		if (a.startsWith(`${name}=`)) return a.slice(name.length + 1);
-	}
-	return null;
 }
 
 /**

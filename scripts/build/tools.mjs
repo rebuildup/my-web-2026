@@ -46,6 +46,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PROVENANCE_STAMP_DIR, observeCheckout } from '../check-submodule/provenance.mjs';
 import { RECORD_RELATIVE_PATH, evaluateToolForBuild } from '../check-tool/artifact-inventory.mjs';
+import { parseArg } from '../lib/cli.mjs';
 import { rewriteAssetPaths } from '../rewrite/asset-paths.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -535,13 +536,6 @@ function readGitlinkSha(submodulePath) {
 	} catch {
 		return null;
 	}
-}
-
-function parseArg(set, name) {
-	for (const a of set) {
-		if (a.startsWith(`${name}=`)) return a.slice(name.length + 1);
-	}
-	return null;
 }
 
 // Suppress unused-var lint on helper `relative`/`statSync` (kept for

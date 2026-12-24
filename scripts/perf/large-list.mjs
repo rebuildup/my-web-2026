@@ -59,13 +59,14 @@
  *   --no-screenshot      skip the capture
  */
 
-import { execFileSync, spawn } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 import { applyMigrations, executeBatch, runStatement } from '../d1/driver.mjs';
+import { startPreview, stopPreview, waitForServer } from '../lib/runtime/preview.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
@@ -473,31 +474,6 @@ function collectPageMetrics() {
 	};
 }
 
-async function waitForServer(url, timeoutMs = 60_000) {
-	const deadline = Date.now() + timeoutMs;
-	while (Date.now() < deadline) {
-		try {
-			const res = await fetch(url, { redirect: 'follow' });
-			if (res.ok) return true;
-		} catch {
-			/* not up yet */
-		}
-		await new Promise((r) => setTimeout(r, 400));
-	}
-	return false;
-}
-
-function startPreview(port) {
-	const child = spawn(
-		process.execPath,
-		[join(REPO_ROOT, 'node_modules', 'vite', 'bin', 'vite.js'), 'preview', '--port', String(port)],
-		{ cwd: REPO_ROOT, stdio: ['ignore', 'pipe', 'pipe'], env: process.env },
-	);
-	child.stdout.on('data', () => {});
-	child.stderr.on('data', (chunk) => process.stderr.write(`[preview] ${chunk}`));
-	return child;
-}
-
 function git(args) {
 	try {
 		return execFileSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8' }).trim();
@@ -854,7 +830,7 @@ async function main() {
 		return report.verdict.pass;
 	} finally {
 		if (browser) await browser.close().catch(() => {});
-		if (preview) preview.kill();
+		stopPreview(preview);
 	}
 }
 

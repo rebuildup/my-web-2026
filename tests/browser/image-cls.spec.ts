@@ -37,8 +37,8 @@ import {
  * placeholder branch and proves nothing about the `<img>`.
  *
  * Conditions (delay / CPU throttle / budget) live in
- * `scripts/lib/runtime/image-cls.mjs` so this gate and
- * `scripts/reports/audit/image-cls.mjs` measure under identical conditions.
+ * `scripts/lib/runtime/image-cls.mjs`, which this gate is now the only
+ * consumer of (the evidence renderer was removed in Issue #1619).
  *
  * Scope: local runs only in practice — the section ships with this
  * change, and `playwright.config.ts` runs every non-`prod-*` spec

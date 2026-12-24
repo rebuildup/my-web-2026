@@ -62,7 +62,7 @@
  *
  * The operator path for a database that holds such values is
  * Cloudflare's own export surface (an operator action outside this
- * repository — see `docs/runbook/d1-archive-restore.md`), which writes
+ * repository — see `docs/runbook/data/d1-backup-restore.md`), which writes
  * an int64 as text and never passes through a JS `number`.
  */
 

@@ -14,8 +14,9 @@ import type { PortfolioMedia as PortfolioMediaData } from '../../../../portfolio
  *
  * This section exists so the image-layout contract can be MEASURED
  * instead of described. `tests/browser/image-cls.spec.ts` drives it in
- * Chromium and `scripts/reports/audit/image-cls.mjs` renders the evidence
- * PNG from the same page.
+ * Chromium; the evidence renderer that drew a PNG from the same page was
+ * removed in Issue #1619 with the committed image, so the measured number
+ * lives in the spec.
  *
  * Why a fixture and not `/portfolio`
  * ---------------------------------

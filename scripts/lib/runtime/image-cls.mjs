@@ -1,14 +1,13 @@
 /**
  * Shared measurement contract for the image CLS surface (Issue #486).
  *
- * One definition of "how the image CLS regression is measured", used
- * by BOTH consumers:
+ * One definition of "how the image CLS regression is measured", used by
+ * `tests/browser/image-cls.spec.ts` (the gate that fails the build). The
+ * evidence renderer that also consumed it (`scripts/reports/audit/
+ * image-cls.mjs`) was removed in Issue #1619 together with the committed
+ * image it drew, so the gate is the only consumer left.
  *
- *   - `tests/browser/image-cls.spec.ts` — the gate (fails the build),
- *   - `scripts/reports/audit/image-cls.mjs` — the evidence PNG in
- *     `docs/verification/perf/images-cls-fixture.webp`.
- *
- * They must not drift. A report that used a shorter delay or no CPU
+ * Why one definition. A measurement that used a shorter delay or no CPU
  * throttling would print a number the gate never asserted, which is
  * the classic false green (the false-green rule in AGENTS.md §5). So
  * the conditions below are constants, not defaults.

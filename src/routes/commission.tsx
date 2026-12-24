@@ -12,7 +12,7 @@ import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx
  * request flow, estimate requirements and software list live in
  * `src/contact/commission/logic.ts` (repo-controlled, ported from the
  * predecessor site's `about/commission/*` pages) and the
- * composition in `src/contact/commission/logic/page.tsx`. `src/contact`
+ * composition in `src/contact/commission/page.tsx`. `src/contact`
  * owns this surface because the commission-intake purpose already
  * lives in its channel schema (`PurposeSchema` 'commission-intake')
  * and the parked intake decision is a contact-surface question,

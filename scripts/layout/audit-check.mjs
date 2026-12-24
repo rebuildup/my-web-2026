@@ -37,32 +37,58 @@ import { chromium } from '@playwright/test';
 
 const base = process.argv[2] || 'http://localhost:15907';
 
+/**
+ * The audited surfaces, each declaring whether it owns SECTION titles.
+ *
+ * `sections: true` means "this page carries at least one `<h2>` inside
+ * `<main>`, and every one of them must sit on a documented key line";
+ * `sections: false` means "this page has no section titles BY CONTRACT",
+ * and the entry has to say why. Both directions are asserted, because a
+ * page that silently lost its section titles used to pass this gate
+ * vacuously: with no `<h2>` there was nothing to place on a key line, so
+ * "every title is on a key line" was true of the empty set. That is the
+ * fail-open shape the gate exists to prevent — the owner's finding was
+ * precisely that a LIST page drew its content off Home's edge, and the
+ * worst-hit list page has no `<h2>` at all.
+ */
 const PAGES = [
-	'/',
-	'/about',
+	{
+		path: '/',
+		sections: false,
+		why: 'Home composes its own shell: its panels are labelled by the hero and the section marks, and the two h2 it ships are 1x1 sr-only landmark names; its coordinates are pinned by the Home evidence captures and the hero composition, not by a section-title key line',
+	},
+	{ path: '/about', sections: true },
 	// The catalogue / detail surfaces (Issue #1657): a LIST page is
 	// audited on the same coordinate gate as prose, because the owner's
 	// finding was that a list drew its text a gutter right of Home —
 	// the width of a reading column is a type decision, the EDGE it
 	// starts on is the page's.
-	'/contact',
-	'/portfolio',
-	'/portfolio/my-web-2026',
-	'/tools',
-	'/tools/prototype',
+	{ path: '/contact', sections: true },
+	{
+		path: '/portfolio',
+		sections: false,
+		why: 'one <h1> plus a view label owns the catalogue; its canvas is pinned to 1024 @1280/1440 and 358 @390 by tests/browser/portfolio/views.spec.ts, which is a stricter assertion than a key-line match on a section title',
+	},
+	{ path: '/portfolio/my-web-2026', sections: true },
+	{ path: '/tools', sections: true },
+	{
+		path: '/tools/prototype',
+		sections: false,
+		why: 'the Tool owns the viewport inside its iframe (Issue #911); the host supplies chrome only, so there is no host-side section title to place',
+	},
 	// The long-tail content pages joined the gate with the /stack
 	// heading-scale fix (Issue #1618 / #1595): `#1618` retired the
 	// 40px page title, and a page that kept its own face was only
 	// findable by opening it. These are the pages the owner reviews on
 	// PC 1280 / SP 390, so the gate now covers exactly that set.
-	'/stack',
-	'/now',
-	'/activity',
-	'/keyboard',
-	'/links',
-	'/commission',
-	'/privacy',
-	'/projects/dotfiles',
+	{ path: '/stack', sections: true },
+	{ path: '/now', sections: true },
+	{ path: '/activity', sections: true },
+	{ path: '/keyboard', sections: true },
+	{ path: '/links', sections: true },
+	{ path: '/commission', sections: true },
+	{ path: '/privacy', sections: true },
+	{ path: '/projects/dotfiles', sections: true },
 	// '/design-system' is deliberately NOT audited for the coordinate
 	// gate: it is a specimen sheet (a matrix of swatch / type / spacing
 	// rows on its own composition grid, x=533 @1280), not a public
@@ -88,7 +114,8 @@ let failures = 0;
 
 for (const vp of VIEWPORTS) {
 	const page = await browser.newPage({ viewport: { width: vp.width, height: vp.height } });
-	for (const path of PAGES) {
+	for (const subject of PAGES) {
+		const path = subject.path;
 		const url = base + path;
 		// `page.goto` resolves even for 404/500 responses — a missing
 		// page must never pass the audit or be counted as a capture.
@@ -191,7 +218,13 @@ for (const vp of VIEWPORTS) {
 			};
 			for (const h of document.querySelectorAll('h1, h2')) {
 				const rect = h.getBoundingClientRect();
-				if (rect.width < 100) continue;
+				// Skip only the VISUALLY HIDDEN heading (the 1x1 sr-only box a
+				// page renders so a landmark has a name). The previous rule was
+				// `width < 100`, which also dropped a real, narrow section
+				// title — a `143px` heading was measured, a `80px` one was
+				// not, and the difference was the title's LENGTH rather than
+				// its visibility. A hidden box has neither axis to speak of.
+				if (rect.width <= 1 || rect.height <= 1) continue;
 				const lines = lineTexts(h);
 				out.titles.push({
 					tag: h.tagName,
@@ -252,6 +285,18 @@ for (const vp of VIEWPORTS) {
 		const pageX = Math.round((vp.width - Math.min(1024, vp.width - gutter * 2)) / 2);
 		const keyLines = [...new Set([gutter, measureX, pageX])];
 		const sectionTitles = r.titles.filter((t) => t.tag === 'H2');
+		// The declaration is asserted in BOTH directions (see PAGES): a
+		// page that lost its section titles fails instead of passing on the
+		// empty set, and a page declared title-free fails if one appears
+		// without the entry being updated with it.
+		if (subject.sections && sectionTitles.length === 0) {
+			problems.push('no section title (the entry declares sections: true)');
+		}
+		if (!subject.sections && sectionTitles.length > 0) {
+			problems.push(
+				`unexpected section title x=${sectionTitles.map((t) => t.x).join(',')} (declared title-free: ${subject.why})`,
+			);
+		}
 		// One page may not mix the two canvases with a THIRD key line:
 		// every title has to sit on a documented one.
 		const offKey = sectionTitles.filter((t) => !keyLines.some((x) => Math.abs(t.x - x) <= 1));

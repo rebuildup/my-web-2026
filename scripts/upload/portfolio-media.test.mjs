@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { sqlLiteral } from '../lib/sql.mjs';
 
 /**
  * `scripts/upload/portfolio-media.mjs` pure helper tests.
@@ -18,7 +19,8 @@ import { fileURLToPath } from 'node:url';
  *   - `deriveSlug(legacyId)`       — shared with the migration script (re-tested here for
  *                                    confidence)
  *   - `contentTypeFromExt(name)`   — file extension → MIME type
- *   - `escapeSql(value)`           — SQL literal escape
+ *   - `escapeSql(value)`           — SQL literal escape; the implementation is
+ *                                    `scripts/lib/sql.mjs` (`sqlLiteral`)
  */
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SCRIPT = resolve(HERE, 'portfolio-media.mjs');
@@ -38,7 +40,7 @@ function loadHelpers() {
 		contentTypeFromExt: new Function(
 			`${extract('contentTypeFromExt')}; return contentTypeFromExt;`,
 		)(),
-		escapeSql: new Function(`${extract('escapeSql')}; return escapeSql;`)(),
+		escapeSql: sqlLiteral,
 	};
 }
 

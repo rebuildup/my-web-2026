@@ -419,9 +419,8 @@ gates:
       # run, no tag this policy cannot canonicalise outside the failure
       # fixture, and the document language the policy compares against
       # has to be the one `src/routes/__root.tsx` declares. Pure Node
-      # over the shipped fixture plus two source reads. The browser half
-      # of the same evidence is `pnpm run capture:a11y-language-of-parts`,
-      # which is an artefact capture and therefore not a fast gate.
+      # over the shipped fixture plus one source read (the story contract;
+      # the browser half was removed with its committed image, Issue #1621).
       - 'pnpm run a11y:language-of-parts:check' # partial `lang` contract (Issue #409)
       # Issue #398: the shipped heading-outline / landmark contract (WCAG 2.2
       # SC 1.3.1 Info and Relationships, level A, and SC 2.4.6 Headings and

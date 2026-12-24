@@ -29,7 +29,7 @@ import {
  * The rendering half (does the shipped markup actually carry those
  * attributes) is `src/editorial/type/parts.test.tsx` (SSR
  * markup), and the browser half is
- * `scripts/capture-language/of-parts.mjs`; see
+ * the (Issue #1621 removed) capture; see
  * `docs/verification/a11y/mixed-language-content.md`. Splitting the
  * three is deliberate: a policy that passes its unit tests while the
  * renderer forgets the attribute is exactly the failure the SSR suite

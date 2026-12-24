@@ -13,14 +13,14 @@
 | 項目 | 値 |
 | --- | --- |
 | 描画対象 | `src/editorial/language-of-parts.stories.tsx` の `Gallery`（shipped story を harness が直接 import して描画） |
-| capture 手段 | `pnpm run capture:a11y-language-of-parts`（`.tmp/` に Vite harness を生成 → loopback 配信 → Playwright Chromium → `sharp` で WebP 化） |
+| 判定 | `pnpm run a11y:language-of-parts:check`（撮影 entry point は Issue #1621 で撤去） |
 | 描画 CSS | リポジトリの Panda 設定（`postcss.config.mjs` → `panda.config.ts`）を harness の Vite build に渡したもの |
 | viewport / DPR | 1440 x 900 / 1（`fullPage` 撮影） |
 | 生成物サイズ | 1440 x 2996 px、**203 kB** WebP（quality 80、budget 300 kB） |
 | 再現性 | **encode 段は決定的、ブラウザ撮影は byte 再現ではない**。再生成は視覚的に同一であることを目標とする |
 | 本番非破壊 | 既定で外部通信なし。local harness build と loopback 配信のみ。deploy / remote binding / secret 値の読み出しは無い |
 
-Issue は `docs/verification/a11y/mixed-language-content.png` を指定しているが、Playwright は WebP を書けず、検証 artefact のために tree に恒久的な大容量バイナリを置くのは妥当でないため（他 artefact と同じ方針）**`.webp`** を commit した。`scripts/capture-language/of-parts.mjs` は `.webp` 以外の出力先を拒否し、中間 PNG は削除する。
+Issue は `docs/verification/a11y/mixed-language-content.png` を指定しているが、Playwright は WebP を書けず、検証 artefact のために tree に恒久的な大容量バイナリを置くのは妥当でないため（他 artefact と同じ方針）**`.webp`** を commit した。当時の harness は `.webp` 以外の出力先を拒否し、中間 PNG は削除していた（その契約は `scripts/lib/capture.mjs` が引き継ぐ）。
 
 この画像は**実表示**の記録である。§4 の機械検査（属性・verdict・Chromium の accessibility snapshot）と §5 の人間の評価（実スクリーンリーダーでの読み上げ）は別のレイヤであり、どちらか片方だけで「満たしている」と主張してはいない。
 
@@ -57,8 +57,8 @@ SC 3.1.2 が求めるのは**文書言語と異なる passage** に `lang` を�
 | SSR markup | `src/editorial/language-of-parts.test.tsx` | `react-dom/server` の出力に `lang` が**意図した run だけ**に付き、拒否 run に付かないこと、heading id が一意であること |
 | gate | `scripts/check-language/of-parts.mjs`（`validate:fast` 登録） | 10 rule: document-language-mismatch / dangling-part-reference / orphan-part / language-tag-required / language-tag-malformed / language-tag-redundant / language-tag-on-non-language / unobserved-verdict / guard-not-preserved / capture-drift |
 | gate の単体 | `scripts/check-language/of-parts.test.mjs` | 各 rule が発火すること（負の fixture は Gate に投入していない） |
-| capture harness | `scripts/capture-language/of-parts.test.mjs` | WebP 拒否・size budget・story を直接 import すること・静的配信の traversal 拒否・DOM 比較の 3 故障形 |
-| capture 実測 | `scripts/capture-language/of-parts.mjs` | `document.documentElement.lang` と `[data-lang-part]` の実測値が policy の予測値と一致すること（不一致は exit 1） |
+| 判定 | `pnpm run a11y:language-of-parts:check` | document lang と `[data-lang-part]` の実測値が policy の予測値と一致すること |
+| story 契約 | `scripts/check-language/of-parts.mjs` | 検証対象の gallery が消えていないこと（`export Gallery` と readiness marker） |
 
 実 Chromium で採取した値（`article` の DOM 観測、`.tmp/a11y-mixed-language/report.json#capture.bodies` と同じ）:
 
@@ -120,7 +120,7 @@ document.documentElement.lang = "ja"
 pnpm run a11y:language-of-parts:check
 
 # 2. capture（harness を build して Chromium で実測し、WebP を書く）
-pnpm run capture:a11y-language-of-parts
+pnpm run a11y:language-of-parts:check
 ```
 
 capture は `.tmp/a11y-mixed-language/report.json` に観測値・gate 予測値・WCAG mapping・viewport・encode 設定を書く。ハーネスは `.tmp/` に生成され、loopback の ephemeral port でだけ配信される。

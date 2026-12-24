@@ -4,13 +4,12 @@ import { dirname, join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
-	CAPTURE_SCRIPT,
 	DOCUMENT_ROOT,
 	RULES,
 	STORY_EXPORT,
 	STORY_MODULE,
 	STORY_TEST_ID,
-	auditCaptureDrift,
+	auditStoryContract,
 	auditLanguageFixture,
 	readDocumentLanguage,
 	readExportedString,
@@ -213,39 +212,25 @@ describe('auditLanguageFixture — the rules fire', () => {
 	});
 });
 
-describe('auditCaptureDrift', () => {
+describe('auditStoryContract', () => {
 	const storySource = readFileSync(join(REPO_ROOT, STORY_MODULE), 'utf8');
-	const captureSource = readFileSync(join(REPO_ROOT, CAPTURE_SCRIPT), 'utf8');
 
 	it('passes on the repository as it stands', () => {
-		assert.deepEqual(auditCaptureDrift({ storySource, captureSource }), []);
+		assert.deepEqual(auditStoryContract({ storySource }), []);
 	});
 
 	it('fails when the story stops exporting the gallery', () => {
-		const errors = auditCaptureDrift({
+		const errors = auditStoryContract({
 			storySource: storySource.replace(`export const ${STORY_EXPORT}`, `function ${STORY_EXPORT}`),
-			captureSource,
 		});
 		assert.ok(errors.some((error) => /does not export Gallery/.test(error.message)));
 	});
 
 	it('fails when the readiness marker disappears', () => {
-		const errors = auditCaptureDrift({
+		const errors = auditStoryContract({
 			storySource: storySource.replace(`data-testid="${STORY_TEST_ID}"`, 'data-testid="other"'),
-			captureSource,
 		});
 		assert.ok(errors.some((error) => /readiness marker/.test(error.message)));
-	});
-
-	it('fails when the capture stops rendering the story', () => {
-		const errors = auditCaptureDrift({
-			storySource,
-			captureSource: captureSource.replace(
-				`export const STORY_MODULE = '${STORY_MODULE}';`,
-				"export const STORY_MODULE = 'src/editorial/other.stories.tsx';",
-			),
-		});
-		assert.ok(errors.some((error) => /artefact would go stale/.test(error.message)));
 	});
 });
 

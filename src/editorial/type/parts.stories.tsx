@@ -15,7 +15,7 @@ import { LanguageOfParts, LanguageOfPartsCriteria } from './parts.tsx';
  *
  * The gallery is a fixture, not a page: no route mounts it, because
  * the placement of a mixed-language article is not decided. It is what
- * `scripts/capture-language/of-parts.mjs` screenshots for
+ * the (Issue #1621 removed) capture rendered for
  * `docs/verification/a11y/mixed-language-content.webp` — the capture
  * imports THIS module, so the image cannot drift from the component.
  *
@@ -81,7 +81,7 @@ function Panel({
 }
 
 /**
- * `GalleryStory` — the state stack `scripts/capture-language/of-parts.mjs`
+ * `GalleryStory` — the state stack the removed capture
  * renders. A missing fixture document fails the capture rather than
  * producing a shorter image that still looks plausible.
  */

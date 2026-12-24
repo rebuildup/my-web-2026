@@ -24,7 +24,7 @@
  *     the shipped rendering.
  *   * `scripts/check-language/of-parts.mjs` — the gate in
  *     `validate:fast`.
- *   * `scripts/capture-language/of-parts.mjs` — the browser capture
+ *   * the removed browser capture (Issue #1621) — it rendered
  *     behind `docs/verification/a11y/mixed-language-content.webp`.
  *
  * The anti-mechanical rule is the point

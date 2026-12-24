@@ -684,11 +684,19 @@ function ObservedFigure({
 	return (
 		<Panel variant="surface" radius="lg" padding="6">
 			<div className={css({ display: 'grid', gap: '4', minWidth: '0' })}>
+				{/*
+				 * The figure states the window DATES and nothing else
+				 * (Issue #1557 re-audit, #1551 requirement 2): the entry band
+				 * above already prints the duration (計測窓 直近 N 日), the
+				 * observation day, and the gap footnote, and the section
+				 * heading already says the source is GitHub. Restating all
+				 * four in one mono line opened the panel with a wall of
+				 * repeated prose before the first row.
+				 */}
 				<p data-testid="now-observed-meta" className={observedMeta}>
-					{windowDays !== undefined && windowStart && observedDay
-						? `計測窓 ${windowStart} → ${observedDay}（${windowDays} 日）・観測 ${observedDay} 時点・出所 GitHub`
+					{windowStart && observedDay
+						? `計測窓 ${windowStart} → ${observedDay}`
 						: '貢献計測はまだ実行されていません（欠測）'}
-					{`・${observationGapNote(observedDay, today)}`}
 				</p>
 				{fullRows.length > 0 ? (
 					<Grid
@@ -822,9 +830,12 @@ export function NowPage({
 						GitHub で観測されたリポジトリ
 						<span className={headingCount}>{`${observed.length} 件`}</span>
 					</h2>
+					{/* One sentence: the ranking rule is the only thing a reader
+					    cannot see from the rows themselves. How the rows are
+					    drawn (bar vs compact) is a consequence of the data, and
+					    explaining it was implementation talk (Issue #1557). */}
 					<p lang="ja" className={sectionNote}>
-						GitHub の公開イベントとコミット計測から自動選定。順位は計測窓における貢献量（commits +
-						PR）順で、量の多い行はバー付きで詳しく、少ない行は簡潔に並べています。
+						計測窓の貢献量（commits + PR）が多い順。
 					</p>
 					{observed.length === 0 ? (
 						<p lang="ja" data-testid="now-observed-empty" className={sectionNote}>

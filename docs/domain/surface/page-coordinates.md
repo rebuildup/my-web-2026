@@ -88,9 +88,11 @@ one's content box and loses another gutter. Therefore:
    `max-width: none`. The gutter therefore lives on `:root`.
 
 Both are pinned by `src/editorial/primitives/layout/Container.test.tsx`
-(shape) and re-measured in a browser by `scripts/layout/audit-check.mjs`,
-whose gate asserts that every section title sits on one of the
-documented key lines rather than on a hard-coded pixel.
+(shape) and re-measured in a browser by `pnpm run layout:check <preview-url>`
+(`scripts/layout/audit-check.mjs`), whose gate asserts that every section
+title sits on one of the documented key lines rather than on a hard-coded
+pixel. It reads the 15 public content routes at 1280 / 1440 / 390 / 375 —
+the widths the owner reviews — and exits non-zero on the first failure.
 
 ## What this is not
 

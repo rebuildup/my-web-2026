@@ -101,6 +101,7 @@
 		"threat:model:check": "node scripts/check-threat/model.mjs",
 		"threat:model:report": "node scripts/check-threat/model.mjs --report=.tmp/threat-model-report.html",
 		"tools:check": "node scripts/check-tools/manifest.mjs",
+		"layout:check": "node scripts/layout/audit-check.mjs",
 		"ui:contract:check": "node scripts/check-ui/contract.mjs",
 		"typecheck": "tsc --noEmit",
 		"validate:fast": "node scripts/run/quality-gates.mjs fast",

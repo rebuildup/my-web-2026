@@ -197,22 +197,18 @@ export const PAGE_CANVAS_GRID = css.raw({
  * The `/portfolio` catalogue's four coordinate systems (Issue #1556).
  *
  * They live with the layout primitives because that is what C-4 asks for:
- * a page does not invent tracks, and a preset cannot express these. Each
- * view is DELIBERATELY a different composition — that is the whole point
- * of the rebuild — so one preset table would have to collapse them back
- * into the single card grid the owner rejected.
+ * a page does not invent tracks. They are NOT the `Grid` presets because
+ * the preset table cannot express these four compositions without
+ * collapsing them into one another — the presets model "how many equal
+ * cards", and the point of the rebuild is that the four views are not the
+ * same card sheet. `all` keeps two thumbnails even at 390 (the density IS
+ * that view) while preset 4 starts there from one column; `development`
+ * is a 12-track exhibit row, `video` pairs 16:9 frames, `design` is a
+ * CSS-column masonry.
  *
- * They are also `css.raw` constants rather than values passed through the
- * `Grid` primitive on purpose: Panda extracts a style object it can SEE.
- * A track value reached through a lookup table (`COLUMN_TRACKS[columns]`)
- * emits the class at runtime but no rule, which is why `Grid
- * columns={4}` renders two tracks at 1280 — measured on this build, and
- * reproduced on the pre-existing `/design-system` specimen, so it is a
- * primitive-level defect to fix where the primitive is owned, not by
- * every caller. Declaring the literal here keeps the rule and the class
- * together.
+ * A named `css.raw` composition is the option C-4 leaves open: the owner
+ * of the track vocabulary states the tracks, a caller picks the name.
  */
-
 /** The hub's four faces: one column, pairs on `sm`, four across on `lg`. */
 export const CATALOGUE_HUB_GRID = css.raw({
 	display: 'grid',

@@ -1,6 +1,6 @@
 import { canonicalUrl } from '../../editorial/structured-data/index.ts';
 import type { PersonFacts } from '../../editorial/structured-data/types.ts';
-import type { AboutData, AboutPageData } from '../profile/types.ts';
+import type { AboutData } from '../profile/types.ts';
 
 /**
  * `/about` → `Person` projection (Issue #422).
@@ -47,6 +47,3 @@ export function personFactsFromAbout(data: AboutPersonSource): PersonFacts {
 		sameAs: data.externalHandles.map((handle) => handle.href),
 	};
 }
-
-/** The resolved page snapshot stays assignable to the projection input. */
-export type AboutPageDataFitsProjection = AboutPageData extends AboutPersonSource ? true : never;

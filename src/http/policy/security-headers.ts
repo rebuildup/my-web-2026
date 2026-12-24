@@ -55,9 +55,9 @@ import policy from './security-headers.json' with { type: 'json' };
  */
 
 /** Header names. Lower-cased by `Headers`, spelled here for callers. */
-export const X_CONTENT_TYPE_OPTIONS = 'X-Content-Type-Options';
-export const REFERRER_POLICY = 'Referrer-Policy';
-export const PERMISSIONS_POLICY = 'Permissions-Policy';
+const X_CONTENT_TYPE_OPTIONS = 'X-Content-Type-Options';
+const REFERRER_POLICY = 'Referrer-Policy';
+const PERMISSIONS_POLICY = 'Permissions-Policy';
 
 /**
  * Features denied on every response unless the caller passes an

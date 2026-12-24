@@ -372,7 +372,7 @@ data / schema / 純ロジックが混在するため、**ファイル 1 個ず�
 | `src/keyboard/geometry.ts` | `note` は型に存在するが **描画されない**（`KeyboardDiagram` / `KeyboardPage` は `rows` と `caps` しか読まない）。位置の定義であって表示文ではない |
 | `src/keyboard/types.ts` | 純型定義。日本語は doc comment にしかなく、抽出器はコメント行を無視する |
 | `src/keyboard/parse/kanata.ts` / `src/keyboard/parse/onishi.ts` | パーサ。日本語を持たない（解析注記は固定の英語コード） |
-| `src/keyboard/index.ts` / `src/keyboard/components/index.ts` | 再輸出のみ。日本語を持たない |
+| `src/keyboard/index.ts` | 再輸出のみ。日本語を持たない（`components/index.ts` は Issue #1619 で撤去） |
 | `src/legal/inventory.ts` | 記録の **schema reader**。`J` 系の finding は **Storybook サンプルの中だけ**に描画され、公開面には出ない |
 | `src/legal/inventory-table.ts` | Storybook の roster 射影。公開面に載ることはない |
 | `src/portfolio/notion/snapshot.json` | `scripts/sync/portfolio-notion.mjs` が owner 管理の Notion データソースから書き出す生成 projection。本文はこの repository で著されたものではなく、expression 単位の owner review record は存在できない（ingest のたびに gate が再オープンするため）。copy を黙って落とすのではない — `scripts/check-stale/content-review.mjs` は同じ本文を article source `notion-import` として宣言しており、そこでは `unobserved` として report され、reviewed とは決して扱われない |

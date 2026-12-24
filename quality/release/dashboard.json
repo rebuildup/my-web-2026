@@ -57,7 +57,7 @@
 			},
 			"ssrf-url-adapter-evidence": {
 				"signal": null,
-				"reason": "`pnpm run security:ssrf:report` は commit 済み証跡 docs/verification/security/ssrf-url-adapter.webp を書き換えるため、recorder が実行する command には入れない。"
+				"reason": "`pnpm run security:ssrf:report` は `.tmp/ssrf-url-adapter.html` を書く（commit 済み画像は Issue #1622 で撤去済み）。recorder は作業ツリーに成果物を残す command を実行しないため、この行は記録に載せない。"
 			},
 			"dynamic-security-scanning": {
 				"signal": null,
@@ -662,7 +662,7 @@
 			"requirements": ["build", "browser", "worker"],
 			"evidence": {
 				"kind": "exit_code",
-				"note": "判定は spec の終了コード。検証画像は capture が別に作る（docs/verification/a11y/axe-route-report.webp）。"
+				"note": "判定は spec の終了コード（検証画像は Issue #1622 で撤去済み）。"
 			},
 			"owner": "Issue #393"
 		},

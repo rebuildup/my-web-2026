@@ -122,9 +122,4 @@ describe('engagement preview parity (Issue #517)', () => {
 		}
 	});
 
-	it('the document names both PNG artefacts the Issue requires', () => {
-		const doc = documentText();
-		assert.ok(doc.includes('engagement-static.png'), 'static artefact not named');
-		assert.ok(doc.includes('engagement-interactive.png'), 'interactive artefact not named');
-	});
 });

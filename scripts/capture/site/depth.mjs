@@ -90,11 +90,15 @@ const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 export const STORY_MODULE = 'src/personal/flat-vs-depth/Page.stories.tsx';
 export const STORY_EXPORT = 'Comparison';
 
-/** The committed verification artefact (WebP, per the repository convention). */
-export const ARTEFACT_PATH = 'docs/verification/visual/flat-vs-depth-comparison.webp';
+/**
+ * The capture target. Issue #1622 unit C removed the committed evidence
+ * media, so the render lands under `.tmp/` and never re-creates a tracked
+ * artefact.
+ */
+export const ARTEFACT_PATH = '.tmp/flat-vs-depth-comparison.webp';
 
-/** The Issue named a `.png` path; the repository convention is WebP. */
-export const ISSUE_ARTEFACT_PATH = 'docs/verification/visual/flat-vs-depth-comparison.png';
+/** The Issue named a `.png` path; the capture writes WebP instead. */
+export const ISSUE_ARTEFACT_PATH = '.tmp/flat-vs-depth-comparison.png';
 
 /** Readiness marker the capture waits for before taking the screenshot. */
 export const PREVIEW_TEST_ID = 'flat-vs-depth-preview';

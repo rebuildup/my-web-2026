@@ -191,7 +191,7 @@ describe('flat vs depth review — the observation the document quotes', () => {
 
 	it('captures the preview story the document names, into a WebP artefact', () => {
 		assert.equal(STORY_MODULE, FLAT_VS_DEPTH_METHOD.preview);
-		assert.equal(ARTEFACT_PATH, 'docs/verification/visual/flat-vs-depth-comparison.webp');
+		assert.equal(ARTEFACT_PATH, '.tmp/flat-vs-depth-comparison.webp');
 		const storySource = readFileSync(resolve(REPO_ROOT, STORY_MODULE), 'utf8');
 		assert.ok(
 			storySource.includes(`export const ${STORY_EXPORT}`),

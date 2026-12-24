@@ -129,9 +129,4 @@ describe('manifesto preview parity (Issue #535)', () => {
 		}
 	});
 
-	it('the document names both PNG artefacts the Issue requires', () => {
-		const doc = documentText();
-		assert.ok(doc.includes('manifesto-article.png'), 'article artefact not named');
-		assert.ok(doc.includes('manifesto-landing.png'), 'landing artefact not named');
-	});
 });

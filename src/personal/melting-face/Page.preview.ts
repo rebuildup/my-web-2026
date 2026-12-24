@@ -250,7 +250,6 @@ export const MELTING_FACE_SECTIONS: readonly MeltingFaceSection[] = [
 			'preview story: src/personal/melting-face/Page.stories.tsx（Storybook の Preview / Melting face）',
 			'一致検証: scripts/parity/personal/melting-face.test.mjs（pnpm run test が scripts/*.test.mjs を discovery する）',
 			'撮影: scripts/capture/design/face.mjs（node scripts/capture/design/face.mjs）',
-			'検証画像: docs/verification/brand/melting-face-preview.png・docs/verification/brand/melting-face-fallback.png',
 			'一致が壊れたら fail する。差分は「保留」として文書に明記してから直す。判定を緩めて green にする運用は行わない。',
 		],
 	},

@@ -25,13 +25,16 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+	SCREENSHOT_BUDGET_BYTES,
+	SCREENSHOT_MAX_WIDTH,
+	SCREENSHOT_QUALITY,
+	screenshotBudgetVerdict,
+} from '../lib/capture.mjs';
+import {
 	CLEANUP_SQL,
 	FIXTURE_ID_PREFIX,
 	NAMING_ROLES,
 	PER_CARD_NODE_CEILING,
-	SCREENSHOT_BUDGET_BYTES,
-	SCREENSHOT_MAX_WIDTH,
-	SCREENSHOT_QUALITY,
 	buildFixtureRows,
 	collectNamingViolations,
 	evaluateThresholds,
@@ -39,7 +42,6 @@ import {
 	fixtureProjectStatement,
 	parseArgs,
 	resolveRole,
-	screenshotBudgetVerdict,
 } from './large-list.mjs';
 
 const healthyReport = () => ({

@@ -75,6 +75,12 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 import { applyMigrations } from '../d1/driver.mjs';
+import {
+	SCREENSHOT_BUDGET_BYTES,
+	SCREENSHOT_MAX_WIDTH,
+	SCREENSHOT_QUALITY,
+	screenshotBudgetVerdict,
+} from '../lib/capture.mjs';
 import { isLoopbackOrigin } from '../lib/runtime/measure/loopback.mjs';
 import { startPreview, stopPreview, waitForServer } from '../lib/runtime/measure/preview.mjs';
 import { git, playwrightVersion } from '../lib/runtime/measure/run-identity.mjs';
@@ -123,29 +129,6 @@ export const FEEDBACK_TOLERANCE_MS = SAMPLE_INTERVAL_MS;
  * question, not a performance budget (Issue #386 owns budgets).
  */
 export const COLD_LOAD_BUDGET_MS = 30_000;
-
-/**
- * Committed captures are WebP: width cap, quality, size budget.
- *
- * Chromium can only write PNG, and the Issue names a `.png` path, but a
- * verification artefact does not justify a large binary in the tree. The
- * capture is converted with `sharp` and the temporary PNG is deleted; the
- * committed file is the `.webp` sibling of the Issue's path (the
- * substitution is stated in the PR body and in
- * `docs/verification/perf/slow-network-state.md`).
- */
-export const SCREENSHOT_MAX_WIDTH = 1600;
-export const SCREENSHOT_QUALITY = 80;
-export const SCREENSHOT_BUDGET_BYTES = 300 * 1024;
-
-/** Whether a capture fits the verification-artefact budget (pure). */
-export function screenshotBudgetVerdict(bytes) {
-	return {
-		bytes,
-		kb: Math.round(bytes / 1024),
-		withinBudget: bytes <= SCREENSHOT_BUDGET_BYTES,
-	};
-}
 
 /**
  * How the outlet is classified for ONE sample (pure).

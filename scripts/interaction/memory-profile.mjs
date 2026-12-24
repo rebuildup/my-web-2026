@@ -76,6 +76,12 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
+import {
+	SCREENSHOT_BUDGET_BYTES,
+	SCREENSHOT_MAX_WIDTH,
+	SCREENSHOT_QUALITY,
+	screenshotBudgetVerdict,
+} from '../lib/capture.mjs';
 import { isLoopbackOrigin } from '../lib/runtime/measure/loopback.mjs';
 import { startPreview, stopPreview, waitForServer } from '../lib/runtime/measure/preview.mjs';
 import { git, playwrightVersion } from '../lib/runtime/measure/run-identity.mjs';
@@ -103,29 +109,6 @@ export const DEFAULT_WARMUP_CYCLES = 1;
  * same rule and are expected to stay flat.
  */
 export const LISTENER_GROWTH_TOLERANCE = 0;
-
-/**
- * Committed captures are WebP: width cap, quality, size budget.
- *
- * Chromium can only write PNG, and the Issue names a `.png` path, but a
- * verification artefact does not justify a large binary in the tree. The
- * capture is converted with `sharp` and the temporary PNG is deleted; the
- * committed file is the `.webp` sibling of the Issue's path (the
- * substitution is stated in the PR body and in
- * `docs/verification/perf/interaction-memory-profile.md`).
- */
-export const SCREENSHOT_MAX_WIDTH = 1600;
-export const SCREENSHOT_QUALITY = 80;
-export const SCREENSHOT_BUDGET_BYTES = 300 * 1024;
-
-/** Whether a capture fits the verification-artefact budget (pure). */
-export function screenshotBudgetVerdict(bytes) {
-	return {
-		bytes,
-		kb: Math.round(bytes / 1024),
-		withinBudget: bytes <= SCREENSHOT_BUDGET_BYTES,
-	};
-}
 
 /** The two listener classes the verdict is computed over. */
 export const GROWTH_METRICS = ['liveGlobal', 'liveConnected'];

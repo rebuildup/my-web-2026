@@ -3,7 +3,7 @@
  * Layout stress gate for Issue #416 — narrow viewport + long content +
  * visible scrollbar.
  *
- * This is the executable form of `scripts/layout/stress.mjs`: it renders
+ * This is the executable form of `scripts/check-layout/stress-fixture.mjs`: it renders
  * the fixture, drives the Playwright chromium already required by the
  * E2E suite, measures each variant with the browser half of the
  * detector and judges it with the pure half.
@@ -49,7 +49,7 @@ import {
 	evaluateStressRun,
 	renderStressFixture,
 	requiredControlRules,
-} from '../layout/stress.mjs';
+} from './stress-fixture.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const TMP = join(ROOT, '.tmp/layout-stress');

@@ -9,7 +9,7 @@
 > 「検査そのものが空回りしていない」ことも同じ実行で証明する。
 >
 > 判定の本体: [`scripts/check-layout/stress.mjs`](../../../scripts/check-layout/stress.mjs) /
-> fixture と検出器: [`scripts/layout/stress.mjs`](../../../scripts/layout/stress.mjs) /
+> fixture と検出器: [`scripts/check-layout/stress-fixture.mjs`](../../../scripts/check-layout/stress-fixture.mjs) /
 > fail-closed ルールの fixture suite: [`scripts/check-layout/stress.test.mjs`](../../../scripts/check-layout/stress.test.mjs)。
 > report の renderer は Issue #1621 で削除した。
 

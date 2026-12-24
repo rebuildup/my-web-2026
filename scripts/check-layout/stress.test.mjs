@@ -18,7 +18,7 @@ import {
 	evaluateStressRun,
 	renderStressFixture,
 	requiredControlRules,
-} from '../layout/stress.mjs';
+} from './stress-fixture.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const PROJECT_VERSION = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;

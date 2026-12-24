@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { SECRET_NAMES, findSecretLikeFindings, readInputs } from '../check/release/sbom.mjs';
-import { generateSbom } from '../generate/sbom.mjs';
+import { generateSbom, parseYamlDocuments } from '../generate/sbom.mjs';
 import { buildReportModel, identityKey, renderReport } from './sbom-report.mjs';
 
 const inputs = readInputs();
@@ -53,9 +53,10 @@ describe('render-sbom-report — report model', () => {
 	});
 
 	it('records the patched dependencies declared in pnpm-workspace.yaml', () => {
-		const declared = Object.keys(
-			JSON.parse(inputs.packageJsonText).patchedDependencies ?? {},
-		).sort();
+		// `pnpm-workspace.yaml#patchedDependencies` is the ONE declaration
+		// (pnpm reads it there); `package.json` carries no copy.
+		const workspace = parseYamlDocuments(inputs.workspaceText)[0] ?? {};
+		const declared = Object.keys(workspace.patchedDependencies ?? {}).sort();
 		assert.ok(declared.length > 0);
 		assert.deepEqual(model.patched, declared);
 	});

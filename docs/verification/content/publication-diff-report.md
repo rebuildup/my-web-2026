@@ -15,8 +15,8 @@
 | Publicly reachable URLs (surface + Static Assets) | 106 |
 | External hosts | 67 |
 | First-party hosts | 0 |
-| Approved transition | no delta (first record, or unchanged surface) |
-| Verdict of the approved transition | **pass** |
+| Approved transition | 1 finding(s) |
+| Verdict of the approved transition | **review** |
 
 ## Sitemap targets (what this release asks crawlers for)
 
@@ -300,7 +300,6 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://361do.booth.pm/items/7935112` | `361do.booth.pm` | external | `src/portfolio/notion/snapshot.json` |
 | `https://api.github.com/graphql` | `api.github.com` | external | `src/vendor/github-readme-stats-fast/common/utils.ts` |
 | `https://api.github.com/repos/rebuildup/my-web-2026` | `api.github.com` | external | `src/external-api/sources/github.ts` |
-| `https://api.github.com/search/commits?q=author` | `api.github.com` | external | `src/vendor/github-readme-stats-fast/fetchers/stats.ts` |
 | `https://atcoder.jp` | `atcoder.jp` | external | `src/portfolio/notion/snapshot.json` |
 | `https://atcoder.jp/users/rebuildup` | `atcoder.jp` | external | `src/about/profile/links.ts`, `src/personal/handle-map/Page.preview.ts` |
 | `https://bsky.app/profile/361do.bsky.social` | `bsky.app` | external | `src/about/profile/links.ts`, `src/personal/handle-map/Page.preview.ts` |
@@ -893,5 +892,5 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 
 ## Findings in the approved transition
 
-_No findings._
+- **WARN** `W003 external-url-removed` External URL removed: https://api.github.com/search/commits?q=author
 

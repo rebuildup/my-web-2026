@@ -233,17 +233,26 @@ export const DELETION_REQUEST_CHANNEL = {
  *     `/api/v1/reactions`), not by the page load — `getHomeReactions`
  *     (GET) never sets `Set-Cookie`. The sentence therefore says
  *     「記録・解除すると」, never 「このページを開くと」.
- *   - The analytics clause is consent-gated (`AnalyticsGate`,
- *     Issue #495): the sentence says 「同意後は」, never an unqualified
- *     "this page sends analytics".
  *   - It names no retention number and no deletion channel — those
  *     are the registry entries' job, and restating them here would
  *     create a second source that can drift.
+ *   - Issue #1593 retired two clauses that had grown here. The
+ *     analytics sentence is gone because the consent BANNER
+ *     (`AnalyticsConsent`, on every page) and the `/privacy` notice
+ *     both state it: repeating it in the page-foot pointer made the
+ *     tail of `/about` and `/portfolio` a seven-line paragraph whose
+ *     middle sentence the visitor had already read in the overlay.
+ *     The 「保存項目・保持期間・削除方法は…」 sentence is gone because
+ *     the link at the end of the same line says exactly that — the
+ *     pointer names its target once, through `linkLabel`.
+ *   - The cookie name is written WITHOUT backticks. This string is
+ *     plain text rendered into a `<p>`; the backticks that read as
+ *     code in the source reached the screen as literal grave accents.
  */
 export const PUBLIC_COMPACT_DATA_NOTICE = {
 	statement: {
-		ja: 'このページのリアクションを記録・解除すると、訪問者識別子 Cookie（`mw_actor_id`）が発行され、同じ値がデータベースのリアクション行に保存されます。同意後は閲覧解析（Google Analytics 4）にもページ情報が送信されます。保存項目・保持期間・削除方法は「データと保持期間」の通知に記載しています。',
-		en: 'Recording or removing a reaction on this page issues the visitor-identifier cookie `mw_actor_id`, and the same value is stored in the reaction row in the database. After consent, page information is also sent to web analytics (Google Analytics 4). What is stored, how long it is kept and how it is deleted is described in the “Data and retention” notice.',
+		ja: 'リアクションを記録・解除すると、訪問者識別子 Cookie（mw_actor_id）を発行し、同じ値をデータベースのリアクション行に保存します。',
+		en: 'Recording or removing a reaction issues the visitor-identifier cookie mw_actor_id and stores the same value in the reaction row in the database.',
 	},
 	/**
 	 * The label of the link into the home footer notice. It restates

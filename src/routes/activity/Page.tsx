@@ -42,14 +42,17 @@ export function ActivityPage({ timeline }: { timeline: ActivityTimeline }) {
 	return (
 		<>
 			<SkipLink />
-			<PageHero
-				labelledBy="activity-hero-title"
-				containerVariant="default"
-				eyebrow="my-web-2026 · /activity"
-				title="活動タイムライン / Activity"
-				description="GitHub のリリース、公開された記事、Portfolio の公開作品を一つの時系列にまとめた読み取り専用の一覧です。各項目はソースが記録した日付だけを表示し、日付が分からない項目に日付を補いません。"
-			/>
+			{/* The hero carries the page's only <h1>, so it sits inside the main
+			    landmark: a reader navigating by landmark reached the timeline
+			    without meeting the page title. */}
 			<main id="main">
+				<PageHero
+					labelledBy="activity-hero-title"
+					containerVariant="default"
+					eyebrow="my-web-2026 · /activity"
+					title="活動タイムライン / Activity"
+					description="GitHub のリリース、公開された記事、Portfolio の公開作品を一つの時系列にまとめた読み取り専用の一覧です。各項目はソースが記録した日付だけを表示し、日付が分からない項目に日付を補いません。"
+				/>
 				<PageSection
 					labelledBy="activity-timeline-heading"
 					containerVariant="default"

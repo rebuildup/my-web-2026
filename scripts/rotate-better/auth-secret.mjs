@@ -128,11 +128,11 @@
 import { spawn } from 'node:child_process';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { request as httpsRequest } from 'node:https';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { bulkUpdateWorkerSecrets, listWorkerSecretNameList } from '../_worker/secrets.mjs';
 import {
 	AUTH_MODE,
 	buildCfEnv as buildCfEnvShared,
@@ -142,7 +142,8 @@ import {
 	resolveInfisicalAuth,
 	summarizeSecretPairViaAuth,
 } from '../infisical/auth/strategy.mjs';
-import { bulkUpdateWorkerSecrets, listWorkerSecretNameList } from '../_worker/secrets.mjs';
+import { classifyInfisicalHttpStatus, httpsGetJson } from '../lib/infisical-https.mjs';
+import { awaitExit } from '../lib/subprocess.mjs';
 
 const require = createRequire(import.meta.url);
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -156,9 +157,6 @@ const STALE_TEMPDIR_AGE_MS = 24 * 60 * 60 * 1000;
 const SECRET_NAME_LEGACY = 'BETTER_AUTH_SECRET';
 const SECRET_NAME_VERSIONED = 'BETTER_AUTH_SECRETS';
 const FRESH_SECRET_BYTES_DEFAULT = 48;
-const HTTPS_TIMEOUT_MS = 10_000;
-const HTTPS_MAX_RESPONSE_BYTES = 64 * 1024;
-const SUBPROCESS_TIMEOUT_MS = 30_000;
 
 const ALLOWED_INFISICAL_JSON_KEYS = new Set(['workspaceId', 'defaultEnvironment']);
 const REQUIRED_INFISICAL_JSON_KEYS = ['workspaceId'];
@@ -503,68 +501,6 @@ function spawnInfisicalSet({ cliPath, yamlPath, envName, workspaceId, env, deps 
 	return child;
 }
 
-/* ─── HTTPS (Infisical read-back) ──────────────────────────────────────── */
-
-function classifyInfisicalHttpStatus(statusCode, { allowNotFound = false } = {}) {
-	if (statusCode === 200) return 'ok';
-	if (statusCode === 404 && allowNotFound) return 'missing';
-	return 'error';
-}
-
-function httpsGetJson(urlString, token, { allowNotFound = false } = {}) {
-	const url = new URL(urlString);
-	return new Promise((resolvePromise, rejectPromise) => {
-		const req = httpsRequest(
-			{
-				method: 'GET',
-				hostname: url.hostname,
-				port: url.port || 443,
-				path: url.pathname + url.search,
-				headers: {
-					Accept: 'application/json',
-					Authorization: `Bearer ${token}`,
-				},
-				timeout: HTTPS_TIMEOUT_MS,
-			},
-			(res) => {
-				const chunks = [];
-				let total = 0;
-				res.setEncoding('utf8');
-				res.on('data', (chunk) => {
-					total += chunk.length;
-					if (total > HTTPS_MAX_RESPONSE_BYTES) {
-						res.destroy();
-						rejectPromise(new Error(`Response exceeded ${HTTPS_MAX_RESPONSE_BYTES} bytes`));
-						return;
-					}
-					chunks.push(chunk);
-				});
-				res.on('end', () => {
-					const status = classifyInfisicalHttpStatus(res.statusCode, { allowNotFound });
-					if (status === 'missing') {
-						resolvePromise(null);
-						return;
-					}
-					if (status === 'error') {
-						rejectPromise(new Error(`Infisical read failed with HTTP ${res.statusCode}`));
-						return;
-					}
-					try {
-						resolvePromise(JSON.parse(chunks.join('')));
-					} catch (cause) {
-						rejectPromise(new Error(`Response not valid JSON: ${cause.message}`));
-					}
-				});
-			},
-		);
-		req.on('timeout', () =>
-			req.destroy(new Error(`HTTPS request timed out after ${HTTPS_TIMEOUT_MS}ms`)),
-		);
-		req.on('error', rejectPromise);
-		req.end();
-	});
-}
-
 function buildSecretReadUrl({ apiUrl, workspaceId, envName, name }) {
 	const params = new URLSearchParams({
 		workspaceId,
@@ -655,29 +591,6 @@ function buildCfEnv(baseEnv) {
  */
 function buildSanitizedEnv(baseEnv) {
 	return buildCfEnv(baseEnv);
-}
-
-function awaitExit(child, { timeoutMs = SUBPROCESS_TIMEOUT_MS } = {}) {
-	return new Promise((resolve) => {
-		let resolved = false;
-		const finish = (code, signal) => {
-			if (resolved) return;
-			resolved = true;
-			resolve({ code, signal });
-		};
-		const timer = setTimeout(() => {
-			child.kill('SIGTERM');
-			finish(null, 'SIGTERM_TIMEOUT');
-		}, timeoutMs);
-		child.on('exit', (code, signal) => {
-			clearTimeout(timer);
-			finish(code, signal);
-		});
-		child.on('error', () => {
-			clearTimeout(timer);
-			finish(null, 'SPAWN_ERROR');
-		});
-	});
 }
 
 /* ─── Status report helpers ────────────────────────────────────────────── */

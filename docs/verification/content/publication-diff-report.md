@@ -590,7 +590,7 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://github.com/ido-bata/ty-plus/releases` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/ido-bata/ty-plus/releases/latest` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/pingdotgg/t3code` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
-| `https://github.com/rebuildup` | `github.com` | external | `src/about/profile/data.ts`, `src/about/profile/links.ts`, `src/contact/channels.json`, `src/home/guide/ledger.ts`, `src/personal/handle-map/Page.preview.ts` |
+| `https://github.com/rebuildup` | `github.com` | external | `src/about/profile/data.ts`, `src/about/profile/links.ts`, `src/home/guide/ledger.ts`, `src/personal/handle-map/Page.preview.ts` |
 | `https://github.com/rebuildup/Ae_FoldLayers` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/Ae_MultiSlicer` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/Ae_RGBDelay` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
@@ -736,7 +736,7 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://www.facebook.com/sharer/sharer.php?u=` | `www.facebook.com` | external | `src/home/reactions/controls/share.tsx` |
 | `https://www.googletagmanager.com` | `www.googletagmanager.com` | external | `src/http/policy/contentSecurity.ts` |
 | `https://www.googletagmanager.com/gtag/js?id=` | `www.googletagmanager.com` | external | `src/editorial/measurement/GoogleAnalytics.tsx` |
-| `https://www.linkedin.com/in/yusuke-kimura-835055398` | `www.linkedin.com` | external | `src/about/profile/links.ts`, `src/personal/handle-map/Page.preview.ts` |
+| `https://www.linkedin.com/in/yusuke-kimura-835055398` | `www.linkedin.com` | external | `src/about/profile/links.ts`, `src/contact/channels.json`, `src/personal/handle-map/Page.preview.ts` |
 | `https://www.maff.go.jp/j/council/seisaku/kensho/attach/pdf/18siryo-13.pdf` | `www.maff.go.jp` | external | `public/share/procon2026/index.html` |
 | `https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000148322.html` | `www.mhlw.go.jp` | external | `public/share/procon2026/index.html` |
 | `https://www.mlit.go.jp/hakusyo/mlit/r05/hakusho/r06/pdf/kokudo.pdf` | `www.mlit.go.jp` | external | `public/share/procon2026/index.html` |
@@ -807,7 +807,7 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://www.youtube.com/watch?v=yr2bwYk0wAk` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://www2.ube-k.ac.jp/fes2025` | `www2.ube-k.ac.jp` | external | `src/portfolio/notion/snapshot.json` |
 | `https://x.com/361do` | `x.com` | external | `src/portfolio/notion/snapshot.json` |
-| `https://x.com/361do_design` | `x.com` | external | `src/about/profile/links.ts`, `src/personal/handle-map/Page.preview.ts` |
+| `https://x.com/361do_design` | `x.com` | external | `src/about/profile/links.ts`, `src/contact/channels.json`, `src/personal/handle-map/Page.preview.ts` |
 | `https://x.com/361do_design/status/1893620585491792320` | `x.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://x.com/361do_design/status/1895423219542466819` | `x.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://x.com/361do_design/status/1904339929557266477` | `x.com` | external | `src/portfolio/notion/snapshot.json` |
@@ -816,7 +816,7 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://x.com/361do_design/status/1974102198364876878` | `x.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://x.com/361do_design/status/1984262322828067072` | `x.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://x.com/361do_design/status/2079195581831156023?s=20` | `x.com` | external | `src/portfolio/notion/snapshot.json` |
-| `https://x.com/361do_sleep` | `x.com` | external | `src/about/profile/links.ts`, `src/personal/handle-map/Page.preview.ts` |
+| `https://x.com/361do_sleep` | `x.com` | external | `src/about/profile/links.ts`, `src/contact/channels.json`, `src/personal/handle-map/Page.preview.ts` |
 | `https://x.com/361do_sleep/status/1790691816637157444` | `x.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://x.com/361do_sleep/status/1815006753144381874` | `x.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://x.com/361do_sleep/status/1832734742124609779` | `x.com` | external | `src/portfolio/notion/snapshot.json` |
@@ -847,7 +847,7 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://x.com/markkuwu` | `x.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://x.com/morpho_88` | `x.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://x.com/piyopiyo2424V` | `x.com` | external | `src/portfolio/notion/snapshot.json` |
-| `https://x.com/samuido` | `x.com` | external | `src/about/profile/data.ts`, `src/about/profile/links.ts`, `src/personal/handle-map/Page.preview.ts` |
+| `https://x.com/samuido` | `x.com` | external | `src/about/profile/data.ts`, `src/about/profile/links.ts`, `src/contact/channels.json`, `src/personal/handle-map/Page.preview.ts` |
 | `https://x.com/scalegif` | `x.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://x.com/snzkuo` | `x.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://x.com/susuyo_soot` | `x.com` | external | `src/portfolio/notion/snapshot.json` |
@@ -887,7 +887,7 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://youtu.be/yr2bwYk0wAk` | `youtu.be` | external | `src/portfolio/notion/snapshot.json` |
 | `https://youtube.com/shorts/o9GxF_FLSQA` | `youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://youtube.com/shorts/rq2WlOQa9zE` | `youtube.com` | external | `src/portfolio/notion/snapshot.json` |
-| `https://yusuke-kim.com` | `yusuke-kim.com` | external | `src/contact/channels.json`, `src/personal/handle-map/Page.preview.ts` |
+| `https://yusuke-kim.com` | `yusuke-kim.com` | external | `src/personal/handle-map/Page.preview.ts` |
 | `https://yusuke-kim.com/about` | `yusuke-kim.com` | external | `src/about/profile/career.ts`, `src/about/profile/skills.ts` |
 | `https://zenn.dev/361do_sleep` | `zenn.dev` | external | `src/about/profile/links.ts`, `src/personal/handle-map/Page.preview.ts` |
 

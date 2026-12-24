@@ -3645,7 +3645,6 @@
 				"files": [
 					"src/about/profile/data.ts",
 					"src/about/profile/links.ts",
-					"src/contact/channels.json",
 					"src/home/guide/ledger.ts",
 					"src/personal/handle-map/Page.preview.ts"
 				]
@@ -4850,7 +4849,6 @@
 				"kind": "origin",
 				"id": false,
 				"files": [
-					"src/contact/channels.json",
 					"src/editorial/menu/route-labels.ts",
 					"src/editorial/share/contract.json",
 					"src/editorial/structured-data/contract.json",
@@ -5255,6 +5253,7 @@
 				"id": false,
 				"files": [
 					"src/about/profile/links.ts",
+					"src/contact/channels.json",
 					"src/personal/handle-map/Page.preview.ts"
 				]
 			},
@@ -5897,6 +5896,7 @@
 				"id": false,
 				"files": [
 					"src/about/profile/links.ts",
+					"src/contact/channels.json",
 					"src/personal/handle-map/Page.preview.ts"
 				]
 			},
@@ -5979,6 +5979,7 @@
 				"id": false,
 				"files": [
 					"src/about/profile/links.ts",
+					"src/contact/channels.json",
 					"src/personal/handle-map/Page.preview.ts"
 				]
 			},
@@ -6260,6 +6261,7 @@
 				"files": [
 					"src/about/profile/data.ts",
 					"src/about/profile/links.ts",
+					"src/contact/channels.json",
 					"src/personal/handle-map/Page.preview.ts"
 				]
 			},
@@ -6620,7 +6622,6 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/contact/channels.json",
 					"src/personal/handle-map/Page.preview.ts"
 				]
 			},

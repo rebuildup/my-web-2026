@@ -2,151 +2,142 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { ContactPage } from './page.tsx';
-import { RAW_CHANNELS, getVisibleChannels } from './public.ts';
+import { getPublishedPublicChannels } from './public.ts';
 import type { PublicContactChannel } from './public.ts';
 
 /**
- * The states a visitor can receive from `/contact` (Issues #832, #833).
+ * The states a visitor can receive from `/contact` (Issues #832, #832,
+ * #1558).
  *
  * `renderToStaticMarkup` is the shipped rendering path, so what is
  * asserted here is the markup a browser receives. The deployment is
- * observed by `tests/browser/pages/contact.spec.ts`; this file pins the copy defect
- * that spec could not see: the empty state used to print the
- * repository path an operator would edit, which is internal
- * instruction text on a public surface.
+ * observed by `tests/browser/pages/contact.spec.ts`; this file pins the
+ * two copy contracts that spec cannot see:
  *
- * Issue #833 adds the audit contract: display validity (`active` +
- * confirmable `verified_at`) decides listing; audit freshness
- * (`fresh` / `due`) decides the note. A `due` channel stays listed
- * with a re-verification note, and the empty state distinguishes
- * "no channels exist" from "channels exist but none are confirmable".
+ *   1. The page never prints internal bookkeeping — no repository path,
+ *      no schema field name, no issue reference, no audit vocabulary.
+ *      (Issue #837's public-copy gate covers the same ground by rule;
+ *      this asserts it for the rendered `/contact` markup.)
+ *   2. The page carries none of the model Issue #1558 retired: no
+ *      「verified」 / 「要再検証」 label, no relative day count, no audit
+ *      notice, no internal channel count.
  */
 
 const CHANNEL: PublicContactChannel = {
 	id: 'example',
-	label: 'Example',
-	labelEn: 'Example',
+	label: 'X (Example)',
+	service: 'x',
+	handle: '@example',
 	purpose: 'technical',
 	url: 'https://example.com/',
-	verifiedDaysAgo: 0,
-	audit: 'fresh',
-};
-
-const DUE_CHANNEL: PublicContactChannel = {
-	...CHANNEL,
-	id: 'due-example',
-	verifiedDaysAgo: 45,
-	audit: 'due',
 };
 
 /** Internal identifiers that must never reach a visitor. */
 const INTERNAL_FRAGMENTS = ['src/contact', 'channels.json', 'verified_at', 'active: true'];
 
-describe('/contact empty state', () => {
-	const html = renderToStaticMarkup(<ContactPage channels={[]} empty unverifiableCount={0} />);
+/** The verification-ledger vocabulary Issue #1558 removed. */
+const RETIRED_VOCABULARY = ['verified', '検証', '要再検証', '再検証', 're-verified'];
 
-	it('renders the empty marker', () => {
-		expect(html).toContain('data-testid="contact-empty"');
-		expect(html).toContain('data-empty-reason="none"');
+/** A day count such as 「45 日前」 must not appear anywhere. */
+const DAY_COUNT = /\d+\s*日前/;
+
+describe('/contact page composition', () => {
+	const html = renderToStaticMarkup(<ContactPage channels={[CHANNEL]} />);
+
+	it('renders one h1 naming the page', () => {
+		expect(html.match(/<h1/g) ?? []).toHaveLength(1);
+		expect(html).toContain('連絡');
+	});
+
+	it('renders each published channel as a whole-tile external link', () => {
+		expect(html).toContain('data-testid="contact-channels"');
+		expect(html).toContain('data-channel-id="example"');
+		// The anchor wraps the tile content — service, handle and purpose
+		// are INSIDE the link, so the accessible name is the visible text
+		// (SC 2.5.3).
+		const link = html.match(/<a[^>]*data-testid="contact-channel-link"[^>]*>.*?<\/a>/s)?.[0] ?? '';
+		expect(link).toContain('X (Example)');
+		expect(link).toContain('@example');
+		expect(link).toContain('技術的な話題・不具合の報告');
+		expect(link).toContain('href="https://example.com/"');
+		expect(link).toContain('rel="noopener noreferrer"');
+		expect(link).toContain('target="_blank"');
+	});
+
+	it('names the purpose of every route', () => {
+		expect(html).toContain('技術的な話題・不具合の報告');
 	});
 
 	it('does not print a repository path or a schema field name', () => {
 		for (const fragment of INTERNAL_FRAGMENTS) {
+			expect(html, `page leaked ${fragment}`).not.toContain(fragment);
+		}
+	});
+
+	it('carries none of the retired verification vocabulary', () => {
+		for (const fragment of RETIRED_VOCABULARY) {
+			expect(html, `page still prints ${fragment}`).not.toContain(fragment);
+		}
+		expect(html).not.toMatch(DAY_COUNT);
+	});
+
+	it('offers the two neighbouring routes as links, without repeating them', () => {
+		expect(html).toContain('href="/links"');
+		expect(html).toContain('href="/commission"');
+		// No price, no form: the page routes a conversation, it does not
+		// run one.
+		expect(html).not.toMatch(/<form/);
+		expect(html).not.toMatch(/¥|円|price/i);
+	});
+});
+
+describe('/contact empty state', () => {
+	const html = renderToStaticMarkup(<ContactPage channels={[]} />);
+
+	it('renders the empty marker and no tile', () => {
+		expect(html).toContain('data-testid="contact-empty"');
+		expect(html).not.toContain('data-channel-id');
+	});
+
+	it('still names the route that always exists', () => {
+		expect(html).toContain('href="/links"');
+	});
+
+	it('reports no count and no internal state', () => {
+		// The old empty state distinguished "0 channels" from "channels
+		// exist but none are confirmable". That distinction was internal.
+		expect(html).not.toContain('data-empty-reason');
+		for (const fragment of [...INTERNAL_FRAGMENTS, ...RETIRED_VOCABULARY]) {
 			expect(html, `empty state leaked ${fragment}`).not.toContain(fragment);
 		}
 	});
-
-	it('does not render a channel row', () => {
-		expect(html).not.toContain('data-channel-id');
-	});
 });
 
-describe('/contact empty state — channels exist but none are confirmable', () => {
-	const html = renderToStaticMarkup(<ContactPage channels={[]} empty unverifiableCount={2} />);
+describe('the shipped channel file', () => {
+	const channels = getPublishedPublicChannels();
 
-	it('marks the reason as unverifiable, distinct from "no channels"', () => {
-		expect(html).toContain('data-empty-reason="unverifiable"');
-		expect(html).toContain('要再検証');
-	});
-});
-
-describe('/contact populated state', () => {
-	const html = renderToStaticMarkup(
-		<ContactPage channels={[CHANNEL]} empty={false} unverifiableCount={0} />,
-	);
-
-	it('renders the channel row with a safe external link', () => {
-		expect(html).toContain('data-channel-id="example"');
-		expect(html).toContain('https://example.com/');
-		expect(html).toContain('rel="noopener noreferrer"');
-		expect(html).toContain('target="_blank"');
+	it('publishes at least one route', () => {
+		expect(channels.length).toBeGreaterThan(0);
 	});
 
-	it('renders the purpose label', () => {
-		expect(html).toContain('技術的な議論');
-	});
-
-	it('renders no empty state and no audit-due notice for a fresh channel', () => {
-		expect(html).not.toContain('data-testid="contact-empty"');
-		expect(html).not.toContain('data-testid="contact-audit-due"');
-		// The row itself must not carry the re-verification note (the
-		// SectionHeading description legitimately names the feature).
-		const row = html.slice(html.indexOf('data-channel-id="example"'));
-		expect(row).not.toContain('要再検証');
-	});
-});
-
-describe('/contact audit-due state (Issue #833)', () => {
-	const html = renderToStaticMarkup(
-		<ContactPage channels={[DUE_CHANNEL]} empty={false} unverifiableCount={0} />,
-	);
-
-	it('keeps the due channel listed — age alone never removes a verified route', () => {
-		expect(html).toContain('data-channel-id="due-example"');
-		expect(html).toContain('https://example.com/');
-	});
-
-	it('labels the row as re-verification due instead of freshly verified', () => {
-		expect(html).toContain('要再検証');
-		expect(html).toContain('re-verification due');
-		expect(html).not.toContain('verified 45 days ago<');
-	});
-
-	it('renders the audit-due notice', () => {
-		expect(html).toContain('data-testid="contact-audit-due"');
-	});
-});
-
-/**
- * The shipped list as of the verification date (Issue #832).
- *
- * The clock is pinned to the day every channel was measured, so this
- * does not become a time bomb; what it pins is that the file shipped
- * with at least one *verified* channel — the state whose absence made
- * production render the internal empty state — and that a retired
- * channel stays retired until someone re-verifies it.
- */
-describe('shipped channels.json', () => {
-	const VERIFIED_AT = Date.UTC(2026, 10, 3, 12, 0, 0);
-	const visible = getVisibleChannels(VERIFIED_AT);
-
-	it('has at least one channel that passes the display-validity gate', () => {
-		expect(visible.length).toBeGreaterThan(0);
-	});
-
-	it('never surfaces an inactive channel', () => {
-		const visibleIds = new Set(visible.map((entry) => entry.channel.id));
-		for (const channel of RAW_CHANNELS.filter((entry) => !entry.active)) {
-			expect(visibleIds.has(channel.id), `${channel.id} is inactive but visible`).toBe(false);
+	it('publishes no repository as a personal contact route', () => {
+		for (const channel of channels) {
+			expect(channel.service, `${channel.id} is a repository, not a contact route`).not.toBe(
+				'github',
+			);
 		}
 	});
 
-	it('dates every channel at or before the verification day', () => {
-		for (const channel of RAW_CHANNELS) {
-			expect(
-				Date.parse(`${channel.verified_at}T00:00:00Z`),
-				`${channel.id} claims a future verification`,
-			).toBeLessThanOrEqual(VERIFIED_AT);
+	it('sends every route off-origin over https', () => {
+		for (const channel of channels) {
+			expect(channel.url, channel.id).toMatch(/^https:\/\//);
+		}
+	});
+
+	it('states a handle and a purpose for every route', () => {
+		for (const channel of channels) {
+			expect(channel.handle.length, channel.id).toBeGreaterThan(0);
+			expect(channel.purpose.length, channel.id).toBeGreaterThan(0);
 		}
 	});
 });

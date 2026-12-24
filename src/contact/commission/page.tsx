@@ -408,8 +408,7 @@ function ContactSection() {
 				<p lang="ja" className={css(bodySansMdReset, { margin: '0', marginBlockStart: '4' })}>
 					連絡は
 					<TextLink href="/contact">/contact</TextLink>
-					に掲載している verified channel
-					経由で行います。このページにはメールアドレスを直接掲載していません。
+					に掲載している連絡経路 から行います。このページにはメールアドレスを直接掲載していません。
 				</p>
 				<p lang="ja" className={css(noteSansSmBare, { margin: '0', marginBlockStart: '3' })}>
 					通話などでのミーティングの対応は行っていません。料金は公開していません。受付再開後、依頼内容に応じて個別にお見積もりします。

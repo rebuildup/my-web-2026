@@ -40,7 +40,7 @@ import {
 	eyebrowMonoXs,
 	noteSansMdPlain,
 	noteSansSm,
-	sizeTitle,
+	pageTitleHero,
 } from '../editorial/primitives/type/shared-styles.ts';
 import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
 import { getCompactPrivacyNotice } from '../home/privacy/load.ts';
@@ -355,17 +355,7 @@ function ToolsIndexRoute() {
 						<span className={css(eyebrowMonoSm, { color: 'text.muted' })}>
 							Tools · {available.length} 個
 						</span>
-						<h1
-							id="tools-hero-title"
-							className={css(sizeTitle, {
-								fontFamily: 'heading',
-								fontWeight: '700',
-								lineHeight: '1.25',
-								color: 'text.default',
-								margin: '0',
-								textWrap: 'balance',
-							})}
-						>
+						<h1 id="tools-hero-title" className={css(pageTitleHero)}>
 							ツール
 						</h1>
 						<p lang="ja" className={css(bodySansMd, { margin: '0', textWrap: 'pretty' })}>

@@ -96,7 +96,7 @@ async function readToolDisplayName(slug: string): Promise<string> {
  */
 const NAV_OPT_IN_PAGES: ReadonlyArray<{ path: string; h1: RegExp }> = [
 	{ path: '/about', h1: /木村友亮/ },
-	{ path: '/contact', h1: /Contact/ },
+	{ path: '/contact', h1: /連絡/ },
 	{ path: '/tools', h1: /ツール/ },
 	// Issue #1556 rebuilt the catalogue as four views: the `h1` now names
 	// the page AND the active view (「制作物 / All · 79」), so the nav's

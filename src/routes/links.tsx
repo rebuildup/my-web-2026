@@ -29,7 +29,7 @@ export const Route = createFileRoute('/links')({
 	head: () => {
 		const title = 'リンク集 / Links — rebuildup.dev';
 		const description =
-			'公開している外部アカウントとサイト内ページの一覧。連絡先は /contact の verified channel を参照。';
+			'公開している外部アカウントとサイト内ページの一覧。連絡先は /contact の連絡経路を参照。';
 		const url = 'https://rebuildup.dev/links';
 		return {
 			meta: [

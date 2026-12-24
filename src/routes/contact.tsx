@@ -10,23 +10,24 @@ import { getHomeReactions } from '../home/public.ts';
 import { ReactionsWidget } from '../home/reactions/widget.tsx';
 
 /**
- * `/contact` route (Issue #103, Issue #199).
+ * `/contact` route (Issue #103, Issue #199, rebuilt by Issue #1558).
  *
- * Per the contact-surface decision doc in `docs/decisions/` (see
- * the issue-ticket for the file name; the release-trunk slug in
- * the filename is not a current-version claim). Decision §「/contact」:
+ * Contract (owner decision 2026-12-24, recorded on Issue #1558):
  *
- *   - Lists only channels that are currently `active` AND whose
- *     `verified_at` is inside the freshness window (30 days).
- *   - The list is fail-closed: an unverified channel MUST NOT
- *     appear, even if it lives in `channels.json`.
- *   - No pricing / commission / shop affordance.
- *   - No form submit (no backend endpoint).
+ *   - The page exists so a visitor can pick a route to reach the
+ *     person. It lists the channels the owner PUBLISHED
+ *     (`src/contact/channels.json#active`) and states what each is for.
+ *   - Publication is the gate, not elapsed time. There is no
+ *     `verified_at` in the record and no date in the payload, the meta
+ *     description or the rendered text.
+ *   - A repository is not a contact route: the site's own source used
+ *     to be the only listed channel, and it is retired.
+ *   - No form submit (no backend endpoint), no pricing, no invented
+ *     address.
  *
- * The data layer (`src/contact/public.ts`) is the sole place that
- * reads `channels.json` and runs the gate. The route only calls
- * `getContactChannels()` once and passes the projected
- * loader.
+ * The data layer (`src/contact/public.ts`) is the sole place that reads
+ * `channels.json` and runs the gate; the route calls
+ * `getContactChannels()` once and passes the projected result down.
  *
  * Chrome convention (Issue #199, revised by Issue #1616). The shared
  * header is mounted once at the `__root` level — see
@@ -37,25 +38,22 @@ export const CONTACT_REACTIONS_TARGET = 'contact-page';
 
 export const Route = createFileRoute('/contact')({
 	loader: async () => {
-		const { channels, unverifiableCount } = await getContactChannels();
+		const { channels } = await getContactChannels();
 		const [reactions, privacyNotice] = await Promise.all([
 			getHomeReactions({ data: { target: CONTACT_REACTIONS_TARGET } }),
 			// Issue #370 — compact data-notice pointer for the reaction
 			// surface below (see `src/routes/about.tsx`).
 			getCompactPrivacyNotice(),
 		]);
-		return {
-			channels,
-			empty: channels.length === 0,
-			unverifiableCount,
-			reactions,
-			privacyNotice,
-		};
+		return { channels, reactions, privacyNotice };
 	},
 	head: () => {
 		const title = 'Contact — rebuildup.dev';
+		// Issue #1558 — the description states what the page is for. The
+		// old one led with 「re-verified」, which described the owner's
+		// audit clock rather than anything a visitor can use.
 		const description =
-			'現在 re-verified されている contact channel だけを掲載しています。Channel は用途別に明示しています。';
+			'公開している連絡経路の一覧です。各アカウントの用途を添えているので、用件に合うものを選べます。';
 		return {
 			meta: [
 				{ charSet: 'utf-8' },
@@ -74,12 +72,12 @@ export const Route = createFileRoute('/contact')({
 });
 
 function ContactRoute() {
-	const { channels, empty, unverifiableCount, reactions, privacyNotice } = Route.useLoaderData();
+	const { channels, reactions, privacyNotice } = Route.useLoaderData();
 	return (
 		<>
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
-			<ContactPage channels={channels} empty={empty} unverifiableCount={unverifiableCount} />
+			<ContactPage channels={channels} />
 			{/* Issue #1657 — the page end is the shared closing band:
 			    the reaction widget on the reading measure, the retention
 			    pointer as its footnote. Not a hand-rolled wrapper. */}

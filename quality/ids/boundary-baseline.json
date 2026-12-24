@@ -3,41 +3,6 @@
 	"version": 1,
 	"findings": [
 		{
-			"file": "src/contact/channels.json",
-			"rule": "field-name",
-			"match": "verified_at"
-		},
-		{
-			"file": "src/contact/channels.json",
-			"rule": "issue-ref",
-			"match": "Issue #103"
-		},
-		{
-			"file": "src/contact/channels.json",
-			"rule": "issue-ref",
-			"match": "Issue #832"
-		},
-		{
-			"file": "src/contact/channels.json",
-			"rule": "repo-path",
-			"match": "docs/personal/domain.md"
-		},
-		{
-			"file": "src/contact/channels.json",
-			"rule": "repo-path",
-			"match": "docs/personal/owner.md"
-		},
-		{
-			"file": "src/contact/channels.json",
-			"rule": "repo-path",
-			"match": "docs/verification/contact/channel-verification-2026-11-03.md."
-		},
-		{
-			"file": "src/contact/schema.ts",
-			"rule": "field-name",
-			"match": "verified_at"
-		},
-		{
 			"file": "src/editorial/errors/rules/contract.ts",
 			"rule": "repo-path",
 			"match": "docs/domain/surface/integrations.md"

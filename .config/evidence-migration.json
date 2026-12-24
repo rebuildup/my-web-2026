@@ -5,12 +5,12 @@
 		"path": "scripts/check/repo/evidence-manifest.mjs",
 		"oid": "36ebcfbcb7ebb18473a10684c2fc77de079b4fcf"
 	},
-	"as_of": "841cae492f033efee536bc84d556a6758f8c88a1",
+	"as_of": "a8c567a8299938b208aedceb268ae1db3a87e117",
 	"files": {
 		"docs/migration/README.md": "5bfca841025a3a071215bd547a691b5923fcf864",
 		"docs/migration/evidence.status.json": "14bb68d06883fe161b0dacd3a6a0bc3bec8d9844",
 		"docs/migration/notion-cms-audit-2026-11-01.md": "54c7c314be2724f0ed3edd1176291666284caa96",
-		"docs/migration/notion-cms-integrations-scope-draft.md": "97dc9c830f1746ded25e931e3d9ff9859fe56e4d",
+		"docs/migration/notion-cms-integrations-scope-draft.md": "0002d9820c3d8cfb6f6b3ffa7ca2bb438b423c7a",
 		"docs/migration/personal-data-review/corpus.json": "d43c10571681b9acfb30fbd1405a9ef8919f925f",
 		"docs/migration/personal-data-review/evidence.status.json": "286bb35d198d5125633d2af4b0ab94c2c61ede59",
 		"docs/migration/phase-3-plus-prod-flip-preflight-2026-09-27.md": "4ba515060b29588a8de69bdd9acf8e6bfab57cf0",

@@ -71,16 +71,6 @@ function collectFiles(path) {
 	});
 }
 
-// A per-release publication record names the release it describes, so it is a
-// historical document (the same category as an ADR or a migration), not an
-// active surface that merely repeats the current version. The exemption is one
-// literal subtree — never `src/portfolio` at large — so a new release literal
-// anywhere else under `src/` still fails.
-const HISTORICAL_RECORD_DIRS = ['src/portfolio/publication'];
-function isHistoricalRecord(path) {
-	return HISTORICAL_RECORD_DIRS.some((dir) => path.startsWith(`${dir}/`));
-}
-
 const activePaths = [
 	'README.md',
 	'.dev.vars.example',
@@ -88,9 +78,19 @@ const activePaths = [
 	...collectFiles('test'),
 	...collectFiles('browser'),
 	...collectFiles('scripts'),
-].filter((path) => !isHistoricalRecord(path));
+];
+// `src/portfolio/publication/<version>/` holds published release snapshots:
+// explicitly historical records whose manifests legitimately name past
+// releases (guard#179 / Issue #1623). The exemption is one literal subtree,
+// never `src/portfolio` at large: a literal anywhere else under `src/` still
+// fails.
+const historicalRecordPrefixes = ['src/portfolio/publication/'];
 const releaseLiteral = /(?<![\d.])v?0\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?![\d.])/;
-const offenders = activePaths.filter((path) => releaseLiteral.test(readFileSync(path, 'utf8')));
+const offenders = activePaths.filter(
+	(path) =>
+		!historicalRecordPrefixes.some((prefix) => path.startsWith(prefix)) &&
+		releaseLiteral.test(readFileSync(path, 'utf8')),
+);
 if (offenders.length > 0) {
 	throw new Error(
 		[

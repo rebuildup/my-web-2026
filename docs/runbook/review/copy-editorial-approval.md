@@ -376,6 +376,7 @@ data / schema / 純ロジックが混在するため、**ファイル 1 個ず�
 | `src/legal/inventory.ts` | 記録の **schema reader**。`J` 系の finding は **Storybook サンプルの中だけ**に描画され、公開面には出ない |
 | `src/legal/inventory-table.ts` | Storybook の roster 射影。公開面に載ることはない |
 | `src/portfolio/notion/snapshot.json` | `scripts/sync/portfolio-notion.mjs` が owner 管理の Notion データソースから書き出す生成 projection。本文はこの repository で著されたものではなく、expression 単位の owner review record は存在できない（ingest のたびに gate が再オープンするため）。copy を黙って落とすのではない — `scripts/check-stale/content-review.mjs` は同じ本文を article source `notion-import` として宣言しており、そこでは `unobserved` として report され、reviewed とは決して扱われない |
+| `src/portfolio/publication/**` | 公開済み release snapshot の記録（`manifest.json` と asset）であり、publish pipeline の入力データ。visitor が読む文字列を持たず、runtime の `src/` コードからも参照されない（consumer は `scripts/publish/` と `scripts/check/` のみ）。manifest 内の provenance 注記は公開 artifact の来歴であって editorial copy ではない（Issue #1623 / guard#179 で `release-assets/` から移設） |
 | `**/*.stories.tsx` / `**/fixtures/**` / `**/fixtures.ts` / `**/*.md` / `**/*.test.*` | サンプル・デモ・内部文書・テスト。publish される copy ではない。`**/fixtures.ts` は `**/fixtures/**` と同じ fixture の file 版で、テストデータ module を visitor copy として数えない |
 
 この表の除外は **宣言として残す** ガードである。上の 9 ファイルは

@@ -216,29 +216,16 @@ export default defineConfig({
 		clientBundleGraphPlugin(),
 		// LOCAL_API_MODE=mock dev-server passthrough (Issue #186).
 		//
-		// `wrangler.jsonc#vars` is intentionally not extended with
-		// `LOCAL_API_MODE` (production must never see it), and
-		// `wrangler.jsonc#secrets.required` is the deploy-time contract
-		// (ADR-0015 §9) — adding a non-secret var there would widen
-		// the deploy-time required-secret set. Wrangler's
-		// `getVarsForDev` therefore filters `.dev.vars` entries down
-		// to `vars ∪ secrets.required` (see `node_modules/wrangler/.../
-		// cli.js#getVarsForDev`), so a plain `LOCAL_API_MODE=mock` in
-		// `.dev.vars` never reaches `c.env` and the gate at
-		// `src/http/hono.ts` falls through to the real routers.
-		//
-		// The `config()` callback injects the value (only) into
-		// `workerConfig.vars` at config-load time. Once the key lives
-		// in `vars`, the wrangler filter `key in result` lets the same
-		// value through as a plain-text binding to workerd, and the
-		// gate's `c.env.LOCAL_API_MODE === 'mock'` check fires. When
-		// `.dev.vars` is absent or carries no `LOCAL_API_MODE`, the
-		// callback returns `undefined` and the production boundary
-		// runs unchanged.
+		// Historically (plugin 1) this plugin's `config()` callback
+		// injected the value into `workerConfig.vars` at config-load
+		// time: wrangler's `getVarsForDev` filtered `.dev.vars` entries
+		// down to `vars ∪ secrets.required`, so a plain
+		// `LOCAL_API_MODE=mock` in `.dev.vars` never reached `c.env` and
+		// the gate at `src/http/hono.ts` fell through to the real
+		// routers. The injection was mode-blind, though, which leaked
+		// the mock gate into a production build.
 		// Issue #247: `LOCAL_API_MODE` moved into the mode-aware
-		// `cloudflare.config.ts`. The plugin-2 `config` customizer is
-		// mode-blind, so keeping the injection here leaked the mock gate
-		// into a production build.
+		// `cloudflare.config.ts`, so the customizer is gone.
 		cloudflare({
 			'viteEnvironment': { name: 'ssr' },
 			// Issue #377 — `remoteBindings` points the D1 / R2 bindings

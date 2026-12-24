@@ -1209,8 +1209,8 @@
 				{
 					"id": "declared-secret-names",
 					"classification": "internal",
-					"description": "The names the Wrangler configuration declares as required, which is the source-controlled half of the contract.",
-					"source_of_truth": "wrangler.jsonc"
+					"description": "The names the Worker configuration declares as required, which is the source-controlled half of the contract.",
+					"source_of_truth": "cloudflare.config.ts"
 				},
 				{
 					"id": "deployment-credentials",
@@ -1238,7 +1238,7 @@
 					"label": "Worker secret bindings",
 					"zone": "trusted",
 					"assets": ["runtime-secret-values"],
-					"source": "wrangler.production.jsonc"
+					"source": "scripts/_cloudflare/contract.mjs"
 				}
 			],
 			"boundaries": [

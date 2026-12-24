@@ -35,14 +35,15 @@
  *    binary; `--file` consumes YAML without shell interpretation).
  * 3. Write the fresh value to the **Worker** under:
  *      - `BETTER_AUTH_SECRET`     = `<fresh>`
- *    via `wrangler secret bulk -c wrangler.production.jsonc` with
- *    stdin JSON (single subprocess pattern; no interactive prompts).
+ *    via the repository Worker-secret adapter
+ *    (`scripts/_worker/secrets.mjs` — a Cloudflare REST API Merge
+ *    Patch; single request, no interactive prompts).
  *    `BETTER_AUTH_SECRETS` is NOT bound to the Worker in this rotation
  *    (the Phase 3+ flip is a separate ticket — Issue #89).
  * 4. Verify each write with a status-only signal:
  *      - **Infisical**: HTTPS GET read-back, `timingSafeEqual` against
  *        the in-process fresh value (byte-equality, no value printed).
- *      - **Worker**: `wrangler secret list --format json` — name-only
+ *      - **Worker**: Cloudflare API secret-binding listing — name-only
  *        (Cloudflare does NOT expose secret values for read-back; name
  *        presence is the strongest verification available).
  *
@@ -60,9 +61,10 @@
  *    error message, GitHub comment, chat output, or temp filename.
  *  - All subprocess spawns use `shell: false` and explicit JSON argv
  *    arrays. No `sh -c`, no `bash -c`, no command substitution.
- *  - All wrangler mutations use `wrangler secret bulk` with stdin
- *    JSON. `wrangler secret put` / `wrangler secret delete` are NOT
- *    used (interactive `confirm()` would block).
+ *  - All Worker secret mutations go through the repository adapter
+ *    (`scripts/_worker/secrets.mjs`) as a single REST Merge Patch.
+ *    Interactive CLI mutation commands (`put` / `delete`) are NOT
+ *    used (an interactive `confirm()` would block).
  *  - **Subprocess env isolation** (PR #140 re-review, 2026-09-28):
  *    two distinct subprocess env contracts:
  *      - `buildInfisicalEnv(baseEnv, token)` keeps the writer
@@ -281,7 +283,7 @@ function buildInfisicalYamlContent(freshSecret) {
 }
 
 /**
- * Build the JSON payload for `wrangler secret bulk` stdin. Only the
+ * Build the JSON payload for the Worker-secret Merge Patch. Only the
  * legacy binding is updated — `BETTER_AUTH_SECRETS` is NOT bound to
  * the Worker in this rotation (the Phase 3+ flip is a separate
  * ticket — Issue #89).
@@ -849,10 +851,10 @@ async function main() {
 			`  2. write Infisical ${args.envName}: BETTER_AUTH_SECRET = <fresh> + BETTER_AUTH_SECRETS = 1:<fresh>`,
 		);
 		console.log(
-			`  3. write Worker ${SECRET_NAME_LEGACY} = <fresh> via wrangler secret bulk (stdin JSON)`,
+			`  3. write Worker ${SECRET_NAME_LEGACY} = <fresh> via the Worker-secret adapter (Cloudflare Merge Patch)`,
 		);
 		console.log(
-			'  4. verify: HTTPS GET read-back + timingSafeEqual (Infisical) + wrangler secret list (Worker names)',
+			'  4. verify: HTTPS GET read-back + timingSafeEqual (Infisical) + Worker secret-name listing (API, names only)',
 		);
 		console.log('[dry-run] no side effects; pass --execute to apply (operator gate required)');
 		return;
@@ -1024,16 +1026,16 @@ async function main() {
 	// Issue #247: a single-binding create/update. The versioned binding
 	// is NOT re-sent, so the legacy-audit and versioned states stay
 	// independent (#243).
-	const wranglerResult = await runWorkerSecretWrite({
+	const workerWriteResult = await runWorkerSecretWrite({
 		changes: { [SECRET_NAME_LEGACY]: freshSecret },
 		env: process.env,
 		execute: args.mode === 'execute',
 	});
-	if (wranglerResult.signal) {
+	if (workerWriteResult.signal) {
 		// Partial failure — Infisical fresh succeeded but Worker fresh did not.
 		if (infisicalWriteSucceeded && args.mode === 'execute') {
 			console.error(
-				`[execute] PARTIAL FAILURE: Infisical ${args.envName} holds the fresh value, but Worker ${SECRET_NAME_LEGACY} write was terminated by signal ${wranglerResult.signal}.`,
+				`[execute] PARTIAL FAILURE: Infisical ${args.envName} holds the fresh value, but Worker ${SECRET_NAME_LEGACY} write was terminated by signal ${workerWriteResult.signal}.`,
 			);
 			console.error(
 				'[execute] DO NOT re-run --execute (that would generate a NEW fresh value and overwrite Infisical again).',
@@ -1043,12 +1045,12 @@ async function main() {
 			);
 			process.exit(3);
 		}
-		throw new Error(`wrangler terminated by signal ${wranglerResult.signal}`);
+		throw new Error(`Worker secret write terminated by signal ${workerWriteResult.signal}`);
 	}
-	if (wranglerResult.code !== 0) {
+	if (workerWriteResult.code !== 0) {
 		if (infisicalWriteSucceeded && args.mode === 'execute') {
 			console.error(
-				`[execute] PARTIAL FAILURE: Infisical ${args.envName} holds the fresh value, but Worker ${SECRET_NAME_LEGACY} write failed with exit=${wranglerResult.code}.`,
+				`[execute] PARTIAL FAILURE: Infisical ${args.envName} holds the fresh value, but Worker ${SECRET_NAME_LEGACY} write failed with exit=${workerWriteResult.code}.`,
 			);
 			console.error(
 				'[execute] DO NOT re-run --execute (that would generate a NEW fresh value and overwrite Infisical again).',
@@ -1058,7 +1060,7 @@ async function main() {
 			);
 			process.exit(3);
 		}
-		throw new Error(`wrangler secret bulk exited with status ${wranglerResult.code}`);
+		throw new Error(`Worker secret write failed with status ${workerWriteResult.code}`);
 	}
 
 	// Stage 3 — Worker binding-name verification (no value read-back).
@@ -1067,7 +1069,7 @@ async function main() {
 	const hasLegacy = bindings.includes(SECRET_NAME_LEGACY);
 	if (!hasLegacy) {
 		throw new Error(
-			`Worker binding-name verification failed: ${SECRET_NAME_LEGACY} not present in wrangler secret list (got: [${bindings.join(', ')}])`,
+			`Worker binding-name verification failed: ${SECRET_NAME_LEGACY} not present in the Worker secret-name listing (got: [${bindings.join(', ')}])`,
 		);
 	}
 

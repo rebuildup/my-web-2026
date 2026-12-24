@@ -34,8 +34,8 @@ import { ACCOUNT_ID } from '../_cloudflare/identity.mjs';
  *      payload (including multi-line `infisical user get token`
  *      output).
  *   6. `resolveCloudflareAccountId` selects the account id from
- *      `CLOUDFLARE_ACCOUNT_ID` env (preferred) or
- *      `wrangler.production.jsonc#account_id` (committed SoT).
+ *      `CLOUDFLARE_ACCOUNT_ID` env (preferred) or the committed SoT
+ *      (`scripts/_cloudflare/identity.mjs#ACCOUNT_ID`).
  *   7. **No source line that takes a client secret value to
  *      stdout / log / error.** The script must not echo
  *      `clientSecret` anywhere except as a request body field,

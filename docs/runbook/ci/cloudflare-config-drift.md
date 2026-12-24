@@ -239,7 +239,7 @@ hatch は存在しない（意図的）。
 | 対象 | なぜこの gate では閉じないか |
 | --- | --- |
 | Build Output（実際に deploy される artifact） | `pnpm run cloudflare:contract:check:build`（`validate:integration`）の責務。本 gate は source 側だけを見る |
-| `wrangler.production.jsonc`（production surface の**もう 1 枚のコピー**） | Issue #247 で Worker 設定の SoT は `cloudflare.config.ts` に 1 枚へ寄ったが、このファイルは残っており、operator tooling（`scripts/rotate-better/auth-secret.mjs` / `scripts/rotate-home/api-key.mjs` / `scripts/check-cf/secrets.mjs`）が読んでいる。**本 gate はこのファイルを比較しない**ので、ここと記録の drift は本 gate から見えない。production surface の実体として gate が比較するのは `cloudflare.config.ts` 側だけ |
+| `cloudflare.config.ts` と quality ledger の記録 | Issue #247 で Worker 設定の SoT は `cloudflare.config.ts` 1 枚へ寄り、旧 `wrangler*.jsonc` pair は削除済み。本 gate は `cloudflare.config.ts` を比較対象に含むが、operator tooling（`scripts/rotate-better/auth-secret.mjs` / `scripts/rotate-home/api-key.mjs` / `scripts/check-cf/secrets.mjs`）が保持する knowledge のうち gate が静的に読めない部分（live Worker 実体等）との drift は本 gate から見えない |
 | Cloudflare Dashboard 実体（Workers Builds の build 変数、API token 権限、production branch 設定） | local tool から読めない。gate が検証できるのは「記録された command が `package.json` の実 script を指すこと」と「runbook が同じことを言っていること」まで |
 | live Worker の binding 状態（deploy 済み secret 名の一致） | remote read であり credential が必要。Infisical / Workers Builds の責務（ADR-0015 §9） |
 | header の値・合成セマンティクス・Tool grant | `pnpm run security:headers:check`（Issue #449）の責務。本 gate は coverage と nosniff baseline のみ |

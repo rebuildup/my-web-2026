@@ -6,7 +6,7 @@
 
 ## なぜログを「公開面」として扱うのか
 
-Worker の log stream は複数人が読む。運用者が `wrangler tail` で確認し、
+Worker の log stream は複数人が読む。運用者が `cf tail` / Cloudflare dashboard で確認し、
 vendor dashboard が複製し、Issue に貼られる。つまり **ログに書いた値は
 公開したのと同じ**。
 

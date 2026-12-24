@@ -85,7 +85,7 @@
 		{
 			"file": "src/portfolio/data/seed.ts",
 			"rule": "repo-path",
-			"match": "test/build/wrangler"
+			"match": "test/build/cf"
 		},
 		{
 			"file": "src/privacy/data-lifecycle.ts",

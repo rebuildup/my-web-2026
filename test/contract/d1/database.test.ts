@@ -10,7 +10,7 @@ import { REACTIONS_MIGRATIONS } from '../../support/reactions-schema.ts';
  * Runs in the `integration` project (workerd via
  * `@cloudflare/vitest-plugin`). The `cloudflare:test` virtual module
  * exposes the Worker entrypoint through `SELF.fetch(request)` and
- * the bindings declared in `wrangler.jsonc` through helpers like
+ * the bindings declared in `cloudflare.config.ts` through helpers like
  * `applyD1Migrations`.
  *
  * Schema bootstrap: the home route reads both `reactions` and
@@ -32,7 +32,7 @@ import { REACTIONS_MIGRATIONS } from '../../support/reactions-schema.ts';
  * `fs.readFile` them.
  *
  * Acceptance: /api/v1/db/ping returns 200 and the SELECT 1 row from
- * the D1 binding declared in `wrangler.jsonc`.
+ * the D1 binding declared in `cloudflare.config.ts`.
  */
 const D1 = () => env.DB;
 

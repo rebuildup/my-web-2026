@@ -40,7 +40,7 @@ import {
  *   - deleteImage removes the D1 row + R2 object when unreferenced.
  *
  * Runs in the workerd pool; the R2 binding is `env.MEDIA` (read
- * from `wrangler.jsonc`). The schema is inlined via
+ * from `cloudflare.config.ts`). The schema is inlined via
  * `applyD1Migrations` to match `migrations/0003_reactions.sql`.
  */
 

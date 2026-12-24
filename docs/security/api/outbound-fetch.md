@@ -183,8 +183,7 @@ one enforcement point and that point is not it.
 ## Operator contract
 
 1. **`global_fetch_strictly_public` must stay enabled** in
-   `wrangler.jsonc`, `wrangler.production.jsonc`, `cloudflare.config.ts`
-   and `vitest.config.ts`. The policy classifier runs *before* DNS, so it
+   `cloudflare.config.ts` (all modes) and `vitest.config.ts`. The policy classifier runs *before* DNS, so it
    cannot see what a hostname resolved to. The flag is what makes the
    runtime refuse a connection to a non-public address. Removing it
    silently downgrades this boundary from two layers to one.

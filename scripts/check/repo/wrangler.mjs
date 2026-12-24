@@ -71,11 +71,34 @@ const SELF = new Set([
  * unresolvable, which is a stronger statement than scanning text. What
  * this half adds is the self-executing scripts that cannot be imported.
  */
+/**
+ * Walk a directory tree and yield every file below it.
+ *
+ * Issue #247 closure review: the previous enumeration was TOP-LEVEL
+ * only, so a live wrangler reference in `scripts/lib/**` or
+ * `browser/prod/**` was invisible to this gate. Depth is not safety —
+ * a runtime path three levels down reaches Cloudflare just as really
+ * as one at the top.
+ */
+function walkFiles(root, relativePrefix = '') {
+	const entries = [];
+	for (const name of readdirSync(root, { withFileTypes: true })) {
+		if (name.name.startsWith('.')) continue; // no hidden / editor dirs
+		if (name.name === 'node_modules') continue;
+		const relative = relativePrefix ? join(relativePrefix, name.name) : name.name;
+		if (name.isDirectory()) {
+			entries.push(...walkFiles(join(root, name.name), relative));
+		} else {
+			entries.push(relative);
+		}
+	}
+	return entries;
+}
+
 const STATIC_TARGETS = [
-	...readdirSync(SCRIPTS_DIR)
-		.filter((name) => name.endsWith('.mjs') || name.endsWith('.ts'))
-		.filter((name) => !name.endsWith('.test.mjs'))
-		.map((name) => join('scripts', name)),
+	...walkFiles(SCRIPTS_DIR, 'scripts')
+		.filter((relative) => relative.endsWith('.mjs') || relative.endsWith('.ts'))
+		.filter((relative) => !relative.endsWith('.test.mjs')),
 	// Playwright specs are NOT excluded: unlike the `*.test.mjs` files
 	// above, a spec is real code that runs against a real environment,
 	// so a Wrangler call in one is genuine operational access.

@@ -49,7 +49,7 @@ Error: This Worker uses bindings that need to run remotely, even when
 developing locally, but the remote session could not be authenticated.
 ```
 
-The operator-side options are `wrangler login` on the workstation, or
+The operator-side options are a `cf` CLI login on the workstation, or
 a token that carries the permission the edge-preview API requires.
 **This is an operator action — no repository change can grant it.**
 

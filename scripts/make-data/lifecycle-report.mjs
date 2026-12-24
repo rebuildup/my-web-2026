@@ -81,11 +81,11 @@ const SUITES = [
  * This function answers the first half by reading `src/**` — comments
  * are stripped first, so prose about the absence of a purge job does
  * not read as a handler. The configuration half is asserted in
- * `scripts/make-data/lifecycle-report.test.mjs`, which may name
- * `wrangler.jsonc`: the static half of
+ * `scripts/make-data/lifecycle-report.test.mjs`, which may name the
+ * retired `wrangler*.jsonc` pair: the static half of
  * `pnpm run wrangler:independence:check` scans `scripts/**` but exempts
- * test files, and a runtime script must not reach the Wrangler config
- * at all.
+ * test files, and a runtime script must not reach any CLI config
+ * document at all.
  */
 export function findScheduledHandlers(fileTexts) {
 	const hits = [];

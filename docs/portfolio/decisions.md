@@ -184,7 +184,7 @@ when a client ships a stale cursor.
 follows once the operator attaches the `media.rebuildup.dev`
 custom domain at the R2 bucket level (not a code change — the
 Worker needs no route). The `MEDIA_PUBLIC_BASE_URL` value is
-pinned in `wrangler.production.jsonc#vars` so the Worker
+pinned in the production mode of `cloudflare.config.ts` so the Worker
 production deployment sees the canonical base URL without
 operator runtime action.
 
@@ -242,12 +242,12 @@ content that is identical for every visitor.
 
 **Implementation.**
 
-- `wrangler.production.jsonc#vars` — `MEDIA_PUBLIC_BASE_URL:
+- production mode of `cloudflare.config.ts` — `MEDIA_PUBLIC_BASE_URL:
   "https://media.rebuildup.dev"`. Non-secret config is committed
   to the repo so the operator does not need to set anything via
   the dashboard on every deploy. Production dry-run must include
   this entry.
-- `wrangler.jsonc` (local) — intentionally **omits**
+- the shared (local) mode — intentionally **omits**
   `MEDIA_PUBLIC_BASE_URL`. Local dev sees every URL as `null` and
   exercises the placeholder branch by default; the variable can
   be set explicitly when the operator wants to test the
@@ -270,7 +270,7 @@ domain `media.rebuildup.dev`) is the only piece of Decision 5
 that cannot be expressed as code. It lives in the Cloudflare
 account's R2 settings, not in this repository. The release gate
 that ships 0.5.0 must verify the attachment is live
-(read-back: `wrangler r2 bucket domain list` or dashboard) before
+(read-back: `cf r2 buckets domains custom list` or dashboard) before
 the production dry-run can prove a single image actually serves.
 The local dev path remains null, by design.
 

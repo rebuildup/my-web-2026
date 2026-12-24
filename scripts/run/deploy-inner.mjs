@@ -48,11 +48,11 @@ const _require = createRequire(import.meta.url);
 
 /**
  * Phase-specific 2-name contract (ADR-0015 §9). The deploy script's
- * required secrets list MUST match `wrangler.production.jsonc#secrets.required`
- * for the current phase. `scripts/check-infisical/coverage.mjs` enforces the
- * agreement. (The `wrangler.*.jsonc` files remain the config documents
- * `cloudflare.config.ts` is diffed against; Cloudflare mutations
- * themselves go through the official `cf` CLI only.)
+ * required secrets list MUST match the `bindings.secret()` names
+ * declared in `cloudflare.config.ts` (the single Worker-configuration
+ * SoT — Issue #247 removed the `wrangler*.jsonc` pair).
+ * `scripts/check-infisical/coverage.mjs` enforces the agreement.
+ * Cloudflare mutations themselves go through the official `cf` CLI only.
  *
  * Phase 3+ (Initial migration 完了後 — Issue #89): versioned 2-name with
  * audit-only legacy separator.
@@ -96,9 +96,17 @@ function parseArgs(argv) {
 	const args = { execute: false };
 	for (const arg of argv) {
 		if (arg.startsWith('--config=')) {
-			// Accepted and ignored. Production authorization now comes
-			// from the Build Output, not from a config path (Issue #247).
-			arg.slice('--config='.length);
+			// Rejected (Issue #247 converged state): the wrangler*.jsonc
+			// files this flag used to name are deleted, and production
+			// authorization comes from the Build Output, never from a
+			// config path. Accept-and-ignore here would let a stale
+			// caller silently proceed believing a dead config gate.
+			console.error(
+				'--config is no longer accepted: the wrangler*.jsonc configuration pair is removed ' +
+					'(Issue #247). Production authorization comes from the Build Output ' +
+					'(scripts/cf/build-output.mjs), not from a config path.',
+			);
+			process.exit(1);
 		} else if (arg === '--execute') {
 			args.execute = true;
 		} else if (arg === '--help' || arg === '-h') {

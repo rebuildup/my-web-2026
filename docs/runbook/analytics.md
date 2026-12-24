@@ -13,15 +13,16 @@ in client-side `gtag` snippets on every visitor's browser and is
 already visible in the network panel of every visitor's DevTools.
 However, because the operator wants to set / inspect the value from
 the Infisical dashboard (which only surfaces runtime secrets, not
-Wrangler `vars`), the value lives in Infisical `dev` / `prod` rather
-than in `wrangler.jsonc#vars`. Issue #187 performed this migration.
+Worker `vars`), the value lives in Infisical `dev` / `prod` rather
+than in a `cloudflare.config.ts` var. Issue #187 performed this
+migration.
 
 | Side | Location | Lifecycle |
 | --- | --- | --- |
 | Measurement ID value (`G-XXXXXXX`) | Infisical `dev` + `prod` under the name `GOOGLE_ANALYTICS_MEASUREMENT_ID` | Operator-managed via Infisical dashboard; never committed to source control |
-| `secrets.required` declaration | `wrangler.jsonc#secrets.required` and `wrangler.production.jsonc#secrets.required` | committed; tracks the runtime secret name |
+| Runtime secret declaration | `cloudflare.config.ts` secret bindings + `REQUIRED_RUNTIME_SECRETS` (`scripts/_cloudflare/contract.mjs`) | committed; tracks the runtime secret name |
 | Seed placeholder `G-PLACEHOLDER000` | `scripts/infisical/seed.mjs` (dev only; prod placeholder is operator-seeded) | seeded once at merge time; replaced with the real `G-XXXXXXX` BEFORE traffic is cut |
-| Type augmentation | `src/cloudflare/identity/env.d.ts` (`GOOGLE_ANALYTICS_MEASUREMENT_ID: string`) | committed; tracks `wrangler.jsonc` |
+| Type augmentation | `src/cloudflare/identity/env.d.ts` (`GOOGLE_ANALYTICS_MEASUREMENT_ID: string`) | committed; tracks `cloudflare.config.ts` |
 | Render gate | `src/routes/__root.tsx#loader` (server-side read) → `AnalyticsGate` in `src/editorial/measurement/AnalyticsConsent.tsx` (public paths only, and only after a stored consent decision) → `src/editorial/measurement/GoogleAnalytics.tsx` | committed |
 | Consent gate (Issue #495) | `src/editorial/measurement/consent.ts` (decision rules, document-scoped state) + `AnalyticsConsentControl` (the only place a decision is recorded); the default state is **no measurement** | committed |
 | Exclusion gate | `isAnalyticsMountPath(pathname)` in `src/editorial/measurement/consent.ts`, called once by `__root.tsx#RootComponent` (gate mount) + the same rule inside `trackRoutePageView` (page_view emission, Issue #286). The predicate is unit-tested (`consent.test.ts`) because an SSR assertion cannot distinguish a working gate from a missing one | committed |
@@ -140,16 +141,15 @@ To wire GA4 into production for the first time:
 
 ## Per-environment behaviour
 
-`wrangler.jsonc` (the default env) feeds `pnpm dev` and local
-workerd runs. `wrangler.production.jsonc` feeds the production
-deploy via Cloudflare Workers Builds and the local fallback
-`pnpm run deploy:production`. Both `secrets.required` arrays list
+The shared mode of `cloudflare.config.ts` feeds `pnpm dev` and local
+workerd runs. Its production mode feeds the production
+deploy via Cloudflare Workers Builds. Both modes declare
 `GOOGLE_ANALYTICS_MEASUREMENT_ID`; both runtime contracts are the
 same name.
 
 Setting one without the other is a misconfiguration, not a feature:
 the resulting environment renders nothing. The mirroring rule is
-documented in `wrangler.production.jsonc`'s header comment and is
+documented in `cloudflare.config.ts` and is
 the same rule that applies to every other shared secret
 (`MY_WEB_2026_CONSUMER_API_KEY`, `BETTER_AUTH_SECRETS`).
 
@@ -195,7 +195,7 @@ The `pnpm run validate:fast` gate is the canonical local check.
 It runs:
 
 - `format:check` and `lint:check` (Biome) — covers the
-  `__root.tsx`, `GoogleAnalytics.tsx`, and wrangler JSON edits.
+  `__root.tsx`, `GoogleAnalytics.tsx`, and `cloudflare.config.ts` edits.
 - `architecture:check` — the `routes -> editorial` edge is
   registered in `AGENTS.md §3`.
 - `typecheck` — `src/cloudflare/identity/env.d.ts` augmentation keeps
@@ -220,10 +220,9 @@ It runs:
   `consent update` that restores analytics storage on the already-loaded
   tag. Not part of `validate:fast`; run it alongside the gate for
   analytics changes.
-- `infisical:check:coverage` — verifies the three
-  deploy-time sources (`wrangler.jsonc#secrets.required`,
-  `wrangler.production.jsonc#secrets.required`,
-  `scripts/run/deploy-inner.mjs#REQUIRED_RUNTIME_SECRETS`) all
+- `infisical:check:coverage` — verifies the deploy-time sources
+  (`REQUIRED_RUNTIME_SECRETS` in `scripts/_cloudflare/contract.mjs`
+  and `scripts/run/deploy-inner.mjs#REQUIRED_RUNTIME_SECRETS`) all
   list `GOOGLE_ANALYTICS_MEASUREMENT_ID`.
 
 A failing test means the wire-up has drifted and the PR is not

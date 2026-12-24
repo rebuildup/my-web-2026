@@ -32,7 +32,7 @@ ledger が `approved` と書いても、gate が adapter を実行して verdict
 fail する。false-green probe `false-green-approval.json` がこの失敗を実証する。
 
 値（token 自体）はどのファイルにも **書かない**。secret の SoT は Infisical
-（ADR-0015 §1）。`wrangler*.jsonc` に integration token の secret 名を登録
+（ADR-0015 §1）。runtime secret contract に integration token の secret 名を登録
 しない。gate がその名前を検出した場合は、allowlist が空のうちは error になる。
 
 ## 2. 最小権限の考え方
@@ -122,7 +122,7 @@ snake_case 固定で message を持たない（upstream の error 文字列は�
   `published_surface` が `none` 以外なのに allowlist entry が無い場合は gate が
   error。entry は `id` / `approved_by` / `approved_on` / `reason` を持ち、
   `reason` が placeholder だと error。
-- `wrangler*.jsonc` に integration token の secret 名が現れた場合も、allowlist が
+- runtime secret contract (`cloudflare.config.ts` / `REQUIRED_RUNTIME_SECRETS`) に integration token の secret 名が現れた場合も、allowlist が
   空のうちは error（未公開候補の token を先行 provision しない）。
 - ledger の `reviewed_connections` は 1 件以上必要。0 件は「説明はあるが実行して
   いない」状態として error にする。

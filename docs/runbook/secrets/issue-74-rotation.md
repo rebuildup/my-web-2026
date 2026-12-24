@@ -24,15 +24,16 @@ This runbook is the **ONLY** path for rotating `MY_WEB_2026_CONSUMER_API_KEY` af
   - **Infisical `prod` `MY_WEB_2026_CONSUMER_API_KEY`** (via
     `infisical secrets set --file` with mode 0600 YAML, rmSync'd)
   - **Cloudflare Worker `MY_WEB_2026_CONSUMER_API_KEY`** binding (via
-    `wrangler secret bulk -c wrangler.production.jsonc` with stdin JSON)
+    the repository Worker-secret adapter `scripts/_worker/secrets.mjs`
+    — a Cloudflare REST API Merge Patch)
 
 Subprocess env isolation (PR #141 re-review, 2026-09-28):
 - `buildInfisicalEnv(baseEnv, token)` — keeps writer `INFISICAL_TOKEN`,
   strips machine-identity / project / site / api-url. Used for the
   Infisical CLI subprocess only.
-- `buildWranglerEnv(baseEnv)` — strips the full Infisical credential
-  set. Used for `wrangler secret bulk`, `wrangler secret list`, and
-  `wrangler d1 execute` subprocesses. Wrangler/D1 MUST NEVER receive
+- `buildCfEnv(baseEnv)` — strips the full Infisical credential
+  set. Used for the Worker-secret adapter (Cloudflare REST API) and
+  the cf D1 driver subprocesses. Cloudflare/D1 MUST NEVER receive
   the writer-scoped Infisical token.
 
 ## Architectural correction (PR #141 review, 2026-09-28)
@@ -66,8 +67,8 @@ operator-visible plaintext is ever required.
 | Mode | Side effects | Use when |
 | --- | --- | --- |
 | `--dry-run` (default) | None | Pre-flight verification of the planned rotation. |
-| `--execute` | D1 insert-new+verify → protected smoke → Infisical persist+verify → disable-old+verify → Worker + verify | Operator-authorized rotation. **Requires writer-scope `INFISICAL_TOKEN` on prod + wrangler OAuth for `--target=remote`.** Refuses to start if a rotated row is already enabled (forces explicit recovery). |
-| `--verify-only` | Read-only (HTTPS GET + D1 SELECT + wrangler secret list) | Confirm post-rotation state. **Requires `INFISICAL_TOKEN`.** |
+| `--execute` | D1 insert-new+verify → protected smoke → Infisical persist+verify → disable-old+verify → Worker + verify | Operator-authorized rotation. **Requires writer-scope `INFISICAL_TOKEN` on prod + the Cloudflare API token (`CLOUDFLARE_API_TOKEN`) for `--target=remote`.** Refuses to start if a rotated row is already enabled (forces explicit recovery). |
+| `--verify-only` | Read-only (HTTPS GET + D1 SELECT + Worker secret-name listing) | Confirm post-rotation state. **Requires `INFISICAL_TOKEN`.** |
 | `--disable-row=<id>` | Single-row UPDATE on D1 (no new value generated) | Operator-authorized cleanup of a half-completed rotation, OR audit-trail disable of a stale row. Idempotent (`WHERE enabled = 1` guard). |
 | `--worker-recovery=<id>` | Reads fresh from Infisical, writes to Worker via bulk, verifies binding names | Partial-failure recovery when Worker write failed AFTER Infisical + smoke + D1 succeeded. NO new plaintext generated; no D1 mutation. |
 
@@ -88,9 +89,9 @@ Defaults: `--dry-run` + `--target=remote` + `environment=prod`.
   prod env**. The viewer-scoped Workers Builds Machine Identity
   (`my-web-2026-cf-worker`, role=`viewer`) is NOT sufficient for
   `--execute`. Fail-closed if supplied.
-- `CLOUDFLARE_API_TOKEN` (or local wrangler OAuth) for `wrangler secret
-  bulk` and `wrangler secret list` against
-  `wrangler.production.jsonc`.
+- `CLOUDFLARE_API_TOKEN` (Worker-scoped) for the Worker-secret
+  adapter — the Cloudflare REST API calls for the secret Merge Patch
+  and the secret-name listing.
 - `.infisical.json` is present at the repo root and contains
   `workspaceId` (the script reads it; a missing file fails the
   preflight).
@@ -178,14 +179,13 @@ What `execute` does (10 stages):
    Idempotent. Verify the row is now disabled. This is the containment
    boundary, and it occurs only after the fresh plaintext has a
    recoverable source of truth.
-9. **Write Worker binding**: `wrangler secret bulk -c
-   wrangler.production.jsonc` with stdin JSON. The Wrangler subprocess
-   env is `buildWranglerEnv(process.env)` — strips the full Infisical
-   credential set (token + machine identity + project/site/api).
-   Wrangler MUST NEVER receive the writer-scoped Infisical token.
-10. **Verify Worker binding names** via
-    `wrangler secret list --format json -c wrangler.production.jsonc`
-    (name-only; Cloudflare does not expose values).
+9. **Write Worker binding**: the Worker-secret adapter
+   (`scripts/_worker/secrets.mjs`) sends a Cloudflare REST API Merge
+   Patch. The child env is `buildCfEnv(process.env)` — strips the full
+   Infisical credential set (token + machine identity + project/site/api).
+   The Cloudflare child MUST NEVER receive the writer-scoped Infisical token.
+10. **Verify Worker binding names** via the Cloudflare API
+    secret-binding listing (name-only; Cloudflare does not expose values).
 
 The operator-visible output reports ONLY the rotated D1 row id +
 containment state + binding-name presence. The fresh plaintext IS
@@ -204,7 +204,7 @@ Expected output:
 [execute] verifying Infisical read-back (HTTPS GET + timingSafeEqual)...
 [execute] disabling OLD row id=<old-uuid> (Phase 2 of D1 mutation, containment)...
 [execute] OLD row disabled; leaked plaintext now rejected by external auth middleware
-[execute] writing MY_WEB_2026_CONSUMER_API_KEY to Worker via wrangler secret bulk (stdin JSON)...
+[execute] writing MY_WEB_2026_CONSUMER_API_KEY to Worker via the Worker-secret adapter (Cloudflare Merge Patch)...
 [execute] verifying Worker binding names (no value read-back)...
 [execute] complete.
   D1 new row: id=<new-uuid> name=home-self-consumption-rotated-... enabled=1
@@ -267,7 +267,7 @@ INFISICAL_TOKEN=<writer-scope-token> \
 
 `--worker-recovery` reads the fresh value from Infisical `prod` (the
 value already there from Step 1's stage 9), writes it to the Worker
-via `wrangler secret bulk`, and verifies binding names. NO new D1 row,
+via the Worker-secret adapter, and verifies binding names. NO new D1 row,
 NO new plaintext.
 
 If `--worker-recovery` fails because Infisical no longer holds the
@@ -286,8 +286,8 @@ INFISICAL_TOKEN=<writer-scope-token> \
 pnpm run rotate:home-api-key -- --disable-row=<rotated-row-id>
 ```
 
-DO NOT manually `infisical secrets set` or `wrangler secret put` to
-recover — that bypasses the verify-after-write contract and re-opens
+DO NOT manually `infisical secrets set` or an interactive secret-mutation
+command to recover — that bypasses the verify-after-write contract and re-opens
 the value-listing anti-pattern.
 
 ## Step 4 — Issue / PR closure
@@ -356,13 +356,14 @@ regime, regardless of operator authorization. They are listed here so
 the rotation runbook is self-contained:
 
 - `infisical secrets ... --env=prod` with the value displayed
-- `wrangler secret:list --format pretty` (displays values)
+- any secret-listing surface that displays values (e.g. a dashboard
+  value view or a `--pretty` listing mode)
 - `curl https://secrets.rebuildup.dev/api/v3/secrets/raw/MY_WEB_2026_CONSUMER_API_KEY`
   with `viewSecretValue=true` outside the dedicated script
 - `echo $INFISICAL_TOKEN` / `printenv` / `cat .dev.vars` of prod
-- `wrangler secret put MY_WEB_2026_CONSUMER_API_KEY` (interactive
-  confirmation; bypasses the bulk-stdin pattern)
-- `wrangler secret delete MY_WEB_2026_CONSUMER_API_KEY` (same)
+- an interactive secret-mutation command (`put` / `delete` style,
+  confirmation prompt; bypasses the verify-after-write adapter
+  pattern)
 
 The canonical replacement is the dedicated comparison surface
 (`pnpm run rotate:home-api-key -- --verify-only` for status-only output).

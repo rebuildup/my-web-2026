@@ -211,7 +211,8 @@ incident regime, regardless of operator authorization. They are
 listed here so the dev-cleanup runbook is self-contained:
 
 - `infisical secrets ... --env=dev` with the value displayed
-- `wrangler secret:list --format pretty` (displays values)
+- any secret-listing surface that displays values (dashboard value
+  view, `--pretty` listing mode)
 - `curl https://secrets.rebuildup.dev/api/v3/secrets/raw/<name>`
   with `viewSecretValue=true` outside the dedicated driver
 - Direct `echo $VAR` / `printenv` / `cat .dev.vars` of any

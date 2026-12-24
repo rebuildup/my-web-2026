@@ -8,7 +8,8 @@
  * copy of runtime data that routinely carries an `Authorization`
  * header, a session cookie, an API key, an error message from an
  * upstream that echoed a request back, or an email address. Log
- * surfaces are read by people, shipped by `wrangler tail`, mirrored
+ * surfaces are read by people, shipped by `cf tail` / the log
+ * dashboard, mirrored
  * by vendor dashboards, and pasted into Issues — so anything logged
  * must be treated as **public**.
  *

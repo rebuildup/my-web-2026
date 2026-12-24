@@ -706,23 +706,16 @@ describe('generate-dev-vars.mjs', () => {
 			scratchCaseA = mkdtempSync(resolve(tmpdir(), 'gen-dev-vars-prodA-'));
 			scratchCaseB = mkdtempSync(resolve(tmpdir(), 'gen-dev-vars-prodB-'));
 
-			// Common scaffold: .infisical.json + wrangler.jsonc with
-			// the legacy 2-name `secrets.required`. Default env is
-			// `dev` unless overridden below.
+			// Common scaffold: only `.infisical.json`. The required-secret
+			// names come from `scripts/_cloudflare/contract.mjs`
+			// (`REQUIRED_RUNTIME_SECRETS`) since Issue #247 removed the
+			// `wrangler*.jsonc` config pair — the script reads nothing
+			// else, so no other scaffold file is needed.
 			const writeScaffold = (root, defaultEnv) => {
 				writeFileSync(
 					resolve(root, '.infisical.json'),
 					JSON.stringify({ workspaceId: 'test-ws-id', 'defaultEnvironment': defaultEnv }),
 					{ mode: 0o600 },
-				);
-				writeFileSync(
-					resolve(root, 'wrangler.jsonc'),
-					`{
-  // comments are fine
-  "name": "test-worker",
-  "secrets": { "required": ["BETTER_AUTH_SECRET", "MY_WEB_2026_CONSUMER_API_KEY"] }
-}
-`,
 				);
 			};
 			writeScaffold(scratchCaseA, 'dev');

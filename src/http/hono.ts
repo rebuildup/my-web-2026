@@ -111,7 +111,7 @@ externalBoundary.use('*', corsMiddleware);
 
 // Local API mock gate (Issue #166): when the runtime reports the mock
 // data source (`LOCAL_API_MODE=mock` in `.dev.vars`, NOT in
-// `wrangler.jsonc#vars` — see `src/cloudflare/identity/env.d.ts` for the
+// `cloudflare.config.ts#vars` — see `src/cloudflare/identity/env.d.ts` for the
 // type augmentation), forward `/api/v1/*` requests to the canned-data
 // mock sub-app. If the mock has no handler for the path (404), fall
 // through to the real handlers below — designers can still hit

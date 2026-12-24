@@ -19,7 +19,7 @@
  * `src/cloudflare/media/restore.ts` — the same module the local-R2
  * integration test drives against the real workerd R2 binding. No
  * Cloudflare credential is read, no bucket is contacted, no local
- * wrangler store is touched, and there is no code path here that
+ * local workerd state store is touched, and there is no code path here that
  * could reach production: the store and the retained source are
  * in-memory stubs, and the only writes are Map insertions inside
  * this process.

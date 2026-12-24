@@ -21,8 +21,9 @@
  *      `INSERT OR IGNORE` する。再実行で owner が追加した row を
  *      消さない (REPLACE は ON DELETE CASCADE で子 row を消すため
  *      危険)。
- *   3. R2 local bucket へ `wrangler r2 object put my-web-2026/<key>
- *      --local --file <path>` で upload する (binding 名 `MEDIA`
+ *   3. R2 local bucket へ repository R2 driver
+ *      (`scripts/lib/runtime/r2.mjs` — `cf r2 objects put --local`)
+ *      で upload する (binding 名 `MEDIA`
  *      ではなく bucket_name を使う)。
  *   4. `--publish` を付けた場合のみ、最後に 3 候補分の
  *      `visibility='public'` + `status='published'` を UPDATE する。
@@ -80,9 +81,10 @@ const publish = args.has('--publish');
  *     production D1 publication gate is owned by an operator, not
  *     an agent (see [[release-merge-human-gate]]).
  *
- * For the production publication gate, use `wrangler d1 execute`
- * directly with the operator-supplied `INFISICAL_TOKEN` or via the
- * release pipeline — never this script.
+ * For the production publication gate, use the shared cf D1 driver
+ * against production with the operator-supplied
+ * `CLOUDFLARE_D1_API_TOKEN` or via the release pipeline — never this
+ * script.
  */
 if (target !== 'local') {
 	console.error(`[seed-path-a] --target=${target} is not supported; this script is local-only.`);

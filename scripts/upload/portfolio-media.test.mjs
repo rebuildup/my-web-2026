@@ -7,9 +7,10 @@ import { fileURLToPath } from 'node:url';
 /**
  * `scripts/upload/portfolio-media.mjs` pure helper tests.
  *
- * The script's `--apply` path shells out to `wrangler r2 object put`
- * and `wrangler d1 execute` (real CLI sub-processes) which we cannot
- * exercise from a unit test. We instead extract the pure classifier
+ * The script's `--apply` path shells out to the repository R2 driver
+ * (`cf r2 objects put`) and the shared cf D1 driver (real CLI
+ * sub-processes) which we cannot exercise from a unit test. We
+ * instead extract the pure classifier
  * functions and assert their behaviour directly.
  *
  * Helpers covered:

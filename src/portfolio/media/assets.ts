@@ -76,7 +76,7 @@ export interface PortfolioMediaEnv {
  * Without this, every portfolio cover on the verification server
  * rendered as `placeholder` even though the object was served: the URL
  * was never composed because `MEDIA_PUBLIC_BASE_URL` is declared
- * production-only (`wrangler.production.jsonc`,
+ * production-only (production mode of `cloudflare.config.ts`,
  * `quality/config-drift.json`).
  *
  * Relative on purpose: it is origin- and port-independent, it cannot

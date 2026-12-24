@@ -54,7 +54,7 @@ infisical login
 #   - Workers Builds Configuration: Edit
 #   - Workers Scripts: Read
 export CLOUDFLARE_API_TOKEN=...
-export CLOUDFLARE_ACCOUNT_ID=...   # from wrangler.production.jsonc#account_id
+export CLOUDFLARE_ACCOUNT_ID=...   # from scripts/_cloudflare/identity.mjs#ACCOUNT_ID
 ```
 
 **Bootstrap flow (run in order; each is idempotent):**
@@ -162,7 +162,8 @@ operators who cannot meet those preconditions (use the primary
 `pnpm dev` path instead, once `infisical login` succeeds).
 
 The fallback script `scripts/generate/dev-vars.mjs` fetches the
-keys listed in `wrangler.jsonc#secrets.required` via the documented
+keys listed in `REQUIRED_RUNTIME_SECRETS`
+(`scripts/_cloudflare/contract.mjs`) via the documented
 REST API and writes them to the gitignored `.dev.vars` (NOT the
 committed `.dev.vars.example` documentation template):
 
@@ -176,13 +177,14 @@ pnpm run generate:dev-vars         # writes .dev.vars (mode 0600)
 pnpm run generate:dev-vars -- --dry-run   # plan only, no file
 ```
 
-The fallback ALWAYS mirrors exactly `wrangler.jsonc#secrets.required`
+The fallback ALWAYS mirrors exactly `REQUIRED_RUNTIME_SECRETS`
+(`scripts/_cloudflare/contract.mjs`)
 (it does not widen the set to match the full dev env seen by the
 primary path). The current source-controlled contract is the
 **versioned 2-name form**:
 
 ```jsonc
-// from wrangler.jsonc#secrets.required
+// from REQUIRED_RUNTIME_SECRETS (scripts/_cloudflare/contract.mjs)
 "BETTER_AUTH_SECRETS",
 "MY_WEB_2026_CONSUMER_API_KEY"
 ```
@@ -200,11 +202,11 @@ it always reads the current `secrets.required`.
 
 `.dev.vars` is gitignored, written atomically (temp + rename, with
 rollback on failure), and constrained to
-`wrangler.jsonc#secrets.required` — anything else in Infisical is
+`REQUIRED_RUNTIME_SECRETS` — anything else in Infisical is
 silently ignored. The script never logs the secrets themselves; it
 prints only key names + counts. After running the fallback,
 `pnpm dev` continues to work (Infisical remains the primary path;
-`.dev.vars` is only consulted by direct `wrangler dev` invocations).
+`.dev.vars` is only consulted by the local Cloudflare dev toolchain).
 
 ### Local API mock layer (`LOCAL_API_MODE=mock`, Issue #166 / #186)
 
@@ -227,16 +229,16 @@ set (portfolio, keys, emoji-catalog, auth-invitations) falls through
 to the real routers even in mock mode.
 
 **Why a vite-plugin override is needed.** `LOCAL_API_MODE` is
-intentionally NOT in `wrangler.jsonc#vars` (production must never see
-it) and NOT in `wrangler.jsonc#secrets.required` (it is not a secret
+intentionally NOT in `cloudflare.config.ts` vars (production must never see
+it) and NOT in `REQUIRED_RUNTIME_SECRETS` (it is not a secret
 and adding it would widen the deploy-time required-secret contract).
-Wrangler's `getVarsForDev` therefore filters `.dev.vars` entries down
-to `vars ∪ secrets.required`, which means a plain
+The Cloudflare dev config filter therefore filters `.dev.vars` entries down
+to `vars ∪ required secrets`, which means a plain
 `LOCAL_API_MODE=mock` in `.dev.vars` would never reach `c.env` and
 the gate would silently fall through. The fix is a `config()` callback
 on the `cloudflare()` plugin in `vite.config.ts` that reads `.dev.vars`
 once at config-load time and merges `LOCAL_API_MODE` (only) into
-`workerConfig.vars`. Once the key lives in `vars`, the same wrangler
+`workerConfig.vars`. Once the key lives in `vars`, the same config
 filter lets it through as a plain-text binding, and the gate fires.
 The passthrough is opt-in: when `.dev.vars` is absent or carries no
 `LOCAL_API_MODE` entry, the callback returns `undefined` and the
@@ -286,15 +288,15 @@ they self-call the boundary with the origin they are calling (see
 - `scripts/_dev/vars-reader.test.mjs` — the `.dev.vars` parser +
   override-builder (12 unit tests).
 
-`LOCAL_API_MODE` MUST NOT be added to `wrangler.jsonc#vars` or
-`secrets.required` — both widen the production deploy contract. The
+`LOCAL_API_MODE` MUST NOT be added to `cloudflare.config.ts` vars or
+`REQUIRED_RUNTIME_SECRETS` — both widen the production deploy contract. The
 canonical location for the flag is `.dev.vars` only.
 
 ## Validate
 
 ```bash
 pnpm run validate:fast         # read-only gate chain (see quality/profile.yaml for the ordered component list)
-pnpm run validate:integration  # + build + bundle budget + wrangler:dry-run + lint:ci + build-storybook
+pnpm run validate:integration  # + build + bundle budget + deploy dry-run + lint:ci + build-storybook
 pnpm run validate:release      # + cf-typegen:check
 ```
 
@@ -996,7 +998,7 @@ The write-style `format` script is for local developer use, not CI.
 
 ## Cloudflare bindings
 
-Edit `wrangler.jsonc` to add or change a binding, then:
+Edit `cloudflare.config.ts` to add or change a binding, then:
 
 ```bash
 pnpm run cf-typegen
@@ -1087,14 +1089,14 @@ a pass. Details and the last report are in
 | Path               | Source                                   | Gitignored |
 | ------------------ | ---------------------------------------- | ---------- |
 | `dist/`            | `pnpm build`                             | yes        |
-| `dist-cloudflare/` | `pnpm run wrangler:dry-run`              | yes        |
+| `dist-cloudflare/` | `pnpm run deploy:cf:prebuilt:dry-run`    | yes        |
 | `styled-system/`   | `pnpm prepare` (panda codegen)           | yes        |
 | `storybook-static/`| `pnpm run build-storybook`               | yes        |
 | `playwright-report/` | `pnpm run e2e`                        | yes        |
 | `test-results/`    | `pnpm run e2e` (failure artefacts)      | yes        |
 | `node_modules/`    | `pnpm install`                           | yes        |
 | `.biome/`          | `pnpm run format` (cache)                | yes        |
-| `.wrangler/`       | `wrangler dev`                           | yes        |
+| `.wrangler/`       | retired wrangler state (kept gitignored) | yes        |
 | `.tmp/compat-*/`  | `pnpm run e2e:compat` (matrix artefacts)   | yes        |
 | `.tmp/viewport-*/` | `pnpm run e2e:viewport` (grid artefacts) | yes        |
 | `.tmp/`            | temporary research                       | yes        |
@@ -1103,7 +1105,7 @@ a pass. Details and the last report are in
 ## Adding a Cloudflare binding
 
 1. Open a GitHub Issue describing the feature and the binding.
-2. Add the binding to `wrangler.jsonc` in the same PR.
+2. Add the binding to `cloudflare.config.ts` in the same PR.
 3. Run `pnpm run cf-typegen` and commit `worker-configuration.d.ts`.
 4. Add a handler under `src/http/hono.ts` (or a new
    `src/http/<name>.ts` if the surface grows).
@@ -1116,7 +1118,7 @@ a pass. Details and the last report are in
 | Symptom                                  | Likely cause / fix                                                       |
 | ---------------------------------------- | ------------------------------------------------------------------------ |
 | `pnpm install` warns `Ignored builds`   | Check `pnpm-workspace.yaml` `allowBuilds` / `onlyBuiltDependencies`.     |
-| `wrangler types` regenerates stale      | Run after every binding change. Commit the diff.                         |
+| `cf-typegen` output goes stale          | Run after every binding change. Commit the diff.                         |
 | `pnpm prepare` produces empty            | Run after editing `panda.config.ts`.                                     |
 | `vite build` fails on `breakpoints`      | Panda breakpoint format: `'640px'`, not `{ value: ... }`.                |
 | Hono path not intercepted               | Add the prefix to `EXTERNAL_BOUNDARY_PREFIXES` in `src/server.ts`.       |

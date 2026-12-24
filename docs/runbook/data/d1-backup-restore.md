@@ -49,7 +49,7 @@ unreadable / partial / digest 不一致は手順の一部であり、抜け道�
 - `cf` は D1 を **remote 既定**で扱う。`cf d1 ... --local` を省略した
   コマンドは本手順では使用しない。local 操作は
   `--persist-to .tmp/d1state` まで含めて明示する。
-- `wrangler` を使う場合も、`--remote` の対象が**自分が作った使い捨ての
+- `cf` を使う場合も、`--remote` の対象が**自分が作った使い捨ての
   テスト DB** であることを実行前に確認する。production の database id を
   コマンドラインに置かない。
 - **値を表示しない。** `SELECT *` の結果、row の内容、row の先頭文字列、
@@ -121,7 +121,7 @@ suite は 7 ケースを実行する。
    export を 1 つ取得し、ファイルの digest と table 件数を記録する。
    出力は digest / 件数のみ。row 値は表示しない。
    export は Cloudflare dashboard の D1 export や operator が管理する
-   `wrangler d1 export` など、repository script ではない surface を使う。
+   `cf d1 export` など、repository script ではない surface を使う。
    `--remote` を渡す場合は、対象がテスト DB であることを先に確認する。
 
 4. 復元可能性を壊す

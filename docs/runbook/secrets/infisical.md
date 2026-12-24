@@ -50,8 +50,9 @@ provisioned. If a future release requires a staging environment:
    (idempotent environment create path).
 2. The seed/rotation scripts that gate on `prod` (`scripts/infisical/seed.mjs`)
    must be extended first; do not bypass by passing `--env=staging`.
-3. `wrangler.jsonc` (default / local-dev) does not gain a `staging`
-   `vars.BETTER_AUTH_URL` until a Cloudflare zone is provisioned for it.
+3. `cloudflare.config.ts` (the single Worker-configuration SoT) does not
+   gain a `staging` `BETTER_AUTH_URL` binding until a Cloudflare zone is
+   provisioned for it.
 4. `scripts/check-cf/secrets.mjs` currently validates `--environment=prod|dev`
    only; add `--environment=staging` together with the env itself
    (gate: this runbook update + ADR amendment + a release ticket).
@@ -78,17 +79,18 @@ credentials (Workers Builds API token) stay in Cloudflare UI.
 ### 2.1 Names only
 
 The complete runtime secret inventory, sourced from ADR-0015 §2
-and pinned by `wrangler*.jsonc#secrets.required` and
+and pinned by `cloudflare.config.ts` /
+`scripts/_cloudflare/contract.mjs#REQUIRED_RUNTIME_SECRETS` and
 `scripts/run/deploy-inner.mjs#REQUIRED_RUNTIME_SECRETS` /
 `AUDIT_ONLY_SECRETS`:
 
 | Name | Lives in (prod) | Lives in (dev) | Purpose | Rotation owner | Cadence | Tier (ADR-0015 §7) |
 | --- | --- | --- | --- | --- | --- | --- |
 | `BETTER_AUTH_SECRETS` | Infisical `prod` | Infisical `dev` | Better Auth 1.5+ versioned rotation. Comma-separated `version:value` pairs, highest version first. `src/cloudflare/identity/better-auth.ts` parser is strict: unique versions, strictly descending order, decimal digits only, no empty segments. | Repository owner (operator gate) | On suspected compromise or quarterly review | **Tier 1 (runtime)** — required Phase 3+ |
-| `BETTER_AUTH_SECRET` | Infisical `prod` (audit-trail / recovery only) | Infisical `dev` (random seed) | Better Auth legacy single-form signing material. **Phase 3+ audit-only semantics**: NOT in `wrangler*.jsonc#secrets.required`, NOT in `REQUIRED_RUNTIME_SECRETS`, never written to `secrets.json` by `scripts/run/deploy-inner.mjs#AUDIT_ONLY_SECRETS`. Stripped from sanitized child env. | Repository owner (operator gate) | Only as part of `BETTER_AUTH_SECRETS` envelope rotation | **Tier 1 (runtime)** — audit-only Phase 3+ |
+| `BETTER_AUTH_SECRET` | Infisical `prod` (audit-trail / recovery only) | Infisical `dev` (random seed) | Better Auth legacy single-form signing material. **Phase 3+ audit-only semantics**: NOT in `REQUIRED_RUNTIME_SECRETS` (`scripts/_cloudflare/contract.mjs`), never written to `secrets.json` by `scripts/run/deploy-inner.mjs#AUDIT_ONLY_SECRETS`. Stripped from sanitized child env. | Repository owner (operator gate) | Only as part of `BETTER_AUTH_SECRETS` envelope rotation | **Tier 1 (runtime)** — audit-only Phase 3+ |
 | `MY_WEB_2026_CONSUMER_API_KEY` | Infisical `prod` | Infisical `dev` (random seed, no D1 row depends on it) | Home self-consumption consumer API key (ADR-0011). Bound to Worker `env.MY_WEB_2026_CONSUMER_API_KEY`. Pairs with D1 `apikey` row `name='home-self-consumption'` (`UNIQUE(apikey.key)` enforces SHA-256 hash uniqueness). | Repository owner (operator gate) | On suspected compromise or as needed | **Tier 1 (runtime)** — required Phase 1+ |
 | `GOOGLE_ANALYTICS_MEASUREMENT_ID` | Infisical `prod` (placeholder `G-PLACEHOLDER000` seeded at #187 merge; operator replaces with real `G-XXXXXXX` BEFORE cutting traffic) | Infisical `dev` (placeholder seeded; operator may replace if dev GA property exists) | GA4 measurement ID (Issue #171, Issue #187). Bound to Worker `env.GOOGLE_ANALYTICS_MEASUREMENT_ID`. Public identifier; the var→secret move in Issue #187 is operator-ergonomic (Infisical dashboard editability), NOT a security containment change. Operator gate: replace prod placeholder with real `G-XXXXXXX` before production traffic — see `docs/runbook/analytics.md` and the canonical sequence step in `docs/runbook/ci/cloudflare-workers-builds.md`. | Repository owner (operator gate) | Rare (property migration / leak-driven) | **Tier 1 (runtime)** — required Issue #187+ |
-| `GITHUB_README_STATS_PAT_1` | Infisical `prod` (operator seeds the fine-grained PAT; deploy is blocked until seeded — Issue #969) | Infisical `dev` (same name for local stats cards) | Fine-grained GitHub PAT for the self-hosted Readme Stats image endpoints (Issue #933, Issue #969). Public-read scopes ONLY — never a `repo`-scoped token on the public Worker. The router scans `GITHUB_README_STATS_PAT_*`; `PAT_2..10` may be added without a contract change. Seeded ONLY via Infisical — there is no `wrangler secret put` path (local/remote divergence). See `docs/runbook/sync/github-readme-stats.md`. | Repository owner (operator gate) | On suspected compromise or as needed | **Tier 1 (runtime)** — required Issue #969+ |
+| `GITHUB_README_STATS_PAT_1` | Infisical `prod` (operator seeds the fine-grained PAT; deploy is blocked until seeded — Issue #969) | Infisical `dev` (same name for local stats cards) | Fine-grained GitHub PAT for the self-hosted Readme Stats image endpoints (Issue #933, Issue #969). Public-read scopes ONLY — never a `repo`-scoped token on the public Worker. The router scans `GITHUB_README_STATS_PAT_*`; `PAT_2..10` may be added without a contract change. Seeded ONLY via Infisical — there is no Worker secret write path for it (local/remote divergence). See `docs/runbook/sync/github-readme-stats.md`. | Repository owner (operator gate) | On suspected compromise or as needed | **Tier 1 (runtime)** — required Issue #969+ |
 | `DISCORD_PRESENCE_USER_ID` | Infisical `prod` (operator sets the owner snowflake; deploy is blocked until seeded — Issue #320) | Infisical `dev` (optional; unset fails closed) | Owner Discord snowflake the presence card may claim (Issue #320). Semi-public (visible to mutual guild members) but managed from the Infisical dashboard like the GA measurement ID — the value never lives in committed config. The ingest feed must publish the same `userId` or the public reader refuses the snapshot. See `docs/runbook/review/discord-presence.md`. | Repository owner (operator gate) | Rare (account migration / leak-driven) | **Tier 1 (runtime)** — required Issue #320+ |
 
 The **Cadence** column is the source of the machine-readable rotation
@@ -109,7 +111,7 @@ Infisical* from *what is in Cloudflare*.
 | `INFISICAL_CLIENT_SECRET` | Cloudflare Dashboard → Workers Builds → Environment variables (sensitive, redacted in logs) | Universal Auth secret for production deploys | Repository owner (operator gate) | Same cadence as `INFISICAL_CLIENT_ID` (rotate as a pair) |
 
 **Invariant.** These are deploy-time credentials. They are not
-runtime secrets and do not appear in `wrangler*.jsonc`. The deploy
+runtime secrets and do not appear in `cloudflare.config.ts`. The deploy
 script (`scripts/deploy/with-secrets.mjs`) consumes them via
 HTTPS POST body and never echoes them to stdout/log.
 
@@ -117,12 +119,11 @@ HTTPS POST body and never echoes them to stdout/log.
 
 | Contract source | Names |
 | --- | --- |
-| `wrangler.jsonc#secrets.required` | `BETTER_AUTH_SECRETS`, `MY_WEB_2026_CONSUMER_API_KEY`, `GOOGLE_ANALYTICS_MEASUREMENT_ID`, `GITHUB_README_STATS_PAT_1`, `DISCORD_PRESENCE_USER_ID` |
-| `wrangler.production.jsonc#secrets.required` | `BETTER_AUTH_SECRETS`, `MY_WEB_2026_CONSUMER_API_KEY`, `GOOGLE_ANALYTICS_MEASUREMENT_ID`, `GITHUB_README_STATS_PAT_1`, `DISCORD_PRESENCE_USER_ID` |
+| `cloudflare.config.ts` (`bindings.secret()` entries; Issue #247 folded the former `wrangler*.jsonc#secrets.required` pair into this single SoT) | `BETTER_AUTH_SECRETS`, `MY_WEB_2026_CONSUMER_API_KEY`, `GOOGLE_ANALYTICS_MEASUREMENT_ID`, `GITHUB_README_STATS_PAT_1`, `DISCORD_PRESENCE_USER_ID` |
 | `scripts/run/deploy-inner.mjs#REQUIRED_RUNTIME_SECRETS` | `BETTER_AUTH_SECRETS`, `MY_WEB_2026_CONSUMER_API_KEY`, `GOOGLE_ANALYTICS_MEASUREMENT_ID`, `GITHUB_README_STATS_PAT_1`, `DISCORD_PRESENCE_USER_ID` |
 | `scripts/run/deploy-inner.mjs#AUDIT_ONLY_SECRETS` | `BETTER_AUTH_SECRET` |
 
-These three static sources MUST agree. The agreement is enforced
+These two static sources MUST agree. The agreement is enforced
 by `scripts/check-infisical/coverage.mjs` (CI-runnable, pure
 static lint).
 
@@ -131,10 +132,10 @@ static lint).
 To inspect the live Worker binding state without leaking values:
 
 ```bash
-pnpm exec wrangler secret list --format json -c wrangler.production.jsonc
-# → returns names only (Wrangler exposes values via bulk JSON
-#   upload only, not list). Cross-check against
-#   `wrangler.production.jsonc#secrets.required` + Tier 1 inventory.
+pnpm run infisical:check:cf -- --execute --environment=prod --worker-contract=final
+# → returns names only (the Cloudflare API has no secret value-read
+#   endpoint; the listing is names + types). Cross-check against
+#   `cloudflare.config.ts` secret bindings + Tier 1 inventory.
 ```
 
 During the Phase B window (`#139` containment → `#89` flip →
@@ -197,13 +198,13 @@ which expects a fixed name.
 1. **Decision first.** Confirm the value is a runtime secret or
    deploy-time credential that belongs in Infisical / Workers
    Builds, NOT a static non-secret var (which belongs in
-   `wrangler.jsonc#vars`) and NOT a Cloudflare-only auth boundary.
+   `cloudflare.config.ts` vars) and NOT a Cloudflare-only auth boundary.
    See ADR-0015 §1 SoT boundary table.
 2. **Pick the name** per §3.2.
-3. **Add the name** to BOTH `wrangler.jsonc#secrets.required` and
-   `wrangler.production.jsonc#secrets.required` (for runtime
-   secrets only — deploy-time credentials are NOT in
-   `secrets.required`).
+3. **Add the name** to `cloudflare.config.ts` (secret binding, for
+   runtime secrets only — deploy-time credentials are NOT
+   required runtime secrets) and to
+   `REQUIRED_RUNTIME_SECRETS` in `scripts/_cloudflare/contract.mjs`.
 4. **Add the name** to `scripts/run/deploy-inner.mjs#REQUIRED_RUNTIME_SECRETS`.
    If the secret is audit-only (read by Cloudflare but never
    uploaded to Worker on deploy), add it to `AUDIT_ONLY_SECRETS`
@@ -256,17 +257,17 @@ For each name, the canonical driver is pinned:
 
 | What | Script | When |
 | --- | --- | --- |
-| Static contract (Infisical name / wrangler config / deploy script alignment) | `pnpm run infisical:check:coverage` | Every `validate:fast` (CI) and before every release |
+| Static contract (Infisical name / cloudflare.config.ts + contract.mjs / deploy script alignment) | `pnpm run infisical:check:coverage` | Every `validate:fast` (CI) and before every release |
 | Rotation ledger vs. the contract roster + rotation deadlines (status-only, no value) | `pnpm run secrets:status:check` | Every `validate:fast` (CI); procedure in [`secret-rotation-status.md`](rotation-status.md) |
-| Tier 1 Infisical ↔ Tier 2 wrangler ↔ Tier 3 live Worker binding (name parity only) | `pnpm run infisical:check:cf -- --execute --environment=prod --worker-contract=transition\|final` | Pre-deploy preflight + post-deploy drift check |
+| Tier 1 Infisical ↔ Tier 2 `cloudflare.config.ts` contract ↔ Tier 3 live Worker binding (name parity only) | `pnpm run infisical:check:cf -- --execute --environment=prod --worker-contract=transition\|final` | Pre-deploy preflight + post-deploy drift check |
 | Dev env presence (Boolean markers only) | `pnpm run infisical:verify` | After every dev secret seed / change |
 | Value drift | **NOT done by design** | Cloudflare secret VALUES cannot be re-read (Cloudflare API has no value-read endpoint) |
 
 ### 4.4 Inspect live Worker bindings
 
 ```bash
-pnpm exec wrangler secret list --format json -c wrangler.production.jsonc
-# Name-only output. No value.
+pnpm run infisical:check:cf -- --execute --environment=prod --worker-contract=final
+# Name-only output (Cloudflare public API). No value.
 ```
 
 Use this together with `pnpm run infisical:check:cf -- --execute --environment=prod --require-live-worker`
@@ -311,10 +312,9 @@ requires the raw command. The same anti-pattern includes
 - `infisical secrets list ...` / `infisical secrets --env=...
   --path=...` / `infisical secrets get <name> --plain` (real value
   surfaces to stdout).
-- `wrangler secret:list --format pretty` or any wrangler secret
-  subcommand that exposes values (Wrangler exposes names only via
-  `wrangler secret list --format json`; the agent must rely on
-  the name-only contract).
+- any secret subcommand or API surface that exposes values (the
+  Cloudflare secret listing exposes names + types only; the agent
+  must rely on the name-only contract).
 - `curl https://app.infisical.com/api/v3/secrets/raw/<name>` or any
   HTTPS call that requests `viewSecretValue=true` against a real
   environment unless explicitly authorized in the current
@@ -347,7 +347,7 @@ surface. The forbidden patterns above are the shortcuts.
 When this runbook changes:
 
 - Inventory table edits MUST accompany a code change in
-  `wrangler*.jsonc#secrets.required` and
+  `cloudflare.config.ts` / `scripts/_cloudflare/contract.mjs` and
   `scripts/run/deploy-inner.mjs` (Tier 1/2/3 contract).
 - Naming convention changes (§3) MUST be a breaking change for any
   in-flight rotation ticket and require an ADR amendment.

@@ -23,7 +23,8 @@ import type { PortfolioMedia as PortfolioMediaData } from '../../../../portfolio
  * `composeMediaUrl` (`src/portfolio/media/assets.ts`) returns `null` until an
  * operator binds the R2 public custom domain, and
  * `MEDIA_PUBLIC_BASE_URL` is a production-only var by design
- * (`wrangler.production.jsonc`). Every local render therefore takes
+ * (production mode of `cloudflare.config.ts`). Every local render
+ * therefore takes
  * the placeholder branch, which proves nothing about the `<img>`.
  *
  * The fixture calls the PRODUCTION component

@@ -3,8 +3,8 @@ import { dirname, resolve } from 'node:path';
 /**
  * `scripts/bootstrap-home/api-key.mjs` machine-readable JSON output tests.
  *
- * The full script invokes `wrangler d1 execute` (a real CLI sub-process)
- * which we cannot exercise from a unit test. We instead verify the
+ * The full script invokes the shared cf D1 driver (a real CLI
+ * sub-process) which we cannot exercise from a unit test. We instead verify the
  * pure formatting logic that produces the machine-readable JSON output
  * (ADR-0015 §E) by sourcing the script's pure helper functions and
  * calling them directly.

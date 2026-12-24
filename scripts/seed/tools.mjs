@@ -37,7 +37,7 @@
  *
  * Exit codes:
  *   0  success (dry-run or execute)
- *   1  manifest parse failure or wrangler d1 execute failure
+ *   1  manifest parse failure or D1 execute failure
  *   2  argument error (--target=remote without --execute, etc.)
  *
  * Idempotency: INSERT OR REPLACE on `tool.slug`. Re-running on a

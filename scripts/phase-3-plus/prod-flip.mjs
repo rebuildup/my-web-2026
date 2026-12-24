@@ -10,8 +10,9 @@
  *   1. Infisical `prod` env — via `infisical secrets set --file <yaml>`
  *      (CLI subprocess; self-host v0.165.x E2EE contract). Only the
  *      `flip` operation writes to Infisical.
- *   2. Cloudflare Worker — via `wrangler secret bulk -c <config>` with
- *      stdin JSON. All operations (`flip`, `delete-legacy-only`,
+ *   2. Cloudflare Worker — via the repository Worker-secret adapter
+ *      (`scripts/_worker/secrets.mjs`, a Cloudflare REST API Merge
+ *      Patch). All operations (`flip`, `delete-legacy-only`,
  *      `restore-legacy-only`, `rollback-versioned-only`) mutate the
  *      Worker.
  *
@@ -37,10 +38,10 @@
  *     appear in the temp YAML file as part of `BETTER_AUTH_SECRETS: "1:<plaintext>"`
  *     (this is the literal versioned form), but no standalone
  *     `BETTER_AUTH_SECRET: <plaintext>` line is ever written
- *   - All `wrangler` mutations use `wrangler secret bulk` with stdin
- *     JSON (`{"key": value|null}`); the script never invokes
- *     `wrangler secret put` / `wrangler secret delete` (interactive
- *     prompts)
+ *   - All Worker secret mutations use the repository adapter
+ *     (`scripts/_worker/secrets.mjs`) with a Merge-Patch JSON body
+ *     (`{"key": value|null}`); the script never shells out to an
+ *     interactive secret-mutation CLI command (prompts would block)
  *   - The Phase B `flip` operation requires an operator-scoped writer
  *     INFISICAL_TOKEN; the Workers Builds viewer Machine Identity
  *     fails-closed for `flip` (viewer role cannot write prod secrets)
@@ -97,13 +98,13 @@ const OPERATIONS = ['flip', 'delete-legacy-only', 'restore-legacy-only', 'rollba
  * `flip` operation must therefore use an operator-supplied writer
  * `INFISICAL_TOKEN`; the viewer identity is never elevated. The
  * Cloudflare-Worker-only operations (delete/restore/rollback-versioned)
- * do not need an Infisical token at all — they route through `wrangler
- * secret bulk`.
+ * do not need an Infisical token at all — they route through the
+ * Worker-secret adapter (`scripts/_worker/secrets.mjs`).
  *
  *   flip                  → operator INFISICAL_TOKEN required (writer); no UA fallback
  *   restore-legacy-only   → operator token preferred; UA fallback acceptable (read-only)
- *   delete-legacy-only    → no Infisical interaction (wrangler bulk only)
- *   rollback-versioned-only → no Infisical interaction (wrangler bulk only)
+ *   delete-legacy-only    → no Infisical interaction (Worker adapter only)
+ *   rollback-versioned-only → no Infisical interaction (Worker adapter only)
  *
  * Returns an immutable plan object. Pure function — no env / process / IO.
  */
@@ -214,8 +215,9 @@ Two-axis mode grammar:
 Defaults: --dry-run + flip (read-only verification).
 Canonical prod combo for gate #2: --execute --delete-legacy-only.
 
-The script never invokes 'wrangler secret put' or 'wrangler secret delete';
-all wrangler mutations use 'wrangler secret bulk' with stdin JSON.
+The script never shells out to an interactive secret-mutation CLI
+command; all Worker secret mutations go through the repository adapter
+('scripts/_worker/secrets.mjs', Cloudflare REST API Merge Patch).
 Phase B 'flip' requires an operator-scoped writer INFISICAL_TOKEN; the
 Workers Builds viewer Machine Identity fails-closed for 'flip'.
 `);
@@ -410,7 +412,7 @@ function assertYamlContentInvariant(yamlContent) {
 }
 
 /**
- * Build the JSON payload for `wrangler secret bulk` stdin. Each
+ * Build the JSON payload for the Worker-secret Merge Patch. Each
  * operation mode has a distinct payload shape:
  *   flip                  → { BETTER_AUTH_SECRETS: "1:<plaintext>" }
  *   delete-legacy-only    → { BETTER_AUTH_SECRET: null }
@@ -673,8 +675,7 @@ async function readLegacyPlaintextViaAuth({ auth, apiUrl, cliPath, workspaceId, 
  * Stdio is `['pipe', 'inherit', 'inherit']` for parity with
  * `spawnWranglerBulk()` — even though the CLI itself does not read
  * stdin for `secrets set --file`, the explicit pipe prevents
- * interactive prompts from blocking and matches the canonical
- * wrangler bulk discipline.
+ * interactive prompts from blocking.
  */
 function spawnInfisicalSet({ yamlPath, envName, projectId, env, deps }) {
 	const spawnFn = deps?.spawn ?? spawn;
@@ -740,7 +741,7 @@ function describePlan({ operation, envName, accountId, workerName }) {
 			break;
 		case 'rollback-versioned-only':
 			lines.push(
-				'[dry-run] would: NO Infisical mutation; spawn wrangler secret bulk with stdin JSON { BETTER_AUTH_SECRETS: null }',
+				'[dry-run] would: NO Infisical mutation; Worker-secret adapter Merge Patch { BETTER_AUTH_SECRETS: null }',
 			);
 			break;
 	}
@@ -803,8 +804,8 @@ async function main() {
 		// Per-operation auth acquisition:
 		//   flip                  → operator INFISICAL_TOKEN required (writer). UA-from-MA not acceptable.
 		//   restore-legacy-only   → operator token preferred; UA fallback acceptable (read-only).
-		//   delete-legacy-only    → no Infisical auth needed (wrangler bulk only).
-		//   rollback-versioned-only → no Infisical auth needed (wrangler bulk only).
+		//   delete-legacy-only    → no Infisical auth needed (Worker adapter only).
+		//   rollback-versioned-only → no Infisical auth needed (Worker adapter only).
 		const operatorToken = process.env.INFISICAL_TOKEN;
 		const hasOperatorToken = typeof operatorToken === 'string' && operatorToken.length > 0;
 

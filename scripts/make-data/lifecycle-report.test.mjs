@@ -188,13 +188,17 @@ export const retry = { retryWakeupMs: 5 };
 });
 
 test('the deployment configuration declares no Cron trigger', () => {
-	// The configuration half of the same claim. Naming `wrangler.jsonc`
-	// is allowed HERE and not in the report script: the static half of
+	// The configuration half of the same claim. The deployment
+	// configuration's single SoT is `cloudflare.config.ts` (Issue #247
+	// removed the `wrangler*.jsonc` pair). Naming it is allowed HERE
+	// and not in the report script: the static half of
 	// `pnpm run wrangler:independence:check` scans `scripts/**` but
 	// exempts `*.test.mjs`.
-	const config = readFileSync(join(ROOT, 'wrangler.jsonc'), 'utf8');
+	const config = readFileSync(join(ROOT, 'cloudflare.config.ts'), 'utf8');
 	const code = config.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:])\/\/[^\n]*/g, '$1');
-	assert.equal(/"crons"\s*:/.test(code), false);
+	// No `crons` declaration in any shape the config API could take
+	// (object key or quoted field).
+	assert.equal(/["'`]?crons["'`]?\s*:/.test(code), false);
 });
 
 test('every evidence pointer names a file that exists', () => {

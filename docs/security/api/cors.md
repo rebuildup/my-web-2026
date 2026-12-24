@@ -58,7 +58,7 @@ origin リテラルはコードに持たない。実行時入力だけを使う�
    per-PR URL は設定なしで動く。
 2. **`env.BETTER_AUTH_URL`**。Better Auth の `trustedOrigins`
    （`src/cloudflare/identity/better-auth.ts`）に与えられる値と完全に同一で、
-   本番では `wrangler.production.jsonc` が
+   本番では `cloudflare.config.ts` の production mode が
    `https://rebuildup.dev` に固定している。**ノブは 1 つだけ**で、
    2 つの面がずれることはない。
 
@@ -238,7 +238,7 @@ handler には到達させる（CORS ヘッダを出さないので browser は
 | `public/_headers` | **変更なし** | §8 参照 |
 
 `env.BETTER_AUTH_URL` の型は default typegen に含まれない（本番専用
-text var で、`wrangler.jsonc` に書くと他の binding の型が狭まるため）。
+text var で、共有モードに書くと他の binding の型が狭まるため）。
 読取りは `src/cloudflare/identity/better-auth.ts` と同じ cast で行う。
 型定義は変えない — 既存の auth 境界の型面を動かさないため。
 

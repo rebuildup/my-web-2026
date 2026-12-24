@@ -631,8 +631,8 @@ export async function verifyAssetHash(assetRelativePath, expectedSha256) {
 /**
  * Issue #247: R2 goes through the repository driver.
  *
- * The wrangler spawn wrapper, the `bucket/key` argument builders, and
- * the config-file identity check are all gone. R2 addressing is now
+ * The retired wrangler spawn wrapper, the `bucket/key` argument
+ * builders, and the config-file identity check are all gone. R2 addressing is now
  * `--bucket-name` plus an explicit local/production target, and the
  * canonical identity comes from `scripts/_cloudflare/identity.mjs` — a config
  * file is a document that can be edited to name another account, so

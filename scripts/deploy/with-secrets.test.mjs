@@ -22,7 +22,7 @@ import { dirname, join, resolve } from 'node:path';
  *   2. .infisical.json shape: missing / malformed / non-object / unknown
  *      keys / missing workspaceId all rejected.
  *   3. Stale tempdir cleanup (24h+).
- *   4. Dry-run mode: NO Universal Auth, NO infisical run, NO wrangler
+ *   4. Dry-run mode: NO Universal Auth, NO infisical run, NO deploy
  *      deploy. Argparse + .infisical.json + tempdir lifecycle only.
  *   5. --execute gate: missing INFISICAL_CLIENT_ID / INFISICAL_CLIENT_SECRET
  *      rejected before any auth call.
@@ -224,7 +224,7 @@ describe('scripts/deploy/with-secrets.mjs', () => {
 			});
 			assert.equal(result.exitCode, 0);
 			assert.match(result.stdout, /mode=dry-run/);
-			assert.match(result.stdout, /skipping Universal Auth login and wrangler deploy/);
+			assert.match(result.stdout, /skipping Universal Auth login and the inner cf deploy/);
 		});
 
 		it('reports workspaceId / environment, and no config path', () => {
@@ -443,7 +443,7 @@ describe('scripts/deploy/with-secrets.mjs', () => {
 			// session's domain and, when none exists (every Workers Builds
 			// run is a fresh environment), to https://app.infisical.com —
 			// which does not host this project. The inner deploy then
-			// never starts, so neither db:migrate nor wrangler deploy is
+			// never starts, so neither db:migrate nor the inner deploy is
 			// attempted.
 			const buildInnerArgs = await loadBuildInnerArgs();
 			const argv = buildInnerArgs({

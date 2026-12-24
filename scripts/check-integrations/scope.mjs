@@ -28,7 +28,7 @@
  * connection is a false green and fails here.
  *
  * The failure mode this closes is *automatic publication*: an
- * integration token provisioned in `wrangler*.jsonc`, or a route mounted
+ * integration token provisioned as a Worker secret binding, or a route mounted
  * under `/integrations/*`, while the owner allowlist is still empty.
  * Both are errors here, and `src/http/integrations/boundary.test.ts`
  * pins the same absence from the runtime side.
@@ -174,7 +174,7 @@ export function findIntegrationMounts(root) {
  *
  * The required-secret set is read from `scripts/_cloudflare/contract.mjs`
  * — the repository's own adapter for the Cloudflare secret contract —
- * rather than by parsing the Wrangler configuration here. `wrangler
+ * rather than by parsing a CLI configuration file here. `wrangler
  * independence` (Issue #247) exists precisely so runtime code reaches
  * Cloudflare through those adapters, and this gate is runtime code. Only
  * NAMES are compared: no value, no file read, no credential.

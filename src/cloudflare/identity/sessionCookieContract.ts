@@ -33,8 +33,8 @@
  * contract is evaluated against an explicit profile instead of
  * hard-coding one origin:
  *
- *   - `https` — the canonical production origin.
- *     `wrangler.production.jsonc#vars.BETTER_AUTH_URL` pins
+ *   - `https` — the canonical production origin. The production
+ mode of `cloudflare.config.ts` pins `BETTER_AUTH_URL` to
  *     `https://rebuildup.dev` (ADR-0014) and
  *     `scripts/check-cloudflare/contract.mjs --build` proves the built
  *     Worker carries that value. This profile REQUIRES `Secure` and

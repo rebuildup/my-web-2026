@@ -30,7 +30,8 @@ domain**, if one is still attached to the bucket.
 | Bucket key set (read-only audit) | **yes — release gate, operator-run** | `pnpm run r2:media:audit` (`scripts/check-r2-media/key-set.mjs`) |
 
 Production no longer hands out custom-domain URLs:
-`wrangler.production.jsonc#vars.MEDIA_PUBLIC_BASE_URL` is
+the production mode of `cloudflare.config.ts` pins
+`MEDIA_PUBLIC_BASE_URL`; it is
 `https://rebuildup.dev/media`, so every image the site renders is
 fetched through the Worker route below. That makes the code gates the
 *effective* delivery path rather than a model behind a public edge.

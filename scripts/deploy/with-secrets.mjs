@@ -21,7 +21,8 @@
  *
  * Safety:
  *   - `--dry-run` is the default. Skips Universal Auth, `infisical run`,
- *     and `wrangler deploy`. Verifies args + tempdir lifecycle only.
+ *     and the inner `cf deploy --prebuilt` deploy. Verifies args +
+ *     tempdir lifecycle only.
  *   - `--execute` is the operator gate for production side effects.
  *     Workers Builds CI uses `--execute`; local recovery requires
  *     operator authorization in the current interaction
@@ -31,8 +32,8 @@
  *   - runtime secrets / `INFISICAL_TOKEN` / `INFISICAL_CLIENT_SECRET`
  *     MUST NOT appear in argv / log / error message
  *   - Universal Auth client secret is sent as HTTPS POST body, NEVER argv
- *   - The db:migrate / wrangler child processes receive a sanitized env
- *     (no runtime secrets, no INFISICAL_TOKEN). Wrangler reads secrets
+ *   - The db:migrate / deploy child processes receive a sanitized env
+ *     (no runtime secrets, no INFISICAL_TOKEN). The inner deploy reads secrets
  *     from `--secrets-file` only.
  *   - Temp secrets file lives under `os.tmpdir()`, not repo root
  *   - Stale tempdirs are cleaned up at startup (local recovery / SIGKILL teardown)
@@ -65,7 +66,7 @@ function printHelp() {
 Production deploy driver (ADR-0015 §4).
 
 This script is production-only. Side effects (db:migrate:production
-+ wrangler deploy) are gated by --execute and only valid for the
++ cf deploy via deploy-inner) are gated by --execute and only valid for the
 canonical production contract. Production authorization comes from the
 Build Output and the shared runtime contract, not from a config path
 (Issue #247): --config authorized nothing and was compatibility debris.
@@ -77,7 +78,7 @@ For dev / preview verification, run the inner script directly via:
 Default mode is --dry-run (no production side effects).
 
 Options:
-  --execute                 actually run db:migrate + wrangler deploy
+  --execute                 actually run db:migrate + cf deploy
                             (operator gate required; production only)
   --dry-run                 verify args + tempdir lifecycle only (default)
   --environment=<prod>      Infisical environment (default: 'prod'; only
@@ -287,7 +288,7 @@ function findInfisicalCli() {
  * the `--config=<path>` form (its `parseArgs` uses `arg.startsWith('--config=')`).
  * A bare `--config` followed by a separate argv entry would fall through to
  * its `else { throw }` branch with `unknown argument: --config` and abort
- * the production `--execute` path before reaching wrangler deploy.
+ * the production `--execute` path before reaching the inner deploy.
  *
  * This helper is exported (top-level function) so that
  * `deploy-with-secrets.test.mjs` can pin the argv shape against the inner
@@ -354,7 +355,7 @@ async function main() {
 
 	if (args.dryRun) {
 		console.log(
-			'[dry-run] skipping Universal Auth login and wrangler deploy. ' +
+			'[dry-run] skipping Universal Auth login and the inner cf deploy. ' +
 				'Pass --execute to actually deploy (operator gate).',
 		);
 		// Verify the inner script can be loaded: this catches path /

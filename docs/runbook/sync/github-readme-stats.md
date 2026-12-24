@@ -40,14 +40,13 @@ token on the public Worker):
 #   1. owner creates the fine-grained PAT
 #   2. seed Infisical prod + dev as GITHUB_README_STATS_PAT_1
 #      (infisical secrets set --env=prod --path=/ GITHUB_README_STATS_PAT_1)
-#   3. the name is already in secrets.required
-#      (wrangler.jsonc, wrangler.production.jsonc,
-#      scripts/_cloudflare/contract.mjs, quality/ledgers/rotation-ledger.json)
+#   3. the name is already in the runtime secret contract
+#      (scripts/_cloudflare/contract.mjs, quality/ledgers/rotation-ledger.json)
 #   4. the next `cf deploy --prebuilt --secrets-file` binds it
 ```
 
-There is deliberately NO `wrangler secret put` / `cf workers secrets`
-interim path: a secret bound outside the Infisical → deploy pipeline
+There is deliberately NO out-of-band Worker secret write path
+(`put`-style commands or a direct API call) interim path: a secret bound outside the Infisical → deploy pipeline
 would diverge between local development and the deployed Worker, and
 the next deploy would not know how to reproduce it. If the PAT is
 seeded only in Infisical `prod`, `check-cf-secrets` Tier 1 passes and

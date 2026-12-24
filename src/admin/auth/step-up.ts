@@ -44,7 +44,7 @@ import { requireAdmin } from './require-admin.ts';
  * A cookie would need a signing key to be unforgeable, and this
  * repository has no signing key that is not a Better Auth secret
  * (ADR-0015 §1 keeps runtime secret ownership with Infisical, and
- * `wrangler.jsonc#secrets.required` declares names only). Minting a
+ * `cloudflare.config.ts` declares the secret names only). Minting a
  * new secret is an operator decision this ticket does not get to make.
  * A D1 row keyed by the session id Better Auth already resolved from
  * the request needs no new secret, is inspectable read-only, and cannot

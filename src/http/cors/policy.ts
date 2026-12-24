@@ -60,7 +60,7 @@
  *      configuration.
  *   2. `env.BETTER_AUTH_URL`, the same value Better Auth feeds into its
  *      own `trustedOrigins` (`src/cloudflare/identity/better-auth.ts`) and
- *      the same value `wrangler.production.jsonc` pins to
+ *      the same value the production mode of `cloudflare.config.ts` pins to
  *      `https://rebuildup.dev`. One knob for both surfaces, so the two
  *      cannot drift.
  *

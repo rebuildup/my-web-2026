@@ -110,7 +110,7 @@ export const PORTFOLIO_SEED: readonly PortfolioSeedEntry[] = [
 		constraintsMd:
 			'Cloudflare Workers の runtime 制約 (V8 isolate / Workers RPC) と、solo maintainer の運用容量内で release gate を成立させる必要。',
 		implementationMd:
-			'Vite + TanStack Start 1.168 + Hono 4.13 + Panda CSS 1.12。CI は GitHub Actions の `validate:integration` で format/lint/typecheck/test/build/wrangler dry-run/build-storybook/lint:ci を一括実行。',
+			'Vite + TanStack Start 1.168 + Hono 4.13 + Panda CSS 1.12。CI は GitHub Actions の `validate:integration` で format/lint/typecheck/test/build/cf deploy dry-run/build-storybook/lint:ci を一括実行。',
 		evidenceMd:
 			'Foundation release を 2026-09-11 に shipped。続く release で marketing layout / editorial spread / reactions を段階的に追加。',
 		pinned: true,

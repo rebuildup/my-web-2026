@@ -559,7 +559,7 @@ async function startPreview(port) {
 
 function stopPreview(child) {
 	if (!child || child.exitCode !== null) return;
-	// `detached: true` puts the whole bootstrap → pnpm → vite → wrangler
+	// `detached: true` puts the whole bootstrap → pnpm → vite → workerd
 	// chain in one process group, so a negative PID reaps the tree
 	// instead of orphaning an inspector on port 9229 for the next run.
 	try {

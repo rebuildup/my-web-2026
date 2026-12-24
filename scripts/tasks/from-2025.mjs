@@ -138,15 +138,6 @@ function classifyAsset(src) {
 	}
 }
 
-function _deriveSlug(legacyId) {
-	return legacyId
-		.toLowerCase()
-		.replace(/_/g, '-')
-		.replace(/[^a-z0-9-]/g, '')
-		.replace(/-+/g, '-')
-		.replace(/^-|-$/g, '');
-}
-
 /** Conservative: a legacy heading is mapped to a schema section only on explicit keyword match. */
 function availableSectionsFromMarkdown(body) {
 	if (!body) return [];

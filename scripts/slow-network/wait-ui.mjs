@@ -889,15 +889,6 @@ export const DOCUMENT_STAMP_SOURCE = `(() => {
   }
 })();`;
 
-/** A gate the chunk route handler can be parked on. */
-function _createGate() {
-	let release = () => {};
-	const promise = new Promise((resolveGate) => {
-		release = resolveGate;
-	});
-	return { promise, release };
-}
-
 /** Leg `cold-load` — one cold document load per representative route. */
 async function runColdLoads(context, { baseUrl, budgetMs, cpuThrottle, networkCondition }) {
 	const loads = [];

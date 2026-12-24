@@ -135,12 +135,6 @@ function compareVersions(a, b) {
 	return 0;
 }
 
-function _maxVersion(versions) {
-	return versions
-		.filter(Boolean)
-		.reduce((best, v) => (compareVersions(v, best) > 0 ? v : best), null);
-}
-
 function formatList(items, render = (item) => item) {
 	const shown = items.slice(0, MAX_LISTED).map(render);
 	if (items.length > MAX_LISTED) shown.push(`… +${items.length - MAX_LISTED} more`);

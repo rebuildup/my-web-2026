@@ -381,5 +381,3 @@ export function describeAuthEmail(payload: {
 		bodyLength: typeof payload.body === 'string' ? payload.body.length : 0,
 	};
 }
-
-export type Auth = typeof auth;

@@ -574,19 +574,6 @@ function parseInlines(input: string): MarkdownInline[] {
 	return out;
 }
 
-function _findMatchingParen(input: string, start: number): number {
-	let depth = 0;
-	for (let i = start; i < input.length; i++) {
-		const ch = input[i];
-		if (ch === '(') depth++;
-		else if (ch === ')') {
-			if (depth === 0) return i;
-			depth--;
-		}
-	}
-	return -1;
-}
-
 /**
  * Locate the closing parenthesis of a Markdown link. The first
  * `)` at depth 0 is the close — parens inside the href are NOT

@@ -46,16 +46,6 @@ import {
 export { EMOJI_SLUG_REGEX, MAX_EMOJI_SLUG_LEN };
 export { validateCodepointImpl as validateCodepoint, validateSlugImpl as validateSlug };
 
-/** Raw D1 row from `reaction_emoji_catalog`. */
-export interface ReactionEmojiRow {
-	slug: string;
-	codepoint: string;
-	enabled: 0 | 1;
-	created_by: string | null;
-	created_at: number;
-	updated_at: number;
-}
-
 /** Resolved catalog entry — only what callers care about. */
 export interface CatalogEntry {
 	slug: string;

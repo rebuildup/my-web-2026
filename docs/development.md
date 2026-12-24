@@ -18,7 +18,6 @@ selected by the operator at init time.
 | -------- | -------------------------------- |
 | Node.js  | 20.18+                           |
 | pnpm     | 12.30.x (install directly, not via corepack — see ADR-0003) |
-| Wrangler | `^4.131.0` (npm)                 |
 | Git      | 2.40+                            |
 
 ## Bootstrap

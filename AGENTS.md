@@ -629,8 +629,9 @@ Three deterministic entry points defined in `quality/profile.yaml`:
 - `pnpm run validate:integration` — **release-candidate**
   verification (Issue #937). (`validate:fast` +
   `build:production` + per-route bundle budget
-  (`bundle:budget:check`, Issue #482) + default/production Wrangler
-  dry-runs + `lint:ci` (actionlint 1.7.12, downloaded by
+  (`bundle:budget:check`, Issue #482) + the `cf` prebuilt
+  dry-run pair (`deploy:cf:prebuilt:selftest`, `scripts/cf/dry-run.mjs`)
+  + `lint:ci` (actionlint 1.7.12, downloaded by
   `scripts/tasks/lint.mjs`) + `build-storybook` + artifact attestation)
 - `pnpm run validate:release` — pre-`main` verification.
   (`validate:integration` + `cf-typegen:check`)

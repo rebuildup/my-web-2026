@@ -1062,8 +1062,8 @@ pnpm exec vitest run test/contract/seo/head.test.ts
 pnpm run seo:head:check -- --live http://localhost:5173
 pnpm run seo:head:check -- --live http://localhost:5173 --html .tmp/seo-head-report.html
 
-# Regenerate the verification screenshot:
-pnpm run verify:seo-head-screenshot
+# The verification screenshot was removed (Issue #1621 / #1622);
+# `--html` above renders the same report into `.tmp/`.
 ```
 
 The policy lives in `scripts/ogp/card.mjs`; the CI test and

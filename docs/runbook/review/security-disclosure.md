@@ -181,10 +181,9 @@ command がすべて解決し、5 本の probe が期待どおりの verdict を
 
 ### レポート
 
-`pnpm run verify:security-disclosure-screenshot` は上記と同じ evaluator と
-fixture から report を描画し、`.tmp/` に置く（committed な画像は
-Issue #1622 unit C で撤去した）。**レポートは証拠であって判定の代用ではない**
-— 判定は exit code と
+`pnpm run security:disclosure:report` は上記と同じ evaluator と fixture から
+report を `.tmp/` に描画する（画像版の renderer は Issue #1621 で削除）。
+**レポートは証拠であって判定の代用ではない** — 判定は exit code と
 `node --test scripts/check-security/disclosure.test.mjs` が担う。
 
 ## 10. 異常時の観測と手順
@@ -245,8 +244,6 @@ gate 側）。
   evaluator と CLI（status-only）。
 - [`scripts/check-security/disclosure.test.mjs`](../../../scripts/check-security/disclosure.test.mjs) —
   判定の権威。
-- [`scripts/reports/platform/make-security.mjs`](../../../scripts/reports/platform/make-security.mjs) —
-  report / スクリーンショット生成。
 - [`docs/security.md`](../../security.md) — 公開されている security policy。
 - [`docs/security/well-known.md`](../../security/well-known.md) — Issue #468。
 - [`docs/runbook/secrets/infisical.md`](../secrets/infisical.md) — secret の SoT と

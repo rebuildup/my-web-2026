@@ -367,14 +367,13 @@ requires Node >= 22.18).
 No fixture reaches a Tool repository, a Cloudflare resource, or the
 network: each is an object literal plus a fake window.
 
-## Verification report / screenshot
+## Verification
 
-```bash
-pnpm run tools:embed-policy:report -- --out=.tmp/tool-iframe-sandbox.html
-```
-
-Then open that file, or screenshot it with the repo's installed
-Playwright chromium — no extra script file is needed:
+The gate is `pnpm run tools:embed:check`
+(`scripts/check-tools/manifest.mjs`), with the policy itself asserted by
+`src/tools/embed/policy.test.ts`; the report renderer that drew the Issue
+#465 screenshot was removed (Issue #1621), so the assertion and the
+manifest are the evidence.
 
 ```bash
 node --input-type=module -e "

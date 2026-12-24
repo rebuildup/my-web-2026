@@ -1420,7 +1420,6 @@ security_gates:
     gate: fast
     check_command: 'pnpm run security:disclosure:check'
     report_command: 'pnpm run security:disclosure:report'
-    verification_command: 'pnpm run verify:security-disclosure-screenshot'
     mode: offline_status_only_simulation
     output: 'verdict / priority / duty id / count / reason code only; never a reported value, payload, production URL or credential (AGENTS.md section 4)'
     exit_codes:

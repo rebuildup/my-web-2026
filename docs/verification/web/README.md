@@ -39,11 +39,8 @@ resource — it reproduces offline.
 ### Reproduce
 
 ```bash
-# 1. the artefact itself (the generator starts and stops its own dev server)
-pnpm run verify:keyboard-screenshot
-#   equivalent: node scripts/reports/tooling/make-keyboard.mjs
-
-# 2. the runtime evidence behind the image
+# 1. the runtime evidence (the renderer that drew the image was removed
+#    in Issue #1621)
 pnpm exec vitest run test/contract/content/keyboard-page.test.ts
 pnpm exec playwright test browser/pages/keyboard.spec.ts
 ```

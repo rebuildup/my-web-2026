@@ -639,11 +639,11 @@ This change adds no service, no binding, and no secret. Specifically:
   with no stated framing policy, and
   `scripts/check-frame/ancestors-policy.mjs` would fail on the next
   commit that touched either file. Revert both together.
-- **Verification report.** `pnpm run verify:frame-ancestors-screenshot`
-  (`scripts/reports/platform/frame-ancestors.mjs`) runs the suite and the
-  static gate locally and renders the report into `.tmp/`. The committed
-  screenshot this bullet used to name was removed with the rest of the
-  `docs/verification/` media (Issue #1622 unit C).
+- **Verification.** `pnpm run security:embed:check`
+  (`scripts/check-frame/ancestors-policy.mjs`) is the static gate, and
+  `test/contract/edge/frame-ancestors.test.ts` is the runtime half. The
+  screenshot renderer and its committed image were removed (Issue #1621 /
+  #1622).
 ## CSP Report-Only
 
 > The observation policy for subresource origins. Issue #447. It is
@@ -715,7 +715,7 @@ Detection is the browser's native report surface
 | Unit contract | The emitted value has the measured origins, no unobserved origin, no `'unsafe-eval'`, no blanket `*`, and no invented reporting endpoint; an existing header is not overwritten. | `src/http/policy/contentSecurity.test.ts` |
 | Runtime contract | Real `SELF.fetch` responses carry the header on public, Tool, Admin and API surfaces while the enforcing `frame-ancestors` value is unchanged; the negative case checks that the policy is report-only and does not claim an unmeasured origin. | `test/contract/edge/csp-report.test.ts` (workerd pool) |
 | Browser contract | A normal page load emits no violation; an unlisted image origin emits exactly one `img-src` event with `disposition: report` and is not blocked. | `tests/browser/security/csp-report.spec.ts` |
-| Report | The measured Worker rows and the loopback browser probe rendered as one report, into `.tmp/`. | `pnpm run verify:csp-report-only-screenshot` |
+| Browser / runtime contract | A normal page load emits no violation; an unlisted image origin emits exactly one `img-src` event with `disposition: report` and is not blocked. | `src/http/policy/contentSecurity.test.ts`, `test/contract/edge/csp-report.test.ts` |
 
 ### Known limitations
 
@@ -1503,10 +1503,11 @@ only the diff that introduced it.
   adapter by `pnpm run security:ssrf:report`; the committed artefact
   and its reading guide are in
   [`docs/verification/security/`](verification/security/).
-- Redirect-target matrix (Issue #454) is regenerated from the shipped
-  guard by `pnpm run security:redirect:report`; the committed image and
-  its reading guide are in
-  [`docs/verification/security/`](verification/security/).
+- Redirect-target matrix (Issue #454) is asserted by
+  `src/http/security/redirect.test.ts` (the pure classifier) and
+  `src/http/security/redirect-guard.test.ts` (the mounted behaviour); the
+  one-off renderer and its committed image were removed (Issue #1621 /
+  #1622).
 - Embed policy (Issue #448) is asserted at runtime by
   `test/contract/edge/frame-ancestors.test.ts` and, for the Static
   Assets half no runtime test can observe, by

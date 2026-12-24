@@ -355,7 +355,7 @@ const PUBLIC_ROUTES = inventory.filter((entry) => entry.kind === 'public');
 describe('public-route <head> metadata (Issue #418)', () => {
 	// One case per discovered public route. A route-level failure then
 	// names the route instead of dumping every finding of the run, and
-	// the verification report (scripts/reports/content/seo-head.mjs)
+	// the verification report (removed with the evidence media, Issue #1621)
 	// gets one row per route out of these case names.
 	for (const entry of PUBLIC_ROUTES) {
 		it(`${entry.path} declares a title, a description and its canonical`, async () => {

@@ -70,12 +70,10 @@ part of `pnpm run validate:fast`. It proves the manifest pin matches
 the **recorded gitlink**; §6 covers the remaining provenance (the
 fetched source, the checked-out commit, the collected artefact).
 
-To produce the human-readable audit used by the Issue #465 PR
-screenshot:
-
-```bash
-pnpm run tools:embed-policy:report -- --out=.tmp/tool-iframe-sandbox.html
-```
+The Issue #465 PR screenshot showed the audit this gate prints; the
+renderer that drew it was removed in Issue #1621. `pnpm run
+tools:embed:check` (`scripts/check-tools/manifest.mjs`) is the gate, and
+`src/tools/embed/policy.test.ts` asserts the per-entry decision.
 
 It renders every manifest entry with its sandbox (first-party: none) /
 referrer / message verdict, plus the hostile-message fixture matrix

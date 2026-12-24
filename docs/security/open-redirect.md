@@ -96,9 +96,8 @@ is safe to log and cannot be used as a reflector. The
 - Unit matrix (pure classifier): `src/http/security/redirect.test.ts`
 - Mounted behaviour through the real Worker entry and Better Auth:
   `src/http/security/redirect-guard.test.ts`
-- Rendered matrix + screenshot:
-  [`../verification/security/README.md`](../verification/security/README.md),
-  regenerate with `pnpm run security:redirect:report`
+- The rendered matrix and its screenshot were removed (Issue #1621 / #1622);
+  the two test files above are the evidence.
 
 ## Known limits
 

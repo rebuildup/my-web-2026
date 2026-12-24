@@ -240,29 +240,19 @@ Two properties the test also pins:
   headers on the live Worker needs a real account and is left to the
   operator.
 
-Reproduce the verification report — this is the pipeline that renders
-it into `.tmp/`:
+Reproduce the check:
 
 ```bash
-mkdir -p .tmp/cookie-contract
 pnpm exec vitest run src/cloudflare/identity/session-cookie-contract.test.ts \
-  --reporter=verbose > .tmp/cookie-contract/run.log 2>&1
-node scripts/reports/content/session-cookie.mjs \
-  .tmp/cookie-contract/run.log .tmp/cookie-contract/report.html
-pnpm exec playwright screenshot --full-page --viewport-size=1600,1200 \
-  "file://$PWD/.tmp/cookie-contract/report.html" .tmp/cookie-contract/report.png
-node -e "require('sharp')('.tmp/cookie-contract/report.png')
-  .resize({ width: 1600, withoutEnlargement: true })
-  .webp({ quality: 80 })
-  .toFile('.tmp/cookie-contract/report.webp')"
+  --reporter=verbose
 ```
 
-The run prints one `SESSION_COOKIE_CONTRACT_REPORT {…}` line
+The run prints one `SESSION_COOKIE_CONTRACT_REPORT {…}` line per case
 (visible with `--reporter=verbose`; the default reporter keeps
-passing-test console output quiet). The renderer redacts nothing — it
-**refuses** to render a payload whose headers are not masked, so a
-regression in the test cannot be laundered into a clean-looking
-screenshot.
+passing-test console output quiet). The assertion is the evidence: the
+one-off HTML renderer that produced the committed screenshot was removed
+with the rest of the `docs/verification/` pipeline (Issue #1621 /
+#1622), and nothing replaces it.
 
 ## Login enumeration and credential brute force
 

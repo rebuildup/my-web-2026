@@ -7,7 +7,7 @@ Issue は `.png` のパスで指定しているが、**リポジトリに残す�
 （幅 1440、quality 80、264,692 bytes ≒ 258 KB）である。Playwright が書けるのは PNG だけなので、
 `node scripts/markdown/format-report.mjs` が出力した HTML を Chromium で撮影し、
 同じ `sharp`（devDependency）で WebP に再エンコードしている。内容は同一で、
-`scripts/reports/platform/security-header.mjs` の扱いと同じ方針である。
+画像 renderer は Issue #1621 で削除した。
 
 ## 画像の内容
 

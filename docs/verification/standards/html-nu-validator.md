@@ -172,7 +172,6 @@ pnpm run dev                       # terminal 1
 node scripts/check-html/standards.mjs --live http://127.0.0.1:5173
 
 # report + スクリーンショット再生成
-pnpm run verify:html-nu-validator-screenshot
 ```
 
 期待結果: offline / live / vitest はいずれも **exit 0**。exit 1 は finding、
@@ -184,7 +183,7 @@ exit 2 は manifest が読めない/使えない場合です。
 `html-nu-validator.png` の stem をそのまま使い、拡張子だけ `.webp` に
 置き換えています。PNG を commit しない規約のため）。
 
-- 生成コマンド: `pnpm run verify:html-nu-validator-screenshot`
+- 画像は撤去（Issue #1621）。判定は `pnpm run html:standards:check`
 - 含まれるもの: offline gate の verdict、valid / invalid fixture の実結果、
   invalid fixture の Nu message リスト、route roster、rule ledger、再現コマンド
 - 環境: 完全オフライン（network なし / secret なし / D1・R2 なし）、

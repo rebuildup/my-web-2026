@@ -18,8 +18,8 @@
  *   1. it is pure, so it can be unit-tested without workerd, without
  *      the Worker bundle, and without any Cloudflare binding, and
  *   2. it is importable from a plain `node --test` / `node` script,
- *      which is how `scripts/reports/platform/security-txt.mjs`
- *      renders the browser screenshot without starting a Worker.
+ *      so a fixture or a capture can render the file without
+ *      starting a Worker.
  *
  * The grammar this implements is the one a strict parser needs, not
  * the one the author would enjoy. RFC 9116 §2 requires the file to

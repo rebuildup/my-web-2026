@@ -14,7 +14,7 @@ of trusting the image.
 | `frame-ancestors-test.webp` | #448 | 画像は撤去。判定は `pnpm run security:embed:check` と `test/contract/edge/frame-ancestors.test.ts` |
 | `csp-report.webp` | #447 | 画像は撤去。判定は `src/http/policy/contentSecurity.test.ts` と `test/contract/edge/csp-report.test.ts` |
 | `ssrf-url-adapter.webp` | #453 | `pnpm run security:ssrf:report` |
-| `hsts-response.webp` | #446 | `pnpm run verify:hsts-screenshot` |
+| `hsts-response.webp` | #446 | 画像は撤去。判定は `pnpm run security:headers:check` と `src/http/policy/hsts.test.ts` |
 | `redirect-validation.webp` | #454 | 画像は撤去。判定は `pnpm run security:headers:check` と `test/contract/edge/transport-security.test.ts` |
 | `headers-browser.webp` | #449 | 画像は撤去。判定は `pnpm run security:headers:check`（`test/contract/edge/security-headers.test.ts`） |
 | `markdown-xss-fixture.webp` | #451 | capture generator is **not** in the repository — see [`## markdown-xss-fixture.webp`](#markdown-xss-fixturewebp); the same properties are asserted on every push by `pnpm exec vitest run test/contract/media/markdown-xss.test.ts` and by `pnpm run e2e` |
@@ -23,12 +23,12 @@ of trusting the image.
 | `error-redaction-page.webp` | #457 | `pnpm run capture:error-redaction-report` |
 | `log-redaction-test.webp` | #467 | HTML: `node scripts/log/redaction-report.mjs` — see [`## log-redaction-test.webp`](#log-redaction-testwebp) |
 | `reactions-rate-limit.webp` | #456 | `pnpm run verification:write-rate-limit` |
-| `tool-artifact-inventory.webp` | #466 | `pnpm run verify:tool-artifact-inventory-screenshot` |
+| `tool-artifact-inventory.webp` | #466 | 画像は撤去。判定は `pnpm run tools:artifact:check` と `src/tools/artifact-inventory.ts` の test |
 | `release-gate-missing-check.webp` | #508 | `pnpm run verify:release-gate-screenshot` |
 | `security-txt-browser.webp` | #468 | 画像は撤去。判定は `src/http/security-txt/document.test.ts` と `src/http/security-txt/router.test.ts` |
 | `secrets-status-only.webp` | #477 | `pnpm run secrets:status:report` |
 | `disclosure-runbook.webp` | #478 | 画像は撤去。判定は `pnpm run security:disclosure:check` |
-| `threat-model-diagram.webp` | #479 | `pnpm run verify:threat-model-screenshot` |
+| `threat-model-diagram.webp` | #479 | 画像は撤去。判定は `pnpm run threat:model:report` と `scripts/check-threat/model.test.mjs` |
 | `operator-mfa-checklist.webp` | #469 | `pnpm run verify:operator-mfa-checklist-screenshot` |
 | `r2-restore-proof.webp` | #462 | `pnpm run r2:restore:proof:report` |
 | `d1-backup-restore.webp` | #461 | 画像は撤去。判定は `pnpm run d1:backup:proof` |
@@ -202,7 +202,6 @@ Regenerate:
 ```bash
 pnpm run threat:model:check             # the verdict (exit 0 / 1)
 pnpm run threat:model:report            # .tmp/threat-model-report.html
-pnpm run verify:threat-model-screenshot # WebP at the path above
 ```
 
 ## `release-gate-missing-check.webp` (Issue #508)
@@ -338,12 +337,9 @@ Static Assets answer before the Worker runs.
 The Issue names `frame-ancestors-test.png`; the artefact ships as WebP
 in the same directory, because the capture is a dense text table where
 PNG costs several times the bytes for no visual gain.
-`scripts/reports/platform/frame-ancestors.mjs` runs the workerd suite with
-Vitest's JSON reporter, runs the static gate over `public/_headers` and
-over four deliberately broken fixtures, renders both into one report,
-and encodes it as WebP in memory (Playwright cannot emit WebP, so the
-PNG bytes are captured into a Buffer and re-encoded with `sharp`, width
-≤ 1600, quality 80). It refuses to write anything that is not WebP.
+The capture and its renderer were removed with the evidence media
+(Issue #1621 / #1622). The judgement is `pnpm run security:headers:check`
+over `public/_headers` and over the fixtures below.
 
 The four fixtures are the *rejected* direction the Issue asks to be
 reproducible: a Tool artefact rule switched to `'none'`, one opened to
@@ -368,11 +364,9 @@ block).
 
 The Issue names `csp-report.png`; the artefact ships as WebP in the same
 directory, following the repository screenshot rule (width ≤ 1600,
-quality 80). `scripts/reports/platform/make-csp.mjs` runs the
-integration suite with Vitest's console output enabled, reads its
-`CSP_REPORT_ONLY_MEASUREMENT` marker, starts a loopback-only HTTP server,
-probes it with the Playwright Chromium already installed for the E2E
-suite, and re-encodes the screenshot in memory with `sharp`. No
+quality 80). The renderer was removed with the evidence media
+(Issue #1621): the integration suite with Vitest's console output enabled
+and its `CSP_REPORT_ONLY_MEASUREMENT` marker is the judgement, and no
 production request, credential, or D1/R2 mutation is involved. The
 matching browser contract is `browser/security/csp-report.spec.ts`.
 
@@ -451,13 +445,10 @@ interpretation of each row is in
 The HSTS delivery policy (Issue #446) as the runtime actually applies it:
 the workerd test pool result plus the static gate verdict.
 
-The Issue names `hsts-response.png`; the artefact ships as WebP in the
-same directory. `scripts/reports/platform/make-hsts.mjs` runs the
-suite with Vitest's JSON reporter, renders a static HTML report, and
-captures it in Chromium. Playwright cannot encode WebP, so the capture
-stays in a Buffer and `sharp` writes WebP at quality 80; no intermediate
-PNG reaches the disk, and the script refuses to write any non-`.webp`
-target.
+The Issue names `hsts-response.png`. The capture and its renderer were
+removed with the evidence media (Issue #1621 / #1622); the judgement is
+`node --test scripts/check-hsts/policy.test.mjs` plus the workerd suite
+the rows below name. No intermediate PNG or WebP is produced.
 
 1. **The policy shown is the shipped policy.** The generator reads the
    directive from `src/server.ts` through the same function the static
@@ -473,11 +464,8 @@ target.
    and the generator makes no network call — no cookie value, no token,
    no production D1/R2.
 
-Regenerate with:
-
-```bash
-pnpm run verify:hsts-screenshot
-```
+The screenshot renderer was removed with the evidence media (Issue #1621);
+the rows above are what `pnpm run security:headers:check` asserts.
 
 The interpretation of each row is in
 [`docs/security.md`](../../security.md#https-強制と-hsts-issue-446).
@@ -558,15 +546,8 @@ fake one.
 
 ### Regenerating
 
-```bash
-node scripts/reports/platform/security-header.mjs            # Worker + rules + browser
-node scripts/reports/platform/security-header.mjs \
-  --static-measurements=.tmp/security-headers/static-headers.json
-```
-
-The second form additionally reports the Static Assets rows as measured
-from a running preview (see `docs/security/security-headers.md` §4 for
-how to start one and capture the dump). The script re-runs the workerd
+The screenshot renderer was removed with the evidence media (Issue
+#1621); `pnpm run security:headers:check` is the judgement. It re-runs the workerd
 measurement, re-resolves the `_headers` rules, re-runs the browser
 probes and overwrites the WebP. Commit the regenerated image in the same
 change as any policy or manifest-grant edit.

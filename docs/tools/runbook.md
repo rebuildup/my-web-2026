@@ -542,7 +542,7 @@ Repair order, cheapest first:
    a build failure; the committed record is what makes it reviewable.
 
 The same report is rendered in a browser by
-`pnpm run verify:tool-artifact-inventory-screenshot` into `.tmp/`. The
+`pnpm run tools:artifact:report` into `.tmp/`. The
 script exits non-zero unless the gate actually failed, so the rendering
 can never drift into a picture of a green run, and it refuses to write a
 page whose credential-shaped fixture URL survived redaction.

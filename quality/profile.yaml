@@ -1117,7 +1117,6 @@ threat_model_coverage:
   fixtures: 'quality/fixtures/threat-model/{pass,missing-evidence,unowned-threat,secret-literal,fabricated-binding}.json'
   command: 'pnpm run threat:model:check'
   report_command: 'pnpm run threat:model:report'
-  screenshot_command: 'pnpm run verify:threat-model-screenshot'
   tests: 'node --test scripts/check-threat/model.test.mjs'
   gate: fast
   gate_placement: 'validate:fast, before `pnpm run release:gate:check`'
@@ -1157,7 +1156,6 @@ html_standards:
   engine: 'scripts/tasks/standards.mjs'
   gate: 'scripts/check-html/standards.mjs'
   command: 'pnpm run html:standards:check'
-  report_command: 'pnpm run verify:html-nu-validator-screenshot'
   live_command: 'node scripts/check-html/standards.mjs --live <baseUrl>'
   tests:
     - 'node --test scripts/check-html/standards.test.mjs'
@@ -1777,7 +1775,6 @@ copy_editorial_approval:
   ledger: 'quality/text/editorial-approvals.json (owner approval records - or records whose owner decision is still pending, Issue #754 - matched to a change set by fingerprint)'
   command: 'pnpm run copy:approval:check'
   ci_command: 'pnpm run copy:approval:check -- --allow-unreviewed'
-  screenshot_command: 'pnpm run verify:copy-editorial-approval-screenshot'
   tests: 'node --test scripts/check-text/editorial-approval.test.mjs'
   fixtures: 'test/fixtures/copy/editorial-approval/{approved,needs-review,agent-recorded,pending,rejected,stale-approval,not-applicable}.json'
   gate: ci

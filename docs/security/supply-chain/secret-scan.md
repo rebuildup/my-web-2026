@@ -294,7 +294,8 @@ $ pnpm run secret:scan --report=.tmp/secret-scan.html
 (`pnpm run secret:scan -- --report=…` works too — a bare `--` is
 accepted and ignored.)
 
-Rendering of that failing report: `pnpm run verify:secret-scan-screenshot`
+The failing report itself is what `pnpm run secret:scan -- --report=.tmp/report.html` writes;
+the screenshot renderer was removed with the evidence media (Issue #1621).
 writes it into `.tmp/` (the committed image was removed with the rest of
 the `docs/verification/` media, Issue #1622 unit C).
 

@@ -10,8 +10,8 @@
 >
 > 判定の本体: [`scripts/check-layout/stress.mjs`](../../../scripts/check-layout/stress.mjs) /
 > fixture と検出器: [`scripts/layout/stress.mjs`](../../../scripts/layout/stress.mjs) /
-> fail-closed ルールの fixture suite: [`scripts/check-layout/stress.test.mjs`](../../../scripts/check-layout/stress.test.mjs) /
-> report の生成: [`scripts/reports/tooling/layout-stress.mjs`](../../../scripts/reports/tooling/layout-stress.mjs)。
+> fail-closed ルールの fixture suite: [`scripts/check-layout/stress.test.mjs`](../../../scripts/check-layout/stress.test.mjs)。
+> report の renderer は Issue #1621 で削除した。
 
 ## なぜ必要か
 
@@ -134,7 +134,6 @@ pnpm run compat:stress:check                                # gate 本体（exit
 pnpm run compat:stress:check -- --json                      # 機械可読な結果
 pnpm run compat:stress:check -- --width 375                 # 別の幅でも同じ判定経路
 node --test scripts/check-layout/stress.test.mjs            # fail-closed ルールの fixture suite
-pnpm run verify:compat-stress-screenshot                    # report HTML + WebP を再生成
 ```
 
 fixture 自体は `pnpm run compat:stress:check` が生成する
@@ -185,7 +184,7 @@ errors (0)
 | --- | --- | --- |
 | `evaluateStressRun` の全 rule（41 cases） | `pnpm run test` → CI `validate` job | pass |
 | browser 半の gate（4 variant の実測） | `pnpm run compat:stress:check`（Chromium 必要） | baseline PASS / control 3 件捕捉 / exit 0 |
-| report と WebP | `pnpm run verify:compat-stress-screenshot` | `docs/verification/compat/stress-story.webp` 生成 |
+| 判定 | `node --test scripts/check-layout/stress.test.mjs` | report と WebP の renderer は Issue #1621 で削除 |
 
 この PR の記録した実行環境:
 
@@ -215,7 +214,6 @@ CI では「検出器が必ず落ちること」が毎回検証される。実�
 
 ## スクリーンショット
 
-- 生成: `pnpm run verify:compat-stress-screenshot`
   （gate が落ちている場合は report を生成せず exit 1。
   capture は Chromium の PNG buffer を memory 上だけで持ち、最後に `sharp` で
   WebP 化。`scripts/_lazy/media-image.mjs` の 300 KB budget を超える場合は

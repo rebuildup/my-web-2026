@@ -754,57 +754,12 @@ describe('collectLayoutSnapshot', () => {
 	});
 });
 
-/* ------------------------------------------------------------------ *
- * the verification report must not fall behind the fixture spec
- * ------------------------------------------------------------------ */
-
-describe('verification report capture list', () => {
-	const reportSource = () =>
-		readFileSync(join(ROOT, 'scripts/reports/tooling/layout-stress.mjs'), 'utf8');
-
-	it('captures every declared story, in declaration order', () => {
+describe('stress story ids', () => {
+	it('declares every story, in declaration order', () => {
 		assert.deepEqual(
 			STRESS_STORY_IDS,
 			STRESS_SECTIONS.map((section) => section.id),
 		);
 		assert.equal(STRESS_STORY_IDS.length, 10);
-	});
-
-	it('derives its captures from the spec instead of a hand-written subset', () => {
-		const source = reportSource();
-		assert.ok(source.includes('STRESS_STORY_IDS'), 'take the story list from layout-stress.mjs');
-		assert.ok(
-			!/const CAPTURED_STORIES = \[/.test(source),
-			'the report must not re-declare the story list it captures',
-		);
-	});
-
-	it('frames the injected defect and checks it reached the pixels', () => {
-		const source = reportSource();
-		assert.ok(
-			source.includes('data-stress-control'),
-			'the control capture must frame the injected block',
-		);
-		assert.ok(
-			source.includes('MIN_CONTROL_DEFECT_PIXELS'),
-			'a caption claims what the image shows, so the defect colour must be counted',
-		);
-	});
-
-	it("states the gutter policy is the fixture's own, read from the shipped CSS", () => {
-		const source = reportSource();
-		assert.ok(
-			source.includes("readFileSync(join(ROOT, 'src/styles.css')"),
-			'the report must read whether the shipped CSS reserves the gutter',
-		);
-		assert.ok(
-			source.includes('scrollbar-gutter'),
-			'the report must name the policy a baseline PASS is about',
-		);
-		const gutterStory = STRESS_SECTIONS.find((section) => section.id === 'gutter');
-		assert.ok(
-			gutterStory.purpose.includes('fixture 固有'),
-			'the fixture says out loud that the policy is its own — it is screenshotted',
-		);
 	});
 });

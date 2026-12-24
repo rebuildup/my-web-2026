@@ -30,7 +30,7 @@
  * does not believe.
  *
  * Usage:
- *   node scripts/reports/platform/config-drift.mjs [--out=<path>]
+ *   node scripts/reports/config-drift.mjs [--out=<path>]
  *
  * Exit codes: 0 = page + WebP written, 1 = a fixture contradicted its own
  * expectation, or the render was not status-only.

@@ -81,7 +81,6 @@ pnpm run copy:approval:check -- --base=release-0-7-0 --format=html \
   --out=.tmp/copy-editorial-approval.html
 
 # 2. screenshot it into docs/verification/copy/editorial-approval-gate.webp
-pnpm run verify:copy-editorial-approval-screenshot -- --base=origin/release-0-7-0
 
 # 3. render and screenshot the Japanese copy review-target report
 pnpm run copy:diff:report -- --base=release-0-7-0 --format=html \

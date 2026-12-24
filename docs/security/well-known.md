@@ -133,7 +133,6 @@ in. An approved manifest without one is refused.
 
 ```bash
 pnpm exec vitest run src/http/security-txt   # contract + gate + expiry
-pnpm run verify:security-txt-screenshot      # browser capture (local fixture)
 ```
 
 The capture renders the **approved** rendering from a local fixture

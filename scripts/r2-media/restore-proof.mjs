@@ -65,6 +65,7 @@ import {
 	restoreMediaObject,
 	sha256Hex,
 } from '../../src/cloudflare/media/restore.ts';
+import { projectVersion } from '../lib/report/metadata.mjs';
 import { assertNoKeyInText } from '../lib/runtime/key-set.mjs';
 import { escapeHtml } from '../lib/text/escape.mjs';
 
@@ -213,15 +214,6 @@ async function loadFixture(fileName) {
 	};
 }
 
-function projectVersion() {
-	try {
-		const pkg = JSON.parse(readFileSync(resolve(ROOT, 'package.json'), 'utf8'));
-		return typeof pkg.version === 'string' ? pkg.version : 'unknown';
-	} catch {
-		return 'unknown';
-	}
-}
-
 /**
  * The report records the command that produced it, not the machine it
  * ran on: an absolute home path in a committed artefact is noise that
@@ -304,7 +296,7 @@ function buildPage({ entries, htmlPath }) {
 <body>
 <header>
   <h1>R2 メディア復旧 proof</h1>
-  <p class="meta">Issue #462 · my-web-2026 ${escapeHtml(projectVersion())} · 生成: ${escapeHtml(new Date().toISOString())} · ${escapeHtml(relative(ROOT, htmlPath))}</p>
+  <p class="meta">Issue #462 · my-web-2026 ${escapeHtml(projectVersion(ROOT))} · 生成: ${escapeHtml(new Date().toISOString())} · ${escapeHtml(relative(ROOT, htmlPath))}</p>
 </header>
 
 <p class="lede">

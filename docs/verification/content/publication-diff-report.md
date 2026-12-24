@@ -9,7 +9,7 @@
 | Canonical origin | `https://rebuildup.dev` |
 | First-party domain | `rebuildup.dev` |
 | External HTTP boundary | `/.well-known`, `/api/v1`, `/integrations`, `/media`, `/oauth`, `/robots.txt`, `/sitemap.xml`, `/webhooks` |
-| Declared surfaces | 25 |
+| Declared surfaces | 26 |
 | Publicly reachable surfaces | 18 |
 | Sitemap target URLs | 80 |
 | Publicly reachable URLs (surface + Static Assets) | 106 |
@@ -233,6 +233,7 @@ Assets serve out of `public/`. Shrinking this list is what `E001` fails on.
 | `/commission` | `/commission` | public | no | `src/routes/commission.tsx` |
 | `/contact` | `/contact` | public | yes | `src/routes/contact.tsx` |
 | `/design-system` | `/design-system` | public | yes | `src/routes/design-system.tsx` |
+| `/design-system/fixtures` | `/design-system/fixtures` | internal | no | `src/routes/design-system_.fixtures.tsx` |
 | `/keyboard` | `/keyboard` | public | no | `src/routes/keyboard.tsx` |
 | `/links` | `/links` | public | no | `src/routes/links.tsx` |
 | `/now` | `/now` | public | no | `src/routes/now.tsx` |
@@ -422,7 +423,6 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://github.com/rebuildup/my-web-2026/blob/main/README.md` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/my-web-2026/blob/main/docs/architecture.md` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/my-web-2026/blob/main/docs/security.md` | `github.com` | external | `src/http/security-txt/README.md`, `src/http/security-txt/policy.json` |
-| `https://github.com/rebuildup/my-web-2026/blob/main/src/editorial/colors.md` | `github.com` | external | `src/routes/design-system/Page.tsx` |
 | `https://github.com/rebuildup/my-web-2026/issues` | `github.com` | external | `src/home/status/incidents.ts`, `src/home/status/tiles.stories.tsx` |
 | `https://github.com/rebuildup/my-web-2026/releases` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/my-web-2026/tree/main` | `github.com` | external | `src/routes/profiles/stack.ts` |

@@ -29,8 +29,9 @@ import {
  * the reserved box actually keep its height, and does anything below
  * it move?
  *
- * Target: `/design-system` section `07 — Image`, which renders the
- * PRODUCTION `PortfolioMediaFigure` with fixture rows. `/portfolio`
+ * Target: `/design-system/fixtures` (IMAGE_CLS_ROUTE), its `#design-system-image`
+ * section (「画像の枠」), which renders the PRODUCTION
+ * `PortfolioMediaFigure` with fixture rows. `/portfolio`
  * itself cannot be used — `composeMediaUrl` returns `null` until the
  * R2 public custom domain is bound, and `MEDIA_PUBLIC_BASE_URL` is a
  * production-only var, so every local render there takes the
@@ -184,11 +185,11 @@ async function measure(
 	};
 }
 
-test.describe('image layout contract (/design-system 07 — Image)', () => {
+test.describe('image layout contract (/design-system/fixtures — image box)', () => {
 	test('every fixture cell renders the component that ships in production', async ({ page }) => {
 		const res = await page.goto(`${IMAGE_CLS_ROUTE}#design-system-image`);
 		expect(res?.status()).toBe(200);
-		await expect(page.locator('h1#design-system-hero-title')).toBeVisible();
+		await expect(page.locator('h1#design-system-fixtures-title')).toBeVisible();
 		for (const id of [LAZY_SCOPE_FIXTURE, 'eager-cover', 'placeholder', 'unknown-size']) {
 			await expect(page.locator(`[data-cls-fixture="${id}"]`)).toHaveCount(1);
 		}

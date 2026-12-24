@@ -7,8 +7,8 @@ import { type Page, expect, test } from '@playwright/test';
  * `src/editorial/primitives/type/tone-contract.test.tsx` pins the SSR
  * markup: which element carries the surface class, which carries the
  * `--colors-*` ink rebinds. This spec pins what only a real layout
- * engine can answer, against the `/design-system` tone matrix
- * (`sections/ToneMatrix.tsx`), which renders the full 8-tone ×
+ * engine can answer, against the `/design-system/fixtures` tone matrix
+ * (`sections/color/Matrix.tsx`), which renders the full 8-tone ×
  * 7-variant matrix with the PRODUCTION `PageSection` / `Panel`:
  *
  *   - every non-ground tone paints an OPAQUE surface. A class name
@@ -36,7 +36,7 @@ import { type Page, expect, test } from '@playwright/test';
  * (the plate painting in its own ink).
  */
 
-const ROUTE = '/design-system';
+const ROUTE = '/design-system/fixtures';
 
 const TONES = [
 	'ground',
@@ -124,7 +124,7 @@ async function backgroundColor(page: Page, selector: string): Promise<Rgba> {
 	return parseColor(value);
 }
 
-test.describe('tone / variant contract (/design-system tone matrix)', () => {
+test.describe('tone / variant contract (/design-system/fixtures tone matrix)', () => {
 	for (const appearance of APPEARANCES) {
 		test(`${appearance}: every tone paints its surface and every ink clears AA`, async ({
 			page,

@@ -207,6 +207,15 @@ export const SURFACE_DECLARATIONS = [
 			'Public, canonical, nav-linked showcase — it satisfies the same membership rule the sitemap generator applies, so it is a sitemap target.',
 	},
 	{
+		id: '/design-system/fixtures',
+		path: '/design-system/fixtures',
+		classification: 'internal',
+		sitemap: false,
+		files: ['src/routes/design-system_.fixtures.tsx'],
+		reason:
+			'Measurement fixtures (Issue #1321): reachable so a browser harness can measure layout, but noindex, not in the sitemap and linked from nowhere. It is instrumentation, not a public surface, so it stays out of the publication inventory.',
+	},
+	{
 		id: '/privacy',
 		path: '/privacy',
 		classification: 'public',

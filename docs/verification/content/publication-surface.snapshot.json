@@ -221,6 +221,20 @@
 				"reason": "Public, canonical, nav-linked showcase — it satisfies the same membership rule the sitemap generator applies, so it is a sitemap target."
 			},
 			{
+				"id": "/design-system/fixtures",
+				"path": "/design-system/fixtures",
+				"classification": "internal",
+				"sitemap": false,
+				"dynamic": null,
+				"files": [
+					"src/routes/design-system_.fixtures.tsx"
+				],
+				"urls": [
+					"/design-system/fixtures"
+				],
+				"reason": "Measurement fixtures (Issue #1321): reachable so a browser harness can measure layout, but noindex, not in the sitemap and linked from nowhere. It is instrumentation, not a public surface, so it stays out of the publication inventory."
+			},
+			{
 				"id": "/keyboard",
 				"path": "/keyboard",
 				"classification": "public",
@@ -4904,6 +4918,15 @@
 				]
 			},
 			{
+				"url": "https://rebuildup.dev/design-system/fixtures",
+				"host": "rebuildup.dev",
+				"kind": "origin",
+				"id": false,
+				"files": [
+					"src/routes/design-system_.fixtures.tsx"
+				]
+			},
+			{
 				"url": "https://rebuildup.dev/keyboard",
 				"host": "rebuildup.dev",
 				"kind": "origin",
@@ -6641,10 +6664,10 @@
 	"approvedTransition": {
 		"addedPublicUrls": [],
 		"removedPublicUrls": [],
-		"addedExternalUrls": [],
-		"removedExternalUrls": [
-			"https://github.com/rebuildup/my-web-2026/blob/main/src/editorial/colors.md"
+		"addedExternalUrls": [
+			"https://rebuildup.dev/design-system/fixtures"
 		],
+		"removedExternalUrls": [],
 		"addedExternalHosts": [],
 		"removedExternalHosts": [],
 		"addedBoundaryPrefixes": [],
@@ -6652,9 +6675,9 @@
 		"classificationChanges": [],
 		"findings": [
 			{
-				"code": "W003 external-url-removed",
+				"code": "W002 external-url-added",
 				"severity": "warn",
-				"message": "External URL removed: https://github.com/rebuildup/my-web-2026/blob/main/src/editorial/colors.md"
+				"message": "External URL added: https://rebuildup.dev/design-system/fixtures"
 			}
 		]
 	}

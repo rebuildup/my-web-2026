@@ -211,6 +211,14 @@ export interface SkippedRoute {
  */
 export const SKIPPED_ROUTES: readonly SkippedRoute[] = [
 	{
+		// Issue #1321 — the measurement fixtures are instrumentation
+		// (noindex, unlinked). Their layout contracts are measured by
+		// `system-tones.spec.ts` and `image-cls.spec.ts`; the axe scan
+		// measures the surfaces a visitor reads.
+		path: '/design-system/fixtures',
+		reason: 'internal-measurement-surface',
+	},
+	{
 		path: '/tools/prototype',
 		reason: 'third-party-content',
 	},

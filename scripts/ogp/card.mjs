@@ -179,6 +179,11 @@ export const QUERY_STRING_PROBES = Object.freeze([
  * query-free absolute canonical.
  */
 export const INDEX_EXCLUSIONS = Object.freeze({
+	'/design-system/fixtures': Object.freeze({
+		robots: 'noindex, nofollow',
+		reason:
+			'Measurement fixtures (Issue #1321) — reachable instrumentation for the browser harnesses, linked from nowhere. The route still publishes a canonical because every route does; the noindex is what keeps it out of the index.',
+	}),
 	'/tools/$slug': Object.freeze({
 		robots: 'noindex',
 		reason:

@@ -1,4 +1,4 @@
-# 公開 `/design-system` を「実装が使っている語彙」だけに縮める — 実測記録（第 1 段）
+# 公開 `/design-system` を「実装が使っている語彙」だけに縮める — 実測記録（第 1 段 + 第 2 段）
 
 Issue #1321（親 #1551、v0.26.3 本番再監査）。owner 指摘は
 
@@ -7,8 +7,8 @@ Issue #1321（親 #1551、v0.26.3 本番再監査）。owner 指摘は
 > 利用者に不要な内部規約・デバッグ・variant 羅列は公開面に置かない。機械的な 49 セクション、
 > 過去の使用していない primitive、冗長な説明を削除。ページの存在意義は実例で伝える。
 
-この記録は **第 1 段**（公開面の構成削除 + 共通化）の実測である。計測用フィクスチャの非公開化は
-第 2 段として残っている（§7）。
+この記録は **第 1 段**（公開面の構成削除 + 共通化）と **第 2 段**（計測用フィクスチャを非公開面
+`/design-system/fixtures` へ移す）の実測である。
 
 ## 1. 変更前（本番 v0.26.3 と同じ tree、production ビルド実測）
 
@@ -47,32 +47,74 @@ table & code 2,171 / composition（ADR-0023 の原語デモ）。
 5. 04 面 — canvas / surface / accent.surface の 3 段
 6. 面の地 — 8 tone（tone × variant 対比ゲートの実測対象）
 7. 05 部品と状態 — 実 Button / TextLink / Panel / Badge を 1 つずつ + 出荷中の reaction dialog
-8. 画像の枠 / 表とコード / 禁則処理 — 計測用フィクスチャ（説明文で「計測用」と明示）
+
+計測用フィクスチャ（tone matrix / image CLS / table & code / CJK 禁則）は第 2 段で
+`/design-system/fixtures` へ移した（§5）。公開面には残っていない。
 
 `h1` は `<main>` の**外**に出ていた（page 唯一の見出しが、それが名指す領域の外にある）。
 Issue #1321 で `<main id="design-system-main">` の内側へ移し、`SkipLink` も付けた。
 
-## 4. 変更後（同じ tree、同じ計測）
+## 4. 変更後（第 1 段 + 第 2 段、同じ tree・同じ計測）
 
 | 幅 | ページ高 | 名前付き `<section>` | `<section>` 総数 |
 | --- | --- | --- | --- |
-| 1280 | 22,583 → **17,653**（−21.8%） | 32 → **30** | 50 → **41** |
-| 1440 | 22,652 → **17,653** | 32 → 30 | 50 → 41 |
-| 390 | 30,828 → **25,099**（−18.6%） | 32 → 30 | 50 → 41 |
+| 1280 | 22,583 → **6,209**（−72.5%） | 32 → **10** | 50 → **14** |
+| 1440 | 22,652 → **6,209** | 32 → 10 | 50 → 14 |
+| 390 | 30,828 → **9,999**（−67.6%） | 32 → 10 | 50 → 14 |
 
 横 overflow は 0（1280 / 1440 / 390）。
 
-残る高さの大半は **計測用フィクスチャ**（tone 2,830 / image 3,145 / CJK 3,162 / table 2,171 ≈ 11,300px）で、
-これが第 2 段の対象である（§7）。
+## 5. 第 2 段 — 計測用フィクスチャを非公開の計測面へ
 
-## 5. 共通化（#1619 と並行）
+`/design-system/fixtures`（`src/routes/design-system_.fixtures.tsx`）を追加し、tone matrix /
+image CLS / table & code / CJK の 4 ブロックを公開ページから移した。実測:
+
+| 面 | 1280 | 1440 | 390 | robots | 名前付き section | section 総数 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `/design-system`（語彙） | 6,209 | 6,209 | 9,999 | なし（indexable） | 10 | 14 |
+| `/design-system/fixtures`（計測） | 12,290 | 12,290 | 14,893 | `noindex, nofollow` | 21 | 29 |
+
+横 overflow は両面とも 0（1280 / 1440 / 390）。fixtures 側の section 数が多いのは、CJK fixture が
+mode × locale ごとに自前の `SectionHeading`（12 本）を持つため。`<main>` は
+`design-system-main` / `design-system-fixtures` の 1 本ずつ、`h1` もそれぞれの `<main>` 内にある。
+
+新ルートは「公開面ではない」ことを次の 6 点で宣言している（どれか 1 つでも欠けると既存 gate が赤になる）:
+
+1. `head()` の `robots: noindex, nofollow`（canonical / og:* は出さない）
+2. `scripts/lib/runtime/boundary.mjs#ROUTE_INTENT` — `zone: 'private', crawl: 'allow', index: 'no'`
+   （noindex は meta が持つ。Disallow と併用すると `noindex-blocked` 違反になる）
+3. `SITEMAP_ENTRIES` に無い（`index:boundary:check` が「sitemap 6 件」のまま）
+4. `scripts/publication/surface.mjs` — `classification: 'internal', sitemap: false`
+   （公開面 snapshot は 106 URL のまま変わらない）
+5. `src/editorial/share/contract.json` — `public: false, status: not-implemented`（unfurl 対象外）
+6. `tests/browser/a11y/axe-manifest.ts#SKIPPED_ROUTES` — `internal-measurement-surface`
+   （axe は訪問者が読む面を測る。この面の契約は tone / CLS の 2 spec が持つ）
+
+あわせて `quality/release/route-coverage.json`（e2e=2 spec / seo=除外理由 / a11y=除外理由 ほか）と
+`scripts/_seo/status-contract.mjs`（`internal-design-system-fixtures` 行 + workerd の実測ケース）を追加。
+
+ハーネスの指し先も更新: `scripts/lib/runtime/image-cls.mjs#IMAGE_CLS_ROUTE`、
+`scripts/cjk-line/break-measure.mjs#ROUTE`、`tests/browser/a11y/system-tones.spec.ts#ROUTE`、
+`tests/browser/image-cls.spec.ts`（入口の `h1` id）。
+
+CJK ハーネスは「計測面に fixture が実際に載っていること」を単体テストで守っている
+（`auditFixtureSources`）。指し先を移しただけでは足りないので、同じ変更で次も直した:
+
+- `auditFixtureSources` の読み先を `src/routes/design-system_.fixtures.tsx` に、要求する描画を
+  `<CjkLineBreak />` に変更（fixture が計測面から外れたら `pnpm test` が落ちる。実ブラウザを
+  起動する前に検出する、という性質はそのまま）。
+- `scripts/check-index/boundary.test.mjs` の fixture route tree に `/design-system/fixtures`
+  （`noindex` meta 付き）を追加。`ROUTE_INTENT` が実ルート木より多いと `stale-intent` で赤になるため、
+  fixture 側の route 表も実 tree に追随させた。
+
+## 6. 共通化（#1619 と並行）
 
 `/tools`（#1560）`/contact`（#1558）`/design-system`（この単位）が同じ
 `css(bodySansMd, { margin: '0', textWrap: 'pretty' })` を書いており、UI contract **C-7** が
 duplicate group として検出した。`bodySansMdPretty`（`src/editorial/primitives/type/shared-styles.ts`）
 を追加して 3 箇所を置換 → C-7 duplicate 0。
 
-## 6. 検証
+## 7. 検証
 
 - `node scripts/check-ui/contract.mjs` — 0 violation / 386 suppressed / **0 stale / 0 duplicate**
 - `pnpm run knip:check` — 0 new（削除した 3 ファイルの export を残さない）
@@ -81,21 +123,14 @@ duplicate group として検出した。`bodySansMdPretty`（`src/editorial/prim
   — `a11y/system-tones.spec.ts`（tone × variant の実画面対比）、`image-cls.spec.ts`（枠予約）、
   `a11y/keyboard-navigation.spec.ts`（dialog の focus trap）、`a11y/public-routes.spec.ts`（axe）、
   `nav.spec.ts`（shell / aria-current）
-- `pnpm run validate:fast` — 75/75
+- `pnpm run validate:fast` — 75/75（`scripts/check-index/boundary.test.mjs` を含む script test 全件）
+- `node --test scripts/check-index/boundary.test.mjs` — 35 pass（fixture route tree に新ルートを追加）
+- `node --test scripts/cjk-line/break-measure.test.mjs` — 28 pass（計測面の指し先）
 
-## 7. 第 2 段（この単位の外、#1321 の残り）
+## 8. 残っている作業
 
-計測用フィクスチャ（tone matrix / image CLS / table & code / CJK）を公開ページから
-**非公開の計測面**へ移す。理由と制約:
-
-- どれも実ブラウザで DOM を測る harness が読む（`tests/browser/a11y/system-tones.spec.ts`、
-  `tests/browser/image-cls.spec.ts`、`scripts/capture-a11y/code/snippet.mjs`、
-  `scripts/cjk-line/break-measure.mjs`）。**Storybook は代替にならない** —
-  `scripts/cjk-line/break-measure.mjs` の冒頭が記録しているとおり、この repo の
-  storybook build は preview `iframe.html` を出さない（既知の欠陥）。
-- 移動先の新ルートは 1 本の追加で済まない: `scripts/_seo/status-contract.mjs`（status 行列、
-  route tree に対して網羅検査）、`src/editorial/share/contract.json`（OGP 契約の網羅）、
-  `quality/composition-contract.json`、`scripts/publication/surface.mjs`（公開面 snapshot）、
-  `scripts/tasks/client-bundle.mjs`（bundle 予算）、`tests/browser/compat/contract.ts`、
-  axe manifest — これらを同時に更新する必要がある。よって独立 unit とする。
-- 移動が済めば `/design-system` は約 6,000px（語彙 5 節 + 実例）まで落ちる見込み。
+- 公開 `/design-system` の語彙は 5 節 + 実例リンク。語彙の追加は「実ページで使われてから」を原則にする
+  （先に見本を増やさない）。
+- 計測面の扱いは、#1105 / #1107 の契約整理で「実装が持つ契約」に統合していく。Storybook が
+  preview `iframe.html` を出せない既知の欠陥が直れば、4 ブロックを Storybook へ移して
+  `/design-system/fixtures` 自体を削除できる（そのときは本 doc の §5 の 6 点も同時に撤去する）。

@@ -45,8 +45,8 @@
  * is scoped to the nodes that the lazy cell can move.
  */
 
-/** Route that hosts the fixture section. */
-export const IMAGE_CLS_ROUTE = '/design-system';
+/** Route that hosts the fixture section (Issue #1321 moved it off the public page). */
+export const IMAGE_CLS_ROUTE = '/design-system/fixtures';
 
 /** `data-cls-fixture` value of the cell under measurement. */
 export const LAZY_SCOPE_FIXTURE = 'lazy-cover';

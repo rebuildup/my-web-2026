@@ -122,6 +122,10 @@ describe('public documents answer 200 and stay indexable (#419)', () => {
 	it('public-portfolio-index', async () => expectCase('public-portfolio-index', '/portfolio'));
 	it('public-tools-index', async () => expectCase('public-tools-index', '/tools'));
 	it('public-design-system', async () => expectCase('public-design-system', '/design-system'));
+	// Issue #1321 — the measurement fixtures are reachable but noindex, and
+	// they are deliberately absent from the sitemap (see the row's `why`).
+	it('internal-design-system-fixtures', async () =>
+		expectCase('internal-design-system-fixtures', '/design-system/fixtures'));
 	it('public-keyboard', async () => expectCase('public-keyboard', '/keyboard'));
 	it('public-links', async () => expectCase('public-links', '/links'));
 	it('public-commission', async () => expectCase('public-commission', '/commission'));

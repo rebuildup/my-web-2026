@@ -117,6 +117,13 @@
 			"why": "the editorial primitive gallery: inline SVG, definition lists and the widest attribute surface in the repository, so it is the gate's false-positive canary."
 		},
 		{
+			"route_id": "/design-system/fixtures",
+			"path": "/design-system/fixtures",
+			"source": "src/routes/design-system_.fixtures.tsx",
+			"mode": "excluded",
+			"reason": "計測用フィクスチャ面（Issue #1321）。noindex / nav 外の instrumentation で、訪問者が読む文書ではない。同型の DOM は /design-system 本体で render 検査している。"
+		},
+		{
 			"route_id": "/admin/login",
 			"path": "/admin/login",
 			"source": "src/routes/admin.login.tsx",

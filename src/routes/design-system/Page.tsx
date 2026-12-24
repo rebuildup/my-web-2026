@@ -14,15 +14,11 @@ import {
 	noteSansSm,
 	pageTitleHero,
 } from '../../editorial/primitives/type/shared-styles.ts';
-import { ToneMatrix } from './sections/color/Matrix.tsx';
 import { ColorSwatches } from './sections/color/Swatches.tsx';
 import { SpacingRuler } from './sections/layout/SpacingRuler.tsx';
 import { SurfaceTreatments } from './sections/layout/SurfaceTreatments.tsx';
-import { CjkLineBreak } from './sections/type/CjkLineBreak.tsx';
 import { Typography } from './sections/type/Typography.tsx';
-import { ImageCls } from './sections/widgets/ImageCls.tsx';
 import { ReactionPicker } from './sections/widgets/ReactionPicker.tsx';
-import { TableCode } from './sections/widgets/TableCode.tsx';
 import type { DesignSystemTokenData } from './tokens.ts';
 
 /**
@@ -57,27 +53,15 @@ import type { DesignSystemTokenData } from './tokens.ts';
  * contrast ledger, and the eleven-anchor section index that existed only
  * because the page was too large to scan.
  *
- * Still here, and why
- * -------------------
- * Three blocks stay because a measurement harness reads their DOM in a
- * real browser, and this repository's Storybook build cannot host that
- * measurement (`scripts/cjk-line/break-measure.mjs` says so in its own
- * header — the build emits no preview `iframe.html`):
- *
- *   - the tone × variant matrix (`src/routes/design-system/sections/color/Matrix.tsx`)
- *     measured by `tests/browser/a11y/system-tones.spec.ts`;
- *   - the image / CLS fixture (`sections/widgets/ImageCls.tsx`) measured by
- *     `tests/browser/image-cls.spec.ts`;
- *   - the table / code and CJK fixtures (`sections/widgets/TableCode.tsx`,
- *     `sections/type/CjkLineBreak.tsx`) measured by
- *     `scripts/capture-a11y/code/snippet.mjs` and
- *     `scripts/cjk-line/break-measure.mjs`.
- *
- * Moving those to a non-public measurement route is the follow-up half of
- * Issue #1321 (it touches the SEO status matrix, the OGP contract, the
- * publication inventory and three capture scripts, so it is its own unit).
- * Until then they are labelled as fixtures in the copy instead of being
- * presented as design vocabulary.
+ * The measurement fixtures are NOT here
+ * -------------------------------------
+ * The tone × variant matrix, the image / CLS cells, the table & code
+ * states and the CJK levels moved to `/design-system/fixtures`
+ * (`src/routes/design-system_.fixtures.tsx`) with Issue #1321's second
+ * half: they are specimens a browser harness reads, not vocabulary a
+ * visitor uses, and this repository's Storybook build cannot host that
+ * measurement (it emits no preview `iframe.html`). They were ~11,300 px
+ * of this page's height; what is left is the vocabulary alone.
  */
 export function DesignSystemPage({ tokenData }: { tokenData: DesignSystemTokenData }) {
 	return (
@@ -92,11 +76,7 @@ export function DesignSystemPage({ tokenData }: { tokenData: DesignSystemTokenDa
 				<TypographySection />
 				<SpacingSection />
 				<SurfaceSection />
-				<ToneSection />
 				<PartsSection />
-				<ImageSection />
-				<TableCodeSection />
-				<CjkSection />
 			</main>
 		</>
 	);
@@ -209,25 +189,6 @@ function SurfaceSection() {
 	);
 }
 
-/**
- * The section grounds (`tone`), as real bands rather than a swatch table:
- * this is the matrix the tone × variant contrast gate measures.
- */
-function ToneSection() {
-	return (
-		<PageSection labelledBy="design-system-tone" containerVariant="wide">
-			<SectionHeading
-				id="design-system-tone"
-				eyebrow="— Section ground"
-				title="面の地"
-				description="セクションの地は 8 種類。地ごとに墨を差し替え、地の上に置けるカードの variant が決まります。墨と地の対比は実画面で実測しています。"
-				variant="spread"
-			/>
-			<ToneMatrix />
-		</PageSection>
-	);
-}
-
 function PartsSection() {
 	return (
 		<PageSection labelledBy="design-system-parts" containerVariant="wide">
@@ -261,54 +222,6 @@ function PartsSection() {
 					    tests/browser/a11y/keyboard-navigation.spec.ts. */}
 					<ReactionPicker />
 				</Stack>
-			</SectionHeading>
-		</PageSection>
-	);
-}
-
-function ImageSection() {
-	return (
-		<PageSection labelledBy="design-system-image" containerVariant="wide">
-			<SectionHeading
-				id="design-system-image"
-				eyebrow="— Image"
-				title="画像の枠"
-				description="計測用の固定データです。実運用の PortfolioMediaFigure をそのまま描画し、width/height・loading=lazy・placeholder の枠予約をブラウザで実測します。"
-				variant="spread"
-			>
-				<ImageCls />
-			</SectionHeading>
-		</PageSection>
-	);
-}
-
-function TableCodeSection() {
-	return (
-		<PageSection labelledBy="design-system-table-code" containerVariant="wide">
-			<SectionHeading
-				id="design-system-table-code"
-				eyebrow="— Table & code"
-				title="表とコード"
-				description="計測用の固定データです。caption と scope 付きヘッダー、内部に閉じた横スクロール、キーボードで到達できるスクロール領域を、正常 / 空 / 失敗 / 縮小の 4 状態で示します。"
-				variant="spread"
-			>
-				<TableCode />
-			</SectionHeading>
-		</PageSection>
-	);
-}
-
-function CjkSection() {
-	return (
-		<PageSection labelledBy="design-system-cjk" containerVariant="wide">
-			<SectionHeading
-				id="design-system-cjk"
-				eyebrow="— CJK line-break"
-				title="禁則処理"
-				description="計測用の固定データです。ja / zh-Hans / zh-Hant / ko を 3 段階の opt-in で並べ、狭い幅での折り返しと禁則を実測します。"
-				variant="spread"
-			>
-				<CjkLineBreak />
 			</SectionHeading>
 		</PageSection>
 	);

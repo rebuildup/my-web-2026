@@ -9,7 +9,7 @@
 | Canonical origin | `https://rebuildup.dev` |
 | First-party domain | `rebuildup.dev` |
 | External HTTP boundary | `/.well-known`, `/api/v1`, `/integrations`, `/media`, `/oauth`, `/robots.txt`, `/sitemap.xml`, `/webhooks` |
-| Declared surfaces | 25 |
+| Declared surfaces | 26 |
 | Publicly reachable surfaces | 18 |
 | Sitemap target URLs | 80 |
 | Publicly reachable URLs (surface + Static Assets) | 106 |
@@ -233,6 +233,7 @@ Assets serve out of `public/`. Shrinking this list is what `E001` fails on.
 | `/commission` | `/commission` | public | no | `src/routes/commission.tsx` |
 | `/contact` | `/contact` | public | yes | `src/routes/contact.tsx` |
 | `/design-system` | `/design-system` | public | yes | `src/routes/design-system.tsx` |
+| `/design-system/fixtures` | `/design-system/fixtures` | internal | no | `src/routes/design-system_.fixtures.tsx` |
 | `/keyboard` | `/keyboard` | public | no | `src/routes/keyboard.tsx` |
 | `/links` | `/links` | public | no | `src/routes/links.tsx` |
 | `/now` | `/now` | public | no | `src/routes/now.tsx` |
@@ -892,5 +893,5 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 
 ## Findings in the approved transition
 
-- **WARN** `W003 external-url-removed` External URL removed: https://github.com/rebuildup/my-web-2026/blob/main/src/editorial/colors.md
+- **WARN** `W002 external-url-added` External URL added: https://rebuildup.dev/design-system/fixtures
 

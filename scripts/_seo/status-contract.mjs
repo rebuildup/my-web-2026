@@ -175,6 +175,16 @@ export const HTTP_STATUS_EXPECTATIONS = Object.freeze([
 		openDecision: null,
 	},
 	{
+		id: 'internal-design-system-fixtures',
+		route: '/design-system/fixtures',
+		request: 'GET /design-system/fixtures (anonymous)',
+		expect: { status: 200, robots: 'noindex', surface: 'page' },
+		sitemap: 'excluded',
+		proves: [WORKERD_PROOF],
+		why: 'The measurement fixtures (Issue #1321) are reachable but must never be indexed or linked: they exist so a browser harness can measure layout, not so a visitor reads them.',
+		openDecision: null,
+	},
+	{
 		id: 'public-privacy',
 		route: '/privacy',
 		request: 'GET /privacy (anonymous)',

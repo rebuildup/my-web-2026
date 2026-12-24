@@ -89,7 +89,7 @@ const COMMIT_RE = /^[0-9a-f]{40}$/;
 
 /**
  * Release tags are `v<package.json#version>` (`gh release create
- * v<version>`, skills/github-delivery/SKILL.md). The version is read
+ * v<version>`, docs/release.md). The version is read
  * out of the tag name rather than guessed, so a tag that names another
  * release can never be used to vouch for this manifest.
  */

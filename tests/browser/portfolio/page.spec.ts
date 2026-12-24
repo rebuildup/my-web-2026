@@ -65,29 +65,51 @@ function visibilityInsert(
 	const now = Date.now();
 	const cols =
 		'id, slug, title, summary, role, period_start, period_end, period_label, motivation_md, facets, technologies, visibility, status, pinned, display_order, created_at, updated_at';
-	const values = `'${id}', '${slug}', '${title}', 'Seeded by browser/portfolio/page.spec.ts', 'Solo developer', ${now}, NULL, '2026', '', '["develop"]', '["TypeScript"]', '${visibility}', '${status}', 0, ${displayOrder}, ${now}, ${now}`;
-	return `INSERT OR IGNORE INTO portfolio_project (${cols}) VALUES (${values})`;
+	// `pinned = 1` and a low `display_order` put every fixture row at the top
+	// of the canonical ranking, so "not on the page" can never be explained by
+	// pagination. A plain INSERT (no OR IGNORE) means a schema drift fails the
+	// test loudly instead of silently seeding nothing.
+	const values = `'${id}', '${slug}', '${title}', 'Seeded by browser/portfolio/page.spec.ts', 'Solo developer', ${now}, NULL, '2026', '', '["develop"]', '["TypeScript"]', '${visibility}', '${status}', 1, ${displayOrder}, ${now}, ${now}`;
+	return `INSERT INTO portfolio_project (${cols}) VALUES (${values})`;
 }
 
-test.describe('portfolio — list (/portfolio)', () => {
+/** Remove the fixture rows by slug — idempotency by deletion, not by silence. */
+const VISIBILITY_CLEANUP =
+	"DELETE FROM portfolio_project WHERE slug IN ('vis-published-anchor','vis-draft-row','vis-unlisted-row','vis-archived-row')";
+
+// This file's specs share ONE local D1: a fixture row that another worker
+// deletes or mutates is not a per-test concern, and `fullyParallel: true`
+// would run the describes concurrently against it.
+test.describe.configure({ mode: 'serial' });
+
+test.describe('portfolio — list (/portfolio) — committed snapshot smoke', () => {
 	test('returns 200 with the canonical h1', async ({ page }) => {
 		const res = await page.goto('/portfolio');
 		expect(res?.status()).toBe(200);
 		const h1 = page.locator('h1#portfolio-heading');
 		await expect(h1).toBeVisible();
-		await expect(h1).toContainText('Selected projects');
+		// Issue #1522's index refresh made the `h1` the short English
+		// label; the Japanese sentence sits beside it as a sibling, so
+		// the heading's own text is what a reader's outline sees.
+		await expect(h1).toContainText('Portfolio');
 	});
 
 	test('renders the facet filter and seed projects', async ({ page }) => {
 		await page.goto('/portfolio');
-		const facets = page.locator('fieldset:has(legend:text("Facet filter")) button[aria-pressed]');
+		// Issue #1522's index refresh replaced the fieldset + legend with a
+		// chip row that keeps the same four facets, so the filter contract
+		// is read from the chips themselves.
+		const facets = page.locator('button[aria-pressed]');
 		await expect(facets).toHaveCount(4); // develop / video / design / other
 
 		// At least one seed project from the portfolio obligation is
 		// visible. The seed has 'my-web-2026' as the canonical
 		// always-present entry; if no seed is present the visibility
 		// boundary test below still gates the surface.
-		const cards = page.locator('ol li article');
+		// Issue #1522's index refresh renders the tiles as a grid of
+		// `article` elements rather than an ordered list, so the card
+		// contract is read from the tiles themselves.
+		const cards = page.locator('article');
 		await expect(cards.first()).toBeVisible();
 	});
 
@@ -103,9 +125,7 @@ test.describe('portfolio — list (/portfolio)', () => {
 		await page.goto('/portfolio?facets=develop');
 
 		await expect(page).toHaveURL(/[?&]facets=develop(&|$)/);
-		const developChip = page
-			.locator('fieldset:has(legend:text("Facet filter")) button[aria-pressed]')
-			.filter({ hasText: 'Develop' });
+		const developChip = page.locator('button[aria-pressed]').filter({ hasText: 'Develop' });
 		await expect(developChip).toHaveAttribute('aria-pressed', 'true');
 
 		// Full reload — SSR must preserve the pressed state.
@@ -115,7 +135,10 @@ test.describe('portfolio — list (/portfolio)', () => {
 
 		// Sanity: the develop-only filter MUST still surface at
 		// least one seeded public project (the `my-web-2026` row).
-		const cards = page.locator('ol li article');
+		// Issue #1522's index refresh renders the tiles as a grid of
+		// `article` elements rather than an ordered list, so the card
+		// contract is read from the tiles themselves.
+		const cards = page.locator('article');
 		await expect(cards.first()).toBeVisible();
 	});
 
@@ -199,14 +222,21 @@ test.describe('portfolio — detail (/portfolio/$slug)', () => {
 	});
 });
 
-test.describe('portfolio — visibility boundary (draft / unlisted / archived are NOT public)', () => {
-	// Seed three invisible rows plus one always-public anchor. The
-	// public anchor lets the list test assert "the public row IS
-	// visible while the invisible ones are NOT".
+test.describe('portfolio — visibility boundary (same source as the page)', () => {
+	// `fullyParallel: true` splits individual tests across workers, and each
+	// worker would run this describe's `beforeAll`/`afterAll` against the ONE
+	// shared local D1 (the row set is fixture state, not per-test state).
+	// Serial keeps the fixture's insert/assert/delete in a single worker.
+	test.describe.configure({ mode: 'serial' });
+	// Issue #1639: the list the Worker renders is `snapshot ∪ D1`
+	// (`src/portfolio/load.ts#cmsProjects ?? notionProjects()`), so a fixture
+	// that only *writes* D1 proves nothing unless the read side is the same
+	// source. These rows are written through the same driver the app's
+	// `persistState` directory serves (`.tmp/d1state`, `scripts/_cloudflare/
+	// identity.mjs`), pinned to the top of the ranking, and every assertion
+	// below is a positive/negative pair on that single source.
 	test.beforeAll(() => {
-		const cleanup =
-			"DELETE FROM portfolio_project WHERE slug IN ('vis-published-anchor','vis-draft-row','vis-unlisted-row','vis-archived-row')";
-		d1Local(cleanup);
+		d1Local(VISIBILITY_CLEANUP);
 		d1Local(
 			visibilityInsert(
 				'vis_anchor',
@@ -214,7 +244,7 @@ test.describe('portfolio — visibility boundary (draft / unlisted / archived ar
 				'Visibility Anchor (public)',
 				'public',
 				'published',
-				50,
+				1,
 			),
 		);
 		d1Local(
@@ -224,7 +254,7 @@ test.describe('portfolio — visibility boundary (draft / unlisted / archived ar
 				'Visibility Probe (draft)',
 				'draft',
 				'published',
-				10,
+				2,
 			),
 		);
 		d1Local(
@@ -234,7 +264,7 @@ test.describe('portfolio — visibility boundary (draft / unlisted / archived ar
 				'Visibility Probe (unlisted)',
 				'unlisted',
 				'published',
-				20,
+				3,
 			),
 		);
 		d1Local(
@@ -244,49 +274,83 @@ test.describe('portfolio — visibility boundary (draft / unlisted / archived ar
 				'Visibility Probe (archived)',
 				'public',
 				'archived',
-				30,
+				4,
 			),
 		);
 	});
 
 	test.afterAll(() => {
-		const cleanup =
-			"DELETE FROM portfolio_project WHERE slug IN ('vis-published-anchor','vis-draft-row','vis-unlisted-row','vis-archived-row')";
-		d1Local(cleanup);
+		d1Local(VISIBILITY_CLEANUP);
 	});
 
-	test('list excludes draft / unlisted / archived rows', async ({ page }) => {
+	const INVISIBLE = [
+		'Visibility Probe (draft)',
+		'Visibility Probe (unlisted)',
+		'Visibility Probe (archived)',
+	];
+
+	test('the public anchor is readable on the index, the facet and its detail route', async ({
+		page,
+	}) => {
+		// Positive anchor: the same row must be reachable on all three surfaces,
+		// otherwise the negative assertions below would pass on an empty page.
 		await page.goto('/portfolio');
-		const body = await page.locator('main').textContent();
-		// The anchor MUST be present.
-		expect(body).toContain('Visibility Anchor (public)');
-		// All three invisible rows MUST be absent.
-		expect(body).not.toContain('Visibility Probe (draft)');
-		expect(body).not.toContain('Visibility Probe (unlisted)');
-		expect(body).not.toContain('Visibility Probe (archived)');
-	});
+		await expect(
+			page.getByRole('heading', { name: /Visibility Anchor \(public\)/ }).first(),
+		).toBeVisible();
 
-	test('detail route returns 404 for a draft slug', async ({ page }) => {
-		const res = await page.goto('/portfolio/vis-draft-row');
-		expect(res?.status()).toBe(404);
-	});
-
-	test('detail route returns 404 for an unlisted slug', async ({ page }) => {
-		const res = await page.goto('/portfolio/vis-unlisted-row');
-		expect(res?.status()).toBe(404);
-	});
-
-	test('detail route returns 404 for an archived slug', async ({ page }) => {
-		const res = await page.goto('/portfolio/vis-archived-row');
-		expect(res?.status()).toBe(404);
-	});
-
-	test('facet filter cannot leak invisible rows', async ({ page }) => {
-		// Filter to a facet that the invisible rows share ('develop').
 		await page.goto('/portfolio?facets=develop');
+		await expect(
+			page.getByRole('heading', { name: /Visibility Anchor \(public\)/ }).first(),
+		).toBeVisible();
+
+		const detail = await page.goto('/portfolio/vis-published-anchor');
+		expect(detail?.status()).toBe(200);
+		await expect(page.locator('h1')).toContainText('Visibility Anchor (public)');
+	});
+
+	test('draft / unlisted / archived never reach the index', async ({ page }) => {
+		await page.goto('/portfolio');
+		await expect(
+			page.getByRole('heading', { name: /Visibility Anchor \(public\)/ }).first(),
+		).toBeVisible();
 		const body = await page.locator('main').textContent();
-		expect(body).not.toContain('Visibility Probe (draft)');
-		expect(body).not.toContain('Visibility Probe (unlisted)');
-		expect(body).not.toContain('Visibility Probe (archived)');
+		for (const title of INVISIBLE) expect(body).not.toContain(title);
+	});
+
+	test('draft / unlisted / archived never reach the facet view', async ({ page }) => {
+		await page.goto('/portfolio?facets=develop');
+		await expect(
+			page.getByRole('heading', { name: /Visibility Anchor \(public\)/ }).first(),
+		).toBeVisible();
+		const body = await page.locator('main').textContent();
+		for (const title of INVISIBLE) expect(body).not.toContain(title);
+	});
+
+	test('draft / unlisted / archived are refused by their detail route', async ({ page }) => {
+		for (const slug of ['vis-draft-row', 'vis-unlisted-row', 'vis-archived-row']) {
+			const res = await page.goto(`/portfolio/${slug}`);
+			expect(res?.status(), slug).toBe(404);
+		}
+	});
+
+	test('negative control: demoting the anchor to draft hides it again', async ({ page }) => {
+		// Proves the assertions above are decided by the visibility filter and
+		// not by the fixture being absent: the same row, flipped to `draft`,
+		// must disappear from the index and 404 on its detail route.
+		d1Local(
+			"UPDATE portfolio_project SET visibility = 'draft' WHERE slug = 'vis-published-anchor'",
+		);
+		try {
+			await page.goto('/portfolio');
+			const body = await page.locator('main').textContent();
+			expect(body).not.toContain('Visibility Anchor (public)');
+			const detail = await page.goto('/portfolio/vis-published-anchor');
+			expect(detail?.status()).toBe(404);
+		} finally {
+			d1Local(
+				"UPDATE portfolio_project SET visibility = 'public' WHERE slug = 'vis-published-anchor'",
+			);
+		}
 	});
 });

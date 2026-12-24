@@ -26,8 +26,9 @@ Detailed bootstrap, run, and troubleshooting steps are in
 ## Sprint workflow
 
 One sprint = one week = one target version. The canonical weekly
-procedure is documented in [`docs/release.md`](docs/release.md) and
-[`skills/github-delivery/SKILL.md`](skills/github-delivery/SKILL.md).
+procedure is documented in [`docs/release.md`](docs/release.md);
+[`AGENTS.md` §6](AGENTS.md#6-sprint-workflow) owns the authorization
+boundaries.
 
 - Branch per Issue number: `<issue-number>` (no `issue/` prefix,
   no slug).
@@ -73,4 +74,4 @@ reports, contact the maintainer directly via the channel listed in
 
 Architecture changes that are not trivially reversible require an ADR
 under `docs/adr/`. The decision precedence is in
-[`skills/engineering-decisions/SKILL.md`](skills/engineering-decisions/SKILL.md).
+[`AGENTS.md` §8](AGENTS.md#8-decision-precedence).

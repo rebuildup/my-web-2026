@@ -200,14 +200,20 @@ test.describe('seo status contract — browser rendering (#419)', () => {
 		const response = await page.goto('/now');
 		expect(response?.status()).toBe(200);
 		expectServed('public-now', 200, await page.content());
-		await expect(page.getByRole('heading', { name: '現在地 Where I am now' })).toBeVisible();
+		// The refreshed `h1` carries the short Japanese label and the English
+		// line is its sibling (same rule `browser/pages/now.spec.ts` pins), so
+		// the heading's accessible name is `現在地` alone.
+		await expect(page.getByRole('heading', { level: 1, name: '現在地' })).toBeVisible();
+		await expect(page.locator('h1 + [lang="en"]')).toHaveText('Where I am now');
 	});
 
 	test('public-privacy renders the data lifecycle notice', async ({ page }) => {
 		const response = await page.goto('/privacy');
 		expect(response?.status()).toBe(200);
 		expectServed('public-privacy', 200, await page.content());
-		await expect(page.locator('details#data-notice summary')).toContainText('データと保持期間');
+		// The notice nests a `details` per store, so the heading summary is
+		// the outer element's direct child.
+		await expect(page.locator('details#data-notice > summary')).toContainText('データと保持期間');
 	});
 
 	test('public-portfolio-index renders as a normal page', async ({ page }) => {

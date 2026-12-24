@@ -23,11 +23,12 @@
  *
  * Why the priority derivation is data, not prose
  * ----------------------------------------------
- * `skills/security-maintenance/SKILL.md` §3 already fixes the rule that
- * severity alone does not set the order: reachability, pre-auth
- * reachability, credential involvement and observed exploitation do. The
- * ordered `priority_rules` list in the ledger is that rule written down,
- * and this gate is what makes the ordering reviewable — a rule inserted
+ * The `security-maintenance` Skill (installed from `skills-lock.json`,
+ * upstream §3) already fixes the rule that severity alone does not
+ * set the order: reachability, pre-auth reachability, credential
+ * involvement and observed exploitation do. The ordered
+ * `priority_rules` list in the ledger is that rule written down, and
+ * this gate is what makes the ordering reviewable — a rule inserted
  * above `P0` silently re-classifies every report, and that has to be a
  * diff somebody reads.
  *

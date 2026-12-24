@@ -83,6 +83,13 @@ gates:
       - 'pnpm run format:check' # biome format (read-only)
       - 'pnpm run lint:check' # biome lint (read-only)
       - 'pnpm run architecture:check' # obligation dependency direction
+      # Issue #1624: external Agent Skills are installed gitignored at
+      # `.agents/skills/` from `skills-lock.json` (commit SHA +
+      # computedHash, written by the skills CLI — never by hand) and
+      # restored with `bunx skills install --frozen-lockfile`. This gate
+      # rejects a tracked `skills/<name>/` revival, a locally edited
+      # installed copy, and lock entries without real provenance.
+      - 'pnpm run skills:lock:check'
       # Issue #1621: the lane declaration guard reads (repository-root
       # `quality-profile.yaml`) and this file's gate names must agree, or a
       # renamed lane silently stops describing the entry point it claims.

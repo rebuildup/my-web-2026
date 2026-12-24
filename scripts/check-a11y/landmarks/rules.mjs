@@ -202,9 +202,11 @@ export const PAGE_UNITS = [
 	{
 		id: 'portfolio-list',
 		kind: 'page',
-		// Issue #1556: the list module is gone — the index route composes
-		// `ProjectCard` directly, so the unit is the route plus the card.
-		files: ['src/routes/portfolio/index.tsx', 'src/portfolio/components/cards/Tile.tsx'],
+		// Issue #1556: the four views are their own module — the index route
+		// composes `gallery/views.tsx` (one card rendered four ways is the
+		// defect the rebuild removed), so the unit is the route plus that
+		// module.
+		files: ['src/routes/portfolio/index.tsx', 'src/portfolio/components/gallery/views.tsx'],
 		note: 'the portfolio index page',
 	},
 	{

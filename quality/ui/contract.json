@@ -525,15 +525,6 @@
 			}
 		},
 		{
-			"path": "src/routes/portfolio/index.tsx",
-			"clauses": ["C-4"],
-			"reason": "justified: the index owns three compositions the presets cannot express — (a) the featured work's named-area sheet (12 tracks + `gridTemplateAreas` intro/media/aux); (b) the aux column's 2-up SP → single desktop track; (c) the 88px cover rail beside the work title. Each is a distinct, unrepeated composition. The page's main frame is no longer one of them: Issue #1657 made it compose `PAGE_MEASURE_GRID` like every other page, so this entry no longer has to describe a second coordinate system.",
-			"signatures": {
-				"gridTemplateColumns": 3,
-				"gridTemplateAreas": 1
-			}
-		},
-		{
 			"path": "src/routes/profiles/StackPage.tsx",
 			"clauses": ["C-4"],
 			"reason": "justified: (a) the run figure's five-track row `1fr auto 1fr auto 1fr` (the two `auto` tracks hold the connector arrows, so no uniform preset can hold it); (b) the representative-details `<summary>` label rail, a measured 18rem track beside a 1fr value — the same measured-rail shape as the home meta list.",
@@ -850,14 +841,6 @@
 			"path": "src/routes/now/Page.tsx",
 			"clauses": ["C-3"],
 			"reason": "justified: progress-bar chrome, not a section band — the ranked-contribution bar is a 2px track plus an absolutely-positioned accent fill (insetBlock 0); the measured `height` is the rule, never section rhythm",
-			"signatures": {
-				"surface + block padding/min-height outside PageSection": 1
-			}
-		},
-		{
-			"path": "src/routes/portfolio/index.tsx",
-			"clauses": ["C-3"],
-			"reason": "justified: progress-bar chrome, not a section band — the facet-share track is a 0.5-unit rule with `bg.subtle` behind the accent fill; a 2px rule is never a PageSection surface",
 			"signatures": {
 				"surface + block padding/min-height outside PageSection": 1
 			}
@@ -1266,9 +1249,9 @@
 		{
 			"path": "src/routes/portfolio/index.tsx",
 			"clauses": ["C-8"],
-			"reason": "justified: five sites, three grounds — /portfolio is a declared C-8 indexOwner: `pageItems` (708) is its already-paginated slice and the facet lanes (660) index the canon; the `catalogue` memo (152) and `parseFacets` (800) are projections, not rendered collections; `EXPLORER_FACETS` (615) is the closed facet vocabulary",
+			"reason": "justified: Issue #1556 shrank the index to the page composition — the two remaining sites are projections, not rendered collections: the facet-filter notice (230) maps the already-validated `?facets=` array (at most four closed vocabulary values) to its labels, and `parseFacets` (279) maps the same closed set to `PortfolioFacet`. The catalogue itself renders through `src/portfolio/components/gallery/views.tsx`, whose lists are the four declared views.",
 			"signatures": {
-				"unbounded .map(": 5
+				"unbounded .map(": 2
 			}
 		},
 		{

@@ -320,13 +320,6 @@ export const AUDITED_STORY_FILES: readonly AuditedStoryFile[] = [
 		expect: 'pass',
 		note: 'Portfolio markdown — the supported syntax gallery.',
 	},
-	{
-		file: 'src/portfolio/components/cards/Tile.stories.tsx',
-		title: 'portfolio/ProjectCard',
-		exports: ['AllCategories', 'Monochrome', 'NoFacets'],
-		expect: 'pass',
-		note: 'Project card — the published project index entry.',
-	},
 ];
 
 /** One story that is deliberately not audited yet, with the reason. */

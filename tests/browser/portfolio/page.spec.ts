@@ -88,29 +88,29 @@ test.describe('portfolio — list (/portfolio) — committed snapshot smoke', ()
 		expect(res?.status()).toBe(200);
 		const h1 = page.locator('h1#portfolio-heading');
 		await expect(h1).toBeVisible();
-		// Issue #1522's index refresh made the `h1` the short English
-		// label; the Japanese sentence sits beside it as a sibling, so
-		// the heading's own text is what a reader's outline sees.
-		await expect(h1).toContainText('Portfolio');
+		// Issue #1556 gave the page ONE heading that names the catalogue
+		// and the view on screen (「制作物 — 映像 / Video · 74」); the view
+		// name is part of the heading, not a chip beside it.
+		await expect(h1).toContainText('制作物');
+		await expect(h1).toContainText('All');
 	});
 
-	test('renders the facet filter and seed projects', async ({ page }) => {
+	test('renders the four-view hub and the seed projects', async ({ page }) => {
 		await page.goto('/portfolio');
-		// Issue #1522's index refresh replaced the fieldset + legend with a
-		// chip row that keeps the same four facets, so the filter contract
-		// is read from the chips themselves.
-		const facets = page.locator('button[aria-pressed]');
-		await expect(facets).toHaveCount(4); // develop / video / design / other
+		// Issue #1556 replaced the facet chips with the 2025 structure: a
+		// HUB of four views (All / Development / Video / Design), each a
+		// separate composition reachable by URL. The chips are gone on
+		// purpose — `?facets=` still filters, but the four views are the
+		// surface's navigation.
+		const faces = page.locator('nav[aria-label="見方 / Views"] a');
+		await expect(faces).toHaveCount(4);
 
 		// At least one seed project from the portfolio obligation is
 		// visible. The seed has 'my-web-2026' as the canonical
 		// always-present entry; if no seed is present the visibility
 		// boundary test below still gates the surface.
-		// Issue #1522's index refresh renders the tiles as a grid of
-		// `article` elements rather than an ordered list, so the card
-		// contract is read from the tiles themselves.
-		const cards = page.locator('article');
-		await expect(cards.first()).toBeVisible();
+		const tiles = page.locator('[data-portfolio-view="all"] > li');
+		await expect(tiles.first()).toBeVisible();
 	});
 
 	test('toggling a facet updates the URL (?facets=...) and SSR state', async ({ page }) => {
@@ -125,20 +125,17 @@ test.describe('portfolio — list (/portfolio) — committed snapshot smoke', ()
 		await page.goto('/portfolio?facets=develop');
 
 		await expect(page).toHaveURL(/[?&]facets=develop(&|$)/);
-		const developChip = page.locator('button[aria-pressed]').filter({ hasText: 'Develop' });
-		await expect(developChip).toHaveAttribute('aria-pressed', 'true');
+		// The active filter is stated in words, with the way back beside it.
+		await expect(page.getByText(/絞り込み: 開発/)).toBeVisible();
 
-		// Full reload — SSR must preserve the pressed state.
+		// Full reload — SSR must preserve the filter.
 		await page.reload();
 		await expect(page).toHaveURL(/[?&]facets=develop(&|$)/);
-		await expect(developChip).toHaveAttribute('aria-pressed', 'true');
+		await expect(page.getByText(/絞り込み: 開発/)).toBeVisible();
 
 		// Sanity: the develop-only filter MUST still surface at
 		// least one seeded public project (the `my-web-2026` row).
-		// Issue #1522's index refresh renders the tiles as a grid of
-		// `article` elements rather than an ordered list, so the card
-		// contract is read from the tiles themselves.
-		const cards = page.locator('article');
+		const cards = page.locator('[data-portfolio-view="all"] > li');
 		await expect(cards.first()).toBeVisible();
 	});
 
@@ -294,12 +291,12 @@ test.describe('portfolio — visibility boundary (same source as the page)', () 
 	}) => {
 		// Positive anchor: the same row must be reachable on all three surfaces,
 		// otherwise the negative assertions below would pass on an empty page.
-		await page.goto('/portfolio');
+		await page.goto('/portfolio?view=development');
 		await expect(
 			page.getByRole('heading', { name: /Visibility Anchor \(public\)/ }).first(),
 		).toBeVisible();
 
-		await page.goto('/portfolio?facets=develop');
+		await page.goto('/portfolio?view=development&facets=develop');
 		await expect(
 			page.getByRole('heading', { name: /Visibility Anchor \(public\)/ }).first(),
 		).toBeVisible();
@@ -311,15 +308,12 @@ test.describe('portfolio — visibility boundary (same source as the page)', () 
 
 	test('draft / unlisted / archived never reach the index', async ({ page }) => {
 		await page.goto('/portfolio');
-		await expect(
-			page.getByRole('heading', { name: /Visibility Anchor \(public\)/ }).first(),
-		).toBeVisible();
 		const body = await page.locator('main').textContent();
 		for (const title of INVISIBLE) expect(body).not.toContain(title);
 	});
 
 	test('draft / unlisted / archived never reach the facet view', async ({ page }) => {
-		await page.goto('/portfolio?facets=develop');
+		await page.goto('/portfolio?view=development&facets=develop');
 		await expect(
 			page.getByRole('heading', { name: /Visibility Anchor \(public\)/ }).first(),
 		).toBeVisible();

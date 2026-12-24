@@ -167,6 +167,32 @@ export const PAGE_MEASURE_GRID = css.raw({
 	color: 'text.default',
 });
 
+/**
+ * The page CANVAS frame — the same three-track composition as
+ * `PAGE_MEASURE_GRID`, on the wider `sizes.page-fluid` measure
+ * (Issue #1657's index / gallery role).
+ *
+ * Why a second preset instead of a parameter: the track expression is
+ * what changes, and a parameter would put the tracks back at the call
+ * site (ADR-0022 C-4). Which one a page composes on is a decision about
+ * the page's job — a reading surface takes the measure, an index or
+ * gallery surface takes the canvas — not a tuning knob.
+ *
+ * The reading measure is still reachable INSIDE the canvas: a page caps
+ * a block of prose at `{sizes.measure}` rather than nesting a second
+ * `Container` (nesting subtracts another gutter — the defect #1657
+ * removed).
+ */
+export const PAGE_CANVAS_GRID = css.raw({
+	display: 'grid',
+	gridTemplateColumns: '1fr minmax(0, var(--sizes-page-fluid)) 1fr',
+	'--gutter': { base: '{spacing.4}', md: '{spacing.6}', lg: '{spacing.8}' },
+	'& > *': { gridColumn: '2', minWidth: '0' },
+	rowGap: { base: '8', md: '10' },
+	paddingBlockEnd: { base: '6', md: '10' },
+	color: 'text.default',
+});
+
 /** The same column with a roomier chapter beat (`/now`). */
 export const PAGE_MEASURE_GRID_ROOMY = css.raw({
 	display: 'grid',

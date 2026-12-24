@@ -389,13 +389,12 @@ await browser.close();
 node -e "require('sharp')('.tmp/tool-iframe-sandbox.png')
   .resize({ width: 1600, withoutEnlargement: true })
   .webp({ quality: 80 })
-  .toFile('docs/verification/security/tool-iframe-sandbox.webp')"
+  .toFile('.tmp/tool-iframe-sandbox.webp')"
 ```
 
-Committed screenshot: `docs/verification/security/tool-iframe-sandbox.webp`
-(1600 px wide, WebP quality 80, ~200 KB). The Issue names a `.png`
-path; only the extension differs, chosen to keep the binary small in
-the repository. The intermediate PNG is not committed. **This is an
+The render lands under `.tmp/`. The committed screenshot this section used
+to ship was removed with the rest of the `docs/verification/` media
+(Issue #1622 unit C). **This is an
 open convention question** — the repository has no screenshot-format
 rule of its own, so whether `docs/verification/security/` keeps WebP
 or follows the Issue's literal `.png` is an owner call.

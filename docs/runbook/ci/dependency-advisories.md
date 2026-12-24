@@ -409,8 +409,7 @@ environment and none of them may appear in stdout, stderr or the report.
 | CI run                                                 | `validate` job → `Dependency advisory audit` step of every CI run        |
 | Local reproduction                                     | `pnpm run dep-audit:check -- --input <fixture> --now 2026-10-18 --enforce` (no registry access) |
 | HTML inspection report                                 | artifact `dependency-advisory-report-<sha>` (90 day retention)           |
-| Committed fixture verdict screenshot                    | `docs/verification/supply-chain/dependency-audit-report.webp` |
-| Passing-with-exception screenshot                      | `docs/verification/supply-chain/dependency-audit-report-excepted.webp` |
+| Fixture verdict / excepted verdict                     | `pnpm run dep-audit:check -- --input <fixture> --enforce` (rendered into `.tmp/`) |
 | Unit / CLI / render tests                              | `pnpm test` (`scripts/_dependency/advisories.test.mjs`, `scripts/check-dependency/advisories.test.mjs`, `scripts/render-dependency/audit-report.test.mjs`) |
 
 This gate is a dependency check only. It does not change the runtime

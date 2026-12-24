@@ -3,7 +3,8 @@
 > 対象 obligation: `src/portfolio/**`（Portfolio の本文は operator が書く Markdown）。
 > 判定する場所: `src/portfolio/markdown/safety.test.tsx`（CI fixture）、
 > `src/portfolio/components/Markdown.stories.tsx`（プレビュー）。
-> 検証成果物: `docs/verification/content/markdown-format-regression.webp`。
+> 検証レポートは `node scripts/markdown/format-report.mjs` が `.tmp/` に描画する
+> （committed 画像は Issue #1622 で撤去）。
 
 この文書は「何がレンダラに保証され、何はレンダラがしてはいけないか」を決める。
 **レンダラの実装は変えていない。** `src/portfolio/markdown/lexer.ts` と
@@ -168,9 +169,9 @@ pnpm run storybook    # portfolio/Markdown → SupportedSyntax / HostileInput
 node scripts/markdown/format-report.mjs
 # → .tmp/markdown-format-report/report.html
 
-# 検証画像を Issue 指定パス（.png）の WebP 版へ取り直す
+# レポートを撮影して `.tmp/` に WebP として書き出す
 node scripts/markdown/format-report.mjs --capture
-# → docs/verification/content/markdown-format-regression.webp
+# → .tmp/markdown-format-report/report.webp
 
 # レポート builder の test
 node --test scripts/markdown/format-report.test.mjs

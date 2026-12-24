@@ -294,28 +294,21 @@ $ pnpm run secret:scan --report=.tmp/secret-scan.html
 (`pnpm run secret:scan -- --report=…` works too — a bare `--` is
 accepted and ignored.)
 
-Screenshot of that failing report:
-`docs/verification/supply-chain/secret-scan-fail.webp`.
+Rendering of that failing report: `pnpm run verify:secret-scan-screenshot`
+writes it into `.tmp/` (the committed image was removed with the rest of
+the `docs/verification/` media, Issue #1622 unit C).
 
-Failing secret-scan report rendered from synthetic dummy credentials
-
-The image is a *picture of a report*, not proof on its own. The
+The rendered report is a *picture of a report*, not proof on its own. The
 reproducible proof is `pnpm run secret:scan:self-test` plus
 `node --test scripts/scan/secrets.test.mjs`, which drives the same
 detectors over the same fixtures.
 
-### 4.3 Regenerating the screenshot
+### 4.3 The renderer
 
-```console
-$ pnpm run verify:secret-scan-screenshot
-```
-
-`scripts/reports/security/secret-scan.mjs` re-runs the self-test, renders
-its HTML report, screenshots it in Chromium, and overwrites
-`docs/verification/supply-chain/secret-scan-fail.webp` (WebP, quality
-80, ≤300 KB). It exits non-zero if the self-test does not fail, so the
-committed artefact can never drift into a picture of a green run. It is
-a documentation tool and never runs inside `validate:*`.
+`scripts/reports/security/secret-scan.mjs` re-runs the self-test and
+renders its HTML report into `.tmp/`. It exits non-zero if the self-test
+does not fail, so the rendered report can never be a picture of a green
+run. It is a documentation tool and never runs inside `validate:*`.
 
 ## 5. Remediation of a real finding
 

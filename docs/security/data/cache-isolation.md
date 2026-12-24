@@ -162,9 +162,8 @@ in-process call can observe the headers it sets.
 
 ### Producing the verification report
 
-The review artefact for this contract
-(`docs/verification/security/cache-isolation-test.webp`) is generated
-from a real run, so it can never drift from what the suites assert:
+The review report for this contract is generated from a real run into
+`.tmp/`, so it can never drift from what the suites assert:
 
 ```bash
 pnpm exec vitest run --reporter=json \

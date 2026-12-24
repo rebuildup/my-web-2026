@@ -140,9 +140,7 @@ local workerd pool（D1 / R2 binding 実物、API key は `withVerifyApiKey` sea
 レンダリングであり、secret は含まれない（capture script が credential らしき行を検出したら
 出力しない）。
 
-生成先: `docs/verification/security/input-validation-matrix.webp`
+生成先: `.tmp/`（committed な検証画像は Issue #1622 unit C で撤去した）
 
 capture script は Chromium の PNG スクリーンショットを `sharp` で WebP に再エンコードする
-（幅 1600px 上限・quality 80）。committed な検証スクリーンショットを PNG のまま置くと
-リポジトリの容量を不必要に膨らませるため、`docs/verification/**` は `.webp` のみコミットする。
-(one Issue = 1 PR のため、差分が増えるごとに同じコマンドで再生成する)
+（幅 1600px 上限・quality 80）。

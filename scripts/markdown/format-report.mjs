@@ -17,7 +17,7 @@
  *   node scripts/markdown/format-report.mjs [--out <dir>] [--capture]
  *
  * `--out` defaults to `.tmp/markdown-format-report/`, which is gitignored.
- * `--capture` additionally screenshots the generated page and rewrites the
+ * `--capture` additionally screenshots the generated page and writes the
  * committed verification artefact.
  *
  * Why a Vite server: the renderer is a `.tsx` component whose class names
@@ -41,7 +41,9 @@ import { buildReportHtml, evaluateContract, markupIsInert } from '../lib/files/f
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const FIXTURE_DIR = join(REPO_ROOT, 'src/portfolio/fixtures/markdown');
 const DEFAULT_OUT_DIR = join(REPO_ROOT, '.tmp/markdown-format-report');
-const CAPTURE_PATH = join(REPO_ROOT, 'docs/verification/content/markdown-format-regression.webp');
+// Issue #1622 unit C removed the committed verification media, so the capture
+// lands under `.tmp/` and no longer re-creates a tracked artefact.
+const CAPTURE_PATH = join(REPO_ROOT, '.tmp/markdown-format-report/report.webp');
 
 const FIXTURES = [
 	{

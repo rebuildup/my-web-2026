@@ -148,7 +148,6 @@ pnpm run secrets:status:report                      # ダッシュボードの�
 ## 8. 検証アーティファクト
 
 - ダッシュボード: `pnpm run secrets:status:report` → `.tmp/secrets-status-only-report.html`
-- コミット済み画像: `docs/verification/security/secrets-status-only.webp`
 - _cases_: `quality/fixtures/secret-rotation-status/*.json`（6 ケース。value は含まれない）
 - テスト: `node --test scripts/check-secret/rotation-status.test.mjs`
 - fixture 単体の再現:

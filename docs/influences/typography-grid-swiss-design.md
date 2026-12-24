@@ -204,7 +204,6 @@
 
 - 一致検証: scripts/parity/personal/grid-choices.test.mjs が、Markdown の ## 見出し・### 見出し・箇条書き・段落と、preview データの heading / bullets / lead を突き合わせる。
 - 比較対象の文字列: 同じ test が、比較に用いた文字列が Markdown にも preview にも同じ形で存在することを確認する。
-- 検証画像: docs/verification/influences/typography-grid-choices.webp（shipped story を local harness で描画し、Playwright で撮影して sharp で WebP 化したもの）。
 - 再現: node scripts/capture-typography/grid-choices.mjs
 
 ## 8. 未確認（owner 確認待ち）

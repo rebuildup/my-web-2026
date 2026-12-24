@@ -469,9 +469,8 @@ fixture は `test/fixtures/copy/editorial-approval/` に 7 件ある。
 | `stale-approval.json` | `fail` | 別の文面への承認は流用できない |
 | `not-applicable.json` | `not applicable` | 公開日本語が変わらない PR はレビュー不要 |
 
-検証画像: `docs/verification/copy/editorial-approval-gate.webp`
-（検証記録は
-[`docs/verification/copy/editorial-approval-gate.md`](../../verification/copy/editorial-approval-gate.md)）。
+検証記録は
+[`docs/verification/copy/editorial-approval-gate.md`](../../verification/copy/editorial-approval-gate.md)。
 
 ## 9. 関連 Issue との重複回避
 

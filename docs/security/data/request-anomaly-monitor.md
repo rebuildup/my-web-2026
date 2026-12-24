@@ -142,14 +142,11 @@ fixture proof は
 - HTML ページを書く前に、address / e-mail / credential 形状を走査し、
   1 件でも検出したら**行番号だけ**を理由として非ゼロ終了する。
 
-## スクリーンショット
+## レポート
 
-リクエスト異常監視の fixture proof（Issue #481）
-
-`docs/verification/security/anomaly-monitor-fixture.webp`
-（1600 px 幅・WebP q80・約 87 KB。Issue が指定した `.png` ではなく
-PNG を WebP に変換した。flat なテキストページなので可視差分はなく、
-リポジトリを膨らませない）。
+リクエスト異常監視の fixture proof（Issue #481）は
+`node scripts/check-anomaly-monitor/*.mjs` の fixture 実行が描画し、
+`.tmp/` に置く。committed な画像は Issue #1622（unit C）で撤去した。
 
 ## 正常時の観測
 

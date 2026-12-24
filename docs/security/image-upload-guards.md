@@ -7,8 +7,7 @@
 - admin 側の呼び出し: `uploadReactionImageImpl`（`src/admin/media/load.ts`）
 - 失敗表示: `src/admin/media/upload-errors.ts`
 - 検証スイート: `test/contract/media/upload-guards.test.ts`
-- 検証レポート: `docs/verification/security/image-upload-guards.webp`
-  （`pnpm run verification:image-upload-guards` で再生成）
+- 検証レポート: `pnpm run verification:image-upload-guards` が `.tmp/` に描画
 
 ## なぜ宣言だけでは足りないか
 

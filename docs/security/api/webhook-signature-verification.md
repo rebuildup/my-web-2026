@@ -215,13 +215,9 @@ The report generator is itself tested
 `pnpm run test`), including the exit-1 path — otherwise the screenshot
 and the suite could drift apart with nothing noticing.
 
-The committed screenshot
-`docs/verification/security/webhook-signature-fixture.webp`
-is that report rendered in a browser. The Issue names the `.png` path;
-it is committed as `.webp` (same image, ~180 KB instead of ~680 KB)
-because a PNG of a text table is repo bloat. Regenerate it with
-`pnpm run webhook:fixture:report`, then the same `sharp` conversion the
-PR records.
+`pnpm run webhook:fixture:report` renders that report into `.tmp/`. The
+committed screenshot the Issue asked for was removed with the rest of the
+`docs/verification/` media (Issue #1622 unit C).
 
 ## Known limitation: replay storage is not durable here
 

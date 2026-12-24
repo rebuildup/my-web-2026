@@ -14,7 +14,7 @@ import base from './playwright.config.ts';
  * `webServer` and `globalSetup` are inherited verbatim — there is no
  * second server story to drift) against three engines.
  *
- * Specs live in `browser/compat/**` and are excluded from the default
+ * Specs live in `tests/browser/compat/**` and are excluded from the default
  * config through its `testIgnore`, so neither suite runs the other.
  *
  * Outputs:
@@ -37,7 +37,7 @@ const JSON_REPORT = '.tmp/compat-results.json';
 
 const config: PlaywrightTestConfig = {
 	...base,
-	testDir: './browser/compat',
+	testDir: './tests/browser/compat',
 	// `base.testIgnore` carries `**/compat/**` (Issue #415) so the
 	// default suite does not run these specs. That glob would also
 	// exclude them HERE, so it is replaced rather than inherited: the

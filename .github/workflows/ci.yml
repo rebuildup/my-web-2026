@@ -714,7 +714,7 @@ jobs:
   # that the manifest, the ledger and the fixtures agree. It never
   # renders a story, so it can never observe a violation. The only
   # device that can is the browser audit
-  # (`browser/a11y/storybook.spec.ts`), and until this job existed no
+  # (`tests/browser/a11y/storybook.spec.ts`), and until this job existed no
   # job ran it: a pull request could ship a violation with every check
   # green, because the static gate cannot see one.
   #

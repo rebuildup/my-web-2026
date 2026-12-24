@@ -313,7 +313,7 @@ describe('no write side effect is reachable through GET', () => {
 // TanStack Start layer
 // ---------------------
 // No `it()` here on purpose. Behaviour and structure for this half are
-// asserted elsewhere — `browser/security/csrf.spec.ts` (built preview server) and
+// asserted elsewhere — `tests/browser/security/csrf.spec.ts` (built preview server) and
 // `scripts/check-csrf/contract.mjs` (Node environment; the workerd pool
 // sandboxes `node:fs`, so it cannot read the repository tree) — and an
 // `expect(typeof apiKey).toBe('string')` placeholder here would only
@@ -330,7 +330,7 @@ describe('no write side effect is reachable through GET', () => {
 // and the router answers 404 instead. Probing it from this pool would
 // test the harness, not the contract.
 //
-// The behavioural proof therefore lives in `browser/security/csrf.spec.ts`, which
+// The behavioural proof therefore lives in `tests/browser/security/csrf.spec.ts`, which
 // drives the built preview server where the define IS applied, and in
 // `scripts/check-csrf/contract.mjs`, which runs in the Node environment
 // (the workerd pool sandboxes `node:fs`) and owns the structural half.

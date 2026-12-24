@@ -21,7 +21,7 @@ function writeFixture(dir, version) {
 	mkdirSync(resolve(dir, 'src/home'), { recursive: true });
 	mkdirSync(resolve(dir, 'src/http'), { recursive: true });
 	mkdirSync(resolve(dir, 'test'), { recursive: true });
-	mkdirSync(resolve(dir, 'browser'), { recursive: true });
+	mkdirSync(resolve(dir, 'tests/browser'), { recursive: true });
 	mkdirSync(resolve(dir, 'scripts'), { recursive: true });
 	writeFileSync(
 		resolve(dir, 'package.json'),

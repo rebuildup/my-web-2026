@@ -37,7 +37,7 @@ import { REACTIONS_MIGRATIONS } from '../../support/reactions-schema.ts';
  * mounts directly (PR #914 removed the former click_to_load gate by
  * owner decision). The eager mount is the positive control below; the
  * frame's own behaviour in a browser lives in
- * `browser/tools/prototype.spec.ts` / `browser/lazy-media.spec.ts`.
+ * `tests/browser/tools/prototype.spec.ts` / `tests/browser/lazy-media.spec.ts`.
  *
  * Element scope, not document scope
  * ---------------------------------
@@ -47,7 +47,7 @@ import { REACTIONS_MIGRATIONS } from '../../support/reactions-schema.ts';
  * route data the browser never fetches. Assertions therefore run over
  * markup with `<script>` bodies removed. What the browser actually
  * pulls over the wire is measured separately, from a real browser, in
- * `browser/lazy-media.spec.ts`.
+ * `tests/browser/lazy-media.spec.ts`.
  *
  * Why a workerd SELF test and not Playwright
  * ------------------------------------------
@@ -55,7 +55,7 @@ import { REACTIONS_MIGRATIONS } from '../../support/reactions-schema.ts';
  * `validate:fast` (`quality/profile.yaml#gates.fast`) — the gate every
  * PR and every release-branch push gets. Playwright E2E runs only on
  * pushes to `main` / `release-*` and on `ui-change` PRs, and
- * `browser/lazy-media.spec.ts` builds the throttled browser waterfall on
+ * `tests/browser/lazy-media.spec.ts` builds the throttled browser waterfall on
  * top of the same rules. The two are deliberately not merged: a
  * throttled measurement is a number with a variance, and a number with
  * a variance does not belong in a gate that has to stay deterministic.

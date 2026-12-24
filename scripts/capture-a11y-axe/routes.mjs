@@ -11,7 +11,7 @@
  * baseline?) and one real violating element on screen, side by side.
  *
  * It does NOT re-implement the audit. The gate itself
- * (`browser/a11y/public-routes.spec.ts`) is executed with Playwright's
+ * (`tests/browser/a11y/public-routes.spec.ts`) is executed with Playwright's
  * JSON reporter, and the per-route summaries the spec attaches are
  * what this script renders. The artefact therefore shows the numbers
  * the release gate will act on — not a second, friendlier measurement
@@ -72,11 +72,11 @@ export const SCREENSHOT_BUDGET_BYTES = 400 * 1024;
 export const WORK_DIR = '.tmp/a11y-axe-routes';
 
 /** The gate spec the artefact is rendered from. */
-export const SPEC_PATH = 'browser/a11y/public-routes.spec.ts';
+export const SPEC_PATH = 'tests/browser/a11y/public-routes.spec.ts';
 
 /** The manifest (the audited route set) and the ledger (known violations). */
-export const MANIFEST_PATH = 'browser/a11y/axe-manifest.ts';
-export const BASELINE_PATH = 'browser/a11y/axe-baseline.json';
+export const MANIFEST_PATH = 'tests/browser/a11y/axe-manifest.ts';
+export const BASELINE_PATH = 'tests/browser/a11y/axe-baseline.json';
 
 /** How long the preview server may take to become ready. */
 export const SERVER_READY_TIMEOUT_MS = 90_000;

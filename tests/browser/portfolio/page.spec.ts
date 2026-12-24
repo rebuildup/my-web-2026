@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { runStatement } from '../../scripts/d1/driver.mjs';
+import { runStatement } from '../../../scripts/d1/driver.mjs';
 
 /**
  * Portfolio E2E surface (Issue #77).

@@ -10,7 +10,7 @@
  *
  * What it measures, and why it is not the E2E spec
  * -----------------------------------------------
- * `browser/image-cls.spec.ts` is the gate: it fails the build. This
+ * `tests/browser/image-cls.spec.ts` is the gate: it fails the build. This
  * script is the record: it prints the conditions, the before/after
  * numbers and the pass criteria into one image a reviewer can read
  * without checking out a branch.
@@ -402,7 +402,7 @@ function renderReport({ after, before, browser, playwright, sha, dirty, generate
 		<dt>network</dt><dd>local preview · <code>${LAZY_SCOPE_IMAGE}</code> response held ${IMAGE_RESPONSE_DELAY_MS}ms · everything else unthrottled</dd>
 		<dt>cpu</dt><dd>CDP <code>Emulation.setCPUThrottlingRate</code> = ${CPU_THROUGHPLE_RATE}×</dd>
 		<dt>source sha</dt><dd>${sha}</dd>
-		<dt>gate</dt><dd><code>pnpm exec playwright test browser/image-cls.spec.ts</code> — same constants, imported from <code>scripts/lib/runtime/image-cls.mjs</code></dd>
+		<dt>gate</dt><dd><code>pnpm exec playwright test tests/browser/image-cls.spec.ts</code> — same constants, imported from <code>scripts/lib/runtime/image-cls.mjs</code></dd>
 	</dl>
 
 	<h2>The surface under test</h2>

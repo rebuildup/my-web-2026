@@ -16,7 +16,7 @@ Every count below is measured, not estimated (`git grep -ci wrangler` on
 | `docs/` (runbooks + guides) | 20 | update to cf; historical narrative may stay |
 | `src/` (runtime source) | 13 | mostly comments; only execution paths matter |
 | `docs/adr/` | 12 | **keep as history** — these record past decisions |
-| `browser/` + `test/` | 5 | update to cf |
+| `tests/browser/` + `test/` | 5 | update to cf |
 | `wrangler.jsonc` + `wrangler.production.jsonc` | 2 | **delete**, folded into `cloudflare.config.ts` |
 | `package.json`, `pnpm-lock.yaml`, `.github/`, `AGENTS.md`, `biome.json`, `tsconfig.json`, `vite.config.ts`, `vitest*.config.ts`, `playwright.config.ts`, `quality/profile.yaml`, `worker-configuration.d.ts`, `.dev.vars.example`, `.gitignore`, `.vscode/settings.json`, `README.md` | 18 | dependency removal / script rewrite / doc text |
 

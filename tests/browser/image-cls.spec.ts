@@ -17,7 +17,7 @@ import {
 	regionSentinelOffset,
 	sleep,
 	stripImageReservation,
-} from '../scripts/lib/runtime/image-cls.mjs';
+} from '../../scripts/lib/runtime/image-cls.mjs';
 
 /**
  * Image CLS regression surface (Issue #486).

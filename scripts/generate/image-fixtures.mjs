@@ -5,7 +5,7 @@
  *
  * Why committed binaries
  * ----------------------
- * `browser/image-cls.spec.ts` and `scripts/reports/audit/image-cls.mjs` need a
+ * `tests/browser/image-cls.spec.ts` and `scripts/reports/audit/image-cls.mjs` need a
  * REAL image that is fetched over HTTP, arrives late enough to be
  * observable, and has an intrinsic size the test can state up front.
  * An inline data URI would defeat all three: it decodes synchronously
@@ -61,7 +61,7 @@ const checkOnly = process.argv.includes('--check');
  * SAME numbers as the media row's intrinsic size, and the E2E spec
  * asserts the browser derives exactly this box. Changing a dimension
  * here without changing the section is a deliberate test failure, so
- * `browser/image-cls.spec.ts` reads the values back out of the rendered
+ * `tests/browser/image-cls.spec.ts` reads the values back out of the rendered
  * DOM rather than trusting this table.
  */
 export const FIXTURES = [

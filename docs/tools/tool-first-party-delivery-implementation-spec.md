@@ -254,9 +254,9 @@ advisory で、実行時の authority は `embed-policy.ts` と
 | `scripts/reports/tooling/provenance-fixture.mjs` | L157 の fixture から `sandbox` を削除。 |
 | `test/contract/edge/cors.test.ts` L271 | label を `'opaque-origin request (Origin: null) on the auth route'` に、meaning を「an opaque origin (null) is never allow-listed; this case no longer describes the shipped first-party Tool frame」に。リクエスト自体は変更しない。 |
 | `scripts/cors/preflight-report.mjs` L206 | 同じ label / meaning に。 |
-| `browser/tools/prototype.spec.ts` | 冒頭の「The iframe is sandboxed at allow-scripts only」と history note を更新。mount test に「`window.origin === new URL(page.url()).origin`」を追加（`page.frames()` から frame を取って `evaluate`）。 |
-| `browser/lazy-media.spec.ts` L641 | コメントを「The shell must still mount its Tool iframe」に。 |
-| `browser/tools-readmark.spec.ts`（新規） | §4.1 の acceptance をそのまま e2e にする。 |
+| `tests/browser/tools/prototype.spec.ts` | 冒頭の「The iframe is sandboxed at allow-scripts only」と history note を更新。mount test に「`window.origin === new URL(page.url()).origin`」を追加（`page.frames()` から frame を取って `evaluate`）。 |
+| `tests/browser/lazy-media.spec.ts` L641 | コメントを「The shell must still mount its Tool iframe」に。 |
+| `tests/browser/tools-readmark.spec.ts`（新規） | §4.1 の acceptance をそのまま e2e にする。 |
 
 **fixture の罠**: `embed-policy.test.ts` の sandbox suite を first-party fixture の
 まま残すと、`sandbox` が「禁止」になり token の test がすべて新 code 1 件に
@@ -294,7 +294,7 @@ advisory で、実行時の authority は `embed-policy.ts` と
 
 ## 4. 受け入れ測定
 
-### 4.1 `browser/tools-readmark.spec.ts`（新規、CI で測る）
+### 4.1 `tests/browser/tools-readmark.spec.ts`（新規、CI で測る）
 
 `pnpm run build` 後の `pnpm run preview` に対して:
 

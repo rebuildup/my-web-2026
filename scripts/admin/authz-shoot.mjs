@@ -230,7 +230,7 @@ function renderReport(matrix, { generatedAt, baseUrl }) {
 				' / ',
 			)}。管理者セルに出ている識別子は、そのroute が描画すべき値（<code>adminEmail</code> / <code>keyName</code> / <code>inviteeEmail</code>）だけで、それ以外は漏えい扱い。<br>
     スクリーンショットには秘密値・個人情報・実際の宛先を一切描画していない（値ではなくラベルとステータスのみ）。<br>
-    検証手順: <code>node scripts/admin/authz-shoot.mjs</code> / ゲート: <code>browser/admin/authorization.spec.ts</code> と <code>test/contract/admin/authorization.test.ts</code>。
+    検証手順: <code>node scripts/admin/authz-shoot.mjs</code> / ゲート: <code>tests/browser/admin/authorization.spec.ts</code> と <code>test/contract/admin/authorization.test.ts</code>。
   </div>
 </body></html>`;
 }

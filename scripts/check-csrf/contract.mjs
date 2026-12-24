@@ -35,7 +35,7 @@
  *
  * Behaviour (positive + negative cases, real D1 side-effect checks)
  * lives in `test/contract/edge/csrf-contract.test.ts` and
- * `browser/security/csrf.spec.ts`. This file only owns the structural half, because
+ * `tests/browser/security/csrf.spec.ts`. This file only owns the structural half, because
  * the workerd test pool sandboxes `node:fs` and cannot read the
  * repository tree at all.
  *

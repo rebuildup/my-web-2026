@@ -76,7 +76,7 @@ const activePaths = [
 	'.dev.vars.example',
 	...collectFiles('src'),
 	...collectFiles('test'),
-	...collectFiles('browser'),
+	...collectFiles(join('tests', 'browser')),
 	...collectFiles('scripts'),
 ];
 // `src/portfolio/publication/<version>/` holds published release snapshots:

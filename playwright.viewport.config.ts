@@ -14,7 +14,7 @@ import base from './playwright.config.ts';
  * `baseURL`, the local D1 bootstrap `webServer` and `globalSetup` are
  * inherited verbatim; there is no second server story to drift.
  *
- * Specs live in `browser/viewport/**` and are excluded from the default
+ * Specs live in `tests/browser/viewport/**` and are excluded from the default
  * config through its `testIgnore` (Issue #417), so neither suite runs
  * the other.
  *
@@ -49,7 +49,7 @@ const JSON_REPORT = '.tmp/viewport-results.json';
 
 const config: PlaywrightTestConfig = {
 	...base,
-	testDir: './browser/viewport',
+	testDir: './tests/browser/viewport',
 	// `base.testIgnore` carries `**/viewport/**` (Issue #417) so the
 	// default suite does not run these specs. That glob would also
 	// exclude them HERE, so it is replaced rather than inherited: the

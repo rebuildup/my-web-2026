@@ -107,7 +107,7 @@
 			"path": "/tools/prototype",
 			"source": "src/routes/tools.$slug.tsx",
 			"mode": "render",
-			"why": "the same_origin_static Tool shell that browser/tools/prototype.spec.ts already loads in a browser."
+			"why": "the same_origin_static Tool shell that tests/browser/tools/prototype.spec.ts already loads in a browser."
 		},
 		{
 			"route_id": "/design-system",

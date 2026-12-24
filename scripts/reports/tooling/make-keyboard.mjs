@@ -20,7 +20,7 @@
  *
  * The image is SUPPORTING evidence. The authority is the integration
  * test (`test/contract/content/keyboard-page.test.ts`) and the Playwright
- * spec (`browser/pages/keyboard.spec.ts`); the screenshot only shows what those
+ * spec (`tests/browser/pages/keyboard.spec.ts`); the screenshot only shows what those
  * assertions saw.
  *
  * Output format
@@ -64,7 +64,7 @@ const MAX_BYTES = 300 * 1024;
  *
  * `desktop` is the layout the page is designed for; `mobile` is the
  * narrow case where the diagram keeps its own scroll region instead of
- * widening the document (asserted by `browser/pages/keyboard.spec.ts`).
+ * widening the document (asserted by `tests/browser/pages/keyboard.spec.ts`).
  */
 const VIEWPORTS = [
 	{ name: 'desktop', width: 1440, height: 900 },

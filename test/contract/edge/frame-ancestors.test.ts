@@ -68,7 +68,7 @@ describe('CSP frame-ancestors — public surfaces (Issue #448)', () => {
 		// PR #914 removed the consent gate: the iframe is IN the SSR
 		// document now, pointing at the resolved frame src. The frame's
 		// own surface is asserted in a browser
-		// (`browser/tools/prototype.spec.ts`).
+		// (`tests/browser/tools/prototype.spec.ts`).
 		expect(body).toContain('/tools/prototype/app/index.html');
 		expect(body).toContain('<iframe');
 	});

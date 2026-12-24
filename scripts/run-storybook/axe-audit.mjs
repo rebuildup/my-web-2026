@@ -8,7 +8,7 @@
  * that the manifest, the ledger and the fixtures agree. It never
  * renders a story, so it can never observe a violation — the only
  * device that can is the browser audit
- * (`browser/a11y/storybook.spec.ts`). This script is that device's
+ * (`tests/browser/a11y/storybook.spec.ts`). This script is that device's
  * entry point: it owns the whole lifecycle, so the workflow step is
  * one command and the decision logic stays in a script instead of in
  * workflow YAML (AGENTS.md §5).

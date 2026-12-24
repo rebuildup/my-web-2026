@@ -95,13 +95,13 @@ import {
 	AUDITED_STORIES,
 	AUDITED_STORY_FILES,
 	PENDING_STORIES,
-} from '../../../browser/a11y/storybook-manifest.ts';
+} from '../../../tests/browser/a11y/storybook-manifest.ts';
 import {
 	DECLARABLE_VERDICTS,
 	reportedRuleIds,
 	storyKey,
 	verdictFor,
-} from '../../../browser/a11y/storybook-verdict.ts';
+} from '../../../tests/browser/a11y/storybook-verdict.ts';
 import {
 	REPO_ROOT,
 	collectSourceFiles,
@@ -147,7 +147,7 @@ export const RULES = [
 export const FIXTURE_ROOT = 'scripts/fixtures/a11y-axe-storybook';
 
 /** The ledger of tolerated violations. */
-export const BASELINE_PATH = 'browser/a11y/storybook-baseline.json';
+export const BASELINE_PATH = 'tests/browser/a11y/storybook-baseline.json';
 
 /** The Storybook configuration that declares which files are stories. */
 export const STORYBOOK_CONFIG_PATH = '.storybook/main.ts';

@@ -49,7 +49,7 @@ import { fileURLToPath } from 'node:url';
  * flake report (Issue #261). Manufacturing more is a net loss.
  *
  * So the artifact assertion lives where a `cf` failure is already
- * visible and already red: `browser/global-setup.ts` throws when the local
+ * visible and already red: `tests/browser/global-setup.ts` throws when the local
  * D1 state is missing `portfolio_project` / `portfolio_link` /
  * `portfolio_media`, and it runs in the E2E gate itself. A bootstrap
  * that stops working therefore cannot present as a green run — it
@@ -60,11 +60,11 @@ import { fileURLToPath } from 'node:url';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const PLAYWRIGHT_CONFIG = resolve(REPO_ROOT, 'playwright.config.ts');
-const GLOBAL_SETUP = resolve(REPO_ROOT, 'browser/global-setup.ts');
+const GLOBAL_SETUP = resolve(REPO_ROOT, 'tests/browser/global-setup.ts');
 const BOOTSTRAP = resolve(REPO_ROOT, 'scripts/tasks/bootstrap.mjs');
 const CI_WORKFLOW = resolve(REPO_ROOT, '.github/workflows/ci.yml');
 
-/** Tables the portfolio E2E specs read. Mirrors `browser/global-setup.ts`. */
+/** Tables the portfolio E2E specs read. Mirrors `tests/browser/global-setup.ts`. */
 const REQUIRED_TABLES = ['portfolio_project', 'portfolio_link', 'portfolio_media'];
 
 /**
@@ -110,20 +110,20 @@ describe('E2E local D1 bootstrap wiring (Issue #262)', () => {
 		assert.doesNotMatch(
 			code,
 			/from\s+['"][^'"]*_d1\.mjs['"]/,
-			'browser/global-setup.ts must not import the cf driver. It runs AFTER the\n' +
+			'tests/browser/global-setup.ts must not import the cf driver. It runs AFTER the\n' +
 				'webServer, so a mutation there contends with a live server.\n' +
 				'Use scripts/tasks/bootstrap.mjs, which runs before the server binds.',
 		);
 		assert.doesNotMatch(
 			code,
 			/from\s+['"]node:child_process['"]/,
-			'browser/global-setup.ts must not shell out. Same reason: this hook runs after\n' +
+			'tests/browser/global-setup.ts must not shell out. Same reason: this hook runs after\n' +
 				'the webServer, and the mutation has to happen before the server binds.',
 		);
 		assert.doesNotMatch(
 			code,
 			/\bapplyMigrations\s*\(/,
-			'browser/global-setup.ts must not call applyMigrations(). It runs AFTER the\n' +
+			'tests/browser/global-setup.ts must not call applyMigrations(). It runs AFTER the\n' +
 				'webServer; the migration belongs in scripts/tasks/bootstrap.mjs.',
 		);
 	});
@@ -136,20 +136,20 @@ describe('E2E local D1 bootstrap wiring (Issue #262)', () => {
 		assert.match(
 			code,
 			/(?:from|import\()\s*['"]node:sqlite['"]/,
-			'browser/global-setup.ts must read the local D1 state to verify it.',
+			'tests/browser/global-setup.ts must read the local D1 state to verify it.',
 		);
 		// It has to check the exact tables the specs read.
 		for (const table of REQUIRED_TABLES) {
 			assert.match(
 				code,
 				new RegExp(`['"\`]${table}['"\`]`),
-				`browser/global-setup.ts must assert on \`${table}\`. A bootstrap that stopped\nworking would otherwise leave the portfolio specs against an empty\ndatabase with nothing here to notice.`,
+				`tests/browser/global-setup.ts must assert on \`${table}\`. A bootstrap that stopped\nworking would otherwise leave the portfolio specs against an empty\ndatabase with nothing here to notice.`,
 			);
 		}
 		assert.match(
 			code,
 			/throw new Error/,
-			'browser/global-setup.ts must fail closed: an unprepared state has to throw, or a\n' +
+			'tests/browser/global-setup.ts must fail closed: an unprepared state has to throw, or a\n' +
 				'broken bootstrap presents as a green run.',
 		);
 	});

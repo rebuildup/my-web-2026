@@ -10,7 +10,7 @@
 	"availability": "public",
 	"unavailableReason": null,
 	"observedAt": "2026-11-26T02:55:32.694Z",
-	"contentDigest": "sha256:824c8df21a4a0abfb369a466ed3c616c65dc224bfb8c7736afed427e8fb9f549",
+	"contentDigest": "sha256:b40aa391af869b91391c79674ab997c29e09a6c33e011cc0c1319bf526f088e8",
 	"records": [
 		{
 			"pageId": "423d54e3-32c3-817f-bc73-feab36936e70",
@@ -666,14 +666,25 @@
 			],
 			"media": [
 				{
+					"r2Key": "portfolio/notion/8e35207877682a04df6ebc4d062686c9bb28fae93dea9576ede431d605c764a5.png",
+					"contentType": "image/png",
+					"width": 800,
+					"height": 450,
+					"alt": "AtCoder の問題ページ（abc460_a）に表示される ac-test ステータスバッジの実スクリーンショット（portfolio-assets/ac-test main.png 左パネルのバッジ領域）。バッジは samples saved / stress unsupported の実状態を示す。",
+					"caption": "AtCoder の問題ページに表示される ac-test バッジの実スクリーンショット（main.png 左パネルのバッジ領域）。",
+					"isCover": true,
+					"displayOrder": 0,
+					"rights": "unrecorded"
+				},
+				{
 					"r2Key": "portfolio/notion/68e61e9cf17c3fcb8ff07619dd26f95fcd11001f81186ad78b298b50637c9c31.png",
 					"contentType": "image/png",
 					"width": null,
 					"height": null,
 					"alt": "AtCoder の問題ページからサンプルを自動取得し、cargo-compete の testcases/a.yml に保存。cargo compete test で全ケース Accepted を確認。",
 					"caption": "AtCoder の問題ページからサンプルを自動取得し、cargo-compete の testcases/a.yml に保存。cargo compete test で全ケース Accepted を確認。",
-					"isCover": true,
-					"displayOrder": 0,
+					"isCover": false,
+					"displayOrder": 1,
 					"rights": "unrecorded"
 				},
 				{
@@ -684,7 +695,7 @@
 					"alt": "問題ページ右下に表示される ac-test バッジの実スクリーンショット（abc460_a）。",
 					"caption": "問題ページ右下に表示される ac-test バッジの実スクリーンショット（abc460_a）。",
 					"isCover": false,
-					"displayOrder": 1,
+					"displayOrder": 2,
 					"rights": "unrecorded"
 				}
 			],
@@ -2134,17 +2145,6 @@
 					"rights": "unrecorded"
 				},
 				{
-					"r2Key": "portfolio/kosen-fes2025-ending/kosen-fes2025-ending/media_1763992067922_j122vo5a7-vlcsnap-2025-11-24-19h38m34s975.png",
-					"contentType": "image/png",
-					"width": null,
-					"height": null,
-					"alt": "",
-					"caption": null,
-					"isCover": false,
-					"displayOrder": 22,
-					"rights": "unrecorded"
-				},
-				{
 					"r2Key": "portfolio/nulloto/NullOto/media_1763992036391_huawvw3hr-app10032_pages-to-jpg-0001.jpg",
 					"contentType": "image/jpeg",
 					"width": null,
@@ -3379,17 +3379,6 @@
 					"isCover": false,
 					"displayOrder": 5,
 					"rights": "unrecorded"
-				},
-				{
-					"r2Key": "portfolio/kakumei/kakumei/media_1786780004253_09119921df504256a0ba073f564bde68-test-upload.png",
-					"contentType": "image/png",
-					"width": null,
-					"height": null,
-					"alt": "upload-test",
-					"caption": "upload-test",
-					"isCover": false,
-					"displayOrder": 6,
-					"rights": "unrecorded"
 				}
 			],
 			"editedAt": "2026-11-05T06:58:00.000Z"
@@ -3689,7 +3678,7 @@
 					"height": null,
 					"alt": "videoframe_22232.png",
 					"caption": "videoframe_22232.png",
-					"isCover": true,
+					"isCover": false,
 					"displayOrder": 0,
 					"rights": "unrecorded"
 				},
@@ -3775,9 +3764,9 @@
 					"contentType": "image/png",
 					"width": null,
 					"height": null,
-					"alt": "",
-					"caption": null,
-					"isCover": false,
+					"alt": "videoframe_105087.png",
+					"caption": "videoframe_105087.png",
+					"isCover": true,
 					"displayOrder": 8,
 					"rights": "unrecorded"
 				}

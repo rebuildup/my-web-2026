@@ -38,6 +38,87 @@
  *      keep the cover with the lowest `display_order` (ties: lowest
  *      `id`) and set `is_cover = 0` on the rest.
  *
+ *   4. `cover-curation` (Issue #1610): the committed Notion snapshot is
+ *      the owner-reviewed curation (ADR-0018: Notion is the authoring
+ *      store; consistency is kept by one-shot operator operations and
+ *      the reviewed committed snapshot — never automatically). The
+ *      read-time CMS merge deliberately keeps "the cover D1 curated"
+ *      (`src/portfolio/data/cms-merge.ts`), so a snapshot curation flip
+ *      only reaches the page when the D1 rows follow. This repair
+ *      applies the snapshot's per-slug cover decision — `is_cover`
+ *      and `display_order` on the matching `r2_key` rows, and
+ *      `is_cover = 0` on D1 covers the reviewed snapshot no longer
+ *      curates — as UPDATE-only statements, with snapshot + rollback.
+ *      It never INSERTs a missing media row (reported as
+ *      `cover-row-missing` instead) and never touches rows of a slug
+ *      the snapshot does not carry.
+ *
+ *      Issue #1610 RE-AUDIT (comment 7978592552) — the curation is
+ *      EXPLICIT and FAIL-CLOSED, not a scan over every snapshot record:
+ *
+ *      - every snapshot record is enumerated in a target manifest
+ *        (`coverCuration.targets` in the JSON report; a dedicated
+ *        section in the markdown report) with slug / status / reason /
+ *        CURRENT D1 cover / EXPECTED snapshot cover / pinned rows;
+ *      - a target whose candidates are missing (`cover-row-missing`),
+ *        ambiguous (`snapshot-multi-cover`), duplicated in D1
+ *        (`duplicate-r2-key`), undecided (`no-curated-cover`) or
+ *        drifted from the pinned reviewed manifest (`current-drift`)
+ *        emits ZERO statements — the old cover is kept, never demoted
+ *        behind an explicit diff;
+ *      - `verifyCoverCurationPlan` mechanically resolves every
+ *        statement's `WHERE id` against the apply targets' pinned rows
+ *        before ANY artifact is written;
+ *      - `--apply --execute` REQUIRES `--manifest=<dry-run
+ *        target-manifest-*.json>`: apply can only write what a
+ *        reviewed dry-run pinned, and every target that drifted since
+ *        the review is refused (zero changes) and reported;
+ *      - the repair tool depends only on `scripts/d1/driver.mjs` — the
+ *        regular ingest paths
+ *        (`scripts/publish/portfolio-production.mjs`,
+ *        `scripts/seed/path-a.mjs`, `scripts/sync/portfolio-notion.mjs`)
+ *        create rows and stay the ONLY way to fill `cover-row-missing`
+ *        gaps; neither side imports the other
+ *        (`portfolio-d1.boundaries.test.mjs` pins this).
+ *
+ *      Issue #1610 SECOND audit (comment 7988653860) — NO-GO on
+ *      968208c9b; the four findings are addressed structurally:
+ *
+ *      1. MODE SEPARATION. The general repairs (`facet-derived-role`,
+ *         `facets-*`, `duplicate-cover-media`) and the target-limited
+ *         cover-curation apply are two DISJOINT modes. The default CLI
+ *         mode is `targeted` (cover curation only); `--general` opts
+ *         into the general repairs (and excludes cover curation). A
+ *         targeted plan that contains ANY non-`cover-curation` repair
+ *         fails closed (`assertTargetedPlan`) before any artifact is
+ *         written or any statement executed.
+ *      2. MANIFEST SCHEMA v2 IS MANDATORY. A manifest without
+ *         `env` (environment), the source-snapshot digest, an explicit
+ *         per-target `expectedStatements` / `expectedChanges` (slug +
+ *         row + column + old value + new value) and a `planDigest` over
+ *         the exact statement set is refused; a missing, unknown or
+ *         changed field is refused (`validateTargetManifest`). A pin
+ *         recorded `no-change` / `in-sync` can never be turned into an
+ *         apply, and a snapshot whose digest changed after the dry-run
+ *         invalidates every pin.
+ *      3. PER-SLUG ROW-SET VERIFICATION + GUARDED EXECUTION.
+ *         `verifyCoverCurationPlan` resolves every statement's row
+ *         against THAT slug's apply target (not a global id pool) and
+ *         enforces the allowed table / column set. Execution rewrites
+ *         every UPDATE with an old-value guard
+ *         (`WHERE id = X AND col = <old>`), runs the batch atomically
+ *         through the driver, and verifies EVERY statement's affected
+ *         row count is exactly 1 (`verifyBatchCounts`) — a read-then-
+ *         write race or a partial update fails closed.
+ *      4. INDEPENDENT POST-CHECK. The apply verdict is
+ *         `verifyApplyOutcome`: a fresh full-table read compared
+ *         against the pre-write snapshot — the diff must be EXACTLY the
+ *         planned changes (new value in place on every target row,
+ *         every non-target row and column bit-identical, the expected
+ *         cover readable per target slug). The old "re-run detection
+ *         with the same pins" post-check (which mis-read a drifted pin
+ *         as clean) is gone.
+ *
  * What it does NOT repair — reported under `manualFindings`, no SQL:
  *   * empty title / summary / period_start = 0 (identity the merge
  *     cannot supply — needs an owner decision, not a guess);
@@ -50,22 +131,36 @@
  *
  * Usage:
  *   node scripts/repair/portfolio-d1.mjs [--target=local|production]
- *   node scripts/repair/portfolio-d1.mjs --apply --execute [--target=…]
+ *   node scripts/repair/portfolio-d1.mjs --general [--target=…]
+ *   node scripts/repair/portfolio-d1.mjs --apply --execute --manifest=<target-manifest.json> [--target=…]
+ *   node scripts/repair/portfolio-d1.mjs --general --apply --execute [--target=…]
  *   node scripts/repair/portfolio-d1.mjs --rollback=<snapshot.json> [--execute]
  *
- * Modes:
- *   default            DRY-RUN. Read-only. Prints the diff report and
- *                      writes `repair-report.{json,md}` under
+ * Modes (DISJOINT — Issue #1610 second audit):
+ *   targeted (default)
+ *                      Cover-curation only. Dry-run is read-only and
+ *                      writes the diff report plus the pinned
+ *                      `target-manifest-<stamp>.json` (schema v2) under
  *                      `--out-dir` (default `.tmp/portfolio-d1-repair/`).
- *   --apply            Requires --execute as well; without it exits 2.
- *                      With both: snapshots every touched row, writes
- *                      the forward batch + rollback SQL, executes the
- *                      batch through `scripts/d1/driver.mjs#executeBatch` (the same
- *                      production write gate every other mutation
- *                      uses), then re-runs detection as a post-check.
+ *                      `--apply --execute --manifest=<file>` re-validates
+ *                      every pin and executes the guarded batch. General
+ *                      repairs are NEVER planned here — they are reported
+ *                      as `outOfScopeFindings` (no SQL) and their presence
+ *                      in a targeted apply plan fails closed.
+ *   --general          The general repairs ONLY (`facet-derived-role`,
+ *                      `facets-*`, `duplicate-cover-media`); cover
+ *                      curation is not planned. `--apply --execute`
+ *                      runs the same guarded pipeline (old-value
+ *                      guards, per-statement count check, independent
+ *                      post-check) without a manifest.
  *   --rollback=<file>  Reads a snapshot written by --apply and emits
  *                      the compensating UPDATEs. Dry-run by default;
  *                      --execute performs the write.
+ *
+ * In every mode, --apply snapshots every touched row, writes the
+ * forward batch + rollback SQL, and executes the batch through
+ * `scripts/d1/driver.mjs` (the same production write gate every other
+ * mutation uses).
  *
  * Credentials: a production read needs `CLOUDFLARE_D1_API_TOKEN`
  * (D1-scoped; `scripts/d1/driver.mjs` enforces it and never falls back to the Worker
@@ -80,7 +175,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { executeBatch, queryRows } from '../d1/driver.mjs';
+import { executeBatch, executeBatchWithStats, queryRows } from '../d1/driver.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../../');
@@ -142,6 +237,32 @@ function isPublicPublished(project) {
 }
 
 /**
+ * Detection modes (Issue #1610 second audit — the modes are DISJOINT).
+ *
+ * The default CLI mode is `targeted`; `--general` opts into the general
+ * repairs. `'all'` exists ONLY as the library-level default so the
+ * pre-hardening unit fixtures keep their exact behaviour — the CLI
+ * never selects it, and the apply path refuses any plan that mixes the
+ * two families (`assertTargetedPlan`).
+ */
+export const DETECTION_MODES = Object.freeze({
+	/** General repairs only (`facet-derived-role`, `facets-*`, `duplicate-cover-media`). */
+	GENERAL: 'general',
+	/** Cover-curation only; general findings are reported without SQL. */
+	TARGETED: 'targeted',
+	/** Library default: both families (never selected by the CLI). */
+	ALL: 'all',
+});
+
+/** Repair kinds that belong to the GENERAL repair family. */
+export const GENERAL_REPAIR_KINDS = Object.freeze([
+	'facet-derived-role',
+	'facets-not-json',
+	'facets-unknown-values',
+	'duplicate-cover-media',
+]);
+
+/**
  * Detect every repairable storage-contract violation plus the
  * non-repairable ones (reported, never fixed).
  *
@@ -149,15 +270,63 @@ function isPublicPublished(project) {
  * @param {Array<object>} input.projects  `portfolio_project` rows (snake_case)
  * @param {Array<object>} input.links     `portfolio_link` rows
  * @param {Array<object>} input.media     `portfolio_media` rows
- * @returns {{ repairs: Array<object>, manualFindings: Array<object> }}
+ * @param {object} [input.pinnedManifest] reviewed target manifest (Issue
+ *   #1610 re-audit). When present, every cover-curation target whose
+ *   live D1 state no longer matches the pinned current values is
+ *   demoted to `no-change:current-drift` and emits ZERO statements —
+ *   the apply step can only write what a reviewed dry-run pinned.
+ * @param {string} [input.mode] `general` | `targeted` | `all`
+ *   (default `all`, library-only; the CLI always passes an explicit
+ *   disjoint mode — see `DETECTION_MODES`).
+ * @returns {{
+ *   repairs: Array<object>,
+ *   manualFindings: Array<object>,
+ *   targets: Array<object>,
+ *   outOfScopeFindings: Array<object>,
+ * }}
  *
  * Repair entries carry `statements` — UPDATE-only SQL, one per changed
- * column/row. `current`/`proposed` are report summaries, not the full
- * payload.
+ * column/row — and `changes`, the structured `{ table, id, column,
+ * from, to }` form of the same diff (the source for the guarded
+ * UPDATEs and for the manifest's `expectedChanges`). `current`/
+ * `proposed` are report summaries, not the full payload. `targets` is
+ * the explicit cover-curation target manifest (one entry per snapshot
+ * record), the auditable answer to "WHAT will this plan touch, and
+ * what does it deliberately NOT touch".
+ *
+ * In `targeted` mode the general repair kinds are NOT planned: they are
+ * surfaced as `outOfScopeFindings` (descriptions only, zero SQL) so the
+ * visibility is not lost while the plan stays exclusively
+ * cover-curation.
  */
-export function detectPortfolioViolations({ projects, links, media }) {
+export function detectPortfolioViolations({
+	projects,
+	links,
+	media,
+	snapshot,
+	pinnedManifest,
+	mode = DETECTION_MODES.ALL,
+}) {
+	if (!Object.values(DETECTION_MODES).includes(mode)) {
+		throw new Error(`unknown detection mode: ${JSON.stringify(mode)}`);
+	}
+	const generalEnabled = mode !== DETECTION_MODES.TARGETED;
+	const curationEnabled = mode !== DETECTION_MODES.GENERAL;
 	const repairs = [];
+	const outOfScopeFindings = [];
+	const pushRepair = (repair) => {
+		if (generalEnabled) repairs.push(repair);
+		else
+			outOfScopeFindings.push({
+				kind: repair.kind,
+				table: repair.table,
+				rowId: repair.rowId,
+				slug: repair.slug,
+				detail: `${repair.rationale} (out of scope for the targeted mode — run --general to plan this repair)`,
+			});
+	};
 	const manualFindings = [];
+	const targets = [];
 
 	const mediaByProject = new Map();
 	for (const row of media) {
@@ -173,13 +342,22 @@ export function detectPortfolioViolations({ projects, links, media }) {
 
 		// --- Repairable: facet-derived role (public surface only) -------
 		if (publicRow && project.role && isFacetDerivedRole(project.role)) {
-			repairs.push({
+			pushRepair({
 				kind: 'facet-derived-role',
 				table: 'portfolio_project',
 				rowId: project.id,
 				slug,
 				current: { role: project.role, digest: valueDigest(project.role) },
 				proposed: { role: '' },
+				changes: [
+					{
+						table: 'portfolio_project',
+						id: project.id,
+						column: 'role',
+						from: project.role,
+						to: '',
+					},
+				],
 				rationale:
 					'Issue #813: a facet-kind label is not a recorded role; "" is the documented "no role recorded" encoding.',
 				statements: [`UPDATE portfolio_project SET role = '' WHERE id = ${sqlLiteral(project.id)}`],
@@ -190,7 +368,7 @@ export function detectPortfolioViolations({ projects, links, media }) {
 		// Verify's scope is EVERY portfolio_project row (draft included):
 		// a malformed facets value is malformed regardless of visibility.
 		const facetsRepair = planFacetsRepair(project);
-		if (facetsRepair) repairs.push(facetsRepair);
+		if (facetsRepair) pushRepair(facetsRepair);
 
 		// --- Manual: identity fields the merge cannot supply ------------
 		if (publicRow) {
@@ -261,13 +439,14 @@ export function detectPortfolioViolations({ projects, links, media }) {
 		const keeper = sorted[0];
 		const project = projectById.get(projectId);
 		for (const demoted of sorted.slice(1)) {
-			repairs.push({
+			pushRepair({
 				kind: 'duplicate-cover-media',
 				table: 'portfolio_media',
 				rowId: demoted.id,
 				slug: project?.slug ?? projectId,
 				current: { is_cover: 1, display_order: demoted.display_order ?? 0 },
 				proposed: { is_cover: 0 },
+				changes: [{ table: 'portfolio_media', id: demoted.id, column: 'is_cover', from: 1, to: 0 }],
 				rationale: `project already has a cover (kept media id ${keeper.id}); at most one is_cover = 1 per project`,
 				statements: [
 					`UPDATE portfolio_media SET is_cover = 0 WHERE id = ${sqlLiteral(demoted.id)}`,
@@ -338,7 +517,1208 @@ export function detectPortfolioViolations({ projects, links, media }) {
 		}
 	}
 
-	return { repairs, manualFindings };
+	// --- Repairable: cover curation from the reviewed snapshot (Issue #1610)
+	// The snapshot is optional so the existing unit tests (which call this
+	// function without one) keep their exact behaviour. In `general` mode
+	// the curation is not planned at all — the modes are disjoint.
+	if (snapshot && curationEnabled) {
+		const curation = planCoverCurationRepairs({ projects, media, snapshot, pinnedManifest });
+		repairs.push(...curation.repairs);
+		manualFindings.push(...curation.manualFindings);
+		targets.push(...curation.targets);
+	}
+
+	return { repairs, manualFindings, targets, outOfScopeFindings };
+}
+
+/** Target status of one cover-curation manifest entry (Issue #1610 re-audit). */
+export const CURATION_TARGET_STATUS = Object.freeze({
+	/** D1 differs from the reviewed snapshot and every candidate resolved — the diff is planned. */
+	APPLY: 'apply',
+	/** D1 already matches the reviewed snapshot — nothing to write. */
+	IN_SYNC: 'in-sync',
+	/** The tool refuses to plan ANY change for this slug (fail-closed). */
+	NO_CHANGE: 'no-change',
+});
+
+/**
+ * Closed vocabulary of fail-closed no-change reasons. A target classified
+ * with ANY of these emits zero statements — this is the mechanical answer
+ * to the re-audit finding that missing / multi / duplicate / drifted
+ * candidates used to keep planning changes.
+ */
+export const CURATION_NO_CHANGE_REASONS = Object.freeze([
+	/** Snapshot record without a public+published D1 project (served via the CMS path). */
+	'cms-only',
+	/** Snapshot record curates no media at all. */
+	'no-curated-media',
+	/** Snapshot media exist but flag no cover — demoting the D1 cover needs an explicit decision this snapshot does not carry. */
+	'no-curated-cover',
+	/** Snapshot flags more than one cover — the curation is ambiguous. */
+	'snapshot-multi-cover',
+	/** The curated cover key has no D1 row — this tool never INSERTs. */
+	'cover-row-missing',
+	/** D1 carries duplicate rows of a key the plan would have to write — the write target is ambiguous. */
+	'duplicate-r2-key',
+	/** Live D1 no longer matches the pinned reviewed manifest — refuse and re-dry-run. */
+	'current-drift',
+]);
+
+/**
+ * One line per snapshot record: what the plan would touch, what it
+ * deliberately refuses to touch, and the pinned current state an apply
+ * run must still observe. Pure over fixture rows.
+ *
+ * Fail-closed contract (Issue #1610 re-audit, supersedes the previous
+ * "scan everything, keep going past manual findings" behaviour):
+ *
+ *   * a target whose candidates are ambiguous (multi-cover), missing
+ *     (cover-row-missing), duplicated (duplicate-r2-key), unpinned or
+ *     drifted (current-drift) emits ZERO statements;
+ *   * demoting a D1 cover the snapshot no longer curates needs an
+ *     explicit decision — a snapshot without an isCover flag never
+ *     clears an existing cover;
+ *   * only `apply` targets contribute repairs, and every statement's
+ *     WHERE id is one of the target's pinned row ids (verified by
+ *     `verifyCoverCurationPlan` before any artifact is written).
+ */
+export function planCoverCurationRepairs({ projects, media, snapshot, pinnedManifest }) {
+	const repairs = [];
+	const manualFindings = [];
+	const targets = [];
+	if (!snapshot) {
+		return { repairs, manualFindings, targets };
+	}
+	const projectBySlug = new Map(
+		projects.filter((p) => isPublicPublished(p)).map((p) => [p.slug, p]),
+	);
+	const mediaByProject = new Map();
+	for (const row of media) {
+		const list = mediaByProject.get(row.project_id);
+		if (list) list.push(row);
+		else mediaByProject.set(row.project_id, [row]);
+	}
+	const pins =
+		pinnedManifest?.targets instanceof Map
+			? pinnedManifest.targets
+			: pinnedManifest?.targets
+				? new Map(Object.entries(pinnedManifest.targets))
+				: null;
+
+	const pushTarget = (target) => {
+		targets.push({
+			kind: 'cover-curation-target',
+			statements: [],
+			changes: [],
+			drift: [],
+			...target,
+		});
+	};
+
+	for (const record of snapshot.records ?? []) {
+		const slug = record.slug;
+		if (!slug) continue;
+		const project = projectBySlug.get(slug);
+		if (!project) {
+			// Snapshot-only record: served via the CMS path, no shadow to fix.
+			pushTarget({
+				slug,
+				projectId: null,
+				status: CURATION_TARGET_STATUS.NO_CHANGE,
+				reason: 'cms-only',
+				currentCover: null,
+				expectedCover: null,
+				pinnedRows: [],
+			});
+			continue; // snapshot-only record: served via the CMS path, no shadow to fix
+		}
+		const rows = mediaByProject.get(project.id) ?? [];
+		const snapshotMedia = Array.isArray(record.media) ? record.media : [];
+		const currentCover = rows.find((r) => r.is_cover === 1)?.r2_key ?? null;
+		const pinnedRows = [...rows]
+			.sort((a, b) => String(a.id).localeCompare(String(b.id)))
+			.map((r) => ({
+				id: r.id,
+				r2_key: r.r2_key,
+				is_cover: r.is_cover,
+				display_order: r.display_order,
+			}));
+		if (snapshotMedia.length === 0) {
+			pushTarget({
+				slug,
+				projectId: project.id,
+				status: CURATION_TARGET_STATUS.NO_CHANGE,
+				reason: 'no-curated-media',
+				currentCover,
+				expectedCover: null,
+				pinnedRows,
+			});
+			continue; // record curates no media; storage stays as-is
+		}
+
+		const expectedCover = snapshotMedia.filter((m) => m.isCover);
+		const expectedCoverKey = expectedCover[0]?.r2Key ?? null;
+		if (expectedCover.length > 1) {
+			manualFindings.push({
+				kind: 'snapshot-multi-cover',
+				table: 'portfolio_media',
+				rowId: null,
+				projectId: project.id,
+				slug,
+				detail: `snapshot flags ${expectedCover.length} covers; curation is ambiguous — zero changes for this slug`,
+			});
+			pushTarget({
+				slug,
+				projectId: project.id,
+				status: CURATION_TARGET_STATUS.NO_CHANGE,
+				reason: 'snapshot-multi-cover',
+				currentCover,
+				expectedCover: null,
+				pinnedRows,
+			});
+			continue;
+		}
+		if (expectedCoverKey === null) {
+			// The snapshot curates media but no cover. Demoting the D1 cover
+			// would be a change with no explicit decision behind it — the
+			// re-audit forbids exactly that. The old cover stays.
+			pushTarget({
+				slug,
+				projectId: project.id,
+				status: CURATION_TARGET_STATUS.NO_CHANGE,
+				reason: 'no-curated-cover',
+				currentCover,
+				expectedCover: null,
+				pinnedRows,
+			});
+			continue;
+		}
+
+		// Duplicate D1 rows of any key the plan would have to write to
+		// (the curated keys, which include the cover key) make the write
+		// target ambiguous. The previous behaviour — pick the lowest id —
+		// is exactly what the re-audit rejected; duplicates are now a
+		// no-change category to be resolved by the regular ingest path.
+		const keyCounts = new Map();
+		for (const row of rows) {
+			keyCounts.set(row.r2_key, (keyCounts.get(row.r2_key) ?? 0) + 1);
+		}
+		const curatedKeys = new Set(snapshotMedia.map((m) => m.r2Key));
+		const duplicatedCuratedKeys = [...curatedKeys].filter((key) => (keyCounts.get(key) ?? 0) > 1);
+		if (duplicatedCuratedKeys.length > 0) {
+			manualFindings.push({
+				kind: 'duplicate-r2-key',
+				table: 'portfolio_media',
+				rowId: null,
+				projectId: project.id,
+				slug,
+				detail: `${duplicatedCuratedKeys.length} curated key(s) carry duplicate D1 rows (${duplicatedCuratedKeys
+					.map((k) => summariseValue(k))
+					.join(', ')}); resolve via the regular ingest path — zero changes for this slug`,
+			});
+			pushTarget({
+				slug,
+				projectId: project.id,
+				status: CURATION_TARGET_STATUS.NO_CHANGE,
+				reason: 'duplicate-r2-key',
+				currentCover,
+				expectedCover: expectedCoverKey,
+				pinnedRows,
+			});
+			continue;
+		}
+
+		const keyRows = rows.filter((row) => row.r2_key === expectedCoverKey);
+		if (keyRows.length === 0) {
+			manualFindings.push({
+				kind: 'cover-row-missing',
+				table: 'portfolio_media',
+				rowId: null,
+				projectId: project.id,
+				slug,
+				detail: `snapshot cover r2_key ${summariseValue(expectedCoverKey)} has no D1 row; this tool never INSERTs — ingest the row first, zero changes for this slug`,
+			});
+			pushTarget({
+				slug,
+				projectId: project.id,
+				status: CURATION_TARGET_STATUS.NO_CHANGE,
+				reason: 'cover-row-missing',
+				currentCover,
+				expectedCover: expectedCoverKey,
+				pinnedRows,
+			});
+			continue;
+		}
+
+		// Pinned-manifest drift: apply must only ever write what a
+		// reviewed dry-run pinned and the live database still matches.
+		const drift = pins ? manifestDrift({ slug, pin: pins.get(slug), rows, currentCover }) : [];
+		if (pins && drift.length > 0) {
+			pushTarget({
+				slug,
+				projectId: project.id,
+				status: CURATION_TARGET_STATUS.NO_CHANGE,
+				reason: 'current-drift',
+				currentCover,
+				expectedCover: expectedCoverKey,
+				pinnedRows,
+				drift,
+			});
+			continue;
+		}
+
+		const statements = [];
+		const changes = [];
+		// The curation speaks in r2_keys over rows that passed the
+		// duplicate gate above. Statement order inside one repair entry
+		// is significant: every demotion precedes every promotion so the
+		// partial UNIQUE index never sees two covers at once.
+		//
+		// Pass 1 — demote every current cover whose key is not the
+		// curated cover key. This demotion is part of the EXPLICIT
+		// per-slug diff (current cover → expected cover) carried by this
+		// target; with no curated cover the target never reaches this
+		// point.
+		for (const row of rows) {
+			if (row.is_cover === 1 && row.r2_key !== expectedCoverKey) {
+				statements.push(`UPDATE portfolio_media SET is_cover = 0 WHERE id = ${sqlLiteral(row.id)}`);
+				changes.push({
+					table: 'portfolio_media',
+					id: row.id,
+					r2_key: row.r2_key,
+					column: 'is_cover',
+					from: 1,
+					to: 0,
+				});
+			}
+		}
+		// Pass 2 — align display_order with the reviewed curation, for
+		// every row holding a curated key.
+		const expectedByKey = new Map(snapshotMedia.map((m) => [m.r2Key, m]));
+		for (const row of rows) {
+			const curated = expectedByKey.get(row.r2_key);
+			if (!curated || !Number.isInteger(curated.displayOrder)) continue;
+			if (row.display_order !== curated.displayOrder) {
+				statements.push(
+					`UPDATE portfolio_media SET display_order = ${curated.displayOrder} WHERE id = ${sqlLiteral(row.id)}`,
+				);
+				changes.push({
+					table: 'portfolio_media',
+					id: row.id,
+					r2_key: row.r2_key,
+					column: 'display_order',
+					from: row.display_order,
+					to: curated.displayOrder,
+				});
+			}
+		}
+		// Pass 3 — promote the single row of the cover key. A row that
+		// already holds the flag wins (no-op); otherwise the lowest id —
+		// deterministic, and unambiguous because the duplicate gate above
+		// already refused multi-row keys.
+		const winner = [...keyRows].sort((a, b) => String(a.id).localeCompare(String(b.id)))[0];
+		if (!keyRows.some((row) => row.is_cover === 1)) {
+			statements.push(
+				`UPDATE portfolio_media SET is_cover = 1 WHERE id = ${sqlLiteral(winner.id)}`,
+			);
+			changes.push({
+				table: 'portfolio_media',
+				id: winner.id,
+				r2_key: winner.r2_key,
+				column: 'is_cover',
+				from: 0,
+				to: 1,
+			});
+		}
+
+		// Pin-status compliance (Issue #1610 second audit, finding 2): a
+		// pin the reviewed dry-run recorded as `no-change` or `in-sync`
+		// can NEVER be turned into an apply — not when the missing row
+		// appeared since, not when the recorded reason no longer holds.
+		// And a pin's expected cover is part of the reviewed decision:
+		// if the live snapshot's expectation differs from the pinned
+		// one, the same pin must not be writable. Both fail closed here,
+		// BEFORE any statement survives into the plan.
+		if (statements.length > 0 && pins) {
+			const pin = pins.get(slug);
+			const pinProblems = [];
+			if (!pin) {
+				pinProblems.push(`slug ${slug} is not pinned by the reviewed manifest`);
+			} else {
+				if (pin.status !== CURATION_TARGET_STATUS.APPLY) {
+					pinProblems.push(
+						`pin status is ${JSON.stringify(pin.status ?? null)}, not "apply" — a reviewed non-apply pin cannot be turned into an apply`,
+					);
+				}
+				if ((pin.expectedCover ?? null) !== (expectedCoverKey ?? null)) {
+					pinProblems.push(
+						`expected cover drifted: pinned ${summariseValue(pin.expectedCover)} vs snapshot ${summariseValue(expectedCoverKey)}`,
+					);
+				}
+			}
+			if (pinProblems.length > 0) {
+				pushTarget({
+					slug,
+					projectId: project.id,
+					status: CURATION_TARGET_STATUS.NO_CHANGE,
+					reason: 'current-drift',
+					currentCover,
+					expectedCover: expectedCoverKey,
+					pinnedRows,
+					drift: pinProblems,
+				});
+				continue;
+			}
+		}
+
+		if (statements.length === 0) {
+			pushTarget({
+				slug,
+				projectId: project.id,
+				status: CURATION_TARGET_STATUS.IN_SYNC,
+				reason: null,
+				currentCover,
+				expectedCover: expectedCoverKey,
+				pinnedRows,
+			});
+			continue;
+		}
+		pushTarget({
+			slug,
+			projectId: project.id,
+			status: CURATION_TARGET_STATUS.APPLY,
+			reason: null,
+			currentCover,
+			expectedCover: expectedCoverKey,
+			pinnedRows,
+			statements,
+			changes,
+		});
+		repairs.push({
+			kind: 'cover-curation',
+			table: 'portfolio_media',
+			rowId: project.id,
+			slug,
+			current: { cover: currentCover },
+			proposed: { cover: expectedCoverKey, changes },
+			// Structured form of the same diff (top-level, like every
+			// other repair kind) — the source for the guarded batch and
+			// the manifest's expectedChanges.
+			changes,
+			rationale:
+				'Issue #1610: the committed snapshot is the reviewed curation (ADR-0018); the read-time merge deliberately keeps the D1 cover, so curation reaches the page only through the D1 rows.',
+			statements,
+		});
+	}
+	return { repairs, manualFindings, targets };
+}
+
+/**
+ * Compare one target's live D1 rows against its pinned manifest entry.
+ * Returns a list of human-readable drift descriptions; empty when the
+ * pin is absent-matching (unpinned target under a manifest = drift, so
+ * a plan can never grow a target a reviewed dry-run did not contain).
+ */
+export function manifestDrift({ slug, pin, rows, currentCover }) {
+	const drift = [];
+	if (!pin) {
+		return [`slug ${slug} is not pinned by the reviewed manifest`];
+	}
+	if ((pin.currentCover ?? null) !== (currentCover ?? null)) {
+		drift.push(
+			`current cover drifted: pinned ${summariseValue(pin.currentCover)} vs live ${summariseValue(currentCover)}`,
+		);
+	}
+	const pinnedById = new Map((pin.pinnedRows ?? []).map((r) => [r.id, r]));
+	const liveById = new Map(rows.map((r) => [r.id, r]));
+	for (const [id, pinned] of pinnedById) {
+		const live = liveById.get(id);
+		if (!live) {
+			drift.push(`pinned row ${id} no longer exists`);
+			continue;
+		}
+		for (const column of ['r2_key', 'is_cover', 'display_order']) {
+			if ((live[column] ?? null) !== (pinned[column] ?? null)) {
+				drift.push(
+					`row ${id} ${column} drifted: pinned ${summariseValue(pinned[column])} vs live ${summariseValue(live[column])}`,
+				);
+			}
+		}
+	}
+	for (const id of liveById.keys()) {
+		if (!pinnedById.has(id)) drift.push(`unpinned row ${id} appeared in live D1`);
+	}
+	return drift;
+}
+
+/**
+ * Value of a `WHERE id = <literal>` right-hand side, or null.
+ *
+ * Understands the guarded form the apply path emits
+ * (`... WHERE id = 'x' AND col = <old>`); anything the strict
+ * `parseUpdateStatement` grammar cannot fully parse yields null — an
+ * unparseable statement must never be treated as scoped.
+ */
+export function whereClauseId(statement) {
+	const parsed = parseUpdateStatement(statement);
+	if (!parsed) return null;
+	if (parsed.where.column !== 'id') return null;
+	return parsed.where.value;
+}
+
+/**
+ * Split a comma-separated SQL fragment on commas that are NOT inside a
+ * single-quoted string literal.
+ */
+function splitSqlList(fragment) {
+	const parts = [];
+	let current = '';
+	let inString = false;
+	for (let i = 0; i < fragment.length; i += 1) {
+		const char = fragment[i];
+		if (inString) {
+			current += char;
+			if (char === "'") {
+				if (fragment[i + 1] === "'") {
+					current += "'";
+					i += 1;
+				} else {
+					inString = false;
+				}
+			}
+			continue;
+		}
+		if (char === "'") {
+			inString = true;
+			current += char;
+			continue;
+		}
+		if (char === ',') {
+			parts.push(current.trim());
+			current = '';
+			continue;
+		}
+		current += char;
+	}
+	if (inString) return null; // unterminated literal
+	if (current.trim().length > 0) parts.push(current.trim());
+	return parts;
+}
+
+/** Parse one SQL literal (string / number / NULL) into a JS value. */
+function parseSqlLiteral(token) {
+	if (token === undefined) return undefined;
+	const value = token.trim();
+	if (/^NULL$/i.test(value)) return null;
+	if (value.startsWith("'")) {
+		if (!/^'(?:[^']|'')*'$/.test(value)) return undefined;
+		return value.slice(1, -1).replaceAll("''", "'");
+	}
+	if (/^-?\d+(\.\d+)?$/.test(value)) return Number(value);
+	return undefined;
+}
+
+/**
+ * Split a WHERE clause on top-level `AND` keywords (outside string
+ * literals). Returns null on an unterminated literal.
+ */
+function splitSqlWhere(clause) {
+	const parts = [];
+	let current = '';
+	let inString = false;
+	const push = () => {
+		const part = current.trim();
+		if (part.length > 0) parts.push(part);
+		current = '';
+	};
+	for (let i = 0; i < clause.length; i += 1) {
+		const char = clause[i];
+		if (inString) {
+			current += char;
+			if (char === "'") {
+				if (clause[i + 1] === "'") {
+					current += "'";
+					i += 1;
+				} else {
+					inString = false;
+				}
+			}
+			continue;
+		}
+		if (char === "'") {
+			inString = true;
+			current += char;
+			continue;
+		}
+		if (/\s/.test(char)) {
+			const rest = clause.slice(i);
+			if (/^\s+AND\s/i.test(rest)) {
+				push();
+				i += rest.match(/^\s+AND\s/i)[0].length - 1;
+				continue;
+			}
+			current += char;
+			continue;
+		}
+		current += char;
+	}
+	if (inString) return null;
+	push();
+	return parts;
+}
+
+/**
+ * Strictly parse the ONLY statement shapes this tool generates:
+ *
+ *   UPDATE <table> SET <col> = <value> [, <col> = <value>]*
+ *   WHERE id = <value> [AND <col> = <value> | AND <col> IS NULL]*
+ *
+ * Anything else — OR clauses, sub-selects, a WHERE that does not start
+ * with `id =`, a trailing comment — returns null, and every caller
+ * treats null as "unparseable ⇒ refuse". This is the parse half of the
+ * second audit's "statement exact set" requirement: a statement that
+ * cannot be proven scoped cannot be executed.
+ *
+ * @returns {null | {
+ *   table: string,
+ *   set: Array<{ column: string, value: string | number | null }>,
+ *   where: { column: string, value: string | number | null,
+ *            guards: Array<{ column: string, value: string | number | null }> },
+ * }}
+ */
+export function parseUpdateStatement(statement) {
+	if (typeof statement !== 'string') return null;
+	// Reject comments / semicolons / whitespace tricks outright.
+	if (/;|--|\/\*/.test(statement)) return null;
+	const match = statement.match(
+		/^UPDATE\s+([A-Za-z_][A-Za-z0-9_]*)\s+SET\s+(.+?)\s+WHERE\s+(.+)$/is,
+	);
+	if (!match) return null;
+	const [, table, setClause, whereClause] = match;
+	const setParts = splitSqlList(setClause);
+	if (!setParts || setParts.length === 0) return null;
+	const set = [];
+	for (const part of setParts) {
+		const assignment = part.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+)$/s);
+		if (!assignment) return null;
+		const value = parseSqlLiteral(assignment[2]);
+		if (value === undefined) return null;
+		set.push({ column: assignment[1], value });
+	}
+	const whereParts = splitSqlWhere(whereClause);
+	if (!whereParts || whereParts.length === 0) return null;
+	const first = whereParts[0].match(/^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+)$/s);
+	if (!first) return null;
+	const firstValue = parseSqlLiteral(first[2]);
+	if (firstValue === undefined) return null;
+	const guards = [];
+	for (const part of whereParts.slice(1)) {
+		const isNull = part.match(/^([A-Za-z_][A-Za-z0-9_]*)\s+IS\s+NULL$/i);
+		if (isNull) {
+			guards.push({ column: isNull[1], value: null });
+			continue;
+		}
+		const eq = part.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+)$/s);
+		if (!eq) return null;
+		const value = parseSqlLiteral(eq[2]);
+		if (value === undefined) return null;
+		guards.push({ column: eq[1], value });
+	}
+	return {
+		table,
+		set,
+		where: { column: first[1], value: firstValue, guards },
+	};
+}
+
+/** The only table/columns a cover-curation statement may touch. */
+export const CURATION_ALLOWED_WRITES = Object.freeze({
+	table: 'portfolio_media',
+	columns: Object.freeze(['is_cover', 'display_order']),
+});
+
+/**
+ * Mechanically verify that a generated cover-curation plan only ever
+ * touches rows pinned by `apply` targets — PER SLUG (Issue #1610
+ * second audit, finding 3: the old global id pool let a statement
+ * targeting ANOTHER slug's apply row pass). Also enforces the allowed
+ * table / column set for every statement, and refuses any statement
+ * the strict parser cannot fully prove scoped.
+ */
+export function verifyCoverCurationPlan({ targets, repairs }) {
+	const problems = [];
+	const writableBySlug = new Map();
+	for (const target of targets) {
+		if (target.status !== CURATION_TARGET_STATUS.APPLY) continue;
+		writableBySlug.set(target.slug, new Set((target.pinnedRows ?? []).map((row) => row.id)));
+	}
+	for (const target of targets) {
+		if (target.status === CURATION_TARGET_STATUS.APPLY) continue;
+		for (const statement of target.statements ?? []) {
+			problems.push(
+				`${target.slug}: ${target.reason} target must emit zero statements, got: ${statement}`,
+			);
+		}
+	}
+	for (const repair of repairs) {
+		if (repair.kind !== 'cover-curation') continue;
+		const writable = writableBySlug.get(repair.slug);
+		if (!writable) {
+			problems.push(`cover-curation repair for ${repair.slug} has no apply target`);
+			continue;
+		}
+		for (const statement of repair.statements) {
+			const parsed = parseUpdateStatement(statement);
+			if (!parsed) {
+				problems.push(`unparseable statement (refusing): ${statement}`);
+				continue;
+			}
+			if (parsed.where.column !== 'id') {
+				problems.push(`statement is not scoped by id (refusing): ${statement}`);
+				continue;
+			}
+			if (parsed.table !== CURATION_ALLOWED_WRITES.table) {
+				problems.push(
+					`statement touches table ${parsed.table}, only ${CURATION_ALLOWED_WRITES.table} is allowed: ${statement}`,
+				);
+			}
+			for (const { column } of parsed.set) {
+				if (!CURATION_ALLOWED_WRITES.columns.includes(column)) {
+					problems.push(
+						`statement writes column ${column}, only ${CURATION_ALLOWED_WRITES.columns.join('/')} are allowed: ${statement}`,
+					);
+				}
+			}
+			for (const guard of parsed.where.guards) {
+				if (!CURATION_ALLOWED_WRITES.columns.includes(guard.column)) {
+					problems.push(
+						`statement guards on column ${guard.column}, only ${CURATION_ALLOWED_WRITES.columns.join('/')} are allowed: ${statement}`,
+					);
+				}
+			}
+			if (!writable.has(parsed.where.value)) {
+				problems.push(
+					`statement touches a row outside the ${repair.slug} apply target's pinned rows: ${statement}`,
+				);
+			}
+		}
+	}
+	return { ok: problems.length === 0, problems };
+}
+
+/**
+ * Fail-closed mode-separation gate (Issue #1610 second audit,
+ * finding 1): a TARGETED apply plan may contain NOTHING but
+ * `cover-curation` repairs. Any other repair kind in the plan means
+ * the general-repair family leaked into the target-limited path —
+ * refuse the whole plan.
+ */
+export function assertTargetedPlan({ repairs }) {
+	const problems = [];
+	for (const repair of repairs) {
+		if (repair.kind !== 'cover-curation') {
+			problems.push(
+				`non-targeted repair kind "${repair.kind}" (${repair.table} row ${repair.rowId}) leaked into the targeted apply plan — refusing`,
+			);
+		}
+	}
+	return { ok: problems.length === 0, problems };
+}
+
+// ---------------------------------------------------------------------------
+// Target manifest schema v2 (Issue #1610 second audit, finding 2)
+// ---------------------------------------------------------------------------
+//
+// The v1 manifest pinned only each target's current D1 state, so a
+// manifest with missing targets silently disabled verification
+// (`pins = null`) and a pin never constrained WHICH columns/values a
+// write might carry. V2 is mandatory and self-describing:
+//
+//   {
+//     version: 2,
+//     kind: 'portfolio-d1-repair.target-manifest',
+//     env: 'local' | 'production',           // the environment (must equal --target)
+//     generatedAt: ISO-8601,
+//     sourceSnapshot: { digest },            // sha256 of the committed
+//                                            // snapshot file the plan
+//                                            // was computed from
+//     planDigest,                            // sha256 over the exact
+//                                            // ordered statement set
+//     targets: { [slug]: {
+//       slug, status, reason, currentCover, expectedCover, pinnedRows,
+//       // apply targets ONLY:
+//       expectedStatements: [...],           // the exact SQL, in order
+//       expectedChanges: [{ table, id, column, from, to }],
+//     } }
+//   }
+//
+// Anything missing, unknown or changed fails closed.
+
+export const TARGET_MANIFEST_VERSION = 2;
+export const TARGET_MANIFEST_KIND = 'portfolio-d1-repair.target-manifest';
+
+export function sha256Hex(text) {
+	return createHash('sha256').update(text).digest('hex');
+}
+
+/** Digest over the exact ordered statement set a manifest pins. */
+export function planDigestOf(statements) {
+	return sha256Hex(JSON.stringify(statements));
+}
+
+/** Normalised comparison key for one structured change. */
+function changeKey(change) {
+	return JSON.stringify([
+		change.table,
+		change.id,
+		change.column,
+		change.from ?? null,
+		change.to ?? null,
+	]);
+}
+
+/**
+ * Build the schema-v2 target manifest from a planned target list.
+ * Pure; the CLI writes it during the dry-run.
+ */
+export function buildTargetManifest({ target, snapshotDigest, targets, generatedAt }) {
+	const sortedTargets = targets.slice().sort((a, b) => a.slug.localeCompare(b.slug));
+	const applyTargets = sortedTargets.filter(
+		(t) => t.status === CURATION_TARGET_STATUS.APPLY && (t.statements ?? []).length > 0,
+	);
+	const entries = {};
+	for (const targetEntry of sortedTargets) {
+		const entry = {
+			slug: targetEntry.slug,
+			status: targetEntry.status,
+			reason: targetEntry.reason ?? null,
+			currentCover: targetEntry.currentCover ?? null,
+			expectedCover: targetEntry.expectedCover ?? null,
+			pinnedRows: targetEntry.pinnedRows,
+		};
+		if (
+			targetEntry.status === CURATION_TARGET_STATUS.APPLY &&
+			(targetEntry.statements ?? []).length > 0
+		) {
+			entry.expectedStatements = targetEntry.statements;
+			entry.expectedChanges = (targetEntry.changes ?? []).map((change) => ({
+				table: change.table,
+				id: change.id,
+				column: change.column,
+				from: change.from ?? null,
+				to: change.to ?? null,
+			}));
+		}
+		entries[targetEntry.slug] = entry;
+	}
+	return {
+		version: TARGET_MANIFEST_VERSION,
+		kind: TARGET_MANIFEST_KIND,
+		env: target,
+		generatedAt,
+		sourceSnapshot: { digest: snapshotDigest },
+		planDigest: planDigestOf(applyTargets.flatMap((t) => t.statements)),
+		targets: entries,
+	};
+}
+
+const HEX64 = /^[0-9a-f]{64}$/;
+
+/**
+ * Validate a target manifest AGAINST THE CURRENT CONTEXT (Issue #1610
+ * second audit, finding 2). Schema-only + environment + snapshot
+ * identity; the plan cross-check lives in `verifyPlanAgainstManifest`.
+ * Every problem is a refusal — there is no warning level.
+ *
+ * @param {object} input
+ * @param {object} input.manifest parsed manifest JSON
+ * @param {string} input.target the --target the apply will run against
+ * @param {string} [input.snapshotDigest] sha256 of the committed
+ *   snapshot file as it is NOW; when given, a mismatch fails closed
+ *   (the snapshot's expectations changed after the reviewed dry-run).
+ */
+export function validateTargetManifest({ manifest, target, snapshotDigest }) {
+	const problems = [];
+	const fail = (message) => problems.push(message);
+	if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) {
+		fail('manifest is not a JSON object');
+		return { ok: false, problems };
+	}
+	if (manifest.version !== TARGET_MANIFEST_VERSION) {
+		fail(
+			`manifest version must be ${TARGET_MANIFEST_VERSION}, got ${JSON.stringify(manifest.version)} — re-run the dry-run to produce a current manifest`,
+		);
+	}
+	if (manifest.kind !== TARGET_MANIFEST_KIND) {
+		fail(
+			`manifest kind must be "${TARGET_MANIFEST_KIND}", got ${JSON.stringify(manifest.kind ?? null)}`,
+		);
+	}
+	if (manifest.env !== target) {
+		fail(
+			`manifest env ${JSON.stringify(manifest.env ?? null)} (environment) does not match the apply target ${JSON.stringify(target)}`,
+		);
+	}
+	const digest = manifest.sourceSnapshot?.digest;
+	if (typeof digest !== 'string' || !HEX64.test(digest)) {
+		fail('manifest.sourceSnapshot.digest is missing or malformed (64 hex chars required)');
+	} else if (snapshotDigest !== undefined && digest !== snapshotDigest) {
+		fail(
+			`the committed snapshot changed after this manifest was written (manifest ${digest.slice(0, 12)}… vs current ${snapshotDigest.slice(0, 12)}…) — the pinned expectations no longer describe the reviewed snapshot; re-run the dry-run`,
+		);
+	}
+	if (typeof manifest.planDigest !== 'string' || !HEX64.test(manifest.planDigest)) {
+		fail('manifest.planDigest is missing or malformed (64 hex chars required)');
+	}
+	if (
+		!manifest.targets ||
+		typeof manifest.targets !== 'object' ||
+		Array.isArray(manifest.targets)
+	) {
+		fail('manifest.targets is missing or not an object');
+		return { ok: false, problems };
+	}
+	const applyStatements = [];
+	for (const [slug, entry] of Object.entries(manifest.targets)) {
+		if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
+			fail(`target ${slug} is not an object`);
+			continue;
+		}
+		if (entry.slug !== slug) {
+			fail(`target key ${slug} does not match entry.slug ${JSON.stringify(entry.slug ?? null)}`);
+		}
+		if (!Object.values(CURATION_TARGET_STATUS).includes(entry.status)) {
+			fail(
+				`target ${slug} has status ${JSON.stringify(entry.status ?? null)}, outside the closed status set`,
+			);
+		}
+		if (!Array.isArray(entry.pinnedRows)) {
+			fail(`target ${slug} has no pinnedRows array`);
+		}
+		if (entry.status === CURATION_TARGET_STATUS.APPLY) {
+			if (!Array.isArray(entry.expectedStatements) || entry.expectedStatements.length === 0) {
+				fail(
+					`apply target ${slug} carries no expectedStatements — the exact write set is mandatory`,
+				);
+			} else {
+				for (const statement of entry.expectedStatements) {
+					if (typeof statement !== 'string')
+						fail(`apply target ${slug} has a non-string statement`);
+					else if (parseUpdateStatement(statement) === null) {
+						fail(`apply target ${slug} has an unparseable expectedStatement: ${String(statement)}`);
+					}
+				}
+				applyStatements.push(...entry.expectedStatements.filter((s) => typeof s === 'string'));
+			}
+			if (!Array.isArray(entry.expectedChanges) || entry.expectedChanges.length === 0) {
+				fail(
+					`apply target ${slug} carries no expectedChanges — slug+row+column+old+new is mandatory`,
+				);
+			} else {
+				for (const change of entry.expectedChanges) {
+					const columns = SNAPSHOT_COLUMNS[change?.table];
+					if (!columns) {
+						fail(
+							`apply target ${slug} expectedChange references unknown table ${JSON.stringify(change?.table ?? null)}`,
+						);
+						continue;
+					}
+					if (!columns.includes(change.column)) {
+						fail(
+							`apply target ${slug} expectedChange writes column ${JSON.stringify(change.column ?? null)}, not allowed on ${change.table}`,
+						);
+					}
+					if (change.id === undefined || change.id === null) {
+						fail(`apply target ${slug} expectedChange has no row id`);
+					}
+					if (!('from' in change) || !('to' in change)) {
+						fail(
+							`apply target ${slug} expectedChange is missing the old ("from") or new ("to") value`,
+						);
+					}
+				}
+			}
+			if (
+				Array.isArray(entry.expectedStatements) &&
+				Array.isArray(entry.expectedChanges) &&
+				entry.expectedStatements.length !== entry.expectedChanges.length
+			) {
+				fail(
+					`apply target ${slug} has ${entry.expectedStatements.length} statement(s) but ${entry.expectedChanges.length} expectedChange(s)`,
+				);
+			}
+		} else if (entry.expectedStatements !== undefined || entry.expectedChanges !== undefined) {
+			fail(
+				`non-apply target ${slug} (${entry.status}) carries expected writes — a reviewed no-change/in-sync pin cannot be turned into an apply`,
+			);
+		}
+	}
+	if (problems.length === 0 && manifest.planDigest !== planDigestOf(applyStatements)) {
+		fail(
+			`manifest.planDigest does not match its own expectedStatements (expected ${manifest.planDigest.slice(0, 12)}…, computed ${planDigestOf(applyStatements).slice(0, 12)}…) — the manifest was edited after the dry-run`,
+		);
+	}
+	return { ok: problems.length === 0, problems };
+}
+
+/**
+ * Cross-check the LIVE plan against a validated manifest (Issue #1610
+ * second audit, findings 2 + 3): per-slug statement exact set, no
+ * no-change→apply conversion, no unplanned slug, no plan growth.
+ * Pure.
+ */
+export function verifyPlanAgainstManifest({ manifest, targets, repairs }) {
+	const problems = [];
+	const targeted = assertTargetedPlan({ repairs });
+	if (!targeted.ok) problems.push(...targeted.problems);
+	const manifestTargets =
+		(manifest && typeof manifest.targets === 'object' && manifest.targets) || {};
+	const seenSlugs = new Set();
+	for (const target of targets) {
+		seenSlugs.add(target.slug);
+		const statements = target.statements ?? [];
+		const entry = manifestTargets[target.slug];
+		if (statements.length > 0) {
+			if (!entry) {
+				problems.push(
+					`slug ${target.slug} plans ${statements.length} statement(s) but is not in the manifest`,
+				);
+				continue;
+			}
+			if (entry.status !== CURATION_TARGET_STATUS.APPLY) {
+				problems.push(
+					`slug ${target.slug} is pinned ${JSON.stringify(entry.status)} in the manifest — a reviewed non-apply pin cannot be turned into an apply`,
+				);
+				continue;
+			}
+			if (JSON.stringify(entry.expectedStatements ?? []) !== JSON.stringify(statements)) {
+				problems.push(
+					`slug ${target.slug}: the live statement set differs from the pinned plan (expected drift) — re-run the dry-run`,
+				);
+				continue;
+			}
+			const liveKeys = (target.changes ?? []).map(changeKey).sort();
+			const pinnedKeys = (entry.expectedChanges ?? []).map(changeKey).sort();
+			if (JSON.stringify(liveKeys) !== JSON.stringify(pinnedKeys)) {
+				problems.push(
+					`slug ${target.slug}: the live column/old/new values differ from the pinned expectedChanges — re-run the dry-run`,
+				);
+			}
+		} else if (entry && entry.status === CURATION_TARGET_STATUS.APPLY) {
+			problems.push(
+				`slug ${target.slug} is pinned apply in the manifest but the live plan emits zero statements (already applied or drifted) — re-run the dry-run`,
+			);
+		}
+	}
+	for (const [slug, entry] of Object.entries(manifestTargets)) {
+		if (entry.status === CURATION_TARGET_STATUS.APPLY && !seenSlugs.has(slug)) {
+			problems.push(
+				`manifest apply slug ${slug} is missing from the live plan — re-run the dry-run`,
+			);
+		}
+	}
+	return { ok: problems.length === 0, problems };
+}
+
+// ---------------------------------------------------------------------------
+// Guarded execution (Issue #1610 second audit, finding 3)
+// ---------------------------------------------------------------------------
+
+/**
+ * Rewrite one structured change as an old-value-guarded UPDATE. A
+ * concurrent writer that changed the value between the read and the
+ * write makes the guard false and the UPDATE a no-op — which the
+ * per-statement count check then fails closed on, instead of silently
+ * overwriting.
+ */
+export function buildGuardedUpdate({ table, id, column, from, to }) {
+	if (!SNAPSHOT_COLUMNS[table]) {
+		throw new Error(`refusing a guarded update on unknown table: ${table}`);
+	}
+	if (!SNAPSHOT_COLUMNS[table].includes(column) || column === 'id') {
+		throw new Error(`refusing a guarded update on column ${column} of ${table}`);
+	}
+	const guard =
+		from === null || from === undefined ? `${column} IS NULL` : `${column} = ${sqlLiteral(from)}`;
+	return `UPDATE ${table} SET ${column} = ${sqlLiteral(to)} WHERE id = ${sqlLiteral(id)} AND ${guard}`;
+}
+
+/** Build the full guarded batch for a plan's structured changes. */
+export function buildGuardedBatch(changes) {
+	return changes.map((change) => buildGuardedUpdate(change));
+}
+
+/**
+ * Verify every statement of an executed batch reported EXACTLY the
+ * expected number of affected rows (1 per guarded UPDATE — the id is a
+ * primary key). A missing count is a failure, never a pass.
+ */
+export function verifyBatchCounts({ results, expectedPerStatement = 1 }) {
+	const problems = [];
+	if (!Array.isArray(results) || results.length === 0) {
+		problems.push('the batch returned no per-statement results — the write cannot be verified');
+		return { ok: problems.length === 0, problems };
+	}
+	results.forEach((result, index) => {
+		if (result.success === false) {
+			problems.push(`statement ${index} reported failure`);
+		}
+		if (typeof result.changes !== 'number') {
+			problems.push(
+				`statement ${index} reported no affected-row count — refusing to treat it as applied`,
+			);
+		} else if (result.changes !== expectedPerStatement) {
+			problems.push(
+				`statement ${index} affected ${result.changes} row(s), expected ${expectedPerStatement} — the row changed between read and write (race) or the write was partial`,
+			);
+		}
+	});
+	return { ok: problems.length === 0, problems };
+}
+
+// ---------------------------------------------------------------------------
+// Independent post-check (Issue #1610 second audit, finding 4)
+// ---------------------------------------------------------------------------
+//
+// The old post-check re-ran detection with the SAME manifest pins; the
+// just-updated rows then failed the pins' "current" match, were
+// excluded as current-drift, and a plan that had written nothing at all
+// reported "clean". The post-check below shares NO state with the
+// planner: it compares a fresh full-table read against the pre-write
+// snapshot and demands that the observed diff EQUALS the planned
+// changes — new value in place, every non-target row and column
+// untouched, and the expected cover readable per target slug.
+
+/** Full-table columns captured before/after an apply for the post-check. */
+export const POST_CHECK_COLUMNS = Object.freeze({
+	portfolio_project: Object.freeze(['id', 'slug', 'role', 'facets', 'status', 'visibility']),
+	portfolio_media: Object.freeze([
+		'id',
+		'project_id',
+		'r2_key',
+		'alt',
+		'is_cover',
+		'display_order',
+	]),
+});
+
+/** SELECT statements fetching the full post-check column set. */
+export function postCheckSelectStatements() {
+	return Object.entries(POST_CHECK_COLUMNS).map(
+		([table, columns]) => `SELECT ${columns.join(', ')} FROM ${table}`,
+	);
+}
+
+/**
+ * Compare two full-table snapshots ({ table, values } rows) and return
+ * every cell-level difference as `{ table, id, column, from, to }`,
+ * plus row appearance/disappearance problems.
+ */
+export function diffRowSets({ before, after }) {
+	const problems = [];
+	const changes = [];
+	const key = (row) => `${row.table}::${row.values.id}`;
+	const beforeByKey = new Map(before.map((row) => [key(row), row]));
+	const afterByKey = new Map(after.map((row) => [key(row), row]));
+	for (const [key, beforeRow] of beforeByKey) {
+		const afterRow = afterByKey.get(key);
+		if (!afterRow) {
+			problems.push(`row ${key} disappeared during apply`);
+			continue;
+		}
+		const columns = new Set([...Object.keys(beforeRow.values), ...Object.keys(afterRow.values)]);
+		for (const column of columns) {
+			const beforeValue = beforeRow.values[column] ?? null;
+			const afterValue = afterRow.values[column] ?? null;
+			if (beforeValue !== afterValue) {
+				changes.push({
+					table: beforeRow.table,
+					id: beforeRow.values.id,
+					column,
+					from: beforeValue,
+					to: afterValue,
+				});
+			}
+		}
+	}
+	for (const key of afterByKey.keys()) {
+		if (!beforeByKey.has(key)) problems.push(`row ${key} appeared during apply`);
+	}
+	return { problems, changes };
+}
+
+/**
+ * The independent apply verdict. The observed database diff must EQUAL
+ * the planned changes — nothing more, nothing less — and every apply
+ * target's expected cover must be readable from the post state.
+ *
+ * @param {object} input
+ * @param {Array<{table: string, values: object}>} input.before  pre-write full-table snapshot
+ * @param {Array<{table: string, values: object}>} input.after   post-write full-table snapshot
+ * @param {Array<{table,id,column,from,to}>} input.expectedChanges
+ * @param {Array<{slug, expectedCover}>} [input.expectedCovers]
+ */
+export function verifyApplyOutcome({ before, after, expectedChanges, expectedCovers = [] }) {
+	const problems = [];
+	const { problems: structural, changes: actualChanges } = diffRowSets({ before, after });
+	problems.push(...structural);
+	const expectedByKey = new Map(
+		expectedChanges.map((change) => [`${change.table}::${change.id}::${change.column}`, change]),
+	);
+	const actualByKey = new Map(
+		actualChanges.map((change) => [`${change.table}::${change.id}::${change.column}`, change]),
+	);
+	for (const change of actualChanges) {
+		const key = `${change.table}::${change.id}::${change.column}`;
+		const expected = expectedByKey.get(key);
+		if (!expected) {
+			problems.push(
+				`UNEXPECTED change after apply: ${change.table} row ${change.id} ${change.column} ${JSON.stringify(change.from)} → ${JSON.stringify(change.to)}`,
+			);
+		} else if (expected.from !== change.from || expected.to !== change.to) {
+			problems.push(
+				`change mismatch on ${change.table} row ${change.id} ${change.column}: planned ${JSON.stringify(expected.from)} → ${JSON.stringify(expected.to)}, observed ${JSON.stringify(change.from)} → ${JSON.stringify(change.to)}`,
+			);
+		}
+	}
+	for (const [key, expected] of expectedByKey) {
+		if (!actualByKey.has(key)) {
+			problems.push(
+				`EXPECTED change not applied: ${key} ${JSON.stringify(expected.from)} → ${JSON.stringify(expected.to)}`,
+			);
+		}
+	}
+	// Independent read of the post-state covers: the whole point of the
+	// curation is the per-slug cover the page will serve.
+	if (expectedCovers.length > 0) {
+		const slugById = new Map(
+			after
+				.filter((row) => row.table === 'portfolio_project')
+				.map((row) => [row.values.id, row.values.slug]),
+		);
+		const mediaByProject = new Map();
+		for (const row of after) {
+			if (row.table !== 'portfolio_media') continue;
+			const list = mediaByProject.get(row.values.project_id) ?? [];
+			list.push(row.values);
+			mediaByProject.set(row.values.project_id, list);
+		}
+		for (const { slug, expectedCover } of expectedCovers) {
+			const projectId = [...slugById.entries()].find(([, slugValue]) => slugValue === slug)?.[0];
+			if (projectId === undefined) {
+				problems.push(`post-check cover read: slug ${slug} has no project row after apply`);
+				continue;
+			}
+			const covers = (mediaByProject.get(projectId) ?? []).filter((row) => row.is_cover === 1);
+			const observed = covers.length === 1 ? covers[0].r2_key : `<${covers.length} covers>`;
+			if (observed !== expectedCover) {
+				problems.push(
+					`post-check cover read for ${slug}: expected ${expectedCover}, got ${observed}`,
+				);
+			}
+		}
+	}
+	return { ok: problems.length === 0, problems, changes: actualChanges };
 }
 
 /**
@@ -412,6 +1792,15 @@ function facetsViolation(project, kind, raw, proposedJson, rationale) {
 		slug: project.slug ?? project.id,
 		current: { facets: summariseValue(raw), digest: valueDigest(raw) },
 		proposed: { facets: proposedJson },
+		changes: [
+			{
+				table: 'portfolio_project',
+				id: project.id,
+				column: 'facets',
+				from: raw ?? null,
+				to: proposedJson,
+			},
+		],
 		rationale,
 		statements: [
 			`UPDATE portfolio_project SET facets = ${sqlLiteral(proposedJson)} WHERE id = ${sqlLiteral(project.id)}`,
@@ -426,7 +1815,7 @@ function facetsViolation(project, kind, raw, proposedJson, rationale) {
  */
 export const SNAPSHOT_COLUMNS = Object.freeze({
 	portfolio_project: ['id', 'slug', 'role', 'facets'],
-	portfolio_media: ['id', 'project_id', 'is_cover'],
+	portfolio_media: ['id', 'project_id', 'is_cover', 'display_order'],
 });
 
 /** SELECT statement fetching the snapshot columns for the affected ids. */
@@ -436,6 +1825,30 @@ export function snapshotSelectStatement(repairs) {
 		const list = byTable.get(repair.table) ?? new Set();
 		list.add(repair.rowId);
 		byTable.set(repair.table, list);
+	}
+	const parts = [];
+	for (const [table, ids] of byTable) {
+		const cols = SNAPSHOT_COLUMNS[table].join(', ');
+		const idList = [...ids].map((id) => sqlLiteral(id)).join(', ');
+		parts.push(`SELECT ${cols} FROM ${table} WHERE id IN (${idList})`);
+	}
+	return parts;
+}
+
+/**
+ * SELECT statements fetching the snapshot columns for the rows a plan's
+ * STRUCTURED changes touch (Issue #1610 second audit): the cover-curation
+ * repair's `rowId` is the PROJECT id, so a repair-level select would
+ * snapshot zero media rows and an empty rollback. The changes carry the
+ * actual row ids — the snapshot (and therefore the rollback) is built
+ * from them.
+ */
+export function snapshotSelectStatementsForChanges(changes) {
+	const byTable = new Map();
+	for (const change of changes) {
+		const list = byTable.get(change.table) ?? new Set();
+		list.add(change.id);
+		byTable.set(change.table, list);
 	}
 	const parts = [];
 	for (const [table, ids] of byTable) {
@@ -467,7 +1880,13 @@ export function buildRollbackStatements(snapshot) {
 }
 
 /** Render the human-readable markdown diff report. */
-export function renderMarkdownReport({ target, repairs, manualFindings }) {
+export function renderMarkdownReport({
+	target,
+	repairs,
+	manualFindings,
+	targets,
+	outOfScopeFindings,
+}) {
 	const lines = [];
 	lines.push(`# portfolio D1 repair report — target: ${target}`);
 	lines.push('');
@@ -508,7 +1927,83 @@ export function renderMarkdownReport({ target, repairs, manualFindings }) {
 		}
 	}
 	lines.push('');
+	if (outOfScopeFindings && outOfScopeFindings.length > 0) {
+		lines.push(
+			`## Out-of-scope findings — detected in THIS mode's other family, ZERO SQL (${outOfScopeFindings.length})`,
+		);
+		lines.push('');
+		lines.push(
+			'The modes are disjoint: these general-repair findings are NOT part of this plan. ' +
+				'Run `--general` to plan them.',
+		);
+		lines.push('');
+		lines.push('| kind | table | row | slug | detail |');
+		lines.push('| --- | --- | --- | --- | --- |');
+		for (const finding of outOfScopeFindings) {
+			lines.push(
+				`| ${finding.kind} | ${finding.table} | \`${finding.rowId}\` | ${finding.slug ?? '-'} | ${finding.detail} |`,
+			);
+		}
+		lines.push('');
+	}
+	if (targets) {
+		lines.push(renderTargetManifestSection(targets));
+	}
 	return `${lines.join('\n')}\n`;
+}
+
+/**
+ * Explicit target manifest section (Issue #1610 re-audit): one line per
+ * snapshot record showing the pinned current cover, the expected cover,
+ * the status and — for every refused target — the closed no-change
+ * reason. A plan is only credible if it also states what it does NOT
+ * touch and why.
+ */
+export function renderTargetManifestSection(targets) {
+	const lines = [];
+	const byStatus = { apply: 0, 'in-sync': 0, 'no-change': 0 };
+	const byReason = new Map();
+	for (const target of targets) {
+		byStatus[target.status] = (byStatus[target.status] ?? 0) + 1;
+		if (target.reason) byReason.set(target.reason, (byReason.get(target.reason) ?? 0) + 1);
+	}
+	lines.push(
+		`## Cover curation target manifest — explicit, fail-closed (${targets.length} targets)`,
+	);
+	lines.push('');
+	lines.push(
+		'One line per snapshot record that could map to D1. Targets classified ' +
+			'`no-change` (missing / multi / duplicate / drifted / no explicit decision) ' +
+			'emit ZERO statements — the statements below are mechanically verified ' +
+			'(`verifyCoverCurationPlan`) to touch only pinned rows of `apply` targets.',
+	);
+	lines.push('');
+	lines.push(
+		`apply: ${byStatus.apply ?? 0} / in-sync: ${byStatus['in-sync'] ?? 0} / no-change: ${byStatus['no-change'] ?? 0}${
+			[...byReason].length > 0
+				? ` — no-change reasons: ${[...byReason].map(([r, n]) => `${r}=${n}`).join(', ')}`
+				: ''
+		}`,
+	);
+	lines.push('');
+	lines.push(
+		'| slug | status | reason | current cover (D1) | expected cover (snapshot) | pinned rows | statements |',
+	);
+	lines.push('| --- | --- | --- | --- | --- | --- | --- |');
+	for (const target of targets) {
+		lines.push(
+			`| \`${target.slug}\` | ${target.status} | ${target.reason ?? '-'} | ` +
+				`\`${target.currentCover ?? '(none)'}\` | \`${target.expectedCover ?? '(none)'}\` | ` +
+				`${target.pinnedRows.length} | ${(target.statements ?? []).length} |`,
+		);
+	}
+	for (const target of targets.filter((t) => (t.drift ?? []).length > 0)) {
+		lines.push('');
+		lines.push(`### drift — \`${target.slug}\` (${target.reason})`);
+		for (const item of target.drift) lines.push(`- ${item}`);
+	}
+	lines.push('');
+	return lines.join('\n');
 }
 
 // ---------------------------------------------------------------------------
@@ -532,59 +2027,156 @@ function loadRows(target) {
 	};
 }
 
-function runDetection(target) {
+function runDetection(target, { pinnedManifest, mode } = {}) {
 	const { projects, links, media } = loadRows(target);
-	return detectPortfolioViolations({ projects, links, media });
+	// The committed snapshot is only meaningful to the targeted mode;
+	// general mode plans nothing from it (disjoint modes).
+	let snapshot;
+	let snapshotDigest;
+	if (mode !== DETECTION_MODES.GENERAL) {
+		const snapshotFile = snapshotPath();
+		snapshot = JSON.parse(readFileSync(snapshotFile, 'utf8'));
+		snapshotDigest = sha256Hex(readFileSync(snapshotFile));
+	}
+	const detection = detectPortfolioViolations({
+		projects,
+		links,
+		media,
+		snapshot,
+		pinnedManifest,
+		mode,
+	});
+	return { detection, snapshotDigest };
 }
 
-function writeArtifacts(outDir, target, detection, stamp) {
+/** The committed, owner-reviewed Notion snapshot (ADR-0018 §2.1). */
+function snapshotPath() {
+	return resolve(root, 'src', 'portfolio', 'notion', 'snapshot.json');
+}
+
+function writeArtifacts(outDir, target, detection, stamp, { mode, snapshotDigest } = {}) {
+	// Fail-closed gates BEFORE any artifact is written:
+	//   1. mode separation — a targeted plan may contain NOTHING but
+	//      cover-curation repairs (Issue #1610 second audit, finding 1);
+	//   2. the plan's statements must mechanically resolve, per slug, to
+	//      pinned rows of `apply` targets only, on the allowed table and
+	//      columns (findings 2 + 3).
+	if (mode === DETECTION_MODES.TARGETED) {
+		const targeted = assertTargetedPlan({ repairs: detection.repairs });
+		if (!targeted.ok) {
+			throw new Error(
+				`mode separation violated — refusing to write artifacts:\n${targeted.problems.map((p) => `  - ${p}`).join('\n')}`,
+			);
+		}
+	}
+	if (mode !== DETECTION_MODES.GENERAL) {
+		const verification = verifyCoverCurationPlan({
+			targets: detection.targets ?? [],
+			repairs: detection.repairs,
+		});
+		if (!verification.ok) {
+			throw new Error(
+				`cover-curation plan verification failed — refusing to write artifacts:\n${verification.problems.map((p) => `  - ${p}`).join('\\n')}`,
+			);
+		}
+	}
 	mkdirSync(outDir, { recursive: true });
 	const jsonPath = join(outDir, `repair-report-${stamp}.json`);
 	const mdPath = join(outDir, `repair-report-${stamp}.md`);
 	const sqlPath = join(outDir, `repair-${stamp}.sql`);
 	const batchPath = join(outDir, `repair-${stamp}.batch.json`);
+	const manifestPath = join(outDir, `target-manifest-${stamp}.json`);
+	const curationTargets = detection.targets ?? [];
+	const noChangeReasons = {};
+	for (const t of curationTargets) {
+		if (t.reason) noChangeReasons[t.reason] = (noChangeReasons[t.reason] ?? 0) + 1;
+	}
 	const document = {
-		version: 1,
+		version: 3,
+		mode,
 		target,
 		generatedAt: new Date().toISOString(),
 		summary: {
 			repairCount: detection.repairs.length,
 			statementCount: detection.repairs.reduce((n, r) => n + r.statements.length, 0),
 			manualCount: detection.manualFindings.length,
+			outOfScopeCount: (detection.outOfScopeFindings ?? []).length,
+			curationTargets: {
+				apply: curationTargets.filter((t) => t.status === CURATION_TARGET_STATUS.APPLY).length,
+				inSync: curationTargets.filter((t) => t.status === CURATION_TARGET_STATUS.IN_SYNC).length,
+				noChange: curationTargets.filter((t) => t.status === CURATION_TARGET_STATUS.NO_CHANGE)
+					.length,
+				noChangeReasons,
+			},
+		},
+		coverCuration: {
+			// Explicit target manifest: slug / current cover / expected
+			// cover / status / no-change reason / pinned rows per target.
+			targets: curationTargets,
 		},
 		repairs: detection.repairs,
 		manualFindings: detection.manualFindings,
+		outOfScopeFindings: detection.outOfScopeFindings ?? [],
 	};
 	writeFileSync(jsonPath, `${JSON.stringify(document, null, '\t')}\n`, { mode: 0o600 });
 	writeFileSync(mdPath, renderMarkdownReport({ target, ...detection }), { mode: 0o600 });
+	// The pinned manifest an --apply run must reference (schema v2): it
+	// fixes the environment, the committed snapshot's digest, and the
+	// EXACT per-slug statement set + structured changes this plan was
+	// reviewed against. Apply re-validates every field and refuses
+	// anything missing, unknown or changed.
+	let manifest = null;
+	if (mode !== DETECTION_MODES.GENERAL) {
+		manifest = buildTargetManifest({
+			target,
+			snapshotDigest,
+			targets: curationTargets,
+			generatedAt: document.generatedAt,
+		});
+		writeFileSync(manifestPath, `${JSON.stringify(manifest, null, '\t')}\n`, { mode: 0o600 });
+	}
 	const statements = detection.repairs.flatMap((r) => r.statements);
 	writeFileSync(sqlPath, `${statements.join(';\n')}\n`, { mode: 0o600 });
+	// The EXECUTED batch carries the old-value-guarded form of every
+	// statement (Issue #1610 second audit, finding 3): a concurrent
+	// writer that moved a value between read and write turns the UPDATE
+	// into a 0-row no-op, which the per-statement count check fails on.
+	const guardedStatements = buildGuardedBatch(detection.repairs.flatMap((r) => r.changes ?? []));
 	writeFileSync(
 		batchPath,
 		`${JSON.stringify(
-			statements.map((sql) => ({ sql, params: [] })),
+			guardedStatements.map((sql) => ({ sql, params: [] })),
 			null,
 			'\t',
 		)}\n`,
 		{ mode: 0o600 },
 	);
-	return { jsonPath, mdPath, sqlPath, batchPath, statements };
+	return {
+		jsonPath,
+		mdPath,
+		sqlPath,
+		batchPath,
+		manifestPath: manifest ? manifestPath : null,
+		manifest,
+		statements,
+		guardedStatements,
+	};
 }
 
 /**
- * Read the current values of every column a repair touches, for every
- * affected row. Runs immediately before apply so the snapshot reflects
- * the database as it is NOW, not as the diff saw it.
+ * Read the current values of every column a plan touches, for every
+ * affected ROW (derived from the structured changes — see
+ * `snapshotSelectStatementsForChanges`). Runs immediately before apply
+ * so the snapshot reflects the database as it is NOW, not as the diff
+ * saw it.
  */
-function captureSnapshot(target, repairs, stamp) {
-	const selects = snapshotSelectStatement(repairs);
+function captureSnapshot(target, changes, stamp) {
+	const selects = snapshotSelectStatementsForChanges(changes);
 	const rows = [];
 	for (const sql of selects) {
+		const table = sql.includes('portfolio_media') ? 'portfolio_media' : 'portfolio_project';
 		for (const row of queryRows(sql, { target })) {
-			rows.push({
-				table: sql.includes('portfolio_media') ? 'portfolio_media' : 'portfolio_project',
-				values: row,
-			});
+			rows.push({ table, values: row });
 		}
 	}
 	return {
@@ -593,6 +2185,22 @@ function captureSnapshot(target, repairs, stamp) {
 		stamp,
 		rows,
 	};
+}
+
+/**
+ * Full-table snapshot for the independent post-check (both tables the
+ * repair can touch, fixed column set). Shares no state with the
+ * planner or the pins.
+ */
+function captureFullSnapshot(target) {
+	const rows = [];
+	for (const sql of postCheckSelectStatements()) {
+		const table = sql.includes('portfolio_media') ? 'portfolio_media' : 'portfolio_project';
+		for (const row of queryRows(sql, { target })) {
+			rows.push({ table, values: row });
+		}
+	}
+	return rows;
 }
 
 function stamp() {
@@ -605,7 +2213,13 @@ async function main() {
 	const outDir = parseArg(args, '--out-dir') ?? join(root, '.tmp', 'portfolio-d1-repair');
 	const apply = args.has('--apply');
 	const execute = args.has('--execute');
+	const general = args.has('--general');
 	const rollbackPath = parseArg(args, '--rollback');
+	const manifestPath = parseArg(args, '--manifest');
+	// Disjoint modes (Issue #1610 second audit, finding 1): the default
+	// is the TARGET-LIMITED mode; --general opts into the general
+	// repairs and excludes cover curation.
+	const mode = general ? DETECTION_MODES.GENERAL : DETECTION_MODES.TARGETED;
 
 	if (target !== 'local' && target !== 'production') {
 		process.stderr.write(`--target must be 'local' or 'production', got: ${target}\n`);
@@ -616,6 +2230,14 @@ async function main() {
 		return runRollback({ rollbackPath, target, outDir, execute });
 	}
 
+	if (general && manifestPath) {
+		process.stderr.write(
+			'[repair] --general and --manifest are mutually exclusive: the manifest pins a\n' +
+				'        target-limited cover-curation plan, while --general plans the general\n' +
+				'        repairs. Run them as two separate invocations.\n',
+		);
+		return 2;
+	}
 	if (apply && !execute) {
 		process.stderr.write(
 			'[repair] --apply requires --execute. Without --execute this tool is dry-run only;\n' +
@@ -623,17 +2245,64 @@ async function main() {
 		);
 		return 2;
 	}
+	if (apply && !general && !manifestPath) {
+		process.stderr.write(
+			'[repair] --apply requires --manifest=<dry-run target-manifest>.json (Issue #1610 audits).\n' +
+				'        Apply can only write what a reviewed dry-run pinned: the manifest (schema v2)\n' +
+				'        records the environment, the committed snapshot digest, and every target\u2019s\n' +
+				'        exact expected statements + old/new values. Run the dry-run first, review\n' +
+				'        target-manifest-*.json, then re-run with --apply --execute --manifest=<path>.\n',
+		);
+		return 2;
+	}
+	if (manifestPath && !apply) {
+		process.stderr.write(
+			'[repair] --manifest only matters for --apply; ignoring it for the dry-run.\n',
+		);
+	}
+	if (manifestPath && !existsSync(manifestPath)) {
+		process.stderr.write(`[repair] --manifest not found: ${manifestPath}\n`);
+		return 2;
+	}
 
-	const detection = runDetection(target);
+	let manifest;
+	if (manifestPath) {
+		try {
+			manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+		} catch (error) {
+			process.stderr.write(`[repair] --manifest is not readable JSON: ${error.message}\n`);
+			return 2;
+		}
+	}
+
+	const { detection, snapshotDigest } = runDetection(target, { pinnedManifest: manifest, mode });
+	const drifted = (detection.targets ?? []).filter((t) => t.reason === 'current-drift');
+	if (apply && drifted.length > 0) {
+		for (const t of drifted) {
+			process.stderr.write(
+				`[repair] REFUSED (current-drift) ${t.slug}: zero changes for this target\n`,
+			);
+			for (const item of t.drift) process.stderr.write(`[repair]   - ${item}\n`);
+		}
+	}
 	const ts = stamp();
-	const artifacts = writeArtifacts(outDir, target, detection, ts);
+	const artifacts = writeArtifacts(outDir, target, detection, ts, { mode, snapshotDigest });
 
 	process.stdout.write(renderMarkdownReport({ target, ...detection }));
+	const modeNote = general
+		? ''
+		: ' (target-limited cover curation; general repairs are out of scope here)';
 	process.stdout.write(
-		`[repair] ${detection.repairs.length} repairable violation(s), ` +
-			`${detection.manualFindings.length} manual finding(s) ` +
+		`[repair] mode: ${mode}${modeNote}\n` +
+			`[repair] ${detection.repairs.length} repairable violation(s), ` +
+			`${detection.manualFindings.length} manual finding(s), ` +
+			`${(detection.outOfScopeFindings ?? []).length} out-of-scope finding(s) ` +
 			`(${artifacts.statements.length} statement(s)).\n` +
-			`[repair] artifacts: ${artifacts.jsonPath}\n`,
+			`[repair] curation targets: apply=${(detection.targets ?? []).filter((t) => t.status === 'apply').length} ` +
+			`in-sync=${(detection.targets ?? []).filter((t) => t.status === 'in-sync').length} ` +
+			`no-change=${(detection.targets ?? []).filter((t) => t.status === 'no-change').length}\n` +
+			`[repair] artifacts: ${artifacts.jsonPath}\n` +
+			`[repair] pinned manifest: ${artifacts.manifestPath ?? '(general mode: no manifest)'}\n`,
 	);
 
 	if (detection.repairs.length === 0) {
@@ -642,14 +2311,44 @@ async function main() {
 	}
 
 	if (!apply) {
+		const nextStep = general
+			? '        --general --apply --execute.\n'
+			: '        --apply --execute --manifest=<target-manifest-*.json> (and --target=production for production).\n';
 		process.stdout.write(
-			'[repair] DRY-RUN: no writes performed. Review the diff, then re-run with\n' +
-				'        --apply --execute (and --target=production for production).\n',
+			`[repair] DRY-RUN: no writes performed. Review the diff, then re-run with\n${nextStep}`,
 		);
 		return 1;
 	}
 
 	// --- apply -----------------------------------------------------------
+	// Targeted mode: re-validate the manifest against THIS run before
+	// anything else happens (Issue #1610 second audit, finding 2).
+	let validatedManifest = null;
+	if (!general) {
+		const validation = validateTargetManifest({ manifest, target, snapshotDigest });
+		if (!validation.ok) {
+			process.stderr.write(
+				`[repair] REFUSED: manifest validation failed (fail closed):\n${validation.problems.map((p) => `  - ${p}`).join('\n')}\n`,
+			);
+			return 1;
+		}
+		// Cross-check the LIVE plan against the pinned plan (findings 2+3):
+		// per-slug exact statement sets, no no-change→apply conversion, no
+		// unplanned slug.
+		const planCheck = verifyPlanAgainstManifest({
+			manifest,
+			targets: detection.targets ?? [],
+			repairs: detection.repairs,
+		});
+		if (!planCheck.ok) {
+			process.stderr.write(
+				`[repair] REFUSED: the live plan does not match the reviewed manifest (fail closed):\n${planCheck.problems.map((p) => `  - ${p}`).join('\n')}\n`,
+			);
+			return 1;
+		}
+		validatedManifest = manifest;
+	}
+
 	if (target === 'production') {
 		process.stderr.write(
 			'[repair] WARNING: applying UPDATE statements to PRODUCTION D1.\n' +
@@ -659,20 +2358,86 @@ async function main() {
 		);
 	}
 
-	const snapshotDoc = captureSnapshot(target, detection.repairs, ts);
+	// The executed changes are the REVIEWED ones (the manifest's
+	// expectedChanges in targeted mode; the plan's own structured
+	// changes in general mode) — never a re-derivation.
+	const plannedChanges = general
+		? detection.repairs.flatMap((r) => r.changes ?? [])
+		: (detection.targets ?? [])
+				.filter((t) => t.status === CURATION_TARGET_STATUS.APPLY)
+				.flatMap((t) => t.changes ?? []);
+	if (plannedChanges.length !== artifacts.statements.length) {
+		process.stderr.write(
+			`[repair] REFUSED: ${plannedChanges.length} structured change(s) for ${artifacts.statements.length} statement(s) — refusing an unverifiable write.\n`,
+		);
+		return 1;
+	}
+	// Self-check: every guarded statement must parse back to exactly the
+	// change it guards (the execution artifact is derived, not trusted).
+	for (const [index, statement] of buildGuardedBatch(plannedChanges).entries()) {
+		const parsed = parseUpdateStatement(statement);
+		const change = plannedChanges[index];
+		const matches =
+			parsed &&
+			parsed.table === change.table &&
+			parsed.where.column === 'id' &&
+			parsed.where.value === change.id &&
+			parsed.set.length === 1 &&
+			parsed.set[0].column === change.column &&
+			parsed.set[0].value === change.to &&
+			parsed.where.guards.length === 1 &&
+			parsed.where.guards[0].column === change.column &&
+			(change.from === null || change.from === undefined
+				? parsed.where.guards[0].value === null
+				: parsed.where.guards[0].value === change.from);
+		if (!matches) {
+			process.stderr.write(
+				`[repair] REFUSED: guarded statement ${index} does not round-trip to its planned change — failing closed.\n`,
+			);
+			return 1;
+		}
+	}
+
+	// Defense in depth: the batch file about to be executed must be
+	// EXACTLY the guarded form of the planned changes — the executed
+	// artifact is verified against the plan, never trusted.
+	const batchOnDisk = JSON.parse(readFileSync(artifacts.batchPath, 'utf8'));
+	const expectedBatch = buildGuardedBatch(plannedChanges).map((sql) => ({ sql, params: [] }));
+	if (JSON.stringify(batchOnDisk) !== JSON.stringify(expectedBatch)) {
+		process.stderr.write(
+			'[repair] REFUSED: the batch file does not match the guarded planned changes — failing closed.\n',
+		);
+		return 1;
+	}
+
+	const snapshotDoc = captureSnapshot(target, plannedChanges, ts);
+	// Fail closed: the rollback must cover EVERY row the plan touches.
+	// A snapshot that missed a row would make the compensating UPDATEs
+	// incomplete.
+	const affectedRowKeys = new Set(plannedChanges.map((change) => `${change.table}::${change.id}`));
+	if (snapshotDoc.rows.length !== affectedRowKeys.size) {
+		process.stderr.write(
+			`[repair] REFUSED: rollback snapshot covers ${snapshotDoc.rows.length} row(s) but the plan touches ${affectedRowKeys.size} — failing closed before any write.\n`,
+		);
+		return 1;
+	}
 	const snapshotPath = join(outDir, `snapshot-${ts}.json`);
 	const rollbackSqlPath = join(outDir, `rollback-${ts}.sql`);
 	writeFileSync(snapshotPath, `${JSON.stringify(snapshotDoc, null, '\t')}\n`, { mode: 0o600 });
 	const rollbackStatements = buildRollbackStatements(snapshotDoc);
-	writeFileSync(`${rollbackStatements.join(';\n')}\n`, { mode: 0o600 });
 	writeFileSync(rollbackSqlPath, `${rollbackStatements.join(';\n')}\n`, { mode: 0o600 });
 	process.stdout.write(
 		`[repair] snapshot written: ${snapshotPath}\n` +
 			`[repair] rollback SQL:     ${rollbackSqlPath}\n`,
 	);
 
+	// Pre-write full-table snapshot for the independent post-check —
+	// taken as late as possible, immediately before the write.
+	const beforeRows = captureFullSnapshot(target);
+
+	let results;
 	try {
-		executeBatch(artifacts.batchPath, { target, execute: true });
+		results = executeBatchWithStats(artifacts.batchPath, { target });
 	} catch (error) {
 		process.stderr.write(`[repair] apply failed: ${error.message}\n`);
 		process.stderr.write(
@@ -681,20 +2446,48 @@ async function main() {
 		return 1;
 	}
 
-	// Post-check: the same detection must now report zero repairs.
-	const after = runDetection(target);
-	if (after.repairs.length > 0) {
+	// Per-statement affected-row verification (finding 3): every guarded
+	// UPDATE must report exactly 1 changed row. A 0 means the row moved
+	// between read and write; the batch is atomic, so nothing is half
+	// applied — but the plan is stale and the run fails closed.
+	const counts = verifyBatchCounts({ results });
+	if (!counts.ok) {
 		process.stderr.write(
-			`[repair] POST-CHECK FAILED: ${after.repairs.length} violation(s) remain after apply.\n` +
-				`        Snapshot: ${snapshotPath}\n`,
+			`[repair] REFUSED after execution: per-statement verification failed (fail closed):\n${counts.problems.map((p) => `  - ${p}`).join('\n')}\n` +
+				`[repair] snapshot preserved at ${snapshotPath} — use --rollback to compensate.\n`,
+		);
+		return 1;
+	}
+
+	// Independent post-check (finding 4): a fresh full-table read must
+	// differ from the pre-write snapshot by EXACTLY the planned changes —
+	// new values in place, every non-target row untouched, every
+	// expected cover readable. This shares no state with the planner.
+	const afterRows = captureFullSnapshot(target);
+	const expectedCovers = general
+		? []
+		: Object.values(validatedManifest.targets)
+				.filter((entry) => entry.status === CURATION_TARGET_STATUS.APPLY)
+				.map((entry) => ({ slug: entry.slug, expectedCover: entry.expectedCover }));
+	const outcome = verifyApplyOutcome({
+		before: beforeRows,
+		after: afterRows,
+		expectedChanges: plannedChanges,
+		expectedCovers,
+	});
+	if (!outcome.ok) {
+		process.stderr.write(
+			`[repair] POST-CHECK FAILED (independent comparison, fail closed):\n${outcome.problems.map((p) => `  - ${p}`).join('\n')}\n` +
+				`[repair] snapshot preserved at ${snapshotPath} — use --rollback to compensate.\n`,
 		);
 		return 1;
 	}
 	process.stdout.write(
-		`[repair] applied ${artifacts.statements.length} statement(s); post-check clean.\n` +
+		`[repair] applied ${artifacts.statements.length} statement(s); independent post-check clean ` +
+			`(${outcome.changes.length} observed change(s) == plan).\n` +
 			`[repair] rollback if needed: node scripts/repair/portfolio-d1.mjs --rollback=${snapshotPath} --execute\n`,
 	);
-	return after.manualFindings.length > 0 ? 1 : 0;
+	return 0;
 }
 
 function runRollback({ rollbackPath, target, outDir, execute }) {

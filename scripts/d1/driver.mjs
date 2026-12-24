@@ -384,6 +384,63 @@ export function executeBatch(
 }
 
 /**
+ * Execute a batch and report EACH statement's affected-row count.
+ *
+ * Why this exists (Issue #1610 second audit, comment 7988653860)
+ * -------------------------------------------------------------
+ * The repair tool's apply step rewrites every UPDATE with an old-value
+ * guard (`... WHERE id = X AND col = <old>`). A guarded UPDATE that
+ * races a concurrent writer matches ZERO rows and silently does
+ * nothing — the batch still "succeeds". Detecting that requires the
+ * per-statement `meta.changes` count the D1 raw/query envelope carries,
+ * which `executeBatch` deliberately flattens away. This variant keeps
+ * it. A caller that cannot verify a count MUST treat a missing count as
+ * a failure (fail closed), never as success.
+ *
+ * Same write gate, same arguments, same batch file format as
+ * `executeBatch` — only the return shape differs.
+ */
+export function executeBatchWithStats(
+	batchFile,
+	{ target = 'local', databaseId = D1_DATABASE_ID, accountId = ACCOUNT_ID, env = process.env } = {},
+) {
+	const resolved = resolveTarget(target);
+	assertProductionWriteAllowed({
+		target: resolved,
+		execute: true,
+		kind: 'batch',
+		databaseId,
+		accountId,
+	});
+	const args =
+		resolved === 'local'
+			? [
+					'd1',
+					'raw',
+					databaseId,
+					'--local',
+					'--persist-to',
+					join(REPO_ROOT, LOCAL_STATE_DIR),
+					'--batch',
+					`@${batchFile}`,
+				]
+			: ['d1', 'query', databaseId, '--batch', `@${batchFile}`];
+	const stdout = cf(args, { env, local: resolved === 'local' });
+	const parsed = parseCfJson(stdout);
+	const envelopes = Array.isArray(parsed) ? parsed : parsed === null ? [] : [parsed];
+	return envelopes.map((entry, index) => {
+		const meta = entry?.meta;
+		return {
+			index,
+			success: entry?.success === true,
+			// `null` means "the envelope carried no count" — the caller must
+			// fail closed on this, never treat it as zero-changed.
+			changes: typeof meta?.changes === 'number' ? meta.changes : null,
+		};
+	});
+}
+
+/**
  * Convert a `.sql` file into the batch payload `cf` accepts.
  *
  * `wrangler d1 execute --file x.sql` has no `cf` equivalent; `cf` takes

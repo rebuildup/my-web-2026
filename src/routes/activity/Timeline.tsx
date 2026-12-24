@@ -120,9 +120,13 @@ const yearHeadingClassName = css({
 	borderBottomStyle: 'solid',
 	borderBottomColor: 'border.strong',
 	fontFamily: 'heading',
-	fontSize: 'xl',
+	// 18px, not the 24px `xl` step: a year bucket is a GROUP label under
+	// the section heading, and Issue #1618 keeps group / card titles on
+	// the 16–18 step. The 24px face also carried `-0.01em`, the tracking
+	// the issue retired for anything below a page title. The rule under
+	// the label still carries the grouping.
+	fontSize: 'lg',
 	fontWeight: '700',
-	letterSpacing: '-0.01em',
 	color: 'text.default',
 });
 

@@ -432,6 +432,33 @@ test.describe('page title type scale (rendered, Issue #1618)', () => {
 					`${route.path} @${width}px: the h1 carries ${measured?.tracking} tracking — the negative-tracking display face was retired by Issue #1618 for normal page titles.`,
 				).toBe('normal');
 			}
+
+			// The steps BELOW the page title carry the same contract: a
+			// section heading is 16–18px (24px only for a page's major
+			// section), and an h3/h4 is a group or card title, so it never
+			// climbs past 18. The pre-#1618 habit was to give every level
+			// its own display size — `/activity` rendered each year bucket at
+			// 24px with `-0.01em`, and `/projects/dotfiles` rendered five
+			// README excerpts at 24px, which turned both pages into a column
+			// of page-title-sized headings.
+			const CEILINGS = { H2: 24, H3: 18, H4: 18, H5: 18, H6: 18 } as const;
+			const levels = await page.evaluate(() => {
+				const maxes: Record<string, number> = {};
+				for (const el of document.querySelectorAll('main h2, main h3, main h4, main h5, main h6')) {
+					const size = Number.parseFloat(getComputedStyle(el).fontSize);
+					const tag = el.tagName;
+					if (!(tag in maxes) || size > maxes[tag]) maxes[tag] = size;
+				}
+				return maxes;
+			});
+			for (const [tag, ceiling] of Object.entries(CEILINGS)) {
+				const size = levels[tag];
+				if (size === undefined) continue;
+				expect(
+					size,
+					`${route.path}: a <${tag.toLowerCase()}> renders at ${size}px, over the ${ceiling}px ceiling for its level (Issue #1618). Section headings stay on 16–18px (24px only for a major section); group and card titles never reach a page-title size. Identity comes from weight, alignment and spacing, not from escalating every level.`,
+				).toBeLessThanOrEqual(ceiling);
+			}
 		});
 	}
 });

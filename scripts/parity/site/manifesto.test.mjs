@@ -128,5 +128,4 @@ describe('manifesto preview parity (Issue #535)', () => {
 			);
 		}
 	});
-
 });

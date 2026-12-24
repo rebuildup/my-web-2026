@@ -121,5 +121,4 @@ describe('engagement preview parity (Issue #517)', () => {
 			);
 		}
 	});
-
 });

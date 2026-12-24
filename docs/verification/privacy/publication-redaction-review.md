@@ -52,7 +52,7 @@
 ## 3. 依存 (dependencies)
 
 - gate: `node:fs` / `node:path` / `node:url` のみ (npm dependency を追加しない)
-- library `scripts/reports/content/personal-data.mjs` は外部依存ゼロ。Worker / SSR からは import されない
+- library `scripts/reports/personal-data.mjs` は外部依存ゼロ。Worker / SSR からは import されない
 - 追加 dependency: なし (renderer も HTML も npm package を使わない)
 
 ## 4. 監査対象 (audit targets)
@@ -61,7 +61,7 @@
 - 公開 content root: `copy/**`, `public/**`, `src/about/**`, `src/contact/**`, `src/portfolio/**`
 - 走査しない公開面 (理由つきで宣言): `public/share/**` (別 delivery obligation) と `src/home/**` / `src/editorial/**` / `src/routes/**` / `src/admin/**` / `src/i18n/**` (component コード — 文言は移行データではない)
 - レポート: `docs/verification/privacy/publication-redaction-review.md`
-- 規則表: `scripts/reports/content/personal-data.mjs#RULES` (コード D001-D011 は安定識別子)
+- 規則表: `scripts/reports/personal-data.mjs#RULES` (コード D001-D011 は安定識別子)
 
 ## 5. 検出規則 (rules) — コードは安定識別子
 

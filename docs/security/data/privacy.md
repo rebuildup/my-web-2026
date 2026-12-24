@@ -2,7 +2,7 @@
 
 > Authority: Issue #494 (`privacy(data): 公開データの個人情報検出と掲載承認チェック`)
 > Gate: `pnpm run publication:redaction:check` (`validate:fast`)
-> Library: `scripts/reports/content/personal-data.mjs`
+> Library: `scripts/reports/personal-data.mjs`
 > Corpus: `docs/migration/personal-data-review/corpus.json`
 > Evidence: [`docs/verification/privacy/publication-redaction-review.md`](../../verification/privacy/publication-redaction-review.md)
 > Grounded: 2026-10-19
@@ -28,7 +28,7 @@ owner が公開と決めていない**住所・連絡先・第三者の人物名
 
 ### 1. 検出 — 機械、fail-closed
 
-`scripts/reports/content/personal-data.mjs` が以下から候補を抽出する。
+`scripts/reports/personal-data.mjs` が以下から候補を抽出する。
 
 - レコードの `title` / `text`
 - 画像の `alt` / `caption`（公開面に出る文言）

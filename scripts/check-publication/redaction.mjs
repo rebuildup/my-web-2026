@@ -10,7 +10,7 @@
  * names attached, because moving a board is not a publication
  * decision. This gate runs the two decisions separately:
  *
- *   1. **detect** — `scripts/reports/content/personal-data.mjs` extracts every
+ *   1. **detect** — `scripts/reports/personal-data.mjs` extracts every
  *      personal-data candidate from a record's title / text and from
  *      its image descriptors (alt, caption, file name, EXIF keys).
  *   2. **decide** — only the owner may approve publication. An
@@ -74,7 +74,7 @@ import {
 	rawTextMatches,
 	renderMarkdownReport,
 	reviewCorpus,
-} from '../reports/content/personal-data.mjs';
+} from '../reports/personal-data.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 

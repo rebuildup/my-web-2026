@@ -382,71 +382,6 @@ export function ColorSwatches({ tokenData }: { tokenData: DesignSystemTokenData 
 				</ul>
 			</section>
 
-			{/* 4. The ramp. The five raw steps of every family, so the
-			    colour is read as a ladder and the 700 mark step is
-			    visible next to the field step it sits beside. */}
-			<section aria-labelledby="design-system-colour-ramp" className={subSectionClassName}>
-				<h3 id="design-system-colour-ramp" className={subHeadingClassName}>
-					階調 — 系統ごとの 5 段
-				</h3>
-				<p className={subBodyClassName}>
-					分類の色は 1 色ではなく階調です。面積の小さい印は 700（明るい面で 3:1
-					を満たす段）、面として広がるときは 500
-					で読みます。両方を並べて、どちらが何のための段かを隠しません。
-				</p>
-				<ul
-					className={cx(
-						listResetClassName,
-						css({
-							display: 'grid',
-							gridTemplateColumns: cols1to3,
-							gap: '6',
-						}),
-					)}
-				>
-					{tokenData.families.map((family) => (
-						<li key={family.id} className={css({ minWidth: '0' })}>
-							<span
-								className={cx(
-									monoLabelClassName,
-									css({ display: 'block', marginBlockEnd: '2', color: 'text.muted' }),
-								)}
-							>
-								{family.id}
-							</span>
-							<ul
-								className={cx(
-									listResetClassName,
-									css({ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))' }),
-								)}
-							>
-								{family.ramp.map((step) => (
-									<li key={step.step} data-ramp-step={step.step}>
-										<span
-											aria-hidden="true"
-											className={css({ display: 'block', height: '10' })}
-											style={{ backgroundColor: step.hex }}
-										/>
-										<code
-											className={css({
-												display: 'block',
-												marginBlockStart: '1',
-												fontFamily: 'mono',
-												fontSize: 'xs',
-												color: step.step === '500' ? 'text.default' : 'text.muted',
-												fontWeight: step.step === '500' ? '700' : '400',
-											})}
-										>
-											{step.step}
-										</code>
-									</li>
-								))}
-							</ul>
-						</li>
-					))}
-				</ul>
-			</section>
-
 			<section aria-labelledby="design-system-colour-status" className={subSectionClassName}>
 				<h3 id="design-system-colour-status" className={subHeadingClassName}>
 					状態 — 分類の色を借りる
@@ -515,64 +450,6 @@ export function ColorSwatches({ tokenData }: { tokenData: DesignSystemTokenData 
 				>
 					Continue
 				</span>
-			</section>
-
-			<section aria-labelledby="design-system-colour-ledger" className={subSectionClassName}>
-				<h3 id="design-system-colour-ledger" className={subHeadingClassName}>
-					Token 台帳
-				</h3>
-				<p className={subBodyClassName}>
-					色面として提示するのは分類の 3 系統だけです。全 semantic token の値はここで path と light
-					/ dark の hex で参照できます。
-				</p>
-				<ul
-					className={cx(
-						listResetClassName,
-						css({
-							display: 'grid',
-							gridTemplateColumns: {
-								base: '1fr',
-								sm: 'repeat(2, minmax(0, 1fr))',
-							},
-							columnGap: '6',
-							rowGap: '2',
-						}),
-					)}
-				>
-					{tokenData.ledger.map((entry) => (
-						<li
-							key={entry.path}
-							data-token-path={entry.path}
-							className={css({
-								display: 'grid',
-								gridTemplateColumns: 'minmax(0, 1fr) auto',
-								columnGap: '2',
-								minWidth: '0',
-							})}
-						>
-							<code
-								className={css({
-									fontFamily: 'mono',
-									fontSize: 'xs',
-									color: 'text.default',
-									overflowWrap: 'anywhere',
-								})}
-							>
-								{entry.path}
-							</code>
-							<code
-								className={css({
-									fontFamily: 'mono',
-									fontSize: 'xs',
-									color: 'text.muted',
-									whiteSpace: 'nowrap',
-								})}
-							>
-								{entry.lightHex} / {entry.darkHex}
-							</code>
-						</li>
-					))}
-				</ul>
 			</section>
 		</>
 	);

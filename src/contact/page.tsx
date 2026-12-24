@@ -10,6 +10,7 @@ import { Grid } from '../editorial/primitives/layout/Grid.tsx';
 import { cardTitleClassName } from '../editorial/primitives/type/card-title.ts';
 import {
 	bodySansMd,
+	bodySansMdPretty,
 	eyebrowMonoSm,
 	noteSansMdPlain,
 	noteSansSm,
@@ -76,7 +77,7 @@ export function ContactPage({ channels }: ContactPageProps) {
 						<h1 id="contact-hero-title" className={css(pageTitleHero)}>
 							連絡
 						</h1>
-						<p lang="ja" className={css(bodySansMd, { margin: '0', textWrap: 'pretty' })}>
+						<p lang="ja" className={css(bodySansMdPretty)}>
 							用件に合う経路を選んでください。いずれも本人が公開しているアカウントへ直接つながります。
 						</p>
 					</Stack>

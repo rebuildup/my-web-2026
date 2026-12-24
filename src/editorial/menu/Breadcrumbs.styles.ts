@@ -73,15 +73,13 @@ const breadcrumbsRecipe = cva({
 		// alone and the viewport-wide line is gone.
 		'& ol': {
 			// Issue #1616: the chain sits on the SAME coordinate system
-			// as the page body and the header — the `Container` variant
-			// token (`sizes.measure` / `sizes.page`), centred, with the
-			// shared gutter ramp (16 / 24 / 32 px) as padding. No
-			// hard-coded pixel width: a page picks the preset that
-			// matches its own `Container` variant, so the first crumb
-			// lands on the same left key line as the header brand above
-			// it and the page title below it.
+			// as the page body and the header. Issue #1657 replaced the
+			// `max-width` + `padding-inline` pair with the one shared
+			// expression from `measure.ts`: the gutter is inside the
+			// width, so the first crumb lands on the same left key line
+			// as the header brand above it (x=240 at 1280) and never
+			// drifts a gutter right of it.
 			marginInline: 'auto',
-			paddingInline: { base: '4', md: '6', lg: '8' },
 			display: 'flex',
 			flexWrap: 'wrap',
 			alignItems: 'center',
@@ -158,8 +156,12 @@ const breadcrumbsRecipe = cva({
 	variants: {
 		/** Mirrors `ContainerVariant` — the width the page body composes on. */
 		variant: {
-			default: { '& ol': { maxWidth: '{sizes.measure}' } },
-			wide: { '& ol': { maxWidth: '{sizes.page}' } },
+			default: {
+				'& ol': { maxWidth: '{sizes.measure-fluid}' },
+			},
+			wide: {
+				'& ol': { maxWidth: '{sizes.page-fluid}' },
+			},
 		},
 	},
 	defaultVariants: { variant: 'default' },

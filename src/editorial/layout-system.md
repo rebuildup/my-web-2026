@@ -146,8 +146,8 @@ page that mentions the collection.
 ## 3. Section anatomy
 
 ```text
-PageSection (tone, rhythm, optional borderTop)
-  └─ Container variant="wide" (max-width 1024, responsive paddingInline)
+PageSection (tone, rhythm)
+  └─ Container variant="default" (min(800px, 100% - 2 × gutter))
        ├─ SectionHeading (default | spread)
        └─ content — Grid / Stack / Cluster / Split / Panel / lists
 ```
@@ -314,14 +314,38 @@ controls, not cards, and are the allowed exception.
 ### 5.0 Content widths and gutters (Issue #1517, DS-1)
 
 The page coordinate system has exactly TWO width decisions and ONE
-gutter ramp, all owned by raw tokens
-(`src/editorial/type/tokens.ts`):
+gutter ramp, all owned by tokens (`src/editorial/type/tokens.ts`).
+
+Issue #1657 replaced the static measures with **fluid** twins. A bare
+`max-width: 800px` plus a `padding-inline` gutter subtracts the gutter
+from the content as well, and compounds when a surface nests two
+wrappers — the owner measured `/portfolio` at 736px / x=272 against
+Home's 800px / x=240. The shipped rule is one expression, applied as a
+width:
+
+```css
+max-width: min(<measure>, calc(100% - var(--gutter) * 2));
+```
 
 | Token | Value | Role | Consumed by |
 | --- | --- | --- | --- |
-| `sizes.measure` | 800px | the reading column — body copy, notices, long-form surfaces | `Container variant="default"` |
-| `sizes.page` | 1024px | the page canvas — utility / index / multi-column surfaces | `Container variant="wide"` |
-| `spacing.4 / 6 / 8` | 16 / 24 / 32px | the page gutter ramp (`paddingInline` base / md / lg) | every `Container` variant; page-level margin decisions read the same steps |
+| `sizes.measure-fluid` | `min(800px, calc(100% - var(--gutter) * 2))` | the reading column — body copy, notices, long-form surfaces, the header, the breadcrumb chain, the page's closing band | `Container variant="default"`, `PageClosing` |
+| `sizes.page-fluid` | `min(1024px, calc(100% - var(--gutter) * 2))` | the page canvas — utility / index / multi-column surfaces | `Container variant="wide"` |
+| `--gutter` (root) | 16 / 24 / 32px at base / md (768) / lg (1024) | the page gutter ramp | interpolated by both fluid tokens |
+
+Resolved edges: 1280 → measure 800 @ x=240, canvas 1024 @ x=128;
+1440 → 800 @ x=320, 1024 @ x=208; 390 → 358 @ x=16 (both).
+
+Two traps, both measured, both silent without a browser:
+
+1. `--gutter` must be declared on the ROOT (`panda.config.ts#globalCss`).
+   A custom property that references an undefined variable is invalid
+   at computed-value time, so declaring the ramp on the consuming
+   element made `--sizes-measure-fluid` compute to `''` and every
+   capped container fell back to `max-width: none`.
+2. A style VALUE must be statically readable. `maxWidth: MEASURE_WIDTH`
+   (an imported TypeScript constant) renders the class name into the
+   DOM and emits no rule; the variant writes the token name instead.
 
 `spacing.8` (32px) was promoted into `tokens.ts` (Issue #1517): the
 gutter ramp previously resolved its wide step from the Panda default
@@ -342,14 +366,16 @@ Rules:
 
 ### 5.1 `Container`
 
-Centered, `paddingInline` `4 / 6 / 8` (16 / 24 / 32 px), with the
-width variants of §5.0:
+Centered (`margin-inline: auto`), with the width variants of §5.0.
+Only `fullBleed` adds `padding-inline`; the two capped variants put
+the gutter inside the width, so a nested wrapper can never subtract it
+twice.
 
 | Variant | Max width | Use |
 | --- | --- | --- |
-| `default` | `sizes.measure` (800px) → content ≤ 768px | reading column, notices, editorial body |
-| `wide` | `sizes.page` (1024px) → content ≤ 960px | utility / index surfaces; what `PageSection` renders by default |
-| `fullBleed` | none | galleries, media-led bands |
+| `default` | `sizes.measure-fluid` (800px, never wider than viewport − 2 × gutter) | reading column, notices, editorial body |
+| `wide` | `sizes.page-fluid` (1024px, same gutter rule) | utility / index surfaces; what `PageSection` renders by default |
+| `fullBleed` | none (gutter as `padding-inline`) | galleries, media-led bands |
 
 Every page section's content sits inside it (via `PageSection`, which
 renders `wide` unless the page opts into a variant through its

@@ -3,12 +3,12 @@ import { css } from '../../styled-system/css';
 import { PublicNav } from '../editorial/menu';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
+import { PageClosing } from '../editorial/primitives/blocks/PageClosing.tsx';
 import { PageHero } from '../editorial/primitives/blocks/scaffold/PageHero.tsx';
 import { PageSection } from '../editorial/primitives/blocks/scaffold/PageSection.tsx';
 import { SectionHeading } from '../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
 import { Badge } from '../editorial/primitives/controls/Badge.tsx';
 import { ControlLink } from '../editorial/primitives/controls/ControlLink.tsx';
-import { Container } from '../editorial/primitives/layout/Container.tsx';
 import { listResetClassName } from '../editorial/primitives/layout/Flow.tsx';
 import { Grid } from '../editorial/primitives/layout/Grid.tsx';
 import { MaterialSymbol } from '../editorial/primitives/media/Symbol.tsx';
@@ -482,16 +482,14 @@ function ToolsIndexRoute() {
 					</Grid>
 				</PageSection>
 			) : null}
-			<ReactionsWidget data={reactions} />
-			{/* Issue #1298 — the legal pointer is page chrome, not a
-			    closing band: `bare` renders the one notice line inside
-			    the canonical container instead of a second full-width
-			    padded section (same treatment as `about` on #1296). */}
-			<div className={css({ paddingBlock: '8' })}>
-				<Container>
-					<PrivacyNoticeCompact {...privacyNotice} bare />
-				</Container>
-			</div>
+			{/* Issue #1657 — the page end is the shared closing band. The
+			    widget used to render bare at the viewport edge here while
+			    `/contact` nested it in a Container; both now resolve to
+			    the same reading measure and the same page-end position. */}
+			<PageClosing
+				reactions={<ReactionsWidget data={reactions} />}
+				notice={<PrivacyNoticeCompact {...privacyNotice} bare />}
+			/>
 		</>
 	);
 }

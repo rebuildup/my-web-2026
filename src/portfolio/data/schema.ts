@@ -21,8 +21,9 @@ import {
  *
  * Import specifiers: the `../i18n/**` imports below carry the `.ts`
  * extension on purpose. `scripts/check-i18n/policy.mjs` and
- * `scripts/capture-i18n/unicode-slug.mjs` load THIS module directly so
- * the CI evidence is produced by the code the Worker ships; Node's
+ * (formerly also `scripts/capture-i18n/unicode-slug.mjs`, removed in
+ * Issue #1621) load THIS module directly so the CI evidence is produced
+ * by the code the Worker ships; Node's
  * type-stripping loader resolves ESM specifiers literally and raises
  * `ERR_MODULE_NOT_FOUND` for an extensionless specifier, so
  * `tsconfig.json#allowImportingTsExtensions` is what lets TypeScript

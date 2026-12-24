@@ -1592,8 +1592,8 @@ a property of the surface:
   `portfolio_unavailable (ref=…)` and no D1 marker anywhere in the
   HTML, and `/` still answers 200 with a degraded reactions widget
   when `reaction_emoji_catalog` is absent.
-- Report: `node scripts/capture-error/redaction-report.mjs`
-  (or `pnpm run capture:error-redaction-report`) renders the page into
+- Report: `pnpm run log:redaction:check` (`scripts/log/redaction-report.mjs`)
+  decided the page; the capture that rendered it into
   `.tmp/`. The page renders the responses the Worker actually produced;
   it contains no credential.
 

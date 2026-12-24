@@ -14,9 +14,9 @@ import type { AnalyticsConsentPanelProps } from './AnalyticsConsent.tsx';
  * is measured). Reading them side by side is how the copy is reviewed
  * without a live grant or a private window.
  *
- * `AllStates` is also what `scripts/capture/site/consent.mjs`
- * screenshots for `docs/verification/privacy/analytics-disabled.webp`,
- * so the committed artefact and the Storybook gallery cannot diverge.
+ * `AllStates` is also what the removed capture (Issue #1621) rendered for
+ * `docs/verification/privacy/analytics-disabled.webp`, so the gallery is
+ * still the one place the five consent states are reviewed side by side.
  *
  * Layout note: the production panel is `position: fixed`. Each gallery
  * row wraps it in a transformed container, which makes that container

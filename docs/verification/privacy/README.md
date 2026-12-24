@@ -18,7 +18,7 @@ Issue #495 — 解析の同意・拒否の挙動。同意が無い document は�
 - **実行手順**: `pnpm exec vitest run src/editorial/measurement
   tests/contract/analytics/consent.test.ts
   tests/contract/privacy/projection.test.ts`
-- **画像**: `pnpm run capture:analytics-consent` が shipped story
+- **画像**: `pnpm run capture:analytics-consent`（Issue #1621 で撤去）が shipped story
   `AllStates` を Vite harness で描画し、1280px で撮影して WebP
   (quality 80, budget 300 kB) に変換する。Issue の `.png` 経路は
   リポジトリの WebP 規約に合わせて置換し、その旨をレポート §1 に記録。

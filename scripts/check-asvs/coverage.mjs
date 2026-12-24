@@ -666,7 +666,6 @@ ${
 <h2>Reproduce</h2>
 <pre>pnpm run asvs:check
 pnpm run asvs:report
-pnpm run verify:asvs-coverage-screenshot
 node --test scripts/check-asvs/coverage.test.mjs</pre>
 <p class="sub">The image is evidence of the ledger; the test and the gate exit code are the authority. This ledger reads the working tree only — no Worker, no network, no D1/R2, no secret.</p>
 

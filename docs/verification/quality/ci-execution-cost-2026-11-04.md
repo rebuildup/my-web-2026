@@ -189,8 +189,8 @@ push run を `refs/heads/887`、PR run を `refs/pull/888/merge` に割り当て
 Issue の記載では `artifact:attestation:check` が manifest を書くとあります。
 `package.json` が実際に公開している動詞を確認したところ、生成できるのは
 **`pnpm run artifact:attestation:check`（= `node scripts/check-artifact/attestation.mjs`
-のデフォルトモード）だけ**でした（`artifact:attestation:report` は別物、
-生成用の `:generate` 等の script は存在しない）。デフォルトモードは
+のデフォルトモード）だけ**でした（生成用の `:generate` 等の script は
+存在しない）。デフォルトモードは
 「`release-assets/supply-chain/<version>/artifact-attestation.json` を生成し、
 生成物を同じバイトに対して検証し、不一致なら fail」する動詞です
 （`--manifest=` 指定時は検証のみ）。つまり `:check` の名前の下に generate +

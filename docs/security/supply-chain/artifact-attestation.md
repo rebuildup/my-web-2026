@@ -166,8 +166,6 @@ pnpm run artifact:attestation:check -- \
   --manifest=release-assets/supply-chain/<version>/artifact-attestation.json \
   --release-tag="v$(node -p "require('./package.json').version")"
 
-# 検証画像を再生成する（documentation tool。validate:* では走らない）
-pnpm run artifact:attestation:report
 ```
 
 | option | 意味 |
@@ -194,8 +192,8 @@ exit code: `0` = PASS、`1` = mismatch / finding、`2` = 入力不正。
 
 ## 5. 正常 / 異常の観測
 
-`pnpm run artifact:attestation:report` は同じ関数から次の 2 状態を
-描画する。画像は証跡の一部であり、証明ではない。挙動は
+`pnpm run artifact:attestation:check` の 2 状態（正常 / 異常）を、
+fixture Build Output に対して観測する。挙動は
 `scripts/check-artifact/attestation.test.mjs` が assertion する。
 
 ### 正常

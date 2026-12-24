@@ -60,8 +60,6 @@ node scripts/check-stale/content-review.mjs --format=html \
 # fixture による 4 状態の検証
 node --test scripts/check-stale/content-review.test.mjs
 
-# 検証画像（WebP）を再生成
-pnpm run verify:stale-text-review-screenshot
 ```
 
 CI では `validate:fast`（`quality/profile.yaml#gates.fast.components`）が同じ

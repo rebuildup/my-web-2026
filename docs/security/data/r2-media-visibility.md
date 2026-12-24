@@ -429,7 +429,6 @@ pnpm run r2:visibility:report
 # and the status-only output contract, with no bucket and no network
 node --test scripts/check-r2-media/key-set.test.mjs
 pnpm run r2:media:audit -- --fixture=quality/fixtures/r2-media-key-set/out-of-allowlist.json
-pnpm run r2:media:audit:report   # -> .tmp/r2-media-key-set-report.html
 
 # the restore procedure (Issue #462): a deleted public image, its
 # refusal and fail-closed states, and the status-only output contract

@@ -111,7 +111,6 @@ gate が黙って通さないよう、以下はすべて **fail**：
 pnpm run compat:check                                 # gate 本体（validate:fast に含まれる）
 node scripts/check-browser/baseline.mjs --json         # 機械可読な結果
 node --test scripts/check-browser/baseline.test.mjs    # fixture suite（20 cases）
-pnpm run verify:browser-baseline-screenshot            # report HTML + WebP を再生成
 ```
 
 期待結果（`src/**` の増加に合わせて scanned files は増える。下の行はこの report を最後に再生成した時点の値）:
@@ -132,9 +131,8 @@ exit 0         # `errors (n)` 行はエラーが 1 件以上あるときだけ�
 - **fixture B**: `capability` fallback を宣言し evidence が実ファイルに存在
   → **warning のみ**（exit 0）
 
-この 2 例は PR 添付の report
-`browser-baseline.webp` にも同じ checker の実行結果として
-載っている（report 内で fixture A / B の判定と exit code を表示）。
+この 2 例の判定と exit code は `scripts/check-browser/baseline.test.mjs` が
+assertion する。
 
 ## snapshot の更新手順
 
@@ -154,14 +152,12 @@ node scripts/check-browser/baseline.mjs --dataset /tmp/web-features.json
 node scripts/check-browser/baseline.mjs --dataset /tmp/web-features.json
 ```
 
-## スクリーンショット
+## 再現
 
-- 保存先: `docs/verification/standards/browser-baseline.webp`
-  （Issue 本文の `browser-baseline.png` と同じ path を使い、拡張子のみ `.webp`。
-  PNG はリポジトリを不必要に膨らませるため commit しない）
-- 生成: `pnpm run verify:browser-baseline-screenshot`
-  （Playwright chromium で HTML report を capture → `sharp` で WebP 化。
-  中間 PNG はメモリ上のみ）
+この記録は以前 committed WebP を対象にしていたが、Issue #1622（unit C/E）で
+証跡 media を撤去したため画像は存在しない。判定は gate の終了コードと、
+fixture を固定した unit test が担保する。
+
 - 同一条件の再現: 上記コマンド。gate が fail のときは report を生成せず終了する。
 
 ## 既知の制約

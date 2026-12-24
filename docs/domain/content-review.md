@@ -150,7 +150,6 @@ pnpm run copy:stale:check                       # テキストレポート
 pnpm run copy:stale:check -- --format=json     # 機械可読
 pnpm run copy:stale:check -- --format=html --out=.tmp/stale.html
 node --test scripts/check-stale/content-review.test.mjs
-pnpm run verify:stale-text-review-screenshot    # 検証画像（WebP）の再生成
 ```
 
 fixture は `test/fixtures/content/stale-review/` にあり、**live tree に

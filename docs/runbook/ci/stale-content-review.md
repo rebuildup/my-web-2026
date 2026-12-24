@@ -212,8 +212,6 @@ node scripts/check-stale/content-review.mjs --format=html \
 # fixture による 4 状態の検証
 node --test scripts/check-stale/content-review.test.mjs
 
-# 検証画像（WebP）を再生成
-pnpm run verify:stale-text-review-screenshot
 ```
 
 fixture は `test/fixtures/content/stale-review/` に 1 つ。4 状態

@@ -98,17 +98,10 @@ file cannot answer with an XML body. These two paths are registered in
 ships a first-class HTTP-route primitive") is exactly when they move
 back into `src/routes/`.
 
-## Regenerating the verification screenshot
+## Verifying the sitemap
 
-The committed screenshot has a committed, reviewable source (same
-convention as Issue #452's D1 report):
-
-```bash
-pnpm run verify:sitemap-screenshot
-# renders the REAL builder over the PORTFOLIO_SEED fixture, serves it
-# as application/xml, and writes docs/verification/seo/sitemap-browser.webp
-```
-
-It runs offline (no `pnpm run dev`, so no Infisical dependency), reads
-no secret, and touches no Cloudflare resource. Intermediate artefacts
-stay in `.tmp/sitemap-verification/`; only the WebP is committed.
+The sitemap builder is exercised by `pnpm run sitemap:ledger:check`
+(the route ledger agrees with the URLs the builder emits) and by the SEO
+status contract (`pnpm run seo:status:check`). Both run offline: no
+`pnpm run dev`, no Infisical dependency, no secret, no Cloudflare
+resource.

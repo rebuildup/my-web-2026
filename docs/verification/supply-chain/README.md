@@ -123,7 +123,6 @@ secret 値のいずれも読まない。release tag の 2 観測は、`--release
 初めて FAIL になることの証跡である。再生成:
 
 ```bash
-pnpm run artifact:attestation:report
 ```
 
 ## Secret scan (Issue #475)

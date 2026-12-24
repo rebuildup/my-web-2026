@@ -167,8 +167,6 @@ pnpm run copy:diff:report -- --base=release-0-7-0
 # fixture による status の検証
 node --test scripts/collect-japanese/text-review.test.mjs
 
-# 検証画像（WebP）を再生成
-pnpm run verify:copy-diff-report-screenshot -- --base=origin/release-0-7-0
 ```
 
 fixture は `test/fixtures/copy/japanese-diff-review/` に 4 件ある。

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { legacySlug } from '../lib/legacy-slug.mjs';
 import { sqlLiteral } from '../lib/sql.mjs';
 
 /**
@@ -16,7 +17,8 @@ import { sqlLiteral } from '../lib/sql.mjs';
  *
  * Helpers covered:
  *   - `classifyAsset(src)`         — external_video / local_file / external_other / unknown
- *   - `deriveSlug(legacyId)`       — shared with the migration script (re-tested here for
+ *   - `deriveSlug(legacyId)`       — `scripts/lib/legacy-slug.mjs` (`legacySlug`);
+ *                                  re-tested here for
  *                                    confidence)
  *   - `contentTypeFromExt(name)`   — file extension → MIME type
  *   - `escapeSql(value)`           — SQL literal escape; the implementation is
@@ -36,7 +38,7 @@ function extract(name) {
 function loadHelpers() {
 	return {
 		classifyAsset: new Function(`${extract('classifyAsset')}; return classifyAsset;`)(),
-		deriveSlug: new Function(`${extract('deriveSlug')}; return deriveSlug;`)(),
+		deriveSlug: legacySlug,
 		contentTypeFromExt: new Function(
 			`${extract('contentTypeFromExt')}; return contentTypeFromExt;`,
 		)(),

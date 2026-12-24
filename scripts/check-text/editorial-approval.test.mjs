@@ -391,7 +391,6 @@ const NON_DISPLAY_FILES = [
 	'src/keyboard/parse/kanata.ts',
 	'src/keyboard/parse/onishi.ts',
 	'src/keyboard/index.ts',
-	'src/keyboard/components/index.ts',
 	'src/legal/inventory.ts',
 	'src/legal/inventory-table.ts',
 ];

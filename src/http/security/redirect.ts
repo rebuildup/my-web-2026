@@ -77,8 +77,6 @@ export const REDIRECT_TARGET_PARAM_NAMES = [
 	'redirect_uri',
 ] as const;
 
-export type RedirectTargetParamName = (typeof REDIRECT_TARGET_PARAM_NAMES)[number];
-
 export type RedirectRejectionReason =
 	/** Absent, `null`, or an empty string — "no target" is not a target. */
 	| 'missing'

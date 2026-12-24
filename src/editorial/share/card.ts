@@ -1,5 +1,4 @@
 import {
-	CANONICAL_ORIGIN,
 	FALLBACK_CARD,
 	FALLBACK_CARD_URL,
 	SITE_LOCALE,
@@ -185,5 +184,5 @@ export function composeSocialCard(input: SocialCardInput): SocialCard {
 	return { meta, image };
 }
 
-/** Canonical URL for a published portfolio path, re-exported for routes. */
-export { CANONICAL_ORIGIN, FALLBACK_CARD_URL, SITE_LOCALE, SITE_NAME, socialCardUrl };
+/** The share-card surface routes import. */
+export { FALLBACK_CARD_URL, SITE_LOCALE, SITE_NAME, socialCardUrl };

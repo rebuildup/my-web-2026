@@ -4,15 +4,26 @@
 一時提出し、repo 本体へ証跡を再蓄積しない」に従い、確定 tree の実画面だけを固定 SHA で
 参照できるようにするための入れ物です。
 
-撮影対象: ブランチ `1568` の HEAD（当時 `48d3ed248`）を `pnpm run build` → `vite preview` で配信し、
-Playwright `chromium` / `deviceScaleFactor: 1` / full-page PNG で撮影。
-解析同意バーは「拒否する」で閉じた状態。
+撮影対象（最新）: スタック tip `482b` の HEAD `94b9e5aa8` を `pnpm run build` → `vite preview`
+（build 後に preview を起動し直した状態）で配信し、Playwright `chromium` /
+`deviceScaleFactor: 1` / full-page PNG で撮影。解析同意バーは「拒否する」で閉じた状態。
+同じ tree で `pnpm run layout:check` は ALL GATES PASS、`node scripts/check-bundle/budget.mjs`
+は PASS（45 枚の高さは下表のとおりで、撮影時の `document.body.scrollHeight` とは
+数 px ずれることがあるため **PNG の画素数を正** としている）。
+
+撮影対象（前回）: ブランチ `1568` の HEAD（当時 `48d3ed248`）。
 
 注意: preview には D1 / R2 の binding が無いため、反応 widget は開発用の
 「Reactions disabled in this environment.」表示になります（本番では実データで描画されます）。
 
 
 **重要（2026-12-25 の撮り直し）**: 以前の版は `vite preview` のプロセスが古い SSR バンドルを保持したまま新しい CSS を配っていたため、Home の `--slide` カスタムプロパティが未定義の状態で撮れていました（実測: 生産は `--slide: min(68%, 1000px)`、その時の preview は空文字）。この版は **build 後に preview を再起動してから**撮り直したもので、同じ測定点で本番と同じ値になることを確認済みです。
+
+**画素の安定性（2026-12-25 再撮影の実測）**: 45 枚のうち 36 枚は前回の撮影とバイト単位で
+同一でした。差し替わった 9 枚は `/home`（3 枚）・`/activity`（3 枚）・`/about` SP・
+`/portfolio` SP・`/tools/prototype` PC1440 で、いずれも高さは変わらず、日付依存の
+表示（相対日付・最終更新）とサブピクセルの差だけです。確定 tree = 同じ画素、と
+読み替えてよいのはこの範囲です。
 
 | ファイル | ページ | viewport | 高さ |
 | --- | --- | --- | --- |

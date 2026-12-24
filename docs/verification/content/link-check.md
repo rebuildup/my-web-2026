@@ -3,7 +3,7 @@
 > 対象 obligation: 公開コンテンツ（`public/**` の HTML と Portfolio の Markdown）。
 > 判定する場所: `scripts/check-content/links.mjs` + `scripts/_content/links.mjs`。
 > CI fixture: `scripts/check-content/links.test.mjs`。
-> 検証成果物: [`link-check-report.webp`](./link-check-report.webp)。
+> 検証成果物: `link-check-report.webp`。
 
 このゲートは「公開してよいか」を決めない。**参照が解決できるか**だけを判定し、
 公開判断と文章の意味は content owner に残す。Issue の完了条件にある

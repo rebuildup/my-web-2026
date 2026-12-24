@@ -7,7 +7,7 @@
 > このスクリプトは判定を二重に持たず、HTML / text の描画は gate 自身の
 > `renderHtml` / `renderText` を使うので、レポートと gate が食い違えない。
 
-![意味差分の評価レポート](meaning-diff-evaluation.webp)
+意味差分の評価レポート
 
 ## 適用対象 / 対象外
 

@@ -9,7 +9,7 @@
 - 運用契約:
   [`docs/security/data/r2-media-visibility.md`](../../security/data/r2-media-visibility.md)
 - 画像:
-  [`r2-public-delivery-gate.webp`](./r2-public-delivery-gate.webp)
+  `r2-public-delivery-gate.webp`
 - 生成: `pnpm run r2:public-delivery:report`
 
 ## 1. 何を確かめたか

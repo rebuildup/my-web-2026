@@ -222,7 +222,7 @@ fixture は `test/fixtures/content/stale-review/` に 1 つ。4 状態
 示す。
 
 検証画像:
-[`docs/verification/content/stale-copy-review.webp`](../../verification/content/stale-copy-review.webp)
+`docs/verification/content/stale-copy-review.webp`
 （検証記録は
 [`docs/verification/content/stale-copy-review.md`](../../verification/content/stale-copy-review.md)）。
 

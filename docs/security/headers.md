@@ -329,7 +329,7 @@ implies a measurement it did not take.
 ### The browser pass
 
 `node scripts/reports/platform/security-header.mjs` regenerates
-[`docs/verification/security/headers-browser.webp`](../../docs/verification/security/headers-browser.webp):
+`docs/verification/security/headers-browser.webp`:
 it re-runs the workerd measurement, re-resolves the `_headers` rules, and
 lets Chromium try the microphone against documents carrying exactly
 those values, including the full iframe chain. The table in §3 is the

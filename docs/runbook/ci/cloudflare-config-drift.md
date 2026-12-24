@@ -178,7 +178,7 @@ Exit codes:
 ### スクリーンショット
 
 コミット済み検証物
-[`docs/verification/security/cloudflare-config-drift.webp`](../../verification/security/cloudflare-config-drift.webp)
+`docs/verification/security/cloudflare-config-drift.webp`
 は `pnpm run cf:config:drift:report` の出力（live verdict + 4 つの異常ケース
 + 1 つの正常ケースの実測結果と status-only の CLI 出力）を撮影したもので
 ある。binding 値・credential は写っていない（生成側が同じ leak guard を

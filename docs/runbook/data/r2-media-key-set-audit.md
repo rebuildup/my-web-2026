@@ -105,7 +105,7 @@ credential 混入しうる入力なので、reason code に丸める）。
 ### スクリーンショット
 
 コミット済み検証物
-[`docs/verification/security/r2-media-key-set-audit.webp`](../../verification/security/r2-media-key-set-audit.webp)
+`docs/verification/security/r2-media-key-set-audit.webp`
 は `pnpm run r2:media:audit:report` の出力（記録済み listing 4 ケースの実測
 verdict ＋ status-only の CLI 出力）を撮影したものである。object key・
 credential・bucket の一覧は写っていない（生成側が leak guard を通している）。

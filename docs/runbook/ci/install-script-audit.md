@@ -151,7 +151,7 @@ dependency が同梱している test fixture
 
 ### スクリーンショット
 
-![install lifecycle script audit](../../verification/supply-chain/install-script-audit.webp)
+install lifecycle script audit
 
 `docs/verification/supply-chain/install-script-audit.webp`
 （Issue が指定した `.png` パスは、中間 PNG を commit せず、

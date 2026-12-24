@@ -66,14 +66,14 @@ Tool 成果物（`/tools/<slug>/app/**`）は before / after とも同一の
 
 | ファイル | 状態 |
 | --- | --- |
-| [before-gate-desktop.webp](./911-fullscreen/before-gate-desktop.webp) | before・同意ゲート・desktop — パンくず band の上に frame は無い |
-| [before-gate-mobile.webp](./911-fullscreen/before-gate-mobile.webp) | before・同意ゲート・mobile |
-| [before-shell-desktop.webp](./911-fullscreen/before-shell-desktop.webp) | before・iframe shell・desktop — **nav + パンくずの下**に frame |
-| [before-shell-mobile.webp](./911-fullscreen/before-shell-mobile.webp) | before・iframe shell・mobile |
-| [after-gate-desktop.webp](./911-fullscreen/after-gate-desktop.webp) | after・同意ゲート・desktop — chrome なし |
-| [after-gate-mobile.webp](./911-fullscreen/after-gate-mobile.webp) | after・同意ゲート・mobile |
-| [after-shell-desktop.webp](./911-fullscreen/after-shell-desktop.webp) | after・iframe shell・desktop — **frame = viewport 全面** |
-| [after-shell-mobile.webp](./911-fullscreen/after-shell-mobile.webp) | after・iframe shell・mobile |
+| before-gate-desktop.webp | before・同意ゲート・desktop — パンくず band の上に frame は無い |
+| before-gate-mobile.webp | before・同意ゲート・mobile |
+| before-shell-desktop.webp | before・iframe shell・desktop — **nav + パンくずの下**に frame |
+| before-shell-mobile.webp | before・iframe shell・mobile |
+| after-gate-desktop.webp | after・同意ゲート・desktop — chrome なし |
+| after-gate-mobile.webp | after・同意ゲート・mobile |
+| after-shell-desktop.webp | after・iframe shell・desktop — **frame = viewport 全面** |
+| after-shell-mobile.webp | after・iframe shell・mobile |
 
 ## 4. chrome を残した状態の確認（同じ preview に対する curl）
 

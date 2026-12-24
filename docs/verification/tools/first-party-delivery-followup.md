@@ -30,8 +30,8 @@
 | 判定 | **不合格**（import は再試行しても失敗）。same-origin 化で CORS エラーは消えたが、worker URL が host root を指す解決不具合は残る。 |
 | 未確認の理由 | worker が 404 のため、PDF 本文・ページ送り・読書状態の復元に到達できない。EPUB / Markdown の取り込みも未確認。 |
 
-証跡: [desktop](./readmark-import-desktop.webp) /
-[mobile](./readmark-import-mobile.webp)（取り込み失敗のインライン通知）。
+証跡: desktop /
+mobile（取り込み失敗のインライン通知）。
 
 ### 1.2 prototype: 同意後の console error
 
@@ -42,8 +42,8 @@
 | 判定 | CORS エラーは**解消**。ただし root 絶対 `/assets/*` を要求する 404 は**残存**（2 chunk + wav）。ゲーム描画自体は継続する。 |
 | 未確認の理由 | タイピングゲームの開始後の入力・採点・結果、ログイン/登録、ランキング画面は未確認。third-party 要求の件数も再測していない（#825 記録の未測定項目と同じ）。 |
 
-証跡: [desktop](./prototype-menu-desktop.webp) /
-[mobile](./prototype-menu-mobile.webp)。
+証跡: desktop /
+mobile。
 
 ### 1.3 pomodoro: localStorage / sessionStorage と再読込
 
@@ -54,12 +54,12 @@
 | 判定 | storage の読み書きは**成功**し、**設定は再読込で残る**。カウントダウン中の残り時間は sessionStorage に更新されず、再読込で初期値に戻る（Tool 側の保存挙動であり、#825 の SecurityError とは別）。 |
 | 未確認の理由 | タイマーの完走・セッション切替・通知、Note / YouTube / Theme / Settings の各機能は未確認。CSS 未適用は #868 として別途確認した。 |
 
-証跡: [開始/停止 desktop](./pomodoro-timer-desktop.webp) /
-[開始/停止 mobile](./pomodoro-timer-mobile.webp) /
-[設定変更 desktop](./pomodoro-settings-persist-desktop.webp) /
-[設定変更 mobile](./pomodoro-settings-persist-mobile.webp) /
-[再読込後 270px desktop](./pomodoro-settings-reload-view-desktop.webp) /
-[再読込後 270px mobile](./pomodoro-settings-reload-view-mobile.webp)。
+証跡: 開始/停止 desktop /
+開始/停止 mobile /
+設定変更 desktop /
+設定変更 mobile /
+再読込後 270px desktop /
+再読込後 270px mobile。
 
 ### 1.4 color-palette: Generate → Copy → Save → 再読込（Issue #770）
 
@@ -70,8 +70,8 @@
 | 判定 | **保存パレットの再読込は合格**。sandbox 時代に保存できなかった #770 の欠落は、現構成で解消している。 |
 | 未確認の理由 | Copy のクリップボード内容そのもの（通知のみ確認）、複数パレットの Load / Del、CSS / Tailwind / JSON など他 export 形式は未確認。 |
 
-証跡: [desktop](./color-palette-reload-desktop.webp) /
-[mobile](./color-palette-reload-mobile.webp)（再読込後の Saved Palettes）。
+証跡: desktop /
+mobile（再読込後の Saved Palettes）。
 
 ## 2. B. Issue 受け入れ操作
 
@@ -84,8 +84,8 @@
 | 判定 | 入力 → QR 描画 → PNG / SVG download は**合格**（magic bytes とサイズで確認）。 |
 | 未確認の理由 | Bulk モード、Email / Phone / WiFi の各入力型、ダウンロードファイルの保存先は未確認。 |
 
-証跡: [desktop](./qr-generator-download-desktop.webp) /
-[mobile](./qr-generator-download-mobile.webp)。
+証跡: desktop /
+mobile。
 
 ### 2.2 #356 svg2tsx — 変換と clipboard
 
@@ -96,8 +96,8 @@
 | 判定 | SVG 入力 → TSX 出力 → copy は**合格**。 |
 | 未確認の理由 | ファイル / URL からの SVG 入力、最適化オプション、`ファイルをダウンロード` は未確認。 |
 
-証跡: [desktop](./svg2tsx-clipboard-desktop.webp) /
-[mobile](./svg2tsx-clipboard-mobile.webp)。
+証跡: desktop /
+mobile。
 
 ### 2.3 #357 sequential-png-preview — 連番 PNG とフレーム切替
 
@@ -108,8 +108,8 @@
 | 判定 | 3 枚以上の連番読み込みと 25 / 50 / 75 / 最後の切替は**合格**。 |
 | 未確認の理由 | フォルダ選択、ZIP 入力、`再生` / `リセット` / `エクスポート` / `グリッド表示` は未確認。 |
 
-証跡: [desktop](./sequential-png-preview-frames-desktop.webp) /
-[mobile](./sequential-png-preview-frames-mobile.webp)。
+証跡: desktop /
+mobile。
 
 ### 2.4 #358 pomodoro — 開始 / 停止 / リセット
 
@@ -120,8 +120,8 @@
 | 判定 | 開始・停止（一時停止）・リセットの数値変化は**合格**。 |
 | 未確認の理由 | タイマー完走、セッション切替、通知。CSS 未適用は #868。 |
 
-証跡: [desktop](./pomodoro-timer-desktop.webp) /
-[mobile](./pomodoro-timer-mobile.webp)。
+証跡: desktop /
+mobile。
 
 ### 2.5 #359 fillgen — テキストから穴埋め問題を生成
 
@@ -132,8 +132,8 @@
 | 判定 | 文章入力 → 穴埋め問題生成は**合格**。 |
 | 未確認の理由 | `HTML` / `React` 出力タブ、採点結果、ページ追加/削除、スタイル設定の反映は未確認。 |
 
-証跡: [desktop](./fillgen-generated-desktop.webp) /
-[mobile](./fillgen-generated-mobile.webp)。
+証跡: desktop /
+mobile。
 
 ### 2.6 #354 pi-game — ラウンド採点の桁数
 
@@ -144,8 +144,8 @@
 | 判定 | ラウンド採点が入力桁数として反映されることを**確認**。旧記録の `0桁` は、`.` を入力しなかった操作に由来し、今回の正しい操作では 10 桁になった。 |
 | 未確認の理由 | ゲーム完走、ベスト記録の保存、全画面ボタンは未確認。 |
 
-証跡: [desktop](./pi-game-score-desktop.webp) /
-[mobile](./pi-game-score-mobile.webp)。
+証跡: desktop /
+mobile。
 
 ### 2.7 #353 text-counter — 再確認
 
@@ -156,8 +156,8 @@
 | 判定 | 文字数・語数の実測表示は**維持**（回帰なし）。 |
 | 未確認の理由 | Copy / Clear、除外オプション（HTML / URL / 半角カナ）、Target / Max Length 超過時の表示は未確認。 |
 
-証跡: [desktop](./text-counter-recheck-desktop.webp) /
-[mobile](./text-counter-recheck-mobile.webp)。
+証跡: desktop /
+mobile。
 
 ### 2.8 #361 code-type-p5 — 再確認
 
@@ -168,8 +168,8 @@
 | 判定 | サンプル表示と再生 UI は**維持**（回帰なし）。 |
 | 未確認の理由 | `Edit Code` の編集と再実行、キー入力によるタイピング判定・スコア、`Pause` からの再開は未確認。 |
 
-証跡: [desktop](./code-type-p5-recheck-desktop.webp) /
-[mobile](./code-type-p5-recheck-mobile.webp)。
+証跡: desktop /
+mobile。
 
 ## 3. C. 既知 defect の確認（修正はしていない）
 

@@ -1,6 +1,6 @@
 # 反復操作時の listener / memory プロファイル（Issue #488）
 
-![interaction listener / memory profile](./interaction-memory-profile.webp)
+interaction listener / memory profile
 
 > **拡張子は Issue のチェックボックスが名指しした `.png` ではなく `.webp`。**
 > Chromium の capture を PNG で持つと 1 枚数百 KB の blob が repository に

@@ -6,7 +6,7 @@
 > component・Storybook preview・薄い route adapter の 4 層を、複製ではなく
 > 実在する 1 つの component で説明する。
 
-![/stack のコンポーネント統合セクション](component-integration-example.png)
+/stack のコンポーネント統合セクション
 
 上記は `http://127.0.0.1:3000/stack`（`pnpm run build` 後の
 `node scripts/tasks/bootstrap.mjs --port=3000` preview）を

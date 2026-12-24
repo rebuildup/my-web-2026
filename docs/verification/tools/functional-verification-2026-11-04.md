@@ -100,8 +100,8 @@
   `0桁` ではない。
 - **終了**: 「**3 to Retry**」が表示されラウンドが終わる。
 - viewport: 1440×900 / 390×844 の**両方**で同じ結果。
-- 証跡: [`pi-game-desktop.webp`](./2026-11-04/pi-game-desktop.webp) /
-  [`pi-game-mobile.webp`](./2026-11-04/pi-game-mobile.webp)
+- 証跡: `pi-game-desktop.webp` /
+  `pi-game-mobile.webp`
 
 ### #355 qr-generator — 文字入力 → QR 描画 → ダウンロード
 
@@ -111,8 +111,8 @@
   （[`first-party-delivery-followup.md`](./first-party-delivery-followup.md) の
   magic bytes 検証時と同じサイズ）。
 - viewport: 1440×900 / 390×844 の**両方**で同じ結果。
-- 証跡: [`qr-generator-desktop.webp`](./2026-11-04/qr-generator-desktop.webp) /
-  [`qr-generator-mobile.webp`](./2026-11-04/qr-generator-mobile.webp)
+- 証跡: `qr-generator-desktop.webp` /
+  `qr-generator-mobile.webp`
 
 ### #358 pomodoro — 開始 / 停止 / リセット
 
@@ -123,29 +123,29 @@
   タイマーが再開する。
 - **リセット**: ダイアログの「リセット」→ **`15:00.00`** に復帰。
 - viewport: 1440×900 / 390×844 の**両方**で同じ結果。
-- 証跡: [`pomodoro-desktop.webp`](./2026-11-04/pomodoro-desktop.webp) /
-  [`pomodoro-mobile.webp`](./2026-11-04/pomodoro-mobile.webp)
+- 証跡: `pomodoro-desktop.webp` /
+  `pomodoro-mobile.webp`
 
 ## 5. 証跡（WebP、quality 82、PNG なし）
 
 `docs/verification/tools/2026-11-04/<slug>-desktop.webp` /
 `<slug>-mobile.webp` の **30 枚**。撮影は主要操作の**後**の frame クリップ。
 
-- [`2026-11-04/prototype-desktop.webp`](./2026-11-04/prototype-desktop.webp) / [mobile](./2026-11-04/prototype-mobile.webp)
-- [`2026-11-04/readmark-desktop.webp`](./2026-11-04/readmark-desktop.webp) / [mobile](./2026-11-04/readmark-mobile.webp)
-- [`2026-11-04/text-counter-desktop.webp`](./2026-11-04/text-counter-desktop.webp) / [mobile](./2026-11-04/text-counter-mobile.webp)
-- [`2026-11-04/color-palette-desktop.webp`](./2026-11-04/color-palette-desktop.webp) / [mobile](./2026-11-04/color-palette-mobile.webp)
-- [`2026-11-04/sequential-png-preview-desktop.webp`](./2026-11-04/sequential-png-preview-desktop.webp) / [mobile](./2026-11-04/sequential-png-preview-mobile.webp)
-- [`2026-11-04/svg2tsx-desktop.webp`](./2026-11-04/svg2tsx-desktop.webp) / [mobile](./2026-11-04/svg2tsx-mobile.webp)
-- [`2026-11-04/business-mail-block-desktop.webp`](./2026-11-04/business-mail-block-desktop.webp) / [mobile](./2026-11-04/business-mail-block-mobile.webp)
-- [`2026-11-04/code-type-p5-desktop.webp`](./2026-11-04/code-type-p5-desktop.webp) / [mobile](./2026-11-04/code-type-p5-mobile.webp)
-- [`2026-11-04/fillgen-desktop.webp`](./2026-11-04/fillgen-desktop.webp) / [mobile](./2026-11-04/fillgen-mobile.webp)
-- [`2026-11-04/qr-generator-desktop.webp`](./2026-11-04/qr-generator-desktop.webp) / [mobile](./2026-11-04/qr-generator-mobile.webp)
-- [`2026-11-04/pomodoro-desktop.webp`](./2026-11-04/pomodoro-desktop.webp) / [mobile](./2026-11-04/pomodoro-mobile.webp)
-- [`2026-11-04/history-quiz-desktop.webp`](./2026-11-04/history-quiz-desktop.webp) / [mobile](./2026-11-04/history-quiz-mobile.webp)
-- [`2026-11-04/pi-game-desktop.webp`](./2026-11-04/pi-game-desktop.webp) / [mobile](./2026-11-04/pi-game-mobile.webp)
-- [`2026-11-04/ae-expression-desktop.webp`](./2026-11-04/ae-expression-desktop.webp) / [mobile](./2026-11-04/ae-expression-mobile.webp)
-- [`2026-11-04/mic-level-desktop.webp`](./2026-11-04/mic-level-desktop.webp) / [mobile](./2026-11-04/mic-level-mobile.webp)
+- `2026-11-04/prototype-desktop.webp` / mobile
+- `2026-11-04/readmark-desktop.webp` / mobile
+- `2026-11-04/text-counter-desktop.webp` / mobile
+- `2026-11-04/color-palette-desktop.webp` / mobile
+- `2026-11-04/sequential-png-preview-desktop.webp` / mobile
+- `2026-11-04/svg2tsx-desktop.webp` / mobile
+- `2026-11-04/business-mail-block-desktop.webp` / mobile
+- `2026-11-04/code-type-p5-desktop.webp` / mobile
+- `2026-11-04/fillgen-desktop.webp` / mobile
+- `2026-11-04/qr-generator-desktop.webp` / mobile
+- `2026-11-04/pomodoro-desktop.webp` / mobile
+- `2026-11-04/history-quiz-desktop.webp` / mobile
+- `2026-11-04/pi-game-desktop.webp` / mobile
+- `2026-11-04/ae-expression-desktop.webp` / mobile
+- `2026-11-04/mic-level-desktop.webp` / mobile
 
 ## 6. 再現手順（実行したコマンド）
 

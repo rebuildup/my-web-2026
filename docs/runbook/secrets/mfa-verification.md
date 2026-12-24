@@ -195,7 +195,7 @@ ledger **全体**が `UNDECIDABLE` になる状態（行を一切出さない）
 > かは owner の決定。決定までは、本 gate に**強制点は無い**と読むこと。
 
 Decision は `quality/profile.yaml`、証跡画像は
-[`docs/verification/security/operator-mfa-checklist.webp`](../../verification/security/operator-mfa-checklist.webp)
+`docs/verification/security/operator-mfa-checklist.webp`
 （生成: `pnpm run verify:operator-mfa-checklist-screenshot`）。
 
 ## 9. 既存 runbook との関係

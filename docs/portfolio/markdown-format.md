@@ -3,7 +3,7 @@
 > 対象 obligation: `src/portfolio/**`（Portfolio の本文は operator が書く Markdown）。
 > 判定する場所: `src/portfolio/markdown/safety.test.tsx`（CI fixture）、
 > `src/portfolio/components/Markdown.stories.tsx`（プレビュー）。
-> 検証成果物: [`docs/verification/content/markdown-format-regression.webp`](../verification/content/markdown-format-regression.webp)。
+> 検証成果物: `docs/verification/content/markdown-format-regression.webp`。
 
 この文書は「何がレンダラに保証され、何はレンダラがしてはいけないか」を決める。
 **レンダラの実装は変えていない。** `src/portfolio/markdown/lexer.ts` と

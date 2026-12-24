@@ -353,7 +353,7 @@ signed with the dummy `BETTER_AUTH_SECRETS` binding that
 `vitest.config.ts` declares. No production secret is read, logged, or
 asserted, and no test contacts a real IdP. Response capture from the
 local run:
-[`verification/security/oauth-negative-tests.webp`](verification/security/oauth-negative-tests.webp).
+`verification/security/oauth-negative-tests.webp`.
 
 ## Write rate limit (Issue #456)
 
@@ -805,7 +805,7 @@ The scope matrix, the fixtures that pin each refusal, and the
 secret-handling invariants live in
 [`docs/security/api/key-scope.md`](security/api/key-scope.md). Its
 measured artefact is
-[`docs/verification/security/api-key-scope-matrix.webp`](verification/security/api-key-scope-matrix.webp)
+`docs/verification/security/api-key-scope-matrix.webp`
 (regenerate with `pnpm run verification:api-key-scope`). Verification is
 local-only: fixtures live in a throwaway Miniflare D1 database, and no
 production endpoint, secret, or operator account is read or written.
@@ -1391,7 +1391,7 @@ also requires re-tuning the "sign-out clears the browser jar" case,
 which by construction requires a cache cookie to clear.)
 
 A redacted transcript of the observed responses is kept at
-[`docs/verification/security/session-logout-e2e.webp`](verification/security/session-logout-e2e.webp).
+`docs/verification/security/session-logout-e2e.webp`.
 
 ## Inventory at 0.1.0
 
@@ -1612,7 +1612,7 @@ a property of the surface:
   HTML, and `/` still answers 200 with a degraded reactions widget
   when `reaction_emoji_catalog` is absent.
 - Screenshot:
-  [`docs/verification/security/error-redaction-page.webp`](verification/security/error-redaction-page.webp),
+  `docs/verification/security/error-redaction-page.webp`,
   regenerated with `node scripts/capture-error/redaction-report.mjs`
   (or `pnpm run capture:error-redaction-report`). The page renders the
   responses the Worker actually produced; it contains no credential.

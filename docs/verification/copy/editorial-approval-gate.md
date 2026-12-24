@@ -9,7 +9,7 @@
 > [`quality/text/editorial-approvals.json`](../../../quality/text/editorial-approvals.json)。
 > この document は gate 実行の仕様書ではない。
 
-![公開日本語 copy の編集レビュー承認 gate](editorial-approval-gate.webp)
+公開日本語 copy の編集レビュー承認 gate
 
 ## before / after と合格基準
 

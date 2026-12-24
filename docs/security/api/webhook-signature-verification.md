@@ -216,7 +216,7 @@ The report generator is itself tested
 and the suite could drift apart with nothing noticing.
 
 The committed screenshot
-[`docs/verification/security/webhook-signature-fixture.webp`](../../verification/security/webhook-signature-fixture.webp)
+`docs/verification/security/webhook-signature-fixture.webp`
 is that report rendered in a browser. The Issue names the `.png` path;
 it is committed as `.webp` (same image, ~180 KB instead of ~680 KB)
 because a PNG of a text table is repo bloat. Regenerate it with

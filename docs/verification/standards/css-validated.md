@@ -171,7 +171,7 @@ fixture が「通る」ことは、fixture 用の緩い語彙を別途用意し�
 - manifest 整合性 4 ケース / tokenizer・parser 3 ケース / repository 2 ケース /
   CLI 1 ケース — 合計 60 cases
 
-PR 添付の report [`css-validated.webp`](./css-validated.webp) にも同じ checker の
+PR 添付の report `css-validated.webp` にも同じ checker の
 実行結果として fixture A（意図的な誤り → exit 1）と fixture B（仕様どおりに書いた
 同じ意図 → exit 0）が載っている。
 

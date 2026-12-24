@@ -414,7 +414,7 @@ says so per run, but a runner without egress turns `baseline` and
 `images-cls-fixture.webp` は Issue #486 が要求するスクリーンショットであり、
 `/design-system` の `07 — Image` セクションで実測した**ブラウザ / CI レポート**である。
 
-![image CLS regression — Issue #486](./images-cls-fixture.webp)
+image CLS regression — Issue #486
 
 このファイルは「その画像が何を主張しているか」の正本。数値は
 `.tmp/image-cls-report.json`（未 commit）にも machine-readable で残る。
@@ -587,7 +587,7 @@ policy / fixture / component を触った changeset と同じ commit で更新�
 
 ## Lazy media / iframe の遅延ロード契約（Issue #487）
 
-![Lazy media / iframe waterfall](lazy-media-waterfall.webp)
+Lazy media / iframe waterfall
 
 > **拡張子は Issue のチェックボックスが名指しした `.png` ではなく `.webp`。**
 > Chromium の full-page capture を PNG で持つと、生成のたびに数百 KB の

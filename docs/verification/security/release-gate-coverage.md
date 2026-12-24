@@ -7,7 +7,7 @@
 - manifest: [`quality/release/gate.json`](../../../quality/release/gate.json)（schema v1）
 - gate: `pnpm run release:gate:check`（`validate:fast` に結線されるので `validate:release` にも載る）
 - report: `pnpm run release:gate:report` → `.tmp/release-gate-report.html`
-- screenshot: `pnpm run verify:release-gate-screenshot` → [`release-gate-missing-check.webp`](release-gate-missing-check.webp)
+- screenshot: `pnpm run verify:release-gate-screenshot` → `release-gate-missing-check.webp`
 - fixtures: `quality/fixtures/release-gate/{pass,missing-required-check,unregistered-command}.json`
 - tests: `node --test scripts/check-release/gate-coverage.test.mjs`
 - profile: [`quality/profile.yaml`](../../../quality/profile.yaml) の `release_gate_coverage` block

@@ -133,7 +133,7 @@ exit 0         # `errors (n)` 行はエラーが 1 件以上あるときだけ�
   → **warning のみ**（exit 0）
 
 この 2 例は PR 添付の report
-[`browser-baseline.webp`](./browser-baseline.webp) にも同じ checker の実行結果として
+`browser-baseline.webp` にも同じ checker の実行結果として
 載っている（report 内で fixture A / B の判定と exit code を表示）。
 
 ## snapshot の更新手順

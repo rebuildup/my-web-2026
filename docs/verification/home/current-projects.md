@@ -8,7 +8,7 @@
 > (このリポジトリの履歴のスナップショット)。
 > この Issue は **Draft のまま**で、owner が値を書き終えるまで Ready にしない。
 
-![現在地セクション (1440 / light)](current-projects-desktop-light.webp)
+現在地セクション (1440 / light)
 
 ## 何を確かめたか
 
@@ -47,9 +47,9 @@ DOM を読み返して**次を判定する。判定は `verdict.ok === true` で
 - マーカーは DOM を書き換えて作っていない。1 回目の訪問で保存された署名を
   **1 件だけ**前回値に書き換えて再読込する、という訪問者と同じ手順で作っている。
 
-![変化マーカー (1440 / light、前回から 1 件更新)](current-projects-change-marker.webp)
+変化マーカー (1440 / light、前回から 1 件更新)
 
-![390 / dark](current-projects-mobile-dark.webp)
+390 / dark
 
 ## 再現手順
 

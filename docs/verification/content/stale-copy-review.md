@@ -8,7 +8,7 @@
 > [`../../../quality/stale-review.json`](../../../quality/stale-review.json)。
 > この document は gate 実行の仕様書ではない。
 
-![公開 copy の review date gate](stale-copy-review.webp)
+公開 copy の review date gate
 
 ## before / after と合格基準
 

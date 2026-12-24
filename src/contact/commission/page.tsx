@@ -233,10 +233,44 @@ function ServicesSection() {
 }
 
 /**
- * The six-step flow as a node timeline: one vertical axis, one
- * numbered node per step, step text beside it — the round-3
- * 図式 shape, not a stack of six boxes.
+ * The six-step flow as a 図式 — two compositions, not one stretched.
+ *
+ * A phone gets the node timeline: one vertical axis, one numbered node per
+ * step, the step text beside it. The six steps are short (a title and a
+ * one-line note), so the same single column on a wide viewport left half of
+ * the reading measure empty and read as scroll fatigue — the "mobile stack
+ * carried into PC" pattern #1551 requirement 2 names. From `md` the flow is a
+ * 3 × 2 map: the number sits above its step and the axis is gone, because the
+ * numbers already carry the order (Issue #1568).
  */
+const processListClass = css({
+	position: 'relative',
+	// The axis exists only where the steps are stacked; from `md` the numbers
+	// carry the order on their own. The track preset comes from `Grid`
+	// (`columns={5}` = 1 / 2 / 3), so the list layout is not restated here
+	// (C-5).
+	_before: {
+		content: '""',
+		position: 'absolute',
+		insetInlineStart: '13px',
+		top: '12px',
+		bottom: '12px',
+		borderInlineStartWidth: '1px',
+		borderInlineStartStyle: 'solid',
+		borderInlineStartColor: 'border.subtle',
+		display: { base: 'block', md: 'none' },
+	},
+});
+
+const processStepClass = css({
+	position: 'relative',
+	display: { base: 'flex', md: 'grid' },
+	alignItems: { base: 'flex-start' },
+	gridTemplateColumns: { md: 'auto' },
+	gap: { base: '4', md: '2' },
+	minWidth: '0',
+});
+
 function ProcessSection() {
 	return (
 		<PageSection rhythm="body" labelledBy="commission-process-heading" name="process">
@@ -247,30 +281,16 @@ function ProcessSection() {
 				titleEn="How a request flows"
 				description="受付再開後の進め方です。見積もりの後に制作が始まり、レビューを経て納品します。"
 			/>
-			<Stack
+			<Grid
 				as="ol"
 				data-testid="commission-steps"
+				columns={5}
 				gap="6"
-				className={cx(
-					listResetClassName,
-					css({
-						position: 'relative',
-						_before: {
-							content: '""',
-							position: 'absolute',
-							insetInlineStart: '13px',
-							top: '12px',
-							bottom: '12px',
-							borderInlineStartWidth: '1px',
-							borderInlineStartStyle: 'solid',
-							borderInlineStartColor: 'border.subtle',
-						},
-						maxWidth: '640px',
-					}),
-				)}
+				rowGap="10"
+				className={cx(listResetClassName, processListClass)}
 			>
 				{COMMISSION_STEPS.map((step) => (
-					<li key={step.step} className={css({ position: 'relative', display: 'flex', gap: '4' })}>
+					<li key={step.step} className={processStepClass}>
 						<span aria-hidden="true" className={css(STEP_MARKER)}>
 							{step.step}
 						</span>
@@ -290,7 +310,7 @@ function ProcessSection() {
 						</div>
 					</li>
 				))}
-			</Stack>
+			</Grid>
 		</PageSection>
 	);
 }

@@ -207,7 +207,6 @@
 	"commands": [
 		"security:disclosure:check",
 		"security:disclosure:report",
-		"verify:security-disclosure-screenshot",
 		"validate:release",
 		"secret:scan",
 		"release:gate:check",

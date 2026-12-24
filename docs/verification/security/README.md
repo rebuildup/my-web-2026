@@ -11,12 +11,12 @@ of trusting the image.
 
 | Artefact | Issue | Regenerate |
 | --- | --- | --- |
-| `frame-ancestors-test.webp` | #448 | `pnpm run verify:frame-ancestors-screenshot` |
-| `csp-report.webp` | #447 | `pnpm run verify:csp-report-only-screenshot` |
+| `frame-ancestors-test.webp` | #448 | 画像は撤去。判定は `pnpm run security:embed:check` と `test/contract/edge/frame-ancestors.test.ts` |
+| `csp-report.webp` | #447 | 画像は撤去。判定は `src/http/policy/contentSecurity.test.ts` と `test/contract/edge/csp-report.test.ts` |
 | `ssrf-url-adapter.webp` | #453 | `pnpm run security:ssrf:report` |
 | `hsts-response.webp` | #446 | `pnpm run verify:hsts-screenshot` |
-| `redirect-validation.webp` | #454 | `pnpm run security:redirect:report` |
-| `headers-browser.webp` | #449 | `node scripts/reports/platform/security-header.mjs` |
+| `redirect-validation.webp` | #454 | 画像は撤去。判定は `pnpm run security:headers:check` と `test/contract/edge/transport-security.test.ts` |
+| `headers-browser.webp` | #449 | 画像は撤去。判定は `pnpm run security:headers:check`（`test/contract/edge/security-headers.test.ts`） |
 | `markdown-xss-fixture.webp` | #451 | capture generator is **not** in the repository — see [`## markdown-xss-fixture.webp`](#markdown-xss-fixturewebp); the same properties are asserted on every push by `pnpm exec vitest run test/contract/media/markdown-xss.test.ts` and by `pnpm run e2e` |
 | `webhook-signature-fixture.webp` | #463 | `pnpm run webhook:fixture:report` |
 | `integration-scope-review.webp` | #464 | `pnpm run verify:integrations-scope-screenshot` |
@@ -25,13 +25,13 @@ of trusting the image.
 | `reactions-rate-limit.webp` | #456 | `pnpm run verification:write-rate-limit` |
 | `tool-artifact-inventory.webp` | #466 | `pnpm run verify:tool-artifact-inventory-screenshot` |
 | `release-gate-missing-check.webp` | #508 | `pnpm run verify:release-gate-screenshot` |
-| `security-txt-browser.webp` | #468 | `pnpm run verify:security-txt-screenshot` |
+| `security-txt-browser.webp` | #468 | 画像は撤去。判定は `src/http/security-txt/document.test.ts` と `src/http/security-txt/router.test.ts` |
 | `secrets-status-only.webp` | #477 | `pnpm run secrets:status:report` |
-| `disclosure-runbook.webp` | #478 | `pnpm run verify:security-disclosure-screenshot` |
+| `disclosure-runbook.webp` | #478 | 画像は撤去。判定は `pnpm run security:disclosure:check` |
 | `threat-model-diagram.webp` | #479 | `pnpm run verify:threat-model-screenshot` |
 | `operator-mfa-checklist.webp` | #469 | `pnpm run verify:operator-mfa-checklist-screenshot` |
 | `r2-restore-proof.webp` | #462 | `pnpm run r2:restore:proof:report` |
-| `d1-backup-restore.webp` | #461 | `pnpm run verify:d1-archive-restore-screenshot` |
+| `d1-backup-restore.webp` | #461 | 画像は撤去。判定は `pnpm run d1:backup:proof` |
 | `cloudflare-config-drift.webp` | #480 | `pnpm run cf:config:drift:report` |
 | `anomaly-monitor-fixture.webp` | #481 | `pnpm run verify:anomaly-monitor-screenshot` |
 | `r2-public-delivery-gate.webp` | #634 | `pnpm run r2:public-delivery:report` — see [`## r2-public-delivery-gate.webp`](#r2-public-delivery-gatewebp-issue-634) |
@@ -73,7 +73,6 @@ pnpm run verify:anomaly-monitor-screenshot # -> この画像（WebP）
 ```bash
 pnpm run security:disclosure:check             # 判定（exit 0 / 1 / 2）
 pnpm run security:disclosure:report            # .tmp/security-disclosure-report.html
-pnpm run verify:security-disclosure-screenshot # WebP at the path above
 ```
 Issue は `disclosure-runbook.png` と書いているが、同ディレクトリの他 artefact
 と同じく WebP で納める（Playwright は WebP を書けないため、メモリ上の capture
@@ -122,7 +121,6 @@ bucket/key 一覧を写していない。
 
 ```bash
 pnpm run d1:backup:proof                    # local D1 に対する 7 ケース
-pnpm run verify:d1-archive-restore-screenshot # -> この画像（WebP）
 ```
 手順と失敗時の code 一覧、実テスト DB での operator 手順は
 [`docs/runbook/d1-archive-restore.md`](../../runbook/data/d1-backup-restore.md)
@@ -378,11 +376,7 @@ suite, and re-encodes the screenshot in memory with `sharp`. No
 production request, credential, or D1/R2 mutation is involved. The
 matching browser contract is `browser/security/csp-report.spec.ts`.
 
-Regenerate with:
-
-```bash
-pnpm run verify:csp-report-only-screenshot
-```
+The image is gone; the judgement is the gate.
 
 ## `log-redaction-test.webp`
 
@@ -432,7 +426,6 @@ matrix of 38 destinations — 3 fetched, 35 refused.
 Regenerate with:
 
 ```bash
-pnpm run verify:frame-ancestors-screenshot
 node scripts/capture-ssrf-url/adapter-report.mjs
 ```
 
@@ -516,11 +509,7 @@ temporary file, and refuses to write anything that is not WebP.
    string; the script fetches nothing off-origin, sends no credential,
    and only renders local HTML in Chromium.
 
-Regenerate with:
-
-```bash
-pnpm run security:redirect:report
-```
+The image is gone; the judgement is the gate.
 
 Add `--html .tmp/report.html` to dump the markup the image renders. The
 script exits non-zero if any response is neither `200` nor a

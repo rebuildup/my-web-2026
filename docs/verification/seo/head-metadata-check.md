@@ -64,16 +64,14 @@ pnpm run seo:head:check -- --live http://localhost:5173 --json
 `/portfolio/$slug` は sample 行（`my-web-2026`）、`/tools/$slug` は sample（`prototype`）で検証されるため、
 live 実行先の D1 に published 行が無いと `/portfolio/my-web-2026` は 404 になり finding になる。
 
-### このスクリーンショットの再生成
+### この記録の再生成
 
 ```bash
-pnpm run verify:seo-head-screenshot
+pnpm run seo:head:check -- --live http://localhost:5173 --html .tmp/seo-head-report.html
 ```
 
-`test/contract/seo/head.test.ts` を JSON reporter で実行し、結果を HTML 化
-（`.tmp/seo-head-report.html`）してから、インストール済み chromium で撮影し sharp で
-`resize({ width: 1600, withoutEnlargement: true })` + `webp({ quality: 80 })` へ変換する。
-中間 PNG はメモリ内に留まり、commit されるのは WebP のみ。
+`test/contract/seo/head.test.ts` の判定を HTML 化して `.tmp/` に置く。画像版の
+renderer（chromium で撮影し `sharp` で WebP へ変換していた）は Issue #1621 で削除した。
 
 ## このゲートが見つけた実際の欠陥（Issue #418 で修正）
 

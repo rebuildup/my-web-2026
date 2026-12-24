@@ -650,9 +650,8 @@ ${probes
 <h2>8. Reproduce</h2>
 <pre>pnpm run security:disclosure:check     # gate (exit 0 / 1 / 2)
 pnpm run security:disclosure:report    # this page at .tmp/security-disclosure-report.html
-pnpm run verify:security-disclosure-screenshot   # the committed WebP
 node --test scripts/check-security/disclosure.test.mjs   # the authority</pre>
-<p class="sub">The image is evidence of the ledger; the exit code and
+<p class="sub">This page is evidence of the ledger; the exit code and
 <code>node --test scripts/check-security/disclosure.test.mjs</code> are the authority. This report reads the
 working tree only — no Worker, no network, no D1/R2, no secret, and it merges nothing.</p>
 </section>

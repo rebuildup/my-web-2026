@@ -58,7 +58,7 @@ storybook-static/
 
 # Release artifacts
 #
-# `release-assets/portfolio/<version>/` IS tracked (the publish path
+# `src/portfolio/publication/<version>/` IS tracked (the publish path
 # verifies it). `release-assets/supply-chain/<version>/` is generated
 # instead: `pnpm run sbom:check` regenerates the CycloneDX document in
 # memory and fails closed when the staged file stops matching

@@ -38,12 +38,12 @@ describe('check-release-assets — version/dir derivation', () => {
 	it('derives the manifest path from the version', () => {
 		assert.equal(
 			manifestRelativePathFor(FIXTURE_VERSION),
-			`release-assets/portfolio/${FIXTURE_VERSION}/manifest.json`,
+			`src/portfolio/publication/${FIXTURE_VERSION}/manifest.json`,
 		);
 	});
 
 	it('derives the version directory from the version', () => {
-		assert.equal(versionDirFor(FIXTURE_VERSION), `release-assets/portfolio/${FIXTURE_VERSION}`);
+		assert.equal(versionDirFor(FIXTURE_VERSION), `src/portfolio/publication/${FIXTURE_VERSION}`);
 	});
 
 	it('reads the version from package.json text', () => {

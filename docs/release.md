@@ -25,7 +25,7 @@ below remain literal records.
 1. Decide target version, sprint window, release date.
 2. Branch `release-x-y-z` from `main`. In the cut commit, set
    `package.json#version` to `<version>` AND stage
-   `release-assets/portfolio/<version>/` in the same step: when the
+   `src/portfolio/publication/<version>/` in the same step: when the
    portfolio publication inputs changed, author the new directory; when
    unchanged, copy the previous version directory and swap the version
    references (e.g. `manifest.release`). A version-only cut is born red —

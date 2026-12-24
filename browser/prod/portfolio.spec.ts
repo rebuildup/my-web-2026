@@ -36,7 +36,7 @@ import { expect, test } from '@playwright/test';
 //
 //   - No D1 writes, no R2 writes, no auth mutations.
 //   - No reset / clearCookies against any production storage.
-//   - release-assets/portfolio/<version>/manifest.json is treated
+//   - src/portfolio/publication/<version>/manifest.json is treated
 //     as the source of truth; the version segment is derived from
 //     package.json#version at test load time. Every assertion
 //     iterates over assets[] rather than hard-coding the current
@@ -89,8 +89,9 @@ function loadManifest(): Manifest {
 	};
 	const manifestPath = resolve(
 		repoRoot,
-		'release-assets',
+		'src',
 		'portfolio',
+		'publication',
 		pkg.version,
 		'manifest.json',
 	);

@@ -52,8 +52,8 @@ const REPO_ROOT = resolve(HERE, '../../');
 
 // Path to the shipped release manifest, derived from the current
 // package.json#version. Used by the integration tests below.
-const SHIPPED_MANIFEST_PATH = `release-assets/portfolio/${RELEASE_VERSION}/manifest.json`;
-const SHIPPED_ASSETS_ROOT = join(REPO_ROOT, 'release-assets', 'portfolio', RELEASE_VERSION);
+const SHIPPED_MANIFEST_PATH = `src/portfolio/publication/${RELEASE_VERSION}/manifest.json`;
+const SHIPPED_ASSETS_ROOT = join(REPO_ROOT, 'src', 'portfolio', 'publication', RELEASE_VERSION);
 
 // -----------------------------------------------------------------------
 // Test fixtures.
@@ -111,7 +111,7 @@ function makeManifest(overrides = {}) {
 				slug: 'multislicer',
 				title: 'MultiSlicer',
 				asset_filename: '20250503_multi.jpg',
-				asset_relative_path: 'multislicer/20250503_multi.jpg',
+				asset_relative_path: 'assets/20250503_multi.jpg',
 				r2_key: 'portfolio/multislicer/20250503_multi.jpg',
 				content_type: 'image/jpeg',
 				byte_size: 100,
@@ -472,10 +472,10 @@ describe('sha256OfFile', () => {
 });
 
 // -----------------------------------------------------------------------
-// 6. release-assets/portfolio/${version}/manifest.json integration.
+// 6. src/portfolio/publication/${version}/manifest.json integration.
 // -----------------------------------------------------------------------
 
-describe('release-assets manifest integration', () => {
+describe('publication manifest integration', () => {
 	it('loads and validates the shipped manifest', () => {
 		const manifest = loadManifest(SHIPPED_MANIFEST_PATH);
 		assert.equal(manifest.release, RELEASE_VERSION);

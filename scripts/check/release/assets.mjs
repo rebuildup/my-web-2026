@@ -3,7 +3,7 @@
  * Fail-closed release-asset staging gate (Issue #308).
  *
  * Release cuts bump `package.json#version` without staging
- * `release-assets/portfolio/<version>/`, so the cut commit is born red:
+ * `src/portfolio/publication/<version>/`, so the cut commit is born red:
  * `scripts/publish/portfolio-production.test.mjs` derives its shipped
  * manifest path from the version and fails closed, producing a cascade
  * of downstream failures that mask the single direct cause. This gate
@@ -13,7 +13,7 @@
  * What it checks (cheap by design — no hashing; hash verification
  * belongs to the existing publish-portfolio-production test):
  *
- *   1. `release-assets/portfolio/<version>/manifest.json` exists, where
+ *   1. `src/portfolio/publication/<version>/manifest.json` exists, where
  *      `<version>` is derived from `package.json#version` (the sole
  *      version source per AGENTS.md section 1 — never hard-coded here).
  *   2. Every `asset_relative_path` listed in that manifest exists on
@@ -47,12 +47,12 @@ export function releaseVersionFromPackageJson(packageJsonText) {
 
 /** Repo-relative manifest path for a release version. */
 export function manifestRelativePathFor(version) {
-	return `release-assets/portfolio/${version}/manifest.json`;
+	return `src/portfolio/publication/${version}/manifest.json`;
 }
 
 /** Repo-relative directory holding a release version's staged assets. */
 export function versionDirFor(version) {
-	return `release-assets/portfolio/${version}`;
+	return `src/portfolio/publication/${version}`;
 }
 
 /** Canonical remedy text shared by every failure shape of this gate. */

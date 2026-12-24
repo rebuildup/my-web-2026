@@ -684,7 +684,7 @@ describe('the real repository', () => {
 
 	it('documents every required row with a repository path', () => {
 		for (const row of result.rows.filter((candidate) => candidate.required)) {
-			assert.match(row.documentation ?? '', /^(docs|browser|e2e|quality)\//, `${row.id}`);
+			assert.match(row.documentation ?? '', /^(docs|tests\/browser|e2e|quality)\//, `${row.id}`);
 		}
 	});
 });

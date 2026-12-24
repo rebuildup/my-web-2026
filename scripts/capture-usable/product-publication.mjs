@@ -33,7 +33,7 @@
  * merges the project's `vite.config.ts`, and the
  * `@cloudflare/vite-plugin` + TanStack Start plugins in it take over
  * the output. There is therefore no static gallery to photograph.
- * That defect is recorded in `scripts/capture-error/state-gallery.mjs`
+ * That defect is recorded in `scripts/lib/capture.mjs`
  * (Issue #501) and `scripts/check-table/code-a11y.mjs` (Issue #407).
  *
  * `storybook dev` itself DOES work (measured 2026-10-31:

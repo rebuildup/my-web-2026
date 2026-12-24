@@ -69,7 +69,7 @@ Issue の完了条件「Miro の少なくとも 2 価値を独立の問いとし
 
 ### なぜ `storybook dev` ではなく harness なのか
 
-`pnpm run build-storybook` はこの repository では manager-only の静的ビルドになる（`@storybook/react-vite` builder がプロジェクトの `vite.config.ts` を merge し、Cloudflare / TanStack Start plugin が preview の出力先を取る。出力に `iframe.html` が無い）。同じ事実を `scripts/capture-error/state-gallery.mjs`（#501）と `scripts/capture-handle/map.mjs`（#524）が記録している。
+`pnpm run build-storybook` はこの repository では manager-only の静的ビルドになる（`@storybook/react-vite` builder がプロジェクトの `vite.config.ts` を merge し、Cloudflare / TanStack Start plugin が preview の出力先を取る。出力に `iframe.html` が無い）。同じ事実を `scripts/capture-handle/map.mjs`（#524）と、撤去済みの `scripts/capture-error/state-gallery.mjs`（#501、Issue #1621）が記録している。
 
 capture は長-lived な dev server に依存しないため `.tmp/` に Vite harness を生成し、**shipped story module を直接 import** して、その story が持つ `render()` 出力をレンダリングする。harness が描くものは「コピーした preview」ではなく「shipping されている preview そのもの」なので、capture と Storybook surface は乖離しない。
 

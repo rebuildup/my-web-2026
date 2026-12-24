@@ -21,7 +21,7 @@
  * static build (no `iframe.html`): the `@storybook/react-vite` builder
  * merges the project's `vite.config.ts`, and the `@cloudflare/vite-plugin`
  * + TanStack Start plugins in it take over the output. That defect is
- * recorded in `scripts/capture-error/state-gallery.mjs` (Issue #501)
+ * recorded in `scripts/lib/capture.mjs` (Issue #501)
  * and `scripts/check-table/code-a11y.mjs` (Issue #407).
  *
  * `storybook dev` itself DOES start and DOES render the stories
@@ -97,7 +97,7 @@ export const HARNESS_DIST = '.tmp/brand-name-meanings/harness-dist';
 /**
  * Committed captures are WebP: width cap, quality, and a size budget.
  *
- * The budget is the one `scripts/capture-error/state-gallery.mjs`
+ * The budget is the one `scripts/lib/capture.mjs`
  * declares for the first committed verification image, so the two
  * artefacts are comparable.
  */
@@ -453,7 +453,7 @@ async function main() {
 			budgetBytes: SCREENSHOT_BUDGET_BYTES,
 			issuePathSubstituted: 'docs/verification/brand/361do-name-meanings.png -> .webp',
 			harness:
-				'`pnpm exec storybook dev` cannot start in this repository (the Cloudflare Vite plugin requires Worker secrets), so the shipped story module is rendered through a generated Vite harness — the same answer as scripts/capture-error/state-gallery.mjs.',
+				'`pnpm exec storybook dev` cannot start in this repository (the Cloudflare Vite plugin requires Worker secrets), so the shipped story module is rendered through a generated Vite harness — the same answer as scripts/lib/capture.mjs.',
 			reproducible:
 				'the encode step is deterministic; the browser capture is not byte-reproducible',
 		},

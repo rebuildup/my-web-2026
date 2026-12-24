@@ -24,7 +24,7 @@
 | 本番非破壊 | 外部通信なし。loopback 配信のみ。deploy / binding / secret の読み出しは無い |
 
 `build-storybook` がこの repository では manager-only の静的ビルドに
-なるため（`scripts/capture-error/state-gallery.mjs` 参照）、capture は
+なるため（`scripts/lib/runtime/server.mjs` 参照）、capture は
 story module を直接 import する harness で行う。撮影されるのは
 Storybook surface と同一の `render()` 出力であり、乖離しない。
 

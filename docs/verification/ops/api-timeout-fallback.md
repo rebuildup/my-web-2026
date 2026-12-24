@@ -133,7 +133,7 @@ GitHub の repository payload には `subscribers_count` / `network_count` / `pe
 2. **どの capability が adapter を消費するか**。`docs/domain/surface/integrations.md` の観測条件（2 以上の consumer / 独立した auth・rate limit lifecycle）が揃うまで `not integrated` のまま。
 3. **Storybook build の修正**は別 ticket。capture harness はその修正に依存しない。
 4. **`external-api` の reverse import guard を `scripts/check/repo/architecture.mjs` に登録するか**。現状登録されているのは `external-api -> {home, routes, portfolio, about, cloudflare, http}` の一方向だけで、`home` / `portfolio` / `about` / `routes` からの reverse edge は機械的に守られていない（現在はどの file も import していない）。promotion 時に「capability が採用した」ことを明示する mechanism にするかは owner 判断。
-5. **capture harness の重複**。`scripts/capture-api/timeout-fallback.mjs`（本 PR）と `scripts/capture-error/state-gallery.mjs`（branch `501`）は同形の約 420 行。共通 `scripts/_capture-harness.mjs` へ昇格させるかは AGENTS.md §3 の promotion 規則による owner 調整事項。
+5. **capture harness の重複**（解決済み）。`scripts/capture-error/state-gallery.mjs` は Issue #1621 で撤去し、同形だった helper は `scripts/lib/capture.mjs`（WebP 予算・出力先の検査）と `scripts/lib/runtime/server.mjs`（loopback 配信）へ昇格した。
 6. **失敗語彙の visitor 向け文言**。閉じた語彙としての一貫性は固定済みだが、日本語の文言（特に `応答时间内.timeout`）は出荷前に owner がレビューすること。
 
 ## 8. 再生成方法

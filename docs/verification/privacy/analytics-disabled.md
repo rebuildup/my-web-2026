@@ -24,7 +24,7 @@
 
 Issue は `docs/verification/privacy/analytics-disabled.png` を指定しているが、
 本リポジトリの検証画像は **WebP** で commit する規約であり、
-`scripts/capture-error/state-gallery.mjs`（Issue #501）がその先例である。
+`scripts/lib/capture.mjs`（Issue #501 の harness から昇格）がその先例である。
 撤去した `scripts/capture/site/consent.mjs` は `.webp` 以外の出力先を拒否し、
 中間 PNG は `.tmp/` に置いて削除する。この差分は PR 本文にも記載する。
 

@@ -92,8 +92,8 @@ import {
 	SCREENSHOT_QUALITY,
 	assertWebpOutputPath,
 	screenshotBudgetVerdict,
-	serveDirectory,
-} from '../capture-error/state-gallery.mjs';
+} from '../lib/capture.mjs';
+import { serveDirectory } from '../lib/runtime/server.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 

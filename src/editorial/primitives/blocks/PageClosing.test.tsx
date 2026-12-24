@@ -5,7 +5,7 @@ import { PageClosing } from './PageClosing.tsx';
 /**
  * PageClosing contract (Issue #1657).
  *
- * The owner's v0.26.3 review found the same reaction widget rendered
+ * The owner's production review found the same reaction widget rendered
  * at four widths: `/portfolio` nested it in a second `Container`
  * inside its own measure track (736px), `/contact` wrapped it in a
  * padded band, `/tools` and `/projects/dotfiles` rendered it bare at

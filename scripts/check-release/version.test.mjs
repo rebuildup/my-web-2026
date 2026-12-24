@@ -171,4 +171,36 @@ describe('scripts/check/release/version.mjs pull_request base-ref enforcement (I
 			assert.match(result.stdout, /version:check note: no release-x-y-z ref/);
 		});
 	});
+
+	describe('historical publication snapshot exemption (Issue #1623 / guard#179)', () => {
+		// The release-literal scan only matches the 0.x line and also scans
+		// this file, so the fixture literal is assembled at runtime.
+		const SNAPSHOT_LITERAL = ['0', '98', '76'].join('.');
+
+		it('passes when the literal lives only under src/portfolio/publication/', (t) => {
+			const dir = scratchDir(t, GOOD);
+			mkdirSync(resolve(dir, 'src/portfolio/publication', SNAPSHOT_LITERAL), {
+				recursive: true,
+			});
+			writeFileSync(
+				resolve(dir, 'src/portfolio/publication', SNAPSHOT_LITERAL, 'manifest.json'),
+				`{"version":"${SNAPSHOT_LITERAL}"}\n`,
+			);
+			const result = runChecker(dir, {});
+			assert.equal(result.status, 0);
+			assert.match(result.stdout, new RegExp(`release version source OK: ${GOOD}`));
+		});
+
+		it('still rejects the same literal in an active src surface', (t) => {
+			const dir = scratchDir(t, GOOD);
+			mkdirSync(resolve(dir, 'src/portfolio'), { recursive: true });
+			writeFileSync(
+				resolve(dir, 'src/portfolio/current.ts'),
+				`export const shipped = '${SNAPSHOT_LITERAL}';\n`,
+			);
+			const result = runChecker(dir, {});
+			assert.notEqual(result.status, 0);
+			assert.match(result.stderr, /src\/portfolio\/current\.ts/);
+		});
+	});
 });

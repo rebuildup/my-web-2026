@@ -79,8 +79,16 @@ const activePaths = [
 	...collectFiles('browser'),
 	...collectFiles('scripts'),
 ];
+// `src/portfolio/publication/<version>/` holds published release snapshots:
+// explicitly historical records whose manifests legitimately name past
+// releases (guard#179 / Issue #1623).
+const historicalRecordPrefixes = ['src/portfolio/publication/'];
 const releaseLiteral = /(?<![\d.])v?0\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?![\d.])/;
-const offenders = activePaths.filter((path) => releaseLiteral.test(readFileSync(path, 'utf8')));
+const offenders = activePaths.filter(
+	(path) =>
+		!historicalRecordPrefixes.some((prefix) => path.startsWith(prefix)) &&
+		releaseLiteral.test(readFileSync(path, 'utf8')),
+);
 if (offenders.length > 0) {
 	throw new Error(
 		[

@@ -145,6 +145,7 @@ export const PUBLISHED_CONTENT_ROOTS = [
 export const PUBLISHED_CONTENT_EXCLUDE_PREFIXES = [
 	'public/share/',
 	'src/portfolio/notion/snapshot.json',
+	'src/portfolio/publication/',
 ];
 
 /**
@@ -210,6 +211,11 @@ export const PUBLISHED_CONTENT_NOT_SCANNED = [
 		surface: 'src/portfolio/notion/snapshot.json',
 		reason:
 			'the committed projection of the owner-controlled Notion data source: its publication decision is the per-record status / visibility the owner sets in that data source (and the migration publication ledger), its prose is not authored in this repository, and the corpus holds synthetic fixtures only — so no owner-approved record covering its literals can exist here. The residual personal-data-shaped candidates this surface carries are stated in docs/security/data/privacy.md, not hidden',
+	},
+	{
+		surface: 'src/portfolio/publication/',
+		reason:
+			'the versioned publication snapshots moved here from release-assets/ (Issue #1623 / guard#179): each manifest records an already-shipped release whose publication decision was made by the release process and the owner at publish time, and no visitor reads these files — the site renders portfolio data from its own obligations, while scripts/publish and scripts/check consume the snapshots. Re-scanning them would re-open decided publications on every snapshot addition, the same failure mode the notion/snapshot.json exclusion records',
 	},
 ];
 

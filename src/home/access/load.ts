@@ -2,7 +2,7 @@ import { env } from 'cloudflare:workers';
 import { createServerFn } from '@tanstack/react-start';
 import { getRequestUrl } from '@tanstack/react-start/server';
 import { z } from 'zod';
-import type { GetCountOutput, RecordHitOutput } from '../../http/access/schema.ts';
+import type { GetCountOutput } from '../../http/access/schema.ts';
 import { createAuditLogger } from '../../logging/logger.ts';
 import type { DataSourceDescriptor } from '../status/data-source.ts';
 import { readProductionCounter } from './production-read.ts';
@@ -228,4 +228,3 @@ export const getHomeCounter = createServerFn({ method: 'GET' })
 
 // Re-export the upstream types so the rest of the home does not need
 // to import from src/http.
-export type { RecordHitOutput, GetCountOutput };

@@ -7,8 +7,6 @@
 		"exports cloudflare.config.ts default",
 		"exports scripts/_dev/vars-reader.mjs buildLocalApiModeConfigOverride",
 		"exports scripts/_seo/status-contract.mjs SURFACES",
-		"exports scripts/cf/build-output.mjs ASSETS_DIR",
-		"exports src/editorial/share/card.ts CANONICAL_ORIGIN",
 		"files scripts/intl/format-report.mjs",
 		"files scripts/intl/format-shoot.mjs",
 		"files scripts/layout/audit-check.mjs",
@@ -20,10 +18,7 @@
 		"files scripts/upload/portfolio-media.mjs",
 		"files scripts/verify/portfolio.mjs",
 		"types src/cloudflare/identity/better-auth.ts Auth",
-		"types src/home/access/load.ts GetCountOutput",
-		"types src/home/access/load.ts RecordHitOutput",
 		"types src/http/access/schema.ts AccessCounterRow",
-		"types src/http/security/redirect.ts RedirectTargetParamName",
 		"types src/http/webhooks/signature.ts WebhookSignedMaterial",
 		"types src/reactions/emoji-catalog.ts ReactionEmojiRow"
 	]

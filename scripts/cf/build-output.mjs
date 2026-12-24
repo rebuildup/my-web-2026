@@ -32,10 +32,6 @@ export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..
 
 /** The Build Output root the cf native path produces. */
 export const BUILD_OUTPUT_DIR = join(REPO_ROOT, '.cloudflare', 'output', 'v0');
-/** The default (entry) Worker's output. */
-export const WORKER_OUTPUT_DIR = join(BUILD_OUTPUT_DIR, 'workers', 'default');
-/** The deploy artifact's static assets. */
-export const ASSETS_DIR = join(WORKER_OUTPUT_DIR, 'assets');
 /** Client build tree; the source the Tool bundles are built into. */
 export const CLIENT_DIR = join(REPO_ROOT, 'dist', 'client');
 

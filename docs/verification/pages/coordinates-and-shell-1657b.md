@@ -61,12 +61,33 @@ v0.26.3 本番の owner 再監査（#1551）が求める「共通の実表示座
 （`PublicNav` の設計どおり）。マーカーが 1 度も失われないことは、document の再読込も header の
 remount も起きていないことの直接の証拠である。
 
+## 3.3 見出しと landmark（同じ実測の副産物）
+
+全公開ルートの**描画後 DOM** を測ったところ、3 面でページ唯一の `<h1>` が `<main>` の外にあった。
+
+| 面 | 実測 | 内容 |
+| --- | --- | --- |
+| `/activity` `/commission` `/privacy` | h1 が `main` の外 | `PageHero` が `<main>` の兄弟として描かれていた。landmark で移動する読者は、ページ題名に会わずに本文へ着く（`/design-system` は #1321 で解消済み）|
+| `/keyboard` | h1 id = `_R_r36_-title` | `useId()` 由来の生成 id。`aria-labelledby` と共有 URL 断片が、描画ごとに変わる値を見ていた |
+
+修正: hero を `<main id="main">` の内側へ（3 面）。`/keyboard` は見出し id を
+`keyboard-title` / `keyboard-layers-heading` に固定し、`useId` は tab / panel の
+対応付け（インスタンスごとの一意性が要る場所）にだけ残した。
+
+再発防止は**描画後 DOM のテスト**: `tests/browser/a11y/public-routes.spec.ts` が
+公開ルートごとに「`<main>` 1 個・`<h1>` 1 個・h1 は main の内側・id は authored な
+lowercase kebab」を assert する。axe の `landmark-one-main` は main の存在しか、
+`page-has-heading-one` は h1 の存在しか見ないため、入れ子は機械では見えていなかった。
+
+実測（15 コンテンツ route）: すべて `<main>` 1・`<h1>` 1・h1 in main・authored id、
+overflow 0。`/tools/prototype` は Tool が viewport を所有する shell（#911）なので対象外。
+
 ## 4. 検証
 
 - `pnpm run build`（production）+ `vite preview`
 - `node scripts/layout/audit-check.mjs <preview>` — ALL GATES PASS（1280 / 375）
 - `pnpm run validate:fast` — **75/75**
-- `npx playwright test tests/browser/a11y/public-routes.spec.ts tests/browser/nav.spec.ts` — **37 pass / 1 skip**
+- `npx playwright test tests/browser/a11y/public-routes.spec.ts` — **37 pass**（うち描画後 landmark / h1 構造 15 件）
 - `npx tsc --noEmit` — clean、`biome check` — clean
 
 ## 5. 残り

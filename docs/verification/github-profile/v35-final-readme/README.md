@@ -13,10 +13,10 @@
 
 | シナリオ | 動画 | 収録 |
 | --- | --- | --- |
-| Desktop Dark — Cold 通常スクロール | [readme-desktop-dark-scroll.mp4](./readme/readme-desktop-dark-scroll.mp4) | 1280×900、508 frames / 11.77s（~43fps） |
-| Desktop Light — Cold 通常スクロール | [readme-desktop-light-scroll.mp4](./readme/readme-desktop-light-scroll.mp4) | 1280×900、573 frames / 14.68s（~39fps） |
-| Mobile Dark — Cold 通常スクロール | [readme-mobile-dark-scroll.mp4](./readme/readme-mobile-dark-scroll.mp4) | 390×844、394 frames / 13.79s（~28fps） |
-| Mobile Light — Cold 通常スクロール | [readme-mobile-light-scroll.mp4](./readme/readme-mobile-light-scroll.mp4) | 390×844、395 frames / 13.86s（~28fps） |
+| Desktop Dark — Cold 通常スクロール | readme-desktop-dark-scroll.mp4 | 1280×900、508 frames / 11.77s（~43fps） |
+| Desktop Light — Cold 通常スクロール | readme-desktop-light-scroll.mp4 | 1280×900、573 frames / 14.68s（~39fps） |
+| Mobile Dark — Cold 通常スクロール | readme-mobile-dark-scroll.mp4 | 390×844、394 frames / 13.79s（~28fps） |
+| Mobile Light — Cold 通常スクロール | readme-mobile-light-scroll.mp4 | 390×844、395 frames / 13.86s（~28fps） |
 
 シナリオは v34 と同一: 初期位置 `Selected work` を約 1.8s 閲覧後、通常速度で Profile 帯へスクロールし約 6.5s 静止閲覧。Chromium CDP `Page.startScreencast` の実フレームを等速エンコード（各 `video-*-meta.json` に source frames / fps / ffprobe を記録）。
 
@@ -27,10 +27,10 @@
 
 | バリアント | 静止画 |
 | --- | --- |
-| Desktop Dark | [readme-desktop-dark.png](./stacks/readme-desktop-dark.png) |
-| Desktop Light | [readme-desktop-light.png](./stacks/readme-desktop-light.png) |
-| Mobile Dark | [readme-mobile-dark.png](./stacks/readme-mobile-dark.png) |
-| Mobile Light | [readme-mobile-light.png](./stacks/readme-mobile-light.png) |
+| Desktop Dark | readme-desktop-dark.png |
+| Desktop Light | readme-desktop-light.png |
+| Mobile Dark | readme-mobile-dark.png |
+| Mobile Light | readme-mobile-light.png |
 
 各 variant で profile 4 surface の `<img>` が候補 SVG の intrinsic size（desktop 800px / mobile 400px 幅）を報告することを機械確認済み（`stills-report.json`）。タイル撮影は実スクロールに追従するため lazy 画像の entrance が実読者と同じ経路で完了する。
 

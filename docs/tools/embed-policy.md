@@ -369,7 +369,7 @@ network: each is an object literal plus a fake window.
 
 ## Verification
 
-The gate is `pnpm run tools:embed:check`
+The gate is `pnpm run tools:check`
 (`scripts/check-tools/manifest.mjs`), with the policy itself asserted by
 `src/tools/embed/policy.test.ts`; the report renderer that drew the Issue
 #465 screenshot was removed (Issue #1621), so the assertion and the

@@ -146,7 +146,8 @@ node scripts/d1/cli.mjs query --target=production --sql \
 
 key は決定的に再計算できる（`portfolio/<slug>/<legacy-content-id>/<media-id>-<file>`）。
 削除は **production bucket の prefix を確認し、`portfolio/` 配下だけ**を
-対象にする。`scripts/r2-media-key-set-audit.mjs` 相当の監査を先に走らせる。
+対象にする。先に `pnpm run r2:media:audit`（`scripts/check-r2-media/key-set.mjs`）
+を走らせる。
 
 ```bash
 cf r2 object list --bucket-name my-web-2026 --prefix portfolio/   # 出力は operator 限り

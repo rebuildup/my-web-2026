@@ -283,7 +283,7 @@ advisory で、実行時の authority は `embed-policy.ts` と
 | `src/personal/usable-product-publication/Page.preview.ts` L332 | 「iframe は `sandbox: allow-scripts` / `referrer_policy: no-referrer`」→「iframe は `referrer_policy: no-referrer`（sandbox なし、ADR-0020）」。 |
 | `vite.config.ts` L128–L145 | opaque origin の説明を削除。wildcard CORS は**挙動を変えず**、「ADR-0020 以前の理由で付いており、same-origin の module 読み込みには不要。公開 static asset なので残す。削除は別の header tightening ticket」と書く。 |
 | `scripts/ogp/card.mjs` L169 / `scripts/rewrite/asset-paths.mjs` L30 / `scripts/rewrite/asset-paths.test.mjs` L110 / `scripts/check-bundle/budget.mjs` L450 / `scripts/capture/design/previews.mjs` L18 | 「sandboxed iframe」を「Tool iframe」に。**挙動は変えない**。 |
-| `scripts/reports/audit/embed-policy.mjs` | レポート文言を新 policy に合わせる。first-party は「sandbox: none (first-party)」。 |
+| ~~`scripts/reports/audit/embed-policy.mjs`~~ | 撤去済み（Issue #1621）。判定は `pnpm run tools:check` と `src/tools/embed/policy.test.ts` が持つ。 |
 | `docs/adr/ADR-0006-tools-submodule-policy.md` | Re-evaluation triggers に 1 行追加: 「The sandbox half of the trigger was decided by ADR-0020 (Issue #825): first-party Tool frames carry no sandbox.」 |
 
 **書き換えない（歴史的記録）**: `docs/verification/backlog/closure-audit-2026-10-31.md`、

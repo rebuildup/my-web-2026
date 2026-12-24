@@ -63,7 +63,7 @@
   - Playwright の `webServer.url` 探針を base パスへ（preview は `/` が 302、base 配下が 200）。
 - ローカル検証: `pnpm run build`（root `/assets/` リテラル **0 件**、wav と preload base が
   `/tools/prototype/app/…`）、`pnpm run lint`（exit 0）、
-  `pnpm run test:e2e`（**4 passed** — spec の root goto は preview のリダイレクトで base に着地）。
+  `pnpm run e2e`（当時のコマンド名は `test:e2e`。**4 passed** — spec の root goto は preview のリダイレクトで base に着地）。
 
 ### 2.3 host 側の pin bump（commit `e43db10f`）
 

@@ -190,7 +190,7 @@
  *       `--worker-recovery=<rowId>` to complete.
  */
 import { spawn } from 'node:child_process';
-import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -198,7 +198,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bulkUpdateWorkerSecrets, listWorkerSecretNameList } from '../_worker/secrets.mjs';
 import { queryRows } from '../d1/driver.mjs';
-import { classifyInfisicalHttpStatus, httpsGetJson } from '../lib/infisical-https.mjs';
+import { classifyInfisicalHttpStatus, httpsGetJson } from '../lib/infisical/https.mjs';
 import { awaitExit } from '../lib/subprocess.mjs';
 
 const require = createRequire(import.meta.url);
@@ -212,6 +212,8 @@ import {
 	resolveInfisicalAuth,
 	secretPresenceViaAuth,
 } from '../infisical/auth/strategy.mjs';
+import { secretValuesEqual } from '../lib/infisical/secrets.mjs';
+import { buildInfisicalSetArgs } from '../lib/infisical/secrets.mjs';
 
 const REPO_ROOT = resolve(HERE, '../..');
 const KEY_NAME_PREFIX = 'home-self-consumption-rotated-';
@@ -333,21 +335,6 @@ function buildInfisicalYamlContent(plaintext) {
  */
 function buildWorkerBulkPayload(plaintext) {
 	return { [SECRET_NAME]: plaintext };
-}
-
-function buildInfisicalSetArgs(yamlPath, envName, workspaceId) {
-	return [
-		'secrets',
-		'set',
-		'--file',
-		yamlPath,
-		'--env',
-		envName,
-		'--path',
-		'/',
-		'--projectId',
-		workspaceId,
-	];
 }
 
 /**
@@ -702,13 +689,6 @@ async function readInfisicalSecret({
 	const url = buildSecretReadUrl({ apiUrl, workspaceId, envName, name });
 	const response = await httpsGetJson(url, token, { allowNotFound: allowMissing });
 	return interpretInfisicalReadResponse({ response, allowMissing, envName, name });
-}
-
-function secretValuesEqual(a, b) {
-	const bufA = Buffer.from(a, 'utf8');
-	const bufB = Buffer.from(b, 'utf8');
-	if (bufA.length !== bufB.length) return false;
-	return timingSafeEqual(bufA, bufB);
 }
 
 /**

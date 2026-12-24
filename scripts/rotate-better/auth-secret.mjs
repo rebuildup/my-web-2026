@@ -126,7 +126,7 @@
  *       Worker fresh failed). Operator must run `--worker-recovery`.
  */
 import { spawn } from 'node:child_process';
-import { randomBytes, timingSafeEqual } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -142,7 +142,9 @@ import {
 	resolveInfisicalAuth,
 	summarizeSecretPairViaAuth,
 } from '../infisical/auth/strategy.mjs';
-import { classifyInfisicalHttpStatus, httpsGetJson } from '../lib/infisical-https.mjs';
+import { classifyInfisicalHttpStatus, httpsGetJson } from '../lib/infisical/https.mjs';
+import { secretValuesEqual } from '../lib/infisical/secrets.mjs';
+import { buildInfisicalSetArgs } from '../lib/infisical/secrets.mjs';
 import { awaitExit } from '../lib/subprocess.mjs';
 
 const require = createRequire(import.meta.url);
@@ -288,21 +290,6 @@ function buildInfisicalYamlContent(freshSecret) {
  */
 function buildWorkerBulkPayload(freshSecret) {
 	return JSON.stringify({ [SECRET_NAME_LEGACY]: freshSecret });
-}
-
-function buildInfisicalSetArgs(yamlPath, envName, workspaceId) {
-	return [
-		'secrets',
-		'set',
-		'--file',
-		yamlPath,
-		'--env',
-		envName,
-		'--path',
-		'/',
-		'--projectId',
-		workspaceId,
-	];
 }
 
 /**
@@ -532,13 +519,6 @@ async function readInfisicalSecret({
 	const url = buildSecretReadUrl({ apiUrl, workspaceId, envName, name });
 	const response = await httpsGetJson(url, token, { allowNotFound: allowMissing });
 	return interpretInfisicalReadResponse({ response, allowMissing, envName, name });
-}
-
-function secretValuesEqual(a, b) {
-	const bufA = Buffer.from(a, 'utf8');
-	const bufB = Buffer.from(b, 'utf8');
-	if (bufA.length !== bufB.length) return false;
-	return timingSafeEqual(bufA, bufB);
 }
 
 /**

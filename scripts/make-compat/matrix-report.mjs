@@ -53,10 +53,11 @@
  * toolchain: no secret, no network, no production origin.
  */
 
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { arch, platform, release, type } from 'node:os';
-import { basename, dirname, extname, join, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { basename, dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { assertArtefactTarget, shootReportPage } from '../lib/report-artefact.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const WEBP_WIDTH = 1600;
@@ -377,34 +378,15 @@ ${strip}
 }
 
 /** Refuse anything that is not WebP before a byte is written. */
-export function assertWebpTarget(target) {
-	if (extname(target) !== '.webp') {
-		throw new Error(`refusing to write a non-WebP verification artefact: ${target}`);
-	}
-}
+export const assertWebpTarget = assertArtefactTarget;
 
 async function shoot(htmlPath, target) {
-	assertWebpTarget(target);
-	const { chromium } = await import('@playwright/test');
-	const { default: sharp } = await import('sharp');
-	mkdirSync(dirname(target), { recursive: true });
-	const browser = await chromium.launch();
-	const page = await browser.newPage({
-		viewport: { width: 1280, height: 1600 },
-		deviceScaleFactor: 1,
+	return shootReportPage(htmlPath, target, {
+		viewportWidth: 1280,
+		viewportHeight: 1600,
+		width: WEBP_WIDTH,
+		quality: WEBP_QUALITY,
 	});
-	try {
-		await page.goto(pathToFileURL(htmlPath).href, { waitUntil: 'load' });
-		// Playwright cannot emit WebP, so capture into a Buffer (never a
-		// file) and re-encode with sharp. The PNG bytes stay in memory.
-		const capture = await page.screenshot({ fullPage: true });
-		return await sharp(capture)
-			.resize({ width: WEBP_WIDTH, withoutEnlargement: true })
-			.webp({ quality: WEBP_QUALITY })
-			.toFile(target);
-	} finally {
-		await browser.close();
-	}
 }
 
 /** Launch each engine once and report the build the gate actually ran. */

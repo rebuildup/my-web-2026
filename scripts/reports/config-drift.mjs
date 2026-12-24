@@ -38,11 +38,12 @@
 
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, extname, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { DRIFT_DIMENSIONS, DRIFT_VERDICT, assertStatusOnly } from '../_cloudflare/drift.mjs';
 import { looksLikeCredentialValue } from '../_secret/scan.mjs';
 import { FIXTURE_DIR, renderAudit, runDriftAudit } from '../check-cloudflare/config-drift.mjs';
+import { shootReportPage } from '../lib/report-artefact.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const DEFAULT_OUT = resolve(ROOT, '.tmp', 'cloudflare-config-drift-report.html');
@@ -273,29 +274,12 @@ ${[live, ...entries].map(renderOutput).join('\n')}
 }
 
 async function shoot(htmlPath, target) {
-	if (extname(target) !== '.webp') {
-		throw new Error(`refusing to write a non-WebP verification artefact: ${target}`);
-	}
-	const { chromium } = await import('@playwright/test');
-	const { default: sharp } = await import('sharp');
-	mkdirSync(dirname(target), { recursive: true });
-	const browser = await chromium.launch();
-	const page = await browser.newPage({
-		viewport: { width: CAPTURE_WIDTH, height: 1200 },
-		deviceScaleFactor: 1,
+	return shootReportPage(htmlPath, target, {
+		viewportWidth: CAPTURE_WIDTH,
+		viewportHeight: 1200,
+		width: WEBP_WIDTH,
+		quality: WEBP_QUALITY,
 	});
-	try {
-		await page.goto(pathToFileURL(htmlPath).href, { waitUntil: 'load' });
-		// Playwright cannot emit WebP, so the capture stays in memory and
-		// sharp re-encodes it; the intermediate PNG is never written.
-		const capture = await page.screenshot({ fullPage: true });
-		return await sharp(capture)
-			.resize({ width: WEBP_WIDTH, withoutEnlargement: true })
-			.webp({ quality: WEBP_QUALITY })
-			.toFile(target);
-	} finally {
-		await browser.close();
-	}
 }
 
 async function main() {

@@ -35,8 +35,9 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { buildReportHtml, evaluateContract, markupIsInert } from '../lib/files/format.mjs';
+import { shootReportPage } from '../lib/report-artefact.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const FIXTURE_DIR = join(REPO_ROOT, 'src/portfolio/fixtures/markdown');
@@ -86,26 +87,14 @@ function parseArgs(argv) {
  * the rendered markup was not inert.
  */
 async function captureReport(reportPath) {
-	const { chromium } = await import('@playwright/test');
-	const sharp = (await import('sharp')).default;
-	const browser = await chromium.launch();
-	try {
-		const page = await browser.newPage({
-			viewport: { height: 1000, width: 1440 },
-			deviceScaleFactor: 2,
-		});
-		await page.goto(pathToFileURL(reportPath).href, { waitUntil: 'load' });
-		const png = await page.screenshot({ fullPage: true });
-		const webp = await sharp(png)
-			.resize({ width: 1440, withoutEnlargement: true })
-			.webp({ quality: 80 })
-			.toBuffer();
-		mkdirSync(dirname(CAPTURE_PATH), { recursive: true });
-		writeFileSync(CAPTURE_PATH, webp);
-		process.stdout.write(`captured ${CAPTURE_PATH} (${Math.round(webp.length / 1024)} KB)\n`);
-	} finally {
-		await browser.close();
-	}
+	const info = await shootReportPage(reportPath, CAPTURE_PATH, {
+		viewportWidth: 1440,
+		viewportHeight: 1000,
+		scale: 2,
+		width: 1440,
+		quality: 80,
+	});
+	process.stdout.write(`captured ${CAPTURE_PATH} (${Math.round(info.size / 1024)} KB)\n`);
 }
 
 /**

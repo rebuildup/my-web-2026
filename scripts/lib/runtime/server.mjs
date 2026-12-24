@@ -125,24 +125,6 @@ export function serveDirectory(root) {
 	});
 }
 
-/** Start the repository's own preview server for a route measurement. */
-export async function startPreviewServer(port, repoRoot = REPO_ROOT) {
-	const child = spawn(process.execPath, ['scripts/tasks/bootstrap.mjs', `--port=${port}`], {
-		cwd: repoRoot,
-		stdio: ['ignore', 'ignore', 'inherit'],
-	});
-	const baseUrl = `http://127.0.0.1:${port}`;
-	const deadline = Date.now() + SERVER_READY_TIMEOUT_MS;
-	while (Date.now() < deadline) {
-		if (await isOriginReady(baseUrl)) return { baseUrl, child };
-		await new Promise((done) => setTimeout(done, 500));
-	}
-	child.kill('SIGTERM');
-	throw new Error(
-		`the local preview server did not become ready within ${SERVER_READY_TIMEOUT_MS} ms (is the build present? run \`pnpm run build\` first)`,
-	);
-}
-
 export function delay(ms) {
 	return new Promise((done) => setTimeout(done, ms));
 }

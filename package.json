@@ -143,7 +143,6 @@
 		"profile:reel:build": "node scripts/build-github/profile-reel.mjs",
 		"profile:showcase:build": "node scripts/build-github/profile-showcase.mjs",
 		"profile:showcase:build:light": "node scripts/build-github/profile-showcase.mjs --config src/http/github-profile/snapshot/showcase.light.json",
-		"profile:showcase:proto": "node scripts/build-github-profile/collage-proto.mjs",
 		"profile:stack-icons:build": "node scripts/build-github-profile/stack-icons.mjs",
 		"profile:stack-svg:build": "node scripts/build-github-profile/stack-svg.mjs",
 		"profile:stack-svg:check": "node scripts/build-github-profile/stack-svg.mjs --check",

@@ -30,9 +30,10 @@
  * `pnpm run build`'s bundle check also read.
  */
 
-import { cpSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { cpSync, existsSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { countFiles } from '../lib/files/tree.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
@@ -51,19 +52,6 @@ const CF_OUTPUT_ASSETS = join(
 /** Tool bundles, built post-Vite by scripts/build/tools.mjs. */
 const TOOLS_SRC = join(CLIENT_DIR, 'tools');
 const TOOLS_DEST = join(CF_OUTPUT_ASSETS, 'tools');
-
-/**
- * Count files under a directory, for the before/after report.
- */
-function countFiles(dir) {
-	if (!existsSync(dir)) return 0;
-	let n = 0;
-	for (const entry of readdirSync(dir, { withFileTypes: true })) {
-		const p = join(dir, entry.name);
-		n += entry.isDirectory() ? countFiles(p) : statSync(p).isFile() ? 1 : 0;
-	}
-	return n;
-}
 
 function main() {
 	// A non-cf build (e.g. `vite build` without the plugin, or a

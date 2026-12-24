@@ -44,6 +44,7 @@ import { DRIFT_DIMENSIONS, DRIFT_VERDICT, assertStatusOnly } from '../_cloudflar
 import { looksLikeCredentialValue } from '../_secret/scan.mjs';
 import { FIXTURE_DIR, renderAudit, runDriftAudit } from '../check-cloudflare/config-drift.mjs';
 import { shootReportPage } from '../lib/report/artefact.mjs';
+import { projectVersion } from '../lib/report/metadata.mjs';
 import { escapeHtml } from '../lib/text/escape.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
@@ -74,15 +75,6 @@ const CASES = [
 	'undeclared-development-binding',
 	'match',
 ];
-
-function projectVersion() {
-	try {
-		const pkg = JSON.parse(readFileSync(resolve(ROOT, 'package.json'), 'utf8'));
-		return typeof pkg.version === 'string' ? pkg.version : 'unknown';
-	} catch {
-		return 'unknown';
-	}
-}
 
 function headSha() {
 	try {
@@ -209,7 +201,7 @@ function buildPage({ entries, live, outPath }) {
 <body>
 <header>
   <h1>Cloudflare 設定 drift レポート</h1>
-  <p class="meta">Issue #480 · my-web-2026 ${escapeHtml(projectVersion())} · source ${escapeHtml(headSha())} · 生成: ${escapeHtml(new Date().toISOString())} · ${escapeHtml(outPath)}</p>
+  <p class="meta">Issue #480 · my-web-2026 ${escapeHtml(projectVersion(ROOT))} · source ${escapeHtml(headSha())} · 生成: ${escapeHtml(new Date().toISOString())} · ${escapeHtml(outPath)}</p>
 </header>
 
 <p class="lede">

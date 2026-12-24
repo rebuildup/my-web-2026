@@ -322,6 +322,58 @@ async function scan(page: import('@playwright/test').Page): Promise<AxeViolation
 	);
 }
 
+/**
+ * The page title belongs to the page's main region.
+ *
+ * A headless axe run does not answer this: axe's `landmark-one-main`
+ * checks that the landmark exists, and `page-has-heading-one` checks
+ * that an h1 exists — neither says the h1 is INSIDE the landmark. Three
+ * public pages shipped their hero (and with it the only `<h1>`) outside
+ * `<main>`, so a reader navigating by landmark reached the content
+ * without ever meeting the page title (`/activity`, `/commission`,
+ * `/privacy`; `/design-system` had the same shape until #1321).
+ *
+ * Measured on the rendered document, because that is where the landmark
+ * relationship exists: a source-level check cannot see that a hero
+ * component and a `<main>` in another file do not nest.
+ */
+test.describe('heading and landmark relationship (rendered)', () => {
+	for (const route of AUDITED_ROUTES) {
+		// The admin sign-in is a standalone gate, not a content page: its
+		// own shell test owns the structure.
+		if (route.path.startsWith('/admin')) continue;
+
+		test(`${route.path} — one <h1>, inside <main>`, async ({ page }) => {
+			const response = await page.goto(route.path, { waitUntil: 'networkidle' });
+			expect(response?.status(), `${route.path} must resolve, not 404`).toBe(200);
+
+			const structure = await page.evaluate(() => {
+				const h1s = [...document.querySelectorAll('h1')];
+				return {
+					count: h1s.length,
+					inMain: h1s.filter((h) => h.closest('main') !== null).length,
+					ids: h1s.map((h) => h.id || null),
+					mainCount: document.querySelectorAll('main').length,
+				};
+			});
+
+			expect(structure.mainCount, `${route.path}: exactly one <main> landmark`).toBe(1);
+			expect(structure.count, `${route.path}: exactly one <h1>`).toBe(1);
+			expect(
+				structure.inMain,
+				`${route.path}: the <h1> must be INSIDE <main> — a reader navigating by landmark must meet the page title`,
+			).toBe(1);
+			// A generated id (React's `useId`, e.g. `_R_r36_-title`) is not a
+			// stable anchor; an authored one is what `aria-labelledby` and a
+			// shared URL fragment can rely on.
+			expect(
+				structure.ids.every((id) => id === null || /^[a-z][a-z0-9-]*$/.test(id)),
+				`${route.path}: the <h1> id must be authored (lowercase kebab), got ${JSON.stringify(structure.ids)}`,
+			).toBe(true);
+		});
+	}
+});
+
 test.describe('public route axe-core scan (#393)', () => {
 	test.beforeEach(async ({ page, baseURL }) => {
 		// The scan measures the release candidate, never a deployment.

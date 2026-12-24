@@ -41,7 +41,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { cpus, type as osType, release, totalmem } from 'node:os';
 import { dirname } from 'node:path';
-import { escapeHtml } from '../lib/html.mjs';
+import { escapeHtml } from '../lib/text/escape.mjs';
 
 export const RECORD_PREFIX = 'D1_QUERY_PLAN_V1 ';
 

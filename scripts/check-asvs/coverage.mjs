@@ -64,7 +64,6 @@
  * `docs/verification/security/asvs-coverage-matrix.webp`.
  */
 
-import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -73,7 +72,8 @@ import {
 	collectSurfaces as collectRunnerAwareSurfaces,
 	parseProfileComponents,
 } from '../check-release/gate-coverage.mjs';
-import { escapeHtml } from '../lib/html.mjs';
+import { headSha } from '../lib/git.mjs';
+import { escapeHtml } from '../lib/text/escape.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
@@ -676,17 +676,6 @@ node --test scripts/check-asvs/coverage.test.mjs</pre>
 /* ------------------------------------------------------------------ *
  * CLI
  * ------------------------------------------------------------------ */
-
-function headSha(root) {
-	try {
-		return execFileSync('git', ['rev-parse', '--short=12', 'HEAD'], {
-			cwd: root,
-			encoding: 'utf8',
-		}).trim();
-	} catch {
-		return 'unknown';
-	}
-}
 
 function parseArg(argv, name) {
 	for (const arg of argv) {

@@ -108,7 +108,7 @@ import {
 	resolveDiffBase,
 	stringLiterals,
 } from '../lib/files/diff.mjs';
-import { escapeHtml } from '../lib/html.mjs';
+import { escapeHtml } from '../lib/text/escape.mjs';
 
 /** The review-target declaration (scopes and their opt-in globs). */
 export const DECLARATION_PATH = 'quality/text/japanese-surfaces.json';

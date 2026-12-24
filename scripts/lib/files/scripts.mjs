@@ -33,7 +33,7 @@
 
 import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { join as joinNodePath } from 'node:path';
-import { escapeHtml } from '../html.mjs';
+import { escapeHtml } from '../text/escape.mjs';
 
 /**
  * Hooks pnpm may execute for an installed dependency. `prepare` is

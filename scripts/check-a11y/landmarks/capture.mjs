@@ -80,7 +80,7 @@ import { serveDirectory } from '../../lib/runtime/server.mjs';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { collectEvidence, renderGateSummary } from '../../check-a11y/landmarks/rules.mjs';
-import { escapeHtml as escapeXml } from '../../lib/html.mjs';
+import { escapeHtml as escapeXml } from '../../lib/text/escape.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 

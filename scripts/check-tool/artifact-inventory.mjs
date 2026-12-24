@@ -70,7 +70,7 @@ import {
 	evaluateToolArtifactInventory,
 	summarizeToolInventory,
 } from '../../src/tools/artifact-inventory.ts';
-import { escapeHtml } from '../lib/html.mjs';
+import { escapeHtml } from '../lib/text/escape.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../../');

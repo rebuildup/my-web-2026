@@ -20,7 +20,7 @@
 import { dirname, extname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
+export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 
 /** Committed captures are WebP: width cap, quality, and a size budget. */
 export const SCREENSHOT_MAX_WIDTH = 1600;

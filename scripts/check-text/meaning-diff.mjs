@@ -88,7 +88,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { DRIFT_FLAGS, analyzeUnit } from '../collect-japanese/text-review.mjs';
-import { escapeHtml } from '../lib/html.mjs';
+import { escapeHtml } from '../lib/text/escape.mjs';
 import { NEGATION_MARKERS, PERMISSION_MARKERS, SEVERITIES, typographyFindings } from './i18n.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');

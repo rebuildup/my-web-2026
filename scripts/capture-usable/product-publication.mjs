@@ -33,7 +33,7 @@
  * merges the project's `vite.config.ts`, and the
  * `@cloudflare/vite-plugin` + TanStack Start plugins in it take over
  * the output. There is therefore no static gallery to photograph.
- * That defect is recorded in `scripts/lib/capture.mjs`
+ * That defect is recorded in `scripts/lib/report/capture.mjs`
  * (Issue #501) and `scripts/check-table/code-a11y.mjs` (Issue #407).
  *
  * `storybook dev` itself DOES work (measured 2026-10-31:
@@ -87,9 +87,9 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { buildHarnessViteConfig } from '../lib/harness-vite.mjs';
-import { serveDirectory } from '../lib/runtime/server.mjs';
 import { existsSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { buildHarnessViteConfig } from '../lib/report/harness-vite.mjs';
+import { serveDirectory } from '../lib/runtime/server.mjs';
 
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

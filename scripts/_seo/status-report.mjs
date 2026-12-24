@@ -11,7 +11,7 @@
  * of `scripts/_seo/status-contract.mjs`. Nothing is re-typed here, so a
  * screenshot cannot claim a status the contract does not declare.
  */
-import { escapeHtml } from '../lib/html.mjs';
+import { escapeHtml } from '../lib/text/escape.mjs';
 
 /** One captured response: what the browser got, and what it drew. */
 export function captureRows(captures) {

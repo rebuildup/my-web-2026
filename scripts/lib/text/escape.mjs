@@ -1,5 +1,15 @@
 /**
- * One text-to-HTML escaper for the operator scripts (Issue #1621).
+ * The two escapers the operator scripts each wrote for themselves
+ * (Issue #1621).
+ *
+ * `escapeHtml` — text placed into an HTML report page.
+ * `escapeRegExp` — text placed into a `RegExp` source.
+ *
+ * Both answer the same question ("how does this value have to be written for
+ * the grammar that will read it"), both had been copied file-by-file, and
+ * both are one line of policy, so they share a module.
+ *
+ * ---
  *
  * Why this module exists
  * ----------------------
@@ -50,4 +60,20 @@ const HTML_ESCAPES = {
  */
 export function escapeHtml(value) {
 	return String(value ?? '').replace(/[&<>"']/g, (character) => HTML_ESCAPES[character]);
+}
+
+/**
+ * Escape the characters that carry meaning in a `RegExp` source.
+ *
+ * `new RegExp(escapeRegExp(userText))` matches `userText` literally; without
+ * this, a title containing `(` or `+` would throw or match something else.
+ * Four scripts needed it (the project-introduction snapshot check, the a11y
+ * axe runner, the OGP card contract check and the route-quality coverage
+ * check); three wrote `replace(/…/g, '\\$&')` and one `replaceAll(…)`.
+ *
+ * @param {string} value text to quote
+ * @returns {string} the same text, safe to embed in a pattern source
+ */
+export function escapeRegExp(value) {
+	return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }

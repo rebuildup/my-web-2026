@@ -10,7 +10,7 @@
  * `Default`) rendered by the story's own `render()` output inside a
  * generated Vite harness — the same technique as
  * `scripts/capture-project-card/category-bar.mjs` (#794) and
- * `scripts/lib/capture.mjs` (#501). `build-storybook` in this
+ * `scripts/lib/report/capture.mjs` (#501). `build-storybook` in this
  * repository emits a manager-only static build, so the harness imports
  * the story module directly and the capture cannot drift from the
  * Storybook surface.
@@ -55,10 +55,10 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { buildHarnessViteConfig } from '../lib/harness-vite.mjs';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildHarnessViteConfig } from '../lib/report/harness-vite.mjs';
 import { serveDirectory } from '../lib/runtime/server.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');

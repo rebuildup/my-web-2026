@@ -120,7 +120,7 @@ import { fileURLToPath } from 'node:url';
 import { AUDIT_ONLY_SECRETS, REQUIRED_RUNTIME_SECRETS } from '../_cloudflare/contract.mjs';
 import { parseGateProfile, resolveGatePlan } from '../_quality/gate-plan.mjs';
 import { looksLikeCredentialValue } from '../_secret/scan.mjs';
-import { escapeHtml } from '../lib/html.mjs';
+import { escapeHtml } from '../lib/text/escape.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 

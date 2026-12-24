@@ -43,8 +43,8 @@ import { fileURLToPath } from 'node:url';
 import { DRIFT_DIMENSIONS, DRIFT_VERDICT, assertStatusOnly } from '../_cloudflare/drift.mjs';
 import { looksLikeCredentialValue } from '../_secret/scan.mjs';
 import { FIXTURE_DIR, renderAudit, runDriftAudit } from '../check-cloudflare/config-drift.mjs';
-import { escapeHtml } from '../lib/html.mjs';
-import { shootReportPage } from '../lib/report-artefact.mjs';
+import { shootReportPage } from '../lib/report/artefact.mjs';
+import { escapeHtml } from '../lib/text/escape.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const DEFAULT_OUT = resolve(ROOT, '.tmp', 'cloudflare-config-drift-report.html');

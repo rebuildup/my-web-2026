@@ -12,7 +12,7 @@
  * it as markup would be a second bug, not evidence about the first.
  */
 
-import { escapeHtml } from '../lib/html.mjs';
+import { escapeHtml } from '../lib/text/escape.mjs';
 import { redactTarget } from './links.mjs';
 
 /** One severity badge. */

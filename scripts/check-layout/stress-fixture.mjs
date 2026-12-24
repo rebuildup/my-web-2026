@@ -65,7 +65,7 @@
  *
  * No secret, no network, no D1 / R2, no production access.
  */
-import { escapeHtml } from '../lib/html.mjs';
+import { escapeHtml } from '../lib/text/escape.mjs';
 
 /* ------------------------------------------------------------------ *
  * policy

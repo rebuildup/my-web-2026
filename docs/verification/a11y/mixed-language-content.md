@@ -20,7 +20,7 @@
 | 再現性 | **encode 段は決定的、ブラウザ撮影は byte 再現ではない**。再生成は視覚的に同一であることを目標とする |
 | 本番非破壊 | 既定で外部通信なし。local harness build と loopback 配信のみ。deploy / remote binding / secret 値の読み出しは無い |
 
-Issue は `docs/verification/a11y/mixed-language-content.png` を指定しているが、Playwright は WebP を書けず、検証 artefact のために tree に恒久的な大容量バイナリを置くのは妥当でないため（他 artefact と同じ方針）**`.webp`** を commit した。当時の harness は `.webp` 以外の出力先を拒否し、中間 PNG は削除していた（その契約は `scripts/lib/capture.mjs` が引き継ぐ）。
+Issue は `docs/verification/a11y/mixed-language-content.png` を指定しているが、Playwright は WebP を書けず、検証 artefact のために tree に恒久的な大容量バイナリを置くのは妥当でないため（他 artefact と同じ方針）**`.webp`** を commit した。当時の harness は `.webp` 以外の出力先を拒否し、中間 PNG は削除していた（その契約は `scripts/lib/report/capture.mjs` が引き継ぐ）。
 
 この画像は**実表示**の記録である。§4 の機械検査（属性・verdict・Chromium の accessibility snapshot）と §5 の人間の評価（実スクリーンリーダーでの読み上げ）は別のレイヤであり、どちらか片方だけで「満たしている」と主張してはいない。
 

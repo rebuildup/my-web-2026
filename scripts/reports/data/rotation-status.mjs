@@ -53,7 +53,7 @@ import {
 	parseObservation,
 	undecidableStatus,
 } from '../../_secret/rotation-status.mjs';
-import { escapeHtml } from '../../lib/html.mjs';
+import { escapeHtml } from '../../lib/text/escape.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const FIXTURE_DIR = resolve(ROOT, 'quality', 'fixtures', 'secret-rotation-status');

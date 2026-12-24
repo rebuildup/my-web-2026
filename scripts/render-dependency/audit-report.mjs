@@ -15,7 +15,7 @@
  */
 
 import { SEVERITIES, STATUS } from '../_dependency/advisories.mjs';
-import { escapeHtml } from '../lib/html.mjs';
+import { escapeHtml } from '../lib/text/escape.mjs';
 
 const STATUS_STYLE = {
 	[STATUS.PASS]: { label: 'PASS', colour: '#1f6f43', note: 'no blocking advisory outstanding' },

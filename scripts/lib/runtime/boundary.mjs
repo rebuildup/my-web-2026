@@ -525,14 +525,6 @@ export function classifyRoutes(routes) {
 	return { classified, violations };
 }
 
-/** URLs that belong in `sitemap.xml`, per the declared intent. */
-export function sitemapLocations(classified, origin = CANONICAL_ORIGIN) {
-	return classified
-		.filter((route) => route.intent.index === 'sitemap')
-		.map((route) => `${origin}${route.path === '/' ? '/' : route.path}`)
-		.sort();
-}
-
 /**
  * Parse a robots.txt body into groups. Lines before any `User-agent`
  * line are ignored; comments and blank lines are stripped.

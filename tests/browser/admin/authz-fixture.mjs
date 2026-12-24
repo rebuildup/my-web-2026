@@ -373,10 +373,6 @@ export async function probeFetch(url, init = {}, { attempts = 3, timeoutMs = 30_
 }
 
 /** Build the `Authorization` init for a bearer probe. */
-export function bearerInit(token) {
-	return { headers: { authorization: `Bearer ${token}` } };
-}
-
 /**
  * Did the markers in this body match what THIS identity is allowed to
  * see? Anonymous and non-admin callers must see none of them; the

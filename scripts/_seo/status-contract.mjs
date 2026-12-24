@@ -81,13 +81,6 @@
  */
 
 /**
- * `<meta name="robots">` states the contract distinguishes.
- * `not-applicable` is used by rows whose response is a redirect or a
- * non-HTML document, where no robots meta can exist.
- */
-export const ROBOTS_STATES = Object.freeze(['absent', 'noindex', 'declared', 'not-applicable']);
-
-/**
  * Surfaces an observation can land on. `page` is "a real rendered
  * document"; `machine` is a non-HTML crawler document (`/sitemap.xml`).
  */
@@ -494,11 +487,6 @@ export const HTTP_STATUS_EXPECTATIONS = Object.freeze([
 		openDecision: null,
 	},
 ]);
-
-/** Look a case up by id. */
-export const HTTP_STATUS_EXPECTATION_BY_ID = Object.freeze(
-	Object.fromEntries(HTTP_STATUS_EXPECTATIONS.map((entry) => [entry.id, entry])),
-);
 
 /**
  * Robots state of a served document.

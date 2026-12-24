@@ -118,7 +118,7 @@ const APP_ICON_LINKS = [
  * public HEADER is mounted here, once, for the paths
  * `isPublicShellPath()` accepts (`src/editorial/menu/public-shell.ts`).
  * Issue #199's per-page opt-in made the header a component every page
- * rendered itself; the owner's v0.26.3 review asked for a persistent
+ * rendered itself; the owner's production review asked for a persistent
  * shell instead, because a per-page header is destroyed and rebuilt on
  * every internal navigation — and, with a native `<a>`, every click was
  * a document reload.

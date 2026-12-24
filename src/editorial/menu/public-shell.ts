@@ -6,7 +6,7 @@
  * Before #1616 the shared header was a component each page imported and
  * rendered itself (Issue #199's per-page opt-in). Fifteen routes did so,
  * which means the header's DOM was destroyed and rebuilt on every
- * internal navigation — the owner's v0.26.3 review asked for a
+ * internal navigation — the owner's production review asked for a
  * persistent public shell instead. A shell mounted once in the root
  * route needs to know WHICH paths it belongs to, and that set is a
  * design decision, not a rendering detail, so it lives here and is

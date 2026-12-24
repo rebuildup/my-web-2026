@@ -98,6 +98,10 @@
  */
 
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+
+import { matchBrace } from '../../lib/a11y-html.mjs';
+
+export { matchBrace };
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { REPO_ROOT, lineAt, stripComments, toRepoPath } from '../../lib/files/source-scan.mjs';
@@ -1106,33 +1110,6 @@ export function auditShippedSource(repoRoot = REPO_ROOT) {
 	}
 	excluded.push(...declarationExclusions.values());
 	return { filesScanned, violations, excluded, undecidable };
-}
-
-/** The index of the matching `}` for the `{` at `start` (pure). */
-export function matchBrace(text, start) {
-	let depth = 0;
-	let quote = null;
-	for (let index = start; index < text.length; index += 1) {
-		const char = text[index];
-		if (quote) {
-			if (char === '\\') {
-				index += 1;
-				continue;
-			}
-			if (char === quote) quote = null;
-			continue;
-		}
-		if (char === '"' || char === "'" || char === '`') {
-			quote = char;
-			continue;
-		}
-		if (char === '{') depth += 1;
-		if (char === '}') {
-			depth -= 1;
-			if (depth === 0) return index;
-		}
-	}
-	return -1;
 }
 
 /**

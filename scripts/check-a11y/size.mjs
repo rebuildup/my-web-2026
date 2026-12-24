@@ -154,6 +154,10 @@
  */
 
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+
+import { matchBrace, findTagEnd } from '../lib/a11y-html.mjs';
+
+export { matchBrace, findTagEnd };
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { REPO_ROOT, lineAt, stripComments, toRepoPath } from '../lib/files/source-scan.mjs';
@@ -630,64 +634,6 @@ export function cssPropertyFor(key) {
 		default:
 			return key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 	}
-}
-
-/** The index of the matching `}` for the `{` at `start` (pure). */
-export function matchBrace(text, start) {
-	let depth = 0;
-	let quote = null;
-	for (let index = start; index < text.length; index += 1) {
-		const char = text[index];
-		if (quote) {
-			if (char === '\\') {
-				index += 1;
-				continue;
-			}
-			if (char === quote) quote = null;
-			continue;
-		}
-		if (char === '"' || char === "'" || char === '`') {
-			quote = char;
-			continue;
-		}
-		if (char === '{') depth += 1;
-		if (char === '}') {
-			depth -= 1;
-			if (depth === 0) return index;
-		}
-	}
-	return -1;
-}
-
-/** The index of the `>` that closes the tag opened before `start` (pure). */
-export function findTagEnd(code, start) {
-	let depth = 0;
-	let quote = null;
-	for (let index = start; index < code.length; index += 1) {
-		const char = code[index];
-		if (quote) {
-			if (char === '\\') {
-				index += 1;
-				continue;
-			}
-			if (char === quote) quote = null;
-			continue;
-		}
-		if (char === '"' || char === "'" || char === '`') {
-			quote = char;
-			continue;
-		}
-		if (char === '{') {
-			depth += 1;
-			continue;
-		}
-		if (char === '}') {
-			depth -= 1;
-			continue;
-		}
-		if (char === '>' && depth === 0) return index;
-	}
-	return -1;
 }
 
 /** The value of an attribute, when it is statically known (pure). */

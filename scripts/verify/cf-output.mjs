@@ -12,9 +12,10 @@
  * file set, not about the directory being non-empty.
  */
 
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { countFiles } from '../lib/files/tree.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const OUTPUT_DIR = join(REPO_ROOT, '.cloudflare', 'output', 'v0');
@@ -25,16 +26,6 @@ const CLIENT_DIR = join(REPO_ROOT, 'dist', 'client');
 function fail(message) {
 	console.error(`[verify-cf-build-output] FAIL: ${message}`);
 	process.exit(1);
-}
-
-function countFiles(dir) {
-	if (!existsSync(dir)) return 0;
-	let n = 0;
-	for (const entry of readdirSync(dir, { withFileTypes: true })) {
-		const p = join(dir, entry.name);
-		n += entry.isDirectory() ? countFiles(p) : statSync(p).isFile() ? 1 : 0;
-	}
-	return n;
 }
 
 function main() {

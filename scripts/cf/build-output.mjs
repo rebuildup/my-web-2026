@@ -24,9 +24,10 @@
  * `secrets.required` array out of a source file.
  */
 
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { countFiles } from '../lib/files/tree.mjs';
 
 export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
@@ -58,17 +59,6 @@ export const RUNTIME_SECRET_NAMES = [
 export const AUDIT_ONLY_SECRET_NAME = 'BETTER_AUTH_SECRET';
 
 export class BuildOutputError extends Error {}
-
-/** Recursive file count; 0 for a missing directory. */
-export function countFiles(dir) {
-	if (!existsSync(dir)) return 0;
-	let n = 0;
-	for (const entry of readdirSync(dir, { withFileTypes: true })) {
-		const p = join(dir, entry.name);
-		n += entry.isDirectory() ? countFiles(p) : statSync(p).isFile() ? 1 : 0;
-	}
-	return n;
-}
 
 function readJson(path, what) {
 	if (!existsSync(path)) {
@@ -253,3 +243,5 @@ export function assertDeployCredentialAvailable(env = process.env) {
 		);
 	}
 }
+
+export { countFiles };

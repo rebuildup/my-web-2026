@@ -83,9 +83,10 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { walkFiles as walk } from '../../lib/files/tree.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 export const DEFAULT_MANIFEST = 'quality/ui/css-standards.json';
@@ -1147,25 +1148,6 @@ function allowPropertyNames(manifest) {
 /* ------------------------------------------------------------------ *
  * surface collection
  * ------------------------------------------------------------------ */
-
-function walk(dir, out = []) {
-	let entries;
-	try {
-		entries = readdirSync(dir, { withFileTypes: true });
-	} catch {
-		return out;
-	}
-	for (const entry of entries.sort((a, b) => (a.name < b.name ? -1 : 1))) {
-		const path = join(dir, entry.name);
-		if (entry.isDirectory()) {
-			if (entry.name === 'node_modules' || entry.name === '.tmp') continue;
-			walk(path, out);
-			continue;
-		}
-		if (entry.isFile()) out.push(path);
-	}
-	return out;
-}
 
 const toPosix = (path) => path.split(sep).join('/');
 

@@ -11,6 +11,9 @@ Playwright `chromium` / `deviceScaleFactor: 1` / full-page PNG で撮影。
 注意: preview には D1 / R2 の binding が無いため、反応 widget は開発用の
 「Reactions disabled in this environment.」表示になります（本番では実データで描画されます）。
 
+
+**重要（2026-12-25 の撮り直し）**: 以前の版は `vite preview` のプロセスが古い SSR バンドルを保持したまま新しい CSS を配っていたため、Home の `--slide` カスタムプロパティが未定義の状態で撮れていました（実測: 生産は `--slide: min(68%, 1000px)`、その時の preview は空文字）。この版は **build 後に preview を再起動してから**撮り直したもので、同じ測定点で本番と同じ値になることを確認済みです。
+
 | ファイル | ページ | viewport | 高さ |
 | --- | --- | --- | --- |
 | `about-pc1280.png` | /about | 1280×900 | 5621px |

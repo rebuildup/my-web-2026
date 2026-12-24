@@ -96,6 +96,9 @@ const EXPECTED_FAST_PLAN = [
 	'pnpm run format:check',
 	'pnpm run lint:check',
 	'pnpm run architecture:check',
+	// Issue #1624: the vendored-skill lock gate sits where the profile
+	// declares it — before the lane-agreement gate.
+	'pnpm run skills:lock:check',
 	// Issue #1621: the lane declaration guard reads must agree with this
 	// file's gate names, and a new gate is what makes them disagree.
 	'pnpm run quality-profile:lanes:check',

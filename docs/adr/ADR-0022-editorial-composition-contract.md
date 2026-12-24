@@ -224,12 +224,21 @@ v0.26.3 本番の owner 再監査（#1551）は「あらゆる構図を `PageSec
   `editorial` と参照 Home 以外のファイルが再記述していることで検出できる。
   C-4 には**allowlist を作らない**（第 2 の座標系は債務ではなく欠陥）。
 
+- **C-1 の block padding は block-level の面に限る（Issue #1619）。** 旧検出は
+  「surface と block padding を持つ style object」をすべて違反にしていたため、
+  `display: inline-block` の小さな code chip（4px の padding）まで section
+  rhythm の違反として数え、6 ファイルの allowlist が「これは帯ではない」と
+  説明するためだけに存在していた。inline / inline-block / inline-flex /
+  inline-grid の箱はページの beat を作れないので、C-1 の主語から外す
+  （block-level の面は違反のまま。`scripts/check-ui/contract.test.mjs` の
+  `inline-display` fixture が両方向を固定する）。
+
 維持するもの: C-1（面決定の所有）、C-2（semantic token）、C-5（行の箱を
 作らない／§4.4 のカード判定）、C-6（共通操作）、C-7（3 ファイル目の重複
 literal）。allowlist で規範を迂回させる解決は引き続き禁止で、規範側を
-実態へ合わせるのが本節の指示である。allowlist は 105 件 → 46 件、
-suppressed 署名は 386 → 217 になった（規範を緩めたのではなく、実害の
-あった条項を撤回・限定した）。
+実態へ合わせるのが本節の指示である。allowlist は 105 件 → 46 件 → 43 件
+（C-1 の inline 除外で 3 件減）、suppressed 署名は 386 → 217 → 210 に
+なった（規範を緩めたのではなく、実害のあった条項を撤回・限定した）。
 
 ### 2.3 variant / slot / composition の規則
 

@@ -375,15 +375,7 @@
 				"borderBottom: 8px solid transparent": 2,
 				"borderTop: 8px solid transparent": 2,
 				"marginBlockStart on surface object": 7,
-				"paddingBlock on surface object": 3
-			}
-		},
-		{
-			"path": "src/home/now/CurrentProjects.tsx",
-			"clauses": ["C-1", "C-3"],
-			"reason": "justified: meta list uses a measured 7rem label rail + 1fr value track",
-			"signatures": {
-				"paddingBlock on surface object": 1
+				"paddingBlock on surface object": 2
 			}
 		},
 		{
@@ -409,7 +401,7 @@
 			"reason": "justified: the platform / layer tab controls keep a bg.canvas chrome (semantic role=\"tab\" non-controls, DS-2 C-6); Issue #1526 unenclosed the status strip, flow blocks and callouts per DS-3 §4.4",
 			"signatures": {
 				"backgroundColor: bg.canvas": 2,
-				"paddingBlock on surface object": 2
+				"paddingBlock on surface object": 1
 			}
 		},
 		{
@@ -426,24 +418,7 @@
 			"clauses": ["C-1", "C-3"],
 			"reason": "justified: Issue #709 personal-document preview — Storybook demo surface with no route importer (verified by import scan); boxed rows are the document specimen, not page composition",
 			"signatures": {
-				"backgroundColor: bg.canvas": 1,
-				"paddingBlock on surface object": 2
-			}
-		},
-		{
-			"path": "src/personal/melting-face/Page.tsx",
-			"clauses": ["C-1", "C-3"],
-			"reason": "justified: Issue #709 personal-document preview — Storybook demo surface with no route importer (verified by import scan); specimen document layout, not page composition",
-			"signatures": {
-				"paddingBlock on surface object": 1
-			}
-		},
-		{
-			"path": "src/projects/DotfilesIntroductionPage.tsx",
-			"clauses": ["C-1", "C-3"],
-			"reason": "justified: the inline code chip inside the README excerpt listing is token chrome, not a section band (Issue #1526 moved the freshness record into PageSection tone=\"sunken\" and dropped the raw <section> + hand-assembled box)",
-			"signatures": {
-				"paddingBlock on surface object": 1
+				"backgroundColor: bg.canvas": 1
 			}
 		},
 		{

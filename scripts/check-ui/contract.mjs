@@ -222,8 +222,16 @@ function checkObjectLiteral(node, file, sf, inCssCall) {
 		add('C-1', file, sf, node, `${prop}${values.has(prop) ? `: ${values.get(prop)}` : ''}`);
 	}
 
-	// C-1 block padding only counts on a surface-bearing object (section-scale heuristic)
-	if (hasSurface) {
+	// C-1 block padding only counts on a surface-bearing object (section-scale
+	// heuristic), and never on an INLINE box. The clause is about a section's
+	// vertical rhythm: an `inline` / `inline-block` / `inline-*` chip sets its
+	// own tiny padding and cannot contribute to a page beat, so flagging it only
+	// produced allowlist entries that had to explain they were not bands
+	// (Issue #1619 — the same "policy data must describe a real defect" rule as
+	// the C-8 retirement). A block-level surface object is still a violation.
+	const INLINE_DISPLAY = new Set(['inline', 'inline-block', 'inline-flex', 'inline-grid']);
+	const isInlineBox = INLINE_DISPLAY.has(values.get('display') ?? '');
+	if (hasSurface && !isInlineBox) {
 		for (const name of names) {
 			if (C1_BLOCK_PAD.has(name)) {
 				add('C-1', file, sf, node, `${name} on surface object`);

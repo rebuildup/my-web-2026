@@ -4,18 +4,21 @@
 一時提出し、repo 本体へ証跡を再蓄積しない」に従い、確定 tree の実画面だけを固定 SHA で
 参照できるようにするための入れ物です。
 
-撮影対象（最新）: スタック tip `482b` の HEAD `31e59b301` を `pnpm run build` → `vite preview`
-（build 後に preview を起動し直した状態）で配信し、Playwright `chromium` /
-`deviceScaleFactor: 1` / full-page PNG で撮影。解析同意バーは「拒否する」で閉じた状態。
-同じ tree で `pnpm run layout:check` は ALL GATES PASS、`node scripts/check-bundle/budget.mjs`
-は PASS、`pnpm run validate:fast` は 75/75 OK（45 枚の高さは下表のとおりで、撮影時の
+撮影対象（最新）: スタック tip `482b` の HEAD `c58d54617`（`release-0-26-4` = `39b825e7b` へ
+再同期した後の tree）を `pnpm run build` → `vite preview`（build 後に preview を起動し直した
+状態）で配信し、Playwright `chromium` / `deviceScaleFactor: 1` / full-page PNG で撮影。
+解析同意バーは「拒否する」で閉じた状態。同じ tree で `validate:fast` **75/75 OK**、
+`validate:integration` **88/88 OK**（artifact digest を含む）、`layout:check` **ALL GATES PASS**、
+`bundle:budget:check` **PASS**（45 枚の高さは下表のとおりで、撮影時の
 `document.body.scrollHeight` とは数 px ずれることがあるため **PNG の画素数を正** としている）。
 
-`94b9e5aa8` → `31e59b301` の差は `knip.json` の entry 1 行と
-`scripts/capture-portfolio/views.mjs`（どちらも描画に触れない）だけなので、
-45 枚のうち 38 枚はバイト単位で一致し、差し替わった 7 枚は日付依存の
-`/home`（3 枚）・`/activity`（3 枚）とサブピクセルの `/tools/prototype` PC1440 です。
+`31e59b301` → `c58d54617` の差は base の再同期（#1711 / #1712 / #1713）と
+`tests/browser/a11y/focus-obscured.spec.ts` で、描画に触れる変更はありません。
+45 枚のうち 36 枚はバイト単位で一致し、差し替わった 9 枚は日付依存の
+`/home`（3 枚）・`/activity`（3 枚）と `/tools/prototype`（3 枚、Tool artifact の再 build による
+同一サイズ内の差）で、**高さは全て不変**です。
 
+撮影対象（前回）: スタック tip `482b` の HEAD `31e59b301`。
 撮影対象（前回）: スタック tip `482b` の HEAD `94b9e5aa8`。
 
 注意: preview には D1 / R2 の binding が無いため、反応 widget は開発用の

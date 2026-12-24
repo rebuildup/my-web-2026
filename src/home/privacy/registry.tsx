@@ -435,8 +435,29 @@ export function PrivacyRegistry({ entries, deletionRequestChannel }: PrivacyNoti
 				    which keeps the real <h2> a direct child instead of a span
 				    imitating one with role="heading". */}
 				<Container as="summary" variant="default" className={summaryFaceClass}>
-					<span className={css(noteSansSm)}>
-						データと保持期間 / <span lang="en">Data and retention</span>
+					{/* The eyebrow + chevron ride ONE row above the title, the
+					    shape every other section header on the page uses.
+					    They used to share a row WITH the `<h2>`, so the
+					    disclosure's own section title drew at x=519 instead of
+					    the page key line (x=240 @1280 / x=16 @390) and the
+					    document outline no longer matched the page's left edge
+					    — caught by the widened `scripts/layout/audit-check.mjs`
+					    coordinate gate (Issue #1657 / #1559). */}
+					<span className={css({ display: 'flex', alignItems: 'center', gap: '3' })}>
+						<span className={css(noteSansSm)}>
+							データと保持期間 / <span lang="en">Data and retention</span>
+						</span>
+						<span
+							data-summary-marker=""
+							aria-hidden="true"
+							className={css({
+								display: 'inline-flex',
+								marginInlineStart: 'auto',
+								color: 'text.muted',
+							})}
+						>
+							<MaterialSymbol d={ARROW_FORWARD_PATH} size={20} />
+						</span>
 					</span>
 					<h2
 						id="privacy-registry-title"
@@ -451,17 +472,6 @@ export function PrivacyRegistry({ entries, deletionRequestChannel }: PrivacyNoti
 					>
 						保存しているデータとその扱い
 					</h2>
-					<span
-						data-summary-marker=""
-						aria-hidden="true"
-						className={css({
-							display: 'inline-flex',
-							marginInlineStart: 'auto',
-							color: 'text.muted',
-						})}
-					>
-						<MaterialSymbol d={ARROW_FORWARD_PATH} size={20} />
-					</span>
 				</Container>
 				<PageSection labelledBy="privacy-registry-title" rhythm="body" containerVariant="default">
 					<GroupSection entries={local} title="このサイトの中で完結するもの" />
@@ -485,14 +495,16 @@ const disclosureClass = css({
  * reader sees — one element, one face.
  */
 const summaryFaceClass = css({
-	display: 'flex',
-	alignItems: 'center',
-	gap: '4',
+	display: 'grid',
+	gap: '2',
 	cursor: 'pointer',
 	listStyle: 'none',
 	_focusVisible: focusRing,
 	'&::-webkit-details-marker': { display: 'none' },
-	backgroundColor: 'bg.surface',
-	borderRadius: 'md',
-	padding: spaceRamp4to6,
+	// A hairline boundary, not a padded card: this disclosure is a
+	// section of the page and must read on the page's own key line
+	// (x=240 @1280), so the block padding never becomes horizontal
+	// inset (Issue #1657 / #1559).
+	paddingBlock: spaceRamp4to6,
+	borderBlockStart: '1px solid {colors.border.subtle}',
 });

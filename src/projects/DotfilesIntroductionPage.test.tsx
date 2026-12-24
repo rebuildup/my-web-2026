@@ -45,7 +45,7 @@ describe('DotfilesIntroductionPage composition (#1526)', () => {
 
 	it('renders the freshness record as a sunken PageSection strip, not a hand box', () => {
 		expect(html).toContain('data-tone="sunken"');
-		expect(html).toContain('dotfiles-freshness-heading');
+		expect(html).toContain('dotfiles-freshness-status');
 		// The freshness state is carried by the StateMark + label.
 		expect(html).toContain('current — 最終確認から 14 日以内');
 		// No bespoke note box fill/radius outside a Panel.

@@ -548,10 +548,10 @@ function FreshnessNotice({ view }: { readonly view: ProjectIntroductionView }) {
 	// current / not-current distinction is carried by the StateMark
 	// and the label, not by two different fills.
 	return (
-		<PageSection containerVariant="default" tone="sunken" labelledBy="dotfiles-freshness-heading">
+		<PageSection containerVariant="default" tone="sunken" labelledBy="dotfiles-freshness-status">
 			<div
 				role="note"
-				aria-labelledby="dotfiles-freshness-heading"
+				aria-labelledby="dotfiles-freshness-status"
 				className={css({
 					display: 'flex',
 					flexWrap: 'wrap',
@@ -560,8 +560,17 @@ function FreshnessNotice({ view }: { readonly view: ProjectIntroductionView }) {
 				})}
 			>
 				<StateMark kind={FRESHNESS_MARK[freshness]} size="sm" />
-				<h2
-					id="dotfiles-freshness-heading"
+				{/* A STATUS, not a section title. This word ("stale — 最終確認
+				    から 14 日以上経過") is the visible state of the snapshot, so
+				    it is a `<p>`: marking it `h2` put a status badge into the
+				    document outline as if the page had a section about
+				    staleness, and made the outline entry start at x=264
+				    (after the mark) instead of the page key line
+				    (Issue #1618 / #1657). The band keeps its accessible name
+				    through `aria-labelledby`, which may reference a
+				    non-heading element. */}
+				<p
+					id="dotfiles-freshness-status"
 					className={css({
 						margin: '0',
 						fontFamily: 'mono',
@@ -571,7 +580,7 @@ function FreshnessNotice({ view }: { readonly view: ProjectIntroductionView }) {
 					})}
 				>
 					{FRESHNESS_LABEL[freshness]}
-				</h2>
+				</p>
 				{snapshot ? (
 					<p className={css(noteSansSm)}>
 						最終確認 {formatDate(snapshot.verifiedAt)} · snapshot applied{' '}
@@ -607,7 +616,10 @@ function MissingSnapshotSection() {
 				className={css({
 					margin: '0',
 					fontFamily: 'heading',
-					fontSize: '2xl',
+					// 24px, not 32: Issue #1618 keeps a section heading on the
+					// Home basis (16–18, 24 only where the composition earns
+					// it) — a section title is never a second page title.
+					fontSize: 'xl',
 					fontWeight: '700',
 					color: 'text.default',
 				})}

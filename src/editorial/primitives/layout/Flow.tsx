@@ -159,7 +159,7 @@ export const LEDGER_FACE = css.raw({
  */
 export const PAGE_MEASURE_GRID = css.raw({
 	display: 'grid',
-	gridTemplateColumns: '1fr minmax(0, min({sizes.measure}, 100% - var(--gutter) * 2)) 1fr',
+	gridTemplateColumns: '1fr minmax(0, var(--sizes-measure-fluid)) 1fr',
 	'--gutter': { base: '{spacing.4}', md: '{spacing.6}', lg: '{spacing.8}' },
 	'& > *': { gridColumn: '2', minWidth: '0' },
 	rowGap: { base: '6', md: '8' },
@@ -170,7 +170,7 @@ export const PAGE_MEASURE_GRID = css.raw({
 /** The same column with a roomier chapter beat (`/now`). */
 export const PAGE_MEASURE_GRID_ROOMY = css.raw({
 	display: 'grid',
-	gridTemplateColumns: '1fr minmax(0, min({sizes.measure}, 100% - var(--gutter) * 2)) 1fr',
+	gridTemplateColumns: '1fr minmax(0, var(--sizes-measure-fluid)) 1fr',
 	'--gutter': { base: '{spacing.4}', md: '{spacing.6}', lg: '{spacing.8}' },
 	'& > *': { gridColumn: '2', minWidth: '0' },
 	rowGap: { base: '10', md: '12' },

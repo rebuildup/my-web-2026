@@ -1,11 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { css } from '../../styled-system/css';
 import { getContactChannels } from '../contact/load.ts';
 import { ContactPage } from '../contact/page.tsx';
 import { PublicNav } from '../editorial/menu';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
-import { Container } from '../editorial/primitives/layout/Container.tsx';
+import { PageClosing } from '../editorial/primitives/blocks/PageClosing.tsx';
 import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
 import { getCompactPrivacyNotice } from '../home/privacy/load.ts';
 import { getHomeReactions } from '../home/public.ts';
@@ -83,20 +82,13 @@ function ContactRoute() {
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
 			<ContactPage channels={channels} empty={empty} unverifiableCount={unverifiableCount} />
-			{/* Issue #1524 — the reactions surface is the page's contact
-			    route: it renders INSIDE the closing band's reading
-			    measure, not as a bare line floating at the viewport
-			    edge (the widget is page chrome that belongs on the same
-			    `Container` grid the body composes on). The privacy
-			    pointer follows it as the one muted line. */}
-			<div className={css({ paddingBlock: '8' })}>
-				<Container>
-					<ReactionsWidget data={reactions} />
-					<div className={css({ marginBlockStart: '4' })}>
-						<PrivacyNoticeCompact {...privacyNotice} bare />
-					</div>
-				</Container>
-			</div>
+			{/* Issue #1657 — the page end is the shared closing band:
+			    the reaction widget on the reading measure, the retention
+			    pointer as its footnote. Not a hand-rolled wrapper. */}
+			<PageClosing
+				reactions={<ReactionsWidget data={reactions} />}
+				notice={<PrivacyNoticeCompact {...privacyNotice} bare />}
+			/>
 		</>
 	);
 }

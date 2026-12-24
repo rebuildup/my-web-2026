@@ -6,7 +6,6 @@ import { PageSection } from '../editorial/primitives/blocks/scaffold/PageSection
 import { SectionHeading } from '../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
 import { Panel } from '../editorial/primitives/feedback/Panel.tsx';
 import { TextLink } from '../editorial/primitives/feedback/TextLink.tsx';
-import { Container } from '../editorial/primitives/layout/Container.tsx';
 import {
 	Stack,
 	listResetClassName,
@@ -96,30 +95,22 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 				</p>
 			</PageHero>
 			<main id="main">
-				{/* Issue #1524 — /contact is a reading surface: the channel
-				    rows sit on the 800 px reading measure (`Container`
-				    default, DS-1 §5.0), not the 1024 px section canvas the
-				    `PageSection` primitive renders. The section's tone band
-				    keeps spanning the page; only the reading column is
-				    narrowed. */}
 				<PageSection labelledBy="channels-heading">
-					<Container>
-						<SectionHeading
-							id="channels-heading"
-							eyebrow="01 — Channels"
-							title="現在利用可能な channel"
-							description="各 channel には用途を明示しています。掲載中の channel は実在が確認されたものです。最終確認から時間が経過した channel には要再検証の注記を付けています。"
-							variant="default"
-						/>
-						{empty ? (
-							<EmptyState unverifiable={unverifiableCount > 0} />
-						) : (
-							<>
-								{channels.some((ch) => ch.audit === 'due') ? <AuditDueNotice /> : null}
-								<ChannelList channels={channels} />
-							</>
-						)}
-					</Container>
+					<SectionHeading
+						id="channels-heading"
+						eyebrow="01 — Channels"
+						title="現在利用可能な channel"
+						description="各 channel には用途を明示しています。掲載中の channel は実在が確認されたものです。最終確認から時間が経過した channel には要再検証の注記を付けています。"
+						variant="default"
+					/>
+					{empty ? (
+						<EmptyState unverifiable={unverifiableCount > 0} />
+					) : (
+						<>
+							{channels.some((ch) => ch.audit === 'due') ? <AuditDueNotice /> : null}
+							<ChannelList channels={channels} />
+						</>
+					)}
 				</PageSection>
 			</main>
 		</>

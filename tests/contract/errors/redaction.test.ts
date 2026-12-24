@@ -31,12 +31,13 @@ import { externalBoundary } from '../../../src/http/hono.ts';
  * `D1_ERROR: no such table: reactions: SQLITE_ERROR`, and the table is
  * restored right after.
  *
- * Every case also emits a `[capture]` line so
- * `scripts/log/redaction-report.mjs` renders the
- * verification screenshot (`docs/verification/security/error-redaction-page.webp`)
- * from responses the Worker actually produced. Nothing secret is
- * captured: the verifier stub is a literal fake key, and only
- * statuses / bodies / correlation ids are printed.
+ * Every case also emits a `[capture]` line, so the responses the Worker
+ * actually produced can be read back from the test output (the report
+ * generator that used to render them into a screenshot was removed in
+ * Issue #1619; the judgement is this suite plus
+ * `pnpm run log:redaction:check`). Nothing secret is captured: the verifier
+ * stub is a literal fake key, and only statuses / bodies / correlation ids
+ * are printed.
  */
 
 const CAPTURE_PREFIX = '[capture]';

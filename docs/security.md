@@ -1592,10 +1592,9 @@ a property of the surface:
   `portfolio_unavailable (ref=…)` and no D1 marker anywhere in the
   HTML, and `/` still answers 200 with a degraded reactions widget
   when `reaction_emoji_catalog` is absent.
-- Report: `pnpm run log:redaction:check` (`scripts/log/redaction-report.mjs`)
-  decided the page; the capture that rendered it into
-  `.tmp/`. The page renders the responses the Worker actually produced;
-  it contains no credential.
+- Report: `pnpm run log:redaction:check` (`scripts/check-log/redaction.mjs`)
+  decides the redaction contract. The judged responses are the ones the
+  Worker actually produces, and they contain no credential.
 
 ## Search index boundary (robots.txt is not access control)
 

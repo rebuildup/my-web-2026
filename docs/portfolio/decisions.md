@@ -498,5 +498,7 @@ anchor left to inherit the target.)
 - `src/portfolio/fixtures/markdown/` — the two fixtures the suite,
   the Storybook stories and the report generator all read.
 - `src/portfolio/markdown/safety.test.tsx` — the fixture-level suite.
-- `scripts/markdown/format-report.mjs` — the verification report whose
-  screenshot the Issue asks for.
+- ~~`scripts/markdown/format-report.mjs`~~ — the verification report whose
+  screenshot the Issue asked for; the image went in Issue #1622 and the
+  generator in Issue #1619, so the contract is judged by
+  `src/portfolio/markdown/safety.test.tsx` alone.

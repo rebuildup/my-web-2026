@@ -55,6 +55,11 @@ import {
 	assertPngOutputPath,
 	screenshotBudgetVerdict,
 } from '../../capture/design/face.mjs';
+import {
+	documentHeadings,
+	documentSections,
+	sectionBullets,
+} from '../../lib/markdown-document.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 
@@ -62,62 +67,6 @@ const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const DOCUMENT_PATH = 'docs/brand/melting-face.md';
 
 const documentText = readFileSync(join(REPO_ROOT, DOCUMENT_PATH), 'utf8');
-
-/**
- * The document's `##` headings, in order.
- *
- * `###` sub-headings are NOT included (the character after `##` must be
- * a space), and a heading inside a fenced code block is not a heading —
- * the fence state is tracked so a fence in the document cannot invent
- * one.
- */
-function documentHeadings(markdown) {
-	const headings = [];
-	let inFence = false;
-	for (const line of markdown.split('\n')) {
-		if (/^\s*```/.test(line)) {
-			inFence = !inFence;
-			continue;
-		}
-		if (inFence) continue;
-		const match = /^## (.+)$/.exec(line);
-		if (match) headings.push(match[1]);
-	}
-	return headings;
-}
-
-/**
- * The document split into sections, keyed by heading.
- *
- * The body of a section is everything up to the next `##` heading.
- */
-function documentSections(markdown) {
-	const sections = new Map();
-	let current = null;
-	let inFence = false;
-	for (const line of markdown.split('\n')) {
-		if (/^\s*```/.test(line)) {
-			inFence = !inFence;
-			if (current) current.body.push(line);
-			continue;
-		}
-		if (!inFence) {
-			const heading = /^## (.+)$/.exec(line);
-			if (heading) {
-				current = { heading: heading[1], body: [] };
-				sections.set(heading[1], current);
-				continue;
-			}
-		}
-		if (current) current.body.push(line);
-	}
-	return sections;
-}
-
-/** The bullet lines of one section body, `- ` prefix stripped. */
-function sectionBullets(body) {
-	return body.filter((line) => /^- /.test(line)).map((line) => line.slice(2));
-}
 
 const sections = documentSections(documentText);
 const expectedHeadings = [

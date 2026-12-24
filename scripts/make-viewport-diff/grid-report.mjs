@@ -59,6 +59,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { arch, platform, release, type } from 'node:os';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseFlags } from '../lib/cli.mjs';
 import { assertArtefactTarget, shootReportPage } from '../lib/report/artefact.mjs';
 import { escapeHtml } from '../lib/text/escape.mjs';
 
@@ -513,25 +514,6 @@ async function chromiumVersion(skip) {
 	} catch (error) {
 		return `unavailable (${String(error.message).split('\n')[0]})`;
 	}
-}
-
-function parseFlags(argv) {
-	const flags = new Map();
-	for (let i = 0; i < argv.length; i += 1) {
-		const arg = argv[i];
-		// `--` is the pnpm/npm separator, not a flag.
-		if (!arg.startsWith('--') || arg === '--') continue;
-		const [key, inlineValue] = arg.slice(2).split('=');
-		if (inlineValue !== undefined) {
-			flags.set(key, inlineValue);
-		} else if (argv[i + 1] && !argv[i + 1].startsWith('--')) {
-			flags.set(key, argv[i + 1]);
-			i += 1;
-		} else {
-			flags.set(key, 'true');
-		}
-	}
-	return flags;
 }
 
 async function main() {

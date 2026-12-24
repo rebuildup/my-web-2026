@@ -78,7 +78,7 @@ cache 効率は落ちない。
   variant の欠落は PASS にしない。
 - `auditReadmeMarkdown` は全 contract 画像 URL の `v` が現行
   generation と一致すること、必須集合の存在、未知 variant の
-  不在を検査する。`browser/prod/smoke.spec.ts` が versioned phase で
+  不在を検査する。`tests/browser/prod/smoke.spec.ts` が versioned phase で
   公開 README に対してこれを実行する。
 - `syncReadmeImageVersions` は冪等な rewrite で、同一
   generation では byte 同一の markdown を返す

@@ -26,7 +26,7 @@ import { describe, expect, it } from 'vitest';
  *
  * Scope: anonymous surfaces only. The "signed-in user visits
  * `/admin/login`" branch is covered by the production e2e
- * (`browser/prod/smoke.spec.ts`): operator manual sign-in, not
+ * (`tests/browser/prod/smoke.spec.ts`): operator manual sign-in, not
  * automated (no seeded credentials in workerd).
  */
 async function sha256Hex(input: string): Promise<string> {
@@ -49,7 +49,7 @@ describe('admin routing (Issue #106)', () => {
 		const html = await res.text();
 		// The form is rendered with the canonical Better Auth
 		// POST target + email + password inputs. These three
-		// assertions match `browser/prod/smoke.spec.ts`'s
+		// assertions match `tests/browser/prod/smoke.spec.ts`'s
 		// `/admin/login` smoke shape so a pre-existing post-fix
 		// contract is doubly guarded (workerd local AND live prod).
 		expect(html).toContain('action="/api/v1/auth/sign-in/email"');

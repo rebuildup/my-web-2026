@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
-import { AUDITED_STORIES, AXE_TAGS } from '../../browser/a11y/storybook-manifest.ts';
+import { AUDITED_STORIES, AXE_TAGS } from '../../../browser/a11y/storybook-manifest.ts';
 import {
 	type AxeViolation,
 	type BaselineLedger,
@@ -15,7 +15,7 @@ import {
 	staleRecords,
 	storyKey,
 	verdictFor,
-} from '../../browser/a11y/storybook-verdict.ts';
+} from '../../../browser/a11y/storybook-verdict.ts';
 
 /**
  * Storybook axe-core scan (Issue #392).

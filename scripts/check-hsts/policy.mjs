@@ -42,7 +42,7 @@
  *      contract, and a token nobody recognises is a silent no-op.
  *   3. **No subdomain or preload scope.** See above.
  *   4. **No drift.** Every HSTS directive written anywhere in `src/`,
- *      `test/`, `browser/`, `scripts/` and `public/` — the test's
+ *      `test/`, `tests/browser/`, `scripts/` and `public/` — the test's
  *      restated contract, a `_headers` rule, a future report
  *      generator — must carry the canonical directive. This is what
  *      keeps those from disagreeing with the runtime. Prose in

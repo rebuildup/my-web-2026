@@ -4,7 +4,7 @@
  * One definition of "who may see what", shared by the two surfaces that
  * need it:
  *
- *   - `browser/admin/authorization.spec.ts` — asserts the matrix in a real
+ *   - `tests/browser/admin/authorization.spec.ts` — asserts the matrix in a real
  *     browser against the local preview server.
  *   - `scripts/admin/authz-shoot.mjs` — probes the same matrix and
  *     renders the verification artefact
@@ -481,7 +481,7 @@ export function markerOutcomeMatches(identity, allowedIds, seenIds) {
  *
  * Returns one row per matrix entry with the observed result per
  * identity plus whether it matched the expectation. Both callers
- * (`browser/admin/authorization.spec.ts` and `scripts/admin/authz-shoot.mjs`)
+ * (`tests/browser/admin/authorization.spec.ts` and `scripts/admin/authz-shoot.mjs`)
  * consume this same shape, so the assertion and the picture can never
  * disagree about what was observed.
  */
@@ -537,7 +537,7 @@ export async function collectMatrix({ baseUrl, fixture, fetchImpl = probeFetch }
 				// `csrfGuard` refuses an unsafe method that carries no
 				// same-origin signal, so every probe declares the origin
 				// it is calling — the same thing a first-party caller
-				// does. `browser/security/csrf.spec.ts` owns the refusal contract.
+				// does. `tests/browser/security/csrf.spec.ts` owns the refusal contract.
 				headers: {
 					origin: new URL(baseUrl).origin,
 					...(row.body ? { 'content-type': 'application/json' } : {}),

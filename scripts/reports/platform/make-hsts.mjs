@@ -142,7 +142,7 @@ const PRECONDITIONS = [
 /** Deliberately not claimed by this Issue. */
 const UNOBSERVED = [
 	'Cloudflare zone 設定（Always Use HTTPS / Edge Certificates → HSTS / Minimum TLS）— dashboard 側の状態でありリポジトリから観測できない。本 Issue は変更も観測もしない',
-	'本番 canonical origin の実測値 — 破壊的操作に触れないという受け入れ条件のため証跡に含めない。実測は browser/prod/smoke.spec.ts の read-only GET（手動）',
+	'本番 canonical origin の実測値 — 破壊的操作に触れないという受け入れ条件のため証跡に含めない。実測は tests/browser/prod/smoke.spec.ts の read-only GET（手動）',
 	'サブドメイン（media.rebuildup.dev など）の HTTPS 対応状況 — 未監査',
 ];
 

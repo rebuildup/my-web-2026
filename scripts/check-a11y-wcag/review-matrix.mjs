@@ -586,12 +586,12 @@ export const SCOPE_DECISIONS = [
 		sc: '2.5.3',
 		disposition: 'applicable-unverified',
 		reason:
-			'可視ラベルとアクセシブル名の不一致が既知の違反として残っている。`/` の capability リンクは可視テキストが「Portfolio を開く」で `aria-label` は「ポートフォリオ を開く」、`/portfolio` の facet ボタンも可視テキストと `aria-label` が食い違う（`browser/a11y/axe-baseline.json` の `label-content-name-mismatch`）。',
+			'可視ラベルとアクセシブル名の不一致が既知の違反として残っている。`/` の capability リンクは可視テキストが「Portfolio を開く」で `aria-label` は「ポートフォリオ を開く」、`/portfolio` の facet ボタンも可視テキストと `aria-label` が食い違う（`tests/browser/a11y/axe-baseline.json` の `label-content-name-mismatch`）。',
 		evidence:
 			'可視テキストが `aria-label` に含まれるかを全リンク・ボタンで判断し、食い違う箇所を洗い出す。',
 		reviewer: 'owner',
 		steps: [
-			'`pnpm run a11y:axe:check` を実行し、`browser/a11y/axe-baseline.json` の `label-content-name-mismatch` 記録（`/` の `a[aria-label="ポートフォリオ を開く"]` と `/portfolio` の facet ボタン）を確認する。',
+			'`pnpm run a11y:axe:check` を実行し、`tests/browser/a11y/axe-baseline.json` の `label-content-name-mismatch` 記録（`/` の `a[aria-label="ポートフォリオ を開く"]` と `/portfolio` の facet ボタン）を確認する。',
 			'`/` の capability リンクごとに、可視テキストと `aria-label` を突き合わせる。',
 			'`/portfolio` の facet ボタンごとに、可視テキストと `aria-label` を突き合わせる。',
 			'不一致ごとに `aria-label` を直すか可視テキストを直すかを判断し、判定と該当箇所を記録する。',
@@ -2534,7 +2534,7 @@ export function renderGateSummary(evidence) {
 		}
 	} else {
 		lines.push(
-			'  the axe-core violation records (browser/a11y/axe-baseline.json and browser/a11y/storybook-baseline.json) are recorded in the ledger; read the ledger for their state, and do not infer an unfixed violation from an open Issue number.',
+			'  the axe-core violation records (tests/browser/a11y/axe-baseline.json and tests/browser/a11y/storybook-baseline.json) are recorded in the ledger; read the ledger for their state, and do not infer an unfixed violation from an open Issue number.',
 		);
 	}
 	lines.push('');

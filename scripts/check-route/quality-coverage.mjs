@@ -6,7 +6,7 @@
  * Why this gate exists
  * --------------------
  * The quality gates of this repository are declared in many places:
- * Playwright specs under `browser/`, future Lighthouse / axe / SEO /
+ * Playwright specs under `tests/browser/`, future Lighthouse / axe / SEO /
  * cross-browser / security-header runners, `quality/profile.yaml`. The
  * roster of *published routes* lived only in the TanStack file-route
  * tree. Nothing compared the two, so adding a page could land with
@@ -243,9 +243,11 @@ function readEvidenceText(root, evidencePath) {
 }
 
 function evidenceKindMatches(kind, evidencePath) {
-	if (kind === 'spec') return /^browser\/.+\.spec\.tsx?$/.test(evidencePath);
+	if (kind === 'spec') return /^tests\/browser\/.+\.spec\.tsx?$/.test(evidencePath);
 	if (kind === 'doc') return /^docs\/.+\.md$/.test(evidencePath);
-	return /^browser\/.+\.spec\.tsx?$/.test(evidencePath) || /^docs\/.+\.md$/.test(evidencePath);
+	return (
+		/^tests\/browser\/.+\.spec\.tsx?$/.test(evidencePath) || /^docs\/.+\.md$/.test(evidencePath)
+	);
 }
 
 /**

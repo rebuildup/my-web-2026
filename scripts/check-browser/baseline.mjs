@@ -47,9 +47,9 @@
  *     twice
  *
  * Usage:
- *   node scripts/check-browser/baseline.mjs
- *   node scripts/check-browser/baseline.mjs --json
- *   node scripts/check-browser/baseline.mjs --dataset <web-features data.json>
+ *   node scripts/check-tests/browser/baseline.mjs
+ *   node scripts/check-tests/browser/baseline.mjs --json
+ *   node scripts/check-tests/browser/baseline.mjs --dataset <web-features data.json>
  *
  * Exit codes: 0 = gate passed (warnings allowed), 1 = gate failed,
  * 2 = the manifest itself is unusable.

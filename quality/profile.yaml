@@ -526,10 +526,10 @@ gates:
       - 'pnpm run a11y:focus-visible:check' # focus visible / not obscured contract (Issue #395)
       # Issue #392: the Storybook story audit. The gate is the OFFLINE
       # half of the axe-core audit: it checks that the audited-story
-      # manifest (browser/a11y/storybook-manifest.ts) still matches the
+      # manifest (tests/browser/a11y/storybook-manifest.ts) still matches the
       # stories the source declares, that every registered story carries
       # a decision and a note, that the known-violation ledger
-      # (browser/a11y/storybook-baseline.json) only contains records for
+      # (tests/browser/a11y/storybook-baseline.json) only contains records for
       # registered stories and always states a reason, and that the
       # pass/fail self-check fixtures reproduce their declared verdicts.
       # The browser half — axe-core over the rendered story — is
@@ -1197,7 +1197,7 @@ ci:
   # E2E only — cf-typegen:check is not meaningful on a draft PR).
   #
   # Issue #486: the image CLS regression spec
-  # (`browser/image-cls.spec.ts`) rides this same Playwright step. No new
+  # (`tests/browser/image-cls.spec.ts`) rides this same Playwright step. No new
   # job, trigger, script or budget entry was added for it — a CLS
   # budget is #386's axis, and re-running the E2E step on another
   # trigger is a `disallowed_patterns` violation. The recorded impact
@@ -1260,7 +1260,7 @@ compat:
   local_command: 'pnpm run e2e:compat'
   report_command: 'pnpm run verify:compat-screenshot'
   config: playwright.compat.config.ts
-  specs: 'browser/compat/**'
+  specs: 'tests/browser/compat/**'
   engines:
     - chromium
     - firefox
@@ -1268,7 +1268,7 @@ compat:
   preconditions:
     - 'pnpm run build (vite preview serves the built Worker)'
     - 'pnpm run e2e:compat:install (all three engine binaries)'
-  negative_control: 'browser/compat/negative-control.spec.ts'
+  negative_control: 'tests/browser/compat/negative-control.spec.ts'
   artefacts:
     - path: '.tmp/compat-results.json'
       source: 'Playwright JSON reporter'
@@ -1350,7 +1350,7 @@ compatibility:
   manifest: 'quality/ui/browser-baseline.json'
   dataset: 'web-features (vendored snapshot; refreshed out-of-band, re-verified with --dataset)'
   command: 'pnpm run compat:check'
-  fixture_suite: 'node --test scripts/check-browser/baseline.test.mjs'
+  fixture_suite: 'node --test scripts/check-tests/browser/baseline.test.mjs'
   report: 'pnpm run verify:browser-baseline-screenshot'
   semantics:
     above_bar: 'pass (declared in features[] with its Baseline status)'

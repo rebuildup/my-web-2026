@@ -26,7 +26,7 @@ const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
  *
  * Why a pure-function test exists next to a Playwright spec
  * -------------------------------------------------------
- * `browser/prod/smoke.spec.ts` can only run against a real origin, and the
+ * `tests/browser/prod/smoke.spec.ts` can only run against a real origin, and the
  * canonical one is production. That means the pass/fail LOGIC of the
  * smoke would otherwise ship untested: a classifier that quietly stopped
  * reporting problems would turn every production smoke into a false
@@ -331,13 +331,13 @@ describe('representative-route registry — drift guards against the repository'
 			return Number(match[1]);
 		};
 		assert.equal(
-			pinnedCount('browser/smoke.spec.ts', 'page\\.locator\\(PAGE_CONTENT_SECTIONS\\)'),
+			pinnedCount('tests/browser/smoke.spec.ts', 'page\\.locator\\(PAGE_CONTENT_SECTIONS\\)'),
 			EXPECTED_SECTION_COUNTS['/'].labelled,
 			'the home section count drifted between the local suite and the production contract',
 		);
 		assert.equal(
 			pinnedCount(
-				'browser/pages/about.spec.ts',
+				'tests/browser/pages/about.spec.ts',
 				'section\\[aria-labelledby\\^="about-section-"\\]',
 			),
 			EXPECTED_SECTION_COUNTS['/about'].narrative,
@@ -358,9 +358,9 @@ describe('representative-route registry — drift guards against the repository'
 			'the shared page-content selector must stay scoped to the page subtree',
 		);
 		for (const specPath of [
-			'browser/smoke.spec.ts',
-			'browser/pages/contact.spec.ts',
-			'browser/prod/smoke.spec.ts',
+			'tests/browser/smoke.spec.ts',
+			'tests/browser/pages/contact.spec.ts',
+			'tests/browser/prod/smoke.spec.ts',
 		]) {
 			const source = readFileSync(resolve(REPO_ROOT, specPath), 'utf8');
 			assert.ok(

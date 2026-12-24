@@ -145,7 +145,7 @@ const AXE_SOURCE: string = require('axe-core').source;
 
 const SPEC_DIR = dirname(fileURLToPath(import.meta.url));
 const BASELINE_PATH = join(SPEC_DIR, 'axe-baseline.json');
-const COVERAGE_PATH = join(SPEC_DIR, '../../quality/release/route-coverage.json');
+const COVERAGE_PATH = join(SPEC_DIR, '../../../quality/release/route-coverage.json');
 
 const baseline: BaselineLedger = JSON.parse(readFileSync(BASELINE_PATH, 'utf8'));
 const coverage: CoverageLedger = JSON.parse(readFileSync(COVERAGE_PATH, 'utf8'));

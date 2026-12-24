@@ -623,9 +623,9 @@ added is an owner decision, recorded as an open item in the PR body
 Playwright 1.63.x covers the deployed Worker smoke. Three surfaces
 exist:
 
-- `pnpm run e2e` runs `browser/smoke.spec.ts` against `pnpm dev`
+- `pnpm run e2e` runs `tests/browser/smoke.spec.ts` against `pnpm dev`
   locally (default) or any deployed URL via `PLAYWRIGHT_BASE_URL`.
-- `pnpm run e2e:prod` runs `browser/prod/smoke.spec.ts` against the
+- `pnpm run e2e:prod` runs `tests/browser/prod/smoke.spec.ts` against the
   canonical production URL `https://rebuildup.dev` (Issue #43 /
   ADR-0014). Operator-initiated only — never gated by regular CI.
   The GitHub Actions workflow also runs it on a daily schedule
@@ -648,9 +648,9 @@ exist:
   the one deliberate write, the anonymous reaction mutation) skips itself
   in local mode, and subresource requests to any other origin are aborted
   before navigation.
-- `pnpm run e2e:compat` runs `browser/compat/**` on Chromium, Firefox and
+- `pnpm run e2e:compat` runs `tests/browser/compat/**` on Chromium, Firefox and
   WebKit — see [Cross-engine compat matrix](#cross-engine-compat-matrix).
-- `pnpm run e2e:viewport` runs `browser/viewport/**` on Chromium at four
+- `pnpm run e2e:viewport` runs `tests/browser/viewport/**` on Chromium at four
   viewport widths — see [Viewport regression grid](#viewport-regression-grid).
 
 ```bash
@@ -816,16 +816,16 @@ engines would triple that gate while answering a different question.
 ```bash
 pnpm run build                  # vite preview serves the built Worker
 pnpm run e2e:compat:install     # chromium + firefox + webkit binaries
-pnpm run e2e:compat             # run browser/compat/** on all three engines
+pnpm run e2e:compat             # run tests/browser/compat/** on all three engines
 pnpm run verify:compat-screenshot  # render the matrix + write the WebP
 ```
 
 | Path                              | What it is                                        |
 | --------------------------------- | ------------------------------------------------- |
 | `playwright.compat.config.ts`     | 3 projects + JSON reporter; spreads the base config so `baseURL`, the local D1 `webServer` and `globalSetup` are inherited |
-| `browser/compat/contract.ts`          | closed public landing-route roster + observe/judge pair |
-| `browser/compat/public-ui.spec.ts`    | route display contract + basic operations         |
-| `browser/compat/negative-control.spec.ts` | deliberate breakage, rejected by the same judge |
+| `tests/browser/compat/contract.ts`          | closed public landing-route roster + observe/judge pair |
+| `tests/browser/compat/public-ui.spec.ts`    | route display contract + basic operations         |
+| `tests/browser/compat/negative-control.spec.ts` | deliberate breakage, rejected by the same judge |
 | `.tmp/compat-results.json`        | Playwright JSON report (matrix source)            |
 | `.tmp/compat-screenshots/`        | per-engine, per-route captures (matrix source)     |
 | `.tmp/compat-matrix.html`         | rendered engine x test matrix                     |
@@ -891,17 +891,17 @@ this one is separate from both and excluded from both via `testIgnore`.
 ```bash
 pnpm run build                  # vite preview serves the built Worker
 pnpm run e2e:install            # chromium binary
-pnpm run e2e:viewport           # run browser/viewport/**
+pnpm run e2e:viewport           # run tests/browser/viewport/**
 pnpm run verify:viewport-diff-grid  # render the grid + write the WebP
 ```
 
 | Path                                    | What it is                                        |
 | --------------------------------------- | ------------------------------------------------- |
 | `playwright.viewport.config.ts`          | chromium project, `deviceScaleFactor: 1`, JSON reporter; spreads the base config so `baseURL`, the local D1 `webServer` and `globalSetup` are inherited |
-| `browser/viewport/contract.ts`               | closed route × viewport roster + observe/judge pair |
-| `browser/viewport/layout.spec.ts`            | the gate: 4 routes × 4 widths, capture + judge      |
-| `browser/viewport/visual-diff.spec.ts`       | stability / breakage / viewport-shift pixel controls |
-| `browser/viewport/negative-control.spec.ts`  | deliberate breakage, rejected by the same judge     |
+| `tests/browser/viewport/contract.ts`               | closed route × viewport roster + observe/judge pair |
+| `tests/browser/viewport/layout.spec.ts`            | the gate: 4 routes × 4 widths, capture + judge      |
+| `tests/browser/viewport/visual-diff.spec.ts`       | stability / breakage / viewport-shift pixel controls |
+| `tests/browser/viewport/negative-control.spec.ts`  | deliberate breakage, rejected by the same judge     |
 | `scripts/_viewport/diff.mjs`             | the shared pixel-diff contract (thresholds + overlay) |
 | `.tmp/viewport-results.json`             | Playwright JSON report (grid source)                |
 | `.tmp/viewport-cells/`                   | per-cell layout fingerprints (numbers shown in the grid) |

@@ -3,14 +3,14 @@ import {
 	assertLocalOnlySpecMaySkip,
 	isLocalBaseUrl,
 	localOnlyAcknowledged,
-} from '../scripts/_local/only-spec.mjs';
+} from '../../scripts/_local/only-spec.mjs';
 import {
 	HTTP_STATUS_EXPECTATIONS,
 	evaluateObservation,
 	robotsStateFromHtml,
 	surfaceFromHtml,
-} from '../scripts/_seo/status-contract.mjs';
-import { runStatement } from '../scripts/d1/driver.mjs';
+} from '../../scripts/_seo/status-contract.mjs';
+import { runStatement } from '../../scripts/d1/driver.mjs';
 
 /**
  * The SEO HTTP status contract, proved in a real browser (Issue #419).

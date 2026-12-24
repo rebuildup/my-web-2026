@@ -416,7 +416,7 @@ function BackToToolsAction() {
  *
  * This route deliberately renders no `<main>` landmark. `nav` and
  * `main` are separate decisions: restoring / removing the chrome does
- * not create a content landmark, and both `browser/compat/contract.ts` and
+ * not create a content landmark, and both `tests/browser/compat/contract.ts` and
  * `scripts/check-a11y/landmarks/rules.mjs` register `main: 'none'`
  * for the Tools surfaces.
  */

@@ -47,7 +47,7 @@ import type { DesignSystemTokenData } from './tokens.ts';
  *   - — Tone matrix         Issue #1110: the full 8-tone × 7-variant
  *                            `PageSection`/`Panel` surface contract as
  *                            real bands, measured by
- *                            `browser/a11y/system-tones.spec.ts`.
+ *                            `tests/browser/a11y/system-tones.spec.ts`.
  *   - 05 Interactive states default / hover / focus / pressed on `<a>` + `<button>`.
  *                            It also carries the Issue #394 keyboard
  *                            fixture: the shipped reaction picker
@@ -354,7 +354,7 @@ function ImageSection() {
 				id="design-system-image"
 				eyebrow="07 — Image"
 				title="画像 / CLS fixture"
-				description="Issue #486 の計測面。実運用の PortfolioMediaFigure を固定データで描画し、width/height・loading=lazy・placeholder の枠予約を E2E で実測する（browser/image-cls.spec.ts、証跡は docs/verification/perf/images-cls-fixture.webp）。"
+				description="Issue #486 の計測面。実運用の PortfolioMediaFigure を固定データで描画し、width/height・loading=lazy・placeholder の枠予約を E2E で実測する（tests/browser/image-cls.spec.ts、証跡は docs/verification/perf/images-cls-fixture.webp）。"
 				variant="spread"
 			>
 				<ImageCls />

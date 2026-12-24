@@ -19,7 +19,7 @@ import { PickerModal } from '../../../../home/reactions/widget.tsx';
  * contract (focus trap, Escape, focus hand-back) cannot be measured
  * there. This fixture mounts the SHIPPED dialog component
  * (`PickerModal` from `src/home/reactions/widget.tsx`) with a no-op
- * selection, so `browser/a11y/keyboard-navigation.spec.ts` can drive the
+ * selection, so `tests/browser/a11y/keyboard-navigation.spec.ts` can drive the
  * real dialog in any deployment — the key is not part of the contract,
  * the dialog is.
  *

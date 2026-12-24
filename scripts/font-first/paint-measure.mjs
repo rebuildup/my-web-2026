@@ -60,7 +60,7 @@
  *   --help
  *
  * Exit codes: 0 = measurement written, 2 = measurement impossible
- * (browser/base URL/navigation failure). Never 1 — there is no threshold
+ * (tests/browser/base URL/navigation failure). Never 1 — there is no threshold
  * to fail here.
  */
 

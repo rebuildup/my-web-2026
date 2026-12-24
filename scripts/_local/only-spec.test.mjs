@@ -96,7 +96,7 @@ test(
 		skip: existsSync(playwrightBin) ? false : 'playwright is not installed',
 	},
 	() => {
-		const run = spawnSync(playwrightBin, ['test', '--list', 'browser/seo-status.spec.ts'], {
+		const run = spawnSync(playwrightBin, ['test', '--list', 'tests/browser/seo-status.spec.ts'], {
 			cwd: repoRoot,
 			encoding: 'utf8',
 			env: { ...process.env, PLAYWRIGHT_BASE_URL: 'https://rebuildup.dev' },
@@ -114,7 +114,7 @@ test(
 		skip: existsSync(playwrightBin) ? false : 'playwright is not installed',
 	},
 	() => {
-		const run = spawnSync(playwrightBin, ['test', '--list', 'browser/seo-status.spec.ts'], {
+		const run = spawnSync(playwrightBin, ['test', '--list', 'tests/browser/seo-status.spec.ts'], {
 			cwd: repoRoot,
 			encoding: 'utf8',
 			env: {

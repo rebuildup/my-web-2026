@@ -42,7 +42,7 @@
 		"source_url": "https://github.com/web-platform-dx/web-features/blob/main/data.json",
 		"mdn_source": "https://developer.mozilla.org/en-US/docs/Glossary/Baseline/Compatibility",
 		"snapshot_date": "2026-10-18",
-		"snapshot_note": "Vendored so the gate is offline and deterministic in CI. Refresh with `node scripts/check-browser/baseline.mjs --dataset <downloaded data.json>` after copying the new Baseline blocks into the entries below; the refresh procedure is documented in docs/verification/standards/browser-baseline.md.",
+		"snapshot_note": "Vendored so the gate is offline and deterministic in CI. Refresh with `node scripts/check-tests/browser/baseline.mjs --dataset <downloaded data.json>` after copying the new Baseline blocks into the entries below; the refresh procedure is documented in docs/verification/standards/browser-baseline.md.",
 		"releases_from": "2024-01-01",
 		"browsers": {
 			"chrome": {

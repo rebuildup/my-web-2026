@@ -64,7 +64,7 @@ export interface PageSectionProps {
 	label?: string;
 	/** Anchor `id` for in-page links (e.g. `#keyboard-layers`). */
 	id?: string;
-	/** `data-testid` hook for browser/integration selectors. */
+	/** `data-testid` hook for tests/browser/integration selectors. */
 	testId?: string;
 	/**
 	 * The semantic content width the section's content composes on

@@ -12,7 +12,7 @@ import type { SectionTone } from '../../../../editorial/primitives/type/tone-sty
  * Every `SectionTone` gets one real `PageSection` band, and inside
  * each band every `PanelVariant` that the pairing contract allows
  * renders once (layout-system.md §4.3 — on `inverse` only `plain`
- * and `field.*` are valid). `browser/a11y/system-tones.spec.ts` then
+ * and `field.*` are valid). `tests/browser/a11y/system-tones.spec.ts` then
  * measures computed background, ink and contrast for every allowed
  * combination in both appearances — the exact regressions the tone
  * machinery exists to prevent (Panda dropping `--*` rebinds,

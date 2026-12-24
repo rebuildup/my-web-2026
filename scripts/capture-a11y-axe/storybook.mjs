@@ -13,7 +13,7 @@
  * audit reports as a violation.
  *
  * It does NOT re-implement the audit. The audit itself
- * (`browser/a11y/storybook.spec.ts`) is executed with Playwright's
+ * (`tests/browser/a11y/storybook.spec.ts`) is executed with Playwright's
  * JSON reporter, and the per-story summaries the spec attaches are
  * what this script renders. The artefact therefore shows the numbers
  * the audit will act on — not a second, friendlier measurement that
@@ -92,12 +92,12 @@ export const REPORT_WIDTH = 1400;
 export const WORK_DIR = '.tmp/a11y-axe-storybook';
 
 /** The audit the artefact is rendered from. */
-export const SPEC_PATH = 'browser/a11y/storybook.spec.ts';
+export const SPEC_PATH = 'tests/browser/a11y/storybook.spec.ts';
 export const CONFIG_PATH = 'playwright.storybook.config.ts';
 
 /** The manifest (the audited story set) and the ledger (known violations). */
-export const MANIFEST_PATH = 'browser/a11y/storybook-manifest.ts';
-export const BASELINE_PATH = 'browser/a11y/storybook-baseline.json';
+export const MANIFEST_PATH = 'tests/browser/a11y/storybook-manifest.ts';
+export const BASELINE_PATH = 'tests/browser/a11y/storybook-baseline.json';
 
 /** How long the local Storybook may take to become ready. */
 export { SERVER_READY_TIMEOUT_MS } from '../lib/runtime/server.mjs';

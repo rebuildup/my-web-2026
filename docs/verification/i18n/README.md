@@ -40,21 +40,16 @@ no approved source in this repository yet.
 
 ## How to reproduce it
 
-```sh
-# 1. render the comparison report from the shipped adapter
-node --experimental-strip-types scripts/intl/format-report.mjs
+The two harnesses that produced this record (`scripts/intl/format-report.mjs`
+and `scripts/intl/format-shoot.mjs`) were removed in Issue #1619: neither had a
+`package.json` entry, a doc outside this record, or an importer, so they were
+recorded debt that no operator path reached. The committed artefact and the
+measured rows above stand as the record; reproducing them again would mean
+re-writing the harness, not re-running a shipped command.
 
-# 2. screenshot it into docs/verification/i18n/intl-date-number.webp
-node scripts/intl/format-shoot.mjs
-```
-
-Step 1 writes `.tmp/intl-date-number.html` (gitignored). Step 2
-renders that document in headless Chromium and writes the WebP. The
-intermediate PNG stays in `.tmp/` and is never committed.
-
-`--experimental-strip-types` is what lets plain Node load the
-TypeScript adapter; it is a no-op on Node >= 23 and required on the
-repository's minimum (Node 22.18).
+The comparison itself is still asserted: the same fixture is a Storybook
+preview (`home/LocaleComparison`) and the adapter has its own unit tests
+(`src/home/text/format.test.ts`, `src/home/text/format.compare.test.ts`).
 
 The same comparison is available as a Storybook preview
 (`home/LocaleComparison`) and is asserted in

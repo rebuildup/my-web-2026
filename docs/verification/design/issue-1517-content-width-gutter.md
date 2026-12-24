@@ -44,7 +44,7 @@
 | `pnpm exec storybook build` | pass（Preview built、exit 0） |
 | `pnpm exec biome check .`（assist organizeImports 込み） | trunk 既存の 5 error（本 ticket 未触碰ファイル: `scripts/check-cf/secrets.mjs` ほか4、`src/home/hero.tsx`）。リポジトリの正 gate は `biome lint` / `biome format` であり両方 pass。trunk の checkout でも同 error を確認済み（本 PR 由来ではない） |
 
-**本 ticket 起因で修正した gate**: `scripts/check-layout/stress.test.mjs` の fixture ミラー test（`still mirrors the Container width and its page margins`）は、従来 Container ソースから literal `maxWidth: '1024px'` を正規表現で読んでいた。DS-1 により幅が token 参照になったため、test を `wide` / `default` バリアントの `'{sizes.*}'` 参照を `tokens.ts` の `sizes` block から解決する形に更新（`scripts/layout/stress.mjs` 側の fixture CSS 実体は `sizes.page` = 1024px のまま不変）。単体再実行 41/41 pass、validate:fast 全体でも pass。
+**本 ticket 起因で修正した gate**: `scripts/check-layout/stress.test.mjs` の fixture ミラー test（`still mirrors the Container width and its page margins`）は、従来 Container ソースから literal `maxWidth: '1024px'` を正規表現で読んでいた。DS-1 により幅が token 参照になったため、test を `wide` / `default` バリアントの `'{sizes.*}'` 参照を `tokens.ts` の `sizes` block から解決する形に更新（`scripts/check-layout/stress-fixture.mjs` 側の fixture CSS 実体は `sizes.page` = 1024px のまま不変）。単体再実行 41/41 pass、validate:fast 全体でも pass。
 
 **環境メモ**: 本検証マシンの global git config に `url.*.insteadOf` 書き換えがあり、`tools:provenance:check` が fail するため `GIT_CONFIG_GLOBAL` を一時差し替えて実行した（checkout 内の実 submodule pin は 15/15 pass）。 trunk 由来の問題ではない。
 

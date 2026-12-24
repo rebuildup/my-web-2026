@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { css } from '../../styled-system/css';
+import { css, cx } from '../../styled-system/css';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
 import { PageClosing } from '../editorial/primitives/blocks/PageClosing.tsx';
@@ -8,7 +8,8 @@ import { PageSection } from '../editorial/primitives/blocks/scaffold/PageSection
 import { SectionHeading } from '../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
 import { Badge } from '../editorial/primitives/controls/Badge.tsx';
 import { ControlLink } from '../editorial/primitives/controls/ControlLink.tsx';
-import { listResetClassName } from '../editorial/primitives/layout/Flow.tsx';
+import { Panel } from '../editorial/primitives/feedback/Panel.tsx';
+import { Stack, listResetClassName } from '../editorial/primitives/layout/Flow.tsx';
 import { Grid } from '../editorial/primitives/layout/Grid.tsx';
 import { MaterialSymbol } from '../editorial/primitives/media/Symbol.tsx';
 import {
@@ -32,11 +33,14 @@ import {
 	TEXT_FIELDS_PATH,
 	TIMER_PATH,
 } from '../editorial/primitives/media/materialSymbolToolPaths.ts';
+import { cardTitleClassName } from '../editorial/primitives/type/card-title.ts';
 import {
-	gridMin,
-	linkAccent,
-	mutedGlyph,
+	bodySansMd,
+	eyebrowMonoSm,
+	eyebrowMonoXs,
 	noteSansMdPlain,
+	noteSansSm,
+	sizeTitle,
 } from '../editorial/primitives/type/shared-styles.ts';
 import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
 import { getCompactPrivacyNotice } from '../home/privacy/load.ts';
@@ -53,40 +57,35 @@ import type { ToolIndexEntry } from '../tools/public.ts';
  * sees the whole roadmap. `host_disabled` Tools render as a
  * non-interactive item with a 「準備中」 badge.
  *
- * Issue #785 (owner instruction 2026-11-01) rebuilt the page twice. The
- * first pass restored the page chrome and turned each row into a link;
- * the owner rejected that layout (「ツールの表示のさせ方が悪い。ダサい。
- * むしろ分かりづらいため、現在の縦積みからグリッドシステムにのせかえた
- * 方がいい。画像の使い方が下手。バランスが悪い。」), so the shipped
- * arrangement is:
+ * Issue #785 (owner instruction 2026-11-01) rebuilt the page twice; the
+ * owner re-reviewed the released build on 2026-12-24 and rejected that
+ * result from the other side: 「ツールカードが独立しておらず、説明が冗長、
+ * コンテンツ幅が狭く一覧の利用目的を満たさない」. Issue #1560 rebuilds it
+ * around the page's actual job — find a tool at a glance, open it:
  *
- *   - The page sits on the documented section grid — `Container`, then
- *     `SectionHeading` (`src/editorial/layout-system.md` §3). No second
- *     grid is invented here.
- *   - The two kinds of Tool are two sections, because they answer two
- *     different questions. 「使えるツール」 is the decision surface: two
- *     cards on the 2-up body grid, each a whole-card link. 「準備中」 is
- *     the roadmap: a denser 2-column list with no links and no images.
- *   - A screenshot appears only where it is true of the WHOLE group.
- *     `readmark` had none while Issue #786 left its frame on
- *     「読み込み中…」 (the then-sandboxed frame was denied every storage
- *     API):
- *     a picture of a broken screen is worse than no picture, and the
- *     owner's rule is that an image may not be faked. The fix was the
- *     upstream storage-free redesign (rebuildup/readmark ADR-0008 —
- *     no browser storage at all), which made its screen real again, so
- *     the capture script shoots it like any other target. The
- *     no-image branch still exists: the text block is vertically
- *     centred so a grid row stays even without one.
- *
- * Layout — the card grid is `repeat(2, minmax(0, 1fr))` with the 24 px
- * gutter and the 40 px row beat the other public surfaces use
- * (`src/routes/index.tsx`), and `grid-auto-rows: 1fr` so two
- * cards never have two different heights. Borders, shadows and
- * background tinting are not used to draw a card: `layout-system.md` §1
- * and §4 forbid a bordered box on a public surface, and design #764
- * measured that the 1 px border is what made the old surfaces read as
- * "card grid" rather than editorial whitespace.
+ *   - The intro is one line. The old hero spent a paragraph on
+ *     "each Tool is an independent repository, served from the same
+ *     origin" — build facts a visitor cannot act on — plus a
+ *     CATALOGUE sidebar whose two counts the manifest already makes
+ *     visible (every tile is available, so the split was a
+ *     restatement).
+ *   - The list runs on the WIDE page canvas (`containerVariant="wide"`,
+ *     the #1657 coordinate): three tiles at `lg` instead of two inside
+ *     the 800 px reading measure. A catalogue is an index surface, not
+ *     long-form prose.
+ *   - Each tile is an INDEPENDENT card: its own surface, hairline and
+ *     radius on the `<li>`, so neighbours have a boundary and the gap
+ *     reads as separation. The owner asked for this explicitly after
+ *     the borderless pass; the §4.4 "never enclose" reading applies to
+ *     prose lists, not to a grid of eleven screens.
+ *   - The tile carries the real screen (every shipped Tool has a
+ *     committed preview), the name, one clamped line of purpose and
+ *     the category word. No 「開く」 label and no open-in-new glyph:
+ *     the whole tile is the link, and a control that repeats what the
+ *     card already says is the redundancy the review named.
+ *   - 「準備中」 stays a separate band of NON-interactive tiles on a
+ *     quieter surface: nothing there is a link, so nothing there can
+ *     look pressable.
  */
 export const TOOLS_INDEX_REACTIONS_TARGET = 'tools-index';
 
@@ -333,392 +332,253 @@ const TOOL_PREVIEWS: Readonly<
 	},
 };
 
-/**
- * The entry's right column carries the catalogue's own SPLIT, not a
- * second list of it (Issue #1298 — the audit's 「hero の INVENTORY
- * sidebar が直後の全件リストと重複」 finding): two counts answer
- * "how big is the shelf and how is it divided" without repeating the
- * names the cards below already carry with screenshots.
- */
-function ToolCounts({
-	available,
-	planned,
-}: {
-	readonly available: readonly ToolIndexEntry[];
-	readonly planned: readonly ToolIndexEntry[];
-}) {
-	/* The two rows are written out, not mapped: the catalogue split is a
-	   fixed pair, and C-8 counts every map call in this file against the
-	   enumeration allowlist. */
-	return (
-		<dl
-			className={css({
-				display: 'flex',
-				flexDirection: 'column',
-				gap: '2',
-				margin: '0',
-			})}
-		>
-			<CountRow label="Available" count={available.length} />
-			<CountRow label="In preparation" count={planned.length} />
-		</dl>
-	);
-}
-
-function CountRow({
-	label,
-	count,
-}: {
-	readonly label: string;
-	readonly count: number;
-}) {
-	return (
-		<div
-			className={css({
-				display: 'flex',
-				alignItems: 'baseline',
-				justifyContent: 'space-between',
-				gap: '4',
-				paddingBlock: '2',
-				borderBottomWidth: '1px',
-				borderBottomStyle: 'solid',
-				borderBottomColor: 'border.subtle',
-			})}
-		>
-			<dt
-				className={css({
-					fontFamily: 'mono',
-					fontSize: 'xs',
-					letterSpacing: '0.08em',
-					textTransform: 'uppercase',
-					color: 'text.muted',
-				})}
-			>
-				{label}
-			</dt>
-			<dd
-				className={css({
-					margin: '0',
-					fontFamily: 'mono',
-					fontSize: 'lg',
-					fontWeight: '600',
-					fontVariantNumeric: 'tabular-nums',
-					color: 'text.default',
-				})}
-			>
-				{count}
-			</dd>
-		</div>
-	);
-}
-
 function ToolsIndexRoute() {
 	const { available, planned, reactions, privacyNotice } = Route.useLoaderData();
 	return (
 		<>
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
-			{/* Issue #1298 — the right column states the catalogue's
-			    split as counts, not a second name list: the cards below
-			    already carry every name with its screenshot, so an
-			    inventory index here only repeated them (audit finding:
-			    「hero の INVENTORY sidebar が直後の全件リストと重複」). */}
-			<PageHero
-				labelledBy="tools-hero-title"
-				eyebrow="Tools"
-				title="ツール"
-				description="ブラウザだけで動く小さなツールを、開けるものと準備中のものに分けて並べています。各ツールは独立した repository で開発し、同じ origin から配信しています。"
-				asideLabel="Catalogue"
-				aside={<ToolCounts available={available} planned={planned} />}
-			/>
-			{available.length === 0 && planned.length === 0 ? (
-				<PageSection>
-					<p className={css(noteSansMdPlain)}>登録されているツールはまだありません。</p>
+			{/* Issue #1560 — a `<main>` landmark, like every other public
+			    page: the sections and the closing band are one main region,
+			    and the breadcrumb chain stays chrome above it. */}
+			<main id="main">
+				{/* Issue #1560 — one line, then the tiles. The old hero spent a
+			    paragraph on repository / same-origin facts and a CATALOGUE
+			    sidebar on two counts the tiles already make visible. */}
+				<PageSection
+					labelledBy="tools-hero-title"
+					containerVariant="wide"
+					data-section="tools"
+					rhythm="hero"
+				>
+					<Stack gap="2" className={css({ maxWidth: 'measure' })}>
+						<span className={css(eyebrowMonoSm, { color: 'text.muted' })}>
+							Tools · {available.length} 個
+						</span>
+						<h1
+							id="tools-hero-title"
+							className={css(sizeTitle, {
+								fontFamily: 'heading',
+								fontWeight: '700',
+								lineHeight: '1.25',
+								color: 'text.default',
+								margin: '0',
+								textWrap: 'balance',
+							})}
+						>
+							ツール
+						</h1>
+						<p lang="ja" className={css(bodySansMd, { margin: '0', textWrap: 'pretty' })}>
+							ブラウザだけで動く小さなツール。タイルを選ぶと、そのまま開きます。
+						</p>
+					</Stack>
 				</PageSection>
-			) : null}
-			{available.length > 0 ? (
-				<PageSection labelledBy="tools-available-heading">
-					<SectionHeading
-						id="tools-available-heading"
-						description="このページから開けます。カードを選ぶとツールが開きます。"
-						eyebrow="01 — Available"
-						title="使えるツール"
-					/>
-					<Grid
-						as="ul"
-						columns={2}
-						columnGap="6"
-						rowGap="10"
-						equalRows
-						className={listResetClassName}
-					>
-						{available.map((tool) => (
-							<ToolCard key={tool.slug} tool={tool} />
-						))}
-					</Grid>
-				</PageSection>
-			) : null}
-			{planned.length > 0 ? (
-				<PageSection labelledBy="tools-planned-heading">
-					<SectionHeading
-						id="tools-planned-heading"
-						description="公開に向けて準備しているツールです。開けるようになるまで、分かっている内容だけを載せています。"
-						eyebrow="02 — Planned"
-						title="準備中"
-					/>
-					<Grid
-						as="ul"
-						columns={2}
-						columnGap="6"
-						rowGap="6"
-						equalRows
-						className={listResetClassName}
-					>
-						{planned.map((tool) => (
-							<PlannedToolItem key={tool.slug} tool={tool} />
-						))}
-					</Grid>
-				</PageSection>
-			) : null}
-			{/* Issue #1657 — the page end is the shared closing band. The
-			    widget used to render bare at the viewport edge here while
-			    `/contact` nested it in a Container; both now resolve to
-			    the same reading measure and the same page-end position. */}
-			<PageClosing
-				reactions={<ReactionsWidget data={reactions} />}
-				notice={<PrivacyNoticeCompact {...privacyNotice} bare />}
-			/>
+				{available.length === 0 && planned.length === 0 ? (
+					<PageSection containerVariant="wide">
+						<p className={css(noteSansMdPlain)}>登録されているツールはまだありません。</p>
+					</PageSection>
+				) : null}
+				{available.length > 0 ? (
+					<PageSection labelledBy="tools-available-heading" containerVariant="wide">
+						<SectionHeading id="tools-available-heading" title="使えるツール" />
+						<Grid
+							as="ul"
+							columns={3}
+							gap="6"
+							equalRows
+							className={cx(listResetClassName, css({ marginBlockStart: '6' }))}
+						>
+							{available.map((tool) => (
+								<ToolTile key={tool.slug} tool={tool} />
+							))}
+						</Grid>
+					</PageSection>
+				) : null}
+				{planned.length > 0 ? (
+					<PageSection labelledBy="tools-planned-heading" tone="sunken" containerVariant="wide">
+						<SectionHeading
+							id="tools-planned-heading"
+							title="準備中"
+							description="公開に向けて準備しているツール。ここはまだ開けません。"
+						/>
+						<Grid
+							as="ul"
+							columns={3}
+							gap="6"
+							equalRows
+							className={cx(listResetClassName, css({ marginBlockStart: '6' }))}
+						>
+							{planned.map((tool) => (
+								<PlannedToolTile key={tool.slug} tool={tool} />
+							))}
+						</Grid>
+					</PageSection>
+				) : null}
+				{/* Issue #1657 — the page end is the shared closing band. */}
+				<PageClosing
+					reactions={<ReactionsWidget data={reactions} />}
+					notice={<PrivacyNoticeCompact {...privacyNotice} bare />}
+				/>
+			</main>
 		</>
 	);
 }
 
 /**
- * The two tool sections share the `Grid` 2-column preset (the 6/6
- * placement of the documented 12-column contract) with `equalRows`,
- * so two cards never have two different heights — the measured fix
- * for uneven card heights (design #764: 22.4 px → 0 px). The roadmap
- * section uses the same columns with a tighter row beat. List
- * semantics stay on the `<ul>` via `as="ul"`; the reset comes from
- * the shared `listResetClassName` because `display` belongs to the
- * primitive (C-5).
- */
-const cardItem = css(gridMin);
-
-/**
- * The whole card is the link. It is a `ControlLink` (DS-2 C-6, Issue
- * #1525): an anchor whose content is media + text — the same shape the
- * Home filmstrip links use — so the shared control interaction
- * contract (`controlMotionClass`: the 150ms `durations.control` step
- * and the 1px activation press), the ink focus ring and the
- * `buttonPop` hover one-shot are the primitive's, not hand-rolled
- * here. `height: 100%` lets it fill the `1fr` row track, so the two
- * cards in a row share one height even when only one of them carries
- * a screenshot.
+ * The tile is a `Panel` (C-5): a boxed `<li>` is the exact shape the
+ * contract forbids — "a box is reserved for blocks that qualify as
+ * §4.4 cards, and those render as Grid+Panel, never as a styled
+ * `<li>`". A Tool tile qualifies twice over: it is an INTERACTION
+ * (the whole card opens the Tool) and a CLASSIFICATION (a screen plus
+ * a category word), and the owner asked for the enclosure after the
+ * borderless pass: 「隣との境界と間隔が明確」.
  *
- * Still no background, border or shadow: the affordance is the
- * 「開く」 label underlined at rest (Issue #887 — `text.accent` is
- * ink, so colour can no longer say "this is a link"), the title
- * underline on hover, and the primitive's focus ring. This is the
- * DS-3 (layout-system.md §4.4) "never enclose" side for this grid:
- * the cards are peer items of a repeated navigation list — the
- * mechanical test (whitespace plus one hairline loses no meaning)
- * fails them for a box — and the owner decisions of Issues #764 /
- * #887 keep the public index borderless. `layout-system.md` §5
- * forbids communicating state by tinting something that then looks
- * like a card.
+ * The list item stays a bare, chromeless `<li>` so list semantics and
+ * the `[data-tool-slug]` hooks keep working; the Panel inside it owns
+ * the surface, the hairline and the radius.
  */
-const cardLinkStyles = {
+const tilePanel = css({
+	height: '100%',
+	transitionProperty: 'border-color',
+	transitionDuration: 'control',
+	_hover: { borderColor: 'border.strong' },
+	_focusWithin: { borderColor: 'border.focus' },
+});
+
+/** The planned tile is the same box, quieter, and never a control. */
+const plannedPanel = css({
+	height: '100%',
+	// A dashed edge is the one non-colour signal that says "not a
+	// control" without tinting the whole card a "disabled" grey.
+	borderStyle: 'dashed',
+});
+
+/** The list item is chromeless; the Panel draws the card (C-5). */
+const tileItem = css({ display: 'flex', minWidth: '0', height: '100%' });
+
+/** The anchor fills the tile; layout only, no control chrome (C-6). */
+const tileLink = css({
 	display: 'flex',
 	flexDirection: 'column',
 	gap: '3',
-	height: '100%',
+	flexGrow: '1',
 	minWidth: '0',
 	borderRadius: 'sm',
-	_hover: {
-		'& [data-tool-title]': {
-			textDecoration: 'underline',
-		},
-		'& [data-tool-cta]': {
-			// Issue #887: the CTA carries a PERMANENT underline (see
-			// `cta` below), so hover only fattens it instead of
-			// repainting an ink that no longer differs from the body.
-			textDecorationThickness: '2px',
-		},
-	},
-} as const;
+	textDecoration: 'none',
+	color: 'text.default',
+});
 
-const cardLink = css(cardLinkStyles);
-
-/** A card without a screenshot centres its text block in the same box. */
-const cardLinkTextOnly = css({ ...cardLinkStyles, justifyContent: 'center' });
-
-/**
- * Screenshot box. `width` / `height` attributes reserve the aspect ratio
- * before the bytes arrive (the same CLS rule `PortfolioMedia` documents
- * for Issue #486), the fill is `bg.subtle` rather than a border, and
- * `borderRadius` matches the media primitive. No `srcset`: this
- * repository has no image-variant pipeline, so inventing one here would
- * promise renditions the delivery surface cannot produce.
- */
-const previewImage = css({
+/** The screen, at the ratio the committed captures were taken (1200×669). */
+const tileFrame = css({
 	display: 'block',
 	width: '100%',
-	height: 'auto',
-	borderRadius: '6px',
+	aspectRatio: '16 / 9',
+	objectFit: 'cover',
+	borderRadius: 'sm',
 	backgroundColor: 'bg.subtle',
 });
 
-const titleRow = css({
-	display: 'flex',
-	alignItems: 'center',
-	gap: '2',
-	minWidth: '0',
-});
-
-const toolIcon = css(mutedGlyph);
-
-const toolTitle = css({
-	fontFamily: 'heading',
-	fontSize: 'xl',
-	fontWeight: '700',
-	color: 'text.default',
-	lineHeight: '1.25',
-	letterSpacing: '-0.01em',
-	// Declared on the element rather than inside the card's `_hover`
-	// block: the offset only has an effect once the hover rule draws the
-	// underline, and a static declaration is one plain utility instead of
-	// a second compound `:hover [data-tool-title]` selector (~78 B of
-	// shared CSS for the same rendering).
-	textUnderlineOffset: '3px',
-});
-
-const toolDescription = css({
-	fontFamily: 'sans',
-	fontSize: 'md',
+/** No capture: the glyph face keeps the tile's rhythm instead of a hole. */
+const tileIconFace = css({
+	display: 'grid',
+	placeItems: 'center',
+	width: '100%',
+	aspectRatio: '16 / 9',
+	borderRadius: 'sm',
+	backgroundColor: 'bg.subtle',
 	color: 'text.muted',
-	lineHeight: '1.6',
-	maxWidth: '640px',
 });
 
-/**
- * The card's CTA label. The ink + underline affordance is `linkAccent`
- * (DS-2 — the shared const `shared-styles.ts` owns it; this used to be
- * a byte-identical hand copy), with the label's own layout layered on
- * top. Hover fattening comes from the const's own `_hover` plus the
- * card-level `[data-tool-cta]` rule above.
- */
-const cta = css(linkAccent, {
-	display: 'inline-flex',
-	alignItems: 'center',
-	gap: '1',
-	fontFamily: 'sans',
-	fontSize: 'sm',
-	fontWeight: '500',
-});
-
-const plannedItem = css({
+const tileBody = css({
 	display: 'flex',
 	flexDirection: 'column',
-	gap: '2',
+	gap: '1',
 	minWidth: '0',
-	paddingBlock: '1',
 });
 
-const plannedTitle = css({
-	fontFamily: 'heading',
-	fontSize: 'lg',
-	fontWeight: '700',
-	color: 'text.default',
-	lineHeight: '1.3',
-	letterSpacing: '-0.01em',
-});
+const tileTitle = cx(
+	cardTitleClassName,
+	css({
+		// Two lines, not one: a Tool name is the thing the visitor is
+		// scanning for, and `商` truncated to `商…` is unreadable. The
+		// clamp keeps the grid's rhythm without renaming the Tool.
+		lineClamp: '2',
+		overflowWrap: 'anywhere',
+	}),
+);
 
-const plannedDescription = css({
-	fontFamily: 'sans',
-	fontSize: 'sm',
-	color: 'text.muted',
-	lineHeight: '1.6',
-});
+const tilePurpose = css(noteSansSm, { lineClamp: '2', overflowWrap: 'anywhere' });
 
-function ToolCard({ tool }: { tool: ToolIndexEntry }) {
+const tileTag = css(eyebrowMonoXs, { color: 'text.muted' });
+
+function ToolTile({ tool }: { tool: ToolIndexEntry }) {
 	const icon = TOOL_ICONS[tool.slug] ?? FALLBACK_TOOL_ICON;
 	const preview = TOOL_PREVIEWS[tool.slug];
-	// No `data-tool-state` on an OPEN card: the attribute is the disabled
+	// No `data-tool-state` on an OPEN tile: the attribute is the disabled
 	// marker the prod-smoke row-classification probe reads
-	// (`tests/browser/prod/smoke.spec.ts`), and it treats "linked kind" as "carries
-	// a /tools/<slug> anchor and NO state attribute". A state value on
-	// this row would read there as a misclassified row even though
-	// nothing is disabled.
+	// (`tests/browser/prod/smoke.spec.ts`), and it treats "linked kind"
+	// as "carries a /tools/<slug> anchor and NO state attribute".
 	return (
-		<li data-tool-slug={tool.slug} className={cardItem}>
-			{/* The accessible name comes from the card's own content, NOT
-			    from `aria-labelledby`/`aria-label`. The whole card is the
-			    link, so its visible text is the name plus the description
-			    plus 「開く」; pinning the name to the name alone is what
-			    WCAG 2.2 SC 2.5.3 (Label in Name) forbids — the same
-			    `label-content-name-mismatch` defect Issue #718 fixed on
-			    the home capability links. The axe scan on `/tools`
-			    caught it (Issue #785). */}
-			<ControlLink href={`/tools/${tool.slug}`} className={preview ? cardLink : cardLinkTextOnly}>
-				{preview ? (
-					<img
-						alt={preview.alt}
-						className={previewImage}
-						decoding="async"
-						height={preview.height}
-						loading="lazy"
-						src={preview.src}
-						width={preview.width}
-					/>
-				) : null}
-				<span className={titleRow}>
-					<MaterialSymbol className={toolIcon} d={icon} size={18} />
-					<span data-tool-title className={toolTitle}>
-						{tool.display_name}
+		<li data-tool-slug={tool.slug} className={tileItem}>
+			<Panel variant="surface" frame radius="lg" padding="3" className={tilePanel}>
+				{/* The accessible name is the tile's own content (name + purpose
+				    + category): WCAG 2.2 SC 2.5.3 forbids pinning a label that
+				    is not part of the visible text (Issue #785 / #718). */}
+				<ControlLink href={`/tools/${tool.slug}`} className={tileLink}>
+					{preview ? (
+						<img
+							alt={preview.alt}
+							className={tileFrame}
+							decoding="async"
+							height={preview.height}
+							loading="lazy"
+							src={preview.src}
+							width={preview.width}
+						/>
+					) : (
+						<span className={tileIconFace}>
+							<MaterialSymbol d={icon} size={28} />
+						</span>
+					)}
+					<span className={tileBody}>
+						<span data-tool-title className={tileTitle}>
+							{tool.display_name}
+						</span>
+						<span lang="ja" className={tilePurpose}>
+							{tool.description_ja}
+						</span>
+						{TOOL_TAGS[tool.slug] ? <span className={tileTag}>{TOOL_TAGS[tool.slug]}</span> : null}
 					</span>
-					{TOOL_TAGS[tool.slug] ? (
-						<Badge className={css({ flexShrink: '0', fontFamily: 'mono' })}>
-							{TOOL_TAGS[tool.slug]}
-						</Badge>
-					) : null}
-				</span>
-				<span className={toolDescription}>{tool.description_ja}</span>
-				<span data-tool-cta className={cta}>
-					開く
-					{/* Issue #1298 — `open_in_new` marks that activating the
-					    card leaves this index for the Tool's own
-					    full-viewport surface, the same affordance an
-					    external link carries. */}
-					<MaterialSymbol d={OPEN_IN_NEW_PATH} size={16} />
-				</span>
-			</ControlLink>
+				</ControlLink>
+			</Panel>
 		</li>
 	);
 }
 
-function PlannedToolItem({ tool }: { tool: ToolIndexEntry }) {
+function PlannedToolTile({ tool }: { tool: ToolIndexEntry }) {
 	const icon = TOOL_ICONS[tool.slug] ?? FALLBACK_TOOL_ICON;
 	return (
-		<li data-tool-slug={tool.slug} data-tool-state="host_disabled" className={plannedItem}>
-			<span className={titleRow}>
-				<MaterialSymbol className={toolIcon} d={icon} size={18} />
-				<span className={plannedTitle}>{tool.display_name}</span>
-				{TOOL_TAGS[tool.slug] ? (
-					<Badge className={css({ flexShrink: '0', fontFamily: 'mono' })}>
-						{TOOL_TAGS[tool.slug]}
-					</Badge>
-				) : null}
-				{/* `data-tool-badge` is the hook tests/browser/tools/index.spec.ts
-				    asserts a host_disabled row by (Issue #195); the
-				    visible word stays Japanese. */}
-				<Badge
-					data-tool-badge="coming-soon"
-					className={css({ flexShrink: '0', fontFamily: 'mono', letterSpacing: '0.06em' })}
-				>
-					準備中
-				</Badge>
-			</span>
-			<span className={plannedDescription}>{tool.description_ja}</span>
+		<li data-tool-slug={tool.slug} data-tool-state="host_disabled" className={tileItem}>
+			<Panel variant="subtle" radius="lg" padding="3" className={plannedPanel}>
+				<span className={tileIconFace}>
+					<MaterialSymbol d={icon} size={28} />
+				</span>
+				<span className={tileBody}>
+					<span className={tileTitle}>{tool.display_name}</span>
+					<span lang="ja" className={tilePurpose}>
+						{tool.description_ja}
+					</span>
+					<span className={css({ display: 'flex', gap: '2', alignItems: 'center' })}>
+						{TOOL_TAGS[tool.slug] ? <span className={tileTag}>{TOOL_TAGS[tool.slug]}</span> : null}
+						{/* `data-tool-badge` is the hook tests/browser/tools/index.spec.ts
+					    asserts a host_disabled tile by (Issue #195); the visible
+					    word stays Japanese. */}
+						<Badge data-tool-badge="coming-soon" className={css({ fontFamily: 'mono' })}>
+							準備中
+						</Badge>
+					</span>
+				</span>
+			</Panel>
 		</li>
 	);
 }

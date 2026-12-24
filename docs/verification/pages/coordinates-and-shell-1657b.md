@@ -178,3 +178,20 @@ assert する検査を追加した（h1 の 2 幅検査と同じ test 内）。`
 - `npx playwright test tests/browser/a11y/public-routes.spec.ts` — **52 pass**
 - `npx vitest run src/keyboard src/routes/design-system src/projects src/routes/activity` — **94 pass**
 - `pnpm run validate:fast` — **75/75**、座標 gate は 15 面 ALL GATES PASS
+
+## 10. 全ブラウザ spec（確定 tree）と、残る 2 種の環境依存
+
+`tests/browser` 全体（`--workers=2`）: **235 passed / 6 skipped / 4 did not run / 8 failed**。
+失敗 8 件は 3 種に分かれ、うち 1 種はスタック由来の追随漏れだった。
+
+| 種別 | 件数 | 判定 |
+| --- | --- | --- |
+| `pages/commission.spec.ts` の locator | 1 | **スタック由来**（landmark 修正で hero が `<main>` の内側へ入り、`#main` スコープでは hero の badge とサービス表の同名ラベルが両方解決された）。サービス節（`section[aria-labelledby="commission-services-heading"]`）へスコープを絞って解消 |
+| `portfolio/page.spec.ts` の D1 書き込み | 1 | 環境（`--workers=2` で local D1 が `SQLITE_BUSY`）。`--workers=1` では通過 |
+| `tools/prototype.spec.ts` の Tool artifact 配信 | 6 | 環境（`vite preview` は `/tools/prototype/app/index.html` に 404。当該ファイルは `dist/client/tools/prototype/app/index.html` に存在し、本番は Static Assets binding が配信する。spec 自体はスタックで未変更） |
+
+`--workers=1` で `pages/commission.spec.ts` / `portfolio/page.spec.ts` / `portfolio/views.spec.ts` を
+再実行: **33 passed / 4 skipped**（カテゴリ 4 面の構成・URL 状態・ページャの中央配置・戻る/進むを含む）。
+
+Tool artifact の 6 件を確定させるには Worker の preview（Static Assets binding を含む配信）が要る。
+`vite preview` では測れない、というのが実測（404）と artifact の存在（`dist/client/.../index.html`）の差。

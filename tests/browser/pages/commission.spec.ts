@@ -54,11 +54,13 @@ test.describe('commission — /commission status surface', () => {
 		// exact: the inquiry-form example also contains 「MV 制作」
 		// inside a longer hint string, so a substring match is ambiguous.
 		await expect(page.getByText('MV 制作', { exact: true })).toBeVisible();
-		// Issue #1323 — #1298 added the same three domain names as hero
-		// badges, so the bare text now resolves twice. The services
-		// grid lives inside `#main`; the badges sit in the hero
-		// PageSection above it.
-		await expect(page.locator('#main').getByText('Web 開発', { exact: true })).toBeVisible();
+		// Issue #1323 / #1657 — #1298 added the same three domain names as
+		// hero badges, so the bare text resolves twice by design. Scoping
+		// to `#main` used to separate them, but the landmark fix (the
+		// page title now lives INSIDE <main>) also moved the hero badges
+		// in, so scope by the services section itself.
+		const services = page.locator('section[aria-labelledby="commission-services-heading"]');
+		await expect(services.getByText('Web 開発', { exact: true })).toBeVisible();
 
 		await expect(page.getByRole('heading', { name: /依頼の流れ/ })).toBeVisible();
 		await expect(page.getByText('お問い合わせ', { exact: true }).first()).toBeVisible();

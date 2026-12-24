@@ -192,13 +192,14 @@
 import { spawn } from 'node:child_process';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { request as httpsRequest } from 'node:https';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bulkUpdateWorkerSecrets, listWorkerSecretNameList } from '../_worker/secrets.mjs';
 import { queryRows } from '../d1/driver.mjs';
+import { classifyInfisicalHttpStatus, httpsGetJson } from '../lib/infisical-https.mjs';
+import { awaitExit } from '../lib/subprocess.mjs';
 
 const require = createRequire(import.meta.url);
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -223,9 +224,6 @@ const INFISICAL_JSON_PATH = join(REPO_ROOT, '.infisical.json');
 const INFISICAL_API_URL_DEFAULT = 'https://secrets.rebuildup.dev';
 const TEMPDIR_PREFIX = 'my-web-2026-issue-74-';
 const STALE_TEMPDIR_AGE_MS = 24 * 60 * 60 * 1000;
-const HTTPS_TIMEOUT_MS = 10_000;
-const HTTPS_MAX_RESPONSE_BYTES = 64 * 1024;
-const SUBPROCESS_TIMEOUT_MS = 30_000;
 
 // Defaults for the in-process smoke. The smoke endpoint MUST be a
 // real API-key-protected, read-only surface so a 2xx response proves
@@ -673,68 +671,6 @@ function execD1Sql({ target, command, env }) {
 	return queryRows(command, { target: cfTarget, env: env ?? process.env });
 }
 
-/* ─── HTTPS (Infisical read-back) ──────────────────────────────────────── */
-
-function classifyInfisicalHttpStatus(statusCode, { allowNotFound = false } = {}) {
-	if (statusCode === 200) return 'ok';
-	if (statusCode === 404 && allowNotFound) return 'missing';
-	return 'error';
-}
-
-function httpsGetJson(urlString, token, { allowNotFound = false } = {}) {
-	const url = new URL(urlString);
-	return new Promise((resolvePromise, rejectPromise) => {
-		const req = httpsRequest(
-			{
-				method: 'GET',
-				hostname: url.hostname,
-				port: url.port || 443,
-				path: url.pathname + url.search,
-				headers: {
-					Accept: 'application/json',
-					Authorization: `Bearer ${token}`,
-				},
-				timeout: HTTPS_TIMEOUT_MS,
-			},
-			(res) => {
-				const chunks = [];
-				let total = 0;
-				res.setEncoding('utf8');
-				res.on('data', (chunk) => {
-					total += chunk.length;
-					if (total > HTTPS_MAX_RESPONSE_BYTES) {
-						res.destroy();
-						rejectPromise(new Error(`Response exceeded ${HTTPS_MAX_RESPONSE_BYTES} bytes`));
-						return;
-					}
-					chunks.push(chunk);
-				});
-				res.on('end', () => {
-					const status = classifyInfisicalHttpStatus(res.statusCode, { allowNotFound });
-					if (status === 'missing') {
-						resolvePromise(null);
-						return;
-					}
-					if (status === 'error') {
-						rejectPromise(new Error(`Infisical read failed with HTTP ${res.statusCode}`));
-						return;
-					}
-					try {
-						resolvePromise(JSON.parse(chunks.join('')));
-					} catch (cause) {
-						rejectPromise(new Error(`Response not valid JSON: ${cause.message}`));
-					}
-				});
-			},
-		);
-		req.on('timeout', () =>
-			req.destroy(new Error(`HTTPS request timed out after ${HTTPS_TIMEOUT_MS}ms`)),
-		);
-		req.on('error', rejectPromise);
-		req.end();
-	});
-}
-
 function buildSecretReadUrl({ apiUrl, workspaceId, envName, name }) {
 	const params = new URLSearchParams({
 		workspaceId,
@@ -773,29 +709,6 @@ function secretValuesEqual(a, b) {
 	const bufB = Buffer.from(b, 'utf8');
 	if (bufA.length !== bufB.length) return false;
 	return timingSafeEqual(bufA, bufB);
-}
-
-function awaitExit(child, { timeoutMs = SUBPROCESS_TIMEOUT_MS } = {}) {
-	return new Promise((resolve) => {
-		let resolved = false;
-		const finish = (code, signal) => {
-			if (resolved) return;
-			resolved = true;
-			resolve({ code, signal });
-		};
-		const timer = setTimeout(() => {
-			child.kill('SIGTERM');
-			finish(null, 'SIGTERM_TIMEOUT');
-		}, timeoutMs);
-		child.on('exit', (code, signal) => {
-			clearTimeout(timer);
-			finish(code, signal);
-		});
-		child.on('error', () => {
-			clearTimeout(timer);
-			finish(null, 'SPAWN_ERROR');
-		});
-	});
 }
 
 /**

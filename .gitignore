@@ -7,7 +7,11 @@ yarn-error.log*
 .pnpm-debug.log*
 
 # Dependency directories
-node_modules/
+# No trailing slash: a bare `node_modules/` does not ignore a *symlink* of
+# that name, so a worktree that symlinks its dependency tree can commit the
+# link and break every `pnpm install` on a fresh checkout (os error 17 on the
+# first virtual-store slot).
+node_modules
 
 # Build outputs
 dist/

@@ -77,7 +77,7 @@
 		},
 		"triage_priority_recorded": {
 			"duty": "P0-P3 and the rule that produced it are written down next to the report record.",
-			"enforced_by": [".agents/skills/security-maintenance/SKILL.md"]
+			"enforced_by": ["skills-lock.json"]
 		},
 		"status_only_evidence": {
 			"duty": "Reproduction information is recorded status-only: ids, booleans, counts and reason codes.",
@@ -256,7 +256,7 @@
 			"purpose": "What may be written to an operator-visible stream."
 		},
 		{
-			"path": ".agents/skills/security-maintenance/SKILL.md",
+			"path": "skills-lock.json",
 			"purpose": "Source priority, inventory and the P0-P3 prioritisation this flow reuses."
 		},
 		{

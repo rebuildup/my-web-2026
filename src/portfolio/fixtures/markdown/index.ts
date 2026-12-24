@@ -14,10 +14,8 @@
  *     It is an input, not an article; it must render as inert text.
  *
  * `.md?raw` is a Vite loader, so these fixtures load in the workerd test
- * pool and in the Storybook preview without a second copy of the text. The
- * `node scripts/markdown/format-report.mjs` generator reads the same two
- * files from disk, which keeps one source of truth for the CI fixture, the
- * preview, and the committed verification artefact.
+ * pool and in the Storybook preview without a second copy of the text, which
+ * keeps one source of truth for the CI fixture and the preview.
  *
  * Both files are also the documented "unsupported syntax" surface: the
  * constructs that are NOT implemented are written into the article itself

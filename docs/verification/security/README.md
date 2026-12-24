@@ -21,7 +21,7 @@ of trusting the image.
 | `webhook-signature-fixture.webp` | #463 | `pnpm run webhook:fixture:report` |
 | `integration-scope-review.webp` | #464 | 画像は撤去。判定は `pnpm run integration:scope:check` |
 | `error-redaction-page.webp` | #457 | 画像は撤去。判定は `pnpm run log:redaction:check` |
-| `log-redaction-test.webp` | #467 | HTML: `node scripts/log/redaction-report.mjs` — see [`## log-redaction-test.webp`](#log-redaction-testwebp) |
+| `log-redaction-test.webp` | #467 | 画像は撤去。判定は `pnpm run log:redaction:check`（`scripts/check-log/redaction.mjs`）と `src/logging/redact.test.ts` |
 | `reactions-rate-limit.webp` | #456 | `pnpm run verification:write-rate-limit` |
 | `tool-artifact-inventory.webp` | #466 | 画像は撤去。判定は `pnpm run tools:artifact:check` と `src/tools/artifact-inventory.ts` の test |
 | `release-gate-missing-check.webp` | #508 | 画像は撤去。判定は `pnpm run release:gate:check` |
@@ -373,19 +373,13 @@ The image is gone; the judgement is the gate.
 
 ## `log-redaction-test.webp`
 
-The redaction verification report (Issue #467): every fabricated sample
-rendered through the shipped `src/logging/redact.ts`, with before / after
-columns and the generator's own canary self-check.
-
-The Issue names `log-redaction-test.png`; the artefact ships as WebP in
-the same directory, following the same repository rule as the artefacts
-above (screenshot = WebP at quality 80, width ≤ 1600; the intermediate
-PNG stays in `.tmp/` and is never committed). Accepting that substitution
-— or amending the Issue requirement — is an open owner decision recorded
-in the PR body. The report HTML is the capture source; it is generated
-into `.tmp/` by `node scripts/log/redaction-report.mjs`, which exits
-non-zero without writing a page when a canary survives or a sample is
-unguarded.
+The redaction record (Issue #467): every fabricated sample rendered through
+the shipped `src/logging/redact.ts`, before / after. The image is gone, and
+the generator that rendered the page into `.tmp/` was removed in Issue #1619
+(no `package.json` entry, no importer outside this record, and its only
+committed artefact — the screenshot — no longer exists). The judgement is the
+gate: `pnpm run log:redaction:check` (`scripts/check-log/redaction.mjs`) for
+the source scan and `src/logging/redact.test.ts` for the runtime redaction.
 
 ## `ssrf-url-adapter.webp`
 

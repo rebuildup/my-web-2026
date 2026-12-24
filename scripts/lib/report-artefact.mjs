@@ -2,10 +2,9 @@
 /**
  * One "report page → committed artefact" capture (Issue #1621).
  *
- * The operator reports (`scripts/reports/**`, `scripts/make-*`,
- * `scripts/markdown/format-report.mjs`) build an HTML page from a
- * measurement and then turn that page into the image the verification
- * document shows. That last step is one contract:
+ * The operator reports (`scripts/reports/**`, `scripts/make-*`) build an
+ * HTML page from a measurement and then turn that page into the image the
+ * verification document shows. That last step is one contract:
  *
  *   1. the artefact is WebP (PNG only where the issue named a PNG);
  *   2. Chromium renders it at a fixed viewport and device scale, so the

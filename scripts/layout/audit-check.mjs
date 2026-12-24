@@ -37,68 +37,8 @@ import { chromium } from '@playwright/test';
 
 const base = process.argv[2] || 'http://localhost:15907';
 
-/**
- * The audited surfaces, each declaring whether it owns SECTION titles.
- *
- * `sections: true` means "this page carries at least one `<h2>` inside
- * `<main>`, and every one of them must sit on a documented key line";
- * `sections: false` means "this page has no section titles BY CONTRACT",
- * and the entry has to say why. Both directions are asserted, because a
- * page that silently lost its section titles used to pass this gate
- * vacuously: with no `<h2>` there was nothing to place on a key line, so
- * "every title is on a key line" was true of the empty set. That is the
- * fail-open shape the gate exists to prevent — the owner's finding was
- * precisely that a LIST page drew its content off Home's edge, and the
- * worst-hit list page has no `<h2>` at all.
- */
-const PAGES = [
-	{
-		path: '/',
-		sections: false,
-		why: 'Home composes its own shell: its panels are labelled by the hero and the section marks, and the two h2 it ships are 1x1 sr-only landmark names; its coordinates are pinned by the Home evidence captures and the hero composition, not by a section-title key line',
-	},
-	{ path: '/about', sections: true },
-	// The catalogue / detail surfaces (Issue #1657): a LIST page is
-	// audited on the same coordinate gate as prose, because the owner's
-	// finding was that a list drew its text a gutter right of Home —
-	// the width of a reading column is a type decision, the EDGE it
-	// starts on is the page's.
-	{ path: '/contact', sections: true },
-	{
-		path: '/portfolio',
-		sections: false,
-		why: 'one <h1> plus a view label owns the catalogue; its canvas is pinned to 1024 @1280/1440 and 358 @390 by tests/browser/portfolio/views.spec.ts, which is a stricter assertion than a key-line match on a section title',
-	},
-	{ path: '/portfolio/my-web-2026', sections: true },
-	{ path: '/tools', sections: true },
-	{
-		path: '/tools/prototype',
-		sections: false,
-		why: 'the Tool owns the viewport inside its iframe (Issue #911); the host supplies chrome only, so there is no host-side section title to place',
-	},
-	// The long-tail content pages joined the gate with the /stack
-	// heading-scale fix (Issue #1618 / #1595): `#1618` retired the
-	// 40px page title, and a page that kept its own face was only
-	// findable by opening it. These are the pages the owner reviews on
-	// PC 1280 / SP 390, so the gate now covers exactly that set.
-	{ path: '/stack', sections: true },
-	{ path: '/now', sections: true },
-	{ path: '/activity', sections: true },
-	{ path: '/keyboard', sections: true },
-	{ path: '/links', sections: true },
-	{ path: '/commission', sections: true },
-	{ path: '/privacy', sections: true },
-	{ path: '/projects/dotfiles', sections: true },
-	// '/design-system' is deliberately NOT audited for the coordinate
-	// gate: it is a specimen sheet (a matrix of swatch / type / spacing
-	// rows on its own composition grid, x=533 @1280), not a public
-	// content page, and Issue #1321 owns the decision about how small
-	// the public specimen should become. Asserting a reading-measure key
-	// line on a matrix would either weaken the gate for every real page
-	// or force the specimen into a column its content does not have.
-	// Line-break / overflow gates on it are covered by the design-system
-	// contract test instead.
-];
+import { keyLinesFor, PAGES } from './key-lines.mjs';
+
 // The widths the owner reviews (Issue #1551 proof): PC 1280 and 1440, SP 390.
 // 375 stays because the long-standing SP regression set was captured there and
 // the 390/375 pair catches a gutter that only shifts at one of the two.
@@ -278,12 +218,9 @@ for (const vp of VIEWPORTS) {
 		if (r.badBreaks.length) problems.push(`mid-word breaks=${JSON.stringify(r.badBreaks)}`);
 		if (r.orphans.length) problems.push(`orphans=${JSON.stringify(r.orphans)}`);
 		for (const n of r.navLines) if (n.lines > 1) problems.push(`nav wrap: ${n.t}`);
-		// Issue #1657 — the two documented key lines, derived from the
-		// same formula the tokens use: `min(<measure>, 100% - gutter * 2)`.
-		const gutter = vp.width >= 1024 ? 32 : vp.width >= 768 ? 24 : 16;
-		const measureX = Math.round((vp.width - Math.min(800, vp.width - gutter * 2)) / 2);
-		const pageX = Math.round((vp.width - Math.min(1024, vp.width - gutter * 2)) / 2);
-		const keyLines = [...new Set([gutter, measureX, pageX])];
+		// Issue #1657 — the two documented key lines. The expression lives in
+		// `key-lines.mjs` so this measurement and the CI spec cannot drift.
+		const { allowed: keyLines } = keyLinesFor(vp.width);
 		const sectionTitles = r.titles.filter((t) => t.tag === 'H2');
 		// The declaration is asserted in BOTH directions (see PAGES): a
 		// page that lost its section titles fails instead of passing on the

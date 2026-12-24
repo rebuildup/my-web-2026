@@ -59,14 +59,14 @@
  *   --no-screenshot      skip the capture
  */
 
-import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 import { applyMigrations, executeBatch, runStatement } from '../d1/driver.mjs';
-import { startPreview, stopPreview, waitForServer } from '../lib/runtime/preview.mjs';
+import { startPreview, stopPreview, waitForServer } from '../lib/runtime/measure/preview.mjs';
+import { git, playwrightVersion } from '../lib/runtime/measure/run-identity.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
@@ -472,23 +472,6 @@ function collectPageMetrics() {
 				}
 			: null,
 	};
-}
-
-function git(args) {
-	try {
-		return execFileSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8' }).trim();
-	} catch {
-		return 'unknown';
-	}
-}
-
-function playwrightVersion() {
-	try {
-		const pkg = JSON.parse(readFileSync(join(REPO_ROOT, 'package.json'), 'utf8'));
-		return pkg.devDependencies?.['@playwright/test'] ?? 'unknown';
-	} catch {
-		return 'unknown';
-	}
 }
 
 /**

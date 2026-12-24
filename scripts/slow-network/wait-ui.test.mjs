@@ -39,7 +39,6 @@ import {
 	evaluateProfile,
 	evaluateRetryOutcome,
 	evaluateWaitWindow,
-	isLoopbackOrigin,
 	parseArgs,
 	screenshotBudgetVerdict,
 	withCompareFailure,
@@ -488,3 +487,5 @@ describe('route markers', () => {
 		);
 	});
 });
+
+import { isLoopbackOrigin } from '../lib/runtime/measure/loopback.mjs';

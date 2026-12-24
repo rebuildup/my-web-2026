@@ -30,7 +30,6 @@ import {
 	documentReloadFailures,
 	evaluateListenerGrowth,
 	evaluateProfile,
-	isLoopbackOrigin,
 	parseArgs,
 	screenshotBudgetVerdict,
 	topEntries,
@@ -819,3 +818,5 @@ describe('compareMeasurementConditions: the surface must be the real one', () =>
 		);
 	});
 });
+
+import { isLoopbackOrigin } from '../lib/runtime/measure/loopback.mjs';

@@ -172,3 +172,63 @@ describe('scripts/check/release/version.mjs pull_request base-ref enforcement (I
 		});
 	});
 });
+
+describe('scripts/check/release/version.mjs release-literal scan (Issue #1623 第2単位)', () => {
+	// Built at runtime: this file is itself inside the scanned `scripts/`
+	// surface, so the literal must never appear in its own source.
+	const RECORD_LITERAL = ['0', '9', '9'].join('.');
+
+	function writeRecord(dir, relativePath, body) {
+		const absolute = resolve(dir, relativePath);
+		mkdirSync(dirname(absolute), { recursive: true });
+		writeFileSync(absolute, body);
+	}
+
+	it('exempts a per-release publication record under src/portfolio/publication', (t) => {
+		const dir = scratchDir(t, GOOD);
+		writeRecord(
+			dir,
+			`src/portfolio/publication/${RECORD_LITERAL}/README.md`,
+			`# Portfolio ${RECORD_LITERAL}\n\nこの版で公開した作品の記録。\n`,
+		);
+		writeRecord(
+			dir,
+			`src/portfolio/publication/${RECORD_LITERAL}/manifest.json`,
+			`${JSON.stringify({ version: RECORD_LITERAL })}\n`,
+		);
+
+		const result = runChecker(dir, {});
+
+		assert.equal(result.status, 0, result.stderr);
+		assert.match(result.stdout, new RegExp(`release version source OK: ${GOOD}`));
+	});
+
+	it('still fails a release literal elsewhere under src/portfolio', (t) => {
+		const dir = scratchDir(t, GOOD);
+		writeRecord(
+			dir,
+			'src/portfolio/loader.ts',
+			`export const release = ${JSON.stringify(RECORD_LITERAL)};\n`,
+		);
+
+		const result = runChecker(dir, {});
+
+		assert.notEqual(result.status, 0);
+		assert.match(result.stderr, /Project release literals are forbidden/);
+		assert.match(result.stderr, /- src\/portfolio\/loader\.ts/);
+	});
+
+	it('does not exempt a sibling directory that only shares the prefix', (t) => {
+		const dir = scratchDir(t, GOOD);
+		writeRecord(
+			dir,
+			'src/portfolio/publication-notes/x.ts',
+			`export const release = ${JSON.stringify(RECORD_LITERAL)};\n`,
+		);
+
+		const result = runChecker(dir, {});
+
+		assert.notEqual(result.status, 0);
+		assert.match(result.stderr, /- src\/portfolio\/publication-notes\/x\.ts/);
+	});
+});

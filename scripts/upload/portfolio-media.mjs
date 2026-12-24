@@ -50,6 +50,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { R2_BUCKET_NAME } from '../_cloudflare/identity.mjs';
 import { parseArg } from '../lib/cli.mjs';
+import { legacySlug as deriveSlug } from '../lib/legacy-slug.mjs';
 import { putObject } from '../lib/runtime/r2.mjs';
 import { sqlLiteral as escapeSql } from '../lib/sql.mjs';
 
@@ -139,15 +140,6 @@ function findRefRoot(startDir) {
 	console.error(`[media] cannot locate .reference/my-web-2025; looked upward from ${startDir}.`);
 	console.error('Either clone it into the repo root or set MY_WEB_2025_REF.');
 	process.exit(2);
-}
-
-function deriveSlug(legacyId) {
-	return legacyId
-		.toLowerCase()
-		.replace(/_/g, '-')
-		.replace(/[^a-z0-9-]/g, '')
-		.replace(/-+/g, '-')
-		.replace(/^-|-$/g, '');
 }
 
 /**

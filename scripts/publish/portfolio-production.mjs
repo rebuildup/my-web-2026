@@ -81,6 +81,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ACCOUNT_ID, R2_BUCKET_NAME } from '../_cloudflare/identity.mjs';
 import { executeSqlFile, queryRows } from '../d1/driver.mjs';
+import { legacySlug as normalizeSlug } from '../lib/legacy-slug.mjs';
 import { getObject, putObject } from '../lib/runtime/r2.mjs';
 import { sqlLiteral as sqlEscape } from '../lib/sql.mjs';
 
@@ -357,16 +358,6 @@ function sqlStrOrEmpty(value) {
 
 function nowMs() {
 	return Date.now();
-}
-
-/** Normalize a legacy id to a valid slug. */
-export function normalizeSlug(legacyId) {
-	return legacyId
-		.toLowerCase()
-		.replace(/_/g, '-')
-		.replace(/[^a-z0-9-]/g, '')
-		.replace(/-+/g, '-')
-		.replace(/^-|-$/g, '');
 }
 
 /** Stable, human-readable id derived from a legacy id — keeps the
@@ -1360,3 +1351,5 @@ if (import.meta.url === `file://${process.argv[1]}`) {
 		process.exit(1);
 	});
 }
+
+export { normalizeSlug };

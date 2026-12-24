@@ -1,3 +1,6 @@
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
+
 /**
  * The small HTML/JSX scanners the static a11y gates share.
  *
@@ -7,6 +10,9 @@
  * a JSX expression) never reached the rest. They live here now; each gate
  * imports what it needs and re-exports it for its own test.
  */
+
+/** The only source suffix that can render markup in this repository. */
+const TSX_SUFFIX = '.tsx';
 
 /** Index of the `}` that closes the `{` at `start`, honouring quotes. */
 export function matchBrace(text, start) {
@@ -121,4 +127,36 @@ export function findTagEnd(code, start) {
 		index = end;
 	}
 	return attributes;
+}
+
+/**
+ * Every `.tsx` file under `directory`, recursively.
+ *
+ * Four static a11y gates scan the shipped `.tsx` sources — the image `alt`
+ * gate, the video `caption` gate, the live-region gate and the text-`size`
+ * gate — and each carried this walker. Three filtered by a local
+ * `SCAN_SUFFIX` constant that was `'.tsx'` in all of them, and the fourth
+ * spelled the suffix inline, so a gate that grew a second suffix would have
+ * silently scanned a different file set from its siblings. The suffix is part
+ * of the answer ("which files can render markup"), so it lives here.
+ *
+ * Plain `readdirSync`: the caller has already decided the directory exists
+ * (it is `src/`, or a subdirectory of it), and a gate that silently scanned
+ * nothing would be worse than one that failed.
+ *
+ * @param {string} directory directory to walk
+ * @returns {string[]} paths of the `.tsx` files below it
+ */
+export function collectTsxFiles(directory) {
+	const files = [];
+	for (const entry of readdirSync(directory, { withFileTypes: true })) {
+		const path = join(directory, entry.name);
+		if (entry.isDirectory()) {
+			files.push(...collectTsxFiles(path));
+			continue;
+		}
+		if (!entry.name.endsWith(TSX_SUFFIX)) continue;
+		files.push(path);
+	}
+	return files;
 }

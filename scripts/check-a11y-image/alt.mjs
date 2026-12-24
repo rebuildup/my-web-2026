@@ -76,6 +76,7 @@ export { matchBrace, findTagEnd, parseAttributes };
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { REPO_ROOT, lineAt, stripComments, toRepoPath } from '../lib/files/source-scan.mjs';
+import { collectTsxFiles } from '../lib/text/a11y-html.mjs';
 
 /** The criterion every rule in this gate answers to. */
 export const WCAG = { sc: '1.1.1', name: 'Non-text Content', level: 'A' };
@@ -412,21 +413,6 @@ export function messageFor(evaluation) {
 		default:
 			return 'unreachable';
 	}
-}
-
-/** Every `.tsx` file under a directory (pure over the filesystem). */
-function collectTsxFiles(directory) {
-	const files = [];
-	for (const entry of readdirSync(directory, { withFileTypes: true })) {
-		const path = join(directory, entry.name);
-		if (entry.isDirectory()) {
-			files.push(...collectTsxFiles(path));
-			continue;
-		}
-		if (!entry.name.endsWith(SCAN_SUFFIX)) continue;
-		files.push(path);
-	}
-	return files;
 }
 
 /**

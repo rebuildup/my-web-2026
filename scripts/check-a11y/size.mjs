@@ -162,6 +162,7 @@ export { matchBrace, findTagEnd, parseAttributes };
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { REPO_ROOT, lineAt, stripComments, toRepoPath } from '../lib/files/source-scan.mjs';
+import { collectTsxFiles } from '../lib/text/a11y-html.mjs';
 
 /** The Issue this gate belongs to. */
 export const ISSUE = '#401';
@@ -1381,21 +1382,6 @@ export function auditFixture(repoRoot = REPO_ROOT) {
 
 /** The shipped source root the scan walks. */
 export const SHIPPED_SCAN_ROOT = 'src';
-
-/** Every `.tsx` file under the scan root (pure over the filesystem). */
-function collectTsxFiles(directory) {
-	const files = [];
-	for (const entry of readdirSync(directory, { withFileTypes: true })) {
-		const path = join(directory, entry.name);
-		if (entry.isDirectory()) {
-			files.push(...collectTsxFiles(path));
-			continue;
-		}
-		if (!entry.name.endsWith('.tsx')) continue;
-		files.push(path);
-	}
-	return files;
-}
 
 /**
  * Scan the shipped source (filesystem).

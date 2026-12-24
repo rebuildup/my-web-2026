@@ -59,6 +59,7 @@ export { matchBrace, findTagEnd };
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { REPO_ROOT, lineAt, stripComments } from '../../lib/files/source-scan.mjs';
+import { collectTsxFiles } from '../../lib/text/a11y-html.mjs';
 
 /** The Issue this gate belongs to. */
 export const ISSUE = '#405';
@@ -593,21 +594,6 @@ export function auditFixture(repoRoot = REPO_ROOT) {
 	}
 	const audited = auditFixtureFiles(entries);
 	return { violations: [...violations, ...audited.violations], rows: audited.rows };
-}
-
-/** Every shipped `.tsx` file under a directory (pure over the filesystem). */
-function collectTsxFiles(directory) {
-	const files = [];
-	for (const entry of readdirSync(directory, { withFileTypes: true })) {
-		const path = join(directory, entry.name);
-		if (entry.isDirectory()) {
-			files.push(...collectTsxFiles(path));
-			continue;
-		}
-		if (!entry.name.endsWith(SCAN_SUFFIX)) continue;
-		files.push(path);
-	}
-	return files;
 }
 
 /**

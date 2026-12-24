@@ -126,8 +126,6 @@ export const PRIVATE_MEDIA_PREFIXES: readonly string[] = [
 /** Why a key is refused. Never surfaced to a public caller verbatim. */
 export type MediaKeyRefusal = 'invalid_key' | 'private_namespace' | 'unlisted_namespace';
 
-export type MediaKeyReason = 'public_namespace' | MediaKeyRefusal;
-
 interface MediaKeyVerdictBase {
 	/** The key exactly as supplied (never normalised). */
 	key: string;

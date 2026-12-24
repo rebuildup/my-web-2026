@@ -132,16 +132,6 @@ function resolveCorrelation(c: ErrorContext): { id: string; minted: boolean } {
 }
 
 /**
- * Resolve the correlation id for a request (id only).
- *
- * Kept for callers that need the value without the record decision;
- * `publicErrorResponse` uses `resolveCorrelation` directly.
- */
-export function resolveRequestId(c: ErrorContext): string {
-	return resolveCorrelation(c).id;
-}
-
-/**
  * Log an internal failure and answer with a redacted public body.
  *
  * The `err` argument goes to the internal log record and nowhere

@@ -1,8 +1,11 @@
 # 資産の権利 / 出典 / ライセンス検証 — 検証レポート (#497)
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 - 対象: `src/legal/**`（公開する資産の権利レビュー契約 + 表示 component）と `quality/asset-license-inventory.json`（レビュー済み記録）
 - Issue: #497（`legal(content): 作品・フォント・画像素材のライセンス検証`）
-- 成果物: `docs/verification/legal/asset-license-review.webp`（検証画面）、`asset-license-review-report.md`（機械生成の実行記録）
 - 状態: **契約・記録・gate・表示 component・検証画面まで実装済み**。`/share/procon2026/` の同梱フォント 50 ファイルは公開ページが同梱するライセンス本文（Noto Sans JP = SIL OFL 1.1 / Material Symbols = Apache-2.0）で検証済み。PDF 6 / 画像 35 = **41 ファイルは保留判定のままで、公開の継続は §6 の owner 判断事項として未決**。以前 `src/home/digits/*.webp` にあった10点は #1501 でファイルと生成器を削除した。権利を確認・承認したという意味ではない。
 
 ## 1. 何を撮ったか（条件・対象範囲）

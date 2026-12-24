@@ -1,8 +1,11 @@
 # エラー状態のギャラリー — 404 / 503 / 依存取得失敗の復帰導線 (#501)
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 - 対象: `src/editorial/errors/**`（failure surface の contract + 3 component）と、その router への結線 `src/router.tsx`
 - Issue: #501（`ops(reliability): エラーページの復帰・再試行の導線を整備`）
-- 成果物: `docs/verification/ops/error-state-gallery.webp`
 - 状態: **本 Issue で実装・検証済み**。残る未決事項は §7 に列挙
 
 ## 1. 何を撮ったか（条件・対象範囲）

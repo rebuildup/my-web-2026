@@ -1,8 +1,11 @@
 # Unicode 正規化と URL slug の扱い — 検証レポート (#433)
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 - 対象: `src/i18n/**`（表示本文ポリシー + URL slug ポリシー + 判断表）と、それを適用した 3 つの seam
 - Issue: #433（`feat(i18n): Unicode正規化とURL slugの扱いを分離`）
-- 成果物: `docs/verification/i18n/unicode-slug-validation.webp`
 - 決定記録: `docs/adr/ADR-0017-unicode-normalization-and-url-slug-separation.md`
 - 状態: **ポリシー / seam 適用 / 判断表 / CI gate / 検証画面まで実装済み**。未確定事項は §7
 

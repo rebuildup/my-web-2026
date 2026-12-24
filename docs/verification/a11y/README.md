@@ -1,5 +1,9 @@
 # Verification — accessibility
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 | Artefact | Issue | What it proves |
 | --- | --- | --- |
 | `axe-storybook-pass-fail.webp` | #392 | the Storybook story audit of the rendered DOM — one row per audited story (verdict, known / new violation counts, rule id with its WCAG tags, element count), with the pass half (a story as shipped) and the fail half (the same story with one injected `<img>` that axe-core reports as `image-alt`) photographed side by side, so the audit is shown to be neither blind nor permissive. `axe-storybook.md` is the write-up |

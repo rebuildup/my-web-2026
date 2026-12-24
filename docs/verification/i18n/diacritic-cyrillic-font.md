@@ -1,8 +1,11 @@
 # 合字・結合記号・キリル文字の文字表示 — 検証レポート (#432)
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 - 対象: `src/i18n/locale/glyphs.fixture.ts` の見出し fixture 16 行（fr / de / pt / ru）と、それを**出荷済み font stack** で描いたときの glyph 実測
 - Issue: #432（`test(i18n): 合字・結合記号・キリル文字の文字表示検証`）
-- 成果物: `docs/verification/i18n/diacritic-cyrillic-font.webp`
 - 関連: [`docs/domain/i18n.md`](../../domain/i18n.md) §5（文章品質とタイポグラフィの分離）、[`unicode-slug-validation.md`](unicode-slug-validation.md)
 - 状態: **fixture / CI 契約テスト / Storybook プレビュー / ブラウザ実測まで実装済み**。owner 判断が要る未確定事項は §6
 

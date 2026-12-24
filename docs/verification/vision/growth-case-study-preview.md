@@ -1,8 +1,11 @@
 # 作りながら成長する — コンテンツ仕様の表示プレビュー検証画像 (#513)
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 - 対象: `docs/personal/growth-through-making.md`（仕様書の正本）と `src/routes/design-system/sections/`（preview データ + Storybook story）
 - Issue: #513（`docs(vision): 作りながら成長する — 成長を作品と試行錯誤に紐づけるコンテンツ仕様`）
-- 成果物: `docs/verification/vision/growth-case-study-preview.webp`
 - 状態: **本 Issue で実装・検証済み**。残る未決事項は §7 に列挙
 
 ## 1. 何を撮ったか（条件・対象範囲）

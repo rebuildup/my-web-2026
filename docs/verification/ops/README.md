@@ -1,5 +1,9 @@
 # Verification — operations
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 Screenshots and reproduction steps that back an operational claim in a
 pull request. An image alone is not evidence: every entry records the
 command, the fixture it renders and the expected result, so a reviewer
@@ -20,10 +24,6 @@ The committed screenshot of
 extension — this repository ships verification images as WebP, never
 PNG (see `docs/verification/web/README.md`).
 
-- Path: `docs/verification/ops/status-incident-context.webp`
-  (desktop 1440×900) and
-  `docs/verification/ops/status-incident-context-mobile.webp`
-  (mobile 390×844)
 - Generator: `scripts/capture-status/incident-context.mjs`
 - Story: `src/home/status/tiles.stories.tsx` → the `IncidentContext`
   story, imported by the generated harness itself (the capture cannot

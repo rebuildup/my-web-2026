@@ -1,5 +1,9 @@
 # ライブ更新通知の読み上げを過剰にしない（Issue #405）
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 > 判定の物差しは [WCAG 2.2](https://www.w3.org/TR/WCAG22/) の
 > **SC 4.1.3 Status Messages（レベル AA）** と **SC 4.1.2 Name, Role, Value（レベル A）**。
 > 「状態変化が支援技術に伝わる」ことと「伝え方が過剰でない」ことを、

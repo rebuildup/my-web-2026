@@ -1,5 +1,9 @@
 # 本文と UI の色コントラスト AA を検証する（Issue #399）
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 > 検証対象: 出荷しているトークン層
 > （`src/editorial/type/tokens.ts` の raw tokens と
 > `src/editorial/type/semantic-tokens.ts` の semantic tokens）。

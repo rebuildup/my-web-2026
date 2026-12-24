@@ -1,5 +1,9 @@
 # 文字 200%・画面 400% での再フローを検証する（Issue #400）
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 > 判定の物差しは [WCAG 2.2](https://www.w3.org/TR/WCAG22/) の
 > **SC 1.4.10 Reflow（レベル AA）** と **SC 1.4.4 Resize Text（レベル AA）**。
 > 「長い語・長い URL・改行できない連続テキスト」を 320 CSS px（400% ズーム相当）

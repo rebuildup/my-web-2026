@@ -1,5 +1,9 @@
 # 大量リストのページング境界 — `/portfolio` 120行 fixture 実測 (#490)
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 - 対象: `/portfolio` 一覧（`src/portfolio/components/lists/Index.tsx` + `ProjectCard.tsx`）
 - Issue: #490（`test(perf): 多量記事/作品リストのページング境界を検査`）
 - 測るもの: **DOM node 数 / JS heap / 操作（Load more 追加）の成立 / アクセシビリティ不変条件**

@@ -1,5 +1,9 @@
 # 見出しとランドマークの論理構造を検証する（Issue #398）
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 > 検証対象: 公開ページの **見出しの階層（outline）** と **ランドマーク**。
 > 判定の物差しは [WCAG 2.2](https://www.w3.org/TR/WCAG22/) の
 > **SC 1.3.1 Info and Relationships (A)** と **SC 2.4.6 Headings and Labels (AA)**。

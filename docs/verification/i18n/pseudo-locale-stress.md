@@ -1,8 +1,11 @@
 # 疑似ローカライズ stress — 検証レポート (#429)
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 - 対象: `src/i18n/locale/pseudo.ts` の疑似ローカライズ fixture 11 行（長文 / 結合文字 / 数値 / Bidi）と、それを**出荷済み font stack** で 320 px の枠に描いたときの実測
 - Issue: #429（`test(i18n): 疑似ローカライズで文字膨張・RTL耐性を確認`）
-- 成果物: `docs/verification/i18n/pseudo-locale-stress.webp`
 - 関連: [`docs/domain/i18n.md`](../../domain/i18n.md) §5（文章品質とタイポグラフィの分離）・§6（locale は opt-in）、[`diacritic-cyrillic-font.md`](diacritic-cyrillic-font.md)
 - 状態: **fixture / CI 契約テスト / Storybook プレビュー / ブラウザ実測まで実装済み**。owner 判断が要る未確定事項は §6
 

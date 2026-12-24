@@ -12,7 +12,7 @@
  *
  *   2. STATIC. Reject any live wrangler reference in the runtime
  *      paths. This covers the scripts that execute at module scope
- *      (`scripts/verify/portfolio.mjs`, `scripts/seed/path-a.mjs`,
+ *      (`scripts/verify/portfolio.mjs`, `scripts/seed/portfolio.mjs`,
  *      `scripts/upload/portfolio-media.mjs`) and cannot be imported to test,
  *      and it catches references a future edit reintroduces.
  *

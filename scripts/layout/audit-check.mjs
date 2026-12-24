@@ -3,8 +3,9 @@
  * layout-audit-check — quantitative grid gates for the public pages
  * (Issue #300).
  *
- * Companion to `scripts/layout/audit-shoot.mjs`. Prints one JSON object per
- * page/viewport and exits 1 when a gate fails. Gates:
+ * Prints one JSON object per page/viewport and exits 1 when a gate fails;
+ * screenshots are taken outside the tree, so this is the measurement only.
+ * Gates:
  *
  *   1. no horizontal overflow (scrollWidth - clientWidth <= 1)
  *   2. every section title (h2) shares the Container left edge x

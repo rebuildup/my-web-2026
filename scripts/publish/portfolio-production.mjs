@@ -6,9 +6,9 @@
  *
  * This script exists because the generic production deploy surface
  * (`scripts/run/deploy-inner.mjs`) does NOT touch portfolio project /
- * link / media data or R2 media objects. The #120 supplementary seed
- * (`scripts/seed/path-a.mjs`) is explicitly local-only (rejects
- * `--target=remote`). This driver closes the gap.
+ * link / media data or R2 media objects, and the local seed in
+ * `scripts/seed/portfolio.mjs` refuses to reach a remote target. This driver
+ * closes the gap.
  *
  * Usage:
  *
@@ -117,8 +117,9 @@ const REQUIRED_MD_SECTIONS = [
 // Per-candidate seed entries.
 //
 //
-// These duplicate the inline ENTRIES from `scripts/seed/path-a.mjs`
-// (the local-only seed for #121). The duplication is intentional — the
+// The entries below are the committed publication list. They were once kept
+// in step with a separate local seed; that seed is gone and this file is the
+// single record. The list is intentionally inline — the
 // production driver must be self-contained at the publication moment so the
 // operator can read and audit the exact content that will land on
 // rebuildup.dev without jumping files. Keep the two in sync; if you change
@@ -362,8 +363,7 @@ function nowMs() {
 	return Date.now();
 }
 
-/** Normalize a legacy id to a valid slug — same algorithm as
- * `scripts/seed/path-a.mjs#normalizeSlug`. */
+/** Normalize a legacy id to a valid slug. */
 export function normalizeSlug(legacyId) {
 	return legacyId
 		.toLowerCase()
@@ -373,9 +373,8 @@ export function normalizeSlug(legacyId) {
 		.replace(/^-|-$/g, '');
 }
 
-/** Stable, human-readable id derived from a legacy id.
- * Same algorithm as `scripts/seed/path-a.mjs` — keeps the
- * migrate + seed + publish drivers aligned on id space. */
+/** Stable, human-readable id derived from a legacy id — keeps the
+ * migrate + publish drivers aligned on id space. */
 export function projectIdFor(entry) {
 	const slug = normalizeSlug(entry.legacyId);
 	entry.slug = slug;

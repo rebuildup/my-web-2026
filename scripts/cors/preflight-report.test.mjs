@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
+import { SCREENSHOT_MAX_WIDTH } from '../lib/capture.mjs';
 import {
 	API_PORT,
 	BROWSER_ROWS,
 	MEASUREMENT_MARKER,
 	OUT,
 	REPORT_PORT,
-	SCREENSHOT_MAX_WIDTH,
 	escapeHtml,
 	extractMeasurement,
 	headersFor,

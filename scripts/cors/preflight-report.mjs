@@ -55,6 +55,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
+import { SCREENSHOT_MAX_WIDTH, SCREENSHOT_QUALITY } from '../lib/capture.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const OUT = resolve(root, 'docs/verification/security/cors-preflight-matrix.webp');
@@ -62,12 +63,7 @@ const REPORT_PORT = 4596;
 const API_PORT = 4597;
 const MEASUREMENT_MARKER = 'CORS_PREFLIGHT_MEASUREMENT';
 
-/** Longest committed edge of the screenshot, in CSS pixels. */
-const SCREENSHOT_MAX_WIDTH = 1600;
-/** WebP quality. Text edges stay crisp at 80; higher only adds bytes. */
-const SCREENSHOT_QUALITY = 80;
-
-export { API_PORT, MEASUREMENT_MARKER, OUT, REPORT_PORT, SCREENSHOT_MAX_WIDTH, SCREENSHOT_QUALITY };
+export { API_PORT, MEASUREMENT_MARKER, OUT, REPORT_PORT };
 
 /**
  * Pull the measurement rows out of a `vitest run` result.

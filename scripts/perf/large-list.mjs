@@ -65,6 +65,12 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 import { applyMigrations, executeBatch, runStatement } from '../d1/driver.mjs';
+import {
+	SCREENSHOT_BUDGET_BYTES,
+	SCREENSHOT_MAX_WIDTH,
+	SCREENSHOT_QUALITY,
+	screenshotBudgetVerdict,
+} from '../lib/capture.mjs';
 import { startPreview, stopPreview, waitForServer } from '../lib/runtime/measure/preview.mjs';
 import { git, playwrightVersion } from '../lib/runtime/measure/run-identity.mjs';
 
@@ -102,29 +108,6 @@ const TECHNOLOGY_CYCLE = ['TypeScript', 'React', 'Cloudflare Workers', 'Panda CS
  * cost stayed constant.
  */
 export const PER_CARD_NODE_CEILING = 22;
-
-/**
- * Committed captures are WebP: width cap, quality, and size budget.
- *
- * Chromium can only write PNG, and the Issue names a `.png` path, but
- * a verification artefact does not justify a large binary in the tree.
- * The capture is therefore converted with `sharp` and the temporary
- * PNG is deleted; the committed file is the `.webp` sibling of the
- * Issue's path (the substitution is stated in the PR body and in
- * `docs/verification/perf/large-list-pagination.md`).
- */
-export const SCREENSHOT_MAX_WIDTH = 1600;
-export const SCREENSHOT_QUALITY = 80;
-export const SCREENSHOT_BUDGET_BYTES = 300 * 1024;
-
-/** Whether a capture fits the verification-artefact budget (pure). */
-export function screenshotBudgetVerdict(bytes) {
-	return {
-		bytes,
-		kb: Math.round(bytes / 1024),
-		withinBudget: bytes <= SCREENSHOT_BUDGET_BYTES,
-	};
-}
 
 /**
  * Roles that may carry `aria-label`.

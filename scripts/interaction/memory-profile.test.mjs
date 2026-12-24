@@ -19,6 +19,7 @@
 import assert from 'node:assert/strict';
 import { getEventListeners } from 'node:events';
 import { describe, it } from 'node:test';
+import { screenshotBudgetVerdict } from '../lib/capture.mjs';
 import {
 	DEFAULT_WARMUP_CYCLES,
 	GROWTH_METRICS,
@@ -31,7 +32,6 @@ import {
 	evaluateListenerGrowth,
 	evaluateProfile,
 	parseArgs,
-	screenshotBudgetVerdict,
 	topEntries,
 	withCompareFailure,
 } from './memory-profile.mjs';

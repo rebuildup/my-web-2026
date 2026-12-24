@@ -3,9 +3,10 @@
 Issue: [#903](https://github.com/rebuildup/my-web-2026/issues/903)
 branch: `903` / base: `release-0-8-1` @ **`e32f1684`**
 記録日: 2026-11-05（JST）。capture 実行 01:13–01:37、curl 証跡取得 01:43。
-証跡: [`903/`](903/) の WebP **272 ファイル**（quality 82、合計 17 MB）。
+証跡: `903/` の WebP **272 ファイル**（quality 82、合計 17 MB）。当時の capture は
+本記録と同時に tracked から外した（Issue #1622、恒久記録は本 md と Issue #903 を正本とする）。
 
-> 既存記録は書き換えていない。#887 段階5の [`887-site-wide-application.md`](887-site-wide-application.md) §6
+> 既存記録は書き換えていない。#887 段階5の `887-site-wide-application.md` §6
 > （preview harness の coverage gap）と対になる新規追補である。
 
 ## 0. 結論（実測値）
@@ -125,7 +126,7 @@ status=200 type=image/gif bytes=298372
 
 ## 5. 証跡
 
-- WebP 272 ファイル: [`903/`](903/)。命名
+- WebP 272 ファイル: `903/`（当時の capture。tracked 証跡は削除済み）。命名
   `portfolio[--<slug>]--{390|1280}-{light|dark}[--partN].webp`。
 - 目視確認: `903/portfolio-icon-tegaki-anime--1280-light.webp`（1280×1923）でカバー画像の
   **実像素**（手書きフレーム）を確認。同一枚には GA4 consent バナーが重なって写る。

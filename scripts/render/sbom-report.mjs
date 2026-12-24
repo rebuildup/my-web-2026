@@ -29,7 +29,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { generateSbom, identityKey } from '../generate/sbom.mjs';
 import { parseArg } from '../lib/cli.mjs';
-import { escapeHtml } from '../lib/html.mjs';
+import { escapeHtml } from '../lib/text/escape.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../../');

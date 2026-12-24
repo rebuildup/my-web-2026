@@ -29,7 +29,7 @@ import {
 	SCREENSHOT_MAX_WIDTH,
 	SCREENSHOT_QUALITY,
 	screenshotBudgetVerdict,
-} from '../lib/capture.mjs';
+} from '../lib/report/capture.mjs';
 import {
 	CLEANUP_SQL,
 	FIXTURE_ID_PREFIX,

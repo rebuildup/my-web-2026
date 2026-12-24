@@ -52,7 +52,7 @@ import {
 	usableProductVerdictDefinitions,
 	usableProductVerdicts,
 } from '../../../src/personal/usable-product-publication/Page.preview.ts';
-import { documentHeadings, documentSections } from '../../lib/markdown-document.mjs';
+import { documentHeadings, documentSections } from '../../lib/text/markdown-document.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 

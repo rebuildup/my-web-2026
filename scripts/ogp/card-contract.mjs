@@ -38,7 +38,7 @@
  *     representative URL rendered its own media and which one fell
  *     back — the missing-media case is a row, not an absence.
  */
-import { escapeHtml } from '../lib/html.mjs';
+import { escapeHtml } from '../lib/text/escape.mjs';
 
 /** @typedef {{ url: string, alt: string, width: number|null, height: number|null }} ResolvedImage */
 

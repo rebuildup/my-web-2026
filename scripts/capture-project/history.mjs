@@ -63,11 +63,11 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { buildHarnessViteConfig } from '../lib/harness-vite.mjs';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MY_WEB_2026_PROJECT_HISTORY } from '../../src/portfolio/fixtures/project-history.ts';
+import { buildHarnessViteConfig } from '../lib/report/harness-vite.mjs';
 import { serveDirectory } from '../lib/runtime/server.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');

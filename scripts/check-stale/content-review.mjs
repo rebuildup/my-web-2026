@@ -171,7 +171,7 @@ import {
 	readJson,
 	stringLiterals,
 } from '../check-text/editorial-approval.mjs';
-import { escapeHtml } from '../lib/html.mjs';
+import { escapeHtml } from '../lib/text/escape.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = resolve(here, '../../');

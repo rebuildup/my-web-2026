@@ -71,7 +71,7 @@ import {
 	summarizeToolInventory,
 } from '../../src/tools/artifact-inventory.ts';
 import { parseArg } from '../lib/cli.mjs';
-import { escapeHtml } from '../lib/html.mjs';
+import { escapeHtml } from '../lib/text/escape.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../../');

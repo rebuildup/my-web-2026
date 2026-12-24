@@ -57,8 +57,8 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { arch, platform, release, type } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { escapeHtml } from '../lib/html.mjs';
-import { assertArtefactTarget, shootReportPage } from '../lib/report-artefact.mjs';
+import { assertArtefactTarget, shootReportPage } from '../lib/report/artefact.mjs';
+import { escapeHtml } from '../lib/text/escape.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const WEBP_WIDTH = 1600;

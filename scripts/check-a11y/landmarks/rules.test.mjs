@@ -9,6 +9,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { escapeHtml } from '../../lib/text/escape.mjs';
 import {
 	RULES,
 	SPECIMENS,
@@ -19,7 +20,6 @@ import {
 	harnessIndexHtml,
 	screenshotBudgetVerdict,
 } from './capture.mjs';
-import { escapeHtml } from '../../lib/html.mjs';
 import { collectEvidence } from './rules.mjs';
 
 test('a conforming outline reports no rule', () => {

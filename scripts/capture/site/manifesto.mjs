@@ -37,7 +37,7 @@
  * merges the project's `vite.config.ts`, and the
  * `@cloudflare/vite-plugin` + TanStack Start plugins in it take over
  * the output. That defect is recorded in
- * `scripts/lib/capture.mjs` (Issue #501) and
+ * `scripts/lib/report/capture.mjs` (Issue #501) and
  * `scripts/capture-handle/map.mjs` (Issue #524).
  *
  * `storybook dev` itself DOES start and DOES render the stories, but
@@ -75,8 +75,8 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { serveDirectory } from '../../lib/runtime/server.mjs';
 import { existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
+import { serveDirectory } from '../../lib/runtime/server.mjs';
 
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

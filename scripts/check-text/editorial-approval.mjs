@@ -196,7 +196,7 @@ import {
 	resolveDiffBase,
 	stringLiterals,
 } from '../lib/files/diff.mjs';
-import { escapeHtml } from '../lib/html.mjs';
+import { escapeHtml } from '../lib/text/escape.mjs';
 
 /**
  * The Japanese-segment extraction and git change-set helpers are shared

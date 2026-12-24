@@ -58,13 +58,13 @@
  * least one problem, 2 = usage error (unreadable manifest / fixture).
  */
 
-import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { looksLikeCredentialValue } from '../_secret/scan.mjs';
 import { parseArg } from '../lib/cli.mjs';
-import { escapeHtml } from '../lib/html.mjs';
+import { headSha } from '../lib/git.mjs';
+import { escapeHtml } from '../lib/text/escape.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
@@ -658,17 +658,6 @@ working tree only — no Worker, no network, no D1/R2, no secret, and it merges 
 /* ------------------------------------------------------------------ *
  * CLI
  * ------------------------------------------------------------------ */
-
-function headSha(root) {
-	try {
-		return execFileSync('git', ['rev-parse', '--short=12', 'HEAD'], {
-			cwd: root,
-			encoding: 'utf8',
-		}).trim();
-	} catch {
-		return 'unknown';
-	}
-}
 
 const USAGE = `Usage: node scripts/check-security/disclosure.mjs [--manifest=<path>] [--report=<file>] [--fixture=<file>]
 

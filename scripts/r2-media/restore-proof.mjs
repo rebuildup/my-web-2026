@@ -65,8 +65,8 @@ import {
 	restoreMediaObject,
 	sha256Hex,
 } from '../../src/cloudflare/media/restore.ts';
-import { escapeHtml } from '../lib/html.mjs';
 import { assertNoKeyInText } from '../lib/runtime/key-set.mjs';
+import { escapeHtml } from '../lib/text/escape.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const FIXTURE_DIR = resolve(ROOT, 'quality', 'fixtures', 'r2-media-restore');

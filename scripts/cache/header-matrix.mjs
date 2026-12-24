@@ -65,7 +65,6 @@ import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { escapeHtml } from '../lib/html.mjs';
 import {
 	CACHE_POLICY_MATRIX,
 	USER_SPECIFIC_VARY_HEADERS,
@@ -73,6 +72,7 @@ import {
 	parseCacheControl,
 	policyById,
 } from '../lib/runtime/policy.mjs';
+import { escapeHtml } from '../lib/text/escape.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 

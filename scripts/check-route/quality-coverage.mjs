@@ -73,12 +73,12 @@
  * `route_quality_coverage` block in `quality/profile.yaml`.
  */
 
-import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArg } from '../lib/cli.mjs';
-import { escapeHtml } from '../lib/html.mjs';
+import { headSha } from '../lib/git.mjs';
+import { escapeHtml, escapeRegExp } from '../lib/text/escape.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
@@ -116,10 +116,6 @@ export function publishedPathForId(id) {
 /** A route is dynamic when any segment is a `$param`. */
 export function isDynamicId(id) {
 	return id.split('/').some((segment) => segment.startsWith('$'));
-}
-
-function escapeRegExp(value) {
-	return value.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 /**
@@ -708,17 +704,6 @@ ${reasonRows}
 </body>
 </html>
 `;
-}
-
-function headSha(root) {
-	try {
-		return execFileSync('git', ['rev-parse', '--short=12', 'HEAD'], {
-			cwd: root,
-			encoding: 'utf8',
-		}).trim();
-	} catch {
-		return 'unknown';
-	}
 }
 
 function main(argv) {

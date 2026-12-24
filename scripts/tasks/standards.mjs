@@ -57,7 +57,7 @@
  *     a misnest), because a validator that fires on valid shorthand is
  *     one nobody runs.
  */
-import { escapeHtml } from '../lib/html.mjs';
+import { escapeHtml } from '../lib/text/escape.mjs';
 
 /* ------------------------------------------------------------------ *
  * Rule catalogue

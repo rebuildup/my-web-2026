@@ -20,7 +20,7 @@ import {
 	TIMESTAMPED_WEBHOOK_SCHEME,
 	schemeTimestampHeader,
 } from '../../../src/http/webhooks/signature.ts';
-import { escapeHtml } from '../html.mjs';
+import { escapeHtml } from '../text/escape.mjs';
 
 /**
  * Outcomes whose observed verdict differs from the declared one.

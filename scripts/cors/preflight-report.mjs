@@ -55,8 +55,8 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
-import { SCREENSHOT_MAX_WIDTH, SCREENSHOT_QUALITY } from '../lib/capture.mjs';
-import { escapeHtml } from '../lib/html.mjs';
+import { SCREENSHOT_MAX_WIDTH, SCREENSHOT_QUALITY } from '../lib/report/capture.mjs';
+import { escapeHtml } from '../lib/text/escape.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const OUT = resolve(root, 'docs/verification/security/cors-preflight-matrix.webp');

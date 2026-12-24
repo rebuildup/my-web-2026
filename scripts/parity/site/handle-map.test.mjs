@@ -51,7 +51,7 @@ import {
 	documentHeadings,
 	documentSections,
 	sectionBullets,
-} from '../../lib/markdown-document.mjs';
+} from '../../lib/text/markdown-document.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 

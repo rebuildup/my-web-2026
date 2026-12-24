@@ -34,7 +34,7 @@
  * story's own `render()` output, so the capture and the Storybook
  * surface cannot drift. `pnpm run build-storybook` emits a
  * manager-only static build (no `iframe.html`) — see
- * `scripts/lib/capture.mjs` (Issue #501).
+ * `scripts/lib/report/capture.mjs` (Issue #501).
  *
  * Safety
  * ------

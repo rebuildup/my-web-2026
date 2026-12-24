@@ -65,7 +65,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { PRODUCTION_BETTER_AUTH_URL } from '../_cloudflare/contract.mjs';
-import { escapeHtml } from '../lib/html.mjs';
+import { escapeHtml } from '../lib/text/escape.mjs';
 
 /** Canonical production origin (ADR-0014). Imported, not restated. */
 export const CANONICAL_ORIGIN = PRODUCTION_BETTER_AUTH_URL;

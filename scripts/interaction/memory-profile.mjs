@@ -81,7 +81,7 @@ import {
 	SCREENSHOT_MAX_WIDTH,
 	SCREENSHOT_QUALITY,
 	screenshotBudgetVerdict,
-} from '../lib/capture.mjs';
+} from '../lib/report/capture.mjs';
 import { isLoopbackOrigin } from '../lib/runtime/measure/loopback.mjs';
 import { startPreview, stopPreview, waitForServer } from '../lib/runtime/measure/preview.mjs';
 import { git, playwrightVersion } from '../lib/runtime/measure/run-identity.mjs';

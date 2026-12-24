@@ -53,7 +53,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { runGate } from '../../lib/gate-main.mjs';
 
-import { matchBrace, findTagEnd } from '../../lib/a11y-html.mjs';
+import { findTagEnd, matchBrace } from '../../lib/text/a11y-html.mjs';
 
 export { matchBrace, findTagEnd };
 import { join, resolve } from 'node:path';

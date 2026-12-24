@@ -29,7 +29,7 @@
  * (quality/profile.yaml records that it is wired into no `validate:*`
  * entry point).
  */
-import { escapeHtml } from '../lib/html.mjs';
+import { escapeHtml } from '../lib/text/escape.mjs';
 
 /** Everything the Cloudflare static-asset directory serves under `/assets/`. */
 export const HOST_PREFIX = 'assets/';

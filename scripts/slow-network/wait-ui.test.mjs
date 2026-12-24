@@ -23,7 +23,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import vm from 'node:vm';
-import { SCREENSHOT_BUDGET_BYTES, screenshotBudgetVerdict } from '../lib/capture.mjs';
+import { SCREENSHOT_BUDGET_BYTES, screenshotBudgetVerdict } from '../lib/report/capture.mjs';
 import {
 	COLD_LOAD_BUDGET_MS,
 	DOCUMENT_STAMP_SOURCE,

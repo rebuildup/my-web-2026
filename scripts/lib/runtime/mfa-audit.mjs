@@ -1,3 +1,4 @@
+import { isPlainObject } from '../objects.mjs';
 /**
  * Pure seam for the operator MFA confirmation audit (Issue #469).
  *
@@ -290,10 +291,6 @@ function normalizeClock(clock) {
 		return new Date(now).toISOString().slice(0, 10);
 	}
 	return null;
-}
-
-function isPlainObject(value) {
-	return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 function unknownKeys(keys, allowed) {

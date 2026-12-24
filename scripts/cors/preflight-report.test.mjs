@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-import { SCREENSHOT_MAX_WIDTH } from '../lib/capture.mjs';
+import { SCREENSHOT_MAX_WIDTH } from '../lib/report/capture.mjs';
 import {
 	API_PORT,
 	BROWSER_ROWS,

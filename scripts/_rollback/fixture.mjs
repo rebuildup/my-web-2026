@@ -51,6 +51,7 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { isPlainObject } from '../lib/objects.mjs';
 
 /** The prefix of every disposable fixture directory. */
 export const FIXTURE_DIR_PREFIX = 'rollback-rehearsal-fixture-';
@@ -131,10 +132,6 @@ export const SMOKE_STAGE = Object.freeze({
 	postDeploy: 'post-deploy',
 	unknown: 'unknown-stage',
 });
-
-function isPlainObject(value) {
-	return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 /**
  * Merge a patch into a state.

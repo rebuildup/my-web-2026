@@ -47,7 +47,7 @@
  * static build (no `iframe.html`): the `@storybook/react-vite` builder
  * merges the project's `vite.config.ts`, and the `@cloudflare/vite-plugin`
  * + TanStack Start plugins in it take over the output. That defect is
- * recorded in `scripts/lib/capture.mjs` (Issue #501)
+ * recorded in `scripts/lib/report/capture.mjs` (Issue #501)
  * and `scripts/capture-handle/map.mjs` (Issue #524).
  *
  * The capture uses a harness so that it does not depend on a
@@ -91,9 +91,9 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { buildHarnessViteConfig } from '../../lib/harness-vite.mjs';
-import { serveDirectory } from '../../lib/runtime/server.mjs';
 import { existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
+import { buildHarnessViteConfig } from '../../lib/report/harness-vite.mjs';
+import { serveDirectory } from '../../lib/runtime/server.mjs';
 
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

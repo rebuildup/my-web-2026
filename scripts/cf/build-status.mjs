@@ -42,16 +42,9 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { ACCOUNT_ID } from '../_cloudflare/identity.mjs';
 
-const HERE = dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = resolve(HERE, '../../');
 const CLOUDFLARE_API = 'https://api.cloudflare.com/client/v4';
-const INFISICAL_JSON_PATH = join(REPO_ROOT, '.infisical.json');
-const INFISICAL_PROJECT_FALLBACK = '89cda9cb-31ab-4ace-afe9-f155024850d1';
 
 const MAX_LOG_PAGES = 200;
 
@@ -75,16 +68,6 @@ function readAccountId() {
 		);
 	}
 	return ACCOUNT_ID;
-}
-
-/** Infisical project id for the `--projectId` flag. */
-function _readProjectId() {
-	if (existsSync(INFISICAL_JSON_PATH)) {
-		const cfg = JSON.parse(readFileSync(INFISICAL_JSON_PATH, 'utf8'));
-		if (typeof cfg.workspaceId === 'string' && cfg.workspaceId.length > 0) return cfg.workspaceId;
-	}
-	if (process.env.INFISICAL_PROJECT_ID) return process.env.INFISICAL_PROJECT_ID;
-	return INFISICAL_PROJECT_FALLBACK;
 }
 
 function authHeaders() {

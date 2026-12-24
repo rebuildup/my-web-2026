@@ -670,10 +670,6 @@ function escapeHtml(value) {
 		.replace(/"/g, '&quot;');
 }
 
-function _unitText(unit) {
-	return unit.after ?? unit.before ?? '';
-}
-
 /** Terminal report. Default output; also the text pasted into a PR. */
 export function renderText(result) {
 	const lines = [];

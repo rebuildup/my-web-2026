@@ -316,14 +316,6 @@ export function isAllowedOrigin(origin: string, allowed: readonly string[]): boo
 	return allowed.some((entry) => normalizeOrigin(entry) === candidate);
 }
 
-function _parseRequestedHeaders(raw: string | undefined): string[] {
-	if (!raw) return [];
-	return raw
-		.split(',')
-		.map((value) => value.trim().toLowerCase())
-		.filter((value) => value.length > 0);
-}
-
 /** Methods advertised for a route, minus `OPTIONS`, as a header value. */
 function advertisedMethods(route: CorsRoute): string {
 	return route.methods.filter((method) => method !== 'OPTIONS').join(', ');

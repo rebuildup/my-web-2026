@@ -191,17 +191,6 @@ function getActivityIcon(type: number) {
 	}
 }
 
-function _getClientIcon(client?: string) {
-	switch (client?.toLowerCase()) {
-		case 'mobile':
-			return PHONE_ANDROID_PATH;
-		case 'web':
-			return COMPUTER_PATH;
-		default:
-			return COMPUTER_PATH;
-	}
-}
-
 /**
  * PresenceCard — renders the Discord presence card.
  * When card.available is false, renders an "unavailable" state.

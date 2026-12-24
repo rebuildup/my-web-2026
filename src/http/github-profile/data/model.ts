@@ -281,26 +281,6 @@ function presenceActivityList(
 }
 
 /**
- * Mirror of the home reader's primary-activity pick
- * (`src/home/presence/reader.ts#projectToCard`): `isPrimary`, then the
- * first non-custom-status activity, then the first activity. The rule
- * is small enough that mirroring it — with this comment — is cheaper
- * than a new cross-owner edge (ADR-0024 §2.3).
- */
-function _presenceDetail(
-	activities: readonly {
-		type: number;
-		name: string;
-		details?: string;
-		state?: string;
-		isPrimary?: boolean;
-	}[],
-	customStatusText: string | undefined,
-): string | null {
-	return presenceActivityList(activities, customStatusText)[0] ?? null;
-}
-
-/**
  * Project the presence payload into the card's Discord panel.
  * `state: 'stale'` when the snapshot is valid but older than
  * `PRESENCE_FRESHNESS_MS`; `unavailable` for every other failure —

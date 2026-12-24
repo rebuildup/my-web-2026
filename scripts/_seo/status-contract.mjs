@@ -80,20 +80,6 @@
  *     result.
  */
 
-/**
- * Surfaces an observation can land on. `page` is "a real rendered
- * document"; `machine` is a non-HTML crawler document (`/sitemap.xml`).
- */
-export const SURFACES = Object.freeze([
-	'page',
-	'document',
-	'machine',
-	'not_found',
-	'service_unavailable',
-	'tools_not_found',
-	'redirect',
-]);
-
 /** Route-tree paths that are NOT routes of the SSR tree. */
 export const NON_ROUTE_MARKERS = Object.freeze(['(unmatched)', '(external-boundary)', '(sitemap)']);
 

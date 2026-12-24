@@ -258,29 +258,6 @@ function insertKeyIfAbsent(target, userId, plaintext, hash) {
 }
 
 /**
- * Re-read the row by id. Source of truth for the machine-readable
- * JSON output. If the row's plaintext hash does not match the one
- * we generated (existing enabled row was reused), the caller will
- * detect the mismatch via `findMismatchedRow` and report it as
- * "reuse" rather than printing a stale plaintext.
- */
-function _queryRowById(target, rowId) {
-	const escapedId = sqlString(rowId);
-	const rows = query(
-		target,
-		`SELECT id, prefix, start, createdAt, enabled, name, referenceId
-		 FROM apikey
-		 WHERE id = '${escapedId}'
-		 LIMIT 1`,
-	);
-	const row = rows[0];
-	if (!row) {
-		throw new Error(`apikey row ${rowId} disappeared after insert`);
-	}
-	return normalizeRow(row);
-}
-
-/**
  * Normalize a D1 row to the canonical shape used by the JSON output.
  * D1 returns integers as numbers but may return strings depending on
  * the column type. We coerce to canonical types here so the JSON

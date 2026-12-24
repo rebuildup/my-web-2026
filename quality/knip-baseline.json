@@ -6,7 +6,6 @@
 	"findings": [
 		"exports cloudflare.config.ts default",
 		"exports scripts/_dev/vars-reader.mjs buildLocalApiModeConfigOverride",
-		"exports scripts/_seo/status-contract.mjs SURFACES",
 		"files scripts/log/redaction-report.mjs",
 		"files scripts/markdown/format-report.mjs",
 		"files scripts/reports/tooling/provenance-fixture.mjs",
@@ -14,9 +13,6 @@
 		"files scripts/tasks/from-2025.mjs",
 		"files scripts/upload/portfolio-media.mjs",
 		"files scripts/verify/portfolio.mjs",
-		"types src/cloudflare/identity/better-auth.ts Auth",
-		"types src/http/access/schema.ts AccessCounterRow",
-		"types src/http/webhooks/signature.ts WebhookSignedMaterial",
-		"types src/reactions/emoji-catalog.ts ReactionEmojiRow"
+		"types src/http/webhooks/signature.ts WebhookSignedMaterial"
 	]
 }

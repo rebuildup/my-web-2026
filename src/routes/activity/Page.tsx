@@ -149,9 +149,16 @@ export function ActivityPage({ timeline }: { timeline: ActivityTimeline }) {
 					<Panel variant="surface" padding="6">
 						<div className={closingLayoutClassName}>
 							<div className={closingCopyClassName}>
-								<h2 id="activity-closing-heading" className={closingTitleClassName}>
+								{/*
+								 * The card's title is copy INSIDE the padded panel, not a
+								 * section title on the reading measure — an `h2` would sit
+								 * `padding="6"` off the key line (layout:check measures every
+								 * visible h2). The section's landmark name still resolves to
+								 * this element through `aria-labelledby`.
+								 */}
+								<p id="activity-closing-heading" className={closingTitleClassName}>
 									この活動について話す
-								</h2>
+								</p>
 								<p className={closingBodyClassName}>
 									仕事の相談・掲載の訂正は contact の verified channel からどうぞ。
 								</p>

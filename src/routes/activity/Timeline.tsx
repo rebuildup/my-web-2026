@@ -13,10 +13,16 @@ import {
 import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
 import { Button } from '../../editorial/primitives/controls/Button.tsx';
 import { ControlLink } from '../../editorial/primitives/controls/ControlLink.tsx';
+import { Disclosure } from '../../editorial/primitives/controls/Disclosure.tsx';
 import { Panel } from '../../editorial/primitives/feedback/Panel.tsx';
 import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
 import { listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
 import { Grid, GridItem } from '../../editorial/primitives/layout/Grid.tsx';
+import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
+import {
+	ARROW_BACK_PATH,
+	ARROW_FORWARD_PATH,
+} from '../../editorial/primitives/media/materialSymbolPaths.ts';
 import { noteSansMdPlain } from '../../editorial/primitives/type/shared-styles.ts';
 import { collectKinds, collectYears, filterItems, paginateItems } from './explore.ts';
 
@@ -641,20 +647,26 @@ const filterRowLabelClassName = css({
 	marginInlineEnd: '1',
 });
 
-// The archive's year / kind filter chip — the `Button` primitive's
-// `secondary`/`pill` face (the Home hairline chip), whose selected state
-// is carried by `aria-pressed`, never hue alone. Only the pressed delta
-// is page-owned; the control's geometry and frame stay the primitive's
-// (ADR-0022 C-6).
-const filterChipPressedClassName = css({
-	'&[aria-pressed="true"]': {
+/**
+ * The selected state a filter chip and a pager's current page share:
+ * the accent fill is the selected face, `aria-pressed` / `aria-current`
+ * carries the state to assistive tech — never hue alone.
+ */
+const chipSelectedClassName = css({
+	'&[aria-pressed="true"], &[aria-current="page"]': {
 		backgroundColor: 'bg.accent',
 		color: 'text.inverse',
 	},
-	'&[aria-pressed="true"] [data-btn-frame]': {
+	'&[aria-pressed="true"] [data-btn-frame], &[aria-current="page"] [data-btn-frame]': {
 		borderColor: 'border.strong',
 	},
 });
+
+// The archive's year / kind filter chip — the `Button` primitive's
+// `secondary`/`pill` face (the Home hairline chip), whose selected state
+// is carried by `aria-pressed`, never hue alone. Only the selected delta
+// is page-owned; the control's geometry and frame stay the primitive's
+// (ADR-0022 C-6).
 
 function FilterChip({
 	active,
@@ -673,7 +685,7 @@ function FilterChip({
 			frame="subtle"
 			aria-pressed={active}
 			onClick={onClick}
-			className={filterChipPressedClassName}
+			className={chipSelectedClassName}
 		>
 			{children}
 		</Button>
@@ -698,17 +710,10 @@ const pagerRowClassName = css({
 	display: 'flex',
 	flexWrap: 'wrap',
 	alignItems: 'center',
-	gap: '3',
+	justifyContent: 'center',
+	gap: '2',
 	margin: '0',
 	marginBlockStart: '5',
-});
-
-const pageStatusLabelClassName = css({
-	fontFamily: 'mono',
-	fontSize: 'xs',
-	fontVariantNumeric: 'tabular-nums',
-	letterSpacing: '0.04em',
-	color: 'text.muted',
 });
 
 /**
@@ -729,15 +734,31 @@ export function ArchiveView({
 	onKind,
 	onPage,
 }: ArchiveViewProps) {
-	const filtered = filterItems(timeline.items, { year, kind });
+	// The archive's domain is the history BEFORE the 近況 window: the
+	// input is date-descending, so `slice(RECENT_COUNT)` hands the
+	// archive exactly the items the protagonist block does not already
+	// show. Every item still appears exactly once — the latest
+	// `RECENT_COUNT` in 近況, the rest here — and the filters, the
+	// counts and the pager all measure the same domain, so a filtered
+	// count can never disagree with the rows it produced (2026-12-25
+	// audit: the unfiltered first page repeated 近況's five rows
+	// verbatim).
+	const items = timeline.items.slice(RECENT_COUNT);
+	const filtered = filterItems(items, { year, kind });
 	const slice = paginateItems(filtered, page, ARCHIVE_PAGE_SIZE);
 	const showYearMarkers = year === null;
 	return (
 		<Panel variant="surface" padding="6" data-testid="activity-archive">
 			<div className={panelHeaderClassName}>
-				<ActivitySourceStatus timeline={timeline} />
-				<KindCounts items={timeline.items} />
+				<KindCounts items={items} />
 			</div>
+			{/* The per-source 観測状態 / 観測日 strip is provenance, not
+			    list content — folded so the chronology starts higher
+			    (2026-12-25 audit). It stays one disclosure away on every
+			    filtered view. */}
+			<Disclosure summary="観測状態" data-testid="activity-archive-provenance">
+				<ActivitySourceStatus timeline={timeline} />
+			</Disclosure>
 			<fieldset aria-label="年で絞り込み" className={filterRowClassName}>
 				<span aria-hidden="true" className={filterRowLabelClassName}>
 					年
@@ -745,7 +766,7 @@ export function ArchiveView({
 				<FilterChip active={year === null} onClick={() => onYear(null)}>
 					すべて
 				</FilterChip>
-				{collectYears(timeline.items).map((y) => (
+				{collectYears(items).map((y) => (
 					<FilterChip key={y} active={year === y} onClick={() => onYear(y)}>
 						{y}
 					</FilterChip>
@@ -758,7 +779,7 @@ export function ArchiveView({
 				<FilterChip active={kind === null} onClick={() => onKind(null)}>
 					すべて
 				</FilterChip>
-				{collectKinds(timeline.items).map((k) => (
+				{collectKinds(items).map((k) => (
 					<FilterChip key={k} active={kind === k} onClick={() => onKind(k)}>
 						{ACTIVITY_KIND_LABELS_JA[k]}
 					</FilterChip>
@@ -807,18 +828,35 @@ export function ArchiveView({
 						>
 							<Button
 								variant="secondary"
+								size="sm"
 								disabled={slice.page === 0}
 								onClick={() => onPage(slice.page - 1)}
+								icon={<MaterialSymbol d={ARROW_BACK_PATH} size={14} />}
+								aria-label="前のページ"
 							>
 								前へ
 							</Button>
-							<span className={pageStatusLabelClassName}>
-								{slice.page + 1} / {slice.pageCount} ページ
-							</span>
+							{Array.from({ length: slice.pageCount }, (_, index) => index).map((p) => (
+								<Button
+									key={p}
+									variant="secondary"
+									size="sm"
+									shape="pill"
+									aria-current={p === slice.page ? 'page' : undefined}
+									aria-label={`${p + 1} ページ目`}
+									onClick={() => onPage(p)}
+									className={chipSelectedClassName}
+								>
+									{p + 1}
+								</Button>
+							))}
 							<Button
 								variant="secondary"
+								size="sm"
 								disabled={slice.page + 1 >= slice.pageCount}
 								onClick={() => onPage(slice.page + 1)}
+								icon={<MaterialSymbol d={ARROW_FORWARD_PATH} size={14} />}
+								aria-label="次のページ"
 							>
 								次へ
 							</Button>

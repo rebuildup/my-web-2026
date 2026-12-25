@@ -43,11 +43,17 @@ import {
  *   2. 近況 — the protagonist block: the latest `RECENT_COUNT` items
  *      on the timeline axis, feature entry first. Fixed content; no
  *      control appears before the reader's question is answered;
- *   3. これまでの活動 — the full history under selection: 年 /
- *      区分 FilterChips and pagination at `ARCHIVE_PAGE_SIZE`,
- *      with 「すべて」+ paging keeping the whole history reachable.
- *      The panel's context header keeps the per-source 観測状態 and
- *      the kind counts, so provenance survives every filtered view;
+ *   3. これまでの活動 — the history BEFORE the 近況 window under
+ *      selection: 年 / 区分 FilterChips and pagination at
+ *      `ARCHIVE_PAGE_SIZE`. The archive's domain is
+ *      `items.slice(RECENT_COUNT)`, so the unfiltered first page no
+ *      longer repeats the five rows 近況 just showed (2026-12-25
+ *      audit); every item still appears exactly once across the two
+ *      blocks, and the section is omitted entirely when the whole
+ *      history fits inside 近況. The panel's kind-count header stays
+ *      visible while the per-source 観測状態 strip folds into a
+ *      disclosure, so provenance survives every filtered view without
+ *      pushing the list down;
  *   4. the page CLOSES on the next action (contact) on the Home
  *      card face.
  *
@@ -108,16 +114,18 @@ export function ActivityPage({ timeline }: { timeline: ActivityTimeline }) {
 								<ActivityRecent timeline={timeline} />
 							</div>
 						</PageSection>
-						<PageSection labelledBy="activity-archive-heading" containerVariant="default">
-							<SectionHeading
-								id="activity-archive-heading"
-								title="これまでの活動"
-								description="年と種別で絞り込み、ページで読めます。すべての記録は「すべて」とページ送りで到達できます。"
-							/>
-							<div className={css({ marginBlockStart: '6' })}>
-								<ActivityArchive timeline={timeline} />
-							</div>
-						</PageSection>
+						{/* The archive's domain starts AFTER the 近況 window
+						    (`Timeline.tsx` slices `RECENT_COUNT`), so a history
+						    that fits inside 近況 has no archive to show —
+						    rendering an empty panel would be noise. */}
+						{timeline.items.length > RECENT_COUNT ? (
+							<PageSection labelledBy="activity-archive-heading" containerVariant="default">
+								<SectionHeading id="activity-archive-heading" title="これまでの活動" />
+								<div className={css({ marginBlockStart: '6' })}>
+									<ActivityArchive timeline={timeline} />
+								</div>
+							</PageSection>
+						) : null}
 					</>
 				) : (
 					<PageSection
@@ -160,7 +168,7 @@ export function ActivityPage({ timeline }: { timeline: ActivityTimeline }) {
 									この活動について話す
 								</p>
 								<p className={closingBodyClassName}>
-									仕事の相談・掲載の訂正は contact の verified channel からどうぞ。
+									仕事の相談や掲載内容の訂正は、Contact ページの連絡先からどうぞ。
 								</p>
 							</div>
 							<Button as="a" href="/contact" variant="primary">

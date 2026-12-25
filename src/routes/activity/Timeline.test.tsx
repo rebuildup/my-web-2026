@@ -8,6 +8,7 @@ import {
 	ActivityRecent,
 	ActivityTimelineStateBlock,
 	ArchiveView,
+	RECENT_COUNT,
 } from './Timeline.tsx';
 
 const populated = {
@@ -78,38 +79,55 @@ describe('ArchiveView — the selectable time structure', () => {
 		expect(html).toContain('aria-label="年で絞り込み"');
 		expect(html).toContain('aria-label="種別で絞り込み"');
 		expect(html).toContain('aria-pressed="true"');
-		// Every year / kind present in the data gets a chip.
-		expect(html).toContain('2023');
+		// The archive's domain is the history BEFORE 近況: the fixture's
+		// six items leave only tastile (2022) for the archive, so 2023 —
+		// which lives inside the recent window — gets no chip.
 		expect(html).toContain('2022');
+		expect(html).not.toContain('>2023<');
 	});
 
-	it('paginates the full history and keeps the whole set reachable', () => {
-		const manyItems = Array.from({ length: ARCHIVE_PAGE_SIZE + 5 }, (_, i) => ({
+	it('paginates the archive domain and keeps the whole set reachable', () => {
+		// RECENT_COUNT filler items sit inside the 近況 window; the
+		// archive domain is everything after them.
+		const fillers = Array.from({ length: RECENT_COUNT }, (_, i) => ({
+			id: `github:f${i}`,
+			kind: 'release' as const,
+			source: 'github' as const,
+			title: `f${i}`,
+			at: `2026-12-0${i + 1}T00:00:00.000Z`,
+		}));
+		const archiveItems = Array.from({ length: ARCHIVE_PAGE_SIZE + 5 }, (_, i) => ({
 			id: `portfolio:p${i}`,
 			kind: 'work' as const,
 			source: 'portfolio' as const,
 			title: `p${i}`,
 			at: `2026-01-${String((i % 28) + 1).padStart(2, '0')}T00:00:00.000Z`,
 		}));
-		const timeline = { ...populated, items: manyItems };
+		const timeline = { ...populated, items: [...fillers, ...archiveItems] };
 		const html = renderToStaticMarkup(
 			<ArchiveView timeline={timeline} year={null} kind={null} page={0} {...noSelections} />,
 		);
 		expect(html).toContain('data-testid="activity-archive-pager"');
-		expect(html).toContain('1 / 2 ページ');
-		expect(html).toContain('前へ');
-		expect(html).toContain('次へ');
-		// Page 1 of 2: item 25 (p24) is beyond the first page.
-		expect(html).not.toContain('data-timeline-item="portfolio:p24"');
+		// The centred group carries arrows, every page number and the
+		// current page marked aria-current — 前へ is disabled on page 1.
+		expect(html).toContain('aria-label="前のページ"');
+		expect(html).toContain('aria-label="次のページ"');
+		expect(html).toContain('aria-current="page"');
+		expect(html).toContain('disabled');
+		// The 近況 window's own items never enter the archive — the
+		// initial view cannot repeat them.
+		expect(html).not.toContain('data-timeline-item="github:f0"');
+		// Page 1 of 2: the archive's last item is beyond the first page.
+		expect(html).not.toContain(`data-timeline-item="portfolio:p${ARCHIVE_PAGE_SIZE + 4}"`);
 	});
 
 	it('renders the filtered slice and the honest empty state', () => {
 		const filtered = renderToStaticMarkup(
-			<ArchiveView timeline={populated} year="2026" kind={null} page={0} {...noSelections} />,
+			<ArchiveView timeline={populated} year="2022" kind={null} page={0} {...noSelections} />,
 		);
 		expect(filtered).toContain('data-testid="activity-archive-count"');
 		// With a year selected, the year marker pill is redundant.
-		expect(filtered).not.toContain('year-2026');
+		expect(filtered).not.toContain('year-2022');
 		const empty = renderToStaticMarkup(
 			<ArchiveView timeline={populated} year="2022" kind="release" page={0} {...noSelections} />,
 		);
@@ -140,9 +158,42 @@ describe('Kind vocabulary (Issue #1297) survives the split', () => {
 		onPage: () => {},
 	};
 
-	it('renders kind, source labels for every kind in the fixture', () => {
+	it('renders kind, source labels for every kind in the archive domain', () => {
+		// Five fillers fill the 近況 window; the archive domain carries
+		// one item of every kind/source pair.
+		const fillers = Array.from({ length: RECENT_COUNT }, (_, i) => ({
+			id: `github:f${i}`,
+			kind: 'release' as const,
+			source: 'github' as const,
+			title: `f${i}`,
+			at: `2026-12-1${i}T00:00:00.000Z`,
+		}));
+		const archiveItems = [
+			{
+				id: 'github:a1',
+				kind: 'release' as const,
+				source: 'github' as const,
+				title: 'archive release',
+				at: '2025-06-01T00:00:00.000Z',
+			},
+			{
+				id: 'articles:a1',
+				kind: 'article' as const,
+				source: 'articles' as const,
+				title: 'archive article',
+				at: '2024-06-01T00:00:00.000Z',
+			},
+			{
+				id: 'portfolio:a1',
+				kind: 'work' as const,
+				source: 'portfolio' as const,
+				title: 'archive work',
+				at: '2023-06-01T00:00:00.000Z',
+			},
+		];
+		const timeline = { ...populated, items: [...fillers, ...archiveItems] };
 		const html = renderToStaticMarkup(
-			<ArchiveView timeline={populated} year={null} kind={null} page={0} {...noSelections} />,
+			<ArchiveView timeline={timeline} year={null} kind={null} page={0} {...noSelections} />,
 		);
 		for (const label of ['リリース', '記事', '作品', 'GitHub', 'Portfolio', 'Content']) {
 			expect(html).toContain(label);
@@ -165,6 +216,15 @@ describe('SP archive density (2026-12-23 audit HOLD)', () => {
 	const coveredTimeline = {
 		...populated,
 		items: [
+			// Five fillers fill the 近況 window so the covered work lands
+			// inside the archive domain (`items.slice(RECENT_COUNT)`).
+			...Array.from({ length: RECENT_COUNT }, (_, i) => ({
+				id: `github:f${i}`,
+				kind: 'release' as const,
+				source: 'github' as const,
+				title: `f${i}`,
+				at: `2026-12-1${i}T00:00:00.000Z`,
+			})),
 			{
 				id: 'portfolio:covered',
 				kind: 'work' as const,
@@ -195,7 +255,13 @@ describe('SP archive density (2026-12-23 audit HOLD)', () => {
 	});
 
 	it('recent keeps its full-strength cover (the protagonist is untouched)', () => {
-		const html = renderToStaticMarkup(<ActivityRecent timeline={coveredTimeline} />);
+		// The covered work sits INSIDE the 近況 window here — recent
+		// renders `items.slice(0, RECENT_COUNT)`.
+		const recentTimeline = {
+			...populated,
+			items: [coveredTimeline.items[RECENT_COUNT], ...coveredTimeline.items.slice(0, RECENT_COUNT)],
+		};
+		const html = renderToStaticMarkup(<ActivityRecent timeline={recentTimeline} />);
 		expect(html).toContain('--gi-col:span 12');
 		expect(html).not.toContain('--gi-col:span 3');
 	});

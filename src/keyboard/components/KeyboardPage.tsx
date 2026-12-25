@@ -15,6 +15,7 @@ import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
 import {
 	controlMotionClass,
 	focusRing,
+	readingColumn,
 	titleHeadingLg,
 } from '../../editorial/primitives/type/shared-styles.ts';
 import { formatDate, layerLabel, shortRef } from '../format.ts';
@@ -95,11 +96,11 @@ const bodyStyle = css({
 // the 主役 block instead of standing between the heading and the
 // figure, so the title → diagram path carries no intermediate band.
 const statusStripStyle = css({
+	...readingColumn,
 	display: 'flex',
 	flexDirection: { base: 'column', md: 'row' },
 	alignItems: { base: 'flex-start', md: 'center' },
 	gap: '2',
-	maxWidth: '{sizes.measure}',
 });
 
 const statusTextStyle = css({
@@ -140,11 +141,6 @@ const flowTitleStyle = css({
 });
 
 const flowRailStyle = css({
-	margin: '0',
-	paddingInlineStart: '0',
-	listStyle: 'none',
-	display: 'flex',
-	flexDirection: 'column',
 	'& li': {
 		position: 'relative',
 		borderInlineStartWidth: '1px',
@@ -283,10 +279,11 @@ const diagramGridStyle = css({
 });
 
 const captionStyle = css({
-	margin: '0',
 	// The page canvas is the 1024px utility measure (Round 4); reading
-	// matter still ends at the 800px reading measure.
-	maxWidth: '{sizes.measure}',
+	// matter still ends at the 800px reading measure — `readingColumn`
+	// owns that statement (ADR-0022 C-4).
+	...readingColumn,
+	margin: '0',
 	fontSize: 'sm',
 	lineHeight: '1.6',
 	color: 'text.muted',
@@ -349,8 +346,8 @@ const tableStyle = css({
 // matter — one-off emphasis is typography, not a box. No fill, no
 // hairline enclosure.
 const calloutStyle = css({
+	...readingColumn,
 	margin: '0',
-	maxWidth: '{sizes.measure}',
 	fontSize: 'sm',
 	lineHeight: '1.7',
 	color: 'text.default',
@@ -895,11 +892,11 @@ function PlatformFlow({ platform }: { platform: KeyboardPlatform }) {
 				<Badge tone="neutral">{platform.layout}</Badge>
 			</p>
 			{ready ? (
-				<ol className={cx(listResetClassName, flowRailStyle)}>
+				<Stack as="ol" gap="0" className={cx(listResetClassName, flowRailStyle)}>
 					{steps.map((step) => (
 						<li key={step}>{step}</li>
 					))}
-				</ol>
+				</Stack>
 			) : (
 				<p className={captionStyle}>
 					{platform.reason ??

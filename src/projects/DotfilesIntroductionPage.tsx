@@ -208,6 +208,12 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 				    pc-setup division in both JA and EN; the aside is where
 				    the old sunken freshness band's facts now live (one
 				    status surface instead of two). */}
+				{/* Issue #1601 re-audit (2026-12-25): the hero is the
+				    page's PURPOSE + the door into the structure diagram —
+				    the English README lead quote, the pinned revision and
+				    the verification dates all moved into the provenance
+				    disclosure below, so acquisition facts live in exactly
+				    one place instead of being restated at top and bottom. */}
 				<PageHero
 					containerVariant="default"
 					labelledBy="dotfiles-hero-title"
@@ -217,50 +223,6 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 					asideLabel="Snapshot"
 					aside={<SnapshotStatus view={view} />}
 				>
-					{snapshot ? (
-						<blockquote
-							lang="en"
-							className={css({
-								margin: '0',
-								marginBlockStart: '6',
-								paddingInlineStart: '4',
-								borderInlineStartWidth: '2px',
-								borderInlineStartStyle: 'solid',
-								borderInlineStartColor: 'border.subtle',
-							})}
-						>
-							<p
-								className={css({
-									margin: '0',
-									fontFamily: 'sans',
-									fontSize: 'md',
-									lineHeight: '1.7',
-									color: 'text.muted',
-								})}
-							>
-								<RichText nodes={snapshot.introduction.lead} />
-							</p>
-							<cite
-								className={css({
-									display: 'block',
-									marginBlockStart: '2',
-									fontFamily: 'mono',
-									fontSize: 'xs',
-									fontStyle: 'normal',
-									color: 'text.muted',
-								})}
-							>
-								— README,{' '}
-								<TextLink
-									href={snapshot.source.readmeUrl}
-									target="_blank"
-									rel="noopener noreferrer"
-								>
-									{snapshot.source.owner}/{snapshot.source.repo}
-								</TextLink>
-							</cite>
-						</blockquote>
-					) : null}
 					<Cluster gap="4" className={css({ marginBlockStart: '6' })}>
 						<Button
 							as="a"
@@ -318,11 +280,12 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 }
 
 /**
- * The hero's right column: the snapshot's own status facts — the
- * freshness state (StateMark + label, 保護対象), the verification
- * dates, and the pinned README revision. Issue #1571 re-audit: this
- * replaces BOTH the removed impact counts and the separate sunken
- * freshness band, so the page's status lives in exactly one place.
+ * The hero's right column: the snapshot's freshness STATE only —
+ * StateMark + label (保護対象) plus the stale/unavailable notice.
+ * Issue #1601 re-audit (2026-12-25): the verification dates and the
+ * pinned README revision moved into the provenance disclosure, so
+ * acquisition facts are stated once, at the source record — the
+ * aside keeps only the state a reader needs before scrolling.
  */
 function SnapshotStatus({ view }: { readonly view: ProjectIntroductionView }) {
 	const { snapshot, freshness } = view;
@@ -351,24 +314,6 @@ function SnapshotStatus({ view }: { readonly view: ProjectIntroductionView }) {
 					{FRESHNESS_LABEL[freshness]}
 				</p>
 			</Cluster>
-			{snapshot ? (
-				<p className={css(noteSansSm)}>
-					最終確認 {formatDate(snapshot.verifiedAt)} · snapshot applied{' '}
-					{formatDate(snapshot.appliedAt)}
-				</p>
-			) : null}
-			{snapshot ? (
-				<p className={css({ margin: '0' })}>
-					<TextLink
-						href={snapshot.source.readmeUrl}
-						target="_blank"
-						rel="noopener noreferrer"
-						className={css({ fontFamily: 'mono', fontSize: 'xs' })}
-					>
-						README @ {snapshot.source.commitSha.slice(0, 7)}
-					</TextLink>
-				</p>
-			) : null}
 			{snapshot && freshness !== 'current' ? (
 				<p className={css({ margin: '0', ...noteSansSm })}>
 					{freshness === 'unavailable'
@@ -794,6 +739,49 @@ function ProvenanceSection({ view }: { readonly view: ProjectIntroductionView })
 					}
 					className={css({ marginBlockStart: '5' })}
 				>
+					{/* Issue #1601 re-audit (2026-12-25): the source record
+					    is ONE collapsible — the upstream README lead quote,
+					    the pinned revision, the dates and the sync
+					    conditions all live here, so the hero no longer
+					    restates acquisition facts. */}
+					<blockquote
+						lang="en"
+						className={css({
+							margin: '0',
+							marginBlockEnd: '4',
+							paddingInlineStart: '4',
+							borderInlineStartWidth: '2px',
+							borderInlineStartStyle: 'solid',
+							borderInlineStartColor: 'border.subtle',
+						})}
+					>
+						<p
+							className={css({
+								margin: '0',
+								fontFamily: 'sans',
+								fontSize: 'md',
+								lineHeight: '1.7',
+								color: 'text.muted',
+							})}
+						>
+							<RichText nodes={snapshot.introduction.lead} />
+						</p>
+						<cite
+							className={css({
+								display: 'block',
+								marginBlockStart: '2',
+								fontFamily: 'mono',
+								fontSize: 'xs',
+								fontStyle: 'normal',
+								color: 'text.muted',
+							})}
+						>
+							— README,{' '}
+							<TextLink href={snapshot.source.readmeUrl} target="_blank" rel="noopener noreferrer">
+								{snapshot.source.owner}/{snapshot.source.repo}
+							</TextLink>
+						</cite>
+					</blockquote>
 					<dl
 						className={css({
 							display: 'grid',
@@ -843,17 +831,17 @@ function ProvenanceSection({ view }: { readonly view: ProjectIntroductionView })
 							{snapshot.availability === 'public' ? 'public' : availabilityLabel(view.reason)}
 						</dd>
 					</dl>
+					<p className={sourceNoteClassName} style={{ marginBlockStart: '16px' }}>
+						同期は公開 README・リポジトリ metadata・既定ブランチの commit の 3
+						読み取りだけを行い、内容が変わったとき、または週次の再確認が必要なときだけ snapshot
+						を更新します。
+					</p>
 				</Disclosure>
 			) : (
 				<p className={bodyTextClassName}>
 					snapshot の来歴を表示できません。上流リポジトリの README を直接確認してください。
 				</p>
 			)}
-			<p className={sourceNoteClassName} style={{ marginBlockStart: '4' }}>
-				同期は公開 README・リポジトリ metadata・既定ブランチの commit の 3
-				読み取りだけを行い、内容が変わったとき、または週次の再確認が必要なときだけ snapshot
-				を更新します。
-			</p>
 		</PageSection>
 	);
 }

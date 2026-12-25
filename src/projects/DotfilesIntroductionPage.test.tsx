@@ -57,16 +57,31 @@ describe('DotfilesIntroductionPage composition (#1526)', () => {
 		expect(html).not.toContain('トップレベル構成');
 	});
 
-	it('fills the hero right column with the snapshot status facts (Issue #1571 re-audit)', () => {
-		// Freshness state (protected) is displayed in the hero aside.
+	it('fills the hero right column with the freshness state only (Issue #1601 re-audit)', () => {
+		// Freshness state (protected) stays in the hero aside.
 		expect(html).toContain('current — 最終確認から 14 日以内');
 		expect(html).toContain('data-tone="sunken"'); // the hero band itself
 		const heroIndex = html.indexOf('dotfiles-hero-title');
 		const structureIndex = html.indexOf('dotfiles-structure-heading');
 		const hero = html.slice(heroIndex, structureIndex);
-		// Pinned README revision + verification dates live there too.
-		expect(hero).toContain('README @ 237af59');
-		expect(hero).toContain('最終確認 2026-10-20');
+		// Acquisition facts — the pinned revision and the verification
+		// dates — live ONLY in the provenance disclosure now; the hero
+		// keeps the state, not the record.
+		expect(hero).not.toContain('README @ 237af59');
+		expect(hero).not.toContain('最終確認 2026-10-20');
+	});
+
+	it('keeps the English lead quote inside the provenance disclosure (Issue #1601 re-audit)', () => {
+		const heroIndex = html.indexOf('dotfiles-hero-title');
+		const structureIndex = html.indexOf('dotfiles-structure-heading');
+		const hero = html.slice(heroIndex, structureIndex);
+		// The long upstream quote no longer opens the page.
+		expect(hero).not.toContain('Personal user-level configuration');
+		const provIndex = html.indexOf('dotfiles-provenance-heading');
+		const provenance = html.slice(provIndex);
+		// …and it is aggregated with the source record, collapsed.
+		expect(provenance).toContain('Personal user-level configuration');
+		expect(provenance).toContain('— README,');
 	});
 
 	it('does not restate the pc-setup division twice (日英重複の整理, Issue #1571)', () => {

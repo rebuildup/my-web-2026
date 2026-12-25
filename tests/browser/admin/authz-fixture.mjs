@@ -228,6 +228,24 @@ function runLocalBatch(statements) {
 export const LOCAL_FALLBACK_SECRET = 'better-auth-secret-12345678901234567890';
 
 /**
+ * Two throwaway API-key plaintexts for the fixture run, generated per
+ * call so no credential is ever committed or printed. Restored after
+ * the `scripts/admin/` → `tests/browser/admin/` move dropped the
+ * definition while `seedAdminAuthzFixture()` kept calling it
+ * (Issue #1733 — same defect class as the `FIXTURE` declaration in
+ * Issue #1703).
+ */
+function generateApiKeyPlaintexts() {
+	const bytes = new Uint8Array(24);
+	crypto.getRandomValues(bytes);
+	const suffix = Buffer.from(bytes).toString('hex');
+	return {
+		access_counter: `mk_e2elocal_${suffix}_a`,
+		reactions: `mk_e2elocal_${suffix}_r`,
+	};
+}
+
+/**
  * Write the fixture identities and the private rows into the local D1
  * binding.
  *

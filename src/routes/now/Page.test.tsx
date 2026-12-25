@@ -145,12 +145,17 @@ describe('NowPage (Issue #1557)', () => {
 
 	it('states the GitHub figure window once and ranks rows by measured share', () => {
 		const html = render([OBSERVED_TOP, OBSERVED_SMALL, PRIVATE_AGGREGATE]);
-		// The window + observation day, stated once in the figure's meta
-		// line (the entry band's 計測窓 cell is the map's own label), not
-		// per row.
-		expect(html).toContain('計測窓 2026-09-26 → 2026-10-25（30 日）');
-		expect(html).toContain('観測 2026-10-25 時点');
-		expect(html).toContain('出所 GitHub');
+		// The window DATES, stated once in the figure's meta line. The
+		// duration, the observation day, the gap note and the source are
+		// the entry band's cells and the section heading's job (Issue
+		// #1557 re-audit): restating them here was four repeated facts
+		// ahead of the first row.
+		expect(html).toContain('計測窓 2026-09-26 → 2026-10-25');
+		expect(html).not.toContain('観測 2026-10-25 時点');
+		expect(html).not.toContain('出所 GitHub');
+		// The ranking rule stays visible; how the rows are drawn is a
+		// consequence of the data, not a sentence.
+		expect(html).toContain('計測窓の貢献量（commits + PR）が多い順。');
 		// Density follows content: the two substantial rows render full
 		// with bars (the busiest fills the track); the small row
 		// compresses into the compact grid, its rank continuing.

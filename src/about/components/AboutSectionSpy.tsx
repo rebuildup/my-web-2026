@@ -50,13 +50,9 @@ interface SpyItem {
 
 /** Mirrors NARRATIVE_ORDER in AboutPage.tsx — keep in sync. */
 const SPY_ITEMS: readonly SpyItem[] = [
-	{ id: 'identity', number: '01', label: 'identity' },
-	{ id: 'interests', number: '02', label: 'interests' },
-	{ id: 'skills', number: '03', label: 'skills' },
-	{ id: 'experience', number: '04', label: 'experience' },
-	{ id: 'career', number: '05', label: 'career' },
-	{ id: 'current', number: '06', label: 'current' },
-	{ id: 'future', number: '07', label: 'future' },
+	{ id: 'works', number: '01', label: 'works' },
+	{ id: 'skills', number: '02', label: 'skills' },
+	{ id: 'record', number: '03', label: 'record' },
 ];
 
 const SECTION_ID_PREFIX = 'about-section-';

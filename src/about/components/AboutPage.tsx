@@ -1,23 +1,14 @@
-import { Fragment, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { PetCompanion, petSafeAreaStyle } from '../../editorial/mascot';
-import { EditorialIndex } from '../../editorial/primitives/blocks/EditorialIndex.tsx';
 import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
-import { PageHero } from '../../editorial/primitives/blocks/scaffold/PageHero.tsx';
 import { PageSection } from '../../editorial/primitives/blocks/scaffold/PageSection.tsx';
 import { SectionHeading } from '../../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
 import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
+import { ControlLink } from '../../editorial/primitives/controls/ControlLink.tsx';
 import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
-import { Container } from '../../editorial/primitives/layout/Container.tsx';
-import {
-	Cluster,
-	Stack,
-	listResetClassName,
-	rowBaselineGap3,
-} from '../../editorial/primitives/layout/Flow.tsx';
+import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
 import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
-import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
-import { ARROW_FORWARD_PATH } from '../../editorial/primitives/media/materialSymbolPaths.ts';
 import {
 	cardTitleClassName,
 	cardTitleLinkClassName,
@@ -26,14 +17,8 @@ import {
 	bodySansMd,
 	eyebrowMonoSm,
 	eyebrowMonoXs,
-	eyebrowMonoXsLoose,
-	mutedGlyph,
-	noteSansMd,
 	noteSansSm,
-	rowGap3,
-	rowWrapGap3,
 	sizeTitle,
-	spaceSection,
 } from '../../editorial/primitives/type/shared-styles.ts';
 import type { PortfolioProject } from '../../portfolio/data/schema.ts';
 import type { CareerEntry } from '../profile/career.ts';
@@ -46,56 +31,56 @@ import { SkillsList } from './SkillsList.tsx';
 /**
  * AboutPage — `/about` route surface (presentation only).
  *
- * Reading order (per `docs/personal/domain.md` §12):
- *   - Hero: identity (name + handle + role)
- *   - 01 — Identity      (name / handle / role cluster as data)
- *   - 02 — Interests     (the throughlines that connect portfolio items)
- *   - 03 — Skills        (evidence-linked toolchain, current vs past)
- *   - 04 — Experience    (curated narrative subset of /portfolio)
- *   - 05 — Career        (verified history timeline, Issue #389)
- *   - 06 — Current       (today)
- *   - 07 — Future        (active vs parked)
- *   - Footer             (finds-me-elsewhere external handles)
+ * Composition (Issue #1555, owner re-review of the released build)
+ * ----------------------------------------------------
+ * The owner's verdict on the shipped page was "そもそも何も変わって
+ * ない": seven identical text sections, each one an eyebrow + heading
+ * + long prose, 6,944 px at 1280. The rebuild keeps the page's JOB and
+ * replaces the SHAPE with Home's visual language
+ * (`src/routes/index.tsx`, the approved reference):
+ *
+ *   - Hero — the real work covers, then the identity cluster in Home's
+ *     three voices (fact chips → statement → sub-line) and Home's CTA
+ *     row. One statement sentence, not a self-explanation.
+ *   - 01 Works (`#about-works`) — the curated experience subset as
+ *     media, 16:9, two up. `interests` fold in here as the one-line
+ *     "通底していること" strip: they explain why these four sit
+ *     together, which is a caption for the works, not a chapter.
+ *   - 02 Skills (`#about-skills`) — the evidence-linked toolchain,
+ *     grouped by body of work, two columns on PC.
+ *   - 03 Record (`#about-record`) — verified history beside
+ *     current / active / parked / planned, two columns on PC: the
+ *     "what happened" and "what is happening" halves answer the same
+ *     question and belong on one screen.
+ *   - Elsewhere — the external handles footer (unchanged contract).
+ *
+ * What was removed, and why
+ * -------------------------
+ *   - The narrative index rail: it repeated the seven section titles
+ *     the reader was about to see, in the hero's aside.
+ *   - The identity `<dl>`: name / handle / role again, directly under a
+ *     hero that had just said all three.
+ *   - The seven heartbeat headings: five of them carried a paragraph of
+ *     rationale that described the page instead of the person.
+ *   - The two prose chapters (`Today` / `Active & parked`): the same
+ *     facts survive as short lists inside the record chapter, where a
+ *     reader scanning chronology actually wants them.
+ *
+ * Data is unchanged: `identity`, `interests`, `skills`, `experience`,
+ * `career`, `current`, `future`, `externalHandles` all still render.
+ * The reading order is the one `docs/personal/domain.md` §12 fixes.
  *
  * The companion character (Issue #274) is not a section and owns no
- * number: owner instruction 2026-11-01 moved Melty to a page-level
- * floating overlay, drawn once after the footer.
- *
- * The Hero adopts the same 4/12 (rail) + 8/12 (lead) grid split
- * as the home hero. The body sections use the spread
- * `SectionHeading` variant so the heading cluster sits in the
- * narrow left column and the section body sits in the wide right
- * column — same coordinate system as the home / portfolio
- * surfaces.
- *
- * Width (Issue #1521): `/about` is a reading page, so every section
- * composes on the 800 px reading measure (`PageSection
- * containerVariant="default"` — the prop #1541 added, shared with
- * /now · /activity) — layout-system.md §5.0's "reading content →
- * `default`". No section carries its own width.
- *
- * Each section heading is `01`–`05` (the page header is the hero).
- * Numbers stay in editorial order; inserting / removing a section
- * means renumbering the remaining ones (per the home `01`–`04`
- * pattern).
- *
- * Per narrative invariant (`docs/personal/domain.md` §11.4) the
- * page must NOT hard-code skill percentages or "current value"
- * metrics that drift; the experience list and the
- * external-handles list are both derived from data the page
- * can stand behind at deploy time.
+ * heading; the safe-area wrapper keeps its corridor clear (Issue #767).
  */
-
 export interface AboutPageProps {
-	data: AboutPageData;
+	readonly data: AboutPageData;
 	/**
 	 * Route-owned chrome rendered inside the page footer (Issue
-	 * #1296): the reactions widget and the compact privacy pointer
-	 * used to trail the page as sibling bands AFTER the footer,
-	 * which read as legal chrome tacked onto the editorial close.
+	 * #1296): the reactions widget and the compact privacy pointer.
 	 * The route still owns the data; the page owns the placement.
 	 */
-	footerExtras?: ReactNode;
+	readonly footerExtras?: ReactNode;
 }
 
 const FACET_LABEL: Readonly<Record<string, string>> = {
@@ -104,18 +89,6 @@ const FACET_LABEL: Readonly<Record<string, string>> = {
 	design: 'Design',
 	other: 'Other',
 };
-
-/**
- * On-site reference links in the footer (Issue #390 added `/links`
- * and `/commission`; `/keyboard` predates them; Issue #381 added
- * `/stack`). Order is editorial.
- */
-const SITE_REFERENCE_LINKS: ReadonlyArray<{ href: string; label: string }> = [
-	{ href: '/links', label: 'リンク集 / Links' },
-	{ href: '/commission', label: '制作依頼 / Commission' },
-	{ href: '/keyboard', label: 'キーボード配列 / Keyboard' },
-	{ href: '/stack', label: '開発スタック / Stack' },
-];
 
 const bodyText = css({
 	fontFamily: 'sans',
@@ -130,26 +103,25 @@ export function AboutPage({ data, footerExtras }: AboutPageProps) {
 	// Issue #1296 — `planned` entries are intentions with a date, not
 	// facts (the knowledge model keeps the kinds distinct). They must
 	// not sit inside the verified-history timeline where a recruiter
-	// reads "what happened"; they move to the Future section's plan
-	// lane, next to the active/parked intentions they belong with.
+	// reads "what happened"; the record chapter keeps them in the
+	// right-hand lane, under 「予定」.
 	const careerHistory = career.filter((entry) => entry.kind !== 'planned');
 	const careerPlans = career.filter((entry) => entry.kind === 'planned');
 	return (
-		// Issue #767 — the fixed companion occupies the bottom-right
-		// corner; the page reserves that corridor so its text never
-		// scrolls underneath. See `src/editorial/mascot/behavior/safe-area.ts`.
 		<div className={petSafeAreaStyle}>
 			<SkipLink href="#about-main" />
 			<AboutSectionSpy />
-			<Hero identity={identity} />
 			<main id="about-main">
-				<IdentitySection identity={identity} />
-				<InterestsSection interests={interests} />
+				<Hero identity={identity} projects={experience} />
+				<WorksSection projects={experience} interests={interests} />
 				<SkillsSection skills={skills} />
-				<ExperienceSection projects={experience} />
-				<CareerSection entries={careerHistory} />
-				<CurrentSection items={current} />
-				<FutureSection active={future.active} parked={future.parked} plans={careerPlans} />
+				<RecordSection
+					entries={careerHistory}
+					plans={careerPlans}
+					current={current}
+					active={future.active}
+					parked={future.parked}
+				/>
 			</main>
 			<ExternalHandlesFooter handles={externalHandles} extras={footerExtras} />
 			<PetCompanion />
@@ -161,245 +133,205 @@ export function AboutPage({ data, footerExtras }: AboutPageProps) {
 /* Hero                                                                       */
 /* -------------------------------------------------------------------------- */
 
-/**
- * The narrative order the hero rail names (Issue #823).
- *
- * The separators between the steps are DRAWN, not typed: the `→`
- * is a Material Symbols glyph, so the rail carries no `→`
- * character in the text layer any more (the rail itself is
- * `aria-hidden`, so the sequence stays a visual cue).
- */
-const NARRATIVE_ORDER = [
-	'identity',
-	'interests',
-	'skills',
-	'experience',
-	'career',
-	'current',
-	'future',
-] as const;
-
-/**
- * The narrative index — the page's own seven sections, in order.
- *
- * Issue #1163 — the index used to be one wrapped mono line in the
- * left column: unreadable, and the right half of the entry stayed
- * empty. It is now the hero's right column, one row per section, and
- * each row links to its section, so the index is a way into the page
- * rather than a caption.
- */
-function NarrativeIndex() {
-	return (
-		<EditorialIndex
-			ariaLabel="Sections"
-			items={NARRATIVE_ORDER.map((step, index) => ({
-				href: `#about-section-${step}`,
-				number: String(index + 1).padStart(2, '0'),
-				label: step,
-			}))}
-		/>
-	);
+/** The cover of a work, or its first media — the same rule as `/portfolio`. */
+function coverOf(project: PortfolioProject) {
+	return project.media.find((media) => media.isCover) ?? project.media[0] ?? null;
 }
 
-function Hero({ identity }: { identity: AboutPageData['identity'] }) {
+/** The work's year — `periodStart` is an epoch ms in the schema. */
+function yearOf(project: PortfolioProject): string {
+	if (!Number.isFinite(project.periodStart) || project.periodStart <= 0) return '';
+	return String(new Date(project.periodStart).getUTCFullYear());
+}
+
+/** The work's kind words, in the catalogue's facet order, deduplicated. */
+function kindWords(project: PortfolioProject): string {
+	return [...new Set(project.facets.map((facet) => FACET_LABEL[facet] ?? facet))].join(' · ');
+}
+
+/**
+ * Home's hero, in Home's voices (Issue #1563 / #1618).
+ *
+ * The page opens with the person's own material — the covers of the
+ * works this page is about — and then says who is speaking in the same
+ * three tiers Home uses: muted facts, a statement, a sub-line. The
+ * chips are DERIVED from `identity.role` (split on the authored ` / `),
+ * so a snapshot edit can never leave a stale fact behind.
+ *
+ * The cover strip is decorative: `aria-hidden`, and it is not the only
+ * place the works appear — the works chapter below carries every one of
+ * them with its title and link. It is hidden below `md` rather than
+ * stacked, because four stacked 16:9 frames push the identity cluster
+ * off the first screen on a phone; the phone keeps the person first.
+ */
+function Hero({
+	identity,
+	projects,
+}: {
+	identity: AboutPageData['identity'];
+	projects: readonly PortfolioProject[];
+}) {
+	const facts = identity.role
+		.split(' / ')
+		.map((part) => part.trim())
+		.filter(Boolean);
+	const covers = projects
+		.map((project) => ({ project, media: coverOf(project) }))
+		.filter(
+			(
+				entry,
+			): entry is { project: PortfolioProject; media: NonNullable<ReturnType<typeof coverOf>> } =>
+				Boolean(entry.media?.url),
+		)
+		.slice(0, 4);
 	return (
-		<PageHero
+		<PageSection
 			labelledBy="about-hero-title"
-			eyebrow="/about · profile"
-			title={identity.name}
-			description={identity.role}
-			asideLabel="Narrative"
-			aside={<NarrativeIndex />}
-			containerVariant="default"
+			rhythm="hero"
+			data-section="profile"
+			containerVariant="wide"
 		>
-			<p
-				lang="ja"
-				className={css({
-					margin: '0',
-					marginBlockStart: '4',
-					fontFamily: 'sans',
-					fontSize: 'md',
-					lineHeight: '1.6',
-					color: 'text.muted',
-				})}
-			>
-				{identity.lead}
-			</p>
-			{identity.secondary ? (
+			{covers.length > 0 ? (
+				<div
+					aria-hidden="true"
+					className={css({ display: { base: 'none', md: 'block' }, marginBlockEnd: '10' })}
+				>
+					{/* As many tracks as there are covers: a four-track strip with
+					    two covers leaves two holes, which reads as a failed load
+					    rather than as a variety of work. */}
+					<Grid columns={covers.length >= 4 ? 4 : 2} gap="3">
+						{covers.map(({ project, media }) => (
+							<img
+								key={project.id}
+								src={media.url ?? ''}
+								alt=""
+								aria-hidden="true"
+								width={media.width ?? undefined}
+								height={media.height ?? undefined}
+								loading="lazy"
+								decoding="async"
+								className={css({
+									width: '100%',
+									aspectRatio: '16 / 9',
+									objectFit: 'cover',
+									borderRadius: 'md',
+									backgroundColor: 'bg.subtle',
+								})}
+							/>
+						))}
+					</Grid>
+				</div>
+			) : null}
+			<Stack gap="4" className={css({ alignItems: 'center', textAlign: 'center' })}>
+				{facts.length > 0 ? (
+					<Cluster gap="2" className={css({ justifyContent: 'center' })}>
+						{facts.map((fact) => (
+							<Badge key={fact} tone="neutral">
+								{fact}
+							</Badge>
+						))}
+						<Badge tone="neutral">{identity.handle}</Badge>
+					</Cluster>
+				) : null}
+				<h1
+					id="about-hero-title"
+					className={css(sizeTitle, {
+						fontFamily: 'heading',
+						fontWeight: '700',
+						lineHeight: '1.25',
+						color: 'text.default',
+						margin: '0',
+						textWrap: 'balance',
+					})}
+				>
+					{identity.name}
+				</h1>
 				<p
 					lang="ja"
-					className={css({
+					className={css(bodySansMd, {
 						margin: '0',
-						marginBlockStart: '4',
-						fontFamily: 'sans',
-						fontSize: 'md',
-						lineHeight: '1.6',
-						color: 'text.muted',
-					})}
-				>
-					{identity.secondary}
-				</p>
-			) : null}
-		</PageHero>
-	);
-}
-
-/* -------------------------------------------------------------------------- */
-/* Identity section                                                           */
-/* -------------------------------------------------------------------------- */
-
-function IdentitySection({ identity }: { identity: AboutPageData['identity'] }) {
-	const rows: ReadonlyArray<{ label: string; value: string }> = [
-		{ label: 'Name', value: identity.name },
-		{ label: 'Handle', value: identity.handle },
-		{ label: 'Role', value: identity.role },
-	];
-	return (
-		<PageSection labelledBy="about-section-identity" containerVariant="default">
-			<SectionHeading
-				id="about-section-identity"
-				eyebrow="01 — Identity"
-				title="人物像 / Identity"
-				description="学校・制作・開発の surface が分かれても、一人の人物から自然に生えているように。"
-				variant="spread"
-			>
-				<dl
-					className={css({
-						margin: '0',
-						display: 'grid',
-						gridTemplateColumns: 'auto 1fr',
-						columnGap: '6',
-						rowGap: '3',
-						fontFamily: 'sans',
-						fontSize: 'md',
+						maxWidth: 'measure',
 						color: 'text.default',
+						textWrap: 'pretty',
 					})}
 				>
-					{rows.map((row) => (
-						<Fragment key={row.label}>
-							<dt className={css(eyebrowMonoXs)}>{row.label}</dt>
-							<dd lang="ja" className={css({ margin: '0' })}>
-								{row.value}
-							</dd>
-						</Fragment>
-					))}
-				</dl>
-			</SectionHeading>
+					{identity.lead}
+				</p>
+				<Cluster gap="3" className={css({ justifyContent: 'center', marginBlockStart: '2' })}>
+					<ControlLink href="#about-works" variant="chip">
+						作品を見る
+					</ControlLink>
+					<ControlLink href="#about-record" variant="chip">
+						記録を見る
+					</ControlLink>
+					<ControlLink to="/links" variant="chip">
+						リンク集
+					</ControlLink>
+					<ControlLink to="/contact" variant="chip">
+						お問い合わせ
+					</ControlLink>
+				</Cluster>
+			</Stack>
 		</PageSection>
 	);
 }
 
 /* -------------------------------------------------------------------------- */
-/* Interests section                                                          */
+/* 01 — Works                                                                 */
 /* -------------------------------------------------------------------------- */
 
-function InterestsSection({ interests }: { interests: AboutPageData['interests'] }) {
+/**
+ * The curated experience subset, as media.
+ *
+ * The previous surface printed the subset as four `article`s of text: a
+ * mono facet, a title, a summary and a role line — no image, on a page
+ * whose owner asked for the real work. A cover, a title, one fact line
+ * and a two-line summary is the Home card voice, and the detail page
+ * owns the reading.
+ *
+ * `interests` ride above as the "通底していること" strip: the
+ * throughlines are the reason these four works sit next to each other,
+ * so they are a caption for the set, not a chapter of their own.
+ */
+function WorksSection({
+	projects,
+	interests,
+}: {
+	projects: readonly PortfolioProject[];
+	interests: AboutPageData['interests'];
+}) {
 	return (
-		/* Issue #1166 — the page's sections get a surface rhythm.
-		   The L-C review (F-13) recorded nine body sections on one
-		   flat ground: every band looked the same, so the reader had
-		   no way to feel the change of subject. The monochrome ladder
-		   (sunken / raised) marks the CONTENT's kinds — thinking,
-		   record, now — and the closing section is lifted off the page
-		   as its last statement. No hue: a colour field here would be
-		   decoration, and the contract forbids it. The closing band is
-		   `raised`, not `inverse`: the neutral Badge inside it (the
-		   「Active」/「Parked」 labels) has no ink pair that survives
-		   the inverse plate — light label on a light pill — so the
-		   page turns with the monochrome ladder instead. */
-		<PageSection labelledBy="about-section-interests" tone="sunken" containerVariant="default">
+		<PageSection labelledBy="about-section-works" data-section="works" containerVariant="wide">
 			<SectionHeading
-				id="about-section-interests"
-				eyebrow="02 — Interests"
-				title="興味 / Throughlines"
-				description="バラバラに見える活動が同じ人物から出てくる理由。プロジェクトを貫く throughline。"
+				id="about-section-works"
+				eyebrow="01 — Works"
+				title="つくったもの"
+				titleEn="Works"
+				description="公開している作品の中から、語り順で選んだ 4 点。すべて /portfolio の詳細に繋がっています。"
 				variant="spread"
 			>
-				<Stack as="ol" gap="10" className={listResetClassName}>
-					{interests.map((interest, index) => (
-						<li
-							key={interest.title}
-							className={css({
-								display: 'flex',
-								flexDirection: 'column',
-								gap: '2',
-								borderBlockStartWidth: '1px',
-								borderBlockStartStyle: 'solid',
-								borderBlockStartColor: 'border.subtle',
-								paddingBlockStart: '4',
-							})}
-						>
-							<header className={css(rowBaselineGap3)}>
-								<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
-									{String(index + 1).padStart(2, '0')}
-								</span>
-								<h3
-									className={css({
-										margin: '0',
-										fontFamily: 'heading',
-										fontSize: 'lg',
-										fontWeight: '700',
-										color: 'text.default',
-										letterSpacing: '-0.01em',
-									})}
-								>
-									{interest.title}
-								</h3>
-							</header>
-							<p
-								lang="ja"
+				{interests.length > 0 ? (
+					<Stack as="ul" gap="2" className={cx(listResetClassName, css({ marginBlockEnd: '8' }))}>
+						{interests.map((interest) => (
+							<li
+								key={interest.title}
 								className={css({
-									margin: '0',
-									fontFamily: 'sans',
-									fontSize: 'md',
-									lineHeight: '1.6',
-									color: 'text.default',
+									display: 'flex',
+									gap: '3',
+									alignItems: 'baseline',
+									flexWrap: 'wrap',
 								})}
 							>
-								{interest.description}
-							</p>
-						</li>
-					))}
-				</Stack>
-			</SectionHeading>
-		</PageSection>
-	);
-}
-
-/* -------------------------------------------------------------------------- */
-/* Skills section                                                             */
-/* -------------------------------------------------------------------------- */
-
-function SkillsSection({ skills }: { skills: readonly SkillEntry[] }) {
-	return (
-		<PageSection labelledBy="about-section-skills" containerVariant="default">
-			<SectionHeading
-				id="about-section-skills"
-				eyebrow="03 — Skills"
-				title="技術 / Skills"
-				description="制作記録で裏付けられた技術だけを掲載。習熟度の数値化はしません。"
-				variant="spread"
-			>
-				<SkillsList skills={skills} />
-			</SectionHeading>
-		</PageSection>
-	);
-}
-
-/* -------------------------------------------------------------------------- */
-/* Experience section                                                         */
-/* -------------------------------------------------------------------------- */
-
-function ExperienceSection({ projects }: { projects: readonly PortfolioProject[] }) {
-	return (
-		<PageSection labelledBy="about-section-experience" tone="sunken" containerVariant="default">
-			<SectionHeading
-				id="about-section-experience"
-				eyebrow="04 — Experience"
-				title="経験 / Selected work"
-				description="公開作品の中から語り順で選んだ subset。canonical list は /portfolio 側。"
-				variant="spread"
-			>
+								<span className={css(eyebrowMonoXs, { color: 'text.muted' })}>
+									{interest.title}
+								</span>
+								<span lang="ja" className={css(noteSansSm)}>
+									{interest.description}
+								</span>
+							</li>
+						))}
+					</Stack>
+				) : null}
 				{projects.length === 0 ? (
 					<output
 						className={css({
@@ -410,29 +342,18 @@ function ExperienceSection({ projects }: { projects: readonly PortfolioProject[]
 							color: 'text.muted',
 						})}
 					>
-						<p className={css(bodySansMd)}>
-							現在、narrative subset に該当する公開作品はありません。
-						</p>
+						<p className={css(bodySansMd)}>該当する公開作品が見つかりませんでした。</p>
 					</output>
 				) : (
-					<Stack as="ol" gap="0" className={listResetClassName}>
+					<Grid as="ul" columns={2} gap="6" className={listResetClassName}>
 						{projects.map((project) => (
-							<li key={project.id}>
-								<ExperienceCard project={project} />
+							<li key={project.id} className={css({ minWidth: '0' })}>
+								<WorkCard project={project} />
 							</li>
 						))}
-					</Stack>
+					</Grid>
 				)}
-				<p
-					lang="ja"
-					className={css({
-						margin: '0',
-						marginBlockStart: '6',
-						fontFamily: 'sans',
-						fontSize: 'sm',
-						color: 'text.muted',
-					})}
-				>
+				<p className={css(noteSansSm, { marginBlockStart: '6' })}>
 					すべての作品と解説は <TextLink href="/portfolio">/portfolio</TextLink> にあります。
 				</p>
 			</SectionHeading>
@@ -440,227 +361,193 @@ function ExperienceSection({ projects }: { projects: readonly PortfolioProject[]
 	);
 }
 
-function ExperienceCard({ project }: { project: PortfolioProject }) {
-	const type = project.facets[0]
-		? (FACET_LABEL[project.facets[0]] ?? project.facets[0])
-		: 'Project';
+function WorkCard({ project }: { project: PortfolioProject }) {
+	const media = coverOf(project);
+	const facts = [kindWords(project), yearOf(project)].filter(Boolean).join(' · ');
 	return (
-		<article
-			className={css({
-				display: 'flex',
-				flexDirection: 'column',
-				gap: '3',
-				paddingBlock: '6',
-				borderBlockStartWidth: '1px',
-				borderBlockStartColor: 'border.subtle',
-				borderBlockStartStyle: 'solid',
-			})}
-		>
-			<header className={css(rowWrapGap3)}>
-				<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
-					{type}
-				</span>
-				{project.periodLabel ? (
+		<article className={css({ display: 'flex', minWidth: '0' })}>
+			{/*
+			 * ONE link per card, wrapping the frame AND the title.
+			 *
+			 * The first cut had two anchors (frame, title) and the frame
+			 * anchor's only content was an `<img>`: for a work whose cover
+			 * row carries an empty `alt`, that anchor had NO accessible
+			 * name at all — axe `link-name` on the built tree, and a
+			 * screen reader announcing "link" twice for one work. The
+			 * owner's own words are the other half of the same fix: the
+			 * whole card is the target.
+			 */}
+			<a
+				href={`/portfolio/${project.slug}`}
+				className={css({
+					display: 'flex',
+					flexDirection: 'column',
+					gap: '3',
+					minWidth: '0',
+					textDecoration: 'none',
+					color: 'text.default',
+					_focusVisible: {
+						outlineWidth: '2px',
+						outlineStyle: 'solid',
+						outlineColor: 'border.focus',
+						outlineOffset: '2px',
+					},
+				})}
+			>
+				{media?.url ? (
+					<img
+						src={media.url}
+						alt={media.alt}
+						width={media.width ?? undefined}
+						height={media.height ?? undefined}
+						loading="lazy"
+						decoding="async"
+						className={css({
+							display: 'block',
+							width: '100%',
+							aspectRatio: '16 / 9',
+							objectFit: 'cover',
+							backgroundColor: 'bg.subtle',
+							borderRadius: 'md',
+						})}
+					/>
+				) : (
 					<span
 						className={css({
-							fontFamily: 'mono',
-							fontSize: 'xs',
-							letterSpacing: '0.04em',
-							color: 'text.muted',
+							display: 'grid',
+							placeItems: 'end center',
+							aspectRatio: '16 / 9',
+							backgroundColor: 'bg.subtle',
+							borderRadius: 'md',
+							padding: '3',
 						})}
 					>
-						{project.periodLabel}
+						<span className={css(noteSansSm, { color: 'text.muted' })}>プレビュー未登録</span>
 					</span>
+				)}
+				<h3 className={cx(cardTitleClassName, css({ margin: '0' }))}>{project.title}</h3>
+				{facts ? (
+					<span className={css(eyebrowMonoXs, { color: 'text.muted' })}>{facts}</span>
 				) : null}
-			</header>
-			<h3 className={cardTitleClassName}>
-				<a href={`/portfolio/${project.slug}`} className={cardTitleLinkClassName}>
-					{project.title}
-				</a>
-			</h3>
-			<p lang="ja" className={css(noteSansMd)}>
-				{project.summary}
-			</p>
-			{project.role ? (
-				<p lang="ja" className={css(noteSansSm)}>
-					役割: {project.role}
+				<p
+					lang="ja"
+					className={css(noteSansSm, { lineClamp: '2', overflowWrap: 'anywhere', margin: '0' })}
+				>
+					{project.summary}
 				</p>
-			) : null}
+			</a>
 		</article>
 	);
 }
 
 /* -------------------------------------------------------------------------- */
-/* Career section                                                             */
+/* 02 — Skills                                                                */
 /* -------------------------------------------------------------------------- */
 
-function CareerSection({ entries }: { entries: readonly CareerEntry[] }) {
+function SkillsSection({ skills }: { skills: readonly SkillEntry[] }) {
 	return (
-		<PageSection labelledBy="about-section-career" containerVariant="default">
+		<PageSection labelledBy="about-section-skills" tone="sunken" data-section="skills">
 			<SectionHeading
-				id="about-section-career"
-				eyebrow="05 — Career"
-				title="経歴 / History"
-				description="旧サイトの年表を出典つきで再構成し、確認済みの項目だけを掲載しています。"
+				id="about-section-skills"
+				eyebrow="02 — Skills"
+				title="できること"
+				titleEn="Skills"
+				description="使った技術は、どの仕事で使ったかと一緒に置いてあります。水準の自己採点はしません。"
 				variant="spread"
 			>
-				<CareerTimeline entries={entries} />
+				<SkillsList skills={skills} layout="grid" />
 			</SectionHeading>
 		</PageSection>
 	);
 }
 
 /* -------------------------------------------------------------------------- */
-/* Current section                                                            */
+/* 03 — Record                                                                */
 /* -------------------------------------------------------------------------- */
 
-function CurrentSection({ items }: { items: readonly string[] }) {
-	return (
-		<PageSection labelledBy="about-section-current" tone="sunken" containerVariant="default">
-			<SectionHeading
-				id="about-section-current"
-				eyebrow="06 — Current"
-				title="現在 / Today"
-				description="今、時間を割いていること。半年程度の freshness を想定。"
-				variant="spread"
-			>
-				<Stack as="ul" gap="4" className={cx(listResetClassName, bodyText)}>
-					{items.map((item) => (
-						<li
-							key={item}
-							className={css({
-								display: 'flex',
-								gap: '3',
-								alignItems: 'baseline',
-								borderBlockStartWidth: '1px',
-								borderBlockStartStyle: 'solid',
-								borderBlockStartColor: 'border.subtle',
-								paddingBlockStart: '4',
-							})}
-						>
-							<MaterialSymbol className={css(mutedGlyph)} d={ARROW_FORWARD_PATH} size={12} />
-							<span>{item}</span>
-						</li>
-					))}
-				</Stack>
-			</SectionHeading>
-		</PageSection>
-	);
-}
-
-/* -------------------------------------------------------------------------- */
-/* Future section                                                             */
-/* -------------------------------------------------------------------------- */
-
-function FutureSection({
+/**
+ * The chronology and the present, side by side on PC.
+ *
+ * A reader asking "what has this person done" and a reader asking "what
+ * is this person doing" are the same reader two paragraphs apart, so
+ * the verified timeline and the current / active / parked / planned
+ * lanes share one band: two columns at `md` and above, stacked on a
+ * phone. The band is the page's last, so it closes on the facts rather
+ * than on another prose section.
+ */
+function RecordSection({
+	entries,
+	plans,
+	current,
 	active,
 	parked,
-	plans,
 }: {
+	entries: readonly CareerEntry[];
+	plans: readonly CareerEntry[];
+	current: readonly string[];
 	active: readonly string[];
 	parked: readonly string[];
-	plans: readonly CareerEntry[];
 }) {
 	return (
-		<PageSection labelledBy="about-section-future" tone="raised" containerVariant="default">
+		<PageSection labelledBy="about-section-record" data-section="record">
 			<SectionHeading
-				id="about-section-future"
-				eyebrow="07 — Future"
-				title="今後 / Active & parked"
-				description="active = 今、方向として進めていること。parked = 意図的に保留しているもの。"
+				id="about-section-record"
+				eyebrow="03 — Record"
+				title="記録"
+				titleEn="Record"
+				description="確認できた出来事だけを時系列で。いま動いていることと、意図的に止めていることを隣に置いています。"
 				variant="spread"
 			>
-				{plans.length > 0 ? <PlanLane entries={plans} /> : null}
-				<Grid columns={2} columnGap="6" rowGap="6">
-					<FutureColumn tone="active" label="Active" items={active} />
-					<FutureColumn tone="parked" label="Parked" items={parked} />
+				<Grid columns={2} columnGap="10" rowGap="10">
+					<Stack gap="4">
+						<span className={css(eyebrowMonoSm, { color: 'text.muted' })}>これまで / History</span>
+						<CareerTimeline entries={entries} />
+					</Stack>
+					<Stack gap="6">
+						<RecordLane label="いま / Current" items={current} />
+						<RecordLane label="進めている / Active" items={active} />
+						<RecordLane label="保留 / Parked" items={parked} />
+						{plans.length > 0 ? <PlanLane entries={plans} /> : null}
+					</Stack>
 				</Grid>
 			</SectionHeading>
 		</PageSection>
 	);
 }
 
+/** One short lane of present-tense facts. */
+function RecordLane({ label, items }: { label: string; items: readonly string[] }) {
+	if (items.length === 0) return null;
+	return (
+		<Stack gap="2">
+			<span className={css(eyebrowMonoSm, { color: 'text.muted' })}>{label}</span>
+			<Stack as="ul" gap="2" className={cx(listResetClassName, bodyText)}>
+				{items.map((item) => (
+					<li key={item} className={css({ overflowWrap: 'anywhere' })}>
+						{item}
+					</li>
+				))}
+			</Stack>
+		</Stack>
+	);
+}
+
 /**
  * The dated-plan lane (Issue #1296). `kind: 'planned'` career entries
- * are intentions with a date — keeping them here, visually distinct
- * from both the verified timeline and the undated active/parked
- * lists, is what stops a future date from reading as a fact.
+ * are intentions with a date — keeping them visually distinct from the
+ * verified timeline is what stops a future date from reading as a fact.
  */
 function PlanLane({ entries }: { entries: readonly CareerEntry[] }) {
 	return (
-		<Stack
-			as="section"
-			gap="3"
-			aria-label="予定 / Planned"
-			className={css({ marginBlockEnd: '6' })}
-		>
-			<span className={css(eyebrowMonoXs)}>予定 / Planned</span>
-			<Stack as="ul" gap="0" className={listResetClassName}>
+		<Stack as="section" gap="2" aria-label="予定 / Planned">
+			<span className={css(eyebrowMonoSm, { color: 'text.muted' })}>予定 / Planned</span>
+			<Stack as="ul" gap="2" className={cx(listResetClassName, bodyText)}>
 				{entries.map((entry) => (
-					<li
-						key={entry.id}
-						className={css({
-							display: 'flex',
-							gap: '3',
-							alignItems: 'baseline',
-							borderBlockStartWidth: '1px',
-							borderBlockStartStyle: 'solid',
-							borderBlockStartColor: 'border.subtle',
-							paddingBlock: '4',
-						})}
-					>
-						<span
-							className={css({
-								fontFamily: 'mono',
-								fontSize: 'sm',
-								letterSpacing: '0.04em',
-								color: 'text.muted',
-								minWidth: '7ch',
-								flexShrink: '0',
-							})}
-						>
+					<li key={entry.id} className={css({ overflowWrap: 'anywhere' })}>
+						<span className={css({ fontFamily: 'mono', fontSize: 'xs', color: 'text.muted' })}>
 							{entry.dateLabel}
-						</span>
-						<span className={bodyText}>{entry.title}</span>
-					</li>
-				))}
-			</Stack>
-		</Stack>
-	);
-}
-
-function FutureColumn({
-	tone,
-	label,
-	items,
-}: {
-	tone: 'active' | 'parked';
-	label: string;
-	items: readonly string[];
-}) {
-	return (
-		<Stack gap="4">
-			<header className={css(rowGap3)}>
-				<Badge tone={tone === 'active' ? 'accent' : 'neutral'}>{label}</Badge>
-			</header>
-			<Stack as="ul" gap="4" className={cx(listResetClassName, bodyText)}>
-				{items.map((item) => (
-					<li
-						key={item}
-						className={css({
-							display: 'flex',
-							gap: '3',
-							alignItems: 'baseline',
-							borderBlockStartWidth: '1px',
-							borderBlockStartStyle: 'solid',
-							borderBlockStartColor: 'border.subtle',
-							paddingBlockStart: '4',
-						})}
-					>
-						<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
-							{tone === 'active' ? '◆' : '·'}
-						</span>
-						<span>{item}</span>
+						</span>{' '}
+						{entry.title}
 					</li>
 				))}
 			</Stack>
@@ -669,8 +556,20 @@ function FutureColumn({
 }
 
 /* -------------------------------------------------------------------------- */
-/* External handles footer                                                    */
+/* Elsewhere                                                                  */
 /* -------------------------------------------------------------------------- */
+
+/**
+ * On-site reference links in the footer (Issue #390 added `/links` and
+ * `/commission`; `/keyboard` predates them; Issue #381 added `/stack`).
+ * Order is editorial.
+ */
+const SITE_REFERENCE_LINKS: ReadonlyArray<{ href: string; label: string }> = [
+	{ href: '/links', label: 'リンク集 / Links' },
+	{ href: '/commission', label: '制作依頼 / Commission' },
+	{ href: '/keyboard', label: 'キーボード配列 / Keyboard' },
+	{ href: '/stack', label: '開発スタック / Stack' },
+];
 
 function ExternalHandlesFooter({
 	handles,
@@ -680,66 +579,54 @@ function ExternalHandlesFooter({
 	extras?: ReactNode;
 }) {
 	return (
-		<footer
-			aria-labelledby="about-footer-heading"
-			className={css({
-				paddingBlock: spaceSection,
-			})}
-		>
-			{/* Issue #1521 — the page reads on the 800 px measure. The
-			    footer's "elsewhere" block sits on the same column as the
-			    sections above it, so the closing band shares the page's
-			    single width decision (Container `default`, not `wide`). */}
-			<Container>
-				<Stack gap="6">
+		<footer aria-labelledby="about-footer-heading" className={css({ paddingBlock: '16' })}>
+			<Stack gap="6">
+				<Stack gap="2">
+					<span className={css(eyebrowMonoSm, { color: 'text.muted' })}>Elsewhere</span>
+					<h2
+						id="about-footer-heading"
+						className={css(bodySansMd, { fontWeight: '700', margin: '0' })}
+					>
+						よその場所で / Elsewhere
+					</h2>
+				</Stack>
+				<Grid columns={2} gap="6">
 					<Stack gap="2">
-						<span aria-hidden="true" className={css(eyebrowMonoSm)}>
-							08 — Finds me elsewhere
-						</span>
-						<h2
-							id="about-footer-heading"
-							className={css(sizeTitle, {
-								margin: '0',
-								fontFamily: 'heading',
-								fontWeight: '700',
-								lineHeight: '1.15',
-								letterSpacing: '-0.02em',
-								color: 'text.default',
-							})}
-						>
-							他の場所で見つける / Elsewhere
-						</h2>
-					</Stack>
-					<Cluster as="ul" gap="3" className={listResetClassName}>
-						{handles.map((handle) => (
-							<li key={handle.href}>
-								<TextLink
-									variant="chip"
-									href={handle.href}
-									target="_blank"
-									rel="noopener noreferrer"
-								>
-									{handle.label}
-									<span aria-hidden="true">↗</span>
-								</TextLink>
-							</li>
-						))}
-					</Cluster>
-					<nav aria-label="サイト内リファレンス">
-						<Cluster as="ul" gap="3" className={listResetClassName}>
-							{SITE_REFERENCE_LINKS.map((item) => (
-								<li key={item.href}>
-									<TextLink variant="chip" href={item.href}>
-										{item.label}
-										<MaterialSymbol d={ARROW_FORWARD_PATH} size={16} />
-									</TextLink>
+						<span className={css(eyebrowMonoXs, { color: 'text.muted' })}>外部 / External</span>
+						<Stack as="ul" gap="2" className={cx(listResetClassName, bodyText)}>
+							{handles.map((handle) => (
+								<li key={handle.href}>
+									<a
+										href={handle.href}
+										className={css({
+											color: 'text.default',
+											textDecoration: 'underline',
+											textUnderlineOffset: '0.2em',
+										})}
+									>
+										{handle.label}
+									</a>
 								</li>
 							))}
-						</Cluster>
-					</nav>
-					{extras}
-				</Stack>
-			</Container>
+						</Stack>
+					</Stack>
+					<Stack gap="2">
+						<span className={css(eyebrowMonoXs, { color: 'text.muted' })}>
+							このサイト / On site
+						</span>
+						<Stack as="ul" gap="2" className={cx(listResetClassName, bodyText)}>
+							{SITE_REFERENCE_LINKS.map((link) => (
+								<li key={link.href}>
+									<ControlLink to={link.href} variant="text">
+										{link.label}
+									</ControlLink>
+								</li>
+							))}
+						</Stack>
+					</Stack>
+				</Grid>
+				{extras}
+			</Stack>
 		</footer>
 	);
 }

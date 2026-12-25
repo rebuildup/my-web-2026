@@ -2,6 +2,7 @@ import { css } from '../../../styled-system/css';
 import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
 import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
+import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
 import { bodySansMd, noteSansSmBody } from '../../editorial/primitives/type/shared-styles.ts';
 import {
 	SKILL_CATEGORY_LABELS,
@@ -38,6 +39,14 @@ import {
 
 export interface SkillsListProps {
 	readonly skills: readonly SkillEntry[];
+	/**
+	 * How the context groups are laid out. `stack` is the historical
+	 * single column (stories, narrow surfaces). `grid` puts the groups
+	 * side by side from `md` up — Issue #1555 moves `/about` to it so
+	 * the toolchain reads as a 2x2 field of evidence instead of one
+	 * column of four long lists.
+	 */
+	readonly layout?: 'stack' | 'grid';
 }
 
 const CATEGORY_TONES: Readonly<Record<SkillCategory, 'accent' | 'neutral'>> = {
@@ -158,13 +167,22 @@ function ContextGroup({ bucket }: { bucket: ReturnType<typeof groupSkillsByConte
 	);
 }
 
-export function SkillsList({ skills }: SkillsListProps) {
+export function SkillsList({ skills, layout = 'stack' }: SkillsListProps) {
 	const groups = groupSkillsByContext(skills);
 	if (groups.length === 0) {
 		return (
 			<Stack as="output" gap="2" className={emptyStyle}>
 				<p className={css(bodySansMd)}>根拠となる制作記録が確認できた技術はまだありません。</p>
 			</Stack>
+		);
+	}
+	if (layout === 'grid') {
+		return (
+			<Grid columns={2} columnGap="6" rowGap="10">
+				{groups.map((bucket) => (
+					<ContextGroup key={bucket.context.id} bucket={bucket} />
+				))}
+			</Grid>
 		);
 	}
 	return (

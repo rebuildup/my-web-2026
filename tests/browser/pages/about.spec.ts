@@ -6,9 +6,12 @@ import { expect, test } from '@playwright/test';
  * Scope:
  *   1. The page renders with status 200 and the canonical h1
  *      (name + handle cluster).
- *   2. The five narrative sections (identity / interests /
- *      experience / current / future) all render with their
- *      canonical `aria-labelledby` anchors, in order.
+ *   2. The three chapters (works / skills / record) render with
+ *      their canonical `aria-labelledby` anchors, in order — Issue
+ *      #1555 collapsed the seven-heartbeat spine into three.
+ *   3. The works chapter leads with real media (or the honest
+ *      placeholder), and the record chapter carries both the verified
+ *      timeline and the present-tense lanes.
  *   3. The experience subset renders — at least one card with a
  *      link to `/portfolio/<slug>` is present (the experience
  *      section must surface a real public project).
@@ -42,24 +45,23 @@ test.describe('about — /about page', () => {
 		expect(body).toContain('samuido');
 	});
 
-	test('renders the seven narrative sections in editorial order', async ({ page }) => {
+	test('renders the three chapters in editorial order', async ({ page }) => {
 		await page.goto('/about');
-		// All seven sections anchored by aria-labelledby, in order
-		// (skills #391 and career #389 joined the original five).
+		// Issue #1555 replaced the seven-heartbeat spine with three
+		// chapters. The count is asserted, not just their presence: the
+		// owner's complaint was "そもそも何も変わってない", and a page
+		// that quietly grows a fourth prose band is that complaint
+		// again.
 		const sections = page.locator('section[aria-labelledby^="about-section-"]');
-		await expect(sections).toHaveCount(7);
-		await expect(sections.nth(0)).toHaveAttribute('aria-labelledby', 'about-section-identity');
-		await expect(sections.nth(1)).toHaveAttribute('aria-labelledby', 'about-section-interests');
-		await expect(sections.nth(2)).toHaveAttribute('aria-labelledby', 'about-section-skills');
-		await expect(sections.nth(3)).toHaveAttribute('aria-labelledby', 'about-section-experience');
-		await expect(sections.nth(4)).toHaveAttribute('aria-labelledby', 'about-section-career');
-		await expect(sections.nth(5)).toHaveAttribute('aria-labelledby', 'about-section-current');
-		await expect(sections.nth(6)).toHaveAttribute('aria-labelledby', 'about-section-future');
+		await expect(sections).toHaveCount(3);
+		await expect(sections.nth(0)).toHaveAttribute('aria-labelledby', 'about-section-works');
+		await expect(sections.nth(1)).toHaveAttribute('aria-labelledby', 'about-section-skills');
+		await expect(sections.nth(2)).toHaveAttribute('aria-labelledby', 'about-section-record');
 	});
 
-	test('experience subset renders at least one portfolio card', async ({ page }) => {
+	test('the works chapter leads with real media, not a text list', async ({ page }) => {
 		await page.goto('/about');
-		const section = page.locator('section[aria-labelledby="about-section-experience"]');
+		const section = page.locator('section[aria-labelledby="about-section-works"]');
 		await expect(section).toBeVisible();
 		// At least one link to a /portfolio/<slug> detail page
 		// renders. The narrative subset is curated in
@@ -67,6 +69,31 @@ test.describe('about — /about page', () => {
 		// resolves to a public project.
 		const links = section.locator('a[href^="/portfolio/"]');
 		await expect(links.first()).toBeVisible();
+		// The frame is the work's own cover: an `<img>` inside the card,
+		// or the honest 「プレビュー未登録」 face when the R2 object is
+		// missing. A grey rectangle with neither is what the owner
+		// rejected.
+		const cards = section.locator('article');
+		await expect(cards.first()).toBeVisible();
+		const frames = await cards.evaluateAll((els) =>
+			els.map((el) => ({
+				img: el.querySelectorAll('img').length,
+				honest: el.textContent?.includes('プレビュー未登録') ?? false,
+			})),
+		);
+		expect(frames.length).toBeGreaterThan(0);
+		expect(frames.every((frame) => frame.img > 0 || frame.honest)).toBe(true);
+	});
+
+	test('the record chapter carries the timeline and the present', async ({ page }) => {
+		await page.goto('/about');
+		const section = page.locator('section[aria-labelledby="about-section-record"]');
+		await expect(section).toBeVisible();
+		// The verified timeline is an ordered list, and the present-tense
+		// lanes sit beside it (the two-column record band).
+		await expect(section.locator('ol').first()).toBeVisible();
+		await expect(section.getByText('これまで / History')).toBeVisible();
+		await expect(section.getByText('いま / Current')).toBeVisible();
 	});
 
 	test('emits canonical + OGP + profile metadata derived from the loader', async ({ page }) => {

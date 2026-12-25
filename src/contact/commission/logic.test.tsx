@@ -96,10 +96,17 @@ describe('CommissionPage', () => {
 		expect(nodes.length).toBe(COMMISSION_STEPS.length);
 	});
 
-	it('names the three service domains in the hero', () => {
-		expect(html).toContain('Web 開発');
-		expect(html).toContain('アプリケーション開発');
-		expect(html).toContain('映像制作');
+	it('names the three service domains in the entry sentence', () => {
+		// Issue #1298 kept the scope up front so a suspended intake reads as
+		// "this scope, paused" rather than a dead end; Issue #1568 carries
+		// that job in the entry SENTENCE instead of three non-interactive
+		// pills that repeated the same three names a line later.
+		const entry = html.slice(0, html.indexOf('data-testid="commission-status"'));
+		expect(entry).toContain('Web 開発');
+		expect(entry).toContain('アプリケーション開発');
+		expect(entry).toContain('映像制作');
+		// …and the scope is rendered in full by the services section.
+		expect(html).toContain('commission-services-heading');
 	});
 
 	it('routes contact to /contact and publishes no address', () => {

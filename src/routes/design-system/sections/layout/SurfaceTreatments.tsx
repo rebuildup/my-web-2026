@@ -4,6 +4,7 @@ import { vStackGap2Shrink } from '../../../../editorial/primitives/layout/Flow.t
 import {
 	eyebrowMonoXsLoose,
 	noteMonoXs,
+	titleHeadingLg,
 } from '../../../../editorial/primitives/type/shared-styles.ts';
 
 /**
@@ -115,18 +116,11 @@ function SurfaceBand({ token, title, description, eyebrow, badges, variant }: Su
 		>
 			<div className={css(vStackGap2Shrink)}>
 				<span className={css(eyebrowMonoXsLoose)}>{eyebrow}</span>
-				<h3
-					className={css({
-						margin: '0',
-						fontFamily: 'heading',
-						fontSize: 'xl',
-						fontWeight: '700',
-						color: 'text.default',
-						letterSpacing: '-0.01em',
-					})}
-				>
-					{title}
-				</h3>
+				{/* 18px on the #1618 section step, through the shared face: a
+				    band title inside a specimen is not a page title, and three
+				    of them at 24px with `-0.01em` made the sheet's own title
+				    lose. */}
+				<h3 className={css(titleHeadingLg)}>{title}</h3>
 				<p
 					className={css({
 						margin: '0',

@@ -61,14 +61,18 @@ function PrivacyRoute() {
 	const notice = Route.useLoaderData();
 	return (
 		<>
-			<PageHero
-				labelledBy="privacy-hero-title"
-				eyebrow="/privacy"
-				title="データと保持期間"
-				titleEn="Data and retention"
-				description="このサイトが保存するデータ、保持期間、削除方法、第三者への送信を一覧にしています。"
-			/>
+			{/* Issue #1657 follow-up — the hero carries the page's only <h1>,
+			    so it belongs INSIDE the main landmark. Outside it, a reader
+			    navigating by landmark reaches the content without ever meeting
+			    the page title (`/design-system` had the same defect, #1321). */}
 			<main id="main">
+				<PageHero
+					labelledBy="privacy-hero-title"
+					eyebrow="/privacy"
+					title="データと保持期間"
+					titleEn="Data and retention"
+					description="このサイトが保存するデータ、保持期間、削除方法、第三者への送信を一覧にしています。"
+				/>
 				<PrivacyRegistry {...notice} />
 			</main>
 		</>

@@ -15,6 +15,7 @@ import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
 import {
 	controlMotionClass,
 	focusRing,
+	titleHeadingLg,
 	vStackGap2,
 } from '../../editorial/primitives/type/shared-styles.ts';
 import { formatDate, layerLabel, shortRef } from '../format.ts';
@@ -355,7 +356,7 @@ export function KeyboardPage({ data }: KeyboardPageProps) {
 			    under the lead; here they state what the page is about
 			    while the title is read. */}
 			<PageHero
-				labelledBy={`${baseId}-title`}
+				labelledBy="keyboard-title"
 				eyebrow="/keyboard · input"
 				title={PAGE_TITLE}
 				description="大西配列を土台にした macOS / Windows のキーボード設定を、実際のキー位置に沿って表示します。macOS の hidutil によるベース差し替えと、Kanata のレイヤーを分けて扱い、Space 長押しや Shift 長押しで変わる操作も確認できます。"
@@ -469,9 +470,9 @@ function KeyboardPageReady({
 				</div>
 			</PageSection>
 
-			<PageSection labelledBy={`${baseId}-layers`} id="keyboard-layers">
+			<PageSection labelledBy="keyboard-layers-heading" id="keyboard-layers">
 				<SectionHeading
-					id={`${baseId}-layers`}
+					id="keyboard-layers-heading"
 					eyebrow="01 — layers"
 					title="配列とレイヤー"
 					description="プラットフォームを選び、次にレイヤーを選びます。キーを選ぶと、tap / hold の分岐と元の構文を表示します。"
@@ -763,17 +764,7 @@ function SafePanel({ title, message }: { title: string; message: string }) {
 		<Panel variant="subtle" padding="4" role="status" className={safePanelLayoutStyle}>
 			<StateMark kind="unreachable" size="sm" />
 			<div>
-				<p
-					className={css({
-						margin: '0',
-						fontFamily: 'heading',
-						fontSize: 'lg',
-						fontWeight: '700',
-						color: 'text.default',
-					})}
-				>
-					{title}
-				</p>
+				<p className={css(titleHeadingLg)}>{title}</p>
 				<p className={captionStyle}>{message}</p>
 			</div>
 		</Panel>

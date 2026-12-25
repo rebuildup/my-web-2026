@@ -51,12 +51,15 @@ describe('CommissionPage', () => {
 	it('renders the parked status notice as the hero protagonist', () => {
 		expect(html).toContain('現在、制作依頼の受付は休止しています');
 		expect(html).toContain('data-testid="commission-status"');
-		// the status panel sits inside the hero band's aside
+		// the status panel sits inside the hero band's aside, and the hero
+		// itself sits INSIDE the main landmark (the h1 belongs to the page's
+		// main region, so a landmark reader meets it)
+		const mainStart = html.indexOf('<main');
 		const heroStart = html.indexOf('commission-hero-title');
 		const statusStart = html.indexOf('data-testid="commission-status"');
-		const mainStart = html.indexOf('<main');
+		expect(mainStart).toBeGreaterThanOrEqual(0);
+		expect(heroStart).toBeGreaterThan(mainStart);
 		expect(statusStart).toBeGreaterThan(heroStart);
-		expect(statusStart).toBeLessThan(mainStart);
 	});
 
 	it('renders no form and no input affordance', () => {

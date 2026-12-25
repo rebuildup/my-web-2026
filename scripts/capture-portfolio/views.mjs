@@ -28,6 +28,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { chromium } from '@playwright/test';
+import { isLoopbackOrigin } from '../lib/runtime/measure/loopback.mjs';
 
 const args = process.argv.slice(2);
 const outIndex = args.indexOf('--out');
@@ -35,6 +36,16 @@ const OUT = resolve(outIndex === -1 ? '.tmp/portfolio-views.json' : args[outInde
 const BASE =
 	args.find((arg, index) => !arg.startsWith('--') && index !== outIndex + 1) ??
 	'http://127.0.0.1:3000';
+
+// The record this script writes is quoted as THIS tree's measurement, so a
+// non-loopback origin is refused instead of silently describing a
+// deployment nobody in this session built (Issue #1619 owns the rule).
+if (!isLoopbackOrigin(BASE)) {
+	console.error(
+		`capture-portfolio/views: refusing a non-loopback origin (${BASE}) — point it at a local preview`,
+	);
+	process.exit(2);
+}
 
 const VIEWS = ['all', 'development', 'video', 'design'];
 const WIDTHS = [1280, 1440, 390];

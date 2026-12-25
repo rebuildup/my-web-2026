@@ -15,6 +15,7 @@ import {
 	noteSansMdPlain,
 	noteSansSm,
 	pageTitleHero,
+	readingColumn,
 } from '../editorial/primitives/type/shared-styles.ts';
 import { PURPOSE_LABEL_JA } from './labels.ts';
 import type { PublicContactChannel } from './public.ts';
@@ -70,7 +71,7 @@ export function ContactPage({ channels }: ContactPageProps) {
 					data-section="contact"
 					rhythm="hero"
 				>
-					<Stack gap="2" className={css({ maxWidth: 'measure' })}>
+					<Stack gap="2" className={css(readingColumn)}>
 						<span className={css(eyebrowMonoSm, { color: 'text.muted' })}>
 							Contact · {channels.length} 経路
 						</span>
@@ -109,7 +110,7 @@ export function ContactPage({ channels }: ContactPageProps) {
 				    owns the account list, /commission owns the terms. */}
 				<PageSection labelledBy="contact-elsewhere-heading" tone="sunken" containerVariant="wide">
 					<SectionHeading id="contact-elsewhere-heading" title="ほかの入口" />
-					<Stack gap="2" className={css({ marginBlockStart: '4', maxWidth: 'measure' })}>
+					<Stack gap="2" className={css(readingColumn, { marginBlockStart: '4' })}>
 						<p lang="ja" className={css(bodySansMd, { margin: '0' })}>
 							公開しているアカウントをまとめて見るなら
 							<TextLink href="/links">リンク一覧</TextLink>。

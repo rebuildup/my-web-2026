@@ -706,7 +706,15 @@ export function ViewHeading({ view, total }: { view: PortfolioView; total: numbe
 					{` / ${definition?.labelEn ?? 'All'} · ${total}`}
 				</span>
 			</h1>
-			<p className={css(noteSansSm, { margin: '0', maxWidth: 'measure' })}>
+			<p
+				className={css(noteSansSm, {
+					margin: '0',
+					// Left-aligned ON PURPOSE: this line belongs to the `<h1>`
+					// above it, which sits on the catalogue canvas edge. Centring
+					// the paragraph alone put it 129px right of its own heading.
+					maxWidth: 'measure',
+				})}
+			>
 				公開している制作物を、目的別の見方で並べています。各作品のページに、制作の目的・技術・公開先をまとめています。
 			</p>
 		</header>

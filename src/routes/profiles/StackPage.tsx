@@ -30,6 +30,7 @@ import {
 	flushBlockTop4,
 	noteSansSm,
 	noteSansXsBody,
+	pageTitleHero,
 	vStackGap1,
 } from '../../editorial/primitives/type/shared-styles.ts';
 import { BIOME_SETTINGS_COLUMNS } from './biomeSettingsTable.ts';
@@ -284,19 +285,17 @@ function StackHero({ sectionCount, itemCount }: { sectionCount: number; itemCoun
 			})}
 		>
 			<p className={cx(groupLabel, css({ margin: '0' }))}>my-web-2026 · /stack</p>
-			<h1
-				className={css({
-					margin: '0',
-					fontFamily: 'heading',
-					fontSize: { base: '2xl', md: '3xl' },
-					fontWeight: '700',
-					lineHeight: '1.25',
-					letterSpacing: '-0.01em',
-				})}
-			>
-				開発スタック / Stack
-			</h1>
-			<p lang="ja" className={css(bodySansMd, { margin: '0', maxWidth: '46em' })}>
+			{/*
+			 * The identifying `h1` on the Home basis (Issue #1618). This
+			 * page was built against the pre-#1618 display face —
+			 * `2xl`/`3xl` (32px → 40px) with `-0.01em` tracking — which
+			 * made a catalog page shout louder than the Home hero and
+			 * broke the type scale every rebuilt page now shares. The
+			 * face comes from the one primitive, so it cannot drift
+			 * again.
+			 */}
+			<h1 className={css(pageTitleHero)}>開発スタック / Stack</h1>
+			<p lang="ja" className={css(bodySansMd, { margin: '0', maxWidth: 'measure' })}>
 				このサイトを動かしている技術の一覧です。まず「このサイトの構成」で全体の関係を俯瞰し、各項目の採用理由と根拠は
 				「採用理由と根拠」から展開して参照できます。version はリクエスト時にリポジトリの
 				マニフェストから読み取るため、表示がソースから置き後れることはありません。

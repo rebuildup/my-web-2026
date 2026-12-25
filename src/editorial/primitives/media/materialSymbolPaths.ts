@@ -38,6 +38,7 @@
  *
  * Sources of the paths below (Apache-2.0, one URL per glyph):
  *   - arrow_forward:       https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsoutlined/arrow_forward/default/24px.svg
+ *   - arrow_back:          https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsoutlined/arrow_back/default/24px.svg
  *   - close:               https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsoutlined/close/default/24px.svg
  *   - person:              https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsoutlined/person/default/24px.svg
  *   - computer:            https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsoutlined/computer/default/24px.svg
@@ -57,6 +58,10 @@
 /** The link / navigation arrow — `arrow_forward`. */
 export const ARROW_FORWARD_PATH =
 	'M647-440H160v-80h487L423-744l57-56 320 320-320 320-57-56 224-224Z';
+
+/** The reverse navigation arrow — `arrow_back` (pagination's 前へ). */
+export const ARROW_BACK_PATH =
+	'm313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z';
 
 /** The form error mark — `close`. */
 export const CLOSE_PATH =

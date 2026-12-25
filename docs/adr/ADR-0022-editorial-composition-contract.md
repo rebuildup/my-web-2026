@@ -5,7 +5,7 @@
   品質保証システムを根本的に再構築する」という**要件**であり、
   構成契約の各条文・トークン値・画面構成の採否は agent が決定優先順位
   （AGENTS.md §8）から導出した engineering decision である（§0）。
-- Date: 2026-11-21
+- Date: 2026-11-21（**2026-12-24 改訂**: §2.2.1 — C-8 撤回・C-1 の機械検査を実態に同期）
 - Ticket: Epic #1104 / #1105（正本化）/ #1106（プリミティブ）/
   #1107（静的ゲート）/ #1108（HOME）/ #1109（ページ適用）/
   #1110（視覚検証）
@@ -186,6 +186,51 @@ L3 pages         obligation（home / portfolio / about / …）と
   ヒューリスティック検査とし、最終判定は §6 の実画面レビューが
   行う。
 
+### 2.2.1 2026-12-24 再監査による改訂（本節が §2.2 を上書きする）
+
+v0.26.3 本番の owner 再監査（#1551）は「あらゆる構図を `PageSection` /
+`Panel` / `Grid` へ強制する規則」と「一覧の無条件 `slice` / `limit`」を
+明確に否定した。したがって次の 4 点で §2.2 を改訂する。条文の原文は
+**決定の履歴**として残す（二重正本を作らないため、運用正本は引き続き
+`src/editorial/layout-system.md` と `quality/ui/contract.json`）。
+
+- **C-8 を撤回する。** `.map(` の近傍に `slice` / `limit` / `Disclosure` /
+  専用 route への link のいずれかを要求する検査は、「データを隠せば合格する」
+  構造だった。実際に 28 件の allowlist を生み、ページの情報量を
+  checker が決めていた。情報量は実画面（1280 / 1440 / 390、実データ）で
+  判断する design decision であり（#1657 / #1556 / #1560 / #1321）、
+  ソーステキストの性質ではない。§9 の指針は散文として残す。置き換えの
+  条文は作らない — 「適切な情報量」に曖昧さのない機械的主語が無いため。
+- **C-1 の機械的主語を明示する。** 検査対象は「`<section>` という要素」では
+  なく「その `<section>` 自身の CSS が section-level の面決定（block
+  rhythm / page background / separator）を行っていること」である。参照
+  Home（`src/routes/index.tsx`）は `PageSection` を 1 つも使わない plain
+  `<section>` のページグリッドであり、承認済みの構図を抽象化へ押し込む
+  規則は #1632 でも否定されている。`quality/ui/contract.json` の C-1
+  `jsxPatterns[].note` はこの実態に同期した（旧文は「PageSection でなければ
+  ならない」と読めた）。
+
+- **C-3 を帯（band）に限定する。** 旧文は「任意の `backgroundColor` は
+  section-scale 面の決定」と読め、カードと帯を区別できなかった。結果として
+  正当な component surface がすべて allowlist 行きになった。新しい主語は
+  「同じ style object が surface を持ち、かつ viewport に跨り
+  （`width: 100%` / `gridColumn: 1 / -1`）、かつ block rhythm を持つ」帯のみ。
+  component surface の可否は §4.4（カード判定）、色は C-2（semantic token）。
+- **C-4 を「grid は preset」から「content coordinate の所有者は 1 つ」へ
+  置き換える。** bespoke な `gridTemplateColumns` は競合座標系ではなく
+  ページ構成の判断である（旧規則は 23 件の allowlist を生んだ）。実退行は
+  #1657 が実測した「measure から gutter をもう一度引く」型で、これは
+  `--gutter` / `sizes.measure` を含む幅・track・inline padding の式を
+  `editorial` と参照 Home 以外のファイルが再記述していることで検出できる。
+  C-4 には**allowlist を作らない**（第 2 の座標系は債務ではなく欠陥）。
+
+維持するもの: C-1（面決定の所有）、C-2（semantic token）、C-5（行の箱を
+作らない／§4.4 のカード判定）、C-6（共通操作）、C-7（3 ファイル目の重複
+literal）。allowlist で規範を迂回させる解決は引き続き禁止で、規範側を
+実態へ合わせるのが本節の指示である。allowlist は 105 件 → 46 件、
+suppressed 署名は 386 → 217 になった（規範を緩めたのではなく、実害の
+あった条項を撤回・限定した）。
+
 ### 2.3 variant / slot / composition の規則
 
 - L2 プリミティブは `variant` × `size`（Panda `cva` または同等の
@@ -318,7 +363,7 @@ T3 Code の `@shadcn/lint` + Macroscope review agent に相当する
 `validate:fast` component として登録、`scripts/*.test.mjs` で
 fixture 検証）:
 
-- C-1〜C-8 の違反検出（§2.2）。`css({...})` オブジェクトリテラルと
+- C-1〜C-7 の違反検出（§2.2 / §2.2.1。C-8 は撤回）。`css({...})` オブジェクトリテラルと
   JSX を対象に、owner ごとの allowlist を
   `quality/ui/contract.json` に記録する。
 - `src/editorial/**` は制約の**定義側**であり検査対象外

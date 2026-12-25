@@ -71,18 +71,30 @@
 		},
 		"C-3": {
 			"detection": {
-				"styleProperties": ["backgroundColor", "background", "backgroundImage"]
+				"styleProperties": ["backgroundColor", "background", "backgroundImage"],
+				"blockRhythmProperties": [
+					"paddingBlock",
+					"paddingBlockStart",
+					"paddingBlockEnd",
+					"marginBlock"
+				],
+				"fullBleed": {
+					"widthProperties": ["width", "minWidth", "gridColumn"],
+					"values": ["100%", "100vw", "1 / -1"]
+				}
 			}
 		},
 		"C-4": {
-			"styleProperties": [
-				"gridTemplateColumns",
-				"gridTemplateRows",
-				"gridTemplateAreas",
-				"gridAutoFlow",
-				"gridAutoColumns",
-				"gridAutoRows"
-			]
+			"detection": {
+				"widthProperties": [
+					"maxWidth",
+					"minWidth",
+					"width",
+					"gridTemplateColumns",
+					"paddingInline"
+				],
+				"coordinatePatterns": ["--gutter", "sizes\\.measure"]
+			}
 		},
 		"C-5": {
 			"detection": {
@@ -125,32 +137,11 @@
 				]
 			}
 		},
-		"C-7": { "detection": { "minFiles": 3 } },
-		"C-8": {
-			"detection": {
-				"jsxPatterns": [
-					{
-						"pattern": ".map(",
-						"requiredNearby": [
-							".slice(",
-							"limit",
-							"Disclosure",
-							"ShowMore",
-							"showMore",
-							"SeeAll",
-							"すべて",
-							"href"
-						]
-					}
-				]
-			}
-		}
+		"C-7": { "detection": { "minFiles": 3 } }
 	},
 	"colorAllowlist": [],
-	"gridAllowlist": [],
 	"sectionAllowlist": [],
 	"controlAllowlist": [],
 	"listAllowlist": [],
-	"enumerationAllowlist": [],
 	"duplicateAllowlist": []
 }

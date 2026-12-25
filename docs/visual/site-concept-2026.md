@@ -69,7 +69,7 @@ home を「 positioning statement → 厳選作品 → 現在地 → 探索 → 
 
 - `src/portfolio/data/selected.ts`（仮）— owner が repo 内で編集する slug リスト。`PROJECT_ROSTER`（home/now）と同じ「committed artefact」パターン。Notion 書き込み不要・レビュー可能・版管理される
 - portfolio index: selected band（最大 ~6）→ facet 別 section → 全件 index
-- home: Selected Works section が同じ selection を読む（home は curated entrance、index は全件 — C-8 と整合）
+- home: Selected Works section が同じ selection を読む（home は curated entrance、index は全件。分量は実画面で判断する — 旧 C-8 は 2026-12-24 に撤回）
 - 選定基準の初期案: cover media あり + case study 本文あり + facet バランス。最終 slug は owner 確認（コンテンツの taste 判断は承認境界）
 - `NO MEDIA` カードは index では「media 未整備」として区別表示するか、selected band からは除外。placeholder が未完成品に見える問題を構造で解消
 

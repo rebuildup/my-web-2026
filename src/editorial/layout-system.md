@@ -39,10 +39,15 @@ L3 pages         obligation dirs (src/home/**, src/portfolio/**, …) and
 The dependency direction is unchanged: obligations import `editorial`
 primitives; `editorial` imports no obligation. See AGENTS.md §3.
 
-## 2. The clauses (C-1 … C-8)
+## 2. The clauses (C-1 … C-7)
 
 Each clause is enforced by `scripts/check-ui/contract.mjs` against
-`quality/ui/contract.json`. Violation codes are `C-1` … `C-8`.
+`quality/ui/contract.json`. Violation codes are `C-1` … `C-7`.
+
+C-8 was **retired** on 2026-12-24 (owner re-audit, #1105/#1107): it is
+kept below as history because the reason it failed is the reason no
+replacement was written. `quality/ui/contract.json#contract.notes`
+carries the same record for the machine-readable half.
 
 ### C-1 — Section surface is owned by `PageSection`
 
@@ -80,22 +85,46 @@ and named CSS colors are forbidden outside `src/editorial/**` and the
 explicit allowlist in `quality/ui/contract.json` (brand marks, icon
 assets, ad creatives — each entry states its reason).
 
-### C-3 — Section tone is a `PageSection` prop
+### C-3 — A section band is a `PageSection` tone
 
-A colored or shaded **section band** is expressed only through
-`PageSection`'s `tone` prop (§4.2). Feature code may not create a
-section-scale surface with an arbitrary `backgroundColor`; smaller
-classified surfaces go through `Panel variant="field.*"`. Decorative
-color — a field that carries no classification or emphasis meaning —
-is a review failure even when the gate cannot see intent.
+A colored or shaded **section band** — a surface that spans the
+viewport and carries block rhythm — is expressed only through
+`PageSection`'s `tone` prop (§4.2). That is what the gate measures:
+the same style object painting a surface, spanning the viewport
+(`width: '100%'`, `minWidth: '100vw'`, `gridColumn: '1 / -1'`) and
+setting block padding.
 
-### C-4 — Grids are presets
+**A component surface is not this clause's subject.** Whether a box
+should be shaded at all is the §4.4 card decision, and *which* shade is
+C-2's semantic token. The pre-2026-12-24 wording ("feature code may not
+create a section-scale surface with an arbitrary backgroundColor") could
+not tell a card from a band, so every legitimate panel became an
+allowlist entry; the re-audit measured that cost and narrowed the rule.
 
-`gridTemplateColumns` / `gridTemplateRows` / `gridAutoFlow` may be
-declared only inside `src/editorial/**` and the page-composition
-allowlist. Feature content uses `Grid` presets (§5) or `Split`. A
-bespoke grid is a composition-contract change: it lands in `editorial`
-or is recorded as an allowlist entry with its reason.
+Decorative color — a field that carries no classification or emphasis
+meaning — remains a review failure even when the gate cannot see intent.
+
+### C-4 — The content coordinate has one owner
+
+The reading measure — `sizes.measure` (800 px), `measure-fluid`, the
+gutter `--gutter` — is stated **once**: in `src/editorial/**`, which
+publishes `Container` / `PageSection` / the tokens, and in the
+reference Home (`src/routes/index.tsx`), which is where the shipped
+formula is proven. Any other file that restates the formula in
+`maxWidth` / `width` / `minWidth` / `gridTemplateColumns` / inline
+padding is a violation.
+
+That is the regression Issue #1657 measured: Portfolio subtracted the
+gutter a second time from a measure it had already been given, because
+two files each held a copy of `min({sizes.measure}, 100% - var(--gutter)
+* 2)`. Composing `Container` / `PageSection` keeps every page on the
+same 800 px column.
+
+There is deliberately **no allowlist** for this clause, and **no rule
+about grids**. A bespoke `gridTemplateColumns` (e.g. `1fr 1fr`, or a
+column count no preset expresses) is a page-composition decision, not a
+competing coordinate system. The pre-2026-12-24 "grids are presets"
+rule could not tell those apart and accumulated 23 waivers.
 
 ### C-5 — Lists and rows use the list primitives
 
@@ -107,8 +136,8 @@ the list half of the DS-3 rule (§4.4): simple lists are structured by
 proximity and hairline separators, never per-item boxes; when an item
 block genuinely qualifies as a card under §4.4's criteria, it is one
 `Panel` (Grid+Panel repetition), not a styled `<li>`. A
-`.map()`-rendered list on a public page must be bounded (§C-8) or live
-on a dedicated index route.
+`.map()`-rendered list on a public page is a §9 density decision —
+judged on the rendered page, not by a static rule (C-8 retired).
 
 ### C-6 — Controls are primitives
 
@@ -133,15 +162,31 @@ more files is a missing primitive: extract it into `editorial` (L2) or
 a page-owned shared module, not a third copy. The gate reports the
 literal's hash and the file list.
 
-### C-8 — Public pages curate, index routes enumerate
+### C-8 — Retired (2026-12-24): public pages curate, index routes enumerate
 
-A public page is a curated entrance: it shows representative items and
-links to the full set. A section that maps a data collection must
-bound the render (`.slice()`, a `limit`, a `Disclosure`, or a link to
-a dedicated index route) unless the page's obligation IS the index
-(`/portfolio`, `/tools`, `/activity`, `/now`, …). "A stopped item must
-not be hidden" survives as a rule — on the index route, not on every
-page that mentions the collection.
+**Withdrawn from the gate.** The clause is kept here as history, not as
+a rule to satisfy.
+
+It asked every `.map()`-rendered collection on a public page to carry a
+`slice` / `limit` / `Disclosure` / index-route link nearby, and its 28
+allowlist entries were the pages that could not be written that way. The
+owner's re-audit of the shipped production build measured what that
+produced: content removed or truncated to satisfy a text scan, a
+`href` token accepted as proof of curation, and pages whose density was
+decided by the checker instead of by what the page is for. A rule that
+can be satisfied by hiding data is not protecting the reader.
+
+How much a page shows is a page-design decision, made on the rendered
+page at 1280 / 1440 / 390 with real data (#1657 / #1556 / #1560 /
+#1321), and recorded in that page's design note. §9 keeps the guidance —
+representative content, disclosure by `Disclosure` or a dedicated route,
+a link to the index when a full set exists — as prose advice for the
+designer, with no mechanical threshold.
+
+What survives as a *machine* rule is what has an unambiguous subject:
+C-5 (no per-item boxes) and the §4.4 card rule keep lists composed;
+C-1 keeps section surfaces owned. Nothing replaces C-8 because "the
+right amount of content" is not a property of the source text.
 
 ## 3. Section anatomy
 
@@ -388,6 +433,11 @@ reading column; index- and utility-shaped pages keep the default
 
 ### 5.2 `Grid` presets
 
+The presets below are the vocabulary the shipped pages use; a page may
+also declare its own track list when no preset expresses the shape it
+needs (C-4, 2026-12-24 re-audit). What a page may not do is restate the
+content coordinate.
+
 | preset | base | md | lg | use |
 | --- | --- | --- | --- | --- |
 | `columns=1` | 1fr | 1fr | 1fr | single flow |
@@ -419,8 +469,9 @@ content (contact channel rows, detail pages).
 The preset grids above cover uniform and split compositions. When a
 section's meaning calls for asymmetry, intentional grid departure,
 media-led structure or layered figure/ground, use the composition
-primitives — never a hand-written `gridTemplateColumns` (C-4 still
-applies) and never an arbitrary negative margin.
+primitives — prefer them over a hand-written `gridTemplateColumns`
+(which C-4 permits as long as it composes the content coordinate) and
+never an arbitrary negative margin.
 
 - **`Grid template="12"`** — a 12-track coordinate grid
   (`repeat(12, minmax(0, 1fr))`). Children are `GridItem`s carrying
@@ -513,9 +564,11 @@ block is a card at all is decided by §4.4, not by a state hover.
 
 ## 9. Information density and disclosure
 
-- A public page shows representative content; the full set lives on
-  the index route (C-8). "See everything" is a `Button variant="link"`
-  or `TextLink` to that route.
+- A public page shows representative content; when a full set exists,
+  it lives on the index route, and "see everything" is a
+  `Button variant="link"` or `TextLink` to that route. How many items
+  a section carries is a design decision measured on the rendered page
+  (C-8 was retired for being a text-scan proxy for it).
 - Progressive disclosure uses `Disclosure` (native `<details>`) or a
   dedicated route — never an unbounded in-page expansion.
 - Density is a section-role decision recorded in the page's design
@@ -537,18 +590,22 @@ break the reading column's alignment or the section rhythm.
 
 Before a public surface PR merges:
 
-1. `pnpm run ui:contract:check` is clean for the changed files (C-1…C-8).
+1. `pnpm run ui:contract:check` is clean for the changed files (C-1…C-7).
 2. No section-level `paddingBlock` / page background / separator
    outside `PageSection` (C-1).
 3. No raw color values or palette references outside the allowlist
-   (C-2); every colored band uses a `tone` prop (C-3).
-4. Grids use `Grid`/`Split` presets; no bespoke
-   `gridTemplateColumns` outside the allowlist (C-4).
+   (C-2); every full-bleed colored band uses a `tone` prop (C-3). A
+   component surface is a §4.4 decision, not a C-3 one.
+4. No file outside `editorial` / the reference Home restates the content
+   coordinate (`--gutter`, `sizes.measure` inside a width or track)
+   (C-4). A bespoke grid that composes the coordinate is fine.
 5. Lists/rows use the list primitives; no `<li>` boxes (C-5).
 6. Controls use `Button`/`TextLink`; no hand-styled button/link
    lookalikes (C-6).
 7. No third copy of a styling literal (C-7).
-8. Public pages curate; enumerations live on index routes (C-8).
+8. The section's amount of content is a design decision taken on the
+   rendered page (no C-8 to satisfy): representative items, a route or
+   `Disclosure` for the rest, and no item dropped to make a check pass.
 9. Every card passes the §4.4 decision rule: it earns enclosure by
    interaction / state / classification / elevation — not decoration
    — and is rendered as a `Panel` variant (`frame` / `float`

@@ -53,6 +53,35 @@ test.describe('keyboard — /keyboard reference', () => {
 		await expect(page.locator('button[data-keyboard-key="Space"]')).toBeVisible();
 	});
 
+	test('at phone width the hub → key selection updates the detail (Issue #1603 re-audit)', async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.goto('/keyboard');
+
+		// HUB selection: switch the platform, then pick a layer.
+		await page.getByRole('tab', { name: /Windows/ }).click();
+		const layerTabs = page.getByRole('tablist', { name: 'Windows のレイヤー' });
+		await expect(layerTabs.getByRole('tab')).toHaveCount(3);
+
+		// Key selection: the detail panel answers with the key's own
+		// action (raw form; tap / hold branches when the action is a
+		// tap-hold).
+		const detail = page.locator('[data-keyboard-detail]');
+		await page.locator('button[data-keyboard-key="無変換"]').click();
+		await expect(detail).toBeVisible();
+		await expect(detail.locator('code').first()).not.toBeEmpty();
+		const firstDetail = await detail.textContent();
+		expect(firstDetail?.length).toBeGreaterThan(0);
+
+		// A second key updates the detail — the panel tracks the
+		// selection instead of staying on the first answer.
+		await page.locator('button[data-keyboard-key="Space"]').click();
+		await expect(detail).toBeVisible();
+		const secondDetail = await detail.textContent();
+		expect(secondDetail).not.toBe(firstDetail);
+	});
+
 	test('switches platform and layer with Arrow keys', async ({ page }) => {
 		await page.goto('/keyboard');
 

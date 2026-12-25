@@ -15,8 +15,8 @@ import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
 import {
 	controlMotionClass,
 	focusRing,
+	readingColumn,
 	titleHeadingLg,
-	vStackGap2,
 } from '../../editorial/primitives/type/shared-styles.ts';
 import { formatDate, layerLabel, shortRef } from '../format.ts';
 import { KEYBOARD_DEFAULT_LAYER } from '../types.ts';
@@ -47,9 +47,19 @@ import { KeyDetail, KeyboardDiagram, layerCaption, syncedLine } from './Keyboard
  *
  * Interaction: two tablists (platform, layer). Both use roving
  * tabindex, Arrow keys, Home and End, and touch-sized buttons. The
- * diagram is a focusable horizontal scroll region below 710px, so a
- * phone keeps the key caps legible instead of shrinking six rows into
- * 320px. There is no motion at all.
+ * diagram is a focusable horizontal scroll region that engages only
+ * below the drawing's ~572px natural width, so a phone keeps the key
+ * caps legible instead of shrinking six rows into 320px — and at PC
+ * 1280 the WHOLE figure is visible next to the key detail rail. There
+ * is no motion at all.
+ *
+ * Round 4 composition (Issue #1561): the whole page — hero AND every
+ * section — composes on the 1024px page canvas (`wide`, the utility
+ * opt-in of Issue #1562), so the h1 and the 主役 diagram share one
+ * baseline axis. The layer selector is a single wrapping cluster of
+ * inline-labelled groups (2–3 rows at phone width, not one row per
+ * group), and the freshness record captions the explorer panel from
+ * below, keeping the title → figure path short.
  */
 
 const PAGE_TITLE = 'キーボード配列';
@@ -81,15 +91,16 @@ const bodyStyle = css({
 	gap: '5',
 });
 
-// Issue #1526 (DS-3 §4.4): the sync status sits inside a
-// `PageSection tone="sunken"` band — the section already frames it,
-// so the strip itself is NOT a card ("the section already frames it"
-// is the named anti-pattern). Structure without a box.
+// Round-3 refresh (Issue #1561): the freshness record is a compact
+// meta row. Round 4: it moves BELOW the explorer panel — it captions
+// the 主役 block instead of standing between the heading and the
+// figure, so the title → diagram path carries no intermediate band.
 const statusStripStyle = css({
+	...readingColumn,
 	display: 'flex',
 	flexDirection: { base: 'column', md: 'row' },
 	alignItems: { base: 'flex-start', md: 'center' },
-	gap: '3',
+	gap: '2',
 });
 
 const statusTextStyle = css({
@@ -107,15 +118,15 @@ const metaTextStyle = css({
 	color: 'text.muted',
 });
 
-// Issue #1526 (DS-3 §4.4): the two platform flow blocks are peer
-// reading matter in a Grid pair — the mechanical test (replace the box
-// with whitespace plus one hairline and lose no meaning)
-// says they must NOT be cards. Proximity and the step list carry the
-// structure; no border, no fill.
+// Round-3 refresh (Issue #1561): the two platform flows read as a
+// figure — each flow is a white rounded Panel whose steps ride a
+// vertical node rail (タイムライン縦軸＋ノード), replacing the mono
+// `01 — 02 —` index list. The rail is feature-level composition of
+// existing tokens; no new primitive.
 const flowCardStyle = css({
 	display: 'flex',
 	flexDirection: 'column',
-	gap: '3',
+	gap: '4',
 });
 
 const flowTitleStyle = css({
@@ -129,22 +140,37 @@ const flowTitleStyle = css({
 	color: 'text.default',
 });
 
-const flowStepStyle = css({
-	display: 'flex',
-	gap: '2',
-	alignItems: 'baseline',
-	fontSize: 'sm',
-	lineHeight: '1.6',
-	color: 'text.default',
-});
-
-const flowIndexStyle = css({
-	fontFamily: 'mono',
-	fontSize: 'xs',
-	// Issue #887: a step index, not a link — same rule as the hero
-	// eyebrow above: `text.accent` is reserved for real anchors.
-	color: 'text.default',
-	minWidth: '1.5rem',
+const flowRailStyle = css({
+	'& li': {
+		position: 'relative',
+		borderInlineStartWidth: '1px',
+		borderInlineStartStyle: 'solid',
+		borderInlineStartColor: 'border.subtle',
+		paddingInlineStart: '4',
+		paddingBlockEnd: '4',
+		fontSize: 'sm',
+		lineHeight: '1.6',
+		color: 'text.default',
+	},
+	'& li:last-child': {
+		borderInlineStartColor: 'transparent',
+		paddingBlockEnd: '0',
+	},
+	// The node dot sits on the rail. The fill matches the panel face so
+	// the rail line reads as interrupted by a node, not crossed.
+	'& li::before': {
+		content: '""',
+		position: 'absolute',
+		insetInlineStart: 'calc(-0.375rem - 0.5px)',
+		insetBlockStart: '0.1875rem',
+		width: '0.75rem',
+		height: '0.75rem',
+		borderRadius: 'full',
+		backgroundColor: 'bg.surface',
+		borderWidth: '1px',
+		borderStyle: 'solid',
+		borderColor: 'border.strong',
+	},
 });
 
 const noteListStyle = css({
@@ -190,10 +216,22 @@ const platformTabStyle = css({
 // `durations.control` 150ms step) — instead of restating a transition
 // per tab style. Both tab styles compose it at the call site.
 
-const layerTablistStyle = css(vStackGap2);
+// Round 4 (Issue #1561): the layer selector is ONE wrapping cluster,
+// not six label-column rows. Each group is an inline unit — its mono
+// micro-label rides inline before the group's chips — so the whole
+// tablist wraps to 2–3 rows on a phone instead of stacking one row per
+// group between the title and the diagram. Platform (pill tabs) stays
+// the first-level choice; the smaller chips read as the second level.
+const layerTablistStyle = css({
+	display: 'flex',
+	flexWrap: 'wrap',
+	alignItems: 'center',
+	columnGap: '5',
+	rowGap: '2',
+});
 
 const layerGroupStyle = css({
-	display: 'flex',
+	display: 'inline-flex',
 	flexWrap: 'wrap',
 	alignItems: 'center',
 	gap: '2',
@@ -201,7 +239,6 @@ const layerGroupStyle = css({
 
 const layerGroupLabelStyle = css({
 	margin: '0',
-	minWidth: '4.5rem',
 	fontFamily: 'mono',
 	fontSize: 'xs',
 	color: 'text.muted',
@@ -210,7 +247,7 @@ const layerGroupLabelStyle = css({
 const layerTabStyle = css({
 	appearance: 'none',
 	minHeight: '10',
-	paddingInline: '3',
+	paddingInline: { base: '2.5', md: '3' },
 	paddingBlock: '2',
 	borderRadius: 'sm',
 	borderWidth: '1px',
@@ -219,7 +256,7 @@ const layerTabStyle = css({
 	backgroundColor: 'bg.canvas',
 	color: 'text.default',
 	fontFamily: 'sans',
-	fontSize: 'sm',
+	fontSize: { base: 'xs', md: 'sm' },
 	cursor: 'pointer',
 	_hover: { borderColor: 'border.strong' },
 	_focusVisible: focusRing,
@@ -242,6 +279,10 @@ const diagramGridStyle = css({
 });
 
 const captionStyle = css({
+	// The page canvas is the 1024px utility measure (Round 4); reading
+	// matter still ends at the 800px reading measure — `readingColumn`
+	// owns that statement (ADR-0022 C-4).
+	...readingColumn,
 	margin: '0',
 	fontSize: 'sm',
 	lineHeight: '1.6',
@@ -305,6 +346,7 @@ const tableStyle = css({
 // matter — one-off emphasis is typography, not a box. No fill, no
 // hairline enclosure.
 const calloutStyle = css({
+	...readingColumn,
 	margin: '0',
 	fontSize: 'sm',
 	lineHeight: '1.7',
@@ -359,8 +401,17 @@ export function KeyboardPage({ data }: KeyboardPageProps) {
 				labelledBy="keyboard-title"
 				eyebrow="/keyboard · input"
 				title={PAGE_TITLE}
-				description="大西配列を土台にした macOS / Windows のキーボード設定を、実際のキー位置に沿って表示します。macOS の hidutil によるベース差し替えと、Kanata のレイヤーを分けて扱い、Space 長押しや Shift 長押しで変わる操作も確認できます。"
+				description="大西配列を土台にした macOS / Windows のキーボード設定を、実際のキー位置に沿って表示します。macOS の hidutil によるベース差し替えと、Kanata のレイヤーを分けて扱います。"
 				asideLabel="Scope"
+				// Round 4 (Issue #1561): the page is a utility surface
+				// (Issue #1562's `wide` opt-in class), so the hero AND
+				// every section compose on the 1024px page canvas — one
+				// shared baseline axis from the title to the 主役 figure.
+				// On the 800px reading measure the 64px h1 had 456px of
+				// column and broke 「キーボード配列」 after six glyphs;
+				// the 7/12 column of the wide canvas fits the whole
+				// title on one line.
+				containerVariant="wide"
 				aside={
 					<div className={factRowStyle}>
 						<Badge tone="neutral">大西配列 + QWERTY</Badge>
@@ -450,35 +501,37 @@ function KeyboardPageReady({
 
 	return (
 		<div>
-			{/* Issue #1166 — the sync status is a supporting band (the
-			    page's freshness record), and the source list at the end is
-			    the last statement. Issue #1298 promoted the diagram
-			    section directly under this band: the keyboard drawing is
-			    the page's best visual asset and was buried under the
-			    spec tables, so it now leads the reading order. */}
-			<PageSection label="同期状態" tone="sunken">
-				<div className={statusStripStyle}>
-					<StateMark kind={data.freshness === 'fresh' ? 'ok' : 'degraded'} size="sm" />
-					<p className={statusTextStyle}>
-						{data.freshness === 'fresh'
-							? '公開リポジトリから取得した時点の内容を表示しています。ページはリクエスト時に外部へアクセスしません。'
-							: `最終同期から ${data.ageDays} 日経過しています。表示は取得時点の内容で、現在の設定と異なる可能性があります。`}
-					</p>
-					<p className={metaTextStyle}>
-						{formatDate(data.syncedAt)} 同期 / {data.manifest.sources.length} sources
-					</p>
-				</div>
-			</PageSection>
-
-			<PageSection labelledBy="keyboard-layers-heading" id="keyboard-layers">
+			{/* Issue #1166 — the diagram is the page's best visual asset
+			    and leads the reading order (Issue #1298). Round 3
+			    (Issue #1561): the freshness record is a compact meta row
+			    above the explorer panel, and the explorer itself —
+			    tabs, diagram, key detail — sits in one white rounded
+			    panel (the Home card face) as the page's 主役 block.
+			    The numbered `01 —` eyebrows are gone. Round 4
+			    (Issue #1561): the freshness record captions the panel
+			    from BELOW, so between the title and the figure stand
+			    only the section heading and the two compact selector
+			    rows. */}
+			<PageSection
+				labelledBy={`${baseId}-layers`}
+				id="keyboard-layers"
+				rhythm="feature"
+				// The key-position drawing is the page's hero figure. Its
+				// natural width is ~572px (measured, both platforms), and
+				// the wide canvas's diagram column (~584px inside the
+				// panel) shows the WHOLE figure at PC 1280 with the key
+				// detail rail coexisting — no display-frame clipping (the
+				// round-4 audit finding). The internal scroll region
+				// stays the phone contract.
+				containerVariant="wide"
+			>
 				<SectionHeading
-					id="keyboard-layers-heading"
-					eyebrow="01 — layers"
+					id={`${baseId}-layers`}
 					title="配列とレイヤー"
 					description="プラットフォームを選び、次にレイヤーを選びます。キーを選ぶと、tap / hold の分岐と元の構文を表示します。"
 				/>
 				<div className={bodyStyle}>
-					<div>
+					<Panel padding="4" radius="md">
 						<div role="tablist" aria-label="プラットフォーム" className={tabListStyle}>
 							{data.catalog.platforms.map((entry, index) => {
 								const selected = entry.id === platform.id;
@@ -516,7 +569,7 @@ function KeyboardPageReady({
 							role="tabpanel"
 							id={`${baseId}-panel-${platform.id}`}
 							aria-labelledby={`${baseId}-platform-${platform.id}`}
-							className={css({ marginBlockStart: '5' })}
+							className={css({ marginBlockStart: '4' })}
 						>
 							{platform.status === 'unavailable' || activeLayer === undefined ? (
 								<SafePanel
@@ -568,7 +621,7 @@ function KeyboardPageReady({
 										role="tabpanel"
 										id={`${baseId}-layer-panel-${platform.id}`}
 										aria-labelledby={`${baseId}-layer-${platform.id}-${activeLayer.id}`}
-										className={css({ marginBlockStart: '5' })}
+										className={css({ marginBlockStart: '4' })}
 									>
 										<div className={diagramGridStyle}>
 											<div>
@@ -592,6 +645,20 @@ function KeyboardPageReady({
 								</div>
 							)}
 						</div>
+					</Panel>
+
+					{/* Freshness record: the 主役 panel's caption, below it
+					    (protected fact — visible in every state). */}
+					<div className={statusStripStyle}>
+						<StateMark kind={data.freshness === 'fresh' ? 'ok' : 'degraded'} size="sm" />
+						<p className={statusTextStyle}>
+							{data.freshness === 'fresh'
+								? '公開リポジトリから取得した時点の内容を表示しています。ページはリクエスト時に外部へアクセスしません。'
+								: `最終同期から ${data.ageDays} 日経過しています。表示は取得時点の内容で、現在の設定と異なる可能性があります。`}
+						</p>
+						<p className={metaTextStyle}>
+							{formatDate(data.syncedAt)} 同期 / {data.manifest.sources.length} sources
+						</p>
 					</div>
 
 					{data.catalog.warnings.length > 0 ? (
@@ -607,10 +674,9 @@ function KeyboardPageReady({
 				</div>
 			</PageSection>
 
-			<PageSection labelledBy={`${baseId}-how`}>
+			<PageSection labelledBy={`${baseId}-how`} containerVariant="wide">
 				<SectionHeading
 					id={`${baseId}-how`}
-					eyebrow="02 — mechanism"
 					title="二段階で決まる"
 					description="macOS は OS 側のキー差し替えと Kanata のレイヤーが直列に重なります。Windows は Kanata の入力順そのものを表示します。"
 				/>
@@ -624,10 +690,9 @@ function KeyboardPageReady({
 			</PageSection>
 
 			{platform.status === 'ready' && platform.hidutil ? (
-				<PageSection labelledBy={`${baseId}-hidutil`}>
+				<PageSection labelledBy={`${baseId}-hidutil`} containerVariant="wide">
 					<SectionHeading
 						id={`${baseId}-hidutil`}
-						eyebrow="03 — hidutil"
 						title="macOS のベース差し替え"
 						description="hidutil は物理キーの出力を先に変えます。Kanata はその後の入力をレイヤーで解釈します。"
 					/>
@@ -674,15 +739,16 @@ function KeyboardPageReady({
 				</PageSection>
 			) : null}
 
-			<PageSection labelledBy={`${baseId}-sources`} tone="raised">
+			<PageSection labelledBy={`${baseId}-sources`} containerVariant="wide">
 				<SectionHeading
 					id={`${baseId}-sources`}
-					eyebrow="04 — provenance"
 					title="出典と同期"
 					description="表示しているのは公開リポジトリの特定 commit から取得したバイト列です。採用元と最新 head を分けて記録します。"
 				/>
 				<div className={bodyStyle}>
-					<AdoptionCallout manifest={data.manifest} />
+					<Panel padding="4">
+						<AdoptionCallout manifest={data.manifest} />
+					</Panel>
 					{/* Issue #1298 — the per-source table is provenance
 					    detail: it folds behind a disclosure. The adoption
 					    callout above already states the decision a reader
@@ -819,21 +885,16 @@ function PlatformFlow({ platform }: { platform: KeyboardPlatform }) {
 				];
 
 	return (
-		<div className={flowCardStyle}>
+		<Panel variant="surface" padding="4" radius="md" className={flowCardStyle}>
 			<p className={flowTitleStyle}>
 				<StateMark kind={ready ? 'ok' : 'unreachable'} size="sm" />
 				{platform.label}
 				<Badge tone="neutral">{platform.layout}</Badge>
 			</p>
 			{ready ? (
-				<Stack as="ol" gap="2" className={listResetClassName}>
-					{steps.map((step, index) => (
-						<li key={step} className={flowStepStyle}>
-							<span className={flowIndexStyle} aria-hidden="true">
-								{String(index + 1).padStart(2, '0')}
-							</span>
-							<span>{step}</span>
-						</li>
+				<Stack as="ol" gap="0" className={cx(listResetClassName, flowRailStyle)}>
+					{steps.map((step) => (
+						<li key={step}>{step}</li>
 					))}
 				</Stack>
 			) : (
@@ -849,7 +910,7 @@ function PlatformFlow({ platform }: { platform: KeyboardPlatform }) {
 					))}
 				</Stack>
 			) : null}
-		</div>
+		</Panel>
 	);
 }
 

@@ -33,7 +33,9 @@ describe('/projects/dotfiles (Issue #621)', () => {
 		expect(page.contentType).toContain('text/html');
 		expect(page.html).toContain('<title>dotfiles — rebuildup.dev</title>');
 		expect(page.html).toContain(`<link rel="canonical" href="${CANONICAL}"/>`);
-		expect(page.html).toContain('dotfiles と pc-setup の境界');
+		// Issue #1571 — the boundary is carried by the layered diagram's
+		// 関係 rail → pc-setup node, not a JA/EN heading pair.
+		expect(page.html).toContain('マシンとパッケージは pc-setup が管理');
 		expect(page.html).toContain('設計原則');
 		expect(page.html).toContain('リポジトリ構成');
 		expect(page.html).toContain('エージェントランチャー');

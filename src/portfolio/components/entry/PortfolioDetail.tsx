@@ -323,8 +323,8 @@ export function PortfolioDetail({ project, adjacent, adjacentProjects }: Portfol
 								 * page's closing statement, rendered as compact
 								 * info rows (direction, title, kind words, year).
 								 * A neighbour without real cover media must not
-								 * become a big blank frame (owner review on the
-								 * v0.26.3 audit): the row stays text-only and the
+								 * become a big blank frame (owner re-audit,
+								 * Issue #1551): the row stays text-only and the
 								 * reachability is carried by the link itself.
 								 */}
 								<SectionHeading
@@ -423,8 +423,8 @@ function adjacentYearOf(project: PortfolioProject): string | null {
  * A compact info row for an adjacent work (Issue #1566): direction,
  * title, and — when the full project row resolves — its kind words and
  * year. No media frame: a neighbour with no real cover must not become
- * a blank box competing with the case study (owner review on the
- * v0.26.3 audit, #1551).
+ * a blank box competing with the case study (owner re-audit,
+ * Issue #1551).
  */
 function AdjacentWorkRow({
 	kind,

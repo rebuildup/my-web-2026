@@ -401,7 +401,7 @@ export function KeyboardPage({ data }: KeyboardPageProps) {
 				labelledBy="keyboard-title"
 				eyebrow="/keyboard · input"
 				title={PAGE_TITLE}
-				description="大西配列を土台にした macOS / Windows のキーボード設定を、実際のキー位置に沿って表示します。macOS の hidutil によるベース差し替えと、Kanata のレイヤーを分けて扱い、Space 長押しや Shift 長押しで変わる操作も確認できます。"
+				description="大西配列を土台にした macOS / Windows のキーボード設定を、実際のキー位置に沿って表示します。macOS の hidutil によるベース差し替えと、Kanata のレイヤーを分けて扱います。"
 				asideLabel="Scope"
 				// Round 4 (Issue #1561): the page is a utility surface
 				// (Issue #1562's `wide` opt-in class), so the hero AND

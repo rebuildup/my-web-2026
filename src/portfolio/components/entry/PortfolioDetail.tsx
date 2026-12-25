@@ -19,11 +19,10 @@ import {
 } from '../../../editorial/primitives/type/shared-styles.ts';
 import { isFacetDerivedRole } from '../../data/kind-labels.ts';
 import type { PortfolioAdjacent, PortfolioProject } from '../../data/schema.ts';
-import { FACET_LABEL, LINK_LABEL } from '../../data/vocabulary.ts';
+import { FACET_LABEL, FACET_LABEL_JA, LINK_LABEL } from '../../data/vocabulary.ts';
 import { selectPortfolioVideo } from '../../media/facade.ts';
 import { PortfolioMarkdown } from '../Markdown.tsx';
 import { PortfolioVideoFacade } from '../PortfolioVideoFacade.tsx';
-import { ProjectCard } from '../cards/Tile.tsx';
 import { PortfolioMediaFigure } from '../lists/Media.tsx';
 import { PortfolioEvidenceNotice } from './PortfolioEvidenceNotice.tsx';
 
@@ -71,10 +70,10 @@ export interface PortfolioDetailProps {
 	adjacent: PortfolioAdjacent;
 	/**
 	 * The adjacent neighbours as FULL project rows (Issue #1566) — the
-	 * adjacent lookup returns bare slug/title refs, and the thumbnail
-	 * cards need each neighbour's media. Optional so existing callers
-	 * and tests keep compiling: absent (or a null entry — a neighbour
-	 * that failed to resolve) falls back to the bare ref row.
+	 * adjacent lookup returns bare slug/title refs, and the info rows
+	 * need each neighbour's kind words and year. Optional so existing
+	 * callers and tests keep compiling: absent (or a null entry — a
+	 * neighbour that failed to resolve) falls back to the bare ref row.
 	 */
 	adjacentProjects?: {
 		prev: PortfolioProject | null;
@@ -321,11 +320,12 @@ export function PortfolioDetail({ project, adjacent, adjacentProjects }: Portfol
 								 * No numbered eyebrow here (round 3): the previous
 								 * frame's `07` and the section's sunken / raised
 								 * bands are gone — the adjacent works are the
-								 * page's closing statement, rendered as the SAME
-								 * thumbnail-led white cards the `/portfolio`
-								 * index uses (`ProjectCard`), so leaving one work
-								 * for another is the same gesture as browsing
-								 * the index.
+								 * page's closing statement, rendered as compact
+								 * info rows (direction, title, kind words, year).
+								 * A neighbour without real cover media must not
+								 * become a big blank frame (owner review on the
+								 * v0.26.3 audit): the row stays text-only and the
+								 * reachability is carried by the link itself.
 								 */}
 								<SectionHeading
 									id="portfolio-section-adjacent"
@@ -342,28 +342,26 @@ export function PortfolioDetail({ project, adjacent, adjacentProjects }: Portfol
 								>
 									{adjacent.prev ? (
 										<li className={gridItemClass}>
-											{adjacentProjects?.prev ? (
-												<ProjectCard project={adjacentProjects.prev} />
-											) : (
-												<AdjacentRefLink
-													kind="prev"
-													href={`/portfolio/${adjacent.prev.slug}`}
-													title={adjacent.prev.title}
-												/>
-											)}
+											<AdjacentWorkRow
+												kind="prev"
+												project={adjacentProjects?.prev ?? null}
+												fallback={{
+													href: `/portfolio/${adjacent.prev.slug}`,
+													title: adjacent.prev.title,
+												}}
+											/>
 										</li>
 									) : null}
 									{adjacent.next ? (
 										<li className={gridItemClass}>
-											{adjacentProjects?.next ? (
-												<ProjectCard project={adjacentProjects.next} />
-											) : (
-												<AdjacentRefLink
-													kind="next"
-													href={`/portfolio/${adjacent.next.slug}`}
-													title={adjacent.next.title}
-												/>
-											)}
+											<AdjacentWorkRow
+												kind="next"
+												project={adjacentProjects?.next ?? null}
+												fallback={{
+													href: `/portfolio/${adjacent.next.slug}`,
+													title: adjacent.next.title,
+												}}
+											/>
 										</li>
 									) : null}
 								</Grid>
@@ -386,10 +384,9 @@ const gridItemClass = css({ minWidth: '0' });
 /**
  * The bare-ref fallback for an adjacent neighbour whose full project
  * row failed to resolve: the two-line `TextLink variant="standalone"`
- * stack (eyebrow over title) the closing section used before the
- * thumbnail cards. The row-level padding, hover surface and focus
- * ring are the primitive's; the extension only turns the row into a
- * two-line stack.
+ * stack (eyebrow over title). The row-level padding, hover surface and
+ * focus ring are the primitive's; the extension only turns the row into
+ * a two-line stack.
  */
 const adjacentLinkClassName = css({
 	flexDirection: 'column',
@@ -404,19 +401,47 @@ const adjacentTitleClassName = css({
 	lineHeight: '1.4',
 });
 
-function AdjacentRefLink({
+const adjacentMetaClassName = css({
+	fontFamily: 'mono',
+	fontSize: 'xs',
+	letterSpacing: '0.04em',
+	color: 'text.muted',
+});
+
+/** The neighbour's kind words in the catalogue's facet order, deduplicated. */
+function adjacentFacetWords(project: PortfolioProject): string {
+	return [...new Set(project.facets.map((facet) => FACET_LABEL_JA[facet]))].join(' · ');
+}
+
+/** The neighbour's year — `periodStart` is an epoch ms in the schema. */
+function adjacentYearOf(project: PortfolioProject): string | null {
+	if (!Number.isFinite(project.periodStart) || project.periodStart <= 0) return null;
+	return String(new Date(project.periodStart).getUTCFullYear());
+}
+
+/**
+ * A compact info row for an adjacent work (Issue #1566): direction,
+ * title, and — when the full project row resolves — its kind words and
+ * year. No media frame: a neighbour with no real cover must not become
+ * a blank box competing with the case study (owner review on the
+ * v0.26.3 audit, #1551).
+ */
+function AdjacentWorkRow({
 	kind,
-	href,
-	title,
+	project,
+	fallback,
 }: {
 	kind: 'prev' | 'next';
-	href: string;
-	title: string;
+	project: PortfolioProject | null;
+	fallback: { href: string; title: string };
 }) {
 	const next = kind === 'next';
+	const meta = project
+		? [adjacentFacetWords(project), adjacentYearOf(project)].filter(Boolean).join(' · ')
+		: null;
 	return (
 		<TextLink
-			href={href}
+			href={fallback.href}
 			variant="standalone"
 			className={cx(
 				adjacentLinkClassName,
@@ -429,7 +454,8 @@ function AdjacentRefLink({
 			>
 				{next ? 'Next →' : '← Previous'}
 			</span>
-			<span className={adjacentTitleClassName}>{title}</span>
+			<span className={adjacentTitleClassName}>{project?.title ?? fallback.title}</span>
+			{meta ? <span className={adjacentMetaClassName}>{meta}</span> : null}
 		</TextLink>
 	);
 }

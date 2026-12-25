@@ -285,13 +285,13 @@ test('auditFixtureSources passes on the mounted fixture', () => {
 	assert.deepEqual(auditFixtureSources(), []);
 });
 
-test('auditFixtureSources fails when the /design-system section stops rendering the showcase', () => {
-	const page = readFileSync(join(REPO_ROOT, 'src/routes/design-system/Page.tsx'), 'utf8');
+test('auditFixtureSources fails when the fixtures route stops rendering the showcase', () => {
+	const page = readFileSync(join(REPO_ROOT, 'src/routes/design-system_.fixtures.tsx'), 'utf8');
 	assert.deepEqual(auditFixtureSources({ page }), []);
 
-	const problems = auditFixtureSources({ page: page.replace('<CjkSection />', '') });
+	const problems = auditFixtureSources({ page: page.replace('<CjkLineBreak />', '') });
 	assert.equal(problems.length, 1);
-	assert.match(problems[0], /CjkSection/);
+	assert.match(problems[0], /CjkLineBreak/);
 });
 
 test('the measurement matrix must contain every mode × width × locale × role', () => {
@@ -357,7 +357,7 @@ test('the modes, locales, viewports and route match what the Issue asks for', ()
 	);
 	assert.deepEqual(CJK_LOCALE_IDS, ['ja', 'zh-Hans', 'zh-Hant', 'ko']);
 	assert.deepEqual(WIDTHS, [320, 375, 768]);
-	assert.equal(ROUTE, '/design-system');
+	assert.equal(ROUTE, '/design-system/fixtures');
 });
 
 test('the artefact path is the Issue path, with the WebP substitution', () => {

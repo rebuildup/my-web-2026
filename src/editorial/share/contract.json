@@ -123,6 +123,14 @@
 			"note": "社内 design-system showcase。public=false なので sitemap にも載らないが、route tree には存在するため entry を置き gate の網羅性を保つ。"
 		},
 		{
+			"path": "/design-system/fixtures",
+			"public": false,
+			"status": "not-implemented",
+			"cardPolicy": "none",
+			"samplePath": "/design-system/fixtures",
+			"note": "計測用フィクスチャ面（Issue #1321）。noindex + sitemap 外 + nav 外なので unfurl の対象にしない。route tree には存在するため entry を置き gate の網羅性を保つ。"
+		},
+		{
 			"path": "/projects/dotfiles",
 			"public": true,
 			"status": "not-implemented",

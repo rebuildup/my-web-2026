@@ -143,6 +143,14 @@
 			"note": "内部 showcase surface。breadcrumb も意図的に suppress されている（route-labels.ts の suppression 集合）。"
 		},
 		{
+			"path": "/design-system/fixtures",
+			"public": true,
+			"status": "not-implemented",
+			"expectedTypes": [],
+			"samplePath": "/design-system/fixtures",
+			"note": "計測用フィクスチャ面（Issue #1321）。ルートは 200 を返すが noindex / nav 外 / sitemap 外の instrumentation で、structured data は出さない。"
+		},
+		{
 			"path": "/projects/dotfiles",
 			"public": true,
 			"status": "implemented",

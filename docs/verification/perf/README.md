@@ -1,14 +1,10 @@
 # Performance evidence (`docs/verification/perf/`)
 
-> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
-> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
-> 判定は各 gate の終了コードと unit test が担保する。
-
 Measurement records live in this directory, one per Issue. They answer
 different questions, so they are kept as separate documents appended here
 rather than merged into one narrative.
 
-| Document | Issue | Screenshot (撤去済み) |
+| Document | Issue | Committed screenshot |
 | --- | --- | --- |
 | First-visit webfont measurement | #485 | `font-firstpaint-snapshot.webp` |
 | 画像 CLS 回帰の証跡 | #486 | `images-cls-fixture.webp` |
@@ -415,16 +411,20 @@ says so per run, but a runner without egress turns `baseline` and
 > はそれぞれ Issue 本文と PR body が canonical。ファイル名は
 > `docs/verification/perf/<topic>.{md,webp}` の形で Issue 名に依存しない。
 
-image CLS regression — Issue #486（`/design-system` の `07 — Image` セクションで
-実測した**ブラウザ / CI レポート**）
+`images-cls-fixture.webp` は Issue #486 が要求するスクリーンショットであり、
+`/design-system/fixtures`（計測用の非公開面）の「画像の枠」セクションで実測した**ブラウザ / CI レポート**である。
 
-本節は「その測定が何を主張しているか」の正本。Issue #486 が要求したスクリーンショットは
-Issue #1622（unit C）で撤去した。数値は `browser/image-cls.spec.ts` の実測と `.tmp/` の
-レポートに残る。
+image CLS regression — Issue #486
 
-> **画像は存在しない。** Issue #1622（unit C）で committed な証跡 media を撤去し、
-> これを描いていた one-off renderer も Issue #1621 で削除した。数値の正本は
-> `.tmp/image-cls-report.json`（未 commit）と `browser/image-cls.spec.ts` の実測である。
+このファイルは「その画像が何を主張しているか」の正本。数値は
+`.tmp/image-cls-report.json`（未 commit）にも machine-readable で残る。
+
+> **拡張子は Issue が名指しした `.png` ではなく `.webp`。** Chromium の full-page
+> capture を PNG で持つと 1 枚 360KB になり、再生成のたびにそれが repository に
+> 積み上がる。WebP quality 80 は平坦な UI color と mono 文字・flat gradient には
+> 視覚差が無く、121KB で収まる。生成 script 側で **幅 ≤ 1600px / quality 80 /
+> 300KB 上限**を assert しており、超過したら commit せず終了する
+> （`scripts/reports/audit/image-cls.mjs#encodeEvidence`）。PNG は commit していない。
 
 ### 何の回帰を測るか
 
@@ -574,13 +574,14 @@ gate を増やす判断は owner 決定として次 Issue に残す。
 
 ```bash
 pnpm run build
-pnpm exec playwright test browser/image-cls.spec.ts   # 実測（レポートは `.tmp/`）
+node scripts/reports/audit/image-cls.mjs              # 4310 番で preview を自分で上げる
+node scripts/reports/audit/image-cls.mjs --base-url=http://127.0.0.1:3000  # 既存 server に|population
 node scripts/generate/image-fixtures.mjs       # fixture raster を書き直す
 node scripts/generate/image-fixtures.mjs --check  # commit 済みバイト列との drift を検出
 ```
 
-測定は spec が持ち、レポートは `.tmp/` に出る。policy / fixture / component を
-触った changeset では fixture raster の drift を同じ commit で解消する。
+証跡画像は timestamp と commit SHA を含むので、再生成すると必ず差分が出る。
+policy / fixture / component を触った changeset と同じ commit で更新する。
 
 ---
 
@@ -605,7 +606,7 @@ Its rules are pinned in two places, on purpose:
 
 | 层 | ファイル | 種別 | 実行場所 |
 | --- | --- | --- | --- |
-| markup 契約 | `tests/contract/media/lazy.test.ts` | 決定的な契約 | `validate:fast`（全 PR / 全 release push） |
+| markup 契約 | `test/contract/media/lazy.test.ts` | 決定的な契約 | `validate:fast`（全 PR / 全 release push） |
 | browser 測定 | `browser/lazy-media.spec.ts` | 分散のある実測 | Playwright E2E（main / release push、`ui-change` PR） |
 | 画像レポート | `scripts/render-lazy/media-report.mjs` | 成果物生成 | 手動（PR 作成時） |
 | 構成の契約 | `src/portfolio/components/lists/Media.test.tsx` | 決定的な契約（media の loading 契約） | `validate:fast` |

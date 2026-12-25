@@ -255,6 +255,16 @@ const ROUTE_INTENT = [
 		reason: 'Public design-system reference (declares its own canonical).',
 	},
 	{
+		paths: ['/design-system/fixtures'],
+		zone: 'private',
+		crawl: 'allow',
+		index: 'no',
+		reason:
+			'Measurement fixtures (Issue #1321). Reachable so a browser harness can measure layout, ' +
+			'but noindex, sitemap-excluded and linked from nowhere: it is instrumentation, not a ' +
+			'public surface.',
+	},
+	{
 		paths: ['/portfolio'],
 		zone: 'public',
 		crawl: 'allow',

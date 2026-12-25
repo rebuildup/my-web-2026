@@ -198,6 +198,12 @@ export interface SitemapExclusion {
  */
 export const SITEMAP_EXCLUSIONS: readonly SitemapExclusion[] = [
 	{
+		route: '/design-system/fixtures',
+		kind: 'route',
+		reason:
+			'Internal measurement fixtures (Issue #1321): noindex, unlinked instrumentation. It is reachable so a browser harness can measure layout; it is not a page a crawler should ever hold.',
+	},
+	{
 		route: '/privacy',
 		kind: 'route',
 		reason:

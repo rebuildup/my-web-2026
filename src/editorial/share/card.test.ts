@@ -82,6 +82,7 @@ describe('social card contract (contract.json)', () => {
 				'/contact',
 				'/commission',
 				'/design-system',
+				'/design-system/fixtures',
 				'/keyboard',
 				'/links',
 				'/portfolio/',

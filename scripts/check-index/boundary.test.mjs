@@ -66,6 +66,7 @@ const FIXTURE_ROUTES = [
 	['/about', './routes/about'],
 	['/contact', './routes/contact'],
 	['/design-system', './routes/design-system'],
+	['/design-system/fixtures', './routes/design-system_.fixtures'],
 	['/keyboard', './routes/keyboard'],
 	['/links', './routes/links'],
 	['/commission', './routes/commission'],
@@ -130,6 +131,7 @@ function routeFileSources(routes = FIXTURE_ROUTES) {
 				'/about',
 				'/contact',
 				'/design-system',
+				'/design-system/fixtures',
 				'/keyboard',
 				'/portfolio',
 				'/projects/dotfiles',
@@ -140,7 +142,7 @@ function routeFileSources(routes = FIXTURE_ROUTES) {
 		) {
 			source += `const links = [{ rel: 'canonical', href: '${ORIGIN}${path}' }];\n`;
 		}
-		if (path === '/admin' || path === '/tools/$slug') {
+		if (path === '/admin' || path === '/tools/$slug' || path === '/design-system/fixtures') {
 			source += NOINDEX_META;
 		}
 		sources.set(file, source);

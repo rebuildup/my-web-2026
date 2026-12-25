@@ -27,6 +27,7 @@ import { Route as AdminImagesRouteImport } from './routes/admin.images'
 import { Route as AdminInvitationsRouteImport } from './routes/admin.invitations'
 import { Route as AdminKeysRouteImport } from './routes/admin.keys'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
+import { Route as DesignSystemFixturesRouteImport } from './routes/design-system_.fixtures'
 import { Route as PortfolioIndexRouteImport } from './routes/portfolio/index'
 import { Route as PortfolioSlugRouteImport } from './routes/portfolio/$slug'
 import { Route as ProjectsDotfilesRouteImport } from './routes/projects.dotfiles'
@@ -124,6 +125,11 @@ const AdminLoginRoute = AdminLoginRouteImport.update({
   path: '/login',
   getParentRoute: () => AdminRoute,
 } as any)
+const DesignSystemFixturesRoute = DesignSystemFixturesRouteImport.update({
+  id: '/design-system_/fixtures',
+  path: '/design-system/fixtures',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PortfolioIndexRoute = PortfolioIndexRouteImport.update({
   id: '/portfolio/',
   path: '/portfolio/',
@@ -173,6 +179,7 @@ export interface FileRoutesByFullPath {
   '/admin/invitations': typeof AdminInvitationsRoute
   '/admin/keys': typeof AdminKeysRoute
   '/admin/login': typeof AdminLoginRoute
+  '/design-system/fixtures': typeof DesignSystemFixturesRoute
   '/portfolio/$slug': typeof PortfolioSlugRoute
   '/projects/dotfiles': typeof ProjectsDotfilesRoute
   '/tools/$slug': typeof ToolsSlugRoute
@@ -198,6 +205,7 @@ export interface FileRoutesByTo {
   '/admin/invitations': typeof AdminInvitationsRoute
   '/admin/keys': typeof AdminKeysRoute
   '/admin/login': typeof AdminLoginRoute
+  '/design-system/fixtures': typeof DesignSystemFixturesRoute
   '/portfolio/$slug': typeof PortfolioSlugRoute
   '/projects/dotfiles': typeof ProjectsDotfilesRoute
   '/tools/$slug': typeof ToolsSlugRoute
@@ -225,6 +233,7 @@ export interface FileRoutesById {
   '/admin/invitations': typeof AdminInvitationsRoute
   '/admin/keys': typeof AdminKeysRoute
   '/admin/login': typeof AdminLoginRoute
+  '/design-system_/fixtures': typeof DesignSystemFixturesRoute
   '/portfolio/$slug': typeof PortfolioSlugRoute
   '/projects/dotfiles': typeof ProjectsDotfilesRoute
   '/tools/$slug': typeof ToolsSlugRoute
@@ -253,6 +262,7 @@ export interface FileRouteTypes {
     | '/admin/invitations'
     | '/admin/keys'
     | '/admin/login'
+    | '/design-system/fixtures'
     | '/portfolio/$slug'
     | '/projects/dotfiles'
     | '/tools/$slug'
@@ -278,6 +288,7 @@ export interface FileRouteTypes {
     | '/admin/invitations'
     | '/admin/keys'
     | '/admin/login'
+    | '/design-system/fixtures'
     | '/portfolio/$slug'
     | '/projects/dotfiles'
     | '/tools/$slug'
@@ -304,6 +315,7 @@ export interface FileRouteTypes {
     | '/admin/invitations'
     | '/admin/keys'
     | '/admin/login'
+    | '/design-system_/fixtures'
     | '/portfolio/$slug'
     | '/projects/dotfiles'
     | '/tools/$slug'
@@ -326,6 +338,7 @@ export interface RootRouteChildren {
   NowRoute: typeof NowRoute
   PrivacyRoute: typeof PrivacyRoute
   StackRoute: typeof StackRoute
+  DesignSystemFixturesRoute: typeof DesignSystemFixturesRoute
   PortfolioSlugRoute: typeof PortfolioSlugRoute
   ProjectsDotfilesRoute: typeof ProjectsDotfilesRoute
   ToolsSlugRoute: typeof ToolsSlugRoute
@@ -461,6 +474,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminLoginRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/design-system_/fixtures': {
+      id: '/design-system_/fixtures'
+      path: '/design-system/fixtures'
+      fullPath: '/design-system/fixtures'
+      preLoaderRoute: typeof DesignSystemFixturesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/portfolio/': {
       id: '/portfolio/'
       path: '/portfolio'
@@ -541,6 +561,7 @@ const rootRouteChildren: RootRouteChildren = {
   NowRoute: NowRoute,
   PrivacyRoute: PrivacyRoute,
   StackRoute: StackRoute,
+  DesignSystemFixturesRoute: DesignSystemFixturesRoute,
   PortfolioSlugRoute: PortfolioSlugRoute,
   ProjectsDotfilesRoute: ProjectsDotfilesRoute,
   ToolsSlugRoute: ToolsSlugRoute,

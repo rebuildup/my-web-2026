@@ -9,7 +9,8 @@
  * recipes (`SectionHeading` `title` + `description`) for `ja` /
  * `zh-Hans` / `zh-Hant` / `ko`, in three opt-in levels: the shipped
  * default, `lang` only, and `lang` + CJK typography. The
- * `/design-system` page mounts that fixture as section 08, and this
+ * `/design-system/fixtures` page (Issue #1321 moved it off the public
+ * reference, which shows no specimens) mounts that fixture, and this
  * script drives it in a real Chromium, reconstructs the per-character
  * line boxes with `Range.getClientRects()`, and turns the resulting
  * break positions into pass / fail facts.
@@ -167,8 +168,8 @@ export const CJK_LOCALE_IDS = ['ja', 'zh-Hans', 'zh-Hant', 'ko'];
 /** Viewports the Issue asks about: two phone widths and one tablet. */
 export const WIDTHS = [320, 375, 768];
 
-/** The route the fixture is mounted on. */
-export const ROUTE = '/design-system';
+/** The route the fixture is mounted on (Issue #1321: a non-public measurement surface). */
+export const ROUTE = '/design-system/fixtures';
 
 const ARTEFACT_PATH = 'docs/verification/i18n/cjk-line-break.webp';
 /**
@@ -360,15 +361,15 @@ export function auditFixtureSources(sources = {}) {
 	const fixture = sources.fixture ?? readRepoFile('src/editorial/type/break.tsx');
 	const section =
 		sources.section ?? readRepoFile('src/routes/design-system/sections/type/CjkLineBreak.tsx');
-	const page = sources.page ?? readRepoFile('src/routes/design-system/Page.tsx');
+	const page = sources.page ?? readRepoFile('src/routes/design-system_.fixtures.tsx');
 	const problems = [];
 
 	for (const [haystack, needle, message] of [
 		[fixture, 'data-cjk-sample', 'the fixture must keep the data-cjk-sample wrapper hook'],
 		[fixture, 'data-cjk-mode', 'the fixture must keep the data-cjk-mode hook'],
 		[fixture, 'data-cjk-showcase', 'the showcase must keep the data-cjk-showcase hook'],
-		[section, 'CjkLineBreakShowcase', 'the /design-system section must render the shared showcase'],
-		[page, '<CjkSection />', 'DesignSystemPage must render <CjkSection />'],
+		[section, 'CjkLineBreakShowcase', 'the fixtures section must render the shared showcase'],
+		[page, '<CjkLineBreak />', 'the /design-system/fixtures route must render <CjkLineBreak />'],
 	]) {
 		if (!haystack.includes(needle)) problems.push(message);
 	}
@@ -834,7 +835,7 @@ function renderReport({ rows, failures, ua, shots }) {
 	return `<!doctype html><html lang="ja"><head><meta charset="utf-8"><style>${REPORT_CSS}</style></head><body>
 <h1>Issue #431 — CJK 禁則処理 / line-break 検証レポート</h1>
 <p class="meta">
-  測定面: <code>${ROUTE}</code> の 08 — CJK line-break セクション（<code>src/editorial/type/break.tsx</code> × <code>SectionHeading</code> の title / description ＝出荷レシピ）<br>
+  測定面: <code>${ROUTE}</code> の「禁則処理」セクション（<code>src/editorial/type/break.tsx</code> × <code>SectionHeading</code> の title / description ＝出荷レシピ）<br>
   エンジン: ${htmlEscape(ua)} ／ 測定: ${rows.length} 行（mode × viewport × locale × role）<br>
   計算値: <code>word-break: ${htmlEscape(uniq((r) => r.style.wordBreak))}</code> ／
   <code>line-break: ${htmlEscape(uniq((r) => r.style.lineBreak))}</code> ／

@@ -44,7 +44,7 @@ import {
  *      on the timeline axis, feature entry first. Fixed content; no
  *      control appears before the reader's question is answered;
  *   3. これまでの活動 — the full history under selection: 年 /
- *      区分 ToggleChips and pagination at `ARCHIVE_PAGE_SIZE`,
+ *      区分 FilterChips and pagination at `ARCHIVE_PAGE_SIZE`,
  *      with 「すべて」+ paging keeping the whole history reachable.
  *      The panel's context header keeps the per-source 観測状態 and
  *      the kind counts, so provenance survives every filtered view;

@@ -13,7 +13,6 @@ import {
 import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
 import { Button } from '../../editorial/primitives/controls/Button.tsx';
 import { ControlLink } from '../../editorial/primitives/controls/ControlLink.tsx';
-import { ToggleChip } from '../../editorial/primitives/controls/ToggleChip.tsx';
 import { Panel } from '../../editorial/primitives/feedback/Panel.tsx';
 import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
 import { listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
@@ -58,7 +57,7 @@ import { collectKinds, collectYears, filterItems, paginateItems } from './explor
  *     this person published lately?") is answered before any
  *     control appears;
  *   - アーカイブ (`ActivityArchive`) is the full history under
- *     selection: 年 / 区分 `ToggleChip`s (active state carried by
+ *     selection: 年 / 区分 `FilterChip`s (active state carried by
  *     `aria-pressed`) and pagination at `ARCHIVE_PAGE_SIZE`, so a
  *     74-item history never becomes an unbounded scroll while
  *     「すべて」+ paging keeps the whole history reachable. The
@@ -642,6 +641,55 @@ const filterRowLabelClassName = css({
 	marginInlineEnd: '1',
 });
 
+// The archive's year / kind filter chip — a pressable pill whose selected
+// state is carried by `aria-pressed`, never hue alone. The control is the
+// page's own vocabulary (its only consumer is this archive), so the chrome
+// lives here rather than as a shared primitive.
+const filterChipClassName = css({
+	display: 'inline-flex',
+	alignItems: 'center',
+	height: '8',
+	paddingInline: '4',
+	borderRadius: 'full',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	fontFamily: 'sans',
+	fontSize: 'sm',
+	fontWeight: '600',
+	cursor: 'pointer',
+	transition: 'background-color 120ms ease, color 120ms ease',
+	_focusVisible: {
+		outline: '2px solid {colors.border.focus}',
+		outlineOffset: '2px',
+	},
+	'&[aria-pressed="true"]': {
+		borderColor: 'border.strong',
+		backgroundColor: 'bg.accent',
+		color: 'text.inverse',
+	},
+	'&[aria-pressed="false"]': {
+		borderColor: 'border.subtle',
+		backgroundColor: 'bg.surface',
+		color: 'text.default',
+	},
+});
+
+function FilterChip({
+	active,
+	onClick,
+	children,
+}: {
+	active: boolean;
+	onClick: () => void;
+	children: ReactNode;
+}) {
+	return (
+		<button type="button" aria-pressed={active} onClick={onClick} className={filterChipClassName}>
+			{children}
+		</button>
+	);
+}
+
 const resultLineClassName = css({
 	fontFamily: 'mono',
 	fontSize: 'xs',
@@ -675,7 +723,7 @@ const pageStatusLabelClassName = css({
 
 /**
  * アーカイブ — the full history under the reader's control (Issue
- * #1567 round 4). The 年 / 区分 chips are `ToggleChip`s (active state
+ * #1567 round 4). The 年 / 区分 chips are `FilterChip`s (active state
  * carried by `aria-pressed`, never hue alone); the rows paginate at
  * `ARCHIVE_PAGE_SIZE` so a 74-item history never becomes an
  * unbounded scroll, and 「すべて」+ paging keeps the whole history
@@ -704,26 +752,26 @@ export function ArchiveView({
 				<span aria-hidden="true" className={filterRowLabelClassName}>
 					年
 				</span>
-				<ToggleChip active={year === null} onClick={() => onYear(null)}>
+				<FilterChip active={year === null} onClick={() => onYear(null)}>
 					すべて
-				</ToggleChip>
+				</FilterChip>
 				{collectYears(timeline.items).map((y) => (
-					<ToggleChip key={y} active={year === y} onClick={() => onYear(y)}>
+					<FilterChip key={y} active={year === y} onClick={() => onYear(y)}>
 						{y}
-					</ToggleChip>
+					</FilterChip>
 				))}
 			</fieldset>
 			<fieldset aria-label="種別で絞り込み" className={filterRowClassName}>
 				<span aria-hidden="true" className={filterRowLabelClassName}>
 					区分
 				</span>
-				<ToggleChip active={kind === null} onClick={() => onKind(null)}>
+				<FilterChip active={kind === null} onClick={() => onKind(null)}>
 					すべて
-				</ToggleChip>
+				</FilterChip>
 				{collectKinds(timeline.items).map((k) => (
-					<ToggleChip key={k} active={kind === k} onClick={() => onKind(k)}>
+					<FilterChip key={k} active={kind === k} onClick={() => onKind(k)}>
 						{ACTIVITY_KIND_LABELS_JA[k]}
-					</ToggleChip>
+					</FilterChip>
 				))}
 			</fieldset>
 			{slice.total === 0 ? (

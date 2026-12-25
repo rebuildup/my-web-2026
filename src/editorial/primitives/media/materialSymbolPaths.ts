@@ -60,8 +60,7 @@ export const ARROW_FORWARD_PATH =
 	'M647-440H160v-80h487L423-744l57-56 320 320-320 320-57-56 224-224Z';
 
 /** The reverse navigation arrow — `arrow_back` (pagination's 前へ). */
-export const ARROW_BACK_PATH =
-	'm313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z';
+export const ARROW_BACK_PATH = 'm313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z';
 
 /** The form error mark — `close`. */
 export const CLOSE_PATH =

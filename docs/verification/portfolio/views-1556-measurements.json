@@ -1,0 +1,558 @@
+{
+	"base": "http://localhost:15911",
+	"measuredAt": "2026-12-24T10:18:49.991Z",
+	"widths": {
+		"390": {
+			"all": {
+				"status": 200,
+				"canvasWidth": 358,
+				"expectedCanvasWidth": 358,
+				"columns": "2 (grid)",
+				"itemsOnPage": 12,
+				"pageHeight": 2620,
+				"horizontalOverflow": 0,
+				"realImages": 12,
+				"missingPreviewLabels": 0,
+				"frames": [
+					{
+						"width": 173,
+						"height": 97,
+						"ratio": 0.563
+					},
+					{
+						"width": 173,
+						"height": 97,
+						"ratio": 0.563
+					},
+					{
+						"width": 173,
+						"height": 97,
+						"ratio": 0.563
+					},
+					{
+						"width": 173,
+						"height": 97,
+						"ratio": 0.563
+					},
+					{
+						"width": 173,
+						"height": 97,
+						"ratio": 0.563
+					},
+					{
+						"width": 173,
+						"height": 97,
+						"ratio": 0.563
+					}
+				],
+				"pager": {
+					"present": true,
+					"centre": 195,
+					"currentPages": 1
+				}
+			},
+			"development": {
+				"status": 200,
+				"canvasWidth": 358,
+				"expectedCanvasWidth": 358,
+				"columns": "1 (grid)",
+				"itemsOnPage": 12,
+				"pageHeight": 6753,
+				"horizontalOverflow": 0,
+				"realImages": 12,
+				"missingPreviewLabels": 0,
+				"frames": [
+					{
+						"width": 358,
+						"height": 201,
+						"ratio": 0.563
+					},
+					{
+						"width": 358,
+						"height": 201,
+						"ratio": 0.563
+					},
+					{
+						"width": 358,
+						"height": 201,
+						"ratio": 0.563
+					},
+					{
+						"width": 358,
+						"height": 201,
+						"ratio": 0.563
+					},
+					{
+						"width": 358,
+						"height": 201,
+						"ratio": 0.563
+					},
+					{
+						"width": 358,
+						"height": 201,
+						"ratio": 0.563
+					}
+				],
+				"pager": {
+					"present": true,
+					"centre": 195,
+					"currentPages": 1
+				}
+			},
+			"video": {
+				"status": 200,
+				"canvasWidth": 358,
+				"expectedCanvasWidth": 358,
+				"columns": "1 (grid)",
+				"itemsOnPage": 12,
+				"pageHeight": 4882,
+				"horizontalOverflow": 0,
+				"realImages": 4,
+				"missingPreviewLabels": 0,
+				"frames": [
+					{
+						"width": 358,
+						"height": 201,
+						"ratio": 0.563
+					},
+					{
+						"width": 358,
+						"height": 201,
+						"ratio": 0.563
+					},
+					{
+						"width": 358,
+						"height": 201,
+						"ratio": 0.563
+					},
+					{
+						"width": 358,
+						"height": 201,
+						"ratio": 0.563
+					}
+				],
+				"pager": {
+					"present": true,
+					"centre": 195,
+					"currentPages": 1
+				}
+			},
+			"design": {
+				"status": 200,
+				"canvasWidth": 358,
+				"expectedCanvasWidth": 358,
+				"columns": "1 (grid)",
+				"itemsOnPage": 12,
+				"pageHeight": 6546,
+				"horizontalOverflow": 0,
+				"realImages": 10,
+				"missingPreviewLabels": 2,
+				"frames": [
+					{
+						"width": 358,
+						"height": 254,
+						"ratio": 0.708
+					},
+					{
+						"width": 358,
+						"height": 358,
+						"ratio": 1
+					},
+					{
+						"width": 358,
+						"height": 358,
+						"ratio": 1
+					},
+					{
+						"width": 358,
+						"height": 358,
+						"ratio": 1
+					},
+					{
+						"width": 358,
+						"height": 202,
+						"ratio": 0.565
+					},
+					{
+						"width": 358,
+						"height": 275,
+						"ratio": 0.767
+					}
+				],
+				"pager": {
+					"present": true,
+					"centre": 195,
+					"currentPages": 1
+				}
+			}
+		},
+		"1280": {
+			"all": {
+				"status": 200,
+				"canvasWidth": 1024,
+				"expectedCanvasWidth": 1024,
+				"columns": "4 (grid)",
+				"itemsOnPage": 12,
+				"pageHeight": 1605,
+				"horizontalOverflow": 0,
+				"realImages": 12,
+				"missingPreviewLabels": 0,
+				"frames": [
+					{
+						"width": 244,
+						"height": 137,
+						"ratio": 0.563
+					},
+					{
+						"width": 244,
+						"height": 137,
+						"ratio": 0.563
+					},
+					{
+						"width": 244,
+						"height": 137,
+						"ratio": 0.563
+					},
+					{
+						"width": 244,
+						"height": 137,
+						"ratio": 0.563
+					},
+					{
+						"width": 244,
+						"height": 137,
+						"ratio": 0.563
+					},
+					{
+						"width": 244,
+						"height": 137,
+						"ratio": 0.563
+					}
+				],
+				"pager": {
+					"present": true,
+					"centre": 640,
+					"currentPages": 1
+				}
+			},
+			"development": {
+				"status": 200,
+				"canvasWidth": 1024,
+				"expectedCanvasWidth": 1024,
+				"columns": "1 (grid)",
+				"itemsOnPage": 12,
+				"pageHeight": 5660,
+				"horizontalOverflow": 0,
+				"realImages": 12,
+				"missingPreviewLabels": 0,
+				"frames": [
+					{
+						"width": 587,
+						"height": 330,
+						"ratio": 0.562
+					},
+					{
+						"width": 587,
+						"height": 330,
+						"ratio": 0.562
+					},
+					{
+						"width": 587,
+						"height": 330,
+						"ratio": 0.562
+					},
+					{
+						"width": 587,
+						"height": 330,
+						"ratio": 0.562
+					},
+					{
+						"width": 587,
+						"height": 330,
+						"ratio": 0.562
+					},
+					{
+						"width": 587,
+						"height": 330,
+						"ratio": 0.562
+					}
+				],
+				"pager": {
+					"present": true,
+					"centre": 640,
+					"currentPages": 1
+				}
+			},
+			"video": {
+				"status": 200,
+				"canvasWidth": 1024,
+				"expectedCanvasWidth": 1024,
+				"columns": "2 (grid)",
+				"itemsOnPage": 12,
+				"pageHeight": 3139,
+				"horizontalOverflow": 0,
+				"realImages": 4,
+				"missingPreviewLabels": 0,
+				"frames": [
+					{
+						"width": 500,
+						"height": 281,
+						"ratio": 0.563
+					},
+					{
+						"width": 500,
+						"height": 281,
+						"ratio": 0.563
+					},
+					{
+						"width": 500,
+						"height": 281,
+						"ratio": 0.563
+					},
+					{
+						"width": 500,
+						"height": 281,
+						"ratio": 0.563
+					}
+				],
+				"pager": {
+					"present": true,
+					"centre": 640,
+					"currentPages": 1
+				}
+			},
+			"design": {
+				"status": 200,
+				"canvasWidth": 1024,
+				"expectedCanvasWidth": 1024,
+				"columns": "3 (columns)",
+				"itemsOnPage": 12,
+				"pageHeight": 2650,
+				"horizontalOverflow": 0,
+				"realImages": 10,
+				"missingPreviewLabels": 2,
+				"frames": [
+					{
+						"width": 331,
+						"height": 234,
+						"ratio": 0.708
+					},
+					{
+						"width": 331,
+						"height": 331,
+						"ratio": 1
+					},
+					{
+						"width": 331,
+						"height": 331,
+						"ratio": 1
+					},
+					{
+						"width": 331,
+						"height": 331,
+						"ratio": 1
+					},
+					{
+						"width": 331,
+						"height": 187,
+						"ratio": 0.565
+					},
+					{
+						"width": 331,
+						"height": 254,
+						"ratio": 0.767
+					}
+				],
+				"pager": {
+					"present": true,
+					"centre": 640,
+					"currentPages": 1
+				}
+			}
+		},
+		"1440": {
+			"all": {
+				"status": 200,
+				"canvasWidth": 1024,
+				"expectedCanvasWidth": 1024,
+				"columns": "4 (grid)",
+				"itemsOnPage": 12,
+				"pageHeight": 1605,
+				"horizontalOverflow": 0,
+				"realImages": 12,
+				"missingPreviewLabels": 0,
+				"frames": [
+					{
+						"width": 244,
+						"height": 137,
+						"ratio": 0.563
+					},
+					{
+						"width": 244,
+						"height": 137,
+						"ratio": 0.563
+					},
+					{
+						"width": 244,
+						"height": 137,
+						"ratio": 0.563
+					},
+					{
+						"width": 244,
+						"height": 137,
+						"ratio": 0.563
+					},
+					{
+						"width": 244,
+						"height": 137,
+						"ratio": 0.563
+					},
+					{
+						"width": 244,
+						"height": 137,
+						"ratio": 0.563
+					}
+				],
+				"pager": {
+					"present": true,
+					"centre": 720,
+					"currentPages": 1
+				}
+			},
+			"development": {
+				"status": 200,
+				"canvasWidth": 1024,
+				"expectedCanvasWidth": 1024,
+				"columns": "1 (grid)",
+				"itemsOnPage": 12,
+				"pageHeight": 5660,
+				"horizontalOverflow": 0,
+				"realImages": 12,
+				"missingPreviewLabels": 0,
+				"frames": [
+					{
+						"width": 587,
+						"height": 330,
+						"ratio": 0.562
+					},
+					{
+						"width": 587,
+						"height": 330,
+						"ratio": 0.562
+					},
+					{
+						"width": 587,
+						"height": 330,
+						"ratio": 0.562
+					},
+					{
+						"width": 587,
+						"height": 330,
+						"ratio": 0.562
+					},
+					{
+						"width": 587,
+						"height": 330,
+						"ratio": 0.562
+					},
+					{
+						"width": 587,
+						"height": 330,
+						"ratio": 0.562
+					}
+				],
+				"pager": {
+					"present": true,
+					"centre": 720,
+					"currentPages": 1
+				}
+			},
+			"video": {
+				"status": 200,
+				"canvasWidth": 1024,
+				"expectedCanvasWidth": 1024,
+				"columns": "2 (grid)",
+				"itemsOnPage": 12,
+				"pageHeight": 3139,
+				"horizontalOverflow": 0,
+				"realImages": 4,
+				"missingPreviewLabels": 0,
+				"frames": [
+					{
+						"width": 500,
+						"height": 281,
+						"ratio": 0.563
+					},
+					{
+						"width": 500,
+						"height": 281,
+						"ratio": 0.563
+					},
+					{
+						"width": 500,
+						"height": 281,
+						"ratio": 0.563
+					},
+					{
+						"width": 500,
+						"height": 281,
+						"ratio": 0.563
+					}
+				],
+				"pager": {
+					"present": true,
+					"centre": 720,
+					"currentPages": 1
+				}
+			},
+			"design": {
+				"status": 200,
+				"canvasWidth": 1024,
+				"expectedCanvasWidth": 1024,
+				"columns": "3 (columns)",
+				"itemsOnPage": 12,
+				"pageHeight": 2650,
+				"horizontalOverflow": 0,
+				"realImages": 10,
+				"missingPreviewLabels": 2,
+				"frames": [
+					{
+						"width": 331,
+						"height": 234,
+						"ratio": 0.708
+					},
+					{
+						"width": 331,
+						"height": 331,
+						"ratio": 1
+					},
+					{
+						"width": 331,
+						"height": 331,
+						"ratio": 1
+					},
+					{
+						"width": 331,
+						"height": 331,
+						"ratio": 1
+					},
+					{
+						"width": 331,
+						"height": 187,
+						"ratio": 0.565
+					},
+					{
+						"width": 331,
+						"height": 254,
+						"ratio": 0.767
+					}
+				],
+				"pager": {
+					"present": true,
+					"centre": 720,
+					"currentPages": 1
+				}
+			}
+		}
+	}
+}

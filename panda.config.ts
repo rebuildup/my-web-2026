@@ -52,15 +52,6 @@ export default defineConfig({
 		':root': {
 			'--gutter': { base: '16px', md: '24px', lg: '32px' },
 		},
-		// Issue #1616 — the sticky public bar's clearance is NOT declared
-		// here. `src/styles.css` owns the `:root` longhand
-		// (`scroll-padding-block-start: var(--public-nav-offset, 5rem)`)
-		// because the chain has two halves that must stay together: the
-		// bar measures itself and publishes `--public-nav-offset`, and
-		// the document consumes it. `scripts/check-a11y/visible.mjs`
-		// reads the shipped stylesheet under `src/**`, so a rule that
-		// lives only in this config is an open chain that reserves
-		// nothing (SC 2.4.11 `focus-obscured-no-compensation`).
 	},
 
 	theme: {

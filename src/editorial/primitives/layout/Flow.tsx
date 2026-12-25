@@ -167,6 +167,97 @@ export const PAGE_MEASURE_GRID = css.raw({
 	color: 'text.default',
 });
 
+/**
+ * The page CANVAS frame — the same three-track composition as
+ * `PAGE_MEASURE_GRID`, on the wider `sizes.page-fluid` measure
+ * (Issue #1657's index / gallery role).
+ *
+ * Why a second preset instead of a parameter: the track expression is
+ * what changes, and a parameter would put the tracks back at the call
+ * site (ADR-0022 C-4). Which one a page composes on is a decision about
+ * the page's job — a reading surface takes the measure, an index or
+ * gallery surface takes the canvas — not a tuning knob.
+ *
+ * The reading measure is still reachable INSIDE the canvas: a page caps
+ * a block of prose at `{sizes.measure}` rather than nesting a second
+ * `Container` (nesting subtracts another gutter — the defect #1657
+ * removed).
+ */
+export const PAGE_CANVAS_GRID = css.raw({
+	display: 'grid',
+	gridTemplateColumns: '1fr minmax(0, var(--sizes-page-fluid)) 1fr',
+	'--gutter': { base: '{spacing.4}', md: '{spacing.6}', lg: '{spacing.8}' },
+	'& > *': { gridColumn: '2', minWidth: '0' },
+	rowGap: { base: '8', md: '10' },
+	paddingBlockEnd: { base: '6', md: '10' },
+	color: 'text.default',
+});
+
+/*
+ * The `/portfolio` catalogue's four coordinate systems (Issue #1556).
+ *
+ * They live with the layout primitives because that is what C-4 asks for:
+ * a page does not invent tracks. They are NOT the `Grid` presets because
+ * the preset table cannot express these four compositions without
+ * collapsing them into one another — the presets model "how many equal
+ * cards", and the point of the rebuild is that the four views are not the
+ * same card sheet. `all` keeps two thumbnails even at 390 (the density IS
+ * that view) while preset 4 starts there from one column; `development`
+ * is a 12-track exhibit row, `video` pairs 16:9 frames, `design` is a
+ * CSS-column masonry.
+ *
+ * A named `css.raw` composition is the option C-4 leaves open: the owner
+ * of the track vocabulary states the tracks, a caller picks the name.
+ */
+/** The hub's four faces: one column, pairs on `sm`, four across on `lg`. */
+export const CATALOGUE_HUB_GRID = css.raw({
+	display: 'grid',
+	gap: { base: '2', md: '3' },
+	gridTemplateColumns: {
+		base: '1fr',
+		sm: 'repeat(2, minmax(0, 1fr))',
+		lg: 'repeat(4, minmax(0, 1fr))',
+	},
+});
+
+/**
+ * `all` — the dense overview: two thumbnails on a phone, three on a
+ * tablet, four on desktop. The density IS the view (a visitor scanning
+ * for a known work), which is why this one keeps two columns at 390.
+ */
+export const CATALOGUE_INDEX_GRID = css.raw({
+	display: 'grid',
+	gap: { base: '3', md: '4' },
+	gridTemplateColumns: {
+		base: 'repeat(2, minmax(0, 1fr))',
+		md: 'repeat(3, minmax(0, 1fr))',
+		lg: 'repeat(4, minmax(0, 1fr))',
+	},
+});
+
+/** `video` — 16:9 watch frames, one per row on a phone, pairs above `md`. */
+export const CATALOGUE_WATCH_GRID = css.raw({
+	display: 'grid',
+	gap: { base: '4', md: '6' },
+	gridTemplateColumns: {
+		base: 'minmax(0, 1fr)',
+		md: 'repeat(2, minmax(0, 1fr))',
+	},
+});
+
+/**
+ * `development` — one exhibit per row, its 12 tracks only from `lg`.
+ * Below that the exhibit is a single full-width column, which is the
+ * mobile recomposition, not the desktop composition squeezed.
+ */
+export const CATALOGUE_EXHIBIT_GRID = css.raw({
+	display: 'grid',
+	gridTemplateColumns: {
+		base: 'minmax(0, 1fr)',
+		lg: 'repeat(12, minmax(0, 1fr))',
+	},
+});
+
 /** The same column with a roomier chapter beat (`/now`). */
 export const PAGE_MEASURE_GRID_ROOMY = css.raw({
 	display: 'grid',

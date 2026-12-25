@@ -131,40 +131,6 @@ export const COUNT_CHIP = css.raw({
 	color: 'text.muted',
 });
 
-// The facet toggle of the portfolio index: a pressable chip that carries its
-// selected state in `aria-pressed` (never hue alone). Owned here so the index
-// route composes a control instead of restating padding / radius / border /
-// background per call site (C-6).
-export const FACET_CHIP = css.raw({
-	display: 'grid',
-	gap: '1.5',
-	justifyItems: 'start',
-	textAlign: 'start',
-	paddingInline: '3',
-	paddingBlock: '2',
-	borderWidth: '1px',
-	borderStyle: 'solid',
-	borderRadius: 'md',
-	borderColor: 'border.subtle',
-	backgroundColor: 'bg.surface',
-	color: 'text.default',
-	cursor: 'pointer',
-	fontFamily: 'sans',
-	fontWeight: '500',
-	flexShrink: '0',
-	whiteSpace: 'nowrap',
-	fontSize: 'xs',
-	// Selected state is carried by `aria-pressed`, never by hue alone.
-	// Declaring it here is what keeps the call site from restating
-	// border / background / colour per state (C-6).
-	'&[aria-pressed="true"]': {
-		borderColor: 'transparent',
-		backgroundColor: 'bg.accent',
-		color: 'text.inverse',
-		fontWeight: '700',
-	},
-});
-
 // The numbered step marker of an ordered procedure: a small circle on the
 // page ground. Compact chrome (a 6x6 token box), not a section surface, so it
 // is declared here instead of painting `bg.canvas` at the call site
@@ -184,14 +150,4 @@ export const STEP_MARKER = css.raw({
 	borderStyle: 'solid',
 	borderColor: 'border.subtle',
 	borderRadius: 'full',
-});
-
-// The anchor whose content is media, not text (the portfolio card's
-// thumbnail link, Home's cover-frame links). `ControlLink` binds the control
-// interaction contract; this export owns the box — the radius exists so the
-// focus ring follows the image's rounded corners (Issue #1632).
-export const MEDIA_LINK_CHROME = css.raw({
-	display: 'block',
-	minWidth: '0',
-	borderRadius: 'md',
 });

@@ -84,7 +84,12 @@ export function PortfolioEvidenceNotice({ evidenceStatus }: PortfolioEvidenceNot
 			data-evidence-status="unreviewed"
 		>
 			<Stack gap="1">
-				<p className={labelClassName}>Rights review: unreviewed / 権利レビュー未実施</p>
+				{/* Issue #1586 re-audit (2026-12-25): the label is a
+				    visitor-facing topic, not the internal status token —
+				    the unreviewed STATE itself stays visible in the body
+				    text and in the `data-evidence-status` marker the
+				    rights gate reads. */}
+				<p className={labelClassName}>権利情報: 未記録</p>
 				<p className={bodyClassName}>
 					この作品の権利記録（著作者・出典・ライセンス）はこのリポジトリにありません。公開の可否は決定・記録済みであり、この作品はその決定で公開されています。記録が無いまま公開しているため、公開面にその状態を表示しています。
 				</p>

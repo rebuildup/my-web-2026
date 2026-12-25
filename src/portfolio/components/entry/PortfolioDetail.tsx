@@ -1,12 +1,14 @@
 import { css, cx } from '../../../../styled-system/css';
-import { Badge } from '../../../editorial/primitives/controls/Badge.tsx';
-
+import { SkipLink } from '../../../editorial/primitives/blocks/SkipLink.tsx';
 import { PageSection } from '../../../editorial/primitives/blocks/scaffold/PageSection.tsx';
 import { SectionHeading } from '../../../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
-import { SkipLink } from '../../../editorial/primitives/blocks/SkipLink.tsx';
+import { Badge } from '../../../editorial/primitives/controls/Badge.tsx';
+import { ControlLink } from '../../../editorial/primitives/controls/ControlLink.tsx';
 import { TextLink } from '../../../editorial/primitives/feedback/TextLink.tsx';
-import { Cluster, Stack, listResetClassName } from '../../../editorial/primitives/layout/Flow.tsx';
-import { Grid, Split } from '../../../editorial/primitives/layout/Grid.tsx';
+import { Cluster, listResetClassName } from '../../../editorial/primitives/layout/Flow.tsx';
+import { Grid } from '../../../editorial/primitives/layout/Grid.tsx';
+import { MaterialSymbol } from '../../../editorial/primitives/media/Symbol.tsx';
+import { ARROW_FORWARD_PATH } from '../../../editorial/primitives/media/materialSymbolPaths.ts';
 import {
 	eyebrowMonoXs,
 	eyebrowMonoXsLoose,
@@ -17,7 +19,7 @@ import {
 } from '../../../editorial/primitives/type/shared-styles.ts';
 import { isFacetDerivedRole } from '../../data/kind-labels.ts';
 import type { PortfolioAdjacent, PortfolioProject } from '../../data/schema.ts';
-import { FACET_LABEL, LINK_LABEL } from '../../data/vocabulary.ts';
+import { FACET_LABEL, FACET_LABEL_JA, LINK_LABEL } from '../../data/vocabulary.ts';
 import { selectPortfolioVideo } from '../../media/facade.ts';
 import { PortfolioMarkdown } from '../Markdown.tsx';
 import { PortfolioVideoFacade } from '../PortfolioVideoFacade.tsx';
@@ -27,17 +29,36 @@ import { PortfolioEvidenceNotice } from './PortfolioEvidenceNotice.tsx';
 /**
  * PortfolioDetail — `/portfolio/[slug]` route surface.
  *
- * First viewport contract:
- *   - Project name (h1)
- *   - One-sentence summary
- *   - Role (only when a role is recorded) + period + facet pills
- *   - Representative media (cover)
- *   - Primary link
+ * Round-3 design basis (Issue #1566): the page composes on the Home
+ * standard (`src/routes/index.tsx`) — off-white ground, the cover as
+ * the page's PRIMARY plane (a white rounded card, the same 16/9 frame
+ * the `/portfolio` index cards use, so the detail page reads as the
+ * enlargement of one card from that grid), and the identity cluster
+ * (title / summary / facts / chips) as the caption block below it —
+ * the Home work-caption composition scaled up.
  *
- * Below-the-fold: data-driven Markdown sections — Motivation,
+ * First viewport contract:
+ *   - Back link to `/portfolio` (+ the facet eyebrow word),
+ *   - Representative media: the cover in the white rounded 16/9 frame
+ *     (eager), the validated video facade when the project carries one,
+ *   - Project name (h1), one-sentence summary,
+ *   - Role (only when a role is recorded) + period,
+ *   - Facet pills and every external link as Home caption chips.
+ *
+ * Below-the-fold: the data-driven Markdown bodies — Motivation,
  * Architecture, Constraints, Implementation, Evidence,
- * Retrospective. Each section is **omitted when its markdown
- * body is empty** (the loader stores `null` for absent fields).
+ * Retrospective — rendered in that fixed reading order. Each body is
+ * **omitted when its markdown body is empty** (the loader stores
+ * `null` for absent fields). The bodies are the work's own prose
+ * (Issue #1473) and stay untouched; only the page frame around them
+ * was rebuilt.
+ *
+ * The bodies render WITHOUT a synthesised section heading: the CMS
+ * has no work-specific heading field, and inventing display copy the
+ * data does not carry (a fabricated 動機/実装/成果 label block) would
+ * put words in the author's mouth. The prose speaks for itself; the
+ * page frame (cover, summary, role/period, link chips) carries the
+ * orientation.
  *
  * The Markdown renderer intentionally omits every structure that
  * Portfolio bodies do not need (tables, images inline, footnotes,
@@ -47,44 +68,41 @@ import { PortfolioEvidenceNotice } from './PortfolioEvidenceNotice.tsx';
 export interface PortfolioDetailProps {
 	project: PortfolioProject;
 	adjacent: PortfolioAdjacent;
+	/**
+	 * The adjacent neighbours as FULL project rows (Issue #1566) — the
+	 * adjacent lookup returns bare slug/title refs, and the info rows
+	 * need each neighbour's kind words and year. Optional so existing
+	 * callers and tests keep compiling: absent (or a null entry — a
+	 * neighbour that failed to resolve) falls back to the bare ref row.
+	 */
+	adjacentProjects?: {
+		prev: PortfolioProject | null;
+		next: PortfolioProject | null;
+	};
 }
 
 /**
- * Issue #1523 — the page's own registers, carried as extensions on
- * the DS-2 primitives (never restyled INTO them):
- *
- * - `backLinkClassName` keeps the back link's mono eyebrow register;
- *   the ink, underline, hover and focus ring are `TextLink`'s.
- * - `adjacentLinkClassName` turns the standalone row link into a
- *   two-line stack (eyebrow over title); padding, hover surface and
- *   focus ring are `TextLink variant="standalone"`'s.
- * - `adjacentTitleClassName` is the adjacent nav's title line.
+ * The hero's white rounded media plane: the flat `bg.surface` face with
+ * `radius md` Home hand-rolls for its card frames (Issue #1554 basis).
+ * The cover bleeds to the card's edges — the inner figure's own radius
+ * is flattened so the card is the only rounding, exactly like the
+ * `/portfolio` index card (Issue #912 round 2).
  */
-const backLinkClassName = css({
-	fontFamily: 'mono',
-	fontSize: 'xs',
-	letterSpacing: '0.04em',
-	textTransform: 'uppercase',
+const coverCardClassName = css({
+	backgroundColor: 'bg.surface',
+	borderRadius: 'md',
+	overflow: 'hidden',
+	minWidth: '0',
 });
 
-const adjacentLinkClassName = css({
-	flexDirection: 'column',
-	alignItems: 'flex-start',
-});
-
-const adjacentTitleClassName = css({
-	fontFamily: 'sans',
-	fontSize: 'md',
-	fontWeight: '600',
-	color: 'text.default',
-	lineHeight: '1.4',
-});
-
-const SECTION_DEFINITIONS: ReadonlyArray<{
-	id: string;
-	eyebrow: string;
-	title: string;
-	field: keyof Pick<
+/**
+ * The prose bodies, in their fixed reading order. There is no
+ * per-section heading: the CMS (`PortfolioProject`) carries no
+ * work-specific heading field, and a fabricated display label would
+ * put words in the work's mouth — the bodies speak for themselves.
+ */
+const SECTION_FIELDS: ReadonlyArray<
+	keyof Pick<
 		PortfolioProject,
 		| 'motivationMd'
 		| 'architectureMd'
@@ -92,57 +110,33 @@ const SECTION_DEFINITIONS: ReadonlyArray<{
 		| 'implementationMd'
 		| 'evidenceMd'
 		| 'retrospectiveMd'
-	>;
-}> = [
-	{
-		id: 'motivation',
-		eyebrow: '01',
-		title: '動機 / Motivation',
-		field: 'motivationMd',
-	},
-	{
-		id: 'architecture',
-		eyebrow: '02',
-		title: '設計 / Architecture',
-		field: 'architectureMd',
-	},
-	{
-		id: 'constraints',
-		eyebrow: '03',
-		title: '制約 / Constraints',
-		field: 'constraintsMd',
-	},
-	{
-		id: 'implementation',
-		eyebrow: '04',
-		title: '実装 / Implementation',
-		field: 'implementationMd',
-	},
-	{
-		id: 'evidence',
-		eyebrow: '05',
-		title: '成果 / Evidence',
-		field: 'evidenceMd',
-	},
-	{
-		id: 'retrospective',
-		eyebrow: '06',
-		title: '振り返り / Retrospective',
-		field: 'retrospectiveMd',
-	},
+	>
+> = [
+	'motivationMd',
+	'architectureMd',
+	'constraintsMd',
+	'implementationMd',
+	'evidenceMd',
+	'retrospectiveMd',
 ];
 
-export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
+export function PortfolioDetail({ project, adjacent, adjacentProjects }: PortfolioDetailProps) {
 	const cover = project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
 	// Issue #870: a `kind: 'video'` link whose URL this repository can
-	// validate gets a play affordance instead of being only a line in
-	// §07. The primary link is then the first NON-video link, so the
-	// first viewport does not say "Video" twice. A page whose only link
-	// is the video keeps the facade and drops the duplicate line.
+	// validate gets a play affordance instead of being only a chip in
+	// the caption row. The chips then carry every NON-video link, so
+	// the page does not say "Video" twice. A page whose only link is
+	// the video keeps the facade and drops the duplicate chip.
 	const video = selectPortfolioVideo(project.links);
-	const primaryLink =
-		project.links.find((link) => link.kind !== 'video') ??
-		(video === null ? (project.links[0] ?? null) : null);
+	// Round-4 audit (Issue #1586): the hero's link chips repeated links
+	// the section bodies already render in their reading context — the
+	// same target twice on one page. A link whose URL appears in a
+	// section body stays there (in context); the hero keeps only the
+	// links the bodies do not repeat.
+	const bodyText = SECTION_FIELDS.map((field) => project[field]).join('\n');
+	const chipLinks = (
+		video ? project.links.filter((link) => link.id !== video.link.id) : [...project.links]
+	).filter((link) => !bodyText.includes(link.url));
 	const showAdjacent = adjacent.prev !== null || adjacent.next !== null;
 	// The `Role` row exists only when a role is actually recorded
 	// (Issue #813). A kind of work does not belong in this column — the
@@ -162,11 +156,11 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 	// `Period` label claims a recorded period while showing nothing, so
 	// the pair is dropped exactly as `Role` is.
 	const hasPeriod = project.periodLabel !== null && project.periodLabel.trim() !== '';
-	// Issue #1278 — the hero split and the no-media fallback render the
-	// same role/period `<dl>`; one element keeps the two branches from
+	// Issue #1278 — the hero and the no-media fallback render the same
+	// role/period `<dl>`; one element keeps the two branches from
 	// drifting (and from doubling the C-4 grid signature).
-	// Issue #1523 — the pair rows are a wrapping flex row now, not a
-	// bespoke `gridTemplateColumns` track list: label–value metadata is
+	// Issue #1523 — the pair rows are a wrapping flex row, not a bespoke
+	// `gridTemplateColumns` track list: label–value metadata is
 	// structure without a grid (C-4 reserves the grid for real track
 	// decisions; layout-system.md §4.4 "never enclose").
 	const rolePeriodList = (
@@ -207,6 +201,66 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 			{project.title}
 		</h1>
 	);
+	const summaryLine = (
+		<p
+			className={css({
+				margin: '0',
+				fontFamily: 'sans',
+				fontSize: 'lg',
+				color: 'text.muted',
+				lineHeight: '1.6',
+			})}
+		>
+			{project.summary}
+		</p>
+	);
+	// Issue #1586 re-audit (2026-12-25): the eyebrow word already prints
+	// `facets[0]` as the page's classification, so the chip row carries
+	// only the REMAINING facets — a single-facet work no longer grows a
+	// lone pill that repeats the word directly above it.
+	const extraFacets = project.facets.slice(1);
+	const facetChips =
+		extraFacets.length > 0 ? (
+			// Issue #490: `role="group"` is what makes the `aria-label`
+			// reachable — a generic-role <div> silently drops it.
+			// biome-ignore lint/a11y/useSemanticElements: `role="group"` is the right grouping for a set of static facet badges. A `<fieldset>` would claim a form-control grouping these badges are not, and the role / period pairs already use a `<dl>`.
+			<div role="group" aria-label="facets" className={css(rowWrapGap3)}>
+				{extraFacets.map((facet) => (
+					<Badge key={facet} tone="neutral">
+						{FACET_LABEL[facet] ?? facet}
+					</Badge>
+				))}
+			</div>
+		) : null;
+	// The external links render as the Home related-link chips
+	// (`ControlLink variant="chip"`, src/routes/index.tsx WorkCaption):
+	// the caption row of the big cover reads like Home's filmstrip
+	// caption — title, description, then the link chips — instead of a
+	// stacked list of raw URLs below the fold.
+	const linkChips =
+		chipLinks.length > 0 ? (
+			<nav aria-label="関連リンク" className={css(rowWrapGap3)}>
+				{chipLinks.map((link) => (
+					<ControlLink
+						key={link.id}
+						href={link.url}
+						target="_blank"
+						rel="noopener noreferrer"
+						variant="chip"
+						title={link.url}
+					>
+						<span data-btn-icon="" aria-hidden="true" className={css({ display: 'flex' })}>
+							<MaterialSymbol
+								d={ARROW_FORWARD_PATH}
+								size={16}
+								className={css({ rotate: '-45deg' })}
+							/>
+						</span>
+						{link.label ?? LINK_LABEL[link.kind]}
+					</ControlLink>
+				))}
+			</nav>
+		) : null;
 	return (
 		<>
 			<SkipLink href="#portfolio-detail" />
@@ -214,13 +268,15 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 				<article id="portfolio-detail" aria-labelledby="portfolio-detail-heading">
 					<PageSection rhythm="hero" labelledBy="portfolio-detail-heading">
 						<div className={css(vStackGap6)}>
-							<div className={css(rowWrapGap3)}>
+							<Cluster gap="3" className={css({ flexWrap: 'wrap', alignItems: 'baseline' })}>
 								{/* Issue #1523 — the back link is a `TextLink` (DS-2
 								    C-6): the ink, underline, hover step and focus
 								    ring are the primitive's; the mono eyebrow
 								    register is this page's own and is carried as
-								    a className extension. */}
-								<TextLink href="/portfolio" className={backLinkClassName}>
+								    a className extension. It composes the detail
+								    page with the rebuilt `/portfolio` index
+								    (Issue #1556). */}
+								<TextLink href="/portfolio" className={css(eyebrowMonoXs)}>
 									← Back to portfolio
 								</TextLink>
 								{project.facets[0] ? (
@@ -228,286 +284,89 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 										· {FACET_LABEL[project.facets[0]]}
 									</span>
 								) : null}
-							</div>
-							{/* Issue #1278 — the hero is media-led: the
-							    representative work takes the 8/12 column and
-							    the identity cluster (title, role/period,
-							    facets, primary link) sits in the 4/12
-							    beside it, so the first impression is the
-							    work itself instead of a text stack with
-							    the screenshot below the fold. `Split`
-							    stacks copy-then-media below `lg`, which
-							    also keeps the document order a screen
-							    reader hears (heading before image). A
-							    project with no media keeps the plain
-							    stack — an empty 8/12 column would be a
-							    dead region, not a composition. */}
-							{cover !== null || video !== null ? (
-								<Split gap="10">
-									{/* agy re-review (#1278): a tall portrait cover left
-									    the whole lower third of the split empty beside
-									    the short copy block. `alignSelf: center` shares
-									    that void above and below the identity cluster
-									    instead of parking it under the copy. */}
-									<div className={css({ ...vStackGap6, alignSelf: 'center' })}>
-										{detailHeading}
-										<p
-											className={css({
-												margin: '0',
-												fontFamily: 'sans',
-												fontSize: 'lg',
-												color: 'text.muted',
-												lineHeight: '1.6',
-											})}
-										>
-											{project.summary}
-										</p>
-										{rolePeriodList}
-										<Cluster aria-label="facets" gap="2">
-											{project.facets.map((facet) => (
-												<Badge
-													key={facet}
-													tone={
-														project.pinned && facet === project.facets[0] ? 'accent' : 'neutral'
-													}
-												>
-													{FACET_LABEL[facet] ?? facet}
-												</Badge>
-											))}
-										</Cluster>
-										{primaryLink ? (
-											<p
-												className={css({
-													margin: '0',
-													fontFamily: 'sans',
-													fontSize: 'md',
-												})}
-											>
-												<TextLink href={primaryLink.url} target="_blank" rel="noopener noreferrer">
-													{LINK_LABEL[primaryLink.kind]}
-													{primaryLink.label ? ` — ${primaryLink.label}` : ''}
-												</TextLink>
-											</p>
-										) : null}
-									</div>
-									<div className={css(vStackGap6)}>
-										{cover ? <PortfolioMediaFigure media={cover} loading="eager" /> : null}
-										{video ? <PortfolioVideoFacade video={video} /> : null}
-									</div>
-								</Split>
-							) : (
-								<>
-									{detailHeading}
-									<p
-										className={css({
-											margin: '0',
-											fontFamily: 'sans',
-											fontSize: 'lg',
-											color: 'text.muted',
-											lineHeight: '1.6',
-											maxWidth: '720px',
-										})}
-									>
-										{project.summary}
-									</p>
-									{rolePeriodList}
-									<Cluster aria-label="facets" gap="2">
-										{project.facets.map((facet) => (
-											<Badge
-												key={facet}
-												tone={project.pinned && facet === project.facets[0] ? 'accent' : 'neutral'}
-											>
-												{FACET_LABEL[facet] ?? facet}
-											</Badge>
-										))}
-									</Cluster>
-									{primaryLink ? (
-										<p
-											className={css({
-												margin: '0',
-												fontFamily: 'sans',
-												fontSize: 'md',
-											})}
-										>
-											<TextLink href={primaryLink.url} target="_blank" rel="noopener noreferrer">
-												{LINK_LABEL[primaryLink.kind]}
-												{primaryLink.label ? ` — ${primaryLink.label}` : ''}
-											</TextLink>
-										</p>
-									) : null}
-								</>
-							)}
-						</div>
-						{/* ADR-0019 §2.5 — an asset published without a
+							</Cluster>
+							{detailHeading}
+							{summaryLine}
+							{cover ? (
+								<div className={coverCardClassName}>
+									<PortfolioMediaFigure
+										media={cover}
+										loading="eager"
+										frameAspectRatio="16 / 9"
+										className={css({ '& img': { borderRadius: '0', border: 'none' } })}
+									/>
+								</div>
+							) : null}
+							{video ? <PortfolioVideoFacade video={video} /> : null}
+							{rolePeriodList}
+							{facetChips}
+							{linkChips}
+							{/* ADR-0019 §2.5 — an asset published without a
 							    rights record says so, on the page that shows
 							    the asset. */}
-						<PortfolioEvidenceNotice evidenceStatus={project.evidenceStatus} />
+							<PortfolioEvidenceNotice evidenceStatus={project.evidenceStatus} />
+						</div>
 					</PageSection>
-					{SECTION_DEFINITIONS.map((section) => {
-						const body = project[section.field];
+					{SECTION_FIELDS.map((field) => {
+						const body = project[field];
 						if (!body || body.trim() === '') return null;
 						return (
-							<PageSection
-								key={section.id}
-								labelledBy={`portfolio-section-${section.id}`}
-								name="prose"
-							>
-								{/* Issue #1149 — the markdown body sections are the
-								    PROSE sections the composition contract's
-								    CL-11 exemption is scoped to. Naming them
-								    makes the exemption exact: the hero, the
-								    links section and the adjacent-works section
-								    are still judged. */}
-								<SectionHeading
-									id={`portfolio-section-${section.id}`}
-									eyebrow={section.eyebrow}
-									title={section.title}
-								/>
+							<PageSection key={field} name="prose">
 								<PortfolioMarkdown source={body} />
 							</PageSection>
 						);
 					})}
-					{project.links.length > 0 ? (
-						<PageSection labelledBy="portfolio-section-links" tone="sunken">
-							{/* Issue #1166 — the links are SUPPORTING material: a
-							    recessed band says so without a hue. The case-study
-							    body above stays on the ground (it is the page's
-							    reading surface, and the markdown's own headings
-							    already divide it), and the related works below lift
-							    off the page as its last statement. */}
-							<SectionHeading id="portfolio-section-links" eyebrow="07" title="Links" />
-							<Stack as="ul" gap="3" className={listResetClassName}>
-								{project.links.map((link) => (
-									<li key={link.id}>
-										{/* Issue #1523 — the link affordance is `TextLink`
-										    (DS-2 C-6): the accent ink, underline, hover
-										    step and focus ring are the primitive's. The
-										    className extension keeps ONLY the URL-breaking
-										    layout contract (Issue #871): `flexWrap` lets
-										    the label and the URL sit on separate lines,
-										    `minWidth: 0` lets the flex item shrink below
-										    its content size, and `overflowWrap` supplies
-										    the break opportunity inside a URL with no
-										    break opportunity (e.g.
-										    `https://github.com/rebuildup/Aulymo_v03`) —
-										    without them the anchor's max-content width
-										    exceeds the viewport at 390px and the WHOLE
-										    document scrolls sideways (measured 410 / 390). */}
-										<TextLink
-											href={link.url}
-											target="_blank"
-											rel="noopener noreferrer"
-											className={css({
-												display: 'inline-flex',
-												gap: '3',
-												alignItems: 'baseline',
-												flexWrap: 'wrap',
-												minWidth: '0',
-												maxWidth: '100%',
-												overflowWrap: 'anywhere',
-											})}
-										>
-											<span className={css(eyebrowMonoXs)}>{LINK_LABEL[link.kind]}</span>
-											<span>{link.label ?? link.url}</span>
-										</TextLink>
-									</li>
-								))}
-							</Stack>
-						</PageSection>
-					) : null}
 					{showAdjacent ? (
-						<PageSection labelledBy="portfolio-section-adjacent" tone="raised">
+						<PageSection labelledBy="portfolio-section-adjacent" rhythm="closing">
 							<nav aria-labelledby="portfolio-section-adjacent">
 								{/*
-								 * Issue #767 — no eyebrow here. The numbered
-								 * eyebrows belong to the body sections, and those
-								 * are omitted when their markdown body is empty:
-								 * an adjacent-only page showed a bare `08` with no
-								 * `01`–`07` to belong to. The number is dropped
-								 * rather than renumbered, because the visible
-								 * numbering is a property of the rendered page and
-								 * not of this fixed slot.
-								 *
-								 * The description used to name the SQL columns
-								 * (`display_order`, `updated_at`); that is the
-								 * implementation's vocabulary, not the reader's.
+								 * No numbered eyebrow here (round 3): the previous
+								 * frame's `07` and the section's sunken / raised
+								 * bands are gone — the adjacent works are the
+								 * page's closing statement, rendered as compact
+								 * info rows (direction, title, kind words, year).
+								 * A neighbour without real cover media must not
+								 * become a big blank frame (owner re-audit,
+								 * Issue #1551): the row stays text-only and the
+								 * reachability is carried by the link itself.
 								 */}
 								<SectionHeading
 									id="portfolio-section-adjacent"
-									title="隣接 project / Adjacent"
+									title="関連作品"
+									titleEn="Adjacent projects"
 									description="このプロジェクトの前後に並ぶ project。"
 								/>
-								<Grid as="ul" columns={2} columnGap="6" rowGap="4" className={listResetClassName}>
-									<li>
-										{adjacent.prev ? (
-											/* Issue #1523 — the adjacent nav links are
-											    `TextLink variant="standalone"` (DS-2 C-6):
-											    the row-level padding/radius, hover and the
-											    ink focus ring are the primitive's — the
-											    hand-rolled `_focusVisible` outline and
-											    block padding (the last C-6 debt on this
-											    file) are gone. The extension only turns
-											    the row into a two-line stack. */
-											<TextLink
-												href={`/portfolio/${adjacent.prev.slug}`}
-												variant="standalone"
-												className={adjacentLinkClassName}
-											>
-												<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
-													← Previous
-												</span>
-												<span className={adjacentTitleClassName}>{adjacent.prev.title}</span>
-											</TextLink>
-										) : (
-											<span
-												aria-hidden="true"
-												className={css({
-													display: 'block',
-													paddingBlock: '4',
-													fontFamily: 'mono',
-													fontSize: 'xs',
-													letterSpacing: '0.06em',
-													textTransform: 'uppercase',
-													color: 'text.muted',
-												})}
-											>
-												← First project
-											</span>
-										)}
-									</li>
-									<li>
-										{adjacent.next ? (
-											<TextLink
-												href={`/portfolio/${adjacent.next.slug}`}
-												variant="standalone"
-												className={cx(adjacentLinkClassName, css({ textAlign: 'right' }))}
-											>
-												<span
-													aria-hidden="true"
-													className={css(eyebrowMonoXsLoose, { textAlign: 'right' })}
-												>
-													Next →
-												</span>
-												<span className={adjacentTitleClassName}>{adjacent.next.title}</span>
-											</TextLink>
-										) : (
-											<span
-												aria-hidden="true"
-												className={css({
-													display: 'block',
-													paddingBlock: '4',
-													fontFamily: 'mono',
-													fontSize: 'xs',
-													letterSpacing: '0.06em',
-													textTransform: 'uppercase',
-													color: 'text.muted',
-													textAlign: 'right',
-												})}
-											>
-												Last project →
-											</span>
-										)}
-									</li>
+								<Grid
+									as="ul"
+									columns={2}
+									columnGap="6"
+									rowGap="6"
+									className={cx(listResetClassName, css({ alignItems: 'start' }))}
+								>
+									{adjacent.prev ? (
+										<li className={gridItemClass}>
+											<AdjacentWorkRow
+												kind="prev"
+												project={adjacentProjects?.prev ?? null}
+												fallback={{
+													href: `/portfolio/${adjacent.prev.slug}`,
+													title: adjacent.prev.title,
+												}}
+											/>
+										</li>
+									) : null}
+									{adjacent.next ? (
+										<li className={gridItemClass}>
+											<AdjacentWorkRow
+												kind="next"
+												project={adjacentProjects?.next ?? null}
+												fallback={{
+													href: `/portfolio/${adjacent.next.slug}`,
+													title: adjacent.next.title,
+												}}
+											/>
+										</li>
+									) : null}
 								</Grid>
 							</nav>
 						</PageSection>
@@ -515,5 +374,91 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 				</article>
 			</main>
 		</>
+	);
+}
+
+/**
+ * Grid item behaviour (the documented card-grid pattern): the item may
+ * shrink below its content size so the `minmax(0, 1fr)` tracks keep
+ * their axis.
+ */
+const gridItemClass = css({ minWidth: '0' });
+
+/**
+ * The bare-ref fallback for an adjacent neighbour whose full project
+ * row failed to resolve: the two-line `TextLink variant="standalone"`
+ * stack (eyebrow over title). The row-level padding, hover surface and
+ * focus ring are the primitive's; the extension only turns the row into
+ * a two-line stack.
+ */
+const adjacentLinkClassName = css({
+	flexDirection: 'column',
+	alignItems: 'flex-start',
+});
+
+const adjacentTitleClassName = css({
+	fontFamily: 'sans',
+	fontSize: 'md',
+	fontWeight: '600',
+	color: 'text.default',
+	lineHeight: '1.4',
+});
+
+const adjacentMetaClassName = css({
+	fontFamily: 'mono',
+	fontSize: 'xs',
+	letterSpacing: '0.04em',
+	color: 'text.muted',
+});
+
+/** The neighbour's kind words in the catalogue's facet order, deduplicated. */
+function adjacentFacetWords(project: PortfolioProject): string {
+	return [...new Set(project.facets.map((facet) => FACET_LABEL_JA[facet]))].join(' · ');
+}
+
+/** The neighbour's year — `periodStart` is an epoch ms in the schema. */
+function adjacentYearOf(project: PortfolioProject): string | null {
+	if (!Number.isFinite(project.periodStart) || project.periodStart <= 0) return null;
+	return String(new Date(project.periodStart).getUTCFullYear());
+}
+
+/**
+ * A compact info row for an adjacent work (Issue #1566): direction,
+ * title, and — when the full project row resolves — its kind words and
+ * year. No media frame: a neighbour with no real cover must not become
+ * a blank box competing with the case study (owner re-audit,
+ * Issue #1551).
+ */
+function AdjacentWorkRow({
+	kind,
+	project,
+	fallback,
+}: {
+	kind: 'prev' | 'next';
+	project: PortfolioProject | null;
+	fallback: { href: string; title: string };
+}) {
+	const next = kind === 'next';
+	const meta = project
+		? [adjacentFacetWords(project), adjacentYearOf(project)].filter(Boolean).join(' · ')
+		: null;
+	return (
+		<TextLink
+			href={fallback.href}
+			variant="standalone"
+			className={cx(
+				adjacentLinkClassName,
+				next && css({ alignItems: 'flex-end', textAlign: 'right' }),
+			)}
+		>
+			<span
+				aria-hidden="true"
+				className={cx(css(eyebrowMonoXsLoose), next && css({ textAlign: 'right' }))}
+			>
+				{next ? 'Next →' : '← Previous'}
+			</span>
+			<span className={adjacentTitleClassName}>{project?.title ?? fallback.title}</span>
+			{meta ? <span className={adjacentMetaClassName}>{meta}</span> : null}
+		</TextLink>
 	);
 }

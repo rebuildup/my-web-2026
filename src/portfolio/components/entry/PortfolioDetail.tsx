@@ -214,21 +214,24 @@ export function PortfolioDetail({ project, adjacent, adjacentProjects }: Portfol
 			{project.summary}
 		</p>
 	);
-	const facetChips = (
-		// Issue #490: `role="group"` is what makes the `aria-label`
-		// reachable — a generic-role <div> silently drops it.
-		// biome-ignore lint/a11y/useSemanticElements: `role="group"` is the right grouping for a set of static facet badges. A `<fieldset>` would claim a form-control grouping these badges are not, and the role / period pairs already use a `<dl>`.
-		<div role="group" aria-label="facets" className={css(rowWrapGap3)}>
-			{project.facets.map((facet) => (
-				<Badge
-					key={facet}
-					tone={project.pinned && facet === project.facets[0] ? 'accent' : 'neutral'}
-				>
-					{FACET_LABEL[facet] ?? facet}
-				</Badge>
-			))}
-		</div>
-	);
+	// Issue #1586 re-audit (2026-12-25): the eyebrow word already prints
+	// `facets[0]` as the page's classification, so the chip row carries
+	// only the REMAINING facets — a single-facet work no longer grows a
+	// lone pill that repeats the word directly above it.
+	const extraFacets = project.facets.slice(1);
+	const facetChips =
+		extraFacets.length > 0 ? (
+			// Issue #490: `role="group"` is what makes the `aria-label`
+			// reachable — a generic-role <div> silently drops it.
+			// biome-ignore lint/a11y/useSemanticElements: `role="group"` is the right grouping for a set of static facet badges. A `<fieldset>` would claim a form-control grouping these badges are not, and the role / period pairs already use a `<dl>`.
+			<div role="group" aria-label="facets" className={css(rowWrapGap3)}>
+				{extraFacets.map((facet) => (
+					<Badge key={facet} tone="neutral">
+						{FACET_LABEL[facet] ?? facet}
+					</Badge>
+				))}
+			</div>
+		) : null;
 	// The external links render as the Home related-link chips
 	// (`ControlLink variant="chip"`, src/routes/index.tsx WorkCaption):
 	// the caption row of the big cover reads like Home's filmstrip

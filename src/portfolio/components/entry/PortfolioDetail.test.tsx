@@ -57,15 +57,37 @@ describe('PortfolioDetail — the role row (Issue #813)', () => {
 		// `role: null` is the value Issue #811's ingest writes for a
 		// `facet-derived` row (the column is NOT NULL today, so no live
 		// row can be null yet). The kind of work stays where the facets
-		// are.
+		// are — the eyebrow word (`· Video`), which is also the ONLY
+		// facet surface for a single-facet work since Issue #1586's
+		// re-audit removed the lone pill that repeated it.
 		const html = renderToStaticMarkup(<PortfolioDetail project={project()} adjacent={adjacent} />);
 		expect(html).not.toContain('>Role</dt>');
-		// The eyebrow word and the pill still name the work.
 		expect(html).toContain('· Video');
-		expect(html).toContain('>Video<');
+		expect(html).not.toContain('aria-label="facets"');
 		// Neither the derived value nor a kind-of-work label appears.
 		expect(html).not.toContain('Video production');
 		expect(html).not.toContain('>Kind</dt>');
+	});
+
+	it('renders only the facets beyond the eyebrow word as pills', () => {
+		// The eyebrow already prints `facets[0]`; the chip row carries
+		// the rest, so no word is stated twice (Issue #1586 re-audit).
+		const html = renderToStaticMarkup(
+			<PortfolioDetail
+				project={project({ facets: ['develop', 'design', 'video'] })}
+				adjacent={adjacent}
+			/>,
+		);
+		expect(html).toContain('· Develop');
+		expect(html).toContain('aria-label="facets"');
+		expect(html).toContain('>Design<');
+		expect(html).toContain('>Video<');
+		// The eyebrow's `facets[0]` word is not repeated inside the
+		// chip group (scope the check to the group — the eyebrow's own
+		// `· Develop` legitimately remains).
+		const groupStart = html.indexOf('aria-label="facets"');
+		const group = html.slice(groupStart, groupStart + 2000);
+		expect(group).not.toContain('Develop');
 	});
 
 	it('drops the role row for a stored facet-kind word', () => {

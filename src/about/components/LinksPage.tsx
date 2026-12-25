@@ -148,7 +148,7 @@ export function LinksPage({ groups }: LinksPageProps) {
 						<p lang="ja" className={css(noteSansSm, { paddingBlockEnd: '2' })}>
 							連絡先は
 							<TextLink href="/contact">/contact</TextLink>
-							に掲載している verified channel を参照してください。
+							に掲載している連絡経路を参照してください。
 						</p>
 					</div>
 				</Container>
@@ -272,7 +272,7 @@ function LinksEmptyState() {
 			<p lang="ja" className={css(noteSansMd, { maxWidth: '640px' })}>
 				連絡先は
 				<TextLink href="/contact">/contact</TextLink>
-				に掲載している verified channel を参照してください。
+				に掲載している連絡経路を参照してください。
 			</p>
 		</div>
 	);

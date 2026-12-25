@@ -1,45 +1,55 @@
 {
-	"$comment": "Issue #103 — repo-controlled contact channel list. Edit this file when a channel is published, retired, or re-verified. `active` is the publish switch (Issue #832 two-axis verification); `verified_at` is the last verification day (JST) and feeds the AUDIT clock, not the display gate: channels past the 30-day audit window stay listed with a re-verification note, while unparseable or future-dated records are not displayed. Do NOT fabricate channels here — only list channels the operator actually publishes and stands behind at deploy time. The 'no fabricated affordance' rule (docs/personal/domain.md §11) is enforced by the schema's fail-closed display-validity gate.",
+	"$comment": "repo-controlled contact channel list (owner decision 2026-12-24). `active` IS the publication switch: a channel with `active: true` is listed on /contact, `active: false` is not. There is no date here on purpose — the owner's 2026-12-24 decision is that the page exists so a visitor can pick a route to reach the person, so a route is published when the owner publishes it and retired when the owner retires it, not when a clock expires. Do NOT add an address, a phone number, a private account or a private DM route the owner has not published somewhere public already (the /links page is the reference set).",
 	"channels": [
 		{
-			"id": "github-rebuildup",
-			"label": "GitHub (rebuildup)",
-			"labelEn": "GitHub rebuildup org",
+			"id": "linkedin",
+			"label": "LinkedIn",
+			"service": "linkedin",
+			"handle": "Yusuke Kimura",
+			"purpose": "recruitment",
+			"url": "https://www.linkedin.com/in/yusuke-kimura-835055398/",
+			"active": true,
+			"$note": "Owner-published profile, the same URL /links and /about list. A recruitment route rather than a social one: it is where a hiring conversation already starts."
+		},
+		{
+			"id": "x-tech",
+			"label": "X (Tech)",
+			"service": "x",
+			"handle": "@361do_sleep",
 			"purpose": "technical",
-			"url": "https://github.com/rebuildup",
-			"verified_at": "2026-11-03",
-			"active": false,
-			"$note": "development-facing identity / repository namespace per docs/personal/domain.md §1 (rebuildup). Observable via the git remote URL in `.git/config`. Retired 2026-11-03 (Issue #832): the org profile is reachable (HTTP 200) but carries no contact affordance of its own — no issues, no discussions, no public address — so it was not a route a visitor could use to reach the owner. See docs/verification/contact/channel-verification-2026-11-03.md."
+			"url": "https://x.com/361do_sleep",
+			"active": true,
+			"$note": "Owner-published technical account (the same URL /links and /about list). Technology, tools and releases; the account a bug report or a build question belongs on."
+		},
+		{
+			"id": "x-design",
+			"label": "X (Design)",
+			"service": "x",
+			"handle": "@361do_design",
+			"purpose": "distribution",
+			"url": "https://x.com/361do_design",
+			"active": true,
+			"$note": "Owner-published design account (the same URL /links and /about list). Published works and distribution feedback."
+		},
+		{
+			"id": "x-samuido",
+			"label": "X (samuido)",
+			"service": "x",
+			"handle": "@samuido",
+			"purpose": "other",
+			"url": "https://x.com/samuido",
+			"active": true,
+			"$note": "Owner-published main account (the same URL /links and /about list). Anything that does not fit the three above."
 		},
 		{
 			"id": "github-rebuildup-my-web-2026",
 			"label": "GitHub (my-web-2026)",
-			"labelEn": "GitHub my-web-2026 repository",
+			"service": "github",
+			"handle": "rebuildup/my-web-2026",
 			"purpose": "technical",
 			"url": "https://github.com/rebuildup/my-web-2026",
-			"verified_at": "2026-11-03",
-			"active": true,
-			"$note": "canonical source repository. Observable via the git remote URL in `.git/config`. Re-verified 2026-11-03 (Issue #832): HTTP 200, and the repository is a route a visitor can use — Issues and Discussions are both enabled (`has_issues: true`, `has_discussions: true`) and /discussions answers 200."
-		},
-		{
-			"id": "yusuke-kim-com",
-			"label": "yusuke-kim.com",
-			"labelEn": "Personal site (2025 edition)",
-			"purpose": "distribution",
-			"url": "https://yusuke-kim.com",
-			"verified_at": "2026-11-03",
 			"active": false,
-			"$note": "canonical personal domain per docs/personal/domain.md §1 and docs/personal/owner.md Identity summary. The 2025 edition remains published there. Retired 2026-11-03 (Issue #832): the site answers 200, but it holds no contact route — /contact is 404 and no page carries a public address — so it could not be used to reach the owner from here. See docs/verification/contact/channel-verification-2026-11-03.md."
-		},
-		{
-			"id": "rebuildup-dev",
-			"label": "rebuildup.dev",
-			"labelEn": "Production origin",
-			"purpose": "distribution",
-			"url": "https://rebuildup.dev",
-			"verified_at": "2026-11-03",
-			"active": false,
-			"$note": "canonical production origin per AGENTS.md §4 (Canonical production domain). Retired 2026-11-03 (Issue #832): the link would point a visitor at this same origin, whose only contact route is the /contact page they are already on — a circular channel rather than a way to reach the owner. See docs/verification/contact/channel-verification-2026-11-03.md."
+			"$note": "Retired from /contact by the owner on 2026-12-24: this is the repository that renders the page a visitor is already on, so listing it here made the site's own source the only way to reach the person — and it presents a code repository as a personal contact route. The repository stays reachable from /links and from every page footer; it is simply not a channel. Kept in the file as the record of that decision."
 		}
 	]
 }

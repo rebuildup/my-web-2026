@@ -76,13 +76,20 @@ describe('embed privacy — the documents visitors receive (Issue #498)', () => 
 	it('adds no third-party request the host chrome did not already make', async () => {
 		const control = await htmlOf(CONTROL_PATH);
 		// Issue #876 — the webfonts are self-hosted and GA4 mounts only
-		// after consent, so SSR chrome references no third-party origin
-		// at all except the plain GitHub link in the footer chrome —
-		// a navigation href, not a subresource fetch. The subset
-		// assertion below therefore requires every
-		// Tool host document to be just as clean.
+		// after consent, so the SSR chrome references no third-party
+		// origin as a SUBRESOURCE. What it does carry is navigation
+		// hrefs: the published contact routes (Issue #1558 replaced the
+		// repository with the owner's own accounts as the contact
+		// routes). The subset assertion below therefore requires every
+		// Tool host document to be just as clean — no origin outside
+		// this navigation set.
 		const chrome = thirdPartyUrls(control.html);
-		expect(chrome).toEqual(['https://github.com/rebuildup/my-web-2026']);
+		expect(chrome.slice().sort()).toEqual([
+			'https://www.linkedin.com/in/yusuke-kimura-835055398/',
+			'https://x.com/361do_design',
+			'https://x.com/361do_sleep',
+			'https://x.com/samuido',
+		]);
 
 		for (const tool of embeddableTools()) {
 			const { status, html } = await htmlOf(`/tools/${tool.slug}`);

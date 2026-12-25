@@ -845,8 +845,8 @@ export function NowPage({
 					</h2>
 					<p lang="ja" className={sectionNote}>
 						現在地の記録は portfolio の case study
-						と活動タイムラインにも展開しています。仕事の相談・掲載の訂正は contact の verified
-						channel からどうぞ。
+						と活動タイムラインにも展開しています。仕事の相談・掲載の訂正は contact の
+						連絡経路からどうぞ。
 					</p>
 					<nav aria-label="次のページ" className={css(rowWrapGap3)}>
 						<Button as="a" href="/contact" variant="secondary" frame="subtle" size="sm">

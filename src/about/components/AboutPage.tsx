@@ -18,7 +18,7 @@ import {
 	eyebrowMonoSm,
 	eyebrowMonoXs,
 	noteSansSm,
-	sizeTitle,
+	pageTitleHero,
 } from '../../editorial/primitives/type/shared-styles.ts';
 import type { PortfolioProject } from '../../portfolio/data/schema.ts';
 import type { CareerEntry } from '../profile/career.ts';
@@ -233,17 +233,7 @@ function Hero({
 						<Badge tone="neutral">{identity.handle}</Badge>
 					</Cluster>
 				) : null}
-				<h1
-					id="about-hero-title"
-					className={css(sizeTitle, {
-						fontFamily: 'heading',
-						fontWeight: '700',
-						lineHeight: '1.25',
-						color: 'text.default',
-						margin: '0',
-						textWrap: 'balance',
-					})}
-				>
+				<h1 id="about-hero-title" className={css(pageTitleHero)}>
 					{identity.name}
 				</h1>
 				<p

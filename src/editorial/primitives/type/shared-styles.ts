@@ -48,6 +48,31 @@ export const sizeTitle = css.raw({
 	fontSize: { base: 'xl', lg: '2xl' },
 });
 
+/**
+ * The page-entry `h1` face on the Home basis (Issue #1558).
+ *
+ * Every rebuilt page entry (`/about` #1555, `/tools` #1560,
+ * `/contact` #1558) settled on the same six properties around
+ * `sizeTitle`: the heading family, `700`, `1.25` leading, the default
+ * ink, a zero margin, and `text-wrap: balance` so a Japanese title
+ * settles at a phrase boundary instead of stranding a two-character
+ * tail. Three copies of that literal is a missing primitive — the
+ * UI-contract C-7 rule says so, and the copies drift apart the moment
+ * one page is refined.
+ *
+ * The framing (`PageSection` rhythm / measure / cluster) stays the
+ * caller's: this owns the face, not the entry.
+ */
+export const pageTitleHero = css.raw({
+	margin: '0',
+	fontFamily: 'heading',
+	fontWeight: '700',
+	lineHeight: '1.25',
+	color: 'text.default',
+	textWrap: 'balance',
+	...sizeTitle,
+});
+
 export const eyebrowMonoXs = css.raw({
 	fontFamily: 'mono',
 	fontSize: 'xs',

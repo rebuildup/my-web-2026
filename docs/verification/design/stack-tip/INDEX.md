@@ -4,7 +4,17 @@
 一時提出し、repo 本体へ証跡を再蓄積しない」に従い、確定 tree の実画面だけを固定 SHA で
 参照できるようにするための入れ物です。
 
-撮影対象（最新）: スタック tip `482b` の HEAD `16bf0a681`（`release-0-26-4` = `f2e6e9bf9` へ
+撮影対象（最新）: スタック tip `482b`（HEAD `6947122bf`、`release-0-26-4` = `e6da05507`
+再同期済み）に 4 つの rebuild PR head を merge した複合 preview tree
+（merge `573338843` = #1603 → 1561・#1607 → 1567・#1601 → 1571・#1586 → 1566）を
+`pnpm run build` → `vite preview`（build 後に preview を起動し直した状態、
+`db:migrate:apply:local` 済みの `.tmp/d1state` persist）で配信し、Playwright
+`chromium` / `deviceScaleFactor: 1` / full-page PNG で撮影。差し替わったのは rebuild
+対象の 4 ページ 12 枚（`/keyboard`・`/activity`・`/projects/dotfiles`・
+`/portfolio/my-web-2026`）のみ。同じ tree で `layout:check` **ALL GATES PASS**
+（15 ページ × 4 viewport）、`validate:fast` **75/75 OK**。
+
+撮影対象（前回）: スタック tip `482b` の HEAD `16bf0a681`（`release-0-26-4` = `f2e6e9bf9` へ
 再同期した後の tree）を `pnpm run build` → `vite preview`（build 後に preview を起動し直した
 状態）で配信し、Playwright `chromium` / `deviceScaleFactor: 1` / full-page PNG で撮影。
 解析同意バーは「拒否する」で閉じた状態。同じ tree で `validate:fast` **75/75 OK**、
@@ -40,9 +50,9 @@ SP のサブピクセル差（`/portfolio`・`/portfolio/my-web-2026`・`/stack`
 | `about-pc1280.png` | /about | 1280×900 | 5621px |
 | `about-pc1440.png` | /about | 1440×900 | 5621px |
 | `about-sp390.png` | /about | 390×900 | 7742px |
-| `activity-pc1280.png` | /activity | 1280×900 | 9133px |
-| `activity-pc1440.png` | /activity | 1440×900 | 9133px |
-| `activity-sp390.png` | /activity | 390×900 | 20264px |
+| `activity-pc1280.png` | /activity | 1280×900 | 3898px |
+| `activity-pc1440.png` | /activity | 1440×900 | 3898px |
+| `activity-sp390.png` | /activity | 390×900 | 5262px |
 | `commission-pc1280.png` | /commission | 1280×900 | 2601px |
 | `commission-pc1440.png` | /commission | 1440×900 | 2601px |
 | `commission-sp390.png` | /commission | 390×900 | 3829px |
@@ -52,9 +62,9 @@ SP のサブピクセル差（`/portfolio`・`/portfolio/my-web-2026`・`/stack`
 | `home-pc1280.png` | /home | 1280×900 | 2696px |
 | `home-pc1440.png` | /home | 1440×900 | 2757px |
 | `home-sp390.png` | /home | 390×900 | 2573px |
-| `keyboard-pc1280.png` | /keyboard | 1280×900 | 2582px |
-| `keyboard-pc1440.png` | /keyboard | 1440×900 | 2582px |
-| `keyboard-sp390.png` | /keyboard | 390×900 | 3694px |
+| `keyboard-pc1280.png` | /keyboard | 1280×900 | 2477px |
+| `keyboard-pc1440.png` | /keyboard | 1440×900 | 2477px |
+| `keyboard-sp390.png` | /keyboard | 390×900 | 3742px |
 | `links-pc1280.png` | /links | 1280×900 | 1900px |
 | `links-pc1440.png` | /links | 1440×900 | 1900px |
 | `links-sp390.png` | /links | 390×900 | 2075px |
@@ -63,16 +73,16 @@ SP のサブピクセル差（`/portfolio`・`/portfolio/my-web-2026`・`/stack`
 | `now-sp390.png` | /now | 390×900 | 2656px |
 | `portfolio-pc1280.png` | /portfolio | 1280×900 | 1394px |
 | `portfolio-pc1440.png` | /portfolio | 1440×900 | 1394px |
-| `portfolio-slug-pc1280.png` | /portfolio-slug | 1280×900 | 1847px |
-| `portfolio-slug-pc1440.png` | /portfolio-slug | 1440×900 | 1847px |
-| `portfolio-slug-sp390.png` | /portfolio-slug | 390×900 | 2235px |
+| `portfolio-slug-pc1280.png` | /portfolio-slug | 1280×900 | 1945px |
+| `portfolio-slug-pc1440.png` | /portfolio-slug | 1440×900 | 1945px |
+| `portfolio-slug-sp390.png` | /portfolio-slug | 390×900 | 2037px |
 | `portfolio-sp390.png` | /portfolio | 390×900 | 2226px |
 | `privacy-pc1280.png` | /privacy | 1280×900 | 2271px |
 | `privacy-pc1440.png` | /privacy | 1440×900 | 2271px |
 | `privacy-sp390.png` | /privacy | 390×900 | 2918px |
-| `projects-dotfiles-pc1280.png` | /projects-dotfiles | 1280×900 | 2815px |
-| `projects-dotfiles-pc1440.png` | /projects-dotfiles | 1440×900 | 2815px |
-| `projects-dotfiles-sp390.png` | /projects-dotfiles | 390×900 | 3887px |
+| `projects-dotfiles-pc1280.png` | /projects-dotfiles | 1280×900 | 2470px |
+| `projects-dotfiles-pc1440.png` | /projects-dotfiles | 1440×900 | 2470px |
+| `projects-dotfiles-sp390.png` | /projects-dotfiles | 390×900 | 3207px |
 | `stack-pc1280.png` | /stack | 1280×900 | 4230px |
 | `stack-pc1440.png` | /stack | 1440×900 | 4230px |
 | `stack-sp390.png` | /stack | 390×900 | 6542px |

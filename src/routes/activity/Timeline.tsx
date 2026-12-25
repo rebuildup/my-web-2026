@@ -641,36 +641,18 @@ const filterRowLabelClassName = css({
 	marginInlineEnd: '1',
 });
 
-// The archive's year / kind filter chip — a pressable pill whose selected
-// state is carried by `aria-pressed`, never hue alone. The control is the
-// page's own vocabulary (its only consumer is this archive), so the chrome
-// lives here rather than as a shared primitive.
-const filterChipClassName = css({
-	display: 'inline-flex',
-	alignItems: 'center',
-	height: '8',
-	paddingInline: '4',
-	borderRadius: 'full',
-	borderWidth: '1px',
-	borderStyle: 'solid',
-	fontFamily: 'sans',
-	fontSize: 'sm',
-	fontWeight: '600',
-	cursor: 'pointer',
-	transition: 'background-color 120ms ease, color 120ms ease',
-	_focusVisible: {
-		outline: '2px solid {colors.border.focus}',
-		outlineOffset: '2px',
-	},
+// The archive's year / kind filter chip — the `Button` primitive's
+// `secondary`/`pill` face (the Home hairline chip), whose selected state
+// is carried by `aria-pressed`, never hue alone. Only the pressed delta
+// is page-owned; the control's geometry and frame stay the primitive's
+// (ADR-0022 C-6).
+const filterChipPressedClassName = css({
 	'&[aria-pressed="true"]': {
-		borderColor: 'border.strong',
 		backgroundColor: 'bg.accent',
 		color: 'text.inverse',
 	},
-	'&[aria-pressed="false"]': {
-		borderColor: 'border.subtle',
-		backgroundColor: 'bg.surface',
-		color: 'text.default',
+	'&[aria-pressed="true"] [data-btn-frame]': {
+		borderColor: 'border.strong',
 	},
 });
 
@@ -684,9 +666,17 @@ function FilterChip({
 	children: ReactNode;
 }) {
 	return (
-		<button type="button" aria-pressed={active} onClick={onClick} className={filterChipClassName}>
+		<Button
+			variant="secondary"
+			size="sm"
+			shape="pill"
+			frame="subtle"
+			aria-pressed={active}
+			onClick={onClick}
+			className={filterChipPressedClassName}
+		>
 			{children}
-		</button>
+		</Button>
 	);
 }
 

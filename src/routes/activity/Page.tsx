@@ -76,7 +76,6 @@ const closingLayoutClassName = css({
 });
 
 const closingCopyClassName = css({
-	maxWidth: '{sizes.measure}',
 	minWidth: '0',
 });
 

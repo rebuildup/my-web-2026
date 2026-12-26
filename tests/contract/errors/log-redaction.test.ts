@@ -181,7 +181,7 @@ describe('home loaders — an upstream that echoes the request cannot poison the
 		expectNoCanary(logged, 'home.access count console');
 	});
 
-	it('getHomeReactionsImpl returns the empty-aggregate shape and logs nothing sensitive', async () => {
+	it('getHomeReactionsImpl disables the widget and logs only the status on failure', async () => {
 		const envLike = { MY_WEB_2026_CONSUMER_API_KEY: CANARY_TOKEN };
 		let result: Awaited<ReturnType<typeof getHomeReactionsImpl>> | undefined;
 		const logged = await captureConsole(async () => {
@@ -194,7 +194,7 @@ describe('home loaders — an upstream that echoes the request cannot poison the
 				null,
 			);
 		});
-		expect(result?.enabled).toBe(true);
+		expect(result?.enabled).toBe(false);
 		expect(result?.aggregates).toEqual([]);
 		expectNoCanary(logged, 'home.reactions console');
 		expect(logged).toContain('502');

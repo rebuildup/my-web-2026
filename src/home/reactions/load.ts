@@ -81,14 +81,9 @@ const reactionsLogger = createAuditLogger('home.reactions');
  * `HomeReactionsData.catalog` so the widget renders the up-to-date
  * slug set; the write path validates against the same catalog.
  *
- * Graceful degradation: if the API key is missing (operator has not
- * run the bootstrap yet), `getHomeReactions` returns an empty list
- * and the write fns short-circuit. The widget renders a disabled
- * state in that case — see `widget.tsx`. The same rule applies to
- * the DB-backed catalog read: it is best-effort (see
- * `loadCatalogDegraded`) because a storage failure must not turn the
- * highest-traffic public page into a rendered D1 error (Issue
- * #457).
+ * A failed dependency makes the optional widget unavailable (#457,
+ * #1741). Only a validated response can represent zero reactions.
+ * Keep the page and its other actions independent of this read.
  *
  * Upstream origin: the loader self-calls `/api/v1/reactions` and
  * `/api/v1/access/*` against the same origin it was invoked from.
@@ -151,6 +146,8 @@ export interface HomeReactionMutationResult {
 	ok: boolean;
 	reason?:
 		| 'api_key_unconfigured'
+		| 'actor_issued'
+		| 'actor_missing'
 		| 'upstream_error'
 		| 'invalid_body'
 		| 'rate_limited'
@@ -177,168 +174,189 @@ export interface HomeReactionsRequestContext {
 }
 
 /**
- * Best-effort catalog read for the public home surfaces.
- *
- * The catalog is a *widget input*, not the page: when it cannot be
- * read (D1 outage, a deployment whose `reaction_emoji_catalog`
- * migration has not run) the reactions widget renders with no
- * catalog instead of the whole `/` route throwing. Before Issue #457
- * this read was unguarded, so the provider's message
- * (`D1_ERROR: no such table: reaction_emoji_catalog: SQLITE_ERROR`)
- * reached the highest-traffic public screen through TanStack Start's
- * `ShallowErrorPlugin`.
- *
- * This mirrors the sibling home loaders, which already degrade rather
- * than throw (`getHomeCounter` in `src/home/access/load.ts`,
- * `probeCloudflareHealth` in `src/cloudflare/health.ts`). The internal
- * error goes to the redacting logger only; the visitor sees an empty
- * catalog.
+ * Optional UI gets a finite wait even if a transport ignores abort or
+ * the headers arrive but the body never finishes. D1 has no AbortSignal.
+ * Race its read too, and never keep a timer after the operation settled.
  */
-async function loadCatalogDegraded(db: D1Database | null): Promise<readonly CatalogEntry[]> {
-	if (!db) return [];
+export async function withReactionDeadline<T>(
+	milliseconds: number,
+	work: (signal: AbortSignal) => Promise<T>,
+): Promise<T> {
+	const controller = new AbortController();
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const expired = new Promise<never>((_, reject) => {
+		timer = setTimeout(() => {
+			controller.abort();
+			reject(new Error('Reaction request timed out'));
+		}, milliseconds);
+	});
 	try {
-		return await loadCatalog(db);
-	} catch (err) {
-		reactionsLogger.error('catalog read failed — degrading to an empty catalog', err);
-		return [];
+		return await Promise.race([work(controller.signal), expired]);
+	} finally {
+		clearTimeout(timer);
 	}
 }
 
-/**
- * Call the upstream reactions API without letting a transport failure
- * escape the loader.
- *
- * The self-call targets the same Worker, so a rejection here means the
- * request never got an answer at all. Letting that reject would throw
- * the `/` route loader — the same rendered-error-screen path the
- * catalog read had. The upstream 4xx/5xx answer is already redacted by
- * the external boundary; a rejected `fetch` carries no contract at all,
- * so it degrades to the same empty widget state. Returns `null` when
- * the call could not be completed.
- */
-async function fetchUpstreamSafely(
-	operation: 'get' | 'add' | 'remove',
-	fetcher: typeof fetch,
-	url: string,
-	init: RequestInit,
-): Promise<Response | null> {
-	try {
-		return await fetcher(url, init);
-	} catch (err) {
-		reactionsLogger.error(`upstream ${operation} could not be reached`, err);
-		return null;
-	}
+function unavailable(target: string): HomeReactionsData {
+	return { target_key: target, enabled: false, aggregates: [], viewer_reactions: [], catalog: [] };
 }
 
-/**
- * Read-only upstream caller for `getHomeReactions`. Returns the parsed
- * payload; callers decide how to render. Returns `enabled: false`
- * when the upstream API key is not configured so the caller can
- * short-circuit to the disabled widget state.
- *
- * Also reads the DB-backed catalog (`reaction_emoji_catalog`) once
- * per call. The loader runs inside the Worker, so `env.DB` is the
- * canonical D1 binding. The catalog read is best-effort — see
- * `loadCatalogDegraded`.
- */
+function pageReactions(
+	payload: unknown,
+	target: string,
+	catalog: readonly CatalogEntry[],
+	hasActor: boolean,
+): HomeReactionsData {
+	// Keep the upstream response schema inside the server read. A top-level
+	// initializer would also construct these validators in every client route.
+	const Reaction = z.object({
+		kind: ReactionKindSchema,
+		value: z.string().min(1).max(64),
+	});
+	const ReactionRead = z.object({
+		target_key: TargetKeySchema,
+		aggregates: z.array(Reaction.extend({ count: z.number().int().positive() })),
+		viewer_reactions: z.array(Reaction).optional(),
+	});
+	const parsed = ReactionRead.safeParse(payload);
+	if (!parsed.success || parsed.data.target_key !== target) return unavailable(target);
+	const { aggregates, viewer_reactions: selection } = parsed.data;
+	if (hasActor ? !selection : selection?.length) return unavailable(target);
+	// A duplicated or dangling selection would make the next toggle
+	// remove the wrong item or report a count that never existed.
+	const keys = new Set<string>();
+	for (const { kind, value } of aggregates) {
+		const key = `${kind}:${value}`;
+		if (keys.has(key)) return unavailable(target);
+		if (
+			kind === 'emoji'
+				? value.length > MAX_EMOJI_SLUG_LEN || !value.trim()
+				: !/^[a-zA-Z0-9_-]+$/.test(value)
+		)
+			return unavailable(target);
+		keys.add(key);
+	}
+	for (const { kind, value } of selection ?? []) {
+		if (!keys.delete(`${kind}:${value}`)) return unavailable(target);
+	}
+	return {
+		target_key: target,
+		aggregates,
+		viewer_reactions: selection ?? [],
+		catalog,
+		enabled: true,
+	};
+}
+
 export async function getHomeReactionsImpl(
 	envLike: HomeReactionsEnv,
 	ctx: HomeReactionsRequestContext,
 	target: string,
 	upstreamOrigin: string,
 	fetcher: typeof fetch = fetch,
-	db: D1Database | null = (envLike.DB ?? null) as D1Database | null,
+	db: D1Database | null = envLike.DB ?? null,
 	dataSource?: DataSourceDescriptor,
 ): Promise<HomeReactionsData> {
-	// Issue #377 — in the production-readonly development mode the
-	// API path cannot answer (the development API key is not a row in
-	// the production database, and every API answer is scoped to the
-	// calling principal), so the aggregates are read straight from the
-	// binding. The catalog was already read from the binding, so the
-	// widget shows the production emoji catalogue as well.
-	if (dataSource?.production_binding_read) {
-		const catalog = db ? await loadCatalogDegraded(db) : [];
-		if (!db) {
-			return {
-				target_key: target,
-				aggregates: [],
-				viewer_reactions: [],
-				catalog,
-				enabled: false,
-			};
-		}
-		try {
-			const aggregates = await readProductionReactionAggregates(db, target);
-			return {
-				target_key: target,
-				aggregates,
-				viewer_reactions: [],
-				catalog,
-				enabled: true,
-			};
-		} catch (err) {
-			reactionsLogger.error('production reaction aggregate read failed', err);
-			return { target_key: target, aggregates: [], viewer_reactions: [], catalog, enabled: true };
-		}
-	}
-	const apiKey = envLike.MY_WEB_2026_CONSUMER_API_KEY;
-	if (!apiKey || apiKey.length === 0) {
-		reactionsLogger.warn('consumer API key not configured — returning empty');
-		return {
-			target_key: target,
-			aggregates: [],
-			viewer_reactions: [],
-			catalog: [],
-			enabled: false,
-		};
-	}
-	// Forward the visitor's actor id (if any) so the upstream GET
-	// returns `viewer_reactions` alongside the public aggregates.
-	// First-time visitors have no cookie yet → no `actor_id` query
-	// param → upstream returns the legacy shape (no viewer state),
-	// which we mirror as `[]` here.
-	const existingActorId = readActorIdFromCookieHeader(ctx.cookie);
-	const query = new URLSearchParams({ target });
-	if (existingActorId) query.set('actor_id', existingActorId);
-	const upstream = `${upstreamOrigin}/api/v1/reactions?${query.toString()}`;
-	const [response, catalog] = await Promise.all([
-		fetchUpstreamSafely('get', fetcher, upstream, {
-			method: 'GET',
-			headers: {
-				authorization: `Bearer ${apiKey}`,
-				accept: 'application/json',
-			},
-		}),
-		db ? loadCatalogDegraded(db) : Promise.resolve([] as readonly CatalogEntry[]),
-	]);
-	if (response === null) {
-		return { target_key: target, aggregates: [], viewer_reactions: [], catalog, enabled: true };
-	}
-	if (!response.ok) {
-		reactionsLogger.error('upstream failed (GET)', {
-			status: response.status,
-			body: await response.text(),
+	try {
+		return await withReactionDeadline(3000, async (signal) => {
+			if (dataSource?.production_binding_read) {
+				if (!db) return unavailable(target);
+				const [catalog, aggregates] = await Promise.all([
+					loadCatalog(db),
+					readProductionReactionAggregates(db, target),
+				]);
+				return pageReactions({ target_key: target, aggregates }, target, catalog, false);
+			}
+			const key = envLike.MY_WEB_2026_CONSUMER_API_KEY;
+			if (!key) {
+				reactionsLogger.warn('consumer API key not configured');
+				return unavailable(target);
+			}
+			const actor = readActorIdFromCookieHeader(ctx.cookie);
+			const query = new URLSearchParams({ target });
+			if (actor) query.set('actor_id', actor);
+			const [payload, catalog] = await Promise.all([
+				fetcher(`${upstreamOrigin}/api/v1/reactions?${query}`, {
+					method: 'GET',
+					headers: { authorization: `Bearer ${key}`, accept: 'application/json' },
+					signal,
+				}).then((response) => {
+					if (!response.ok) {
+						reactionsLogger.warn('upstream failed (GET)', { status: response.status });
+						return null;
+					}
+					return response.json();
+				}),
+				db ? loadCatalog(db) : [],
+			]);
+			return pageReactions(payload, target, catalog, !!actor);
 		});
-		return { target_key: target, aggregates: [], viewer_reactions: [], catalog, enabled: true };
+	} catch {
+		reactionsLogger.warn('reaction read unavailable');
+		return unavailable(target);
 	}
-	const payload = (await response.json()) as {
-		target_key?: string;
-		aggregates?: readonly ReactionAggregate[];
-		viewer_reactions?: readonly { kind: 'emoji' | 'image'; value: string }[];
-	};
-	return {
-		target_key: payload.target_key ?? target,
-		aggregates: payload.aggregates ?? [],
-		viewer_reactions: payload.viewer_reactions ?? [],
-		catalog,
-		enabled: true,
-	};
+}
+
+/** The server function transport can also fail during in-app navigation. */
+export async function loadPageReactions(target: string): Promise<HomeReactionsData> {
+	try {
+		// Leave time for the server to return its own unavailable state.
+		const result = await withReactionDeadline(5000, (signal) =>
+			getHomeReactions({ data: { target }, signal }),
+		);
+		return result?.target_key === target ? result : unavailable(target);
+	} catch {
+		return unavailable(target);
+	}
+}
+
+async function submitReaction(
+	method: 'PUT' | 'DELETE',
+	fetcher: typeof fetch,
+	origin: string,
+	apiKey: string,
+	body: { target_key: string; actor_id: string; kind: 'emoji' | 'image'; value: string },
+): Promise<HomeReactionMutationResult> {
+	const failed = { ok: false, reason: 'upstream_error' } as const;
+	try {
+		return await withReactionDeadline<HomeReactionMutationResult>(8000, async (signal) => {
+			const response = await fetcher(`${origin}/api/v1/reactions`, {
+				method,
+				headers: {
+					authorization: `Bearer ${apiKey}`,
+					accept: 'application/json',
+					'content-type': 'application/json',
+					origin,
+				},
+				body: JSON.stringify(body),
+				signal,
+			});
+			if (response.status === 429) return { ok: false, reason: 'rate_limited' };
+			if (!response.ok) {
+				reactionsLogger.warn('reaction write failed', { status: response.status });
+				return failed;
+			}
+			const payload: unknown = await response.json();
+			if (!payload || typeof payload !== 'object') return failed;
+			if (method === 'PUT') {
+				return 'created' in payload && typeof payload.created === 'boolean'
+					? { ok: true, created: payload.created }
+					: failed;
+			}
+			return 'deleted' in payload && typeof payload.deleted === 'boolean'
+				? { ok: true, deleted: payload.deleted }
+				: failed;
+		});
+	} catch {
+		reactionsLogger.warn('reaction write unavailable');
+		return failed;
+	}
 }
 
 /**
  * Read the existing actor id from the request cookie, or generate a
  * fresh one and return a `Set-Cookie` header value the caller can
- * attach to the SSR response.
+ * attach to the first explicit reaction request.
  */
 export function resolveOrIssueActorId(
 	cookieHeader: string | undefined | null,
@@ -354,10 +372,10 @@ export function resolveOrIssueActorId(
 }
 
 async function loadCatalogForWrite(envLike: HomeReactionsEnv): Promise<readonly CatalogEntry[]> {
-	// Same degradation rule as the read path (Issue #457): a failed
-	// catalog read makes the emoji look unregistered, which the write
-	// paths answer as `invalid_body` — never as a throw.
-	return loadCatalogDegraded((envLike.DB ?? null) as D1Database | null);
+	const db = envLike.DB;
+	if (!db) return [];
+	// Include disabled slugs so a picker cannot register one again.
+	return withReactionDeadline(3000, () => loadCatalog(db, { includeDisabled: true }));
 }
 
 export async function addHomeReactionImpl(
@@ -387,7 +405,8 @@ export async function addHomeReactionImpl(
 			return { ok: false, reason: 'invalid_body' };
 		}
 		const db = (envLike.DB ?? null) as D1Database | null;
-		const catalog = await loadCatalogForWrite(envLike);
+		const catalog = await loadCatalogForWrite(envLike).catch(() => null);
+		if (!catalog) return { ok: false, reason: 'upstream_error' };
 		const existing = catalog.find((entry) => entry.slug === slug);
 		if (existing && !existing.enabled) {
 			// Admin explicitly disabled this slug — even auto-register
@@ -411,8 +430,8 @@ export async function addHomeReactionImpl(
 			if (!db) return { ok: false, reason: 'invalid_body' };
 			try {
 				await insertCatalogEntry(db, { slug, codepoint, created_by: 'visitor' }, Date.now());
-			} catch (err) {
-				reactionsLogger.error('auto-register failed', err);
+			} catch {
+				reactionsLogger.warn('auto-register failed');
 				return { ok: false, reason: 'invalid_body' };
 			}
 		}
@@ -429,37 +448,12 @@ export async function addHomeReactionImpl(
 	// for the cookie, and the next request would read B and not find
 	// the row the visitor just created (P1 review finding).
 	if (!isWellFormedActorId(actorId)) return { ok: false, reason: 'invalid_body' };
-	const upstream = `${upstreamOrigin}/api/v1/reactions`;
-	const response = await fetchUpstreamSafely('add', fetcher, upstream, {
-		method: 'PUT',
-		headers: {
-			authorization: `Bearer ${apiKey}`,
-			accept: 'application/json',
-			'content-type': 'application/json',
-			// Issue #440: declare the origin this same-origin self-call
-			// is made from so the boundary's CSRF guard accepts it. The
-			// request URL is `${upstreamOrigin}/api/v1/reactions`, so
-			// `upstreamOrigin` is its origin by construction.
-			origin: upstreamOrigin,
-		},
-		body: JSON.stringify({
-			target_key: input.target,
-			actor_id: actorId,
-			kind: input.kind,
-			value: input.value,
-		}),
+	return submitReaction('PUT', fetcher, upstreamOrigin, apiKey, {
+		target_key: input.target,
+		actor_id: actorId,
+		kind: input.kind,
+		value: input.value,
 	});
-	if (response === null) return { ok: false, reason: 'upstream_error' };
-	if (response.status === 429) return { ok: false, reason: 'rate_limited' };
-	if (!response.ok) {
-		reactionsLogger.error('upstream failed (PUT)', {
-			status: response.status,
-			body: await response.text(),
-		});
-		return { ok: false, reason: 'upstream_error' };
-	}
-	const payload = (await response.json()) as { created?: boolean };
-	return { ok: true, created: payload.created === true };
 }
 
 export async function removeHomeReactionImpl(
@@ -479,8 +473,9 @@ export async function removeHomeReactionImpl(
 		return { ok: false, reason: 'production_readonly' };
 	}
 	if (input.kind === 'emoji') {
+		const catalog = await loadCatalogForWrite(envLike).catch(() => null);
+		if (!catalog) return { ok: false, reason: 'upstream_error' };
 		try {
-			const catalog = await loadCatalogForWrite(envLike);
 			validateEmojiSlug(catalog, input.value);
 		} catch {
 			return { ok: false, reason: 'invalid_body' };
@@ -489,28 +484,12 @@ export async function removeHomeReactionImpl(
 	// Same `actorId` atomicity note as `addHomeReactionImpl` above —
 	// resolved in the handler so PUT body and Set-Cookie agree.
 	if (!isWellFormedActorId(actorId)) return { ok: false, reason: 'invalid_body' };
-	const upstream = `${upstreamOrigin}/api/v1/reactions`;
-	const response = await fetchUpstreamSafely('remove', fetcher, upstream, {
-		method: 'DELETE',
-		headers: {
-			authorization: `Bearer ${apiKey}`,
-			accept: 'application/json',
-			'content-type': 'application/json',
-			// Same-origin self-call — see the PUT path above (Issue #440).
-			origin: upstreamOrigin,
-		},
-		body: JSON.stringify({
-			target_key: input.target,
-			actor_id: actorId,
-			kind: input.kind,
-			value: input.value,
-		}),
+	return submitReaction('DELETE', fetcher, upstreamOrigin, apiKey, {
+		target_key: input.target,
+		actor_id: actorId,
+		kind: input.kind,
+		value: input.value,
 	});
-	if (response === null) return { ok: false, reason: 'upstream_error' };
-	if (response.status === 429) return { ok: false, reason: 'rate_limited' };
-	if (!response.ok) return { ok: false, reason: 'upstream_error' };
-	const payload = (await response.json()) as { deleted?: boolean };
-	return { ok: true, deleted: payload.deleted === true };
 }
 
 function readRequestContext(): HomeReactionsRequestContext {
@@ -526,13 +505,7 @@ export const getHomeReactions = createServerFn({ method: 'GET' })
 	.validator(GetInput)
 	.handler(async ({ data }): Promise<HomeReactionsData> => {
 		if (!isValidReactionTarget(data.target)) {
-			return {
-				target_key: data.target,
-				aggregates: [],
-				viewer_reactions: [],
-				catalog: [],
-				enabled: false,
-			};
+			return unavailable(data.target);
 		}
 		const { env } = await import('cloudflare:workers');
 		const envLike = env as unknown as HomeReactionsEnv;
@@ -558,11 +531,22 @@ export const addHomeReaction = createServerFn({ method: 'POST' })
 		const { env } = await import('cloudflare:workers');
 		const envLike = env as unknown as HomeReactionsEnv;
 		const ctx = readRequestContext();
-		const { actorId, setCookieHeader } = resolveOrIssueActorId(ctx.cookie, ctx.proto === 'https');
-		if (!isWellFormedActorId(actorId)) return { ok: false, reason: 'invalid_body' };
 		const { resolveHomeDataSource } = await import('../status/data-source.ts');
 		const dataSource = await resolveHomeDataSource(envLike);
-		const result = await addHomeReactionImpl(
+		if (dataSource.write_policy === 'read-only') {
+			return { ok: false, reason: 'production_readonly' };
+		}
+		if (!envLike.MY_WEB_2026_CONSUMER_API_KEY) {
+			return { ok: false, reason: 'api_key_unconfigured' };
+		}
+		// Only start a write when the visitor has returned the HttpOnly cookie.
+		// A lost first response must never leave a row with an unreachable actor.
+		const { actorId, setCookieHeader } = resolveOrIssueActorId(ctx.cookie, ctx.proto === 'https');
+		if (setCookieHeader) {
+			setResponseHeader('Set-Cookie', setCookieHeader);
+			return { ok: false, reason: 'actor_issued' };
+		}
+		return addHomeReactionImpl(
 			envLike,
 			ctx,
 			data,
@@ -571,8 +555,6 @@ export const addHomeReaction = createServerFn({ method: 'POST' })
 			undefined,
 			dataSource,
 		);
-		if (setCookieHeader && result.ok) setResponseHeader('Set-Cookie', setCookieHeader);
-		return result;
 	});
 
 export const removeHomeReaction = createServerFn({ method: 'POST' })
@@ -584,11 +566,11 @@ export const removeHomeReaction = createServerFn({ method: 'POST' })
 		const { env } = await import('cloudflare:workers');
 		const envLike = env as unknown as HomeReactionsEnv;
 		const ctx = readRequestContext();
-		const { actorId, setCookieHeader } = resolveOrIssueActorId(ctx.cookie, ctx.proto === 'https');
-		if (!isWellFormedActorId(actorId)) return { ok: false, reason: 'invalid_body' };
 		const { resolveHomeDataSource } = await import('../status/data-source.ts');
 		const dataSource = await resolveHomeDataSource(envLike);
-		const result = await removeHomeReactionImpl(
+		const actorId = readActorIdFromCookieHeader(ctx.cookie);
+		if (!actorId) return { ok: false, reason: 'actor_missing' };
+		return removeHomeReactionImpl(
 			envLike,
 			ctx,
 			data,
@@ -597,7 +579,5 @@ export const removeHomeReaction = createServerFn({ method: 'POST' })
 			undefined,
 			dataSource,
 		);
-		if (setCookieHeader && result.ok) setResponseHeader('Set-Cookie', setCookieHeader);
-		return result;
 	});
 export { HOME_REACTIONS_TARGET } from '../../reactions/targets.ts';

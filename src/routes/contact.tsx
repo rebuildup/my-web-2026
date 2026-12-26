@@ -6,8 +6,8 @@ import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx
 import { PageClosing } from '../editorial/primitives/blocks/PageClosing.tsx';
 import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
 import { getCompactPrivacyNotice } from '../home/privacy/load.ts';
-import { getHomeReactions } from '../home/public.ts';
-import { ReactionsWidget } from '../home/reactions/widget.tsx';
+import { loadPageReactions } from '../home/public.ts';
+import { PageReactions } from '../home/reactions/widget.tsx';
 
 /**
  * `/contact` route (Issue #103, Issue #199).
@@ -38,12 +38,8 @@ export const CONTACT_REACTIONS_TARGET = 'contact-page';
 export const Route = createFileRoute('/contact')({
 	loader: async () => {
 		const { channels, unverifiableCount } = await getContactChannels();
-		const [reactions, privacyNotice] = await Promise.all([
-			getHomeReactions({ data: { target: CONTACT_REACTIONS_TARGET } }),
-			// Issue #370 — compact data-notice pointer for the reaction
-			// surface below (see `src/routes/about.tsx`).
-			getCompactPrivacyNotice(),
-		]);
+		const reactions = loadPageReactions(CONTACT_REACTIONS_TARGET);
+		const privacyNotice = await getCompactPrivacyNotice();
 		return {
 			channels,
 			empty: channels.length === 0,
@@ -84,7 +80,7 @@ function ContactRoute() {
 			    the reaction widget on the reading measure, the retention
 			    pointer as its footnote. Not a hand-rolled wrapper. */}
 			<PageClosing
-				reactions={<ReactionsWidget data={reactions} />}
+				reactions={<PageReactions data={reactions} />}
 				notice={<PrivacyNoticeCompact {...privacyNotice} />}
 			/>
 		</>

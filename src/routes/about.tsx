@@ -9,8 +9,8 @@ import { composeSocialCard } from '../editorial/share';
 import { PersonJsonLd } from '../editorial/structured-data';
 import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
 import { getCompactPrivacyNotice } from '../home/privacy/load.ts';
-import { getHomeReactions } from '../home/public.ts';
-import { ReactionsWidget } from '../home/reactions/widget.tsx';
+import { loadPageReactions } from '../home/public.ts';
+import { PageReactions } from '../home/reactions/widget.tsx';
 
 /**
  * `/about` — single page route (Issue #102, Issue #199).
@@ -61,9 +61,9 @@ export const ABOUT_REACTIONS_TARGET = 'about-page';
 
 export const Route = createFileRoute('/about')({
 	loader: async () => {
-		const [data, reactions, privacyNotice] = await Promise.all([
+		const reactions = loadPageReactions(ABOUT_REACTIONS_TARGET);
+		const [data, privacyNotice] = await Promise.all([
 			loadAboutPage({ data: undefined }),
-			getHomeReactions({ data: { target: ABOUT_REACTIONS_TARGET } }),
 			// Issue #370 — the compact data-notice pointer. The widget
 			// below can issue `mw_actor_id` and write a `reactions` row,
 			// so the page carries the one-line disclosure that links to
@@ -130,7 +130,7 @@ function AboutRoute() {
 				footerExtras={
 					<PageClosing
 						measuredByParent
-						reactions={<ReactionsWidget data={reactions} />}
+						reactions={<PageReactions data={reactions} />}
 						notice={<PrivacyNoticeCompact {...privacyNotice} />}
 					/>
 				}

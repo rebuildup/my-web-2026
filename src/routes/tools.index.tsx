@@ -40,8 +40,8 @@ import {
 } from '../editorial/primitives/type/shared-styles.ts';
 import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
 import { getCompactPrivacyNotice } from '../home/privacy/load.ts';
-import { getHomeReactions } from '../home/public.ts';
-import { ReactionsWidget } from '../home/reactions/widget.tsx';
+import { loadPageReactions } from '../home/public.ts';
+import { PageReactions } from '../home/reactions/widget.tsx';
 import { listToolIndexEntries } from '../tools/public.ts';
 import type { ToolIndexEntry } from '../tools/public.ts';
 
@@ -96,14 +96,8 @@ export const Route = createFileRoute('/tools/')({
 		// boundary (`src/tools/public.ts`) — the client bundle and the
 		// hydration payload only ever see `ToolIndexEntry` card fields.
 		const { available, planned } = await listToolIndexEntries();
-		const [reactions, privacyNotice] = await Promise.all([
-			getHomeReactions({
-				data: { target: TOOLS_INDEX_REACTIONS_TARGET },
-			}),
-			// Issue #370 — compact data-notice pointer for the reaction
-			// surface below (see `src/routes/about.tsx`).
-			getCompactPrivacyNotice(),
-		]);
+		const reactions = loadPageReactions(TOOLS_INDEX_REACTIONS_TARGET);
+		const privacyNotice = await getCompactPrivacyNotice();
 		return { available, planned, reactions, privacyNotice };
 	},
 	head: () => {
@@ -486,7 +480,7 @@ function ToolsIndexRoute() {
 			    `/contact` nested it in a Container; both now resolve to
 			    the same reading measure and the same page-end position. */}
 				<PageClosing
-					reactions={<ReactionsWidget data={reactions} />}
+					reactions={<PageReactions data={reactions} />}
 					notice={<PrivacyNoticeCompact {...privacyNotice} />}
 				/>
 			</main>

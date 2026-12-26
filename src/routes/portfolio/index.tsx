@@ -20,8 +20,8 @@ import { bodySansMd, focusRing, pageTitle } from '../../editorial/primitives/typ
 import { composeSocialCard } from '../../editorial/share';
 import { PrivacyNoticeCompact } from '../../home/privacy/compact.tsx';
 import { getCompactPrivacyNotice } from '../../home/privacy/load.ts';
-import { getHomeReactions } from '../../home/public.ts';
-import { ReactionsWidget } from '../../home/reactions/widget.tsx';
+import { loadPageReactions } from '../../home/public.ts';
+import { PageReactions } from '../../home/reactions/widget.tsx';
 import { MediaPlaceholder } from '../../portfolio/components/MediaPlaceholder.tsx';
 import { ProjectCard } from '../../portfolio/components/cards/Tile.tsx';
 import { PortfolioMediaFigure } from '../../portfolio/components/lists/Media.tsx';
@@ -97,9 +97,9 @@ export const Route = createFileRoute('/portfolio/')({
 		// the index page needs the WHOLE published catalogue to compute
 		// the overview counts and the featured picks honestly — a
 		// 100-row default would silently misstate them.
-		const [all, reactions, privacyNotice] = await Promise.all([
+		const reactions = loadPageReactions(PORTFOLIO_REACTIONS_TARGET);
+		const [all, privacyNotice] = await Promise.all([
 			listPortfolioProjects({ data: { limit: 500 } }),
-			getHomeReactions({ data: { target: PORTFOLIO_REACTIONS_TARGET } }),
 			// Issue #370 — compact data-notice pointer for the reaction
 			// surface on this page (see `src/routes/about.tsx`).
 			getCompactPrivacyNotice(),
@@ -220,7 +220,7 @@ function PortfolioRoute() {
 				    as the body and as every other public page's end. */}
 				<PageClosing
 					measuredByParent
-					reactions={<ReactionsWidget data={reactions} />}
+					reactions={<PageReactions data={reactions} />}
 					notice={<PrivacyNoticeCompact {...privacyNotice} />}
 				/>
 			</main>

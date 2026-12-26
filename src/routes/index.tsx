@@ -34,10 +34,10 @@ import { getDiscordPresence } from '../home/public';
 import {
 	HOME_REACTIONS_TARGET,
 	getHomeCounter,
-	getHomeReactions,
+	loadPageReactions,
 	recordHomeHit,
 } from '../home/public';
-import { ReactionsWidget } from '../home/reactions/widget';
+import { PageReactions } from '../home/reactions/widget';
 import { socialIcons } from '../home/social-icons.ts';
 import { listHomeWorks } from '../portfolio/public';
 
@@ -72,10 +72,8 @@ export const Route = createFileRoute('/')({
 		const discordPresence = optionalHomeData((signal) => getDiscordPresence({ signal }));
 		// Home no longer renders the incident list, status probes or project
 		// timeline. Their own pages remain responsible for those reads.
-		const [works, reactions] = await Promise.all([
-			optionalHomeData((signal) => listHomeWorks({ signal })),
-			getHomeReactions({ data: { target: HOME_REACTIONS_TARGET } }),
-		]);
+		const reactions = loadPageReactions(HOME_REACTIONS_TARGET);
+		const works = await optionalHomeData((signal) => listHomeWorks({ signal }));
 		return { works: works ?? [], reactions, counter, discordPresence };
 	},
 	/**
@@ -1411,7 +1409,7 @@ function HomeRoute() {
 					</h2>
 					<ProfileBands />
 				</section>
-				<ReactionsWidget data={data.reactions} />
+				<PageReactions data={data.reactions} />
 				<HomeFooter />
 			</main>
 			<PetCompanion />

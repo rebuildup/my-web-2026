@@ -1,9 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { css } from '../../styled-system/css';
 import { PublicNav } from '../editorial/menu';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
-import { Container } from '../editorial/primitives/layout/Container.tsx';
+import { PageClosing } from '../editorial/primitives/blocks/PageClosing.tsx';
 import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
 import { getCompactPrivacyNotice } from '../home/privacy/load.ts';
 import { getHomeReactions } from '../home/public.ts';
@@ -67,15 +66,12 @@ function ProjectsDotfilesRoute() {
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
 			<DotfilesIntroductionPage view={view} />
-			<ReactionsWidget data={reactions} />
-			{/* Issue #1298 — same closing treatment as /contact and
-			    /tools: the privacy pointer is one muted line, not a
-			    padded legal band after the provenance section. */}
-			<div className={css({ paddingBlock: '8' })}>
-				<Container>
-					<PrivacyNoticeCompact {...privacyNotice} bare />
-				</Container>
-			</div>
+			{/* Issue #1657 — the shared closing band (same measure and
+			    same page-end position as /contact and /tools). */}
+			<PageClosing
+				reactions={<ReactionsWidget data={reactions} />}
+				notice={<PrivacyNoticeCompact {...privacyNotice} />}
+			/>
 		</>
 	);
 }

@@ -632,13 +632,18 @@ describe('the fixture still mirrors the shipped tokens', () => {
 		}
 		throw new Error(`unbalanced token block: ${name}`);
 	};
-	/** `{ key: value }` or `{ key: { value } }` — both token shapes. */
+	/**
+	 * `{ key: value }` or `{ key: { value } }` — both token shapes, and a
+	 * key may be QUOTED: Panda requires quotes around a hyphenated name,
+	 * so `'page-fluid': { value: … }` is a declaration this parser has to
+	 * see. It used to read unquoted keys only, which made the lookups
+	 * below silently empty (Issue #1657 found it).
+	 */
 	const entries = (section) =>
 		new Map(
-			[...block(section).matchAll(/([\w-]+):\s*(?:\{ value:\s*)?'([^']+)'/g)].map((match) => [
-				match[1],
-				match[2].toLowerCase(),
-			]),
+			[...block(section).matchAll(/['"]?([\w-]+)['"]?:\s*(?:\{\s*value:\s*)?'([^']+)'/g)].map(
+				(match) => [match[1], match[2].toLowerCase()],
+			),
 		);
 	const palette = new Set(
 		[...tokenSource.matchAll(/value:\s*'(#[0-9a-fA-F]{6})'/g)].map((match) =>
@@ -699,16 +704,41 @@ describe('the fixture still mirrors the shipped tokens', () => {
 		 * page canvas, which is the `wide` variant's measure.
 		 */
 		const sizes = entries('sizes');
+		/*
+		 * Issue #1657 — Container resolves BOTH variants through a
+		 * `*-fluid` twin: the measure, capped by the viewport minus one
+		 * gutter per side. The fixture paints the measure itself (it is a
+		 * static document, not a component), so the assertion resolves the
+		 * twin back to the measure it caps. Reading the raw token would
+		 * demand `max-width: min(...)` in a hand-written fixture and say
+		 * nothing about the width the page canvas actually gets.
+		 */
+		const FLUID = /^min\(\{sizes\.([\w-]+)\}, calc\(100% - var\(--gutter\) \* 2\)\)$/;
+		const resolveMeasure = (token) => {
+			const value = sizes.get(token);
+			if (!value) return undefined;
+			const twin = value.match(FLUID);
+			return twin ? sizes.get(twin[1]) : value;
+		};
 		const wideToken = containerSource.match(/wide:\s*\{\s*maxWidth:\s*'\{sizes\.([\w-]+)\}'/)?.[1];
 		assert.ok(wideToken, 'the wide variant must resolve its width from a sizes token');
-		const maxWidth = sizes.get(wideToken);
-		assert.ok(maxWidth, `tokens.ts must declare sizes.${wideToken}`);
+		assert.ok(sizes.get(wideToken), `tokens.ts must declare sizes.${wideToken}`);
 		const defaultToken = containerSource.match(
 			/default:\s*\{\s*maxWidth:\s*'\{sizes\.([\w-]+)\}'/,
 		)?.[1];
 		assert.ok(defaultToken, 'the default variant must resolve its width from a sizes token');
 		assert.ok(sizes.get(defaultToken), `tokens.ts must declare sizes.${defaultToken}`);
 		assert.notEqual(defaultToken, wideToken, 'default and wide must be distinct measures');
+		// The twin is the shipped formula, not a second hard-coded width:
+		// one gutter per side, capped by the measure.
+		for (const token of [wideToken, defaultToken]) {
+			assert.ok(
+				FLUID.test(sizes.get(token)) || /^\d+px$/.test(sizes.get(token)),
+				`sizes.${token} must be a measure or its fluid twin, got ${sizes.get(token)}`,
+			);
+		}
+		const maxWidth = resolveMeasure(wideToken);
+		assert.ok(maxWidth, `sizes.${wideToken} must resolve to a measure or its fluid twin`);
 		assert.ok(FIXTURE_CSS.includes(`max-width: ${maxWidth}`));
 		const margins = containerSource.match(
 			/paddingInline:\s*\{\s*base:\s*'(\d+)',\s*md:\s*'(\d+)',\s*lg:\s*'(\d+)'\s*\}/,

@@ -482,15 +482,21 @@ test('C5: the shipped nested focus condition is judged, and it keeps its indicat
 	});
 
 	assert.deepEqual(violations, []);
-	// The condition now carries the `cva()` variant path, because the
-	// scanner reads variant recipes too (Issue #1632): the breadcrumb
-	// chrome is a `cva` recipe, and before that widening its focus block
-	// was invisible to the gate — the assertion passed only as long as
-	// the file was not scanned at all.
+	// The breadcrumb uses one reading measure and a plain css() rule.
+	// A clean scan alone would also pass if the scanner skipped the rule.
 	assert.ok(
-		focusBlocks.some((block) => block.condition === 'base › & a › _focusVisible'),
+		focusBlocks.some((block) => block.condition === '& a › _focusVisible'),
 		'the nested focus block must be part of the evidence',
 	);
+});
+
+test('C5: a recipe base cannot hide a removed nested focus indicator', () => {
+	const { violations, focusBlocks } = scan(
+		'export const link = cva({ base: { "& a": { _focusVisible: { outline: "none" } } } });\n',
+	);
+	assert.equal(focusBlocks[0].condition, 'base › & a › _focusVisible');
+	assert.equal(violations.length, 1);
+	assert.equal(violations[0].rule, 'focus-indicator-removed');
 });
 
 test('C7: an !important flag is not part of the value', () => {

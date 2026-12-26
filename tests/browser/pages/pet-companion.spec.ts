@@ -47,6 +47,39 @@ test.describe('companion overlay — narrow viewport (Issue #1162)', () => {
 		await expect(page.getByRole('button', { name: /コンパニオン/ })).toHaveCount(0);
 	});
 
+	test('yields the resting corner to a control scrolling under it', async ({ page }) => {
+		await page.goto('/');
+		const sprite = page.locator(SPRITE);
+		const toggle = page.getByTestId('analytics-consent-toggle');
+		await expect(sprite).toBeVisible();
+		await expect(toggle).toBeAttached();
+		await expect(page.locator('#github img').first()).toBeAttached();
+		await page.evaluate(() => document.fonts.ready);
+		const resting = await sprite.boundingBox();
+		if (!resting) throw new Error('Missing companion');
+		await toggle.evaluate(
+			(button, y) => {
+				const box = button.getBoundingClientRect();
+				window.scrollBy({ top: box.top + box.height / 2 - y, behavior: 'instant' });
+			},
+			resting.y + resting.height / 2,
+		);
+		await expect
+			.poll(() =>
+				toggle.evaluate((button, corner) => {
+					const box = button.getBoundingClientRect();
+					const x = corner.x + corner.width / 2;
+					const y = corner.y + corner.height / 2;
+					return button.contains(document.elementFromPoint(x, y)) && box.top < y && box.bottom > y;
+				}, resting),
+			)
+			.toBe(true);
+		await toggle.click();
+		await expect(page.getByTestId('analytics-consent')).toBeVisible();
+		await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+		await expect(sprite).toBeVisible();
+	});
+
 	test('rests at the trailing edge of the viewport', async ({ page }) => {
 		await page.goto('/');
 		const sprite = page.locator(SPRITE);

@@ -1,5 +1,5 @@
 import { css, cx } from '../../../styled-system/css';
-import { PetCompanion, petSafeAreaStyle } from '../../editorial/mascot';
+import { PetCompanion } from '../../editorial/mascot';
 import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
 import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
 import { Button } from '../../editorial/primitives/controls/Button.tsx';
@@ -742,10 +742,7 @@ export function NowPage({
 		.map((record) => record.weight?.activity)
 		.find((activity) => activity !== undefined);
 	return (
-		// Issue #767 — the fixed companion occupies the bottom-right
-		// corner; the page reserves that corridor so its text never
-		// scrolls underneath. See `src/editorial/mascot/behavior/safe-area.ts`.
-		<div className={petSafeAreaStyle}>
+		<>
 			<SkipLink />
 			<main id="main" className={pageGrid}>
 				{/* Entry band: the page's h1 + the scale sentence + the page map. */}
@@ -861,6 +858,6 @@ export function NowPage({
 				</section>
 			</main>
 			<PetCompanion />
-		</div>
+		</>
 	);
 }

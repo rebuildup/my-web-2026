@@ -12,10 +12,10 @@ import { Button } from '../editorial/primitives/controls/Button.tsx';
 import { ControlLink } from '../editorial/primitives/controls/ControlLink.tsx';
 import { useControlHoverMotion } from '../editorial/primitives/controls/control-hover.ts';
 import {
+	PAGE_MEASURE_GRID,
 	gridFlowGap3,
 	rowWrapGap2,
 	spaceRamp4to6,
-	spaceRamp6to8,
 } from '../editorial/primitives/layout/Flow.tsx';
 import { BrandGlyph, X_PATH } from '../editorial/primitives/media/BrandGlyph.tsx';
 import { MaterialSymbol } from '../editorial/primitives/media/Symbol.tsx';
@@ -437,9 +437,9 @@ function HomeHero({
 					// The header spans the full grid row so `HeroFlow`'s
 					// `insetInline: 0` layer bleeds to the viewport edges;
 					// the hero CONTENT re-applies the 800px column measure
-					// (`--gutter` inherits from `main`) so text alignment
+					// (`--gutter` inherits from the root) so text alignment
 					// stays identical to the other sections.
-					width: 'min({sizes.measure}, 100% - var(--gutter) * 2)',
+					width: '{sizes.measure-fluid}',
 					marginInline: 'auto',
 					'& [data-hero-portrait]': {
 						transformOrigin: '50% 75%',
@@ -1323,15 +1323,8 @@ function HomeRoute() {
 			<SkipLink />
 			<main
 				id="main"
-				className={css({
-					display: 'grid',
-					gridTemplateColumns: '1fr minmax(0, min({sizes.measure}, 100% - var(--gutter) * 2)) 1fr',
-					'--gutter': { base: '{spacing.4}', md: '{spacing.6}', lg: '{spacing.8}' },
-					'& > *': { gridColumn: '2', minWidth: '0' },
+				className={css(PAGE_MEASURE_GRID, {
 					'& > #works, & > header': { gridColumn: '1 / -1' },
-					rowGap: spaceRamp6to8,
-					paddingBlockEnd: { base: '6', md: '10' },
-					color: 'text.default',
 				})}
 			>
 				<HomeHero

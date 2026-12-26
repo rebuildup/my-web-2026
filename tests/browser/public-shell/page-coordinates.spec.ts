@@ -21,7 +21,7 @@ async function edges(element: Locator) {
 	});
 }
 
-for (const width of [390, 834, 1280, 1440]) {
+for (const width of [390, 768, 834, 1280, 1440]) {
 	test(`public pages keep Home's reading column and reaction controls at ${width}px`, async ({
 		page,
 	}) => {
@@ -40,11 +40,10 @@ for (const width of [390, 834, 1280, 1440]) {
 				if (path === '/') {
 					home = await edges(page.locator('#github'));
 					const available = await page.evaluate(() => document.documentElement.clientWidth);
-					// 834px retains Home's 68px companion corridor (Issue #767).
-					const gutter = width === 390 ? 16 : width === 834 ? 24 : 32;
-					expect(home[1] - home[0]).toBe(
-						Math.min(800, available - 2 * gutter - (width === 834 ? 68 : 0)),
-					);
+					// Tablet widths retain Home's 68px companion corridor (Issue #767).
+					const tablet = width >= 768 && width < 1024;
+					const gutter = width === 390 ? 16 : tablet ? 24 : 32;
+					expect(home[1] - home[0]).toBe(Math.min(800, available - 2 * gutter - (tablet ? 68 : 0)));
 				} else {
 					const column = page
 						.locator('main h1')
@@ -75,3 +74,40 @@ for (const width of [390, 834, 1280, 1440]) {
 		}
 	});
 }
+
+test('the public header keeps every destination reachable at the tablet boundary and enlarged text', async ({
+	page,
+}) => {
+	await page.goto('/contact', { waitUntil: 'domcontentloaded' });
+	const nav = page.getByRole('navigation', { name: 'Public', exact: true });
+	const strip = nav.getByTestId('public-nav-desktop');
+	for (const [width, size, desktop] of [
+		[767, 100, false],
+		[768, 100, true],
+		[834, 100, true],
+		[1280, 100, true],
+		[1280, 125, false],
+		[1280, 200, false],
+	] as const) {
+		await page.setViewportSize({ width, height: 900 });
+		await page.evaluate((percent) => {
+			document.documentElement.style.fontSize = `${percent}%`;
+		}, size);
+		await page.evaluate(() => document.fonts.ready);
+		await expect(strip).toBeVisible({ visible: desktop });
+		await expect(nav.getByRole('button', { name: 'Open menu' })).toBeVisible({ visible: !desktop });
+		if (desktop) {
+			await expect(strip.getByRole('link')).toHaveCount(6);
+			expect(
+				await nav
+					.locator('a:visible')
+					.evaluateAll((links) => links.every((link) => link.scrollWidth <= link.clientWidth + 1)),
+			).toBe(true);
+			const column = nav.locator('[data-container-variant]').first();
+			expect(await column.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+		}
+		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+			width,
+		);
+	}
+});

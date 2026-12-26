@@ -48,20 +48,8 @@ export interface CompatRoute {
 	 * direction visible.
 	 */
 	readonly nav: 'present' | 'absent';
-	/**
-	 * Expected `<main id>` of the route's content landmark, or `'none'`
-	 * when the route deliberately has none.
-	 *
-	 * The ids are per-surface on purpose (`about-main`,
-	 * `design-system-main`) and `'none'` is a real, documented state:
-	 * `/tools` renders no `<main>` landmark. That is a LANDMARK decision,
-	 * not the chrome one — Issue #785 restored `PublicNav` and the
-	 * breadcrumbs there, and the page still owns no content landmark.
-	 * Encoding the expectation instead of assuming one
-	 * shape means a page that gains or loses its landmark turns this
-	 * matrix red in the direction it actually moved.
-	 */
-	readonly main: 'main' | 'about-main' | 'design-system-main' | 'none';
+	/** Each public surface has exactly one visible content landmark. */
+	readonly main: 'main' | 'about-main' | 'design-system-main';
 	/**
 	 * Whether the route renders the skip-to-content link
 	 * (`a[href="#main"]`). It exists on `/` and `/contact` only, and its
@@ -108,7 +96,7 @@ export const COMPAT_ROUTES: ReadonlyArray<CompatRoute> = [
 		// read "my-web-2026 / Tools").
 		h1: /^ツール$/,
 		nav: 'present',
-		main: 'none',
+		main: 'main',
 		skipLink: false,
 	},
 	{
@@ -284,16 +272,10 @@ export function assertRouteContract(route: CompatRoute, observation: RouteObserv
 	expect(observation.h1Visible, `${where} <h1> must be visible`).toBe(true);
 	expect(observation.h1Text, `${where} <h1> text must match ${String(route.h1)}`).toMatch(route.h1);
 
-	// 3. The content landmark, in the shape this route actually
-	//    documents. `/tools` deliberately has none; the rest expose
-	//    exactly one `<main>` with a known id.
-	if (route.main === 'none') {
-		expect(observation.mainCount, `${where} must not grow a <main> landmark`).toBe(0);
-	} else {
-		expect(observation.mainCount, `${where} must render exactly one <main>`).toBe(1);
-		expect(observation.mainIds, `${where} <main> id must be "${route.main}"`).toEqual([route.main]);
-		expect(observation.mainVisible, `${where} <main> must be visible`).toBe(true);
-	}
+	// 3. The Tools index now shares the same single-landmark contract.
+	expect(observation.mainCount, `${where} must render exactly one <main>`).toBe(1);
+	expect(observation.mainIds, `${where} <main> id must be "${route.main}"`).toEqual([route.main]);
+	expect(observation.mainVisible, `${where} <main> must be visible`).toBe(true);
 
 	// 3b. A skip link pointing nowhere is a keyboard dead end, so where
 	//     the link exists its target must exist too — and where it does

@@ -118,14 +118,11 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLElement> {
 	icon?: ReactNode;
 	/** Render as another element (e.g. `a` for a link-button). */
 	as?: ElementType;
-	/** Anchor target when `as="a"` — forwarded through `...rest`. */
+	/** Anchor target when `as="a"`. PublicLink handles reading routes and Home. */
 	href?: string;
 	/**
-	 * Internal router target when `as={Link}` — forwarded through
-	 * `...rest` (Issue #1616). The public header's compact panel renders
-	 * its rows as link-shaped buttons; with `href` the click would
-	 * reload the document, which is exactly what the persistent shell
-	 * exists to stop.
+	 * Explicit router target when `as={Link}`, used by the compact
+	 * navigation panel and Home's primary links (Issue #1616).
 	 */
 	to?: string;
 	/** Anchor `target` when `as="a"`. */

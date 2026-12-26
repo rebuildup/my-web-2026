@@ -40,12 +40,18 @@ for (const width of [1280, 390]) {
 			expect(await nav.evaluate((node, first) => node === first, header)).toBe(true);
 			await expect(page.getByRole('main')).toHaveCount(1);
 		};
-		const move = async (destination: string) => {
+		const portfolio = page.locator('[data-reactions-target="portfolio-list"]');
+		const tools = page.locator('[data-reactions-target="tools-index"]');
+		const move = async (destination: string, content: Locator) => {
 			if (await menu.isVisible()) await menu.click();
 			const target = nav.locator(`a[href="${destination}"]:visible`);
 			await expectReachable(target);
 			await target.press('Enter');
 			await expect.poll(() => new URL(page.url()).pathname).toBe(destination);
+			// The URL changes before the loader resolves. Wait for the new
+			// surface and its initial scroll, not the outgoing page's h1.
+			await expect(content).toBeAttached();
+			await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 			await expect(nav.getByTestId('public-nav-mobile-panel')).toBeHidden();
 			await expect(nav.locator(`a[href="${destination}"][aria-current="page"]`)).not.toHaveCount(0);
 			await check();
@@ -63,17 +69,24 @@ for (const width of [1280, 390]) {
 		await expect
 			.poll(async () => spy.evaluate((n) => n.getBoundingClientRect().top))
 			.toBeGreaterThanOrEqual(await nav.evaluate((n) => n.getBoundingClientRect().bottom));
-		await move('/portfolio');
-		await expect(page.locator('main h1').first()).toBeVisible();
-		await page.evaluate(() => window.scrollTo(0, 540));
+		await move('/portfolio', portfolio);
+		await page.evaluate(async () => {
+			const scrolled = new Promise<void>((resolve) => {
+				document.addEventListener('scroll', () => resolve(), { once: true });
+			});
+			window.scrollTo(0, 540);
+			await scrolled;
+		});
 		await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(540);
-		await move('/tools');
-		await page.goBack();
+		await move('/tools', tools);
+		await page.goBack({ waitUntil: 'domcontentloaded' });
 		await expect(page).toHaveURL(/\/portfolio$/);
+		await expect(portfolio).toBeAttached();
 		await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBe(540);
 		await check();
-		await page.goForward();
+		await page.goForward({ waitUntil: 'domcontentloaded' });
 		await expect(page).toHaveURL(/\/tools$/);
+		await expect(tools).toBeAttached();
 		await check();
 		const notice = page.locator('[data-privacy-notice="compact"] > p a');
 		await notice.click();

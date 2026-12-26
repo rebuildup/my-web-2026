@@ -345,7 +345,8 @@ test.describe('public nav — internal moves keep the document and the shell (Is
 		page.on('request', (request) => {
 			if (request.resourceType() === 'document') documentRequests.push(request.url());
 		});
-		await page.goto('/');
+		await page.goto('/', { waitUntil: 'domcontentloaded' });
+		await expect(page.getByTestId('analytics-consent')).toBeVisible();
 		await page.evaluate(() => {
 			(window as unknown as { __shellMarker?: string }).__shellMarker = 'kept';
 		});
@@ -363,7 +364,8 @@ test.describe('public nav — internal moves keep the document and the shell (Is
 	});
 
 	test('the shell nav keeps its DOM identity across a move', async ({ page }) => {
-		await page.goto('/portfolio');
+		await page.goto('/portfolio', { waitUntil: 'domcontentloaded' });
+		await expect(page.getByTestId('analytics-consent')).toBeVisible();
 		const nav = page.locator('nav[aria-label="Public"]');
 		await expect(nav).toBeVisible();
 		await page.evaluate(() => {
@@ -373,6 +375,7 @@ test.describe('public nav — internal moves keep the document and the shell (Is
 
 		await nav.locator('a[href="/tools"]').first().click();
 		await expect(page).toHaveURL(/\/tools$/);
+		await expect(page.locator('main h1').first()).toHaveText(/ツール/);
 
 		const sameNode = await page.evaluate(() => {
 			const shell = document.querySelector('nav[aria-label="Public"]');

@@ -242,10 +242,7 @@ test.describe('production smoke (Issue #43 / ADR-0014)', () => {
 		// - `data-testid="home-reactions-open-picker"` missing →
 		//   home is not rendering the widget (regression on branch 43
 		//   picker shape, or SSR error).
-		// - "reactions disabled" placeholder visible → the home API key
-		//   is not configured in production (the smoke should fail
-		//   loudly — operator forgot `pnpm run bootstrap:home-api-key`
-		//   or the out-of-band secret write path).
+		// - a missing key or failed read leaves the picker unavailable.
 		// - mutation response has no `mw_actor_id` cookie → server-fn
 		//   handler regressed to cookie-less mode (P1 #2 finding
 		//   repeated).
@@ -257,18 +254,10 @@ test.describe('production smoke (Issue #43 / ADR-0014)', () => {
 		await page.goto(`${CANONICAL_ORIGIN}/`, { waitUntil: 'domcontentloaded' });
 		const trigger = page.getByTestId('home-reactions-open-picker');
 		await trigger.waitFor({ state: 'visible', timeout: 15_000 });
-		// Pre-flight: the disabled placeholder is rendered when the
-		// home API key is missing. Fail loudly — silently no-op'ing
-		// here would mask an unconfigured production deployment.
-		const disabledMarker = await page
-			.getByText(/reactions disabled/i)
-			.first()
-			.isVisible()
-			.catch(() => false);
-		expect(
-			disabledMarker,
-			'home widget shows the disabled placeholder — API key not configured in production',
-		).toBe(false);
+		// A successful page response alone cannot prove reactions work.
+		await expect(
+			page.getByText(/reactions disabled|現在、リアクションを利用できません。/i),
+		).toHaveCount(0);
 
 		// Open the picker dialog. The picker is lazy-loaded inside the
 		// <dialog> on first open — wait for the dialog to actually
@@ -301,7 +290,7 @@ test.describe('production smoke (Issue #43 / ADR-0014)', () => {
 		// The server fn URL is `/_serverFn/<hash>` and the response
 		// carries `Set-Cookie: mw_actor_id=<X>; Secure` on a first
 		// visit.
-		const mutationUrl = /\/_\w+/;
+		const mutationUrl = /^\/_serverFn\//;
 		const mutationResponsePromise = page.waitForResponse(
 			(res) => res.request().method() === 'POST' && mutationUrl.test(new URL(res.url()).pathname),
 			{ timeout: 15_000 },
@@ -327,6 +316,11 @@ test.describe('production smoke (Issue #43 / ADR-0014)', () => {
 		// values, so this remains exact even when another cookie is
 		// emitted by the same mutation response.
 		expect(actorCookie?.toLowerCase()).toContain('secure');
+		// The cookie is issued before the first write. A successful handshake
+		// alone says nothing about the result of the actual addition.
+		const card = page.locator('[data-reactions-target="home-page"]');
+		await expect(card.locator('[aria-pressed="true"]')).toHaveCount(1, { timeout: 20000 });
+		await expect(card.getByText('リアクションを追加しました。')).toBeVisible();
 	});
 
 	test('canonical origin matches the documented production URL', async ({ request }) => {
@@ -425,17 +419,15 @@ async function computePageProbes(
 				homeSections:
 					(await page.locator(PAGE_CONTENT_SECTIONS).count()) ===
 					EXPECTED_SECTION_COUNTS['/'].labelled,
-				// The disabled placeholder is the home surface's
-				// "consumer API key missing in production" failure mode.
-				// A deployed Worker without it would still return 200 on
-				// every other assertion, so this probe is what stops the
-				// smoke from reporting a healthy deployment that a visitor
-				// would call broken.
+				// The widget is deferred. Checking only for an error string
+				// let a missing widget or a stalled request look healthy.
 				reactionsDisabled: await page
-					.getByText(/reactions disabled/i)
-					.first()
-					.isVisible()
-					.catch(() => false),
+					.getByTestId('home-reactions-open-picker')
+					.waitFor({ state: 'visible', timeout: 15_000 })
+					.then(
+						() => false,
+						() => true,
+					),
 			};
 		case '/about':
 			return {

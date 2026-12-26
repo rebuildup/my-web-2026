@@ -54,7 +54,8 @@ describe('PrivacyNoticeCompact', () => {
 		// say, in one place: the reaction is recorded, the identifier
 		// cookie is issued, and analytics does not run until consent.
 		const html = renderCompact();
-		expect(html).toContain('リアクションを記録・解除すると');
+		expect(html).toContain('初めてリアクションを追加するとき、記録前に識別用の Cookie');
+		expect(html).toContain('Before recording your first reaction');
 		expect(html).toContain('mw_actor_id');
 		expect(html).not.toContain('`');
 		expect(html).toContain('識別子は反応と一緒に保存します');

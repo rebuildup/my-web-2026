@@ -2,6 +2,7 @@ import { Await } from '@tanstack/react-router';
 import type { EmojiClickData, EmojiStyle, Theme } from 'emoji-picker-react';
 import { Suspense, lazy, useEffect, useId, useRef, useState } from 'react';
 import { css, cx } from '../../../styled-system/css';
+import { Button } from '../../editorial/primitives/controls/Button';
 import {
 	infoTooltipTrigger,
 	privacyTooltip,
@@ -15,10 +16,10 @@ import { createAuditLogger } from '../../logging/logger';
 import { EMOJI_SLUG_GRAMMAR } from '../../reactions/slug-regex';
 import { ControlFillLayer, ControlFrameLayer } from './controls/control-layers';
 import { INFO_GLYPH_PATH } from './controls/glyph-paths';
-import { PageShareRow, TOAST_STYLE } from './controls/share';
+import { PageShareRow } from './controls/share';
 import { resolveEmojiSlug } from './emoji-catalog';
 import type { HomeReactionsData } from './load';
-import { addHomeReaction, removeHomeReaction } from './load';
+import { addHomeReaction, removeHomeReaction, withReactionDeadline } from './load';
 
 const MAX_RECORDED_CHIPS = 8;
 
@@ -94,13 +95,8 @@ const widgetLogger = createAuditLogger('home.reactions');
  *     aggregate API contract — a `(kind, value)` with `count === 0`
  *     is not surfaced.
  *
- * State is optimistic and fire-and-forget — the click handler applies
- * the new aggregate list immediately and returns without awaiting the
- * server fn. We do NOT roll back the optimistic state on `ok: false`;
- * the rollback blink was the dominant source of perceived lag (branch
- * 43 visitor feedback), and the next page load reconciles with the
- * real aggregate state. Server errors surface as an inline alert and
- * a `console.error`, but the visitor's chip stays visible.
+ * Close the picker immediately and announce pending work. Commit the chip
+ * and its count only when the server acknowledges the chosen operation.
  */
 const EmojiPicker = lazy(() => import('emoji-picker-react'));
 
@@ -120,6 +116,7 @@ const PLUS_ICON = (
 	</svg>
 );
 
+const UNAVAILABLE_MESSAGE = '現在、リアクションを利用できません。';
 const ADD_REACTION_LABEL = 'リアクションを追加';
 
 /**
@@ -454,6 +451,7 @@ export function PickerModal({ open, onClose, onSelect }: PickerModalProps) {
 type LocalReactionAggregate = ReactionAggregate & { codepoint?: string };
 
 interface ReactionChipProps {
+	pending: boolean;
 	chip: LocalReactionAggregate;
 	/** Resolved visible glyph (catalog emoji, picker codepoint, or `:slug:` fallback). */
 	glyph: string;
@@ -472,13 +470,15 @@ interface ReactionChipProps {
  * frame is an inner overlay for the same reason `secondary`'s is:
  * a layout border would leave a rim the sweep cannot reach.
  */
-function ReactionChip({ chip, glyph, pressed, onToggle }: ReactionChipProps) {
+function ReactionChip({ chip, glyph, pressed, pending, onToggle }: ReactionChipProps) {
 	const hover = useControlHoverMotion();
 	return (
 		<button
 			ref={hover.rootRef}
 			type="button"
 			onClick={onToggle}
+			aria-disabled={pending}
+			aria-label={`${glyph}（${chip.value}） ${chip.count}件`}
 			title={`:${chip.value}:`}
 			aria-pressed={pressed}
 			onPointerEnter={hover.onPointerEnter}
@@ -525,7 +525,7 @@ function ReactionChip({ chip, glyph, pressed, onToggle }: ReactionChipProps) {
  * hover choreography), differing only in content: a `+` glyph slot
  * and a per-character label wave.
  */
-function AddReactionButton({ onOpen }: { onOpen: () => void }) {
+function AddReactionButton({ onOpen, pending }: { onOpen: () => void; pending: boolean }) {
 	const hover = useControlHoverMotion();
 	return (
 		<button
@@ -533,6 +533,8 @@ function AddReactionButton({ onOpen }: { onOpen: () => void }) {
 			type="button"
 			onClick={onOpen}
 			aria-label={ADD_REACTION_LABEL}
+			aria-haspopup="dialog"
+			aria-disabled={pending}
 			data-testid="home-reactions-open-picker"
 			onPointerEnter={hover.onPointerEnter}
 			onPointerLeave={hover.onPointerLeave}
@@ -593,10 +595,10 @@ function MeltyOnCard() {
 			aria-hidden="true"
 			className={css({
 				position: 'absolute',
-				left: '-16px',
-				bottom: '-40px',
-				width: '130px',
-				height: '140px',
+				left: { base: '-12px', md: '-16px' },
+				bottom: { base: '-23px', md: '-40px' },
+				width: { base: '76px', md: '130px' },
+				height: { base: '82px', md: '140px' },
 				overflow: 'hidden',
 				pointerEvents: 'none',
 			})}
@@ -614,7 +616,7 @@ function MeltyOnCard() {
 				className={cx(
 					css({
 						display: 'block',
-						height: '140px',
+						height: '100%',
 						maxWidth: 'none',
 					}),
 					css({ animation: 'petIdle 3000ms steps(6, jump-none) infinite' }),
@@ -724,7 +726,9 @@ export const REACTION_ERROR_MESSAGES: Readonly<Record<string, string>> = Object.
 	rate_limited: '短時間にまとめて反応が集中しています。1分後にもう一度お試しください。',
 	invalid_body: 'このリアクションは受け付けられませんでした。別のものをお試しください。',
 	api_key_unconfigured: 'リアクションは現在記録できません。時間をおいてお試しください。',
-	upstream_error: 'リアクションを送信できませんでした。時間をおいてお試しください。',
+	actor_issued: '追加には Cookie が必要です。ブラウザの設定をご確認ください。',
+	actor_missing: '記録時の Cookie が見つからないため、取り消せません。',
+	upstream_error: 'リアクションの変更を確認できませんでした。',
 });
 
 /**
@@ -752,33 +756,26 @@ export function PageReactions({ data }: { data: Promise<HomeReactionsData> }) {
 	);
 }
 
+interface Selection {
+	kind: ReactionAggregate['kind'];
+	value: string;
+	codepoint?: string;
+}
+
+type Feedback =
+	| { state: 'pending' | 'added' | 'removed' }
+	| { state: 'failed'; reason: string; retry?: Selection };
+
 export function ReactionsWidget({ data }: ReactionsWidgetProps) {
 	const [aggregates, setAggregates] = useState<readonly LocalReactionAggregate[]>(data.aggregates);
-	// Local mirror of `data.viewer_reactions` so the toggle predicate
-	// reflects the visitor's most recent successful action, not just
-	// the SSR snapshot. Without this, a second click on a chip this
-	// visitor already added would still see `exists === false` and
-	// send a redundant PUT (P1 review finding — the local state did
-	// not update after the first click).
-	const [viewerReactions, setViewerReactions] = useState<
-		readonly { kind: 'emoji' | 'image'; value: string }[]
-	>(data.viewer_reactions);
-	const [error, setError] = useState<string | null>(null);
+	const [viewerReactions, setViewerReactions] = useState(data.viewer_reactions);
+	const [feedback, setFeedback] = useState<Feedback | null>(null);
+	const [showAll, setShowAll] = useState(false);
 	const [pickerOpen, setPickerOpen] = useState(false);
 	const privacyNoteId = useId();
-	// Number of mutations still in flight (Issue #405). The recorded-
-	// reactions region publishes this through `aria-busy`, so the
-	// optimistic chip update is batched into one announcement per result
-	// instead of being re-announced while the server call is pending.
-	const [pendingCount, setPendingCount] = useState(0);
-
-	// The failure toast shares the copy toast's transient life: it
-	// clears itself instead of lingering as page furniture.
-	useEffect(() => {
-		if (!error) return;
-		const timer = setTimeout(() => setError(null), 4000);
-		return () => clearTimeout(timer);
-	}, [error]);
+	const field = useRef<HTMLFieldSetElement>(null);
+	const inFlight = useRef(false);
+	const pending = feedback?.state === 'pending';
 
 	// A ninth kind is appended on add. Keep the visitor's choices in
 	// reach for undo without rearranging the other chips on each click.
@@ -790,7 +787,7 @@ export function ReactionsWidget({ data }: ReactionsWidgetProps) {
 		.filter((chip) => !selected(chip))
 		.slice(0, MAX_RECORDED_CHIPS - reserved.length);
 	const visible = new Set([...reserved, ...others]);
-	const visibleAggregates = aggregates.filter((chip) => visible.has(chip));
+	const visibleAggregates = showAll ? aggregates : aggregates.filter((chip) => visible.has(chip));
 
 	/**
 	 * Resolve a chip to its visible glyph. The DB-backed catalog
@@ -806,65 +803,82 @@ export function ReactionsWidget({ data }: ReactionsWidgetProps) {
 		return '?';
 	};
 
-	const toggleReaction = (
-		kind: ReactionAggregate['kind'],
-		value: string,
-		codepoint?: string,
-	): void => {
-		setError(null);
+	// Close the picker immediately. Retain the confirmed count and selection
+	// until the acknowledgement, so failure or a second tap cannot invert them.
+	const toggleReaction = (choice: Selection) => {
+		if (inFlight.current) return;
+		inFlight.current = true;
+		setFeedback({ state: 'pending' });
 		const { action, nextAggregates, nextViewerReactions } = computeToggleState({
 			currentViewerReactions: viewerReactions,
 			currentAggregates: aggregates,
-			kind,
-			value,
-			codepoint,
+			...choice,
 		});
-		setAggregates(nextAggregates);
-		setViewerReactions(nextViewerReactions);
-
-		// Fire-and-forget: the click handler must return immediately so
-		// the chip animation + modal close feel instant. The server
-		// call runs in the background; an error only surfaces as a
-		// toast — we do NOT roll the optimistic state back, because
-		// the laggy rollback blink is the worse UX (per branch 43
-		// visitor feedback: "リアクションつけるときラグがあるから
-		// そこは非同期でいい"). The next page load reconciles with the
-		// real aggregate state.
-		const target = data.target_key;
-		const promise =
-			action === 'remove'
-				? removeHomeReaction({ data: { target, kind, value } })
-				: addHomeReaction({ data: { target, kind, value, codepoint } });
-		setPendingCount((count) => count + 1);
-		void promise
+		const submission = { target: data.target_key, ...choice };
+		void withReactionDeadline(12000, async (signal) => {
+			const request = { data: submission, signal };
+			if (action === 'remove') return removeHomeReaction(request);
+			const result = await addHomeReaction(request);
+			// The first response only establishes the cookie. Try once with it,
+			// then explain the requirement if the browser rejected it.
+			return result?.reason === 'actor_issued' && !signal.aborted
+				? addHomeReaction(request)
+				: result;
+		})
 			.then((result) => {
-				if (!result.ok) setError(result.reason ?? 'upstream_error');
+				if (!result?.ok) {
+					const reason = result?.reason ?? 'upstream_error';
+					setFeedback({
+						state: 'failed',
+						reason,
+						retry: reason === 'upstream_error' ? choice : undefined,
+					});
+					return;
+				}
+				// If the last count disappears, keep keyboard focus in this group.
+				if (
+					action === 'remove' &&
+					!nextAggregates.some(
+						(chip) => chip.value === choice.value && chip.kind === choice.kind,
+					) &&
+					field.current?.contains(document.activeElement)
+				) {
+					field.current
+						.querySelector<HTMLButtonElement>('[aria-haspopup="dialog"]')
+						?.focus({ preventScroll: true });
+				}
+				setAggregates(nextAggregates);
+				setViewerReactions(nextViewerReactions);
+				setFeedback({ state: action === 'add' ? 'added' : 'removed' });
 			})
-			.catch((err: unknown) => {
-				widgetLogger.error('toggle failed', err);
-				setError('upstream_error');
+			.catch(() => {
+				widgetLogger.warn('reaction change unavailable');
+				setFeedback({ state: 'failed', reason: 'upstream_error', retry: choice });
 			})
-			.finally(() => setPendingCount((count) => count - 1));
+			.finally(() => {
+				inFlight.current = false;
+			});
 	};
 
 	const handlePickerSelect = (clicked: EmojiClickData) => {
 		const slug = deriveSlugFromPicker(clicked);
 		if (!slug) {
-			setError('invalid_body');
+			setFeedback({ state: 'failed', reason: 'invalid_body' });
 			return;
 		}
-		toggleReaction('emoji', slug, clicked.emoji);
+		toggleReaction({ kind: 'emoji', value: slug, codepoint: clicked.emoji });
 	};
 
 	if (!data.enabled) {
 		return (
-			<div data-reactions-target={data.target_key} className={css(noteSansSm)}>
-				<p>現在、リアクションを利用できません。</p>
+			<div data-reactions-target={data.target_key} className={css({ display: 'grid', gap: '3' })}>
+				<p className={css(noteSansSm)}>{UNAVAILABLE_MESSAGE}</p>
 				<PageShareRow />
 			</div>
 		);
 	}
 
+	const retry = feedback?.state === 'failed' && feedback.retry;
 	return (
 		<div
 			data-reactions-target={data.target_key}
@@ -875,27 +889,43 @@ export function ReactionsWidget({ data }: ReactionsWidgetProps) {
 				borderWidth: '1px',
 				borderStyle: 'solid',
 				borderColor: 'border.subtle',
-				padding: '6',
+				padding: { base: '4', md: '6' },
 				display: 'flex',
 				flexDirection: 'column',
-				gap: '4',
+				gap: '3',
 			})}
 		>
-			<h2 className={css({ srOnly: true })}>リアクション</h2>
-			{/* Painted FIRST so every control and the footnote text sit
-			    above her — she leans on the card's bottom-left corner
-			    from behind, not laid over the content. */}
 			<MeltyOnCard />
-			{/* Issue #405: the recorded reactions are one live region.
-			    `role="status"` is polite by default, `aria-atomic`
-			    announces the whole list once, and `aria-busy` batches the
-			    optimistic update while a mutation is in flight, so one
-			    result is one announcement. The failure path is the
-			    sibling `role="alert"` below, not a second status region.
-			    The region is a `display: contents` wrapper so the chips
-			    stay direct flex items of the fieldset — the add button
-			    must NOT be announced as part of the reaction list. */}
+			<div
+				className={css({ display: 'flex', gap: '1', alignItems: 'center', position: 'relative' })}
+			>
+				<h2 className={css({ fontSize: 'sm', fontWeight: 'bold' })}>このページへのリアクション</h2>
+				<span
+					className={`group ${css({
+						position: { base: 'static', md: 'relative' },
+						display: 'inline-flex',
+						alignItems: 'center',
+						marginInlineStart: '1',
+						verticalAlign: 'middle',
+					})}`}
+				>
+					<button
+						type="button"
+						aria-label="リアクションの記録について"
+						aria-describedby={privacyNoteId}
+						className={css(infoTooltipTrigger)}
+					>
+						<MaterialSymbol d={INFO_GLYPH_PATH} size={14} />
+					</button>
+					<span id={privacyNoteId} className={css(privacyTooltip)}>
+						初回の追加時に識別用の Cookie を発行します。選んだ反応をもう一度押すと取り消せます。
+					</span>
+				</span>
+			</div>
 			<fieldset
+				ref={field}
+				aria-label="リアクションを選ぶ"
+				aria-busy={pending}
 				className={css({
 					display: 'flex',
 					flexWrap: 'wrap',
@@ -903,87 +933,95 @@ export function ReactionsWidget({ data }: ReactionsWidgetProps) {
 					border: 'none',
 					padding: '0',
 					margin: '0',
-					minHeight: '10',
+					minWidth: '0',
 					alignItems: 'center',
 				})}
 			>
-				{/* biome-ignore lint/a11y/useSemanticElements: the region holds the recorded-reaction chips, not a calculation result, so `<output>` is not the right element. */}
-				<div
-					role="status"
-					aria-live="polite"
-					aria-atomic="true"
-					aria-busy={pendingCount > 0}
-					aria-label="Recorded reactions"
-					className={css({ display: 'contents' })}
-				>
-					{visibleAggregates.length === 0 ? (
-						<span className={css(noteMonoSm)}>
-							まだ反応はありません — 右のボタンから送ってみましょう
-						</span>
-					) : (
-						visibleAggregates.map((chip) => (
-							// The collection is capped by MAX_RECORDED_CHIPS above (limit 8).
-							<ReactionChip
-								key={`${chip.kind}:${chip.value}`}
-								chip={chip}
-								glyph={resolveChipGlyph(chip)}
-								pressed={viewerReactions.some(
-									(r) => r.kind === chip.kind && r.value === chip.value,
-								)}
-								onToggle={() => toggleReaction(chip.kind, chip.value)}
-							/>
-						))
-					)}
-				</div>
-				{/* `marginInlineStart: auto` pins the add button to the
-				    right edge of whichever line it lands on — including
-				    the last wrapped line when the chips overflow. */}
+				{visibleAggregates.length === 0 ? (
+					<span className={css(noteSansSm)}>まだ反応はありません。</span>
+				) : (
+					visibleAggregates.map((chip) => (
+						<ReactionChip
+							key={`${chip.kind}:${chip.value}`}
+							chip={chip}
+							glyph={resolveChipGlyph(chip)}
+							pending={pending}
+							pressed={viewerReactions.some((r) => r.kind === chip.kind && r.value === chip.value)}
+							onToggle={() =>
+								toggleReaction({ kind: chip.kind, value: chip.value, codepoint: chip.codepoint })
+							}
+						/>
+					))
+				)}
+				{aggregates.length > MAX_RECORDED_CHIPS ? (
+					<Button
+						type="button"
+						variant="secondary"
+						size="sm"
+						aria-expanded={showAll}
+						onClick={() => setShowAll((value) => !value)}
+					>
+						{showAll ? '最初の表示に戻す' : 'すべての反応を見る'}
+					</Button>
+				) : null}
 				<div className={css({ marginInlineStart: 'auto' })}>
-					<AddReactionButton onOpen={() => setPickerOpen(true)} />
+					<AddReactionButton
+						pending={pending}
+						onOpen={() => {
+							if (!inFlight.current) setPickerOpen(true);
+						}}
+					/>
 				</div>
 			</fieldset>
-
-			{/* Reserve Melty's space even when the share controls wrap. */}
+			{/* Announce one outcome. The chip retains its accessible count. Neither sharing nor the
+			    picker button is part of the reaction result (#405). */}
+			<output
+				aria-live="polite"
+				aria-atomic="true"
+				className={
+					feedback && feedback.state !== 'failed' ? css(noteSansSm) : css({ srOnly: true })
+				}
+			>
+				{pending
+					? '送信中…'
+					: feedback?.state === 'added'
+						? 'リアクションを追加しました。'
+						: feedback?.state === 'removed'
+							? 'リアクションを取り消しました。'
+							: null}
+			</output>
+			{feedback?.state === 'failed' ? (
+				<div className={css({ display: 'flex', alignItems: 'center', gap: '2', flexWrap: 'wrap' })}>
+					<p role="alert" className={css(noteSansSm)}>
+						{describeMutationError(feedback.reason)}
+					</p>
+					{retry ? (
+						<Button
+							type="button"
+							variant="secondary"
+							size="sm"
+							onClick={() => {
+								field.current
+									?.querySelector<HTMLButtonElement>('[aria-haspopup="dialog"]')
+									?.focus({ preventScroll: true });
+								toggleReaction(retry);
+							}}
+						>
+							もう一度試す
+						</Button>
+					) : null}
+				</div>
+			) : null}
 			<div
 				className={css({
-					display: 'flex',
-					alignItems: 'center',
-					gap: '3',
-					flexWrap: 'wrap',
-					paddingInlineStart: '104px',
+					borderBlockStartWidth: '1px',
+					borderBlockStartStyle: 'solid',
+					borderColor: 'border.subtle',
+					paddingTop: '3',
+					paddingInlineStart: { base: '16', md: '104px' },
+					minHeight: '12',
 				})}
 			>
-				<p
-					className={css(noteSansSm, {
-						position: 'relative',
-						flex: { base: '1 1 100%', md: '1 1 16rem' },
-						minWidth: '0',
-					})}
-				>
-					👆気軽にリアクションをお願いします！
-					<span
-						className={`group ${css({
-							position: { base: 'static', md: 'relative' },
-							display: 'inline-flex',
-							alignItems: 'center',
-							marginInlineStart: '1',
-							verticalAlign: 'middle',
-						})}`}
-					>
-						<button
-							type="button"
-							aria-label="リアクションの記録について"
-							aria-describedby={privacyNoteId}
-							className={css(infoTooltipTrigger)}
-						>
-							<MaterialSymbol d={INFO_GLYPH_PATH} size={14} />
-						</button>
-						<span id={privacyNoteId} className={css(privacyTooltip)}>
-							リアクションは訪問者識別子 Cookie
-							と一緒に記録されます。同じチップをもう一度押すと取り消せます。
-						</span>
-					</span>
-				</p>
 				<PageShareRow />
 			</div>
 
@@ -992,11 +1030,6 @@ export function ReactionsWidget({ data }: ReactionsWidgetProps) {
 				onClose={() => setPickerOpen(false)}
 				onSelect={handlePickerSelect}
 			/>
-			{error ? (
-				<p role="alert" className={css(TOAST_STYLE)}>
-					{describeMutationError(error)}
-				</p>
-			) : null}
 		</div>
 	);
 }

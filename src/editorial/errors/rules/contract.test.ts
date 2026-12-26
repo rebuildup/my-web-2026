@@ -122,7 +122,9 @@ describe('error-state contract', () => {
 		// The note is rendered verbatim into the visitor-facing fallback
 		// document, so a mixed-script or typo regression must fail here
 		// instead of shipping. The gate found a corrupted clause once.
-		expect(SSR_FALLBACK_ALTERNATIVES_NOTE).toContain('同じ原因で失敗する可能性があります。');
+		expect(SSR_FALLBACK_ALTERNATIVES_NOTE).toContain(
+			'ツールや連絡先は以下から開けます。同じ表示上の問題が起きる場合は、しばらくしてからお試しください。',
+		);
 		expect(SSR_FALLBACK_ALTERNATIVES_NOTE).not.toMatch(/[\uac00-\ud7a3]/);
 	});
 

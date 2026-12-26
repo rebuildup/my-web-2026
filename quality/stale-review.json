@@ -24,6 +24,11 @@
 	"excludedExpressions": [
 		{
 			"path": "src/home/reactions/widget.tsx",
+			"expression": "現在、リアクションを利用できません。",
+			"reason": "runtime-message"
+		},
+		{
+			"path": "src/home/reactions/widget.tsx",
 			"expression": "リアクションは現在記録できません。時間をおいてお試しください。",
 			"reason": "runtime-message"
 		},

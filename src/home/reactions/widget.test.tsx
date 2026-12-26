@@ -164,6 +164,9 @@ describe('ReactionsWidget', () => {
 		};
 		const html = renderToStaticMarkup(<ReactionsWidget data={data} />);
 		expect(html).toContain('まだ反応はありません');
+		expect(html).toContain('このページへのリアクション');
+		expect(html).not.toContain('右のボタン');
+		expect(html).not.toContain('気軽にリアクション');
 	});
 
 	it('caps the displayed aggregate chips at MAX_RECORDED_CHIPS', () => {

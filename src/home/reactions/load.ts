@@ -146,6 +146,8 @@ export interface HomeReactionMutationResult {
 	ok: boolean;
 	reason?:
 		| 'api_key_unconfigured'
+		| 'actor_issued'
+		| 'actor_missing'
 		| 'upstream_error'
 		| 'invalid_body'
 		| 'rate_limited'
@@ -199,22 +201,23 @@ function unavailable(target: string): HomeReactionsData {
 	return { target_key: target, enabled: false, aggregates: [], viewer_reactions: [], catalog: [] };
 }
 
-const Reaction = z.object({
-	kind: ReactionKindSchema,
-	value: z.string().min(1).max(64),
-});
-const ReactionRead = z.object({
-	target_key: TargetKeySchema,
-	aggregates: z.array(Reaction.extend({ count: z.number().int().positive() })),
-	viewer_reactions: z.array(Reaction).optional(),
-});
-
 function pageReactions(
 	payload: unknown,
 	target: string,
 	catalog: readonly CatalogEntry[],
 	hasActor: boolean,
 ): HomeReactionsData {
+	// Keep the upstream response schema inside the server read. A top-level
+	// initializer would also construct these validators in every client route.
+	const Reaction = z.object({
+		kind: ReactionKindSchema,
+		value: z.string().min(1).max(64),
+	});
+	const ReactionRead = z.object({
+		target_key: TargetKeySchema,
+		aggregates: z.array(Reaction.extend({ count: z.number().int().positive() })),
+		viewer_reactions: z.array(Reaction).optional(),
+	});
 	const parsed = ReactionRead.safeParse(payload);
 	if (!parsed.success || parsed.data.target_key !== target) return unavailable(target);
 	const { aggregates, viewer_reactions: selection } = parsed.data;
@@ -353,7 +356,7 @@ async function submitReaction(
 /**
  * Read the existing actor id from the request cookie, or generate a
  * fresh one and return a `Set-Cookie` header value the caller can
- * attach to the SSR response.
+ * attach to the first explicit reaction request.
  */
 export function resolveOrIssueActorId(
 	cookieHeader: string | undefined | null,
@@ -528,11 +531,22 @@ export const addHomeReaction = createServerFn({ method: 'POST' })
 		const { env } = await import('cloudflare:workers');
 		const envLike = env as unknown as HomeReactionsEnv;
 		const ctx = readRequestContext();
-		const { actorId, setCookieHeader } = resolveOrIssueActorId(ctx.cookie, ctx.proto === 'https');
-		if (!isWellFormedActorId(actorId)) return { ok: false, reason: 'invalid_body' };
 		const { resolveHomeDataSource } = await import('../status/data-source.ts');
 		const dataSource = await resolveHomeDataSource(envLike);
-		const result = await addHomeReactionImpl(
+		if (dataSource.write_policy === 'read-only') {
+			return { ok: false, reason: 'production_readonly' };
+		}
+		if (!envLike.MY_WEB_2026_CONSUMER_API_KEY) {
+			return { ok: false, reason: 'api_key_unconfigured' };
+		}
+		// Only start a write when the visitor has returned the HttpOnly cookie.
+		// A lost first response must never leave a row with an unreachable actor.
+		const { actorId, setCookieHeader } = resolveOrIssueActorId(ctx.cookie, ctx.proto === 'https');
+		if (setCookieHeader) {
+			setResponseHeader('Set-Cookie', setCookieHeader);
+			return { ok: false, reason: 'actor_issued' };
+		}
+		return addHomeReactionImpl(
 			envLike,
 			ctx,
 			data,
@@ -541,8 +555,6 @@ export const addHomeReaction = createServerFn({ method: 'POST' })
 			undefined,
 			dataSource,
 		);
-		if (setCookieHeader && result.ok) setResponseHeader('Set-Cookie', setCookieHeader);
-		return result;
 	});
 
 export const removeHomeReaction = createServerFn({ method: 'POST' })
@@ -554,11 +566,11 @@ export const removeHomeReaction = createServerFn({ method: 'POST' })
 		const { env } = await import('cloudflare:workers');
 		const envLike = env as unknown as HomeReactionsEnv;
 		const ctx = readRequestContext();
-		const { actorId, setCookieHeader } = resolveOrIssueActorId(ctx.cookie, ctx.proto === 'https');
-		if (!isWellFormedActorId(actorId)) return { ok: false, reason: 'invalid_body' };
 		const { resolveHomeDataSource } = await import('../status/data-source.ts');
 		const dataSource = await resolveHomeDataSource(envLike);
-		const result = await removeHomeReactionImpl(
+		const actorId = readActorIdFromCookieHeader(ctx.cookie);
+		if (!actorId) return { ok: false, reason: 'actor_missing' };
+		return removeHomeReactionImpl(
 			envLike,
 			ctx,
 			data,
@@ -567,7 +579,5 @@ export const removeHomeReaction = createServerFn({ method: 'POST' })
 			undefined,
 			dataSource,
 		);
-		if (setCookieHeader && result.ok) setResponseHeader('Set-Cookie', setCookieHeader);
-		return result;
 	});
 export { HOME_REACTIONS_TARGET } from '../../reactions/targets.ts';

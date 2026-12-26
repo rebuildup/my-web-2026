@@ -36,30 +36,6 @@ export const SHARE_CONTROL_CHROME = css.raw({
 	},
 });
 
-export const TOAST_STYLE = css.raw({
-	position: 'absolute',
-	bottom: '-14px',
-	left: '50%',
-	transform: 'translateX(-50%)',
-	backgroundColor: 'bg.accent',
-	color: 'text.inverse',
-	borderRadius: 'full',
-	paddingBlock: '1',
-	paddingInline: '3',
-	margin: '0',
-	fontFamily: 'sans',
-	fontSize: 'sm',
-	lineHeight: '1.6',
-	// No `white-space: nowrap`: the reflow gate (Issue #400) refuses
-	// unbreakable runs, and a mutation error can outgrow the pill —
-	// the toast wraps inside the footnote's measure instead.
-	width: 'max-content',
-	maxWidth: 'min(100%, 18rem)',
-	textAlign: 'center',
-	boxShadow: '0 2px 4px rgba(11, 16, 32, 0.06), 0 20px 48px rgba(11, 16, 32, 0.18)',
-	pointerEvents: 'none',
-});
-
 // The "?" affordance that reveals a tooltip on hover / focus. A real
 // <button type="button"> so the Tab-order contract sees an interactive
 // control; the UA chrome is reset and the 6x6 glyph box is the whole

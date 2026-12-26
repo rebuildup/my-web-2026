@@ -150,7 +150,7 @@ test.describe('home page composition', () => {
 		});
 		try {
 			const page = await context.newPage();
-			await page.goto('/#works');
+			await page.goto('/#works', { waitUntil: 'domcontentloaded' });
 			const works = page.locator('#works');
 			const track = works.getByRole('region', { name: '作品ギャラリー' });
 			const first = track.locator('a').first();
@@ -161,6 +161,19 @@ test.describe('home page composition', () => {
 			await expect(first).toBeInViewport({ ratio: 0.95 });
 			await expect(works.locator('[data-work-caption] a').first()).toHaveAttribute('href', url);
 			await expect(works.getByRole('button')).toHaveCount(0);
+			const titles = works.getByRole('region', { name: '作品を選択' }).getByRole('link');
+			const count = await titles.count();
+			expect(count).toBeGreaterThan(3);
+			for (const width of [390, 320, 1280]) {
+				await page.setViewportSize({ width, height: 900 });
+				await titles.first().focus();
+				for (let index = 0; index < count; index++) {
+					if (index) await page.keyboard.press('Tab');
+					const target = titles.nth(index);
+					await expect(target).toBeFocused();
+					await expect(target).toBeInViewport({ ratio: 0.99 });
+				}
+			}
 			await expect(works.getByRole('link', { name: 'MultiSlicer' }).first()).toHaveAttribute(
 				'href',
 				'/portfolio/multislicer',
@@ -173,7 +186,7 @@ test.describe('home page composition', () => {
 	test('sliding a work keeps its title, destinations and keyboard focus together', async ({
 		page,
 	}) => {
-		await page.goto('/#works');
+		await page.goto('/#works', { waitUntil: 'domcontentloaded' });
 		const works = page.locator('#works');
 		const caption = works.locator('[data-work-caption]');
 		const gallery = works.getByRole('region', { name: '作品ギャラリー' });

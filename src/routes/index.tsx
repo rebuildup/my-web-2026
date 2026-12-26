@@ -1271,6 +1271,13 @@ function WorkGallery({ works }: { works: readonly HomeWork[] }) {
 						maxWidth: 'min(100% - 2rem, {sizes.measure})',
 						scrollbarWidth: 'auto',
 					},
+					// The unenhanced rail contains titles of unequal width.
+					// Aim native focus scrolling at the centre, not the first
+					// visible pixel of a partly clipped title. Preserve the
+					// normal snap behaviour for the interactive thumbnails.
+					'&:has(> a)': {
+						scrollPadding: '0 calc(50% - 1px)',
+					},
 					marginInline: 'auto',
 					paddingBlock: '8px',
 					paddingInline: '4px',
@@ -1307,7 +1314,9 @@ function WorkGallery({ works }: { works: readonly HomeWork[] }) {
 								display: 'inline-flex',
 								alignItems: 'center',
 								flexShrink: '0',
-								height: 'calc(var(--thumb) * 0.75)',
+								minHeight: 'calc(var(--thumb) * 0.75)',
+								maxWidth: '100%',
+								overflowWrap: 'anywhere',
 								scrollSnapAlign: 'center',
 								textDecoration: 'underline',
 							})}

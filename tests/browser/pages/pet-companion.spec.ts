@@ -76,8 +76,52 @@ test.describe('companion overlay — narrow viewport (Issue #1162)', () => {
 			.toBe(true);
 		await toggle.click();
 		await expect(page.getByTestId('analytics-consent')).toBeVisible();
+		// With this panel open the resting corner can cover the gallery
+		// controls even at the top. Restore the original available viewport.
+		await page.getByTestId('analytics-consent-deny').click();
+		await expect(toggle).toBeVisible();
 		await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
 		await expect(sprite).toBeVisible();
+	});
+
+	test('keeps reference images and the privacy notice readable where the companion rests', async ({
+		page,
+	}) => {
+		for (const [path, selector] of [
+			['/', '#github img[src*="/activity-map?"]'],
+			['/about', '[data-privacy-notice="compact"] > p'],
+		] as const) {
+			await page.goto(path);
+			const sprite = page.locator(SPRITE);
+			const reading = page.locator(selector);
+			await expect(sprite).toBeAttached({ timeout: 15000 });
+			await expect(reading).toBeVisible({ timeout: 15000 });
+			await page.evaluate(() => document.fonts.ready);
+			// Lazy SVG dimensions can shrink after decode (empty snapshot).
+			// Position the final content over the actual resting corner.
+			await reading.scrollIntoViewIfNeeded();
+			await reading.evaluate(async (element) => {
+				if (element instanceof HTMLImageElement) await element.decode();
+			});
+			const corner = await sprite.evaluate((e) => {
+				const b = e.getBoundingClientRect();
+				return { x: b.left + b.width / 2, y: b.top + b.height / 2 };
+			});
+			await reading.evaluate((e, p) => {
+				const b = e.getBoundingClientRect();
+				window.scrollBy({ top: b.top + b.height / 2 - p.y, behavior: 'instant' });
+			}, corner);
+			await expect
+				.poll(() =>
+					reading.evaluate((e, p) => {
+						const b = e.getBoundingClientRect();
+						return b.left <= p.x && b.right >= p.x && b.top <= p.y && b.bottom >= p.y;
+					}, corner),
+				)
+				.toBe(true);
+			await expect(sprite).toBeAttached();
+			await expect(sprite).toBeHidden();
+		}
 	});
 
 	test('rests at the trailing edge of the viewport', async ({ page }) => {

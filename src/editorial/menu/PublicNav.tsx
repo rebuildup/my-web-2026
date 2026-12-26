@@ -1,4 +1,4 @@
-import { useLocation } from '@tanstack/react-router';
+import { Link, useLocation } from '@tanstack/react-router';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { Button } from '../primitives/controls/Button.tsx';
@@ -48,7 +48,21 @@ import { CODE_BRACKETS_PATH, PERSON_PATH } from '../primitives/media/materialSym
  *     using a link inside it closes it as well.
  *
  * The component is presentational: it reads the router state
- * (`useLocation`) and emits `<a>` clicks — no data, no server fns.
+ * (`useLocation`) and emits link clicks — no data, no server fns.
+ *
+ * Persistent shell (Issue #1616)
+ * -----------------------------
+ * This component is mounted ONCE by `src/routes/__root.tsx` for the
+ * paths `isPublicShellPath()` accepts (see `public-shell.ts`), not by
+ * each page. The per-page `<PublicNav />` calls of Issue #199 are gone
+ * for every shell path, so an internal transition keeps the header's DOM
+ * identity instead of rebuilding it. Every entry is a router `<Link>`
+ * (`ControlLink to` / `Button as={Link}`), so a normal click is a client
+ * transition with no document reload, while modifier clicks, new-tab,
+ * external URLs and the Tool page's own chrome keep their native
+ * contract. The nav is sticky (`position: sticky`) because a persistent
+ * shell that scrolls away is not persistent from the reader's point of
+ * view.
  * Motion is unconditional (Issue #1534) and comes entirely from the
  * shared primitives, which already carry the touch guard so a tap
  * never leaves a hover state behind.
@@ -144,6 +158,17 @@ const NAV_LABEL_TEXT = 'Public';
  */
 export const NAV_STRIP_QUERY = '@container (min-width: 43.75em)';
 
+/**
+ * The custom property this bar publishes for the document's scroll
+ * compensation (WCAG 2.2 SC 2.4.11 Focus Not Obscured).
+ *
+ * A sticky bar occupies the top of the scrollport, and the browser's
+ * default scroll-into-view parks a focused element at the viewport
+ * edge under the bar. The root scroll padding in `src/styles.css`
+ * combines this measured height with the About section index.
+ */
+export const PUBLIC_NAV_OFFSET_VAR = '--public-nav-offset';
+
 /* ---------------------------------------------------------------------------
  * Chrome-local styling. Every face here is an existing editorial
  * primitive (ControlLink / Button) plus a thin chrome layer — the same
@@ -219,8 +244,7 @@ const stripChipClass = css({
  * current page is the persistent face below (surface + frame + ink),
  * never colour alone. */
 const idleChipClass = css({
-	'&:not([aria-current="page"])': { color: 'text.muted' },
-	'&:hover:not([aria-current="page"])': { color: 'text.default' },
+	'&&': { color: 'text.muted', _hover: { color: 'text.default' } },
 });
 
 /** The persistent current-page face: the Home `secondary` chip plan. */
@@ -281,6 +305,7 @@ export function PublicNav({ currentPath }: PublicNavProps = {}) {
 	// Set only when Escape closed the menu, so the focus hand-back runs
 	// for that gesture and nothing else.
 	const restoreFocusRef = useRef(false);
+	const barRef = useRef<HTMLElement>(null);
 
 	const closeMenu = useCallback(() => setMenuOpen(false), []);
 
@@ -307,6 +332,29 @@ export function PublicNav({ currentPath }: PublicNavProps = {}) {
 		return () => document.removeEventListener('keydown', onKeyDown);
 	}, [menuOpen]);
 
+	// Publish the bar's own height for the document's scroll
+	// compensation (SC 2.4.11). CSS reserves the initial space;
+	// this effect replaces it with the measured value
+	// as soon as the bar exists, and re-measures when the bar's own size
+	// changes (a breakpoint swap between the strip and the panel row).
+	useEffect(() => {
+		const bar = barRef.current;
+		if (!bar) return;
+		const publish = () => {
+			const height = Math.ceil(bar.getBoundingClientRect().height);
+			if (height > 0) {
+				document.documentElement.style.setProperty(PUBLIC_NAV_OFFSET_VAR, `${height}px`);
+			}
+		};
+		publish();
+		const observer = new ResizeObserver(publish);
+		observer.observe(bar);
+		return () => {
+			observer.disconnect();
+			document.documentElement.style.removeProperty(PUBLIC_NAV_OFFSET_VAR);
+		};
+	}, []);
+
 	// The focus hand-back runs after the panel is actually hidden.
 	useEffect(() => {
 		if (menuOpen) return;
@@ -317,9 +365,18 @@ export function PublicNav({ currentPath }: PublicNavProps = {}) {
 
 	return (
 		<nav
+			ref={barRef}
+			onBlur={(event) => {
+				if (!event.currentTarget.contains(event.relatedTarget)) closeMenu();
+			}}
 			aria-label={NAV_LABEL_TEXT}
+			data-public-nav=""
 			className={css({
 				backgroundColor: 'bg.canvas',
+				// Root scroll padding keeps linked and focused content visible.
+				position: 'sticky',
+				top: '0',
+				zIndex: '30',
 			})}
 		>
 			<div
@@ -327,6 +384,8 @@ export function PublicNav({ currentPath }: PublicNavProps = {}) {
 					containerType: 'inline-size',
 					maxWidth: 'calc({sizes.measure} + var(--gutter) * 2)',
 					marginInline: 'auto',
+					position: 'relative',
+					paddingBlockStart: 'env(safe-area-inset-top)',
 				})}
 			>
 				{/* The bar's width and gutter are the default Container — the
@@ -343,7 +402,7 @@ export function PublicNav({ currentPath }: PublicNavProps = {}) {
 						paddingBlock: '2',
 					})}
 				>
-					<ControlLink href="/" aria-label="samuido — Home" className={brandClass}>
+					<ControlLink to="/" aria-label="samuido — Home" className={brandClass}>
 						<span data-btn-fill="" aria-hidden="true" className={fillLayerClass} />
 						<span aria-hidden="true">
 							<NavLabel text="samuido" />
@@ -400,7 +459,18 @@ export function PublicNav({ currentPath }: PublicNavProps = {}) {
 					id={menuId}
 					hidden={!menuOpen}
 					data-testid="public-nav-mobile-panel"
-					className={css({ md: { [NAV_STRIP_QUERY]: { display: 'none' } } })}
+					className={css({
+						// Expanding the menu must not change the document's
+						// height or the scroll position recorded in history.
+						position: 'absolute',
+						backgroundColor: 'bg.canvas',
+						insetInline: '0',
+						top: '100%',
+						maxHeight:
+							'calc(100dvh - var(--public-nav-offset, 3.5rem) - var(--analytics-consent-offset, 0px))',
+						overflowY: 'auto',
+						md: { [NAV_STRIP_QUERY]: { display: 'none' } },
+					})}
 				>
 					<Container className={css({ paddingBlock: '1', paddingBlockEnd: '4' })}>
 						<div className={panelFaceClass}>
@@ -411,8 +481,8 @@ export function PublicNav({ currentPath }: PublicNavProps = {}) {
 									return (
 										<li key={item.to}>
 											<Button
-												as="a"
-												href={item.to}
+												as={Link}
+												to={item.to}
 												aria-current={isActive ? 'page' : undefined}
 												aria-label={`${item.labelJa} / ${item.labelEn}`}
 												onClick={closeMenu}
@@ -453,10 +523,10 @@ function NavChip({ item, isActive }: NavChipProps) {
 	const iconPath = NAV_ICON_PATHS[item.to];
 	return (
 		<ControlLink
-			href={item.to}
+			to={item.to}
 			aria-current={isActive ? 'page' : undefined}
 			aria-label={`${item.labelJa} / ${item.labelEn}`}
-			className={cx(stripChipClass, idleChipClass, isActive && activeChipClass)}
+			className={cx(stripChipClass, isActive ? activeChipClass : idleChipClass)}
 		>
 			<span data-btn-fill="" aria-hidden="true" className={fillLayerClass} />
 			{iconPath ? (

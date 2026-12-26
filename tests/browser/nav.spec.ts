@@ -40,17 +40,14 @@ async function readToolDisplayName(slug: string): Promise<string> {
 }
 
 /**
- * PublicNav — per-page opt-in site chrome (Issue #168, re-scoped by
- * Issue #199).
- *
- * Chrome contract after #199: `PublicNav` / `Breadcrumbs` are NOT
- * auto-mounted from `src/routes/__root.tsx`. Each page imports and
- * places them itself. Two consequences this spec encodes:
+ * PublicNav — Issue #1616 replaces #199's per-page header with one
+ * persistent root navigation for public reading routes. Each page
+ * still owns its breadcrumb trail and content landmark.
  *
  *   - `/` (home) intentionally renders **no** `PublicNav`. The home
  *     surface reaches `/tools` through the hero's page-link cluster
  *     instead (Issue #1474).
- *   - Only the opt-in pages carry the nav. The roster itself is
+ *   - Only public reading pages carry the shared nav. Its roster is
  *     `PUBLIC_NAV_ITEMS` in `src/editorial/menu/PublicNav.tsx` — six
  *     entries, `/design-system` added by Issue #181.
  *   - Issue #288 removed the nav (and breadcrumbs) from every Tools
@@ -105,8 +102,8 @@ const NAV_OPT_IN_PAGES: ReadonlyArray<{ path: string; h1: RegExp }> = [
 	{ path: '/design-system', h1: /Design System/ },
 ];
 
-test.describe('public nav — home exclusion (Issue #199)', () => {
-	test('is NOT mounted on / (opt-in convention)', async ({ page }) => {
+test.describe('public nav — Home outside the public header (Issue #1616)', () => {
+	test('keeps Home’s own navigation', async ({ page }) => {
 		const res = await page.goto('/');
 		expect(res?.status()).toBe(200);
 
@@ -121,7 +118,7 @@ test.describe('public nav — home exclusion (Issue #199)', () => {
 	});
 });
 
-test.describe('public nav — presence on opt-in pages', () => {
+test.describe('public nav — presence on reading pages', () => {
 	for (const route of NAV_OPT_IN_PAGES) {
 		test(`renders the nav on ${route.path}`, async ({ page }) => {
 			const res = await page.goto(route.path);
@@ -150,7 +147,9 @@ test.describe('public nav — presence on opt-in pages', () => {
 });
 
 test.describe('public nav — active-route highlighting', () => {
-	test('aria-current="page" marks exactly one item on each opt-in page', async ({ page }) => {
+	test('aria-current="page" marks exactly one item on each public reading page', async ({
+		page,
+	}) => {
 		for (const { path } of NAV_OPT_IN_PAGES) {
 			await page.goto(path);
 			const nav = page.locator('nav[aria-label="Public"]');
@@ -296,8 +295,8 @@ test.describe('public nav — mobile collapse (≤600px)', () => {
 	test.use({ viewport: { width: 600, height: 800 } });
 
 	// Runs on `/about` rather than `/` because `/` no longer opts
-	// into the nav (#199). `/about` is a stable, data-independent
-	// opt-in page.
+	// into the shell (#1616). `/about` is a stable, data-independent
+	// reading page.
 	test('desktop strip is hidden and the hamburger is visible', async ({ page }) => {
 		await page.goto('/about');
 		const nav = page.locator('nav[aria-label="Public"]');
@@ -326,5 +325,63 @@ test.describe('public nav — mobile collapse (≤600px)', () => {
 		await panel.locator('a[href="/contact"]').click();
 		await expect(page).toHaveURL(/\/contact$/);
 		await expect(button).toHaveAttribute('aria-expanded', 'false');
+	});
+});
+
+test.describe('public nav — internal moves keep the document and the shell (Issue #1616)', () => {
+	/*
+	 * Issue #1616 asks for a persistent public shell: a normal internal
+	 * move must not reload the document and must not remount the
+	 * header. Both halves are observable from the browser, and both
+	 * have been violated before (#199 mounted the nav per page, and the
+	 * owner-edited Home kept `as="a"` page buttons, so the most common
+	 * move of all — leaving Home — reloaded everything).
+	 *
+	 * A document request is the honest signal for "reload": a
+	 * client-side transition issues none, a native anchor one.
+	 */
+	test('leaving Home is a client transition, not a document load', async ({ page }) => {
+		const documentRequests: string[] = [];
+		page.on('request', (request) => {
+			if (request.resourceType() === 'document') documentRequests.push(request.url());
+		});
+		await page.goto('/', { waitUntil: 'domcontentloaded' });
+		await expect(page.getByTestId('analytics-consent')).toBeVisible();
+		await page.evaluate(() => {
+			(window as unknown as { __shellMarker?: string }).__shellMarker = 'kept';
+		});
+		documentRequests.length = 0;
+
+		await page.locator('header a[href="/tools"]').first().click();
+		await expect(page).toHaveURL(/\/tools$/);
+		await expect(page.locator('h1').first()).toHaveText(/ツール/);
+
+		expect(documentRequests, 'a document request means the page reloaded').toEqual([]);
+		const marker = await page.evaluate(
+			() => (window as unknown as { __shellMarker?: string }).__shellMarker ?? null,
+		);
+		expect(marker, 'window state survives only when the document does').toBe('kept');
+	});
+
+	test('the shell nav keeps its DOM identity across a move', async ({ page }) => {
+		await page.goto('/portfolio', { waitUntil: 'domcontentloaded' });
+		await expect(page.getByTestId('analytics-consent')).toBeVisible();
+		const nav = page.locator('nav[aria-label="Public"]');
+		await expect(nav).toBeVisible();
+		await page.evaluate(() => {
+			const shell = document.querySelector('nav[aria-label="Public"]');
+			(window as unknown as { __shellNav?: Element | null }).__shellNav = shell;
+		});
+
+		await nav.locator('a[href="/tools"]').first().click();
+		await expect(page).toHaveURL(/\/tools$/);
+		await expect(page.locator('main h1').first()).toHaveText(/ツール/);
+
+		const sameNode = await page.evaluate(() => {
+			const shell = document.querySelector('nav[aria-label="Public"]');
+			return (window as unknown as { __shellNav?: Element | null }).__shellNav === shell;
+		});
+		expect(sameNode, 'the shell is mounted once, so the element must be the same node').toBe(true);
+		await expect(page.locator('nav[aria-label="Public"]')).toHaveCount(1);
 	});
 });

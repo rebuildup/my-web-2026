@@ -297,13 +297,27 @@
 	 * declaration and fails the gate.
 	 */
 	:root {
-		scroll-padding: var(--about-section-spy-offset, 0px) 0
+		/* The section index sits below the public header on About.
+		 * Both surfaces must clear the same focused or linked target. */
+		scroll-padding: calc(var(--public-nav-offset, 0px) + var(--about-section-spy-offset, 0px)) 0
 			max(
 				var(--analytics-consent-offset, 0px),
 				var(--pet-overlay-offset, 0px),
 				var(--pet-summon-offset, 0px)
 			)
 			0;
+	}
+
+	/* Reserve the bar before hydration on pages that actually have one. */
+	:root:has([data-public-nav]) {
+		--public-nav-offset: 3.5rem;
+	}
+
+	/* The header is already visible. Applying its own clearance to
+	 * focused links would scroll the document before history records it. */
+	[data-public-nav] :is(a, button) {
+		scroll-margin: calc(-1 * (var(--public-nav-offset, 0px) + var(--about-section-spy-offset, 0px)))
+			0 0;
 	}
 
 	body {

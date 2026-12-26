@@ -1,0 +1,130 @@
+import { type Locator, expect, test } from '@playwright/test';
+
+async function expectReachable(control: Locator) {
+	await expect(control).toBeVisible();
+	await expect
+		.poll(() =>
+			control.evaluate((element) => {
+				const box = element.getBoundingClientRect();
+				const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+				return Boolean(hit && element.contains(hit));
+			}),
+		)
+		.toBe(true);
+}
+
+for (const width of [1280, 390]) {
+	test(`Home, public routes and history keep one document and one header at ${width}px`, async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width, height: 850 });
+		await page.goto('/', { waitUntil: 'domcontentloaded' });
+		await expect(page.getByTestId('analytics-consent')).toBeVisible();
+		const nav = page.locator('nav[aria-label="Public"]');
+		await expect(nav).toHaveCount(0);
+		const documents: string[] = [];
+		page.on('request', (request) => {
+			if (request.resourceType() === 'document' && request.frame() === page.mainFrame()) {
+				documents.push(request.url());
+			}
+		});
+		const original = await page.evaluateHandle(() => document);
+		await page.locator('header a[href="/about"]').first().click();
+		await expect(page).toHaveURL(/\/about$/);
+		await expect(nav).toHaveCount(1);
+		const header = await nav.elementHandle();
+		const menu = nav.getByRole('button', { name: 'Open menu' });
+		const check = async () => {
+			expect(documents).toEqual([]);
+			expect(await page.evaluate((d) => d === document, original)).toBe(true);
+			expect(await nav.evaluate((node, first) => node === first, header)).toBe(true);
+			await expect(page.getByRole('main')).toHaveCount(1);
+		};
+		const portfolio = page.locator('[data-reactions-target="portfolio-list"]');
+		const tools = page.locator('[data-reactions-target="tools-index"]');
+		const move = async (destination: string, content: Locator) => {
+			if (await menu.isVisible()) await menu.click();
+			const target = nav.locator(`a[href="${destination}"]:visible`);
+			await expectReachable(target);
+			await target.press('Enter');
+			await expect.poll(() => new URL(page.url()).pathname).toBe(destination);
+			// The URL changes before the loader resolves. Wait for the new
+			// surface and its initial scroll, not the outgoing page's h1.
+			await expect(content).toBeAttached();
+			await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+			await expect(nav.getByTestId('public-nav-mobile-panel')).toBeHidden();
+			await expect(nav.locator(`a[href="${destination}"][aria-current="page"]`)).not.toHaveCount(0);
+			await check();
+		};
+		await check();
+		// Cross the actual heading observed by the section index. A fixed
+		// scroll distance can land between two headings on either layout.
+		await page.locator('#about-section-career').evaluate((heading) => {
+			window.scrollBy(0, heading.getBoundingClientRect().top - innerHeight * 0.375);
+		});
+		await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(900);
+		await expect.poll(() => nav.evaluate((n) => n.getBoundingClientRect().top)).toBe(0);
+		const spy = page.locator('[data-section-spy="visible"]');
+		await expect(spy).toBeVisible();
+		await expect
+			.poll(async () => spy.evaluate((n) => n.getBoundingClientRect().top))
+			.toBeGreaterThanOrEqual(await nav.evaluate((n) => n.getBoundingClientRect().bottom));
+		await move('/portfolio', portfolio);
+		await page.evaluate(async () => {
+			const scrolled = new Promise<void>((resolve) => {
+				document.addEventListener('scroll', () => resolve(), { once: true });
+			});
+			window.scrollTo(0, 540);
+			await scrolled;
+		});
+		await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(540);
+		await move('/tools', tools);
+		await page.goBack({ waitUntil: 'domcontentloaded' });
+		await expect(page).toHaveURL(/\/portfolio$/);
+		await expect(portfolio).toBeAttached();
+		await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBe(540);
+		await check();
+		await page.goForward({ waitUntil: 'domcontentloaded' });
+		await expect(page).toHaveURL(/\/tools$/);
+		await expect(tools).toBeAttached();
+		await check();
+		const notice = page.locator('[data-privacy-notice="compact"] > p a');
+		await notice.click();
+		await expect(page).toHaveURL(/\/privacy#data-notice$/);
+		const anchor = page.locator('#data-notice');
+		await expect(anchor).toBeInViewport();
+		await expect
+			.poll(() => anchor.evaluate((n) => n.getBoundingClientRect().top))
+			.toBeGreaterThanOrEqual((await nav.evaluate((n) => n.getBoundingClientRect().bottom)) - 1);
+		await check();
+		await page.reload({ waitUntil: 'domcontentloaded' });
+		await expect(nav).toHaveCount(1);
+		await expect(anchor).toBeInViewport();
+		expect(documents).toHaveLength(1);
+	});
+}
+
+test('the open compact menu clears consent at short height and restores focus on Escape', async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 400 });
+	await page.goto('/tools', { waitUntil: 'domcontentloaded' });
+	await page.evaluate(() => {
+		document.documentElement.style.fontSize = '125%';
+	});
+	const consent = page.getByTestId('analytics-consent');
+	await expect(consent).toBeVisible();
+	const nav = page.locator('nav[aria-label="Public"]');
+	const trigger = nav.getByRole('button', { name: 'Open menu' });
+	await trigger.press('Enter');
+	const panel = nav.getByTestId('public-nav-mobile-panel');
+	await expect(panel).toBeVisible();
+	const last = panel.getByRole('link').last();
+	await last.focus();
+	await expectReachable(last);
+	await expectReachable(consent.getByTestId('analytics-consent-deny'));
+	await last.press('Escape');
+	await expect(panel).toBeHidden();
+	await expect(trigger).toBeFocused();
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});

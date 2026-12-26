@@ -1,7 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { getContactChannels } from '../contact/load.ts';
 import { ContactPage } from '../contact/page.tsx';
-import { PublicNav } from '../editorial/menu';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
 import { PageClosing } from '../editorial/primitives/blocks/PageClosing.tsx';
@@ -29,10 +28,10 @@ import { PageReactions } from '../home/reactions/widget.tsx';
  * `getContactChannels()` once and passes the projected
  * loader.
  *
- * Chrome convention (Issue #199). The `<PublicNav />`,
- * `<Breadcrumbs />`, and `<BreadcrumbJsonLd />` components are
- * imported and rendered here explicitly rather than mounted at the
- * `__root` level — see `src/routes/about.tsx` for the rationale.
+ * Chrome convention (Issue #199, revised by Issue #1616). The shared
+ * header is mounted once at the `__root` level — see
+ * `src/routes/about.tsx` for the rationale. This route renders only its
+ * own `<Breadcrumbs />` / `<BreadcrumbJsonLd />`.
  */
 export const CONTACT_REACTIONS_TARGET = 'contact-page';
 
@@ -74,7 +73,6 @@ function ContactRoute() {
 	const { channels, empty, unverifiableCount, reactions, privacyNotice } = Route.useLoaderData();
 	return (
 		<>
-			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
 			<ContactPage channels={channels} empty={empty} unverifiableCount={unverifiableCount} />

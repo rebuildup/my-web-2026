@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { css } from '../../../styled-system/css';
+import { ControlLink } from '../../editorial/primitives/controls/ControlLink.tsx';
 import { Cluster, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
 import { focusRing } from '../../editorial/primitives/type/shared-styles.ts';
 import { readVisitTrail } from './trail.ts';
@@ -72,9 +73,9 @@ export function VisitTrail() {
 			<Cluster as="ul" gap="2" className={listResetClassName}>
 				{destinations.map((path) => (
 					<li key={path}>
-						<a href={path} className={trailLinkClassName}>
+						<ControlLink href={path} className={trailLinkClassName}>
 							{path}
-						</a>
+						</ControlLink>
 					</li>
 				))}
 			</Cluster>

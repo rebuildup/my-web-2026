@@ -2,6 +2,7 @@
 	"$schema": "https://unpkg.com/knip@6/schema.json",
 	"entry": [
 		"postcss.config.mjs",
+		".storybook/panda.config.ts",
 		"scripts/capture-ds2.mjs",
 		"scripts/capture/site/final-crawl.mjs",
 		"scripts/check/repo/knip.mjs",

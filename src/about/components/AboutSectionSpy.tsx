@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { ScrollRegion } from '../../editorial/blocks/table.tsx';
+import { petSafeAreaStyle } from '../../editorial/mascot/behavior/safe-area.ts';
 import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
 import { Container } from '../../editorial/primitives/layout/Container.tsx';
 import { Cluster, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
@@ -27,12 +28,9 @@ import { noteMonoSm } from '../../editorial/primitives/type/shared-styles.ts';
  *     `null`, so the strip is `visibility: hidden` in the server
  *     document and only fades in after hydration measures scroll
  *     position. No layout shift, no hydration mismatch.
- *   - Visibility is derived, not toggled: the strip shows exactly
- *     when an `about-section-*` element occupies the reading band
- *     (IntersectionObserver with a centred root margin). At the top
- *     of the page the hero fills that band, so the strip stays
- *     hidden; inside a section it appears; past the last section
- *     the final entry stays current until the footer.
+ *   - The strip stays hidden while the page title is in view. Below
+ *     the introduction it names the last heading to cross the reading
+ *     line and keeps the last section current through the footer.
  *   - It is a `<nav>` landmark with real anchor links — the same
  *     targets the hero index uses — so it is a wayfinding device,
  *     not decoration. `aria-current="location"` marks the active
@@ -81,21 +79,28 @@ export function AboutSectionSpy() {
 		).filter((el): el is HTMLElement => el !== null);
 		if (elements.length === 0 || typeof IntersectionObserver === 'undefined') return;
 
-		// The "reading band": the middle ~45% of the viewport. A
-		// section counts as current while it occupies that band, so
-		// the strip names where the reader's eye actually is rather
-		// than whichever section happens to touch the top edge.
+		// A jump to the top can skip all the headings between here and
+		// the hero. Observe the title and whole sections as well, then
+		// derive the current heading from their final positions.
+		const title = document.querySelector('#about-main h1');
+		const latestFirst = elements.slice().reverse();
 		const observer = new IntersectionObserver(
 			(entries) => {
-				for (const entry of entries) {
-					if (entry.isIntersecting) {
-						setActiveId(entry.target.id.slice(SECTION_ID_PREFIX.length));
-					}
-				}
+				const line = entries[0]?.rootBounds?.bottom ?? 0;
+				const current =
+					title && title.getBoundingClientRect().bottom > 0
+						? null
+						: latestFirst.find((heading) => heading.getBoundingClientRect().top <= line);
+				setActiveId(current?.id.slice(SECTION_ID_PREFIX.length) ?? null);
 			},
-			{ rootMargin: '-30% 0px -55% 0px' },
+			{ rootMargin: '0px 0px -55% 0px' },
 		);
-		for (const el of elements) observer.observe(el);
+		if (title) observer.observe(title);
+		for (const el of elements) {
+			observer.observe(el);
+			const section = el.closest('section');
+			if (section) observer.observe(section);
+		}
 		return () => observer.disconnect();
 	}, []);
 
@@ -134,17 +139,20 @@ export function AboutSectionSpy() {
 			ref={navRef}
 			aria-label="Section index"
 			data-section-spy={visible ? 'visible' : 'hidden'}
-			className={css({
-				position: 'fixed',
-				top: '0',
-				insetInline: '0',
-				zIndex: '20',
-				backgroundColor: 'bg.surface',
-				borderBottomWidth: '1px',
-				borderBottomStyle: 'solid',
-				borderBottomColor: 'border.subtle',
-				visibility: visible ? 'visible' : 'hidden',
-			})}
+			className={cx(
+				petSafeAreaStyle,
+				css({
+					position: 'fixed',
+					top: 'var(--public-nav-offset, 0px)',
+					insetInline: '0',
+					zIndex: '20',
+					backgroundColor: 'bg.surface',
+					borderBottomWidth: '1px',
+					borderBottomStyle: 'solid',
+					borderBottomColor: 'border.subtle',
+					visibility: visible ? 'visible' : 'hidden',
+				}),
+			)}
 		>
 			{/* Issue #1521 — the content axis follows the page's width
 			    decision: the sections below compose on the 800 px
@@ -157,29 +165,20 @@ export function AboutSectionSpy() {
 							const active = item.id === activeId;
 							return (
 								<li key={item.id} className={css({ flexShrink: '0' })}>
-									{/* Issue #1521 — the link affordance is the
-									    shared `TextLink` primitive (DS-2 C-6), the
-									    same move the PublicNav strip made in DS-4:
-									    ink + underline + the primitive's hover ink
-									    step and focus ring are not restated here.
-									    The spy's own state vocabulary (mono type,
-									    quieter inactive ink, `aria-current` marked
-									    by TWO channels — heavier rule + heavier
-									    weight, never colour alone) layers on top
-									    through `[aria-current]` selectors, per the
-									    PublicNav precedent. */}
+									{/* Emphasise the active section by weight and underline. */}
 									<TextLink
 										href={`#${SECTION_ID_PREFIX}${item.id}`}
 										aria-current={active ? 'location' : undefined}
-										className={css({
-											...noteMonoSm,
-											'&:not([aria-current="location"])': { color: 'text.muted' },
-											'&[aria-current="location"]': {
-												color: 'text.default',
-												fontWeight: '700',
-												textDecorationThickness: '2px',
-											},
-										})}
+										className={cx(
+											css(noteMonoSm),
+											active
+												? css({
+														'&&': { color: 'text.default' },
+														fontWeight: '700',
+														textDecorationThickness: '2px',
+													})
+												: css({ '&&': { color: 'text.muted', _hover: { color: 'text.default' } } }),
+										)}
 									>
 										<span aria-hidden="true">{item.number}</span>
 										{item.label}

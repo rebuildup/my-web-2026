@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { PetCompanion } from '../../editorial/mascot';
+import { PublicLink } from '../../editorial/menu/PublicLink.tsx';
 import { EditorialIndex } from '../../editorial/primitives/blocks/EditorialIndex.tsx';
 import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
 import { PageHero } from '../../editorial/primitives/blocks/scaffold/PageHero.tsx';
@@ -471,9 +472,9 @@ function ExperienceCard({ project }: { project: PortfolioProject }) {
 				) : null}
 			</header>
 			<h3 className={cardTitleClassName}>
-				<a href={`/portfolio/${project.slug}`} className={cardTitleLinkClassName}>
+				<PublicLink href={`/portfolio/${project.slug}`} className={cardTitleLinkClassName}>
 					{project.title}
-				</a>
+				</PublicLink>
 			</h3>
 			<p lang="ja" className={css(noteSansMd)}>
 				{project.summary}

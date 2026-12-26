@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { ButtonHTMLAttributes, ElementType } from 'react';
 import { css, cx } from '../../../../styled-system/css';
+import { PublicLink } from '../../menu/PublicLink.tsx';
 import { controlFloatClass, controlMotionClass } from '../type/shared-styles';
 import { useControlHoverMotion } from './control-hover';
 
@@ -117,8 +118,13 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLElement> {
 	icon?: ReactNode;
 	/** Render as another element (e.g. `a` for a link-button). */
 	as?: ElementType;
-	/** Anchor target when `as="a"` — forwarded through `...rest`. */
+	/** Anchor target when `as="a"`. PublicLink handles reading routes and Home. */
 	href?: string;
+	/**
+	 * Explicit router target when `as={Link}`, used by the compact
+	 * navigation panel and Home's primary links (Issue #1616).
+	 */
+	to?: string;
 	/** Anchor `target` when `as="a"`. */
 	target?: string;
 	/** Anchor `rel` when `as="a"`. */
@@ -147,7 +153,7 @@ export function Button({
 	onPointerLeave,
 	...rest
 }: ButtonProps) {
-	const Tag: ElementType = as ?? 'button';
+	const Tag: ElementType = as === 'a' ? PublicLink : (as ?? 'button');
 	const isNativeButton = Tag === 'button';
 	// The shared control-hover choreography (fill sweep, glyph wave,
 	// icon pop, leave drop) — see `control-hover.ts` for the DOM

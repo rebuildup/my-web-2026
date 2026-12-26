@@ -912,19 +912,6 @@
 			}
 		},
 		{
-			"path": "src/home/guide/VisitTrail.tsx",
-			"clauses": ["C-6"],
-			"reason": "justified: mono xs path chip is a data affordance distinct from the TextLink chip variant",
-			"signatures": {
-				"<a> borderColor": 1,
-				"<a> borderRadius": 1,
-				"<a> borderStyle": 1,
-				"<a> borderWidth": 1,
-				"<a> paddingBlock": 1,
-				"<a> paddingInline": 1
-			}
-		},
-		{
 			"path": "src/keyboard/components/KeyboardDiagram.tsx",
 			"clauses": ["C-6"],
 			"reason": "justified: diagram key caps are illustration chrome (a spatial keyboard drawing, not page controls); Issue #1526 keeps the no-motion contract on the caps",
@@ -1324,7 +1311,7 @@
 			"clauses": ["C-8"],
 			"reason": "justified: Home sections render the owner's curated pins-first selection; the full work enumeration lives on /portfolio (ADR-0022 C-8, Issue #1479 port of #1478)",
 			"signatures": {
-				"unbounded .map(": 10
+				"unbounded .map(": 8
 			}
 		},
 		{

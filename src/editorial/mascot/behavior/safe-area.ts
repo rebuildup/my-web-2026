@@ -18,8 +18,8 @@ import { PET_FRAME_WIDTH, PET_POSITION_MARGIN, PET_REST_SCALE } from '../art/pos
  * scroll position, because a fixed overlay follows the viewport while
  * the text moves under it.
  *
- * The only way to keep a fixed overlay clear of a scrolling text column
- * is to reserve the column it occupies. Home and the public reading
+ * Where the viewport allows, reserve the column a fixed overlay
+ * occupies. Home and the public reading
  * shell each apply this style once. The destination keeps the same
  * reading coordinates even when the sprite is absent. It is a layout
  * reservation, not a second position: the character still drags
@@ -45,10 +45,9 @@ import { PET_FRAME_WIDTH, PET_POSITION_MARGIN, PET_REST_SCALE } from '../art/pos
  *                  (the contract has no button), and a ~92 px corridor
  *                  on a phone viewport is ~20% of the measure, which
  *                  would turn every section into a narrow ribbon. The
- *                  phone keeps its full reading column; the sprite's
- *                  resting footprint at the TRAILING edge is the
- *                  accepted cost, and the visitor can drag the
- *                  character anywhere — `docs/domain/pet-companion.md`
+ *                  phone keeps its full reading column; the resting sprite
+ *                  yields to text, images and controls. The visitor
+ *                  can drag the character anywhere — `docs/domain/pet-companion.md`
  *                  §5.2)
  *     md:   92 - 24 = 68px
  *     lg:   92 - 32 = 60px

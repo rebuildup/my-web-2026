@@ -67,7 +67,11 @@ import { useToolHostMessage } from '../tools/useToolHostMessage.ts';
  *
  * Chrome convention — three owner decisions in sequence:
  *
- *   - Issue #199: chrome is per-page opt-in; `__root.tsx` mounts none.
+ *   - Issue #1616: `__root.tsx` mounts the shared header for the public
+ *     shell paths. `/tools/<slug>` is deliberately NOT one of them —
+ *     whether this page shows chrome at all depends on the Tool's own
+ *     embeddability (Issue #911), which is a render-time fact, so the
+ *     page keeps its own `<PublicNav />` call.
  *   - 2026-11-01 (Issue #785): the owner abolished Issue #288 and put
  *     `<PublicNav />` / `<Breadcrumbs />` / `<BreadcrumbJsonLd />` back
  *     on EVERY `/tools/<slug>` state — 「`/tools` は index・詳細とも

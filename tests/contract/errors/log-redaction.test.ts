@@ -165,7 +165,7 @@ describe('home loaders — an upstream that echoes the request cannot poison the
 		expect(logged).toContain('502');
 	});
 
-	it('getHomeCounterImpl returns an empty counter and logs nothing sensitive', async () => {
+	it('getHomeCounterImpl reports an unavailable counter without exposing the response', async () => {
 		const envLike = { MY_WEB_2026_CONSUMER_API_KEY: CANARY_TOKEN };
 		let result: Awaited<ReturnType<typeof getHomeCounterImpl>> | undefined;
 		const logged = await captureConsole(async () => {
@@ -176,7 +176,7 @@ describe('home loaders — an upstream that echoes the request cannot poison the
 			count: 0,
 			first_hit: null,
 			last_hit: null,
-			enabled: true,
+			enabled: false,
 		});
 		expectNoCanary(logged, 'home.access count console');
 	});

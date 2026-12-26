@@ -1,5 +1,7 @@
 # 公開ページの第一便　共通幅とリアクション
 
+[ヘッダー・操作・履歴の画像と確認結果（#1660）](NAVIGATION.md) では、このページ末尾の自己紹介の重なりを修正した状態も確認できます。
+
 [監督指示](https://github.com/rebuildup/my-web-2026/issues/1551#issuecomment-8094002221) に対する [#1658](https://github.com/rebuildup/my-web-2026/pull/1658) の確認用画像。実装へ統合しない証跡用の枝に置きます。
 
 - 本番は [rebuildup.dev](https://rebuildup.dev/)、撮影時の main は [87445e846f](https://github.com/rebuildup/my-web-2026/commit/87445e846f666e0f57e0bd334a3810e255800136)。

@@ -1,4 +1,5 @@
 import { css } from '../../../../styled-system/css';
+import { PublicLink } from '../../../editorial/menu/PublicLink.tsx';
 import { Badge } from '../../../editorial/primitives/controls/Badge.tsx';
 import { MEDIA_LINK_CHROME } from '../../../editorial/primitives/controls/compact-surfaces.ts';
 import { Panel } from '../../../editorial/primitives/feedback/Panel.tsx';
@@ -161,7 +162,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
 			data-category={category ?? undefined}
 			className={css(vStackGap2Shrink)}
 		>
-			<a
+			<PublicLink
 				href={`/portfolio/${project.slug}`}
 				aria-label={thumb ? project.title : `${project.title} — ${EMPTY_MEDIA_LABEL}`}
 				className={thumbLinkClassName}
@@ -185,7 +186,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
 					   has no published image) instead of leaving a hole. */
 					<MediaPlaceholder ratio={COVER_FRAME_RATIO} label={EMPTY_MEDIA_LABEL} />
 				)}
-			</a>
+			</PublicLink>
 			<div className={css(vStackGap2Shrink)}>
 				<div className={css(rowGap3)}>
 					{/* The category word is VISIBLE TEXT (the SC 1.4.1 text
@@ -199,9 +200,9 @@ export function ProjectCard({ project }: ProjectCardProps) {
 					{project.pinned ? <Badge tone="accent">Pinned</Badge> : null}
 				</div>
 				<h3 className={cardTitleClassName}>
-					<a href={`/portfolio/${project.slug}`} className={workTitleLinkClassName}>
+					<PublicLink href={`/portfolio/${project.slug}`} className={workTitleLinkClassName}>
 						{project.title}
-					</a>
+					</PublicLink>
 				</h3>
 			</div>
 		</Panel>

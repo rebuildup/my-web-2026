@@ -150,13 +150,13 @@ const NAV_LABEL_TEXT = 'Public';
  * renders and the compact menu steps out (Issue #777). Expressed as a
  * container query in `em`, not a viewport `@media`, because the failure
  * it prevents is a text-fitting failure: the threshold must follow the
- * reader's text size, so the strip collapses exactly when the roster
- * would no longer fit one line. The value is the smallest width at
- * which the full roster of Home-vocabulary control faces plus the
- * brand fits the measure-aligned row (measured on the rendered strip;
- * see the Issue #1616 verification record).
+ * reader's text size. At the 768px tablet breakpoint the companion
+ * occupies 68px, leaving 700px (43.75em) including the two gutters.
+ * Keep every label and the wordmark; omit decorative glyphs in the
+ * smaller strip. Measuring a capped frame also handles large text on
+ * a wide viewport where the reading column still stops at 800px.
  */
-export const NAV_STRIP_QUERY = '@container (min-width: 48em)';
+export const NAV_STRIP_QUERY = '@container (min-width: 43.75em)';
 
 /**
  * The custom property this bar publishes for the document's scroll
@@ -164,12 +164,8 @@ export const NAV_STRIP_QUERY = '@container (min-width: 48em)';
  *
  * A sticky bar occupies the top of the scrollport, and the browser's
  * default scroll-into-view parks a focused element at the viewport
- * edge — exactly under the bar. `panda.config.ts#globalCss` consumes
- * this variable as `html { scroll-padding-block-start: var(…, 5rem) }`;
- * the bar MEASURES itself and publishes the real height, so the
- * reserved room follows the bar at every breakpoint (the strip and the
- * panel row are different heights) instead of restating a literal that
- * would drift the first time the bar changes.
+ * edge under the bar. The root scroll padding in `src/styles.css`
+ * combines this measured height with the About section index.
  */
 export const PUBLIC_NAV_OFFSET_VAR = '--public-nav-offset';
 
@@ -189,6 +185,7 @@ const fillLayerClass = css({
 });
 
 const iconSlotClass = css({
+	'@container (width < 51em)': { display: 'none' },
 	position: 'relative',
 	display: 'flex',
 	flexShrink: 0,
@@ -209,6 +206,7 @@ function NavLabel({ text }: { text: string }) {
 
 /** Brand mark: the heading voice with the full hover choreography. */
 const brandClass = css({
+	flexShrink: 0,
 	display: 'inline-flex',
 	alignItems: 'center',
 	borderRadius: 'md',
@@ -233,7 +231,7 @@ const stripChipClass = css({
 	alignItems: 'center',
 	gap: '1',
 	height: '9',
-	paddingInline: '2.5',
+	paddingInline: '2',
 	borderRadius: 'md',
 	fontSize: 'sm',
 	fontWeight: '600',
@@ -246,8 +244,7 @@ const stripChipClass = css({
  * current page is the persistent face below (surface + frame + ink),
  * never colour alone. */
 const idleChipClass = css({
-	'&:not([aria-current="page"])': { color: 'text.muted' },
-	'&:hover:not([aria-current="page"])': { color: 'text.default' },
+	'&&': { color: 'text.muted', _hover: { color: 'text.default' } },
 });
 
 /** The persistent current-page face: the Home `secondary` chip plan. */
@@ -336,15 +333,15 @@ export function PublicNav({ currentPath }: PublicNavProps = {}) {
 	}, [menuOpen]);
 
 	// Publish the bar's own height for the document's scroll
-	// compensation (SC 2.4.11). SSR emits the fallback in
-	// `panda.config.ts`; this effect replaces it with the measured value
+	// compensation (SC 2.4.11). CSS reserves the initial space;
+	// this effect replaces it with the measured value
 	// as soon as the bar exists, and re-measures when the bar's own size
 	// changes (a breakpoint swap between the strip and the panel row).
 	useEffect(() => {
 		const bar = barRef.current;
 		if (!bar) return;
 		const publish = () => {
-			const height = Math.round(bar.getBoundingClientRect().height);
+			const height = Math.ceil(bar.getBoundingClientRect().height);
 			if (height > 0) {
 				document.documentElement.style.setProperty(PUBLIC_NAV_OFFSET_VAR, `${height}px`);
 			}
@@ -369,129 +366,141 @@ export function PublicNav({ currentPath }: PublicNavProps = {}) {
 	return (
 		<nav
 			ref={barRef}
+			onBlur={(event) => {
+				if (!event.currentTarget.contains(event.relatedTarget)) closeMenu();
+			}}
 			aria-label={NAV_LABEL_TEXT}
 			data-public-nav=""
 			className={css({
 				backgroundColor: 'bg.canvas',
-				// Issue #777: the strip/panel swap is a container query on
-				// the nav's own inline size (see NAV_STRIP_QUERY).
-				containerType: 'inline-size',
-				// Issue #1616 — the header stays reachable while the reader
-				// scrolls. The shell mounts it once, so "sticky" is a
-				// property of the shell, not of each page. `scroll-padding`
-				// on `html` (panda.config.ts#globalCss) keeps an anchor
-				// jump or a focus move from landing UNDER the bar.
+				// Root scroll padding keeps linked and focused content visible.
 				position: 'sticky',
 				top: '0',
 				zIndex: '30',
-				// A hairline only while it is actually pinned would need a
-				// scroll observer; the bar instead carries the canvas
-				// ground so content passing beneath it never shows
-				// through — no rule, no second surface.
-				boxShadow: 'none',
 			})}
 		>
-			{/* The bar's width and gutter are the default Container — the
+			<div
+				className={css({
+					containerType: 'inline-size',
+					maxWidth: 'calc({sizes.measure} + var(--gutter) * 2)',
+					marginInline: 'auto',
+					position: 'relative',
+					paddingBlockStart: 'env(safe-area-inset-top)',
+				})}
+			>
+				{/* The bar's width and gutter are the default Container — the
 			    same reading measure and gutter ramp the Home body sits on
 			    (Issue #1616: the header answers the body's edges, not the
 			    old 1024px `wide` canvas). No ruling border: the bar reads
 			    as a quiet face on the page canvas. */}
-			<Container
-				className={css({
-					display: 'flex',
-					alignItems: 'center',
-					justifyContent: 'space-between',
-					gap: '2',
-					paddingBlock: '2',
-				})}
-			>
-				<ControlLink to="/" aria-label="samuido — Home" className={brandClass}>
-					<span data-btn-fill="" aria-hidden="true" className={fillLayerClass} />
-					<span aria-hidden="true">
-						<NavLabel text="samuido" />
-					</span>
-				</ControlLink>
-
-				{/* Desktop strip: the roster as one row of Home-vocabulary
-				    control faces. A real list (Issue #718). */}
-				<ul
-					data-testid="public-nav-desktop"
+				<Container
 					className={css({
-						display: 'none',
-						margin: '0',
-						padding: '0',
-						listStyle: 'none',
+						display: 'flex',
 						alignItems: 'center',
-						flexWrap: 'nowrap',
-						gap: '1',
-						[NAV_STRIP_QUERY]: { display: 'flex' },
+						justifyContent: 'space-between',
+						gap: '2',
+						paddingBlock: '2',
 					})}
 				>
-					{PUBLIC_NAV_ITEMS.map((item) => (
-						<li key={item.to} className={css({ display: 'flex' })}>
-							<NavChip item={item} isActive={isActiveRoute(resolvedPath, item.to)} />
-						</li>
-					))}
-				</ul>
+					<ControlLink to="/" aria-label="samuido — Home" className={brandClass}>
+						<span data-btn-fill="" aria-hidden="true" className={fillLayerClass} />
+						<span aria-hidden="true">
+							<NavLabel text="samuido" />
+						</span>
+					</ControlLink>
 
-				{/* Compact trigger. Always rendered so the `aria-expanded` /
+					{/* Desktop strip: the roster as one row of Home-vocabulary
+				    control faces. A real list (Issue #718). */}
+					<ul
+						data-testid="public-nav-desktop"
+						className={css({
+							display: 'none',
+							margin: '0',
+							padding: '0',
+							listStyle: 'none',
+							alignItems: 'center',
+							flexWrap: 'nowrap',
+							gap: '1',
+							md: { [NAV_STRIP_QUERY]: { display: 'flex' } },
+						})}
+					>
+						{PUBLIC_NAV_ITEMS.map((item) => (
+							<li key={item.to} className={css({ display: 'flex' })}>
+								<NavChip item={item} isActive={isActiveRoute(resolvedPath, item.to)} />
+							</li>
+						))}
+					</ul>
+
+					{/* Compact trigger. Always rendered so the `aria-expanded` /
 				    `aria-controls` wiring stays stable; only its display
 				    follows the container query (conditional rules emit after
 				    the primitive's base layer, so this wins). */}
-				<Button
-					id={buttonId}
-					type="button"
-					aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-					aria-expanded={menuOpen}
-					aria-controls={menuId}
-					onClick={() => setMenuOpen((open) => !open)}
-					variant="secondary"
-					frame="subtle"
-					size="sm"
-					icon={<span aria-hidden="true">{menuOpen ? '✕' : '☰'}</span>}
-					className={css({ [NAV_STRIP_QUERY]: { display: 'none' } })}
-				>
-					{menuOpen ? 'Close' : 'Menu'}
-				</Button>
-			</Container>
+					<Button
+						id={buttonId}
+						type="button"
+						aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+						aria-expanded={menuOpen}
+						aria-controls={menuId}
+						onClick={() => setMenuOpen((open) => !open)}
+						variant="secondary"
+						frame="subtle"
+						size="sm"
+						icon={<span aria-hidden="true">{menuOpen ? '✕' : '☰'}</span>}
+						className={css({ md: { [NAV_STRIP_QUERY]: { display: 'none' } } })}
+					>
+						{menuOpen ? 'Close' : 'Menu'}
+					</Button>
+				</Container>
 
-			{/* Compact panel: one grouped face on the same surface
+				{/* Compact panel: one grouped face on the same surface
 			    vocabulary, holding the roster as rows. Hidden entirely
 			    (`hidden`) when closed so it leaves the focus order. */}
-			<div
-				id={menuId}
-				hidden={!menuOpen}
-				data-testid="public-nav-mobile-panel"
-				className={css({ [NAV_STRIP_QUERY]: { display: 'none' } })}
-			>
-				<Container className={css({ paddingBlock: '1', paddingBlockEnd: '4' })}>
-					<div className={panelFaceClass}>
-						<ul className={panelListClass}>
-							{PUBLIC_NAV_ITEMS.map((item) => {
-								const isActive = isActiveRoute(resolvedPath, item.to);
-								const iconPath = NAV_ICON_PATHS[item.to];
-								return (
-									<li key={item.to}>
-										<Button
-											as={Link}
-											to={item.to}
-											aria-current={isActive ? 'page' : undefined}
-											aria-label={`${item.labelJa} / ${item.labelEn}`}
-											onClick={closeMenu}
-											variant={isActive ? 'secondary' : 'ghost'}
-											frame="subtle"
-											size="sm"
-											icon={iconPath ? <MaterialSymbol d={iconPath} size={14} /> : undefined}
-											className={panelRowClass}
-										>
-											{item.labelJa}
-										</Button>
-									</li>
-								);
-							})}
-						</ul>
-					</div>
-				</Container>
+				<div
+					id={menuId}
+					hidden={!menuOpen}
+					data-testid="public-nav-mobile-panel"
+					className={css({
+						// Expanding the menu must not change the document's
+						// height or the scroll position recorded in history.
+						position: 'absolute',
+						backgroundColor: 'bg.canvas',
+						insetInline: '0',
+						top: '100%',
+						maxHeight:
+							'calc(100dvh - var(--public-nav-offset, 3.5rem) - var(--analytics-consent-offset, 0px))',
+						overflowY: 'auto',
+						md: { [NAV_STRIP_QUERY]: { display: 'none' } },
+					})}
+				>
+					<Container className={css({ paddingBlock: '1', paddingBlockEnd: '4' })}>
+						<div className={panelFaceClass}>
+							<ul className={panelListClass}>
+								{PUBLIC_NAV_ITEMS.map((item) => {
+									const isActive = isActiveRoute(resolvedPath, item.to);
+									const iconPath = NAV_ICON_PATHS[item.to];
+									return (
+										<li key={item.to}>
+											<Button
+												as={Link}
+												to={item.to}
+												aria-current={isActive ? 'page' : undefined}
+												aria-label={`${item.labelJa} / ${item.labelEn}`}
+												onClick={closeMenu}
+												variant={isActive ? 'secondary' : 'ghost'}
+												frame="subtle"
+												size="sm"
+												icon={iconPath ? <MaterialSymbol d={iconPath} size={14} /> : undefined}
+												className={panelRowClass}
+											>
+												{item.labelJa}
+											</Button>
+										</li>
+									);
+								})}
+							</ul>
+						</div>
+					</Container>
+				</div>
 			</div>
 		</nav>
 	);
@@ -517,7 +526,7 @@ function NavChip({ item, isActive }: NavChipProps) {
 			to={item.to}
 			aria-current={isActive ? 'page' : undefined}
 			aria-label={`${item.labelJa} / ${item.labelEn}`}
-			className={cx(stripChipClass, idleChipClass, isActive && activeChipClass)}
+			className={cx(stripChipClass, isActive ? activeChipClass : idleChipClass)}
 		>
 			<span data-btn-fill="" aria-hidden="true" className={fillLayerClass} />
 			{iconPath ? (

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { ScrollRegion } from '../../editorial/blocks/table.tsx';
+import { petSafeAreaStyle } from '../../editorial/mascot/behavior/safe-area.ts';
 import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
 import { Container } from '../../editorial/primitives/layout/Container.tsx';
 import { Cluster, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
@@ -134,17 +135,20 @@ export function AboutSectionSpy() {
 			ref={navRef}
 			aria-label="Section index"
 			data-section-spy={visible ? 'visible' : 'hidden'}
-			className={css({
-				position: 'fixed',
-				top: '0',
-				insetInline: '0',
-				zIndex: '20',
-				backgroundColor: 'bg.surface',
-				borderBottomWidth: '1px',
-				borderBottomStyle: 'solid',
-				borderBottomColor: 'border.subtle',
-				visibility: visible ? 'visible' : 'hidden',
-			})}
+			className={cx(
+				petSafeAreaStyle,
+				css({
+					position: 'fixed',
+					top: 'var(--public-nav-offset, 0px)',
+					insetInline: '0',
+					zIndex: '20',
+					backgroundColor: 'bg.surface',
+					borderBottomWidth: '1px',
+					borderBottomStyle: 'solid',
+					borderBottomColor: 'border.subtle',
+					visibility: visible ? 'visible' : 'hidden',
+				}),
+			)}
 		>
 			{/* Issue #1521 — the content axis follows the page's width
 			    decision: the sections below compose on the 800 px
@@ -157,29 +161,20 @@ export function AboutSectionSpy() {
 							const active = item.id === activeId;
 							return (
 								<li key={item.id} className={css({ flexShrink: '0' })}>
-									{/* Issue #1521 — the link affordance is the
-									    shared `TextLink` primitive (DS-2 C-6), the
-									    same move the PublicNav strip made in DS-4:
-									    ink + underline + the primitive's hover ink
-									    step and focus ring are not restated here.
-									    The spy's own state vocabulary (mono type,
-									    quieter inactive ink, `aria-current` marked
-									    by TWO channels — heavier rule + heavier
-									    weight, never colour alone) layers on top
-									    through `[aria-current]` selectors, per the
-									    PublicNav precedent. */}
+									{/* Emphasise the active section by weight and underline. */}
 									<TextLink
 										href={`#${SECTION_ID_PREFIX}${item.id}`}
 										aria-current={active ? 'location' : undefined}
-										className={css({
-											...noteMonoSm,
-											'&:not([aria-current="location"])': { color: 'text.muted' },
-											'&[aria-current="location"]': {
-												color: 'text.default',
-												fontWeight: '700',
-												textDecorationThickness: '2px',
-											},
-										})}
+										className={cx(
+											css(noteMonoSm),
+											active
+												? css({
+														'&&': { color: 'text.default' },
+														fontWeight: '700',
+														textDecorationThickness: '2px',
+													})
+												: css({ '&&': { color: 'text.muted', _hover: { color: 'text.default' } } }),
+										)}
 									>
 										<span aria-hidden="true">{item.number}</span>
 										{item.label}

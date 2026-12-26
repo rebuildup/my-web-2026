@@ -1,4 +1,4 @@
-import { cva } from '../../../styled-system/css';
+import { css } from '../../../styled-system/css';
 
 /**
  * Default visual styles for the `<Breadcrumbs />` primitive
@@ -18,31 +18,8 @@ import { cva } from '../../../styled-system/css';
  * import from any styling context; this file is what couples
  * the design to Panda CSS.
  *
- * **Coordinate system (Issue #1616).** The chain no longer carries
- * its own fixed 1024px canvas. The public header (`PublicNav`) sits
- * on the default `Container` — the reading measure (`sizes.measure`)
- * with the shared gutter ramp — and the breadcrumb chain must land
- * on the same key line, not on the retired `wide` coordinate. The
- * presets mirror the `Container` variants so a page picks the one
- * its own body composes on; neither hardcodes a pixel width, both
- * resolve from the same `sizes.*` tokens `Container` reads:
- *
- *   - `breadcrumbsChrome` — the `default` (measure) coordinates.
- *     Matches every page whose body sits on the reading measure; since
- *     Issue #1616 settled the axis, no page draws the `wide` preset.
- *
- * A `cva` recipe, not a runtime factory: Panda resolves recipe
- * variants statically, while a function-of-a-parameter indirection
- * can emit the class name with no rule behind it (the same defect
- * the `PageSection` tone map hit — Issue #1110, the reason
- * `Container` itself is a recipe).
- *
- * The old full-bleed hairline under the band is gone with the old
- * chrome: the header above no longer draws a full-width rule, so a
- * breadcrumb band that still drew one cut the viewport in two under
- * a header that had stopped doing it. The chain now reads as a quiet
- * line of text on the page canvas, connected to the header above it
- * by the same measure and gutter — no rule of its own.
+ * Header, breadcrumbs and prose share the same reading column.
+ * Only galleries can expand to the wider page measure (Issue #1657).
  *
  * **DOM structure** (matches the markup emitted by `Breadcrumbs`):
  *
@@ -58,121 +35,90 @@ import { cva } from '../../../styled-system/css';
  * </nav>
  * ```
  */
-const breadcrumbsRecipe = cva({
-	base: {
-		fontFamily: 'sans',
+export const breadcrumbsChrome = css({
+	fontFamily: 'sans',
+	color: 'text.muted',
+	// Constant `xs` (12px) at every viewport — a breadcrumb that
+	// grows with the screen reads as a header, not a navigation aid.
+	fontSize: 'xs',
+	lineHeight: '1.5',
+	paddingBlock: '1',
+	// Issue #1616: no ruling border. The band used to be the
+	// full-bleed border owner; the rebuilt header draws no
+	// full-width rule, so the chain connects to it by alignment
+	// alone and the viewport-wide line is gone.
+	'& ol': {
+		maxWidth: '{sizes.measure-fluid}',
+		marginInline: 'auto',
+		display: 'flex',
+		flexWrap: 'wrap',
+		alignItems: 'center',
+		gap: '1',
+		marginBlock: '0',
+		paddingBlock: '0',
+		listStyle: 'none',
+	},
+	'& li': {
+		display: 'inline-flex',
+		alignItems: 'center',
+		gap: '1',
+		minWidth: '0',
+	},
+	// The crumb links carry `paddingInline: 1` (below) so the hover
+	// and focus affordances have breathing room. On the FIRST item
+	// that padding would push the first glyph 4px right of the
+	// content edge the header brand aligns to — the brand cancels
+	// the same 4px with a negative start margin, and the chain
+	// mirrors that so the first glyph sits on the key line too.
+	'& li:first-child': {
+		marginInlineStart: '-4px',
+	},
+	'& a': {
 		color: 'text.muted',
-		// Constant `xs` (12px) at every viewport — a breadcrumb that
-		// grows with the screen reads as a header, not a navigation aid.
-		fontSize: 'xs',
-		lineHeight: '1.5',
+		// Direction B (Issue #887): `text.accent` is ink and a crumb is
+		// muted ink, so the underline is the only rest-state clue that
+		// this word goes somewhere. The current page is a plain `<span>`
+		// (not a link), so it keeps no decoration — its weight and ink
+		// already separate it from the links.
+		textDecoration: 'underline',
+		textUnderlineOffset: '0.18em',
+		textDecorationThickness: '1px',
+		borderRadius: 'sm',
+		paddingInline: '1',
 		paddingBlock: '1',
-		// Issue #1616: no ruling border. The band used to be the
-		// full-bleed border owner; the rebuilt header draws no
-		// full-width rule, so the chain connects to it by alignment
-		// alone and the viewport-wide line is gone.
-		'& ol': {
-			// Issue #1616: the chain sits on the SAME coordinate system
-			// as the page body and the header. Issue #1657 replaced the
-			// `max-width` + `padding-inline` pair with the one shared
-			// fluid measure token: the gutter is inside the
-			// width, so the first crumb lands on the same left key line
-			// as the header brand above it (x=240 at 1280) and never
-			// drifts a gutter right of it.
-			marginInline: 'auto',
-			display: 'flex',
-			flexWrap: 'wrap',
-			alignItems: 'center',
-			gap: '1',
-			marginBlock: '0',
-			paddingBlock: '0',
-			listStyle: 'none',
-		},
-		'& li': {
-			display: 'inline-flex',
-			alignItems: 'center',
-			gap: '1',
-			minWidth: '0',
-		},
-		// The crumb links carry `paddingInline: 1` (below) so the hover
-		// and focus affordances have breathing room. On the FIRST item
-		// that padding would push the first glyph 4px right of the
-		// content edge the header brand aligns to — the brand cancels
-		// the same 4px with a negative start margin, and the chain
-		// mirrors that so the first glyph sits on the key line too.
-		'& li:first-child': {
-			marginInlineStart: '-4px',
-		},
-		'& a': {
-			color: 'text.muted',
-			// Direction B (Issue #887): `text.accent` is ink and a crumb is
-			// muted ink, so the underline is the only rest-state clue that
-			// this word goes somewhere. The current page is a plain `<span>`
-			// (not a link), so it keeps no decoration — its weight and ink
-			// already separate it from the links.
-			textDecoration: 'underline',
-			textUnderlineOffset: '0.18em',
-			textDecorationThickness: '1px',
-			borderRadius: 'sm',
-			paddingInline: '1',
-			paddingBlock: '1',
-			transition: 'color 120ms ease',
-			_hover: {
-				color: 'text.default',
-				textDecorationThickness: '2px',
-			},
-			// Issue #1616 inventory: the crumb was the one shared control
-			// with no press feedback — every header control steps down 1px
-			// on activation (the shared `controlMotionClass` press), so the
-			// crumb mirrors that same 1px press. The `a` is a flex item of
-			// the inline-flex `li`, so the transform applies.
-			_active: {
-				transform: 'translateY(1px)',
-			},
-			_focusVisible: {
-				outline: '2px solid {colors.border.focus}',
-				outlineOffset: '2px',
-				color: 'text.default',
-			},
-		},
-		'& [aria-current="page"]': {
-			// `500` (medium) so the current page reads as the chain's
-			// terminal without tipping into the 600/700 weight band that
-			// headings occupy.
+		transition: 'color 120ms ease',
+		_hover: {
 			color: 'text.default',
-			fontWeight: '500',
-			// Truncate an unexpectedly long project title so it does not
-			// push the next viewport-overflow bug.
-			overflow: 'hidden',
-			textOverflow: 'ellipsis',
-			whiteSpace: 'nowrap',
-			maxWidth: '100%',
+			textDecorationThickness: '2px',
 		},
-		'& [aria-hidden="true"]': {
-			color: 'text.muted',
-			userSelect: 'none',
+		// Issue #1616 inventory: the crumb was the one shared control
+		// with no press feedback — every header control steps down 1px
+		// on activation (the shared `controlMotionClass` press), so the
+		// crumb mirrors that same 1px press. The `a` is a flex item of
+		// the inline-flex `li`, so the transform applies.
+		_active: {
+			transform: 'translateY(1px)',
 		},
-	},
-	variants: {
-		/** Mirrors `ContainerVariant` — the width the page body composes on. */
-		variant: {
-			default: {
-				'& ol': { maxWidth: '{sizes.measure-fluid}' },
-			},
-			wide: {
-				'& ol': { maxWidth: '{sizes.page-fluid}' },
-			},
+		_focusVisible: {
+			outline: '2px solid {colors.border.focus}',
+			outlineOffset: '2px',
+			color: 'text.default',
 		},
 	},
-	defaultVariants: { variant: 'default' },
+	'& [aria-current]': {
+		// `500` (medium) so the current page reads as the chain's
+		// terminal without tipping into the 600/700 weight band that
+		// headings occupy.
+		color: 'text.default',
+		fontWeight: '500',
+		// Truncate an unexpectedly long project title so it does not
+		// push the next viewport-overflow bug.
+		overflow: 'hidden',
+		textOverflow: 'ellipsis',
+		whiteSpace: 'nowrap',
+		maxWidth: '100%',
+	},
+	'& [aria-hidden]': {
+		userSelect: 'none',
+	},
 });
-
-/**
- * Breadcrumb chrome on the DEFAULT (`Container` default) coordinates —
- * the 800px reading measure with the shared gutter ramp. This is the
- * preset for every page whose body composes on the reading measure
- * (about, links, activity, contact, tools, the portfolio index's
- * `PageSection`s, …). See the module docstring for the coordinate
- * contract (Issue #1616).
- */
-export const breadcrumbsChrome = breadcrumbsRecipe();

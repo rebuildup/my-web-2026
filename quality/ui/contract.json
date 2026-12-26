@@ -912,19 +912,6 @@
 			}
 		},
 		{
-			"path": "src/home/guide/VisitTrail.tsx",
-			"clauses": ["C-6"],
-			"reason": "justified: mono xs path chip is a data affordance distinct from the TextLink chip variant",
-			"signatures": {
-				"<a> borderColor": 1,
-				"<a> borderRadius": 1,
-				"<a> borderStyle": 1,
-				"<a> borderWidth": 1,
-				"<a> paddingBlock": 1,
-				"<a> paddingInline": 1
-			}
-		},
-		{
 			"path": "src/keyboard/components/KeyboardDiagram.tsx",
 			"clauses": ["C-6"],
 			"reason": "justified: diagram key caps are illustration chrome (a spatial keyboard drawing, not page controls); Issue #1526 keeps the no-motion contract on the caps",

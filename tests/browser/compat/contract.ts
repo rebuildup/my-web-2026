@@ -41,12 +41,9 @@ export interface CompatRoute {
 	/** Canonical `<h1>` text contract. Regex on purpose: copy may be revised. */
 	readonly h1: RegExp;
 	/**
-	 * `PublicNav` is opt-in per page (Issue #199): `/` deliberately
-	 * renders none. Issue #785 abolished the Issue #288 exclusion for
-	 * the Tools surfaces; Issue #911 (2026-11-05) then took the chrome
-	 * back off the `/tools/<slug>` states that show a Tool, which is a
-	 * detail route this roster does not cover anyway — the entry here
-	 * is the `/tools` index and it still renders the nav.
+	 * The shared public shell (#1616) renders a single navigation bar
+	 * on reading pages, including the Tools index. Home retains its own
+	 * composition. Standalone Tool views (#911) are covered separately.
 	 * Pinning presence or absence here keeps a regression in either
 	 * direction visible.
 	 */
@@ -311,9 +308,7 @@ export function assertRouteContract(route: CompatRoute, observation: RouteObserv
 		).toBe(0);
 	}
 
-	// 4. `PublicNav` presence follows the per-page opt-in contract
-	//    (Issue #199; the Tools exclusion Issue #288 added was abolished
-	//    by #785) in both directions.
+	// 4. Check both sides of the public shell boundary (#1616).
 	if (route.nav === 'present') {
 		expect(observation.navCount, `${where} must mount <nav aria-label="Public">`).toBe(1);
 	} else {

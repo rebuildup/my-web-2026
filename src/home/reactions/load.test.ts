@@ -192,6 +192,122 @@ async function issueConsumerApiKey(referenceId: string): Promise<string> {
 	return created.key;
 }
 
+describe('reactions are optional page content (#1741)', () => {
+	const target = 'home-page';
+	const chip = { kind: 'emoji', value: 'tada', count: 2 };
+	const selected = { kind: 'emoji', value: 'tada' };
+	const configured = { MY_WEB_2026_CONSUMER_API_KEY: 'mk_home_x' };
+	const visitor = 'mw_actor_id=0123456789abcdef0123456789abcdef';
+	const unavailable = {
+		target_key: target,
+		enabled: false,
+		aggregates: [],
+		viewer_reactions: [],
+		catalog: [],
+	};
+	const read = (fetcher: typeof fetch, cookie?: string) =>
+		getHomeReactionsImpl(
+			configured,
+			{ proto: 'https', cookie },
+			target,
+			'https://example.com',
+			fetcher,
+		);
+
+	it.each([
+		['invalid JSON', 'invalid'],
+		['null', 'null'],
+		['missing fields', '{}'],
+		['another page', JSON.stringify({ target_key: 'contact', aggregates: [] })],
+		['missing counts', JSON.stringify({ target_key: target, aggregates: [selected] })],
+		[
+			'fractional count',
+			JSON.stringify({ target_key: target, aggregates: [{ ...chip, count: 1.5 }] }),
+		],
+		[
+			'invalid kind',
+			JSON.stringify({ target_key: target, aggregates: [{ ...chip, kind: 'text' }] }),
+		],
+		['duplicate rows', JSON.stringify({ target_key: target, aggregates: [chip, chip] })],
+		[
+			'unrequested selection',
+			JSON.stringify({ target_key: target, aggregates: [chip], viewer_reactions: [selected] }),
+		],
+	])('keeps %s distinct from an empty page', async (_, body) => {
+		await expect(read(async () => new Response(body))).resolves.toEqual(unavailable);
+	});
+
+	it('requires a coherent viewer selection when a visitor identifier was sent', async () => {
+		for (const payload of [
+			{ aggregates: [chip] },
+			{ aggregates: [chip], viewer_reactions: {} },
+			{ aggregates: [], viewer_reactions: [selected] },
+			{ aggregates: [chip], viewer_reactions: [selected, selected] },
+		]) {
+			await expect(
+				read(async () => Response.json({ target_key: target, ...payload }), visitor),
+			).resolves.toEqual(unavailable);
+		}
+		await expect(
+			read(
+				async () =>
+					Response.json({
+						target_key: target,
+						aggregates: [chip],
+						viewer_reactions: [selected],
+					}),
+				visitor,
+			),
+		).resolves.toMatchObject({
+			enabled: true,
+			aggregates: [chip],
+			viewer_reactions: [selected],
+		});
+	});
+
+	it('keeps a real zero after the same service recovers', async () => {
+		const fetcher = vi
+			.fn()
+			.mockResolvedValueOnce(new Response('private failure', { status: 503 }))
+			.mockResolvedValueOnce(Response.json({ target_key: target, aggregates: [] }));
+		await expect(read(fetcher)).resolves.toEqual(unavailable);
+		await expect(read(fetcher)).resolves.toEqual({ ...unavailable, enabled: true });
+	});
+
+	it('bounds requests even if the transport ignores abort', async () => {
+		vi.useFakeTimers();
+		try {
+			let attempt: AbortSignal | null | undefined;
+			const result = read((_input, init) => {
+				attempt = init?.signal;
+				return new Promise<Response>(() => {});
+			});
+			await vi.advanceTimersByTimeAsync(5000);
+			expect(attempt?.aborted).toBe(true);
+			await expect(result).resolves.toEqual(unavailable);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it('does not claim a successful change for a broken acknowledgement', async () => {
+		for (const mutate of [addHomeReactionImpl, removeHomeReactionImpl]) {
+			for (const body of ['invalid', 'null', '{}', '{"created":"yes","deleted":0}']) {
+				await expect(
+					mutate(
+						configured,
+						{ proto: 'https', cookie: undefined },
+						{ target, kind: 'image', value: 'demo' },
+						'0123456789abcdef0123456789abcdef',
+						'https://example.com',
+						async () => new Response(body),
+					),
+				).resolves.toEqual({ ok: false, reason: 'upstream_error' });
+			}
+		}
+	});
+});
+
 describe('home reactions — server-fn impls', () => {
 	// Fetcher bound to the worker under test. The home impls call
 	// `fetch(url)` internally — that global goes out to the real
@@ -433,7 +549,7 @@ describe('home reactions — server-fn impls', () => {
 		expect(result).toEqual({ ok: false, reason: 'rate_limited' });
 	});
 
-	it('getHomeReactionsImpl degrades to an empty aggregate on a 429 read', async () => {
+	it('getHomeReactionsImpl reports unavailable on a 429 read', async () => {
 		const result = await getHomeReactionsImpl(
 			{ MY_WEB_2026_CONSUMER_API_KEY: 'mk_home_x' },
 			{ proto: 'https', cookie: undefined },
@@ -442,14 +558,12 @@ describe('home reactions — server-fn impls', () => {
 			throttled() as unknown as typeof fetch,
 			null,
 		);
-		// Reads degrade instead of throwing: the widget renders zero
-		// chips rather than an error page.
 		expect(result).toEqual({
 			target_key: 'home-page',
 			aggregates: [],
 			viewer_reactions: [],
 			catalog: [],
-			enabled: true,
+			enabled: false,
 		});
 	});
 	// Issue #457: `/` is the highest-traffic public screen. A storage
@@ -457,7 +571,7 @@ describe('home reactions — server-fn impls', () => {
 	// degrade the widget, not throw the route loader (whose error
 	// message TanStack Start renders verbatim).
 	describe('degradation on a failed dependency (Issue #457)', () => {
-		it('getHomeReactionsImpl returns an empty catalog when the catalog table is missing', async () => {
+		it('getHomeReactionsImpl reports unavailable when the catalog table is missing', async () => {
 			const fetcher = vi.fn().mockResolvedValue(
 				new Response(JSON.stringify({ target_key: 'home-page', aggregates: [] }), {
 					status: 200,
@@ -474,13 +588,13 @@ describe('home reactions — server-fn impls', () => {
 					fetcher as unknown as typeof fetch,
 				);
 				expect(result.catalog).toEqual([]);
-				expect(result.enabled).toBe(true);
+				expect(result.enabled).toBe(false);
 			} finally {
 				await ensureReactionsSchema();
 			}
 		});
 
-		it('addHomeReactionImpl reports invalid_body instead of throwing on a missing catalog table', async () => {
+		it('addHomeReactionImpl reports upstream_error instead of throwing on a missing catalog table', async () => {
 			const fetcher = vi.fn();
 			await env.DB.prepare('DROP TABLE reaction_emoji_catalog').run();
 			try {
@@ -492,7 +606,7 @@ describe('home reactions — server-fn impls', () => {
 					'https://example.com',
 					fetcher as unknown as typeof fetch,
 				);
-				expect(result).toEqual({ ok: false, reason: 'invalid_body' });
+				expect(result).toEqual({ ok: false, reason: 'upstream_error' });
 			} finally {
 				await ensureReactionsSchema();
 			}
@@ -512,7 +626,7 @@ describe('home reactions — server-fn impls', () => {
 				aggregates: [],
 				viewer_reactions: [],
 				catalog: [],
-				enabled: true,
+				enabled: false,
 			});
 		});
 

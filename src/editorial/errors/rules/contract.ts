@@ -117,9 +117,10 @@ export type ErrorStateDependency = 'd1' | 'r2';
  * visitor can never be sent to a page that does not exist — the exact
  * failure this surface exists to fix.
  *
- * The dependency column is maintained by hand from each surface's
- * loader, and it is the reason a D1 / R2 outage still leaves the
- * visitor somewhere to go:
+ * The dependency column records the bindings needed for the page's
+ * primary action. The optional reactions request runs in a separate
+ * Suspense boundary, with a deadline and a local unavailable state.
+ * Losing that request must leave the following escape routes usable:
  *
  *   - `/`          reads D1 (access counter, reactions) and R2 (media).
  *   - `/portfolio` reads D1 through `src/portfolio/public.ts`.
@@ -144,7 +145,7 @@ export const PUBLIC_SURFACE_DEPENDENCIES: Readonly<
 	'/contact': [],
 };
 
-/** Surfaces rendered without reading any platform binding at render time. */
+/** Surfaces whose main content and actions need no live platform binding. */
 export const DEPENDENCY_FREE_SURFACES: readonly string[] = Object.freeze(
 	Object.entries(PUBLIC_SURFACE_DEPENDENCIES)
 		.filter(([, dependencies]) => dependencies.length === 0)
@@ -246,8 +247,7 @@ export const ERROR_STATE_DEFINITIONS: Readonly<Record<ErrorStateKind, ErrorState
 		description:
 			'このページの応答を準備しているシステムの一部が、今は応答していないため内容を表示できません。しばらくしてから再試行してください。 / Part of the system that prepares this page is not responding right now, so its contents cannot be shown. Please try again shortly.',
 		recovery: ['retry', 'back', 'alternative'],
-		alternativesNote:
-			'下の面はビルド時に取り込んだリポジトリ内の内容だけで描画されるため、この状態の影響を受けずに開けます。',
+		alternativesNote: 'ツールの利用や連絡先の確認は、以下のページから続けられます。',
 		tone: 'warning',
 		namesBinding: false,
 	},
@@ -261,8 +261,7 @@ export const ERROR_STATE_DEFINITIONS: Readonly<Record<ErrorStateKind, ErrorState
 		description:
 			'このページが前提とするデータの取得に失敗したため、内容を表示できません。通信環境を確認したうえで再試行してください。 / Reading the data this page depends on did not succeed, so its contents cannot be shown. Check your connection and try again.',
 		recovery: ['retry', 'back', 'alternative'],
-		alternativesNote:
-			'下の面はビルド時に取り込んだリポジトリ内の内容だけで描画されるため、この取得失敗の影響を受けずに開けます。',
+		alternativesNote: 'ツールの利用や連絡先の確認は、以下のページから続けられます。',
 		tone: 'negative',
 		namesBinding: false,
 	},
@@ -287,7 +286,7 @@ export function alternativesFor(kind: ErrorStateKind): readonly ErrorStateAltern
  * (what the surfaces avoid) without promising the outcome.
  */
 export const SSR_FALLBACK_ALTERNATIVES_NOTE =
-	'下の面はビルド時に取り込んだリポジトリ内の内容だけを使います（この失敗が読み取るデータには依存しません）。ただし描画処理を共有しているため、同じ原因で失敗する可能性があります。 / The surfaces below are built from repository content only and read none of the data this failure touches, but they share the rendering code, so the same failure can affect them too.';
+	'ツールや連絡先は以下から開けます。同じ表示上の問題が起きる場合は、しばらくしてからお試しください。 / Try the tools or contact page below. If the same display problem occurs, please try again later.';
 
 /** Typed accessor. An unknown kind is a programming error, not a fallback. */
 export function errorStateDefinition(kind: ErrorStateKind): ErrorStateDefinition {

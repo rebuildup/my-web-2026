@@ -38,10 +38,9 @@ export async function readProductionReactionAggregates(
 		)
 		.bind(target)
 		.all<{ kind: string; value: string; count: number }>();
-	const results = rows?.results ?? [];
-	return results.map((row) => ({
-		kind: row.kind === 'image' ? 'image' : 'emoji',
-		value: row.value,
-		count: row.count,
-	}));
+	if (!rows.success || !Array.isArray(rows.results)) throw new Error('Reaction data unavailable');
+	return rows.results.map(({ kind, value, count }) => {
+		if (kind !== 'image' && kind !== 'emoji') throw new Error('Invalid reaction kind');
+		return { kind, value, count };
+	});
 }

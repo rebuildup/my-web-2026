@@ -39,11 +39,11 @@ import {
 	getHomeCounter,
 	getHomeDataSource,
 	getHomeGitHubActivity,
-	getHomeReactions,
 	getHomeSystemStatus,
+	loadPageReactions,
 	recordHomeHit,
 } from '../home/public';
-import { ReactionsWidget } from '../home/reactions/widget';
+import { PageReactions } from '../home/reactions/widget';
 import { socialIcons } from '../home/social-icons.ts';
 import { listHomeWorks } from '../portfolio/public';
 
@@ -68,36 +68,28 @@ export const Route = createFileRoute('/')({
 		// never disagree about which day they describe (Issue #316).
 		const observedAt = new Date().toISOString();
 		const today = observedAt.slice(0, 10);
-		const [
-			statuses,
-			reactions,
-			counter,
-			dataSource,
-			projects,
-			works,
-			githubActivity,
-			discordPresence,
-		] = await Promise.all([
-			getHomeSystemStatus(),
-			getHomeReactions({ data: { target: HOME_REACTIONS_TARGET } }),
-			getHomeCounter({ data: {} }),
-			// Issue #377 — which data source this runtime reads. The
-			// home renders an indicator for every mode except the
-			// deployed production Worker.
-			getHomeDataSource(),
-			getCurrentProjects({ data: { today } }),
-			listHomeWorks().catch(() => []),
-			// Issue #319 — the committed GitHub activity snapshot,
-			// projected for the status card. Same committed-data rule
-			// as the projects section: no runtime fetch.
-			getHomeGitHubActivity({ data: {} }).catch(() => null),
-			// Issue #320 — Discord presence card from the D1 snapshot
-			// the operator-side Gateway script pushes via
-			// PUT /api/v1/presence/discord. Degrades cleanly when the
-			// row is missing/stale/invalid. No runtime fetch to
-			// Discord from the Worker.
-			getDiscordPresence(),
-		]);
+		const reactions = loadPageReactions(HOME_REACTIONS_TARGET);
+		const [statuses, counter, dataSource, projects, works, githubActivity, discordPresence] =
+			await Promise.all([
+				getHomeSystemStatus(),
+				getHomeCounter({ data: {} }),
+				// Issue #377 — which data source this runtime reads. The
+				// home renders an indicator for every mode except the
+				// deployed production Worker.
+				getHomeDataSource(),
+				getCurrentProjects({ data: { today } }),
+				listHomeWorks().catch(() => []),
+				// Issue #319 — the committed GitHub activity snapshot,
+				// projected for the status card. Same committed-data rule
+				// as the projects section: no runtime fetch.
+				getHomeGitHubActivity({ data: {} }).catch(() => null),
+				// Issue #320 — Discord presence card from the D1 snapshot
+				// the operator-side Gateway script pushes via
+				// PUT /api/v1/presence/discord. Degrades cleanly when the
+				// row is missing/stale/invalid. No runtime fetch to
+				// Discord from the Worker.
+				getDiscordPresence(),
+			]);
 		return {
 			services: SYSTEM_SERVICES,
 			statuses,
@@ -1356,7 +1348,7 @@ function HomeRoute() {
 						),
 					)}
 				</section>
-				<ReactionsWidget data={data.reactions} />
+				<PageReactions data={data.reactions} />
 				<HomeFooter />
 			</main>
 			<PetCompanion />

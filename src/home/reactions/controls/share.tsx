@@ -1,9 +1,6 @@
 import { type ReactNode, useEffect, useState } from 'react';
 import { css } from '../../../../styled-system/css';
-import {
-	SHARE_CONTROL_CHROME,
-	TOAST_STYLE,
-} from '../../../editorial/primitives/controls/compact-surfaces';
+import { SHARE_CONTROL_CHROME } from '../../../editorial/primitives/controls/compact-surfaces';
 import { useControlHoverMotion } from '../../../editorial/primitives/controls/control-hover';
 import { BrandGlyph, X_PATH } from '../../../editorial/primitives/media/BrandGlyph';
 import { ControlFillLayer, ControlFrameLayer } from './control-layers';
@@ -17,8 +14,8 @@ import { CHECK_PATH, LINK_PATH } from './glyph-paths';
  * always the page the visitor is actually on: `window.location.href`
  * read after hydration, never a guessed canonical. Until then the
  * row renders nothing — an SSR anchor with a placeholder URL would
- * share the wrong page, and the footnote's own line height keeps the
- * row from shifting when the cluster arrives.
+ * share the wrong page. Search filters and fragments must follow
+ * in-document navigation as well as the first page load.
  *
  * Each control is a real member of the card's control family: the
  * same `bg.surface` tile, hairline frame overlay, `controlFloat`
@@ -30,16 +27,30 @@ import { CHECK_PATH, LINK_PATH } from './glyph-paths';
  * the glyph itself is `aria-hidden`, the same contract
  * `MaterialSymbol` documents for decorative icons.
  */
-export { TOAST_STYLE };
 
 export function PageShareRow() {
 	const [target, setTarget] = useState<{ url: string; title: string } | null>(null);
 	const [copied, setCopied] = useState(false);
 	const [copyFailed, setCopyFailed] = useState(false);
 
+	// Same-route search changes re-render the parent. Back/forward and
+	// in-page anchors can also change the URL without a remount.
+	const href = typeof window === 'undefined' ? null : window.location.href;
 	useEffect(() => {
-		setTarget({ url: window.location.href, title: document.title });
-	}, []);
+		if (!href) return;
+		const update = () => {
+			setTarget({ url: window.location.href, title: document.title });
+			setCopied(false);
+			setCopyFailed(false);
+		};
+		update();
+		window.addEventListener('hashchange', update);
+		window.addEventListener('popstate', update);
+		return () => {
+			window.removeEventListener('hashchange', update);
+			window.removeEventListener('popstate', update);
+		};
+	}, [href]);
 
 	useEffect(() => {
 		if (!copied) return;
@@ -77,7 +88,7 @@ export function PageShareRow() {
 
 	const copyLink = async () => {
 		try {
-			await navigator.clipboard.writeText(target.url);
+			await navigator.clipboard.writeText(window.location.href);
 			setCopyFailed(false);
 			setCopied(true);
 		} catch {
@@ -87,33 +98,34 @@ export function PageShareRow() {
 	};
 
 	return (
-		<div
-			className={css({
-				display: 'flex',
-				alignItems: 'center',
-				gap: '1',
-				flexShrink: '0',
-				// Right-aligned even when the footnote row wraps: the
-				// auto margin pushes the cluster to the trailing edge
-				// on whatever line it lands.
-				marginInlineStart: 'auto',
-			})}
-		>
-			{copyFailed ? <span role="alert">リンクをコピーできませんでした。</span> : null}
-			{services.map((service) => (
-				<ShareControl key={service.label} href={service.href} label={`${service.label}で共有`}>
-					<BrandGlyph d={service.d} size={service.size} />
-				</ShareControl>
-			))}
-			<ShareControl label={copied ? 'コピーしました' : 'リンクをコピー'} onClick={copyLink}>
-				{copied ? <MaterialGlyph d={CHECK_PATH} /> : <MaterialGlyph d={LINK_PATH} />}
-			</ShareControl>
-			{/* The toast anchors to the CARD (nearest positioned
-			    ancestor), straddling its bottom edge — a caption tag,
-			    not a floating notification. `<output>` carries the
-			    implicit status role, so the same sentence is the
-			    polite live announcement. */}
-			{copied ? <output className={css(TOAST_STYLE)}>リンクをコピーしました</output> : null}
+		<div className={css({ display: 'flex', flexDirection: 'column', gap: '2', minWidth: '0' })}>
+			<div
+				className={css({
+					display: 'flex',
+					alignItems: 'center',
+					justifyContent: 'space-between',
+					flexWrap: 'wrap',
+					gap: '2',
+				})}
+			>
+				<span className={css({ fontSize: 'sm', fontWeight: 'bold' })}>このページを共有</span>
+				<div className={css({ display: 'flex', gap: '2', flexWrap: 'wrap' })}>
+					{services.map((service) => (
+						<ShareControl key={service.label} href={service.href} label={`${service.label}で共有`}>
+							<BrandGlyph d={service.d} size={service.size} />
+						</ShareControl>
+					))}
+					<ShareControl label={copied ? 'コピーしました' : 'リンクをコピー'} onClick={copyLink}>
+						{copied ? <MaterialGlyph d={CHECK_PATH} /> : <MaterialGlyph d={LINK_PATH} />}
+					</ShareControl>
+				</div>
+			</div>
+			{copyFailed ? (
+				<p role="alert" className={css({ fontSize: 'sm' })}>
+					リンクをコピーできませんでした。
+				</p>
+			) : null}
+			{copied ? <output className={css({ fontSize: 'sm' })}>リンクをコピーしました</output> : null}
 		</div>
 	);
 }
@@ -224,9 +236,3 @@ const LINE_PATH =
 // extraction and emit an invalid `d:` utility, so the data stays in a
 // module with no JSX (kept in this route's chunk, not the entry-shell
 // glyph table).
-
-// The shared reaction toast: an ink tag straddling the card's bottom edge —
-// `bg.accent`/`text.inverse` is the platform's inverse pairing, and
-// `floatDeep` lifts it off the card surface. The copy confirmation
-// and the mutation-failure alert share it; each appears and leaves
-// with its state; no animation.

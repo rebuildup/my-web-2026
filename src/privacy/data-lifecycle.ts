@@ -229,10 +229,9 @@ export const DELETION_REQUEST_CHANNEL = {
  *
  * What the sentence may and may not say
  * ------------------------------------
- *   - The cookie is issued by a reaction WRITE (`PUT`/`DELETE`
- *     `/api/v1/reactions`), not by the page load — `getHomeReactions`
- *     (GET) never sets `Set-Cookie`. The sentence therefore says
- *     「記録・解除すると」, never 「このページを開くと」.
+ *   - The first explicit add sets an HttpOnly cookie before the
+ *     reaction write. A read or removal never issues it, and a failed
+ *     write can leave the cookie without a corresponding reaction.
  *   - The analytics clause is consent-gated (`AnalyticsGate`,
  *     Issue #495). A reaction is independent of analytics consent.
  *   - It names no retention number and no deletion channel — those
@@ -241,8 +240,8 @@ export const DELETION_REQUEST_CHANNEL = {
  */
 export const PUBLIC_COMPACT_DATA_NOTICE = {
 	statement: {
-		ja: 'リアクションを記録・解除すると、識別用の Cookie（mw_actor_id）を発行します。識別子は反応と一緒に保存します。閲覧解析は同意するまで行われません。',
-		en: 'Adding or removing a reaction sets the mw_actor_id cookie. Its identifier is stored with your reaction. Analytics does not run until consent.',
+		ja: '初めてリアクションを追加するとき、記録前に識別用の Cookie（mw_actor_id）を発行します。識別子は反応と一緒に保存します。閲覧解析は同意するまで行われません。',
+		en: 'Before recording your first reaction, we set the mw_actor_id cookie. Its identifier is stored with your reaction. Analytics does not run until consent.',
 	},
 	/**
 	 * The label of the link into the home footer notice. It restates

@@ -256,8 +256,7 @@ export function PetSprite() {
 
 	/**
 	 * The edges the sprite stays inside. The bottom one follows the
-	 * analytics-consent surface, so the character rests above a band or a
-	 * pill instead of on top of it (Issue #783).
+	 * analytics-consent surface, so the character rests above the open band (Issue #783).
 	 */
 	const insets = useMemo<PetTravelInsets>(
 		() => ({ inline: PET_POSITION_MARGIN, blockEnd: restingBlockEndInset(consentOffset) }),
@@ -378,7 +377,7 @@ export function PetSprite() {
 	}, []);
 
 	// A consent surface that changes shape — the panel collapsing into its
-	// pill after a decision, or a band replacing it — moves the bottom edge
+	// in-flow button or opening again — moves the bottom edge
 	// after the position is already known. The stored ratio keeps its
 	// relative place; the CLAMP is what stops a position that is now below
 	// the new edge from resting under the surface.
@@ -573,6 +572,58 @@ export function PetSprite() {
 	// reading column leaves the full box clear, so the growth returns.
 	const wideViewport = useWideViewport();
 	const scale = active && wideViewport ? 1 : REST_SCALE;
+	// On a phone the reading column spans the resting corner. Yield it
+	// to controls as they scroll past, without changing the saved drag
+	// position or reading every control's layout on every scroll event.
+	const [overControl, setOverControl] = useState(false);
+	const atRest = !wideViewport && position === null && !dragging;
+	useEffect(() => {
+		const box = boxRef.current;
+		if (!box || !atRest || typeof IntersectionObserver === 'undefined') return;
+		const selector = 'a[href], button, input, textarea, select, summary, [role="button"]';
+		const overlapping = new Set<Element>();
+		let observer: IntersectionObserver;
+		const observeCorner = () => {
+			observer?.disconnect();
+			overlapping.clear();
+			const { left, top, right } = box.getBoundingClientRect();
+			const margin = [-top, right - document.documentElement.clientWidth, -insets.blockEnd, -left];
+			observer = new IntersectionObserver(
+				(entries, source) => {
+					if (source !== observer) return;
+					for (const entry of entries) {
+						if (!entry.target.isConnected) source.unobserve(entry.target);
+						if (entry.isIntersecting && entry.boundingClientRect.width > 0)
+							overlapping.add(entry.target);
+						else overlapping.delete(entry.target);
+					}
+					setOverControl(overlapping.size > 0);
+				},
+				{ rootMargin: margin.map((value) => `${value}px`).join(' ') },
+			);
+			for (const element of document.querySelectorAll(selector)) {
+				if (!element.closest('dialog')) observer.observe(element);
+			}
+		};
+		observeCorner();
+		// Reactions and the consent toggle can appear after hydration.
+		const changes = new MutationObserver((records) => {
+			for (const record of records) {
+				for (const node of record.addedNodes) {
+					if (!(node instanceof Element) || node.closest('dialog')) continue;
+					if (node.matches(selector)) observer.observe(node);
+					for (const control of node.querySelectorAll(selector)) observer.observe(control);
+				}
+			}
+		});
+		changes.observe(document.body, { childList: true, subtree: true });
+		window.addEventListener('resize', observeCorner);
+		return () => {
+			window.removeEventListener('resize', observeCorner);
+			changes.disconnect();
+			observer.disconnect();
+		};
+	}, [atRest, insets.blockEnd]);
 	const positionStyle: CSSProperties =
 		position === null
 			? {
@@ -584,7 +635,11 @@ export function PetSprite() {
 	return (
 		<div
 			className={overlayStyle}
-			style={{ ...positionStyle, transform: `scale(${scale})` }}
+			style={{
+				...positionStyle,
+				transform: `scale(${scale})`,
+				visibility: atRest && overControl ? 'hidden' : undefined,
+			}}
 			aria-hidden="true"
 			// Issue #1162 — the overlay's own box is what the
 			// narrow-viewport contract is about (it must rest at the

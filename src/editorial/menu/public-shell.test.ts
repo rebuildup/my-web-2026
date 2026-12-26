@@ -1,34 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { PUBLIC_SHELL_ROUTES, isPublicShellPath } from './public-shell.ts';
 
-/**
- * Persistent public shell — membership predicate (Issue #1616).
- *
- * The owner's production review asked for a header that is mounted ONCE and
- * survives an internal transition. That makes "which paths belong to the
- * shell" a contract, and the contract has three deliberate exclusions
- * that are easy to break by accident:
- *
- *   - `/` — Home owns its own hero and renders no shared header, so the
- *     root must not push one onto it.
- *   - `/admin/**` — a different chrome, never the public shell.
- *   - `/tools/<slug>` — the Tool page decides at render time whether it
- *     shows chrome (an embeddable Tool renders none, Issue #911). Only
- *     the `/tools` index belongs to the shell.
- *
- * The predicate also fails CLOSED: an unclassified path (a 404, a route
- * nobody added here) gets no shell. A denylist would invent a header for
- * every future route, which is the failure this test exists to prevent.
- */
-
-describe('isPublicShellPath — which paths own the persistent header', () => {
+describe('isPublicShellPath — which paths use the public reading frame', () => {
 	it('accepts every documented public reading surface', () => {
 		for (const route of PUBLIC_SHELL_ROUTES) {
 			expect(isPublicShellPath(route), route).toBe(true);
 		}
 	});
 
-	it('accepts descendants of a prefix route', () => {
+	it('accepts portfolio details and the dotfiles page', () => {
 		expect(isPublicShellPath('/portfolio/aurorae')).toBe(true);
 		expect(isPublicShellPath('/projects/dotfiles')).toBe(true);
 	});
@@ -36,6 +16,22 @@ describe('isPublicShellPath — which paths own the persistent header', () => {
 	it('accepts a trailing slash (a shared URL is still the same page)', () => {
 		expect(isPublicShellPath('/about/')).toBe(true);
 		expect(isPublicShellPath('/portfolio/aurorae/')).toBe(true);
+	});
+
+	it('reads encoded routes and case as the router does', () => {
+		expect(isPublicShellPath('/%61bOuT/')).toBe(true);
+		expect(isPublicShellPath('/%61dmin/')).toBe(false);
+	});
+
+	it.each([
+		'/about/extra',
+		'/projects',
+		'/projects/unknown',
+		'/portfolio/a/b',
+		'/tools/a/',
+		'/tools//',
+	])('excludes unregistered paths such as %s', (path) => {
+		expect(isPublicShellPath(path)).toBe(false);
 	});
 
 	it('excludes Home — it renders its own hero and no shared header', () => {

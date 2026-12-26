@@ -65,12 +65,13 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
-import { css } from '../../../styled-system/css';
+import { css, cx } from '../../../styled-system/css';
 import { Button } from '../primitives/controls/Button.tsx';
 import { infoTooltipTrigger } from '../primitives/controls/compact-surfaces.ts';
 import { StateMark } from '../primitives/feedback/StateMark.tsx';
 import { MaterialSymbol } from '../primitives/media/Symbol.tsx';
 import { INFO_PATH } from '../primitives/media/materialSymbolPaths.ts';
+import { controlMotionClass } from '../primitives/type/shared-styles.ts';
 import {
 	GoogleAnalytics,
 	GoogleAnalyticsRouteTracker,
@@ -94,11 +95,14 @@ import {
  * The custom property that carries this surface's height to the
  * document's focus compensation.
  *
- * Issue #395 (WCAG 2.2 SC 2.4.11 Focus Not Obscured — Minimum, AA): both
- * shapes of this surface are `position: fixed` at the bottom of the
- * viewport, so they are author-created content that can cover a focused
- * element. The browser scrolls a focused element to the edge of the
- * viewport, and the bottom edge is where this surface is.
+ * Issue #395 (WCAG 2.2 SC 2.4.11 Focus Not Obscured — Minimum, AA): the
+ * expanded band is `position: fixed` at the bottom of the viewport, so
+ * it is author-created content that can cover a focused element. The
+ * browser scrolls a focused element to the edge of the viewport, and
+ * the bottom edge is where this surface is. The collapsed status
+ * control is NOT fixed (Issue #1301): a floating pill covers whatever
+ * scrolls under it, so it docks in the document's flow instead and
+ * publishes no offset.
  *
  * The compensation is a chain, and this file is one end of it: the
  * surface publishes the height it occupies, and `src/styles.css` consumes
@@ -126,28 +130,25 @@ const FOCUS_OFFSET_PROPERTY =
  * surface whose content changes height (a longer answer, a wrapped
  * label) keeps the compensation honest.
  *
- * `gapPx` is the distance between the surface and the viewport edge:
- * the band sits flush against the bottom (0), while the collapsed
- * status pill floats `bottom: 3` above it, so its own gap is part of
- * the space it covers.
+ * The band sits flush against the bottom edge of the viewport, so the
+ * published height needs no gap term.
  */
-function useFocusOffset(element: HTMLElement | null, gapPx: number) {
+function useFocusOffset(element: HTMLElement | null) {
 	useEffect(() => {
 		if (!element) return;
 		const root = document.documentElement;
 		const publish = () => {
 			const { height } = element.getBoundingClientRect();
-			root.style.setProperty(FOCUS_OFFSET_PROPERTY, `${Math.ceil(height + gapPx)}px`);
+			root.style.setProperty(FOCUS_OFFSET_PROPERTY, `${Math.ceil(height)}px`);
 		};
 		publish();
-		if (typeof ResizeObserver === 'undefined') return;
-		const observer = new ResizeObserver(publish);
-		observer.observe(element);
+		const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(publish);
+		observer?.observe(element);
 		return () => {
-			observer.disconnect();
+			observer?.disconnect();
 			root.style.removeProperty(FOCUS_OFFSET_PROPERTY);
 		};
-	}, [element, gapPx]);
+	}, [element]);
 }
 
 /** Copy for the panel. Kept next to the markup so a wording change is one edit. */
@@ -222,12 +223,8 @@ export interface AnalyticsConsentPanelProps {
  * card: it covers less of the viewport on desktop while keeping the
  * same content. The band is flush with the bottom edge, carries no
  * border, radius or shadow (a surface is told apart by its fill), and
- * its inner content sits on the shared `content` measure (56rem) so
- * it lines up with the page's reading column. Only the placement and the width change — the
- * recorded states, the choices and the wording are the ones Issue #495
- * shipped. On a narrow viewport the band stacks (text, then actions)
- * and keeps its height rather than shrinking the text: the decision
- * has to stay readable.
+ * its inner content uses the shared reading measure. The actions
+ * stack on narrow screens so the explanation stays readable.
  */
 export function AnalyticsConsentPanel({
 	state,
@@ -241,7 +238,7 @@ export function AnalyticsConsentPanel({
 	// occupies (Issue #395, SC 2.4.11), and it sits flush against the
 	// bottom of the viewport (Issue #783).
 	const [surface, setSurface] = useState<HTMLElement | null>(null);
-	useFocusOffset(surface, 0);
+	useFocusOffset(surface);
 	// A refused write outranks the recorded state: the browser does not
 	// hold the decision, so reporting "許可されています" here would be a
 	// claim about a state the visitor no longer has.
@@ -276,16 +273,11 @@ export function AnalyticsConsentPanel({
 				color: 'text.default',
 			})}
 		>
-			{/* Content width is the snapshot's `content` measure
-			    (56rem — the confirmed preview's page column): the band
-			    is page furniture and must line up with the reading
-			    column, not the widest editorial canvas. */}
 			<div
 				className={css({
 					width: '100%',
-					maxWidth: '56rem',
+					maxWidth: '{sizes.measure-fluid}',
 					marginInline: 'auto',
-					paddingInline: { base: '4', md: '6', lg: '8' },
 					display: 'grid',
 					gridTemplateColumns: 'minmax(0, 1fr) max-content',
 					columnGap: { base: '3', md: '8' },
@@ -507,9 +499,11 @@ export function AnalyticsGate({ measurementId, locationKey }: AnalyticsGateProps
  * consent prompt there would ask a question whose answer is fixed.
  *
  * Before a decision is recorded the panel is expanded; afterwards it
- * collapses to a status line with a control that reopens it, so the
- * visitor can change their mind without a reload and without the
- * panel covering the page.
+ * collapses to a status control that reopens it, so the visitor can
+ * change their mind without a reload. The collapsed control docks in
+ * the document flow at the end of `<body>` (Issue #1301) — it is page
+ * furniture, not an overlay, so it can never cover the content a
+ * visitor is reading.
  */
 export function AnalyticsConsentControl() {
 	const { state, offSwitch, storageUnavailable } = useAnalyticsConsentDecision();
@@ -528,11 +522,6 @@ export function AnalyticsConsentControl() {
 	// `unset` panel and would flash it at a visitor who already answered.
 	const [mounted, setMounted] = useState(false);
 	useEffect(() => setMounted(true), []);
-	// The collapsed status control is a fixed overlay too, so it publishes
-	// its own height for the same compensation (Issue #395, SC 2.4.11).
-	const [surface, setSurface] = useState<HTMLElement | null>(null);
-	// `bottom: 3` is a 0.75rem gap above the viewport edge (12px).
-	useFocusOffset(surface, 12);
 
 	const decide = useCallback((decision: AnalyticsConsentDecision) => {
 		const written = writeAnalyticsConsent(decision);
@@ -582,51 +571,55 @@ export function AnalyticsConsentControl() {
 		);
 	}
 
+	// The collapsed control docks in the document's flow at the inline
+	// end (Issue #1301): a `position: fixed` pill covers whatever scrolls
+	// under it — on a 390px viewport that is the trailing third of every
+	// line and any control it lands on — and no reserved gutter can keep
+	// a scrolling column clear of a viewport-anchored box. In flow it
+	// never covers content and needs no focus compensation: it IS part
+	// of the document, after the page's own footer.
 	return (
-		<button
-			type="button"
-			ref={setSurface}
-			onClick={() => setExpanded(true)}
-			data-testid="analytics-consent-toggle"
-			aria-expanded={false}
+		<div
 			className={css({
-				position: 'fixed',
-				bottom: '3',
-				insetInlineEnd: '3',
-				minHeight: '9',
-				paddingInline: '3',
-				borderRadius: 'full',
-				borderWidth: '1px',
-				borderStyle: 'solid',
-				borderColor: 'border.subtle',
-				backgroundColor: 'bg.surface',
-				color: 'text.default',
-				fontFamily: 'sans',
-				fontSize: 'xs',
-				fontWeight: '600',
-				cursor: 'pointer',
-				// The collapsed pill floats over the page (fixed, 12px off
-				// the viewport edge), so it carries the shared float
-				// chrome — the gap below it is what lets the shadow
-				// read as lift.
-				// The 150ms step is the `durations.control` raw token
-				// (Issue #1484) — same shared control contract.
-				transition:
-					'background-color {durations.control} ease, color {durations.control} ease, border-color {durations.control} ease, transform {durations.control} ease, box-shadow {durations.control} ease',
-				boxShadow: '0 1px 2px rgba(11, 16, 32, 0.05), 0 12px 32px rgba(11, 16, 32, 0.14)',
-				_hover: {
-					boxShadow: '0 2px 4px rgba(11, 16, 32, 0.06), 0 20px 48px rgba(11, 16, 32, 0.18)',
-				},
-				_active: {
-					boxShadow: '0 1px 2px rgba(11, 16, 32, 0.05), 0 12px 32px rgba(11, 16, 32, 0.14)',
-				},
-				_focusVisible: {
-					outline: '2px solid {colors.border.focus}',
-					outlineOffset: '2px',
-				},
+				display: 'flex',
+				justifyContent: 'flex-end',
+				maxWidth: '{sizes.measure-fluid}',
+				marginInline: 'auto',
+				paddingBlockEnd: '4',
 			})}
 		>
-			{ANALYTICS_CONSENT_COPY.toggleLabel}: {statusLabel}
-		</button>
+			<button
+				type="button"
+				onClick={() => setExpanded(true)}
+				data-testid="analytics-consent-toggle"
+				aria-expanded={false}
+				className={cx(
+					controlMotionClass,
+					css({
+						minHeight: '9',
+						paddingInline: '3',
+						borderRadius: 'full',
+						borderWidth: '1px',
+						borderStyle: 'solid',
+						borderColor: 'border.subtle',
+						backgroundColor: 'bg.surface',
+						color: 'text.default',
+						fontFamily: 'sans',
+						fontSize: 'xs',
+						fontWeight: '600',
+						cursor: 'pointer',
+						_hover: {
+							backgroundColor: 'bg.subtle',
+						},
+						_focusVisible: {
+							outline: '2px solid {colors.border.focus}',
+							outlineOffset: '2px',
+						},
+					}),
+				)}
+			>
+				{ANALYTICS_CONSENT_COPY.toggleLabel}: {statusLabel}
+			</button>
+		</div>
 	);
 }

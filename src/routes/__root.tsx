@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { HeadContent, Outlet, Scripts, createRootRoute, useLocation } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
+import { petSafeAreaStyle } from '../editorial/mascot/behavior/safe-area.ts';
 import {
 	AnalyticsConsentControl,
 	AnalyticsGate,
@@ -228,7 +229,7 @@ function RootComponent() {
 				) : null}
 			</head>
 			<body>
-				<RootLayout>
+				<RootLayout reading={showPublicShell}>
 					{showPublicShell ? <PublicNav /> : null}
 					<Outlet />
 				</RootLayout>
@@ -248,9 +249,12 @@ function RootComponent() {
 	);
 }
 
-function RootLayout({ children }: { children: ReactNode }) {
+// Preserve Home's inline-end clearance through a page change, even
+// when the destination has no sprite. Reserve it once, outside the
+// header, crumbs and article. Home already supplies its own frame.
+function RootLayout({ children, reading }: { children: ReactNode; reading: boolean }) {
 	return (
-		<div id="app-root" data-app="my-web-2026">
+		<div id="app-root" data-app="my-web-2026" className={reading ? petSafeAreaStyle : undefined}>
 			{children}
 		</div>
 	);

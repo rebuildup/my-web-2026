@@ -68,7 +68,7 @@ function ProjectsDotfilesRoute() {
 			    same page-end position as /contact and /tools). */}
 			<PageClosing
 				reactions={<ReactionsWidget data={reactions} />}
-				notice={<PrivacyNoticeCompact {...privacyNotice} bare />}
+				notice={<PrivacyNoticeCompact {...privacyNotice} />}
 			/>
 		</>
 	);

@@ -75,7 +75,7 @@ const breadcrumbsRecipe = cva({
 			// Issue #1616: the chain sits on the SAME coordinate system
 			// as the page body and the header. Issue #1657 replaced the
 			// `max-width` + `padding-inline` pair with the one shared
-			// expression from `measure.ts`: the gutter is inside the
+			// fluid measure token: the gutter is inside the
 			// width, so the first crumb lands on the same left key line
 			// as the header brand above it (x=240 at 1280) and never
 			// drifts a gutter right of it.

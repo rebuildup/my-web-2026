@@ -1,103 +1,27 @@
-# Page coordinates
+# 公開ページの本文幅とリアクション
 
-How a public page decides its horizontal position — its content width,
-its left and right key lines, and the page gutter. Issue #1657.
+Home の本文（`#github`）とリアクションが基準です。本文、ヘッダー、パンくず、ページ末尾を同じ左右端に揃えます。作品やツールの一覧はカードを比較できるように広げ、リアクションの手前で本文幅に戻します。対象は #1657 と #1616 です。
 
-## The one expression
-
-Every width decision on a public page resolves to
-
-```css
-max-width: min(<measure>, calc(100% - var(--gutter) * 2));
-```
-
-- `<measure>` is `sizes.measure` (800px) for reading surfaces and
-  `sizes.page` (1024px) for list / index canvases.
-- `--gutter` is the page gutter ramp, declared once on `:root`
-  (`panda.config.ts#globalCss`): 16px, then 24px from `md` (768px),
-  then 32px from `lg` (1024px).
-
-The published values are the fluid tokens `sizes.measure-fluid` and
-`sizes.page-fluid` (`src/editorial/type/tokens.ts`). A page never
-carries its own width.
-
-Resolved, at the three widths the release verification measures:
-
-| Viewport | reading measure | page canvas | gutter |
+| 画面幅 | 本文とリアクションの左右端 | 一覧の左右端 | 片側の余白 |
 | --- | --- | --- | --- |
-| 1280 | 800px, x = 240 … 1040 | 1024px, x = 128 … 1152 | 32px |
-| 1440 | 800px, x = 320 … 1120 | 1024px, x = 208 … 1232 | 32px |
-| 390 | 358px, x = 16 … 374 | 358px, x = 16 … 374 | 16px |
+| 390px | 16〜374 | 16〜374 | 16px |
+| 834px | 24〜742 | 24〜742 | 24px |
+| 1280px | 240〜1040 | 128〜1152 | 32px |
+| 1440px | 320〜1120 | 208〜1232 | 32px |
 
-Home (`src/routes/index.tsx`) is the authority: its `<main>` is a
-three-column grid whose centre track is exactly this measure, so a page
-that resolves the expression above lands on Home's key line by
-construction.
+表はスクロールバーが幅を占有しない場合の CSS px です。余白は幅を制限する前に確保する最小値です。834px では Home のマスコット用に右端の 68px を先に確保します。公開ページ間を移動しても本文の位置が変わらないよう、マスコットのないページも同じ座標を使います。
 
-## The two roles
+## 幅を決める場所
 
-- **Reading measure** (`sizes.measure`): body copy, notices, editorial
-  sections, the header bar, the breadcrumb chain, and the page's closing
-  band. This is a reader's line length, not a layout width.
-- **Page canvas** (`sizes.page`): surfaces whose primary content is a
-  list, a tile grid or a media gallery (`/portfolio`, `/tools`,
-  `/links`, admin). Wider on purpose; still inside the gutter ramp, so
-  the edges never touch the viewport.
+- `src/editorial/mascot/behavior/safe-area.ts` でマスコット分の余白を定めます。Home は自身の外枠、他の通常の公開ページは `src/routes/__root.tsx` の外枠に一度だけ付けます。管理画面や独立ツールには適用しません。
+- `panda.config.ts` の `:root` で `--gutter` を 16px、768px から 24px、1024px から 32px にします。変数を使うトークンと同じ要素で値を確定させます。子要素だけに宣言するとトークンの計算時点で値が未定義になります。
+- `src/editorial/type/tokens.ts` の `sizes.measure-fluid` と `sizes.page-fluid` は、利用可能な幅から左右の余白を引いた値と、上限（本文 800px、一覧 1024px）の小さい方を取ります。Panda が抽出できるようスタイルにはトークン名を直接記します。
+- `Container` と `PageSection` の既定値は本文幅です。一覧は `wide` を指定します。`fullBleed` だけが左右の余白をパディングとして持ちます。`PAGE_MEASURE_GRID` は同じ本文幅を中央の列に使います。
 
-A page may mix them vertically: a tile grid on the canvas under a title
-on the measure is a valid composition. What a page may NOT do is invent
-a third key line, or narrow its reading column below the measure by
-wrapping it in a second container.
+## ページ末尾
 
-## Where it is implemented
+`PageClosing` にページ固有のリアクションと保存についての短い通知を渡します。Portfolio の中央列や About のフッターなど、親で本文幅を決めた箇所では `measuredByParent` を指定します。内側にもう一度 `Container` を置くと、狭い画面で左右の余白を二重に引いてしまいます。Home は従来どおりフッターに詳細へのリンクを置きます。
 
-| Piece | File | Owns |
-| --- | --- | --- |
-| fluid measures + root gutter | `src/editorial/type/tokens.ts`, `panda.config.ts` | the values |
-| width wrapper | `src/editorial/primitives/layout/Container.tsx` | the three semantic variants |
-| page frame | `PAGE_MEASURE_GRID` in `src/editorial/primitives/layout/Flow.tsx` | Home's grid, reused by `/portfolio` and `/now` |
-| section | `src/editorial/primitives/blocks/scaffold/PageSection.tsx` | one `Container` per section (`default` unless the page opts into `wide`) |
-| page end | `src/editorial/primitives/blocks/scaffold/PageClosing.tsx` | the reaction widget + retention pointer band |
-| chrome | `src/editorial/menu/PublicNav.tsx`, `Breadcrumbs.styles.ts` | the same measure for the header and the crumb chain |
+## 確認
 
-## Nesting — the rule that fixes the drift
-
-A `Container` measures against its containing block, so two nested
-`Container`s still compound: the inner one caps at 100% of the outer
-one's content box and loses another gutter. Therefore:
-
-1. a `PageSection` or `PageHero` already renders one — put content
-   directly inside it, never inside a second `Container`;
-2. a page end is `PageClosing` (or `PageClosing measuredByParent` when
-   the page frame already measured the column), not a hand-rolled
-   wrapper;
-3. a full-bleed band that needs the reading measure re-applies
-   `Container` once, and nothing inside it re-applies it again.
-
-## Two traps that are invisible without a browser
-
-1. **A style value must be statically readable.** Panda reads style
-   values from source. `maxWidth: MEASURE_WIDTH` (an imported
-   TypeScript constant) put the class name into the DOM and emitted no
-   rule, so the element kept `max-width: none`. Variants write the token
-   name (`'{sizes.measure-fluid}'`) instead.
-2. **`var()` inside a custom property resolves where the property is
-   declared.** With `--gutter` declared only on the consuming element,
-   `--sizes-measure-fluid` became invalid at computed-value time (an
-   empty string) and every capped container silently collapsed to
-   `max-width: none`. The gutter therefore lives on `:root`.
-
-Both are pinned by `src/editorial/primitives/layout/Container.test.tsx`
-(shape) and re-measured in a browser by `scripts/layout/audit-check.mjs`,
-whose gate asserts that every section title sits on one of the
-documented key lines rather than on a hard-coded pixel.
-
-## What this is not
-
-- Not a page redesign. Each page still decides its own information
-  architecture, density and composition; the coordinate only fixes where
-  the content starts and how wide it may become.
-- Not "everything is 800px". Index and gallery surfaces use the wider
-  canvas, and `fullBleed` bands stay uncapped.
-- Not a per-page override. An exception is a new variant or token with
-  an independent reason, never a local `max-width` literal.
+`pnpm exec playwright test tests/browser/public-shell/page-coordinates.spec.ts --workers=1` で Home と公開 5 ページの実寸、ページ固有の対象キー、一覧と本文の幅、横スクロールの有無を照合します。反応の追加・取消と共有はローカルで別に操作します。公開判断には実画面の比較も必要です。手順は [リリース手順](../../release.md) に従います。

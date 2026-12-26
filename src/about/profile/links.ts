@@ -1,11 +1,9 @@
 /**
  * `/links` — verified external-link inventory (Issue #390).
  *
- * This module is the repo-controlled source of truth for the public
- * links page. Every entry was published on the predecessor site
- * (`https://links.yusuke-kim.com/about/links`, `data.ts`) and is
- * carried over verbatim where the destination still names the same
- * account. Two deliberate deviations from the 2025 list:
+ * This directory and its profile subset supply Home, /about and Person
+ * as well as /links. The predecessor's list is a starting point only.
+ * Verify accounts against their owners before carrying them forward.
  *
  *   - The `yusuke-kim.com` profile / portfolio / gallery rows pointed
  *     at the predecessor domain. The successor platform owns
@@ -19,14 +17,8 @@
  *     stay owned by `src/contact/channels.json`, and this page links
  *     to `/contact` instead of restating an address.
  *
- * `externalHandles` in `src/about/profile/data.ts` stays the canonical
- * "finds me elsewhere" footer on `/about`; this inventory is the
- * expanded, grouped form of the same approved accounts plus the
- * accounts the footer does not have room for. Where the two disagree
- * on a handle (X), BOTH published handles are listed under their own
- * 2025 labels rather than silently merged — the page reports what
- * the predecessor published, it does not adjudicate which account is
- * current.
+ * A display name or repository owner does not imply a handle on
+ * another service.
  *
  * No entry here may carry an email address, a phone number, or a
  * personal-data-shaped literal: `src/about/**` is a declared
@@ -55,7 +47,34 @@ export interface AboutLinkGroup {
 	readonly links: readonly AboutLink[];
 }
 
-const external = (url: string): boolean => url.startsWith('https://');
+function account(id: string, title: string, url: string, description: string): AboutLink {
+	return { id, title, url, description, external: true };
+}
+
+// Issue #1739. These identities are linked by the owner profile at
+// github.com/rebuildup/rebuildup. Keep the Person set deliberately
+// narrower than the directory of accounts, groups and other services.
+const github = account('github', 'GitHub', 'https://github.com/rebuildup', 'rebuildup');
+const development = account(
+	'x-tech',
+	'X（開発・技術）',
+	'https://x.com/361do_sleep',
+	'@361do_sleep',
+);
+const design = account(
+	'x-design',
+	'X（映像・デザイン）',
+	'https://x.com/361do_design',
+	'@361do_design',
+);
+const booth = account('booth', 'BOOTH', 'https://361do.booth.pm/', '361doのBOOTH');
+
+export const PROFILE_HANDLES = [
+	{ label: 'GitHub (rebuildup)', href: github.url },
+	{ label: development.title, href: development.url },
+	{ label: design.title, href: design.url },
+	{ label: 'BOOTH (361do)', href: booth.url },
+] as const;
 
 /**
  * Ordered link groups. Order is editorial (the order a reader meets
@@ -95,69 +114,19 @@ export const ABOUT_LINK_GROUPS: readonly AboutLinkGroup[] = [
 		label: 'アカウント',
 		labelEn: 'Accounts',
 		links: [
-			{
-				id: 'x-samuido',
-				title: 'X (samuido)',
-				url: 'https://x.com/samuido',
-				description: '@samuido',
-				external: external('https://x.com/samuido'),
-			},
-			{
-				id: 'x-tech',
-				title: 'X (Tech)',
-				url: 'https://x.com/361do_sleep',
-				description: '@361do_sleep',
-				external: external('https://x.com/361do_sleep'),
-			},
-			{
-				id: 'x-design',
-				title: 'X (Design)',
-				url: 'https://x.com/361do_design',
-				description: '@361do_design',
-				external: external('https://x.com/361do_design'),
-			},
-			{
-				id: 'github',
-				title: 'GitHub',
-				url: 'https://github.com/rebuildup',
-				description: 'rebuildup',
-				external: external('https://github.com/rebuildup'),
-			},
-			{
-				id: 'linkedin',
-				title: 'LinkedIn',
-				url: 'https://www.linkedin.com/in/yusuke-kimura-835055398/',
-				description: 'Yusuke Kimura',
-				external: external('https://www.linkedin.com/in/yusuke-kimura-835055398/'),
-			},
-			{
-				id: 'youtube',
-				title: 'YouTube',
-				url: 'https://www.youtube.com/@361do_sleep',
-				description: '@361do_sleep',
-				external: external('https://www.youtube.com/@361do_sleep'),
-			},
-			{
-				id: 'discord',
-				title: 'Discord Server',
-				url: 'https://discord.gg/qmCGSBmc28',
-				description: 'いど端',
-				external: external('https://discord.gg/qmCGSBmc28'),
-			},
-			{
-				id: 'booth',
-				title: 'BOOTH',
-				url: 'https://samuido.booth.pm',
-				description: '361doのBOOTH',
-				external: external('https://samuido.booth.pm'),
-			},
-			{
-				id: 'bluesky',
-				title: 'BlueSky',
-				url: 'https://bsky.app/profile/361do.bsky.social',
-				description: '361do',
-				external: external('https://bsky.app/profile/361do.bsky.social'),
-			},
+			development,
+			design,
+			github,
+			account(
+				'linkedin',
+				'LinkedIn',
+				'https://www.linkedin.com/in/yusuke-kimura-835055398/',
+				'Yusuke Kimura',
+			),
+			account('youtube', 'YouTube', 'https://www.youtube.com/@361do_sleep', '@361do_sleep'),
+			account('discord', 'Discord Server', 'https://discord.gg/qmCGSBmc28', 'いど端'),
+			booth,
+			account('bluesky', 'BlueSky', 'https://bsky.app/profile/361do.bsky.social', '361do'),
 		],
 	},
 	{
@@ -165,48 +134,10 @@ export const ABOUT_LINK_GROUPS: readonly AboutLinkGroup[] = [
 		label: '開発',
 		labelEn: 'Development',
 		links: [
-			{
-				id: 'zenn',
-				title: 'Zenn',
-				url: 'https://zenn.dev/361do_sleep',
-				description: '361do_sleep',
-				external: external('https://zenn.dev/361do_sleep'),
-			},
-			{
-				id: 'qiita',
-				title: 'Qiita',
-				url: 'https://qiita.com/samuido',
-				description: 'samuido',
-				external: external('https://qiita.com/samuido'),
-			},
-			{
-				id: 'atcoder',
-				title: 'AtCoder',
-				url: 'https://atcoder.jp/users/rebuildup',
-				description: 'rebuildup',
-				external: external('https://atcoder.jp/users/rebuildup'),
-			},
-			{
-				id: 'wantedly',
-				title: 'Wantedly',
-				url: 'https://www.wantedly.com/id/rebuildup',
-				description: 'rebuildup',
-				external: external('https://www.wantedly.com/id/rebuildup'),
-			},
-			{
-				id: 'note',
-				title: 'note',
-				url: 'https://note.com/alert_toad4443',
-				description: 'samuido',
-				external: external('https://note.com/alert_toad4443'),
-			},
-			{
-				id: 'gitty',
-				title: 'Gitty',
-				url: 'https://gitty-code.com/user/rebuildup',
-				description: 'rebuildup',
-				external: external('https://gitty-code.com/user/rebuildup'),
-			},
+			account('zenn', 'Zenn', 'https://zenn.dev/361do_sleep', '361do_sleep'),
+			account('qiita', 'Qiita', 'https://qiita.com/samuido', 'samuido'),
+			account('atcoder', 'AtCoder', 'https://atcoder.jp/users/rebuild', 'rebuild'),
+			account('gitty', 'Gitty', 'https://gitty-code.com/user/rebuildup', 'rebuildup'),
 		],
 	},
 	{
@@ -214,27 +145,9 @@ export const ABOUT_LINK_GROUPS: readonly AboutLinkGroup[] = [
 		label: 'ゲーム・その他',
 		labelEn: 'Games & more',
 		links: [
-			{
-				id: 'tetrio',
-				title: 'Tetrio',
-				url: 'https://ch.tetr.io/u/samuido',
-				description: 'samuido',
-				external: external('https://ch.tetr.io/u/samuido'),
-			},
-			{
-				id: 'osu',
-				title: 'osu!',
-				url: 'https://osu.ppy.sh/users/36986836',
-				description: 'samuido',
-				external: external('https://osu.ppy.sh/users/36986836'),
-			},
-			{
-				id: 'duolingo',
-				title: 'Duolingo',
-				url: 'https://www.duolingo.com/profile/samuido',
-				description: 'samuido',
-				external: external('https://www.duolingo.com/profile/samuido'),
-			},
+			account('tetrio', 'Tetrio', 'https://ch.tetr.io/u/samuido', 'samuido'),
+			account('osu', 'osu!', 'https://osu.ppy.sh/users/36986836', 'samuido'),
+			account('duolingo', 'Duolingo', 'https://www.duolingo.com/profile/samuido', 'samuido'),
 		],
 	},
 ];

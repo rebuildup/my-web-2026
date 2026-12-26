@@ -17,7 +17,7 @@ const PERSON: PersonFacts = {
 	alternateName: ['samuido'],
 	description: 'developer / creator',
 	url: 'https://rebuildup.dev/about',
-	sameAs: ['https://github.com/rebuildup', 'https://x.com/samuido'],
+	sameAs: ['https://github.com/rebuildup', 'https://x.com/361do_sleep'],
 };
 
 const AUTHOR: PersonFacts = {
@@ -42,7 +42,7 @@ describe('buildPersonNode', () => {
 			'@id': 'https://rebuildup.dev/about#person',
 			name: '木村友亮 / Yusuke Kimura',
 			url: 'https://rebuildup.dev/about',
-			sameAs: ['https://github.com/rebuildup', 'https://x.com/samuido'],
+			sameAs: ['https://github.com/rebuildup', 'https://x.com/361do_sleep'],
 			alternateName: ['samuido'],
 			description: 'developer / creator',
 		});
@@ -61,9 +61,9 @@ describe('buildPersonNode', () => {
 	it('de-duplicates sameAs entries', () => {
 		const node = buildPersonNode({
 			...PERSON,
-			sameAs: ['https://x.com/samuido', 'https://x.com/samuido'],
+			sameAs: ['https://x.com/361do_sleep', 'https://x.com/361do_sleep'],
 		});
-		expect(node?.sameAs).toEqual(['https://x.com/samuido']);
+		expect(node?.sameAs).toEqual(['https://x.com/361do_sleep']);
 	});
 
 	it('returns null when the identity is unusable', () => {

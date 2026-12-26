@@ -45,7 +45,14 @@ import SNAPSHOT from '../fixtures/structuredDataSnapshot.json';
  * registry has no gap against `src/routes/**`.
  */
 
-const APPROVED_SAME_AS = ABOUT_DATA.externalHandles.map((handle) => handle.href);
+// Keep this independent of the profile and the generated snapshot. The
+// owner publishes these links in github.com/rebuildup/rebuildup (#1739).
+const APPROVED_SAME_AS = [
+	'https://github.com/rebuildup',
+	'https://x.com/361do_sleep',
+	'https://x.com/361do_design',
+	'https://361do.booth.pm/',
+];
 
 const SAMPLED_ROUTES = ROUTE_COVERAGE.filter((route) => route.public && route.samplePath !== null);
 

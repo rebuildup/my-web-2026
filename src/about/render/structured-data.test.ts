@@ -19,6 +19,14 @@ import { personFactsFromAbout } from './structured-data.ts';
 
 const facts = personFactsFromAbout(ABOUT_DATA);
 const node = buildPersonNode(facts);
+// Issue #1739: the owner's public README identifies both X accounts
+// by purpose. The rendered profile cannot be its own approval source.
+const expectedProfiles = [
+	'https://github.com/rebuildup',
+	'https://x.com/361do_sleep',
+	'https://x.com/361do_design',
+	'https://361do.booth.pm/',
+];
 
 describe('/about → Person', () => {
 	it('builds a node from the approved snapshot', () => {
@@ -28,17 +36,27 @@ describe('/about → Person', () => {
 		expect(node?.url).toBe('https://rebuildup.dev/about');
 	});
 
-	it('uses the approved handles as sameAs, verbatim', () => {
-		expect(node?.sameAs).toEqual(ABOUT_DATA.externalHandles.map((handle) => handle.href));
+	it('publishes the two purpose-specific accounts and the actual storefront', () => {
+		expect(node?.sameAs).toEqual(expectedProfiles);
 	});
 
 	it('validates clean against the approved handle list', () => {
 		const validation = validateStructuredData([node], {
-			approvedSameAs: ABOUT_DATA.externalHandles.map((handle) => handle.href),
+			approvedSameAs: expectedProfiles,
 		});
 		expect(validation.findings).toEqual([]);
 		expect(validation.valid).toBe(true);
 	});
+
+	it.each(['https://x.com/samuido', 'https://samuido.booth.pm', 'https://github.com/octocat'])(
+		'rejects a different identity even if the profile URL resolves (%s)',
+		(url) => {
+			const altered = { ...node, sameAs: [...expectedProfiles.slice(0, 3), url] };
+			expect(validateStructuredData([altered], { approvedSameAs: expectedProfiles }).valid).toBe(
+				false,
+			);
+		},
+	);
 
 	it('emits none of the withheld properties', () => {
 		for (const { property } of PERSON_UNAPPROVED_PROPERTIES) {

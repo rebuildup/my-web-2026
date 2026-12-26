@@ -47,6 +47,134 @@
 		{
 			"path": "public/og/default-card.png",
 			"reason": "Social-crawler og:image compatibility: several link-unfurlers still do not render WebP/AVIF OG images, so the default share card is served as PNG."
+		},
+		{
+			"path": "docs/verification/release-0-26-4-postdeploy/v0264-about-pc1280.png",
+			"reason": "Post-deploy release evidence capture for v0.26.4 (Issue #1731): pixel-exact PNG required for supervisor visual comparison against the frozen-candidate set on evidence-0-26-4-candidate; branch is non-landing evidence only."
+		},
+		{
+			"path": "docs/verification/release-0-26-4-postdeploy/v0264-about-sp390.png",
+			"reason": "Post-deploy release evidence capture for v0.26.4 (Issue #1731): pixel-exact PNG required for supervisor visual comparison against the frozen-candidate set on evidence-0-26-4-candidate; branch is non-landing evidence only."
+		},
+		{
+			"path": "docs/verification/release-0-26-4-postdeploy/v0264-activity-pc1280.png",
+			"reason": "Post-deploy release evidence capture for v0.26.4 (Issue #1731): pixel-exact PNG required for supervisor visual comparison against the frozen-candidate set on evidence-0-26-4-candidate; branch is non-landing evidence only."
+		},
+		{
+			"path": "docs/verification/release-0-26-4-postdeploy/v0264-activity-sp390.png",
+			"reason": "Post-deploy release evidence capture for v0.26.4 (Issue #1731): pixel-exact PNG required for supervisor visual comparison against the frozen-candidate set on evidence-0-26-4-candidate; branch is non-landing evidence only."
+		},
+		{
+			"path": "docs/verification/release-0-26-4-postdeploy/v0264-commission-pc1280.png",
+			"reason": "Post-deploy release evidence capture for v0.26.4 (Issue #1731): pixel-exact PNG required for supervisor visual comparison against the frozen-candidate set on evidence-0-26-4-candidate; branch is non-landing evidence only."
+		},
+		{
+			"path": "docs/verification/release-0-26-4-postdeploy/v0264-commission-sp390.png",
+			"reason": "Post-deploy release evidence capture for v0.26.4 (Issue #1731): pixel-exact PNG required for supervisor visual comparison against the frozen-candidate set on evidence-0-26-4-candidate; branch is non-landing evidence only."
+		},
+		{
+			"path": "docs/verification/release-0-26-4-postdeploy/v0264-contact-pc1280.png",
+			"reason": "Post-deploy release evidence capture for v0.26.4 (Issue #1731): pixel-exact PNG required for supervisor visual comparison against the frozen-candidate set on evidence-0-26-4-candidate; branch is non-landing evidence only."
+		},
+		{
+			"path": "docs/verification/release-0-26-4-postdeploy/v0264-contact-sp390.png",
+			"reason": "Post-deploy release evidence capture for v0.26.4 (Issue #1731): pixel-exact PNG required for supervisor visual comparison against the frozen-candidate set on evidence-0-26-4-candidate; branch is non-landing evidence only."
+		},
+		{
+			"path": "docs/verification/release-0-26-4-postdeploy/v0264-home-pc1280-vp1400.png",
+			"reason": "Post-deploy release evidence capture for v0.26.4 (Issue #1731): pixel-exact PNG required for supervisor visual comparison against the frozen-candidate set on evidence-0-26-4-candidate; branch is non-landing evidence only."
+		},
+		{
+			"path": "docs/verification/release-0-26-4-postdeploy/v0264-home-pc1280-vp2400.png",
+			"reason": "Post-deploy release evidence capture for v0.26.4 (Issue #1731): pixel-exact PNG required for supervisor visual comparison against the frozen-candidate set on evidence-0-26-4-candidate; branch is non-landing evidence only."
+		},
+		{
+			"path": "docs/verification/release-0-26-4-postdeploy/v0264-home-pc1280.png",
+			"reason": "Post-deploy release evidence capture for v0.26.4 (Issue #1731): pixel-exact PNG required for supervisor visual comparison against the frozen-candidate set on evidence-0-26-4-candidate; branch is non-landing evidence only."
+		},
+		{
+			"path": "docs/verification/release-0-26-4-postdeploy/v0264-home-sp390.png",
+			"reason": "Post-deploy release evidence capture for v0.26.4 (Issue #1731): pixel-exact PNG required for supervisor visual comparison against the frozen-candidate set on evidence-0-26-4-candidate; branch is non-landing evidence only."
+		},
+		{
+			"path": "docs/verification/release-0-26-4-postdeploy/v0264-keyboard-pc1280.png",
+			"reason": "Post-deploy release evidence capture for v0.26.4 (Issue #1731): pixel-exact PNG required for supervisor visual comparison against the frozen-candidate set on evidence-0-26-4-candidate; branch is non-landing evidence only."
+		},
+		{
+			"path": "docs/verification/release-0-26-4-postdeploy/v0264-keyboard-sp390.png",
+			"reason": "Post-deploy release evidence capture for v0.26.4 (Issue #1731): pixel-exact PNG required for supervisor visual comparison against the frozen-candidate set on evidence-0-26-4-candidate; branch is non-landing evidence only."
+		},
+		{
+			"path": "docs/verification/release-0-26-4-postdeploy/v0264-links-pc1280.png",
+			"reason": "Post-deploy release evidence capture for v0.26.4 (Issue #1731): pixel-exact PNG required for supervisor visual comparison against the frozen-candidate set on evidence-0-26-4-candidate; branch is non-landing evidence only."
+		},
+		{
+			"path": "docs/verification/release-0-26-4-postdeploy/v0264-links-sp390.png",
+			"reason": "Post-deploy release evidence capture for v0.26.4 (Issue #1731): pixel-exact PNG required for supervisor visual comparison against the frozen-candidate set on evidence-0-26-4-candidate; branch is non-landing evidence only."
+		},
+		{
+			"path": "docs/verification/release-0-26-4-postdeploy/v0264-now-pc1280.png",
+			"reason": "Post-deploy release evidence capture for v0.26.4 (Issue #1731): pixel-exact PNG required for supervisor visual comparison against the frozen-candidate set on evidence-0-26-4-candidate; branch is non-landing evidence only."
+		},
+		{
+			"path": "docs/verification/release-0-26-4-postdeploy/v0264-now-sp390.png",
+			"reason": "Post-deploy release evidence capture for v0.26.4 (Issue #1731): pixel-exact PNG required for supervisor visual comparison against the frozen-candidate set on evidence-0-26-4-candidate; branch is non-landing evidence only."
+		},
+		{
+			"path": "docs/verification/release-0-26-4-postdeploy/v0264-portfolio-pc1280.png",
+			"reason": "Post-deploy release evidence capture for v0.26.4 (Issue #1731): pixel-exact PNG required for supervisor visual comparison against the frozen-candidate set on evidence-0-26-4-candidate; branch is non-landing evidence only."
+		},
+		{
+			"path": "docs/verification/release-0-26-4-postdeploy/v0264-portfolio-slug-pc1280.png",
+			"reason": "Post-deploy release evidence capture for v0.26.4 (Issue #1731): pixel-exact PNG required for supervisor visual comparison against the frozen-candidate set on evidence-0-26-4-candidate; branch is non-landing evidence only."
+		},
+		{
+			"path": "docs/verification/release-0-26-4-postdeploy/v0264-portfolio-slug-sp390.png",
+			"reason": "Post-deploy release evidence capture for v0.26.4 (Issue #1731): pixel-exact PNG required for supervisor visual comparison against the frozen-candidate set on evidence-0-26-4-candidate; branch is non-landing evidence only."
+		},
+		{
+			"path": "docs/verification/release-0-26-4-postdeploy/v0264-portfolio-sp390.png",
+			"reason": "Post-deploy release evidence capture for v0.26.4 (Issue #1731): pixel-exact PNG required for supervisor visual comparison against the frozen-candidate set on evidence-0-26-4-candidate; branch is non-landing evidence only."
+		},
+		{
+			"path": "docs/verification/release-0-26-4-postdeploy/v0264-privacy-pc1280.png",
+			"reason": "Post-deploy release evidence capture for v0.26.4 (Issue #1731): pixel-exact PNG required for supervisor visual comparison against the frozen-candidate set on evidence-0-26-4-candidate; branch is non-landing evidence only."
+		},
+		{
+			"path": "docs/verification/release-0-26-4-postdeploy/v0264-privacy-sp390.png",
+			"reason": "Post-deploy release evidence capture for v0.26.4 (Issue #1731): pixel-exact PNG required for supervisor visual comparison against the frozen-candidate set on evidence-0-26-4-candidate; branch is non-landing evidence only."
+		},
+		{
+			"path": "docs/verification/release-0-26-4-postdeploy/v0264-projects-dotfiles-pc1280.png",
+			"reason": "Post-deploy release evidence capture for v0.26.4 (Issue #1731): pixel-exact PNG required for supervisor visual comparison against the frozen-candidate set on evidence-0-26-4-candidate; branch is non-landing evidence only."
+		},
+		{
+			"path": "docs/verification/release-0-26-4-postdeploy/v0264-projects-dotfiles-sp390.png",
+			"reason": "Post-deploy release evidence capture for v0.26.4 (Issue #1731): pixel-exact PNG required for supervisor visual comparison against the frozen-candidate set on evidence-0-26-4-candidate; branch is non-landing evidence only."
+		},
+		{
+			"path": "docs/verification/release-0-26-4-postdeploy/v0264-stack-pc1280.png",
+			"reason": "Post-deploy release evidence capture for v0.26.4 (Issue #1731): pixel-exact PNG required for supervisor visual comparison against the frozen-candidate set on evidence-0-26-4-candidate; branch is non-landing evidence only."
+		},
+		{
+			"path": "docs/verification/release-0-26-4-postdeploy/v0264-stack-sp390.png",
+			"reason": "Post-deploy release evidence capture for v0.26.4 (Issue #1731): pixel-exact PNG required for supervisor visual comparison against the frozen-candidate set on evidence-0-26-4-candidate; branch is non-landing evidence only."
+		},
+		{
+			"path": "docs/verification/release-0-26-4-postdeploy/v0264-tools-pc1280.png",
+			"reason": "Post-deploy release evidence capture for v0.26.4 (Issue #1731): pixel-exact PNG required for supervisor visual comparison against the frozen-candidate set on evidence-0-26-4-candidate; branch is non-landing evidence only."
+		},
+		{
+			"path": "docs/verification/release-0-26-4-postdeploy/v0264-tools-slug-pc1280.png",
+			"reason": "Post-deploy release evidence capture for v0.26.4 (Issue #1731): pixel-exact PNG required for supervisor visual comparison against the frozen-candidate set on evidence-0-26-4-candidate; branch is non-landing evidence only."
+		},
+		{
+			"path": "docs/verification/release-0-26-4-postdeploy/v0264-tools-slug-sp390.png",
+			"reason": "Post-deploy release evidence capture for v0.26.4 (Issue #1731): pixel-exact PNG required for supervisor visual comparison against the frozen-candidate set on evidence-0-26-4-candidate; branch is non-landing evidence only."
+		},
+		{
+			"path": "docs/verification/release-0-26-4-postdeploy/v0264-tools-sp390.png",
+			"reason": "Post-deploy release evidence capture for v0.26.4 (Issue #1731): pixel-exact PNG required for supervisor visual comparison against the frozen-candidate set on evidence-0-26-4-candidate; branch is non-landing evidence only."
 		}
 	]
 }

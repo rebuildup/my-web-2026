@@ -1,6 +1,6 @@
 export { getCurrentProjects } from './now/loader/data.ts';
 export {
-	getHomeReactions,
+	loadPageReactions,
 	HOME_REACTIONS_TARGET,
 } from './reactions/load.ts';
 export { SYSTEM_SERVICES } from './status/services.ts';

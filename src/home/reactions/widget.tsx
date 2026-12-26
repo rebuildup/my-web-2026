@@ -1,3 +1,4 @@
+import { Await } from '@tanstack/react-router';
 import type { EmojiClickData, EmojiStyle, Theme } from 'emoji-picker-react';
 import { Suspense, lazy, useEffect, useId, useRef, useState } from 'react';
 import { css, cx } from '../../../styled-system/css';
@@ -739,6 +740,18 @@ export function describeMutationError(reason: string | null | undefined): string
 	);
 }
 
+/** Only this region suspends while the optional request is in flight. */
+export function PageReactions({ data }: { data: Promise<HomeReactionsData> }) {
+	return (
+		<Await
+			promise={data}
+			fallback={<p className={css(noteSansSm)}>リアクションを読み込んでいます。</p>}
+		>
+			{(result) => <ReactionsWidget key={result.target_key} data={result} />}
+		</Await>
+	);
+}
+
 export function ReactionsWidget({ data }: ReactionsWidgetProps) {
 	const [aggregates, setAggregates] = useState<readonly LocalReactionAggregate[]>(data.aggregates);
 	// Local mirror of `data.viewer_reactions` so the toggle predicate
@@ -845,8 +858,9 @@ export function ReactionsWidget({ data }: ReactionsWidgetProps) {
 
 	if (!data.enabled) {
 		return (
-			<div data-reactions-target={data.target_key} className={css(noteMonoSm)}>
-				Reactions disabled in this environment.
+			<div data-reactions-target={data.target_key} className={css(noteSansSm)}>
+				<p>現在、リアクションを利用できません。</p>
+				<PageShareRow />
 			</div>
 		);
 	}

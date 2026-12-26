@@ -62,7 +62,9 @@ describe('ReactionsWidget', () => {
 			enabled: false,
 		};
 		const html = renderToStaticMarkup(<ReactionsWidget data={data} />);
-		expect(html).toContain('Reactions disabled in this environment.');
+		expect(html).toContain('現在、リアクションを利用できません。');
+		expect(html).not.toContain('まだ反応はありません');
+		expect(html).not.toContain('リアクションを追加');
 	});
 
 	it('renders aggregate chips with the resolved emoji when data.enabled is true and aggregates are non-empty', () => {

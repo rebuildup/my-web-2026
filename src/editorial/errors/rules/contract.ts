@@ -117,9 +117,10 @@ export type ErrorStateDependency = 'd1' | 'r2';
  * visitor can never be sent to a page that does not exist — the exact
  * failure this surface exists to fix.
  *
- * The dependency column is maintained by hand from each surface's
- * loader, and it is the reason a D1 / R2 outage still leaves the
- * visitor somewhere to go:
+ * The dependency column records the bindings needed for the page's
+ * primary action. The optional reactions request runs in a separate
+ * Suspense boundary, with a deadline and a local unavailable state.
+ * Losing that request must leave the following escape routes usable:
  *
  *   - `/`          reads D1 (access counter, reactions) and R2 (media).
  *   - `/portfolio` reads D1 through `src/portfolio/public.ts`.
@@ -144,7 +145,7 @@ export const PUBLIC_SURFACE_DEPENDENCIES: Readonly<
 	'/contact': [],
 };
 
-/** Surfaces rendered without reading any platform binding at render time. */
+/** Surfaces whose main content and actions need no live platform binding. */
 export const DEPENDENCY_FREE_SURFACES: readonly string[] = Object.freeze(
 	Object.entries(PUBLIC_SURFACE_DEPENDENCIES)
 		.filter(([, dependencies]) => dependencies.length === 0)

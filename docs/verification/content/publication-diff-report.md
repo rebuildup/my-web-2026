@@ -15,8 +15,8 @@
 | Publicly reachable URLs (surface + Static Assets) | 106 |
 | External hosts | 66 |
 | First-party hosts | 0 |
-| Approved transition | 232 finding(s) |
-| Verdict of the approved transition | **review** |
+| Approved transition | no delta (first record, or unchanged surface) |
+| Verdict of the approved transition | **pass** |
 
 ## Sitemap targets (what this release asks crawlers for)
 
@@ -258,9 +258,9 @@ Assets serve out of `public/`. Shrinking this list is what `E001` fails on.
 
 - (none)
 
-### Removed external hosts (1)
+### Removed external hosts (0)
 
-- `github-readme-stats-fast.vercel.app`
+- (none)
 
 ### Added external HTTP boundary prefixes (0)
 
@@ -465,8 +465,8 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://github.com/tastile/tastile-android` | `github.com` | external | `src/activity/fixtures.ts` |
 | `https://gitty-code.com/user/rebuildup` | `gitty-code.com` | external | `src/about/profile/links.ts` |
 | `https://host.invalid` | `host.invalid` | external | `src/tools/embed/policy.ts` |
-| `https://i.ytimg.com/vi/EbtybmiN5pM/maxresdefault.jpg` | `i.ytimg.com` | external | `src/portfolio/publication/0.10.0/manifest.json`, `src/portfolio/publication/0.11.0/manifest.json`, `src/portfolio/publication/0.11.1/manifest.json`, `src/portfolio/publication/0.11.2/manifest.json`, `src/portfolio/publication/0.11.3/manifest.json`, `src/portfolio/publication/0.12.0/manifest.json`, `src/portfolio/publication/0.13.0/manifest.json`, `src/portfolio/publication/0.13.1/manifest.json`, `src/portfolio/publication/0.14.0/manifest.json`, `src/portfolio/publication/0.15.0/manifest.json`, `src/portfolio/publication/0.15.1/manifest.json`, `src/portfolio/publication/0.15.2/manifest.json`, `src/portfolio/publication/0.16.0/manifest.json`, `src/portfolio/publication/0.17.0/manifest.json`, `src/portfolio/publication/0.18.0/manifest.json`, `src/portfolio/publication/0.18.1/manifest.json`, `src/portfolio/publication/0.19.0/manifest.json`, `src/portfolio/publication/0.20.0/manifest.json`, `src/portfolio/publication/0.20.1/manifest.json`, `src/portfolio/publication/0.21.0/manifest.json`, `src/portfolio/publication/0.21.1/manifest.json`, `src/portfolio/publication/0.21.2/manifest.json`, `src/portfolio/publication/0.22.0/manifest.json`, `src/portfolio/publication/0.23.0/manifest.json`, `src/portfolio/publication/0.23.1/manifest.json`, `src/portfolio/publication/0.24.0/manifest.json`, `src/portfolio/publication/0.25.0/manifest.json`, `src/portfolio/publication/0.26.0/manifest.json`, `src/portfolio/publication/0.26.1/manifest.json`, `src/portfolio/publication/0.26.2/manifest.json`, `src/portfolio/publication/0.26.3/manifest.json`, `src/portfolio/publication/0.26.4/manifest.json`, `src/portfolio/publication/0.5.0/manifest.json`, `src/portfolio/publication/0.6.0/manifest.json`, `src/portfolio/publication/0.6.1/manifest.json`, `src/portfolio/publication/0.6.2/manifest.json`, `src/portfolio/publication/0.6.3/manifest.json`, `src/portfolio/publication/0.7.0/manifest.json`, `src/portfolio/publication/0.8.0/manifest.json`, `src/portfolio/publication/0.8.1/manifest.json`, `src/portfolio/publication/0.8.2/manifest.json`, `src/portfolio/publication/0.8.3/manifest.json`, `src/portfolio/publication/0.8.4/manifest.json`, `src/portfolio/publication/0.9.0/manifest.json` |
-| `https://i.ytimg.com/vi/SewXH0Bbm-c/maxresdefault.jpg` | `i.ytimg.com` | external | `src/portfolio/publication/0.10.0/manifest.json`, `src/portfolio/publication/0.11.0/manifest.json`, `src/portfolio/publication/0.11.1/manifest.json`, `src/portfolio/publication/0.11.2/manifest.json`, `src/portfolio/publication/0.11.3/manifest.json`, `src/portfolio/publication/0.12.0/manifest.json`, `src/portfolio/publication/0.13.0/manifest.json`, `src/portfolio/publication/0.13.1/manifest.json`, `src/portfolio/publication/0.14.0/manifest.json`, `src/portfolio/publication/0.15.0/manifest.json`, `src/portfolio/publication/0.15.1/manifest.json`, `src/portfolio/publication/0.15.2/manifest.json`, `src/portfolio/publication/0.16.0/manifest.json`, `src/portfolio/publication/0.17.0/manifest.json`, `src/portfolio/publication/0.18.0/manifest.json`, `src/portfolio/publication/0.18.1/manifest.json`, `src/portfolio/publication/0.19.0/manifest.json`, `src/portfolio/publication/0.20.0/manifest.json`, `src/portfolio/publication/0.20.1/manifest.json`, `src/portfolio/publication/0.21.0/manifest.json`, `src/portfolio/publication/0.21.1/manifest.json`, `src/portfolio/publication/0.21.2/manifest.json`, `src/portfolio/publication/0.22.0/manifest.json`, `src/portfolio/publication/0.23.0/manifest.json`, `src/portfolio/publication/0.23.1/manifest.json`, `src/portfolio/publication/0.24.0/manifest.json`, `src/portfolio/publication/0.25.0/manifest.json`, `src/portfolio/publication/0.26.0/manifest.json`, `src/portfolio/publication/0.26.1/manifest.json`, `src/portfolio/publication/0.26.2/manifest.json`, `src/portfolio/publication/0.26.3/manifest.json`, `src/portfolio/publication/0.26.4/manifest.json`, `src/portfolio/publication/0.5.0/manifest.json`, `src/portfolio/publication/0.6.0/manifest.json`, `src/portfolio/publication/0.6.1/manifest.json`, `src/portfolio/publication/0.6.2/manifest.json`, `src/portfolio/publication/0.6.3/manifest.json`, `src/portfolio/publication/0.7.0/manifest.json`, `src/portfolio/publication/0.8.0/manifest.json`, `src/portfolio/publication/0.8.1/manifest.json`, `src/portfolio/publication/0.8.2/manifest.json`, `src/portfolio/publication/0.8.3/manifest.json`, `src/portfolio/publication/0.8.4/manifest.json`, `src/portfolio/publication/0.9.0/manifest.json` |
+| `https://i.ytimg.com/vi/EbtybmiN5pM/maxresdefault.jpg` | `i.ytimg.com` | external | `src/portfolio/publication/0.10.0/manifest.json`, `src/portfolio/publication/0.11.0/manifest.json`, `src/portfolio/publication/0.11.1/manifest.json`, `src/portfolio/publication/0.11.2/manifest.json`, `src/portfolio/publication/0.11.3/manifest.json`, `src/portfolio/publication/0.12.0/manifest.json`, `src/portfolio/publication/0.13.0/manifest.json`, `src/portfolio/publication/0.13.1/manifest.json`, `src/portfolio/publication/0.14.0/manifest.json`, `src/portfolio/publication/0.15.0/manifest.json`, `src/portfolio/publication/0.15.1/manifest.json`, `src/portfolio/publication/0.15.2/manifest.json`, `src/portfolio/publication/0.16.0/manifest.json`, `src/portfolio/publication/0.17.0/manifest.json`, `src/portfolio/publication/0.18.0/manifest.json`, `src/portfolio/publication/0.18.1/manifest.json`, `src/portfolio/publication/0.19.0/manifest.json`, `src/portfolio/publication/0.20.0/manifest.json`, `src/portfolio/publication/0.20.1/manifest.json`, `src/portfolio/publication/0.21.0/manifest.json`, `src/portfolio/publication/0.21.1/manifest.json`, `src/portfolio/publication/0.21.2/manifest.json`, `src/portfolio/publication/0.22.0/manifest.json`, `src/portfolio/publication/0.23.0/manifest.json`, `src/portfolio/publication/0.23.1/manifest.json`, `src/portfolio/publication/0.24.0/manifest.json`, `src/portfolio/publication/0.25.0/manifest.json`, `src/portfolio/publication/0.26.0/manifest.json`, `src/portfolio/publication/0.26.1/manifest.json`, `src/portfolio/publication/0.26.2/manifest.json`, `src/portfolio/publication/0.26.3/manifest.json`, `src/portfolio/publication/0.26.4/manifest.json`, `src/portfolio/publication/0.26.5/manifest.json`, `src/portfolio/publication/0.5.0/manifest.json`, `src/portfolio/publication/0.6.0/manifest.json`, `src/portfolio/publication/0.6.1/manifest.json`, `src/portfolio/publication/0.6.2/manifest.json`, `src/portfolio/publication/0.6.3/manifest.json`, `src/portfolio/publication/0.7.0/manifest.json`, `src/portfolio/publication/0.8.0/manifest.json`, `src/portfolio/publication/0.8.1/manifest.json`, `src/portfolio/publication/0.8.2/manifest.json`, `src/portfolio/publication/0.8.3/manifest.json`, `src/portfolio/publication/0.8.4/manifest.json`, `src/portfolio/publication/0.9.0/manifest.json` |
+| `https://i.ytimg.com/vi/SewXH0Bbm-c/maxresdefault.jpg` | `i.ytimg.com` | external | `src/portfolio/publication/0.10.0/manifest.json`, `src/portfolio/publication/0.11.0/manifest.json`, `src/portfolio/publication/0.11.1/manifest.json`, `src/portfolio/publication/0.11.2/manifest.json`, `src/portfolio/publication/0.11.3/manifest.json`, `src/portfolio/publication/0.12.0/manifest.json`, `src/portfolio/publication/0.13.0/manifest.json`, `src/portfolio/publication/0.13.1/manifest.json`, `src/portfolio/publication/0.14.0/manifest.json`, `src/portfolio/publication/0.15.0/manifest.json`, `src/portfolio/publication/0.15.1/manifest.json`, `src/portfolio/publication/0.15.2/manifest.json`, `src/portfolio/publication/0.16.0/manifest.json`, `src/portfolio/publication/0.17.0/manifest.json`, `src/portfolio/publication/0.18.0/manifest.json`, `src/portfolio/publication/0.18.1/manifest.json`, `src/portfolio/publication/0.19.0/manifest.json`, `src/portfolio/publication/0.20.0/manifest.json`, `src/portfolio/publication/0.20.1/manifest.json`, `src/portfolio/publication/0.21.0/manifest.json`, `src/portfolio/publication/0.21.1/manifest.json`, `src/portfolio/publication/0.21.2/manifest.json`, `src/portfolio/publication/0.22.0/manifest.json`, `src/portfolio/publication/0.23.0/manifest.json`, `src/portfolio/publication/0.23.1/manifest.json`, `src/portfolio/publication/0.24.0/manifest.json`, `src/portfolio/publication/0.25.0/manifest.json`, `src/portfolio/publication/0.26.0/manifest.json`, `src/portfolio/publication/0.26.1/manifest.json`, `src/portfolio/publication/0.26.2/manifest.json`, `src/portfolio/publication/0.26.3/manifest.json`, `src/portfolio/publication/0.26.4/manifest.json`, `src/portfolio/publication/0.26.5/manifest.json`, `src/portfolio/publication/0.5.0/manifest.json`, `src/portfolio/publication/0.6.0/manifest.json`, `src/portfolio/publication/0.6.1/manifest.json`, `src/portfolio/publication/0.6.2/manifest.json`, `src/portfolio/publication/0.6.3/manifest.json`, `src/portfolio/publication/0.7.0/manifest.json`, `src/portfolio/publication/0.8.0/manifest.json`, `src/portfolio/publication/0.8.1/manifest.json`, `src/portfolio/publication/0.8.2/manifest.json`, `src/portfolio/publication/0.8.3/manifest.json`, `src/portfolio/publication/0.8.4/manifest.json`, `src/portfolio/publication/0.9.0/manifest.json` |
 | `https://ido-bata.github.io` | `ido-bata.github.io` | external | `src/portfolio/notion/snapshot.json` |
 | `https://note.com/alert_toad4443` | `note.com` | external | `src/about/profile/links.ts` |
 | `https://osu.ppy.sh/users/36986836` | `osu.ppy.sh` | external | `src/about/profile/links.ts` |
@@ -661,236 +661,5 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 
 ## Findings in the approved transition
 
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=algolia
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=ambient_gradient
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=apprentice
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=aura
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=aura_dark
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=ayu-mirage
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=bear
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=blue-green
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=blue_navy
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=blueberry
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=buefy
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=calm
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=calm_pink
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=catppuccin_latte
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=catppuccin_mocha
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=chartreuse-dark
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=city_lights
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=cobalt
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=cobalt2
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=codeSTACKr
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=darcula
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=dark
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=date_night
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=default
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=default_repocard
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=discord_old_blurple
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=dracula
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=flag-india
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=github_dark
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=github_dark_dimmed
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=gotham
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=graywhite
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=great-gatsby
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=gruvbox
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=gruvbox_light
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=highcontrast
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=holi
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=jolly
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=kacho_ga
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=macos_dark
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=macos_light
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=maroongold
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=material-palenight
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=merko
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=midnight-purple
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=moltack
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=monokai
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=neon
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=nightowl
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=noctis_minimus
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=nord
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=ocean_dark
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=omni
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=one_dark_pro
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=onedark
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=outrun
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=panda
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=prussian
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=radical
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=react
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=rose
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=rose_pine
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=shades-of-purple
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=shadow_blue
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=shadow_green
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=shadow_red
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=slateorange
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=solarized-dark
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=solarized-light
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=swift
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=synthwave
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=tokyonight
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=transparent
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=vision-friendly-dark
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=vue
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=vue-dark
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=yeblu
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=algolia
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=ambient_gradient
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=apprentice
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=aura
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=aura_dark
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=ayu-mirage
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=bear
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=blue-green
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=blue_navy
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=blueberry
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=buefy
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=calm
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=calm_pink
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=catppuccin_latte
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=catppuccin_mocha
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=chartreuse-dark
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=city_lights
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=cobalt
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=cobalt2
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=codeSTACKr
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=darcula
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=dark
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=date_night
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=default_streakcard
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=discord_old_blurple
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=dracula
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=flag-india
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=github_dark
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=github_dark_dimmed
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=gotham
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=graywhite
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=great-gatsby
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=gruvbox
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=gruvbox_light
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=highcontrast
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=holi
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=jolly
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=kacho_ga
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=macos_dark
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=macos_light
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=maroongold
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=material-palenight
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=merko
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=midnight-purple
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=moltack
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=monokai
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=neon
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=nightowl
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=noctis_minimus
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=nord
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=ocean_dark
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=omni
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=one_dark_pro
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=onedark
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=outrun
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=panda
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=prussian
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=radical
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=react
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=rose
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=rose_pine
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=shades-of-purple
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=shadow_blue
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=shadow_green
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=shadow_red
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=slateorange
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=solarized-dark
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=solarized-light
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=swift
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=synthwave
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=tokyonight
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=transparent
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=vision-friendly-dark
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=vue
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=vue-dark
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=yeblu
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=algolia
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=ambient_gradient
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=apprentice
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=aura
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=aura_dark
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=ayu-mirage
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=bear
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=blue-green
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=blue_navy
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=blueberry
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=buefy
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=calm
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=calm_pink
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=catppuccin_latte
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=catppuccin_mocha
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=chartreuse-dark
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=city_lights
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=cobalt
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=cobalt2
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=codeSTACKr
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=darcula
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=dark
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=date_night
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=default
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=default_repocard
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=discord_old_blurple
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=dracula
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=flag-india
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=github_dark
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=github_dark_dimmed
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=gotham
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=graywhite
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=great-gatsby
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=gruvbox
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=gruvbox_light
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=highcontrast
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=holi
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=jolly
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=kacho_ga
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=macos_dark
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=macos_light
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=maroongold
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=material-palenight
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=merko
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=midnight-purple
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=moltack
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=monokai
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=neon
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=nightowl
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=noctis_minimus
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=nord
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=ocean_dark
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=omni
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=one_dark_pro
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=onedark
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=outrun
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=panda
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=prussian
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=radical
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=react
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=rose
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=rose_pine
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=shades-of-purple
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=shadow_blue
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=shadow_green
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=shadow_red
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=slateorange
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=solarized-dark
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=solarized-light
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=swift
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=synthwave
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=tokyonight
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=transparent
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=vision-friendly-dark
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=vue
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=vue-dark
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=yeblu
-- **WARN** `W003 external-url-removed` External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&theme=dark&show_icons=true
-- **WARN** `W001 external-host-removed` External host no longer referenced: github-readme-stats-fast.vercel.app
+_No findings._
 

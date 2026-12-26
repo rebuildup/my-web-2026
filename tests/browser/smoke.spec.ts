@@ -114,6 +114,54 @@ test.describe('home page composition', () => {
 		});
 	}
 
+	// A decoded SVG may still paint no numbers. Compare the same response
+	// with its entrance paused and with its final, animation-free geometry.
+	test('the first profile frame preserves its data when motion stalls', async ({ page }) => {
+		for (const layout of ['', '&layout=mobile']) {
+			for (const id of ['vitals', 'top-languages', 'activity-map']) {
+				const response = await page.request.get(
+					`/api/v1/github-profile/${id}?theme=light${layout}`,
+				);
+				expect(response.ok()).toBe(true);
+				const svg = await response.text();
+				expect(svg).toContain('<svg');
+				const [paused, stationary] = await page.evaluate(async (source) => {
+					const ink = async (rule: string) => {
+						const asset = source.replace('</svg>', `<style>*{${rule}!important}</style></svg>`);
+						const image = new Image();
+						const url = URL.createObjectURL(new Blob([asset], { type: 'image/svg+xml' }));
+						try {
+							image.src = url;
+							await image.decode();
+							const canvas = document.createElement('canvas');
+							canvas.width = image.naturalWidth;
+							canvas.height = image.naturalHeight;
+							const context = canvas.getContext('2d');
+							if (!context) throw Error('missing canvas');
+							context.fillStyle = '#fff';
+							context.fillRect(0, 0, canvas.width, canvas.height);
+							context.drawImage(image, 0, 0);
+							const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+							let weight = 0;
+							for (let i = 0; i < pixels.length; i += 4) {
+								const sum = (pixels[i] ?? 255) + (pixels[i + 1] ?? 255) + (pixels[i + 2] ?? 255);
+								// Exclude hairlines and pale panel backgrounds.
+								weight += Math.max(0, 600 - sum);
+							}
+							return weight;
+						} finally {
+							URL.revokeObjectURL(url);
+						}
+					};
+					return Promise.all([ink('animation-play-state:paused'), ink('animation:none')]);
+				}, svg);
+				expect(stationary, id).toBeGreaterThan(0);
+				// Changes to transients are expected. A mostly blank panel is not.
+				expect(paused, id + layout).toBeGreaterThan(stationary * 0.8);
+			}
+		}
+	});
+
 	for (const failure of ['identity', 'all']) {
 		test(`keeps the profile usable after ${failure} images fail`, async ({ page }) => {
 			await page.setViewportSize({ width: 390, height: 900 });

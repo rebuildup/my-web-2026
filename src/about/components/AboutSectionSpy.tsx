@@ -28,12 +28,9 @@ import { noteMonoSm } from '../../editorial/primitives/type/shared-styles.ts';
  *     `null`, so the strip is `visibility: hidden` in the server
  *     document and only fades in after hydration measures scroll
  *     position. No layout shift, no hydration mismatch.
- *   - Visibility is derived, not toggled: the strip shows exactly
- *     when an `about-section-*` element occupies the reading band
- *     (IntersectionObserver with a centred root margin). At the top
- *     of the page the hero fills that band, so the strip stays
- *     hidden; inside a section it appears; past the last section
- *     the final entry stays current until the footer.
+ *   - The strip stays hidden while the page title is in view. Below
+ *     the introduction it names the last heading to cross the reading
+ *     line and keeps the last section current through the footer.
  *   - It is a `<nav>` landmark with real anchor links — the same
  *     targets the hero index uses — so it is a wayfinding device,
  *     not decoration. `aria-current="location"` marks the active
@@ -82,21 +79,28 @@ export function AboutSectionSpy() {
 		).filter((el): el is HTMLElement => el !== null);
 		if (elements.length === 0 || typeof IntersectionObserver === 'undefined') return;
 
-		// The "reading band": the middle ~45% of the viewport. A
-		// section counts as current while it occupies that band, so
-		// the strip names where the reader's eye actually is rather
-		// than whichever section happens to touch the top edge.
+		// A jump to the top can skip all the headings between here and
+		// the hero. Observe the title and whole sections as well, then
+		// derive the current heading from their final positions.
+		const title = document.querySelector('#about-main h1');
+		const latestFirst = elements.slice().reverse();
 		const observer = new IntersectionObserver(
 			(entries) => {
-				for (const entry of entries) {
-					if (entry.isIntersecting) {
-						setActiveId(entry.target.id.slice(SECTION_ID_PREFIX.length));
-					}
-				}
+				const line = entries[0]?.rootBounds?.bottom ?? 0;
+				const current =
+					title && title.getBoundingClientRect().bottom > 0
+						? null
+						: latestFirst.find((heading) => heading.getBoundingClientRect().top <= line);
+				setActiveId(current?.id.slice(SECTION_ID_PREFIX.length) ?? null);
 			},
-			{ rootMargin: '-30% 0px -55% 0px' },
+			{ rootMargin: '0px 0px -55% 0px' },
 		);
-		for (const el of elements) observer.observe(el);
+		if (title) observer.observe(title);
+		for (const el of elements) {
+			observer.observe(el);
+			const section = el.closest('section');
+			if (section) observer.observe(section);
+		}
 		return () => observer.disconnect();
 	}, []);
 

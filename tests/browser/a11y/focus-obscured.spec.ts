@@ -61,6 +61,15 @@ test.describe('public shell scroll compensation (Issue #1616)', () => {
 				.poll(() => target.evaluate((el) => Math.round(el.getBoundingClientRect().top)))
 				.toBeGreaterThanOrEqual(edge - 1);
 			await expect(target).toBeInViewport();
+			// A jump back to the hero can skip every heading. The section
+			// index must release both the breadcrumbs and its reserved space.
+			await page.evaluate(() => window.scrollTo(0, 0));
+			await expect(index).toBeHidden();
+			const bar = await barHeight(page);
+			await expect.poll(() => scrollPadding(page)).toBe(bar);
+			const home = page.locator('nav[aria-label="パンくず"] a').first();
+			await expect(home).toBeInViewport();
+			await home.click({ trial: true, timeout: 5000 });
 		});
 	}
 

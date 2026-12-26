@@ -136,13 +136,13 @@ const NAV_LABEL_TEXT = 'Public';
  * renders and the compact menu steps out (Issue #777). Expressed as a
  * container query in `em`, not a viewport `@media`, because the failure
  * it prevents is a text-fitting failure: the threshold must follow the
- * reader's text size, so the strip collapses exactly when the roster
- * would no longer fit one line. The value is the smallest width at
- * which the full roster of Home-vocabulary control faces plus the
- * brand fits the measure-aligned row (measured on the rendered strip;
- * see the Issue #1616 verification record).
+ * reader's text size. At the 768px tablet breakpoint the companion
+ * occupies 68px, leaving 700px (43.75em) including the two gutters.
+ * Keep every label and the wordmark; omit decorative glyphs in the
+ * smaller strip. Measuring a capped frame also handles large text on
+ * a wide viewport where the reading column still stops at 800px.
  */
-export const NAV_STRIP_QUERY = '@container (min-width: 48em)';
+export const NAV_STRIP_QUERY = '@container (min-width: 43.75em)';
 
 /* ---------------------------------------------------------------------------
  * Chrome-local styling. Every face here is an existing editorial
@@ -160,6 +160,7 @@ const fillLayerClass = css({
 });
 
 const iconSlotClass = css({
+	'@container (width < 51em)': { display: 'none' },
 	position: 'relative',
 	display: 'flex',
 	flexShrink: 0,
@@ -180,6 +181,7 @@ function NavLabel({ text }: { text: string }) {
 
 /** Brand mark: the heading voice with the full hover choreography. */
 const brandClass = css({
+	flexShrink: 0,
 	display: 'inline-flex',
 	alignItems: 'center',
 	borderRadius: 'md',
@@ -204,7 +206,7 @@ const stripChipClass = css({
 	alignItems: 'center',
 	gap: '1',
 	height: '9',
-	paddingInline: '2.5',
+	paddingInline: '2',
 	borderRadius: 'md',
 	fontSize: 'sm',
 	fontWeight: '600',
@@ -318,112 +320,117 @@ export function PublicNav({ currentPath }: PublicNavProps = {}) {
 			aria-label={NAV_LABEL_TEXT}
 			className={css({
 				backgroundColor: 'bg.canvas',
-				// Issue #777: the strip/panel swap is a container query on
-				// the nav's own inline size (see NAV_STRIP_QUERY).
-				containerType: 'inline-size',
 			})}
 		>
-			{/* The bar's width and gutter are the default Container — the
+			<div
+				className={css({
+					containerType: 'inline-size',
+					maxWidth: 'calc({sizes.measure} + var(--gutter) * 2)',
+					marginInline: 'auto',
+				})}
+			>
+				{/* The bar's width and gutter are the default Container — the
 			    same reading measure and gutter ramp the Home body sits on
 			    (Issue #1616: the header answers the body's edges, not the
 			    old 1024px `wide` canvas). No ruling border: the bar reads
 			    as a quiet face on the page canvas. */}
-			<Container
-				className={css({
-					display: 'flex',
-					alignItems: 'center',
-					justifyContent: 'space-between',
-					gap: '2',
-					paddingBlock: '2',
-				})}
-			>
-				<ControlLink href="/" aria-label="samuido — Home" className={brandClass}>
-					<span data-btn-fill="" aria-hidden="true" className={fillLayerClass} />
-					<span aria-hidden="true">
-						<NavLabel text="samuido" />
-					</span>
-				</ControlLink>
-
-				{/* Desktop strip: the roster as one row of Home-vocabulary
-				    control faces. A real list (Issue #718). */}
-				<ul
-					data-testid="public-nav-desktop"
+				<Container
 					className={css({
-						display: 'none',
-						margin: '0',
-						padding: '0',
-						listStyle: 'none',
+						display: 'flex',
 						alignItems: 'center',
-						flexWrap: 'nowrap',
-						gap: '1',
-						[NAV_STRIP_QUERY]: { display: 'flex' },
+						justifyContent: 'space-between',
+						gap: '2',
+						paddingBlock: '2',
 					})}
 				>
-					{PUBLIC_NAV_ITEMS.map((item) => (
-						<li key={item.to} className={css({ display: 'flex' })}>
-							<NavChip item={item} isActive={isActiveRoute(resolvedPath, item.to)} />
-						</li>
-					))}
-				</ul>
+					<ControlLink href="/" aria-label="samuido — Home" className={brandClass}>
+						<span data-btn-fill="" aria-hidden="true" className={fillLayerClass} />
+						<span aria-hidden="true">
+							<NavLabel text="samuido" />
+						</span>
+					</ControlLink>
 
-				{/* Compact trigger. Always rendered so the `aria-expanded` /
+					{/* Desktop strip: the roster as one row of Home-vocabulary
+				    control faces. A real list (Issue #718). */}
+					<ul
+						data-testid="public-nav-desktop"
+						className={css({
+							display: 'none',
+							margin: '0',
+							padding: '0',
+							listStyle: 'none',
+							alignItems: 'center',
+							flexWrap: 'nowrap',
+							gap: '1',
+							md: { [NAV_STRIP_QUERY]: { display: 'flex' } },
+						})}
+					>
+						{PUBLIC_NAV_ITEMS.map((item) => (
+							<li key={item.to} className={css({ display: 'flex' })}>
+								<NavChip item={item} isActive={isActiveRoute(resolvedPath, item.to)} />
+							</li>
+						))}
+					</ul>
+
+					{/* Compact trigger. Always rendered so the `aria-expanded` /
 				    `aria-controls` wiring stays stable; only its display
 				    follows the container query (conditional rules emit after
 				    the primitive's base layer, so this wins). */}
-				<Button
-					id={buttonId}
-					type="button"
-					aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-					aria-expanded={menuOpen}
-					aria-controls={menuId}
-					onClick={() => setMenuOpen((open) => !open)}
-					variant="secondary"
-					frame="subtle"
-					size="sm"
-					icon={<span aria-hidden="true">{menuOpen ? '✕' : '☰'}</span>}
-					className={css({ [NAV_STRIP_QUERY]: { display: 'none' } })}
-				>
-					{menuOpen ? 'Close' : 'Menu'}
-				</Button>
-			</Container>
+					<Button
+						id={buttonId}
+						type="button"
+						aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+						aria-expanded={menuOpen}
+						aria-controls={menuId}
+						onClick={() => setMenuOpen((open) => !open)}
+						variant="secondary"
+						frame="subtle"
+						size="sm"
+						icon={<span aria-hidden="true">{menuOpen ? '✕' : '☰'}</span>}
+						className={css({ md: { [NAV_STRIP_QUERY]: { display: 'none' } } })}
+					>
+						{menuOpen ? 'Close' : 'Menu'}
+					</Button>
+				</Container>
 
-			{/* Compact panel: one grouped face on the same surface
+				{/* Compact panel: one grouped face on the same surface
 			    vocabulary, holding the roster as rows. Hidden entirely
 			    (`hidden`) when closed so it leaves the focus order. */}
-			<div
-				id={menuId}
-				hidden={!menuOpen}
-				data-testid="public-nav-mobile-panel"
-				className={css({ [NAV_STRIP_QUERY]: { display: 'none' } })}
-			>
-				<Container className={css({ paddingBlock: '1', paddingBlockEnd: '4' })}>
-					<div className={panelFaceClass}>
-						<ul className={panelListClass}>
-							{PUBLIC_NAV_ITEMS.map((item) => {
-								const isActive = isActiveRoute(resolvedPath, item.to);
-								const iconPath = NAV_ICON_PATHS[item.to];
-								return (
-									<li key={item.to}>
-										<Button
-											as="a"
-											href={item.to}
-											aria-current={isActive ? 'page' : undefined}
-											aria-label={`${item.labelJa} / ${item.labelEn}`}
-											onClick={closeMenu}
-											variant={isActive ? 'secondary' : 'ghost'}
-											frame="subtle"
-											size="sm"
-											icon={iconPath ? <MaterialSymbol d={iconPath} size={14} /> : undefined}
-											className={panelRowClass}
-										>
-											{item.labelJa}
-										</Button>
-									</li>
-								);
-							})}
-						</ul>
-					</div>
-				</Container>
+				<div
+					id={menuId}
+					hidden={!menuOpen}
+					data-testid="public-nav-mobile-panel"
+					className={css({ md: { [NAV_STRIP_QUERY]: { display: 'none' } } })}
+				>
+					<Container className={css({ paddingBlock: '1', paddingBlockEnd: '4' })}>
+						<div className={panelFaceClass}>
+							<ul className={panelListClass}>
+								{PUBLIC_NAV_ITEMS.map((item) => {
+									const isActive = isActiveRoute(resolvedPath, item.to);
+									const iconPath = NAV_ICON_PATHS[item.to];
+									return (
+										<li key={item.to}>
+											<Button
+												as="a"
+												href={item.to}
+												aria-current={isActive ? 'page' : undefined}
+												aria-label={`${item.labelJa} / ${item.labelEn}`}
+												onClick={closeMenu}
+												variant={isActive ? 'secondary' : 'ghost'}
+												frame="subtle"
+												size="sm"
+												icon={iconPath ? <MaterialSymbol d={iconPath} size={14} /> : undefined}
+												className={panelRowClass}
+											>
+												{item.labelJa}
+											</Button>
+										</li>
+									);
+								})}
+							</ul>
+						</div>
+					</Container>
+				</div>
 			</div>
 		</nav>
 	);

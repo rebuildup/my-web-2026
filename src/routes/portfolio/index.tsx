@@ -9,6 +9,7 @@ import { PageClosing } from '../../editorial/primitives/blocks/PageClosing.tsx';
 import { Button } from '../../editorial/primitives/controls/Button.tsx';
 import { ControlLink } from '../../editorial/primitives/controls/ControlLink.tsx';
 import { FACET_CHIP } from '../../editorial/primitives/controls/compact-surfaces.ts';
+import { Container } from '../../editorial/primitives/layout/Container.tsx';
 import {
 	PAGE_MEASURE_GRID,
 	rowWrapBaselineGap3,
@@ -195,6 +196,7 @@ function PortfolioRoute() {
 				// narrowed the closing widget again inside it. The frame is
 				// Home's own centre column; only the beat differs.
 				className={css(PAGE_MEASURE_GRID, {
+					'& > [data-container-variant="wide"]': { gridColumn: '1 / -1' },
 					// Movement gap — the one LARGE tier. Everything inside a
 					// movement keeps its own smaller tiers (entrance: 3–5,
 					// exploration: 3–4), so the page reads intro → exhibition
@@ -205,13 +207,15 @@ function PortfolioRoute() {
 				})}
 			>
 				<Entrance total={projects.length} featured={featured} />
-				<Explorer
-					items={filtered}
-					counts={counts}
-					total={projects.length}
-					active={activeFacets}
-					onSelect={selectFacet}
-				/>
+				<Container variant="wide">
+					<Explorer
+						items={filtered}
+						counts={counts}
+						total={projects.length}
+						active={activeFacets}
+						onSelect={selectFacet}
+					/>
+				</Container>
 				{/* Issue #1657 — the closing band inherits the measured
 				    column the article above it composes on: no second
 				    Container, so the widget lands on the same 800px measure
@@ -219,7 +223,7 @@ function PortfolioRoute() {
 				<PageClosing
 					measuredByParent
 					reactions={<ReactionsWidget data={reactions} />}
-					notice={<PrivacyNoticeCompact {...privacyNotice} bare />}
+					notice={<PrivacyNoticeCompact {...privacyNotice} />}
 				/>
 			</main>
 		</>

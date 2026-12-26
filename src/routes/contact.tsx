@@ -87,7 +87,7 @@ function ContactRoute() {
 			    pointer as its footnote. Not a hand-rolled wrapper. */}
 			<PageClosing
 				reactions={<ReactionsWidget data={reactions} />}
-				notice={<PrivacyNoticeCompact {...privacyNotice} bare />}
+				notice={<PrivacyNoticeCompact {...privacyNotice} />}
 			/>
 		</>
 	);

@@ -19,9 +19,7 @@
  * `inline`).
  *
  * The bottom inset is NOT a constant (Issue #783). The analytics
- * consent surface occupies the bottom of the viewport — a full-width
- * band while a decision is pending, a small pill afterwards — and the
- * companion must rest above it rather than on top of it. The surface
+ * consent band occupies the bottom of the viewport while open and
  * publishes its height as `--analytics-consent-offset`; the component
  * turns that into `blockEnd` and passes the result here, so the same
  * arithmetic governs the resting position, the drag limits and the
@@ -47,10 +45,8 @@ export const PET_POSITION_MARGIN = 24;
 /**
  * The resting bottom inset with no consent surface on the page.
  *
- * The bottom-right corner belongs to the analytics-consent pill (a
- * 36 px button 12 px off the edge): at the plain 24 px corner the
- * decorative overlay covered part of that real control. Measured in the
- * browser at 1440 x 900 — `docs/verification/visual/pet-companion/`.
+ * Keep the original 72px resting inset after the consent control
+ * collapses into the page footer. Stored positions use this frame.
  */
 export const PET_REST_INSET_BLOCK_END = PET_POSITION_MARGIN + 36 + 12;
 
@@ -61,16 +57,8 @@ export const PET_CONSENT_GAP_PX = 12;
  * The bottom inset for a consent surface that occupies
  * `consentOffsetPx` of the viewport's bottom edge.
  *
- * `consentOffsetPx` is the PUBLISHED value, which the consent surface
- * already computes as `ceil(height + 12)` — its own focus-compensation
- * gap is included. Adding the sprite's own 12 px gap therefore leaves
- * 24 px of visible clearance above a band, which is the measured result
- * in `docs/verification/visual/pet-companion/`.
- *
- * `max()`, not a sum: with the surface collapsed to its pill the
- * formula must land back on the ordinary resting inset (a 48 px pill
- * value + 12 px = 60 px, below 72 px), while a full-width band pushes
- * the character up.
+ * The open band's measured height excludes the gap. The collapsed
+ * control is in document flow and publishes no offset.
  *
  * This is the ONLY implementation of the expression. The component
  * draws the server document with the constant 72 px because the

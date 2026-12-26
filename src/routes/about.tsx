@@ -5,6 +5,7 @@ import { personFactsFromAbout } from '../about/render/structured-data.ts';
 import { PublicNav } from '../editorial/menu';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
+import { PageClosing } from '../editorial/primitives/blocks/PageClosing.tsx';
 import { composeSocialCard } from '../editorial/share';
 import { PersonJsonLd } from '../editorial/structured-data';
 import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
@@ -125,15 +126,11 @@ function AboutRoute() {
 			<AboutPage
 				data={data}
 				footerExtras={
-					<>
-						{/* Issue #1296 — reactions and the privacy pointer
-						    are page chrome, not trailing legal bands: they
-						    render inside the footer so the page closes on
-						    the editorial "elsewhere" block, not on a
-						    cookie notice. */}
-						<ReactionsWidget data={reactions} />
-						<PrivacyNoticeCompact {...privacyNotice} bare />
-					</>
+					<PageClosing
+						measuredByParent
+						reactions={<ReactionsWidget data={reactions} />}
+						notice={<PrivacyNoticeCompact {...privacyNotice} />}
+					/>
 				}
 			/>
 		</>

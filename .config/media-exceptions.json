@@ -1767,6 +1767,582 @@
 		{
 			"path": "docs/verification/release-0-26-5/feedback/tools/390/normal-state.png",
 			"reason": "Issue #1731 requires the original browser PNG for visual review of the candidate view on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:6b565c74609f3b984011002a7fd7867d769432a9f3fe8a2ae049ffe3b0de9d68."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/caption/actions/external-1280-moved.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:1fc913528c0cd302366981d3efa777c69115940c402edd58c14182d48c6a8c57."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/caption/actions/external-1280-open.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:19bb4f9f313159b37169c517f1af4bd0775873623e7224e434061cbbdd6524d2."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/caption/actions/external-390-moved.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:5138ab5e5ab2b4729a7932a777af9f1ee9b358a5cadcd5bf5085838fbb55a4f3."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/caption/actions/external-390-open.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:4b8378915eae7f21d4a963fd98e2a517e26efc6a9181627a6ce672a8f29d6010."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/caption/actions/title-1280-moved.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:3679087b9d322a685d2aa0729b6f46aec9cbbc25282c25c1a1efb3c3db14fbe2."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/caption/actions/title-1280-open.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:19bb4f9f313159b37169c517f1af4bd0775873623e7224e434061cbbdd6524d2."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/caption/actions/title-390-moved.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:5138ab5e5ab2b4729a7932a777af9f1ee9b358a5cadcd5bf5085838fbb55a4f3."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/caption/actions/title-390-open.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:4b8378915eae7f21d4a963fd98e2a517e26efc6a9181627a6ce672a8f29d6010."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/caption/before/external-1280-moved.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the candidate view on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:4f719678281febce256776e957c50b4c86e5b87b79c47837eefa9a7cb76ee0b3."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/caption/before/external-1280-open.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the candidate view on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:de9618d4d9a0286babe0bbd2f8f0fff95c99cad60d95c32342681800e29f8e4e."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/caption/before/external-390-moved.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the candidate view on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:2899f02109540521eef05646bb9e62a2b023f23a14945c4ff571b2bb88b07b5c."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/caption/before/external-390-open.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the candidate view on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:3b4127c834a901341b8db4469e4b3cd648ef1ae388197e84a0474c7cc2789f12."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/caption/before/title-1280-moved.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the candidate view on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:b6c2d67bc6bc71bfc0f2d9c9bd1350675a3364120269b164b360212e797831b2."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/caption/before/title-1280-open.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the candidate view on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:a216886dab7c5013533d7348f918f1baf04c821215707a276957e8373da1cb97."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/caption/before/title-390-moved.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the candidate view on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:2899f02109540521eef05646bb9e62a2b023f23a14945c4ff571b2bb88b07b5c."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/caption/before/title-390-open.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the candidate view on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:3b4127c834a901341b8db4469e4b3cd648ef1ae388197e84a0474c7cc2789f12."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/counterexamples/green1742b-out-smoke-home-page-compositio-d045d-ile-before-startup-at-390px-chromium-test-failed-1.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the candidate view on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:4147eb8fb4cfe31e0ad944bd6ff17ccd6eb824e2faa65d292e36124c269b0a66."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/counterexamples/nav1742a-blocked-390-back.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the candidate view on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:bdfb146ae27859a12861517971dd57a62115a621d0b8c553208cc43e102205e1."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/counterexamples/nav1742f-blocked-1280-prompt.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the candidate view on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:de86f2f668f3f948679f6b2de3ca361a92d8a6bd4cbf841fdf8693e53f5553ea."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/counterexamples/nav1742f-blocked-390-prompt.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the candidate view on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:68db66e810d316d7bde4db7b95760fce2081ea05fc2499240d5858e284a3adef."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/counterexamples/profile1742a-normal-1280-direct.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the candidate view on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:7ba4815e28fe50b0b9eca51d8ddf5746fc0071db58ea03866ba580909d6526bf."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/counterexamples/profile1742a-normal-390-direct.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the candidate view on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:22c86bd1e42ec7e64ac9d6eefee28a62dd77f55012821945edeb9ae7b448e7eb."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/counterexamples/profile1742c-imgfail-1280-direct.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the candidate view on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:f20d8b98cedcd950b2e6d36139967bf54f00ab6fde9e11029682ea0244390d67."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/counterexamples/profile1742c-imgfail-390-direct.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the candidate view on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:3fe98612430a4adf050e90e0cda5b6972161b9c37fa68044f76be4cfe686f4c2."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/nav/actions/blocked-1280-back.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:6488110e7c1627708d2bad735087733c5a4a00f0e07b735641ac2a2c715458a3."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/nav/actions/blocked-1280-prompt.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:b3b24eea1275ef04649cf4bd34a07de21358602c568cf16b75577dfd4ac0d32c."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/nav/actions/blocked-390-back.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:93854bb5694ef0a67ba97d237f72a37ba8f45e3972dcea22a6ff45183dd564da."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/nav/actions/blocked-390-prompt.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:abe943404ad1b2b3e5f58422d33c6ef925f5d4191123a1d68740fc380f2e3807."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/nav/actions/hang-1280-back.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:6488110e7c1627708d2bad735087733c5a4a00f0e07b735641ac2a2c715458a3."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/nav/actions/hang-1280-prompt.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:b3b24eea1275ef04649cf4bd34a07de21358602c568cf16b75577dfd4ac0d32c."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/nav/actions/hang-390-back.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:93854bb5694ef0a67ba97d237f72a37ba8f45e3972dcea22a6ff45183dd564da."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/nav/actions/hang-390-prompt.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:abe943404ad1b2b3e5f58422d33c6ef925f5d4191123a1d68740fc380f2e3807."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/nav/actions/normal-1280-back.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:6488110e7c1627708d2bad735087733c5a4a00f0e07b735641ac2a2c715458a3."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/nav/actions/normal-1280-prompt.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:b3b24eea1275ef04649cf4bd34a07de21358602c568cf16b75577dfd4ac0d32c."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/nav/actions/normal-390-back.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:93854bb5694ef0a67ba97d237f72a37ba8f45e3972dcea22a6ff45183dd564da."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/nav/actions/normal-390-prompt.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:abe943404ad1b2b3e5f58422d33c6ef925f5d4191123a1d68740fc380f2e3807."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/back-1280-back.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:51acbade79c0741cb8525e10ac28c7ca4b23676a6f70a71ae847801f7e0bff10."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/back-1280-direct.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:3e48518e3ea0c3239ad47961a8aae1d9a1c49b13bc4e25d10a64cad47887788f."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/back-1280-last.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:de9ad4c09e671eaf4bdcf3c4df3884c2d215829d4817b25629d079c2a47baf27."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/back-1280-view.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:52b4151e8781699e4c1e563597874486c72270f6ce1ca15a15d7cf03bed9526f."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/back-390-back.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:e2f10276738e1088af492cba857bf60f138aa07ee3ecad5b055e45ed873f7d26."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/back-390-direct.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:60a987db5bca94e107dfae98f4d7c630633e961d45a9f65144aa2fd83fe626ef."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/back-390-last.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:6ffdac3217057a18573c1628fb5a802c7f76610831d0f566d8be29c697e2bdeb."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/back-390-view.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:a580e1779e2dcfb9ae8775ea31b149da1ccd74d9b9d51c6029e03234838d2856."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/delay-1280-direct.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:4c046d33d62331adc0cef80af69358e29d5485b0e1aff1e185413ffaa46da5c6."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/delay-1280-last.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:cb580ae0aaa6bc04ec28165905d90e8210897bd57cdc1f1e55dc9a0636c45c63."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/delay-1280-resumed.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:0096afd5bb5f03711dc9e8a5c0df7715f29cb60089a27b1e6e795ac7657a7f1a."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/delay-1280-view.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:42a197e7e1e12c607a347214c5a97cad2c69b84b3d15f22afbcf258a130d0ae4."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/delay-390-direct.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:7a025de6fe29331b452f768933f85561441a64f9cddef2df96b5aa18261dc817."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/delay-390-last.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:5d5ac6d3d5095d63584d51591241f2e8606ab6dd63b23b1a5c6adf89f459c4b6."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/delay-390-resumed.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:e361811ece78a1068d363f07e1e09753e745fc74f2be9cac44c6dc7bc7c57cea."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/delay-390-view.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:3ad7a448c3749797ea736c7b7521e7fe9fe0a553677f050ccf76c046f2ce340d."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/imgfail-1280-direct.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:74c30118d172b0031c3c582c1ca5cb1826cd9161e6a1427af4bdeae0a5933a00."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/imgfail-1280-view.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:8a508ea60969ce9883a00dfec341002b05b4f2ae98f4f225bb525217ff9e85d5."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/imgfail-390-direct.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:ffe61a0f540e73db116e2785ed31f12c4c96dcfae83d05c766dcb3978813389d."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/imgfail-390-view.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:02275f7f4aafbc1110dc122a47fe511fdb48117681efdb656be56b59fb192913."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/normal-1280-direct.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:a9fd0585f4d8c5b03ebeb967cb8997e3ef6272692ed2c7b1c455cc9d24608261."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/normal-1280-last.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:55643b0b79953f156508ea8f8755d15b415f66f4e7eefd6e45507b59d72553e6."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/normal-1280-view.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:362b1901dda6ebc9586c89be0d03e13e594d3fce2bc9a214ba2187580391b88e."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/normal-390-direct.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:c71707408b9cd8d71ea8a2b232bbeabadbb0b6af154a8bbb22d13ad1d713add6."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/normal-390-last.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:eb0dadc41c6dc5bd4300937d3c10ad676cc7f8f74c0f57ecbb29173f1bfefc07."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/normal-390-view.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:e0b4bf02a0ff81477384ed40a8c61c9375031489e2bc4c2978fa20a25f90f414."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/off-1280-direct.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:b63bc75af99c60d0b99dc94514cc55027a31b66e08cce2323b503aeac7c97de9."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/off-1280-last.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:90129b27dc0c423ebb0113135d3784229fc050557d9ecbc73523adb1672f7399."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/off-1280-view.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:dbc5f3326a5ebea15101b216cf8826b3d5bad481d82c00236cf085c3a221df38."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/off-390-direct.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:b5ccabfc7f86c9b9f9bc074a08d3618a1548c864225d25ab4bf1528845570a07."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/off-390-last.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:00672d186913b7b19b4485f725fbd2b41d83b7348b29f44757926aafc9a10b1b."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/off-390-view.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:bfa709e0dc937b2d6b16d78e6814861b47df212550877cf47a4c60b5f18e1c3d."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/partial-1280-direct.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:832eb6ca0974c4299ee2f90f0e8f1cf5c3c44362098bf5f1f8d3b172e35183f7."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/partial-1280-last.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:053e6bb7d2428816926fbbb250ad111f0fdfd2ebd32d5289236322aa94f0ffcb."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/partial-1280-view.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:c8f21346594eb4ea29675bcc4078f4da79d3ae77b9129ea8ed4d4c699f04f16d."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/partial-390-direct.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:1c994feb4f4d7df71a4976764eb87bda6ed84f637626ac06bc953320e2be8db6."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/partial-390-last.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:8d2c4b739bb6d7bc9c73394300f6c9a5c4e2e28ec885e4c899b705cabe861c32."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/partial-390-view.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:9c971e2ae3f5661092824b9a1dbaaed6b088651143793b994ee3355544a90890."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/paused-1280-direct.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:3566204f09091eac86522b56bcb4a3ab657332f35fe5b8a8ac8533a33cf40997."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/paused-1280-last.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:d1ba2bcd66abbd332310c656e426d98b73cb3014845d56aa1a7c1045be37cc87."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/paused-1280-view.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:5487802460e34fd74ef92af234c1efcbbd8672fbc9365acd6ff5887a8eadfe32."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/paused-390-direct.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:b4b5e36388f8de56479336e9d6269934b443ab4af346f243587c71e259f297aa."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/paused-390-last.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:147950edd859e3c3c24888a0d4522e8edaf14eba165da2a2e157a2a1b16d7e2f."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/actions/paused-390-view.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:722952a4908ede3eab1f85c08883aa71ba87c7020aa4ab9474f3fae2fc61ba2a."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/production/back-1280-back.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the production reference on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:96bcd31797d60cae32bca07062bafdf7fd16cb098be7d3903f3afa74ecb348ca."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/production/back-1280-direct.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the production reference on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:1d7e39084349db4ec324517f3e1d28e23ccde28d1c2ba82f2bacbf8e94ab9e44."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/production/back-1280-view.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the production reference on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:1f3d9cd7c446e2a0e475158288355bcc72f306d17d9cecb93a0cb7fb10228f09."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/production/back-390-back.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the production reference on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:349b97c2623720ae6f3fa0b6affcf506bc6f310b38c72b47e5197c0620029efb."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/production/back-390-direct.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the production reference on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:76789ea249fe713eeb183b59da7a8e94bcc0282067b7f3b43c7965b11c064dd7."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/production/back-390-view.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the production reference on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:14f0ab6030965bc0b5041a5ef4dab0e4f1c354d1429b4a243633df428e4a4601."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/production/delay-1280-direct.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the production reference on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:35588d64085204b49e21aefdaa2de9372cde1d7e1c4e73013cad31421f049149."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/production/delay-1280-resumed.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the production reference on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:c26eeed1eef8d17896ac1e6036e7ef37b8d24dba76ab11a365bdb478927c6e55."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/production/delay-1280-view.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the production reference on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:35588d64085204b49e21aefdaa2de9372cde1d7e1c4e73013cad31421f049149."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/production/delay-390-direct.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the production reference on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:5ba6f057bb0f70d2fda9eaff2f95134ca5e91eab209082254352cf21489823d3."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/production/delay-390-resumed.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the production reference on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:0a81f57ab2d73987595a0a0d4841721535e316766dd1f87df297b9f20dc46c6e."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/production/delay-390-view.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the production reference on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:5ba6f057bb0f70d2fda9eaff2f95134ca5e91eab209082254352cf21489823d3."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/production/imgfail-1280-direct.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the production reference on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:3efd4bdeb14ca18686af3b67d5e79390592b14119ec00727a22f667e6dbee2af."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/production/imgfail-1280-view.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the production reference on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:d9eb7c6bfafde7de8b3abf8a45069a625a6094d0c3fe98e6d5b14f4dbcea9d67."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/production/imgfail-390-direct.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the production reference on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:61f00888e973789eb1684ee1c4e19c126cfbe1be9ba3011137e08cc8bd1346ae."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/production/imgfail-390-view.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the production reference on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:57a817054383a86058d777fb4a5f80fa20179e048fa736e42f1341ecd82d5861."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/production/normal-1280-direct.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the production reference on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:d36b7dbea5db0c9a1d2de493016f3aaf27644dd23a7cbc37c5633d58f88ad977."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/production/normal-1280-view.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the production reference on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:c192985ab044ebba6ddf464074e0132440410b2384a58133aaa2ec7ea3e49140."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/production/normal-390-direct.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the production reference on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:fb0005d6c94d5eeb62d6effc32d7090b1bf36c9183cfc82408bbb705f4fe444c."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/production/normal-390-view.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the production reference on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:362fee1b3137fda2f96660bf0130067ce2bd5c75706414ec49fd3a38393c981d."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/production/off-1280-direct.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the production reference on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:35588d64085204b49e21aefdaa2de9372cde1d7e1c4e73013cad31421f049149."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/production/off-1280-view.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the production reference on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:35588d64085204b49e21aefdaa2de9372cde1d7e1c4e73013cad31421f049149."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/production/off-390-direct.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the production reference on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:5ba6f057bb0f70d2fda9eaff2f95134ca5e91eab209082254352cf21489823d3."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/production/off-390-view.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the production reference on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:5ba6f057bb0f70d2fda9eaff2f95134ca5e91eab209082254352cf21489823d3."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/production/paused-1280-direct.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the production reference on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:f69af7b7cb9e19f5dc0c55fd2e28a5445027c2a8058ea73c355a7edfc09fd505."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/production/paused-1280-view.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the production reference on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:b46f920955e057512e4a1256ebe4d8c02d483a11d0ba76f451aa1d62bbd33ba0."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/production/paused-390-direct.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the production reference on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:6139123030979301dc79fbc2b615386beff2b092e395bd9b5a866db16bf30f70."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/profile/production/paused-390-view.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the production reference on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:58f6e042d31bf2c0ca5638cf213aab96e70a95dc32202719b3f8137c1c350bdf."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/work/actions/missing-1280-home.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:a1e82c3a61fc26c1e261b67793bf2aedf5956d8dfb75d74697b5da75f4f83bab."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/work/actions/missing-1280-open.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:19bb4f9f313159b37169c517f1af4bd0775873623e7224e434061cbbdd6524d2."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/work/actions/missing-1280-second.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:1ed2c0934a535e312037728a0db896ff686cc8403b28edb2b8c839b9dbf3f3ce."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/work/actions/missing-390-home.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:01bd14559c60cba189ddf6f70ca271e0357947f5ca2edb12bf29510319fd5613."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/work/actions/missing-390-open.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:4b8378915eae7f21d4a963fd98e2a517e26efc6a9181627a6ce672a8f29d6010."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/work/actions/missing-390-second.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:7c4baf04bd444bfc3d028d1192ff8c85ae27e77f79442e12b0f45917f71e201b."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/work/actions/normal-1280-home.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:8196f7942f639dbcb190c36323411317133f9efd95eafe5499dd678218318290."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/work/actions/normal-1280-open.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:bccae439c68aa3e2683a9a1c3b9e91e75cbe6d5705453fea9f4d7955aa1c624d."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/work/actions/normal-1280-second.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:641870a9303bf02c4ce2bc320bada443a68ceefe00a27ac96afebbb970b14339."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/work/actions/normal-390-home.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:01bd14559c60cba189ddf6f70ca271e0357947f5ca2edb12bf29510319fd5613."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/work/actions/normal-390-open.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:4b8378915eae7f21d4a963fd98e2a517e26efc6a9181627a6ce672a8f29d6010."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/work/actions/normal-390-second.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:7c4baf04bd444bfc3d028d1192ff8c85ae27e77f79442e12b0f45917f71e201b."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/work/actions/off-1280-home.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:f62b477f0e40684dd8f8a5393ea38ad1585cc881abd7a01ea555d043a6913a3b."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/work/actions/off-1280-open.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:3c6496c1c1fff0950fd8d7ef975babfae1e1dfacb6c61941d4c86a3d1baf4000."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/work/actions/off-390-home.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:3b898b4f5cd83fb473f2c62ebb8ebd236111f048fb317cba6fea29047cb3280d."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/work/actions/off-390-open.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the state after interaction on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:daec44befa4726550bc610e9b98f0f9841bf04089eb49cd618f14be66778297a."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/work/before/missing-1280-home.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the candidate view on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:d9de62930094f38f3e7e7efde88a99df6eeca8a110df3d42bde5b8e61a97a3ab."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/work/before/missing-1280-open.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the candidate view on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:92c43c103a972b8290bcef06bc5caef111f7bb44151a4168a3c2806e48a4b50b."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/work/before/missing-1280-second.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the candidate view on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:33d3c41827724d73465553b431f6ecaf65a2cd2927928329e5880e64bc0a2439."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/work/before/missing-390-home.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the candidate view on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:050f9ee040f7646379efa101d115d54f8a69022c29c068e73c75f3bc34cc6a87."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/work/before/missing-390-open.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the candidate view on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:70cc8a6ae951de05b01a113b4fbfadd91dde880ce3c88316efb7e60f2b83ab13."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/work/before/missing-390-second.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the candidate view on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:e4ca677fb71181e7c923d4fd647d51b473aec882e365e4bfb990beacad58f954."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/work/before/off-1280-home.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the candidate view on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:cea6a73262acd7221cca78d7f94ea00dbf2a58837e560554ed1d705a2fb6668f."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/work/before/off-1280-open.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the candidate view on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:79805b5b8a55410df640fce7589345ecc62b1de433293a850ed738c47819320c."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/work/before/off-390-home.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the candidate view on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:16eb9be91aca9411b358b76f904eecba2a89952f1eab63f3bee5dd46be12d6d2."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/work/before/off-390-open.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the candidate view on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:65092e7f1e156f31caecdf7e971dbf02c2e45345621baf8601484f17a009c82a."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/work/production/normal-1280-home.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the production reference on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:a2fd3d563048888a4382b5353f43358940e640ca39df2bc873a8445d235aa39a."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/work/production/normal-1280-open.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the production reference on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:97e2f6638e02d255fd6a793017c3864918e413c0195ef7083cd57d0c8008b794."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/work/production/normal-1280-second.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the production reference on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:e0890d9bb9978381241e5a4df2dfc0f026b3f8542fdd059414b66588ca1c6e3e."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/work/production/normal-390-home.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the production reference on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:8db4bdabb355e1d40927caff83a19d249fe0f1091abbf1b291def89d1773e47a."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/work/production/normal-390-open.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the production reference on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:3de5a5a297fe04692efd85cd7351ada6f48c8bd3f5bb629bec4f97e80a35d23d."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/work/production/normal-390-second.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the production reference on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:5ccf3e8f151a38a8a7bd954b087b83316fdb6aeb256f5bc9b66af5af5daae320."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/work/production/off-1280-home.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the production reference on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:36c287b114ac52a973f2907c2c9cb088c0793445e2ec70c55f78bdada0e8d1c7."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/work/production/off-1280-open.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the production reference on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:13840ae95006982d131a57d944fe5d76a2a6d14ca980fccad972e3e30a07a802."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/work/production/off-390-home.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the production reference on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:e17261fce2244638f280d39ccd77e311b2d55e6f0e8043c174771cd5644c0d8b."
+		},
+		{
+			"path": "docs/verification/release-0-26-5/profile/work/production/off-390-open.png",
+			"reason": "Issue #1731 requires the original browser PNG for visual review of the production reference on this non-landing evidence branch. Re-encoding invalidates the capture digest sha256:99ed7a7949655bd90c8c6b802e0623770b06f207329dc8133790cf1b5cc2d7a8."
 		}
 	]
 }

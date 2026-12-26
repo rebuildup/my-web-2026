@@ -1,4 +1,3 @@
-import { createServerFn } from '@tanstack/react-start';
 import type { DataSourceDescriptor, DataSourceEnv } from '../../cloudflare/data-source.ts';
 
 /**
@@ -32,13 +31,8 @@ import type { DataSourceDescriptor, DataSourceEnv } from '../../cloudflare/data-
  * the only module-level edge to the Cloudflare obligation is a TYPE,
  * which erases at build time.
  *
- * What the home publishes
- * -----------------------
- * A closed descriptor (the shape is owned by `cloudflare/data-source`):
- * the recognised source, a label, a one-line explanation, the write
- * policy, and — when the runtime could not classify itself — a
- * warning. The development screen renders exactly this, so the screen
- * can never disagree with the runtime that produced it.
+ * Only server-side consumers need this descriptor. Home does not
+ * display it and no longer sends it in the page loader data.
  */
 
 export type { DataSourceDescriptor };
@@ -54,14 +48,3 @@ export async function resolveHomeDataSource(envLike: DataSourceEnv): Promise<Dat
 	const { resolveDataSource } = await import('../../cloudflare/data-source.ts');
 	return resolveDataSource(envLike);
 }
-
-/**
- * Server function used by the home route loader to publish the
- * current data source to the development screen.
- */
-export const getHomeDataSource = createServerFn({ method: 'GET' }).handler(
-	async (): Promise<DataSourceDescriptor> => {
-		const { env } = await import('cloudflare:workers');
-		return resolveHomeDataSource(env as unknown as DataSourceEnv);
-	},
-);

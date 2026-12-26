@@ -11,7 +11,9 @@ import { rawTokens } from './src/editorial/type/tokens.ts';
 export default defineConfig({
 	preflight: true,
 	include: ['./src/**/*.{ts,tsx}'],
-	exclude: [],
+	// Production pages do not render fixtures. Storybook includes its
+	// own compositions through .storybook/panda.config.ts.
+	exclude: ['./src/**/*.stories.{ts,tsx}', './src/**/*.{test,spec}.{ts,tsx}'],
 	jsxFramework: 'react',
 	outdir: 'styled-system',
 

@@ -1,5 +1,5 @@
-import { Link, createFileRoute } from '@tanstack/react-router';
-import { useEffect, useRef, useState } from 'react';
+import { Await, Link, createFileRoute } from '@tanstack/react-router';
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { css, cx } from '../../styled-system/css';
 import { ABOUT_DATA } from '../about/profile/data.ts';
 import { ABOUT_LINKS } from '../about/profile/links.ts';
@@ -33,94 +33,50 @@ import { ProfileIcon } from '../home/profile-icon.tsx';
 import { getDiscordPresence } from '../home/public';
 import {
 	HOME_REACTIONS_TARGET,
-	KNOWN_INCIDENTS,
-	SYSTEM_SERVICES,
-	getCurrentProjects,
 	getHomeCounter,
-	getHomeDataSource,
-	getHomeGitHubActivity,
 	getHomeReactions,
-	getHomeSystemStatus,
 	recordHomeHit,
 } from '../home/public';
 import { ReactionsWidget } from '../home/reactions/widget';
 import { socialIcons } from '../home/social-icons.ts';
 import { listHomeWorks } from '../portfolio/public';
 
-/**
- * TanStack Start route binding for the canonical home surface.
- *
- * Routing is framework-owned here; page composition and its data
- * obligations live under src/home/.
- *
- * The loader records an access hit before reading the counter so the
- * tile reflects the current request, then pulls reactions + system
- * status in parallel. Record-then-read ordering on the counter is
- * part of the contract (per ADR-0012); `Promise.all` is only used
- * for the read paths.
- */
+// Bound the transport as well as the Worker read. A blocked counter
+// request on back/forward must not replace the profile with a 503.
+async function optionalHomeData<T>(read: (signal: AbortSignal) => Promise<T>): Promise<T | null> {
+	const controller = new AbortController();
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const expired = new Promise<null>((resolve) => {
+		timer = setTimeout(() => {
+			controller.abort();
+			resolve(null);
+		}, 4000);
+	});
+	try {
+		return await Promise.race([read(controller.signal), expired]);
+	} catch {
+		return null;
+	} finally {
+		clearTimeout(timer);
+	}
+}
+
 export const Route = createFileRoute('/')({
 	loader: async () => {
-		await recordHomeHit({ data: {} });
-		// The base date the current-projects section computes every
-		// derived value against. One `observedAt` serves both the status
-		// tiles and the section, so "3 日前" and the status snapshot can
-		// never disagree about which day they describe (Issue #316).
-		const observedAt = new Date().toISOString();
-		const today = observedAt.slice(0, 10);
-		const [
-			statuses,
-			reactions,
-			counter,
-			dataSource,
-			projects,
-			works,
-			githubActivity,
-			discordPresence,
-		] = await Promise.all([
-			getHomeSystemStatus(),
+		// Keep the ADR-0012 record-before-read order without delaying the
+		// document. Never retry a hit: the server can have counted it.
+		const counter = optionalHomeData(async (signal) => {
+			await recordHomeHit({ data: {}, signal }).catch(() => null);
+			return signal.aborted ? null : getHomeCounter({ data: {}, signal });
+		});
+		const discordPresence = optionalHomeData((signal) => getDiscordPresence({ signal }));
+		// Home no longer renders the incident list, status probes or project
+		// timeline. Their own pages remain responsible for those reads.
+		const [works, reactions] = await Promise.all([
+			optionalHomeData((signal) => listHomeWorks({ signal })),
 			getHomeReactions({ data: { target: HOME_REACTIONS_TARGET } }),
-			getHomeCounter({ data: {} }),
-			// Issue #377 — which data source this runtime reads. The
-			// home renders an indicator for every mode except the
-			// deployed production Worker.
-			getHomeDataSource(),
-			getCurrentProjects({ data: { today } }),
-			listHomeWorks().catch(() => []),
-			// Issue #319 — the committed GitHub activity snapshot,
-			// projected for the status card. Same committed-data rule
-			// as the projects section: no runtime fetch.
-			getHomeGitHubActivity({ data: {} }).catch(() => null),
-			// Issue #320 — Discord presence card from the D1 snapshot
-			// the operator-side Gateway script pushes via
-			// PUT /api/v1/presence/discord. Degrades cleanly when the
-			// row is missing/stale/invalid. No runtime fetch to
-			// Discord from the Worker.
-			getDiscordPresence(),
 		]);
-		return {
-			services: SYSTEM_SERVICES,
-			statuses,
-			observedAt,
-			// Issue #502: the committed incident records. There is no
-			// runtime fetch here on purpose — the published list is
-			// exactly what the repository holds.
-			incidents: KNOWN_INCIDENTS,
-			reactions,
-			counter,
-			// Issue #316: the current-project records. Composed from
-			// committed artefacts only (the owner's roster plus the
-			// generated git snapshot) — the section makes a claim about
-			// *now*, and a claim that changes without a commit cannot be
-			// reviewed. There is no runtime fetch here.
-			projects,
-			githubActivity,
-			dataSource,
-			works,
-			// Issue #320 — Discord presence card from the D1 snapshot.
-			// Optional: degrades to unavailable when missing/stale.
-			discordPresence,
-		};
+		return { works: works ?? [], reactions, counter, discordPresence };
 	},
 	/**
 	 * Home head metadata (Issue #418).
@@ -173,35 +129,65 @@ export const Route = createFileRoute('/')({
 // endpoints the site publishes are the ones the page embeds.
 const PROFILE_BASE = '/api/v1/github-profile';
 
+const github = ABOUT_LINKS.find((link) => link.id === 'github');
 const PROFILE_CARDS = [
 	{
 		id: 'identity',
-		alt: 'Profile — avatar, name and Discord presence',
+		alt: `${ABOUT_DATA.identity.handle} のプロフィールと Discord の状態`,
 		height: 132,
 		mobileHeight: 168,
 	},
 	{
 		id: 'vitals',
-		alt: 'GitHub vitals — streak, contributions and stars',
+		alt: 'GitHub の活動日数、貢献数とスター数',
 		height: 192,
 		mobileHeight: 328,
 	},
 	{
 		id: 'top-languages',
-		alt: 'Top programming languages by repository bytes',
+		alt: 'リポジトリの容量に占めるプログラミング言語の割合',
 		height: 156,
 		mobileHeight: 232,
 	},
 	{
 		id: 'activity-map',
-		alt: 'GitHub activity map — repositories and recent events',
+		alt: '最近の GitHub の活動とリポジトリ別の記録',
 		height: 456,
 		mobileHeight: 440,
 	},
-	{ id: 'stack', alt: 'Technology stack', height: 180, mobileHeight: 216 },
+	{ id: 'stack', alt: '使用している技術', height: 180, mobileHeight: 216 },
 ] as const;
 
-function ProfileBand({ id, alt, height, mobileHeight }: (typeof PROFILE_CARDS)[number]) {
+type ProfileCard = (typeof PROFILE_CARDS)[number];
+
+function ProfileBands() {
+	const [missing, setMissing] = useState<ReadonlySet<ProfileCard['id']>>(() => new Set());
+	const reportFailure = (id: ProfileCard['id']) =>
+		setMissing((previous) => (previous.has(id) ? previous : new Set([...previous, id])));
+	return (
+		<>
+			{missing.size > 0 && (
+				<output>
+					{missing.size === PROFILE_CARDS.length
+						? '画像を表示できませんでした。'
+						: '一部の画像を表示できませんでした。'}
+					活動の詳細は GitHub で確認できます。
+				</output>
+			)}
+			{PROFILE_CARDS.filter((card) => !missing.has(card.id)).map((card) => (
+				<ProfileBand key={card.id} {...card} onFailure={reportFailure} />
+			))}
+		</>
+	);
+}
+
+function ProfileBand({
+	id,
+	alt,
+	height,
+	mobileHeight,
+	onFailure,
+}: ProfileCard & { onFailure: (id: ProfileCard['id']) => void }) {
 	const src = `${PROFILE_BASE}/${id}`;
 	return (
 		<picture>
@@ -219,6 +205,11 @@ function ProfileBand({ id, alt, height, mobileHeight }: (typeof PROFILE_CARDS)[n
 			/>
 			<source media="(prefers-color-scheme: dark)" srcSet={`${src}?theme=dark`} />
 			<img
+				ref={(image) => {
+					// A failed server-rendered request may precede hydration.
+					if (image?.complete && !image.naturalWidth) onFailure(id);
+				}}
+				onError={() => onFailure(id)}
 				src={`${src}?theme=light`}
 				alt={alt}
 				width={800}
@@ -353,19 +344,15 @@ function HeroFlow({ covers }: { covers: readonly string[] }) {
 				>
 					{['first', 'second'].map((copy) =>
 						column.covers.map((src) => (
-							<img
+							<span
 								key={`${column.key}-${copy}-${src}`}
-								src={src}
-								alt=""
-								aria-hidden="true"
-								decoding="async"
-								loading="lazy"
-								fetchPriority="low"
+								style={{ backgroundImage: `url(${JSON.stringify(src)})` }}
 								className={css({
 									display: 'block',
 									width: '100%',
 									aspectRatio: '3 / 2',
-									objectFit: 'cover',
+									backgroundPosition: 'center',
+									backgroundSize: 'cover',
 									borderRadius: 'md',
 									filter: 'grayscale(1) brightness(0.62)',
 								})}
@@ -378,43 +365,13 @@ function HeroFlow({ covers }: { covers: readonly string[] }) {
 	);
 }
 
-function HomeHero({
-	onComplete,
-	background,
-}: {
-	onComplete: (complete: true) => void;
-	background?: readonly string[];
-}) {
-	const hero = useRef<HTMLElement>(null);
-	useEffect(() => {
-		const element = hero.current;
-		if (!element) return;
-		let active = true;
-		// Wait for the actual intro: hero* keyframes that finish. The
-		// background waterfall loops forever — including it would hold
-		// `introComplete` back and keep the sections below unmounted.
-		const intro = element
-			.getAnimations({ subtree: true })
-			.filter(
-				(animation) =>
-					animation instanceof CSSAnimation &&
-					animation.animationName.startsWith('hero') &&
-					animation.effect?.getTiming().iterations !== Number.POSITIVE_INFINITY,
-			);
-		void Promise.allSettled(intro.map((animation) => animation.finished)).then(() => {
-			if (active) onComplete(true);
-		});
-		return () => {
-			active = false;
-		};
-	}, [onComplete]);
+function HomeHero({ background }: { background?: readonly string[] }) {
 	const { discordPresence } = Route.useLoaderData();
 	const hover = useControlHoverMotion({ displayType: true });
 	const { handle, firstName, lastName } = ABOUT_DATA.identity;
 	const fullName = [firstName, lastName].filter(Boolean).join(' ');
 	return (
 		<header
-			ref={hero}
 			className={css({
 				position: 'relative',
 				display: 'grid',
@@ -499,23 +456,31 @@ function HomeHero({
 						})}
 					>
 						<ProfileIcon />
-						{discordPresence?.statusLabel === 'Online' && (
-							<span
-								role="img"
-								aria-label="Discord: Online"
-								className={css({
-									position: 'absolute',
-									right: '1',
-									bottom: '1',
-									width: '3',
-									height: '3',
-									borderRadius: 'full',
-									backgroundColor: '#32b77b',
-									border: '2px solid',
-									borderColor: 'bg.canvas',
-								})}
-							/>
-						)}
+						{/* Keep the boundary explicit. A null Await fallback lets
+						    this request suspend the entire server-rendered route. */}
+						<Suspense fallback={null}>
+							<Await promise={discordPresence}>
+								{(presence) =>
+									presence?.statusLabel === 'Online' ? (
+										<span
+											role="img"
+											aria-label="Discord: Online"
+											className={css({
+												position: 'absolute',
+												right: '1',
+												bottom: '1',
+												width: '3',
+												height: '3',
+												borderRadius: 'full',
+												backgroundColor: '#32b77b',
+												border: '2px solid',
+												borderColor: 'bg.canvas',
+											})}
+										/>
+									) : null
+								}
+							</Await>
+						</Suspense>
 					</span>
 					<span
 						className={css({
@@ -820,7 +785,11 @@ function HomeFooter() {
 					</div>
 				</div>
 				<div className={css({ marginBlockStart: 'auto' })}>
-					<CounterTile data={counter} compact />
+					<Suspense fallback={null}>
+						<Await promise={counter}>
+							{(data) => (data ? <CounterTile data={data} compact /> : null)}
+						</Await>
+					</Suspense>
 				</div>
 			</div>
 			<div aria-hidden="true" className={css({ display: { base: 'none', md: 'block' } })} />
@@ -884,7 +853,15 @@ const workFrame = css({
 
 function WorkCover({ work, thumbnail = false }: { work: HomeWork; thumbnail?: boolean }) {
 	const [failed, setFailed] = useState(false);
-	if (!work.cover || failed) return <span className={css(noteSansSm)}>{work.title}</span>;
+	if (!work.cover || failed)
+		return (
+			<span
+				data-cover-title=""
+				className={css(noteSansSm, { overflowWrap: 'anywhere', textWrap: 'pretty' })}
+			>
+				{thumbnail ? work.title : work.description || work.title}
+			</span>
+		);
 	const image = {
 		src: work.cover,
 		loading: 'lazy',
@@ -900,8 +877,10 @@ function WorkCover({ work, thumbnail = false }: { work: HomeWork; thumbnail?: bo
 		<>
 			<img
 				{...image}
-				alt=""
-				aria-hidden="true"
+				alt={work.title}
+				ref={(element) => {
+					if (element?.complete && !element.naturalWidth) setFailed(true);
+				}}
 				style={{ filter: 'grayscale(1)' }}
 				onError={() => setFailed(true)}
 			/>
@@ -912,13 +891,18 @@ function WorkCover({ work, thumbnail = false }: { work: HomeWork; thumbnail?: bo
 	);
 }
 
-function WorkLink({ work, duplicate }: { work: HomeWork; duplicate: boolean }) {
+function WorkLink({
+	work,
+	duplicate,
+	selected,
+}: { work: HomeWork; duplicate: boolean; selected: boolean }) {
 	return (
 		<ControlLink
 			pop={false}
 			href={`/portfolio/${work.slug}`}
 			aria-label={work.title}
 			aria-hidden={duplicate || undefined}
+			data-current-work={selected || undefined}
 			tabIndex={duplicate ? -1 : undefined}
 			className={cx(
 				workFrame,
@@ -946,6 +930,11 @@ function WorkLink({ work, duplicate }: { work: HomeWork; duplicate: boolean }) {
 					gridTemplateColumns: 'minmax(0, 1fr)',
 					overflow: 'hidden',
 					aspectRatio: { base: '4 / 3', md: '16 / 9' },
+					'@media (scripting: none)': {
+						aspectRatio: 'auto',
+						'& > img': { height: 'auto' },
+						'& [data-work-color]': { display: 'none' },
+					},
 					width: '100%',
 					backgroundColor: 'bg.surface',
 					borderRadius: 'md',
@@ -1125,6 +1114,12 @@ function WorkThumbnail({
 					flex: 'none',
 					width: 'var(--thumb)',
 					aspectRatio: '4 / 3',
+					'&:has([data-cover-title])': {
+						width: 'max-content',
+						maxWidth: '100%',
+						aspectRatio: 'auto',
+						minHeight: 'calc(var(--thumb) * 0.75)',
+					},
 					scrollSnapAlign: 'center',
 					border: 'none',
 					padding: '0',
@@ -1156,6 +1151,11 @@ function WorkThumbnail({
 				className={css({
 					pointerEvents: 'none',
 					display: 'block',
+					'&:has([data-cover-title])': {
+						display: 'grid',
+						placeItems: 'center',
+						paddingInline: '2',
+					},
 					width: '100%',
 					height: '100%',
 					overflow: 'hidden',
@@ -1175,21 +1175,44 @@ function WorkGallery({ works }: { works: readonly HomeWork[] }) {
 	const [current, setCurrent] = useState(0);
 	const count = works.length;
 	// One extra neighbour beyond each end keeps both edges filled during a wrap.
-	const buffer = count > 1 ? 2 : 0;
-	const slides = [...works.slice(count - buffer), ...works, ...works.slice(0, buffer)];
+	// Until scroll synchronisation is available, show exactly the work
+	// described by the caption and ordinary links to the other works.
+	const [interactive, setInteractive] = useState(false);
 	useEffect(() => {
+		const strip = map.current;
+		const enable = () => {
+			if (!strip?.contains(document.activeElement)) setInteractive(true);
+		};
+		enable();
+		const leave = (event: FocusEvent) => {
+			if (!(event.relatedTarget instanceof Node && strip?.contains(event.relatedTarget)))
+				setInteractive(true);
+		};
+		strip?.addEventListener('focusout', leave);
+		return () => strip?.removeEventListener('focusout', leave);
+	}, []);
+	const buffer = interactive && count > 1 ? 2 : 0;
+	const slides = interactive
+		? [...works.slice(count - buffer), ...works, ...works.slice(0, buffer)]
+		: works.slice(0, 1);
+	useLayoutEffect(() => {
 		const row = track.current;
-		if (!row || count < 2) return;
+		if (!row || count < 2 || !buffer) return;
 		let timer: number;
+		let shownIndex = 0;
 		const sync = () => {
 			const read = scrollIndexOf(row, buffer, count);
 			if (!read) return;
 			const { position, index } = read;
-			// The caption swaps its content when `current` changes. While the
-			// focus sits inside it, a swap can still remove the focused link
-			// (each work's related-link set differs), so the caption holds
-			// its work until the focus moves on.
-			if (!document.activeElement?.closest('[data-work-caption]')) setCurrent(index);
+			// A related site can disappear on the next slide. Move focus to
+			// the stable title link before swapping the destinations, without
+			// pulling the deck back to the old item or scrolling the page.
+			const caption = document.activeElement?.closest('[data-work-caption]');
+			if (caption && row.parentElement?.contains(caption) && index !== shownIndex) {
+				caption.querySelector<HTMLAnchorElement>('a')?.focus({ preventScroll: true });
+			}
+			shownIndex = index;
+			setCurrent(index);
 			window.clearTimeout(timer);
 			if (position !== index) {
 				timer = window.setTimeout(() => {
@@ -1205,6 +1228,7 @@ function WorkGallery({ works }: { works: readonly HomeWork[] }) {
 		};
 	}, [count, buffer]);
 	useEffect(() => {
+		if (!interactive) return;
 		const strip = map.current;
 		const item = strip?.children[current];
 		if (!strip || !(item instanceof HTMLElement)) return;
@@ -1217,23 +1241,11 @@ function WorkGallery({ works }: { works: readonly HomeWork[] }) {
 		const resize = () => center('instant');
 		window.addEventListener('resize', resize);
 		return () => window.removeEventListener('resize', resize);
-	}, [current]);
+	}, [current, interactive]);
 	return (
 		<section
 			id="works"
 			aria-labelledby="works-heading"
-			onBlur={(event) => {
-				// `sync` defers `setCurrent` while the focus sits inside the
-				// caption. Once the focus leaves it, catch the caption up to
-				// the scroll position that was held back — unless the focus
-				// is moving to another spot inside the caption itself.
-				const next = event.relatedTarget;
-				if (next instanceof Element && next.closest('[data-work-caption]')) return;
-				const row = track.current;
-				if (!row) return;
-				const read = scrollIndexOf(row, buffer, count);
-				if (read) setCurrent(read.index);
-			}}
 			className={css({
 				'--slide': { base: '82%', md: 'min(68%, 1000px)' },
 				display: 'grid',
@@ -1257,6 +1269,10 @@ function WorkGallery({ works }: { works: readonly HomeWork[] }) {
 					width: 'max-content',
 					// Leave a partial thumbnail at each edge when the selection is centered.
 					maxWidth: 'min(100%, calc((var(--thumb) + 8px) * var(--slots) + var(--thumb) * 0.5))',
+					'&:has([data-cover-title]), &:has(> a)': {
+						maxWidth: 'min(100% - 2rem, {sizes.measure})',
+						scrollbarWidth: 'auto',
+					},
 					marginInline: 'auto',
 					paddingBlock: '8px',
 					paddingInline: '4px',
@@ -1264,24 +1280,44 @@ function WorkGallery({ works }: { works: readonly HomeWork[] }) {
 					scrollbarWidth: 'none',
 				})}
 			>
-				{works.map((work, index) => (
-					<WorkThumbnail
-						key={work.slug}
-						work={work}
-						index={index}
-						selected={index === current}
-						onSelect={() => {
-							const row = track.current;
-							if (!row) return;
-							const adjacent = count > 2 && Math.abs(current - index) === count - 1;
-							const target = adjacent ? (index === 0 ? count : -1) : index;
-							row.scrollTo({
-								left: (buffer + target) * slideStride(row),
-								behavior: 'smooth',
-							});
-						}}
-					/>
-				))}
+				{works.map((work, index) =>
+					interactive ? (
+						<WorkThumbnail
+							key={work.slug}
+							work={work}
+							index={index}
+							selected={index === current}
+							onSelect={() => {
+								const row = track.current;
+								if (!row) return;
+								const adjacent = count > 2 && Math.abs(current - index) === count - 1;
+								const target = adjacent ? (index === 0 ? count : -1) : index;
+								row.scrollTo({
+									left: (buffer + target) * slideStride(row),
+									behavior: 'smooth',
+								});
+							}}
+						/>
+					) : (
+						<ControlLink
+							key={work.slug}
+							href={`/portfolio/${work.slug}`}
+							aria-current={index === 0 ? 'true' : undefined}
+							aria-label={work.title}
+							title={work.title}
+							className={css({
+								display: 'inline-flex',
+								alignItems: 'center',
+								flexShrink: '0',
+								height: 'calc(var(--thumb) * 0.75)',
+								scrollSnapAlign: 'center',
+								textDecoration: 'underline',
+							})}
+						>
+							{work.title}
+						</ControlLink>
+					),
+				)}
 			</ScrollRegion>
 			<ScrollRegion
 				ref={track}
@@ -1290,6 +1326,17 @@ function WorkGallery({ works }: { works: readonly HomeWork[] }) {
 					display: 'grid',
 					gridAutoFlow: 'column',
 					gridAutoColumns: '100%',
+					// A missing still is a short text link. Loaded neighbours
+					// should not reserve a full-bleed empty stage for it.
+					'&:has([data-current-work] [data-cover-title])': {
+						'& [data-work-frame]': {
+							aspectRatio: 'auto',
+							minHeight: '7rem',
+							paddingInline: '4',
+							'& > img': { maxHeight: '7rem' },
+						},
+						'& + [data-work-caption] > p': { display: 'none' },
+					},
 					width: '100%',
 					marginInline: 'auto',
 					paddingInline: 'calc((100% - var(--slide)) / 2)',
@@ -1303,7 +1350,14 @@ function WorkGallery({ works }: { works: readonly HomeWork[] }) {
 				{slides.map((work, index) => {
 					const duplicate = index < buffer || index >= count + buffer;
 					const side = index < buffer ? 'before' : duplicate ? 'after' : 'work';
-					return <WorkLink key={`${side}-${work.slug}`} work={work} duplicate={duplicate} />;
+					return (
+						<WorkLink
+							key={`${side}-${work.slug}`}
+							work={work}
+							duplicate={duplicate}
+							selected={index === current + buffer}
+						/>
+					);
 				})}
 			</ScrollRegion>
 			{works[current] && <WorkCaption work={works[current]} />}
@@ -1313,7 +1367,6 @@ function WorkGallery({ works }: { works: readonly HomeWork[] }) {
 
 function HomeRoute() {
 	const data = Route.useLoaderData();
-	const [introComplete, setIntroComplete] = useState(false);
 	const { works } = data;
 	return (
 		// Issue #767 — the fixed companion occupies the bottom-right
@@ -1325,36 +1378,38 @@ function HomeRoute() {
 				id="main"
 				className={css(PAGE_MEASURE_GRID, {
 					'& > #works, & > header': { gridColumn: '1 / -1' },
+					// Direct links are positioned before the consent bar measures
+					// itself. Keep the offscreen hero's footprint stable while a
+					// section is targeted, without forcing the reader to scroll.
+					'&:has(> section:target) > header': {
+						minHeight: 'calc(100svh - clamp(3.75rem, 8svh, 5rem))',
+					},
 				})}
 			>
-				<HomeHero
-					onComplete={setIntroComplete}
-					background={works.flatMap((work) => (work.cover ? [work.cover] : []))}
-				/>
+				<HomeHero background={works.flatMap((work) => (work.cover ? [work.cover] : []))} />
 				{works.length > 0 && <WorkGallery works={works} />}
 				<section id="github" aria-labelledby="github-heading" className={css(gridFlowGap3)}>
-					<h2 id="github-heading" className={css({ srOnly: true })}>
-						GitHub
-					</h2>
-					{PROFILE_CARDS.map((card) =>
-						introComplete ? (
-							<ProfileBand key={card.id} {...card} />
-						) : (
-							<div
-								key={card.id}
-								aria-hidden="true"
+					{/* Native picture dimensions reserve the bands even without JS.
+					    A direct visit must never depend on a hero animation finishing. */}
+					<h2 id="github-heading" className={css({ fontSize: 'md', fontWeight: 'bold' })}>
+						{github ? (
+							<a
+								href={github.url}
 								className={css({
-									aspectRatio: { base: 'var(--mobile-ratio)', md: 'var(--desktop-ratio)' },
+									display: 'inline-flex',
+									alignItems: 'center',
+									minHeight: '11',
+									textDecoration: 'underline',
+									textUnderlineOffset: '0.2em',
 								})}
-								style={
-									{
-										'--mobile-ratio': `400 / ${card.mobileHeight}`,
-										'--desktop-ratio': `800 / ${card.height}`,
-									} as React.CSSProperties
-								}
-							/>
-						),
-					)}
+							>
+								{ABOUT_DATA.identity.handle} の GitHub（@{github.description}）
+							</a>
+						) : (
+							'GitHub'
+						)}
+					</h2>
+					<ProfileBands />
 				</section>
 				<ReactionsWidget data={data.reactions} />
 				<HomeFooter />

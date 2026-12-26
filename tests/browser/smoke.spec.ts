@@ -76,6 +76,212 @@ test.describe('deployed Worker smoke', () => {
  * English copy can land in any ticket without breaking this smoke.
  */
 test.describe('home page composition', () => {
+	// A labelled but empty section passed the heading check until #1742.
+	for (const width of [390, 1280]) {
+		test(`direct GitHub link exposes the owner and profile before startup at ${width}px`, async ({
+			browser,
+			baseURL,
+		}) => {
+			const context = await browser.newContext({
+				baseURL,
+				javaScriptEnabled: false,
+				viewport: { width, height: 900 },
+			});
+			try {
+				const page = await context.newPage();
+				await page.goto('/#github', { waitUntil: 'domcontentloaded' });
+				const section = page.locator('#github');
+				await expect(section.getByRole('link', { name: /samuido.*@rebuildup/ })).toHaveAttribute(
+					'href',
+					'https://github.com/rebuildup',
+				);
+				await expect(section.getByRole('link')).toBeInViewport();
+				const pictures = section.locator('picture img');
+				const ids = ['identity', 'vitals', 'top-languages', 'activity-map', 'stack'];
+				await expect(pictures).toHaveCount(ids.length);
+				for (const [index, id] of ids.entries()) {
+					const image = pictures.nth(index);
+					await expect(image).toBeVisible();
+					await expect(image).toHaveAttribute('src', `/api/v1/github-profile/${id}?theme=light`);
+					await expect(image).toHaveAttribute('alt', /\S/);
+					const url = new URL(await image.evaluate((img) => (img as HTMLImageElement).currentSrc));
+					expect(url.pathname).toBe(`/api/v1/github-profile/${id}`);
+					expect(url.searchParams.get('layout')).toBe(width < 768 ? 'mobile' : null);
+				}
+			} finally {
+				await context.close();
+			}
+		});
+	}
+
+	for (const failure of ['identity', 'all']) {
+		test(`keeps the profile usable after ${failure} images fail`, async ({ page }) => {
+			await page.setViewportSize({ width: 390, height: 900 });
+			await page.route('**/api/v1/github-profile/**', (route) =>
+				failure === 'all' || new URL(route.request().url()).pathname.endsWith('/identity')
+					? route.abort()
+					: route.continue(),
+			);
+			await page.goto('/#github');
+			const section = page.locator('#github');
+			await expect(section.getByRole('status')).toHaveText(/画像.*表示できません/);
+			await expect(section.getByRole('link', { name: /samuido.*@rebuildup/ })).toBeInViewport();
+			const images = section.locator('picture img');
+			await expect(images).toHaveCount(failure === 'all' ? 0 : 4);
+			if (failure === 'all') {
+				expect(await section.evaluate((e) => e.offsetHeight)).toBeLessThan(240);
+			} else {
+				await expect(images.first()).toHaveAttribute('src', /\/vitals\?/);
+				await expect
+					.poll(() => images.first().evaluate((e) => (e as HTMLImageElement).naturalWidth))
+					.toBeGreaterThan(0);
+			}
+		});
+	}
+
+	test('without scripts the visible cover opens the work described below it', async ({
+		browser,
+		baseURL,
+	}) => {
+		const context = await browser.newContext({
+			baseURL,
+			javaScriptEnabled: false,
+			viewport: { width: 390, height: 900 },
+		});
+		try {
+			const page = await context.newPage();
+			await page.goto('/#works');
+			const works = page.locator('#works');
+			const track = works.getByRole('region', { name: '作品ギャラリー' });
+			const first = track.locator('a').first();
+			const label = '宇部高専祭ウェブサイト2025';
+			const url = '/portfolio/kosen-fes-2025';
+			await expect(first).toHaveAttribute('href', url);
+			await expect(first).toHaveAccessibleName(label);
+			await expect(first).toBeInViewport({ ratio: 0.95 });
+			await expect(works.locator('[data-work-caption] a').first()).toHaveAttribute('href', url);
+			await expect(works.getByRole('button')).toHaveCount(0);
+			await expect(works.getByRole('link', { name: 'MultiSlicer' }).first()).toHaveAttribute(
+				'href',
+				'/portfolio/multislicer',
+			);
+		} finally {
+			await context.close();
+		}
+	});
+
+	test('sliding a work keeps its title, destinations and keyboard focus together', async ({
+		page,
+	}) => {
+		await page.goto('/#works');
+		const works = page.locator('#works');
+		const caption = works.locator('[data-work-caption]');
+		const gallery = works.getByRole('region', { name: '作品ギャラリー' });
+		const title = caption.locator('a').first();
+		await expect(works.getByRole('button', { name: 'MultiSlicer' })).toBeVisible();
+		await expect(title).toHaveAttribute('href', '/portfolio/kosen-fes-2025');
+		await caption.locator('a[target="_blank"]').last().focus();
+		await gallery.hover();
+		const distance = await gallery.evaluate((row) =>
+			Math.round(
+				(row.firstElementChild?.getBoundingClientRect().width ?? 0) +
+					Number.parseFloat(getComputedStyle(row).columnGap),
+			),
+		);
+		await page.mouse.wheel(distance, 0);
+		const selected = gallery.getByRole('link', { name: 'MultiSlicer', exact: true });
+		await expect(selected).toBeInViewport({ ratio: 0.9 });
+		await expect(title).toHaveAttribute('href', '/portfolio/multislicer');
+		await expect(title).toBeFocused();
+		await expect(caption.getByRole('link', { name: 'BOOTH' })).toHaveAttribute(
+			'href',
+			/booth\.pm\/items\//,
+		);
+		await expect(caption.getByRole('link', { name: 'GitHub' })).toHaveCount(0);
+		await page.mouse.wheel(-distance, 0);
+		await expect(title).toHaveAttribute('href', '/portfolio/kosen-fes-2025');
+		await expect(title).toBeFocused();
+		await expect(caption.getByRole('link', { name: 'GitHub' })).toBeVisible();
+	});
+
+	test('missing covers leave readable work links and no broken decoration over the introduction', async ({
+		page,
+	}) => {
+		await page.route('**/media/portfolio/**', (route) => route.abort());
+		await page.goto('/');
+		const main = page.getByRole('main');
+		const works = page.locator('#works');
+		const next = works.getByRole('button', { name: 'MultiSlicer', exact: true });
+		await expect(next).toBeVisible();
+		const broken = async () =>
+			main.evaluate(
+				(root) =>
+					[...root.querySelectorAll<HTMLImageElement>('header img, #works img')].filter(
+						(img) =>
+							img.complete &&
+							!img.naturalWidth &&
+							img.getBoundingClientRect().width > 0 &&
+							getComputedStyle(img).visibility !== 'hidden',
+					).length,
+			);
+		await expect.poll(broken).toBe(0);
+		await next.click();
+		await expect(next).toHaveAttribute('aria-current', 'true');
+		await expect(works.locator('[data-work-caption] a').first()).toHaveAttribute(
+			'href',
+			'/portfolio/multislicer',
+		);
+		const cover = works
+			.getByRole('region', { name: '作品ギャラリー' })
+			.getByRole('link', { name: 'MultiSlicer', exact: true });
+		await expect(cover).toContainText('画像をスライスする');
+		await expect(cover).toHaveAccessibleName('MultiSlicer');
+		// Move down to read the frame, without correcting the gallery's
+		// horizontal position on behalf of the visitor.
+		await works.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+		await expect(cover).toBeInViewport({ ratio: 0.95 });
+		await expect.poll(broken).toBe(0);
+	});
+
+	test('keeps the linked profile in view as consent appears and when recording is blocked', async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 390, height: 900 });
+		let blocked = 0;
+		await page.route('**/_serverFn/**', (route) => {
+			if (route.request().method() !== 'POST') return route.continue();
+			blocked++;
+			return route.abort();
+		});
+		await page.goto('/#github');
+		const banner = page.getByTestId('analytics-consent');
+		await expect(banner).toBeVisible();
+		await expect
+			.poll(() =>
+				banner.evaluate(
+					(e) =>
+						Number.parseInt(
+							getComputedStyle(document.documentElement).getPropertyValue(
+								'--analytics-consent-offset',
+							),
+						) >= e.offsetHeight,
+				),
+			)
+			.toBe(true);
+		const identity = page.locator('#github a[href="https://github.com/rebuildup"]');
+		await expect(identity).toBeInViewport({ ratio: 0.95 });
+		await page.getByTestId('analytics-consent-deny').click();
+		await expect(banner).toBeHidden();
+		await expect(identity).toBeInViewport({ ratio: 0.95 });
+		await page.locator('header a[href="/about"]').first().click();
+		await expect(page.locator('#about-hero-title')).toBeVisible();
+		await page.goBack();
+		await expect.poll(() => blocked).toBeGreaterThan(0);
+		await expect(page.locator('#github img')).toHaveCount(5);
+		await expect(identity).toBeVisible();
+		await expect(page.locator('[data-error-state]')).toHaveCount(0);
+	});
+
 	test('renders the rebuilt surface sections and the canonical h1', async ({ page }) => {
 		await page.goto('/');
 
@@ -88,8 +294,7 @@ test.describe('home page composition', () => {
 
 		// Issue #1474 replaced the old labelled-section page with the
 		// recovered snapshot: two top-level content sections — the
-		// works gallery and the GitHub profile band — each named by a
-		// visually-hidden heading so the section contract still holds.
+		// works gallery and the GitHub profile band — each named by its own heading.
 		const sections = page.locator(PAGE_CONTENT_SECTIONS);
 		await expect(sections).toHaveCount(2);
 		await expect(sections.nth(0)).toHaveAttribute('aria-labelledby', 'works-heading');

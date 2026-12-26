@@ -41,17 +41,11 @@ beforeAll(async () => {
 });
 
 describe('D1 binding smoke', () => {
-	it('probes the D1 binding during home SSR', async () => {
+	it('renders Home and verifies the D1 binding independently', async () => {
 		const res = await SELF.fetch('https://example.com/');
 		expect(res.status).toBe(200);
-		// The rebuilt Home (Issue #1474, ported for #1479) no longer
-		// renders the labelled system-status section, so the probe
-		// result is not observable in the HTML the way the old status
-		// tiles made it. The loader still awaits
-		// `getHomeSystemStatus()` — which runs this same
-		// `probeCloudflareHealth` D1 `SELECT 1` — during SSR; assert
-		// the probe itself is healthy in this runtime instead of
-		// pinning the retired tile markup.
+		// The retired Home status tiles do not justify a health probe
+		// during every visit. Check the diagnostic directly instead.
 		const statuses = await probeCloudflareHealth();
 		expect(statuses.find((service) => service.id === 'd1')?.health).toBe('ok');
 	});

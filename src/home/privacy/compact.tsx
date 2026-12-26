@@ -16,6 +16,14 @@ import type { BilingualText } from '../../privacy/data-lifecycle.ts';
  * only decides the shape: one muted line at the foot of the page,
  * ending in a link to the full notice on the privacy page.
  *
+ * Issue #1593 compacted that wording at its single source: the line
+ * now carries only what a visitor needs before acting (the reaction
+ * is recorded, the identifier cookie is issued, analytics does not
+ * run until consent) and delegates the storage detail (what is
+ * stored where, for how long) to the linked 「データと保持期間」
+ * notice. This file needed no change to its shape — the pointer got
+ * shorter because the projected sentence did.
+ *
  * Why a pointer and not the registry
  * ----------------------------------
  * `PrivacyNotice` renders the whole `<details>` registry and belongs

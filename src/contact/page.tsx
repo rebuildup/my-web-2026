@@ -6,7 +6,6 @@ import { PageSection } from '../editorial/primitives/blocks/scaffold/PageSection
 import { SectionHeading } from '../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
 import { Panel } from '../editorial/primitives/feedback/Panel.tsx';
 import { TextLink } from '../editorial/primitives/feedback/TextLink.tsx';
-import { Container } from '../editorial/primitives/layout/Container.tsx';
 import {
 	Stack,
 	listResetClassName,
@@ -63,63 +62,55 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 	return (
 		<>
 			<SkipLink />
-			{/* Issue #1298 — the hero no longer repeats the channel list
+			<main id="main">
+				{/* Issue #1298 — the hero no longer repeats the channel list
 			    in its right column: the audit flagged the CHANNELS
 			    preview as a duplication of the section one screen
 			    below. The entry states the CONTRACT (verified-only,
 			    purpose-labelled) and the count; the rows below are the
 			    content itself. */}
-			<PageHero
-				labelledBy="contact-hero-title"
-				eyebrow="my-web-2026 · /contact"
-				title="Contact"
-				description={`現在 re-verified な連絡手段は ${channels.length} 件です。各 channel は用途別にラベル付けし、最終確認から時間が経過したものには要再検証の注記を付けています。掲載されていない手段(メール直送・フォームなど)は現在公開していません。`}
-			>
-				<p
-					lang="ja"
-					className={css({
-						margin: '0',
-						marginBlockStart: '3',
-						fontFamily: 'sans',
-						fontSize: 'md',
-						lineHeight: '1.6',
-						color: 'text.muted',
-						maxWidth: '640px',
-					})}
+				<PageHero
+					labelledBy="contact-hero-title"
+					eyebrow="my-web-2026 · /contact"
+					title="Contact"
+					description={`現在 re-verified な連絡手段は ${channels.length} 件です。各 channel は用途別にラベル付けし、最終確認から時間が経過したものには要再検証の注記を付けています。掲載されていない手段(メール直送・フォームなど)は現在公開していません。`}
 				>
-					連絡は掲載 channel のリンク先(GitHub の Issue / Discussion
-					など)から行います。制作依頼の受付状況は
-					<TextLink href="/commission">/commission</TextLink>
-					を、公開アカウントの一覧は
-					<TextLink href="/links">/links</TextLink>
-					を参照してください。
-				</p>
-			</PageHero>
-			<main id="main">
-				{/* Issue #1524 — /contact is a reading surface: the channel
-				    rows sit on the 800 px reading measure (`Container`
-				    default, DS-1 §5.0), not the 1024 px section canvas the
-				    `PageSection` primitive renders. The section's tone band
-				    keeps spanning the page; only the reading column is
-				    narrowed. */}
+					<p
+						lang="ja"
+						className={css({
+							margin: '0',
+							marginBlockStart: '3',
+							fontFamily: 'sans',
+							fontSize: 'md',
+							lineHeight: '1.6',
+							color: 'text.muted',
+							maxWidth: '640px',
+						})}
+					>
+						連絡は掲載 channel のリンク先(GitHub の Issue / Discussion
+						など)から行います。制作依頼の受付状況は
+						<TextLink href="/commission">/commission</TextLink>
+						を、公開アカウントの一覧は
+						<TextLink href="/links">/links</TextLink>
+						を参照してください。
+					</p>
+				</PageHero>
 				<PageSection labelledBy="channels-heading">
-					<Container>
-						<SectionHeading
-							id="channels-heading"
-							eyebrow="01 — Channels"
-							title="現在利用可能な channel"
-							description="各 channel には用途を明示しています。掲載中の channel は実在が確認されたものです。最終確認から時間が経過した channel には要再検証の注記を付けています。"
-							variant="default"
-						/>
-						{empty ? (
-							<EmptyState unverifiable={unverifiableCount > 0} />
-						) : (
-							<>
-								{channels.some((ch) => ch.audit === 'due') ? <AuditDueNotice /> : null}
-								<ChannelList channels={channels} />
-							</>
-						)}
-					</Container>
+					<SectionHeading
+						id="channels-heading"
+						eyebrow="01 — Channels"
+						title="現在利用可能な channel"
+						description="各 channel には用途を明示しています。掲載中の channel は実在が確認されたものです。最終確認から時間が経過した channel には要再検証の注記を付けています。"
+						variant="default"
+					/>
+					{empty ? (
+						<EmptyState unverifiable={unverifiableCount > 0} />
+					) : (
+						<>
+							{channels.some((ch) => ch.audit === 'due') ? <AuditDueNotice /> : null}
+							<ChannelList channels={channels} />
+						</>
+					)}
 				</PageSection>
 			</main>
 		</>

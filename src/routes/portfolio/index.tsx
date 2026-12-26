@@ -5,11 +5,16 @@ import { css, cx } from '../../../styled-system/css';
 import { PublicNav } from '../../editorial/menu';
 import { breadcrumbsChrome } from '../../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/menu/Breadcrumbs.tsx';
+import { PageClosing } from '../../editorial/primitives/blocks/PageClosing.tsx';
 import { Button } from '../../editorial/primitives/controls/Button.tsx';
 import { ControlLink } from '../../editorial/primitives/controls/ControlLink.tsx';
 import { FACET_CHIP } from '../../editorial/primitives/controls/compact-surfaces.ts';
 import { Container } from '../../editorial/primitives/layout/Container.tsx';
-import { rowWrapBaselineGap3, spaceRamp4to6 } from '../../editorial/primitives/layout/Flow.tsx';
+import {
+	PAGE_MEASURE_GRID,
+	rowWrapBaselineGap3,
+	spaceRamp4to6,
+} from '../../editorial/primitives/layout/Flow.tsx';
 import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
 import { cardTitleClassName } from '../../editorial/primitives/type/card-title.ts';
 import { bodySansMd, focusRing, pageTitle } from '../../editorial/primitives/type/shared-styles.ts';
@@ -182,20 +187,16 @@ function PortfolioRoute() {
 			<BreadcrumbJsonLd />
 			<main
 				id="main"
-				className={css({
-					display: 'grid',
-					// Issue #1616 axis unification — the middle track is the
-					// Container CONTENT width (`min(measure, 100%)` minus the
-					// gutter ramp on both sides), so the first glyph lands on
-					// the same key line as the header brand and the breadcrumb
-					// above it (x272 at 1280, x16 at 390). The pre-fix track
-					// kept the full 800px box and rendered flush at x240 — a
-					// second, narrower coordinate system floating left of the
-					// chrome.
-					gridTemplateColumns:
-						'1fr minmax(0, calc(min({sizes.measure}, 100%) - var(--gutter) * 2)) 1fr',
-					'--gutter': { base: '{spacing.4}', md: '{spacing.6}', lg: '{spacing.8}' },
-					'& > *': { gridColumn: '2', minWidth: '0' },
+				// Issue #1657 — the page composes the SHARED frame
+				// (`PAGE_MEASURE_GRID`) instead of restating its tracks. The
+				// previous local track subtracted the gutter from an already
+				// measured 800px box (`calc(min(measure, 100%) - gutter * 2)`
+				// = 736px at 1280), so this page drew its text on a second,
+				// narrower key line (x272) than Home's body (x240) — and then
+				// narrowed the closing widget again inside it. The frame is
+				// Home's own centre column; only the beat differs.
+				className={css(PAGE_MEASURE_GRID, {
+					'& > [data-container-variant="wide"]': { gridColumn: '1 / -1' },
 					// Movement gap — the one LARGE tier. Everything inside a
 					// movement keeps its own smaller tiers (entrance: 3–5,
 					// exploration: 3–4), so the page reads intro → exhibition
@@ -203,21 +204,27 @@ function PortfolioRoute() {
 					rowGap: { base: '10', md: '14' },
 					paddingBlockStart: spaceRamp4to6,
 					paddingBlockEnd: { base: '8', md: '12' },
-					color: 'text.default',
 				})}
 			>
 				<Entrance total={projects.length} featured={featured} />
-				<Explorer
-					items={filtered}
-					counts={counts}
-					total={projects.length}
-					active={activeFacets}
-					onSelect={selectFacet}
-				/>
-				<Container variant="default">
-					<ReactionsWidget data={reactions} />
+				<Container variant="wide">
+					<Explorer
+						items={filtered}
+						counts={counts}
+						total={projects.length}
+						active={activeFacets}
+						onSelect={selectFacet}
+					/>
 				</Container>
-				<PrivacyNoticeCompact {...privacyNotice} />
+				{/* Issue #1657 — the closing band inherits the measured
+				    column the article above it composes on: no second
+				    Container, so the widget lands on the same 800px measure
+				    as the body and as every other public page's end. */}
+				<PageClosing
+					measuredByParent
+					reactions={<ReactionsWidget data={reactions} />}
+					notice={<PrivacyNoticeCompact {...privacyNotice} />}
+				/>
 			</main>
 		</>
 	);

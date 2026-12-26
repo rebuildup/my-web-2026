@@ -125,6 +125,56 @@ below remain literal records.
     human approval rule above).
 13. Re-plan any unfinished tickets for the next sprint.
 
+### Frozen-candidate visual verification (Issue #1731)
+
+Owner decision (2026-12-25), applied to **every** release — patch,
+internal-cleanup and dependency releases included. It distinguishes
+the per-page judgement recorded under #1551 from the judgement of
+the integrated final candidate: a green freeze or a per-PR visual
+check never substitutes for it.
+
+**Before the owner records publish approval:**
+
+1. Record the frozen candidate SHA, the served build and the capture
+   conditions, plus the current-production baseline the candidate is
+   compared against. Do not confuse an older freeze SHA with the
+   current release head; when the head moves after the freeze, state
+   which SHA the evidence covers.
+2. Capture real PNGs of Home and every affected public surface at
+   PC 1280 / SP 390. A release with no visual change still captures
+   Home and the primary navigation destinations at minimum. Shared
+   UI is represented on surfaces with differing layouts; changed
+   interactions are captured after the interaction as well.
+3. Compare candidate and current production under identical
+   conditions — the same real-content loads, consent state and
+   displayed data, with the features that need a real display
+   enabled. No personal data or secrets in frame.
+4. The supervisor opens the actual PNGs and, per target, records the
+   reviewer, the image links, the findings, the unverified scope and
+   a PASS/HOLD verdict on the release PR. CI status, element
+   dimensions and 200 responses do not substitute for opening the
+   images. Missing required images, display defects or a candidate
+   mismatch are HOLD. After a fix, re-capture and re-judge the
+   affected scope; when the candidate SHA changes, re-judge the diff
+   and reuse prior evidence only for scopes with proof the display is
+   unaffected.
+5. Images live on a non-integrated branch pinned to the fixed SHA or
+   on a viewable artifact — never inside the implementation diff.
+
+A PASS on the images does not replace the explicit release → main /
+tag / publish approval, which stays a separate human gate. After
+deploy, confirm the production version and re-capture the same
+primary surfaces at PC/SP for visual comparison against the
+candidate; track any difference and never record the release as
+verified while a comparison is unexamined.
+
+**Release PR creation:** when opening or updating the Draft release
+PR (step 10), the PR body carries this checklist so each release
+records its own evidence — candidate SHA, build, capture conditions,
+production baseline, image links, per-target findings and the
+PASS/HOLD verdict. Ticket PRs are not subject to this full-surface
+capture; the gate applies to the release candidate only.
+
 ## Repository visibility
 
 - Canonical remote: `https://github.com/rebuildup/my-web-2026.git`.

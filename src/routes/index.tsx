@@ -234,6 +234,14 @@ function ProfileBand({ id, alt, height, mobileHeight }: (typeof PROFILE_CARDS)[n
 const socialLinks = ABOUT_LINKS.filter(
 	(link) => link.external && Object.hasOwn(socialIcons, link.id),
 );
+
+// Two identical X marks cannot tell a touch user which account to open.
+function xPurpose(id: string) {
+	if (id === 'x-tech') return '開発';
+	if (id === 'x-design') return '映像';
+	return null;
+}
+
 const pageIcons: Record<string, string> = {
 	// Material Symbols (Apache-2.0): work and person.
 	'/portfolio':
@@ -610,18 +618,12 @@ function HomeHero({
 								rel="noopener noreferrer"
 								variant="ghost"
 								size="sm"
-								aria-label={
-									link.id === 'github'
-										? `GitHub ${link.description}`
-										: link.id === 'x-tech'
-											? 'X 開発'
-											: 'X 映像'
-								}
+								aria-label={`${link.title} ${link.description}`}
 								icon={
 									<BrandGlyph d={link.id === 'github' ? socialIcons.github : X_PATH} size={14} />
 								}
 							>
-								{link.id === 'github' ? link.description : link.id === 'x-tech' ? '開発' : '映像'}
+								{xPurpose(link.id) ?? link.description}
 							</Button>
 						),
 					)}
@@ -781,41 +783,64 @@ function HomeFooter() {
 						</ControlLink>
 						<nav
 							aria-label="SNS・ショップ"
-							className={css({ display: 'flex', alignItems: 'center' })}
+							className={css({ display: 'flex', flexWrap: 'wrap', alignItems: 'center' })}
 						>
-							{socialLinks.map((link) => (
-								<ControlLink
-									key={link.id}
-									href={link.url}
-									target="_blank"
-									rel="noopener noreferrer"
-									aria-label={link.title}
-									title={link.title}
-									className={css({
-										display: 'grid',
-										placeItems: 'center',
-										width: '10',
-										height: '10',
-										borderRadius: 'md',
-										overflow: 'hidden',
-									})}
-								>
-									<span
-										data-btn-fill=""
-										aria-hidden="true"
+							{socialLinks.map((link) => {
+								const purpose = xPurpose(link.id);
+								if (purpose || link.id === 'booth') {
+									return (
+										<Button
+											key={link.id}
+											as="a"
+											href={link.url}
+											target="_blank"
+											rel="noopener noreferrer"
+											variant="ghost"
+											size="sm"
+											aria-label={`${link.title} ${link.description}`}
+											icon={<BrandGlyph d={socialIcons[link.id]} size={16} />}
+										>
+											{purpose ?? link.title}
+										</Button>
+									);
+								}
+								return (
+									<ControlLink
+										key={link.id}
+										href={link.url}
+										target="_blank"
+										rel="noopener noreferrer"
+										aria-label={link.title}
+										title={link.title}
 										className={css({
-											position: 'absolute',
-											borderRadius: 'full',
-											backgroundColor: 'bg.subtle',
-											opacity: '0',
-											pointerEvents: 'none',
+											display: 'grid',
+											placeItems: 'center',
+											width: '10',
+											height: '10',
+											borderRadius: 'md',
+											overflow: 'hidden',
 										})}
-									/>
-									<span data-btn-icon="" className={css({ display: 'flex', position: 'relative' })}>
-										<BrandGlyph d={socialIcons[link.id]} size={20} />
-									</span>
-								</ControlLink>
-							))}
+									>
+										<span
+											data-btn-fill=""
+											aria-hidden="true"
+											className={css({
+												position: 'absolute',
+												borderRadius: 'full',
+												backgroundColor: 'bg.subtle',
+												opacity: '0',
+												pointerEvents: 'none',
+											})}
+										/>
+										<span
+											data-btn-icon=""
+											className={css({ display: 'flex', position: 'relative' })}
+										>
+											<BrandGlyph d={socialIcons[link.id]} size={20} />
+										</span>
+									</ControlLink>
+								);
+							})}
 						</nav>
 					</div>
 				</div>

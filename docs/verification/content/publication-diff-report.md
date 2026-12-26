@@ -13,7 +13,7 @@
 | Publicly reachable surfaces | 18 |
 | Sitemap target URLs | 80 |
 | Publicly reachable URLs (surface + Static Assets) | 106 |
-| External hosts | 68 |
+| External hosts | 65 |
 | First-party hosts | 0 |
 | Approved transition | 6 finding(s) |
 | Verdict of the approved transition | **fail** |
@@ -289,7 +289,7 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://*.analytics.google.com` | `*.analytics.google.com` | external | `src/http/policy/contentSecurity.ts` |
 | `https://*.google-analytics.com` | `*.google-analytics.com` | external | `src/http/policy/contentSecurity.ts` |
 | `https://*.googletagmanager.com` | `*.googletagmanager.com` | external | `src/http/policy/contentSecurity.ts` |
-| `https://361do.booth.pm` | `361do.booth.pm` | external | `src/personal/engagement/Page.preview.ts`, `src/portfolio/data/seed.ts` |
+| `https://361do.booth.pm` | `361do.booth.pm` | external | `src/about/profile/links.ts`, `src/personal/engagement/Page.preview.ts`, `src/personal/handle-map/Page.preview.ts`, `src/portfolio/data/seed.ts` |
 | `https://361do.booth.pm/items/6403113` | `361do.booth.pm` | external | `src/portfolio/notion/snapshot.json` |
 | `https://361do.booth.pm/items/6472931` | `361do.booth.pm` | external | `src/portfolio/notion/snapshot.json` |
 | `https://361do.booth.pm/items/6520211` | `361do.booth.pm` | external | `src/portfolio/notion/snapshot.json` |
@@ -303,7 +303,7 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://api.github.com/graphql` | `api.github.com` | external | `src/vendor/github-readme-stats-fast/common/utils.ts` |
 | `https://api.github.com/repos/rebuildup/my-web-2026` | `api.github.com` | external | `src/external-api/sources/github.ts` |
 | `https://atcoder.jp` | `atcoder.jp` | external | `src/portfolio/notion/snapshot.json` |
-| `https://atcoder.jp/users/rebuildup` | `atcoder.jp` | external | `src/about/profile/links.ts`, `src/personal/handle-map/Page.preview.ts` |
+| `https://atcoder.jp/users/rebuild` | `atcoder.jp` | external | `src/about/profile/links.ts`, `src/personal/handle-map/Page.preview.ts` |
 | `https://bsky.app/profile/361do.bsky.social` | `bsky.app` | external | `src/about/profile/links.ts`, `src/personal/handle-map/Page.preview.ts` |
 | `https://cdn.jsdelivr.net` | `cdn.jsdelivr.net` | external | `src/tools/manifest.json` |
 | `https://cdn.jsdelivr.net/npm/p5@` | `cdn.jsdelivr.net` | external | `src/tools/manifest.json` |
@@ -360,7 +360,7 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://github.com/ido-bata/ty-plus/releases` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/ido-bata/ty-plus/releases/latest` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/pingdotgg/t3code` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
-| `https://github.com/rebuildup` | `github.com` | external | `src/about/profile/data.ts`, `src/about/profile/links.ts`, `src/contact/channels.json`, `src/home/guide/ledger.ts`, `src/personal/handle-map/Page.preview.ts` |
+| `https://github.com/rebuildup` | `github.com` | external | `src/about/profile/links.ts`, `src/contact/channels.json`, `src/home/guide/ledger.ts`, `src/personal/handle-map/Page.preview.ts` |
 | `https://github.com/rebuildup/Ae_FoldLayers` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/Ae_MultiSlicer` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/Ae_RGBDelay` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
@@ -472,7 +472,6 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://ido-bata.github.io` | `ido-bata.github.io` | external | `src/portfolio/notion/snapshot.json` |
 | `https://muse.ai` | `muse.ai` | external | `public/oauth/muse-client.json` |
 | `https://muse.ai/api/hatch/oauth/callback` | `muse.ai` | external | `public/oauth/muse-client.json` |
-| `https://note.com/alert_toad4443` | `note.com` | external | `src/about/profile/links.ts` |
 | `https://osu.ppy.sh/users/36986836` | `osu.ppy.sh` | external | `src/about/profile/links.ts` |
 | `https://panda-css.com` | `panda-css.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://pomodoro.yusuke-kim.com` | `pomodoro.yusuke-kim.com` | external | `src/portfolio/notion/snapshot.json` |
@@ -485,7 +484,6 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://raw.githubusercontent.com/rebuildup/pc-setup/2b0da431f92d2b32965fed22549d42fd9a7adef5/platforms/macos/keyboard/onishi.json` | `raw.githubusercontent.com` | external | `src/keyboard/sources/manifest.json` |
 | `https://rebuildup.github.io` | `rebuildup.github.io` | external | `src/portfolio/notion/snapshot.json` |
 | `https://redirect-guard.invalid` | `redirect-guard.invalid` | external | `src/http/security/redirect.ts` |
-| `https://samuido.booth.pm` | `samuido.booth.pm` | external | `src/about/profile/data.ts`, `src/about/profile/links.ts`, `src/personal/handle-map/Page.preview.ts` |
 | `https://schema.org` | `schema.org` | external / id | `src/editorial/menu/Breadcrumbs.tsx`, `src/editorial/structured-data/types.ts` |
 | `https://script.google.com` | `script.google.com` | external | `src/tools/manifest.json` |
 | `https://social-plugins.line.me/lineit/share?url=` | `social-plugins.line.me` | external | `src/home/reactions/controls/share.tsx` |
@@ -522,7 +520,6 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://www.stat.go.jp/data/topics/pdf/topics138.pdf` | `www.stat.go.jp` | external | `public/share/procon2026/index.html` |
 | `https://www.tiktok.com/@harutoiizawa/video/7421877342030597384` | `www.tiktok.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://www.w3.org/International` | `www.w3.org` | external / id | `src/portfolio/fixtures/markdown/technical-article.md` |
-| `https://www.wantedly.com/id/rebuildup` | `www.wantedly.com` | external | `src/about/profile/links.ts` |
 | `https://www.youtube-nocookie.com/embed` | `www.youtube-nocookie.com` | external | `src/portfolio/media/facade.ts` |
 | `https://www.youtube.com` | `www.youtube.com` | external | `src/tools/manifest.json` |
 | `https://www.youtube.com/@%E8%9D%B6%E7%BE%BD%E3%83%98%E3%83%AC%E3%83%8A` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
@@ -619,7 +616,6 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://x.com/markkuwu` | `x.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://x.com/morpho_88` | `x.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://x.com/piyopiyo2424V` | `x.com` | external | `src/portfolio/notion/snapshot.json` |
-| `https://x.com/samuido` | `x.com` | external | `src/about/profile/data.ts`, `src/about/profile/links.ts`, `src/personal/handle-map/Page.preview.ts` |
 | `https://x.com/scalegif` | `x.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://x.com/snzkuo` | `x.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://x.com/susuyo_soot` | `x.com` | external | `src/portfolio/notion/snapshot.json` |

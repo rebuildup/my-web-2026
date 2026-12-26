@@ -54,12 +54,19 @@ describe('visitor feedback on a page', () => {
 			fireEvent.click(button);
 			fireEvent.click(button);
 			expect(operation).toHaveBeenCalledTimes(1);
-			expect(screen.getByText('送信中…')).toBeTruthy();
+			expect(
+				screen.getByText(pressed ? '🎉 を取り消しています…' : '🎉 を追加しています…'),
+			).toBeTruthy();
 			expect(button.textContent).toContain('3');
 			expect(button.getAttribute('aria-pressed')).toBe(String(pressed));
 			finish({ ok: false, reason: 'upstream_error' });
 			const alert = await screen.findByRole('alert');
-			expect(alert.textContent).toContain('変更を確認できません');
+			expect(alert.textContent).toBe(
+				pressed ? '🎉 の取り消しを確認できませんでした。' : '🎉 の追加を確認できませんでした。',
+			);
+			expect(
+				screen.getByRole('button', { name: 'もう一度試す' }).getAttribute('aria-describedby'),
+			).toBe(alert.id);
 			expect(button.textContent).toContain('3');
 			expect(button.getAttribute('aria-pressed')).toBe(String(pressed));
 			expect(screen.getByRole('link', { name: 'Xで共有' }).getAttribute('href')).toContain(
@@ -69,6 +76,9 @@ describe('visitor feedback on a page', () => {
 			await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
 			await waitFor(() => expect(button.getAttribute('aria-pressed')).toBe(String(!pressed)));
 			expect(button.textContent).toContain(pressed ? '2' : '4');
+			expect(
+				screen.getByText(pressed ? '🎉 を取り消しました。' : '🎉 を追加しました。'),
+			).toBeTruthy();
 			expect(other).not.toHaveBeenCalled();
 			expect(operation).toHaveBeenCalledTimes(2);
 			for (const [request] of operation.mock.calls)
@@ -118,7 +128,7 @@ describe('visitor feedback on a page', () => {
 			fireEvent.click(button);
 			await waitFor(() => expect(add).toHaveBeenCalledTimes(2));
 			expect(add.mock.calls[0]).toEqual(add.mock.calls[1]);
-			if (accepts) await screen.findByText('リアクションを追加しました。');
+			if (accepts) await screen.findByText('🎉 を追加しました。');
 			else expect((await screen.findByRole('alert')).textContent).toContain('Cookie');
 			expect(button.getAttribute('aria-pressed')).toBe(String(accepts));
 			expect(button.textContent).toContain(accepts ? '4' : '3');

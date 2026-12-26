@@ -763,8 +763,8 @@ interface Selection {
 }
 
 type Feedback =
-	| { state: 'pending' | 'added' | 'removed' }
-	| { state: 'failed'; reason: string; retry?: Selection };
+	| { state: 'pending' | 'confirmed'; glyph: string; action: 'add' | 'remove' }
+	| { state: 'failed'; reason: string; retry?: Selection; attempt?: string };
 
 export function ReactionsWidget({ data }: ReactionsWidgetProps) {
 	const [aggregates, setAggregates] = useState<readonly LocalReactionAggregate[]>(data.aggregates);
@@ -773,6 +773,7 @@ export function ReactionsWidget({ data }: ReactionsWidgetProps) {
 	const [showAll, setShowAll] = useState(false);
 	const [pickerOpen, setPickerOpen] = useState(false);
 	const privacyNoteId = useId();
+	const retryNoteId = useId();
 	const field = useRef<HTMLFieldSetElement>(null);
 	const inFlight = useRef(false);
 	const pending = feedback?.state === 'pending';
@@ -796,7 +797,7 @@ export function ReactionsWidget({ data }: ReactionsWidgetProps) {
 	 * subsequent page load), the picker-supplied codepoint carries the
 	 * chip until the catalog catches up.
 	 */
-	const resolveChipGlyph = (chip: LocalReactionAggregate): string => {
+	const resolveChipGlyph = (chip: Selection): string => {
 		if (chip.kind === 'emoji') {
 			return resolveEmojiSlug(data.catalog, chip.value) ?? chip.codepoint ?? `:${chip.value}:`;
 		}
@@ -808,12 +809,14 @@ export function ReactionsWidget({ data }: ReactionsWidgetProps) {
 	const toggleReaction = (choice: Selection) => {
 		if (inFlight.current) return;
 		inFlight.current = true;
-		setFeedback({ state: 'pending' });
 		const { action, nextAggregates, nextViewerReactions } = computeToggleState({
 			currentViewerReactions: viewerReactions,
 			currentAggregates: aggregates,
 			...choice,
 		});
+		const glyph = resolveChipGlyph(choice);
+		const attempt = action === 'add' ? `${glyph} の追加` : `${glyph} の取り消し`;
+		setFeedback({ state: 'pending', action, glyph });
 		const submission = { target: data.target_key, ...choice };
 		void withReactionDeadline(12000, async (signal) => {
 			const request = { data: submission, signal };
@@ -831,6 +834,7 @@ export function ReactionsWidget({ data }: ReactionsWidgetProps) {
 					setFeedback({
 						state: 'failed',
 						reason,
+						attempt,
 						retry: reason === 'upstream_error' ? choice : undefined,
 					});
 					return;
@@ -849,11 +853,11 @@ export function ReactionsWidget({ data }: ReactionsWidgetProps) {
 				}
 				setAggregates(nextAggregates);
 				setViewerReactions(nextViewerReactions);
-				setFeedback({ state: action === 'add' ? 'added' : 'removed' });
+				setFeedback({ state: 'confirmed', action, glyph });
 			})
 			.catch(() => {
 				widgetLogger.warn('reaction change unavailable');
-				setFeedback({ state: 'failed', reason: 'upstream_error', retry: choice });
+				setFeedback({ state: 'failed', reason: 'upstream_error', retry: choice, attempt });
 			})
 			.finally(() => {
 				inFlight.current = false;
@@ -982,21 +986,30 @@ export function ReactionsWidget({ data }: ReactionsWidgetProps) {
 					feedback && feedback.state !== 'failed' ? css(noteSansSm) : css({ srOnly: true })
 				}
 			>
-				{pending
-					? '送信中…'
-					: feedback?.state === 'added'
-						? 'リアクションを追加しました。'
-						: feedback?.state === 'removed'
-							? 'リアクションを取り消しました。'
-							: null}
+				{feedback && feedback.state !== 'failed'
+					? feedback.action === 'add'
+						? pending
+							? `${feedback.glyph} を追加しています…`
+							: `${feedback.glyph} を追加しました。`
+						: pending
+							? `${feedback.glyph} を取り消しています…`
+							: `${feedback.glyph} を取り消しました。`
+					: null}
 			</output>
 			{feedback?.state === 'failed' ? (
 				<div className={css({ display: 'flex', alignItems: 'center', gap: '2', flexWrap: 'wrap' })}>
-					<p role="alert" className={css(noteSansSm)}>
-						{describeMutationError(feedback.reason)}
+					<p
+						role="alert"
+						id={retryNoteId}
+						className={css(noteSansSm, { overflowWrap: 'anywhere' })}
+					>
+						{feedback.attempt && retry
+							? `${feedback.attempt}を確認できませんでした。`
+							: describeMutationError(feedback.reason)}
 					</p>
 					{retry ? (
 						<Button
+							aria-describedby={retryNoteId}
 							type="button"
 							variant="secondary"
 							size="sm"

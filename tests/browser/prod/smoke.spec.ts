@@ -320,7 +320,7 @@ test.describe('production smoke (Issue #43 / ADR-0014)', () => {
 		// alone says nothing about the result of the actual addition.
 		const card = page.locator('[data-reactions-target="home-page"]');
 		await expect(card.locator('[aria-pressed="true"]')).toHaveCount(1, { timeout: 20000 });
-		await expect(card.getByText('リアクションを追加しました。')).toBeVisible();
+		await expect(card.getByText(/を追加しました。$/)).toBeVisible();
 	});
 
 	test('canonical origin matches the documented production URL', async ({ request }) => {

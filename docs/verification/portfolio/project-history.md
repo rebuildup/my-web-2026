@@ -1,5 +1,9 @@
 # portfolio 制作史タイムライン要素の実描画証跡 (Issue #518)
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 対象は `src/portfolio/components/lists/History.tsx` — 公開済み
 作品 1 件の**制作開始 / 改版 / 公開**イベントを日付順に並べ、各イベントに
 出典を添えて表示する要素。個人の経歴 (#389) やサイトの release 履歴
@@ -20,7 +24,7 @@
 | 本番非破壊 | 外部通信なし。loopback 配信のみ。deploy / binding / secret の読み出しは無い |
 
 `build-storybook` がこの repository では manager-only の静的ビルドに
-なるため（`scripts/capture-error/state-gallery.mjs` 参照）、capture は
+なるため（`scripts/lib/runtime/server.mjs` 参照）、capture は
 story module を直接 import する harness で行う。撮影されるのは
 Storybook surface と同一の `render()` 出力であり、乖離しない。
 

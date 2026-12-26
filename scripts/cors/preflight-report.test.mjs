@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
+import { SCREENSHOT_MAX_WIDTH } from '../lib/report/capture.mjs';
 import {
 	API_PORT,
 	BROWSER_ROWS,
 	MEASUREMENT_MARKER,
 	OUT,
 	REPORT_PORT,
-	SCREENSHOT_MAX_WIDTH,
 	escapeHtml,
 	extractMeasurement,
 	headersFor,
@@ -81,7 +81,7 @@ describe('scripts/cors/preflight-report.mjs measurement parsing (Issue #455)', (
 			() =>
 				extractMeasurement({
 					status: 1,
-					stdout: `${measurementLine([ROW])}\nFAIL test/contract/edge/cors.test.ts\n`,
+					stdout: `${measurementLine([ROW])}\nFAIL tests/contract/edge/cors.test.ts\n`,
 					stderr: 'AssertionError: inventory gate',
 				}),
 			/exited with status 1/,

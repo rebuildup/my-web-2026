@@ -190,15 +190,22 @@
  *       `--worker-recovery=<rowId>` to complete.
  */
 import { spawn } from 'node:child_process';
-import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { request as httpsRequest } from 'node:https';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bulkUpdateWorkerSecrets, listWorkerSecretNameList } from '../_worker/secrets.mjs';
 import { queryRows } from '../d1/driver.mjs';
+import {
+	buildSecretReadUrl,
+	classifyInfisicalHttpStatus,
+	httpsGetJson,
+	interpretInfisicalReadResponse,
+	readInfisicalSecret,
+} from '../lib/infisical/https.mjs';
+import { awaitExit } from '../lib/subprocess.mjs';
 
 const require = createRequire(import.meta.url);
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -211,6 +218,8 @@ import {
 	resolveInfisicalAuth,
 	secretPresenceViaAuth,
 } from '../infisical/auth/strategy.mjs';
+import { secretValuesEqual } from '../lib/infisical/secrets.mjs';
+import { buildInfisicalSetArgs } from '../lib/infisical/secrets.mjs';
 
 const REPO_ROOT = resolve(HERE, '../..');
 const KEY_NAME_PREFIX = 'home-self-consumption-rotated-';
@@ -223,9 +232,6 @@ const INFISICAL_JSON_PATH = join(REPO_ROOT, '.infisical.json');
 const INFISICAL_API_URL_DEFAULT = 'https://secrets.rebuildup.dev';
 const TEMPDIR_PREFIX = 'my-web-2026-issue-74-';
 const STALE_TEMPDIR_AGE_MS = 24 * 60 * 60 * 1000;
-const HTTPS_TIMEOUT_MS = 10_000;
-const HTTPS_MAX_RESPONSE_BYTES = 64 * 1024;
-const SUBPROCESS_TIMEOUT_MS = 30_000;
 
 // Defaults for the in-process smoke. The smoke endpoint MUST be a
 // real API-key-protected, read-only surface so a 2xx response proves
@@ -337,26 +343,12 @@ function buildWorkerBulkPayload(plaintext) {
 	return { [SECRET_NAME]: plaintext };
 }
 
-function buildInfisicalSetArgs(yamlPath, envName, workspaceId) {
-	return [
-		'secrets',
-		'set',
-		'--file',
-		yamlPath,
-		'--env',
-		envName,
-		'--path',
-		'/',
-		'--projectId',
-		workspaceId,
-	];
-}
-
 /**
- * Build the d1 execute command for INSERTING a new api-key row.
- * Uses the production D1 binding `my-web-2026` via
- * `wrangler.production.jsonc`. The script never falls back to local
- * D1 — local D1 has no impact on production runtime.
+ * Build the D1 SQL for INSERTING a new api-key row.
+ * Uses the production D1 database `my-web-2026` (database ID from
+ * `scripts/_cloudflare/identity.mjs`, executed by the shared cf
+ * driver `scripts/d1/driver.mjs`). The script never falls back to
+ * local D1 — local D1 has no impact on production runtime.
  */
 function buildD1InsertCommand({
 	rowName,
@@ -639,7 +631,8 @@ function spawnInfisicalSet({ cliPath, yamlPath, envName, workspaceId, env, spawn
 }
 
 /**
- * Execute a D1 SQL command via `wrangler d1 execute`. Returns the
+ * Execute a D1 SQL command via the shared cf D1 driver
+ * (`scripts/d1/driver.mjs`). Returns the
  * parsed JSON results array (for SELECT) or `{ rows_written, ... }`
  * (for INSERT/UPDATE). Throws on non-zero exit code.
  *
@@ -669,131 +662,6 @@ function execD1Sql({ target, command, env }) {
 	const cfTarget = target === 'remote' ? 'production' : 'local';
 	// Reads do not need the write gate; a statement here is a SELECT.
 	return queryRows(command, { target: cfTarget, env: env ?? process.env });
-}
-
-/* ─── HTTPS (Infisical read-back) ──────────────────────────────────────── */
-
-function classifyInfisicalHttpStatus(statusCode, { allowNotFound = false } = {}) {
-	if (statusCode === 200) return 'ok';
-	if (statusCode === 404 && allowNotFound) return 'missing';
-	return 'error';
-}
-
-function httpsGetJson(urlString, token, { allowNotFound = false } = {}) {
-	const url = new URL(urlString);
-	return new Promise((resolvePromise, rejectPromise) => {
-		const req = httpsRequest(
-			{
-				method: 'GET',
-				hostname: url.hostname,
-				port: url.port || 443,
-				path: url.pathname + url.search,
-				headers: {
-					Accept: 'application/json',
-					Authorization: `Bearer ${token}`,
-				},
-				timeout: HTTPS_TIMEOUT_MS,
-			},
-			(res) => {
-				const chunks = [];
-				let total = 0;
-				res.setEncoding('utf8');
-				res.on('data', (chunk) => {
-					total += chunk.length;
-					if (total > HTTPS_MAX_RESPONSE_BYTES) {
-						res.destroy();
-						rejectPromise(new Error(`Response exceeded ${HTTPS_MAX_RESPONSE_BYTES} bytes`));
-						return;
-					}
-					chunks.push(chunk);
-				});
-				res.on('end', () => {
-					const status = classifyInfisicalHttpStatus(res.statusCode, { allowNotFound });
-					if (status === 'missing') {
-						resolvePromise(null);
-						return;
-					}
-					if (status === 'error') {
-						rejectPromise(new Error(`Infisical read failed with HTTP ${res.statusCode}`));
-						return;
-					}
-					try {
-						resolvePromise(JSON.parse(chunks.join('')));
-					} catch (cause) {
-						rejectPromise(new Error(`Response not valid JSON: ${cause.message}`));
-					}
-				});
-			},
-		);
-		req.on('timeout', () =>
-			req.destroy(new Error(`HTTPS request timed out after ${HTTPS_TIMEOUT_MS}ms`)),
-		);
-		req.on('error', rejectPromise);
-		req.end();
-	});
-}
-
-function buildSecretReadUrl({ apiUrl, workspaceId, envName, name }) {
-	const params = new URLSearchParams({
-		workspaceId,
-		// Infisical API query-param name; quoted so the key stays the wire contract.
-		'environment': envName,
-		secretPath: '/',
-		viewSecretValue: 'true',
-	});
-	return `${apiUrl.replace(/\/+$/, '')}/api/v3/secrets/raw/${name}?${params.toString()}`;
-}
-
-function interpretInfisicalReadResponse({ response, allowMissing, envName, name }) {
-	if (response === null && allowMissing) return null;
-	const value = response?.secret?.secretValue;
-	if (typeof value !== 'string' || value.length === 0) {
-		throw new Error(`${name} is missing or empty in environment=${envName}`);
-	}
-	return value;
-}
-
-async function readInfisicalSecret({
-	apiUrl,
-	token,
-	workspaceId,
-	envName,
-	name,
-	allowMissing = false,
-}) {
-	const url = buildSecretReadUrl({ apiUrl, workspaceId, envName, name });
-	const response = await httpsGetJson(url, token, { allowNotFound: allowMissing });
-	return interpretInfisicalReadResponse({ response, allowMissing, envName, name });
-}
-
-function secretValuesEqual(a, b) {
-	const bufA = Buffer.from(a, 'utf8');
-	const bufB = Buffer.from(b, 'utf8');
-	if (bufA.length !== bufB.length) return false;
-	return timingSafeEqual(bufA, bufB);
-}
-
-function awaitExit(child, { timeoutMs = SUBPROCESS_TIMEOUT_MS } = {}) {
-	return new Promise((resolve) => {
-		let resolved = false;
-		const finish = (code, signal) => {
-			if (resolved) return;
-			resolved = true;
-			resolve({ code, signal });
-		};
-		const timer = setTimeout(() => {
-			child.kill('SIGTERM');
-			finish(null, 'SIGTERM_TIMEOUT');
-		}, timeoutMs);
-		child.on('exit', (code, signal) => {
-			clearTimeout(timer);
-			finish(code, signal);
-		});
-		child.on('error', () => {
-			clearTimeout(timer);
-			finish(null, 'SPAWN_ERROR');
-		});
-	});
 }
 
 /**
@@ -1027,7 +895,7 @@ async function materialiseSecretValue({ auth, apiUrl, cliPath, workspaceId, envN
 }
 
 async function runVerify({ apiUrl, auth, cliPath, workspaceId, envName, target }) {
-	const wranglerEnv = buildCfEnv(process.env);
+	const cfEnv = buildCfEnv(process.env);
 
 	// D1 state — list enabled rows (old + rotated). Used to surface the
 	// containment state of the old row (leaked plaintext rejected? yes if
@@ -1035,14 +903,14 @@ async function runVerify({ apiUrl, auth, cliPath, workspaceId, envName, target }
 	const activeRotatedResult = execD1Sql({
 		target,
 		command: buildD1SelectActiveRotatedRowCommand(),
-		env: wranglerEnv,
+		env: cfEnv,
 	});
 	const activeRotatedRows = activeRotatedResult?.[0]?.results ?? [];
 
 	const oldHomeResult = execD1Sql({
 		target,
 		command: buildD1SelectOldHomeRowCommand(),
-		env: wranglerEnv,
+		env: cfEnv,
 	});
 	const oldHomeRows = oldHomeResult?.[0]?.results ?? [];
 
@@ -1059,7 +927,7 @@ async function runVerify({ apiUrl, auth, cliPath, workspaceId, envName, target }
 	});
 
 	// Worker binding name (must use Wrangler env, no Infisical creds)
-	const bindings = await listWorkerBindingNames(wranglerEnv);
+	const bindings = await listWorkerBindingNames(cfEnv);
 	const hasBinding = bindings.includes(SECRET_NAME);
 
 	return {
@@ -1080,7 +948,7 @@ async function runVerify({ apiUrl, auth, cliPath, workspaceId, envName, target }
 async function runWorkerRecovery({ rowId, apiUrl, auth, cliPath, workspaceId, envName, target }) {
 	console.log(`[worker-recovery] rowId=${rowId} target=${target}`);
 
-	const wranglerEnv = buildCfEnv(process.env);
+	const cfEnv = buildCfEnv(process.env);
 
 	const infisicalValue = await materialiseSecretValue({
 		auth,
@@ -1098,20 +966,20 @@ async function runWorkerRecovery({ rowId, apiUrl, auth, cliPath, workspaceId, en
 
 	console.log(`[worker-recovery] writing ${SECRET_NAME} to Worker via the Merge Patch adapter...`);
 	const payload = buildWorkerBulkPayload(infisicalValue);
-	const wranglerResult = await writeWorkerSecretPatch({
+	const workerWriteResult = await writeWorkerSecretPatch({
 		payload,
-		env: wranglerEnv,
+		env: cfEnv,
 		execute: args.mode === 'execute',
 	});
-	if (wranglerResult.signal) {
-		throw new Error(`Worker secret write terminated by signal ${wranglerResult.signal}`);
+	if (workerWriteResult.signal) {
+		throw new Error(`Worker secret write terminated by signal ${workerWriteResult.signal}`);
 	}
-	if (wranglerResult.code !== 0) {
-		throw new Error(`Worker secret write failed: ${wranglerResult.stderr}`);
+	if (workerWriteResult.code !== 0) {
+		throw new Error(`Worker secret write failed: ${workerWriteResult.stderr}`);
 	}
 
 	console.log('[worker-recovery] verifying Worker binding names (no value read-back)...');
-	const bindings = await listWorkerBindingNames(wranglerEnv);
+	const bindings = await listWorkerBindingNames(cfEnv);
 	if (!bindings.includes(SECRET_NAME)) {
 		throw new Error(
 			`Worker binding-name verification failed: ${SECRET_NAME} not present in the Worker secret listing (got: [${bindings.join(', ')}])`,
@@ -1207,8 +1075,8 @@ async function main() {
 	if (args.mode === 'disable-row') {
 		console.log(`[disable-row] disabling D1 row id=${args.disableRowId}...`);
 		const cmd = buildD1DisableCommand(args.disableRowId);
-		const wranglerEnv = buildCfEnv(process.env);
-		execD1Sql({ target: args.target, command: cmd, env: wranglerEnv });
+		const cfEnv = buildCfEnv(process.env);
+		execD1Sql({ target: args.target, command: cmd, env: cfEnv });
 		console.log(`[disable-row] row id=${args.disableRowId} disabled (if it was enabled)`);
 		return;
 	}
@@ -1228,7 +1096,7 @@ async function main() {
 
 	// --execute path. `auth` was resolved above and failed closed there.
 
-	const wranglerEnv = buildCfEnv(process.env);
+	const cfEnv = buildCfEnv(process.env);
 
 	// Stage 1 — refuse if a rotated row is already enabled. Rotation is
 	// atomic from the operator's perspective; partial state must be
@@ -1240,7 +1108,7 @@ async function main() {
 	const inflightResult = execD1Sql({
 		target: args.target,
 		command: buildD1SelectActiveRotatedRowCommand(),
-		env: wranglerEnv,
+		env: cfEnv,
 	});
 	const inflightRows = inflightResult?.[0]?.results ?? [];
 	if (inflightRows.length > 0) {
@@ -1259,7 +1127,7 @@ async function main() {
 	const oldRowResult = execD1Sql({
 		target: args.target,
 		command: buildD1SelectOldHomeRowCommand(),
-		env: wranglerEnv,
+		env: cfEnv,
 	});
 	const oldRows = oldRowResult?.[0]?.results ?? [];
 	if (oldRows.length === 0) {
@@ -1283,7 +1151,7 @@ async function main() {
 	const adminRow = execD1Sql({
 		target: args.target,
 		command: "SELECT id FROM user WHERE role = 'admin' ORDER BY id ASC LIMIT 1",
-		env: wranglerEnv,
+		env: cfEnv,
 	});
 	const adminId = adminRow?.[0]?.results?.[0]?.id;
 	if (typeof adminId !== 'string' || adminId.length === 0) {
@@ -1309,11 +1177,11 @@ async function main() {
 		createdAt: now,
 	});
 	console.log(`[execute] INSERT new D1 row name=${rowName} (Phase 1 of D1 mutation)...`);
-	execD1Sql({ target: args.target, command: insertCmd, env: wranglerEnv });
+	execD1Sql({ target: args.target, command: insertCmd, env: cfEnv });
 	const verifyRow = execD1Sql({
 		target: args.target,
 		command: buildD1SelectRotatedByHashCommand(hash),
-		env: wranglerEnv,
+		env: cfEnv,
 	});
 	const insertedRows = verifyRow?.[0]?.results ?? [];
 	if (insertedRows.length === 0) {
@@ -1429,12 +1297,12 @@ async function main() {
 	execD1Sql({
 		target: args.target,
 		command: buildD1DisableCommand(oldRowId),
-		env: wranglerEnv,
+		env: cfEnv,
 	});
 	const oldDisabledResult = execD1Sql({
 		target: args.target,
 		command: buildD1SelectOldHomeRowCommand(),
-		env: wranglerEnv,
+		env: cfEnv,
 	});
 	if ((oldDisabledResult?.[0]?.results ?? []).length > 0) {
 		throw new Error(
@@ -1448,10 +1316,10 @@ async function main() {
 	// Stage 9 — write Worker via bulk (env without INFISICAL_TOKEN).
 	console.log(`[execute] writing ${SECRET_NAME} to Worker via the Merge Patch adapter...`);
 	const payload = buildWorkerBulkPayload(plaintext);
-	const wranglerResult = await writeWorkerSecretPatch({ payload, env: wranglerEnv });
-	if (wranglerResult.signal) {
+	const workerWriteResult = await writeWorkerSecretPatch({ payload, env: cfEnv });
+	if (workerWriteResult.signal) {
 		console.error(
-			`[execute] PARTIAL FAILURE: Infisical ${args.envName} holds the new ${SECRET_NAME}, but Worker write was terminated by signal ${wranglerResult.signal}.`,
+			`[execute] PARTIAL FAILURE: Infisical ${args.envName} holds the new ${SECRET_NAME}, but Worker write was terminated by signal ${workerWriteResult.signal}.`,
 		);
 		console.error(
 			`[execute] D1: new row id=${rotatedRowId} enabled; old row id=${oldRowId} disabled (containment)`,
@@ -1461,9 +1329,9 @@ async function main() {
 		);
 		process.exit(3);
 	}
-	if (wranglerResult.code !== 0) {
+	if (workerWriteResult.code !== 0) {
 		console.error(
-			`[execute] PARTIAL FAILURE: Infisical ${args.envName} holds the new ${SECRET_NAME}, but Worker write failed with exit=${wranglerResult.code}.`,
+			`[execute] PARTIAL FAILURE: Infisical ${args.envName} holds the new ${SECRET_NAME}, but Worker write failed with exit=${workerWriteResult.code}.`,
 		);
 		console.error(
 			`[execute] D1: new row id=${rotatedRowId} enabled; old row id=${oldRowId} disabled (containment)`,
@@ -1476,7 +1344,7 @@ async function main() {
 
 	// Stage 10 — Worker binding-name verification (env without Infisical creds).
 	console.log('[execute] verifying Worker binding names (no value read-back)...');
-	const bindings = await listWorkerBindingNames(wranglerEnv);
+	const bindings = await listWorkerBindingNames(cfEnv);
 	if (!bindings.includes(SECRET_NAME)) {
 		throw new Error(
 			`Worker binding-name verification failed: ${SECRET_NAME} not present in the Worker secret listing (got: [${bindings.join(', ')}])`,

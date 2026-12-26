@@ -1,5 +1,9 @@
 # Per-capability threat model ledger (Issue #479)
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 **判定基準**: 脅威モデルの主張は、すべて repository に実在するものを指していなければならない。
 資産は「実在する path か、Worker が bind する runtime secret の名前」を source として持ち、node は
  자신이主張する file を名指しし、control と mitigation は「存在する file」または
@@ -9,7 +13,7 @@
 - manifest: [`quality/security/threat-model.json`](../../../quality/security/threat-model.json)（schema v1）
 - gate: `pnpm run threat:model:check`（`validate:fast` に結線されるので `validate:release` にも載る）
 - report: `pnpm run threat:model:report` → `.tmp/threat-model-report.html`
-- screenshot: `pnpm run verify:threat-model-screenshot` → [`threat-model-diagram.webp`](threat-model-diagram.webp)
+- report: `pnpm run threat:model:report` → `.tmp/threat-model-report.html`（画像は Issue #1621 で撤去）
 - fixtures: `quality/fixtures/threat-model/{pass,missing-evidence,unowned-threat,secret-literal,fabricated-binding}.json`
 - tests: `node --test scripts/check-threat/model.test.mjs`
 - profile: [`quality/profile.yaml`](../../../quality/profile.yaml) の `threat_model_coverage` block
@@ -103,7 +107,7 @@ report は `manifest.diagram_capability`（Issue #479 の「独立した 1 機�
 ```bash
 pnpm run threat:model:check             # 判定 (exit 0 / 1)
 pnpm run threat:model:report            # .tmp/threat-model-report.html
-pnpm run verify:threat-model-screenshot # docs/verification/security/threat-model-diagram.webp
+pnpm run threat:model:report            # .tmp/threat-model-report.html
 ```
 
 台帳の描画は text scan のみ（Node の text scan だけで HTML を書く。Worker・binding・

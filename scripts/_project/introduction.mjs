@@ -50,6 +50,8 @@
  */
 
 import { createHash } from 'node:crypto';
+import { isPlainObject } from '../lib/objects.mjs';
+import { escapeRegExp } from '../lib/text/escape.mjs';
 
 /** Snapshot shape version. Bump on a breaking shape change. */
 export const SNAPSHOT_SCHEMA_VERSION = 1;
@@ -982,10 +984,6 @@ function canonicalIntroduction(introduction) {
 	});
 }
 
-function escapeRegExp(value) {
-	return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
 /**
  * SHA-256 over the extracted introduction, independent of the commit
  * that happens to be the default-branch head today.
@@ -1157,10 +1155,6 @@ export function planSnapshotWrite(previous, next, now) {
 /** Serialize deterministically so `--check` can byte-compare. */
 export function serializeSnapshot(snapshot) {
 	return `${JSON.stringify(snapshot, null, '\t')}\n`;
-}
-
-function isPlainObject(value) {
-	return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 /** Reject text the publication boundary would have had to change. */

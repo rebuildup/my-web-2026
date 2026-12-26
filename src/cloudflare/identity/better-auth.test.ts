@@ -90,7 +90,7 @@ describe('better-auth config', () => {
 	// because we pinned it" cannot silently become "the throttle is on
 	// because some build environment happened to set NODE_ENV".
 	// The runtime behaviour is asserted in
-	// `test/contract/auth/login-hardening.test.ts`; this is the
+	// `tests/contract/auth/login-hardening.test.ts`; this is the
 	// config-level guard.
 	it('pins the credential throttle instead of inheriting the NODE_ENV default', () => {
 		const options = betterAuthModule.auth as unknown as {

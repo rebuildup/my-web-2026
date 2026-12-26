@@ -95,7 +95,7 @@ handler の**前**に mount され、`requireResourceAction` は handler の**�
   production の `jsonBody` も `rateLimit` の後ろなので結論は同じ。
   予算の総量ではなく「誰が `limit()` を呼ぶか」を直接見るため、順序が
   入れ替われば落ちる。
-- `test/contract/abuse/rate-limit.test.ts` — 実 binding 上で
+- `tests/contract/abuse/rate-limit.test.ts` — 実 binding 上で
   `reactions:read` だけの key を 60 回叩くと 60 回とも 403、61 回目が 429。
   順序（throttle 済み principal でも 429 ではなく 401 が先に返る）も
   同じファイルで固定する。さらに `Sec-Fetch-Site: cross-site` の write を
@@ -157,12 +157,12 @@ optimistic な chip state はロールバックしない（既存の UI 方針�
 
 ```bash
 # 実 HTTP リクエストを本地 worker（Miniflare の実 rate-limit binding）へ流す
-pnpm exec vitest run test/contract/abuse/rate-limit.test.ts
+pnpm exec vitest run tests/contract/abuse/rate-limit.test.ts
 
 # middleware 単体 + Retry 契約のドリフト防止
 pnpm exec vitest run src/http/middleware/rate-limit.test.ts
 
-# スクリーンショット（docs/verification/security/reactions-rate-limit.webp）を再生成
+# 検証レポートを `.tmp/` に再生成
 pnpm run verification:write-rate-limit
 ```
 
@@ -187,13 +187,13 @@ pnpm run verification:write-rate-limit
 - namespace_id（`scripts/_cloudflare/contract.mjs` の placeholder）が
   本番 Worker の実値であること。
 
-## スクリーンショット
+## 検証レポート
 
-`docs/verification/security/reactions-rate-limit.webp` は
-`test/contract/abuse/rate-limit.test.ts` が**実測して印字した**
+`tests/contract/abuse/rate-limit.test.ts` が**実測して印字した**
 matrix（成功 200 / 拒否 400・401・403 / 抑制 429 と `Retry-After` /
-read budget の生存）を HTML 化して Playwright で撮影したものである。
-生成スクリプトは `scripts/capture-write-rate/limit-report.mjs`。
+read budget の生存）を HTML 化する。生成スクリプトは
+`scripts/capture-write-rate/limit-report.mjs` で、出力先は `.tmp/`
+（committed な画像は Issue #1622 unit C で撤去した）。
 credential らしき文字列を含む行は描画前に拒否する（描画しないまま
 異常終了する）。API key は DI seam のスタブであり、実値は読まない。
 
@@ -209,7 +209,7 @@ ticket で差分をレビューすること。画像内の凡例にある「ど�
 の記述は、本文の 4 ケース表（CSRF 403 = 消費しない / 401 = 消費しない /
 400・403 `missing_scope` = 消費する）と一致させること。ただし matrix 自体は
 rate limit 層の測定であり CSRF 行を含まない（`csrf_rejected` は throttle に
-到達しないため、その意味論は `test/contract/abuse/rate-limit.test.ts` の
+到達しないため、その意味論は `tests/contract/abuse/rate-limit.test.ts` の
 専用ケースで固定している）。
 
 ## 変更時の運用影響

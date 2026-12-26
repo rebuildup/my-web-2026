@@ -18,7 +18,6 @@ selected by the operator at init time.
 | -------- | -------------------------------- |
 | Node.js  | 20.18+                           |
 | pnpm     | 12.30.x (install directly, not via corepack — see ADR-0003) |
-| Wrangler | `^4.131.0` (npm)                 |
 | Git      | 2.40+                            |
 
 ## Bootstrap
@@ -54,7 +53,7 @@ infisical login
 #   - Workers Builds Configuration: Edit
 #   - Workers Scripts: Read
 export CLOUDFLARE_API_TOKEN=...
-export CLOUDFLARE_ACCOUNT_ID=...   # from wrangler.production.jsonc#account_id
+export CLOUDFLARE_ACCOUNT_ID=...   # from scripts/_cloudflare/identity.mjs#ACCOUNT_ID
 ```
 
 **Bootstrap flow (run in order; each is idempotent):**
@@ -162,7 +161,8 @@ operators who cannot meet those preconditions (use the primary
 `pnpm dev` path instead, once `infisical login` succeeds).
 
 The fallback script `scripts/generate/dev-vars.mjs` fetches the
-keys listed in `wrangler.jsonc#secrets.required` via the documented
+keys listed in `REQUIRED_RUNTIME_SECRETS`
+(`scripts/_cloudflare/contract.mjs`) via the documented
 REST API and writes them to the gitignored `.dev.vars` (NOT the
 committed `.dev.vars.example` documentation template):
 
@@ -176,13 +176,14 @@ pnpm run generate:dev-vars         # writes .dev.vars (mode 0600)
 pnpm run generate:dev-vars -- --dry-run   # plan only, no file
 ```
 
-The fallback ALWAYS mirrors exactly `wrangler.jsonc#secrets.required`
+The fallback ALWAYS mirrors exactly `REQUIRED_RUNTIME_SECRETS`
+(`scripts/_cloudflare/contract.mjs`)
 (it does not widen the set to match the full dev env seen by the
 primary path). The current source-controlled contract is the
 **versioned 2-name form**:
 
 ```jsonc
-// from wrangler.jsonc#secrets.required
+// from REQUIRED_RUNTIME_SECRETS (scripts/_cloudflare/contract.mjs)
 "BETTER_AUTH_SECRETS",
 "MY_WEB_2026_CONSUMER_API_KEY"
 ```
@@ -200,11 +201,11 @@ it always reads the current `secrets.required`.
 
 `.dev.vars` is gitignored, written atomically (temp + rename, with
 rollback on failure), and constrained to
-`wrangler.jsonc#secrets.required` — anything else in Infisical is
+`REQUIRED_RUNTIME_SECRETS` — anything else in Infisical is
 silently ignored. The script never logs the secrets themselves; it
 prints only key names + counts. After running the fallback,
 `pnpm dev` continues to work (Infisical remains the primary path;
-`.dev.vars` is only consulted by direct `wrangler dev` invocations).
+`.dev.vars` is only consulted by the local Cloudflare dev toolchain).
 
 ### Local API mock layer (`LOCAL_API_MODE=mock`, Issue #166 / #186)
 
@@ -227,16 +228,16 @@ set (portfolio, keys, emoji-catalog, auth-invitations) falls through
 to the real routers even in mock mode.
 
 **Why a vite-plugin override is needed.** `LOCAL_API_MODE` is
-intentionally NOT in `wrangler.jsonc#vars` (production must never see
-it) and NOT in `wrangler.jsonc#secrets.required` (it is not a secret
+intentionally NOT in `cloudflare.config.ts` vars (production must never see
+it) and NOT in `REQUIRED_RUNTIME_SECRETS` (it is not a secret
 and adding it would widen the deploy-time required-secret contract).
-Wrangler's `getVarsForDev` therefore filters `.dev.vars` entries down
-to `vars ∪ secrets.required`, which means a plain
+The Cloudflare dev config filter therefore filters `.dev.vars` entries down
+to `vars ∪ required secrets`, which means a plain
 `LOCAL_API_MODE=mock` in `.dev.vars` would never reach `c.env` and
 the gate would silently fall through. The fix is a `config()` callback
 on the `cloudflare()` plugin in `vite.config.ts` that reads `.dev.vars`
 once at config-load time and merges `LOCAL_API_MODE` (only) into
-`workerConfig.vars`. Once the key lives in `vars`, the same wrangler
+`workerConfig.vars`. Once the key lives in `vars`, the same config
 filter lets it through as a plain-text binding, and the gate fires.
 The passthrough is opt-in: when `.dev.vars` is absent or carries no
 `LOCAL_API_MODE` entry, the callback returns `undefined` and the
@@ -286,15 +287,15 @@ they self-call the boundary with the origin they are calling (see
 - `scripts/_dev/vars-reader.test.mjs` — the `.dev.vars` parser +
   override-builder (12 unit tests).
 
-`LOCAL_API_MODE` MUST NOT be added to `wrangler.jsonc#vars` or
-`secrets.required` — both widen the production deploy contract. The
+`LOCAL_API_MODE` MUST NOT be added to `cloudflare.config.ts` vars or
+`REQUIRED_RUNTIME_SECRETS` — both widen the production deploy contract. The
 canonical location for the flag is `.dev.vars` only.
 
 ## Validate
 
 ```bash
 pnpm run validate:fast         # read-only gate chain (see quality/profile.yaml for the ordered component list)
-pnpm run validate:integration  # + build + bundle budget + wrangler:dry-run + lint:ci + build-storybook
+pnpm run validate:integration  # + build + bundle budget + deploy dry-run + lint:ci + build-storybook
 pnpm run validate:release      # + cf-typegen:check
 ```
 
@@ -607,16 +608,10 @@ specifier (`@/…`) reads as an external package and would hide a
 boundary behind it — add the alias to the checker when it is added to
 the bundler config.
 
-The `docs/verification/platform/storybook-ownership-check.webp`
-screenshot in #576 is a rendering of this gate's text report; re-create
-it from `--json` output, the gate itself needs nothing but the command
-above. Issue #509 names a `.png` for this screenshot; the repository
-ships it as `.webp` at the same path stem under the WebP policy / #452
-precedent, and the intermediate PNG is not committed. Whether the
-Issue path should be amended to `.webp` or a `.png` should also be
-added is an owner decision, recorded as an open item in the PR body
-(the same substitution is already stated for
-`docs/verification/perf/bundle-map.webp` above).
+The text report this gate prints is the whole evidence; a rendering of
+it into `.tmp/` needs nothing but the command above. Issue #1622 unit C
+removed the committed verification images, so the screenshots #509 and
+#576 asked for no longer exist in the tree.
 
 ## Playwright E2E
 
@@ -830,7 +825,6 @@ pnpm run verify:compat-screenshot  # render the matrix + write the WebP
 | `.tmp/compat-screenshots/`        | per-engine, per-route captures (matrix source)     |
 | `.tmp/compat-matrix.html`         | rendered engine x test matrix                     |
 | `playwright-report/`              | Playwright HTML report (CI only, uploaded for failure inspection) |
-| `docs/verification/compat/browsers-matrix.webp` | committed verification screenshot       |
 
 CI runs the same command from `.github/workflows/compat.yml` (the
 release PR, `ui-change` labelled ticket PRs, and a `workflow_dispatch`
@@ -907,7 +901,6 @@ pnpm run verify:viewport-diff-grid  # render the grid + write the WebP
 | `.tmp/viewport-cells/`                   | per-cell layout fingerprints (numbers shown in the grid) |
 | `.tmp/viewport-controls/`                | the three visual-diff control records               |
 | `.tmp/viewport-screenshots/`             | per-cell and per-control captures                   |
-| `docs/verification/compat/viewport-diff-grid.webp` | committed verification screenshot       |
 
 CI runs the same command from `.github/workflows/viewport.yml` (the
 release PR, `ui-change` labelled ticket PRs, and a `workflow_dispatch`
@@ -978,10 +971,10 @@ files; the route matrix and the Home Tool-isolation finding need the
 measurement and are reported as not measured.
 
 The committed snapshot lives at
-[`docs/verification/perf/bundle-map.md`](../docs/verification/perf/bundle-map.md),
-with its screenshot at `docs/verification/perf/bundle-map.webp`
-(Issue #483 names a `.png`; the WebP substitution is stated in the PR body).
-Regenerate both when the client chunking changes.
+[`docs/verification/perf/bundle-map.md`](../docs/verification/perf/bundle-map.md).
+Regenerate it when the client chunking changes (the screenshot Issue #483
+asked for was removed with the rest of the `docs/verification/` media,
+Issue #1622 unit C).
 
 ## Format and lint
 
@@ -996,7 +989,7 @@ The write-style `format` script is for local developer use, not CI.
 
 ## Cloudflare bindings
 
-Edit `wrangler.jsonc` to add or change a binding, then:
+Edit `cloudflare.config.ts` to add or change a binding, then:
 
 ```bash
 pnpm run cf-typegen
@@ -1013,7 +1006,7 @@ Two test locations under a single Vitest config (workerd pool):
 
 - `src/**/*.{test,spec}.{ts,tsx}` — Hono unit smoke
   (`src/http/hono.test.ts`).
-- `test/contract/**/*.{test,spec}.{ts,tsx}` — D1 / R2 SELF smoke
+- `tests/contract/**/*.{test,spec}.{ts,tsx}` — D1 / R2 SELF smoke
   using `@cloudflare/vitest-plugin` `SELF` helper.
 
 Run them:
@@ -1033,7 +1026,7 @@ home route is its own consumer of the access and reactions
 APIs (ADR-0011), so rendering `/` makes the Worker call *its own*
 origin — and in this pool that origin is a public host name, so a
 home render used to spend real DNS + TLS + round-trip time on the
-internet, and `test/contract/edge/cors.test.ts` used to send that
+internet, and `tests/contract/edge/cors.test.ts` used to send that
 traffic to the **production** origin. A test that needs an outbound
 answer must mock it deliberately, per host; a test that does not must
 not reach the network by accident.
@@ -1041,7 +1034,7 @@ not reach the network by accident.
 **The cold start happens outside the timed tests.** A file that
 imports the `SELF` binding pays the workerd cold start (measured
 2230–3240 ms) on its first request, which used to land inside the
-first test's 5000 ms budget. `test/setup/warm-up.ts` issues that one
+first test's 5000 ms budget. `tests/setup/warm-up.ts` issues that one
 request in a `beforeAll` hook instead, so the cost lands in the hook
 budget and every test measures a warm worker. The set of files that
 need it is computed by `scripts/_vitest/warmup-scan.mjs` — only a
@@ -1062,14 +1055,14 @@ documents, and a query-free canonical for search-query URLs.
 
 ```bash
 # CI gate (runs inside `pnpm run validate:fast` via `pnpm test`):
-pnpm exec vitest run test/contract/seo/head.test.ts
+pnpm exec vitest run tests/contract/seo/head.test.ts
 
 # Point the same policy at any origin (dev server, vite preview, …):
 pnpm run seo:head:check -- --live http://localhost:5173
 pnpm run seo:head:check -- --live http://localhost:5173 --html .tmp/seo-head-report.html
 
-# Regenerate the verification screenshot:
-pnpm run verify:seo-head-screenshot
+# The verification screenshot was removed (Issue #1621 / #1622);
+# `--html` above renders the same report into `.tmp/`.
 ```
 
 The policy lives in `scripts/ogp/card.mjs`; the CI test and
@@ -1087,14 +1080,14 @@ a pass. Details and the last report are in
 | Path               | Source                                   | Gitignored |
 | ------------------ | ---------------------------------------- | ---------- |
 | `dist/`            | `pnpm build`                             | yes        |
-| `dist-cloudflare/` | `pnpm run wrangler:dry-run`              | yes        |
+| `dist-cloudflare/` | `pnpm run deploy:cf:prebuilt:dry-run`    | yes        |
 | `styled-system/`   | `pnpm prepare` (panda codegen)           | yes        |
 | `storybook-static/`| `pnpm run build-storybook`               | yes        |
 | `playwright-report/` | `pnpm run e2e`                        | yes        |
 | `test-results/`    | `pnpm run e2e` (failure artefacts)      | yes        |
 | `node_modules/`    | `pnpm install`                           | yes        |
 | `.biome/`          | `pnpm run format` (cache)                | yes        |
-| `.wrangler/`       | `wrangler dev`                           | yes        |
+| `.wrangler/`       | retired wrangler state (kept gitignored) | yes        |
 | `.tmp/compat-*/`  | `pnpm run e2e:compat` (matrix artefacts)   | yes        |
 | `.tmp/viewport-*/` | `pnpm run e2e:viewport` (grid artefacts) | yes        |
 | `.tmp/`            | temporary research                       | yes        |
@@ -1103,7 +1096,7 @@ a pass. Details and the last report are in
 ## Adding a Cloudflare binding
 
 1. Open a GitHub Issue describing the feature and the binding.
-2. Add the binding to `wrangler.jsonc` in the same PR.
+2. Add the binding to `cloudflare.config.ts` in the same PR.
 3. Run `pnpm run cf-typegen` and commit `worker-configuration.d.ts`.
 4. Add a handler under `src/http/hono.ts` (or a new
    `src/http/<name>.ts` if the surface grows).
@@ -1116,7 +1109,7 @@ a pass. Details and the last report are in
 | Symptom                                  | Likely cause / fix                                                       |
 | ---------------------------------------- | ------------------------------------------------------------------------ |
 | `pnpm install` warns `Ignored builds`   | Check `pnpm-workspace.yaml` `allowBuilds` / `onlyBuiltDependencies`.     |
-| `wrangler types` regenerates stale      | Run after every binding change. Commit the diff.                         |
+| `cf-typegen` output goes stale          | Run after every binding change. Commit the diff.                         |
 | `pnpm prepare` produces empty            | Run after editing `panda.config.ts`.                                     |
 | `vite build` fails on `breakpoints`      | Panda breakpoint format: `'640px'`, not `{ value: ... }`.                |
 | Hono path not intercepted               | Add the prefix to `EXTERNAL_BOUNDARY_PREFIXES` in `src/server.ts`.       |

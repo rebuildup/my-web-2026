@@ -10,7 +10,7 @@
  *
  *   | half                    | owner                            | observed by |
  *   | ----------------------- | -------------------------------- | ----------- |
- *   | Worker responses        | `src/server.ts`                 | `SELF.fetch` in `test/contract/edge/frame-ancestors.test.ts` |
+ *   | Worker responses        | `src/server.ts`                 | `SELF.fetch` in `tests/contract/edge/frame-ancestors.test.ts` |
  *   | Static Assets responses | `public/_headers`               | nothing — the workerd pool declares no `assets` binding, so `_headers` is never applied there |
  *
  * Cloudflare documents that `_headers` "are not applied to responses

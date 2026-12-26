@@ -125,15 +125,6 @@ function message(err: unknown): string {
 	return err instanceof Error ? err.message : String(err);
 }
 
-export interface AccessCounterRow {
-	key: string;
-	/** API key id of the consumer that owns this counter row. */
-	principal: string;
-	count: number;
-	first_hit: number;
-	last_hit: number;
-}
-
 /**
  * Inputs and outputs of `recordHit` (counter.ts). Lives in schema.ts
  * so the `home/access/load.ts` consumer can `import type` them

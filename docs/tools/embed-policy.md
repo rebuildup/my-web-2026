@@ -360,21 +360,20 @@ requires Node >= 22.18).
   sandbox for a first-party Tool.
 - `scripts/check-tools/manifest.test.mjs` — the same decisions through
   the verifier's own entry point.
-- `test/contract/media/lazy.test.ts` — the rendered shell
+- `tests/contract/media/lazy.test.ts` — the rendered shell
   for a shipped Tool contains `referrerPolicy="no-referrer"` and no
   `sandbox=` attribute.
 
 No fixture reaches a Tool repository, a Cloudflare resource, or the
 network: each is an object literal plus a fake window.
 
-## Verification report / screenshot
+## Verification
 
-```bash
-pnpm run tools:embed-policy:report -- --out=.tmp/tool-iframe-sandbox.html
-```
-
-Then open that file, or screenshot it with the repo's installed
-Playwright chromium — no extra script file is needed:
+The gate is `pnpm run tools:check`
+(`scripts/check-tools/manifest.mjs`), with the policy itself asserted by
+`src/tools/embed/policy.test.ts`; the report renderer that drew the Issue
+#465 screenshot was removed (Issue #1621), so the assertion and the
+manifest are the evidence.
 
 ```bash
 node --input-type=module -e "
@@ -389,13 +388,12 @@ await browser.close();
 node -e "require('sharp')('.tmp/tool-iframe-sandbox.png')
   .resize({ width: 1600, withoutEnlargement: true })
   .webp({ quality: 80 })
-  .toFile('docs/verification/security/tool-iframe-sandbox.webp')"
+  .toFile('.tmp/tool-iframe-sandbox.webp')"
 ```
 
-Committed screenshot: `docs/verification/security/tool-iframe-sandbox.webp`
-(1600 px wide, WebP quality 80, ~200 KB). The Issue names a `.png`
-path; only the extension differs, chosen to keep the binary small in
-the repository. The intermediate PNG is not committed. **This is an
+The render lands under `.tmp/`. The committed screenshot this section used
+to ship was removed with the rest of the `docs/verification/` media
+(Issue #1622 unit C). **This is an
 open convention question** — the repository has no screenshot-format
 rule of its own, so whether `docs/verification/security/` keeps WebP
 or follows the Issue's literal `.png` is an owner call.

@@ -32,7 +32,7 @@ import {
  *
  * The decision logic itself is covered by
  * `src/http/middleware/anomaly-monitor.test.ts` and, against the real
- * Worker entry, by `test/contract/abuse/anomaly-monitor.test.ts`.
+ * Worker entry, by `tests/contract/abuse/anomaly-monitor.test.ts`.
  * This file covers what only the COMMAND can be wrong about:
  *
  *   1. every recorded fixture still produces the events it declares —

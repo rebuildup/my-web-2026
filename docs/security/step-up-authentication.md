@@ -108,7 +108,7 @@ confirmed_at)` に置く。
 
 - cookie だと改ざん不能にする**署名鍵**が要る。このリポジトリには
   Better Auth の secret 以外に署名鍵が存在せず、新規 secret の
-  追加は運用者（Infisical / `wrangler.jsonc#secrets.required`）の
+  追加は運用者（Infisical / runtime secret contract）の
   決定事項で、本 Issue の権限外（AGENTS.md §4）。
 - session id は**サーバ側が cookie から解決した値**であり、
   クライアントが持ち回る値ではない。セッション cookie だけを
@@ -144,7 +144,7 @@ confirmed_at)` に置く。
   hydration は時計を持たないため hydration mismatch も起きない）。
   `*.client.test.tsx` は happy-dom 用 config（`pnpm run test:client`）
   のため `pnpm test` には含まれない。
-- `test/contract/admin/step-up.test.ts` — local workerd
+- `tests/contract/admin/step-up.test.ts` — local workerd
   プール上の positive / negative ペア。実 entrypoint、実 D1、実
   Better Auth。gate と発行処理は**一つの関数
   `createApiKeyOutcome`** として実行するので、
@@ -156,12 +156,10 @@ confirmed_at)` に置く。
   リリース時の運用ステップであり、本 PR では適用しない。
 
 UI 側の 3 状態は local dev サーバ（local workerd + local D1 + `.invalid`
-ドメインの fixture 管理者）で Chromium から採取した。
-`docs/verification/security/step-up-auth-state.webp`
-（3 枚を合成。各キャプションに状態と期待結果を記載）。撮影は fixture
+ドメインの fixture 管理者）で Chromium から採取した。採取は fixture
 アカウントのみを対象とし、production アカウント・本番 D1・本番
-credential は使用していない。パスワード欄はマスク表示のため、
-画像に資格情報は含まれない。
+credential は使用していない。committed な検証画像は Issue #1622（unit C）
+で撤去した。
 
 ## ログ / 出力方針
 

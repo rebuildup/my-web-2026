@@ -8,7 +8,6 @@ repository に存在しない場合は `fail` であり、「未検証」では�
 - manifest: [`quality/security/asvs-coverage.json`](../../../quality/security/asvs-coverage.json)（schema v1）
 - gate: `pnpm run asvs:check`（`validate:fast` に結線されるので `validate:integration` / `validate:release` にも載る）
 - report: `pnpm run asvs:report` → `.tmp/asvs-coverage-report.html`
-- screenshot: `pnpm run verify:asvs-coverage-screenshot` → [`asvs-coverage-matrix.webp`](asvs-coverage-matrix.webp)（coverage matrix）と [`asvs-coverage-probes.webp`](asvs-coverage-probes.webp)（false-green probe）
 - fixtures: `quality/fixtures/asvs-coverage/{pass,missing-evidence,missing-follow-up,unregistered-gate}.json`
 - tests: `node --test scripts/check-asvs/coverage.test.mjs`
 - profile: [`quality/profile.yaml`](../../../quality/profile.yaml) の `gates.fast.components`
@@ -65,33 +64,23 @@ documentation 要件に対する正直な証跡になりうるため）。その
 
 同じ評価関数 (`evaluateAsvsCoverage`) が fixture と実 checkout の両方を駆動する。
 レポート下部の false-green probe はこの 4 fixture をそのまま描画するので、
-スクリーンショットとテストが食い違えない。
-
-未検証 / 対象外の各行の prose（`follow_up` / `reason`）は、画像内では先頭 110 文字
-に clip する。全文は manifest とこの doc にあり、その旨をレポート上にも記す。45 行の
-table に全文を載せると 300 KB の証跡予算に収まらず、optimizer が grayscale まで
-落として行が読めなくなるためで、ledger の情報そのものは削っていない。
+レポートとテストが食い違えない。
 
 ## 実行手順（再現）
 
 ```bash
 pnpm run asvs:check                    # 判定のみ（exit 0 / 1）
 pnpm run asvs:report                   # .tmp/asvs-coverage-report.html を生成
-pnpm run verify:asvs-coverage-screenshot # HTML を撮影し WebP 化
 node --test scripts/check-asvs/coverage.test.mjs
 ```
 
-画像は検算の補助であり、判定そのものではない。判定は gate の終了コードと、
-上の fixture を固定した unit test が担保する。レポートと画像は **working tree だけ** を読む
+レポートは検算の補助であり、判定そのものではない。判定は gate の終了コードと、
+上の fixture を固定した unit test が担保する。レポートは **working tree だけ** を読む
 （Worker 起動も network も D1/R2 も secret も使わない）。
 
-画像は 2 枚に分ける。coverage matrix（総数・未検証一覧・対象外一覧・45 行）を
-`asvs-coverage-matrix.webp`、その下の false-green probe と実行手順を
-`asvs-coverage-probes.webp` に撮る。1 枚の full-page では 300 KB の証跡予算に
-収まらず、可読性を下げる quality しか選べない（列が読めない画像は証跡にならない）。
-どちらも Chromium のメモリ上の PNG を `sharp` で WebP に再エンコードしたもので、
-途中 PNG は作らない。テキストが対象なので lossy では読みにくくなるため、
-`nearLossless` を優先し、予算に収まる最高 quality を選ぶ。
+この記録は以前 committed WebP を対象にしていたが、Issue #1622（unit C/E）で
+証跡 media を撤去したため画像は存在しない。判定は gate の終了コードと、
+fixture を固定した unit test が担保する。
 
 ## 対象外の項目と理由
 

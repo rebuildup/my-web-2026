@@ -21,7 +21,7 @@
  *
  * One engine, three front-ends
  * ---------------------------
- *   - `test/contract/edge/html-standards.test.ts` drives the REAL Worker
+ *   - `tests/contract/edge/html-standards.test.ts` drives the REAL Worker
  *     through `SELF.fetch` and feeds the SSR documents here. That is
  *     the CI gate, and it runs inside `pnpm run test`.
  *   - `scripts/check-html/standards.mjs` is the offline front-end: it
@@ -57,6 +57,7 @@
  *     a misnest), because a validator that fires on valid shorthand is
  *     one nobody runs.
  */
+import { escapeHtml } from '../lib/text/escape.mjs';
 
 /* ------------------------------------------------------------------ *
  * Rule catalogue
@@ -2133,14 +2134,6 @@ export function effectiveFindings(findings) {
  * Report rendering
  * ------------------------------------------------------------------ */
 
-export function escapeHtml(value) {
-	return String(value)
-		.replace(/&/g, '&amp;')
-		.replace(/</g, '&lt;')
-		.replace(/>/g, '&gt;')
-		.replace(/"/g, '&quot;');
-}
-
 /** Text report — the operator surface (`pnpm run html:standards:check`). */
 export function renderTextReport(result) {
 	const lines = [];
@@ -2283,3 +2276,5 @@ ${
 </html>
 `;
 }
+
+export { escapeHtml };

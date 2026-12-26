@@ -72,8 +72,7 @@ usual gated operator step).
 Set the real owner snowflake as the `DISCORD_PRESENCE_USER_ID`
 runtime secret — it is a required name in the shared contract
 (`scripts/_cloudflare/contract.mjs` → `REQUIRED_RUNTIME_SECRETS`,
-mirrored in both `wrangler*.jsonc#secrets.required` and
-`cloudflare.config.ts` `bindings.secret()`). Like the GA measurement
+mirrored in `cloudflare.config.ts` `bindings.secret()`). Like the GA measurement
 ID it is semi-public, but the value is operator-managed from the
 Infisical dashboard, never committed config:
 

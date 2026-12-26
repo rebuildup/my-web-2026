@@ -108,10 +108,12 @@
  * artefact `docs/verification/security/release-gate-missing-check.webp`.
  */
 
-import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseArg } from '../lib/cli.mjs';
+import { headSha } from '../lib/git.mjs';
+import { escapeHtml } from '../lib/text/escape.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
@@ -805,10 +807,6 @@ export function loadFixture(root, name) {
 /** The two probe fixtures the report renders, in that order. */
 export const PROBE_FIXTURES = ['pass', 'missing-required-check'];
 
-function escapeHtml(value) {
-	return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-}
-
 const STATUS_LABEL = {
 	pass: 'pass',
 	fail: 'fail',
@@ -967,24 +965,6 @@ ${probeBlocks}
 </body>
 </html>
 `;
-}
-
-function headSha(root) {
-	try {
-		return execFileSync('git', ['rev-parse', '--short=12', 'HEAD'], {
-			cwd: root,
-			encoding: 'utf8',
-		}).trim();
-	} catch {
-		return 'unknown';
-	}
-}
-
-function parseArg(argv, name) {
-	for (const arg of argv) {
-		if (arg.startsWith(`${name}=`)) return arg.slice(name.length + 1);
-	}
-	return null;
 }
 
 function main(argv) {

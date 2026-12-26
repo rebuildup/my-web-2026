@@ -40,7 +40,7 @@ Issue #455 で導入。対象は実際に存在する `/api/v1/*` の全ルー�
 `db/ping` / `media/ping` を `public-read` にしない理由: これは公開
 データではなく運用診断だ。ワイルドカードを渡すと、任何のサイトから
 本番 binding の生存探査（scriptable liveness probe）ができてしまう。
-`test/contract/edge/cors.test.ts#INTENTIONALLY_UNCLASSIFIED` に理由ごと
+`tests/contract/edge/cors.test.ts#INTENTIONALLY_UNCLASSIFIED` に理由ごと
 登録してあり、ルート追加／改名が片方だけで起きるとテストが落ちる。
 
 `none` クラスの `OPTIONS` を 403 に変えない理由: 境界に存在しない
@@ -58,7 +58,7 @@ origin リテラルはコードに持たない。実行時入力だけを使う�
    per-PR URL は設定なしで動く。
 2. **`env.BETTER_AUTH_URL`**。Better Auth の `trustedOrigins`
    （`src/cloudflare/identity/better-auth.ts`）に与えられる値と完全に同一で、
-   本番では `wrangler.production.jsonc` が
+   本番では `cloudflare.config.ts` の production mode が
    `https://rebuildup.dev` に固定している。**ノブは 1 つだけ**で、
    2 つの面がずれることはない。
 
@@ -195,7 +195,7 @@ handler には到達させる（CORS ヘッダを出さないので browser は
    **決して**返さない。preflight でも、エラー応答でも。
    `policy.ts#credentialWildcardViolation()` が規則として実装され、
    `policy.test.ts`（純関数の全マトリクス）と
-   `test/contract/edge/cors.test.ts`（実際のレスポンスバイト）の両方で
+   `tests/contract/edge/cors.test.ts`（実際のレスポンスバイト）の両方で
    検証する。
 2. `credentialed` ルートは `Origin: null` を返さない。
 3. `public-read` ルートは `Access-Control-Allow-Credentials` を
@@ -213,7 +213,7 @@ handler には到達させる（CORS ヘッダを出さないので browser は
    `/api/v1/auth/*`（生の `Response` を返す handler）と
    `LOCAL_API_MODE=mock`（`mockApp.fetch(...)`）は
    `context.res` を差し替える経路なので、`next()` 前に置いた
-   `c.header()` が消える。`test/contract/edge/cors.test.ts` に
+   `c.header()` が消える。`tests/contract/edge/cors.test.ts` に
    `GET|POST /api/v1/auth/get-session` と mock の許可行／拒否行が
    あり、`src/http/cors/middleware.test.ts` が handler の
    `Set-Cookie` を保ったままヘッダが載ることを固定する。
@@ -228,17 +228,17 @@ handler には到達させる（CORS ヘッダを出さないので browser は
 
 | 対象 | 変更 | 運用上の意味 |
 |------|------|--------------|
-| `/api/v1/auth/*`（Better Auth） | 許可 origin 以外の **preflight** は CORS 層が 403。**実リクエスト**は Better Auth に到達し、同層が `trustedOrigins` に基づいて `403 INVALID_ORIGIN` を返す（CORS echo なし） | origin を増やしたいときは `BETTER_AUTH_URL` を 1 つ直すだけで Better Auth と CORS の allow-list の両方に効く（ずれない）。`/api/v1/auth/*` の write の拒否 code は CORS ではなく Better Auth が所有し、`test/contract/oauth-callback.test.ts`（Issue #444）がそれを固定している |
+| `/api/v1/auth/*`（Better Auth） | 許可 origin 以外の **preflight** は CORS 層が 403。**実リクエスト**は Better Auth に到達し、同層が `trustedOrigins` に基づいて `403 INVALID_ORIGIN` を返す（CORS echo なし） | origin を増やしたいときは `BETTER_AUTH_URL` を 1 つ直すだけで Better Auth と CORS の allow-list の両方に効く（ずれない）。`/api/v1/auth/*` の write の拒否 code は CORS ではなく Better Auth が所有し、`tests/contract/oauth-callback.test.ts`（Issue #444）がそれを固定している |
 | `/api/v1/access/*`, `/api/v1/reactions` | 同上。API key は header 経由なので、client 側は従来通り | 外部 integration が別 origin から叩く想定なら、それは明示的な owner 決定として別 ticket で扱う（§7） |
-| TanStack Start の CSRF middleware | **変更なし**。`src/start.ts` は引き続き不在で、default middleware が有効 | CORS は SSR 面（`/`, `/admin/*`, `/_serverFn/*`）には一切ヘッダを出さない。`test/contract/edge/cors.test.ts` が `/`, `/contact`, `/admin/login` でそのことを検証する |
-| `LOCAL_API_MODE=mock` | middleware を全 router より前（かつ mock ゲートより前）に置いているので mock も同じ CORS 面を持つ | デザイナーが mock で別の CORS 面を見て、production と違う挙動を掴むことがない。ただしこの主張は「mount 順が正しい」だけでは成立せず、mock ゲートが生の `Response`（`mockApp.fetch(...)`）を返すため §4 の「確定後に載せる」が必須。`test/contract/edge/cors.test.ts` に mock モードの許可行／拒否行がある |
+| TanStack Start の CSRF middleware | **変更なし**。`src/start.ts` は引き続き不在で、default middleware が有効 | CORS は SSR 面（`/`, `/admin/*`, `/_serverFn/*`）には一切ヘッダを出さない。`tests/contract/edge/cors.test.ts` が `/`, `/contact`, `/admin/login` でそのことを検証する |
+| `LOCAL_API_MODE=mock` | middleware を全 router より前（かつ mock ゲートより前）に置いているので mock も同じ CORS 面を持つ | デザイナーが mock で別の CORS 面を見て、production と違う挙動を掴むことがない。ただしこの主張は「mount 順が正しい」だけでは成立せず、mock ゲートが生の `Response`（`mockApp.fetch(...)`）を返すため §4 の「確定後に載せる」が必須。`tests/contract/edge/cors.test.ts` に mock モードの許可行／拒否行がある |
 | 共有キャッシュ隔離（Issue #460、`src/http/middleware/cache-policy.ts`） | **併存のみ**。`src/http/hono.ts` では cache-policy が `use('/api/v1/*', sharedCacheIsolation)`、CORS がその直後の `use('*', corsMiddleware)` | 順序は依存関係として固定している。(1) CORS の 403 拒否は cache-policy の内側で短絡するが、外側にいることで `private, no-store` が付く（拒否レスポンスが共有キャッシュに入らない）。(2) CORS の `Vary: Origin` を先に書き、cache-policy がその後に `mergeVary` で `Cookie, Authorization` を足す。逆順だと CORS の `Vary` 書き込みが `Cookie, Authorization` を上書きし、per-principal レスポンスのキャッシュ分離が壊れるため、この順序を変えないこと |
 | Cloudflare バインディング | **変更なし**（D1 / R2 / rate-limit / ASSETS に手を触れていない） | `pnpm run cf-typegen` の再実行は不要 |
 | Tool Registry | **変更なし**（`src/tools/manifest.json` に手を触れていない） | §8 参照 |
 | `public/_headers` | **変更なし** | §8 参照 |
 
 `env.BETTER_AUTH_URL` の型は default typegen に含まれない（本番専用
-text var で、`wrangler.jsonc` に書くと他の binding の型が狭まるため）。
+text var で、共有モードに書くと他の binding の型が狭まるため）。
 読取りは `src/cloudflare/identity/better-auth.ts` と同じ cast で行う。
 型定義は変えない — 既存の auth 境界の型面を動かさないため。
 
@@ -311,22 +311,16 @@ Access-Control-Allow-Methods: GET,HEAD,PUT,PATCH,POST,DELETE
   ブラウザは最終的にブロックする（読み取りは可能にならない）。
 - ただし**プレフライトの判定は dev では観測できない**。開発中に
   403 にならないことを「許可されている」と読んではいけない。
-- 本 Issue の測定面接点は (a) `test/contract/edge/cors.test.ts` の
+- 本 Issue の測定面接点は (a) `tests/contract/edge/cors.test.ts` の
   workerd pool（Worker 全体が実行される）と (b) Chromium が実ヘッダ
   に従うかの 2 段構え。dev サーバの挙動は production の挙動ではない。
 
-## 10. 検証スクリーンショット
-
-`docs/verification/security/cors-preflight-matrix.webp`
+## 10. 検証レポート
 
 生成: `pnpm run security:cors:report`（`node scripts/cors/preflight-report.mjs` と同じ）
+→ `.tmp/` の HTML。committed な画像は Issue #1622（unit C）で撤去した。
 
-- 形式は **WebP**（`sharp` で幅 1600px 以下・quality 80 に再圧縮）。
-  Issue 本文のスクリーンショット要件はパス名だけを `.png` で指定して
-  いるが、リポジトリのスクリーンショット規約（圧縮 WebP）に合わせて
-  `.webp` を採用している。テキスト表を PNG にすると 450KB 級になり、
-  リポジトリの重みに対して割に合わない。
-- 上段: `test/contract/edge/cors.test.ts` が `SELF.fetch` で実測した
+- 上段: `tests/contract/edge/cors.test.ts` が `SELF.fetch` で実測した
   行（status / allow-origin / allow-credentials / allow-methods）。
   文字起こしではなく測定値。`mock` のラベルがある行だけは
   `externalBoundary` に `LOCAL_API_MODE=mock` を渡して直接呼んだ

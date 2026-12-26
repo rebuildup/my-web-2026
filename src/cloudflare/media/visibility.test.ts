@@ -16,7 +16,7 @@ import {
  * Unit tests for the R2 object visibility boundary (Issue #459).
  *
  * The bucket itself is exercised in
- * `test/contract/r2/media-visibility.test.ts` against the real
+ * `tests/contract/r2/media-visibility.test.ts` against the real
  * workerd R2 binding; this file pins the pure policy so a failure
  * names the rule that broke instead of the binding.
  *
@@ -236,8 +236,8 @@ describe('createPublicMediaDelivery — gated fetch', () => {
 
 	it('answers a sequential sweep with 404 for every unpublished object', async () => {
 		// The probe data is written out here rather than imported: the
-		// shared helper for it lives in `test/support/`, and a test file
-		// under `src/cloudflare/` cannot import from `test/` under the
+		// shared helper for it lives in `tests/support/`, and a test file
+		// under `src/cloudflare/` cannot import from `tests/` under the
 		// workerd pool (verified — the import is left unresolved inside
 		// the worker). Keeping the sweep inline is also the point: this
 		// is an attacker's script, not a shipped export.

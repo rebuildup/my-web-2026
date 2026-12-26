@@ -12,15 +12,8 @@
  * it as markup would be a second bug, not evidence about the first.
  */
 
+import { escapeHtml } from '../lib/text/escape.mjs';
 import { redactTarget } from './links.mjs';
-
-/** Escape the five characters that can start markup in HTML text and attributes. */
-export function escapeHtml(value) {
-	return String(value ?? '').replace(
-		/[&<>"']/g,
-		(ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch],
-	);
-}
 
 /** One severity badge. */
 function severityBadge(severity) {
@@ -141,7 +134,7 @@ export function buildReportHtml({ scan, fixtures }) {
 	</table>
 
 	<p class="footnote">
-		生成: <code>node --experimental-strip-types scripts/reports/content/link.mjs --capture</code>。
+		生成: <code>pnpm run content:links:check</code>。
 		画像は WebP（Issue の <code>.png</code> 指定を <code>.webp</code> に置換）。
 		secret は含まない。外部リンクの live 検査は明示的な <code>--external</code> でのみ実行し、CI では network を触らない。
 	</p>
@@ -192,3 +185,5 @@ export function renderMarkdownSummary({ scan, fixtures }) {
 	lines.push('');
 	return `${lines.join('\n')}\n`;
 }
+
+export { escapeHtml };

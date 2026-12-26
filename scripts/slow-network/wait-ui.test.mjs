@@ -23,6 +23,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import vm from 'node:vm';
+import { SCREENSHOT_BUDGET_BYTES, screenshotBudgetVerdict } from '../lib/report/capture.mjs';
 import {
 	COLD_LOAD_BUDGET_MS,
 	DOCUMENT_STAMP_SOURCE,
@@ -30,7 +31,6 @@ import {
 	FEEDBACK_TOLERANCE_MS,
 	ROUTE_MARKERS,
 	SAMPLE_INTERVAL_MS,
-	SCREENSHOT_BUDGET_BYTES,
 	TOOL_DETAIL_PATHS,
 	classifySample,
 	compareMeasurementConditions,
@@ -39,9 +39,7 @@ import {
 	evaluateProfile,
 	evaluateRetryOutcome,
 	evaluateWaitWindow,
-	isLoopbackOrigin,
 	parseArgs,
-	screenshotBudgetVerdict,
 	withCompareFailure,
 } from './wait-ui.mjs';
 
@@ -488,3 +486,5 @@ describe('route markers', () => {
 		);
 	});
 });
+
+import { isLoopbackOrigin } from '../lib/runtime/measure/loopback.mjs';

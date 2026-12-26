@@ -34,7 +34,7 @@
  * search but sits below `route()` protects nothing.
  *
  * Behaviour (positive + negative cases, real D1 side-effect checks)
- * lives in `test/contract/edge/csrf-contract.test.ts` and
+ * lives in `tests/contract/edge/csrf-contract.test.ts` and
  * `tests/browser/security/csrf.spec.ts`. This file only owns the structural half, because
  * the workerd test pool sandboxes `node:fs` and cannot read the
  * repository tree at all.

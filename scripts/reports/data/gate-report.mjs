@@ -11,7 +11,7 @@
  * (width ≤ 1600, WebP quality 80 — the repository verification rule).
  *
  * Why two suites: `src/http/media/router.test.ts` states each gate with
- * fakes, and `test/contract/media/delivery.test.ts` issues real
+ * fakes, and `tests/contract/media/delivery.test.ts` issues real
  * requests through the Worker entry against a local D1 + R2 fixture.
  * The artefact is evidence for the *pair* — the decision and the path a
  * visitor actually reaches — so neither run alone is enough.
@@ -32,7 +32,9 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+import { shootReportPage } from '../../lib/report/artefact.mjs';
+import { escapeHtml } from '../../lib/text/escape.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const TMP = join(ROOT, '.tmp');
@@ -42,7 +44,7 @@ const TARGET = join(ROOT, 'docs/verification/security/r2-public-delivery-gate.we
 const WIDTH = 1600;
 const QUALITY = 80;
 
-const SUITES = ['src/http/media/router.test.ts', 'test/contract/media/delivery.test.ts'];
+const SUITES = ['src/http/media/router.test.ts', 'tests/contract/media/delivery.test.ts'];
 
 /**
  * What the request-level fixture puts in the bucket. Declared here so
@@ -96,10 +98,6 @@ function run() {
 		{ cwd: ROOT, stdio: 'inherit' },
 	);
 	return JSON.parse(readFileSync(JSON_REPORT, 'utf8'));
-}
-
-function escapeHtml(value) {
-	return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }
 
 function render(report) {
@@ -216,28 +214,13 @@ ${testRows}
 }
 
 async function shoot(htmlPath, target) {
-	const extension = extname(target);
-	if (extension !== '.webp' && extension !== '.png') {
-		throw new Error(`verification artefact must be .webp or .png: ${target}`);
-	}
-	const { chromium } = await import('@playwright/test');
-	const { default: sharp } = await import('sharp');
-	mkdirSync(dirname(target), { recursive: true });
-	const browser = await chromium.launch();
-	const page = await browser.newPage({
-		viewport: { width: 1280, height: 1400 },
-		deviceScaleFactor: 1,
+	return shootReportPage(htmlPath, target, {
+		viewportWidth: 1280,
+		viewportHeight: 1400,
+		width: WIDTH,
+		quality: QUALITY,
+		allowPng: true,
 	});
-	try {
-		await page.goto(pathToFileURL(htmlPath).href, { waitUntil: 'load' });
-		const capture = await page.screenshot({ fullPage: true });
-		const image = sharp(capture).resize({ width: WIDTH, withoutEnlargement: true });
-		return extension === '.webp'
-			? image.webp({ quality: QUALITY }).toFile(target)
-			: image.png({ compressionLevel: 9 }).toFile(target);
-	} finally {
-		await browser.close();
-	}
 }
 
 const report = run();

@@ -70,6 +70,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { queryRows } from '../d1/driver.mjs';
+import { parseArg } from '../lib/cli.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../../');
@@ -114,13 +115,6 @@ const PORTFOLIO_LINK_KINDS = new Set([
 	'other',
 ]);
 const SLUG_REGEX = /^[a-z0-9][a-z0-9-]{0,127}$/;
-
-function parseArg(set, name) {
-	for (const a of set) {
-		if (a.startsWith(`${name}=`)) return a.slice(name.length + 1);
-	}
-	return null;
-}
 
 /**
  * Query D1 and return normalised object rows.

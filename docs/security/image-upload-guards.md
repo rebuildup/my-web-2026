@@ -6,9 +6,8 @@
 - 検査本体: `assertImageUploadPolicy`（`src/http/reactions/images.ts`）
 - admin 側の呼び出し: `uploadReactionImageImpl`（`src/admin/media/load.ts`）
 - 失敗表示: `src/admin/media/upload-errors.ts`
-- 検証スイート: `test/contract/media/upload-guards.test.ts`
-- 検証レポート: `docs/verification/security/image-upload-guards.webp`
-  （`pnpm run verification:image-upload-guards` で再生成）
+- 検証スイート: `tests/contract/media/upload-guards.test.ts`
+- 検証レポート: `pnpm run verification:image-upload-guards` が `.tmp/` に描画
 
 ## なぜ宣言だけでは足りないか
 
@@ -102,7 +101,7 @@ wrapper を避けつつ、**保存可否を決める処理だけをテスト可�
 ## 検証方法
 
 ```bash
-pnpm exec vitest run test/contract/media/upload-guards.test.ts   # 判定表
+pnpm exec vitest run tests/contract/media/upload-guards.test.ts   # 判定表
 pnpm run verification:image-upload-guards                     # レポート再生成
 ```
 

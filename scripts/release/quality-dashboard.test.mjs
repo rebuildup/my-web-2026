@@ -658,7 +658,7 @@ describe('the real roster', () => {
 		assert.ok(existsSync(join(REPO_ROOT, DEFAULT_ROSTER_PATH)), 'the roster must be committed');
 		// The artefact itself is committed by the screenshot step; this
 		// assertion documents the contract without making the test fail on
-		// a tree that has not run `pnpm run verify:quality-dashboard-screenshot`.
+		// a tree that has not rendered the (now removed, Issue #1621) screenshot.
 		assert.ok(
 			!existsSync(join(REPO_ROOT, 'docs/verification/quality/release-quality-dashboard.png')),
 		);

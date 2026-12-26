@@ -12,13 +12,13 @@ Issue #495 — 解析の同意・拒否の挙動。同意が無い document は�
 
 - **判定基準**: `docs/verification/privacy/analytics-disabled.md` §3。
   判定契約・GA4 bootstrap・request-level 要件は workerd pool の
-  `src/editorial/measurement/**` と `test/contract/{analytics-consent,
+  `src/editorial/measurement/**` と `tests/contract/{analytics-consent,
   privacy-projection}.test.ts`、DOM / `localStorage` の挙動は
   `pnpm run test:client` が担う。
 - **実行手順**: `pnpm exec vitest run src/editorial/measurement
-  test/contract/analytics/consent.test.ts
-  test/contract/privacy/projection.test.ts`
-- **画像**: `pnpm run capture:analytics-consent` が shipped story
+  tests/contract/analytics/consent.test.ts
+  tests/contract/privacy/projection.test.ts`
+- **画像**: `pnpm run capture:analytics-consent`（Issue #1621 で撤去）が shipped story
   `AllStates` を Vite harness で描画し、1280px で撮影して WebP
   (quality 80, budget 300 kB) に変換する。Issue の `.png` 経路は
   リポジトリの WebP 規約に合わせて置換し、その旨をレポート §1 に記録。
@@ -44,9 +44,9 @@ exist, no retention number nobody can read off a table.
 - **実行手順**
 
   ```bash
-  pnpm exec vitest run test/contract/privacy/data-lifecycle.test.ts \
+  pnpm exec vitest run tests/contract/privacy/data-lifecycle.test.ts \
     src/privacy/data-lifecycle.test.ts src/home/privacy/notice.test.tsx
-  pnpm run verify:data-lifecycle-screenshot   # 同じ suite を実行し、レポートを撮影する
+  pnpm run test                              # src/privacy/data-lifecycle.test.ts と同じ suite
   ```
 
 - **画像について**
@@ -60,8 +60,8 @@ exist, no retention number nobody can read off a table.
   超過したら何も書かずに失敗する。
   dev サーバーは Infisical の secret に依存するため、この作業環境からは実画面を
   起動できない（Issue #511 と同じ制約）。生成器
-  `scripts/make-data/lifecycle-report.mjs` は commit 済みで、fixture による契約テスト
-  （`scripts/make-data/lifecycle-report.test.mjs`）を持つ。レポート本文には secret・
+  `src/privacy/data-lifecycle.test.ts` が契約テストを持ち、レポートの公開可否も
+  そこで判定する（撮影 entry point は Issue #1621 で撤去）。レポート本文には secret・
   Cookie 値・保存行は一切含まれない。
 
 - **将来の手作業**
@@ -95,7 +95,7 @@ the surface must still show something when the data is private.
 - **実行手順**
 
   ```bash
-  pnpm exec vitest run test/contract/privacy/projection.test.ts
+  pnpm exec vitest run tests/contract/privacy/projection.test.ts
   ```
 
 - **受け入れ条件の状態**
@@ -167,7 +167,7 @@ the surface must still show something when the data is private.
 
   `/about` と `/portfolio` は portfolio D1 schema を bootstrap する
   ことで 200 を返すので、**除外ではなくスキャン側に倒している**
-  （schema は `test/contract/fixtures/portfolio-d1.ts`（Issue #422）
+  （schema は `tests/contract/fixtures/portfolio-d1.ts`（Issue #422）
   の共有 fixture から使い、migration のコピーを二重に持たない）。
 
 - **対象外**
@@ -228,7 +228,6 @@ Issue #494 — 移行（Miro / 旧サイト / Notion）した文章と画像に�
   ```bash
   pnpm run publication:redaction:check   # gate（validate:fast の一部）
   pnpm run publication:redaction:write   # レポートの再生成
-  pnpm run verify:publication-redaction-screenshot
   node --test scripts/check-publication/redaction.test.mjs
   ```
 

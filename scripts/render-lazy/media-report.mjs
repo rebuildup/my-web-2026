@@ -35,6 +35,7 @@ import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 
 import { MAX_EVIDENCE_WIDTH, assertEvidenceSize } from '../_lazy/media-image.mjs';
+import { escapeHtml } from '../lib/text/escape.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../../');
@@ -57,10 +58,6 @@ function kb(bytes) {
 	if (bytes < 1024) return `${bytes} B`;
 	if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
 	return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-}
-
-function escapeHtml(value) {
-	return String(value).replace(/[&<>"]/g, (char) => `&#${char.charCodeAt(0)};`);
 }
 
 /** Short, human-readable identity for the commit under measurement. */
@@ -274,7 +271,7 @@ function render({ before, after, tool }) {
   ${ab}
   ${waterfall}
   <p class="foot">再現: <code>pnpm run build &amp;&amp; pnpm run e2e -- tests/browser/lazy-media.spec.ts &amp;&amp; pnpm run lazy-media:report</code>
-  / 契約テスト: <code>test/contract/media/lazy.test.ts</code>（validate:fast で常時実行）</p>
+  / 契約テスト: <code>tests/contract/media/lazy.test.ts</code>（validate:fast で常時実行）</p>
 </body></html>`;
 }
 

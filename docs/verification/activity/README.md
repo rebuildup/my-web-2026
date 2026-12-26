@@ -1,5 +1,9 @@
 # GitHub アクティビティカード — 検証記録 (Issue #334)
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 > Issue #334「公開 Issue/PR の動きを読み取り専用で可視化」の**実描画の検証記録**。
 > 対象は Home `/` のステータス領域に載る `GitHubActivityCard`
 > (`src/home/feed/GitHubActivityCard.tsx`)。データの正本は

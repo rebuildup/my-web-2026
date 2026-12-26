@@ -1,6 +1,7 @@
-// Local augmentation for `Cloudflare.Env` so that secrets declared via
-// `wrangler secret put` (which are not present in the generated
-// `worker-configuration.d.ts`) are typed at compile time.
+// Local augmentation for `Cloudflare.Env` so that runtime secrets
+// declared via the Worker-secret adapter / Infisical (which are not
+// present in the generated `worker-configuration.d.ts`) are typed at
+// compile time.
 //
 // The generated file declares:
 //   declare namespace Cloudflare {
@@ -32,8 +33,8 @@ declare global {
 			// Issue #187 — GA4 measurement ID moved from `vars` to
 			// `secrets.required` (Issue #171 originally declared it
 			// as a `vars` entry with `string | undefined` shape).
-			// Now declared required `string` because
-			// `wrangler*.jsonc#secrets.required` lists the name; the
+			// Now declared required `string` because the runtime secret
+			// contract (`scripts/_cloudflare/contract.mjs`) lists the name; the
 			// placeholder (`G-PLACEHOLDER000`) is seeded into Infisical
 			// at merge time and the operator replaces it with the real
 			// `G-XXXXXXX` value before traffic is cut to production —
@@ -47,7 +48,7 @@ declare global {
 			GOOGLE_ANALYTICS_MEASUREMENT_ID: string;
 			// Issue #166 — local API mock layer gate. When this env
 			// value is `'mock'` (set in `.dev.vars`, NOT in
-			// `wrangler.jsonc#vars` — production must never see this),
+			// `cloudflare.config.ts#vars` — production must never see this),
 			// the Hono external boundary forwards `/api/v1/*` to
 			// `src/http/mock/` instead of the real handlers. Optional:
 			// unset in production; default behavior (env.LOCAL_API_MODE

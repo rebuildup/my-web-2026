@@ -51,6 +51,7 @@
  */
 
 import { readFileSync } from 'node:fs';
+import { runGate } from '../lib/gate-main.mjs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -328,17 +329,7 @@ export function renderGateSummary(evidence) {
 }
 
 function main() {
-	let evidence;
-	try {
-		evidence = collectEvidence();
-	} catch (error) {
-		process.stderr.write(`cannot scan the repository: ${error.message}\n`);
-		return 2;
-	}
-	const report = `${renderGateSummary(evidence)}\n`;
-	if (evidence.violations.length > 0) process.stderr.write(report);
-	else process.stdout.write(report);
-	return evidence.violations.length === 0 ? 0 : 1;
+	return runGate({ collectEvidence, renderGateSummary });
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) {

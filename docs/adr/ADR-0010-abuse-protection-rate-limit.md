@@ -159,7 +159,7 @@ The Decision above is unchanged. This ticket added the **evidence**
 and one additive header:
 
 - The behavioural claims in "Validation" are now executed by
-  `test/contract/abuse/rate-limit.test.ts` against the **real**
+  `tests/contract/abuse/rate-limit.test.ts` against the **real**
   Miniflare rate-limit binding in the local workerd pool: the 60-write
   budget, a 100-request burst capped at the budget, the write bucket
   being shared across `PUT` / `DELETE /api/v1/reactions` and

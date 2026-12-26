@@ -70,21 +70,3 @@ export const getCurrentSession = createServerFn({ method: 'GET' }).handler(
 		};
 	},
 );
-
-/**
- * Sign out — invalidates the current session server-side and clears
- * the cookie via Better Auth's response handler. Used by the admin
- * dashboard's sign-out form.
- */
-export const signOutCurrentSession = createServerFn({ method: 'POST' }).handler(
-	async (): Promise<void> => {
-		const headers = getRequestHeaders();
-		// Issue #998: sign-out invalidates a session row — a durable
-		// write, so it takes the same production-readonly refusal.
-		const { env } = await import('cloudflare:workers');
-		const { assertAdminWriteAllowed } = await import('../read-only.ts');
-		await assertAdminWriteAllowed(env, 'admin:auth:sign-out');
-		const { auth } = await import('../../cloudflare/identity/better-auth.ts');
-		await auth.api.signOut({ headers });
-	},
-);

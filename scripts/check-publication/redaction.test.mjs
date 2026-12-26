@@ -24,7 +24,7 @@ import {
 	resolveDecision,
 	reviewCorpus,
 	verdictOf,
-} from '../reports/content/personal-data.mjs';
+} from '../reports/personal-data.mjs';
 import {
 	CORPUS_RELATIVE_PATH,
 	PUBLISHED_CONTENT_EXCLUDE_PREFIXES,
@@ -124,7 +124,7 @@ function gateTree({ publishedFiles = {}, corpus = corpusOf(CLEAN_RECORD, PRIVATE
 	mkdirSync(join(root, 'scripts'), { recursive: true });
 	for (const file of [
 		'scripts/check-publication/redaction.mjs',
-		'scripts/reports/content/personal-data.mjs',
+		'scripts/reports/personal-data.mjs',
 	]) {
 		mkdirSync(dirname(join(root, file)), { recursive: true });
 		cpSync(join(repoRoot, file), join(root, file));

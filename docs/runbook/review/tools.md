@@ -40,8 +40,9 @@ pnpm run seed:tools
 ```
 
 Default behaviour (no flags): the script emits SQL to stdout and
-prints a status message to stderr. It does NOT spawn
-`wrangler d1 execute`. Agents run this as a plan step, never as
+prints a status message to stderr. It does NOT touch D1 (the apply
+path goes through the shared cf D1 driver). Agents run this as a
+plan step, never as
 an autonomous write. The produced SQL is:
 
 1. `CREATE TABLE IF NOT EXISTS tool ( ... )` — self-bootstrapping
@@ -64,7 +65,9 @@ pnpm run seed:tools -- --execute
 to `--target=local`, so the produced SQL is fed into:
 
 ```bash
-pnpm exec wrangler d1 execute DB --local --file <tmp>/seed.sql
+pnpm run seed:tools -- --execute
+# (internally: the shared cf D1 driver `scripts/d1/driver.mjs`
+#  converts the .sql file to a `cf d1 query --batch` payload)
 ```
 
 The SQL file is created in `os.tmpdir()` with mode `0600` and
@@ -91,19 +94,20 @@ The full preconditions for a remote seed:
    matches the AGENTS.md §4 model: explicit operator approval,
    scoped to the current seed operation.
 2. **Cloudflare account credentials available on the workstation.**
-   `wrangler d1 execute --remote` needs an authenticated session.
-   A CI environment with no `CLOUDFLARE_API_TOKEN` (or equivalent)
-   will fail; this is the no-canonical-case-of-silent-fallback
-   guard.
-3. **`pnpm run db:migrate:list:remote` is clean** (no pending
+   A remote D1 write needs the D1-scoped `CLOUDFLARE_D1_API_TOKEN`
+   (the shared driver rejects any other credential). A CI
+   environment with no token will fail; this is the
+   no-canonical-case-of-silent-fallback guard.
+3. **`pnpm run db:migrate:list:production` is clean** (no pending
    migrations on the production D1). The seed script does not run
    migrations; if the schema is stale, run migrations first.
 
 ## 5. Verify the local D1 mirror
 
 ```bash
-pnpm exec wrangler d1 execute DB --local \
-  --command "SELECT slug, display_name, delivery_kind FROM tool ORDER BY slug;"
+pnpm exec cf d1 raw d761ddb7-8179-48dd-855f-c8b7b2924bad --local \
+  --persist-to .tmp/d1state \
+  --command "SELECT slug, display_name, delivery_kind FROM tool ORDER BY slug;" --json
 ```
 
 Expected: 14 rows (the same roster as `src/tools/manifest.json`).

@@ -10,8 +10,7 @@
   アクセスできないので、引用以外の情報は創作していない。
 - **観測対象**: 本リポジトリが公開する 2 画面。実測値のみを記述する。
 - **成果物**: 本書、preview（`src/personal/flat-vs-depth/Page.stories.tsx`）、
-  一致の機械検証（`scripts/parity/site/vs-depth.test.mjs`）、
-  検証画像（`docs/verification/visual/flat-vs-depth-comparison.webp`）。
+  一致の機械検証（`scripts/parity/site/vs-depth.test.mjs`）。
 - **非目標**: 画面スタイルの変更、全サイト再設計、公開日本語 copy の変更。
 
 ## 観測対象と方法

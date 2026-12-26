@@ -1,5 +1,9 @@
 # 2026-10-31 一括クローズ監査（Issue #741）
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 **監査日**: 2026-11-01
 **対象**: 2026-10-31 に `completed` としてクローズされた my-web-2026 の Issue 全件
 **台帳**: `quality/issue-closure-ledger.json`

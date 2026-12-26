@@ -74,6 +74,9 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'no
 import os from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseArg } from '../lib/cli.mjs';
+import { flagValue } from '../lib/cli.mjs';
+import { escapeHtml } from '../lib/text/escape.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -674,13 +677,6 @@ ${omitted}
   </details>`;
 }
 
-function escapeHtml(value) {
-	return String(value ?? '').replace(
-		/[&<>"']/g,
-		(ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch],
-	);
-}
-
 function formatBytes(bytes) {
 	if (typeof bytes !== 'number') return '';
 	if (bytes < 1024) return `${bytes} B`;
@@ -852,22 +848,6 @@ ${envInfoRows}
 </body>
 </html>
 `;
-}
-
-function parseArg(argv, name) {
-	for (const arg of argv) {
-		if (arg.startsWith(`${name}=`)) return arg.slice(name.length + 1);
-	}
-	return null;
-}
-
-/** Value of a space-separated flag, or null when the next token is another flag. */
-function flagValue(argv, name) {
-	const index = argv.indexOf(name);
-	if (index === -1) return { present: false, value: null };
-	const next = argv[index + 1];
-	if (next === undefined || next.startsWith('-')) return { present: true, value: null };
-	return { present: true, value: next };
 }
 
 function main(argv) {

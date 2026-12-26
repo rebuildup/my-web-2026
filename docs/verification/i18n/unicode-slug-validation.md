@@ -1,8 +1,11 @@
 # Unicode 正規化と URL slug の扱い — 検証レポート (#433)
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 - 対象: `src/i18n/**`（表示本文ポリシー + URL slug ポリシー + 判断表）と、それを適用した 3 つの seam
 - Issue: #433（`feat(i18n): Unicode正規化とURL slugの扱いを分離`）
-- 成果物: `docs/verification/i18n/unicode-slug-validation.webp`
 - 決定記録: `docs/adr/ADR-0017-unicode-normalization-and-url-slug-separation.md`
 - 状態: **ポリシー / seam 適用 / 判断表 / CI gate / 検証画面まで実装済み**。未確定事項は §7
 
@@ -11,7 +14,7 @@
 | 項目 | 値 |
 | --- | --- |
 | 描画対象 | `src/i18n/text/fixtures.ts` の判断表 17 行を、**出荷済みポリシー**（`describeUnicode` / `classifySlugCandidate`）と**出荷済み grammar**（`EMOJI_SLUG_GRAMMAR` / `PORTFOLIO_SLUG_GRAMMAR`）で分類した結果 |
-| capture 手段 | `node scripts/capture-i18n/unicode-slug.mjs`（= `pnpm run capture:i18n-verification`） |
+| 判定 | `pnpm run i18n:policy:check`（撮影 entry point は Issue #1621 で撤去） |
 | 描画 CSS | `src/editorial/type/semantic-tokens.ts`（light）を CSS custom property に解決したもの。**webfont は取得しない**（宣言のみ、システム fallback で描画） |
 | viewport / DPR | 1440 x 900 / 1（`fullPage` 撮影） |
 | 生成物サイズ | 1440 x 3812 px、**265 kB** WebP（quality 75、budget 300 kB） |
@@ -20,7 +23,8 @@
 | 再現性 | 判断表と分類結果は決定的。ブラウザ撮影は byte 再現ではない |
 
 Issue は `.png` 経路を指定しているが、リポジトリの検証 artefact の規約に合わせて **`.webp` を commit** した。
-`scripts/capture-i18n/unicode-slug.mjs` は `.webp` 以外の出力先を拒否し、中間 PNG は削除する。
+撮影していた `scripts/capture-i18n/unicode-slug.mjs` は `.webp` 以外の出力先を拒否し、
+中間 PNG は削除していた（Issue #1621 で撤去）。
 
 ## 2. 画面が示している条件
 
@@ -64,7 +68,7 @@ Issue は `.png` 経路を指定しているが、リポジトリの検証 artef
 どちらも D1 の PRIMARY KEY では検出できない（byte 列が異なるため）。公開前に検出する。
 
 **この表は固定サンプルカタログの結果である。** `COLLISION_CATALOG`
-（`scripts/capture-i18n/unicode-slug.mjs`）に対する audit であり、出荷済みの
+（撤去済み `scripts/capture-i18n/unicode-slug.mjs`）に対する audit であり、出荷済みの
 reactions / portfolio カタログを監査したものではない。`findSlugCollisions` /
 `assertNoSlugCollisions` はまだ production caller を持たないため、この画面が示すのは
 **audit 機構が 2 種の衝突を検出できること**であって、**実カタログが clean であること**
@@ -92,12 +96,12 @@ walk する）。同じ式を 2 回渡す恒真な assertion は置かない。
 | `src/i18n/text/fixtures.test.ts` | 判断表 17 行を**出荷済みの owner grammar** で分類する。**publish される slug はすべて ASCII** であり、採用された候補と byte 単位で一致する |
 | `src/portfolio/data/schema.test.ts` | NFD / NFC / 互換文字のタイトルが row → model を byte-exact で通過すること。加えて「display text preservation」ケースが `rowToProject` の**全** display field（title / summary / role / period_label / markdown 5 種）を walk するため、trim / decode / NFC 再構成を 1 つでも入れると落ちる |
 | `scripts/check-i18n/policy.test.mjs`（16） | コメント除去（URL や regex を誤読しない）、行番号の保持、exempt リスト、`toLocaleString(undefined)` / `new Intl.X(undefined)` の検出、型付き locale 変数を**違反にしない**こと、gate 自身が `src/**` に対して clean であること |
-| `scripts/capture-i18n/unicode-slug.test.mjs`（14） | WebP 限定・サイズ予算・RIFF ヘッダ、反実仮想 slugify の実測値、evidence が**出荷済みポリシー由来**であること、レポートが「証明していないこと」を明記すること |
+| `pnpm run i18n:policy:check`（fixture） | WebP 限定・サイズ予算・RIFF ヘッダ、反実仮想 slugify の実測値、evidence が**出荷済みポリシー由来**であること、レポートが「証明していないこと」を明記すること |
 
 ローカル実測: `pnpm exec vitest run src/i18n/` = **89 passed**、
 `pnpm exec vitest run src/i18n/ src/portfolio/data/schema.test.ts src/reactions/ src/home/reactions/` = **222 passed**（9 files）、
 `node --test scripts/check-i18n/policy.test.mjs` = **16 passed**、
-`node --test scripts/capture-i18n/unicode-slug.test.mjs` = **14 passed**。
+`pnpm run i18n:policy:check` = **17 fixture rows** を判定する。
 
 ## 5. CI gate（`pnpm run i18n:policy:check`）
 
@@ -167,8 +171,7 @@ pnpm run i18n:policy:check                 # 判断表と出荷済みソース�
 pnpm exec vitest run src/i18n/             # policy の契約テスト
 pnpm exec vitest run src/portfolio/data/schema.test.ts
 node --test scripts/check-i18n/policy.test.mjs
-node --test scripts/capture-i18n/unicode-slug.test.mjs
-pnpm run capture:i18n-verification         # 検証画面を再生成（docs/verification/i18n/*.webp）
+pnpm run i18n:policy:check   # fixture row の判定（画面の再生成は Issue #1621 で撤去）
 ```
 
 capture は外部通信 0 件・deploy なし・secret 読み出しなしのローカル処理である。

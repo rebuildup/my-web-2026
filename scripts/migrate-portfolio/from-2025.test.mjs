@@ -3,12 +3,13 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { sqlLiteral } from '../lib/sql.mjs';
 
 /**
  * `scripts/migrate-portfolio/from-2025.mjs` pure helper tests.
  *
- * The script's `--apply` path shells out to `wrangler d1 execute`
- * (a real CLI sub-process) which we cannot exercise from a unit
+ * The script's `--apply` path shells out to the shared cf D1 driver
+ * (a real `cf` CLI sub-process) which we cannot exercise from a unit
  * test, and its `--dry-run` path reads both the classification
  * artifact AND the legacy SQLite files (also an external side
  * effect). We instead extract the pure helper functions and assert
@@ -18,7 +19,9 @@ import { fileURLToPath } from 'node:url';
  *   - `deriveSlug(legacyId)`  — lowercase, dash-joined, regex-bound
  *   - `linkKindFromUrl(href)` — host → portfolio_link.kind inference
  *   - `parseIsoMs(value)`     — ISO 8601 → Unix ms (null on failure)
- *   - `sqlEscape(value)`      — SQL literal escape (NULL or single-quoted)
+ *   - `sqlEscape(value)`      — SQL literal escape; the implementation is
+ *                              `scripts/lib/sql.mjs` (`sqlLiteral`), which is why it is
+ *                              no longer extracted from this script
  *   - `partitionMarkdownBySection(body)` — heading-keyword section mapping
  *
  * The extraction approach (regex slicing + Function constructor) is
@@ -48,7 +51,7 @@ function loadHelpers() {
 	const slugFn = new Function(`${extract('deriveSlug')}; return deriveSlug;`)();
 	const linkFn = new Function(`${extract('linkKindFromUrl')}; return linkKindFromUrl;`)();
 	const dateFn = new Function(`${extract('parseIsoMs')}; return parseIsoMs;`)();
-	const escFn = new Function(`${extract('sqlEscape')}; return sqlEscape;`)();
+	const escFn = sqlLiteral;
 	const partFn = new Function(
 		`${extractConstant('HEADING_TO_SECTION')} ${extract('partitionMarkdownBySection')}; return partitionMarkdownBySection;`,
 	)();

@@ -8,7 +8,7 @@ import { vStackGap10 } from '../../../../editorial/primitives/type/shared-styles
  *
  * The section renders the shipped fixture itself rather than a copy of
  * it, so the public screen and the Storybook story and the Chromium
- * capture (`scripts/capture-a11y/code/snippet.mjs`) are the same DOM.
+ * capture (`scripts/check-table/code-a11y.mjs`) are the same DOM.
  *
  * At 375 px the four fixture states are where the Issue's completion
  * condition is visible: each table and each code block keeps its scroll

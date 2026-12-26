@@ -67,6 +67,7 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { escapeHtml as htmlEscape } from '../lib/text/escape.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
@@ -559,7 +560,7 @@ async function startPreview(port) {
 
 function stopPreview(child) {
 	if (!child || child.exitCode !== null) return;
-	// `detached: true` puts the whole bootstrap → pnpm → vite → wrangler
+	// `detached: true` puts the whole bootstrap → pnpm → vite → workerd
 	// chain in one process group, so a negative PID reaps the tree
 	// instead of orphaning an inspector on port 9229 for the next run.
 	try {
@@ -737,14 +738,6 @@ function collectFailures(rows) {
 
 function dataUri(png) {
 	return `data:image/png;base64,${png.toString('base64')}`;
-}
-
-function htmlEscape(value) {
-	return String(value)
-		.replace(/&/g, '&amp;')
-		.replace(/</g, '&lt;')
-		.replace(/>/g, '&gt;')
-		.replace(/"/g, '&quot;');
 }
 
 /**

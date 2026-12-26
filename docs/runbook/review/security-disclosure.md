@@ -38,7 +38,7 @@ literal を repository に書けば `pnpm run secret:scan` が fail するのが
 
 禁止される操作（`prohibited_operations`）:
 
-1. **値列挙** — `infisical secrets …` / `wrangler secret list` /
+1. **値列挙** — `infisical secrets …` / secret 値を表示する listing /
    `printenv` / `cat .dev.vars`。比較は status-only の専用
    script が行う。
 2. **本番再現** — 最初にProduction を叩くこと。再現は fixture か local の
@@ -179,16 +179,12 @@ $ pnpm run security:disclosure:check
 `verdict=OK` のとき、runbook の heading・duty の evidence・参照先・`pnpm run`
 command がすべて解決し、5 本の probe が期待どおりの verdict を返している。
 
-### スクリーンショット
+### レポート
 
-コミット済み検証物
-[`docs/verification/security/disclosure-runbook.webp`](../../verification/security/disclosure-runbook.webp)
-は上記と同じ evaluator と fixture から生成した report の撮影である
-（`pnpm run verify:security-disclosure-screenshot`）。Issue が `.png` と
-書いているが、同ディレクトリの他 artefact と同じく WebP で納める（Playwright
-は WebP を書けないため、メモリ上の capture を `sharp` で再エンコードし、
-途中 PNG は作らない）。**画像は証拠であって判定の代用ではない** — 判定は
-exit code と `node --test scripts/check-security/disclosure.test.mjs` が担う。
+`pnpm run security:disclosure:report` は上記と同じ evaluator と fixture から
+report を `.tmp/` に描画する（画像版の renderer は Issue #1621 で削除）。
+**レポートは証拠であって判定の代用ではない** — 判定は exit code と
+`node --test scripts/check-security/disclosure.test.mjs` が担う。
 
 ## 10. 異常時の観測と手順
 
@@ -248,8 +244,6 @@ gate 側）。
   evaluator と CLI（status-only）。
 - [`scripts/check-security/disclosure.test.mjs`](../../../scripts/check-security/disclosure.test.mjs) —
   判定の権威。
-- [`scripts/reports/platform/make-security.mjs`](../../../scripts/reports/platform/make-security.mjs) —
-  report / スクリーンショット生成。
 - [`docs/security.md`](../../security.md) — 公開されている security policy。
 - [`docs/security/well-known.md`](../../security/well-known.md) — Issue #468。
 - [`docs/runbook/secrets/infisical.md`](../secrets/infisical.md) — secret の SoT と

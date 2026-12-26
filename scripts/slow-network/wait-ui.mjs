@@ -68,7 +68,6 @@
  *   --no-screenshot      skip the capture
  */
 
-import { execFileSync, spawn } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { arch, platform as osPlatform, release as osRelease } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -76,6 +75,15 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 import { applyMigrations } from '../d1/driver.mjs';
+import {
+	SCREENSHOT_BUDGET_BYTES,
+	SCREENSHOT_MAX_WIDTH,
+	SCREENSHOT_QUALITY,
+	screenshotBudgetVerdict,
+} from '../lib/report/capture.mjs';
+import { isLoopbackOrigin } from '../lib/runtime/measure/loopback.mjs';
+import { startPreview, stopPreview, waitForServer } from '../lib/runtime/measure/preview.mjs';
+import { git, playwrightVersion } from '../lib/runtime/measure/run-identity.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
@@ -121,29 +129,6 @@ export const FEEDBACK_TOLERANCE_MS = SAMPLE_INTERVAL_MS;
  * question, not a performance budget (Issue #386 owns budgets).
  */
 export const COLD_LOAD_BUDGET_MS = 30_000;
-
-/**
- * Committed captures are WebP: width cap, quality, size budget.
- *
- * Chromium can only write PNG, and the Issue names a `.png` path, but a
- * verification artefact does not justify a large binary in the tree. The
- * capture is converted with `sharp` and the temporary PNG is deleted; the
- * committed file is the `.webp` sibling of the Issue's path (the
- * substitution is stated in the PR body and in
- * `docs/verification/perf/slow-network-state.md`).
- */
-export const SCREENSHOT_MAX_WIDTH = 1600;
-export const SCREENSHOT_QUALITY = 80;
-export const SCREENSHOT_BUDGET_BYTES = 300 * 1024;
-
-/** Whether a capture fits the verification-artefact budget (pure). */
-export function screenshotBudgetVerdict(bytes) {
-	return {
-		bytes,
-		kb: Math.round(bytes / 1024),
-		withinBudget: bytes <= SCREENSHOT_BUDGET_BYTES,
-	};
-}
 
 /**
  * How the outlet is classified for ONE sample (pure).
@@ -413,32 +398,6 @@ export function withCompareFailure(verdict, comparePath, error) {
 		`--compare input could not be read: ${comparePath} (${error})`,
 	];
 	return { ...verdict, pass: false, status: 'FAIL', failures };
-}
-
-/**
- * Whether an origin is a loopback target (pure).
- *
- * The harness clicks real navigation controls against a real server, so a
- * non-loopback `--base-url` can mutate a shared or production database
- * while the report still records `productionTouched: false`. A remote
- * target is therefore an explicit opt-in, never the default.
- */
-export function isLoopbackOrigin(value) {
-	let url;
-	try {
-		url = new URL(value);
-	} catch {
-		return false;
-	}
-	if (url.protocol !== 'http:' && url.protocol !== 'https:') return false;
-	const hostname = url.hostname.replace(/^\[|\]$/g, '').toLowerCase();
-	if (hostname === 'localhost' || hostname.endsWith('.localhost')) return true;
-	if (hostname === '::1' || hostname === '0:0:0:0:0:0:0:1') return true;
-	const ipv4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(hostname);
-	if (!ipv4) return false;
-	const octets = ipv4.slice(1).map(Number);
-	if (octets.some((octet) => octet > 255)) return false;
-	return octets[0] === 127;
 }
 
 /**
@@ -889,15 +848,6 @@ export const DOCUMENT_STAMP_SOURCE = `(() => {
   }
 })();`;
 
-/** A gate the chunk route handler can be parked on. */
-function _createGate() {
-	let release = () => {};
-	const promise = new Promise((resolveGate) => {
-		release = resolveGate;
-	});
-	return { promise, release };
-}
-
 /** Leg `cold-load` — one cold document load per representative route. */
 async function runColdLoads(context, { baseUrl, budgetMs, cpuThrottle, networkCondition }) {
 	const loads = [];
@@ -995,31 +945,6 @@ async function waitForHydration(page) {
 	);
 }
 
-async function waitForServer(url, timeoutMs = 60_000) {
-	const deadline = Date.now() + timeoutMs;
-	while (Date.now() < deadline) {
-		try {
-			const res = await fetch(url, { redirect: 'follow' });
-			if (res.ok) return true;
-		} catch {
-			/* not up yet */
-		}
-		await new Promise((r) => setTimeout(r, 400));
-	}
-	return false;
-}
-
-function startPreview(port) {
-	const child = spawn(
-		process.execPath,
-		[join(REPO_ROOT, 'node_modules', 'vite', 'bin', 'vite.js'), 'preview', '--port', String(port)],
-		{ cwd: REPO_ROOT, stdio: ['ignore', 'pipe', 'pipe'] },
-	);
-	child.stdout.on('data', () => {});
-	child.stderr.on('data', (chunk) => process.stderr.write(`[preview] ${chunk}`));
-	return child;
-}
-
 /**
  * Prepare the LOCAL D1 state the same way Playwright's bootstrap does.
  *
@@ -1043,23 +968,6 @@ function prepareLocalDatabase() {
 			`slow-network-wait-ui: WARNING — local D1 preparation failed (${error?.message ?? error}); pages that read D1 may answer with a failure surface\n`,
 		);
 		return false;
-	}
-}
-
-function git(args) {
-	try {
-		return execFileSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8' }).trim();
-	} catch {
-		return 'unknown';
-	}
-}
-
-function playwrightVersion() {
-	try {
-		const pkg = JSON.parse(readFileSync(join(REPO_ROOT, 'package.json'), 'utf8'));
-		return pkg.devDependencies?.['@playwright/test'] ?? 'unknown';
-	} catch {
-		return 'unknown';
 	}
 }
 
@@ -1451,7 +1359,7 @@ async function main() {
 		return report.verdict.pass;
 	} finally {
 		if (browser) await browser.close().catch(() => {});
-		if (preview) preview.kill();
+		stopPreview(preview);
 	}
 }
 

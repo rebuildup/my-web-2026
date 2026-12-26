@@ -254,7 +254,6 @@ export const STACK_SECTIONS: readonly StackSection[] = [
 					'個人プラットフォームを 1 つの deployment 単位で運用するため。サーバー管理を持たず、バインディング宣言だけでデータ層を構成できる点が採用理由です。',
 				version: { kind: 'profile', key: 'runtime' },
 				evidence: [
-					evidence('wrangler.jsonc', 'wrangler.jsonc'),
 					evidence('cloudflare.config.ts', 'cloudflare.config.ts'),
 					evidence('architecture.md', 'docs', 'architecture.md'),
 				],
@@ -339,7 +338,7 @@ export const STACK_SECTIONS: readonly StackSection[] = [
 					'Workers と同一基盤で動く管理対象の SQL ストアが必要なため。外部 DB の運用を持ち込まない判断です。',
 				version: { kind: 'none' },
 				evidence: [
-					evidence('wrangler.jsonc', 'wrangler.jsonc'),
+					evidence('cloudflare.config.ts', 'cloudflare.config.ts'),
 					evidenceDir('migrations/', 'migrations'),
 					evidence('architecture.md', 'docs', 'architecture.md'),
 				],
@@ -353,7 +352,7 @@ export const STACK_SECTIONS: readonly StackSection[] = [
 					'画像バイナリを Worker の応答や git に載せないため。公開可否の判定は portfolio obligation が所有します。',
 				version: { kind: 'none' },
 				evidence: [
-					evidence('wrangler.jsonc', 'wrangler.jsonc'),
+					evidence('cloudflare.config.ts', 'cloudflare.config.ts'),
 					evidence('architecture.md', 'docs', 'architecture.md'),
 				],
 			},
@@ -366,7 +365,7 @@ export const STACK_SECTIONS: readonly StackSection[] = [
 					'静的ファイルを Worker 実行なしで配れるため。HTML 文書は TanStack Start が担い、assets binding がその手前を受けます。',
 				version: { kind: 'none' },
 				evidence: [
-					evidence('wrangler.jsonc', 'wrangler.jsonc'),
+					evidence('cloudflare.config.ts', 'cloudflare.config.ts'),
 					evidence('vite.config.ts', 'vite.config.ts'),
 				],
 			},
@@ -616,7 +615,7 @@ export const STACK_SECTIONS: readonly StackSection[] = [
 				id: 'github-actions-delivery',
 				name: 'GitHub Actions',
 				responsibility:
-					'本番デリバリーにおける検証専用の実行環境。`ci.yml` の validate job が format・lint・architecture・version・typecheck・test・build・wrangler dry-run を実行し、release PR と `ui-change` label の PR、`main` / release branch への push で Playwright E2E が走ります。`prod-smoke.yml` は operator が手動で起動する diagnostic で、push event には繋がっていません。',
+					'本番デリバリーにおける検証専用の実行環境。`ci.yml` の validate job が format・lint・architecture・version・typecheck・test・build・cf deploy dry-run を実行し、release PR と `ui-change` label の PR、`main` / release branch への push で Playwright E2E が走ります。`prod-smoke.yml` は operator が手動で起動する diagnostic で、push event には繋がっていません。',
 				reason:
 					'本番デプロイ権限は Cloudflare Workers Builds に限定するため、deploy 用の workflow は意図的に存在しません。',
 				version: { kind: 'undetermined' },

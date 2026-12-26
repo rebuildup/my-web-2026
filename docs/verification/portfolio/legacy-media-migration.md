@@ -1,5 +1,9 @@
 # 旧サイト メディア移行の検証記録 (Issue #850)
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 > `scripts/migrate/legacy-media.mjs` が旧 SQLite の `media` BLOB を R2 へ
 > 移し `portfolio_media` 行を生成する行為の、実測値に基づく検証記録。
 > 検証画像: `docs/verification/portfolio/legacy-media-migration.webp`。

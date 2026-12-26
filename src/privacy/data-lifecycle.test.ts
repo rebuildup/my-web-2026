@@ -31,7 +31,7 @@ import {
  *
  * The published-HTML half (the same claim scan plus "the registry's
  * facts really are in the served document") lives in
- * `test/contract/privacy/data-lifecycle.test.ts`, because only the Worker
+ * `tests/contract/privacy/data-lifecycle.test.ts`, because only the Worker
  * can render a real document.
  */
 

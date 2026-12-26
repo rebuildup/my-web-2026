@@ -372,7 +372,7 @@ data / schema / 純ロジックが混在するため、**ファイル 1 個ず�
 | `src/keyboard/geometry.ts` | `note` は型に存在するが **描画されない**（`KeyboardDiagram` / `KeyboardPage` は `rows` と `caps` しか読まない）。位置の定義であって表示文ではない |
 | `src/keyboard/types.ts` | 純型定義。日本語は doc comment にしかなく、抽出器はコメント行を無視する |
 | `src/keyboard/parse/kanata.ts` / `src/keyboard/parse/onishi.ts` | パーサ。日本語を持たない（解析注記は固定の英語コード） |
-| `src/keyboard/index.ts` / `src/keyboard/components/index.ts` | 再輸出のみ。日本語を持たない |
+| `src/keyboard/index.ts` | 再輸出のみ。日本語を持たない（`components/index.ts` は Issue #1619 で撤去） |
 | `src/legal/inventory.ts` | 記録の **schema reader**。`J` 系の finding は **Storybook サンプルの中だけ**に描画され、公開面には出ない |
 | `src/legal/inventory-table.ts` | Storybook の roster 射影。公開面に載ることはない |
 | `src/portfolio/notion/snapshot.json` | `scripts/sync/portfolio-notion.mjs` が owner 管理の Notion データソースから書き出す生成 projection。本文はこの repository で著されたものではなく、expression 単位の owner review record は存在できない（ingest のたびに gate が再オープンするため）。copy を黙って落とすのではない — `scripts/check-stale/content-review.mjs` は同じ本文を article source `notion-import` として宣言しており、そこでは `unobserved` として report され、reviewed とは決して扱われない |
@@ -452,12 +452,9 @@ node scripts/check-text/editorial-approval.mjs --base=release-0-7-0 \
 
 # fixture による 4 状態の検証
 node --test scripts/check-text/editorial-approval.test.mjs
-
-# 検証画像（WebP）を再生成
-pnpm run verify:copy-editorial-approval-screenshot -- --base=origin/release-0-7-0
 ```
 
-fixture は `test/fixtures/copy/editorial-approval/` に 7 件ある。
+fixture は `scripts/check-text/fixtures/editorial-approval/` に 7 件ある。
 
 | fixture | verdict | 何を証明するか |
 | --- | --- | --- |
@@ -466,12 +463,11 @@ fixture は `test/fixtures/copy/editorial-approval/` に 7 件ある。
 | `agent-recorded.json` | `not run` | agent が書いた記録（`ownerConfirmation: "unconfirmed"`）は owner 承認にならない (Issue #720) |
 | `pending.json` | `not run` | owner がまだ決めていない記録（`decision: "pending"`, `reviewer: null`）は承認にならない (Issue #754) |
 | `rejected.json` | `fail` | owner が拒否した変更集合 |
-| `stale-approval.json` | `fail` | 別の文面への承認は流用できない |
+| `stale.json` | `fail` | 別の文面への承認は流用できない |
 | `not-applicable.json` | `not applicable` | 公開日本語が変わらない PR はレビュー不要 |
 
-検証画像: [`docs/verification/copy/editorial-approval-gate.webp`](../../verification/copy/editorial-approval-gate.webp)
-（検証記録は
-[`docs/verification/copy/editorial-approval-gate.md`](../../verification/copy/editorial-approval-gate.md)）。
+検証記録は
+[`docs/verification/copy/editorial-approval-gate.md`](../../verification/copy/editorial-approval-gate.md)。
 
 ## 9. 関連 Issue との重複回避
 

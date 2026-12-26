@@ -72,6 +72,7 @@ import {
 	parseCacheControl,
 	policyById,
 } from '../lib/runtime/policy.mjs';
+import { escapeHtml } from '../lib/text/escape.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
@@ -164,13 +165,13 @@ export function buildTargets(asset) {
 	targets.push({ id: 'mutable-static-asset', path: '/favicon.svg' });
 	// Content-addressed R2 bytes. Probing it needs a stored image id,
 	// which no local fixture guarantees; the policy is asserted in
-	// `test/contract/reactions/images.test.ts` through the Worker
+	// `tests/contract/reactions/images.test.ts` through the Worker
 	// entry (`SELF.fetch`), because a router-level call would bypass the
 	// boundary default this row has to survive.
 	targets.push({
 		id: 'reaction-image',
 		path: null,
-		note: 'needs a stored reaction image id; asserted through the Worker entry in test/contract/reactions/images.test.ts',
+		note: 'needs a stored reaction image id; asserted through the Worker entry in tests/contract/reactions/images.test.ts',
 	});
 	for (const path of PERSONAL_PAGE_PATHS) targets.push({ id: 'personal-page', path });
 	targets.push({ id: 'admin-page', path: '/admin/login' });
@@ -521,10 +522,6 @@ export function envBlock(baseUrl, browserVersion) {
 		runtime: `Node ${process.version}`,
 		measuredAt: new Date().toISOString(),
 	};
-}
-
-export function escapeHtml(value) {
-	return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 /** Markdown rendering — the form a PR body or a CI log can show inline. */
@@ -898,3 +895,5 @@ async function main() {
 if (import.meta.url === `file://${process.argv[1]}`) {
 	process.exitCode = await main();
 }
+
+export { escapeHtml };

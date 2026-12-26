@@ -103,7 +103,7 @@ function localApiModeBinding(isProduction: boolean): {
  *
  * The runtime contract therefore lives in `src/cloudflare/data-source.ts`
  * (it owns what the values MEAN), and this file restates the three
- * strings it needs. `test/contract/platform/data-source.test.ts` asserts
+ * strings it needs. `tests/contract/platform/data-source.test.ts` asserts
  * that every value declared here is recognised by the runtime, so the
  * two cannot drift apart silently.
  */

@@ -9,7 +9,7 @@
  * APIs** (ADR-0011). Rendering `/` therefore makes the Worker call
  * its OWN origin — and in this pool the request origin is a public
  * host name (`https://example.com`, and `https://rebuildup.dev` in
- * `test/contract/edge/cors.test.ts`), so every home render used to
+ * `tests/contract/edge/cors.test.ts`), so every home render used to
  * spend real DNS + TLS + round-trip time on the open internet, and
  * `cors.test.ts` used to send that traffic to the **production**
  * origin.

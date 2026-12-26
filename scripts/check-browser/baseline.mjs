@@ -60,9 +60,10 @@
  * by CI: the gate must stay offline and hermetic.
  */
 
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { walkFiles as walk } from '../lib/files/tree.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 export const DEFAULT_MANIFEST = 'quality/ui/browser-baseline.json';
@@ -133,12 +134,6 @@ function compareVersions(a, b) {
 		if (l !== r) return l < r ? -1 : 1;
 	}
 	return 0;
-}
-
-function _maxVersion(versions) {
-	return versions
-		.filter(Boolean)
-		.reduce((best, v) => (compareVersions(v, best) > 0 ? v : best), null);
 }
 
 function formatList(items, render = (item) => item) {
@@ -337,25 +332,6 @@ export function loadManifest(manifestPath) {
 /* ------------------------------------------------------------------ *
  * file collection
  * ------------------------------------------------------------------ */
-
-function walk(dir, out = []) {
-	let entries;
-	try {
-		entries = readdirSync(dir, { withFileTypes: true });
-	} catch {
-		return out;
-	}
-	for (const entry of entries.sort((a, b) => (a.name < b.name ? -1 : 1))) {
-		const path = join(dir, entry.name);
-		if (entry.isDirectory()) {
-			if (entry.name === 'node_modules' || entry.name === '.tmp') continue;
-			walk(path, out);
-			continue;
-		}
-		if (entry.isFile()) out.push(path);
-	}
-	return out;
-}
 
 function matchesExtension(path, extensions) {
 	return extensions.some((extension) => path.endsWith(extension));

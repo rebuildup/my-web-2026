@@ -6,7 +6,7 @@
 > この document はその gate の**検証記録**であり、gate 実行の仕様書では
 > ない。
 
-![route × quality gate coverage](route-quality-coverage.webp)
+route × quality gate coverage
 
 ## before / after と合格基準
 
@@ -40,7 +40,6 @@ performance / a11y / cross_browser / security_headers の閾値（95 点、viola
 ```bash
 pnpm run routes:quality:check            # gate 単体（exit code が合格基準）
 pnpm run routes:quality:report           # .tmp/route-quality-report.html を再生成
-pnpm run verify:route-quality-screenshot # 上記 HTML を WebP 化して docs/verification/quality/ へ
 ```
 
 CI では `validate:fast` の静的チェック列の終端、`publication:check` の直後かつ

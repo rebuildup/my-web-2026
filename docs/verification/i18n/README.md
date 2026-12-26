@@ -1,5 +1,9 @@
 # Verification — i18n artifacts
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 This directory holds the committed screenshots for five verification
 tickets:
 
@@ -36,21 +40,16 @@ no approved source in this repository yet.
 
 ## How to reproduce it
 
-```sh
-# 1. render the comparison report from the shipped adapter
-node --experimental-strip-types scripts/intl/format-report.mjs
+The two harnesses that produced this record (`scripts/intl/format-report.mjs`
+and `scripts/intl/format-shoot.mjs`) were removed in Issue #1619: neither had a
+`package.json` entry, a doc outside this record, or an importer, so they were
+recorded debt that no operator path reached. The committed artefact and the
+measured rows above stand as the record; reproducing them again would mean
+re-writing the harness, not re-running a shipped command.
 
-# 2. screenshot it into docs/verification/i18n/intl-date-number.webp
-node scripts/intl/format-shoot.mjs
-```
-
-Step 1 writes `.tmp/intl-date-number.html` (gitignored). Step 2
-renders that document in headless Chromium and writes the WebP. The
-intermediate PNG stays in `.tmp/` and is never committed.
-
-`--experimental-strip-types` is what lets plain Node load the
-TypeScript adapter; it is a no-op on Node >= 23 and required on the
-repository's minimum (Node 22.18).
+The comparison itself is still asserted: the same fixture is a Storybook
+preview (`home/LocaleComparison`) and the adapter has its own unit tests
+(`src/home/text/format.test.ts`, `src/home/text/format.compare.test.ts`).
 
 The same comparison is available as a Storybook preview
 (`home/LocaleComparison`) and is asserted in
@@ -108,7 +107,7 @@ cannot drift from the code. The report, scope and reproduction commands
 are in [`unicode-slug-validation.md`](unicode-slug-validation.md).
 
 ```sh
-pnpm run capture:i18n-verification
+pnpm run i18n:policy:check   # 撮影 entry point は Issue #1621 で撤去
 ```
 
 The script imports the shipped modules directly, uses no network, and
@@ -170,10 +169,9 @@ The report, the measured numbers, the reproduction commands and the
 ```sh
 # the CI half (no browser, no network)
 pnpm exec vitest run src/i18n/locale/pseudo.test.ts
-node --experimental-strip-types --test scripts/capture-pseudo/locale-stress.test.mjs
+pnpm run i18n:policy:check
 
 # the browser half: regenerate the artefact
-pnpm run capture:pseudo-locale
 ```
 
 The browser half needs the network (it loads the same webfont the

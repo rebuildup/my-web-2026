@@ -47,12 +47,6 @@ function bodySections(model) {
 	return (model.sections ?? []).filter((s) => s.inFlow !== false);
 }
 
-function _blockArea(section, kinds) {
-	return (section.blocks ?? [])
-		.filter((b) => kinds.includes(b.kind))
-		.reduce((sum, b) => sum + (b.area ?? 0), 0);
-}
-
 function maxBlockAreaRatio(model) {
 	const content =
 		model.metrics?.contentArea ?? model.document?.height * (model.document?.width ?? 1);

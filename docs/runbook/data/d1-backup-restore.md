@@ -35,10 +35,10 @@ unreadable / partial / digest 不一致は手順の一部であり、抜け道�
 ## 2. 適用範囲と禁止事項
 
 - この repository が自動実行するのは **local fixture のみ**:
-  [`test/contract/d1/archive-restore.test.ts`](../../../test/contract/d1/archive-restore.test.ts)
+  [`tests/contract/d1/archive-restore.test.ts`](../../../tests/contract/d1/archive-restore.test.ts)
   が workerd の local `env.DB` に対して seed → export → drop → import →
   read-back を行う。整数精度の境界は
-  [`test/contract/d1/integer-precision.test.ts`](../../../test/contract/d1/integer-precision.test.ts)
+  [`tests/contract/d1/integer-precision.test.ts`](../../../tests/contract/d1/integer-precision.test.ts)
   が同じ binding に対して検証する（Issue #701）。
 - **production の D1 に対して export / import / drop を実行しない。**
   canonical な production database id を引数に取る操作は、この手順の
@@ -49,7 +49,7 @@ unreadable / partial / digest 不一致は手順の一部であり、抜け道�
 - `cf` は D1 を **remote 既定**で扱う。`cf d1 ... --local` を省略した
   コマンドは本手順では使用しない。local 操作は
   `--persist-to .tmp/d1state` まで含めて明示する。
-- `wrangler` を使う場合も、`--remote` の対象が**自分が作った使い捨ての
+- `cf` を使う場合も、`--remote` の対象が**自分が作った使い捨ての
   テスト DB** であることを実行前に確認する。production の database id を
   コマンドラインに置かない。
 - **値を表示しない。** `SELECT *` の結果、row の内容、row の先頭文字列、
@@ -61,11 +61,7 @@ unreadable / partial / digest 不一致は手順の一部であり、抜け道�
 ### 3.1 local fixture proof（credential 不要・本番非接触）
 
 ```bash
-pnpm run d1:backup:proof
-# 検証レポート（Issue が求めるスクリーンショットの生成元）
-pnpm run verify:d1-archive-restore-screenshot
-#   -> .tmp/d1-archive-restore.html
-#   -> docs/verification/security/d1-archive-restore.webp
+pnpm run d1:backup:proof    # 7 ケース。これが判定
 ```
 
 suite は 7 ケースを実行する。
@@ -87,7 +83,7 @@ suite は 7 ケースを実行する。
 ### 3.1.1 整数精度の fixture（Issue #701）
 
 同じ `pnpm run d1:backup:proof` が
-[`test/contract/d1/integer-precision.test.ts`](../../../test/contract/d1/integer-precision.test.ts)
+[`tests/contract/d1/integer-precision.test.ts`](../../../tests/contract/d1/integer-precision.test.ts)
 も実行する。比較の基準は **fixture に書かれたリテラル**であり、export した
 文書の値ではない。export した値と比較すると、両者が同じ丸め後の値を持つの
 で通ってしまうため。
@@ -121,7 +117,7 @@ suite は 7 ケースを実行する。
    export を 1 つ取得し、ファイルの digest と table 件数を記録する。
    出力は digest / 件数のみ。row 値は表示しない。
    export は Cloudflare dashboard の D1 export や operator が管理する
-   `wrangler d1 export` など、repository script ではない surface を使う。
+   `cf d1 export` など、repository script ではない surface を使う。
    `--remote` を渡す場合は、対象がテスト DB であることを先に確認する。
 
 4. 復元可能性を壊す
@@ -289,14 +285,10 @@ int64 を正確に保持し（SQLite の JSON surface は 9223372036854775807 �
   export / parse / restore の契約（status-only）。
 - [`src/cloudflare/d1/numeric.ts`](../../../src/cloudflare/d1/numeric.ts) —
   D1 と JavaScript の数値境界の規則（Issue #701）。
-- [`test/contract/d1/archive-restore.test.ts`](../../../test/contract/d1/archive-restore.test.ts) —
+- [`tests/contract/d1/archive-restore.test.ts`](../../../tests/contract/d1/archive-restore.test.ts) —
   local workerd D1 に対する 7 ケース。
-- [`test/contract/d1/integer-precision.test.ts`](../../../test/contract/d1/integer-precision.test.ts) —
+- [`tests/contract/d1/integer-precision.test.ts`](../../../tests/contract/d1/integer-precision.test.ts) —
   整数精度の fixture（Issue #701）。
-- [`scripts/reports/data/restore-report.mjs`](../../../scripts/reports/data/restore-report.mjs) —
-  検証レポートと WebP の生成元。
-- [`docs/verification/security/d1-archive-restore.webp`](../../verification/security/d1-backup-restore.webp) —
-  Issue #461 の検証画像。
 - [`docs/runbook/data/r2-media-restore.md`](r2-media-restore.md) —
   同じ「復元したことを read-back で証明する」契約。
 - [`docs/runbook/secrets/infisical.md`](../secrets/infisical.md) —

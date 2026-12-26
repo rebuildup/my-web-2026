@@ -1,7 +1,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { executableMarkupFindings } from '../../../test/fixtures/markdown-xss-fixtures.ts';
+import { executableMarkupFindings } from '../../../tests/fixtures/markdown/xss.ts';
 import { PortfolioMarkdown } from '../components/Markdown.tsx';
 import { BLOCKED_LINK_CLASS, parseMarkdown } from './lexer.ts';
 import { sanitizeNotionHtml } from './notion.ts';

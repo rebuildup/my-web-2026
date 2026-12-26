@@ -82,9 +82,15 @@
  */
 
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { runGate } from '../lib/gate-main.mjs';
+
+import { matchBrace } from '../lib/text/a11y-html.mjs';
+
+export { matchBrace };
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { REPO_ROOT, lineAt, stripComments, toRepoPath } from '../lib/files/source-scan.mjs';
+import { findTagEnd as findTagClose } from '../lib/text/a11y-html.mjs';
 
 /** The criteria every rule in this gate answers to. */
 export const WCAG = [
@@ -340,33 +346,6 @@ export function exclusionFor(relativePath) {
  * Style-object parsing
  * ------------------------------------------------------------------ */
 
-/** The index of the `}` that matches the `{` at `start` (pure). */
-export function matchBrace(text, start) {
-	let depth = 0;
-	let quote = null;
-	for (let index = start; index < text.length; index += 1) {
-		const char = text[index];
-		if (quote) {
-			if (char === '\\') {
-				index += 1;
-				continue;
-			}
-			if (char === quote) quote = null;
-			continue;
-		}
-		if (char === '"' || char === "'" || char === '`') {
-			quote = char;
-			continue;
-		}
-		if (char === '{') depth += 1;
-		if (char === '}') {
-			depth -= 1;
-			if (depth === 0) return index;
-		}
-	}
-	return -1;
-}
-
 /** The index of the `)` that matches the `(` at `start` (pure). */
 export function matchParen(text, start) {
 	let depth = 0;
@@ -565,43 +544,6 @@ export function findStyleObjects(source) {
 		cursor = close + 1;
 	}
 	return objects;
-}
-
-/**
- * The index of the `>` that closes the start tag opened before `start`
- * (pure).
- *
- * Quote- and brace-aware, so a `>` inside an attribute string or a
- * `css({...})` expression does not end the tag.
- */
-export function findTagClose(source, start) {
-	let depth = 0;
-	let quote = null;
-	for (let index = start; index < source.length; index += 1) {
-		const char = source[index];
-		if (quote) {
-			if (char === '\\') {
-				index += 1;
-				continue;
-			}
-			if (char === quote) quote = null;
-			continue;
-		}
-		if (char === '"' || char === "'" || char === '`') {
-			quote = char;
-			continue;
-		}
-		if (char === '{') {
-			depth += 1;
-			continue;
-		}
-		if (char === '}') {
-			depth -= 1;
-			continue;
-		}
-		if (char === '>' && depth === 0) return index;
-	}
-	return -1;
 }
 
 /**
@@ -1652,17 +1594,7 @@ export function renderGateSummary(evidence) {
 }
 
 function main() {
-	let evidence;
-	try {
-		evidence = collectEvidence();
-	} catch (error) {
-		process.stderr.write(`cannot scan the repository: ${error.message}\n`);
-		return 2;
-	}
-	const report = `${renderGateSummary(evidence)}\n`;
-	if (evidence.violations.length > 0) process.stderr.write(report);
-	else process.stdout.write(report);
-	return evidence.violations.length === 0 ? 0 : 1;
+	return runGate({ collectEvidence, renderGateSummary });
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) {
@@ -1670,3 +1602,5 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import
 }
 
 export { main };
+
+export { findTagClose };

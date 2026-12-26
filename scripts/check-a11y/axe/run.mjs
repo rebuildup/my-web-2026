@@ -108,6 +108,7 @@ import {
 	stripComments,
 	toRepoPath,
 } from '../../lib/files/source-scan.mjs';
+import { escapeRegExp } from '../../lib/text/escape.mjs';
 
 /** The Issue this gate enforces. */
 export const ISSUE = '#392';
@@ -220,10 +221,6 @@ export function globToRegExp(pattern) {
 		source += escapeRegExp(char);
 	}
 	return new RegExp(`${source}$`);
-}
-
-function escapeRegExp(value) {
-	return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 /**

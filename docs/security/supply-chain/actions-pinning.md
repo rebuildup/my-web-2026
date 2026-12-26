@@ -235,7 +235,7 @@ pnpm run ci:pins:check \
 `scripts/check-workflow/pinning.test.mjs` asserts that exact rule
 set, so the screenshot and this section cannot drift apart silently.
 The rendered failure is
-[`actions-pin-check-fixture-fail.webp`](../../verification/supply-chain/actions-pin-check-fixture-fail.webp).
+`actions-pin-check-fixture-fail.webp`.
 
 ## 8. Repair procedure (修復手順)
 

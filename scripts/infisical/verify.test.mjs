@@ -357,6 +357,13 @@ describe('infisical-verify.mjs — stub-CLI value-handling invariant (Issue #467
 
 		mkdirSync(join(scriptsDir, 'infisical'), { recursive: true });
 		writeFileSync(join(scriptsDir, 'infisical/verify.mjs'), SOURCE);
+		// Issue #1619: the driver imports the workspace-id reader, so the
+		// isolated repo needs that module too.
+		mkdirSync(join(scriptsDir, 'lib/infisical'), { recursive: true });
+		writeFileSync(
+			join(scriptsDir, 'lib/infisical/project.mjs'),
+			readFileSync(resolve(HERE, '../lib/infisical/project.mjs'), 'utf8'),
+		);
 		writeFileSync(
 			join(repo, '.infisical.json'),
 			JSON.stringify(

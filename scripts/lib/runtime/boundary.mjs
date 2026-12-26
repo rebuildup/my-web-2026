@@ -525,14 +525,6 @@ export function classifyRoutes(routes) {
 	return { classified, violations };
 }
 
-/** URLs that belong in `sitemap.xml`, per the declared intent. */
-export function sitemapLocations(classified, origin = CANONICAL_ORIGIN) {
-	return classified
-		.filter((route) => route.intent.index === 'sitemap')
-		.map((route) => `${origin}${route.path === '/' ? '/' : route.path}`)
-		.sort();
-}
-
 /**
  * Parse a robots.txt body into groups. Lines before any `User-agent`
  * line are ignored; comments and blank lines are stripped.
@@ -1044,7 +1036,7 @@ export function evaluateIndexBoundary(input) {
  * would be accepted here. That is recorded as known looseness rather
  * than over-engineered — every sitemap page today declares its
  * canonical in `head()`, and the rendered half is asserted by
- * `test/contract/edge/index-boundary.test.ts`.
+ * `tests/contract/edge/index-boundary.test.ts`.
  */
 export function canonicalOf(rawSource) {
 	const source = stripComments(rawSource);

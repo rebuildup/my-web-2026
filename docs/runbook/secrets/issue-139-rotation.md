@@ -135,10 +135,10 @@ Driver pipeline:
 4. Read-back verify: HTTPS GET both secrets + `timingSafeEqual`
    against the in-process fresh value. Failure throws before any
    Worker mutation.
-5. Spawn `wrangler secret bulk -c wrangler.production.jsonc` with
-   stdin JSON `{ "BETTER_AUTH_SECRET": "<fresh>" }` (legacy binding
-   only).
-6. Verify: `wrangler secret list --format json` confirms
+5. Send a Cloudflare REST API Merge Patch via the Worker-secret
+   adapter (`scripts/_worker/secrets.mjs`) with
+   `{ "BETTER_AUTH_SECRET": "<fresh>" }` (legacy binding only).
+6. Verify: the Cloudflare secret-name listing confirms
    `BETTER_AUTH_SECRET` is present.
 
 The script will exit with status:
@@ -163,7 +163,7 @@ INFISICAL_TOKEN=<writer-token> pnpm run rotate:better-auth-secret -- --worker-re
 
 The driver reads the current `BETTER_AUTH_SECRET` from Infisical
 `prod` (HTTPS GET) — this is the fresh value just written — and
-writes it to the Worker via `wrangler secret bulk`. **No new value is
+writes it to the Worker via the Worker-secret adapter. **No new value is
 generated.** This is the safe recovery path; the alternative
 (re-running `--execute`) would generate a second fresh value,
 overwrite Infisical again, and leave the Worker inconsistent.
@@ -248,7 +248,7 @@ binding.
 | Step 2 (--execute) exit 1 | arg / preflight | fix env / args; rerun step 1 |
 | Step 2 (--execute) exit 2 | Infisical CLI failed | inspect Infisical state with `--verify-only`; if both secrets already hold fresh values, jump to step 3 (--worker-recovery); otherwise investigate CLI failure |
 | Step 2 (--execute) exit 3 | Infisical OK + Worker failed | run step 3 (--worker-recovery) |
-| Step 3 (--worker-recovery) fails | Wrangler bulk failed twice | investigate wrangler output; if Worker already shows fresh binding name, run step 4 to confirm; otherwise contact operator |
+| Step 3 (--worker-recovery) fails | Worker Merge Patch failed twice | investigate the adapter error output; if Worker already shows fresh binding name, run step 4 to confirm; otherwise contact operator |
 
 **Critical invariant:** under NO circumstance should the script
 roll Infisical `prod` back to the exposed legacy value. The legacy
@@ -259,9 +259,10 @@ value is the exposed one and is unsafe; rolling back re-uses it.
 - `infisical secrets` value-listing against the real environment
   (the originating incident). Use `--verify-only` (HTTPS GET of
   individual secrets, byte-equality comparison only) instead.
-- Direct `wrangler secret put` / `wrangler secret delete`
-  invocations. Use `wrangler secret bulk` with stdin JSON via
-  the rotation script.
+- Direct interactive secret-mutation CLI invocations (`put` /
+  `delete` style). Use the Worker-secret adapter
+  (`scripts/_worker/secrets.mjs`, Cloudflare REST API Merge Patch)
+  via the rotation script.
 - Re-running `--execute` after a partial failure (exit 3). Use
   `--worker-recovery` instead.
 - Shell-embedded secret values in argv, CI logs, GitHub Actions

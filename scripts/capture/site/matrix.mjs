@@ -4,7 +4,7 @@
  * Capture the boundary input-validation matrix artefact (Issue #450).
  *
  * The matrix is **measured**, not declared: it is printed by
- * `test/contract/edge/input-validation.test.ts`, which drives real HTTP
+ * `tests/contract/edge/input-validation.test.ts`, which drives real HTTP
  * requests through the production `externalBoundary` app inside the
  * local workerd pool (real D1 / R2 bindings, fixture API key). This
  * script runs that suite, extracts the table it prints, renders it as a
@@ -32,7 +32,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
-const TEST_FILE = 'test/contract/edge/input-validation.test.ts';
+const TEST_FILE = 'tests/contract/edge/input-validation.test.ts';
 const START = '<!-- input-validation-matrix:start -->';
 const END = '<!-- input-validation-matrix:end -->';
 const OUTPUT = 'docs/verification/security/input-validation-matrix.webp';

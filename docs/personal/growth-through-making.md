@@ -155,7 +155,6 @@
 - preview データ: src/routes/design-system/sections/widgets/GrowthThroughMaking.preview.ts
 - preview story: src/routes/design-system/sections/GrowthThroughMaking.stories.tsx（Storybook の Preview / Growth through making）
 - 一致検証: scripts/parity/site/through-making.test.mjs（pnpm run test が scripts/*.test.mjs を discovery する）
-- 検証画像: docs/verification/vision/growth-case-study-preview.webp（node scripts/capture-growth/through-making.mjs で再生成）
 
 ### 一致が壊れたら
 

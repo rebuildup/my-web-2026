@@ -90,16 +90,15 @@ fixture は local workerd の Miniflare D1 に作られる。**本番には一�
 **Better Auth が期限切れをどう扱うか**であり、この書き込み経路は本番の
 運用手順ではない。
 
-実測表（26 行）は
-[`docs/verification/security/api-key-scope-matrix.webp`](../../verification/security/api-key-scope-matrix.webp)。
-表の status / error code はレスポンスから読み戻した値で、契約から
+実測表（26 行）は `pnpm run verification:api-key-scope` が `.tmp/` に
+描画する。表の status / error code はレスポンスから読み戻した値で、契約から
 写したものではない。
 
 ### 手順
 
 ```bash
 # 実測（workerd pool。Key を実際に発行して実 HTTP を通す）
-pnpm exec vitest run test/contract/auth/key-scope.test.ts
+pnpm exec vitest run tests/contract/auth/key-scope.test.ts
 
 # 上記を実行してスクリーンショットを再生成（Playwright + sharp）
 pnpm run verification:api-key-scope
@@ -129,7 +128,7 @@ pnpm exec vitest run src/http/api-keys/middleware.test.ts
 ## 6. 本番を壊さないという制約
 
 - fixture の書き込み先は `@cloudflare/vitest-plugin` が run ごとに用意する
-  Miniflare D1 のみ。`wrangler d1 … --remote` も deploy も実行しない。
+  Miniflare D1 のみ。`cf d1 … --remote` も deploy も実行しない。
 - 本番に対する確認は destructive に行わない。本番で Key の状態を確かめる
   必要がある場合は、行を読み取る read-only 検査 +
   [`docs/runbook/secrets/api-key-rotation.md`](../../runbook/secrets/api-key-rotation.md)

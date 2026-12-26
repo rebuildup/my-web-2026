@@ -1,3 +1,4 @@
+import { isPlainObject } from '../lib/objects.mjs';
 /**
  * Dependency advisory gate logic (Issue #470).
  *
@@ -114,10 +115,6 @@ export class GateDefinitionError extends Error {
 		super(message);
 		this.name = 'GateDefinitionError';
 	}
-}
-
-function isPlainObject(value) {
-	return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 function requireString(value, label, { allowEmpty = false } = {}) {

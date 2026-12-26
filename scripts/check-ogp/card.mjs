@@ -31,7 +31,7 @@
  *   6. a `deferredSurfaces` entry (Issue #421's 記事) has grown a real
  *      route without its contract entry being written.
  *
- * The companion gate is `test/contract/media/ogp-card.test.ts`, which
+ * The companion gate is `tests/contract/media/ogp-card.test.ts`, which
  * proves each entry against real SSR HTML. This one proves the list is
  * complete; that one proves it is true.
  *
@@ -51,6 +51,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PRODUCTION_BETTER_AUTH_URL } from '../_cloudflare/contract.mjs';
+import { isSampleUnderRoute } from '../lib/route-id.mjs';
 import { evaluateSocialCards, renderHtmlReport, renderTextReport } from '../ogp/card-contract.mjs';
 import { parseHeadTags } from '../ogp/card.mjs';
 
@@ -74,20 +75,6 @@ const USAGE = `check-ogp-card — Open Graph / Twitter card gate (Issue #421)
 /** `fullPath: '/portfolio/$slug'` → the router's own published truth. */
 export function parseRoutePaths(source) {
 	return [...source.matchAll(/fullPath:\s*'([^']+)'/g)].map((match) => match[1]);
-}
-
-function escapeRegExp(value) {
-	return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-/** Is `sample` a concrete instance of the dynamic route `id`? */
-export function isSampleUnderRoute(id, sample) {
-	const pattern = id
-		.split('/')
-		.filter((segment) => segment.length > 0)
-		.map((segment) => (segment.startsWith('$') ? '[^/]+' : escapeRegExp(segment.replace(/_$/, ''))))
-		.join('/');
-	return new RegExp(`^/${pattern}$`).test(sample);
 }
 
 export function readContract() {

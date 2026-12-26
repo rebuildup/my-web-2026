@@ -33,6 +33,7 @@
 
 import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { join as joinNodePath } from 'node:path';
+import { escapeHtml } from '../text/escape.mjs';
 
 /**
  * Hooks pnpm may execute for an installed dependency. `prepare` is
@@ -440,7 +441,7 @@ function unquote(value) {
  * `node_modules` directory (scope directories one level down), the
  * `.pnpm` virtual-store slots, and each package's own nested
  * `node_modules`. Files a dependency merely *ships* — `examples/`,
- * `test/fixtures/`, `vendor/` — are not package boundaries: pnpm
+ * `tests/fixtures/`, `vendor/` — are not package boundaries: pnpm
  * never builds them, so counting their manifests would invent
  * install-time code that does not exist and make the gate fail on a
  * fixture. Records are keyed by realpath so the top-level symlink and
@@ -898,12 +899,6 @@ export function formatTextReport(audit, context = {}) {
 		'Status-only output: package names, versions, hook names and policy text. No secret value is read or printed by this audit.',
 	);
 	return lines.join('\n');
-}
-
-const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-
-function escapeHtml(value) {
-	return String(value).replace(/[&<>"']/g, (char) => HTML_ESCAPES[char]);
 }
 
 /**

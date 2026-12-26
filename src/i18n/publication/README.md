@@ -100,18 +100,18 @@ node scripts/check-text/i18n.mjs --include-fixture --format=html \
   --out=.tmp/missing-keys-report.html
 
 # fixture 契約単体をゲート相当の判定で確認する（fixture は通常 gate しない）
-node scripts/check-text/i18n.mjs --contract=test/fixtures/i18n/missing-keys.contract.json --strict
+node scripts/check-text/i18n.mjs --contract=tests/fixtures/i18n/missing-keys.contract.json --strict
 ```
 
-fixture 契約 [`test/fixtures/i18n/missing-keys.contract.json`](../../../test/fixtures/i18n/missing-keys.contract.json)
+fixture 契約 [`tests/fixtures/i18n/missing-keys.contract.json`](../../../tests/fixtures/i18n/missing-keys.contract.json)
 は finding class ごとに違反を 1 つずつ植えた検証用データで、
 `scripts/check-text/i18n.test.mjs` がそれを走らせて各 class が今も発火することを確認する。
 fixture の finding が gate を赤くすることはない（`--include-fixture` は非 gate）。
 
 終了コード: `0` = gate 対象の run に error なし、`1` = error あり、`2` = 入力エラー。
 
-検証画像: [`docs/verification/i18n/missing-keys-report.webp`](../../../docs/verification/i18n/missing-keys-report.webp)
-（repository 契約の opt-in matrix と、fixture 契約の finding 一覧をまとめたレポート）。
+検証レポート（repository 契約の opt-in matrix と、fixture 契約の finding 一覧）は
+`scripts/check-text/i18n.mjs --report` が `.tmp/` に描画する。
 
 ## 2 番目の locale を opt-in する手順
 

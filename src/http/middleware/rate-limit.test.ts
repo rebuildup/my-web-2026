@@ -21,7 +21,7 @@ import { RATE_LIMIT_RETRY_AFTER_SECONDS, rateLimitRead, rateLimitWrite } from '.
  * middleware body — principal selection, budget check, 429 body, and
  * the `Retry-After` header — rather than a copy of it. The binding
  * itself is Cloudflare-internal: the *real* budget is proven by
- * `test/contract/abuse/rate-limit.test.ts`, which drives the
+ * `tests/contract/abuse/rate-limit.test.ts`, which drives the
  * production routers inside the local workerd pool against the
  * Miniflare rate-limit binding declared in `vitest.config.ts`.
  *

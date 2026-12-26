@@ -116,9 +116,8 @@ gate の header 面の SoT** である。片方向（記録 → rule）だけだ
 # gate 本体（validate:fast の一部 / CI でも同じ command が走る）
 pnpm run cf:config:drift:check
 
-# 検証用 HTML レポート + スクリーンショット（下記 3 章の画像の元）
+# 検証用 HTML レポート（`.tmp/` に出力。committed 画像は Issue #1622 で撤去）
 pnpm run cf:config:drift:report   # -> .tmp/cloudflare-config-drift-report.html
-                                #    docs/verification/security/cloudflare-config-drift.webp
 
 # 記録済み fixture での観測（release verdict ではない。出力に source=fixture と出る）
 pnpm run cf:config:drift:check -- --case=one-missing-binding
@@ -175,15 +174,12 @@ Exit codes:
 
 `verdict=MATCH` かつ `findings=0` で初めて release gate を通過する。
 
-### スクリーンショット
+### レポートの扱い
 
-コミット済み検証物
-[`docs/verification/security/cloudflare-config-drift.webp`](../../verification/security/cloudflare-config-drift.webp)
-は `pnpm run cf:config:drift:report` の出力（live verdict + 4 つの異常ケース
-+ 1 つの正常ケースの実測結果と status-only の CLI 出力）を撮影したもので
-ある。binding 値・credential は写っていない（生成側が同じ leak guard を
-通している）。Issue #480 が指定した `cloudflare-config-drift.png` はリポジトリの
-WebP 規約に従い同じ stem の `.webp` として commit している。
+`pnpm run cf:config:drift:report` は live verdict + 4 つの異常ケース + 1 つの
+正常ケースの実測結果と status-only の CLI 出力を 1 枚の HTML に描画し、
+`.tmp/` に置く。binding 値・credential は写らない（生成側が同じ leak guard を
+通している）。committed な画像は Issue #1622（unit C）で撤去した。
 
 ## 4. 異常時の観測と手順
 
@@ -239,7 +235,7 @@ hatch は存在しない（意図的）。
 | 対象 | なぜこの gate では閉じないか |
 | --- | --- |
 | Build Output（実際に deploy される artifact） | `pnpm run cloudflare:contract:check:build`（`validate:integration`）の責務。本 gate は source 側だけを見る |
-| `wrangler.production.jsonc`（production surface の**もう 1 枚のコピー**） | Issue #247 で Worker 設定の SoT は `cloudflare.config.ts` に 1 枚へ寄ったが、このファイルは残っており、operator tooling（`scripts/rotate-better/auth-secret.mjs` / `scripts/rotate-home/api-key.mjs` / `scripts/check-cf/secrets.mjs`）が読んでいる。**本 gate はこのファイルを比較しない**ので、ここと記録の drift は本 gate から見えない。production surface の実体として gate が比較するのは `cloudflare.config.ts` 側だけ |
+| `cloudflare.config.ts` と quality ledger の記録 | Issue #247 で Worker 設定の SoT は `cloudflare.config.ts` 1 枚へ寄り、旧 `wrangler*.jsonc` pair は削除済み。本 gate は `cloudflare.config.ts` を比較対象に含むが、operator tooling（`scripts/rotate-better/auth-secret.mjs` / `scripts/rotate-home/api-key.mjs` / `scripts/check-cf/secrets.mjs`）が保持する knowledge のうち gate が静的に読めない部分（live Worker 実体等）との drift は本 gate から見えない |
 | Cloudflare Dashboard 実体（Workers Builds の build 変数、API token 権限、production branch 設定） | local tool から読めない。gate が検証できるのは「記録された command が `package.json` の実 script を指すこと」と「runbook が同じことを言っていること」まで |
 | live Worker の binding 状態（deploy 済み secret 名の一致） | remote read であり credential が必要。Infisical / Workers Builds の責務（ADR-0015 §9） |
 | header の値・合成セマンティクス・Tool grant | `pnpm run security:headers:check`（Issue #449）の責務。本 gate は coverage と nosniff baseline のみ |

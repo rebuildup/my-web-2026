@@ -12,7 +12,7 @@ import {
  * The claim under test: a number may enter a backup document only when
  * the document can be shown to carry the value that was stored. The
  * binding side of that claim — a real D1 round trip — is exercised in
- * `test/contract/d1/integer-precision.test.ts`; this file
+ * `tests/contract/d1/integer-precision.test.ts`; this file
  * pins the rule itself, so a failure names the boundary that broke
  * instead of the binding.
  *

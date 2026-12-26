@@ -96,7 +96,7 @@ export const MY_WEB_2026_CASE_STUDY: PortfolioCaseStudyFixture = {
 			entries: [
 				entry(
 					'confirmed',
-					'Foundation release を 2026-09-11 に shipped し、CI の validate:integration が format / lint / typecheck / test / build / wrangler dry-run を一括で検証している。',
+					'Foundation release を 2026-09-11 に shipped し、CI の validate:integration が format / lint / typecheck / test / build / cf deploy dry-run を一括で検証している。',
 				),
 				entry(
 					'period-estimate',

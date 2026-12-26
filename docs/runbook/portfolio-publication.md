@@ -36,8 +36,8 @@ production 以外の環境。
 | `CLOUDFLARE_ACCOUNT_ID` | 対象 account の固定 | `scripts/_cloudflare/identity.mjs` が正とする値と一致すること |
 
 - 値の入手元は **Infisical**（ADR-0015 §1）。本 runbook は**値を一切書かない**。
-- agent は value-listing コマンド（`infisical secrets ...`、`wrangler secret:list
-  --format pretty` 等）を実行しないこと（AGENTS.md §4「no value-listing of real
+- agent は value-listing コマンド（`infisical secrets ...`、secret 値を
+  表示する listing surface 等）を実行しないこと（AGENTS.md §4「no value-listing of real
   secrets」）。値的比较が必要な場合は status-only の比較スクリプトを使う。
 
 ## 2. operator 認可の条件
@@ -146,7 +146,8 @@ node scripts/d1/cli.mjs query --target=production --sql \
 
 key は決定的に再計算できる（`portfolio/<slug>/<legacy-content-id>/<media-id>-<file>`）。
 削除は **production bucket の prefix を確認し、`portfolio/` 配下だけ**を
-対象にする。`scripts/r2-media-key-set-audit.mjs` 相当の監査を先に走らせる。
+対象にする。先に `pnpm run r2:media:audit`（`scripts/check-r2-media/key-set.mjs`）
+を走らせる。
 
 ```bash
 cf r2 object list --bucket-name my-web-2026 --prefix portfolio/   # 出力は operator 限り

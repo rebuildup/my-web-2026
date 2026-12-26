@@ -46,7 +46,7 @@
  *     of the foundation obligation.
  *   - `docs/security.md` §"Markdown / Notion-derived HTML input
  *     boundary" — the input contract this module implements.
- *   - `test/fixtures/markdown-xss-fixtures.ts` — the accepted /
+ *   - `tests/fixtures/markdown/xss.ts` — the accepted /
  *     rejected corpus both test layers assert against.
  *   - `src/portfolio/components/Markdown.tsx` — the React wrapper
  *     that walks this AST and renders to JSX.
@@ -572,19 +572,6 @@ function parseInlines(input: string): MarkdownInline[] {
 
 	flushText();
 	return out;
-}
-
-function _findMatchingParen(input: string, start: number): number {
-	let depth = 0;
-	for (let i = start; i < input.length; i++) {
-		const ch = input[i];
-		if (ch === '(') depth++;
-		else if (ch === ')') {
-			if (depth === 0) return i;
-			depth--;
-		}
-	}
-	return -1;
 }
 
 /**

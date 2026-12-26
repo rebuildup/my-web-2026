@@ -7,7 +7,11 @@ yarn-error.log*
 .pnpm-debug.log*
 
 # Dependency directories
-node_modules/
+# No trailing slash: a bare `node_modules/` does not ignore a *symlink* of
+# that name, so a worktree that symlinks its dependency tree can commit the
+# link and break every `pnpm install` on a fresh checkout (os error 17 on the
+# first virtual-store slot).
+node_modules
 
 # Build outputs
 dist/
@@ -89,12 +93,6 @@ external/
 .vscode/*
 !.vscode/settings.json
 .idea/
-
-# Issue #741: the raw Miro board export is private input (may contain
-# non-public information). It is supplied out-of-band and validated by
-# scripts/validate/miro-import.mjs; only derived, publicity-checked
-# ledgers are committed.
-quality/miro/board-export.json
 
 # skills:start
 /.agents/skills/accessibility-audit

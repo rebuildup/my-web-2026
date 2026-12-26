@@ -6,7 +6,7 @@
 
 ## なぜログを「公開面」として扱うのか
 
-Worker の log stream は複数人が読む。運用者が `wrangler tail` で確認し、
+Worker の log stream は複数人が読む。運用者が `cf tail` / Cloudflare dashboard で確認し、
 vendor dashboard が複製し、Issue に貼られる。つまり **ログに書いた値は
 公開したのと同じ**。
 
@@ -109,32 +109,24 @@ _call site_ がより多く-carry する必要がある場合は、生 payload �
 ```bash
 pnpm run log:redaction:check                                  # 静的 gate
 node --test scripts/check-log/redaction.test.mjs              # gate 自体の fixture
-node --test scripts/log/redaction-report.test.mjs             # 検証レポートの自己検査
 pnpm exec vitest run src/logging src/cloudflare/identity/better-auth.test.ts \
   src/editorial/measurement/GoogleAnalytics.test.tsx \
-  test/contract/errors/log-redaction.test.ts                      # runtime 面
+  tests/contract/errors/log-redaction.test.ts                      # runtime 面
 node --test scripts/infisical/verify.test.mjs                 # Infisical 面 (stub CLI)
-node scripts/log/redaction-report.mjs                         # 検証レポート生成 → .tmp/
 ```
 
-検証レポート (`node scripts/log/redaction-report.mjs`) は
-`docs/verification/security/log-redaction-test.webp` の元になる HTML で、
-「after」列は `src/logging/redact.ts` を**実行して**得た値。
-
-- canary が 1 件でも残れば非ゼロ終了し、HTML は書かない。さらに以前
-  の正常実行が残した HTML は**削除する**（古い PASS をそのまま撮影して
-  =redaction 済みと誤解する事故を避けるため）。
-- 各 sample は自分が守る canary を同じ定義の中で宣言する。canary を
-  1 件も宣言していない、または宣言した canary がその sample の一部で
-  ない場合は、レポートを書く前に非ゼロ終了する（exit 2）。(canary を
-  別リストに持つと、値と guard が静かにずれて PASS が出る — 別リストを
-  持たせないのはその回避のため)
+この記録が持っていた検証レポートの生成 script（`scripts/log/redaction-report.mjs`）は
+Issue #1619 で撤去した。`package.json` のコマンドを持たず、この記録の外に参照がなく、
+残す唯一の成果物が撤去済みの画像だったためである。同 script が自己検査していた
+「各 sample は自分の canary を宣言し、canary が残れば失敗する」性質は、上の
+`scripts/check-log/redaction.mjs` と `src/logging/redact.test.ts` が同じ面を
+assert するため、判定は gate 側に一本化した。
 
 ## 検査対象 (カバレッジ matrix)
 
 | ログ面 | 入口 | 注入する疑似入力 | 主張 | 証跡 |
 | --- | --- | --- | --- | --- |
-| API error | `src/http/core/errors.ts` (`publicErrorResponse` ← `src/http/hono.ts`) / `src/home/{access,reactions}/load.ts` / `src/portfolio/public-errors.ts` | canary Authorization / cookie / `?token=`、upstream 502 が request を echo、canary を含む例外 | response body と console のどちらにも canary なし。loader は縮小結果を返す | `test/contract/errors/log-redaction.test.ts`, `src/http/core/errors.test.ts`, `src/portfolio/public-errors.test.ts` |
+| API error | `src/http/core/errors.ts` (`publicErrorResponse` ← `src/http/hono.ts`) / `src/home/{access,reactions}/load.ts` / `src/portfolio/public-errors.ts` | canary Authorization / cookie / `?token=`、upstream 502 が request を echo、canary を含む例外 | response body と console のどちらにも canary なし。loader は縮小結果を返す | `tests/contract/errors/log-redaction.test.ts`, `src/http/core/errors.test.ts`, `src/portfolio/public-errors.test.ts` |
 | Auth | `src/cloudflare/identity/better-auth.ts` (`sendEmail`) | 宛先 address + `?token=` を含む本文 | `to: [redacted-email]` / `hasBody` / `bodyLength` のみ | `src/cloudflare/identity/better-auth.test.ts` |
 | Infisical | `scripts/infisical/verify.mjs` ほか | stdout と stderr に canary を吐く stub CLI | driver の出力は status 行のみ | `scripts/infisical/verify.test.mjs` |
 | Analytics | `src/editorial/measurement/GoogleAnalytics.tsx` | `?token=…&email=…` 付き location key | `page_path` / `page_location` は pathname のみ (SPA 遷移の page_view。初回 page_view の制約は Known limits) | `src/editorial/measurement/GoogleAnalytics.test.tsx` |

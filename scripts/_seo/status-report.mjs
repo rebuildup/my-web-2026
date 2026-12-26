@@ -11,16 +11,7 @@
  * of `scripts/_seo/status-contract.mjs`. Nothing is re-typed here, so a
  * screenshot cannot claim a status the contract does not declare.
  */
-
-/** HTML-escape. Every interpolated value goes through this. */
-export function escapeHtml(value) {
-	return String(value)
-		.replaceAll('&', '&amp;')
-		.replaceAll('<', '&lt;')
-		.replaceAll('>', '&gt;')
-		.replaceAll('"', '&quot;')
-		.replaceAll("'", '&#39;');
-}
+import { escapeHtml } from '../lib/text/escape.mjs';
 
 /** One captured response: what the browser got, and what it drew. */
 export function captureRows(captures) {
@@ -193,3 +184,5 @@ ${suiteRows(assertions)}
 </html>
 `;
 }
+
+export { escapeHtml };

@@ -8,7 +8,7 @@
 > [`../../../quality/stale-review.json`](../../../quality/stale-review.json)。
 > この document は gate 実行の仕様書ではない。
 
-![公開 copy の review date gate](stale-copy-review.webp)
+公開 copy の review date gate
 
 ## before / after と合格基準
 
@@ -33,7 +33,7 @@
 | 古い update date の article が **review pending** になり、**unpublish を一律に強制しない** | 4 つの status（`current` / `stale` / `unrecorded` / `not-scanned`）と review queue。gate は `src/**` に書かない（`--out` が `src/` を指すと exit 2） | `node --test scripts/check-stale/content-review.test.mjs`（gate が木を変えないこと） |
 | 原文の意味・数値・否定・権限を保ち、**未確認の書き換えを自分で公開しない** | 照合は文面に対して行い、gate は置換文案を提案しない。gate に文面を書く code path は無い | 同上（「does not propose a replacement wording」assertion） |
 | prose と typography の差を明示し、**locale は必要な機能として opt-in** | registry の `dimension`（`prose` / `typography`）と `locales`。2 つの分離の根拠は `docs/domain/i18n.md` §5、locale opt-in の根拠は同 §6 | fixture の typography record（`今日の font stack はそのままです。`）と `not-scanned` の英語 expression |
-| 1 Issue / 1 PR。Storybook / preview / **CI fixture** で、他の Issue の完了を待たない | fixture は `test/fixtures/content/stale-review/` の独立した公開 copy tree。live tree に依存しない | `node --test scripts/check-stale/content-review.test.mjs` |
+| 1 Issue / 1 PR。Storybook / preview / **CI fixture** で、他の Issue の完了を待たない | fixture は `tests/fixtures/content/stale-review/` の独立した公開 copy tree。live tree に依存しない | `node --test scripts/check-stale/content-review.test.mjs` |
 | 対象テスト・対象外・再現手順を PR に書く | 本 document と [`../../runbook/ci/stale-content-review.md`](../../runbook/ci/stale-content-review.md) §6・§8 | PR body |
 
 ## 再現条件
@@ -60,8 +60,6 @@ node scripts/check-stale/content-review.mjs --format=html \
 # fixture による 4 状態の検証
 node --test scripts/check-stale/content-review.test.mjs
 
-# 検証画像（WebP）を再生成
-pnpm run verify:stale-text-review-screenshot
 ```
 
 CI では `validate:fast`（`quality/profile.yaml#gates.fast.components`）が同じ

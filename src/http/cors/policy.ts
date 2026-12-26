@@ -60,7 +60,7 @@
  *      configuration.
  *   2. `env.BETTER_AUTH_URL`, the same value Better Auth feeds into its
  *      own `trustedOrigins` (`src/cloudflare/identity/better-auth.ts`) and
- *      the same value `wrangler.production.jsonc` pins to
+ *      the same value the production mode of `cloudflare.config.ts` pins to
  *      `https://rebuildup.dev`. One knob for both surfaces, so the two
  *      cannot drift.
  *
@@ -97,7 +97,7 @@ export interface CorsRoute {
 }
 
 /**
- * The classified inventory. `test/contract/edge/cors.test.ts` asserts
+ * The classified inventory. `tests/contract/edge/cors.test.ts` asserts
  * every route registered on `externalBoundary` appears here, so a new
  * endpoint cannot ship without a CORS decision.
  */
@@ -316,14 +316,6 @@ export function isAllowedOrigin(origin: string, allowed: readonly string[]): boo
 	return allowed.some((entry) => normalizeOrigin(entry) === candidate);
 }
 
-function _parseRequestedHeaders(raw: string | undefined): string[] {
-	if (!raw) return [];
-	return raw
-		.split(',')
-		.map((value) => value.trim().toLowerCase())
-		.filter((value) => value.length > 0);
-}
-
 /** Methods advertised for a route, minus `OPTIONS`, as a header value. */
 function advertisedMethods(route: CorsRoute): string {
 	return route.methods.filter((method) => method !== 'OPTIONS').join(', ');
@@ -402,7 +394,7 @@ export function decideCors(input: CorsDecisionInput): CorsDecision {
 	// immutable reaction-image payload across shared caches for no
 	// reason. Issue #460's cache-isolation contract requires that
 	// payload to stay free of a `Vary` dimension
-	// (`test/contract/cache/isolation.test.ts`).
+	// (`tests/contract/cache/isolation.test.ts`).
 	const base: Record<string, string> = route.klass === 'credentialed' ? { Vary: 'Origin' } : {};
 
 	if (input.origin === null) {

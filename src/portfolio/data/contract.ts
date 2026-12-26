@@ -70,10 +70,10 @@ export interface PortfolioLoader {
  * `env as unknown as PortfolioEnv`.
  *
  * `MEDIA_PUBLIC_BASE_URL` activates the R2 custom-domain
- * delivery (Decision 5). The value is pinned in
- * `wrangler.production.jsonc#vars` as `https://media.rebuildup.dev`
+ * delivery (Decision 5). The value is pinned in the production mode
+ * of `cloudflare.config.ts` as `https://media.rebuildup.dev`
  * — production deployment always sees a non-null base URL. Local
- * dev (`wrangler.jsonc`) intentionally omits it so the placeholder
+ * dev intentionally omits it so the placeholder
  * branch is exercised by default. When the variable is unset,
  * `composeMediaUrl` returns `null` and the UI renders the
  * placeholder; the bucket-level custom-domain attachment is a

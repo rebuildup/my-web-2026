@@ -1,5 +1,9 @@
 # Verification artefacts — web
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 Screenshots and reproduction steps that back a verification claim in a
 pull request. An image alone is not evidence: every entry records the
 command, the URL and the expected result so a reviewer can re-run it.
@@ -35,12 +39,9 @@ resource — it reproduces offline.
 ### Reproduce
 
 ```bash
-# 1. the artefact itself (the generator starts and stops its own dev server)
-pnpm run verify:keyboard-screenshot
-#   equivalent: node scripts/reports/tooling/make-keyboard.mjs
-
-# 2. the runtime evidence behind the image
-pnpm exec vitest run test/contract/content/keyboard-page.test.ts
+# 1. the runtime evidence (the renderer that drew the image was removed
+#    in Issue #1621)
+pnpm exec vitest run tests/contract/content/keyboard-page.test.ts
 pnpm exec playwright test browser/pages/keyboard.spec.ts
 ```
 
@@ -54,7 +55,7 @@ refuses an artefact over 300 kB.
 Both viewports render the committed snapshot (macOS 12 layers, Windows 3),
 and the document width equals the viewport width at 390 px. The image is
 **supporting evidence**; the authority is the integration test
-(`test/contract/content/keyboard-page.test.ts`) and the Playwright spec
+(`tests/contract/content/keyboard-page.test.ts`) and the Playwright spec
 (`browser/pages/keyboard.spec.ts`), which assert the same facts without a
 screenshot.
 
@@ -66,9 +67,6 @@ Vite dev server (`@cloudflare/vite-plugin`), captured by
 1280×900 @2x, `sharp` → WebP q80 at 1600px wide).
 
 - Issue: #423 — robots.txt / noindex boundary
-- Path: `docs/verification/web/robots-txt-browser.webp`
-  (the Issue names `.png`; the committed file is WebP to keep the
-  repository light — same pixels, ~18 kB instead of ~250 kB)
 - Document owner: `src/http/seo/sitemap.ts#renderRobotsTxt()` (Issue
   #420), reached at `/robots.txt` through the external HTTP boundary.
   The capture verifies the served body against that function's output,
@@ -121,10 +119,10 @@ index boundary OK: 15 routes (7 indexable), 6 sitemap entries, 0 Disallow rules,
 ### Related runtime evidence (no image needed)
 
 The HTML half of the boundary is asserted against the real Worker in
-`test/contract/edge/index-boundary.test.ts`:
+`tests/contract/edge/index-boundary.test.ts`:
 
 ```bash
-pnpm exec vitest run test/contract/edge/index-boundary.test.ts
+pnpm exec vitest run tests/contract/edge/index-boundary.test.ts
 ```
 
 - `GET /admin/login` (anonymous) renders

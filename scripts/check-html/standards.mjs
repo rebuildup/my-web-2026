@@ -16,7 +16,7 @@
  *      route from a real server (dev server, `vite preview`, or any
  *      origin the operator already trusts) and evaluate the same
  *      engine over the SSR documents. This is the report surface and
- *      the local reproduction of `test/contract/edge/html-standards.test.ts`,
+ *      the local reproduction of `tests/contract/edge/html-standards.test.ts`,
  *      which is the half that runs in CI against the real Worker.
  *
  * Nothing is uploaded anywhere. The public Nu validator would send every
@@ -39,6 +39,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { ROUTE_ID_PATTERN, publishedPathForId } from '../lib/route-id.mjs';
 import {
 	RULE_IDS,
 	effectiveFindings,
@@ -66,24 +67,6 @@ const USAGE = `check-html-standards — HTML standards gate (Issue #412)
 `;
 
 export class ManifestError extends Error {}
-
-const ROUTE_ID_PATTERN = /createFileRoute\(\s*(['"])([^'"]+)\1/;
-
-/**
- * Route id → published path.
- *
- * The same normalization the router's own generator applies: TanStack
- * nesting markers (`admin/invites_/accept`) and the layout route's
- * trailing slash (`/portfolio/`) are not part of the URL, so comparing a
- * raw id against a raw id would report a mismatch for every nested route.
- */
-export function publishedPathForId(id) {
-	const segments = id
-		.split('/')
-		.filter((segment) => segment.length > 0)
-		.map((segment) => segment.replace(/_$/, ''));
-	return `/${segments.join('/')}`;
-}
 
 /* ------------------------------------------------------------------ *
  * manifest

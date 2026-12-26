@@ -212,17 +212,15 @@ node scripts/check-stale/content-review.mjs --format=html \
 # fixture による 4 状態の検証
 node --test scripts/check-stale/content-review.test.mjs
 
-# 検証画像（WebP）を再生成
-pnpm run verify:stale-text-review-screenshot
 ```
 
-fixture は `test/fixtures/content/stale-review/` に 1 つ。4 状態
+fixture は `tests/fixtures/content/stale-review/` に 1 つ。4 状態
 （`current` / `stale` / `unrecorded` / `not-scanned`）、typography dimension、
 そして「文を書き換えると記録が失効する」ことを 1 つの小さな tree で
 示す。
 
 検証画像:
-[`docs/verification/content/stale-copy-review.webp`](../../verification/content/stale-copy-review.webp)
+the rendered report (`.tmp/`)
 （検証記録は
 [`docs/verification/content/stale-copy-review.md`](../../verification/content/stale-copy-review.md)）。
 

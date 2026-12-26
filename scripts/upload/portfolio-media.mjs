@@ -22,7 +22,8 @@
  *        legacy clone)
  *        → Uploads to R2 under `portfolio/<slug>/` and
  *          emits a `portfolio_media` INSERT. The actual R2 PUT
- *          uses `wrangler r2 object put` so the local / remote
+ *          goes through the repository R2 driver (`cf r2 objects put`,
+ *          `scripts/lib/runtime/r2.mjs`) so the local / remote
  *          surface is identical to the other scripts.
  *
  *     3. external_other (any other URL)
@@ -48,7 +49,10 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { R2_BUCKET_NAME } from '../_cloudflare/identity.mjs';
+import { parseArg } from '../lib/cli.mjs';
+import { legacySlug as deriveSlug } from '../lib/legacy-slug.mjs';
 import { putObject } from '../lib/runtime/r2.mjs';
+import { sqlLiteral as escapeSql } from '../lib/sql.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../../');
@@ -77,19 +81,12 @@ if (!dryRun && !apply) {
 if (apply && target !== 'local') {
 	// R2 remote uploads from a CI environment require Cloudflare
 	// account credentials that the agent does not have. Force the
-	// operator to run this locally with the production wrangler
-	// config when remote is needed.
+	// operator to run the publication driver locally with production
+	// credentials when remote is needed.
 	console.error(
 		'[media] --target=remote is not supported by this script; it is a LOCAL-ONLY seeding path. For a production R2 upload use the publication driver, which requires an explicit execute plus CLOUDFLARE_R2_API_TOKEN.',
 	);
 	process.exit(2);
-}
-
-function parseArg(set, name) {
-	for (const a of set) {
-		if (a.startsWith(`${name}=`)) return a.slice(name.length + 1);
-	}
-	return null;
 }
 
 /** Host → asset classification. */
@@ -143,20 +140,6 @@ function findRefRoot(startDir) {
 	console.error(`[media] cannot locate .reference/my-web-2025; looked upward from ${startDir}.`);
 	console.error('Either clone it into the repo root or set MY_WEB_2025_REF.');
 	process.exit(2);
-}
-
-function deriveSlug(legacyId) {
-	return legacyId
-		.toLowerCase()
-		.replace(/_/g, '-')
-		.replace(/[^a-z0-9-]/g, '')
-		.replace(/-+/g, '-')
-		.replace(/^-|-$/g, '');
-}
-
-function escapeSql(value) {
-	if (value === null || value === undefined) return 'NULL';
-	return `'${String(value).replace(/'/g, "''")}'`;
 }
 
 /**
@@ -325,7 +308,7 @@ function main() {
 		return;
 	}
 
-	// Apply: write SQL to a tmp file and execute via wrangler d1.
+	// Apply: write SQL to a tmp file and execute via the shared cf D1 driver.
 	const tmp = mkdtempSync(join(tmpdir(), 'media-portfolio-'));
 	const sqlPath = join(tmp, 'media.sql');
 	writeFileSync(sqlPath, sqlStatements.join('\n'), { mode: 0o600 });

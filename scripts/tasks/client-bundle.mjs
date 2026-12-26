@@ -57,7 +57,7 @@
 
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { arch, cpus, release, type } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -73,6 +73,7 @@ import {
 	sharedEntryChunks,
 	summarizeRouteLoads,
 } from '../_client/bundle.mjs';
+import { walkFiles } from '../lib/files/tree.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
@@ -126,21 +127,10 @@ function parseArgs(argv) {
 	return options;
 }
 
-async function listFiles(directory) {
-	const entries = await readdir(directory, { withFileTypes: true });
-	const nested = await Promise.all(
-		entries.map((entry) => {
-			const path = join(directory, entry.name);
-			return entry.isDirectory() ? listFiles(path) : [path];
-		}),
-	);
-	return nested.flat();
-}
-
 async function resolveClientDir(explicit) {
 	if (explicit) return explicit;
 	for (const candidate of [resolve(ROOT, BUILD_OUTPUT_ASSETS), resolve(ROOT, LEGACY_CLIENT_DIR)]) {
-		const files = await listFiles(candidate).catch(() => []);
+		const files = walkFiles(candidate);
 		if (files.some((file) => classifyAssetPath(relative(candidate, file)) === 'host-js')) {
 			return candidate;
 		}
@@ -178,7 +168,7 @@ async function viteVersion() {
  * Cloudflare negotiates per client.
  */
 async function collectFiles(clientDir) {
-	const paths = await listFiles(clientDir);
+	const paths = walkFiles(clientDir);
 	const files = [];
 	for (const absolute of paths.sort()) {
 		const path = relative(clientDir, absolute).split('\\').join('/');

@@ -92,6 +92,13 @@ file ごとに内容 hash を固定する仕組みだが、**例外であるこ�
 owner の判断材料として数を残す。`AG-SOT-001` は candidate で 0 であり、これは
 例外ではなく実修正（`181f1a315`）である。
 
+> **2026-12-24 追記（Issue #1622）。** 上の 56 file は agy review の run JSON と
+> capture report で、いずれも一回限りの実行記録だった。本追記の時点でその run JSON
+> を削除し、`docs/verification/` を evidence root から外した。現在 `.config/evidence-roots.json`
+> が宣言する root は `docs/migration/` のみで、manifest は `.config/evidence-migration.json`
+> 1 枚である。つまり `PORT` の per-file 例外は「消えた」のではなく、例外を必要と
+> していた file 自体が tree から無くなった。
+
 ## 2. 同一 tree・同一 flag での version 比較
 
 共有 checkout（branch `main`）で `guard check --no-cache --all --format json`。

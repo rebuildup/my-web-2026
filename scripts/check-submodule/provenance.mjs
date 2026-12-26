@@ -89,6 +89,8 @@ import {
 } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseArg } from '../lib/cli.mjs';
+import { escapeHtml } from '../lib/text/escape.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../../');
@@ -1258,14 +1260,6 @@ export function renderJsonReport(rawResult) {
 	return `${JSON.stringify(result, null, 2)}\n`;
 }
 
-function escapeHtml(value) {
-	return String(value ?? '')
-		.replace(/&/g, '&amp;')
-		.replace(/</g, '&lt;')
-		.replace(/>/g, '&gt;')
-		.replace(/"/g, '&quot;');
-}
-
 export function renderHtmlReport(rawResult) {
 	const result = summarize(rawResult);
 	const rows = result.rows
@@ -1361,13 +1355,6 @@ ${rows}
 // ---------------------------------------------------------------------------
 // CLI
 // ---------------------------------------------------------------------------
-
-function parseArg(args, name) {
-	for (const arg of args) {
-		if (arg.startsWith(`${name}=`)) return arg.slice(name.length + 1);
-	}
-	return null;
-}
 
 export function main(argv) {
 	const args = argv.slice(2);

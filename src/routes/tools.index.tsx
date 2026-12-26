@@ -82,7 +82,7 @@ import type { ToolIndexEntry } from '../tools/public.ts';
  *
  * Layout — the card grid is `repeat(2, minmax(0, 1fr))` with the 24 px
  * gutter and the 40 px row beat the other public surfaces use
- * (`src/home/capabilities/grid.tsx`), and `grid-auto-rows: 1fr` so two
+ * (`src/routes/index.tsx`), and `grid-auto-rows: 1fr` so two
  * cards never have two different heights. Borders, shadows and
  * background tinting are not used to draw a card: `layout-system.md` §1
  * and §4 forbid a bordered box on a public surface, and design #764

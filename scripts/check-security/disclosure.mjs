@@ -58,11 +58,13 @@
  * least one problem, 2 = usage error (unreadable manifest / fixture).
  */
 
-import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { looksLikeCredentialValue } from '../_secret/scan.mjs';
+import { parseArg } from '../lib/cli.mjs';
+import { headSha } from '../lib/git.mjs';
+import { escapeHtml } from '../lib/text/escape.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
@@ -482,14 +484,6 @@ export function checkDisclosureFlow({
  * HTML report
  * ------------------------------------------------------------------ */
 
-function escapeHtml(value) {
-	return String(value)
-		.replace(/&/g, '&amp;')
-		.replace(/</g, '&lt;')
-		.replace(/>/g, '&gt;')
-		.replace(/"/g, '&quot;');
-}
-
 function clip(value, length = 180) {
 	const text = String(value ?? '');
 	return text.length > length ? `${text.slice(0, length)}…` : text;
@@ -650,9 +644,8 @@ ${probes
 <h2>8. Reproduce</h2>
 <pre>pnpm run security:disclosure:check     # gate (exit 0 / 1 / 2)
 pnpm run security:disclosure:report    # this page at .tmp/security-disclosure-report.html
-pnpm run verify:security-disclosure-screenshot   # the committed WebP
 node --test scripts/check-security/disclosure.test.mjs   # the authority</pre>
-<p class="sub">The image is evidence of the ledger; the exit code and
+<p class="sub">This page is evidence of the ledger; the exit code and
 <code>node --test scripts/check-security/disclosure.test.mjs</code> are the authority. This report reads the
 working tree only — no Worker, no network, no D1/R2, no secret, and it merges nothing.</p>
 </section>
@@ -665,24 +658,6 @@ working tree only — no Worker, no network, no D1/R2, no secret, and it merges 
 /* ------------------------------------------------------------------ *
  * CLI
  * ------------------------------------------------------------------ */
-
-function headSha(root) {
-	try {
-		return execFileSync('git', ['rev-parse', '--short=12', 'HEAD'], {
-			cwd: root,
-			encoding: 'utf8',
-		}).trim();
-	} catch {
-		return 'unknown';
-	}
-}
-
-function parseArg(argv, name) {
-	for (const arg of argv) {
-		if (arg.startsWith(`${name}=`)) return arg.slice(name.length + 1);
-	}
-	return null;
-}
 
 const USAGE = `Usage: node scripts/check-security/disclosure.mjs [--manifest=<path>] [--report=<file>] [--fixture=<file>]
 

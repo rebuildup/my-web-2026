@@ -471,7 +471,7 @@ function applyFrameAncestorsPolicy(request: Request, response: Response): Respon
  *   - `includeSubDomains` extends this policy to every hostname
  *     under the zone. The zone has more than one hostname today
  *     (`media.rebuildup.dev`, the R2 custom domain declared in
- *     `wrangler.production.jsonc`), and a subdomain that cannot
+ *     `cloudflare.config.ts`), and a subdomain that cannot
  *     answer over HTTPS becomes unreachable for the entire `max-age`
  *     window. This repository cannot observe each subdomain's HTTPS
  *     posture, so turning it on would be an unverified claim about
@@ -674,7 +674,8 @@ export async function serveWorkerRequest(
  * Cloudflare Worker entry for my-web-2026.
  *
  * Default export shape matches the Cloudflare Workers `ExportedHandler`
- * contract. The `@cloudflare/vite-plugin` reads `wrangler.jsonc.main`,
+ * contract. The `@cloudflare/vite-plugin` reads the entrypoint from
+ * `cloudflare.config.ts` (`entrypoint: './src/server.ts'`),
  * resolves it through Vite, and uses the default export's `fetch`.
  *
  * A route COMPONENT that throws during SSR is outside the reach of the

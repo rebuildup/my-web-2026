@@ -35,14 +35,15 @@
  *    binary; `--file` consumes YAML without shell interpretation).
  * 3. Write the fresh value to the **Worker** under:
  *      - `BETTER_AUTH_SECRET`     = `<fresh>`
- *    via `wrangler secret bulk -c wrangler.production.jsonc` with
- *    stdin JSON (single subprocess pattern; no interactive prompts).
+ *    via the repository Worker-secret adapter
+ *    (`scripts/_worker/secrets.mjs` — a Cloudflare REST API Merge
+ *    Patch; single request, no interactive prompts).
  *    `BETTER_AUTH_SECRETS` is NOT bound to the Worker in this rotation
  *    (the Phase 3+ flip is a separate ticket — Issue #89).
  * 4. Verify each write with a status-only signal:
  *      - **Infisical**: HTTPS GET read-back, `timingSafeEqual` against
  *        the in-process fresh value (byte-equality, no value printed).
- *      - **Worker**: `wrangler secret list --format json` — name-only
+ *      - **Worker**: Cloudflare API secret-binding listing — name-only
  *        (Cloudflare does NOT expose secret values for read-back; name
  *        presence is the strongest verification available).
  *
@@ -60,9 +61,10 @@
  *    error message, GitHub comment, chat output, or temp filename.
  *  - All subprocess spawns use `shell: false` and explicit JSON argv
  *    arrays. No `sh -c`, no `bash -c`, no command substitution.
- *  - All wrangler mutations use `wrangler secret bulk` with stdin
- *    JSON. `wrangler secret put` / `wrangler secret delete` are NOT
- *    used (interactive `confirm()` would block).
+ *  - All Worker secret mutations go through the repository adapter
+ *    (`scripts/_worker/secrets.mjs`) as a single REST Merge Patch.
+ *    Interactive CLI mutation commands (`put` / `delete`) are NOT
+ *    used (an interactive `confirm()` would block).
  *  - **Subprocess env isolation** (PR #140 re-review, 2026-09-28):
  *    two distinct subprocess env contracts:
  *      - `buildInfisicalEnv(baseEnv, token)` keeps the writer
@@ -124,13 +126,13 @@
  *       Worker fresh failed). Operator must run `--worker-recovery`.
  */
 import { spawn } from 'node:child_process';
-import { randomBytes, timingSafeEqual } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { request as httpsRequest } from 'node:https';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { bulkUpdateWorkerSecrets, listWorkerSecretNameList } from '../_worker/secrets.mjs';
 import {
 	AUTH_MODE,
 	buildCfEnv as buildCfEnvShared,
@@ -140,7 +142,16 @@ import {
 	resolveInfisicalAuth,
 	summarizeSecretPairViaAuth,
 } from '../infisical/auth/strategy.mjs';
-import { bulkUpdateWorkerSecrets, listWorkerSecretNameList } from '../_worker/secrets.mjs';
+import {
+	buildSecretReadUrl,
+	classifyInfisicalHttpStatus,
+	httpsGetJson,
+	interpretInfisicalReadResponse,
+	readInfisicalSecret,
+} from '../lib/infisical/https.mjs';
+import { secretValuesEqual } from '../lib/infisical/secrets.mjs';
+import { buildInfisicalSetArgs } from '../lib/infisical/secrets.mjs';
+import { awaitExit } from '../lib/subprocess.mjs';
 
 const require = createRequire(import.meta.url);
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -154,9 +165,6 @@ const STALE_TEMPDIR_AGE_MS = 24 * 60 * 60 * 1000;
 const SECRET_NAME_LEGACY = 'BETTER_AUTH_SECRET';
 const SECRET_NAME_VERSIONED = 'BETTER_AUTH_SECRETS';
 const FRESH_SECRET_BYTES_DEFAULT = 48;
-const HTTPS_TIMEOUT_MS = 10_000;
-const HTTPS_MAX_RESPONSE_BYTES = 64 * 1024;
-const SUBPROCESS_TIMEOUT_MS = 30_000;
 
 const ALLOWED_INFISICAL_JSON_KEYS = new Set(['workspaceId', 'defaultEnvironment']);
 const REQUIRED_INFISICAL_JSON_KEYS = ['workspaceId'];
@@ -281,28 +289,13 @@ function buildInfisicalYamlContent(freshSecret) {
 }
 
 /**
- * Build the JSON payload for `wrangler secret bulk` stdin. Only the
+ * Build the JSON payload for the Worker-secret Merge Patch. Only the
  * legacy binding is updated — `BETTER_AUTH_SECRETS` is NOT bound to
  * the Worker in this rotation (the Phase 3+ flip is a separate
  * ticket — Issue #89).
  */
 function buildWorkerBulkPayload(freshSecret) {
 	return JSON.stringify({ [SECRET_NAME_LEGACY]: freshSecret });
-}
-
-function buildInfisicalSetArgs(yamlPath, envName, workspaceId) {
-	return [
-		'secrets',
-		'set',
-		'--file',
-		yamlPath,
-		'--env',
-		envName,
-		'--path',
-		'/',
-		'--projectId',
-		workspaceId,
-	];
 }
 
 /**
@@ -501,108 +494,6 @@ function spawnInfisicalSet({ cliPath, yamlPath, envName, workspaceId, env, deps 
 	return child;
 }
 
-/* ─── HTTPS (Infisical read-back) ──────────────────────────────────────── */
-
-function classifyInfisicalHttpStatus(statusCode, { allowNotFound = false } = {}) {
-	if (statusCode === 200) return 'ok';
-	if (statusCode === 404 && allowNotFound) return 'missing';
-	return 'error';
-}
-
-function httpsGetJson(urlString, token, { allowNotFound = false } = {}) {
-	const url = new URL(urlString);
-	return new Promise((resolvePromise, rejectPromise) => {
-		const req = httpsRequest(
-			{
-				method: 'GET',
-				hostname: url.hostname,
-				port: url.port || 443,
-				path: url.pathname + url.search,
-				headers: {
-					Accept: 'application/json',
-					Authorization: `Bearer ${token}`,
-				},
-				timeout: HTTPS_TIMEOUT_MS,
-			},
-			(res) => {
-				const chunks = [];
-				let total = 0;
-				res.setEncoding('utf8');
-				res.on('data', (chunk) => {
-					total += chunk.length;
-					if (total > HTTPS_MAX_RESPONSE_BYTES) {
-						res.destroy();
-						rejectPromise(new Error(`Response exceeded ${HTTPS_MAX_RESPONSE_BYTES} bytes`));
-						return;
-					}
-					chunks.push(chunk);
-				});
-				res.on('end', () => {
-					const status = classifyInfisicalHttpStatus(res.statusCode, { allowNotFound });
-					if (status === 'missing') {
-						resolvePromise(null);
-						return;
-					}
-					if (status === 'error') {
-						rejectPromise(new Error(`Infisical read failed with HTTP ${res.statusCode}`));
-						return;
-					}
-					try {
-						resolvePromise(JSON.parse(chunks.join('')));
-					} catch (cause) {
-						rejectPromise(new Error(`Response not valid JSON: ${cause.message}`));
-					}
-				});
-			},
-		);
-		req.on('timeout', () =>
-			req.destroy(new Error(`HTTPS request timed out after ${HTTPS_TIMEOUT_MS}ms`)),
-		);
-		req.on('error', rejectPromise);
-		req.end();
-	});
-}
-
-function buildSecretReadUrl({ apiUrl, workspaceId, envName, name }) {
-	const params = new URLSearchParams({
-		workspaceId,
-		// Infisical API query-param name; quoted so the key stays the wire contract.
-		'environment': envName,
-		secretPath: '/',
-		viewSecretValue: 'true',
-	});
-	return `${apiUrl.replace(/\/+$/, '')}/api/v3/secrets/raw/${name}?${params.toString()}`;
-}
-
-function interpretInfisicalReadResponse({ response, allowMissing, envName, name }) {
-	if (response === null && allowMissing) return null;
-	const value = response?.secret?.secretValue;
-	if (typeof value !== 'string' || value.length === 0) {
-		throw new Error(`${name} is missing or empty in environment=${envName}`);
-	}
-	return value;
-}
-
-async function readInfisicalSecret({
-	apiUrl,
-	token,
-	workspaceId,
-	envName,
-	name,
-	allowMissing = false,
-}) {
-	const url = buildSecretReadUrl({ apiUrl, workspaceId, envName, name });
-	const response = await httpsGetJson(url, token, { allowNotFound: allowMissing });
-	return interpretInfisicalReadResponse({ response, allowMissing, envName, name });
-}
-
-function secretValuesEqual(a, b) {
-	const bufA = Buffer.from(a, 'utf8');
-	const bufB = Buffer.from(b, 'utf8');
-	if (bufA.length !== bufB.length) return false;
-	return timingSafeEqual(bufA, bufB);
-}
-
 /**
  * Build the env for the **Infisical CLI** subprocess. The
  * operator-supplied INFISICAL_TOKEN is REQUIRED so the CLI can
@@ -653,29 +544,6 @@ function buildCfEnv(baseEnv) {
  */
 function buildSanitizedEnv(baseEnv) {
 	return buildCfEnv(baseEnv);
-}
-
-function awaitExit(child, { timeoutMs = SUBPROCESS_TIMEOUT_MS } = {}) {
-	return new Promise((resolve) => {
-		let resolved = false;
-		const finish = (code, signal) => {
-			if (resolved) return;
-			resolved = true;
-			resolve({ code, signal });
-		};
-		const timer = setTimeout(() => {
-			child.kill('SIGTERM');
-			finish(null, 'SIGTERM_TIMEOUT');
-		}, timeoutMs);
-		child.on('exit', (code, signal) => {
-			clearTimeout(timer);
-			finish(code, signal);
-		});
-		child.on('error', () => {
-			clearTimeout(timer);
-			finish(null, 'SPAWN_ERROR');
-		});
-	});
 }
 
 /* ─── Status report helpers ────────────────────────────────────────────── */
@@ -849,10 +717,10 @@ async function main() {
 			`  2. write Infisical ${args.envName}: BETTER_AUTH_SECRET = <fresh> + BETTER_AUTH_SECRETS = 1:<fresh>`,
 		);
 		console.log(
-			`  3. write Worker ${SECRET_NAME_LEGACY} = <fresh> via wrangler secret bulk (stdin JSON)`,
+			`  3. write Worker ${SECRET_NAME_LEGACY} = <fresh> via the Worker-secret adapter (Cloudflare Merge Patch)`,
 		);
 		console.log(
-			'  4. verify: HTTPS GET read-back + timingSafeEqual (Infisical) + wrangler secret list (Worker names)',
+			'  4. verify: HTTPS GET read-back + timingSafeEqual (Infisical) + Worker secret-name listing (API, names only)',
 		);
 		console.log('[dry-run] no side effects; pass --execute to apply (operator gate required)');
 		return;
@@ -1024,16 +892,16 @@ async function main() {
 	// Issue #247: a single-binding create/update. The versioned binding
 	// is NOT re-sent, so the legacy-audit and versioned states stay
 	// independent (#243).
-	const wranglerResult = await runWorkerSecretWrite({
+	const workerWriteResult = await runWorkerSecretWrite({
 		changes: { [SECRET_NAME_LEGACY]: freshSecret },
 		env: process.env,
 		execute: args.mode === 'execute',
 	});
-	if (wranglerResult.signal) {
+	if (workerWriteResult.signal) {
 		// Partial failure — Infisical fresh succeeded but Worker fresh did not.
 		if (infisicalWriteSucceeded && args.mode === 'execute') {
 			console.error(
-				`[execute] PARTIAL FAILURE: Infisical ${args.envName} holds the fresh value, but Worker ${SECRET_NAME_LEGACY} write was terminated by signal ${wranglerResult.signal}.`,
+				`[execute] PARTIAL FAILURE: Infisical ${args.envName} holds the fresh value, but Worker ${SECRET_NAME_LEGACY} write was terminated by signal ${workerWriteResult.signal}.`,
 			);
 			console.error(
 				'[execute] DO NOT re-run --execute (that would generate a NEW fresh value and overwrite Infisical again).',
@@ -1043,12 +911,12 @@ async function main() {
 			);
 			process.exit(3);
 		}
-		throw new Error(`wrangler terminated by signal ${wranglerResult.signal}`);
+		throw new Error(`Worker secret write terminated by signal ${workerWriteResult.signal}`);
 	}
-	if (wranglerResult.code !== 0) {
+	if (workerWriteResult.code !== 0) {
 		if (infisicalWriteSucceeded && args.mode === 'execute') {
 			console.error(
-				`[execute] PARTIAL FAILURE: Infisical ${args.envName} holds the fresh value, but Worker ${SECRET_NAME_LEGACY} write failed with exit=${wranglerResult.code}.`,
+				`[execute] PARTIAL FAILURE: Infisical ${args.envName} holds the fresh value, but Worker ${SECRET_NAME_LEGACY} write failed with exit=${workerWriteResult.code}.`,
 			);
 			console.error(
 				'[execute] DO NOT re-run --execute (that would generate a NEW fresh value and overwrite Infisical again).',
@@ -1058,7 +926,7 @@ async function main() {
 			);
 			process.exit(3);
 		}
-		throw new Error(`wrangler secret bulk exited with status ${wranglerResult.code}`);
+		throw new Error(`Worker secret write failed with status ${workerWriteResult.code}`);
 	}
 
 	// Stage 3 — Worker binding-name verification (no value read-back).
@@ -1067,7 +935,7 @@ async function main() {
 	const hasLegacy = bindings.includes(SECRET_NAME_LEGACY);
 	if (!hasLegacy) {
 		throw new Error(
-			`Worker binding-name verification failed: ${SECRET_NAME_LEGACY} not present in wrangler secret list (got: [${bindings.join(', ')}])`,
+			`Worker binding-name verification failed: ${SECRET_NAME_LEGACY} not present in the Worker secret-name listing (got: [${bindings.join(', ')}])`,
 		);
 	}
 

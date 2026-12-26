@@ -27,7 +27,7 @@ import CONTRACT from './contract.json';
  * Cross-references:
  *   - `card.ts` — the composer every public surface head uses
  *   - `scripts/ogp/card-contract.mjs` — the policy engine
- *   - `test/contract/media/ogp-card.test.ts` — the CI gate (real SSR HTML)
+ *   - `tests/contract/media/ogp-card.test.ts` — the CI gate (real SSR HTML)
  *   - `docs/verification/seo/ogp-preview.md` — reproduction
  */
 
@@ -42,9 +42,6 @@ export const SITE_LOCALE = CONTRACT.siteLocale;
 
 /** Closed set of `og:type` values this repository is allowed to publish. */
 export const OG_TYPES: readonly string[] = CONTRACT.ogTypes;
-
-/** Closed set of `twitter:card` values this repository is allowed to publish. */
-export const CARD_TYPES: readonly string[] = CONTRACT.cardTypes;
 
 /** The site-owned card a surface falls back to when it has no media. */
 export interface FallbackCard {

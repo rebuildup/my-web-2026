@@ -1,9 +1,13 @@
 # 公開前のリンク・画像検証（Issue #434）
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 > 対象 obligation: 公開コンテンツ（`public/**` の HTML と Portfolio の Markdown）。
 > 判定する場所: `scripts/check-content/links.mjs` + `scripts/_content/links.mjs`。
 > CI fixture: `scripts/check-content/links.test.mjs`。
-> 検証成果物: [`link-check-report.webp`](./link-check-report.webp)。
+> 検証成果物: `link-check-report.webp`。
 
 このゲートは「公開してよいか」を決めない。**参照が解決できるか**だけを判定し、
 公開判断と文章の意味は content owner に残す。Issue の完了条件にある

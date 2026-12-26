@@ -9,7 +9,7 @@
 > [`quality/text/japanese-review-surfaces.json`](../../../quality/text/japanese-surfaces.json)。
 > この document は gate の仕様書ではない（本レポートは gate ではない）。
 
-![日本語 copy のレビュー対象レポート](japanese-diff-report.webp)
+日本語 copy のレビュー対象レポート
 
 ## before / after と合格基準
 
@@ -67,8 +67,6 @@ pnpm run copy:diff:report -- --base=release-0-7-0 --format=html \
 # fixture による status の検証
 node --test scripts/collect-japanese/text-review.test.mjs
 
-# 検証画像（WebP）を再生成
-pnpm run verify:copy-diff-report-screenshot -- --base=origin/release-0-7-0
 ```
 
 CI では `validate` ジョブの `Japanese copy review targets` ステップ

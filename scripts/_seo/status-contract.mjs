@@ -27,8 +27,8 @@
  * Why a written contract instead of more assertions per suite
  * -----------------------------------------------------------
  * The 404 / 500 / publication assertions already existed, but they were
- * scattered across `test/contract/errors/states.test.ts`,
- * `test/contract/edge/index-boundary.test.ts`, `tests/browser/portfolio/page.spec.ts`
+ * scattered across `tests/contract/errors/states.test.ts`,
+ * `tests/contract/edge/index-boundary.test.ts`, `tests/browser/portfolio/page.spec.ts`
  * and `tests/browser/pages/about.spec.ts`, each restating its own expectation. That
  * shape has two failure modes this contract removes:
  *
@@ -54,7 +54,7 @@
  *     (route coverage + proof wiring + `--report` table).
  *   - `scripts/check-seo/status-contract.test.mjs` — node:test unit
  *     tests for the evaluator below.
- *   - `test/contract/seo/status-contract.test.ts` — the workerd
+ *   - `tests/contract/seo/status-contract.test.ts` — the workerd
  *     proof: it fetches each case through the real Worker and feeds the
  *     observation back into `evaluateObservation`, so the suite cannot
  *     assert less than the contract says.
@@ -80,33 +80,12 @@
  *     result.
  */
 
-/**
- * `<meta name="robots">` states the contract distinguishes.
- * `not-applicable` is used by rows whose response is a redirect or a
- * non-HTML document, where no robots meta can exist.
- */
-export const ROBOTS_STATES = Object.freeze(['absent', 'noindex', 'declared', 'not-applicable']);
-
-/**
- * Surfaces an observation can land on. `page` is "a real rendered
- * document"; `machine` is a non-HTML crawler document (`/sitemap.xml`).
- */
-export const SURFACES = Object.freeze([
-	'page',
-	'document',
-	'machine',
-	'not_found',
-	'service_unavailable',
-	'tools_not_found',
-	'redirect',
-]);
-
 /** Route-tree paths that are NOT routes of the SSR tree. */
 export const NON_ROUTE_MARKERS = Object.freeze(['(unmatched)', '(external-boundary)', '(sitemap)']);
 
 const WORKERD_PROOF = Object.freeze({
 	layer: 'workerd',
-	file: 'test/contract/seo/status-contract.test.ts',
+	file: 'tests/contract/seo/status-contract.test.ts',
 });
 const BROWSER_PROOF = Object.freeze({ layer: 'browser', file: 'tests/browser/seo-status.spec.ts' });
 
@@ -494,11 +473,6 @@ export const HTTP_STATUS_EXPECTATIONS = Object.freeze([
 		openDecision: null,
 	},
 ]);
-
-/** Look a case up by id. */
-export const HTTP_STATUS_EXPECTATION_BY_ID = Object.freeze(
-	Object.fromEntries(HTTP_STATUS_EXPECTATIONS.map((entry) => [entry.id, entry])),
-);
 
 /**
  * Robots state of a served document.

@@ -1,5 +1,9 @@
 # Verification — copy artefacts
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 This directory holds the committed verification artefacts of the copy
 obligations.
 
@@ -18,7 +22,7 @@ the **live** verdict for the current change set (including which
 changed files were treated as public copy, and why every other file was
 out of scope) and the **fixture matrix**: the four verdicts the gate can
 print, each produced by a committed fixture under
-`test/fixtures/copy/editorial-approval/`.
+`scripts/check-text/fixtures/editorial-approval/`.
 
 The image is **not** a substitute for the tests: the four states are
 asserted by `scripts/check-text/editorial-approval.test.mjs`. The
@@ -49,7 +53,7 @@ the acceptance-criteria mapping and the out-of-scope list are in
 
 `meaning-diff-evaluation.webp` is the committed screenshot of the
 meaning-diff corpus evaluation. It shows every proposal pair in
-`test/fixtures/copy/meaning-diff/corpus.json` with the classification
+`scripts/check-text/fixtures/meaning-corpus.json` with the classification
 the gate gave it — the meaning axis (a claim is a number, a negation or
 a permission marker), the surface axis (a mechanical typography
 difference vs. a prose difference no rule decides) and the disposition
@@ -57,7 +61,7 @@ difference vs. a prose difference no rule decides) and the disposition
 state.
 
 The report is the **presentation** of the gate, not a second verdict:
-`scripts/make-text-meaning/diff-report.mjs` renders what
+`scripts/check-text/meaning-diff.mjs` reports what
 `scripts/check-text/meaning-diff.mjs` decided, using the gate's own
 `renderHtml` / `renderText`. The rule Issue #426 states — a proposal is
 never adopted automatically — is a type in the gate (the list of
@@ -66,7 +70,7 @@ of auto-appliable cases beside it.
 
 The image is **not** a substitute for the tests: the classification is
 asserted by `scripts/check-text/meaning-diff.test.mjs` and the report by
-`scripts/make-text-meaning/diff-report.test.mjs`. The record is in
+`scripts/check-text/meaning-diff.test.mjs`. The record is in
 [`meaning-diff-evaluation.md`](meaning-diff-evaluation.md).
 
 ## How to reproduce it
@@ -77,17 +81,15 @@ pnpm run copy:approval:check -- --base=release-0-7-0 --format=html \
   --out=.tmp/copy-editorial-approval.html
 
 # 2. screenshot it into docs/verification/copy/editorial-approval-gate.webp
-pnpm run verify:copy-editorial-approval-screenshot -- --base=origin/release-0-7-0
 
 # 3. render and screenshot the Japanese copy review-target report
 pnpm run copy:diff:report -- --base=release-0-7-0 --format=html \
   --out=.tmp/japanese-text-review-report.html
-pnpm run verify:copy-diff-report-screenshot -- --base=origin/release-0-7-0
 
 # 4. render and screenshot the meaning-diff corpus evaluation
 pnpm run copy:meaning:check -- --format=html \
   --out=.tmp/copy-meaning-diff.html
-pnpm run verify:copy-meaning-diff-screenshot
+pnpm run copy:meaning:check
 ```
 
 Step 1 writes `.tmp/copy-editorial-approval.html` (gitignored). Step 2

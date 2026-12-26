@@ -37,25 +37,14 @@
 
 import { EMOJI_SLUG_REGEX, MAX_EMOJI_SLUG_LEN } from './slug-regex.ts';
 import {
-	MAX_CODEPOINT_LEN,
 	validateCodepoint as validateCodepointImpl,
 	validateSlug as validateSlugImpl,
 } from './slug-validate.ts';
 
 // Re-export the slug regex / length / codepoint validator so the
 // single canonical import path is `reactions/emoji-catalog`.
-export { EMOJI_SLUG_REGEX, MAX_EMOJI_SLUG_LEN, MAX_CODEPOINT_LEN };
+export { EMOJI_SLUG_REGEX, MAX_EMOJI_SLUG_LEN };
 export { validateCodepointImpl as validateCodepoint, validateSlugImpl as validateSlug };
-
-/** Raw D1 row from `reaction_emoji_catalog`. */
-export interface ReactionEmojiRow {
-	slug: string;
-	codepoint: string;
-	enabled: 0 | 1;
-	created_by: string | null;
-	created_at: number;
-	updated_at: number;
-}
 
 /** Resolved catalog entry — only what callers care about. */
 export interface CatalogEntry {
@@ -219,14 +208,4 @@ export async function removeCatalogEntry(
 export function resolveCodepoint(catalog: readonly CatalogEntry[], slug: string): string | null {
 	const row = catalog.find((r) => r.slug === slug);
 	return row?.enabled ? row.codepoint : null;
-}
-
-/**
- * Check whether a slug is in the catalog AND enabled. The home
- * widget's picker row is driven by this — disabled slugs do not
- * appear.
- */
-export function isEnabled(catalog: readonly CatalogEntry[], slug: string): boolean {
-	const row = catalog.find((r) => r.slug === slug);
-	return row?.enabled === true;
 }

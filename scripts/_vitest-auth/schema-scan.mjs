@@ -2,7 +2,7 @@
  * Decide which test files need the Workers test pool connection
  * (Issue #618).
  *
- * `test/setup/betterAuthSchema.ts` imports `cloudflare:test` to reach
+ * `tests/setup/betterAuthSchema.ts` imports `cloudflare:test` to reach
  * `env.DB`. That import connects the test file to the pool (Miniflare)
  * and costs ~2.4s per test FILE — paid by every file while the setup
  * imported it unconditionally. Only files whose runtime import graph
@@ -85,7 +85,7 @@ const ALIAS_PREFIX = '~/';
  */
 export function discoverAuthSchemaTestFiles(
 	rootDir,
-	{ dirs = ['src', 'test'], specifiers = POOL_CONNECTION_SPECIFIERS } = {},
+	{ dirs = ['src', 'tests'], specifiers = POOL_CONNECTION_SPECIFIERS } = {},
 ) {
 	const root = resolve(rootDir);
 	const reachMemo = new Map();
@@ -207,9 +207,9 @@ function isFile(path) {
 	return existsSync(path) && statSync(path).isFile();
 }
 
-/** A resolved path outside `src/` or `test/` is generated / vendored. */
+/** A resolved path outside `src/` or `tests/` is generated / vendored. */
 function settle(path, rootDir) {
 	const relative = path.slice(resolve(rootDir).length + 1);
-	if (relative.startsWith('src/') || relative.startsWith('test/')) return path;
+	if (relative.startsWith('src/') || relative.startsWith('tests/')) return path;
 	return null;
 }

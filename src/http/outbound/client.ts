@@ -40,9 +40,8 @@
  *    `allowIpLiterals` in one place, and the runtime-level guard below
  *    still holds underneath it.
  * 2. **The runtime is the second line of defence, not the first.**
- *    Every environment in this repo — `wrangler.jsonc`,
- *    `wrangler.production.jsonc`, `cloudflare.config.ts` and
- *    `vitest.config.ts` — enables the `global_fetch_strictly_public`
+ *    Every environment in this repo — `cloudflare.config.ts` (all
+ *    modes) and `vitest.config.ts` — enables the `global_fetch_strictly_public`
  *    compatibility flag, which makes `fetch()` itself refuse a
  *    connection that resolves to a non-public address. This module
  *    decides *before* a connection is attempted, so a refused URL never

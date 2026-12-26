@@ -88,8 +88,6 @@ export const ChannelsFileSchema = z.object({
 	channels: z.array(ChannelBaseSchema).readonly(),
 });
 
-export type ChannelsFile = z.infer<typeof ChannelsFileSchema>;
-
 /**
  * `verified_at` is an AUTHORED calendar day, and the day is JST.
  *

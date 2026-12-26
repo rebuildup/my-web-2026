@@ -1,5 +1,5 @@
 {
-	"$comment": "Per-finding classification for quality/ids/boundary-baseline.json (Issue #994). One entry per baseline finding, keyed by file+rule+match — the check at test/contract/privacy/id-triage.test.ts asserts a bijection with the baseline so a stale or missing classification fails CI.",
+	"$comment": "Per-finding classification for quality/ids/boundary-baseline.json (Issue #994). One entry per baseline finding, keyed by file+rule+match — the check at tests/contract/privacy/id-triage.test.ts asserts a bijection with the baseline so a stale or missing classification fails CI.",
 	"version": 1,
 	"classifications": [
 		{
@@ -117,7 +117,7 @@
 		{
 			"file": "src/portfolio/data/seed.ts",
 			"rule": "repo-path",
-			"match": "test/build/wrangler",
+			"match": "test/build/cf",
 			"classification": "intentional-public",
 			"rationale": "Public portfolio copy describing this repository's own architecture; candidate for owner-approved technical explanation per Issue #837 O-8."
 		},

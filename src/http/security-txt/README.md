@@ -136,13 +136,13 @@ The whole `.well-known` namespace is boundary-owned: a `.well-known`
 document is by definition a machine-readable file rather than a rendered
 page, and the SSR shell must never answer one with a `200` HTML page.
 
-## Regenerating the verification screenshot
+## Rendering the verification report
 
 ```bash
-pnpm run verify:security-txt-screenshot
 # renders the APPROVED fixture through the shipped renderer
-# (src/http/security-txt/document.ts) over loopback HTTP and writes
-# docs/verification/security/security-txt-browser.webp
+# (src/http/security-txt/document.ts) over loopback HTTP into `.tmp/`
+# (the committed image was removed with the rest of the
+#  docs/verification/ media — Issue #1622 unit C)
 ```
 
 What the capture does and does not exercise, stated exactly: the script

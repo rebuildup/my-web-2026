@@ -63,7 +63,7 @@
   - Playwright の `webServer.url` 探針を base パスへ（preview は `/` が 302、base 配下が 200）。
 - ローカル検証: `pnpm run build`（root `/assets/` リテラル **0 件**、wav と preload base が
   `/tools/prototype/app/…`）、`pnpm run lint`（exit 0）、
-  `pnpm run test:e2e`（**4 passed** — spec の root goto は preview のリダイレクトで base に着地）。
+  `pnpm run e2e`（当時のコマンド名は `test:e2e`。**4 passed** — spec の root goto は preview のリダイレクトで base に着地）。
 
 ### 2.3 host 側の pin bump（commit `e43db10f`）
 
@@ -203,10 +203,10 @@ Final40 =最終 pin での再実行（同構成）、readmark6 =§10 の Library
 
 | 証跡 | 内容 |
 | --- | --- |
-| [`before-readmark-desktop.webp`](./root-absolute-404-2026-11-04/before-readmark-desktop.webp) | import失敗のインライン通知（Before） |
-| [`after-readmark-desktop.webp`](./root-absolute-404-2026-11-04/after-readmark-desktop.webp) | import成功・ライブラリに文書1件（After） |
-| [`before-prototype-play-desktop.webp`](./root-absolute-404-2026-11-04/before-prototype-play-desktop.webp) / [`after-prototype-play-desktop.webp`](./root-absolute-404-2026-11-04/after-prototype-play-desktop.webp) | ラウンド進行中の desktop |
-| [`after-prototype-play-mobile.webp`](./root-absolute-404-2026-11-04/after-prototype-play-mobile.webp) | ラウンド進行中の mobile |
+| `before-readmark-desktop.webp` | import失敗のインライン通知（Before） |
+| `after-readmark-desktop.webp` | import成功・ライブラリに文書1件（After） |
+| `before-prototype-play-desktop.webp` / `after-prototype-play-desktop.webp` | ラウンド進行中の desktop |
+| `after-prototype-play-mobile.webp` | ラウンド進行中の mobile |
 
 （Before / After とも同じ操作手順・同じ viewport で撮影。）
 
@@ -231,7 +231,7 @@ Final40 =最終 pin での再実行（同構成）、readmark6 =§10 の Library
 ### 8.1 validate:integration の実行履歴（すべて実測、推測・期待値なし）
 
 - **run1〜run4: exit 1** — いずれも step 39/80（`pnpm run test`）のみ失敗。
-  失敗形態は `test/setup/warm-up.ts:60` の `beforeAll` が
+  失敗形態は `tests/setup/warm-up.ts:60` の `beforeAll` が
   `Error: Hook timed out in10000ms`（Issue #261 が busy machine の既知 flake として
   記録した warm-up）。失敗 suite の集合は実行ごとに **5 → 9 → 22 → 9 件**と変動し、
   実行中の load average は **9〜16**（共有マシンの他ジョブが起源。当方のプロセスは CPU 0%）。

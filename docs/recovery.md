@@ -62,7 +62,7 @@ validation state.
 
 ## Hard recovery (sandbox / provider lost)
 
-The canonical sources above must be sufficient. Wrangler state
+The canonical sources above must be sufficient. Local workerd state
 (`.wrangler/`) is recoverable from the remote bindings and
 `pnpm run cf-typegen`; it is not durable state.
 
@@ -74,7 +74,7 @@ the new SHA. Old green results are discarded.
 
 ## External side effects
 
-`wrangler deploy`, Cloudflare resource mutation, and GitHub Issue
+`cf deploy`, Cloudflare resource mutation, and GitHub Issue
 / PR mutation are external side effects. When the API supports
 idempotency keys, they are used. Intent + result + remote
 identifier are recorded in a durable journal around the call.

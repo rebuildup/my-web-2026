@@ -1,5 +1,9 @@
 # SEO / structured data verification
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 > Issue #422 / #418 / #421 の検証成果物と、その再現手順。
 > 対象は schema.org の `Person` / `CreativeWork`、公開 route の `<head>`
 > メタデータ、そして link unfurler へ公開する Open Graph / Twitter card。
@@ -10,7 +14,7 @@
   （どの `@type` を出すか / 出さないならなぜ出さないか）。
 - `src/editorial/structured-data/validate.ts` が、その宣言に対する
   違反だけを error として報告する。
-- `test/contract/seo/structured-data.test.ts` が、実 SSR HTML
+- `tests/contract/seo/structured-data.test.ts` が、実 SSR HTML
   （`SELF.fetch` 経由の TanStack Start 出力）に対して宣言と一致するかを
   両方向で照合する。
 
@@ -32,7 +36,7 @@ pnpm exec vitest run structured-data
 pnpm run structured-data:check
 
 # 3. このディレクトリのレポート画像と、その元になる HTML
-pnpm run verify:structured-data-screenshot
+pnpm run structured-data:check
 ```
 
 ## 期待結果
@@ -41,7 +45,7 @@ pnpm run verify:structured-data-screenshot
 | --- | --- |
 | `vitest run structured-data` | 5 files / 82 tests すべて green |
 | `structured-data:check` | `8 public route(s) declared, 8 non-public route(s) out of scope` / exit 0 |
-| `verify:structured-data-screenshot` | `.tmp/structured-data-report.html` と `structured-data-report.webp` を書き出す |
+| `structured-data:check` | `.tmp/` のレポート HTML を書き出し、契約を判定する（画像は撤去） |
 
 route ごとの期待値:
 
@@ -69,9 +73,9 @@ route ごとの期待値:
 - `structured-data-report.webp` — Issue が要求する
   `docs/verification/seo/structured-data-report.png` の `.webp` 版。
   中間 PNG はディスクに書かず、メモリ上の Buffer を `sharp` で
-  WebP に再エンコードしている（`scripts/make-seo-structured/data-report.mjs`）。
+  WebP に再エンコードしていた（`scripts/make-seo-structured/data-report.mjs`、Issue #1621 で撤去）。
 - レポート本文の Person / CreativeWork ノードは
-  `test/contract/fixtures/structured-data-snapshot.json` から読む。
+  `tests/contract/fixtures/structured-data-snapshot.json` から読む。
   同ファイルは integration suite が実 SSR HTML と `toEqual` で照合して
   いるため、画像は CI が検証していない document を描写し得ない。
 ## 画像
@@ -87,9 +91,9 @@ route ごとの期待値:
 
 | Issue | gate | 入口 |
 | --- | --- | --- |
-| #418 | 公開 route の title / description / canonical | `test/contract/seo/head.test.ts` / `pnpm run seo:head:check -- --live <url>` |
-| #421 | Open Graph / Twitter card（missing media の fallback 含む） | `test/contract/media/ogp-card.test.ts` / `pnpm run ogp:card:check` |
-| #422 | structured data（JSON-LD） | `test/contract/seo/structured-data.test.ts` / `pnpm run structured-data:check` |
+| #418 | 公開 route の title / description / canonical | `tests/contract/seo/head.test.ts` / `pnpm run seo:head:check -- --live <url>` |
+| #421 | Open Graph / Twitter card（missing media の fallback 含む） | `tests/contract/media/ogp-card.test.ts` / `pnpm run ogp:card:check` |
+| #422 | structured data（JSON-LD） | `tests/contract/seo/structured-data.test.ts` / `pnpm run structured-data:check` |
 
 ## HTTP status 契約（#419）
 
@@ -100,7 +104,7 @@ route ごとの期待値:
 | --- | --- |
 | `scripts/_seo/status-contract.mjs` | 宣言された契約（26 case / 15 route） |
 | `pnpm run seo:status:check` | route 網羅性と proof の紐付けを検査する `validate:fast` gate |
-| `test/contract/seo/status-contract.test.ts` | workerd で実 SSR 応答を実測 |
+| `tests/contract/seo/status-contract.test.ts` | workerd で実 SSR 応答を実測 |
 | `browser/seo-status.spec.ts` | 実ブラウザで document の描画と `robots` meta を実測 |
 | `404-and-500-state.webp` | Issue #419 指定の `.png` の `.webp` 版（実応答 2 枚の撮影 + 契約表 + 実行結果） |
 

@@ -1,12 +1,16 @@
 # Release quality dashboard（Issue #493）
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 > `quality/release/dashboard.json` が「どの品質 signal が存在し、それぞれどう判定されるか」を
 > 宣言し、`scripts/release/quality-dashboard.mjs` が
 > **そのチェックアウトに有効な出力があるかどうかだけ**を 1 枚の HTML に集約します。
 > この document はそのダッシュボードの**検証記録**であり、ゲートや測定の仕様書では
 > ありません。
 
-![release quality dashboard](release-quality-dashboard.webp)
+release quality dashboard
 
 ## 何をしないか（線引き）
 
@@ -115,7 +119,7 @@ fail-open しかけだった分岐をそれぞれテストしています。
 ```bash
 pnpm run quality:dashboard:record          # 既存 command を実行し .tmp/release-quality-runs.json を書く
 pnpm run quality:dashboard:report          # .tmp/release-quality-dashboard.html を再生成（読み取り専用）
-pnpm run verify:quality-dashboard-screenshot  # 上記 HTML を WebP 化して docs/verification/quality/ へ
+pnpm run quality:dashboard:check   # roster を解決して verdict を出す（画像は撤去）
 ```
 
 `quality:dashboard:check` は roster の構造を検証し、集計 1 行を標準出力に出します。

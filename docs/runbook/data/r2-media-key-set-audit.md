@@ -39,9 +39,6 @@ pnpm run r2:media:audit:local
 
 # 記録済み listing でのデモ（release verdict ではない。出力に source=fixture と出る）
 pnpm run r2:media:audit -- --fixture=quality/fixtures/r2-media-key-set/out-of-allowlist.json
-
-# 検証用 HTML レポート（下記スクリーンショットの生成元）
-pnpm run r2:media:audit:report   # -> .tmp/r2-media-key-set-report.html
 ```
 
 Exit codes:
@@ -102,13 +99,11 @@ credential 混入しうる入力なので、reason code に丸める）。
 `verdict=OK` かつ `keys_outside_allowlist=0` かつ
 `enumeration=complete` の 3 つが揃って初めて release gate を通過する。
 
-### スクリーンショット
+### 出力の扱い
 
-コミット済み検証物
-[`docs/verification/security/r2-media-key-set-audit.webp`](../../verification/security/r2-media-key-set-audit.webp)
-は `pnpm run r2:media:audit:report` の出力（記録済み listing 4 ケースの実測
-verdict ＋ status-only の CLI 出力）を撮影したものである。object key・
-credential・bucket の一覧は写っていない（生成側が leak guard を通している）。
+CLI の出力は status-only である。object key・credential・bucket の一覧は
+写らない（生成側が leak guard を通している）。記録に残すのは verdict と
+reason code のみで、key を転記しない（AGENTS.md §4）。
 
 ## 4. 異常時の観測と手順
 

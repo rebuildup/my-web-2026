@@ -5,7 +5,7 @@
  *
  * This is the LIVE front-end of the gate. The policy itself lives in
  * `scripts/ogp/card.mjs`; the CI gate that runs on every PR
- * is `test/contract/seo/head.test.ts`, which drives the real Worker
+ * is `tests/contract/seo/head.test.ts`, which drives the real Worker
  * through `SELF.fetch` and calls the same engine. This script exists
  * for the two things a test cannot do: pointing the gate at a real
  * origin (dev server, `vite preview`, or a deployed environment) and

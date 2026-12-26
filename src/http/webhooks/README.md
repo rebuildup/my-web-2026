@@ -6,7 +6,7 @@ webhooks on the external HTTP boundary (Issue #463).
 **No handler is mounted.** `/webhooks/*` is dispatched here by
 `src/server.ts`, and nothing answers it — a signed delivery still gets
 `404 {"error":"not_found"}`. That absence is asserted by
-`boundary.test.ts` and `test/contract/edge/webhook-entry.test.ts`.
+`boundary.test.ts` and `tests/contract/edge/webhook-entry.test.ts`.
 
 ## Modules
 

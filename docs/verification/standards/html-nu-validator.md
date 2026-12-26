@@ -1,5 +1,9 @@
 # HTML standards ゲート（Nu Validator 互換サブセット）
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 Issue #412 / gate: `pnpm run html:standards:check` / 宣言:
 `quality/ui/html-standards.json` / engine: `scripts/tasks/standards.mjs`
 
@@ -33,7 +37,7 @@ SSR が返す HTML には、これまで「機械的に検証されるもの」�
 
 | front-end | 入力 | どこで走るか |
 | --- | --- | --- |
-| `test/contract/edge/html-standards.test.ts` | 実 Worker の SSR document（`SELF.fetch`） | `pnpm run test` の中（= CI `validate`） |
+| `tests/contract/edge/html-standards.test.ts` | 実 Worker の SSR document（`SELF.fetch`） | `pnpm run test` の中（= CI `validate`） |
 | `scripts/check-html/standards.mjs`（offline） | commit 済み fixture + route roster + rule ledger | `validate:fast` |
 | `scripts/check-html/standards.mjs --live <baseUrl>` | dev server / `vite preview` / 任意の origin の SSR document | 手動（report 用） |
 
@@ -78,8 +82,8 @@ engine の誤検知（false positive）に対する canary として意図的に
 
 `validate:fast` が毎回行うこと:
 
-- `test/fixtures/html-standards/invalid-page.html` は **必ず error を出す**
-- `test/fixtures/html-standards/valid-page.html` は **必ず 0 error**
+- `tests/fixtures/html-standards/invalid-page.html` は **必ず error を出す**
+- `tests/fixtures/html-standards/valid-page.html` は **必ず 0 error**
 - `fixtures.expect` に挙げた rule が invalid fixture で **全部発火する**
   （発火しなくなった rule = 検出漏れ）
 - `fixtures.forbidden` に挙げた rule が invalid fixture で **発火しない**
@@ -161,14 +165,11 @@ pnpm run html:standards:check
 node --test scripts/check-html/standards.test.mjs
 
 # SSR half（実 Worker / workerd）
-pnpm exec vitest run test/contract/edge/html-standards.test.ts
+pnpm exec vitest run tests/contract/edge/html-standards.test.ts
 
 # 実サーバーに対して同じ engine（dev server / vite preview / 任意の origin）
 pnpm run dev                       # terminal 1
 node scripts/check-html/standards.mjs --live http://127.0.0.1:5173
-
-# report + スクリーンショット再生成
-pnpm run verify:html-nu-validator-screenshot
 ```
 
 期待結果: offline / live / vitest はいずれも **exit 0**。exit 1 は finding、
@@ -176,14 +177,14 @@ exit 2 は manifest が読めない/使えない場合です。
 
 ## スクリーンショット
 
-`docs/verification/standards/html-nu-validator.webp`（Issue が要求する
-`html-nu-validator.png` の stem をそのまま使い、拡張子だけ `.webp` に
-置き換えています。PNG を commit しない規約のため）。
+committed な画像は持ちません（Issue #1622 で撤去）。判定は
+`pnpm run html:standards:check` の終了コードと
+`tests/fixtures/html-standards/**` が担保します。
 
-- 生成コマンド: `pnpm run verify:html-nu-validator-screenshot`
-- 含まれるもの: offline gate の verdict、valid / invalid fixture の実結果、
-  invalid fixture の Nu message リスト、route roster、rule ledger、再現コマンド
-- 環境: 完全オフライン（network なし / secret なし / D1・R2 なし）、
+- 撤去した画像が記録していたもの: offline gate の verdict、valid / invalid
+  fixture の実結果、invalid fixture の Nu message リスト、route roster、
+  rule ledger、再現コマンド
+- 撮影環境: 完全オフライン（network なし / secret なし / D1・R2 なし）、
   Playwright chromium + sharp（devDependency のみ、Worker には入らない）
 
 ## 既知の制約
@@ -203,7 +204,7 @@ exit 2 は manifest が読めない/使えない場合です。
   fallback」状態で評価されます（shell / nav / editorial primitive / picker の
   SSR markup / portfolio / design-system は対象。counter と reaction list の
   成功時 markup は対象外）。成功時をCover するのは `--live <baseUrl>` です。
-  詳細は `test/contract/edge/html-standards.test.ts` の冒頭。
+  詳細は `tests/contract/edge/html-standards.test.ts` の冒頭。
 - **foreign content**（`<svg>` / `<math>`）は属性・nesting を検査しません。
   SVG の属性名は大文字小文字が意味を持つ（`viewBox`）ため、naive に検査すると
   誤検知しか出ません。`id` の重複検査だけは foreign をまたいで効きます。

@@ -81,13 +81,13 @@ rule is in
 ## Regenerating
 
 ```bash
-pnpm run ci:pins:report
+pnpm run ci:pins:check          # the gate itself (exit code is the verdict)
 ```
 
-The script re-runs both audits, re-renders the report and overwrites
-the WebP files (Chromium PNG in memory → `sharp` resize to 1240 px →
-WebP quality 80). It self-checks that the rendered page contains both
-verdict lines, so a blank screenshot cannot be committed, and fails if
+The renderer that re-drew the two WebP files was removed in Issue #1621
+together with the committed media, so the gate's exit code and its
+printed verdict lines are the evidence. It used to self-check that the
+rendered page contained both verdict lines, and failed if
 either image exceeds the 1240 px / 300 KB budget. Commit the
 regenerated images in the same change as any workflow, pin-manifest or
 gate-rule edit. It is a documentation tool and never runs inside
@@ -123,7 +123,6 @@ secret 値のいずれも読まない。release tag の 2 観測は、`--release
 初めて FAIL になることの証跡である。再生成:
 
 ```bash
-pnpm run artifact:attestation:report
 ```
 
 ## Secret scan (Issue #475)
@@ -154,7 +153,6 @@ is [`docs/security/supply-chain/secret-scan.md`](../../security/supply-chain/sec
 ### Regenerating
 
 ```bash
-pnpm run verify:secret-scan-screenshot
 ```
 
 It re-runs the self-test, renders its HTML report, screenshots it in

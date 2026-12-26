@@ -1,14 +1,9 @@
 {
 	"roots": [
 		{
-			"prefix": "docs/verification/",
-			"reason": "immutable issue-closure evidence captures; recorded machine paths are part of the evidence record and must not be rewritten",
-			"manifest": ".config/evidence-manifests/verification.json"
-		},
-		{
 			"prefix": "docs/migration/",
 			"reason": "generated migration inventory artifacts recording source-environment paths as historical fact",
-			"manifest": ".config/evidence-manifests/migration.json"
+			"manifest": ".config/evidence-migration.json"
 		}
 	]
 }

@@ -48,25 +48,25 @@ const authLogger = createAuditLogger('auth.email');
  *
  * Environment contract (ADR-0009 §8 + ADR-0014):
  *
- * `BETTER_AUTH_URL` is intentionally NOT pinned at the top-level
- * `wrangler.jsonc vars` — production must not silently inherit a
+ * `BETTER_AUTH_URL` is intentionally NOT pinned in the shared
+ * `cloudflare.config.ts` vars — production must not silently inherit a
  * localhost default. Local development sets it in `.dev.vars`;
- * production pins it in the companion file `wrangler.production.jsonc`
- * (see ADR-0014 / Issue #43) as `https://rebuildup.dev`. Canonical production
- * delivery runs from GitHub Actions after the main CI gate; the local
- * `pnpm run deploy:production` command is a debugging fallback. The companion file exists because
- * `env.production` inside `wrangler.jsonc` breaks the typegen for the
- * default env.
+ * production pins it in the production mode of `cloudflare.config.ts`
+ * (see ADR-0014 / Issue #43) as `https://rebuildup.dev`. Canonical
+ * production delivery runs from Cloudflare Workers Builds after the
+ * main CI gate. The mode split exists because one shared production
+ * narrowing would break the typegen for the shared env (the retired
+ * `wrangler.jsonc` pair had the same shape).
  *
  * Better Auth's own validation raises at first sign-in request if
  * `baseURL` is missing, which is the operator-facing signal.
  *
  * The runtime contract is `string | undefined`. The typegen'd `Env`
- * does not declare it because the top-level `vars` block omits it;
- * the cast below is the documented escape hatch. wrangler injects
- * the production-only var into the runtime `env` at deploy time even
- * though the default-env typegen does not enumerate it, so the cast
- * still works.
+ * does not declare it because the shared `vars` block omits it;
+ * the cast below is the documented escape hatch. The production
+ * mode of `cloudflare.config.ts` injects the production-only var
+ * into the runtime `env` at deploy time even though the shared-mode
+ * typegen does not enumerate it, so the cast still works.
  */
 const betterAuthUrl = (env as { BETTER_AUTH_URL?: string }).BETTER_AUTH_URL;
 
@@ -84,8 +84,9 @@ const betterAuthUrl = (env as { BETTER_AUTH_URL?: string }).BETTER_AUTH_URL;
 // Falls back to `BETTER_AUTH_SECRET` (legacy single form) when
 // `BETTER_AUTH_SECRETS` is unset, so the Phase 1 → Phase 2 transition can
 // keep existing Cloudflare secret bindings working until the new env var
-// is seeded. Phase 3 will register `BETTER_AUTH_SECRETS` in
-// `wrangler.jsonc#secrets.required` and regenerate the `Env` type via
+// is seeded. Phase 3 registered `BETTER_AUTH_SECRETS` in the runtime
+// secret contract (`scripts/_cloudflare/contract.mjs`) and regenerated
+// the `Env` type via
 // `pnpm run cf-typegen`; until then the cast below keeps
 // `verbatimModuleSyntax: true` happy without a value import.
 type SecretEntry = { version: number; value: string };
@@ -244,13 +245,13 @@ export const auth = betterAuth({
 	// Credential-endpoint throttle (Issue #443). See
 	// `docs/security/login-enumeration-rate-limit.md` for the audit and
 	// the evidence this config is pinned by
-	// (`test/contract/auth/login-hardening.test.ts`).
+	// (`tests/contract/auth/login-hardening.test.ts`).
 	//
 	// `enabled: true` is the load-bearing line. Better Auth 1.7.5
 	// defaults this option to `isProduction` (`NODE_ENV === 'production'`),
 	// so leaving it unset makes the brute-force control depend on an
 	// ambient build/runtime variable that this repository never declares
-	// (`wrangler.jsonc#vars` sets only the two MY_WEB_2026_* vars, and no
+	// (`cloudflare.config.ts` sets only the two MY_WEB_2026_* vars, and no
 	// `define` pins NODE_ENV for the Worker bundle). Pinning it here means
 	// dev, the local workerd pool, and the deployed Worker all throttle
 	// identically, and the control becomes locally reproducible instead of
@@ -325,9 +326,9 @@ export const auth = betterAuth({
 	// canonical Better Auth schema; the cached verdict then claims the
 	// tables are missing even when they are present at request time.
 	// We manage the schema via `migrations/0001_better_auth.sql` (and
-	// follow-ups) and `wrangler d1 migrations apply`, so per-request
+	// follow-ups) and `cf d1 migrations apply`, so per-request
 	// schema validation is redundant. See ADR-0009 §6 and the test
-	// setup notes in `test/contract/` for the migration-driven
+	// setup notes in `tests/contract/` for the migration-driven
 	// pattern.
 	advanced: {
 		database: { validateSchema: false },
@@ -380,5 +381,3 @@ export function describeAuthEmail(payload: {
 		bodyLength: typeof payload.body === 'string' ? payload.body.length : 0,
 	};
 }
-
-export type Auth = typeof auth;

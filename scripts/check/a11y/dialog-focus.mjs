@@ -77,6 +77,7 @@ import {
 	stripComments,
 	toRepoPath,
 } from '../../lib/files/source-scan.mjs';
+import { findTagEnd } from '../../lib/text/a11y-html.mjs';
 
 /** The Issue this gate enforces. */
 export const ISSUE = '#406';
@@ -185,37 +186,6 @@ export const HUMAN_EVALUATION = [
 	'whether a real screen reader announces the dialog, its label and its role',
 	'whether the background is inert to assistive technology for the whole time the modal is open',
 ];
-
-/** The index of the `>` that closes a tag opened before `start` (pure). */
-export function findTagEnd(source, start) {
-	let depth = 0;
-	let quote = null;
-	for (let index = start; index < source.length; index += 1) {
-		const char = source[index];
-		if (quote) {
-			if (char === '\\') {
-				index += 1;
-				continue;
-			}
-			if (char === quote) quote = null;
-			continue;
-		}
-		if (char === '"' || char === "'" || char === '`') {
-			quote = char;
-			continue;
-		}
-		if (char === '{') {
-			depth += 1;
-			continue;
-		}
-		if (char === '}') {
-			depth -= 1;
-			continue;
-		}
-		if (char === '>' && depth === 0) return index;
-	}
-	return -1;
-}
 
 /** Every opening tag of `tagName`, with its attribute text (pure). */
 export function findOpeningTags(source, tagName) {
@@ -930,3 +900,5 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import
 }
 
 export { main };
+
+export { findTagEnd };

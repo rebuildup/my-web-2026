@@ -9,15 +9,15 @@ import { dirname, join, resolve } from 'node:path';
  * The inner script is the receiver of `infisical run` injection. It:
  *   1. Reads runtime secrets from `process.env` (Infisical injects them)
  *   2. Writes them to a tempdir `secrets.json` (mode 0o600)
- *   3. Spawns wrangler deploy with a sanitized env (no secrets, no
- *      INFISICAL_TOKEN)
+ *   3. Spawns `cf deploy --prebuilt --secrets-file` with a sanitized
+ *      env (no secrets, no INFISICAL_TOKEN)
  *   4. Cleans up the tempdir
  *
  * Invariants tested:
- *   - dry-run mode: writes + cleans up the tempdir, does NOT spawn wrangler
+ *   - dry-run mode: writes + cleans up the tempdir, does NOT spawn cf deploy
  *   - missing required secret: throws with the secret name (no value leak)
  *   - optional secret: included only if present in process.env
- *   - sanitized env: wrangler child process would not see runtime secrets
+ *   - sanitized env: the cf deploy child would not see runtime secrets
  *     or INFISICAL_TOKEN
  *   - cleanup happens even on failure
  *   - argv / log never includes a secret value
@@ -73,23 +73,20 @@ function runInIsolatedRepo(args, { env = {} } = {}) {
 	// so the isolated repo needs it too. A missing dependency here
 	// surfaces as ERR_MODULE_NOT_FOUND rather than a contract failure,
 	// which is how a new shared module can be forgotten in this harness.
-	for (const dep of ['d1/driver.mjs', '_cloudflare/identity.mjs', '_cloudflare/contract.mjs']) {
+	// Issue #1619: `cf/build-output.mjs` counts the build output with the
+	// shared walker, so the isolated repo needs that module too.
+	for (const dep of [
+		'd1/driver.mjs',
+		'_cloudflare/identity.mjs',
+		'_cloudflare/contract.mjs',
+		'lib/files/tree.mjs',
+	]) {
+		mkdirSync(dirname(join(scriptsDir, dep)), { recursive: true });
 		writeFileSync(
 			join(scriptsDir, dep),
 			readFileSync(resolve(HERE, '../../scripts/', dep), 'utf8'),
 		);
 	}
-	// Provide a fake wrangler script (used by --execute but not by --dry-run).
-	const fakeWrangler = join(scriptsDir, 'fake-wrangler.mjs');
-	writeFileSync(
-		fakeWrangler,
-		'#!/usr/bin/env node\nconsole.log("fake-wrangler-invoked");\nprocess.exit(0);\n',
-	);
-	// Symlink @wrangler in a node_modules shim. The inner script uses
-	// require.resolve("wrangler/package.json"), which would fail in
-	// the isolated repo. We skip wrangler lookup for --dry-run paths;
-	// for --execute paths we use the fake wrangler.
-
 	let stdout = '';
 	let stderr = '';
 	let exitCode = 0;
@@ -117,17 +114,16 @@ function runInIsolatedRepo(args, { env = {} } = {}) {
 
 describe('scripts/run/deploy-inner.mjs', () => {
 	describe('arg parsing', () => {
-		// Issue #247: `--config` is no longer the production gate. The
-		// Build Output is. `--config` is accepted and ignored so existing
-		// invocations keep working while callers migrate.
-		it('accepts --config but requires the Build Output to execute', () => {
+		// Issue #247 converged state: `--config` named the deleted
+		// wrangler*.jsonc pair and authorized nothing. It is rejected so
+		// a stale caller cannot silently proceed believing a dead
+		// config gate still guards the deploy.
+		it('rejects --config (the wrangler*.jsonc pair is gone)', () => {
 			const result = runInIsolatedRepo(['--config=wrangler.jsonc', '--execute'], {
 				env: { ...REQUIRED_FOR_PHASE_3_PLUS, CLOUDFLARE_API_TOKEN: 'dummy' },
 			});
-			// This isolated repo has no Build Output, so the new gate
-			// rejects it — which is exactly the point.
 			assert.equal(result.exitCode, 1);
-			assert.match(result.stderr, /Build Output/);
+			assert.match(result.stderr, /--config is no longer accepted/);
 		});
 
 		it('rejects unknown argument', () => {
@@ -139,7 +135,7 @@ describe('scripts/run/deploy-inner.mjs', () => {
 
 	describe('required secret validation (Phase 3+: current 4-name)', () => {
 		it('rejects missing BETTER_AUTH_SECRETS', () => {
-			const result = runInIsolatedRepo(['--config=wrangler.jsonc'], {
+			const result = runInIsolatedRepo([], {
 				env: {
 					MY_WEB_2026_CONSUMER_API_KEY: SECRET_CONSUMER_API_KEY,
 				},
@@ -153,7 +149,7 @@ describe('scripts/run/deploy-inner.mjs', () => {
 		});
 
 		it('rejects missing MY_WEB_2026_CONSUMER_API_KEY', () => {
-			const result = runInIsolatedRepo(['--config=wrangler.jsonc'], {
+			const result = runInIsolatedRepo([], {
 				env: {
 					BETTER_AUTH_SECRETS: SECRET_BETTER_AUTH_SECRETS,
 				},
@@ -164,7 +160,7 @@ describe('scripts/run/deploy-inner.mjs', () => {
 		});
 
 		it('rejects empty required secret value', () => {
-			const result = runInIsolatedRepo(['--config=wrangler.jsonc'], {
+			const result = runInIsolatedRepo([], {
 				env: {
 					BETTER_AUTH_SECRETS: '',
 					MY_WEB_2026_CONSUMER_API_KEY: SECRET_CONSUMER_API_KEY,
@@ -177,7 +173,7 @@ describe('scripts/run/deploy-inner.mjs', () => {
 
 	describe('dry-run mode (Phase 3+)', () => {
 		it('succeeds with current 5-name runtime contract', () => {
-			const result = runInIsolatedRepo(['--config=wrangler.jsonc'], {
+			const result = runInIsolatedRepo([], {
 				env: REQUIRED_FOR_PHASE_3_PLUS,
 			});
 			assert.equal(result.exitCode, 0);
@@ -192,7 +188,7 @@ describe('scripts/run/deploy-inner.mjs', () => {
 
 		it('cleans up the tempdir even on dry-run', () => {
 			const before = readdirSync(tmpdir()).filter((name) => name.startsWith(TEMPDIR_PREFIX));
-			runInIsolatedRepo(['--config=wrangler.jsonc'], { env: REQUIRED_FOR_PHASE_3_PLUS });
+			runInIsolatedRepo([], { env: REQUIRED_FOR_PHASE_3_PLUS });
 			const after = readdirSync(tmpdir()).filter((name) => name.startsWith(TEMPDIR_PREFIX));
 			// Some other tests may be running; the only invariant we can
 			// assert is that no NEW tempdirs leaked (count did not grow).
@@ -207,7 +203,7 @@ describe('scripts/run/deploy-inner.mjs', () => {
 			// written to secrets.json even if `infisical run` injects
 			// the audit-trail value. This prevents the legacy binding
 			// from resurrecting on the next deploy.
-			const result = runInIsolatedRepo(['--config=wrangler.jsonc'], {
+			const result = runInIsolatedRepo([], {
 				env: {
 					...REQUIRED_FOR_PHASE_3_PLUS,
 					BETTER_AUTH_SECRET: SECRET_BETTER_AUTH_SECRET_LEGACY,
@@ -226,7 +222,7 @@ describe('scripts/run/deploy-inner.mjs', () => {
 		});
 
 		it('dry-run output reports sanitized env excludes BETTER_AUTH_SECRET', () => {
-			const result = runInIsolatedRepo(['--config=wrangler.jsonc'], {
+			const result = runInIsolatedRepo([], {
 				env: REQUIRED_FOR_PHASE_3_PLUS,
 			});
 			assert.equal(result.exitCode, 0);
@@ -237,7 +233,7 @@ describe('scripts/run/deploy-inner.mjs', () => {
 			// Belt-and-suspenders: the SENSITIVE_KEYS log line should
 			// always include BETTER_AUTH_SECRET (because it's in the
 			// set), regardless of whether it's in process.env.
-			const result = runInIsolatedRepo(['--config=wrangler.jsonc'], {
+			const result = runInIsolatedRepo([], {
 				env: REQUIRED_FOR_PHASE_3_PLUS,
 			});
 			assert.equal(result.exitCode, 0);
@@ -247,7 +243,7 @@ describe('scripts/run/deploy-inner.mjs', () => {
 
 	describe('argv / log / error-message secret-handling invariant', () => {
 		it('does NOT log the secret values in dry-run', () => {
-			const result = runInIsolatedRepo(['--config=wrangler.jsonc'], {
+			const result = runInIsolatedRepo([], {
 				env: REQUIRED_FOR_PHASE_3_PLUS,
 			});
 			assert.equal(result.exitCode, 0);
@@ -256,7 +252,7 @@ describe('scripts/run/deploy-inner.mjs', () => {
 		});
 
 		it('does NOT log the secret value in error messages (missing secret)', () => {
-			const result = runInIsolatedRepo(['--config=wrangler.jsonc'], {
+			const result = runInIsolatedRepo([], {
 				env: {
 					BETTER_AUTH_SECRETS: SECRET_BETTER_AUTH_SECRETS,
 				},
@@ -268,7 +264,7 @@ describe('scripts/run/deploy-inner.mjs', () => {
 		it('does NOT include INFISICAL_TOKEN when leaked via process.env', () => {
 			// Even if the inner script accidentally inherits
 			// INFISICAL_TOKEN, the dry-run path must not print it.
-			const result = runInIsolatedRepo(['--config=wrangler.jsonc'], {
+			const result = runInIsolatedRepo([], {
 				env: {
 					...REQUIRED_FOR_PHASE_3_PLUS,
 					INFISICAL_TOKEN: 'should-never-appear-XYZ-MARKER-9999',
@@ -285,7 +281,7 @@ describe('scripts/run/deploy-inner.mjs', () => {
 			//   infisical run --env=dev -- node scripts/run/deploy-inner.mjs
 			//     --config=wrangler.jsonc
 			// (dry-run is default; no production side effects.)
-			const result = runInIsolatedRepo(['--config=wrangler.jsonc'], {
+			const result = runInIsolatedRepo([], {
 				env: REQUIRED_FOR_PHASE_3_PLUS,
 			});
 			assert.equal(result.exitCode, 0);

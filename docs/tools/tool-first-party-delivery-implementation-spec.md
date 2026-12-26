@@ -248,11 +248,11 @@ advisory で、実行時の authority は `embed-policy.ts` と
 | --- | --- |
 | `src/tools/embed/policy.test.ts` | `okDelivery`（L48）を `iframe: { referrer_policy: 'no-referrer' }` に。sandbox token suite（L103–L240）は **external fixture**（`external_url: 'https://tool.example/app'`）に対して実行する。first-party 用に「`sandbox` があると `embed.sandbox.not-allowed-for-first-party`」「ないと違反 0」の 2 test を追加。`host_message` suite（L526–L560）を書き直し、same-origin + `'self'` が runtime で**一致する**ことを assert する。 |
 | `src/tools/registry.test.ts` | L153 の `assert.equal(summary?.iframe.sandbox, 'allow-scripts')` を `assert.equal(summary?.iframe.sandbox, undefined)` に。L54 のコメント（sandbox-safe storage layer）を更新。 |
-| `test/contract/media/lazy.test.ts` | L219–L221 の `expect(iframes[0]).toContain('sandbox="allow-scripts"')` を `expect(iframes[0]).not.toContain('sandbox=')` に。コメントを「the frame is first-party; the shell is not sandboxed (ADR-0020)」に。 |
+| `tests/contract/media/lazy.test.ts` | L219–L221 の `expect(iframes[0]).toContain('sandbox="allow-scripts"')` を `expect(iframes[0]).not.toContain('sandbox=')` に。コメントを「the frame is first-party; the shell is not sandboxed (ADR-0020)」に。 |
 | `scripts/check-tools/manifest.test.mjs` | `okIframe`（L144, L266）を `{ referrer_policy: 'no-referrer' }` に。escape 系（L164–L166, L317–L319, L351）は external fixture に移す。first-party の `sandbox` 追加は新 code を期待。L187 / L328 の期待 code を更新。 |
 | `scripts/reports/tooling/artifact-fixture.mjs` | L201 の fixture から `sandbox` を削除。 |
 | `scripts/reports/tooling/provenance-fixture.mjs` | L157 の fixture から `sandbox` を削除。 |
-| `test/contract/edge/cors.test.ts` L271 | label を `'opaque-origin request (Origin: null) on the auth route'` に、meaning を「an opaque origin (null) is never allow-listed; this case no longer describes the shipped first-party Tool frame」に。リクエスト自体は変更しない。 |
+| `tests/contract/edge/cors.test.ts` L271 | label を `'opaque-origin request (Origin: null) on the auth route'` に、meaning を「an opaque origin (null) is never allow-listed; this case no longer describes the shipped first-party Tool frame」に。リクエスト自体は変更しない。 |
 | `scripts/cors/preflight-report.mjs` L206 | 同じ label / meaning に。 |
 | `tests/browser/tools/prototype.spec.ts` | 冒頭の「The iframe is sandboxed at allow-scripts only」と history note を更新。mount test に「`window.origin === new URL(page.url()).origin`」を追加（`page.frames()` から frame を取って `evaluate`）。 |
 | `tests/browser/lazy-media.spec.ts` L641 | コメントを「The shell must still mount its Tool iframe」に。 |
@@ -283,7 +283,7 @@ advisory で、実行時の authority は `embed-policy.ts` と
 | `src/personal/usable-product-publication/Page.preview.ts` L332 | 「iframe は `sandbox: allow-scripts` / `referrer_policy: no-referrer`」→「iframe は `referrer_policy: no-referrer`（sandbox なし、ADR-0020）」。 |
 | `vite.config.ts` L128–L145 | opaque origin の説明を削除。wildcard CORS は**挙動を変えず**、「ADR-0020 以前の理由で付いており、same-origin の module 読み込みには不要。公開 static asset なので残す。削除は別の header tightening ticket」と書く。 |
 | `scripts/ogp/card.mjs` L169 / `scripts/rewrite/asset-paths.mjs` L30 / `scripts/rewrite/asset-paths.test.mjs` L110 / `scripts/check-bundle/budget.mjs` L450 / `scripts/capture/design/previews.mjs` L18 | 「sandboxed iframe」を「Tool iframe」に。**挙動は変えない**。 |
-| `scripts/reports/audit/embed-policy.mjs` | レポート文言を新 policy に合わせる。first-party は「sandbox: none (first-party)」。 |
+| ~~`scripts/reports/audit/embed-policy.mjs`~~ | 撤去済み（Issue #1621）。判定は `pnpm run tools:check` と `src/tools/embed/policy.test.ts` が持つ。 |
 | `docs/adr/ADR-0006-tools-submodule-policy.md` | Re-evaluation triggers に 1 行追加: 「The sandbox half of the trigger was decided by ADR-0020 (Issue #825): first-party Tool frames carry no sandbox.」 |
 
 **書き換えない（歴史的記録）**: `docs/verification/backlog/closure-audit-2026-10-31.md`、
@@ -332,7 +332,7 @@ advisory で、実行時の authority は `embed-policy.ts` と
 | `grep -rn '"sandbox"' src/tools/manifest.json` | 0 件 |
 | 描画 HTML の `/tools/readmark` | `<iframe ...>` に `sandbox` が無い |
 | `pnpm run validate:fast`（`.tmp/supervisor/bin/vfast` 経由） | 全 step green、step 数と exit code を報告 |
-| `pnpm run validate:integration` | green（build / bundle budget / wrangler dry-run / storybook） |
+| `pnpm run validate:integration` | green（build / bundle budget / deploy dry-run / storybook） |
 | `pnpm run tools:check` | green |
 | `pnpm run security:headers:check` | green |
 | 画面証跡 | `/tools/readmark` の 1440×900 と 390×844 を **WebP** で `docs/verification/tools/tool-first-party-delivery-{1440,390}.webp` に置く（PNG 禁止、quality 82） |

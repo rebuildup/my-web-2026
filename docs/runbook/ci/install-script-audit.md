@@ -149,17 +149,13 @@ dependency が同梱している test fixture
 `.pnpm` の slot、各 package の入れ子 `node_modules`）を辿り、
 該当 policy 条目は削除済み。
 
-### スクリーンショット
+### レポート
 
-![install lifecycle script audit](../../verification/supply-chain/install-script-audit.webp)
+`pnpm run install:scripts:html` は install lifecycle script audit を 1 枚の
+HTML に描画し、`.tmp/install-script-audit.html` に置く。committed な画像は
+Issue #1622（unit C）で撤去した。
 
-`docs/verification/supply-chain/install-script-audit.webp`
-（Issue が指定した `.png` パスは、中間 PNG を commit せず、
-`sharp` で `width:1600` / `quality:80` の WebP に変換して commit している。
-WebP 化の理由はリポジトリを小さく保つことであり、
-その根拠を policy として主張するものではない。変換コマンドは §5）。
-
-画像は **proof の全部ではない**。上の表と §3 のコマンドで誰でも
+レポートは **proof の全部ではない**。上の表と §3 のコマンドで誰でも
 同じ結果を再現できる。
 
 ## 5. 検証
@@ -173,13 +169,10 @@ pnpm run architecture:check                           # 境界に影響しない
 pnpm run test:wiring:check                            # test  が配線されていること
 ```
 
-スクリーンショットを再生成する場合:
+レポートを生成する場合:
 
 ```bash
-pnpm run install:scripts:html
-node -e "const {chromium}=require('@playwright/test');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1440,height:1200},deviceScaleFactor:2});await p.goto('file://'+process.cwd()+'/.tmp/install-script-audit.html');await p.screenshot({path:'docs/verification/supply-chain/install-script-audit.png',fullPage:true});await b.close();})()"
-node -e "require('sharp')('docs/verification/supply-chain/install-script-audit.png').resize({width:1600,withoutEnlargement:true}).webp({quality:80}).toFile('docs/verification/supply-chain/install-script-audit.webp')"
-rm docs/verification/supply-chain/install-script-audit.png
+pnpm run install:scripts:html   # -> .tmp/install-script-audit.html
 ```
 
 ## 6. 異常時の観測と修復手順

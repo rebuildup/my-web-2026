@@ -8,7 +8,7 @@
  * screenshot the Issue requires — from MEASUREMENTS, so the image cannot
  * drift away from what the boundary actually does:
  *
- *   1. Runs `test/contract/edge/cors.test.ts` in the workerd pool and
+ *   1. Runs `tests/contract/edge/cors.test.ts` in the workerd pool and
  *      reads the `CORS_PREFLIGHT_MEASUREMENT <json>` line the suite
  *      prints. Those rows are real responses from the real Worker
  *      (`SELF.fetch` → `src/server.ts` → the Hono boundary), so status
@@ -55,6 +55,8 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
+import { SCREENSHOT_MAX_WIDTH, SCREENSHOT_QUALITY } from '../lib/report/capture.mjs';
+import { escapeHtml } from '../lib/text/escape.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const OUT = resolve(root, 'docs/verification/security/cors-preflight-matrix.webp');
@@ -62,12 +64,7 @@ const REPORT_PORT = 4596;
 const API_PORT = 4597;
 const MEASUREMENT_MARKER = 'CORS_PREFLIGHT_MEASUREMENT';
 
-/** Longest committed edge of the screenshot, in CSS pixels. */
-const SCREENSHOT_MAX_WIDTH = 1600;
-/** WebP quality. Text edges stay crisp at 80; higher only adds bytes. */
-const SCREENSHOT_QUALITY = 80;
-
-export { API_PORT, MEASUREMENT_MARKER, OUT, REPORT_PORT, SCREENSHOT_MAX_WIDTH, SCREENSHOT_QUALITY };
+export { API_PORT, MEASUREMENT_MARKER, OUT, REPORT_PORT };
 
 /**
  * Pull the measurement rows out of a `vitest run` result.
@@ -105,14 +102,10 @@ function runIntegrationSuite() {
 	return extractMeasurement(
 		spawnSync(
 			'pnpm',
-			['exec', 'vitest', 'run', 'test/contract/edge/cors.test.ts', '--disableConsoleIntercept'],
+			['exec', 'vitest', 'run', 'tests/contract/edge/cors.test.ts', '--disableConsoleIntercept'],
 			{ cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
 		),
 	);
-}
-
-export function escapeHtml(value) {
-	return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 /**
@@ -449,3 +442,5 @@ async function main() {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
 	await main();
 }
+
+export { escapeHtml };

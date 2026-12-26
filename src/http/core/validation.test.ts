@@ -21,7 +21,7 @@ import {
  * These assert the *policy* in isolation — media type, size, Zod vs
  * throwing validator, parameter pollution, method guard. The end-to-end
  * HTTP behaviour through the real routers lives in
- * `test/contract/edge/input-validation.test.ts`.
+ * `tests/contract/edge/input-validation.test.ts`.
  */
 const Schema = z.object({ name: z.string().min(1).max(4) });
 

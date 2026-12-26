@@ -1,10 +1,14 @@
 # 公開route の `<head>` メタデータ検証（Issue #418）
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 `docs/verification/seo/head-metadata-check.webp` はこのゲートの実行レポートのスクリーンショット。
 Issue #418 が要求する `docs/verification/seo/head-metadata-check.png` のパスを、**拡張子のみ `.webp` に置換**して
 commit している（PNG は WebP の約2倍サイズで、証拠としての価値が変わらないまま repository を膨らませるため）。
 
-![公開route の head メタデータ検証レポート](head-metadata-check.webp)
+公開route の head メタデータ検証レポート
 
 ## 何が検証されるか
 
@@ -28,11 +32,11 @@ index route はどちらも `/admin` に正規化されるため1件に畳まれ
 
 | | CI ゲート | live チェック / レポート |
 | --- | --- | --- |
-| 入口 | `test/contract/seo/head.test.ts` | `scripts/check-seo/head.mjs --live <baseUrl>` |
+| 入口 | `tests/contract/seo/head.test.ts` | `scripts/check-seo/head.mjs --live <baseUrl>` |
 | データ取得 | `SELF.fetch`（local worker / workerd test pool） | 実サーバーへの HTTP GET |
 | ポリシー | `scripts/ogp/card.mjs` | `scripts/ogp/card.mjs`（同一） |
 
-`test/contract/seo/head.test.ts` は `pnpm run validate:fast` の `pnpm run test` 内で CI ごとに走る。
+`tests/contract/seo/head.test.ts` は `pnpm run validate:fast` の `pnpm run test` 内で CI ごとに走る。
 `scripts/check-seo/head.mjs` は手元で任意の origin を pointed して確認するためのもの。
 
 ## 再現手順
@@ -40,7 +44,7 @@ index route はどちらも `/admin` に正規化されるため1件に畳まれ
 ### CI ゲート（リポジトリローカル）
 
 ```bash
-pnpm exec vitest run test/contract/seo/head.test.ts
+pnpm exec vitest run tests/contract/seo/head.test.ts
 ```
 
 期待結果: `Test Files 1 passed` / `Tests 20 passed`。workerd test pool 上で実行し、
@@ -60,16 +64,14 @@ pnpm run seo:head:check -- --live http://localhost:5173 --json
 `/portfolio/$slug` は sample 行（`my-web-2026`）、`/tools/$slug` は sample（`prototype`）で検証されるため、
 live 実行先の D1 に published 行が無いと `/portfolio/my-web-2026` は 404 になり finding になる。
 
-### このスクリーンショットの再生成
+### この記録の再生成
 
 ```bash
-pnpm run verify:seo-head-screenshot
+pnpm run seo:head:check -- --live http://localhost:5173 --html .tmp/seo-head-report.html
 ```
 
-`test/contract/seo/head.test.ts` を JSON reporter で実行し、結果を HTML 化
-（`.tmp/seo-head-report.html`）してから、インストール済み chromium で撮影し sharp で
-`resize({ width: 1600, withoutEnlargement: true })` + `webp({ quality: 80 })` へ変換する。
-中間 PNG はメモリ内に留まり、commit されるのは WebP のみ。
+`tests/contract/seo/head.test.ts` の判定を HTML 化して `.tmp/` に置く。画像版の
+renderer（chromium で撮影し `sharp` で WebP へ変換していた）は Issue #1621 で削除した。
 
 ## このゲートが見つけた実際の欠陥（Issue #418 で修正）
 

@@ -1,8 +1,11 @@
 # 外部 API 表示のタイムアウト・再試行・遮断 — 検証レポート (#499)
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 - 対象: `src/external-api/**`（外部 read の信頼性契約 + reader + アダプタ 1 件 + 表示 component）
 - Issue: #499（`ops(reliability): 公開APIのタイムアウト・再試行・遮断状態を検証`）
-- 成果物: `docs/verification/ops/api-timeout-fallback.webp`
 - 状態: **契約・adapter・表示component・検証画面まで実装済み**。本番 route への結線（promotion）は §7 の owner 決定事項として未決
 
 ## 1. 何を撮ったか（条件・対象範囲）
@@ -130,7 +133,7 @@ GitHub の repository payload には `subscribers_count` / `network_count` / `pe
 2. **どの capability が adapter を消費するか**。`docs/domain/surface/integrations.md` の観測条件（2 以上の consumer / 独立した auth・rate limit lifecycle）が揃うまで `not integrated` のまま。
 3. **Storybook build の修正**は別 ticket。capture harness はその修正に依存しない。
 4. **`external-api` の reverse import guard を `scripts/check/repo/architecture.mjs` に登録するか**。現状登録されているのは `external-api -> {home, routes, portfolio, about, cloudflare, http}` の一方向だけで、`home` / `portfolio` / `about` / `routes` からの reverse edge は機械的に守られていない（現在はどの file も import していない）。promotion 時に「capability が採用した」ことを明示する mechanism にするかは owner 判断。
-5. **capture harness の重複**。`scripts/capture-api/timeout-fallback.mjs`（本 PR）と `scripts/capture-error/state-gallery.mjs`（branch `501`）は同形の約 420 行。共通 `scripts/_capture-harness.mjs` へ昇格させるかは AGENTS.md §3 の promotion 規則による owner 調整事項。
+5. **capture harness の重複**（解決済み）。`scripts/capture-error/state-gallery.mjs` は Issue #1621 で撤去し、同形だった helper は `scripts/lib/report/capture.mjs`（WebP 予算・出力先の検査）と `scripts/lib/runtime/server.mjs`（loopback 配信）へ昇格した。
 6. **失敗語彙の visitor 向け文言**。閉じた語彙としての一貫性は固定済みだが、日本語の文言（特に `応答时间内.timeout`）は出荷前に owner がレビューすること。
 
 ## 8. 再生成方法

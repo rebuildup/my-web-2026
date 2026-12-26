@@ -134,7 +134,7 @@ sitemap target にはしません。**prefix の増減も差分対象**で、減
 
 ## 5. 監査対象外（out of scope）とその理由
 
-- **`docs/`, `browser/`, `migrations/`, `scripts/`, `test/`** — 訪問者に配信されません。
+- **`docs/`, `migrations/`, `scripts/`, `tests/`** — 訪問者に配信されません。
 - **`release-assets/`** — publication pipeline の入力であって shipped surface ではありません。
   既に `scripts/check/release/release-assets.mjs` が manifest 整合を gate しています。
 - **Tool の build 成果物そのもの（`dist/client/tools/**`）** — `publication:check` は
@@ -161,7 +161,7 @@ sitemap target にはしません。**prefix の増減も差分対象**で、減
   所属の**正本は生成器**（`src/http/seo/sitemap.ts`）で、宣言表はそれと突き合わせる
   独立した分類です（Issue #734）。したがって「宣言表が唯一の正」という関係ではなく、
   **生成器 → 宣言表** の向きに校正されています。
-- **visual / layout** — 別 gate（`scripts/layout/audit-check.mjs`）の領域です。
+- **visual / layout** — 本 gate の領域外です（Issue #1619 で当時の layout 計測スクリプトは撤去済み）。
 
 ## 6. 運用
 

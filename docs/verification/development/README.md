@@ -55,7 +55,7 @@ the repository cannot end up with two copies of the same picture.
 
 ## What enforces the contract
 
-- `test/contract/platform/data-source.test.ts` — the write refusal on
+- `tests/contract/platform/data-source.test.ts` — the write refusal on
   the external boundary, the reads that keep working, the admin
   guard, and the agreement between the configuration's vocabulary and
   the runtime's.

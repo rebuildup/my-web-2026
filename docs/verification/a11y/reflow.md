@@ -1,5 +1,9 @@
 # 文字 200%・画面 400% での再フローを検証する（Issue #400）
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 > 判定の物差しは [WCAG 2.2](https://www.w3.org/TR/WCAG22/) の
 > **SC 1.4.10 Reflow（レベル AA）** と **SC 1.4.4 Resize Text（レベル AA）**。
 > 「長い語・長い URL・改行できない連続テキスト」を 320 CSS px（400% ズーム相当）
@@ -117,11 +121,11 @@ case 表を作る（`deriveSpecimenCases`）。ブラウザ側に同じ 6 個を
 いないので、静的側とブラウザ側が別の宣言を判定してしまうずれは起きない。
 `pass/` は「収まる」、`fail/` は「はみ出す」が期待値で、
 capture の case 表と fixture roster の一致は
-`scripts/capture/a11y/reflow.test.mjs` が assert する。
+`scripts/check/a11y/reflow.test.mjs` が assert する。
 
 ## 機械検査と人間の評価の区別
 
-### 機械検査（`pnpm run a11y:reflow:check` / `pnpm run capture:a11y-reflow`）
+### 機械検査（`pnpm run a11y:reflow:check` / `pnpm run a11y:reflow:check`）
 
 | 検査 | 内容 | 判定方法 |
 | --- | --- | --- |
@@ -176,7 +180,7 @@ capture は「応答がある＝自分の preview」ではない。**ポート�
 `reflow-400-percent.png` の WebP 版。**PNG はリポジトリに置いていない** —
 capture script が `.png` を拒否する規約のため）。
 
-- 生成: `pnpm run capture:a11y-reflow`（**先に `pnpm run build`** が必要。
+- 生成: `pnpm run a11y:reflow:check`（**先に `pnpm run build`** が必要。
   出荷 route をローカル preview server で開くため、build が無ければ測定できない）
 - 測定環境: **Chromium**（`chromium.launch()`。バージョンは capture の
   レポート JSON `browser.version` に記録し、検証画像の上部バンドにも印字する）、
@@ -296,10 +300,10 @@ capture script が `.png` を拒否する規約のため）。
 - **capture は「測れなかったら失敗する」。**
   ローカル preview server が用意できなければ capture は exit 2（判定不能）で終了し、
   成果物は書かない（測っていないことを緑に見せない）。
-- **出荷 route の browser 測定（`pnpm run capture:a11y-reflow`）は CI では走らない。**
+- **出荷 route の browser 測定（`pnpm run a11y:reflow:check`）は CI では走らない。**
   CI が常時判定するのは静的走査（`pnpm run a11y:reflow:check`）だけで、capture は
-  成果物生成の人手手順である（`.github/workflows/` に `capture:a11y-reflow` を
-  呼ぶ job は無い）。したがって **宣言で表せない欠陥（flex / grid 子の `min-content`
+  成果物生成の人手手順であった（`.github/workflows/` に capture job は無く、
+  その capture entry point は Issue #1621 で撤去した）。したがって **宣言で表せない欠陥（flex / grid 子の `min-content`
   由来）は CI では検出されない**。この事実は PR 本文の「残存リスク」と同じ粒度で
   記録する。capture を CI に載せるかは owner の判断が要る
   （fast gate は offline・read-only の契約であり、`browser/` に Playwright spec を

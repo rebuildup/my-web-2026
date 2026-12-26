@@ -25,14 +25,14 @@ deferred 扱い）はどれも **promote されていない**。つまり現時�
 | 候補 roster と現在の status | [`docs/domain/surface/integrations.md`](../../domain/surface/integrations.md) の Current state 表 | domain 文書が roster を所有 |
 | 「その grant を使ってよいか」の判定 | [`src/http/integrations/scope-review.ts`](../../../src/http/integrations/scope-review.ts) `reviewConnection()` | adapter（純関数） |
 | 宣言と判定の照合 | [`scripts/check-integrations/scope.mjs`](../../../scripts/check-integrations/scope.mjs) | gate（`pnpm run integration:scope:check`） |
-| 上記の測定結果 | [`docs/verification/security/integration-scope-review.webp`](../../verification/security/integration-scope-review.webp) | 検証 report（`pnpm run verify:integrations-scope-screenshot`） |
+| 上記の測定結果 | `.tmp/`（`pnpm run integration:scope:check` が出力） | 検証 report |
 
 宣言（ledger）と判定（adapter）は別ファイルなので、**一致は gate が測定する**。
 ledger が `approved` と書いても、gate が adapter を実行して verdict が違えば
 fail する。false-green probe `false-green-approval.json` がこの失敗を実証する。
 
 値（token 自体）はどのファイルにも **書かない**。secret の SoT は Infisical
-（ADR-0015 §1）。`wrangler*.jsonc` に integration token の secret 名を登録
+（ADR-0015 §1）。runtime secret contract に integration token の secret 名を登録
 しない。gate がその名前を検出した場合は、allowlist が空のうちは error になる。
 
 ## 2. 最小権限の考え方
@@ -122,7 +122,7 @@ snake_case 固定で message を持たない（upstream の error 文字列は�
   `published_surface` が `none` 以外なのに allowlist entry が無い場合は gate が
   error。entry は `id` / `approved_by` / `approved_on` / `reason` を持ち、
   `reason` が placeholder だと error。
-- `wrangler*.jsonc` に integration token の secret 名が現れた場合も、allowlist が
+- runtime secret contract (`cloudflare.config.ts` / `REQUIRED_RUNTIME_SECRETS`) に integration token の secret 名が現れた場合も、allowlist が
   空のうちは error（未公開候補の token を先行 provision しない）。
 - ledger の `reviewed_connections` は 1 件以上必要。0 件は「説明はあるが実行して
   いない」状態として error にする。
@@ -131,7 +131,7 @@ snake_case 固定で message を持たない（upstream の error 文字列は�
 
 ```bash
 pnpm run integration:scope:check             # 判定（exit 0 / 1）
-pnpm run verify:integrations-scope-screenshot # WebP report
+pnpm run integration:scope:check
 node --test scripts/check-integrations/scope.test.mjs
 pnpm exec vitest run src/http/integrations   # adapter / fixtures / 未公開の固定
 ```

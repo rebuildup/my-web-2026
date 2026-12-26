@@ -84,8 +84,9 @@
  * Output:
  *   `--dry-run`         — prints SQL to stdout, never touches D1.
  *   `--apply --target=` — writes a temp `.sql` file and feeds it to
- *                         `wrangler d1 execute ... --file <tmp.sql>`. The
- *                         wrangler invocation is the same path
+ *                         the shared cf D1 driver
+ *                         (`scripts/d1/driver.mjs`, `executeSqlFile`).
+ *                         The invocation is the same path
  *                         `scripts/seed/portfolio.mjs` uses, so the
  *                         local / remote D1 surface is identical to
  *                         the seed.
@@ -145,6 +146,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { executeSqlFile, queryRows } from '../d1/driver.mjs';
+import { parseArg } from '../lib/cli.mjs';
+import { sqlLiteral as sqlEscape } from '../lib/sql.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../../');
@@ -336,11 +339,6 @@ function parseIsoMs(value) {
 	if (!/^\d{4}-\d{2}-\d{2}/.test(value)) return null;
 	const ms = Date.parse(value);
 	return Number.isFinite(ms) ? ms : null;
-}
-
-function sqlEscape(value) {
-	if (value === null || value === undefined) return 'NULL';
-	return `'${String(value).replace(/'/g, "''")}'`;
 }
 
 /**
@@ -594,13 +592,6 @@ function buildLinkUpsertSql({ id: _id, values }) {
 	const updateClause = refreshCols.map((c) => `${c} = excluded.${c}`).join(', ');
 	return `INSERT INTO portfolio_link (id, project_id, kind, label, url, display_order, created_at) VALUES (${values})
 		ON CONFLICT(id) DO UPDATE SET ${updateClause};`;
-}
-
-function parseArg(set, name) {
-	for (const a of set) {
-		if (a.startsWith(`${name}=`)) return a.slice(name.length + 1);
-	}
-	return null;
 }
 
 /**

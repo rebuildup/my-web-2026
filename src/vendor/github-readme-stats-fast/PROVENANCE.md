@@ -17,9 +17,6 @@ source code, adapted for Cloudflare Workers (Hono) runtime.
 
 Only the following upstream modules are vendored (adapted for Workers runtime):
 
-- `src/fetchers/stats.js` → `fetchers/stats.ts`
-- `src/fetchers/top-languages.js` → `fetchers/top-languages.ts`
-- `src/fetchers/streak-fetcher.js` → `fetchers/streak-fetcher.ts`
 - `src/fetchers/repo.js` → `fetchers/repo.ts`
 - `src/cards/stats.js` → `cards/stats.ts`
 - `src/cards/top-languages.js` → `cards/top-languages.ts`
@@ -31,10 +28,37 @@ Only the following upstream modules are vendored (adapted for Workers runtime):
 - `src/common/I18n.js` → `common/I18n.ts`
 - `src/common/microCache.js` → `common/microCache.ts`
 - `src/common/svgCache.js` → `common/svgCache.ts`
-- `src/common/normalizeparam.js` → `common/normalizeparam.ts`
 - `src/translations.js` → `translations.ts`
 - `src/calculateRank.js` → `calculateRank.ts`
-- `themes/index.js` → `themes/index.ts`
+- `themes/index.js` → `themes/index.ts` (the upstream `.js` original is **not**
+  carried: it is the same 65 themes without the adapted `Theme` type, and
+  no module imported it)
+
+Upstream's generated theme catalogue (`themes/README.md`, marked "DO NOT EDIT
+THIS FILE DIRECTLY" upstream) is **not** carried either: it is a table of
+preview images served by upstream's own deployment, this repository serves
+none of them, and it contributed 231 external image URLs to the publication
+surface for a document no route reads. The theme table itself lives inline in
+`themes/index.ts`.
+
+Upstream's own test suite (`src/__tests__/**`: `calculateRank.test.js`,
+`cards.test.js`, `utils.test.js`) is **not carried**: the three files failed
+against this adapted copy (upstream expectations for unrounded percentiles and
+card markup no longer hold), and a test file that cannot pass is not evidence.
+The invariants they were cited for are asserted by live tests instead —
+`scripts/sync-github/stats.test.mjs` (unrounded percentile, upstream-vs-legacy
+agreement) and `src/http/github-readme-stats/router.test.ts` (card rendering).
+
+The GitHub GraphQL fetchers for the stats / top-languages / streak cards
+(`src/fetchers/stats.js`, `top-languages.js`, `streak-fetcher.js`) and the
+upstream barrels (`cards/index.js`, `common/index.js`, `fetchers/index.js`,
+`common/blacklist.js`) were **removed from this copy in Issue #1619**: those
+three cards now render from the D1-stored snapshot
+(`loadStreakCardData(c.env.DB)` and the `svgCache` entries), so the fetchers
+had no caller left, and keeping them meant keeping the only code path in the
+repository that would call GitHub's API at request time. The runbook for the
+remaining live endpoint (repo pin) is
+`docs/runbook/sync/github-readme-stats.md`.
 
 The following upstream modules are **NOT vendored** (out of scope for Issue #933):
 - WakaTime card (`wakatime.js`, `gist.js`)

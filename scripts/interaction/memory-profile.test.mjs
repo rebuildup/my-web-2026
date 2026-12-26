@@ -19,6 +19,7 @@
 import assert from 'node:assert/strict';
 import { getEventListeners } from 'node:events';
 import { describe, it } from 'node:test';
+import { screenshotBudgetVerdict } from '../lib/report/capture.mjs';
 import {
 	DEFAULT_WARMUP_CYCLES,
 	GROWTH_METRICS,
@@ -30,9 +31,7 @@ import {
 	documentReloadFailures,
 	evaluateListenerGrowth,
 	evaluateProfile,
-	isLoopbackOrigin,
 	parseArgs,
-	screenshotBudgetVerdict,
 	topEntries,
 	withCompareFailure,
 } from './memory-profile.mjs';
@@ -819,3 +818,5 @@ describe('compareMeasurementConditions: the surface must be the real one', () =>
 		);
 	});
 });
+
+import { isLoopbackOrigin } from '../lib/runtime/measure/loopback.mjs';

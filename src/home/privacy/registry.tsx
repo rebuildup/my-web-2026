@@ -188,7 +188,7 @@ function ItemDisclosure({ entry }: { entry: PublicDataLifecycleEntry }) {
 					</span>
 				) : null}
 				{/* `summary` accepts phrasing content *intermixed with heading
-			    content* (test/contract/edge/html-standards), so the item title
+			    content* (tests/contract/edge/html-standards), so the item title
 			    is a real <h4>: the aria-level role it used to carry imitated a
 			    heading the document did not actually have. */}
 				<h4 className={itemTitleClass}>
@@ -429,7 +429,7 @@ export function PrivacyRegistry({ entries, deletionRequestChannel }: PrivacyNoti
 			</PageSection>
 			<details open id="data-notice" className={disclosureClass}>
 				{/* `summary` takes phrasing content intermixed with heading
-				    content (test/contract/edge/html-standards), but a heading
+				    content (tests/contract/edge/html-standards), but a heading
 				    nested inside a <span> would be invalid HTML — so the
 				    Container IS the <summary> and the face classes ride on it,
 				    which keeps the real <h2> a direct child instead of a span

@@ -189,8 +189,8 @@ push run を `refs/heads/887`、PR run を `refs/pull/888/merge` に割り当て
 Issue の記載では `artifact:attestation:check` が manifest を書くとあります。
 `package.json` が実際に公開している動詞を確認したところ、生成できるのは
 **`pnpm run artifact:attestation:check`（= `node scripts/check-artifact/attestation.mjs`
-のデフォルトモード）だけ**でした（`artifact:attestation:report` は別物、
-生成用の `:generate` 等の script は存在しない）。デフォルトモードは
+のデフォルトモード）だけ**でした（生成用の `:generate` 等の script は
+存在しない）。デフォルトモードは
 「`release-assets/supply-chain/<version>/artifact-attestation.json` を生成し、
 生成物を同じバイトに対して検証し、不一致なら fail」する動詞です
 （`--manifest=` 指定時は検証のみ）。つまり `:check` の名前の下に generate +
@@ -373,9 +373,9 @@ project-init の ADR-0033（適応的スケジューリング）が扱うのは
 補足（ローカル実行の経緯・自分で確認した事実）:
 
 - 初回のローカル `validate:integration` は step 39/80 で
-  `test/contract/auth/session-logout.test.ts` の warm-up hook timeout
-  （10 s、`test/setup/warm-up.ts:60`）により失敗。同一ファイルの単体実行
-  （`npx vitest run test/contract/auth/session-logout.test.ts`）は green
+  `tests/contract/auth/session-logout.test.ts` の warm-up hook timeout
+  （10 s、`tests/setup/warm-up.ts:60`）により失敗。同一ファイルの単体実行
+  （`npx vitest run tests/contract/auth/session-logout.test.ts`）は green
   （9 passed / 1 expected fail）、同一 SHA の GitHub CI（run 41827977968）も
   green であり、共有マシンの並行負荷起因の一過性と確認した。
 - 2 回目の実行は 80/80 中 79 まで通り、最後の `artifact:attestation:check` が

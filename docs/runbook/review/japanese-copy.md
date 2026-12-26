@@ -167,11 +167,9 @@ pnpm run copy:diff:report -- --base=release-0-7-0
 # fixture による status の検証
 node --test scripts/collect-japanese/text-review.test.mjs
 
-# 検証画像（WebP）を再生成
-pnpm run verify:copy-diff-report-screenshot -- --base=origin/release-0-7-0
 ```
 
-fixture は `test/fixtures/copy/japanese-diff-review/` に 4 件ある。
+fixture は `scripts/check-text/fixtures/japanese-diff/` に 4 件ある。
 credential の 1 件は **実行時に組み立てる**（token 形の literal を
 リポジトリに置かないため）。
 
@@ -183,9 +181,8 @@ credential の 1 件は **実行時に組み立てる**（token 形の literal �
 | `no-change.json` | `clear` | 英語値・コメント・日本語識別子は prose ではない |
 | `secret-redaction`（runtime） | `attention` | credential 形の行を伏せ、値ではなく detector id だけを出す |
 
-検証画像: [`docs/verification/copy/japanese-diff-report.webp`](../../verification/copy/japanese-diff-report.webp)
-（検証記録は
-[`docs/verification/copy/japanese-diff-report.md`](../../verification/copy/japanese-diff-report.md)）。
+検証記録は
+[`docs/verification/copy/japanese-diff-report.md`](../../verification/copy/japanese-diff-report.md)。
 
 ## 10. 関連 Issue との境界
 

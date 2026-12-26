@@ -15,7 +15,7 @@ import { isSchemaDate, validateStructuredData } from './validate.ts';
  * validator. Real repo data is validated in
  * `src/about/render/structured-data.test.ts`,
  * `src/portfolio/structured-data.test.ts` and
- * `test/contract/seo/structured-data.test.ts` (against real SSR HTML).
+ * `tests/contract/seo/structured-data.test.ts` (against real SSR HTML).
  */
 
 const PERSON_FACTS: PersonFacts = {

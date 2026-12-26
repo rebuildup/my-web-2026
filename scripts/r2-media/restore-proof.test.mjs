@@ -17,7 +17,7 @@ import {
  *
  * The pure decision logic is covered in
  * `src/cloudflare/media/restore.test.ts` and against the real R2
- * binding in `test/contract/r2/media-restore.test.ts`. This file
+ * binding in `tests/contract/r2/media-restore.test.ts`. This file
  * covers what only the command can be wrong about:
  *
  *   1. every recorded fixture still produces the outcome it declares

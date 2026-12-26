@@ -148,7 +148,6 @@ pnpm run secrets:status:report                      # ダッシュボードの�
 ## 8. 検証アーティファクト
 
 - ダッシュボード: `pnpm run secrets:status:report` → `.tmp/secrets-status-only-report.html`
-- コミット済み画像: `docs/verification/security/secrets-status-only.webp`
 - _cases_: `quality/fixtures/secret-rotation-status/*.json`（6 ケース。value は含まれない）
 - テスト: `node --test scripts/check-secret/rotation-status.test.mjs`
 - fixture 単体の再現:
@@ -159,7 +158,7 @@ pnpm run secrets:status:report                      # ダッシュボードの�
 
 ## 9. 禁止事項（AGENTS.md §4 の再掲）
 
-- `infisical secrets …` / `wrangler secret list --format pretty` による値の listing。
+- `infisical secrets …` / secret 値を表示する listing surface による値の列挙。
 - 観測ファイルや Issue / PR に値を貼り付けること。
 - `--now` による時計の固定を **gate の判定に使わない**こと。`--now` は fixture 実行
   （`--case` と同時）にだけ受け付けられ、gate 単体では exit 2 で拒否されるので、

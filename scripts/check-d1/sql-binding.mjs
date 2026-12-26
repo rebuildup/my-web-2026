@@ -5,7 +5,7 @@
  *
  * Why this gate exists
  * --------------------
- * `test/contract/d1/parameter-binding.test.ts` proves that the D1
+ * `tests/contract/d1/parameter-binding.test.ts` proves that the D1
  * statements exercised by user input bind that input. What it cannot
  * do is notice a statement nobody exercised — a new admin filter, a
  * new export, a future search — until a caller happens to reach it
@@ -23,7 +23,7 @@
  *     or ``const sql = `…${x}…` ``) is out of scope — that is a
  *     dataflow judgement, not a scan. **Consequence:** a statement
  *     written as a variable is invisible to this gate and must be
- *     covered by `test/contract/d1/parameter-binding.test.ts`.
+ *     covered by `tests/contract/d1/parameter-binding.test.ts`.
  *     `docs/security.md` carries the inventory of the variable-built
  *     statements that exist today.
  *   - Test files, Storybook stories and spec files are skipped: their

@@ -4903,7 +4903,7 @@
 					"before": null,
 					"after": "GitHub のリリース、公開記事、Portfolio の公開作品を一つの時系列で読むページ。各項目はソースが記録した日付と出典を併記し、ソースごとの観測状態を表示します。",
 					"verdict": "intentional",
-					"note": "head() の description。OGP snapshot (test/contract/fixtures/ogp-card-snapshot.json) と同一文字列。ソース状態併記・日付はソース記録値のみという契約をそのまま述べる。"
+					"note": "head() の description。OGP snapshot (tests/contract/fixtures/ogp-card-snapshot.json) と同一文字列。ソース状態併記・日付はソース記録値のみという契約をそのまま述べる。"
 				},
 				{
 					"path": "src/routes/activity/Page.tsx",
@@ -5332,6 +5332,69 @@
 						"note": "Forbid invalid PageSection tone x Panel pairings at render time"
 					}
 				]
+			}
+		},
+		{
+			"id": "issue-247-config-sot-copy",
+			"pr": null,
+			"base": "origin/main",
+			"reviewer": null,
+			"reviewedAt": "2026-12-23",
+			"decision": "pending",
+			"fingerprint": "sha256:94471773c353cec8f679c373f43191e5595c4c273c1db8cfde6970e273a576e8",
+			"proposal": {
+				"tool": "agent editorial pass (Vibe)",
+				"ran": true,
+				"summary": "Issue #247 config 統合スライス。削除された wrangler.jsonc / wrangler.production.jsonc を引用していた公開日本語 copy の 5 セグメントを、現行の唯一の SoT である cloudflare.config.ts / cf CLI の語彙へ事実更新した。文の構造・主張は不変で、参照先のファイル名とツール名のみの置換。",
+				"disposition": "意味比較は各 comparisons の note に記録。owner 判断の artefact は未取得のため decision は pending (Issue #754 の語彙)。"
+			},
+			"comparisons": [
+				{
+					"path": "src/privacy/data-lifecycle.ts",
+					"line": 380,
+					"before": "重複排除行は記録から 60 分で失効します。失効行は次にアクセスが記録された時点で、識別子を問わずすべて削除されます。このプラットフォームには定期削除ジョブ（`wrangler.jsonc` に Cron 宣言なし）がないため、アクセスが途絶えた期間は失効行がデータベースに残ることがあります。集計行は手動削除されるまで残ります。",
+					"after": "重複排除行は記録から 60 分で失効します。失効行は次にアクセスが記録された時点で、識別子を問わずすべて削除されます。このプラットフォームには定期削除ジョブ（`cloudflare.config.ts` に Cron 宣言なし）がないため、アクセスが途絶えた期間は失効行がデータベースに残ることがあります。集計行は手動削除されるまで残ります。",
+					"verdict": "intentional",
+					"note": "Cron 宣言の所在ファイルが wrangler.jsonc (Issue #247 で削除) から cloudflare.config.ts へ替わっただけ。Cron 非搭載という主張は不変で、新 SoT に対しても真。"
+				},
+				{
+					"path": "src/privacy/data-lifecycle.ts",
+					"line": 407,
+					"before": "wrangler.jsonc (Cron 宣言なし)",
+					"after": "cloudflare.config.ts (Cron 宣言なし)",
+					"verdict": "intentional",
+					"note": "evidence pointer の参照先ファイル名の置換のみ。gloss の日本語部分は不変。"
+				},
+				{
+					"path": "src/privacy/data-lifecycle.ts",
+					"line": 507,
+					"before": "wrangler.jsonc (GOOGLE_ANALYTICS_MEASUREMENT_ID は実行時 secret)",
+					"after": "cloudflare.config.ts (GOOGLE_ANALYTICS_MEASUREMENT_ID は実行時 secret)",
+					"verdict": "intentional",
+					"note": "同上。cloudflare.config.ts は当該名を bindings.secret() で宣言しており、主張は維持される。"
+				},
+				{
+					"path": "src/routes/profiles/stack.ts",
+					"line": 615,
+					"before": "…test・build・wrangler dry-run を実行し…",
+					"after": "…test・build・cf deploy dry-run を実行し…",
+					"verdict": "intentional",
+					"note": "CI の validate:integration が実行する dry-run は cf ベースの deploy:cf:prebuilt:dry-run (scripts/cf/dry-run.mjs) で、旧 wrangler dry-run はもう走っていない。表示を現行 CI に合わせた事実修正。"
+				},
+				{
+					"path": "src/portfolio/data/seed.ts",
+					"line": 113,
+					"before": "…test/build/wrangler dry-run/build-storybook/lint:ci を一括実行。",
+					"after": "…test/build/cf deploy dry-run/build-storybook/lint:ci を一括実行。",
+					"verdict": "intentional",
+					"note": "stack.ts と同じ CI 記述の現行化。"
+				}
+			],
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed"
 			}
 		}
 	]

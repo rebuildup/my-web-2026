@@ -126,8 +126,7 @@ weights `2 / 3 / 1 / 1 / 4 / 1` = 計 12、`repos` は入力シグネチャの�
   上流 `src/calculateRank.js` と同じく未丸めの厳密浮動小数 `percentile = rank * 100`
   を返し、ランク閾値判定およびゲージ弧角計算は厳密値で行う。`Top 10.0%` 等の小数第 1 位
   フォーマット（`toFixed(1)`）は表示層（`src/http/github-profile/data/bands.ts`）のみの責務とする。
-- **検証証跡**: `src/vendor/github-readme-stats-fast/__tests__/calculateRank.test.ts`
-  および `scripts/sync-github/stats.test.mjs` が上流一致・未丸め厳密値・実データ入力
+- **検証証跡**: `scripts/sync-github/stats.test.mjs` が上流一致・未丸め厳密値・実データ入力
   （2026-11-27: `A+ 10.17…%` → 表示 `10.2%`、2026-12-02: `A+ 10.03…%` → 表示 `10.0%`）・
   null 伝播を回帰固定。
 

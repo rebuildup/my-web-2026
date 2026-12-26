@@ -36,6 +36,7 @@ import { basename, dirname, extname, join, resolve } from 'node:path';
  */
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
+import { parseArg } from '../lib/cli.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../../');
@@ -96,13 +97,6 @@ const HEADING_TO_SECTION = [
 	},
 ];
 
-function parseArg(set, name) {
-	for (const a of set) {
-		if (a.startsWith(`${name}=`)) return a.slice(name.length + 1);
-	}
-	return null;
-}
-
 function findRefRoot(startDir) {
 	const cwdCandidate = resolve(process.cwd(), '.reference/my-web-2025');
 	if (existsSync(resolve(cwdCandidate, 'data/contents'))) return cwdCandidate;
@@ -136,15 +130,6 @@ function classifyAsset(src) {
 	} catch {
 		return { kind: 'local_file', reason: 'unparseable URL, treating as local path' };
 	}
-}
-
-function _deriveSlug(legacyId) {
-	return legacyId
-		.toLowerCase()
-		.replace(/_/g, '-')
-		.replace(/[^a-z0-9-]/g, '')
-		.replace(/-+/g, '-')
-		.replace(/^-|-$/g, '');
 }
 
 /** Conservative: a legacy heading is mapped to a schema section only on explicit keyword match. */

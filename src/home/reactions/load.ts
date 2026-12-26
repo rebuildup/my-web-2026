@@ -94,7 +94,7 @@ const reactionsLogger = createAuditLogger('home.reactions');
  * `/api/v1/access/*` against the same origin it was invoked from.
  * In dev that is `http://127.0.0.1:3000` (Vite speaks plain HTTP and
  * does not inject `x-forwarded-proto`); in production it is
- * `https://rebuildup.dev` via `wrangler.production.jsonc`'s
+ * `https://rebuildup.dev` via the production mode's
  * `BETTER_AUTH_URL`. TanStack Start's `getRequestUrl()` returns a
  * URL with the right protocol in both environments, so the impls
  * use its `.origin` for the upstream URL. The `upstreamOrigin`

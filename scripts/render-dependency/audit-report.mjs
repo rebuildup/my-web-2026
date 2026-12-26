@@ -15,16 +15,7 @@
  */
 
 import { SEVERITIES, STATUS } from '../_dependency/advisories.mjs';
-
-/** Escape every interpolated value. Advisory titles come from the network. */
-export function escapeHtml(value) {
-	return String(value ?? '')
-		.replaceAll('&', '&amp;')
-		.replaceAll('<', '&lt;')
-		.replaceAll('>', '&gt;')
-		.replaceAll('"', '&quot;')
-		.replaceAll("'", '&#39;');
-}
+import { escapeHtml } from '../lib/text/escape.mjs';
 
 const STATUS_STYLE = {
 	[STATUS.PASS]: { label: 'PASS', colour: '#1f6f43', note: 'no blocking advisory outstanding' },
@@ -342,3 +333,5 @@ ${table(
 </html>
 `;
 }
+
+export { escapeHtml };

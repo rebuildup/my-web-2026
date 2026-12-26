@@ -75,6 +75,7 @@ import { fileURLToPath } from 'node:url';
 import { PUBLIC_MEDIA_PREFIXES, isPublicMediaKey } from '../../src/cloudflare/media/visibility.ts';
 import { executeSqlFile, queryRows } from '../d1/driver.mjs';
 import { putObject } from '../lib/runtime/r2.mjs';
+import { sqlLiteral } from '../lib/sql.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../../');
@@ -429,12 +430,6 @@ export function planMedia({ mediaRows, projects }) {
 	}
 
 	return { rows, uploads, skips };
-}
-
-/** A SQL literal. */
-export function sqlLiteral(value) {
-	if (value === null || value === undefined) return 'NULL';
-	return `'${String(value).replace(/'/g, "''")}'`;
 }
 
 /**
@@ -801,3 +796,5 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import
 		process.exitCode = code;
 	});
 }
+
+export { sqlLiteral };

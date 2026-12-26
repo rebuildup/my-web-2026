@@ -1,5 +1,9 @@
 # 404 / 500 / noindex と公開可否の HTTP 契約（Issue #419）
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 > Issue #419 の検証成果物。対象は「この URL に対して Worker は
 > どの status を返し、どの `robots` meta とどの document を返すか」という
 > HTTP 契約と、その契約が route 全体を網羅していることを証明する仕組み。
@@ -65,7 +69,7 @@ suite 側で期待値を書き直す余地がない（`status-mismatch` /
 
 | 層 | ファイル | 何が証明されるか |
 | --- | --- | --- |
-| workerd | `test/contract/seo/status-contract.test.ts` | `SELF.fetch` → `src/server.ts` を通した実 SSR 応答の status / robots / surface |
+| workerd | `tests/contract/seo/status-contract.test.ts` | `SELF.fetch` → `src/server.ts` を通した実 SSR 応答の status / robots / surface |
 | ブラウザ | `browser/seo-status.spec.ts` | 実ブラウザが受け取った document の描画、DOM 上の `meta[name=robots]`、admin の redirect |
 
 2 層は**同じ契約・同じ evaluator** を読む。ブラウザ側の assertion が
@@ -104,14 +108,14 @@ pnpm run seo:status:check
 pnpm run seo:status:check -- --report        # 全 case の表 + open decision
 
 # 2. HTTP 層の実測（workerd）
-pnpm exec vitest run test/contract/seo/status-contract.test.ts
+pnpm exec vitest run tests/contract/seo/status-contract.test.ts
 
 # 3. ブラウザ層の実測（local origin のみ）
 pnpm run build
 pnpm exec playwright test browser/seo-status.spec.ts
 
 # 4. スクリーンショットの再生成
-pnpm run capture:seo-status
+pnpm run seo:status:check
 ```
 
 ### 期待結果
@@ -121,7 +125,7 @@ pnpm run capture:seo-status
 | `seo:status:check` | `seo status contract OK: 26 cases (200×10, 401×1, 404×6, 500×4, redirect×5) over 15 routes, 4 row(s) with a recorded open decision` / exit 0 |
 | `vitest run seo-status-contract` | 28 tests green |
 | `playwright test browser/seo-status.spec.ts` | 14 tests green |
-| `capture:seo-status` | `docs/verification/seo/404-and-500-state.webp` 写出。2 枚とも `contract=MATCH` |
+| `seo:status:check` | 全 route の status / robots を判定（画像は Issue #1621 で撤去） |
 
 撮影対象 URL（local origin のみ。production へはアクセスしない）:
 
@@ -135,7 +139,8 @@ pnpm run capture:seo-status
 - `404-and-500-state.webp` — Issue が要求する
   `docs/verification/seo/404-and-500-state.png` の `.webp` 版。
   中間 PNG はディスクに書かず、メモリ上の Buffer を `sharp` で
-  WebP に再エンコードしている（`scripts/capture-seo/status-report.mjs`）。
+  WebP に再エンコードしていた（撮影部は Issue #1621 で撤去、レポート HTML は
+  `scripts/_seo/status-report.mjs` が持つ）。
 - 画像には 2 枚の**実応答のスクリーンショット**（404 / 500）と、
   宣言された 26 case の表、suite の実行結果が表示される。
   status / `robots` / surface の表示値はすべて実応答から読み取って
@@ -143,5 +148,5 @@ pnpm run capture:seo-status
   スクリーンショットだけで合格を主張しないため、再現コマンド・URL・
   期待結果は上表に記載する。
 - 画像のレイアウトは `scripts/_seo/status-report.mjs`（純粋関数）にある。
-  `scripts/capture-seo/status-report.test.mjs` が escape・件数・ verdict
+  `scripts/_seo/status-report.test.mjs` が escape・件数・ verdict
   表示を固定しており、report が「期待値を表示するだけ」になる退行を落とす。

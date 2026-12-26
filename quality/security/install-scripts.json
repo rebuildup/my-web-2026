@@ -23,7 +23,7 @@
 			"name": "esbuild",
 			"hooks": ["postinstall"],
 			"decision": "allow",
-			"observed_versions": ["0.25.12", "0.28.1", "0.28.2"],
+			"observed_versions": ["0.25.12", "0.28.2"],
 			"justification": "Transitive build dependency of Vite / vite plugins. The postinstall validates that the platform binary package (@esbuild/<platform>) matches the JS shim and falls back to downloading it. Several versions are installed at once because Vite and its plugins pin different minors; each copy needs its own platform check, so a single allow-list name covers all of them.",
 			"remediation": "If a future esbuild resolves the binary purely through optionalDependencies, drop this entry and the allow-list line."
 		},
@@ -32,12 +32,11 @@
 			"hooks": ["postinstall"],
 			"decision": "allow",
 			"observed_versions": [
-				"1.20260908.1",
-				"1.20260910.1",
 				"1.20260918.1",
 				"1.20260921.1",
 				"1.20260930.2",
-				"1.20261001.1"
+				"1.20261001.1",
+				"1.20261217.1"
 			],
 			"justification": "The local Worker runtime binary used by @cloudflare/vite-plugin (SSR build) and by @cloudflare/vitest-plugin's workerd test pool. The postinstall links the downloaded platform binary into node_modules/.bin; without it `pnpm run test` (workerd pool) and the Cloudflare Vite plugin cannot start a runtime.",
 			"remediation": "workerd must keep shipping a postinstall until it publishes per-platform optionalDependencies; re-review on every version bump listed above."

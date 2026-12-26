@@ -132,9 +132,9 @@
  *   node scripts/check-stale/content-review.mjs --format=html \
  *     --out=.tmp/stale-content-review.html
  *   node scripts/check-stale/content-review.mjs \
- *     --root=test/fixtures/content/stale-review \
- *     --registry=test/fixtures/content/stale-review/registry.json \
- *     --surfaces=test/fixtures/content/stale-review/surfaces.json \
+ *     --root=tests/fixtures/content/stale-review \
+ *     --registry=tests/fixtures/content/stale-review/registry.json \
+ *     --surfaces=tests/fixtures/content/stale-review/surfaces.json \
  *     --today=2026-10-22
  *
  * Options:
@@ -171,6 +171,7 @@ import {
 	readJson,
 	stringLiterals,
 } from '../check-text/editorial-approval.mjs';
+import { escapeHtml } from '../lib/text/escape.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = resolve(here, '../../');
@@ -186,7 +187,7 @@ export const REGISTRY_PATH = 'quality/stale-review.json';
 export { SURFACES_PATH };
 
 /** The committed fixtures (the gate's own test corpus). */
-export const FIXTURE_DIR = 'test/fixtures/content/stale-review';
+export const FIXTURE_DIR = 'tests/fixtures/content/stale-review';
 
 /** The four classifications, in report order. */
 export const CLASSIFICATIONS = ['current', 'stale', 'unrecorded', 'not-scanned'];
@@ -1228,14 +1229,6 @@ export function provenanceState(record) {
 		ownerConfirmed: false,
 		label: `awaiting owner confirmation (kind=${provenance.kind}, recordedBy=${provenance.recordedBy ?? '—'}, reference=${provenance.reference ?? 'none'})`,
 	};
-}
-
-function escapeHtml(value) {
-	return String(value)
-		.replace(/&/g, '&amp;')
-		.replace(/</g, '&lt;')
-		.replace(/>/g, '&gt;')
-		.replace(/"/g, '&quot;');
 }
 
 /**

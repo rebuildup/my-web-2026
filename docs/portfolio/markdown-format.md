@@ -3,7 +3,7 @@
 > 対象 obligation: `src/portfolio/**`（Portfolio の本文は operator が書く Markdown）。
 > 判定する場所: `src/portfolio/markdown/safety.test.tsx`（CI fixture）、
 > `src/portfolio/components/Markdown.stories.tsx`（プレビュー）。
-> 検証成果物: [`docs/verification/content/markdown-format-regression.webp`](../verification/content/markdown-format-regression.webp)。
+> 検証レポートは Issue #1622 で画像を、Issue #1619 で生成 script を撤去した。
 
 この文書は「何がレンダラに保証され、何はレンダラがしてはいけないか」を決める。
 **レンダラの実装は変えていない。** `src/portfolio/markdown/lexer.ts` と
@@ -164,24 +164,16 @@ pnpm exec vitest run src/portfolio/markdown/safety.test.tsx
 # プレビュー（実画面）
 pnpm run storybook    # portfolio/Markdown → SupportedSyntax / HostileInput
 
-# 検証レポート（source と実レンダリングの左右比較 + 判定表）
-node scripts/markdown/format-report.mjs
-# → .tmp/markdown-format-report/report.html
-
-# 検証画像を Issue 指定パス（.png）の WebP 版へ取り直す
-node scripts/markdown/format-report.mjs --capture
-# → docs/verification/content/markdown-format-regression.webp
-
-# レポート builder の test
-node --test scripts/markdown/format-report.test.mjs
 ```
 
-レポートの HTML は `.tmp/` に出力され（gitignored）、リポジトリに残るのは
-WebP の検証画像だけである。`--capture` は Chromium で撮影し、メモリ上で sharp に
-渡して WebP にするので、中間 PNG はディスクに書かれない。
-
 fixture 3 ファイル（`technical-article.md` / `hostile.md` / `index.ts`）は CI
-fixture と Storybook とレポートが同じものを読む。表示だけが個別に発生しない。
+fixture と Storybook が同じものを読む。表示だけが個別に発生しない。
+
+検証レポート（source と実レンダリングの左右比較 + 判定表を 1 枚にしたもの）は
+Issue #1622 で committed 画像を、Issue #1619 で生成 script
+（`scripts/markdown/format-report.mjs` — `package.json` のコマンドを持たず、
+この記録の外に参照もない）を撤去した。判定表が測っていた 5 項目は
+`src/portfolio/markdown/safety.test.tsx` が assert する。
 
 ## 6. 関連
 

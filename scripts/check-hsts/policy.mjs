@@ -5,7 +5,7 @@
  *
  * Why this gate exists
  * --------------------
- * `test/contract/edge/transport-security.test.ts` proves that the
+ * `tests/contract/edge/transport-security.test.ts` proves that the
  * responses it exercises carry the intended directive. What it cannot
  * do is stop somebody from widening that directive in a way the
  * Issue explicitly refuses:
@@ -13,7 +13,7 @@
  *   - `includeSubDomains` extends the policy to every hostname under
  *     the zone. The zone has more than one hostname today
  *     (`media.rebuildup.dev`, the R2 custom domain declared in
- *     `wrangler.production.jsonc`), and a subdomain that cannot serve
+ *     `cloudflare.config.ts`), and a subdomain that cannot serve
  *     HTTPS becomes unreachable for the whole `max-age` window.
  *     No test in this repository can observe a subdomain's HTTPS
  *     posture, so the gate is the only place that can hold the line.
@@ -42,7 +42,7 @@
  *      contract, and a token nobody recognises is a silent no-op.
  *   3. **No subdomain or preload scope.** See above.
  *   4. **No drift.** Every HSTS directive written anywhere in `src/`,
- *      `test/`, `tests/browser/`, `scripts/` and `public/` — the test's
+ *      `tests/`, `scripts/` and `public/` — the test's
  *      restated contract, a `_headers` rule, a future report
  *      generator — must carry the canonical directive. This is what
  *      keeps those from disagreeing with the runtime. Prose in
@@ -94,7 +94,7 @@
  * between the shipped value and the contract the runtime suite
  * restates is caught where it actually matters — by comparing the
  * observed response header against that restated literal inside
- * `test/contract/edge/transport-security.test.ts`.
+ * `tests/contract/edge/transport-security.test.ts`.
  *
  * Scope limits (documented, not hidden)
  * --------------------------------------
@@ -167,7 +167,7 @@ const KNOWN_DIRECTIVES = new Set(['max-age', 'includesubdomains', 'preload']);
  * them is that header's value and not an HSTS policy:
  *
  *   - Cache-Control directives (RFC 9111 §5.2), which is how this repository
- *     spells its own cache lifetimes — `scripts/reports/tooling/cache-isolation.mjs`
+ *     spells its own cache lifetimes — `src/http/middleware/cache-policy.ts`
  *     carries `'public, max-age=31536000, immutable'` in code;
  *   - Set-Cookie attributes (RFC 6265 §4.1), which is why the cookie literal
  *     `'Max-Age=31536000; Path=/; HttpOnly; Secure'` is not a policy.
@@ -479,7 +479,7 @@ const MIN_MAX_AGE_SECONDS = 86_400;
 const MAX_MAX_AGE_SECONDS = 63_072_000;
 
 /** Trees scanned for `max-age` drift. Prose trees are excluded. */
-const SCAN_ROOTS = ['src', 'test', 'tests/browser', 'scripts', 'public'];
+const SCAN_ROOTS = ['src', 'tests', 'scripts', 'public'];
 const SCAN_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.headers']);
 /** This file documents the band; it is not a declaration site. */
 const SELF = 'scripts/check-hsts/policy.mjs';

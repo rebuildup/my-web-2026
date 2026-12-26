@@ -65,6 +65,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { evaluateToolEmbedPolicy, toEmbedSubject } from '../../src/tools/embed/policy.ts';
 import { evaluateEmbedPrivacy, toPrivacySubject } from '../../src/tools/embed/privacy.ts';
+import { parseArg } from '../lib/cli.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../../');
@@ -414,13 +415,6 @@ function readGitlinkSha(submodulePath) {
 	} catch {
 		return null;
 	}
-}
-
-function parseArg(set, name) {
-	for (const a of set) {
-		if (a.startsWith(`${name}=`)) return a.slice(name.length + 1);
-	}
-	return null;
 }
 
 /** Best-effort line number for a tool index — falls back to 1. */

@@ -21,8 +21,8 @@
  * static build (no `iframe.html`): the `@storybook/react-vite` builder
  * merges the project's `vite.config.ts`, and the `@cloudflare/vite-plugin`
  * + TanStack Start plugins in it take over the output. That defect is
- * recorded in `scripts/capture-error/state-gallery.mjs` (Issue #501)
- * and `scripts/capture-a11y/code/snippet.mjs` (Issue #407).
+ * recorded in `scripts/lib/report/capture.mjs` (Issue #501)
+ * and `scripts/check-table/code-a11y.mjs` (Issue #407).
  *
  * `storybook dev` itself DOES start and DOES render the stories
  * (measured 2026-10-31: `pnpm exec storybook dev --port 6013` serves
@@ -70,8 +70,9 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { createReadStream, existsSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { createServer } from 'node:http';
+import { existsSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { serveDirectory } from '../../lib/runtime/server.mjs';
+
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -97,7 +98,7 @@ export const HARNESS_DIST = '.tmp/brand-name-meanings/harness-dist';
 /**
  * Committed captures are WebP: width cap, quality, and a size budget.
  *
- * The budget is the one `scripts/capture-error/state-gallery.mjs`
+ * The budget is the one `scripts/lib/report/capture.mjs`
  * declares for the first committed verification image, so the two
  * artefacts are comparable.
  */
@@ -216,42 +217,12 @@ export default defineConfig({
 `;
 }
 
-/** Content types the generated harness build needs. */
-const CONTENT_TYPES = {
-	'.html': 'text/html; charset=utf-8',
-	'.js': 'text/javascript; charset=utf-8',
-	'.css': 'text/css; charset=utf-8',
-	'.json': 'application/json; charset=utf-8',
-	'.svg': 'image/svg+xml',
-	'.png': 'image/png',
-	'.webp': 'image/webp',
-	'.woff': 'font/woff',
-	'.woff2': 'font/woff2',
-	'.ttf': 'font/ttf',
-	'.map': 'application/json; charset=utf-8',
-};
-
 /**
  * Resolve one request path inside the served root (pure).
  *
  * @param {string} root
  * @param {string} requestPath
  */
-export function resolveStaticTarget(root, requestPath) {
-	const base = resolve(root);
-	const candidate = resolve(base, `.${decodeURIComponent(requestPath)}`);
-	if (candidate !== base && !candidate.startsWith(`${base}/`)) {
-		return { status: 403, file: null };
-	}
-	const isDirectory = existsSync(candidate) && statSync(candidate).isDirectory();
-	const target = existsSync(candidate) && !isDirectory ? candidate : join(candidate, 'index.html');
-	if (!existsSync(target)) return { status: 404, file: null };
-	return {
-		status: 200,
-		file: target,
-		contentType: CONTENT_TYPES[extname(target)] ?? 'application/octet-stream',
-	};
-}
 
 /**
  * Serve `root` over loopback on an ephemeral port, for the duration of
@@ -259,31 +230,6 @@ export function resolveStaticTarget(root, requestPath) {
  *
  * @param {string} root
  */
-export function serveDirectory(root) {
-	const server = createServer((req, res) => {
-		const url = new URL(req.url ?? '/', 'http://127.0.0.1');
-		const resolved = resolveStaticTarget(root, url.pathname);
-		if (resolved.status !== 200) {
-			res.writeHead(resolved.status).end(resolved.status === 403 ? 'forbidden' : 'not found');
-			return;
-		}
-		res.writeHead(200, { 'content-type': resolved.contentType });
-		createReadStream(resolved.file).pipe(res);
-	});
-	return new Promise((resolveServer) => {
-		server.listen(0, '127.0.0.1', () => {
-			const { port } = server.address();
-			resolveServer({
-				baseUrl: `http://127.0.0.1:${port}`,
-				close: () =>
-					new Promise((done) => {
-						server.closeAllConnections?.();
-						server.close(() => done());
-					}),
-			});
-		});
-	});
-}
 
 /**
  * @param {string[]} argv
@@ -453,7 +399,7 @@ async function main() {
 			budgetBytes: SCREENSHOT_BUDGET_BYTES,
 			issuePathSubstituted: 'docs/verification/brand/361do-name-meanings.png -> .webp',
 			harness:
-				'`pnpm exec storybook dev` cannot start in this repository (the Cloudflare Vite plugin requires Worker secrets), so the shipped story module is rendered through a generated Vite harness — the same answer as scripts/capture-error/state-gallery.mjs.',
+				'`pnpm exec storybook dev` cannot start in this repository (the Cloudflare Vite plugin requires Worker secrets), so the shipped story module is rendered through a generated Vite harness — the same answer as scripts/lib/report/capture.mjs.',
 			reproducible:
 				'the encode step is deterministic; the browser capture is not byte-reproducible',
 		},

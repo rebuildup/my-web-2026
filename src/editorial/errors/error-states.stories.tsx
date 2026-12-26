@@ -13,7 +13,7 @@ import { ServiceUnavailableState } from './ServiceUnavailableState.tsx';
  * so a reviewer can read the published copy, the recovery affordances
  * and the alternative list of every kind side by side.
  *
- * It is also what `scripts/capture-error/state-gallery.mjs` screenshots
+ * It is also what the (Issue #1621 removed) error-state capture rendered
  * for `docs/verification/ops/error-state-gallery.webp`. The capture is a
  * REPORT of these states, not a page of the site: no route mounts the
  * gallery (that would be page composition this Issue does not own).

@@ -1,5 +1,9 @@
 # 表とコードブロックの読みやすさを検証する（Issue #407）
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 > 検証対象: `src/editorial/blocks/table.tsx`（`DataTable` / `CodeBlock` / `TableCodeFixture`）と、
 > それが公開されている既存の画面 `/design-system` の 09 セクション。
 > 実運用の代表例として `/portfolio/[slug]` の Markdown 本文のコードブロック
@@ -36,7 +40,7 @@
 
 本 Issue の要求どおり、**機械で決まること**と**人が評価すること**を混ぜない。
 
-### 機械検査（`pnpm run a11y:table:code:check` / `pnpm run capture:a11y:table-code`）
+### 機械検査（`pnpm run a11y:table:code:check` / `pnpm run a11y:table:code:check`）
 
 | 検査 | 内容 | 判定方法 |
 | --- | --- | --- |
@@ -81,7 +85,7 @@ Storybook（`editorial/Table & readability`）の 2 箇所。未確定なペー�
 `docs/verification/a11y/table-code-mobile.webp`（Issue #407 が指定する
 `table-code-mobile.png` の WebP 版。PNG はリポジトリに置いていない）。
 
-- 生成: `pnpm run capture:a11y:table-code`
+- 生成: `pnpm run a11y:table:code:check`
 - 対象: 375 px / deviceScaleFactor 2 の Chromium に、出荷している fixture をそのまま描画
 - 左: 実表示（375 px の描画を 780 px に拡大して表示）
 - 右: 機械検査の結果（状態ごとの caption / scope / focusable / 実測スクロール量）
@@ -93,9 +97,9 @@ Storybook（`editorial/Table & readability`）の 2 箇所。未確定なペー�
 
 ```bash
 pnpm run a11y:table:code:check        # 機械検査（gate）
-pnpm run capture:a11y:table-code      # Chromium で実測して WebP を生成
+pnpm run a11y:table:code:check      # Chromium で実測して WebP を生成
 pnpm exec vitest run src/editorial/blocks/table.test.tsx
-node --test scripts/check-table/code-a11y.test.mjs scripts/capture-a11y/code/table.test.mjs
+node --test scripts/check-table/code-a11y.test.mjs
 ```
 
 ## 既知の制約

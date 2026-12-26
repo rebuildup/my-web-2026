@@ -273,5 +273,3 @@ export const semanticTokens = {
 		},
 	},
 } as const;
-
-export type SemanticTokens = typeof semanticTokens;

@@ -483,14 +483,6 @@ export const SCAN_EXTENSIONS = [
 ];
 
 /**
- * Files inside a `same_origin_static` Tool checkout that ship to
- * the visitor: the Vite entry document (its built form is the iframe
- * document at `/tools/<slug>/app/index.html`) and everything under
- * the tool's `public/` directory, which the build copies verbatim.
- */
-export const TOOL_SHIPPED_SUBPATHS = ['index.html', 'public'];
-
-/**
  * Canonical production origin, read out of the source of truth that
  * already owns it instead of being duplicated here (AGENTS.md §1).
  * `src/editorial/menu/route-labels.ts` exports `BREADCRUMB_ORIGIN`

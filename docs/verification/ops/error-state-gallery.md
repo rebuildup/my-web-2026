@@ -1,8 +1,11 @@
 # エラー状態のギャラリー — 404 / 503 / 依存取得失敗の復帰導線 (#501)
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 - 対象: `src/editorial/errors/**`（failure surface の contract + 3 component）と、その router への結線 `src/router.tsx`
 - Issue: #501（`ops(reliability): エラーページの復帰・再試行の導線を整備`）
-- 成果物: `docs/verification/ops/error-state-gallery.webp`
 - 状態: **本 Issue で実装・検証済み**。残る未決事項は §7 に列挙
 
 ## 1. 何を撮ったか（条件・対象範囲）
@@ -10,7 +13,7 @@
 | 項目 | 値 |
 | --- | --- |
 | 描画対象 | `src/editorial/errors/error-states.stories.tsx` の `Editorial/ErrorStates` → `Gallery`（shipped story を harness が直接 import して描画） |
-| capture 手段 | `pnpm run capture:error-states`（`node scripts/capture-error/state-gallery.mjs`。`.tmp/` に Vite harness を生成 → loopback 配信 → Playwright Chromium → `sharp` で WebP 化） |
+| capture 手段 | 撤去（Issue #1621）。当時は `pnpm run capture:error-states`（`.tmp/` に Vite harness → loopback 配信 → Playwright Chromium → `sharp`）。共有 helper は `scripts/lib/report/capture.mjs` と `scripts/lib/runtime/server.mjs` が引き継ぐ |
 | 描画 CSS | リポジトリの Panda 設定（`postcss.config.mjs` → `panda.config.ts`）を harness の Vite build に渡したもの。すなわち実際の `src/styles.css` |
 | viewport / DPR | 1440 x 900 / 1（`fullPage` 撮影） |
 | 生成物サイズ | 1440 x 2768 px、**114 kB** WebP（quality 80、budget 300 kB） |
@@ -18,7 +21,7 @@
 | 再現性 | **encode 段は決定的、ブラウザ撮影は byte 再現ではない**（プロセス間でも差が出る）。再生成は視覚的に同一であることを目標とする |
 | 本番非破壊 | 既定で外部通信なし。local harness build と loopback 配信のみ。deploy / remote binding / secret 値の読み出しは無い |
 
-Issue は `.png` 経路を指定しているが、本リポジトリで **初めて commit する画像 artefact** であり、PNG のままでは 1440x2768 の本文稠密画面に対して検証 artefact として大きすぎる（117,188 bytes → WebP 114 kB、quality 80、budget 300 kB）ため **`.webp`** を commit した。`scripts/capture-error/state-gallery.mjs` は `.webp` 以外の出力先を拒否し、中間 PNG は削除する。
+Issue は `.png` 経路を指定しているが、本リポジトリで **初めて commit する画像 artefact** であり、PNG のままでは 1440x2768 の本文稠密画面に対して検証 artefact として大きすぎる（117,188 bytes → WebP 114 kB、quality 80、budget 300 kB）ため **`.webp`** を commit した。当時の harness は `.webp` 以外の出力先を拒否し、中間 PNG は削除していた（その契約は `scripts/lib/report/capture.mjs` の `assertWebpOutputPath` が引き継ぐ）。
 
 ## 2. 画面が示している条件
 
@@ -67,7 +70,7 @@ Issue は `.png` 経路を指定しているが、本リポジトリで **初め
 - 経路: TanStack Router の `Match.tsx` が match state を payload に載せる際、フレームワーク同梱の `ShallowErrorPlugin` が `Error` を `{ message }` のみに直列化する（`NODE_ENV` による分岐は無い）。
 - つまり **stack と `cause` は出ないが、message は page source に出る**。どの message が乗るかは loader の throw 契約に依存する。`release-0-6-3` で merge した Issue #457 以降、`/portfolio/**` と `/about` は `src/portfolio/public-errors.ts` で `portfolio_unavailable (ref=…)` に正規化されるため、この経路では binding 詳細は乗らない。正規化していない loader は依然として `D1_ERROR: no such table: …` のような runtime message を載せうる。
 - component 側から除去する手段は無い。唯一の手段は custom `startInstance` だが、AGENTS.md §2 により ADR 無しでは導入不可。
-- `test/contract/errors/states.test.ts` が両方を固定している。(a) 訪問者が読む document には一切含まれない / (b) payload は `new Error("<message>")` 1 個のみで stack を含まず、`/portfolio/<unknown>` では #457 の redaction 契約どおり `portfolio_unavailable (ref=<16 hex>)` になる。将来フレームワークが payload に情報を増やしたら、または redaction 境界が失われたら、このテストが落ちる。
+- `tests/contract/errors/states.test.ts` が両方を固定している。(a) 訪問者が読む document には一切含まれない / (b) payload は `new Error("<message>")` 1 個のみで stack を含まず、`/portfolio/<unknown>` では #457 の redaction 契約どおり `portfolio_unavailable (ref=<16 hex>)` になる。将来フレームワークが payload に情報を増やしたら、または redaction 境界が失われたら、このテストが落ちる。
 - SSR render 失敗ではこの例外すら残らない。React が出す `data-msg` / `data-stck` 付き error template を含む document 全体を `src/server.ts` が fallback に置き換えるため、message も stack も served HTML に入らない（§5.1 で実測）。
 
 ## 4. 外部通信と依存の監査
@@ -97,7 +100,7 @@ SSR render 失敗時の standalone fallback document（§5.1）は、外部 styl
 
 ## 5. SSR での実測（CI が常時回す）
 
-`test/contract/errors/states.test.ts`（`SELF.fetch` → `src/server.ts` → TanStack Start → `getRouter()`）。スクリーンショットだけでは証明にならないので、実パイプライン側の観測を別途固定する。
+`tests/contract/errors/states.test.ts`（`SELF.fetch` → `src/server.ts` → TanStack Start → `getRouter()`）。スクリーンショットだけでは証明にならないので、実パイプライン側の観測を別途固定する。
 
 | 観測 | 実測 |
 | --- | --- |

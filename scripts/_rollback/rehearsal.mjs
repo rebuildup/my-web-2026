@@ -147,12 +147,6 @@ export const OWNER = Object.freeze({
 
 const OWNER_VALUES = new Set(Object.values(OWNER));
 
-/** Human-readable owner labels used by the report. */
-export const OWNER_LABEL = Object.freeze({
-	[OWNER.repoOwner]: 'Repository owner',
-	[OWNER.releaseOperator]: 'Release operator',
-});
-
 /** What a recorded step is. */
 export const ACTION_KIND = Object.freeze({
 	operatorCommand: 'operator-command',

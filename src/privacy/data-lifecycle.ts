@@ -37,8 +37,9 @@
  *     destination). The registry and the public wording change together
  *     or the contract test fails.
  *   - Authority: the facts are read off `src/**`, `migrations/*.sql`
- *     and `wrangler.jsonc`. Every entry carries `evidence` pointers so
- *     a reviewer can re-derive the claim. The owner decides what is
+ *     and `cloudflare.config.ts`. Every entry carries `evidence`
+ *     pointers so a reviewer can re-derive the claim. The owner decides
+ *     what is
  *     *published* (`publication.status`), exactly as `docs/personal/
  *     knowledge-model.md` separates truth authority from publication
  *     authority.
@@ -376,8 +377,8 @@ export const DATA_LIFECYCLE_ENTRIES = [
 		retention: {
 			kind: 'windowed',
 			statement: {
-				ja: '重複排除行は記録から 60 分で失効します。失効行は次にアクセスが記録された時点で、識別子を問わずすべて削除されます。このプラットフォームには定期削除ジョブ（`wrangler.jsonc` に Cron 宣言なし）がないため、アクセスが途絶えた期間は失効行がデータベースに残ることがあります。集計行は手動削除されるまで残ります。',
-				en: 'A dedup row expires 60 minutes after it is written. Expired rows are all deleted the next time any hit is recorded, whatever the request identifier. This platform ships no scheduled purge job (no Cron trigger is declared in `wrangler.jsonc`), so expired rows can persist while no traffic arrives. Aggregate rows stay until deleted by hand.',
+				ja: '重複排除行は記録から 60 分で失効します。失効行は次にアクセスが記録された時点で、識別子を問わずすべて削除されます。このプラットフォームには定期削除ジョブ（`cloudflare.config.ts` に Cron 宣言なし）がないため、アクセスが途絶えた期間は失効行がデータベースに残ることがあります。集計行は手動削除されるまで残ります。',
+				en: 'A dedup row expires 60 minutes after it is written. Expired rows are all deleted the next time any hit is recorded, whatever the request identifier. This platform ships no scheduled purge job (no Cron trigger is declared in `cloudflare.config.ts`), so expired rows can persist while no traffic arrives. Aggregate rows stay until deleted by hand.',
 			},
 		},
 		deletion: {
@@ -403,7 +404,7 @@ export const DATA_LIFECYCLE_ENTRIES = [
 			'migrations/0002_access_counter.sql / 0005_access_counter_principal.sql (列・主キー)',
 			'src/http/access/counter.ts (失効削除・失効時刻の設定)',
 			'src/home/access/load.ts (リクエストごとの UUID・自オリジン呼び出し)',
-			'wrangler.jsonc (Cron 宣言なし)',
+			'cloudflare.config.ts (Cron 宣言なし)',
 		],
 		publication: {
 			status: 'approved',
@@ -503,7 +504,7 @@ export const DATA_LIFECYCLE_ENTRIES = [
 			'docs/security/log-redaction.md (Known limits: 初回 page_view は GA が document.location を読む)',
 			'src/editorial/measurement/AnalyticsConsent.tsx (同意バナーが名づける GA4 側の自動収集: 参照元・ブラウザや端末の情報)',
 			'src/routes/__root.tsx (測定 ID の注入位置・/admin 除外)',
-			'wrangler.jsonc (GOOGLE_ANALYTICS_MEASUREMENT_ID は実行時 secret)',
+			'cloudflare.config.ts (GOOGLE_ANALYTICS_MEASUREMENT_ID は実行時 secret)',
 		],
 		publication: {
 			status: 'approved',

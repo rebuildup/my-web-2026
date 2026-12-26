@@ -1,5 +1,5 @@
 /**
- * The Issue #398 capture's own unit tests.
+ * The Issue #398 rendered-outline checks (formerly the capture's own tests).
  *
  * The capture is an ASSERTION as well as a screenshot: it reads the
  * rendered DOM back out of Chromium and applies the same five rules
@@ -9,6 +9,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { escapeHtml } from '../../lib/text/escape.mjs';
 import {
 	RULES,
 	SPECIMENS,
@@ -18,7 +19,7 @@ import {
 	evidencePanelSvg,
 	harnessIndexHtml,
 	screenshotBudgetVerdict,
-} from '../../capture-a11y/dialog/landmarks.mjs';
+} from './capture.mjs';
 import { collectEvidence } from './rules.mjs';
 
 test('a conforming outline reports no rule', () => {
@@ -106,7 +107,9 @@ test('the evidence panel prints the declared exemption with its reason', () => {
 	assert.match(panel.svg, /exempted rules \(declared, with the reason\)/);
 	assert.ok(gate.exemptions.length > 0);
 	for (const exemption of gate.exemptions) {
-		assert.ok(panel.svg.includes(exemption.reason), 'the reason must be printed');
-		assert.ok(panel.svg.includes(`${exemption.unit}: ${exemption.rule}`));
+		// The panel is SVG: the reason is printed as escaped text, so a reason
+		// that itself quotes a contract (`main: 'none'`) still renders literally.
+		assert.ok(panel.svg.includes(escapeHtml(exemption.reason)), 'the reason must be printed');
+		assert.ok(panel.svg.includes(`${escapeHtml(exemption.unit)}: ${escapeHtml(exemption.rule)}`));
 	}
 });

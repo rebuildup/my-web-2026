@@ -1,19 +1,23 @@
 # 意味差分（意味保持）の評価レポート — 検証記録 (Issue #426)
 
-> `scripts/make-text-meaning/diff-report.mjs` が、corpus 評価の HTML / text レポートを
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
+> `scripts/check-text/meaning-diff.mjs` が、corpus 評価の verdict を
 > `.tmp/copy-meaning-diff-report/` に生成し、そのページを Chromium で撮影して
 > `docs/verification/copy/meaning-diff-evaluation.webp` に書き出す。
 > **判定そのものは `scripts/check-text/meaning-diff.mjs` が持つ。**
 > このスクリプトは判定を二重に持たず、HTML / text の描画は gate 自身の
 > `renderHtml` / `renderText` を使うので、レポートと gate が食い違えない。
 
-![意味差分の評価レポート](meaning-diff-evaluation.webp)
+意味差分の評価レポート
 
 ## 適用対象 / 対象外
 
 | 区分 | 対象 | 理由 |
 | --- | --- | --- |
-| **適用対象** | `test/fixtures/copy/meaning-diff/corpus.json` の全 case | Issue #426 の回帰集合。提案 pair（`before` / `after`）ごとに、意味軸・surface 軸・disposition の 3 つを、gate が出した値のまま並べる |
+| **適用対象** | `scripts/check-text/fixtures/meaning-corpus.json` の全 case | Issue #426 の回帰集合。提案 pair（`before` / `after`）ごとに、意味軸・surface 軸・disposition の 3 つを、gate が出した値のまま並べる |
 | **適用対象** | `copy/resources.json` の locale opt-in 状態 | corpus が「どの locale の主張をカバーしているか」を主張する根拠。gate が読むだけなので、このスクリプトは書き換えない |
 | **対象外** | 実際の公開 copy | この Issue の主題は「推敲の自動採用をしない」契約であって、公開文面の採点ではない。corpus の文面はすべて合成された例であり、どれも公開も採用もされない |
 | **対象外** | prose quality（語調・敬称・文の長さ） | 機械が決めない。`surface: prose` は人が読む axis であり、この Issue の gate はそれを scoring しない（`#428` と同じ「機械は prose を決定しない」拒否を継承する） |
@@ -48,11 +52,11 @@ pnpm run copy:meaning:check
 pnpm run copy:meaning:check -- --format=html --out=.tmp/copy-meaning-diff.html
 
 # レポート + 検証画像（WebP）を生成する
-pnpm run verify:copy-meaning-diff-screenshot
+pnpm run copy:meaning:check
 
 # レポートの回帰テスト
 node --test scripts/check-text/meaning-diff.test.mjs
-node --test scripts/make-text-meaning/diff-report.test.mjs
+node --test scripts/check-text/meaning-diff.test.mjs
 ```
 
 - ブラウザ: **WebP の生成だけ**が Chromium を使う（`pnpm run e2e:install` 済みであること）。判定そのものはブラウザ不要。
@@ -70,7 +74,7 @@ node --test scripts/make-text-meaning/diff-report.test.mjs
 
 **画像はテストの代用ではない。** 分類の正しさは
 `scripts/check-text/meaning-diff.test.mjs`、レポートが違反を列挙することは
-`scripts/make-text-meaning/diff-report.test.mjs` が assert する。
+`scripts/check-text/meaning-diff.test.mjs` が assert する。
 
 ## 対象外（宣言済みの対象外）
 

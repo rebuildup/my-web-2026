@@ -14,8 +14,9 @@ import type { PortfolioMedia as PortfolioMediaData } from '../../../../portfolio
  *
  * This section exists so the image-layout contract can be MEASURED
  * instead of described. `tests/browser/image-cls.spec.ts` drives it in
- * Chromium and `scripts/reports/audit/image-cls.mjs` renders the evidence
- * PNG from the same page.
+ * Chromium; the evidence renderer that drew a PNG from the same page was
+ * removed in Issue #1619 with the committed image, so the measured number
+ * lives in the spec.
  *
  * Why a fixture and not `/portfolio`
  * ---------------------------------
@@ -23,7 +24,8 @@ import type { PortfolioMedia as PortfolioMediaData } from '../../../../portfolio
  * `composeMediaUrl` (`src/portfolio/media/assets.ts`) returns `null` until an
  * operator binds the R2 public custom domain, and
  * `MEDIA_PUBLIC_BASE_URL` is a production-only var by design
- * (`wrangler.production.jsonc`). Every local render therefore takes
+ * (production mode of `cloudflare.config.ts`). Every local render
+ * therefore takes
  * the placeholder branch, which proves nothing about the `<img>`.
  *
  * The fixture calls the PRODUCTION component

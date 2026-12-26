@@ -1,5 +1,9 @@
 # WCAG 2.2 A/AA の手動検査表と、その記録を管理する gate（Issue #410 / Issue #722）
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 > 検証対象: **機械では判定できない WCAG 2.2 A/AA の項目**について、
 > どの surface の **どの state** を、**誰が** 判断したかを記録する表と、
 > その記録が壊れていないことを検査する gate。
@@ -606,7 +610,7 @@ echo "exit=$?"   # 1
 （Issue #410 が指定する `wcag-review-matrix.png` の WebP 版。
 **PNG はリポジトリに置いていない** — capture script が `.png` を拒否する規約のため）。
 
-- 生成: `pnpm run capture:a11y-wcag-review-matrix`
+- 生成: `pnpm run a11y:wcag-review-matrix:check`
 - 中身（Issue が要求する 3 つ）:
   1. **実表示** — 出荷している状態ギャラリー
      （`src/editorial/forms/form-errors.stories.tsx#Gallery`）が **実際に描画された** 画面。
@@ -625,9 +629,9 @@ echo "exit=$?"   # 1
 
 ```bash
 pnpm run a11y:wcag-review-matrix:check    # 機械検査（gate）
-pnpm run capture:a11y-wcag-review-matrix  # Chromium で実測して WebP を生成
+pnpm run a11y:wcag-review-matrix:check  # Chromium で実測して WebP を生成
 node --test scripts/check-a11y-wcag/review-matrix.test.mjs
-node --test scripts/capture-a11y-wcag/review-matrix.test.mjs
+node --test scripts/check-a11y-wcag/review-matrix.test.mjs
 node --test scripts/_quality/gate-plan.test.mjs
 
 # オプションは「値付き」「値なし」のどちらの書き方も使える

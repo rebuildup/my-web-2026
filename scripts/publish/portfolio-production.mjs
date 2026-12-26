@@ -6,9 +6,9 @@
  *
  * This script exists because the generic production deploy surface
  * (`scripts/run/deploy-inner.mjs`) does NOT touch portfolio project /
- * link / media data or R2 media objects. The #120 supplementary seed
- * (`scripts/seed/path-a.mjs`) is explicitly local-only (rejects
- * `--target=remote`). This driver closes the gap.
+ * link / media data or R2 media objects, and the local seed in
+ * `scripts/seed/portfolio.mjs` refuses to reach a remote target. This driver
+ * closes the gap.
  *
  * Usage:
  *
@@ -81,7 +81,9 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ACCOUNT_ID, R2_BUCKET_NAME } from '../_cloudflare/identity.mjs';
 import { executeSqlFile, queryRows } from '../d1/driver.mjs';
+import { legacySlug as normalizeSlug } from '../lib/legacy-slug.mjs';
 import { getObject, putObject } from '../lib/runtime/r2.mjs';
+import { sqlLiteral as sqlEscape } from '../lib/sql.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../../');
@@ -117,8 +119,9 @@ const REQUIRED_MD_SECTIONS = [
 // Per-candidate seed entries.
 //
 //
-// These duplicate the inline ENTRIES from `scripts/seed/path-a.mjs`
-// (the local-only seed for #121). The duplication is intentional — the
+// The entries below are the committed publication list. They were once kept
+// in step with a separate local seed; that seed is gone and this file is the
+// single record. The list is intentionally inline — the
 // production driver must be self-contained at the publication moment so the
 // operator can read and audit the exact content that will land on
 // rebuildup.dev without jumping files. Keep the two in sync; if you change
@@ -349,11 +352,6 @@ function parseArgs(argv) {
 // ---------------------------------------------------------------------------
 // SQL primitives.
 // ---------------------------------------------------------------------------
-function sqlEscape(value) {
-	if (value === null || value === undefined) return 'NULL';
-	return `'${String(value).replace(/'/g, "''")}'`;
-}
-
 function sqlStrOrEmpty(value) {
 	return sqlEscape(value ?? '');
 }
@@ -362,20 +360,8 @@ function nowMs() {
 	return Date.now();
 }
 
-/** Normalize a legacy id to a valid slug — same algorithm as
- * `scripts/seed/path-a.mjs#normalizeSlug`. */
-export function normalizeSlug(legacyId) {
-	return legacyId
-		.toLowerCase()
-		.replace(/_/g, '-')
-		.replace(/[^a-z0-9-]/g, '')
-		.replace(/-+/g, '-')
-		.replace(/^-|-$/g, '');
-}
-
-/** Stable, human-readable id derived from a legacy id.
- * Same algorithm as `scripts/seed/path-a.mjs` — keeps the
- * migrate + seed + publish drivers aligned on id space. */
+/** Stable, human-readable id derived from a legacy id — keeps the
+ * migrate + publish drivers aligned on id space. */
 export function projectIdFor(entry) {
 	const slug = normalizeSlug(entry.legacyId);
 	entry.slug = slug;
@@ -631,8 +617,8 @@ export async function verifyAssetHash(assetRelativePath, expectedSha256) {
 /**
  * Issue #247: R2 goes through the repository driver.
  *
- * The wrangler spawn wrapper, the `bucket/key` argument builders, and
- * the config-file identity check are all gone. R2 addressing is now
+ * The retired wrangler spawn wrapper, the `bucket/key` argument
+ * builders, and the config-file identity check are all gone. R2 addressing is now
  * `--bucket-name` plus an explicit local/production target, and the
  * canonical identity comes from `scripts/_cloudflare/identity.mjs` — a config
  * file is a document that can be edited to name another account, so
@@ -1365,3 +1351,5 @@ if (import.meta.url === `file://${process.argv[1]}`) {
 		process.exit(1);
 	});
 }
+
+export { normalizeSlug };

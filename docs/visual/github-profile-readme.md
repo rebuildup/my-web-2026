@@ -5,6 +5,13 @@ v0.11.3 の単一カード構成（ADR-0024）を撤回し、`github.com/rebuild
 `docs/adr/ADR-0025-github-profile-assets.md`、旧カードの契約は
 ADR-0024（deprecated）が正本。
 
+> **記録の読み方**: 本文が測定根拠として引用する
+> `scripts/capture-github/profile-motion.mjs` と
+> `scripts/audit/profile-frames.mjs` は Issue #1621 で削除した（出力していた
+> 証跡画像は Issue #1622 で撤去済み）。以下の「16/16 PASS」「TOTAL issues=0」
+> は削除時点の実測記録であり、現在の再現手順ではない。幾何・モーションの
+> 現在の担保は `pnpm run test` と `pnpm run typecheck` が持つ。
+
 ## 1. 媒体としての制約（GitHub README の実測に基づく）
 
 - カスタム CSS・`style` 属性・`class` はサニタイズされる。使える
@@ -421,7 +428,7 @@ repo 件数表示の desktop/mobile 差、Selected work WebP の
   （`.tmp/d1state/v3` + `.tmp/seed-d1.mjs` で activity/presence
   スナップショットを注入）。**実データ検証は未実施** —
   `pnpm dev:production-data`（`MY_WEB_2026_DATA_SOURCE=
-  production-readonly` + remote bindings）は `wrangler login`
+  production-readonly` + remote bindings）は `cf` CLI login
   が必要で、現在未認証のため operator 作業待ち。非公開データの
   公開境界は seeded 検証で維持。
 
@@ -476,7 +483,7 @@ v9 までのドック・スロット・主役リレー方式は、遷移中の�
 ### 実データ検証（新規）
 
 - Infisical prod の `CLOUDFLARE_D1_API_TOKEN`（スコープ付き
-  API トークン、wrangler login 不要の正規経路）で本番 D1 の
+  API トークン、cf login 不要の正規経路）で本番 D1 の
   `github_activity_snapshot` / `discord_presence_snapshot` を
   読み取り、ローカル seeded D1 に投入して実データでカードを
   検証済み。非公開データ境界は維持（読み取りのみ）。

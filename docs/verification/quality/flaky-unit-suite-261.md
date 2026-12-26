@@ -1,6 +1,6 @@
 # Issue #261 — flaky な統合テスト 2 件の修正記録
 
-> `test/contract/edge/cors.test.ts` と `test/contract/edge/security-headers.test.ts` が
+> `tests/contract/edge/cors.test.ts` と `tests/contract/edge/security-headers.test.ts` が
 > **"Test timed out in 5000ms"** で間欠的に失敗する flaky の**検証記録**です。
 > gate の仕様書でも threshold 宣言でもありません。
 
@@ -18,8 +18,8 @@
 
 | # | ファイル | テスト名 | 行（修正前） | 症状 |
 | --- | --- | --- | --- | --- |
-| 1 | `test/contract/edge/cors.test.ts` | `leaves the SSR surfaces free of API CORS headers` | 472（`it(` の行） | 実測 **4195 ms**。vitest の既定予算 5000 ms の 84% を消費し、競合負荷で "Test timed out in 5000ms" |
-| 2 | `test/contract/edge/security-headers.test.ts` | `serves nosniff + referrer + permissions on a public page` | 38 | 同構造（第 1 テストが SSR 文書を 1 枚描画する）。競合負荷で timeout |
+| 1 | `tests/contract/edge/cors.test.ts` | `leaves the SSR surfaces free of API CORS headers` | 472（`it(` の行） | 実測 **4195 ms**。vitest の既定予算 5000 ms の 84% を消費し、競合負荷で "Test timed out in 5000ms" |
+| 2 | `tests/contract/edge/security-headers.test.ts` | `serves nosniff + referrer + permissions on a public page` | 38 | 同構造（第 1 テストが SSR 文書を 1 枚描画する）。競合負荷で timeout |
 
 2 件とも **「assertion の失敗ではなく timeout」** で壊れていました。失敗した
 assertion がないため、ログだけからは原因が読めません（`Test timed out in 5000ms`）。
@@ -54,9 +54,9 @@ home route は access と reactions API の**自分自身の利用者**です
 
 ## 修正（原因ごとに 1 つ）
 
-### 修正 1 — cold start を hook 予算へ出す（`test/setup/warm-up.ts`）
+### 修正 1 — cold start を hook 予算へ出す（`tests/setup/warm-up.ts`）
 
-`test/setup/warm-up.ts` を setup file として 1 つ追加し、**timed test の外**で
+`tests/setup/warm-up.ts` を setup file として 1 つ追加し、**timed test の外**で
 warm-up を 1 回だけ行います。cold start は hook 予算（vitest 既定の `hookTimeout`）
 で 1 回だけ発生し、各 `it()` は warm な Worker だけを測ります。
 
@@ -70,7 +70,7 @@ warm-up を 1 回だけ行います。cold start は hook 予算（vitest 既定
   file だけが worker request を発行できます**。したがって「file 自身の import 文を
   直接読む」走査で正確に決まります（pool 接続の走査が import graph を歩くのと
   対照的）。現状 **50 file** が対象です（cold review 対応で
-  `test/contract/platform/outbound-policy.test.ts` を追加したため 1 file 増えています）。
+  `tests/contract/platform/outbound-policy.test.ts` を追加したため 1 file 増えています）。
 - 対象集合は `test.env[WORKERD_WARMUP_TEST_FILES]` で setup file に渡され、
   `scripts/_vitest/setup-needs.mjs` の `needsWarmup()` が判定します。判定不能な
   入力（env 変数の欠落 / 壊れた JSON / 配列でない / 自分の path が不明）は
@@ -90,11 +90,11 @@ upstream 呼び出しは即座に失敗し、Worker は**すでに取ってい�
 ## 重複実装の整理（Issue #266 との重複）
 
 `release-0-8-0` には Issue #266 の修正（`c7b8764b`）が既に入っており、
-`test/contract/admin/routing.test.ts` に file 単位の `beforeAll` warm-up が
+`tests/contract/admin/routing.test.ts` に file 単位の `beforeAll` warm-up が
 置いてあります。修正 1 は同じ原因（cold start）を同じ手段（hook 予算での warm-up）で
 **すべての対象 file に**解くものなので、#266 の file 単位のコピーは冗長です。
 1 つの原因に 1 つの修正だけを残す、という方針で
-`test/contract/admin/routing.test.ts` の `beforeAll` は削除しました
+`tests/contract/admin/routing.test.ts` の `beforeAll` は削除しました
 （この file は `SELF` を import するので共有 setup の対象です）。
 
 削除してよいことの実測: 共有 setup のみに依存した状態で
@@ -120,9 +120,9 @@ budget の 1.3% です。
 
 | file | 修正前 | 修正後（file 単位 warm-up 時代） | 修正後（共有 setup） |
 | --- | --- | --- | --- |
-| `test/contract/edge/cors.test.ts` | 4195 ms（timeout 寸前） | 57 ms | 45 ms（SSR surfaces テスト 240 ms） |
-| `test/contract/edge/security-headers.test.ts` | 未計測（同構造） | 7〜12 ms（競合 3 way 後） | 58 ms（第 1 テスト）、他は 1〜38 ms |
-| `test/contract/admin/routing.test.ts` | 2672〜2769 ms | 7〜12 ms | 66 ms |
+| `tests/contract/edge/cors.test.ts` | 4195 ms（timeout 寸前） | 57 ms | 45 ms（SSR surfaces テスト 240 ms） |
+| `tests/contract/edge/security-headers.test.ts` | 未計測（同構造） | 7〜12 ms（競合 3 way 後） | 58 ms（第 1 テスト）、他は 1〜38 ms |
+| `tests/contract/admin/routing.test.ts` | 2672〜2769 ms | 7〜12 ms | 66 ms |
 
 `cors.test.ts` の SSR surfaces テストは `/`・`/contact`・`/admin/login` の 3 文書を
 描画します。修正前はこれに cold start（+ public origin への往復）が乗って budget を
@@ -134,9 +134,9 @@ budget の 1.3% です。
 
 ```sh
 # 対象 file 単体（第 1 テストの時間を可視化）
-pnpm exec vitest run --reporter=verbose test/contract/edge/cors.test.ts
-pnpm exec vitest run --reporter=verbose test/contract/edge/security-headers.test.ts
-pnpm exec vitest run --reporter=verbose test/contract/admin/routing.test.ts
+pnpm exec vitest run --reporter=verbose tests/contract/edge/cors.test.ts
+pnpm exec vitest run --reporter=verbose tests/contract/edge/security-headers.test.ts
+pnpm exec vitest run --reporter=verbose tests/contract/admin/routing.test.ts
 
 # suite 全体を 5 回連続（Issue の完了条件）
 for i in 1 2 3 4 5; do pnpm exec vitest run; done
@@ -169,7 +169,7 @@ for i in 1 2 3 4 5; do pnpm exec vitest run; done
 
 | ファイル | 役割 |
 | --- | --- |
-| `test/setup/warm-up.ts` | warm-up を hook 予算で 1 回だけ実行する setup file |
+| `tests/setup/warm-up.ts` | warm-up を hook 予算で 1 回だけ実行する setup file |
 | `scripts/_vitest/warmup-scan.mjs` | `SELF` を import する test file を列挙する走査 |
 | `scripts/_vitest/setup-needs.mjs` | `needsWarmup()` / `encodeWarmupTestFiles()`（fail-safe 判定） |
 | `scripts/_vitest/outbound-policy.mjs` | pool の outbound request ポリシー（503） |

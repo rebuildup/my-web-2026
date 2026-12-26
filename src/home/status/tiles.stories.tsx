@@ -157,8 +157,8 @@ export const Monochrome: Story = {
  * Issue #502 — the incident-context gallery.
  *
  * This is the verification surface of the status section, and it is
- * what `scripts/capture-status/incident-context.mjs` screenshots
- * for `docs/verification/ops/status-incident-context.webp`. It is a
+ * what the verification capture rendered (removed with the committed
+ * image, Issue #1621). It is a
  * REPORT of the section, not a page of the site: no route mounts it.
  *
  * Two panels, because the two things this ticket adds have to be

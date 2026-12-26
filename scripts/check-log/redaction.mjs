@@ -136,7 +136,8 @@ const SECRET_VALUE_IDS = new Set(
 
 /**
  * Member reads that yield a secret value regardless of the variable
- * name (e.g. an Infisical API response field, a wrangler listing).
+ * name (e.g. an Infisical API response field, a Cloudflare API
+ * secret listing).
  */
 const SECRET_VALUE_MEMBER_PATTERN =
 	/\.\s*(?:secretValue|secret_value|secretKey|secret_key|apiKeyValue|api_key_value|tokenValue|token_value|passwordValue|password_value|clientSecret)\b/i;

@@ -24,7 +24,7 @@
  *     path without a concrete route, or a `not-implemented` entry
  *     that claims emitted types.
  *
- * The companion gate is `test/contract/seo/structured-data.test.ts`,
+ * The companion gate is `tests/contract/seo/structured-data.test.ts`,
  * which proves each entry against real SSR HTML. This one proves the
  * list is complete; that one proves it is true.
  *
@@ -193,7 +193,7 @@ function main() {
 			'\nA route with no structured-data decision cannot be reported as "covered".\n' +
 				'Add an entry to src/editorial/structured-data/contract.json (status\n' +
 				'"not-implemented" + a reason is a valid answer) — or, if the route emits\n' +
-				'nodes, implement them and let test/contract/seo/structured-data.test.ts\n' +
+				'nodes, implement them and let tests/contract/seo/structured-data.test.ts\n' +
 				'prove the claim against real SSR HTML.\n',
 		);
 		return 1;

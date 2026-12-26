@@ -165,8 +165,8 @@
 					"crosses": "The inbound external boundary: an arbitrary request with its own headers enters the Worker and must be authenticated, origin-checked and rate-bounded before any handler runs.",
 					"controls": [
 						{ "kind": "gate", "ref": "scripts/check-csrf/contract.mjs" },
-						{ "kind": "test", "ref": "test/contract/edge/csrf-contract.test.ts" },
-						{ "kind": "test", "ref": "test/contract/auth/key-scope.test.ts" },
+						{ "kind": "test", "ref": "tests/contract/edge/csrf-contract.test.ts" },
+						{ "kind": "test", "ref": "tests/contract/auth/key-scope.test.ts" },
 						{ "kind": "code", "ref": "src/http/api-keys/middleware.ts" }
 					]
 				},
@@ -176,7 +176,7 @@
 					"to": "datastore",
 					"crosses": "The D1 trust boundary: a value validated at the edge becomes a parameter-bound statement against the database binding.",
 					"controls": [
-						{ "kind": "test", "ref": "test/contract/d1/parameter-binding.test.ts" },
+						{ "kind": "test", "ref": "tests/contract/d1/parameter-binding.test.ts" },
 						{ "kind": "code", "ref": "src/http/core/validation.ts" },
 						{ "kind": "doc", "ref": "docs/security/input-validation.md" }
 					]
@@ -189,7 +189,7 @@
 					"controls": [
 						{ "kind": "gate", "ref": "scripts/check-log/redaction.mjs" },
 						{ "kind": "code", "ref": "src/http/core/errors.ts" },
-						{ "kind": "test", "ref": "test/contract/errors/redaction.test.ts" }
+						{ "kind": "test", "ref": "tests/contract/errors/redaction.test.ts" }
 					]
 				}
 			],
@@ -207,7 +207,7 @@
 							"note": "The middleware compares the presented key against the stored hash and refuses an unknown key with a stable code before any handler runs."
 						},
 						{
-							"ref": "test/contract/auth/key-scope.test.ts",
+							"ref": "tests/contract/auth/key-scope.test.ts",
 							"kind": "test",
 							"state": "implemented",
 							"note": "The suite asserts the accepted key, the missing header, the unknown key and the wrong-shape key cases."
@@ -267,7 +267,7 @@
 							"note": "Every boundary response is a function of the caller's identity unless a handler explicitly opts into public caching with a positive freshness lifetime."
 						},
 						{
-							"ref": "test/contract/cache/isolation.test.ts",
+							"ref": "tests/contract/cache/isolation.test.ts",
 							"kind": "test",
 							"state": "implemented",
 							"note": "The suite asserts the isolation headers across the credentialed and public-read routes."
@@ -379,7 +379,7 @@
 					"crosses": "The authentication crossing: a cookie-carrying write from a browser must be same-origin and must reach only trusted origins.",
 					"controls": [
 						{ "kind": "gate", "ref": "scripts/check-csrf/contract.mjs" },
-						{ "kind": "test", "ref": "test/contract/auth/login-hardening.test.ts" },
+						{ "kind": "test", "ref": "tests/contract/auth/login-hardening.test.ts" },
 						{ "kind": "code", "ref": "src/http/auth/router.ts" }
 					]
 				},
@@ -389,8 +389,8 @@
 					"to": "admin-loaders",
 					"crosses": "The authorisation crossing: an authenticated browser becomes an Admin capability, and the step-up state decides how much of it is available.",
 					"controls": [
-						{ "kind": "test", "ref": "test/contract/admin/authorization.test.ts" },
-						{ "kind": "test", "ref": "test/contract/admin/step-up.test.ts" },
+						{ "kind": "test", "ref": "tests/contract/admin/authorization.test.ts" },
+						{ "kind": "test", "ref": "tests/contract/admin/step-up.test.ts" },
 						{ "kind": "code", "ref": "src/admin/public.ts" }
 					]
 				},
@@ -466,7 +466,7 @@
 							"note": "The sensitive actions read the step-up state and refuse a session that is not fresh enough."
 						},
 						{
-							"ref": "test/contract/admin/step-up.test.ts",
+							"ref": "tests/contract/admin/step-up.test.ts",
 							"kind": "test",
 							"state": "implemented",
 							"note": "The suite asserts both the stale and the fresh session for each guarded action."
@@ -480,7 +480,7 @@
 					"scenario": "A logout leaves the session usable, so an action taken afterwards cannot be attributed to a session the user believes they ended.",
 					"mitigations": [
 						{
-							"ref": "test/contract/auth/session-logout.test.ts",
+							"ref": "tests/contract/auth/session-logout.test.ts",
 							"kind": "test",
 							"state": "implemented",
 							"note": "The suite asserts that the cookie is invalidated server-side, not only cleared in the browser."
@@ -558,7 +558,7 @@
 					"crosses": "The authored-content input boundary: text copied from an external editor becomes stored content, so raw HTML and link targets must be decided before storage.",
 					"controls": [
 						{ "kind": "test", "ref": "src/portfolio/markdown/safety.test.tsx" },
-						{ "kind": "test", "ref": "test/contract/media/markdown-xss.test.ts" },
+						{ "kind": "test", "ref": "tests/contract/media/markdown-xss.test.ts" },
 						{ "kind": "code", "ref": "src/portfolio/markdown/lexer.ts" }
 					]
 				},
@@ -568,7 +568,7 @@
 					"to": "project-store",
 					"crosses": "The visibility boundary: a row becomes public only because the owner selected it, and the filter that enforces that lives with the portfolio obligation.",
 					"controls": [
-						{ "kind": "test", "ref": "test/contract/privacy/projection.test.ts" },
+						{ "kind": "test", "ref": "tests/contract/privacy/projection.test.ts" },
 						{ "kind": "code", "ref": "src/portfolio/data/schema.ts" },
 						{ "kind": "doc", "ref": "docs/portfolio/decisions.md" }
 					]
@@ -608,7 +608,7 @@
 							"note": "The public loader returns only published rows and nothing else is exported for the public surface."
 						},
 						{
-							"ref": "test/contract/privacy/projection.test.ts",
+							"ref": "tests/contract/privacy/projection.test.ts",
 							"kind": "test",
 							"state": "implemented",
 							"note": "The suite asserts that an unpublished row is absent from the list, the article and the structured data."
@@ -705,7 +705,7 @@
 					"to": "visibility-classifier",
 					"crosses": "The upload crossing: a caller-supplied image reference becomes an object in a bucket that also serves published media.",
 					"controls": [
-						{ "kind": "test", "ref": "test/contract/media/upload-guards.test.ts" },
+						{ "kind": "test", "ref": "tests/contract/media/upload-guards.test.ts" },
 						{ "kind": "code", "ref": "src/http/reactions/images.ts" },
 						{ "kind": "doc", "ref": "docs/security/image-upload-guards.md" }
 					]
@@ -716,7 +716,7 @@
 					"to": "media-bucket",
 					"crosses": "The public read crossing: an object resolves through the public custom domain only when its key is inside the published prefixes.",
 					"controls": [
-						{ "kind": "test", "ref": "test/contract/r2/media-visibility.test.ts" },
+						{ "kind": "test", "ref": "tests/contract/r2/media-visibility.test.ts" },
 						{ "kind": "code", "ref": "src/portfolio/media/assets.ts" },
 						{ "kind": "gate", "ref": "scripts/check-r2-media/key-set.mjs" }
 					]
@@ -750,7 +750,7 @@
 					"scenario": "A caller submits an image reference that points at an existing object under a published prefix, so a write path adopts or re-publishes someone else's object.",
 					"mitigations": [
 						{
-							"ref": "test/contract/media/upload-guards.test.ts",
+							"ref": "tests/contract/media/upload-guards.test.ts",
 							"kind": "test",
 							"state": "implemented",
 							"note": "The suite rejects references whose shape, prefix or namespace is not the one the caller owns."
@@ -848,7 +848,7 @@
 					"crosses": "The framing crossing: a third-party document may only be rendered by a policy that decided the sandbox tokens and the capability grants first.",
 					"controls": [
 						{ "kind": "gate", "ref": "scripts/check-frame/ancestors-policy.mjs" },
-						{ "kind": "test", "ref": "test/contract/edge/frame-ancestors.test.ts" },
+						{ "kind": "test", "ref": "tests/contract/edge/frame-ancestors.test.ts" },
 						{ "kind": "code", "ref": "src/tools/embed/policy.ts" }
 					]
 				},
@@ -1209,8 +1209,8 @@
 				{
 					"id": "declared-secret-names",
 					"classification": "internal",
-					"description": "The names the Wrangler configuration declares as required, which is the source-controlled half of the contract.",
-					"source_of_truth": "wrangler.jsonc"
+					"description": "The names the Worker configuration declares as required, which is the source-controlled half of the contract.",
+					"source_of_truth": "cloudflare.config.ts"
 				},
 				{
 					"id": "deployment-credentials",
@@ -1238,7 +1238,7 @@
 					"label": "Worker secret bindings",
 					"zone": "trusted",
 					"assets": ["runtime-secret-values"],
-					"source": "wrangler.production.jsonc"
+					"source": "scripts/_cloudflare/contract.mjs"
 				}
 			],
 			"boundaries": [

@@ -87,7 +87,7 @@ owner の指示（2026-11-23）により、ローカル環境固有の負荷を�
 
 - `node scripts/run/quality-gates.mjs release` を **3 回**実行
   （既定 jobs、`QUALITY_GATES_JOBS=2` を含む）。いずれもゲート
-  `[43/85] pnpm run test` で停止。失敗は `test/contract/*` の
+  `[43/85] pnpm run test` で停止。失敗は `tests/contract/*` の
   workerd リクエストが vitest 既定の 5 秒 timeout を超過するもので、
   cold start が 10〜40 秒に達していた。対象は cors /
   security-headers / seo-head / seo-status-contract /
@@ -96,7 +96,7 @@ owner の指示（2026-11-23）により、ローカル環境固有の負荷を�
   無関係な既存テスト。
 - `pnpm run test` **単独実行でも同じく失敗**（16 件）。ゲート並列
   実行が原因ではない。
-- 対照実験: `test/contract/edge/security-headers.test.ts` を単独実行
+- 対照実験: `tests/contract/edge/security-headers.test.ts` を単独実行
   すると **20/20 PASS**（wall 78.5s、transform 47s / setup 40s）。
 - 環境負荷: 実行時の load average は **15〜18**（10 コア機）。
   他プロジェクトの常駐 dev server / workerd プロセスが CPU を占有

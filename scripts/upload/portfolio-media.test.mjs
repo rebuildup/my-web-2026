@@ -3,21 +3,26 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { legacySlug } from '../lib/legacy-slug.mjs';
+import { sqlLiteral } from '../lib/sql.mjs';
 
 /**
  * `scripts/upload/portfolio-media.mjs` pure helper tests.
  *
- * The script's `--apply` path shells out to `wrangler r2 object put`
- * and `wrangler d1 execute` (real CLI sub-processes) which we cannot
- * exercise from a unit test. We instead extract the pure classifier
+ * The script's `--apply` path shells out to the repository R2 driver
+ * (`cf r2 objects put`) and the shared cf D1 driver (real CLI
+ * sub-processes) which we cannot exercise from a unit test. We
+ * instead extract the pure classifier
  * functions and assert their behaviour directly.
  *
  * Helpers covered:
  *   - `classifyAsset(src)`         — external_video / local_file / external_other / unknown
- *   - `deriveSlug(legacyId)`       — shared with the migration script (re-tested here for
+ *   - `deriveSlug(legacyId)`       — `scripts/lib/legacy-slug.mjs` (`legacySlug`);
+ *                                  re-tested here for
  *                                    confidence)
  *   - `contentTypeFromExt(name)`   — file extension → MIME type
- *   - `escapeSql(value)`           — SQL literal escape
+ *   - `escapeSql(value)`           — SQL literal escape; the implementation is
+ *                                    `scripts/lib/sql.mjs` (`sqlLiteral`)
  */
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SCRIPT = resolve(HERE, 'portfolio-media.mjs');
@@ -33,11 +38,11 @@ function extract(name) {
 function loadHelpers() {
 	return {
 		classifyAsset: new Function(`${extract('classifyAsset')}; return classifyAsset;`)(),
-		deriveSlug: new Function(`${extract('deriveSlug')}; return deriveSlug;`)(),
+		deriveSlug: legacySlug,
 		contentTypeFromExt: new Function(
 			`${extract('contentTypeFromExt')}; return contentTypeFromExt;`,
 		)(),
-		escapeSql: new Function(`${extract('escapeSql')}; return escapeSql;`)(),
+		escapeSql: sqlLiteral,
 	};
 }
 

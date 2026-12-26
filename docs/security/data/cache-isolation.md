@@ -68,7 +68,7 @@ Deny by default, opt in explicitly:
   one and renders `Origin` first, then `mergeVary` appends the
   identity fields, producing `Origin, Cookie, Authorization`. That
   order is deliberate — if it were reversed, a CORS `set('Vary', …)`
-  would erase the isolation fields. `test/contract/cache/isolation.test.ts`
+  would erase the isolation fields. `tests/contract/cache/isolation.test.ts`
   pins the merged value on `/api/v1/reactions` and
   `/api/v1/auth/get-session`; see `docs/security/api/cors.md` §4.
 - An explicit public opt-in is left completely untouched, `Vary`
@@ -130,7 +130,7 @@ migrations plus local inserts.
 
 ```bash
 pnpm exec vitest run src/http/middleware/cache-policy.test.ts
-pnpm exec vitest run test/contract/cache/isolation.test.ts
+pnpm exec vitest run tests/contract/cache/isolation.test.ts
 ```
 
 `src/http/middleware/cache-policy.test.ts` pins the decision
@@ -138,7 +138,7 @@ functions and the middleware: the explicit opt-in, the refusals
 (`no-store`, `private`, zero lifetimes, `s-maxage` precedence), `Vary`
 merging and de-duplication, and the sealed-header path.
 
-`test/contract/cache/isolation.test.ts` is the acceptance test.
+`tests/contract/cache/isolation.test.ts` is the acceptance test.
 It models a shared cache (`SharedCache`, a literal reading of the
 RFC 9111 §3 storage rules) and drives two auth contexts —
 `Authorization: Bearer test-key-alpha` and `…/test-key-beta`, mapped
@@ -160,23 +160,22 @@ The document half runs through `SELF.fetch` rather than an in-isolate
 call, because `applyHtmlCachePolicy` lives in the Worker entry and no
 in-process call can observe the headers it sets.
 
-### Producing the verification report
+### Reproducing the observation
 
-The review artefact for this contract
-(`docs/verification/security/cache-isolation-test.webp`) is generated
-from a real run, so it can never drift from what the suites assert:
+The contract is asserted by a real run, so nothing here can drift from
+what the suites assert:
 
 ```bash
 pnpm exec vitest run --reporter=json \
   --outputFile=.tmp/cache-isolation-results.json \
-  test/contract/cache/isolation.test.ts src/http/middleware/cache-policy.test.ts
-node scripts/reports/tooling/cache-isolation.mjs   # JSON -> .tmp/cache-isolation-report.html
-node scripts/reports/data/cache-isolation.mjs    # Chromium screenshot -> docs/verification/security/
+  tests/contract/cache/isolation.test.ts src/http/middleware/cache-policy.test.ts
 ```
 
-The report contains assertion names, results and durations only — no
-header dump of a live response, no environment value, no credential.
-The intermediate PNG and HTML stay in the gitignored `.tmp/`.
+The JSON report contains assertion names, results and durations only — no
+header dump of a live response, no environment value, no credential. The
+two one-off renderers that turned it into HTML and a screenshot were
+removed with the rest of the `docs/verification/` pipeline (Issue #1621 /
+#1622); the assertion is the evidence.
 
 ## Adding an endpoint
 

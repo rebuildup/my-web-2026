@@ -122,9 +122,9 @@ export const DEFAULT_EXPANSION_RATIO = 1.5;
  * can name the fixture the way a localisation engineer would — and
  * explicitly NOT registered anywhere the platform negotiates a
  * locale: `src/home/text/format.ts` still offers exactly the locales the
- * platform has approved copy for. `scripts/capture-pseudo/locale-stress.test.mjs`
- * fails if any shipped runtime module reaches for anything in this
- * module.
+ * platform has approved copy for. The removed pseudo-locale capture's test
+ * (Issue #1621) failed if any shipped runtime module reached for anything
+ * in this module; the fixture stays as the naming record.
  */
 export const PSEUDO_LOCALE_ID = 'qps-ploc';
 

@@ -16,7 +16,7 @@
  *
  * The token was never a secrecy control. The #139 incident control is
  * the **value-handling** contract: values travel through 0600 temp
- * files, `wrangler secret bulk` stdin, and stripped child environments
+ * files, the Worker-secret adapter request body, and stripped child environments
  * — never argv, stdout, GitHub, or chat. That contract is unchanged
  * here. What the token requirement provided was an *explicit,
  * assertable* write identity; this module preserves that property by
@@ -53,10 +53,11 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { createHmac, randomBytes } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { secretValuesEqual as valuesEqual } from '../../lib/infisical/secrets.mjs';
 
 /** Auth strategy selected by {@link resolveInfisicalAuth}. */
 export const AUTH_MODE = {
@@ -87,20 +88,6 @@ function freshSalt() {
  */
 export function hmacDigest(salt, value) {
 	return createHmac('sha256', salt).update(value, 'utf8').digest('hex');
-}
-
-/**
- * Constant-time equality that is also safe for unequal lengths.
- *
- * `timingSafeEqual` throws when the two buffers differ in length, so
- * the length check must come first — a length mismatch is a mismatch,
- * not an error. Mirrors `scripts/rotate-better/auth-secret.mjs#secretValuesEqual`.
- */
-export function valuesEqual(a, b) {
-	const bufA = Buffer.from(a, 'utf8');
-	const bufB = Buffer.from(b, 'utf8');
-	if (bufA.length !== bufB.length) return false;
-	return timingSafeEqual(bufA, bufB);
 }
 
 /**
@@ -531,3 +518,5 @@ export async function resolveInfisicalAuth({
 	await preflightCliSession({ cliPath, envName, projectId, env: cliEnv, spawn });
 	return { mode: AUTH_MODE.CLI, token: null };
 }
+
+export { valuesEqual };

@@ -52,8 +52,8 @@
 ## 3. 依存 (dependencies)
 
 - gate: `node:fs` / `node:path` / `node:url` のみ (npm dependency を追加しない)
-- library `scripts/reports/content/personal-data.mjs` は外部依存ゼロ。Worker / SSR からは import されない
-- screenshot: 既存の devDependency `@playwright/test` (chromium) と `sharp` のみ
+- library `scripts/reports/personal-data.mjs` は外部依存ゼロ。Worker / SSR からは import されない
+- 追加 dependency: なし (renderer も HTML も npm package を使わない)
 
 ## 4. 監査対象 (audit targets)
 
@@ -61,8 +61,7 @@
 - 公開 content root: `copy/**`, `public/**`, `src/about/**`, `src/contact/**`, `src/portfolio/**`
 - 走査しない公開面 (理由つきで宣言): `public/share/**` (別 delivery obligation) と `src/home/**` / `src/editorial/**` / `src/routes/**` / `src/admin/**` / `src/i18n/**` (component コード — 文言は移行データではない)
 - レポート: `docs/verification/privacy/publication-redaction-review.md`
-- 検証画像: `docs/verification/privacy/publication-redaction-review.webp`
-- 規則表: `scripts/reports/content/personal-data.mjs#RULES` (コード D001-D011 は安定識別子)
+- 規則表: `scripts/reports/personal-data.mjs#RULES` (コード D001-D011 は安定識別子)
 
 ## 5. 検出規則 (rules) — コードは安定識別子
 
@@ -129,6 +128,5 @@
 
 - `docs/migration/personal-data-review/corpus.json` の `publication.decision` を `approved` / `rejected` / 削除 のいずれかにする。`decided_by` は `owner`、`basis` には実際に依拠した許可・ライセンス・出典を書く
 - `pnpm run publication:redaction:write` でレポートを更新する
-- `pnpm run verify:publication-redaction-screenshot` で検証画像を更新する
 - 根拠が無いまま `approved` にすると `E002` / `E003` で fail する。推測で公開することはできない
 

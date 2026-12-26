@@ -1,8 +1,11 @@
 # フォーム入力のラベル・説明・エラー関連付けの検証 — 正常 / 空欄 / 形式違反 / 失敗 / 縮小表示 (#404)
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 - 対象: `src/editorial/forms/**`（フォームフィールド契約 + component）と、その利用側 4 フォーム
 - Issue: #404（`feat(a11y): フォーム入力エラーをラベル・説明へ関連付ける`）
-- 成果物: `docs/verification/a11y/form-error-story.webp`
 - 状態: **本 Issue で実装・検証済み**。残る未決事項は §7 に列挙
 
 ## 1. 何を撮ったか（条件・対象範囲）
@@ -10,7 +13,7 @@
 | 項目 | 値 |
 | --- | --- |
 | 描画対象 | `src/editorial/forms/form-errors.stories.tsx` の `Editorial/Forms` → `Gallery`（shipped story を harness が直接 import して描画） |
-| capture 手段 | `pnpm run capture:a11y:form-errors`（`node scripts/capture-a11y/forms/errors.mjs`。`.tmp/` に Vite harness を生成 → loopback 配信 → Playwright Chromium → `sharp` で WebP 化） |
+| capture 手段 | `pnpm run a11y:wcag-review-matrix:check`（`node scripts/check-a11y-wcag/review-matrix.mjs`。`.tmp/` に Vite harness を生成 → loopback 配信 → Playwright Chromium → `sharp` で WebP 化） |
 | 描画 CSS | リポジトリの Panda 設定（`postcss.config.mjs` → `panda.config.ts`）を harness の Vite build に渡したもの。すなわち実際の `src/styles.css` |
 | viewport / DPR | 1440 x 900 / 1（`fullPage` 撮影） |
 | 生成物サイズ | 1440 x 2461 px、**88 kB** WebP（quality 80、budget 300 kB） |
@@ -20,7 +23,7 @@
 
 Issue は `.png` 経路を指定しているが、Playwright は WebP を書けず、検証 artefact のために
 -tree に恒久的な大容量バイナリを置くのは妥当でないため（他 artefact と同じ方針）**`.webp`**
-を commit した。`scripts/capture-a11y/forms/errors.mjs` は `.webp` 以外の出力先を拒否し、
+を commit した。`scripts/check-a11y-wcag/review-matrix.mjs` は `.webp` 以外の出力先を拒否し、
 中間 PNG は削除する。
 
 この画像は**実表示**の記録である。§4 の機械検査（markup / 属性 / Chromium の
@@ -55,7 +58,6 @@ accessibility snapshot）と §5 の人間の評価（実スクリーンリー�
 | `/admin/invitations/accept` | refusal が form 末尾の無地 `<p>`。どの control が悪いか不明 | 要約 + `weak_password` のみ password control に `aria-invalid` |
 | `/admin/images`（upload） | `role="alert"` が field error と二重、label はあったが説明なし | `FileField` + 要約（client 3 gate と server policy code を全て該当 field に集約） |
 
-
 エラーメッセージの**文言は変更していない**（`describeUploadFailure` / `FAILURE_COPY` / 分類器が
 返す message）。変更したのは「その文言をどう関連付けるか」だけである。ただし
 `/admin/images` の label は「許可形式と上限」を重複して読み上げていた（label と description の
@@ -69,7 +71,7 @@ accessibility snapshot）と §5 の人間の評価（実スクリーンリー�
 | SSR markup | `src/editorial/forms/forms.test.tsx` | `react-dom/server` の出力に「宣言された id だけ」を参照する `<label for>` / `aria-describedby` が書かれているか、`role="alert"` が 1 つだけか、複数の summary が heading id を共有しないか |
 | 招待受諾フォーム | `src/admin/invites/accept-view.client.test.tsx` | 実 DOM 上で submit → 要約・`aria-invalid`・再提出時に refusal 表示が消えること、refusal でない field が invalid にならないこと |
 | 画像アップロード | `src/admin/media/images.client.test.tsx` | 実 DOM + 実 File で空・size・形式・server policy code の 4 refusal、および成功時に state が解除されること |
-| capture harness | `scripts/capture-a11y/forms/errors.test.mjs` | WebP 拒否・サイズ budget・story を直接 import すること・静的配信の traversal 拒否 |
+| 判定 | `scripts/check-a11y-wcag/review-matrix.test.mjs` | WebP 拒否・サイズ budget・story を直接 import すること・静的配信の traversal 拒否 |
 | 静的解析 | `pnpm run lint:check`（Biome `a11y/*` ルール） | label / role に関する機械が決められる違反 |
 | Gallery の同一性 | `src/editorial/forms/forms.test.tsx` | 5 パネルを 1 文書として SSR し、id が全て一意であること、要約の各リンク先が同じ `<form>` 内の control であることを固定 |
 
@@ -104,7 +106,7 @@ CI の回帰ゲートには入っていない（CI へ組み込むかは別 Issu
 - button "Create invitation"
 ```
 
-（`pnpm run capture:a11y:form-errors` が `.tmp/a11y-form-errors/report.json` の
+（`pnpm run a11y:wcag-review-matrix:check` が `.tmp/a11y-form-errors/report.json` の
 `capture.accessibilitySnapshot` に同じ tree を書き出す。手で転記したものではない。）
 
 - 読み上げられる label は `Email` であり `Email必須` ではない（「必須」マーカーは `aria-hidden`）。

@@ -49,6 +49,8 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseArg } from '../lib/cli.mjs';
+import { escapeHtml } from '../lib/text/escape.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const DEFAULT_GRAPH = join(REPO_ROOT, 'dist', 'client', 'bundle-graph.json');
@@ -62,13 +64,6 @@ const DEFAULT_TOOLS_DIR = join(REPO_ROOT, 'dist', 'client', 'tools');
  * indistinguishable from disabling the gate.
  */
 const MIN_EXCEPTION_REASON_LENGTH = 20;
-
-function parseArg(argv, name) {
-	for (const arg of argv) {
-		if (arg.startsWith(`${name}=`)) return arg.slice(name.length + 1);
-	}
-	return null;
-}
 
 function formatBytes(bytes) {
 	const kb = bytes / 1024;
@@ -759,24 +754,6 @@ function renderText(report) {
 		);
 	}
 	return lines.join('\n');
-}
-
-/**
- * Escape a value interpolated into the HTML report.
- *
- * Every input today is repository-controlled (route paths, byte counts,
- * messages the gate itself composes), so this is defence in depth rather than
- * a live fix — but a report that renders whatever a message contains is one
- * refactor away from being an injection sink, and the artefact is opened from
- * disk in a browser.
- */
-function escapeHtml(value) {
-	return String(value)
-		.replace(/&/g, '&amp;')
-		.replace(/</g, '&lt;')
-		.replace(/>/g, '&gt;')
-		.replace(/"/g, '&quot;')
-		.replace(/'/g, '&#39;');
 }
 
 /**

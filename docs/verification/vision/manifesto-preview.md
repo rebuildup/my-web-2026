@@ -1,12 +1,11 @@
 # なぜ作るのか — 記事案 / LP 案の表示プレビュー検証画像 (#535)
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 - 対象: `src/personal/manifesto/`（preview データ + Storybook stories）
 - Issue: #535（`docs(vision): 制作哲学を公開できる編集記事の一画面として試作`）
-- 成果物:
-  - `docs/verification/vision/manifesto-article.png`（記事案・広幅 1440px）
-  - `docs/verification/vision/manifesto-article-narrow.png`（記事案・狭幅 480px）
-  - `docs/verification/vision/manifesto-landing.png`（LP 案・広幅 1440px）
-  - `docs/verification/vision/manifesto-landing-narrow.png`（LP 案・狭幅 480px）
 - 状態: **本 Issue で実装・検証済み**。残る未決事項は §7 に列挙
 
 ## 1. 何を比較したか
@@ -70,7 +69,7 @@ Issue の完了条件「Miro の少なくとも 2 価値を独立の問いとし
 
 ### なぜ `storybook dev` ではなく harness なのか
 
-`pnpm run build-storybook` はこの repository では manager-only の静的ビルドになる（`@storybook/react-vite` builder がプロジェクトの `vite.config.ts` を merge し、Cloudflare / TanStack Start plugin が preview の出力先を取る。出力に `iframe.html` が無い）。同じ事実を `scripts/capture-error/state-gallery.mjs`（#501）と `scripts/capture-handle/map.mjs`（#524）が記録している。
+`pnpm run build-storybook` はこの repository では manager-only の静的ビルドになる（`@storybook/react-vite` builder がプロジェクトの `vite.config.ts` を merge し、Cloudflare / TanStack Start plugin が preview の出力先を取る。出力に `iframe.html` が無い）。同じ事実を `scripts/capture-handle/map.mjs`（#524）と、撤去済みの `scripts/capture-error/state-gallery.mjs`（#501、Issue #1621）が記録している。
 
 capture は長-lived な dev server に依存しないため `.tmp/` に Vite harness を生成し、**shipped story module を直接 import** して、その story が持つ `render()` 出力をレンダリングする。harness が描くものは「コピーした preview」ではなく「shipping されている preview そのもの」なので、capture と Storybook surface は乖離しない。
 

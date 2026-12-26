@@ -6,7 +6,7 @@
  * --------------------
  * Two devices need a running Storybook: the audit entry point
  * (`scripts/run-storybook/axe-audit.mjs`, the CI gate) and the
- * capture script (`scripts/capture-a11y-axe/storybook.mjs`, the
+ * capture script (`scripts/check-a11y/axe/run.mjs`, the
  * verification artefact). Both need the SAME three facts to hold
  * before they may measure anything:
  *
@@ -41,8 +41,9 @@
  */
 
 import { spawn } from 'node:child_process';
-import { closeSync, existsSync, openSync, readFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { closeSync, createReadStream, existsSync, openSync, readFileSync, statSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
@@ -60,6 +61,79 @@ export const PROBE_TIMEOUT_MS = 15_000;
 export const STORY_ROOT_SELECTOR = '#storybook-root';
 
 /** Wait a fixed number of milliseconds. */
+/**
+ * The content types a capture harness serves. A harness renders a build
+ * to a directory and opens it over loopback, because Chromium refuses
+ * ES modules from `file://` — so this map is the minimum a Vite build
+ * needs, not a general-purpose server.
+ */
+const CONTENT_TYPES = {
+	'.html': 'text/html; charset=utf-8',
+	'.js': 'text/javascript; charset=utf-8',
+	'.css': 'text/css; charset=utf-8',
+	'.json': 'application/json; charset=utf-8',
+	'.svg': 'image/svg+xml',
+	'.png': 'image/png',
+	'.webp': 'image/webp',
+	'.woff': 'font/woff',
+	'.woff2': 'font/woff2',
+	'.ttf': 'font/ttf',
+	'.map': 'application/json; charset=utf-8',
+};
+
+/** Resolve a request path inside `root`, refusing to escape it. */
+export function resolveStaticTarget(root, requestPath) {
+	const base = resolve(root);
+	let decoded;
+	try {
+		decoded = decodeURIComponent(requestPath);
+	} catch {
+		// A malformed percent-escape is a bad request, not a missing file: the
+		// capture scripts' own copies returned 400 for it, and a thrown
+		// URIError inside a request handler kills the server instead.
+		return { status: 400, file: null };
+	}
+	const candidate = resolve(base, `.${decoded}`);
+	if (candidate !== base && !candidate.startsWith(`${base}/`)) {
+		return { status: 403, file: null };
+	}
+	const isDirectory = existsSync(candidate) && statSync(candidate).isDirectory();
+	const target = existsSync(candidate) && !isDirectory ? candidate : join(candidate, 'index.html');
+	if (!existsSync(target)) return { status: 404, file: null };
+	return {
+		status: 200,
+		file: target,
+		contentType: CONTENT_TYPES[extname(target)] ?? 'application/octet-stream',
+	};
+}
+
+/** Serve a built directory on loopback; resolves once it is listening. */
+export function serveDirectory(root) {
+	const server = createServer((req, res) => {
+		const url = new URL(req.url ?? '/', 'http://127.0.0.1');
+		const resolved = resolveStaticTarget(root, url.pathname);
+		if (resolved.status !== 200) {
+			res.writeHead(resolved.status).end(resolved.status === 403 ? 'forbidden' : 'not found');
+			return;
+		}
+		res.writeHead(200, { 'content-type': resolved.contentType });
+		createReadStream(resolved.file).pipe(res);
+	});
+	return new Promise((resolveServer) => {
+		server.listen(0, '127.0.0.1', () => {
+			const { port } = server.address();
+			resolveServer({
+				baseUrl: `http://127.0.0.1:${port}`,
+				close: () =>
+					new Promise((done) => {
+						server.closeAllConnections?.();
+						server.close(() => done());
+					}),
+			});
+		});
+	});
+}
+
 export function delay(ms) {
 	return new Promise((done) => setTimeout(done, ms));
 }

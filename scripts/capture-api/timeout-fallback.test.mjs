@@ -19,10 +19,10 @@ import {
 	isLoopbackRequestUrl,
 	parseArgs,
 	promoteStagedCapture,
-	resolveStaticTarget,
 	screenshotBudgetVerdict,
 	stagedCapturePath,
 } from './timeout-fallback.mjs';
+import { resolveStaticTarget } from '../lib/runtime/server.mjs';
 
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), '../../../');
 

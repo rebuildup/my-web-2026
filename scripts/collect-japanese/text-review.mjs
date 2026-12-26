@@ -108,12 +108,13 @@ import {
 	resolveDiffBase,
 	stringLiterals,
 } from '../lib/files/diff.mjs';
+import { escapeHtml } from '../lib/text/escape.mjs';
 
 /** The review-target declaration (scopes and their opt-in globs). */
 export const DECLARATION_PATH = 'quality/text/japanese-surfaces.json';
 
 /** The committed fixtures (the collector's own test corpus). */
-export const FIXTURE_DIR = 'test/fixtures/copy/japanese-diff-review';
+export const FIXTURE_DIR = 'scripts/check-text/fixtures/japanese-diff';
 
 /** Report statuses, in report order. */
 export const STATUSES = ['clear', 'review', 'attention'];
@@ -737,14 +738,6 @@ export function statusLabel(status) {
 	return status.toUpperCase();
 }
 
-function escapeHtml(value) {
-	return String(value)
-		.replace(/&/g, '&amp;')
-		.replace(/</g, '&lt;')
-		.replace(/>/g, '&gt;')
-		.replace(/"/g, '&quot;');
-}
-
 function riskText(target) {
 	if (target.risk.length === 0) return '—';
 	const parts = [...target.risk];
@@ -1063,7 +1056,7 @@ ${
 }
 <section>
 	<h2>Fixture matrix</h2>
-	<p class="meta">Fixtures under <code>test/fixtures/copy/japanese-diff-review/</code> and their expected status, plus one fixture whose credential shape is generated at run time so no token-shaped literal is committed. The tests assert the same rows.</p>
+	<p class="meta">Fixtures under <code>scripts/check-text/fixtures/japanese-diff/</code> and their expected status, plus one fixture whose credential shape is generated at run time so no token-shaped literal is committed. The tests assert the same rows.</p>
 	<table>
 		<thead><tr><th>fixture</th><th>status</th><th>what it proves</th></tr></thead>
 		<tbody>${fixtureRows || '<tr><td colspan="3">no fixture</td></tr>'}</tbody>

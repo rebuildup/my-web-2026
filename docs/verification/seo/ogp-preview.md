@@ -1,10 +1,14 @@
 # 公開 surface の Open Graph / Twitter card 検証（Issue #421）
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 `docs/verification/seo/ogp-preview.webp` はこのゲートの実行レポートのスクリーンショット。
 Issue #421 が要求する `docs/verification/seo/ogp-preview.png` のパスを、**拡張子のみ `.webp` に置換**して
 commit している（PNG は WebP の約2倍サイズで、証拠としての価値が変わらないまま repository を膨らませるため）。
 
-![代表 URL の OGP / social card プレビュー](ogp-preview.webp)
+代表 URL の OGP / social card プレビュー
 
 ## 何が検証されるか
 
@@ -44,7 +48,7 @@ drift 検出）になる。**出力された URL そのもの**が `content` / `
 
 | | CI ゲート | live チェック / レポート |
 | --- | --- | --- |
-| 入口 | `test/contract/media/ogp-card.test.ts` | `scripts/check-ogp/card.mjs --live <baseUrl>` |
+| 入口 | `tests/contract/media/ogp-card.test.ts` | `scripts/check-ogp/card.mjs --live <baseUrl>` |
 | 宣言の網羅性 | `scripts/check-ogp/card.mjs`（coverage mode、`validate:fast` 入り） | 同左 |
 | データ取得 | `SELF.fetch`（local worker / workerd test pool） | 実サーバーへの HTTP GET |
 | ポリシー | `scripts/ogp/card-contract.mjs` | 同左（1 engine, 2 front-ends） |
@@ -77,13 +81,13 @@ Chromium が必要（`pnpm run e2e:install`）。
 pnpm run ogp:card:check
 
 # 2. 実 SSR HTML に対するゲート（workerd test pool）
-pnpm exec vitest run test/contract/media/ogp-card.test.ts
+pnpm exec vitest run tests/contract/media/ogp-card.test.ts
 
 # 3. engine と coverage の unit test（node --test）
 node --test scripts/check-ogp/card.test.mjs
 
 # 4. このディレクトリのレポート画像と、その元になる HTML
-pnpm run verify:ogp-card-screenshot
+pnpm run ogp:card:check
 ```
 
 ### live チェック（任意の実サーバーに対して）
@@ -126,8 +130,8 @@ negative control つき）と、本番 shaped の media URL を固定してい�
 - `ogp-preview.webp` — Issue が要求する
   `docs/verification/seo/ogp-preview.png` の `.webp` 版（width 1200, quality 68）。
   中間 PNG はディスクに書かず、メモリ上の Buffer を `sharp` で WebP に
-  再エンコードしている（`scripts/make-ogp-card/verification-report.mjs`）。
-- レポートの各行は `test/contract/fixtures/ogp-card-snapshot.json` から読む。
+  再エンコードしていた（`scripts/make-ogp-card/verification-report.mjs`、Issue #1621 で撤去）。
+- レポートの各行は `tests/contract/fixtures/ogp-card-snapshot.json` から読む。
   同ファイルは integration suite が実 SSR HTML と `toEqual` で照合している
   ため、画像は CI が検証していない document を描写し得ない。
 - リモート media URL は `<img>` として埋め込まず、URL をそのまま表示する

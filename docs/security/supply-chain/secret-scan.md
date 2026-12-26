@@ -294,28 +294,25 @@ $ pnpm run secret:scan --report=.tmp/secret-scan.html
 (`pnpm run secret:scan -- --report=…` works too — a bare `--` is
 accepted and ignored.)
 
-Screenshot of that failing report:
-[`docs/verification/supply-chain/secret-scan-fail.webp`](../../verification/supply-chain/secret-scan-fail.webp).
+The failing report itself is what `pnpm run secret:scan --report=.tmp/report.html`
+writes into `.tmp/`; the committed image of it was removed with the rest of the
+`docs/verification/` media (Issue #1622 unit C).
 
-![Failing secret-scan report rendered from synthetic dummy credentials](../../verification/supply-chain/secret-scan-fail.webp)
-
-The image is a *picture of a report*, not proof on its own. The
+The rendered report is a *picture of a report*, not proof on its own. The
 reproducible proof is `pnpm run secret:scan:self-test` plus
 `node --test scripts/scan/secrets.test.mjs`, which drives the same
 detectors over the same fixtures.
 
-### 4.3 Regenerating the screenshot
+### 4.3 The self-test
 
-```console
-$ pnpm run verify:secret-scan-screenshot
-```
-
-`scripts/reports/security/secret-scan.mjs` re-runs the self-test, renders
-its HTML report, screenshots it in Chromium, and overwrites
-`docs/verification/supply-chain/secret-scan-fail.webp` (WebP, quality
-80, ≤300 KB). It exits non-zero if the self-test does not fail, so the
-committed artefact can never drift into a picture of a green run. It is
-a documentation tool and never runs inside `validate:*`.
+`pnpm run secret:scan:self-test` re-runs the detectors over the fixture
+corpus and exits non-zero when that corpus stops triggering a detector, so a
+green run cannot be produced by fixtures that quietly went stale. The
+renderer that drew its HTML report into `.tmp/`
+(`scripts/reports/security/secret-scan.mjs`) was removed in Issue #1621 with
+the evidence media; the self-test and
+`node --test scripts/scan/secrets.test.mjs` are the reproducible proof, and
+neither runs inside `validate:*`.
 
 ## 5. Remediation of a real finding
 

@@ -10,8 +10,8 @@
  * Fallback path: `pnpm run generate:dev-vars` (this script) — fetches the
  * dev env secrets from Infisical and writes `.dev.vars` for offline /
  * token-expired / no-infisical-CLI scenarios. The CLI binary is required
- * because `wrangler dev` reads `.dev.vars` natively; this script only
- * bridges the Infisical → `.dev.vars` step.
+ * the Cloudflare dev toolchain reads `.dev.vars` natively; this script
+ * only bridges the Infisical → `.dev.vars` step.
  *
  * Usage:
  *   pnpm run generate:dev-vars             # default env (.infisical.json#defaultEnvironment)
@@ -29,9 +29,10 @@
  *     request or file write. Prod secrets never land in a local
  *     `.dev.vars`; production secret management is owned by the
  *     Cloudflare Workers Builds deploy path (Phase 4 #70) and
- *     `wrangler secret put`, never by this script.
- *   - Only the `secrets.required` set from the chosen Wrangler config is
- *     fetched; anything else in Infisical is ignored.
+ *     a Worker secret-mutation path, never by this script.
+ *   - Only the `REQUIRED_RUNTIME_SECRETS` set from the shared runtime
+ *     contract (`scripts/_cloudflare/contract.mjs`) is fetched;
+ *     anything else in Infisical is ignored.
  *
  * Required env:
  *   INFISICAL_TOKEN — operator-supplied short-lived access token
@@ -40,11 +41,12 @@
  *   INFISICAL_API_URL — defaults to `https://secrets.rebuildup.dev`.
  */
 
-import { existsSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
+import { readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { request as httpsRequest } from 'node:https';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { REQUIRED_RUNTIME_SECRETS } from '../_cloudflare/contract.mjs';
+import { readInfisicalWorkspaceId } from '../lib/infisical/project.mjs';
 
 export const INFISICAL_API_URL_DEFAULT = 'https://secrets.rebuildup.dev';
 export const HTTPS_TIMEOUT_MS = 15_000;
@@ -97,7 +99,7 @@ export function parseSecretsResponse(jsonString) {
  *
  * This is the canonical operator-mandated "prod hard-reject" gate.
  * Production secret management is owned by the Cloudflare Workers
- * Builds deploy path (Phase 4 #70) and `wrangler secret put` — never
+ * Builds deploy path (Phase 4 #70) — never
  * by this script. Any value the operator might accidentally pass
  * meaning "prod" must short-circuit the script before any HTTP
  * request or `.dev.vars` write.
@@ -195,20 +197,6 @@ export function writeDevVarsAtomic({
 		}
 		throw cause;
 	}
-}
-
-function readInfisicalWorkspaceId(repoRoot = REPO_ROOT) {
-	const path = resolve(repoRoot, '.infisical.json');
-	if (!existsSync(path)) {
-		throw new Error(
-			`.infisical.json not found at ${path}. Run \`pnpm run infisical:bootstrap\` first.`,
-		);
-	}
-	const parsed = JSON.parse(readFileSync(path, 'utf8'));
-	if (typeof parsed?.workspaceId !== 'string' || parsed.workspaceId.length === 0) {
-		throw new Error('.infisical.json#workspaceId must be a non-empty string');
-	}
-	return parsed.workspaceId;
 }
 
 function httpsJson({ method, url, headers, body }) {
@@ -329,9 +317,8 @@ Required env: INFISICAL_TOKEN (operator-supplied).
  * regression against a scratch `repoRoot` (via `mkdtemp`):
  *
  *   - `repoRoot`: replaces `REPO_ROOT` for `.infisical.json`
- *     resolution, `wrangler.jsonc` resolution, and `.dev.vars`
- *     write. The natural entry point still uses the real
- *     `REPO_ROOT`.
+ *     resolution and the `.dev.vars` write. The natural entry point
+ *     still uses the real `REPO_ROOT`.
  *   - `argv`: replaces `process.argv.slice(2)`. Tests pass
  *     `['--env=prod', '--dry-run']` directly without going
  *     through `process.argv`.
@@ -377,8 +364,8 @@ export async function runMain({
 	// Operator-mandated prod hard-reject. ANY value the operator might
 	// pass meaning "prod" short-circuits before any HTTP request or
 	// file write. Production secret management is owned by the
-	// Cloudflare Workers Builds deploy path (Phase 4 #70) and
-	// `wrangler secret put`, never by this script.
+	// Cloudflare Workers Builds deploy path (Phase 4 #70), never by
+	// this script.
 	if (isProdEnv(resolvedEnv)) {
 		throw new Error(
 			`generate-dev-vars refuses environment=${JSON.stringify(resolvedEnv)}: prod secrets are never written to a local .dev.vars file. Use "pnpm run infisical:deploy" (Phase 4 #70) for production; production Worker secrets are written by the Infisical-backed deploy path, never into a local .dev.vars.`,

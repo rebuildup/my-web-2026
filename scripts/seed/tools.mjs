@@ -37,7 +37,7 @@
  *
  * Exit codes:
  *   0  success (dry-run or execute)
- *   1  manifest parse failure or wrangler d1 execute failure
+ *   1  manifest parse failure or D1 execute failure
  *   2  argument error (--target=remote without --execute, etc.)
  *
  * Idempotency: INSERT OR REPLACE on `tool.slug`. Re-running on a
@@ -48,6 +48,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseArg } from '../lib/cli.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../../');
@@ -57,13 +58,6 @@ const root = resolve(here, '../../');
 // ---------------------------------------------------------------------------
 
 const args = new Set(process.argv.slice(2));
-
-function parseArg(set, name) {
-	for (const a of set) {
-		if (a.startsWith(`${name}=`)) return a.slice(name.length + 1);
-	}
-	return null;
-}
 
 const dryRun = args.has('--dry-run');
 const execute = args.has('--execute');

@@ -139,7 +139,7 @@ gates:
       # committed asset, and that a surface Issue #421 names but the
       # repository does not have (記事) stays an explicit declaration
       # rather than a silent gap. The document side of the same engine is
-      # `test/contract/media/ogp-card.test.ts`, inside the `test` component.
+      # `tests/contract/media/ogp-card.test.ts`, inside the `test` component.
       - 'pnpm run ogp:card:check'
       # Issue #423: robots.txt / sitemap.xml / per-route noindex meta must
       # agree with the generated route inventory. Runs as a fast gate
@@ -164,9 +164,10 @@ gates:
       # policy is `quality/security/install-scripts.json`; the runbook is
       # docs/runbook/ci/install-script-audit.md.
       - 'pnpm run install:scripts:check' # dependency install lifecycle script audit (Issue #474)
-      # Issue #247: the converted production scripts must load with
-      # `wrangler` genuinely unresolvable, so no operator path depends
-      # on a CLI that the Worker does not ship.
+      # Issue #247: no runtime path may reach for `wrangler`. The scan
+      # covers every `scripts/**` module and every Playwright spec, so a
+      # re-introduced Wrangler call is a red gate instead of a script
+      # that breaks the next time an operator runs it.
       - 'pnpm run wrangler:independence:check'
       # Issue #247: the non-secret Cloudflare contract check. This is the
       # static half (no build); the `--build` half runs in
@@ -310,7 +311,7 @@ gates:
       # (scripts/tasks/standards.mjs). The fast half re-runs the
       # committed invalid/valid fixtures, the route roster and the rule
       # ledger; the live half runs in the workerd pool
-      # (test/contract/edge/html-standards.test.ts) over the real SSR
+      # (tests/contract/edge/html-standards.test.ts) over the real SSR
       # output, inside `pnpm run test`. Nothing is sent to an external
       # validator.
       - 'pnpm run html:standards:check' # HTML conformance of the rendered documents (Issue #412)
@@ -366,11 +367,10 @@ gates:
       # hooks, no `src/editorial/reduced-motion.ts` contract module,
       # no stylesheet floor — because every animation must play under
       # `reduce` too. Autoplaying media stays forbidden (WCAG 2.2.2).
-      # Pure Node text analysis, so it costs a source walk. The browser
-      # half of the same evidence is `pnpm run
-      # capture:a11y-reduced-motion`, which renders the motion-parity
-      # fixture under both Playwright emulations and is an artefact
-      # capture, therefore not a fast gate.
+      # Pure Node text analysis, so it costs a source walk. The
+      # human-readable motion-parity record lives under
+      # docs/verification/a11y/; the capture entry point that rendered it
+      # was removed with the committed image (Issue #1621).
       - 'pnpm run a11y:reduced-motion:check' # unconditional-motion contract (Issue #1534)
       # Issue #396: the icon-button accessible-name contract. Every
       # icon-only button under `src/**` must carry a mechanism that
@@ -379,7 +379,7 @@ gates:
       # must not be empty or point at an id the file does not declare.
       # Pure Node text analysis over `src/**/*.tsx`, so it costs a
       # source walk. The browser half of the same evidence is
-      # `pnpm run capture:a11y-icon-button-names`, which is an artefact
+      # `pnpm run a11y:icon-button-names:check`, which is an artefact
       # capture and therefore not a fast gate.
       - 'pnpm run a11y:icon-button-names:check' # icon-button accessible name contract (Issue #396)
       # Issue #407: the shipped table / code-block readability contract.
@@ -388,7 +388,7 @@ gates:
       # and both come from `src/editorial/blocks/table.tsx` rather than an
       # ad-hoc element. Pure Node text analysis, so it costs a source
       # walk. The browser half of the same evidence is
-      # `pnpm run capture:a11y:table-code`, an artefact capture and
+      # `pnpm run a11y:table:code:check`, an artefact capture and
       # therefore not a fast gate.
       - 'pnpm run a11y:table:code:check' # table / code readability contract (Issue #407)
       # Issue #397: the shipped image alt / decorative-image contract
@@ -400,7 +400,7 @@ gates:
       # `validate:fast` run rather than only when someone remembers to
       # capture the verification artefact. Pure Node text analysis, so it
       # costs a source walk. The browser half of the same evidence is
-      # `pnpm run capture:a11y-image-alt`, an artefact capture and
+      # `pnpm run a11y:image-alt:check`, an artefact capture and
       # therefore not a fast gate.
       - 'pnpm run a11y:image-alt:check' # image alt / decorative-image contract (Issue #397)
       # Issue #400: the shipped text-reflow contract (WCAG 2.2 SC 1.4.10
@@ -410,7 +410,7 @@ gates:
       # no break boundary, a box pinned wider than the 320 px budget, and
       # unbreakable content with wrapping forbidden). Pure Node text
       # analysis, so it costs a source + fixture walk. The browser half of
-      # the same evidence is `pnpm run capture:a11y-reflow`, an artefact
+      # the same evidence is `pnpm run a11y:reflow:check`, an artefact
       # capture and therefore not a fast gate.
       - 'pnpm run a11y:reflow:check' # text reflow / resize-text contract (Issue #400)
       # Issue #409: the shipped language-of-parts contract (WCAG 2.2
@@ -420,9 +420,8 @@ gates:
       # run, no tag this policy cannot canonicalise outside the failure
       # fixture, and the document language the policy compares against
       # has to be the one `src/routes/__root.tsx` declares. Pure Node
-      # over the shipped fixture plus two source reads. The browser half
-      # of the same evidence is `pnpm run capture:a11y-language-of-parts`,
-      # which is an artefact capture and therefore not a fast gate.
+      # over the shipped fixture plus one source read (the story contract;
+      # the browser half was removed with its committed image, Issue #1621).
       - 'pnpm run a11y:language-of-parts:check' # partial `lang` contract (Issue #409)
       # Issue #398: the shipped heading-outline / landmark contract (WCAG 2.2
       # SC 1.3.1 Info and Relationships, level A, and SC 2.4.6 Headings and
@@ -445,7 +444,7 @@ gates:
       # conformance on the strength of an automatic pass. Static data
       # (quality/ui/review-matrix.json), pure Node, no binding, no
       # network. The browser half of the same evidence is
-      # `pnpm run capture:a11y-wcag-review-matrix`, which is an artefact
+      # `pnpm run a11y:wcag-review-matrix:check`, which is an artefact
       # capture and therefore not a fast gate. It is anchored after the
       # heading / landmark gate so that a gate which needs the position
       # right after the colour-contrast gate does not collide with it.
@@ -466,7 +465,7 @@ gates:
       # SC 1.4.3 (4.5:1 normal text, 3:1 large text, 3:1 non-text). A
       # reference that does not resolve is a violation, never a guess.
       # Offline, credential-free, status-only. The browser half of the
-      # same evidence is `pnpm run capture:a11y-contrast`.
+      # same evidence is `pnpm run a11y:contrast:check`.
       - 'pnpm run a11y:contrast:check' # colour contrast AA contract (Issue #399)
       # Issue #401: the tap / click target size contract (WCAG 2.2
       # SC 2.5.8 Target Size (Minimum), level AA). The three surfaces
@@ -477,7 +476,7 @@ gates:
       # control / essential) has to be declared with a reason instead of
       # being ignored in silence. Pure Node source analysis, so it costs
       # a source walk. The browser half of the same evidence is
-      # `pnpm run capture:a11y-target-size`, an artefact capture and
+      # `pnpm run a11y:target-size:check`, an artefact capture and
       # therefore not a fast gate.
       - 'pnpm run a11y:target-size:check' # tap / click target size contract (Issue #401)
       # Issue #406: the modal / menu focus contract. The shipped picker is a
@@ -491,7 +490,7 @@ gates:
       # to its trigger.
       # The focus trap and the focus return are the user agent's when
       # `showModal()` is used. Offline, status-only. The browser half of the
-      # same evidence is `pnpm run capture:a11y-dialog-focus`.
+      # same evidence is `pnpm run a11y:dialog-focus:check`.
       - 'pnpm run a11y:dialog-focus:check' # modal / menu focus contract (Issue #406)
       # Issue #402: the screen-reader procedure ledger. The gate reads
       # `quality/ui/screenreader-steps.json` and decides only whether the
@@ -504,7 +503,7 @@ gates:
       # a green run means "the ledger is intact", never "the site was
       # read aloud". Pure Node text analysis (no browser, no binding, no
       # network). The browser half of the same evidence is
-      # `pnpm run capture:a11y-screenreader-steps`, an artefact capture
+      # `pnpm run a11y:screenreader-steps:check`, an artefact capture
       # and therefore not a fast gate.
       - 'pnpm run a11y:screenreader-steps:check' # screen reader procedure ledger (Issue #402)
       # Issue #405: the live-region / status-message contract (WCAG 2.2
@@ -514,7 +513,7 @@ gates:
       # another live region, must keep `aria-busy` boolean, and must not
       # publish the same expression as another region. Pure Node text
       # analysis, so it costs a source walk. The browser half of the same
-      # evidence is `pnpm run capture:a11y-live-region`, an artefact
+      # evidence is `pnpm run a11y:live-region:check`, an artefact
       # capture and therefore not a fast gate.
       - 'pnpm run a11y:live-region:check' # live region / status message contract (Issue #405)
       # Issue #395: the focus visibility / focus-not-obscured contract. The
@@ -528,7 +527,7 @@ gates:
       # a chain with a missing end is a violation. A native modal dialog
       # is not an overlay: the user agent makes the rest of the document
       # inert. Offline, credential-free, status-only. The browser half of
-      # the same evidence is `pnpm run capture:a11y-focus-visible`, an
+      # the same evidence is `pnpm run a11y:focus-visible:check`, an
       # artefact capture and therefore not a fast gate.
       - 'pnpm run a11y:focus-visible:check' # focus visible / not obscured contract (Issue #395)
       # Issue #392: the Storybook story audit. The gate is the OFFLINE
@@ -558,7 +557,7 @@ gates:
       # `not-required` when a human decided the work needs none.
       # No `<video>` ships yet, so this fixes the contract for the first one.
       # Pure Node text analysis, so it costs a source walk. The browser half
-      # of the same evidence is `pnpm run capture:a11y-video-caption`, an
+      # of the same evidence is `pnpm run a11y:video-caption:check`, an
       # artefact capture and therefore not a fast gate.
       - 'pnpm run a11y:video-caption:check' # prerecorded video caption / text alternative contract (Issue #408)
       # Issue #504: the published app-icon contract. Its own test
@@ -760,7 +759,7 @@ change_risk_mapping:
 #
 #   node --test scripts/cache/policy.test.mjs          (public/_headers)
 #   node --test scripts/cache/header-matrix.test.mjs    (the measurement tool)
-#   test/contract/cache/policy-matrix.test.ts         (vitest, SELF.fetch)
+#   tests/contract/cache/policy-matrix.test.ts         (vitest, SELF.fetch)
 #
 # `pnpm run cache:headers:measure` is deliberately OPT-IN and is called
 # by no gate: it needs a running production-equivalent server, it is a
@@ -846,7 +845,7 @@ bundle_server_only:
     - 'a malformed policy file exits 2 (input error), never 0'
     - 'the policy list is a DECLARATION; adding an entry is reviewed in the PR diff, and the gate is what turns the claim into a red build when it stops being true'
 # Issue #494 - personal-data review of the migrated corpus. Two axes,
-# in this order: MECHANICAL DETECTION (scripts/reports/content/personal-data.mjs
+# in this order: MECHANICAL DETECTION (scripts/reports/personal-data.mjs
 # extracts every personal-data candidate from a record's text and from
 # its image descriptors) and OWNER DECISION (only `decided_by: "owner"`
 # plus a stated `basis` may publish a record; everything else stays
@@ -857,10 +856,9 @@ bundle_server_only:
 # change that nobody re-reviewed fails.
 personal_data_review:
   corpus: 'docs/migration/personal-data-review/corpus.json (synthetic fixtures only)'
-  library: 'scripts/reports/content/personal-data.mjs (pure, zero npm dependency)'
+  library: 'scripts/reports/personal-data.mjs (pure, zero npm dependency)'
   command: 'pnpm run publication:redaction:check'
   write_command: 'pnpm run publication:redaction:write'
-  report_command: 'pnpm run verify:publication-redaction-screenshot'
   tests: 'node --test scripts/check-publication/redaction.test.mjs'
   gate: fast
   gate_placement: >-
@@ -996,7 +994,6 @@ release_quality_dashboard:
   command: 'pnpm run quality:dashboard:check'
   record_command: 'pnpm run quality:dashboard:record'
   report_command: 'pnpm run quality:dashboard:report'
-  screenshot_command: 'pnpm run verify:quality-dashboard-screenshot'
   tests:
     - 'node --test scripts/release/quality-dashboard.test.mjs'
     - 'node --test scripts/record-release/quality-runs.test.mjs'
@@ -1017,7 +1014,6 @@ release_quality_dashboard:
     returns NOT RUN, so a missing report cannot read as PASS. A run record
     from a different source SHA invalidates every row it covers.
   documentation: 'docs/verification/quality/release-quality-dashboard.md'
-  artefact: 'docs/verification/quality/release-quality-dashboard.webp'
 
 # Issue #412 - HTML standards gate. An offline, Nu-Validator-compatible
 # engine checks the SSR documents for the three defect classes the
@@ -1039,7 +1035,6 @@ release_gate_coverage:
   fixtures: 'quality/fixtures/release-gate/{pass,missing-required-check,unregistered-command}.json'
   command: 'pnpm run release:gate:check'
   report_command: 'pnpm run release:gate:report'
-  screenshot_command: 'pnpm run verify:release-gate-screenshot'
   tests: 'node --test scripts/check-release/gate-coverage.test.mjs'
   gate: fast
   gate_placement: 'validate:fast, after `pnpm run app:icons:check` and before the trailing `pnpm run tools:artifact:check`'
@@ -1081,12 +1076,10 @@ integration_scope_ledger:
   fixtures: 'src/http/integrations/fixtures.ts (local, synthetic requirements; frozen clock)'
   probe_fixtures: 'quality/fixtures/integration-scope/{pass,published-without-allowlist,missing-revocation,false-green-approval,roster-drift,deferred-with-requirement}.json'
   command: 'pnpm run integration:scope:check'
-  screenshot_command: 'pnpm run verify:integrations-scope-screenshot'
   tests: 'node --test scripts/check-integrations/scope.test.mjs && node --test scripts/make-integrations/scope-report.test.mjs'
   gate: fast
   gate_placement: 'validate:fast, immediately after `pnpm run release:gate:check`'
   documentation: 'docs/security/api/token-scope.md'
-  verification_artifact: 'docs/verification/security/integration-scope-review.webp'
   surfaces:
     - 'fast / integration / release — the `gates.<level>.components` plan executed by `scripts/run/quality-gates.mjs`, counted only when the entry point is exactly `node scripts/run/quality-gates.mjs <gate>` (run mode)'
   statuses:
@@ -1118,7 +1111,6 @@ threat_model_coverage:
   fixtures: 'quality/fixtures/threat-model/{pass,missing-evidence,unowned-threat,secret-literal,fabricated-binding}.json'
   command: 'pnpm run threat:model:check'
   report_command: 'pnpm run threat:model:report'
-  screenshot_command: 'pnpm run verify:threat-model-screenshot'
   tests: 'node --test scripts/check-threat/model.test.mjs'
   gate: fast
   gate_placement: 'validate:fast, before `pnpm run release:gate:check`'
@@ -1158,15 +1150,14 @@ html_standards:
   engine: 'scripts/tasks/standards.mjs'
   gate: 'scripts/check-html/standards.mjs'
   command: 'pnpm run html:standards:check'
-  report_command: 'pnpm run verify:html-nu-validator-screenshot'
   live_command: 'node scripts/check-html/standards.mjs --live <baseUrl>'
   tests:
     - 'node --test scripts/check-html/standards.test.mjs'
-    - 'test/contract/edge/html-standards.test.ts (workerd SELF, SSR half)'
+    - 'tests/contract/edge/html-standards.test.ts (workerd SELF, SSR half)'
   gate_placement: 'validate:fast, beside the other pure-Node policy gates'
   fixture_suite:
-    valid: 'test/fixtures/html-standards/valid-page.html'
-    invalid: 'test/fixtures/html-standards/invalid-page.html'
+    valid: 'tests/fixtures/html-standards/valid-page.html'
+    invalid: 'tests/fixtures/html-standards/invalid-page.html'
     note: >-
       The Issue's first acceptance condition is enforced structurally:
       the invalid fixture MUST fail and the valid fixture MUST pass on
@@ -1184,8 +1175,6 @@ html_standards:
   artefacts:
     - path: 'docs/verification/standards/html-nu-validator.md'
       source: 'the gate contract and its reproduction commands'
-    - path: 'docs/verification/standards/html-nu-validator.webp'
-      source: 'scripts/reports/tooling/nu-validator.mjs (Playwright chromium + sharp)'
   known_limits:
     - 'subset of HTML5: the rule table covers the elements this repository renders, and an element name outside the table is not a finding'
     - 'a `<` that does not open a tag is literal text (HTML5 text), and parsing continues after it'
@@ -1283,8 +1272,6 @@ compat:
       source: 'scripts/make-compat/matrix-report.mjs'
     - path: 'playwright-report/'
       source: 'Playwright html reporter (CI only)'
-    - path: 'docs/verification/compat/browsers-matrix.webp'
-      source: 'committed verification screenshot (Issue #415 PR evidence)'
   os_differential:
     note: >-
       `workflow_dispatch` takes a `runner` input (ubuntu-latest /
@@ -1306,7 +1293,6 @@ css_syntax:
   tool: 'scripts/check/repo/syntax.mjs'
   fixture_suite: 'node --test scripts/check/repo/syntax.test.mjs'
   command: 'pnpm run css:check'
-  report_command: 'pnpm run verify:css-screenshot'
   documentation: 'docs/verification/standards/css-validated.md'
   surfaces:
     - id: panda-generated
@@ -1358,7 +1344,6 @@ compatibility:
   dataset: 'web-features (vendored snapshot; refreshed out-of-band, re-verified with --dataset)'
   command: 'pnpm run compat:check'
   fixture_suite: 'node --test scripts/check-browser/baseline.test.mjs'
-  report: 'pnpm run verify:browser-baseline-screenshot'
   semantics:
     above_bar: 'pass (declared in features[] with its Baseline status)'
     below_bar_with_verified_fallback: 'warning (fallback requirement is explicit and its evidence is re-checked against the working tree)'
@@ -1412,7 +1397,6 @@ security_gates:
       records the dates, and whether the DUE_SOON window stays a gate default,
       are owner calls recorded in docs/runbook/secrets/rotation-status.md section 10.
     runbook: 'docs/runbook/secrets/rotation-status.md'
-    verification_artifact: 'docs/verification/security/secrets-status-only.webp'
   security_disclosure:
     enabled: true
     issue: '#478'
@@ -1423,7 +1407,6 @@ security_gates:
     gate: fast
     check_command: 'pnpm run security:disclosure:check'
     report_command: 'pnpm run security:disclosure:report'
-    verification_command: 'pnpm run verify:security-disclosure-screenshot'
     mode: offline_status_only_simulation
     output: 'verdict / priority / duty id / count / reason code only; never a reported value, payload, production URL or credential (AGENTS.md section 4)'
     exit_codes:
@@ -1507,7 +1490,6 @@ security_gates:
     tool: 'scripts/check-artifact/attestation.mjs'
     gate: integration
     command: 'pnpm run artifact:attestation:check'
-    report_command: 'pnpm run artifact:attestation:report'
     manifest: 'release-assets/supply-chain/<version>/artifact-attestation.json (generated, gitignored)'
     ci_artifact: 'artifact-attestation-<sha> (actions/upload-artifact@v4, 90 day retention)'
     inputs:
@@ -1625,7 +1607,6 @@ diagnostic_entry_points:
     output: '.tmp/bundle-report/bundle-map.{json,md,html} (gitignored)'
     committed_artefacts:
       - 'docs/verification/perf/bundle-map.md'
-      - 'docs/verification/perf/bundle-map.webp'
     gates: none
     owner_issue: '#483'
     prerequisites: 'a built client output (pnpm exec vite build; scripts/build/tools.mjs + scripts/sync-cf/build-output.mjs for Tool artefacts) and, for the route matrix, a preview server'
@@ -1686,11 +1667,9 @@ cloudflare_config_drift:
     - 'a `--case` run is a demonstration: its output says source=fixture and it is never a release verdict'
   mutation: 'none - the gate reads repository files and evaluates the configuration in-process'
   documentation: 'docs/runbook/ci/cloudflare-config-drift.md'
-  verification_artifact: 'docs/verification/security/cloudflare-config-drift.webp'
   owner_issue: '#480'
 r2_media_key_set_audit:
   command: 'pnpm run r2:media:audit'
-  report_command: 'pnpm run r2:media:audit:report'
   local_command: 'pnpm run r2:media:audit:local'
   implementation: 'scripts/check-r2-media/key-set.mjs (gate) + scripts/lib/runtime/key-set.mjs (pure policy seam)'
   tests: 'node --test scripts/check-r2-media/key-set.test.mjs'
@@ -1718,12 +1697,10 @@ r2_media_key_set_audit:
     - 'a bucket of 1000 keys or more cannot be enumerated by this driver (no pagination cursor is exposed by the CLI), so a full page is reported as listing_incomplete rather than read as a whole bucket'
   mutation: 'none — the gate issues one read (`cf r2 objects list`) and cannot reach a production write path'
   documentation: 'docs/runbook/data/r2-media-key-set-audit.md + docs/security/data/r2-media-visibility.md'
-  verification_artifact: 'docs/verification/security/r2-media-key-set-audit.webp'
   owner_issue: '#577'
 
 operator_mfa_audit:
   command: 'pnpm run check:operator-mfa'
-  report_command: 'pnpm run verify:operator-mfa-checklist-screenshot'
   implementation: 'scripts/check-operator/mfa.mjs (gate) + scripts/lib/runtime/mfa-audit.mjs (pure policy seam)'
   tests: 'node --test scripts/check-operator/mfa.test.mjs && node --test scripts/make-operator-mfa/checklist-report.test.mjs'
   fixtures: 'quality/fixtures/operator-mfa/*.json'
@@ -1759,7 +1736,6 @@ operator_mfa_audit:
     - 'the report refuses to be written when a fixture drifted from its declared verdict, so the page cannot disagree with the assertions in scripts/check-operator/mfa.test.mjs'
   mutation: 'none — the gate reads one local file and has no write path'
   documentation: 'docs/runbook/secrets/mfa-verification.md'
-  verification_artifact: 'docs/verification/security/operator-mfa-checklist.webp'
   open_owner_decision: 'policy.status is "proposed": min_factors=2, require_phishing_resistant=true and max_confirmation_age_days=180 are Issue #469 defaults awaiting owner ratification. A pass while the status is proposed prints a note saying so.'
   open_owner_decisions:
     - 'factor counting: two entries of the same kind currently count as two factors (the schema cannot express factor identity). Counting distinct kinds, rejecting a duplicated kind, or adding an identity-free ordinal is a policy change, recorded in docs/runbook/secrets/mfa-verification.md §5.1 and left undecided.'
@@ -1783,9 +1759,8 @@ copy_editorial_approval:
   ledger: 'quality/text/editorial-approvals.json (owner approval records - or records whose owner decision is still pending, Issue #754 - matched to a change set by fingerprint)'
   command: 'pnpm run copy:approval:check'
   ci_command: 'pnpm run copy:approval:check -- --allow-unreviewed'
-  screenshot_command: 'pnpm run verify:copy-editorial-approval-screenshot'
   tests: 'node --test scripts/check-text/editorial-approval.test.mjs'
-  fixtures: 'test/fixtures/copy/editorial-approval/{approved,needs-review,agent-recorded,pending,rejected,stale-approval,not-applicable}.json'
+  fixtures: 'scripts/check-text/fixtures/editorial-approval/{approved,needs-review,agent-recorded,pending,rejected,stale,not-applicable}.json'
   gate: ci
   gate_placement: >-
     the `Copy editorial evidence (pending owner review is advisory)`
@@ -1846,7 +1821,6 @@ copy_editorial_approval:
     - 'locale coverage: a capability''s published languages stay an opt-in copy decision in src/i18n/publication/resources.json.'
     - 'page consolidation and the completion of the other languages - neither is a premise of this gate.'
   documentation: 'docs/runbook/review/copy-editorial-approval.md'
-  verification_artifact: 'docs/verification/copy/editorial-approval-gate.webp'
   owner_issue: '#506'
 
 # Issue #437 - the owner review-date gate for the time-sensitive public
@@ -1869,9 +1843,8 @@ stale_content_review:
   registry: 'quality/stale-review.json (owner review dates, matched to the expression text)'
   surfaces: 'quality/text/editorial-surfaces.json (the same declaration the editorial approval gate reads - publicCopyGlobs + publicCopyFiles)'
   command: 'pnpm run copy:stale:check'
-  screenshot_command: 'pnpm run verify:stale-text-review-screenshot'
   tests: 'node --test scripts/check-stale/content-review.test.mjs'
-  fixtures: 'test/fixtures/content/stale-review/{registry,surfaces}.json + src/fixture/page.tsx'
+  fixtures: 'tests/fixtures/content/stale-review/{registry,surfaces}.json + src/fixture/page.tsx'
   freshness_window_days: 90
   statuses:
     - 'current - a record exists and its review date is inside the freshness window'
@@ -1908,7 +1881,6 @@ stale_content_review:
     - 'removing a sentence from the publication - that is an owner decision this repository cannot make for the owner.'
   documentation: 'docs/domain/content-review.md'
   runbook: 'docs/runbook/ci/stale-content-review.md'
-  verification_artifact: 'docs/verification/content/stale-copy-review.webp'
   owner_issue: '#437'
 # Issue #425 - the Japanese copy review-target report. It is the
 # COLLECTION half of the same concern as #506: it lists the Japanese text
@@ -1927,9 +1899,8 @@ japanese_copy_review:
   surfaces: 'quality/text/japanese-surfaces.json (article Markdown globs plus a baseDeclaration pointer to quality/text/editorial-surfaces.json, so public UI copy and About prose have one definition)'
   command: 'pnpm run copy:diff:report -- --base=<ref>'
   formats: 'text (default), json, html'
-  screenshot_command: 'pnpm run verify:copy-diff-report-screenshot'
   tests: 'node --test scripts/collect-japanese/text-review.test.mjs'
-  fixtures: 'test/fixtures/copy/japanese-diff-review/{article-markdown,meaning-risk,modified-ui,no-change}.json plus a credential fixture generated at run time'
+  fixtures: 'scripts/check-text/fixtures/japanese-diff/{article-markdown,meaning-risk,modified-ui,no-change}.json plus a credential fixture generated at run time'
   gate: none
   gate_placement: >-
     the `Japanese copy review targets` step of the CI `validate` job
@@ -1957,5 +1928,4 @@ japanese_copy_review:
     repository and cannot appear in a pull request diff; it is outside
     the declaration rather than silently skipped.
   documentation: 'docs/runbook/review/japanese-copy.md'
-  verification_artifact: 'docs/verification/copy/japanese-diff-report.webp'
   owner_issue: '#425'

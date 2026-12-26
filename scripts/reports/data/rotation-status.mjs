@@ -53,6 +53,8 @@ import {
 	parseObservation,
 	undecidableStatus,
 } from '../../_secret/rotation-status.mjs';
+import { projectVersion } from '../../lib/report/metadata.mjs';
+import { escapeHtml } from '../../lib/text/escape.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const FIXTURE_DIR = resolve(ROOT, 'quality', 'fixtures', 'secret-rotation-status');
@@ -69,22 +71,6 @@ const CASES = [
 	'overdue.json',
 	'malformed-observation.json',
 ];
-
-function projectVersion() {
-	try {
-		const pkg = JSON.parse(readFileSync(resolve(ROOT, 'package.json'), 'utf8'));
-		return typeof pkg.version === 'string' ? pkg.version : 'unknown';
-	} catch {
-		return 'unknown';
-	}
-}
-
-function escapeHtml(value) {
-	return String(value).replace(
-		/[&<>"']/g,
-		(ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch],
-	);
-}
 
 /**
  * Run one recorded case through the same seam the CLI uses, and return
@@ -241,7 +227,7 @@ function buildPage({ entries, outPath, generatedAt }) {
 <body>
 <header>
   <h1>Secret drift / rotation 期限 ステータスレポート</h1>
-  <p class="meta">Issue #477 · my-web-2026 ${escapeHtml(projectVersion())} · 生成: ${escapeHtml(generatedAt)} · ${escapeHtml(outPath)}</p>
+  <p class="meta">Issue #477 · my-web-2026 ${escapeHtml(projectVersion(ROOT))} · 生成: ${escapeHtml(generatedAt)} · ${escapeHtml(outPath)}</p>
 </header>
 
 <p class="lede">

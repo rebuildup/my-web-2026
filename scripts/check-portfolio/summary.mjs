@@ -46,6 +46,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { queryRows } from '../d1/driver.mjs';
+import { legacySlug as deriveSlug } from '../lib/legacy-slug.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../../');
@@ -79,16 +80,6 @@ function findRefRoot(startDir) {
 		if (isRefRoot(siblingCandidate)) return siblingCandidate;
 	}
 	return null;
-}
-
-/** The slug the migration derives from a legacy id. */
-function deriveSlug(legacyId) {
-	return legacyId
-		.toLowerCase()
-		.replace(/_/g, '-')
-		.replace(/[^a-z0-9-]/g, '')
-		.replace(/-+/g, '-')
-		.replace(/^-|-$/g, '');
 }
 
 /** The project id the migration writes for a legacy id. */

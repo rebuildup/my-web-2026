@@ -131,9 +131,9 @@ scope `boundary` の監査レコード 1 行として出る（`src/logging` の 
 | 検証 | 内容 | 再生成 |
 | --- | --- | --- |
 | 単体 | 判定・ラッチ・形・redaction 耐性（23 件） | `pnpm exec vitest run src/http/middleware/anomaly-monitor.test.ts` |
-| entry 結線 | 実 HTTP で 401 突発を流して、レコードが 1 行だけ出ることをフィールド単位で検証 | `pnpm exec vitest run test/contract/abuse/anomaly-monitor.test.ts` |
+| entry 結線 | 実 HTTP で 401 突発を流して、レコードが 1 行だけ出ることをフィールド単位で検証 | `pnpm exec vitest run tests/contract/abuse/anomaly-monitor.test.ts` |
 | fixture proof | 記録済み 7 ケースを**実装そのもの**に通して、宣言どおりのイベント数か判定（423 リクエスト再生） | `pnpm run anomaly:fixture:proof` |
-| 画像 | proof の出力表を HTML 化して撮影 | `pnpm run verify:anomaly-monitor-screenshot` |
+| verdict | proof の出力表を解決して判定 | `pnpm run anomaly:fixture:proof`（画像は Issue #1621 で撤去） |
 
 fixture proof は
 
@@ -142,14 +142,11 @@ fixture proof は
 - HTML ページを書く前に、address / e-mail / credential 形状を走査し、
   1 件でも検出したら**行番号だけ**を理由として非ゼロ終了する。
 
-## スクリーンショット
+## レポート
 
-![リクエスト異常監視の fixture proof（Issue #481）](../../verification/security/anomaly-monitor-fixture.webp)
-
-`docs/verification/security/anomaly-monitor-fixture.webp`
-（1600 px 幅・WebP q80・約 87 KB。Issue が指定した `.png` ではなく
-PNG を WebP に変換した。flat なテキストページなので可視差分はなく、
-リポジトリを膨らませない）。
+リクエスト異常監視の fixture proof（Issue #481）は
+`node scripts/check-anomaly-monitor/*.mjs` の fixture 実行が描画し、
+`.tmp/` に置く。committed な画像は Issue #1622（unit C）で撤去した。
 
 ## 正常時の観測
 
@@ -158,7 +155,7 @@ PNG を WebP に変換した。flat なテキストページなので可視差�
 
 ```bash
 pnpm run anomaly:fixture:proof          # 7 ケースすべて verdict pass / events 0-1
-pnpm exec vitest run test/contract/abuse/anomaly-monitor.test.ts
+pnpm exec vitest run tests/contract/abuse/anomaly-monitor.test.ts
 ```
 
 - `admin-normal-session` / `external-api-quiet-window` は **events 0**
@@ -221,7 +218,7 @@ privacy の再評価が必要なデータではない。
 - **Admin 側の異常 crossings は fixture 再現である。** HTTP 経由で異常な
   Admin status に到達するには実際の operator session が必要で、本 Issue は
   production credential からの生成を禁じている。実 HTTP による再現は
-  external API の 401 突発のみ（`test/contract/abuse/anomaly-monitor.test.ts`）。
+  external API の 401 突発のみ（`tests/contract/abuse/anomaly-monitor.test.ts`）。
 - **外部 third-party read（`src/external-api`）は監視に載っていない。**
   `AnomalyObservation` は値を渡すだけの型なので、同じ語彙で後から
   報告できるが、`external-api` と `http` は互いに import できないという

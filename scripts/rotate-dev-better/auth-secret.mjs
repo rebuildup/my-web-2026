@@ -115,6 +115,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compareSecretViaAuth, resolveInfisicalAuth } from '../infisical/auth/strategy.mjs';
+import { awaitExit } from '../lib/subprocess.mjs';
 import {
 	FRESH_SECRET_BYTES_DEFAULT,
 	SECRET_NAME_LEGACY,
@@ -134,7 +135,6 @@ import {
 
 const INFISICAL_API_URL_DEFAULT = 'https://secrets.rebuildup.dev';
 const ALLOWED_ENVS = new Set(['dev']);
-const SUBPROCESS_TIMEOUT_MS = 30_000;
 
 const MODES = ['dry-run', 'execute'];
 
@@ -247,29 +247,6 @@ function buildInfisicalSubprocessEnv(auth) {
 	// Issue #223: token mode injects the token; CLI mode strips every
 	// credential so the Infisical CLI uses its own stored session.
 	return buildInfisicalEnv(process.env, auth);
-}
-
-function awaitExit(child, { timeoutMs = SUBPROCESS_TIMEOUT_MS } = {}) {
-	return new Promise((resolve) => {
-		let resolved = false;
-		const finish = (code, signal) => {
-			if (resolved) return;
-			resolved = true;
-			resolve({ code, signal });
-		};
-		const timer = setTimeout(() => {
-			child.kill('SIGTERM');
-			finish(null, 'SIGTERM_TIMEOUT');
-		}, timeoutMs);
-		child.on('exit', (code, signal) => {
-			clearTimeout(timer);
-			finish(code, signal);
-		});
-		child.on('error', () => {
-			clearTimeout(timer);
-			finish(null, 'SPAWN_ERROR');
-		});
-	});
 }
 
 async function runInfisicalSet({ cliPath, yamlPath, envName, workspaceId, env, deps = {} }) {

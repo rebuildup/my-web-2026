@@ -1,6 +1,10 @@
 # 反復操作時の listener / memory プロファイル（Issue #488）
 
-![interaction listener / memory profile](./interaction-memory-profile.webp)
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
+interaction listener / memory profile
 
 > **拡張子は Issue のチェックボックスが名指しした `.png` ではなく `.webp`。**
 > Chromium の capture を PNG で持つと 1 枚数百 KB の blob が repository に
@@ -326,7 +330,7 @@ release の Builds を赤くすることになる。しかも #386 が budget �
 また、本 Issue の **修正対象そのもの**（`src/routes/__root.tsx` の inline
 script）には別の決定的な契約がある。`scripts/ogp/card.mjs` の
 `evaluateFlipScriptContract` が SSR が出す `<head>` の inline script を評価し、
-`test/contract/seo/head.test.ts` が REAL Worker を通して `/` と `/about` に
+`tests/contract/seo/head.test.ts` が REAL Worker を通して `/` と `/about` に
 対して検証する（readyState ガード / `once` / 有界な rAF。修正前の形状は
 同じチェックで必ず検出される）。Inline script は route 遷移ごとに作り直されて
 再実行されるため、測定とは独立に修正の形状を固定する契約がもう 1 層ある。

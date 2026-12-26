@@ -23,7 +23,7 @@
 			"evidence": [
 				{
 					"kind": "test",
-					"path": "test/contract/media/markdown-xss.test.ts"
+					"path": "tests/contract/media/markdown-xss.test.ts"
 				},
 				{
 					"kind": "test",
@@ -44,7 +44,7 @@
 			"evidence": [
 				{
 					"kind": "test",
-					"path": "test/contract/d1/parameter-binding.test.ts"
+					"path": "tests/contract/d1/parameter-binding.test.ts"
 				}
 			]
 		},
@@ -104,7 +104,7 @@
 				},
 				{
 					"kind": "test",
-					"path": "test/contract/edge/input-validation.test.ts"
+					"path": "tests/contract/edge/input-validation.test.ts"
 				}
 			]
 		},
@@ -120,7 +120,7 @@
 			"evidence": [
 				{
 					"kind": "test",
-					"path": "test/contract/edge/input-validation.test.ts"
+					"path": "tests/contract/edge/input-validation.test.ts"
 				},
 				{
 					"kind": "test",
@@ -140,7 +140,7 @@
 			"evidence": [
 				{
 					"kind": "test",
-					"path": "test/contract/edge/input-validation.test.ts"
+					"path": "tests/contract/edge/input-validation.test.ts"
 				},
 				{
 					"kind": "gate",
@@ -161,11 +161,11 @@
 			"evidence": [
 				{
 					"kind": "test",
-					"path": "test/contract/auth/login-hardening.test.ts"
+					"path": "tests/contract/auth/login-hardening.test.ts"
 				},
 				{
 					"kind": "test",
-					"path": "test/contract/abuse/rate-limit.test.ts"
+					"path": "tests/contract/abuse/rate-limit.test.ts"
 				},
 				{
 					"kind": "test",
@@ -185,7 +185,7 @@
 			"evidence": [
 				{
 					"kind": "test",
-					"path": "test/contract/media/markdown-xss.test.ts"
+					"path": "tests/contract/media/markdown-xss.test.ts"
 				},
 				{
 					"kind": "test",
@@ -237,7 +237,7 @@
 			"evidence": [
 				{
 					"kind": "test",
-					"path": "test/contract/edge/transport-security.test.ts"
+					"path": "tests/contract/edge/transport-security.test.ts"
 				},
 				{
 					"kind": "test",
@@ -257,7 +257,7 @@
 			"evidence": [
 				{
 					"kind": "test",
-					"path": "test/contract/edge/cors.test.ts"
+					"path": "tests/contract/edge/cors.test.ts"
 				},
 				{
 					"kind": "test",
@@ -293,7 +293,7 @@
 			"evidence": [
 				{
 					"kind": "test",
-					"path": "test/contract/edge/security-headers.test.ts"
+					"path": "tests/contract/edge/security-headers.test.ts"
 				},
 				{
 					"kind": "test",
@@ -318,7 +318,7 @@
 			"evidence": [
 				{
 					"kind": "test",
-					"path": "test/contract/edge/csrf-contract.test.ts"
+					"path": "tests/contract/edge/csrf-contract.test.ts"
 				},
 				{
 					"kind": "test",
@@ -343,7 +343,7 @@
 			"evidence": [
 				{
 					"kind": "test",
-					"path": "test/contract/edge/csrf-contract.test.ts"
+					"path": "tests/contract/edge/csrf-contract.test.ts"
 				},
 				{
 					"kind": "test",
@@ -363,7 +363,7 @@
 			"evidence": [
 				{
 					"kind": "test",
-					"path": "test/contract/edge/security-headers.test.ts"
+					"path": "tests/contract/edge/security-headers.test.ts"
 				},
 				{
 					"kind": "test",
@@ -384,7 +384,7 @@
 			"evidence": [
 				{
 					"kind": "test",
-					"path": "test/contract/media/upload-guards.test.ts"
+					"path": "tests/contract/media/upload-guards.test.ts"
 				},
 				{
 					"kind": "test",
@@ -404,7 +404,7 @@
 			"evidence": [
 				{
 					"kind": "test",
-					"path": "test/contract/media/upload-guards.test.ts"
+					"path": "tests/contract/media/upload-guards.test.ts"
 				},
 				{
 					"kind": "doc",
@@ -424,7 +424,7 @@
 			"evidence": [
 				{
 					"kind": "test",
-					"path": "test/contract/r2/media-visibility.test.ts"
+					"path": "tests/contract/r2/media-visibility.test.ts"
 				},
 				{
 					"kind": "test",
@@ -448,7 +448,7 @@
 			"evidence": [
 				{
 					"kind": "test",
-					"path": "test/contract/auth/login-hardening.test.ts"
+					"path": "tests/contract/auth/login-hardening.test.ts"
 				},
 				{
 					"kind": "test",
@@ -488,7 +488,7 @@
 				},
 				{
 					"kind": "test",
-					"path": "test/contract/auth/session-logout.test.ts"
+					"path": "tests/contract/auth/session-logout.test.ts"
 				}
 			]
 		},
@@ -504,7 +504,7 @@
 			"evidence": [
 				{
 					"kind": "test",
-					"path": "test/contract/auth/session-logout.test.ts"
+					"path": "tests/contract/auth/session-logout.test.ts"
 				}
 			]
 		},
@@ -532,11 +532,11 @@
 			"evidence": [
 				{
 					"kind": "test",
-					"path": "test/contract/admin/authorization.test.ts"
+					"path": "tests/contract/admin/authorization.test.ts"
 				},
 				{
 					"kind": "test",
-					"path": "test/contract/auth/key-scope.test.ts"
+					"path": "tests/contract/auth/key-scope.test.ts"
 				},
 				{
 					"kind": "test",
@@ -568,7 +568,7 @@
 			"evidence": [
 				{
 					"kind": "test",
-					"path": "test/contract/admin/authorization.test.ts"
+					"path": "tests/contract/admin/authorization.test.ts"
 				},
 				{
 					"kind": "test",
@@ -632,7 +632,7 @@
 				},
 				{
 					"kind": "test",
-					"path": "test/contract/auth/key-scope.test.ts"
+					"path": "tests/contract/auth/key-scope.test.ts"
 				},
 				{
 					"kind": "test",
@@ -671,7 +671,7 @@
 			"control": "no authenticated data is written to client storage: the admin session is an HttpOnly cookie whose server-side row is deleted on sign-out",
 			"issues": [439],
 			"evidence": [],
-			"reason": "No module under src/ reads or writes localStorage, sessionStorage or IndexedDB, so there is no authenticated data in client storage for a client to clear. The session itself is an HttpOnly cookie (pinned by src/cloudflare/identity/sessionCookieContract.test.ts, whose forged fixtures must fail when HttpOnly is dropped) backed by a D1 row that sign-out deletes (test/contract/auth/session-logout.test.ts); no Clear-Site-Data header is sent, and none is needed while no credential is readable from script."
+			"reason": "No module under src/ reads or writes localStorage, sessionStorage or IndexedDB, so there is no authenticated data in client storage for a client to clear. The session itself is an HttpOnly cookie (pinned by src/cloudflare/identity/sessionCookieContract.test.ts, whose forged fixtures must fail when HttpOnly is dropped) backed by a D1 row that sign-out deletes (tests/contract/auth/session-logout.test.ts); no Clear-Site-Data header is sent, and none is needed while no credential is readable from script."
 		},
 		{
 			"id": "V15.2.1",
@@ -701,15 +701,15 @@
 				},
 				{
 					"kind": "test",
-					"path": "test/contract/abuse/rate-limit.test.ts"
+					"path": "tests/contract/abuse/rate-limit.test.ts"
 				},
 				{
 					"kind": "test",
-					"path": "test/contract/auth/login-hardening.test.ts"
+					"path": "tests/contract/auth/login-hardening.test.ts"
 				},
 				{
 					"kind": "test",
-					"path": "test/contract/media/upload-guards.test.ts"
+					"path": "tests/contract/media/upload-guards.test.ts"
 				},
 				{
 					"kind": "doc",
@@ -742,7 +742,7 @@
 			"evidence": [
 				{
 					"kind": "test",
-					"path": "test/contract/errors/redaction.test.ts"
+					"path": "tests/contract/errors/redaction.test.ts"
 				},
 				{
 					"kind": "test",

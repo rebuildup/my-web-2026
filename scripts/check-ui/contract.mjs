@@ -107,9 +107,6 @@ function allowlistEntries(listName) {
 	return contract[listName] ?? contract.allowlists?.[listName] ?? [];
 }
 
-function _allowlisted(clause, file) {
-	return allowlistEntries(clauseToList(clause)).some((e) => pathMatch(e.path, file));
-}
 function clauseToList(clause) {
 	return {
 		'C-1': 'sectionAllowlist',

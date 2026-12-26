@@ -21,7 +21,7 @@ import type { PlaywrightTestConfig } from '@playwright/test';
  *
  * The Storybook server is started by the caller:
  *
- *   - `scripts/capture-a11y-axe/storybook.mjs` starts it on loopback
+ *   - `scripts/check-a11y/axe/run.mjs` starts it on loopback
  *     and then runs this suite against it;
  *   - a developer can start `pnpm run storybook` and run this suite by
  *     hand with `STORYBOOK_BASE_URL` set.
@@ -43,7 +43,7 @@ import type { PlaywrightTestConfig } from '@playwright/test';
  * Local:
  *   pnpm run storybook                       # in one terminal
  *   STORYBOOK_BASE_URL=http://localhost:6006 pnpm run a11y:axe-storybook:e2e
- *   pnpm run capture:a11y-axe-storybook      # starts Storybook itself
+ *   pnpm run a11y:axe-storybook:check      # starts Storybook itself
  */
 const config: PlaywrightTestConfig = {
 	testDir: './tests/browser/a11y',

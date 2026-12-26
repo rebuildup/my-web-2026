@@ -205,15 +205,15 @@ The current source-controlled contract is the **versioned 3-name form** (Issue #
 | `MY_WEB_2026_CONSUMER_API_KEY` | Infisical `prod` | Phase 1+ (carried forward) |
 | `GOOGLE_ANALYTICS_MEASUREMENT_ID` | Infisical `prod` | Issue #187+ (placeholder `G-PLACEHOLDER000` seeded at merge time; operator replaces with real `G-XXXXXXX` BEFORE traffic — see operator gate below) |
 
-Decoded in `wrangler.production.jsonc#secrets.required` and mirrored
-in `wrangler.jsonc#secrets.required`. The deploy inner script
+Declared as secret bindings in `cloudflare.config.ts` (the single
+SoT, Issue #247). The deploy inner script
 (`scripts/run/deploy-inner.mjs`) reads its `REQUIRED_RUNTIME_SECRETS`
-from the same source.
+from the same source (`scripts/_cloudflare/contract.mjs`).
 
 ### Audit-only legacy separator
 
 `BETTER_AUTH_SECRET` is retained in Infisical `prod` as an **audit /
-recovery copy only**. It is **NOT** in `wrangler*.jsonc#secrets.required`,
+recovery copy only**. It is **NOT** in `REQUIRED_RUNTIME_SECRETS`,
 and `scripts/run/deploy-inner.mjs#AUDIT_ONLY_SECRETS` actively strips
 it from the sanitized child-process environment and **never writes it
 to `secrets.json`** (ADR-0015 §9 audit-only semantics; the legacy
@@ -223,22 +223,23 @@ binding cannot resurrect on the next deploy).
 
 These are **independent facts** at every point in time:
 
-- The **source-controlled desired contract** is `wrangler*.jsonc#secrets.required`
-  → versioned 2-name form.
+- The **source-controlled desired contract** is the secret-binding
+  set in `cloudflare.config.ts` / `REQUIRED_RUNTIME_SECRETS`
+  (`scripts/_cloudflare/contract.mjs`) → versioned 2-name form.
 - The **live Worker binding state** depends on the most recent
   deploy + the most recent Phase B driver operation.
 
 During the post-incident Phase B window (#139 containment → #89 flip → … → delete-legacy-only),
 the live Worker carries the legacy `BETTER_AUTH_SECRET` binding in
-addition to `BETTER_AUTH_SECRETS`. The config comment in
-`wrangler.production.jsonc#secrets.required` is the **next deploy's
-contract**, not a claim about the current Worker state.
+addition to `BETTER_AUTH_SECRETS`. The secret-binding set in
+`cloudflare.config.ts` is the **next deploy's contract**, not a claim
+about the current Worker state.
 
 To inspect live state without leaking values:
 
 ```bash
-pnpm exec wrangler secret list --format json -c wrangler.production.jsonc
-# → returns [{name: "BETTER_AUTH_SECRET"}, {name: "BETTER_AUTH_SECRETS"}, ...] (name-only)
+pnpm run infisical:check:cf -- --execute --environment=prod --worker-contract=transition
+# → returns [{name: "BETTER_AUTH_SECRET"}, {name: "BETTER_AUTH_SECRETS"}, ...] (name-only, Cloudflare public API)
 ```
 
 ## Canonical production release sequence (ADR-0015 §9 + Issue #124)
@@ -281,7 +282,7 @@ Smoke #1 — transition smoke (PRE #91-merge; legacy runtime still active)
        │  routes are deferred to Smoke #2 for the same reason: their
        │  expectations are release-branch facts and nothing of this
        │  release is deployed yet (see "Representative route
-       │  coverage" below). `wrangler secret list` confirms the
+       │  coverage" below). The Worker secret-name listing confirms the
        │  versioned binding is
        │  present alongside the legacy binding. A known pre-#91
        │  Issue #106 baseline (`/admin/login -> 307 /admin/login`)
@@ -328,7 +329,7 @@ Smoke #2 — versioned-runtime smoke (POST #91-merge/deploy; automated)
        │  coverage" below) +
        │  anonymous `GET /admin/login` returns 200 (the #106 fix
        │  in production: login form reachable without auth gate).
-       │  `wrangler secret list` confirms both bindings still present.
+       │  the Worker secret-name listing confirms both bindings still present.
        │  `pnpm run e2e:prod` deliberately EXCLUDES
        │  `tests/browser/prod/portfolio.spec.ts`: that spec is the G15
        │  post-publication contract (see its header) and cannot pass
@@ -560,7 +561,7 @@ The smokes look superficially similar but verify **different things**:
 
 | Smoke | Code state | Binding state | Validates |
 | --- | --- | --- | --- |
-| **#1 (transition)** | `main` reads legacy `BETTER_AUTH_SECRET` | BOTH bindings bound (legacy + versioned) | Transition did not regress the legacy runtime. Real auth is verified through the same-origin Better Auth sign-in endpoint + authenticated `/admin` reload when the known pre-#91 #106 login-page redirect is active; the versioned binding is observable via `wrangler secret list` but **inert** because `main` still reads legacy |
+| **#1 (transition)** | `main` reads legacy `BETTER_AUTH_SECRET` | BOTH bindings bound (legacy + versioned) | Transition did not regress the legacy runtime. Real auth is verified through the same-origin Better Auth sign-in endpoint + authenticated `/admin` reload when the known pre-#91 #106 login-page redirect is active; the versioned binding is observable via the Worker secret-name listing but **inert** because `main` still reads legacy |
 | **#2 (versioned, automated)** | `main` reads `BETTER_AUTH_SECRETS` | BOTH bindings bound | Canonical surfaces green on versioned runtime; anonymous `/admin/login` reachable (#106 production verification) |
 | **#3 (versioned, manual)** | `main` reads `BETTER_AUTH_SECRETS` | BOTH bindings bound | Operator's real admin credential signs in successfully via versioned runtime; cookies persist |
 
@@ -586,8 +587,8 @@ verified in production.
 `scripts/deploy/with-secrets.mjs --execute` authenticates to Infisical once and
 then runs `scripts/check-cf/secrets.mjs --execute --worker-contract=transition
 --require-live-worker` **before** spawning the actual deploy. A non-zero preflight exit aborts
-production deployment. `--require-live-worker` invokes `wrangler secret list`
-through Wrangler's available Workers Builds authentication context; it does not
+production deployment. `--require-live-worker` reads the live secret-name listing over the
+Cloudflare public API; it does not
 require duplicating the build token as a separate `CLOUDFLARE_API_TOKEN` build
 secret. An explicit `CLOUDFLARE_API_TOKEN` remains supported for operator/local
 diagnostics.
@@ -668,8 +669,8 @@ stands in for any of them.
 ## GitHub Actions — validation only
 
 `.github/workflows/ci.yml` runs `validate` (format + lint +
-architecture + version + typecheck + test + build + wrangler
-dry-run + lint:ci + build-storybook + cf-typegen-check on
+architecture + version + typecheck + test + build + deploy dry-run
++ lint:ci + build-storybook + cf-typegen-check on
 release-branches). On PRs with the `ui-change` label and on
 pushes to `main` / `release-*`, Playwright E2E runs against the
 local dev server.
@@ -683,9 +684,11 @@ authority stays with Cloudflare Workers Builds.
 
 ## Forbidden in this runbook
 
-- Direct `wrangler secret put` / `wrangler secret delete` invocations
-  in production contexts (no stdin-pipe path, interactive `confirm()`).
-  Use `wrangler secret bulk` with stdin JSON via the Phase B driver.
+- Direct interactive secret-mutation CLI invocations in production
+  contexts (no non-interactive path, interactive `confirm()`).
+  Use the repository Worker-secret adapter
+  (`scripts/_worker/secrets.mjs`, Cloudflare REST API Merge Patch)
+  via the Phase B driver.
 - `pnpm run deploy:production:prepared` invoked against production
   with `secrets.required` out of sync with the Worker binding state.
 - Shell-embedded secret values in argv, CI logs, GitHub Actions
@@ -701,8 +704,9 @@ authority stays with Cloudflare Workers Builds.
 ## References
 
 - [`docs/adr/ADR-0015-infisical-env-management.md`](../../adr/ADR-0015-infisical-env-management.md)
-  §1 (Infisical SoT) / §6 (consumer API key) / §9 (wrangler
-  secrets.required staged design + audit-only semantics).
+  §1 (Infisical SoT) / §6 (consumer API key) / §9 (runtime secret
+  contract staged design + audit-only semantics; the section name
+  references the retired `wrangler.jsonc` era).
 - [`AGENTS.md §4`](../../../AGENTS.md).
 - `scripts/reconcile-prod/auth-secret.mjs` — #122 driver.
 - `scripts/phase-3-plus/prod-flip.mjs` — #89 Phase B driver

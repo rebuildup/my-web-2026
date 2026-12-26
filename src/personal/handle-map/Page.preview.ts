@@ -234,7 +234,6 @@ export const HANDLE_MAP_SECTIONS: readonly HandleMapSection[] = [
 			'preview component: src/personal/handle-map/Page.tsx',
 			'preview story: src/personal/handle-map/Page.stories.tsx（Storybook の Preview / Handle map）',
 			'一致検証: scripts/parity/site/handle-map.test.mjs（pnpm run test が scripts/*.test.mjs を discovery する）',
-			'検証画像: docs/verification/identity/handle-map-story.png（node scripts/capture-handle/map.mjs で再生成）',
 			'一致が壊れたら fail する。差分は「保留」として文書に明記してから直す。判定を緩めて green にする運用は行わない。',
 		],
 	},

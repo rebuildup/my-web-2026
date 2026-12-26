@@ -1,5 +1,9 @@
 # 本文と UI の色コントラスト AA を検証する（Issue #399）
 
+> **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
+> 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
+> 判定は各 gate の終了コードと unit test が担保する。
+
 > 検証対象: 出荷しているトークン層
 > （`src/editorial/type/tokens.ts` の raw tokens と
 > `src/editorial/type/semantic-tokens.ts` の semantic tokens）。
@@ -117,7 +121,7 @@ Contrast = (L_lighter + 0.05) / (L_darker + 0.05)
 
 本 Issue の要求どおり、**機械で決まること**と**人が評価すること**を混ぜない。
 
-### 機械検査（`pnpm run a11y:contrast:check` / `pnpm run capture:a11y-contrast`）
+### 機械検査（`pnpm run a11y:contrast:check` / `pnpm run a11y:contrast:check`）
 
 | rule | 内容 |
 | --- | --- |
@@ -187,7 +191,7 @@ gate が緑のままになる」を塞ぐために、次の 3 つを gate が落
 `contrast.png` の WebP 版。PNG はリポジトリに置いていない — capture script が
 `.png` を **拒否** する規約のため）。
 
-- 生成: `pnpm run capture:a11y-contrast`
+- 生成: `pnpm run a11y:contrast:check`
 - 左: light appearance のスウォッチ列、右: dark appearance のスウォッチ列
 - 各スウォッチ: 実際の前景色 / 背景色で文字を描画し、その場で
   **計測比率**（例 `7.57:1 · needs 4.5:1 · PASS`）を併記
@@ -199,7 +203,7 @@ gate が緑のままになる」を塞ぐために、次の 3 つを gate が落
 
 ```bash
 pnpm run a11y:contrast:check        # 機械検査（gate）
-pnpm run capture:a11y-contrast      # Chromium で実測して WebP を生成
+pnpm run a11y:contrast:check      # Chromium で実測して WebP を生成
 node --test scripts/check/a11y/contrast.test.mjs
 ```
 

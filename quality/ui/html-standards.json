@@ -1,5 +1,5 @@
 {
-	"$comment": "HTML standards gate declaration (Issue #412). Read by scripts/check-html/standards.mjs and by test/contract/edge/html-standards.test.ts, which drive the same engine (scripts/tasks/standards.mjs) over the real SSR documents. Severity, the route roster and the waiver ledger live HERE so a policy change is a reviewable diff, not a code change. See docs/verification/standards/html-nu-validator.md.",
+	"$comment": "HTML standards gate declaration (Issue #412). Read by scripts/check-html/standards.mjs and by tests/contract/edge/html-standards.test.ts, which drive the same engine (scripts/tasks/standards.mjs) over the real SSR documents. Severity, the route roster and the waiver ledger live HERE so a policy change is a reviewable diff, not a code change. See docs/verification/standards/html-nu-validator.md.",
 	"version": 1,
 	"profile": "nu-html5-subset",
 	"profile_note": "The engine emulates the Nu Html Checker message TYPES (validator.w3.org/nu) for the three defect classes Issue #412 names — invalid markup, duplicate ids, attribute errors — not the whole HTML5 algorithm. It is offline on purpose: validator.nu would upload every rendered document (including /admin pages and their copy) to a third party. The rule ids below map 1:1 onto RULE_CATALOGUE in scripts/tasks/standards.mjs, and a mismatch in EITHER direction fails the gate.",
@@ -264,8 +264,8 @@
 		}
 	},
 	"fixtures": {
-		"valid": "test/fixtures/html-standards/valid-page.html",
-		"invalid": "test/fixtures/html-standards/invalid-page.html",
+		"valid": "tests/fixtures/html-standards/valid-page.html",
+		"invalid": "tests/fixtures/html-standards/invalid-page.html",
 		"note": "The Issue's first acceptance condition: the invalid fixture MUST fail and the valid fixture MUST pass. The offline mode of the gate asserts exactly that on every run, so a gate that can no longer detect the seeded defects fails instead of reporting green. `expect` lists the rules the invalid fixture is required to produce (each one must appear at least once); `forbidden` lists rules it must NOT produce, which is how a false positive in the engine is caught by its own fixture.",
 		"expect": [
 			"bad-idref",

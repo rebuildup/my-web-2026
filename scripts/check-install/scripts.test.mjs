@@ -310,7 +310,7 @@ describe('collectInstalledManifests', () => {
 	});
 
 	it('does not treat a fixture shipped inside a package as an installed package', () => {
-		// pnpm never builds `examples/` or `test/fixtures/`; only package
+		// pnpm never builds `examples/` or `tests/fixtures/`; only package
 		// boundaries are part of the installed tree.
 		const root = stageTree({
 			files: [
@@ -324,7 +324,7 @@ describe('collectInstalledManifests', () => {
 					},
 				],
 				[
-					'node_modules/real-pkg/test/fixtures/fixture-pkg/package.json',
+					'node_modules/real-pkg/tests/fixtures/fixture-pkg/package.json',
 					{
 						name: 'fixture-pkg',
 						version: FIXTURE_VERSION,

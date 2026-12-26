@@ -19,7 +19,7 @@
  * `src/cloudflare/media/restore.ts` — the same module the local-R2
  * integration test drives against the real workerd R2 binding. No
  * Cloudflare credential is read, no bucket is contacted, no local
- * wrangler store is touched, and there is no code path here that
+ * local workerd state store is touched, and there is no code path here that
  * could reach production: the store and the retained source are
  * in-memory stubs, and the only writes are Map insertions inside
  * this process.
@@ -65,7 +65,9 @@ import {
 	restoreMediaObject,
 	sha256Hex,
 } from '../../src/cloudflare/media/restore.ts';
+import { projectVersion } from '../lib/report/metadata.mjs';
 import { assertNoKeyInText } from '../lib/runtime/key-set.mjs';
+import { escapeHtml } from '../lib/text/escape.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const FIXTURE_DIR = resolve(ROOT, 'quality', 'fixtures', 'r2-media-restore');
@@ -212,23 +214,6 @@ async function loadFixture(fileName) {
 	};
 }
 
-function projectVersion() {
-	try {
-		const pkg = JSON.parse(readFileSync(resolve(ROOT, 'package.json'), 'utf8'));
-		return typeof pkg.version === 'string' ? pkg.version : 'unknown';
-	} catch {
-		return 'unknown';
-	}
-}
-
-function escapeHtml(value) {
-	return String(value)
-		.replace(/&/g, '&amp;')
-		.replace(/</g, '&lt;')
-		.replace(/>/g, '&gt;')
-		.replace(/"/g, '&quot;');
-}
-
 /**
  * The report records the command that produced it, not the machine it
  * ran on: an absolute home path in a committed artefact is noise that
@@ -311,7 +296,7 @@ function buildPage({ entries, htmlPath }) {
 <body>
 <header>
   <h1>R2 メディア復旧 proof</h1>
-  <p class="meta">Issue #462 · my-web-2026 ${escapeHtml(projectVersion())} · 生成: ${escapeHtml(new Date().toISOString())} · ${escapeHtml(relative(ROOT, htmlPath))}</p>
+  <p class="meta">Issue #462 · my-web-2026 ${escapeHtml(projectVersion(ROOT))} · 生成: ${escapeHtml(new Date().toISOString())} · ${escapeHtml(relative(ROOT, htmlPath))}</p>
 </header>
 
 <p class="lede">
@@ -367,7 +352,7 @@ ${entries
 </p>
 <pre>pnpm run r2:restore:proof                                # fixture proof（status-only）
 pnpm run r2:restore:proof:report                         # この HTML
-pnpm exec vitest run test/contract/r2/media-restore.test.ts   # 実 R2 binding（workerd ローカル）</pre>
+pnpm exec vitest run tests/contract/r2/media-restore.test.ts   # 実 R2 binding（workerd ローカル）</pre>
 
 <footer>
   status-only 契約: object key・key 断片・namespace・source path・credential は出力しません。

@@ -23,12 +23,11 @@ samuido / 361do / rebuildup / yusuke-kim.com と用途別の handle は、すべ
 - 名前: samuido
 - 側面: primary public handle
 - 説明: 制作・開発・発信を横断する public creator identity で、最も広い活動名。Web 開発・ソフトウェア開発・After Effects 向けツール・映像制作・デザイン・creative coding・記事や実験を一つの名義の下に置く。
-- 公開リンク: X (samuido) — https://x.com/samuido
 - 公開リンク: Qiita — https://qiita.com/samuido
 - 名前: 361do
 - 側面: stylized / distribution identity
 - 説明: samuido と同じ人物・同じ活動圏を指す stylized / numeric identity。BOOTH など配布・販売面や social handle に現れる。独立したブランド人格や別 organization として扱わない。
-- 公開リンク: BOOTH — https://samuido.booth.pm
+- 公開リンク: BOOTH — https://361do.booth.pm/
 - 公開リンク: BlueSky — https://bsky.app/profile/361do.bsky.social
 - 名前: 361do_sleep
 - 側面: 用途別 social handle（技術・開発側）
@@ -44,7 +43,7 @@ samuido / 361do / rebuildup / yusuke-kim.com と用途別の handle は、すべ
 - 側面: development-facing identity
 - 説明: 主に GitHub 上で使う development-facing identity / repository namespace。open-source・個人開発・agent tooling・architecture・release engineering の文脈で強く現れる。visitor-facing な第一表示名として samuido を置き換えない。
 - 公開リンク: GitHub — https://github.com/rebuildup
-- 公開リンク: AtCoder — https://atcoder.jp/users/rebuildup
+- 公開リンク: AtCoder (rebuild) — https://atcoder.jp/users/rebuild
 
 ## リンクの規則
 

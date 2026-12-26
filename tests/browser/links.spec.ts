@@ -1,5 +1,69 @@
 import { expect, test } from '@playwright/test';
 
+// Independent owner evidence in #1739. Pin each purpose to its account.
+// A set comparison alone would allow the two X links to be swapped.
+const profiles = [
+	['X（開発・技術）', 'https://x.com/361do_sleep'],
+	['X（映像・デザイン）', 'https://x.com/361do_design'],
+	['BOOTH', 'https://361do.booth.pm/'],
+	['AtCoder', 'https://atcoder.jp/users/rebuild'],
+] as const;
+
+for (const path of ['/', '/links', '/about'] as const) {
+	test(`${path} directs visitors to the owner's accounts before and after hydration`, async ({
+		page,
+	}) => {
+		const response = await page.goto(path, { waitUntil: 'domcontentloaded' });
+		expect(response?.status()).toBe(200);
+		if (!response) throw new Error('Expected the initial HTML');
+		const scopes =
+			path === '/'
+				? ([
+						['nav[aria-label="SNS"]', 2],
+						['nav[aria-label="SNS・ショップ"]', 3],
+					] as const)
+				: path === '/about'
+					? ([['footer[aria-labelledby="about-footer-heading"]', 3]] as const)
+					: ([['main', 4]] as const);
+		for (const [selector, count] of scopes) {
+			const expected = profiles.slice(0, count);
+			const html = await page.evaluate(
+				({ source, selector }) => {
+					const doc = new DOMParser().parseFromString(source, 'text/html');
+					return [...doc.querySelectorAll(`${selector} a`)].map((a) => ({
+						label: a.getAttribute('aria-label') ?? a.textContent ?? '',
+						href: a.getAttribute('href'),
+					}));
+				},
+				{ source: await response.text(), selector },
+			);
+			const group = page.locator(selector);
+			await expect(group).toBeVisible();
+			for (const [purpose, href] of expected) {
+				expect(html.filter((a) => a.label.includes(purpose)).map((a) => a.href)).toEqual([href]);
+				const link = group.getByRole('link', { name: purpose });
+				await expect(link).toHaveAttribute('href', href);
+				await expect(link).toBeVisible();
+				if (purpose.startsWith('X'))
+					await expect(link).toContainText(purpose.includes('開発') ? '開発' : '映像');
+			}
+			expect(html.filter((a) => a.href?.startsWith('https://x.com/'))).toHaveLength(2);
+			await expect(group.locator('a[href^="https://x.com/"]')).toHaveCount(2);
+		}
+		if (path === '/about') {
+			const graph = await page
+				.locator('script[type="application/ld+json"]')
+				.evaluateAll((scripts) =>
+					scripts.map((script) => JSON.parse(script.textContent ?? 'null')),
+				);
+			expect(graph.find((node) => node?.['@type'] === 'Person')?.sameAs).toEqual([
+				'https://github.com/rebuildup',
+				...profiles.slice(0, 3).map(([, url]) => url),
+			]);
+		}
+	});
+}
+
 /**
  * `/links` route E2E (Issue #390).
  *

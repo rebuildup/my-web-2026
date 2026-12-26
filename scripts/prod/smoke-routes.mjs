@@ -208,20 +208,30 @@ export const REPRESENTATIVE_ROUTES = Object.freeze([
 		contentType: 'text/html',
 		titlePattern: /^Portfolio — /,
 		canonical: `${CANONICAL_PRODUCTION_ORIGIN}/portfolio`,
-		h1: 'h1#portfolio-heading',
-		h1TextPattern: /^主要な制作物/,
+		h1: 'main h1',
+		h1TextPattern: /^(?:Portfolio|制作物(?:\s*\/\s*All\s*·\s*\d+)?)$/u,
 		defaultStates: Object.freeze([
 			Object.freeze({
 				name: 'catalogue-empty',
-				description:
-					'no published entry yet (pre-publication default) — the empty state renders and no project card does',
-				probes: Object.freeze({ emptyState: true, projectCard: false }),
+				description: 'the public index is empty, All is selected and the empty notice is visible',
+				probes: Object.freeze({
+					published: false,
+					allSelected: true,
+					emptyState: true,
+					projectCard: false,
+				}),
 			}),
 			Object.freeze({
 				name: 'catalogue-published',
-				description:
-					'at least one published entry — the project card list renders and the empty state does not',
-				probes: Object.freeze({ emptyState: false, projectCard: true }),
+				description: 'All is selected, visible titles match public entries and a detail opens',
+				probes: Object.freeze({
+					published: true,
+					allSelected: true,
+					emptyState: false,
+					projectCard: true,
+					titlesMatch: true,
+					detailReached: true,
+				}),
 			}),
 		]),
 	}),

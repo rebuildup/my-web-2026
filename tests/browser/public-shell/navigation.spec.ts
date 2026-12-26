@@ -69,6 +69,10 @@ for (const width of [1280, 390]) {
 		await expect
 			.poll(async () => spy.evaluate((n) => n.getBoundingClientRect().top))
 			.toBeGreaterThanOrEqual(await nav.evaluate((n) => n.getBoundingClientRect().bottom));
+		const current = spy.locator('[aria-current="location"]');
+		await expect(current).toHaveAttribute('href', '#about-section-career');
+		await expect(current).toBeInViewport({ ratio: 0.99 });
+		await expectReachable(current);
 		await move('/portfolio', portfolio);
 		await page.evaluate(async () => {
 			const scrolled = new Promise<void>((resolve) => {
@@ -127,4 +131,49 @@ test('the open compact menu clears consent at short height and restores focus on
 	await expect(panel).toBeHidden();
 	await expect(trigger).toBeFocused();
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test('a narrow section index exposes the active label without hiding keyboard focus', async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 900 });
+	await page.goto('/about', { waitUntil: 'domcontentloaded' });
+	await expect(page.getByTestId('analytics-consent')).toBeVisible();
+	await page.evaluate(() => document.fonts.ready);
+	const spy = page.locator('[data-section-spy="visible"]');
+	const section = (id: string) => spy.locator(`a[href="#about-section-${id}"]`);
+	const move = async (id: string) => {
+		await page.locator(`#about-section-${id}`).evaluate((heading) => {
+			window.scrollBy(0, heading.getBoundingClientRect().top - innerHeight * 0.32);
+		});
+		await expect(section(id)).toHaveAttribute('aria-current', 'location');
+		await expect(section(id)).toBeInViewport({ ratio: 0.99 });
+		await expectReachable(section(id));
+	};
+	await move('future');
+	await page.setViewportSize({ width: 320, height: 900 });
+	await expect(section('future')).toBeInViewport({ ratio: 0.99 });
+	await section('interests').focus();
+	await page.keyboard.press('Tab');
+	await expect(section('skills')).toBeFocused();
+	await expectReachable(section('skills'));
+	await page.keyboard.press('Enter');
+	await expect(page).toHaveURL(/#about-section-skills$/);
+	await expect(section('skills')).toHaveAttribute('aria-current', 'location');
+	await expect(page.locator('#about-section-skills')).toBeInViewport();
+	await page.locator('#about-section-skills').evaluate((heading) => {
+		const n = heading.getBoundingClientRect();
+		if (
+			n.top <
+			(document.querySelector('[data-section-spy]')?.getBoundingClientRect().bottom ?? 0) - 1
+		)
+			throw Error('Hidden section heading');
+	});
+	await move('identity');
+	await page.locator('#about-footer-heading').evaluate((heading) => {
+		window.scrollBy(0, heading.getBoundingClientRect().top - innerHeight * 0.29);
+	});
+	const elsewhere = spy.locator('a[href="#about-footer-heading"]');
+	await expect(elsewhere).toHaveAttribute('aria-current', 'location');
+	await expectReachable(elsewhere);
 });

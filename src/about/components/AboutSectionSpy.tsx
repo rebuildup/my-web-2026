@@ -30,34 +30,29 @@ import { noteMonoSm } from '../../editorial/primitives/type/shared-styles.ts';
  *     position. No layout shift, no hydration mismatch.
  *   - The strip stays hidden while the page title is in view. Below
  *     the introduction it names the last heading to cross the reading
- *     line and keeps the last section current through the footer.
+ *     line and distinguishes the external accounts in the numbered footer.
  *   - It is a `<nav>` landmark with real anchor links — the same
  *     targets the hero index uses — so it is a wayfinding device,
  *     not decoration. `aria-current="location"` marks the active
  *     row.
- *   - It owns no data: the section list mirrors `NARRATIVE_ORDER`
- *     in `AboutPage.tsx`. If a section is added there, add its id
- *     here — the two lists are kept adjacent by convention.
+ *   - The hero and strip use the same narrative order. The footer
+ *     is outside the seven main sections, with its own heading id.
  */
 
-interface SpyItem {
-	readonly id: string;
-	readonly number: string;
-	readonly label: string;
-}
+export const NARRATIVE_ORDER = [
+	'identity',
+	'interests',
+	'skills',
+	'experience',
+	'career',
+	'current',
+	'future',
+] as const;
 
-/** Mirrors NARRATIVE_ORDER in AboutPage.tsx — keep in sync. */
-const SPY_ITEMS: readonly SpyItem[] = [
-	{ id: 'identity', number: '01', label: 'identity' },
-	{ id: 'interests', number: '02', label: 'interests' },
-	{ id: 'skills', number: '03', label: 'skills' },
-	{ id: 'experience', number: '04', label: 'experience' },
-	{ id: 'career', number: '05', label: 'career' },
-	{ id: 'current', number: '06', label: 'current' },
-	{ id: 'future', number: '07', label: 'future' },
+const SPY_ITEMS = [
+	...NARRATIVE_ORDER.map((label) => ({ id: `about-section-${label}`, label })),
+	{ id: 'about-footer-heading', label: 'elsewhere' },
 ];
-
-const SECTION_ID_PREFIX = 'about-section-';
 
 /**
  * The custom property this overlay publishes for the document's scroll
@@ -72,11 +67,12 @@ const FOCUS_OFFSET_PROPERTY = '--about-section-spy-offset';
 export function AboutSectionSpy() {
 	const [activeId, setActiveId] = useState<string | null>(null);
 	const navRef = useRef<HTMLElement>(null);
+	const stripRef = useRef<HTMLDivElement>(null);
 
 	useEffect(() => {
-		const elements = SPY_ITEMS.map((item) =>
-			document.getElementById(`${SECTION_ID_PREFIX}${item.id}`),
-		).filter((el): el is HTMLElement => el !== null);
+		const elements = SPY_ITEMS.map((item) => document.getElementById(item.id)).filter(
+			(el): el is HTMLElement => el !== null,
+		);
 		if (elements.length === 0 || typeof IntersectionObserver === 'undefined') return;
 
 		// A jump to the top can skip all the headings between here and
@@ -88,10 +84,11 @@ export function AboutSectionSpy() {
 			(entries) => {
 				const line = entries[0]?.rootBounds?.bottom ?? 0;
 				const current =
-					title && title.getBoundingClientRect().bottom > 0
+					title &&
+					title.getBoundingClientRect().bottom > (navRef.current?.getBoundingClientRect().top ?? 0)
 						? null
 						: latestFirst.find((heading) => heading.getBoundingClientRect().top <= line);
-				setActiveId(current?.id.slice(SECTION_ID_PREFIX.length) ?? null);
+				setActiveId(current?.id ?? null);
 			},
 			{ rootMargin: '0px 0px -55% 0px' },
 		);
@@ -105,6 +102,32 @@ export function AboutSectionSpy() {
 	}, []);
 
 	const visible = activeId !== null;
+
+	// aria-current alone cannot identify a chapter outside a narrow
+	// scrollport. Scroll only the strip, leaving the reader's position
+	// and keyboard destination intact while the chapter changes.
+	useEffect(() => {
+		const strip = stripRef.current;
+		if (!strip || !activeId) return;
+		const reveal = () => {
+			const target =
+				strip.querySelector('a:focus-visible') ?? strip.querySelector('[aria-current="location"]');
+			if (!target) return;
+			const box = strip.getBoundingClientRect();
+			const link = target.getBoundingClientRect();
+			if (link.left < box.left || link.right > box.right) {
+				strip.scrollLeft += (link.left + link.right - box.left - box.right) / 2;
+			}
+		};
+		reveal();
+		const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(reveal) : null;
+		observer?.observe(strip);
+		strip.addEventListener('focusin', reveal);
+		return () => {
+			observer?.disconnect();
+			strip.removeEventListener('focusin', reveal);
+		};
+	}, [activeId]);
 
 	// Publish the strip's height while it is shown so the document can
 	// keep a focused element clear of the top edge (SC 2.4.11). While
@@ -159,15 +182,15 @@ export function AboutSectionSpy() {
 			    reading measure, so the pinned strip aligns to the same
 			    Container default instead of the wide canvas. */}
 			<Container>
-				<ScrollRegion label="Sections" className={css({ scrollbarWidth: 'none' })}>
+				<ScrollRegion ref={stripRef} label="Sections" className={css({ scrollbarWidth: 'none' })}>
 					<Cluster as="ul" gap="6" className={cx(listResetClassName, css({ flexWrap: 'nowrap' }))}>
-						{SPY_ITEMS.map((item) => {
+						{SPY_ITEMS.map((item, index) => {
 							const active = item.id === activeId;
 							return (
 								<li key={item.id} className={css({ flexShrink: '0' })}>
 									{/* Emphasise the active section by weight and underline. */}
 									<TextLink
-										href={`#${SECTION_ID_PREFIX}${item.id}`}
+										href={`#${item.id}`}
 										aria-current={active ? 'location' : undefined}
 										className={cx(
 											css(noteMonoSm),
@@ -180,7 +203,7 @@ export function AboutSectionSpy() {
 												: css({ '&&': { color: 'text.muted', _hover: { color: 'text.default' } } }),
 										)}
 									>
-										<span aria-hidden="true">{item.number}</span>
+										<span aria-hidden="true">{String(index + 1).padStart(2, '0')} </span>
 										{item.label}
 									</TextLink>
 								</li>

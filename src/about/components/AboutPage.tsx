@@ -40,7 +40,7 @@ import type { PortfolioProject } from '../../portfolio/data/schema.ts';
 import type { CareerEntry } from '../profile/career.ts';
 import type { SkillEntry } from '../profile/skills.ts';
 import type { AboutPageData } from '../profile/types.ts';
-import { AboutSectionSpy } from './AboutSectionSpy.tsx';
+import { AboutSectionSpy, NARRATIVE_ORDER } from './AboutSectionSpy.tsx';
 import { CareerTimeline } from './CareerTimeline.tsx';
 import { SkillsList } from './SkillsList.tsx';
 
@@ -167,16 +167,6 @@ export function AboutPage({ data, footerExtras }: AboutPageProps) {
  * character in the text layer any more (the rail itself is
  * `aria-hidden`, so the sequence stays a visual cue).
  */
-const NARRATIVE_ORDER = [
-	'identity',
-	'interests',
-	'skills',
-	'experience',
-	'career',
-	'current',
-	'future',
-] as const;
-
 /**
  * The narrative index — the page's own seven sections, in order.
  *

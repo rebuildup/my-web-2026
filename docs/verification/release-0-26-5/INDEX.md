@@ -1,5 +1,9 @@
 # 公開ページの第一便　共通幅とリアクション
 
+[本人・ショップの行き先と原画像](IDENTITY.md) ／ [配信 HTML の外部リンク全件と確認範囲](OUTBOUND.md)
+
+**判定訂正**　[監督指示](https://github.com/rebuildup/my-web-2026/issues/1551#issuecomment-8098820384) により幅・列数での改善判定を撤回。スクロール前、同意未選択、高さ900で題名・固有画像・種類が揃う通常作品は PC 1280 と 1440 で本番3件から #1658 の0件へ後退。390では0件のまま。端が見えるだけの旧集計は使用しない。[空状態・失敗通知と共有の重なり](https://github.com/rebuildup/my-web-2026/pull/1737#issuecomment-8098847774) も未解消です。
+
 [ヘッダー・操作・履歴の画像と確認結果（#1660）](NAVIGATION.md) では、このページ末尾の自己紹介の重なりを修正した状態も確認できます。
 
 [監督指示](https://github.com/rebuildup/my-web-2026/issues/1551#issuecomment-8094002221) に対する [#1658](https://github.com/rebuildup/my-web-2026/pull/1658) の確認用画像。実装へ統合しない証跡用の枝に置きます。

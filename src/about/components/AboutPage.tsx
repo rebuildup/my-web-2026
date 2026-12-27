@@ -265,7 +265,7 @@ function WorkCard({ project }: { project: PortfolioProject }) {
 	const titleId = `about-work-${project.slug}`;
 	return (
 		<article>
-			<a
+			<ControlLink
 				href={`/portfolio/${project.slug}`}
 				aria-labelledby={titleId}
 				className={css({
@@ -303,7 +303,7 @@ function WorkCard({ project }: { project: PortfolioProject }) {
 					<span className={note}>{[role, year].filter(Boolean).join(' · ')}</span>
 				) : null}
 				<p className={body}>{workIntroduction(project)}</p>
-			</a>
+			</ControlLink>
 		</article>
 	);
 }

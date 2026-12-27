@@ -87,10 +87,28 @@ test.describe('about — /about page', () => {
 				expect(article).toContain(cover.r2Key);
 			} else await expect(card.locator('img, figure')).toHaveCount(0);
 		}
+		const header = page.locator('nav[aria-label="Public"]');
+		const bar = await header.elementHandle();
+		const doc = await page.evaluateHandle(() => document);
+		const requests: string[] = [];
+		page.on('request', (request) => {
+			if (request.resourceType() === 'document' && request.frame() === page.mainFrame())
+				requests.push(request.url());
+		});
 		const sample = cards.nth(1).getByRole('link');
+		await page.getByTestId('analytics-consent-deny').click();
+		await sample.evaluate((link) => link.scrollIntoView({ block: 'center', behavior: 'instant' }));
 		await sample.press('Enter');
 		await expect(page).toHaveURL(/\/portfolio\/multislicer$/);
 		await expect(page.locator('main h1')).toHaveText('MultiSlicer');
+		expect(requests).toEqual([]);
+		expect(await header.evaluate((node, first) => node === first, bar)).toBe(true);
+		await page.goBack();
+		await expect(sample).toBeInViewport();
+		await expect(page.locator('#about-hero-title')).toContainText('木村友亮');
+		expect(await page.evaluate((first) => first === document, doc)).toBe(true);
+		expect(await header.evaluate((node, first) => node === first, bar)).toBe(true);
+		expect(requests).toEqual([]);
 	});
 
 	test('emits canonical + OGP + profile metadata derived from the loader', async ({ page }) => {

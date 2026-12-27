@@ -9,7 +9,6 @@ import { PageClosing } from '../editorial/primitives/blocks/PageClosing.tsx';
 import { composeSocialCard } from '../editorial/share';
 import { PersonJsonLd } from '../editorial/structured-data';
 import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
-import { getCompactPrivacyNotice } from '../home/privacy/load.ts';
 import { loadPageReactions } from '../home/public.ts';
 import { PageReactions } from '../home/reactions/widget.tsx';
 
@@ -59,15 +58,8 @@ export const ABOUT_REACTIONS_TARGET = 'about-page';
 export const Route = createFileRoute('/about')({
 	loader: async () => {
 		const reactions = loadPageReactions(ABOUT_REACTIONS_TARGET);
-		const [data, privacyNotice] = await Promise.all([
-			loadAboutPage({ data: undefined }),
-			// Issue #370 — the compact data-notice pointer. The widget
-			// below can issue `mw_actor_id` and write a `reactions` row,
-			// so the page carries the one-line disclosure that links to
-			// the full notice on `/`.
-			getCompactPrivacyNotice(),
-		]);
-		return { data, reactions, privacyNotice };
+		const data = await loadAboutPage({ data: undefined });
+		return { data, reactions };
 	},
 	head: ({ loaderData }) => {
 		const data = loaderData?.data;
@@ -116,7 +108,7 @@ export const Route = createFileRoute('/about')({
 });
 
 function AboutRoute() {
-	const { data, reactions, privacyNotice } = Route.useLoaderData();
+	const { data, reactions } = Route.useLoaderData();
 	return (
 		<>
 			<PublicNav />
@@ -129,7 +121,7 @@ function AboutRoute() {
 					<PageClosing
 						measuredByParent
 						reactions={<PageReactions data={reactions} />}
-						notice={<PrivacyNoticeCompact {...privacyNotice} />}
+						notice={<PrivacyNoticeCompact />}
 					/>
 				}
 			/>

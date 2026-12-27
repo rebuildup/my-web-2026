@@ -465,6 +465,30 @@ describe('finding 2 — manifest schema v2 is mandatory and fail-closed', () => 
 		);
 	});
 
+	it('checks the proposed cells against the write contract before approving a plan', () => {
+		for (const [table, column] of [
+			['portfolio_media', 'id'],
+			['portfolio_media', 'project_id'],
+			['portfolio_project', 'slug'],
+			['portfolio_project', 'role'],
+			['toString', 'is_cover'],
+		]) {
+			const manifest = validManifest();
+			const draft = structuredClone(manifest);
+			draft.targets.demo.expectedChanges[0] = {
+				...draft.targets.demo.expectedChanges[0],
+				table,
+				column,
+			};
+			const result = validateTargetManifest({
+				manifest: draft,
+				target: 'local',
+				snapshotDigest: digest,
+			});
+			assert.equal(result.ok, false, `${table}.${column}`);
+		}
+	});
+
 	it('refuses expectedChanges outside the allowed table/column set', () => {
 		const manifest = validManifest();
 		const foreign = {

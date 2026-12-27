@@ -254,14 +254,6 @@ export const DETECTION_MODES = Object.freeze({
 	ALL: 'all',
 });
 
-/** Repair kinds that belong to the GENERAL repair family. */
-export const GENERAL_REPAIR_KINDS = Object.freeze([
-	'facet-derived-role',
-	'facets-not-json',
-	'facets-unknown-values',
-	'duplicate-cover-media',
-]);
-
 /**
  * Detect every repairable storage-contract violation plus the
  * non-repairable ones (reported, never fixed).
@@ -1416,19 +1408,18 @@ export function validateTargetManifest({ manifest, target, snapshotDigest }) {
 				);
 			} else {
 				for (const change of entry.expectedChanges) {
-					const columns = SNAPSHOT_COLUMNS[change?.table];
-					if (!columns) {
+					if (change?.table !== 'portfolio_media') {
 						fail(
-							`apply target ${slug} expectedChange references unknown table ${JSON.stringify(change?.table ?? null)}`,
+							`apply target ${slug} expectedChange must only update portfolio_media, found ${JSON.stringify(change?.table ?? null)}`,
 						);
 						continue;
 					}
-					if (!columns.includes(change.column)) {
+					if (!WRITABLE.portfolio_media.includes(change.column)) {
 						fail(
 							`apply target ${slug} expectedChange writes column ${JSON.stringify(change.column ?? null)}, not allowed on ${change.table}`,
 						);
 					}
-					if (change.id === undefined || change.id === null) {
+					if (typeof change.id !== 'string' || !change.id) {
 						fail(`apply target ${slug} expectedChange has no row id`);
 					}
 					if (!('from' in change) || !('to' in change)) {
@@ -1893,57 +1884,6 @@ function facetsViolation(project, kind, raw, proposedJson, rationale) {
 			`UPDATE portfolio_project SET facets = ${sqlLiteral(proposedJson)} WHERE id = ${sqlLiteral(project.id)}`,
 		],
 	};
-}
-
-/**
- * Columns snapshotted before apply, per table. The rollback restores
- * exactly these — nothing else is touched, so nothing else needs
- * restoring.
- */
-export const SNAPSHOT_COLUMNS = Object.freeze({
-	portfolio_project: ['id', 'slug', 'role', 'facets'],
-	portfolio_media: ['id', 'project_id', 'is_cover', 'display_order'],
-});
-
-/** SELECT statement fetching the snapshot columns for the affected ids. */
-export function snapshotSelectStatement(repairs) {
-	const byTable = new Map();
-	for (const repair of repairs) {
-		const list = byTable.get(repair.table) ?? new Set();
-		list.add(repair.rowId);
-		byTable.set(repair.table, list);
-	}
-	const parts = [];
-	for (const [table, ids] of byTable) {
-		const cols = SNAPSHOT_COLUMNS[table].join(', ');
-		const idList = [...ids].map((id) => sqlLiteral(id)).join(', ');
-		parts.push(`SELECT ${cols} FROM ${table} WHERE id IN (${idList})`);
-	}
-	return parts;
-}
-
-/**
- * SELECT statements fetching the snapshot columns for the rows a plan's
- * STRUCTURED changes touch (Issue #1610 second audit): the cover-curation
- * repair's `rowId` is the PROJECT id, so a repair-level select would
- * snapshot zero media rows and an empty rollback. The changes carry the
- * actual row ids — the snapshot (and therefore the rollback) is built
- * from them.
- */
-export function snapshotSelectStatementsForChanges(changes) {
-	const byTable = new Map();
-	for (const change of changes) {
-		const list = byTable.get(change.table) ?? new Set();
-		list.add(change.id);
-		byTable.set(change.table, list);
-	}
-	const parts = [];
-	for (const [table, ids] of byTable) {
-		const cols = SNAPSHOT_COLUMNS[table].join(', ');
-		const idList = [...ids].map((id) => sqlLiteral(id)).join(', ');
-		parts.push(`SELECT ${cols} FROM ${table} WHERE id IN (${idList})`);
-	}
-	return parts;
 }
 
 /**

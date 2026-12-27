@@ -4,7 +4,6 @@ import {
 	buildRollbackStatements,
 	detectPortfolioViolations,
 	renderMarkdownReport,
-	snapshotSelectStatement,
 	sqlLiteral,
 	summariseValue,
 	valueDigest,
@@ -484,34 +483,6 @@ describe('sql / snapshot / rollback helpers', () => {
 		assert.equal(valueDigest('x').length, 12);
 		assert.ok(summariseValue('a'.repeat(200)).length <= 82);
 		assert.equal(summariseValue('short'), 'short');
-	});
-
-	it('snapshotSelectStatement emits one SELECT per touched table', () => {
-		const selects = snapshotSelectStatement([
-			{
-				kind: 'facet-derived-role',
-				table: 'portfolio_project',
-				rowId: "p'1",
-				slug: 'x',
-				current: {},
-				proposed: {},
-				rationale: '',
-				statements: [],
-			},
-			{
-				kind: 'duplicate-cover-media',
-				table: 'portfolio_media',
-				rowId: 'm1',
-				slug: 'x',
-				current: {},
-				proposed: {},
-				rationale: '',
-				statements: [],
-			},
-		]);
-		assert.equal(selects.length, 2);
-		assert.ok(selects.some((s) => s.includes('portfolio_project') && s.includes("'p''1'")));
-		assert.ok(selects.some((s) => s.includes('portfolio_media')));
 	});
 
 	it('a legacy snapshot cannot overwrite whole rows', () => {

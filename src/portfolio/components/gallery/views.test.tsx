@@ -242,3 +242,19 @@ describe('Design — masonry keeps the media ratio', () => {
  * reload — is pinned end-to-end in
  * `tests/browser/portfolio/views.spec.ts`, which drives the real router.
  */
+
+it('preserves every real cover in the non-scripted document without queuing the entire list', () => {
+	const works = Array.from({ length: 24 }, (_, index) =>
+		project(`example-${index}`, ['develop'], {
+			media: [media({ url: `/media/portfolio/work${index}.jpg` })],
+		}),
+	);
+	const markup = renderToStaticMarkup(<AllGallery projects={works} />);
+	const direct = markup.replace(/<noscript>[\s\S]*?<\/noscript>/g, '');
+	expect(direct.match(/<img\b/g)?.length).toBeLessThan(works.length);
+	expect(direct).toContain('/media/portfolio/work0.jpg');
+	for (const [index, work] of works.entries()) {
+		expect(markup).toContain(`href="/portfolio/${work.slug}"`);
+		expect(markup).toContain(`src="/media/portfolio/work${index}.jpg"`);
+	}
+});

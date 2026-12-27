@@ -337,8 +337,8 @@ export function ViewEmpty({
 function Entry({
 	project,
 	view,
-	first,
-}: { project: PortfolioProject; view: Exclude<PortfolioView, 'development'>; first: boolean }) {
+	index,
+}: { project: PortfolioProject; view: Exclude<PortfolioView, 'development'>; index: number }) {
 	const cover = coverOf(project);
 	const summary = workIntroduction(project);
 	const context = view === 'all' ? workPurpose(project) : undefined;
@@ -365,7 +365,8 @@ function Entry({
 			{cover ? (
 				<PortfolioMediaFigure
 					media={cover}
-					loading={first ? 'eager' : 'lazy'}
+					loading={index === 0 ? 'eager' : 'lazy'}
+					deferOffscreen={index >= (view === 'all' ? 8 : 4)}
 					frameAspectRatio={view === 'design' ? undefined : '16 / 9'}
 					withCaption={false}
 					className={css({ borderRadius: 'sm', overflow: 'hidden' })}
@@ -404,7 +405,7 @@ export function AllGallery({ projects }: { projects: readonly PortfolioProject[]
 		>
 			{projects.map((project, index) => (
 				<li key={project.id} className={css({ minWidth: '0' })}>
-					<Entry project={project} first={index === 0} view="all" />
+					<Entry project={project} index={index} view="all" />
 				</li>
 			))}
 		</ul>
@@ -416,7 +417,7 @@ export function VideoGallery({ projects }: { projects: readonly PortfolioProject
 		<ul data-portfolio-view="video" className={cx(listResetClassName, css(CATALOGUE_WATCH_GRID))}>
 			{projects.map((project, index) => (
 				<li key={project.id} className={css({ minWidth: '0' })}>
-					<Entry project={project} first={index === 0} view="video" />
+					<Entry project={project} index={index} view="video" />
 				</li>
 			))}
 		</ul>
@@ -444,7 +445,7 @@ export function DesignGallery({ projects }: { projects: readonly PortfolioProjec
 						minWidth: '0',
 					})}
 				>
-					<Entry project={project} first={index === 0} view="design" />
+					<Entry project={project} index={index} view="design" />
 				</li>
 			))}
 		</ul>
@@ -550,6 +551,7 @@ function DevelopRow({ project, index }: { project: PortfolioProject; index: numb
 					<PortfolioMediaFigure
 						media={cover}
 						loading={index === 0 ? 'eager' : 'lazy'}
+						deferOffscreen={index >= 2}
 						withCaption={false}
 						className={css({ borderRadius: 'md', overflow: 'hidden' })}
 					/>

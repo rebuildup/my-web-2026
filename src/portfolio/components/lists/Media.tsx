@@ -58,6 +58,8 @@ import coverSizes from '../../media/cover-sizes.json';
 export interface PortfolioMediaProps {
 	media: PortfolioMediaData;
 	loading?: 'eager' | 'lazy';
+	/** Reserve a distant gallery cover until it is within one row of the viewport. */
+	deferOffscreen?: boolean;
 	className?: string;
 	/**
 	 * Issue #1556 — the index card renders the caption's content
@@ -131,7 +133,66 @@ function intrinsicSize(media: PortfolioMediaData): { width: number; height: numb
 }
 
 export function PortfolioMediaFigure(props: PortfolioMediaProps) {
-	return <MediaRequest key={props.media.url} {...props} />;
+	const { media } = props;
+	// Defer only the distant, caption-free covers with a stable slot.
+	// The title, destination and document order are always in the HTML.
+	if (
+		props.deferOffscreen &&
+		props.withCaption === false &&
+		media.url &&
+		props.loading !== 'eager'
+	) {
+		const size = intrinsicSize(media);
+		const ratio = props.frameAspectRatio ?? (size ? `${size.width} / ${size.height}` : undefined);
+		if (ratio) return <NearbyCover key={media.url} {...props} ratio={ratio} />;
+	}
+	return <MediaRequest key={media.url} {...props} />;
+}
+
+function NearbyCover({ ratio, ...props }: PortfolioMediaProps & { ratio: string }) {
+	const slot = useRef<HTMLDivElement>(null);
+	const [nearby, setNearby] = useState(false);
+
+	useEffect(() => {
+		if (nearby) return;
+		const node = slot.current;
+		if (!node || typeof IntersectionObserver !== 'function') {
+			setNearby(true);
+			return;
+		}
+		const reveal = () => setNearby(true);
+		const observer = new IntersectionObserver(
+			(entries) => {
+				if (entries.some((entry) => entry.isIntersecting)) reveal();
+			},
+			{ rootMargin: '180px 0px' },
+		);
+		observer.observe(node);
+		const link = node.closest('a');
+		link?.addEventListener('focus', reveal);
+		window.addEventListener('beforeprint', reveal);
+		return () => {
+			observer.disconnect();
+			link?.removeEventListener('focus', reveal);
+			window.removeEventListener('beforeprint', reveal);
+		};
+	}, [nearby]);
+
+	if (nearby) return <MediaRequest {...props} />;
+	return (
+		<div
+			ref={slot}
+			style={{ aspectRatio: ratio }}
+			className={cx(
+				css({ width: '100%', minWidth: '0', backgroundColor: 'bg.subtle' }),
+				props.className,
+			)}
+		>
+			<noscript>
+				<MediaRequest {...props} />
+			</noscript>
+		</div>
+	);
 }
 
 function MediaRequest({

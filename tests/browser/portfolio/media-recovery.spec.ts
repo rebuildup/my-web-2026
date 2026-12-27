@@ -47,3 +47,65 @@ for (const width of [390, 1280]) {
 		});
 	}
 }
+
+// This work is in the latter part of page one on the public snapshot.
+// Check its real object key and its own anchor, even with scripts disabled.
+const later =
+	'/media/portfolio/notion/02f697a76206301d45912dcc363ea97274928076d2ba0be2f759f4bc1c0d4674.jpg';
+for (const width of [390, 1280]) {
+	for (const scripting of [true, false]) {
+		test(`a distant work keeps its own cover at ${width}px with scripting ${scripting}`, async ({
+			browser,
+			baseURL,
+		}) => {
+			const context = await browser.newContext({
+				baseURL,
+				javaScriptEnabled: scripting,
+				viewport: { width, height: 900 },
+				hasTouch: width === 390,
+			});
+			try {
+				const page = await context.newPage();
+				const requests: string[] = [];
+				await page.route('**/media/portfolio/**', (route) => {
+					const path = new URL(route.request().url()).pathname;
+					requests.push(path);
+					const size = path === later ? 71 : 37;
+					return route.fulfill({
+						contentType: 'image/svg+xml',
+						body: `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="32"><rect width="${size}" height="32" fill="green"/></svg>`,
+					});
+				});
+				await page.goto('/portfolio', { waitUntil: 'load' });
+				const list = page.locator('main [data-portfolio-view="all"]');
+				const card = list.locator('a[href="/portfolio/baramoji"]');
+				await expect(card).toContainText(/BaraMoji/i);
+				await expect(card).not.toBeInViewport();
+				if (scripting) {
+					await page.getByTestId('analytics-consent-deny').click();
+					await expect(page.getByTestId('analytics-consent-deny')).toBeHidden();
+					expect(requests).not.toContain(later);
+					const before = await card.boundingBox();
+					if (width === 390) await card.scrollIntoViewIfNeeded();
+					else await card.focus();
+					await expect(card.locator('img')).toHaveAttribute('src', new RegExp(`${later}$`));
+					await expect
+						.poll(async () => Math.round((await card.boundingBox())?.height ?? 0))
+						.toBe(Math.round(before?.height ?? -1));
+				} else await card.scrollIntoViewIfNeeded();
+				const image = card.locator('img');
+				await expect(image).toHaveAttribute('src', new RegExp(`${later}$`));
+				await expect.poll(() => image.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(71);
+				await expect(image).toHaveCSS('object-fit', 'contain');
+				if (scripting) {
+					await list.locator('li').first().scrollIntoViewIfNeeded();
+					await card.scrollIntoViewIfNeeded();
+					await expect(image).toBeInViewport();
+					expect(requests.filter((path) => path === later)).toHaveLength(1);
+				}
+			} finally {
+				await context.close();
+			}
+		});
+	}
+}

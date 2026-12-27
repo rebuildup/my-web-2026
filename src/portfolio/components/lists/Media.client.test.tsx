@@ -34,6 +34,66 @@ const baseMedia = (url: string | null): PortfolioMediaData => ({
 	url,
 });
 
+describe('distant gallery covers', () => {
+	afterEach(() => vi.unstubAllGlobals());
+
+	it('starts only when the reserved space approaches, then keeps the same image', async () => {
+		let report!: (entries: Array<{ isIntersecting: boolean }>) => void;
+		const disconnect = vi.fn();
+		const observe = vi.fn();
+		vi.stubGlobal(
+			'IntersectionObserver',
+			class {
+				constructor(callback: typeof report) {
+					report = callback;
+				}
+				observe = observe;
+				disconnect = disconnect;
+			},
+		);
+		const { container } = render(
+			<PortfolioMediaFigure
+				media={baseMedia('/cover-a')}
+				deferOffscreen
+				withCaption={false}
+				frameAspectRatio="16 / 9"
+			/>,
+		);
+		const requested = () =>
+			Array.from(container.querySelectorAll('img')).filter((i) => !i.closest('noscript'));
+		expect(requested()).toHaveLength(0);
+		expect(observe).toHaveBeenCalledTimes(1);
+		expect(observe.mock.calls[0]?.[0]?.style.aspectRatio).toBe('16 / 9');
+		await act(async () => report([{ isIntersecting: false }]));
+		expect(requested()).toHaveLength(0);
+		await act(async () => report([{ isIntersecting: true }]));
+		expect(requested()[0]?.getAttribute('src')).toBe('/cover-a');
+		expect(requested()[0]?.style.aspectRatio).toBe('16 / 9');
+		expect(disconnect).toHaveBeenCalled();
+		const element = requested()[0];
+		await act(async () => report([{ isIntersecting: false }]));
+		expect(requested()[0]).toBe(element);
+	});
+
+	it('uses the native image without an observer or a known ratio', () => {
+		vi.stubGlobal('IntersectionObserver', undefined);
+		const { container, rerender } = render(
+			<PortfolioMediaFigure media={baseMedia('/cover-b')} deferOffscreen withCaption={false} />,
+		);
+		expect(container.querySelector('img')?.getAttribute('src')).toBe('/cover-b');
+		vi.stubGlobal('IntersectionObserver', vi.fn());
+		rerender(
+			<PortfolioMediaFigure
+				media={{ ...baseMedia('/cover-c'), width: null, height: null }}
+				deferOffscreen
+				withCaption={false}
+			/>,
+		);
+		expect(container.querySelector('img')?.getAttribute('src')).toBe('/cover-c');
+		expect(container.querySelector('noscript')).toBeNull();
+	});
+});
+
 // happy-dom reports a finished, zero-pixel image for an untouched URL.
 // Model the pending request until a test dispatches load / error. Keep
 // the actual pre-hydration failure in a separate test below.

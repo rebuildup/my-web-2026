@@ -95,14 +95,14 @@ for (const width of [390, 1280]) {
 			else await link.press('Enter');
 			await expect(page.locator('main h1').first()).toHaveText(target);
 			expect(new URL(page.url()).pathname).toBe('/portfolio/aulymo-v03');
-			await page.goBack();
+			await page.goBack({ waitUntil: 'domcontentloaded' });
 			await expect(page).toHaveURL(url);
 			await expect(field).toHaveValue(target);
 			await expect(link).toBeVisible();
 			expect(
 				await page.locator('nav[aria-label="Public"]').evaluate((el, old) => el === old, nav),
 			).toBe(true);
-			await page.reload();
+			await page.reload({ waitUntil: 'domcontentloaded' });
 			await expect(link).toBeVisible();
 			await page.getByRole('link', { name: '条件を解除' }).click();
 			await expect(field).toHaveValue('');
@@ -133,23 +133,36 @@ for (const width of [390, 1280]) {
 			await page.evaluate(() => document.fonts.ready);
 			const offset = await tile.evaluate((el) => el.getBoundingClientRect().top);
 			const origin = page.url();
+			const images = () =>
+				tile.locator('img').evaluateAll((items) => items.map((image) => image.getAttribute('src')));
+			const before = await images();
+			const hit = () =>
+				tile.evaluate((el) => {
+					const r = el.getBoundingClientRect();
+					return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+				});
+			expect(await hit()).toBe(true);
 			await tile.click();
 			await expect(page).toHaveURL(new URL(href ?? '', origin).href);
 			if (title) await expect(page.locator('main h1').first()).toHaveText(title);
-			await page.goBack();
+			await page.goBack({ waitUntil: 'domcontentloaded' });
 			await expect(page).toHaveURL(origin);
 			await expect(tile).toHaveAttribute('href', href ?? '');
+			await expect.poll(images).toEqual(before);
+			await expect.poll(hit).toBe(true);
+			// Back must identify a usable tile before any subresource finishes.
+			await expect(tile).toBeInViewport();
 			await expect
 				.poll(() =>
 					tile.evaluate((el) => el.getBoundingClientRect().top).then((y) => Math.abs(y - offset)),
 				)
 				.toBeLessThanOrEqual(8);
-			await page.reload();
+			await page.reload({ waitUntil: 'domcontentloaded' });
 			await expect(tile).toHaveAttribute('href', href ?? '');
 			await expect(steps.locator('[aria-current="page"]')).toHaveText('2');
 			await steps.getByRole('link', { name: '前のページ' }).click();
 			await expect(steps.locator('[aria-current="page"]')).toHaveText('1');
-			await page.goBack();
+			await page.goBack({ waitUntil: 'domcontentloaded' });
 			await expect(steps.locator('[aria-current="page"]')).toHaveText('2');
 		});
 	});

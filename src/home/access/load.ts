@@ -2,7 +2,6 @@ import { env } from 'cloudflare:workers';
 import { createServerFn } from '@tanstack/react-start';
 import { getRequestUrl } from '@tanstack/react-start/server';
 import { z } from 'zod';
-import type { GetCountOutput } from '../../http/access/schema.ts';
 import { createAuditLogger } from '../../logging/logger.ts';
 import type { DataSourceDescriptor } from '../status/data-source.ts';
 import { readProductionCounter } from './production-read.ts';
@@ -97,31 +96,36 @@ export async function recordHomeHitImpl(
 	if (!apiKey || apiKey.length === 0) return { ok: false, reason: 'api_key_unconfigured' };
 	const key = envLike.MY_WEB_2026_COUNTER_KEY ?? HOME_COUNTER_KEY_DEFAULT;
 	const sessionId = input.session_id ?? crypto.randomUUID();
-	const response = await fetcher(`${upstreamOrigin}/api/v1/access/hit`, {
-		method: 'POST',
-		headers: {
-			authorization: `Bearer ${apiKey}`,
-			accept: 'application/json',
-			'content-type': 'application/json',
-			// Issue #440: the boundary's CSRF guard requires a
-			// same-origin signal on every unsafe method. This self-call
-			// targets `upstreamOrigin` — the origin of the request that
-			// triggered it — so it declares that origin. Without the
-			// header the upstream boundary answers 403 `csrf_rejected`
-			// and the counter silently stops recording.
-			origin: upstreamOrigin,
-		},
-		body: JSON.stringify({ key, session_id: sessionId }),
-	});
-	if (response.status === 429) return { ok: false, reason: 'rate_limited' };
-	if (!response.ok) {
-		accessLogger.error('upstream failed (POST /api/v1/access/hit)', {
-			status: response.status,
-			body: await response.text(),
+	try {
+		const response = await fetcher(`${upstreamOrigin}/api/v1/access/hit`, {
+			signal: AbortSignal.timeout(3000),
+			method: 'POST',
+			headers: {
+				authorization: `Bearer ${apiKey}`,
+				accept: 'application/json',
+				'content-type': 'application/json',
+				// Issue #440: the boundary's CSRF guard requires a
+				// same-origin signal on every unsafe method. This self-call
+				// targets `upstreamOrigin` — the origin of the request that
+				// triggered it — so it declares that origin. Without the
+				// header the upstream boundary answers 403 `csrf_rejected`
+				// and the counter silently stops recording.
+				origin: upstreamOrigin,
+			},
+			body: JSON.stringify({ key, session_id: sessionId }),
 		});
+		if (response.status === 429) return { ok: false, reason: 'rate_limited' };
+		if (!response.ok) {
+			accessLogger.error('upstream failed (POST /api/v1/access/hit)', {
+				status: response.status,
+			});
+			return { ok: false, reason: 'upstream_error' };
+		}
+		return { ok: true };
+	} catch {
+		accessLogger.warn('counter write unavailable');
 		return { ok: false, reason: 'upstream_error' };
 	}
-	return { ok: true };
 }
 
 export async function getHomeCounterImpl(
@@ -132,59 +136,56 @@ export async function getHomeCounterImpl(
 	dataSource?: DataSourceDescriptor,
 ): Promise<HomeCounterData> {
 	const key = envLike.MY_WEB_2026_COUNTER_KEY ?? HOME_COUNTER_KEY_DEFAULT;
-	// Issue #377 — in the production-readonly development mode the
-	// API path cannot answer (the development API key is not a row in
-	// the production database, and every API answer is scoped to the
-	// calling principal), so the count is read straight from the
-	// binding. See `src/home/access/production-read.ts`.
-	if (dataSource?.production_binding_read) {
-		const db = envLike.DB;
-		if (!db) {
-			return { key, count: 0, first_hit: null, last_hit: null, enabled: false };
-		}
-		try {
-			const payload = await readProductionCounter(db, key);
-			return {
-				key,
-				count: payload.count,
-				first_hit: payload.first_hit,
-				last_hit: payload.last_hit,
-				enabled: true,
-			};
-		} catch (err) {
-			accessLogger.error('production counter read failed', err);
-			return { key, count: 0, first_hit: null, last_hit: null, enabled: true };
-		}
-	}
-	const apiKey = envLike.MY_WEB_2026_CONSUMER_API_KEY;
-	if (!apiKey || apiKey.length === 0) {
-		return { key, count: 0, first_hit: null, last_hit: null, enabled: false };
-	}
-	const response = await fetcher(
-		`${upstreamOrigin}/api/v1/access/count/${encodeURIComponent(key)}`,
-		{
-			method: 'GET',
-			headers: {
-				authorization: `Bearer ${apiKey}`,
-				accept: 'application/json',
-			},
-		},
-	);
-	if (!response.ok) {
-		accessLogger.error('upstream failed (GET /api/v1/access/count)', {
-			status: response.status,
-			body: await response.text(),
-		});
-		return { key, count: 0, first_hit: null, last_hit: null, enabled: true };
-	}
-	const payload = (await response.json()) as GetCountOutput;
-	return {
+	const unavailable: HomeCounterData = {
 		key,
-		count: payload.count,
-		first_hit: payload.first_hit,
-		last_hit: payload.last_hit,
-		enabled: true,
+		count: 0,
+		first_hit: null,
+		last_hit: null,
+		enabled: false,
 	};
+	const parse = (payload: unknown): HomeCounterData => {
+		const result = z
+			.object({
+				count: z.number().int().nonnegative(),
+				first_hit: z.number().int().nonnegative().nullable(),
+				last_hit: z.number().int().nonnegative().nullable(),
+			})
+			.safeParse(payload);
+		if (!result.success) return unavailable;
+		const { count, first_hit: firstHit, last_hit: lastHit } = result.data;
+		if (
+			count === 0
+				? firstHit !== null || lastHit !== null
+				: firstHit === null || lastHit === null || lastHit < firstHit
+		)
+			return unavailable;
+		return { key, ...result.data, enabled: true };
+	};
+	try {
+		// The read-only preview aggregates across principals; use the same
+		// checks for that result and the caller-scoped production response.
+		if (dataSource?.production_binding_read) {
+			return envLike.DB ? parse(await readProductionCounter(envLike.DB, key)) : unavailable;
+		}
+		const apiKey = envLike.MY_WEB_2026_CONSUMER_API_KEY;
+		if (!apiKey) return unavailable;
+		const response = await fetcher(
+			`${upstreamOrigin}/api/v1/access/count/${encodeURIComponent(key)}`,
+			{
+				method: 'GET',
+				headers: { authorization: `Bearer ${apiKey}`, accept: 'application/json' },
+				signal: AbortSignal.timeout(3000),
+			},
+		);
+		if (!response.ok) {
+			accessLogger.warn('upstream failed (GET /api/v1/access/count)', { status: response.status });
+			return unavailable;
+		}
+		return parse(await response.json());
+	} catch {
+		accessLogger.warn('counter read unavailable');
+		return unavailable;
+	}
 }
 
 function readRequestContext(): HomeAccessRequestContext {
@@ -225,6 +226,3 @@ export const getHomeCounter = createServerFn({ method: 'GET' })
 			dataSource,
 		);
 	});
-
-// Re-export the upstream types so the rest of the home does not need
-// to import from src/http.

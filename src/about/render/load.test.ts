@@ -136,6 +136,12 @@ async function seedOne(slug: string, overrides: Record<string, unknown> = {}): P
 }
 
 describe('about — repo-controlled data shape', () => {
+	it('retains the public names without showing implementation decisions as a biography', () => {
+		expect(ABOUT_DATA.identity.secondary).toMatch(/samuido.*361do.*rebuildup/);
+		expect(JSON.stringify(ABOUT_DATA)).not.toMatch(
+			/\/cv|parked。|foundation release|obligation|release gate/,
+		);
+	});
 	it('has a populated identity cluster with all required fields', () => {
 		expect(ABOUT_DATA.identity.name.length).toBeGreaterThan(0);
 		expect(ABOUT_DATA.identity.handle.length).toBeGreaterThan(0);
@@ -186,6 +192,25 @@ describe('about — loader DI seam (workerd pool, D1 binding)', () => {
 		await clearTables();
 	});
 
+	it('keeps the other verified works and reports a failed lookup without leaking its body', async () => {
+		const db = {
+			prepare: () => ({
+				bind: (slug: string) => ({
+					first: async () => {
+						if (slug === 'multislicer') throw new Error('private-upstream-message');
+						return null;
+					},
+				}),
+			}),
+		} as unknown as D1Database;
+		const data = await loadAbout(
+			{ DB: db },
+			{ ...ABOUT_DATA, experienceSlugs: ['my-web-2025', 'multislicer', 'unknown', 'reel-2025'] },
+		);
+		expect(data.experience.map((p) => p.slug)).toEqual(['my-web-2025', 'reel-2025']);
+		expect(data.experienceUnavailable).toBe(true);
+		expect(JSON.stringify(data)).not.toContain('private-upstream-message');
+	});
 	it('returns empty experience when DB is missing', async () => {
 		const data = await loadAbout(
 			{},
@@ -215,6 +240,7 @@ describe('about — loader DI seam (workerd pool, D1 binding)', () => {
 			...ABOUT_DATA,
 			experienceSlugs: ['third', 'first', 'second'],
 		});
+		expect(data.experienceUnavailable).toBe(false);
 		expect(data.experience.map((p) => p.slug)).toEqual(['third', 'first', 'second']);
 	});
 

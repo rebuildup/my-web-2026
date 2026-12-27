@@ -1,558 +1,570 @@
 {
-	"base": "http://localhost:15911",
-	"measuredAt": "2026-12-24T10:18:49.991Z",
-	"widths": {
-		"390": {
-			"all": {
-				"status": 200,
-				"canvasWidth": 358,
-				"expectedCanvasWidth": 358,
-				"columns": "2 (grid)",
-				"itemsOnPage": 12,
-				"pageHeight": 2620,
-				"horizontalOverflow": 0,
-				"realImages": 12,
-				"missingPreviewLabels": 0,
-				"frames": [
-					{
-						"width": 173,
-						"height": 97,
-						"ratio": 0.563
-					},
-					{
-						"width": 173,
-						"height": 97,
-						"ratio": 0.563
-					},
-					{
-						"width": 173,
-						"height": 97,
-						"ratio": 0.563
-					},
-					{
-						"width": 173,
-						"height": 97,
-						"ratio": 0.563
-					},
-					{
-						"width": 173,
-						"height": 97,
-						"ratio": 0.563
-					},
-					{
-						"width": 173,
-						"height": 97,
-						"ratio": 0.563
-					}
-				],
-				"pager": {
-					"present": true,
-					"centre": 195,
-					"currentPages": 1
-				}
-			},
-			"development": {
-				"status": 200,
-				"canvasWidth": 358,
-				"expectedCanvasWidth": 358,
-				"columns": "1 (grid)",
-				"itemsOnPage": 12,
-				"pageHeight": 6753,
-				"horizontalOverflow": 0,
-				"realImages": 12,
-				"missingPreviewLabels": 0,
-				"frames": [
-					{
-						"width": 358,
-						"height": 201,
-						"ratio": 0.563
-					},
-					{
-						"width": 358,
-						"height": 201,
-						"ratio": 0.563
-					},
-					{
-						"width": 358,
-						"height": 201,
-						"ratio": 0.563
-					},
-					{
-						"width": 358,
-						"height": 201,
-						"ratio": 0.563
-					},
-					{
-						"width": 358,
-						"height": 201,
-						"ratio": 0.563
-					},
-					{
-						"width": 358,
-						"height": 201,
-						"ratio": 0.563
-					}
-				],
-				"pager": {
-					"present": true,
-					"centre": 195,
-					"currentPages": 1
-				}
-			},
-			"video": {
-				"status": 200,
-				"canvasWidth": 358,
-				"expectedCanvasWidth": 358,
-				"columns": "1 (grid)",
-				"itemsOnPage": 12,
-				"pageHeight": 4882,
-				"horizontalOverflow": 0,
-				"realImages": 4,
-				"missingPreviewLabels": 0,
-				"frames": [
-					{
-						"width": 358,
-						"height": 201,
-						"ratio": 0.563
-					},
-					{
-						"width": 358,
-						"height": 201,
-						"ratio": 0.563
-					},
-					{
-						"width": 358,
-						"height": 201,
-						"ratio": 0.563
-					},
-					{
-						"width": 358,
-						"height": 201,
-						"ratio": 0.563
-					}
-				],
-				"pager": {
-					"present": true,
-					"centre": 195,
-					"currentPages": 1
-				}
-			},
-			"design": {
-				"status": 200,
-				"canvasWidth": 358,
-				"expectedCanvasWidth": 358,
-				"columns": "1 (grid)",
-				"itemsOnPage": 12,
-				"pageHeight": 6546,
-				"horizontalOverflow": 0,
-				"realImages": 10,
-				"missingPreviewLabels": 2,
-				"frames": [
-					{
-						"width": 358,
-						"height": 254,
-						"ratio": 0.708
-					},
-					{
-						"width": 358,
-						"height": 358,
-						"ratio": 1
-					},
-					{
-						"width": 358,
-						"height": 358,
-						"ratio": 1
-					},
-					{
-						"width": 358,
-						"height": 358,
-						"ratio": 1
-					},
-					{
-						"width": 358,
-						"height": 202,
-						"ratio": 0.565
-					},
-					{
-						"width": 358,
-						"height": 275,
-						"ratio": 0.767
-					}
-				],
-				"pager": {
-					"present": true,
-					"centre": 195,
-					"currentPages": 1
-				}
-			}
+	"utcDate": "2026-12-26",
+	"height": 900,
+	"publicDetails": 74,
+	"production": "87445e846f666e0f57e0bd334a3810e255800136",
+	"beforeTree": "c599e455198f0ea6fc604625e16e8fd47468ab5b",
+	"proposal": "6b38164adef746ac94f48cff8bd27bd76aa01203",
+	"combinedTree": "a56874620c45e1dc7d9f0f9e2895a1bff833f4f7",
+	"visibleGroups": [
+		{
+			"stage": "production",
+			"width": 390,
+			"view": "all",
+			"first": ["ty-plus", "my-web-2026", "herdr-t3"],
+			"afterDenial": ["ty-plus", "my-web-2026", "herdr-t3"]
 		},
-		"1280": {
-			"all": {
-				"status": 200,
-				"canvasWidth": 1024,
-				"expectedCanvasWidth": 1024,
-				"columns": "4 (grid)",
-				"itemsOnPage": 12,
-				"pageHeight": 1605,
-				"horizontalOverflow": 0,
-				"realImages": 12,
-				"missingPreviewLabels": 0,
-				"frames": [
-					{
-						"width": 244,
-						"height": 137,
-						"ratio": 0.563
-					},
-					{
-						"width": 244,
-						"height": 137,
-						"ratio": 0.563
-					},
-					{
-						"width": 244,
-						"height": 137,
-						"ratio": 0.563
-					},
-					{
-						"width": 244,
-						"height": 137,
-						"ratio": 0.563
-					},
-					{
-						"width": 244,
-						"height": 137,
-						"ratio": 0.563
-					},
-					{
-						"width": 244,
-						"height": 137,
-						"ratio": 0.563
-					}
-				],
-				"pager": {
-					"present": true,
-					"centre": 640,
-					"currentPages": 1
-				}
-			},
-			"development": {
-				"status": 200,
-				"canvasWidth": 1024,
-				"expectedCanvasWidth": 1024,
-				"columns": "1 (grid)",
-				"itemsOnPage": 12,
-				"pageHeight": 5660,
-				"horizontalOverflow": 0,
-				"realImages": 12,
-				"missingPreviewLabels": 0,
-				"frames": [
-					{
-						"width": 587,
-						"height": 330,
-						"ratio": 0.562
-					},
-					{
-						"width": 587,
-						"height": 330,
-						"ratio": 0.562
-					},
-					{
-						"width": 587,
-						"height": 330,
-						"ratio": 0.562
-					},
-					{
-						"width": 587,
-						"height": 330,
-						"ratio": 0.562
-					},
-					{
-						"width": 587,
-						"height": 330,
-						"ratio": 0.562
-					},
-					{
-						"width": 587,
-						"height": 330,
-						"ratio": 0.562
-					}
-				],
-				"pager": {
-					"present": true,
-					"centre": 640,
-					"currentPages": 1
-				}
-			},
-			"video": {
-				"status": 200,
-				"canvasWidth": 1024,
-				"expectedCanvasWidth": 1024,
-				"columns": "2 (grid)",
-				"itemsOnPage": 12,
-				"pageHeight": 3139,
-				"horizontalOverflow": 0,
-				"realImages": 4,
-				"missingPreviewLabels": 0,
-				"frames": [
-					{
-						"width": 500,
-						"height": 281,
-						"ratio": 0.563
-					},
-					{
-						"width": 500,
-						"height": 281,
-						"ratio": 0.563
-					},
-					{
-						"width": 500,
-						"height": 281,
-						"ratio": 0.563
-					},
-					{
-						"width": 500,
-						"height": 281,
-						"ratio": 0.563
-					}
-				],
-				"pager": {
-					"present": true,
-					"centre": 640,
-					"currentPages": 1
-				}
-			},
-			"design": {
-				"status": 200,
-				"canvasWidth": 1024,
-				"expectedCanvasWidth": 1024,
-				"columns": "3 (columns)",
-				"itemsOnPage": 12,
-				"pageHeight": 2650,
-				"horizontalOverflow": 0,
-				"realImages": 10,
-				"missingPreviewLabels": 2,
-				"frames": [
-					{
-						"width": 331,
-						"height": 234,
-						"ratio": 0.708
-					},
-					{
-						"width": 331,
-						"height": 331,
-						"ratio": 1
-					},
-					{
-						"width": 331,
-						"height": 331,
-						"ratio": 1
-					},
-					{
-						"width": 331,
-						"height": 331,
-						"ratio": 1
-					},
-					{
-						"width": 331,
-						"height": 187,
-						"ratio": 0.565
-					},
-					{
-						"width": 331,
-						"height": 254,
-						"ratio": 0.767
-					}
-				],
-				"pager": {
-					"present": true,
-					"centre": 640,
-					"currentPages": 1
-				}
-			}
+		{
+			"stage": "production",
+			"width": 1280,
+			"view": "all",
+			"first": ["ty-plus", "my-web-2026", "herdr-t3", "ae-a8n", "herdr-plugins", "ae-devtools"],
+			"afterDenial": [
+				"ty-plus",
+				"my-web-2026",
+				"herdr-t3",
+				"ae-a8n",
+				"herdr-plugins",
+				"ae-devtools"
+			]
 		},
-		"1440": {
-			"all": {
-				"status": 200,
-				"canvasWidth": 1024,
-				"expectedCanvasWidth": 1024,
-				"columns": "4 (grid)",
-				"itemsOnPage": 12,
-				"pageHeight": 1605,
-				"horizontalOverflow": 0,
-				"realImages": 12,
-				"missingPreviewLabels": 0,
-				"frames": [
-					{
-						"width": 244,
-						"height": 137,
-						"ratio": 0.563
-					},
-					{
-						"width": 244,
-						"height": 137,
-						"ratio": 0.563
-					},
-					{
-						"width": 244,
-						"height": 137,
-						"ratio": 0.563
-					},
-					{
-						"width": 244,
-						"height": 137,
-						"ratio": 0.563
-					},
-					{
-						"width": 244,
-						"height": 137,
-						"ratio": 0.563
-					},
-					{
-						"width": 244,
-						"height": 137,
-						"ratio": 0.563
-					}
-				],
-				"pager": {
-					"present": true,
-					"centre": 720,
-					"currentPages": 1
-				}
-			},
-			"development": {
-				"status": 200,
-				"canvasWidth": 1024,
-				"expectedCanvasWidth": 1024,
-				"columns": "1 (grid)",
-				"itemsOnPage": 12,
-				"pageHeight": 5660,
-				"horizontalOverflow": 0,
-				"realImages": 12,
-				"missingPreviewLabels": 0,
-				"frames": [
-					{
-						"width": 587,
-						"height": 330,
-						"ratio": 0.562
-					},
-					{
-						"width": 587,
-						"height": 330,
-						"ratio": 0.562
-					},
-					{
-						"width": 587,
-						"height": 330,
-						"ratio": 0.562
-					},
-					{
-						"width": 587,
-						"height": 330,
-						"ratio": 0.562
-					},
-					{
-						"width": 587,
-						"height": 330,
-						"ratio": 0.562
-					},
-					{
-						"width": 587,
-						"height": 330,
-						"ratio": 0.562
-					}
-				],
-				"pager": {
-					"present": true,
-					"centre": 720,
-					"currentPages": 1
-				}
-			},
-			"video": {
-				"status": 200,
-				"canvasWidth": 1024,
-				"expectedCanvasWidth": 1024,
-				"columns": "2 (grid)",
-				"itemsOnPage": 12,
-				"pageHeight": 3139,
-				"horizontalOverflow": 0,
-				"realImages": 4,
-				"missingPreviewLabels": 0,
-				"frames": [
-					{
-						"width": 500,
-						"height": 281,
-						"ratio": 0.563
-					},
-					{
-						"width": 500,
-						"height": 281,
-						"ratio": 0.563
-					},
-					{
-						"width": 500,
-						"height": 281,
-						"ratio": 0.563
-					},
-					{
-						"width": 500,
-						"height": 281,
-						"ratio": 0.563
-					}
-				],
-				"pager": {
-					"present": true,
-					"centre": 720,
-					"currentPages": 1
-				}
-			},
-			"design": {
-				"status": 200,
-				"canvasWidth": 1024,
-				"expectedCanvasWidth": 1024,
-				"columns": "3 (columns)",
-				"itemsOnPage": 12,
-				"pageHeight": 2650,
-				"horizontalOverflow": 0,
-				"realImages": 10,
-				"missingPreviewLabels": 2,
-				"frames": [
-					{
-						"width": 331,
-						"height": 234,
-						"ratio": 0.708
-					},
-					{
-						"width": 331,
-						"height": 331,
-						"ratio": 1
-					},
-					{
-						"width": 331,
-						"height": 331,
-						"ratio": 1
-					},
-					{
-						"width": 331,
-						"height": 331,
-						"ratio": 1
-					},
-					{
-						"width": 331,
-						"height": 187,
-						"ratio": 0.565
-					},
-					{
-						"width": 331,
-						"height": 254,
-						"ratio": 0.767
-					}
-				],
-				"pager": {
-					"present": true,
-					"centre": 720,
-					"currentPages": 1
-				}
-			}
+		{
+			"stage": "production",
+			"width": 1440,
+			"view": "all",
+			"first": ["ty-plus", "my-web-2026", "herdr-t3", "ae-a8n", "herdr-plugins", "ae-devtools"],
+			"afterDenial": [
+				"ty-plus",
+				"my-web-2026",
+				"herdr-t3",
+				"ae-a8n",
+				"herdr-plugins",
+				"ae-devtools"
+			]
+		},
+		{
+			"stage": "production",
+			"width": 834,
+			"view": "all",
+			"first": ["ty-plus"],
+			"afterDenial": ["ty-plus"]
+		},
+		{
+			"stage": "before",
+			"width": 390,
+			"view": "all",
+			"first": ["my-web-2026", "herdr-t3"],
+			"afterDenial": ["ty-plus", "my-web-2026", "herdr-t3"]
+		},
+		{
+			"stage": "before",
+			"width": 1280,
+			"view": "all",
+			"first": ["ty-plus", "my-web-2026", "herdr-t3"],
+			"afterDenial": ["ty-plus", "my-web-2026", "herdr-t3"]
+		},
+		{
+			"stage": "before",
+			"width": 1440,
+			"view": "all",
+			"first": ["ty-plus", "my-web-2026", "herdr-t3"],
+			"afterDenial": ["ty-plus", "my-web-2026", "herdr-t3"]
+		},
+		{
+			"stage": "before",
+			"width": 834,
+			"view": "all",
+			"first": ["ty-plus"],
+			"afterDenial": ["ty-plus"]
+		},
+		{
+			"stage": "proposal",
+			"width": 390,
+			"view": "all",
+			"first": [],
+			"afterDenial": ["ty-plus"]
+		},
+		{
+			"stage": "proposal",
+			"width": 1280,
+			"view": "all",
+			"first": [
+				"ty-plus",
+				"my-web-2026",
+				"herdr-t3",
+				"ae-a8n",
+				"herdr-plugins",
+				"ae-devtools",
+				"flashbeat-v02",
+				"ae-test"
+			],
+			"afterDenial": [
+				"ty-plus",
+				"my-web-2026",
+				"herdr-t3",
+				"ae-a8n",
+				"herdr-plugins",
+				"ae-devtools",
+				"flashbeat-v02",
+				"ae-test"
+			]
+		},
+		{
+			"stage": "proposal",
+			"width": 1440,
+			"view": "all",
+			"first": [
+				"ty-plus",
+				"my-web-2026",
+				"herdr-t3",
+				"ae-a8n",
+				"herdr-plugins",
+				"ae-devtools",
+				"flashbeat-v02",
+				"ae-test"
+			],
+			"afterDenial": [
+				"ty-plus",
+				"my-web-2026",
+				"herdr-t3",
+				"ae-a8n",
+				"herdr-plugins",
+				"ae-devtools",
+				"flashbeat-v02",
+				"ae-test"
+			]
+		},
+		{
+			"stage": "proposal",
+			"width": 834,
+			"view": "all",
+			"first": ["ty-plus", "my-web-2026", "herdr-t3"],
+			"afterDenial": ["ty-plus", "my-web-2026", "herdr-t3", "ae-a8n", "herdr-plugins"]
+		},
+		{
+			"stage": "combined",
+			"width": 390,
+			"view": "all",
+			"first": ["ty-plus", "my-web-2026", "herdr-t3", "ae-a8n", "herdr-plugins", "ae-devtools"],
+			"afterDenial": [
+				"ty-plus",
+				"my-web-2026",
+				"herdr-t3",
+				"ae-a8n",
+				"herdr-plugins",
+				"ae-devtools"
+			]
+		},
+		{
+			"stage": "combined",
+			"width": 390,
+			"view": "development",
+			"first": ["ty-plus"],
+			"afterDenial": ["ty-plus"]
+		},
+		{
+			"stage": "combined",
+			"width": 390,
+			"view": "video",
+			"first": ["foldlayers"],
+			"afterDenial": ["foldlayers", "seishun"]
+		},
+		{
+			"stage": "combined",
+			"width": 390,
+			"view": "design",
+			"first": ["icon-tegaki-anime"],
+			"afterDenial": ["icon-tegaki-anime"]
+		},
+		{
+			"stage": "combined",
+			"width": 1280,
+			"view": "all",
+			"first": [
+				"ty-plus",
+				"my-web-2026",
+				"herdr-t3",
+				"ae-a8n",
+				"herdr-plugins",
+				"ae-devtools",
+				"flashbeat-v02",
+				"ae-test"
+			],
+			"afterDenial": [
+				"ty-plus",
+				"my-web-2026",
+				"herdr-t3",
+				"ae-a8n",
+				"herdr-plugins",
+				"ae-devtools",
+				"flashbeat-v02",
+				"ae-test",
+				"looker",
+				"ube-kosen-map",
+				"ido-bata-website",
+				"ac-test"
+			]
+		},
+		{
+			"stage": "combined",
+			"width": 1280,
+			"view": "development",
+			"first": ["ty-plus", "my-web-2026"],
+			"afterDenial": ["ty-plus", "my-web-2026"]
+		},
+		{
+			"stage": "combined",
+			"width": 1280,
+			"view": "video",
+			"first": ["foldlayers", "seishun"],
+			"afterDenial": ["foldlayers", "seishun"]
+		},
+		{
+			"stage": "combined",
+			"width": 1280,
+			"view": "design",
+			"first": ["icon-tegaki-anime", "kosen-fes2025-ending", "tegaki-anime"],
+			"afterDenial": ["icon-tegaki-anime", "kosen-fes2025-ending", "tegaki-anime"]
+		},
+		{
+			"stage": "combined",
+			"width": 1440,
+			"view": "all",
+			"first": [
+				"ty-plus",
+				"my-web-2026",
+				"herdr-t3",
+				"ae-a8n",
+				"herdr-plugins",
+				"ae-devtools",
+				"flashbeat-v02",
+				"ae-test"
+			],
+			"afterDenial": [
+				"ty-plus",
+				"my-web-2026",
+				"herdr-t3",
+				"ae-a8n",
+				"herdr-plugins",
+				"ae-devtools",
+				"flashbeat-v02",
+				"ae-test",
+				"looker",
+				"ube-kosen-map",
+				"ido-bata-website",
+				"ac-test"
+			]
+		},
+		{
+			"stage": "combined",
+			"width": 1440,
+			"view": "development",
+			"first": ["ty-plus", "my-web-2026"],
+			"afterDenial": ["ty-plus", "my-web-2026"]
+		},
+		{
+			"stage": "combined",
+			"width": 1440,
+			"view": "video",
+			"first": ["foldlayers", "seishun"],
+			"afterDenial": ["foldlayers", "seishun"]
+		},
+		{
+			"stage": "combined",
+			"width": 1440,
+			"view": "design",
+			"first": ["icon-tegaki-anime", "kosen-fes2025-ending", "tegaki-anime"],
+			"afterDenial": ["icon-tegaki-anime", "kosen-fes2025-ending", "tegaki-anime"]
+		},
+		{
+			"stage": "combined",
+			"width": 834,
+			"view": "all",
+			"first": ["ty-plus", "my-web-2026", "herdr-t3", "ae-a8n", "herdr-plugins", "ae-devtools"],
+			"afterDenial": [
+				"ty-plus",
+				"my-web-2026",
+				"herdr-t3",
+				"ae-a8n",
+				"herdr-plugins",
+				"ae-devtools",
+				"flashbeat-v02",
+				"ae-test",
+				"looker"
+			]
+		},
+		{
+			"stage": "combined",
+			"width": 834,
+			"view": "development",
+			"first": ["ty-plus"],
+			"afterDenial": ["ty-plus"]
+		},
+		{
+			"stage": "combined",
+			"width": 834,
+			"view": "video",
+			"first": ["foldlayers", "seishun"],
+			"afterDenial": ["foldlayers", "seishun", "bansankai"]
+		},
+		{
+			"stage": "combined",
+			"width": 834,
+			"view": "design",
+			"first": ["icon-tegaki-anime", "cclub-brochure-2025"],
+			"afterDenial": ["icon-tegaki-anime", "cclub-brochure-2025"]
 		}
-	}
+	],
+	"combinedRoundTrips": [
+		{
+			"width": 390,
+			"kind": "all",
+			"slug": "ac-test",
+			"actions": ["open"],
+			"path": "/portfolio",
+			"y": 706,
+			"top": 399,
+			"back": 399,
+			"backPath": "/portfolio",
+			"title": "ac-test",
+			"headerReused": true,
+			"reopenedLinks": null
+		},
+		{
+			"width": 390,
+			"kind": "development",
+			"slug": "ac-test",
+			"actions": ["view", "open"],
+			"path": "/portfolio?view=development",
+			"y": 5096,
+			"top": 373,
+			"back": 373,
+			"backPath": "/portfolio?view=development",
+			"title": "ac-test",
+			"headerReused": true,
+			"reopenedLinks": 2
+		},
+		{
+			"width": 390,
+			"kind": "video",
+			"slug": "alice",
+			"actions": ["view", "next", "open"],
+			"path": "/portfolio?view=video&page=2",
+			"y": 2133,
+			"top": 402,
+			"back": 402,
+			"backPath": "/portfolio?view=video&page=2",
+			"title": "Alice in 冷凍庫 文字pv",
+			"headerReused": true,
+			"reopenedLinks": 1
+		},
+		{
+			"width": 390,
+			"kind": "design",
+			"slug": "blue-white-design",
+			"actions": ["view", "next", "open"],
+			"path": "/portfolio?view=design&page=2",
+			"y": 301,
+			"top": 446,
+			"back": 446,
+			"backPath": "/portfolio?view=design&page=2",
+			"title": "青と白のデザイン",
+			"headerReused": true,
+			"reopenedLinks": 1
+		},
+		{
+			"width": 390,
+			"kind": "design",
+			"slug": "design-001",
+			"actions": ["view", "next", "open"],
+			"path": "/portfolio?view=design&page=2",
+			"y": 0,
+			"top": 259,
+			"back": 259,
+			"backPath": "/portfolio?view=design&page=2",
+			"title": "デザイン練習 #001",
+			"headerReused": true,
+			"reopenedLinks": 1
+		},
+		{
+			"width": 390,
+			"kind": "all",
+			"slug": "aulymo-v03",
+			"actions": ["next", "next", "open"],
+			"path": "/portfolio?page=3",
+			"y": 0,
+			"top": 446,
+			"back": 446,
+			"backPath": "/portfolio?page=3",
+			"title": "Aeスクリプト Aulymo_v03",
+			"headerReused": true,
+			"reopenedLinks": 1
+		},
+		{
+			"width": 1280,
+			"kind": "all",
+			"slug": "ac-test",
+			"actions": ["open"],
+			"path": "/portfolio",
+			"y": 0,
+			"top": 687,
+			"back": 687,
+			"backPath": "/portfolio",
+			"title": "ac-test",
+			"headerReused": true,
+			"reopenedLinks": null
+		},
+		{
+			"width": 1280,
+			"kind": "development",
+			"slug": "ac-test",
+			"actions": ["view", "open"],
+			"path": "/portfolio?view=development",
+			"y": 4046,
+			"top": 311,
+			"back": 311,
+			"backPath": "/portfolio?view=development",
+			"title": "ac-test",
+			"headerReused": true,
+			"reopenedLinks": 2
+		},
+		{
+			"width": 1280,
+			"kind": "video",
+			"slug": "alice",
+			"actions": ["view", "next", "open"],
+			"path": "/portfolio?view=video&page=2",
+			"y": 1272,
+			"top": 430,
+			"back": 474,
+			"backPath": "/portfolio?view=video&page=2",
+			"title": "Alice in 冷凍庫 文字pv",
+			"headerReused": true,
+			"reopenedLinks": 1
+		},
+		{
+			"width": 1280,
+			"kind": "design",
+			"slug": "blue-white-design",
+			"actions": ["view", "next", "open"],
+			"path": "/portfolio?view=design&page=2",
+			"y": 0,
+			"top": 262,
+			"back": 262,
+			"backPath": "/portfolio?view=design&page=2",
+			"title": "青と白のデザイン",
+			"headerReused": true,
+			"reopenedLinks": 1
+		},
+		{
+			"width": 1280,
+			"kind": "design",
+			"slug": "design-001",
+			"actions": ["view", "next", "open"],
+			"path": "/portfolio?view=design&page=2",
+			"y": 0,
+			"top": 262,
+			"back": 262,
+			"backPath": "/portfolio?view=design&page=2",
+			"title": "デザイン練習 #001",
+			"headerReused": true,
+			"reopenedLinks": 1
+		},
+		{
+			"width": 1280,
+			"kind": "all",
+			"slug": "aulymo-v03",
+			"actions": ["next", "next", "open"],
+			"path": "/portfolio?page=3",
+			"y": 0,
+			"top": 262,
+			"back": 262,
+			"backPath": "/portfolio?page=3",
+			"title": "Aeスクリプト Aulymo_v03",
+			"headerReused": true,
+			"reopenedLinks": 1
+		}
+	],
+	"localEndOfPage": [
+		{
+			"phase": "before",
+			"width": 1280,
+			"end": "success",
+			"path": "/portfolio?view=video&page=3",
+			"detail": "/portfolio/propose",
+			"top": 77,
+			"reading": 234,
+			"after": 77
+		},
+		{
+			"phase": "before",
+			"width": 1280,
+			"end": "failed",
+			"path": "/portfolio?view=video&page=3",
+			"detail": "/portfolio/propose",
+			"top": 77,
+			"reading": 234,
+			"after": 190
+		},
+		{
+			"phase": "before",
+			"width": 390,
+			"end": "success",
+			"path": "/portfolio?view=video&page=3",
+			"detail": "/portfolio/propose",
+			"top": 123,
+			"reading": 290,
+			"after": 149
+		},
+		{
+			"phase": "before",
+			"width": 390,
+			"end": "failed",
+			"path": "/portfolio?view=video&page=3",
+			"detail": "/portfolio/propose",
+			"top": 123,
+			"reading": 290,
+			"after": 246
+		},
+		{
+			"phase": "after",
+			"width": 1280,
+			"end": "success",
+			"path": "/portfolio?view=video&page=3",
+			"detail": "/portfolio/propose",
+			"top": 77,
+			"reading": 77,
+			"after": 77
+		},
+		{
+			"phase": "after",
+			"width": 1280,
+			"end": "failed",
+			"path": "/portfolio?view=video&page=3",
+			"detail": "/portfolio/propose",
+			"top": 77,
+			"reading": 77,
+			"after": 77
+		},
+		{
+			"phase": "after",
+			"width": 390,
+			"end": "success",
+			"path": "/portfolio?view=video&page=3",
+			"detail": "/portfolio/propose",
+			"top": 123,
+			"reading": 123,
+			"after": 123
+		},
+		{
+			"phase": "after",
+			"width": 390,
+			"end": "failed",
+			"path": "/portfolio?view=video&page=3",
+			"detail": "/portfolio/propose",
+			"top": 123,
+			"reading": 123,
+			"after": 123
+		}
+	]
 }

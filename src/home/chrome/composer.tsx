@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { PetCompanion, petSafeAreaStyle } from '../../editorial/mascot/index.ts';
+import { PublicLink } from '../../editorial/menu/PublicLink.tsx';
+import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
 import { PageSection } from '../../editorial/primitives/blocks/scaffold/PageSection.tsx';
 import { SectionHeading } from '../../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
-import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
 import { Button } from '../../editorial/primitives/controls/Button.tsx';
 import { Disclosure } from '../../editorial/primitives/controls/Disclosure.tsx';
 import { Container } from '../../editorial/primitives/layout/Container.tsx';
@@ -248,7 +249,7 @@ export function HomePage({ data, locale, timeZone, selectedWorksBand }: HomePage
 							gap: '4',
 						})}
 					>
-						<a
+						<PublicLink
 							href="/"
 							className={css({
 								fontFamily: 'sans',
@@ -261,7 +262,7 @@ export function HomePage({ data, locale, timeZone, selectedWorksBand }: HomePage
 							})}
 						>
 							rebuildup
-						</a>
+						</PublicLink>
 						<nav aria-label="Site">
 							<Cluster
 								as="ul"
@@ -277,7 +278,7 @@ export function HomePage({ data, locale, timeZone, selectedWorksBand }: HomePage
 									{ href: '/about', label: 'About' },
 								].map((item) => (
 									<li key={item.href}>
-										<a
+										<PublicLink
 											href={item.href}
 											className={css({
 												color: 'text.muted',
@@ -287,7 +288,7 @@ export function HomePage({ data, locale, timeZone, selectedWorksBand }: HomePage
 											})}
 										>
 											{item.label}
-										</a>
+										</PublicLink>
 									</li>
 								))}
 							</Cluster>
@@ -312,7 +313,7 @@ export function HomePage({ data, locale, timeZone, selectedWorksBand }: HomePage
 						/>
 						{selectedWorksBand}
 						<div className={css({ marginBlockStart: '6' })}>
-							<a
+							<PublicLink
 								href="/portfolio#portfolio-selected"
 								className={css({
 									fontFamily: 'mono',
@@ -328,7 +329,7 @@ export function HomePage({ data, locale, timeZone, selectedWorksBand }: HomePage
 							>
 								すべての作品へ
 								<MaterialSymbol d={ARROW_FORWARD_PATH} size={16} />
-							</a>
+							</PublicLink>
 						</div>
 					</PageSection>
 				) : null}

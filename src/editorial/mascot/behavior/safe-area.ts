@@ -18,10 +18,10 @@ import { PET_FRAME_WIDTH, PET_POSITION_MARGIN, PET_REST_SCALE } from '../art/pos
  * scroll position, because a fixed overlay follows the viewport while
  * the text moves under it.
  *
- * The only way to keep a fixed overlay clear of a scrolling text column
- * is to reserve the column it occupies. This style is applied by the
- * two pages that draw the companion (`Home`, `/about`) to the page
- * wrapper, so their content never enters the corridor. It is a layout
+ * Where the viewport allows, reserve the column a fixed overlay
+ * occupies. Home and the public reading
+ * shell each apply this style once. The destination keeps the same
+ * reading coordinates even when the sprite is absent. It is a layout
  * reservation, not a second position: the character still drags
  * anywhere, and a visitor who moves it takes the same responsibility
  * the character's own contract gives them (§5.2).
@@ -36,7 +36,7 @@ import { PET_FRAME_WIDTH, PET_POSITION_MARGIN, PET_REST_SCALE } from '../art/pos
  *     + clearance 8px
  *     = 91.52px from the viewport's inline end (ceil: 92px)
  *
- * `Container` already applies page padding (16 / 24 / 32 px at
+ * `Container` already reserves the gutter (16 / 24 / 32 px at
  * base / md / lg), and this style is additional padding on the page
  * wrapper, so the reserve per breakpoint is the remainder:
  *
@@ -45,10 +45,9 @@ import { PET_FRAME_WIDTH, PET_POSITION_MARGIN, PET_REST_SCALE } from '../art/pos
  *                  (the contract has no button), and a ~92 px corridor
  *                  on a phone viewport is ~20% of the measure, which
  *                  would turn every section into a narrow ribbon. The
- *                  phone keeps its full reading column; the sprite's
- *                  resting footprint at the TRAILING edge is the
- *                  accepted cost, and the visitor can drag the
- *                  character anywhere — `docs/domain/pet-companion.md`
+ *                  phone keeps its full reading column; the resting sprite
+ *                  yields to text, images and controls. The visitor
+ *                  can drag the character anywhere — `docs/domain/pet-companion.md`
  *                  §5.2)
  *     md:   92 - 24 = 68px
  *     lg:   92 - 32 = 60px
@@ -79,7 +78,7 @@ export const PET_RESERVED_FOOTPRINT_PX = Math.ceil(
 	PET_FRAME_WIDTH * PET_REST_SCALE + PET_POSITION_MARGIN + 8,
 );
 
-/** Page padding `Container` applies, in CSS px (base / md / lg). */
+/** Page gutter reserved by `Container`, in CSS px (base / md / lg). */
 export const PET_PAGE_PADDING_PX = { base: 16, md: 24, lg: 32 } as const;
 
 /**

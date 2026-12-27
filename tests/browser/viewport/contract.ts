@@ -106,7 +106,7 @@ export interface ViewportRoute {
 	/** The Issue's own grouping, kept verbatim in the report. */
 	readonly group: 'Home' | 'Portfolio' | 'Content';
 	readonly label: string;
-	/** `PublicNav` is opt-in per page (Issue #199 / Issue #288). */
+	/** The public shell supplies this bar on reading routes (Issue #1616). */
 	readonly nav: 'present' | 'absent';
 	/** `<main>` id this surface owns, or `'none'` when it owns none. */
 	readonly main: 'main' | 'about-main' | 'none';

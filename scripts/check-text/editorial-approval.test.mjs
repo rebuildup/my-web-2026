@@ -371,6 +371,7 @@ const DISPLAY_BEARING_FILES = [
 	'src/keyboard/sources/manifest.json',
 	'src/legal/AssetLicenseReview.tsx',
 	'src/legal/contract.ts',
+	'src/privacy/compact-notice.ts',
 	'src/privacy/data-lifecycle.ts',
 ];
 

@@ -1,6 +1,6 @@
 /// <reference path="../../../node_modules/@cloudflare/vitest-plugin/types/cloudflare-test.d.ts" />
 import { SELF, applyD1Migrations, env } from 'cloudflare:test';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { listAllTools } from '../../../src/tools/registry.ts';
 import { REACTIONS_MIGRATIONS } from '../../support/reactions-schema.ts';
 
@@ -64,12 +64,11 @@ import { REACTIONS_MIGRATIONS } from '../../support/reactions-schema.ts';
  * -------------
  * Schema bootstrap: the home route reads `reactions` and
  * `reaction_emoji_catalog`, so the tables are applied here from the
- * shared `tests/support/reactions-schema.ts` fixture. Access-counter
- * tables are not needed: a failed upstream read degrades to
- * `enabled: true, count: 0`, which still renders the digit strip this
- * suite asserts on.
+ * shared `tests/support/reactions-schema.ts` fixture. Exercise the actual
+ * counter boundary with two responses. An upstream failure cannot be
+ * evidence that a page rendered seven digits for a measured count.
  *
- * Every document is fetched once, in `beforeAll`. workerd pays a
+ * Each page state is fetched once, in `beforeAll`. workerd pays a
  * one-off ~5 s initialisation on the first `SELF.fetch` of a suite,
  * which is uncomfortably close to the 5 s per-test timeout; a hook has
  * more headroom, and one fetch per path is also the honest shape for
@@ -134,6 +133,30 @@ async function fetchDocument(path: string): Promise<string> {
 	return (await res.text()).replaceAll('<!-- -->', '');
 }
 
+async function fetchHome(count: number | null) {
+	const upstream = vi.spyOn(globalThis, 'fetch').mockImplementation(async (request, options) => {
+		const req = new Request(request, options);
+		const url = new URL(req.url);
+		if (url.origin === 'https://example.com') {
+			if (req.method === 'POST' && url.pathname === '/api/v1/access/hit')
+				return Response.json({ ok: true });
+			if (
+				req.method === 'GET' &&
+				url.pathname === '/api/v1/access/count/home-page' &&
+				count !== null
+			)
+				return Response.json({ count, first_hit: 1, last_hit: 2 });
+		}
+		return new Response(null, { status: 503 });
+	});
+	try {
+		return await fetchDocument('/');
+	} finally {
+		upstream.mockRestore();
+	}
+}
+
+let failedRead: string;
 let home: string;
 let toolsIndex: string;
 let toolRoute: string;
@@ -151,8 +174,9 @@ beforeAll(async () => {
 		UNGATED_TOOL,
 		'the manifest must keep at least one embeddable Tool that declares no third-party contact',
 	).toBeDefined();
-	[home, toolsIndex, toolRoute, ungatedToolRoute, disabledRoute] = await Promise.all([
-		fetchDocument('/'),
+	home = await fetchHome(42);
+	failedRead = await fetchHome(null);
+	[toolsIndex, toolRoute, ungatedToolRoute, disabledRoute] = await Promise.all([
 		fetchDocument('/tools'),
 		fetchDocument('/tools/prototype'),
 		fetchDocument(`/tools/${UNGATED_TOOL?.slug}`),
@@ -203,11 +227,18 @@ describe('lazy media / iframe contract (Issue #487)', () => {
 		const html = markup(home);
 		const digits = [...html.matchAll(/<svg\b[^>]*data-digit-construction[^>]*>/g)];
 		const namedStrip = [...html.matchAll(/<[^>]+>/g)].some(
-			([tag]) => /role="img"/.test(tag) && /aria-label="[^"]*page views"/.test(tag),
+			([tag]) => /role="img"/.test(tag) && /aria-label="42 page views"/.test(tag),
 		);
 		expect(namedStrip).toBe(true);
 		expect(digits).toHaveLength(DIGIT_SLOTS);
 		expect(html).not.toMatch(/src="[^"]*\/\d\.webp(?:\?|"|&)/i);
+	});
+
+	it('a failed count is not drawn as seven zeroes or announced as a measurement', () => {
+		const html = markup(failedRead);
+		expect(html).toContain('aria-label="counter disabled"');
+		expect(html).not.toContain('data-digit-construction');
+		expect(html).not.toMatch(/aria-label="[^"]*page views"/);
 	});
 
 	it('a Tool that declares no third-party contact mounts its iframe eagerly (positive control)', () => {

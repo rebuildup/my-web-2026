@@ -8,9 +8,9 @@ import {
 import { getCount, recordHit } from '../../../src/http/access/counter.ts';
 import { DEDUP_WINDOW_MS } from '../../../src/http/access/schema.ts';
 import { aggregateByTarget, deleteReaction, putReaction } from '../../../src/http/reactions/api.ts';
+import { PUBLIC_COMPACT_DATA_NOTICE } from '../../../src/privacy/compact-notice.ts';
 import {
 	DELETION_REQUEST_CHANNEL,
-	PUBLIC_COMPACT_DATA_NOTICE,
 	findUnsupportedClaims,
 	getPublishedDataLifecycle,
 } from '../../../src/privacy/data-lifecycle.ts';
@@ -237,12 +237,18 @@ describe('the served document publishes the registry and claims nothing more', (
 		for (const path of ['/about', '/contact', '/portfolio', '/projects/dotfiles', '/tools']) {
 			const html = await (await SELF.fetch(`https://example.com${path}`)).text();
 			expect(html, path).toContain('data-privacy-notice="compact"');
+			expect(html.match(/data-page-closing=""/g), path).toHaveLength(1);
+			expect(html.match(/data-privacy-notice="compact"/g), path).toHaveLength(1);
+			expect(html.indexOf('data-page-closing=""'), path).toBeLessThan(
+				html.indexOf('data-privacy-notice="compact"'),
+			);
 			expect(html, path).toContain('href="/privacy#data-notice"');
 			expect(html, path).toContain(PUBLIC_COMPACT_DATA_NOTICE.statement.ja);
 			expect(findUnsupportedClaims(html), path).toEqual([]);
 		}
 		const home = await (await SELF.fetch('https://example.com/')).text();
 		expect(home).toContain('id="data-notice"');
+		expect(home).not.toContain('data-page-closing=""');
 		expect(home).toContain('href="/privacy#data-notice"');
 		expect(home).not.toContain('data-lifecycle-id=');
 		const privacy = await (await SELF.fetch('https://example.com/privacy')).text();

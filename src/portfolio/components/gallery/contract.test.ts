@@ -8,27 +8,13 @@ import {
 	pageCountFor,
 	pageSizeForView,
 	pageSlice,
+	parseFacets,
+	parsePortfolioSearch,
 	parseView,
 	projectsForView,
+	readCatalogue,
 	viewDefinition,
 } from './contract.ts';
-
-/**
- * Issue #1556 — the `/portfolio` view contract.
- *
- * These assertions are the ones the page's behaviour depends on, so a
- * future "simplification" of the four views fails here before it reaches
- * a screenshot:
- *
- *   - the views are four, `all` is the catch-all and the three
- *     category views are any-of (a `['video','design']` work appears in
- *     BOTH — the views are ways of looking at works, not a partition);
- *   - an unknown / absent `?view=` resolves to `all`, never to an empty
- *     page;
- *   - the pager arithmetic clamps instead of throwing on `?page=abc` /
- *     `?page=-3` / `?page=999`;
- *   - every view paginates, so the pager exists in all four.
- */
 
 function project(id: string, facets: PortfolioProject['facets'], slug = id): PortfolioProject {
 	return {
@@ -84,7 +70,6 @@ describe('portfolio view roster', () => {
 		for (const definition of PORTFOLIO_VIEW_DEFINITIONS) {
 			expect(definition.labelJa.length).toBeGreaterThan(0);
 			expect(definition.labelEn.length).toBeGreaterThan(0);
-			expect(definition.purposeJa.length).toBeGreaterThan(0);
 		}
 	});
 
@@ -154,17 +139,17 @@ describe('projectsForView', () => {
 });
 
 describe('page arithmetic', () => {
-	it('paginates every view (a view without a pager would move the control)', () => {
+	it('keeps every published work accessible exactly once across all pages', () => {
+		const catalogue = Array.from({ length: 74 }, (_, i) =>
+			project(`entry-${i}`, ['develop', 'video', 'design']),
+		);
 		for (const view of PORTFOLIO_VIEWS) {
 			const size = pageSizeForView(view);
-			expect(size).not.toBeNull();
-			expect(size as number).toBeGreaterThan(0);
-		}
-	});
-
-	it('uses the 2025 page size (12) in every view', () => {
-		for (const view of PORTFOLIO_VIEWS) {
-			expect(pageSizeForView(view)).toBe(12);
+			const pages = pageCountFor(catalogue.length, size);
+			const seen = Array.from({ length: pages }, (_, i) =>
+				pageSlice(catalogue, i + 1, size),
+			).flat();
+			expect(seen.map((v) => v.id)).toEqual(catalogue.map((v) => v.id));
 		}
 	});
 
@@ -201,19 +186,100 @@ describe('page arithmetic', () => {
 		// One-page views hand back the same array, not a copy.
 		expect(pageSlice(items, 1, null)).toBe(items);
 	});
+});
 
-	it('keeps the real catalogue counts consistent with the page arithmetic', () => {
-		// The counts the hub prints (All 74 / Develop 37 / Video 29 /
-		// Design 17 at the owner review of the shipped release) are computed by the same
-		// functions the pager uses, so a mixed work cannot be counted in
-		// the hub and dropped from the view.
-		for (const view of PORTFOLIO_VIEWS) {
-			const count = countForView(CATALOGUE, view);
-			const size = pageSizeForView(view);
-			const pages = pageCountFor(count, size);
-			const lastPage = pageSlice(projectsForView(CATALOGUE, view), pages, size);
-			expect(count).toBeLessThanOrEqual(size as number);
-			expect(lastPage.length).toBe(count);
+describe('shared collection URLs', () => {
+	it('keeps the original develop URL and accepts a repeated or CSV any-of filter', () => {
+		expect(parseView('develop')).toBe('development');
+		for (const facets of [
+			'video,design,video,anything',
+			['video', 'design'],
+			['video,design', false],
+		]) {
+			const input = parsePortfolioSearch({ facets, page: '2' });
+			expect(input.facets).toBe('video,design');
+			expect(input.page).toBe(2);
+			expect(projectsForView(CATALOGUE, 'all', parseFacets(input.facets)).map((p) => p.id)).toEqual(
+				['video-a', 'design-a', 'mixed'],
+			);
 		}
+	});
+	it('treats a malformed page as the first and ignores foreign parameters', () => {
+		for (const value of [null, {}, [2], false, '1.5', '2x', '-1', 0, Number.POSITIVE_INFINITY]) {
+			expect(parsePortfolioSearch({ page: value, extra: 7, facets: {}, q: {} })).toEqual({});
+		}
+	});
+	it('overwrites invalid fields when the router overlays validated search onto raw input', () => {
+		for (const view of ['missing', 'video&design', ['design', 'video'], { id: 2 }]) {
+			const raw = { view, q: ['x', 'y'], page: ['3'], facets: ['no'] };
+			const search = { ...raw, ...parsePortfolioSearch(raw) };
+			expect(search).toStrictEqual({
+				view: undefined,
+				q: undefined,
+				page: undefined,
+				facets: undefined,
+			});
+		}
+	});
+	it('matches authored version separators without treating a different edition as a result', () => {
+		const previous = project('Aulymo', ['develop'], 'aulymo-v02');
+		const edition = project('Aeスクリプト Aulymo_v03', ['develop'], 'aulymo-v03');
+		const beat = project('FlashBeat v0.2', ['develop'], 'flashbeat-v02');
+		const works = [previous, edition, beat, project('Aulymo v0.30', ['develop'])];
+		expect(projectsForView(works, 'all', [], 'AULYMO v0.3')).toEqual([edition]);
+		expect(projectsForView(works, 'all', [], 'Aulymo v02')).toEqual([previous]);
+		expect(projectsForView(works, 'all', [], 'flashbeat_v02')).toEqual([beat]);
+		expect(projectsForView(works, 'all', [], 'Aulymo v0.4')).toEqual([]);
+		expect(projectsForView(works, 'all', [], 'Aulymo_v03')).toEqual([edition]);
+		expect(projectsForView(works, 'all', [], 'Aulymo')).toHaveLength(3);
+		expect(projectsForView(works, 'all', [], '0.30')).toHaveLength(1);
+		expect(projectsForView(works, 'all', [], '_')).toEqual([edition]);
+		expect(projectsForView(works, 'all', [], '0.2')).toEqual([beat]);
+	});
+	it('can find an exact title or slug within a filter and never replaces a missing match', () => {
+		const work = project('開発 TypeScript', ['video', 'develop'], 'kit-23');
+		const records = [...CATALOGUE, work];
+		expect(projectsForView(records, 'development', ['video'], '  開発 typescript ')).toEqual([
+			work,
+		]);
+		expect(projectsForView(records, 'all', [], 'KIT-23')).toEqual([work]);
+		expect(projectsForView(records, 'design', [], 'kit-23')).toEqual([]);
+		expect(parsePortfolioSearch({ q: 2025 }).q).toBe('2025');
+	});
+});
+describe('catalogue coverage', () => {
+	it('follows the public cursor to exhaustion even for more than 800 entries', async () => {
+		const result = await readCatalogue(async (cursor) => {
+			const offset = Number(cursor ?? 0);
+			const projects = Array.from({ length: 100 }, (_, i) =>
+				project(String(offset + i), ['develop']),
+			);
+			return { projects, nextCursor: offset === 800 ? null : String(offset + 100) };
+		});
+		expect(result.partial).toBe(false);
+		expect(result.projects).toHaveLength(900);
+		expect(result.projects.at(-1)?.slug).toBe('899');
+	});
+	it('retains distinct results and marks uncertainty after a broken or repeated continuation', async () => {
+		for (const mode of ['repeat', 'throw', 'empty'] as const) {
+			let count = 0;
+			const result = await readCatalogue(async (cursor) => {
+				if (++count > 2) throw Error('unexpected retry');
+				if (cursor && mode === 'throw') throw Error('unavailable');
+				return {
+					projects: cursor && mode === 'empty' ? [] : CATALOGUE,
+					nextCursor: cursor && mode === 'empty' ? 'again' : 'more',
+				};
+			});
+			expect(result).toEqual({ projects: CATALOGUE, partial: true });
+			expect(count).toBe(2);
+		}
+	});
+	it('does not report an outage at the first page as an empty catalogue', async () => {
+		await expect(
+			readCatalogue(async () => {
+				throw new Error('failed');
+			}),
+		).rejects.toThrow('failed');
 	});
 });

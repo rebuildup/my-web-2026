@@ -92,15 +92,13 @@ export interface CareerEntry {
 	readonly verification: CareerVerification;
 }
 
-/** The legacy site section every migrated claim was first observed on. */
-export const CAREER_LEGACY_SOURCE_URL = 'https://yusuke-kim.com/about/';
-
-/** The repository that backs the my-web-2026 entries. */
-const MY_WEB_2026_REPO_URL = 'https://github.com/rebuildup/my-web-2026';
+/** The former public address now redirects. Preserve the actual authored record. */
+export const CAREER_LEGACY_SOURCE_URL =
+	'https://github.com/rebuildup/my-web-2025/blob/ed1b9dff8d1e2c8df33dd747a0f5cdae3d7d00c2/src/app/about/data.ts#L68-L70';
 
 const LEGACY_SOURCE: CareerSource = {
 	url: CAREER_LEGACY_SOURCE_URL,
-	label: '旧サイト 経歴',
+	label: '入学の記録（2025 年版）',
 };
 
 /**
@@ -121,7 +119,7 @@ export const CAREER_TIMELINE: readonly CareerEntry[] = [
 		kind: 'event',
 		dateLabel: '2023.04',
 		title: '宇部工業高等専門学校 制御情報工学科 入学',
-		summary: '制御情報工学科に入学。',
+
 		sources: [LEGACY_SOURCE],
 		verification: {
 			status: 'verified',
@@ -130,25 +128,37 @@ export const CAREER_TIMELINE: readonly CareerEntry[] = [
 		},
 	},
 	{
-		id: 'kosen-enrolled-current',
-		kind: 'state',
-		dateLabel: '現在',
-		title: '宇部工業高等専門学校 在学中',
-		sources: [LEGACY_SOURCE],
+		id: 'nulloto-2025-10',
+		kind: 'event',
+		dateLabel: '2025.10',
+		title: '全国高専プロコン 米子大会「NullOto」',
+		summary:
+			'チームでノイズキャンセリングアプリを制作。スマートフォンアプリの画面と操作部分を担当しました。',
+		sources: [
+			{
+				url: 'https://github.com/rebuildup/my-web-2025/blob/ed1b9dff8d1e2c8df33dd747a0f5cdae3d7d00c2/src/app/about/data.ts#L195-L198',
+				label: '本人の担当記録',
+			},
+			{ url: 'https://rebuildup.dev/portfolio/nulloto', label: 'アプリの紹介' },
+		],
 		verification: {
 			status: 'verified',
-			checkedOn: '2026-11-19',
-			note: '公開済みの about identity と同一の現在状態。',
+			checkedOn: '2026-12-27',
+			note: '2025年版の担当記録と公開作品 NullOto の作品名、制作時期、用途を照合。',
 		},
 	},
 	{
 		id: 'my-web-2026-release-2026-09',
 		kind: 'event',
 		dateLabel: '2026.09',
-		title: 'my-web-2026 foundation release',
-		summary:
-			'personal Web Platform の foundation を Cloudflare Workers 上で release。以降 portfolio / about をこの release に統合。',
-		sources: [{ url: MY_WEB_2026_REPO_URL, label: 'Repository' }],
+		title: '個人サイトの新版を公開',
+		summary: '作品とツールを公開するためのサイトを Cloudflare Workers 上に作り直しました。',
+		sources: [
+			{
+				url: 'https://github.com/rebuildup/my-web-2026/releases/tag/v0.1.0',
+				label: '最初のリリース',
+			},
+		],
 		verification: {
 			status: 'verified',
 			checkedOn: '2026-11-19',
@@ -156,12 +166,33 @@ export const CAREER_TIMELINE: readonly CareerEntry[] = [
 		},
 	},
 	{
+		id: 'kosen-enrolled-current',
+		kind: 'state',
+		dateLabel: '現在',
+		title: '宇部高専 制御情報工学科 本科4年',
+		sources: [
+			{
+				url: 'https://github.com/rebuildup/my-web-2026/blob/87445e846f666e0f57e0bd334a3810e255800136/src/about/profile/data.ts#L37-L44',
+				label: '所属の記録',
+			},
+		],
+		verification: {
+			status: 'verified',
+			checkedOn: '2026-11-19',
+			note: '公開済みの about identity と同一の現在状態。',
+		},
+	},
+	{
 		id: 'kosen-graduate-2028-03',
 		kind: 'planned',
 		dateLabel: '2028.03',
 		title: '宇部工業高等専門学校 卒業見込み',
-		summary: 'software engineer / frontend engineer を主軸として就職する予定。',
-		sources: [LEGACY_SOURCE],
+		sources: [
+			{
+				url: 'https://github.com/rebuildup/my-web-2026/blob/87445e846f666e0f57e0bd334a3810e255800136/src/about/profile/data.ts#L83-L87',
+				label: '卒業後の予定',
+			},
+		],
 		verification: {
 			status: 'verified',
 			checkedOn: '2026-11-19',

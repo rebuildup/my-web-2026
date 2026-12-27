@@ -225,6 +225,41 @@ describe('home access counter — server-fn impls', () => {
 		expect(fetcher).not.toHaveBeenCalled();
 	});
 
+	it.each([
+		['non-JSON', 'not JSON'],
+		['null', 'null'],
+		['missing fields', '{}'],
+		['negative count', JSON.stringify({ count: -1, first_hit: 1, last_hit: 2 })],
+		['partial count', JSON.stringify({ count: 1, first_hit: null, last_hit: 2 })],
+		['reversed period', JSON.stringify({ count: 1, first_hit: 3, last_hit: 2 })],
+		['fractional count', JSON.stringify({ count: 0.5, first_hit: 1, last_hit: 2 })],
+		['unavailable', null],
+	])('does not render an invalid or failed read as measured traffic: %s', async (_, payload) => {
+		const fetcher: typeof fetch = async () => {
+			if (payload === null) throw new Error('private detail');
+			return new Response(payload);
+		};
+		const result = await getHomeCounterImpl(
+			{ MY_WEB_2026_CONSUMER_API_KEY: 'test-key' },
+			{},
+			'https://example.com',
+			fetcher,
+		);
+		expect(result.enabled).toBe(false);
+	});
+
+	it('distinguishes a real zero and a failed write', async () => {
+		const envLike = { MY_WEB_2026_CONSUMER_API_KEY: 'test-key' };
+		const result = await getHomeCounterImpl(envLike, {}, 'https://example.com', async () =>
+			Response.json({ count: 0, first_hit: null, last_hit: null }),
+		);
+		expect(result).toMatchObject({ enabled: true, count: 0 });
+		const failed = await recordHomeHitImpl(envLike, {}, {}, 'https://example.com', async () => {
+			throw new Error('private detail');
+		});
+		expect(failed).toEqual({ ok: false, reason: 'upstream_error' });
+	});
+
 	it('getHomeCounterImpl: uses an injected fetcher (no SELF.fetch)', async () => {
 		const fetcher = vi.fn().mockResolvedValue(
 			new Response(JSON.stringify({ count: 42, first_hit: 1, last_hit: 2 }), {

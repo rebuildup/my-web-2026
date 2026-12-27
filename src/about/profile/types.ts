@@ -105,6 +105,8 @@ export interface AboutPageData {
 	readonly interests: readonly AboutInterest[];
 	readonly skills: readonly SkillEntry[];
 	readonly experience: readonly PortfolioProject[];
+	/** At least one public lookup failed. Unknown or private slugs never set this flag. */
+	readonly experienceUnavailable: boolean;
 	readonly career: readonly CareerEntry[];
 	readonly current: readonly string[];
 	readonly future: {

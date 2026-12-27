@@ -20,7 +20,7 @@
 		"ogSiteName": "rebuildup.dev",
 		"ogLocale": "ja_JP",
 		"ogTitle": "Portfolio — rebuildup.dev",
-		"ogDescription": "制作物を「すべて・開発・映像・デザイン」の 4 つの見方で並べています。各作品のページに制作の目的・技術・公開先をまとめています。",
+		"ogDescription": "開発・映像・デザインの制作物を、作品名や種類から探せます。",
 		"ogUrl": "https://rebuildup.dev/portfolio",
 		"ogImage": "https://rebuildup.dev/og/default-card.png",
 		"ogImageAlt": "rebuildup.dev — 自分のメディアを持たない surface の既定カード。",
@@ -28,7 +28,7 @@
 		"ogImageHeight": "630",
 		"twitterCard": "summary_large_image",
 		"twitterTitle": "Portfolio — rebuildup.dev",
-		"twitterDescription": "制作物を「すべて・開発・映像・デザイン」の 4 つの見方で並べています。各作品のページに制作の目的・技術・公開先をまとめています。",
+		"twitterDescription": "開発・映像・デザインの制作物を、作品名や種類から探せます。",
 		"twitterImage": "https://rebuildup.dev/og/default-card.png"
 	},
 	"/about": {

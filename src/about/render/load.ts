@@ -47,22 +47,23 @@ export type AboutLoader = (env: AboutEnv, data?: AboutData) => Promise<AboutPage
  * silently dropped. The visitor page must not surface a
  * affordance the data layer no longer backs.
  *
- * `loader.loadPortfolioProject` is called sequentially because
- * the narrative subset is bounded (single-digit count at this version);
- * parallelising would inflate complexity for no gain. If the
- * subset ever grows past ~10 items, switch to a single batched
- * query.
+ * Each lookup is independent. Never use a stale record when its
+ * visibility cannot be checked, or turn a failed read into an empty list.
  */
 async function resolveExperience(
 	loader: PortfolioLoader,
 	slugs: readonly string[],
-): Promise<readonly PortfolioProject[]> {
-	const out: PortfolioProject[] = [];
-	for (const slug of slugs) {
-		const project = await loader.loadPortfolioProject(slug);
-		if (project) out.push(project);
+): Promise<Pick<AboutPageData, 'experience' | 'experienceUnavailable'>> {
+	const results = await Promise.allSettled(
+		slugs.map(async (slug) => loader.loadPortfolioProject(slug)),
+	);
+	const experience: PortfolioProject[] = [];
+	let experienceUnavailable = false;
+	for (const result of results) {
+		if (result.status === 'rejected') experienceUnavailable = true;
+		else if (result.value) experience.push(result.value);
 	}
-	return out;
+	return { experience, experienceUnavailable };
 }
 
 /**
@@ -76,7 +77,7 @@ export const loadAbout: AboutLoader = async (env, data = ABOUT_DATA) => {
 		identity: data.identity,
 		interests: data.interests,
 		skills: SKILLS,
-		experience,
+		...experience,
 		career: selectPublishableCareerEntries(),
 		current: data.current,
 		future: data.future,

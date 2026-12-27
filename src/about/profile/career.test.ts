@@ -84,6 +84,17 @@ describe('CAREER_TIMELINE data contract', () => {
 });
 
 describe('selectPublishableCareerEntries (fail-closed gate)', () => {
+	it('keeps the dated work chronological and separates team roles, current study and plans', () => {
+		const shown = selectPublishableCareerEntries();
+		const dates = shown.filter((e) => e.kind === 'event').map((e) => e.dateLabel);
+		expect(dates).toEqual([...dates].sort());
+		expect(shown.find((e) => e.kind === 'state')).toBe(shown.at(-2));
+		expect(shown.find((e) => e.title.includes('NullOto'))?.summary).toMatch(/チーム.*担当/);
+		expect(JSON.stringify(shown)).not.toMatch(/yusuke-kim\.com|foundation release/);
+		expect(shown.find((e) => e.dateLabel === '2023.04')?.sources[0]?.url).toMatch(
+			/about\/data\.ts#L68-L70$/,
+		);
+	});
 	it('returns only verified entries', () => {
 		const publishable = selectPublishableCareerEntries();
 		expect(publishable.length).toBeGreaterThan(0);

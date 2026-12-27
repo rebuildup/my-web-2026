@@ -56,6 +56,10 @@ describe('SKILLS data contract', () => {
 		expect(paths('rust')).toMatch(/ac-test\/blob\/.+\/src\/main\.rs/);
 		expect(paths('tauri')).not.toContain('tastile-desktop');
 		expect(paths('c-plus-plus')).toMatch(/Ae_MultiSlicer\/blob\/.*\/MultiSlicer\.cpp/);
+		expect(SKILLS.find((skill) => skill.id === 'after-effects-sdk')?.evidence).toContainEqual({
+			label: 'MultiSlicer の開発環境',
+			href: expect.stringMatching(/Ae_MultiSlicer\/blob\/[a-f0-9]{40}\/README\.md#L1-L4$/),
+		});
 		expect(paths('extendscript')).toContain('/portfolio/ae-devtools');
 	});
 	it('commits at least one entry', () => {

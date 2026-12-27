@@ -114,7 +114,9 @@ export function AboutPage({ data, portrait, footerExtras }: AboutPageProps) {
 								{experience.length
 									? '一部の作品を読み込めませんでした。'
 									: '作品を読み込めませんでした。'}{' '}
-								<TextLink href="/about#about-works" target="_self">
+								{/* A same-document fragment does not retry the failed lookup.
+								    Keep a native document request even before hydration. */}
+								<TextLink href="/about" target="_self">
 									読み直す
 								</TextLink>
 							</output>

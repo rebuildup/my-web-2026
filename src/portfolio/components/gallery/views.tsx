@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router';
+import { useState } from 'react';
 import { css, cx } from '../../../../styled-system/css';
 import { Button } from '../../../editorial/primitives/controls/Button.tsx';
 import { ControlLink } from '../../../editorial/primitives/controls/ControlLink.tsx';
@@ -8,6 +9,7 @@ import {
 	CATALOGUE_INDEX_GRID,
 	CATALOGUE_WATCH_GRID,
 	Cluster,
+	PAGE_CANVAS_GRID,
 	Stack,
 	listResetClassName,
 } from '../../../editorial/primitives/layout/Flow.tsx';
@@ -44,7 +46,43 @@ import {
 	PORTFOLIO_VIEW_DEFINITIONS,
 	type PortfolioSearch,
 	type PortfolioView,
+	viewDefinition,
 } from './contract.ts';
+
+export function CatalogueRetry({
+	view,
+	retry,
+}: { view: PortfolioView; retry: () => Promise<void> }) {
+	const [pending, setPending] = useState(false);
+	return (
+		<main id="main" className={css(PAGE_CANVAS_GRID, { paddingBlock: '8', rowGap: '4' })}>
+			<h1 className={css(pageTitle, { margin: '0' })}>制作物</h1>
+			<p role="alert" className={css(bodySansMd, { margin: '0' })}>
+				{pending
+					? '作品一覧を読み込んでいます。'
+					: `「${viewDefinition(view).labelJa}」の作品一覧を読み込めませんでした。`}
+			</p>
+			<Cluster gap="3">
+				<Button
+					aria-disabled={pending}
+					onClick={async () => {
+						if (pending) return;
+						setPending(true);
+						try {
+							await retry();
+						} finally {
+							setPending(false);
+						}
+					}}
+				>
+					再試行する
+				</Button>
+				<ControlLink href="/">ホームへ戻る</ControlLink>
+			</Cluster>
+		</main>
+	);
+}
+
 function coverOf(project: PortfolioProject) {
 	return (
 		project.media.find((media) => media.isCover && media.url) ??
@@ -186,7 +224,12 @@ export function ViewHeading({
 					flexWrap: 'wrap',
 				})}
 			>
-				<h1 id="portfolio-heading" lang="ja" className={css(pageTitle, { margin: '0' })}>
+				<h1
+					tabIndex={-1}
+					id="portfolio-heading"
+					lang="ja"
+					className={css(pageTitle, { margin: '0' })}
+				>
 					制作物
 				</h1>
 				<form

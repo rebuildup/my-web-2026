@@ -11,6 +11,78 @@ async function ready(page: Page, path = '/portfolio') {
 	await expect(page.getByTestId('analytics-consent')).toBeVisible();
 }
 
+for (const [width, failures] of [
+	[390, 1],
+	[1280, 2],
+] as const) {
+	test(`the development work survives a failed catalogue read on Back at ${width}px`, async ({
+		page,
+	}) => {
+		test.setTimeout(60_000);
+		await page.setViewportSize({ width, height: 900 });
+		await ready(page, '/portfolio?view=development');
+		await page.getByTestId('analytics-consent-deny').click();
+		const start = page.url();
+		const href = '/portfolio/ac-test';
+		const work = page.locator(
+			'[data-portfolio-view="development"] h2 a[href="/portfolio/ac-test"]',
+		);
+		await expect(work).toHaveText('ac-test');
+		await page.evaluate(() => document.fonts.ready);
+		await work.evaluate((link) => link.scrollIntoView({ block: 'center', behavior: 'instant' }));
+		const top = () => work.evaluate((link) => link.getBoundingClientRect().top);
+		const before = await top();
+		await work.click();
+		await expect(page).toHaveURL(new URL(href, start).href);
+		await expect(page.locator('main h1').first()).toHaveText('ac-test');
+		let attempts = 0;
+		const catalogue = (url: URL) =>
+			url.pathname.includes('_serverFn') && decodeURIComponent(url.search).includes('cursor');
+		await page.route(catalogue, async (route) => {
+			expect(route.request().method()).toBe('GET');
+			if (++attempts > failures) return route.continue();
+			return route.fulfill({
+				status: 503,
+				contentType: 'text/plain',
+				body: 'upstream-test-marker',
+			});
+		});
+		const finished = page.waitForResponse(
+			(response) => catalogue(new URL(response.url())) && attempts === 2,
+		);
+		await page.goBack({ waitUntil: 'domcontentloaded' });
+		await expect(page).toHaveURL(start);
+		// Cached markup can briefly show the right work before a 503 replaces
+		// the entire page. Inspect it only after the new request completes.
+		await expect.poll(() => attempts, { timeout: 10_000 }).toBe(2);
+		const response = await finished;
+		expect(response.status()).toBe(failures === 1 ? 200 : 503);
+		// The unavailable gateway body is deliberately cancelled. The alert
+		// below is its terminal state. A successful response must finish.
+		if (failures === 1) await response.finished();
+		if (failures === 2) {
+			const retry = page.getByRole('button', { name: '再試行する', exact: true });
+			await expect(retry).toBeVisible();
+			await expect(page.getByRole('alert')).toContainText(
+				'「開発」の作品一覧を読み込めませんでした。',
+			);
+			await expect(work).toHaveCount(0);
+			await expect(page.locator('body')).not.toContainText('upstream-test-marker');
+			await retry.press('Enter');
+			await expect(work).toBeFocused();
+		}
+		await expect(work).toHaveText('ac-test');
+		await expect(page.locator(`${hub} a[aria-current]`).filter({ hasText: '開発' })).toBeVisible();
+		await expect(page).toHaveURL(start);
+		await expect.poll(async () => Math.abs((await top()) - before)).toBeLessThanOrEqual(8);
+		await expect(work).toBeInViewport();
+		expect(attempts).toBe(failures === 2 ? 3 : 2);
+		await work.press('Enter');
+		await expect(page).toHaveURL(new URL(href, start).href);
+		await expect(page.locator('main h1').first()).toHaveText('ac-test');
+	});
+}
+
 for (const [width, canvas] of [
 	[390, 358],
 	// Home reserves a 68px companion margin in addition to its two 24px gutters.

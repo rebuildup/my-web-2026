@@ -1,6 +1,6 @@
 import { Await } from '@tanstack/react-router';
 import type { EmojiClickData, EmojiStyle, Theme } from 'emoji-picker-react';
-import { type ReactNode, Suspense, lazy, useEffect, useId, useRef, useState } from 'react';
+import { type ReactNode, Suspense, lazy, memo, useEffect, useId, useRef, useState } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { Button } from '../../editorial/primitives/controls/Button';
 import {
@@ -816,7 +816,9 @@ function ReactionStatus({ loading = false }: { loading?: boolean }) {
 	);
 }
 
-export function PageReactions({
+// A parent finishing its intro must not replace a focused server-rendered
+// button before hydration. The request and its target identify the boundary.
+export const PageReactions = memo(function PageReactions({
 	data,
 	target,
 }: { data: Promise<HomeReactionsData>; target: string }) {
@@ -833,7 +835,7 @@ export function PageReactions({
 			</Await>
 		</ReactionCard>
 	);
-}
+});
 
 export function ReactionsWidget({ data }: ReactionsWidgetProps) {
 	return (

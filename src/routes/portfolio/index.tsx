@@ -1,4 +1,5 @@
-import { Link, createFileRoute } from '@tanstack/react-router';
+import { Link, createFileRoute, useLocation, useRouter } from '@tanstack/react-router';
+import { useEffect, useRef } from 'react';
 import { css } from '../../../styled-system/css';
 import { breadcrumbsChrome } from '../../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/menu/Breadcrumbs.tsx';
@@ -7,9 +8,12 @@ import { PAGE_CANVAS_GRID, spaceRamp4to6 } from '../../editorial/primitives/layo
 import { noteSansSm } from '../../editorial/primitives/type/shared-styles.ts';
 import { composeSocialCard } from '../../editorial/share';
 import { PrivacyNoticeCompact } from '../../home/privacy/compact.tsx';
-import { getCompactPrivacyNotice } from '../../home/privacy/load.ts';
 import { loadPageReactions } from '../../home/public.ts';
 import { PageReactions } from '../../home/reactions/widget.tsx';
+import {
+	CatalogueUnavailable,
+	fetchCatalogueStart,
+} from '../../portfolio/components/gallery/catalogue-request.ts';
 import {
 	PORTFOLIO_VIEWS,
 	clampPage,
@@ -22,8 +26,10 @@ import {
 	readCatalogue,
 } from '../../portfolio/components/gallery/contract.ts';
 import type { PortfolioView } from '../../portfolio/components/gallery/contract.ts';
+import { rememberWork, resumeWork } from '../../portfolio/components/gallery/return.ts';
 import {
 	AllGallery,
+	CatalogueRetry,
 	DesignGallery,
 	DevelopGallery,
 	Pager,
@@ -43,15 +49,19 @@ const LOAD_PAGE_SIZE = 100;
 
 export const Route = createFileRoute('/portfolio/')({
 	validateSearch: parsePortfolioSearch,
-	loader: async () => {
+	loader: async ({ abortController }) => {
 		const reactions = loadPageReactions(PORTFOLIO_REACTIONS_TARGET);
-		const [catalogue, privacyNotice] = await Promise.all([
-			readCatalogue((cursor) => listPortfolioProjects({ data: { limit: LOAD_PAGE_SIZE, cursor } })),
-			// Issue #370 — compact data-notice pointer for the reaction
-			// surface on this page (see `src/routes/about.tsx`).
-			getCompactPrivacyNotice(),
-		]);
-		return { catalogue, reactions, privacyNotice };
+		const catalogue = await readCatalogue((cursor) =>
+			listPortfolioProjects({
+				data: { limit: LOAD_PAGE_SIZE, cursor },
+				signal: abortController.signal,
+				fetch: cursor === null ? fetchCatalogueStart : undefined,
+			}),
+		).catch((error: unknown) => {
+			if (error instanceof CatalogueUnavailable) return null;
+			throw error;
+		});
+		return { catalogue, reactions };
 	},
 	head: ({ loaderData }) => {
 		const title = 'Portfolio — rebuildup.dev';
@@ -64,7 +74,7 @@ export const Route = createFileRoute('/portfolio/')({
 			description,
 			url,
 			ogType: 'website',
-			image: loaderData ? firstProjectCover(loaderData.catalogue.projects) : null,
+			image: loaderData?.catalogue ? firstProjectCover(loaderData.catalogue.projects) : null,
 		});
 		return {
 			meta: [
@@ -81,10 +91,32 @@ export const Route = createFileRoute('/portfolio/')({
 });
 
 function PortfolioRoute() {
-	const { catalogue, reactions, privacyNotice } = Route.useLoaderData();
+	const { catalogue, reactions } = Route.useLoaderData();
 	const search = Route.useSearch();
 	const navigate = Route.useNavigate();
 	const view = search.view ?? 'all';
+	const router = useRouter();
+	const entry = useLocation({ select: (location) => location.state.__TSR_key });
+	const restoring = useRef<string | undefined>(undefined);
+	useEffect(() => {
+		if (!catalogue || !restoring.current || restoring.current !== entry) return;
+		const frame = requestAnimationFrame(() => {
+			resumeWork(entry);
+			restoring.current = undefined;
+		});
+		return () => cancelAnimationFrame(frame);
+	}, [catalogue, entry]);
+	if (!catalogue) {
+		return (
+			<CatalogueRetry
+				view={view}
+				retry={async () => {
+					restoring.current = entry;
+					await router.invalidate({ filter: (match) => match.routeId === Route.id });
+				}}
+			/>
+		);
+	}
 	const activeFacets = parseFacets(search.facets);
 	const filtered = projectsForView(catalogue.projects, 'all', activeFacets, search.q);
 	const counts = new Map<PortfolioView, number>();
@@ -102,6 +134,7 @@ function PortfolioRoute() {
 			<main id="main">
 				<div
 					data-catalogue=""
+					onClickCapture={(event) => rememberWork(event, entry)}
 					className={css(PAGE_CANVAS_GRID, {
 						rowGap: { base: '4', md: '5' },
 						paddingBlockStart: spaceRamp4to6,
@@ -147,7 +180,7 @@ function PortfolioRoute() {
 				</div>
 				<PageClosing
 					reactions={<PageReactions target={PORTFOLIO_REACTIONS_TARGET} data={reactions} />}
-					notice={<PrivacyNoticeCompact {...privacyNotice} />}
+					notice={<PrivacyNoticeCompact />}
 				/>
 			</main>
 		</>

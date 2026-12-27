@@ -39,7 +39,6 @@ import {
 	noteSansMdPlain,
 } from '../editorial/primitives/type/shared-styles.ts';
 import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
-import { getCompactPrivacyNotice } from '../home/privacy/load.ts';
 import { loadPageReactions } from '../home/public.ts';
 import { PageReactions } from '../home/reactions/widget.tsx';
 import { listToolIndexEntries } from '../tools/public.ts';
@@ -97,8 +96,8 @@ export const Route = createFileRoute('/tools/')({
 		// hydration payload only ever see `ToolIndexEntry` card fields.
 		const { available, planned } = await listToolIndexEntries();
 		const reactions = loadPageReactions(TOOLS_INDEX_REACTIONS_TARGET);
-		const privacyNotice = await getCompactPrivacyNotice();
-		return { available, planned, reactions, privacyNotice };
+
+		return { available, planned, reactions };
 	},
 	head: () => {
 		const title = 'Tools — my-web-2026';
@@ -407,7 +406,7 @@ function CountRow({
 }
 
 function ToolsIndexRoute() {
-	const { available, planned, reactions, privacyNotice } = Route.useLoaderData();
+	const { available, planned, reactions } = Route.useLoaderData();
 	return (
 		<>
 			<Breadcrumbs className={breadcrumbsChrome} />
@@ -481,7 +480,7 @@ function ToolsIndexRoute() {
 			    the same reading measure and the same page-end position. */}
 				<PageClosing
 					reactions={<PageReactions target={TOOLS_INDEX_REACTIONS_TARGET} data={reactions} />}
-					notice={<PrivacyNoticeCompact {...privacyNotice} />}
+					notice={<PrivacyNoticeCompact />}
 				/>
 			</main>
 		</>

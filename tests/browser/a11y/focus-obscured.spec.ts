@@ -43,6 +43,39 @@ test.describe('public shell scroll compensation (Issue #1616)', () => {
 	});
 
 	for (const width of [1280, 390]) {
+		for (const arrival of ['direct', 'introduction']) {
+			test(`an About section from ${arrival} clears both bars on first arrival at ${width}px`, async ({
+				page,
+			}) => {
+				await page.setViewportSize({ width, height: 900 });
+				const fragment = '#about-section-career';
+				await page.goto(arrival === 'direct' ? `/about${fragment}` : '/about', {
+					waitUntil: 'domcontentloaded',
+				});
+				await expect(page.getByTestId('analytics-consent')).toBeVisible();
+				if (arrival === 'introduction') {
+					await expect(page.locator('[data-section-spy]')).toBeHidden();
+					await page.locator(`main a[href="${fragment}"]`).first().press('Enter');
+				}
+				const target = page.locator(fragment);
+				const strip = page.locator('[data-section-spy="visible"]');
+				await expect(strip).toBeVisible();
+				await expect(target).toBeFocused();
+				await expect(target).toBeInViewport({ ratio: 0.99 });
+				await expect
+					.poll(() =>
+						target.evaluate((heading) => {
+							const label = heading.getBoundingClientRect();
+							const top = document
+								.querySelector('[data-section-spy]')
+								?.getBoundingClientRect().bottom;
+							return top !== undefined && label.top >= top - 1;
+						}),
+					)
+					.toBe(true);
+			});
+		}
+
 		test(`a section link clears the bar and section index at ${width}px`, async ({ page }) => {
 			await page.setViewportSize({ width, height: 900 });
 			await page.goto('/about', { waitUntil: 'domcontentloaded' });

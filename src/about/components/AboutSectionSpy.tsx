@@ -92,13 +92,36 @@ export function AboutSectionSpy() {
 			},
 			{ rootMargin: '0px 0px -55% 0px' },
 		);
+		// On a chapter heading, return both the reading position and the
+		// next Tab stop to the introduction. Leave controls and shortcuts alone.
+		const toIntroduction = (event: KeyboardEvent) => {
+			if (
+				event.key !== 'Home' ||
+				event.target !== event.currentTarget ||
+				event.altKey ||
+				event.metaKey ||
+				event.ctrlKey ||
+				event.shiftKey ||
+				event.defaultPrevented
+			)
+				return;
+			const main = document.getElementById('about-main');
+			if (!main) return;
+			event.preventDefault();
+			main.focus({ preventScroll: true });
+			window.scrollTo({ top: 0, behavior: 'instant' });
+		};
 		if (title) observer.observe(title);
 		for (const el of elements) {
 			observer.observe(el);
+			el.addEventListener('keydown', toIntroduction);
 			const section = el.closest('section');
 			if (section) observer.observe(section);
 		}
-		return () => observer.disconnect();
+		return () => {
+			observer.disconnect();
+			for (const el of elements) el.removeEventListener('keydown', toIntroduction);
+		};
 	}, []);
 
 	const visible = activeId !== null;
@@ -129,11 +152,9 @@ export function AboutSectionSpy() {
 		};
 	}, [activeId]);
 
-	// Publish the strip's height while it is shown so the document can
-	// keep a focused element clear of the top edge (SC 2.4.11). While
-	// hidden the property is absent and the compensation reserves
-	// nothing — the strip occupies no visible band at the top of the
-	// page.
+	// The browser jumps from the introduction (or an external URL)
+	// before it knows the strip will appear. Clear the newly exposed
+	// overlay once, without pulling a reader back to a past fragment.
 	useEffect(() => {
 		const nav = navRef.current;
 		const root = document.documentElement;
@@ -146,6 +167,13 @@ export function AboutSectionSpy() {
 			root.style.setProperty(FOCUS_OFFSET_PROPERTY, `${Math.ceil(height)}px`);
 		};
 		publish();
+		const target = document.querySelector<HTMLElement>(':target');
+		if (target && SPY_ITEMS.some((item) => item.id === target.id)) {
+			const top = target.getBoundingClientRect().top;
+			if (top >= -1 && top < nav.getBoundingClientRect().bottom - 1) {
+				target.scrollIntoView({ block: 'start' });
+			}
+		}
 		if (typeof ResizeObserver === 'undefined') {
 			return () => root.style.removeProperty(FOCUS_OFFSET_PROPERTY);
 		}

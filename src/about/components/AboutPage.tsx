@@ -139,7 +139,7 @@ export function AboutPage({ data, footerExtras }: AboutPageProps) {
 		<>
 			<SkipLink href="#about-main" />
 			<AboutSectionSpy />
-			<main id="about-main">
+			<main id="about-main" tabIndex={-1}>
 				<Hero identity={identity} />
 				<IdentitySection identity={identity} />
 				<InterestsSection interests={interests} />
@@ -324,6 +324,7 @@ function InterestsSection({ interests }: { interests: AboutPageData['interests']
 								<h3
 									className={css({
 										margin: '0',
+										overflowWrap: 'anywhere',
 										fontFamily: 'heading',
 										fontSize: 'lg',
 										fontWeight: '700',
@@ -527,7 +528,7 @@ function CurrentSection({ items }: { items: readonly string[] }) {
 							})}
 						>
 							<MaterialSymbol className={css(mutedGlyph)} d={ARROW_FORWARD_PATH} size={12} />
-							<span>{item}</span>
+							<span className={css({ overflowWrap: 'anywhere' })}>{item}</span>
 						</li>
 					))}
 				</Stack>
@@ -651,7 +652,7 @@ function FutureColumn({
 						<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
 							{tone === 'active' ? '◆' : '·'}
 						</span>
-						<span>{item}</span>
+						<span className={css({ overflowWrap: 'anywhere' })}>{item}</span>
 					</li>
 				))}
 			</Stack>
@@ -689,6 +690,7 @@ function ExternalHandlesFooter({
 						</span>
 						<h2
 							id="about-footer-heading"
+							tabIndex={-1}
 							className={css(sizeTitle, {
 								margin: '0',
 								fontFamily: 'heading',

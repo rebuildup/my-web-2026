@@ -261,11 +261,8 @@
 				"column-span",
 				"column-width"
 			],
-			"https://www.w3.org/TR/css-overflow-3/": [
-				"line-clamp",
-				"overscroll-behavior-x",
-				"text-overflow"
-			],
+			"https://www.w3.org/TR/css-overflow-3/": ["line-clamp", "text-overflow"],
+			"https://www.w3.org/TR/css-overscroll-1/": ["overscroll-behavior", "overscroll-behavior-x"],
 			"https://drafts.csswg.org/cssom-view/": ["scroll-behavior"],
 			"https://www.w3.org/TR/css-position-3/": [
 				"bottom",

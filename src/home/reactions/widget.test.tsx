@@ -62,7 +62,9 @@ describe('ReactionsWidget', () => {
 			enabled: false,
 		};
 		const html = renderToStaticMarkup(<ReactionsWidget data={data} />);
-		expect(html).toContain('Reactions disabled in this environment.');
+		expect(html).toContain('現在、リアクションを利用できません。');
+		expect(html).not.toContain('まだ反応はありません');
+		expect(html).not.toContain('リアクションを追加');
 	});
 
 	it('renders aggregate chips with the resolved emoji when data.enabled is true and aggregates are non-empty', () => {
@@ -162,6 +164,9 @@ describe('ReactionsWidget', () => {
 		};
 		const html = renderToStaticMarkup(<ReactionsWidget data={data} />);
 		expect(html).toContain('まだ反応はありません');
+		expect(html).toContain('このページへのリアクション');
+		expect(html).not.toContain('右のボタン');
+		expect(html).not.toContain('気軽にリアクション');
 	});
 
 	it('caps the displayed aggregate chips at MAX_RECORDED_CHIPS', () => {
@@ -183,6 +188,28 @@ describe('ReactionsWidget', () => {
 		expect(html).toContain(':slug_7:');
 		expect(html).not.toContain(':slug_8:');
 		expect(html).not.toContain(':slug_11:');
+	});
+
+	it('keeps a new reaction available to undo when eight other chips are already recorded', () => {
+		const aggregates = Array.from({ length: 9 }, (_, i) => ({
+			kind: 'emoji' as const,
+			value: `slug_${i}`,
+			count: 9 - i,
+		}));
+		const html = renderToStaticMarkup(
+			<ReactionsWidget
+				data={{
+					target_key: 'home-page',
+					aggregates,
+					viewer_reactions: [{ kind: 'emoji', value: 'slug_8' }],
+					catalog: SEEDED_CATALOG,
+					enabled: true,
+				}}
+			/>,
+		);
+		expect(html.match(/\saria-pressed="(?:true|false)"/g)).toHaveLength(8);
+		expect(html).toMatch(/title=":slug_8:"[^>]*aria-pressed="true"/);
+		expect(html).not.toContain(':slug_7:');
 	});
 });
 

@@ -1,237 +1,288 @@
-import { expect, test } from '@playwright/test';
+import { type Page, expect, test } from '@playwright/test';
+import snapshot from '../../../src/portfolio/notion/snapshot.json' with { type: 'json' };
 
-/**
- * `/portfolio` — the four views (Issue #1556).
- *
- * The owner's review of the shipped release rejected one card rendered 36 ways. This
- * spec pins the replacement at the level only a real browser can see:
- *
- *   1. **four compositions, not four skins** — a dense grid, alternating
- *      exhibits, a 16:9 watch grid and a ratio-preserving masonry have
- *      different column models, different frame ratios and different DOM
- *      shapes;
- *   2. **the view is URL state** — `?view=` survives a reload and
- *      back/forward, and the hub is a client navigation (no document
- *      reload), because a view a visitor cannot share or return to is a
- *      filter chip with extra steps;
- *   3. **the pager is one control in one place** — centred, one
- *      `aria-current`, real `?page=` links, and disabled (not removed)
- *      arrows at the ends, in every view;
- *   4. **the PC canvas is the Home column** — measured against the same
- *      `sizes.page` token Home uses, never the phone stack stretched;
- *   5. **no view is an endless scroll** and no page overflows
- *      horizontally at 1280, 1440 or 390.
- */
+const gallery = '[data-portfolio-view]';
+const hub = 'nav[aria-label="見方 / Views"]';
+const pager = 'nav[aria-label="ページ / Pages"]';
 
-const VIEWS = ['all', 'development', 'video', 'design'] as const;
+async function ready(page: Page, path = '/portfolio') {
+	const response = await page.goto(path, { waitUntil: 'domcontentloaded' });
+	expect(response?.status()).toBe(200);
+	await expect(page.getByTestId('analytics-consent')).toBeVisible();
+}
 
-const CANVAS: Record<number, number> = { 1280: 1024, 1440: 1024, 390: 358 };
-
-for (const [width, expected] of Object.entries(CANVAS)) {
-	test.describe(`${width}px canvas`, () => {
-		test.skip(width !== '1280' && width !== '390', 'measured at 1280 and 390 in CI');
-
-		test.use({ viewport: { width: Number(width), height: 900 } });
-
-		for (const view of VIEWS) {
-			test(`${view} keeps the Home column and does not overflow`, async ({ page }) => {
-				const res = await page.goto(`/portfolio?view=${view}`);
-				expect(res?.status()).toBe(200);
-
-				const gallery = page.locator(`[data-portfolio-view="${view}"]`).first();
-				await expect(gallery).toBeVisible();
-				const box = await gallery.boundingBox();
-				expect(Math.round(box?.width ?? 0)).toBe(expected);
-
-				const overflow = await page.evaluate(
-					() => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-				);
-				expect(overflow).toBeLessThanOrEqual(0);
-			});
+for (const [width, canvas] of [
+	[390, 358],
+	// Home reserves a 68px companion margin in addition to its two 24px gutters.
+	[834, 834 - 68 - 2 * 24],
+	[1280, 1024],
+	[1440, 1024],
+] as const) {
+	test(`visible choices and correct selection across all four galleries at ${width}px`, async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width, height: 900 });
+		await ready(page);
+		const views = page.locator(hub);
+		const doc = await page.evaluateHandle(() => document);
+		const links = views.locator('a');
+		await expect(links).toHaveCount(4);
+		for (const [view, name] of [
+			['all', 'すべて'],
+			['development', '開発'],
+			['video', '映像'],
+			['design', 'デザイン'],
+			['all', 'すべて'],
+		] as const) {
+			const link = links.filter({ hasText: name });
+			await expect(link).toBeInViewport();
+			expect(
+				await link.evaluate((el) => {
+					const b = el.getBoundingClientRect();
+					return el.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2));
+				}),
+			).toBe(true);
+			await link.click();
+			await expect(views.locator('[aria-current="page"]')).toHaveCount(1);
+			await expect(link).toHaveAttribute('aria-current', 'page');
+			await expect(page.locator(`[data-portfolio-view="${view}"]`)).toBeVisible();
+			expect(await page.evaluate((d) => document === d, doc)).toBe(true);
+			const size = await page.locator(gallery).boundingBox();
+			expect(Math.round(size?.width ?? 0)).toBe(canvas);
+			expect(
+				await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+			).toBeLessThanOrEqual(0);
+			await expect(page.locator(`${gallery} > li`).first()).toContainText(
+				/開発|映像|デザイン|その他/,
+			);
 		}
 	});
 }
-
-test.describe('four compositions', () => {
-	test.use({ viewport: { width: 1280, height: 900 } });
-
-	test('All is a dense 4-column grid of 16:9 thumbs', async ({ page }) => {
-		await page.goto('/portfolio?view=all');
-		const list = page.locator('[data-portfolio-view="all"]').first();
-		await expect(list).toHaveCSS('display', 'grid');
-		const columns = await list.evaluate(
-			(el) => getComputedStyle(el).gridTemplateColumns.split(' ').length,
-		);
-		expect(columns).toBe(4);
-
-		const figure = page.locator('[data-portfolio-view="all"] figure').first();
-		const box = await figure.boundingBox();
-		expect(Math.abs((box?.height ?? 0) / (box?.width ?? 1) - 9 / 16)).toBeLessThan(0.03);
-	});
-
-	test('Development is one large exhibit per work, alternating sides', async ({ page }) => {
-		await page.goto('/portfolio?view=development');
-		await expect(page.locator('[data-portfolio-view="development"] > li')).not.toHaveCount(0);
-
-		const sides = await page
-			.locator('[data-portfolio-view="development"] figure')
-			.evaluateAll((els) =>
-				els.slice(0, 4).map((el) => {
-					const rect = el.getBoundingClientRect();
-					return rect.left + rect.width / 2 < window.innerWidth / 2;
-				}),
-			);
-		// Two of the first four exhibits put the media on the right, so the
-		// eye zig-zags instead of running down one column.
-		expect(new Set(sides).size).toBe(2);
-
-		// The width a phone stack would never reach.
-		const widest = await page
-			.locator('[data-portfolio-view="development"] figure')
-			.evaluateAll((els) =>
-				Math.max(...els.slice(0, 8).map((el) => Math.round(el.getBoundingClientRect().width))),
-			);
-		expect(widest).toBeGreaterThan(380);
-	});
-
-	test('a work with no cover is a text exhibit, not an empty frame', async ({ page }) => {
-		// Whichever page of the Development view holds a poster-less work.
-		for (const index of [1, 2, 3, 4, 5]) {
-			await page.goto(`/portfolio?view=development&page=${index}`);
-			const framed = await page
-				.locator('[data-portfolio-view="development"] > li')
-				.evaluateAll((rows) =>
-					rows
-						.filter((row) => !row.querySelector('img'))
-						.map((row) => {
-							const first = row.querySelector('article > div');
-							const rect = first?.getBoundingClientRect();
-							return { height: Math.round(rect?.height ?? 0) };
-						}),
-				);
-			if (framed.length === 0) continue;
-			for (const box of framed) {
-				// A text exhibit is a few lines tall; a reserved 16:9 frame at
-				// this width would be ~330px.
-				expect(box.height).toBeLessThan(200);
-			}
-			return;
-		}
-		// No poster-less work in the seeded catalogue: nothing to assert.
-		test.skip(true, 'the seeded catalogue resolves a cover for every development work');
-	});
-
-	test('Video frames are 16:9 and carry the play mark', async ({ page }) => {
-		await page.goto('/portfolio?view=video');
-		const figure = page.locator('[data-portfolio-view="video"] figure').first();
-		const box = await figure.boundingBox();
-		expect(Math.abs((box?.height ?? 0) / (box?.width ?? 1) - 9 / 16)).toBeLessThan(0.03);
-
-		// The glyph is decorative: the tile's whole surface is the link.
-		const marks = page.locator('[data-portfolio-view="video"] span[aria-hidden="true"]');
-		await expect(marks.first()).toContainText('▶');
-	});
-
-	test('Design keeps every media ratio in a masonry', async ({ page }) => {
-		await page.goto('/portfolio?view=design');
-		const list = page.locator('[data-portfolio-view="design"]').first();
-
-		// The masonry model is a COLUMN flow, not a track grid: the count
-		// is what differs from `all`, and it is a style, not a pixel
-		// measurement, so it holds before any bitmap decodes.
-		expect(
-			Number(await list.evaluate((el) => getComputedStyle(el).columnCount)),
-		).toBeGreaterThanOrEqual(2);
-
-		// A card is never split across a column boundary.
-		const breaks = await list
-			.locator(':scope > li')
-			.evaluateAll((els) => els.map((el) => getComputedStyle(el).breakInside));
-		expect(breaks.length).toBeGreaterThan(0);
-		expect(breaks.every((value) => value === 'avoid')).toBe(true);
-
-		// No frame ratio is IMPOSED — the box is the bitmap's own ratio,
-		// which is the whole difference from `all` (16:9) and `video`
-		// (16:9). Measured as the declared ratio rather than as heights:
-		// a height comparison is a race against lazy decoding, and a
-		// spec that goes green only when the media happened to arrive is
-		// not a contract. The pixel consequence (six distinct heights on
-		// the production catalogue) is recorded in
-		// `docs/verification/portfolio/views-1556.md`.
-		const imposed = await list
-			.locator('figure')
-			.evaluateAll((els) => els.map((el) => getComputedStyle(el).aspectRatio));
-		expect(imposed.length).toBeGreaterThan(0);
-		expect(imposed.every((value) => value === 'auto')).toBe(true);
-	});
-});
-
-test.describe('the view is URL state', () => {
-	test.use({ viewport: { width: 1280, height: 900 } });
-
-	test('the hub is a client navigation and reload restores the view', async ({ page }) => {
-		await page.goto('/portfolio');
-		// Wait for hydration: a click on a not-yet-hydrated link is a full
-		// page load, which would make this test pass for the wrong reason
-		// (and fail here, where the marker proves the opposite).
-		await page.waitForLoadState('networkidle');
-		await expect(
-			page.locator('nav[aria-label="見方 / Views"] [aria-current="page"]'),
-		).toContainText('すべて');
-
-		await page.evaluate(() => {
-			(window as unknown as { __noReload?: boolean }).__noReload = true;
+for (const width of [390, 1280]) {
+	test.describe(`task completion at ${width}px`, () => {
+		test.use({ viewport: { width, height: 900 }, hasTouch: width === 390 });
+		test('search by full title, open the same work and return with the same filters', async ({
+			page,
+		}) => {
+			await ready(page, '/portfolio?facets=video&facets=design');
+			await page.getByTestId('analytics-consent-deny').click();
+			await expect(page.locator('[data-catalogue] summary')).toContainText('映像 / デザイン');
+			const development = page.locator(`${hub} a`).filter({ hasText: '開発' });
+			if (width === 390) await development.tap();
+			else await development.press('Enter');
+			await expect(page.locator('[data-portfolio-view="development"]')).toBeVisible();
+			expect(new URL(page.url()).searchParams.get('facets')).toBe('video,design');
+			const field = page.getByRole('searchbox', { name: '作品名' });
+			const target = 'Aeスクリプト Aulymo_v03';
+			await field.fill(target);
+			await field.press('Enter');
+			await expect(page.locator(`${gallery} > li`)).toHaveCount(1);
+			const url = page.url();
+			expect(new URL(url).searchParams.get('q')).toBe(target);
+			await expect(page.locator(pager)).toHaveCount(0);
+			const link = page
+				.locator(`${gallery} a[href="/portfolio/aulymo-v03"]`)
+				.filter({ hasText: target });
+			const nav = await page.locator('nav[aria-label="Public"]').elementHandle();
+			if (width === 390) await link.tap();
+			else await link.press('Enter');
+			await expect(page.locator('main h1').first()).toHaveText(target);
+			expect(new URL(page.url()).pathname).toBe('/portfolio/aulymo-v03');
+			await page.goBack();
+			await expect(page).toHaveURL(url);
+			await expect(field).toHaveValue(target);
+			await expect(link).toBeVisible();
+			expect(
+				await page.locator('nav[aria-label="Public"]').evaluate((el, old) => el === old, nav),
+			).toBe(true);
+			await page.reload();
+			await expect(link).toBeVisible();
+			await page.getByRole('link', { name: '条件を解除' }).click();
+			await expect(field).toHaveValue('');
+			await expect(page).toHaveURL(/\/portfolio\?view=development$/);
 		});
-		await page.locator('nav[aria-label="見方 / Views"] a').filter({ hasText: '映像' }).click();
-		await page.waitForURL(/view=video/);
-		expect(
-			await page.evaluate(() => (window as unknown as { __noReload?: boolean }).__noReload),
-		).toBe(true);
-		await expect(page.locator('[data-portfolio-view="video"]')).toHaveCount(1);
-
-		await page.reload();
-		await expect(page.locator('[data-portfolio-view="video"]')).toHaveCount(1);
+		test('controls identify the real page and restore the actual tile after detail', async ({
+			page,
+		}) => {
+			await ready(page, '/portfolio?view=design');
+			await page.getByTestId('analytics-consent-deny').click();
+			const steps = page.locator(pager);
+			await expect(steps.locator('[aria-current="page"]')).toHaveText('1');
+			await expect(steps.getByRole('button', { name: '前のページ' })).toBeDisabled();
+			const left = await steps.locator('button').first().boundingBox();
+			const next = steps.getByRole('link', { name: '次のページ' });
+			const right = await next.boundingBox();
+			if (!left || !right) throw Error('missing arrows');
+			expect(Math.abs((left.x + right.x + right.width) / 2 - width / 2)).toBeLessThan(2);
+			if (width === 390) await next.tap();
+			else await next.press('Enter');
+			await expect(steps.locator('[aria-current="page"]')).toHaveText('2');
+			expect(new URL(page.url()).searchParams.get('page')).toBe('2');
+			const tile = page.locator(`${gallery} a[href^="/portfolio/"]`).last();
+			const href = await tile.getAttribute('href');
+			expect(href).toBeTruthy();
+			const title = snapshot.records.find((work) => href === `/portfolio/${work.slug}`)?.title;
+			await tile.scrollIntoViewIfNeeded();
+			await page.evaluate(() => document.fonts.ready);
+			const offset = await tile.evaluate((el) => el.getBoundingClientRect().top);
+			const origin = page.url();
+			await tile.click();
+			await expect(page).toHaveURL(new URL(href ?? '', origin).href);
+			if (title) await expect(page.locator('main h1').first()).toHaveText(title);
+			await page.goBack();
+			await expect(page).toHaveURL(origin);
+			await expect(tile).toHaveAttribute('href', href ?? '');
+			await expect
+				.poll(() =>
+					tile.evaluate((el) => el.getBoundingClientRect().top).then((y) => Math.abs(y - offset)),
+				)
+				.toBeLessThanOrEqual(8);
+			await page.reload();
+			await expect(tile).toHaveAttribute('href', href ?? '');
+			await expect(steps.locator('[aria-current="page"]')).toHaveText('2');
+			await steps.getByRole('link', { name: '前のページ' }).click();
+			await expect(steps.locator('[aria-current="page"]')).toHaveText('1');
+			await page.goBack();
+			await expect(steps.locator('[aria-current="page"]')).toHaveText('2');
+		});
 	});
+}
+test('mistyped and repeated inputs keep the index usable without inventing a result', async ({
+	page,
+}) => {
+	for (const query of [
+		'view=missing&page=1000',
+		'view=video%26design',
+		'view=design&view=video',
+		'q=alice&q=dev',
+		'q=%7B%22slug%22%3A%22ac-test%22%7D',
+		'page=oops&facets=a&facets=b',
+	]) {
+		await ready(page, `/portfolio?${query}`);
+		await expect(page.locator('[data-portfolio-view="all"]')).toBeVisible();
+		await expect(page.getByRole('searchbox', { name: '作品名' })).toHaveValue('');
+		await expect(page.locator('[data-portfolio-filter]')).toHaveCount(0);
+		await expect(page.locator(`${hub} a[href*="view=development"]`)).toHaveAttribute(
+			'href',
+			'/portfolio?view=development',
+		);
+	}
+	await expect(page.locator(`${gallery} > li`).first()).toBeVisible();
+	const response = await page.goto('/portfolio?view=develop&q=no-work-in-this-collection-9842');
+	expect(response?.status()).toBe(200);
+	await expect(page.locator('[data-portfolio-empty="development"]')).toContainText(
+		'条件に合う作品',
+	);
+	await expect(page.locator(gallery)).toHaveCount(0);
+	await page.getByRole('link', { name: 'すべての作品に戻る' }).click();
+	await expect(page.locator('[data-portfolio-view="all"]')).toBeVisible();
+});
 
-	test('the pager is centred, links reality, and survives back/forward', async ({ page }) => {
-		await page.goto('/portfolio?view=all');
-		const pager = page.locator('nav[aria-label="ページ / Pages"]');
-		await expect(pager).toBeVisible();
+test('Development shows identifiable sources, Video distinguishes a detail from a play control', async ({
+	page,
+}) => {
+	await ready(page, '/portfolio?view=development');
+	const exhibits = page.locator(`${gallery} article`);
+	const sides = await exhibits.locator('figure').evaluateAll((els) =>
+		els.slice(0, 6).map((el) => {
+			const b = el.getBoundingClientRect();
+			return b.left + b.width / 2 < innerWidth / 2;
+		}),
+	);
+	expect(new Set(sides).size).toBe(2);
+	await page.goto('/portfolio?view=development&q=ac-test');
+	await expect(exhibits).toHaveCount(1);
+	await expect(exhibits).toContainText('Rust / cargo-compete / YAML');
+	await expect(exhibits.locator('a[href="https://github.com/rebuildup/ac-test"]')).toBeVisible();
+	await page.goto('/portfolio?view=develop&q=AULYMO%20v0.3');
+	await expect(exhibits).toHaveCount(1);
+	await expect(exhibits.locator('h2 a')).toHaveAttribute('href', '/portfolio/aulymo-v03');
+	await page.goto('/portfolio?view=video&q=alice');
+	const detail = page.locator(`${gallery} a[href="/portfolio/alice"]`);
+	await expect(detail).toHaveText(/Alice in 冷凍庫 文字pv.*動画と詳細/);
+	await expect(detail).not.toContainText('▶');
+	await expect(detail.locator('figure')).toHaveCount(0);
+	await expect(page.locator('main iframe')).toHaveCount(0);
+});
 
-		const box = await pager.boundingBox();
-		const centre = (box?.x ?? 0) + (box?.width ?? 0) / 2;
-		expect(Math.abs(centre - 1280 / 2)).toBeLessThanOrEqual(2);
-
-		// Exactly one current page, whatever the arrows render.
-		await expect(pager.locator('[aria-current="page"]')).toHaveCount(1);
-
-		// The first page's left arrow is disabled, not removed.
-		await expect(pager.locator('[aria-disabled="true"]').first()).toHaveText('←');
-
-		const firstTile = page.locator('[data-portfolio-view="all"] a').first();
-		const firstHref = await firstTile.getAttribute('href');
-
-		await pager.locator('a').filter({ hasText: '2' }).first().click();
-		await page.waitForURL(/page=2/);
-		await expect(pager.locator('[aria-current="page"]')).toHaveText('2');
-		const secondHref = await page
-			.locator('[data-portfolio-view="all"] a')
-			.first()
-			.getAttribute('href');
-		expect(secondHref).not.toBe(firstHref);
-
-		await page.goBack();
-		await expect(pager.locator('[aria-current="page"]')).toHaveText('1');
-		await page.goForward();
-		await expect(pager.locator('[aria-current="page"]')).toHaveText('2');
-	});
-
-	test('every view paginates, so the control never moves', async ({ page }) => {
-		for (const view of VIEWS) {
-			await page.goto(`/portfolio?view=${view}`);
-			await expect(page.locator('nav[aria-label="ページ / Pages"]')).toHaveCount(1);
-			const height = await page.evaluate(() => document.documentElement.scrollHeight);
-			expect(height, view).toBeLessThan(12000);
+// A fixed window.scrollY midway through a list cannot detect a shorter
+// document clamping the saved position while a footer request is pending.
+for (const width of [390, 1280]) {
+	test(`returning at the end of Video keeps the last work and Share in place through a failed read at ${width}px`, async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width, height: 900 });
+		await ready(page, '/portfolio?view=video&page=3');
+		await page.getByTestId('analytics-consent-deny').click();
+		const panel = page.locator('[data-reactions-target="portfolio-list"]');
+		await expect(
+			panel
+				.getByTestId('home-reactions-open-picker')
+				.or(panel.getByText('現在、リアクションを利用できません。')),
+		).toBeVisible();
+		const tile = page
+			.locator('[data-portfolio-view="video"] > li:last-of-type a[href^="/portfolio/"]')
+			.first();
+		await expect(tile).toBeVisible();
+		const href = await tile.getAttribute('href');
+		const title = snapshot.records.find((work) => href === `/portfolio/${work.slug}`)?.title;
+		if (!href || !title) throw new Error('Unknown final video');
+		const start = page.url();
+		await page.evaluate(async () => {
+			await document.fonts.ready;
+			scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+		});
+		await expect
+			.poll(() =>
+				page.evaluate(() => document.documentElement.scrollHeight - scrollY - innerHeight),
+			)
+			.toBeLessThan(2);
+		const top = () => tile.evaluate((el) => el.getBoundingClientRect().top);
+		const oldTop = await top();
+		const onTile = await tile.evaluate((el) => {
+			const r = el.getBoundingClientRect();
+			return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+		});
+		expect(onTile).toBe(true);
+		await tile.click();
+		await expect(page).toHaveURL(new URL(href, start).href);
+		await expect(page.locator('main h1').first()).toHaveText(title);
+		let release = () => {};
+		const gate = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		await page.route(
+			(url) => url.search.includes('portfolio-list'),
+			async (route) => {
+				await gate;
+				await route.abort();
+			},
+		);
+		try {
+			await page.goBack({ waitUntil: 'domcontentloaded' });
+			await expect(page).toHaveURL(start);
+			await expect(page.getByText('リアクションを読み込んでいます。')).toBeVisible();
+			await expect(tile).toHaveAttribute('href', href);
+			// Measure after layout and history restoration, before resolving the delayed request.
+			await page.evaluate(
+				() =>
+					new Promise<void>((resolve) =>
+						requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+					),
+			);
+			expect(Math.abs((await top()) - oldTop)).toBeLessThanOrEqual(8);
+			const share = panel.getByRole('button', { name: 'リンクをコピー' });
+			await share.focus();
+			await expect(share).toBeFocused();
+			release();
+			await expect(panel.getByText('現在、リアクションを利用できません。')).toBeVisible();
+			await expect(share).toBeFocused();
+			await expect(panel.getByTestId('home-reactions-open-picker')).toHaveCount(0);
+			const shareUrl = await panel.getByRole('link', { name: 'Xで共有' }).getAttribute('href');
+			expect(new URL(shareUrl ?? '').searchParams.get('url')).toBe(start);
+			expect(Math.abs((await top()) - oldTop)).toBeLessThanOrEqual(8);
+		} finally {
+			release();
 		}
 	});
-});
+}

@@ -40,8 +40,8 @@ import {
 } from '../editorial/primitives/type/shared-styles.ts';
 import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
 import { getCompactPrivacyNotice } from '../home/privacy/load.ts';
-import { getHomeReactions } from '../home/public.ts';
-import { ReactionsWidget } from '../home/reactions/widget.tsx';
+import { loadPageReactions } from '../home/public.ts';
+import { PageReactions } from '../home/reactions/widget.tsx';
 import { listToolIndexEntries } from '../tools/public.ts';
 import type { ToolIndexEntry } from '../tools/public.ts';
 
@@ -96,14 +96,8 @@ export const Route = createFileRoute('/tools/')({
 		// boundary (`src/tools/public.ts`) — the client bundle and the
 		// hydration payload only ever see `ToolIndexEntry` card fields.
 		const { available, planned } = await listToolIndexEntries();
-		const [reactions, privacyNotice] = await Promise.all([
-			getHomeReactions({
-				data: { target: TOOLS_INDEX_REACTIONS_TARGET },
-			}),
-			// Issue #370 — compact data-notice pointer for the reaction
-			// surface below (see `src/routes/about.tsx`).
-			getCompactPrivacyNotice(),
-		]);
+		const reactions = loadPageReactions(TOOLS_INDEX_REACTIONS_TARGET);
+		const privacyNotice = await getCompactPrivacyNotice();
 		return { available, planned, reactions, privacyNotice };
 	},
 	head: () => {
@@ -418,76 +412,78 @@ function ToolsIndexRoute() {
 		<>
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
-			{/* Issue #1298 — the right column states the catalogue's
+			<main id="main">
+				{/* Issue #1298 — the right column states the catalogue's
 			    split as counts, not a second name list: the cards below
 			    already carry every name with its screenshot, so an
 			    inventory index here only repeated them (audit finding:
 			    「hero の INVENTORY sidebar が直後の全件リストと重複」). */}
-			<PageHero
-				labelledBy="tools-hero-title"
-				eyebrow="Tools"
-				title="ツール"
-				description="ブラウザだけで動く小さなツールを、開けるものと準備中のものに分けて並べています。各ツールは独立した repository で開発し、同じ origin から配信しています。"
-				asideLabel="Catalogue"
-				aside={<ToolCounts available={available} planned={planned} />}
-			/>
-			{available.length === 0 && planned.length === 0 ? (
-				<PageSection>
-					<p className={css(noteSansMdPlain)}>登録されているツールはまだありません。</p>
-				</PageSection>
-			) : null}
-			{available.length > 0 ? (
-				<PageSection labelledBy="tools-available-heading">
-					<SectionHeading
-						id="tools-available-heading"
-						description="このページから開けます。カードを選ぶとツールが開きます。"
-						eyebrow="01 — Available"
-						title="使えるツール"
-					/>
-					<Grid
-						as="ul"
-						columns={2}
-						columnGap="6"
-						rowGap="10"
-						equalRows
-						className={listResetClassName}
-					>
-						{available.map((tool) => (
-							<ToolCard key={tool.slug} tool={tool} />
-						))}
-					</Grid>
-				</PageSection>
-			) : null}
-			{planned.length > 0 ? (
-				<PageSection labelledBy="tools-planned-heading">
-					<SectionHeading
-						id="tools-planned-heading"
-						description="公開に向けて準備しているツールです。開けるようになるまで、分かっている内容だけを載せています。"
-						eyebrow="02 — Planned"
-						title="準備中"
-					/>
-					<Grid
-						as="ul"
-						columns={2}
-						columnGap="6"
-						rowGap="6"
-						equalRows
-						className={listResetClassName}
-					>
-						{planned.map((tool) => (
-							<PlannedToolItem key={tool.slug} tool={tool} />
-						))}
-					</Grid>
-				</PageSection>
-			) : null}
-			{/* Issue #1657 — the page end is the shared closing band. The
+				<PageHero
+					labelledBy="tools-hero-title"
+					eyebrow="Tools"
+					title="ツール"
+					description="ブラウザだけで動く小さなツールを、開けるものと準備中のものに分けて並べています。各ツールは独立した repository で開発し、同じ origin から配信しています。"
+					asideLabel="Catalogue"
+					aside={<ToolCounts available={available} planned={planned} />}
+				/>
+				{available.length === 0 && planned.length === 0 ? (
+					<PageSection>
+						<p className={css(noteSansMdPlain)}>登録されているツールはまだありません。</p>
+					</PageSection>
+				) : null}
+				{available.length > 0 ? (
+					<PageSection labelledBy="tools-available-heading" containerVariant="wide">
+						<SectionHeading
+							id="tools-available-heading"
+							description="このページから開けます。カードを選ぶとツールが開きます。"
+							eyebrow="01 — Available"
+							title="使えるツール"
+						/>
+						<Grid
+							as="ul"
+							columns={5}
+							columnGap="6"
+							rowGap="10"
+							equalRows
+							className={listResetClassName}
+						>
+							{available.map((tool) => (
+								<ToolCard key={tool.slug} tool={tool} />
+							))}
+						</Grid>
+					</PageSection>
+				) : null}
+				{planned.length > 0 ? (
+					<PageSection labelledBy="tools-planned-heading" containerVariant="wide">
+						<SectionHeading
+							id="tools-planned-heading"
+							description="公開に向けて準備しているツールです。開けるようになるまで、分かっている内容だけを載せています。"
+							eyebrow="02 — Planned"
+							title="準備中"
+						/>
+						<Grid
+							as="ul"
+							columns={5}
+							columnGap="6"
+							rowGap="6"
+							equalRows
+							className={listResetClassName}
+						>
+							{planned.map((tool) => (
+								<PlannedToolItem key={tool.slug} tool={tool} />
+							))}
+						</Grid>
+					</PageSection>
+				) : null}
+				{/* Issue #1657 — the page end is the shared closing band. The
 			    widget used to render bare at the viewport edge here while
 			    `/contact` nested it in a Container; both now resolve to
 			    the same reading measure and the same page-end position. */}
-			<PageClosing
-				reactions={<ReactionsWidget data={reactions} />}
-				notice={<PrivacyNoticeCompact {...privacyNotice} bare />}
-			/>
+				<PageClosing
+					reactions={<PageReactions target={TOOLS_INDEX_REACTIONS_TARGET} data={reactions} />}
+					notice={<PrivacyNoticeCompact {...privacyNotice} />}
+				/>
+			</main>
 		</>
 	);
 }

@@ -4,12 +4,13 @@ import { loadAboutPage } from '../about/render/public.ts';
 import { personFactsFromAbout } from '../about/render/structured-data.ts';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
+import { PageClosing } from '../editorial/primitives/blocks/PageClosing.tsx';
 import { composeSocialCard } from '../editorial/share';
 import { PersonJsonLd } from '../editorial/structured-data';
 import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
 import { getCompactPrivacyNotice } from '../home/privacy/load.ts';
-import { getHomeReactions } from '../home/public.ts';
-import { ReactionsWidget } from '../home/reactions/widget.tsx';
+import { loadPageReactions } from '../home/public.ts';
+import { PageReactions } from '../home/reactions/widget.tsx';
 
 /**
  * `/about` — single page route (Issue #102, Issue #199).
@@ -60,9 +61,9 @@ export const ABOUT_REACTIONS_TARGET = 'about-page';
 
 export const Route = createFileRoute('/about')({
 	loader: async () => {
-		const [data, reactions, privacyNotice] = await Promise.all([
+		const reactions = loadPageReactions(ABOUT_REACTIONS_TARGET);
+		const [data, privacyNotice] = await Promise.all([
 			loadAboutPage({ data: undefined }),
-			getHomeReactions({ data: { target: ABOUT_REACTIONS_TARGET } }),
 			// Issue #370 — the compact data-notice pointer. The widget
 			// below can issue `mw_actor_id` and write a `reactions` row,
 			// so the page carries the one-line disclosure that links to
@@ -127,15 +128,11 @@ function AboutRoute() {
 			<AboutPage
 				data={data}
 				footerExtras={
-					<>
-						{/* Issue #1296 — reactions and the privacy pointer
-						    are page chrome, not trailing legal bands: they
-						    render inside the footer so the page closes on
-						    the editorial "elsewhere" block, not on a
-						    cookie notice. */}
-						<ReactionsWidget data={reactions} />
-						<PrivacyNoticeCompact {...privacyNotice} bare />
-					</>
+					<PageClosing
+						measuredByParent
+						reactions={<PageReactions target={ABOUT_REACTIONS_TARGET} data={reactions} />}
+						notice={<PrivacyNoticeCompact {...privacyNotice} />}
+					/>
 				}
 			/>
 		</>

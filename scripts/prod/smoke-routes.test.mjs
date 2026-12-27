@@ -70,9 +70,9 @@ const FIXTURES = {
 	},
 	'/portfolio': {
 		title: 'Portfolio — fixture',
-		h1Text: '主要な制作物 / Selected projects',
+		h1Text: 'Portfolio',
 		// Both documented branches at once — a state that cannot exist.
-		unmatchedProbes: { emptyState: true, projectCard: true },
+		unmatchedProbes: { published: true, allSelected: true, emptyState: true, projectCard: true },
 	},
 	'/tools': {
 		title: 'Tools — my-web-2026',
@@ -424,13 +424,59 @@ describe('resolveDefaultState — classification of the documented branches', ()
 	it('returns the matching branch name', () => {
 		const portfolio = findRepresentativeRoute('/portfolio');
 		assert.equal(
-			resolveDefaultState(portfolio, { emptyState: true, projectCard: false }),
+			resolveDefaultState(portfolio, {
+				published: false,
+				allSelected: true,
+				emptyState: true,
+				projectCard: false,
+			}),
 			'catalogue-empty',
 		);
 		assert.equal(
-			resolveDefaultState(portfolio, { emptyState: false, projectCard: true }),
+			resolveDefaultState(portfolio, {
+				published: true,
+				allSelected: true,
+				emptyState: false,
+				projectCard: true,
+				titlesMatch: true,
+				detailReached: true,
+			}),
 			'catalogue-published',
 		);
+	});
+
+	it('accepts the current and category views but rejects a stale heading or a different active view', () => {
+		const portfolio = findRepresentativeRoute('/portfolio');
+		for (const heading of ['Portfolio', '制作物 / All · 74']) {
+			assert.ok(portfolio.h1TextPattern.test(heading));
+		}
+		for (const heading of ['主要な制作物 / Selected projects', '制作物 — 映像 / Video · 4', '']) {
+			assert.ok(!portfolio.h1TextPattern.test(heading));
+		}
+	});
+
+	it('does not confuse a missing catalogue with an empty publication', () => {
+		const route = findRepresentativeRoute('/portfolio');
+		const empty = { published: false, allSelected: true, emptyState: true, projectCard: false };
+		for (const defect of [
+			{ published: true },
+			{ allSelected: false },
+			{ emptyState: false },
+			{ projectCard: true },
+		]) {
+			assert.equal(resolveDefaultState(route, { ...empty, ...defect }), null);
+		}
+		const populated = {
+			published: true,
+			allSelected: true,
+			emptyState: false,
+			projectCard: true,
+			titlesMatch: true,
+			detailReached: true,
+		};
+		for (const key of Object.keys(populated)) {
+			assert.equal(resolveDefaultState(route, { ...populated, [key]: !populated[key] }), null, key);
+		}
 	});
 
 	it('returns null when no documented branch matches', () => {

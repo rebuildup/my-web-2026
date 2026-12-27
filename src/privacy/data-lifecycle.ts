@@ -217,8 +217,8 @@ export const DELETION_REQUEST_CHANNEL = {
  * The compact pointer rendered on every public page that mounts the
  * reactions widget but is NOT the home footer (Issue #370).
  *
- * The home footer carries the full `<details>` registry through
- * `PrivacyNotice`; every other reaction surface (`/about`,
+ * The Home footer links to the full notice on `/privacy`.
+ * Every other reaction surface (`/about`,
  * `/contact`, `/portfolio`, `/projects/dotfiles`, `/tools`) issues the
  * same `mw_actor_id` cookie and writes the same `reactions` rows, so
  * each of them renders this one-line pointer instead of duplicating
@@ -229,21 +229,19 @@ export const DELETION_REQUEST_CHANNEL = {
  *
  * What the sentence may and may not say
  * ------------------------------------
- *   - The cookie is issued by a reaction WRITE (`PUT`/`DELETE`
- *     `/api/v1/reactions`), not by the page load — `getHomeReactions`
- *     (GET) never sets `Set-Cookie`. The sentence therefore says
- *     「記録・解除すると」, never 「このページを開くと」.
+ *   - The first explicit add sets an HttpOnly cookie before the
+ *     reaction write. A read or removal never issues it, and a failed
+ *     write can leave the cookie without a corresponding reaction.
  *   - The analytics clause is consent-gated (`AnalyticsGate`,
- *     Issue #495): the sentence says 「同意後は」, never an unqualified
- *     "this page sends analytics".
+ *     Issue #495). A reaction is independent of analytics consent.
  *   - It names no retention number and no deletion channel — those
  *     are the registry entries' job, and restating them here would
  *     create a second source that can drift.
  */
 export const PUBLIC_COMPACT_DATA_NOTICE = {
 	statement: {
-		ja: 'このページのリアクションを記録・解除すると、訪問者識別子 Cookie（`mw_actor_id`）が発行され、同じ値がデータベースのリアクション行に保存されます。同意後は閲覧解析（Google Analytics 4）にもページ情報が送信されます。保存項目・保持期間・削除方法は「データと保持期間」の通知に記載しています。',
-		en: 'Recording or removing a reaction on this page issues the visitor-identifier cookie `mw_actor_id`, and the same value is stored in the reaction row in the database. After consent, page information is also sent to web analytics (Google Analytics 4). What is stored, how long it is kept and how it is deleted is described in the “Data and retention” notice.',
+		ja: '初めてリアクションを追加するとき、記録前に識別用の Cookie（mw_actor_id）を発行します。識別子は反応と一緒に保存します。閲覧解析は同意するまで行われません。',
+		en: 'Before recording your first reaction, we set the mw_actor_id cookie. Its identifier is stored with your reaction. Analytics does not run until consent.',
 	},
 	/**
 	 * The label of the link into the home footer notice. It restates

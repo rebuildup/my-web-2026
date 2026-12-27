@@ -24,6 +24,11 @@
 	"excludedExpressions": [
 		{
 			"path": "src/home/reactions/widget.tsx",
+			"expression": "現在、リアクションを利用できません。",
+			"reason": "runtime-message"
+		},
+		{
+			"path": "src/home/reactions/widget.tsx",
 			"expression": "リアクションは現在記録できません。時間をおいてお試しください。",
 			"reason": "runtime-message"
 		},
@@ -1578,29 +1583,6 @@
 				]
 			},
 			"note": "/now の 進行中プロジェクト節の説明（src/routes/now/Page.tsx）。文は次の行に続きます（抽出器は行単位のため、記録は先頭行に束縛されます）。説明しているのは表示している 3 指標と出所だけで、成果や優劣を主張しません。"
-		},
-		{
-			"id": "portfolio-featured-eyebrow",
-			"path": "src/routes/portfolio/index.tsx",
-			"expression": "Featured — 代表・最新",
-			"locale": "ja",
-			"dimension": "typography",
-			"reviewedAt": "2026-12-23",
-			"reviewedBy": "agent",
-			"provenance": {
-				"kind": "agent-recorded",
-				"reference": null,
-				"recordedBy": "agent",
-				"ownerConfirmation": "unconfirmed",
-				"evidence": [
-					{
-						"type": "commit",
-						"reference": "169519f6196f7123abc62d2ce4c2bfac58e0913f",
-						"note": "the release-branch head this record was written against"
-					}
-				]
-			},
-			"note": "/portfolio の featured 見出し（src/routes/portfolio/index.tsx）。並び順の説明（代表＝curated、最新＝recent）だけで、件数や順位の優劣は主張しません。"
 		},
 		{
 			"id": "stack-current-usage-emphasis",

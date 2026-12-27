@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from 'react';
 import { css, cx } from '../../../styled-system/css';
-import { PetCompanion, petSafeAreaStyle } from '../../editorial/mascot';
+import { PetCompanion } from '../../editorial/mascot';
+import { PublicLink } from '../../editorial/menu/PublicLink.tsx';
 import { EditorialIndex } from '../../editorial/primitives/blocks/EditorialIndex.tsx';
 import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
 import { PageHero } from '../../editorial/primitives/blocks/scaffold/PageHero.tsx';
@@ -39,7 +40,7 @@ import type { PortfolioProject } from '../../portfolio/data/schema.ts';
 import type { CareerEntry } from '../profile/career.ts';
 import type { SkillEntry } from '../profile/skills.ts';
 import type { AboutPageData } from '../profile/types.ts';
-import { AboutSectionSpy } from './AboutSectionSpy.tsx';
+import { AboutSectionSpy, NARRATIVE_ORDER } from './AboutSectionSpy.tsx';
 import { CareerTimeline } from './CareerTimeline.tsx';
 import { SkillsList } from './SkillsList.tsx';
 
@@ -135,14 +136,11 @@ export function AboutPage({ data, footerExtras }: AboutPageProps) {
 	const careerHistory = career.filter((entry) => entry.kind !== 'planned');
 	const careerPlans = career.filter((entry) => entry.kind === 'planned');
 	return (
-		// Issue #767 — the fixed companion occupies the bottom-right
-		// corner; the page reserves that corridor so its text never
-		// scrolls underneath. See `src/editorial/mascot/behavior/safe-area.ts`.
-		<div className={petSafeAreaStyle}>
+		<>
 			<SkipLink href="#about-main" />
 			<AboutSectionSpy />
-			<Hero identity={identity} />
 			<main id="about-main">
+				<Hero identity={identity} />
 				<IdentitySection identity={identity} />
 				<InterestsSection interests={interests} />
 				<SkillsSection skills={skills} />
@@ -153,7 +151,7 @@ export function AboutPage({ data, footerExtras }: AboutPageProps) {
 			</main>
 			<ExternalHandlesFooter handles={externalHandles} extras={footerExtras} />
 			<PetCompanion />
-		</div>
+		</>
 	);
 }
 
@@ -169,16 +167,6 @@ export function AboutPage({ data, footerExtras }: AboutPageProps) {
  * character in the text layer any more (the rail itself is
  * `aria-hidden`, so the sequence stays a visual cue).
  */
-const NARRATIVE_ORDER = [
-	'identity',
-	'interests',
-	'skills',
-	'experience',
-	'career',
-	'current',
-	'future',
-] as const;
-
 /**
  * The narrative index — the page's own seven sections, in order.
  *
@@ -474,9 +462,9 @@ function ExperienceCard({ project }: { project: PortfolioProject }) {
 				) : null}
 			</header>
 			<h3 className={cardTitleClassName}>
-				<a href={`/portfolio/${project.slug}`} className={cardTitleLinkClassName}>
+				<PublicLink href={`/portfolio/${project.slug}`} className={cardTitleLinkClassName}>
 					{project.title}
-				</a>
+				</PublicLink>
 			</h3>
 			<p lang="ja" className={css(noteSansMd)}>
 				{project.summary}

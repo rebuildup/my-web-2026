@@ -160,7 +160,6 @@ export const LEDGER_FACE = css.raw({
 export const PAGE_MEASURE_GRID = css.raw({
 	display: 'grid',
 	gridTemplateColumns: '1fr minmax(0, var(--sizes-measure-fluid)) 1fr',
-	'--gutter': { base: '{spacing.4}', md: '{spacing.6}', lg: '{spacing.8}' },
 	'& > *': { gridColumn: '2', minWidth: '0' },
 	rowGap: { base: '6', md: '8' },
 	paddingBlockEnd: { base: '6', md: '10' },
@@ -209,15 +208,11 @@ export const PAGE_CANVAS_GRID = css.raw({
  * A named `css.raw` composition is the option C-4 leaves open: the owner
  * of the track vocabulary states the tracks, a caller picks the name.
  */
-/** The hub's four faces: one column, pairs on `sm`, four across on `lg`. */
+/** One row keeps all four entrances visible before the gallery. */
 export const CATALOGUE_HUB_GRID = css.raw({
 	display: 'grid',
-	gap: { base: '2', md: '3' },
-	gridTemplateColumns: {
-		base: '1fr',
-		sm: 'repeat(2, minmax(0, 1fr))',
-		lg: 'repeat(4, minmax(0, 1fr))',
-	},
+	gap: { base: '1', md: '2' },
+	gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
 });
 
 /**
@@ -262,7 +257,6 @@ export const CATALOGUE_EXHIBIT_GRID = css.raw({
 export const PAGE_MEASURE_GRID_ROOMY = css.raw({
 	display: 'grid',
 	gridTemplateColumns: '1fr minmax(0, var(--sizes-measure-fluid)) 1fr',
-	'--gutter': { base: '{spacing.4}', md: '{spacing.6}', lg: '{spacing.8}' },
 	'& > *': { gridColumn: '2', minWidth: '0' },
 	rowGap: { base: '10', md: '12' },
 	paddingBlockEnd: { base: '6', md: '10' },

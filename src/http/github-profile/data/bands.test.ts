@@ -570,6 +570,15 @@ describe('entrance motion (§27)', () => {
 				expect(svg).toContain('animation-fill-mode:both');
 			});
 
+			it('keeps text visible and measured lengths intact even during an entrance delay', () => {
+				for (const role of ['rise', 'fade', 'pop', 'settle', 'drawx', 'drawy', 'drawarc']) {
+					const from = svg.split(`@keyframes gp-${role}{from{`)[1]?.split('}')[0];
+					expect(from).toBeTruthy();
+					expect(from).not.toMatch(/opacity:\s*0(?:;|$)|scale\w?\(0\)/);
+					if (role.startsWith('draw')) expect(from).not.toMatch(/scale|dashoffset/);
+				}
+			});
+
 			it('emits no prefers-reduced-motion kill-switch (Issue #1534)', () => {
 				expect(svg).not.toContain('prefers-reduced-motion');
 			});

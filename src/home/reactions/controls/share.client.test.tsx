@@ -8,6 +8,28 @@ afterEach(() => {
 });
 
 describe('PageShareRow', () => {
+	it('updates every service and the clipboard when the same route shows another result', async () => {
+		const original = window.location.href;
+		const write = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue(undefined);
+		try {
+			const { rerender } = render(<PageShareRow />);
+			await screen.findByRole('link', { name: 'Xで共有' });
+			window.history.pushState(null, '', '/portfolio?page=2#works');
+			rerender(<PageShareRow />);
+			const current = window.location.href;
+			await waitFor(() => {
+				const links = screen.getAllByRole('link');
+				expect(links).toHaveLength(3);
+				for (const link of links)
+					expect(link.getAttribute('href')).toContain(encodeURIComponent(current));
+			});
+			fireEvent.click(screen.getByRole('button', { name: 'リンクをコピー' }));
+			await screen.findByText('リンクをコピーしました');
+			expect(write).toHaveBeenCalledWith(current);
+		} finally {
+			window.history.replaceState(null, '', original);
+		}
+	});
 	it('shares the current page and reports a clipboard failure', async () => {
 		const writeText = vi
 			.spyOn(navigator.clipboard, 'writeText')

@@ -213,7 +213,7 @@ export const SKILLS: readonly SkillEntry[] = [
 		context: 'creative-tools',
 		evidence: [
 			{
-				label: 'MultiSlicer の仕様',
+				label: 'MultiSlicer の開発環境',
 				href: 'https://github.com/rebuildup/Ae_MultiSlicer/blob/c5bf994b6de6f562564037aed00902ef50e51fd7/README.md#L1-L4',
 			},
 			{ label: '作品紹介', href: '/portfolio/multislicer' },

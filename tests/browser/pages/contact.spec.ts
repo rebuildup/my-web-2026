@@ -22,13 +22,11 @@ import { PAGE_CONTENT_SECTIONS } from '../../../scripts/prod/smoke-routes.mjs';
  * Local D1 / R2 / Channels are not required for this spec to run.
  */
 
-/** The visitor-facing purpose labels the page may print. */
-const EXPECTED_PURPOSES = [
-	'採用・仕事の相談',
-	'技術的な話題・不具合の報告',
-	'公開した作品について',
-	'制作依頼の窓口',
-	'その他の連絡',
+// Owner-published accounts checked independently of the channel configuration.
+// The profile may require login. No private messaging path is asserted here.
+const PROFILES = [
+	['x-tech', '@361do_sleep', 'https://x.com/361do_sleep', '開発・技術'],
+	['x-design', '@361do_design', 'https://x.com/361do_design', '映像・デザイン'],
 ] as const;
 
 test.describe('/contact page composition', () => {
@@ -38,7 +36,23 @@ test.describe('/contact page composition', () => {
 		// Single h1.
 		const h1 = page.locator('h1');
 		await expect(h1).toHaveCount(1);
-		await expect(h1).toHaveText('連絡');
+		await expect(h1).toHaveText('お問い合わせ');
+
+		await expect(page).toHaveTitle('お問い合わせ / Contact — rebuildup.dev');
+		await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+			'content',
+			await page.title(),
+		);
+		await expect(page.locator('nav[aria-label="パンくず"] [aria-current="page"]')).toHaveText(
+			'お問い合わせ',
+		);
+		await expect(
+			page.locator('main section[aria-labelledby="contact-routes-heading"] a[href="/links"]'),
+		).toBeVisible();
+		const commissions = page.locator('main section[aria-labelledby="contact-elsewhere-heading"]');
+		await expect(commissions).toContainText('受付を休止');
+		await expect(commissions.locator('a')).toHaveCount(1);
+		await expect(commissions.locator('a')).toHaveAttribute('href', '/commission');
 
 		// Three sections anchored by aria-labelledby: the entry, the
 		// routes, and the two neighbouring routes.
@@ -73,61 +87,89 @@ test.describe('/contact page composition', () => {
 		expect(body).not.toMatch(/\d+\s*日前/);
 	});
 
+	test('keeps the purpose, handle and destination together when text doubles at 320px', async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 320, height: 900 });
+		await page.goto('/contact');
+		await page.evaluate(async () => {
+			document.documentElement.style.fontSize = '200%';
+			await document.fonts.ready;
+		});
+		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+			320,
+		);
+		for (const [id, handle, url, purpose] of PROFILES) {
+			const tile = page.locator(`[data-channel-id="${id}"] a`);
+			await expect(tile).toHaveText(purpose + handle);
+			await expect(tile).toHaveAttribute('href', url);
+			const fits = await tile.evaluate((link) => {
+				const bounds = link.getBoundingClientRect();
+				const contents = document.createRange();
+				contents.selectNodeContents(link);
+				return (
+					bounds.left >= 0 &&
+					bounds.right <= innerWidth &&
+					Array.from(contents.getClientRects()).every(
+						(box) => box.left >= bounds.left && box.right <= bounds.right,
+					)
+				);
+			});
+			expect(fits).toBe(true);
+		}
+	});
+
 	test('links the two neighbouring routes', async ({ page }) => {
 		await page.goto('/contact');
 		await expect(page.locator('main a[href="/links"]').first()).toBeVisible();
 		await expect(page.locator('main a[href="/commission"]').first()).toBeVisible();
 	});
 
-	test('every published channel reaches the page as a whole-tile link', async ({ page }) => {
-		await page.goto('/contact');
-
-		const list = page.locator('[data-testid="contact-channels"]');
-		const empty = page.locator('[data-testid="contact-empty"]');
-		// Wait for hydration so the populated/empty branches are read from
-		// one stabilised DOM state instead of two independent count() calls
-		// (Issue #220).
-		await expect(list.or(empty)).toBeVisible();
-		const populated = (await list.count()) > 0;
-		const emptyRendered = (await empty.count()) > 0;
-		expect(populated && emptyRendered).toBe(false);
-
-		// A red here means the shipped file publishes nothing, which is a
-		// record problem (src/contact/channels.json#active), not a stale
-		// date — there is no date in the model any more.
-		expect(populated, 'no channel reached the public /contact page').toBe(true);
-		expect(emptyRendered).toBe(false);
-
-		const tiles = list.locator('li[data-channel-id]');
-		const count = await tiles.count();
-		expect(count).toBeGreaterThan(0);
-
-		for (let i = 0; i < count; i++) {
-			const tile = tiles.nth(i);
-			const id = await tile.getAttribute('data-channel-id');
-			expect(id).toBeTruthy();
-
-			// Purpose — one of the canonical labels.
-			const tileText = await tile.innerText();
-			const matchedPurpose = EXPECTED_PURPOSES.some((purpose) => tileText.includes(purpose));
-			expect(matchedPurpose, `tile ${id} must state its purpose`).toBe(true);
-
-			// The whole tile is the link, and it names what it opens.
-			const link = tile.locator('a[data-testid="contact-channel-link"]');
-			await expect(link).toHaveCount(1);
-			const href = await link.getAttribute('href');
-			expect(href).toMatch(/^https:\/\//);
-			await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-			await expect(link).toHaveAttribute('target', '_blank');
-
-			// No repository as a personal contact route (owner decision
-			// 2026-12-24).
-			expect(href, `tile ${id} points at a repository`).not.toMatch(/github\.com/);
+	test('shows only the correct profile for each purpose, with no implied private intake', async ({
+		page,
+	}) => {
+		const result = await page.goto('/contact');
+		const html = await result?.text();
+		expect(html).toBeTruthy();
+		expect(html).not.toMatch(
+			/x\.com\/samuido|verifiedDaysAgo|unverifiableCount|verified_at|channels\.json|re-verified|re-verification|x-samuido/,
+		);
+		const main = page.locator('main#main');
+		const list = main.getByTestId('contact-channels');
+		await expect(list).toBeVisible();
+		await expect(main.getByTestId('contact-empty')).toHaveCount(0);
+		await expect(main.getByTestId('contact-channel-link')).toHaveCount(PROFILES.length);
+		await expect(main.locator('a[href^="https://"]')).toHaveCount(PROFILES.length);
+		await expect(main).toContainText('公開の返信');
+		await expect(main).toContainText('個人情報');
+		await expect(main).toContainText('非公開の相談窓口は掲載していません');
+		await expect(
+			main.locator('a[href*="/intent/"], a[href*="/messages/"], a[href^="mailto:"]'),
+		).toHaveCount(0);
+		await expect(main).toContainText('受付を休止');
+		await expect(main).not.toContainText(/採用|その他の連絡|見積もり|返信は各アカウント|DMで/);
+		for (const [id, handle, url, purpose] of PROFILES) {
+			const anchor = list.locator(`[data-channel-id="${id}"] a`);
+			await expect(anchor).toHaveCount(1);
+			await expect(anchor).toHaveText(purpose + handle);
+			await expect(anchor).toHaveAccessibleName(new RegExp(`${purpose}.*${handle}`));
+			await expect(anchor).toHaveAttribute('href', url);
+			await expect(anchor).toHaveAttribute('rel', 'noopener noreferrer');
+			await expect(anchor).toHaveAttribute('target', '_blank');
+			await expect(anchor.locator('svg path').first()).toHaveAttribute('d', /\S+/);
 		}
-
-		// How many routes: the owner publishes a handful, so the page is
-		// one screen of tiles, not a directory.
-		expect(count).toBeLessThanOrEqual(6);
+		await main.locator('a[href="/links"]').click();
+		await expect(page).toHaveURL(/\/links$/);
+		for (const [, handle, url] of PROFILES) {
+			await expect(page.locator(`main a[href="${url}"]`)).toContainText(handle);
+		}
+		const back = page.locator('main a[href="/contact"]');
+		await expect(back).toHaveCount(1);
+		await expect(back).toContainText('お問い合わせ');
+		await back.click();
+		await expect(page).toHaveURL(/\/contact$/);
+		await expect(list).toBeVisible();
+		await expect(main.locator('a[href="/commission"]')).toHaveCount(1);
 	});
 });
 
@@ -139,6 +181,6 @@ test.describe('home -> /contact CTA', () => {
 		// Click-through — actually navigate to /contact.
 		await link.click();
 		await expect(page).toHaveURL(/\/contact$/);
-		await expect(page.locator('h1')).toHaveText('連絡');
+		await expect(page.locator('h1')).toHaveText('お問い合わせ');
 	});
 });

@@ -549,51 +549,54 @@ test.describe('/contact — the channel list (Issue #394)', () => {
 });
 
 /* ---------------------------------------------------------------------------
- * The one and only `<dialog>` — the reaction picker
+ * The reaction picker and the independent consent explanation
  * ------------------------------------------------------------------------- */
 
 test.describe('/ — the reactions picker dialog (Issue #394)', () => {
-	test('the only dialog surface is the reactions picker, and this deployment states which state it is in', async ({
+	test('distinguish the reaction picker from consent and report an unavailable picker', async ({
 		page,
 	}) => {
 		await page.goto('/');
-		const dialogs = page.locator('dialog');
-		const dialogCount = await dialogs.count();
-		for (let index = 0; index < dialogCount; index += 1) {
-			await expect(dialogs.nth(index)).toHaveAttribute('aria-label', 'Add a reaction');
-		}
-
+		await expect(page.locator('[data-reactions-target]')).toBeVisible();
+		await expect(page.getByText('リアクションを読み込んでいます。')).toHaveCount(0);
+		const details = page.locator('dialog#analytics-consent-detail');
+		await expect(details).toHaveCount(1);
+		await expect(details).toHaveAttribute('aria-label', 'アクセス解析について');
+		await expect(details).toBeHidden();
+		const picker = page.locator('dialog[aria-label="Add a reaction"]');
+		await expect(
+			page.locator('dialog:not(#analytics-consent-detail):not([aria-label="Add a reaction"])'),
+		).toHaveCount(0);
 		const trigger = page.getByTestId('home-reactions-open-picker');
-		if (dialogCount === 0) {
-			// The picker in `src/home/reactions/widget.tsx` is the only
-			// `<dialog>` in this repository, and it renders only in a
-			// deployment that has the home consumer API key (without it
-			// the widget shows the "reactions disabled" marker). A
-			// deployment without the key has no dialog element at all,
-			// so the contract states that case explicitly instead of
-			// skipping.
+		if ((await picker.count()) === 0) {
+			// A failed read must be announced. A missing widget or a
+			// pending skeleton is not a valid disabled state.
 			await expect(
-				page.getByText(/reactions disabled/i).first(),
+				page.getByText('現在、リアクションを利用できません。'),
 				'without the picker there must be the documented disabled marker, not a silent gap',
 			).toBeVisible();
 			await expect(trigger).toHaveCount(0);
 			return;
 		}
 
-		await expect(trigger).toHaveCount(1);
+		await expect(picker).toHaveCount(1);
+		await expect(picker).toBeHidden();
+		await expect(trigger).toBeVisible();
 	});
 
 	test('the picker dialog keeps the focus inside and returns it to the trigger on Escape', async ({
 		page,
 	}) => {
 		await page.goto('/');
+		await expect(page.locator('[data-reactions-target]')).toBeVisible();
+		await expect(page.getByText('リアクションを読み込んでいます。')).toHaveCount(0);
 		const trigger = page.getByTestId('home-reactions-open-picker');
 		if ((await trigger.count()) === 0) {
 			// No subject in this deployment (the dialog is not rendered).
 			// The test above already pins that the absence is a
 			// documented state; here the state is stated instead of
 			// skipping.
-			await expect(page.getByText(/reactions disabled/i).first()).toBeVisible();
+			await expect(page.getByText('現在、リアクションを利用できません。')).toBeVisible();
 			return;
 		}
 

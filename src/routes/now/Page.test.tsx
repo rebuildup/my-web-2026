@@ -187,7 +187,8 @@ describe('NowPage (Issue #1557)', () => {
 	it('closes with Button transitions to contact and portfolio', () => {
 		const html = render([PRIMARY]);
 		expect(html).toContain('href="/contact"');
-		expect(html).toContain('Contact を見る');
+		expect(html).toContain('用件別の連絡先');
+		expect(html).not.toContain('仕事の相談');
 		expect(html).toContain('href="/portfolio"');
 	});
 });

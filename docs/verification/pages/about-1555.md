@@ -1,4 +1,6 @@
-# `/about` を Home のデザイン言語で再構成 — 実測記録
+# `/about` を Home のデザイン言語で再構成 — 旧案の記録
+
+> 785782a2d2 までの事後評価です。見出しや列数による改善判定は撤回しました。現行の採否は [#1740 の比較条件](https://github.com/rebuildup/my-web-2026/issues/1740#issuecomment-8098588065) に従い、Home から作例に到達し、本人の担当範囲と出典を確かめられるかを [#1737](https://github.com/rebuildup/my-web-2026/pull/1737) で再評価しています。
 
 Issue #1555（親 #1551、v0.26.3 本番再監査）。owner 指摘は
 

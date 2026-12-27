@@ -40,6 +40,38 @@ import { makeSignature } from 'better-auth/crypto';
 import { executeBatch } from '../../../scripts/d1/driver.mjs';
 
 /**
+ * The fixture's fixed identities and keys.
+ *
+ * Issue #1703 — this declaration was dropped when the module moved from
+ * `scripts/admin/` to `tests/browser/admin/`, although the matrices below
+ * and `authorization.spec.ts` still read it. It is a *declaration*, not an
+ * unused export: `API_MATRIX`, `seedAdminAuthzFixture()`,
+ * `assertFixtureAuthenticates()` and `markerOutcomeMatches()` all key off
+ * these ids, and knip cannot see the spec's named import across
+ * `.ts` → `.mjs`, which is how the breakage slipped through.
+ */
+export const FIXTURE = Object.freeze({
+	adminUserId: 'e2e-authz-admin',
+	adminEmail: 'authz-admin@e2e.invalid',
+	memberUserId: 'e2e-authz-member',
+	memberEmail: 'authz-member@e2e.invalid',
+	inviteeEmail: 'authz-invitee@e2e.invalid',
+	keyName: 'authz-e2e-key',
+	/** Opaque session tokens for the two fixture identities. */
+	adminToken: 'e2e-authz-admin-session-token',
+	memberToken: 'e2e-authz-member-session-token',
+	acceptToken: 'authz-e2e-accept-token-aaaaaaaaaaaa',
+	counterKey: 'authz-e2e',
+	/**
+	 * Reactions targets are registry-gated (Issue #934): the fixture
+	 * uses the registered `home-page` key rather than the counter key,
+	 * which is not a reaction target and is refused with
+	 * `invalid_target` before the scope check can matter.
+	 */
+	reactionTargetKey: 'home-page',
+});
+
+/**
  * Admin UI routes and the outcome each identity gets.
  *
  * `page` = 200 HTML rendered for that identity.
@@ -194,6 +226,24 @@ function runLocalBatch(statements) {
  * would silently degrade into anonymous ones.
  */
 export const LOCAL_FALLBACK_SECRET = 'better-auth-secret-12345678901234567890';
+
+/**
+ * Two throwaway API-key plaintexts for the fixture run, generated per
+ * call so no credential is ever committed or printed. Restored after
+ * the `scripts/admin/` → `tests/browser/admin/` move dropped the
+ * definition while `seedAdminAuthzFixture()` kept calling it
+ * (Issue #1733 — same defect class as the `FIXTURE` declaration in
+ * Issue #1703).
+ */
+function generateApiKeyPlaintexts() {
+	const bytes = new Uint8Array(24);
+	crypto.getRandomValues(bytes);
+	const suffix = Buffer.from(bytes).toString('hex');
+	return {
+		access_counter: `mk_e2elocal_${suffix}_a`,
+		reactions: `mk_e2elocal_${suffix}_r`,
+	};
+}
 
 /**
  * Write the fixture identities and the private rows into the local D1

@@ -449,14 +449,9 @@ describe('check-stale-content-review — the shipped registry', () => {
 	 * genuinely future date (a typo, a hand-edited year) still
 	 * fails here until someone moves this line deliberately.
 	 */
-	// Bumped deliberately when the release cycle records new reviews: the
-	// current release's copy repair (Issue #1632) recorded five expressions
-	// on 2026-12-23, and this line must stay at least as recent as the
-	// newest record. Issue #1558 then re-pointed the /activity closing band
-	// at /contact's published routes (the same claim, the pointer's word
-	// aligned), recorded on 2026-12-24. A genuinely future date still fails
-	// here.
-	const SHIPPED_TODAY = '2026-12-24';
+	// The paused intake statement was checked against #1699 on this UTC
+	// date. The record explicitly carries no owner confirmation.
+	const SHIPPED_TODAY = '2026-12-26';
 
 	it('parses and validates', () => {
 		const registry = readJson(join(REPO_ROOT, REGISTRY_PATH));

@@ -1,9 +1,40 @@
 /// <reference path="../../node_modules/@cloudflare/vitest-plugin/types/cloudflare-test.d.ts" />
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { ABOUT_LINKS } from '../about/profile/links.ts';
+import { type PublicContactChannel, resolveContactProfiles } from './labels.ts';
 import { ContactPage } from './page.tsx';
-import { getPublishedPublicChannels } from './public.ts';
-import type { PublicContactChannel } from './public.ts';
+import { getPublishedChannels } from './public.ts';
+
+function getPublishedPublicChannels() {
+	return resolveContactProfiles(getPublishedChannels(), ABOUT_LINKS);
+}
+
+// A generic https URL and a nonempty purpose allowed an unrelated user.
+describe('published contact purposes (#1739)', () => {
+	it('includes only the two owner profiles, associated with the right work', () => {
+		expect(
+			getPublishedPublicChannels().map(({ id, handle, purpose, url }) => [
+				id,
+				handle,
+				purpose,
+				url,
+			]),
+		).toEqual([
+			['x-tech', '@361do_sleep', 'technical', 'https://x.com/361do_sleep'],
+			['x-design', '@361do_design', 'design', 'https://x.com/361do_design'],
+		]);
+	});
+	it('does not describe a profile visit as a private inbox, an open commission or a hiring route', () => {
+		const html = renderToStaticMarkup(<ContactPage channels={getPublishedPublicChannels()} />);
+		expect(html).toContain('受付を休止');
+		expect(html).toContain('公開の返信');
+		expect(html).toContain('個人情報');
+		expect(html).not.toMatch(
+			/採用|x\.com\/samuido|linkedin\.com|いずれも本人|その他の連絡|DMで|見積もり/,
+		);
+	});
+});
 
 /**
  * The states a visitor can receive from `/contact` (Issues #832, #832,
@@ -24,12 +55,10 @@ import type { PublicContactChannel } from './public.ts';
  */
 
 const CHANNEL: PublicContactChannel = {
-	id: 'example',
-	label: 'X (Example)',
-	service: 'x',
+	id: 'x-tech',
 	handle: '@example',
 	purpose: 'technical',
-	url: 'https://example.com/',
+	url: 'https://x.com/example',
 };
 
 /** Internal identifiers that must never reach a visitor. */
@@ -46,26 +75,36 @@ describe('/contact page composition', () => {
 
 	it('renders one h1 naming the page', () => {
 		expect(html.match(/<h1/g) ?? []).toHaveLength(1);
-		expect(html).toContain('連絡');
+		expect(html).toMatch(/<h1\b[^>]*>お問い合わせ<\/h1>/);
+	});
+
+	it('states the public boundary before choosing a profile and keeps browsing separate from commissions', () => {
+		expect(html).toContain('非公開の相談窓口は掲載していません');
+		expect(html.indexOf('公開の返信')).toBeLessThan(html.indexOf('data-channel-id'));
+		const start = html.indexOf('制作依頼');
+		expect(start).toBeGreaterThan(html.indexOf('href="/links"'));
+		expect(html.slice(start)).toContain('受付を休止');
+		expect(html.slice(start)).toContain('href="/commission"');
+		expect(html.slice(start)).not.toMatch(/https:\/\/x\.com|href="\/links"/);
 	});
 
 	it('renders each published channel as a whole-tile external link', () => {
 		expect(html).toContain('data-testid="contact-channels"');
-		expect(html).toContain('data-channel-id="example"');
+		expect(html).toContain('data-channel-id="x-tech"');
 		// The anchor wraps the tile content — service, handle and purpose
 		// are INSIDE the link, so the accessible name is the visible text
 		// (SC 2.5.3).
 		const link = html.match(/<a[^>]*data-testid="contact-channel-link"[^>]*>.*?<\/a>/s)?.[0] ?? '';
-		expect(link).toContain('X (Example)');
+		expect(link).toContain('<svg');
 		expect(link).toContain('@example');
-		expect(link).toContain('技術的な話題・不具合の報告');
-		expect(link).toContain('href="https://example.com/"');
+		expect(link).toContain('開発・技術');
+		expect(link).toContain('href="https://x.com/example"');
 		expect(link).toContain('rel="noopener noreferrer"');
 		expect(link).toContain('target="_blank"');
 	});
 
 	it('names the purpose of every route', () => {
-		expect(html).toContain('技術的な話題・不具合の報告');
+		expect(html).toContain('開発・技術');
 	});
 
 	it('does not print a repository path or a schema field name', () => {
@@ -97,6 +136,7 @@ describe('/contact empty state', () => {
 	it('renders the empty marker and no tile', () => {
 		expect(html).toContain('data-testid="contact-empty"');
 		expect(html).not.toContain('data-channel-id');
+		expect(html).not.toMatch(/X プロフィール|公開の返信|x\.com/);
 	});
 
 	it('still names the route that always exists', () => {
@@ -122,9 +162,7 @@ describe('the shipped channel file', () => {
 
 	it('publishes no repository as a personal contact route', () => {
 		for (const channel of channels) {
-			expect(channel.service, `${channel.id} is a repository, not a contact route`).not.toBe(
-				'github',
-			);
+			expect(new URL(channel.url).hostname).toBe('x.com');
 		}
 	});
 

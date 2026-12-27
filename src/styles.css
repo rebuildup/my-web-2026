@@ -297,34 +297,27 @@
 	 * declaration and fails the gate.
 	 */
 	:root {
-		scroll-padding: var(--about-section-spy-offset, 0px) 0
+		/* The section index sits below the public header on About.
+		 * Both surfaces must clear the same focused or linked target. */
+		scroll-padding: calc(var(--public-nav-offset, 0px) + var(--about-section-spy-offset, 0px)) 0
 			max(
 				var(--analytics-consent-offset, 0px),
 				var(--pet-overlay-offset, 0px),
 				var(--pet-summon-offset, 0px)
 			)
 			0;
-		/*
-		 * Focus / anchor clearance under the sticky public bar
-		 * (WCAG 2.2 SC 2.4.11 Focus Not Obscured).
-		 *
-		 * A sticky bar owns the top of the scrollport, and the browser
-		 * parks a focused element (or an in-page anchor target) at the
-		 * viewport edge — under the bar. This longhand reserves the bar's
-		 * own height, which the bar publishes as `--public-nav-offset`
-		 * (src/editorial/menu/PublicNav.tsx measures itself, so the room
-		 * follows the strip / panel breakpoint swap); `5rem` covers the
-		 * frame before that effect runs and every document without the
-		 * bar (Home).
-		 *
-		 * Declared here — in the same `:root` block as the shorthand
-		 * above, after it — because the shorthand resets all four sides,
-		 * and because the gate that checks this chain reads the shipped
-		 * stylesheet under `src/**` (scripts/check-a11y/visible.mjs): an
-		 * offset whose consumer lives outside the shipped tree is an open
-		 * chain that reserves nothing.
-		 */
-		scroll-padding-block-start: var(--public-nav-offset, 5rem);
+	}
+
+	/* Reserve the bar before hydration on pages that actually have one. */
+	:root:has([data-public-nav]) {
+		--public-nav-offset: 3.5rem;
+	}
+
+	/* The header is already visible. Applying its own clearance to
+	 * focused links would scroll the document before history records it. */
+	[data-public-nav] :is(a, button) {
+		scroll-margin: calc(-1 * (var(--public-nav-offset, 0px) + var(--about-section-spy-offset, 0px)))
+			0 0;
 	}
 
 	body {

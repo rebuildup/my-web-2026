@@ -139,9 +139,9 @@ export const AUDITED_ROUTES: readonly AuditedRoute[] = [
 	},
 	{
 		path: '/contact',
-		title: 'Contact — rebuildup.dev',
+		title: 'お問い合わせ / Contact — rebuildup.dev',
 		expect: 'pass',
-		note: 'Contact — the form surface a visitor writes into.',
+		note: 'Contact links to the owner profiles, with no intake form.',
 	},
 	{
 		path: '/portfolio',
@@ -169,7 +169,7 @@ export const AUDITED_ROUTES: readonly AuditedRoute[] = [
 	},
 	{
 		path: '/tools',
-		title: 'Tools — my-web-2026',
+		title: 'ツール / Tools — rebuildup.dev',
 		expect: 'pass',
 		note: 'Tool index — the host shell of the Tool surfaces.',
 	},

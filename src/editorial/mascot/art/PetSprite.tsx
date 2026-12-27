@@ -256,8 +256,7 @@ export function PetSprite() {
 
 	/**
 	 * The edges the sprite stays inside. The bottom one follows the
-	 * analytics-consent surface, so the character rests above a band or a
-	 * pill instead of on top of it (Issue #783).
+	 * analytics-consent surface, so the character rests above the open band (Issue #783).
 	 */
 	const insets = useMemo<PetTravelInsets>(
 		() => ({ inline: PET_POSITION_MARGIN, blockEnd: restingBlockEndInset(consentOffset) }),
@@ -378,7 +377,7 @@ export function PetSprite() {
 	}, []);
 
 	// A consent surface that changes shape — the panel collapsing into its
-	// pill after a decision, or a band replacing it — moves the bottom edge
+	// in-flow button or opening again — moves the bottom edge
 	// after the position is already known. The stored ratio keeps its
 	// relative place; the CLAMP is what stops a position that is now below
 	// the new edge from resting under the surface.
@@ -573,6 +572,108 @@ export function PetSprite() {
 	// reading column leaves the full box clear, so the growth returns.
 	const wideViewport = useWideViewport();
 	const scale = active && wideViewport ? 1 : REST_SCALE;
+	// Follow the actual box, including the consent inset and a saved drag
+	// position. Observe reading surfaces as well as controls: a chart is
+	// information even when it isn't a link. No per-scroll layout walks.
+	const [obscuresContent, setObscuresContent] = useState(false);
+	useEffect(() => {
+		const box = boxRef.current;
+		if (!box || dragging || typeof IntersectionObserver === 'undefined') return;
+		const selector = [
+			'a[href], button, input, textarea, select, summary, [role="button"], [contenteditable], output, label',
+			'h1,h2,h3,h4,h5,h6,p,li,dt,dd,pre,blockquote,figcaption,th,td,time,small,span,legend',
+			'img:not([alt=""]), video, iframe, canvas, [role="img"], [role="alert"], dialog[open]',
+		].join(',');
+		const overlapping = new Set<Element>();
+		let observer: IntersectionObserver;
+		// A closed tooltip still has a box. Only visible content should
+		// displace the companion, including when opacity changes in place.
+		const refresh = () => {
+			for (const element of overlapping) {
+				const style = getComputedStyle(element);
+				if (style.visibility === 'visible' && style.opacity !== '0') {
+					setObscuresContent(true);
+					return;
+				}
+			}
+			setObscuresContent(false);
+		};
+		function onTransition(event: TransitionEvent) {
+			if (
+				event.propertyName === 'opacity' &&
+				event.target instanceof Element &&
+				overlapping.has(event.target)
+			)
+				refresh();
+		}
+		function watch(element: Element) {
+			if (!element.closest('[aria-hidden="true"]')) observer.observe(element);
+		}
+		const observeCorner = () => {
+			observer?.disconnect();
+			overlapping.clear();
+			const right = position
+				? position.x + FRAME_WIDTH
+				: document.documentElement.clientWidth - insets.inline;
+			const bottom = position
+				? position.y + FRAME_HEIGHT
+				: document.documentElement.clientHeight - insets.blockEnd;
+			// The transform origin is the bottom right. Account for growth
+			// before a hover so the animation cannot toggle its own visibility.
+			const maxScale = wideViewport ? 1 : REST_SCALE;
+			const margin = [
+				FRAME_HEIGHT * maxScale - bottom,
+				right - document.documentElement.clientWidth,
+				bottom - document.documentElement.clientHeight,
+				FRAME_WIDTH * maxScale - right,
+			];
+			observer = new IntersectionObserver(
+				(entries, source) => {
+					if (source !== observer) return;
+					for (const entry of entries) {
+						if (!entry.target.isConnected) source.unobserve(entry.target);
+						if (
+							entry.target.isConnected &&
+							entry.isIntersecting &&
+							entry.boundingClientRect.width > 0 &&
+							entry.boundingClientRect.height > 0
+						) {
+							overlapping.add(entry.target);
+						} else overlapping.delete(entry.target);
+					}
+					refresh();
+				},
+				{ rootMargin: margin.map((value) => `${value}px`).join(' ') },
+			);
+			for (const element of document.querySelectorAll(selector)) watch(element);
+		};
+		observeCorner();
+		const changes = new MutationObserver((records) => {
+			for (const element of overlapping) {
+				if (!element.isConnected) {
+					overlapping.delete(element);
+					observer.unobserve(element);
+				}
+			}
+			refresh();
+			for (const record of records) {
+				for (const node of record.addedNodes) {
+					if (!(node instanceof Element)) continue;
+					if (node.matches(selector)) watch(node);
+					for (const child of node.querySelectorAll(selector)) watch(child);
+				}
+			}
+		});
+		changes.observe(document.body, { childList: true, subtree: true });
+		document.addEventListener('transitionend', onTransition);
+		window.addEventListener('resize', observeCorner);
+		return () => {
+			document.removeEventListener('transitionend', onTransition);
+			window.removeEventListener('resize', observeCorner);
+			changes.disconnect();
+			observer.disconnect();
+		};
+	}, [dragging, position, wideViewport, insets.blockEnd, insets.inline]);
 	const positionStyle: CSSProperties =
 		position === null
 			? {
@@ -584,7 +685,11 @@ export function PetSprite() {
 	return (
 		<div
 			className={overlayStyle}
-			style={{ ...positionStyle, transform: `scale(${scale})` }}
+			style={{
+				...positionStyle,
+				transform: `scale(${scale})`,
+				visibility: !dragging && obscuresContent ? 'hidden' : undefined,
+			}}
 			aria-hidden="true"
 			// Issue #1162 — the overlay's own box is what the
 			// narrow-viewport contract is about (it must rest at the

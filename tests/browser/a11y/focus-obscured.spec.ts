@@ -1,120 +1,147 @@
-import { expect, test } from '@playwright/test';
+import { type Page, expect, test } from '@playwright/test';
 
 /**
- * Focus-obscured regression spec (Issue #1616, WCAG 2.2 SC 2.4.11).
- *
- * The public bar became sticky, so it owns the top of the scrollport.
- * A sticky bar silently violates SC 2.4.11 Focus Not Obscured unless
- * the document reserves the bar's own height: the browser parks a
- * focused element — or an in-page anchor target — at the viewport
- * edge, which is exactly under the bar.
- *
- * The chain has two halves and neither is optional:
- *
- *   1. the bar MEASURES itself and publishes `--public-nav-offset`
- *      (so the reserved room follows the strip / panel swap at every
- *      breakpoint instead of restating a literal);
- *   2. the document CONSUMES it as `scroll-padding-block-start`
- *      (`src/styles.css`).
- *
- * `scripts/check-a11y/visible.mjs` checks the shape of that chain
- * statically. This spec checks it in a browser, where both halves
- * actually have to agree.
- *
- * What this spec decides (machine-checked)
- *   - the computed `scroll-padding-block-start` equals the bar's own
- *     box height (the reserved room is neither smaller nor arbitrary),
- *   - the value follows a breakpoint swap, so the reservation tracks
- *     the bar instead of a literal,
- *   - an in-page anchor target lands at or below the bar's bottom
- *     edge — the target is not obscured (SC 2.4.11),
- *   - a document WITHOUT the bar keeps the documented 5rem fallback.
- *
- * What this spec does not decide (human evaluation)
- *   - whether 5rem is enough room for a reader's own zoom / text size;
- *     the fallback is a floor, and the measured value replaces it as
- *     soon as the bar exists.
- *   - how the page LOOKS after the jump (reading position, rhythm).
+ * Check both ends of the scroll compensation chain in the browser
+ * (Issue #1616, SC 2.4.11). At the top of About the bar alone is
+ * sticky. Once the section index appears, a focused or linked target
+ * must clear both surfaces. Neither occupies any space on Home.
  */
-
-/** The bar's own box height, or null when the document has no bar. */
-async function barHeight(page: import('@playwright/test').Page): Promise<number | null> {
+async function barHeight(page: Page) {
 	return page.evaluate(() => {
 		const bar = document.querySelector('nav[aria-label="Public"]');
-		return bar ? Math.round(bar.getBoundingClientRect().height) : null;
+		return bar ? Math.ceil(bar.getBoundingClientRect().height) : null;
 	});
 }
 
-/** The computed `scroll-padding-block-start`, in px. */
-async function scrollPadding(page: import('@playwright/test').Page): Promise<number> {
+async function scrollPadding(page: Page) {
 	return page.evaluate(() =>
 		Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingBlockStart),
 	);
 }
 
-test.describe('public shell — the sticky bar reserves its own height (Issue #1616, SC 2.4.11)', () => {
-	test('the document consumes the height the bar publishes', async ({ page }) => {
-		await page.goto('/about');
-		const bar = await barHeight(page);
-		expect(bar, 'the public bar is mounted on a public page').not.toBeNull();
-		expect(bar).toBeGreaterThan(0);
-		expect(
-			await scrollPadding(page),
-			'the reserved room must be the bar, not a literal that drifted from it',
-		).toBe(bar);
-	});
-
-	test('the reservation follows a breakpoint swap instead of a literal', async ({ page }) => {
+test.describe('public shell scroll compensation (Issue #1616)', () => {
+	test('the document reserves the measured bar height across reflow', async ({ page }) => {
 		await page.setViewportSize({ width: 1280, height: 900 });
-		await page.goto('/about');
-		const desktop = { bar: await barHeight(page), padding: await scrollPadding(page) };
-		expect(desktop.padding).toBe(desktop.bar);
+		await page.goto('/about', { waitUntil: 'domcontentloaded' });
+		await expect(page.getByTestId('public-nav-desktop')).toBeVisible();
+		await expect(page.getByTestId('analytics-consent')).toBeVisible();
+		const desktop = await barHeight(page);
+		expect(desktop).toBeGreaterThan(0);
+		await expect.poll(() => scrollPadding(page)).toBe(desktop);
 
 		await page.setViewportSize({ width: 390, height: 844 });
-		const mobile = { bar: await barHeight(page), padding: await scrollPadding(page) };
-		expect(mobile.padding, 'the narrow bar is shorter, so the reservation must shrink too').toBe(
-			mobile.bar,
-		);
-		expect(
-			mobile.bar,
-			'the two breakpoints must actually differ, or this test proves nothing about re-measurement',
-		).not.toBe(desktop.bar);
+		await expect(page.getByRole('button', { name: 'Open menu' })).toBeVisible();
+		const mobile = await barHeight(page);
+		expect(mobile).toBeGreaterThan(0);
+		await expect.poll(() => scrollPadding(page)).toBe(mobile);
+		await page.evaluate(() => {
+			document.documentElement.style.fontSize = '150%';
+		});
+		await expect.poll(() => barHeight(page)).toBeGreaterThan(mobile ?? 0);
+		const enlarged = await barHeight(page);
+		await expect.poll(() => scrollPadding(page)).toBe(enlarged);
 	});
 
-	test('an in-page anchor lands at the bar edge, not under it', async ({ page }) => {
-		await page.goto('/about');
-		const targetId = await page.evaluate(
-			() => document.querySelector('h2[id], section[id]')?.id ?? null,
-		);
-		expect(targetId, 'the measured surface has an addressable section').not.toBeNull();
-		if (!targetId) return;
+	for (const width of [1280, 390]) {
+		for (const arrival of ['direct', 'introduction']) {
+			test(`an About section from ${arrival} clears both bars on first arrival at ${width}px`, async ({
+				page,
+			}) => {
+				await page.setViewportSize({ width, height: 900 });
+				const fragment = '#about-section-career';
+				await page.goto(arrival === 'direct' ? `/about${fragment}` : '/about', {
+					waitUntil: 'domcontentloaded',
+				});
+				await expect(page.getByTestId('analytics-consent')).toBeVisible();
+				if (arrival === 'introduction') {
+					await expect(page.locator('[data-section-spy]')).toBeHidden();
+					await page.locator(`main a[href="${fragment}"]`).first().press('Enter');
+				}
+				const target = page.locator(fragment);
+				const strip = page.locator('[data-section-spy="visible"]');
+				await expect(strip).toBeVisible();
+				await expect(target).toBeFocused();
+				await expect(target).toBeInViewport({ ratio: 0.99 });
+				await expect
+					.poll(() =>
+						target.evaluate((heading) => {
+							const label = heading.getBoundingClientRect();
+							const top = document
+								.querySelector('[data-section-spy]')
+								?.getBoundingClientRect().bottom;
+							return top !== undefined && label.top >= top - 1;
+						}),
+					)
+					.toBe(true);
+			});
+		}
 
-		await page.evaluate((id) => {
-			window.location.hash = `#${id}`;
-		}, targetId);
-		await page.waitForTimeout(400);
+		for (const [fragment, id] of [
+			['about-section-works', 'about-section-experience'],
+			['about-works', 'about-section-experience'],
+			['about-section-record', 'about-section-career'],
+			['about-record', 'about-section-career'],
+			['about-skills', 'about-section-skills'],
+		]) {
+			test(`legacy #${fragment} exposes the requested heading at ${width}px`, async ({ page }) => {
+				await page.setViewportSize({ width, height: 900 });
+				await page.goto(`/about#${fragment}`, { waitUntil: 'domcontentloaded' });
+				await expect(page.getByTestId('analytics-consent')).toBeVisible();
+				await expect(page.locator('[data-section-spy="visible"]')).toBeVisible();
+				const heading = page.locator(`h2#${id}`);
+				await expect(heading).toBeInViewport({ ratio: 0.99 });
+				await expect
+					.poll(() =>
+						heading.evaluate((el) => {
+							const bar = document.querySelector('[data-section-spy="visible"]');
+							if (!bar) return false;
+							const rect = el.getBoundingClientRect();
+							return (
+								rect.top >= bar.getBoundingClientRect().bottom - 1 &&
+								el.contains(document.elementFromPoint(rect.left + 10, rect.top + rect.height / 2))
+							);
+						}),
+					)
+					.toBe(true);
+			});
+		}
 
-		const position = await page.evaluate((id) => {
-			const target = document.getElementById(id);
-			const bar = document.querySelector('nav[aria-label="Public"]');
-			if (!target) return null;
-			return {
-				top: Math.round(target.getBoundingClientRect().top),
-				barBottom: bar ? Math.round(bar.getBoundingClientRect().bottom) : 0,
-			};
-		}, targetId);
-		expect(position, 'the anchor target still exists after the jump').not.toBeNull();
-		if (!position) return;
+		test(`a section link clears the bar and section index at ${width}px`, async ({ page }) => {
+			await page.setViewportSize({ width, height: 900 });
+			await page.goto('/about', { waitUntil: 'domcontentloaded' });
+			await expect(page.getByTestId('analytics-consent')).toBeVisible();
+			const target = page.locator('#about-section-career');
+			await target.evaluate((heading) => {
+				window.scrollBy(0, heading.getBoundingClientRect().top - innerHeight * 0.375);
+			});
+			const index = page.locator('[data-section-spy="visible"]');
+			await expect(index).toBeVisible();
+			const edge = await index.evaluate((strip) => Math.ceil(strip.getBoundingClientRect().bottom));
+			await expect.poll(() => scrollPadding(page)).toBe(edge);
+			await index.locator('a[href="#about-section-career"]').press('Enter');
+			await expect(page).toHaveURL(/#about-section-career$/);
+			await expect
+				.poll(() => target.evaluate((el) => Math.round(el.getBoundingClientRect().top)))
+				.toBeGreaterThanOrEqual(edge - 1);
+			await expect(target).toBeInViewport();
+			// A jump back to the hero can skip every heading. The section
+			// index must release both the breadcrumbs and its reserved space.
+			await page.evaluate(() => window.scrollTo(0, 0));
+			await expect(index).toBeHidden();
+			const bar = await barHeight(page);
+			await expect.poll(() => scrollPadding(page)).toBe(bar);
+			const home = page.locator('nav[aria-label="パンくず"] a').first();
+			await expect(home).toBeInViewport();
+			await home.click({ trial: true, timeout: 5000 });
+		});
+	}
 
-		expect(
-			position.top,
-			'the target must not be parked under the bar (SC 2.4.11)',
-		).toBeGreaterThanOrEqual(position.barBottom - 1);
-	});
-
-	test('a document without the bar keeps the documented fallback', async ({ page }) => {
-		await page.goto('/');
-		expect(await barHeight(page), 'Home composes its own shell, not the public bar').toBeNull();
-		expect(await scrollPadding(page), 'the fallback is 5rem = 80px').toBe(80);
+	test('Home releases the reserved space after leaving a reading page', async ({ page }) => {
+		await page.goto('/about', { waitUntil: 'domcontentloaded' });
+		await expect(page.getByTestId('analytics-consent')).toBeVisible();
+		await page.locator('nav[aria-label="Public"] a[href="/"]').first().click();
+		await expect(page).toHaveURL(/\/$/);
+		expect(await barHeight(page)).toBeNull();
+		await expect.poll(() => scrollPadding(page)).toBe(0);
 	});
 });

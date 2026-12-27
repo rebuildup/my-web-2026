@@ -19,7 +19,7 @@ test.describe('links — /links inventory', () => {
 		const res = await page.goto('/links');
 		expect(res?.status()).toBe(200);
 
-		await expect(page.locator('h1')).toHaveText('リンク集 / Links');
+		await expect(page.locator('h1')).toHaveText('リンク集');
 
 		// Every declared group renders its rows. The group identity is
 		// `aria-labelledby` on the section, which both presentations
@@ -65,7 +65,10 @@ test.describe('links — /links inventory', () => {
 		expect(body).not.toMatch(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}/);
 		expect(await page.locator('form').count()).toBe(0);
 		// Contact-shaped requests route to /contact, not to an address.
-		await expect(page.locator('a[href="/contact"]').first()).toBeVisible();
+		const contact = page.locator('main a[href="/contact"]');
+		await expect(contact).toHaveCount(1);
+		await expect(contact).toContainText('用件別');
+		await expect(page.locator('main a[href="/commission"]')).toContainText('受付休止中');
 	});
 
 	test('emits the contracted canonical and Open Graph metadata', async ({ page }) => {

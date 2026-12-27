@@ -199,7 +199,7 @@ export const AUDIENCE_PURPOSE_SECTIONS: readonly AudiencePurposeSection[] = [
 				],
 				[
 					'問い合わせ',
-					'/contact の re-verified 済み channel',
+					'/contact の用件別プロフィール',
 					'src/contact/ の判定結果',
 					'用途と channel。未検証の channel は書かない',
 				],

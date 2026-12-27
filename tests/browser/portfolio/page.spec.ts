@@ -88,11 +88,10 @@ test.describe('portfolio — list (/portfolio) — committed snapshot smoke', ()
 		expect(res?.status()).toBe(200);
 		const h1 = page.locator('h1#portfolio-heading');
 		await expect(h1).toBeVisible();
-		// Issue #1556 gave the page ONE heading that names the catalogue
-		// and the view on screen (「制作物 — 映像 / Video · 74」); the view
-		// name is part of the heading, not a chip beside it.
-		await expect(h1).toContainText('制作物');
-		await expect(h1).toContainText('All');
+		await expect(h1).toHaveText('制作物');
+		await expect(
+			page.locator('nav[aria-label="見方 / Views"] [aria-current="page"]'),
+		).toContainText('すべて');
 	});
 
 	test('renders the four-view hub and the seed projects', async ({ page }) => {
@@ -114,15 +113,10 @@ test.describe('portfolio — list (/portfolio) — committed snapshot smoke', ()
 	});
 
 	test('toggling a facet updates the URL (?facets=...) and SSR state', async ({ page }) => {
-		// The chip click is delegated to `router.navigate(...)` inside
-		// FacetFilter.tsx; the URL update is a side effect we don't
-		// pin from this test (TanStack Router same-route navigation is
-		// covered by the unit tests for `useSearch` / `useNavigate`).
-		// This test pins the SSR contract: when `?facets=develop` is
-		// in the URL, the chip is `aria-pressed="true"` after a full
-		// reload — that is the canonical entry point for sharing /
-		// bookmarking a filtered view.
-		await page.goto('/portfolio?facets=develop');
+		await page.goto('/portfolio');
+		await expect(page.getByTestId('analytics-consent')).toBeVisible();
+		await page.getByText('種類で絞り込む').click();
+		await page.getByRole('link', { name: '開発を追加' }).click();
 
 		await expect(page).toHaveURL(/[?&]facets=develop(&|$)/);
 		// The active filter is stated in words, with the way back beside it.

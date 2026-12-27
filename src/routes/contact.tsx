@@ -1,59 +1,28 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { ABOUT_LINKS } from '../about/profile/links.ts';
+import { contactDescription, resolveContactProfiles } from '../contact/labels.ts';
 import { getContactChannels } from '../contact/load.ts';
 import { ContactPage } from '../contact/page.tsx';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
 import { PageClosing } from '../editorial/primitives/blocks/PageClosing.tsx';
 import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
-import { getCompactPrivacyNotice } from '../home/privacy/load.ts';
-import { getHomeReactions } from '../home/public.ts';
-import { ReactionsWidget } from '../home/reactions/widget.tsx';
+import { loadPageReactions } from '../home/public.ts';
+import { PageReactions } from '../home/reactions/widget.tsx';
 
-/**
- * `/contact` route (Issue #103, Issue #199, rebuilt by Issue #1558).
- *
- * Contract (owner decision 2026-12-24, recorded on Issue #1558):
- *
- *   - The page exists so a visitor can pick a route to reach the
- *     person. It lists the channels the owner PUBLISHED
- *     (`src/contact/channels.json#active`) and states what each is for.
- *   - Publication is the gate, not elapsed time. There is no
- *     `verified_at` in the record and no date in the payload, the meta
- *     description or the rendered text.
- *   - A repository is not a contact route: the site's own source used
- *     to be the only listed channel, and it is retired.
- *   - No form submit (no backend endpoint), no pricing, no invented
- *     address.
- *
- * The data layer (`src/contact/public.ts`) is the sole place that reads
- * `channels.json` and runs the gate; the route calls
- * `getContactChannels()` once and passes the projected result down.
- *
- * Chrome convention (Issue #199, revised by Issue #1616). The shared
- * header is mounted once at the `__root` level — see
- * `src/routes/about.tsx` for the rationale. This route renders only its
- * own `<Breadcrumbs />` / `<BreadcrumbJsonLd />`.
- */
+// Compose the public profile directory and the narrower contact choice here.
 export const CONTACT_REACTIONS_TARGET = 'contact-page';
 
 export const Route = createFileRoute('/contact')({
 	loader: async () => {
-		const { channels } = await getContactChannels();
-		const [reactions, privacyNotice] = await Promise.all([
-			getHomeReactions({ data: { target: CONTACT_REACTIONS_TARGET } }),
-			// Issue #370 — compact data-notice pointer for the reaction
-			// surface below (see `src/routes/about.tsx`).
-			getCompactPrivacyNotice(),
-		]);
-		return { channels, reactions, privacyNotice };
+		const { channels: choices } = await getContactChannels();
+		const channels = resolveContactProfiles(choices, ABOUT_LINKS);
+		const reactions = loadPageReactions(CONTACT_REACTIONS_TARGET);
+		return { channels, reactions };
 	},
-	head: () => {
-		const title = 'Contact — rebuildup.dev';
-		// Issue #1558 — the description states what the page is for. The
-		// old one led with 「re-verified」, which described the owner's
-		// audit clock rather than anything a visitor can use.
-		const description =
-			'公開している連絡経路の一覧です。各アカウントの用途を添えているので、用件に合うものを選べます。';
+	head: ({ loaderData }) => {
+		const title = 'お問い合わせ / Contact — rebuildup.dev';
+		const description = contactDescription(loaderData?.channels ?? []);
 		return {
 			meta: [
 				{ charSet: 'utf-8' },
@@ -72,7 +41,7 @@ export const Route = createFileRoute('/contact')({
 });
 
 function ContactRoute() {
-	const { channels, reactions, privacyNotice } = Route.useLoaderData();
+	const { channels, reactions } = Route.useLoaderData();
 	return (
 		<>
 			<Breadcrumbs className={breadcrumbsChrome} />
@@ -82,8 +51,8 @@ function ContactRoute() {
 			    the reaction widget on the reading measure, the retention
 			    pointer as its footnote. Not a hand-rolled wrapper. */}
 			<PageClosing
-				reactions={<ReactionsWidget data={reactions} />}
-				notice={<PrivacyNoticeCompact {...privacyNotice} bare />}
+				reactions={<PageReactions target={CONTACT_REACTIONS_TARGET} data={reactions} />}
+				notice={<PrivacyNoticeCompact />}
 			/>
 		</>
 	);

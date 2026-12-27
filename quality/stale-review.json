@@ -24,6 +24,11 @@
 	"excludedExpressions": [
 		{
 			"path": "src/home/reactions/widget.tsx",
+			"expression": "現在、リアクションを利用できません。",
+			"reason": "runtime-message"
+		},
+		{
+			"path": "src/home/reactions/widget.tsx",
 			"expression": "リアクションは現在記録できません。時間をおいてお試しください。",
 			"reason": "runtime-message"
 		},
@@ -34,34 +39,6 @@
 		}
 	],
 	"expressions": [
-		{
-			"id": "about-video-commission-parked",
-			"path": "src/about/profile/data.ts",
-			"expression": "依頼制の映像 / デザイン制作を継続的に受ける mode は、現時点では parked。需要と制作余力が見合ったときに再開する。",
-			"locale": "ja",
-			"dimension": "prose",
-			"reviewedAt": "2026-10-22",
-			"reviewedBy": "agent",
-			"provenance": {
-				"kind": "agent-recorded",
-				"reference": null,
-				"recordedBy": "agent",
-				"ownerConfirmation": "unconfirmed",
-				"evidence": [
-					{
-						"type": "commit",
-						"reference": "6db891ada9c5b596380d82019bf112223e831650",
-						"note": "the commit that introduced this record"
-					},
-					{
-						"type": "owner-comment",
-						"reference": "https://github.com/rebuildup/my-web-2026/issues/437#issuecomment-6337569318",
-						"note": "the owner-account comment states that the registry review dates are fields the owner fills in, that an agent filled some of them in on the basis of merge permission (agent がマージ権限を根拠に代理記入したレコードがあり), and that the owner is yet to check and correct them."
-					}
-				]
-			},
-			"note": "First entry of `ABOUT_DATA.future.parked` (src/about/profile/data.ts:88). The state it claims — the commissioned video / design production mode is parked — is a decision record rather than a measurement, and it changes when the owner reopens the mode."
-		},
 		{
 			"id": "breadcrumb-now-label-1109",
 			"path": "src/editorial/menu/route-labels.ts",
@@ -1057,29 +1034,6 @@
 			"note": "reason が not-found / not-public の場合の表示 (src/projects/unavailable-text.ts:11-12、NOT_PUBLIC)。リポジトリが公開されていないという状態と、表示している内容が最新ではないという状態の 2 つを述べている。公開状態は同期が記録した availability が根拠であり、この文だけからリポジトリの実状態は確認できない。"
 		},
 		{
-			"id": "skills-unity-past-summary",
-			"path": "src/about/profile/skills.ts",
-			"expression": "U-16 プログラミングコンテスト向けのゲーム制作で使用。現在の制作 toolchain には含まれない。",
-			"locale": "ja",
-			"dimension": "prose",
-			"reviewedAt": "2026-11-19",
-			"reviewedBy": "agent",
-			"provenance": {
-				"kind": "agent-recorded",
-				"reference": null,
-				"recordedBy": "agent",
-				"ownerConfirmation": "unconfirmed",
-				"evidence": [
-					{
-						"type": "issue",
-						"reference": "https://github.com/rebuildup/my-web-2026/issues/391",
-						"note": "Issue #391 rebuilt the skills list as evidence-linked items; this record covers the new committed data file and awaits owner confirmation like every agent-recorded row."
-					}
-				]
-			},
-			"note": "Summary of the past-use Unity entry. The claim is that Unity is not in the current toolchain; it must be revisited if Unity work resumes."
-		},
-		{
 			"id": "skills-usage-current-label",
 			"path": "src/about/profile/skills.ts",
 			"expression": "現在使用",
@@ -1147,80 +1101,6 @@
 				]
 			},
 			"note": "Page title of /now. Not a time-sensitive claim: it names the surface, it does not assert a date."
-		},
-		{
-			"id": "activity-closing-description-1297",
-			"path": "src/routes/activity/Page.tsx",
-			"expression": "タイムラインの元データは portfolio の case study と現在地の記録にも展開しています。仕事の相談・掲載の訂正は contact の連絡経路からどうぞ。",
-			"locale": "ja",
-			"dimension": "prose",
-			"reviewedAt": "2026-12-24",
-			"reviewedBy": "agent",
-			"provenance": {
-				"kind": "agent-recorded",
-				"reference": null,
-				"recordedBy": "agent",
-				"ownerConfirmation": "unconfirmed",
-				"evidence": [
-					{
-						"type": "issue",
-						"reference": "https://github.com/rebuildup/my-web-2026/issues/1297",
-						"note": "Issue #1297 — /activity closing band. The sentence routes corrections through /contact, whose channels are the freshness-gated verified set (src/contact/channels.json + the 30-day gate of src/contact/schema.ts); it claims no channel name and no freshness number of its own."
-					},
-					{
-						"type": "issue",
-						"reference": "https://github.com/rebuildup/my-web-2026/issues/1558",
-						"note": "Issue #1558 — /contact の公開基準が「30 日で再検証した channel」から「owner が公開した連絡経路」に変わり、/contact は verified の語彙を持たなくなった。この文の指し先の語だけを合わせた（主張は変更していない: 展開先は portfolio の case study と活動タイムライン、訂正の窓口は /contact である）。owner 確認は未取得。"
-					}
-				]
-			},
-			"note": "Closing-band description of /activity. The pointer now names what /contact actually publishes (the owner-published routes) instead of a verification set that no longer exists (Issue #1558)."
-		},
-		{
-			"id": "now-closing-description-1297",
-			"path": "src/routes/now/Page.tsx",
-			"expression": "現在地の記録は portfolio の case study",
-			"locale": "ja",
-			"dimension": "prose",
-			"reviewedAt": "2026-11-28",
-			"reviewedBy": "agent",
-			"provenance": {
-				"kind": "agent-recorded",
-				"reference": null,
-				"recordedBy": "agent",
-				"ownerConfirmation": "unconfirmed",
-				"evidence": [
-					{
-						"type": "issue",
-						"reference": "https://github.com/rebuildup/my-web-2026/issues/1297",
-						"note": "Issue #1297 — /now closing band. Same contact-freshness basis as the /activity closing record: corrections route through /contact's verified channel set only.（Issue #1522 — この文は src/routes/now.tsx から src/routes/now/Page.tsx への抽出で移動した。文字列は同一バイトで、レビュー日・判定は引き継ぐ。）"
-					}
-				]
-			},
-			"note": " /now の結びの段落（src/routes/now/Page.tsx:877）。文は次の 2 行に続きます（`と活動タイムラインにも展開しています。…contact の verified channel からどうぞ。`）。抽出器は行単位のため、記録は先頭行に束縛されます。主張しているのは展開先（portfolio の case study と活動タイムライン）と、訂正の窓口が contact の verified channel であることの 2 点だけです。"
-		},
-		{
-			"id": "about-skills-context-past-1296",
-			"path": "src/about/profile/skills.ts",
-			"expression": "現在の toolchain には含まれない、完了した制作での使用。",
-			"locale": "ja",
-			"dimension": "prose",
-			"reviewedAt": "2026-11-28",
-			"reviewedBy": "agent",
-			"provenance": {
-				"kind": "agent-recorded",
-				"reference": null,
-				"recordedBy": "agent",
-				"ownerConfirmation": "unconfirmed",
-				"evidence": [
-					{
-						"type": "issue",
-						"reference": "https://github.com/rebuildup/my-web-2026/issues/1296",
-						"note": "Issue #1296 — about skills context grouping. The sentence describes the 'past' context bucket (skills used in completed work, not in the current toolchain); it is a grouping label, not a dated claim."
-					}
-				]
-			},
-			"note": "Context-group description for the 'past' skills bucket in SkillsList (src/about/profile/skills.ts SKILL_CONTEXTS). Defines the bucket's membership rule; carries no date or freshness claim."
 		},
 		{
 			"id": "commission-request-description",
@@ -1313,6 +1193,52 @@
 				]
 			},
 			"note": "/profiles/stack の強調句（src/routes/profiles/StackPage.tsx）。抽出器が行内の JSX 断片まで含めるため、記録も表示テキストを含む行全体に束縛されます。主張は「現在使用している」という時制だけで、期間や習熟度は述べません。"
+		},
+		{
+			"id": "about-new-work-intake",
+			"path": "src/about/profile/data.ts",
+			"expression": "開発・映像・デザインの新規制作依頼は、現在受け付けていません。",
+			"locale": "ja",
+			"dimension": "prose",
+			"reviewedAt": "2026-12-27",
+			"reviewedBy": "agent",
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed",
+				"evidence": [
+					{
+						"type": "commit",
+						"reference": "785782a2d244818739b06c09dcf674791226da75",
+						"note": "source revision reviewed for this proposal"
+					}
+				]
+			},
+			"note": "自己紹介の受付表示を制作依頼の休止案内と照合。#1699 で窓口を再検査し、本人確認は別途必要。"
+		},
+		{
+			"id": "contact-intake-paused-1558",
+			"path": "src/contact/page.tsx",
+			"expression": "現在、受付を休止しています。<TextLink href=\"/commission\">制作分野と作例</TextLink>",
+			"locale": "ja",
+			"dimension": "prose",
+			"reviewedAt": "2026-12-27",
+			"reviewedBy": "agent",
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed",
+				"evidence": [
+					{
+						"type": "issue",
+						"reference": "https://github.com/rebuildup/my-web-2026/pull/1699#issuecomment-8098806538",
+						"note": "制作依頼の休止と、受付中の印象を与える案内の撤回。制作分野の紹介と区別した。"
+					}
+				]
+			},
+			"note": "問合せから制作依頼へ進む前に休止を伝える。受付を再開する場合は両画面と検索・共有の説明を合わせて変更する。本人による文言承認は未取得。"
 		}
 	]
 }

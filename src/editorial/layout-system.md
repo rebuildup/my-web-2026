@@ -367,24 +367,21 @@ Rules:
 ### 5.1 `Container`
 
 Centered (`margin-inline: auto`), with the width variants of §5.0.
-Only `fullBleed` adds `padding-inline`; the two capped variants put
-the gutter inside the width, so a nested wrapper can never subtract it
-twice.
+Only `fullBleed` adds `padding-inline`. The two capped variants reserve
+the gutter in their width. Measure once per column. A nested Container
+would subtract the gutter again on small screens.
 
 | Variant | Max width | Use |
 | --- | --- | --- |
 | `default` | `sizes.measure-fluid` (800px, never wider than viewport − 2 × gutter) | reading column, notices, editorial body |
-| `wide` | `sizes.page-fluid` (1024px, same gutter rule) | utility / index surfaces; what `PageSection` renders by default |
+| `wide` | `sizes.page-fluid` (1024px, same gutter rule) | utility and gallery surfaces |
 | `fullBleed` | none (gutter as `padding-inline`) | galleries, media-led bands |
 
-Every page section's content sits inside it (via `PageSection`, which
-renders `wide` unless the page opts into a variant through its
-`containerVariant` prop — Issue #1522). A reading-focused page whose
-sections are prose-shaped (e.g. `/about`, Issue #1521; `/now` ·
-`/activity`, Issue #1522) passes `containerVariant="default"` to its
-`PageSection`s / `PageHero` and composes the whole page on the 800 px
-reading column; index- and utility-shaped pages keep the default
-`wide` canvas.
+`PageSection` uses the reading measure by default. Set
+`containerVariant="wide"` for gallery sections. `PageClosing` restores
+the reading measure for reactions and the notice. Use `measuredByParent`
+when a grid or a footer already provides that column. See
+[page coordinates](../../docs/domain/surface/page-coordinates.md).
 
 ### 5.2 `Grid` presets
 
@@ -392,8 +389,9 @@ reading column; index- and utility-shaped pages keep the default
 | --- | --- | --- | --- | --- |
 | `columns=1` | 1fr | 1fr | 1fr | single flow |
 | `columns=2` | 1fr | repeat(2, minmax(0,1fr)) | same | pairs, 2-up lists |
-| `columns=3` | 1fr | repeat(2, …) | repeat(3, …) | card triads |
+| `columns=3` | repeat(2, …) | repeat(2, …) | repeat(3, …) | paired cards on phones |
 | `columns=4` | 1fr | repeat(2, …) | repeat(4, …) | dense indexes |
+| `columns=5` | 1fr | repeat(2, …) | repeat(3, …) | portfolio and tool cards |
 | `split` | 1fr | 1fr | `minmax(0,4fr) minmax(0,8fr)` | heading/content editorial split |
 
 `gap` accepts spacing tokens only (`1 2 4 6 10 16 24 32`), named by

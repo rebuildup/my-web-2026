@@ -1,0 +1,119 @@
+import type { PortfolioProject } from './schema.ts';
+
+/**
+ * Some older public records have no structured stack. Match the
+ * project's own implementation note before using the reviewed
+ * catalogue notes. These describe the pictured edition, even when
+ * today's repository has changed its name or implementation.
+ */
+const legacyTools = new Map<string, string>([
+	['stretch-v01', 'After Effects / C++'],
+	['stretch-v02', 'After Effects / C++'],
+	['shinkansen', 'p5.js'],
+	['sep-color', 'After Effects / C++'],
+	['rgbdelay', 'After Effects / C++'],
+	['prototype', 'Pixi.js / WebGL'],
+	['my-web-2025', 'React / Next.js'],
+	['m5-clock', 'M5Stack / C++'],
+	['pomodoroom', 'React Bits（Dock）'],
+	['liteglow', 'After Effects / C++'],
+	['kosen-fes-2025', 'React / TypeScript / Vite'],
+	['isogasii-editor', 'ChatGPT API'],
+	['foldlayers', 'After Effects / AEGP / C++'],
+	['flashbeat', 'Unity / C#'],
+	['code-type', 'p5.js'],
+	['border', 'After Effects'],
+	['baramoji', 'After Effects / ExtendScript'],
+	['multislicer', 'After Effects / C++'],
+	['aulymo-v01', 'After Effects'],
+	['aulymo-v02', 'After Effects / Premiere Pro'],
+	['aulymo-v03', 'After Effects'],
+]);
+
+export function workTechnologies(project: PortfolioProject): readonly string[] {
+	if (project.technologies.length > 0) return project.technologies;
+	if (project.slug === 'ac-test') return ['Rust', 'cargo-compete', 'YAML'];
+	const note = project.implementationMd
+		?.match(/^### 技術構成[ \t]*\r?\n(?:[ \t]*\r?\n)*([^\r\n]+)/m)?.[1]
+		?.trim();
+	if (note && note.length <= 160 && !/^(?:#|[-*+]\s)|[<>\[\]]|:\/\//.test(note))
+		return note.split(' / ');
+	return legacyTools.get(project.slug)?.split(' / ') ?? [];
+}
+
+// On the compact index these product names and screenshots alone
+// do not identify their different jobs. Keep the fuller description,
+// technologies and period on the exhibit and work pages.
+const purposes = new Map<string, string>([
+	['ty-plus', 'プリセット管理'],
+	['my-web-2026', '個人サイト'],
+	['herdr-t3', '端末の操作画面'],
+	['herdr-plugins', '端末の拡張機能'],
+	['ae-a8n', 'AE操作の自動化'],
+	['ae-test', 'AEの自動テスト'],
+	['ae-devtools', 'AEの開発環境'],
+	['react-compiler-marker-cli', '最適化の確認'],
+	['looker', '録画・画像の整理'],
+	['ac-test', '競技用テスト作成'],
+	['ube-kosen-map', '立体キャンパス図'],
+	['flashbeat-v02', 'リズムゲーム'],
+]);
+
+export function workPurpose(project: PortfolioProject): string | undefined {
+	return project.facets.includes('develop') ? purposes.get(project.slug) : undefined;
+}
+
+// Keep first-person project notes intact. Descriptions in an index
+// cannot rely on their original date, nearby screenshot or old host.
+const introductions = new Map<string, string>([
+	[
+		'my-web-2025',
+		'2025 年版の個人サイト。2026 年のリニューアル前に使っていた、作品とツールの公開サイトです。',
+	],
+	['prototype', '映像演出とともに文字を打つタイピングゲームです。'],
+	[
+		'pomodoroom',
+		'作業時間を段階的に延ばせるタイマーです。メモや画像を置ける作業画面を作りました。',
+	],
+	['isogasii-demo', '単語にポインターを合わせると類義語が出る作文エディターの試作です。'],
+	['isogasii-editor', 'ページ形式の文書を作る作文エディターです。利用には API キーが必要です。'],
+	['sep-color', 'レイヤーの不透明な部分を、線や円で塗り分けるエフェクトです。'],
+	['stretch-v01', '画像の一部を引き伸ばすエフェクトです。'],
+	['stretch-v02', '画像を斜めにも引き伸ばせるようにした、Stretch の第 2 版です。'],
+	['shinkansen', '曲に合わせた動きをコードで作り、映像に組み込みました。'],
+	['aulymo-v03', '歌詞に自動で動きを付ける After Effects スクリプト「Aulymo」の更新版です。'],
+]);
+export function workIntroduction(project: PortfolioProject): string {
+	return introductions.get(project.slug) ?? project.summary;
+}
+
+// Only promote an exact, author-linked repository from a case study.
+// A reference to somebody else's dependency is not the work's source.
+const repoBySlug = new Map<string, string>([
+	['my-web-2025', 'my-web-2025'],
+	['sep-color', 'Ae_sep_color'],
+	['liteglow', 'LiteGlow'],
+	['multislicer', 'Ae_MultiSlicer'],
+]);
+
+export function articleRepo(project: PortfolioProject): string | null {
+	const repo = repoBySlug.get(project.slug);
+	if (!repo) return null;
+	const url = `https://github.com/rebuildup/${repo}`;
+	return [project.implementationMd, project.evidenceMd].some((field) =>
+		field?.includes(`](${url})`),
+	)
+		? url
+		: null;
+}
+
+const renamedSources = new Map<string, string>([
+	['https://github.com/rebuildup/herdr-t3', 'hoxay'],
+	['https://github.com/rebuildup/herdr-plugins', 'hoxay-plugins'],
+]);
+export function currentRepo(url: string): { url: string; label: string } | undefined {
+	const repo = renamedSources.get(url);
+	return repo
+		? { url: `https://github.com/rebuildup/${repo}`, label: `GitHub（現 ${repo}）` }
+		: undefined;
+}

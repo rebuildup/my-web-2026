@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import type { ComponentPropsWithoutRef } from 'react';
 import { css, cx } from '../../../../styled-system/css';
+import { PublicLink } from '../../menu/PublicLink.tsx';
 import { controlMotionClass, focusRing } from '../type/shared-styles';
 import { useControlHoverMotion } from './control-hover.ts';
 
@@ -24,16 +25,9 @@ import { useControlHoverMotion } from './control-hover.ts';
  *
  * ## Two navigation contracts (Issue #1616)
  *
- * - default — a plain `<a href>`. The browser's own navigation, which
- *   is correct for external URLs, downloads, a `target`-bearing link
- *   and any caller that is not part of the router's tree.
- * - `to` — a TanStack Router `<Link>`. The SAME face and the SAME
- *   interaction contract, but an internal transition: no document
- *   reload, and the surrounding chrome keeps its DOM identity. The
- *   public header needs this (Issue #1616: the shell must not reload
- *   between public pages); every other caller stays router-free, so the
- *   primitive does not couple the design system to the router unless a
- *   caller asks for it.
+ * - `href` — PublicLink routes the public reading pages and Home
+ *   in place. Other destinations keep native browser navigation.
+ * - `to` — an explicit router target, used by the persistent menu.
  *
  * Promoted from the owner-edited Home (Issue #1484, port of #1478),
  * where this shape carries the hero identity link, the social icon
@@ -176,5 +170,5 @@ export function ControlLink({
 	if (to !== undefined) {
 		return <Link to={to} {...props} {...interaction} className={classes} />;
 	}
-	return <a href={href} {...props} {...interaction} className={classes} />;
+	return <PublicLink href={href} {...props} {...interaction} className={classes} />;
 }

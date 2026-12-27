@@ -67,9 +67,8 @@ import {
  *
  * Facts are unchanged from #390: no prices, no estimate calculator,
  * no intake form, no response-time claims, no e-mail addresses.
- * Contact routes live in `src/contact/channels.json` behind the
- * fail-closed freshness gate; this page links to `/contact`, it
- * does not restate an address.
+ * The contact page selects active profiles by purpose. This page
+ * links to `/contact` and does not restate an address.
  */
 
 /** One in-panel entry row (services): hairline above, first is flush. */

@@ -83,10 +83,7 @@
  *   5. A rule may be EXEMPT for one declared unit, and the exemption
  *      is a declaration with a reason, not a quiet hole. It exists
  *      for the case where another contract already declares the
- *      state this gate would report: `/tools` renders no `main`
- *      landmark because the browser-compat contract expects
- *      `main: 'none'` for that route (Issue #288) — it is a
- *      full-viewport iframe shell. The exemption names the rule and
+ *      state this gate would report. The exemption names the rule and
  *      the contract it comes from, the report PRINTS it, and an
  *      exemption without a reason (or one naming a rule the gate does
  *      not decide) excuses nothing and is reported as
@@ -108,7 +105,6 @@
  */
 
 import { readFileSync, readdirSync } from 'node:fs';
-import { runGate } from '../../lib/gate-main.mjs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -118,6 +114,7 @@ import {
 	stripComments,
 	toRepoPath,
 } from '../../lib/files/source-scan.mjs';
+import { runGate } from '../../lib/gate-main.mjs';
 
 /** The rules this gate decides, in report order. */
 export const RULES = [
@@ -235,29 +232,12 @@ export const PAGE_UNITS = [
 		kind: 'page',
 		files: ['src/routes/tools.index.tsx'],
 		note: 'the Tools index page',
-		// The browser-compat contract states this route's landmark
-		// state explicitly — `main: 'none'` — and Issue #785 kept that
-		// decision when it abolished the Issue #288 chrome removal: the
-		// nav and breadcrumbs came back, the content landmark did not.
-		// The exemption keeps that contract intact instead of letting
-		// this gate report it as a defect, and the report PRINTS the
-		// exemption with this reason, so it cannot disappear silently.
-		// It excuses the missing landmark only: a second `main`, a
-		// missing `<h1>` or a skipped heading level on this page is
-		// still reported.
-		exemptRules: [
-			{
-				rule: 'page-missing-landmark',
-				reason:
-					"the browser-compat contract expects `main: 'none'` for this route, which Issue #785 kept when it restored the chrome",
-			},
-		],
 	},
 	{
 		id: 'tools-detail',
-		kind: 'component',
+		kind: 'page',
 		files: ['src/routes/tools.$slug.tsx'],
-		note: 'the Tool embed host shell — an iframe host with NO site chrome on the states that show a Tool (owner decision 2026-11-05, Issue #911: the frame owns the whole viewport) and no page-level landmark; the 404 / 準備中 / blocked placeholders still carry nav + breadcrumbs, and no state owns a page outline — the document title is the route head',
+		note: 'the recovery pages share a single main and heading. The working iframe owns its full viewport (#911), verified separately in the Worker tests.',
 	},
 	{
 		id: 'contact',

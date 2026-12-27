@@ -1,7 +1,7 @@
 /**
  * Raw design tokens for my-web-2026.
  *
- * `panda.config.ts` imports these via its `theme.extend.tokens` block.
+ * `panda.config.ts` uses the site palette and extends the other token scales.
  * Components should not reference raw tokens directly; consume the
  * semantic layer in `src/editorial/type/semantic-tokens.ts` instead.
  * The exception is the appearance-independent motion vocabulary

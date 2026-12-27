@@ -61,7 +61,7 @@ export const Spread: Story = {
 		eyebrow: '02 — Next',
 		title: 'この活動について話す',
 		titleEn: 'Keep in touch',
-		description: '仕事の相談・掲載の訂正は contact の verified channel からどうぞ。',
+		description: '仕事の相談・掲載の訂正は contact の連絡経路からどうぞ。',
 		variant: 'spread',
 		children: (
 			<div

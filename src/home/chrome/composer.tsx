@@ -194,7 +194,7 @@ const subsectionDescriptionClassName = /*#__PURE__*/ css({
  *                       right now" — so they share one `<h2>` instead
  *                       of consuming three of the page's judgements
  *                       (Issue #764 IA proposal §5.2, Issue #884).
- *   - 03 — Contact     (re-verified public channels only)
+ *   - 03 — Contact     (published profiles by purpose)
  *   - Footer            (edition / identity / index / privacy notice)
  *
  * The companion character (Issue #274) is NOT a section: owner
@@ -511,7 +511,7 @@ export function HomePage({ data, locale, timeZone, selectedWorksBand }: HomePage
 						eyebrow="03 — Contact"
 						title="お問い合わせ"
 						titleEn="Contact"
-						description="現在 re-verified されている contact channel だけを掲載しています。Channel には用途別の説明が添えてあります。"
+						description="公開している連絡経路を、それぞれの用件とあわせて一覧しています。"
 						variant="spread"
 					>
 						<Button as="a" href="/contact" variant="primary" data-testid="home-contact-link">

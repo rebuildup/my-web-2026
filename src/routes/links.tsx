@@ -5,7 +5,7 @@ import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
 
 /**
- * `/links` — verified external-link inventory (Issue #390).
+ * `/links` — published external-link inventory (Issue #390).
  *
  * Thin route per the obligation contract: the inventory lives in
  * `src/about/profile/links.ts` (repo-controlled, owner-published accounts
@@ -29,7 +29,7 @@ export const Route = createFileRoute('/links')({
 	head: () => {
 		const title = 'リンク集 / Links — rebuildup.dev';
 		const description =
-			'公開している外部アカウントとサイト内ページの一覧。連絡先は /contact の verified channel を参照。';
+			'samuido の作品、配布先、公開プロフィールをまとめています。連絡は用件別の案内から確認できます。';
 		const url = 'https://rebuildup.dev/links';
 		return {
 			meta: [

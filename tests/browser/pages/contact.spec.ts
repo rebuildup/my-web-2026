@@ -2,34 +2,31 @@ import { expect, test } from '@playwright/test';
 import { PAGE_CONTENT_SECTIONS } from '../../../scripts/prod/smoke-routes.mjs';
 
 /**
- * `/contact` route E2E (Issue #103).
+ * `/contact` route E2E (Issue #103, rebuilt by Issue #1558).
  *
  * Two scopes:
  *
- *   1. Smoke — page loads, hero h1 + canonical section heading
- *      + channel list (or empty-state) render correctly.
- *   2. Channel-list contract — each rendered channel row carries
- *      label / purpose / verified-relative label / external link.
- *      No row may omit the purpose field; this enforces the
- *      "用途を明示" requirement from the Issue scope.
+ *   1. Composition — one `h1`, the page's three named sections, a
+ *      `main` landmark and the skip link.
+ *   2. Route contract — every published channel reaches the page as a
+ *      whole-tile external link carrying a purpose and a handle, and
+ *      the page carries none of the verification-ledger vocabulary the
+ *      owner retired (no 「検証」, no relative day count, no
+ *      「re-verified」).
  *
  * The channel data layer is `src/contact/channels.json` (repo-
- * controlled). The local webServer / production origin both read
- * the same JSON, so the contract holds in both modes. This spec
- * does NOT seed any state — it relies on whatever the bundled
- * channels.json produces after the display-validity gate (Issue
- * #833: audit-due channels stay listed; only inactive or
- * unverifiable records are excluded).
+ * controlled). The local webServer and the production origin both read
+ * the same file, so the contract holds in both modes. This spec seeds no
+ * state.
  *
  * Local D1 / R2 / Channels are not required for this spec to run.
  */
 
-const EXPECTED_PURPOSES = [
-	'採用のお問い合わせ',
-	'技術的な議論',
-	'配布・公開について',
-	'制作依頼の受け付け',
-	'その他',
+// Owner-published accounts checked independently of the channel configuration.
+// The profile may require login. No private messaging path is asserted here.
+const PROFILES = [
+	['x-tech', '@361do_sleep', 'https://x.com/361do_sleep', '開発・技術'],
+	['x-design', '@361do_design', 'https://x.com/361do_design', '映像・デザイン'],
 ] as const;
 
 test.describe('/contact page composition', () => {
@@ -39,86 +36,140 @@ test.describe('/contact page composition', () => {
 		// Single h1.
 		const h1 = page.locator('h1');
 		await expect(h1).toHaveCount(1);
-		await expect(h1).toHaveText('Contact');
+		await expect(h1).toHaveText('お問い合わせ');
 
-		// Two sections anchored by aria-labelledby.
+		await expect(page).toHaveTitle('お問い合わせ / Contact — rebuildup.dev');
+		await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+			'content',
+			await page.title(),
+		);
+		await expect(page.locator('nav[aria-label="パンくず"] [aria-current="page"]')).toHaveText(
+			'お問い合わせ',
+		);
+		await expect(
+			page.locator('main section[aria-labelledby="contact-routes-heading"] a[href="/links"]'),
+		).toBeVisible();
+		const commissions = page.locator('main section[aria-labelledby="contact-elsewhere-heading"]');
+		await expect(commissions).toContainText('受付を休止');
+		await expect(commissions.locator('a')).toHaveCount(1);
+		await expect(commissions.locator('a')).toHaveAttribute('href', '/commission');
+
+		// Three sections anchored by aria-labelledby: the entry, the
+		// routes, and the two neighbouring routes.
 		//
 		// Scoped to the page subtree (Issue #664): root-layout chrome
 		// such as the GA4 consent panel is a named `<section>` too, and
 		// is not a section of this page.
 		const sections = page.locator(PAGE_CONTENT_SECTIONS);
-		await expect(sections).toHaveCount(2);
+		await expect(sections).toHaveCount(3);
 		await expect(sections.nth(0)).toHaveAttribute('aria-labelledby', 'contact-hero-title');
-		await expect(sections.nth(1)).toHaveAttribute('aria-labelledby', 'channels-heading');
+		await expect(sections.nth(1)).toHaveAttribute('aria-labelledby', 'contact-routes-heading');
+		await expect(sections.nth(2)).toHaveAttribute('aria-labelledby', 'contact-elsewhere-heading');
 
 		// Skip-to-content + main landmark.
 		await expect(page.locator('a[href="#main"]')).toHaveCount(1);
 		await expect(page.locator('main#main')).toBeVisible();
 	});
 
-	test('does NOT expose pricing / commission / shop affordance', async ({ page }) => {
+	test('does NOT expose pricing / commission / shop affordance or a form', async ({ page }) => {
 		await page.goto('/contact');
-		// The decision doc and Issue #103 explicitly drop these.
-		// We assert their absence in the page text.
 		const body = await page.locator('body').innerText();
 		expect(body).not.toMatch(/料金|price|pricing|commission fee|shop/i);
-		// Contact form input is out of scope.
 		expect(await page.locator('form').count()).toBe(0);
 	});
 
-	test('channel list honors the verified_at + active gate (fail-closed)', async ({ page }) => {
+	test('carries none of the retired verification vocabulary', async ({ page }) => {
 		await page.goto('/contact');
-
-		// Either a populated list or the explicit empty-state.
-		const list = page.locator('[data-testid="contact-channels"]');
-		const empty = page.locator('[data-testid="contact-empty"]');
-		// Wait for hydration so the populated/empty branches are read
-		// from one stabilised DOM state instead of two independent
-		// count() calls (Issue #220).
-		await expect(list.or(empty)).toBeVisible();
-		const populated = (await list.count()) > 0;
-		const emptyRendered = (await empty.count()) > 0;
-		expect(populated || emptyRendered).toBe(true);
-		expect(populated && emptyRendered).toBe(false);
-
-		// Issue #832 — the shipped channel list must actually reach the
-		// public page. Before this assertion the spec returned early on the
-		// empty branch, so every channel being filtered out passed CI
-		// while /contact rendered nothing. Issue #833 narrowed what
-		// "filtered out" means: audit-due channels now STAY listed with a
-		// re-verification note, so a red here means every active channel
-		// is inactive or unverifiable — a record problem, not a stale
-		// date. A red here means the release needs its channels
-		// re-verified, not that this assertion is too strict.
-		expect(
-			populated,
-			'no channel reached the public /contact page: every active channel is unverifiable (src/contact/channels.json#verified_at)',
-		).toBe(true);
-		expect(emptyRendered).toBe(false);
-
-		// Every channel row carries label / labelEn / purpose / url / verified.
-		const rows = list.locator('li[data-channel-id]');
-		const count = await rows.count();
-		expect(count).toBeGreaterThan(0);
-
-		for (let i = 0; i < count; i++) {
-			const row = rows.nth(i);
-			const id = await row.getAttribute('data-channel-id');
-			expect(id).toBeTruthy();
-			// Purpose label — must be one of the canonical purposes.
-			const rowText = await row.innerText();
-			const matchedPurpose = EXPECTED_PURPOSES.some((p) => rowText.includes(p));
-			expect(matchedPurpose, `row ${id} must expose a purpose label`).toBe(true);
-			// External link with safe rel attrs.
-			const link = row.locator('a[data-testid="contact-channel-link"]');
-			await expect(link).toHaveCount(1);
-			const href = await link.getAttribute('href');
-			expect(href).toMatch(/^https:\/\//);
-			await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-			await expect(link).toHaveAttribute('target', '_blank');
-			// Verified-relative label.
-			expect(rowText).toMatch(/verified|検証/);
+		const body = await page.locator('body').innerText();
+		for (const retired of ['verified', '検証', 're-verified', '要再検証']) {
+			expect(body, `/contact still prints ${retired}`).not.toContain(retired);
 		}
+		expect(body).not.toMatch(/\d+\s*日前/);
+	});
+
+	test('keeps the purpose, handle and destination together when text doubles at 320px', async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 320, height: 900 });
+		await page.goto('/contact');
+		await page.evaluate(async () => {
+			document.documentElement.style.fontSize = '200%';
+			await document.fonts.ready;
+		});
+		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+			320,
+		);
+		for (const [id, handle, url, purpose] of PROFILES) {
+			const tile = page.locator(`[data-channel-id="${id}"] a`);
+			await expect(tile).toHaveText(purpose + handle);
+			await expect(tile).toHaveAttribute('href', url);
+			const fits = await tile.evaluate((link) => {
+				const bounds = link.getBoundingClientRect();
+				const contents = document.createRange();
+				contents.selectNodeContents(link);
+				return (
+					bounds.left >= 0 &&
+					bounds.right <= innerWidth &&
+					Array.from(contents.getClientRects()).every(
+						(box) => box.left >= bounds.left && box.right <= bounds.right,
+					)
+				);
+			});
+			expect(fits).toBe(true);
+		}
+	});
+
+	test('links the two neighbouring routes', async ({ page }) => {
+		await page.goto('/contact');
+		await expect(page.locator('main a[href="/links"]').first()).toBeVisible();
+		await expect(page.locator('main a[href="/commission"]').first()).toBeVisible();
+	});
+
+	test('shows only the correct profile for each purpose, with no implied private intake', async ({
+		page,
+	}) => {
+		const result = await page.goto('/contact');
+		const html = await result?.text();
+		expect(html).toBeTruthy();
+		expect(html).not.toMatch(
+			/x\.com\/samuido|verifiedDaysAgo|unverifiableCount|verified_at|channels\.json|re-verified|re-verification|x-samuido/,
+		);
+		const main = page.locator('main#main');
+		const list = main.getByTestId('contact-channels');
+		await expect(list).toBeVisible();
+		await expect(main.getByTestId('contact-empty')).toHaveCount(0);
+		await expect(main.getByTestId('contact-channel-link')).toHaveCount(PROFILES.length);
+		await expect(main.locator('a[href^="https://"]')).toHaveCount(PROFILES.length);
+		await expect(main).toContainText('公開の返信');
+		await expect(main).toContainText('個人情報');
+		await expect(main).toContainText('非公開の相談窓口は掲載していません');
+		await expect(
+			main.locator('a[href*="/intent/"], a[href*="/messages/"], a[href^="mailto:"]'),
+		).toHaveCount(0);
+		await expect(main).toContainText('受付を休止');
+		await expect(main).not.toContainText(/採用|その他の連絡|見積もり|返信は各アカウント|DMで/);
+		for (const [id, handle, url, purpose] of PROFILES) {
+			const anchor = list.locator(`[data-channel-id="${id}"] a`);
+			await expect(anchor).toHaveCount(1);
+			await expect(anchor).toHaveText(purpose + handle);
+			await expect(anchor).toHaveAccessibleName(new RegExp(`${purpose}.*${handle}`));
+			await expect(anchor).toHaveAttribute('href', url);
+			await expect(anchor).toHaveAttribute('rel', 'noopener noreferrer');
+			await expect(anchor).toHaveAttribute('target', '_blank');
+			await expect(anchor.locator('svg path').first()).toHaveAttribute('d', /\S+/);
+		}
+		await main.locator('a[href="/links"]').click();
+		await expect(page).toHaveURL(/\/links$/);
+		for (const [, handle, url] of PROFILES) {
+			await expect(page.locator(`main a[href="${url}"]`)).toContainText(handle);
+		}
+		const back = page.locator('main a[href="/contact"]');
+		await expect(back).toHaveCount(1);
+		await expect(back).toContainText('お問い合わせ');
+		await back.click();
+		await expect(page).toHaveURL(/\/contact$/);
+		await expect(list).toBeVisible();
+		await expect(main.locator('a[href="/commission"]')).toHaveCount(1);
 	});
 });
 
@@ -130,6 +181,6 @@ test.describe('home -> /contact CTA', () => {
 		// Click-through — actually navigate to /contact.
 		await link.click();
 		await expect(page).toHaveURL(/\/contact$/);
-		await expect(page.locator('h1')).toHaveText('Contact');
+		await expect(page.locator('h1')).toHaveText('お問い合わせ');
 	});
 });

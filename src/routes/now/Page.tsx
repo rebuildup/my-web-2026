@@ -838,16 +838,11 @@ export function NowPage({
 					className={css({ display: 'grid', gap: '3', minWidth: '0' })}
 				>
 					<h2 id="now-closing-heading" className={sectionHeading}>
-						この活動について話す
+						活動をさらに見る
 					</h2>
-					<p lang="ja" className={sectionNote}>
-						現在地の記録は portfolio の case study
-						と活動タイムラインにも展開しています。仕事の相談・掲載の訂正は contact の verified
-						channel からどうぞ。
-					</p>
 					<nav aria-label="次のページ" className={css(rowWrapGap3)}>
 						<Button as="a" href="/contact" variant="secondary" frame="subtle" size="sm">
-							<span lang="ja">Contact を見る</span>
+							<span lang="ja">用件別の連絡先</span>
 							<MaterialSymbol d={ARROW_FORWARD_PATH} size={14} />
 						</Button>
 						<Button as="a" href="/portfolio" variant="ghost" size="sm">

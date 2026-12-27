@@ -106,7 +106,7 @@ test.describe('basic operations', () => {
 			await expect(page).toHaveURL(/\/contact$/, { timeout: 1_500 });
 		}).toPass({ timeout: 15_000 });
 
-		await expect(page.locator('h1')).toHaveText('Contact');
+		await expect(page.locator('main h1')).toHaveText('お問い合わせ');
 		// The arrival page marks itself, exactly one item, in the roster.
 		await expect(
 			page.locator('[data-testid="public-nav-desktop"] a[aria-current="page"]'),

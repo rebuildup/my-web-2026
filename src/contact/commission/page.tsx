@@ -67,9 +67,8 @@ import {
  *
  * Facts are unchanged from #390: no prices, no estimate calculator,
  * no intake form, no response-time claims, no e-mail addresses.
- * Contact routes live in `src/contact/channels.json` behind the
- * fail-closed freshness gate; this page links to `/contact`, it
- * does not restate an address.
+ * The contact page selects active profiles by purpose. This page
+ * links to `/contact` and does not restate an address.
  */
 
 /** One in-panel entry row (services): hairline above, first is flush. */
@@ -408,8 +407,7 @@ function ContactSection() {
 				<p lang="ja" className={css(bodySansMdReset, { margin: '0', marginBlockStart: '4' })}>
 					連絡は
 					<TextLink href="/contact">/contact</TextLink>
-					に掲載している verified channel
-					経由で行います。このページにはメールアドレスを直接掲載していません。
+					に掲載している連絡経路 から行います。このページにはメールアドレスを直接掲載していません。
 				</p>
 				<p lang="ja" className={css(noteSansSmBare, { margin: '0', marginBlockStart: '3' })}>
 					通話などでのミーティングの対応は行っていません。料金は公開していません。受付再開後、依頼内容に応じて個別にお見積もりします。

@@ -1556,7 +1556,6 @@
 				"files": [
 					"src/about/profile/data.ts",
 					"src/about/profile/links.ts",
-					"src/contact/channels.json",
 					"src/home/guide/ledger.ts",
 					"src/personal/handle-map/Page.preview.ts",
 					"src/portfolio/data/exhibit.ts"
@@ -2157,7 +2156,6 @@
 				"files": [
 					"src/about/profile/skills.ts",
 					"src/activity/fixtures.ts",
-					"src/contact/channels.json",
 					"src/home/chrome/composer.stories.tsx",
 					"src/home/chrome/footer.tsx",
 					"src/home/feed/github-activity.json",
@@ -2901,7 +2899,6 @@
 				"kind": "origin",
 				"id": false,
 				"files": [
-					"src/contact/channels.json",
 					"src/editorial/menu/route-labels.ts",
 					"src/editorial/share/contract.json",
 					"src/editorial/structured-data/contract.json",
@@ -4683,7 +4680,6 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/contact/channels.json",
 					"src/personal/handle-map/Page.preview.ts"
 				]
 			},
@@ -4702,28 +4698,13 @@
 	"approvedTransition": {
 		"addedPublicUrls": [],
 		"removedPublicUrls": [],
-		"addedExternalUrls": [
-			"https://github.com/rebuildup/my-web-2026/pull/3"
-		],
-		"removedExternalUrls": [
-			"https://github.com/rebuildup/my-web-2026/releases/tag/v0.1.0"
-		],
+		"addedExternalUrls": [],
+		"removedExternalUrls": [],
 		"addedExternalHosts": [],
 		"removedExternalHosts": [],
 		"addedBoundaryPrefixes": [],
 		"removedBoundaryPrefixes": [],
 		"classificationChanges": [],
-		"findings": [
-			{
-				"code": "W002 external-url-added",
-				"severity": "warn",
-				"message": "External URL added: https://github.com/rebuildup/my-web-2026/pull/3"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github.com/rebuildup/my-web-2026/releases/tag/v0.1.0"
-			}
-		]
+		"findings": []
 	}
 }

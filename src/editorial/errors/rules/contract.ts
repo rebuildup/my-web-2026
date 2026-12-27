@@ -69,7 +69,7 @@ export const PUBLIC_SURFACE_LABELS: Readonly<Record<string, string>> = {
 	'/portfolio': 'ポートフォリオ / Portfolio',
 	'/tools': 'ツール / Tools',
 	'/about': 'プロフィール / About',
-	'/contact': '連絡先 / Contact',
+	'/contact': 'お問い合わせ / Contact',
 };
 
 /** Closed set of failure kinds. Adding one is a published-contract change. */

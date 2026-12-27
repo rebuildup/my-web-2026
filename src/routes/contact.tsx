@@ -1,4 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { ABOUT_LINKS } from '../about/profile/links.ts';
+import { contactDescription, resolveContactProfiles } from '../contact/labels.ts';
 import { getContactChannels } from '../contact/load.ts';
 import { ContactPage } from '../contact/page.tsx';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
@@ -8,48 +10,19 @@ import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
 import { loadPageReactions } from '../home/public.ts';
 import { PageReactions } from '../home/reactions/widget.tsx';
 
-/**
- * `/contact` route (Issue #103, Issue #199).
- *
- * Per the contact-surface decision doc in `docs/decisions/` (see
- * the issue-ticket for the file name; the release-trunk slug in
- * the filename is not a current-version claim). Decision §「/contact」:
- *
- *   - Lists only channels that are currently `active` AND whose
- *     `verified_at` is inside the freshness window (30 days).
- *   - The list is fail-closed: an unverified channel MUST NOT
- *     appear, even if it lives in `channels.json`.
- *   - No pricing / commission / shop affordance.
- *   - No form submit (no backend endpoint).
- *
- * The data layer (`src/contact/public.ts`) is the sole place that
- * reads `channels.json` and runs the gate. The route only calls
- * `getContactChannels()` once and passes the projected
- * loader.
- *
- * Chrome convention (Issue #199, revised by Issue #1616). The shared
- * header is mounted once at the `__root` level — see
- * `src/routes/about.tsx` for the rationale. This route renders only its
- * own `<Breadcrumbs />` / `<BreadcrumbJsonLd />`.
- */
+// Compose the public profile directory and the narrower contact choice here.
 export const CONTACT_REACTIONS_TARGET = 'contact-page';
 
 export const Route = createFileRoute('/contact')({
 	loader: async () => {
-		const { channels, unverifiableCount } = await getContactChannels();
+		const { channels: choices } = await getContactChannels();
+		const channels = resolveContactProfiles(choices, ABOUT_LINKS);
 		const reactions = loadPageReactions(CONTACT_REACTIONS_TARGET);
-
-		return {
-			channels,
-			empty: channels.length === 0,
-			unverifiableCount,
-			reactions,
-		};
+		return { channels, reactions };
 	},
-	head: () => {
-		const title = 'Contact — rebuildup.dev';
-		const description =
-			'現在 re-verified されている contact channel だけを掲載しています。Channel は用途別に明示しています。';
+	head: ({ loaderData }) => {
+		const title = 'お問い合わせ / Contact — rebuildup.dev';
+		const description = contactDescription(loaderData?.channels ?? []);
 		return {
 			meta: [
 				{ charSet: 'utf-8' },
@@ -68,12 +41,12 @@ export const Route = createFileRoute('/contact')({
 });
 
 function ContactRoute() {
-	const { channels, empty, unverifiableCount, reactions } = Route.useLoaderData();
+	const { channels, reactions } = Route.useLoaderData();
 	return (
 		<>
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
-			<ContactPage channels={channels} empty={empty} unverifiableCount={unverifiableCount} />
+			<ContactPage channels={channels} />
 			{/* Issue #1657 — the page end is the shared closing band:
 			    the reaction widget on the reading measure, the retention
 			    pointer as its footnote. Not a hand-rolled wrapper. */}

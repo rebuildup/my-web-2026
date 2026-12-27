@@ -73,7 +73,7 @@
 	"/links": {
 		"ogType": "website",
 		"ogTitle": "リンク集 / Links — rebuildup.dev",
-		"ogDescription": "公開している外部アカウントとサイト内ページの一覧。連絡先は /contact の verified channel を参照。",
+		"ogDescription": "samuido の作品、配布先、公開プロフィールをまとめています。連絡は用件別の案内から確認できます。",
 		"ogUrl": "https://rebuildup.dev/links"
 	},
 	"/commission": {
@@ -96,8 +96,8 @@
 	},
 	"/contact": {
 		"ogType": "website",
-		"ogTitle": "Contact — rebuildup.dev",
-		"ogDescription": "現在 re-verified されている contact channel だけを掲載しています。Channel は用途別に明示しています。",
+		"ogTitle": "お問い合わせ / Contact — rebuildup.dev",
+		"ogDescription": "samuido の開発・技術と映像・デザインの X プロフィール。制作依頼は受付を休止しています。",
 		"ogUrl": "https://rebuildup.dev/contact"
 	},
 	"/tools": {

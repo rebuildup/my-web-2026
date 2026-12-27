@@ -124,6 +124,72 @@ test.describe('companion overlay — narrow viewport (Issue #1162)', () => {
 		}
 	});
 
+	for (const path of ['/about', '/']) {
+		test(`the fixed pet leaves the reaction card to its own illustration on ${path}`, async ({
+			page,
+		}) => {
+			await page.setViewportSize({ width: 390, height: 900 });
+			await page.goto(path, { waitUntil: 'domcontentloaded' });
+			const sprite = page.locator(SPRITE);
+			const card = page.locator('[data-reactions-target]');
+			// The heading and share link stay on the page if optional
+			// reactions are unavailable. An info button does not.
+			const heading = card.getByRole('heading', {
+				name: 'このページへのリアクション',
+				exact: true,
+			});
+			const info = card.getByRole('button', { name: 'リアクションの記録について', exact: true });
+			const unavailable = card.getByText('現在、リアクションを利用できません。', { exact: true });
+			await expect(sprite).toBeAttached({ timeout: 15000 });
+			await expect(card.locator('img[src="/pets/melty/idle.webp"]')).toBeVisible();
+			await page.evaluate(async () => {
+				document.documentElement.style.fontSize = '200%';
+				await document.fonts.ready;
+			});
+			await expect(heading).toBeVisible();
+			await expect(info.or(unavailable)).toBeVisible();
+			await heading.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+			const overlap = () =>
+				sprite.evaluate((el) => {
+					const panel = document.querySelector('[data-reactions-target]')?.getBoundingClientRect();
+					const pet = el.getBoundingClientRect();
+					return (
+						!!panel &&
+						pet.width > 0 &&
+						pet.height > 0 &&
+						pet.left < panel.right &&
+						pet.right > panel.left &&
+						pet.top < panel.bottom &&
+						pet.bottom > panel.top
+					);
+				});
+			// Late-loading Home images can move the whole card. Align its
+			// centre with the live corner before checking the exclusion.
+			await expect
+				.poll(async () => {
+					if (await overlap()) return true;
+					const y = await sprite.evaluate((el) => {
+						const b = el.getBoundingClientRect();
+						return b.top + b.height / 2;
+					});
+					await card.evaluate((el, y) => {
+						const b = el.getBoundingClientRect();
+						window.scrollBy({ top: b.top + b.height / 2 - y, behavior: 'instant' });
+					}, y);
+					return overlap();
+				})
+				.toBe(true);
+			await expect(sprite).toBeHidden();
+			await expect(card.getByRole('link', { name: 'Xで共有', exact: true })).toBeVisible();
+			await page.evaluate(() => {
+				document.documentElement.style.removeProperty('font-size');
+				window.scrollTo({ top: 0, behavior: 'instant' });
+			});
+			await expect.poll(overlap).toBe(false);
+			if (path === '/') await expect(sprite).toBeVisible();
+		});
+	}
+
 	test('rests at the trailing edge of the viewport', async ({ page }) => {
 		await page.goto('/');
 		const sprite = page.locator(SPRITE);
@@ -181,6 +247,26 @@ test.describe('companion overlay — narrow viewport (Issue #1162)', () => {
 		await expect.poll(coversStart).toBe(false);
 		await expect(sprite).toBeVisible();
 	});
+});
+
+test('a second companion must not appear beside the card on desktop', async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await page.goto('/about', { waitUntil: 'domcontentloaded' });
+	const sprite = page.locator(SPRITE);
+	const guest = page.locator('[data-reactions-target] img[src="/pets/melty/idle.webp"]');
+	await expect(sprite).toBeAttached({ timeout: 15000 });
+	await page.evaluate(async () => {
+		document.documentElement.style.fontSize = '200%';
+		await document.fonts.ready;
+	});
+	await guest.evaluate((e) =>
+		e.parentElement?.scrollIntoView({ block: 'center', behavior: 'instant' }),
+	);
+	await expect(guest).toBeInViewport();
+	await expect(sprite).toBeHidden();
+	await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+	await expect(guest).not.toBeInViewport();
+	await expect(sprite).toBeVisible();
 });
 
 test.describe('companion overlay — desktop (Issue #1162)', () => {

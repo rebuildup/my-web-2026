@@ -24,15 +24,14 @@
  *     `future.parked`: 依頼制の映像 / デザイン制作を継続的に受ける
  *     mode は現時点では parked). The page therefore renders the
  *     status honestly — 受付休止中 — and points at `/contact` for
- *     the verified channels, exactly what spike #368 asks the
- *     contact surface to do.
+ *     the profiles the owner publishes by purpose.
  *   - **No response-time / business-hours claims.** The 2025 pages
  *     stated 平日 9:00-18:00 / 24 時間以内; those are operational
  *     commitments the 2026 surface cannot re-verify, so they stay
  *     out rather than being restated as fact.
  *   - **No e-mail addresses.** Contact routes live in
- *     `src/contact/channels.json` behind the fail-closed freshness
- *     gate; this page links to `/contact`, it does not restate an
+ *     `src/contact/channels.json`. The owner picks public routes by
+ *     purpose. This page links to `/contact` without restating an
  *     address (same rule as `src/about/profile/links.ts`, Issue #390).
  */
 

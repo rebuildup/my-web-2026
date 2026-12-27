@@ -1,9 +1,9 @@
 import { css } from '../../../styled-system/css';
 import type { ActivityTimeline } from '../../activity/contract.ts';
+import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
 import { PageHero } from '../../editorial/primitives/blocks/scaffold/PageHero.tsx';
 import { PageSection } from '../../editorial/primitives/blocks/scaffold/PageSection.tsx';
 import { SectionHeading } from '../../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
-import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
 import { Button } from '../../editorial/primitives/controls/Button.tsx';
 import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/media/materialSymbolPaths.ts';
@@ -78,13 +78,13 @@ export function ActivityPage({ timeline }: { timeline: ActivityTimeline }) {
 					<SectionHeading
 						id="activity-closing-heading"
 						eyebrow="02 — Next"
-						title="この活動について話す"
+						title="活動についての連絡"
 						titleEn="Keep in touch"
-						description="タイムラインの元データは portfolio の case study と現在地の記録にも展開しています。仕事の相談・掲載の訂正は contact の verified channel からどうぞ。"
+						description="開発と映像・デザインで、使っている X のアカウントが異なります。"
 						variant="spread"
 					>
 						<Button as="a" href="/contact" variant="primary">
-							<span lang="ja">Contact を見る</span>
+							<span lang="ja">用件別の連絡先</span>
 							<MaterialSymbol d={ARROW_FORWARD_PATH} size={18} />
 						</Button>
 					</SectionHeading>

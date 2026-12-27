@@ -974,16 +974,15 @@ function ClosingBand() {
 			<Divider />
 			<Stack gap="3">
 				<div className={css(rowWrapBaselineGap3)}>
-					<h2 className={sectionHeading}>スタックの判断について話す</h2>
+					<h2 className={sectionHeading}>実際の設定と連絡先</h2>
 					<span className={groupLabel}>Keep in touch</span>
 				</div>
 				<p lang="ja" className={cx(sectionNote, css({ margin: '0' }))}>
-					この一覧は公開リポジトリの設定ファイルと検証記録から生成しています。技術選定の背景・記事執筆の相談・掲載の訂正は
-					contact の verified channel から、実装の一次情報は GitHub repository からどうぞ。
+					このサイトの構成や設定ファイルは GitHub で公開しています。
 				</p>
 				<Cluster gap="3">
 					<Button as="a" href="/contact" variant="primary">
-						<span lang="ja">Contact を見る</span>
+						<span lang="ja">用件別の連絡先</span>
 						<MaterialSymbol d={ARROW_FORWARD_PATH} size={18} />
 					</Button>
 					{/* Issue #1323 — `Button variant="secondary"` is not

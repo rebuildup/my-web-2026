@@ -189,7 +189,7 @@ export const AUDIENCE_PURPOSE_SECTIONS: readonly AudiencePurposeSection[] = [
 					'実作品',
 					'/portfolio の公開 project、/projects/dotfiles の導入記事、/tools の tool',
 					'公開されている成果物そのもの',
-					'公開済みの内容と、その能把えた範囲',
+					'公開済みの内容と、本人が担当した範囲',
 				],
 				[
 					'履歴',
@@ -199,9 +199,9 @@ export const AUDIENCE_PURPOSE_SECTIONS: readonly AudiencePurposeSection[] = [
 				],
 				[
 					'問い合わせ',
-					'/contact の re-verified 済み channel',
-					'src/contact/ の判定結果',
-					'用途と channel。未検証の channel は書かない',
+					'/contact の用件別プロフィール',
+					'src/contact/channels.json と src/about/profile/links.ts',
+					'用途と公開先。メッセージの送信可否や返信は保証しない',
 				],
 			],
 		},

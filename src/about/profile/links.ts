@@ -1,5 +1,5 @@
 /**
- * `/links` — verified external-link inventory (Issue #390).
+ * `/links` — the published external-link inventory (Issue #390).
  *
  * This module is the repo-controlled source of truth for the public
  * links page. Every entry was published on the predecessor site
@@ -15,7 +15,7 @@
  *     are dropped rather than pointed at a 404.
  *   - The two `mailto:` rows are NOT carried over. Issue #390 scopes
  *     this surface to "承認した URL のみ" and forbids growing private
- *     contact channels on its own; the verified contact channels
+ *     contact channels on its own; the published contact routes
  *     stay owned by `src/contact/channels.json`, and this page links
  *     to `/contact` instead of restating an address.
  *
@@ -69,23 +69,23 @@ export const ABOUT_LINK_GROUPS: readonly AboutLinkGroup[] = [
 		links: [
 			{
 				id: 'portfolio',
-				title: 'Portfolio',
+				title: '作品',
 				url: '/portfolio',
-				description: '公開作品',
+				description: '開発・映像・デザイン',
 				external: false,
 			},
 			{
 				id: 'contact',
-				title: 'Contact',
+				title: 'お問い合わせ',
 				url: '/contact',
-				description: 'verified channel 一覧',
+				description: '用件別の X プロフィール',
 				external: false,
 			},
 			{
 				id: 'commission',
 				title: '制作依頼',
 				url: '/commission',
-				description: '受付状況と依頼内容',
+				description: '受付休止中・制作分野と作例',
 				external: false,
 			},
 		],

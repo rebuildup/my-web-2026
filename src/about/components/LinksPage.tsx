@@ -9,7 +9,6 @@ import {
 	spaceRamp6to8,
 } from '../../editorial/primitives/layout/Flow.tsx';
 import { LEDGER_FACE } from '../../editorial/primitives/layout/Flow.tsx';
-import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
 import { BrandGlyph, X_PATH } from '../../editorial/primitives/media/BrandGlyph.tsx';
 import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
 import {
@@ -129,11 +128,8 @@ export function LinksPage({ groups }: LinksPageProps) {
 					<div className={css({ display: 'grid', gap: spaceRamp6to8 })}>
 						<header className={css({ display: 'grid', gap: '2' })}>
 							<h1 lang="ja" className={css(pageTitle)}>
-								リンク集 / Links
+								リンク集
 							</h1>
-							<p lang="ja" className={css(noteSansMd, { maxWidth: '640px' })}>
-								公開している外部アカウントとサイト内ページの一覧です。
-							</p>
 						</header>
 						{visibleGroups.length === 0 ? (
 							<LinksEmptyState />
@@ -145,11 +141,6 @@ export function LinksPage({ groups }: LinksPageProps) {
 								))}
 							</>
 						)}
-						<p lang="ja" className={css(noteSansSm, { paddingBlockEnd: '2' })}>
-							連絡先は
-							<TextLink href="/contact">/contact</TextLink>
-							に掲載している verified channel を参照してください。
-						</p>
 					</div>
 				</Container>
 			</main>
@@ -236,19 +227,16 @@ function LinkGroupSection({ group }: { group: AboutLinkGroup }) {
 	return (
 		<section aria-labelledby={`links-group-${group.id}`} className={css(gridFlowGap3)}>
 			<GroupHeading group={group} />
-			<Grid
-				as="ul"
+			<ul
 				data-testid={`links-group-${group.id}`}
-				columns={1}
-				gap="1"
-				className={listResetClassName}
+				className={cx(listResetClassName, css(LEDGER_FACE))}
 			>
 				{group.links.map((link) => (
 					<li key={link.id} className={css({ minWidth: '0' })}>
 						<LinkRow link={link} />
 					</li>
 				))}
-			</Grid>
+			</ul>
 		</section>
 	);
 }
@@ -270,9 +258,7 @@ function LinksEmptyState() {
 				公開しているリンクはまだありません
 			</h2>
 			<p lang="ja" className={css(noteSansMd, { maxWidth: '640px' })}>
-				連絡先は
-				<TextLink href="/contact">/contact</TextLink>
-				に掲載している verified channel を参照してください。
+				<TextLink href="/contact">お問い合わせ</TextLink>
 			</p>
 		</div>
 	);
@@ -296,15 +282,11 @@ function GroupHeading({ group }: { group: AboutLinkGroup }) {
 			})}
 		>
 			{group.label}
-			<span lang="en" className={css(noteMonoSm)}>
-				{group.labelEn} · {group.links.length} 件
-			</span>
 		</h2>
 	);
 }
 
 function LinkRow({ link }: { link: AboutLink }) {
-	const host = link.external ? linkHost(link.url) : null;
 	return (
 		<ControlLink
 			href={link.url}
@@ -337,10 +319,7 @@ function LinkRow({ link }: { link: AboutLink }) {
 				>
 					{link.title}
 				</span>
-				<span lang="en" className={css(noteMonoSm, { overflowWrap: 'anywhere' })}>
-					{link.description}
-					{host ? ` · ${host}` : ''}
-				</span>
+				<span className={css(noteMonoSm, { overflowWrap: 'anywhere' })}>{link.description}</span>
 			</span>
 			<MaterialSymbol
 				d={link.external ? OPEN_IN_NEW_PATH : ARROW_FORWARD_PATH}
@@ -349,12 +328,4 @@ function LinkRow({ link }: { link: AboutLink }) {
 			/>
 		</ControlLink>
 	);
-}
-
-function linkHost(url: string): string | null {
-	try {
-		return new URL(url).hostname;
-	} catch {
-		return null;
-	}
 }

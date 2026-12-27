@@ -112,7 +112,7 @@ export const COMPAT_ROUTES: ReadonlyArray<CompatRoute> = [
 		path: '/contact',
 		slug: 'contact',
 		label: 'お問い合わせ',
-		h1: /^Contact$/,
+		h1: /^お問い合わせ$/,
 		nav: 'present',
 		main: 'main',
 		skipLink: true,

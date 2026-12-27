@@ -121,7 +121,7 @@ export const ROUTE_LABELS: Readonly<Record<string, RouteLabel>> = {
 	'/commission': { label: '制作依頼' },
 	'/stack': { label: '開発スタック' },
 	'/activity': { label: '活動タイムライン' },
-	'/contact': { label: 'Contact' },
+	'/contact': { label: 'お問い合わせ' },
 	'/now': { label: '現在地' },
 	'/portfolio/': { label: 'Portfolio' },
 	'/projects/dotfiles': { label: 'dotfiles' },

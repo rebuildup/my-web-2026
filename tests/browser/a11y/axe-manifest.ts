@@ -139,9 +139,9 @@ export const AUDITED_ROUTES: readonly AuditedRoute[] = [
 	},
 	{
 		path: '/contact',
-		title: 'Contact — rebuildup.dev',
+		title: 'お問い合わせ / Contact — rebuildup.dev',
 		expect: 'pass',
-		note: 'Contact — the form surface a visitor writes into.',
+		note: 'Contact links to the owner profiles, with no intake form.',
 	},
 	{
 		path: '/portfolio',

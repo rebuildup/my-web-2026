@@ -162,7 +162,7 @@ export const CAREER_TIMELINE: readonly CareerEntry[] = [
 		verification: {
 			status: 'verified',
 			checkedOn: '2026-12-27',
-			note: '初回リリースと PR #3 の内容を照合。サイト全体の切り替えとは区別して基盤の公開を記載。',
+			note: '初回リリースの記録と変更内容を照合。サイト全体の切り替えとは区別して基盤の公開を記載。',
 		},
 	},
 	{

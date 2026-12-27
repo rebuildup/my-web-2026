@@ -36,7 +36,7 @@
 		"ogSiteName": "rebuildup.dev",
 		"ogLocale": "ja_JP",
 		"ogTitle": "木村友亮 / Yusuke Kimura — About",
-		"ogDescription": "ソフトウェアと映像・デザインを行き来しながら、作ったものを公開・運用まで持っていく developer / creator。",
+		"ogDescription": "Web アプリや映像を作っています。映像制作で使う After Effects のプラグインやスクリプトも開発・配布しています。",
 		"ogUrl": "https://rebuildup.dev/about",
 		"ogImage": "https://rebuildup.dev/og/default-card.png",
 		"ogImageAlt": "rebuildup.dev — 自分のメディアを持たない surface の既定カード。",
@@ -44,7 +44,7 @@
 		"ogImageHeight": "630",
 		"twitterCard": "summary_large_image",
 		"twitterTitle": "木村友亮 / Yusuke Kimura — About",
-		"twitterDescription": "ソフトウェアと映像・デザインを行き来しながら、作ったものを公開・運用まで持っていく developer / creator。",
+		"twitterDescription": "Web アプリや映像を作っています。映像制作で使う After Effects のプラグインやスクリプトも開発・配布しています。",
 		"twitterImage": "https://rebuildup.dev/og/default-card.png"
 	},
 	"/keyboard": {

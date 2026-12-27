@@ -1581,6 +1581,24 @@
 				]
 			},
 			{
+				"url": "https://github.com/rebuildup/Ae_MultiSlicer/blob/c5bf994b6de6f562564037aed00902ef50e51fd7/MultiSlicer.cpp",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/skills.ts"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/Ae_MultiSlicer/blob/c5bf994b6de6f562564037aed00902ef50e51fd7/README.md#L1-L4",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/skills.ts"
+				]
+			},
+			{
 				"url": "https://github.com/rebuildup/Ae_RGBDelay",
 				"host": "github.com",
 				"kind": "external",
@@ -1744,6 +1762,15 @@
 				"files": [
 					"src/home/feed/github-activity.json",
 					"src/portfolio/notion/snapshot.json"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/ac-test/blob/1553e038a0ab77fcdbfb23aa24ae03c7ff861ab7/src/main.rs",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/skills.ts"
 				]
 			},
 			{
@@ -2096,12 +2123,38 @@
 				]
 			},
 			{
+				"url": "https://github.com/rebuildup/my-web-2025/blob/ed1b9dff8d1e2c8df33dd747a0f5cdae3d7d00c2/src/app/about/data.ts#",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/skills.ts"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/my-web-2025/blob/ed1b9dff8d1e2c8df33dd747a0f5cdae3d7d00c2/src/app/about/data.ts#L195-L198",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/career.ts"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/my-web-2025/blob/ed1b9dff8d1e2c8df33dd747a0f5cdae3d7d00c2/src/app/about/data.ts#L68-L70",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/career.ts"
+				]
+			},
+			{
 				"url": "https://github.com/rebuildup/my-web-2026",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/about/profile/career.ts",
 					"src/about/profile/skills.ts",
 					"src/activity/fixtures.ts",
 					"src/contact/channels.json",
@@ -2113,6 +2166,51 @@
 					"src/portfolio/data/seed.ts",
 					"src/portfolio/notion/snapshot.json",
 					"src/routes/profiles/StackPage.tsx"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/my-web-2026/blob/87445e846f666e0f57e0bd334a3810e255800136",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/skills.ts"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/my-web-2026/blob/87445e846f666e0f57e0bd334a3810e255800136/src/about/profile/data.ts#L37-L44",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/career.ts"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/my-web-2026/blob/87445e846f666e0f57e0bd334a3810e255800136/src/about/profile/data.ts#L83-L87",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/career.ts"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/my-web-2026/blob/87445e846f666e0f57e0bd334a3810e255800136/src/http/hono.ts#L1",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/skills.ts"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/my-web-2026/blob/87445e846f666e0f57e0bd334a3810e255800136/src/routes/index.tsx",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/skills.ts"
 				]
 			},
 			{
@@ -2169,6 +2267,15 @@
 				"files": [
 					"src/home/status/incidents.ts",
 					"src/home/status/tiles.stories.tsx"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/my-web-2026/pull/3",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/career.ts"
 				]
 			},
 			{
@@ -2528,6 +2635,33 @@
 				]
 			},
 			{
+				"url": "https://github.com/tastile/tastile-android/blob/8bef645246ead1c9720165f74867943f328fb945/app/build.gradle.kts#L1-L7",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/skills.ts"
+				]
+			},
+			{
+				"url": "https://github.com/tastile/tastile-desktop/blob/b182c39ac72830ca13022140bd201273cdc10ee7/src/TastileDesktop/TastileDesktop.csproj",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/skills.ts"
+				]
+			},
+			{
+				"url": "https://github.com/tastile/tastile-web/blob/8b51c4303f9fab43fe0f820fff228d0502413a5b/README.md#L31-L45",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/skills.ts"
+				]
+			},
+			{
 				"url": "https://gitty-code.com/user/rebuildup",
 				"host": "gitty-code.com",
 				"kind": "external",
@@ -2871,6 +3005,15 @@
 					"src/portfolio/notion/snapshot.json",
 					"src/routes/portfolio/$slug.tsx",
 					"src/routes/portfolio/index.tsx"
+				]
+			},
+			{
+				"url": "https://rebuildup.dev/portfolio/nulloto",
+				"host": "rebuildup.dev",
+				"kind": "origin",
+				"id": false,
+				"files": [
+					"src/about/profile/career.ts"
 				]
 			},
 			{
@@ -4545,16 +4688,6 @@
 				]
 			},
 			{
-				"url": "https://yusuke-kim.com/about",
-				"host": "yusuke-kim.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/about/profile/career.ts",
-					"src/about/profile/skills.ts"
-				]
-			},
-			{
 				"url": "https://zenn.dev/361do_sleep",
 				"host": "zenn.dev",
 				"kind": "external",
@@ -4569,13 +4702,28 @@
 	"approvedTransition": {
 		"addedPublicUrls": [],
 		"removedPublicUrls": [],
-		"addedExternalUrls": [],
-		"removedExternalUrls": [],
+		"addedExternalUrls": [
+			"https://github.com/rebuildup/my-web-2026/pull/3"
+		],
+		"removedExternalUrls": [
+			"https://github.com/rebuildup/my-web-2026/releases/tag/v0.1.0"
+		],
 		"addedExternalHosts": [],
 		"removedExternalHosts": [],
 		"addedBoundaryPrefixes": [],
 		"removedBoundaryPrefixes": [],
 		"classificationChanges": [],
-		"findings": []
+		"findings": [
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://github.com/rebuildup/my-web-2026/pull/3"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://github.com/rebuildup/my-web-2026/releases/tag/v0.1.0"
+			}
+		]
 	}
 }

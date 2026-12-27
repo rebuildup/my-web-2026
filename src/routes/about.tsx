@@ -8,6 +8,7 @@ import { PageClosing } from '../editorial/primitives/blocks/PageClosing.tsx';
 import { composeSocialCard } from '../editorial/share';
 import { PersonJsonLd } from '../editorial/structured-data';
 import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
+import { ProfileIcon } from '../home/profile-icon.tsx';
 import { loadPageReactions } from '../home/public.ts';
 import { PageReactions } from '../home/reactions/widget.tsx';
 
@@ -119,6 +120,7 @@ function AboutRoute() {
 			<PersonJsonLd facts={personFactsFromAbout(data)} />
 			<AboutPage
 				data={data}
+				portrait={<ProfileIcon />}
 				footerExtras={
 					<PageClosing
 						measuredByParent

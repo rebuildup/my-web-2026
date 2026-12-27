@@ -1,72 +1,124 @@
 import { expect, test } from '@playwright/test';
 
-/**
- * About — `/about` route surface (Issue #102).
- *
- * Scope:
- *   1. The page renders with status 200 and the canonical h1
- *      (name + handle cluster).
- *   2. The five narrative sections (identity / interests /
- *      experience / current / future) all render with their
- *      canonical `aria-labelledby` anchors, in order.
- *   3. The experience subset renders — at least one card with a
- *      link to `/portfolio/<slug>` is present (the experience
- *      section must surface a real public project).
- *   4. The "finds me elsewhere" footer renders external handles
- *      with absolute hrefs.
- *   5. The dropped surfaces (`/about/_AI`, `/about/links`,
- *      `/about/card/*`) MUST NOT resolve to a working route —
- *      each must 404. This pins the decision §「Why not bring
- *      back /about/_AI or /links」 anti-resurrection rule.
- *   6. The Home → About CTA is present and points at `/about`.
- *
- * Local env note: Playwright may fail locally if Chromium system
- * libs (`libnspr4.so` etc.) are absent. CI runs with the full
- * install (`pnpm run e2e:install`); local `pnpm run e2e` is
- * best-effort.
- */
-
+import snapshot from '../../../src/portfolio/notion/snapshot.json' with { type: 'json' };
 test.describe('about — /about page', () => {
-	test('renders 200 with the canonical h1 (identity cluster)', async ({ page }) => {
+	test('connects the person and study to the actual works and separates plans', async ({
+		page,
+	}) => {
 		const res = await page.goto('/about');
 		expect(res?.status()).toBe(200);
-
-		// The h1 carries the identity cluster (name + handle).
-		const h1 = page.locator('h1#about-hero-title');
-		await expect(h1).toBeVisible();
-		// Identity fields rendered — exact strings come from
-		// src/about/profile/data.ts. The test pins the structural fact
-		// (h1 + name + handle) without coupling to the exact
-		// wording, so copy revisions do not break this test.
-		const body = await page.locator('main').first().textContent();
-		expect(body).toContain('samuido');
-	});
-
-	test('renders the seven narrative sections in editorial order', async ({ page }) => {
-		await page.goto('/about');
-		// All seven sections anchored by aria-labelledby, in order
-		// (skills #391 and career #389 joined the original five).
+		await expect(page.locator('h1#about-hero-title')).toHaveText(/木村友亮.*Yusuke Kimura/);
+		const intro = page.locator('#about-section-identity');
+		await expect(intro).toContainText('宇部高専 制御情報工学科 本科4年');
+		await expect(intro).toContainText('samuido / 361do / rebuildup');
+		await expect(intro).toContainText('After Effects');
+		await expect(page.getByRole('main')).toHaveCount(1);
 		const sections = page.locator('section[aria-labelledby^="about-section-"]');
-		await expect(sections).toHaveCount(7);
-		await expect(sections.nth(0)).toHaveAttribute('aria-labelledby', 'about-section-identity');
-		await expect(sections.nth(1)).toHaveAttribute('aria-labelledby', 'about-section-interests');
-		await expect(sections.nth(2)).toHaveAttribute('aria-labelledby', 'about-section-skills');
-		await expect(sections.nth(3)).toHaveAttribute('aria-labelledby', 'about-section-experience');
-		await expect(sections.nth(4)).toHaveAttribute('aria-labelledby', 'about-section-career');
-		await expect(sections.nth(5)).toHaveAttribute('aria-labelledby', 'about-section-current');
-		await expect(sections.nth(6)).toHaveAttribute('aria-labelledby', 'about-section-future');
+		await expect(sections).toHaveCount(5);
+		const headings = await sections.evaluateAll((nodes) =>
+			nodes.map((node) => {
+				const target = node.getAttribute('aria-labelledby');
+				return node.querySelector('h2')?.id === target ? target : null;
+			}),
+		);
+		expect(headings).toEqual(
+			['experience', 'skills', 'career', 'current', 'future'].map((id) => `about-section-${id}`),
+		);
+		const history = page.locator('#about-record');
+		await expect(history.locator('ol')).toContainText(/入学.*NullOto.*担当.*2026.09/s);
+		await expect(history).not.toContainText('卒業');
+		await expect(page.locator('section[aria-labelledby="about-section-future"]')).toContainText(
+			/2028.03.*卒業見込み/,
+		);
+		await expect(page.locator('main')).not.toContainText(
+			/foundation release|\/cv|このサイトです|プレビュー未登録/,
+		);
 	});
-
-	test('experience subset renders at least one portfolio card', async ({ page }) => {
+	test('links and legacy fragments resolve to the chapters the visitor requested', async ({
+		page,
+	}) => {
 		await page.goto('/about');
-		const section = page.locator('section[aria-labelledby="about-section-experience"]');
-		await expect(section).toBeVisible();
-		// At least one link to a /portfolio/<slug> detail page
-		// renders. The narrative subset is curated in
-		// src/about/profile/data.ts; on a clean seed at least one slug
-		// resolves to a public project.
-		const links = section.locator('a[href^="/portfolio/"]');
-		await expect(links.first()).toBeVisible();
+		const anchors = await page
+			.locator('#about-main a[href^="#"], [data-section-spy] a')
+			.evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+		expect(anchors).toContain('#about-section-experience');
+		expect(anchors).toContain('#about-section-career');
+		for (const hash of new Set([
+			...anchors,
+			'#about-works',
+			'#about-skills',
+			'#about-record',
+			'#about-section-identity',
+			'#about-section-works',
+			'#about-section-record',
+			'#about-section-interests',
+		])) {
+			if (!hash) throw Error('Missing anchor');
+			await expect(page.locator(hash)).toHaveCount(1);
+		}
+		await page.getByTestId('analytics-consent-deny').click();
+		await page.locator('#about-section-identity').getByRole('link', { name: '経歴を見る' }).click();
+		await expect(page).toHaveURL(/#about-section-career$/);
+		await expect(page.locator('h2#about-section-career')).toBeInViewport();
+	});
+	test('each work has its own title, address and supplied cover, and MultiSlicer opens', async ({
+		page,
+	}) => {
+		await page.goto('/about');
+		const cards = page.locator('#about-works article');
+		const slugs = ['my-web-2025', 'multislicer', 'aulymo-v03', 'reel-2025'];
+		await expect(cards).toHaveCount(slugs.length);
+		for (const [index, slug] of slugs.entries()) {
+			const project = snapshot.records.find(
+				(p) => p.slug === slug && p.visibility === 'public' && p.status === 'published',
+			);
+			if (!project) throw Error(slug);
+			const card = cards.nth(index);
+			const target = card.getByRole('link');
+			const words = await target
+				.locator(':scope > h3, :scope > span, :scope > p')
+				.allTextContents();
+			const visible = words
+				.filter(Boolean)
+				.map((text) => text.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+				.join('\\s*');
+			expect(words).toContain(project.title);
+			expect(words).toContain(await target.locator('p').textContent());
+			await expect(target).toHaveAccessibleName(new RegExp(visible));
+			await expect(target).toHaveAttribute('href', `/portfolio/${slug}`);
+			await expect(target.locator('h3')).toHaveText(project.title);
+			const cover = project.media.find((m) => m.isCover) ?? project.media[0];
+			if (cover) {
+				// Check the SSR reference even when local storage cannot serve the file.
+				const html = await (await page.request.get('/about')).text();
+				const start = html.indexOf('id="about-works"');
+				const article =
+					html.slice(start).split('<article')[index + 1]?.split('</article>')[0] ?? '';
+				expect(article).toContain(cover.r2Key);
+			} else await expect(card.locator('img, figure')).toHaveCount(0);
+		}
+		const header = page.locator('nav[aria-label="Public"]');
+		const bar = await header.elementHandle();
+		const doc = await page.evaluateHandle(() => document);
+		const requests: string[] = [];
+		page.on('request', (request) => {
+			if (request.resourceType() === 'document' && request.frame() === page.mainFrame())
+				requests.push(request.url());
+		});
+		const sample = cards.nth(1).getByRole('link');
+		await page.getByTestId('analytics-consent-deny').click();
+		await sample.evaluate((link) => link.scrollIntoView({ block: 'center', behavior: 'instant' }));
+		await sample.press('Enter');
+		await expect(page).toHaveURL(/\/portfolio\/multislicer$/);
+		await expect(page.locator('main h1')).toHaveText('MultiSlicer');
+		expect(requests).toEqual([]);
+		expect(await header.evaluate((node, first) => node === first, bar)).toBe(true);
+		await page.goBack();
+		await expect(sample).toBeInViewport();
+		await expect(page.locator('#about-hero-title')).toContainText('木村友亮');
+		expect(await page.evaluate((first) => first === document, doc)).toBe(true);
+		expect(await header.evaluate((node, first) => node === first, bar)).toBe(true);
+		expect(requests).toEqual([]);
 	});
 
 	test('emits canonical + OGP + profile metadata derived from the loader', async ({ page }) => {
@@ -95,14 +147,18 @@ test.describe('about — /about page', () => {
 test.describe('about — Home → About CTA (priority loop)', () => {
 	test('Home hero renders an "About me" CTA pointing at /about', async ({ page }) => {
 		await page.goto('/');
-		const cta = page.locator('header a[href="/about"]');
+		const cta = page.locator('header a[href="/about"]:has([data-hero-portrait])');
 		await expect(cta).toBeVisible();
 		await expect(cta).toHaveAttribute('href', '/about');
+		await expect(cta).toHaveAccessibleName('samuido Yusuke Kimura 自己紹介');
+		expect((await cta.innerText()).replace(/\s+/g, ' ').trim()).toBe(
+			'samuido Yusuke Kimura 自己紹介',
+		);
 	});
 
 	test('clicking the Home CTA navigates to /about', async ({ page }) => {
 		await page.goto('/');
-		const cta = page.locator('header a[href="/about"]').first();
+		const cta = page.locator('header a[href="/about"]:has([data-hero-portrait])').first();
 		await cta.click();
 		await expect(page).toHaveURL(/\/about$/);
 		await expect(page.locator('h1#about-hero-title')).toBeVisible();

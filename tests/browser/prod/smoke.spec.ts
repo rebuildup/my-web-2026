@@ -429,13 +429,26 @@ async function computePageProbes(
 						() => true,
 					),
 			};
-		case '/about':
+		case '/about': {
+			const sections = await page
+				.locator('main section[aria-labelledby^="about-section-"]')
+				.evaluateAll((nodes) =>
+					nodes.map((node) => {
+						const target = node.getAttribute('aria-labelledby');
+						return node.querySelector('h2')?.id === target ? target : null;
+					}),
+				);
 			return {
-				identityHeading: await page.locator('h1#about-hero-title').first().isVisible(),
+				identityHeading:
+					(await page.locator('h1#about-hero-title').isVisible()) &&
+					(await page.locator('#about-section-identity').innerText()).includes('木村友亮'),
 				narrativeSections:
-					(await page.locator('section[aria-labelledby^="about-section-"]').count()) ===
-					EXPECTED_SECTION_COUNTS['/about'].narrative,
+					sections.length === EXPECTED_SECTION_COUNTS['/about'].narrative &&
+					['experience', 'skills', 'career', 'current', 'future'].every(
+						(name, index) => sections[index] === `about-section-${name}`,
+					),
 			};
+		}
 		case '/portfolio':
 			return observePortfolio(page, await publishedPortfolio(page));
 		case '/tools': {

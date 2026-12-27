@@ -144,17 +144,42 @@ test.describe('companion overlay — narrow viewport (Issue #1162)', () => {
 		const sprite = page.locator(SPRITE);
 		await expect(sprite).toBeVisible({ timeout: 15_000 });
 		const box = await sprite.boundingBox();
-		// The #1478 Home has no Index rail; the hero identity link is the
-		// reading column's first text run, so its box marks a line start.
-		const rail = await page.locator('main a[href="/about"]').first().boundingBox();
-		expect(box).not.toBeNull();
-		expect(rail).not.toBeNull();
-		if (!box || !rail) return;
-		// The companion is allowed to sit over the trailing edge; it may
-		// never sit over the START of the line, which is what a
-		// bottom-left control did.
-		const overlapsStart = box.x < rail.x + rail.width && box.x + box.width > rail.x;
-		expect(overlapsStart).toBe(false);
+		if (!box) throw new Error('Missing companion');
+		const first = page.locator('main a[href="/about"] strong [data-btn-char]').first();
+		await expect(first).toBeVisible();
+		// Measure the first glyph, not the horizontal projection of a
+		// multi-line link hundreds of pixels above the resting sprite.
+		const coversStart = () =>
+			first.evaluate((node, corner) => {
+				const glyph = document.createRange();
+				glyph.selectNodeContents(node);
+				const rect = glyph.getBoundingClientRect();
+				if (!rect.width || !rect.height) throw new Error('Missing line start');
+				return (
+					rect.left < corner.x + corner.width &&
+					rect.right > corner.x &&
+					rect.top < corner.y + corner.height &&
+					rect.bottom > corner.y
+				);
+			}, box);
+		expect(await coversStart()).toBe(false);
+		// Move that same text under the resting position. The letters
+		// must now intersect the box and the sprite must yield to them.
+		await first.evaluate((glyph, corner) => {
+			const rect = glyph.getBoundingClientRect();
+			const dx = corner.x + (corner.width - rect.width) / 2 - rect.left;
+			const dy = corner.y + (corner.height - rect.height) / 2 - rect.top;
+			glyph.style.setProperty('animation', 'none', 'important');
+			glyph.style.setProperty('transform', `translate(${dx}px, ${dy}px)`, 'important');
+		}, box);
+		await expect.poll(coversStart).toBe(true);
+		await expect(sprite).toBeHidden();
+		await first.evaluate((glyph) => {
+			glyph.style.removeProperty('animation');
+			glyph.style.removeProperty('transform');
+		});
+		await expect.poll(coversStart).toBe(false);
+		await expect(sprite).toBeVisible();
 	});
 });
 

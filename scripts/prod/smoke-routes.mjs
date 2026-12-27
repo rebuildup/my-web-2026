@@ -194,7 +194,7 @@ export const REPRESENTATIVE_ROUTES = Object.freeze([
 			Object.freeze({
 				name: 'about-identity',
 				description:
-					'the repo-controlled identity snapshot renders (identity heading + seven narrative sections)',
+					'the repo-controlled identity snapshot renders (identity heading + three chapters)',
 				probes: Object.freeze({ identityHeading: true, narrativeSections: true }),
 			}),
 		]),
@@ -336,7 +336,7 @@ export const PAGE_CONTENT_SECTIONS = '#app-root section[aria-labelledby]';
  * edit when `/` or `/about` changes shape, and the same prose the
  * failure report names. The local Playwright suites pin the same facts
  * against a real render (`tests/browser/smoke.spec.ts` for the home sections,
- * `tests/browser/pages/about.spec.ts` for the seven narrative sections), so a composition
+ * `tests/browser/pages/about.spec.ts` for the biography anchors), so a composition
  * change is caught locally long before a production smoke can see it.
  *
  * `/` gained one section in Issue #316: `current-projects-heading`
@@ -355,9 +355,7 @@ export const PAGE_CONTENT_SECTIONS = '#app-root section[aria-labelledby]';
  * sections (the guide/capabilities merge had already netted the
  * earlier 6 -> 5 in `tests/browser/smoke.spec.ts`'s own trail).
  *
- * `/about` gained two narrative sections — `about-section-skills`
- * (Issue #391) and `about-section-career` (Issue #389) — so its count
- * went 5 -> 7.
+ * About also checks that the section labels resolve to the expected headings.
  *
  * Issue #1294 (the site redesign) added `selected-works-heading` —
  * the proof band leads the page — and moved the Now records ahead of
@@ -373,7 +371,7 @@ export const PAGE_CONTENT_SECTIONS = '#app-root section[aria-labelledby]';
  */
 export const EXPECTED_SECTION_COUNTS = Object.freeze({
 	'/': Object.freeze({ labelled: 2 }),
-	'/about': Object.freeze({ narrative: 7 }),
+	'/about': Object.freeze({ narrative: 5 }),
 });
 
 /** @returns {ReadonlyArray<RepresentativeRoute>} */

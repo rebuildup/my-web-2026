@@ -7,51 +7,15 @@ import { Container } from '../../editorial/primitives/layout/Container.tsx';
 import { Cluster, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
 import { noteMonoSm } from '../../editorial/primitives/type/shared-styles.ts';
 
-/**
- * AboutSectionSpy — the sticky section index for the long `/about`
- * page (Issue #1296).
- *
- * Why it exists
- * -------------
- * The page runs ~9,600px on mobile across seven numbered sections.
- * The hero's `NarrativeIndex` names the sections once, at the top,
- * and then the reader is inside a section with no signal of where
- * they are or how much is left. The audit's acceptance line is
- * 「長大ページで現在位置が分かる」 — this strip is that signal: a
- * quiet mono row pinned to the top of the viewport that appears
- * once the hero has scrolled away, names the current section, and
- * links every section.
- *
- * Behaviour contract
- * ------------------
- *   - SSR / first paint renders NOTHING visible: `activeId` starts
- *     `null`, so the strip is `visibility: hidden` in the server
- *     document and only fades in after hydration measures scroll
- *     position. No layout shift, no hydration mismatch.
- *   - The strip stays hidden while the page title is in view. Below
- *     the introduction it names the last heading to cross the reading
- *     line and distinguishes the external accounts in the numbered footer.
- *   - It is a `<nav>` landmark with real anchor links — the same
- *     targets the hero index uses — so it is a wayfinding device,
- *     not decoration. `aria-current="location"` marks the active
- *     row.
- *   - The hero and strip use the same narrative order. The footer
- *     is outside the seven main sections, with its own heading id.
- */
-
-export const NARRATIVE_ORDER = [
-	'identity',
-	'interests',
-	'skills',
-	'experience',
-	'career',
-	'current',
-	'future',
-] as const;
-
+/** Hide the index at the introduction. Keep previous fragment URLs addressable in the page. */
 const SPY_ITEMS = [
-	...NARRATIVE_ORDER.map((label) => ({ id: `about-section-${label}`, label })),
-	{ id: 'about-footer-heading', label: 'elsewhere' },
+	{ id: 'about-section-experience', label: '作品' },
+	{ id: 'about-section-interests', label: '制作姿勢' },
+	{ id: 'about-section-skills', label: '技術' },
+	{ id: 'about-section-career', label: '経歴' },
+	{ id: 'about-section-current', label: '近況' },
+	{ id: 'about-section-future', label: '予定' },
+	{ id: 'about-footer-heading', label: '連絡先' },
 ];
 
 /**
@@ -168,10 +132,17 @@ export function AboutSectionSpy() {
 		};
 		publish();
 		const target = document.querySelector<HTMLElement>(':target');
-		if (target && SPY_ITEMS.some((item) => item.id === target.id)) {
-			const top = target.getBoundingClientRect().top;
+		// Older links target the section or a wrapper around its heading.
+		// Measure the requested heading itself, not the wrapper's padding.
+		const heading =
+			target &&
+			SPY_ITEMS.map(({ id }) => document.getElementById(id)).find(
+				(el) => el && target.contains(el),
+			);
+		if (heading && target.getBoundingClientRect().top >= -1) {
+			const top = heading.getBoundingClientRect().top;
 			if (top >= -1 && top < nav.getBoundingClientRect().bottom - 1) {
-				target.scrollIntoView({ block: 'start' });
+				heading.scrollIntoView({ block: 'start', behavior: 'instant' });
 			}
 		}
 		if (typeof ResizeObserver === 'undefined') {
@@ -211,7 +182,7 @@ export function AboutSectionSpy() {
 			    Container default instead of the wide canvas. */}
 			<Container>
 				<ScrollRegion ref={stripRef} label="Sections" className={css({ scrollbarWidth: 'none' })}>
-					<Cluster as="ul" gap="6" className={cx(listResetClassName, css({ flexWrap: 'nowrap' }))}>
+					<Cluster as="ul" gap="4" className={cx(listResetClassName, css({ flexWrap: 'nowrap' }))}>
 						{SPY_ITEMS.map((item, index) => {
 							const active = item.id === activeId;
 							return (

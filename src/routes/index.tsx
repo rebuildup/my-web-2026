@@ -386,7 +386,7 @@ function HomeHero({ background }: { background?: readonly string[] }) {
 					display: 'grid',
 					alignSelf: 'center',
 					alignItems: 'center',
-					gridTemplateColumns: { base: 'minmax(0, 1fr)', md: 'auto 1fr' },
+					gridTemplateColumns: { base: 'minmax(0, 1fr)', md: 'minmax(0, auto) minmax(0, 1fr)' },
 					columnGap: '3',
 					rowGap: '4',
 					// The header spans the full grid row so `HeroFlow`'s
@@ -426,11 +426,16 @@ function HomeHero({ background }: { background?: readonly string[] }) {
 			>
 				<ControlLink
 					href="/about"
-					aria-label={`${handle} ${fullName}`}
+					aria-label={`${handle} ${fullName} 自己紹介`}
 					className={css({
 						display: 'flex',
 						alignItems: 'center',
-						marginInlineStart: { base: '70px', md: '78px' },
+						marginInlineStart: { base: '80px', md: 'clamp(90px, 50vw - 330px, 122px)' },
+						maxWidth: {
+							base: 'calc(100% - 80px)',
+							md: 'calc(100% - clamp(90px, 50vw - 330px, 122px))',
+						},
+						minWidth: '0',
 						width: 'fit-content',
 						borderRadius: 'md',
 					})}
@@ -441,9 +446,8 @@ function HomeHero({ background }: { background?: readonly string[] }) {
 						className={css({
 							position: 'absolute',
 							insetInlineEnd: { base: 'calc(100% + 4px)', md: 'calc(100% + 6px)' },
-							// The character's feet end at y=768 in the 1024-unit icon.
-							bottom: { base: '-18px', lg: '-20px' },
-							translate: '0 25%',
+							// The background disc fills the entire icon, including the area below the feet.
+							bottom: '0',
 							display: 'flex',
 							width: { base: '76px', md: 'clamp(84px, 50vw - 336px, 116px)' },
 							aspectRatio: '1',
@@ -486,7 +490,9 @@ function HomeHero({ background }: { background?: readonly string[] }) {
 							flexWrap: 'wrap',
 							alignItems: 'center',
 							columnGap: '3',
-							'& > *': { overflow: 'hidden', lineHeight: '1.5' },
+							minWidth: '0',
+							overflowWrap: 'anywhere',
+							'& > *': { minWidth: '0', maxWidth: '100%', lineHeight: '1.5' },
 						})}
 					>
 						<strong className={css({ fontSize: 'xl' })}>
@@ -495,6 +501,15 @@ function HomeHero({ background }: { background?: readonly string[] }) {
 						<span data-hero-name="" className={css(noteSansSm)}>
 							{' '}
 							<LinkLabel text={fullName} />
+						</span>
+						<span
+							className={css(noteSansSm, {
+								textDecoration: 'underline',
+								textUnderlineOffset: '0.2em',
+							})}
+						>
+							{' '}
+							自己紹介
 						</span>
 					</span>
 				</ControlLink>

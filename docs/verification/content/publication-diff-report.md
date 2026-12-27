@@ -15,8 +15,8 @@
 | Publicly reachable URLs (surface + Static Assets) | 106 |
 | External hosts | 66 |
 | First-party hosts | 0 |
-| Approved transition | no delta (first record, or unchanged surface) |
-| Verdict of the approved transition | **pass** |
+| Approved transition | 2 finding(s) |
+| Verdict of the approved transition | **review** |
 
 ## Sitemap targets (what this release asks crawlers for)
 
@@ -361,6 +361,8 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://github.com/rebuildup` | `github.com` | external | `src/about/profile/data.ts`, `src/about/profile/links.ts`, `src/contact/channels.json`, `src/home/guide/ledger.ts`, `src/personal/handle-map/Page.preview.ts`, `src/portfolio/data/exhibit.ts` |
 | `https://github.com/rebuildup/Ae_FoldLayers` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/Ae_MultiSlicer` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
+| `https://github.com/rebuildup/Ae_MultiSlicer/blob/c5bf994b6de6f562564037aed00902ef50e51fd7/MultiSlicer.cpp` | `github.com` | external | `src/about/profile/skills.ts` |
+| `https://github.com/rebuildup/Ae_MultiSlicer/blob/c5bf994b6de6f562564037aed00902ef50e51fd7/README.md#L1-L4` | `github.com` | external | `src/about/profile/skills.ts` |
 | `https://github.com/rebuildup/Ae_RGBDelay` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/Ae_sep_color` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/CodeType_p5` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
@@ -379,6 +381,7 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://github.com/rebuildup/ProtoType.git` | `github.com` | external | `src/tools/manifest.json` |
 | `https://github.com/rebuildup/ac` | `github.com` | external | `src/home/feed/github-activity.json` |
 | `https://github.com/rebuildup/ac-test` | `github.com` | external | `src/home/feed/github-activity.json`, `src/portfolio/notion/snapshot.json` |
+| `https://github.com/rebuildup/ac-test/blob/1553e038a0ab77fcdbfb23aa24ae03c7ff861ab7/src/main.rs` | `github.com` | external | `src/about/profile/skills.ts` |
 | `https://github.com/rebuildup/ac-test/blob/master/README.md` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/ac-test/blob/master/README.md#%E9%85%8D%E7%BD%AE` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/atcoder-kit` | `github.com` | external | `src/home/feed/github-activity.json` |
@@ -417,13 +420,22 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://github.com/rebuildup/mace` | `github.com` | external | `src/home/feed/github-activity.json` |
 | `https://github.com/rebuildup/my-blog` | `github.com` | external | `src/home/feed/github-activity.json` |
 | `https://github.com/rebuildup/my-web-2025` | `github.com` | external | `src/home/feed/github-activity.json`, `src/portfolio/notion/snapshot.json` |
-| `https://github.com/rebuildup/my-web-2026` | `github.com` | external | `src/about/profile/career.ts`, `src/about/profile/skills.ts`, `src/activity/fixtures.ts`, `src/contact/channels.json`, `src/home/chrome/composer.stories.tsx`, `src/home/chrome/footer.tsx`, `src/home/feed/github-activity.json`, `src/personal/engagement/Page.preview.ts`, `src/personal/manifesto/Page.preview.ts`, `src/portfolio/data/seed.ts`, `src/portfolio/notion/snapshot.json`, `src/routes/profiles/StackPage.tsx` |
+| `https://github.com/rebuildup/my-web-2025/blob/ed1b9dff8d1e2c8df33dd747a0f5cdae3d7d00c2/src/app/about/data.ts#` | `github.com` | external | `src/about/profile/skills.ts` |
+| `https://github.com/rebuildup/my-web-2025/blob/ed1b9dff8d1e2c8df33dd747a0f5cdae3d7d00c2/src/app/about/data.ts#L195-L198` | `github.com` | external | `src/about/profile/career.ts` |
+| `https://github.com/rebuildup/my-web-2025/blob/ed1b9dff8d1e2c8df33dd747a0f5cdae3d7d00c2/src/app/about/data.ts#L68-L70` | `github.com` | external | `src/about/profile/career.ts` |
+| `https://github.com/rebuildup/my-web-2026` | `github.com` | external | `src/about/profile/skills.ts`, `src/activity/fixtures.ts`, `src/contact/channels.json`, `src/home/chrome/composer.stories.tsx`, `src/home/chrome/footer.tsx`, `src/home/feed/github-activity.json`, `src/personal/engagement/Page.preview.ts`, `src/personal/manifesto/Page.preview.ts`, `src/portfolio/data/seed.ts`, `src/portfolio/notion/snapshot.json`, `src/routes/profiles/StackPage.tsx` |
+| `https://github.com/rebuildup/my-web-2026/blob/87445e846f666e0f57e0bd334a3810e255800136` | `github.com` | external | `src/about/profile/skills.ts` |
+| `https://github.com/rebuildup/my-web-2026/blob/87445e846f666e0f57e0bd334a3810e255800136/src/about/profile/data.ts#L37-L44` | `github.com` | external | `src/about/profile/career.ts` |
+| `https://github.com/rebuildup/my-web-2026/blob/87445e846f666e0f57e0bd334a3810e255800136/src/about/profile/data.ts#L83-L87` | `github.com` | external | `src/about/profile/career.ts` |
+| `https://github.com/rebuildup/my-web-2026/blob/87445e846f666e0f57e0bd334a3810e255800136/src/http/hono.ts#L1` | `github.com` | external | `src/about/profile/skills.ts` |
+| `https://github.com/rebuildup/my-web-2026/blob/87445e846f666e0f57e0bd334a3810e255800136/src/routes/index.tsx` | `github.com` | external | `src/about/profile/skills.ts` |
 | `https://github.com/rebuildup/my-web-2026/blob/main` | `github.com` | external | `src/routes/profiles/stack.ts` |
 | `https://github.com/rebuildup/my-web-2026/blob/main/README.md` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/my-web-2026/blob/main/docs/architecture.md` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/my-web-2026/blob/main/docs/security.md` | `github.com` | external | `src/http/security-txt/README.md`, `src/http/security-txt/policy.json` |
 | `https://github.com/rebuildup/my-web-2026/blob/main/src/editorial/colors.md` | `github.com` | external | `src/routes/design-system/Page.tsx` |
 | `https://github.com/rebuildup/my-web-2026/issues` | `github.com` | external | `src/home/status/incidents.ts`, `src/home/status/tiles.stories.tsx` |
+| `https://github.com/rebuildup/my-web-2026/pull/3` | `github.com` | external | `src/about/profile/career.ts` |
 | `https://github.com/rebuildup/my-web-2026/releases` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/my-web-2026/tree/main` | `github.com` | external | `src/routes/profiles/stack.ts` |
 | `https://github.com/rebuildup/my-web-2026/tree/main/docs/adr` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
@@ -463,6 +475,9 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://github.com/rebuildup/video-editor-concept` | `github.com` | external | `src/home/feed/github-activity.json` |
 | `https://github.com/rebuildup/writing-skills` | `github.com` | external | `src/home/feed/github-activity.json` |
 | `https://github.com/tastile/tastile-android` | `github.com` | external | `src/activity/fixtures.ts` |
+| `https://github.com/tastile/tastile-android/blob/8bef645246ead1c9720165f74867943f328fb945/app/build.gradle.kts#L1-L7` | `github.com` | external | `src/about/profile/skills.ts` |
+| `https://github.com/tastile/tastile-desktop/blob/b182c39ac72830ca13022140bd201273cdc10ee7/src/TastileDesktop/TastileDesktop.csproj` | `github.com` | external | `src/about/profile/skills.ts` |
+| `https://github.com/tastile/tastile-web/blob/8b51c4303f9fab43fe0f820fff228d0502413a5b/README.md#L31-L45` | `github.com` | external | `src/about/profile/skills.ts` |
 | `https://gitty-code.com/user/rebuildup` | `gitty-code.com` | external | `src/about/profile/links.ts` |
 | `https://host.invalid` | `host.invalid` | external | `src/tools/embed/policy.ts` |
 | `https://i.ytimg.com/vi/EbtybmiN5pM/maxresdefault.jpg` | `i.ytimg.com` | external | `src/portfolio/publication/0.10.0/manifest.json`, `src/portfolio/publication/0.11.0/manifest.json`, `src/portfolio/publication/0.11.1/manifest.json`, `src/portfolio/publication/0.11.2/manifest.json`, `src/portfolio/publication/0.11.3/manifest.json`, `src/portfolio/publication/0.12.0/manifest.json`, `src/portfolio/publication/0.13.0/manifest.json`, `src/portfolio/publication/0.13.1/manifest.json`, `src/portfolio/publication/0.14.0/manifest.json`, `src/portfolio/publication/0.15.0/manifest.json`, `src/portfolio/publication/0.15.1/manifest.json`, `src/portfolio/publication/0.15.2/manifest.json`, `src/portfolio/publication/0.16.0/manifest.json`, `src/portfolio/publication/0.17.0/manifest.json`, `src/portfolio/publication/0.18.0/manifest.json`, `src/portfolio/publication/0.18.1/manifest.json`, `src/portfolio/publication/0.19.0/manifest.json`, `src/portfolio/publication/0.20.0/manifest.json`, `src/portfolio/publication/0.20.1/manifest.json`, `src/portfolio/publication/0.21.0/manifest.json`, `src/portfolio/publication/0.21.1/manifest.json`, `src/portfolio/publication/0.21.2/manifest.json`, `src/portfolio/publication/0.22.0/manifest.json`, `src/portfolio/publication/0.23.0/manifest.json`, `src/portfolio/publication/0.23.1/manifest.json`, `src/portfolio/publication/0.24.0/manifest.json`, `src/portfolio/publication/0.25.0/manifest.json`, `src/portfolio/publication/0.26.0/manifest.json`, `src/portfolio/publication/0.26.1/manifest.json`, `src/portfolio/publication/0.26.2/manifest.json`, `src/portfolio/publication/0.26.3/manifest.json`, `src/portfolio/publication/0.26.4/manifest.json`, `src/portfolio/publication/0.26.5/manifest.json`, `src/portfolio/publication/0.5.0/manifest.json`, `src/portfolio/publication/0.6.0/manifest.json`, `src/portfolio/publication/0.6.1/manifest.json`, `src/portfolio/publication/0.6.2/manifest.json`, `src/portfolio/publication/0.6.3/manifest.json`, `src/portfolio/publication/0.7.0/manifest.json`, `src/portfolio/publication/0.8.0/manifest.json`, `src/portfolio/publication/0.8.1/manifest.json`, `src/portfolio/publication/0.8.2/manifest.json`, `src/portfolio/publication/0.8.3/manifest.json`, `src/portfolio/publication/0.8.4/manifest.json`, `src/portfolio/publication/0.9.0/manifest.json` |
@@ -656,10 +671,10 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://youtube.com/shorts/o9GxF_FLSQA` | `youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://youtube.com/shorts/rq2WlOQa9zE` | `youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://yusuke-kim.com` | `yusuke-kim.com` | external | `src/contact/channels.json`, `src/personal/handle-map/Page.preview.ts` |
-| `https://yusuke-kim.com/about` | `yusuke-kim.com` | external | `src/about/profile/career.ts`, `src/about/profile/skills.ts` |
 | `https://zenn.dev/361do_sleep` | `zenn.dev` | external | `src/about/profile/links.ts`, `src/personal/handle-map/Page.preview.ts` |
 
 ## Findings in the approved transition
 
-_No findings._
+- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/my-web-2026/pull/3
+- **WARN** `W003 external-url-removed` External URL removed: https://github.com/rebuildup/my-web-2026/releases/tag/v0.1.0
 

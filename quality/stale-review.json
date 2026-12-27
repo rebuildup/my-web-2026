@@ -40,146 +40,6 @@
 	],
 	"expressions": [
 		{
-			"id": "about-active-parked-legend",
-			"path": "src/about/components/AboutPage.tsx",
-			"expression": "active = 今、方向として進めていること。parked = 意図的に保留しているもの。",
-			"locale": "ja",
-			"dimension": "prose",
-			"reviewedAt": "2026-10-22",
-			"reviewedBy": "agent",
-			"provenance": {
-				"kind": "agent-recorded",
-				"reference": null,
-				"recordedBy": "agent",
-				"ownerConfirmation": "unconfirmed",
-				"evidence": [
-					{
-						"type": "commit",
-						"reference": "6db891ada9c5b596380d82019bf112223e831650",
-						"note": "the commit that introduced this record"
-					},
-					{
-						"type": "owner-comment",
-						"reference": "https://github.com/rebuildup/my-web-2026/issues/437#issuecomment-6337569318",
-						"note": "the owner-account comment states that the registry review dates are fields the owner fills in, that an agent filled some of them in on the basis of merge permission (agent がマージ権限を根拠に代理記入したレコードがあり), and that the owner is yet to check and correct them."
-					}
-				]
-			},
-			"note": "Legend under the \"Current\" section (src/about/components/AboutPage.tsx:632). The two lists it explains are `ABOUT_DATA.future.active` and `ABOUT_DATA.future.parked` (src/about/profile/data.ts:81-90)."
-		},
-		{
-			"id": "about-current-description",
-			"path": "src/about/components/AboutPage.tsx",
-			"expression": "今、時間を割いていること。半年程度の freshness を想定。",
-			"locale": "ja",
-			"dimension": "prose",
-			"reviewedAt": "2026-10-22",
-			"reviewedBy": "agent",
-			"provenance": {
-				"kind": "agent-recorded",
-				"reference": null,
-				"recordedBy": "agent",
-				"ownerConfirmation": "unconfirmed",
-				"evidence": [
-					{
-						"type": "commit",
-						"reference": "6db891ada9c5b596380d82019bf112223e831650",
-						"note": "the commit that introduced this record"
-					},
-					{
-						"type": "owner-comment",
-						"reference": "https://github.com/rebuildup/my-web-2026/issues/437#issuecomment-6337569318",
-						"note": "the owner-account comment states that the registry review dates are fields the owner fills in, that an agent filled some of them in on the basis of merge permission (agent がマージ権限を根拠に代理記入したレコードがあり), and that the owner is yet to check and correct them."
-					}
-				]
-			},
-			"note": "Description of the same section (src/about/components/AboutPage.tsx:562). The half-year horizon matches the freshness guidance of src/about/profile/data.ts:28-33, where the `current` / `future` rows carry the lowest stability of the three horizons."
-		},
-		{
-			"id": "about-current-heading",
-			"path": "src/about/components/AboutPage.tsx",
-			"expression": "現在 / Today",
-			"locale": "ja",
-			"dimension": "prose",
-			"reviewedAt": "2026-10-22",
-			"reviewedBy": "agent",
-			"provenance": {
-				"kind": "agent-recorded",
-				"reference": null,
-				"recordedBy": "agent",
-				"ownerConfirmation": "unconfirmed",
-				"evidence": [
-					{
-						"type": "commit",
-						"reference": "6db891ada9c5b596380d82019bf112223e831650",
-						"note": "the commit that introduced this record"
-					},
-					{
-						"type": "owner-comment",
-						"reference": "https://github.com/rebuildup/my-web-2026/issues/437#issuecomment-6337569318",
-						"note": "the owner-account comment states that the registry review dates are fields the owner fills in, that an agent filled some of them in on the basis of merge permission (agent がマージ権限を根拠に代理記入したレコードがあり), and that the owner is yet to check and correct them."
-					}
-				]
-			},
-			"note": "Heading of the `/about` \"Current\" section (src/about/components/AboutPage.tsx:561). Its content is `ABOUT_DATA.current` (src/about/profile/data.ts:74-80) — the list of what the owner is working on at the time of reading. The wording is the owner's; the mixed Japanese / English label is not a typography question."
-		},
-		{
-			"id": "about-narrative-subset-empty",
-			"path": "src/about/components/AboutPage.tsx",
-			"expression": "現在、narrative subset に該当する公開作品はありません。",
-			"locale": "ja",
-			"dimension": "prose",
-			"reviewedAt": "2026-10-22",
-			"reviewedBy": "agent",
-			"provenance": {
-				"kind": "agent-recorded",
-				"reference": null,
-				"recordedBy": "agent",
-				"ownerConfirmation": "unconfirmed",
-				"evidence": [
-					{
-						"type": "commit",
-						"reference": "6db891ada9c5b596380d82019bf112223e831650",
-						"note": "the commit that introduced this record"
-					},
-					{
-						"type": "owner-comment",
-						"reference": "https://github.com/rebuildup/my-web-2026/issues/437#issuecomment-6337569318",
-						"note": "the owner-account comment states that the registry review dates are fields the owner fills in, that an agent filled some of them in on the basis of merge permission (agent がマージ権限を根拠に代理記入したレコードがあり), and that the owner is yet to check and correct them."
-					}
-				]
-			},
-			"note": "Rendered only when no slug of `experienceSlugs` (src/about/profile/data.ts:73) resolves to a public project (src/about/render/load.ts, resolveExperience). The three slugs are seeded in src/portfolio/data/seed.ts, so while those D1 rows stay public this sentence is not the rendered one. Which sentence is rendered cannot be confirmed from the repository alone — the D1 rows are the source of truth."
-		},
-		{
-			"id": "about-video-commission-parked",
-			"path": "src/about/profile/data.ts",
-			"expression": "依頼制の映像 / デザイン制作を継続的に受ける mode は、現時点では parked。需要と制作余力が見合ったときに再開する。",
-			"locale": "ja",
-			"dimension": "prose",
-			"reviewedAt": "2026-10-22",
-			"reviewedBy": "agent",
-			"provenance": {
-				"kind": "agent-recorded",
-				"reference": null,
-				"recordedBy": "agent",
-				"ownerConfirmation": "unconfirmed",
-				"evidence": [
-					{
-						"type": "commit",
-						"reference": "6db891ada9c5b596380d82019bf112223e831650",
-						"note": "the commit that introduced this record"
-					},
-					{
-						"type": "owner-comment",
-						"reference": "https://github.com/rebuildup/my-web-2026/issues/437#issuecomment-6337569318",
-						"note": "the owner-account comment states that the registry review dates are fields the owner fills in, that an agent filled some of them in on the basis of merge permission (agent がマージ権限を根拠に代理記入したレコードがあり), and that the owner is yet to check and correct them."
-					}
-				]
-			},
-			"note": "First entry of `ABOUT_DATA.future.parked` (src/about/profile/data.ts:88). The state it claims — the commissioned video / design production mode is parked — is a decision record rather than a measurement, and it changes when the owner reopens the mode."
-		},
-		{
 			"id": "breadcrumb-now-label-1109",
 			"path": "src/editorial/menu/route-labels.ts",
 			"expression": "現在地",
@@ -1332,29 +1192,6 @@
 			"note": "reason が not-found / not-public の場合の表示 (src/projects/unavailable-text.ts:11-12、NOT_PUBLIC)。リポジトリが公開されていないという状態と、表示している内容が最新ではないという状態の 2 つを述べている。公開状態は同期が記録した availability が根拠であり、この文だけからリポジトリの実状態は確認できない。"
 		},
 		{
-			"id": "skills-unity-past-summary",
-			"path": "src/about/profile/skills.ts",
-			"expression": "U-16 プログラミングコンテスト向けのゲーム制作で使用。現在の制作 toolchain には含まれない。",
-			"locale": "ja",
-			"dimension": "prose",
-			"reviewedAt": "2026-11-19",
-			"reviewedBy": "agent",
-			"provenance": {
-				"kind": "agent-recorded",
-				"reference": null,
-				"recordedBy": "agent",
-				"ownerConfirmation": "unconfirmed",
-				"evidence": [
-					{
-						"type": "issue",
-						"reference": "https://github.com/rebuildup/my-web-2026/issues/391",
-						"note": "Issue #391 rebuilt the skills list as evidence-linked items; this record covers the new committed data file and awaits owner confirmation like every agent-recorded row."
-					}
-				]
-			},
-			"note": "Summary of the past-use Unity entry. The claim is that Unity is not in the current toolchain; it must be revisited if Unity work resumes."
-		},
-		{
 			"id": "skills-usage-current-label",
 			"path": "src/about/profile/skills.ts",
 			"expression": "現在使用",
@@ -1493,29 +1330,6 @@
 			"note": " /now の結びの段落（src/routes/now/Page.tsx:877）。文は次の 2 行に続きます（`と活動タイムラインにも展開しています。…contact の verified channel からどうぞ。`）。抽出器は行単位のため、記録は先頭行に束縛されます。主張しているのは展開先（portfolio の case study と活動タイムライン）と、訂正の窓口が contact の verified channel であることの 2 点だけです。"
 		},
 		{
-			"id": "about-skills-context-past-1296",
-			"path": "src/about/profile/skills.ts",
-			"expression": "現在の toolchain には含まれない、完了した制作での使用。",
-			"locale": "ja",
-			"dimension": "prose",
-			"reviewedAt": "2026-11-28",
-			"reviewedBy": "agent",
-			"provenance": {
-				"kind": "agent-recorded",
-				"reference": null,
-				"recordedBy": "agent",
-				"ownerConfirmation": "unconfirmed",
-				"evidence": [
-					{
-						"type": "issue",
-						"reference": "https://github.com/rebuildup/my-web-2026/issues/1296",
-						"note": "Issue #1296 — about skills context grouping. The sentence describes the 'past' context bucket (skills used in completed work, not in the current toolchain); it is a grouping label, not a dated claim."
-					}
-				]
-			},
-			"note": "Context-group description for the 'past' skills bucket in SkillsList (src/about/profile/skills.ts SKILL_CONTEXTS). Defines the bucket's membership rule; carries no date or freshness claim."
-		},
-		{
 			"id": "commission-request-description",
 			"path": "src/contact/commission/page.tsx",
 			"expression": "Web 開発・アプリケーション開発・映像制作の依頼についての案内です。現在の受付状況と、依頼できる範囲・進め方を掲載しています。",
@@ -1606,6 +1420,29 @@
 				]
 			},
 			"note": "/profiles/stack の強調句（src/routes/profiles/StackPage.tsx）。抽出器が行内の JSX 断片まで含めるため、記録も表示テキストを含む行全体に束縛されます。主張は「現在使用している」という時制だけで、期間や習熟度は述べません。"
+		},
+		{
+			"id": "about-new-work-intake",
+			"path": "src/about/profile/data.ts",
+			"expression": "開発・映像・デザインの新規制作依頼は、現在受け付けていません。",
+			"locale": "ja",
+			"dimension": "prose",
+			"reviewedAt": "2026-12-27",
+			"reviewedBy": "agent",
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed",
+				"evidence": [
+					{
+						"type": "commit",
+						"reference": "785782a2d244818739b06c09dcf674791226da75",
+						"note": "source revision reviewed for this proposal"
+					}
+				]
+			},
+			"note": "自己紹介の受付表示を制作依頼の休止案内と照合。#1699 で窓口を再検査し、本人確認は別途必要。"
 		}
 	]
 }

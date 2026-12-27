@@ -426,7 +426,7 @@ function HomeHero({ background }: { background?: readonly string[] }) {
 			>
 				<ControlLink
 					href="/about"
-					aria-label={`${handle} ${fullName} の自己紹介`}
+					aria-label={`${handle} ${fullName} 自己紹介`}
 					className={css({
 						display: 'flex',
 						alignItems: 'center',
@@ -508,6 +508,7 @@ function HomeHero({ background }: { background?: readonly string[] }) {
 								textUnderlineOffset: '0.2em',
 							})}
 						>
+							{' '}
 							自己紹介
 						</span>
 					</span>

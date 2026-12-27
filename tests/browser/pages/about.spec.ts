@@ -74,7 +74,17 @@ test.describe('about — /about page', () => {
 			);
 			if (!project) throw Error(slug);
 			const card = cards.nth(index);
-			const target = card.getByRole('link', { name: project.title, exact: true });
+			const target = card.getByRole('link');
+			const words = await target
+				.locator(':scope > h3, :scope > span, :scope > p')
+				.allTextContents();
+			const visible = words
+				.filter(Boolean)
+				.map((text) => text.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+				.join('\\s*');
+			expect(words).toContain(project.title);
+			expect(words).toContain(await target.locator('p').textContent());
+			await expect(target).toHaveAccessibleName(new RegExp(visible));
 			await expect(target).toHaveAttribute('href', `/portfolio/${slug}`);
 			await expect(target.locator('h3')).toHaveText(project.title);
 			const cover = project.media.find((m) => m.isCover) ?? project.media[0];
@@ -140,6 +150,10 @@ test.describe('about — Home → About CTA (priority loop)', () => {
 		const cta = page.locator('header a[href="/about"]:has([data-hero-portrait])');
 		await expect(cta).toBeVisible();
 		await expect(cta).toHaveAttribute('href', '/about');
+		await expect(cta).toHaveAccessibleName('samuido Yusuke Kimura 自己紹介');
+		expect((await cta.innerText()).replace(/\s+/g, ' ').trim()).toBe(
+			'samuido Yusuke Kimura 自己紹介',
+		);
 	});
 
 	test('clicking the Home CTA navigates to /about', async ({ page }) => {

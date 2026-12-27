@@ -3,7 +3,6 @@ import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
 import { PageClosing } from '../editorial/primitives/blocks/PageClosing.tsx';
 import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
-import { getCompactPrivacyNotice } from '../home/privacy/load.ts';
 import { loadPageReactions } from '../home/public.ts';
 import { PageReactions } from '../home/reactions/widget.tsx';
 import { DotfilesIntroductionPage } from '../projects/DotfilesIntroductionPage.tsx';
@@ -28,8 +27,8 @@ export const Route = createFileRoute('/projects/dotfiles')({
 	loader: async () => {
 		const view = getDotfilesIntroduction(Date.now());
 		const reactions = loadPageReactions(DOTFILES_REACTIONS_TARGET);
-		const privacyNotice = await getCompactPrivacyNotice();
-		return { view, reactions, privacyNotice };
+
+		return { view, reactions };
 	},
 	head: () => {
 		const title = 'dotfiles — rebuildup.dev';
@@ -54,7 +53,7 @@ export const Route = createFileRoute('/projects/dotfiles')({
 });
 
 function ProjectsDotfilesRoute() {
-	const { view, reactions, privacyNotice } = Route.useLoaderData();
+	const { view, reactions } = Route.useLoaderData();
 	return (
 		<>
 			<Breadcrumbs className={breadcrumbsChrome} />
@@ -64,7 +63,7 @@ function ProjectsDotfilesRoute() {
 			    same page-end position as /contact and /tools). */}
 			<PageClosing
 				reactions={<PageReactions data={reactions} />}
-				notice={<PrivacyNoticeCompact {...privacyNotice} />}
+				notice={<PrivacyNoticeCompact />}
 			/>
 		</>
 	);

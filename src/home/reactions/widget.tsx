@@ -1,6 +1,6 @@
 import { Await } from '@tanstack/react-router';
 import type { EmojiClickData, EmojiStyle, Theme } from 'emoji-picker-react';
-import { Suspense, lazy, useEffect, useId, useRef, useState } from 'react';
+import { Suspense, lazy, memo, useEffect, useId, useRef, useState } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { Button } from '../../editorial/primitives/controls/Button';
 import {
@@ -744,8 +744,14 @@ export function describeMutationError(reason: string | null | undefined): string
 	);
 }
 
-/** Only this region suspends while the optional request is in flight. */
-export function PageReactions({ data }: { data: Promise<HomeReactionsData> }) {
+/**
+ * Keep the same streamed boundary when a parent finishes its intro before
+ * the controls hydrate. Replacing the already visible buttons drops keyboard
+ * focus. A new read (including a new target) still replaces the promise.
+ */
+export const PageReactions = memo(function PageReactions({
+	data,
+}: { data: Promise<HomeReactionsData> }) {
 	return (
 		<Await
 			promise={data}
@@ -754,7 +760,7 @@ export function PageReactions({ data }: { data: Promise<HomeReactionsData> }) {
 			{(result) => <ReactionsWidget key={result.target_key} data={result} />}
 		</Await>
 	);
-}
+});
 
 interface Selection {
 	kind: ReactionAggregate['kind'];

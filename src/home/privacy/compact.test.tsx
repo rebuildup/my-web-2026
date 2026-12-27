@@ -1,7 +1,7 @@
 /// <reference path="../../../node_modules/@cloudflare/vitest-plugin/types/cloudflare-test.d.ts" />
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { PUBLIC_COMPACT_DATA_NOTICE } from '../../privacy/data-lifecycle.ts';
+import { PUBLIC_COMPACT_DATA_NOTICE } from '../../privacy/compact-notice.ts';
 import { PrivacyNoticeCompact } from './compact.tsx';
 
 /**
@@ -11,7 +11,7 @@ import { PrivacyNoticeCompact } from './compact.tsx';
  * browser receives.
  */
 function renderCompact() {
-	return renderToStaticMarkup(<PrivacyNoticeCompact {...PUBLIC_COMPACT_DATA_NOTICE} />);
+	return renderToStaticMarkup(<PrivacyNoticeCompact />);
 }
 
 describe('PrivacyNoticeCompact', () => {
@@ -39,7 +39,7 @@ describe('PrivacyNoticeCompact', () => {
 
 	it('makes no claim the registry refuses', () => {
 		// The sentence is projected verbatim from
-		// `src/privacy/data-lifecycle.ts`; the contract test there
+		// `src/privacy/compact-notice.ts`; the registry contract test
 		// (`findUnsupportedClaims`) is what fails when the wording
 		// drifts ahead of the code. This assertion pins that the
 		// component adds no wording of its own.

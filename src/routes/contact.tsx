@@ -5,7 +5,6 @@ import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
 import { PageClosing } from '../editorial/primitives/blocks/PageClosing.tsx';
 import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
-import { getCompactPrivacyNotice } from '../home/privacy/load.ts';
 import { loadPageReactions } from '../home/public.ts';
 import { PageReactions } from '../home/reactions/widget.tsx';
 
@@ -39,13 +38,12 @@ export const Route = createFileRoute('/contact')({
 	loader: async () => {
 		const { channels, unverifiableCount } = await getContactChannels();
 		const reactions = loadPageReactions(CONTACT_REACTIONS_TARGET);
-		const privacyNotice = await getCompactPrivacyNotice();
+
 		return {
 			channels,
 			empty: channels.length === 0,
 			unverifiableCount,
 			reactions,
-			privacyNotice,
 		};
 	},
 	head: () => {
@@ -70,7 +68,7 @@ export const Route = createFileRoute('/contact')({
 });
 
 function ContactRoute() {
-	const { channels, empty, unverifiableCount, reactions, privacyNotice } = Route.useLoaderData();
+	const { channels, empty, unverifiableCount, reactions } = Route.useLoaderData();
 	return (
 		<>
 			<Breadcrumbs className={breadcrumbsChrome} />
@@ -81,7 +79,7 @@ function ContactRoute() {
 			    pointer as its footnote. Not a hand-rolled wrapper. */}
 			<PageClosing
 				reactions={<PageReactions data={reactions} />}
-				notice={<PrivacyNoticeCompact {...privacyNotice} />}
+				notice={<PrivacyNoticeCompact />}
 			/>
 		</>
 	);

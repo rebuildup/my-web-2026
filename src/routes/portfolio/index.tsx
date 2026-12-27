@@ -19,7 +19,6 @@ import { cardTitleClassName } from '../../editorial/primitives/type/card-title.t
 import { bodySansMd, focusRing, pageTitle } from '../../editorial/primitives/type/shared-styles.ts';
 import { composeSocialCard } from '../../editorial/share';
 import { PrivacyNoticeCompact } from '../../home/privacy/compact.tsx';
-import { getCompactPrivacyNotice } from '../../home/privacy/load.ts';
 import { loadPageReactions } from '../../home/public.ts';
 import { PageReactions } from '../../home/reactions/widget.tsx';
 import { MediaPlaceholder } from '../../portfolio/components/MediaPlaceholder.tsx';
@@ -98,13 +97,8 @@ export const Route = createFileRoute('/portfolio/')({
 		// the overview counts and the featured picks honestly — a
 		// 100-row default would silently misstate them.
 		const reactions = loadPageReactions(PORTFOLIO_REACTIONS_TARGET);
-		const [all, privacyNotice] = await Promise.all([
-			listPortfolioProjects({ data: { limit: 500 } }),
-			// Issue #370 — compact data-notice pointer for the reaction
-			// surface on this page (see `src/routes/about.tsx`).
-			getCompactPrivacyNotice(),
-		]);
-		return { all, reactions, privacyNotice };
+		const all = await listPortfolioProjects({ data: { limit: 500 } });
+		return { all, reactions };
 	},
 	head: ({ loaderData }) => {
 		const title = 'Portfolio — rebuildup.dev';
@@ -139,7 +133,7 @@ export const Route = createFileRoute('/portfolio/')({
 });
 
 function PortfolioRoute() {
-	const { all, reactions, privacyNotice } = Route.useLoaderData();
+	const { all, reactions } = Route.useLoaderData();
 	const { facets: rawFacets } = Route.useSearch();
 	const activeFacets = parseFacets(rawFacets);
 	const navigate = Route.useNavigate();
@@ -221,7 +215,7 @@ function PortfolioRoute() {
 				<PageClosing
 					measuredByParent
 					reactions={<PageReactions data={reactions} />}
-					notice={<PrivacyNoticeCompact {...privacyNotice} />}
+					notice={<PrivacyNoticeCompact />}
 				/>
 			</main>
 		</>

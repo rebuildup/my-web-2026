@@ -602,15 +602,6 @@ export const SHIPPED_DECLARATION_EXCLUSIONS = [
 		reason:
 			'the declaration sits on a one-character span: `pre` keeps a literal space glyph from collapsing between the per-character inline-blocks; the run still breaks between spans, so no unbreakable run is created',
 	},
-	{
-		id: 'home-work-caption',
-		file: 'src/routes/index.tsx',
-		property: 'white-space',
-		value: 'nowrap',
-		occurrences: 1,
-		reason:
-			'the work caption is a deliberately single-line strip — fit-content, capped at the slide width, its text runs ellipsized — the same truncated-unit class as the breadcrumb title, not an unbreakable run',
-	},
 ];
 
 /**

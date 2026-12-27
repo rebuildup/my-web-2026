@@ -549,24 +549,26 @@ test.describe('/contact — the channel list (Issue #394)', () => {
 });
 
 /* ---------------------------------------------------------------------------
- * The one and only `<dialog>` — the reaction picker
+ * The reaction picker and the independent consent explanation
  * ------------------------------------------------------------------------- */
 
 test.describe('/ — the reactions picker dialog (Issue #394)', () => {
-	test('the only dialog surface is the reactions picker, and this deployment states which state it is in', async ({
+	test('distinguish the reaction picker from consent and report an unavailable picker', async ({
 		page,
 	}) => {
 		await page.goto('/');
 		await expect(page.locator('[data-reactions-target]')).toBeVisible();
 		await expect(page.getByText('リアクションを読み込んでいます。')).toHaveCount(0);
-		const dialogs = page.locator('dialog');
-		const dialogCount = await dialogs.count();
-		for (let index = 0; index < dialogCount; index += 1) {
-			await expect(dialogs.nth(index)).toHaveAttribute('aria-label', 'Add a reaction');
-		}
-
+		const details = page.locator('dialog#analytics-consent-detail');
+		await expect(details).toHaveCount(1);
+		await expect(details).toHaveAttribute('aria-label', 'アクセス解析について');
+		await expect(details).toBeHidden();
+		const picker = page.locator('dialog[aria-label="Add a reaction"]');
+		await expect(
+			page.locator('dialog:not(#analytics-consent-detail):not([aria-label="Add a reaction"])'),
+		).toHaveCount(0);
 		const trigger = page.getByTestId('home-reactions-open-picker');
-		if (dialogCount === 0) {
+		if ((await picker.count()) === 0) {
 			// A failed read must be announced. A missing widget or a
 			// pending skeleton is not a valid disabled state.
 			await expect(
@@ -577,7 +579,9 @@ test.describe('/ — the reactions picker dialog (Issue #394)', () => {
 			return;
 		}
 
-		await expect(trigger).toHaveCount(1);
+		await expect(picker).toHaveCount(1);
+		await expect(picker).toBeHidden();
+		await expect(trigger).toBeVisible();
 	});
 
 	test('the picker dialog keeps the focus inside and returns it to the trigger on Escape', async ({

@@ -51,7 +51,7 @@ export function AboutPage({ data, portrait, footerExtras }: AboutPageProps) {
 		<>
 			<SkipLink href="#about-main" />
 			<AboutSectionSpy />
-			<main id="about-main">
+			<main id="about-main" tabIndex={-1}>
 				<PageSection
 					id="about-section-identity"
 					labelledBy="about-hero-title"
@@ -135,7 +135,7 @@ export function AboutPage({ data, portrait, footerExtras }: AboutPageProps) {
 						</ControlLink>
 						{interests.length ? (
 							<div>
-								<h3 id="about-section-interests" className={subtitle}>
+								<h3 id="about-section-interests" tabIndex={-1} className={subtitle}>
 									制作で大切にしていること
 								</h3>
 								<Grid columns={2} gap="4" className={css({ marginBlockStart: '2' })}>

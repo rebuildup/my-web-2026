@@ -195,6 +195,16 @@ test('enlarged visitors can read the purpose, open the menu and decline without 
 	await decline.click();
 	await expect(surface).toBeHidden();
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+	// Longer Latin words must also fit when the visitor uses a wider font.
+	for (const font of ['Arial', 'Verdana', 'monospace']) {
+		const override = await page.addStyleTag({ content: `* {font-family: ${font} !important}` });
+		await page.evaluate(() => document.fonts.ready);
+		expect(
+			await page.evaluate(() => document.documentElement.scrollWidth),
+			font,
+		).toBeLessThanOrEqual(320);
+		await override.evaluate((element) => element.remove());
+	}
 });
 
 test('a narrow section index exposes the active label without hiding keyboard focus', async ({
@@ -225,6 +235,7 @@ test('a narrow section index exposes the active label without hiding keyboard fo
 	await expect(page).toHaveURL(/#about-section-skills$/);
 	await expect(section('skills')).toHaveAttribute('aria-current', 'location');
 	await expect(page.locator('#about-section-skills')).toBeInViewport();
+	await expect(page.locator('#about-section-skills')).toBeFocused();
 	await page.locator('#about-section-skills').evaluate((heading) => {
 		const n = heading.getBoundingClientRect();
 		if (
@@ -237,7 +248,10 @@ test('a narrow section index exposes the active label without hiding keyboard fo
 	// Exercise the actual return to the document start.
 	await page.keyboard.press('Home');
 	await expect(page.locator('#about-hero-title')).toBeInViewport();
+	await expect(page.locator('#about-main')).toBeFocused();
 	await expect(page.locator('[data-section-spy]')).toHaveAttribute('data-section-spy', 'hidden');
+	await page.keyboard.press('Tab');
+	await expect(page.locator('#about-main a[href]').first()).toBeFocused();
 	await page.locator('#about-footer-heading').evaluate((heading) => {
 		window.scrollBy(0, heading.getBoundingClientRect().top - innerHeight * 0.29);
 	});

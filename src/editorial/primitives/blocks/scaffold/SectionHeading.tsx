@@ -118,7 +118,8 @@ export interface SectionHeadingProps {
 	/**
 	 * Optional id. When provided, the rendered `<h2>` uses it and
 	 * sections that wrap themselves in `<section aria-labelledby>`
-	 * can reference the heading programmatically.
+	 * can reference the heading programmatically. Fragment navigation
+	 * can focus the destination without adding a stop to the tab order.
 	 */
 	id?: string;
 	/**
@@ -202,6 +203,7 @@ export function SectionHeading({
 					{eyebrow ? <span className={css(noteSansSm)}>{eyebrow}</span> : null}
 					<h2
 						id={id}
+						tabIndex={id ? -1 : undefined}
 						className={cx(sectionTitleClassName, css({ marginBlockStart: eyebrow ? '2' : '0' }))}
 					>
 						<SectionTitle title={title} titleEn={titleEn} />
@@ -244,6 +246,7 @@ export function SectionHeading({
 			{eyebrow ? <span className={css(noteSansSm)}>{eyebrow}</span> : null}
 			<h2
 				id={id}
+				tabIndex={id ? -1 : undefined}
 				className={cx(sectionTitleClassName, css({ marginBlockStart: eyebrow ? '2' : '0' }))}
 			>
 				<SectionTitle title={title} titleEn={titleEn} />

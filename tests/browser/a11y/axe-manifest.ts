@@ -169,7 +169,7 @@ export const AUDITED_ROUTES: readonly AuditedRoute[] = [
 	},
 	{
 		path: '/tools',
-		title: 'Tools — my-web-2026',
+		title: 'ツール / Tools — rebuildup.dev',
 		expect: 'pass',
 		note: 'Tool index — the host shell of the Tool surfaces.',
 	},

@@ -326,11 +326,6 @@ export const pageTitleFlush = css.raw({
 	maxWidth: '720px',
 });
 
-export const gridMin = css.raw({
-	display: 'grid',
-	minWidth: '0',
-});
-
 export const vStackGap1Min = css.raw({
 	display: 'flex',
 	flexDirection: 'column',

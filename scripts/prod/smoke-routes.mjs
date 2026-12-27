@@ -242,7 +242,7 @@ export const REPRESENTATIVE_ROUTES = Object.freeze([
 		label: 'Tools',
 		status: 200,
 		contentType: 'text/html',
-		titlePattern: /^Tools — my-web-2026$/,
+		titlePattern: /^ツール \/ Tools — rebuildup\.dev$/,
 		canonical: `${CANONICAL_PRODUCTION_ORIGIN}/tools`,
 		h1: 'h1',
 		// Issue #785 rebuilt the index around a two-section card grid and

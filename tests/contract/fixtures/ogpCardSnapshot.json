@@ -102,8 +102,8 @@
 	},
 	"/tools": {
 		"ogType": "website",
-		"ogTitle": "Tools — my-web-2026",
-		"ogDescription": "ブラウザで動く小さなツールの一覧。各ツールの内容と、開けるかどうかが分かります。",
+		"ogTitle": "ツール / Tools — rebuildup.dev",
+		"ogDescription": "文字数の確認、PDFの閲覧、QRコードの作成、映像・音声の制作や学習に使えるツール。",
 		"ogUrl": "https://rebuildup.dev/tools",
 		"twitterCard": "summary"
 	},

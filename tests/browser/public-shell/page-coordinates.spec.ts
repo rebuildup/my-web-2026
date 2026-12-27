@@ -22,7 +22,7 @@ async function edges(element: Locator) {
 }
 
 for (const width of [390, 768, 834, 1280, 1440]) {
-	test(`public pages keep Home's reading column and reaction controls at ${width}px`, async ({
+	test(`public pages align reading and directory headings with their content at ${width}px`, async ({
 		page,
 	}) => {
 		test.setTimeout(60_000);
@@ -53,7 +53,7 @@ for (const width of [390, 768, 834, 1280, 1440]) {
 					const gutter = width === 390 ? 16 : tablet ? 24 : 32;
 					expect(home[1] - home[0]).toBe(Math.min(800, available - 2 * gutter - (tablet ? 68 : 0)));
 				} else {
-					// The works heading includes the search form for the wide index.
+					// Works and Tools both group their controls and results in a wide directory.
 					// Read the painted elements, independent of their wrapper type.
 					const column =
 						path === '/portfolio'
@@ -66,6 +66,17 @@ for (const width of [390, 768, 834, 1280, 1440]) {
 					if (path === '/portfolio') {
 						expect(heading).toEqual(await edges(page.locator('[data-portfolio-view="all"]')));
 						expect((await edges(page.locator('main h1').first()))[0]).toBe(heading[0]);
+					} else if (path === '/tools') {
+						const collections = page.locator('main ul:has([data-tool-slug] a)');
+						expect(await collections.count()).toBeGreaterThan(0);
+						for (const group of await collections.all()) {
+							expect(await edges(group)).toEqual(heading);
+						}
+						expect((await edges(page.locator('main h1').first()))[0]).toBe(heading[0]);
+						const counter = page.locator('[data-tool-slug="text-counter"] a');
+						await expect(counter).toHaveAttribute('href', '/tools/text-counter');
+						await expect(counter.locator('[data-tool-title]')).toHaveText('Text Counter');
+						await expect(counter).toBeInViewport({ ratio: 1 });
 					} else {
 						expect(heading).toEqual(home);
 					}
@@ -84,7 +95,7 @@ for (const width of [390, 768, 834, 1280, 1440]) {
 						const gallery =
 							path === '/portfolio'
 								? page.locator('[data-portfolio-view="all"]')
-								: page.locator('main [data-container-variant="wide"]').first();
+								: page.locator('main ul:has([data-tool-slug] a)').first();
 						const [left, right] = await edges(gallery);
 						expect(right - left).toBe(width >= 1280 ? 1024 : home[1] - home[0]);
 						expect(left + right).toBe(home[0] + home[1]);

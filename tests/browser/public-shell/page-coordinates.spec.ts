@@ -138,7 +138,7 @@ test('the public header keeps every destination reachable at the tablet boundary
 	}
 });
 
-test('the enlarged reaction trigger fits its own column and the picker returns focus', async ({
+test('enlarged reactions keep the picker usable or explain why only sharing is available', async ({
 	page,
 }) => {
 	test.setTimeout(90000);
@@ -152,6 +152,35 @@ test('the enlarged reaction trigger fits its own column and the picker returns f
 	await page.evaluate(() => document.fonts.ready);
 	const target = page.locator('[data-reactions-target="about-page"]');
 	const trigger = target.getByRole('button', { name: 'リアクションを追加', exact: true });
+	// An unconfigured reader receives an explicit unavailable state. A
+	// missing widget, a false zero or a vanished trigger is never sufficient.
+	const unavailable = target.getByText('現在、リアクションを利用できません。', { exact: true });
+	await expect(trigger.or(unavailable)).toBeVisible();
+	if (await unavailable.isVisible()) {
+		await expect(trigger).toHaveCount(0);
+		await expect(target.getByText('まだ反応はありません。')).toHaveCount(0);
+		const copy = target.getByRole('button', { name: 'リンクをコピー', exact: true });
+		await expect(copy).toBeVisible();
+		await copy.focus();
+		await expect(copy).toBeFocused();
+		await expect(copy).toBeInViewport({ ratio: 0.99 });
+		await expect(unavailable).toBeInViewport({ ratio: 0.99 });
+		expect(
+			await target.evaluate((e) => {
+				const { left, right } = e.getBoundingClientRect();
+				return (
+					left >= 0 &&
+					right <= innerWidth &&
+					Array.from(e.querySelectorAll('p, button, a')).every((item) => {
+						const r = item.getBoundingClientRect();
+						return r.left >= left - 1 && r.right <= right + 1;
+					})
+				);
+			}),
+		).toBe(true);
+		return;
+	}
+	await expect(unavailable).toHaveCount(0);
 	await trigger.scrollIntoViewIfNeeded();
 	await expect(trigger).toBeInViewport({ ratio: 0.99 });
 	expect(

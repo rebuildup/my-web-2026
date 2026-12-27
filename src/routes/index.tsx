@@ -1142,6 +1142,7 @@ function WorkThumbnail({
 					width: 'var(--thumb)',
 					aspectRatio: '4 / 3',
 					'&:has([data-cover-title])': {
+						opacity: 1,
 						width: 'max-content',
 						maxWidth: '100%',
 						aspectRatio: 'auto',

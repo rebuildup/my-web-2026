@@ -264,12 +264,10 @@ function WorkCard({ project }: { project: PortfolioProject }) {
 		Number.isFinite(project.periodStart) && project.periodStart > 0
 			? new Date(project.periodStart).getUTCFullYear()
 			: null;
-	const titleId = `about-work-${project.slug}`;
 	return (
 		<article>
 			<ControlLink
 				href={`/portfolio/${project.slug}`}
-				aria-labelledby={titleId}
 				className={css({
 					display: 'flex',
 					flexDirection: 'column',
@@ -297,7 +295,6 @@ function WorkCard({ project }: { project: PortfolioProject }) {
 							overflowWrap: 'anywhere',
 						}),
 					)}
-					id={titleId}
 				>
 					{project.title}
 				</h3>

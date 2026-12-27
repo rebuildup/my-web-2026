@@ -603,6 +603,7 @@ function AddReactionButton({ onOpen, pending }: { onOpen: () => void; pending: b
 function MeltyOnCard() {
 	return (
 		<div
+			data-pet-illustration=""
 			aria-hidden="true"
 			className={css({
 				position: 'absolute',
@@ -761,6 +762,7 @@ function ReactionCard({ target, children }: { target: string; children: ReactNod
 	return (
 		<div
 			data-reactions-target={target}
+			data-pet-safe-area=""
 			className={css({
 				position: 'relative',
 				backgroundColor: 'bg.surface',

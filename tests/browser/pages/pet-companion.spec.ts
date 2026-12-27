@@ -124,6 +124,61 @@ test.describe('companion overlay — narrow viewport (Issue #1162)', () => {
 		}
 	});
 
+	test('the fixed pet leaves the reaction card to its own illustration', async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 900 });
+		for (const path of ['/about', '/']) {
+			await page.goto(path, { waitUntil: 'domcontentloaded' });
+			const sprite = page.locator(SPRITE);
+			const card = page.locator('[data-reactions-target]');
+			const trigger = card.getByRole('button', { name: 'リアクションの記録について', exact: true });
+			await expect(sprite).toBeAttached({ timeout: 15000 });
+			await expect(card.locator('img[src="/pets/melty/idle.webp"]')).toBeVisible();
+			await page.evaluate(async () => {
+				document.documentElement.style.fontSize = '200%';
+				await document.fonts.ready;
+			});
+			await trigger.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+			const overlap = () =>
+				sprite.evaluate((el) => {
+					const panel = document.querySelector('[data-reactions-target]')?.getBoundingClientRect();
+					const pet = el.getBoundingClientRect();
+					return (
+						!!panel &&
+						pet.width > 0 &&
+						pet.height > 0 &&
+						pet.left < panel.right &&
+						pet.right > panel.left &&
+						pet.top < panel.bottom &&
+						pet.bottom > panel.top
+					);
+				});
+			// Late-loading Home images can move the whole card. Align its
+			// centre with the live corner before checking the exclusion.
+			await expect
+				.poll(async () => {
+					if (await overlap()) return true;
+					const y = await sprite.evaluate((el) => {
+						const b = el.getBoundingClientRect();
+						return b.top + b.height / 2;
+					});
+					await card.evaluate((el, y) => {
+						const b = el.getBoundingClientRect();
+						window.scrollBy({ top: b.top + b.height / 2 - y, behavior: 'instant' });
+					}, y);
+					return overlap();
+				})
+				.toBe(true);
+			await expect(sprite).toBeHidden();
+			await expect(card.getByRole('link', { name: 'Xで共有', exact: true })).toBeVisible();
+			await page.evaluate(() => {
+				document.documentElement.style.removeProperty('font-size');
+				window.scrollTo({ top: 0, behavior: 'instant' });
+			});
+			await expect.poll(overlap).toBe(false);
+			if (path === '/') await expect(sprite).toBeVisible();
+		}
+	});
+
 	test('rests at the trailing edge of the viewport', async ({ page }) => {
 		await page.goto('/');
 		const sprite = page.locator(SPRITE);
@@ -144,18 +199,63 @@ test.describe('companion overlay — narrow viewport (Issue #1162)', () => {
 		const sprite = page.locator(SPRITE);
 		await expect(sprite).toBeVisible({ timeout: 15_000 });
 		const box = await sprite.boundingBox();
-		// The #1478 Home has no Index rail; the hero identity link is the
-		// reading column's first text run, so its box marks a line start.
-		const rail = await page.locator('main a[href="/about"]').first().boundingBox();
-		expect(box).not.toBeNull();
-		expect(rail).not.toBeNull();
-		if (!box || !rail) return;
-		// The companion is allowed to sit over the trailing edge; it may
-		// never sit over the START of the line, which is what a
-		// bottom-left control did.
-		const overlapsStart = box.x < rail.x + rail.width && box.x + box.width > rail.x;
-		expect(overlapsStart).toBe(false);
+		if (!box) throw new Error('Missing companion');
+		const first = page.locator('main a[href="/about"] strong [data-btn-char]').first();
+		await expect(first).toBeVisible();
+		// Measure the first glyph, not the horizontal projection of a
+		// multi-line link hundreds of pixels above the resting sprite.
+		const coversStart = () =>
+			first.evaluate((node, corner) => {
+				const glyph = document.createRange();
+				glyph.selectNodeContents(node);
+				const rect = glyph.getBoundingClientRect();
+				if (!rect.width || !rect.height) throw new Error('Missing line start');
+				return (
+					rect.left < corner.x + corner.width &&
+					rect.right > corner.x &&
+					rect.top < corner.y + corner.height &&
+					rect.bottom > corner.y
+				);
+			}, box);
+		expect(await coversStart()).toBe(false);
+		// Move that same text under the resting position. The letters
+		// must now intersect the box and the sprite must yield to them.
+		await first.evaluate((glyph, corner) => {
+			const rect = glyph.getBoundingClientRect();
+			const dx = corner.x + (corner.width - rect.width) / 2 - rect.left;
+			const dy = corner.y + (corner.height - rect.height) / 2 - rect.top;
+			glyph.style.setProperty('animation', 'none', 'important');
+			glyph.style.setProperty('transform', `translate(${dx}px, ${dy}px)`, 'important');
+		}, box);
+		await expect.poll(coversStart).toBe(true);
+		await expect(sprite).toBeHidden();
+		await first.evaluate((glyph) => {
+			glyph.style.removeProperty('animation');
+			glyph.style.removeProperty('transform');
+		});
+		await expect.poll(coversStart).toBe(false);
+		await expect(sprite).toBeVisible();
 	});
+});
+
+test('a second companion must not appear beside the card on desktop', async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await page.goto('/about', { waitUntil: 'domcontentloaded' });
+	const sprite = page.locator(SPRITE);
+	const guest = page.locator('[data-reactions-target] img[src="/pets/melty/idle.webp"]');
+	await expect(sprite).toBeAttached({ timeout: 15000 });
+	await page.evaluate(async () => {
+		document.documentElement.style.fontSize = '200%';
+		await document.fonts.ready;
+	});
+	await guest.evaluate((e) =>
+		e.parentElement?.scrollIntoView({ block: 'center', behavior: 'instant' }),
+	);
+	await expect(guest).toBeInViewport();
+	await expect(sprite).toBeHidden();
+	await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+	await expect(guest).not.toBeInViewport();
+	await expect(sprite).toBeVisible();
 });
 
 test.describe('companion overlay — desktop (Issue #1162)', () => {

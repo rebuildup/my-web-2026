@@ -255,7 +255,7 @@ function IdentitySection({ identity }: { identity: AboutPageData['identity'] }) 
 					className={css({
 						margin: '0',
 						display: 'grid',
-						gridTemplateColumns: 'auto 1fr',
+						gridTemplateColumns: { base: 'minmax(0, 1fr)', sm: 'auto minmax(0, 1fr)' },
 						columnGap: '6',
 						rowGap: '3',
 						fontFamily: 'sans',
@@ -266,7 +266,7 @@ function IdentitySection({ identity }: { identity: AboutPageData['identity'] }) 
 					{rows.map((row) => (
 						<Fragment key={row.label}>
 							<dt className={css(eyebrowMonoXs)}>{row.label}</dt>
-							<dd lang="ja" className={css({ margin: '0' })}>
+							<dd lang="ja" className={css({ margin: '0', overflowWrap: 'anywhere' })}>
 								{row.value}
 							</dd>
 						</Fragment>
@@ -589,6 +589,7 @@ function PlanLane({ entries }: { entries: readonly CareerEntry[] }) {
 						key={entry.id}
 						className={css({
 							display: 'flex',
+							flexWrap: 'wrap',
 							gap: '3',
 							alignItems: 'baseline',
 							borderBlockStartWidth: '1px',
@@ -609,7 +610,9 @@ function PlanLane({ entries }: { entries: readonly CareerEntry[] }) {
 						>
 							{entry.dateLabel}
 						</span>
-						<span className={bodyText}>{entry.title}</span>
+						<span className={cx(bodyText, css({ flex: '1 1 12em', overflowWrap: 'anywhere' }))}>
+							{entry.title}
+						</span>
 					</li>
 				))}
 			</Stack>

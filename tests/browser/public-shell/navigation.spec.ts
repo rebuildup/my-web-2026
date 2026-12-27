@@ -175,6 +175,14 @@ test('enlarged visitors can read the purpose, open the menu and decline without 
 	await info.press('Enter');
 	const details = page.locator('#analytics-consent-detail');
 	await expect(details).toBeInViewport({ ratio: 0.99 });
+	await expect(details).toHaveRole('dialog');
+	const close = details.getByRole('button', { name: '閉じる', exact: true });
+	await expect(close).toBeFocused();
+	await expectReachable(close);
+	await close.click();
+	await expect(info).toBeFocused();
+	await info.press('Enter');
+	await expect(details).toBeVisible();
 	await page.keyboard.press('Escape');
 	await expect(details).toBeHidden();
 	await expect(info).toBeFocused();
@@ -225,7 +233,9 @@ test('a narrow section index exposes the active label without hiding keyboard fo
 		)
 			throw Error('Hidden section heading');
 	});
-	await page.locator('#about-section-identity').scrollIntoViewIfNeeded();
+	// A section begins below the title and can fill a viewport by itself.
+	// Exercise the actual return to the document start.
+	await page.keyboard.press('Home');
 	await expect(page.locator('#about-hero-title')).toBeInViewport();
 	await expect(page.locator('[data-section-spy]')).toHaveAttribute('data-section-spy', 'hidden');
 	await page.locator('#about-footer-heading').evaluate((heading) => {
@@ -234,4 +244,61 @@ test('a narrow section index exposes the active label without hiding keyboard fo
 	const elsewhere = spy.locator('a[href="#about-footer-heading"]');
 	await expect(elsewhere).toHaveAttribute('aria-current', 'location');
 	await expectReachable(elsewhere);
+});
+
+test('enlarged Home keeps the footer destinations in reach', async ({ page }) => {
+	await page.setViewportSize({ width: 320, height: 568 });
+	await page.goto('/', { waitUntil: 'domcontentloaded' });
+	await page.getByTestId('analytics-consent-deny').click();
+	await page.evaluate(async () => {
+		document.documentElement.style.fontSize = '200%';
+		await document.fonts.ready;
+	});
+	const links = page.getByRole('navigation', { name: 'SNS・ショップ' }).getByRole('link');
+	expect(await links.count()).toBeGreaterThan(0);
+	for (const link of await links.all()) {
+		await link.focus();
+		await expectReachable(link);
+	}
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+test('Home keeps names and work actions legible throughout their entrance', async ({ page }) => {
+	// Fix the asset outcome: an unavailable cover moves the description into
+	// the image area and hides the caption whose contrast regressed.
+	await page.route('**/media/**', (route) =>
+		route.fulfill({ path: 'public/fixtures/cls-cover-1600x900.png', contentType: 'image/png' }),
+	);
+	await page.emulateMedia({ reducedMotion: 'no-preference' });
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await page.goto('/#works', { waitUntil: 'domcontentloaded' });
+	const caption = page.locator('[data-work-caption]');
+	await expect(caption.locator('p')).toBeVisible();
+	expect(
+		await page.evaluate(() => {
+			const targets = document.querySelectorAll<HTMLElement>(
+				'[data-hero-name], [data-hero-year], [data-hero-glyph], [data-hero-links], [data-work-caption]',
+			);
+			if (!targets.length) return ['no visible content'];
+			const faded: string[] = [];
+			for (const el of targets) {
+				const initial = el.style.animation;
+				el.style.animation = 'none';
+				void el.offsetHeight;
+				el.style.animation = initial;
+				for (const motion of el.getAnimations()) {
+					motion.pause();
+					for (const time of [0, 85]) {
+						motion.currentTime = time;
+						if (Number.parseFloat(getComputedStyle(el).opacity) < 1) {
+							faded.push(el.innerText.slice(0, 32));
+							break;
+						}
+					}
+					motion.finish();
+				}
+			}
+			return faded;
+		}),
+	).toEqual([]);
 });

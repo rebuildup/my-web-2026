@@ -126,6 +126,23 @@ describe('recognizable artwork across catalogues and shared links', () => {
 		);
 	});
 
+	it('rejects the stale filename of a different frame on the specific Seishun cover', () => {
+		const work = records.find((p) => p.slug === 'seishun');
+		if (!work?.media[0]) throw new Error('Missing video fixture');
+		const actual = work.media[0];
+		const wrong = 'videoframe_18304.png';
+		const legacy = { ...actual, alt: wrong, caption: wrong };
+		const result = mergeCmsAuthoring({ ...work, media: [legacy] }, work);
+		expect(result.media[0]?.alt).toContain('韓国語');
+		expect(result.media[0]?.caption).toBeNull();
+		const later = { ...legacy, alt: 'A later description', caption: 'A later caption' };
+		expect(mergeCmsAuthoring({ ...work, media: [later] }, work).media[0]).toEqual(later);
+		const replacement = { ...legacy, r2Key: 'portfolio/seishun/fresh.png' };
+		expect(mergeCmsAuthoring({ ...work, media: [replacement] }, work).media[0]).toEqual(
+			replacement,
+		);
+	});
+
 	it.each([
 		['icon-tegaki-anime', '20260408_gif_30ms_103.png', '黄色'],
 		['tegaki-anime', 'vlcsnap-2025-07-30-10h28m02s858.png', '青'],

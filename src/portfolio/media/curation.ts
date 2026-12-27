@@ -80,12 +80,15 @@ function describeCover<T extends ImageRecord>(slug: string, selected: T, cms: re
 		originalLabel(source.r2Key, source.alt)
 	)
 		return selected;
-	const alt =
-		!selected.alt.trim() || originalLabel(selected.r2Key, selected.alt) ? source.alt : selected.alt;
+	// The previous import copied a *different* frame's file name.
+	const inherited = (text: string) =>
+		originalLabel(selected.r2Key, text) ||
+		(slug === 'seishun' &&
+			uploadId(selected) === '48aa5e03b9984b0fb1250fcd6afb475d' &&
+			text === 'videoframe_18304.png');
+	const alt = !selected.alt.trim() || inherited(selected.alt) ? source.alt : selected.alt;
 	const caption =
-		selected.caption && originalLabel(selected.r2Key, selected.caption)
-			? source.caption
-			: selected.caption;
+		selected.caption && inherited(selected.caption) ? source.caption : selected.caption;
 	const size = selected.width && selected.height ? selected : source;
 	return { ...selected, alt, caption, width: size.width, height: size.height };
 }

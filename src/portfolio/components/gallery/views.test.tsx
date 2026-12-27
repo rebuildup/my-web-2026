@@ -88,6 +88,33 @@ describe('All — dense overview', () => {
 		}
 	});
 
+	it('uses the opening image immediately, not a prefetch of every work', () => {
+		const list = renderToStaticMarkup(
+			<AllGallery
+				projects={[
+					WITH_COVER,
+					project('second', ['develop'], { media: [media({ url: '/media/portfolio/other.jpg' })] }),
+				]}
+			/>,
+		);
+		const images = [...list.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]);
+		expect(images).toHaveLength(2);
+		expect(images[0]).toContain('loading="eager"');
+		expect(images[1]).toContain('loading="lazy"');
+		expect(list.match(/rel="preload"/g)?.length ?? 0).toBeLessThanOrEqual(1);
+	});
+
+	it('distinguishes the purpose of neighbouring console captures in plain text', () => {
+		const first = project('ae-a8n', ['develop'], { title: 'ae-a8n' });
+		const other = project('ae-test', ['develop'], { title: 'ae-test' });
+		const html = renderToStaticMarkup(<AllGallery projects={[first, other]} />);
+		const tiles = html.split('<li ').slice(1);
+		expect(tiles[0]).toContain('操作の自動化');
+		expect(tiles[0]).not.toContain('自動テスト');
+		expect(tiles[1]).toContain('自動テスト');
+		expect(tiles[1]).not.toContain('操作の自動化');
+	});
+
 	it('presents the available summary instead of a placeholder for a missing image', () => {
 		expect([...html.matchAll(/<img /g)]).toHaveLength(1);
 		expect(html).not.toContain('プレビュー未登録');

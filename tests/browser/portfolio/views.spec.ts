@@ -27,6 +27,12 @@ for (const [width, canvas] of [
 		const doc = await page.evaluateHandle(() => document);
 		const links = views.locator('a');
 		await expect(links).toHaveCount(4);
+		for (const [index, word] of ['すべて', '開発', '映像', 'デザイン'].entries()) {
+			const link = links.nth(index);
+			const count = (await link.innerText()).match(/\d+/)?.[0];
+			expect(count).toBeTruthy();
+			await expect(link).toHaveAccessibleName(new RegExp(`^${word}\\s*${count}\\s*件`));
+		}
 		for (const [view, name] of [
 			['all', 'すべて'],
 			['development', '開発'],
@@ -45,6 +51,7 @@ for (const [width, canvas] of [
 			await link.click();
 			await expect(views.locator('[aria-current="page"]')).toHaveCount(1);
 			await expect(link).toHaveAttribute('aria-current', 'page');
+			await expect(page.getByRole('searchbox', { name: '作品名' })).toHaveValue('');
 			await expect(page.locator(`[data-portfolio-view="${view}"]`)).toBeVisible();
 			expect(await page.evaluate((d) => document === d, doc)).toBe(true);
 			const size = await page.locator(gallery).boundingBox();

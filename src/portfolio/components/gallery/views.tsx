@@ -28,6 +28,7 @@ import {
 	articleRepo,
 	currentRepo,
 	workIntroduction,
+	workPurpose,
 	workTechnologies,
 } from '../../data/exhibit.ts';
 import {
@@ -141,7 +142,7 @@ export function ViewEntries({
 							})}
 							activeOptions={{ exact: true, includeSearch: true }}
 							aria-current={view === active ? 'page' : undefined}
-							aria-label={`${labelJa} / ${labelEn} ${partial ? '取得済み ' : ''}${counts.get(view) ?? 0} 件`}
+							aria-label={`${labelJa} ${counts.get(view) ?? 0} 件${partial ? '（取得済みの範囲）' : ''} / ${labelEn}`}
 							className={cx(
 								controlMotionClass,
 								choice,
@@ -214,7 +215,7 @@ export function ViewHeading({
 						type="search"
 						aria-label="作品名"
 						placeholder="作品名"
-						defaultValue={search.q ?? ''}
+						defaultValue={search.q || undefined}
 						className={css(bodySansMd, {
 							minWidth: '0',
 							flex: '1',
@@ -336,9 +337,11 @@ export function ViewEmpty({
 function Entry({
 	project,
 	view,
-}: { project: PortfolioProject; view: Exclude<PortfolioView, 'development'> }) {
+	first,
+}: { project: PortfolioProject; view: Exclude<PortfolioView, 'development'>; first: boolean }) {
 	const cover = coverOf(project);
 	const summary = workIntroduction(project);
+	const context = view === 'all' ? workPurpose(project) : undefined;
 	const video = view === 'video' && selectPortfolioVideo(project.links);
 	return (
 		<ControlLink
@@ -362,6 +365,7 @@ function Entry({
 			{cover ? (
 				<PortfolioMediaFigure
 					media={cover}
+					loading={first ? 'eager' : 'lazy'}
 					frameAspectRatio={view === 'design' ? undefined : '16 / 9'}
 					withCaption={false}
 					className={css({ borderRadius: 'sm', overflow: 'hidden' })}
@@ -372,7 +376,7 @@ function Entry({
 					{project.title}
 				</span>
 				<span className={css(noteSansSm)}>
-					{[kindWords(project), yearOf(project)].filter(Boolean).join(' · ')}
+					{[kindWords(project), context ?? yearOf(project)].filter(Boolean).join(' · ')}
 				</span>
 			</span>
 			{!cover && summary && summary !== project.title ? (
@@ -398,9 +402,9 @@ export function AllGallery({ projects }: { projects: readonly PortfolioProject[]
 				css(CATALOGUE_INDEX_GRID, { rowGap: { base: '4', md: '6' } }),
 			)}
 		>
-			{projects.map((project) => (
+			{projects.map((project, index) => (
 				<li key={project.id} className={css({ minWidth: '0' })}>
-					<Entry project={project} view="all" />
+					<Entry project={project} first={index === 0} view="all" />
 				</li>
 			))}
 		</ul>
@@ -410,9 +414,9 @@ export function AllGallery({ projects }: { projects: readonly PortfolioProject[]
 export function VideoGallery({ projects }: { projects: readonly PortfolioProject[] }) {
 	return (
 		<ul data-portfolio-view="video" className={cx(listResetClassName, css(CATALOGUE_WATCH_GRID))}>
-			{projects.map((project) => (
+			{projects.map((project, index) => (
 				<li key={project.id} className={css({ minWidth: '0' })}>
-					<Entry project={project} view="video" />
+					<Entry project={project} first={index === 0} view="video" />
 				</li>
 			))}
 		</ul>
@@ -431,7 +435,7 @@ export function DesignGallery({ projects }: { projects: readonly PortfolioProjec
 				}),
 			)}
 		>
-			{projects.map((project) => (
+			{projects.map((project, index) => (
 				<li
 					key={project.id}
 					className={css({
@@ -440,7 +444,7 @@ export function DesignGallery({ projects }: { projects: readonly PortfolioProjec
 						minWidth: '0',
 					})}
 				>
-					<Entry project={project} view="design" />
+					<Entry project={project} first={index === 0} view="design" />
 				</li>
 			))}
 		</ul>
@@ -514,13 +518,14 @@ export function DevelopGallery({ projects }: { projects: readonly PortfolioProje
 		>
 			{projects.map((project, index) => (
 				<li key={project.id} className={css({ minWidth: '0' })}>
-					<DevelopRow project={project} reversed={index % 2 === 1} />
+					<DevelopRow project={project} index={index} />
 				</li>
 			))}
 		</Stack>
 	);
 }
-function DevelopRow({ project, reversed }: { project: PortfolioProject; reversed: boolean }) {
+function DevelopRow({ project, index }: { project: PortfolioProject; index: number }) {
+	const reversed = index % 2 === 1;
 	const links = rowLinks(project);
 	const technologies = workTechnologies(project);
 	const cover = coverOf(project);
@@ -544,6 +549,7 @@ function DevelopRow({ project, reversed }: { project: PortfolioProject; reversed
 				>
 					<PortfolioMediaFigure
 						media={cover}
+						loading={index === 0 ? 'eager' : 'lazy'}
 						withCaption={false}
 						className={css({ borderRadius: 'md', overflow: 'hidden' })}
 					/>

@@ -41,6 +41,28 @@ export function workTechnologies(project: PortfolioProject): readonly string[] {
 	return legacyTools.get(project.slug)?.split(' / ') ?? [];
 }
 
+// On the compact index these product names and screenshots alone
+// do not identify their different jobs. Keep the fuller description,
+// technologies and period on the exhibit and work pages.
+const purposes = new Map<string, string>([
+	['ty-plus', 'プリセット管理'],
+	['my-web-2026', '個人サイト'],
+	['herdr-t3', '端末の操作画面'],
+	['herdr-plugins', '端末の拡張機能'],
+	['ae-a8n', 'AE操作の自動化'],
+	['ae-test', 'AEの自動テスト'],
+	['ae-devtools', 'AEの開発環境'],
+	['react-compiler-marker-cli', '最適化の確認'],
+	['looker', '録画・画像の整理'],
+	['ac-test', '競技用テスト作成'],
+	['ube-kosen-map', '立体キャンパス図'],
+	['flashbeat-v02', 'リズムゲーム'],
+]);
+
+export function workPurpose(project: PortfolioProject): string | undefined {
+	return project.facets.includes('develop') ? purposes.get(project.slug) : undefined;
+}
+
 // Keep first-person project notes intact. Descriptions in an index
 // cannot rely on their original date, nearby screenshot or old host.
 const introductions = new Map<string, string>([

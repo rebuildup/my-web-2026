@@ -25,6 +25,7 @@ import {
 	formatAuditReport,
 } from '../../../scripts/prod/smoke-routes.mjs';
 import type { RepresentativeRoute, RouteObservation } from '../../../scripts/prod/smoke-routes.mjs';
+import { observePortfolio, publishedPortfolio } from '../portfolio/production-probe.ts';
 
 /**
  * Production smoke (Issue #43 / ADR-0014, representative routes added by
@@ -444,14 +445,7 @@ async function computePageProbes(
 					EXPECTED_SECTION_COUNTS['/about'].narrative,
 			};
 		case '/portfolio':
-			return {
-				emptyState: await page
-					.getByText('ポートフォリオ準備中')
-					.first()
-					.isVisible()
-					.catch(() => false),
-				projectCard: (await page.locator('section#portfolio-list ol > li').count()) > 0,
-			};
+			return observePortfolio(page, await publishedPortfolio(page));
 		case '/tools': {
 			const rows = page.locator('[data-tool-slug]');
 			const listed = (

@@ -767,7 +767,17 @@ export function ReactionsWidget({ data }: ReactionsWidgetProps) {
 		return () => clearTimeout(timer);
 	}, [error]);
 
-	const visibleAggregates = aggregates.slice(0, MAX_RECORDED_CHIPS);
+	// A ninth kind is appended on add. Keep the visitor's choices in
+	// reach for undo without rearranging the other chips on each click.
+	const selections = viewerReactions.slice(-MAX_RECORDED_CHIPS);
+	const selected = (chip: ReactionAggregate) =>
+		selections.some((item) => item.kind === chip.kind && item.value === chip.value);
+	const reserved = aggregates.filter(selected);
+	const others = aggregates
+		.filter((chip) => !selected(chip))
+		.slice(0, MAX_RECORDED_CHIPS - reserved.length);
+	const visible = new Set([...reserved, ...others]);
+	const visibleAggregates = aggregates.filter((chip) => visible.has(chip));
 
 	/**
 	 * Resolve a chip to its visible glyph. The DB-backed catalog
@@ -815,10 +825,6 @@ export function ReactionsWidget({ data }: ReactionsWidgetProps) {
 		setPendingCount((count) => count + 1);
 		void promise
 			.then((result) => {
-				// State holds the machine `reason`; the alert renders the
-				// visitor copy resolved from it. Keeping the reason on the
-				// element (`data-error-reason`) keeps the raw code
-				// inspectable in devtools without showing it to visitors.
 				if (!result.ok) setError(result.reason ?? 'upstream_error');
 			})
 			.catch((err: unknown) => {
@@ -831,18 +837,23 @@ export function ReactionsWidget({ data }: ReactionsWidgetProps) {
 	const handlePickerSelect = (clicked: EmojiClickData) => {
 		const slug = deriveSlugFromPicker(clicked);
 		if (!slug) {
-			setError(`${clicked.emoji} (unified=${clicked.unified}) の slug を導出できませんでした`);
+			setError('invalid_body');
 			return;
 		}
 		toggleReaction('emoji', slug, clicked.emoji);
 	};
 
 	if (!data.enabled) {
-		return <div className={css(noteMonoSm)}>Reactions disabled in this environment.</div>;
+		return (
+			<div data-reactions-target={data.target_key} className={css(noteMonoSm)}>
+				Reactions disabled in this environment.
+			</div>
+		);
 	}
 
 	return (
 		<div
+			data-reactions-target={data.target_key}
 			className={css({
 				position: 'relative',
 				backgroundColor: 'bg.surface',
@@ -968,7 +979,7 @@ export function ReactionsWidget({ data }: ReactionsWidgetProps) {
 				onSelect={handlePickerSelect}
 			/>
 			{error ? (
-				<p role="alert" data-error-reason={error} className={css(TOAST_STYLE)}>
+				<p role="alert" className={css(TOAST_STYLE)}>
 					{describeMutationError(error)}
 				</p>
 			) : null}

@@ -35,6 +35,25 @@ export default defineConfig({
 		dark: '@media (prefers-color-scheme: dark)',
 	},
 
+	/**
+	 * Global custom properties (Issue #1657).
+	 *
+	 * `--gutter` is the page gutter ramp — 16 / 24 / 32px — and it must
+	 * live on the ROOT, not on a Container element: the fluid measure
+	 * tokens (`sizes.measure-fluid` / `sizes.page-fluid`) interpolate
+	 * `var(--gutter)`, and a custom property that references an
+	 * undefined variable is invalid at computed-value time. Measured in
+	 * Chrome: declared only on the consuming element, the token computed
+	 * to the empty string and every capped container silently fell back
+	 * to `max-width: none` (Issue #1657). One declaration on the root is
+	 * what makes the single coordinate reachable from every surface.
+	 */
+	globalCss: {
+		':root': {
+			'--gutter': { base: '16px', md: '24px', lg: '32px' },
+		},
+	},
+
 	theme: {
 		extend: {
 			breakpoints: rawTokens.breakpoints,

@@ -510,7 +510,7 @@
 			"clauses": ["C-4"],
 			"reason": "justified: page-composition file — the owner-edited Home hero/gallery/footer grids are bespoke composition pending the #1109 migration (Issue #1479 port of #1478)",
 			"signatures": {
-				"gridTemplateColumns": 6,
+				"gridTemplateColumns": 5,
 				"gridTemplateRows": 1,
 				"gridAutoFlow": 1,
 				"gridAutoColumns": 1
@@ -527,9 +527,9 @@
 		{
 			"path": "src/routes/portfolio/index.tsx",
 			"clauses": ["C-4"],
-			"reason": "justified: the index owns four compositions the presets cannot express — (a) the Issue #1616 page-measure main grid (`calc(min(measure,100%) - gutter*2)` middle track, whose inset form differs from `PAGE_MEASURE_GRID`); (b) the featured work's named-area sheet (12 tracks + `gridTemplateAreas` intro/media/aux); (c) the aux column's 2-up SP → single desktop track; (d) the 88px cover rail beside the work title. Each is a distinct, unrepeated composition.",
+			"reason": "justified: the index owns three compositions the presets cannot express — (a) the featured work's named-area sheet (12 tracks + `gridTemplateAreas` intro/media/aux); (b) the aux column's 2-up SP → single desktop track; (c) the 88px cover rail beside the work title. Each is a distinct, unrepeated composition. The page's main frame is no longer one of them: Issue #1657 made it compose `PAGE_MEASURE_GRID` like every other page, so this entry no longer has to describe a second coordinate system.",
 			"signatures": {
-				"gridTemplateColumns": 4,
+				"gridTemplateColumns": 3,
 				"gridTemplateAreas": 1
 			}
 		},

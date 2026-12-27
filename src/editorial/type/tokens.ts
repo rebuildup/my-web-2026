@@ -316,6 +316,20 @@ export const rawTokens = {
 		// happen to share a number today.
 		measure: { value: '800px' },
 		page: { value: '1024px' },
+		// Fluid twins (Issue #1657). The same two measures, expressed as
+		// the shipped formula: the measure, capped by the viewport minus
+		// one gutter per side. Stated as TOKENS because a style VALUE
+		// must be statically readable — a page that imports a TypeScript
+		// constant gets a class name in the DOM and no rule in the
+		// stylesheet, which is how the coordinate drift survived review.
+		// `--gutter` stays a variable so the percentage resolves against
+		// the element that uses it, not the root.
+		'measure-fluid': {
+			value: 'min({sizes.measure}, calc(100% - var(--gutter) * 2))',
+		},
+		'page-fluid': {
+			value: 'min({sizes.page}, calc(100% - var(--gutter) * 2))',
+		},
 	},
 	durations: {
 		// Motion durations harvested from the shipped Home

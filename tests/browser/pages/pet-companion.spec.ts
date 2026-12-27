@@ -124,20 +124,31 @@ test.describe('companion overlay — narrow viewport (Issue #1162)', () => {
 		}
 	});
 
-	test('the fixed pet leaves the reaction card to its own illustration', async ({ page }) => {
-		await page.setViewportSize({ width: 390, height: 900 });
-		for (const path of ['/about', '/']) {
+	for (const path of ['/about', '/']) {
+		test(`the fixed pet leaves the reaction card to its own illustration on ${path}`, async ({
+			page,
+		}) => {
+			await page.setViewportSize({ width: 390, height: 900 });
 			await page.goto(path, { waitUntil: 'domcontentloaded' });
 			const sprite = page.locator(SPRITE);
 			const card = page.locator('[data-reactions-target]');
-			const trigger = card.getByRole('button', { name: 'リアクションの記録について', exact: true });
+			// The heading and share link stay on the page if optional
+			// reactions are unavailable. An info button does not.
+			const heading = card.getByRole('heading', {
+				name: 'このページへのリアクション',
+				exact: true,
+			});
+			const info = card.getByRole('button', { name: 'リアクションの記録について', exact: true });
+			const unavailable = card.getByText('現在、リアクションを利用できません。', { exact: true });
 			await expect(sprite).toBeAttached({ timeout: 15000 });
 			await expect(card.locator('img[src="/pets/melty/idle.webp"]')).toBeVisible();
 			await page.evaluate(async () => {
 				document.documentElement.style.fontSize = '200%';
 				await document.fonts.ready;
 			});
-			await trigger.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+			await expect(heading).toBeVisible();
+			await expect(info.or(unavailable)).toBeVisible();
+			await heading.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
 			const overlap = () =>
 				sprite.evaluate((el) => {
 					const panel = document.querySelector('[data-reactions-target]')?.getBoundingClientRect();
@@ -176,8 +187,8 @@ test.describe('companion overlay — narrow viewport (Issue #1162)', () => {
 			});
 			await expect.poll(overlap).toBe(false);
 			if (path === '/') await expect(sprite).toBeVisible();
-		}
-	});
+		});
+	}
 
 	test('rests at the trailing edge of the viewport', async ({ page }) => {
 		await page.goto('/');

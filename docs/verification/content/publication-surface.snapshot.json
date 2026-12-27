@@ -643,6 +643,7 @@
 			"*.google-analytics.com",
 			"*.googletagmanager.com",
 			"361do.booth.pm",
+			"agent.meta.ai",
 			"api.github.com",
 			"atcoder.jp",
 			"bsky.app",
@@ -660,6 +661,7 @@
 			"i.ytimg.com",
 			"ido-bata.github.io",
 			"json-schema.org",
+			"muse.ai",
 			"note.com",
 			"osu.ppy.sh",
 			"panda-css.com",
@@ -1000,6 +1002,15 @@
 				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
+				]
+			},
+			{
+				"url": "https://agent.meta.ai/api/hatch/oauth/callback",
+				"host": "agent.meta.ai",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"public/oauth/muse-client.json"
 				]
 			},
 			{
@@ -2658,6 +2669,24 @@
 				]
 			},
 			{
+				"url": "https://muse.ai",
+				"host": "muse.ai",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"public/oauth/muse-client.json"
+				]
+			},
+			{
+				"url": "https://muse.ai/api/hatch/oauth/callback",
+				"host": "muse.ai",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"public/oauth/muse-client.json"
+				]
+			},
+			{
 				"url": "https://note.com/alert_toad4443",
 				"host": "note.com",
 				"kind": "external",
@@ -2852,6 +2881,15 @@
 				"id": false,
 				"files": [
 					"src/routes/now.tsx"
+				]
+			},
+			{
+				"url": "https://rebuildup.dev/oauth/muse-client.json",
+				"host": "rebuildup.dev",
+				"kind": "origin",
+				"id": false,
+				"files": [
+					"public/oauth/muse-client.json"
 				]
 			},
 			{
@@ -4562,13 +4600,52 @@
 	"approvedTransition": {
 		"addedPublicUrls": [],
 		"removedPublicUrls": [],
-		"addedExternalUrls": [],
+		"addedExternalUrls": [
+			"https://agent.meta.ai/api/hatch/oauth/callback",
+			"https://muse.ai",
+			"https://muse.ai/api/hatch/oauth/callback",
+			"https://rebuildup.dev/oauth/muse-client.json"
+		],
 		"removedExternalUrls": [],
-		"addedExternalHosts": [],
+		"addedExternalHosts": [
+			"agent.meta.ai",
+			"muse.ai"
+		],
 		"removedExternalHosts": [],
 		"addedBoundaryPrefixes": [],
 		"removedBoundaryPrefixes": [],
 		"classificationChanges": [],
-		"findings": []
+		"findings": [
+			{
+				"code": "E004 external-host-added",
+				"severity": "error",
+				"message": "New external host agent.meta.ai appears in shipped source. A new host is a new outbound dependency and a new privacy surface; record it deliberately with `pnpm run publication:write`."
+			},
+			{
+				"code": "E004 external-host-added",
+				"severity": "error",
+				"message": "New external host muse.ai appears in shipped source. A new host is a new outbound dependency and a new privacy surface; record it deliberately with `pnpm run publication:write`."
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://agent.meta.ai/api/hatch/oauth/callback"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://muse.ai"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://muse.ai/api/hatch/oauth/callback"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://rebuildup.dev/oauth/muse-client.json"
+			}
+		]
 	}
 }

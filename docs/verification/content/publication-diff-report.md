@@ -13,10 +13,10 @@
 | Publicly reachable surfaces | 18 |
 | Sitemap target URLs | 80 |
 | Publicly reachable URLs (surface + Static Assets) | 106 |
-| External hosts | 66 |
+| External hosts | 68 |
 | First-party hosts | 0 |
-| Approved transition | no delta (first record, or unchanged surface) |
-| Verdict of the approved transition | **pass** |
+| Approved transition | 6 finding(s) |
+| Verdict of the approved transition | **fail** |
 
 ## Sitemap targets (what this release asks crawlers for)
 
@@ -254,9 +254,10 @@ Assets serve out of `public/`. Shrinking this list is what `E001` fails on.
 
 - (none)
 
-### Added external hosts (0)
+### Added external hosts (2)
 
-- (none)
+- `agent.meta.ai`
+- `muse.ai`
 
 ### Removed external hosts (0)
 
@@ -298,6 +299,7 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://361do.booth.pm/items/6939869` | `361do.booth.pm` | external | `src/portfolio/notion/snapshot.json` |
 | `https://361do.booth.pm/items/7758823` | `361do.booth.pm` | external | `src/portfolio/notion/snapshot.json` |
 | `https://361do.booth.pm/items/7935112` | `361do.booth.pm` | external | `src/portfolio/notion/snapshot.json` |
+| `https://agent.meta.ai/api/hatch/oauth/callback` | `agent.meta.ai` | external | `public/oauth/muse-client.json` |
 | `https://api.github.com/graphql` | `api.github.com` | external | `src/vendor/github-readme-stats-fast/common/utils.ts` |
 | `https://api.github.com/repos/rebuildup/my-web-2026` | `api.github.com` | external | `src/external-api/sources/github.ts` |
 | `https://atcoder.jp` | `atcoder.jp` | external | `src/portfolio/notion/snapshot.json` |
@@ -468,6 +470,8 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://i.ytimg.com/vi/EbtybmiN5pM/maxresdefault.jpg` | `i.ytimg.com` | external | `src/portfolio/publication/0.10.0/manifest.json`, `src/portfolio/publication/0.11.0/manifest.json`, `src/portfolio/publication/0.11.1/manifest.json`, `src/portfolio/publication/0.11.2/manifest.json`, `src/portfolio/publication/0.11.3/manifest.json`, `src/portfolio/publication/0.12.0/manifest.json`, `src/portfolio/publication/0.13.0/manifest.json`, `src/portfolio/publication/0.13.1/manifest.json`, `src/portfolio/publication/0.14.0/manifest.json`, `src/portfolio/publication/0.15.0/manifest.json`, `src/portfolio/publication/0.15.1/manifest.json`, `src/portfolio/publication/0.15.2/manifest.json`, `src/portfolio/publication/0.16.0/manifest.json`, `src/portfolio/publication/0.17.0/manifest.json`, `src/portfolio/publication/0.18.0/manifest.json`, `src/portfolio/publication/0.18.1/manifest.json`, `src/portfolio/publication/0.19.0/manifest.json`, `src/portfolio/publication/0.20.0/manifest.json`, `src/portfolio/publication/0.20.1/manifest.json`, `src/portfolio/publication/0.21.0/manifest.json`, `src/portfolio/publication/0.21.1/manifest.json`, `src/portfolio/publication/0.21.2/manifest.json`, `src/portfolio/publication/0.22.0/manifest.json`, `src/portfolio/publication/0.23.0/manifest.json`, `src/portfolio/publication/0.23.1/manifest.json`, `src/portfolio/publication/0.24.0/manifest.json`, `src/portfolio/publication/0.25.0/manifest.json`, `src/portfolio/publication/0.26.0/manifest.json`, `src/portfolio/publication/0.26.1/manifest.json`, `src/portfolio/publication/0.26.2/manifest.json`, `src/portfolio/publication/0.26.3/manifest.json`, `src/portfolio/publication/0.26.4/manifest.json`, `src/portfolio/publication/0.26.5/manifest.json`, `src/portfolio/publication/0.5.0/manifest.json`, `src/portfolio/publication/0.6.0/manifest.json`, `src/portfolio/publication/0.6.1/manifest.json`, `src/portfolio/publication/0.6.2/manifest.json`, `src/portfolio/publication/0.6.3/manifest.json`, `src/portfolio/publication/0.7.0/manifest.json`, `src/portfolio/publication/0.8.0/manifest.json`, `src/portfolio/publication/0.8.1/manifest.json`, `src/portfolio/publication/0.8.2/manifest.json`, `src/portfolio/publication/0.8.3/manifest.json`, `src/portfolio/publication/0.8.4/manifest.json`, `src/portfolio/publication/0.9.0/manifest.json` |
 | `https://i.ytimg.com/vi/SewXH0Bbm-c/maxresdefault.jpg` | `i.ytimg.com` | external | `src/portfolio/publication/0.10.0/manifest.json`, `src/portfolio/publication/0.11.0/manifest.json`, `src/portfolio/publication/0.11.1/manifest.json`, `src/portfolio/publication/0.11.2/manifest.json`, `src/portfolio/publication/0.11.3/manifest.json`, `src/portfolio/publication/0.12.0/manifest.json`, `src/portfolio/publication/0.13.0/manifest.json`, `src/portfolio/publication/0.13.1/manifest.json`, `src/portfolio/publication/0.14.0/manifest.json`, `src/portfolio/publication/0.15.0/manifest.json`, `src/portfolio/publication/0.15.1/manifest.json`, `src/portfolio/publication/0.15.2/manifest.json`, `src/portfolio/publication/0.16.0/manifest.json`, `src/portfolio/publication/0.17.0/manifest.json`, `src/portfolio/publication/0.18.0/manifest.json`, `src/portfolio/publication/0.18.1/manifest.json`, `src/portfolio/publication/0.19.0/manifest.json`, `src/portfolio/publication/0.20.0/manifest.json`, `src/portfolio/publication/0.20.1/manifest.json`, `src/portfolio/publication/0.21.0/manifest.json`, `src/portfolio/publication/0.21.1/manifest.json`, `src/portfolio/publication/0.21.2/manifest.json`, `src/portfolio/publication/0.22.0/manifest.json`, `src/portfolio/publication/0.23.0/manifest.json`, `src/portfolio/publication/0.23.1/manifest.json`, `src/portfolio/publication/0.24.0/manifest.json`, `src/portfolio/publication/0.25.0/manifest.json`, `src/portfolio/publication/0.26.0/manifest.json`, `src/portfolio/publication/0.26.1/manifest.json`, `src/portfolio/publication/0.26.2/manifest.json`, `src/portfolio/publication/0.26.3/manifest.json`, `src/portfolio/publication/0.26.4/manifest.json`, `src/portfolio/publication/0.26.5/manifest.json`, `src/portfolio/publication/0.5.0/manifest.json`, `src/portfolio/publication/0.6.0/manifest.json`, `src/portfolio/publication/0.6.1/manifest.json`, `src/portfolio/publication/0.6.2/manifest.json`, `src/portfolio/publication/0.6.3/manifest.json`, `src/portfolio/publication/0.7.0/manifest.json`, `src/portfolio/publication/0.8.0/manifest.json`, `src/portfolio/publication/0.8.1/manifest.json`, `src/portfolio/publication/0.8.2/manifest.json`, `src/portfolio/publication/0.8.3/manifest.json`, `src/portfolio/publication/0.8.4/manifest.json`, `src/portfolio/publication/0.9.0/manifest.json` |
 | `https://ido-bata.github.io` | `ido-bata.github.io` | external | `src/portfolio/notion/snapshot.json` |
+| `https://muse.ai` | `muse.ai` | external | `public/oauth/muse-client.json` |
+| `https://muse.ai/api/hatch/oauth/callback` | `muse.ai` | external | `public/oauth/muse-client.json` |
 | `https://note.com/alert_toad4443` | `note.com` | external | `src/about/profile/links.ts` |
 | `https://osu.ppy.sh/users/36986836` | `osu.ppy.sh` | external | `src/about/profile/links.ts` |
 | `https://panda-css.com` | `panda-css.com` | external | `src/portfolio/notion/snapshot.json` |
@@ -661,5 +665,10 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 
 ## Findings in the approved transition
 
-_No findings._
+- **ERROR** `E004 external-host-added` New external host agent.meta.ai appears in shipped source. A new host is a new outbound dependency and a new privacy surface; record it deliberately with `pnpm run publication:write`.
+- **ERROR** `E004 external-host-added` New external host muse.ai appears in shipped source. A new host is a new outbound dependency and a new privacy surface; record it deliberately with `pnpm run publication:write`.
+- **WARN** `W002 external-url-added` External URL added: https://agent.meta.ai/api/hatch/oauth/callback
+- **WARN** `W002 external-url-added` External URL added: https://muse.ai
+- **WARN** `W002 external-url-added` External URL added: https://muse.ai/api/hatch/oauth/callback
+- **WARN** `W002 external-url-added` External URL added: https://rebuildup.dev/oauth/muse-client.json
 

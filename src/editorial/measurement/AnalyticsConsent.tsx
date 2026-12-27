@@ -154,7 +154,7 @@ function useFocusOffset(element: HTMLElement | null) {
 /** Copy for the panel. Kept next to the markup so a wording change is one edit. */
 export const ANALYTICS_CONSENT_COPY = {
 	regionLabel: '解析の設定',
-	unsetDescription: 'このサイトではアクセス解析のため Google アナリティクスを使用しています。',
+	unsetDescription: 'Google アナリティクスでアクセスを解析してもよいですか？',
 	grantedDescription: 'アクセス解析は有効です。',
 	deniedDescription: 'アクセス解析は無効です。',
 	offSwitchDescription: 'ブラウザの「追跡しない」設定により無効です。',
@@ -267,6 +267,10 @@ export function AnalyticsConsentPanel({
 			className={css({
 				position: 'fixed',
 				insetInline: 0,
+				containerType: 'inline-size',
+				maxHeight: '50dvh',
+				overflowY: 'auto',
+				overscrollBehavior: 'contain',
 				bottom: 0,
 				zIndex: '20',
 				backgroundColor: 'bg.surface',
@@ -280,6 +284,11 @@ export function AnalyticsConsentPanel({
 					marginInline: 'auto',
 					display: 'grid',
 					gridTemplateColumns: 'minmax(0, 1fr) max-content',
+					'@container (width < 20em)': {
+						gridTemplateColumns: 'minmax(0,1fr)',
+						rowGap: '2',
+						paddingBlock: '2',
+					},
 					columnGap: { base: '3', md: '8' },
 					alignItems: 'center',
 					// Extra room under the action row: the buttons' float
@@ -291,12 +300,7 @@ export function AnalyticsConsentPanel({
 				})}
 			>
 				<div className={css({ maxWidth: { lg: '68ch' } })}>
-					{/* The purpose stays visible — a consent ask has to say
-					    WHY it is asking before the visitor can answer. What
-					    is actually sent waits behind the info disclosure,
-					    the same separation the reactions guestbook card
-					    uses. The tooltip opens upward because the band is
-					    docked to the viewport's bottom edge. */}
+					{/* A native disclosure keeps the explanation available above a scrolling panel. */}
 					<p
 						id={descriptionId}
 						className={css({
@@ -305,69 +309,47 @@ export function AnalyticsConsentPanel({
 							fontFamily: 'sans',
 							fontSize: 'sm',
 							lineHeight: '1.7',
+							overflowWrap: 'anywhere',
+							'@container (width < 20em)': { lineHeight: '1.4' },
 							color: 'text.muted',
 						})}
 					>
 						{description}
-						<span
-							className={`group ${css({
-								position: { base: 'static', md: 'relative' },
-								display: 'inline-flex',
-								alignItems: 'center',
-								marginInlineStart: '1',
+						<button
+							type="button"
+							aria-label={ANALYTICS_CONSENT_COPY.infoLabel}
+							aria-describedby="analytics-consent-detail"
+							popoverTarget="analytics-consent-detail"
+							className={css(infoTooltipTrigger, {
 								verticalAlign: 'middle',
-							})}`}
+								marginInlineStart: '1',
+							})}
 						>
-							<button
-								type="button"
-								aria-label={ANALYTICS_CONSENT_COPY.infoLabel}
-								aria-describedby="analytics-consent-detail"
-								className={css(infoTooltipTrigger)}
-							>
-								<MaterialSymbol d={INFO_PATH} size={14} />
-							</button>
-							<span
-								id="analytics-consent-detail"
-								className={css({
-									position: 'absolute',
-									bottom: '100%',
-									left: '0',
-									marginBlockEnd: '1.5',
-									width: 'max-content',
-									maxWidth: { base: 'calc(100vw - 2rem)', md: '80' },
-									paddingBlock: '2',
-									paddingInline: '3',
-									borderRadius: 'sm',
-									background: 'bg.accent',
-									color: 'text.inverse',
-									fontFamily: 'sans',
-									fontSize: 'xs',
-									lineHeight: '1.6',
-									textAlign: 'start',
-									whiteSpace: 'normal',
-									opacity: '0',
-									// Hidden tooltips must not swallow clicks on the
-									// copy beneath; shown ones stay hoverable so the
-									// pointer can cross onto the explanation (WCAG
-									// 1.4.13). `_before` bridges the margin gap so the
-									// hover path from button to tooltip never leaves
-									// the group.
-									pointerEvents: 'none',
-									transition: 'opacity 150ms',
-									_groupHover: { opacity: '1', pointerEvents: 'auto' },
-									_groupFocusWithin: { opacity: '1', pointerEvents: 'auto' },
-									_before: {
-										content: '""',
-										position: 'absolute',
-										top: '100%',
-										left: '0',
-										right: '0',
-										height: '1.5',
-									},
-								})}
-							>
-								{ANALYTICS_CONSENT_COPY.detailDescription}
-							</span>
+							<MaterialSymbol d={INFO_PATH} size={14} />
+						</button>
+						<span
+							id="analytics-consent-detail"
+							popover="auto"
+							className={css({
+								position: 'fixed',
+								inset: '0',
+								margin: 'auto',
+								width: 'min(30rem, 100vw - 2rem)',
+								height: 'fit-content',
+								maxHeight: '70dvh',
+								overflowY: 'auto',
+								padding: '4',
+								borderRadius: 'md',
+								backgroundColor: 'bg.accent',
+								color: 'text.inverse',
+								fontFamily: 'sans',
+								fontSize: 'sm',
+								lineHeight: '1.5',
+								textAlign: 'start',
+								overflowWrap: 'anywhere',
+							})}
+						>
+							{ANALYTICS_CONSENT_COPY.detailDescription}
 						</span>
 					</p>
 					{/* Status region: the decision and any storage failure are
@@ -403,6 +385,14 @@ export function AnalyticsConsentPanel({
 						flexDirection: { base: 'column', sm: 'row' },
 						gap: '2',
 						justifySelf: 'end',
+						'@container (width < 20em)': {
+							flexDirection: 'row',
+							justifySelf: 'stretch',
+							justifyContent: 'end',
+							gap: '1',
+							'& > button': { flex: '1 1 0', minWidth: '0', paddingInline: '1' },
+							'& [data-btn-icon]': { display: 'none' },
+						},
 					})}
 				>
 					{offSwitch === null ? (

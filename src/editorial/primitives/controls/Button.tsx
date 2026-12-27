@@ -61,10 +61,11 @@ const SIZE_STYLES = {
 	md: css({ paddingBlock: '4', paddingInline: '6', fontSize: 'md' }),
 };
 const LABEL_CLIP_BAND = {
-	sm: css({ height: '1.35em', marginBlock: '-0.175em' }),
-	md: css({ height: '1.7em', marginBlock: '-0.35em' }),
+	sm: css({ minHeight: '1.35em', marginBlock: '-0.175em' }),
+	md: css({ minHeight: '1.7em', marginBlock: '-0.35em' }),
 };
 const BASE_STYLES = css({
+	maxWidth: '100%',
 	display: 'inline-flex',
 	alignItems: 'center',
 	justifyContent: 'center',
@@ -261,6 +262,11 @@ export function Button({
 							position: 'relative',
 							display: 'inline-flex',
 							alignItems: 'center',
+							minWidth: '0',
+							flexWrap: 'wrap',
+							rowGap: '0.25em',
+							justifyContent: 'center',
+							// Let long text grow the band without clipping the second line.
 							// Clip band for the leave-phase drop — sized per
 							// button size so the clip line lands near the
 							// control's vertical middle. The negative block

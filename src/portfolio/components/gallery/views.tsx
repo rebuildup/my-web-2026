@@ -175,7 +175,7 @@ export function ViewEntries({
 	partial,
 }: { active: PortfolioView; counts: ReadonlyMap<PortfolioView, number>; partial: boolean }) {
 	return (
-		<nav aria-label="見方 / Views">
+		<nav aria-label="見方 / Views" className={css({ containerType: 'inline-size' })}>
 			<ul className={cx(listResetClassName, css(CATALOGUE_HUB_GRID))}>
 				{PORTFOLIO_VIEW_DEFINITIONS.map(({ view, labelJa, labelEn }) => (
 					<li key={view}>
@@ -222,7 +222,7 @@ export function ViewHeading({
 }) {
 	const filtered = activeFacets.length > 0 || Boolean(search.q);
 	return (
-		<header className={css({ display: 'grid', gap: '2' })}>
+		<Stack as="header" gap="2" className={css({ minWidth: '0' })}>
 			<div
 				className={css({
 					display: 'flex',
@@ -257,6 +257,7 @@ export function ViewHeading({
 						key={search.q ?? ''}
 						name="q"
 						type="search"
+						size={1}
 						aria-label="作品名"
 						placeholder="作品名"
 						defaultValue={search.q || undefined}
@@ -271,7 +272,7 @@ export function ViewHeading({
 							_focusVisible: focusRing,
 						})}
 					/>
-					<Button type="submit" size="sm" variant="secondary">
+					<Button type="submit" size="sm" variant="secondary" className={css({ flexShrink: '0' })}>
 						検索
 					</Button>
 				</form>
@@ -344,7 +345,7 @@ export function ViewHeading({
 					</span>
 				) : null}
 			</div>
-		</header>
+		</Stack>
 	);
 }
 

@@ -208,11 +208,12 @@ export const PAGE_CANVAS_GRID = css.raw({
  * A named `css.raw` composition is the option C-4 leaves open: the owner
  * of the track vocabulary states the tracks, a caller picks the name.
  */
-/** One row keeps all four entrances visible before the gallery. */
+/** Keep the view names legible when text grows relative to the panel. */
 export const CATALOGUE_HUB_GRID = css.raw({
 	display: 'grid',
 	gap: { base: '1', md: '2' },
 	gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+	'@container (width < 17em)': { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' },
 });
 
 /**

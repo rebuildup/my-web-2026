@@ -1,4 +1,5 @@
 import { defineConfig } from '@pandacss/dev';
+import preset from '@pandacss/dev/presets';
 import { semanticTokens } from './src/editorial/type/semantic-tokens.ts';
 import { rawTokens } from './src/editorial/type/tokens.ts';
 
@@ -57,10 +58,20 @@ export default defineConfig({
 	},
 
 	theme: {
+		// Own the palette. Extending the preset also ships all of its unused color ramps.
+		tokens: {
+			...preset.theme.tokens,
+			colors: {
+				current: preset.theme.tokens.colors.current,
+				transparent: preset.theme.tokens.colors.transparent,
+				white: preset.theme.tokens.colors.white,
+				black: preset.theme.tokens.colors.black,
+				...rawTokens.colors,
+			},
+		},
 		extend: {
 			breakpoints: rawTokens.breakpoints,
 			tokens: {
-				colors: rawTokens.colors,
 				fonts: rawTokens.fonts,
 				fontSizes: rawTokens.fontSizes,
 				radii: rawTokens.radii,

@@ -11,6 +11,33 @@ async function ready(page: Page, path = '/portfolio') {
 	await expect(page.getByTestId('analytics-consent')).toBeVisible();
 }
 
+for (const width of [320, 390]) {
+	test(`a visitor can read and submit the enlarged search at ${width}px`, async ({ page }) => {
+		test.setTimeout(90000);
+		await page.setViewportSize({ width, height: 900 });
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await ready(page);
+		await page.getByTestId('analytics-consent-deny').click();
+		await page.evaluate(() => {
+			document.documentElement.style.fontSize = '200%';
+		});
+		await page.evaluate(() => document.fonts.ready);
+		const search = page.getByRole('searchbox', { name: '作品名' });
+		const submit = page.getByRole('button', { name: '検索', exact: true });
+		await expect(search).toBeInViewport({ ratio: 0.99 });
+		await expect(submit).toBeInViewport({ ratio: 0.99 });
+		expect(await submit.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+		await search.fill('MultiSlicer');
+		await submit.click();
+		const results = page.locator('[data-portfolio-view="all"]');
+		await expect(results.locator('a[href="/portfolio/multislicer"]').first()).toBeVisible();
+		await expect(results.locator('a[href="/portfolio/ac-test"]')).toHaveCount(0);
+		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+			width,
+		);
+	});
+}
+
 for (const [width, failures] of [
 	[390, 1],
 	[1280, 2],

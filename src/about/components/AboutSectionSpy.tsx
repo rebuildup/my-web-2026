@@ -132,10 +132,17 @@ export function AboutSectionSpy() {
 		};
 		publish();
 		const target = document.querySelector<HTMLElement>(':target');
-		if (target && SPY_ITEMS.some((item) => item.id === target.id)) {
-			const top = target.getBoundingClientRect().top;
+		// Older links target the section or a wrapper around its heading.
+		// Measure the requested heading itself, not the wrapper's padding.
+		const heading =
+			target &&
+			SPY_ITEMS.map(({ id }) => document.getElementById(id)).find(
+				(el) => el && target.contains(el),
+			);
+		if (heading && target.getBoundingClientRect().top >= -1) {
+			const top = heading.getBoundingClientRect().top;
 			if (top >= -1 && top < nav.getBoundingClientRect().bottom - 1) {
-				target.scrollIntoView({ block: 'start' });
+				heading.scrollIntoView({ block: 'start', behavior: 'instant' });
 			}
 		}
 		if (typeof ResizeObserver === 'undefined') {

@@ -91,6 +91,7 @@ function SkillItem({ skill }: { skill: SkillEntry }) {
 				{icon ? (
 					<img
 						alt=""
+						aria-hidden="true"
 						loading="lazy"
 						width={24}
 						height={24}

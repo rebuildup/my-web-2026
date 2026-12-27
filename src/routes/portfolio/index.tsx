@@ -1,5 +1,5 @@
 import { Link, createFileRoute, useLocation, useRouter } from '@tanstack/react-router';
-import { useEffect, useRef } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 import { css } from '../../../styled-system/css';
 import { breadcrumbsChrome } from '../../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/menu/Breadcrumbs.tsx';
@@ -90,6 +90,15 @@ export const Route = createFileRoute('/portfolio/')({
 	component: PortfolioRoute,
 });
 
+function PortfolioPage({ children }: { children: ReactNode }) {
+	return (
+		<>
+			<Breadcrumbs className={breadcrumbsChrome} />
+			<BreadcrumbJsonLd />
+			<main id="main">{children}</main>
+		</>
+	);
+}
 function PortfolioRoute() {
 	const { catalogue, reactions } = Route.useLoaderData();
 	const search = Route.useSearch();
@@ -108,13 +117,15 @@ function PortfolioRoute() {
 	}, [catalogue, entry]);
 	if (!catalogue) {
 		return (
-			<CatalogueRetry
-				view={view}
-				retry={async () => {
-					restoring.current = entry;
-					await router.invalidate({ filter: (match) => match.routeId === Route.id });
-				}}
-			/>
+			<PortfolioPage>
+				<CatalogueRetry
+					view={view}
+					retry={async () => {
+						restoring.current = entry;
+						await router.invalidate({ filter: (match) => match.routeId === Route.id });
+					}}
+				/>
+			</PortfolioPage>
 		);
 	}
 	const activeFacets = parseFacets(search.facets);
@@ -128,62 +139,58 @@ function PortfolioRoute() {
 	const page = clampPage(search.page, pageCount);
 	const items = pageSlice(inView, page, pageSize);
 	return (
-		<>
-			<Breadcrumbs className={breadcrumbsChrome} />
-			<BreadcrumbJsonLd />
-			<main id="main">
-				<div
-					data-catalogue=""
-					onClickCapture={(event) => rememberWork(event, entry)}
-					className={css(PAGE_CANVAS_GRID, {
-						rowGap: { base: '4', md: '5' },
-						paddingBlockStart: spaceRamp4to6,
-						paddingBlockEnd: '4',
-					})}
-				>
-					<ViewHeading
-						search={search}
-						activeFacets={activeFacets}
-						onQuery={(q) => {
-							void navigate({ search: { ...search, q, page: undefined } });
-						}}
-					/>
-					<ViewEntries active={view} counts={counts} partial={catalogue.partial} />
-					{catalogue.partial ? (
-						<p className={css(noteSansSm, { margin: '0' })} data-portfolio-partial="">
-							作品をすべて読み込めませんでした。件数は表示できた範囲です。{' '}
-							<Link
-								to="/portfolio"
-								search={search}
-								reloadDocument
-								className={css({ color: 'text.accent', textDecoration: 'underline' })}
-							>
-								再読み込み
-							</Link>
-						</p>
-					) : null}
-					{items.length === 0 ? (
-						<ViewEmpty
-							view={view}
-							partial={catalogue.partial}
-							filtered={Boolean(activeFacets.length || search.q)}
-						/>
-					) : (
-						<>
-							{view === 'all' ? <AllGallery projects={items} /> : null}
-							{view === 'development' ? <DevelopGallery projects={items} /> : null}
-							{view === 'video' ? <VideoGallery projects={items} /> : null}
-							{view === 'design' ? <DesignGallery projects={items} /> : null}
-							<Pager page={page} pageCount={pageCount} />
-						</>
-					)}
-				</div>
-				<PageClosing
-					reactions={<PageReactions target={PORTFOLIO_REACTIONS_TARGET} data={reactions} />}
-					notice={<PrivacyNoticeCompact />}
+		<PortfolioPage>
+			<div
+				data-catalogue=""
+				onClickCapture={(event) => rememberWork(event, entry)}
+				className={css(PAGE_CANVAS_GRID, {
+					rowGap: { base: '4', md: '5' },
+					paddingBlockStart: spaceRamp4to6,
+					paddingBlockEnd: '4',
+				})}
+			>
+				<ViewHeading
+					search={search}
+					activeFacets={activeFacets}
+					onQuery={(q) => {
+						void navigate({ search: { ...search, q, page: undefined } });
+					}}
 				/>
-			</main>
-		</>
+				<ViewEntries active={view} counts={counts} partial={catalogue.partial} />
+				{catalogue.partial ? (
+					<p className={css(noteSansSm, { margin: '0' })} data-portfolio-partial="">
+						作品をすべて読み込めませんでした。件数は表示できた範囲です。{' '}
+						<Link
+							to="/portfolio"
+							search={search}
+							reloadDocument
+							className={css({ color: 'text.accent', textDecoration: 'underline' })}
+						>
+							再読み込み
+						</Link>
+					</p>
+				) : null}
+				{items.length === 0 ? (
+					<ViewEmpty
+						view={view}
+						partial={catalogue.partial}
+						filtered={Boolean(activeFacets.length || search.q)}
+					/>
+				) : (
+					<>
+						{view === 'all' ? <AllGallery projects={items} /> : null}
+						{view === 'development' ? <DevelopGallery projects={items} /> : null}
+						{view === 'video' ? <VideoGallery projects={items} /> : null}
+						{view === 'design' ? <DesignGallery projects={items} /> : null}
+						<Pager page={page} pageCount={pageCount} />
+					</>
+				)}
+			</div>
+			<PageClosing
+				reactions={<PageReactions target={PORTFOLIO_REACTIONS_TARGET} data={reactions} />}
+				notice={<PrivacyNoticeCompact />}
+			/>
+		</PortfolioPage>
 	);
 }
 

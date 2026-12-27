@@ -63,6 +63,9 @@ for (const [width, failures] of [
 		if (failures === 2) {
 			const retry = page.getByRole('button', { name: '再試行する', exact: true });
 			await expect(retry).toBeVisible();
+			await expect(page.getByRole('main')).toHaveCount(1);
+			await expect(page.locator('main h1')).toHaveText(['制作物']);
+			await expect(page.locator('[data-catalogue]')).toHaveCount(0);
 			await expect(page.getByRole('alert')).toContainText(
 				'「開発」の作品一覧を読み込めませんでした。',
 			);
@@ -70,6 +73,8 @@ for (const [width, failures] of [
 			await expect(page.locator('body')).not.toContainText('upstream-test-marker');
 			await retry.press('Enter');
 			await expect(work).toBeFocused();
+			await expect(page.getByRole('main')).toHaveCount(1);
+			await expect(page.locator('main h1')).toHaveText(['制作物']);
 		}
 		await expect(work).toHaveText('ac-test');
 		await expect(page.locator(`${hub} a[aria-current]`).filter({ hasText: '開発' })).toBeVisible();

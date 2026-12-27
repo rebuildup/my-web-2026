@@ -49,14 +49,22 @@ import {
 	viewDefinition,
 } from './contract.ts';
 
+function CatalogueTitle() {
+	return (
+		<h1 tabIndex={-1} id="portfolio-heading" lang="ja" className={css(pageTitle, { margin: '0' })}>
+			制作物
+		</h1>
+	);
+}
+
 export function CatalogueRetry({
 	view,
 	retry,
 }: { view: PortfolioView; retry: () => Promise<void> }) {
 	const [pending, setPending] = useState(false);
 	return (
-		<main id="main" className={css(PAGE_CANVAS_GRID, { paddingBlock: '8', rowGap: '4' })}>
-			<h1 className={css(pageTitle, { margin: '0' })}>制作物</h1>
+		<div className={css(PAGE_CANVAS_GRID, { paddingBlock: '8', rowGap: '4' })}>
+			<CatalogueTitle />
 			<p role="alert" className={css(bodySansMd, { margin: '0' })}>
 				{pending
 					? '作品一覧を読み込んでいます。'
@@ -79,7 +87,7 @@ export function CatalogueRetry({
 				</Button>
 				<ControlLink href="/">ホームへ戻る</ControlLink>
 			</Cluster>
-		</main>
+		</div>
 	);
 }
 
@@ -224,14 +232,7 @@ export function ViewHeading({
 					flexWrap: 'wrap',
 				})}
 			>
-				<h1
-					tabIndex={-1}
-					id="portfolio-heading"
-					lang="ja"
-					className={css(pageTitle, { margin: '0' })}
-				>
-					制作物
-				</h1>
+				<CatalogueTitle />
 				<form
 					action="/portfolio"
 					method="get"

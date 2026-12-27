@@ -169,7 +169,10 @@ export const Route = createFileRoute('/tools/$slug')({
 		// Issue #418, fails the build on `not-found.canonical-present`).
 		if (!loaderData) {
 			return {
-				meta: [{ title: 'Tool — my-web-2026' }, { name: 'robots', content: 'noindex' }],
+				meta: [
+					{ title: 'ツールが見つかりません — rebuildup.dev' },
+					{ name: 'robots', content: 'noindex' },
+				],
 			};
 		}
 		if (loaderData.state === 'disabled') {
@@ -177,10 +180,10 @@ export const Route = createFileRoute('/tools/$slug')({
 			const url = `https://rebuildup.dev/tools/${tool.slug}`;
 			return {
 				meta: [
-					{ title: `${tool.display_name} — coming soon — my-web-2026 Tools` },
+					{ title: `${tool.display_name}（準備中） — rebuildup.dev` },
 					{
 						name: 'description',
-						content: `${tool.display_name} is registered in the my-web-2026 Tool Registry but not yet integrated.`,
+						content: `準備中。${tool.description_ja}`,
 					},
 					{ property: 'og:url', content: url },
 					{ name: 'robots', content: 'noindex' },
@@ -191,10 +194,10 @@ export const Route = createFileRoute('/tools/$slug')({
 		if (loaderData.state === 'blocked') {
 			return {
 				meta: [
-					{ title: `${loaderData.tool.display_name} — blocked — my-web-2026 Tools` },
+					{ title: `${loaderData.tool.display_name}（利用できません） — rebuildup.dev` },
 					{
 						name: 'description',
-						content: `${loaderData.tool.display_name} is not embedded because its registry entry violates the host embed policy or the third-party contact contract.`,
+						content: `このページでは ${loaderData.tool.display_name} を安全に表示するための条件を満たせません。`,
 					},
 					{ name: 'robots', content: 'noindex' },
 				],
@@ -204,7 +207,7 @@ export const Route = createFileRoute('/tools/$slug')({
 		const url = `https://rebuildup.dev/tools/${tool.slug}`;
 		return {
 			meta: [
-				{ title: `${tool.display_name} — my-web-2026 Tools` },
+				{ title: `${tool.display_name} — rebuildup.dev` },
 				{
 					name: 'description',
 					content: tool.description,
@@ -280,7 +283,7 @@ function ToolChrome({ children }: { children: ReactNode }) {
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
-			{children}
+			<main id="main">{children}</main>
 		</div>
 	);
 }
@@ -348,12 +351,21 @@ const stateTileClassName = css({
 });
 
 const stateTitleClassName = css(sizeTitle, {
+	overflowWrap: 'anywhere',
 	fontFamily: 'heading',
 	fontWeight: '700',
 	lineHeight: '1.4',
 	color: 'text.default',
 	margin: '0',
 });
+
+function ToolStateTitle({ id, children }: { id: string; children: string }) {
+	return (
+		<h1 lang="ja" id={id} className={stateTitleClassName}>
+			{children}
+		</h1>
+	);
+}
 
 const stateEyebrowClassName = css(eyebrowMonoXs, {
 	margin: '0',
@@ -418,11 +430,8 @@ function BackToToolsAction() {
  * route `dropOnMissingLoaderData`, so a slug that is not in the registry
  * never produces a stub leaf in the chain.
  *
- * This route deliberately renders no `<main>` landmark. `nav` and
- * `main` are separate decisions: restoring / removing the chrome does
- * not create a content landmark, and both `tests/browser/compat/contract.ts` and
- * `scripts/check-a11y/landmarks/rules.mjs` register `main: 'none'`
- * for the Tools surfaces.
+ * Only the recovery states render a page heading and landmark. A
+ * working tool still owns the entire viewport.
  */
 function ToolNotFound() {
 	return (
@@ -448,18 +457,15 @@ function ToolNotFound() {
 								<p lang="en" className={stateEyebrowClassName}>
 									Tool not found
 								</p>
-								<h2 lang="ja" id="tools-not-found-title" className={stateTitleClassName}>
-									ツールが見つかりません
-								</h2>
+								<ToolStateTitle id="tools-not-found-title">ツールが見つかりません</ToolStateTitle>
 							</div>
 						</header>
 						<div className={stateBodyClassName}>
 							<p lang="ja" className={css(bodySansMd)}>
-								指定されたツールは Tool Registry に見つかりませんでした。
+								URLを確認するか、一覧から使いたいツールを選んでください。
 							</p>
 							<p lang="en" className={css(noteSansSm)}>
-								The requested Tool is not in the Tool Registry. It may be a typo, or the Tool may be
-								host_disabled until its upstream repo adds a standalone build path.
+								Check the URL or choose a tool from the list.
 							</p>
 						</div>
 						<div>
@@ -684,25 +690,16 @@ function BlockedPlaceholder({
 								<p lang="en" className={stateEyebrowClassName}>
 									Blocked by embed policy
 								</p>
-								<h2 lang="ja" id="tools-blocked-title" className={stateTitleClassName}>
-									{tool.display_name}
-								</h2>
+								<ToolStateTitle id="tools-blocked-title">{tool.display_name}</ToolStateTitle>
 							</div>
 						</header>
-						{/* The protagonist read is two steps: what happened
-						    (Japanese, body voice) then the exact contract scope
-						    (English, note voice). The Japanese sentence is the
-						    state's published explanation and stays verbatim; the
-						    English note no longer announces the report's position —
-						    the report carries its own label below. */}
 						<div className={stateBodyClassName}>
 							<p lang="ja" className={css(bodySansMd)}>
-								この Tool はホストの埋め込みポリシー（referrerPolicy / origin
-								契約）または第三者通信の契約に違反するため、 iframe は描画されません。
+								このツールは、埋め込みや外部通信の条件を満たしていないため利用できません。
 							</p>
 							<p lang="en" className={css(noteSansSm)}>
-								This Tool is not embedded: its registry entry violates the host embed policy or the
-								third-party contact contract, so the host renders no iframe.
+								This tool is unavailable because it does not meet the site's embedding or privacy
+								requirements.
 							</p>
 						</div>
 						{/* The recovery CTA is the page's one next action, placed
@@ -783,9 +780,7 @@ function DisabledPlaceholder({ tool }: { tool: DisabledToolView }) {
 								<p lang="en" className={stateEyebrowClassName}>
 									Coming soon
 								</p>
-								<h2 lang="ja" id="tools-disabled-title" className={stateTitleClassName}>
-									{tool.display_name}
-								</h2>
+								<ToolStateTitle id="tools-disabled-title">{tool.display_name}</ToolStateTitle>
 							</div>
 							<Badge tone="neutral">準備中</Badge>
 						</header>

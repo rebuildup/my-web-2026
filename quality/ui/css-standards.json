@@ -261,11 +261,8 @@
 				"column-span",
 				"column-width"
 			],
-			"https://www.w3.org/TR/css-overflow-3/": [
-				"line-clamp",
-				"overscroll-behavior-x",
-				"text-overflow"
-			],
+			"https://www.w3.org/TR/css-overflow-3/": ["line-clamp", "text-overflow"],
+			"https://www.w3.org/TR/css-overscroll-1/": ["overscroll-behavior", "overscroll-behavior-x"],
 			"https://drafts.csswg.org/cssom-view/": ["scroll-behavior"],
 			"https://www.w3.org/TR/css-position-3/": [
 				"bottom",
@@ -281,7 +278,6 @@
 			"https://www.w3.org/TR/css-scroll-snap-1/": [
 				"scroll-margin",
 				"scroll-padding",
-				"scroll-padding-block-start",
 				"scroll-snap-align",
 				"scroll-snap-stop",
 				"scroll-snap-type"

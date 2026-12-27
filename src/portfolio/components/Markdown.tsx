@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { css } from '../../../styled-system/css';
 import { CodeBlock } from '../../editorial/blocks/table.tsx';
+import { PublicLink } from '../../editorial/menu/PublicLink.tsx';
 import { Stack } from '../../editorial/primitives/layout/Flow.tsx';
 import { linkAccent } from '../../editorial/primitives/type/shared-styles.ts';
 import {
@@ -153,7 +154,7 @@ function renderInlineNode(node: MarkdownInline, ctx: MarkdownLinkContext, key: s
 				);
 			}
 			return (
-				<a
+				<PublicLink
 					key={key}
 					href={verdict.href}
 					target={verdict.target}
@@ -161,7 +162,7 @@ function renderInlineNode(node: MarkdownInline, ctx: MarkdownLinkContext, key: s
 					className={LINK_CLASS_NAME}
 				>
 					{renderInline(node.children, ctx, key)}
-				</a>
+				</PublicLink>
 			);
 		}
 	}

@@ -65,6 +65,8 @@ const STATIC_PUBLIC_PATHS = PUBLIC_ROUTES.filter(
 
 const PUBLIC_SSR_PATHS = [
 	...STATIC_PUBLIC_PATHS,
+	'/portfolio?facets=a&facets=b',
+	'/portfolio?facets=video&facets=design',
 	...Object.values(DYNAMIC_ROUTE_SAMPLES).flat(),
 ] as const;
 
@@ -89,7 +91,7 @@ const PUBLIC_JSON_PATHS = ['/api/v1/health', '/api/v1/db/ping'] as const;
  *   - unmatched path → router `defaultNotFoundComponent` (404)
  *   - valid slug, no row → route `notFound()` (404)
  *   - unknown tool slug → route `notFoundComponent` (404)
- *   - repeated `?facets=` → `validateSearch` failure → error surface
+ *   - malformed test invitation token → `validateSearch` failure → error surface
  *     (the serialized search error is the payload canary)
  *   - slug rejected by `SlugSchema` INSIDE the loader → a real thrown
  *     loader error → `defaultErrorComponent` (5xx); the ZodError
@@ -105,7 +107,7 @@ const ERROR_DOCUMENT_PATHS = [
 	'/this-route-does-not-exist-1009',
 	'/portfolio/id-fixture-missing',
 	'/tools/no-such-tool-1009',
-	'/portfolio?facets=a&facets=b',
+	'/admin/invitations/accept?token=too-short',
 	'/portfolio/Invalid_Slug',
 ] as const;
 

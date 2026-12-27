@@ -365,15 +365,15 @@ export const HTTP_STATUS_EXPECTATIONS = Object.freeze([
 			'error-state-gallery.md §7 #8 (b) — move the slug grammar to validateParams so a permanent input failure reaches the not_found surface.',
 	},
 	{
-		id: 'portfolio-invalid-query-input-failure',
+		id: 'portfolio-repeated-facets',
 		route: '/portfolio',
-		request: 'GET /portfolio?facets=a&facets=b (repeated param the search schema rejects)',
-		expect: { status: 500, robots: 'absent', surface: 'not_found' },
+		request:
+			'GET /portfolio?facets=video&facets=design (after one 307 to the same index with comma-separated filters)',
+		expect: { status: 200, robots: 'absent', surface: 'page' },
 		sitemap: 'not-applicable',
-		proves: [WORKERD_PROOF],
-		why: 'The surface is already the correct 404 one (Issue #501); the response status is still the framework error status, so this row pins the gap rather than hiding it.',
-		openDecision:
-			'error-state-gallery.md §7 #8 (a) — whether a permanent client-input failure should answer 400/404 instead of 500 is an open contract decision.',
+		proves: [WORKERD_PROOF, BROWSER_PROOF],
+		why: 'Repeated public category parameters restore the same selection as the comma-separated URL.',
+		openDecision: null,
 	},
 	{
 		id: 'admin-invitations-accept-invalid-token',

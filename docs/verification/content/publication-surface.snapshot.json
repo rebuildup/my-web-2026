@@ -1558,7 +1558,8 @@
 					"src/about/profile/links.ts",
 					"src/contact/channels.json",
 					"src/home/guide/ledger.ts",
-					"src/personal/handle-map/Page.preview.ts"
+					"src/personal/handle-map/Page.preview.ts",
+					"src/portfolio/data/exhibit.ts"
 				]
 			},
 			{
@@ -1577,6 +1578,24 @@
 				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/Ae_MultiSlicer/blob/c5bf994b6de6f562564037aed00902ef50e51fd7/MultiSlicer.cpp",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/skills.ts"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/Ae_MultiSlicer/blob/c5bf994b6de6f562564037aed00902ef50e51fd7/README.md#L1-L4",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/skills.ts"
 				]
 			},
 			{
@@ -1743,6 +1762,15 @@
 				"files": [
 					"src/home/feed/github-activity.json",
 					"src/portfolio/notion/snapshot.json"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/ac-test/blob/1553e038a0ab77fcdbfb23aa24ae03c7ff861ab7/src/main.rs",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/skills.ts"
 				]
 			},
 			{
@@ -1971,6 +1999,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
+					"src/portfolio/data/exhibit.ts",
 					"src/portfolio/notion/snapshot.json"
 				]
 			},
@@ -1998,6 +2027,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
+					"src/portfolio/data/exhibit.ts",
 					"src/portfolio/notion/snapshot.json"
 				]
 			},
@@ -2093,12 +2123,38 @@
 				]
 			},
 			{
+				"url": "https://github.com/rebuildup/my-web-2025/blob/ed1b9dff8d1e2c8df33dd747a0f5cdae3d7d00c2/src/app/about/data.ts#",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/skills.ts"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/my-web-2025/blob/ed1b9dff8d1e2c8df33dd747a0f5cdae3d7d00c2/src/app/about/data.ts#L195-L198",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/career.ts"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/my-web-2025/blob/ed1b9dff8d1e2c8df33dd747a0f5cdae3d7d00c2/src/app/about/data.ts#L68-L70",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/career.ts"
+				]
+			},
+			{
 				"url": "https://github.com/rebuildup/my-web-2026",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/about/profile/career.ts",
 					"src/about/profile/skills.ts",
 					"src/activity/fixtures.ts",
 					"src/contact/channels.json",
@@ -2110,6 +2166,51 @@
 					"src/portfolio/data/seed.ts",
 					"src/portfolio/notion/snapshot.json",
 					"src/routes/profiles/StackPage.tsx"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/my-web-2026/blob/87445e846f666e0f57e0bd334a3810e255800136",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/skills.ts"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/my-web-2026/blob/87445e846f666e0f57e0bd334a3810e255800136/src/about/profile/data.ts#L37-L44",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/career.ts"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/my-web-2026/blob/87445e846f666e0f57e0bd334a3810e255800136/src/about/profile/data.ts#L83-L87",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/career.ts"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/my-web-2026/blob/87445e846f666e0f57e0bd334a3810e255800136/src/http/hono.ts#L1",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/skills.ts"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/my-web-2026/blob/87445e846f666e0f57e0bd334a3810e255800136/src/routes/index.tsx",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/skills.ts"
 				]
 			},
 			{
@@ -2166,6 +2267,15 @@
 				"files": [
 					"src/home/status/incidents.ts",
 					"src/home/status/tiles.stories.tsx"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/my-web-2026/pull/3",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/career.ts"
 				]
 			},
 			{
@@ -2525,6 +2635,33 @@
 				]
 			},
 			{
+				"url": "https://github.com/tastile/tastile-android/blob/8bef645246ead1c9720165f74867943f328fb945/app/build.gradle.kts#L1-L7",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/skills.ts"
+				]
+			},
+			{
+				"url": "https://github.com/tastile/tastile-desktop/blob/b182c39ac72830ca13022140bd201273cdc10ee7/src/TastileDesktop/TastileDesktop.csproj",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/skills.ts"
+				]
+			},
+			{
+				"url": "https://github.com/tastile/tastile-web/blob/8b51c4303f9fab43fe0f820fff228d0502413a5b/README.md#L31-L45",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/skills.ts"
+				]
+			},
+			{
 				"url": "https://gitty-code.com/user/rebuildup",
 				"host": "gitty-code.com",
 				"kind": "external",
@@ -2580,6 +2717,7 @@
 					"src/portfolio/publication/0.26.2/manifest.json",
 					"src/portfolio/publication/0.26.3/manifest.json",
 					"src/portfolio/publication/0.26.4/manifest.json",
+					"src/portfolio/publication/0.26.5/manifest.json",
 					"src/portfolio/publication/0.5.0/manifest.json",
 					"src/portfolio/publication/0.6.0/manifest.json",
 					"src/portfolio/publication/0.6.1/manifest.json",
@@ -2632,6 +2770,7 @@
 					"src/portfolio/publication/0.26.2/manifest.json",
 					"src/portfolio/publication/0.26.3/manifest.json",
 					"src/portfolio/publication/0.26.4/manifest.json",
+					"src/portfolio/publication/0.26.5/manifest.json",
 					"src/portfolio/publication/0.5.0/manifest.json",
 					"src/portfolio/publication/0.6.0/manifest.json",
 					"src/portfolio/publication/0.6.1/manifest.json",
@@ -2652,6 +2791,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
+					"src/portfolio/components/gallery/views.tsx",
 					"src/portfolio/notion/snapshot.json"
 				]
 			},
@@ -2774,6 +2914,7 @@
 					"src/http/seo/sitemap.ts",
 					"src/personal/flat-vs-depth/Page.preview.ts",
 					"src/portfolio/components/Markdown.tsx",
+					"src/portfolio/components/gallery/views.tsx",
 					"src/portfolio/markdown/notion.ts",
 					"src/portfolio/notion/snapshot.json",
 					"src/routes/index.tsx",
@@ -2867,6 +3008,15 @@
 				]
 			},
 			{
+				"url": "https://rebuildup.dev/portfolio/nulloto",
+				"host": "rebuildup.dev",
+				"kind": "origin",
+				"id": false,
+				"files": [
+					"src/about/profile/career.ts"
+				]
+			},
+			{
 				"url": "https://rebuildup.dev/portfolio/tastile",
 				"host": "rebuildup.dev",
 				"kind": "origin",
@@ -2936,6 +3086,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
+					"src/portfolio/components/gallery/views.tsx",
 					"src/portfolio/notion/snapshot.json"
 				]
 			},
@@ -3789,6 +3940,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
+					"src/portfolio/components/gallery/views.tsx",
 					"src/portfolio/notion/snapshot.json"
 				]
 			},
@@ -4536,16 +4688,6 @@
 				]
 			},
 			{
-				"url": "https://yusuke-kim.com/about",
-				"host": "yusuke-kim.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/about/profile/career.ts",
-					"src/about/profile/skills.ts"
-				]
-			},
-			{
 				"url": "https://zenn.dev/361do_sleep",
 				"host": "zenn.dev",
 				"kind": "external",
@@ -4560,1407 +4702,27 @@
 	"approvedTransition": {
 		"addedPublicUrls": [],
 		"removedPublicUrls": [],
-		"addedExternalUrls": [],
+		"addedExternalUrls": [
+			"https://github.com/rebuildup/my-web-2026/pull/3"
+		],
 		"removedExternalUrls": [
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=algolia",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=ambient_gradient",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=apprentice",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=aura",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=aura_dark",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=ayu-mirage",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=bear",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=blue-green",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=blue_navy",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=blueberry",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=buefy",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=calm",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=calm_pink",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=catppuccin_latte",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=catppuccin_mocha",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=chartreuse-dark",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=city_lights",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=cobalt",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=cobalt2",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=codeSTACKr",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=darcula",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=dark",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=date_night",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=default",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=default_repocard",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=discord_old_blurple",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=dracula",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=flag-india",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=github_dark",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=github_dark_dimmed",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=gotham",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=graywhite",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=great-gatsby",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=gruvbox",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=gruvbox_light",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=highcontrast",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=holi",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=jolly",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=kacho_ga",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=macos_dark",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=macos_light",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=maroongold",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=material-palenight",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=merko",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=midnight-purple",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=moltack",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=monokai",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=neon",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=nightowl",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=noctis_minimus",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=nord",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=ocean_dark",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=omni",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=one_dark_pro",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=onedark",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=outrun",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=panda",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=prussian",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=radical",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=react",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=rose",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=rose_pine",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=shades-of-purple",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=shadow_blue",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=shadow_green",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=shadow_red",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=slateorange",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=solarized-dark",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=solarized-light",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=swift",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=synthwave",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=tokyonight",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=transparent",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=vision-friendly-dark",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=vue",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=vue-dark",
-			"https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=yeblu",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=algolia",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=ambient_gradient",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=apprentice",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=aura",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=aura_dark",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=ayu-mirage",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=bear",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=blue-green",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=blue_navy",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=blueberry",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=buefy",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=calm",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=calm_pink",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=catppuccin_latte",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=catppuccin_mocha",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=chartreuse-dark",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=city_lights",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=cobalt",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=cobalt2",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=codeSTACKr",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=darcula",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=dark",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=date_night",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=default_streakcard",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=discord_old_blurple",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=dracula",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=flag-india",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=github_dark",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=github_dark_dimmed",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=gotham",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=graywhite",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=great-gatsby",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=gruvbox",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=gruvbox_light",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=highcontrast",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=holi",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=jolly",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=kacho_ga",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=macos_dark",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=macos_light",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=maroongold",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=material-palenight",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=merko",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=midnight-purple",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=moltack",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=monokai",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=neon",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=nightowl",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=noctis_minimus",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=nord",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=ocean_dark",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=omni",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=one_dark_pro",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=onedark",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=outrun",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=panda",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=prussian",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=radical",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=react",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=rose",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=rose_pine",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=shades-of-purple",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=shadow_blue",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=shadow_green",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=shadow_red",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=slateorange",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=solarized-dark",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=solarized-light",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=swift",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=synthwave",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=tokyonight",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=transparent",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=vision-friendly-dark",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=vue",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=vue-dark",
-			"https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=yeblu",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=algolia",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=ambient_gradient",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=apprentice",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=aura",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=aura_dark",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=ayu-mirage",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=bear",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=blue-green",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=blue_navy",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=blueberry",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=buefy",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=calm",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=calm_pink",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=catppuccin_latte",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=catppuccin_mocha",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=chartreuse-dark",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=city_lights",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=cobalt",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=cobalt2",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=codeSTACKr",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=darcula",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=dark",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=date_night",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=default",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=default_repocard",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=discord_old_blurple",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=dracula",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=flag-india",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=github_dark",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=github_dark_dimmed",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=gotham",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=graywhite",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=great-gatsby",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=gruvbox",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=gruvbox_light",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=highcontrast",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=holi",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=jolly",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=kacho_ga",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=macos_dark",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=macos_light",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=maroongold",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=material-palenight",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=merko",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=midnight-purple",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=moltack",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=monokai",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=neon",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=nightowl",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=noctis_minimus",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=nord",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=ocean_dark",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=omni",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=one_dark_pro",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=onedark",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=outrun",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=panda",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=prussian",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=radical",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=react",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=rose",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=rose_pine",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=shades-of-purple",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=shadow_blue",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=shadow_green",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=shadow_red",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=slateorange",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=solarized-dark",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=solarized-light",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=swift",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=synthwave",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=tokyonight",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=transparent",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=vision-friendly-dark",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=vue",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=vue-dark",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=yeblu",
-			"https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&theme=dark&show_icons=true"
+			"https://github.com/rebuildup/my-web-2026/releases/tag/v0.1.0"
 		],
 		"addedExternalHosts": [],
-		"removedExternalHosts": [
-			"github-readme-stats-fast.vercel.app"
-		],
+		"removedExternalHosts": [],
 		"addedBoundaryPrefixes": [],
 		"removedBoundaryPrefixes": [],
 		"classificationChanges": [],
 		"findings": [
 			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=algolia"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=ambient_gradient"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=apprentice"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=aura"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=aura_dark"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=ayu-mirage"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=bear"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=blue-green"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=blue_navy"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=blueberry"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=buefy"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=calm"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=calm_pink"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=catppuccin_latte"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=catppuccin_mocha"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=chartreuse-dark"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=city_lights"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=cobalt"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=cobalt2"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=codeSTACKr"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=darcula"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=dark"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=date_night"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=default"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=default_repocard"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=discord_old_blurple"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=dracula"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=flag-india"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=github_dark"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=github_dark_dimmed"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=gotham"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=graywhite"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=great-gatsby"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=gruvbox"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=gruvbox_light"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=highcontrast"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=holi"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=jolly"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=kacho_ga"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=macos_dark"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=macos_light"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=maroongold"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=material-palenight"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=merko"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=midnight-purple"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=moltack"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=monokai"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=neon"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=nightowl"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=noctis_minimus"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=nord"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=ocean_dark"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=omni"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=one_dark_pro"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=onedark"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=outrun"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=panda"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=prussian"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=radical"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=react"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=rose"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=rose_pine"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=shades-of-purple"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=shadow_blue"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=shadow_green"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=shadow_red"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=slateorange"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=solarized-dark"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=solarized-light"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=swift"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=synthwave"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=tokyonight"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=transparent"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=vision-friendly-dark"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=vue"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=vue-dark"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=yeblu"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=algolia"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=ambient_gradient"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=apprentice"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=aura"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=aura_dark"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=ayu-mirage"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=bear"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=blue-green"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=blue_navy"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=blueberry"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=buefy"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=calm"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=calm_pink"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=catppuccin_latte"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=catppuccin_mocha"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=chartreuse-dark"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=city_lights"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=cobalt"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=cobalt2"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=codeSTACKr"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=darcula"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=dark"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=date_night"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=default_streakcard"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=discord_old_blurple"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=dracula"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=flag-india"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=github_dark"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=github_dark_dimmed"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=gotham"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=graywhite"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=great-gatsby"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=gruvbox"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=gruvbox_light"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=highcontrast"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=holi"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=jolly"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=kacho_ga"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=macos_dark"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=macos_light"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=maroongold"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=material-palenight"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=merko"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=midnight-purple"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=moltack"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=monokai"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=neon"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=nightowl"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=noctis_minimus"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=nord"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=ocean_dark"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=omni"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=one_dark_pro"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=onedark"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=outrun"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=panda"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=prussian"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=radical"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=react"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=rose"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=rose_pine"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=shades-of-purple"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=shadow_blue"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=shadow_green"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=shadow_red"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=slateorange"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=solarized-dark"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=solarized-light"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=swift"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=synthwave"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=tokyonight"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=transparent"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=vision-friendly-dark"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=vue"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=vue-dark"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=yeblu"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=algolia"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=ambient_gradient"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=apprentice"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=aura"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=aura_dark"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=ayu-mirage"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=bear"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=blue-green"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=blue_navy"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=blueberry"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=buefy"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=calm"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=calm_pink"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=catppuccin_latte"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=catppuccin_mocha"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=chartreuse-dark"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=city_lights"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=cobalt"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=cobalt2"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=codeSTACKr"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=darcula"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=dark"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=date_night"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=default"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=default_repocard"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=discord_old_blurple"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=dracula"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=flag-india"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=github_dark"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=github_dark_dimmed"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=gotham"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=graywhite"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=great-gatsby"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=gruvbox"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=gruvbox_light"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=highcontrast"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=holi"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=jolly"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=kacho_ga"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=macos_dark"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=macos_light"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=maroongold"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=material-palenight"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=merko"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=midnight-purple"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=moltack"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=monokai"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=neon"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=nightowl"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=noctis_minimus"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=nord"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=ocean_dark"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=omni"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=one_dark_pro"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=onedark"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=outrun"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=panda"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=prussian"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=radical"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=react"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=rose"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=rose_pine"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=shades-of-purple"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=shadow_blue"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=shadow_green"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=shadow_red"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=slateorange"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=solarized-dark"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=solarized-light"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=swift"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=synthwave"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=tokyonight"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=transparent"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=vision-friendly-dark"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=vue"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=vue-dark"
-			},
-			{
-				"code": "W003 external-url-removed",
+				"code": "W002 external-url-added",
 				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=yeblu"
+				"message": "External URL added: https://github.com/rebuildup/my-web-2026/pull/3"
 			},
 			{
 				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&theme=dark&show_icons=true"
-			},
-			{
-				"code": "W001 external-host-removed",
 				"severity": "warn",
-				"message": "External host no longer referenced: github-readme-stats-fast.vercel.app"
+				"message": "External URL removed: https://github.com/rebuildup/my-web-2026/releases/tag/v0.1.0"
 			}
 		]
 	}

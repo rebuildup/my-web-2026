@@ -153,6 +153,50 @@ describe('Tool Registry — createToolRegistry (Issue #861)', () => {
 	});
 });
 
+// These outcomes come from the embedded entries and sample outputs, not
+// from reading the expected copy back out of the registry under test.
+describe('shipped outcomes on the directory and detail surfaces', () => {
+	it('mentions the section required to keep a question in Fillgen output', () => {
+		assert.match(getTool('fillgen')?.description_ja ?? '', /###/);
+		assert.match(getPublicTool('fillgen')?.description ?? '', /###/);
+	});
+
+	it.each([
+		['prototype', /Google.*Adobe/, 'https://use.typekit.net'],
+		['code-type-p5', /jsDelivr/, 'https://cdn.jsdelivr.net'],
+	] as const)(
+		'names the startup provider for %s before the tool opens',
+		(slug, service, origin) => {
+			const entry = getTool(slug);
+			const detail = getPublicTool(slug);
+			assert.ok(entry && detail);
+			assert.equal(entry.delivery.kind, 'same_origin_static');
+			assert.ok(entry.delivery.privacy?.third_party_origins.includes(origin));
+			assert.match(entry.description_ja, service);
+			assert.match(detail.description, service);
+		},
+	);
+
+	it.each([
+		['pomodoro', /再開.*最初に戻り/, /restart/i, /続きから|continues where/i],
+		['text-counter', /文字数/, /UTF-8/, /token|トークン/i],
+		['sequential-png-preview', /連番/, /PNG/i, /GIF|MP4/i],
+		['readmark', /PDF/, /PDF/, /Markdown|EPUB|MVP/],
+		['prototype', /キーボード.*タイピング.*切れ/, /typing.*cropped/i, /Vite|Tool Registry/],
+		['business-mail-block', /メール.*検索.*ドラッグ/, /検索.*ドラッグ/, /送信|send an email/i],
+		['history-quiz', /採点/, /quiz|採点/i, /ヒント|hints/i],
+		['mic-level', /マイク/, /gain/i, /同じ目盛り|mirrors the OBS/i],
+	] as const)('states only the verified result for %s', (slug, ja, summary, misleading) => {
+		const entry = getTool(slug);
+		const detail = getPublicTool(slug);
+		assert.ok(entry && detail);
+		assert.match(entry.description_ja, ja);
+		assert.match(detail.description, summary);
+		assert.doesNotMatch(entry.description_ja, misleading);
+		assert.doesNotMatch(detail.description, misleading);
+	});
+});
+
 describe('Tool Registry — listTools / getTool', () => {
 	it('returns every Tool the shipped manifest knows', () => {
 		// Issue #861: the COUNT is not a contract — a Tool landing

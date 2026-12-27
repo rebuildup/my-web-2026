@@ -1,5 +1,7 @@
 # 404 / 500 / noindex と公開可否の HTTP 契約（Issue #419）
 
+> #1556 の変更後、`/portfolio?facets=video&facets=design` は同じ一覧の CSV 表記に正規化し、読み込み成功時に 200 を返す。以下の撮影結果にある複数条件での 500 は変更前の記録。新規検査は転送先と掲載内容の両方を確認する。
+
 > **証跡 media の扱い**: Issue #1622（unit C）で `docs/verification/**` の committed 画像を撤去した。
 > 本文が `*.webp` / `*.png` の path を指す箇所は当時の判断の記録であり、ファイルは存在しない。
 > 判定は各 gate の終了コードと unit test が担保する。
@@ -82,15 +84,14 @@ loader 失敗 case は実際に `DROP TABLE portfolio_project` を実行して�
 ## 5. 既知の不備（隠していない 4 行）
 
 `service_unavailable` のラベルは `503` だが、TanStack Router は loader 失敗を
-`500` で返す。以下 4 行は**現状値をそのまま固定**し、`openDecision` で
+`500` で返す。以下 3 行は**現状値をそのまま固定**し、`openDecision` で
 §7 を参照させている。丸めて「503 になるべき」とは書いていない。
 
 | case | 実測 status | 不備 |
 | --- | --- | --- |
 | `portfolio-loader-failure` | 500 | §7 #2（外部契約の変更。monitoring / cache / retry に影響） |
 | `portfolio-invalid-slug-loader-failure` | 500 | §7 #8 (b)（slug 検証を `validateParams` へ移す判断） |
-| `portfolio-invalid-query-input-failure` | 500 | §7 #8 (a)（恒久入力失敗を 400/404 にするか） |
-| `admin-invitations-accept-invalid-token` | 500 | §7 #8 (a)（同上） |
+| `admin-invitations-accept-invalid-token` | 500 | §7 #8 (a)（恒久入力失敗を 400/404 にするか） |
 
 なお **failure document には `robots` meta を載せない**。de-index は status
 （404 / 5xx）が担う。`noindex` を載せるのは「200 で crawler に応答するが

@@ -26,7 +26,9 @@ const config: StorybookConfig = {
 	addons: ['@storybook/addon-essentials', '@storybook/addon-docs'],
 	framework: {
 		name: '@storybook/react-vite',
-		options: {},
+		// Loading the site config installs the Worker output and bundle
+		// measurement plugins into the preview as well.
+		options: { builder: { viteConfigPath: '.storybook/vite.config.ts' } },
 	},
 	docs: {},
 	core: {

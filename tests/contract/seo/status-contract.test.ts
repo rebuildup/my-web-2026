@@ -73,8 +73,7 @@ const INVALID_SLUG = 'NOT_A_VALID_SLUG';
 /** A route the file router does not know. */
 const UNMATCHED_PATH = '/this-route-does-not-exist-419';
 
-/** Repeated `facets`: the route's search schema expects one string. */
-const INVALID_QUERY_PATH = '/portfolio?facets=a&facets=b';
+const REPEATED_FILTER_PATH = '/portfolio?facets=video&facets=design';
 
 /** Case under test, resolved from the shared contract by id. */
 function contract(id: string) {
@@ -120,6 +119,16 @@ describe('public documents answer 200 and stay indexable (#419)', () => {
 	it('public-contact', async () => expectCase('public-contact', '/contact'));
 	it('public-privacy', async () => expectCase('public-privacy', '/privacy'));
 	it('public-portfolio-index', async () => expectCase('public-portfolio-index', '/portfolio'));
+	it('portfolio-repeated-facets', async () => {
+		const first = await SELF.fetch(WORKER + REPEATED_FILTER_PATH, { redirect: 'manual' });
+		expect(first.status).toBe(307);
+		const canonical = new URL(first.headers.get('location') ?? '', WORKER);
+		expect(canonical.origin).toBe(new URL(WORKER).origin);
+		expect(canonical.pathname).toBe('/portfolio');
+		expect(canonical.searchParams.getAll('facets')).toEqual(['video,design']);
+		await first.body?.cancel();
+		await expectCase('portfolio-repeated-facets', canonical.pathname + canonical.search);
+	});
 	it('public-tools-index', async () => expectCase('public-tools-index', '/tools'));
 	it('public-design-system', async () => expectCase('public-design-system', '/design-system'));
 	it('public-keyboard', async () => expectCase('public-keyboard', '/keyboard'));
@@ -200,9 +209,6 @@ describe('failure surfaces answer with their own status (#419)', () => {
 
 	it('tools-unknown-slug-not-found', async () =>
 		expectCase('tools-unknown-slug-not-found', '/tools/no-such-tool-slug-419'));
-
-	it('portfolio-invalid-query-input-failure', async () =>
-		expectCase('portfolio-invalid-query-input-failure', INVALID_QUERY_PATH));
 
 	it('admin-invitations-accept-invalid-token', async () =>
 		expectCase(

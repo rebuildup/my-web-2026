@@ -64,13 +64,14 @@
  * not weakened by that split.
  */
 
-import { useCallback, useEffect, useState } from 'react';
-import { css } from '../../../styled-system/css';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { css, cx } from '../../../styled-system/css';
 import { Button } from '../primitives/controls/Button.tsx';
 import { infoTooltipTrigger } from '../primitives/controls/compact-surfaces.ts';
 import { StateMark } from '../primitives/feedback/StateMark.tsx';
 import { MaterialSymbol } from '../primitives/media/Symbol.tsx';
 import { INFO_PATH } from '../primitives/media/materialSymbolPaths.ts';
+import { controlMotionClass } from '../primitives/type/shared-styles.ts';
 import {
 	GoogleAnalytics,
 	GoogleAnalyticsRouteTracker,
@@ -94,11 +95,14 @@ import {
  * The custom property that carries this surface's height to the
  * document's focus compensation.
  *
- * Issue #395 (WCAG 2.2 SC 2.4.11 Focus Not Obscured — Minimum, AA): both
- * shapes of this surface are `position: fixed` at the bottom of the
- * viewport, so they are author-created content that can cover a focused
- * element. The browser scrolls a focused element to the edge of the
- * viewport, and the bottom edge is where this surface is.
+ * Issue #395 (WCAG 2.2 SC 2.4.11 Focus Not Obscured — Minimum, AA): the
+ * expanded band is `position: fixed` at the bottom of the viewport, so
+ * it is author-created content that can cover a focused element. The
+ * browser scrolls a focused element to the edge of the viewport, and
+ * the bottom edge is where this surface is. The collapsed status
+ * control is NOT fixed (Issue #1301): a floating pill covers whatever
+ * scrolls under it, so it docks in the document's flow instead and
+ * publishes no offset.
  *
  * The compensation is a chain, and this file is one end of it: the
  * surface publishes the height it occupies, and `src/styles.css` consumes
@@ -126,34 +130,31 @@ const FOCUS_OFFSET_PROPERTY =
  * surface whose content changes height (a longer answer, a wrapped
  * label) keeps the compensation honest.
  *
- * `gapPx` is the distance between the surface and the viewport edge:
- * the band sits flush against the bottom (0), while the collapsed
- * status pill floats `bottom: 3` above it, so its own gap is part of
- * the space it covers.
+ * The band sits flush against the bottom edge of the viewport, so the
+ * published height needs no gap term.
  */
-function useFocusOffset(element: HTMLElement | null, gapPx: number) {
+function useFocusOffset(element: HTMLElement | null) {
 	useEffect(() => {
 		if (!element) return;
 		const root = document.documentElement;
 		const publish = () => {
 			const { height } = element.getBoundingClientRect();
-			root.style.setProperty(FOCUS_OFFSET_PROPERTY, `${Math.ceil(height + gapPx)}px`);
+			root.style.setProperty(FOCUS_OFFSET_PROPERTY, `${Math.ceil(height)}px`);
 		};
 		publish();
-		if (typeof ResizeObserver === 'undefined') return;
-		const observer = new ResizeObserver(publish);
-		observer.observe(element);
+		const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(publish);
+		observer?.observe(element);
 		return () => {
-			observer.disconnect();
+			observer?.disconnect();
 			root.style.removeProperty(FOCUS_OFFSET_PROPERTY);
 		};
-	}, [element, gapPx]);
+	}, [element]);
 }
 
 /** Copy for the panel. Kept next to the markup so a wording change is one edit. */
 export const ANALYTICS_CONSENT_COPY = {
 	regionLabel: '解析の設定',
-	unsetDescription: 'このサイトではアクセス解析のため Google アナリティクスを使用しています。',
+	unsetDescription: 'Google アナリティクスでアクセスを解析してもよいですか？',
 	grantedDescription: 'アクセス解析は有効です。',
 	deniedDescription: 'アクセス解析は無効です。',
 	offSwitchDescription: 'ブラウザの「追跡しない」設定により無効です。',
@@ -165,6 +166,7 @@ export const ANALYTICS_CONSENT_COPY = {
 	denyLabel: '拒否する',
 	toggleLabel: '解析の設定',
 	infoLabel: 'アクセス解析について',
+	closeLabel: '閉じる',
 	detailDescription:
 		'送信されるのはページ情報・参照元・ブラウザや端末の情報です。保存項目・保持期間・削除方法は「データと保持期間」の通知に記載しています。',
 	grantedStatus: '有効',
@@ -222,12 +224,8 @@ export interface AnalyticsConsentPanelProps {
  * card: it covers less of the viewport on desktop while keeping the
  * same content. The band is flush with the bottom edge, carries no
  * border, radius or shadow (a surface is told apart by its fill), and
- * its inner content sits on the shared `content` measure (56rem) so
- * it lines up with the page's reading column. Only the placement and the width change — the
- * recorded states, the choices and the wording are the ones Issue #495
- * shipped. On a narrow viewport the band stacks (text, then actions)
- * and keeps its height rather than shrinking the text: the decision
- * has to stay readable.
+ * its inner content uses the shared reading measure. The actions
+ * stack on narrow screens so the explanation stays readable.
  */
 export function AnalyticsConsentPanel({
 	state,
@@ -237,11 +235,12 @@ export function AnalyticsConsentPanel({
 	onDecide,
 }: AnalyticsConsentPanelProps) {
 	const descriptionId = 'analytics-consent-description';
+	const details = useRef<HTMLDialogElement>(null);
 	// The band is measured so the document can reserve the space it
 	// occupies (Issue #395, SC 2.4.11), and it sits flush against the
 	// bottom of the viewport (Issue #783).
 	const [surface, setSurface] = useState<HTMLElement | null>(null);
-	useFocusOffset(surface, 0);
+	useFocusOffset(surface);
 	// A refused write outranks the recorded state: the browser does not
 	// hold the decision, so reporting "許可されています" here would be a
 	// claim about a state the visitor no longer has.
@@ -270,24 +269,28 @@ export function AnalyticsConsentPanel({
 			className={css({
 				position: 'fixed',
 				insetInline: 0,
+				containerType: 'inline-size',
+				maxHeight: '50dvh',
+				overflowY: 'auto',
+				overscrollBehavior: 'contain',
 				bottom: 0,
 				zIndex: '20',
 				backgroundColor: 'bg.surface',
 				color: 'text.default',
 			})}
 		>
-			{/* Content width is the snapshot's `content` measure
-			    (56rem — the confirmed preview's page column): the band
-			    is page furniture and must line up with the reading
-			    column, not the widest editorial canvas. */}
 			<div
 				className={css({
 					width: '100%',
-					maxWidth: '56rem',
+					maxWidth: '{sizes.measure-fluid}',
 					marginInline: 'auto',
-					paddingInline: { base: '4', md: '6', lg: '8' },
 					display: 'grid',
 					gridTemplateColumns: 'minmax(0, 1fr) max-content',
+					'@container (width < 20em)': {
+						gridTemplateColumns: 'minmax(0,1fr)',
+						rowGap: '2',
+						paddingBlock: '2',
+					},
 					columnGap: { base: '3', md: '8' },
 					alignItems: 'center',
 					// Extra room under the action row: the buttons' float
@@ -299,12 +302,7 @@ export function AnalyticsConsentPanel({
 				})}
 			>
 				<div className={css({ maxWidth: { lg: '68ch' } })}>
-					{/* The purpose stays visible — a consent ask has to say
-					    WHY it is asking before the visitor can answer. What
-					    is actually sent waits behind the info disclosure,
-					    the same separation the reactions guestbook card
-					    uses. The tooltip opens upward because the band is
-					    docked to the viewport's bottom edge. */}
+					{/* A native disclosure keeps the explanation available above a scrolling panel. */}
 					<p
 						id={descriptionId}
 						className={css({
@@ -313,71 +311,58 @@ export function AnalyticsConsentPanel({
 							fontFamily: 'sans',
 							fontSize: 'sm',
 							lineHeight: '1.7',
+							overflowWrap: 'anywhere',
+							'@container (width < 20em)': { lineHeight: '1.4' },
 							color: 'text.muted',
 						})}
 					>
 						{description}
-						<span
-							className={`group ${css({
-								position: { base: 'static', md: 'relative' },
-								display: 'inline-flex',
-								alignItems: 'center',
-								marginInlineStart: '1',
+						<button
+							type="button"
+							aria-label={ANALYTICS_CONSENT_COPY.infoLabel}
+							aria-haspopup="dialog"
+							aria-controls="analytics-consent-detail"
+							onClick={() => details.current?.showModal()}
+							className={css(infoTooltipTrigger, {
 								verticalAlign: 'middle',
-							})}`}
+								marginInlineStart: '1',
+							})}
 						>
-							<button
-								type="button"
-								aria-label={ANALYTICS_CONSENT_COPY.infoLabel}
-								aria-describedby="analytics-consent-detail"
-								className={css(infoTooltipTrigger)}
-							>
-								<MaterialSymbol d={INFO_PATH} size={14} />
-							</button>
-							<span
-								id="analytics-consent-detail"
-								className={css({
-									position: 'absolute',
-									bottom: '100%',
-									left: '0',
-									marginBlockEnd: '1.5',
-									width: 'max-content',
-									maxWidth: { base: 'calc(100vw - 2rem)', md: '80' },
-									paddingBlock: '2',
-									paddingInline: '3',
-									borderRadius: 'sm',
-									background: 'bg.accent',
-									color: 'text.inverse',
-									fontFamily: 'sans',
-									fontSize: 'xs',
-									lineHeight: '1.6',
-									textAlign: 'start',
-									whiteSpace: 'normal',
-									opacity: '0',
-									// Hidden tooltips must not swallow clicks on the
-									// copy beneath; shown ones stay hoverable so the
-									// pointer can cross onto the explanation (WCAG
-									// 1.4.13). `_before` bridges the margin gap so the
-									// hover path from button to tooltip never leaves
-									// the group.
-									pointerEvents: 'none',
-									transition: 'opacity 150ms',
-									_groupHover: { opacity: '1', pointerEvents: 'auto' },
-									_groupFocusWithin: { opacity: '1', pointerEvents: 'auto' },
-									_before: {
-										content: '""',
-										position: 'absolute',
-										top: '100%',
-										left: '0',
-										right: '0',
-										height: '1.5',
-									},
-								})}
-							>
-								{ANALYTICS_CONSENT_COPY.detailDescription}
-							</span>
-						</span>
+							<MaterialSymbol d={INFO_PATH} size={14} />
+						</button>
 					</p>
+					<dialog
+						ref={details}
+						id="analytics-consent-detail"
+						aria-label={ANALYTICS_CONSENT_COPY.infoLabel}
+						aria-describedby="analytics-consent-explanation"
+						className={css({
+							position: 'fixed',
+							inset: '0',
+							margin: 'auto',
+							width: 'min(30rem, 100vw - 2rem)',
+							maxHeight: '80dvh',
+							overflowY: 'auto',
+							padding: '4',
+							border: 'none',
+							borderRadius: 'md',
+							backgroundColor: 'bg.surface',
+							color: 'text.default',
+							fontFamily: 'sans',
+							fontSize: 'sm',
+							lineHeight: '1.5',
+							textAlign: 'start',
+							overflowWrap: 'anywhere',
+							'&::backdrop': { backgroundColor: 'rgba(0, 0, 0, 0.45)' },
+						})}
+					>
+						<Button variant="secondary" size="sm" onClick={() => details.current?.close()}>
+							{ANALYTICS_CONSENT_COPY.closeLabel}
+						</Button>
+						<p id="analytics-consent-explanation" className={css({ marginBlockStart: '4' })}>
+							{ANALYTICS_CONSENT_COPY.detailDescription}
+						</p>
+					</dialog>
 					{/* Status region: the decision and any storage failure are
 					    announced politely, and neither moves focus — a visitor who
 					    activated a button should keep their place in the page.
@@ -411,6 +396,14 @@ export function AnalyticsConsentPanel({
 						flexDirection: { base: 'column', sm: 'row' },
 						gap: '2',
 						justifySelf: 'end',
+						'@container (width < 20em)': {
+							flexDirection: 'row',
+							justifySelf: 'stretch',
+							justifyContent: 'end',
+							gap: '1',
+							'& > button': { flex: '1 1 0', minWidth: '0', paddingInline: '1' },
+							'& [data-btn-icon]': { display: 'none' },
+						},
 					})}
 				>
 					{offSwitch === null ? (
@@ -507,9 +500,11 @@ export function AnalyticsGate({ measurementId, locationKey }: AnalyticsGateProps
  * consent prompt there would ask a question whose answer is fixed.
  *
  * Before a decision is recorded the panel is expanded; afterwards it
- * collapses to a status line with a control that reopens it, so the
- * visitor can change their mind without a reload and without the
- * panel covering the page.
+ * collapses to a status control that reopens it, so the visitor can
+ * change their mind without a reload. The collapsed control docks in
+ * the document flow at the end of `<body>` (Issue #1301) — it is page
+ * furniture, not an overlay, so it can never cover the content a
+ * visitor is reading.
  */
 export function AnalyticsConsentControl() {
 	const { state, offSwitch, storageUnavailable } = useAnalyticsConsentDecision();
@@ -528,11 +523,6 @@ export function AnalyticsConsentControl() {
 	// `unset` panel and would flash it at a visitor who already answered.
 	const [mounted, setMounted] = useState(false);
 	useEffect(() => setMounted(true), []);
-	// The collapsed status control is a fixed overlay too, so it publishes
-	// its own height for the same compensation (Issue #395, SC 2.4.11).
-	const [surface, setSurface] = useState<HTMLElement | null>(null);
-	// `bottom: 3` is a 0.75rem gap above the viewport edge (12px).
-	useFocusOffset(surface, 12);
 
 	const decide = useCallback((decision: AnalyticsConsentDecision) => {
 		const written = writeAnalyticsConsent(decision);
@@ -582,51 +572,55 @@ export function AnalyticsConsentControl() {
 		);
 	}
 
+	// The collapsed control docks in the document's flow at the inline
+	// end (Issue #1301): a `position: fixed` pill covers whatever scrolls
+	// under it — on a 390px viewport that is the trailing third of every
+	// line and any control it lands on — and no reserved gutter can keep
+	// a scrolling column clear of a viewport-anchored box. In flow it
+	// never covers content and needs no focus compensation: it IS part
+	// of the document, after the page's own footer.
 	return (
-		<button
-			type="button"
-			ref={setSurface}
-			onClick={() => setExpanded(true)}
-			data-testid="analytics-consent-toggle"
-			aria-expanded={false}
+		<div
 			className={css({
-				position: 'fixed',
-				bottom: '3',
-				insetInlineEnd: '3',
-				minHeight: '9',
-				paddingInline: '3',
-				borderRadius: 'full',
-				borderWidth: '1px',
-				borderStyle: 'solid',
-				borderColor: 'border.subtle',
-				backgroundColor: 'bg.surface',
-				color: 'text.default',
-				fontFamily: 'sans',
-				fontSize: 'xs',
-				fontWeight: '600',
-				cursor: 'pointer',
-				// The collapsed pill floats over the page (fixed, 12px off
-				// the viewport edge), so it carries the shared float
-				// chrome — the gap below it is what lets the shadow
-				// read as lift.
-				// The 150ms step is the `durations.control` raw token
-				// (Issue #1484) — same shared control contract.
-				transition:
-					'background-color {durations.control} ease, color {durations.control} ease, border-color {durations.control} ease, transform {durations.control} ease, box-shadow {durations.control} ease',
-				boxShadow: '0 1px 2px rgba(11, 16, 32, 0.05), 0 12px 32px rgba(11, 16, 32, 0.14)',
-				_hover: {
-					boxShadow: '0 2px 4px rgba(11, 16, 32, 0.06), 0 20px 48px rgba(11, 16, 32, 0.18)',
-				},
-				_active: {
-					boxShadow: '0 1px 2px rgba(11, 16, 32, 0.05), 0 12px 32px rgba(11, 16, 32, 0.14)',
-				},
-				_focusVisible: {
-					outline: '2px solid {colors.border.focus}',
-					outlineOffset: '2px',
-				},
+				display: 'flex',
+				justifyContent: 'flex-end',
+				maxWidth: '{sizes.measure-fluid}',
+				marginInline: 'auto',
+				paddingBlockEnd: '4',
 			})}
 		>
-			{ANALYTICS_CONSENT_COPY.toggleLabel}: {statusLabel}
-		</button>
+			<button
+				type="button"
+				onClick={() => setExpanded(true)}
+				data-testid="analytics-consent-toggle"
+				aria-expanded={false}
+				className={cx(
+					controlMotionClass,
+					css({
+						minHeight: '9',
+						paddingInline: '3',
+						borderRadius: 'full',
+						borderWidth: '1px',
+						borderStyle: 'solid',
+						borderColor: 'border.subtle',
+						backgroundColor: 'bg.surface',
+						color: 'text.default',
+						fontFamily: 'sans',
+						fontSize: 'xs',
+						fontWeight: '600',
+						cursor: 'pointer',
+						_hover: {
+							backgroundColor: 'bg.subtle',
+						},
+						_focusVisible: {
+							outline: '2px solid {colors.border.focus}',
+							outlineOffset: '2px',
+						},
+					}),
+				)}
+			>
+				{ANALYTICS_CONSENT_COPY.toggleLabel}: {statusLabel}
+			</button>
+		</div>
 	);
 }

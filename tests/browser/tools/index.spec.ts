@@ -80,7 +80,16 @@ test.describe('Tool Registry — /tools index (Issue #80, #195)', () => {
 		const res = await page.goto('/tools');
 		expect(res?.status()).toBe(200);
 
-		// ProtoType and readmark are the embeddable Tools.
+		await expect(page).toHaveTitle('ツール / Tools — rebuildup.dev');
+		await expect(page.locator('main h1')).toHaveText('ツール');
+		await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+			'content',
+			await page.title(),
+		);
+		await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+			'content',
+			/文字数.*PDF.*QRコード/,
+		);
 		await expect(page.locator('[data-tool-slug="prototype"]')).toBeVisible();
 		await expect(page.locator('[data-tool-slug="readmark"]')).toBeVisible();
 	});
@@ -124,6 +133,126 @@ test.describe('Tool Registry — /tools index (Issue #80, #195)', () => {
 		// browser/tools/prototype.spec.ts.
 		await expect(page.locator('iframe[title="ProtoType Tool"]')).toBeVisible();
 	});
+});
+
+// The directory can list the right slugs while clipping the verb, or
+// make a bordered tile with a much smaller link. Inspect every live row.
+for (const [width, size] of [
+	[320, 200],
+	[390, 100],
+	[1280, 100],
+] as const) {
+	test(`the complete purpose and all four corners belong to the same tool at ${width}/${size}%`, async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width, height: 900 });
+		await page.goto('/tools');
+		await expect(page.getByRole('main')).toHaveCount(1);
+		await page.getByTestId('analytics-consent-deny').click();
+		if (size !== 100) await page.addStyleTag({ content: 'html{font-size:200%!important}' });
+		await page.evaluate(() => document.fonts.ready);
+		const links = page.locator('a[href^="/tools/"]');
+		const live = TOOL_MANIFEST.slugs.filter((slug) => !TOOL_MANIFEST.disabledSlugs.includes(slug));
+		const listed = await links.evaluateAll((nodes) =>
+			nodes.map((a) => a.getAttribute('href')).sort(),
+		);
+		expect(listed).toEqual(live.map((s) => `/tools/${s}`).sort());
+		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+			width,
+		);
+		const problems = await links.evaluateAll(async (nodes) => {
+			const errors: string[] = [];
+			for (const link of nodes) {
+				const li = link.closest('[data-tool-slug]');
+				if (!li || link.getAttribute('href') !== `/tools/${li.getAttribute('data-tool-slug')}`) {
+					errors.push(link.outerHTML.slice(0, 100));
+					continue;
+				}
+				li.scrollIntoView({ block: 'center', behavior: 'instant' });
+				await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+				const box = li.getBoundingClientRect();
+				const title = link.querySelector('[data-tool-title]');
+				const purpose = title?.nextElementSibling;
+				if (
+					!title?.textContent?.trim() ||
+					!purpose?.textContent?.trim() ||
+					[title, purpose].some(
+						(n) => !n || n.scrollWidth > n.clientWidth + 1 || n.scrollHeight > n.clientHeight + 1,
+					)
+				)
+					errors.push(`copy: ${link.getAttribute('href')}`);
+				for (const x of [box.left + 8, box.right - 8])
+					for (const y of [box.top + 8, box.bottom - 8]) {
+						if (!link.contains(document.elementFromPoint(x, y)))
+							errors.push(`tile: ${link.getAttribute('href')}`);
+					}
+			}
+			return errors;
+		});
+		expect(problems).toEqual([]);
+	});
+}
+
+test('visitors can see the outside providers before opening a tool', async ({ page }) => {
+	await page.goto('/tools');
+	await expect(page.locator('[data-tool-slug="prototype"] a')).toContainText(/Google.*Adobe/);
+	await expect(page.locator('[data-tool-slug="code-type-p5"] a')).toContainText('jsDelivr');
+	await expect(page.locator('iframe[src*="/tools/"]')).toHaveCount(0);
+});
+
+test('a task link reaches its tools below the header, including after refresh', async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 780 });
+	await page.goto('/tools');
+	await page.getByTestId('analytics-consent-deny').click();
+	const nav = page.getByRole('navigation', { name: '用途別に探す' });
+	for (const label of ['映像・音声', '文書', '画像・QR', '集中・練習']) {
+		await nav.getByRole('link', { name: label, exact: true }).press('Enter');
+		const title = page.getByRole('heading', { name: label, exact: true });
+		await expect(title).toBeInViewport();
+		await expect
+			.poll(() =>
+				title.evaluate((e) => {
+					const box = e.getBoundingClientRect();
+					return e.contains(document.elementFromPoint(box.left + 12, box.top + box.height / 2));
+				}),
+			)
+			.toBe(true);
+	}
+	await page.reload();
+	await expect(page.getByRole('heading', { name: '集中・練習' })).toBeInViewport();
+});
+
+test('the embedded counter matches the text and byte counts advertised by the directory', async ({
+	page,
+}) => {
+	await page.goto('/tools');
+	await page.getByTestId('analytics-consent-deny').click();
+	const counter = page.locator('a[href="/tools/text-counter"]');
+	await expect(counter).toContainText('文字数');
+	await expect(counter).not.toContainText(/トークン|tiktoken/i);
+	await expect(page.locator('a[href="/tools/sequential-png-preview"]')).toContainText(
+		'個別のPNGのみ',
+	);
+	await counter.press('Enter');
+	await expect(page).toHaveURL(/\/tools\/text-counter$/);
+	await expect(page).toHaveTitle('Text Counter — rebuildup.dev');
+	const description = page.locator('meta[name="description"]');
+	await expect(description).toHaveAttribute('content', /UTF-8/);
+	await expect(description).not.toHaveAttribute('content', /token/i);
+	const frame = page.frameLocator('iframe[title="Text Counter Tool"]');
+	await frame.locator('textarea').fill('ABC 12\n\n日本');
+	for (const row of [
+		/Total Characters\s*10$/,
+		/Lines\s*3$/,
+		/Paragraphs\s*2$/,
+		/Byte Size \(UTF-8\)\s*14 B$/,
+	]) {
+		await expect(frame.getByRole('row').filter({ hasText: row })).toBeVisible();
+	}
+	await page.goBack();
+	await expect(counter).toBeInViewport();
 });
 
 test.describe('Tool Registry — /tools/<slug> detail contract (Issue #195)', () => {
@@ -184,5 +313,12 @@ test.describe('Tool Registry — /tools/<slug> detail contract (Issue #195)', ()
 		// "empty breadcrumb band" regression is visible rather than
 		// silently accepted.
 		await expect(page.locator('nav[aria-label="パンくず"]')).toHaveCount(0);
+		await expect(page).toHaveTitle('ツールが見つかりません — rebuildup.dev');
+		await expect(page.locator('main h1')).toHaveText('ツールが見つかりません');
+		await expect(page.locator('main')).not.toContainText(/host_disabled|準備中/i);
+		await page.locator('main a[href="/tools"]').press('Enter');
+		await expect(page).toHaveURL(/\/tools$/);
+		await expect(page.locator('main h1')).toHaveText('ツール');
+		await expect(page.locator('a[href="/tools/text-counter"]')).toBeVisible();
 	});
 });

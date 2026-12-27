@@ -1,5 +1,6 @@
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { css, cx } from '../../../../styled-system/css';
+import { PublicLink } from '../../menu/PublicLink.tsx';
 
 /**
  * TextLink — the only owner of inline-link affordance (ADR-0022 C-6,
@@ -22,7 +23,7 @@ export interface TextLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
 
 export function TextLink({ variant = 'inline', className, children, ...rest }: TextLinkProps) {
 	return (
-		<a
+		<PublicLink
 			className={cx(
 				css({
 					color: 'text.accent',
@@ -70,6 +71,6 @@ export function TextLink({ variant = 'inline', className, children, ...rest }: T
 			{...rest}
 		>
 			{children}
-		</a>
+		</PublicLink>
 	);
 }

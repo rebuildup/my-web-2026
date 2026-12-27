@@ -101,7 +101,17 @@ test('the capture speaks the gate rule names', () => {
 test('the evidence panel prints the declared exemption with its reason', () => {
 	// The artefact shows the gate's own state, so a declared
 	// exemption cannot be a line only the terminal shows.
-	const gate = collectEvidence();
+	const gate = {
+		...collectEvidence(),
+		exemptions: [
+			{
+				unit: 'fixture',
+				rule: 'page-missing-landmark',
+				reason: "the fixture uses main: 'none'",
+				excused: [],
+			},
+		],
+	};
 	const panel = evidencePanelSvg({ observation: null, gate, width: 780 });
 
 	assert.match(panel.svg, /exempted rules \(declared, with the reason\)/);

@@ -24,8 +24,8 @@ const CAPTURES = [
 		pngDataUri: 'data:image/png;base64,AAA',
 	},
 	{
-		caseId: 'portfolio-invalid-query-input-failure',
-		path: '/portfolio?facets=a&facets=b',
+		caseId: 'unmatched-route-not-found',
+		path: '/test-missing-document',
 		status: 500,
 		surface: 'not_found',
 		robots: 'absent',

@@ -1,5 +1,5 @@
 import { act, render } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PortfolioMedia as PortfolioMediaData } from '../../data/schema.ts';
 import { PortfolioMediaFigure } from './Media.tsx';
 
@@ -34,6 +34,74 @@ const baseMedia = (url: string | null): PortfolioMediaData => ({
 	url,
 });
 
+describe('distant gallery covers', () => {
+	afterEach(() => vi.unstubAllGlobals());
+
+	it('starts only when the reserved space approaches, then keeps the same image', async () => {
+		let report!: (entries: Array<{ isIntersecting: boolean }>) => void;
+		const disconnect = vi.fn();
+		const observe = vi.fn();
+		vi.stubGlobal(
+			'IntersectionObserver',
+			class {
+				constructor(callback: typeof report) {
+					report = callback;
+				}
+				observe = observe;
+				disconnect = disconnect;
+			},
+		);
+		const { container } = render(
+			<PortfolioMediaFigure
+				media={baseMedia('/cover-a')}
+				deferOffscreen
+				withCaption={false}
+				frameAspectRatio="16 / 9"
+			/>,
+		);
+		const requested = () =>
+			Array.from(container.querySelectorAll('img')).filter((i) => !i.closest('noscript'));
+		expect(requested()).toHaveLength(0);
+		expect(observe).toHaveBeenCalledTimes(1);
+		expect(observe.mock.calls[0]?.[0]?.style.aspectRatio).toBe('16 / 9');
+		await act(async () => report([{ isIntersecting: false }]));
+		expect(requested()).toHaveLength(0);
+		await act(async () => report([{ isIntersecting: true }]));
+		expect(requested()[0]?.getAttribute('src')).toBe('/cover-a');
+		expect(requested()[0]?.style.aspectRatio).toBe('16 / 9');
+		expect(disconnect).toHaveBeenCalled();
+		const element = requested()[0];
+		await act(async () => report([{ isIntersecting: false }]));
+		expect(requested()[0]).toBe(element);
+	});
+
+	it('uses the native image without an observer or a known ratio', () => {
+		vi.stubGlobal('IntersectionObserver', undefined);
+		const { container, rerender } = render(
+			<PortfolioMediaFigure media={baseMedia('/cover-b')} deferOffscreen withCaption={false} />,
+		);
+		expect(container.querySelector('img')?.getAttribute('src')).toBe('/cover-b');
+		vi.stubGlobal('IntersectionObserver', vi.fn());
+		rerender(
+			<PortfolioMediaFigure
+				media={{ ...baseMedia('/cover-c'), width: null, height: null }}
+				deferOffscreen
+				withCaption={false}
+			/>,
+		);
+		expect(container.querySelector('img')?.getAttribute('src')).toBe('/cover-c');
+		expect(container.querySelector('noscript')).toBeNull();
+	});
+});
+
+// happy-dom reports a finished, zero-pixel image for an untouched URL.
+// Model the pending request until a test dispatches load / error. Keep
+// the actual pre-hydration failure in a separate test below.
+beforeEach(() => {
+	vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(false);
+});
+afterEach(() => vi.restoreAllMocks());
+
 describe('PortfolioMediaFigure — image load failure fallback', () => {
 	afterEach(() => {
 		document.body.innerHTML = '';
@@ -44,12 +112,12 @@ describe('PortfolioMediaFigure — image load failure fallback', () => {
 		const figure = container.querySelector('figure');
 		expect(figure?.getAttribute('role')).toBe('img');
 		expect(figure?.getAttribute('aria-label')).toBe(
-			'Aulymo cover — A Lyric Motion workflow screenshot',
+			'Aulymo cover — A Lyric Motion workflow screenshot（画像を表示できません）',
 		);
 		// No <img> tag — placeholder is not an image.
 		expect(container.querySelector('img')).toBeNull();
 		// Caption retained so the placeholder reads as intentional.
-		expect(container.textContent).toContain('placeholder');
+		expect(container.textContent).toContain('画像を表示できません');
 	});
 
 	it('renders the <img> when url is set and no error has fired', () => {
@@ -85,10 +153,10 @@ describe('PortfolioMediaFigure — image load failure fallback', () => {
 		const figure = container.querySelector('figure');
 		expect(figure?.getAttribute('role')).toBe('img');
 		expect(figure?.getAttribute('aria-label')).toBe(
-			'Aulymo cover — A Lyric Motion workflow screenshot',
+			'Aulymo cover — A Lyric Motion workflow screenshot（画像を表示できません）',
 		);
 		// The placeholder caption is visible.
-		expect(container.textContent).toContain('placeholder');
+		expect(container.textContent).toContain('画像を表示できません');
 		// The layout frame is preserved (same aspect-ratio class).
 		// Panda CSS emits `aspect-ratio` as a custom-property-driven
 		// class — the literal token `aspectRatio` does not appear in
@@ -118,6 +186,134 @@ describe('PortfolioMediaFigure — image load failure fallback', () => {
 		});
 		expect(container.querySelector('img')).toBeNull();
 		expect(container.querySelector('figure[role="img"]')).not.toBeNull();
+	});
+
+	it('retains the name and indicates a failed load that predates hydration', () => {
+		vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(true);
+		vi.spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get').mockReturnValue(0);
+		const { container } = render(
+			<PortfolioMediaFigure media={baseMedia('/already-failed.webp')} />,
+		);
+		expect(container.querySelector('img')).toBeNull();
+		expect(container.querySelector('figure')?.getAttribute('aria-label')).toContain(
+			'画像を表示できません',
+		);
+	});
+
+	it('can display the next work after a failed image without changing React parents', async () => {
+		const { container, rerender } = render(
+			<PortfolioMediaFigure media={baseMedia('/unavailable.webp')} />,
+		);
+		await act(async () => {
+			container.querySelector('img')?.dispatchEvent(new Event('error'));
+		});
+		expect(container.querySelector('img')).toBeNull();
+		rerender(<PortfolioMediaFigure media={baseMedia('/other.webp')} />);
+		const next = container.querySelector('img');
+		expect(next?.getAttribute('src')).toBe('/other.webp');
+		expect(next?.className).toContain('obj-f_contain');
+	});
+
+	it('retries a transient failure once without losing the caption or reserved ratio', async () => {
+		vi.useFakeTimers();
+		try {
+			const item = { ...baseMedia('/actual.webp'), caption: 'The working application' };
+			const { container, unmount } = render(<PortfolioMediaFigure media={item} />);
+			await act(async () => {
+				container.querySelector('img')?.dispatchEvent(new Event('error'));
+			});
+			expect(container.querySelector('figcaption')?.textContent).toBe(item.caption);
+			expect(container.querySelector<HTMLElement>('[role="img"]')?.style.aspectRatio).toBe(
+				'1280 / 720',
+			);
+			await act(async () => {
+				await vi.advanceTimersByTimeAsync(3000);
+			});
+			const retry = container.querySelector('img');
+			expect(retry?.getAttribute('src')).toBe('/actual.webp');
+			expect(retry?.style.aspectRatio).toBe('1280 / 720');
+			await act(async () => {
+				retry?.dispatchEvent(new Event('error'));
+				retry?.dispatchEvent(new Event('error'));
+			});
+			await act(async () => {
+				await vi.advanceTimersByTimeAsync(60000);
+			});
+			expect(container.querySelector('img')).toBeNull();
+			expect(container.querySelector('[role="img"]')?.getAttribute('aria-label')).toContain(
+				item.alt,
+			);
+			expect(container.querySelector('figcaption')?.textContent).toBe(item.caption);
+			unmount();
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it('drops the pending retry on navigation, including when returning to the first URL', async () => {
+		vi.useFakeTimers();
+		try {
+			const a = baseMedia('/a.webp');
+			const b = baseMedia('/b.webp');
+			const { container, rerender, unmount } = render(<PortfolioMediaFigure media={a} />);
+			await act(async () => {
+				container.querySelector('img')?.dispatchEvent(new Event('error'));
+			});
+			rerender(<PortfolioMediaFigure media={b} />);
+			const next = container.querySelector('img');
+			expect(next?.getAttribute('src')).toBe('/b.webp');
+			await act(async () => {
+				await vi.advanceTimersByTimeAsync(60000);
+			});
+			expect(container.querySelector('img')).toBe(next);
+			rerender(<PortfolioMediaFigure media={a} />);
+			expect(container.querySelector('img')?.getAttribute('src')).toBe('/a.webp');
+			unmount();
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it('recovers if an image fired its first error before hydration', async () => {
+		vi.useFakeTimers();
+		try {
+			const complete = vi
+				.spyOn(HTMLImageElement.prototype, 'complete', 'get')
+				.mockReturnValue(true);
+			vi.spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get').mockReturnValue(0);
+			const { container, unmount } = render(
+				<PortfolioMediaFigure media={baseMedia('/pre.webp')} />,
+			);
+			expect(container.querySelector('img')).toBeNull();
+			complete.mockReturnValue(false);
+			await act(async () => {
+				await vi.advanceTimersByTimeAsync(3000);
+			});
+			expect(container.querySelector('img')?.getAttribute('src')).toBe('/pre.webp');
+			unmount();
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it('reserves the measured sheet by upload ID for gallery and detail', () => {
+		const media = {
+			...baseMedia('/sheet.jpg'),
+			r2Key:
+				'portfolio/nulloto/NullOto/media_1763992036391_huawvw3hr-app10032_pages-to-jpg-0001.jpg',
+			width: null,
+			height: null,
+		};
+		const { container, rerender } = render(<PortfolioMediaFigure media={media} />);
+		expect(container.querySelector('img')?.style.aspectRatio).toBe('1755 / 1241');
+		rerender(<PortfolioMediaFigure media={{ ...media, width: 4, height: 3 }} />);
+		expect(container.querySelector('img')?.style.aspectRatio).toBe('4 / 3');
+		rerender(
+			<PortfolioMediaFigure
+				media={{ ...media, r2Key: media.r2Key.replace('huawvw3hr', 'replaced1') }}
+			/>,
+		);
+		expect(container.querySelector('img')?.style.aspectRatio).toBe('');
 	});
 
 	it('preserves the caption when one is set and the img loads', () => {
@@ -238,8 +434,8 @@ describe('PortfolioMediaFigure — fixed frame (#912)', () => {
 		// reservation and for any consumer that reads the attributes.
 		expect(img?.getAttribute('width')).toBe('1280');
 		expect(img?.getAttribute('height')).toBe('720');
-		// Cropped into the frame, never stretched to fill it.
-		expect(img?.className).toContain('obj-f_cover');
+		// Even a portrait must fit inside the frame without losing its edges.
+		expect(img?.className).toContain('obj-f_contain');
 	});
 
 	it('reserves the frame even when the row declares no intrinsic size', () => {

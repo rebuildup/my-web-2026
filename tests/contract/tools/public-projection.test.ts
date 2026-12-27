@@ -1,6 +1,7 @@
 /// <reference path="../../../node_modules/@cloudflare/vitest-plugin/types/cloudflare-test.d.ts" />
 import { SELF } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
+import { parseHeadTags } from '../../../scripts/ogp/card.mjs';
 import manifest from '../../../src/tools/manifest.json';
 
 /**
@@ -42,6 +43,9 @@ interface ManifestDelivery {
 }
 
 interface ManifestTool {
+	readonly display_name: string;
+	readonly description?: string;
+	readonly description_ja: string;
 	readonly slug: string;
 	readonly source?: {
 		readonly canonical_repo?: string;
@@ -70,6 +74,38 @@ function internalValues(tool: ManifestTool): string[] {
 }
 
 describe('/tools public projection — manifest internals stay server-side', () => {
+	it('names the directory and the actions a visitor can find there', async () => {
+		const head = parseHeadTags(await (await SELF.fetch(`${WORKER}/tools`)).text());
+		const title = 'ツール / Tools — rebuildup.dev';
+		expect(head.filter((tag) => tag.title)).toEqual([{ title }]);
+		expect(head.filter((tag) => tag.property === 'og:title').map((tag) => tag.content)).toEqual([
+			title,
+		]);
+		const summary = head.filter((tag) => tag.name === 'description').map((tag) => tag.content);
+		expect(summary).toEqual([expect.stringMatching(/文字数.*PDF.*QRコード/)]);
+		expect(
+			head.filter((tag) => tag.property === 'og:description').map((tag) => tag.content),
+		).toEqual(summary);
+	});
+
+	it('returns a missing tool, not a pending release or an indexable destination', async () => {
+		const response = await SELF.fetch(`${WORKER}/tools/not-in-the-catalogue`);
+		expect(response.status).toBe(404);
+		const html = await response.text();
+		const head = parseHeadTags(html);
+		expect(head.filter((tag) => tag.title)).toEqual([
+			{ title: 'ツールが見つかりません — rebuildup.dev' },
+		]);
+		expect(head.some((tag) => tag.rel === 'canonical')).toBe(false);
+		expect(head.some((tag) => tag.name === 'robots' && tag.content?.includes('noindex'))).toBe(
+			true,
+		);
+		expect(html).not.toMatch(/host_disabled|coming soon|upstream repo/i);
+		expect(html).toMatch(
+			/<main\b[^>]*>[\s\S]*?<h1\b[^>]*>ツールが見つかりません<\/h1>[\s\S]*?<a\b[^>]*href="\/tools"[^>]*>[\s\S]*?<\/main>/,
+		);
+	});
+
 	it('the /tools index serializes no manifest-internal field', async () => {
 		const response = await SELF.fetch(`${WORKER}/tools`, { redirect: 'manual' });
 		expect(response.status).toBe(200);
@@ -91,6 +127,26 @@ describe('/tools public projection — manifest internals stay server-side', () 
 			});
 			expect(response.status).toBe(200);
 			const html = await response.text();
+			const head = parseHeadTags(html);
+			const pending = tool.delivery.kind === 'host_disabled';
+			const title = pending ? `${tool.display_name}（準備中）` : tool.display_name;
+			expect(head.filter((tag) => tag.title)).toEqual([{ title: `${title} — rebuildup.dev` }]);
+			expect(head.filter((tag) => tag.name === 'description').map((tag) => tag.content)).toEqual([
+				pending ? `準備中。${tool.description_ja}` : (tool.description ?? tool.description_ja),
+			]);
+			expect(head.filter((tag) => tag.rel === 'canonical').map((tag) => tag.href)).toEqual([
+				`https://rebuildup.dev/tools/${tool.slug}`,
+			]);
+			expect(head.some((tag) => tag.name === 'robots' && tag.content?.includes('noindex'))).toBe(
+				true,
+			);
+			if (pending) {
+				expect(html).not.toMatch(/<iframe\b/);
+				expect(html).toMatch(/<main\b[^>]*>[\s\S]*?<h1\b/);
+			} else {
+				expect(html).toMatch(/<iframe\b/);
+				expect(html).not.toMatch(/<main\b|<h1\b/);
+			}
 			for (const key of FORBIDDEN_KEYS) {
 				expect(html, `${tool.slug} payload leaked ${key}`).not.toContain(key);
 			}

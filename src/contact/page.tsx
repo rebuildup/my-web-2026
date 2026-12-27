@@ -62,39 +62,39 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 	return (
 		<>
 			<SkipLink />
-			{/* Issue #1298 — the hero no longer repeats the channel list
+			<main id="main">
+				{/* Issue #1298 — the hero no longer repeats the channel list
 			    in its right column: the audit flagged the CHANNELS
 			    preview as a duplication of the section one screen
 			    below. The entry states the CONTRACT (verified-only,
 			    purpose-labelled) and the count; the rows below are the
 			    content itself. */}
-			<PageHero
-				labelledBy="contact-hero-title"
-				eyebrow="my-web-2026 · /contact"
-				title="Contact"
-				description={`現在 re-verified な連絡手段は ${channels.length} 件です。各 channel は用途別にラベル付けし、最終確認から時間が経過したものには要再検証の注記を付けています。掲載されていない手段(メール直送・フォームなど)は現在公開していません。`}
-			>
-				<p
-					lang="ja"
-					className={css({
-						margin: '0',
-						marginBlockStart: '3',
-						fontFamily: 'sans',
-						fontSize: 'md',
-						lineHeight: '1.6',
-						color: 'text.muted',
-						maxWidth: '640px',
-					})}
+				<PageHero
+					labelledBy="contact-hero-title"
+					eyebrow="my-web-2026 · /contact"
+					title="Contact"
+					description={`現在 re-verified な連絡手段は ${channels.length} 件です。各 channel は用途別にラベル付けし、最終確認から時間が経過したものには要再検証の注記を付けています。掲載されていない手段(メール直送・フォームなど)は現在公開していません。`}
 				>
-					連絡は掲載 channel のリンク先(GitHub の Issue / Discussion
-					など)から行います。制作依頼の受付状況は
-					<TextLink href="/commission">/commission</TextLink>
-					を、公開アカウントの一覧は
-					<TextLink href="/links">/links</TextLink>
-					を参照してください。
-				</p>
-			</PageHero>
-			<main id="main">
+					<p
+						lang="ja"
+						className={css({
+							margin: '0',
+							marginBlockStart: '3',
+							fontFamily: 'sans',
+							fontSize: 'md',
+							lineHeight: '1.6',
+							color: 'text.muted',
+							maxWidth: '640px',
+						})}
+					>
+						連絡は掲載 channel のリンク先(GitHub の Issue / Discussion
+						など)から行います。制作依頼の受付状況は
+						<TextLink href="/commission">/commission</TextLink>
+						を、公開アカウントの一覧は
+						<TextLink href="/links">/links</TextLink>
+						を参照してください。
+					</p>
+				</PageHero>
 				<PageSection labelledBy="channels-heading">
 					<SectionHeading
 						id="channels-heading"

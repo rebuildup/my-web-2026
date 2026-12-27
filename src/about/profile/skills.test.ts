@@ -41,6 +41,23 @@ const PORTFOLIO_SLUGS = new Set(
 );
 
 describe('SKILLS data contract', () => {
+	it('takes the reader to evidence for the right project and platform', () => {
+		for (const source of [...SKILL_CONTEXTS, ...SKILLS.flatMap((s) => s.evidence)]) {
+			if (source.href) expect(source.href).not.toMatch(/^\/about|yusuke-kim\.com/);
+		}
+		const paths = (id: string) =>
+			SKILLS.find((skill) => skill.id === id)
+				?.evidence.map((item) => item.href)
+				.join(' ') ?? '';
+		expect(paths('kotlin')).toMatch(/tastile-android\/blob\/[a-f0-9]{40}\/app\/build\.gradle\.kts/);
+		expect(paths('csharp')).toMatch(/tastile-desktop\/blob\/.*\.csproj/);
+		expect(paths('react')).toContain('/tastile-web/');
+		expect(paths('vite')).not.toContain('/tastile-web/');
+		expect(paths('rust')).toMatch(/ac-test\/blob\/.+\/src\/main\.rs/);
+		expect(paths('tauri')).not.toContain('tastile-desktop');
+		expect(paths('c-plus-plus')).toMatch(/Ae_MultiSlicer\/blob\/.*\/MultiSlicer\.cpp/);
+		expect(paths('extendscript')).toContain('/portfolio/ae-devtools');
+	});
 	it('commits at least one entry', () => {
 		expect(SKILLS.length).toBeGreaterThan(0);
 	});

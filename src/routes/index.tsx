@@ -691,6 +691,7 @@ function HomeFooter() {
 					md: 'minmax(0, auto) minmax(40px, 160px) minmax(0, auto) minmax(0, auto)',
 				},
 				'& > *': { minWidth: '0' },
+				'& nav[aria-label]': { maxWidth: '100%', flexWrap: 'wrap' },
 				columnGap: { md: '8' },
 				rowGap: '4',
 				paddingBlockStart: '6',
@@ -709,7 +710,15 @@ function HomeFooter() {
 					gridColumn: { base: '1 / -1', md: 'auto' },
 				})}
 			>
-				<div className={css({ display: 'flex', alignItems: 'center', gap: '3' })}>
+				<div
+					className={css({
+						display: 'flex',
+						alignItems: 'center',
+						gap: '3',
+						flexWrap: 'wrap',
+						maxWidth: '100%',
+					})}
+				>
 					<ControlLink
 						href="/"
 						aria-label="ホーム"
@@ -726,6 +735,8 @@ function HomeFooter() {
 							display: 'flex',
 							flexDirection: 'column',
 							alignItems: 'flex-start',
+							minWidth: '0',
+							maxWidth: '100%',
 							gap: '1',
 						})}
 					>
@@ -738,7 +749,7 @@ function HomeFooter() {
 								_hover: { textDecoration: 'underline', textUnderlineOffset: '0.2em' },
 							})}
 						>
-							<span className={css({ display: 'inline-flex', overflow: 'hidden' })}>
+							<span className={css({ display: 'inline-block', overflowWrap: 'anywhere' })}>
 								<LinkLabel text={ABOUT_DATA.identity.handle} />
 							</span>
 						</ControlLink>
@@ -972,7 +983,9 @@ function WorkCaption({ work }: { work: HomeWork }) {
 				alignItems: 'center',
 				minHeight: '9',
 				gap: { base: '2', md: '4' },
-				whiteSpace: 'nowrap',
+				flexWrap: 'wrap',
+				justifyContent: 'center',
+				rowGap: '1',
 				animation: 'heroDetail 220ms ease-out backwards',
 			})}
 		>
@@ -982,25 +995,25 @@ function WorkCaption({ work }: { work: HomeWork }) {
 				title={work.title}
 				className={css({
 					minWidth: '0',
-					flexShrink: work.links.length ? { base: '1', sm: '0' } : '0',
-					maxWidth: work.links.length ? { base: '100%', sm: '42%', md: '40%' } : '65%',
-					textOverflow: 'ellipsis',
+					maxWidth: '100%',
+					overflowWrap: 'anywhere',
+					textWrap: 'balance',
 					fontSize: 'md',
 					fontWeight: '600',
 					lineHeight: '1.6',
-					overflow: 'hidden',
 					_hover: { textDecoration: 'underline', textUnderlineOffset: '0.2em' },
 				})}
 			>
-				<LinkLabel text={work.title} />
+				<span>
+					<LinkLabel text={work.title} />
+				</span>
 			</ControlLink>
 			{work.description && (
 				<p
 					title={work.description}
 					className={css(noteSansSm, {
 						minWidth: '0',
-						overflow: 'hidden',
-						textOverflow: 'ellipsis',
+						overflowWrap: 'anywhere',
 						display: work.links.length ? { base: 'none', sm: 'block' } : 'block',
 					})}
 				>
@@ -1013,7 +1026,9 @@ function WorkCaption({ work }: { work: HomeWork }) {
 					className={css({
 						display: 'flex',
 						gap: '1',
-						maxWidth: 'max(116px, 48%)',
+						maxWidth: '100%',
+						flexWrap: 'wrap',
+						justifyContent: 'center',
 						scrollbarWidth: 'none',
 						flexShrink: '0',
 					})}
@@ -1113,6 +1128,7 @@ function WorkThumbnail({
 					width: 'var(--thumb)',
 					aspectRatio: '4 / 3',
 					'&:has([data-cover-title])': {
+						opacity: 1,
 						width: 'max-content',
 						maxWidth: '100%',
 						aspectRatio: 'auto',

@@ -64,7 +64,7 @@
  * not weakened by that split.
  */
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { Button } from '../primitives/controls/Button.tsx';
 import { infoTooltipTrigger } from '../primitives/controls/compact-surfaces.ts';
@@ -166,6 +166,7 @@ export const ANALYTICS_CONSENT_COPY = {
 	denyLabel: '拒否する',
 	toggleLabel: '解析の設定',
 	infoLabel: 'アクセス解析について',
+	closeLabel: '閉じる',
 	detailDescription:
 		'送信されるのはページ情報・参照元・ブラウザや端末の情報です。保存項目・保持期間・削除方法は「データと保持期間」の通知に記載しています。',
 	grantedStatus: '有効',
@@ -234,6 +235,7 @@ export function AnalyticsConsentPanel({
 	onDecide,
 }: AnalyticsConsentPanelProps) {
 	const descriptionId = 'analytics-consent-description';
+	const details = useRef<HTMLDialogElement>(null);
 	// The band is measured so the document can reserve the space it
 	// occupies (Issue #395, SC 2.4.11), and it sits flush against the
 	// bottom of the viewport (Issue #783).
@@ -318,8 +320,9 @@ export function AnalyticsConsentPanel({
 						<button
 							type="button"
 							aria-label={ANALYTICS_CONSENT_COPY.infoLabel}
-							aria-describedby="analytics-consent-detail"
-							popoverTarget="analytics-consent-detail"
+							aria-haspopup="dialog"
+							aria-controls="analytics-consent-detail"
+							onClick={() => details.current?.showModal()}
 							className={css(infoTooltipTrigger, {
 								verticalAlign: 'middle',
 								marginInlineStart: '1',
@@ -327,31 +330,39 @@ export function AnalyticsConsentPanel({
 						>
 							<MaterialSymbol d={INFO_PATH} size={14} />
 						</button>
-						<span
-							id="analytics-consent-detail"
-							popover="auto"
-							className={css({
-								position: 'fixed',
-								inset: '0',
-								margin: 'auto',
-								width: 'min(30rem, 100vw - 2rem)',
-								height: 'fit-content',
-								maxHeight: '70dvh',
-								overflowY: 'auto',
-								padding: '4',
-								borderRadius: 'md',
-								backgroundColor: 'bg.accent',
-								color: 'text.inverse',
-								fontFamily: 'sans',
-								fontSize: 'sm',
-								lineHeight: '1.5',
-								textAlign: 'start',
-								overflowWrap: 'anywhere',
-							})}
-						>
-							{ANALYTICS_CONSENT_COPY.detailDescription}
-						</span>
 					</p>
+					<dialog
+						ref={details}
+						id="analytics-consent-detail"
+						aria-label={ANALYTICS_CONSENT_COPY.infoLabel}
+						aria-describedby="analytics-consent-explanation"
+						className={css({
+							position: 'fixed',
+							inset: '0',
+							margin: 'auto',
+							width: 'min(30rem, 100vw - 2rem)',
+							maxHeight: '80dvh',
+							overflowY: 'auto',
+							padding: '4',
+							border: 'none',
+							borderRadius: 'md',
+							backgroundColor: 'bg.surface',
+							color: 'text.default',
+							fontFamily: 'sans',
+							fontSize: 'sm',
+							lineHeight: '1.5',
+							textAlign: 'start',
+							overflowWrap: 'anywhere',
+							'&::backdrop': { backgroundColor: 'rgba(0, 0, 0, 0.45)' },
+						})}
+					>
+						<Button variant="secondary" size="sm" onClick={() => details.current?.close()}>
+							{ANALYTICS_CONSENT_COPY.closeLabel}
+						</Button>
+						<p id="analytics-consent-explanation" className={css({ marginBlockStart: '4' })}>
+							{ANALYTICS_CONSENT_COPY.detailDescription}
+						</p>
+					</dialog>
 					{/* Status region: the decision and any storage failure are
 					    announced politely, and neither moves focus — a visitor who
 					    activated a button should keep their place in the page.

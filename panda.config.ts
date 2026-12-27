@@ -98,14 +98,15 @@ export default defineConfig({
 				// and the work frame's colour sweep. All are one-shot or
 				// transform/opacity-only decoration; the resting document
 				// carries the same information.
+				// A paused entrance must preserve names, captions and links at full contrast.
 				heroSettle: {
-					'0%': { opacity: '0', scale: '0.86', rotate: '-6deg' },
-					'58%': { opacity: '1', scale: '1.035 0.98', rotate: '1deg' },
+					'0%': { scale: '0.86', rotate: '-6deg' },
+					'58%': { scale: '1.035 0.98', rotate: '1deg' },
 					'100%': { scale: '1', rotate: '0deg' },
 				},
 				heroLetter: {
-					'0%': { opacity: '0', translate: '0 0.72em' },
-					'72%': { opacity: '1', translate: '0 -0.035em' },
+					'0%': { translate: '0 0.1em' },
+					'72%': { translate: '0 -0.035em' },
 					'100%': { translate: '0 0' },
 				},
 				workColorSweep: {
@@ -114,8 +115,8 @@ export default defineConfig({
 					'100%': { translate: '50% 50%', opacity: '0' },
 				},
 				heroDetail: {
-					'0%': { opacity: '0', translate: '0 6px' },
-					'100%': { opacity: '1', translate: '0 0' },
+					'0%': { translate: '0 6px' },
+					'100%': { translate: '0 0' },
 				},
 				heroFlow: {
 					'0%': { translate: '0 -50%' },

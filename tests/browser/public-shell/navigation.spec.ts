@@ -133,6 +133,62 @@ test('the open compact menu clears consent at short height and restores focus on
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
+test('enlarged visitors can read the purpose, open the menu and decline without losing a choice', async ({
+	page,
+}) => {
+	test.setTimeout(90000);
+	await page.setViewportSize({ width: 320, height: 568 });
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.goto('/about', { waitUntil: 'domcontentloaded' });
+	const surface = page.getByTestId('analytics-consent');
+	await expect(surface).toBeVisible();
+	await page.evaluate(() => {
+		document.documentElement.style.fontSize = '200%';
+	});
+	await page.evaluate(() => document.fonts.ready);
+	const column = await surface.boundingBox();
+	expect(column?.height).toBeLessThanOrEqual(284);
+	await expect(surface).toContainText('Google アナリティクス');
+	const decline = page.getByTestId('analytics-consent-deny');
+	const accept = page.getByTestId('analytics-consent-grant');
+	for (const button of [accept, decline]) {
+		await expect(button).toBeInViewport({ ratio: 0.99 });
+		expect(
+			await button.evaluate((el) => {
+				const r = el.getBoundingClientRect();
+				return (
+					el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)) &&
+					Array.from(el.querySelectorAll('[data-btn-char]')).every((c) => {
+						const b = c.getBoundingClientRect();
+						return (
+							b.left >= r.left - 1 &&
+							b.right <= r.right + 1 &&
+							b.top >= r.top - 1 &&
+							b.bottom <= r.bottom + 1
+						);
+					})
+				);
+			}),
+		).toBe(true);
+	}
+	const info = surface.getByRole('button', { name: 'アクセス解析について' });
+	await info.press('Enter');
+	const details = page.locator('#analytics-consent-detail');
+	await expect(details).toBeInViewport({ ratio: 0.99 });
+	await page.keyboard.press('Escape');
+	await expect(details).toBeHidden();
+	await expect(info).toBeFocused();
+	const nav = page.getByRole('navigation', { name: 'Public', exact: true });
+	await nav.getByRole('button', { name: 'Open menu' }).click();
+	const last = nav.getByTestId('public-nav-mobile-panel').getByRole('link').last();
+	await last.focus();
+	await expectReachable(last);
+	await page.keyboard.press('Escape');
+	await decline.click();
+	await expect(surface).toBeHidden();
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
 test('a narrow section index exposes the active label without hiding keyboard focus', async ({
 	page,
 }) => {
@@ -169,7 +225,9 @@ test('a narrow section index exposes the active label without hiding keyboard fo
 		)
 			throw Error('Hidden section heading');
 	});
-	await move('identity');
+	await page.locator('#about-section-identity').scrollIntoViewIfNeeded();
+	await expect(page.locator('#about-hero-title')).toBeInViewport();
+	await expect(page.locator('[data-section-spy]')).toHaveAttribute('data-section-spy', 'hidden');
 	await page.locator('#about-footer-heading').evaluate((heading) => {
 		window.scrollBy(0, heading.getBoundingClientRect().top - innerHeight * 0.29);
 	});

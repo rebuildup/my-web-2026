@@ -1,8 +1,8 @@
 # 資産の権利 / 出典 / ライセンス検証 — 記録
 
-- 判定: **WARN** / 記録: `quality/licensing/license-inventory.json` / 監査対象ファイル: 245
-- 資産記録 22 件（根拠を確認済み 19 / 未レビュー 2 / 提供者条件 1 / 記録が矛盾 0）
-- 記録済みファイル 245 / 未記録 0 / findings 7（error 0 / warn 2 / info 5）
+- 判定: **WARN** / 記録: `quality/licensing/license-inventory.json` / 監査対象ファイル: 246
+- 資産記録 23 件（根拠を確認済み 20 / 未レビュー 2 / 提供者条件 1 / 記録が矛盾 0）
+- 記録済みファイル 246 / 未記録 0 / findings 7（error 0 / warn 2 / info 5）
 
 | 判定 | 記録 id | 種別 | 対象ファイル | 由来 | 公開状態 |
 | --- | --- | --- | --- | --- | --- |
@@ -10,6 +10,7 @@
 | reviewed | `web-favicon` | image | 1 | repository-authored | published |
 | reviewed | `custom-cursor` | image | 1 | repository-authored | published |
 | reviewed | `web-app-manifest` | config | 1 | repository-authored | published |
+| reviewed | `muse-oauth-client-metadata` | config | 1 | repository-authored | published |
 | reviewed | `static-asset-headers` | config | 1 | repository-authored | published |
 | reviewed | `image-cls-fixtures` | image | 2 | repository-generated | published |
 | reviewed | `og-fallback-card` | image | 1 | repository-generated | published |

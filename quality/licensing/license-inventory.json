@@ -161,6 +161,43 @@
 			"externalHosts": []
 		},
 		{
+			"id": "muse-oauth-client-metadata",
+			"kind": "config",
+			"title": "Muse OAuth client metadata",
+			"summary": "TanStack SourceのMuse接続用Client ID Metadata Document。Museのredirect URIとscopeだけを宣言する設定で、著作物の内容を含まない。",
+			"covers": ["public/oauth/muse-client.json"],
+			"publicPaths": ["/oauth/muse-client.json"],
+			"origin": "repository-authored",
+			"rightsHolder": "rebuildup",
+			"license": {
+				"spdx": "MIT",
+				"redistribution": "bundled",
+				"attributionRequired": false,
+				"attributionText": null,
+				"attributionDeliveredAt": null,
+				"conditions": ["リポジトリの LICENSE (MIT) で配布。"]
+			},
+			"verification": {
+				"method": "repository-evidence",
+				"checkedOn": "2026-12-27",
+				"note": "Issue #1745。本人が公開を承認した設定ファイルで、外部著作物を含まない。"
+			},
+			"evidence": [
+				{
+					"kind": "repository-file",
+					"path": "LICENSE",
+					"sha256": "5b250fafdf2626580f8669360151dd1ab0f7712398452393751e684da3978e6d"
+				},
+				{
+					"kind": "repository-file",
+					"path": "public/oauth/muse-client.json",
+					"sha256": "5edf171f341638e934513903f6a09edb436a9f28650c40472e8343fff50035b7"
+				}
+			],
+			"publication": "published",
+			"externalHosts": ["agent.meta.ai", "muse.ai"]
+		},
+		{
 			"id": "static-asset-headers",
 			"kind": "config",
 			"title": "静的配信ヘッダー (_headers)",

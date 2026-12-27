@@ -76,6 +76,36 @@ test.describe('public shell scroll compensation (Issue #1616)', () => {
 			});
 		}
 
+		for (const [fragment, id] of [
+			['about-section-works', 'about-section-experience'],
+			['about-works', 'about-section-experience'],
+			['about-section-record', 'about-section-career'],
+			['about-record', 'about-section-career'],
+			['about-skills', 'about-section-skills'],
+		]) {
+			test(`legacy #${fragment} exposes the requested heading at ${width}px`, async ({ page }) => {
+				await page.setViewportSize({ width, height: 900 });
+				await page.goto(`/about#${fragment}`, { waitUntil: 'domcontentloaded' });
+				await expect(page.getByTestId('analytics-consent')).toBeVisible();
+				await expect(page.locator('[data-section-spy="visible"]')).toBeVisible();
+				const heading = page.locator(`h2#${id}`);
+				await expect(heading).toBeInViewport({ ratio: 0.99 });
+				await expect
+					.poll(() =>
+						heading.evaluate((el) => {
+							const bar = document.querySelector('[data-section-spy="visible"]');
+							if (!bar) return false;
+							const rect = el.getBoundingClientRect();
+							return (
+								rect.top >= bar.getBoundingClientRect().bottom - 1 &&
+								el.contains(document.elementFromPoint(rect.left + 10, rect.top + rect.height / 2))
+							);
+						}),
+					)
+					.toBe(true);
+			});
+		}
+
 		test(`a section link clears the bar and section index at ${width}px`, async ({ page }) => {
 			await page.setViewportSize({ width, height: 900 });
 			await page.goto('/about', { waitUntil: 'domcontentloaded' });

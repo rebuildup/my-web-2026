@@ -151,18 +151,18 @@ export const CAREER_TIMELINE: readonly CareerEntry[] = [
 		id: 'my-web-2026-release-2026-09',
 		kind: 'event',
 		dateLabel: '2026.09',
-		title: '個人サイトの新版を公開',
-		summary: '作品とツールを公開するためのサイトを Cloudflare Workers 上に作り直しました。',
+		title: '個人サイトの基盤を公開',
+		summary: 'Cloudflare Workers 上で動く新しいサイトの基盤を作り、コードを公開しました。',
 		sources: [
 			{
-				url: 'https://github.com/rebuildup/my-web-2026/releases/tag/v0.1.0',
-				label: '最初のリリース',
+				url: 'https://github.com/rebuildup/my-web-2026/pull/3',
+				label: '初回リリースの記録',
 			},
 		],
 		verification: {
 			status: 'verified',
-			checkedOn: '2026-11-19',
-			note: '公開済みの about current 節と portfolio の my-web-2026 記録に整合。',
+			checkedOn: '2026-12-27',
+			note: '初回リリースと PR #3 の内容を照合。サイト全体の切り替えとは区別して基盤の公開を記載。',
 		},
 	},
 	{

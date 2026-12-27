@@ -91,6 +91,11 @@ describe('selectPublishableCareerEntries (fail-closed gate)', () => {
 		expect(shown.find((e) => e.kind === 'state')).toBe(shown.at(-2));
 		expect(shown.find((e) => e.title.includes('NullOto'))?.summary).toMatch(/チーム.*担当/);
 		expect(JSON.stringify(shown)).not.toMatch(/yusuke-kim\.com|foundation release/);
+		// #3 shipped the foundation. The migration of the whole site was still planned.
+		expect(shown.find((e) => e.dateLabel === '2026.09')).toMatchObject({
+			title: '個人サイトの基盤を公開',
+			sources: [{ url: 'https://github.com/rebuildup/my-web-2026/pull/3' }],
+		});
 		expect(shown.find((e) => e.dateLabel === '2023.04')?.sources[0]?.url).toMatch(
 			/about\/data\.ts#L68-L70$/,
 		);

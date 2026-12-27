@@ -15,7 +15,7 @@
 | Publicly reachable URLs (surface + Static Assets) | 106 |
 | External hosts | 66 |
 | First-party hosts | 0 |
-| Approved transition | 17 finding(s) |
+| Approved transition | 2 finding(s) |
 | Verdict of the approved transition | **review** |
 
 ## Sitemap targets (what this release asks crawlers for)
@@ -435,8 +435,8 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://github.com/rebuildup/my-web-2026/blob/main/docs/security.md` | `github.com` | external | `src/http/security-txt/README.md`, `src/http/security-txt/policy.json` |
 | `https://github.com/rebuildup/my-web-2026/blob/main/src/editorial/colors.md` | `github.com` | external | `src/routes/design-system/Page.tsx` |
 | `https://github.com/rebuildup/my-web-2026/issues` | `github.com` | external | `src/home/status/incidents.ts`, `src/home/status/tiles.stories.tsx` |
+| `https://github.com/rebuildup/my-web-2026/pull/3` | `github.com` | external | `src/about/profile/career.ts` |
 | `https://github.com/rebuildup/my-web-2026/releases` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
-| `https://github.com/rebuildup/my-web-2026/releases/tag/v0.1.0` | `github.com` | external | `src/about/profile/career.ts` |
 | `https://github.com/rebuildup/my-web-2026/tree/main` | `github.com` | external | `src/routes/profiles/stack.ts` |
 | `https://github.com/rebuildup/my-web-2026/tree/main/docs/adr` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/pc-setup` | `github.com` | external | `src/home/feed/github-activity.json`, `src/projects/DotfilesIntroductionPage.tsx`, `src/projects/dotfiles.json` |
@@ -675,21 +675,6 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 
 ## Findings in the approved transition
 
-- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/Ae_MultiSlicer/blob/c5bf994b6de6f562564037aed00902ef50e51fd7/MultiSlicer.cpp
-- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/Ae_MultiSlicer/blob/c5bf994b6de6f562564037aed00902ef50e51fd7/README.md#L1-L4
-- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/ac-test/blob/1553e038a0ab77fcdbfb23aa24ae03c7ff861ab7/src/main.rs
-- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/my-web-2025/blob/ed1b9dff8d1e2c8df33dd747a0f5cdae3d7d00c2/src/app/about/data.ts#
-- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/my-web-2025/blob/ed1b9dff8d1e2c8df33dd747a0f5cdae3d7d00c2/src/app/about/data.ts#L195-L198
-- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/my-web-2025/blob/ed1b9dff8d1e2c8df33dd747a0f5cdae3d7d00c2/src/app/about/data.ts#L68-L70
-- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/my-web-2026/blob/87445e846f666e0f57e0bd334a3810e255800136
-- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/my-web-2026/blob/87445e846f666e0f57e0bd334a3810e255800136/src/about/profile/data.ts#L37-L44
-- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/my-web-2026/blob/87445e846f666e0f57e0bd334a3810e255800136/src/about/profile/data.ts#L83-L87
-- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/my-web-2026/blob/87445e846f666e0f57e0bd334a3810e255800136/src/http/hono.ts#L1
-- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/my-web-2026/blob/87445e846f666e0f57e0bd334a3810e255800136/src/routes/index.tsx
-- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/my-web-2026/releases/tag/v0.1.0
-- **WARN** `W002 external-url-added` External URL added: https://github.com/tastile/tastile-android/blob/8bef645246ead1c9720165f74867943f328fb945/app/build.gradle.kts#L1-L7
-- **WARN** `W002 external-url-added` External URL added: https://github.com/tastile/tastile-desktop/blob/b182c39ac72830ca13022140bd201273cdc10ee7/src/TastileDesktop/TastileDesktop.csproj
-- **WARN** `W002 external-url-added` External URL added: https://github.com/tastile/tastile-web/blob/8b51c4303f9fab43fe0f820fff228d0502413a5b/README.md#L31-L45
-- **WARN** `W002 external-url-added` External URL added: https://rebuildup.dev/portfolio/nulloto
-- **WARN** `W003 external-url-removed` External URL removed: https://yusuke-kim.com/about
+- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/my-web-2026/pull/3
+- **WARN** `W003 external-url-removed` External URL removed: https://github.com/rebuildup/my-web-2026/releases/tag/v0.1.0
 

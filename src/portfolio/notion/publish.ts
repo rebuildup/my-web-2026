@@ -5,6 +5,7 @@ import type {
 	PortfolioMedia,
 	PortfolioProject,
 } from '../data/schema.ts';
+import { curatedMedia } from '../media/curation.ts';
 import type { NotionMedia, NotionRecord, ReadSnapshot } from './contract.ts';
 
 /**
@@ -45,10 +46,11 @@ export function isPublicRecord(record: NotionRecord): boolean {
  * so the cover contract the D1 loader preserves is preserved here too.
  */
 export function publishedMedia(record: NotionRecord): readonly NotionMedia[] {
-	return record.media.slice().sort((left, right) => {
+	const ordered = record.media.slice().sort((left, right) => {
 		if (left.isCover !== right.isCover) return left.isCover ? -1 : 1;
 		return left.displayOrder - right.displayOrder;
 	});
+	return curatedMedia(record.slug, [], ordered);
 }
 
 /**

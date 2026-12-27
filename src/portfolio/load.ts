@@ -186,7 +186,7 @@ async function loadPortfolioProjectImpl(
 	// status stay the D1 row's. `mergeCmsAuthoring` is the same pure
 	// merge the operator verifier runs.
 	const cmsProject = cmsRecordFor(env, cms, slug);
-	return cmsProject ? mergeCmsAuthoring(project, cmsProject) : project;
+	return mergeCmsAuthoring(project, cmsProject ?? undefined);
 }
 
 /**
@@ -524,7 +524,7 @@ async function listPortfolioProjectsImpl(
 		// exists (ADR-0018 §2.11). No extra statement: `cms` is the
 		// in-memory snapshot projection.
 		const cmsProject = cmsRecordFor(env, cms, project.slug);
-		return cmsProject ? mergeCmsAuthoring(project, cmsProject) : project;
+		return mergeCmsAuthoring(project, cmsProject ?? undefined);
 	});
 
 	// CMS merge (Issue #765, ADR-0018 §2.2). The bundled snapshot is a

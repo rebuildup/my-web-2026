@@ -3,10 +3,9 @@ import { describe, it } from 'node:test';
 import {
 	CURATION_TARGET_STATUS,
 	DETECTION_MODES,
-	POST_CHECK_COLUMNS,
 	assertTargetedPlan,
-	buildGuardedBatch,
 	buildGuardedUpdate,
+	buildRepairReceipt,
 	buildRollbackStatements,
 	buildTargetManifest,
 	detectPortfolioViolations,
@@ -190,24 +189,14 @@ function executeGuarded(db, statements) {
 
 /** Full-table snapshot in the post-check's { table, values } shape. */
 function snapshotOfDb(db) {
-	const rows = [];
-	for (const projectRow of db.projects) {
-		rows.push({
+	return [
+		...db.projects.map((row) => ({
 			table: 'portfolio_project',
-			values: Object.fromEntries(
-				POST_CHECK_COLUMNS.portfolio_project.map((column) => [column, projectRow[column] ?? null]),
-			),
-		});
-	}
-	for (const media of db.media) {
-		rows.push({
-			table: 'portfolio_media',
-			values: Object.fromEntries(
-				POST_CHECK_COLUMNS.portfolio_media.map((column) => [column, media[column] ?? null]),
-			),
-		});
-	}
-	return rows;
+			values: { created_at: 1, ...row },
+		})),
+		...db.media.map((row) => ({ table: 'portfolio_media', values: { created_at: 1, ...row } })),
+		...(db.links ?? []).map((row) => ({ table: 'portfolio_link', values: { ...row } })),
+	];
 }
 
 function deepClone(value) {
@@ -816,7 +805,7 @@ describe('finding 3 — per-slug row sets, allowed table/columns, guarded execut
 		assert.deepEqual(parsed.where.guards, [{ column: 'display_order', value: null }]);
 	});
 
-	it('a read-then-write race fails closed via the affected-row count', () => {
+	it('the transport verdict spots a zero-row update after execution', () => {
 		const { targets } = detectPortfolioViolations({
 			...unfixedFixture(),
 			snapshot: SNAPSHOT,
@@ -825,7 +814,7 @@ describe('finding 3 — per-slug row sets, allowed table/columns, guarded execut
 		const changes = targets
 			.filter((target) => target.status === CURATION_TARGET_STATUS.APPLY)
 			.flatMap((target) => target.changes);
-		const guarded = buildGuardedBatch(changes);
+		const guarded = changes.map(buildGuardedUpdate);
 		// the database MOVES between plan and execute: someone flipped
 		// demo_new to is_cover = 1 already
 		const raced = unfixedFixture();
@@ -838,7 +827,7 @@ describe('finding 3 — per-slug row sets, allowed table/columns, guarded execut
 				)
 			];
 		assert.equal(demoPromotion.changes, 0, 'the guard must have matched zero rows');
-		const verdict = verifyBatchCounts({ results });
+		const verdict = verifyBatchCounts({ results, statements: changes.map(buildGuardedUpdate) });
 		assert.equal(verdict.ok, false);
 		assert.ok(
 			verdict.problems.some((problem) => problem.includes('demo_new') || problem.includes('race')),
@@ -846,13 +835,16 @@ describe('finding 3 — per-slug row sets, allowed table/columns, guarded execut
 	});
 
 	it('a missing per-statement count is a failure, never a pass', () => {
-		const verdict = verifyBatchCounts({ results: [{ index: 0, success: true, changes: null }] });
+		const verdict = verifyBatchCounts({
+			statements: ['UPDATE portfolio_media SET is_cover=0'],
+			results: [{ index: 0, success: true, changes: null }],
+		});
 		assert.equal(verdict.ok, false);
 		assert.ok(verdict.problems.some((problem) => problem.includes('no affected-row count')));
 		assert.equal(verifyBatchCounts({ results: [] }).ok, false);
 	});
 
-	it('the guarded batch is a single atomic unit of the planned changes only', () => {
+	it('each guarded UPDATE encodes one validated cell', () => {
 		const { targets } = detectPortfolioViolations({
 			...unfixedFixture(),
 			snapshot: SNAPSHOT,
@@ -861,7 +853,7 @@ describe('finding 3 — per-slug row sets, allowed table/columns, guarded execut
 		const changes = targets
 			.filter((target) => target.status === CURATION_TARGET_STATUS.APPLY)
 			.flatMap((target) => target.changes);
-		const guarded = buildGuardedBatch(changes);
+		const guarded = changes.map(buildGuardedUpdate);
 		assert.equal(guarded.length, changes.length);
 		for (const [index, statement] of guarded.entries()) {
 			const parsed = parseUpdateStatement(statement);
@@ -886,8 +878,8 @@ describe('finding 4 — the post-check is an independent comparison', () => {
 			.filter((target) => target.status === CURATION_TARGET_STATUS.APPLY)
 			.flatMap((target) => target.changes);
 		const before = snapshotOfDb(db);
-		const results = executeGuarded(db, buildGuardedBatch(changes));
-		const counts = verifyBatchCounts({ results });
+		const results = executeGuarded(db, changes.map(buildGuardedUpdate));
+		const counts = verifyBatchCounts({ results, statements: changes.map(buildGuardedUpdate) });
 		assert.equal(counts.ok, true);
 		return {
 			before,
@@ -1040,8 +1032,11 @@ describe('acceptance (a) — unfixed fixture: apply 2 targets, re-dry-run, rollb
 
 		// 3. guarded execution
 		const before = snapshotOfDb(db);
-		const results = executeGuarded(db, buildGuardedBatch(changes));
-		assert.equal(verifyBatchCounts({ results }).ok, true);
+		const results = executeGuarded(db, changes.map(buildGuardedUpdate));
+		assert.equal(
+			verifyBatchCounts({ results, statements: changes.map(buildGuardedUpdate) }).ok,
+			true,
+		);
 
 		// 4. independent post-check
 		const outcome = verifyApplyOutcome({
@@ -1073,30 +1068,16 @@ describe('acceptance (a) — unfixed fixture: apply 2 targets, re-dry-run, rollb
 		);
 		assert.equal(reRun.repairs.length, 0);
 
-		// 6. rollback through the affected-row snapshot
-		const affected = repairs.flatMap((repair) =>
-			repair.statements.map((statement) => whereClauseId(statement)),
+		// 6. Only the inverse assignments are applied here. Actual SQL
+		// rollback, plan errors and concurrent writes are covered in the SQLite suite.
+		const context = { target: 'local', snapshotDigest: 'a'.repeat(64) };
+		const receipt = buildRepairReceipt({ ...context, rows: before, changes });
+		const rollback = buildRollbackStatements(receipt, context).filter((s) =>
+			s.startsWith('UPDATE '),
 		);
-		const rollbackDoc = {
-			rows: db.media
-				.filter((row) => affected.includes(row.id))
-				.map((row) => ({
-					table: 'portfolio_media',
-					values: deepClone(original.media.find((candidate) => candidate.id === row.id)),
-				})),
-		};
-		const rollbackStatements = buildRollbackStatements(rollbackDoc);
-		// the rollback is one compensating UPDATE per affected ROW (a row
-		// the plan touched twice — e.g. is_cover then display_order — is
-		// restored by ONE statement)
-		assert.equal(rollbackStatements.length, new Set(affected).size);
-		for (const statement of rollbackStatements) {
-			const parsed = parseUpdateStatement(statement);
-			assert.equal(parsed.where.column, 'id');
-			const row = db.media.find((candidate) => candidate.id === parsed.where.value);
-			assert.ok(row, `rollback targets an unknown row: ${statement}`);
-			for (const assignment of parsed.set) row[assignment.column] = assignment.value;
-		}
+		assert.equal(rollback.length, changes.length);
+		const result = executeGuarded(db, rollback);
+		assert.equal(verifyBatchCounts({ results: result, statements: rollback }).ok, true);
 		assert.deepEqual(db, original);
 	});
 });

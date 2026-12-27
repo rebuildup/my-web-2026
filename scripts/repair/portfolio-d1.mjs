@@ -76,7 +76,7 @@
  *      - the repair tool depends only on `scripts/d1/driver.mjs` — the
  *        regular ingest paths
  *        (`scripts/publish/portfolio-production.mjs`,
- *        `scripts/seed/path-a.mjs`, `scripts/sync/portfolio-notion.mjs`)
+ *        `scripts/seed/portfolio.mjs`, `scripts/sync/portfolio-notion.mjs`)
  *        create rows and stay the ONLY way to fill `cover-row-missing`
  *        gaps; neither side imports the other
  *        (`portfolio-d1.boundaries.test.mjs` pins this).
@@ -105,13 +105,12 @@
  *         `verifyCoverCurationPlan` resolves every statement's row
  *         against THAT slug's apply target (not a global id pool) and
  *         enforces the allowed table / column set. Execution rewrites
- *         every UPDATE with an old-value guard
- *         (`WHERE id = X AND col = <old>`), runs the batch atomically
- *         through the driver, and verifies EVERY statement's affected
- *         row count is exactly 1 (`verifyBatchCounts`) — a read-then-
- *         write race or a partial update fails closed.
+ *         each UPDATE with an old-value guard and requires the expected
+ *         ownership, membership and changes() in the same batch. A stale
+ *         predicate aborts the transaction. Response counts are checked
+ *         separately, including the assertion statements.
  *      4. INDEPENDENT POST-CHECK. The apply verdict is
- *         `verifyApplyOutcome`: a fresh full-table read compared
+ *         `verifyApplyOutcome`: a fresh read of all three portfolio tables compared
  *         against the pre-write snapshot — the diff must be EXACTLY the
  *         planned changes (new value in place on every target row,
  *         every non-target row and column bit-identical, the expected
@@ -153,12 +152,12 @@
  *                      runs the same guarded pipeline (old-value
  *                      guards, per-statement count check, independent
  *                      post-check) without a manifest.
- *   --rollback=<file>  Reads a snapshot written by --apply and emits
- *                      the compensating UPDATEs. Dry-run by default;
+ *   --rollback=<file>  Checks the verified apply receipt and current pins.
+ *                      Restores only the applied cells. Dry-run by default;
  *                      --execute performs the write.
  *
- * In every mode, --apply snapshots every touched row, writes the
- * forward batch + rollback SQL, and executes the batch through
+ * In every mode, --apply keeps compensation data and submits one
+ * checked batch through
  * `scripts/d1/driver.mjs` (the same production write gate every other
  * mutation uses).
  *
@@ -175,7 +174,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { executeBatch, executeBatchWithStats, queryRows } from '../d1/driver.mjs';
+import { databaseIdentity, executeBatchWithStats, queryRows } from '../d1/driver.mjs';
 import { parseArg } from '../lib/cli.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -1525,55 +1524,162 @@ export function verifyPlanAgainstManifest({ manifest, targets, repairs }) {
 // Guarded execution (Issue #1610 second audit, finding 3)
 // ---------------------------------------------------------------------------
 
-/**
- * Rewrite one structured change as an old-value-guarded UPDATE. A
- * concurrent writer that changed the value between the read and the
- * write makes the guard false and the UPDATE a no-op — which the
- * per-statement count check then fails closed on, instead of silently
- * overwriting.
- */
+/** Fields this tool can repair. Identity and ownership can only be predicates. */
+const WRITABLE = {
+	portfolio_project: ['role', 'facets'],
+	portfolio_media: ['is_cover', 'display_order'],
+};
+
+function checkCell(table, column) {
+	if (!Object.hasOwn(WRITABLE, table) || !WRITABLE[table].includes(column)) {
+		throw new Error('refusing a repair outside the writable columns');
+	}
+}
+
+/** SQL is derived from the structured plan, not accepted from a snapshot. */
 export function buildGuardedUpdate({ table, id, column, from, to }) {
-	if (!SNAPSHOT_COLUMNS[table]) {
-		throw new Error(`refusing a guarded update on unknown table: ${table}`);
+	checkCell(table, column);
+	if (typeof id !== 'string' || !id || from === undefined || to === undefined || from === to)
+		throw new Error('invalid repair change');
+	for (const v of [id, from, to]) {
+		if (v !== null && !(typeof v === 'string' && !v.includes('\0')) && !Number.isSafeInteger(v))
+			throw new Error('invalid repair value');
 	}
-	if (!SNAPSHOT_COLUMNS[table].includes(column) || column === 'id') {
-		throw new Error(`refusing a guarded update on column ${column} of ${table}`);
-	}
-	const guard =
-		from === null || from === undefined ? `${column} IS NULL` : `${column} = ${sqlLiteral(from)}`;
+	const guard = from === null ? `${column} IS NULL` : `${column} = ${sqlLiteral(from)}`;
 	return `UPDATE ${table} SET ${column} = ${sqlLiteral(to)} WHERE id = ${sqlLiteral(id)} AND ${guard}`;
 }
 
-/** Build the full guarded batch for a plan's structured changes. */
-export function buildGuardedBatch(changes) {
-	return changes.map((change) => buildGuardedUpdate(change));
+// A stale comparison must throw in SQLite, before D1 commits the batch.
+// CASE short-circuits. abs(INT64_MIN) is a documented SQLite overflow.
+// No explicit transaction statements or persistent helper tables are used.
+function requireRow(condition) {
+	const sql = `SELECT CASE WHEN ${condition} THEN 1 ELSE abs(-9223372036854775808) END AS repair_guard`;
+	if (Buffer.byteLength(sql) > 100000) throw new Error('repair guard exceeds D1 statement limit');
+	return sql;
 }
 
+const pinColumns = {
+	portfolio_project: ['id', 'slug', 'visibility', 'status', 'created_at'],
+	portfolio_media: ['id', 'project_id', 'r2_key', 'is_cover', 'display_order', 'created_at'],
+};
+
 /**
- * Verify every statement of an executed batch reported EXACTLY the
- * expected number of affected rows (1 per guarded UPDATE — the id is a
- * primary key). A missing count is a failure, never a pass.
+ * Pin the exact media membership (including unmodified rows), ownership,
+ * publication state and the old value of every planned cell. Leave unrelated
+ * content out of the compensation file and out of its write set.
  */
-export function verifyBatchCounts({ results, expectedPerStatement = 1 }) {
-	const problems = [];
-	if (!Array.isArray(results) || results.length === 0) {
-		problems.push('the batch returned no per-statement results — the write cannot be verified');
-		return { ok: problems.length === 0, problems };
+function capturePins(changes, rows) {
+	const projectIds = new Set();
+	const touched = new Map();
+	for (const change of changes) {
+		buildGuardedUpdate(change);
+		const { table, id, column, from } = change;
+		const matches = rows.filter((r) => r.table === table && r.values.id === id);
+		if (matches.length !== 1 || matches[0].values[column] !== from)
+			throw new Error('missing or stale repair input');
+		const r = matches[0];
+		const columns = touched.get(r) ?? new Set();
+		if (columns.has(column)) throw new Error('duplicate repair cell');
+		columns.add(column);
+		touched.set(r, columns);
+		projectIds.add(table === 'portfolio_project' ? id : r.values.project_id);
 	}
-	results.forEach((result, index) => {
-		if (result.success === false) {
-			problems.push(`statement ${index} reported failure`);
+	const pins = [];
+	for (const id of projectIds) {
+		const project = rows.filter((r) => r.table === 'portfolio_project' && r.values.id === id);
+		if (project.length !== 1) throw new Error('invalid project owner');
+		const media = rows
+			.filter((r) => r.table === 'portfolio_media' && r.values.project_id === id)
+			.sort((a, b) => (a.values.id < b.values.id ? -1 : a.values.id > b.values.id ? 1 : 0));
+		for (const row of [...project, ...media]) {
+			const columns = new Set([...pinColumns[row.table], ...(touched.get(row) ?? [])]);
+			const values = {};
+			for (const name of columns) {
+				const value = row.values[name];
+				const text = typeof value === 'string' && !value.includes('\0');
+				const valid = ['created_at', 'display_order', 'is_cover'].includes(name)
+					? Number.isSafeInteger(value)
+					: text && (value.length > 0 || name === 'role' || name === 'facets');
+				if (!valid) throw new Error('invalid repair pin');
+				values[name] = value;
+			}
+			pins.push({ table: row.table, values });
 		}
-		if (typeof result.changes !== 'number') {
-			problems.push(
-				`statement ${index} reported no affected-row count — refusing to treat it as applied`,
-			);
-		} else if (result.changes !== expectedPerStatement) {
-			problems.push(
-				`statement ${index} affected ${result.changes} row(s), expected ${expectedPerStatement} — the row changed between read and write (race) or the write was partial`,
+	}
+	return pins;
+}
+
+function guardPins(pins) {
+	const statements = [];
+	for (const { table, values } of pins) {
+		const conditions = Object.entries(values).map(
+			([column, value]) => `${column} IS ${sqlLiteral(value)}`,
+		);
+		statements.push(
+			requireRow(`EXISTS (SELECT 1 FROM ${table} WHERE ${conditions.join(' AND ')})`),
+		);
+		if (table === 'portfolio_project') {
+			const count = pins.filter(
+				(p) => p.table === 'portfolio_media' && p.values.project_id === values.id,
+			).length;
+			statements.push(
+				requireRow(
+					`(SELECT count(*) FROM portfolio_media WHERE project_id = ${sqlLiteral(values.id)}) = ${count}`,
+				),
 			);
 		}
-	});
+	}
+	return statements;
+}
+
+function expectedRows(rows, changes) {
+	const copy = structuredClone(rows);
+	for (const { table, id, column, from, to } of changes) {
+		const row = copy.find((r) => r.table === table && r.values.id === id);
+		if (!row || row.values[column] !== from)
+			throw new Error('repair plan does not match the snapshot');
+		row.values[column] = to;
+	}
+	return copy;
+}
+
+/** Each changes() assertion immediately follows its UPDATE in the SAME D1 batch. */
+export function buildGuardedBatch(changes, rows) {
+	if (!changes.length) return [];
+	const before = capturePins(changes, rows);
+	const updates = changes.flatMap((change) => [
+		buildGuardedUpdate(change),
+		requireRow('changes() = 1'),
+	]);
+	const sql = [...guardPins(before), ...updates, ...guardPins(expectedRows(before, changes))];
+	if (sql.some((s) => Buffer.byteLength(s) > 100000))
+		throw new Error('repair statement exceeds D1 statement limit');
+	return sql;
+}
+
+/** This checks the transport, not atomicity. A lost reply is indeterminate. */
+export function verifyBatchCounts({ results, statements }) {
+	const problems = [];
+	if (
+		!Array.isArray(statements) ||
+		!statements.length ||
+		!Array.isArray(results) ||
+		results.length !== statements.length
+	) {
+		return { ok: false, problems: ['statement count does not match the complete planned batch'] };
+	}
+	for (const [index, sql] of statements.entries()) {
+		const r = results[index];
+		const expected = sql.startsWith('UPDATE ') ? 1 : sql.startsWith('SELECT CASE WHEN ') ? 0 : null;
+		if (!r || r.index !== index || r.success !== true || expected === null)
+			problems.push(`statement ${index} missing, reordered or failed`);
+		if (typeof r?.changes !== 'number')
+			problems.push(`statement ${index} reported no affected-row count`);
+		else if (r.changes !== expected)
+			problems.push(
+				`statement ${index} affected ${r.changes} rows instead of ${expected} (race or invalid response)`,
+			);
+	}
 	return { ok: problems.length === 0, problems };
 }
 
@@ -1589,26 +1695,6 @@ export function verifyBatchCounts({ results, expectedPerStatement = 1 }) {
 // snapshot and demands that the observed diff EQUALS the planned
 // changes — new value in place, every non-target row and column
 // untouched, and the expected cover readable per target slug.
-
-/** Full-table columns captured before/after an apply for the post-check. */
-export const POST_CHECK_COLUMNS = Object.freeze({
-	portfolio_project: Object.freeze(['id', 'slug', 'role', 'facets', 'status', 'visibility']),
-	portfolio_media: Object.freeze([
-		'id',
-		'project_id',
-		'r2_key',
-		'alt',
-		'is_cover',
-		'display_order',
-	]),
-});
-
-/** SELECT statements fetching the full post-check column set. */
-export function postCheckSelectStatements() {
-	return Object.entries(POST_CHECK_COLUMNS).map(
-		([table, columns]) => `SELECT ${columns.join(', ')} FROM ${table}`,
-	);
-}
 
 /**
  * Compare two full-table snapshots ({ table, values } rows) and return
@@ -1629,8 +1715,8 @@ export function diffRowSets({ before, after }) {
 		}
 		const columns = new Set([...Object.keys(beforeRow.values), ...Object.keys(afterRow.values)]);
 		for (const column of columns) {
-			const beforeValue = beforeRow.values[column] ?? null;
-			const afterValue = afterRow.values[column] ?? null;
+			const beforeValue = beforeRow.values[column];
+			const afterValue = afterRow.values[column];
 			if (beforeValue !== afterValue) {
 				changes.push({
 					table: beforeRow.table,
@@ -1861,23 +1947,51 @@ export function snapshotSelectStatementsForChanges(changes) {
 }
 
 /**
- * Build the compensating UPDATEs for a snapshot document produced by
- * `writeSnapshot`. Pure — the rollback path is testable without D1.
+ * An apply receipt carries only the cell-level compensation plan and its
+ * ownership pins. The digest detects mixed-up files, not malicious edits.
+ * Never accept SQL from disk or claim success on an unverified apply.
  */
-export function buildRollbackStatements(snapshot) {
-	const statements = [];
-	for (const entry of snapshot.rows ?? []) {
-		const cols = SNAPSHOT_COLUMNS[entry.table];
-		if (!cols) continue;
-		const setClause = cols
-			.filter((col) => col !== 'id')
-			.map((col) => `${col} = ${sqlLiteral(entry.values[col] ?? null)}`)
-			.join(', ');
-		statements.push(
-			`UPDATE ${entry.table} SET ${setClause} WHERE id = ${sqlLiteral(entry.values.id)}`,
-		);
+export function buildRepairReceipt({ target, snapshotDigest, changes, rows }) {
+	if (!/^[a-f0-9]{64}$/.test(snapshotDigest) || !changes.length)
+		throw new Error('invalid repair receipt input');
+	const pins = capturePins(changes, rows);
+	const record = {
+		version: 2,
+		target,
+		database: sha256Hex(JSON.stringify(databaseIdentity(target))),
+		snapshotDigest,
+		changes,
+		pins,
+	};
+	return { ...record, digest: sha256Hex(JSON.stringify(record)) };
+}
+
+function inverseChanges(changes) {
+	// Undo in reverse order so a unique cover is demoted before its predecessor is restored.
+	return changes
+		.toReversed()
+		.map(({ table, id, column, from, to }) => ({ table, id, column, from: to, to: from }));
+}
+
+export function buildRollbackStatements(receipt, context) {
+	if (
+		receipt?.version !== 2 ||
+		!context ||
+		receipt.target !== context.target ||
+		receipt.snapshotDigest !== context.snapshotDigest ||
+		!Array.isArray(receipt.changes) ||
+		!Array.isArray(receipt.pins)
+	) {
+		throw new Error('stale or invalid repair receipt');
 	}
-	return statements;
+	const current = buildRepairReceipt({ ...context, changes: receipt.changes, rows: receipt.pins });
+	if (current.digest !== receipt.digest || JSON.stringify(current) !== JSON.stringify(receipt)) {
+		throw new Error('repair receipt does not match the database or changes');
+	}
+	return buildGuardedBatch(
+		inverseChanges(receipt.changes),
+		expectedRows(receipt.pins, receipt.changes),
+	);
 }
 
 /** Render the human-readable markdown diff report. */
@@ -2026,11 +2140,10 @@ function runDetection(target, { pinnedManifest, mode } = {}) {
 	// The committed snapshot is only meaningful to the targeted mode;
 	// general mode plans nothing from it (disjoint modes).
 	let snapshot;
-	let snapshotDigest;
+	const snapshotDigest = sha256Hex(readFileSync(snapshotPath()));
 	if (mode !== DETECTION_MODES.GENERAL) {
 		const snapshotFile = snapshotPath();
 		snapshot = JSON.parse(readFileSync(snapshotFile, 'utf8'));
-		snapshotDigest = sha256Hex(readFileSync(snapshotFile));
 	}
 	const detection = detectPortfolioViolations({
 		projects,
@@ -2040,7 +2153,7 @@ function runDetection(target, { pinnedManifest, mode } = {}) {
 		pinnedManifest,
 		mode,
 	});
-	return { detection, snapshotDigest };
+	return { detection, snapshotDigest, rows: asRows({ projects, media, links }) };
 }
 
 /** The committed, owner-reviewed Notion snapshot (ADR-0018 §2.1). */
@@ -2048,7 +2161,7 @@ function snapshotPath() {
 	return resolve(root, 'src', 'portfolio', 'notion', 'snapshot.json');
 }
 
-function writeArtifacts(outDir, target, detection, stamp, { mode, snapshotDigest } = {}) {
+function writeArtifacts(outDir, target, detection, stamp, { mode, snapshotDigest, rows } = {}) {
 	// Fail-closed gates BEFORE any artifact is written:
 	//   1. mode separation — a targeted plan may contain NOTHING but
 	//      cover-curation repairs (Issue #1610 second audit, finding 1);
@@ -2130,12 +2243,11 @@ function writeArtifacts(outDir, target, detection, stamp, { mode, snapshotDigest
 		writeFileSync(manifestPath, `${JSON.stringify(manifest, null, '\t')}\n`, { mode: 0o600 });
 	}
 	const statements = detection.repairs.flatMap((r) => r.statements);
-	writeFileSync(sqlPath, `${statements.join(';\n')}\n`, { mode: 0o600 });
-	// The EXECUTED batch carries the old-value-guarded form of every
-	// statement (Issue #1610 second audit, finding 3): a concurrent
-	// writer that moved a value between read and write turns the UPDATE
-	// into a 0-row no-op, which the per-statement count check fails on.
-	const guardedStatements = buildGuardedBatch(detection.repairs.flatMap((r) => r.changes ?? []));
+	const guardedStatements = buildGuardedBatch(
+		detection.repairs.flatMap((r) => r.changes ?? []),
+		rows,
+	);
+	writeFileSync(sqlPath, `${guardedStatements.join(';\n')}\n`, { mode: 0o600 });
 	writeFileSync(
 		batchPath,
 		`${JSON.stringify(
@@ -2157,44 +2269,38 @@ function writeArtifacts(outDir, target, detection, stamp, { mode, snapshotDigest
 	};
 }
 
-/**
- * Read the current values of every column a plan touches, for every
- * affected ROW (derived from the structured changes — see
- * `snapshotSelectStatementsForChanges`). Runs immediately before apply
- * so the snapshot reflects the database as it is NOW, not as the diff
- * saw it.
- */
-function captureSnapshot(target, changes, stamp) {
-	const selects = snapshotSelectStatementsForChanges(changes);
-	const rows = [];
-	for (const sql of selects) {
-		const table = sql.includes('portfolio_media') ? 'portfolio_media' : 'portfolio_project';
-		for (const row of queryRows(sql, { target })) {
-			rows.push({ table, values: row });
-		}
-	}
-	return {
-		version: 1,
-		createdAt: new Date().toISOString(),
-		stamp,
-		rows,
-	};
+function asRows({ projects, media, links }) {
+	return [
+		...projects.map((values) => ({ table: 'portfolio_project', values })),
+		...media.map((values) => ({ table: 'portfolio_media', values })),
+		...links.map((values) => ({ table: 'portfolio_link', values })),
+	];
 }
 
-/**
- * Full-table snapshot for the independent post-check (both tables the
- * repair can touch, fixed column set). Shares no state with the
- * planner or the pins.
- */
+/** Compare all columns of the three portfolio tables, including links. */
 function captureFullSnapshot(target) {
-	const rows = [];
-	for (const sql of postCheckSelectStatements()) {
-		const table = sql.includes('portfolio_media') ? 'portfolio_media' : 'portfolio_project';
-		for (const row of queryRows(sql, { target })) {
-			rows.push({ table, values: row });
-		}
+	return asRows(loadRows(target));
+}
+
+function verifyExecution({ batchPath, target, statements, changes, expectedCovers }) {
+	const before = captureFullSnapshot(target);
+	const generated = buildGuardedBatch(changes, before);
+	// The comparison is by cell, not by read order. Reorder the fresh read
+	// deterministically in capturePins before comparing the two batches.
+	if (JSON.stringify(generated) !== JSON.stringify(statements))
+		throw new Error('repair ownership or media changed since planning');
+	const expectedBatch = JSON.stringify(statements.map((sql) => ({ sql, params: [] })));
+	if (JSON.stringify(JSON.parse(readFileSync(batchPath, 'utf8'))) !== expectedBatch)
+		throw new Error('repair batch differs from verified plan');
+	const results = executeBatchWithStats(batchPath, { target });
+	const counts = verifyBatchCounts({ results, statements });
+	const after = captureFullSnapshot(target);
+	const outcome = verifyApplyOutcome({ before, after, expectedChanges: changes, expectedCovers });
+	if (!counts.ok || !outcome.ok) {
+		throw new Error(
+			`unverified write: ${counts.problems.length} statement errors, ${outcome.problems.length} unexpected portfolio differences. Inspect the database before any further action.`,
+		);
 	}
-	return rows;
 }
 
 function stamp() {
@@ -2269,7 +2375,10 @@ async function main() {
 		}
 	}
 
-	const { detection, snapshotDigest } = runDetection(target, { pinnedManifest: manifest, mode });
+	const { detection, snapshotDigest, rows } = runDetection(target, {
+		pinnedManifest: manifest,
+		mode,
+	});
 	const drifted = (detection.targets ?? []).filter((t) => t.reason === 'current-drift');
 	if (apply && drifted.length > 0) {
 		for (const t of drifted) {
@@ -2280,7 +2389,8 @@ async function main() {
 		}
 	}
 	const ts = stamp();
-	const artifacts = writeArtifacts(outDir, target, detection, ts, { mode, snapshotDigest });
+	if (apply && drifted.length) return 1;
+	const artifacts = writeArtifacts(outDir, target, detection, ts, { mode, snapshotDigest, rows });
 
 	process.stdout.write(renderMarkdownReport({ target, ...detection }));
 	const modeNote = general
@@ -2300,7 +2410,15 @@ async function main() {
 	);
 
 	if (detection.repairs.length === 0) {
-		process.stdout.write('[repair] nothing to repair — storage contract holds.\n');
+		if (apply && !general) {
+			const check = validateTargetManifest({ manifest, target, snapshotDigest });
+			if (
+				!check.ok ||
+				!verifyPlanAgainstManifest({ manifest, targets: detection.targets ?? [], repairs: [] }).ok
+			)
+				return 1;
+		}
+		process.stdout.write('[repair] no changes planned for this mode.\n');
 		return detection.manualFindings.length > 0 ? 1 : 0;
 	}
 
@@ -2368,7 +2486,7 @@ async function main() {
 	}
 	// Self-check: every guarded statement must parse back to exactly the
 	// change it guards (the execution artifact is derived, not trusted).
-	for (const [index, statement] of buildGuardedBatch(plannedChanges).entries()) {
+	for (const [index, statement] of plannedChanges.map(buildGuardedUpdate).entries()) {
 		const parsed = parseUpdateStatement(statement);
 		const change = plannedChanges[index];
 		const matches =
@@ -2392,112 +2510,62 @@ async function main() {
 		}
 	}
 
-	// Defense in depth: the batch file about to be executed must be
-	// EXACTLY the guarded form of the planned changes — the executed
-	// artifact is verified against the plan, never trusted.
-	const batchOnDisk = JSON.parse(readFileSync(artifacts.batchPath, 'utf8'));
-	const expectedBatch = buildGuardedBatch(plannedChanges).map((sql) => ({ sql, params: [] }));
-	if (JSON.stringify(batchOnDisk) !== JSON.stringify(expectedBatch)) {
-		process.stderr.write(
-			'[repair] REFUSED: the batch file does not match the guarded planned changes — failing closed.\n',
-		);
-		return 1;
-	}
-
-	const snapshotDoc = captureSnapshot(target, plannedChanges, ts);
-	// Fail closed: the rollback must cover EVERY row the plan touches.
-	// A snapshot that missed a row would make the compensating UPDATEs
-	// incomplete.
-	const affectedRowKeys = new Set(plannedChanges.map((change) => `${change.table}::${change.id}`));
-	if (snapshotDoc.rows.length !== affectedRowKeys.size) {
-		process.stderr.write(
-			`[repair] REFUSED: rollback snapshot covers ${snapshotDoc.rows.length} row(s) but the plan touches ${affectedRowKeys.size} — failing closed before any write.\n`,
-		);
-		return 1;
-	}
+	const receipt = buildRepairReceipt({ target, snapshotDigest, rows, changes: plannedChanges });
 	const snapshotPath = join(outDir, `snapshot-${ts}.json`);
-	const rollbackSqlPath = join(outDir, `rollback-${ts}.sql`);
-	writeFileSync(snapshotPath, `${JSON.stringify(snapshotDoc, null, '\t')}\n`, { mode: 0o600 });
-	const rollbackStatements = buildRollbackStatements(snapshotDoc);
-	writeFileSync(rollbackSqlPath, `${rollbackStatements.join(';\n')}\n`, { mode: 0o600 });
-	process.stdout.write(
-		`[repair] snapshot written: ${snapshotPath}\n` +
-			`[repair] rollback SQL:     ${rollbackSqlPath}\n`,
-	);
-
-	// Pre-write full-table snapshot for the independent post-check —
-	// taken as late as possible, immediately before the write.
-	const beforeRows = captureFullSnapshot(target);
-
-	let results;
-	try {
-		results = executeBatchWithStats(artifacts.batchPath, { target });
-	} catch (error) {
-		process.stderr.write(`[repair] apply failed: ${error.message}\n`);
-		process.stderr.write(
-			`[repair] snapshot preserved at ${snapshotPath} — use --rollback to compensate.\n`,
-		);
-		return 1;
-	}
-
-	// Per-statement affected-row verification (finding 3): every guarded
-	// UPDATE must report exactly 1 changed row. A 0 means the row moved
-	// between read and write; the batch is atomic, so nothing is half
-	// applied — but the plan is stale and the run fails closed.
-	const counts = verifyBatchCounts({ results });
-	if (!counts.ok) {
-		process.stderr.write(
-			`[repair] REFUSED after execution: per-statement verification failed (fail closed):\n${counts.problems.map((p) => `  - ${p}`).join('\n')}\n` +
-				`[repair] snapshot preserved at ${snapshotPath} — use --rollback to compensate.\n`,
-		);
-		return 1;
-	}
-
-	// Independent post-check (finding 4): a fresh full-table read must
-	// differ from the pre-write snapshot by EXACTLY the planned changes —
-	// new values in place, every non-target row untouched, every
-	// expected cover readable. This shares no state with the planner.
-	const afterRows = captureFullSnapshot(target);
 	const expectedCovers = general
 		? []
 		: Object.values(validatedManifest.targets)
 				.filter((entry) => entry.status === CURATION_TARGET_STATUS.APPLY)
 				.map((entry) => ({ slug: entry.slug, expectedCover: entry.expectedCover }));
-	const outcome = verifyApplyOutcome({
-		before: beforeRows,
-		after: afterRows,
-		expectedChanges: plannedChanges,
-		expectedCovers,
+	// Keep the recovery information on disk before calling the driver.
+	// Only a verified execution earns a rollback receipt.
+	const pending = join(outDir, `pending-${ts}.json`);
+	writeFileSync(pending, `${JSON.stringify({ pending: receipt }, null, '\t')}\n`, {
+		mode: 0o600,
+		flag: 'wx',
 	});
-	if (!outcome.ok) {
+	try {
+		verifyExecution({
+			batchPath: artifacts.batchPath,
+			target,
+			statements: artifacts.guardedStatements,
+			changes: plannedChanges,
+			expectedCovers,
+		});
+		writeFileSync(snapshotPath, `${JSON.stringify(receipt, null, '\t')}\n`, {
+			mode: 0o600,
+			flag: 'wx',
+		});
+	} catch {
 		process.stderr.write(
-			`[repair] POST-CHECK FAILED (independent comparison, fail closed):\n${outcome.problems.map((p) => `  - ${p}`).join('\n')}\n` +
-				`[repair] snapshot preserved at ${snapshotPath} — use --rollback to compensate.\n`,
+			`[repair] execution or verification failed. Check all three portfolio tables before retrying. Recovery record: ${pending}\n`,
 		);
 		return 1;
 	}
 	process.stdout.write(
-		`[repair] applied ${artifacts.statements.length} statement(s); independent post-check clean ` +
-			`(${outcome.changes.length} observed change(s) == plan).\n` +
-			`[repair] rollback if needed: node scripts/repair/portfolio-d1.mjs --rollback=${snapshotPath} --execute\n`,
+		`[repair] verified ${plannedChanges.length} changed cells across the three portfolio tables.\n[repair] rollback receipt: ${snapshotPath}\n`,
 	);
 	return 0;
 }
 
 function runRollback({ rollbackPath, target, outDir, execute }) {
-	if (!existsSync(rollbackPath)) {
-		process.stderr.write(`[repair] rollback snapshot not found: ${rollbackPath}\n`);
-		return 2;
+	const receipt = JSON.parse(readFileSync(rollbackPath, 'utf8'));
+	const statements = buildRollbackStatements(receipt, {
+		target,
+		snapshotDigest: sha256Hex(readFileSync(snapshotPath())),
+	});
+	const changes = inverseChanges(receipt.changes);
+	const before = captureFullSnapshot(target);
+	if (JSON.stringify(buildGuardedBatch(changes, before)) !== JSON.stringify(statements)) {
+		throw new Error('rollback no longer matches the applied portfolio state');
 	}
-	const snapshotDoc = JSON.parse(readFileSync(rollbackPath, 'utf8'));
-	const statements = buildRollbackStatements(snapshotDoc);
-	if (statements.length === 0) {
-		process.stderr.write('[repair] snapshot contains no rows — nothing to roll back.\n');
-		return 2;
+	process.stdout.write(`[repair] rollback of ${changes.length} cells in ${target} requested.\n`);
+	if (!execute) {
+		process.stdout.write('[repair] DRY-RUN: no changes written.\n');
+		return 1;
 	}
-	const ts = stamp();
 	mkdirSync(outDir, { recursive: true });
-	const batchPath = join(outDir, `rollback-${ts}.batch.json`);
+	const batchPath = join(outDir, `rollback-${stamp()}.batch.json`);
 	writeFileSync(
 		batchPath,
 		`${JSON.stringify(
@@ -2505,28 +2573,17 @@ function runRollback({ rollbackPath, target, outDir, execute }) {
 			null,
 			'\t',
 		)}\n`,
-		{ mode: 0o600 },
+		{ mode: 0o600, flag: 'wx' },
 	);
-	process.stdout.write(
-		`[repair] rollback: ${statements.length} compensating UPDATE(s) from ${rollbackPath}\n${statements.map((s) => `  ${s}`).join('\n')}\n`,
-	);
-	if (!execute) {
-		process.stdout.write('[repair] DRY-RUN: pass --execute to perform the rollback write.\n');
-		return 1;
-	}
-	if (target === 'production') {
-		process.stderr.write(
-			'[repair] WARNING: rolling back PRODUCTION D1 — operator credentials and owner\n' +
-				'        authorization required (docs/runbook/data/portfolio-d1-repair.md).\n',
-		);
-	}
 	try {
-		executeBatch(batchPath, { target, execute: true });
-	} catch (error) {
-		process.stderr.write(`[repair] rollback failed: ${error.message}\n`);
+		verifyExecution({ batchPath, target, statements, changes });
+	} catch {
+		process.stderr.write(
+			'[repair] rollback failed or could not be verified. Inspect all three portfolio tables.\n',
+		);
 		return 1;
 	}
-	process.stdout.write('[repair] rollback applied.\n');
+	process.stdout.write('[repair] rollback verified.\n');
 	return 0;
 }
 

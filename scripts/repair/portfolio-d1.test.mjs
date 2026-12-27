@@ -514,7 +514,7 @@ describe('sql / snapshot / rollback helpers', () => {
 		assert.ok(selects.some((s) => s.includes('portfolio_media')));
 	});
 
-	it('buildRollbackStatements restores every snapshotted column', () => {
+	it('a legacy snapshot cannot overwrite whole rows', () => {
 		const snapshot = {
 			rows: [
 				{
@@ -527,11 +527,7 @@ describe('sql / snapshot / rollback helpers', () => {
 				},
 			],
 		};
-		const statements = buildRollbackStatements(snapshot);
-		assert.deepEqual(statements, [
-			"UPDATE portfolio_project SET slug = 'demo', role = 'Development', facets = '[\"design\"]' WHERE id = 'p1'",
-			"UPDATE portfolio_media SET project_id = 'p1', is_cover = 1, display_order = 2 WHERE id = 'm1'",
-		]);
+		assert.throws(() => buildRollbackStatements(snapshot), /invalid repair receipt/);
 	});
 });
 

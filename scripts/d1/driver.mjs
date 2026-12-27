@@ -208,6 +208,17 @@ export function normaliseRows(payload) {
 	return [];
 }
 
+/** Bind a local repair receipt to this checkout's store as well as the database. */
+export function databaseIdentity(target) {
+	const mode = resolveTarget(target);
+	return {
+		mode,
+		account: ACCOUNT_ID,
+		database: D1_DATABASE_ID,
+		store: mode === 'local' ? join(REPO_ROOT, LOCAL_STATE_DIR) : null,
+	};
+}
+
 /** Resolve + validate a target. Throws rather than defaulting to production. */
 export function resolveTarget(target) {
 	if (target === undefined || target === null) return 'local'; // safe default
@@ -391,7 +402,7 @@ export function executeBatch(
  * The repair tool's apply step rewrites every UPDATE with an old-value
  * guard (`... WHERE id = X AND col = <old>`). A guarded UPDATE that
  * races a concurrent writer matches ZERO rows and silently does
- * nothing — the batch still "succeeds". Detecting that requires the
+ * nothing — the batch still "succeeds". The caller must abort inside the batch. Checking the response separately requires the
  * per-statement `meta.changes` count the D1 raw/query envelope carries,
  * which `executeBatch` deliberately flattens away. This variant keeps
  * it. A caller that cannot verify a count MUST treat a missing count as

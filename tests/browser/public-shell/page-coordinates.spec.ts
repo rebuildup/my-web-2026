@@ -124,6 +124,52 @@ test('the public header keeps every destination reachable at the tablet boundary
 	}
 });
 
+test('the enlarged reaction trigger fits its own column and the picker returns focus', async ({
+	page,
+}) => {
+	test.setTimeout(90000);
+	await page.setViewportSize({ width: 320, height: 900 });
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.goto('/about', { waitUntil: 'domcontentloaded' });
+	await page.getByTestId('analytics-consent-deny').click();
+	await page.evaluate(() => {
+		document.documentElement.style.fontSize = '200%';
+	});
+	await page.evaluate(() => document.fonts.ready);
+	const target = page.locator('[data-reactions-target="about-page"]');
+	const trigger = target.getByRole('button', { name: 'リアクションを追加', exact: true });
+	await trigger.scrollIntoViewIfNeeded();
+	await expect(trigger).toBeInViewport({ ratio: 0.99 });
+	expect(
+		await trigger.evaluate((el) => {
+			const column = el.closest('[data-reactions-target]')?.getBoundingClientRect();
+			const r = el.getBoundingClientRect();
+			const letters = Array.from(el.querySelectorAll('[data-btn-char]')).map((c) =>
+				c.getBoundingClientRect(),
+			);
+			return (
+				column &&
+				r.left >= column.left - 1 &&
+				r.right <= column.right + 1 &&
+				letters.length > 0 &&
+				letters.every(
+					(c) =>
+						c.left >= r.left - 1 &&
+						c.right <= r.right + 1 &&
+						c.top >= r.top - 1 &&
+						c.bottom <= r.bottom + 1,
+				)
+			);
+		}),
+	).toBe(true);
+	await trigger.press('Enter');
+	const picker = page.getByRole('dialog', { name: 'Add a reaction' });
+	await expect(picker).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(picker).toBeHidden();
+	await expect(trigger).toBeFocused();
+});
+
 test('Home keeps keyboard focus on the same reaction while scripts arrive', async ({ page }) => {
 	test.setTimeout(60_000);
 	await page.setViewportSize({ width: 390, height: 900 });

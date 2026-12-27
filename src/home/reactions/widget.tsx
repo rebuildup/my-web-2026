@@ -539,6 +539,10 @@ function AddReactionButton({ onOpen, pending }: { onOpen: () => void; pending: b
 			onPointerEnter={hover.onPointerEnter}
 			onPointerLeave={hover.onPointerLeave}
 			className={css(REACTION_CONTROL_CHROME, {
+				maxWidth: '100%',
+				height: 'auto',
+				minHeight: '8',
+				paddingBlock: '1',
 				_hover: {
 					animationName: 'buttonPop',
 					animationDuration: '200ms',
@@ -561,7 +565,16 @@ function AddReactionButton({ onOpen, pending }: { onOpen: () => void; pending: b
 			>
 				{PLUS_ICON}
 			</span>
-			<span className={css(CONTROL_LABEL_CLIP)}>
+			<span
+				className={css(CONTROL_LABEL_CLIP, {
+					height: 'auto',
+					minHeight: '1.35em',
+					minWidth: '0',
+					flexWrap: 'wrap',
+					justifyContent: 'center',
+					lineHeight: '1.35',
+				})}
+			>
 				{ADD_REACTION_LABEL.split('').map((char, index) => (
 					<span
 						// biome-ignore lint/suspicious/noArrayIndexKey: glyph order is the identity
@@ -974,7 +987,14 @@ export function ReactionsWidget({ data }: ReactionsWidgetProps) {
 						{showAll ? '最初の表示に戻す' : 'すべての反応を見る'}
 					</Button>
 				) : null}
-				<div className={css({ marginInlineStart: 'auto' })}>
+				<div
+					className={css({
+						marginInlineStart: 'auto',
+						minWidth: '0',
+						maxWidth: '100%',
+						display: 'flex',
+					})}
+				>
 					<AddReactionButton
 						pending={pending}
 						onOpen={() => {

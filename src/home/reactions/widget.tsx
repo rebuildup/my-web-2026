@@ -134,7 +134,7 @@ const REACTION_CONTROL_CHROME = css.raw({
 	// Optical balance: a trailing glyph's right edge needs a touch
 	// more air than the leading glyph's left bearing gives.
 	paddingInlineEnd: '4',
-	height: '8',
+	minHeight: '8',
 	// Discord-style rounded rectangle (~25% of the 32px height).
 	borderRadius: 'md',
 	// No layout border — the frame is an overlay so the fill sweep
@@ -540,9 +540,6 @@ function AddReactionButton({ onOpen, pending }: { onOpen: () => void; pending: b
 			onPointerLeave={hover.onPointerLeave}
 			className={css(REACTION_CONTROL_CHROME, {
 				maxWidth: '100%',
-				height: 'auto',
-				minHeight: '8',
-				paddingBlock: '1',
 				_hover: {
 					animationName: 'buttonPop',
 					animationDuration: '200ms',
@@ -569,6 +566,7 @@ function AddReactionButton({ onOpen, pending }: { onOpen: () => void; pending: b
 				className={css(CONTROL_LABEL_CLIP, {
 					height: 'auto',
 					minHeight: '1.35em',
+					paddingBlock: '1',
 					minWidth: '0',
 					flexWrap: 'wrap',
 					justifyContent: 'center',

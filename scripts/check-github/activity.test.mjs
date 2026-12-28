@@ -12,7 +12,7 @@ const snapshot = {
 const release = {
 	id: '42',
 	repoId: 'rebuildup/my-web-2026',
-	tag: 'v0.26.4',
+	tag: 'v3',
 	at: '2026-11-15T09:00:00Z',
 };
 
@@ -40,7 +40,7 @@ describe('checkActivitySnapshot releases', () => {
 
 	it('rejects duplicate IDs and non-array or oversized projections', () => {
 		assert.deepEqual(
-			checkActivitySnapshot({ ...snapshot, releases: [release, { ...release, tag: 'v0.26.5' }] }),
+			checkActivitySnapshot({ ...snapshot, releases: [release, { ...release, tag: 'v4' }] }),
 			['releases[1] duplicates a release id'],
 		);
 		const tooMany = Array.from({ length: 101 }, (_, index) => ({

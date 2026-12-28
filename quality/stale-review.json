@@ -1239,6 +1239,282 @@
 				]
 			},
 			"note": "問合せから制作依頼へ進む前に休止を伝える。受付を再開する場合は両画面と検索・共有の説明を合わせて変更する。本人による文言承認は未取得。"
+		},
+		{
+			"id": "commission-paused-notice-0266",
+			"path": "src/contact/commission/page.tsx",
+			"expression": "現在、新しい制作依頼は受け付けていません。",
+			"locale": "ja",
+			"dimension": "prose",
+			"reviewedAt": "2026-12-28",
+			"reviewedBy": "agent",
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed",
+				"evidence": [
+					{
+						"type": "commit",
+						"reference": "6e29d31fc3763f6582a5b5744a456d2bafd83651",
+						"note": "public-candidate統合ツリーで抽出・照合した時制表現。owner確認待ち。"
+					}
+				]
+			},
+			"note": "制作依頼ページの休止案内。受付再開時は文言と併せて導線を見直す。"
+		},
+		{
+			"id": "commission-no-upload-needed-0266",
+			"path": "src/contact/commission/page.tsx",
+			"expression": "現在は依頼内容や資料を送る必要はありません。",
+			"locale": "ja",
+			"dimension": "prose",
+			"reviewedAt": "2026-12-28",
+			"reviewedBy": "agent",
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed",
+				"evidence": [
+					{
+						"type": "commit",
+						"reference": "6e29d31fc3763f6582a5b5744a456d2bafd83651",
+						"note": "public-candidate統合ツリーで抽出・照合した時制表現。owner確認待ち。"
+					}
+				]
+			},
+			"note": "制作依頼ページの休止中の説明。資料送付を求めない旨の案内。"
+		},
+		{
+			"id": "privacy-trail-retired-0266",
+			"path": "src/privacy/data-lifecycle.ts",
+			"expression": "以前のバージョンが保存した公開ページのパス（最大 5 件）です。現在は新たに記録していません。",
+			"locale": "ja",
+			"dimension": "prose",
+			"reviewedAt": "2026-12-28",
+			"reviewedBy": "agent",
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed",
+				"evidence": [
+					{
+						"type": "commit",
+						"reference": "6e29d31fc3763f6582a5b5744a456d2bafd83651",
+						"note": "public-candidate統合ツリーで抽出・照合した時制表現。owner確認待ち。"
+					}
+				]
+			},
+			"note": "訪問先一覧の保存終了を説明するプライバシー記述。"
+		},
+		{
+			"id": "privacy-root-no-recording-0266",
+			"path": "src/privacy/data-lifecycle.ts",
+			"expression": "src/routes/__root.tsx (現在は記録処理を呼ばない)",
+			"locale": "ja",
+			"dimension": "prose",
+			"reviewedAt": "2026-12-28",
+			"reviewedBy": "agent",
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed",
+				"evidence": [
+					{
+						"type": "commit",
+						"reference": "6e29d31fc3763f6582a5b5744a456d2bafd83651",
+						"note": "public-candidate統合ツリーで抽出・照合した時制表現。owner確認待ち。"
+					}
+				]
+			},
+			"note": "内部向け注記。公開コピー面として抽出されたが訪問者向け表示ではない旨をnoteに記録。"
+		},
+		{
+			"id": "dotfiles-view-latest-0266",
+			"path": "src/projects/DotfilesIntroductionPage.tsx",
+			"expression": "GitHub で最新版を見る",
+			"locale": "ja",
+			"dimension": "prose",
+			"reviewedAt": "2026-12-28",
+			"reviewedBy": "agent",
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed",
+				"evidence": [
+					{
+						"type": "commit",
+						"reference": "6e29d31fc3763f6582a5b5744a456d2bafd83651",
+						"note": "public-candidate統合ツリーで抽出・照合した時制表現。owner確認待ち。"
+					}
+				]
+			},
+			"note": "dotfiles紹介の外部リンク文言。「最新版」はGitHub側の最新を指す。"
+		},
+		{
+			"id": "commission-index-paused-0266",
+			"path": "src/routes/commission.tsx",
+			"expression": "現在、制作依頼の受付は休止しています。Web 開発・アプリケーション開発・映像制作の分野と作例、受付再開後の流れを紹介します。",
+			"locale": "ja",
+			"dimension": "prose",
+			"reviewedAt": "2026-12-28",
+			"reviewedBy": "agent",
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed",
+				"evidence": [
+					{
+						"type": "commit",
+						"reference": "6e29d31fc3763f6582a5b5744a456d2bafd83651",
+						"note": "public-candidate統合ツリーで抽出・照合した時制表現。owner確認待ち。"
+					}
+				]
+			},
+			"note": "制作依頼 index の休止案内とページ概要。"
+		},
+		{
+			"id": "stack-now-link-0266",
+			"path": "src/routes/profiles/StackPage.tsx",
+			"expression": "<TextLink href=\"/now\">現在地を見る</TextLink>",
+			"locale": "ja",
+			"dimension": "prose",
+			"reviewedAt": "2026-12-28",
+			"reviewedBy": "agent",
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed",
+				"evidence": [
+					{
+						"type": "commit",
+						"reference": "6e29d31fc3763f6582a5b5744a456d2bafd83651",
+						"note": "public-candidate統合ツリーで抽出・照合した時制表現。owner確認待ち。"
+					}
+				]
+			},
+			"note": "/now への導線リンク。JSX断片ごと抽出されるため行全体に束縛。"
+		},
+		{
+			"id": "stack-data-heading-0266",
+			"path": "src/routes/profiles/stack.ts",
+			"expression": "「現在地」のデータと表示",
+			"locale": "ja",
+			"dimension": "prose",
+			"reviewedAt": "2026-12-28",
+			"reviewedBy": "agent",
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed",
+				"evidence": [
+					{
+						"type": "commit",
+						"reference": "6e29d31fc3763f6582a5b5744a456d2bafd83651",
+						"note": "public-candidate統合ツリーで抽出・照合した時制表現。owner確認待ち。"
+					}
+				]
+			},
+			"note": "/stack ページの節見出し。「現在地」は /now の呼称。"
+		},
+		{
+			"id": "stack-data-provenance-0266",
+			"path": "src/routes/profiles/stack.ts",
+			"expression": "「現在地」と Storybook の見本は、同じプロジェクト一覧をもとにしています。公開ページには GitHub での活動も加わります。参照先は GitHub の main ブランチで、配備時の版とは異なる場合があります。",
+			"locale": "ja",
+			"dimension": "prose",
+			"reviewedAt": "2026-12-28",
+			"reviewedBy": "agent",
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed",
+				"evidence": [
+					{
+						"type": "commit",
+						"reference": "6e29d31fc3763f6582a5b5744a456d2bafd83651",
+						"note": "public-candidate統合ツリーで抽出・照合した時制表現。owner確認待ち。"
+					}
+				]
+			},
+			"note": "/stack のデータ出典説明。mainブランチ参照の但し書きを含む。"
+		},
+		{
+			"id": "stack-now-screen-0266",
+			"path": "src/routes/profiles/stack.ts",
+			"expression": "現在地の画面",
+			"locale": "ja",
+			"dimension": "prose",
+			"reviewedAt": "2026-12-28",
+			"reviewedBy": "agent",
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed",
+				"evidence": [
+					{
+						"type": "commit",
+						"reference": "6e29d31fc3763f6582a5b5744a456d2bafd83651",
+						"note": "public-candidate統合ツリーで抽出・照合した時制表現。owner確認待ち。"
+					}
+				]
+			},
+			"note": "/stack の画面説明ラベル。"
+		},
+		{
+			"id": "stack-now-open-0266",
+			"path": "src/routes/profiles/stack.ts",
+			"expression": "現在地を開いたとき",
+			"locale": "ja",
+			"dimension": "prose",
+			"reviewedAt": "2026-12-28",
+			"reviewedBy": "agent",
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed",
+				"evidence": [
+					{
+						"type": "commit",
+						"reference": "6e29d31fc3763f6582a5b5744a456d2bafd83651",
+						"note": "public-candidate統合ツリーで抽出・照合した時制表現。owner確認待ち。"
+					}
+				]
+			},
+			"note": "/stack の動作説明文。"
+		},
+		{
+			"id": "stack-now-dataflow-0266",
+			"path": "src/routes/profiles/stack.ts",
+			"expression": "「現在地」では getCurrentProjects が返したデータを NowPage に渡します。",
+			"locale": "ja",
+			"dimension": "prose",
+			"reviewedAt": "2026-12-28",
+			"reviewedBy": "agent",
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed",
+				"evidence": [
+					{
+						"type": "commit",
+						"reference": "6e29d31fc3763f6582a5b5744a456d2bafd83651",
+						"note": "public-candidate統合ツリーで抽出・照合した時制表現。owner確認待ち。"
+					}
+				]
+			},
+			"note": "/stack のデータフロー説明。関数名を含む内部寄りの記述。"
 		}
 	]
 }

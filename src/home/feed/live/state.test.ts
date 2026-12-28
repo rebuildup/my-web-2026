@@ -116,7 +116,7 @@ describe('readGitHubActivitySnapshot', () => {
 	it('preserves published releases independently of roster exclusions', () => {
 		const releases = [
 			release,
-			{ ...release, id: '43', repoId: 'rebuildup/my-web-2026', tag: 'v0.26.4' },
+			{ ...release, id: '43', repoId: 'rebuildup/my-web-2026', tag: 'v3' },
 		];
 		const snapshot = readGitHubActivitySnapshot({ ...base, releases });
 		expect(snapshot?.releases).toEqual(releases);

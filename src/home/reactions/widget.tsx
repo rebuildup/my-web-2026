@@ -1021,8 +1021,6 @@ function ReactionControls({ data }: ReactionsWidgetProps) {
 						className={css(noteSansSm, {
 							minWidth: '0',
 							overflow: 'hidden',
-							textOverflow: 'ellipsis',
-							whiteSpace: 'nowrap',
 						})}
 					>
 						まだ反応はありません。

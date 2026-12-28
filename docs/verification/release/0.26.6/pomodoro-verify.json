@@ -1,0 +1,59 @@
+{
+  "steps": [
+    {
+      "name": "initial",
+      "time": "15:00.00",
+      "progress": {
+        "stepId": 1,
+        "duration": 15,
+        "remainingMs": 900000
+      }
+    },
+    {
+      "name": "after-start-3s",
+      "time": "14:57.00",
+      "progress": {
+        "stepId": 1,
+        "duration": 15,
+        "remainingMs": 897016.7
+      }
+    },
+    {
+      "name": "paused",
+      "time": "14:56.53",
+      "dialogVisible": true,
+      "progress": {
+        "stepId": 1,
+        "duration": 15,
+        "remainingMs": 896533.4
+      }
+    },
+    {
+      "name": "after-reload",
+      "time": "14:56.53",
+      "progress": {
+        "stepId": 1,
+        "duration": 15,
+        "remainingMs": 896533.4
+      }
+    },
+    {
+      "name": "after-resume-3s",
+      "time": "14:53.55",
+      "progress": {
+        "stepId": 1,
+        "duration": 15,
+        "remainingMs": 893550.3
+      }
+    }
+  ],
+  "errors": [],
+  "verdict": {
+    "started": true,
+    "pauseDialogShown": true,
+    "pausedFrozen": true,
+    "restoredOnReload": true,
+    "stillPausedAfterReload": true,
+    "resumed": true
+  }
+}

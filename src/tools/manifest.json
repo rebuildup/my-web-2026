@@ -336,8 +336,8 @@
 		{
 			"slug": "pomodoro",
 			"display_name": "Pomodoro",
-			"description_ja": "ポモドーロ・テクニック用のタイマー。作業と休憩のサイクルを管理し、メモや YouTube の埋め込みも使えます。",
-			"description": "A pomodoro-technique timer: work / break cycles with notes, an image widget and a YouTube embed widget.",
+			"description_ja": "ポモドーロ・テクニック用のタイマー。作業と休憩のサイクルを管理し、一時停止から再開すると残り時間を引き継ぎ、再読み込み後も保存された区間と残り時間から再開できます。メモや YouTube の埋め込みも使えます。",
+			"description": "A pomodoro-technique timer for work / break cycles with notes, an image widget and a YouTube embed widget. Pausing then resuming keeps the remaining time, and a reload restores the saved step and remaining time so you can resume from there.",
 			"source": {
 				"canonical_repo": "https://github.com/rebuildup/tool-pomodoro.git",
 				"submodule_path": "external/pomodoro",

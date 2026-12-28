@@ -225,7 +225,7 @@ describe('publicProjects', () => {
 			'',
 			'[https://youtu.be/vcUXmDwI7PQ](https://youtu.be/vcUXmDwI7PQ)',
 		].join('\n');
-		const withEvidence = (evidence: string | null, links = [videoLink]) =>
+		const withEvidence = (evidence: string | null, links: NotionRecord['links'] = [videoLink]) =>
 			record({
 				sections: { ...record().sections, evidence },
 				links,
@@ -242,11 +242,46 @@ describe('publicProjects', () => {
 			expect(project?.evidenceMd).toContain(extra);
 		});
 
-		it('keeps authored prose even when it quotes the same links', () => {
+		it('keeps authored prose but drops a bare link line repeating §07', () => {
 			const prose =
 				'### Media\n\n試作を公開した。\n\n[https://youtu.be/vcUXmDwI7PQ](https://youtu.be/vcUXmDwI7PQ)';
 			const [project] = publicProjects(snapshot([withEvidence(prose)]));
-			expect(project?.evidenceMd).toBe(prose);
+			expect(project?.evidenceMd).toBe('### Media\n\n試作を公開した。');
+		});
+
+		// Issue #1748 re-audit — ae-a8n's evidence opens with bare
+		// `- [GitHub]` / `- [npm]` items naming the same destinations the
+		// Links section renders below; only the whole-line repeats go.
+		it('drops bare link items repeating the record links, keeps the rest', () => {
+			const links = [
+				{ kind: 'repo' as const, label: 'GitHub', url: 'https://github.com/o/r', displayOrder: 0 },
+				{
+					kind: 'other' as const,
+					label: 'npm',
+					url: 'https://www.npmjs.com/package/o-r',
+					displayOrder: 1,
+				},
+			];
+			const body = [
+				'- [GitHub](https://github.com/o/r)',
+				'- [npm](https://www.npmjs.com/package/o-r)',
+				'',
+				'### 関連資料',
+				'',
+				'- [README](https://github.com/o/r/blob/main/README.md)',
+				'- [報告書](https://example.com/report) — 詳細',
+			].join('\n');
+			const [project] = publicProjects(
+				snapshot([record({ sections: { ...record().sections, evidence: body }, links })]),
+			);
+			expect(project?.evidenceMd).toBe(
+				[
+					'### 関連資料',
+					'',
+					'- [README](https://github.com/o/r/blob/main/README.md)',
+					'- [報告書](https://example.com/report) — 詳細',
+				].join('\n'),
+			);
 		});
 
 		// multislicer carried the same inventory dump in `implementation`
@@ -258,6 +293,26 @@ describe('publicProjects', () => {
 			});
 			const [project] = publicProjects(snapshot([rec]));
 			expect(project?.implementationMd).toBeNull();
+		});
+
+		// kosen-procon-pv listed the same post twice — once as x.com and
+		// once as twitter.com — and the inventory dump check missed the
+		// pair because the hosts compare unequal. The URL identity
+		// collapses both spellings (and drops the ?s= share tracking).
+		it('treats x.com and twitter.com spellings of one status as the same link', () => {
+			const status = '361do_sleep/status/1845653703463989526';
+			const post = {
+				kind: 'other' as const,
+				label: null,
+				url: `https://x.com/${status}?s=20`,
+				displayOrder: 0,
+			};
+			const body = [
+				`[https://twitter.com/${status}](https://twitter.com/${status})`,
+				`[https://x.com/${status}](https://x.com/${status})`,
+			].join('\n');
+			const [project] = publicProjects(snapshot([withEvidence(body, [post])]));
+			expect(project?.evidenceMd).toBeNull();
 		});
 	});
 });

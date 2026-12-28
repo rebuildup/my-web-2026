@@ -851,6 +851,71 @@ describe('portfolio — CMS merge (Issue #765)', () => {
 				const project = await loader.loadPortfolioProject('cms-one');
 				expect(project?.implementationMd).toBe('実装の要点。');
 			});
+
+			// Issue #1748 re-audit — ae-a8n's evidence opens with bare
+			// `- [GitHub]` / `- [npm]` items naming the same destinations
+			// the merged Links list renders below. Surviving bodies drop
+			// those repeats but keep every other line.
+			it('drops bare link items that repeat the merged Links list', async () => {
+				await seedOne('cms-one', { display_order: 5 });
+				const loader = createD1PortfolioLoader(env, {
+					cmsProjects: [
+						cmsProject({
+							links: [
+								{
+									id: 'repo:0',
+									kind: 'repo',
+									label: 'GitHub',
+									url: 'https://github.com/o/r',
+									displayOrder: 0,
+								},
+							],
+							implementationMd: [
+								'- [GitHub](https://github.com/o/r)',
+								'',
+								'### 関連資料',
+								'',
+								'- [README](https://github.com/o/r/blob/main/README.md)',
+								'',
+								'実装の要点。',
+							].join('\n'),
+						}),
+					],
+				});
+				const project = await loader.loadPortfolioProject('cms-one');
+				expect(project?.implementationMd).toBe(
+					[
+						'### 関連資料',
+						'',
+						'- [README](https://github.com/o/r/blob/main/README.md)',
+						'',
+						'実装の要点。',
+					].join('\n'),
+				);
+			});
+
+			it('keeps a bare link item whose URL the Links list does not carry', async () => {
+				await seedOne('cms-one', { display_order: 5 });
+				const loader = createD1PortfolioLoader(env, {
+					cmsProjects: [
+						cmsProject({
+							links: [
+								{
+									id: 'repo:0',
+									kind: 'repo',
+									label: 'GitHub',
+									url: 'https://github.com/o/r',
+									displayOrder: 0,
+								},
+							],
+							implementationMd:
+								'- [GitHub](https://github.com/o/r)\n\n- [報告書](https://example.com/report)',
+						}),
+					],
+				});
+				const project = await loader.loadPortfolioProject('cms-one');
+				expect(project?.implementationMd).toBe('- [報告書](https://example.com/report)');
+			});
 		});
 	});
 });

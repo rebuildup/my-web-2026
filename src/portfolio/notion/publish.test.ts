@@ -343,6 +343,19 @@ describe('publicProjects', () => {
 			);
 		});
 
+		// stretch-v01 / flashbeat / aulymo-v02 close with a Notion
+		// bookmark residue — `- https://… (video/youtube)` — that the
+		// lexer cannot link, so the URL rendered as dead text.
+		it('linkifies a whole-line bare URL bookmark residue', () => {
+			const body = ['説明文。', '', '- https://youtu.be/D0pItdcPWqE (video/youtube)'].join('\n');
+			const [project] = publicProjects(snapshot([withEvidence(body, [])]));
+			expect(project?.evidenceMd).toBe(
+				['説明文。', '', '- [https://youtu.be/D0pItdcPWqE](https://youtu.be/D0pItdcPWqE)'].join(
+					'\n',
+				),
+			);
+		});
+
 		// stretch-v01 / flashbeat / aulymo-v02 open with the project
 		// title pasted twice in a row — adjacent junk, not structure.
 		it('collapses an adjacent repeated prose line', () => {

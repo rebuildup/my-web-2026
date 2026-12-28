@@ -262,6 +262,29 @@ export function withoutCanonicalLinkItems(
 }
 
 /**
+ * Rewrite a whole-line bare URL — the Notion bookmark residue the
+ * migration left as `- https://… (video/youtube)` — into a markdown
+ * link so the destination is actually clickable (stretch-v01,
+ * flashbeat, aulymo-v02 rendered the URL as inert text). The
+ * `(type/slug)` annotation is migration metadata, not content, and
+ * is dropped. Runs BEFORE the canonical/repeat passes so a residue
+ * line naming a §07 destination collapses like any other duplicate.
+ */
+const MD_BARE_URL_LINE =
+	/^(\s*(?:[-*+]\s+|\d+[.)]\s+)?)(https?:\/\/[^\s)]+)(\s+\([a-z0-9]+\/[a-z0-9-]+\))?\s*$/i;
+
+export function linkifyBareUrlLines(markdown: string): string {
+	let changed = false;
+	const out = markdown.split('\n').map((line) => {
+		const match = MD_BARE_URL_LINE.exec(line);
+		if (!match) return line;
+		changed = true;
+		return `${match[1]}[${match[2]}](${match[2]})`;
+	});
+	return changed ? out.join('\n') : markdown;
+}
+
+/**
  * A body that is only headings carries no authored statement — the
  * legacy migration left `### Media` shells behind after its link
  * inventory was stripped (13 public evidence sections). Such a body

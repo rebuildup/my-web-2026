@@ -41,6 +41,18 @@ function runJson(args) {
 	return { status: r.status, data: JSON.parse(r.stdout) };
 }
 
+// op: [find, replace] or [find, replace, nth] — replaces the nth
+// (1-based) occurrence of `find` so retargets can pick a specific JSX
+// attribute among same-text neighbours (e.g. a comment mention).
+function applyRetarget(text, [find, replace, nth = 1]) {
+	let idx = -1;
+	for (let i = 0; i < nth; i += 1) {
+		idx = text.indexOf(find, idx + 1);
+		assert.notEqual(idx, -1, `retarget anchor not found: ${find}`);
+	}
+	return text.slice(0, idx) + replace + text.slice(idx + find.length);
+}
+
 describe('check-ui-contract', () => {
 	it('real contract JSON is well-formed and declares all clauses', () => {
 		const contract = JSON.parse(readFileSync(REAL_CONTRACT, 'utf8'));
@@ -166,6 +178,21 @@ describe('check-ui-contract', () => {
 					['platformTabStyle', 'unrelatedSectionSurfaceA'],
 					['layerTabStyle', 'unrelatedSectionSurfaceB'],
 				],
+				// Swap the applying target while keeping every declaration
+				// name and violation count identical: the tab buttons become
+				// plain buttons and the flow rail renders as a list. The
+				// first `role="tab"` match is a comment, so each JSX
+				// attribute is the 2nd remaining match when its turn comes.
+				retarget: [
+					['role="tab"', 'role="button"', 2],
+					['role="tab"', 'role="button"', 2],
+					['as="ol"', 'as="ul"', 1],
+				],
+				expectLiveAnchors: [
+					/decl:platformTabStyle@role:button/,
+					/decl:layerTabStyle@role:button/,
+					/decl:flowRailStyle#& li::before@as:ul/,
+				],
 			},
 			{
 				path: 'src/routes/activity/Timeline.tsx',
@@ -173,6 +200,28 @@ describe('check-ui-contract', () => {
 					['compactItemClassName', 'unrelatedSectionRowA'],
 					['featureItemClassName', 'unrelatedSectionRowB'],
 					['yearPillClassName', 'unrelatedSectionPill'],
+				],
+				// Same declarations, same counts — but the chronology rows
+				// lose their timeline-item marker and the year pill moves
+				// onto a plain div.
+				retarget: [
+					[
+						'className={featureItemClassName} data-timeline-item={item.id}',
+						'className={featureItemClassName}',
+					],
+					[
+						'className={compactItemClassName} data-timeline-item={item.id}',
+						'className={compactItemClassName}',
+					],
+					[
+						'<span className={yearPillClassName}>{year.year}</span>',
+						'<div className={yearPillClassName}>{year.year}</div>',
+					],
+				],
+				expectLiveAnchors: [
+					/decl:featureItemClassName#&::before@tag:li/,
+					/decl:compactItemClassName#&::before@tag:li/,
+					/decl:yearPillClassName@tag:div/,
 				],
 			},
 		];
@@ -253,6 +302,36 @@ describe('check-ui-contract', () => {
 				legacy.status,
 				0,
 				`${c.path}: count-only signature was expected to accept the same-count replacement`,
+			);
+			writeFileSync(file.abs, file.text);
+
+			// Applying-target swap: restore the declarations verbatim and move
+			// only the JSX application onto unrelated elements. Declaration
+			// names and signature counts are unchanged, so the count-only
+			// model must still accept while the usage-site anchor rejects.
+			let retargeted = file.text;
+			for (const op of c.retarget ?? []) retargeted = applyRetarget(retargeted, op);
+			writeFileSync(file.abs, retargeted);
+			const swapped = runJson(['--root', dir, '--contract', join(dir, 'anchored.json')]);
+			assert.equal(
+				swapped.status,
+				1,
+				`${c.path}: applying-target swap must fail the anchored contract`,
+			);
+			const liveAnchors = swapped.data.violations
+				.filter((v) => v.file === pathMap.get(c.path))
+				.map((v) => v.anchor ?? '');
+			for (const expected of c.expectLiveAnchors ?? []) {
+				assert.ok(
+					liveAnchors.some((a) => expected.test(a)),
+					`${c.path}: expected a live violation anchored at ${expected}; got ${liveAnchors.join(', ')}`,
+				);
+			}
+			const swappedLegacy = runJson(['--root', dir, '--contract', join(dir, 'legacy.json')]);
+			assert.equal(
+				swappedLegacy.status,
+				0,
+				`${c.path}: count-only signature accepted the applying-target swap`,
 			);
 			writeFileSync(file.abs, file.text);
 		}

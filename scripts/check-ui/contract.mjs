@@ -404,9 +404,11 @@ function checkJsx(node, file, sf, constCss) {
 	}
 }
 
+const sourceFiles = new Map(); // rel -> SourceFile (for usage-site anchors)
 for (const { abs, rel } of files) {
 	const text = readFileSync(abs, 'utf8');
 	const sf = ts.createSourceFile(abs, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+	sourceFiles.set(rel, sf);
 	const relScan = toPosix(relative(SRC, abs));
 	const constCss = buildConstCssMap(sf);
 
@@ -473,6 +475,85 @@ const deduped = violations.filter((v) => {
 	seen.add(k);
 	return true;
 });
+
+// ---------- usage-site anchor refinement ----------
+// A `decl:<name>` anchor binds the violation to its owning declaration, but
+// the declaration's NAME alone does not prove the style still lands on the
+// construct the allowlist reason describes (a tab rail, a chronology row).
+// When the declaration is applied through a JSX `className`/`class`
+// attribute in the same file, append `@<marker>` naming the application
+// target — `role:<v>` first, then `data:<attr>`, then `as:<v>`, else the
+// element tag — so retargeting the same declarations at an unrelated
+// section changes the anchor and the scoped signature stops matching.
+function jsxUsageMarker(opening, sf) {
+	const attrs = opening.attributes.properties;
+	const attrValue = (wanted) => {
+		for (const a of attrs) {
+			if (!ts.isJsxAttribute(a) || propName(a.name) !== wanted) continue;
+			const init = a.initializer;
+			if (init && ts.isStringLiteral(init)) return init.text;
+		}
+		return null;
+	};
+	const role = attrValue('role');
+	if (role) return `role:${role}`;
+	for (const a of attrs) {
+		if (!ts.isJsxAttribute(a)) continue;
+		const n = propName(a.name);
+		if (n?.startsWith('data-')) return `data:${n.slice(5)}`;
+	}
+	const as = attrValue('as');
+	if (as) return `as:${as}`;
+	const tag = opening.tagName.getText(sf);
+	return `tag:${tag}`;
+}
+
+function declUsageMarkers(sf, name) {
+	const markers = new Set();
+	const usesName = (node) => {
+		let found = false;
+		const scan = (n) => {
+			if (ts.isIdentifier(n) && n.text === name) found = true;
+			ts.forEachChild(n, scan);
+		};
+		scan(node);
+		return found;
+	};
+	const visit = (node) => {
+		if (ts.isJsxSelfClosingElement(node) || ts.isJsxOpeningElement(node)) {
+			for (const attr of node.attributes.properties) {
+				if (!ts.isJsxAttribute(attr)) continue;
+				const an = propName(attr.name);
+				if (an !== 'className' && an !== 'class') continue;
+				const init = attr.initializer;
+				if (!init) continue;
+				const expr = ts.isJsxExpression(init) ? init.expression : init;
+				if (expr && usesName(expr)) markers.add(jsxUsageMarker(node, sf));
+			}
+		}
+		ts.forEachChild(node, visit);
+	};
+	visit(sf);
+	return [...markers].sort();
+}
+
+const DECL_ANCHOR = /^decl:([^#@]+)/;
+const markerCache = new Map(); // "file:name" -> markers[]
+for (const v of deduped) {
+	if (!v.anchor) continue;
+	const m = DECL_ANCHOR.exec(v.anchor);
+	if (!m) continue;
+	const sf = sourceFiles.get(v.file);
+	if (!sf) continue;
+	const cacheKey = `${v.file}:${m[1]}`;
+	let markers = markerCache.get(cacheKey);
+	if (!markers) {
+		markers = declUsageMarkers(sf, m[1]);
+		markerCache.set(cacheKey, markers);
+	}
+	if (markers.length === 0) continue;
+	v.anchor = `${v.anchor}@${markers.join('+')}`;
+}
 
 // ---------- signature-based allowlist ----------
 // An entry waives EXACTLY the violations it records:

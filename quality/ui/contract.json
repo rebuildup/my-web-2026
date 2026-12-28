@@ -623,21 +623,21 @@
 			"signatures": {
 				"backgroundColor: bg.canvas": {
 					"anchors": {
-						"decl:layerTabStyle": 1,
-						"decl:platformTabStyle": 1
+						"decl:layerTabStyle@role:tab": 1,
+						"decl:platformTabStyle@role:tab": 1
 					}
 				},
 				"paddingBlock on surface object": {
 					"anchors": {
-						"decl:layerTabStyle": 1,
-						"decl:platformTabStyle": 1
+						"decl:layerTabStyle@role:tab": 1,
+						"decl:platformTabStyle@role:tab": 1
 					}
 				},
 				"surface + block padding/min-height outside PageSection": {
 					"anchors": {
-						"decl:flowRailStyle#& li::before": 1,
-						"decl:layerTabStyle": 1,
-						"decl:platformTabStyle": 1
+						"decl:flowRailStyle#& li::before@as:ol": 1,
+						"decl:layerTabStyle@role:tab": 1,
+						"decl:platformTabStyle@role:tab": 1
 					}
 				}
 			}
@@ -827,14 +827,14 @@
 			"signatures": {
 				"paddingBlock on surface object": {
 					"anchors": {
-						"decl:yearPillClassName": 1
+						"decl:yearPillClassName@tag:span": 1
 					}
 				},
 				"surface + block padding/min-height outside PageSection": {
 					"anchors": {
-						"decl:compactItemClassName#&::before": 1,
-						"decl:featureItemClassName#&::before": 1,
-						"decl:yearPillClassName": 1
+						"decl:compactItemClassName#&::before@data:timeline-item": 1,
+						"decl:featureItemClassName#&::before@data:timeline-item": 1,
+						"decl:yearPillClassName@tag:span": 1
 					}
 				}
 			}

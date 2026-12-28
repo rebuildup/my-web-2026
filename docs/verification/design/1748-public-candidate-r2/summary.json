@@ -1,0 +1,16 @@
+{
+  "issue": 1748,
+  "candidate": "public-candidate",
+  "fixedSha": "b04418e4741e58cac0ef0425be847eca5f7830c0",
+  "capturedAgainst": "vite preview of the cf build output at b04418e47 (local D1 .tmp/d1state, production portfolio_media covers migrated)",
+  "viewports": [390, 1280, "1024 portfolio only"],
+  "notes": [
+    "390/1280-tools_pomodoro-running: consent control suppressed on the embeddable tool shell; dock controls visible",
+    "390/1280-tools_prototype: ProtoType header stacks into two rows below 640px (submodule 0789eb5)",
+    "portfolio_*: coverless tiles resolved by the legacy-thumbnails migration (35 portfolio_media rows on production D1+R2)",
+    "portfolio_multislicer / portfolio_ugoita: auto-generated link-dump section bodies now project as absent",
+    "390-activity: archive pager is a 3-page window with icon-only prev/next, single row at 390px",
+    "design-system parts: 04 面 tone-matrix entry nested under the 面 chapter"
+  ],
+  "files": "all *.webp in this directory, fullPage captures"
+}

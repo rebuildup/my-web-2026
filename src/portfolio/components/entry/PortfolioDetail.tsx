@@ -84,7 +84,6 @@ const adjacentTitleClassName = css({
 
 const SECTION_DEFINITIONS: ReadonlyArray<{
 	id: string;
-	eyebrow: string;
 	title: string;
 	field: keyof Pick<
 		PortfolioProject,
@@ -98,37 +97,31 @@ const SECTION_DEFINITIONS: ReadonlyArray<{
 }> = [
 	{
 		id: 'motivation',
-		eyebrow: '01',
 		title: '動機 / Motivation',
 		field: 'motivationMd',
 	},
 	{
 		id: 'architecture',
-		eyebrow: '02',
 		title: '設計 / Architecture',
 		field: 'architectureMd',
 	},
 	{
 		id: 'constraints',
-		eyebrow: '03',
 		title: '制約 / Constraints',
 		field: 'constraintsMd',
 	},
 	{
 		id: 'implementation',
-		eyebrow: '04',
 		title: '実装 / Implementation',
 		field: 'implementationMd',
 	},
 	{
 		id: 'evidence',
-		eyebrow: '05',
 		title: '成果 / Evidence',
 		field: 'evidenceMd',
 	},
 	{
 		id: 'retrospective',
-		eyebrow: '06',
 		title: '振り返り / Retrospective',
 		field: 'retrospectiveMd',
 	},
@@ -177,6 +170,25 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 	// `Period` label claims a recorded period while showing nothing, so
 	// the pair is dropped exactly as `Role` is.
 	const hasPeriod = project.periodLabel !== null && project.periodLabel.trim() !== '';
+	// Issue #1748 — the eyebrow numbers are the page's chapter sequence,
+	// so they count what actually renders: an empty body is omitted and a
+	// body that only repeats the hero summary adds a second saying of the
+	// same sentence (ugoita's 「動機」 was the summary verbatim). Numbering
+	// stays consecutive — `01, 05, 07` read as missing chapters.
+	const summaryLines = new Set(
+		project.summary
+			.split('\n')
+			.map((line) => line.trim())
+			.filter((line) => line.length > 0),
+	);
+	const bodySections = SECTION_DEFINITIONS.flatMap((section) => {
+		const body = project[section.field];
+		const text = body?.trim();
+		if (!text || text === project.summary.trim() || summaryLines.has(text)) {
+			return [];
+		}
+		return [{ section, body: body ?? '' }];
+	});
 	// Issue #1278 — the hero split and the no-media fallback render the
 	// same role/period `<dl>`; one element keeps the two branches from
 	// drifting (and from doubling the C-4 grid signature).
@@ -332,30 +344,26 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 							    the asset. */}
 						<PortfolioEvidenceNotice evidenceStatus={project.evidenceStatus} />
 					</PageSection>
-					{SECTION_DEFINITIONS.map((section) => {
-						const body = project[section.field];
-						if (!body || body.trim() === '') return null;
-						return (
-							<PageSection
-								key={section.id}
-								labelledBy={`portfolio-section-${section.id}`}
-								name="prose"
-							>
-								{/* Issue #1149 — the markdown body sections are the
-								    PROSE sections the composition contract's
-								    CL-11 exemption is scoped to. Naming them
-								    makes the exemption exact: the hero, the
-								    links section and the adjacent-works section
-								    are still judged. */}
-								<SectionHeading
-									id={`portfolio-section-${section.id}`}
-									eyebrow={section.eyebrow}
-									title={section.title}
-								/>
-								<PortfolioMarkdown source={body} />
-							</PageSection>
-						);
-					})}
+					{bodySections.map(({ section, body }, index) => (
+						<PageSection
+							key={section.id}
+							labelledBy={`portfolio-section-${section.id}`}
+							name="prose"
+						>
+							{/* Issue #1149 — the markdown body sections are the
+							    PROSE sections the composition contract's
+							    CL-11 exemption is scoped to. Naming them
+							    makes the exemption exact: the hero, the
+							    links section and the adjacent-works section
+							    are still judged. */}
+							<SectionHeading
+								id={`portfolio-section-${section.id}`}
+								eyebrow={String(index + 1).padStart(2, '0')}
+								title={section.title}
+							/>
+							<PortfolioMarkdown source={body} />
+						</PageSection>
+					))}
 					{project.links.length > 0 ? (
 						<PageSection labelledBy="portfolio-section-links" tone="sunken">
 							{/* Issue #1166 — the links are SUPPORTING material: a
@@ -364,7 +372,11 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 							    reading surface, and the markdown's own headings
 							    already divide it), and the related works below lift
 							    off the page as its last statement. */}
-							<SectionHeading id="portfolio-section-links" eyebrow="07" title="Links" />
+							<SectionHeading
+								id="portfolio-section-links"
+								eyebrow={String(bodySections.length + 1).padStart(2, '0')}
+								title="Links"
+							/>
 							<Stack as="ul" gap="3" className={listResetClassName}>
 								{project.links.map((link) => {
 									const destination = reviewedDestination(link.url);

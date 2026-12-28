@@ -95,3 +95,49 @@ describe('PortfolioDetail — the role row (Issue #813)', () => {
 		}
 	});
 });
+
+describe('PortfolioDetail — chapter numbering (Issue #1748)', () => {
+	const link = {
+		id: 'l-1',
+		kind: 'repo' as const,
+		label: 'GitHub',
+		url: 'https://github.com/example/repo',
+		displayOrder: 0,
+	};
+	const eyebrowsOf = (html: string) => [...html.matchAll(/>(0\d)<\/span>/g)].map((m) => m[1]);
+
+	it('numbers only the chapters that render, with Links last', () => {
+		const html = renderToStaticMarkup(
+			<PortfolioDetail
+				project={project({
+					motivationMd: 'Why it exists.',
+					implementationMd: 'Built it.',
+					evidenceMd: 'Measured.',
+					links: [link],
+				})}
+				adjacent={adjacent}
+			/>,
+		);
+		// motivation / implementation / evidence render as 01–03 and the
+		// links band follows as 04 — the empty architecture, constraints
+		// and retrospective chapters leave no 05/07 gap behind.
+		expect(eyebrowsOf(html)).toEqual(['01', '02', '03', '04']);
+		expect(html).toContain('id="portfolio-section-links"');
+	});
+
+	it('omits a body that only repeats the hero summary', () => {
+		const html = renderToStaticMarkup(
+			<PortfolioDetail
+				project={project({
+					summary: 'Same sentence.',
+					motivationMd: 'Same sentence.',
+					evidenceMd: 'Distinct evidence.',
+					links: [link],
+				})}
+				adjacent={adjacent}
+			/>,
+		);
+		expect(html).not.toContain('id="portfolio-section-motivation"');
+		expect(eyebrowsOf(html)).toEqual(['01', '02']);
+	});
+});

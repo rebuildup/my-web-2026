@@ -200,6 +200,55 @@ describe('publicProjects', () => {
 		const [project] = publicProjects(snapshot([record({ role: '' })]));
 		expect(project?.role).toBeNull();
 	});
+
+	// Issue #1748 re-audit — the legacy migration wrote each record's
+	// link inventory into `evidence` as `### Media` / `### Links` dumps
+	// of bare URLs the §07 list and the video facade already render.
+	// ugoita's page showed the same video URL four times under one
+	// embed. A body that is ONLY headings plus links already covered
+	// by the record's own links projects as no evidence at all.
+	describe('evidence link dumps', () => {
+		const videoLink = {
+			kind: 'video' as const,
+			label: null,
+			url: 'https://youtu.be/vcUXmDwI7PQ',
+			displayOrder: 0,
+		};
+		const dump = [
+			'### Media',
+			'',
+			'[https://www.youtube.com/watch?v=vcUXmDwI7PQ](https://www.youtube.com/watch?v=vcUXmDwI7PQ)',
+			'',
+			'[https://www.youtube.com/watch?v=vcUXmDwI7PQ](https://www.youtube.com/watch?v=vcUXmDwI7PQ)',
+			'',
+			'### Links',
+			'',
+			'[https://youtu.be/vcUXmDwI7PQ](https://youtu.be/vcUXmDwI7PQ)',
+		].join('\n');
+		const withEvidence = (evidence: string | null, links = [videoLink]) =>
+			record({
+				sections: { ...record().sections, evidence },
+				links,
+			});
+
+		it('projects a covered link dump as no evidence', () => {
+			const [project] = publicProjects(snapshot([withEvidence(dump)]));
+			expect(project?.evidenceMd).toBeNull();
+		});
+
+		it('keeps an uncovered link, because it is not a §07 duplicate', () => {
+			const extra = '[https://example.com/report](https://example.com/report)';
+			const [project] = publicProjects(snapshot([withEvidence(`${dump}\n\n${extra}`)]));
+			expect(project?.evidenceMd).toContain(extra);
+		});
+
+		it('keeps authored prose even when it quotes the same links', () => {
+			const prose =
+				'### Media\n\n試作を公開した。\n\n[https://youtu.be/vcUXmDwI7PQ](https://youtu.be/vcUXmDwI7PQ)';
+			const [project] = publicProjects(snapshot([withEvidence(prose)]));
+			expect(project?.evidenceMd).toBe(prose);
+		});
+	});
 });
 
 describe('hasPublishedMediaKey', () => {

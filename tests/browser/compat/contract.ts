@@ -81,8 +81,8 @@ export const COMPAT_ROUTES: ReadonlyArray<CompatRoute> = [
 		slug: 'portfolio',
 		label: 'ポートフォリオ',
 		// Issue #1556 rebuilt the page header — the canonical h1 is the
-		// Latin surface title, not the old Japanese hero phrase.
-		h1: /^Portfolio$/,
+		// Japanese surface title the catalogue views render.
+		h1: /^制作物$/,
 		nav: 'present',
 		main: 'main',
 		skipLink: false,

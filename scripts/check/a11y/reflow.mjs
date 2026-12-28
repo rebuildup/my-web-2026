@@ -576,15 +576,6 @@ export const SHIPPED_DECLARATION_EXCLUSIONS = [
 		reason: 'a key label in the key table is one short token that must stay on a single line',
 	},
 	{
-		id: 'keyboard-diagram-canvas',
-		file: 'src/keyboard/components/KeyboardDiagram.tsx',
-		property: 'min-width',
-		value: '710px',
-		occurrences: 1,
-		reason:
-			'the key diagram canvas is wider than the reflow budget on purpose: it lives inside the named ScrollRegion, and that named scroll region is the contract that lets a wide diagram scroll instead of squeezing the page',
-	},
-	{
 		id: 'keyboard-key-table',
 		file: 'src/keyboard/components/KeyboardPage.tsx',
 		property: 'min-width',

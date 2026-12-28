@@ -29,6 +29,25 @@ describe('ABOUT_LINK_GROUPS', () => {
 });
 
 describe('ABOUT_LINKS rows', () => {
+	// The owner README distinguishes development and creative work.
+	// AtCoder's rebuild profile independently links back to 361do_sleep.
+	it.each([
+		['x-tech', 'https://x.com/361do_sleep', '@361do_sleep'],
+		['x-design', 'https://x.com/361do_design', '@361do_design'],
+		['booth', 'https://361do.booth.pm/', '361doのBOOTH'],
+		['atcoder', 'https://atcoder.jp/users/rebuild', 'rebuild'],
+	])(
+		'takes %s to the documented owner and displays the matching identity',
+		(id, url, description) => {
+			expect(ABOUT_LINKS.find((link) => link.id === id)).toMatchObject({ url, description });
+		},
+	);
+
+	it('does not reintroduce an ambiguous X profile or a duplicate alias', () => {
+		const x = ABOUT_LINKS.filter((link) => link.url.startsWith('https://x.com/'));
+		expect(x.map((link) => link.id).sort()).toEqual(['x-design', 'x-tech']);
+	});
+
 	it.each(ABOUT_LINKS.map((link) => [link.id, link] as const))(
 		'%s carries an absolute https URL or an internal path',
 		(_id, link) => {

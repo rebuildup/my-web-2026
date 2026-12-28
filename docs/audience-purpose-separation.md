@@ -61,9 +61,9 @@ Miro の 5 つの語は「公開する主張」ではなく、編集者が訪問
 
 | 導線 | 接続先 | 根拠の正本 | 書いてよいこと |
 | --- | --- | --- | --- |
-| 実作品 | /portfolio の公開 project、/projects/dotfiles の導入記事、/tools の tool | 公開されている成果物そのもの | 公開済みの内容と、その能把えた範囲 |
+| 実作品 | /portfolio の公開 project、/projects/dotfiles の導入記事、/tools の tool | 公開されている成果物そのもの | 公開済みの内容と、本人が担当した範囲 |
 | 履歴 | /about の person facts | docs/personal/domain.md | 経歴・期間・位置づけ。評価や称賛は書かない |
-| 問い合わせ | /contact の re-verified 済み channel | src/contact/ の判定結果 | 用途と channel。未検証の channel は書かない |
+| 問い合わせ | /contact の用件別プロフィール | src/contact/channels.json と src/about/profile/links.ts | 用途と公開先。メッセージの送信可否や返信は保証しない |
 
 - 実例: 「何を作ったか」を書くときは実作品へ、「いつから何をする人か」を書くときは履歴へ接続する。
 - 反例: 実作品・履歴・問い合わせのどれにも接続しない、意見だけの段落。

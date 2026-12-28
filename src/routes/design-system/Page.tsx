@@ -180,12 +180,19 @@ function Hero() {
  * including the unnumbered tone matrix (which anchors to its first
  * band). Numbers match the eyebrow numbering where one exists.
  */
-const SECTION_INDEX: readonly { readonly href: string; readonly label: string }[] = [
+const SECTION_INDEX: readonly {
+	readonly href: string;
+	readonly label: string;
+	readonly children?: readonly { readonly href: string; readonly label: string }[];
+}[] = [
 	{ href: '#design-system-color', label: '01 色' },
 	{ href: '#design-system-typography', label: '02 文字' },
 	{ href: '#design-system-spacing', label: '03 余白' },
-	{ href: '#design-system-surface', label: '04 面' },
-	{ href: '#tone-matrix-ground', label: '04 面の背景とパネル' },
+	{
+		href: '#design-system-surface',
+		label: '04 面',
+		children: [{ href: '#tone-matrix-ground', label: '面の背景とパネル' }],
+	},
 	{ href: '#design-system-states', label: '05 操作' },
 	{ href: '#design-system-status', label: '06 状態と分類' },
 	{ href: '#design-system-image', label: '07 画像' },
@@ -200,28 +207,50 @@ function SectionIndex() {
 			<Cluster as="ul" gap="2" className={cx(listResetClassName, css({ marginBlockStart: '3' }))}>
 				{SECTION_INDEX.map((item) => (
 					<li key={item.href}>
-						<Button
-							as="a"
-							href={item.href}
-							variant="secondary"
-							size="sm"
-							className={css({
-								minHeight: '8',
-								borderRadius: 'full',
-								fontFamily: 'mono',
-								fontSize: 'xs',
-								fontWeight: '400',
-								letterSpacing: '0.04em',
-								color: 'text.muted',
-								_hover: { borderColor: 'border.strong', color: 'text.default' },
-							})}
-						>
-							{item.label}
-						</Button>
+						<IndexLink item={item} />
+						{item.children?.length ? (
+							<Cluster
+								as="ul"
+								gap="2"
+								className={cx(
+									listResetClassName,
+									css({ marginBlockStart: '2', paddingInlineStart: '4' }),
+								)}
+							>
+								{item.children.map((child) => (
+									<li key={child.href}>
+										<IndexLink item={child} />
+									</li>
+								))}
+							</Cluster>
+						) : null}
 					</li>
 				))}
 			</Cluster>
 		</nav>
+	);
+}
+
+function IndexLink({ item }: { item: { readonly href: string; readonly label: string } }) {
+	return (
+		<Button
+			as="a"
+			href={item.href}
+			variant="secondary"
+			size="sm"
+			className={css({
+				minHeight: '8',
+				borderRadius: 'full',
+				fontFamily: 'mono',
+				fontSize: 'xs',
+				fontWeight: '400',
+				letterSpacing: '0.04em',
+				color: 'text.muted',
+				_hover: { borderColor: 'border.strong', color: 'text.default' },
+			})}
+		>
+			{item.label}
+		</Button>
 	);
 }
 

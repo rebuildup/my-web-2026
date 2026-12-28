@@ -674,7 +674,7 @@ test.describe('/design-system — the reaction picker dialog fixture (Issue #394
 			['02 文字', 'design-system-typography'],
 			['03 余白', 'design-system-spacing'],
 			['04 面', 'design-system-surface'],
-			['04 面の背景とパネル', 'tone-matrix-ground'],
+			['面の背景とパネル', 'tone-matrix-ground'],
 			['05 操作', 'design-system-states'],
 			['06 状態と分類', 'design-system-status'],
 			['07 画像', 'design-system-image'],

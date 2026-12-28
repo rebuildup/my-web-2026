@@ -248,6 +248,17 @@ describe('publicProjects', () => {
 			const [project] = publicProjects(snapshot([withEvidence(prose)]));
 			expect(project?.evidenceMd).toBe(prose);
 		});
+
+		// multislicer carried the same inventory dump in `implementation`
+		// — the rule is section-agnostic.
+		it('projects a covered implementation dump as no implementation', () => {
+			const rec = record({
+				sections: { ...record().sections, implementation: dump },
+				links: [videoLink],
+			});
+			const [project] = publicProjects(snapshot([rec]));
+			expect(project?.implementationMd).toBeNull();
+		});
 	});
 });
 

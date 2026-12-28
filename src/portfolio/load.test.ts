@@ -804,5 +804,53 @@ describe('portfolio — CMS merge (Issue #765)', () => {
 			]);
 			expect(project?.media[0]?.isCover).toBe(true);
 		});
+
+		// Issue #1748 re-audit — the legacy migration's bare-link
+		// inventory dumps reached `implementation` (multislicer) as well
+		// as `evidence`. The merge judges EVERY section body against the
+		// union of both stores' link lists, and a dump never beats
+		// authored prose in the other store.
+		describe('auto-generated link dumps', () => {
+			const DUMP = [
+				'### Links',
+				'',
+				'[https://example.com/a](https://example.com/a)',
+				'[https://example.com/b](https://example.com/b)',
+			].join('\n');
+
+			async function seedD1Links(id: string) {
+				const now = Date.now();
+				for (const [index, url] of ['https://example.com/a', 'https://example.com/b'].entries()) {
+					await env.DB.prepare(
+						'INSERT INTO portfolio_link (id, project_id, kind, label, url, display_order, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)',
+					)
+						.bind(`dump-${index}`, id, 'other', null, url, index, now)
+						.run();
+				}
+			}
+
+			it('drops a section dump whose URLs the D1 links already carry', async () => {
+				const id = await seedOne('cms-one', { display_order: 5 });
+				await seedD1Links(id);
+				const loader = createD1PortfolioLoader(env, {
+					cmsProjects: [cmsProject({ implementationMd: DUMP })],
+				});
+				const project = await loader.loadPortfolioProject('cms-one');
+				expect(project?.implementationMd).toBeNull();
+			});
+
+			it('lets a dumped CMS body yield to authored D1 prose', async () => {
+				const id = await seedOne('cms-one', { display_order: 5 });
+				await seedD1Links(id);
+				await env.DB.prepare('UPDATE portfolio_project SET implementation_md = ?1 WHERE id = ?2')
+					.bind('実装の要点。', id)
+					.run();
+				const loader = createD1PortfolioLoader(env, {
+					cmsProjects: [cmsProject({ implementationMd: DUMP })],
+				});
+				const project = await loader.loadPortfolioProject('cms-one');
+				expect(project?.implementationMd).toBe('実装の要点。');
+			});
+		});
 	});
 });

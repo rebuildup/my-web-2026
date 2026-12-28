@@ -260,3 +260,55 @@ export function withoutCanonicalLinkItems(
 		.replace(/\n{3,}/g, '\n\n')
 		.replace(/^\n+|\n+$/g, '');
 }
+
+/**
+ * A body that is only headings carries no authored statement — the
+ * legacy migration left `### Media` shells behind after its link
+ * inventory was stripped (13 public evidence sections). Such a body
+ * projects as no section at all.
+ */
+export function isHeadingOnlyBody(markdown: string): boolean {
+	const content = markdown
+		.split('\n')
+		.map((line) => line.trim())
+		.filter((line) => line.length > 0);
+	return content.length > 0 && content.every((line) => MD_HEADING_LINE.test(line));
+}
+
+/**
+ * Collapse the migration's repeated lines inside an authored body
+ * (Issue #1748 re-audit, same root as the link dumps). Two shapes
+ * recur: the SAME bare link line pasted twice (ch4nge / propose /
+ * usoto / tokimeki / foldlayers — one video URL listed again further
+ * down), and a title or rule pasted twice in a row (stretch-v01 /
+ * flashbeat / aulymo-v02 / seishun / kosen-fes-2025). A bare link
+ * line already seen anywhere earlier in the body is a repeat; any
+ * other non-empty line identical to the previous non-empty line is
+ * adjacent junk. Prose that merely mentions a URL inline is untouched.
+ */
+export function withoutRepeatedLines(markdown: string): string {
+	const seenLinks = new Set<string>();
+	let previousContent = '';
+	let removed = false;
+	const kept = markdown.split('\n').filter((line) => {
+		const trimmed = line.trim();
+		if (trimmed.length === 0) return true;
+		if (MD_BARE_LINK_LINE.test(trimmed)) {
+			if (seenLinks.has(trimmed)) {
+				removed = true;
+				return false;
+			}
+			seenLinks.add(trimmed);
+		} else if (trimmed === previousContent && !MD_HEADING_LINE.test(trimmed)) {
+			removed = true;
+			return false;
+		}
+		previousContent = trimmed;
+		return true;
+	});
+	if (!removed) return markdown;
+	return kept
+		.join('\n')
+		.replace(/\n{3,}/g, '\n\n')
+		.replace(/^\n+|\n+$/g, '');
+}

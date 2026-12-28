@@ -314,6 +314,50 @@ describe('publicProjects', () => {
 			const [project] = publicProjects(snapshot([withEvidence(body, [post])]));
 			expect(project?.evidenceMd).toBeNull();
 		});
+
+		// The migration also left `### Media` shells — a body that is
+		// only a heading once its link inventory is gone. Thirteen
+		// public evidence sections rendered an empty heading.
+		it('projects a heading-only body as no section', () => {
+			const [project] = publicProjects(snapshot([withEvidence('### Media', [])]));
+			expect(project?.evidenceMd).toBeNull();
+		});
+
+		// ch4nge / propose / usoto pasted the same bare link line twice
+		// inside authored bodies; the second occurrence is residue.
+		it('collapses a bare link line repeated inside the body', () => {
+			const link =
+				'[https://www.youtube.com/watch?v=rKprmWQP7l0](https://www.youtube.com/watch?v=rKprmWQP7l0)';
+			const body = [
+				link,
+				'',
+				link,
+				'',
+				'三途くお 様',
+				'',
+				'[https://x.com/snzkuo](https://x.com/snzkuo)',
+			].join('\n');
+			const [project] = publicProjects(snapshot([withEvidence(body, [])]));
+			expect(project?.evidenceMd).toBe(
+				[link, '', '三途くお 様', '', '[https://x.com/snzkuo](https://x.com/snzkuo)'].join('\n'),
+			);
+		});
+
+		// stretch-v01 / flashbeat / aulymo-v02 open with the project
+		// title pasted twice in a row — adjacent junk, not structure.
+		it('collapses an adjacent repeated prose line', () => {
+			const body = [
+				'Aeエフェクトプラグイン Stretch',
+				'',
+				'Aeエフェクトプラグイン Stretch',
+				'',
+				'AeでAviutlの引き伸ばしを再現しました。',
+			].join('\n');
+			const [project] = publicProjects(snapshot([withEvidence(body, [])]));
+			expect(project?.evidenceMd).toBe(
+				['Aeエフェクトプラグイン Stretch', '', 'AeでAviutlの引き伸ばしを再現しました。'].join('\n'),
+			);
+		});
 	});
 });
 

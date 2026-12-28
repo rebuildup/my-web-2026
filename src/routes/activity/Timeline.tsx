@@ -691,7 +691,7 @@ const pagerRowClassName = css({
 	flexWrap: 'wrap',
 	alignItems: 'center',
 	justifyContent: 'center',
-	gap: '2',
+	gap: '1',
 	margin: '0',
 	marginBlockStart: '5',
 });
@@ -806,18 +806,13 @@ export function ArchiveView({
 								onClick={() => onPage(slice.page - 1)}
 								icon={<MaterialSymbol d={ARROW_BACK_PATH} size={14} />}
 								aria-label="前へ（前のページ）"
-							>
-								前へ
-							</Button>
+							/>
 							{/* Issue #1748 — the pager shows a three-page window
 							    around the current page (the /portfolio Pager's
 							    convention): every page number at once overflowed
 							    390px and wrapped 「次へ」 onto its own line. */}
 							{(() => {
-								const start = Math.max(
-									0,
-									Math.min(slice.page - 1, slice.pageCount - 3),
-								);
+								const start = Math.max(0, Math.min(slice.page - 1, slice.pageCount - 3));
 								return Array.from(
 									{ length: Math.min(3, slice.pageCount) },
 									(_, index) => index + start,
@@ -843,9 +838,7 @@ export function ArchiveView({
 								onClick={() => onPage(slice.page + 1)}
 								icon={<MaterialSymbol d={ARROW_FORWARD_PATH} size={14} />}
 								aria-label="次へ（次のページ）"
-							>
-								次へ
-							</Button>
+							/>
 						</nav>
 					) : null}
 				</>

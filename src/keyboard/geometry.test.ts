@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { resolveGeometry, splitRows } from './geometry.ts';
 import { parseKanata } from './parse/kanata.ts';
 import macSource from './sources/key-map-kanata/mac/kanata-us.kbd?raw';
-import winSource from './sources/key-map-kanata/win/kay-map.kbd?raw';
+import winSource from './sources/key-map-kanata/win/kanata-jis.kbd?raw';
 
 describe('keyboard geometry', () => {
 	it('maps the macOS defsrc onto six physical US ANSI rows', () => {
@@ -20,8 +20,14 @@ describe('keyboard geometry', () => {
 		const parsed = parseKanata(winSource);
 		const geometry = resolveGeometry('windows', parsed.defsrc);
 		expect(geometry).not.toBeNull();
-		expect(geometry?.caps).toHaveLength(74);
-		expect(geometry?.rows.map((row) => row.caps.length)).toEqual([13, 13, 13, 14, 13, 8]);
+		expect(geometry?.caps).toHaveLength(76);
+		expect(geometry?.rows.map((row) => row.caps.length)).toEqual([13, 15, 14, 13, 13, 8]);
+		expect(geometry?.rows.slice(0, 4).map((row) => row.widths)).toEqual([
+			Array(13).fill(1),
+			[...Array(14).fill(1), 2],
+			Array(14).fill(1),
+			[...Array(12).fill(1), 2.25],
+		]);
 		expect(geometry?.rows[3]?.caps[0]).toBe('F1');
 		expect(geometry?.rows[5]?.caps).toEqual([
 			'Ctrl',

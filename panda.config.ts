@@ -1,4 +1,5 @@
 import { defineConfig } from '@pandacss/dev';
+import preset from '@pandacss/dev/presets';
 import { semanticTokens } from './src/editorial/type/semantic-tokens.ts';
 import { rawTokens } from './src/editorial/type/tokens.ts';
 
@@ -11,7 +12,9 @@ import { rawTokens } from './src/editorial/type/tokens.ts';
 export default defineConfig({
 	preflight: true,
 	include: ['./src/**/*.{ts,tsx}'],
-	exclude: [],
+	// Production pages do not render fixtures. Storybook includes its
+	// own compositions through .storybook/panda.config.ts.
+	exclude: ['./src/**/*.stories.{ts,tsx}', './src/**/*.{test,spec}.{ts,tsx}'],
 	jsxFramework: 'react',
 	outdir: 'styled-system',
 
@@ -55,10 +58,20 @@ export default defineConfig({
 	},
 
 	theme: {
+		// Own the palette. Extending the preset also ships all of its unused color ramps.
+		tokens: {
+			...preset.theme.tokens,
+			colors: {
+				current: preset.theme.tokens.colors.current,
+				transparent: preset.theme.tokens.colors.transparent,
+				white: preset.theme.tokens.colors.white,
+				black: preset.theme.tokens.colors.black,
+				...rawTokens.colors,
+			},
+		},
 		extend: {
 			breakpoints: rawTokens.breakpoints,
 			tokens: {
-				colors: rawTokens.colors,
 				fonts: rawTokens.fonts,
 				fontSizes: rawTokens.fontSizes,
 				radii: rawTokens.radii,
@@ -85,14 +98,15 @@ export default defineConfig({
 				// and the work frame's colour sweep. All are one-shot or
 				// transform/opacity-only decoration; the resting document
 				// carries the same information.
+				// A paused entrance must preserve names, captions and links at full contrast.
 				heroSettle: {
-					'0%': { opacity: '0', scale: '0.86', rotate: '-6deg' },
-					'58%': { opacity: '1', scale: '1.035 0.98', rotate: '1deg' },
+					'0%': { scale: '0.86', rotate: '-6deg' },
+					'58%': { scale: '1.035 0.98', rotate: '1deg' },
 					'100%': { scale: '1', rotate: '0deg' },
 				},
 				heroLetter: {
-					'0%': { opacity: '0', translate: '0 0.72em' },
-					'72%': { opacity: '1', translate: '0 -0.035em' },
+					'0%': { translate: '0 0.1em' },
+					'72%': { translate: '0 -0.035em' },
 					'100%': { translate: '0 0' },
 				},
 				workColorSweep: {
@@ -101,8 +115,8 @@ export default defineConfig({
 					'100%': { translate: '50% 50%', opacity: '0' },
 				},
 				heroDetail: {
-					'0%': { opacity: '0', translate: '0 6px' },
-					'100%': { opacity: '1', translate: '0 0' },
+					'0%': { translate: '0 6px' },
+					'100%': { translate: '0 0' },
 				},
 				heroFlow: {
 					'0%': { translate: '0 -50%' },

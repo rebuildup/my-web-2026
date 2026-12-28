@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import { describe, it } from 'node:test';
-import { anonId, buildSnapshot, repoFacts } from './github-activity.mjs';
+import { anonId, buildSnapshot, contributionQueries, repoFacts } from './github-activity.mjs';
 
 const NOW = new Date('2026-11-16T12:00:00.000Z');
 const SALT = 'test-salt-not-a-real-secret';
@@ -35,6 +35,23 @@ const privateRepoStale = {
 	full_name: 'rebuildup/other-private',
 	pushed_at: OLD,
 };
+
+describe('contributionQueries', () => {
+	for (const instant of ['2026-12-26T15:01:00Z', '2026-12-27T00:01:00+09:00']) {
+		it(`bounds both queries to the same 30 inclusive UTC days for ${instant}`, () => {
+			assert.deepEqual(contributionQueries('rebuildup/my-web-2026', new Date(instant)), {
+				commits: {
+					path: 'commits',
+					q: 'repo:rebuildup/my-web-2026 author:rebuildup committer-date:2026-11-27..2026-12-26',
+				},
+				prs: {
+					path: 'issues',
+					q: 'repo:rebuildup/my-web-2026 type:pr author:rebuildup updated:2026-11-27..2026-12-26',
+				},
+			});
+		});
+	}
+});
 
 describe('anonId — no fallback salt (privacy regression)', () => {
 	it('refuses an empty salt instead of deriving a predictable id', () => {
@@ -188,6 +205,68 @@ describe('buildSnapshot — privacy contract (#932)', () => {
 		});
 		assert.equal(noToken.sources.private.status, 'unconfigured');
 		assert.equal(noToken.repos.filter((r) => r.kind === 'private').length, 0);
+	});
+});
+
+describe('buildSnapshot — public releases', () => {
+	it('projects releases beyond the feed cap without changing the feed or event counts', () => {
+		const pushes = Array.from({ length: 30 }, (_, index) => ({
+			id: `push-${index}`,
+			repo: { name: publicRepo.full_name },
+			type: 'PushEvent',
+			created_at: NOW.toISOString(),
+		}));
+		const release = {
+			id: 100,
+			draft: false,
+			tag_name: 'feature/v2',
+			published_at: RECENT,
+			body: 'not part of the snapshot',
+		};
+		const event = {
+			id: 'release-event',
+			type: 'ReleaseEvent',
+			public: true,
+			repo: { name: publicRepo.full_name },
+			created_at: '2026-11-12T12:00:00Z',
+			payload: { action: 'published', release },
+		};
+		const snapshot = buildSnapshot({
+			events: [
+				{
+					...event,
+					public: false,
+					repo: { name: privateRepo.full_name },
+					payload: { ...event.payload, release: { ...release, id: 101 } },
+				},
+				...pushes,
+				event,
+				{ ...event, id: 'duplicate-event' },
+				...[
+					{ id: 102, draft: true },
+					{ id: 103, published_at: OLD },
+					{ id: 104, published_at: '2026-11-17T12:00:00Z' },
+					{ id: 105, tag_name: '..' },
+				].map((fields) => ({
+					...event,
+					payload: { ...event.payload, release: { ...release, ...fields } },
+				})),
+				{ ...event, payload: { action: 'edited', release: { ...release, id: 106 } } },
+			],
+			publicRepos: [publicRepo],
+			privateRepos: null,
+			now: NOW,
+			salt: '',
+		});
+		assert.deepEqual(
+			snapshot.feed.map(({ id }) => id),
+			pushes.map(({ id }) => id),
+		);
+		assert.equal(snapshot.feed.length, 30);
+		assert.equal(snapshot.repos[0].activity.events, 30);
+		assert.deepEqual(snapshot.releases, [
+			{ id: '100', repoId: publicRepo.full_name, tag: 'feature/v2', at: RECENT },
+		]);
 	});
 });
 

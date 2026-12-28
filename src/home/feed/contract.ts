@@ -105,6 +105,14 @@ export interface ActivityFeedItem {
 	readonly ref?: ActivityFeedItemRef;
 }
 
+export interface ActivityRelease {
+	readonly id: string;
+	readonly repoId: string;
+	readonly tag: string;
+	/** The publication instant from the GitHub release record. */
+	readonly at: string;
+}
+
 /** Source-level health: did the generator reach GitHub at all? */
 export interface ActivitySourceState {
 	readonly status: 'ok' | 'unconfigured' | 'failed';
@@ -125,6 +133,8 @@ export interface GitHubActivitySnapshot {
 	};
 	readonly repos: readonly ActivityRepoFacts[];
 	readonly feed: readonly ActivityFeedItem[];
+	/** Absent on legacy snapshots; an empty array means no releases were observed. */
+	readonly releases?: readonly ActivityRelease[];
 }
 
 /**
@@ -161,6 +171,7 @@ export interface HomeGitHubActivity {
 	readonly sources: GitHubActivitySnapshot['sources'];
 	/** Public-repo feed items only — private items never leave the snapshot. */
 	readonly feed: readonly HomeGitHubActivityFeedItem[];
+	readonly releases?: readonly ActivityRelease[];
 	/**
 	 * The top public repos by measured contribution (#967) — the
 	 * semantic aggregate the card surfaces INSTEAD of asking the

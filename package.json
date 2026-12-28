@@ -1,6 +1,6 @@
 {
 	"name": "my-web-2026",
-	"version": "0.26.5",
+	"version": "0.26.6",
 	"private": true,
 	"type": "module",
 	"description": "my-web-2026 — Personal Web Platform on Cloudflare Workers with TanStack Start, Hono and Panda CSS.",
@@ -130,7 +130,6 @@
 		"publication:write": "node scripts/check-publication/diff.mjs --write",
 		"projects:sync": "node scripts/sync/project-introductions.mjs --source dotfiles",
 		"projects:check": "node scripts/check-project/introductions.mjs",
-		"contact:freshness:check": "node scripts/check-contact/freshness.mjs",
 		"current:facts:sync": "node scripts/tasks/git-facts.mjs",
 		"current:facts:check": "node scripts/check-home/git-facts.mjs",
 		"publication:redaction:check": "node scripts/check-publication/redaction.mjs",

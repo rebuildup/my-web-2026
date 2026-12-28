@@ -175,27 +175,70 @@ describe('resolveStackSections over the committed inventory', () => {
 		expect(config?.settings).toBeUndefined();
 	});
 
-	it('passes the component-integration checks through resolution (Issue #510)', () => {
+	it('cites the files that describe each part of the Now page, in order', () => {
 		const data = resolveStackSections(STACK_SECTIONS, sources());
 		const section = data.sections.find((entry) => entry.id === 'component-integration');
-		expect(section).toBeDefined();
-		const checks = section?.items.flatMap((item) => item.checks ?? []) ?? [];
-		expect(checks.length).toBeGreaterThan(0);
-		// Every verdict uses the four-state vocabulary and carries a label.
-		for (const check of checks) {
-			expect(['pass', 'fail', 'not-run', 'not-applicable']).toContain(check.status);
-			expect(check.label.length).toBeGreaterThan(0);
-		}
-		// The honest gap is recorded, not hidden: identical output is
-		// declared not-applicable, never pass.
-		const identical = checks.find((check) => check.id === 'preview-route-identical-output');
-		expect(identical?.status).toBe('not-applicable');
-		// The GitHub-merge parity check is verified by
-		// src/home/now/loader/parity.test.ts, and the locale check is
-		// not-applicable because the site has no per-locale routes.
-		const mergeParity = checks.find((check) => check.id === 'github-merge-parity');
-		expect(mergeParity?.status).toBe('pass');
-		const locale = checks.find((check) => check.id === 'other-locale-render');
-		expect(locale?.status).toBe('not-applicable');
+		const sourcePath = '/rebuildup/my-web-2026/blob/main/';
+		expect(
+			section?.items.map(({ id, evidence }) => [
+				id,
+				evidence.map((link) => [link.label, new URL(link.href).pathname]),
+			]),
+		).toEqual([
+			[
+				'current-projects-contract',
+				[
+					['types.ts', `${sourcePath}src/home/now/data/types.ts`],
+					['source.ts', `${sourcePath}src/home/now/data/source.ts`],
+				],
+			],
+			[
+				'current-projects-component',
+				[
+					['Page.tsx', `${sourcePath}src/routes/now/Page.tsx`],
+					['CurrentProjects.tsx', `${sourcePath}src/home/now/CurrentProjects.tsx`],
+				],
+			],
+			[
+				'current-projects-preview',
+				[
+					['CurrentProjects.stories.tsx', `${sourcePath}src/home/now/CurrentProjects.stories.tsx`],
+					['run.ts', `${sourcePath}src/home/now/loader/run.ts`],
+					['parity.test.ts', `${sourcePath}src/home/now/loader/parity.test.ts`],
+					['git-facts.test.ts', `${sourcePath}src/home/now/data/git-facts.test.ts`],
+				],
+			],
+			[
+				'current-projects-route',
+				[
+					['now.tsx', `${sourcePath}src/routes/now.tsx`],
+					['data.ts', `${sourcePath}src/home/now/loader/data.ts`],
+				],
+			],
+		]);
+		expect(section?.items.every(({ caseStudy }) => caseStudy === undefined)).toBe(true);
+	});
+
+	it('publishes only the two qualified checks on the preview', () => {
+		const data = resolveStackSections(STACK_SECTIONS, sources());
+		const section = data.sections.find((entry) => entry.id === 'component-integration');
+		expect(
+			section?.items.flatMap((item) =>
+				(item.checks ?? []).map(({ id, label, status }) => [item.id, id, label, status]),
+			),
+		).toEqual([
+			[
+				'current-projects-preview',
+				'preview-route-identical-output',
+				'公開画面と見本の全件一致',
+				'not-applicable',
+			],
+			[
+				'current-projects-preview',
+				'github-merge-parity',
+				'登録したプロジェクトの順序と公開項目の一致',
+				'not-run',
+			],
+		]);
 	});
 });

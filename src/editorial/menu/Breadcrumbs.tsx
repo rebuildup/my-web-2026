@@ -212,7 +212,7 @@ export function Breadcrumbs({ className }: BreadcrumbsProps): ReactElement | nul
 							{isLast ? (
 								<span aria-current="page">{item.label}</span>
 							) : (
-								<Link to={item.href} aria-label={item.label}>
+								<Link to={item.href} activeOptions={{ exact: true }} aria-label={item.label}>
 									{item.label}
 								</Link>
 							)}

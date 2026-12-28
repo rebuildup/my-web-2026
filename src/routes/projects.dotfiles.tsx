@@ -1,12 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PublicNav } from '../editorial/menu';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
 import { PageClosing } from '../editorial/primitives/blocks/PageClosing.tsx';
 import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
-import { getCompactPrivacyNotice } from '../home/privacy/load.ts';
-import { getHomeReactions } from '../home/public.ts';
-import { ReactionsWidget } from '../home/reactions/widget.tsx';
+import { loadPageReactions } from '../home/public.ts';
+import { PageReactions } from '../home/reactions/widget.tsx';
 import { DotfilesIntroductionPage } from '../projects/DotfilesIntroductionPage.tsx';
 import { getDotfilesIntroduction } from '../projects/snapshot.ts';
 
@@ -28,13 +26,9 @@ export const DOTFILES_REACTIONS_TARGET = 'projects-dotfiles';
 export const Route = createFileRoute('/projects/dotfiles')({
 	loader: async () => {
 		const view = getDotfilesIntroduction(Date.now());
-		const [reactions, privacyNotice] = await Promise.all([
-			getHomeReactions({ data: { target: DOTFILES_REACTIONS_TARGET } }),
-			// Issue #370 — compact data-notice pointer for the reaction
-			// surface below (see `src/routes/about.tsx`).
-			getCompactPrivacyNotice(),
-		]);
-		return { view, reactions, privacyNotice };
+		const reactions = loadPageReactions(DOTFILES_REACTIONS_TARGET);
+
+		return { view, reactions };
 	},
 	head: () => {
 		const title = 'dotfiles — rebuildup.dev';
@@ -59,18 +53,17 @@ export const Route = createFileRoute('/projects/dotfiles')({
 });
 
 function ProjectsDotfilesRoute() {
-	const { view, reactions, privacyNotice } = Route.useLoaderData();
+	const { view, reactions } = Route.useLoaderData();
 	return (
 		<>
-			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
 			<DotfilesIntroductionPage view={view} />
 			{/* Issue #1657 — the shared closing band (same measure and
 			    same page-end position as /contact and /tools). */}
 			<PageClosing
-				reactions={<ReactionsWidget data={reactions} />}
-				notice={<PrivacyNoticeCompact {...privacyNotice} />}
+				reactions={<PageReactions target={DOTFILES_REACTIONS_TARGET} data={reactions} />}
+				notice={<PrivacyNoticeCompact />}
 			/>
 		</>
 	);

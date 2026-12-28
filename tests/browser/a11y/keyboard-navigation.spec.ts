@@ -1,4 +1,4 @@
-import { type Locator, type Page, expect, test } from '@playwright/test';
+import { type JSHandle, type Locator, type Page, expect, test } from '@playwright/test';
 
 /**
  * Keyboard-only navigation regression spec (Issue #394).
@@ -61,15 +61,8 @@ interface FocusStop {
 	label: string;
 	/** Whether the element is inside the `<main>` landmark. */
 	inMain: boolean;
-	/**
-	 * The element's position in the document (`document.querySelectorAll('*')`
-	 * index).
-	 *
-	 * This is how the spec decides whether the focus moved FORWARD
-	 * through the document. When the focus is lost, Tab restarts at the
-	 * top of the document, so this value becomes smaller.
-	 */
-	order: number;
+	/** Compared with the preceding stop in the same live document. */
+	forward: boolean;
 }
 
 /**
@@ -133,12 +126,23 @@ function sameStop(a: FocusStop, b: FocusStop | undefined): boolean {
 }
 
 /** Read the current `document.activeElement`. */
-async function readActiveStop(page: Page): Promise<FocusStop> {
-	return page.evaluate(() => {
+async function readActiveStop(
+	page: Page,
+	walk?: JSHandle<{ previous: Element | null }>,
+): Promise<FocusStop> {
+	return page.evaluate((walk) => {
 		const element = document.activeElement;
 		if (!element) {
-			return { tag: 'NONE', href: null, testId: null, label: '', inMain: false, order: -1 };
+			return { tag: 'NONE', href: null, testId: null, label: '', inMain: false, forward: false };
 		}
+		// A lazy image or panel can disappear between Tab presses. Numeric
+		// indexes taken in different DOMs cannot be compared.
+		const previous = walk?.previous;
+		const forward =
+			!previous ||
+			(previous.isConnected &&
+				Boolean(previous.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING));
+		if (walk) walk.previous = element;
 		const raw = element.getAttribute('aria-label') ?? element.textContent ?? '';
 		return {
 			tag: element.tagName,
@@ -146,9 +150,9 @@ async function readActiveStop(page: Page): Promise<FocusStop> {
 			testId: element.getAttribute('data-testid'),
 			label: raw.replace(/\s+/g, ' ').trim().slice(0, 48),
 			inMain: element.closest('main') !== null,
-			order: Array.prototype.indexOf.call(document.querySelectorAll('*'), element),
+			forward,
 		};
-	});
+	}, walk);
 }
 
 /** The recorded order of the meaningful stops of one walk. */
@@ -177,9 +181,7 @@ interface TabWalk {
 	 * Whether the focus moved forward through the document, i.e. never
 	 * went back to an earlier stop.
 	 *
-	 * A lost focus makes Tab restart at the top of the document, so
-	 * the document position becomes smaller (= `false`). This is the
-	 * mechanical evidence that the focus was never lost mid-document.
+	 * A removed stop or a restart earlier in the document fails the walk.
 	 */
 	forward: boolean;
 }
@@ -200,39 +202,46 @@ async function collectTabStops(
 	breakAfterStops?: number,
 ): Promise<{ stops: FocusStop[]; end: { tag: string; index: number } | null }> {
 	const stops: FocusStop[] = [];
-	for (let index = 0; index < max; index += 1) {
-		await page.keyboard.press('Tab');
-		const stop = await readActiveStop(page);
-		if (isSupportingElement(stop)) {
-			return { stops, end: { tag: stop.tag, index } };
+	const walk = await page.evaluateHandle(() => ({ previous: null as Element | null }));
+	try {
+		for (let index = 0; index < max; index += 1) {
+			await page.keyboard.press('Tab');
+			const stop = await readActiveStop(page, walk);
+			if (isSupportingElement(stop)) {
+				return { stops, end: { tag: stop.tag, index } };
+			}
+			stops.push(stop);
+			// The negative control's break: remove the element that holds
+			// the focus from the DOM, so the focus falls to the body and
+			// every later Tab restarts at the top of the document (a lost
+			// focus). Removal alone is NOT enough: the browser keeps the
+			// sequential focus starting point and the next Tab continues
+			// from the removal position, so the walk still moves forward.
+			// Focusing the body is what a real lost focus looks like — the
+			// next Tab starts over at the first stop.
+			if (breakAfterStops !== undefined && stops.length === breakAfterStops) {
+				await page.evaluate(() => {
+					const element = document.activeElement;
+					if (element && element !== document.body) element.remove();
+					document.body.setAttribute('tabindex', '-1');
+					document.body.focus();
+				});
+			}
 		}
-		stops.push(stop);
-		// The negative control's break: remove the element that holds
-		// the focus from the DOM, so the focus falls to the body and
-		// every later Tab restarts at the top of the document (a lost
-		// focus). Removal alone is NOT enough: the browser keeps the
-		// sequential focus starting point and the next Tab continues
-		// from the removal position, so the walk still moves forward.
-		// Focusing the body is what a real lost focus looks like — the
-		// next Tab starts over at the first stop.
-		if (breakAfterStops !== undefined && stops.length === breakAfterStops) {
-			await page.evaluate(() => {
-				const element = document.activeElement;
-				if (element && element !== document.body) element.remove();
-				document.body.setAttribute('tabindex', '-1');
-				document.body.focus();
-			});
-		}
+		return { stops, end: null };
+	} finally {
+		await walk.dispose();
 	}
-	return { stops, end: null };
 }
 
 /** Whether the recorded stops moved forward through the document. */
+function reversal(stops: FocusStop[]): string {
+	const index = stops.findIndex((stop) => !stop.forward);
+	return index < 0 ? '' : JSON.stringify(stops.slice(Math.max(0, index - 1), index + 1));
+}
+
 function isForwardOrder(stops: FocusStop[]): boolean {
-	for (let index = 1; index < stops.length; index += 1) {
-		if (stops[index].order <= stops[index - 1].order) return false;
-	}
-	return true;
+	return stops.every((stop) => stop.forward);
 }
 
 /**
@@ -401,7 +410,7 @@ test.describe('/ — home: skip link and focus order (Issue #394)', () => {
 
 		expect(
 			forward,
-			'the focus must move forward through the document; a stop that goes back means the focus was lost mid-document and the Tab order restarted (SC 2.4.3)',
+			`focus order reversed or lost its previous stop (SC 2.4.3) ${reversal(stops)}`,
 		).toBe(true);
 
 		expect(
@@ -549,51 +558,54 @@ test.describe('/contact — the channel list (Issue #394)', () => {
 });
 
 /* ---------------------------------------------------------------------------
- * The one and only `<dialog>` — the reaction picker
+ * The reaction picker and the independent consent explanation
  * ------------------------------------------------------------------------- */
 
 test.describe('/ — the reactions picker dialog (Issue #394)', () => {
-	test('the only dialog surface is the reactions picker, and this deployment states which state it is in', async ({
+	test('distinguish the reaction picker from consent and report an unavailable picker', async ({
 		page,
 	}) => {
 		await page.goto('/');
-		const dialogs = page.locator('dialog');
-		const dialogCount = await dialogs.count();
-		for (let index = 0; index < dialogCount; index += 1) {
-			await expect(dialogs.nth(index)).toHaveAttribute('aria-label', 'Add a reaction');
-		}
-
+		await expect(page.locator('[data-reactions-target]')).toBeVisible();
+		await expect(page.getByText('リアクションを読み込んでいます。')).toHaveCount(0);
+		const details = page.locator('dialog#analytics-consent-detail');
+		await expect(details).toHaveCount(1);
+		await expect(details).toHaveAttribute('aria-label', 'アクセス解析について');
+		await expect(details).toBeHidden();
+		const picker = page.locator('dialog[aria-label="Add a reaction"]');
+		await expect(
+			page.locator('dialog:not(#analytics-consent-detail):not([aria-label="Add a reaction"])'),
+		).toHaveCount(0);
 		const trigger = page.getByTestId('home-reactions-open-picker');
-		if (dialogCount === 0) {
-			// The picker in `src/home/reactions/widget.tsx` is the only
-			// `<dialog>` in this repository, and it renders only in a
-			// deployment that has the home consumer API key (without it
-			// the widget shows the "reactions disabled" marker). A
-			// deployment without the key has no dialog element at all,
-			// so the contract states that case explicitly instead of
-			// skipping.
+		if ((await picker.count()) === 0) {
+			// A failed read must be announced. A missing widget or a
+			// pending skeleton is not a valid disabled state.
 			await expect(
-				page.getByText(/reactions disabled/i).first(),
+				page.getByText('現在、リアクションを利用できません。'),
 				'without the picker there must be the documented disabled marker, not a silent gap',
 			).toBeVisible();
 			await expect(trigger).toHaveCount(0);
 			return;
 		}
 
-		await expect(trigger).toHaveCount(1);
+		await expect(picker).toHaveCount(1);
+		await expect(picker).toBeHidden();
+		await expect(trigger).toBeVisible();
 	});
 
 	test('the picker dialog keeps the focus inside and returns it to the trigger on Escape', async ({
 		page,
 	}) => {
 		await page.goto('/');
+		await expect(page.locator('[data-reactions-target]')).toBeVisible();
+		await expect(page.getByText('リアクションを読み込んでいます。')).toHaveCount(0);
 		const trigger = page.getByTestId('home-reactions-open-picker');
 		if ((await trigger.count()) === 0) {
 			// No subject in this deployment (the dialog is not rendered).
 			// The test above already pins that the absence is a
 			// documented state; here the state is stated instead of
 			// skipping.
-			await expect(page.getByText(/reactions disabled/i).first()).toBeVisible();
+			await expect(page.getByText('現在、リアクションを利用できません。')).toBeVisible();
 			return;
 		}
 
@@ -652,6 +664,42 @@ test.describe('/ — the reactions picker dialog (Issue #394)', () => {
  * ------------------------------------------------------------------------- */
 
 test.describe('/design-system — the reaction picker dialog fixture (Issue #394)', () => {
+	test('indexes all eleven chapters once and presents real navigation links', async ({ page }) => {
+		await page.goto('/design-system');
+		const main = page.getByRole('main');
+		await expect(main.getByRole('heading', { level: 1, name: 'Design System' })).toBeVisible();
+		const links = main.getByRole('navigation', { name: 'このページの目次' }).getByRole('link');
+		const chapters = [
+			['01 色', 'design-system-color'],
+			['02 文字', 'design-system-typography'],
+			['03 余白', 'design-system-spacing'],
+			['04 面', 'design-system-surface'],
+			['背景とパネル', 'tone-matrix-ground'],
+			['05 操作', 'design-system-states'],
+			['06 状態と分類', 'design-system-status'],
+			['07 画像', 'design-system-image'],
+			['08 禁則処理', 'design-system-cjk'],
+			['09 表とコード', 'design-system-table-code'],
+			['10 構図', 'design-system-composition'],
+		];
+		await expect(links).toHaveCount(chapters.length);
+		for (const [index, [label, id]] of chapters.entries()) {
+			await expect(links.nth(index)).toHaveAccessibleName(label);
+			await expect(links.nth(index)).toHaveAttribute('href', `#${id}`);
+			await expect(page.locator(`[id="${id}"]`)).toHaveCount(1);
+		}
+
+		const states = main.getByRole('region', { name: 'リンクとボタンの操作' });
+		await expect(states.getByRole('link')).toHaveCount(3);
+		for (const [name, href] of [
+			['用件別の連絡先', '/contact'],
+			['活動記録を見る', '/activity'],
+			['このサイトの技術構成', '/stack'],
+		]) {
+			await expect(states.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
+		}
+	});
+
 	test('the shipped picker dialog traps the focus and returns it to the trigger on Escape', async ({
 		page,
 	}) => {
@@ -732,10 +780,26 @@ test.describe('negative control — the assertions can turn red (Issue #394)', (
 		).toBe(true);
 	});
 
+	test('removing earlier content does not invert two consecutive stops', async ({ page }) => {
+		await page.setContent('<div><i></i><i></i></div><button>First</button><button>Next</button>');
+		await page
+			.locator('button')
+			.first()
+			.evaluate((first) => {
+				first.addEventListener('blur', () => document.querySelector('div')?.remove());
+			});
+		const { stops } = await collectTabStops(page, 3);
+		expect(stops.map((stop) => stop.label)).toEqual(['First', 'Next']);
+		expect(isForwardOrder(stops)).toBe(true);
+	});
+
 	test('losing the focus mid-document turns the focus-order assertion red', async ({ page }) => {
 		await page.goto('/');
 		const shipped = await walkWholeDocument(page);
-		expect(shipped.forward, 'the shipped page must walk forward through the document').toBe(true);
+		expect(
+			shipped.forward,
+			`the shipped page must walk forward through the document ${reversal(shipped.stops)}`,
+		).toBe(true);
 
 		// Remove the focused element from the DOM at runtime (the focus
 		// falls to the body). Every later Tab restarts at the top of the

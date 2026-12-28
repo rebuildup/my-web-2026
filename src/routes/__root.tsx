@@ -7,8 +7,8 @@ import {
 	AnalyticsGate,
 } from '../editorial/measurement/AnalyticsConsent.tsx';
 import { isAnalyticsMountPath } from '../editorial/measurement/consent.ts';
+import { PublicNav } from '../editorial/menu/PublicNav.tsx';
 import { isPublicShellPath } from '../editorial/menu/public-shell.ts';
-import { VisitTrailRecorder } from '../home/guide/VisitTrailRecorder.tsx';
 import '../styles.css';
 
 /**
@@ -114,12 +114,23 @@ const APP_ICON_LINKS = [
  * `docs/verification/privacy/analytics-disabled.md` for the
  * verification record.
  *
- * Chrome convention (Issue #199). PublicNav and Breadcrumbs are
- * intentionally NOT mounted here. They are regular components in
- * `src/editorial/menu/` — each page that wants them imports them
- * explicitly and renders them at the position its own design calls
- * for. This is the user-mandated convention: per-page design
- * freedom over a forced uniform nav surface.
+ * Chrome convention (Issue #199, revised by Issue #1616). The shared
+ * public HEADER is mounted here, once, for the paths
+ * `isPublicShellPath()` accepts (`src/editorial/menu/public-shell.ts`).
+ * Issue #199's per-page opt-in made the header a component every page
+ * rendered itself; the owner's production review asked for a persistent
+ * shell instead, because a per-page header is destroyed and rebuilt on
+ * every internal navigation — and, with a native `<a>`, every click was
+ * a document reload.
+ *
+ * The exceptions stay exceptions: Home renders its own hero and no
+ * shared header (`/` is not in the shell list), `/admin/**` keeps its
+ * own chrome, and `/tools/<slug>` decides at render time whether to
+ * show chrome at all (an embeddable Tool renders none, Issue #911), so
+ * that page still renders `<PublicNav />` itself.
+ *
+ * Breadcrumbs stay page-owned: the chain is a statement about WHERE the
+ * page sits, and a shell cannot know a page's own label.
  */
 export const Route = createRootRoute({
 	head: () => ({
@@ -180,6 +191,11 @@ function RootComponent() {
 	// The `/admin/*` exclusion rule lives in `editorial/measurement/consent.ts`
 	// so it can be tested without a router — see `isAnalyticsMountPath`.
 	const isAdminPath = !isAnalyticsMountPath(pathname);
+	// Issue #1616 — the shared public header is part of the root, so an
+	// internal transition never unmounts it. The membership rule is a
+	// design decision owned by `public-shell.ts`, not a rendering
+	// detail, and it fails closed for unknown paths.
+	const showPublicShell = isPublicShellPath(pathname);
 	return (
 		<html lang="ja">
 			<head>
@@ -212,7 +228,8 @@ function RootComponent() {
 				) : null}
 			</head>
 			<body>
-				<RootLayout reading={isPublicShellPath(pathname)}>
+				<RootLayout reading={showPublicShell}>
+					{showPublicShell ? <PublicNav /> : null}
 					<Outlet />
 				</RootLayout>
 				<Scripts />
@@ -221,11 +238,6 @@ function RootComponent() {
 				    nothing before hydration, so it can never delay or
 				    change the page it sits on. */}
 				{!isAdminPath ? <AnalyticsConsentControl /> : null}
-				{/* Issue #936 — records public paths into the visitor's
-				    own localStorage trail. Public routes only, renders
-				    nothing, and every storage failure is swallowed in
-				    `recordVisit`. */}
-				{!isAdminPath ? <VisitTrailRecorder /> : null}
 			</body>
 		</html>
 	);

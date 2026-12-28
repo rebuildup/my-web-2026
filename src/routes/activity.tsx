@@ -1,8 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PublicNav } from '../editorial/menu';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
-import { ActivityPage } from './activity/Page.tsx';
+import { ACTIVITY_DESCRIPTION, ACTIVITY_TITLE, ActivityPage } from './activity/Page.tsx';
 import { getActivityPageData } from './activity/load.ts';
 
 /**
@@ -32,19 +31,17 @@ import { getActivityPageData } from './activity/load.ts';
 export const Route = createFileRoute('/activity')({
 	loader: () => getActivityPageData(),
 	head: () => {
-		const title = '活動タイムライン / Activity — rebuildup.dev';
-		const description =
-			'GitHub のリリース、公開記事、Portfolio の公開作品を一つの時系列で読むページ。各項目はソースが記録した日付と出典を併記し、ソースごとの観測状態を表示します。';
+		const title = `${ACTIVITY_TITLE} / Activity — rebuildup.dev`;
 		const url = 'https://rebuildup.dev/activity';
 		return {
 			meta: [
 				{ charSet: 'utf-8' },
 				{ name: 'viewport', content: 'width=device-width, initial-scale=1' },
 				{ title },
-				{ name: 'description', content: description },
+				{ name: 'description', content: ACTIVITY_DESCRIPTION },
 				{ property: 'og:type', content: 'website' },
 				{ property: 'og:title', content: title },
-				{ property: 'og:description', content: description },
+				{ property: 'og:description', content: ACTIVITY_DESCRIPTION },
 				{ property: 'og:url', content: url },
 			],
 			links: [{ rel: 'canonical', href: url }],
@@ -57,7 +54,6 @@ function ActivityRoute() {
 	const timeline = Route.useLoaderData();
 	return (
 		<>
-			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
 			<ActivityPage timeline={timeline} />

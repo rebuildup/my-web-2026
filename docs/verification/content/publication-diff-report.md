@@ -13,10 +13,10 @@
 | Publicly reachable surfaces | 18 |
 | Sitemap target URLs | 80 |
 | Publicly reachable URLs (surface + Static Assets) | 106 |
-| External hosts | 68 |
+| External hosts | 65 |
 | First-party hosts | 0 |
-| Approved transition | 6 finding(s) |
-| Verdict of the approved transition | **fail** |
+| Approved transition | no delta (first record, or unchanged surface) |
+| Verdict of the approved transition | **pass** |
 
 ## Sitemap targets (what this release asks crawlers for)
 
@@ -254,10 +254,9 @@ Assets serve out of `public/`. Shrinking this list is what `E001` fails on.
 
 - (none)
 
-### Added external hosts (2)
+### Added external hosts (0)
 
-- `agent.meta.ai`
-- `muse.ai`
+- (none)
 
 ### Removed external hosts (0)
 
@@ -289,7 +288,7 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://*.analytics.google.com` | `*.analytics.google.com` | external | `src/http/policy/contentSecurity.ts` |
 | `https://*.google-analytics.com` | `*.google-analytics.com` | external | `src/http/policy/contentSecurity.ts` |
 | `https://*.googletagmanager.com` | `*.googletagmanager.com` | external | `src/http/policy/contentSecurity.ts` |
-| `https://361do.booth.pm` | `361do.booth.pm` | external | `src/personal/engagement/Page.preview.ts`, `src/portfolio/data/seed.ts` |
+| `https://361do.booth.pm` | `361do.booth.pm` | external | `src/about/profile/links.ts`, `src/personal/engagement/Page.preview.ts`, `src/personal/handle-map/Page.preview.ts`, `src/portfolio/data/seed.ts` |
 | `https://361do.booth.pm/items/6403113` | `361do.booth.pm` | external | `src/portfolio/notion/snapshot.json` |
 | `https://361do.booth.pm/items/6472931` | `361do.booth.pm` | external | `src/portfolio/notion/snapshot.json` |
 | `https://361do.booth.pm/items/6520211` | `361do.booth.pm` | external | `src/portfolio/notion/snapshot.json` |
@@ -303,7 +302,7 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://api.github.com/graphql` | `api.github.com` | external | `src/vendor/github-readme-stats-fast/common/utils.ts` |
 | `https://api.github.com/repos/rebuildup/my-web-2026` | `api.github.com` | external | `src/external-api/sources/github.ts` |
 | `https://atcoder.jp` | `atcoder.jp` | external | `src/portfolio/notion/snapshot.json` |
-| `https://atcoder.jp/users/rebuildup` | `atcoder.jp` | external | `src/about/profile/links.ts`, `src/personal/handle-map/Page.preview.ts` |
+| `https://atcoder.jp/users/rebuild` | `atcoder.jp` | external | `src/about/profile/links.ts`, `src/personal/handle-map/Page.preview.ts` |
 | `https://bsky.app/profile/361do.bsky.social` | `bsky.app` | external | `src/about/profile/links.ts`, `src/personal/handle-map/Page.preview.ts` |
 | `https://cdn.jsdelivr.net` | `cdn.jsdelivr.net` | external | `src/tools/manifest.json` |
 | `https://cdn.jsdelivr.net/npm/p5@` | `cdn.jsdelivr.net` | external | `src/tools/manifest.json` |
@@ -320,7 +319,7 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://fonts.googleapis.com` | `fonts.googleapis.com` | external | `external/prototype/index.html`, `src/tools/manifest.json` |
 | `https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100..900&family=Shippori+Antique+B1&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic&display=swap` | `fonts.googleapis.com` | external | `external/prototype/index.html` |
 | `https://fonts.gstatic.com` | `fonts.gstatic.com` | external | `external/prototype/index.html`, `src/tools/manifest.json` |
-| `https://github.com` | `github.com` | external | `src/home/feed/live/state.ts`, `src/keyboard/components/KeyboardPage.tsx` |
+| `https://github.com` | `github.com` | external | `src/home/feed/live/state.ts`, `src/keyboard/components/KeyboardPage.tsx`, `src/routes/activity/assemble.ts` |
 | `https://github.com/Pranesh-2005/github-readme-stats-fast` | `github.com` | external | `src/vendor/github-readme-stats-fast/PROVENANCE.md` |
 | `https://github.com/Pranesh-2005/github-readme-stats-fast.git` | `github.com` | external | `src/vendor/github-readme-stats-fast/PROVENANCE.md` |
 | `https://github.com/devswha/ovis` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
@@ -355,14 +354,17 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://github.com/ido-bata/ty-plus/blob/main/README.ja.md` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/ido-bata/ty-plus/blob/main/README.md` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/ido-bata/ty-plus/blob/main/docs/user-guide/index.md` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
-| `https://github.com/ido-bata/ty-plus/blob/main/docs/user-guide/installation/index.md` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
+| `https://github.com/ido-bata/ty-plus/blob/main/docs/user-guide/installation.md` | `github.com` | external | `src/portfolio/data/exhibit.ts` |
+| `https://github.com/ido-bata/ty-plus/blob/main/docs/user-guide/installation/index.md` | `github.com` | external | `src/portfolio/data/exhibit.ts`, `src/portfolio/notion/snapshot.json` |
 | `https://github.com/ido-bata/ty-plus/issues/10` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/ido-bata/ty-plus/releases` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/ido-bata/ty-plus/releases/latest` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/pingdotgg/t3code` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
-| `https://github.com/rebuildup` | `github.com` | external | `src/about/profile/data.ts`, `src/about/profile/links.ts`, `src/contact/channels.json`, `src/home/guide/ledger.ts`, `src/personal/handle-map/Page.preview.ts` |
+| `https://github.com/rebuildup` | `github.com` | external | `src/about/profile/links.ts`, `src/home/guide/ledger.ts`, `src/personal/handle-map/Page.preview.ts`, `src/portfolio/data/exhibit.ts` |
 | `https://github.com/rebuildup/Ae_FoldLayers` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/Ae_MultiSlicer` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
+| `https://github.com/rebuildup/Ae_MultiSlicer/blob/c5bf994b6de6f562564037aed00902ef50e51fd7/MultiSlicer.cpp` | `github.com` | external | `src/about/profile/skills.ts` |
+| `https://github.com/rebuildup/Ae_MultiSlicer/blob/c5bf994b6de6f562564037aed00902ef50e51fd7/README.md#L1-L4` | `github.com` | external | `src/about/profile/skills.ts` |
 | `https://github.com/rebuildup/Ae_RGBDelay` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/Ae_sep_color` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/CodeType_p5` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
@@ -381,6 +383,7 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://github.com/rebuildup/ProtoType.git` | `github.com` | external | `src/tools/manifest.json` |
 | `https://github.com/rebuildup/ac` | `github.com` | external | `src/home/feed/github-activity.json` |
 | `https://github.com/rebuildup/ac-test` | `github.com` | external | `src/home/feed/github-activity.json`, `src/portfolio/notion/snapshot.json` |
+| `https://github.com/rebuildup/ac-test/blob/1553e038a0ab77fcdbfb23aa24ae03c7ff861ab7/src/main.rs` | `github.com` | external | `src/about/profile/skills.ts` |
 | `https://github.com/rebuildup/ac-test/blob/master/README.md` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/ac-test/blob/master/README.md#%E9%85%8D%E7%BD%AE` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/atcoder-kit` | `github.com` | external | `src/home/feed/github-activity.json` |
@@ -405,10 +408,10 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://github.com/rebuildup/github-delivery-work` | `github.com` | external | `src/home/feed/github-activity.json` |
 | `https://github.com/rebuildup/guard` | `github.com` | external | `src/home/feed/github-activity.json` |
 | `https://github.com/rebuildup/hand-rs` | `github.com` | external | `src/home/feed/github-activity.json` |
-| `https://github.com/rebuildup/herdr-plugins` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
+| `https://github.com/rebuildup/herdr-plugins` | `github.com` | external | `src/portfolio/data/exhibit.ts`, `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/herdr-plugins/blob/main/README.md` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/herdr-plugins/tree/main/plugins/inbox` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
-| `https://github.com/rebuildup/herdr-t3` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
+| `https://github.com/rebuildup/herdr-t3` | `github.com` | external | `src/portfolio/data/exhibit.ts`, `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/herdr-t3/blob/main/README.md` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/homebrew-tap` | `github.com` | external | `src/home/feed/github-activity.json` |
 | `https://github.com/rebuildup/hoxay` | `github.com` | external | `src/home/feed/github-activity.json` |
@@ -419,13 +422,22 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://github.com/rebuildup/mace` | `github.com` | external | `src/home/feed/github-activity.json` |
 | `https://github.com/rebuildup/my-blog` | `github.com` | external | `src/home/feed/github-activity.json` |
 | `https://github.com/rebuildup/my-web-2025` | `github.com` | external | `src/home/feed/github-activity.json`, `src/portfolio/notion/snapshot.json` |
-| `https://github.com/rebuildup/my-web-2026` | `github.com` | external | `src/about/profile/career.ts`, `src/about/profile/skills.ts`, `src/activity/fixtures.ts`, `src/contact/channels.json`, `src/home/chrome/composer.stories.tsx`, `src/home/chrome/footer.tsx`, `src/home/feed/github-activity.json`, `src/personal/engagement/Page.preview.ts`, `src/personal/manifesto/Page.preview.ts`, `src/portfolio/data/seed.ts`, `src/portfolio/notion/snapshot.json`, `src/routes/profiles/StackPage.tsx` |
+| `https://github.com/rebuildup/my-web-2025/blob/ed1b9dff8d1e2c8df33dd747a0f5cdae3d7d00c2/src/app/about/data.ts#` | `github.com` | external | `src/about/profile/skills.ts` |
+| `https://github.com/rebuildup/my-web-2025/blob/ed1b9dff8d1e2c8df33dd747a0f5cdae3d7d00c2/src/app/about/data.ts#L195-L198` | `github.com` | external | `src/about/profile/career.ts` |
+| `https://github.com/rebuildup/my-web-2025/blob/ed1b9dff8d1e2c8df33dd747a0f5cdae3d7d00c2/src/app/about/data.ts#L68-L70` | `github.com` | external | `src/about/profile/career.ts` |
+| `https://github.com/rebuildup/my-web-2026` | `github.com` | external | `src/about/profile/skills.ts`, `src/activity/fixtures.ts`, `src/home/chrome/composer.stories.tsx`, `src/home/chrome/footer.tsx`, `src/home/feed/github-activity.json`, `src/personal/engagement/Page.preview.ts`, `src/personal/manifesto/Page.preview.ts`, `src/portfolio/data/seed.ts`, `src/portfolio/notion/snapshot.json`, `src/routes/profiles/StackPage.tsx` |
+| `https://github.com/rebuildup/my-web-2026/blob/87445e846f666e0f57e0bd334a3810e255800136` | `github.com` | external | `src/about/profile/skills.ts` |
+| `https://github.com/rebuildup/my-web-2026/blob/87445e846f666e0f57e0bd334a3810e255800136/src/about/profile/data.ts#L37-L44` | `github.com` | external | `src/about/profile/career.ts` |
+| `https://github.com/rebuildup/my-web-2026/blob/87445e846f666e0f57e0bd334a3810e255800136/src/about/profile/data.ts#L83-L87` | `github.com` | external | `src/about/profile/career.ts` |
+| `https://github.com/rebuildup/my-web-2026/blob/87445e846f666e0f57e0bd334a3810e255800136/src/http/hono.ts#L1` | `github.com` | external | `src/about/profile/skills.ts` |
+| `https://github.com/rebuildup/my-web-2026/blob/87445e846f666e0f57e0bd334a3810e255800136/src/routes/index.tsx` | `github.com` | external | `src/about/profile/skills.ts` |
 | `https://github.com/rebuildup/my-web-2026/blob/main` | `github.com` | external | `src/routes/profiles/stack.ts` |
 | `https://github.com/rebuildup/my-web-2026/blob/main/README.md` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/my-web-2026/blob/main/docs/architecture.md` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/my-web-2026/blob/main/docs/security.md` | `github.com` | external | `src/http/security-txt/README.md`, `src/http/security-txt/policy.json` |
 | `https://github.com/rebuildup/my-web-2026/blob/main/src/editorial/colors.md` | `github.com` | external | `src/routes/design-system/Page.tsx` |
 | `https://github.com/rebuildup/my-web-2026/issues` | `github.com` | external | `src/home/status/incidents.ts`, `src/home/status/tiles.stories.tsx` |
+| `https://github.com/rebuildup/my-web-2026/pull/3` | `github.com` | external | `src/about/profile/career.ts` |
 | `https://github.com/rebuildup/my-web-2026/releases` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/my-web-2026/tree/main` | `github.com` | external | `src/routes/profiles/stack.ts` |
 | `https://github.com/rebuildup/my-web-2026/tree/main/docs/adr` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
@@ -465,27 +477,29 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://github.com/rebuildup/video-editor-concept` | `github.com` | external | `src/home/feed/github-activity.json` |
 | `https://github.com/rebuildup/writing-skills` | `github.com` | external | `src/home/feed/github-activity.json` |
 | `https://github.com/tastile/tastile-android` | `github.com` | external | `src/activity/fixtures.ts` |
+| `https://github.com/tastile/tastile-android/blob/8bef645246ead1c9720165f74867943f328fb945/app/build.gradle.kts#L1-L7` | `github.com` | external | `src/about/profile/skills.ts` |
+| `https://github.com/tastile/tastile-desktop/blob/b182c39ac72830ca13022140bd201273cdc10ee7/src/TastileDesktop/TastileDesktop.csproj` | `github.com` | external | `src/about/profile/skills.ts` |
+| `https://github.com/tastile/tastile-web/blob/8b51c4303f9fab43fe0f820fff228d0502413a5b/README.md#L31-L45` | `github.com` | external | `src/about/profile/skills.ts` |
 | `https://gitty-code.com/user/rebuildup` | `gitty-code.com` | external | `src/about/profile/links.ts` |
 | `https://host.invalid` | `host.invalid` | external | `src/tools/embed/policy.ts` |
-| `https://i.ytimg.com/vi/EbtybmiN5pM/maxresdefault.jpg` | `i.ytimg.com` | external | `src/portfolio/publication/0.10.0/manifest.json`, `src/portfolio/publication/0.11.0/manifest.json`, `src/portfolio/publication/0.11.1/manifest.json`, `src/portfolio/publication/0.11.2/manifest.json`, `src/portfolio/publication/0.11.3/manifest.json`, `src/portfolio/publication/0.12.0/manifest.json`, `src/portfolio/publication/0.13.0/manifest.json`, `src/portfolio/publication/0.13.1/manifest.json`, `src/portfolio/publication/0.14.0/manifest.json`, `src/portfolio/publication/0.15.0/manifest.json`, `src/portfolio/publication/0.15.1/manifest.json`, `src/portfolio/publication/0.15.2/manifest.json`, `src/portfolio/publication/0.16.0/manifest.json`, `src/portfolio/publication/0.17.0/manifest.json`, `src/portfolio/publication/0.18.0/manifest.json`, `src/portfolio/publication/0.18.1/manifest.json`, `src/portfolio/publication/0.19.0/manifest.json`, `src/portfolio/publication/0.20.0/manifest.json`, `src/portfolio/publication/0.20.1/manifest.json`, `src/portfolio/publication/0.21.0/manifest.json`, `src/portfolio/publication/0.21.1/manifest.json`, `src/portfolio/publication/0.21.2/manifest.json`, `src/portfolio/publication/0.22.0/manifest.json`, `src/portfolio/publication/0.23.0/manifest.json`, `src/portfolio/publication/0.23.1/manifest.json`, `src/portfolio/publication/0.24.0/manifest.json`, `src/portfolio/publication/0.25.0/manifest.json`, `src/portfolio/publication/0.26.0/manifest.json`, `src/portfolio/publication/0.26.1/manifest.json`, `src/portfolio/publication/0.26.2/manifest.json`, `src/portfolio/publication/0.26.3/manifest.json`, `src/portfolio/publication/0.26.4/manifest.json`, `src/portfolio/publication/0.26.5/manifest.json`, `src/portfolio/publication/0.5.0/manifest.json`, `src/portfolio/publication/0.6.0/manifest.json`, `src/portfolio/publication/0.6.1/manifest.json`, `src/portfolio/publication/0.6.2/manifest.json`, `src/portfolio/publication/0.6.3/manifest.json`, `src/portfolio/publication/0.7.0/manifest.json`, `src/portfolio/publication/0.8.0/manifest.json`, `src/portfolio/publication/0.8.1/manifest.json`, `src/portfolio/publication/0.8.2/manifest.json`, `src/portfolio/publication/0.8.3/manifest.json`, `src/portfolio/publication/0.8.4/manifest.json`, `src/portfolio/publication/0.9.0/manifest.json` |
-| `https://i.ytimg.com/vi/SewXH0Bbm-c/maxresdefault.jpg` | `i.ytimg.com` | external | `src/portfolio/publication/0.10.0/manifest.json`, `src/portfolio/publication/0.11.0/manifest.json`, `src/portfolio/publication/0.11.1/manifest.json`, `src/portfolio/publication/0.11.2/manifest.json`, `src/portfolio/publication/0.11.3/manifest.json`, `src/portfolio/publication/0.12.0/manifest.json`, `src/portfolio/publication/0.13.0/manifest.json`, `src/portfolio/publication/0.13.1/manifest.json`, `src/portfolio/publication/0.14.0/manifest.json`, `src/portfolio/publication/0.15.0/manifest.json`, `src/portfolio/publication/0.15.1/manifest.json`, `src/portfolio/publication/0.15.2/manifest.json`, `src/portfolio/publication/0.16.0/manifest.json`, `src/portfolio/publication/0.17.0/manifest.json`, `src/portfolio/publication/0.18.0/manifest.json`, `src/portfolio/publication/0.18.1/manifest.json`, `src/portfolio/publication/0.19.0/manifest.json`, `src/portfolio/publication/0.20.0/manifest.json`, `src/portfolio/publication/0.20.1/manifest.json`, `src/portfolio/publication/0.21.0/manifest.json`, `src/portfolio/publication/0.21.1/manifest.json`, `src/portfolio/publication/0.21.2/manifest.json`, `src/portfolio/publication/0.22.0/manifest.json`, `src/portfolio/publication/0.23.0/manifest.json`, `src/portfolio/publication/0.23.1/manifest.json`, `src/portfolio/publication/0.24.0/manifest.json`, `src/portfolio/publication/0.25.0/manifest.json`, `src/portfolio/publication/0.26.0/manifest.json`, `src/portfolio/publication/0.26.1/manifest.json`, `src/portfolio/publication/0.26.2/manifest.json`, `src/portfolio/publication/0.26.3/manifest.json`, `src/portfolio/publication/0.26.4/manifest.json`, `src/portfolio/publication/0.26.5/manifest.json`, `src/portfolio/publication/0.5.0/manifest.json`, `src/portfolio/publication/0.6.0/manifest.json`, `src/portfolio/publication/0.6.1/manifest.json`, `src/portfolio/publication/0.6.2/manifest.json`, `src/portfolio/publication/0.6.3/manifest.json`, `src/portfolio/publication/0.7.0/manifest.json`, `src/portfolio/publication/0.8.0/manifest.json`, `src/portfolio/publication/0.8.1/manifest.json`, `src/portfolio/publication/0.8.2/manifest.json`, `src/portfolio/publication/0.8.3/manifest.json`, `src/portfolio/publication/0.8.4/manifest.json`, `src/portfolio/publication/0.9.0/manifest.json` |
-| `https://ido-bata.github.io` | `ido-bata.github.io` | external | `src/portfolio/notion/snapshot.json` |
+| `https://i.ytimg.com/vi/EbtybmiN5pM/maxresdefault.jpg` | `i.ytimg.com` | external | `src/portfolio/publication/0.10.0/manifest.json`, `src/portfolio/publication/0.11.0/manifest.json`, `src/portfolio/publication/0.11.1/manifest.json`, `src/portfolio/publication/0.11.2/manifest.json`, `src/portfolio/publication/0.11.3/manifest.json`, `src/portfolio/publication/0.12.0/manifest.json`, `src/portfolio/publication/0.13.0/manifest.json`, `src/portfolio/publication/0.13.1/manifest.json`, `src/portfolio/publication/0.14.0/manifest.json`, `src/portfolio/publication/0.15.0/manifest.json`, `src/portfolio/publication/0.15.1/manifest.json`, `src/portfolio/publication/0.15.2/manifest.json`, `src/portfolio/publication/0.16.0/manifest.json`, `src/portfolio/publication/0.17.0/manifest.json`, `src/portfolio/publication/0.18.0/manifest.json`, `src/portfolio/publication/0.18.1/manifest.json`, `src/portfolio/publication/0.19.0/manifest.json`, `src/portfolio/publication/0.20.0/manifest.json`, `src/portfolio/publication/0.20.1/manifest.json`, `src/portfolio/publication/0.21.0/manifest.json`, `src/portfolio/publication/0.21.1/manifest.json`, `src/portfolio/publication/0.21.2/manifest.json`, `src/portfolio/publication/0.22.0/manifest.json`, `src/portfolio/publication/0.23.0/manifest.json`, `src/portfolio/publication/0.23.1/manifest.json`, `src/portfolio/publication/0.24.0/manifest.json`, `src/portfolio/publication/0.25.0/manifest.json`, `src/portfolio/publication/0.26.0/manifest.json`, `src/portfolio/publication/0.26.1/manifest.json`, `src/portfolio/publication/0.26.2/manifest.json`, `src/portfolio/publication/0.26.3/manifest.json`, `src/portfolio/publication/0.26.4/manifest.json`, `src/portfolio/publication/0.26.5/manifest.json`, `src/portfolio/publication/0.26.6/manifest.json`, `src/portfolio/publication/0.5.0/manifest.json`, `src/portfolio/publication/0.6.0/manifest.json`, `src/portfolio/publication/0.6.1/manifest.json`, `src/portfolio/publication/0.6.2/manifest.json`, `src/portfolio/publication/0.6.3/manifest.json`, `src/portfolio/publication/0.7.0/manifest.json`, `src/portfolio/publication/0.8.0/manifest.json`, `src/portfolio/publication/0.8.1/manifest.json`, `src/portfolio/publication/0.8.2/manifest.json`, `src/portfolio/publication/0.8.3/manifest.json`, `src/portfolio/publication/0.8.4/manifest.json`, `src/portfolio/publication/0.9.0/manifest.json` |
+| `https://i.ytimg.com/vi/SewXH0Bbm-c/maxresdefault.jpg` | `i.ytimg.com` | external | `src/portfolio/publication/0.10.0/manifest.json`, `src/portfolio/publication/0.11.0/manifest.json`, `src/portfolio/publication/0.11.1/manifest.json`, `src/portfolio/publication/0.11.2/manifest.json`, `src/portfolio/publication/0.11.3/manifest.json`, `src/portfolio/publication/0.12.0/manifest.json`, `src/portfolio/publication/0.13.0/manifest.json`, `src/portfolio/publication/0.13.1/manifest.json`, `src/portfolio/publication/0.14.0/manifest.json`, `src/portfolio/publication/0.15.0/manifest.json`, `src/portfolio/publication/0.15.1/manifest.json`, `src/portfolio/publication/0.15.2/manifest.json`, `src/portfolio/publication/0.16.0/manifest.json`, `src/portfolio/publication/0.17.0/manifest.json`, `src/portfolio/publication/0.18.0/manifest.json`, `src/portfolio/publication/0.18.1/manifest.json`, `src/portfolio/publication/0.19.0/manifest.json`, `src/portfolio/publication/0.20.0/manifest.json`, `src/portfolio/publication/0.20.1/manifest.json`, `src/portfolio/publication/0.21.0/manifest.json`, `src/portfolio/publication/0.21.1/manifest.json`, `src/portfolio/publication/0.21.2/manifest.json`, `src/portfolio/publication/0.22.0/manifest.json`, `src/portfolio/publication/0.23.0/manifest.json`, `src/portfolio/publication/0.23.1/manifest.json`, `src/portfolio/publication/0.24.0/manifest.json`, `src/portfolio/publication/0.25.0/manifest.json`, `src/portfolio/publication/0.26.0/manifest.json`, `src/portfolio/publication/0.26.1/manifest.json`, `src/portfolio/publication/0.26.2/manifest.json`, `src/portfolio/publication/0.26.3/manifest.json`, `src/portfolio/publication/0.26.4/manifest.json`, `src/portfolio/publication/0.26.5/manifest.json`, `src/portfolio/publication/0.26.6/manifest.json`, `src/portfolio/publication/0.5.0/manifest.json`, `src/portfolio/publication/0.6.0/manifest.json`, `src/portfolio/publication/0.6.1/manifest.json`, `src/portfolio/publication/0.6.2/manifest.json`, `src/portfolio/publication/0.6.3/manifest.json`, `src/portfolio/publication/0.7.0/manifest.json`, `src/portfolio/publication/0.8.0/manifest.json`, `src/portfolio/publication/0.8.1/manifest.json`, `src/portfolio/publication/0.8.2/manifest.json`, `src/portfolio/publication/0.8.3/manifest.json`, `src/portfolio/publication/0.8.4/manifest.json`, `src/portfolio/publication/0.9.0/manifest.json` |
+| `https://ido-bata.github.io` | `ido-bata.github.io` | external | `src/portfolio/components/gallery/views.tsx`, `src/portfolio/notion/snapshot.json` |
 | `https://muse.ai` | `muse.ai` | external | `public/oauth/muse-client.json` |
 | `https://muse.ai/api/hatch/oauth/callback` | `muse.ai` | external | `public/oauth/muse-client.json` |
-| `https://note.com/alert_toad4443` | `note.com` | external | `src/about/profile/links.ts` |
 | `https://osu.ppy.sh/users/36986836` | `osu.ppy.sh` | external | `src/about/profile/links.ts` |
 | `https://panda-css.com` | `panda-css.com` | external | `src/portfolio/notion/snapshot.json` |
-| `https://pomodoro.yusuke-kim.com` | `pomodoro.yusuke-kim.com` | external | `src/portfolio/notion/snapshot.json` |
-| `https://prototype.yusuke-kim.com` | `prototype.yusuke-kim.com` | external | `src/portfolio/notion/snapshot.json` |
+| `https://pomodoro.yusuke-kim.com` | `pomodoro.yusuke-kim.com` | external | `src/portfolio/data/exhibit.ts`, `src/portfolio/notion/snapshot.json` |
+| `https://prototype.yusuke-kim.com` | `prototype.yusuke-kim.com` | external | `src/portfolio/data/exhibit.ts`, `src/portfolio/notion/snapshot.json` |
 | `https://qiita.com/samuido` | `qiita.com` | external | `src/about/profile/links.ts`, `src/personal/handle-map/Page.preview.ts` |
 | `https://raw.githubusercontent.com` | `raw.githubusercontent.com` | external | `src/keyboard/load.ts` |
+| `https://raw.githubusercontent.com/rebuildup/key-map-kanata/06ac19ecf0da47c1c197a8eb3a54a5c9e191e195/win/kanata-jis.kbd` | `raw.githubusercontent.com` | external | `src/keyboard/sources/manifest.json` |
 | `https://raw.githubusercontent.com/rebuildup/key-map-kanata/0c02df504029d84bdaa145a70b2ac9719f5e9956/mac/kanata-us.kbd` | `raw.githubusercontent.com` | external | `src/keyboard/sources/manifest.json` |
-| `https://raw.githubusercontent.com/rebuildup/key-map-kanata/b1ed567b824fdc595a1bd13f1aac0f71ec3a4554/win/kay-map.kbd` | `raw.githubusercontent.com` | external | `src/keyboard/sources/manifest.json` |
-| `https://raw.githubusercontent.com/rebuildup/pc-setup/2b0da431f92d2b32965fed22549d42fd9a7adef5/platforms/macos/kanata/install-kanata.sh` | `raw.githubusercontent.com` | external | `src/keyboard/sources/manifest.json` |
-| `https://raw.githubusercontent.com/rebuildup/pc-setup/2b0da431f92d2b32965fed22549d42fd9a7adef5/platforms/macos/keyboard/onishi.json` | `raw.githubusercontent.com` | external | `src/keyboard/sources/manifest.json` |
-| `https://rebuildup.github.io` | `rebuildup.github.io` | external | `src/portfolio/notion/snapshot.json` |
+| `https://raw.githubusercontent.com/rebuildup/pc-setup/0367afd18370d26ce4894720052b53ec57d3351a/platforms/macos/kanata/install.sh` | `raw.githubusercontent.com` | external | `src/keyboard/sources/manifest.json` |
+| `https://raw.githubusercontent.com/rebuildup/pc-setup/0367afd18370d26ce4894720052b53ec57d3351a/platforms/macos/keyboard/onishi.json` | `raw.githubusercontent.com` | external | `src/keyboard/sources/manifest.json` |
+| `https://raw.githubusercontent.com/rebuildup/pc-setup/0367afd18370d26ce4894720052b53ec57d3351a/platforms/windows-11/keyboard/installKanata.ps1` | `raw.githubusercontent.com` | external | `src/keyboard/sources/manifest.json` |
+| `https://rebuildup.github.io` | `rebuildup.github.io` | external | `src/portfolio/components/gallery/views.tsx`, `src/portfolio/notion/snapshot.json` |
 | `https://redirect-guard.invalid` | `redirect-guard.invalid` | external | `src/http/security/redirect.ts` |
-| `https://samuido.booth.pm` | `samuido.booth.pm` | external | `src/about/profile/data.ts`, `src/about/profile/links.ts`, `src/personal/handle-map/Page.preview.ts` |
 | `https://schema.org` | `schema.org` | external / id | `src/editorial/menu/Breadcrumbs.tsx`, `src/editorial/structured-data/types.ts` |
 | `https://script.google.com` | `script.google.com` | external | `src/tools/manifest.json` |
 | `https://social-plugins.line.me/lineit/share?url=` | `social-plugins.line.me` | external | `src/home/reactions/controls/share.tsx` |
@@ -522,7 +536,6 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://www.stat.go.jp/data/topics/pdf/topics138.pdf` | `www.stat.go.jp` | external | `public/share/procon2026/index.html` |
 | `https://www.tiktok.com/@harutoiizawa/video/7421877342030597384` | `www.tiktok.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://www.w3.org/International` | `www.w3.org` | external / id | `src/portfolio/fixtures/markdown/technical-article.md` |
-| `https://www.wantedly.com/id/rebuildup` | `www.wantedly.com` | external | `src/about/profile/links.ts` |
 | `https://www.youtube-nocookie.com/embed` | `www.youtube-nocookie.com` | external | `src/portfolio/media/facade.ts` |
 | `https://www.youtube.com` | `www.youtube.com` | external | `src/tools/manifest.json` |
 | `https://www.youtube.com/@%E8%9D%B6%E7%BE%BD%E3%83%98%E3%83%AC%E3%83%8A` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
@@ -577,7 +590,7 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://www.youtube.com/watch?v=vcUXmDwI7PQ` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://www.youtube.com/watch?v=wtw0tXAqRKE` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://www.youtube.com/watch?v=yr2bwYk0wAk` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
-| `https://www2.ube-k.ac.jp/fes2025` | `www2.ube-k.ac.jp` | external | `src/portfolio/notion/snapshot.json` |
+| `https://www2.ube-k.ac.jp/fes2025` | `www2.ube-k.ac.jp` | external | `src/portfolio/components/gallery/views.tsx`, `src/portfolio/notion/snapshot.json` |
 | `https://x.com/361do` | `x.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://x.com/361do_design` | `x.com` | external | `src/about/profile/links.ts`, `src/personal/handle-map/Page.preview.ts` |
 | `https://x.com/361do_design/status/1893620585491792320` | `x.com` | external | `src/portfolio/notion/snapshot.json` |
@@ -619,7 +632,6 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://x.com/markkuwu` | `x.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://x.com/morpho_88` | `x.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://x.com/piyopiyo2424V` | `x.com` | external | `src/portfolio/notion/snapshot.json` |
-| `https://x.com/samuido` | `x.com` | external | `src/about/profile/data.ts`, `src/about/profile/links.ts`, `src/personal/handle-map/Page.preview.ts` |
 | `https://x.com/scalegif` | `x.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://x.com/snzkuo` | `x.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://x.com/susuyo_soot` | `x.com` | external | `src/portfolio/notion/snapshot.json` |
@@ -659,16 +671,10 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://youtu.be/yr2bwYk0wAk` | `youtu.be` | external | `src/portfolio/notion/snapshot.json` |
 | `https://youtube.com/shorts/o9GxF_FLSQA` | `youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://youtube.com/shorts/rq2WlOQa9zE` | `youtube.com` | external | `src/portfolio/notion/snapshot.json` |
-| `https://yusuke-kim.com` | `yusuke-kim.com` | external | `src/contact/channels.json`, `src/personal/handle-map/Page.preview.ts` |
-| `https://yusuke-kim.com/about` | `yusuke-kim.com` | external | `src/about/profile/career.ts`, `src/about/profile/skills.ts` |
+| `https://yusuke-kim.com` | `yusuke-kim.com` | external | `src/personal/handle-map/Page.preview.ts` |
 | `https://zenn.dev/361do_sleep` | `zenn.dev` | external | `src/about/profile/links.ts`, `src/personal/handle-map/Page.preview.ts` |
 
 ## Findings in the approved transition
 
-- **ERROR** `E004 external-host-added` New external host agent.meta.ai appears in shipped source. A new host is a new outbound dependency and a new privacy surface; record it deliberately with `pnpm run publication:write`.
-- **ERROR** `E004 external-host-added` New external host muse.ai appears in shipped source. A new host is a new outbound dependency and a new privacy surface; record it deliberately with `pnpm run publication:write`.
-- **WARN** `W002 external-url-added` External URL added: https://agent.meta.ai/api/hatch/oauth/callback
-- **WARN** `W002 external-url-added` External URL added: https://muse.ai
-- **WARN** `W002 external-url-added` External URL added: https://muse.ai/api/hatch/oauth/callback
-- **WARN** `W002 external-url-added` External URL added: https://rebuildup.dev/oauth/muse-client.json
+_No findings._
 

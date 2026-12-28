@@ -39,8 +39,10 @@ describe('keyboard — SSR route contract', () => {
 		const { html } = await fetchKeyboard();
 		expect(html).toContain('key-map-kanata');
 		expect(html).toContain('pc-setup');
-		expect(html).toContain('0c02df504029');
 		expect(html).toContain('mac/kanata-us.kbd');
+		expect(html).toContain('win/kanata-jis.kbd');
+		expect(html).toContain('platforms/macos/kanata/install.sh');
+		expect(html).toContain('platforms/windows-11/keyboard/installKanata.ps1');
 		// React SSR separates an interpolated count from its unit with a
 		// comment marker, so the raw document is `25<!-- --> 件`.
 		expect(html.replaceAll('<!-- -->', '')).toContain('25 件');

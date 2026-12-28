@@ -8,11 +8,12 @@
 			"url": "https://rebuildup.dev/about",
 			"sameAs": [
 				"https://github.com/rebuildup",
-				"https://x.com/samuido",
-				"https://samuido.booth.pm"
+				"https://x.com/361do_sleep",
+				"https://x.com/361do_design",
+				"https://361do.booth.pm/"
 			],
 			"alternateName": ["samuido"],
-			"description": "ソフトウェアと映像・デザインを行き来しながら、作ったものを公開・運用まで持っていく developer / creator。"
+			"description": "Web アプリや映像を作っています。映像制作で使う After Effects のプラグインやスクリプトも開発・配布しています。"
 		}
 	},
 	"portfolio": {

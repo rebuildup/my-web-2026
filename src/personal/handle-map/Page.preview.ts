@@ -136,10 +136,7 @@ export const HANDLE_MAP_ENTRIES: readonly HandleMapEntry[] = [
 		aspect: 'primary public handle',
 		description:
 			'制作・開発・発信を横断する public creator identity で、最も広い活動名。Web 開発・ソフトウェア開発・After Effects 向けツール・映像制作・デザイン・creative coding・記事や実験を一つの名義の下に置く。',
-		links: [
-			{ label: 'X (samuido)', url: 'https://x.com/samuido' },
-			{ label: 'Qiita', url: 'https://qiita.com/samuido' },
-		],
+		links: [{ label: 'Qiita', url: 'https://qiita.com/samuido' }],
 	},
 	{
 		id: '361do',
@@ -148,7 +145,7 @@ export const HANDLE_MAP_ENTRIES: readonly HandleMapEntry[] = [
 		description:
 			'samuido と同じ人物・同じ活動圏を指す stylized / numeric identity。BOOTH など配布・販売面や social handle に現れる。独立したブランド人格や別 organization として扱わない。',
 		links: [
-			{ label: 'BOOTH', url: 'https://samuido.booth.pm' },
+			{ label: 'BOOTH', url: 'https://361do.booth.pm/' },
 			{ label: 'BlueSky', url: 'https://bsky.app/profile/361do.bsky.social' },
 		],
 	},
@@ -178,7 +175,7 @@ export const HANDLE_MAP_ENTRIES: readonly HandleMapEntry[] = [
 			'主に GitHub 上で使う development-facing identity / repository namespace。open-source・個人開発・agent tooling・architecture・release engineering の文脈で強く現れる。visitor-facing な第一表示名として samuido を置き換えない。',
 		links: [
 			{ label: 'GitHub', url: 'https://github.com/rebuildup' },
-			{ label: 'AtCoder', url: 'https://atcoder.jp/users/rebuildup' },
+			{ label: 'AtCoder (rebuild)', url: 'https://atcoder.jp/users/rebuild' },
 		],
 	},
 ];

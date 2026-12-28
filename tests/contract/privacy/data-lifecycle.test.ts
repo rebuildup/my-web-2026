@@ -8,9 +8,9 @@ import {
 import { getCount, recordHit } from '../../../src/http/access/counter.ts';
 import { DEDUP_WINDOW_MS } from '../../../src/http/access/schema.ts';
 import { aggregateByTarget, deleteReaction, putReaction } from '../../../src/http/reactions/api.ts';
+import { PUBLIC_COMPACT_DATA_NOTICE } from '../../../src/privacy/compact-notice.ts';
 import {
 	DELETION_REQUEST_CHANNEL,
-	PUBLIC_COMPACT_DATA_NOTICE,
 	findUnsupportedClaims,
 	getPublishedDataLifecycle,
 } from '../../../src/privacy/data-lifecycle.ts';

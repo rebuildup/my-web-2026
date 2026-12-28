@@ -320,6 +320,9 @@ export const ROUTE_DIR_INERT_FILES = [
 	'src/routes/activity/Timeline.stories.tsx',
 	'src/routes/activity/assemble.ts',
 	'src/routes/activity/load.ts',
+	// Issue #1567 round 4 — pure selection logic for the /activity
+	// exploration controls; presentation state lives in Timeline.tsx.
+	'src/routes/activity/explore.ts',
 	// Issue #1522 — `/now`'s page composition, extracted from the route
 	// file on the same thin-route pattern as `/activity` (the route
 	// file keeps loader / head / chrome; this component is presentation

@@ -225,7 +225,7 @@ export const SITEMAP_EXCLUSIONS: readonly SitemapExclusion[] = [
 		route: '/links',
 		kind: 'route',
 		reason:
-			'Public verified external-link inventory (Issue #390), linked from /about. It is indexable (`index: crawl`) but intentionally omitted from the sitemap: it is not a destination of the public nav, and its content changes only when the committed link inventory is re-verified.',
+			'Owner-published external-link inventory (Issue #390), linked from /about. It is indexable (`index: crawl`) but intentionally omitted from the sitemap: it is not a destination of the public nav, and its content changes only when the committed link inventory is re-verified.',
 	},
 	{
 		route: '/commission',

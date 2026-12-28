@@ -23,16 +23,15 @@
  *     the approved `/about` narrative (`src/about/profile/data.ts`
  *     `future.parked`: 依頼制の映像 / デザイン制作を継続的に受ける
  *     mode は現時点では parked). The page therefore renders the
- *     status honestly — 受付休止中 — and points at `/contact` for
- *     the verified channels, exactly what spike #368 asks the
- *     contact surface to do.
+ *     status honestly — 受付休止中 — and links to `/contact` only for
+ *     inquiries unrelated to commissions.
  *   - **No response-time / business-hours claims.** The 2025 pages
  *     stated 平日 9:00-18:00 / 24 時間以内; those are operational
  *     commitments the 2026 surface cannot re-verify, so they stay
  *     out rather than being restated as fact.
  *   - **No e-mail addresses.** Contact routes live in
- *     `src/contact/channels.json` behind the fail-closed freshness
- *     gate; this page links to `/contact`, it does not restate an
+ *     `src/contact/channels.json`. The owner picks public routes by
+ *     purpose. This page links to `/contact` without restating an
  *     address (same rule as `src/about/profile/links.ts`, Issue #390).
  */
 
@@ -120,7 +119,7 @@ export const COMMISSION_STEPS: readonly CommissionStep[] = [
 	{
 		step: 1,
 		title: 'お問い合わせ',
-		description: '掲載されている contact channel から依頼内容を相談',
+		description: '受付再開後に制作内容を相談',
 	},
 	{
 		step: 2,

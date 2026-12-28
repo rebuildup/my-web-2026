@@ -137,9 +137,28 @@ export async function observePortfolio(page: Page, index: Publication) {
 	}
 	const heading = page.getByRole('main').getByRole('heading', { level: 1 });
 	await heading.first().waitFor({ state: 'visible' });
+	// Client-side navigation can commit the URL before the detail route
+	// replaces the catalogue heading. Sampling the first visible h1 here
+	// reads the previous page's title, so wait for the expected detail
+	// heading before judging the destination.
+	const expectedTitle = first.title;
+	const reachedExpectedHeading = documentOk
+		? await page
+				.waitForFunction(
+					(title) => {
+						const headings = [...document.querySelectorAll('main h1')];
+						return headings.length === 1 && headings[0]?.textContent?.trim() === title;
+					},
+					expectedTitle,
+					{ timeout: 5_000 },
+				)
+				.then(() => true)
+				.catch(() => false)
+		: false;
 	const detailReached =
 		documentOk &&
+		reachedExpectedHeading &&
 		(await heading.count()) === 1 &&
-		(await heading.innerText()).trim() === first.title;
+		(await heading.innerText()).trim() === expectedTitle;
 	return { ...probes, titlesMatch: true, detailReached };
 }

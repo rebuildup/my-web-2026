@@ -1,6 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { CommissionPage } from '../contact/commission/page.tsx';
-import { PublicNav } from '../editorial/menu';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
 
@@ -37,7 +36,7 @@ export const Route = createFileRoute('/commission')({
 	head: () => {
 		const title = '制作依頼 / Commission — rebuildup.dev';
 		const description =
-			'Web 開発・アプリケーション開発・映像制作の依頼案内。受付状況と依頼時に必要な情報を掲載しています。';
+			'現在、制作依頼の受付は休止しています。Web 開発・アプリケーション開発・映像制作の分野と作例、受付再開後の流れを紹介します。';
 		const url = 'https://rebuildup.dev/commission';
 		return {
 			meta: [
@@ -59,7 +58,6 @@ export const Route = createFileRoute('/commission')({
 function CommissionRoute() {
 	return (
 		<>
-			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
 			<CommissionPage />

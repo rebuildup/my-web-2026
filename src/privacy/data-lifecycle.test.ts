@@ -1,5 +1,6 @@
 /// <reference path="../../node_modules/@cloudflare/vitest-plugin/types/cloudflare-test.d.ts" />
 import { describe, expect, it } from 'vitest';
+import { ANALYTICS_CONSENT_COPY } from '../editorial/measurement/AnalyticsConsent.tsx';
 import { ACTOR_COOKIE_MAX_AGE_SECONDS } from '../home/reactions/cookie.ts';
 import { DEDUP_WINDOW_MS } from '../http/access/schema.ts';
 import type { DataLifecycleEntry } from './data-lifecycle.ts';
@@ -247,12 +248,36 @@ describe('the wording is scoped to what the code does', () => {
 		expect(code?.statement.en).not.toContain('Query strings are stripped before sending');
 	});
 
-	it('the analytics sentence names the off switch', () => {
-		// The measurement-id secret is the only off switch: with it
-		// unset, `GoogleAnalytics` renders no tag at all.
-		const transfer = entry('analytics-events').transfer;
-		expect(transfer.statement.ja).toContain('測定 ID');
-		expect(transfer.statement.en).toMatch(/measurement-id secret/);
+	it('names the actual browser controls and separates future measurement from deletion', () => {
+		const { ja, en } = entry('analytics-events').transfer.statement;
+		const { toggleLabel, denyLabel } = ANALYTICS_CONSENT_COPY;
+		expect(ja).toContain(
+			'公開ページで解析に同意すると、ブラウザから Google に閲覧情報が送られます。',
+		);
+		expect(ja).toContain(`「${toggleLabel}」で「${denyLabel}」を選ぶと`);
+		expect(ja).toContain('このブラウザでの以後の計測を停止できます。');
+		expect(ja).toContain('送信済みのデータは削除されません。');
+		expect(ja).toContain('測定 ID が未設定の場合、解析タグは読み込まれません。');
+		expect(en).toContain(
+			'With your consent, your browser sends browsing information to Google on public pages.',
+		);
+		expect(en).toContain(`Choose “${denyLabel}” in “${toggleLabel}”`);
+		expect(en).toContain('to stop future measurement in this browser.');
+		expect(en).toContain('This does not delete data already sent.');
+		expect(en).toContain('No analytics tag loads if the measurement ID is not configured.');
+		expect(`${ja} ${en}`).not.toMatch(/only off switch|唯一の停止手段/i);
+	});
+
+	it('describes the visit trail only as historical browser data', () => {
+		const trail = entry('visit-trail');
+		expect(trail.label.ja).toContain('mw_home_visit_trail_v1');
+		expect(trail.stores.ja).toContain('現在は新たに記録していません。');
+		expect(trail.stores.en).toContain('New visits are no longer recorded.');
+		expect(trail.deletion.channel).toBe('visitor-action');
+		expect(trail.transfer.target).toBe('none');
+		expect(trail.visibility.en).toContain(
+			'not displayed on public pages or in public API responses',
+		);
 	});
 
 	it('the cookie transfer sentence is scoped to the identifier', () => {

@@ -688,7 +688,7 @@ function rankRing(
 	if (frac !== null) {
 		const arcLen = CIRC * Math.min(1, Math.max(0, frac));
 		const arcOff = CIRC - arcLen;
-		s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${arcColor}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${CIRC.toFixed(1)}" stroke-dashoffset="${arcOff.toFixed(1)}" transform="rotate(-90 ${cx} ${cy})"${motion ? motionAttrs({ role: 'drawarc', delay: delay + 0.1 }, `--gp-arc-from:${CIRC.toFixed(1)};--gp-arc-to:${arcOff.toFixed(1)}`) : ''}/>`;
+		s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${arcColor}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${CIRC.toFixed(1)}" stroke-dashoffset="${arcOff.toFixed(1)}" transform="rotate(-90 ${cx} ${cy})"${motion ? motionAttrs({ role: 'drawarc', delay: delay + 0.1 }) : ''}/>`;
 		if (motion && arcLen >= 24) {
 			const gleamLen = Math.min(r * 0.62, arcLen * 0.35);
 			const gleamColor = T.bg === '#ffffff' ? '#ffffff' : '#f3e8ff';

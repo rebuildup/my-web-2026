@@ -211,11 +211,11 @@ export interface KeyboardAdoption {
 
 /** Committed provenance manifest written by the sync script. */
 export interface KeyboardManifest {
-	readonly schemaVersion: 1;
+	readonly schemaVersion: 2;
 	/** When the committed source set was last synchronised. */
 	readonly syncedAt: string;
 	readonly sources: readonly KeyboardSourceRecord[];
-	readonly adoption: KeyboardAdoption;
+	readonly adoptions: readonly KeyboardAdoption[];
 }
 
 /** The parsed platform set, before freshness is applied. */

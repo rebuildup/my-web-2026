@@ -22,7 +22,7 @@ import {
 	rowWrapGap3,
 	sizeTitle,
 } from '../../editorial/primitives/type/shared-styles.ts';
-import { GITHUB_PROJECT_ID_PREFIX } from '../../home/feed/live/state.ts';
+import { GITHUB_PROJECT_ID_PREFIX, compareGithubRecords } from '../../home/feed/live/state.ts';
 import { currentProjectsSummary } from '../../home/now/CurrentProjects.tsx';
 import {
 	daysBetween,
@@ -33,7 +33,7 @@ import {
 } from '../../home/now/data/derive.ts';
 import { SOURCE_LABELS, selectPublishedProjects } from '../../home/now/data/source.ts';
 import { WEIGHT_LEVEL_LABELS } from '../../home/now/data/source.ts';
-import type { CurrentProjectRecord } from '../../home/now/data/types.ts';
+import type { CurrentProjectRecord, ProjectActivity } from '../../home/now/data/types.ts';
 
 /**
  * `/now` page composition (Issue #1108, ADR-0022 C-8; redesigned
@@ -52,7 +52,7 @@ import type { CurrentProjectRecord } from '../../home/now/data/types.ts';
  *   1. Entry band — the page's h1 and the scale sentence, plus the
  *      page MAP: a three-cell summary strip on the bare ground
  *      (公開中 / 計測窓 / 観測) that names the two figures below and
- *      the observation day every measured value was taken on. The
+ *      the GitHub contribution observation day. The
  *      観測 cell prints the MISSING-DATA state explicitly
  *      （「以降の公開観測は未取得」）when the freshest observation is
  *      older than the loader's base date — a stale snapshot is shown
@@ -65,20 +65,17 @@ import type { CurrentProjectRecord } from '../../home/now/data/types.ts';
  *      The remaining named records are compact divider rows on the
  *      bare ground (no plane of their own: they are the enumeration,
  *      not a card).
- *   3. GitHub で観測されたリポジトリ — the ranked activity figure,
- *      one white panel with the window stated ONCE at the top
- *      （「計測窓 start → end（N 日）・観測 day 時点・出所 GitHub」).
+ *   3. GitHub で観測されたリポジトリ — the activity figure ranks only
+ *      records measured in the same window, stated at the top.
  *      Density follows content: rows carrying a substantial share of
  *      the window's busiest contribution render as full ranked rows
  *      with a ratio bar; the low-measured tail compresses into a
  *      two-column (one-column on SP) compact grid whose rank numbers
- *      continue the sequence. Rows the measurement did not run for
- *      print 未計測 instead of a zero. The anonymous private
- *      aggregate keeps its 「非公開」-badged row inside the ranking
- *      (counts are publishable, identities are not).
- *   4. Closing — the next-step note and the boxed `Button` pair
- *      (contact / portfolio), the same ghost-row idiom the approved
- *      pages close on.
+ *      continue the sequence for measured records. Different windows
+ *      use unranked compact rows that state their own dates and durations.
+ *      Unmeasured rows print 未計測; the private aggregate carries a
+ *      「非公開」 badge and no link.
+ *   4. Closing — links to the activity record, portfolio and contact.
  *
  * The `gh-` id namespace (`GITHUB_PROJECT_ID_PREFIX`, documented by
  * `src/home/feed/live/state.ts`) still partitions the published set:
@@ -374,29 +371,17 @@ function shiftIsoDay(day: string, deltaDays: number): string | null {
 	return date.toISOString().slice(0, 10);
 }
 
-/** Every observation day one record's facts carry. */
-function recordObservedDays(record: CurrentProjectRecord): readonly string[] {
-	const days: string[] = [];
-	for (const fact of [
-		record.startedOn,
-		record.updatedOn,
-		record.weight?.level,
-		record.weight?.activity,
-	]) {
-		if (fact) days.push(fact.observedOn);
-	}
-	return days;
-}
-
-/** The freshest observation day across records, or null when none carries one. */
-function freshestObservedDay(records: readonly CurrentProjectRecord[]): string | null {
-	let freshest: string | null = null;
-	for (const record of records) {
-		for (const day of recordObservedDays(record)) {
-			if (freshest === null || day > freshest) freshest = day;
-		}
-	}
-	return freshest;
+function githubObservationWindow(records: readonly CurrentProjectRecord[]) {
+	const measured = records.flatMap(({ weight }) => (weight?.activity ? [weight.activity] : []));
+	const periods = new Set(
+		measured.map(({ observedOn, value }) => `${observedOn}/${value.windowDays}`),
+	);
+	const comparable = periods.size <= 1;
+	return {
+		comparable,
+		observedDay: comparable ? (measured[0]?.observedOn ?? null) : null,
+		windowDays: comparable ? measured[0]?.value.windowDays : undefined,
+	};
 }
 
 /**
@@ -528,6 +513,11 @@ function PrimaryCard({ record, today }: { record: CurrentProjectRecord; today: s
 	);
 }
 
+function ProjectName({ record }: { record: CurrentProjectRecord }) {
+	if (!record.link || record.id === 'gh-private') return record.name;
+	return <TextLink href={record.link.href}>{record.name}</TextLink>;
+}
+
 /**
  * The compact rows for the records that are NOT the figure-head —
  * divider rows on the bare ground (the enumeration needs no plane of
@@ -548,7 +538,9 @@ function NamedRows({
 					<li key={record.id} data-project-id={record.id} className={rowItem}>
 						<div className={css({ display: 'grid', gap: '1', minWidth: '0' })}>
 							<div className={css(rowWrapGap2)}>
-								<h3 className={rowName}>{record.name}</h3>
+								<h3 className={rowName}>
+									<ProjectName record={record} />
+								</h3>
 								{level ? <Badge>{WEIGHT_LEVEL_LABELS[level]}</Badge> : null}
 							</div>
 							<p lang="ja" className={rowNote}>
@@ -578,9 +570,7 @@ function NamedRows({
 const FULL_ROW_SHARE = 0.2;
 
 /** The measured contribution a row is ranked by (commits + PRs in the window). */
-function contributionOf(record: CurrentProjectRecord): number {
-	const activity = record.weight?.activity?.value;
-	if (!activity) return 0;
+function contributionOf(activity: ProjectActivity): number {
 	return activity.commits + (activity.pullRequests ?? 0);
 }
 
@@ -598,38 +588,47 @@ function contributionOf(record: CurrentProjectRecord): number {
 function ObservedFigure({
 	records,
 	today,
-}: { records: readonly CurrentProjectRecord[]; today: string }) {
-	const maxContribution = Math.max(...records.map(contributionOf), 0);
-	const measured = records.filter((record) => record.weight?.activity !== undefined);
-	const windowDays = measured.find((record) => record.weight?.activity)?.weight?.activity?.value
-		.windowDays;
-	const observedDay = freshestObservedDay(measured);
+	observation: { comparable, observedDay, windowDays },
+}: {
+	records: readonly CurrentProjectRecord[];
+	today: string;
+	observation: ReturnType<typeof githubObservationWindow>;
+}) {
 	const windowStart =
 		windowDays !== undefined && observedDay !== null
 			? shiftIsoDay(observedDay, -(windowDays - 1))
 			: null;
-	const fullRows = records.filter(
-		(record) => maxContribution > 0 && contributionOf(record) >= maxContribution * FULL_ROW_SHARE,
+	const measuredRows = comparable
+		? records.flatMap((record) => {
+				const activity = record.weight?.activity?.value;
+				return activity ? [{ record, activity }] : [];
+			})
+		: [];
+	const maxContribution = Math.max(
+		0,
+		...measuredRows.map(({ activity }) => contributionOf(activity)),
 	);
-	const compactRows = records.filter((record) => !fullRows.includes(record));
-	const renderRow = (record: CurrentProjectRecord, index: number) => {
-		const activity = record.weight?.activity?.value;
+	const fullRows =
+		maxContribution > 0
+			? measuredRows.filter(
+					({ activity }) => contributionOf(activity) >= maxContribution * FULL_ROW_SHARE,
+				)
+			: [];
+	const compactRows = records.slice(fullRows.length);
+	const renderRow = ({ record, activity }: (typeof fullRows)[number], index: number) => {
 		const relative = record.updatedOn ? formatRelativeDay(record.updatedOn.value, today) : null;
-		const isPrivateAggregate = record.name === '非公開プロジェクト';
 		const level = record.weight?.level?.value;
-		const contribution = contributionOf(record);
-		const ratio =
-			activity && maxContribution > 0
-				? Math.max(4, Math.round((contribution / maxContribution) * 100))
-				: 0;
+		const ratio = Math.max(4, Math.round((contributionOf(activity) / maxContribution) * 100));
 		return (
 			<li key={record.id} data-project-id={record.id} className={rankItem}>
 				<div className={rankHeader}>
 					<span className={rankNumber} aria-hidden="true">
 						{String(index + 1).padStart(2, '0')}
 					</span>
-					<p className={rankName}>{record.name}</p>
-					{isPrivateAggregate ? <Badge>非公開</Badge> : null}
+					<p className={rankName}>
+						<ProjectName record={record} />
+					</p>
+					{record.id === 'gh-private' ? <Badge>非公開</Badge> : null}
 					{level ? <Badge>{WEIGHT_LEVEL_LABELS[level]}</Badge> : null}
 					{record.updatedOn ? (
 						<p className={rankUpdated}>
@@ -638,31 +637,29 @@ function ObservedFigure({
 						</p>
 					) : null}
 				</div>
-				{activity ? (
-					<>
-						<span data-testid="now-activity-bar" aria-hidden="true" className={barTrack}>
-							<span className={barFill} style={{ width: `${ratio}%` }} />
-						</span>
-						<p className={rankValue}>
-							{formatCount(activity.commits)} commits
-							{activity.pullRequests !== undefined
-								? ` / PR ${formatCount(activity.pullRequests)}`
-								: ''}
-						</p>
-					</>
-				) : (
-					<p className={rankValue}>未計測（この窓の貢献計測は実行されていません）</p>
-				)}
+				<span data-testid="now-activity-bar" aria-hidden="true" className={barTrack}>
+					<span className={barFill} style={{ width: `${ratio}%` }} />
+				</span>
+				<p className={rankValue}>
+					{formatCount(activity.commits)} commits
+					{activity.pullRequests !== undefined ? ` / PR ${formatCount(activity.pullRequests)}` : ''}
+				</p>
 			</li>
 		);
 	};
 	const renderCompact = (record: CurrentProjectRecord, index: number) => {
-		const activity = record.weight?.activity?.value;
+		const measurement = record.weight?.activity;
+		const activity = measurement?.value;
 		const relative = record.updatedOn ? formatRelativeDay(record.updatedOn.value, today) : null;
 		return (
 			<li key={record.id} data-project-id={record.id} className={compactItem}>
-				<span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-				<span className={compactName}>{record.name}</span>
+				{comparable && activity ? (
+					<span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+				) : null}
+				<span className={compactName}>
+					<ProjectName record={record} />
+				</span>
+				{record.id === 'gh-private' ? <Badge>非公開</Badge> : null}
 				<span>
 					{activity
 						? `${formatCount(activity.commits)} commits${
@@ -672,6 +669,11 @@ function ObservedFigure({
 							}`
 						: '未計測'}
 				</span>
+				{!comparable && measurement ? (
+					<span>
+						{measurement.observedOn} 時点・{measurement.value.windowDays} 日（UTC）
+					</span>
+				) : null}
 				{record.updatedOn ? (
 					<span>
 						最終 {record.updatedOn.value}
@@ -685,11 +687,17 @@ function ObservedFigure({
 		<Panel variant="surface" radius="lg" padding="6">
 			<div className={css({ display: 'grid', gap: '4', minWidth: '0' })}>
 				<p data-testid="now-observed-meta" className={observedMeta}>
-					{windowDays !== undefined && windowStart && observedDay
-						? `計測窓 ${windowStart} → ${observedDay}（${windowDays} 日）・観測 ${observedDay} 時点・出所 GitHub`
-						: '貢献計測はまだ実行されていません（欠測）'}
-					{`・${observationGapNote(observedDay, today)}`}
+					{!comparable
+						? '集計期間が異なるため、順位は表示していません。'
+						: windowStart && observedDay
+							? `計測窓 ${windowStart} → ${observedDay}（UTC）`
+							: '貢献計測はまだ実行されていません（欠測）'}
 				</p>
+				{windowStart && observedDay ? (
+					<p lang="ja" className={sectionNote}>
+						コミットと期間中に更新された本人の PR の合計が多い順です。
+					</p>
+				) : null}
 				{fullRows.length > 0 ? (
 					<Grid
 						as="ol"
@@ -702,10 +710,18 @@ function ObservedFigure({
 					</Grid>
 				) : null}
 				{compactRows.length > 0 ? (
+					/*
+					 * The tail of the ranking is SHORT rows (rank, name, commits,
+					 * last update), so on a wide viewport they pair up instead of
+					 * running as a single column — the PC composition uses the
+					 * width the row does not need, while the phone keeps the
+					 * single stack (Issue #1557, #1551 requirement 2: the mobile
+					 * stack is not the PC layout).
+					 */
 					<Grid
-						as="ol"
+						as="ul"
 						data-testid="now-observed-compact"
-						columns={1}
+						columns={2}
 						gap="2"
 						className={listResetClassName}
 					>
@@ -728,19 +744,14 @@ export function NowPage({
 	const published = selectPublishedProjects(projects, today);
 	const named = published.filter((record) => !isGithubObserved(record));
 	const observed = published.filter(isGithubObserved);
+	const observation = githubObservationWindow(observed);
+	if (observation.comparable) observed.sort(compareGithubRecords);
 	// The figure-head: the record the owner weights 主軸, else the
 	// order's first named record (orderProjects already put the
 	// strongest record first).
 	const primary = named.find((record) => record.weight?.level?.value === 'primary') ?? named[0];
 	const rest = primary ? named.filter((record) => record.id !== primary.id) : [];
-	// The page map's observation cells: the freshest observation day
-	// across every published record, and the GitHub measurement's
-	// window (the two figures below report their own observation state
-	// from the same facts).
-	const observedDay = freshestObservedDay(published);
-	const ghActivity = observed
-		.map((record) => record.weight?.activity)
-		.find((activity) => activity !== undefined);
+	const { comparable, observedDay, windowDays } = observation;
 	return (
 		<>
 			<SkipLink />
@@ -760,9 +771,6 @@ export function NowPage({
 						続けているプロジェクトの現在地。始めた日・最後に動いた日・そこに入れている量を、出所（手書き
 						/ git / GitHub）付きで示します。
 					</p>
-					{/* The page map: the two figures below, and the observation
-					    day every measured value was taken on. The 観測 cell
-					    prints the missing-data state instead of a stale claim. */}
 					<ul data-testid="now-summary-band" className={cx(comparisonStrip, listResetClassName)}>
 						<SummaryCell
 							label="公開中"
@@ -771,13 +779,21 @@ export function NowPage({
 						/>
 						<SummaryCell
 							label="計測窓"
-							value={ghActivity ? `直近 ${ghActivity.value.windowDays} 日` : '未計測（欠測）'}
+							value={
+								!comparable
+									? 'リポジトリごと'
+									: windowDays !== undefined
+										? `直近 ${windowDays} 日`
+										: '未計測（欠測）'
+							}
 							footnote="GitHub の貢献計測の窓"
 						/>
 						<SummaryCell
 							label="観測"
-							value={observedDay ? `${observedDay} 時点` : '未取得'}
-							footnote={observationGapNote(observedDay, today)}
+							value={!comparable ? '個別に表示' : observedDay ? `${observedDay} 時点` : '未取得'}
+							footnote={
+								comparable ? observationGapNote(observedDay, today) : '計測の基準日は下の各行に表示'
+							}
 						/>
 					</ul>
 					{summary ? (
@@ -819,16 +835,12 @@ export function NowPage({
 						GitHub で観測されたリポジトリ
 						<span className={headingCount}>{`${observed.length} 件`}</span>
 					</h2>
-					<p lang="ja" className={sectionNote}>
-						GitHub の公開イベントとコミット計測から自動選定。順位は計測窓における貢献量（commits +
-						PR）順で、量の多い行はバー付きで詳しく、少ない行は簡潔に並べています。
-					</p>
 					{observed.length === 0 ? (
 						<p lang="ja" data-testid="now-observed-empty" className={sectionNote}>
 							観測された公開リポジトリはまだありません。
 						</p>
 					) : (
-						<ObservedFigure records={observed} today={today} />
+						<ObservedFigure records={observed} today={today} observation={observation} />
 					)}
 				</section>
 
@@ -838,20 +850,22 @@ export function NowPage({
 					className={css({ display: 'grid', gap: '3', minWidth: '0' })}
 				>
 					<h2 id="now-closing-heading" className={sectionHeading}>
-						この活動について話す
+						活動記録とお問い合わせ
 					</h2>
 					<p lang="ja" className={sectionNote}>
-						現在地の記録は portfolio の case study
-						と活動タイムラインにも展開しています。仕事の相談・掲載の訂正は contact の verified
-						channel からどうぞ。
+						これまでの作品やリリースは活動記録からも探せます。
 					</p>
 					<nav aria-label="次のページ" className={css(rowWrapGap3)}>
-						<Button as="a" href="/contact" variant="secondary" frame="subtle" size="sm">
-							<span lang="ja">Contact を見る</span>
+						<Button as="a" href="/activity" variant="secondary" frame="subtle" size="sm">
+							<span lang="ja">活動記録を見る</span>
 							<MaterialSymbol d={ARROW_FORWARD_PATH} size={14} />
 						</Button>
 						<Button as="a" href="/portfolio" variant="ghost" size="sm">
 							<span lang="ja">作品を見る</span>
+							<MaterialSymbol d={ARROW_FORWARD_PATH} size={14} />
+						</Button>
+						<Button as="a" href="/contact" variant="ghost" size="sm">
+							<span lang="ja">お問い合わせを見る</span>
 							<MaterialSymbol d={ARROW_FORWARD_PATH} size={14} />
 						</Button>
 					</nav>

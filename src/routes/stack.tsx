@@ -1,5 +1,4 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PublicNav } from '../editorial/menu';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
 import { StackPage } from './profiles/StackPage.tsx';
@@ -57,7 +56,6 @@ function StackRoute() {
 	const data = Route.useLoaderData();
 	return (
 		<>
-			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
 			<StackPage data={data} />

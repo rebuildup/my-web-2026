@@ -22,9 +22,8 @@
  *     kind with no live source simply produces no items; the union
  *     exists so the contract does not change when Issue #323 lands
  *     the article source.
- *   - `href` is always a real permalink the source already carries —
- *     a repository URL for a GitHub release event, `/portfolio/<slug>`
- *     for a work. Nothing is fabricated when a source has no URL.
+ *   - `href` is derived from source identity: a GitHub release tag
+ *     link (repository URL for legacy entries) or `/portfolio/<slug>`.
  *   - Source health is per-source (`ok` | `unconfigured` | `failed`),
  *     matching the GitHub activity card vocabulary: a failed source
  *     renders as 取得失敗, never as "no activity".

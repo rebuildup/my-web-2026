@@ -368,9 +368,7 @@ test('the report separates machine-checked facts from human evaluation', () => {
 /**
  * A rule exemption is a DECLARATION with a reason.
  *
- * `/tools` renders no `main` landmark on purpose: the browser-compat
- * contract states `main: 'none'` for that route, and Issue #785 kept
- * that decision when it restored the nav and the breadcrumbs there.
+ * The fixture below exercises exemptions outside the shipped pages.
  * These tests pin the three properties that make the exemption honest:
  *
  *   1. the declaration names the rule AND the contract it comes from;
@@ -380,32 +378,31 @@ test('the report separates machine-checked facts from human evaluation', () => {
  *      NOTHING and is reported, so a typo cannot switch a rule off.
  */
 
-/** The tools-index unit, as the gate declares it. */
-function toolsIndexUnit() {
-	const unit = PAGE_UNITS.find((candidate) => candidate.id === 'tools-index');
-	assert.ok(unit, 'the tools-index unit must be declared');
-	return unit;
-}
+const fixtureExemption = [
+	{ rule: 'page-missing-landmark', reason: "the fixture uses main: 'none'" },
+];
 
 /** A page that renders a heading but no main landmark. */
 const noLandmarkSource = 'export const A = () => (<div><h1>Tools</h1><h2>Integrated</h2></div>);\n';
 
-test('the tools-index unit declares the landmark exemption and the contract it comes from', () => {
-	const unit = toolsIndexUnit();
-	const exemptions = unit.exemptRules ?? [];
-
-	assert.equal(exemptions.length, 1);
-	assert.equal(exemptions[0].rule, 'page-missing-landmark');
-	assert.match(exemptions[0].reason, /main: 'none'/);
-	assert.match(exemptions[0].reason, /Issue #785/);
+test('the directory and missing tool pages fail if their landmark disappears', () => {
+	for (const id of ['tools-index', 'tools-detail']) {
+		const unit = PAGE_UNITS.find((candidate) => candidate.id === id);
+		assert.ok(unit);
+		const result = evaluateUnit({
+			...unit,
+			files: [{ relativePath: unit.files[0], source: noLandmarkSource }],
+		});
+		assert.deepEqual(rulesOf(result), ['page-missing-landmark']);
+	}
 });
 
 test('an exempt unit does not report the exempted rule, and the exemption is recorded', () => {
 	const result = evaluateUnit({
-		id: 'tools-index',
+		id: 'fixture',
 		kind: 'page',
-		files: [{ relativePath: 'src/routes/tools.index.tsx', source: noLandmarkSource }],
-		exemptRules: toolsIndexUnit().exemptRules,
+		files: [{ relativePath: 'fixture.tsx', source: noLandmarkSource }],
+		exemptRules: fixtureExemption,
 	});
 
 	assert.deepEqual(rulesOf(result), []);
@@ -419,10 +416,10 @@ test('the exemption applies to the declaring unit only', () => {
 	// Fail-closed: the same source in a unit that declares no
 	// exemption is still reported.
 	const declared = evaluateUnit({
-		id: 'tools-index',
+		id: 'fixture',
 		kind: 'page',
-		files: [{ relativePath: 'src/routes/tools.index.tsx', source: noLandmarkSource }],
-		exemptRules: toolsIndexUnit().exemptRules,
+		files: [{ relativePath: 'fixture.tsx', source: noLandmarkSource }],
+		exemptRules: fixtureExemption,
 	});
 	const undeclared = evaluateUnit({
 		id: 'other-page',
@@ -435,15 +432,15 @@ test('the exemption applies to the declaring unit only', () => {
 });
 
 test('an exemption excuses only the rule it names', () => {
-	// The tools-index page must still be reported when it grows a
+	// The fixture must still be reported when it grows a
 	// second `main` or loses its `<h1>`.
 	const brokenSource =
 		'export const A = () => (<div><h2>Integrated</h2><main>a</main><main>b</main></div>);\n';
 	const result = evaluateUnit({
-		id: 'tools-index',
+		id: 'fixture',
 		kind: 'page',
-		files: [{ relativePath: 'src/routes/tools.index.tsx', source: brokenSource }],
-		exemptRules: toolsIndexUnit().exemptRules,
+		files: [{ relativePath: 'fixture.tsx', source: brokenSource }],
+		exemptRules: fixtureExemption,
 	});
 
 	const rules = rulesOf(result);
@@ -454,9 +451,9 @@ test('an exemption excuses only the rule it names', () => {
 
 test('an exemption without a reason excuses nothing and is reported', () => {
 	const result = evaluateUnit({
-		id: 'tools-index',
+		id: 'fixture',
 		kind: 'page',
-		files: [{ relativePath: 'src/routes/tools.index.tsx', source: noLandmarkSource }],
+		files: [{ relativePath: 'fixture.tsx', source: noLandmarkSource }],
 		exemptRules: [{ rule: 'page-missing-landmark', reason: '  ' }],
 	});
 
@@ -472,7 +469,7 @@ test('an exemption naming a rule the gate does not decide excuses nothing and is
 		[
 			{
 				rule: 'page-missing-landmark',
-				file: 'page:tools-index',
+				file: 'page:fixture',
 				line: null,
 				wcag: '1.3.1',
 				message: 'the page renders no main landmark',
@@ -489,10 +486,18 @@ test('an exemption naming a rule the gate does not decide excuses nothing and is
 });
 
 test('the report prints the exemption with its reason', () => {
-	const evidence = collectEvidence();
+	const evidence = {
+		...collectEvidence(),
+		exemptions: [
+			{
+				unit: 'fixture',
+				rule: 'page-missing-landmark',
+				reason: "the fixture uses main: 'none'",
+				excused: [],
+			},
+		],
+	};
 	const report = renderGateSummary(evidence);
-
-	assert.ok(evidence.exemptions.length > 0, 'the tools-index exemption must be declared');
 	assert.match(report, /exempted rules \(declared, with the reason/);
 	for (const exemption of evidence.exemptions) {
 		assert.ok(report.includes(exemption.reason), 'the reason must be printed');
@@ -500,12 +505,11 @@ test('the report prints the exemption with its reason', () => {
 	}
 });
 
-test('the repository run declares the tools-index exemption and reports no violation', () => {
+test('the real tools pages pass without an exemption', () => {
 	const evidence = collectEvidence();
-
 	assert.deepEqual(evidence.violations, []);
-	const exemption = evidence.exemptions.find((entry) => entry.unit === 'tools-index');
-	assert.ok(exemption, 'the tools-index unit must declare its exemption');
-	assert.equal(exemption.rule, 'page-missing-landmark');
-	assert.match(exemption.reason, /Issue #785/);
+	assert.deepEqual(
+		evidence.exemptions.filter((entry) => ['tools-index', 'tools-detail'].includes(entry.unit)),
+		[],
+	);
 });

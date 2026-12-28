@@ -19,7 +19,14 @@ test.describe('stack — /stack reference', () => {
 		const res = await page.goto('/stack');
 		expect(res?.status()).toBe(200);
 
-		await expect(page.locator('h1')).toHaveText('開発スタック / Stack');
+		await expect(
+			page.getByRole('heading', { level: 1, name: '開発スタック / Stack', exact: true }),
+		).toBeVisible();
+		await expect(
+			page.getByText(
+				'根拠へのリンクは GitHub の main ブランチを参照するため、配備時の版とは異なる場合があります。',
+			),
+		).toBeVisible();
 
 		for (const section of [
 			'runtime',
@@ -74,12 +81,18 @@ test.describe('stack — /stack reference', () => {
 
 		// The before/after pair and the compression comparison render
 		// as labelled code blocks.
-		const samples = page.locator('[data-testid="stack-samples-biome-format-sample"]');
+		const formatDetails = page.getByTestId('stack-item-details-biome-format-sample');
+		await formatDetails.locator('summary').click();
+		const samples = formatDetails.getByTestId('stack-samples-biome-format-sample');
+		await expect(samples).toBeVisible();
 		await expect(samples).toContainText('変換前');
 		await expect(samples).toContainText('Biome 適用後');
 		await expect(samples.locator('[data-code-block]')).toHaveCount(2);
 
-		const comparison = page.locator('[data-testid="stack-samples-biome-compression-decision"]');
+		const comparisonDetails = page.getByTestId('stack-item-details-biome-compression-decision');
+		await comparisonDetails.locator('summary').click();
+		const comparison = comparisonDetails.getByTestId('stack-samples-biome-compression-decision');
+		await expect(comparison).toBeVisible();
 		await expect(comparison).toContainText('1行圧縮案');
 		await expect(comparison.locator('[data-code-block]')).toHaveCount(2);
 	});
@@ -87,9 +100,10 @@ test.describe('stack — /stack reference', () => {
 	test('every evidence link opens externally and safely', async ({ page }) => {
 		await page.goto('/stack');
 
-		const evidenceLinks = page.locator('a[target="_blank"]');
+		const evidenceLinks = page.locator('ul[aria-label="根拠 source"] a');
 		expect(await evidenceLinks.count()).toBeGreaterThan(0);
 		for (const el of await evidenceLinks.all()) {
+			await expect(el).toHaveAttribute('target', '_blank');
 			await expect(el).toHaveAttribute('rel', 'noopener noreferrer');
 			await expect(el).toHaveAttribute('href', /^https:\/\//);
 		}
@@ -102,32 +116,36 @@ test.describe('stack — /stack reference', () => {
 		await expect(gha).toContainText('未確定');
 	});
 
-	test('distinguishes the component-integration check verdicts (Issue #510)', async ({ page }) => {
+	test('shows the Now page evidence and qualified check statuses when opened', async ({ page }) => {
 		await page.goto('/stack');
 
-		// The example section cites the real CurrentProjects wiring.
-		const preview = page.locator('[data-testid="stack-item-current-projects-preview"]');
-		await expect(preview).toContainText('CurrentProjects.stories');
+		const section = page.getByTestId('stack-section-component-integration');
+		await expect(section.getByRole('heading', { name: '「現在地」のデータと表示' })).toBeVisible();
+		const now = section.getByRole('link', { name: '現在地を見る', exact: true });
+		await expect(now).toBeVisible();
+		await expect(now).toHaveAttribute('href', '/now');
 
-		// pass / not applicable verdicts are rendered as distinct
-		// literal tokens, each carrying its data-status attribute.
-		await expect(page.locator('[data-testid="stack-check-preview-same-sources"]')).toHaveAttribute(
-			'data-status',
-			'pass',
+		const component = section.getByTestId('stack-item-details-current-projects-component');
+		const source = component.getByRole('link', { name: 'Page.tsx', exact: true });
+		await expect(source).toBeHidden();
+		await component.locator('summary').click();
+		await expect(component.getByText(/NowPage はプロジェクトの紹介/)).toBeVisible();
+		await expect(source).toBeVisible();
+		await expect(source).toHaveAttribute(
+			'href',
+			'https://github.com/rebuildup/my-web-2026/blob/main/src/routes/now/Page.tsx',
 		);
-		await expect(
-			page.locator('[data-testid="stack-check-preview-route-identical-output"]'),
-		).toHaveAttribute('data-status', 'not-applicable');
-		// github-merge-parity is verified by src/home/now/loader/parity.test.ts;
-		// other-locale-render is not-applicable (no per-locale routes exist).
-		await expect(page.locator('[data-testid="stack-check-github-merge-parity"]')).toHaveAttribute(
-			'data-status',
-			'pass',
-		);
-		await expect(page.locator('[data-testid="stack-check-other-locale-render"]')).toHaveAttribute(
-			'data-status',
-			'not-applicable',
-		);
+
+		const preview = section.getByTestId('stack-item-details-current-projects-preview');
+		await preview.locator('summary').click();
+		const checks = preview.getByRole('list', { name: '検証状況', exact: true });
+		await expect(checks.getByRole('listitem')).toHaveCount(2);
+		const identical = checks.getByTestId('stack-check-preview-route-identical-output');
+		await expect(identical.getByText('not applicable', { exact: true })).toBeVisible();
+		await expect(identical).toHaveAttribute('data-status', 'not-applicable');
+		const parity = checks.getByTestId('stack-check-github-merge-parity');
+		await expect(parity.getByText('not run', { exact: true })).toBeVisible();
+		await expect(parity).toHaveAttribute('data-status', 'not-run');
 	});
 
 	test('emits the contracted canonical and Open Graph metadata', async ({ page }) => {

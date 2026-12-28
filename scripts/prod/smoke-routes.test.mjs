@@ -75,7 +75,7 @@ const FIXTURES = {
 		unmatchedProbes: { published: true, allSelected: true, emptyState: true, projectCard: true },
 	},
 	'/tools': {
-		title: 'Tools — my-web-2026',
+		title: 'ツール / Tools — rebuildup.dev',
 		// Issue #785: the index h1 is the Japanese surface title alone;
 		// the English word sits in the eyebrow, not in the heading.
 		h1Text: 'ツール',

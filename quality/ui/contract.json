@@ -322,14 +322,6 @@
 	],
 	"gridAllowlist": [
 		{
-			"path": "src/about/components/AboutPage.tsx",
-			"clauses": ["C-4"],
-			"reason": "justified: key-value row uses auto/1fr tracks, not a Grid preset",
-			"signatures": {
-				"gridTemplateColumns": 1
-			}
-		},
-		{
 			"path": "src/admin/emoji/catalog.tsx",
 			"clauses": ["C-4"],
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
@@ -522,15 +514,6 @@
 			"reason": "justified: two /now compositions no preset covers. (a) the comparative strip pairs the editorial `cols1to3` ramp with `gap: 0` on SP so the three cells become one bordered row-table and only separate from `md`; (b) the metric cell transposes a label|value pair (`auto minmax(0,1fr)`) into one stacked track from `md`. The track ramp itself is editorial-owned; the page declares only the SP row-table behaviour and the transpose.",
 			"signatures": {
 				"gridTemplateColumns": 2
-			}
-		},
-		{
-			"path": "src/routes/portfolio/index.tsx",
-			"clauses": ["C-4"],
-			"reason": "justified: the index owns three compositions the presets cannot express — (a) the featured work's named-area sheet (12 tracks + `gridTemplateAreas` intro/media/aux); (b) the aux column's 2-up SP → single desktop track; (c) the 88px cover rail beside the work title. Each is a distinct, unrepeated composition. The page's main frame is no longer one of them: Issue #1657 made it compose `PAGE_MEASURE_GRID` like every other page, so this entry no longer has to describe a second coordinate system.",
-			"signatures": {
-				"gridTemplateColumns": 3,
-				"gridTemplateAreas": 1
 			}
 		},
 		{
@@ -823,14 +806,6 @@
 			}
 		},
 		{
-			"path": "src/routes/tools.index.tsx",
-			"clauses": ["C-3"],
-			"reason": "justified: preview image well fill (bg.subtle), a media asset surface not a Panel",
-			"signatures": {
-				"surface + block padding/min-height outside PageSection": 1
-			}
-		},
-		{
 			"path": "src/routes/index.tsx",
 			"clauses": ["C-1", "C-3"],
 			"reason": "justified: page chrome — the Home masthead band and footer are section-scale surfaces owned by the ported owner-edited composition, pending the PageSection migration (Issue #1479 port of #1478)",
@@ -850,14 +825,6 @@
 			"path": "src/routes/now/Page.tsx",
 			"clauses": ["C-3"],
 			"reason": "justified: progress-bar chrome, not a section band — the ranked-contribution bar is a 2px track plus an absolutely-positioned accent fill (insetBlock 0); the measured `height` is the rule, never section rhythm",
-			"signatures": {
-				"surface + block padding/min-height outside PageSection": 1
-			}
-		},
-		{
-			"path": "src/routes/portfolio/index.tsx",
-			"clauses": ["C-3"],
-			"reason": "justified: progress-bar chrome, not a section band — the facet-share track is a 0.5-unit rule with `bg.subtle` behind the accent fill; a 2px rule is never a PageSection surface",
 			"signatures": {
 				"surface + block padding/min-height outside PageSection": 1
 			}
@@ -909,19 +876,6 @@
 				"<a> paddingInline": 1,
 				"<button> backgroundColor": 1,
 				"<button> height": 1
-			}
-		},
-		{
-			"path": "src/home/guide/VisitTrail.tsx",
-			"clauses": ["C-6"],
-			"reason": "justified: mono xs path chip is a data affordance distinct from the TextLink chip variant",
-			"signatures": {
-				"<a> borderColor": 1,
-				"<a> borderRadius": 1,
-				"<a> borderStyle": 1,
-				"<a> borderWidth": 1,
-				"<a> paddingBlock": 1,
-				"<a> paddingInline": 1
 			}
 		},
 		{
@@ -1264,14 +1218,6 @@
 			}
 		},
 		{
-			"path": "src/routes/portfolio/index.tsx",
-			"clauses": ["C-8"],
-			"reason": "justified: five sites, three grounds — /portfolio is a declared C-8 indexOwner: `pageItems` (708) is its already-paginated slice and the facet lanes (660) index the canon; the `catalogue` memo (152) and `parseFacets` (800) are projections, not rendered collections; `EXPLORER_FACETS` (615) is the closed facet vocabulary",
-			"signatures": {
-				"unbounded .map(": 5
-			}
-		},
-		{
 			"path": "src/routes/profiles/resolve.ts",
 			"clauses": ["C-8"],
 			"reason": "justified: resolveItem/resolveSection are projection transforms, not rendered collections",
@@ -1298,9 +1244,9 @@
 		{
 			"path": "src/routes/tools.index.tsx",
 			"clauses": ["C-8"],
-			"reason": "justified: /tools IS the enumeration surface for the Tool catalogue (ADR-0022 C-8 indexOwners includes /tools) — the available and planned sections each render the committed manifest's complete list; available cards additionally carry per-tool hrefs to /tools/<slug>",
+			"reason": "justified: /tools is the dedicated index in ADR-0022 C-8. Grouping partitions the approved entries into four topics with a fallback for new tools. tests/browser/tools/index.spec.ts checks that the groups render each live slug exactly once and disabled entries separately.",
 			"signatures": {
-				"unbounded .map(": 2
+				"unbounded .map(": 5
 			}
 		},
 		{
@@ -1324,7 +1270,7 @@
 			"clauses": ["C-8"],
 			"reason": "justified: Home sections render the owner's curated pins-first selection; the full work enumeration lives on /portfolio (ADR-0022 C-8, Issue #1479 port of #1478)",
 			"signatures": {
-				"unbounded .map(": 10
+				"unbounded .map(": 8
 			}
 		},
 		{

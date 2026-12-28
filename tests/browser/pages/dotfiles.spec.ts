@@ -20,6 +20,9 @@ import { expect, test } from '@playwright/test';
  */
 
 const CANONICAL = 'https://rebuildup.dev/projects/dotfiles';
+const GITHUB_REPO = 'https://github.com/rebuildup/dotfiles';
+const PINNED_README =
+	/^https:\/\/github\.com\/rebuildup\/dotfiles\/blob\/[0-9a-f]{40}\/README\.md$/;
 const README_HEADINGS = [
 	'設計原則',
 	'リポジトリ構成',
@@ -38,28 +41,60 @@ test.describe('projects/dotfiles — committed snapshot rendering (#621)', () =>
 
 		await expect(page.getByRole('heading', { level: 1, name: 'dotfiles' })).toBeVisible();
 		await expect(
-			page.getByText('ユーザー設定・エージェント配線・実行時 secret 注入'),
+			page.getByText(
+				'開発環境の設定をどう管理し、別のマシンでも使えるようにしているかを紹介します。',
+			),
 		).toBeVisible();
 
-		// Issue #1298 — the README excerpt is curated, not mirrored: the
-		// five allowlisted sections live inside ONE collapsed
-		// disclosure. Open it before asserting the subsection headings
-		// (they are h3 under the section's own h2).
-		await page.getByText(/README の全 \d+ セクションを表示/).click();
+		const excerpt = page.getByRole('region', { name: '上流 README の抜粋' });
+		const provenance = page.getByRole('region', { name: 'このページについて' });
+		await excerpt
+			.locator('summary')
+			.filter({ hasText: /README の抜粋を読む（\d+ 節）/ })
+			.click();
+		await provenance
+			.locator('summary')
+			.filter({ hasText: /README @ [0-9a-f]{7} · 最終確認/ })
+			.click();
 		for (const heading of README_HEADINGS) {
-			await expect(page.getByRole('heading', { level: 3, name: heading })).toBeVisible();
+			await expect(excerpt.getByRole('heading', { level: 3, name: heading })).toBeVisible();
 		}
 
-		await expect(page.getByRole('heading', { name: 'dotfiles と pc-setup の境界' })).toBeVisible();
-		await expect(page.getByRole('link', { name: 'rebuildup/pc-setup' }).first()).toBeVisible();
-
-		// Provenance is part of the page: a reader can name the commit the
-		// excerpt came from and when it was verified.
-		await expect(page.getByText('README commit')).toBeVisible();
-		await expect(page.getByText('last verified')).toBeVisible();
+		const structure = page.getByRole('region', { name: '構造' });
+		await expect(structure.getByRole('heading', { name: 'ユーザー設定' })).toBeVisible();
 		await expect(
-			page.getByRole('link', { name: /README\.md @ [0-9a-f]{7}/ }).first(),
+			structure.getByRole('link', { name: 'rebuildup/pc-setup', exact: true }),
 		).toBeVisible();
+
+		await expect(provenance.getByText('README commit', { exact: true })).toBeVisible();
+		await expect(provenance.getByText('last verified', { exact: true })).toBeVisible();
+		await expect(
+			provenance.getByRole('link', { name: /^README\.md @ [0-9a-f]{7}$/ }),
+		).toHaveAttribute('href', PINNED_README);
+	});
+
+	test('links from About to dotfiles and back, separating the published and latest README', async ({
+		page,
+	}) => {
+		await page.goto('/about');
+		const dotfiles = page.getByRole('link', { name: '開発環境の設定（dotfiles）', exact: true });
+		await expect(dotfiles).toHaveAttribute('href', '/projects/dotfiles');
+		await dotfiles.click();
+		await expect(page).toHaveURL(/\/projects\/dotfiles$/);
+		await expect(page.getByRole('link', { name: '掲載時の README', exact: true })).toHaveAttribute(
+			'href',
+			PINNED_README,
+		);
+		await expect(
+			page.getByRole('link', { name: 'GitHub で最新版を見る', exact: true }),
+		).toHaveAttribute('href', GITHUB_REPO);
+		await expect(
+			page.getByRole('link', { name: 'キーボード配列を見る', exact: true }),
+		).toHaveAttribute('href', '/keyboard');
+		const about = page.getByRole('link', { name: '自己紹介に戻る', exact: true });
+		await expect(about).toHaveAttribute('href', '/about');
+		await about.click();
+		await expect(page).toHaveURL(/\/about$/);
 	});
 
 	test('renders README content as text and links, never as executable markup', async ({ page }) => {

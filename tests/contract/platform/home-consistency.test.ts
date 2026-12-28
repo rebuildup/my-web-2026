@@ -1,98 +1,101 @@
+/// <reference path="../../../node_modules/@cloudflare/vitest-plugin/types/cloudflare-test.d.ts" />
+import { SELF } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
 import { ABOUT_DATA } from '../../../src/about/profile/data.ts';
 import { PROJECT_ROSTER } from '../../../src/home/now/data/roster.ts';
 
-/**
- * Home ↔ About consistency for the "current" claim (Issue #316).
- *
- * INTENT
- * ------
- * The home page publishes a "現在地 / Where I am now" section from the
- * owner's committed roster (`src/home/now/data/roster.ts`), and `/about`
- * publishes its own "current" narrative (`src/about/profile/data.ts`). Both
- * make a claim about what the owner is working on at the time of
- * reading, so the two can drift apart silently — the home section
- * could keep naming a project the about page no longer mentions, and
- * a reader comparing the two pages would see two different truths.
- *
- * This test is the REVIEW RECORD of that decision, not a copy of it:
- * the mapping table below states, for every project the home section
- * publishes, WHICH About sentence is expected to describe it. If the
- * About wording is removed or rewritten so that the fragment no longer
- * exists, the test fails and the home snapshot has to be revisited by
- * a human — the test never rewrites either side.
- *
- * The mapping is EXPLICIT on purpose: an automatic "the home id
- * appears somewhere in the about text" check would pass for a project
- * that merely shares a word with an unrelated sentence. A reviewer
- * reads the table and confirms the pairing is the intended one.
- *
- * Reading the About side is allowed and reading it is the point; the
- * About obligation never imports from Home.
- */
+// Issue #316. The Home roster is published in full on /now. Match the
+// subject AND its work in one visible /about item. A repository id in a
+// title, another section or the hydration object cannot establish this.
+const pairings = [
+	{ id: 'my-web-2026', subject: 'このサイト', work: ['作品とツール', '移しています'] },
+	{
+		id: 'tastile',
+		subject: 'Tastile',
+		work: ['予定', 'Web', 'Android', 'デスクトップ', 'サーバー', '開発しています'],
+	},
+	{
+		id: 'after-effects',
+		subject: 'After Effects',
+		work: ['スクリプト', 'プラグイン', '拡張機能', '作っています'],
+	},
+	{
+		id: 'ai-coding-agent',
+		subject: 'AI エージェント',
+		work: ['調査', '実装', '動作確認', '手順を記録しています'],
+	},
+] as const;
 
-/**
- * The review record: home project id → the About fragment that must
- * still describe it.
- *
- * A fragment is a substring of ONE `ABOUT_DATA.current` entry. Adding
- * a project to the home snapshot without adding its mapping here fails
- * the "every published project is mapped" assertion below.
- */
-const HOME_TO_ABOUT: ReadonlyArray<{ id: string; aboutFragment: string }> = [
-	{ id: 'my-web-2026', aboutFragment: 'my-web-2026' },
-	{ id: 'tastile', aboutFragment: 'Tastile' },
-	{ id: 'after-effects', aboutFragment: 'After Effects' },
-	{ id: 'ai-coding-agent', aboutFragment: 'AI coding agent' },
-];
-
-describe('home current projects ↔ about current narrative', () => {
-	it('publishes a project snapshot that is not empty', () => {
-		expect(PROJECT_ROSTER.length).toBeGreaterThan(0);
-	});
-
-	it('maps every published home project to an About fragment', () => {
-		const mapped = new Set(HOME_TO_ABOUT.map((entry) => entry.id));
-		for (const project of PROJECT_ROSTER) {
-			expect(
-				mapped.has(project.id),
-				`the home snapshot publishes "${project.id}", but HOME_TO_ABOUT has no About fragment for it`,
-			).toBe(true);
-		}
-	});
-
-	it('has no mapping for a project the home snapshot no longer publishes', () => {
-		const published = new Set<string>(PROJECT_ROSTER.map((project) => project.id));
-		for (const mapping of HOME_TO_ABOUT) {
-			expect(
-				published.has(mapping.id),
-				`HOME_TO_ABOUT still maps "${mapping.id}", but the home snapshot does not publish it`,
-			).toBe(true);
-		}
-	});
-
-	it('finds the About sentence for every published home project', () => {
-		for (const mapping of HOME_TO_ABOUT) {
-			const matches = ABOUT_DATA.current.filter((entry) => entry.includes(mapping.aboutFragment));
-			expect(
-				matches.length,
-				`no ABOUT_DATA.current entry mentions "${mapping.aboutFragment}" any more, so the home snapshot publishes a "current" project the about page does not describe`,
-			).toBeGreaterThan(0);
-		}
-	});
-
-	it('describes each published project on the about page, not only in the title', () => {
-		// The fragment must appear in an entry that says something about
-		// the work, not only in a heading-like string.
-		for (const mapping of HOME_TO_ABOUT) {
-			const described = ABOUT_DATA.current.some(
-				(entry) =>
-					entry.includes(mapping.aboutFragment) && entry.length > mapping.aboutFragment.length + 4,
+function unmatched(entries: readonly string[]) {
+	return pairings
+		.filter(({ subject, work }) => {
+			const rows = entries.filter((entry) => entry.includes(subject));
+			return (
+				rows.length !== 1 ||
+				!work.every((term) => rows[0]?.includes(term)) ||
+				/休止|終了|未定|予定です|中止/.test(rows[0] ?? '')
 			);
-			expect(
-				described,
-				`ABOUT_DATA.current mentions "${mapping.aboutFragment}" without describing the work`,
-			).toBe(true);
+		})
+		.map(({ id }) => id);
+}
+
+async function renderedRows(path: string, selector: string) {
+	const rows: { id: string | null; text: string }[] = [];
+	const response = await SELF.fetch(`https://rebuildup.dev${path}`);
+	expect(response.status).toBe(200);
+	await new HTMLRewriter()
+		.on(selector, {
+			element(el) {
+				rows.push({ id: el.getAttribute('data-project-id'), text: '' });
+			},
+			text(chunk) {
+				const row = rows.at(-1);
+				if (row) row.text += chunk.text;
+			},
+		})
+		.transform(response)
+		.text();
+	return rows;
+}
+
+describe('current work in the Home roster, /now and /about', () => {
+	it('requires a distinct narrative for every recorded project', () => {
+		expect(PROJECT_ROSTER.length).toBeGreaterThan(0);
+		expect(pairings.map(({ id }) => id).sort()).toEqual(PROJECT_ROSTER.map(({ id }) => id).sort());
+		expect(unmatched(ABOUT_DATA.current)).toEqual([]);
+	});
+
+	it('rejects the name alone, unrelated work, inactive projects and duplicates', () => {
+		for (const { subject, id } of pairings) {
+			const others = ABOUT_DATA.current.filter((entry) => !entry.includes(subject));
+			const active = ABOUT_DATA.current.find((entry) => entry.includes(subject));
+			expect(active).toBeDefined();
+			const unrelated = pairings.find((project) => project.id !== id)?.work.join(' ');
+			for (const entry of [
+				subject,
+				`${subject} に関するページです。`,
+				`${subject} ${unrelated}`,
+				`${active}（休止中）`,
+			]) {
+				expect(unmatched([...others, entry])).toContain(id);
+			}
+			expect(unmatched([...ABOUT_DATA.current, subject])).toContain(id);
 		}
 	});
+
+	it('shows the work inside the right sections of both documents', async () => {
+		const about = await renderedRows(
+			'/about',
+			'section[aria-labelledby="about-section-current"] li',
+		);
+		expect(about.map((row) => row.text.trim())).toEqual(ABOUT_DATA.current);
+		expect(unmatched(about.map((row) => row.text))).toEqual([]);
+		const now = await renderedRows('/now', '[data-project-id]');
+		for (const project of PROJECT_ROSTER) {
+			const rows = now.filter((row) => row.id === project.id);
+			expect(rows, project.id).toHaveLength(1);
+			expect(rows[0]?.text).toContain(project.name);
+			expect(rows[0]?.text).toContain(project.statusJa);
+		}
+	}, 30000);
 });

@@ -49,6 +49,13 @@ const base: GitHubActivitySnapshot = {
 	],
 };
 
+const release = {
+	id: '42',
+	repoId: 'rebuildup/public-a',
+	tag: 'feature/v2',
+	at: '2026-11-15T09:00:00Z',
+};
+
 describe('readGitHubActivitySnapshot', () => {
 	it('accepts a valid snapshot', () => {
 		expect(readGitHubActivitySnapshot(base)).toEqual(base);
@@ -105,6 +112,34 @@ describe('readGitHubActivitySnapshot', () => {
 			};
 			expect(readGitHubActivitySnapshot(snap)).toBeNull();
 		}
+	});
+	it('preserves published releases independently of roster exclusions', () => {
+		const releases = [
+			release,
+			{ ...release, id: '43', repoId: 'rebuildup/my-web-2026', tag: 'v0.26.4' },
+		];
+		const snapshot = readGitHubActivitySnapshot({ ...base, releases });
+		expect(snapshot?.releases).toEqual(releases);
+		expect(publicGitHubActivity(snapshot ?? base).releases).toEqual(releases);
+		expect(publicGitHubActivity({ ...base, releases: [] }).releases).toEqual([]);
+		expect(publicGitHubActivity(base)).not.toHaveProperty('releases');
+	});
+
+	it.each([
+		{ releases: null },
+		{ releases: { 0: release } },
+		{ releases: Array.from({ length: 101 }, (_, i) => ({ ...release, id: String(i + 1) })) },
+		{ releases: [release, { ...release, tag: 'v3' }] },
+		{ releases: [{ ...release, id: '0' }] },
+		{ releases: [{ ...release, tag: '  ' }] },
+		{ releases: [{ ...release, tag: '..' }] },
+		{ releases: [{ ...release, tag: '\ud800' }] },
+		{ releases: [{ ...release, at: '2026-02-30T00:00:00Z' }] },
+		{ releases: [{ ...release, repoId: 'rebuildup/..' }] },
+		{ releases: [{ ...release, repoId: 'private-0123456789ab' }] },
+		{ releases: [{ ...release, body: 'not a publishable field' }] },
+	])('rejects malformed releases: $releases', ({ releases }) => {
+		expect(readGitHubActivitySnapshot({ ...base, releases })).toBeNull();
 	});
 });
 

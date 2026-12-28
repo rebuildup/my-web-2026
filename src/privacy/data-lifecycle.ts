@@ -213,50 +213,6 @@ export const DELETION_REQUEST_CHANNEL = {
 	},
 } as const;
 
-/**
- * The compact pointer rendered on every public page that mounts the
- * reactions widget but is NOT the home footer (Issue #370).
- *
- * The Home footer links to the full notice on `/privacy`.
- * Every other reaction surface (`/about`,
- * `/contact`, `/portfolio`, `/projects/dotfiles`, `/tools`) issues the
- * same `mw_actor_id` cookie and writes the same `reactions` rows, so
- * each of them renders this one-line pointer instead of duplicating
- * the registry. The wording lives here — not in the component — for
- * the same reason every other published sentence does: the privacy
- * obligation owns what the public surface may claim, and the contract
- * test can fail when the claim and the code diverge.
- *
- * What the sentence may and may not say
- * ------------------------------------
- *   - The cookie is issued by a reaction WRITE (`PUT`/`DELETE`
- *     `/api/v1/reactions`), not by the page load — `getHomeReactions`
- *     (GET) never sets `Set-Cookie`. The sentence therefore says
- *     「記録・解除すると」, never 「このページを開くと」.
- *   - The analytics clause is consent-gated (`AnalyticsGate`,
- *     Issue #495). A reaction is independent of analytics consent.
- *   - It names no retention number and no deletion channel — those
- *     are the registry entries' job, and restating them here would
- *     create a second source that can drift.
- */
-export const PUBLIC_COMPACT_DATA_NOTICE = {
-	statement: {
-		ja: 'リアクションを記録・解除すると、識別用の Cookie（mw_actor_id）を発行します。識別子は反応と一緒に保存します。閲覧解析は同意するまで行われません。',
-		en: 'Adding or removing a reaction sets the mw_actor_id cookie. Its identifier is stored with your reaction. Analytics does not run until consent.',
-	},
-	/**
-	 * The label of the link into the home footer notice. It restates
-	 * the `<summary>` wording of `PrivacyNotice`
-	 * (`src/home/privacy/notice.tsx`) — kept as data here so the
-	 * pointer and its target cannot drift into naming two different
-	 * notices.
-	 */
-	linkLabel: {
-		ja: 'データと保持期間',
-		en: 'Data and retention',
-	},
-} as const;
-
 export const DATA_LIFECYCLE_ENTRIES = [
 	{
 		id: 'actor-cookie',
@@ -460,8 +416,8 @@ export const DATA_LIFECYCLE_ENTRIES = [
 		transfer: {
 			target: 'google-analytics-4',
 			statement: {
-				ja: '公開ページを読み込んだときのみ、ブラウザから Google の解析プロパティへ送信されます。測定 ID の secret が未設定なら解析タグは描画されないので、その secret を外すことが唯一の停止手段です。',
-				en: 'Sent from the visitor’s browser to the Google analytics property only when a public page is loaded. If the measurement-id secret is unset, no analytics tag is rendered at all, so unsetting that secret is the only off switch.',
+				ja: '公開ページで解析に同意すると、ブラウザから Google に閲覧情報が送られます。「解析の設定」で「拒否する」を選ぶと、このブラウザでの以後の計測を停止できます。送信済みのデータは削除されません。測定 ID が未設定の場合、解析タグは読み込まれません。',
+				en: 'With your consent, your browser sends browsing information to Google on public pages. Choose “拒否する” in “解析の設定” to stop future measurement in this browser. This does not delete data already sent. No analytics tag loads if the measurement ID is not configured.',
 			},
 			// The two senders, kept apart (Issue #662). The first is
 			// this platform's own code; the second is GA4's own
@@ -753,8 +709,8 @@ export const DATA_LIFECYCLE_ENTRIES = [
 			en: 'Guide visit trail (browser localStorage `mw_home_visit_trail_v1`)',
 		},
 		stores: {
-			ja: 'このブラウザがこのサイト内で訪れた公開ページのパスを、新しい順に最大 5 件。パス以外の情報（識別子・時刻・検索語・参照元・端末情報）は含みません。`/admin` と `/api` は記録しません。',
-			en: 'Up to 5 site-internal public paths this browser has visited, newest first. Nothing but paths — no identifier, timestamp, query, referrer or device data. `/admin` and `/api` are never recorded.',
+			ja: '以前のバージョンが保存した公開ページのパス（最大 5 件）です。現在は新たに記録していません。',
+			en: 'Earlier versions saved up to five public page paths. New visits are no longer recorded.',
 		},
 		retention: {
 			kind: 'until-deleted',
@@ -766,27 +722,27 @@ export const DATA_LIFECYCLE_ENTRIES = [
 		deletion: {
 			channel: 'visitor-action',
 			statement: {
-				ja: 'ブラウザのサイトデータ削除で消えます。値は訪問のたびに上書きされるだけなので、削除しなくても表示が壊れることはありません。',
-				en: 'Clearing site data in the browser removes it. It is simply overwritten on each visit, so the page renders the same whether or not it was deleted.',
+				ja: 'ブラウザのサイトデータを消すと削除されます。',
+				en: 'Clear site data in your browser to remove this list.',
 			},
 		},
 		transfer: {
 			target: 'none',
 			statement: {
-				ja: 'このキーの値はサーバーへ送信されません。読み書きはブラウザ内で完結します。',
-				en: 'The value is never sent to a server. Reading and writing happen entirely in the browser.',
+				ja: '以前の記録をサーバーに送信することはありません。',
+				en: 'The previous list is not sent to the server.',
 			},
 			senders: [],
 		},
 		visibility: {
-			ja: '訪問者本人のブラウザにだけ表示される一覧で、公開ページの SSR 出力にも公開 API にも現れません。',
-			en: 'The list is meaningful only inside the visitor’s own browser and appears in no SSR output or public API response.',
+			ja: '以前の記録は公開ページにも公開 API にも表示されません。',
+			en: 'The previous list is not displayed on public pages or in public API responses.',
 		},
 		evidence: [
-			'src/home/guide/trail.ts (キー名・保存する項目・除外パス・失敗時挙動)',
-			'src/home/guide/VisitTrailRecorder.tsx (記録は公開ルートのみ・pathname のみ)',
-			'src/home/guide/VisitTrail.tsx (SSR/初回/ストレージ不可では何も描画しない)',
-			'src/home/guide/trail.test.ts (正規化・上限・重複・除外の規則)',
+			'src/home/guide/trail.ts (以前のキー名・保存項目・除外パス)',
+			'src/home/guide/VisitTrailRecorder.tsx (以前の記録処理)',
+			'src/home/guide/VisitTrail.tsx (以前の表示処理)',
+			'src/routes/__root.tsx (現在は記録処理を呼ばない)',
 		],
 		publication: {
 			status: 'approved',

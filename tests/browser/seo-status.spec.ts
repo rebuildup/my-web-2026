@@ -83,8 +83,7 @@ assertLocalOnlySpecMaySkip({
 	acknowledged: localOnlyAcknowledged(process.env),
 });
 
-/** Repeated `facets` — rejected by the route's own search schema. */
-const INVALID_QUERY_PATH = '/portfolio?facets=a&facets=b';
+const REPEATED_FILTER_PATH = '/portfolio?facets=video&facets=design';
 
 /** A path the file router does not know. */
 const UNMATCHED_PATH = '/this-route-does-not-exist-419';
@@ -192,7 +191,7 @@ test.describe('seo status contract — browser rendering (#419)', () => {
 		// Issue #1323 — #1298 curates the README excerpt behind ONE
 		// collapsed disclosure, so the section headings (h3 inside it)
 		// are not rendered until it is opened.
-		await page.getByText(/README の全 \d+ セクションを表示/).click();
+		await page.getByText(/README の抜粋を読む（\d+ 節）/).click();
 		await expect(page.getByRole('heading', { name: '設計原則' })).toBeVisible();
 	});
 
@@ -237,20 +236,16 @@ test.describe('seo status contract — browser rendering (#419)', () => {
 		await expect(page.locator('[data-error-state="not_found"]')).toBeVisible();
 	});
 
-	test('portfolio-invalid-query-input-failure renders the 404 state on a 500 response', async ({
-		page,
-	}) => {
-		// The browser half of the recorded gap: the SERVED STATUS is the
-		// framework's 500 while the document is the not_found surface with
-		// no retry control. Both halves are asserted, and the row's
-		// `openDecision` in `scripts/_seo/status-contract.mjs` is why the
-		// 500 is written down instead of rounded up to the 503 label.
-		const response = await page.goto(INVALID_QUERY_PATH);
-		expect(response?.status()).toBe(500);
-		const html = await page.content();
-		expectServed('portfolio-invalid-query-input-failure', 500, html);
-		await expect(page.locator('[data-error-state="not_found"]')).toBeVisible();
-		await expect(page.locator('[data-error-action="retry"]')).toHaveCount(0);
+	test('portfolio-repeated-facets is a usable, canonical index', async ({ page }) => {
+		const response = await page.goto(REPEATED_FILTER_PATH);
+		expect(response?.status()).toBe(200);
+		expectServed('portfolio-repeated-facets', 200, await page.content());
+		await expect(page.locator('main summary').filter({ hasText: '映像 / デザイン' })).toBeVisible();
+		await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+			'href',
+			'https://rebuildup.dev/portfolio',
+		);
+		await expect(page.locator('[data-error-state]')).toHaveCount(0);
 	});
 
 	test('tool-detail-noindex exposes the noindex meta in the DOM', async ({ page }) => {

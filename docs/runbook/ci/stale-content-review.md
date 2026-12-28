@@ -17,7 +17,7 @@
 公開文言の中に「今」を指すものがある。
 
 - 「現在、narrative subset に該当する公開作品はありません。」
-- 「現在 re-verified されている contact channel はありません。」
+- 「現時点では受付を停止しています。」
 - 「各 binding と外部境界の最新到達性。」
 
 これらは **時間とともに古びる**。古びた文が **誤り** なのか **ただ古いだけ**
@@ -105,7 +105,7 @@ pnpm run copy:stale:check
 		"recordedBy": "<owner の識別子>",
 		"ownerConfirmation": "confirmed"
 	},
-	"note": "src/contact/public.ts:52 の getVisibleChannels() が返す一覧の題字。30 日 gate は src/contact/schema.ts:67。"
+	"note": "一覧の題字。何を載せるかは src/contact/schema.ts の公開 gate（active）が決める。"
 }
 ```
 

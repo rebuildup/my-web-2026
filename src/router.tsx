@@ -140,10 +140,8 @@ function RouteFailureSurface(_props: ErrorComponentProps) {
  * introduced; the published contract stays the three kinds
  * `contract.ts` declares.
  *
- * Reachable cases, both measured over the SSR pipeline in
+ * Reachable case measured over the SSR pipeline in
  * `tests/contract/errors/states.test.ts`:
- *   - `/portfolio?facets=a&facets=b` — a repeated param parses to an
- *     array, `SearchSchema` expects a string.
  *   - `/admin/invitations/accept` without a `token`, or with one
  *     shorter than 20 characters.
  *

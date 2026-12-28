@@ -135,8 +135,8 @@ export const GUIDE_LEDGER = [
 		id: 'contact',
 		kind: 'site',
 		href: '/contact',
-		titleJa: 'Contact — 連絡先',
-		summaryJa: 're-verified 済みの連絡手段だけを掲載している窓口。',
+		titleJa: 'お問い合わせ',
+		summaryJa: '開発・技術と映像・デザインの X プロフィール。',
 	},
 	{
 		id: 'github',

@@ -30,20 +30,10 @@ import { listAllTools, resolveToolEntryHtml } from '../../../src/tools/registry.
  * the local pool.
  */
 
-/** Attributes that would make the browser issue a request. */
-const REQUEST_BEARING = /(?:src|href|srcset|imagesrcset|data|poster)\s*=\s*"([^"]*)"/gi;
-
 /** The canonical production origin (ADR-0014), as the pool serves it. */
 const HOST_ORIGIN = 'https://rebuildup.dev';
 
-/**
- * An embed-free host page, used as the control for the chrome baseline.
- * `/contact` carries the same site chrome as a Tool route and frames
- * nothing, so any third-party URL a Tool route adds beyond this set
- * was added by the embed. Since Issue #876 self-hosted the webfonts,
- * the chrome baseline is expected to be empty in SSR markup (GA4
- * mounts only after consent).
- */
+// Contact has intentional external destinations, but no third-party subresources.
 const CONTROL_PATH = '/contact';
 
 function embeddableTools(): ManifestTool[] {
@@ -55,44 +45,73 @@ async function htmlOf(path: string): Promise<{ status: number; html: string }> {
 	return { status: res.status, html: await res.text() };
 }
 
-/** Request-bearing attribute values in a document. */
-function referencedUrls(html: string): string[] {
-	return [...html.matchAll(REQUEST_BEARING)].map((match) => match[1] ?? '');
-}
-
-/** The subset of those URLs a browser would fetch from another origin. */
-function thirdPartyUrls(html: string): string[] {
-	return referencedUrls(html).filter((url) => {
-		if (url.startsWith('/') || url.startsWith('#')) return false;
-		try {
-			return new URL(url, HOST_ORIGIN).origin !== HOST_ORIGIN;
-		} catch {
-			return false;
-		}
+/**
+ * Inspect SSR attributes, not text or the hydration script. A navigation
+ * destination is never a host request allowlist. This covers the markup
+ * shipped here; runtime and frame traffic need browser observations.
+ */
+async function thirdParties(html: string) {
+	const links: string[] = [];
+	const requests: string[] = [];
+	function record(raw: string | null, bucket = requests) {
+		if (!raw) return;
+		const url = new URL(raw, HOST_ORIGIN);
+		if (/^https?:$/.test(url.protocol) && url.origin !== HOST_ORIGIN) bucket.push(url.href);
+	}
+	const reader = new HTMLRewriter().on('*', {
+		element(el) {
+			const tag = el.tagName.toLowerCase();
+			record(el.getAttribute('href'), tag === 'a' || tag === 'area' ? links : requests);
+			for (const attr of ['src', 'poster', 'xlink:href']) record(el.getAttribute(attr));
+			if (tag === 'object') record(el.getAttribute('data'));
+			for (const ping of el.getAttribute('ping')?.split(/\s+/) ?? []) record(ping);
+			for (const name of ['srcset', 'imagesrcset']) {
+				for (const candidate of el.getAttribute(name)?.split(',') ?? []) {
+					record(candidate.trim().split(/\s+/)[0] ?? null);
+				}
+			}
+		},
 	});
+	await reader
+		.transform(new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8' } }))
+		.text();
+	return { links, requests };
 }
 
 describe('embed privacy — the documents visitors receive (Issue #498)', () => {
-	it('adds no third-party request the host chrome did not already make', async () => {
-		const control = await htmlOf(CONTROL_PATH);
-		// Issue #876 — the webfonts are self-hosted and GA4 mounts only
-		// after consent, so SSR chrome references no third-party origin
-		// at all except the plain GitHub link in the footer chrome —
-		// a navigation href, not a subresource fetch. The subset
-		// assertion below therefore requires every
-		// Tool host document to be just as clean.
-		const chrome = thirdPartyUrls(control.html);
-		expect(chrome).toEqual(['https://github.com/rebuildup/my-web-2026']);
+	it('does not let a contact link authorise a request to the same URL', async () => {
+		const target = 'https://x.com/361do_sleep';
+		const doc = `<a href="${target}">Contact</a><script src='${target}'></script>
+			<link rel=preconnect href=//use.typekit.net>
+			<img srcset="/image.png 1x, //cdn.example.org/two.png 2x">
+			<video poster="https://cdn.example.org/poster.jpg"></video>
+			<a href="/about" ping="//stats.example.org/event">About</a>`;
+		const { links, requests } = await thirdParties(doc);
+		expect(links).toEqual([target]);
+		expect(requests).toEqual([
+			target,
+			'https://use.typekit.net/',
+			'https://cdn.example.org/two.png',
+			'https://cdn.example.org/poster.jpg',
+			'https://stats.example.org/event',
+		]);
+	});
 
+	it('separates the two contact destinations from external requests', async () => {
+		const control = await htmlOf(CONTROL_PATH);
+		expect(control.status).toBe(200);
+		const { links, requests } = await thirdParties(control.html);
+		expect(links.sort()).toEqual(['https://x.com/361do_design', 'https://x.com/361do_sleep']);
+		expect(requests).toEqual([]);
+	});
+
+	it('has no third-party requests in any tool host document', async () => {
 		for (const tool of embeddableTools()) {
 			const { status, html } = await htmlOf(`/tools/${tool.slug}`);
 			expect(status).toBe(200);
-			// The HOST markup adds nothing: every shipped frame src is
-			// same-origin, so the only third-party URLs in the document
-			// are the chrome's own. (What the framed artefact requests
-			// afterwards is the manifest declaration's subject.)
-			const added = thirdPartyUrls(html).filter((url) => !chrome.includes(url));
-			expect(added, `${tool.slug} adds a third-party request in its host markup`).toEqual([]);
+			const { requests, links } = await thirdParties(html);
+			expect(requests, `${tool.slug} adds a third-party request in its host markup`).toEqual([]);
+			expect(links, `${tool.slug} links outside its full-screen frame`).toEqual([]);
 		}
 	});
 
@@ -104,8 +123,8 @@ describe('embed privacy — the documents visitors receive (Issue #498)', () => 
 		for (const tool of embeddableTools()) {
 			const { html } = await htmlOf(`/tools/${tool.slug}`);
 			const contacts = evaluateEmbedPrivacy(toPrivacySubject(tool.slug, tool.delivery)).contacts;
-			const offending = thirdPartyUrls(html).filter((url) =>
-				contacts.some((origin) => url.startsWith(origin)),
+			const offending = (await thirdParties(html)).requests.filter((url) =>
+				contacts.some((origin) => new URL(url).origin === new URL(origin).origin),
 			);
 			expect(offending, `${tool.slug} requests an embed-declared origin`).toEqual([]);
 		}
@@ -122,12 +141,12 @@ describe('embed privacy — the documents visitors receive (Issue #498)', () => 
 		}
 	});
 
-	it('the detector is not vacuous — it catches a preconnect to a declared origin', () => {
+	it('the detector is not vacuous — it catches a preconnect to a declared origin', async () => {
 		// Non-empty guarantee needs a positive control: a document that
 		// DOES pull a declared origin has to be reported, otherwise the
 		// assertions above would pass for a matcher that never matches.
 		const origin = 'https://use.typekit.net';
 		const synthetic = `<html><head><link rel="preconnect" href="${origin}"></head></html>`;
-		expect(thirdPartyUrls(synthetic)).toEqual([origin]);
+		expect((await thirdParties(synthetic)).requests).toEqual([new URL(origin).href]);
 	});
 });

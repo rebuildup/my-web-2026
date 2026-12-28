@@ -16,9 +16,14 @@ import type { KeyboardAction, KeyboardLayer, KeyboardPlatform } from '../types.t
  *
  * The diagram is a real position grid: rows keep the source's key
  * order, each key is a button, and the selected key is the one whose
- * full action is shown below. The inner canvas has a fixed minimum
- * width and scrolls horizontally below that, which keeps the caps
- * readable at phone width instead of shrinking 14 keys into 320px.
+ * full action is shown below. The drawing's natural width is ~572px
+ * (measured, both platforms): on the wide canvas's ~584px diagram
+ * column the WHOLE figure is visible at PC 1280 next to the key
+ * detail rail, and the horizontal scroll region only engages below
+ * that — a phone keeps the key caps legible at their full size by
+ * scrolling the diagram's own region instead of shrinking the rows
+ * into 320px. There is no page-level horizontal overflow at any
+ * width.
  *
  * No motion is used. The only state change is colour.
  */
@@ -38,7 +43,19 @@ const scrollChromeStyle = css({
 });
 
 const canvasStyle = css({
-	minWidth: '710px',
+	// `max-content` + the `--kb-unit` custom property. The drawing's
+	// natural width follows the key unit (42px at phone width → ~682px
+	// macOS / ~699px Windows; 33px from `lg` → ~552px / ~564px). The
+	// unit steps down where the 2-column grid engages, so the WHOLE
+	// figure is visible at PC 1280 next to the key detail rail with no
+	// display-frame clipping (round-4 audit finding); below that the
+	// labelled `ScrollRegion` owns the overflow — the phone contract,
+	// asserted by `browser/pages/keyboard.spec.ts` (document overflow
+	// ≤ 1, diagram region overflow > 0 at 390px). `max-content` keeps
+	// the canvas the scroll unit — rows never overflow their own box,
+	// so every key stays reachable when the region scrolls.
+	'--kb-unit': { base: '42px', lg: '33px' },
+	minWidth: 'max-content',
 	display: 'flex',
 	flexDirection: 'column',
 	gap: '1.5',
@@ -162,7 +179,14 @@ export function KeyboardDiagram({
 											data-keyboard-key={cap}
 											onClick={() => onSelect(keyIndex)}
 											className={keyStyle}
-											style={{ width: `${row.widths[columnIndex] * 42}px` }}
+											// The key unit is a CSS custom property, not a
+											// literal: `42px` at phone width (touch caps),
+											// `33px` from `lg` so the WHOLE figure fits the
+											// ~584px diagram column at PC 1280 next to the
+											// key detail rail (round-4 audit finding — the
+											// old fixed 42px unit + 710px floor clipped the
+											// right-hand keys behind the display frame).
+											style={{ width: `calc(var(--kb-unit) * ${row.widths[columnIndex]})` }}
 										>
 											<span className={capStyle}>{cap}</span>
 											<span className={cx(actionStyle, actionTone(action))}>
@@ -249,7 +273,7 @@ export function KeyDetail({ platform, layer, selectedIndex }: KeyDetailProps) {
 	const geometry = resolveGeometry(platform.id, platform.defsrc);
 	if (selectedIndex === null || geometry === null) {
 		return (
-			<Panel variant="surface" frame padding="4" className={detailShellStyle}>
+			<Panel variant="subtle" padding="4" className={detailShellStyle}>
 				<p className={detailLabelStyle}>key detail</p>
 				<p className={detailValueStyle}>
 					キーを選択すると、その位置のアクション、tap / hold の分岐、alias と元の構文を表示します。
@@ -261,7 +285,7 @@ export function KeyDetail({ platform, layer, selectedIndex }: KeyDetailProps) {
 	const action = layer.keys[selectedIndex];
 	if (action === undefined) {
 		return (
-			<Panel variant="surface" frame padding="4" className={detailShellStyle}>
+			<Panel variant="subtle" padding="4" className={detailShellStyle}>
 				<p className={detailValueStyle}>この位置にはアクションがありません。</p>
 			</Panel>
 		);
@@ -284,7 +308,7 @@ export function KeyDetail({ platform, layer, selectedIndex }: KeyDetailProps) {
 
 	return (
 		<div aria-live="polite" data-keyboard-detail>
-			<Panel variant="surface" frame padding="4" className={detailShellStyle}>
+			<Panel variant="subtle" padding="4" className={detailShellStyle}>
 				<div>
 					<p className={detailLabelStyle}>key detail · {layer.label}</p>
 					<p

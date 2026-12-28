@@ -1,9 +1,9 @@
 import { css, cx } from '../../../../styled-system/css';
 import { Badge } from '../../../editorial/primitives/controls/Badge.tsx';
 
+import { SkipLink } from '../../../editorial/primitives/blocks/SkipLink.tsx';
 import { PageSection } from '../../../editorial/primitives/blocks/scaffold/PageSection.tsx';
 import { SectionHeading } from '../../../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
-import { SkipLink } from '../../../editorial/primitives/blocks/SkipLink.tsx';
 import { TextLink } from '../../../editorial/primitives/feedback/TextLink.tsx';
 import { Cluster, Stack, listResetClassName } from '../../../editorial/primitives/layout/Flow.tsx';
 import { Grid, Split } from '../../../editorial/primitives/layout/Grid.tsx';
@@ -15,12 +15,14 @@ import {
 	tagMonoXsCaps,
 	vStackGap6,
 } from '../../../editorial/primitives/type/shared-styles.ts';
+import { reviewedDestination } from '../../data/exhibit.ts';
 import { isFacetDerivedRole } from '../../data/kind-labels.ts';
 import type { PortfolioAdjacent, PortfolioProject } from '../../data/schema.ts';
 import { FACET_LABEL, LINK_LABEL } from '../../data/vocabulary.ts';
 import { selectPortfolioVideo } from '../../media/facade.ts';
 import { PortfolioMarkdown } from '../Markdown.tsx';
 import { PortfolioVideoFacade } from '../PortfolioVideoFacade.tsx';
+import { ReviewedDestination } from '../ReviewedDestination.tsx';
 import { PortfolioMediaFigure } from '../lists/Media.tsx';
 import { PortfolioEvidenceNotice } from './PortfolioEvidenceNotice.tsx';
 
@@ -143,6 +145,19 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 	const primaryLink =
 		project.links.find((link) => link.kind !== 'video') ??
 		(video === null ? (project.links[0] ?? null) : null);
+	const primaryDestination = primaryLink ? reviewedDestination(primaryLink.url) : undefined;
+	const primary = primaryLink ? (
+		<p className={css({ margin: '0', fontFamily: 'sans', fontSize: 'md' })}>
+			{primaryDestination ? (
+				<ReviewedDestination destination={primaryDestination} />
+			) : (
+				<TextLink href={primaryLink.url} target="_blank" rel="noopener noreferrer">
+					{LINK_LABEL[primaryLink.kind]}
+					{primaryLink.label ? ` — ${primaryLink.label}` : ''}
+				</TextLink>
+			)}
+		</p>
+	) : null;
 	const showAdjacent = adjacent.prev !== null || adjacent.next !== null;
 	// The `Role` row exists only when a role is actually recorded
 	// (Issue #813). A kind of work does not belong in this column — the
@@ -275,20 +290,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 												</Badge>
 											))}
 										</Cluster>
-										{primaryLink ? (
-											<p
-												className={css({
-													margin: '0',
-													fontFamily: 'sans',
-													fontSize: 'md',
-												})}
-											>
-												<TextLink href={primaryLink.url} target="_blank" rel="noopener noreferrer">
-													{LINK_LABEL[primaryLink.kind]}
-													{primaryLink.label ? ` — ${primaryLink.label}` : ''}
-												</TextLink>
-											</p>
-										) : null}
+										{primary}
 									</div>
 									<div className={css(vStackGap6)}>
 										{cover ? <PortfolioMediaFigure media={cover} loading="eager" /> : null}
@@ -321,20 +323,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 											</Badge>
 										))}
 									</Cluster>
-									{primaryLink ? (
-										<p
-											className={css({
-												margin: '0',
-												fontFamily: 'sans',
-												fontSize: 'md',
-											})}
-										>
-											<TextLink href={primaryLink.url} target="_blank" rel="noopener noreferrer">
-												{LINK_LABEL[primaryLink.kind]}
-												{primaryLink.label ? ` — ${primaryLink.label}` : ''}
-											</TextLink>
-										</p>
-									) : null}
+									{primary}
 								</>
 							)}
 						</div>
@@ -377,9 +366,18 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 							    off the page as its last statement. */}
 							<SectionHeading id="portfolio-section-links" eyebrow="07" title="Links" />
 							<Stack as="ul" gap="3" className={listResetClassName}>
-								{project.links.map((link) => (
-									<li key={link.id}>
-										{/* Issue #1523 — the link affordance is `TextLink`
+								{project.links.map((link) => {
+									const destination = reviewedDestination(link.url);
+									if (destination) {
+										return (
+											<li key={link.id}>
+												<ReviewedDestination destination={destination} />
+											</li>
+										);
+									}
+									return (
+										<li key={link.id}>
+											{/* Issue #1523 — the link affordance is `TextLink`
 										    (DS-2 C-6): the accent ink, underline, hover
 										    step and focus ring are the primitive's. The
 										    className extension keeps ONLY the URL-breaking
@@ -393,25 +391,26 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 										    without them the anchor's max-content width
 										    exceeds the viewport at 390px and the WHOLE
 										    document scrolls sideways (measured 410 / 390). */}
-										<TextLink
-											href={link.url}
-											target="_blank"
-											rel="noopener noreferrer"
-											className={css({
-												display: 'inline-flex',
-												gap: '3',
-												alignItems: 'baseline',
-												flexWrap: 'wrap',
-												minWidth: '0',
-												maxWidth: '100%',
-												overflowWrap: 'anywhere',
-											})}
-										>
-											<span className={css(eyebrowMonoXs)}>{LINK_LABEL[link.kind]}</span>
-											<span>{link.label ?? link.url}</span>
-										</TextLink>
-									</li>
-								))}
+											<TextLink
+												href={link.url}
+												target="_blank"
+												rel="noopener noreferrer"
+												className={css({
+													display: 'inline-flex',
+													gap: '3',
+													alignItems: 'baseline',
+													flexWrap: 'wrap',
+													minWidth: '0',
+													maxWidth: '100%',
+													overflowWrap: 'anywhere',
+												})}
+											>
+												<span className={css(eyebrowMonoXs)}>{LINK_LABEL[link.kind]}</span>
+												<span>{link.label ?? link.url}</span>
+											</TextLink>
+										</li>
+									);
+								})}
 							</Stack>
 						</PageSection>
 					) : null}

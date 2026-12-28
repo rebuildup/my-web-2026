@@ -544,8 +544,6 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://www.youtube.com/@hiyori_hiyoko` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://www.youtube.com/@snzkuo` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://www.youtube.com/@susuyo_soot` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
-| `https://www.youtube.com/embed/…` | `www.youtube.com` | external | `src/tools/manifest.json` |
-| `https://www.youtube.com/iframe_api` | `www.youtube.com` | external | `src/tools/manifest.json` |
 | `https://www.youtube.com/watch?v=-_PKhPMXMDY` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://www.youtube.com/watch?v=6xtoFf0h8x4` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://www.youtube.com/watch?v=73KhhTBE3Mk` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |

@@ -3549,24 +3549,6 @@
 				]
 			},
 			{
-				"url": "https://www.youtube.com/embed/…",
-				"host": "www.youtube.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/tools/manifest.json"
-				]
-			},
-			{
-				"url": "https://www.youtube.com/iframe_api",
-				"host": "www.youtube.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/tools/manifest.json"
-				]
-			},
-			{
 				"url": "https://www.youtube.com/watch?v=-_PKhPMXMDY",
 				"host": "www.youtube.com",
 				"kind": "external",

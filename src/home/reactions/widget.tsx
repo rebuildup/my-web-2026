@@ -603,6 +603,7 @@ function AddReactionButton({ onOpen, pending }: { onOpen: () => void; pending: b
 function MeltyOnCard() {
 	return (
 		<div
+			data-pet-illustration=""
 			aria-hidden="true"
 			className={css({
 				position: 'absolute',
@@ -761,6 +762,7 @@ function ReactionCard({ target, children }: { target: string; children: ReactNod
 	return (
 		<div
 			data-reactions-target={target}
+			data-pet-safe-area=""
 			className={css({
 				position: 'relative',
 				backgroundColor: 'bg.surface',
@@ -1005,7 +1007,7 @@ function ReactionControls({ data }: ReactionsWidgetProps) {
 				aria-busy={pending}
 				className={css({
 					display: 'flex',
-					flexWrap: 'wrap',
+					flexWrap: visibleAggregates.length === 0 ? 'nowrap' : 'wrap',
 					gap: '2',
 					border: 'none',
 					padding: '0',
@@ -1015,7 +1017,16 @@ function ReactionControls({ data }: ReactionsWidgetProps) {
 				})}
 			>
 				{visibleAggregates.length === 0 ? (
-					<span className={css(noteSansSm)}>まだ反応はありません。</span>
+					<span
+						className={css(noteSansSm, {
+							minWidth: '0',
+							overflow: 'hidden',
+							textOverflow: 'ellipsis',
+							whiteSpace: 'nowrap',
+						})}
+					>
+						まだ反応はありません。
+					</span>
 				) : (
 					visibleAggregates.map((chip) => (
 						<ReactionChip
@@ -1046,6 +1057,7 @@ function ReactionControls({ data }: ReactionsWidgetProps) {
 						marginInlineStart: 'auto',
 						minWidth: '0',
 						maxWidth: '100%',
+						flexShrink: '0',
 						display: 'flex',
 					})}
 				>

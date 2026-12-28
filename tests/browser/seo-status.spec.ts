@@ -191,7 +191,7 @@ test.describe('seo status contract — browser rendering (#419)', () => {
 		// Issue #1323 — #1298 curates the README excerpt behind ONE
 		// collapsed disclosure, so the section headings (h3 inside it)
 		// are not rendered until it is opened.
-		await page.getByText(/README の全 \d+ セクションを表示/).click();
+		await page.getByText(/README の抜粋を読む（\d+ 節）/).click();
 		await expect(page.getByRole('heading', { name: '設計原則' })).toBeVisible();
 	});
 

@@ -52,7 +52,7 @@
 		"ogSiteName": "rebuildup.dev",
 		"ogLocale": "ja_JP",
 		"ogTitle": "キーボード配列 — 大西配列と Kanata",
-		"ogDescription": "macOS と Windows のキーボード設定を、実際のキー位置に沿って表示する read-only リファレンス。hidutil のベース差し替え、Kanata の HUB / 記号 / 自動化レイヤー、Space 長押しと Shift 長押しの分岐を確認できます。",
+		"ogDescription": "大西配列を土台にしたキーボード設定です。macOS は物理キー位置、Windows は ChgKey で変換した後の入力順で、Kanata のレイヤーを確認できます。",
 		"ogUrl": "https://rebuildup.dev/keyboard",
 		"ogImage": "https://rebuildup.dev/og/default-card.png",
 		"ogImageAlt": "rebuildup.dev — 自分のメディアを持たない surface の既定カード。",
@@ -60,7 +60,7 @@
 		"ogImageHeight": "630",
 		"twitterCard": "summary_large_image",
 		"twitterTitle": "キーボード配列 — 大西配列と Kanata",
-		"twitterDescription": "macOS と Windows のキーボード設定を、実際のキー位置に沿って表示する read-only リファレンス。hidutil のベース差し替え、Kanata の HUB / 記号 / 自動化レイヤー、Space 長押しと Shift 長押しの分岐を確認できます。",
+		"twitterDescription": "大西配列を土台にしたキーボード設定です。macOS は物理キー位置、Windows は ChgKey で変換した後の入力順で、Kanata のレイヤーを確認できます。",
 		"twitterImage": "https://rebuildup.dev/og/default-card.png"
 	},
 	"/": {
@@ -79,7 +79,7 @@
 	"/commission": {
 		"ogType": "website",
 		"ogTitle": "制作依頼 / Commission — rebuildup.dev",
-		"ogDescription": "Web 開発・アプリケーション開発・映像制作の依頼案内。受付状況と依頼時に必要な情報を掲載しています。",
+		"ogDescription": "現在、制作依頼の受付は休止しています。Web 開発・アプリケーション開発・映像制作の分野と作例、受付再開後の流れを紹介します。",
 		"ogUrl": "https://rebuildup.dev/commission"
 	},
 	"/stack": {
@@ -90,8 +90,8 @@
 	},
 	"/activity": {
 		"ogType": "website",
-		"ogTitle": "活動タイムライン / Activity — rebuildup.dev",
-		"ogDescription": "GitHub のリリース、公開記事、Portfolio の公開作品を一つの時系列で読むページ。各項目はソースが記録した日付と出典を併記し、ソースごとの観測状態を表示します。",
+		"ogTitle": "活動記録 / Activity — rebuildup.dev",
+		"ogDescription": "作品は制作開始日、GitHub のリリースは公開日をもとに、新しい順に並べています。リリースは取得できた最近の公開イベントに限ります。",
 		"ogUrl": "https://rebuildup.dev/activity"
 	},
 	"/contact": {

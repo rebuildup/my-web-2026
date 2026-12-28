@@ -9,11 +9,12 @@
  *
  * Allowlist
  * ---------
- * Exactly two public repos and four paths are reachable:
+ * Exactly two public repos and five paths are reachable:
  *
- *   rebuildup/key-map-kanata   win/kay-map.kbd        (latest head)
- *                              mac/kanata-us.kbd          (pc-setup pin)
- *   rebuildup/pc-setup         platforms/macos/kanata/install-kanata.sh
+ *   rebuildup/key-map-kanata   win/kanata-jis.kbd            (pc-setup pin)
+ *                              mac/kanata-us.kbd            (pc-setup pin)
+ *   rebuildup/pc-setup         platforms/macos/kanata/install.sh
+ *                              platforms/windows-11/keyboard/installKanata.ps1
  *                              platforms/macos/keyboard/onishi.json
  *
  * No environment variable can widen that set. No token is read: the
@@ -25,18 +26,15 @@
  * ------------------
  * Every fetched byte is parsed in memory first. A Kanata file must
  * parse and must still produce the key count the diagram geometry
- * expects (72 macOS / 74 Windows); the hidutil JSON must pass the
- * bounded mapping parser; the installer must contain exactly the
- * expected `config_ref` SHA and `config_url`. If any check fails,
+ * expects (72 macOS / 76 Windows); the hidutil JSON must pass the
+ * bounded mapping parser; each installer must declare one ref and
+ * its allowlisted configuration URL. If any check fails,
  * nothing is written and the process exits non-zero.
  *
  * "Latest" and "adopted"
  * ----------------------
- * `mac/kanata-us.kbd` is not taken from the key-map-kanata default
- * branch. It is taken from the ref that pc-setup's installer pins in
- * `config_ref`, so the page shows the config the machine
- * actually installs. The manifest records both roles separately and
- * the page labels them.
+ * Both Kanata files are fetched at the refs pinned by their installers.
+ * The installers and hidutil mapping come from the same pc-setup commit.
  *
  * Failure vocabulary (Issue #719)
  * -------------------------------
@@ -74,6 +72,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { SOURCE_RULES, rawUrl, validateManifest } from '../../src/keyboard/load.ts';
 import { parseKanata } from '../../src/keyboard/parse/kanata.ts';
 import { parseOnishiJson } from '../../src/keyboard/parse/onishi.ts';
 import { KEYBOARD_STALE_AFTER_DAYS } from '../../src/keyboard/types.ts';
@@ -84,49 +83,34 @@ const DEFAULT_SOURCES_ROOT = join(root, 'src/keyboard/sources');
 export const SOURCES = Object.freeze({
 	macKanata: {
 		id: 'mac-kanata',
-		'repository': 'rebuildup/key-map-kanata',
-		path: 'mac/kanata-us.kbd',
-		role: 'pc-setup-adopted',
-		platform: 'macos',
+		...SOURCE_RULES['mac-kanata'],
 		localPath: 'key-map-kanata/mac/kanata-us.kbd',
-		note: 'pc-setup の install-kanata.sh が config_ref として固定する ref。key-map-kanata の main には mac/kanata-us.kbd が存在しない。',
 	},
 	winKanata: {
 		id: 'win-kanata',
-		'repository': 'rebuildup/key-map-kanata',
-		path: 'win/kay-map.kbd',
-		role: 'repository-latest',
-		platform: 'windows',
-		localPath: 'key-map-kanata/win/kay-map.kbd',
-		note: '取得時点の key-map-kanata デフォルトブランチ head。',
+		...SOURCE_RULES['win-kanata'],
+		localPath: 'key-map-kanata/win/kanata-jis.kbd',
 	},
 	onishiJson: {
 		id: 'onishi-json',
-		'repository': 'rebuildup/pc-setup',
-		path: 'platforms/macos/keyboard/onishi.json',
-		role: 'repository-latest',
-		platform: 'macos',
+		...SOURCE_RULES['onishi-json'],
 		localPath: 'pc-setup/platforms/macos/keyboard/onishi.json',
-		note: '取得時点の pc-setup デフォルトブランチ head。',
 	},
 	installer: {
 		id: 'pc-setup-install',
-		'repository': 'rebuildup/pc-setup',
-		path: 'platforms/macos/kanata/install-kanata.sh',
-		role: 'repository-latest',
+		...SOURCE_RULES['pc-setup-install'],
 		localPath: null,
-		usedFor: 'adoption-ref',
-		note: 'macOS の Kanata 設定が採用する config_ref を宣言する installer。バイト列は保存せず、ref と hash だけを記録する。',
+	},
+	winInstaller: {
+		id: 'pc-setup-win-install',
+		...SOURCE_RULES['pc-setup-win-install'],
+		localPath: null,
 	},
 });
-
-const ADOPTION_NOTE =
-	'macOS の Kanata 設定は key-map-kanata の最新 head ではなく、pc-setup installer が pin する config_ref を採用する。installer が更新されるまで自動追随しない。';
 
 const MAX_SOURCE_BYTES = 64 * 1024;
 const MAX_INSTALLER_BYTES = 128 * 1024;
 const API_ROOT = 'https://api.github.com';
-const RAW_ROOT = 'https://raw.githubusercontent.com';
 const USER_AGENT = 'my-web-2026-keyboard-sync';
 
 /** The two outcomes a successful run can have. */
@@ -163,10 +147,6 @@ export class KeyboardSyncError extends Error {
 
 function assert(condition, code) {
 	if (!condition) throw new KeyboardSyncError(code);
-}
-
-function rawUrl(source, ref) {
-	return `${RAW_ROOT}/${source['repository']}/${ref}/${source.path}`;
 }
 
 async function fetchBytes(fetchImpl, url, limit, code) {
@@ -229,20 +209,38 @@ function sha256(bytes) {
 	return createHash('sha256').update(bytes).digest('hex');
 }
 
-function parseInstaller(bytes) {
-	const text = bytes.toString('utf8');
-	const ref = text.match(/^config_ref="([0-9a-f]{40})"$/m)?.[1];
-	const url = text.match(/^config_url="([^"]+)"$/m)?.[1];
-	// The upstream no longer declares the adopted config in the
-	// expected form: the adopted ref is UNAVAILABLE, not broken.
-	if (ref === undefined) throw new KeyboardSourceUnavailable('installer-missing-config-ref');
-	// The installer writes the shell variable literally
-	// (`.../$config_ref/mac/kanata-us.kbd`); accept that exact template,
-	// or an already-expanded form pointing at the same allowlisted file.
-	const template =
-		'https://raw.githubusercontent.com/rebuildup/key-map-kanata/$config_ref/mac/kanata-us.kbd';
-	if (url !== template && url !== rawUrl(SOURCES.macKanata, ref)) {
-		throw new KeyboardSourceUnavailable('installer-config-url-mismatch');
+function installerValue(lines, assignment, literal) {
+	const matches = lines.filter((line) => assignment.test(line));
+	return matches.length === 1 ? matches[0].match(literal)?.[1] : undefined;
+}
+
+function parseInstaller(bytes, platform) {
+	const lines = bytes.toString('utf8').split(/\r?\n/);
+	const windows = platform === 'windows';
+	const source = windows ? SOURCES.winKanata : SOURCES.macKanata;
+	const code = windows ? 'win-installer' : 'installer';
+	const ref = installerValue(
+		lines,
+		windows
+			? /(?:^|[;{])\s*\$configRef\b/i
+			: /(?:^|[;{])\s*(?:(?:local|export|readonly)\s+)?config_ref\s*\+?=/,
+		windows ? /^\s*\$configRef\s*=\s*'([^']+)'\s*$/i : /^\s*config_ref="([^"]+)"\s*$/,
+	);
+	if (ref === undefined || !/^[0-9a-f]{40}$/.test(ref)) {
+		throw new KeyboardSourceUnavailable(`${code}-missing-config-ref`);
+	}
+	const url = installerValue(
+		lines,
+		windows
+			? /(?:^|[;{])\s*\$configUrl\b/i
+			: /(?:^|[;{])\s*(?:(?:local|export|readonly)\s+)?config_url\s*\+?=/,
+		windows ? /^\s*\$configUrl\s*=\s*"([^"]+)"\s*$/i : /^\s*config_url="([^"]+)"\s*$/,
+	);
+	if (
+		url !== rawUrl(source, windows ? '$configRef' : '$config_ref') &&
+		url !== rawUrl(source, ref)
+	) {
+		throw new KeyboardSourceUnavailable(`${code}-config-url-mismatch`);
 	}
 	return ref;
 }
@@ -285,10 +283,9 @@ function recordFor(source, ref, bytes, previous, now) {
 		url: rawUrl(source, ref),
 		sha256: digest,
 		bytes: bytes.byteLength,
-		fetchedAt: unchanged ? before.fetchedAt : now,
+		fetchedAt: unchanged && Number.isFinite(Date.parse(before.fetchedAt)) ? before.fetchedAt : now,
 		...(source.platform ? { platform: source.platform } : {}),
 		...(source.usedFor ? { usedFor: source.usedFor } : {}),
-		note: source.note,
 	};
 }
 
@@ -356,15 +353,17 @@ export async function syncKeyboardLayout({
 	const nowIso = new Date(now).toISOString();
 
 	const pcSetupRef = await latestCommit(fetchImpl, SOURCES.installer['repository']);
-	const installerBytes = await fetchBytes(
-		fetchImpl,
-		rawUrl(SOURCES.installer, pcSetupRef),
-		MAX_INSTALLER_BYTES,
-		'installer',
-	);
-	const adoptedRef = parseInstaller(installerBytes);
-
-	const winRef = await latestCommit(fetchImpl, SOURCES.winKanata['repository']);
+	const [installerBytes, winInstallerBytes] = await Promise.all([
+		fetchBytes(fetchImpl, rawUrl(SOURCES.installer, pcSetupRef), MAX_INSTALLER_BYTES, 'installer'),
+		fetchBytes(
+			fetchImpl,
+			rawUrl(SOURCES.winInstaller, pcSetupRef),
+			MAX_INSTALLER_BYTES,
+			'win-installer',
+		),
+	]);
+	const adoptedRef = parseInstaller(installerBytes, 'macos');
+	const winRef = parseInstaller(winInstallerBytes, 'windows');
 	const [macBytes, winBytes, onishiBytes] = await Promise.all([
 		fetchBytes(fetchImpl, rawUrl(SOURCES.macKanata, adoptedRef), MAX_SOURCE_BYTES, 'mac-kanata'),
 		fetchBytes(fetchImpl, rawUrl(SOURCES.winKanata, winRef), MAX_SOURCE_BYTES, 'win-kanata'),
@@ -372,7 +371,7 @@ export async function syncKeyboardLayout({
 	]);
 
 	validateKanata(macBytes, 'macos', 72);
-	validateKanata(winBytes, 'windows', 74);
+	validateKanata(winBytes, 'windows', 76);
 	try {
 		parseOnishiJson(onishiBytes.toString('utf8'));
 	} catch {
@@ -385,19 +384,29 @@ export async function syncKeyboardLayout({
 		recordFor(SOURCES.winKanata, winRef, winBytes, previous, nowIso),
 		recordFor(SOURCES.onishiJson, pcSetupRef, onishiBytes, previous, nowIso),
 		recordFor(SOURCES.installer, pcSetupRef, installerBytes, previous, nowIso),
+		recordFor(SOURCES.winInstaller, pcSetupRef, winInstallerBytes, previous, nowIso),
 	];
 
 	const manifest = {
-		schemaVersion: 1,
-		syncedAt: previous?.syncedAt ?? nowIso,
+		schemaVersion: 2,
+		syncedAt: Number.isFinite(Date.parse(previous?.syncedAt)) ? previous.syncedAt : nowIso,
 		sources,
-		adoption: {
-			sourceId: SOURCES.macKanata.id,
-			declaredBySourceId: SOURCES.installer.id,
-			declaredRef: adoptedRef,
-			note: ADOPTION_NOTE,
-		},
+		adoptions: [
+			{
+				sourceId: SOURCES.macKanata.id,
+				declaredBySourceId: SOURCES.installer.id,
+				declaredRef: adoptedRef,
+				note: 'macOS の設定は pc-setup が指定した版です。',
+			},
+			{
+				sourceId: SOURCES.winKanata.id,
+				declaredBySourceId: SOURCES.winInstaller.id,
+				declaredRef: winRef,
+				note: 'Windows の設定は pc-setup が指定した版です。',
+			},
+		],
 	};
+	assert(validateManifest(manifest).ok, 'manifest-invalid');
 	const manifestChanged = JSON.stringify(previous) !== JSON.stringify(manifest);
 
 	// Only the files whose BYTES differ are rewritten. A source whose
@@ -470,7 +479,7 @@ export async function syncKeyboardLayout({
  *
  * This is the `keyboard:check` gate: it proves that the bytes the
  * page renders still match the provenance the manifest records, that
- * the recorded adoption ref is the one the macOS source is fetched at,
+ * each recorded adoption ref is the one its source is fetched at,
  * and that the three saved sources still parse through the bounded
  * parsers the page uses.
  *
@@ -483,26 +492,19 @@ export async function checkCommittedSnapshot({ sourcesRoot = DEFAULT_SOURCES_ROO
 	if (manifest === null) {
 		return { ok: false, codes: ['manifest-missing'], sources: 0 };
 	}
-	const byId = new Map((manifest.sources ?? []).map((source) => [source?.id, source]));
-
-	if (manifest.schemaVersion !== 1) codes.push('manifest-schema-version');
-	if (!Number.isFinite(Date.parse(manifest.syncedAt ?? ''))) codes.push('manifest-synced-at');
-	if (manifest.adoption?.note === undefined || manifest.adoption.note.length === 0) {
-		codes.push('adoption-note');
+	const validation = validateManifest(manifest);
+	if (!validation.ok) {
+		return {
+			ok: false,
+			codes: validation.codes,
+			sources: Array.isArray(manifest.sources) ? manifest.sources.length : 0,
+		};
 	}
+	const byId = new Map(manifest.sources.map((source) => [source.id, source]));
 
 	for (const source of Object.values(SOURCES)) {
-		const record = byId.get(source.id);
-		if (record === undefined) {
-			codes.push(`source-missing:${source.id}`);
-			continue;
-		}
-		if (record['repository'] !== source['repository']) codes.push(`source-repo:${source.id}`);
-		if (record.path !== source.path) codes.push(`source-path:${source.id}`);
-		if (record.role !== source.role) codes.push(`source-role:${source.id}`);
-		if (!/^[0-9a-f]{40}$/.test(String(record.ref))) codes.push(`source-ref:${source.id}`);
-		if (!/^[0-9a-f]{64}$/.test(String(record.sha256))) codes.push(`source-sha256:${source.id}`);
 		if (source.localPath === null) continue;
+		const record = byId.get(source.id);
 		let bytes;
 		try {
 			bytes = await readFile(join(sourcesRoot, source.localPath));
@@ -514,17 +516,9 @@ export async function checkCommittedSnapshot({ sourcesRoot = DEFAULT_SOURCES_ROO
 		if (bytes.byteLength !== record.bytes) codes.push(`bytes-mismatch:${source.id}`);
 	}
 
-	const mac = byId.get(SOURCES.macKanata.id);
-	const installer = byId.get(SOURCES.installer.id);
-	if (manifest.adoption?.declaredRef !== mac?.ref) codes.push('adoption-ref');
-	if (manifest.adoption?.declaredBySourceId !== SOURCES.installer.id)
-		codes.push('adoption-declared-by');
-	if (manifest.adoption?.sourceId !== SOURCES.macKanata.id) codes.push('adoption-source');
-	if (installer?.usedFor !== SOURCES.installer.usedFor) codes.push('installer-shape');
-
 	for (const [platform, source, expectedKeys] of [
 		['macos', SOURCES.macKanata, 72],
-		['windows', SOURCES.winKanata, 74],
+		['windows', SOURCES.winKanata, 76],
 	]) {
 		try {
 			const bytes = await readFile(join(sourcesRoot, source.localPath));
@@ -565,7 +559,9 @@ async function main(argv) {
 	try {
 		const result = await syncKeyboardLayout({ dryRun });
 		if (result.outcome === SYNC_OUTCOMES.UNCHANGED) {
-			process.stdout.write('keyboard-sync: unchanged (4 sources checked)\n');
+			process.stdout.write(
+				`keyboard-sync: unchanged (${result.manifest.sources.length} sources checked)\n`,
+			);
 			return 0;
 		}
 		if (dryRun) {

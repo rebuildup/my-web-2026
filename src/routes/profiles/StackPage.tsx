@@ -297,9 +297,9 @@ function StackHero({ sectionCount, itemCount }: { sectionCount: number; itemCoun
 				開発スタック / Stack
 			</h1>
 			<p lang="ja" className={css(bodySansMd, { margin: '0', maxWidth: '46em' })}>
-				このサイトを動かしている技術の一覧です。まず「このサイトの構成」で全体の関係を俯瞰し、各項目の採用理由と根拠は
-				「採用理由と根拠」から展開して参照できます。version はリクエスト時にリポジトリの
-				マニフェストから読み取るため、表示がソースから置き後れることはありません。
+				このサイトを動かしている技術の一覧です。各項目を開くと採用理由と根拠を読めます。
+				表示するバージョンは、このサイトを配備したときの設定に基づきます。 根拠へのリンクは GitHub
+				の main ブランチを参照するため、配備時の版とは異なる場合があります。
 			</p>
 			<Cluster gap="2" className={css({ flexWrap: 'wrap' })}>
 				<span className={countChip}>{sectionCount} セクション</span>
@@ -618,6 +618,11 @@ function StackSectionBlock({ section }: { section: StackSectionView }) {
 			{section.description !== undefined ? (
 				<p lang="ja" className={cx(sectionNote, css({ margin: 0 }))}>
 					{section.description}
+				</p>
+			) : null}
+			{section.id === 'component-integration' ? (
+				<p className={css({ margin: 0 })}>
+					<TextLink href="/now">現在地を見る</TextLink>
 				</p>
 			) : null}
 			<Grid

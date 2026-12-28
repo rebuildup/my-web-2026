@@ -9,7 +9,6 @@ import {
 import { isAnalyticsMountPath } from '../editorial/measurement/consent.ts';
 import { PublicNav } from '../editorial/menu/PublicNav.tsx';
 import { isPublicShellPath } from '../editorial/menu/public-shell.ts';
-import { VisitTrailRecorder } from '../home/guide/VisitTrailRecorder.tsx';
 import '../styles.css';
 
 /**
@@ -239,11 +238,6 @@ function RootComponent() {
 				    nothing before hydration, so it can never delay or
 				    change the page it sits on. */}
 				{!isAdminPath ? <AnalyticsConsentControl /> : null}
-				{/* Issue #936 — records public paths into the visitor's
-				    own localStorage trail. Public routes only, renders
-				    nothing, and every storage failure is swallowed in
-				    `recordVisit`. */}
-				{!isAdminPath ? <VisitTrailRecorder /> : null}
 			</body>
 		</html>
 	);

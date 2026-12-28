@@ -11,12 +11,9 @@ import { expect, test } from '@playwright/test';
  *   3. canonical + Open Graph metadata are the ones the route head
  *      declares.
  *
- * Data honesty: the loader composes the committed GitHub activity
- * snapshot (ReleaseEvent rows only — zero today is a valid state)
- * and the public portfolio index. The spec asserts STRUCTURE and
- * the health vocabulary, not a specific item count, so a source
- * outage degrades the page honestly instead of failing the suite
- * for the wrong reason.
+ * The loader composes releases from the public GitHub activity
+ * snapshot and works from the public portfolio index. The spec pins
+ * the structure and source states without depending on item counts.
  */
 
 test.describe('activity — /activity timeline', () => {
@@ -24,33 +21,42 @@ test.describe('activity — /activity timeline', () => {
 		const res = await page.goto('/activity');
 		expect(res?.status()).toBe(200);
 
-		await expect(page.locator('h1')).toHaveText('活動タイムライン / Activity');
+		const heading = page.getByRole('heading', { level: 1 });
+		await expect(heading).toHaveText(/^活動記録\s*Activity$/);
+		await expect(heading.locator('span[lang="en"]')).toHaveText('Activity');
 
-		const timeline = page.locator('[data-testid="activity-timeline"]');
-		await expect(timeline).toBeVisible();
-		// Issue #1174 / #1297 — the source-health line names all three
-		// declared sources (GitHub, Portfolio and the not-yet-connected
-		// articles source). Issue #1297 moved it out of the hero's
-		// aside into the chronology section as one quiet strip.
-		const status = page.locator('[data-testid="activity-source-status"]');
+		const activity = page.getByTestId('activity-page');
+		await expect(activity).toBeVisible();
+		const status = activity.getByTestId('activity-source-status');
 		await expect(status).toBeVisible();
-		await expect(status).toContainText('GitHub');
-		await expect(status).toContainText('Portfolio');
-		await expect(status).toContainText('Content');
-		await expect(status).toContainText('観測日');
+		for (const [source, states] of [
+			['GitHub', /観測中|取得失敗|未接続/],
+			['Portfolio', /観測中|取得失敗/],
+			['Content', /未接続/],
+		] as const) {
+			const row = status.locator(':scope > span').filter({
+				has: page.getByText(source, { exact: true }),
+			});
+			await expect(row).toBeVisible();
+			await expect(row).toContainText(states);
+			if ((await row.textContent())?.includes('観測中')) {
+				await expect(row).toContainText('観測日');
+				await expect(row.locator('time')).toHaveText(/^\d{4}-\d{2}-\d{2}$/);
+			}
+		}
 	});
 
 	test('renders honest empty or populated states, never a fabricated date', async ({ page }) => {
 		await page.goto('/activity');
 
-		const timeline = page.locator('[data-testid="activity-timeline"]');
+		const activity = page.getByTestId('activity-page');
 		const items = page.locator('[data-timeline-item]');
 		const itemCount = await items.count();
 
 		if (itemCount === 0) {
 			// The honest empty state is one of the two contract
 			// sentences — never an error page and never invented rows.
-			await expect(timeline).toContainText(
+			await expect(activity.getByTestId('activity-timeline')).toContainText(
 				/掲載できる活動はまだありません|活動ソースを取得できませんでした/,
 			);
 			return;

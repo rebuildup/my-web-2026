@@ -580,15 +580,23 @@ export function PetSprite() {
 		const box = boxRef.current;
 		if (!box || dragging || typeof IntersectionObserver === 'undefined') return;
 		const selector = [
+			// A surface with its own illustration keeps the whole area clear,
+			// including gaps between controls.
+			'[data-pet-safe-area], [data-pet-illustration]',
 			'a[href], button, input, textarea, select, summary, [role="button"], [contenteditable], output, label',
 			'h1,h2,h3,h4,h5,h6,p,li,dt,dd,pre,blockquote,figcaption,th,td,time,small,span,legend',
 			'img:not([alt=""]), video, iframe, canvas, [role="img"], [role="alert"], dialog[open]',
 		].join(',');
 		const overlapping = new Set<Element>();
+		const illustrations = new Set<Element>();
 		let observer: IntersectionObserver;
 		// A closed tooltip still has a box. Only visible content should
 		// displace the companion, including when opacity changes in place.
 		const refresh = () => {
+			if (illustrations.size) {
+				setObscuresContent(true);
+				return;
+			}
 			for (const element of overlapping) {
 				const style = getComputedStyle(element);
 				if (style.visibility === 'visible' && style.opacity !== '0') {
@@ -606,7 +614,26 @@ export function PetSprite() {
 			)
 				refresh();
 		}
+		// On wide screens both illustrations can be visible without
+		// overlapping. Track the cropped frame, not the sprite sheet.
+		const inline = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) {
+					if (
+						entry.target.isConnected &&
+						entry.isIntersecting &&
+						entry.intersectionRect.width > 0 &&
+						entry.intersectionRect.height > 0
+					)
+						illustrations.add(entry.target);
+					else illustrations.delete(entry.target);
+				}
+				refresh();
+			},
+			{ threshold: [0, 0.001] },
+		);
 		function watch(element: Element) {
+			if (element.hasAttribute('data-pet-illustration')) inline.observe(element);
 			if (!element.closest('[aria-hidden="true"]')) observer.observe(element);
 		}
 		const observeCorner = () => {
@@ -649,6 +676,12 @@ export function PetSprite() {
 		};
 		observeCorner();
 		const changes = new MutationObserver((records) => {
+			for (const element of illustrations) {
+				if (!element.isConnected) {
+					illustrations.delete(element);
+					inline.unobserve(element);
+				}
+			}
 			for (const element of overlapping) {
 				if (!element.isConnected) {
 					overlapping.delete(element);
@@ -671,6 +704,7 @@ export function PetSprite() {
 			document.removeEventListener('transitionend', onTransition);
 			window.removeEventListener('resize', observeCorner);
 			changes.disconnect();
+			inline.disconnect();
 			observer.disconnect();
 		};
 	}, [dragging, position, wideViewport, insets.blockEnd, insets.inline]);

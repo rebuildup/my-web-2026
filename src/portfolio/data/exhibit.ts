@@ -117,3 +117,38 @@ export function currentRepo(url: string): { url: string; label: string } | undef
 		? { url: `https://github.com/rebuildup/${repo}`, label: `GitHub（現 ${repo}）` }
 		: undefined;
 }
+
+export type ReviewedDestination = { url: string; label: string; notice?: string };
+
+const reviewedDestinations = new Map<string, ReviewedDestination>([
+	[
+		'https://prototype.yusuke-kim.com/',
+		{
+			url: '/tools/prototype',
+			label: 'ProtoType を遊ぶ（PC キーボード用）',
+			notice:
+				'旧サイトには接続できませんでした。スマートフォンではゲーム画面が一部切れます。Google と Adobe のフォントを読み込みます。',
+		},
+	],
+	[
+		'https://pomodoro.yusuke-kim.com/',
+		{
+			url: '/tools/pomodoro',
+			label: '関連ツール：Pomodoro',
+			notice:
+				'当時の公開先には接続できませんでした。別のタイマーを使う場合、一時停止後の再開で区間の最初に戻ります。',
+		},
+	],
+	[
+		'https://github.com/ido-bata/ty-plus/blob/main/docs/user-guide/installation/index.md',
+		{
+			url: 'https://github.com/ido-bata/ty-plus/blob/main/docs/user-guide/installation.md',
+			label: 'ty-plus のインストール手順',
+		},
+	],
+]);
+
+export function reviewedDestination(href: string): ReviewedDestination | undefined {
+	const key = /^https:\/\/[^/?#]+$/.test(href) ? `${href}/` : href;
+	return reviewedDestinations.get(key) ?? currentRepo(href);
+}

@@ -28,7 +28,7 @@ export const Route = createFileRoute('/keyboard')({
 	head: () => {
 		const title = 'キーボード配列 — 大西配列と Kanata';
 		const description =
-			'macOS と Windows のキーボード設定を、実際のキー位置に沿って表示する read-only リファレンス。hidutil のベース差し替え、Kanata の HUB / 記号 / 自動化レイヤー、Space 長押しと Shift 長押しの分岐を確認できます。';
+			'大西配列を土台にしたキーボード設定です。macOS は物理キー位置、Windows は ChgKey で変換した後の入力順で、Kanata のレイヤーを確認できます。';
 		const url = 'https://rebuildup.dev/keyboard';
 		const card = composeSocialCard({
 			title,

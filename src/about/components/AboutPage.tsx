@@ -207,7 +207,7 @@ export function AboutPage({ data, portrait, footerExtras }: AboutPageProps) {
 									<ControlLink to="/contact" variant="chip">
 										お問い合わせ
 									</ControlLink>
-									<TextLink href="/commission">制作依頼の受付状況</TextLink>
+									<TextLink href="/commission">制作依頼（受付休止中）</TextLink>
 								</Cluster>
 							</Stack>
 						</SectionHeading>
@@ -235,6 +235,9 @@ export function AboutPage({ data, portrait, footerExtras }: AboutPageProps) {
 									</li>
 									<li>
 										<TextLink href="/keyboard">キーボード配列</TextLink>
+									</li>
+									<li>
+										<TextLink href="/projects/dotfiles">開発環境の設定（dotfiles）</TextLink>
 									</li>
 								</Stack>
 							</Stack>
@@ -264,12 +267,10 @@ function WorkCard({ project }: { project: PortfolioProject }) {
 		Number.isFinite(project.periodStart) && project.periodStart > 0
 			? new Date(project.periodStart).getUTCFullYear()
 			: null;
-	const titleId = `about-work-${project.slug}`;
 	return (
 		<article>
 			<ControlLink
 				href={`/portfolio/${project.slug}`}
-				aria-labelledby={titleId}
 				className={css({
 					display: 'flex',
 					flexDirection: 'column',
@@ -297,7 +298,6 @@ function WorkCard({ project }: { project: PortfolioProject }) {
 							overflowWrap: 'anywhere',
 						}),
 					)}
-					id={titleId}
 				>
 					{project.title}
 				</h3>

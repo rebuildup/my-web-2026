@@ -16,7 +16,6 @@ import { MAIL_PATH } from '../../editorial/primitives/media/materialSymbolNavPat
 import {
 	bodySansMdReset,
 	noteMonoSm,
-	noteSansSm,
 	noteSansSmBare,
 } from '../../editorial/primitives/type/shared-styles.ts';
 import {
@@ -34,8 +33,8 @@ import {
  * -----------------------------------------
  * The page's visit purpose is a CHECK, not an application: a
  * visitor considering a commission confirms (1) whether intake is
- * open, (2) what can be requested, and (3) how to reach the owner
- * when it reopens. The commission mode is `parked` in the approved
+ * open, (2) what kind of work is shown, and (3) how requests would
+ * work if intake reopened. The commission mode is `parked` in the approved
  * `/about` narrative (`src/about/profile/data.ts` `future.parked`),
  * so the page publishes no form, no prices and no "request now"
  * affordance anywhere — the STATUS is the protagonist, and it
@@ -44,11 +43,10 @@ import {
  *
  *   - **Hero band** (PageHero, the #1553 Home band basis): the
  *     title block states what the page covers and the aside panel
- *     states the parked status with the two live pointers
- *     (/portfolio for 実績, /contact for 連絡) — the same
+ *     states the parked status and links to the portfolio — the same
  *     "contract in the band" composition /contact uses, so the two
  *     adjacent surfaces read as one system.
- *   - **Services** (the substance): the two requestable groups sit
+ *   - **Services** (the substance): the two groups of examples sit
  *     on ONE white-panel beat with a deliberate scale difference —
  *     開発 (the 4-row inventory with item lists) takes 7 of 12
  *     tracks, 映像 (the 4 compact entries) takes 5 — 主役大 +
@@ -61,7 +59,7 @@ import {
  *     numbered 2-column checklist and a compact inline inventory.
  *     No plane after every heading.
  *   - **Contact** (the operation): the single white panel the
- *     closing section earns, carrying the /contact button and the
+ *     closing section earns, carrying the /contact button for other inquiries and the
  *     honest boundary notes (no e-mail address, no meetings, no
  *     published prices).
  *
@@ -120,23 +118,9 @@ function StatusPanel() {
 				<StateMark kind="degraded" size="sm" />
 				現在、制作依頼の受付は休止しています。
 			</p>
-			<Stack as="ul" gap="3" className={cx(listResetClassName, css({ marginBlockStart: '4' }))}>
-				<li className={css(noteSansSm)}>
-					<span lang="ja" className={css({ fontWeight: '600' })}>
-						制作実績
-					</span>
-					<TextLink href="/portfolio">/portfolio</TextLink>
-					で公開しています。
-				</li>
-				<li className={css(noteSansSm)}>
-					<span lang="ja" className={css({ fontWeight: '600' })}>
-						連絡先
-					</span>
-					受付を再開した場合は、このページと
-					<TextLink href="/contact">/contact</TextLink>
-					の掲載 channel でお知らせします。
-				</li>
-			</Stack>
+			<p className={css({ margin: '0', marginBlockStart: '4' })}>
+				<TextLink href="/portfolio">制作実績を見る</TextLink>
+			</p>
 			<p lang="ja" className={css(noteSansSmBare, { margin: '0', marginBlockStart: '3' })}>
 				休止中のため、依頼フォームや料金表は公開していません。
 			</p>
@@ -161,10 +145,11 @@ function ServicesSection() {
 			<SectionHeading
 				id="commission-services-heading"
 				eyebrow="Services"
-				title="依頼できる内容"
-				titleEn="What can be requested"
-				description="受付休止中も、依頼の範囲は変わりません。開発は 4 種類、映像は 4 種類を受け付けられます。"
+				title="制作分野と作例"
+				titleEn="Fields and examples"
+				description="現在、新しい制作依頼は受け付けていません。"
 			/>
+			<TextLink href="/portfolio">作品一覧を見る</TextLink>
 			<Grid template="12" gap="4">
 				<GridItem span={{ base: 12, md: 12, lg: 7 }}>
 					<Panel as="div" variant="surface" padding="6" radius="md">
@@ -242,9 +227,9 @@ function ProcessSection() {
 			<SectionHeading
 				id="commission-process-heading"
 				eyebrow="Process"
-				title="依頼の流れ"
+				title="受付再開後の依頼の流れ"
 				titleEn="How a request flows"
-				description="受付再開後の進め方です。見積もりの後に制作が始まり、レビューを経て納品します。"
+				description="以下は再開した場合の進め方です。"
 			/>
 			<Stack
 				as="ol"
@@ -305,9 +290,9 @@ function RequirementsSection() {
 			<SectionHeading
 				id="commission-requirements-heading"
 				eyebrow="Requirements"
-				title="見積もりに必要な情報"
+				title="受付再開後の見積もりに必要な情報"
 				titleEn="What an estimate needs"
-				description="受付再開後、依頼時に以下を伺います。事前にそろえておくと相談が進めやすくなります。"
+				description="現在は依頼内容や資料を送る必要はありません。"
 			/>
 			<Grid as="ol" columns={2} gap={{ base: '3', md: '6' }} className={listResetClassName}>
 				{COMMISSION_REQUIREMENTS.map((item, index) => (
@@ -402,15 +387,10 @@ function ContactSection() {
 					frame="subtle"
 					icon={<MaterialSymbol d={MAIL_PATH} size={14} />}
 				>
-					お問い合わせ channel を確認する
+					制作依頼以外のお問い合わせ
 				</Button>
-				<p lang="ja" className={css(bodySansMdReset, { margin: '0', marginBlockStart: '4' })}>
-					連絡は
-					<TextLink href="/contact">/contact</TextLink>
-					に掲載している連絡経路 から行います。このページにはメールアドレスを直接掲載していません。
-				</p>
 				<p lang="ja" className={css(noteSansSmBare, { margin: '0', marginBlockStart: '3' })}>
-					通話などでのミーティングの対応は行っていません。料金は公開していません。受付再開後、依頼内容に応じて個別にお見積もりします。
+					制作依頼は休止中です。料金は公開していません。通話には対応していません。
 				</p>
 			</Panel>
 		</PageSection>
@@ -423,10 +403,9 @@ export function CommissionPage() {
 			<SkipLink />
 			<PageHero
 				labelledBy="commission-hero-title"
-				eyebrow="my-web-2026 · /commission"
 				title="制作依頼"
 				titleEn="Commission"
-				description="Web 開発・アプリケーション開発・映像制作の依頼についての案内です。現在の受付状況と、依頼できる範囲・進め方を掲載しています。"
+				description="Web 開発・アプリケーション開発・映像制作の分野と、これまでの作品を紹介します。"
 				asideLabel="受付状況 / Intake status"
 				aside={<StatusPanel />}
 			>

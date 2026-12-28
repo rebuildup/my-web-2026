@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
+import { reviewedDestination } from './data/exhibit.ts';
 import { SlugSchema } from './data/schema.ts';
 import { homeWorks } from './data/selected.ts';
 import { createD1PortfolioLoader } from './load.ts';
@@ -70,11 +71,19 @@ export const listHomeWorks = createServerFn({ method: 'GET' }).handler(() =>
 		const destinations = [...links]
 			.sort((a, b) => a.displayOrder - b.displayOrder)
 			.flatMap((link) => {
-				const url = new URL(link.url);
-				if (!['https:', 'http:'].includes(url.protocol) || seen.has(url.href)) return [];
+				const reviewed = reviewedDestination(link.url);
+				if (reviewed?.notice) return [];
+				const href = reviewed?.url ?? link.url;
+				if (!URL.canParse(href)) return [];
+				const url = new URL(href);
+				if (url.protocol !== 'https:' || url.username || url.password || seen.has(url.href))
+					return [];
 				seen.add(url.href);
 				return [
-					{ href: url.href, label: workLinkLabel(url.hostname.replace(/^www\./, ''), link.label) },
+					{
+						href: url.href,
+						label: reviewed?.label ?? workLinkLabel(url.hostname.replace(/^www\./, ''), link.label),
+					},
 				];
 			});
 		return {

@@ -39,8 +39,8 @@ const MAC_NOTES: readonly string[] = [
 ];
 
 const WIN_NOTES: readonly string[] = [
-	'ChgKey などで大西配列化済みの入力が Kanata に届く。Kanata 側の onishi レイヤーはその入力をそのまま通す。',
-	'defsrc の `caps` 位置が大西配列 / QWERTY の切り替え。`f1` 位置を押している間は `extra` レイヤー。',
+	'ChgKey で大西配列に変換された入力を、Kanata の onishi レイヤーの土台に使う。',
+	'入力名 `caps` で大西配列 / QWERTY を切り替える。`f1` を押している間は extra、Space を長押しすると HUB に切り替わる。',
 	'defsrc は ChgKey 後の入力キー列であり、物理キー位置ではない。図のキーキャップは Kanata が受け取るキー名を示す。',
 ];
 

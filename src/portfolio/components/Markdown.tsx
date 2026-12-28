@@ -4,6 +4,7 @@ import { CodeBlock } from '../../editorial/blocks/table.tsx';
 import { PublicLink } from '../../editorial/menu/PublicLink.tsx';
 import { Stack } from '../../editorial/primitives/layout/Flow.tsx';
 import { linkAccent } from '../../editorial/primitives/type/shared-styles.ts';
+import { reviewedDestination } from '../data/exhibit.ts';
 import {
 	BLOCKED_LINK_CLASS,
 	type MarkdownInline,
@@ -11,6 +12,7 @@ import {
 	classifyHref,
 	parseMarkdown,
 } from '../markdown/lexer.ts';
+import { ReviewedDestination } from './ReviewedDestination.tsx';
 
 /**
  * Portfolio Markdown wrapper — Issue #77.
@@ -153,6 +155,8 @@ function renderInlineNode(node: MarkdownInline, ctx: MarkdownLinkContext, key: s
 					</span>
 				);
 			}
+			const destination = reviewedDestination(verdict.href);
+			if (destination) return <ReviewedDestination key={key} destination={destination} />;
 			return (
 				<PublicLink
 					key={key}

@@ -1,3 +1,4 @@
+import { PROFILE_HANDLES } from './links.ts';
 import type { AboutData } from './types.ts';
 
 /**
@@ -76,18 +77,5 @@ export const ABOUT_DATA: AboutData = {
 			'プラグインやツールの販売先を BOOTH 以外に広げる時期は未定です。',
 		],
 	},
-	externalHandles: [
-		{
-			label: 'GitHub (rebuildup)',
-			href: 'https://github.com/rebuildup',
-		},
-		{
-			label: 'X (samuido)',
-			href: 'https://x.com/samuido',
-		},
-		{
-			label: 'BOOTH (361do)',
-			href: 'https://samuido.booth.pm',
-		},
-	],
+	externalHandles: PROFILE_HANDLES,
 } as const;

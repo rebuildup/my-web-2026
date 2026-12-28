@@ -42,11 +42,12 @@ describe('keyboard catalog — committed sources', () => {
 		});
 	});
 
-	it('exposes the Windows input-order diagram and three layers', () => {
-		expect(win?.defsrc).toHaveLength(74);
-		expect(win?.layers.map((layer) => layer.id)).toEqual(['onishi', 'qwerty', 'extra']);
+	it('exposes the adopted Windows input-order diagram and its layers', () => {
+		expect(win?.defsrc).toHaveLength(76);
+		expect(win?.layers).toHaveLength(13);
 		expect(win?.capSource).toBe('defsrc');
 		expect(win?.notes[1]).toContain('caps');
+		expect(win?.notes[1]).toContain('Space を長押しすると HUB');
 	});
 
 	it('reports no unknown actions for the committed configs', () => {

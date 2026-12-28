@@ -12,7 +12,7 @@
 
 import type { KeyboardSourceBundle } from './catalog.ts';
 import macKanata from './sources/key-map-kanata/mac/kanata-us.kbd?raw';
-import winKanata from './sources/key-map-kanata/win/kay-map.kbd?raw';
+import winKanata from './sources/key-map-kanata/win/kanata-jis.kbd?raw';
 import manifestJson from './sources/manifest.json';
 import onishiJson from './sources/pc-setup/platforms/macos/keyboard/onishi.json?raw';
 import type { KeyboardManifest } from './types.ts';

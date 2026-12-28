@@ -416,8 +416,8 @@ export const DATA_LIFECYCLE_ENTRIES = [
 		transfer: {
 			target: 'google-analytics-4',
 			statement: {
-				ja: '公開ページを読み込んだときのみ、ブラウザから Google の解析プロパティへ送信されます。測定 ID の secret が未設定なら解析タグは描画されないので、その secret を外すことが唯一の停止手段です。',
-				en: 'Sent from the visitor’s browser to the Google analytics property only when a public page is loaded. If the measurement-id secret is unset, no analytics tag is rendered at all, so unsetting that secret is the only off switch.',
+				ja: '公開ページで解析に同意すると、ブラウザから Google に閲覧情報が送られます。「解析の設定」で「拒否する」を選ぶと、このブラウザでの以後の計測を停止できます。送信済みのデータは削除されません。測定 ID が未設定の場合、解析タグは読み込まれません。',
+				en: 'With your consent, your browser sends browsing information to Google on public pages. Choose “拒否する” in “解析の設定” to stop future measurement in this browser. This does not delete data already sent. No analytics tag loads if the measurement ID is not configured.',
 			},
 			// The two senders, kept apart (Issue #662). The first is
 			// this platform's own code; the second is GA4's own
@@ -709,8 +709,8 @@ export const DATA_LIFECYCLE_ENTRIES = [
 			en: 'Guide visit trail (browser localStorage `mw_home_visit_trail_v1`)',
 		},
 		stores: {
-			ja: 'このブラウザがこのサイト内で訪れた公開ページのパスを、新しい順に最大 5 件。パス以外の情報（識別子・時刻・検索語・参照元・端末情報）は含みません。`/admin` と `/api` は記録しません。',
-			en: 'Up to 5 site-internal public paths this browser has visited, newest first. Nothing but paths — no identifier, timestamp, query, referrer or device data. `/admin` and `/api` are never recorded.',
+			ja: '以前のバージョンが保存した公開ページのパス（最大 5 件）です。現在は新たに記録していません。',
+			en: 'Earlier versions saved up to five public page paths. New visits are no longer recorded.',
 		},
 		retention: {
 			kind: 'until-deleted',
@@ -722,27 +722,27 @@ export const DATA_LIFECYCLE_ENTRIES = [
 		deletion: {
 			channel: 'visitor-action',
 			statement: {
-				ja: 'ブラウザのサイトデータ削除で消えます。値は訪問のたびに上書きされるだけなので、削除しなくても表示が壊れることはありません。',
-				en: 'Clearing site data in the browser removes it. It is simply overwritten on each visit, so the page renders the same whether or not it was deleted.',
+				ja: 'ブラウザのサイトデータを消すと削除されます。',
+				en: 'Clear site data in your browser to remove this list.',
 			},
 		},
 		transfer: {
 			target: 'none',
 			statement: {
-				ja: 'このキーの値はサーバーへ送信されません。読み書きはブラウザ内で完結します。',
-				en: 'The value is never sent to a server. Reading and writing happen entirely in the browser.',
+				ja: '以前の記録をサーバーに送信することはありません。',
+				en: 'The previous list is not sent to the server.',
 			},
 			senders: [],
 		},
 		visibility: {
-			ja: '訪問者本人のブラウザにだけ表示される一覧で、公開ページの SSR 出力にも公開 API にも現れません。',
-			en: 'The list is meaningful only inside the visitor’s own browser and appears in no SSR output or public API response.',
+			ja: '以前の記録は公開ページにも公開 API にも表示されません。',
+			en: 'The previous list is not displayed on public pages or in public API responses.',
 		},
 		evidence: [
-			'src/home/guide/trail.ts (キー名・保存する項目・除外パス・失敗時挙動)',
-			'src/home/guide/VisitTrailRecorder.tsx (記録は公開ルートのみ・pathname のみ)',
-			'src/home/guide/VisitTrail.tsx (SSR/初回/ストレージ不可では何も描画しない)',
-			'src/home/guide/trail.test.ts (正規化・上限・重複・除外の規則)',
+			'src/home/guide/trail.ts (以前のキー名・保存項目・除外パス)',
+			'src/home/guide/VisitTrailRecorder.tsx (以前の記録処理)',
+			'src/home/guide/VisitTrail.tsx (以前の表示処理)',
+			'src/routes/__root.tsx (現在は記録処理を呼ばない)',
 		],
 		publication: {
 			status: 'approved',

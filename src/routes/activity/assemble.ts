@@ -5,6 +5,7 @@ import type {
 } from '../../activity/contract.ts';
 import { sortActivityTimelineItems } from '../../activity/merge.ts';
 import {
+	GITHUB_RELEASE_EVENT_TYPE,
 	type PortfolioWorkLike,
 	githubReleaseItems,
 	portfolioWorkItems,
@@ -25,9 +26,9 @@ import type { HomeGitHubActivity } from '../../home/feed/contract.ts';
  *   - `github === null` means the public projection could not be
  *     read at all (server-fn failure or no usable snapshot) — the
  *     source reports `failed`, never "no releases".
- *   - Otherwise the GitHub source reports the PUBLIC feed source's
+ *   - Otherwise the GitHub source reports the PUBLIC source's
  *     own health (`sources.public.status` / `observedAt`): the
- *     timeline reads only public feed rows, so the private source's
+ *     timeline reads only public activity, so the private source's
  *     state is not this surface's claim.
  *   - `portfolio === null` means the public project list could not
  *     be read — `failed`. A successful read reports `ok` observed at
@@ -70,8 +71,16 @@ export function assembleActivityTimeline(input: ActivityAssemblyInput): Activity
 		{ id: 'articles', status: 'unconfigured' },
 	];
 
+	const releaseEvents = github?.releases?.map(({ id, repoId, tag, at }) => ({
+		id,
+		repoId,
+		tag,
+		at,
+		type: GITHUB_RELEASE_EVENT_TYPE,
+		href: `https://github.com/${repoId}/releases/tag/${encodeURIComponent(tag)}`,
+	}));
 	const items: ActivityTimelineItem[] = [
-		...(github ? githubReleaseItems(github.feed) : []),
+		...githubReleaseItems(releaseEvents ?? github?.feed ?? []),
 		...(portfolio ? portfolioWorkItems(portfolio) : []),
 	];
 

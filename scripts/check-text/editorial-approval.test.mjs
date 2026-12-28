@@ -384,7 +384,7 @@ const DISPLAY_BEARING_FILES = [
  * module holds a Japanese doc comment and nothing else.
  */
 const NON_DISPLAY_FILES = [
-	'src/keyboard/sources/key-map-kanata/win/kay-map.kbd',
+	'src/keyboard/sources/key-map-kanata/win/kanata-jis.kbd',
 	'src/keyboard/sources/key-map-kanata/mac/kanata-us.kbd',
 	'src/keyboard/sources/pc-setup/platforms/macos/keyboard/onishi.json',
 	'src/keyboard/geometry.ts',
@@ -444,20 +444,20 @@ describe('check-copy-editorial-approval — no false negative: displayed text is
 		assert.equal(changeSet.units[0].after, sentence);
 	});
 
-	it('keeps the adoption sentence of the keyboard manifest under the gate', () => {
-		// The manifest is a committed snapshot, but its `adoption.note` is
-		// rendered by the /keyboard provenance callout: a data file whose
-		// visible body counts (Issue #672).
+	it('keeps both adoption sentences of the keyboard manifest under the gate', () => {
 		const manifest = readFileSync(join(REPO_ROOT, 'src/keyboard/sources/manifest.json'), 'utf8');
-		const note =
-			'macOS の Kanata 設定は key-map-kanata の最新 head ではなく、pc-setup installer が pin する config_ref を採用する。installer が更新されるまで自動追随しない。';
-		assert.ok(manifest.includes(note), 'the fixture sentence must exist in the manifest');
-		const changeSet = buildChangeSet(
-			japaneseLineDiff('src/keyboard/sources/manifest.json', '古い文言です。', note),
-			surfaces,
-		);
-		assert.equal(changeSet.units.length, 1);
-		assert.equal(changeSet.units[0].after, note);
+		for (const note of [
+			'macOS の設定は pc-setup が指定した版です。',
+			'Windows の設定は pc-setup が指定した版です。',
+		]) {
+			assert.ok(manifest.includes(note), 'the fixture sentence must exist in the manifest');
+			const changeSet = buildChangeSet(
+				japaneseLineDiff('src/keyboard/sources/manifest.json', '古い文言です。', note),
+				surfaces,
+			);
+			assert.equal(changeSet.units.length, 1);
+			assert.equal(changeSet.units[0].after, note);
+		}
 	});
 });
 
@@ -487,16 +487,16 @@ describe('check-copy-editorial-approval — no false positive: hidden text is ne
 		// `parseExpressions` removes every comment before the model is
 		// built, so no sentence in the file reaches a page.
 		const keyMap = readFileSync(
-			join(REPO_ROOT, 'src/keyboard/sources/key-map-kanata/win/kay-map.kbd'),
+			join(REPO_ROOT, 'src/keyboard/sources/key-map-kanata/win/kanata-jis.kbd'),
 			'utf8',
 		);
 		assert.ok(
-			keyMap.includes('このため defsrc は QWERTY ではなく、'),
+			keyMap.includes('そのため defsrc は「物理配置」ではなく'),
 			'the key map must hold Japanese',
 		);
 		const changeSet = buildChangeSet(
 			japaneseLineDiff(
-				'src/keyboard/sources/key-map-kanata/win/kay-map.kbd',
+				'src/keyboard/sources/key-map-kanata/win/kanata-jis.kbd',
 				';; 古いコメントです。',
 				';; 新しいコメントです。',
 			),

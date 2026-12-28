@@ -248,16 +248,9 @@ describe('public SSR surfaces carry no owner-unapproved data', () => {
 	);
 
 	it('GET / links the activity capability to its live surface', async () => {
-		// The positive half of the location contract: the home page
-		// tells a visitor what the Activity surface is, and — since
-		// Issue #352 shipped `/activity` — the capability carries a
-		// real deep link instead of the former `planned` fallback.
 		const html = await (await SELF.fetch('https://example.com/')).text();
-		// Issue #1490 moved the long privacy notice to /privacy, so the
-		// incidental 「アクティビティ」 substring no longer appears on
-		// Home; the contract is the live deep link itself.
 		expect(html).toContain('href="/activity"');
-		expect(html).toContain('aria-label="活動タイムライン"');
+		expect(html).toContain('活動記録');
 	}, 30_000);
 });
 

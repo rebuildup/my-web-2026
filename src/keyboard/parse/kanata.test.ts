@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import macSource from '../sources/key-map-kanata/mac/kanata-us.kbd?raw';
-import winSource from '../sources/key-map-kanata/win/kay-map.kbd?raw';
+import winSource from '../sources/key-map-kanata/win/kanata-jis.kbd?raw';
 import type { KeyboardAction } from '../types.ts';
 import { KanataParseError, parseExpressions, parseKanata, splitChord } from './kanata.ts';
 
@@ -134,9 +134,23 @@ describe('kanata — macOS config', () => {
 describe('kanata — Windows config', () => {
 	const parsed = parseKanata(winSource);
 
-	it('reads the 75-key input list and the three active layers', () => {
-		expect(parsed.defsrc).toHaveLength(74);
-		expect(parsed.layers.map((layer) => layer.id)).toEqual(['onishi', 'qwerty', 'extra']);
+	it('reads the 76-key input list and the thirteen active layers', () => {
+		expect(parsed.defsrc).toHaveLength(76);
+		expect(parsed.layers.map((layer) => layer.id)).toEqual([
+			'onishi',
+			'qwerty',
+			'extra',
+			'hub-o',
+			'hub-q',
+			'lhs-o',
+			'lhs-q',
+			'rhs-o',
+			'rhs-q',
+			'auto-o',
+			'auto-q',
+			'mouse-o',
+			'mouse-q',
+		]);
 	});
 
 	it('does not parse the block-commented `numbers` example', () => {
@@ -158,12 +172,20 @@ describe('kanata — Windows config', () => {
 		});
 	});
 
-	it('keeps the held extra layer', () => {
+	it('keeps the input positions for Extra and Space HUB', () => {
 		const onishi = findLayer(parsed, 'onishi');
-		expect(onishi.keys[39]).toMatchObject({
+		expect(parsed.defsrc[42]).toBe('f1');
+		expect(onishi.keys[42]).toMatchObject({
 			kind: 'layer-while-held',
 			layer: 'extra',
 			reference: '@ext',
+		});
+		expect(parsed.defsrc[72]).toBe('spc');
+		expect(onishi.keys[72]).toMatchObject({
+			kind: 'tap-hold',
+			reference: '@spco',
+			tap: { key: 'spc' },
+			hold: { kind: 'layer-while-held', layer: 'hub-o' },
 		});
 	});
 });

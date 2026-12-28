@@ -70,6 +70,30 @@ function hrefs(html: string): string[] {
 	return [...html.matchAll(/<a [^>]*href="([^"]+)"/g)].map((match) => match[1]);
 }
 
+it('keeps notice-bearing destinations on the detail page and deduplicates corrected links', () => {
+	const prototype = 'https://prototype.yusuke-kim.com/';
+	const oldInstall =
+		'https://github.com/ido-bata/ty-plus/blob/main/docs/user-guide/installation/index.md';
+	const install = 'https://github.com/ido-bata/ty-plus/blob/main/docs/user-guide/installation.md';
+	const article = project('reviewed-links', ['develop'], {
+		links: [prototype, oldInstall, install].map((url, displayOrder) => ({
+			id: String(displayOrder),
+			kind: displayOrder === 1 ? 'other' : 'release',
+			label: null,
+			displayOrder,
+			url,
+		})),
+	});
+	const html = renderToStaticMarkup(<DevelopGallery projects={[article]} />);
+	const links = hrefs(html);
+	expect(links).toContain('/portfolio/reviewed-links');
+	expect(links).not.toContain(prototype);
+	expect(links).not.toContain('/tools/prototype');
+	expect(links).not.toContain(oldInstall);
+	expect(links.filter((href) => href === install)).toHaveLength(1);
+	expect(html).toContain('ty-plus のインストール手順');
+});
+
 describe('All — dense overview', () => {
 	const html = renderToStaticMarkup(<AllGallery projects={[WITH_COVER, WITHOUT_MEDIA]} />);
 

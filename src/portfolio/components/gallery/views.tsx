@@ -28,7 +28,7 @@ import {
 } from '../../../editorial/primitives/type/shared-styles.ts';
 import {
 	articleRepo,
-	currentRepo,
+	reviewedDestination,
 	workIntroduction,
 	workPurpose,
 	workTechnologies,
@@ -136,9 +136,11 @@ function destination(link: PortfolioLink): string | null {
 function rowLinks(project: PortfolioProject) {
 	const seen = new Set<string>();
 	const result = project.links.flatMap((link) => {
-		const label = destination(link);
+		const reviewed = reviewedDestination(link.url);
+		if (reviewed?.notice) return [];
+		const label = reviewed?.label ?? destination(link);
 		if (!label) return [];
-		const target = currentRepo(link.url) ?? { url: link.url, label };
+		const target = { url: reviewed?.url ?? link.url, label };
 		if (seen.has(target.url)) return [];
 		seen.add(target.url);
 		return [target];

@@ -33,7 +33,7 @@ interface GeometrySpec {
 }
 
 const MAC_ROWS = [13, 14, 14, 13, 12, 6] as const;
-const WIN_ROWS = [13, 13, 13, 14, 13, 8] as const;
+const WIN_ROWS = [13, 15, 14, 13, 13, 8] as const;
 
 const MAC_GEOMETRY: GeometrySpec = {
 	layout: 'US ANSI',
@@ -142,10 +142,10 @@ const WIN_GEOMETRY: GeometrySpec = {
 	rowWidths: WIN_ROWS,
 	widths: [
 		...Array.from({ length: 13 }, () => 1),
-		...Array.from({ length: 12 }, () => 1),
+		...Array.from({ length: 14 }, () => 1),
 		2,
-		...Array.from({ length: 13 }, () => 1),
-		...Array.from({ length: 13 }, () => 1),
+		...Array.from({ length: 14 }, () => 1),
+		...Array.from({ length: 12 }, () => 1),
 		2.25,
 		2.25,
 		...Array.from({ length: 11 }, () => 1),

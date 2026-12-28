@@ -22,9 +22,8 @@
  *                        The page renders 「未確定」 — it never guesses.
  *
  * Evidence links point at `main`, the repository's default branch:
- * they name the file a claim was read from, and the rendered version
- * label is derived from that same file's current contents, so the
- * link and the claim cannot silently disagree after a merge.
+ * they name the relevant source, which may differ from the deployed
+ * revision used to resolve version labels.
  *
  * Sections are an ORDERED ARRAY on purpose: Issues #382 / #383 / #510
  * add their own sections (Biome detail, Quality/Delivery, the
@@ -389,7 +388,7 @@ export const STACK_SECTIONS: readonly StackSection[] = [
 				evidence: [
 					evidence('package.json', 'package.json'),
 					evidence('panda.config.ts', 'panda.config.ts'),
-					evidence('tokens.ts', 'src', 'editorial', 'tokens.ts'),
+					evidence('tokens.ts', 'src', 'editorial', 'type', 'tokens.ts'),
 				],
 			},
 			{
@@ -461,7 +460,7 @@ export const STACK_SECTIONS: readonly StackSection[] = [
 					'実際に配信される document を browser で測るため。route 品質の e2e / seo / a11y coverage はこの runner の spec が根拠です。',
 				version: { kind: 'npm', name: '@playwright/test' },
 				evidence: [
-					evidenceDir('tests/browser/', 'browser'),
+					evidenceDir('tests/browser/', 'tests', 'browser'),
 					evidence('package.json', 'package.json'),
 				],
 			},
@@ -605,10 +604,11 @@ export const STACK_SECTIONS: readonly StackSection[] = [
 						'cloudflare-workers-builds.md',
 						'docs',
 						'runbook',
+						'ci',
 						'cloudflare-workers-builds.md',
 					),
 					evidence('release.md', 'docs', 'release.md'),
-					evidence('cloudflare-config-drift.json', 'quality', 'cloudflare-config-drift.json'),
+					evidence('config-drift.json', 'quality', 'config-drift.json'),
 				],
 			},
 			{
@@ -626,6 +626,7 @@ export const STACK_SECTIONS: readonly StackSection[] = [
 						'cloudflare-workers-builds.md',
 						'docs',
 						'runbook',
+						'ci',
 						'cloudflare-workers-builds.md',
 					),
 				],
@@ -636,10 +637,10 @@ export const STACK_SECTIONS: readonly StackSection[] = [
 				responsibility:
 					'runtime secret value の source of truth（`prod` / `dev` environment）。Universal Auth の Machine Identity で deploy 経路が secret を取得し、operator 向けの照合は status-only 出力（`MATCH` / `DIFFER` / `MISSING` / `PRESENT`）に限定されます。secret 値は stdout・log・argv・commit のいずれにも出ません。',
 				reason:
-					'runtime secret は Cloudflare から再読できないため別 store が必要です。static な非 secret 変数と identifier は Wrangler config、Workers Builds の API token は Cloudflare UI に残す境界です。',
+					'runtime secret は Cloudflare から再読できないため別 store が必要です。static な非 secret 変数と identifier は cloudflare.config.ts、Workers Builds の API token は Cloudflare UI に残す境界です。',
 				version: { kind: 'none' },
 				evidence: [
-					evidence('infisical-secrets.md', 'docs', 'runbook', 'infisical-secrets.md'),
+					evidence('infisical.md', 'docs', 'runbook', 'secrets', 'infisical.md'),
 					evidence(
 						'ADR-0015-infisical-env-management.md',
 						'docs',
@@ -653,136 +654,76 @@ export const STACK_SECTIONS: readonly StackSection[] = [
 	},
 	{
 		id: 'component-integration',
-		title: 'コンポーネント統合の実例',
-		titleEn: 'Component integration example',
+		title: '「現在地」のデータと表示',
+		titleEn: 'Now page data and display',
 		description:
-			'独立した feature が「データ契約 → 表示 component → Storybook preview → 薄い route adapter」の順にどう接続されるかを、実在する 1 つの component で示します。対象は `/` トップの「現在地」セクション（CurrentProjects）です。各項目の検証状況は pass / fail / not run / not applicable で区別しています。',
+			'「現在地」と Storybook の見本は、同じプロジェクト一覧をもとにしています。公開ページには GitHub での活動も加わります。参照先は GitHub の main ブランチで、配備時の版とは異なる場合があります。',
 		items: [
 			{
 				id: 'current-projects-contract',
-				name: 'CurrentProjects — データ契約',
-				responsibility:
-					'`home/now/types.ts` が所有する `CurrentProjectRecord` / `ProjectFact`。継続・稼働・注力の 3 軸を「値 + 出典（handwritten / git / github）+ 観測日」の fact として保持し、出典の違う値を区別します。',
-				reason:
-					'出典の異なる値を 1 つの列に混ぜると、手書きの記憶が commit と同じ確かさに見えてしまうため。preview と route が同じ型を読むことで、表示側は出典を偽れません。',
+				name: '活動の記録',
+				responsibility: 'CurrentProjectRecord は開始日や更新日、活動量に出典と確認日を添えます。',
+				reason: '記録のない値と、実測したゼロを区別するためです。',
 				version: { kind: 'none' },
-				caseStudy: {
-					href: '/portfolio/my-web-2026',
-					label: 'my-web-2026 の case study',
-				},
 				evidence: [
-					evidence('types.ts', 'src', 'home', 'current', 'types.ts'),
-					evidence('source.ts', 'src', 'home', 'current', 'source.ts'),
-				],
-				checks: [
-					{
-						id: 'contract-single-vocabulary',
-						label: 'preview と route が同一のデータ契約を共有する',
-						status: 'pass',
-						note: '`CurrentProjects.stories.tsx` の Shipped story と `/` route の loader が、どちらも `CurrentProjectRecord[]` を同じ `CurrentProjects` component に渡します。',
-					},
+					evidence('types.ts', 'src', 'home', 'now', 'data', 'types.ts'),
+					evidence('source.ts', 'src', 'home', 'now', 'data', 'source.ts'),
 				],
 			},
 			{
 				id: 'current-projects-component',
-				name: 'CurrentProjects — 表示 component',
-				responsibility:
-					'`home/now/CurrentProjects.tsx`。record を継続・稼働・注力の軸で描画し、無い fact は省略して placeholder を置きません。描画判断はこの component に閉じています。',
-				reason:
-					'Storybook と route の両方がこの 1 つの component を mount するため、preview で見える組版は route が出す組版と同じ実装です。',
+				name: '現在地の画面',
+				responsibility: 'NowPage はプロジェクトの紹介と GitHub の活動を分けて表示します。',
+				reason: '手書きの紹介と集計した数字を区別し、要約には currentProjectsSummary を使います。',
 				version: { kind: 'none' },
-				caseStudy: {
-					href: '/portfolio/my-web-2026',
-					label: 'my-web-2026 の case study',
-				},
 				evidence: [
-					evidence('CurrentProjects.tsx', 'src', 'home', 'current', 'CurrentProjects.tsx'),
-					evidenceDir('current/', 'src', 'home', 'current'),
-				],
-				checks: [
-					{
-						id: 'component-single-implementation',
-						label: 'preview 用と route 用で実装を複製していない',
-						status: 'pass',
-						note: 'story も route も `CurrentProjects.tsx` を直接 import します。preview 専用の写しは存在しません。',
-					},
+					evidence('Page.tsx', 'src', 'routes', 'now', 'Page.tsx'),
+					evidence('CurrentProjects.tsx', 'src', 'home', 'now', 'CurrentProjects.tsx'),
 				],
 			},
 			{
 				id: 'current-projects-preview',
-				name: 'CurrentProjects.stories — Storybook preview',
-				responsibility:
-					'`Shipped` story は `currentProjectsFor(TODAY)` を呼び、route と同じ committed source（`roster.ts` の手書き値と `git-facts.json` の git snapshot）を合成して描画します。独立 preview はこの story です。',
+				name: 'CurrentProjects.stories — 表示見本',
+				responsibility: 'Shipped は登録したプロジェクトと Git の記録から表示例を作ります。',
 				reason:
-					'preview が独自 fixture を持たないため、Storybook で見えるものは route が読むのと同じ合成経路の結果です。検証画像は `current-projects.mjs` が story の `render()` 出力から生成します。',
+					'見本には GitHub の活動を追加しないため、公開画面と全件が一致するわけではありません。',
 				version: { kind: 'none' },
-				caseStudy: {
-					href: '/portfolio/my-web-2026',
-					label: 'my-web-2026 の case study',
-				},
 				evidence: [
 					evidence(
 						'CurrentProjects.stories.tsx',
 						'src',
 						'home',
-						'current',
+						'now',
 						'CurrentProjects.stories.tsx',
 					),
-					evidence('loader.ts', 'src', 'home', 'current', 'loader.ts'),
-					evidence('git-facts.test.ts', 'src', 'home', 'current', 'git-facts.test.ts'),
-					evidence('parity.test.ts', 'src', 'home', 'current', 'parity.test.ts'),
+					evidence('run.ts', 'src', 'home', 'now', 'loader', 'run.ts'),
+					evidence('parity.test.ts', 'src', 'home', 'now', 'loader', 'parity.test.ts'),
+					evidence('git-facts.test.ts', 'src', 'home', 'now', 'data', 'git-facts.test.ts'),
 				],
 				checks: [
 					{
-						id: 'preview-same-sources',
-						label: 'preview が route と同じ committed source を合成する',
-						status: 'pass',
-						note: '`currentProjectsFor` は `currentProjectsLoader` と同じ `PROJECT_ROSTER` と `FACT_SOURCES`（手書き + git snapshot）を使います。`git-facts.test.ts` が合成結果を pin しています。',
-					},
-					{
 						id: 'preview-route-identical-output',
-						label: 'preview と route の表示 record 集合が完全一致する',
+						label: '公開画面と見本の全件一致',
 						status: 'not-applicable',
-						note: 'route はさらに GitHub activity snapshot 由来の `gh-*` record を merge するため、record 集合全体は一致しません。実測では preview が roster 由来 4 件、route が 16 件（同一の 4 件 + `gh-*` 12 件）で、home/now の parity テストが roster 由来 record の同一性（順序・公開 field を含む）を pin しています。集合全体の完全一致は意図的に保証範囲外です。',
+						note: 'GitHub の活動は公開画面だけに加わります。',
 					},
 					{
 						id: 'github-merge-parity',
-						label: 'GitHub merge 後の record 集合を preview と突合する',
-						status: 'pass',
-						note: 'home/now の parity テストが commit 済み activity snapshot を入力に route の merge 経路を実行し、preview の全 roster record が同じ順序・同じ公開 field で残り、追加分が `github` source の `gh-*` record のみであることを確認しています（roster 4 件 + `gh-*` 12 件 = 16 件）。live D1 snapshot の選択規則は home/feed の live テストが担保します。',
+						label: '登録したプロジェクトの順序と公開項目の一致',
+						status: 'not-run',
+						note: 'parity.test.ts に比較条件があります。ここには実行結果を掲載していません。',
 					},
 				],
 			},
 			{
 				id: 'current-projects-route',
-				name: 'routes/index.tsx — thin route adapter',
-				responsibility:
-					'`/` route は `getCurrentProjects` server function を呼ぶだけで、合成は server 側の `currentProjectsLoader` が行います。route が持つのは chrome と loader 呼び出しだけです。',
-				reason:
-					'合成に必要な committed artefact（roster・git snapshot）を client bundle に載せないため、server function の境界の内側で解決します。',
+				name: '現在地を開いたとき',
+				responsibility: '「現在地」では getCurrentProjects が返したデータを NowPage に渡します。',
+				reason: 'ページ側で集計をやり直さず、公開用の項目だけを受け取ります。',
 				version: { kind: 'none' },
-				caseStudy: {
-					href: '/portfolio/my-web-2026',
-					label: 'my-web-2026 の case study',
-				},
 				evidence: [
-					evidence('index.tsx', 'src', 'routes', 'index.tsx'),
-					evidence('load.ts', 'src', 'home', 'current', 'load.ts'),
-					evidence('composer.tsx', 'src', 'home', 'composer.tsx'),
-				],
-				checks: [
-					{
-						id: 'route-no-composition',
-						label: 'route がデータ合成を所有しない',
-						status: 'pass',
-						note: '`routes/index.tsx` は `getCurrentProjects({ data: { today } })` を呼び、結果を `HomePage` に渡すだけです。',
-					},
-					{
-						id: 'other-locale-render',
-						label: 'fr / de / pt / ru locale での描画を確認する',
-						status: 'not-applicable',
-						note: 'サイトに locale 別 route は存在せず（route tree は flat で `/fr` 等を持たない）、`statusJa` は契約上の日本語の文です。i18n の fr / de / pt / ru は見出し glyph の fixture で locale routing ではなく、Home の locale 集合（en / ja / ko）は Intl 整形専用で CurrentProjects はこれを使いません（derive の整形は locale 非依存）。他言語 locale での描画という検査対象が存在しません。',
-					},
+					evidence('now.tsx', 'src', 'routes', 'now.tsx'),
+					evidence('data.ts', 'src', 'home', 'now', 'loader', 'data.ts'),
 				],
 			},
 		],

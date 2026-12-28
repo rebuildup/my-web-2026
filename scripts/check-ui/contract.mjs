@@ -97,10 +97,56 @@ function jsxTagName(node) {
 }
 
 // ---------- violation collection ----------
-// violation: { clause, file, line, detail }
+// violation: { clause, file, line, detail, anchor }
+// `anchor` names the source construct that owns the violation (the nearest
+// named declaration plus any nested style-object path), so an anchored
+// allowlist signature can waive THAT construct and not merely any object
+// with the same property signature elsewhere in the file.
 const violations = [];
+
+function violationAnchor(node) {
+	let declName = null;
+	let declNode = null;
+	const propPath = [];
+	let cur = node?.parent;
+	while (cur) {
+		if (cur !== node && ts.isPropertyAssignment(cur) && ts.isObjectLiteralExpression(cur.parent)) {
+			const name = propName(cur.name);
+			if (name) propPath.push(name);
+		}
+		if (!declNode && ts.isVariableDeclaration(cur) && ts['isIdentifier'](cur.name)) {
+			declNode = cur;
+			declName = cur.name.text;
+			break;
+		}
+		if (
+			!declNode &&
+			(ts.isFunctionDeclaration(cur) || ts.isMethodDeclaration(cur)) &&
+			cur.name &&
+			ts['isIdentifier'](cur.name)
+		) {
+			declNode = cur;
+			declName = cur.name.text;
+			break;
+		}
+		cur = cur.parent;
+	}
+	if (!declName) return null;
+	// Only path segments between the violation node and the owning declaration
+	// belong to the anchor. Property keys are read leaf→root above, so reverse.
+	const path = declNode && ts.isVariableDeclaration(declNode) ? propPath.reverse() : [];
+	const prefix = declNode && ts.isVariableDeclaration(declNode) ? 'decl' : 'fn';
+	return path.length > 0 ? `${prefix}:${declName}#${path.join('>')}` : `${prefix}:${declName}`;
+}
+
 const add = (clause, file, sf, node, detail) =>
-	violations.push({ clause, file, line: lineOf(sf, node), detail });
+	violations.push({
+		clause,
+		file,
+		line: lineOf(sf, node),
+		detail,
+		anchor: violationAnchor(node),
+	});
 
 // allowlist lookup: entries { path, clause, reason }; path exact or 'prefix*'
 function allowlistEntries(listName) {
@@ -447,9 +493,13 @@ const ALLOWLIST_KEYS = {
 	enumerationAllowlist: ['C-8'],
 };
 
-// budget: entryKey -> { listName, path, clauses, remaining: { detail: count } }
+// budget: entryKey -> { listName, path, clauses, remaining: { detail: { legacy, anchors } } }
+// A signature value is either a plain count (legacy: waives any matching
+// violation detail in the file) or `{ anchors: { "<anchor>": count } }`
+// (scoped: waives only violations whose owning construct matches).
 const budget = new Map();
 const stale = [];
+const newDetailBudget = () => ({ legacy: 0, anchors: new Map() });
 for (const [listName, clauses] of Object.entries(ALLOWLIST_KEYS)) {
 	for (const e of allowlistEntries(listName)) {
 		if (!e || typeof e.path !== 'string' || !e.signatures) continue;
@@ -458,8 +508,29 @@ for (const [listName, clauses] of Object.entries(ALLOWLIST_KEYS)) {
 			budget.set(key, { listName, path: e.path, clauses, remaining: {} });
 		}
 		const b = budget.get(key);
-		for (const [detail, count] of Object.entries(e.signatures)) {
-			b.remaining[detail] = (b.remaining[detail] ?? 0) + count;
+		for (const [detail, spec] of Object.entries(e.signatures)) {
+			let rb = b.remaining[detail];
+			if (!rb) {
+				rb = newDetailBudget();
+				b.remaining[detail] = rb;
+			}
+			if (typeof spec === 'number' && Number.isInteger(spec) && spec > 0) {
+				rb.legacy += spec;
+			} else if (
+				spec &&
+				typeof spec === 'object' &&
+				spec.anchors &&
+				typeof spec.anchors === 'object' &&
+				Object.keys(spec.anchors).length > 0
+			) {
+				for (const [anchor, count] of Object.entries(spec.anchors)) {
+					if (typeof count === 'number' && Number.isInteger(count) && count > 0) {
+						rb.anchors.set(anchor, (rb.anchors.get(anchor) ?? 0) + count);
+					}
+				}
+			} else {
+				stale.push(`${listName}: ${e.path} — invalid signature spec for "${detail}"`);
+			}
 		}
 		if (!e.reason) {
 			stale.push(`${listName}: ${e.path} (no reason)`);
@@ -476,10 +547,19 @@ for (const v of deduped) {
 	for (const e of candidates) {
 		const b = budget.get(`${listName} ${e.path}`);
 		if (!b || !b.clauses.includes(v.clause)) continue;
-		const remaining = b.remaining[v.detail] ?? 0;
-		if (remaining > 0) {
-			b.remaining[v.detail] = remaining - 1;
+		const rb = b.remaining[v.detail];
+		if (!rb) continue;
+		// Scoped signatures match only their named construct; a same-signature
+		// surface elsewhere in the file (different anchor) stays live.
+		const anchoredLeft = v.anchor ? (rb.anchors.get(v.anchor) ?? 0) : 0;
+		if (anchoredLeft > 0) {
+			rb.anchors.set(v.anchor, anchoredLeft - 1);
 			covered = true;
+		} else if (rb.legacy > 0) {
+			rb.legacy -= 1;
+			covered = true;
+		}
+		if (covered) {
 			const sk = `${v.clause}:${v.file}`;
 			suppressed.set(sk, (suppressed.get(sk) ?? 0) + 1);
 			break;
@@ -492,11 +572,20 @@ for (const v of deduped) {
 // (the debt shrank — the mirror must shrink with it, so the waiver
 // can never outlive the violation it documents).
 for (const b of budget.values()) {
-	const leftovers = Object.entries(b.remaining).filter(([, n]) => n > 0);
+	const leftovers = [];
+	for (const [detail, rb] of Object.entries(b.remaining)) {
+		if (rb.legacy > 0) leftovers.push({ detail, anchor: null, count: rb.legacy });
+		for (const [anchor, count] of rb.anchors) {
+			if (count > 0) leftovers.push({ detail, anchor, count });
+		}
+	}
 	if (leftovers.length > 0) {
-		const totalLeft = leftovers.reduce((a, [, n]) => a + n, 0);
+		const totalLeft = leftovers.reduce((a, x) => a + x.count, 0);
+		const where = leftovers
+			.map((x) => (x.anchor ? `${x.detail} @ ${x.anchor} ×${x.count}` : `${x.detail} ×${x.count}`))
+			.join('; ');
 		stale.push(
-			`${b.listName}: ${b.path} — ${totalLeft} recorded signature(s) have no live violation (debt shrank; shrink the entry)`,
+			`${b.listName}: ${b.path} — ${totalLeft} recorded signature(s) have no live violation (debt shrank; shrink the entry): ${where}`,
 		);
 	}
 }
@@ -532,10 +621,11 @@ for (const e of dupAllow) {
 
 if (EMIT_ALLOWLIST) {
 	// Regenerate the debt mirror: group every live violation by
-	// (allowlist, file) and record { detail: count } signatures.
+	// (allowlist, file) and record construct-scoped signatures when every
+	// occurrence of a detail has a stable anchor, else a legacy count.
 	// `reason` is emitted as null — the caller fills it per clause
 	// before committing (an entry without a reason fails the gate).
-	const groups = new Map(); // listName -> Map(file -> Map(detail -> count))
+	const groups = new Map(); // listName -> Map(file -> Map(detail -> Map(anchor|null, count)))
 	const clauseSets = new Map(); // "listName file" -> Set(clause)
 	for (const v of deduped) {
 		const ln = clauseToList(v.clause);
@@ -543,7 +633,10 @@ if (EMIT_ALLOWLIST) {
 		const fm = groups.get(ln);
 		if (!fm.has(v.file)) fm.set(v.file, new Map());
 		const dm = fm.get(v.file);
-		dm.set(v.detail, (dm.get(v.detail) ?? 0) + 1);
+		if (!dm.has(v.detail)) dm.set(v.detail, new Map());
+		const am = dm.get(v.detail);
+		const key = v.anchor ?? null;
+		am.set(key, (am.get(key) ?? 0) + 1);
 		const ck = `${ln} ${v.file}`;
 		if (!clauseSets.has(ck)) clauseSets.set(ck, new Set());
 		clauseSets.get(ck).add(v.clause);
@@ -552,12 +645,25 @@ if (EMIT_ALLOWLIST) {
 	for (const [ln, fm] of [...groups.entries()].sort()) {
 		out[ln] = [...fm.entries()]
 			.sort(([a], [b]) => a.localeCompare(b))
-			.map(([path, dm]) => ({
-				path,
-				clauses: [...clauseSets.get(`${ln} ${path}`)].sort(),
-				reason: null,
-				signatures: Object.fromEntries([...dm.entries()].sort()),
-			}));
+			.map(([path, dm]) => {
+				const signatures = {};
+				for (const [detail, am] of [...dm.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+					const nullCount = am.get(null) ?? 0;
+					if (nullCount > 0) {
+						signatures[detail] = [...am.values()].reduce((a, n) => a + n, 0);
+					} else {
+						signatures[detail] = {
+							anchors: Object.fromEntries([...am.entries()].sort(([a], [b]) => a.localeCompare(b))),
+						};
+					}
+				}
+				return {
+					path,
+					clauses: [...clauseSets.get(`${ln} ${path}`)].sort(),
+					reason: null,
+					signatures,
+				};
+			});
 	}
 	console.log(JSON.stringify(out, null, 2));
 	process.exit(0);

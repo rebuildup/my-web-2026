@@ -619,11 +619,27 @@
 		{
 			"path": "src/keyboard/components/KeyboardPage.tsx",
 			"clauses": ["C-1", "C-3"],
-			"reason": "justified: the platform / layer tab controls keep a bg.canvas chrome (semantic role=\"tab\" non-controls, DS-2 C-6); Issue #1526 unenclosed the status strip, flow blocks and callouts per DS-3 §4.4",
+			"reason": "justified: the platform / layer tab controls keep a bg.canvas chrome (semantic role=\"tab\" non-controls, DS-2 C-6), and the flow rail node dot is a positioned 0.75rem marker inside the list rail — anchored to those exact style declarations; Issue #1526 unenclosed the status strip, flow blocks and callouts per DS-3 §4.4",
 			"signatures": {
-				"backgroundColor: bg.canvas": 2,
-				"paddingBlock on surface object": 2,
-				"surface + block padding/min-height outside PageSection": 3
+				"backgroundColor: bg.canvas": {
+					"anchors": {
+						"decl:layerTabStyle": 1,
+						"decl:platformTabStyle": 1
+					}
+				},
+				"paddingBlock on surface object": {
+					"anchors": {
+						"decl:layerTabStyle": 1,
+						"decl:platformTabStyle": 1
+					}
+				},
+				"surface + block padding/min-height outside PageSection": {
+					"anchors": {
+						"decl:flowRailStyle#& li::before": 1,
+						"decl:layerTabStyle": 1,
+						"decl:platformTabStyle": 1
+					}
+				}
 			}
 		},
 		{
@@ -807,10 +823,20 @@
 		{
 			"path": "src/routes/activity/Timeline.tsx",
 			"clauses": ["C-1", "C-3"],
-			"reason": "justified: the /activity chronology rows are items on one shared axis (position:relative + ::before node) and the year pill is an axis marker — row/item padding, not section bands; page-level bands use PageSection (Issue #1109 migration scope)",
+			"reason": "justified: the /activity chronology rows are items on one shared axis (position:relative + ::before node) and the year pill is an axis marker — anchored to those exact row/marker style declarations; row/item padding, not section bands; page-level bands use PageSection (Issue #1109 migration scope)",
 			"signatures": {
-				"paddingBlock on surface object": 1,
-				"surface + block padding/min-height outside PageSection": 3
+				"paddingBlock on surface object": {
+					"anchors": {
+						"decl:yearPillClassName": 1
+					}
+				},
+				"surface + block padding/min-height outside PageSection": {
+					"anchors": {
+						"decl:compactItemClassName#&::before": 1,
+						"decl:featureItemClassName#&::before": 1,
+						"decl:yearPillClassName": 1
+					}
+				}
 			}
 		}
 	],

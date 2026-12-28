@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { describe, it } from 'node:test';
 
 /**
@@ -150,5 +150,111 @@ describe('check-ui-contract', () => {
 			),
 			'expected stale-signature failure',
 		);
+	});
+
+	it('anchored section signatures reject same-count unrelated replacements in KeyboardPage and Timeline', () => {
+		// The 12/28 review asked for a counterexample where the legitimate
+		// tab/axis declarations still pass, while replacing them with
+		// unrelated section surfaces of the same signature counts fails.
+		// Copy the two real files into a temporary scan root, rewrite the
+		// real contract's entries for them, and compare the anchored
+		// contract with the pre-anchor count-only form.
+		const cases = [
+			{
+				path: 'src/keyboard/components/KeyboardPage.tsx',
+				rename: [
+					['platformTabStyle', 'unrelatedSectionSurfaceA'],
+					['layerTabStyle', 'unrelatedSectionSurfaceB'],
+				],
+			},
+			{
+				path: 'src/routes/activity/Timeline.tsx',
+				rename: [
+					['compactItemClassName', 'unrelatedSectionRowA'],
+					['featureItemClassName', 'unrelatedSectionRowB'],
+					['yearPillClassName', 'unrelatedSectionPill'],
+				],
+			},
+		];
+		const realContract = JSON.parse(readFileSync(REAL_CONTRACT, 'utf8'));
+		const dir = mkdtempSync(join(tmpdir(), 'uic-anchor-'));
+		const pathMap = new Map();
+		const files = new Map();
+		for (const c of cases) {
+			// Mirror the repo-relative layout (keyboard/..., routes/...) so the
+			// C-8 scope check sees the same home/routes trees it sees in src/.
+			const abs = join(dir, c.path.replace(/^src\//, ''));
+			mkdirSync(dirname(abs), { recursive: true });
+			files.set(c.path, { abs, text: readFileSync(c.path, 'utf8'), rename: c.rename });
+			writeFileSync(abs, files.get(c.path).text);
+			pathMap.set(c.path, relative(process.cwd(), abs).split('\\').join('/'));
+		}
+		const rewrite = (anchored) => {
+			const variant = structuredClone(realContract);
+			for (const listName of [
+				'colorAllowlist',
+				'sectionAllowlist',
+				'gridAllowlist',
+				'listAllowlist',
+				'controlAllowlist',
+				'enumerationAllowlist',
+			]) {
+				variant[listName] = variant[listName]
+					.filter((e) => pathMap.has(e.path))
+					.map((e) => {
+						const next = { ...e, path: pathMap.get(e.path) };
+						if (!anchored) {
+							next.signatures = Object.fromEntries(
+								Object.entries(e.signatures).map(([detail, spec]) => [
+									detail,
+									typeof spec === 'number'
+										? spec
+										: Object.values(spec.anchors).reduce((a, n) => a + n, 0),
+								]),
+							);
+						}
+						return next;
+					});
+			}
+			return variant;
+		};
+		const contractPath = (name, anchored) => {
+			const p = join(dir, name);
+			writeFileSync(p, JSON.stringify(rewrite(anchored), null, 2));
+			return p;
+		};
+		const anchoredPass = runJson([
+			'--root',
+			dir,
+			'--contract',
+			contractPath('anchored.json', true),
+		]);
+		assert.equal(
+			anchoredPass.status,
+			0,
+			`legitimate tab/axis declarations must pass: ${JSON.stringify(anchoredPass.data.violations)}`,
+		);
+
+		for (const c of cases) {
+			const file = files.get(c.path);
+			let replaced = file.text;
+			for (const [from, to] of file.rename) replaced = replaced.replaceAll(from, to);
+			writeFileSync(file.abs, replaced);
+			const live = runJson(['--root', dir, '--contract', join(dir, 'anchored.json')]);
+			assert.equal(live.status, 1, `${c.path}: same-count unrelated replacement must fail`);
+			assert.ok(
+				live.data.violations.some((v) => v.file === pathMap.get(c.path)),
+				`${c.path}: replacement must produce a live violation, not only stale entries`,
+			);
+			// Document the loophole the anchors close: the count-only model
+			// accepted the same replacement because every detail count matched.
+			const legacy = runJson(['--root', dir, '--contract', contractPath('legacy.json', false)]);
+			assert.equal(
+				legacy.status,
+				0,
+				`${c.path}: count-only signature was expected to accept the same-count replacement`,
+			);
+			writeFileSync(file.abs, file.text);
+		}
 	});
 });

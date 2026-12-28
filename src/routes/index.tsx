@@ -609,23 +609,30 @@ function HomeHero({
 					})}
 				>
 					{ABOUT_LINKS.filter(({ id }) => ['x-tech', 'x-design', 'github'].includes(id)).map(
-						(link) => (
-							<Button
-								key={link.id}
-								as="a"
-								href={link.url}
-								target="_blank"
-								rel="noopener noreferrer"
-								variant="ghost"
-								size="sm"
-								aria-label={`${link.title} ${link.description}`}
-								icon={
-									<BrandGlyph d={link.id === 'github' ? socialIcons.github : X_PATH} size={14} />
-								}
-							>
-								{xPurpose(link.id) ?? link.description}
-							</Button>
-						),
+						(link) => {
+							const purpose = xPurpose(link.id);
+							return (
+								<Button
+									key={link.id}
+									as="a"
+									href={link.url}
+									target="_blank"
+									rel="noopener noreferrer"
+									variant="ghost"
+									size="sm"
+									aria-label={
+										purpose
+											? `${purpose} ${link.title} ${link.description}`
+											: `${link.title} ${link.description}`
+									}
+									icon={
+										<BrandGlyph d={link.id === 'github' ? socialIcons.github : X_PATH} size={14} />
+									}
+								>
+									{purpose ?? link.description}
+								</Button>
+							);
+						},
 					)}
 				</nav>
 				<nav
@@ -797,7 +804,11 @@ function HomeFooter() {
 											rel="noopener noreferrer"
 											variant="ghost"
 											size="sm"
-											aria-label={`${link.title} ${link.description}`}
+											aria-label={
+												purpose
+													? `${purpose} ${link.title} ${link.description}`
+													: `${link.title} ${link.description}`
+											}
 											icon={<BrandGlyph d={socialIcons[link.id]} size={16} />}
 										>
 											{purpose ?? link.title}

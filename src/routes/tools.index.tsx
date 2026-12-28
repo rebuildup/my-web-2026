@@ -255,9 +255,36 @@ function ToolsIndexRoute() {
 
 const tileTitle = cx(cardTitleClassName, css({ overflowWrap: 'anywhere' }));
 const tilePurpose = css(noteSansSm, { overflowWrap: 'anywhere' });
+const tileNote = css(noteSansSm, {
+	overflowWrap: 'anywhere',
+	fontSize: 'xs',
+	color: 'text.muted',
+});
+
+/**
+ * The tile answers "what is this for" before the visitor opens the
+ * Tool. Sentences after the first carry caveats and operation notes
+ * (re-selecting a file, smartphone dragging, reload behaviour) that
+ * only matter once the Tool is running, so they render as a
+ * subordinate note line instead of competing with the purpose line.
+ * Everything stays inside the card link: the startup-provider and
+ * permission sentences are pre-open information (Issue #1560 review).
+ */
+function splitToolDescription(description: string): {
+	purpose: string;
+	notes: string | null;
+} {
+	const end = description.indexOf('。');
+	if (end === -1 || end === description.length - 1) {
+		return { purpose: description, notes: null };
+	}
+	const notes = description.slice(end + 1).trim();
+	return { purpose: description.slice(0, end + 1), notes: notes === '' ? null : notes };
+}
 
 function ToolTile({ tool, iconClass }: { tool: ToolIndexEntry; iconClass: string }) {
 	const icon = TOOL_ICONS[tool.slug] ?? FALLBACK_TOOL_ICON;
+	const { purpose, notes } = splitToolDescription(tool.description_ja);
 	return (
 		<li data-tool-slug={tool.slug} className={css({ minWidth: '0' })}>
 			<ControlLink
@@ -288,8 +315,13 @@ function ToolTile({ tool, iconClass }: { tool: ToolIndexEntry; iconClass: string
 								{tool.display_name}
 							</span>
 							<span lang="ja" className={tilePurpose}>
-								{tool.description_ja}
+								{purpose}
 							</span>
+							{notes ? (
+								<span lang="ja" className={tileNote}>
+									{notes}
+								</span>
+							) : null}
 						</Stack>
 					</div>
 				</Panel>

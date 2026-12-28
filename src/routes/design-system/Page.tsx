@@ -185,7 +185,7 @@ const SECTION_INDEX: readonly { readonly href: string; readonly label: string }[
 	{ href: '#design-system-typography', label: '02 文字' },
 	{ href: '#design-system-spacing', label: '03 余白' },
 	{ href: '#design-system-surface', label: '04 面' },
-	{ href: '#tone-matrix-ground', label: '背景とパネル' },
+	{ href: '#tone-matrix-ground', label: '04 面の背景とパネル' },
 	{ href: '#design-system-states', label: '05 操作' },
 	{ href: '#design-system-status', label: '06 状態と分類' },
 	{ href: '#design-system-image', label: '07 画像' },

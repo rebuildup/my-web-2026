@@ -44,6 +44,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { type Page, expect, test } from '@playwright/test';
+import sharp from 'sharp';
 import {
 	MIN_BREAKAGE_RATIO,
 	STABLE_MAX_RATIO,
@@ -173,7 +174,70 @@ async function settleCapture(page: Page): Promise<void> {
 			new Promise((resolve) => setTimeout(resolve, 10_000)),
 		]),
 	);
+	// CSS `background-image` fetches are invisible to `document.images`:
+	// the Home hero cover strips are `<span>` tiles whose bitmaps are
+	// requested by the CSS loader (initiatorType `css`), so the waits
+	// above can return while those rasters are still in flight — two
+	// captures then diff exactly where a tile happened to land
+	// mid-decode. Collect every computed background URL and wait until
+	// the resource timeline reports a completed response for each.
+	const backgroundUrls = await page.evaluate(() => {
+		const urls = new Set<string>();
+		for (const element of document.querySelectorAll('*')) {
+			for (const match of getComputedStyle(element).backgroundImage.matchAll(
+				/url\(["']?([^"')]+)["']?\)/g,
+			)) {
+				const url = match[1];
+				if (url && !url.startsWith('data:')) urls.add(url);
+			}
+		}
+		return [...urls];
+	});
+	if (backgroundUrls.length > 0) {
+		await page.waitForFunction(
+			(urls: string[]) =>
+				urls.every((url) =>
+					performance
+						.getEntriesByName(url)
+						.some((entry) => (entry as PerformanceResourceTiming).responseEnd > 0),
+				),
+			backgroundUrls,
+			{ timeout: 15_000 },
+		);
+	}
 	await page.waitForTimeout(100);
+}
+
+/**
+ * Freeze animated GIFs at their first frame for every capture in this
+ * suite.
+ *
+ * `FREEZE_MOTION_CSS` stops CSS animations and transitions, but an
+ * animated image's frames are decoded by the image pipeline, not the
+ * animation engine — the Home hero repeats each cover tile twice, so
+ * one animated cover produces two diff bands whose phase depends on
+ * when each capture lands (measured locally and on CI: ratios
+ * 0.006–0.022 against `STABLE_MAX_RATIO` 0.002, always inside the
+ * hero/works tile regions). Serving the GIF's first frame as a PNG
+ * keeps the tile visually identical while making the raster a function
+ * of the page, not of decode timing. Non-image or unreadable bodies
+ * fall back to the original response.
+ */
+async function freezeAnimatedGifs(page: Page): Promise<void> {
+	await page.route('**/*.gif*', async (route) => {
+		try {
+			const response = await route.fetch();
+			const body = await response.body();
+			const png = await sharp(body, { animated: false }).png().toBuffer();
+			await route.fulfill({
+				response,
+				body: png,
+				headers: { ...response.headers(), 'content-type': 'image/png' },
+			});
+		} catch {
+			await route.continue();
+		}
+	});
 }
 
 /** Navigate to the control surface and establish the shared capture state. */
@@ -194,6 +258,9 @@ async function openControlSurface(page: Page): Promise<void> {
  */
 test.describe('visual-diff controls', () => {
 	test.use({ viewport: { width: PHONE.width, height: PHONE.height } });
+	test.beforeEach(async ({ page }) => {
+		await freezeAnimatedGifs(page);
+	});
 
 	test('an unchanged page compares equal to its own re-capture', async ({ page }) => {
 		await openControlSurface(page);

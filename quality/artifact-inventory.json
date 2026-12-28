@@ -4,7 +4,7 @@
 	"note": "Reviewed record for Issue #466. Evidence is per commit: regenerate with `pnpm run tools:artifact:update` and review the diff in the PR that changed the pin, the license file or the lockfile. Regenerate after `scripts/build/tools.mjs` has collected an artefact so `outbound.hosts` reflects the shipped bytes.",
 	"tools": {
 		"prototype": {
-			"pinned_sha": "5fcfd4a2affa4730e7dc13d78834402ffdf7bd70",
+			"pinned_sha": "0789eb54c883322e0b2d681079e04b1e5c47155f",
 			"license": {
 				"status": "verified",
 				"evidence_file": "LICENSE",

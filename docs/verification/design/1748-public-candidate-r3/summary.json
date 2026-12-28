@@ -1,0 +1,270 @@
+[
+  {
+    "slug": "ae-a8n",
+    "viewport": "390",
+    "file": "390-portfolio_ae-a8n.webp",
+    "externalLinks": [
+      {
+        "text": "Repository — GitHub",
+        "href": "https://github.com/ido-bata/ae-a8n"
+      },
+      {
+        "text": "README：機能・利用方法",
+        "href": "https://github.com/ido-bata/ae-a8n/blob/main/README.md"
+      },
+      {
+        "text": "Quickstart",
+        "href": "https://github.com/ido-bata/ae-a8n/blob/main/docs/quickstart.md"
+      },
+      {
+        "text": "セッション管理",
+        "href": "https://github.com/ido-bata/ae-a8n/blob/main/docs/sessions.md"
+      },
+      {
+        "text": "実機検証記録",
+        "href": "https://github.com/ido-bata/ae-a8n/blob/main/docs/verification.md"
+      },
+      {
+        "text": "レンダリング比較の実装例",
+        "href": "https://github.com/ido-bata/ae-a8n/blob/main/examples/render-compare.ts"
+      },
+      {
+        "text": "Linknpm",
+        "href": "https://www.npmjs.com/package/@ido-bata/ae-a8n"
+      }
+    ]
+  },
+  {
+    "slug": "multislicer",
+    "viewport": "390",
+    "file": "390-portfolio_multislicer.webp",
+    "externalLinks": [
+      {
+        "text": "Link",
+        "href": "https://361do.booth.pm/items/6872180"
+      },
+      {
+        "text": "Videohttps://youtu.be/X7XddKpTolw",
+        "href": "https://youtu.be/X7XddKpTolw"
+      },
+      {
+        "text": "Linkhttps://x.com/361do_sleep/status/1918615732939575763",
+        "href": "https://x.com/361do_sleep/status/1918615732939575763"
+      }
+    ]
+  },
+  {
+    "slug": "stretch-v01",
+    "viewport": "390",
+    "file": "390-portfolio_stretch-v01.webp",
+    "externalLinks": [
+      {
+        "text": "Link",
+        "href": "https://x.com/361do_sleep/status/1877667236900479412"
+      },
+      {
+        "text": "Videohttps://youtu.be/-_uzbG410Cg",
+        "href": "https://youtu.be/-_uzbG410Cg"
+      },
+      {
+        "text": "Linkhttps://361do.booth.pm/items/6472931",
+        "href": "https://361do.booth.pm/items/6472931"
+      }
+    ]
+  },
+  {
+    "slug": "liteglow",
+    "viewport": "390",
+    "file": "390-portfolio_liteglow.webp",
+    "externalLinks": [
+      {
+        "text": "Link",
+        "href": "https://361do.booth.pm/items/6939869"
+      },
+      {
+        "text": "https://github.com/rebuildup/LiteGlow",
+        "href": "https://github.com/rebuildup/LiteGlow"
+      },
+      {
+        "text": "Videohttps://youtu.be/V15m8WLGVwg",
+        "href": "https://youtu.be/V15m8WLGVwg"
+      },
+      {
+        "text": "Linkhttps://x.com/361do_sleep/status/1924057386731655327",
+        "href": "https://x.com/361do_sleep/status/1924057386731655327"
+      }
+    ]
+  },
+  {
+    "slug": "tegaki-anime",
+    "viewport": "390",
+    "file": "390-portfolio_tegaki-anime.webp",
+    "externalLinks": [
+      {
+        "text": "Link",
+        "href": "https://x.com/361do_design/status/1905491397169611125"
+      },
+      {
+        "text": "https://twitter.com/361do_design/status/1905290284763857355",
+        "href": "https://twitter.com/361do_design/status/1905290284763857355"
+      }
+    ]
+  },
+  {
+    "slug": "ido-bata-server-bot",
+    "viewport": "390",
+    "file": "390-portfolio_ido-bata-server-bot.webp",
+    "externalLinks": [
+      {
+        "text": "Repository — GitHub",
+        "href": "https://github.com/ido-bata/ido-bata-server-bot"
+      },
+      {
+        "text": "README：機能・起動方法",
+        "href": "https://github.com/ido-bata/ido-bata-server-bot/blob/main/README.md"
+      },
+      {
+        "text": "リアクションロールの仕様・設定",
+        "href": "https://github.com/ido-bata/ido-bata-server-bot/blob/main/src/features/reaction-roles/config.ts"
+      },
+      {
+        "text": "タイムキーパーの仕様・設定",
+        "href": "https://github.com/ido-bata/ido-bata-server-bot/blob/main/src/features/timekeeper/config.ts"
+      }
+    ]
+  },
+  {
+    "slug": "ae-a8n",
+    "viewport": "1280",
+    "file": "1280-portfolio_ae-a8n.webp",
+    "externalLinks": [
+      {
+        "text": "Repository — GitHub",
+        "href": "https://github.com/ido-bata/ae-a8n"
+      },
+      {
+        "text": "README：機能・利用方法",
+        "href": "https://github.com/ido-bata/ae-a8n/blob/main/README.md"
+      },
+      {
+        "text": "Quickstart",
+        "href": "https://github.com/ido-bata/ae-a8n/blob/main/docs/quickstart.md"
+      },
+      {
+        "text": "セッション管理",
+        "href": "https://github.com/ido-bata/ae-a8n/blob/main/docs/sessions.md"
+      },
+      {
+        "text": "実機検証記録",
+        "href": "https://github.com/ido-bata/ae-a8n/blob/main/docs/verification.md"
+      },
+      {
+        "text": "レンダリング比較の実装例",
+        "href": "https://github.com/ido-bata/ae-a8n/blob/main/examples/render-compare.ts"
+      },
+      {
+        "text": "Linknpm",
+        "href": "https://www.npmjs.com/package/@ido-bata/ae-a8n"
+      }
+    ]
+  },
+  {
+    "slug": "multislicer",
+    "viewport": "1280",
+    "file": "1280-portfolio_multislicer.webp",
+    "externalLinks": [
+      {
+        "text": "Link",
+        "href": "https://361do.booth.pm/items/6872180"
+      },
+      {
+        "text": "Videohttps://youtu.be/X7XddKpTolw",
+        "href": "https://youtu.be/X7XddKpTolw"
+      },
+      {
+        "text": "Linkhttps://x.com/361do_sleep/status/1918615732939575763",
+        "href": "https://x.com/361do_sleep/status/1918615732939575763"
+      }
+    ]
+  },
+  {
+    "slug": "stretch-v01",
+    "viewport": "1280",
+    "file": "1280-portfolio_stretch-v01.webp",
+    "externalLinks": [
+      {
+        "text": "Link",
+        "href": "https://x.com/361do_sleep/status/1877667236900479412"
+      },
+      {
+        "text": "Videohttps://youtu.be/-_uzbG410Cg",
+        "href": "https://youtu.be/-_uzbG410Cg"
+      },
+      {
+        "text": "Linkhttps://361do.booth.pm/items/6472931",
+        "href": "https://361do.booth.pm/items/6472931"
+      }
+    ]
+  },
+  {
+    "slug": "liteglow",
+    "viewport": "1280",
+    "file": "1280-portfolio_liteglow.webp",
+    "externalLinks": [
+      {
+        "text": "Link",
+        "href": "https://361do.booth.pm/items/6939869"
+      },
+      {
+        "text": "https://github.com/rebuildup/LiteGlow",
+        "href": "https://github.com/rebuildup/LiteGlow"
+      },
+      {
+        "text": "Videohttps://youtu.be/V15m8WLGVwg",
+        "href": "https://youtu.be/V15m8WLGVwg"
+      },
+      {
+        "text": "Linkhttps://x.com/361do_sleep/status/1924057386731655327",
+        "href": "https://x.com/361do_sleep/status/1924057386731655327"
+      }
+    ]
+  },
+  {
+    "slug": "tegaki-anime",
+    "viewport": "1280",
+    "file": "1280-portfolio_tegaki-anime.webp",
+    "externalLinks": [
+      {
+        "text": "Link",
+        "href": "https://x.com/361do_design/status/1905491397169611125"
+      },
+      {
+        "text": "https://twitter.com/361do_design/status/1905290284763857355",
+        "href": "https://twitter.com/361do_design/status/1905290284763857355"
+      }
+    ]
+  },
+  {
+    "slug": "ido-bata-server-bot",
+    "viewport": "1280",
+    "file": "1280-portfolio_ido-bata-server-bot.webp",
+    "externalLinks": [
+      {
+        "text": "Repository — GitHub",
+        "href": "https://github.com/ido-bata/ido-bata-server-bot"
+      },
+      {
+        "text": "README：機能・起動方法",
+        "href": "https://github.com/ido-bata/ido-bata-server-bot/blob/main/README.md"
+      },
+      {
+        "text": "リアクションロールの仕様・設定",
+        "href": "https://github.com/ido-bata/ido-bata-server-bot/blob/main/src/features/reaction-roles/config.ts"
+      },
+      {
+        "text": "タイムキーパーの仕様・設定",
+        "href": "https://github.com/ido-bata/ido-bata-server-bot/blob/main/src/features/timekeeper/config.ts"
+      }
+    ]
+  }
+]

@@ -336,12 +336,12 @@
 		{
 			"slug": "pomodoro",
 			"display_name": "Pomodoro",
-			"description_ja": "ポモドーロ・テクニック用のタイマー。作業と休憩のサイクルを管理し、メモや YouTube の埋め込みも使えます。",
-			"description": "A pomodoro-technique timer: work / break cycles with notes, an image widget and a YouTube embed widget.",
+			"description_ja": "ポモドーロ・テクニック用のタイマー。作業と休憩のサイクルを管理し、一時停止から再開すると残り時間を引き継ぎ、再読み込み後も保存された区間と残り時間から再開できます。メモや YouTube の埋め込みも使えます。",
+			"description": "A pomodoro-technique timer for work / break cycles with notes, an image widget and a YouTube embed widget. Pausing then resuming keeps the remaining time, and a reload restores the saved step and remaining time so you can resume from there.",
 			"source": {
 				"canonical_repo": "https://github.com/rebuildup/tool-pomodoro.git",
 				"submodule_path": "external/pomodoro",
-				"pinned_sha": "bbae9a05d544ee90ac45b2abb800dec35a5a149c",
+				"pinned_sha": "66cddd527cc2aeae5be61addeb2f584977ec64ed",
 				"branch": "main"
 			},
 			"build": {
@@ -362,12 +362,12 @@
 						"ja": "画像ウィジェットや YouTube ウィジェットを設定すると、埋め込み中の Pomodoro は外部に通信します。画像ウィジェットは読み込みに失敗した画像の代替として via.placeholder.com から画像を取得し、YouTube ウィジェットは www.youtube.com の埋め込み文書（/embed/…）を読み込み、音声の埋め込み機能を使う場合は同オリジンの iframe API（/iframe_api）を読み込みます。",
 						"en": "Once an image widget or a YouTube widget is configured, the embedded Pomodoro contacts two third parties. The image widget fetches a replacement image from via.placeholder.com when the configured image fails to load, and the YouTube widget loads the www.youtube.com embed document (/embed/…) plus, for the audio embed, the iframe API of the same origin (/iframe_api)."
 					},
-					"basis": "measured at pinned pomodoro d4add8a: index.html has no external origin; the contacts come from src/components/widgets/WidgetImageContent.tsx:103 (an <img> whose onError handler swaps the src to https://via.placeholder.com/300?text=Image+Error — an image request, not a link), src/components/widgets/WidgetMusicContent.tsx:21 (an <iframe src=\"https://www.youtube.com/embed/…\">) and src/components/youtube/youtube-player-utils.ts:14 (a <script src=\"https://www.youtube.com/iframe_api\"> inserted into the document). The only other URL in src/** is the SVG namespace http://www.w3.org/2000/svg, which is a namespace identifier and never fetched. The default screen contacts nobody; the two origins are reachable once the visitor configures the matching widget. re-measure after a bump"
+					"basis": "measured at pinned pomodoro 66cddd5: index.html has no external origin; the contacts come from the image widget's error fallback (an <img> whose onError handler swaps the src to https://via.placeholder.com/300?text=Image+Error — an image request, not a link), the music widget's YouTube embed iframe, and the YouTube iframe-API loader script. The only other URL in the sources is the SVG namespace http://www.w3.org/2000/svg, which is a namespace identifier and never fetched. The default screen contacts nobody; the two origins are reachable once the visitor configures the matching widget. re-measure after a bump"
 				}
 			},
 			"classification": "same_origin_static",
 			"license": "MIT",
-			"notes": "Standalone Vite build merged via rebuildup/tool-pomodoro PR #8 (commit 7ce10d78dc6efc1a71aebd2051e29b80216dfd2c = the previous pinned submodule HEAD). This pin is PR #10 (commit d4add8a1f19b4a4ffb3c77c745f140796120adc7), which bundles a Tailwind-generated stylesheet in the standalone artifact (Issue #9 / host #868); the earlier pin emitted no CSS at all, so the frame rendered unstyled. Build: pnpm (pnpm-lock.yaml present, `vite build`); LICENSE (MIT) present in the checkout. Measured at the pin: sessionStorage is used by src/hooks/useSessionStorage.ts; with the first-party frame (ADR-0020) it is available, and the hook still falls back to an in-memory value if storage throws. Because the widget URLs are third-party, the manifest declares them in delivery.privacy.third_party_origins for this entry."
+			"notes": "Standalone Vite build merged via rebuildup/tool-pomodoro PR #8 (commit 7ce10d78dc6efc1a71aebd2051e29b80216dfd2c = the previous pinned submodule HEAD). This pin is PR #10 (commit d4add8a1f19b4a4ffb3c77c745f140796120adc7), which bundles a Tailwind-generated stylesheet in the standalone artifact (Issue #9 / host #868); the earlier pin emitted no CSS at all, so the frame rendered unstyled. Later pins added the theme-persistence fix (bbae9a0) and now the timer-resume pin (commit 66cddd527cc2aeae5be61addeb2f584977ec64ed), which persists the running timer's remaining time / state to sessionStorage so a reload resumes instead of resetting; the same pin renamed the YouTube player-utils module and consolidated utility and settings helpers into dedicated constant, sound, time-display, panel and sidebar modules — no dependency, license or outbound-origin change. Build: pnpm (pnpm-lock.yaml present, `vite build`); LICENSE (MIT) present in the checkout. Measured at the pin: sessionStorage is used by the session-storage hook and by the resume-state key in the timer hook; with the first-party frame (ADR-0020) it is available, and the hook still falls back to an in-memory value if storage throws. Because the widget URLs are third-party, the manifest declares them in delivery.privacy.third_party_origins for this entry."
 		},
 		{
 			"slug": "history-quiz",

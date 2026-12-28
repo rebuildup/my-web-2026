@@ -3381,24 +3381,6 @@
 				]
 			},
 			{
-				"url": "https://www.youtube.com/embed/…",
-				"host": "www.youtube.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/tools/manifest.json"
-				]
-			},
-			{
-				"url": "https://www.youtube.com/iframe_api",
-				"host": "www.youtube.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/tools/manifest.json"
-				]
-			},
-			{
 				"url": "https://www.youtube.com/watch?v=-_PKhPMXMDY",
 				"host": "www.youtube.com",
 				"kind": "external",
@@ -4561,12 +4543,26 @@
 		"addedPublicUrls": [],
 		"removedPublicUrls": [],
 		"addedExternalUrls": [],
-		"removedExternalUrls": [],
+		"removedExternalUrls": [
+			"https://www.youtube.com/embed/…",
+			"https://www.youtube.com/iframe_api"
+		],
 		"addedExternalHosts": [],
 		"removedExternalHosts": [],
 		"addedBoundaryPrefixes": [],
 		"removedBoundaryPrefixes": [],
 		"classificationChanges": [],
-		"findings": []
+		"findings": [
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://www.youtube.com/embed/…"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://www.youtube.com/iframe_api"
+			}
+		]
 	}
 }

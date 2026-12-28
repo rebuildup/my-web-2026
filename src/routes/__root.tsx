@@ -1,5 +1,12 @@
 import { env } from 'cloudflare:workers';
-import { HeadContent, Outlet, Scripts, createRootRoute, useLocation } from '@tanstack/react-router';
+import {
+	HeadContent,
+	Outlet,
+	Scripts,
+	createRootRoute,
+	useLocation,
+	useMatches,
+} from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { petSafeAreaStyle } from '../editorial/mascot/behavior/safe-area.ts';
 import {
@@ -196,6 +203,18 @@ function RootComponent() {
 	// design decision owned by `public-shell.ts`, not a rendering
 	// detail, and it fails closed for unknown paths.
 	const showPublicShell = isPublicShellPath(pathname);
+	// Issue #1748 — an embeddable Tool owns the whole viewport (Issue
+	// #911): the consent panel's expanded state is `position: fixed`
+	// at the bottom edge, which covered the Tool's own bottom controls
+	// (the audited Pomodoro running-state defect). The measurement
+	// gate is unchanged — a stored grant still measures on the Tool
+	// page — only the decision UI is suppressed, exactly like `/admin/*`:
+	// the visitor records or withdraws consent on a content page.
+	const onToolShell = useMatches().some((match) => {
+		if (match.routeId !== '/tools/$slug') return false;
+		const data = match.loaderData as { state?: unknown } | undefined;
+		return data?.state === 'embeddable';
+	});
 	return (
 		<html lang="ja">
 			<head>
@@ -237,7 +256,7 @@ function RootComponent() {
 				    the comment above. It renders nothing on the server and
 				    nothing before hydration, so it can never delay or
 				    change the page it sits on. */}
-				{!isAdminPath ? <AnalyticsConsentControl /> : null}
+				{!isAdminPath && !onToolShell ? <AnalyticsConsentControl /> : null}
 			</body>
 		</html>
 	);

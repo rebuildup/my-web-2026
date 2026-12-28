@@ -809,7 +809,20 @@ export function ArchiveView({
 							>
 								前へ
 							</Button>
-							{Array.from({ length: slice.pageCount }, (_, index) => index).map((p) => (
+							{/* Issue #1748 — the pager shows a three-page window
+							    around the current page (the /portfolio Pager's
+							    convention): every page number at once overflowed
+							    390px and wrapped 「次へ」 onto its own line. */}
+							{(() => {
+								const start = Math.max(
+									0,
+									Math.min(slice.page - 1, slice.pageCount - 3),
+								);
+								return Array.from(
+									{ length: Math.min(3, slice.pageCount) },
+									(_, index) => index + start,
+								);
+							})().map((p) => (
 								<Button
 									key={p}
 									variant="secondary"

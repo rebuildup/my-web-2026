@@ -47,6 +47,150 @@
 		{
 			"path": "public/og/default-card.png",
 			"reason": "Social-crawler og:image compatibility: several link-unfurlers still do not render WebP/AVIF OG images, so the default share card is served as PNG."
+		},
+		{
+			"path": "docs/verification/release/0.26.6/v2/candidate/1280-about.png",
+			"reason": "Release visual-verification evidence: supervisor requires the original PNG capture byte-exact (no WebP re-conversion) so reviewed pixels match what was captured."
+		},
+		{
+			"path": "docs/verification/release/0.26.6/v2/candidate/1280-contact.png",
+			"reason": "Release visual-verification evidence: supervisor requires the original PNG capture byte-exact (no WebP re-conversion) so reviewed pixels match what was captured."
+		},
+		{
+			"path": "docs/verification/release/0.26.6/v2/candidate/1280-home.png",
+			"reason": "Release visual-verification evidence: supervisor requires the original PNG capture byte-exact (no WebP re-conversion) so reviewed pixels match what was captured."
+		},
+		{
+			"path": "docs/verification/release/0.26.6/v2/candidate/1280-links.png",
+			"reason": "Release visual-verification evidence: supervisor requires the original PNG capture byte-exact (no WebP re-conversion) so reviewed pixels match what was captured."
+		},
+		{
+			"path": "docs/verification/release/0.26.6/v2/candidate/1280-portfolio.png",
+			"reason": "Release visual-verification evidence: supervisor requires the original PNG capture byte-exact (no WebP re-conversion) so reviewed pixels match what was captured."
+		},
+		{
+			"path": "docs/verification/release/0.26.6/v2/candidate/1280-tools.png",
+			"reason": "Release visual-verification evidence: supervisor requires the original PNG capture byte-exact (no WebP re-conversion) so reviewed pixels match what was captured."
+		},
+		{
+			"path": "docs/verification/release/0.26.6/v2/candidate/1280-tools_pomodoro.png",
+			"reason": "Release visual-verification evidence: supervisor requires the original PNG capture byte-exact (no WebP re-conversion) so reviewed pixels match what was captured."
+		},
+		{
+			"path": "docs/verification/release/0.26.6/v2/candidate/390-about.png",
+			"reason": "Release visual-verification evidence: supervisor requires the original PNG capture byte-exact (no WebP re-conversion) so reviewed pixels match what was captured."
+		},
+		{
+			"path": "docs/verification/release/0.26.6/v2/candidate/390-contact.png",
+			"reason": "Release visual-verification evidence: supervisor requires the original PNG capture byte-exact (no WebP re-conversion) so reviewed pixels match what was captured."
+		},
+		{
+			"path": "docs/verification/release/0.26.6/v2/candidate/390-home.png",
+			"reason": "Release visual-verification evidence: supervisor requires the original PNG capture byte-exact (no WebP re-conversion) so reviewed pixels match what was captured."
+		},
+		{
+			"path": "docs/verification/release/0.26.6/v2/candidate/390-links.png",
+			"reason": "Release visual-verification evidence: supervisor requires the original PNG capture byte-exact (no WebP re-conversion) so reviewed pixels match what was captured."
+		},
+		{
+			"path": "docs/verification/release/0.26.6/v2/candidate/390-portfolio.png",
+			"reason": "Release visual-verification evidence: supervisor requires the original PNG capture byte-exact (no WebP re-conversion) so reviewed pixels match what was captured."
+		},
+		{
+			"path": "docs/verification/release/0.26.6/v2/candidate/390-tools.png",
+			"reason": "Release visual-verification evidence: supervisor requires the original PNG capture byte-exact (no WebP re-conversion) so reviewed pixels match what was captured."
+		},
+		{
+			"path": "docs/verification/release/0.26.6/v2/candidate/390-tools_pomodoro.png",
+			"reason": "Release visual-verification evidence: supervisor requires the original PNG capture byte-exact (no WebP re-conversion) so reviewed pixels match what was captured."
+		},
+		{
+			"path": "docs/verification/release/0.26.6/v2/pomodoro-1280-after-reload.png",
+			"reason": "Release visual-verification evidence: supervisor requires the original PNG capture byte-exact (no WebP re-conversion) so reviewed pixels match what was captured."
+		},
+		{
+			"path": "docs/verification/release/0.26.6/v2/pomodoro-1280-paused.png",
+			"reason": "Release visual-verification evidence: supervisor requires the original PNG capture byte-exact (no WebP re-conversion) so reviewed pixels match what was captured."
+		},
+		{
+			"path": "docs/verification/release/0.26.6/v2/pomodoro-1280-resumed.png",
+			"reason": "Release visual-verification evidence: supervisor requires the original PNG capture byte-exact (no WebP re-conversion) so reviewed pixels match what was captured."
+		},
+		{
+			"path": "docs/verification/release/0.26.6/v2/pomodoro-1280-running.png",
+			"reason": "Release visual-verification evidence: supervisor requires the original PNG capture byte-exact (no WebP re-conversion) so reviewed pixels match what was captured."
+		},
+		{
+			"path": "docs/verification/release/0.26.6/v2/pomodoro-390-after-reload.png",
+			"reason": "Release visual-verification evidence: supervisor requires the original PNG capture byte-exact (no WebP re-conversion) so reviewed pixels match what was captured."
+		},
+		{
+			"path": "docs/verification/release/0.26.6/v2/pomodoro-390-paused.png",
+			"reason": "Release visual-verification evidence: supervisor requires the original PNG capture byte-exact (no WebP re-conversion) so reviewed pixels match what was captured."
+		},
+		{
+			"path": "docs/verification/release/0.26.6/v2/pomodoro-390-resumed.png",
+			"reason": "Release visual-verification evidence: supervisor requires the original PNG capture byte-exact (no WebP re-conversion) so reviewed pixels match what was captured."
+		},
+		{
+			"path": "docs/verification/release/0.26.6/v2/pomodoro-390-running.png",
+			"reason": "Release visual-verification evidence: supervisor requires the original PNG capture byte-exact (no WebP re-conversion) so reviewed pixels match what was captured."
+		},
+		{
+			"path": "docs/verification/release/0.26.6/v2/prod-baseline/1280-about.png",
+			"reason": "Release visual-verification evidence: supervisor requires the original PNG capture byte-exact (no WebP re-conversion) so reviewed pixels match what was captured."
+		},
+		{
+			"path": "docs/verification/release/0.26.6/v2/prod-baseline/1280-contact.png",
+			"reason": "Release visual-verification evidence: supervisor requires the original PNG capture byte-exact (no WebP re-conversion) so reviewed pixels match what was captured."
+		},
+		{
+			"path": "docs/verification/release/0.26.6/v2/prod-baseline/1280-home.png",
+			"reason": "Release visual-verification evidence: supervisor requires the original PNG capture byte-exact (no WebP re-conversion) so reviewed pixels match what was captured."
+		},
+		{
+			"path": "docs/verification/release/0.26.6/v2/prod-baseline/1280-links.png",
+			"reason": "Release visual-verification evidence: supervisor requires the original PNG capture byte-exact (no WebP re-conversion) so reviewed pixels match what was captured."
+		},
+		{
+			"path": "docs/verification/release/0.26.6/v2/prod-baseline/1280-portfolio.png",
+			"reason": "Release visual-verification evidence: supervisor requires the original PNG capture byte-exact (no WebP re-conversion) so reviewed pixels match what was captured."
+		},
+		{
+			"path": "docs/verification/release/0.26.6/v2/prod-baseline/1280-tools.png",
+			"reason": "Release visual-verification evidence: supervisor requires the original PNG capture byte-exact (no WebP re-conversion) so reviewed pixels match what was captured."
+		},
+		{
+			"path": "docs/verification/release/0.26.6/v2/prod-baseline/1280-tools_pomodoro.png",
+			"reason": "Release visual-verification evidence: supervisor requires the original PNG capture byte-exact (no WebP re-conversion) so reviewed pixels match what was captured."
+		},
+		{
+			"path": "docs/verification/release/0.26.6/v2/prod-baseline/390-about.png",
+			"reason": "Release visual-verification evidence: supervisor requires the original PNG capture byte-exact (no WebP re-conversion) so reviewed pixels match what was captured."
+		},
+		{
+			"path": "docs/verification/release/0.26.6/v2/prod-baseline/390-contact.png",
+			"reason": "Release visual-verification evidence: supervisor requires the original PNG capture byte-exact (no WebP re-conversion) so reviewed pixels match what was captured."
+		},
+		{
+			"path": "docs/verification/release/0.26.6/v2/prod-baseline/390-home.png",
+			"reason": "Release visual-verification evidence: supervisor requires the original PNG capture byte-exact (no WebP re-conversion) so reviewed pixels match what was captured."
+		},
+		{
+			"path": "docs/verification/release/0.26.6/v2/prod-baseline/390-links.png",
+			"reason": "Release visual-verification evidence: supervisor requires the original PNG capture byte-exact (no WebP re-conversion) so reviewed pixels match what was captured."
+		},
+		{
+			"path": "docs/verification/release/0.26.6/v2/prod-baseline/390-portfolio.png",
+			"reason": "Release visual-verification evidence: supervisor requires the original PNG capture byte-exact (no WebP re-conversion) so reviewed pixels match what was captured."
+		},
+		{
+			"path": "docs/verification/release/0.26.6/v2/prod-baseline/390-tools.png",
+			"reason": "Release visual-verification evidence: supervisor requires the original PNG capture byte-exact (no WebP re-conversion) so reviewed pixels match what was captured."
+		},
+		{
+			"path": "docs/verification/release/0.26.6/v2/prod-baseline/390-tools_pomodoro.png",
+			"reason": "Release visual-verification evidence: supervisor requires the original PNG capture byte-exact (no WebP re-conversion) so reviewed pixels match what was captured."
 		}
 	]
 }

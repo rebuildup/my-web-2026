@@ -1,0 +1,140 @@
+{
+  "390": {
+    "steps": [
+      {
+        "name": "initial",
+        "time": "15:00.00",
+        "progress": {
+          "stepId": 1,
+          "duration": 15,
+          "remainingMs": 900000
+        }
+      },
+      {
+        "name": "running-3s",
+        "time": "14:56.98",
+        "progress": {
+          "stepId": 1,
+          "duration": 15,
+          "remainingMs": 897016.9
+        }
+      },
+      {
+        "name": "paused",
+        "time": "14:56.31",
+        "dialogVisible": true,
+        "progress": {
+          "stepId": 1,
+          "duration": 15,
+          "remainingMs": 896316.9
+        }
+      },
+      {
+        "name": "resumed-no-reload-3s",
+        "time": "14:53.33",
+        "progress": {
+          "stepId": 1,
+          "duration": 15,
+          "remainingMs": 893333.6
+        }
+      },
+      {
+        "name": "paused-before-reload",
+        "time": "14:52.75",
+        "dialogVisible": true,
+        "progress": {
+          "stepId": 1,
+          "duration": 15,
+          "remainingMs": 892750.3
+        }
+      },
+      {
+        "name": "after-reload",
+        "time": "892750"
+      },
+      {
+        "name": "after-reload-2s",
+        "time": "892750"
+      }
+    ],
+    "errors": [],
+    "verdict": {
+      "enteredViaParentPage": true,
+      "started": true,
+      "pauseDialogShown": true,
+      "pausedFrozen": true,
+      "resumeWithoutReload": true,
+      "restoredOnReload": true,
+      "stillPausedAfterReload": true
+    }
+  },
+  "1280": {
+    "steps": [
+      {
+        "name": "initial",
+        "time": "15:00.00",
+        "progress": {
+          "stepId": 1,
+          "duration": 15,
+          "remainingMs": 900000
+        }
+      },
+      {
+        "name": "running-3s",
+        "time": "14:57.00",
+        "progress": {
+          "stepId": 1,
+          "duration": 15,
+          "remainingMs": 897000.1
+        }
+      },
+      {
+        "name": "paused",
+        "time": "14:56.33",
+        "dialogVisible": true,
+        "progress": {
+          "stepId": 1,
+          "duration": 15,
+          "remainingMs": 896333.4
+        }
+      },
+      {
+        "name": "resumed-no-reload-3s",
+        "time": "14:53.35",
+        "progress": {
+          "stepId": 1,
+          "duration": 15,
+          "remainingMs": 893350.1
+        }
+      },
+      {
+        "name": "paused-before-reload",
+        "time": "14:52.71",
+        "dialogVisible": true,
+        "progress": {
+          "stepId": 1,
+          "duration": 15,
+          "remainingMs": 892716.8
+        }
+      },
+      {
+        "name": "after-reload",
+        "time": "892710"
+      },
+      {
+        "name": "after-reload-2s",
+        "time": "892710"
+      }
+    ],
+    "errors": [],
+    "verdict": {
+      "enteredViaParentPage": true,
+      "started": true,
+      "pauseDialogShown": true,
+      "pausedFrozen": true,
+      "resumeWithoutReload": true,
+      "restoredOnReload": true,
+      "stillPausedAfterReload": true
+    }
+  }
+}

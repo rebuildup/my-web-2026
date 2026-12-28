@@ -1,0 +1,12 @@
+{
+	"candidate": "b6504497bd45659f4a00e94b73aed3395e87636b",
+	"surface": "/portfolio/multislicer",
+	"note": "§07 Links now renders 4 entries incl. repo https://github.com/rebuildup/Ae_MultiSlicer; implementation link-dump body projects to null",
+	"server": "vite preview of pnpm build @ b6504497b, local D1",
+	"files": [
+		"1280-portfolio_multislicer-full.webp",
+		"1280-portfolio_multislicer-links.webp",
+		"390-portfolio_multislicer-full.webp",
+		"390-portfolio_multislicer-links.webp"
+	]
+}

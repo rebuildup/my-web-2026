@@ -1246,7 +1246,7 @@
 			"expression": "現在、新しい制作依頼は受け付けていません。",
 			"locale": "ja",
 			"dimension": "prose",
-			"reviewedAt": "2026-12-28",
+			"reviewedAt": "2026-12-27",
 			"reviewedBy": "agent",
 			"provenance": {
 				"kind": "agent-recorded",
@@ -1269,7 +1269,7 @@
 			"expression": "現在は依頼内容や資料を送る必要はありません。",
 			"locale": "ja",
 			"dimension": "prose",
-			"reviewedAt": "2026-12-28",
+			"reviewedAt": "2026-12-27",
 			"reviewedBy": "agent",
 			"provenance": {
 				"kind": "agent-recorded",
@@ -1292,7 +1292,7 @@
 			"expression": "以前のバージョンが保存した公開ページのパス（最大 5 件）です。現在は新たに記録していません。",
 			"locale": "ja",
 			"dimension": "prose",
-			"reviewedAt": "2026-12-28",
+			"reviewedAt": "2026-12-27",
 			"reviewedBy": "agent",
 			"provenance": {
 				"kind": "agent-recorded",
@@ -1315,7 +1315,7 @@
 			"expression": "src/routes/__root.tsx (現在は記録処理を呼ばない)",
 			"locale": "ja",
 			"dimension": "prose",
-			"reviewedAt": "2026-12-28",
+			"reviewedAt": "2026-12-27",
 			"reviewedBy": "agent",
 			"provenance": {
 				"kind": "agent-recorded",
@@ -1338,7 +1338,7 @@
 			"expression": "GitHub で最新版を見る",
 			"locale": "ja",
 			"dimension": "prose",
-			"reviewedAt": "2026-12-28",
+			"reviewedAt": "2026-12-27",
 			"reviewedBy": "agent",
 			"provenance": {
 				"kind": "agent-recorded",
@@ -1361,7 +1361,7 @@
 			"expression": "現在、制作依頼の受付は休止しています。Web 開発・アプリケーション開発・映像制作の分野と作例、受付再開後の流れを紹介します。",
 			"locale": "ja",
 			"dimension": "prose",
-			"reviewedAt": "2026-12-28",
+			"reviewedAt": "2026-12-27",
 			"reviewedBy": "agent",
 			"provenance": {
 				"kind": "agent-recorded",
@@ -1384,7 +1384,7 @@
 			"expression": "<TextLink href=\"/now\">現在地を見る</TextLink>",
 			"locale": "ja",
 			"dimension": "prose",
-			"reviewedAt": "2026-12-28",
+			"reviewedAt": "2026-12-27",
 			"reviewedBy": "agent",
 			"provenance": {
 				"kind": "agent-recorded",
@@ -1407,7 +1407,7 @@
 			"expression": "「現在地」のデータと表示",
 			"locale": "ja",
 			"dimension": "prose",
-			"reviewedAt": "2026-12-28",
+			"reviewedAt": "2026-12-27",
 			"reviewedBy": "agent",
 			"provenance": {
 				"kind": "agent-recorded",
@@ -1430,7 +1430,7 @@
 			"expression": "「現在地」と Storybook の見本は、同じプロジェクト一覧をもとにしています。公開ページには GitHub での活動も加わります。参照先は GitHub の main ブランチで、配備時の版とは異なる場合があります。",
 			"locale": "ja",
 			"dimension": "prose",
-			"reviewedAt": "2026-12-28",
+			"reviewedAt": "2026-12-27",
 			"reviewedBy": "agent",
 			"provenance": {
 				"kind": "agent-recorded",
@@ -1453,7 +1453,7 @@
 			"expression": "現在地の画面",
 			"locale": "ja",
 			"dimension": "prose",
-			"reviewedAt": "2026-12-28",
+			"reviewedAt": "2026-12-27",
 			"reviewedBy": "agent",
 			"provenance": {
 				"kind": "agent-recorded",
@@ -1476,7 +1476,7 @@
 			"expression": "現在地を開いたとき",
 			"locale": "ja",
 			"dimension": "prose",
-			"reviewedAt": "2026-12-28",
+			"reviewedAt": "2026-12-27",
 			"reviewedBy": "agent",
 			"provenance": {
 				"kind": "agent-recorded",
@@ -1499,7 +1499,7 @@
 			"expression": "「現在地」では getCurrentProjects が返したデータを NowPage に渡します。",
 			"locale": "ja",
 			"dimension": "prose",
-			"reviewedAt": "2026-12-28",
+			"reviewedAt": "2026-12-27",
 			"reviewedBy": "agent",
 			"provenance": {
 				"kind": "agent-recorded",

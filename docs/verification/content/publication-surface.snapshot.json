@@ -2590,6 +2590,7 @@
 					"src/portfolio/publication/0.26.3/manifest.json",
 					"src/portfolio/publication/0.26.4/manifest.json",
 					"src/portfolio/publication/0.26.5/manifest.json",
+					"src/portfolio/publication/0.26.6/manifest.json",
 					"src/portfolio/publication/0.5.0/manifest.json",
 					"src/portfolio/publication/0.6.0/manifest.json",
 					"src/portfolio/publication/0.6.1/manifest.json",
@@ -2643,6 +2644,7 @@
 					"src/portfolio/publication/0.26.3/manifest.json",
 					"src/portfolio/publication/0.26.4/manifest.json",
 					"src/portfolio/publication/0.26.5/manifest.json",
+					"src/portfolio/publication/0.26.6/manifest.json",
 					"src/portfolio/publication/0.5.0/manifest.json",
 					"src/portfolio/publication/0.6.0/manifest.json",
 					"src/portfolio/publication/0.6.1/manifest.json",
@@ -4558,52 +4560,13 @@
 	"approvedTransition": {
 		"addedPublicUrls": [],
 		"removedPublicUrls": [],
-		"addedExternalUrls": [
-			"https://agent.meta.ai/api/hatch/oauth/callback",
-			"https://muse.ai",
-			"https://muse.ai/api/hatch/oauth/callback",
-			"https://rebuildup.dev/oauth/muse-client.json"
-		],
+		"addedExternalUrls": [],
 		"removedExternalUrls": [],
-		"addedExternalHosts": [
-			"agent.meta.ai",
-			"muse.ai"
-		],
+		"addedExternalHosts": [],
 		"removedExternalHosts": [],
 		"addedBoundaryPrefixes": [],
 		"removedBoundaryPrefixes": [],
 		"classificationChanges": [],
-		"findings": [
-			{
-				"code": "E004 external-host-added",
-				"severity": "error",
-				"message": "New external host agent.meta.ai appears in shipped source. A new host is a new outbound dependency and a new privacy surface; record it deliberately with `pnpm run publication:write`."
-			},
-			{
-				"code": "E004 external-host-added",
-				"severity": "error",
-				"message": "New external host muse.ai appears in shipped source. A new host is a new outbound dependency and a new privacy surface; record it deliberately with `pnpm run publication:write`."
-			},
-			{
-				"code": "W002 external-url-added",
-				"severity": "warn",
-				"message": "External URL added: https://agent.meta.ai/api/hatch/oauth/callback"
-			},
-			{
-				"code": "W002 external-url-added",
-				"severity": "warn",
-				"message": "External URL added: https://muse.ai"
-			},
-			{
-				"code": "W002 external-url-added",
-				"severity": "warn",
-				"message": "External URL added: https://muse.ai/api/hatch/oauth/callback"
-			},
-			{
-				"code": "W002 external-url-added",
-				"severity": "warn",
-				"message": "External URL added: https://rebuildup.dev/oauth/muse-client.json"
-			}
-		]
+		"findings": []
 	}
 }

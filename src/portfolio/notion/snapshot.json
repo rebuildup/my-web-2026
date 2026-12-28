@@ -10,7 +10,7 @@
 	"availability": "public",
 	"unavailableReason": null,
 	"observedAt": "2026-11-26T02:55:32.694Z",
-	"contentDigest": "sha256:824c8df21a4a0abfb369a466ed3c616c65dc224bfb8c7736afed427e8fb9f549",
+	"contentDigest": "sha256:68c14482e175f155fce5aa929042db45d103b913459d68082d6db53dfb7d3aad",
 	"records": [
 		{
 			"pageId": "423d54e3-32c3-817f-bc73-feab36936e70",
@@ -4532,17 +4532,17 @@
 			"pageId": "40bd54e3-32c3-8140-b437-eed07aaef734",
 			"slug": "multislicer",
 			"title": "MultiSlicer",
-			"summary": "Aeで画像をスライスするエフェクトプラグインです",
+			"summary": "After Effectsで画像をスライスするエフェクトプラグイン。",
 			"role": "Plugin developer",
 			"periodStart": 2025,
 			"periodEnd": null,
-			"periodLabel": null,
+			"periodLabel": "2025.05.02 公開",
 			"facets": ["design", "develop", "video"],
-			"technologies": [],
+			"technologies": ["After Effects", "C++", "Visual Studio"],
 			"status": "published",
 			"visibility": "public",
-			"pinned": false,
-			"displayOrder": 0,
+			"pinned": true,
+			"displayOrder": 20,
 			"sections": {
 				"motivation": "Aeで画像をスライスするエフェクトプラグインです",
 				"architecture": null,
@@ -4554,21 +4554,27 @@
 			"links": [
 				{
 					"kind": "video",
-					"label": null,
-					"url": "https://youtu.be/X7XddKpTolw",
+					"label": "デモ映像",
+					"url": "https://www.youtube.com/watch?v=X7XddKpTolw",
 					"displayOrder": 0
 				},
 				{
-					"kind": "other",
-					"label": null,
-					"url": "https://361do.booth.pm/items/6872180",
+					"kind": "repo",
+					"label": "ソースコード",
+					"url": "https://github.com/rebuildup/Ae_MultiSlicer",
 					"displayOrder": 1
 				},
 				{
-					"kind": "other",
-					"label": null,
-					"url": "https://x.com/361do_sleep/status/1918615732939575763",
+					"kind": "shop",
+					"label": "BOOTH",
+					"url": "https://361do.booth.pm/items/6872180",
 					"displayOrder": 2
+				},
+				{
+					"kind": "other",
+					"label": "Xの投稿",
+					"url": "https://x.com/361do_sleep/status/1918615732939575763",
+					"displayOrder": 3
 				}
 			],
 			"media": [
@@ -4584,7 +4590,7 @@
 					"rights": "unrecorded"
 				}
 			],
-			"editedAt": "2026-11-05T06:58:00.000Z"
+			"editedAt": "2026-12-15T08:15:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-8139-b330-e8ce981e556f",

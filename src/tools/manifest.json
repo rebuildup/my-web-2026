@@ -336,8 +336,8 @@
 		{
 			"slug": "pomodoro",
 			"display_name": "Pomodoro",
-			"description_ja": "作業用タイマー。一時停止後に再開すると、その区間の最初に戻ります。",
-			"description": "Time a work session. Resuming after a pause restarts the current interval.",
+			"description_ja": "作業用タイマー。一時停止から再開すると残り時間を引き継ぎ、再読み込み後も保存された区間と残り時間から再開できます。",
+			"description": "Time a work session. Pausing then resuming keeps the remaining time, and reloading restores the saved step and remaining time so you can continue from there.",
 			"source": {
 				"canonical_repo": "https://github.com/rebuildup/tool-pomodoro.git",
 				"submodule_path": "external/pomodoro",

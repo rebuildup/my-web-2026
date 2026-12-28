@@ -178,7 +178,12 @@ describe('shipped outcomes on the directory and detail surfaces', () => {
 	);
 
 	it.each([
-		['pomodoro', /再開.*最初に戻り/, /restart/i, /続きから|continues where/i],
+		[
+			'pomodoro',
+			/一時停止.*再開.*残り時間/,
+			/Pausing.*resuming.*remaining time.*reload/i,
+			/最初に戻り|restarts the current interval/i,
+		],
 		['text-counter', /文字数/, /UTF-8/, /token|トークン/i],
 		['sequential-png-preview', /連番/, /PNG/i, /GIF|MP4/i],
 		['readmark', /PDF/, /PDF/, /Markdown|EPUB|MVP/],
@@ -194,6 +199,16 @@ describe('shipped outcomes on the directory and detail surfaces', () => {
 		assert.match(detail.description, summary);
 		assert.doesNotMatch(entry.description_ja, misleading);
 		assert.doesNotMatch(detail.description, misleading);
+	});
+
+	it('distinguishes Pomodoro pause-resume from reload-restore', () => {
+		const entry = getTool('pomodoro');
+		const detail = getPublicTool('pomodoro');
+		assert.ok(entry && detail);
+		assert.match(entry.description_ja, /一時停止.*再開.*残り時間/);
+		assert.match(entry.description_ja, /再読み込み.*区間.*残り時間/);
+		assert.match(detail.description, /Pausing.*resuming.*remaining time/i);
+		assert.match(detail.description, /reloading restores the saved step and remaining time/i);
 	});
 });
 

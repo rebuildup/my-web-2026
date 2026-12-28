@@ -136,7 +136,7 @@ const reviewedDestinations = new Map<string, ReviewedDestination>([
 			url: '/tools/pomodoro',
 			label: '関連ツール：Pomodoro',
 			notice:
-				'当時の公開先には接続できませんでした。別のタイマーを使う場合、一時停止後の再開で区間の最初に戻ります。',
+				'当時の公開先には接続できませんでした。関連ツールの Pomodoro では、一時停止から再開すると残り時間を引き継ぎ、再読み込み後も保存された区間と残り時間から再開できます。',
 		},
 	],
 	[

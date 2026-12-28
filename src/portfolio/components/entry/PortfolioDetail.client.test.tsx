@@ -59,7 +59,7 @@ describe('PortfolioDetail — reviewed destinations', () => {
 		},
 	);
 
-	it('offers Pomodoro as a related tool with the deployed resume limitation', () => {
+	it('offers Pomodoro as a related tool with its pause-resume and reload-restore behavior', () => {
 		const doc = publishedDetail('pomodoroom');
 		expect(linksTo(doc, oldPomodoroom)).toHaveLength(0);
 		const links = linksTo(doc, '/tools/pomodoro');
@@ -67,7 +67,7 @@ describe('PortfolioDetail — reviewed destinations', () => {
 		expect(links[0].textContent).toBe('関連ツール：Pomodoro');
 		expect(links[0].hasAttribute('target')).toBe(false);
 		expect(links[0].previousElementSibling?.textContent).toBe(
-			'当時の公開先には接続できませんでした。別のタイマーを使う場合、一時停止後の再開で区間の最初に戻ります。',
+			'当時の公開先には接続できませんでした。関連ツールの Pomodoro では、一時停止から再開すると残り時間を引き継ぎ、再読み込み後も保存された区間と残り時間から再開できます。',
 		);
 	});
 

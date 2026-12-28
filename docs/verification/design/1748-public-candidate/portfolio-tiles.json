@@ -1,0 +1,550 @@
+{
+  "before": [
+    {
+      "i": 0,
+      "href": "/portfolio/ty-plus",
+      "title": "ty-plus開発 · プリセット管理",
+      "hasImg": true,
+      "imgComplete": false,
+      "naturalWidth": 3685,
+      "src": "https://rebuildup.dev/media/portfolio/notion/0da042a6acf1715bd43738a3232592f4db024acf90619ffbaa4d9bc42738e50a.png",
+      "placeholderOnly": false
+    },
+    {
+      "i": 1,
+      "href": "/portfolio/herdr-t3",
+      "title": "herdr-t3開発 · 端末の操作画面",
+      "hasImg": true,
+      "imgComplete": false,
+      "naturalWidth": 0,
+      "src": "",
+      "placeholderOnly": false
+    },
+    {
+      "i": 2,
+      "href": "/portfolio/ae-a8n",
+      "title": "ae-a8n開発 · AE操作の自動化",
+      "hasImg": true,
+      "imgComplete": false,
+      "naturalWidth": 0,
+      "src": "",
+      "placeholderOnly": false
+    },
+    {
+      "i": 3,
+      "href": "/portfolio/herdr-plugins",
+      "title": "herdr-plugins開発 · 端末の拡張機能",
+      "hasImg": true,
+      "imgComplete": false,
+      "naturalWidth": 0,
+      "src": "",
+      "placeholderOnly": false
+    },
+    {
+      "i": 4,
+      "href": "/portfolio/ae-devtools",
+      "title": "ae-devtools開発 · AEの開発環境",
+      "hasImg": true,
+      "imgComplete": false,
+      "naturalWidth": 0,
+      "src": "",
+      "placeholderOnly": false
+    },
+    {
+      "i": 5,
+      "href": "/portfolio/flashbeat-v02",
+      "title": "FlashBeat v0.2開発 · リズムゲーム",
+      "hasImg": true,
+      "imgComplete": false,
+      "naturalWidth": 2560,
+      "src": "https://rebuildup.dev/media/portfolio/notion/61836368d33dc5629189078464fbd133e5160ad6136d55b2e300bec975ba1638.png",
+      "placeholderOnly": false
+    },
+    {
+      "i": 6,
+      "href": "/portfolio/ae-test",
+      "title": "ae-test開発 · AEの自動テスト",
+      "hasImg": true,
+      "imgComplete": false,
+      "naturalWidth": 0,
+      "src": "",
+      "placeholderOnly": false
+    },
+    {
+      "i": 7,
+      "href": "/portfolio/looker",
+      "title": "Looker開発 · 録画・画像の整理",
+      "hasImg": true,
+      "imgComplete": false,
+      "naturalWidth": 3840,
+      "src": "https://rebuildup.dev/media/portfolio/notion/f875702cfe5dd110c4f8053d888838544994b1085adf9f039069b03c21fc5b20.png",
+      "placeholderOnly": false
+    },
+    {
+      "i": 8,
+      "href": "/portfolio/ube-kosen-map",
+      "title": "宇部高専キャンパスマップ開発 · 立体キャンパス図",
+      "hasImg": true,
+      "imgComplete": false,
+      "naturalWidth": 0,
+      "src": "",
+      "placeholderOnly": false
+    },
+    {
+      "i": 9,
+      "href": "/portfolio/ido-bata-website",
+      "title": "ido-bata Website開発 · 2026",
+      "hasImg": true,
+      "imgComplete": false,
+      "naturalWidth": 0,
+      "src": "",
+      "placeholderOnly": false
+    },
+    {
+      "i": 10,
+      "href": "/portfolio/ac-test",
+      "title": "ac-test開発 · 競技用テスト作成",
+      "hasImg": false,
+      "imgComplete": null,
+      "naturalWidth": null,
+      "src": null,
+      "placeholderOnly": true
+    },
+    {
+      "i": 11,
+      "href": "/portfolio/react-compiler-marker-cli",
+      "title": "React Compiler Marker CLI開発 · 最適化の確認",
+      "hasImg": false,
+      "imgComplete": null,
+      "naturalWidth": null,
+      "src": null,
+      "placeholderOnly": true
+    },
+    {
+      "i": 12,
+      "href": "/portfolio/ido-bata-server-bot",
+      "title": "ido-bata-server-bot開発 · 2026",
+      "hasImg": false,
+      "imgComplete": null,
+      "naturalWidth": null,
+      "src": null,
+      "placeholderOnly": true
+    },
+    {
+      "i": 13,
+      "href": "/portfolio/kosen-fes-2025",
+      "title": "宇部高専祭ウェブサイト2025デザイン · 開発 · 2025",
+      "hasImg": false,
+      "imgComplete": null,
+      "naturalWidth": null,
+      "src": null,
+      "placeholderOnly": true
+    },
+    {
+      "i": 14,
+      "href": "/portfolio/tegaki-anime",
+      "title": "手書きアニメーションデザイン · 2025",
+      "hasImg": false,
+      "imgComplete": null,
+      "naturalWidth": null,
+      "src": null,
+      "placeholderOnly": true
+    },
+    {
+      "i": 15,
+      "href": "/portfolio/seishun",
+      "title": "青春コンプレックス / darupoi様映像 · 2026",
+      "hasImg": false,
+      "imgComplete": null,
+      "naturalWidth": null,
+      "src": null,
+      "placeholderOnly": true
+    },
+    {
+      "i": 16,
+      "href": "/portfolio/ugoita",
+      "title": "動いたっ！ イラストアニメーション映像 · 2024",
+      "hasImg": false,
+      "imgComplete": null,
+      "naturalWidth": null,
+      "src": null,
+      "placeholderOnly": true
+    },
+    {
+      "i": 17,
+      "href": "/portfolio/m5-clock",
+      "title": "M5_Clock開発 · 2025",
+      "hasImg": false,
+      "imgComplete": null,
+      "naturalWidth": null,
+      "src": null,
+      "placeholderOnly": true
+    },
+    {
+      "i": 18,
+      "href": "/portfolio/icon-tegaki-anime",
+      "title": "アイコン 手書きアニメーションデザイン · 2026",
+      "hasImg": false,
+      "imgComplete": null,
+      "naturalWidth": null,
+      "src": null,
+      "placeholderOnly": true
+    },
+    {
+      "i": 19,
+      "href": "/portfolio/hurahu",
+      "title": "フラフープハレーション 文字pv映像 · 2024",
+      "hasImg": false,
+      "imgComplete": null,
+      "naturalWidth": null,
+      "src": null,
+      "placeholderOnly": true
+    },
+    {
+      "i": 20,
+      "href": "/portfolio/stretch-v02",
+      "title": "Aeエフェクトプラグイン Stretch v2開発 · 2025",
+      "hasImg": false,
+      "imgComplete": null,
+      "naturalWidth": null,
+      "src": null,
+      "placeholderOnly": true
+    },
+    {
+      "i": 21,
+      "href": "/portfolio/sep-color",
+      "title": "Aeエフェクトプラグイン sep_color開発 · 2025",
+      "hasImg": false,
+      "imgComplete": null,
+      "naturalWidth": null,
+      "src": null,
+      "placeholderOnly": true
+    },
+    {
+      "i": 22,
+      "href": "/portfolio/stretch-v01",
+      "title": "Aeエフェクトプラグイン Stretch開発 · 2025",
+      "hasImg": false,
+      "imgComplete": null,
+      "naturalWidth": null,
+      "src": null,
+      "placeholderOnly": true
+    },
+    {
+      "i": 23,
+      "href": "/portfolio/baramoji",
+      "title": "Ae書式維持文字分解スクリプトBaraMojiデザイン · 開発 · 2025",
+      "hasImg": false,
+      "imgComplete": null,
+      "naturalWidth": null,
+      "src": null,
+      "placeholderOnly": true
+    }
+  ],
+  "after": [
+    {
+      "i": 0,
+      "href": "/portfolio/ty-plus",
+      "title": "ty-plus開発 · プリセット管理",
+      "hasImg": true,
+      "imgComplete": true,
+      "naturalWidth": 3685,
+      "src": "https://rebuildup.dev/media/portfolio/notion/0da042a6acf1715bd43738a3232592f4db024acf90619ffbaa4d9bc42738e50a.png",
+      "placeholderOnly": false
+    },
+    {
+      "i": 1,
+      "href": "/portfolio/herdr-t3",
+      "title": "herdr-t3開発 · 端末の操作画面",
+      "hasImg": true,
+      "imgComplete": true,
+      "naturalWidth": 2880,
+      "src": "https://rebuildup.dev/media/portfolio/notion/b321f77bd1686f8310112ed1b45ace91b2348292b29e15fdc9ba9a183f53c0d3.png",
+      "placeholderOnly": false
+    },
+    {
+      "i": 2,
+      "href": "/portfolio/ae-a8n",
+      "title": "ae-a8n開発 · AE操作の自動化",
+      "hasImg": true,
+      "imgComplete": true,
+      "naturalWidth": 1920,
+      "src": "https://rebuildup.dev/media/portfolio/notion/1dc734dfc20c55bf722656438ed3697b115d4cc440b359395e856c4b4a0136cb.png",
+      "placeholderOnly": false
+    },
+    {
+      "i": 3,
+      "href": "/portfolio/herdr-plugins",
+      "title": "herdr-plugins開発 · 端末の拡張機能",
+      "hasImg": true,
+      "imgComplete": true,
+      "naturalWidth": 2172,
+      "src": "https://rebuildup.dev/media/portfolio/notion/5ea6bf6dce15d5f20f8f3277eac3526fb500736a797fec32e86b1d818425ed5d.png",
+      "placeholderOnly": false
+    },
+    {
+      "i": 4,
+      "href": "/portfolio/ae-devtools",
+      "title": "ae-devtools開発 · AEの開発環境",
+      "hasImg": true,
+      "imgComplete": true,
+      "naturalWidth": 1920,
+      "src": "https://rebuildup.dev/media/portfolio/notion/e81fac0f45167a8eae1bd6ef4b411e437a8659099df47a4b14beb6794cecaeeb.png",
+      "placeholderOnly": false
+    },
+    {
+      "i": 5,
+      "href": "/portfolio/flashbeat-v02",
+      "title": "FlashBeat v0.2開発 · リズムゲーム",
+      "hasImg": true,
+      "imgComplete": true,
+      "naturalWidth": 2560,
+      "src": "https://rebuildup.dev/media/portfolio/notion/61836368d33dc5629189078464fbd133e5160ad6136d55b2e300bec975ba1638.png",
+      "placeholderOnly": false
+    },
+    {
+      "i": 6,
+      "href": "/portfolio/ae-test",
+      "title": "ae-test開発 · AEの自動テスト",
+      "hasImg": true,
+      "imgComplete": true,
+      "naturalWidth": 1920,
+      "src": "https://rebuildup.dev/media/portfolio/notion/9c46e80c73976cf043c109e55cd25f15ab25b4bf1c54b5701111f927ace2fac0.png",
+      "placeholderOnly": false
+    },
+    {
+      "i": 7,
+      "href": "/portfolio/looker",
+      "title": "Looker開発 · 録画・画像の整理",
+      "hasImg": true,
+      "imgComplete": true,
+      "naturalWidth": 3840,
+      "src": "https://rebuildup.dev/media/portfolio/notion/f875702cfe5dd110c4f8053d888838544994b1085adf9f039069b03c21fc5b20.png",
+      "placeholderOnly": false
+    },
+    {
+      "i": 8,
+      "href": "/portfolio/ube-kosen-map",
+      "title": "宇部高専キャンパスマップ開発 · 立体キャンパス図",
+      "hasImg": true,
+      "imgComplete": true,
+      "naturalWidth": 2048,
+      "src": "https://rebuildup.dev/media/portfolio/notion/0b8ca6a5e6cebf79c5f57e05ed65cccbfe29c8e2aafe9faa5aaaaf3d318c3992.png",
+      "placeholderOnly": false
+    },
+    {
+      "i": 9,
+      "href": "/portfolio/ido-bata-website",
+      "title": "ido-bata Website開発 · 2026",
+      "hasImg": true,
+      "imgComplete": true,
+      "naturalWidth": 3200,
+      "src": "https://rebuildup.dev/media/portfolio/notion/93757a59d3a272fab5060fab666fac3f96a053b8e998d54330717831ffa23715.png",
+      "placeholderOnly": false
+    },
+    {
+      "i": 10,
+      "href": "/portfolio/ac-test",
+      "title": "ac-test開発 · 競技用テスト作成",
+      "hasImg": true,
+      "imgComplete": true,
+      "naturalWidth": 3200,
+      "src": "https://rebuildup.dev/media/portfolio/notion/68e61e9cf17c3fcb8ff07619dd26f95fcd11001f81186ad78b298b50637c9c31.png",
+      "placeholderOnly": false
+    },
+    {
+      "i": 11,
+      "href": "/portfolio/react-compiler-marker-cli",
+      "title": "React Compiler Marker CLI開発 · 最適化の確認",
+      "hasImg": true,
+      "imgComplete": true,
+      "naturalWidth": 3200,
+      "src": "https://rebuildup.dev/media/portfolio/notion/19fcea0e907f897cf8573dba06142bfa76a3a52224e55ce44ae69e934b12831b.png",
+      "placeholderOnly": false
+    },
+    {
+      "i": 12,
+      "href": "/portfolio/ido-bata-server-bot",
+      "title": "ido-bata-server-bot開発 · 2026",
+      "hasImg": false,
+      "imgComplete": null,
+      "naturalWidth": null,
+      "src": null,
+      "placeholderOnly": true
+    },
+    {
+      "i": 13,
+      "href": "/portfolio/kosen-fes-2025",
+      "title": "宇部高専祭ウェブサイト2025デザイン · 開発 · 2025",
+      "hasImg": true,
+      "imgComplete": true,
+      "naturalWidth": 1410,
+      "src": "https://rebuildup.dev/media/portfolio/kosen-fes-2025/kosen-fes-2025/media_1762426498159_ye3gp823c-2025-11-06-195051.png",
+      "placeholderOnly": false
+    },
+    {
+      "i": 14,
+      "href": "/portfolio/tegaki-anime",
+      "title": "手書きアニメーションデザイン · 2025",
+      "hasImg": true,
+      "imgComplete": true,
+      "naturalWidth": 2000,
+      "src": "https://rebuildup.dev/media/portfolio/tegaki-anime/tegaki-anime/media_1762425129530_7nj5zjnyn-gifanim_m.gif",
+      "placeholderOnly": false
+    },
+    {
+      "i": 15,
+      "href": "/portfolio/seishun",
+      "title": "青春コンプレックス / darupoi様映像 · 2026",
+      "hasImg": true,
+      "imgComplete": true,
+      "naturalWidth": 1920,
+      "src": "https://rebuildup.dev/media/portfolio/seishun/seishun/media_1786783808944_48aa5e03b9984b0fb1250fcd6afb475d-videoframe_74",
+      "placeholderOnly": false
+    },
+    {
+      "i": 16,
+      "href": "/portfolio/ugoita",
+      "title": "動いたっ！ イラストアニメーション映像 · 2024",
+      "hasImg": false,
+      "imgComplete": null,
+      "naturalWidth": null,
+      "src": null,
+      "placeholderOnly": true
+    },
+    {
+      "i": 17,
+      "href": "/portfolio/m5-clock",
+      "title": "M5_Clock開発 · 2025",
+      "hasImg": true,
+      "imgComplete": true,
+      "naturalWidth": 2667,
+      "src": "https://rebuildup.dev/media/portfolio/m5-clock/m5_clock/media_1765813479496_llq9eta0z-IMG_20251205_184639.jpg",
+      "placeholderOnly": false
+    },
+    {
+      "i": 18,
+      "href": "/portfolio/icon-tegaki-anime",
+      "title": "アイコン 手書きアニメーションデザイン · 2026",
+      "hasImg": true,
+      "imgComplete": true,
+      "naturalWidth": 351,
+      "src": "https://rebuildup.dev/media/portfolio/icon-tegaki-anime/icon-tegaki-anime/media_1786783446233_a4460f179e314d3fae4fd0ffc3",
+      "placeholderOnly": false
+    },
+    {
+      "i": 19,
+      "href": "/portfolio/hurahu",
+      "title": "フラフープハレーション 文字pv映像 · 2024",
+      "hasImg": false,
+      "imgComplete": null,
+      "naturalWidth": null,
+      "src": null,
+      "placeholderOnly": true
+    },
+    {
+      "i": 20,
+      "href": "/portfolio/stretch-v02",
+      "title": "Aeエフェクトプラグイン Stretch v2開発 · 2025",
+      "hasImg": false,
+      "imgComplete": null,
+      "naturalWidth": null,
+      "src": null,
+      "placeholderOnly": true
+    },
+    {
+      "i": 21,
+      "href": "/portfolio/sep-color",
+      "title": "Aeエフェクトプラグイン sep_color開発 · 2025",
+      "hasImg": false,
+      "imgComplete": null,
+      "naturalWidth": null,
+      "src": null,
+      "placeholderOnly": true
+    },
+    {
+      "i": 22,
+      "href": "/portfolio/stretch-v01",
+      "title": "Aeエフェクトプラグイン Stretch開発 · 2025",
+      "hasImg": false,
+      "imgComplete": null,
+      "naturalWidth": null,
+      "src": null,
+      "placeholderOnly": true
+    },
+    {
+      "i": 23,
+      "href": "/portfolio/baramoji",
+      "title": "Ae書式維持文字分解スクリプトBaraMojiデザイン · 開発 · 2025",
+      "hasImg": true,
+      "imgComplete": true,
+      "naturalWidth": 1024,
+      "src": "https://rebuildup.dev/media/portfolio/notion/02f697a76206301d45912dcc363ea97274928076d2ba0be2f759f4bc1c0d4674.jpg",
+      "placeholderOnly": false
+    }
+  ],
+  "stillPlaceholder": [
+    {
+      "i": 12,
+      "href": "/portfolio/ido-bata-server-bot",
+      "title": "ido-bata-server-bot開発 · 2026",
+      "hasImg": false,
+      "imgComplete": null,
+      "naturalWidth": null,
+      "src": null,
+      "placeholderOnly": true
+    },
+    {
+      "i": 16,
+      "href": "/portfolio/ugoita",
+      "title": "動いたっ！ イラストアニメーション映像 · 2024",
+      "hasImg": false,
+      "imgComplete": null,
+      "naturalWidth": null,
+      "src": null,
+      "placeholderOnly": true
+    },
+    {
+      "i": 19,
+      "href": "/portfolio/hurahu",
+      "title": "フラフープハレーション 文字pv映像 · 2024",
+      "hasImg": false,
+      "imgComplete": null,
+      "naturalWidth": null,
+      "src": null,
+      "placeholderOnly": true
+    },
+    {
+      "i": 20,
+      "href": "/portfolio/stretch-v02",
+      "title": "Aeエフェクトプラグイン Stretch v2開発 · 2025",
+      "hasImg": false,
+      "imgComplete": null,
+      "naturalWidth": null,
+      "src": null,
+      "placeholderOnly": true
+    },
+    {
+      "i": 21,
+      "href": "/portfolio/sep-color",
+      "title": "Aeエフェクトプラグイン sep_color開発 · 2025",
+      "hasImg": false,
+      "imgComplete": null,
+      "naturalWidth": null,
+      "src": null,
+      "placeholderOnly": true
+    },
+    {
+      "i": 22,
+      "href": "/portfolio/stretch-v01",
+      "title": "Aeエフェクトプラグイン Stretch開発 · 2025",
+      "hasImg": false,
+      "imgComplete": null,
+      "naturalWidth": null,
+      "src": null,
+      "placeholderOnly": true
+    }
+  ],
+  "broken": [],
+  "failed": []
+}

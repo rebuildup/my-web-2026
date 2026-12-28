@@ -662,7 +662,6 @@
 			"ido-bata.github.io",
 			"json-schema.org",
 			"muse.ai",
-			"note.com",
 			"osu.ppy.sh",
 			"panda-css.com",
 			"pomodoro.yusuke-kim.com",
@@ -671,7 +670,6 @@
 			"raw.githubusercontent.com",
 			"rebuildup.github.io",
 			"redirect-guard.invalid",
-			"samuido.booth.pm",
 			"schema.org",
 			"script.google.com",
 			"scripts.sil.org",
@@ -698,7 +696,6 @@
 			"www.stat.go.jp",
 			"www.tiktok.com",
 			"www.w3.org",
-			"www.wantedly.com",
 			"www.youtube-nocookie.com",
 			"www.youtube.com",
 			"www2.ube-k.ac.jp",
@@ -919,7 +916,9 @@
 				"kind": "external",
 				"id": false,
 				"files": [
+					"src/about/profile/links.ts",
 					"src/personal/engagement/Page.preview.ts",
+					"src/personal/handle-map/Page.preview.ts",
 					"src/portfolio/data/seed.ts"
 				]
 			},
@@ -1041,7 +1040,7 @@
 				]
 			},
 			{
-				"url": "https://atcoder.jp/users/rebuildup",
+				"url": "https://atcoder.jp/users/rebuild",
 				"host": "atcoder.jp",
 				"kind": "external",
 				"id": false,
@@ -1565,7 +1564,6 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/about/profile/data.ts",
 					"src/about/profile/links.ts",
 					"src/contact/channels.json",
 					"src/home/guide/ledger.ts",
@@ -2592,6 +2590,7 @@
 					"src/portfolio/publication/0.26.3/manifest.json",
 					"src/portfolio/publication/0.26.4/manifest.json",
 					"src/portfolio/publication/0.26.5/manifest.json",
+					"src/portfolio/publication/0.26.6/manifest.json",
 					"src/portfolio/publication/0.5.0/manifest.json",
 					"src/portfolio/publication/0.6.0/manifest.json",
 					"src/portfolio/publication/0.6.1/manifest.json",
@@ -2645,6 +2644,7 @@
 					"src/portfolio/publication/0.26.3/manifest.json",
 					"src/portfolio/publication/0.26.4/manifest.json",
 					"src/portfolio/publication/0.26.5/manifest.json",
+					"src/portfolio/publication/0.26.6/manifest.json",
 					"src/portfolio/publication/0.5.0/manifest.json",
 					"src/portfolio/publication/0.6.0/manifest.json",
 					"src/portfolio/publication/0.6.1/manifest.json",
@@ -2684,15 +2684,6 @@
 				"id": false,
 				"files": [
 					"public/oauth/muse-client.json"
-				]
-			},
-			{
-				"url": "https://note.com/alert_toad4443",
-				"host": "note.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/about/profile/links.ts"
 				]
 			},
 			{
@@ -2986,17 +2977,6 @@
 				"id": false,
 				"files": [
 					"src/http/security/redirect.ts"
-				]
-			},
-			{
-				"url": "https://samuido.booth.pm",
-				"host": "samuido.booth.pm",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/about/profile/data.ts",
-					"src/about/profile/links.ts",
-					"src/personal/handle-map/Page.preview.ts"
 				]
 			},
 			{
@@ -3328,15 +3308,6 @@
 				]
 			},
 			{
-				"url": "https://www.wantedly.com/id/rebuildup",
-				"host": "www.wantedly.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/about/profile/links.ts"
-				]
-			},
-			{
 				"url": "https://www.youtube-nocookie.com/embed",
 				"host": "www.youtube-nocookie.com",
 				"kind": "external",
@@ -3407,24 +3378,6 @@
 				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://www.youtube.com/embed/…",
-				"host": "www.youtube.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/tools/manifest.json"
-				]
-			},
-			{
-				"url": "https://www.youtube.com/iframe_api",
-				"host": "www.youtube.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/tools/manifest.json"
 				]
 			},
 			{
@@ -4204,17 +4157,6 @@
 				]
 			},
 			{
-				"url": "https://x.com/samuido",
-				"host": "x.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/about/profile/data.ts",
-					"src/about/profile/links.ts",
-					"src/personal/handle-map/Page.preview.ts"
-				]
-			},
-			{
 				"url": "https://x.com/scalegif",
 				"host": "x.com",
 				"kind": "external",
@@ -4600,51 +4542,26 @@
 	"approvedTransition": {
 		"addedPublicUrls": [],
 		"removedPublicUrls": [],
-		"addedExternalUrls": [
-			"https://agent.meta.ai/api/hatch/oauth/callback",
-			"https://muse.ai",
-			"https://muse.ai/api/hatch/oauth/callback",
-			"https://rebuildup.dev/oauth/muse-client.json"
+		"addedExternalUrls": [],
+		"removedExternalUrls": [
+			"https://www.youtube.com/embed/…",
+			"https://www.youtube.com/iframe_api"
 		],
-		"removedExternalUrls": [],
-		"addedExternalHosts": [
-			"agent.meta.ai",
-			"muse.ai"
-		],
+		"addedExternalHosts": [],
 		"removedExternalHosts": [],
 		"addedBoundaryPrefixes": [],
 		"removedBoundaryPrefixes": [],
 		"classificationChanges": [],
 		"findings": [
 			{
-				"code": "E004 external-host-added",
-				"severity": "error",
-				"message": "New external host agent.meta.ai appears in shipped source. A new host is a new outbound dependency and a new privacy surface; record it deliberately with `pnpm run publication:write`."
-			},
-			{
-				"code": "E004 external-host-added",
-				"severity": "error",
-				"message": "New external host muse.ai appears in shipped source. A new host is a new outbound dependency and a new privacy surface; record it deliberately with `pnpm run publication:write`."
-			},
-			{
-				"code": "W002 external-url-added",
+				"code": "W003 external-url-removed",
 				"severity": "warn",
-				"message": "External URL added: https://agent.meta.ai/api/hatch/oauth/callback"
+				"message": "External URL removed: https://www.youtube.com/embed/…"
 			},
 			{
-				"code": "W002 external-url-added",
+				"code": "W003 external-url-removed",
 				"severity": "warn",
-				"message": "External URL added: https://muse.ai"
-			},
-			{
-				"code": "W002 external-url-added",
-				"severity": "warn",
-				"message": "External URL added: https://muse.ai/api/hatch/oauth/callback"
-			},
-			{
-				"code": "W002 external-url-added",
-				"severity": "warn",
-				"message": "External URL added: https://rebuildup.dev/oauth/muse-client.json"
+				"message": "External URL removed: https://www.youtube.com/iframe_api"
 			}
 		]
 	}

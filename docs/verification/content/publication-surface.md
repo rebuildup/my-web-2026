@@ -94,7 +94,7 @@ gate され、sitemap にも外部 host 集合にも現れません。
   `*.google-analytics.com` / `*.analytics.google.com` / `*.googletagmanager.com` を
   beacon 先として宣言します。実測 host は Google が実行時に選ぶため、source では
   subdomain wildcard としてのみ表現できます。
-- **作者プロフィールと配布先**: `github.com`, `x.com`, `samuido.booth.pm`,
+- **作者プロフィールと配布先**には `github.com`, `x.com`,
   `361do.booth.pm`, `yusuke-kim.com`（`src/contact/channels.json` は 30 日の
   freshness gate を通った channel だけを描画します）
 - **`public/share/procon2026/` の静的ページが参照する第三者の資料**:

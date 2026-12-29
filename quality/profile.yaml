@@ -711,7 +711,7 @@ gates:
       # what is committed. A bare `cf workers types` would always pass.
       - 'pnpm run cf-typegen:check'
     cost_class: medium
-    trigger: local_pre_main_and_release_pr
+    trigger: local_pre_main_and_release_freeze_dispatch
 
 change_risk_mapping:
   doc_only:
@@ -749,7 +749,7 @@ change_risk_mapping:
     note: 'scripts/check/release/sbom.mjs rejects an SBOM whose npm inventory, digests or Tool pins drift from pnpm-lock.yaml / src/tools/manifest.json, and rejects secret-shaped content or a runtime-secret name from scripts/_cloudflare/contract.mjs'
   release_branch:
     gate: fast
-    note: 'Issue #937 — a `release-*` push runs `validate:fast` in CI; the frozen candidate is verified once by `workflow_dispatch` (validate:integration + Playwright + attested bytes)'
+    note: 'A release push runs validate:fast. The release PR owns Playwright; freeze dispatch runs validate:release and uploads the resulting attested bytes (Issue #1781).'
 
 # Issue #484 — cache-header contract: NO new gate component.
 #

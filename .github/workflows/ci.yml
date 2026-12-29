@@ -24,12 +24,8 @@ name: CI
 #       (Issue #937): the release branch is an integration line, and
 #       re-running the full suite on every ticket merge is the
 #       repeated heavy verification that policy removes.
-#       Issue #1531 pins ONE full validation per candidate tree: the
-#       release PR run is the only `validate:integration` a release
-#       candidate gets. A `workflow_dispatch` on the release branch
-#       (the freeze) no longer repeats the suite — it runs the
-#       attested-bytes obligations only (see `push_obligations`) —
-#       and a push to `main` no longer re-runs it: the merge commit's
+#       The release PR owns browser verification. A push to `main`
+#       no longer re-runs it: the merge commit's
 #       tree is byte-identical to the merge ref the release PR just
 #       validated, so the push-main leg is the fast gate plus the
 #       dedicated build pair (Phase B attested bytes).
@@ -43,12 +39,16 @@ name: CI
 #       no dry-run: a ticket PR is verified by the merge-ref fast
 #       gate; heavy verification is deferred to the release PR.
 #
+#   freeze = workflow_dispatch on `release-*` (Issue #1781)
+#     → `pnpm run validate:release` on the actual release SHA, including
+#       the production build, Phase A manifest and cf-typegen check.
+#       The freeze does not repeat the PR's browser suites.
+#
 #   push_obligations = push to `main` or a numeric ticket branch
-#                      | workflow_dispatch on `release-*` (the freeze)
 #     → what a run owes when it must produce a production Build
 #       Output WITHOUT the full `validate:integration` leg: the
 #       dedicated `build:production` + `artifact:attestation:check`
-#       pair below, the cf-typegen check and the uploads. Three legs
+#       pair below, the cf-typegen check and the uploads. Two legs
 #       need it (Issue #1531):
 #         - a numeric ticket push (unchanged): release_validation
 #           does not run there;
@@ -56,22 +56,15 @@ name: CI
 #           attested pair (docs/release.md §9.1) must still exist,
 #           but the full suite must not re-run on the tree the
 #           release PR just validated;
-#         - the freeze dispatch on `release-*` (new): the Phase A
-#           candidate pair must name the candidate SHA itself, which
-#           only a run on that ref can produce — the bytes leg is the
-#           whole job of that dispatch now.
 #
 #   attested_bytes   = push (any branch EXCEPT `release-*`) |
 #                      workflow_dispatch
-#     → `cf-typegen check` and
-#       `Upload Cloudflare Build Output (attested bytes)` share this
-#       event set. Issue #937 narrows it: a `release-*` push no
+#     → `Upload Cloudflare Build Output (attested bytes)`.
+#       Issue #937 narrows it: a `release-*` push no
 #       longer builds, so it no longer produces attested bytes — the
 #       freeze dispatch on the candidate SHA is the run that leaves
 #       the pair the release procedure consumes (docs/release.md
-#       step 9 reads the freeze run, not "the push run"). Issue #1531
-#       keeps the event set and adds the freeze dispatch to the
-#       producing legs through `push_obligations`.
+#       step 9 reads the freeze run, not "the push run").
 #
 #   e2e               = pull_request whose BASE is `main` (the
 #                        release PR) | workflow_dispatch on a branch
@@ -139,11 +132,8 @@ name: CI
 #      it pairs with is produced on the ticket-push leg by the
 #      dedicated generation step below.
 #
-# `workflow_dispatch` is the escape hatch the Issue asks for: it runs
-# the union of the pull_request leg and the main / release-* push leg
-# (full_validation + push_obligations + attested_bytes) on any branch
-# on demand, so a ticket-branch tip can be completely validated, with
-# the same artefacts a push would leave, without pushing anything.
+# `workflow_dispatch` validates a ticket tip with its browser tests,
+# or freezes a release tip with the canonical Step 8 command.
 # PLATFORM CAVEAT: GitHub only offers and fires `workflow_dispatch`
 # for a workflow file that exists on the repository's DEFAULT branch
 # (`main`). This change lands on `release-0-8-1`, so until the release
@@ -183,7 +173,7 @@ jobs:
   validate:
     name: validate
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with: { submodules: recursive }
@@ -293,13 +283,18 @@ jobs:
       # release_validation (Issue #937, narrowed by #1531): the release
       # PR (base `main`) is the ONE full candidate run, and
       # `workflow_dispatch` on a non-release branch keeps the
-      # ticket-branch escape hatch. A `release-*` dispatch runs the
-      # attested-bytes leg instead (see the dedicated pair below), a
+      # ticket-branch escape hatch. A `release-*` dispatch runs Step 8, a
       # `release-*` push and a ticket PR run the fast gate, and a push
       # to `main` runs the fast gate plus that pair — the full suite
       # never re-runs on a tree a release PR just validated.
       - if: (github.event_name == 'pull_request' && github.base_ref == 'main') || (github.event_name == 'workflow_dispatch' && !startsWith(github.ref, 'refs/heads/release-'))
         run: pnpm run validate:integration
+      - name: Validate frozen release (Step 8)
+        if: github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/release-')
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          df -h .
+          pnpm run validate:release
       # ticket_pr (Issue #937): every pull_request whose base is not
       # `main` — ticket PRs into `release-*` and stacked numeric
       # branches — runs the fast gate on the merge ref instead.
@@ -431,7 +426,7 @@ jobs:
       #     command is the last component of
       #     `quality/profile.yaml#gates.integration.components`.
       #
-      # Three legs run the pair (Issue #1531):
+      # Two legs run the pair (Issue #1531):
       #   - a numeric ticket-branch push (unchanged): the same change
       #     gets exactly one full validation — the pull_request run on
       #     the tree that lands — but Issue #816's "leave the bytes for
@@ -439,27 +434,24 @@ jobs:
       #   - a push to `main` (new): the merge commit's Phase B pair
       #     (docs/release.md §9.1) must exist, and the full suite must
       #     not re-run on the tree the release PR just validated;
-      #   - the freeze `workflow_dispatch` on `release-*` (new): the
-      #     Phase A pair must name the candidate SHA itself, and the
-      #     release PR already ran the full suite on the same tree.
       #
-      # On a non-release `workflow_dispatch` this pair is deliberately
-      # skipped: both named sets hold there and `validate:integration`
-      # has already built the artifact and generated the manifest, so
+      # On any `workflow_dispatch` this pair is deliberately
+      # skipped: both integration and release validation
+      # have already built the artifact and generated the manifest, so
       # running them again would be a second `build:production` inside
       # one run. The obligation is still met — by the gate itself.
       - name: Build production artifact (dedicated build leg)
-        if: (github.event_name == 'push' && !startsWith(github.ref, 'refs/heads/release-')) || (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/release-'))
+        if: github.event_name == 'push' && !startsWith(github.ref, 'refs/heads/release-')
         run: pnpm run build:production
       - name: Generate artifact attestation manifest (dedicated build leg)
-        if: (github.event_name == 'push' && !startsWith(github.ref, 'refs/heads/release-')) || (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/release-'))
+        if: github.event_name == 'push' && !startsWith(github.ref, 'refs/heads/release-')
         run: pnpm run artifact:attestation:check
       # Issue #476 — the deployment artifact attestation manifest. It is
       # produced by `artifact:attestation:check` at the end of
       # `validate:integration` on every full-validation leg (PR, main /
       # release-* push, dispatch) and by the generation step directly
       # above on every dedicated-build leg (numeric ticket push, push
-      # to `main`, the freeze dispatch on `release-*`), so every leg of
+      # to `main`) or by Step 8 on the freeze dispatch, so every leg of
       # this job publishes the manifest for its own `github.sha`. It
       # describes the exact production-mode Build Output CI built at
       # this SHA: artifact sha-256, source commit, package version,
@@ -478,7 +470,7 @@ jobs:
         # Issue #937 / #1531 — the manifest exists only where a build
         # ran: the release PR / non-release dispatch leg
         # (validate:integration), and the dedicated-build legs (numeric
-        # ticket push, main push, freeze dispatch). A ticket PR
+        # ticket push, main push) or Step 8 (freeze dispatch). A ticket PR
         # (validate:fast) and a `release-*` push produce none, so they
         # skip the upload.
         if: (github.event_name == 'pull_request' && github.base_ref == 'main') || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && !startsWith(github.ref, 'refs/heads/release-'))
@@ -494,13 +486,12 @@ jobs:
       # every push and let the branch filter above restrict the
       # trigger set to main / release-* / numeric ticket branches.
       #
-      # attested_bytes event set (Issue #897): every push, exactly as
-      # before, PLUS `workflow_dispatch`, so the manual escape hatch
-      # proves the same type contract a push would. A pull_request run
+      # Release dispatch already checks generated types in Step 8.
+      # Every push and non-release dispatch checks them here. A pull_request run
       # still does not run it — limitation 1 of the PR leg stated in
       # the header.
       - name: cf-typegen check
-        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !startsWith(github.ref, 'refs/heads/release-'))
         run: pnpm run cf-typegen:check
       # Playwright E2E is gated to the release PR (base `main`), to PRs
       # with the `ui-change` label, and to a `workflow_dispatch` on a

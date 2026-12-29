@@ -104,7 +104,16 @@ test.describe('home page composition', () => {
 					await expect(image).toBeVisible();
 					await expect(image).toHaveAttribute('src', `/api/v1/github-profile/${id}?theme=light`);
 					await expect(image).toHaveAttribute('alt', /\S/);
-					const url = new URL(await image.evaluate((img) => (img as HTMLImageElement).currentSrc));
+					const { src, width: naturalWidth } = await image.evaluate(
+						async (img: HTMLImageElement) => {
+							await img.decode();
+							return { src: img.currentSrc, width: img.naturalWidth };
+						},
+						undefined,
+						{ timeout: 5000 },
+					);
+					expect(naturalWidth).toBeGreaterThan(0);
+					const url = new URL(src);
 					expect(url.pathname).toBe(`/api/v1/github-profile/${id}`);
 					expect(url.searchParams.get('layout')).toBe(width < 768 ? 'mobile' : null);
 				}

@@ -15,17 +15,43 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import selection from '../../src/i18n/router/publication.json' with { type: 'json' };
+import manifest from '../../src/tools/manifest.json' with { type: 'json' };
+import { toolDeliveryFindings } from '../check-tool/artifact-inventory.mjs';
 import { countFiles } from '../lib/files/tree.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
-const OUTPUT_DIR = join(REPO_ROOT, '.cloudflare', 'output', 'v0');
+const OUTPUT_PATH = '.cloudflare/output/v0';
+const OUTPUT_DIR = join(REPO_ROOT, OUTPUT_PATH);
 const WORKER_DIR = join(OUTPUT_DIR, 'workers', 'default');
-const ASSETS_DIR = join(WORKER_DIR, 'assets');
-const CLIENT_DIR = join(REPO_ROOT, 'dist', 'client');
+const ASSETS_PATH = `${OUTPUT_PATH}/workers/default/assets`;
+const ASSETS_DIR = join(REPO_ROOT, ASSETS_PATH);
+const CLIENT_PATH = 'dist/client';
 
 function fail(message) {
 	console.error(`[verify-cf-build-output] FAIL: ${message}`);
 	process.exit(1);
+}
+
+export function verifyToolAssets(root, toolManifest, publicationSlugs) {
+	for (const path of [CLIENT_PATH, ASSETS_PATH]) {
+		const findings = toolDeliveryFindings(
+			root,
+			toolManifest,
+			publicationSlugs,
+			publicationSlugs,
+			path,
+		);
+		if (findings.length > 0) throw new Error(findings.join('\n'));
+	}
+	const clientCount = countFiles(join(root, CLIENT_PATH, 'tools'));
+	const outputCount = countFiles(join(root, ASSETS_PATH, 'tools'));
+	if (outputCount !== clientCount) {
+		throw new Error(
+			`Tool artifacts incomplete in the deploy artifact: ${clientCount} built, ${outputCount} present.`,
+		);
+	}
+	return outputCount;
 }
 
 function main() {
@@ -54,30 +80,11 @@ function main() {
 	//    caught the silent regression: Vite materialises the Build Output
 	//    during `vite build`, so the Tool bundles built afterwards by
 	//    `scripts/build/tools.mjs` are absent unless `sync-cf-build-output` runs.
-	const clientTools = join(CLIENT_DIR, 'tools');
-	const outputTools = join(ASSETS_DIR, 'tools');
-	const clientCount = countFiles(clientTools);
-	if (clientCount > 0) {
-		const outputCount = countFiles(outputTools);
-		if (outputCount !== clientCount) {
-			fail(
-				`Tool artifacts incomplete in the deploy artifact: ${clientCount} built, ` +
-					`${outputCount} present. /tools/<slug> would ship without its bundle.`,
-			);
-		}
-		const slugs = existsSync(outputTools)
-			? readdirSync(outputTools, { withFileTypes: true })
-					.filter((e) => e.isDirectory())
-					.map((e) => e.name)
-			: [];
-		for (const slug of slugs) {
-			if (!existsSync(join(outputTools, slug, 'app', 'index.html'))) {
-				fail(`Tool "${slug}" has no app/index.html in the deploy artifact`);
-			}
-		}
-		console.log(
-			`[verify-cf-build-output] Tool artifacts: ${outputCount} file(s) [${slugs.join(', ')}]`,
-		);
+	try {
+		const outputCount = verifyToolAssets(REPO_ROOT, manifest, selection.tools);
+		console.log(`[verify-cf-build-output] Tool artifacts: ${outputCount} file(s)`);
+	} catch (error) {
+		fail(error.message);
 	}
 
 	// 5. Client chunks carry no internal data markers (Issue #1009).

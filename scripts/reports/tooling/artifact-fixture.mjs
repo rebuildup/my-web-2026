@@ -156,6 +156,11 @@ export function makeToolArtifactFixture(targetDir, { quiet = false } = {}) {
 	mkdirSync(root, { recursive: true });
 	gitIn(root, ['init', '-q', '-b', 'main']);
 	mkdirSync(join(root, 'src/tools'), { recursive: true });
+	mkdirSync(join(root, 'src/i18n/router'), { recursive: true });
+	writeFileSync(
+		join(root, 'src/i18n/router/publication.json'),
+		`${JSON.stringify({ tools: TOOLS.filter((spec) => !spec.inventoryOnly).map((spec) => spec.slug) })}\n`,
+	);
 
 	const tools = [];
 	const pins = new Map();

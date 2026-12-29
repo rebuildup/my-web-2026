@@ -44,8 +44,13 @@ import {
 } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import releaseSelection from '../../src/i18n/router/publication.json' with { type: 'json' };
 import { PROVENANCE_STAMP_DIR, observeCheckout } from '../check-submodule/provenance.mjs';
-import { RECORD_RELATIVE_PATH, evaluateToolForBuild } from '../check-tool/artifact-inventory.mjs';
+import {
+	RECORD_RELATIVE_PATH,
+	evaluateToolForBuild,
+	toolDeliveryFindings,
+} from '../check-tool/artifact-inventory.mjs';
 import { parseArg } from '../lib/cli.mjs';
 import { rewriteAssetPaths } from '../rewrite/asset-paths.mjs';
 
@@ -65,6 +70,9 @@ if (!existsSync(manifestPath)) {
 	process.exit(1);
 }
 const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+const selection = rootArg
+	? JSON.parse(readFileSync(join(root, 'src/i18n/router/publication.json'), 'utf8'))
+	: releaseSelection;
 
 /**
  * Issue #466 — sentinel for an unreadable reviewed record, see
@@ -132,6 +140,7 @@ export function parseVersionBanner(banner) {
 }
 
 const targetTools = manifest.tools.filter((t) => {
+	if (!selection.tools.includes(t.slug)) return false;
 	if (toolFilter && t.slug !== toolFilter) return false;
 	return t.delivery?.kind === 'same_origin_static';
 });
@@ -141,15 +150,19 @@ console.error(
 	`[build-tools] ${targetTools.length} tool(s) selected for build${toolFilter ? ` (filter: --tool=${toolFilter})` : ''}`,
 );
 console.error(
-	`[build-tools] ${manifest.tools.length - targetTools.length} tool(s) skipped (host_disabled / external_exception)`,
+	`[build-tools] ${manifest.tools.length - targetTools.length} tool(s) skipped (not collected for this release)`,
 );
 
+const deliveryFindings = toolDeliveryFindings(root, manifest, selection.tools);
+if (deliveryFindings.length > 0) {
+	for (const finding of deliveryFindings) console.error(`[build-tools] ${finding}`);
+	process.exit(1);
+}
+
 if (targetTools.length === 0) {
-	console.error('[build-tools] nothing to build — no same_origin_static tools in the manifest.');
-	console.error('[build-tools] (this is expected for Issue #80 — the contract is in place,');
-	console.error('[build-tools]  but no Tool is currently delivery-enabled. Issue #81 will');
-	console.error('[build-tools]  flip the pilot Tool to kind=same_origin_static after');
-	console.error('[build-tools]  adding the submodule at the pinned SHA.)');
+	console.error(
+		'[build-tools] nothing to build — no selected same_origin_static tools to collect.',
+	);
 	process.exit(0);
 }
 
@@ -440,6 +453,17 @@ for (const tool of targetTools) {
 			console.error('[build-tools]   ✓ outbound hosts match the reviewed set');
 		}
 	}
+}
+
+if (!dryRun && errors.length === 0) {
+	errors.push(
+		...toolDeliveryFindings(
+			root,
+			manifest,
+			selection.tools,
+			targetTools.map((tool) => tool.slug),
+		),
+	);
 }
 
 if (errors.length > 0) {

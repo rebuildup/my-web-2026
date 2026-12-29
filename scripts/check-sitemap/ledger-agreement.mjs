@@ -45,13 +45,14 @@
 
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import selection from '../../src/i18n/router/publication.json' with { type: 'json' };
 
 import {
 	SITEMAP_DYNAMIC_ROUTES,
 	SITEMAP_ENTRIES,
 	SITEMAP_EXCLUSIONS,
 } from '../../src/http/seo/sitemap.ts';
-import { SURFACE_DECLARATIONS } from '../publication/surface.mjs';
+import { effectiveSurfaceDeclarations } from '../publication/surface.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
@@ -278,7 +279,7 @@ export function compareSitemapDeclarations({ declarations, entries, exclusions, 
  */
 export function repoDeclarations() {
 	return {
-		declarations: SURFACE_DECLARATIONS,
+		declarations: effectiveSurfaceDeclarations(selection),
 		entries: SITEMAP_ENTRIES,
 		exclusions: SITEMAP_EXCLUSIONS,
 		dynamicRoutes: SITEMAP_DYNAMIC_ROUTES,
@@ -299,7 +300,7 @@ export async function main(argv) {
 		return 2;
 	}
 
-	let declarations = SURFACE_DECLARATIONS;
+	let declarations = effectiveSurfaceDeclarations(selection);
 	if (ledgerOption) {
 		const ledgerPath = resolve(REPO_ROOT, ledgerOption.slice('--ledger='.length));
 		try {

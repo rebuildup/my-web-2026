@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'vitest';
 import { classifyToolFrameSrc, evaluateToolEmbedPolicy, toEmbedSubject } from './embed/policy.ts';
+import manifest from './manifest.json' with { type: 'json' };
 import {
 	createToolRegistry,
 	getPublicTool,
@@ -12,6 +13,8 @@ import {
 	toolRouteSecurityPolicy,
 } from './registry.ts';
 import type { Manifest, ManifestTool } from './registry.ts';
+
+const sourceRegistry = createToolRegistry(manifest as Manifest);
 
 /**
  * Tool Registry — contract tests (Issue #80, re-scoped by Issue #861).
@@ -155,10 +158,10 @@ describe('Tool Registry — createToolRegistry (Issue #861)', () => {
 
 // These outcomes come from the embedded entries and sample outputs, not
 // from reading the expected copy back out of the registry under test.
-describe('shipped outcomes on the directory and detail surfaces', () => {
+describe('tool source inventory descriptions', () => {
 	it('mentions the section required to keep a question in Fillgen output', () => {
-		assert.match(getTool('fillgen')?.description_ja ?? '', /###/);
-		assert.match(getPublicTool('fillgen')?.description ?? '', /###/);
+		assert.match(sourceRegistry.getTool('fillgen')?.description_ja ?? '', /###/);
+		assert.match(sourceRegistry.getPublicTool('fillgen')?.description ?? '', /###/);
 	});
 
 	it.each([
@@ -167,8 +170,8 @@ describe('shipped outcomes on the directory and detail surfaces', () => {
 	] as const)(
 		'names the startup provider for %s before the tool opens',
 		(slug, service, origin) => {
-			const entry = getTool(slug);
-			const detail = getPublicTool(slug);
+			const entry = sourceRegistry.getTool(slug);
+			const detail = sourceRegistry.getPublicTool(slug);
 			assert.ok(entry && detail);
 			assert.equal(entry.delivery.kind, 'same_origin_static');
 			assert.ok(entry.delivery.privacy?.third_party_origins.includes(origin));
@@ -192,8 +195,8 @@ describe('shipped outcomes on the directory and detail surfaces', () => {
 		['history-quiz', /採点/, /quiz|採点/i, /ヒント|hints/i],
 		['mic-level', /マイク/, /gain/i, /同じ目盛り|mirrors the OBS/i],
 	] as const)('states only the verified result for %s', (slug, ja, summary, misleading) => {
-		const entry = getTool(slug);
-		const detail = getPublicTool(slug);
+		const entry = sourceRegistry.getTool(slug);
+		const detail = sourceRegistry.getPublicTool(slug);
 		assert.ok(entry && detail);
 		assert.match(entry.description_ja, ja);
 		assert.match(detail.description, summary);
@@ -202,8 +205,8 @@ describe('shipped outcomes on the directory and detail surfaces', () => {
 	});
 
 	it('distinguishes Pomodoro pause-resume from reload-restore', () => {
-		const entry = getTool('pomodoro');
-		const detail = getPublicTool('pomodoro');
+		const entry = sourceRegistry.getTool('pomodoro');
+		const detail = sourceRegistry.getPublicTool('pomodoro');
 		assert.ok(entry && detail);
 		assert.match(entry.description_ja, /一時停止.*再開.*残り時間/);
 		assert.match(entry.description_ja, /再読み込み.*区間.*残り時間/);
@@ -230,17 +233,16 @@ describe('Tool Registry — listTools / getTool', () => {
 	});
 
 	it('returns the same Tool instance for a known slug', () => {
-		const tool = getTool('prototype');
+		const tool = getTool('text-counter');
 		assert.ok(tool);
-		assert.equal(tool?.slug, 'prototype');
-		assert.equal(tool?.display_name, 'ProtoType');
+		assert.equal(tool?.slug, 'text-counter');
 		// Issue #861: the exact pin is SHIPPED DATA, not a contract — it
 		// moves whenever the Tool is re-pinned (Issue #817 moved four of
 		// them). The structural fact is that a pin is a full commit SHA.
 		assert.match(
 			tool?.source.pinned_sha ?? '',
 			/^[0-9a-f]{40}$/,
-			'prototype must carry a full 40-char commit SHA',
+			'text-counter must carry a full 40-char commit SHA',
 		);
 	});
 
@@ -282,11 +284,22 @@ describe('Tool Registry — public surface', () => {
 		}
 	});
 
-	it('ProtoType (Issue #81 pilot) is in the public list', () => {
-		// At end of #81, ProtoType is the only public Tool.
-		// As Tool-side fixes land, more entries will graduate here.
-		const publicSlugs = listPublicTools().map((t) => t.slug);
-		assert.ok(publicSlugs.includes('prototype'));
+	it('publishes only Text Counter across the index and detail projections', () => {
+		assert.deepEqual(
+			listAllTools().map((tool) => tool.slug),
+			['text-counter'],
+		);
+		assert.deepEqual(
+			listPublicTools().map((tool) => tool.slug),
+			['text-counter'],
+		);
+		assert.equal(getPublicTool('text-counter')?.entry_html, '/tools/text-counter/app/index.html');
+		for (const slug of ['prototype', 'mic-level', 'does-not-exist']) {
+			assert.equal(getTool(slug), undefined);
+			assert.equal(getPublicTool(slug), undefined);
+			assert.equal(toolRouteSecurityPolicy(`/tools/${slug}/app/index.html`), undefined);
+		}
+		assert.equal(sourceRegistry.getTool('prototype')?.delivery.kind, 'same_origin_static');
 	});
 
 	it('host_disabled Tools never appear in listPublicTools', () => {
@@ -303,7 +316,7 @@ describe('Tool Registry — public surface', () => {
 	});
 
 	it('ProtoType summary strips private fields', () => {
-		const summary = getPublicTool('prototype');
+		const summary = sourceRegistry.getPublicTool('prototype');
 		assert.ok(summary);
 		const keys = Object.keys(summary).sort();
 		assert.deepEqual(keys, [
@@ -323,7 +336,7 @@ describe('Tool Registry — public surface', () => {
 	});
 
 	it('ProtoType summary carries the declared third-party contacts', () => {
-		const summary = getPublicTool('prototype');
+		const summary = sourceRegistry.getPublicTool('prototype');
 		assert.ok(summary);
 		// The declaration, not a derived guess: the route renders exactly
 		// what the manifest says the Tool may contact.
@@ -336,20 +349,20 @@ describe('Tool Registry — public surface', () => {
 	});
 
 	it('a Tool that declares no contact carries the declaration, not its absence', () => {
-		const summary = getPublicTool('readmark');
+		const summary = getPublicTool('text-counter');
 		assert.ok(summary);
 		assert.deepEqual(summary?.privacy?.third_party_origins, []);
 	});
 
 	it('ProtoType summary flattens delivery.iframe without a sandbox (ADR-0020)', () => {
-		const summary = getPublicTool('prototype');
+		const summary = sourceRegistry.getPublicTool('prototype');
 		assert.ok(summary);
 		assert.equal(summary?.iframe.sandbox, undefined);
 		assert.equal(summary?.iframe.referrer_policy, 'no-referrer');
 	});
 
 	it('ProtoType summary carries the canonical /app/ entry_html', () => {
-		const summary = getPublicTool('prototype');
+		const summary = sourceRegistry.getPublicTool('prototype');
 		assert.ok(summary);
 		// Per ADR-0006 §1: artefact namespace is /tools/<slug>/app/
 		assert.equal(summary?.entry_html, '/tools/prototype/app/index.html');
@@ -509,9 +522,9 @@ describe('Tool Registry — listAllTools / show-all policy', () => {
 		assert.equal(registry.getPublicTool('waiting-tool'), undefined);
 	});
 
-	it('readmark is a same_origin_static entry in listAllTools()', () => {
+	it('readmark remains a same_origin_static entry in the source inventory', () => {
 		// Issue #195 also adds readmark as a same_origin_static Tool.
-		const readmark = getTool('readmark');
+		const readmark = sourceRegistry.getTool('readmark');
 		assert.ok(readmark, 'readmark must be present');
 		assert.equal(readmark?.delivery.kind, 'same_origin_static');
 	});
@@ -525,7 +538,7 @@ describe('Tool Registry — per-path security policy (Issue #449)', () => {
 	// `host_disabled`.
 
 	it('grants microphone on the mic-level shell route', () => {
-		const policy = toolRouteSecurityPolicy('/tools/mic-level');
+		const policy = sourceRegistry.toolRouteSecurityPolicy('/tools/mic-level');
 		assert.deepEqual(policy?.grantedPermissions, ['microphone']);
 		// The shell is a host document: keep the host Referrer-Policy.
 		assert.equal(policy?.referrerPolicy, undefined);
@@ -535,21 +548,21 @@ describe('Tool Registry — per-path security policy (Issue #449)', () => {
 		// Forward-looking half of the grant: Static Assets serves this
 		// path, but the resolver must answer the same question for it so
 		// `public/_headers` and the Worker cannot disagree.
-		const policy = toolRouteSecurityPolicy('/tools/mic-level/app/index.html');
+		const policy = sourceRegistry.toolRouteSecurityPolicy('/tools/mic-level/app/index.html');
 		assert.deepEqual(policy?.grantedPermissions, ['microphone']);
 		assert.equal(policy?.referrerPolicy, 'no-referrer');
 	});
 
 	it('leaves a Tool with no declared grant untouched', () => {
-		assert.equal(toolRouteSecurityPolicy('/tools/prototype'), undefined);
+		assert.equal(toolRouteSecurityPolicy('/tools/text-counter'), undefined);
 		assert.equal(
-			toolRouteSecurityPolicy('/tools/prototype/app/index.html')?.grantedPermissions?.length,
+			toolRouteSecurityPolicy('/tools/text-counter/app/index.html')?.grantedPermissions?.length,
 			0,
 		);
 	});
 
 	it('uses the artifact referrer_policy for a served Tool artifact', () => {
-		const policy = toolRouteSecurityPolicy('/tools/prototype/app/assets/index.js');
+		const policy = toolRouteSecurityPolicy('/tools/text-counter/app/assets/index.js');
 		assert.equal(policy?.referrerPolicy, 'no-referrer');
 		assert.deepEqual(policy?.grantedPermissions, []);
 	});
@@ -567,8 +580,8 @@ describe('Tool Registry — per-path security policy (Issue #449)', () => {
 	it('does not let a lookalike slug inherit a grant', () => {
 		// `/tools/mic-level-2` is not `mic-level`; the shell match is
 		// exact-segment, mirroring the Worker's exact-prefix-or-/ guard.
-		assert.equal(toolRouteSecurityPolicy('/tools/mic-level-2'), undefined);
-		assert.equal(toolRouteSecurityPolicy('/toolsfoo/mic-level'), undefined);
+		assert.equal(sourceRegistry.toolRouteSecurityPolicy('/tools/mic-level-2'), undefined);
+		assert.equal(sourceRegistry.toolRouteSecurityPolicy('/toolsfoo/mic-level'), undefined);
 	});
 
 	it('parseGrantedPermissions splits feature names and drops empties', () => {
@@ -582,6 +595,6 @@ describe('Tool Registry — per-path security policy (Issue #449)', () => {
 		// `PublicToolSummary.iframe.allow` is what the route turns into
 		// `<iframe allow=...>`. Issue #465 keeps it optional so the route
 		// renders no attribute at all when the manifest declares none.
-		assert.equal(getPublicTool('prototype')?.iframe.allow, undefined);
+		assert.equal(getPublicTool('text-counter')?.iframe.allow, undefined);
 	});
 });

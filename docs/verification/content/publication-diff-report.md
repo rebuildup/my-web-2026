@@ -10,95 +10,24 @@
 | First-party domain | `rebuildup.dev` |
 | External HTTP boundary | `/.well-known`, `/api/v1`, `/integrations`, `/media`, `/oauth`, `/robots.txt`, `/sitemap.xml`, `/webhooks` |
 | Declared surfaces | 25 |
-| Publicly reachable surfaces | 18 |
-| Sitemap target URLs | 80 |
-| Publicly reachable URLs (surface + Static Assets) | 106 |
+| Publicly reachable surfaces | 11 |
+| Sitemap target URLs | 9 |
+| Publicly reachable URLs (surface + Static Assets) | 16 |
 | External hosts | 64 |
 | First-party hosts | 0 |
-| Approved transition | 29 finding(s) |
-| Verdict of the approved transition | **review** |
+| Approved transition | 101 finding(s) |
+| Verdict of the approved transition | **fail** |
 
 ## Sitemap targets (what this release asks crawlers for)
 
 - `/`
 - `/about`
 - `/contact`
-- `/design-system`
 - `/portfolio`
-- `/portfolio/ac-test`
-- `/portfolio/ae-a8n`
-- `/portfolio/ae-devtools`
-- `/portfolio/ae-test`
-- `/portfolio/alice`
-- `/portfolio/aulymo-v01`
-- `/portfolio/aulymo-v02`
-- `/portfolio/aulymo-v03`
-- `/portfolio/bansankai`
-- `/portfolio/baramoji`
-- `/portfolio/blue-white-design`
-- `/portfolio/border`
-- `/portfolio/cclub-brochure-2024`
-- `/portfolio/cclub-brochure-2025`
-- `/portfolio/ch4nge`
-- `/portfolio/code-type`
-- `/portfolio/design-001`
-- `/portfolio/dounika`
-- `/portfolio/flashbeat`
-- `/portfolio/flashbeat-bgm`
-- `/portfolio/flashbeat-op`
-- `/portfolio/flashbeat-v02`
-- `/portfolio/foldlayers`
-- `/portfolio/herdr-plugins`
-- `/portfolio/herdr-t3`
-- `/portfolio/homura`
-- `/portfolio/hurahu`
-- `/portfolio/icon-tegaki-anime`
 - `/portfolio/ido-bata-server-bot`
-- `/portfolio/ido-bata-website`
-- `/portfolio/isogasii-demo`
-- `/portfolio/isogasii-editor`
-- `/portfolio/kaben`
-- `/portfolio/kakumei`
-- `/portfolio/kosen-fes-2025`
-- `/portfolio/kosen-fes2025-ending`
-- `/portfolio/kosen-procon-pv`
-- `/portfolio/lhaplus`
-- `/portfolio/liteglow`
-- `/portfolio/looker`
-- `/portfolio/m5-clock`
-- `/portfolio/mawaru`
-- `/portfolio/meikai`
-- `/portfolio/moumoku`
-- `/portfolio/multislicer`
-- `/portfolio/my-first-blender`
-- `/portfolio/my-sns-icon`
-- `/portfolio/my-web-2025`
-- `/portfolio/my-web-2026`
-- `/portfolio/netu`
-- `/portfolio/nulloto`
-- `/portfolio/oneself`
-- `/portfolio/ooame`
-- `/portfolio/pomodoroom`
-- `/portfolio/propose`
-- `/portfolio/prototype`
-- `/portfolio/prototype-brochure`
-- `/portfolio/react-compiler-marker-cli`
-- `/portfolio/red-black-design`
-- `/portfolio/reel-2024`
 - `/portfolio/reel-2025`
-- `/portfolio/rgbdelay`
-- `/portfolio/seishun`
-- `/portfolio/sep-color`
-- `/portfolio/shinkansen`
-- `/portfolio/stretch-v01`
-- `/portfolio/stretch-v02`
-- `/portfolio/tegaki-anime`
-- `/portfolio/tokimeki`
-- `/portfolio/ty-plus`
 - `/portfolio/ube-kosen-map`
 - `/portfolio/ugoita`
-- `/portfolio/usoto`
-- `/portfolio/yukikate`
 - `/tools`
 
 ## Publicly reachable URLs (the compared surface)
@@ -109,16 +38,64 @@ Assets serve out of `public/`. Shrinking this list is what `E001` fails on.
 
 - `/`
 - `/about`
-- `/activity`
 - `/admin/invitations/accept`
 - `/admin/login`
-- `/commission`
 - `/contact`
+- `/links`
+- `/portfolio`
+- `/portfolio/ido-bata-server-bot`
+- `/portfolio/reel-2025`
+- `/portfolio/ube-kosen-map`
+- `/portfolio/ugoita`
+- `/privacy`
+- `/share/procon2026/`
+- `/tools`
+- `/tools/text-counter`
+- `/tools/text-counter/app/index.html`
+
+## Declared surfaces
+
+| Surface | Path | Classification | Sitemap | Basis |
+| --- | --- | --- | --- | --- |
+| `/` | `/` | public | yes | `src/routes/index.tsx` |
+| `/__root__` | — | internal | no | `src/routes/__root.tsx` |
+| `/about` | `/about` | public | yes | `src/routes/about.tsx` |
+| `/activity` | `/activity` | internal | no | `src/routes/activity.tsx` |
+| `/admin` | `/admin` | internal | no | `src/routes/admin.tsx` |
+| `/admin/` | — | internal | no | `src/routes/admin.index.tsx` |
+| `/admin/emoji-catalog` | `/admin/emoji-catalog` | internal | no | `src/routes/admin.emoji-catalog.tsx` |
+| `/admin/images` | `/admin/images` | internal | no | `src/routes/admin.images.tsx` |
+| `/admin/invitations` | `/admin/invitations` | internal | no | `src/routes/admin.invitations.tsx` |
+| `/admin/invitations/accept` | `/admin/invitations/accept` | public | no | `src/routes/admin.invitations_.accept.tsx` |
+| `/admin/keys` | `/admin/keys` | internal | no | `src/routes/admin.keys.tsx` |
+| `/admin/login` | `/admin/login` | public | no | `src/routes/admin.login.tsx` |
+| `/commission` | `/commission` | internal | no | `src/routes/commission.tsx` |
+| `/contact` | `/contact` | public | yes | `src/routes/contact.tsx` |
+| `/design-system` | `/design-system` | internal | no | `src/routes/design-system.tsx` |
+| `/keyboard` | `/keyboard` | internal | no | `src/routes/keyboard.tsx` |
+| `/links` | `/links` | public | no | `src/routes/links.tsx` |
+| `/now` | `/now` | internal | no | `src/routes/now.tsx` |
+| `/portfolio/` | `/portfolio` | public | yes | `src/routes/portfolio/index.tsx` |
+| `/portfolio/$slug` | — | public | yes | `src/routes/portfolio/$slug.tsx` |
+| `/privacy` | `/privacy` | public | no | `src/routes/privacy.tsx` |
+| `/projects/dotfiles` | `/projects/dotfiles` | internal | no | `src/routes/projects.dotfiles.tsx` |
+| `/stack` | `/stack` | internal | no | `src/routes/stack.tsx` |
+| `/tools/` | `/tools` | public | yes | `src/routes/tools.index.tsx` |
+| `/tools/$slug` | — | public | no | `src/routes/tools.$slug.tsx` |
+
+## Approved transition against the previous snapshot
+
+### Added public URLs (1)
+
+- `/tools/text-counter/app/index.html`
+
+### Removed public URLs (91)
+
+- `/activity`
+- `/commission`
 - `/design-system`
 - `/keyboard`
-- `/links`
 - `/now`
-- `/portfolio`
 - `/portfolio/ac-test`
 - `/portfolio/ae-a8n`
 - `/portfolio/ae-devtools`
@@ -147,7 +124,6 @@ Assets serve out of `public/`. Shrinking this list is what `E001` fails on.
 - `/portfolio/homura`
 - `/portfolio/hurahu`
 - `/portfolio/icon-tegaki-anime`
-- `/portfolio/ido-bata-server-bot`
 - `/portfolio/ido-bata-website`
 - `/portfolio/isogasii-demo`
 - `/portfolio/isogasii-editor`
@@ -179,7 +155,6 @@ Assets serve out of `public/`. Shrinking this list is what `E001` fails on.
 - `/portfolio/react-compiler-marker-cli`
 - `/portfolio/red-black-design`
 - `/portfolio/reel-2024`
-- `/portfolio/reel-2025`
 - `/portfolio/rgbdelay`
 - `/portfolio/seishun`
 - `/portfolio/sep-color`
@@ -189,15 +164,10 @@ Assets serve out of `public/`. Shrinking this list is what `E001` fails on.
 - `/portfolio/tegaki-anime`
 - `/portfolio/tokimeki`
 - `/portfolio/ty-plus`
-- `/portfolio/ube-kosen-map`
-- `/portfolio/ugoita`
 - `/portfolio/usoto`
 - `/portfolio/yukikate`
-- `/privacy`
 - `/projects/dotfiles`
-- `/share/procon2026/`
 - `/stack`
-- `/tools`
 - `/tools/ae-expression`
 - `/tools/business-mail-block`
 - `/tools/code-type-p5`
@@ -212,47 +182,6 @@ Assets serve out of `public/`. Shrinking this list is what `E001` fails on.
 - `/tools/readmark`
 - `/tools/sequential-png-preview`
 - `/tools/svg2tsx`
-- `/tools/text-counter`
-
-## Declared surfaces
-
-| Surface | Path | Classification | Sitemap | Basis |
-| --- | --- | --- | --- | --- |
-| `/` | `/` | public | yes | `src/routes/index.tsx` |
-| `/__root__` | — | internal | no | `src/routes/__root.tsx` |
-| `/about` | `/about` | public | yes | `src/routes/about.tsx` |
-| `/activity` | `/activity` | public | no | `src/routes/activity.tsx` |
-| `/admin` | `/admin` | internal | no | `src/routes/admin.tsx` |
-| `/admin/` | — | internal | no | `src/routes/admin.index.tsx` |
-| `/admin/emoji-catalog` | `/admin/emoji-catalog` | internal | no | `src/routes/admin.emoji-catalog.tsx` |
-| `/admin/images` | `/admin/images` | internal | no | `src/routes/admin.images.tsx` |
-| `/admin/invitations` | `/admin/invitations` | internal | no | `src/routes/admin.invitations.tsx` |
-| `/admin/invitations/accept` | `/admin/invitations/accept` | public | no | `src/routes/admin.invitations_.accept.tsx` |
-| `/admin/keys` | `/admin/keys` | internal | no | `src/routes/admin.keys.tsx` |
-| `/admin/login` | `/admin/login` | public | no | `src/routes/admin.login.tsx` |
-| `/commission` | `/commission` | public | no | `src/routes/commission.tsx` |
-| `/contact` | `/contact` | public | yes | `src/routes/contact.tsx` |
-| `/design-system` | `/design-system` | public | yes | `src/routes/design-system.tsx` |
-| `/keyboard` | `/keyboard` | public | no | `src/routes/keyboard.tsx` |
-| `/links` | `/links` | public | no | `src/routes/links.tsx` |
-| `/now` | `/now` | public | no | `src/routes/now.tsx` |
-| `/portfolio/` | `/portfolio` | public | yes | `src/routes/portfolio/index.tsx` |
-| `/portfolio/$slug` | — | public | yes | `src/routes/portfolio/$slug.tsx` |
-| `/privacy` | `/privacy` | public | no | `src/routes/privacy.tsx` |
-| `/projects/dotfiles` | `/projects/dotfiles` | public | no | `src/routes/projects.dotfiles.tsx` |
-| `/stack` | `/stack` | public | no | `src/routes/stack.tsx` |
-| `/tools/` | `/tools` | public | yes | `src/routes/tools.index.tsx` |
-| `/tools/$slug` | — | public | no | `src/routes/tools.$slug.tsx` |
-
-## Approved transition against the previous snapshot
-
-### Added public URLs (0)
-
-- (none)
-
-### Removed public URLs (0)
-
-- (none)
 
 ### Added external hosts (0)
 
@@ -283,8 +212,7 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `http://www.apache.org/licenses/LICENSE-2.0` | `www.apache.org` | external / id | `public/share/procon2026/index.html` |
 | `http://www.sitemaps.org/schemas/sitemap/0.9` | `www.sitemaps.org` | external / id | `src/http/seo/README.md`, `src/http/seo/sitemap.ts` |
 | `http://www.w3.org/1999/xhtml` | `www.w3.org` | external / id | `src/http/seo/README.md`, `src/http/seo/sitemap.ts` |
-| `http://www.w3.org/1999/xlink` | `www.w3.org` | external / id | `external/prototype/public/vite.svg` |
-| `http://www.w3.org/2000/svg` | `www.w3.org` | external / id | `external/prototype/public/vite.svg`, `external/readmark/public/favicon.svg`, `public/cursor.svg`, `public/favicon.svg`, `public/github-profile/skills/aftereffects.svg`, `public/github-profile/skills/androidstudio-dark.svg`, `public/github-profile/skills/androidstudio-light.svg`, `public/github-profile/skills/bash-dark.svg`, `public/github-profile/skills/bash-light.svg`, `public/github-profile/skills/blender-dark.svg`, `public/github-profile/skills/blender-light.svg`, `public/github-profile/skills/bun-dark.svg`, `public/github-profile/skills/bun-light.svg`, `public/github-profile/skills/c.svg`, `public/github-profile/skills/cloudflare-dark.svg`, `public/github-profile/skills/cloudflare-light.svg`, `public/github-profile/skills/cpp.svg`, `public/github-profile/skills/csharp.svg`, `public/github-profile/skills/css.svg`, `public/github-profile/skills/debian-dark.svg`, `public/github-profile/skills/debian-light.svg`, `public/github-profile/skills/dotnet.svg`, `public/github-profile/skills/figma-dark.svg`, `public/github-profile/skills/figma-light.svg`, `public/github-profile/skills/gcp-dark.svg`, `public/github-profile/skills/gcp-light.svg`, `public/github-profile/skills/git.svg`, `public/github-profile/skills/github-dark.svg`, `public/github-profile/skills/github-light.svg`, `public/github-profile/skills/golang.svg`, `public/github-profile/skills/gradle-dark.svg`, `public/github-profile/skills/gradle-light.svg`, `public/github-profile/skills/html.svg`, `public/github-profile/skills/illustrator.svg`, `public/github-profile/skills/javascript.svg`, `public/github-profile/skills/linux-dark.svg`, `public/github-profile/skills/linux-light.svg`, `public/github-profile/skills/markdown-dark.svg`, `public/github-profile/skills/markdown-light.svg`, `public/github-profile/skills/nextjs-dark.svg`, `public/github-profile/skills/nextjs-light.svg`, `public/github-profile/skills/nodejs-dark.svg`, `public/github-profile/skills/nodejs-light.svg`, `public/github-profile/skills/notion-dark.svg`, `public/github-profile/skills/notion-light.svg`, `public/github-profile/skills/npm-dark.svg`, `public/github-profile/skills/npm-light.svg`, `public/github-profile/skills/p5js.svg`, `public/github-profile/skills/photoshop.svg`, `public/github-profile/skills/pnpm-dark.svg`, `public/github-profile/skills/pnpm-light.svg`, `public/github-profile/skills/powershell-dark.svg`, `public/github-profile/skills/powershell-light.svg`, `public/github-profile/skills/premiere.svg`, `public/github-profile/skills/python-dark.svg`, `public/github-profile/skills/python-light.svg`, `public/github-profile/skills/react-dark.svg`, `public/github-profile/skills/react-light.svg`, `public/github-profile/skills/rust.svg`, `public/github-profile/skills/sass.svg`, `public/github-profile/skills/sqlite.svg`, `public/github-profile/skills/supabase-dark.svg`, `public/github-profile/skills/supabase-light.svg`, `public/github-profile/skills/swift.svg`, `public/github-profile/skills/tailwind-dark.svg`, `public/github-profile/skills/tailwind-light.svg`, `public/github-profile/skills/typescript.svg`, `public/github-profile/skills/ubuntu-dark.svg`, `public/github-profile/skills/ubuntu-light.svg`, `public/github-profile/skills/unity-dark.svg`, `public/github-profile/skills/unity-light.svg`, `public/github-profile/skills/vercel-dark.svg`, `public/github-profile/skills/vercel-light.svg`, `public/github-profile/skills/visualstudio-dark.svg`, `public/github-profile/skills/visualstudio-light.svg`, `public/github-profile/skills/vite-dark.svg`, `public/github-profile/skills/vite-light.svg`, `public/github-profile/skills/vscode-dark.svg`, `public/github-profile/skills/vscode-light.svg`, `public/github-profile/skills/xd.svg`, `public/github-profile/stack/dark-desktop.svg`, `public/github-profile/stack/dark-mobile.svg`, `public/github-profile/stack/light-desktop.svg`, `public/github-profile/stack/light-mobile.svg`, `src/editorial/primitives/media/Symbol.tsx`, `src/home/chrome/mark.tsx`, `src/home/reactions/controls/share.tsx`, `src/http/github-profile/data/bands.ts`, `src/http/github-profile/data/status.ts`, `src/http/github-profile/render/card.ts`, `src/http/github-profile/route.ts`, `src/http/github-profile/surfaces/activity.ts`, `src/http/github-profile/surfaces/current.ts`, `src/http/github-profile/surfaces/now.ts`, `src/http/github-profile/surfaces/presence.ts`, `src/http/github-profile/works/stack.ts`, `src/http/github-readme-stats/router.ts`, `src/tools/manifest.json`, `src/vendor/github-readme-stats-fast/cards/streak-card.ts`, `src/vendor/github-readme-stats-fast/common/Card.ts`, `src/vendor/github-readme-stats-fast/common/utils.ts` |
+| `http://www.w3.org/2000/svg` | `www.w3.org` | external / id | `public/cursor.svg`, `public/favicon.svg`, `public/github-profile/skills/aftereffects.svg`, `public/github-profile/skills/androidstudio-dark.svg`, `public/github-profile/skills/androidstudio-light.svg`, `public/github-profile/skills/bash-dark.svg`, `public/github-profile/skills/bash-light.svg`, `public/github-profile/skills/blender-dark.svg`, `public/github-profile/skills/blender-light.svg`, `public/github-profile/skills/bun-dark.svg`, `public/github-profile/skills/bun-light.svg`, `public/github-profile/skills/c.svg`, `public/github-profile/skills/cloudflare-dark.svg`, `public/github-profile/skills/cloudflare-light.svg`, `public/github-profile/skills/cpp.svg`, `public/github-profile/skills/csharp.svg`, `public/github-profile/skills/css.svg`, `public/github-profile/skills/debian-dark.svg`, `public/github-profile/skills/debian-light.svg`, `public/github-profile/skills/dotnet.svg`, `public/github-profile/skills/figma-dark.svg`, `public/github-profile/skills/figma-light.svg`, `public/github-profile/skills/gcp-dark.svg`, `public/github-profile/skills/gcp-light.svg`, `public/github-profile/skills/git.svg`, `public/github-profile/skills/github-dark.svg`, `public/github-profile/skills/github-light.svg`, `public/github-profile/skills/golang.svg`, `public/github-profile/skills/gradle-dark.svg`, `public/github-profile/skills/gradle-light.svg`, `public/github-profile/skills/html.svg`, `public/github-profile/skills/illustrator.svg`, `public/github-profile/skills/javascript.svg`, `public/github-profile/skills/linux-dark.svg`, `public/github-profile/skills/linux-light.svg`, `public/github-profile/skills/markdown-dark.svg`, `public/github-profile/skills/markdown-light.svg`, `public/github-profile/skills/nextjs-dark.svg`, `public/github-profile/skills/nextjs-light.svg`, `public/github-profile/skills/nodejs-dark.svg`, `public/github-profile/skills/nodejs-light.svg`, `public/github-profile/skills/notion-dark.svg`, `public/github-profile/skills/notion-light.svg`, `public/github-profile/skills/npm-dark.svg`, `public/github-profile/skills/npm-light.svg`, `public/github-profile/skills/p5js.svg`, `public/github-profile/skills/photoshop.svg`, `public/github-profile/skills/pnpm-dark.svg`, `public/github-profile/skills/pnpm-light.svg`, `public/github-profile/skills/powershell-dark.svg`, `public/github-profile/skills/powershell-light.svg`, `public/github-profile/skills/premiere.svg`, `public/github-profile/skills/python-dark.svg`, `public/github-profile/skills/python-light.svg`, `public/github-profile/skills/react-dark.svg`, `public/github-profile/skills/react-light.svg`, `public/github-profile/skills/rust.svg`, `public/github-profile/skills/sass.svg`, `public/github-profile/skills/sqlite.svg`, `public/github-profile/skills/supabase-dark.svg`, `public/github-profile/skills/supabase-light.svg`, `public/github-profile/skills/swift.svg`, `public/github-profile/skills/tailwind-dark.svg`, `public/github-profile/skills/tailwind-light.svg`, `public/github-profile/skills/typescript.svg`, `public/github-profile/skills/ubuntu-dark.svg`, `public/github-profile/skills/ubuntu-light.svg`, `public/github-profile/skills/unity-dark.svg`, `public/github-profile/skills/unity-light.svg`, `public/github-profile/skills/vercel-dark.svg`, `public/github-profile/skills/vercel-light.svg`, `public/github-profile/skills/visualstudio-dark.svg`, `public/github-profile/skills/visualstudio-light.svg`, `public/github-profile/skills/vite-dark.svg`, `public/github-profile/skills/vite-light.svg`, `public/github-profile/skills/vscode-dark.svg`, `public/github-profile/skills/vscode-light.svg`, `public/github-profile/skills/xd.svg`, `public/github-profile/stack/dark-desktop.svg`, `public/github-profile/stack/dark-mobile.svg`, `public/github-profile/stack/light-desktop.svg`, `public/github-profile/stack/light-mobile.svg`, `src/editorial/primitives/media/Symbol.tsx`, `src/home/chrome/mark.tsx`, `src/home/reactions/controls/share.tsx`, `src/http/github-profile/data/bands.ts`, `src/http/github-profile/data/status.ts`, `src/http/github-profile/render/card.ts`, `src/http/github-profile/route.ts`, `src/http/github-profile/surfaces/activity.ts`, `src/http/github-profile/surfaces/current.ts`, `src/http/github-profile/surfaces/now.ts`, `src/http/github-profile/surfaces/presence.ts`, `src/http/github-profile/works/stack.ts`, `src/http/github-readme-stats/router.ts`, `src/tools/manifest.json`, `src/vendor/github-readme-stats-fast/cards/streak-card.ts`, `src/vendor/github-readme-stats-fast/common/Card.ts`, `src/vendor/github-readme-stats-fast/common/utils.ts` |
 | `https://*.analytics.google.com` | `*.analytics.google.com` | external | `src/http/policy/contentSecurity.ts` |
 | `https://*.google-analytics.com` | `*.google-analytics.com` | external | `src/http/policy/contentSecurity.ts` |
 | `https://*.googletagmanager.com` | `*.googletagmanager.com` | external | `src/http/policy/contentSecurity.ts` |
@@ -316,9 +244,8 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://example.com/frame` | `example.com` | external | `src/portfolio/fixtures/markdown/hostile.md` |
 | `https://example.com/image.svg` | `example.com` | external | `src/tools/manifest.json` |
 | `https://example.com/safe` | `example.com` | external | `src/portfolio/fixtures/markdown/hostile.md` |
-| `https://fonts.googleapis.com` | `fonts.googleapis.com` | external | `external/prototype/index.html`, `src/tools/manifest.json` |
-| `https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100..900&family=Shippori+Antique+B1&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic&display=swap` | `fonts.googleapis.com` | external | `external/prototype/index.html` |
-| `https://fonts.gstatic.com` | `fonts.gstatic.com` | external | `external/prototype/index.html`, `src/tools/manifest.json` |
+| `https://fonts.googleapis.com` | `fonts.googleapis.com` | external | `src/tools/manifest.json` |
+| `https://fonts.gstatic.com` | `fonts.gstatic.com` | external | `src/tools/manifest.json` |
 | `https://github.com` | `github.com` | external | `src/home/feed/live/state.ts`, `src/keyboard/components/KeyboardPage.tsx`, `src/routes/activity/assemble.ts` |
 | `https://github.com/Pranesh-2005/github-readme-stats-fast` | `github.com` | external | `src/vendor/github-readme-stats-fast/PROVENANCE.md` |
 | `https://github.com/Pranesh-2005/github-readme-stats-fast.git` | `github.com` | external | `src/vendor/github-readme-stats-fast/PROVENANCE.md` |
@@ -522,7 +449,7 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://twitter.com/complexivetunes/status/1842760522137297009` | `twitter.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://twitter.com/intent/tweet?text=` | `twitter.com` | external | `src/home/reactions/controls/share.tsx` |
 | `https://twitter.com/snzkuo/status/1962833748761976865` | `twitter.com` | external | `src/portfolio/notion/snapshot.json` |
-| `https://use.typekit.net` | `use.typekit.net` | external | `external/prototype/index.html`, `src/tools/manifest.json` |
+| `https://use.typekit.net` | `use.typekit.net` | external | `src/tools/manifest.json` |
 | `https://via.placeholder.com` | `via.placeholder.com` | external | `src/tools/manifest.json` |
 | `https://via.placeholder.com/300?text=Image+Error` | `via.placeholder.com` | external | `src/tools/manifest.json` |
 | `https://www.duolingo.com/profile/samuido` | `www.duolingo.com` | external | `src/about/profile/links.ts` |
@@ -660,33 +587,105 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 
 ## Findings in the approved transition
 
-- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md
-- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#agent-configuration
-- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#agent-launcher-agent-router
-- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#decisions-and-research
-- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#layout
-- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#principles
-- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0001.md
-- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0002.md
-- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0003.md
-- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0004.md
-- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0005.md
-- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0006.md
-- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0007.md
-- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0008.md
-- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0034.md
-- **WARN** `W003 external-url-removed` External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md
-- **WARN** `W003 external-url-removed` External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#agent-configuration
-- **WARN** `W003 external-url-removed` External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#agent-launcher-agent
-- **WARN** `W003 external-url-removed` External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#decisions-and-research
-- **WARN** `W003 external-url-removed` External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#layout
-- **WARN** `W003 external-url-removed` External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#principles
-- **WARN** `W003 external-url-removed` External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0001.md
-- **WARN** `W003 external-url-removed` External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0002.md
-- **WARN** `W003 external-url-removed` External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0003.md
-- **WARN** `W003 external-url-removed` External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0004.md
-- **WARN** `W003 external-url-removed` External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0005.md
-- **WARN** `W003 external-url-removed` External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0006.md
-- **WARN** `W003 external-url-removed` External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0007.md
-- **WARN** `W003 external-url-removed` External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0008.md
+- **ERROR** `E001 removed-public-url` Public URL /activity disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /commission disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /design-system disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /keyboard disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /now disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/ac-test disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/ae-a8n disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/ae-devtools disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/ae-test disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/alice disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/aulymo-v01 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/aulymo-v02 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/aulymo-v03 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/bansankai disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/baramoji disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/blue-white-design disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/border disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/cclub-brochure-2024 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/cclub-brochure-2025 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/ch4nge disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/code-type disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/design-001 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/dounika disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/flashbeat disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/flashbeat-bgm disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/flashbeat-op disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/flashbeat-v02 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/foldlayers disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/herdr-plugins disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/herdr-t3 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/homura disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/hurahu disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/icon-tegaki-anime disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/ido-bata-website disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/isogasii-demo disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/isogasii-editor disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/kaben disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/kakumei disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/kosen-fes-2025 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/kosen-fes2025-ending disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/kosen-procon-pv disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/lhaplus disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/liteglow disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/looker disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/m5-clock disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/mawaru disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/meikai disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/moumoku disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/multislicer disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/my-first-blender disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/my-sns-icon disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/my-web-2025 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/my-web-2026 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/netu disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/nulloto disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/oneself disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/ooame disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/pomodoroom disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/propose disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/prototype disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/prototype-brochure disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/react-compiler-marker-cli disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/red-black-design disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/reel-2024 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/rgbdelay disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/seishun disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/sep-color disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/shinkansen disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/stretch-v01 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/stretch-v02 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/tegaki-anime disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/tokimeki disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/ty-plus disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/usoto disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/yukikate disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /projects/dotfiles disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /stack disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /tools/ae-expression disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /tools/business-mail-block disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /tools/code-type-p5 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /tools/color-palette disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /tools/fillgen disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /tools/history-quiz disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /tools/mic-level disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /tools/pi-game disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /tools/pomodoro disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /tools/prototype disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /tools/qr-generator disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /tools/readmark disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /tools/sequential-png-preview disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E001 removed-public-url` Public URL /tools/svg2tsx disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
+- **ERROR** `E002 public-surface-withdrawn` Surface /activity moved public -> internal. Withdrawing a public surface also removes its URLs; confirm that is intended.
+- **ERROR** `E002 public-surface-withdrawn` Surface /commission moved public -> internal. Withdrawing a public surface also removes its URLs; confirm that is intended.
+- **ERROR** `E002 public-surface-withdrawn` Surface /design-system moved public -> internal. Withdrawing a public surface also removes its URLs; confirm that is intended.
+- **ERROR** `E002 public-surface-withdrawn` Surface /keyboard moved public -> internal. Withdrawing a public surface also removes its URLs; confirm that is intended.
+- **ERROR** `E002 public-surface-withdrawn` Surface /now moved public -> internal. Withdrawing a public surface also removes its URLs; confirm that is intended.
+- **ERROR** `E002 public-surface-withdrawn` Surface /projects/dotfiles moved public -> internal. Withdrawing a public surface also removes its URLs; confirm that is intended.
+- **ERROR** `E002 public-surface-withdrawn` Surface /stack moved public -> internal. Withdrawing a public surface also removes its URLs; confirm that is intended.
+- **WARN** `W003 external-url-removed` External URL removed: http://www.w3.org/1999/xlink
+- **WARN** `W003 external-url-removed` External URL removed: https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100..900&family=Shippori+Antique+B1&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic&display=swap
+- **WARN** `W004 public-url-added` Public URL added: /tools/text-counter/app/index.html
 

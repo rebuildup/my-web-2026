@@ -1,5 +1,5 @@
 import { normaliseRouterPathname } from './path.ts';
-import selection from './publication.json';
+import selection from './publication.json' with { type: 'json' };
 
 export function isPublishedProject(slug: string): boolean {
 	return selection.projects.includes(slug);

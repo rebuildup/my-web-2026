@@ -1,3 +1,4 @@
+import { isPublishedTool } from '../i18n/router/publication.ts';
 import { resolveToolFrameSrc } from './embed/policy.ts';
 import type { ToolHostMessageDeclaration, ToolIframeDeclaration } from './embed/policy.ts';
 import type { ToolPrivacyDeclaration, ToolPrivacyPurpose } from './embed/privacy.ts';
@@ -239,8 +240,6 @@ const manifest = manifestJson as Manifest;
  * embeddable surface — the iframe shell can only mount a Tool that
  * has an actual `entry_html` / `external_url` to render.
  *
- * Note: this filter is only used by the iframe shell route now.
- * The `/tools` index page switched to `listAllTools()` per #195.
  */
 const PUBLIC_DELIVERY_KINDS = new Set<ManifestTool['delivery']['kind']>([
 	'same_origin_static',
@@ -302,26 +301,22 @@ export function createToolRegistry(manifest: Manifest): ToolRegistry {
 	return registry;
 }
 
-/** The registry over the SHIPPED manifest. */
-const shippedRegistry = createToolRegistry(manifest);
+const shippedRegistry = createToolRegistry({
+	...manifest,
+	tools: manifest.tools.filter(
+		(tool) => isPublishedTool(tool.slug) && PUBLIC_DELIVERY_KINDS.has(tool.delivery.kind),
+	),
+});
 
 /**
- * All Tools known to the registry, including `host_disabled` ones.
- *
- * Issue #195 (2026-09-29) flipped the `/tools` index to show every
- * manifest entry, so this is now the canonical "show-all" surface
- * for index consumers. Routes that need the embeddable-only subset
- * must call `listPublicTools()` instead.
+ * All Tools published by this release. The source manifest also inventories withheld tools.
  */
 export function listAllTools(): readonly ManifestTool[] {
 	return shippedRegistry.listAllTools();
 }
 
 /**
- * @deprecated Prefer `listAllTools()` for show-all consumers
- * (e.g. the `/tools` index after #195) and `listPublicTools()` for
- * embeddable-only consumers (e.g. the iframe shell route). This
- * alias is retained so existing callers keep compiling.
+ * @deprecated Prefer `listAllTools()` for release entries or `listPublicTools()` for public summaries.
  */
 export function listTools(): readonly ManifestTool[] {
 	return shippedRegistry.listTools();
@@ -334,8 +329,6 @@ export function getTool(slug: string): ManifestTool | undefined {
 
 /**
  * Embeddable Tools (the iframe shell route renders exactly these).
- * The `/tools` index page lists more than this — see
- * `listAllTools()` and Issue #195.
  */
 export function listPublicTools(): readonly PublicToolSummary[] {
 	return shippedRegistry.listPublicTools();

@@ -58,9 +58,9 @@ describe('isActiveRoute — public nav active-route predicate', () => {
 		expect(isActiveRoute('/portfolio', '/about')).toBe(false);
 	});
 
-	it('PUBLIC_NAV_ITEMS covers the documented canonical roster', () => {
+	it('PUBLIC_NAV_ITEMS covers only the published navigation roster', () => {
 		const targets = PUBLIC_NAV_ITEMS.map((i) => i.to);
-		expect(targets).toEqual(['/', '/portfolio', '/tools', '/about', '/contact', '/design-system']);
+		expect(targets).toEqual(['/', '/portfolio', '/tools', '/about', '/contact']);
 	});
 });
 

@@ -322,7 +322,10 @@ test('the shipped matrix is non-empty, uniquely keyed, and shape-valid', () => {
 
 test('open decisions are recorded, not silently tolerated', () => {
 	const open = openDecisions();
-	assert.ok(open.length >= 3, 'the known-imperfect rows must stay visible');
+	assert.deepEqual(open.map((entry) => entry.id).sort(), [
+		'admin-invitations-accept-invalid-token',
+		'portfolio-loader-failure',
+	]);
 	for (const entry of open) {
 		assert.match(entry.openDecision, /error-state-gallery\.md §7/);
 	}

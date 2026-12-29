@@ -52,4 +52,16 @@ describe('collectToolShippedSources — what counts as a checkout', () => {
 		assert.equal(files.length, 1);
 		assert.ok(files[0].text.includes('https://a.example/x'));
 	});
+
+	it('audits only selected source and still requires the selected checkout', () => {
+		const selected = collectToolShippedSources(manifest, root, ['present']);
+		assert.deepEqual(
+			selected.files.map((entry) => entry.path),
+			['external/present/index.html'],
+		);
+		assert.deepEqual(selected.missing, []);
+		assert.deepEqual(collectToolShippedSources(manifest, root, ['empty']).missing, [
+			'external/empty',
+		]);
+	});
 });

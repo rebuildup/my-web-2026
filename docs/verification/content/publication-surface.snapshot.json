@@ -57,16 +57,14 @@
 			{
 				"id": "/activity",
 				"path": "/activity",
-				"classification": "public",
+				"classification": "internal",
 				"sitemap": false,
 				"dynamic": null,
 				"files": [
 					"src/routes/activity.tsx"
 				],
-				"urls": [
-					"/activity"
-				],
-				"reason": "Public unified activity timeline (Issue #352); composes the GitHub public projection and the public portfolio index through the src/activity adapters at request time, is linked from the home site guide, and is not a sitemap target."
+				"urls": [],
+				"reason": "Withheld from this release"
 			},
 			{
 				"id": "/admin",
@@ -181,16 +179,14 @@
 			{
 				"id": "/commission",
 				"path": "/commission",
-				"classification": "public",
+				"classification": "internal",
 				"sitemap": false,
 				"dynamic": null,
 				"files": [
 					"src/routes/commission.tsx"
 				],
-				"urls": [
-					"/commission"
-				],
-				"reason": "Public commission-intake status page (Issue #390); renders the committed src/contact/commission/logic.ts inventory, is linked from /about, /contact and /links, and is not a sitemap target while intake is parked."
+				"urls": [],
+				"reason": "Withheld from this release"
 			},
 			{
 				"id": "/contact",
@@ -209,30 +205,26 @@
 			{
 				"id": "/design-system",
 				"path": "/design-system",
-				"classification": "public",
-				"sitemap": true,
+				"classification": "internal",
+				"sitemap": false,
 				"dynamic": null,
 				"files": [
 					"src/routes/design-system.tsx"
 				],
-				"urls": [
-					"/design-system"
-				],
-				"reason": "Public, canonical, nav-linked showcase — it satisfies the same membership rule the sitemap generator applies, so it is a sitemap target."
+				"urls": [],
+				"reason": "Withheld from this release"
 			},
 			{
 				"id": "/keyboard",
 				"path": "/keyboard",
-				"classification": "public",
+				"classification": "internal",
 				"sitemap": false,
 				"dynamic": null,
 				"files": [
 					"src/routes/keyboard.tsx"
 				],
-				"urls": [
-					"/keyboard"
-				],
-				"reason": "Read-only keyboard reference; renders the committed source snapshot and is linked from /about, but is not a sitemap target."
+				"urls": [],
+				"reason": "Withheld from this release"
 			},
 			{
 				"id": "/links",
@@ -251,16 +243,14 @@
 			{
 				"id": "/now",
 				"path": "/now",
-				"classification": "public",
+				"classification": "internal",
 				"sitemap": false,
 				"dynamic": null,
 				"files": [
 					"src/routes/now.tsx"
 				],
-				"urls": [
-					"/now"
-				],
-				"reason": "Public full enumeration of the current-project records (Issue #1108); renders the same committed snapshot the home 現在地 section projects, is reached from its see-all link, and is recorded in SITEMAP_EXCLUSIONS as a non-nav destination."
+				"urls": [],
+				"reason": "Withheld from this release"
 			},
 			{
 				"id": "/portfolio/",
@@ -286,80 +276,10 @@
 					"src/routes/portfolio/$slug.tsx"
 				],
 				"urls": [
-					"/portfolio/ac-test",
-					"/portfolio/ae-a8n",
-					"/portfolio/ae-devtools",
-					"/portfolio/ae-test",
-					"/portfolio/alice",
-					"/portfolio/aulymo-v01",
-					"/portfolio/aulymo-v02",
-					"/portfolio/aulymo-v03",
-					"/portfolio/bansankai",
-					"/portfolio/baramoji",
-					"/portfolio/blue-white-design",
-					"/portfolio/border",
-					"/portfolio/cclub-brochure-2024",
-					"/portfolio/cclub-brochure-2025",
-					"/portfolio/ch4nge",
-					"/portfolio/code-type",
-					"/portfolio/design-001",
-					"/portfolio/dounika",
-					"/portfolio/flashbeat",
-					"/portfolio/flashbeat-bgm",
-					"/portfolio/flashbeat-op",
-					"/portfolio/flashbeat-v02",
-					"/portfolio/foldlayers",
-					"/portfolio/herdr-plugins",
-					"/portfolio/herdr-t3",
-					"/portfolio/homura",
-					"/portfolio/hurahu",
-					"/portfolio/icon-tegaki-anime",
 					"/portfolio/ido-bata-server-bot",
-					"/portfolio/ido-bata-website",
-					"/portfolio/isogasii-demo",
-					"/portfolio/isogasii-editor",
-					"/portfolio/kaben",
-					"/portfolio/kakumei",
-					"/portfolio/kosen-fes-2025",
-					"/portfolio/kosen-fes2025-ending",
-					"/portfolio/kosen-procon-pv",
-					"/portfolio/lhaplus",
-					"/portfolio/liteglow",
-					"/portfolio/looker",
-					"/portfolio/m5-clock",
-					"/portfolio/mawaru",
-					"/portfolio/meikai",
-					"/portfolio/moumoku",
-					"/portfolio/multislicer",
-					"/portfolio/my-first-blender",
-					"/portfolio/my-sns-icon",
-					"/portfolio/my-web-2025",
-					"/portfolio/my-web-2026",
-					"/portfolio/netu",
-					"/portfolio/nulloto",
-					"/portfolio/oneself",
-					"/portfolio/ooame",
-					"/portfolio/pomodoroom",
-					"/portfolio/propose",
-					"/portfolio/prototype",
-					"/portfolio/prototype-brochure",
-					"/portfolio/react-compiler-marker-cli",
-					"/portfolio/red-black-design",
-					"/portfolio/reel-2024",
 					"/portfolio/reel-2025",
-					"/portfolio/rgbdelay",
-					"/portfolio/seishun",
-					"/portfolio/sep-color",
-					"/portfolio/shinkansen",
-					"/portfolio/stretch-v01",
-					"/portfolio/stretch-v02",
-					"/portfolio/tegaki-anime",
-					"/portfolio/tokimeki",
-					"/portfolio/ty-plus",
 					"/portfolio/ube-kosen-map",
-					"/portfolio/ugoita",
-					"/portfolio/usoto",
-					"/portfolio/yukikate"
+					"/portfolio/ugoita"
 				],
 				"reason": "Per-project detail. Expands from the published+public slugs of the committed Notion portfolio snapshot unioned with the D1 rows the loader serves; the loader serves `visibility = public` rows only."
 			},
@@ -380,30 +300,26 @@
 			{
 				"id": "/projects/dotfiles",
 				"path": "/projects/dotfiles",
-				"classification": "public",
+				"classification": "internal",
 				"sitemap": false,
 				"dynamic": null,
 				"files": [
 					"src/routes/projects.dotfiles.tsx"
 				],
-				"urls": [
-					"/projects/dotfiles"
-				],
-				"reason": "Public project introduction; renders the committed public-README snapshot and states its own freshness. Deliberately not a nav destination, so it is not advertised through the sitemap inventory."
+				"urls": [],
+				"reason": "Withheld from this release"
 			},
 			{
 				"id": "/stack",
 				"path": "/stack",
-				"classification": "public",
+				"classification": "internal",
 				"sitemap": false,
 				"dynamic": null,
 				"files": [
 					"src/routes/stack.tsx"
 				],
-				"urls": [
-					"/stack"
-				],
-				"reason": "Public development-stack reference (Issue #381); renders the committed src/routes/profiles/ article data with versions resolved from package.json and quality/profile.yaml, is linked from /about, and is not a sitemap target."
+				"urls": [],
+				"reason": "Withheld from this release"
 			},
 			{
 				"id": "/tools/",
@@ -429,20 +345,6 @@
 					"src/routes/tools.$slug.tsx"
 				],
 				"urls": [
-					"/tools/ae-expression",
-					"/tools/business-mail-block",
-					"/tools/code-type-p5",
-					"/tools/color-palette",
-					"/tools/fillgen",
-					"/tools/history-quiz",
-					"/tools/mic-level",
-					"/tools/pi-game",
-					"/tools/pomodoro",
-					"/tools/prototype",
-					"/tools/qr-generator",
-					"/tools/readmark",
-					"/tools/sequential-png-preview",
-					"/tools/svg2tsx",
 					"/tools/text-counter"
 				],
 				"reason": "Per-tool iframe shell. Expands from the tool manifest rows with an embeddable delivery kind, but the shell declares `robots: noindex` in its own head, so it is not a sitemap target."
@@ -452,191 +354,30 @@
 			"/",
 			"/about",
 			"/contact",
-			"/design-system",
 			"/portfolio",
-			"/portfolio/ac-test",
-			"/portfolio/ae-a8n",
-			"/portfolio/ae-devtools",
-			"/portfolio/ae-test",
-			"/portfolio/alice",
-			"/portfolio/aulymo-v01",
-			"/portfolio/aulymo-v02",
-			"/portfolio/aulymo-v03",
-			"/portfolio/bansankai",
-			"/portfolio/baramoji",
-			"/portfolio/blue-white-design",
-			"/portfolio/border",
-			"/portfolio/cclub-brochure-2024",
-			"/portfolio/cclub-brochure-2025",
-			"/portfolio/ch4nge",
-			"/portfolio/code-type",
-			"/portfolio/design-001",
-			"/portfolio/dounika",
-			"/portfolio/flashbeat",
-			"/portfolio/flashbeat-bgm",
-			"/portfolio/flashbeat-op",
-			"/portfolio/flashbeat-v02",
-			"/portfolio/foldlayers",
-			"/portfolio/herdr-plugins",
-			"/portfolio/herdr-t3",
-			"/portfolio/homura",
-			"/portfolio/hurahu",
-			"/portfolio/icon-tegaki-anime",
 			"/portfolio/ido-bata-server-bot",
-			"/portfolio/ido-bata-website",
-			"/portfolio/isogasii-demo",
-			"/portfolio/isogasii-editor",
-			"/portfolio/kaben",
-			"/portfolio/kakumei",
-			"/portfolio/kosen-fes-2025",
-			"/portfolio/kosen-fes2025-ending",
-			"/portfolio/kosen-procon-pv",
-			"/portfolio/lhaplus",
-			"/portfolio/liteglow",
-			"/portfolio/looker",
-			"/portfolio/m5-clock",
-			"/portfolio/mawaru",
-			"/portfolio/meikai",
-			"/portfolio/moumoku",
-			"/portfolio/multislicer",
-			"/portfolio/my-first-blender",
-			"/portfolio/my-sns-icon",
-			"/portfolio/my-web-2025",
-			"/portfolio/my-web-2026",
-			"/portfolio/netu",
-			"/portfolio/nulloto",
-			"/portfolio/oneself",
-			"/portfolio/ooame",
-			"/portfolio/pomodoroom",
-			"/portfolio/propose",
-			"/portfolio/prototype",
-			"/portfolio/prototype-brochure",
-			"/portfolio/react-compiler-marker-cli",
-			"/portfolio/red-black-design",
-			"/portfolio/reel-2024",
 			"/portfolio/reel-2025",
-			"/portfolio/rgbdelay",
-			"/portfolio/seishun",
-			"/portfolio/sep-color",
-			"/portfolio/shinkansen",
-			"/portfolio/stretch-v01",
-			"/portfolio/stretch-v02",
-			"/portfolio/tegaki-anime",
-			"/portfolio/tokimeki",
-			"/portfolio/ty-plus",
 			"/portfolio/ube-kosen-map",
 			"/portfolio/ugoita",
-			"/portfolio/usoto",
-			"/portfolio/yukikate",
 			"/tools"
 		],
 		"publicUrls": [
 			"/",
 			"/about",
-			"/activity",
 			"/admin/invitations/accept",
 			"/admin/login",
-			"/commission",
 			"/contact",
-			"/design-system",
-			"/keyboard",
 			"/links",
-			"/now",
 			"/portfolio",
-			"/portfolio/ac-test",
-			"/portfolio/ae-a8n",
-			"/portfolio/ae-devtools",
-			"/portfolio/ae-test",
-			"/portfolio/alice",
-			"/portfolio/aulymo-v01",
-			"/portfolio/aulymo-v02",
-			"/portfolio/aulymo-v03",
-			"/portfolio/bansankai",
-			"/portfolio/baramoji",
-			"/portfolio/blue-white-design",
-			"/portfolio/border",
-			"/portfolio/cclub-brochure-2024",
-			"/portfolio/cclub-brochure-2025",
-			"/portfolio/ch4nge",
-			"/portfolio/code-type",
-			"/portfolio/design-001",
-			"/portfolio/dounika",
-			"/portfolio/flashbeat",
-			"/portfolio/flashbeat-bgm",
-			"/portfolio/flashbeat-op",
-			"/portfolio/flashbeat-v02",
-			"/portfolio/foldlayers",
-			"/portfolio/herdr-plugins",
-			"/portfolio/herdr-t3",
-			"/portfolio/homura",
-			"/portfolio/hurahu",
-			"/portfolio/icon-tegaki-anime",
 			"/portfolio/ido-bata-server-bot",
-			"/portfolio/ido-bata-website",
-			"/portfolio/isogasii-demo",
-			"/portfolio/isogasii-editor",
-			"/portfolio/kaben",
-			"/portfolio/kakumei",
-			"/portfolio/kosen-fes-2025",
-			"/portfolio/kosen-fes2025-ending",
-			"/portfolio/kosen-procon-pv",
-			"/portfolio/lhaplus",
-			"/portfolio/liteglow",
-			"/portfolio/looker",
-			"/portfolio/m5-clock",
-			"/portfolio/mawaru",
-			"/portfolio/meikai",
-			"/portfolio/moumoku",
-			"/portfolio/multislicer",
-			"/portfolio/my-first-blender",
-			"/portfolio/my-sns-icon",
-			"/portfolio/my-web-2025",
-			"/portfolio/my-web-2026",
-			"/portfolio/netu",
-			"/portfolio/nulloto",
-			"/portfolio/oneself",
-			"/portfolio/ooame",
-			"/portfolio/pomodoroom",
-			"/portfolio/propose",
-			"/portfolio/prototype",
-			"/portfolio/prototype-brochure",
-			"/portfolio/react-compiler-marker-cli",
-			"/portfolio/red-black-design",
-			"/portfolio/reel-2024",
 			"/portfolio/reel-2025",
-			"/portfolio/rgbdelay",
-			"/portfolio/seishun",
-			"/portfolio/sep-color",
-			"/portfolio/shinkansen",
-			"/portfolio/stretch-v01",
-			"/portfolio/stretch-v02",
-			"/portfolio/tegaki-anime",
-			"/portfolio/tokimeki",
-			"/portfolio/ty-plus",
 			"/portfolio/ube-kosen-map",
 			"/portfolio/ugoita",
-			"/portfolio/usoto",
-			"/portfolio/yukikate",
 			"/privacy",
-			"/projects/dotfiles",
 			"/share/procon2026/",
-			"/stack",
 			"/tools",
-			"/tools/ae-expression",
-			"/tools/business-mail-block",
-			"/tools/code-type-p5",
-			"/tools/color-palette",
-			"/tools/fillgen",
-			"/tools/history-quiz",
-			"/tools/mic-level",
-			"/tools/pi-game",
-			"/tools/pomodoro",
-			"/tools/prototype",
-			"/tools/qr-generator",
-			"/tools/readmark",
-			"/tools/sequential-png-preview",
-			"/tools/svg2tsx",
-			"/tools/text-counter"
+			"/tools/text-counter",
+			"/tools/text-counter/app/index.html"
 		],
 		"externalHosts": [
 			"*.analytics.google.com",
@@ -765,22 +506,11 @@
 				]
 			},
 			{
-				"url": "http://www.w3.org/1999/xlink",
-				"host": "www.w3.org",
-				"kind": "external",
-				"id": true,
-				"files": [
-					"external/prototype/public/vite.svg"
-				]
-			},
-			{
 				"url": "http://www.w3.org/2000/svg",
 				"host": "www.w3.org",
 				"kind": "external",
 				"id": true,
 				"files": [
-					"external/prototype/public/vite.svg",
-					"external/readmark/public/favicon.svg",
 					"public/cursor.svg",
 					"public/favicon.svg",
 					"public/github-profile/skills/aftereffects.svg",
@@ -1172,17 +902,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"external/prototype/index.html",
 					"src/tools/manifest.json"
-				]
-			},
-			{
-				"url": "https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100..900&family=Shippori+Antique+B1&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic&display=swap",
-				"host": "fonts.googleapis.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"external/prototype/index.html"
 				]
 			},
 			{
@@ -1191,7 +911,6 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"external/prototype/index.html",
 					"src/tools/manifest.json"
 				]
 			},
@@ -3354,7 +3073,6 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"external/prototype/index.html",
 					"src/tools/manifest.json"
 				]
 			},
@@ -4574,191 +4292,653 @@
 		]
 	},
 	"approvedTransition": {
-		"addedPublicUrls": [],
-		"removedPublicUrls": [],
-		"addedExternalUrls": [
-			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md",
-			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#agent-configuration",
-			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#agent-launcher-agent-router",
-			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#decisions-and-research",
-			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#layout",
-			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#principles",
-			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0001.md",
-			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0002.md",
-			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0003.md",
-			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0004.md",
-			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0005.md",
-			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0006.md",
-			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0007.md",
-			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0008.md",
-			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0034.md"
+		"addedPublicUrls": [
+			"/tools/text-counter/app/index.html"
 		],
+		"removedPublicUrls": [
+			"/activity",
+			"/commission",
+			"/design-system",
+			"/keyboard",
+			"/now",
+			"/portfolio/ac-test",
+			"/portfolio/ae-a8n",
+			"/portfolio/ae-devtools",
+			"/portfolio/ae-test",
+			"/portfolio/alice",
+			"/portfolio/aulymo-v01",
+			"/portfolio/aulymo-v02",
+			"/portfolio/aulymo-v03",
+			"/portfolio/bansankai",
+			"/portfolio/baramoji",
+			"/portfolio/blue-white-design",
+			"/portfolio/border",
+			"/portfolio/cclub-brochure-2024",
+			"/portfolio/cclub-brochure-2025",
+			"/portfolio/ch4nge",
+			"/portfolio/code-type",
+			"/portfolio/design-001",
+			"/portfolio/dounika",
+			"/portfolio/flashbeat",
+			"/portfolio/flashbeat-bgm",
+			"/portfolio/flashbeat-op",
+			"/portfolio/flashbeat-v02",
+			"/portfolio/foldlayers",
+			"/portfolio/herdr-plugins",
+			"/portfolio/herdr-t3",
+			"/portfolio/homura",
+			"/portfolio/hurahu",
+			"/portfolio/icon-tegaki-anime",
+			"/portfolio/ido-bata-website",
+			"/portfolio/isogasii-demo",
+			"/portfolio/isogasii-editor",
+			"/portfolio/kaben",
+			"/portfolio/kakumei",
+			"/portfolio/kosen-fes-2025",
+			"/portfolio/kosen-fes2025-ending",
+			"/portfolio/kosen-procon-pv",
+			"/portfolio/lhaplus",
+			"/portfolio/liteglow",
+			"/portfolio/looker",
+			"/portfolio/m5-clock",
+			"/portfolio/mawaru",
+			"/portfolio/meikai",
+			"/portfolio/moumoku",
+			"/portfolio/multislicer",
+			"/portfolio/my-first-blender",
+			"/portfolio/my-sns-icon",
+			"/portfolio/my-web-2025",
+			"/portfolio/my-web-2026",
+			"/portfolio/netu",
+			"/portfolio/nulloto",
+			"/portfolio/oneself",
+			"/portfolio/ooame",
+			"/portfolio/pomodoroom",
+			"/portfolio/propose",
+			"/portfolio/prototype",
+			"/portfolio/prototype-brochure",
+			"/portfolio/react-compiler-marker-cli",
+			"/portfolio/red-black-design",
+			"/portfolio/reel-2024",
+			"/portfolio/rgbdelay",
+			"/portfolio/seishun",
+			"/portfolio/sep-color",
+			"/portfolio/shinkansen",
+			"/portfolio/stretch-v01",
+			"/portfolio/stretch-v02",
+			"/portfolio/tegaki-anime",
+			"/portfolio/tokimeki",
+			"/portfolio/ty-plus",
+			"/portfolio/usoto",
+			"/portfolio/yukikate",
+			"/projects/dotfiles",
+			"/stack",
+			"/tools/ae-expression",
+			"/tools/business-mail-block",
+			"/tools/code-type-p5",
+			"/tools/color-palette",
+			"/tools/fillgen",
+			"/tools/history-quiz",
+			"/tools/mic-level",
+			"/tools/pi-game",
+			"/tools/pomodoro",
+			"/tools/prototype",
+			"/tools/qr-generator",
+			"/tools/readmark",
+			"/tools/sequential-png-preview",
+			"/tools/svg2tsx"
+		],
+		"addedExternalUrls": [],
 		"removedExternalUrls": [
-			"https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md",
-			"https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#agent-configuration",
-			"https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#agent-launcher-agent",
-			"https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#decisions-and-research",
-			"https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#layout",
-			"https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#principles",
-			"https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0001.md",
-			"https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0002.md",
-			"https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0003.md",
-			"https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0004.md",
-			"https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0005.md",
-			"https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0006.md",
-			"https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0007.md",
-			"https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0008.md"
+			"http://www.w3.org/1999/xlink",
+			"https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100..900&family=Shippori+Antique+B1&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic&display=swap"
 		],
 		"addedExternalHosts": [],
 		"removedExternalHosts": [],
 		"addedBoundaryPrefixes": [],
 		"removedBoundaryPrefixes": [],
-		"classificationChanges": [],
+		"classificationChanges": [
+			{
+				"id": "/activity",
+				"from": "public",
+				"to": "internal"
+			},
+			{
+				"id": "/commission",
+				"from": "public",
+				"to": "internal"
+			},
+			{
+				"id": "/design-system",
+				"from": "public",
+				"to": "internal"
+			},
+			{
+				"id": "/keyboard",
+				"from": "public",
+				"to": "internal"
+			},
+			{
+				"id": "/now",
+				"from": "public",
+				"to": "internal"
+			},
+			{
+				"id": "/projects/dotfiles",
+				"from": "public",
+				"to": "internal"
+			},
+			{
+				"id": "/stack",
+				"from": "public",
+				"to": "internal"
+			}
+		],
 		"findings": [
 			{
-				"code": "W002 external-url-added",
-				"severity": "warn",
-				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md"
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /activity disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
 			},
 			{
-				"code": "W002 external-url-added",
-				"severity": "warn",
-				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#agent-configuration"
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /commission disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
 			},
 			{
-				"code": "W002 external-url-added",
-				"severity": "warn",
-				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#agent-launcher-agent-router"
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /design-system disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
 			},
 			{
-				"code": "W002 external-url-added",
-				"severity": "warn",
-				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#decisions-and-research"
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /keyboard disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
 			},
 			{
-				"code": "W002 external-url-added",
-				"severity": "warn",
-				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#layout"
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /now disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
 			},
 			{
-				"code": "W002 external-url-added",
-				"severity": "warn",
-				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#principles"
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/ac-test disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
 			},
 			{
-				"code": "W002 external-url-added",
-				"severity": "warn",
-				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0001.md"
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/ae-a8n disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
 			},
 			{
-				"code": "W002 external-url-added",
-				"severity": "warn",
-				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0002.md"
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/ae-devtools disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
 			},
 			{
-				"code": "W002 external-url-added",
-				"severity": "warn",
-				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0003.md"
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/ae-test disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
 			},
 			{
-				"code": "W002 external-url-added",
-				"severity": "warn",
-				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0004.md"
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/alice disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
 			},
 			{
-				"code": "W002 external-url-added",
-				"severity": "warn",
-				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0005.md"
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/aulymo-v01 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
 			},
 			{
-				"code": "W002 external-url-added",
-				"severity": "warn",
-				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0006.md"
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/aulymo-v02 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
 			},
 			{
-				"code": "W002 external-url-added",
-				"severity": "warn",
-				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0007.md"
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/aulymo-v03 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
 			},
 			{
-				"code": "W002 external-url-added",
-				"severity": "warn",
-				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0008.md"
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/bansankai disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
 			},
 			{
-				"code": "W002 external-url-added",
-				"severity": "warn",
-				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0034.md"
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/baramoji disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/blue-white-design disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/border disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/cclub-brochure-2024 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/cclub-brochure-2025 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/ch4nge disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/code-type disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/design-001 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/dounika disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/flashbeat disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/flashbeat-bgm disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/flashbeat-op disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/flashbeat-v02 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/foldlayers disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/herdr-plugins disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/herdr-t3 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/homura disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/hurahu disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/icon-tegaki-anime disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/ido-bata-website disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/isogasii-demo disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/isogasii-editor disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/kaben disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/kakumei disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/kosen-fes-2025 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/kosen-fes2025-ending disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/kosen-procon-pv disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/lhaplus disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/liteglow disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/looker disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/m5-clock disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/mawaru disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/meikai disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/moumoku disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/multislicer disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/my-first-blender disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/my-sns-icon disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/my-web-2025 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/my-web-2026 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/netu disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/nulloto disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/oneself disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/ooame disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/pomodoroom disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/propose disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/prototype disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/prototype-brochure disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/react-compiler-marker-cli disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/red-black-design disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/reel-2024 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/rgbdelay disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/seishun disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/sep-color disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/shinkansen disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/stretch-v01 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/stretch-v02 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/tegaki-anime disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/tokimeki disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/ty-plus disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/usoto disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/yukikate disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /projects/dotfiles disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /stack disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /tools/ae-expression disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /tools/business-mail-block disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /tools/code-type-p5 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /tools/color-palette disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /tools/fillgen disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /tools/history-quiz disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /tools/mic-level disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /tools/pi-game disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /tools/pomodoro disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /tools/prototype disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /tools/qr-generator disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /tools/readmark disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /tools/sequential-png-preview disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /tools/svg2tsx disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
+			},
+			{
+				"code": "E002 public-surface-withdrawn",
+				"severity": "error",
+				"message": "Surface /activity moved public -> internal. Withdrawing a public surface also removes its URLs; confirm that is intended."
+			},
+			{
+				"code": "E002 public-surface-withdrawn",
+				"severity": "error",
+				"message": "Surface /commission moved public -> internal. Withdrawing a public surface also removes its URLs; confirm that is intended."
+			},
+			{
+				"code": "E002 public-surface-withdrawn",
+				"severity": "error",
+				"message": "Surface /design-system moved public -> internal. Withdrawing a public surface also removes its URLs; confirm that is intended."
+			},
+			{
+				"code": "E002 public-surface-withdrawn",
+				"severity": "error",
+				"message": "Surface /keyboard moved public -> internal. Withdrawing a public surface also removes its URLs; confirm that is intended."
+			},
+			{
+				"code": "E002 public-surface-withdrawn",
+				"severity": "error",
+				"message": "Surface /now moved public -> internal. Withdrawing a public surface also removes its URLs; confirm that is intended."
+			},
+			{
+				"code": "E002 public-surface-withdrawn",
+				"severity": "error",
+				"message": "Surface /projects/dotfiles moved public -> internal. Withdrawing a public surface also removes its URLs; confirm that is intended."
+			},
+			{
+				"code": "E002 public-surface-withdrawn",
+				"severity": "error",
+				"message": "Surface /stack moved public -> internal. Withdrawing a public surface also removes its URLs; confirm that is intended."
 			},
 			{
 				"code": "W003 external-url-removed",
 				"severity": "warn",
-				"message": "External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md"
+				"message": "External URL removed: http://www.w3.org/1999/xlink"
 			},
 			{
 				"code": "W003 external-url-removed",
 				"severity": "warn",
-				"message": "External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#agent-configuration"
+				"message": "External URL removed: https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100..900&family=Shippori+Antique+B1&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic&display=swap"
 			},
 			{
-				"code": "W003 external-url-removed",
+				"code": "W004 public-url-added",
 				"severity": "warn",
-				"message": "External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#agent-launcher-agent"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#decisions-and-research"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#layout"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#principles"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0001.md"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0002.md"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0003.md"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0004.md"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0005.md"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0006.md"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0007.md"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0008.md"
+				"message": "Public URL added: /tools/text-counter/app/index.html"
 			}
 		]
 	}

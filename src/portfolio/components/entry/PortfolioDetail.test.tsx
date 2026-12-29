@@ -226,7 +226,9 @@ describe('PortfolioDetail — ordered body (Issue #1473)', () => {
 				adjacent={adjacent}
 			/>,
 		);
-		expect(html).toContain('https://media.example/portfolio/notion/aa.png');
+		expect(
+			html.match(/<img\b[^>]*src="https:\/\/media\.example\/portfolio\/notion\/aa\.png"/g),
+		).toHaveLength(1);
 		expect(html).toContain('A caption');
 		// The YouTube body video embeds through the same facade contract.
 		expect(html).toContain('youtube-nocookie.com/embed/abcdefghijk');
@@ -255,6 +257,18 @@ describe('PortfolioDetail — hero/§07 link deduplication (Issue #1748 re-audit
 		url: 'https://www.youtube.com/watch?v=abcdefghijk',
 		displayOrder: 2,
 	};
+
+	it('keeps repeated authored videos without adding a generated copy', () => {
+		const block = { type: 'video' as const, url: 'https://youtu.be/abcdefghijk', label: 'Demo' };
+		const html = renderToStaticMarkup(
+			<PortfolioDetail
+				project={project({ links: [videoLink], bodyBlocks: [block, block] })}
+				adjacent={adjacent}
+			/>,
+		);
+		expect(html.match(/<iframe\b/g)).toHaveLength(2);
+		expect(html).not.toContain('portfolio-section-links');
+	});
 
 	it('drops the Links chapter when its only row is the hero CTA', () => {
 		const html = renderToStaticMarkup(

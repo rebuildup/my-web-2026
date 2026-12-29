@@ -193,7 +193,14 @@ async function latestCommit(fetchImpl, repo) {
 		throw new KeyboardSyncError('github-api-unreachable');
 	}
 	if (response.status === 404) throw new KeyboardSourceUnavailable('github-api-not-found');
-	assert(response.status === 200, 'github-api-status');
+	if (response.status !== 200) {
+		const limited =
+			response.status === 429 ||
+			(response.status === 403 && response.headers.get('x-ratelimit-remaining') === '0');
+		throw new KeyboardSyncError(
+			`github-api-status-${response.status}${limited ? '-rate-limited' : ''}`,
+		);
+	}
 	let payload;
 	try {
 		payload = await response.json();

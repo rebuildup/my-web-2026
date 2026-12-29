@@ -17,7 +17,7 @@ import {
 } from '../../../editorial/primitives/type/shared-styles.ts';
 import { reviewedDestination } from '../../data/exhibit.ts';
 import { isFacetDerivedRole } from '../../data/kind-labels.ts';
-import type { PortfolioAdjacent, PortfolioProject } from '../../data/schema.ts';
+import type { PortfolioAdjacent, PortfolioLink, PortfolioProject } from '../../data/schema.ts';
 import { FACET_LABEL, LINK_LABEL } from '../../data/vocabulary.ts';
 import { selectPortfolioVideo } from '../../media/facade.ts';
 import { PortfolioMarkdown } from '../Markdown.tsx';
@@ -138,6 +138,16 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 	const primaryLink =
 		project.links.find((link) => link.kind !== 'video') ??
 		(video === null ? (project.links[0] ?? null) : null);
+	// Issue #1748 re-audit — a link the hero already presents (the
+	// primary CTA or the playable facade's own row) is not repeated in
+	// §07: cclub-brochure-2025 showed the same X URL as the hero CTA
+	// and again as the section's only row, and ugoita listed the very
+	// video the facade plays. §07 keeps the links the hero does NOT
+	// already carry, and drops entirely when none remain.
+	const heroLinks = new Set<PortfolioLink>();
+	if (primaryLink) heroLinks.add(primaryLink);
+	if (video) heroLinks.add(video.link);
+	const sectionLinks = project.links.filter((link) => !heroLinks.has(link));
 	const primaryDestination = primaryLink ? reviewedDestination(primaryLink.url) : undefined;
 	const primary = primaryLink ? (
 		<p className={css({ margin: '0', fontFamily: 'sans', fontSize: 'md' })}>
@@ -305,8 +315,19 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 										{primary}
 									</div>
 									<div className={css(vStackGap6)}>
-										{cover ? <PortfolioMediaFigure media={cover} loading="eager" /> : null}
-										{video ? <PortfolioVideoFacade video={video} /> : null}
+										{/* Issue #1748 re-audit — when the work has a
+										    playable video, the facade's own poster IS the
+										    representative image (the Notion contract makes
+										    a YouTube work's cover its video thumbnail), so a
+										    separate still above it showed the same figure
+										    twice, stacked (ugoita). The cover still serves
+										    as the index-card thumbnail; covers without a
+										    video render exactly as before. */}
+										{video ? (
+											<PortfolioVideoFacade video={video} />
+										) : cover ? (
+											<PortfolioMediaFigure media={cover} loading="eager" />
+										) : null}
 									</div>
 								</Split>
 							) : (
@@ -364,7 +385,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 							<PortfolioMarkdown source={body} />
 						</PageSection>
 					))}
-					{project.links.length > 0 ? (
+					{sectionLinks.length > 0 ? (
 						<PageSection labelledBy="portfolio-section-links" tone="sunken">
 							{/* Issue #1166 — the links are SUPPORTING material: a
 							    recessed band says so without a hue. The case-study
@@ -378,7 +399,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 								title="Links"
 							/>
 							<Stack as="ul" gap="3" className={listResetClassName}>
-								{project.links.map((link) => {
+								{sectionLinks.map((link) => {
 									const destination = reviewedDestination(link.url);
 									if (destination) {
 										return (
@@ -443,11 +464,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 								 * (`display_order`, `updated_at`); that is the
 								 * implementation's vocabulary, not the reader's.
 								 */}
-								<SectionHeading
-									id="portfolio-section-adjacent"
-									title="隣接 project / Adjacent"
-									description="このプロジェクトの前後に並ぶ project。"
-								/>
+								<SectionHeading id="portfolio-section-adjacent" title="隣接 project / Adjacent" />
 								<Grid as="ul" columns={2} columnGap="6" rowGap="4" className={listResetClassName}>
 									<li>
 										{adjacent.prev ? (

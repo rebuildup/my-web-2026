@@ -199,10 +199,13 @@ test.describe('portfolio — detail (/portfolio/$slug)', () => {
 	test('renders adjacent navigation (prev / next) for projects with neighbours', async ({
 		page,
 	}) => {
-		await page.goto('/portfolio/multi-slicer');
+		// `ugoita` is a bundled-snapshot (Notion) record, so the assertion
+		// does not depend on the Issue #76 skeleton seed rows — those are
+		// local fixtures that must not leak into production-parity checks.
+		await page.goto('/portfolio/ugoita');
 		const nav = page.locator('nav[aria-labelledby="portfolio-section-adjacent"]');
 		await expect(nav).toBeVisible();
-		// At least one of prev/next resolves to a seeded public project.
+		// At least one of prev/next resolves to a published project.
 		const links = nav.locator('a[href^="/portfolio/"]');
 		await expect(links.first()).toBeVisible();
 	});

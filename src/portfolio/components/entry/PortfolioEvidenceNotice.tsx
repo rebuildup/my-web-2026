@@ -84,9 +84,9 @@ export function PortfolioEvidenceNotice({ evidenceStatus }: PortfolioEvidenceNot
 			data-evidence-status="unreviewed"
 		>
 			<Stack gap="1">
-				<p className={labelClassName}>Rights review: unreviewed / 権利レビュー未実施</p>
+				<p className={labelClassName}>Rights information: unverified / 権利情報 未確認</p>
 				<p className={bodyClassName}>
-					この作品の権利記録（著作者・出典・ライセンス）はこのリポジトリにありません。公開の可否は決定・記録済みであり、この作品はその決定で公開されています。記録が無いまま公開しているため、公開面にその状態を表示しています。
+					この作品の権利情報（著作者・出典・ライセンス）は確認されていません。掲載は記録された公開判断に基づいて行われています。
 				</p>
 			</Stack>
 		</Panel>

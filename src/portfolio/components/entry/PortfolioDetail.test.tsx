@@ -104,6 +104,17 @@ describe('PortfolioDetail — chapter numbering (Issue #1748)', () => {
 		url: 'https://github.com/example/repo',
 		displayOrder: 0,
 	};
+	// §07 keeps only the links the hero does not already carry (the
+	// primary CTA and the playable facade's row are hero-presented),
+	// so the numbering fixtures need a second, non-primary link for
+	// the Links chapter to render at all.
+	const secondaryLink = {
+		id: 'l-2',
+		kind: 'article' as const,
+		label: 'Write-up',
+		url: 'https://example.com/writeup',
+		displayOrder: 1,
+	};
 	const eyebrowsOf = (html: string) => [...html.matchAll(/>(0\d)<\/span>/g)].map((m) => m[1]);
 
 	it('numbers only the chapters that render, with Links last', () => {
@@ -113,7 +124,7 @@ describe('PortfolioDetail — chapter numbering (Issue #1748)', () => {
 					motivationMd: 'Why it exists.',
 					implementationMd: 'Built it.',
 					evidenceMd: 'Measured.',
-					links: [link],
+					links: [link, secondaryLink],
 				})}
 				adjacent={adjacent}
 			/>,
@@ -132,12 +143,84 @@ describe('PortfolioDetail — chapter numbering (Issue #1748)', () => {
 					summary: 'Same sentence.',
 					motivationMd: 'Same sentence.',
 					evidenceMd: 'Distinct evidence.',
-					links: [link],
+					links: [link, secondaryLink],
 				})}
 				adjacent={adjacent}
 			/>,
 		);
 		expect(html).not.toContain('id="portfolio-section-motivation"');
 		expect(eyebrowsOf(html)).toEqual(['01', '02']);
+	});
+});
+
+describe('PortfolioDetail — hero/§07 link deduplication (Issue #1748 re-audit)', () => {
+	const repoLink = {
+		id: 'l-1',
+		kind: 'repo' as const,
+		label: 'GitHub',
+		url: 'https://github.com/example/repo',
+		displayOrder: 0,
+	};
+	const xLink = {
+		id: 'l-2',
+		kind: 'other' as const,
+		label: 'X',
+		url: 'https://x.com/example',
+		displayOrder: 1,
+	};
+	const videoLink = {
+		id: 'l-3',
+		kind: 'video' as const,
+		label: 'PV',
+		url: 'https://www.youtube.com/watch?v=abcdefghijk',
+		displayOrder: 2,
+	};
+
+	it('drops the Links chapter when its only row is the hero CTA', () => {
+		const html = renderToStaticMarkup(
+			<PortfolioDetail project={project({ links: [xLink] })} adjacent={adjacent} />,
+		);
+		// The X URL still renders — once, as the hero primary link.
+		expect(html).toContain('https://x.com/example');
+		expect(html).not.toContain('id="portfolio-section-links"');
+	});
+
+	it('keeps non-hero links in §07 and omits the hero-presented ones', () => {
+		const html = renderToStaticMarkup(
+			<PortfolioDetail
+				project={project({ links: [repoLink, xLink, videoLink] })}
+				adjacent={adjacent}
+			/>,
+		);
+		expect(html).toContain('id="portfolio-section-links"');
+		// repo is the primary CTA and the YouTube link backs the facade —
+		// neither repeats inside the section; only the X link remains.
+		const section = html.slice(html.indexOf('portfolio-section-links'));
+		expect(section).toContain('https://x.com/example');
+		expect(section).not.toContain('https://github.com/example/repo');
+		expect(section).not.toContain('youtube.com/watch');
+	});
+
+	it('renders the video facade instead of the cover figure when both exist', () => {
+		const media = {
+			id: 'm-1',
+			r2Key: 'portfolio/a-project/cover.webp',
+			url: 'https://media.example/cover.webp',
+			contentType: 'image/webp',
+			width: 1280,
+			height: 720,
+			alt: 'cover',
+			isCover: true,
+			caption: null,
+			displayOrder: 0,
+		};
+		const html = renderToStaticMarkup(
+			<PortfolioDetail
+				project={project({ links: [videoLink], media: [media] })}
+				adjacent={adjacent}
+			/>,
+		);
+		expect(html).toContain('youtube-nocookie.com/embed/abcdefghijk');
+		expect(html).not.toContain('media.example/cover.webp');
 	});
 });

@@ -25,17 +25,25 @@ const codeSpanClass = css({
 });
 
 export function inlineCode(text: string): ReactNode {
-	const parts = text.split('`');
-	if (parts.length === 1 || parts.length % 2 === 0) return text;
-	return parts.map((part, index) =>
-		index % 2 === 1 ? (
-			<code key={`${index}-${part}`} className={codeSpanClass}>
-				{part}
-			</code>
-		) : (
-			part
-		),
-	);
+	let nodes: ReactNode[] | undefined;
+	let cursor = 0;
+	while (cursor < text.length) {
+		const start = text.indexOf('`', cursor);
+		if (start === -1) break;
+		const end = text.indexOf('`', start + 1);
+		if (end === -1) return text;
+		nodes ??= [];
+		nodes.push(
+			text.slice(cursor, start),
+			<code key={start} className={codeSpanClass}>
+				{text.slice(start + 1, end)}
+			</code>,
+		);
+		cursor = end + 1;
+	}
+	if (!nodes) return text;
+	nodes.push(text.slice(cursor));
+	return nodes;
 }
 
 /**

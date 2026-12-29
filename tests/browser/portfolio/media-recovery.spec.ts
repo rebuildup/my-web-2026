@@ -48,10 +48,11 @@ for (const width of [390, 1280]) {
 	}
 }
 
-// This work is in the latter part of page one on the public snapshot.
-// Check its real object key and its own anchor, even with scripts disabled.
+// This work sits deep in the paginated gallery — which page that is
+// depends on the dataset, so the spec searches for it. Check its real
+// object key and its own anchor, even with scripts disabled.
 const later =
-	'/media/portfolio/notion/02f697a76206301d45912dcc363ea97274928076d2ba0be2f759f4bc1c0d4674.jpg';
+	'/media/portfolio/baramoji/thumbnail/02f697a76206301d45912dcc363ea97274928076d2ba0be2f759f4bc1c0d4674.jpg';
 for (const width of [390, 1280]) {
 	for (const scripting of [true, false]) {
 		test(`a distant work keeps its own cover at ${width}px with scripting ${scripting}`, async ({
@@ -76,9 +77,17 @@ for (const width of [390, 1280]) {
 						body: `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="32"><rect width="${size}" height="32" fill="green"/></svg>`,
 					});
 				});
-				await page.goto('/portfolio', { waitUntil: 'load' });
+				// The gallery paginates (`pageSizeForView('all')` = 24) and the
+				// work's page is a property of the dataset, not the contract —
+				// find the page that renders it rather than assuming page one.
 				const list = page.locator('main [data-portfolio-view="all"]');
 				const card = list.locator('a[href="/portfolio/baramoji"]');
+				for (let pg = 1; pg <= 6; pg += 1) {
+					await page.goto(pg === 1 ? '/portfolio' : `/portfolio?page=${pg}`, {
+						waitUntil: 'load',
+					});
+					if ((await card.count()) > 0) break;
+				}
 				await expect(card).toContainText(/BaraMoji/i);
 				await expect(card).not.toBeInViewport();
 				if (scripting) {

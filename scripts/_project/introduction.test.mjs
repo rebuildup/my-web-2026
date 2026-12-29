@@ -129,7 +129,7 @@ function repoPayload() {
 }
 
 function commitPayload(sha = SHA) {
-	return { sha, commit: { committer: { date: '2026-10-19T14:24:36Z' } } };
+	return { commit: { sha, commit: { committer: { date: '2026-10-19T14:24:36Z' } } } };
 }
 
 /** A fake fetch that records every request and answers the allowlist. */
@@ -140,7 +140,7 @@ function fakeFetch({ readme = README, repo = repoPayload(), commit = commitPaylo
 		if (url.endsWith('/repos/rebuildup/dotfiles')) {
 			return new Response(JSON.stringify(repo), { status: 200 });
 		}
-		if (url.endsWith('/repos/rebuildup/dotfiles/commits/main')) {
+		if (url.endsWith('/repos/rebuildup/dotfiles/branches/main')) {
 			return new Response(JSON.stringify(commit), { status: 200 });
 		}
 		if (url.includes('/contents/README.md')) {
@@ -155,7 +155,7 @@ describe('source allowlist', () => {
 	it('accepts exactly the three declared reads', () => {
 		const base = 'https://api.github.com/repos/rebuildup/dotfiles';
 		assert.doesNotThrow(() => assertAllowedApiUrl(base, SOURCE));
-		assert.doesNotThrow(() => assertAllowedApiUrl(`${base}/commits/main`, SOURCE));
+		assert.doesNotThrow(() => assertAllowedApiUrl(`${base}/branches/main`, SOURCE));
 		assert.doesNotThrow(() =>
 			assertAllowedApiUrl(`${base}/contents/README.md?ref=${SHA}`, SOURCE, { commitSha: SHA }),
 		);
@@ -169,7 +169,8 @@ describe('source allowlist', () => {
 			'https://api.github.com/repos/rebuildup/dotfiles/contents/README.md',
 			`https://api.github.com/repos/rebuildup/dotfiles/contents/README.md?ref=${SHA}&x=1`,
 			`https://api.github.com/repos/rebuildup/dotfiles/contents/README.md?ref=${'a'.repeat(40)}`,
-			'https://api.github.com/repos/rebuildup/dotfiles/commits/main?per_page=100',
+			'https://api.github.com/repos/rebuildup/dotfiles/branches/main?per_page=100',
+			'https://api.github.com/repos/rebuildup/dotfiles/commits/main',
 			'https://api.github.com/repos/rebuildup/dotfiles#fragment',
 			'https://user:pass@api.github.com/repos/rebuildup/dotfiles',
 			'http://api.github.com/repos/rebuildup/dotfiles',

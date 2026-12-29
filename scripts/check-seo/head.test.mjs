@@ -550,7 +550,7 @@ describe('seo-head-contract: route discovery against the real src/routes', () =>
 		]);
 		assert.deepEqual(
 			publicPair.map((entry) => entry.path),
-			['/portfolio', '/portfolio/my-web-2026'],
+			['/portfolio', '/portfolio/ugoita'],
 		);
 
 		// The real tree: exactly one `/admin` entry, no duplicates.

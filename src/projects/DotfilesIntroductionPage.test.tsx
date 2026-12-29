@@ -146,6 +146,16 @@ describe('DotfilesIntroductionPage composition (#1526)', () => {
 		expect(html).toContain('掲載時の README から、設定の仕組みや設計の理由を抜粋しました。');
 		// One "read upstream" link per excerpted section.
 		expect((html.match(/README の「/g) ?? []).length).toBe(5);
+		for (const title of [
+			'設計原則',
+			'リポジトリ構成',
+			'エージェントランチャー',
+			'エージェント設定の固定',
+			'設計判断と調査',
+		]) {
+			expect(html).toContain(title);
+		}
+		expect(html).not.toMatch(/<script>alert|javascript:|~\/\.gitconfig|## Layout/);
 	});
 
 	it('layers provenance as auxiliary disclosure with the pinned commit visible (Issue #1571)', () => {

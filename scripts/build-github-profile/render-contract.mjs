@@ -106,6 +106,12 @@ export const RENDER_CONTRACT_INPUTS = Object.freeze([
 	'src/http/github-profile/works/stats-source.ts',
 	'src/http/presence/schema.ts',
 	'src/http/stats/schema.ts',
+	// Issue #1781 — the release publication selection decides which
+	// portfolio projects the profile surfaces may name, so the selector
+	// and the path reader it normalises through can change emitted bytes.
+	'src/i18n/router/path.ts',
+	'src/i18n/router/publication.json',
+	'src/i18n/router/publication.ts',
 	'src/vendor/github-readme-stats-fast/calculateRank.ts',
 ]);
 

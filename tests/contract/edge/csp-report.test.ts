@@ -49,7 +49,7 @@ describe('CSP Report-Only — presence (Issue #447)', () => {
 	});
 
 	it('keeps the same-origin Tool iframe loadable from the shell', async () => {
-		const { status, headers } = await headersOf('/tools/prototype');
+		const { status, headers } = await headersOf('/tools/text-counter');
 		expect(status).toBe(200);
 		expect(headers.get(REPORT_ONLY)).toContain("frame-src 'self'");
 		expect(headers.get(ENFORCING)).toBe(SELF_FRAME);
@@ -90,7 +90,7 @@ describe('CSP Report-Only — the negative direction (Issue #447)', () => {
 
 describe('CSP Report-Only measurements for the PR report (Issue #447)', () => {
 	it('prints the measured matrix for the verification report', async () => {
-		const paths = ['/contact', '/tools/prototype', '/admin/login', '/api/v1/health'];
+		const paths = ['/contact', '/tools/text-counter', '/admin/login', '/api/v1/health'];
 		const rows: Array<Record<string, string>> = [];
 		for (const path of paths) {
 			const { status, headers } = await headersOf(path);

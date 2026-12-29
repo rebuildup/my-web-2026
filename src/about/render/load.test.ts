@@ -1,10 +1,10 @@
 import { env } from 'cloudflare:test';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import type { PortfolioEnv } from '../../portfolio/data/contract.ts';
+import { createD1PortfolioLoader } from '../../portfolio/load.ts';
 import { ABOUT_DATA } from '../profile/data.ts';
 import { SKILLS } from '../profile/skills.ts';
 import { loadAbout } from './load.ts';
-
-vi.mock('../../portfolio/notion/reader.ts', () => ({ notionProjects: () => [] }));
 
 /**
  * About loader integration tests (Issue #102).
@@ -138,6 +138,15 @@ async function seedOne(slug: string, overrides: Record<string, unknown> = {}): P
 	return id;
 }
 
+/**
+ * D1-only portfolio loader: the bundled CMS snapshot is a second,
+ * publication-selected source, so loader tests that seed `portfolio_project`
+ * rows isolate it by injecting `cmsProjects: []` (the workerd pool does not
+ * apply `vi.mock` to the loader's own import of `notion/reader.ts`).
+ */
+const d1OnlyLoader = (envLike: object) =>
+	createD1PortfolioLoader(envLike as PortfolioEnv, { cmsProjects: [] });
+
 describe('about — repo-controlled data shape', () => {
 	it('retains the public names without showing implementation decisions as a biography', () => {
 		expect(ABOUT_DATA.identity.secondary).toMatch(/samuido.*361do.*rebuildup/);
@@ -206,9 +215,11 @@ describe('about — loader DI seam (workerd pool, D1 binding)', () => {
 				},
 			}),
 		} as unknown as D1Database;
+		const aboutEnv = { DB: db };
 		const data = await loadAbout(
-			{ DB: db },
+			aboutEnv,
 			{ ...ABOUT_DATA, experienceSlugs: ['ube-kosen-map', 'ugoita', 'unknown', 'reel-2025'] },
+			d1OnlyLoader(aboutEnv),
 		);
 		expect(data.experience.map((p) => p.slug)).toEqual(['ube-kosen-map', 'reel-2025']);
 		expect(data.experienceUnavailable).toBe(true);
@@ -221,6 +232,7 @@ describe('about — loader DI seam (workerd pool, D1 binding)', () => {
 				...ABOUT_DATA,
 				experienceSlugs: ['ube-kosen-map', 'reel-2025'],
 			},
+			d1OnlyLoader({}),
 		);
 		expect(data.experience).toEqual([]);
 		// Repo-controlled fields are still returned.
@@ -239,48 +251,68 @@ describe('about — loader DI seam (workerd pool, D1 binding)', () => {
 		// Narrative order: third → first → second. The loader must
 		// NOT re-sort by display_order; the order is determined by
 		// the slug list passed in.
-		const data = await loadAbout(env, {
-			...ABOUT_DATA,
-			experienceSlugs: ['ugoita', 'ube-kosen-map', 'reel-2025'],
-		});
+		const data = await loadAbout(
+			env,
+			{
+				...ABOUT_DATA,
+				experienceSlugs: ['ugoita', 'ube-kosen-map', 'reel-2025'],
+			},
+			d1OnlyLoader(env),
+		);
 		expect(data.experienceUnavailable).toBe(false);
 		expect(data.experience.map((p) => p.slug)).toEqual(['ugoita', 'ube-kosen-map', 'reel-2025']);
 	});
 
 	it('PUBLIC BOUNDARY — drops draft rows', async () => {
 		await seedOne('ube-kosen-map', { visibility: 'draft' });
-		const data = await loadAbout(env, {
-			...ABOUT_DATA,
-			experienceSlugs: ['ube-kosen-map'],
-		});
+		const data = await loadAbout(
+			env,
+			{
+				...ABOUT_DATA,
+				experienceSlugs: ['ube-kosen-map'],
+			},
+			d1OnlyLoader(env),
+		);
 		expect(data.experience).toEqual([]);
 	});
 
 	it('PUBLIC BOUNDARY — drops unlisted rows', async () => {
 		await seedOne('ube-kosen-map', { visibility: 'unlisted' });
-		const data = await loadAbout(env, {
-			...ABOUT_DATA,
-			experienceSlugs: ['ube-kosen-map'],
-		});
+		const data = await loadAbout(
+			env,
+			{
+				...ABOUT_DATA,
+				experienceSlugs: ['ube-kosen-map'],
+			},
+			d1OnlyLoader(env),
+		);
 		expect(data.experience).toEqual([]);
 	});
 
 	it('PUBLIC BOUNDARY — drops archived rows', async () => {
 		await seedOne('ube-kosen-map', { status: 'archived' });
-		const data = await loadAbout(env, {
-			...ABOUT_DATA,
-			experienceSlugs: ['ube-kosen-map'],
-		});
+		const data = await loadAbout(
+			env,
+			{
+				...ABOUT_DATA,
+				experienceSlugs: ['ube-kosen-map'],
+			},
+			d1OnlyLoader(env),
+		);
 		expect(data.experience).toEqual([]);
 	});
 
 	it('silently drops unknown slugs', async () => {
 		await seedOne('ube-kosen-map');
 		await seedOne('withheld-public');
-		const data = await loadAbout(env, {
-			...ABOUT_DATA,
-			experienceSlugs: ['ube-kosen-map', 'ugoita', 'withheld-public'],
-		});
+		const data = await loadAbout(
+			env,
+			{
+				...ABOUT_DATA,
+				experienceSlugs: ['ube-kosen-map', 'ugoita', 'withheld-public'],
+			},
+			d1OnlyLoader(env),
+		);
 		expect(data.experience).toHaveLength(1);
 		expect(data.experience[0]?.slug).toBe('ube-kosen-map');
 	});
@@ -289,16 +321,20 @@ describe('about — loader DI seam (workerd pool, D1 binding)', () => {
 		await seedOne('ube-kosen-map');
 		await seedOne('ugoita');
 		await seedOne('reel-2025');
-		const data = await loadAbout(env);
+		const data = await loadAbout(env, undefined, d1OnlyLoader(env));
 		expect(data.experience.map((p) => p.slug)).toEqual(['ube-kosen-map', 'reel-2025']);
 	});
 
 	it('empty experienceSlugs yields empty experience (no fabrication)', async () => {
 		await seedOne('not-curated');
-		const data = await loadAbout(env, {
-			...ABOUT_DATA,
-			experienceSlugs: [],
-		});
+		const data = await loadAbout(
+			env,
+			{
+				...ABOUT_DATA,
+				experienceSlugs: [],
+			},
+			d1OnlyLoader(env),
+		);
 		expect(data.experience).toEqual([]);
 	});
 });

@@ -403,7 +403,7 @@ describe('the gate over this repo', () => {
 					existsSync(join(repoRoot, tool.source.submodule_path, 'package.json')),
 			).length;
 			assert.ok(shipped > 0, 'the fixture needs at least one checkout');
-			assert.match(result.stdout, new RegExp(`${shipped} shipped`));
+			assert.match(result.stdout, new RegExp(`${shipped} integrated in source`));
 			assert.match(result.stdout, new RegExp(`${shipped} pass`));
 			assert.match(result.stdout, /Result: PASS/);
 		},

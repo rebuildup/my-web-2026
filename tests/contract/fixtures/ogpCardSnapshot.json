@@ -1,17 +1,17 @@
 {
-	"/portfolio/my-web-2026": {
+	"/portfolio/ugoita": {
 		"ogType": "article",
 		"ogSiteName": "rebuildup.dev",
 		"ogLocale": "ja_JP",
-		"ogTitle": "my-web-2026",
+		"ogTitle": "ugoita",
 		"ogDescription": "OGP card gate fixture project. Not real portfolio copy.",
-		"ogUrl": "https://rebuildup.dev/portfolio/my-web-2026",
+		"ogUrl": "https://rebuildup.dev/portfolio/ugoita",
 		"ogImage": "https://rebuildup.dev/og/default-card.png",
 		"ogImageAlt": "rebuildup.dev — 自分のメディアを持たない surface の既定カード。",
 		"ogImageWidth": "1200",
 		"ogImageHeight": "630",
 		"twitterCard": "summary_large_image",
-		"twitterTitle": "my-web-2026",
+		"twitterTitle": "ugoita",
 		"twitterDescription": "OGP card gate fixture project. Not real portfolio copy.",
 		"twitterImage": "https://rebuildup.dev/og/default-card.png"
 	},
@@ -47,22 +47,6 @@
 		"twitterDescription": "Web アプリや映像を作っています。映像制作で使う After Effects のプラグインやスクリプトも開発・配布しています。",
 		"twitterImage": "https://rebuildup.dev/og/default-card.png"
 	},
-	"/keyboard": {
-		"ogType": "website",
-		"ogSiteName": "rebuildup.dev",
-		"ogLocale": "ja_JP",
-		"ogTitle": "キーボード配列 — 大西配列と Kanata",
-		"ogDescription": "大西配列を土台にしたキーボード設定です。macOS は物理キー位置、Windows は ChgKey で変換した後の入力順で、Kanata のレイヤーを確認できます。",
-		"ogUrl": "https://rebuildup.dev/keyboard",
-		"ogImage": "https://rebuildup.dev/og/default-card.png",
-		"ogImageAlt": "rebuildup.dev — 自分のメディアを持たない surface の既定カード。",
-		"ogImageWidth": "1200",
-		"ogImageHeight": "630",
-		"twitterCard": "summary_large_image",
-		"twitterTitle": "キーボード配列 — 大西配列と Kanata",
-		"twitterDescription": "大西配列を土台にしたキーボード設定です。macOS は物理キー位置、Windows は ChgKey で変換した後の入力順で、Kanata のレイヤーを確認できます。",
-		"twitterImage": "https://rebuildup.dev/og/default-card.png"
-	},
 	"/": {
 		"ogType": "website",
 		"ogTitle": "my-web-2026 — rebuildup.dev",
@@ -76,24 +60,6 @@
 		"ogDescription": "samuido の作品、配布先、公開プロフィールをまとめています。連絡は用件別の案内から確認できます。",
 		"ogUrl": "https://rebuildup.dev/links"
 	},
-	"/commission": {
-		"ogType": "website",
-		"ogTitle": "制作依頼 / Commission — rebuildup.dev",
-		"ogDescription": "現在、制作依頼の受付は休止しています。Web 開発・アプリケーション開発・映像制作の分野と作例、受付再開後の流れを紹介します。",
-		"ogUrl": "https://rebuildup.dev/commission"
-	},
-	"/stack": {
-		"ogType": "website",
-		"ogTitle": "開発スタック / Stack — rebuildup.dev",
-		"ogDescription": "my-web-2026 を動かしている runtime・framework・データ層・開発ツールの一覧。version は package.json と profile.yaml から読み取り、各項目に根拠 source へのリンクを付けています。",
-		"ogUrl": "https://rebuildup.dev/stack"
-	},
-	"/activity": {
-		"ogType": "website",
-		"ogTitle": "活動記録 / Activity — rebuildup.dev",
-		"ogDescription": "作品は制作開始日、GitHub のリリースは公開日をもとに、新しい順に並べています。リリースは取得できた最近の公開イベントに限ります。",
-		"ogUrl": "https://rebuildup.dev/activity"
-	},
 	"/contact": {
 		"ogType": "website",
 		"ogTitle": "お問い合わせ / Contact — rebuildup.dev",
@@ -103,24 +69,12 @@
 	"/tools": {
 		"ogType": "website",
 		"ogTitle": "ツール / Tools — rebuildup.dev",
-		"ogDescription": "文字数の確認、PDFの閲覧、QRコードの作成、映像・音声の制作や学習に使えるツール。",
+		"ogDescription": "文字数や行数、UTF-8のバイト数を確認できます。",
 		"ogUrl": "https://rebuildup.dev/tools",
 		"twitterCard": "summary"
 	},
-	"/tools/prototype": {
-		"ogUrl": "https://rebuildup.dev/tools/prototype"
-	},
-	"/projects/dotfiles": {
-		"ogType": "website",
-		"ogTitle": "dotfiles — rebuildup.dev",
-		"ogDescription": "開発マシンのユーザー設定、エージェント共通設定の固定、Infisical を介した実行時 secret 注入を担う rebuildup/dotfiles の公開紹介。OS とパッケージの provisioning を担う pc-setup との境界も説明します。",
-		"ogUrl": "https://rebuildup.dev/projects/dotfiles"
-	},
-	"/now": {
-		"ogType": "website",
-		"ogTitle": "現在地 / Where I am now — rebuildup.dev",
-		"ogDescription": "続けているプロジェクトの全件一覧。開始日・最終更新・活動量を出所付きで掲載しています。",
-		"ogUrl": "https://rebuildup.dev/now"
+	"/tools/text-counter": {
+		"ogUrl": "https://rebuildup.dev/tools/text-counter"
 	},
 	"/privacy": {
 		"ogType": "website",

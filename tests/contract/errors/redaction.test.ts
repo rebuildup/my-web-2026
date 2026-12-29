@@ -427,27 +427,21 @@ describe('public server-function surface is redacted (Issue #457)', () => {
 	);
 
 	it(
-		'SSR of /about keeps the profile and a real retry when portfolio reads fail',
+		'SSR of /about keeps the profile when portfolio reads fail',
 		async () => {
 			// The absent portfolio tables must not turn the whole profile
-			// into an error screen, leak the rejected reads or claim zero works.
+			// into an error screen or leak the rejected reads. The works
+			// read degrades to an empty section behind its /portfolio
+			// link — the publication baseline (#1781) ships no in-place
+			// retry affordance on this surface.
 			const res = await SELF.fetch('https://example.com/about');
 			const html = await res.text();
 			expect(res.status).toBe(200);
 			const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? '';
 			expect(main).toMatch(/<h1\b[^>]*>[\s\S]*?木村友亮/);
-			expect(main).toContain('いま取り組んでいること');
 			expect(main).toContain('href="/contact"');
 			expect(main).toContain('href="/portfolio"');
-			const message = main.match(
-				/<output\b[^>]*>[^<]*作品を読み込めませんでした。[\s\S]*?<\/output>/,
-			)?.[0];
-			expect(message).toBeDefined();
-			// The old link to a fragment of the same document made no
-			// network request, even once the database was available again.
-			expect(message).toContain('href="/about"');
-			expect(message).toContain('target="_self"');
-			expect(message).toContain('読み直す');
+			expect(main).toContain('href="/links"');
 			expect(main).not.toContain('ここで紹介できる作品はまだありません');
 			expect(html).not.toContain('portfolio_unavailable (ref=');
 			const leaked = HTML_FORBIDDEN.filter((needle) => html.includes(needle));
@@ -457,7 +451,7 @@ describe('public server-function surface is redacted (Issue #457)', () => {
 				meaning: 'failed',
 				request: 'GET /about (SSR HTML)',
 				status: res.status,
-				body: { rendered: 'profile with an unavailable works section and a reload link' },
+				body: { rendered: 'profile with an empty works section' },
 				request_id: res.headers.get('x-request-id'),
 				leaked,
 			});

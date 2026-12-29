@@ -11,8 +11,7 @@ import {
 import {
 	applyPortfolioSchema,
 	clearPortfolioTables,
-	seedEntry,
-	seedPortfolioEntry,
+	seedPortfolioRow,
 } from '../fixtures/portfolio-d1.ts';
 import SNAPSHOT from '../fixtures/structuredDataSnapshot.json';
 
@@ -93,7 +92,15 @@ function nodeOfType(nodes: readonly unknown[], type: string): JsonLdNode {
 beforeAll(async () => {
 	await applyPortfolioSchema(env.DB);
 	await clearPortfolioTables(env.DB);
-	await seedPortfolioEntry(env.DB, seedEntry('aulymo'));
+	// One public, published row for a slug inside the release publication
+	// selection (`src/i18n/router/publication.json`): `/portfolio/ugoita`
+	// is the sampled detail route, and slugs outside the selection answer
+	// 404 before the loader is reached (Issue #1781).
+	await seedPortfolioRow(env.DB, 'ugoita', {
+		title: 'ugoita',
+		summary: '構造化データゲートの fixture project。実 portfolio copy ではない。',
+		period_label: '2024 - present',
+	});
 });
 
 describe('structured data — declared route coverage holds against real SSR HTML', () => {
@@ -160,19 +167,19 @@ describe('structured data — the /about Person node', () => {
 
 describe('structured data — the /portfolio/[slug] CreativeWork node', () => {
 	it('matches the committed snapshot exactly', async () => {
-		const nodes = extractJsonLd(await fetchHtml('/portfolio/aulymo'));
+		const nodes = extractJsonLd(await fetchHtml('/portfolio/ugoita'));
 		expect(nodeOfType(nodes, 'CreativeWork')).toEqual(SNAPSHOT.portfolio.creativeWork);
 	});
 
 	it('keeps the seed period precision — year, not the storage day component', async () => {
-		const nodes = extractJsonLd(await fetchHtml('/portfolio/aulymo'));
-		// PORTFOLIO_SEED#aulymo records 「2022 - present」 and stores
-		// period_start as 2022-01-01. Only the year is a known fact.
-		expect(nodeOfType(nodes, 'CreativeWork').dateCreated).toBe('2022');
+		const nodes = extractJsonLd(await fetchHtml('/portfolio/ugoita'));
+		// The fixture row records 「2024 - present」 in period_label.
+		// Only the year is a known fact.
+		expect(nodeOfType(nodes, 'CreativeWork').dateCreated).toBe('2024');
 	});
 
 	it('resolves its author reference to the canonical person', async () => {
-		const nodes = extractJsonLd(await fetchHtml('/portfolio/aulymo'));
+		const nodes = extractJsonLd(await fetchHtml('/portfolio/ugoita'));
 		const author = nodeOfType(nodes, 'CreativeWork').author as JsonLdNode;
 		expect(author['@type']).toBe('Person');
 		expect(author['@id']).toBe('https://rebuildup.dev/about#person');
@@ -180,7 +187,7 @@ describe('structured data — the /portfolio/[slug] CreativeWork node', () => {
 	});
 
 	it('omits the cover image when the row has no composed media url', async () => {
-		const nodes = extractJsonLd(await fetchHtml('/portfolio/aulymo'));
+		const nodes = extractJsonLd(await fetchHtml('/portfolio/ugoita'));
 		// The test pool leaves env.MEDIA unbound, so `composeMediaUrl`
 		// yields null. Fail-closed: no image key at all, rather than an
 		// empty or relative one.

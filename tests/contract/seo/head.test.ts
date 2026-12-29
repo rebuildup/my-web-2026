@@ -186,18 +186,16 @@ const MIGRATIONS = [
 /**
  * Fixture row for the dynamic `/portfolio/$slug` route.
  *
- * The sample slug is the one the Playwright specs and
- * `DYNAMIC_ROUTE_SAMPLES` already use (`my-web-2026`), and the row
- * is the minimum the portfolio loader reads: `public` + `published`,
- * so it passes the public-visibility filter of ADR-0011 / Issue #76.
- * `/about` reads the same table for its experience subset, so this
- * row is what lets `/about` render a real `og:image`-less head
- * rather than an empty one.
+ * The sample slug is the one `DYNAMIC_ROUTE_SAMPLES` uses (`ugoita`),
+ * and the row is the minimum the portfolio loader reads: `public` +
+ * `published`, inside the release publication selection
+ * (`src/i18n/router/publication.json`, Issue #1781), so it passes the
+ * public-visibility filter of ADR-0011 / Issue #76.
  */
 const FIXTURE_PROJECT = {
 	id: 'seo_head_probe',
-	slug: 'my-web-2026',
-	title: 'my-web-2026',
+	slug: 'ugoita',
+	title: 'ugoita',
 	summary: 'SEO head gate fixture project. Not real portfolio copy.',
 	role: 'Solo developer',
 	facets: ['develop'],
@@ -207,8 +205,8 @@ beforeAll(async () => {
 	await applyD1Migrations(env.DB, MIGRATIONS);
 
 	// `scripts/seed/portfolio.mjs` is the production seed; this is the
-	// minimal equivalent for the gate (one public, published row) so
-	// the dynamic detail route renders instead of 404-ing.
+	// minimal equivalent for the gate (one public, published, selected
+	// row) so the dynamic detail route renders instead of 404-ing.
 	await env.DB.prepare(
 		`INSERT OR IGNORE INTO portfolio_project
        (id, slug, title, summary, role, period_start, period_label, motivation_md,

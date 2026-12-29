@@ -8,7 +8,6 @@ import {
 import { getCount, recordHit } from '../../../src/http/access/counter.ts';
 import { DEDUP_WINDOW_MS } from '../../../src/http/access/schema.ts';
 import { aggregateByTarget, deleteReaction, putReaction } from '../../../src/http/reactions/api.ts';
-import { PUBLIC_COMPACT_DATA_NOTICE } from '../../../src/privacy/compact-notice.ts';
 import {
 	DELETION_REQUEST_CHANNEL,
 	findUnsupportedClaims,
@@ -23,14 +22,14 @@ import { applyPortfolioSchema } from '../fixtures/portfolio-d1.ts';
  *
  * Three contracts, in the order they can fail:
  *
- *   1. **Published wording.** `GET /` carries every approved registry
+ *   1. **Published wording.** `GET /privacy` carries every approved registry
  *      entry and the deletion-window statement, and carries none of the
  *      claims `UNSUPPORTED_PUBLIC_CLAIMS` refuses — including the two
  *      the old footer made (「匿名」 / "does not identify").
  *   2. **Non-public data.** A real `reactions` row is written with a
  *      synthetic visitor id, and neither the document nor the public
  *      JSON surfaces may carry that id, the row id, or the value. The
- *      aggregate the widget shows must stay a count.
+ *      authenticated aggregate must stay a count.
  *   3. **Retention.** The published numbers are observed, not just
  *      restated: the dedup window really expires (lazily, on the next
  *      recorded hit — no purge job ships), a burst from one
@@ -221,37 +220,23 @@ describe('the served document publishes the registry and claims nothing more', (
 		);
 	}, 30_000);
 
-	it('the reactions section points at the notice instead of claiming anonymity', async () => {
-		const html = await (await SELF.fetch('https://example.com/')).text();
-		expect(html).toContain('データと保持期間');
-		// Issue #1490 moved the long notice to the dedicated /privacy
-		// surface; the cookie name lives there now, not on Home.
-		const privacy = await (await SELF.fetch('https://example.com/privacy')).text();
-		expect(privacy).toContain('mw_actor_id');
-	}, 30_000);
-
-	it('every reaction surface serves the compact pointer to the full notice (Issue #370)', async () => {
-		// The widget can issue `mw_actor_id` and write a `reactions`
-		// row on each of these pages, so each one carries the one-line
-		// disclosure and a link to the dedicated privacy notice.
-		for (const path of ['/about', '/contact', '/portfolio', '/projects/dotfiles', '/tools']) {
-			const html = await (await SELF.fetch(`https://example.com${path}`)).text();
-			expect(html, path).toContain('data-privacy-notice="compact"');
-			expect(html.match(/data-page-closing=""/g), path).toHaveLength(1);
-			expect(html.match(/data-privacy-notice="compact"/g), path).toHaveLength(1);
-			expect(html.indexOf('data-page-closing=""'), path).toBeLessThan(
-				html.indexOf('data-privacy-notice="compact"'),
+	it('keeps the notice reachable without rendering reactions, share controls or duplicate notices', async () => {
+		for (const path of ['/', '/about', '/contact', '/portfolio', '/links', '/tools']) {
+			const response = await SELF.fetch(`https://example.com${path}`);
+			expect(response.status, path).toBe(200);
+			const html = await response.text();
+			const markup = html.replace(/<script\b[\s\S]*?<\/script>/gi, '');
+			expect(markup, path).not.toMatch(
+				/data-reactions-target=|home-reactions-open-picker|data-page-closing=|data-privacy-notice="compact"|<(?:a|button)\b[^>]*(?:share|共有)|(?:twitter\.com|x\.com)\/intent\/(?:tweet|post)/i,
 			);
-			expect(html, path).toContain('href="/privacy#data-notice"');
-			expect(html, path).toContain(PUBLIC_COMPACT_DATA_NOTICE.statement.ja);
+			expect(markup, path).toContain(path === '/' ? 'href="/privacy"' : 'href="/"');
+			expect(markup, path).not.toContain('data-lifecycle-id=');
 			expect(findUnsupportedClaims(html), path).toEqual([]);
 		}
-		const home = await (await SELF.fetch('https://example.com/')).text();
-		expect(home).toContain('id="data-notice"');
-		expect(home).not.toContain('data-page-closing=""');
-		expect(home).toContain('href="/privacy#data-notice"');
-		expect(home).not.toContain('data-lifecycle-id=');
-		const privacy = await (await SELF.fetch('https://example.com/privacy')).text();
+		const response = await SELF.fetch('https://example.com/privacy');
+		expect(response.status).toBe(200);
+		const privacy = await response.text();
+		expect(privacy).toContain('mw_actor_id');
 		expect(privacy).toContain('id="data-notice"');
 		expect(privacy).toMatch(/<details[^>]*open/);
 		expect(privacy).toContain('data-lifecycle-id=');
@@ -283,9 +268,7 @@ describe('non-public data stays out of the public surfaces', () => {
 		expect(health).not.toContain(VISITOR_A);
 	}, 60_000);
 
-	it('the aggregate a visitor sees is a count, not a row', async () => {
-		// What the widget renders: `kind`, `value`, `count`. The visitor
-		// id is not part of the public projection at all.
+	it('the aggregate API projection is a count, not a row', async () => {
 		const aggregate = await aggregateByTarget(env.DB, TARGET, PRINCIPAL);
 		expect(aggregate).toHaveLength(1);
 		expect(Object.keys(aggregate[0] ?? {}).sort()).toEqual(['count', 'kind', 'value']);

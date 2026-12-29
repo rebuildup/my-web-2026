@@ -9,7 +9,7 @@
 			"path": "/",
 			"source": "src/routes/index.tsx",
 			"mode": "render",
-			"why": "canonical home: the surface every visitor lands on, and the one with the most composed markup (reactions, counter, nav)."
+			"why": "canonical home: the surface every visitor lands on, and the one with the most composed markup (selected works, counter, nav)."
 		},
 		{
 			"route_id": "/about",
@@ -22,8 +22,8 @@
 			"route_id": "/keyboard",
 			"path": "/keyboard",
 			"source": "src/routes/keyboard.tsx",
-			"mode": "render",
-			"why": "read-only keyboard reference with tablists, a horizontally scrollable key diagram and a specification-style provenance table."
+			"mode": "excluded",
+			"reason": "unpublished in v0.26.7 (#1781): the route answers 404 for every request; it is deliberately not rendered."
 		},
 		{
 			"route_id": "/contact",
@@ -43,8 +43,8 @@
 			"route_id": "/now",
 			"path": "/now",
 			"source": "src/routes/now.tsx",
-			"mode": "render",
-			"why": "public full enumeration of current-project records (Issue #1108); heading tree and see-all reachability from HOME."
+			"mode": "excluded",
+			"reason": "unpublished in v0.26.7 (#1781): the route answers 404 for every request; it is deliberately not rendered."
 		},
 		{
 			"route_id": "/privacy",
@@ -57,29 +57,29 @@
 			"route_id": "/commission",
 			"path": "/commission",
 			"source": "src/routes/commission.tsx",
-			"mode": "render",
-			"why": "public commission-intake status page (Issue #390); status notice plus service / process / requirements sections."
+			"mode": "excluded",
+			"reason": "unpublished in v0.26.7 (#1781): the route answers 404 for every request; it is deliberately not rendered."
 		},
 		{
 			"route_id": "/stack",
 			"path": "/stack",
 			"source": "src/routes/stack.tsx",
-			"mode": "render",
-			"why": "public development-stack reference (Issue #381); heading tree, lists and outbound evidence links."
+			"mode": "excluded",
+			"reason": "unpublished in v0.26.7 (#1781): the route answers 404 for every request; it is deliberately not rendered."
 		},
 		{
 			"route_id": "/activity",
 			"path": "/activity",
 			"source": "src/routes/activity.tsx",
-			"mode": "render",
-			"why": "public unified activity timeline (Issue #352); heading tree plus a date-descending list of source-attributed items."
+			"mode": "excluded",
+			"reason": "unpublished in v0.26.7 (#1781): the route answers 404 for every request; it is deliberately not rendered."
 		},
 		{
 			"route_id": "/projects/dotfiles",
 			"path": "/projects/dotfiles",
 			"source": "src/routes/projects.dotfiles.tsx",
-			"mode": "render",
-			"why": "the first route that renders an upstream README excerpt; its heading tree, lists and inline links are the surface a snapshot-shape regression would break first."
+			"mode": "excluded",
+			"reason": "unpublished in v0.26.7 (#1781): the route answers 404 for every request; it is deliberately not rendered."
 		},
 		{
 			"route_id": "/portfolio",
@@ -90,10 +90,10 @@
 		},
 		{
 			"route_id": "/portfolio/$slug",
-			"path": "/portfolio/my-web-2026",
+			"path": "/portfolio/ugoita",
 			"source": "src/routes/portfolio/$slug.tsx",
 			"mode": "render",
-			"why": "dynamic detail route; the fixture row is the slug src/portfolio/data/seed.ts already publishes, so this is a real document and not an empty state."
+			"why": "dynamic detail route; the fixture row is a published, selected work served from the committed CMS snapshot, so this is a real document and not an empty state."
 		},
 		{
 			"route_id": "/tools",
@@ -104,17 +104,17 @@
 		},
 		{
 			"route_id": "/tools/$slug",
-			"path": "/tools/prototype",
+			"path": "/tools/text-counter",
 			"source": "src/routes/tools.$slug.tsx",
 			"mode": "render",
-			"why": "the same_origin_static Tool shell that tests/browser/tools/prototype.spec.ts already loads in a browser."
+			"why": "the same_origin_static Tool shell for the one published Tool; the browser spec already loads a same-origin Tool artifact."
 		},
 		{
 			"route_id": "/design-system",
 			"path": "/design-system",
 			"source": "src/routes/design-system.tsx",
-			"mode": "render",
-			"why": "the editorial primitive gallery: inline SVG, definition lists and the widest attribute surface in the repository, so it is the gate's false-positive canary."
+			"mode": "excluded",
+			"reason": "unpublished in v0.26.7 (#1781): the route answers 404 for every request; it is deliberately not rendered."
 		},
 		{
 			"route_id": "/admin/login",
@@ -282,16 +282,5 @@
 		],
 		"forbidden": ["duplicate-element", "empty-title", "unclosed-element", "bad-id"]
 	},
-	"waivers": [
-		{
-			"rule": "html.invalid-nesting",
-			"message_pattern": "Element \"div\" not allowed as child of element \"button\"\\.",
-			"reason": "PRE-EXISTING, NOT FIXED BY #412 — the home emoji picker (editorial picker primitives rendered by src/home/reactions/) puts a <div> icon wrapper inside its clear-search <button>; <button> takes phrasing content only. Turning that div into a span is an editorial obligation decision with layout implications for the icon primitive."
-		},
-		{
-			"rule": "html.bad-idref",
-			"message_pattern": "for attribute \"aria-controls\"",
-			"reason": "PRE-EXISTING, NOT FIXED BY #412 — the home emoji picker's search input declares aria-controls=\"epr-search-id\" for a listbox that is mounted client-side only, so the id does not exist in the SSR document. The reference resolves once the picker opens; whether the SSR markup should carry it at all is an editorial decision."
-		}
-	]
+	"waivers": []
 }

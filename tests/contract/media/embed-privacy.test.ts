@@ -13,13 +13,13 @@ import { listAllTools, resolveToolEntryHtml } from '../../../src/tools/registry.
  * proves the property on the documents a visitor actually receives,
  * through the local workerd pool and the real SSR pipeline:
  *
- *   1. **Non-empty guarantee.** Every embeddable Tool route returns
+ *   1. **Non-empty guarantee.** Every released Tool route returns
  *      200 and a document whose HOST markup references NO declared
  *      third-party origin through a request-bearing attribute. (The
  *      frame mounts directly and is same-origin for every shipped
  *      Tool; the requests the framed artefact itself makes are the
  *      ones the manifest declaration publishes.)
- *   2. **The frame is real.** Every embeddable Tool ships exactly one
+ *   2. **The frame is real.** Every released Tool ships exactly one
  *      `<iframe>`, pointing at the entry HTML the registry resolved.
  *   3. **Non-vacuity.** The detector has to fire on something: a
  *      synthetic document carrying a `<link rel=preconnect>` to a
@@ -37,7 +37,9 @@ const HOST_ORIGIN = 'https://rebuildup.dev';
 const CONTROL_PATH = '/contact';
 
 function embeddableTools(): ManifestTool[] {
-	return listAllTools().filter((tool) => tool.delivery.kind !== 'host_disabled');
+	const tools = listAllTools().filter((tool) => tool.delivery.kind !== 'host_disabled');
+	expect(tools.map(({ slug }) => slug)).toEqual(['text-counter']);
+	return tools;
 }
 
 async function htmlOf(path: string): Promise<{ status: number; html: string }> {
@@ -121,7 +123,8 @@ describe('embed privacy — the documents visitors receive (Issue #498)', () => 
 		// Apps Script, its own Google Fonts) must not appear in the
 		// host markup.
 		for (const tool of embeddableTools()) {
-			const { html } = await htmlOf(`/tools/${tool.slug}`);
+			const { status, html } = await htmlOf(`/tools/${tool.slug}`);
+			expect(status).toBe(200);
 			const contacts = evaluateEmbedPrivacy(toPrivacySubject(tool.slug, tool.delivery)).contacts;
 			const offending = (await thirdParties(html)).requests.filter((url) =>
 				contacts.some((origin) => new URL(url).origin === new URL(origin).origin),
@@ -134,7 +137,8 @@ describe('embed privacy — the documents visitors receive (Issue #498)', () => 
 		const tools = embeddableTools();
 		expect(tools.length).toBeGreaterThan(0);
 		for (const tool of tools) {
-			const { html } = await htmlOf(`/tools/${tool.slug}`);
+			const { status, html } = await htmlOf(`/tools/${tool.slug}`);
+			expect(status).toBe(200);
 			const frames = html.match(/<iframe[^>]*>/gi) ?? [];
 			expect(frames, `${tool.slug} lost its frame`).toHaveLength(1);
 			expect(frames[0]).toContain(`src="${resolveToolEntryHtml(tool)}"`);

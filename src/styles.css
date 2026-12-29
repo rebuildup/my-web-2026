@@ -268,10 +268,8 @@
 	 * `src/editorial/measurement/AnalyticsConsent.tsx`,
 	 * `--pet-overlay-offset` from the resting inset plus the full frame in
 	 * `src/editorial/mascot/art/PetSprite.tsx`, `--pet-summon-offset` from
-	 * the mobile summon control in `src/editorial/mascot/behavior/PetCompanion.tsx`,
-	 * and `--about-section-spy-offset` from the shown strip in
-	 * `src/about/components/AboutSectionSpy.tsx` (top-anchored, so it
-	 * feeds the TOP slot of `scroll-padding`) — so the compensation
+	 * the mobile summon control in `src/editorial/mascot/behavior/PetCompanion.tsx`
+	 * — so the compensation
 	 * follows the surfaces instead of guessing a
 	 * number. Without a surface on the page its variable is absent and
 	 * the fallback reserves nothing.
@@ -297,9 +295,7 @@
 	 * declaration and fails the gate.
 	 */
 	:root {
-		/* The section index sits below the public header on About.
-		 * Both surfaces must clear the same focused or linked target. */
-		scroll-padding: calc(var(--public-nav-offset, 0px) + var(--about-section-spy-offset, 0px)) 0
+		scroll-padding: var(--public-nav-offset, 0px) 0
 			max(
 				var(--analytics-consent-offset, 0px),
 				var(--pet-overlay-offset, 0px),
@@ -316,8 +312,7 @@
 	/* The header is already visible. Applying its own clearance to
 	 * focused links would scroll the document before history records it. */
 	[data-public-nav] :is(a, button) {
-		scroll-margin: calc(-1 * (var(--public-nav-offset, 0px) + var(--about-section-spy-offset, 0px)))
-			0 0;
+		scroll-margin: calc(-1 * var(--public-nav-offset, 0px)) 0 0;
 	}
 
 	body {

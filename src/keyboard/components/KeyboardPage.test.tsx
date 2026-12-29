@@ -55,6 +55,10 @@ describe('KeyboardPage composition (#1526)', () => {
 		// roving-tabindex tab semantics.
 		expect(html).toContain('aria-label="macOS のレイヤー"');
 		expect(html).toContain('aria-selected="true"');
+		expect(html).toContain('大西配列（ベース）');
+		expect(html).toContain('data-keyboard-key="Space"');
+		expect(html).toContain('HUB（大西）');
+		expect(html).not.toContain('現在、配列を表示できません');
 	});
 
 	it('renders source links as TextLink anchors', () => {

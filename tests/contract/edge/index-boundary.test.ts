@@ -78,9 +78,18 @@ describe('index boundary — rendered HTML (Issue #423)', () => {
 
 	it('a second public page carries no robots meta either', async () => {
 		// One sample is a coincidence, two is a pattern.
-		const res = await SELF.fetch('https://example.com/design-system', { redirect: 'manual' });
+		const res = await SELF.fetch('https://example.com/about', { redirect: 'manual' });
 		expect(res.status).toBe(200);
 		expect(robotsMeta(await res.text())).toBeNull();
+	});
+
+	it('withholds the design system without a canonical or its content', async () => {
+		const res = await SELF.fetch('https://example.com/design-system', { redirect: 'manual' });
+		expect(res.status).toBe(404);
+		const html = await res.text();
+		expect(html).toContain('data-error-state="not_found"');
+		expect(html).not.toContain('href="https://rebuildup.dev/design-system"');
+		expect(html).not.toContain('src/editorial/tokens.ts');
 	});
 });
 
@@ -112,6 +121,7 @@ describe('the served robots.txt agrees with the per-page meta', () => {
 		// The gated / the noindex Tool shell must never be advertised.
 		expect(body).not.toContain('/admin');
 		expect(body).not.toContain('/tools/');
+		expect(body).not.toContain('/design-system');
 	});
 });
 

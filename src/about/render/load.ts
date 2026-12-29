@@ -32,7 +32,11 @@ export interface AboutEnv {
 	MEDIA_PUBLIC_BASE_URL?: string;
 }
 
-export type AboutLoader = (env: AboutEnv, data?: AboutData) => Promise<AboutPageData>;
+export type AboutLoader = (
+	env: AboutEnv,
+	data?: AboutData,
+	loader?: PortfolioLoader,
+) => Promise<AboutPageData>;
 
 /**
  * Resolve the `experience` subset of portfolio projects in
@@ -68,9 +72,9 @@ async function resolveExperience(
  * Default loader — reads portfolio through D1 via the existing
  * `createD1PortfolioLoader` seam.
  */
-export const loadAbout: AboutLoader = async (env, data = ABOUT_DATA) => {
-	const loader = createD1PortfolioLoader(env as PortfolioEnv);
-	const experience = await resolveExperience(loader, data.experienceSlugs);
+export const loadAbout: AboutLoader = async (env, data = ABOUT_DATA, loader?: PortfolioLoader) => {
+	const portfolioLoader = loader ?? createD1PortfolioLoader(env as PortfolioEnv);
+	const experience = await resolveExperience(portfolioLoader, data.experienceSlugs);
 	return {
 		identity: data.identity,
 		skills: SKILLS.map(({ id, name }) => ({ id, name })),

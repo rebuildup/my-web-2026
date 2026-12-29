@@ -44,7 +44,7 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
-const MANIFEST_PATH = join(REPO_ROOT, 'src/http/github-profile/works/manifest/catalog.json');
+const MANIFEST_PATH = join(REPO_ROOT, 'src/http/github-profile/works/manifest.json');
 const SNAPSHOT_PATH = join(REPO_ROOT, 'src/portfolio/notion/snapshot.json');
 const OUT_DIR = join(REPO_ROOT, 'public/github-profile/works');
 const MEDIA_BASE = 'https://rebuildup.dev/media';
@@ -84,10 +84,16 @@ async function renderWebp(sourceBytes) {
 
 const manifest = loadJson(MANIFEST_PATH);
 const snapshot = loadJson(SNAPSHOT_PATH);
-// Mirror `notionProjects()`: only records the CMS marks published+public
-// may back a public asset. `unavailable` snapshots keep their records.
+const publication = loadJson(join(REPO_ROOT, 'src/i18n/router/publication.json'));
+const selectedSlugs = new Set(publication.projects ?? []);
+// Mirror `notionProjects()`: only records inside the release publication
+// selection AND marked published+public may back a public asset.
+// `unavailable` snapshots keep their records.
 const projects = (snapshot.records ?? []).filter(
-	(record) => record.status === 'published' && record.visibility === 'public',
+	(record) =>
+		selectedSlugs.has(record.slug) &&
+		record.status === 'published' &&
+		record.visibility === 'public',
 );
 const bySlug = new Map(projects.map((project) => [project.slug, project]));
 

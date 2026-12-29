@@ -261,23 +261,30 @@ test.describe('home page composition', () => {
 		await expect(works.locator('[data-work-caption] a[target="_blank"]').first()).toBeFocused();
 	});
 
-	test('the campus map distinguishes the demo from its GitHub repository', async ({ page }) => {
-		await page.goto('/#works');
-		const works = page.locator('#works');
-		const caption = works.locator('[data-work-caption]');
-		await works.getByRole('button', { name: '宇部高専キャンパスマップ', exact: true }).click();
-		const demo = caption.getByRole('link', { name: '操作デモ', exact: true });
-		const repo = caption.getByRole('link', { name: 'GitHub', exact: true });
-		for (const width of [1280, 390]) {
+	for (const width of [1280, 390]) {
+		test(`the campus map distinguishes the demo from its GitHub repository at ${width}px`, async ({
+			page,
+		}) => {
 			await page.setViewportSize({ width, height: 900 });
+			await page.goto('/#works');
+			const works = page.locator('#works');
+			const caption = works.locator('[data-work-caption]');
+			await works.getByRole('button', { name: '宇部高専キャンパスマップ', exact: true }).click();
+			await expect(caption.locator('a').first()).toHaveAttribute(
+				'href',
+				'/portfolio/ube-kosen-map',
+			);
+			const demo = caption.getByRole('link', { name: '操作デモ', exact: true });
+			const repo = caption.getByRole('link', { name: 'GitHub', exact: true });
 			await expect(demo).toHaveAttribute(
 				'href',
 				'https://github.com/rebuildup/ube-kosen-map/blob/main/docs/evidence/campus3d-demo.gif',
 			);
 			await expect(demo.locator('span').filter({ hasText: '操作デモ' }).first()).toBeVisible();
 			await expect(repo).toHaveAttribute('href', 'https://github.com/rebuildup/ube-kosen-map');
-		}
-	});
+			await expect(repo).toHaveCount(1);
+		});
+	}
 
 	test('sliding a work keeps its title, destinations and keyboard focus together', async ({
 		page,

@@ -1,3 +1,4 @@
+import { isPublishedProject } from '../../i18n/router/publication.ts';
 import type { PortfolioProject } from '../data/schema.ts';
 import { type ReadSnapshot, parseSnapshot } from './contract.ts';
 import { hasPublishedMediaKey, publicProjects } from './publish.ts';
@@ -36,6 +37,10 @@ import snapshotDocument from './snapshot.json';
  */
 
 const PARSED: ReadSnapshot | null = parseSnapshot(snapshotDocument);
+const SELECTED: ReadSnapshot | null = PARSED && {
+	...PARSED,
+	records: PARSED.records.filter((record) => isPublishedProject(record.slug)),
+};
 
 /**
  * Public projects the CMS contributes.
@@ -47,7 +52,7 @@ const PARSED: ReadSnapshot | null = parseSnapshot(snapshotDocument);
  * (ADR-0018 §2.5).
  */
 export function notionProjects(): readonly PortfolioProject[] {
-	return publicProjects(PARSED);
+	return publicProjects(SELECTED);
 }
 
 /**
@@ -62,5 +67,5 @@ export function notionProjects(): readonly PortfolioProject[] {
  * committed file Vite inlines.
  */
 export function isPublishedNotionMediaKey(key: string): boolean {
-	return hasPublishedMediaKey(PARSED, key);
+	return hasPublishedMediaKey(SELECTED, key);
 }

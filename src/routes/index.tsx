@@ -1089,7 +1089,7 @@ function WorkCaption({ work }: { work: HomeWork }) {
 						flexShrink: '0',
 					})}
 				>
-					{work.links.map(({ href, label }) => {
+					{work.links.map(({ href, label, showLabelOnMobile }) => {
 						const icon = label === 'X' ? X_PATH : socialIcons[label.toLowerCase()];
 						return (
 							<ControlLink
@@ -1128,7 +1128,10 @@ function WorkCaption({ work }: { work: HomeWork }) {
 								</span>
 								{label !== 'X' && (
 									<span
-										className={css({ display: { base: 'none', lg: 'block' }, overflow: 'hidden' })}
+										className={css({
+											display: showLabelOnMobile ? 'block' : { base: 'none', lg: 'block' },
+											overflow: 'hidden',
+										})}
 									>
 										<LinkLabel text={label} />
 									</span>

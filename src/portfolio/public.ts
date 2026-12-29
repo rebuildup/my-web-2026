@@ -79,10 +79,17 @@ export const listHomeWorks = createServerFn({ method: 'GET' }).handler(() =>
 				if (url.protocol !== 'https:' || url.username || url.password || seen.has(url.href))
 					return [];
 				seen.add(url.href);
+				const githubDemo =
+					link.kind === 'demo' &&
+					url.hostname.replace(/^www\./, '') === 'github.com' &&
+					!reviewed?.label;
 				return [
 					{
 						href: url.href,
-						label: reviewed?.label ?? workLinkLabel(url.hostname.replace(/^www\./, ''), link.label),
+						label: githubDemo
+							? '操作デモ'
+							: (reviewed?.label ?? workLinkLabel(url.hostname.replace(/^www\./, ''), link.label)),
+						showLabelOnMobile: githubDemo,
 					},
 				];
 			});

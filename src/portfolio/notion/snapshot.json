@@ -10,23 +10,23 @@
 	"availability": "public",
 	"unavailableReason": null,
 	"observedAt": "2026-11-26T02:55:32.694Z",
-	"contentDigest": "sha256:2e9bf47fd02cc6e02dfa7e64e0079284b3d796a2dee99c0254674d897395a25c",
+	"contentDigest": "sha256:68c14482e175f155fce5aa929042db45d103b913459d68082d6db53dfb7d3aad",
 	"records": [
 		{
 			"pageId": "423d54e3-32c3-817f-bc73-feab36936e70",
 			"slug": "ido-bata-server-bot",
 			"title": "ido-bata-server-bot",
 			"summary": "リアクションによるロール管理や音声チャンネルでのタイムキーパーを備えたDiscordサーバー運営Bot。",
-			"role": "Discord Botの設計・実装",
+			"role": "Development",
 			"periodStart": 2026,
 			"periodEnd": null,
-			"periodLabel": "2026",
+			"periodLabel": null,
 			"facets": ["develop"],
-			"technologies": ["TypeScript", "Node.js", "Bun", "Zod", "Discord API", "Docker Compose"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 190,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "コミュニティ運営で繰り返されるロール管理や時間管理を自動化するために開発した。",
 				"architecture": null,
@@ -38,37 +38,29 @@
 			"links": [
 				{
 					"kind": "repo",
-					"label": "ソースコード",
+					"label": "GitHub",
 					"url": "https://github.com/ido-bata/ido-bata-server-bot",
 					"displayOrder": 0
 				}
 			],
 			"media": [],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-25T08:23:00.000Z"
 		},
 		{
 			"pageId": "423d54e3-32c3-8102-957e-c56e95cab57b",
 			"slug": "my-web-2026",
 			"title": "my-web-2026",
 			"summary": "制作物・Webツール・個人活動を統合する、Cloudflare Workers上の個人Webプラットフォーム。",
-			"role": "Solo architect / developer",
+			"role": "Development",
 			"periodStart": 2026,
 			"periodEnd": null,
-			"periodLabel": "2026",
+			"periodLabel": null,
 			"facets": ["develop"],
-			"technologies": [
-				"TypeScript",
-				"React",
-				"TanStack Start",
-				"Hono",
-				"Panda CSS",
-				"Cloudflare Workers",
-				"SQLite"
-			],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 30,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "個人サイトを単なる作品一覧ではなく、制作活動と公開ツールを継続的に管理・発信できる基盤にするため、2025年版から刷新した。",
 				"architecture": null,
@@ -79,15 +71,15 @@
 			},
 			"links": [
 				{
-					"kind": "demo",
-					"label": "公開サイト",
-					"url": "https://rebuildup.dev/",
+					"kind": "repo",
+					"label": "GitHub",
+					"url": "https://github.com/rebuildup/my-web-2026",
 					"displayOrder": 0
 				},
 				{
-					"kind": "repo",
-					"label": "ソースコード",
-					"url": "https://github.com/rebuildup/my-web-2026",
+					"kind": "other",
+					"label": "Website",
+					"url": "https://rebuildup.dev/",
 					"displayOrder": 1
 				}
 			],
@@ -115,23 +107,23 @@
 					"rights": "unrecorded"
 				}
 			],
-			"editedAt": "2026-12-16T01:21:00.000Z"
+			"editedAt": "2026-11-25T15:46:00.000Z"
 		},
 		{
 			"pageId": "423d54e3-32c3-813d-8767-c359d8da531c",
 			"slug": "herdr-t3",
-			"title": "hoxay（旧 herdr-t3）",
-			"summary": "herdrのターミナル・AIエージェントセッションをT3 Code由来のGUIで操作するデスクトップクライアント（旧称herdr-t3）。",
-			"role": "herdr向けGUI・ブリッジの開発",
+			"title": "herdr-t3",
+			"summary": "herdrのターミナル・AIエージェントセッションをT3 Code由来のUIで操作するGUIクライアント。",
+			"role": "Development",
 			"periodStart": 2026,
 			"periodEnd": null,
-			"periodLabel": "2026",
+			"periodLabel": null,
 			"facets": ["develop"],
-			"technologies": ["TypeScript", "React", "Electron", "Bun", "herdr"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 180,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "複数のAIコーディングエージェントを利用する際に、ターミナルのセッション管理と視覚的な操作を両立させる。",
 				"architecture": null,
@@ -143,15 +135,9 @@
 			"links": [
 				{
 					"kind": "repo",
-					"label": "ソースコード",
-					"url": "https://github.com/rebuildup/hoxay",
+					"label": "GitHub",
+					"url": "https://github.com/rebuildup/herdr-t3",
 					"displayOrder": 0
-				},
-				{
-					"kind": "release",
-					"label": "配布・リリース一覧",
-					"url": "https://github.com/rebuildup/hoxay/releases",
-					"displayOrder": 1
 				}
 			],
 			"media": [
@@ -178,23 +164,23 @@
 					"rights": "unrecorded"
 				}
 			],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-25T15:46:00.000Z"
 		},
 		{
 			"pageId": "423d54e3-32c3-814f-86bd-f04133ed7dd6",
 			"slug": "ae-test",
 			"title": "ae-test",
 			"summary": "実際のAfter Effectsを駆動してプラグインやスクリプトを検証する、Playwrightライクなテストフレームワーク。",
-			"role": "After Effects実機テスト基盤の開発",
+			"role": "Development",
 			"periodStart": 2026,
 			"periodEnd": null,
-			"periodLabel": "2026",
+			"periodLabel": null,
 			"facets": ["develop"],
-			"technologies": ["TypeScript", "Node.js", "After Effects", "ae-a8n"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 150,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "After Effects向けソフトウェアの動作確認を手作業だけに依存せず、再現可能なテストとして実行する。",
 				"architecture": null,
@@ -206,7 +192,7 @@
 			"links": [
 				{
 					"kind": "repo",
-					"label": "ソースコード",
+					"label": "GitHub",
 					"url": "https://github.com/ido-bata/ae-test",
 					"displayOrder": 0
 				},
@@ -241,31 +227,23 @@
 					"rights": "unrecorded"
 				}
 			],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-25T13:45:00.000Z"
 		},
 		{
 			"pageId": "423d54e3-32c3-814f-86c1-cd2be5fad961",
 			"slug": "ty-plus",
 			"title": "ty-plus",
 			"summary": "After Effects上でプリセットやツールを整理し、作業環境を自分に合わせて構成できるローカルファーストのCEP拡張。",
-			"role": "CEPパネル・ワークスペース機能の開発",
+			"role": "Development",
 			"periodStart": 2026,
 			"periodEnd": null,
-			"periodLabel": "2026",
+			"periodLabel": null,
 			"facets": ["develop"],
-			"technologies": [
-				"After Effects",
-				"CEP",
-				"TypeScript",
-				"React",
-				"ExtendScript",
-				"Vite",
-				"Bun"
-			],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 220,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "映像制作で繰り返し使う操作やプリセットに素早くアクセスできるようにし、制作環境を用途に合わせて組み替えられるようにした。",
 				"architecture": null,
@@ -277,14 +255,14 @@
 			"links": [
 				{
 					"kind": "repo",
-					"label": "ソースコード",
+					"label": "GitHub",
 					"url": "https://github.com/ido-bata/ty-plus",
 					"displayOrder": 0
 				},
 				{
-					"kind": "release",
-					"label": "配布・リリース一覧",
-					"url": "https://github.com/ido-bata/ty-plus/releases",
+					"kind": "other",
+					"label": "Download",
+					"url": "https://github.com/ido-bata/ty-plus/releases/latest",
 					"displayOrder": 1
 				}
 			],
@@ -356,23 +334,23 @@
 					"rights": "unrecorded"
 				}
 			],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-26T02:37:00.000Z"
 		},
 		{
 			"pageId": "423d54e3-32c3-815a-8c74-f7c9c4c4f1b8",
 			"slug": "looker",
 			"title": "Looker",
 			"summary": "スクリーンショット・録画・録音を命名規則と日時に基づいて自動整理するRust製CLI。",
-			"role": "メディア整理CLIの設計・実装",
+			"role": "Development",
 			"periodStart": 2025,
 			"periodEnd": null,
-			"periodLabel": "2025",
+			"periodLabel": null,
 			"facets": ["develop"],
-			"technologies": ["Rust", "CLI"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 500,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "日常的に蓄積される制作記録を手作業で分類・改名する負担を減らすために開発した。",
 				"architecture": null,
@@ -384,7 +362,7 @@
 			"links": [
 				{
 					"kind": "repo",
-					"label": "ソースコード",
+					"label": "GitHub",
 					"url": "https://github.com/rebuildup/Looker",
 					"displayOrder": 0
 				}
@@ -413,23 +391,23 @@
 					"rights": "unrecorded"
 				}
 			],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-25T13:45:00.000Z"
 		},
 		{
 			"pageId": "423d54e3-32c3-8168-86fc-f520ebb246c3",
 			"slug": "ae-a8n",
 			"title": "ae-a8n",
 			"summary": "Node.jsから実際のAfter Effectsを操作し、プロジェクト編集やフレームレンダリングを自動化するライブラリ。",
-			"role": "After Effects操作・レンダリング自動化ライブラリの開発",
+			"role": "Development",
 			"periodStart": 2026,
 			"periodEnd": null,
-			"periodLabel": "2026",
+			"periodLabel": null,
 			"facets": ["develop"],
-			"technologies": ["Node.js", "TypeScript", "After Effects"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 140,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "After Effects上でしか実行できない処理をプログラムから再現可能にし、プラグイン開発や検証の自動化を支える。",
 				"architecture": null,
@@ -441,7 +419,7 @@
 			"links": [
 				{
 					"kind": "repo",
-					"label": "ソースコード",
+					"label": "GitHub",
 					"url": "https://github.com/ido-bata/ae-a8n",
 					"displayOrder": 0
 				},
@@ -476,23 +454,23 @@
 					"rights": "unrecorded"
 				}
 			],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-25T15:46:00.000Z"
 		},
 		{
 			"pageId": "423d54e3-32c3-8168-a9c7-c794e5e5b736",
 			"slug": "herdr-plugins",
 			"title": "herdr-plugins",
 			"summary": "AIコーディングエージェント向けターミナルワークスペース管理ツールherdrの拡張プラグイン群。",
-			"role": "herdrプラグインの設計・実装",
+			"role": "Development",
 			"periodStart": 2026,
 			"periodEnd": null,
-			"periodLabel": "2026",
+			"periodLabel": null,
 			"facets": ["develop"],
-			"technologies": ["herdr", "CLI", "Bun"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 170,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "herdr本体にない機能を独立したプラグインとして追加し、人間とエージェントの双方から利用できるようにする。",
 				"architecture": null,
@@ -504,7 +482,7 @@
 			"links": [
 				{
 					"kind": "repo",
-					"label": "ソースコード",
+					"label": "GitHub",
 					"url": "https://github.com/rebuildup/herdr-plugins",
 					"displayOrder": 0
 				}
@@ -533,23 +511,23 @@
 					"rights": "unrecorded"
 				}
 			],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-25T15:46:00.000Z"
 		},
 		{
 			"pageId": "423d54e3-32c3-8184-a178-c75c1f105fb4",
 			"slug": "ube-kosen-map",
 			"title": "宇部高専キャンパスマップ",
 			"summary": "宇部高専の構内を2D地図と3Dモデルで探索できるインタラクティブなキャンパスマップ。",
-			"role": "2D／3Dキャンパスマップの開発",
+			"role": "Development",
 			"periodStart": 2026,
 			"periodEnd": null,
-			"periodLabel": "2026",
+			"periodLabel": null,
 			"facets": ["develop"],
-			"technologies": ["React", "TypeScript", "Vite", "Tailwind CSS", "Three.js"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
-			"pinned": true,
-			"displayOrder": 100,
+			"pinned": false,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "校内の建物やフロア、設備の位置関係を直感的に把握できるようにする。",
 				"architecture": null,
@@ -560,16 +538,10 @@
 			},
 			"links": [
 				{
-					"kind": "demo",
-					"label": "キャンパスマップの操作デモ",
-					"url": "https://github.com/rebuildup/ube-kosen-map/blob/main/docs/evidence/campus3d-demo.gif",
-					"displayOrder": 0
-				},
-				{
 					"kind": "repo",
-					"label": "ソースコード",
+					"label": "GitHub",
 					"url": "https://github.com/rebuildup/ube-kosen-map",
-					"displayOrder": 1
+					"displayOrder": 0
 				}
 			],
 			"media": [
@@ -607,23 +579,23 @@
 					"rights": "unrecorded"
 				}
 			],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-25T13:45:00.000Z"
 		},
 		{
 			"pageId": "423d54e3-32c3-819c-a06d-d520ea4547fa",
 			"slug": "ido-bata-website",
 			"title": "ido-bata Website",
 			"summary": "ido-bataのソフトウェアや活動を紹介する公式Webサイト。",
-			"role": "公式Webサイトの設計・実装",
+			"role": "Development",
 			"periodStart": 2026,
 			"periodEnd": null,
-			"periodLabel": "2026",
+			"periodLabel": null,
 			"facets": ["develop"],
-			"technologies": ["Next.js", "React", "TypeScript", "Panda CSS", "Bun", "GitHub Pages"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 200,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "After Effects向けの公開ソフトウェアや開発活動にアクセスできる公式の入口を用意する。",
 				"architecture": null,
@@ -634,15 +606,15 @@
 			},
 			"links": [
 				{
-					"kind": "demo",
-					"label": "公開サイト",
-					"url": "https://ido-bata.github.io/",
+					"kind": "repo",
+					"label": "GitHub",
+					"url": "https://github.com/ido-bata/ido-bata.github.io",
 					"displayOrder": 0
 				},
 				{
-					"kind": "repo",
-					"label": "ソースコード",
-					"url": "https://github.com/ido-bata/ido-bata.github.io",
+					"kind": "other",
+					"label": "Website",
+					"url": "https://ido-bata.github.io/",
 					"displayOrder": 1
 				}
 			],
@@ -659,23 +631,23 @@
 					"rights": "unrecorded"
 				}
 			],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-25T13:45:00.000Z"
 		},
 		{
 			"pageId": "423d54e3-32c3-81b5-a763-e69aa205ec36",
 			"slug": "ac-test",
 			"title": "ac-test",
 			"summary": "AtCoderのサンプル取得と追加テストケース生成をcargo-competeのテスト形式に統合する補助ツール。",
-			"role": "競技プログラミング向けテスト補助ツールの開発",
+			"role": "Development",
 			"periodStart": 2026,
 			"periodEnd": null,
-			"periodLabel": "2026",
+			"periodLabel": null,
 			"facets": ["develop"],
-			"technologies": ["AtCoder", "cargo-compete", "YAML", "CLI"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 130,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "競技プログラミングにおいてサンプルだけでなく境界値やストレス入力を手軽に検証できるようにする。",
 				"architecture": null,
@@ -687,7 +659,7 @@
 			"links": [
 				{
 					"kind": "repo",
-					"label": "ソースコード",
+					"label": "GitHub",
 					"url": "https://github.com/rebuildup/ac-test",
 					"displayOrder": 0
 				}
@@ -716,23 +688,23 @@
 					"rights": "unrecorded"
 				}
 			],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-25T13:45:00.000Z"
 		},
 		{
 			"pageId": "423d54e3-32c3-81ca-bb41-f76de79fc285",
 			"slug": "ae-devtools",
 			"title": "ae-devtools",
 			"summary": "After Effectsのスクリプト・拡張開発をIDEとAIコーディングエージェントから扱うための開発基盤。",
-			"role": "After Effects向け開発ツールチェーンの開発",
+			"role": "Development",
 			"periodStart": 2026,
 			"periodEnd": null,
-			"periodLabel": "2026",
+			"periodLabel": null,
 			"facets": ["develop"],
-			"technologies": ["After Effects", "TypeScript", "ExtendScript", "VS Code", "MCP"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
-			"pinned": true,
-			"displayOrder": 60,
+			"pinned": false,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "After Effects固有APIの型情報、実行時状態の取得、実機での実行と結果確認など、通常のWeb開発と比較して摩擦の大きい開発工程を改善する。",
 				"architecture": null,
@@ -744,7 +716,7 @@
 			"links": [
 				{
 					"kind": "repo",
-					"label": "ソースコード",
+					"label": "GitHub",
 					"url": "https://github.com/ido-bata/ae-devtools",
 					"displayOrder": 0
 				},
@@ -779,23 +751,23 @@
 					"rights": "unrecorded"
 				}
 			],
-			"editedAt": "2026-12-15T08:15:00.000Z"
+			"editedAt": "2026-11-25T15:46:00.000Z"
 		},
 		{
 			"pageId": "423d54e3-32c3-81ce-8d5b-c1394c338833",
 			"slug": "flashbeat-v02",
 			"title": "FlashBeat v0.2",
 			"summary": "YouTube楽曲に合わせて8レーンのキーボード入力を判定する、Unity製リズムゲームの2026年版。",
-			"role": "リズムゲーム本体・譜面管理Webの開発",
+			"role": "Development",
 			"periodStart": 2026,
-			"periodEnd": 2026,
-			"periodLabel": "2026",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["develop"],
-			"technologies": ["Unity 6", "C#", "React", "Cloudflare Workers", "OpenAPI", "JSON Schema"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 160,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "初期版FlashBeatの制作経験をもとに、音楽ゲームとしての体験と展示運用のための機能を発展させる。",
 				"architecture": null,
@@ -807,7 +779,7 @@
 			"links": [
 				{
 					"kind": "repo",
-					"label": "ソースコード",
+					"label": "GitHub",
 					"url": "https://github.com/rebuildup/FlashBeat",
 					"displayOrder": 0
 				}
@@ -836,23 +808,23 @@
 					"rights": "unrecorded"
 				}
 			],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-25T15:46:00.000Z"
 		},
 		{
 			"pageId": "423d54e3-32c3-81d0-a70b-fb0d30ff306a",
 			"slug": "react-compiler-marker-cli",
 			"title": "React Compiler Marker CLI",
 			"summary": "React Compilerによるコンポーネント・関数の最適化状況を確認するCLI。",
-			"role": "最適化判定を可視化するCLIの開発",
+			"role": "Development",
 			"periodStart": 2026,
 			"periodEnd": null,
-			"periodLabel": "2026",
+			"periodLabel": null,
 			"facets": ["develop"],
-			"technologies": ["React Compiler", "CLI", "Node.js"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 210,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "React Compilerの最適化がどの箇所で成功し、どこで失敗したかを開発時に可視化する。",
 				"architecture": null,
@@ -864,7 +836,7 @@
 			"links": [
 				{
 					"kind": "repo",
-					"label": "ソースコード",
+					"label": "GitHub",
 					"url": "https://github.com/rebuildup/react-compiler-marker-cli",
 					"displayOrder": 0
 				}
@@ -893,23 +865,23 @@
 					"rights": "unrecorded"
 				}
 			],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-25T13:45:00.000Z"
 		},
 		{
 			"pageId": "40ed54e3-32c3-81ec-bfc2-db919a5664f7",
 			"slug": "flashbeat-bgm",
 			"title": "FlashBeatテーマ曲(BGM)",
-			"summary": "自作リズムゲーム FlashBeat のために制作したテーマ曲。",
-			"role": "テーマ曲の作曲",
+			"summary": "自作音ゲーFlashBeatのテーマ曲 作曲しました",
+			"role": "Composition",
 			"periodStart": 2025,
-			"periodEnd": 2025,
-			"periodLabel": "2025.07.28 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["other"],
-			"technologies": ["Cubase", "DTM"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 370,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "自作音ゲーFlashBeatのテーマ曲 作曲しました",
 				"architecture": null,
@@ -918,32 +890,25 @@
 				"evidence": "### Media\n\n[https://www.youtube.com/watch?v=9pNjS_Ahfjc](https://www.youtube.com/watch?v=9pNjS_Ahfjc)\n\n[https://www.youtube.com/watch?v=9pNjS_Ahfjc](https://www.youtube.com/watch?v=9pNjS_Ahfjc)\n\n### Links\n\n[https://youtu.be/9pNjS_Ahfjc](https://youtu.be/9pNjS_Ahfjc)",
 				"retrospective": null
 			},
-			"links": [
-				{
-					"kind": "video",
-					"label": "テーマ曲を聴く",
-					"url": "https://www.youtube.com/watch?v=9pNjS_Ahfjc",
-					"displayOrder": 0
-				}
-			],
+			"links": [],
 			"media": [],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:57:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-818e-8d1f-f054f098a620",
 			"slug": "yukikate",
 			"title": "【二次創作】雪糅 文字pv",
-			"summary": "「雪糅」の二次創作文字PV。サビを中心に落ち着いた映像に仕上げた。",
-			"role": "文字PV・テキストモーション制作",
+			"summary": "サビがとても好き。落ち着いた映像が出来上がりました。",
+			"role": "Video production",
 			"periodStart": 2025,
-			"periodEnd": 2025,
-			"periodLabel": "2025.02.28 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["video"],
-			"technologies": ["After Effects"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 450,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "サビがとても好き。落ち着いた映像が出来上がりました。",
 				"architecture": null,
@@ -955,41 +920,41 @@
 			"links": [
 				{
 					"kind": "video",
-					"label": "作品映像",
-					"url": "https://www.youtube.com/watch?v=A1r3QpnS3GA",
+					"label": null,
+					"url": "https://youtu.be/A1r3QpnS3GA",
 					"displayOrder": 0
 				},
 				{
 					"kind": "other",
-					"label": "Xの投稿",
+					"label": null,
 					"url": "https://x.com/361do_design/status/1895423219542466819",
 					"displayOrder": 1
 				},
 				{
 					"kind": "other",
-					"label": "ニコニコ動画",
+					"label": null,
 					"url": "https://www.nicovideo.jp/watch/sm44678796",
 					"displayOrder": 2
 				}
 			],
 			"media": [],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-81e4-881e-c9901bfdf875",
 			"slug": "usoto",
 			"title": "嘘と未来 文字pv",
-			"summary": "ボカロ曲「嘘と未来 / うわべ」の文字PV。",
-			"role": "文字PV・テキストモーション制作",
+			"summary": "ボカロ曲「嘘と未来/うわべ」の文字pvです",
+			"role": "Video production",
 			"periodStart": 2024,
-			"periodEnd": 2024,
-			"periodLabel": "2024.05.15 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["video"],
-			"technologies": ["After Effects"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 720,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "ボカロ曲「嘘と未来/うわべ」の文字pvです",
 				"architecture": null,
@@ -1001,41 +966,47 @@
 			"links": [
 				{
 					"kind": "video",
-					"label": "作品映像",
-					"url": "https://www.youtube.com/watch?v=qwlAC0qPMXI",
+					"label": null,
+					"url": "https://youtu.be/qwlAC0qPMXI",
 					"displayOrder": 0
 				},
 				{
 					"kind": "other",
-					"label": "Xの投稿",
+					"label": null,
 					"url": "https://x.com/361do_sleep/status/1790691816637157444",
 					"displayOrder": 1
 				},
 				{
-					"kind": "other",
-					"label": "参考映像",
-					"url": "https://www.youtube.com/watch?v=LNnxiVA9Idw",
+					"kind": "video",
+					"label": null,
+					"url": "https://youtu.be/qwlAC0qPMXI",
 					"displayOrder": 2
+				},
+				{
+					"kind": "video",
+					"label": null,
+					"url": "https://www.youtube.com/watch?v=LNnxiVA9Idw",
+					"displayOrder": 3
 				}
 			],
 			"media": [],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-810d-a012-eb57991aafe2",
 			"slug": "ugoita",
 			"title": "動いたっ！ イラストアニメーション",
-			"summary": "After Effectsでイラストに動きをつけたアニメーション。",
-			"role": "イラストのアニメーション制作",
+			"summary": "Aeでイラストを動かしてみました",
+			"role": "Video production",
 			"periodStart": 2024,
-			"periodEnd": 2024,
-			"periodLabel": "2024.06.10 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["video"],
-			"technologies": ["After Effects"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 710,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "Aeでイラストを動かしてみました",
 				"architecture": null,
@@ -1047,29 +1018,29 @@
 			"links": [
 				{
 					"kind": "video",
-					"label": "作品映像",
-					"url": "https://www.youtube.com/watch?v=vcUXmDwI7PQ",
+					"label": null,
+					"url": "https://youtu.be/vcUXmDwI7PQ",
 					"displayOrder": 0
 				}
 			],
 			"media": [],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-81a4-ad89-fccba8130f79",
 			"slug": "tokimeki",
 			"title": "darupoi 様 - Tokimeki",
-			"summary": "darupoi様の歌ってみた「Tokimeki」のMV制作を担当。",
-			"role": "歌ってみたMVの映像制作",
+			"summary": "darupoi 様 - Tokimeki\n\n歌ってみたのMVを制作しました",
+			"role": "Video production",
 			"periodStart": 2025,
-			"periodEnd": 2025,
-			"periodLabel": "2025.11.14 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["video"],
-			"technologies": ["After Effects"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 260,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "darupoi 様 - Tokimeki\n\n歌ってみたのMVを制作しました",
 				"architecture": null,
@@ -1078,32 +1049,25 @@
 				"evidence": null,
 				"retrospective": null
 			},
-			"links": [
-				{
-					"kind": "video",
-					"label": "MV",
-					"url": "https://www.youtube.com/watch?v=Z_UAvUt4scU",
-					"displayOrder": 0
-				}
-			],
+			"links": [],
 			"media": [],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-8101-a90c-ef708c6f860c",
 			"slug": "tegaki-anime",
 			"title": "手書きアニメーション",
-			"summary": "Photoshopで初めて制作した手書きアニメーション。",
-			"role": "手書きアニメーション制作",
+			"summary": "フォトショを使って初めて手書きアニメーションを作成しました。",
+			"role": "Design",
 			"periodStart": 2025,
-			"periodEnd": 2025,
-			"periodLabel": "2025.03.28 公開",
-			"facets": ["design", "video"],
-			"technologies": ["Adobe Photoshop"],
+			"periodEnd": null,
+			"periodLabel": null,
+			"facets": ["design"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
-			"pinned": true,
-			"displayOrder": 90,
+			"pinned": false,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "フォトショを使って初めて手書きアニメーションを作成しました。",
 				"architecture": null,
@@ -1115,7 +1079,7 @@
 			"links": [
 				{
 					"kind": "other",
-					"label": "Xの投稿",
+					"label": null,
 					"url": "https://x.com/361do_design/status/1905491397169611125",
 					"displayOrder": 0
 				}
@@ -1144,23 +1108,23 @@
 					"rights": "unrecorded"
 				}
 			],
-			"editedAt": "2026-12-15T08:15:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-812c-987e-e322a560e30c",
 			"slug": "stretch-v01",
 			"title": "Aeエフェクトプラグイン Stretch",
-			"summary": "AviUtlの引き伸ばし表現をAfter Effectsで再現するC++エフェクトプラグイン。",
-			"role": "After Effectsエフェクトの実装",
+			"summary": "AeでAviutlの引き伸ばしを再現しました。これでC++が出来ると自称していいのでしょうか...",
+			"role": "Development",
 			"periodStart": 2025,
-			"periodEnd": 2025,
-			"periodLabel": "2025.01.09 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["develop"],
-			"technologies": ["After Effects", "C++", "Visual Studio"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 490,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "AeでAviutlの引き伸ばしを再現しました。これでC++が出来ると自称していいのでしょうか...",
 				"architecture": null,
@@ -1172,47 +1136,41 @@
 			"links": [
 				{
 					"kind": "video",
-					"label": "デモ映像",
-					"url": "https://www.youtube.com/watch?v=-_uzbG410Cg",
+					"label": null,
+					"url": "https://youtu.be/-_uzbG410Cg",
 					"displayOrder": 0
 				},
 				{
-					"kind": "repo",
-					"label": "ソースコード",
-					"url": "https://github.com/rebuildup/Ae_Stretch",
+					"kind": "other",
+					"label": null,
+					"url": "https://x.com/361do_sleep/status/1877667236900479412",
 					"displayOrder": 1
 				},
 				{
-					"kind": "shop",
-					"label": "BOOTH",
+					"kind": "other",
+					"label": null,
 					"url": "https://361do.booth.pm/items/6472931",
 					"displayOrder": 2
-				},
-				{
-					"kind": "other",
-					"label": "Xの投稿",
-					"url": "https://x.com/361do_sleep/status/1877667236900479412",
-					"displayOrder": 3
 				}
 			],
 			"media": [],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-8123-bcfb-dad3c1fa0566",
 			"slug": "stretch-v02",
 			"title": "Aeエフェクトプラグイン Stretch v2",
-			"summary": "Stretchの操作性を改善し、斜め方向の引き伸ばしにも対応した第2版。",
-			"role": "After Effectsエフェクトの実装",
+			"summary": "AeエフェクトプラグインStretchのv2です。操作性を改善して斜めに引き伸ばせるようにしました。Xの投稿が伸びてくれました。",
+			"role": "Development",
 			"periodStart": 2025,
-			"periodEnd": 2025,
-			"periodLabel": "2025.03.16 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["develop"],
-			"technologies": ["After Effects", "C++", "Visual Studio"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 420,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "AeエフェクトプラグインStretchのv2です。操作性を改善して斜めに引き伸ばせるようにしました。Xの投稿が伸びてくれました。",
 				"architecture": null,
@@ -1223,42 +1181,36 @@
 			},
 			"links": [
 				{
-					"kind": "repo",
-					"label": "ソースコード",
-					"url": "https://github.com/rebuildup/Ae_Stretch",
+					"kind": "other",
+					"label": null,
+					"url": "https://361do.booth.pm/items/6472931",
 					"displayOrder": 0
 				},
 				{
-					"kind": "shop",
-					"label": "BOOTH",
-					"url": "https://361do.booth.pm/items/6472931",
-					"displayOrder": 1
-				},
-				{
 					"kind": "other",
-					"label": "Xの投稿",
+					"label": null,
 					"url": "https://x.com/361do_sleep/status/1901612081641910556",
-					"displayOrder": 2
+					"displayOrder": 1
 				}
 			],
 			"media": [],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-813f-bb2b-dae15d962b0f",
 			"slug": "shinkansen",
 			"title": "シンカンセンスゴイカタイアイス p5js練習",
-			"summary": "楽曲「シンカンセンスゴイカタイアイス / シャノン」を題材にp5.jsで制作した映像。",
-			"role": "p5.jsによる映像制作",
+			"summary": "「シンカンセンスゴイカタイアイス/シャノン」の映像です p5.jsを使った映像制作の練習です そのうちGithubにソースコードを公開します 後半テンポがズレてるのは動画生成時の負荷で生じる若干のズレが重なったものだと思います",
+			"role": "Development",
 			"periodStart": 2024,
 			"periodEnd": null,
-			"periodLabel": "2024.10.08 公開",
-			"facets": ["video", "develop"],
-			"technologies": ["VS Code", "p5.js", "JavaScript"],
+			"periodLabel": null,
+			"facets": ["develop", "video"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 580,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "「シンカンセンスゴイカタイアイス/シャノン」の映像です p5.jsを使った映像制作の練習です そのうちGithubにソースコードを公開します 後半テンポがズレてるのは動画生成時の負荷で生じる若干のズレが重なったものだと思います",
 				"architecture": null,
@@ -1270,41 +1222,41 @@
 			"links": [
 				{
 					"kind": "video",
-					"label": "作品映像",
-					"url": "https://www.youtube.com/watch?v=73KhhTBE3Mk",
+					"label": null,
+					"url": "https://youtu.be/73KhhTBE3Mk",
 					"displayOrder": 0
 				},
 				{
 					"kind": "other",
-					"label": "Xの投稿",
+					"label": null,
 					"url": "https://x.com/361do_sleep/status/1844685698991067303",
 					"displayOrder": 1
 				},
 				{
-					"kind": "other",
-					"label": "参考映像",
+					"kind": "video",
+					"label": null,
 					"url": "https://www.youtube.com/watch?v=O_VRIuKM9gw",
 					"displayOrder": 2
 				}
 			],
 			"media": [],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-812c-9643-f8bad8b81d20",
 			"slug": "sep-color",
 			"title": "Aeエフェクトプラグイン sep_color",
-			"summary": "レイヤーを線と円で塗りつぶすAfter Effectsエフェクトプラグイン。",
-			"role": "After Effectsエフェクトの実装",
+			"summary": "画像のようにレイヤーの不透明な塗りつぶします。線と円で塗りつぶせるようにしたのがポイント 操作性はStretchよりもよくなってます。",
+			"role": "Development",
 			"periodStart": 2025,
 			"periodEnd": null,
-			"periodLabel": "2025.01.23 公開",
+			"periodLabel": null,
 			"facets": ["develop"],
-			"technologies": ["After Effects", "C++", "Visual Studio"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 470,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "画像のようにレイヤーの不透明な塗りつぶします。線と円で塗りつぶせるようにしたのがポイント 操作性はStretchよりもよくなってます。",
 				"architecture": null,
@@ -1315,42 +1267,36 @@
 			},
 			"links": [
 				{
-					"kind": "repo",
-					"label": "ソースコード",
-					"url": "https://github.com/rebuildup/Ae_sep_color",
+					"kind": "other",
+					"label": null,
+					"url": "https://361do.booth.pm/items/6520211",
 					"displayOrder": 0
 				},
 				{
-					"kind": "shop",
-					"label": "BOOTH",
-					"url": "https://361do.booth.pm/items/6520211",
-					"displayOrder": 1
-				},
-				{
 					"kind": "other",
-					"label": "Xの投稿",
+					"label": null,
 					"url": "https://x.com/361do_sleep/status/1882412041526477277",
-					"displayOrder": 2
+					"displayOrder": 1
 				}
 			],
 			"media": [],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-8102-857f-f29a310540dd",
 			"slug": "seishun",
 			"title": "青春コンプレックス / darupoi様",
-			"summary": "darupoi様による「青春コンプレックス」の日・英・韓3か国語カバーMVを制作。",
-			"role": "歌ってみたMVの映像制作",
+			"summary": "[３ヶ国語で（英語、韓国語、日本語）歌ってみた] 青春コンプレックス / 結束バンド (ぼっち・ざ・ろっく！) - darupoi\n\nMV制作を担当しました",
+			"role": "Video production",
 			"periodStart": 2026,
-			"periodEnd": 2026,
-			"periodLabel": "2026.07.18 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["video"],
-			"technologies": ["After Effects"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
-			"pinned": true,
-			"displayOrder": 70,
+			"pinned": false,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "\\[３ヶ国語で（英語、韓国語、日本語）歌ってみた\\] 青春コンプレックス / 結束バンド (ぼっち・ざ・ろっく！) - darupoi\n\nMV制作を担当しました",
 				"architecture": null,
@@ -1359,20 +1305,7 @@
 				"evidence": null,
 				"retrospective": null
 			},
-			"links": [
-				{
-					"kind": "video",
-					"label": "MV",
-					"url": "https://www.youtube.com/watch?v=B0qWZH3e5ik",
-					"displayOrder": 0
-				},
-				{
-					"kind": "other",
-					"label": "制作投稿",
-					"url": "https://x.com/361do_design/status/2079195581831156023",
-					"displayOrder": 1
-				}
-			],
+			"links": [],
 			"media": [
 				{
 					"r2Key": "portfolio/seishun/seishun/media_1786783808944_48aa5e03b9984b0fb1250fcd6afb475d-videoframe_74957.png",
@@ -1419,23 +1352,23 @@
 					"rights": "unrecorded"
 				}
 			],
-			"editedAt": "2026-12-16T01:21:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-8132-879c-dcab13064dab",
 			"slug": "rgbdelay",
 			"title": "Aeエフェクトプラグイン RGBDelay",
-			"summary": "前後のフレームを参照してRGBの各成分を時間方向にずらす、After Effects用エフェクトプラグイン。",
-			"role": "After Effectsエフェクトの実装",
+			"summary": "RGB時間差ずれを実現するAeエフェクトプラグイン。前後のフレームを参照し、RGBに分けて表示します。",
+			"role": "Development",
 			"periodStart": 2025,
 			"periodEnd": null,
-			"periodLabel": "2025.12.12 公開",
+			"periodLabel": null,
 			"facets": ["develop"],
-			"technologies": ["C++", "Visual Studio", "After Effects"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 240,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "RGB時間差ずれを実現するAeエフェクトプラグイン。前後のフレームを参照し、RGBに分けて表示します。",
 				"architecture": null,
@@ -1446,15 +1379,15 @@
 			},
 			"links": [
 				{
-					"kind": "repo",
-					"label": "ソースコード",
-					"url": "https://github.com/rebuildup/Ae_RGBDelay",
+					"kind": "other",
+					"label": "booth",
+					"url": "https://361do.booth.pm/items/7758823",
 					"displayOrder": 0
 				},
 				{
-					"kind": "shop",
-					"label": "BOOTH",
-					"url": "https://361do.booth.pm/items/7758823",
+					"kind": "repo",
+					"label": "github",
+					"url": "https://github.com/rebuildup/Ae_RGBDelay",
 					"displayOrder": 1
 				}
 			],
@@ -1471,23 +1404,23 @@
 					"rights": "unrecorded"
 				}
 			],
-			"editedAt": "2026-12-15T08:15:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-815a-bf5b-c31b580a2ad9",
 			"slug": "reel-2025",
 			"title": "REEL 2025",
-			"summary": "2025年に制作した映像作品の総集編。",
-			"role": "映像作品集の編集",
+			"summary": "2025年に作った映像のまとめです",
+			"role": "Video production",
 			"periodStart": 2025,
-			"periodEnd": 2025,
-			"periodLabel": "2025.12.31 公開",
-			"facets": ["video", "design"],
-			"technologies": ["After Effects"],
+			"periodEnd": null,
+			"periodLabel": null,
+			"facets": ["design", "video"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 230,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "2025年に作った映像のまとめです",
 				"architecture": null,
@@ -1496,32 +1429,25 @@
 				"evidence": null,
 				"retrospective": null
 			},
-			"links": [
-				{
-					"kind": "video",
-					"label": "REEL",
-					"url": "https://www.youtube.com/watch?v=8erghVxQKgg",
-					"displayOrder": 0
-				}
-			],
+			"links": [],
 			"media": [],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-819e-af14-c1af11434ab2",
 			"slug": "reel-2024",
 			"title": "reel 2024",
-			"summary": "2024年に制作した映像作品の総集編。",
-			"role": "映像作品集の編集",
+			"summary": "2024年に作った動画の総集編です",
+			"role": "Video production",
 			"periodStart": 2024,
-			"periodEnd": 2024,
-			"periodLabel": "2024.12.27 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["video"],
-			"technologies": ["After Effects"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 520,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "2024年に作った動画の総集編です",
 				"architecture": null,
@@ -1533,9 +1459,15 @@
 			"links": [
 				{
 					"kind": "video",
-					"label": "作品映像",
-					"url": "https://www.youtube.com/watch?v=oqfjwzVYDc8",
+					"label": null,
+					"url": "https://youtu.be/oqfjwzVYDc8",
 					"displayOrder": 0
+				},
+				{
+					"kind": "video",
+					"label": null,
+					"url": "https://www.youtube.com/watch?v=oqfjwzVYDc8",
+					"displayOrder": 1
 				}
 			],
 			"media": [
@@ -1551,23 +1483,23 @@
 					"rights": "unrecorded"
 				}
 			],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-81a9-b74a-ff811517fa6b",
 			"slug": "red-black-design",
 			"title": "赤と黒のデザイン",
-			"summary": "赤と黒を基調にしたWeb風グラフィックデザインの習作。",
-			"role": "Web風グラフィックのデザイン",
+			"summary": "webっぽいデザインの練習です 赤と黒はスタイリッシュな感じが出ますよね",
+			"role": "Design",
 			"periodStart": 2024,
-			"periodEnd": 2024,
-			"periodLabel": "2024.09.08 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["design"],
-			"technologies": ["Adobe XD"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 640,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "webっぽいデザインの練習です 赤と黒はスタイリッシュな感じが出ますよね",
 				"architecture": null,
@@ -1578,23 +1510,23 @@
 			},
 			"links": [],
 			"media": [],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-8186-b769-ea628efcc3e0",
 			"slug": "prototype-brochure",
 			"title": "ProtoType パンフレット",
-			"summary": "タイピングゲーム ProtoType のパンフレット。過去に制作した素材を再利用してデザイン。",
-			"role": "パンフレットのデザイン",
+			"summary": "久しぶりのデザイン。過去に作った素材を使っています。",
+			"role": "Design",
 			"periodStart": 2025,
-			"periodEnd": 2025,
-			"periodLabel": "2025.03.11 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["design"],
-			"technologies": ["Adobe Illustrator"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 440,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "久しぶりのデザイン。過去に作った素材を使っています。",
 				"architecture": null,
@@ -1605,8 +1537,8 @@
 			},
 			"links": [
 				{
-					"kind": "demo",
-					"label": "ProtoType ゲームサイト",
+					"kind": "other",
+					"label": null,
 					"url": "https://prototype.yusuke-kim.com/",
 					"displayOrder": 0
 				}
@@ -1635,23 +1567,23 @@
 					"rights": "unrecorded"
 				}
 			],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-815c-8b7f-cf03936cdda4",
 			"slug": "prototype",
 			"title": "タイピングゲーム ProtoType",
-			"summary": "PixiJS（WebGL）で制作した、Webで公開するタイピングゲーム。",
-			"role": "タイピングゲームの設計・実装",
+			"summary": "WebGL(Pixi.js)を使ってタイピングゲームを作りました。ゲームの実装が難しかった、、。ネットで公開してます",
+			"role": "Development",
 			"periodStart": 2025,
 			"periodEnd": null,
-			"periodLabel": "2025.03.13 公開",
+			"periodLabel": null,
 			"facets": ["develop"],
-			"technologies": ["PixiJS", "VS Code", "WebGL"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 430,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "WebGL(Pixi.js)を使ってタイピングゲームを作りました。ゲームの実装が難しかった、、。ネットで公開してます",
 				"architecture": null,
@@ -1663,41 +1595,41 @@
 			"links": [
 				{
 					"kind": "video",
-					"label": "デモ映像",
-					"url": "https://www.youtube.com/watch?v=ZJsJ2ss4IBw",
+					"label": null,
+					"url": "https://youtu.be/ZJsJ2ss4IBw",
 					"displayOrder": 0
 				},
 				{
-					"kind": "demo",
-					"label": "ゲームをプレイ",
+					"kind": "other",
+					"label": null,
 					"url": "https://prototype.yusuke-kim.com/",
 					"displayOrder": 1
 				},
 				{
 					"kind": "repo",
-					"label": "ソースコード",
+					"label": null,
 					"url": "https://github.com/rebuildup/ProtoType",
 					"displayOrder": 2
 				}
 			],
 			"media": [],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-81f5-8c27-e0f14fdee125",
 			"slug": "propose",
 			"title": "三途くお 様「プロポーズ/可不」",
-			"summary": "三途くお様の「プロポーズ / 可不」歌ってみたのShort動画を制作。",
-			"role": "歌ってみたShort動画の制作",
+			"summary": "三途くお 様「プロポーズ/可不」\n\nShort動画制作しました",
+			"role": "Video production",
 			"periodStart": 2025,
-			"periodEnd": 2025,
-			"periodLabel": "2025.09.02 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["video"],
-			"technologies": ["After Effects"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 320,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "三途くお 様「プロポーズ/可不」\n\nShort動画制作しました",
 				"architecture": null,
@@ -1706,14 +1638,7 @@
 				"evidence": null,
 				"retrospective": null
 			},
-			"links": [
-				{
-					"kind": "video",
-					"label": "Short動画",
-					"url": "https://www.youtube.com/watch?v=bTUbyDqVzIs",
-					"displayOrder": 0
-				}
-			],
+			"links": [],
 			"media": [
 				{
 					"r2Key": "portfolio/propose/propose/media_1763978890990_p2s59d08c-videoframe_2504.png",
@@ -1771,23 +1696,23 @@
 					"rights": "unrecorded"
 				}
 			],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-8199-8024-c8bf533437e6",
 			"slug": "pomodoroom",
 			"title": "pomodoroom",
-			"summary": "作業・休憩時間を段階的に変化させるポモドーロタイマー。メモ、画像、ミニタイマーも利用できる。",
-			"role": "タイマーと作業用UIの設計・実装",
+			"summary": "ポモドーロタイマーです",
+			"role": "Development",
 			"periodStart": 2025,
 			"periodEnd": null,
-			"periodLabel": "2025.11.26 公開",
+			"periodLabel": null,
 			"facets": ["develop"],
-			"technologies": ["React", "TypeScript", "Vite", "Tauri", "Rust", "Tailwind CSS"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
-			"pinned": true,
-			"displayOrder": 50,
+			"pinned": false,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "ポモドーロタイマーです",
 				"architecture": null,
@@ -1796,20 +1721,7 @@
 				"evidence": "### Media",
 				"retrospective": null
 			},
-			"links": [
-				{
-					"kind": "demo",
-					"label": "旧Web版",
-					"url": "https://pomodoro.yusuke-kim.com/",
-					"displayOrder": 0
-				},
-				{
-					"kind": "repo",
-					"label": "デスクトップ版のソースコード",
-					"url": "https://github.com/rebuildup/pomodoroom",
-					"displayOrder": 1
-				}
-			],
+			"links": [],
 			"media": [
 				{
 					"r2Key": "portfolio/pomodoroom/pomodoroom/media_1765813362107_zlcvwradb-image.png",
@@ -1878,23 +1790,23 @@
 					"rights": "unrecorded"
 				}
 			],
-			"editedAt": "2026-12-15T08:15:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-8171-af33-e3e450ae758d",
 			"slug": "ooame",
 			"title": "大雨警報発令中",
-			"summary": "大雨警報が発令されていた際に制作した映像の習作。",
-			"role": "映像習作の制作",
+			"summary": "練習です大雨警報が発令中だったので作りました",
+			"role": "Video production",
 			"periodStart": 2024,
-			"periodEnd": 2024,
-			"periodLabel": "2024.06.30 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["video"],
-			"technologies": ["After Effects"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 700,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "練習です大雨警報が発令中だったので作りました",
 				"architecture": null,
@@ -1906,29 +1818,29 @@
 			"links": [
 				{
 					"kind": "video",
-					"label": "作品映像",
-					"url": "https://www.youtube.com/watch?v=6xtoFf0h8x4",
+					"label": null,
+					"url": "https://youtu.be/6xtoFf0h8x4",
 					"displayOrder": 0
 				}
 			],
 			"media": [],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-81db-a981-cf69090b8084",
 			"slug": "oneself",
 			"title": "ONESELF 二次創作",
-			"summary": "Twinfield「ONESELF」の二次創作文字PV。",
-			"role": "文字PV・テキストモーション制作",
+			"summary": "TwinfieldさんのONESELFで文字pv(?)を作りました 満足",
+			"role": "Video production",
 			"periodStart": 2025,
-			"periodEnd": 2025,
-			"periodLabel": "2025.01.12 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["video"],
-			"technologies": ["After Effects"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 480,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "TwinfieldさんのONESELFで文字pv(?)を作りました 満足",
 				"architecture": null,
@@ -1940,35 +1852,35 @@
 			"links": [
 				{
 					"kind": "video",
-					"label": "作品映像",
-					"url": "https://www.youtube.com/watch?v=aSjeoaoBKPc",
+					"label": null,
+					"url": "https://youtu.be/aSjeoaoBKPc",
 					"displayOrder": 0
 				},
 				{
 					"kind": "other",
-					"label": "Xの投稿",
+					"label": null,
 					"url": "https://x.com/361do_sleep/status/1878220390595453260",
 					"displayOrder": 1
 				}
 			],
 			"media": [],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-817c-a940-c091cece3d4b",
 			"slug": "nulloto",
 			"title": "NullOto ソフトウェア型ノイズキャンセリングアプリ",
-			"summary": "スマートフォンのスピーカーを使い、特定の空間で騒音を軽減することを目指した高専プロコン2025のアプリ。",
-			"role": "ノイズキャンセリングアプリの開発",
+			"summary": "高専プロコン2025で開発したソフトウェア型ノイズキャンセリングアプリ「NullOto」です",
+			"role": "Development",
 			"periodStart": 2025,
-			"periodEnd": 2025,
-			"periodLabel": "2025.10.11 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["develop"],
-			"technologies": ["React Native", "C++"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 300,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "高専プロコン2025で開発したソフトウェア型ノイズキャンセリングアプリ「NullOto」です",
 				"architecture": null,
@@ -1977,14 +1889,7 @@
 				"evidence": "### Media",
 				"retrospective": null
 			},
-			"links": [
-				{
-					"kind": "repo",
-					"label": "ソースコード",
-					"url": "https://github.com/rebuildup/NullOto",
-					"displayOrder": 0
-				}
-			],
+			"links": [],
 			"media": [
 				{
 					"r2Key": "portfolio/nulloto/NullOto/media_1763992036391_huawvw3hr-app10032_pages-to-jpg-0001.jpg",
@@ -2262,23 +2167,23 @@
 					"rights": "unrecorded"
 				}
 			],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-81b8-a097-cccf6a3efc38",
 			"slug": "netu",
 			"title": "熱異常 テキストモーション",
-			"summary": "「熱異常 / いよわ」のインパクトのあるテキストモーションの習作。",
-			"role": "文字PV・テキストモーション制作",
+			"summary": "「熱異常/いよわ」のテキストモーションです インパクトのあるテキストモーションの練習です",
+			"role": "Video production",
 			"periodStart": 2024,
-			"periodEnd": 2024,
-			"periodLabel": "2024.09.28 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["video"],
-			"technologies": ["After Effects"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 590,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "「熱異常/いよわ」のテキストモーションです インパクトのあるテキストモーションの練習です",
 				"architecture": null,
@@ -2290,51 +2195,41 @@
 			"links": [
 				{
 					"kind": "video",
-					"label": "作品映像",
-					"url": "https://www.youtube.com/watch?v=IcknittbbFw",
+					"label": null,
+					"url": "https://youtu.be/IcknittbbFw",
 					"displayOrder": 0
 				},
 				{
 					"kind": "other",
-					"label": "Xの投稿",
+					"label": null,
 					"url": "https://x.com/361do_sleep/status/1840369939967840508",
 					"displayOrder": 1
 				},
 				{
-					"kind": "other",
-					"label": "参考映像",
+					"kind": "video",
+					"label": null,
 					"url": "https://www.youtube.com/watch?v=b2NTglk9tvI",
 					"displayOrder": 2
 				}
 			],
 			"media": [],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-8191-b328-ffb0a74a5319",
 			"slug": "my-web-2025",
 			"title": "my-web-2025",
-			"summary": "作品単位のSQLiteデータベースで基本情報・メディア・記事をまとめて管理する、2025年版個人サイト。",
-			"role": "個人サイトとCMSの設計・開発",
+			"summary": "このサイトです",
+			"role": "Development",
 			"periodStart": 2025,
-			"periodEnd": 2025,
-			"periodLabel": "2025.11.08 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["develop"],
-			"technologies": [
-				"React",
-				"Next.js",
-				"Google Cloud",
-				"Nginx",
-				"Tailwind CSS",
-				"GSAP",
-				"SQLite",
-				"MUI",
-				"shadcn/ui"
-			],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 280,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "このサイトです",
 				"architecture": null,
@@ -2343,14 +2238,7 @@
 				"evidence": "### Media",
 				"retrospective": null
 			},
-			"links": [
-				{
-					"kind": "repo",
-					"label": "ソースコード",
-					"url": "https://github.com/rebuildup/my-web-2025",
-					"displayOrder": 0
-				}
-			],
+			"links": [],
 			"media": [
 				{
 					"r2Key": "portfolio/my-web-2025/my-web-2025/media_1765840789387_szhhifcps-2025-12-13-041823.png",
@@ -2408,23 +2296,23 @@
 					"rights": "unrecorded"
 				}
 			],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-819b-a3b4-f203bf89a159",
 			"slug": "my-sns-icon",
 			"title": "SNSアイコン",
-			"summary": "好みの絵文字をモチーフに制作したSNSアイコン。",
-			"role": "SNSアイコンのデザイン",
+			"summary": "アイコンを作って変えました",
+			"role": "Design",
 			"periodStart": 2026,
-			"periodEnd": 2026,
-			"periodLabel": "2026.03.18 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["design"],
-			"technologies": ["Adobe Illustrator"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 120,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "アイコンを作って変えました",
 				"architecture": null,
@@ -2480,23 +2368,23 @@
 					"rights": "unrecorded"
 				}
 			],
-			"editedAt": "2026-12-15T08:15:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-81ef-84bc-e17dc4c7b83f",
 			"slug": "my-first-blender",
 			"title": "初めてのBlender",
-			"summary": "Blenderを初めて使用して制作した映像。",
-			"role": "Blenderによる3D映像制作",
+			"summary": "Blenderを初めて使った動画 普通に難しかったです",
+			"role": "Video production",
 			"periodStart": 2024,
-			"periodEnd": 2024,
-			"periodLabel": "2024.09.01 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["video"],
-			"technologies": ["Blender"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 650,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "Blenderを初めて使った動画 普通に難しかったです",
 				"architecture": null,
@@ -2508,35 +2396,35 @@
 			"links": [
 				{
 					"kind": "video",
-					"label": "作品映像",
-					"url": "https://www.youtube.com/watch?v=o9GxF_FLSQA",
+					"label": null,
+					"url": "https://youtube.com/shorts/o9GxF_FLSQA",
 					"displayOrder": 0
 				},
 				{
 					"kind": "other",
-					"label": "Xの投稿",
+					"label": null,
 					"url": "https://x.com/361do_sleep/status/1832734742124609779",
 					"displayOrder": 1
 				}
 			],
 			"media": [],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-8151-bd4c-ea09a6202aba",
 			"slug": "moumoku",
 			"title": "盲目の怪物 文字pv",
-			"summary": "「盲目の怪物 / ひらぎ」の赤・黒・白を用いたテキストアニメーション。",
-			"role": "文字PV・テキストモーション制作",
+			"summary": "「盲目の怪物/ひらぎ」の文字pvです 赤・黒・白のテキストアニメーション",
+			"role": "Video production",
 			"periodStart": 2024,
-			"periodEnd": 2024,
-			"periodLabel": "2024.09.18 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["video"],
-			"technologies": ["AviUtl"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 610,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "「盲目の怪物/ひらぎ」の文字pvです 赤・黒・白のテキストアニメーション",
 				"architecture": null,
@@ -2548,41 +2436,41 @@
 			"links": [
 				{
 					"kind": "video",
-					"label": "作品映像",
-					"url": "https://www.youtube.com/watch?v=Inr6kNzWMcA",
+					"label": null,
+					"url": "https://youtu.be/Inr6kNzWMcA",
 					"displayOrder": 0
 				},
 				{
 					"kind": "other",
-					"label": "Xの投稿",
+					"label": null,
 					"url": "https://x.com/361do_sleep/status/1837100915419140131",
 					"displayOrder": 1
 				},
 				{
-					"kind": "other",
-					"label": "参考映像",
+					"kind": "video",
+					"label": null,
 					"url": "https://www.youtube.com/watch?v=aLBMEIOSxdE",
 					"displayOrder": 2
 				}
 			],
 			"media": [],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-8172-b6fd-f881ce37d533",
 			"slug": "meikai",
 			"title": "冥界 二次創作pv",
-			"summary": "「冥界 / kabangu」の二次創作文字PV。Illustratorによる素材制作の練習。",
-			"role": "文字PV・テキストモーション制作",
+			"summary": "「冥界/kabangu」の二次創作文字pvです。イラレで素材を作る練習です。",
+			"role": "Video production",
 			"periodStart": 2024,
-			"periodEnd": 2024,
-			"periodLabel": "2024.10.27 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["video"],
-			"technologies": ["After Effects", "Adobe Illustrator"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 560,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "「冥界/kabangu」の二次創作文字pvです。イラレで素材を作る練習です。",
 				"architecture": null,
@@ -2594,41 +2482,41 @@
 			"links": [
 				{
 					"kind": "video",
-					"label": "作品映像",
-					"url": "https://www.youtube.com/watch?v=H-jr6SpAaE8",
+					"label": null,
+					"url": "https://youtu.be/H-jr6SpAaE8",
 					"displayOrder": 0
 				},
 				{
 					"kind": "other",
-					"label": "Xの投稿",
+					"label": null,
 					"url": "https://x.com/361do_sleep/status/1850405797592973597",
 					"displayOrder": 1
 				},
 				{
-					"kind": "other",
-					"label": "参考映像",
-					"url": "https://www.youtube.com/watch?v=6vkz64v4IRc",
+					"kind": "video",
+					"label": null,
+					"url": "https://youtu.be/6vkz64v4IRc?si=xe-e1ajaHeYMn35l",
 					"displayOrder": 2
 				}
 			],
 			"media": [],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-813a-82f5-d6da87993483",
 			"slug": "mawaru",
 			"title": "まわる世界 文字pv",
-			"summary": "「まわる世界 / 飯澤遥土」の二次創作文字PV。",
-			"role": "文字PV・テキストモーション制作",
+			"summary": "「まわる世界/飯澤遥土」の二次創作文字pvです。",
+			"role": "Video production",
 			"periodStart": 2024,
-			"periodEnd": 2024,
-			"periodLabel": "2024.11.02 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["video"],
-			"technologies": ["After Effects"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 550,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "「まわる世界/飯澤遥土」の二次創作文字pvです。",
 				"architecture": null,
@@ -2640,41 +2528,41 @@
 			"links": [
 				{
 					"kind": "video",
-					"label": "作品映像",
-					"url": "https://www.youtube.com/watch?v=o4yKnfV2YVs",
+					"label": null,
+					"url": "https://youtu.be/o4yKnfV2YVs",
 					"displayOrder": 0
 				},
 				{
 					"kind": "other",
-					"label": "Xの投稿",
+					"label": null,
 					"url": "https://x.com/361do_sleep/status/1852638050976751749",
 					"displayOrder": 1
 				},
 				{
 					"kind": "other",
-					"label": "関連投稿（TikTok）",
+					"label": null,
 					"url": "https://www.tiktok.com/@harutoiizawa/video/7421877342030597384",
 					"displayOrder": 2
 				}
 			],
 			"media": [],
-			"editedAt": "2026-12-15T08:17:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-8116-be41-f09275233488",
 			"slug": "m5-clock",
 			"title": "M5_Clock",
-			"summary": "M5StackとWi-Fi時刻同期を使った時計兼ポモドーロタイマー。",
-			"role": "時計・タイマーの実装と画面デザイン",
+			"summary": "M5Stackを使ってポモドーロタイマー兼時計を作りました",
+			"role": "Development",
 			"periodStart": 2025,
 			"periodEnd": null,
-			"periodLabel": "2025.12.05 公開",
+			"periodLabel": null,
 			"facets": ["develop"],
-			"technologies": ["M5Stack", "Arduino", "C++"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 250,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "M5Stackを使ってポモドーロタイマー兼時計を作りました",
 				"architecture": null,
@@ -2686,7 +2574,7 @@
 			"links": [
 				{
 					"kind": "repo",
-					"label": "ソースコード",
+					"label": "github",
 					"url": "https://github.com/rebuildup/M5_Clock",
 					"displayOrder": 0
 				}
@@ -2748,23 +2636,23 @@
 					"rights": "unrecorded"
 				}
 			],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-81a2-9467-e712c06bd2ba",
 			"slug": "liteglow",
 			"title": "【Aeエフェクトプラグイン】LiteGlow",
-			"summary": "After Effects向けのシンプルなグローを描画するエフェクトプラグイン。",
-			"role": "After Effectsエフェクトの実装",
+			"summary": "Aeでシンプルなグローを実現するエフェクトプラグインです\nDeepGlowが高かったので自分で作りました",
+			"role": "Development",
 			"periodStart": 2025,
 			"periodEnd": null,
-			"periodLabel": "2025.07.30 公開",
+			"periodLabel": null,
 			"facets": ["develop"],
-			"technologies": ["After Effects", "C++", "Visual Studio"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 360,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "Aeでシンプルなグローを実現するエフェクトプラグインです\nDeepGlowが高かったので自分で作りました",
 				"architecture": null,
@@ -2776,27 +2664,21 @@
 			"links": [
 				{
 					"kind": "video",
-					"label": "デモ映像",
-					"url": "https://www.youtube.com/watch?v=V15m8WLGVwg",
+					"label": null,
+					"url": "https://youtu.be/V15m8WLGVwg",
 					"displayOrder": 0
 				},
 				{
-					"kind": "repo",
-					"label": "ソースコード",
-					"url": "https://github.com/rebuildup/LiteGlow",
+					"kind": "other",
+					"label": null,
+					"url": "https://361do.booth.pm/items/6939869",
 					"displayOrder": 1
 				},
 				{
-					"kind": "shop",
-					"label": "BOOTH",
-					"url": "https://361do.booth.pm/items/6939869",
-					"displayOrder": 2
-				},
-				{
 					"kind": "other",
-					"label": "Xの投稿",
+					"label": null,
 					"url": "https://x.com/361do_sleep/status/1924057386731655327",
-					"displayOrder": 3
+					"displayOrder": 2
 				}
 			],
 			"media": [
@@ -2812,23 +2694,23 @@
 					"rights": "unrecorded"
 				}
 			],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-81ce-906d-d5b709a0cfec",
 			"slug": "lhaplus",
 			"title": "ラプラスショコラ 二次創作",
-			"summary": "映像依頼の練習として5時間で制作した「ラプラスショコラ」の二次創作映像。",
-			"role": "文字PV・テキストモーション制作",
+			"summary": "映像依頼の練習で5時間で作りました",
+			"role": "Video production",
 			"periodStart": 2024,
-			"periodEnd": 2024,
-			"periodLabel": "2024.12.31 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["video"],
-			"technologies": ["After Effects"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 510,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "映像依頼の練習で5時間で作りました",
 				"architecture": null,
@@ -2840,41 +2722,41 @@
 			"links": [
 				{
 					"kind": "video",
-					"label": "作品映像",
-					"url": "https://www.youtube.com/watch?v=R1nFXZB9lG8",
+					"label": null,
+					"url": "https://youtu.be/R1nFXZB9lG8",
 					"displayOrder": 0
 				},
 				{
 					"kind": "other",
-					"label": "Xの投稿",
+					"label": null,
 					"url": "https://x.com/361do_sleep/status/1873992217502900284",
 					"displayOrder": 1
 				},
 				{
-					"kind": "other",
-					"label": "参考映像",
+					"kind": "video",
+					"label": null,
 					"url": "https://www.youtube.com/watch?v=easT0DZDAs8",
 					"displayOrder": 2
 				}
 			],
 			"media": [],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-81c4-93b3-c1eb3c316538",
 			"slug": "kosen-procon-pv",
 			"title": "高専プロコン 非公式pv",
-			"summary": "第35回全国高等専門学校プログラミングコンテスト奈良大会の非公式PV。",
-			"role": "大会の非公式PV制作",
+			"summary": "全国高等専門学校プログラミングコンテスト 第35回 奈良大会の非公式pvです",
+			"role": "Video production",
 			"periodStart": 2024,
-			"periodEnd": 2024,
-			"periodLabel": "2024.10.14 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["video"],
-			"technologies": ["After Effects"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 570,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "全国高等専門学校プログラミングコンテスト 第35回 奈良大会の非公式pvです",
 				"architecture": null,
@@ -2886,47 +2768,47 @@
 			"links": [
 				{
 					"kind": "video",
-					"label": "作品映像",
-					"url": "https://www.youtube.com/watch?v=c02NG9I1iO8",
+					"label": null,
+					"url": "https://youtu.be/c02NG9I1iO8",
 					"displayOrder": 0
 				},
 				{
 					"kind": "other",
-					"label": "Xの投稿",
+					"label": null,
 					"url": "https://x.com/361do_sleep/status/1845653703463989526",
 					"displayOrder": 1
 				},
 				{
 					"kind": "other",
-					"label": "Xの投稿",
+					"label": null,
 					"url": "https://x.com/complexivetunes/status/1842760522137297009",
 					"displayOrder": 2
 				},
 				{
 					"kind": "other",
-					"label": "高専プロコン公式サイト",
+					"label": null,
 					"url": "https://www.procon.gr.jp/",
 					"displayOrder": 3
 				}
 			],
 			"media": [],
-			"editedAt": "2026-12-15T08:17:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-81dd-bbc8-c3f8e66bb478",
 			"slug": "kosen-fes2025-ending",
 			"title": "宇部高専祭2025 エンディング",
-			"summary": "宇部高専祭2025の締めくくりに上映した、スライドショー形式のエンディング映像。",
-			"role": "高専祭のエンディング映像制作",
+			"summary": "宇部高専 高専祭2025のエンディングムービーを担当しました",
+			"role": "Design",
 			"periodStart": 2025,
-			"periodEnd": 2025,
-			"periodLabel": "2025.11.09 上映",
-			"facets": ["video"],
+			"periodEnd": null,
+			"periodLabel": null,
+			"facets": ["design"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 270,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "宇部高専 高専祭2025のエンディングムービーを担当しました",
 				"architecture": null,
@@ -3026,23 +2908,23 @@
 					"rights": "unrecorded"
 				}
 			],
-			"editedAt": "2026-12-15T08:15:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-81d2-b9b0-c810f04592b5",
 			"slug": "kosen-fes-2025",
 			"title": "宇部高専祭ウェブサイト2025",
-			"summary": "SNS風のレイアウトとライト・ダークテーマを採用した宇部高専祭2025の公式Webサイト。",
-			"role": "高専祭公式Webサイト制作担当",
+			"summary": "2025年 宇部高専祭ウェブサイトを制作しました",
+			"role": "Development",
 			"periodStart": 2025,
-			"periodEnd": 2025,
-			"periodLabel": "2025.11.08 公開",
-			"facets": ["develop", "design"],
-			"technologies": ["React", "Vite"],
+			"periodEnd": null,
+			"periodLabel": null,
+			"facets": ["design", "develop"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
-			"pinned": true,
-			"displayOrder": 10,
+			"pinned": false,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "2025年 宇部高専祭ウェブサイトを制作しました",
 				"architecture": null,
@@ -3053,14 +2935,14 @@
 			},
 			"links": [
 				{
-					"kind": "demo",
-					"label": "公開サイト",
+					"kind": "other",
+					"label": "宇部高専祭2025",
 					"url": "https://www2.ube-k.ac.jp/fes2025/",
 					"displayOrder": 0
 				},
 				{
 					"kind": "repo",
-					"label": "ソースコード",
+					"label": "Githubリポジトリ",
 					"url": "https://github.com/rebuildup/kosen-fes-2025",
 					"displayOrder": 1
 				}
@@ -3386,23 +3268,23 @@
 					"rights": "unrecorded"
 				}
 			],
-			"editedAt": "2026-12-15T08:15:00.000Z"
+			"editedAt": "2026-11-06T04:35:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-81ea-92c0-f880968104a4",
 			"slug": "kakumei",
 			"title": "蝶羽ヘレナ 様 - 革命道中",
-			"summary": "蝶羽ヘレナ様の歌ってみた「革命道中」のMVを制作。",
-			"role": "歌ってみたMVの映像制作",
+			"summary": "蝶羽ヘレナ 様 - 革命道中\n\n歌ってみたのMVを制作しました",
+			"role": "Video production",
 			"periodStart": 2025,
-			"periodEnd": 2025,
-			"periodLabel": "2025.10.31 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["video"],
-			"technologies": ["After Effects"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 290,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "蝶羽ヘレナ 様 - 革命道中\n\n歌ってみたのMVを制作しました",
 				"architecture": null,
@@ -3414,7 +3296,7 @@
 			"links": [
 				{
 					"kind": "video",
-					"label": "作品映像",
+					"label": "youtube",
 					"url": "https://www.youtube.com/watch?v=BQEQMC1sL1M",
 					"displayOrder": 0
 				},
@@ -3510,23 +3392,23 @@
 					"rights": "unrecorded"
 				}
 			],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-8173-9beb-c3cae4ed9cb9",
 			"slug": "kaben",
 			"title": "【二次創作】花弁、それにまつわる音声 文字pv",
-			"summary": "大きな文字を中心に構成した「花弁、それにまつわる音声」の二次創作文字PV。",
-			"role": "文字PV・テキストモーション制作",
+			"summary": "ボカコレが盛り上がってましたね。あんまり作らない文字が大きいタイプの映像です。",
+			"role": "Video production",
 			"periodStart": 2025,
-			"periodEnd": 2025,
-			"periodLabel": "2025.02.23 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["video"],
-			"technologies": ["After Effects"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 460,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "ボカコレが盛り上がってましたね。あんまり作らない文字が大きいタイプの映像です。",
 				"architecture": null,
@@ -3538,41 +3420,41 @@
 			"links": [
 				{
 					"kind": "video",
-					"label": "作品映像",
-					"url": "https://www.youtube.com/watch?v=ay5stCLI9v4",
+					"label": null,
+					"url": "https://youtu.be/ay5stCLI9v4",
 					"displayOrder": 0
 				},
 				{
 					"kind": "other",
-					"label": "Xの投稿",
+					"label": null,
 					"url": "https://x.com/361do_design/status/1893620585491792320",
 					"displayOrder": 1
 				},
 				{
-					"kind": "other",
-					"label": "参考映像",
+					"kind": "video",
+					"label": null,
 					"url": "https://www.youtube.com/watch?v=LW1KBCgvEPQ",
 					"displayOrder": 2
 				}
 			],
 			"media": [],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-81f5-8fcb-d0fbe68e1dd0",
 			"slug": "isogasii-editor",
 			"title": "忙しい人のための作文エディター 完成版",
-			"summary": "U-22プロコン向けに制作した、ChatGPT APIを利用するページ風ドキュメントエディター。",
-			"role": "応募作品のエディター設計・実装",
+			"summary": "U-22プロコンに向けて制作 チャットGPTAPIを初めて使いました ページ風のドキュメントを作るのが本当に難しかったです ページを開くのにAPIキーが必要です",
+			"role": "Development",
 			"periodStart": 2024,
-			"periodEnd": 2024,
-			"periodLabel": "2024.08.27 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["develop"],
-			"technologies": ["HTML", "JavaScript", "VS Code", "OpenAI API", "CSS"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 660,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "U-22プロコンに向けて制作 チャットGPTAPIを初めて使いました ページ風のドキュメントを作るのが本当に難しかったです ページを開くのにAPIキーが必要です",
 				"architecture": null,
@@ -3584,41 +3466,41 @@
 			"links": [
 				{
 					"kind": "video",
-					"label": "デモ映像",
-					"url": "https://www.youtube.com/watch?v=szUAV_gMLQY",
+					"label": null,
+					"url": "https://youtu.be/szUAV_gMLQY",
 					"displayOrder": 0
 				},
 				{
-					"kind": "demo",
-					"label": "公開サイト",
-					"url": "https://rebuildup.github.io/",
+					"kind": "video",
+					"label": null,
+					"url": "https://www.youtube.com/watch?v=wtw0tXAqRKE",
 					"displayOrder": 1
 				},
 				{
 					"kind": "other",
-					"label": "関連動画",
-					"url": "https://www.youtube.com/watch?v=wtw0tXAqRKE",
+					"label": null,
+					"url": "https://rebuildup.github.io/",
 					"displayOrder": 2
 				}
 			],
 			"media": [],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-81ad-8145-e2c3c126b37f",
 			"slug": "isogasii-demo",
 			"title": "忙しい人のための作文エディター 試作",
-			"summary": "U-22プロコン向けの試作。単語にマウスを重ねると類義語を表示するテキストエディター。",
-			"role": "応募作品のエディター設計・実装",
+			"summary": "U-22プロコンに向けて制作 単語にマウスオーバーすると類義語が表示されるようなテキストエディターです 全体的なクオリティが低かったのでボツにしました",
+			"role": "Development",
 			"periodStart": 2024,
-			"periodEnd": 2024,
-			"periodLabel": "2024.08.12 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["develop"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 670,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "U-22プロコンに向けて制作 単語にマウスオーバーすると類義語が表示されるようなテキストエディターです 全体的なクオリティが低かったのでボツにしました",
 				"architecture": null,
@@ -3630,29 +3512,29 @@
 			"links": [
 				{
 					"kind": "video",
-					"label": "デモ映像",
-					"url": "https://www.youtube.com/watch?v=RGKhatEchrI",
+					"label": null,
+					"url": "https://youtu.be/RGKhatEchrI",
 					"displayOrder": 0
 				}
 			],
 			"media": [],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-811a-bfa4-cd65a163d65f",
 			"slug": "icon-tegaki-anime",
 			"title": "アイコン 手書きアニメーション",
-			"summary": "SNSアイコンをPhotoshopで手書きアニメーションにした作品。",
-			"role": "手書きアニメーション制作",
+			"summary": "アイコンを動かしました。謎の生き物(？)ですよね。",
+			"role": "Design",
 			"periodStart": 2026,
-			"periodEnd": 2026,
-			"periodLabel": "2026.04.08 公開",
-			"facets": ["design", "video"],
-			"technologies": ["Adobe Photoshop"],
+			"periodEnd": null,
+			"periodLabel": null,
+			"facets": ["design"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 110,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "アイコンを動かしました。謎の生き物(？)ですよね。",
 				"architecture": null,
@@ -3708,23 +3590,23 @@
 					"rights": "unrecorded"
 				}
 			],
-			"editedAt": "2026-12-15T08:15:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-811b-ba18-f0b858413c0e",
 			"slug": "hurahu",
 			"title": "フラフープハレーション 文字pv",
-			"summary": "「フラフープハレーション / Twinfield」の雲を用いたテキストアニメーション。",
-			"role": "文字PV・テキストモーション制作",
+			"summary": "「フラフープハレーション/Twinfield」の文字pvです 雲を使ったテキストアニメーション",
+			"role": "Video production",
 			"periodStart": 2024,
-			"periodEnd": 2024,
-			"periodLabel": "2024.09.24 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["video"],
-			"technologies": ["AviUtl"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 600,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "「フラフープハレーション/Twinfield」の文字pvです 雲を使ったテキストアニメーション",
 				"architecture": null,
@@ -3736,41 +3618,41 @@
 			"links": [
 				{
 					"kind": "video",
-					"label": "作品映像",
-					"url": "https://www.youtube.com/watch?v=KYRbEEMCam0",
+					"label": null,
+					"url": "https://youtu.be/KYRbEEMCam0",
 					"displayOrder": 0
 				},
 				{
 					"kind": "other",
-					"label": "Xの投稿",
+					"label": null,
 					"url": "https://x.com/361do_sleep/status/1838567775390044294",
 					"displayOrder": 1
 				},
 				{
-					"kind": "other",
-					"label": "参考映像",
+					"kind": "video",
+					"label": null,
 					"url": "https://www.youtube.com/watch?v=llftGyEqH_4",
 					"displayOrder": 2
 				}
 			],
 			"media": [],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-8168-a745-f4ca8d65e205",
 			"slug": "homura",
 			"title": "ひよりひよこ 様 - アエギス 第零楽章「焔」",
-			"summary": "ひよりひよこ様の歌ってみた「アエギス 第零楽章『焔』」のMVを制作。",
-			"role": "歌ってみたMVの映像制作",
+			"summary": "ひよりひよこ 様 - アエギス 第零楽章「焔」\n\n歌ってみたのMVを制作しました",
+			"role": "Video production",
 			"periodStart": 2025,
-			"periodEnd": 2025,
-			"periodLabel": "2025.10.03 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["video"],
-			"technologies": ["After Effects"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 310,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "ひよりひよこ 様 - アエギス 第零楽章「焔」\n\n歌ってみたのMVを制作しました",
 				"architecture": null,
@@ -3782,8 +3664,8 @@
 			"links": [
 				{
 					"kind": "video",
-					"label": "作品映像",
-					"url": "https://www.youtube.com/watch?v=NjRVa41kHBs",
+					"label": "youtube",
+					"url": "https://youtu.be/NjRVa41kHBs?si=VJ80CavaJRG34UNk",
 					"displayOrder": 0
 				},
 				{
@@ -3900,23 +3782,23 @@
 					"rights": "unrecorded"
 				}
 			],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-81ef-a78d-c54db6dbf7f0",
 			"slug": "foldlayers",
 			"title": "Aeプラグイン FoldLayers",
-			"summary": "グループレイヤーをダブルクリックしてタイムライン上のグループ内レイヤーを非表示にするAEGPプラグイン。",
-			"role": "レイヤー整理用AEGPプラグインの実装",
+			"summary": "グループレイヤー(専用レイヤー)のダブルクリックでタイムラインからグループ内のレイヤーを非表示にするAEGPプラグイン",
+			"role": "Development",
 			"periodStart": 2026,
 			"periodEnd": null,
-			"periodLabel": "2026.02.01 公開",
+			"periodLabel": null,
 			"facets": ["design", "develop", "video"],
-			"technologies": ["C++", "Visual Studio", "After Effects", "AEGP"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
-			"pinned": true,
-			"displayOrder": 40,
+			"pinned": false,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "グループレイヤー(専用レイヤー)のダブルクリックでタイムラインからグループ内のレイヤーを非表示にするAEGPプラグイン",
 				"architecture": null,
@@ -3927,21 +3809,21 @@
 			},
 			"links": [
 				{
-					"kind": "video",
-					"label": "デモ映像",
-					"url": "https://www.youtube.com/watch?v=7Qo75j_1X6Y",
+					"kind": "other",
+					"label": "booth",
+					"url": "https://361do.booth.pm/items/7935112",
 					"displayOrder": 0
 				},
 				{
 					"kind": "repo",
-					"label": "ソースコード",
+					"label": "github",
 					"url": "https://github.com/rebuildup/Ae_FoldLayers",
 					"displayOrder": 1
 				},
 				{
-					"kind": "shop",
-					"label": "BOOTH",
-					"url": "https://361do.booth.pm/items/7935112",
+					"kind": "video",
+					"label": "youtube",
+					"url": "https://www.youtube.com/watch?v=7Qo75j_1X6Y",
 					"displayOrder": 2
 				}
 			],
@@ -3969,23 +3851,23 @@
 					"rights": "unrecorded"
 				}
 			],
-			"editedAt": "2026-12-15T08:15:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-818c-8f8d-e00de919f26a",
 			"slug": "flashbeat-op",
 			"title": "FlashBeatオープニング",
-			"summary": "After Effectsで制作したリズムゲーム FlashBeat のオープニング映像。",
-			"role": "ゲームのオープニング映像制作",
+			"summary": "FlashBeatのオープニング Aeで作りました",
+			"role": "Video production",
 			"periodStart": 2024,
-			"periodEnd": 2024,
-			"periodLabel": "2024.02.21 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["video"],
-			"technologies": ["After Effects"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 730,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "FlashBeatのオープニング Aeで作りました",
 				"architecture": null,
@@ -3997,29 +3879,29 @@
 			"links": [
 				{
 					"kind": "video",
-					"label": "作品映像",
-					"url": "https://www.youtube.com/watch?v=yr2bwYk0wAk",
+					"label": null,
+					"url": "https://youtu.be/yr2bwYk0wAk",
 					"displayOrder": 0
 				}
 			],
 			"media": [],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-8148-adda-e6d70b2fd42b",
 			"slug": "flashbeat",
 			"title": "FlashBeat",
-			"summary": "Unityで制作したリズムゲーム。U-16プログラミングコンテスト山口大会で技術賞・企業賞を受賞。",
-			"role": "Unityによるリズムゲーム開発",
+			"summary": "U-16プログラミングコンテスト山口大会 技術賞 企業賞 受賞 Unityで作ったゲームです",
+			"role": "Development",
 			"periodStart": 2023,
-			"periodEnd": 2023,
-			"periodLabel": "2023.11.03 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["develop"],
-			"technologies": ["Unity", "C#"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 740,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "U-16プログラミングコンテスト山口大会 技術賞 企業賞 受賞 Unityで作ったゲームです",
 				"architecture": null,
@@ -4031,35 +3913,35 @@
 			"links": [
 				{
 					"kind": "video",
-					"label": "デモ映像",
-					"url": "https://www.youtube.com/watch?v=D0pItdcPWqE",
+					"label": null,
+					"url": "https://youtu.be/D0pItdcPWqE",
 					"displayOrder": 0
 				},
 				{
 					"kind": "repo",
-					"label": "ソースコード",
+					"label": null,
 					"url": "https://github.com/rebuildup/FlashBeat",
 					"displayOrder": 1
 				}
 			],
 			"media": [],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-81c3-9d9e-dacb8e8c326e",
 			"slug": "dounika",
 			"title": "どうにかなっちゃいそう 文字pv",
-			"summary": "「どうにかなっちゃいそう / NOMELON NOLEMON」の文字PV。音声に連動するイラストアニメーションの練習。",
-			"role": "文字PV・テキストモーション制作",
+			"summary": "「どうにかなっちゃいそう/NOMELON NOLEMON」の文字pvです 音声に合わせてイラストが動くエクスプレッションの練習です",
+			"role": "Video production",
 			"periodStart": 2024,
-			"periodEnd": 2024,
-			"periodLabel": "2024.07.13 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["video"],
-			"technologies": ["After Effects"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 690,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "「どうにかなっちゃいそう/NOMELON NOLEMON」の文字pvです 音声に合わせてイラストが動くエクスプレッションの練習です",
 				"architecture": null,
@@ -4071,35 +3953,35 @@
 			"links": [
 				{
 					"kind": "video",
-					"label": "作品映像",
-					"url": "https://www.youtube.com/watch?v=Rdrylnr6Vdc",
+					"label": null,
+					"url": "https://youtu.be/Rdrylnr6Vdc",
 					"displayOrder": 0
 				},
 				{
 					"kind": "other",
-					"label": "Xの投稿",
+					"label": null,
 					"url": "https://x.com/361do_sleep/status/1815006753144381874",
 					"displayOrder": 1
 				}
 			],
 			"media": [],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-81c3-85ee-f27ea16190b2",
 			"slug": "design-001",
 			"title": "デザイン練習 #001",
-			"summary": "グラフィックデザインの習作。",
-			"role": "グラフィックデザイン習作の制作",
+			"summary": "なにも考えずに手癖で作っています",
+			"role": "Design",
 			"periodStart": 2025,
-			"periodEnd": 2025,
-			"periodLabel": "2025.07.30 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["design"],
-			"technologies": ["After Effects"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 350,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "なにも考えずに手癖で作っています",
 				"architecture": null,
@@ -4111,7 +3993,7 @@
 			"links": [
 				{
 					"kind": "other",
-					"label": "Xの投稿",
+					"label": null,
 					"url": "https://x.com/361do_design/status/1911047618324795838",
 					"displayOrder": 0
 				}
@@ -4129,23 +4011,23 @@
 					"rights": "unrecorded"
 				}
 			],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-81b7-969b-d01a7999039c",
 			"slug": "code-type",
 			"title": "コードタイプ風映像素材",
-			"summary": "p5.jsでプログラムコードのタイピングアニメーションを制作し、透過PNG連番の映像素材として出力。",
-			"role": "p5.jsによるタイピング映像素材の制作",
+			"summary": "p5jsを使ってプログラムコードのアニメーションを作成しました。透過png連番です。",
+			"role": "Development",
 			"periodStart": 2025,
-			"periodEnd": 2025,
-			"periodLabel": "2025.03.24 公開",
-			"facets": ["video", "develop", "design"],
-			"technologies": ["After Effects", "p5.js", "JavaScript"],
+			"periodEnd": null,
+			"periodLabel": null,
+			"facets": ["design", "develop"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 410,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "p5jsを使ってプログラムコードのアニメーションを作成しました。透過png連番です。",
 				"architecture": null,
@@ -4157,41 +4039,41 @@
 			"links": [
 				{
 					"kind": "video",
-					"label": "作品映像",
-					"url": "https://www.youtube.com/watch?v=rq2WlOQa9zE",
+					"label": null,
+					"url": "https://youtube.com/shorts/rq2WlOQa9zE",
 					"displayOrder": 0
 				},
 				{
-					"kind": "repo",
-					"label": "ソースコード",
-					"url": "https://github.com/rebuildup/CodeType_p5",
+					"kind": "other",
+					"label": null,
+					"url": "https://x.com/361do_design/status/1904339929557266477",
 					"displayOrder": 1
 				},
 				{
-					"kind": "other",
-					"label": "Xの投稿",
-					"url": "https://x.com/361do_design/status/1904339929557266477",
+					"kind": "repo",
+					"label": null,
+					"url": "https://github.com/rebuildup/CodeType_p5",
 					"displayOrder": 2
 				}
 			],
 			"media": [],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-8145-a84c-c40d4902424c",
 			"slug": "ch4nge",
 			"title": "三途くお 様「CH4NGE/Giga」",
-			"summary": "三途くお様の歌ってみた「CH4NGE / Giga」のShort動画を制作。",
-			"role": "歌ってみたShort動画の制作",
+			"summary": "三途くお 様「CH4NGE/Giga」  \n\nShort動画制作しました",
+			"role": "Video production",
 			"periodStart": 2025,
-			"periodEnd": 2025,
-			"periodLabel": "2025.09.06 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["video"],
-			"technologies": ["After Effects"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
-			"pinned": true,
-			"displayOrder": 80,
+			"pinned": false,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "三途くお 様「CH4NGE/Giga」  \n\nShort動画制作しました",
 				"architecture": null,
@@ -4200,14 +4082,7 @@
 				"evidence": "### Media",
 				"retrospective": null
 			},
-			"links": [
-				{
-					"kind": "video",
-					"label": "Short動画",
-					"url": "https://www.youtube.com/watch?v=rKprmWQP7l0",
-					"displayOrder": 0
-				}
-			],
+			"links": [],
 			"media": [
 				{
 					"r2Key": "portfolio/ch4nge/ch4nge/media_1763978465258_nzd30m3ao-videoframe_1434.png",
@@ -4276,23 +4151,23 @@
 					"rights": "unrecorded"
 				}
 			],
-			"editedAt": "2026-12-15T08:15:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-8180-9beb-fb980056e6e9",
 			"slug": "cclub-brochure-2025",
 			"title": "コンピュータ部 勧誘チラシ",
-			"summary": "コンピュータ部の2025年勧誘チラシを制作。",
-			"role": "部員募集チラシのデザイン",
+			"summary": "コンピュータ部の勧誘チラシを作成しました。",
+			"role": "Design",
 			"periodStart": 2025,
-			"periodEnd": 2025,
-			"periodLabel": "2025.04.07 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["design"],
-			"technologies": ["Adobe Illustrator"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 390,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "コンピュータ部の勧誘チラシを作成しました。",
 				"architecture": null,
@@ -4304,7 +4179,7 @@
 			"links": [
 				{
 					"kind": "other",
-					"label": "X",
+					"label": null,
 					"url": "https://x.com/ube_k_cclub",
 					"displayOrder": 0
 				}
@@ -4322,23 +4197,23 @@
 					"rights": "unrecorded"
 				}
 			],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-81dd-9552-dc4063f6cc11",
 			"slug": "cclub-brochure-2024",
 			"title": "コンピュータ部パンフレットデザイン",
-			"summary": "コンピュータ部の2024年パンフレットを制作。",
-			"role": "部活動パンフレットのデザイン",
+			"summary": "コンピュータ部のパンフレットを作りました。",
+			"role": "Design",
 			"periodStart": 2024,
-			"periodEnd": 2024,
-			"periodLabel": "2024.08.05 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["design"],
-			"technologies": ["Adobe Illustrator"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 680,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "コンピュータ部のパンフレットを作りました。",
 				"architecture": null,
@@ -4350,7 +4225,7 @@
 			"links": [
 				{
 					"kind": "other",
-					"label": "X",
+					"label": null,
 					"url": "https://x.com/ube_k_cclub",
 					"displayOrder": 0
 				}
@@ -4368,23 +4243,23 @@
 					"rights": "unrecorded"
 				}
 			],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-81c2-933e-e33a90c333af",
 			"slug": "border",
 			"title": "Ae縁取りエフェクト Border",
-			"summary": "After Effectsで縁取りを描画するエフェクトプラグイン。",
-			"role": "After Effectsエフェクトの実装",
+			"summary": "AfterEffectsで縁取りを描画するエフェクトです",
+			"role": "Development",
 			"periodStart": 2025,
 			"periodEnd": null,
-			"periodLabel": "2025.07.30 公開",
+			"periodLabel": null,
 			"facets": ["develop"],
-			"technologies": ["After Effects", "C++", "Visual Studio"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 340,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "AfterEffectsで縁取りを描画するエフェクトです",
 				"architecture": null,
@@ -4395,42 +4270,36 @@
 			},
 			"links": [
 				{
-					"kind": "repo",
-					"label": "ソースコード",
-					"url": "https://github.com/rebuildup/Ae_Border",
+					"kind": "other",
+					"label": null,
+					"url": "https://361do.booth.pm/items/6932001",
 					"displayOrder": 0
 				},
 				{
-					"kind": "shop",
-					"label": "BOOTH",
-					"url": "https://361do.booth.pm/items/6932001",
-					"displayOrder": 1
-				},
-				{
 					"kind": "other",
-					"label": "Xの投稿",
+					"label": null,
 					"url": "https://x.com/361do_sleep/status/1923332601713918423",
-					"displayOrder": 2
+					"displayOrder": 1
 				}
 			],
 			"media": [],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-8146-9ea2-f30f92ce30d3",
 			"slug": "blue-white-design",
 			"title": "青と白のデザイン",
-			"summary": "青と白を基調にしたWeb風グラフィックデザインの習作。",
-			"role": "Web風グラフィックのデザイン",
+			"summary": "webっぽいデザインの練習です 青と白はかっこよくて好きです",
+			"role": "Design",
 			"periodStart": 2024,
-			"periodEnd": 2024,
-			"periodLabel": "2024.09.08 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["design"],
-			"technologies": ["Adobe XD"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 630,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "webっぽいデザインの練習です 青と白はかっこよくて好きです",
 				"architecture": null,
@@ -4453,23 +4322,23 @@
 					"rights": "unrecorded"
 				}
 			],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-8131-af4f-cae578dc8174",
 			"slug": "baramoji",
 			"title": "Ae書式維持文字分解スクリプトBaraMoji",
-			"summary": "テキストレイヤーを書式・状態を維持したまま文字単位に分解するAfter Effectsスクリプト。",
-			"role": "テキスト分解用After Effectsスクリプトの実装",
+			"summary": "AfterEffectsのテキストレイヤーを書式・状態を維持したまま文字ごとに分解できるようにしたスクリプトです。",
+			"role": "Development",
 			"periodStart": 2025,
 			"periodEnd": null,
-			"periodLabel": "2025.04.02 公開",
+			"periodLabel": null,
 			"facets": ["design", "develop"],
-			"technologies": ["ExtendScript", "VS Code", "After Effects"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 400,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "AfterEffectsのテキストレイヤーを書式・状態を維持したまま文字ごとに分解できるようにしたスクリプトです。",
 				"architecture": null,
@@ -4480,8 +4349,8 @@
 			},
 			"links": [
 				{
-					"kind": "shop",
-					"label": "BOOTH",
+					"kind": "other",
+					"label": "booth",
 					"url": "https://361do.booth.pm/items/6759404",
 					"displayOrder": 0
 				}
@@ -4510,23 +4379,23 @@
 					"rights": "unrecorded"
 				}
 			],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-8174-97da-ca324c39e498",
 			"slug": "bansankai",
 			"title": "煤夜 様 - わたし晩餐会",
-			"summary": "煤夜様の「わたし晩餐会」のMVを制作。",
-			"role": "歌ってみたMVの映像制作",
+			"summary": "わたし晩餐会/煤夜 MVを制作しました",
+			"role": "Video production",
 			"periodStart": 2025,
-			"periodEnd": 2025,
-			"periodLabel": "2025.05.16 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["video"],
-			"technologies": ["After Effects"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 380,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "わたし晩餐会/煤夜 MVを制作しました",
 				"architecture": null,
@@ -4538,8 +4407,8 @@
 			"links": [
 				{
 					"kind": "video",
-					"label": "作品映像",
-					"url": "https://www.youtube.com/watch?v=j-Ja7kV_S-I",
+					"label": null,
+					"url": "https://youtu.be/j-Ja7kV_S-I?si=GrrAnm7DefKbFrWL",
 					"displayOrder": 0
 				}
 			],
@@ -4611,23 +4480,23 @@
 					"rights": "unrecorded"
 				}
 			],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-81f2-9997-c064daf9f7af",
 			"slug": "alice",
 			"title": "Alice in 冷凍庫 文字pv",
-			"summary": "「Alice in 冷凍庫」のカバー音源を題材にAviUtlで制作した文字PV。",
-			"role": "文字PV・テキストモーション制作",
+			"summary": "「Alice in 冷凍庫/Orangester Cover-ウォルピスカーター」の文字pvですAviutlを久しぶりに使いました",
+			"role": "Video production",
 			"periodStart": 2024,
-			"periodEnd": 2024,
-			"periodLabel": "2024.09.17 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["video"],
-			"technologies": ["AviUtl"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 620,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "「Alice in 冷凍庫/Orangester Cover-ウォルピスカーター」の文字pvですAviutlを久しぶりに使いました",
 				"architecture": null,
@@ -4639,25 +4508,25 @@
 			"links": [
 				{
 					"kind": "video",
-					"label": "作品映像",
-					"url": "https://www.youtube.com/watch?v=syScwjPw57U",
+					"label": null,
+					"url": "https://youtu.be/syScwjPw57U",
 					"displayOrder": 0
 				},
 				{
 					"kind": "other",
-					"label": "Xの投稿",
+					"label": null,
 					"url": "https://x.com/361do_sleep/status/1837100915419140131",
 					"displayOrder": 1
 				},
 				{
-					"kind": "other",
-					"label": "参考映像",
+					"kind": "video",
+					"label": null,
 					"url": "https://www.youtube.com/watch?v=MDcfP97NVpY",
 					"displayOrder": 2
 				}
 			],
 			"media": [],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-8140-b437-eed07aaef734",
@@ -4727,17 +4596,17 @@
 			"pageId": "40bd54e3-32c3-8139-b330-e8ce981e556f",
 			"slug": "aulymo-v01",
 			"title": "Aulymo",
-			"summary": "リリックモーションの制作を簡単にするAfter Effectsスクリプト Aulymo の初期版。",
+			"summary": "Aeのスクリプトです　簡単にリリックモーションを作れます",
 			"role": "Tool developer",
 			"periodStart": 2024,
-			"periodEnd": 2024,
-			"periodLabel": "2024.12.13 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["develop"],
-			"technologies": ["After Effects", "ExtendScript", "VS Code"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 540,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "Aeのスクリプトです　簡単にリリックモーションを作れます",
 				"architecture": null,
@@ -4749,35 +4618,35 @@
 			"links": [
 				{
 					"kind": "video",
-					"label": "デモ映像",
-					"url": "https://www.youtube.com/watch?v=SewXH0Bbm-c",
+					"label": null,
+					"url": "https://youtu.be/SewXH0Bbm-c",
 					"displayOrder": 0
 				},
 				{
-					"kind": "shop",
-					"label": "BOOTH",
+					"kind": "other",
+					"label": null,
 					"url": "https://361do.booth.pm/items/6403113",
 					"displayOrder": 1
 				}
 			],
 			"media": [],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-81ae-8500-d36d5ce84d6a",
 			"slug": "aulymo-v03",
 			"title": "Aeスクリプト Aulymo_v03",
-			"summary": "After Effects向け自動リリックモーションツール Aulymo の第3版。",
+			"summary": "Ae版全自動リリックモーション「Aulymo」をアプデしました",
 			"role": "Tool developer",
 			"periodStart": 2025,
-			"periodEnd": 2025,
-			"periodLabel": "2025.08.12 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["design", "develop"],
-			"technologies": ["C++", "ExtendScript", "After Effects"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 330,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "Ae版全自動リリックモーション「Aulymo」をアプデしました",
 				"architecture": null,
@@ -4795,23 +4664,23 @@
 				}
 			],
 			"media": [],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		},
 		{
 			"pageId": "40bd54e3-32c3-81a4-96e4-d8512109c0f5",
 			"slug": "aulymo-v02",
 			"title": "Aeスクリプト Aulymo",
-			"summary": "After Effects向け自動リリックモーションツール Aulymo v2 の動作説明映像。",
+			"summary": "Ae全自動リリックモーション「Aulymo」v2の動作説明動画です。PremiereProを初めてまともに使いました。あと、コンピュータ部のMacBookを借りました。",
 			"role": "Tool developer",
 			"periodStart": 2024,
-			"periodEnd": 2024,
-			"periodLabel": "2024.12.20 公開",
+			"periodEnd": null,
+			"periodLabel": null,
 			"facets": ["develop"],
-			"technologies": ["After Effects", "ExtendScript", "Premiere Pro", "VS Code"],
+			"technologies": [],
 			"status": "published",
 			"visibility": "public",
 			"pinned": false,
-			"displayOrder": 530,
+			"displayOrder": 0,
 			"sections": {
 				"motivation": "Ae全自動リリックモーション「Aulymo」v2の動作説明動画です。PremiereProを初めてまともに使いました。あと、コンピュータ部のMacBookを借りました。",
 				"architecture": null,
@@ -4823,19 +4692,19 @@
 			"links": [
 				{
 					"kind": "video",
-					"label": "デモ映像",
+					"label": null,
 					"url": "https://www.youtube.com/watch?v=EbtybmiN5pM",
 					"displayOrder": 0
 				},
 				{
-					"kind": "shop",
-					"label": "BOOTH",
+					"kind": "other",
+					"label": null,
 					"url": "https://361do.booth.pm/items/6403113",
 					"displayOrder": 1
 				}
 			],
 			"media": [],
-			"editedAt": "2026-12-15T08:16:00.000Z"
+			"editedAt": "2026-11-05T06:58:00.000Z"
 		}
 	]
 }

@@ -158,8 +158,9 @@ export const ANALYTICS_CONSENT_COPY = {
 	grantedDescription: 'アクセス解析は有効です。',
 	deniedDescription: 'アクセス解析は無効です。',
 	offSwitchDescription: 'ブラウザの「追跡しない」設定により無効です。',
-	storageBlockedDescription: 'ブラウザが保存領域を無効にしているため、設定を保存できませんでした。',
-	storageBlockedStatus: 'このセッションでは計測しません。',
+	storageBlockedDescription: '解析の設定を保存できませんでした。',
+	storageBlockedStatus:
+		'このページでは計測を停止しました。以前の同意が残っていると、再読み込み後に計測が再開する場合があります。ブラウザの保存設定を確認し、もう一度選んでください。',
 	storageUnavailableDescription:
 		'ブラウザの保存領域を利用できないため、設定を読み取れませんでした。設定を選ぶまで計測しません。',
 	grantLabel: '同意する',

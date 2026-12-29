@@ -120,6 +120,22 @@ describe('writeAnalyticsConsent', () => {
 		expect(writeAnalyticsConsent('granted', throwingStorage())).toBe(false);
 		expect(writeAnalyticsConsent('granted', null)).toBe(false);
 	});
+
+	it('never erases a denial on failed writes', () => {
+		let removed = false;
+		const store = {
+			getItem: () => 'denied',
+			setItem: () => {
+				throw new Error('full');
+			},
+			removeItem: () => {
+				removed = true;
+			},
+		};
+		expect(writeAnalyticsConsent('granted', store)).toBe(false);
+		expect(writeAnalyticsConsent('denied', store)).toBe(false);
+		expect(removed).toBe(false);
+	});
 });
 
 describe('resolveAnalyticsConsent', () => {

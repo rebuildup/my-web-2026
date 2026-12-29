@@ -344,6 +344,12 @@ test.describe('public route axe-core scan (#393)', () => {
 			expect(response?.status(), `${route.path} must resolve, not 404`).toBe(200);
 			await expect(page).toHaveTitle(route.title);
 
+			if (!route.path.startsWith('/admin')) {
+				await expect(page.locator('main')).toHaveCount(1);
+				await expect(page.locator('h1')).toHaveCount(1);
+				await expect(page.locator('main h1')).toBeVisible();
+			}
+
 			const violations = await scan(page);
 			const records = recordsForRoute(route.path, baseline.records);
 			const verdict = verdictFor(violations, route.path, baseline.records);

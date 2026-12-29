@@ -222,6 +222,7 @@ describe('Video — watch grid', () => {
 		expect(hrefs(html).sort()).toEqual(['/portfolio/no-media', '/portfolio/with-cover']);
 		expect(html).not.toContain('▶');
 		expect(html).not.toContain('動画と詳細');
+		expect(html).not.toContain('作品の詳細');
 		expect(html).toContain('つくった理由。');
 	});
 	it('identifies a detail with a real supported player', () => {

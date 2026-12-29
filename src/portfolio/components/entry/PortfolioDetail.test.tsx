@@ -8,10 +8,8 @@ import { PortfolioDetail } from './PortfolioDetail.tsx';
  *
  * Same contract as the card: the column mixes the role a person held
  * and the kind of work derived from the facets, and only the first one
- * belongs in it. The detail header shows the facet as its eyebrow word
- * (`· Video`) and as the pill, so a derived value would be a second,
- * weaker copy of a fact the page already states — and, for 5 of the
- * 64 derived values, a contradiction of the eyebrow.
+ * belongs in it. The detail header shows the facet as a pill, so a derived
+ * value would be a weaker copy of a fact the page already states.
  *
  * The component only sees a stored string, so these cases pin the
  * PUBLIC CONTRACT, not a live path: D1 declares `role` NOT NULL and
@@ -60,9 +58,8 @@ describe('PortfolioDetail — the role row (Issue #813)', () => {
 		// are.
 		const html = renderToStaticMarkup(<PortfolioDetail project={project()} adjacent={adjacent} />);
 		expect(html).not.toContain('>Role</dt>');
-		// The eyebrow word and the pill still name the work.
-		expect(html).toContain('· Video');
-		expect(html).toContain('>Video<');
+		expect(html).not.toContain('· Video');
+		expect(html.match(/>Video</g)).toHaveLength(1);
 		// Neither the derived value nor a kind-of-work label appears.
 		expect(html).not.toContain('Video production');
 		expect(html).not.toContain('>Kind</dt>');
@@ -96,7 +93,7 @@ describe('PortfolioDetail — the role row (Issue #813)', () => {
 	});
 });
 
-describe('PortfolioDetail — chapter numbering (Issue #1748)', () => {
+describe('PortfolioDetail — section labels', () => {
 	const link = {
 		id: 'l-1',
 		kind: 'repo' as const,
@@ -104,10 +101,9 @@ describe('PortfolioDetail — chapter numbering (Issue #1748)', () => {
 		url: 'https://github.com/example/repo',
 		displayOrder: 0,
 	};
-	// §07 keeps only the links the hero does not already carry (the
+	// The links section keeps only the links the hero does not already carry (the
 	// primary CTA and the playable facade's row are hero-presented),
-	// so the numbering fixtures need a second, non-primary link for
-	// the Links chapter to render at all.
+	// so the fixture needs a second, non-primary link for the section to render.
 	const secondaryLink = {
 		id: 'l-2',
 		kind: 'article' as const,
@@ -115,9 +111,7 @@ describe('PortfolioDetail — chapter numbering (Issue #1748)', () => {
 		url: 'https://example.com/writeup',
 		displayOrder: 1,
 	};
-	const eyebrowsOf = (html: string) => [...html.matchAll(/>(0\d)<\/span>/g)].map((m) => m[1]);
-
-	it('numbers only the chapters that render, with Links last', () => {
+	it('renders nonempty sections without numbering, with links last', () => {
 		const html = renderToStaticMarkup(
 			<PortfolioDetail
 				project={project({
@@ -129,11 +123,13 @@ describe('PortfolioDetail — chapter numbering (Issue #1748)', () => {
 				adjacent={adjacent}
 			/>,
 		);
-		// motivation / implementation / evidence render as 01–03 and the
-		// links band follows as 04 — the empty architecture, constraints
-		// and retrospective chapters leave no 05/07 gap behind.
-		expect(eyebrowsOf(html)).toEqual(['01', '02', '03', '04']);
-		expect(html).toContain('id="portfolio-section-links"');
+		expect(html).not.toMatch(/>0\d<\/span>/);
+		expect([...html.matchAll(/id="portfolio-section-([^"]+)"/g)].map((match) => match[1])).toEqual([
+			'motivation',
+			'implementation',
+			'evidence',
+			'links',
+		]);
 	});
 
 	it('omits a body that only repeats the hero summary', () => {
@@ -149,12 +145,27 @@ describe('PortfolioDetail — chapter numbering (Issue #1748)', () => {
 			/>,
 		);
 		expect(html).not.toContain('id="portfolio-section-motivation"');
-		expect(eyebrowsOf(html)).toEqual(['01', '02']);
+		expect(html).toContain('Distinct evidence.');
+	});
+
+	it('shows only existing neighbours under a plain-language heading', () => {
+		const html = renderToStaticMarkup(
+			<PortfolioDetail
+				project={project()}
+				adjacent={{ prev: null, next: { slug: 'reel-2025', title: 'REEL 2025' } }}
+			/>,
+		);
+		const nav =
+			html.match(/<nav aria-labelledby="portfolio-section-adjacent"[\s\S]*?<\/nav>/)?.[0] ?? '';
+		expect(nav).toContain('ほかの作品');
+		expect(nav).toContain('href="/portfolio/reel-2025"');
+		expect(nav.match(/<li[ >]/g)).toHaveLength(1);
+		expect(nav).not.toMatch(/First project|Last project|Adjacent/);
 	});
 });
 
 describe('PortfolioDetail — ordered body (Issue #1473)', () => {
-	it('renders the v2 body instead of the six sections, chapters 01/02', () => {
+	it('renders the v2 body in a labelled section without a generated heading', () => {
 		const html = renderToStaticMarkup(
 			<PortfolioDetail
 				project={project({
@@ -185,15 +196,15 @@ describe('PortfolioDetail — ordered body (Issue #1473)', () => {
 				adjacent={adjacent}
 			/>,
 		);
-		expect(html).toContain('id="portfolio-section-body"');
+		expect(html).toContain('aria-label="作品本文"');
+		expect(html).not.toContain('記事 / Article');
 		expect(html).toContain('はじめに');
 		expect(html).toContain('Ordered body prose.');
 		expect(html).toContain('<span>one</span>');
 		// The six-section contract does not render beside the body.
 		expect(html).not.toContain('Section prose that must not render.');
 		expect(html).not.toContain('portfolio-section-motivation');
-		// One body chapter + Links = eyebrows 01 and 02.
-		expect([...html.matchAll(/>(0\d)<\/span>/g)].map((m) => m[1])).toEqual(['01', '02']);
+		expect(html).not.toMatch(/>0\d<\/span>/);
 	});
 
 	it('renders a media block through the project media list and a YouTube video as a facade', () => {

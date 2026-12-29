@@ -47,7 +47,10 @@ describe('LinksPage', () => {
 
 	it('routes contact-shaped requests to /contact and publishes no address', () => {
 		expect(html.match(/href="\/contact"/g)).toHaveLength(1);
-		expect(html).toContain('受付休止中');
+		expect(html).not.toContain('href="/commission"');
+		expect(html).not.toContain('受付休止中');
+		expect(html).toContain('プラグイン・ツールの配布');
+		expect(html).not.toContain('361doのBOOTH');
 		expect(html).not.toMatch(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}/);
 		expect(html).not.toContain('<form');
 	});

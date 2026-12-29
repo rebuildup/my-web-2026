@@ -5,19 +5,16 @@ import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/l
 import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
 import { bodySansMd, noteSansSmBody } from '../../editorial/primitives/type/shared-styles.ts';
 import { type SkillEntry, groupSkillsByContext } from '../profile/skills.ts';
+import type { AboutSkill } from '../profile/types.ts';
 
 /** Group technologies with the work where they were used. */
-export interface SkillsListProps {
-	readonly skills: readonly SkillEntry[];
-	/**
-	 * How the context groups are laid out. `stack` is the historical
-	 * single column (stories, narrow surfaces). `grid` puts the groups
-	 * side by side from `md` up — Issue #1555 moves `/about` to it so
-	 * the toolchain reads as a 2x2 field of evidence instead of one
-	 * column of four long lists.
-	 */
-	readonly layout?: 'stack' | 'grid';
-}
+export type SkillsListProps =
+	| { readonly compact: true; readonly skills: readonly AboutSkill[] }
+	| {
+			readonly compact?: false;
+			readonly skills: readonly SkillEntry[];
+			readonly layout?: 'stack' | 'grid';
+	  };
 
 // Reuse the reviewed skill marks. A missing icon must not imply another technology.
 const icons: Readonly<Record<string, string>> = {
@@ -83,21 +80,25 @@ const emptyStyle = css({
 	color: 'text.muted',
 });
 
+function SkillIcon({ id }: { id: string }) {
+	const icon = icons[id];
+	return icon ? (
+		<img
+			alt=""
+			aria-hidden="true"
+			loading="lazy"
+			width={24}
+			height={24}
+			src={`/github-profile/skills/${icon}.svg`}
+		/>
+	) : null;
+}
+
 function SkillItem({ skill }: { skill: SkillEntry }) {
-	const icon = icons[skill.id];
 	return (
 		<li className={itemStyle}>
 			<Cluster align="center" gap="2">
-				{icon ? (
-					<img
-						alt=""
-						aria-hidden="true"
-						loading="lazy"
-						width={24}
-						height={24}
-						src={`/github-profile/skills/${icon}.svg`}
-					/>
-				) : null}
+				<SkillIcon id={skill.id} />
 				<h4 className={nameStyle}>{skill.name}</h4>
 			</Cluster>
 			{skill.summary ? <p className={summaryStyle}>{skill.summary}</p> : null}
@@ -155,7 +156,20 @@ function ContextGroup({ bucket }: { bucket: ReturnType<typeof groupSkillsByConte
 	);
 }
 
-export function SkillsList({ skills, layout = 'stack' }: SkillsListProps) {
+export function SkillsList(props: SkillsListProps) {
+	if (props.compact) {
+		return (
+			<Cluster as="ul" gap="3" className={listResetClassName}>
+				{props.skills.map((skill) => (
+					<li key={skill.id} className={css({ display: 'flex', alignItems: 'center', gap: '2' })}>
+						<SkillIcon id={skill.id} />
+						<span className={nameStyle}>{skill.name}</span>
+					</li>
+				))}
+			</Cluster>
+		);
+	}
+	const { skills, layout = 'stack' } = props;
 	const groups = groupSkillsByContext(skills);
 	if (groups.length === 0) {
 		return (

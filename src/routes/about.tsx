@@ -4,13 +4,9 @@ import { loadAboutPage } from '../about/render/public.ts';
 import { personFactsFromAbout } from '../about/render/structured-data.ts';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
-import { PageClosing } from '../editorial/primitives/blocks/PageClosing.tsx';
 import { composeSocialCard } from '../editorial/share';
 import { PersonJsonLd } from '../editorial/structured-data';
-import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
 import { ProfileIcon } from '../home/profile-icon.tsx';
-import { loadPageReactions } from '../home/public.ts';
-import { PageReactions } from '../home/reactions/widget.tsx';
 
 /**
  * `/about` — single page route (Issue #102, Issue #199).
@@ -20,7 +16,7 @@ import { PageReactions } from '../home/reactions/widget.tsx';
  * children (decision §「Why not bring back /about/_AI or /links」).
  *
  * The loader resolves the canonical `AboutPageData` snapshot
- * (identity / interests / current / future / externalHandles from
+ * (identity and external handles from
  * the repo-controlled source, experience subset from
  * `src/portfolio/load.ts`). The page component is a pure presentational
  * shell — no other server-fn calls land here.
@@ -57,16 +53,10 @@ import { PageReactions } from '../home/reactions/widget.tsx';
  *   - `src/about/render/structured-data.ts` — the approved projection
  *   - `src/portfolio/load.ts` — DI seam that supplies experience
  */
-export const ABOUT_REACTIONS_TARGET = 'about-page';
-
 export const Route = createFileRoute('/about')({
-	loader: async () => {
-		const reactions = loadPageReactions(ABOUT_REACTIONS_TARGET);
-		const data = await loadAboutPage({ data: undefined });
-		return { data, reactions };
-	},
+	loader: () => loadAboutPage({ data: undefined }),
 	head: ({ loaderData }) => {
-		const data = loaderData?.data;
+		const data = loaderData;
 		const identity = data?.identity;
 		const name = identity?.name ?? 'About';
 		const role = identity?.role ?? '';
@@ -112,23 +102,13 @@ export const Route = createFileRoute('/about')({
 });
 
 function AboutRoute() {
-	const { data, reactions } = Route.useLoaderData();
+	const data = Route.useLoaderData();
 	return (
 		<>
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
 			<PersonJsonLd facts={personFactsFromAbout(data)} />
-			<AboutPage
-				data={data}
-				portrait={<ProfileIcon />}
-				footerExtras={
-					<PageClosing
-						measuredByParent
-						reactions={<PageReactions target={ABOUT_REACTIONS_TARGET} data={reactions} />}
-						notice={<PrivacyNoticeCompact />}
-					/>
-				}
-			/>
+			<AboutPage data={data} portrait={<ProfileIcon />} />
 		</>
 	);
 }

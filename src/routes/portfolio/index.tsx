@@ -3,13 +3,9 @@ import { type ReactNode, useEffect, useRef } from 'react';
 import { css } from '../../../styled-system/css';
 import { breadcrumbsChrome } from '../../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/menu/Breadcrumbs.tsx';
-import { PageClosing } from '../../editorial/primitives/blocks/PageClosing.tsx';
 import { PAGE_CANVAS_GRID, spaceRamp4to6 } from '../../editorial/primitives/layout/Flow.tsx';
 import { noteSansSm } from '../../editorial/primitives/type/shared-styles.ts';
 import { composeSocialCard } from '../../editorial/share';
-import { PrivacyNoticeCompact } from '../../home/privacy/compact.tsx';
-import { loadPageReactions } from '../../home/public.ts';
-import { PageReactions } from '../../home/reactions/widget.tsx';
 import {
 	CatalogueUnavailable,
 	fetchCatalogueStart,
@@ -41,16 +37,12 @@ import {
 import type { PortfolioMedia, PortfolioProject } from '../../portfolio/data/schema.ts';
 import { listPortfolioProjects } from '../../portfolio/public.ts';
 
-/** Target key for the portfolio list page reactions. */
-export const PORTFOLIO_REACTIONS_TARGET = 'portfolio-list';
-
 /** The list endpoint owns public visibility and its cursor. */
 const LOAD_PAGE_SIZE = 100;
 
 export const Route = createFileRoute('/portfolio/')({
 	validateSearch: parsePortfolioSearch,
 	loader: async ({ abortController }) => {
-		const reactions = loadPageReactions(PORTFOLIO_REACTIONS_TARGET);
 		const catalogue = await readCatalogue((cursor) =>
 			listPortfolioProjects({
 				data: { limit: LOAD_PAGE_SIZE, cursor },
@@ -61,7 +53,7 @@ export const Route = createFileRoute('/portfolio/')({
 			if (error instanceof CatalogueUnavailable) return null;
 			throw error;
 		});
-		return { catalogue, reactions };
+		return { catalogue };
 	},
 	head: ({ loaderData }) => {
 		const title = 'Portfolio — rebuildup.dev';
@@ -100,7 +92,7 @@ function PortfolioPage({ children }: { children: ReactNode }) {
 	);
 }
 function PortfolioRoute() {
-	const { catalogue, reactions } = Route.useLoaderData();
+	const { catalogue } = Route.useLoaderData();
 	const search = Route.useSearch();
 	const navigate = Route.useNavigate();
 	const view = search.view ?? 'all';
@@ -186,10 +178,6 @@ function PortfolioRoute() {
 					</>
 				)}
 			</div>
-			<PageClosing
-				reactions={<PageReactions target={PORTFOLIO_REACTIONS_TARGET} data={reactions} />}
-				notice={<PrivacyNoticeCompact />}
-			/>
 		</PortfolioPage>
 	);
 }

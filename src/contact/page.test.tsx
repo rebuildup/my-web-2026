@@ -27,7 +27,7 @@ describe('published contact purposes (#1739)', () => {
 	});
 	it('does not describe a profile visit as a private inbox, an open commission or a hiring route', () => {
 		const html = renderToStaticMarkup(<ContactPage channels={getPublishedPublicChannels()} />);
-		expect(html).toContain('受付を休止');
+		expect(html).not.toContain('受付を休止');
 		expect(html).toContain('公開の返信');
 		expect(html).toContain('個人情報');
 		expect(html).not.toMatch(
@@ -78,14 +78,10 @@ describe('/contact page composition', () => {
 		expect(html).toMatch(/<h1\b[^>]*>お問い合わせ<\/h1>/);
 	});
 
-	it('states the public boundary before choosing a profile and keeps browsing separate from commissions', () => {
-		expect(html).toContain('非公開の相談窓口は掲載していません');
+	it('places the private-information warning before choosing a public profile', () => {
+		expect(html).toContain('公開の返信に個人情報や非公開の相談内容を書かないでください。');
 		expect(html.indexOf('公開の返信')).toBeLessThan(html.indexOf('data-channel-id'));
-		const start = html.indexOf('制作依頼');
-		expect(start).toBeGreaterThan(html.indexOf('href="/links"'));
-		expect(html.slice(start)).toContain('受付を休止');
-		expect(html.slice(start)).toContain('href="/commission"');
-		expect(html.slice(start)).not.toMatch(/https:\/\/x\.com|href="\/links"/);
+		expect(html).not.toContain('非公開の相談窓口は掲載していません');
 	});
 
 	it('renders each published channel as a whole-tile external link', () => {
@@ -120,9 +116,10 @@ describe('/contact page composition', () => {
 		expect(html).not.toMatch(DAY_COUNT);
 	});
 
-	it('offers the two neighbouring routes as links, without repeating them', () => {
-		expect(html).toContain('href="/links"');
-		expect(html).toContain('href="/commission"');
+	it('offers a single link to the directory and no commission surface', () => {
+		expect(html.match(/href="\/links"/g)).toHaveLength(1);
+		expect(html).not.toContain('href="/commission"');
+		expect(html).not.toContain('制作依頼');
 		// No price, no form: the page routes a conversation, it does not
 		// run one.
 		expect(html).not.toMatch(/<form/);

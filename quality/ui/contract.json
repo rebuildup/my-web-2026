@@ -1225,9 +1225,9 @@
 		{
 			"path": "src/routes/tools.index.tsx",
 			"clauses": ["C-8"],
-			"reason": "justified: /tools is the dedicated index in ADR-0022 C-8. Grouping partitions the approved entries into four topics with a fallback for new tools. tests/browser/tools/index.spec.ts checks that the groups render each live slug exactly once and disabled entries separately.",
+			"reason": "justified: /tools is the dedicated index in ADR-0022 C-8. It enumerates the available entries selected by the release publication list.",
 			"signatures": {
-				"unbounded .map(": 5
+				"unbounded .map(": 1
 			}
 		},
 		{

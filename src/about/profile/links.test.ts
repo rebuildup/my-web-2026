@@ -69,10 +69,8 @@ describe('ABOUT_LINKS rows', () => {
 		expect(serialised).not.toMatch(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}/);
 	});
 
-	it('keeps the on-site rows that replaced the 2025 yusuke-kim.com links', () => {
+	it('keeps only published on-site destinations', () => {
 		const internal = ABOUT_LINKS.filter((link) => !link.external).map((link) => link.url);
-		expect(internal).toContain('/portfolio');
-		expect(internal).toContain('/contact');
-		expect(internal).toContain('/commission');
+		expect(internal).toEqual(['/portfolio', '/contact']);
 	});
 });

@@ -20,7 +20,6 @@
  */
 
 import type { PortfolioProject } from '../../portfolio/data/schema.ts';
-import type { CareerEntry } from './career.ts';
 import type { SkillEntry } from './skills.ts';
 
 /**
@@ -94,7 +93,7 @@ export interface AboutData {
 }
 
 /**
- * Full about snapshot returned to the route. `experience` is the
+ * Public about snapshot returned to the route. `experience` is the
  * `PortfolioProject[]` resolved from `experienceSlugs` in narrative
  * order; slugs that resolve to `null` (unpublished / unknown) are
  * silently dropped — the visitor page must not surface affordances
@@ -102,16 +101,11 @@ export interface AboutData {
  */
 export interface AboutPageData {
 	readonly identity: AboutIdentity;
-	readonly interests: readonly AboutInterest[];
-	readonly skills: readonly SkillEntry[];
+	readonly skills: readonly AboutSkill[];
 	readonly experience: readonly PortfolioProject[];
 	/** At least one public lookup failed. Unknown or private slugs never set this flag. */
 	readonly experienceUnavailable: boolean;
-	readonly career: readonly CareerEntry[];
-	readonly current: readonly string[];
-	readonly future: {
-		readonly active: readonly string[];
-		readonly parked: readonly string[];
-	};
 	readonly externalHandles: readonly AboutExternalHandle[];
 }
+
+export type AboutSkill = Pick<SkillEntry, 'id' | 'name'>;

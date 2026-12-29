@@ -2,14 +2,10 @@ import { createFileRoute } from '@tanstack/react-router';
 import { css, cx } from '../../styled-system/css';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
-import { PageClosing } from '../editorial/primitives/blocks/PageClosing.tsx';
 import { PageSection } from '../editorial/primitives/blocks/scaffold/PageSection.tsx';
-import { SectionHeading } from '../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
-import { Badge } from '../editorial/primitives/controls/Badge.tsx';
 import { ControlLink } from '../editorial/primitives/controls/ControlLink.tsx';
 import { Panel } from '../editorial/primitives/feedback/Panel.tsx';
-import { TextLink } from '../editorial/primitives/feedback/TextLink.tsx';
-import { Cluster, Stack, listResetClassName } from '../editorial/primitives/layout/Flow.tsx';
+import { Stack, listResetClassName } from '../editorial/primitives/layout/Flow.tsx';
 import { Grid } from '../editorial/primitives/layout/Grid.tsx';
 import { MaterialSymbol } from '../editorial/primitives/media/Symbol.tsx';
 import {
@@ -33,33 +29,22 @@ import {
 	TIMER_PATH,
 } from '../editorial/primitives/media/materialSymbolToolPaths.ts';
 import { cardTitleClassName } from '../editorial/primitives/type/card-title.ts';
-import {
-	noteSansMdPlain,
-	noteSansSm,
-	sizeTitle,
-} from '../editorial/primitives/type/shared-styles.ts';
-import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
-import { loadPageReactions } from '../home/public.ts';
-import { PageReactions } from '../home/reactions/widget.tsx';
+import { noteSansSm, sizeTitle } from '../editorial/primitives/type/shared-styles.ts';
 import { listToolIndexEntries } from '../tools/public.ts';
 import type { ToolIndexEntry } from '../tools/public.ts';
 
-export const TOOLS_INDEX_REACTIONS_TARGET = 'tools-index';
+const description = '文字数や行数、UTF-8のバイト数を確認できます。';
 
 export const Route = createFileRoute('/tools/')({
 	loader: async () => {
 		// Issue #1005: the manifest read lives behind the server
 		// boundary (`src/tools/public.ts`) — the client bundle and the
 		// hydration payload only ever see `ToolIndexEntry` card fields.
-		const { available, planned } = await listToolIndexEntries();
-		const reactions = loadPageReactions(TOOLS_INDEX_REACTIONS_TARGET);
-
-		return { available, planned, reactions };
+		const { available } = await listToolIndexEntries();
+		return { available };
 	},
 	head: () => {
 		const title = 'ツール / Tools — rebuildup.dev';
-		const description =
-			'文字数の確認、PDFの閲覧、QRコードの作成、映像・音声の制作や学習に使えるツール。';
 		const url = 'https://rebuildup.dev/tools';
 		return {
 			meta: [
@@ -111,61 +96,8 @@ const TOOL_ICONS: Readonly<Record<string, string>> = {
 /** The glyph an unclassified Tool renders. */
 const FALLBACK_TOOL_ICON = EXTENSION_PATH;
 
-// The manifest decides availability. The directory decides which adjacent
-// tasks to show together. Unclassified tools must remain discoverable.
-const GROUPS = [
-	{
-		id: 'documents',
-		name: '文書',
-		icon: css({ color: 'accent.category.writing' }),
-		slugs: ['text-counter', 'readmark', 'business-mail-block', 'fillgen'],
-	},
-	{
-		id: 'images',
-		name: '画像・QR',
-		icon: css({ color: 'accent.category.design' }),
-		slugs: ['qr-generator', 'color-palette', 'svg2tsx'],
-	},
-	{
-		id: 'media',
-		name: '映像・音声',
-		icon: css({ color: 'accent.category.code' }),
-		slugs: ['sequential-png-preview', 'code-type-p5', 'ae-expression', 'mic-level'],
-	},
-	{
-		id: 'practice',
-		name: '集中・練習',
-		icon: css({ color: 'accent.category.tool' }),
-		slugs: ['pomodoro', 'history-quiz', 'pi-game', 'prototype'],
-	},
-];
-
-function groupTools(available: readonly ToolIndexEntry[]) {
-	const remaining = new Map(available.map((tool) => [tool.slug, tool]));
-	const groups = GROUPS.map(({ slugs, ...group }) => {
-		const entries: ToolIndexEntry[] = [];
-		for (const slug of slugs) {
-			const tool = remaining.get(slug);
-			if (!tool) continue;
-			entries.push(tool);
-			remaining.delete(slug);
-		}
-		return { ...group, entries };
-	});
-	if (remaining.size) {
-		groups.push({
-			id: 'more',
-			name: 'その他',
-			icon: css({ color: 'text.muted' }),
-			entries: Array.from(remaining.values()),
-		});
-	}
-	return groups.filter((group) => group.entries.length > 0);
-}
-
 function ToolsIndexRoute() {
-	const { available, planned, reactions } = Route.useLoaderData();
-	const groups = groupTools(available);
+	const { available } = Route.useLoaderData();
 	return (
 		<>
 			<Breadcrumbs className={breadcrumbsChrome} />
@@ -191,63 +123,14 @@ function ToolsIndexRoute() {
 							>
 								ツール
 							</h1>
-							{groups.length > 1 ? (
-								<nav aria-label="用途別に探す">
-									<Cluster gap="4">
-										{groups.map((group) => (
-											<TextLink
-												key={group.id}
-												href={`#tools-${group.id}`}
-												className={css({
-													display: 'inline-flex',
-													alignItems: 'center',
-													minHeight: '10',
-												})}
-											>
-												{group.name}
-											</TextLink>
-										))}
-									</Cluster>
-								</nav>
-							) : null}
 						</Stack>
-						{available.length === 0 && planned.length === 0 ? (
-							<p className={css(noteSansMdPlain)}>登録されているツールはまだありません。</p>
-						) : null}
-						{groups.map((group) => (
-							<Stack key={group.id} gap="0">
-								<SectionHeading id={`tools-${group.id}`} title={group.name} />
-								<Grid as="ul" columns={4} gap="3" className={listResetClassName}>
-									{group.entries.map((tool) => (
-										<ToolTile key={tool.slug} tool={tool} iconClass={group.icon} />
-									))}
-								</Grid>
-							</Stack>
-						))}
-					</Stack>
-				</PageSection>
-				{planned.length > 0 ? (
-					<PageSection labelledBy="tools-planned-heading" tone="sunken" containerVariant="wide">
-						<SectionHeading id="tools-planned-heading" title="準備中" />
-						<Grid as="ul" columns={4} gap="3" className={listResetClassName}>
-							{planned.map((tool) => (
-								<li key={tool.slug} data-tool-slug={tool.slug} data-tool-state="host_disabled">
-									<Stack gap="2">
-										<span className={tileTitle}>{tool.display_name}</span>
-										<span className={tilePurpose}>{tool.description_ja}</span>
-										<span>
-											<Badge data-tool-badge="coming-soon">準備中</Badge>
-										</span>
-									</Stack>
-								</li>
+						<Grid as="ul" columns={2} gap="3" className={listResetClassName}>
+							{available.map((tool) => (
+								<ToolTile key={tool.slug} tool={tool} />
 							))}
 						</Grid>
-					</PageSection>
-				) : null}
-				<PageClosing
-					reactions={<PageReactions target={TOOLS_INDEX_REACTIONS_TARGET} data={reactions} />}
-					notice={<PrivacyNoticeCompact />}
-				/>
+					</Stack>
+				</PageSection>
 			</main>
 		</>
 	);
@@ -282,7 +165,7 @@ function splitToolDescription(description: string): {
 	return { purpose: description.slice(0, end + 1), notes: notes === '' ? null : notes };
 }
 
-function ToolTile({ tool, iconClass }: { tool: ToolIndexEntry; iconClass: string }) {
+function ToolTile({ tool }: { tool: ToolIndexEntry }) {
 	const icon = TOOL_ICONS[tool.slug] ?? FALLBACK_TOOL_ICON;
 	const { purpose, notes } = splitToolDescription(tool.description_ja);
 	return (
@@ -307,7 +190,13 @@ function ToolTile({ tool, iconClass }: { tool: ToolIndexEntry; iconClass: string
 							gap: '3',
 						})}
 					>
-						<span className={cx(iconClass, css({ display: 'flex', flexShrink: '0' }))}>
+						<span
+							className={css({
+								display: 'flex',
+								flexShrink: '0',
+								color: 'accent.category.writing',
+							})}
+						>
 							<MaterialSymbol d={icon} size={28} />
 						</span>
 						<Stack gap="1" className={css({ minWidth: '0' })}>

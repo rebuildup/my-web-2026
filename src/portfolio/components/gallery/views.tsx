@@ -432,9 +432,9 @@ function Entry({
 					{summary}
 				</span>
 			) : null}
-			{view === 'video' || !cover ? (
+			{video ? (
 				<span className={css(noteSansSm, { color: 'text.accent', textDecoration: 'underline' })}>
-					{video ? '動画と詳細' : '作品の詳細'}
+					動画と詳細
 				</span>
 			) : null}
 		</ControlLink>

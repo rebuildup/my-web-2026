@@ -79,7 +79,9 @@ export function mergeCmsAuthoring(d1: PortfolioProject, cms: PortfolioProject): 
 				const cleaned = withoutRepeatedLines(
 					withoutCanonicalLinkItems(linkifyBareUrlLines(body), canonicalUrls),
 				);
-				if (!isHeadingOnlyBody(cleaned)) return cleaned;
+				// An emptied body is not authored content either: the next
+				// store still gets its chance before the field is null.
+				if (cleaned.trim() !== '' && !isHeadingOnlyBody(cleaned)) return cleaned;
 			}
 		}
 		return null;

@@ -174,7 +174,9 @@ function sectionOrNull(
 	const cleaned = withoutRepeatedLines(
 		withoutCanonicalLinkItems(linkifyBareUrlLines(body), linkUrls),
 	);
-	return isHeadingOnlyBody(cleaned) ? null : cleaned;
+	// A body the cleaners emptied entirely is no section either —
+	// returning '' would shadow a D1-side authored body in the merge.
+	return cleaned.trim() === '' || isHeadingOnlyBody(cleaned) ? null : cleaned;
 }
 
 export function toProject(record: NotionRecord): PortfolioProject | null {

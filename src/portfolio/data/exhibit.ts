@@ -174,6 +174,44 @@ const MD_HEADING_LINE = /^\s*#{1,6}\s+\S/;
 const MD_BARE_LINK_LINE = /^\s*(?:[-*+]\s+|\d+[.)]\s+)?\[[^\]]*\]\([^)\s]+(?:\s+"[^"]*")?\)\s*$/;
 const MD_LINK_URL = /\((https?:\/\/[^)\s]+)(?:\s+"[^"]*")?\)/g;
 
+/**
+ * Scope contract for every cleaner in this section (Issue #1748
+ * re-audit / #1473): they exist ONLY for bodies whose provenance is
+ * the provable legacy migration — the v1 `sections.*` markdown fields
+ * written by `scripts/migrate-portfolio/from-2025.mjs` and the older
+ * Notion section contract. Each rule names an artifact that migration
+ * is known to have produced, and the counterexamples in
+ * `exhibit.test.ts` / `cms-merge.test.ts` pin the boundary so authored
+ * prose, lists and fenced code survive byte-exact.
+ *
+ * The v2 ordered-body contract (#1473) carries authored blocks in
+ * author order; those bodies NEVER pass through this pipeline — the
+ * ingest projects them verbatim and the merge must not re-apply
+ * migration-artifact rules to them.
+ */
+
+/**
+ * Fenced-code guard shared by every line-oriented cleaner below.
+ *
+ * The migration-artifact rules exist for PROSE residue — bare link
+ * lists, pasted-twice titles — and must never touch the inside of a
+ * ``` / ~~~ code fence: a repeated line or a bare URL inside a sample
+ * is authored content, and rewriting it corrupts the example. Each
+ * cleaner toggles `fenced` on fence lines and passes fenced lines
+ * through untouched.
+ */
+const MD_FENCE_LINE = /^\s*(```|~~~)/;
+
+function stepFence(line: string, fenced: { current: boolean }): boolean {
+	// Returns true when the line sits inside a fence (or IS the fence
+	// line itself) and must pass through unmodified.
+	if (MD_FENCE_LINE.test(line.trim())) {
+		fenced.current = !fenced.current;
+		return true;
+	}
+	return fenced.current;
+}
+
 /** One comparable identity per URL: YouTube collapses to its video id. */
 function evidenceUrlKey(raw: string): string {
 	const videoId = parseYouTubeVideoId(raw);
@@ -245,8 +283,10 @@ export function withoutCanonicalLinkItems(
 ): string {
 	const covered = new Set(canonicalUrls.map(evidenceUrlKey));
 	if (covered.size === 0) return markdown;
+	const fenced = { current: false };
 	let removed = false;
 	const kept = markdown.split('\n').filter((line) => {
+		if (stepFence(line, fenced)) return true;
 		const trimmed = line.trim();
 		if (!MD_BARE_LINK_LINE.test(trimmed)) return true;
 		const urls = [...trimmed.matchAll(MD_LINK_URL)].map((match) => evidenceUrlKey(match[1]));
@@ -274,8 +314,10 @@ const MD_BARE_URL_LINE =
 	/^(\s*(?:[-*+]\s+|\d+[.)]\s+)?)(https?:\/\/[^\s)]+)(\s+\([a-z0-9]+\/[a-z0-9-]+\))?\s*$/i;
 
 export function linkifyBareUrlLines(markdown: string): string {
+	const fenced = { current: false };
 	let changed = false;
 	const out = markdown.split('\n').map((line) => {
+		if (stepFence(line, fenced)) return line;
 		const match = MD_BARE_URL_LINE.exec(line);
 		if (!match) return line;
 		changed = true;
@@ -307,26 +349,50 @@ export function isHeadingOnlyBody(markdown: string): boolean {
  * flashbeat / aulymo-v02 / seishun / kosen-fes-2025). A bare link
  * line already seen anywhere earlier in the body is a repeat; any
  * other non-empty line identical to the previous non-empty line is
- * adjacent junk. Prose that merely mentions a URL inline is untouched.
+ * junk when adjacent, or — across a paragraph break — when the line
+ * is label-like rather than a punctuated sentence. Prose that merely
+ * mentions a URL inline is untouched.
  */
+const SENTENCE_END = /[。．.!?！？]\s*$/;
 export function withoutRepeatedLines(markdown: string): string {
 	const seenLinks = new Set<string>();
+	const fenced = { current: false };
 	let previousContent = '';
+	// Whether the previous kept line sits directly above with no blank
+	// line between. Adjacent duplicates are always junk; a repeat after
+	// a paragraph break is junk only when the line is label-like (the
+	// observed artifact is the project TITLE pasted twice — a short
+	// phrase with no sentence punctuation). A full sentence repeated
+	// across a paragraph break can be an authored refrain and stays.
+	let previousAdjacent = false;
 	let removed = false;
 	const kept = markdown.split('\n').filter((line) => {
+		if (stepFence(line, fenced)) {
+			previousContent = '';
+			previousAdjacent = false;
+			return true;
+		}
 		const trimmed = line.trim();
-		if (trimmed.length === 0) return true;
+		if (trimmed.length === 0) {
+			previousAdjacent = false;
+			return true;
+		}
 		if (MD_BARE_LINK_LINE.test(trimmed)) {
 			if (seenLinks.has(trimmed)) {
 				removed = true;
 				return false;
 			}
 			seenLinks.add(trimmed);
-		} else if (trimmed === previousContent && !MD_HEADING_LINE.test(trimmed)) {
+		} else if (
+			trimmed === previousContent &&
+			!MD_HEADING_LINE.test(trimmed) &&
+			(previousAdjacent || !SENTENCE_END.test(trimmed))
+		) {
 			removed = true;
 			return false;
 		}
 		previousContent = trimmed;
+		previousAdjacent = true;
 		return true;
 	});
 	if (!removed) return markdown;

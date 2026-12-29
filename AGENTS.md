@@ -779,6 +779,10 @@ hide validation logic inside workflow YAML. Coverage thresholds are
 
 - One sprint = one week = one target semantic version = one
   release branch `release-x-y-z`.
+- Patch releases are per independently approved unit, not per
+  sprint: each approved change set gets its own `release-x-y-z`
+  patch branch and follows the same freeze / attestation / human
+  approval path (docs/release.md "Patch releases").
 - **Cutting `release-x-y-z` includes setting `package.json#version`
   to `x.y.z` in the same step.** `version:check` derives the
   expected version from the branch name and fails the whole

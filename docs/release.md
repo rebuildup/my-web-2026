@@ -14,6 +14,10 @@ below remain literal records.
 - One sprint = one week.
 - One sprint = one target semantic version = one release branch
   `release-x-y-z`.
+- Patch releases are cut per independently approved unit, not per
+  sprint: an approved change set that must not wait for the weekly
+  minor gets its own `release-x-y-z` patch branch and follows the
+  same freeze / attestation / human-gate path. See "Patch releases".
 - 0.1.0 Foundation was released on 2026-09-11.
 - 0.2.0 Public Preview was released on 2026-09-19.
 - 0.3.0 Editorial Reactions was released on 2026-09-20.
@@ -529,10 +533,17 @@ the policy; individual Tool tickets follow the convention in
 
 ## Patch releases
 
-Emergency / critical-security patch releases follow the same path —
-they create `release-x-y-z` from the current `main`, land the fix
-in a normal ticket PR, and merge the release PR. `main` is never
-updated directly.
+A patch release carries one independently approved unit of work — a
+single page refresh, a bounded fix, or a small coherent change set —
+and does not wait for the weekly sprint boundary. The owner approves
+the unit; a `release-x-y-z` branch is cut from the current `main`
+with the patch version, ticket PRs land on it under the same
+contract as any release branch, and the release then follows the
+identical path: freeze → Phase A attestation → explicit owner publish
+approval → merge → tag → GitHub Release → Phase B → post-deploy
+smoke. A patch for one page never waits for other pages to complete.
+Emergency / critical-security patches use the same path with higher
+urgency. `main` is never updated directly.
 
 ## Post-release
 

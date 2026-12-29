@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import snapshotData from './dotfiles.json';
 import { evaluateFreshness, getDotfilesIntroduction, isSnapshot } from './snapshot.ts';
 import {
 	MAX_AGE_HOURS,
@@ -6,7 +7,7 @@ import {
 	SUPPORTED_SNAPSHOT_SCHEMA_VERSION,
 } from './types.ts';
 
-const BASE_NOW = Date.parse('2026-10-20T12:00:00.000Z');
+const BASE_NOW = Date.parse(snapshotData.verifiedAt) + 60_000;
 
 function currentSnapshot(): ProjectIntroductionSnapshot {
 	const view = getDotfilesIntroduction(BASE_NOW);
@@ -48,7 +49,7 @@ describe('getDotfilesIntroduction', () => {
 		expect(layout?.structure).toEqual([
 			'.infisical.json',
 			'config',
-			'agents',
+			'agent-config',
 			'home',
 			'script',
 			'docs',

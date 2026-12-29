@@ -15,7 +15,7 @@
 | Publicly reachable URLs (surface + Static Assets) | 106 |
 | External hosts | 64 |
 | First-party hosts | 0 |
-| Approved transition | 6 finding(s) |
+| Approved transition | 29 finding(s) |
 | Verdict of the approved transition | **review** |
 
 ## Sitemap targets (what this release asks crawlers for)
@@ -392,20 +392,21 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://github.com/rebuildup/aude-skills` | `github.com` | external | `src/home/feed/github-activity.json` |
 | `https://github.com/rebuildup/design-skills` | `github.com` | external | `src/home/feed/github-activity.json`, `src/personal/engagement/Page.preview.ts`, `src/portfolio/data/seed.ts` |
 | `https://github.com/rebuildup/dotfiles` | `github.com` | external | `src/home/feed/github-activity.json`, `src/projects/DotfilesIntroductionPage.tsx`, `src/projects/dotfiles.json` |
-| `https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md` | `github.com` | external | `src/projects/dotfiles.json` |
-| `https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#agent-configuration` | `github.com` | external | `src/projects/dotfiles.json` |
-| `https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#agent-launcher-agent` | `github.com` | external | `src/projects/dotfiles.json` |
-| `https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#decisions-and-research` | `github.com` | external | `src/projects/dotfiles.json` |
-| `https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#layout` | `github.com` | external | `src/projects/dotfiles.json` |
-| `https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#principles` | `github.com` | external | `src/projects/dotfiles.json` |
-| `https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0001.md` | `github.com` | external | `src/projects/dotfiles.json` |
-| `https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0002.md` | `github.com` | external | `src/projects/dotfiles.json` |
-| `https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0003.md` | `github.com` | external | `src/projects/dotfiles.json` |
-| `https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0004.md` | `github.com` | external | `src/projects/dotfiles.json` |
-| `https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0005.md` | `github.com` | external | `src/projects/dotfiles.json` |
-| `https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0006.md` | `github.com` | external | `src/projects/dotfiles.json` |
-| `https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0007.md` | `github.com` | external | `src/projects/dotfiles.json` |
-| `https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0008.md` | `github.com` | external | `src/projects/dotfiles.json` |
+| `https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md` | `github.com` | external | `src/projects/dotfiles.json` |
+| `https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#agent-configuration` | `github.com` | external | `src/projects/dotfiles.json` |
+| `https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#agent-launcher-agent-router` | `github.com` | external | `src/projects/dotfiles.json` |
+| `https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#decisions-and-research` | `github.com` | external | `src/projects/dotfiles.json` |
+| `https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#layout` | `github.com` | external | `src/projects/dotfiles.json` |
+| `https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#principles` | `github.com` | external | `src/projects/dotfiles.json` |
+| `https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0001.md` | `github.com` | external | `src/projects/dotfiles.json` |
+| `https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0002.md` | `github.com` | external | `src/projects/dotfiles.json` |
+| `https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0003.md` | `github.com` | external | `src/projects/dotfiles.json` |
+| `https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0004.md` | `github.com` | external | `src/projects/dotfiles.json` |
+| `https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0005.md` | `github.com` | external | `src/projects/dotfiles.json` |
+| `https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0006.md` | `github.com` | external | `src/projects/dotfiles.json` |
+| `https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0007.md` | `github.com` | external | `src/projects/dotfiles.json` |
+| `https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0008.md` | `github.com` | external | `src/projects/dotfiles.json` |
+| `https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0034.md` | `github.com` | external | `src/projects/dotfiles.json` |
 | `https://github.com/rebuildup/example-repo` | `github.com` | external | `src/home/chrome/composer.stories.tsx` |
 | `https://github.com/rebuildup/github-delivery-work` | `github.com` | external | `src/home/feed/github-activity.json` |
 | `https://github.com/rebuildup/guard` | `github.com` | external | `src/home/feed/github-activity.json` |
@@ -659,10 +660,33 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 
 ## Findings in the approved transition
 
-- **WARN** `W002 external-url-added` External URL added: https://raw.githubusercontent.com/rebuildup/pc-setup/d76ae17d8b26bc14935d8693f7bdf584844e4bb0/platforms/macos/kanata/install.sh
-- **WARN** `W002 external-url-added` External URL added: https://raw.githubusercontent.com/rebuildup/pc-setup/d76ae17d8b26bc14935d8693f7bdf584844e4bb0/platforms/macos/keyboard/onishi.json
-- **WARN** `W002 external-url-added` External URL added: https://raw.githubusercontent.com/rebuildup/pc-setup/d76ae17d8b26bc14935d8693f7bdf584844e4bb0/platforms/windows-11/keyboard/installKanata.ps1
-- **WARN** `W003 external-url-removed` External URL removed: https://raw.githubusercontent.com/rebuildup/pc-setup/0367afd18370d26ce4894720052b53ec57d3351a/platforms/macos/kanata/install.sh
-- **WARN** `W003 external-url-removed` External URL removed: https://raw.githubusercontent.com/rebuildup/pc-setup/0367afd18370d26ce4894720052b53ec57d3351a/platforms/macos/keyboard/onishi.json
-- **WARN** `W003 external-url-removed` External URL removed: https://raw.githubusercontent.com/rebuildup/pc-setup/0367afd18370d26ce4894720052b53ec57d3351a/platforms/windows-11/keyboard/installKanata.ps1
+- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md
+- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#agent-configuration
+- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#agent-launcher-agent-router
+- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#decisions-and-research
+- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#layout
+- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#principles
+- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0001.md
+- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0002.md
+- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0003.md
+- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0004.md
+- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0005.md
+- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0006.md
+- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0007.md
+- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0008.md
+- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0034.md
+- **WARN** `W003 external-url-removed` External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md
+- **WARN** `W003 external-url-removed` External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#agent-configuration
+- **WARN** `W003 external-url-removed` External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#agent-launcher-agent
+- **WARN** `W003 external-url-removed` External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#decisions-and-research
+- **WARN** `W003 external-url-removed` External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#layout
+- **WARN** `W003 external-url-removed` External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#principles
+- **WARN** `W003 external-url-removed` External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0001.md
+- **WARN** `W003 external-url-removed` External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0002.md
+- **WARN** `W003 external-url-removed` External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0003.md
+- **WARN** `W003 external-url-removed` External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0004.md
+- **WARN** `W003 external-url-removed` External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0005.md
+- **WARN** `W003 external-url-removed` External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0006.md
+- **WARN** `W003 external-url-removed` External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0007.md
+- **WARN** `W003 external-url-removed` External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0008.md
 

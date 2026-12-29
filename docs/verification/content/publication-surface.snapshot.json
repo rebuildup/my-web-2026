@@ -1868,7 +1868,7 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md",
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1877,7 +1877,7 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#agent-configuration",
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#agent-configuration",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1886,7 +1886,7 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#agent-launcher-agent",
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#agent-launcher-agent-router",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1895,7 +1895,7 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#decisions-and-research",
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#decisions-and-research",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1904,7 +1904,7 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#layout",
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#layout",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1913,7 +1913,7 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#principles",
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#principles",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1922,7 +1922,7 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0001.md",
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0001.md",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1931,7 +1931,7 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0002.md",
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0002.md",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1940,7 +1940,7 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0003.md",
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0003.md",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1949,7 +1949,7 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0004.md",
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0004.md",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1958,7 +1958,7 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0005.md",
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0005.md",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1967,7 +1967,7 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0006.md",
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0006.md",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1976,7 +1976,7 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0007.md",
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0007.md",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1985,7 +1985,16 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0008.md",
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0008.md",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/projects/dotfiles.json"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0034.md",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -4568,14 +4577,37 @@
 		"addedPublicUrls": [],
 		"removedPublicUrls": [],
 		"addedExternalUrls": [
-			"https://raw.githubusercontent.com/rebuildup/pc-setup/d76ae17d8b26bc14935d8693f7bdf584844e4bb0/platforms/macos/kanata/install.sh",
-			"https://raw.githubusercontent.com/rebuildup/pc-setup/d76ae17d8b26bc14935d8693f7bdf584844e4bb0/platforms/macos/keyboard/onishi.json",
-			"https://raw.githubusercontent.com/rebuildup/pc-setup/d76ae17d8b26bc14935d8693f7bdf584844e4bb0/platforms/windows-11/keyboard/installKanata.ps1"
+			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md",
+			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#agent-configuration",
+			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#agent-launcher-agent-router",
+			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#decisions-and-research",
+			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#layout",
+			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#principles",
+			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0001.md",
+			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0002.md",
+			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0003.md",
+			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0004.md",
+			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0005.md",
+			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0006.md",
+			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0007.md",
+			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0008.md",
+			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0034.md"
 		],
 		"removedExternalUrls": [
-			"https://raw.githubusercontent.com/rebuildup/pc-setup/0367afd18370d26ce4894720052b53ec57d3351a/platforms/macos/kanata/install.sh",
-			"https://raw.githubusercontent.com/rebuildup/pc-setup/0367afd18370d26ce4894720052b53ec57d3351a/platforms/macos/keyboard/onishi.json",
-			"https://raw.githubusercontent.com/rebuildup/pc-setup/0367afd18370d26ce4894720052b53ec57d3351a/platforms/windows-11/keyboard/installKanata.ps1"
+			"https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md",
+			"https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#agent-configuration",
+			"https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#agent-launcher-agent",
+			"https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#decisions-and-research",
+			"https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#layout",
+			"https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#principles",
+			"https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0001.md",
+			"https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0002.md",
+			"https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0003.md",
+			"https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0004.md",
+			"https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0005.md",
+			"https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0006.md",
+			"https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0007.md",
+			"https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0008.md"
 		],
 		"addedExternalHosts": [],
 		"removedExternalHosts": [],
@@ -4586,32 +4618,147 @@
 			{
 				"code": "W002 external-url-added",
 				"severity": "warn",
-				"message": "External URL added: https://raw.githubusercontent.com/rebuildup/pc-setup/d76ae17d8b26bc14935d8693f7bdf584844e4bb0/platforms/macos/kanata/install.sh"
+				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md"
 			},
 			{
 				"code": "W002 external-url-added",
 				"severity": "warn",
-				"message": "External URL added: https://raw.githubusercontent.com/rebuildup/pc-setup/d76ae17d8b26bc14935d8693f7bdf584844e4bb0/platforms/macos/keyboard/onishi.json"
+				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#agent-configuration"
 			},
 			{
 				"code": "W002 external-url-added",
 				"severity": "warn",
-				"message": "External URL added: https://raw.githubusercontent.com/rebuildup/pc-setup/d76ae17d8b26bc14935d8693f7bdf584844e4bb0/platforms/windows-11/keyboard/installKanata.ps1"
+				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#agent-launcher-agent-router"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#decisions-and-research"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#layout"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#principles"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0001.md"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0002.md"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0003.md"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0004.md"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0005.md"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0006.md"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0007.md"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0008.md"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0034.md"
 			},
 			{
 				"code": "W003 external-url-removed",
 				"severity": "warn",
-				"message": "External URL removed: https://raw.githubusercontent.com/rebuildup/pc-setup/0367afd18370d26ce4894720052b53ec57d3351a/platforms/macos/kanata/install.sh"
+				"message": "External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md"
 			},
 			{
 				"code": "W003 external-url-removed",
 				"severity": "warn",
-				"message": "External URL removed: https://raw.githubusercontent.com/rebuildup/pc-setup/0367afd18370d26ce4894720052b53ec57d3351a/platforms/macos/keyboard/onishi.json"
+				"message": "External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#agent-configuration"
 			},
 			{
 				"code": "W003 external-url-removed",
 				"severity": "warn",
-				"message": "External URL removed: https://raw.githubusercontent.com/rebuildup/pc-setup/0367afd18370d26ce4894720052b53ec57d3351a/platforms/windows-11/keyboard/installKanata.ps1"
+				"message": "External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#agent-launcher-agent"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#decisions-and-research"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#layout"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#principles"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0001.md"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0002.md"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0003.md"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0004.md"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0005.md"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0006.md"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0007.md"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0008.md"
 			}
 		]
 	}

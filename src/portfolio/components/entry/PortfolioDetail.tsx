@@ -19,7 +19,7 @@ import { reviewedDestination } from '../../data/exhibit.ts';
 import { isFacetDerivedRole } from '../../data/kind-labels.ts';
 import type { PortfolioAdjacent, PortfolioLink, PortfolioProject } from '../../data/schema.ts';
 import { FACET_LABEL, LINK_LABEL } from '../../data/vocabulary.ts';
-import { selectPortfolioVideo } from '../../media/facade.ts';
+import { parseYouTubeVideoId, selectPortfolioVideo } from '../../media/facade.ts';
 import { PortfolioMarkdown } from '../Markdown.tsx';
 import { PortfolioVideoFacade } from '../PortfolioVideoFacade.tsx';
 import { ReviewedDestination } from '../ReviewedDestination.tsx';
@@ -129,22 +129,26 @@ const SECTION_DEFINITIONS: ReadonlyArray<{
 ];
 
 export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
-	const cover = project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
-	// Issue #870: a `kind: 'video'` link whose URL this repository can
-	// validate gets a play affordance instead of being only a line in
-	// §07. The primary link is then the first NON-video link, so the
-	// first viewport does not say "Video" twice. A page whose only link
-	// is the video keeps the facade and drops the duplicate line.
+	const candidateCover = project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
 	const video = selectPortfolioVideo(project.links);
+	// Authored blocks take precedence over generated hero media.
+	const cover = project.bodyBlocks?.some(
+		(block) => block.type === 'media' && block.r2Key === candidateCover?.r2Key,
+	)
+		? null
+		: candidateCover;
+	const heroVideo =
+		video &&
+		project.bodyBlocks?.some(
+			(block) => block.type === 'video' && parseYouTubeVideoId(block.url) === video.id,
+		)
+			? null
+			: video;
 	const primaryLink =
 		project.links.find((link) => link.kind !== 'video') ??
 		(video === null ? (project.links[0] ?? null) : null);
-	// Issue #1748 re-audit — a link the hero already presents (the
-	// primary CTA or the playable facade's own row) is not repeated in
-	// §07: cclub-brochure-2025 showed the same X URL as the hero CTA
-	// and again as the section's only row, and ugoita listed the very
-	// video the facade plays. §07 keeps the links the hero does NOT
-	// already carry, and drops entirely when none remain.
+	// The Links chapter omits the primary CTA and the playable video,
+	// whether the video appears in the hero or the authored body.
 	const heroLinks = new Set<PortfolioLink>();
 	if (primaryLink) heroLinks.add(primaryLink);
 	if (video) heroLinks.add(video.link);
@@ -287,10 +291,10 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 							    stacks copy-then-media below `lg`, which
 							    also keeps the document order a screen
 							    reader hears (heading before image). A
-							    project with no media keeps the plain
+							    project with no hero media keeps the plain
 							    stack — an empty 8/12 column would be a
 							    dead region, not a composition. */}
-							{cover !== null || video !== null ? (
+							{cover !== null || heroVideo !== null ? (
 								<Split gap="10">
 									{/* agy re-review (#1278): a tall portrait cover left
 									    the whole lower third of the split empty beside
@@ -326,16 +330,10 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 										{primary}
 									</div>
 									<div className={css(vStackGap6)}>
-										{/* Issue #1748 re-audit — when the work has a
-										    playable video, the facade's own poster IS the
-										    representative image (the Notion contract makes
-										    a YouTube work's cover its video thumbnail), so a
-										    separate still above it showed the same figure
-										    twice, stacked (ugoita). The cover still serves
-										    as the index-card thumbnail; covers without a
-										    video render exactly as before. */}
-										{video ? (
-											<PortfolioVideoFacade video={video} />
+										{/* The hero video poster is the representative image
+										    when a generated video facade is shown. */}
+										{heroVideo ? (
+											<PortfolioVideoFacade video={heroVideo} />
 										) : cover ? (
 											<PortfolioMediaFigure media={cover} loading="eager" />
 										) : null}

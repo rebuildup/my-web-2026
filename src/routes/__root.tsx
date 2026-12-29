@@ -4,6 +4,7 @@ import {
 	Outlet,
 	Scripts,
 	createRootRoute,
+	notFound,
 	useLocation,
 	useMatches,
 } from '@tanstack/react-router';
@@ -16,6 +17,8 @@ import {
 import { isAnalyticsMountPath } from '../editorial/measurement/consent.ts';
 import { PublicNav } from '../editorial/menu/PublicNav.tsx';
 import { isPublicShellPath } from '../editorial/menu/public-shell.ts';
+import { ADMIN_SURFACE_NAMESPACE, isPathInNamespace } from '../i18n/router/path.ts';
+import { isPublishedPage } from '../i18n/router/publication.ts';
 import '../styles.css';
 
 /**
@@ -140,6 +143,14 @@ const APP_ICON_LINKS = [
  * page sits, and a shell cannot know a page's own label.
  */
 export const Route = createRootRoute({
+	beforeLoad: ({ location }) => {
+		if (
+			!isPathInNamespace(location.pathname, ADMIN_SURFACE_NAMESPACE) &&
+			!isPublishedPage(location.pathname)
+		) {
+			throw notFound();
+		}
+	},
 	head: () => ({
 		meta: [
 			{ charSet: 'utf-8' },
@@ -193,7 +204,7 @@ export const Route = createRootRoute({
 });
 
 function RootComponent() {
-	const { gaMeasurementId } = Route.useLoaderData();
+	const gaMeasurementId = Route.useLoaderData()?.gaMeasurementId;
 	const { pathname, searchStr } = useLocation();
 	// The `/admin/*` exclusion rule lives in `editorial/measurement/consent.ts`
 	// so it can be tested without a router — see `isAnalyticsMountPath`.

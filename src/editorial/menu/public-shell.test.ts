@@ -8,14 +8,15 @@ describe('isPublicShellPath — which paths use the public reading frame', () =>
 		}
 	});
 
-	it('accepts portfolio details and the dotfiles page', () => {
-		expect(isPublicShellPath('/portfolio/aurorae')).toBe(true);
-		expect(isPublicShellPath('/projects/dotfiles')).toBe(true);
+	it('accepts published portfolio details and excludes withheld surfaces', () => {
+		expect(isPublicShellPath('/portfolio/ube-kosen-map')).toBe(true);
+		expect(isPublicShellPath('/portfolio/aurorae')).toBe(false);
+		expect(isPublicShellPath('/projects/dotfiles')).toBe(false);
 	});
 
 	it('accepts a trailing slash (a shared URL is still the same page)', () => {
 		expect(isPublicShellPath('/about/')).toBe(true);
-		expect(isPublicShellPath('/portfolio/aurorae/')).toBe(true);
+		expect(isPublicShellPath('/portfolio/ube-kosen-map/')).toBe(true);
 	});
 
 	it('reads encoded routes and case as the router does', () => {

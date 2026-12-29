@@ -1,0 +1,5 @@
+{
+	"pages": ["/", "/about", "/portfolio", "/links", "/contact", "/privacy"],
+	"projects": ["ube-kosen-map", "ido-bata-server-bot", "reel-2025", "ugoita"],
+	"tools": ["text-counter"]
+}

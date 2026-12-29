@@ -314,6 +314,10 @@ test('Development shows identifiable sources, Video distinguishes a detail from 
 }) => {
 	await ready(page, '/portfolio?view=development');
 	const exhibits = page.locator(`${gallery} article`);
+	// Measure after the grid has settled: font swap and lazy cover decode
+	// can move figure boxes, and a zero-size rect reads as "left side".
+	await page.evaluate(() => document.fonts.ready);
+	await expect(exhibits.locator('figure').first()).toBeVisible();
 	const sides = await exhibits.locator('figure').evaluateAll((els) =>
 		els.slice(0, 6).map((el) => {
 			const b = el.getBoundingClientRect();

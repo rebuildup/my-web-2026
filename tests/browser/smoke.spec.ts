@@ -259,6 +259,11 @@ test.describe('home page composition', () => {
 			/booth\.pm\/items\//,
 		);
 		await expect(caption.getByRole('link', { name: 'GitHub' })).toHaveCount(1);
+		// The track's height follows the selected work's cover form (a
+		// title-only cover collapses the stage), so the pointer parked at
+		// the old centre can land outside the scroller. Re-aim it before
+		// scrolling back.
+		await gallery.hover();
 		await page.mouse.wheel(-distance, 0);
 		await expect(title).toHaveAttribute('href', '/portfolio/kosen-fes-2025');
 		await expect(title).toBeFocused();

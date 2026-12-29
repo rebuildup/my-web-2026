@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
 	NOTION_SECTIONS,
 	NOTION_SNAPSHOT_SCHEMA,
+	NOTION_SNAPSHOT_SCHEMA_V1,
 	NotionSnapshotSchema,
 	parseSnapshot,
 } from './contract.ts';
@@ -31,14 +32,7 @@ function record(overrides: Record<string, unknown> = {}) {
 		visibility: 'public',
 		pinned: false,
 		displayOrder: 0,
-		sections: {
-			motivation: 'Why.',
-			architecture: null,
-			constraints: null,
-			implementation: null,
-			evidence: null,
-			retrospective: null,
-		},
+		body: [{ type: 'paragraph', markdown: '本文です。' }],
 		links: [],
 		media: [],
 		editedAt: '2026-10-24T03:12:00.000Z',
@@ -115,6 +109,97 @@ describe('NotionSnapshotSchema', () => {
 			'evidence',
 			'retrospective',
 		]);
+	});
+
+	// Issue #1473 — the versioned contract: v1 snapshots stay readable,
+	// a v2 marker demands ordered bodies, and a media index that names
+	// no media row is a broken page, not a smaller one.
+	describe('ordered body (v2)', () => {
+		const v1Sections = {
+			motivation: 'Why.',
+			architecture: null,
+			constraints: null,
+			implementation: null,
+			evidence: null,
+			retrospective: null,
+		};
+
+		// A v1 record has NO `body` key at all — `'body' in record` is the
+		// variant test, so `body: undefined` would still read as v2.
+		const v1Record = () => {
+			const { body: _body, ...rest } = record() as Record<string, unknown>;
+			return { ...rest, sections: v1Sections };
+		};
+
+		it('still accepts a v1 snapshot', () => {
+			const parsed = NotionSnapshotSchema.safeParse(
+				snapshot({ schema: NOTION_SNAPSHOT_SCHEMA_V1, records: [v1Record()] }),
+			);
+			expect(parsed.success).toBe(true);
+		});
+
+		it('refuses a v1 record under the v2 marker', () => {
+			const parsed = NotionSnapshotSchema.safeParse(snapshot({ records: [v1Record()] }));
+			expect(parsed.success).toBe(false);
+		});
+
+		it('refuses a media index with no media row', () => {
+			const parsed = NotionSnapshotSchema.safeParse(
+				snapshot({
+					records: [
+						record({
+							body: [{ type: 'media', index: 0 }],
+							media: [],
+						}),
+					],
+				}),
+			);
+			expect(parsed.success).toBe(false);
+		});
+
+		it('refuses an unknown block type', () => {
+			const parsed = NotionSnapshotSchema.safeParse(
+				snapshot({ records: [record({ body: [{ type: 'table', rows: [] }] })] }),
+			);
+			expect(parsed.success).toBe(false);
+		});
+
+		it('accepts every supported block variant', () => {
+			const parsed = NotionSnapshotSchema.safeParse(
+				snapshot({
+					records: [
+						record({
+							media: [
+								{
+									r2Key: 'portfolio/notion/aaa.png',
+									contentType: 'image/png',
+									width: null,
+									height: null,
+									alt: '',
+									caption: null,
+									isCover: true,
+									displayOrder: 0,
+									rights: 'recorded',
+								},
+							],
+							body: [
+								{ type: 'heading', level: 2, text: '見出し' },
+								{ type: 'paragraph', markdown: '本文' },
+								{ type: 'quote', markdown: '引用' },
+								{ type: 'list', ordered: false, items: ['a', 'b'] },
+								{ type: 'list', ordered: true, items: ['1'] },
+								{ type: 'code', language: 'ts', code: 'const x = 1;' },
+								{ type: 'divider' },
+								{ type: 'media', index: 0 },
+								{ type: 'video', url: 'https://youtu.be/abcdefghijk', label: null },
+								{ type: 'link', label: 'Example', url: 'https://example.com' },
+							],
+						}),
+					],
+				}),
+			);
+			expect(parsed.success).toBe(true);
+		});
 	});
 });
 

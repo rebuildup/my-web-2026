@@ -7,6 +7,7 @@ import {
 } from '../data/exhibit.ts';
 import { isFacetDerivedRole } from '../data/kind-labels.ts';
 import type {
+	PortfolioBodyBlock,
 	PortfolioFacet,
 	PortfolioLink,
 	PortfolioMedia,
@@ -157,9 +158,11 @@ function periodYearToEpochMs(year: number): number {
 	return Date.UTC(year, 0, 1);
 }
 
+type V1Record = Extract<NotionRecord, { sections: unknown }>;
+
 function sectionOrNull(
-	record: NotionRecord,
-	key: Exclude<keyof NotionRecord['sections'], 'motivation'>,
+	record: V1Record,
+	key: Exclude<keyof V1Record['sections'], 'motivation'>,
 ): string | null {
 	const body = record.sections[key];
 	if (body === null) return null;
@@ -179,9 +182,36 @@ function sectionOrNull(
 	return cleaned.trim() === '' || isHeadingOnlyBody(cleaned) ? null : cleaned;
 }
 
+/**
+ * The v2 ordered body (Issue #1473): the record's block list with each
+ * `media` index resolved to the `r2Key` the merged project media list
+ * carries. The contract's superRefine already proved every index names
+ * a media row, so a miss here is a projection bug — fail loudly rather
+ * than emit a body block pointing at nothing.
+ *
+ * NO cleaner runs on this path. `exhibit.ts` exists for provable
+ * legacy-migration artifacts; a v2 body is authored content, and the
+ * scope contract in that module says so.
+ */
+function toBodyBlocks(record: Extract<NotionRecord, { body: unknown }>): PortfolioBodyBlock[] {
+	return record.body.map((block) => {
+		if (block.type !== 'media') {
+			// Every non-media variant is already the render shape.
+			return block;
+		}
+		const media = record.media[block.index];
+		if (!media) {
+			throw new Error(
+				`notion record ${record.pageId}: body media index ${block.index} has no media row`,
+			);
+		}
+		return { type: 'media', r2Key: media.r2Key };
+	});
+}
+
 export function toProject(record: NotionRecord): PortfolioProject | null {
 	if (!isPublicRecord(record)) return null;
-	return {
+	const base = {
 		id: `notion:${record.pageId}`,
 		slug: record.slug,
 		title: record.title,
@@ -190,6 +220,39 @@ export function toProject(record: NotionRecord): PortfolioProject | null {
 		periodStart: periodYearToEpochMs(record.periodStart),
 		periodEnd: record.periodEnd === null ? null : periodYearToEpochMs(record.periodEnd),
 		periodLabel: record.periodLabel,
+		facets: record.facets as readonly PortfolioFacet[],
+		technologies: record.technologies,
+		visibility: record.visibility,
+		// `isPublicRecord` already proved status === 'published';
+		// state the narrowed value literally rather than casting.
+		status: 'published' as const,
+		evidenceStatus: recordEvidenceStatus(record),
+		pinned: record.pinned,
+		displayOrder: record.displayOrder,
+		createdAt: Date.parse(record.editedAt),
+		updatedAt: Date.parse(record.editedAt),
+		links: record.links.map(toLink),
+		media: publishedMedia(record).map((media) => toMedia(record, media)),
+	};
+	if ('body' in record) {
+		// v2 ordered body: the section fields carry no content — the
+		// six-section contract does not apply. `motivationMd` stays ''
+		// (non-nullable); the merge treats '' as "CMS has nothing" and
+		// keeps any D1-side value, which is correct because the renderer
+		// shows `bodyBlocks` INSTEAD of the sections when present.
+		return {
+			...base,
+			motivationMd: '',
+			architectureMd: null,
+			constraintsMd: null,
+			implementationMd: null,
+			evidenceMd: null,
+			retrospectiveMd: null,
+			bodyBlocks: toBodyBlocks(record),
+		};
+	}
+	return {
+		...base,
 		// Issue #1748 — the legacy migration's inventory dumps (bare
 		// link lists duplicating §07) reached `evidence` first and
 		// `implementation` on the same records; the rule is
@@ -205,19 +268,6 @@ export function toProject(record: NotionRecord): PortfolioProject | null {
 		implementationMd: sectionOrNull(record, 'implementation'),
 		evidenceMd: sectionOrNull(record, 'evidence'),
 		retrospectiveMd: sectionOrNull(record, 'retrospective'),
-		facets: record.facets as readonly PortfolioFacet[],
-		technologies: record.technologies,
-		visibility: record.visibility,
-		// `isPublicRecord` already proved status === 'published';
-		// state the narrowed value literally rather than casting.
-		status: 'published',
-		evidenceStatus: recordEvidenceStatus(record),
-		pinned: record.pinned,
-		displayOrder: record.displayOrder,
-		createdAt: Date.parse(record.editedAt),
-		updatedAt: Date.parse(record.editedAt),
-		links: record.links.map(toLink),
-		media: publishedMedia(record).map((media) => toMedia(record, media)),
 	};
 }
 

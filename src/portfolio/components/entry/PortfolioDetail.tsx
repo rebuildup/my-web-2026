@@ -24,6 +24,7 @@ import { PortfolioMarkdown } from '../Markdown.tsx';
 import { PortfolioVideoFacade } from '../PortfolioVideoFacade.tsx';
 import { ReviewedDestination } from '../ReviewedDestination.tsx';
 import { PortfolioMediaFigure } from '../lists/Media.tsx';
+import { PortfolioBody } from './PortfolioBody.tsx';
 import { PortfolioEvidenceNotice } from './PortfolioEvidenceNotice.tsx';
 
 /**
@@ -191,14 +192,24 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 			.map((line) => line.trim())
 			.filter((line) => line.length > 0),
 	);
-	const bodySections = SECTION_DEFINITIONS.flatMap((section) => {
-		const body = project[section.field];
-		const text = body?.trim();
-		if (!text || text === project.summary.trim() || summaryLines.has(text)) {
-			return [];
-		}
-		return [{ section, body: body ?? '' }];
-	});
+	// Issue #1473 — a v2 ordered body IS the composition: when the CMS
+	// record carries one, the six fixed sections do not render at all
+	// (the body already contains everything the author wrote, in their
+	// own order). The migration-artifact cleaners never touch it.
+	const hasOrderedBody = (project.bodyBlocks?.length ?? 0) > 0;
+	const bodySections = hasOrderedBody
+		? []
+		: SECTION_DEFINITIONS.flatMap((section) => {
+				const body = project[section.field];
+				const text = body?.trim();
+				if (!text || text === project.summary.trim() || summaryLines.has(text)) {
+					return [];
+				}
+				return [{ section, body: body ?? '' }];
+			});
+	// The chapter count the Links eyebrow numbers against: one ordered
+	// body counts as a single chapter.
+	const chapterCount = hasOrderedBody ? 1 : bodySections.length;
 	// Issue #1278 — the hero split and the no-media fallback render the
 	// same role/period `<dl>`; one element keeps the two branches from
 	// drifting (and from doubling the C-4 grid signature).
@@ -365,6 +376,12 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 							    the asset. */}
 						<PortfolioEvidenceNotice evidenceStatus={project.evidenceStatus} />
 					</PageSection>
+					{hasOrderedBody && project.bodyBlocks ? (
+						<PageSection labelledBy="portfolio-section-body" name="prose">
+							<SectionHeading id="portfolio-section-body" eyebrow="01" title="記事 / Article" />
+							<PortfolioBody blocks={project.bodyBlocks} media={project.media} />
+						</PageSection>
+					) : null}
 					{bodySections.map(({ section, body }, index) => (
 						<PageSection
 							key={section.id}
@@ -395,7 +412,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 							    off the page as its last statement. */}
 							<SectionHeading
 								id="portfolio-section-links"
-								eyebrow={String(bodySections.length + 1).padStart(2, '0')}
+								eyebrow={String(chapterCount + 1).padStart(2, '0')}
 								title="Links"
 							/>
 							<Stack as="ul" gap="3" className={listResetClassName}>

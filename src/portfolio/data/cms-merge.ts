@@ -99,5 +99,12 @@ export function mergeCmsAuthoring(d1: PortfolioProject, cms: PortfolioProject): 
 		role: cms.role || d1.role,
 		links,
 		media: [...d1.media, ...cmsOnlyMedia],
+		// Issue #1473 — the v2 ordered body is authoring content like the
+		// section fields: a CMS record that carries one wins outright
+		// (its body already contains everything the author wrote, so a
+		// D1-side section body must not resurface beside it). A v1 CMS
+		// record or no record leaves `undefined` and the D1 value —
+		// which is also `undefined` for D1 rows — stands.
+		bodyBlocks: cms.bodyBlocks ?? d1.bodyBlocks,
 	};
 }

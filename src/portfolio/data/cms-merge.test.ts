@@ -111,6 +111,31 @@ describe('mergeCmsAuthoring — section fallthrough', () => {
 	});
 });
 
+describe('mergeCmsAuthoring — ordered body (Issue #1473)', () => {
+	it('lets a CMS ordered body win outright over D1 section fields', () => {
+		const d1 = project({
+			motivationMd: 'D1 prose.',
+			evidenceMd: 'D1 evidence.',
+		});
+		const cms = project({
+			id: 'notion:page-1',
+			motivationMd: '',
+			evidenceMd: null,
+			bodyBlocks: [
+				{ type: 'heading', level: 2, text: 'はじめに' },
+				{ type: 'paragraph', markdown: 'CMS authored body.' },
+			],
+		});
+		const merged = mergeCmsAuthoring(d1, cms);
+		expect(merged.bodyBlocks).toEqual(cms.bodyBlocks);
+	});
+
+	it('keeps the field absent when neither store carries a body', () => {
+		const merged = mergeCmsAuthoring(project(), project({ id: 'notion:page-1' }));
+		expect(merged.bodyBlocks).toBeUndefined();
+	});
+});
+
 describe('mergeCmsAuthoring — fenced code preservation', () => {
 	it('passes fenced code through the cleaning pipeline byte-exact', () => {
 		const body = [

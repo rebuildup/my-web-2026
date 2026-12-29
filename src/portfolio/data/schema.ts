@@ -235,11 +235,50 @@ export interface PortfolioMedia {
 	url: string | null;
 }
 
+/**
+ * One block of the v2 ordered body (Issue #1473). The discriminant
+ * is `type`; every variant carries exactly the fields its renderer
+ * needs — no Notion payload shape survives into this contract.
+ *
+ *   - `heading` — an authored heading at Notion level 1–3. The text
+ *     is plain (rich text already resolved at ingest).
+ *   - `paragraph` / `quote` — render-ready Markdown source.
+ *   - `list` — consecutive same-style items grouped at ingest; items
+ *     are render-ready Markdown source lines.
+ *   - `code` — fenced-code content with its Notion language tag.
+ *   - `divider` — a horizontal rule.
+ *   - `media` — `r2Key` of a `project.media[]` entry; the position in
+ *     the body IS the author's placement (no separate gallery order).
+ *   - `video` — an external video URL (YouTube embeds render through
+ *     the facade; anything else renders as a link).
+ *   - `link` — a standalone bookmark, rendered as a link row.
+ */
+export type PortfolioBodyBlock =
+	| { type: 'heading'; level: 1 | 2 | 3; text: string }
+	| { type: 'paragraph'; markdown: string }
+	| { type: 'quote'; markdown: string }
+	| { type: 'list'; ordered: boolean; items: readonly string[] }
+	| { type: 'code'; language: string; code: string }
+	| { type: 'divider' }
+	| { type: 'media'; r2Key: string }
+	| { type: 'video'; url: string; label: string | null }
+	| { type: 'link'; label: string; url: string };
+
 export interface PortfolioProject {
 	id: string;
 	slug: string;
 	title: string;
 	summary: string;
+	/**
+	 * The v2 ordered body (Issue #1473 / ADR-0018): the author's own
+	 * composition — headings, prose, lists, quotes, code, dividers,
+	 * media, videos and links in document order. Present only for CMS
+	 * records written under the ordered-body contract; `undefined`
+	 * means the project renders the six legacy section fields instead.
+	 * The migration-artifact cleaners in `exhibit.ts` NEVER apply to
+	 * these blocks — they are authored content by definition.
+	 */
+	bodyBlocks?: readonly PortfolioBodyBlock[];
 	/**
 	 * The recorded role of the person behind the project, or `null`
 	 * when no role is recorded.

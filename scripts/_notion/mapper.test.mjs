@@ -46,8 +46,26 @@ function text(content) {
 	return [{ type: 'text', text: { content } }];
 }
 
-function heading(content) {
-	return { object: 'block', id: 'h-1', type: 'heading_2', heading_2: { rich_text: text(content) } };
+function heading(content, level = 2, id = 'h-1') {
+	return {
+		object: 'block',
+		id,
+		type: `heading_${level}`,
+		[`heading_${level}`]: { rich_text: text(content) },
+	};
+}
+
+function video(url, caption = [], id = 'v-1', type = 'external') {
+	return {
+		object: 'block',
+		id,
+		type: 'video',
+		video: {
+			type,
+			...(type === 'external' ? { external: { url } } : { file: { url } }),
+			caption,
+		},
+	};
 }
 
 function paragraph(content, id = 'p-1') {
@@ -99,9 +117,11 @@ describe('image blocks', () => {
 		assert.equal(descriptor.isCover, true);
 		assert.equal(descriptor.displayOrder, 0);
 		// The record is what a caller serialises. It carries no descriptor
-		// and therefore cannot carry the expiring URL by accident.
+		// and therefore cannot carry the expiring URL by accident — the
+		// body names the image by its media index instead.
 		assert.deepEqual(result.record.media, []);
 		assert.equal(JSON.stringify(result.record).includes('notion-static'), false);
+		assert.deepEqual(result.record.body.at(-1), { type: 'media', index: 0 });
 	});
 
 	it('reads an "external" image the same way, without a caption of its own', () => {
@@ -137,6 +157,15 @@ describe('image blocks', () => {
 				['img-a', 0, true],
 				['img-b', 1, false],
 				['img-c', 2, false],
+			],
+		);
+		// Each media block's index names its descriptor's position.
+		assert.deepEqual(
+			result.record.body.filter((block) => block.type === 'media'),
+			[
+				{ type: 'media', index: 0 },
+				{ type: 'media', index: 1 },
+				{ type: 'media', index: 2 },
 			],
 		);
 	});
@@ -189,48 +218,135 @@ describe('image blocks', () => {
 	});
 });
 
-describe('bookmark blocks', () => {
-	it('becomes one Markdown link line in document order', () => {
+describe('ordered body (v2, Issue #1473)', () => {
+	it('keeps every block in document order with free-form headings', () => {
 		const result = mapNotionPage(basePage(), [
-			heading('Motivation'),
+			heading('はじめに', 2, 'h-a'),
 			paragraph('First.'),
 			bookmark('https://example.com/reference'),
 			paragraph('Second.'),
 			bookmark('https://example.com/other', caption('The other one')),
+			heading('詳細', 3, 'h-b'),
 		]);
 		assert.equal(result.ok, true, JSON.stringify(result.errors));
-		const lines = result.record.sections.motivation.split('\n\n');
-		assert.deepEqual(lines, [
-			'First.',
-			'[https://example.com/reference](https://example.com/reference)',
-			'Second.',
-			'[The other one](https://example.com/other)',
+		assert.deepEqual(result.record.body, [
+			{ type: 'heading', level: 2, text: 'はじめに' },
+			{ type: 'paragraph', markdown: 'First.' },
+			{
+				type: 'link',
+				label: 'https://example.com/reference',
+				url: 'https://example.com/reference',
+			},
+			{ type: 'paragraph', markdown: 'Second.' },
+			{ type: 'link', label: 'The other one', url: 'https://example.com/other' },
+			{ type: 'heading', level: 3, text: '詳細' },
 		]);
 	});
 
-	it('percent-encodes parentheses so a link cannot break out of its destination', () => {
+	it('groups consecutive same-style list items into one list block', () => {
+		const bullet = (content, id) => ({
+			object: 'block',
+			id,
+			type: 'bulleted_list_item',
+			bulleted_list_item: { rich_text: text(content) },
+		});
+		const numbered = (content, id) => ({
+			object: 'block',
+			id,
+			type: 'numbered_list_item',
+			numbered_list_item: { rich_text: text(content) },
+		});
 		const result = mapNotionPage(basePage(), [
-			heading('Motivation'),
-			paragraph('Why.'),
-			bookmark('https://example.com/a(b)c'),
+			paragraph('Intro.'),
+			bullet('one', 'b-1'),
+			bullet('two', 'b-2'),
+			paragraph('Break.'),
+			numbered('first', 'n-1'),
+			numbered('second', 'n-2'),
 		]);
 		assert.equal(result.ok, true, JSON.stringify(result.errors));
-		assert.match(
-			result.record.sections.motivation,
-			/\[https:\/\/example\.com\/a\(b\)c\]\(https:\/\/example\.com\/a%28b%29c\)/u,
-		);
+		assert.deepEqual(result.record.body, [
+			{ type: 'paragraph', markdown: 'Intro.' },
+			{ type: 'list', ordered: false, items: ['one', 'two'] },
+			{ type: 'paragraph', markdown: 'Break.' },
+			{ type: 'list', ordered: true, items: ['first', 'second'] },
+		]);
 	});
 
-	it('refuses a target that is not http or https', () => {
+	it('maps quote, code and divider blocks to their own variants', () => {
+		const result = mapNotionPage(basePage(), [
+			{
+				object: 'block',
+				id: 'q-1',
+				type: 'quote',
+				quote: { rich_text: text('引用文。') },
+			},
+			{
+				object: 'block',
+				id: 'c-1',
+				type: 'code',
+				code: { language: 'ts', rich_text: text('const x = 1;') },
+			},
+			{ object: 'block', id: 'd-1', type: 'divider', divider: {} },
+			paragraph('End.'),
+		]);
+		assert.equal(result.ok, true, JSON.stringify(result.errors));
+		assert.deepEqual(result.record.body, [
+			{ type: 'quote', markdown: '引用文。' },
+			{ type: 'code', language: 'ts', code: 'const x = 1;' },
+			{ type: 'divider' },
+			{ type: 'paragraph', markdown: 'End.' },
+		]);
+	});
+
+	it('refuses a bookmark label longer than the contract allows', () => {
+		const result = mapNotionPage(basePage(), [
+			paragraph('Why.'),
+			bookmark('https://example.com/x', caption('x'.repeat(501))),
+		]);
+		assert.equal(result.ok, false);
+		assert.equal(result.errors[0]?.code, 'label_too_long');
+	});
+
+	it('still refuses a target that is not http or https', () => {
 		for (const url of ['javascript:alert(1)', 'ftp://example.com/file', 'notaurl']) {
-			const result = mapNotionPage(basePage(), [
-				heading('Motivation'),
-				paragraph('Why.'),
-				bookmark(url),
-			]);
+			const result = mapNotionPage(basePage(), [paragraph('Why.'), bookmark(url)]);
 			assert.equal(result.ok, false, url);
 			assert.equal(result.errors[0]?.code, 'invalid_bookmark_url', url);
 		}
+	});
+});
+
+describe('video blocks', () => {
+	it('maps an external video to a video body block with its caption', () => {
+		const result = mapNotionPage(basePage(), [
+			paragraph('Watch.'),
+			video('https://www.youtube.com/watch?v=abcdefghijk', caption('Demo')),
+		]);
+		assert.equal(result.ok, true, JSON.stringify(result.errors));
+		assert.deepEqual(result.record.body.at(-1), {
+			type: 'video',
+			url: 'https://www.youtube.com/watch?v=abcdefghijk',
+			label: 'Demo',
+		});
+	});
+
+	it('refuses an uploaded file video — its bytes are not in R2', () => {
+		const result = mapNotionPage(basePage(), [
+			paragraph('Watch.'),
+			video('https://files.notion.so/x.mp4', [], 'v-2', 'file'),
+		]);
+		assert.equal(result.ok, false);
+		assert.equal(result.errors[0]?.code, 'video_source_unsupported');
+	});
+
+	it('refuses a video URL that is not absolute http or https', () => {
+		const result = mapNotionPage(basePage(), [
+			paragraph('Watch.'),
+			video('javascript:alert(1)', [], 'v-3', 'external'),
+		]);
+		assert.equal(result.ok, false);
+		assert.equal(result.errors[0]?.code, 'video_url_invalid');
 	});
 });
 
@@ -251,10 +367,22 @@ describe('refusals that stay', () => {
 		assert.match(result.errors[0]?.expected, /got "callout"/u);
 	});
 
-	it('still refuses body text before the first section heading', () => {
-		const result = mapNotionPage(basePage(), [bookmark('https://example.com/early')]);
+	it('refuses a block that declares children the ingest never fetches', () => {
+		const result = mapNotionPage(basePage(), [
+			paragraph('Why.'),
+			{ ...paragraph('nested parent'), has_children: true },
+		]);
 		assert.equal(result.ok, false);
-		assert.equal(result.errors[0]?.code, 'content_before_first_section');
+		assert.equal(result.errors[0]?.code, 'nested_block_unsupported');
+	});
+
+	it('refuses a page whose body is only rules', () => {
+		const result = mapNotionPage(basePage(), [
+			{ object: 'block', id: 'd-1', type: 'divider', divider: {} },
+			{ object: 'block', id: 'd-2', type: 'divider', divider: {} },
+		]);
+		assert.equal(result.ok, false);
+		assert.equal(result.errors[0]?.code, 'empty_body');
 	});
 });
 

@@ -75,30 +75,34 @@ multi_select / select / checkbox。**名前は完全一致**で読まれる。
 
 ### 本文（page body）の形
 
-本文は **level-2 見出しで節を切る**。見出し名は次の 6 語彙のいずれか
-（英語 / 日本語のどちらでもよい）:
+本文は **順序付き block 列**（snapshot schema `portfolio-notion-snapshot.v2`）。
+固定の節語彙は無い — 見出しは著者が自由に付ける。block は出現順に
+`heading` / `paragraph` / `quote` / `list` / `code` / `divider` / `media` /
+`video` / `link` のいずれかになる。
 
-| 見出し | section |
-| --- | --- |
-| `Motivation` / `動機` | motivation（**必須**。本文が空なら取り込みは `missing_motivation` で拒否する） |
-| `Architecture` / `設計` | architecture |
-| `Constraints` / `制約` | constraints |
-| `Implementation` / `実装` | implementation |
-| `Evidence` / `根拠` | evidence |
-| `Retrospective` / `振り返り` | retrospective |
+使える Notion block: paragraph / heading_1-2-3 / bulleted list /
+numbered list / quote / code / divider / image（source は `file` または
+`external`）/ bookmark（http/https のみ）/ video（`external` のみ。
+`file` upload は `video_source_unsupported` で拒否）。**それ以外は error**
+（黙って落とさない）: `has_children` を持つ block は
+`nested_block_unsupported`、未知 type は `unsupported_block`。
+連続する同種 list item は 1 つの `list` block に畳まれる。
 
-使える block: paragraph / heading_3 / bulleted list / numbered list / quote /
-code / divider / image（source は `file` または `external`）/ bookmark
-（http/https のみ）。**それ以外は error**（黙って落とさない）。
-理由と交換形式の判断は ADR-0018 §2.3。
+- `image` は ingest 時にバイトを取得して SHA-256 で
+  `portfolio/notion/<sha256>.<ext>` に入れ（既存オブジェクトと同一バイト
+  ならその key を再利用）、本文には `media` block（record の `media`
+  配列への index）として残る。**Notion の署名付き URL（約 1 時間で失効）
+  は本文にも snapshot にも書かない**。policy が拒む type（SVG 等）は
+  block ごと記録から外れ、後続の `media` index は繰り上がる。
+- `bookmark` は `link` block（label + URL）になる。
+- `video`（external）は `video` block（URL + caption label）になる。
+- 本文が divider だけ等で実質空なら `empty_body` で拒否する。
 
-`image` と `bookmark` は Issue #889 で読み取り対象になった。image は
-ingest 時にバイトを取得して SHA-256 で `portfolio/notion/<sha256>.<ext>` に
-入れる（既存オブジェクトと同一バイトならその key を再利用）。**Notion の
-署名付き URL（約 1 時間で失効）は本文にも snapshot にも書かない**。
-bookmark は本文の Markdown リンク 1 行になる。権利は
-`quality/licensing/license-inventory.json` の offline 判定で、現状の投入画像は
-すべて `unrecorded`（ADR-0019 / Issue #811: 公開され、未レビューと表示される）。
+権利は `quality/licensing/license-inventory.json` の offline 判定で、
+現状の投入画像はすべて `unrecorded`（ADR-0019 / Issue #811: 公開され、
+未レビューと表示される）。v1（6 節固定）の snapshot / record は
+`portfolio-notion-snapshot.v1` marker で引き続き受理されるが、新規の
+取り込みは常に v2 を書く。
 
 **`Draft` のページは validate せず skip する**（Issue #889 follow-up、
 ADR-0018 §2.3 参照）。`Status` を最初に読み、`Draft` なら required
@@ -258,18 +262,26 @@ Notion で database を開いたときの URL の `?v=` より前の 32 桁 hex
 | 2 | 引数が誤り | `--help` |
 | 3 | credential 不在 / 401・403・404 / ネットワーク | §2 の共有と token を確認 |
 
-### 5.5 `--r2-target=production` の credential 配置（2026-11-26 追記）
+### 5.5 `--r2-target=production` の credential 配置
 
-production への media upload を伴う実行は、1 プロセスで **Notion credential
-（`dev` env）と R2 scoped credential（`prod` env）の両方**を必要とする。
-`infisical run` は 1 env しか注入しないため、2026-11-26 時点ではどちらの env
-でも完結しない（`dev` では `r2_list_failed`、`prod` では
-`missing credential: NOTION_TOKEN`）。
+production への media upload / reuse scan を伴う実行は、1 プロセスで
+**Notion credential（`dev` env）と R2 scoped credential（`prod` env）の
+両方**を必要とする。`infisical run` は 1 env しか注入しないため、
+**nested で合成する**（2026-12-29 実測で `r2_list_failed` /
+`missing credential: NOTION_TOKEN` の gap を解消）:
 
-この gap の実測と、operator が選ぶべき配置案は
-[`docs/verification/portfolio/notion-sync-r2-2026-11-26.md`](../../verification/portfolio/notion-sync-r2-2026-11-26.md) §3
-に記録した。`NOTION_TOKEN` を `prod` に置くことは §4 の方針に反するため、
-解消は operator の secret 配置判断を待つ。
+```sh
+infisical run --env=prod -- infisical run --env=dev -- \
+  node scripts/sync/portfolio-notion.mjs --r2-target production
+```
+
+外側 `prod` が `CLOUDFLARE_R2_API_TOKEN` を、内側 `dev` が
+`NOTION_TOKEN` / `NOTION_PORTFOLIO_DB_ID` を注入する。外側の env は
+内側の `infisical run` にそのまま引き継がれる。
+
+`NOTION_TOKEN` を `prod` に置くことは §4 の方針に反するため、この
+nested 手順を正規形とする。実測の経緯は
+[`docs/verification/portfolio/notion-sync-r2-2026-11-26.md`](../../verification/portfolio/notion-sync-r2-2026-11-26.md) §3。
 
 ## 6. 反映の流れ（編集 → 公開）
 

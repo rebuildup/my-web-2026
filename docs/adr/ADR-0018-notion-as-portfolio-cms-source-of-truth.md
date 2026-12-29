@@ -132,6 +132,14 @@ Notion database ──(node scripts/sync/portfolio-notion.mjs)──▶
 変換は **total ではない**。`scripts/_notion/mapper.mjs` は次を error として
 返し、sync 全体を失敗させる（何も書かない）:
 
+> **2026-12-29 追記（ADR-0031）**: 本節の「6 つに固定された level-2 節」
+> 契約は `portfolio-notion-snapshot.v2` の順序付き block 列へ置き換わった。
+> live DB 実測で公開 74 ページ全件が旧契約を拒否されることが判明したため
+> （Issue #1473）。v1 record / snapshot は引き続き受理されるが、新規の
+> 取り込みは v2 を書く。以下の拒否規則のうち節語彙に関するもの
+> （`unknown_section_heading` / `content_before_first_section` /
+> `missing_motivation`）は v1 record のみに適用される。
+
 - 未知の level-2 見出し（`unknown_section_heading`）— 節は 6 つに固定
 - 最初の見出しより前の本文（`content_before_first_section`）
 - `image` block（`image_block_unsupported`）と `bookmark` block

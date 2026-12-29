@@ -153,6 +153,86 @@ describe('PortfolioDetail — chapter numbering (Issue #1748)', () => {
 	});
 });
 
+describe('PortfolioDetail — ordered body (Issue #1473)', () => {
+	it('renders the v2 body instead of the six sections, chapters 01/02', () => {
+		const html = renderToStaticMarkup(
+			<PortfolioDetail
+				project={project({
+					motivationMd: 'Section prose that must not render.',
+					evidenceMd: 'More section prose.',
+					bodyBlocks: [
+						{ type: 'heading', level: 2, text: 'はじめに' },
+						{ type: 'paragraph', markdown: 'Ordered body prose.' },
+						{ type: 'list', ordered: false, items: ['one', 'two'] },
+					],
+					links: [
+						{
+							id: 'l-1',
+							kind: 'repo',
+							label: 'GitHub',
+							url: 'https://github.com/example/repo',
+							displayOrder: 0,
+						},
+						{
+							id: 'l-2',
+							kind: 'article',
+							label: 'Write-up',
+							url: 'https://example.com/writeup',
+							displayOrder: 1,
+						},
+					],
+				})}
+				adjacent={adjacent}
+			/>,
+		);
+		expect(html).toContain('id="portfolio-section-body"');
+		expect(html).toContain('はじめに');
+		expect(html).toContain('Ordered body prose.');
+		expect(html).toContain('<span>one</span>');
+		// The six-section contract does not render beside the body.
+		expect(html).not.toContain('Section prose that must not render.');
+		expect(html).not.toContain('portfolio-section-motivation');
+		// One body chapter + Links = eyebrows 01 and 02.
+		expect([...html.matchAll(/>(0\d)<\/span>/g)].map((m) => m[1])).toEqual(['01', '02']);
+	});
+
+	it('renders a media block through the project media list and a YouTube video as a facade', () => {
+		const html = renderToStaticMarkup(
+			<PortfolioDetail
+				project={project({
+					media: [
+						{
+							id: 'm-1',
+							r2Key: 'portfolio/notion/aa.png',
+							contentType: 'image/png',
+							width: 800,
+							height: 600,
+							alt: 'Figure',
+							caption: 'A caption',
+							isCover: false,
+							displayOrder: 0,
+							url: 'https://media.example/portfolio/notion/aa.png',
+						},
+					],
+					bodyBlocks: [
+						{ type: 'media', r2Key: 'portfolio/notion/aa.png' },
+						{
+							type: 'video',
+							url: 'https://youtu.be/abcdefghijk',
+							label: 'Demo',
+						},
+					],
+				})}
+				adjacent={adjacent}
+			/>,
+		);
+		expect(html).toContain('https://media.example/portfolio/notion/aa.png');
+		expect(html).toContain('A caption');
+		// The YouTube body video embeds through the same facade contract.
+		expect(html).toContain('youtube-nocookie.com/embed/abcdefghijk');
+	});
+});
+
 describe('PortfolioDetail — hero/§07 link deduplication (Issue #1748 re-audit)', () => {
 	const repoLink = {
 		id: 'l-1',

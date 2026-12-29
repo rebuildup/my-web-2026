@@ -377,7 +377,7 @@ owner 発言（この決定を記録したセッション内）:
 | `links` | **merge 対象に追加**（CMS の非空 list が勝つ。空は既存値を消さない） | Notion の link/bookmark block は authoring 内容であり、D1 側は同一ソースの移行コピーにすぎない。D1 が空で CMS が持つ slug を救う。両方空の 13 slug は**どの store にも存在しない** — 補完不能であり、owner の Notion 加筆待ち |
 | `media` | 変更なし（union 維持） | 34 slug は legacy 台帳でも `legacyMediaRows=0` — 原本に素材が無い。merge では補えない |
 
-merge の実装は `src/portfolio/data/cms-merge.ts` の `mergeCmsAuthoring` に
+merge の実装は `src/portfolio/notion/cms-merge.ts` の `mergeCmsAuthoring` に
 集約し、`load.ts` と operator 検証 `scripts/verify/portfolio.mjs` が
 **同一コード**を実行する（ルールの二重実装を作らない）。検証側は
 「D1 格納データの契約」（storage）と「merge 後の公開データの契約」

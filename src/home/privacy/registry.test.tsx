@@ -8,8 +8,19 @@ import {
 	getPublishedPublicDataLifecycle,
 	toPublicDataLifecycleEntry,
 } from '../../privacy/data-lifecycle.ts';
+import { BilingualPassage, inlineCode } from './inline-code.tsx';
 import type { PrivacyNoticeData } from './load.ts';
 import { PrivacyRegistry } from './registry.tsx';
+
+/**
+ * The rendered markup with its `<code>` spans unwrapped, and the same text
+ * without the authoring backticks `inline-code.tsx` consumes. The registry's
+ * sentences mark identifiers with backticks in the SOURCE; the display layer
+ * turns them into `<code>`, so a raw `toContain(entry.label.ja)` would compare
+ * against markup the reader never sees (Issue #1559).
+ */
+const plain = (html: string) => html.replace(/<code[^>]*>/g, '').replace(/<\/code>/g, '');
+const bare = (text: string) => text.replace(/`/g, '');
 
 /**
  * The /privacy registry composition (Issue #1559).
@@ -59,32 +70,51 @@ const PENDING_ENTRY: DataLifecycleEntry = {
 	publication: { status: 'pending', note: { ja: '保留中の備考', en: 'Pending note' } },
 };
 
+describe('privacy identifiers', () => {
+	it('marks identifiers in both languages', () => {
+		const html = renderToStaticMarkup(
+			<BilingualPassage ja="保存 `mw_actor_id`" en="Store `mw_actor_id`" />,
+		);
+		expect(html.match(/<code\b[^>]*>mw_actor_id<\/code>/g)).toHaveLength(2);
+		expect(html).toContain('lang="en"');
+	});
+
+	it('preserves the whole sentence when a delimiter is unmatched', () => {
+		const text = 'Keep `one` and `two';
+		expect(inlineCode(text)).toBe(text);
+	});
+});
+
 describe('PrivacyRegistry', () => {
 	it('renders every published entry, keyed by its registry id', () => {
 		const html = renderRegistry();
 		for (const entry of NOTICE_DATA.entries) {
 			expect(html).toContain(`data-lifecycle-id="${entry.id}"`);
 			expect(html).toContain(`id="lifecycle-${entry.id}"`);
-			expect(html).toContain(entry.label.ja);
-			expect(html).toContain(entry.label.en);
+			expect(plain(html)).toContain(bare(entry.label.ja));
+			expect(plain(html)).toContain(bare(entry.label.en));
 		}
-		expect(html).toContain(PUBLIC_DELETION_REQUEST_CHANNEL.statement.ja);
+		expect(plain(html)).toContain(bare(PUBLIC_DELETION_REQUEST_CHANNEL.statement.ja));
 	});
 
 	it('renders every published sentence, in both locales', () => {
 		const html = renderRegistry();
+		const text = plain(html);
 		for (const entry of NOTICE_DATA.entries) {
-			expect(html).toContain(entry.stores.ja);
-			expect(html).toContain(entry.stores.en);
-			expect(html).toContain(entry.retention.statement.ja);
-			expect(html).toContain(entry.retention.statement.en);
-			expect(html).toContain(entry.deletion.statement.ja);
-			expect(html).toContain(entry.deletion.statement.en);
-			expect(html).toContain(entry.transfer.statement.ja);
-			expect(html).toContain(entry.transfer.statement.en);
-			expect(html).toContain(entry.visibility.ja);
-			expect(html).toContain(entry.visibility.en);
+			for (const sentence of [
+				entry.stores,
+				entry.retention.statement,
+				entry.deletion.statement,
+				entry.transfer.statement,
+				entry.visibility,
+			]) {
+				expect(text).toContain(bare(sentence.ja));
+				expect(text).toContain(bare(sentence.en));
+			}
 		}
+		// The display layer consumes every authoring backtick: a marker that
+		// survived would print as a literal grave accent on the page.
+		expect(text).not.toContain('`');
 		// The five questions the registry answers, per store: the same
 		// labels the footer notice prints.
 		for (const label of ['保存項目:', '保持期間:', '削除:', '外部送信:', '公開範囲:']) {
@@ -100,8 +130,8 @@ describe('PrivacyRegistry', () => {
 		expect(html).toContain('GA4 自身の自動収集');
 		for (const entry of NOTICE_DATA.entries) {
 			for (const sender of entry.transfer.senders) {
-				expect(html).toContain(sender.label.ja);
-				expect(html).toContain(sender.statement.ja);
+				expect(plain(html)).toContain(bare(sender.label.ja));
+				expect(plain(html)).toContain(bare(sender.statement.ja));
 			}
 		}
 	});

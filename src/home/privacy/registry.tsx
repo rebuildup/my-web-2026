@@ -28,6 +28,7 @@ import {
 	noteSansSm,
 } from '../../editorial/primitives/type/shared-styles.ts';
 import type { PublicDataLifecycleEntry } from '../../privacy/data-lifecycle.ts';
+import { BilingualPassage, inlineCode } from './inline-code.tsx';
 import type { PrivacyNoticeData } from './load.ts';
 
 /**
@@ -136,7 +137,7 @@ function GroupIndexList({
 			<Cluster as="ul" gap="2" className={cx(listResetClassName, chipListClass)}>
 				{entries.map((entry) => (
 					<li key={entry.id}>
-						<TextLink href={`#lifecycle-${entry.id}`}>{entry.label.ja}</TextLink>
+						<TextLink href={`#lifecycle-${entry.id}`}>{inlineCode(entry.label.ja)}</TextLink>
 					</li>
 				))}
 			</Cluster>
@@ -192,7 +193,7 @@ function ItemDisclosure({ entry }: { entry: PublicDataLifecycleEntry }) {
 			    is a real <h4>: the aria-level role it used to carry imitated a
 			    heading the document did not actually have. */}
 				<h4 className={itemTitleClass}>
-					<Bilingual ja={entry.label.ja} en={entry.label.en} />
+					<BilingualPassage ja={entry.label.ja} en={entry.label.en} />
 				</h4>
 				<span
 					data-item-marker=""
@@ -293,19 +294,6 @@ const definitionListClass = css({
 	alignItems: 'baseline',
 });
 
-/**
- * One bilingual `ja` + `lang="en"` passage pair, the unit every
- * registry sentence renders as.
- */
-function Bilingual({ ja, en }: { ja: string; en: string }) {
-	return (
-		<>
-			{ja}
-			<span lang="en"> {en}</span>
-		</>
-	);
-}
-
 /** The five questions the registry answers, as one definition grid. */
 function LifecycleFields({ entry }: { entry: PublicDataLifecycleEntry }) {
 	const rows = [
@@ -321,7 +309,7 @@ function LifecycleFields({ entry }: { entry: PublicDataLifecycleEntry }) {
 				<Fragment key={row.label}>
 					<dt className={fieldLabelClass}>{row.label}</dt>
 					<dd className={fieldBodyClass}>
-						<Bilingual ja={row.text.ja} en={row.text.en} />
+						<BilingualPassage ja={row.text.ja} en={row.text.en} />
 					</dd>
 				</Fragment>
 			))}
@@ -348,11 +336,11 @@ function SenderScopes({ entry }: { entry: PublicDataLifecycleEntry }) {
 					<div key={sender.sender} className={css({ minWidth: '0' })}>
 						<p className={css({ margin: '0' })}>
 							<strong className={css({ fontWeight: '600', color: 'text.default' })}>
-								<Bilingual ja={sender.label.ja} en={sender.label.en} />
+								<BilingualPassage ja={sender.label.ja} en={sender.label.en} />
 							</strong>
 						</p>
 						<p className={cx(fieldBodyClass, css({ marginBlockStart: '2' }))}>
-							<Bilingual ja={sender.statement.ja} en={sender.statement.en} />
+							<BilingualPassage ja={sender.statement.ja} en={sender.statement.en} />
 						</p>
 					</div>
 				))}
@@ -407,7 +395,7 @@ export function PrivacyRegistry({ entries, deletionRequestChannel }: PrivacyNoti
 							color: 'text.default',
 						})}
 					>
-						<Bilingual
+						<BilingualPassage
 							ja={deletionRequestChannel.statement.ja}
 							en={deletionRequestChannel.statement.en}
 						/>

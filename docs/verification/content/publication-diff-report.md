@@ -13,10 +13,10 @@
 | Publicly reachable surfaces | 18 |
 | Sitemap target URLs | 80 |
 | Publicly reachable URLs (surface + Static Assets) | 106 |
-| External hosts | 65 |
+| External hosts | 64 |
 | First-party hosts | 0 |
-| Approved transition | no delta (first record, or unchanged surface) |
-| Verdict of the approved transition | **pass** |
+| Approved transition | 48 finding(s) |
+| Verdict of the approved transition | **review** |
 
 ## Sitemap targets (what this release asks crawlers for)
 
@@ -258,9 +258,9 @@ Assets serve out of `public/`. Shrinking this list is what `E001` fails on.
 
 - (none)
 
-### Removed external hosts (0)
+### Removed external hosts (1)
 
-- (none)
+- `youtube.com`
 
 ### Added external HTTP boundary prefixes (0)
 
@@ -358,14 +358,15 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://github.com/ido-bata/ty-plus/blob/main/docs/user-guide/installation/index.md` | `github.com` | external | `src/portfolio/data/exhibit.ts`, `src/portfolio/notion/snapshot.json` |
 | `https://github.com/ido-bata/ty-plus/issues/10` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/ido-bata/ty-plus/releases` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
-| `https://github.com/ido-bata/ty-plus/releases/latest` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/pingdotgg/t3code` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup` | `github.com` | external | `src/about/profile/links.ts`, `src/home/guide/ledger.ts`, `src/personal/handle-map/Page.preview.ts`, `src/portfolio/data/exhibit.ts` |
+| `https://github.com/rebuildup/Ae_Border` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/Ae_FoldLayers` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/Ae_MultiSlicer` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/Ae_MultiSlicer/blob/c5bf994b6de6f562564037aed00902ef50e51fd7/MultiSlicer.cpp` | `github.com` | external | `src/about/profile/skills.ts` |
 | `https://github.com/rebuildup/Ae_MultiSlicer/blob/c5bf994b6de6f562564037aed00902ef50e51fd7/README.md#L1-L4` | `github.com` | external | `src/about/profile/skills.ts` |
 | `https://github.com/rebuildup/Ae_RGBDelay` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
+| `https://github.com/rebuildup/Ae_Stretch` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/Ae_sep_color` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/CodeType_p5` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/FlashBeat` | `github.com` | external | `src/home/feed/github-activity.json`, `src/portfolio/notion/snapshot.json` |
@@ -379,6 +380,7 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://github.com/rebuildup/Looker/blob/master/README.md#%E3%81%A7%E3%81%8D%E3%82%8B%E3%81%93%E3%81%A8` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/Looker/blob/master/README.md#%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/M5_Clock` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
+| `https://github.com/rebuildup/NullOto` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/ProtoType` | `github.com` | external | `src/home/feed/github-activity.json`, `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/ProtoType.git` | `github.com` | external | `src/tools/manifest.json` |
 | `https://github.com/rebuildup/ac` | `github.com` | external | `src/home/feed/github-activity.json` |
@@ -412,10 +414,11 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://github.com/rebuildup/herdr-plugins/blob/main/README.md` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/herdr-plugins/tree/main/plugins/inbox` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/herdr-t3` | `github.com` | external | `src/portfolio/data/exhibit.ts`, `src/portfolio/notion/snapshot.json` |
-| `https://github.com/rebuildup/herdr-t3/blob/main/README.md` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/homebrew-tap` | `github.com` | external | `src/home/feed/github-activity.json` |
-| `https://github.com/rebuildup/hoxay` | `github.com` | external | `src/home/feed/github-activity.json` |
+| `https://github.com/rebuildup/hoxay` | `github.com` | external | `src/home/feed/github-activity.json`, `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/hoxay-plugins` | `github.com` | external | `src/home/feed/github-activity.json` |
+| `https://github.com/rebuildup/hoxay/blob/main/README.md` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
+| `https://github.com/rebuildup/hoxay/releases` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/key-map-kanata` | `github.com` | external | `src/home/feed/github-activity.json` |
 | `https://github.com/rebuildup/kosen-fes-2025` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/kosen-fes-2025/blob/main/README.txt` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
@@ -442,6 +445,7 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://github.com/rebuildup/my-web-2026/tree/main` | `github.com` | external | `src/routes/profiles/stack.ts` |
 | `https://github.com/rebuildup/my-web-2026/tree/main/docs/adr` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/pc-setup` | `github.com` | external | `src/home/feed/github-activity.json`, `src/projects/DotfilesIntroductionPage.tsx`, `src/projects/dotfiles.json` |
+| `https://github.com/rebuildup/pomodoroom` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/project-init` | `github.com` | external | `src/personal/engagement/Page.preview.ts`, `src/portfolio/data/seed.ts` |
 | `https://github.com/rebuildup/react-compiler-marker-cli` | `github.com` | external | `src/home/feed/github-activity.json`, `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/react-compiler-marker-cli/blob/main/README.md` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
@@ -482,8 +486,8 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://github.com/tastile/tastile-web/blob/8b51c4303f9fab43fe0f820fff228d0502413a5b/README.md#L31-L45` | `github.com` | external | `src/about/profile/skills.ts` |
 | `https://gitty-code.com/user/rebuildup` | `gitty-code.com` | external | `src/about/profile/links.ts` |
 | `https://host.invalid` | `host.invalid` | external | `src/tools/embed/policy.ts` |
-| `https://i.ytimg.com/vi/EbtybmiN5pM/maxresdefault.jpg` | `i.ytimg.com` | external | `src/portfolio/publication/0.10.0/manifest.json`, `src/portfolio/publication/0.11.0/manifest.json`, `src/portfolio/publication/0.11.1/manifest.json`, `src/portfolio/publication/0.11.2/manifest.json`, `src/portfolio/publication/0.11.3/manifest.json`, `src/portfolio/publication/0.12.0/manifest.json`, `src/portfolio/publication/0.13.0/manifest.json`, `src/portfolio/publication/0.13.1/manifest.json`, `src/portfolio/publication/0.14.0/manifest.json`, `src/portfolio/publication/0.15.0/manifest.json`, `src/portfolio/publication/0.15.1/manifest.json`, `src/portfolio/publication/0.15.2/manifest.json`, `src/portfolio/publication/0.16.0/manifest.json`, `src/portfolio/publication/0.17.0/manifest.json`, `src/portfolio/publication/0.18.0/manifest.json`, `src/portfolio/publication/0.18.1/manifest.json`, `src/portfolio/publication/0.19.0/manifest.json`, `src/portfolio/publication/0.20.0/manifest.json`, `src/portfolio/publication/0.20.1/manifest.json`, `src/portfolio/publication/0.21.0/manifest.json`, `src/portfolio/publication/0.21.1/manifest.json`, `src/portfolio/publication/0.21.2/manifest.json`, `src/portfolio/publication/0.22.0/manifest.json`, `src/portfolio/publication/0.23.0/manifest.json`, `src/portfolio/publication/0.23.1/manifest.json`, `src/portfolio/publication/0.24.0/manifest.json`, `src/portfolio/publication/0.25.0/manifest.json`, `src/portfolio/publication/0.26.0/manifest.json`, `src/portfolio/publication/0.26.1/manifest.json`, `src/portfolio/publication/0.26.2/manifest.json`, `src/portfolio/publication/0.26.3/manifest.json`, `src/portfolio/publication/0.26.4/manifest.json`, `src/portfolio/publication/0.26.5/manifest.json`, `src/portfolio/publication/0.26.6/manifest.json`, `src/portfolio/publication/0.5.0/manifest.json`, `src/portfolio/publication/0.6.0/manifest.json`, `src/portfolio/publication/0.6.1/manifest.json`, `src/portfolio/publication/0.6.2/manifest.json`, `src/portfolio/publication/0.6.3/manifest.json`, `src/portfolio/publication/0.7.0/manifest.json`, `src/portfolio/publication/0.8.0/manifest.json`, `src/portfolio/publication/0.8.1/manifest.json`, `src/portfolio/publication/0.8.2/manifest.json`, `src/portfolio/publication/0.8.3/manifest.json`, `src/portfolio/publication/0.8.4/manifest.json`, `src/portfolio/publication/0.9.0/manifest.json` |
-| `https://i.ytimg.com/vi/SewXH0Bbm-c/maxresdefault.jpg` | `i.ytimg.com` | external | `src/portfolio/publication/0.10.0/manifest.json`, `src/portfolio/publication/0.11.0/manifest.json`, `src/portfolio/publication/0.11.1/manifest.json`, `src/portfolio/publication/0.11.2/manifest.json`, `src/portfolio/publication/0.11.3/manifest.json`, `src/portfolio/publication/0.12.0/manifest.json`, `src/portfolio/publication/0.13.0/manifest.json`, `src/portfolio/publication/0.13.1/manifest.json`, `src/portfolio/publication/0.14.0/manifest.json`, `src/portfolio/publication/0.15.0/manifest.json`, `src/portfolio/publication/0.15.1/manifest.json`, `src/portfolio/publication/0.15.2/manifest.json`, `src/portfolio/publication/0.16.0/manifest.json`, `src/portfolio/publication/0.17.0/manifest.json`, `src/portfolio/publication/0.18.0/manifest.json`, `src/portfolio/publication/0.18.1/manifest.json`, `src/portfolio/publication/0.19.0/manifest.json`, `src/portfolio/publication/0.20.0/manifest.json`, `src/portfolio/publication/0.20.1/manifest.json`, `src/portfolio/publication/0.21.0/manifest.json`, `src/portfolio/publication/0.21.1/manifest.json`, `src/portfolio/publication/0.21.2/manifest.json`, `src/portfolio/publication/0.22.0/manifest.json`, `src/portfolio/publication/0.23.0/manifest.json`, `src/portfolio/publication/0.23.1/manifest.json`, `src/portfolio/publication/0.24.0/manifest.json`, `src/portfolio/publication/0.25.0/manifest.json`, `src/portfolio/publication/0.26.0/manifest.json`, `src/portfolio/publication/0.26.1/manifest.json`, `src/portfolio/publication/0.26.2/manifest.json`, `src/portfolio/publication/0.26.3/manifest.json`, `src/portfolio/publication/0.26.4/manifest.json`, `src/portfolio/publication/0.26.5/manifest.json`, `src/portfolio/publication/0.26.6/manifest.json`, `src/portfolio/publication/0.5.0/manifest.json`, `src/portfolio/publication/0.6.0/manifest.json`, `src/portfolio/publication/0.6.1/manifest.json`, `src/portfolio/publication/0.6.2/manifest.json`, `src/portfolio/publication/0.6.3/manifest.json`, `src/portfolio/publication/0.7.0/manifest.json`, `src/portfolio/publication/0.8.0/manifest.json`, `src/portfolio/publication/0.8.1/manifest.json`, `src/portfolio/publication/0.8.2/manifest.json`, `src/portfolio/publication/0.8.3/manifest.json`, `src/portfolio/publication/0.8.4/manifest.json`, `src/portfolio/publication/0.9.0/manifest.json` |
+| `https://i.ytimg.com/vi/EbtybmiN5pM/maxresdefault.jpg` | `i.ytimg.com` | external | `src/portfolio/publication/0.10.0/manifest.json`, `src/portfolio/publication/0.11.0/manifest.json`, `src/portfolio/publication/0.11.1/manifest.json`, `src/portfolio/publication/0.11.2/manifest.json`, `src/portfolio/publication/0.11.3/manifest.json`, `src/portfolio/publication/0.12.0/manifest.json`, `src/portfolio/publication/0.13.0/manifest.json`, `src/portfolio/publication/0.13.1/manifest.json`, `src/portfolio/publication/0.14.0/manifest.json`, `src/portfolio/publication/0.15.0/manifest.json`, `src/portfolio/publication/0.15.1/manifest.json`, `src/portfolio/publication/0.15.2/manifest.json`, `src/portfolio/publication/0.16.0/manifest.json`, `src/portfolio/publication/0.17.0/manifest.json`, `src/portfolio/publication/0.18.0/manifest.json`, `src/portfolio/publication/0.18.1/manifest.json`, `src/portfolio/publication/0.19.0/manifest.json`, `src/portfolio/publication/0.20.0/manifest.json`, `src/portfolio/publication/0.20.1/manifest.json`, `src/portfolio/publication/0.21.0/manifest.json`, `src/portfolio/publication/0.21.1/manifest.json`, `src/portfolio/publication/0.21.2/manifest.json`, `src/portfolio/publication/0.22.0/manifest.json`, `src/portfolio/publication/0.23.0/manifest.json`, `src/portfolio/publication/0.23.1/manifest.json`, `src/portfolio/publication/0.24.0/manifest.json`, `src/portfolio/publication/0.25.0/manifest.json`, `src/portfolio/publication/0.26.0/manifest.json`, `src/portfolio/publication/0.26.1/manifest.json`, `src/portfolio/publication/0.26.2/manifest.json`, `src/portfolio/publication/0.26.3/manifest.json`, `src/portfolio/publication/0.26.4/manifest.json`, `src/portfolio/publication/0.26.5/manifest.json`, `src/portfolio/publication/0.26.6/manifest.json`, `src/portfolio/publication/0.26.7/manifest.json`, `src/portfolio/publication/0.5.0/manifest.json`, `src/portfolio/publication/0.6.0/manifest.json`, `src/portfolio/publication/0.6.1/manifest.json`, `src/portfolio/publication/0.6.2/manifest.json`, `src/portfolio/publication/0.6.3/manifest.json`, `src/portfolio/publication/0.7.0/manifest.json`, `src/portfolio/publication/0.8.0/manifest.json`, `src/portfolio/publication/0.8.1/manifest.json`, `src/portfolio/publication/0.8.2/manifest.json`, `src/portfolio/publication/0.8.3/manifest.json`, `src/portfolio/publication/0.8.4/manifest.json`, `src/portfolio/publication/0.9.0/manifest.json` |
+| `https://i.ytimg.com/vi/SewXH0Bbm-c/maxresdefault.jpg` | `i.ytimg.com` | external | `src/portfolio/publication/0.10.0/manifest.json`, `src/portfolio/publication/0.11.0/manifest.json`, `src/portfolio/publication/0.11.1/manifest.json`, `src/portfolio/publication/0.11.2/manifest.json`, `src/portfolio/publication/0.11.3/manifest.json`, `src/portfolio/publication/0.12.0/manifest.json`, `src/portfolio/publication/0.13.0/manifest.json`, `src/portfolio/publication/0.13.1/manifest.json`, `src/portfolio/publication/0.14.0/manifest.json`, `src/portfolio/publication/0.15.0/manifest.json`, `src/portfolio/publication/0.15.1/manifest.json`, `src/portfolio/publication/0.15.2/manifest.json`, `src/portfolio/publication/0.16.0/manifest.json`, `src/portfolio/publication/0.17.0/manifest.json`, `src/portfolio/publication/0.18.0/manifest.json`, `src/portfolio/publication/0.18.1/manifest.json`, `src/portfolio/publication/0.19.0/manifest.json`, `src/portfolio/publication/0.20.0/manifest.json`, `src/portfolio/publication/0.20.1/manifest.json`, `src/portfolio/publication/0.21.0/manifest.json`, `src/portfolio/publication/0.21.1/manifest.json`, `src/portfolio/publication/0.21.2/manifest.json`, `src/portfolio/publication/0.22.0/manifest.json`, `src/portfolio/publication/0.23.0/manifest.json`, `src/portfolio/publication/0.23.1/manifest.json`, `src/portfolio/publication/0.24.0/manifest.json`, `src/portfolio/publication/0.25.0/manifest.json`, `src/portfolio/publication/0.26.0/manifest.json`, `src/portfolio/publication/0.26.1/manifest.json`, `src/portfolio/publication/0.26.2/manifest.json`, `src/portfolio/publication/0.26.3/manifest.json`, `src/portfolio/publication/0.26.4/manifest.json`, `src/portfolio/publication/0.26.5/manifest.json`, `src/portfolio/publication/0.26.6/manifest.json`, `src/portfolio/publication/0.26.7/manifest.json`, `src/portfolio/publication/0.5.0/manifest.json`, `src/portfolio/publication/0.6.0/manifest.json`, `src/portfolio/publication/0.6.1/manifest.json`, `src/portfolio/publication/0.6.2/manifest.json`, `src/portfolio/publication/0.6.3/manifest.json`, `src/portfolio/publication/0.7.0/manifest.json`, `src/portfolio/publication/0.8.0/manifest.json`, `src/portfolio/publication/0.8.1/manifest.json`, `src/portfolio/publication/0.8.2/manifest.json`, `src/portfolio/publication/0.8.3/manifest.json`, `src/portfolio/publication/0.8.4/manifest.json`, `src/portfolio/publication/0.9.0/manifest.json` |
 | `https://ido-bata.github.io` | `ido-bata.github.io` | external | `src/portfolio/components/gallery/views.tsx`, `src/portfolio/notion/snapshot.json` |
 | `https://muse.ai` | `muse.ai` | external | `public/oauth/muse-client.json` |
 | `https://muse.ai/api/hatch/oauth/callback` | `muse.ai` | external | `public/oauth/muse-client.json` |
@@ -493,6 +497,9 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://prototype.yusuke-kim.com` | `prototype.yusuke-kim.com` | external | `src/portfolio/data/exhibit.ts`, `src/portfolio/notion/snapshot.json` |
 | `https://qiita.com/samuido` | `qiita.com` | external | `src/about/profile/links.ts`, `src/personal/handle-map/Page.preview.ts` |
 | `https://raw.githubusercontent.com` | `raw.githubusercontent.com` | external | `src/keyboard/load.ts` |
+| `https://raw.githubusercontent.com/rebuildup/Ae_Border/0ca971781656bbac8cb45a4358e100b458526ef4/asset/Ae_Border.jpg` | `raw.githubusercontent.com` | external | `src/portfolio/notion/snapshot.json` |
+| `https://raw.githubusercontent.com/rebuildup/Ae_Stretch/5c13a6d0edad8e7e3f9c51236c771e8a8274bfda/asset/20250109_stretch` | `raw.githubusercontent.com` | external | `src/portfolio/notion/snapshot.json` |
+| `https://raw.githubusercontent.com/rebuildup/Ae_sep_color/c0a67ee629242cf1cecdde47bb07732475da4d18/assets/thumbnail.jpg` | `raw.githubusercontent.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://raw.githubusercontent.com/rebuildup/key-map-kanata/06ac19ecf0da47c1c197a8eb3a54a5c9e191e195/win/kanata-jis.kbd` | `raw.githubusercontent.com` | external | `src/keyboard/sources/manifest.json` |
 | `https://raw.githubusercontent.com/rebuildup/key-map-kanata/0c02df504029d84bdaa145a70b2ac9719f5e9956/mac/kanata-us.kbd` | `raw.githubusercontent.com` | external | `src/keyboard/sources/manifest.json` |
 | `https://raw.githubusercontent.com/rebuildup/pc-setup/0367afd18370d26ce4894720052b53ec57d3351a/platforms/macos/kanata/install.sh` | `raw.githubusercontent.com` | external | `src/keyboard/sources/manifest.json` |
@@ -545,6 +552,8 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://www.youtube.com/@snzkuo` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://www.youtube.com/@susuyo_soot` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://www.youtube.com/watch?v=-_PKhPMXMDY` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
+| `https://www.youtube.com/watch?v=-_uzbG410Cg` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
+| `https://www.youtube.com/watch?v=6vkz64v4IRc` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://www.youtube.com/watch?v=6xtoFf0h8x4` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://www.youtube.com/watch?v=73KhhTBE3Mk` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://www.youtube.com/watch?v=7Qo75j_1X6Y` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
@@ -553,6 +562,7 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://www.youtube.com/watch?v=A1r3QpnS3GA` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://www.youtube.com/watch?v=B0qWZH3e5ik` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://www.youtube.com/watch?v=BQEQMC1sL1M` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
+| `https://www.youtube.com/watch?v=D0pItdcPWqE` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://www.youtube.com/watch?v=EbtybmiN5pM` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://www.youtube.com/watch?v=H-jr6SpAaE8` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://www.youtube.com/watch?v=IcknittbbFw` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
@@ -566,6 +576,7 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://www.youtube.com/watch?v=R1nFXZB9lG8` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://www.youtube.com/watch?v=RGKhatEchrI` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://www.youtube.com/watch?v=Rdrylnr6Vdc` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
+| `https://www.youtube.com/watch?v=SewXH0Bbm-c` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://www.youtube.com/watch?v=V15m8WLGVwg` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://www.youtube.com/watch?v=X7XddKpTolw` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://www.youtube.com/watch?v=ZJsJ2ss4IBw` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
@@ -580,9 +591,11 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://www.youtube.com/watch?v=j-Ja7kV_S-I` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://www.youtube.com/watch?v=llftGyEqH_4` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://www.youtube.com/watch?v=o4yKnfV2YVs` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
+| `https://www.youtube.com/watch?v=o9GxF_FLSQA` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://www.youtube.com/watch?v=oqfjwzVYDc8` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://www.youtube.com/watch?v=qwlAC0qPMXI` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://www.youtube.com/watch?v=rKprmWQP7l0` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
+| `https://www.youtube.com/watch?v=rq2WlOQa9zE` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://www.youtube.com/watch?v=syScwjPw57U` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://www.youtube.com/watch?v=szUAV_gMLQY` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://www.youtube.com/watch?v=vcUXmDwI7PQ` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
@@ -598,6 +611,7 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://x.com/361do_design/status/1911047618324795838` | `x.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://x.com/361do_design/status/1974102198364876878` | `x.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://x.com/361do_design/status/1984262322828067072` | `x.com` | external | `src/portfolio/notion/snapshot.json` |
+| `https://x.com/361do_design/status/2079195581831156023` | `x.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://x.com/361do_design/status/2079195581831156023?s=20` | `x.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://x.com/361do_sleep` | `x.com` | external | `src/about/profile/links.ts`, `src/personal/handle-map/Page.preview.ts` |
 | `https://x.com/361do_sleep/status/1790691816637157444` | `x.com` | external | `src/portfolio/notion/snapshot.json` |
@@ -639,40 +653,58 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://youtu.be/-` | `youtu.be` | external | `src/portfolio/notion/snapshot.json` |
 | `https://youtu.be/-_uzbG410Cg` | `youtu.be` | external | `src/portfolio/notion/snapshot.json` |
 | `https://youtu.be/6vkz64v4IRc?si=xe-e1ajaHeYMn35l` | `youtu.be` | external | `src/portfolio/notion/snapshot.json` |
-| `https://youtu.be/6xtoFf0h8x4` | `youtu.be` | external | `src/portfolio/notion/snapshot.json` |
-| `https://youtu.be/73KhhTBE3Mk` | `youtu.be` | external | `src/portfolio/notion/snapshot.json` |
-| `https://youtu.be/9pNjS_Ahfjc` | `youtu.be` | external | `src/portfolio/notion/snapshot.json` |
-| `https://youtu.be/A1r3QpnS3GA` | `youtu.be` | external | `src/portfolio/notion/snapshot.json` |
 | `https://youtu.be/D0pItdcPWqE` | `youtu.be` | external | `src/portfolio/notion/snapshot.json` |
-| `https://youtu.be/H-jr6SpAaE8` | `youtu.be` | external | `src/portfolio/notion/snapshot.json` |
-| `https://youtu.be/IcknittbbFw` | `youtu.be` | external | `src/portfolio/notion/snapshot.json` |
-| `https://youtu.be/Inr6kNzWMcA` | `youtu.be` | external | `src/portfolio/notion/snapshot.json` |
-| `https://youtu.be/KYRbEEMCam0` | `youtu.be` | external | `src/portfolio/notion/snapshot.json` |
-| `https://youtu.be/NjRVa41kHBs?si=VJ80CavaJRG34UNk` | `youtu.be` | external | `src/portfolio/notion/snapshot.json` |
-| `https://youtu.be/R1nFXZB9lG8` | `youtu.be` | external | `src/portfolio/notion/snapshot.json` |
-| `https://youtu.be/RGKhatEchrI` | `youtu.be` | external | `src/portfolio/notion/snapshot.json` |
-| `https://youtu.be/Rdrylnr6Vdc` | `youtu.be` | external | `src/portfolio/notion/snapshot.json` |
-| `https://youtu.be/SewXH0Bbm-c` | `youtu.be` | external | `src/portfolio/notion/snapshot.json` |
-| `https://youtu.be/V15m8WLGVwg` | `youtu.be` | external | `src/portfolio/notion/snapshot.json` |
-| `https://youtu.be/X7XddKpTolw` | `youtu.be` | external | `src/portfolio/notion/snapshot.json` |
-| `https://youtu.be/ZJsJ2ss4IBw` | `youtu.be` | external | `src/portfolio/notion/snapshot.json` |
-| `https://youtu.be/aSjeoaoBKPc` | `youtu.be` | external | `src/portfolio/notion/snapshot.json` |
-| `https://youtu.be/ay5stCLI9v4` | `youtu.be` | external | `src/portfolio/notion/snapshot.json` |
-| `https://youtu.be/c02NG9I1iO8` | `youtu.be` | external | `src/portfolio/notion/snapshot.json` |
-| `https://youtu.be/j-Ja7kV_S-I?si=GrrAnm7DefKbFrWL` | `youtu.be` | external | `src/portfolio/notion/snapshot.json` |
-| `https://youtu.be/o4yKnfV2YVs` | `youtu.be` | external | `src/portfolio/notion/snapshot.json` |
-| `https://youtu.be/oqfjwzVYDc8` | `youtu.be` | external | `src/portfolio/notion/snapshot.json` |
-| `https://youtu.be/qwlAC0qPMXI` | `youtu.be` | external | `src/portfolio/notion/snapshot.json` |
-| `https://youtu.be/syScwjPw57U` | `youtu.be` | external | `src/portfolio/notion/snapshot.json` |
-| `https://youtu.be/szUAV_gMLQY` | `youtu.be` | external | `src/portfolio/notion/snapshot.json` |
-| `https://youtu.be/vcUXmDwI7PQ` | `youtu.be` | external | `src/portfolio/notion/snapshot.json` |
-| `https://youtu.be/yr2bwYk0wAk` | `youtu.be` | external | `src/portfolio/notion/snapshot.json` |
-| `https://youtube.com/shorts/o9GxF_FLSQA` | `youtube.com` | external | `src/portfolio/notion/snapshot.json` |
-| `https://youtube.com/shorts/rq2WlOQa9zE` | `youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://yusuke-kim.com` | `yusuke-kim.com` | external | `src/personal/handle-map/Page.preview.ts` |
 | `https://zenn.dev/361do_sleep` | `zenn.dev` | external | `src/about/profile/links.ts`, `src/personal/handle-map/Page.preview.ts` |
 
 ## Findings in the approved transition
 
-_No findings._
+- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/Ae_Border
+- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/Ae_Stretch
+- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/NullOto
+- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/hoxay/blob/main/README.md
+- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/hoxay/releases
+- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/pomodoroom
+- **WARN** `W002 external-url-added` External URL added: https://raw.githubusercontent.com/rebuildup/Ae_Border/0ca971781656bbac8cb45a4358e100b458526ef4/asset/Ae_Border.jpg
+- **WARN** `W002 external-url-added` External URL added: https://raw.githubusercontent.com/rebuildup/Ae_Stretch/5c13a6d0edad8e7e3f9c51236c771e8a8274bfda/asset/20250109_stretch
+- **WARN** `W002 external-url-added` External URL added: https://raw.githubusercontent.com/rebuildup/Ae_sep_color/c0a67ee629242cf1cecdde47bb07732475da4d18/assets/thumbnail.jpg
+- **WARN** `W002 external-url-added` External URL added: https://www.youtube.com/watch?v=-_uzbG410Cg
+- **WARN** `W002 external-url-added` External URL added: https://www.youtube.com/watch?v=6vkz64v4IRc
+- **WARN** `W002 external-url-added` External URL added: https://www.youtube.com/watch?v=D0pItdcPWqE
+- **WARN** `W002 external-url-added` External URL added: https://www.youtube.com/watch?v=SewXH0Bbm-c
+- **WARN** `W002 external-url-added` External URL added: https://www.youtube.com/watch?v=o9GxF_FLSQA
+- **WARN** `W002 external-url-added` External URL added: https://www.youtube.com/watch?v=rq2WlOQa9zE
+- **WARN** `W002 external-url-added` External URL added: https://x.com/361do_design/status/2079195581831156023
+- **WARN** `W003 external-url-removed` External URL removed: https://github.com/ido-bata/ty-plus/releases/latest
+- **WARN** `W003 external-url-removed` External URL removed: https://github.com/rebuildup/herdr-t3/blob/main/README.md
+- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/6xtoFf0h8x4
+- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/73KhhTBE3Mk
+- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/9pNjS_Ahfjc
+- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/A1r3QpnS3GA
+- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/H-jr6SpAaE8
+- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/IcknittbbFw
+- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/Inr6kNzWMcA
+- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/KYRbEEMCam0
+- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/NjRVa41kHBs?si=VJ80CavaJRG34UNk
+- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/R1nFXZB9lG8
+- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/RGKhatEchrI
+- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/Rdrylnr6Vdc
+- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/SewXH0Bbm-c
+- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/V15m8WLGVwg
+- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/X7XddKpTolw
+- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/ZJsJ2ss4IBw
+- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/aSjeoaoBKPc
+- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/ay5stCLI9v4
+- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/c02NG9I1iO8
+- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/j-Ja7kV_S-I?si=GrrAnm7DefKbFrWL
+- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/o4yKnfV2YVs
+- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/oqfjwzVYDc8
+- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/qwlAC0qPMXI
+- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/syScwjPw57U
+- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/szUAV_gMLQY
+- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/vcUXmDwI7PQ
+- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/yr2bwYk0wAk
+- **WARN** `W003 external-url-removed` External URL removed: https://youtube.com/shorts/o9GxF_FLSQA
+- **WARN** `W003 external-url-removed` External URL removed: https://youtube.com/shorts/rq2WlOQa9zE
+- **WARN** `W001 external-host-removed` External host no longer referenced: youtube.com
 

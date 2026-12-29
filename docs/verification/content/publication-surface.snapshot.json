@@ -701,7 +701,6 @@
 			"www2.ube-k.ac.jp",
 			"x.com",
 			"youtu.be",
-			"youtube.com",
 			"yusuke-kim.com",
 			"zenn.dev"
 		],
@@ -1552,15 +1551,6 @@
 				]
 			},
 			{
-				"url": "https://github.com/ido-bata/ty-plus/releases/latest",
-				"host": "github.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
 				"url": "https://github.com/pingdotgg/t3code",
 				"host": "github.com",
 				"kind": "external",
@@ -1579,6 +1569,15 @@
 					"src/home/guide/ledger.ts",
 					"src/personal/handle-map/Page.preview.ts",
 					"src/portfolio/data/exhibit.ts"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/Ae_Border",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -1619,6 +1618,15 @@
 			},
 			{
 				"url": "https://github.com/rebuildup/Ae_RGBDelay",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/portfolio/notion/snapshot.json"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/Ae_Stretch",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1738,6 +1746,15 @@
 			},
 			{
 				"url": "https://github.com/rebuildup/M5_Clock",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/portfolio/notion/snapshot.json"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/NullOto",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -2051,15 +2068,6 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/herdr-t3/blob/main/README.md",
-				"host": "github.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
 				"url": "https://github.com/rebuildup/homebrew-tap",
 				"host": "github.com",
 				"kind": "external",
@@ -2074,7 +2082,8 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/home/feed/github-activity.json"
+					"src/home/feed/github-activity.json",
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -2084,6 +2093,24 @@
 				"id": false,
 				"files": [
 					"src/home/feed/github-activity.json"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/hoxay/blob/main/README.md",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/portfolio/notion/snapshot.json"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/hoxay/releases",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -2332,6 +2359,15 @@
 					"src/home/feed/github-activity.json",
 					"src/projects/DotfilesIntroductionPage.tsx",
 					"src/projects/dotfiles.json"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/pomodoroom",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -2737,6 +2773,7 @@
 					"src/portfolio/publication/0.26.4/manifest.json",
 					"src/portfolio/publication/0.26.5/manifest.json",
 					"src/portfolio/publication/0.26.6/manifest.json",
+					"src/portfolio/publication/0.26.7/manifest.json",
 					"src/portfolio/publication/0.5.0/manifest.json",
 					"src/portfolio/publication/0.6.0/manifest.json",
 					"src/portfolio/publication/0.6.1/manifest.json",
@@ -2791,6 +2828,7 @@
 					"src/portfolio/publication/0.26.4/manifest.json",
 					"src/portfolio/publication/0.26.5/manifest.json",
 					"src/portfolio/publication/0.26.6/manifest.json",
+					"src/portfolio/publication/0.26.7/manifest.json",
 					"src/portfolio/publication/0.5.0/manifest.json",
 					"src/portfolio/publication/0.6.0/manifest.json",
 					"src/portfolio/publication/0.6.1/manifest.json",
@@ -2888,6 +2926,33 @@
 				"id": false,
 				"files": [
 					"src/keyboard/load.ts"
+				]
+			},
+			{
+				"url": "https://raw.githubusercontent.com/rebuildup/Ae_Border/0ca971781656bbac8cb45a4358e100b458526ef4/asset/Ae_Border.jpg",
+				"host": "raw.githubusercontent.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/portfolio/notion/snapshot.json"
+				]
+			},
+			{
+				"url": "https://raw.githubusercontent.com/rebuildup/Ae_Stretch/5c13a6d0edad8e7e3f9c51236c771e8a8274bfda/asset/20250109_stretch",
+				"host": "raw.githubusercontent.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/portfolio/notion/snapshot.json"
+				]
+			},
+			{
+				"url": "https://raw.githubusercontent.com/rebuildup/Ae_sep_color/c0a67ee629242cf1cecdde47bb07732475da4d18/assets/thumbnail.jpg",
+				"host": "raw.githubusercontent.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3558,6 +3623,24 @@
 				]
 			},
 			{
+				"url": "https://www.youtube.com/watch?v=-_uzbG410Cg",
+				"host": "www.youtube.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/portfolio/notion/snapshot.json"
+				]
+			},
+			{
+				"url": "https://www.youtube.com/watch?v=6vkz64v4IRc",
+				"host": "www.youtube.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/portfolio/notion/snapshot.json"
+				]
+			},
+			{
 				"url": "https://www.youtube.com/watch?v=6xtoFf0h8x4",
 				"host": "www.youtube.com",
 				"kind": "external",
@@ -3622,6 +3705,15 @@
 			},
 			{
 				"url": "https://www.youtube.com/watch?v=BQEQMC1sL1M",
+				"host": "www.youtube.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/portfolio/notion/snapshot.json"
+				]
+			},
+			{
+				"url": "https://www.youtube.com/watch?v=D0pItdcPWqE",
 				"host": "www.youtube.com",
 				"kind": "external",
 				"id": false,
@@ -3739,6 +3831,15 @@
 			},
 			{
 				"url": "https://www.youtube.com/watch?v=Rdrylnr6Vdc",
+				"host": "www.youtube.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/portfolio/notion/snapshot.json"
+				]
+			},
+			{
+				"url": "https://www.youtube.com/watch?v=SewXH0Bbm-c",
 				"host": "www.youtube.com",
 				"kind": "external",
 				"id": false,
@@ -3873,6 +3974,15 @@
 				]
 			},
 			{
+				"url": "https://www.youtube.com/watch?v=o9GxF_FLSQA",
+				"host": "www.youtube.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/portfolio/notion/snapshot.json"
+				]
+			},
+			{
 				"url": "https://www.youtube.com/watch?v=oqfjwzVYDc8",
 				"host": "www.youtube.com",
 				"kind": "external",
@@ -3892,6 +4002,15 @@
 			},
 			{
 				"url": "https://www.youtube.com/watch?v=rKprmWQP7l0",
+				"host": "www.youtube.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/portfolio/notion/snapshot.json"
+				]
+			},
+			{
+				"url": "https://www.youtube.com/watch?v=rq2WlOQa9zE",
 				"host": "www.youtube.com",
 				"kind": "external",
 				"id": false,
@@ -4029,6 +4148,15 @@
 			},
 			{
 				"url": "https://x.com/361do_design/status/1984262322828067072",
+				"host": "x.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/portfolio/notion/snapshot.json"
+				]
+			},
+			{
+				"url": "https://x.com/361do_design/status/2079195581831156023",
 				"host": "x.com",
 				"kind": "external",
 				"id": false,
@@ -4407,269 +4535,8 @@
 				]
 			},
 			{
-				"url": "https://youtu.be/6xtoFf0h8x4",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/73KhhTBE3Mk",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/9pNjS_Ahfjc",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/A1r3QpnS3GA",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
 				"url": "https://youtu.be/D0pItdcPWqE",
 				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/H-jr6SpAaE8",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/IcknittbbFw",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/Inr6kNzWMcA",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/KYRbEEMCam0",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/NjRVa41kHBs?si=VJ80CavaJRG34UNk",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/R1nFXZB9lG8",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/RGKhatEchrI",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/Rdrylnr6Vdc",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/SewXH0Bbm-c",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/V15m8WLGVwg",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/X7XddKpTolw",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/ZJsJ2ss4IBw",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/aSjeoaoBKPc",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/ay5stCLI9v4",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/c02NG9I1iO8",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/j-Ja7kV_S-I?si=GrrAnm7DefKbFrWL",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/o4yKnfV2YVs",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/oqfjwzVYDc8",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/qwlAC0qPMXI",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/syScwjPw57U",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/szUAV_gMLQY",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/vcUXmDwI7PQ",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/yr2bwYk0wAk",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtube.com/shorts/o9GxF_FLSQA",
-				"host": "youtube.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtube.com/shorts/rq2WlOQa9zE",
-				"host": "youtube.com",
 				"kind": "external",
 				"id": false,
 				"files": [
@@ -4700,13 +4567,305 @@
 	"approvedTransition": {
 		"addedPublicUrls": [],
 		"removedPublicUrls": [],
-		"addedExternalUrls": [],
-		"removedExternalUrls": [],
+		"addedExternalUrls": [
+			"https://github.com/rebuildup/Ae_Border",
+			"https://github.com/rebuildup/Ae_Stretch",
+			"https://github.com/rebuildup/NullOto",
+			"https://github.com/rebuildup/hoxay/blob/main/README.md",
+			"https://github.com/rebuildup/hoxay/releases",
+			"https://github.com/rebuildup/pomodoroom",
+			"https://raw.githubusercontent.com/rebuildup/Ae_Border/0ca971781656bbac8cb45a4358e100b458526ef4/asset/Ae_Border.jpg",
+			"https://raw.githubusercontent.com/rebuildup/Ae_Stretch/5c13a6d0edad8e7e3f9c51236c771e8a8274bfda/asset/20250109_stretch",
+			"https://raw.githubusercontent.com/rebuildup/Ae_sep_color/c0a67ee629242cf1cecdde47bb07732475da4d18/assets/thumbnail.jpg",
+			"https://www.youtube.com/watch?v=-_uzbG410Cg",
+			"https://www.youtube.com/watch?v=6vkz64v4IRc",
+			"https://www.youtube.com/watch?v=D0pItdcPWqE",
+			"https://www.youtube.com/watch?v=SewXH0Bbm-c",
+			"https://www.youtube.com/watch?v=o9GxF_FLSQA",
+			"https://www.youtube.com/watch?v=rq2WlOQa9zE",
+			"https://x.com/361do_design/status/2079195581831156023"
+		],
+		"removedExternalUrls": [
+			"https://github.com/ido-bata/ty-plus/releases/latest",
+			"https://github.com/rebuildup/herdr-t3/blob/main/README.md",
+			"https://youtu.be/6xtoFf0h8x4",
+			"https://youtu.be/73KhhTBE3Mk",
+			"https://youtu.be/9pNjS_Ahfjc",
+			"https://youtu.be/A1r3QpnS3GA",
+			"https://youtu.be/H-jr6SpAaE8",
+			"https://youtu.be/IcknittbbFw",
+			"https://youtu.be/Inr6kNzWMcA",
+			"https://youtu.be/KYRbEEMCam0",
+			"https://youtu.be/NjRVa41kHBs?si=VJ80CavaJRG34UNk",
+			"https://youtu.be/R1nFXZB9lG8",
+			"https://youtu.be/RGKhatEchrI",
+			"https://youtu.be/Rdrylnr6Vdc",
+			"https://youtu.be/SewXH0Bbm-c",
+			"https://youtu.be/V15m8WLGVwg",
+			"https://youtu.be/X7XddKpTolw",
+			"https://youtu.be/ZJsJ2ss4IBw",
+			"https://youtu.be/aSjeoaoBKPc",
+			"https://youtu.be/ay5stCLI9v4",
+			"https://youtu.be/c02NG9I1iO8",
+			"https://youtu.be/j-Ja7kV_S-I?si=GrrAnm7DefKbFrWL",
+			"https://youtu.be/o4yKnfV2YVs",
+			"https://youtu.be/oqfjwzVYDc8",
+			"https://youtu.be/qwlAC0qPMXI",
+			"https://youtu.be/syScwjPw57U",
+			"https://youtu.be/szUAV_gMLQY",
+			"https://youtu.be/vcUXmDwI7PQ",
+			"https://youtu.be/yr2bwYk0wAk",
+			"https://youtube.com/shorts/o9GxF_FLSQA",
+			"https://youtube.com/shorts/rq2WlOQa9zE"
+		],
 		"addedExternalHosts": [],
-		"removedExternalHosts": [],
+		"removedExternalHosts": [
+			"youtube.com"
+		],
 		"addedBoundaryPrefixes": [],
 		"removedBoundaryPrefixes": [],
 		"classificationChanges": [],
-		"findings": []
+		"findings": [
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://github.com/rebuildup/Ae_Border"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://github.com/rebuildup/Ae_Stretch"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://github.com/rebuildup/NullOto"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://github.com/rebuildup/hoxay/blob/main/README.md"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://github.com/rebuildup/hoxay/releases"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://github.com/rebuildup/pomodoroom"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://raw.githubusercontent.com/rebuildup/Ae_Border/0ca971781656bbac8cb45a4358e100b458526ef4/asset/Ae_Border.jpg"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://raw.githubusercontent.com/rebuildup/Ae_Stretch/5c13a6d0edad8e7e3f9c51236c771e8a8274bfda/asset/20250109_stretch"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://raw.githubusercontent.com/rebuildup/Ae_sep_color/c0a67ee629242cf1cecdde47bb07732475da4d18/assets/thumbnail.jpg"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://www.youtube.com/watch?v=-_uzbG410Cg"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://www.youtube.com/watch?v=6vkz64v4IRc"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://www.youtube.com/watch?v=D0pItdcPWqE"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://www.youtube.com/watch?v=SewXH0Bbm-c"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://www.youtube.com/watch?v=o9GxF_FLSQA"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://www.youtube.com/watch?v=rq2WlOQa9zE"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://x.com/361do_design/status/2079195581831156023"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://github.com/ido-bata/ty-plus/releases/latest"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://github.com/rebuildup/herdr-t3/blob/main/README.md"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://youtu.be/6xtoFf0h8x4"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://youtu.be/73KhhTBE3Mk"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://youtu.be/9pNjS_Ahfjc"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://youtu.be/A1r3QpnS3GA"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://youtu.be/H-jr6SpAaE8"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://youtu.be/IcknittbbFw"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://youtu.be/Inr6kNzWMcA"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://youtu.be/KYRbEEMCam0"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://youtu.be/NjRVa41kHBs?si=VJ80CavaJRG34UNk"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://youtu.be/R1nFXZB9lG8"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://youtu.be/RGKhatEchrI"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://youtu.be/Rdrylnr6Vdc"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://youtu.be/SewXH0Bbm-c"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://youtu.be/V15m8WLGVwg"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://youtu.be/X7XddKpTolw"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://youtu.be/ZJsJ2ss4IBw"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://youtu.be/aSjeoaoBKPc"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://youtu.be/ay5stCLI9v4"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://youtu.be/c02NG9I1iO8"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://youtu.be/j-Ja7kV_S-I?si=GrrAnm7DefKbFrWL"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://youtu.be/o4yKnfV2YVs"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://youtu.be/oqfjwzVYDc8"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://youtu.be/qwlAC0qPMXI"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://youtu.be/syScwjPw57U"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://youtu.be/szUAV_gMLQY"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://youtu.be/vcUXmDwI7PQ"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://youtu.be/yr2bwYk0wAk"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://youtube.com/shorts/o9GxF_FLSQA"
+			},
+			{
+				"code": "W003 external-url-removed",
+				"severity": "warn",
+				"message": "External URL removed: https://youtube.com/shorts/rq2WlOQa9zE"
+			},
+			{
+				"code": "W001 external-host-removed",
+				"severity": "warn",
+				"message": "External host no longer referenced: youtube.com"
+			}
+		]
 	}
 }

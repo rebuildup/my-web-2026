@@ -17,14 +17,14 @@ import {
 } from '../../../editorial/primitives/type/shared-styles.ts';
 import { reviewedDestination } from '../../data/exhibit.ts';
 import { isFacetDerivedRole } from '../../data/kind-labels.ts';
-import type { PortfolioAdjacent, PortfolioLink, PortfolioProject } from '../../data/schema.ts';
+import type { PortfolioAdjacent, PortfolioProject } from '../../data/schema.ts';
 import { FACET_LABEL, LINK_LABEL } from '../../data/vocabulary.ts';
 import { parseYouTubeVideoId, selectPortfolioVideo } from '../../media/facade.ts';
 import { PortfolioMarkdown } from '../Markdown.tsx';
 import { PortfolioVideoFacade } from '../PortfolioVideoFacade.tsx';
 import { ReviewedDestination } from '../ReviewedDestination.tsx';
 import { PortfolioMediaFigure } from '../lists/Media.tsx';
-import { PortfolioBody } from './PortfolioBody.tsx';
+import { PortfolioBody, authoredLinkUrls } from './PortfolioBody.tsx';
 import { PortfolioEvidenceNotice } from './PortfolioEvidenceNotice.tsx';
 
 /**
@@ -144,15 +144,14 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 		)
 			? null
 			: video;
+	const authoredUrls = authoredLinkUrls(project.bodyBlocks ?? []);
+	const generatedLinks = project.links.filter((link) => !authoredUrls.has(link.url));
 	const primaryLink =
-		project.links.find((link) => link.kind !== 'video') ??
-		(video === null ? (project.links[0] ?? null) : null);
-	// The Links chapter omits the primary CTA and the playable video,
-	// whether the video appears in the hero or the authored body.
-	const heroLinks = new Set<PortfolioLink>();
-	if (primaryLink) heroLinks.add(primaryLink);
-	if (video) heroLinks.add(video.link);
-	const sectionLinks = project.links.filter((link) => !heroLinks.has(link));
+		generatedLinks.find((link) => link.kind !== 'video') ??
+		(video === null ? (generatedLinks[0] ?? null) : null);
+	const sectionLinks = generatedLinks.filter(
+		(link) => link !== primaryLink && link !== video?.link,
+	);
 	const primaryDestination = primaryLink ? reviewedDestination(primaryLink.url) : undefined;
 	const primary = primaryLink ? (
 		<p className={css({ margin: '0', fontFamily: 'sans', fontSize: 'md' })}>

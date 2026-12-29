@@ -15,7 +15,7 @@
 | Publicly reachable URLs (surface + Static Assets) | 106 |
 | External hosts | 64 |
 | First-party hosts | 0 |
-| Approved transition | 48 finding(s) |
+| Approved transition | 6 finding(s) |
 | Verdict of the approved transition | **review** |
 
 ## Sitemap targets (what this release asks crawlers for)
@@ -258,9 +258,9 @@ Assets serve out of `public/`. Shrinking this list is what `E001` fails on.
 
 - (none)
 
-### Removed external hosts (1)
+### Removed external hosts (0)
 
-- `youtube.com`
+- (none)
 
 ### Added external HTTP boundary prefixes (0)
 
@@ -502,9 +502,9 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://raw.githubusercontent.com/rebuildup/Ae_sep_color/c0a67ee629242cf1cecdde47bb07732475da4d18/assets/thumbnail.jpg` | `raw.githubusercontent.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://raw.githubusercontent.com/rebuildup/key-map-kanata/06ac19ecf0da47c1c197a8eb3a54a5c9e191e195/win/kanata-jis.kbd` | `raw.githubusercontent.com` | external | `src/keyboard/sources/manifest.json` |
 | `https://raw.githubusercontent.com/rebuildup/key-map-kanata/0c02df504029d84bdaa145a70b2ac9719f5e9956/mac/kanata-us.kbd` | `raw.githubusercontent.com` | external | `src/keyboard/sources/manifest.json` |
-| `https://raw.githubusercontent.com/rebuildup/pc-setup/0367afd18370d26ce4894720052b53ec57d3351a/platforms/macos/kanata/install.sh` | `raw.githubusercontent.com` | external | `src/keyboard/sources/manifest.json` |
-| `https://raw.githubusercontent.com/rebuildup/pc-setup/0367afd18370d26ce4894720052b53ec57d3351a/platforms/macos/keyboard/onishi.json` | `raw.githubusercontent.com` | external | `src/keyboard/sources/manifest.json` |
-| `https://raw.githubusercontent.com/rebuildup/pc-setup/0367afd18370d26ce4894720052b53ec57d3351a/platforms/windows-11/keyboard/installKanata.ps1` | `raw.githubusercontent.com` | external | `src/keyboard/sources/manifest.json` |
+| `https://raw.githubusercontent.com/rebuildup/pc-setup/d76ae17d8b26bc14935d8693f7bdf584844e4bb0/platforms/macos/kanata/install.sh` | `raw.githubusercontent.com` | external | `src/keyboard/sources/manifest.json` |
+| `https://raw.githubusercontent.com/rebuildup/pc-setup/d76ae17d8b26bc14935d8693f7bdf584844e4bb0/platforms/macos/keyboard/onishi.json` | `raw.githubusercontent.com` | external | `src/keyboard/sources/manifest.json` |
+| `https://raw.githubusercontent.com/rebuildup/pc-setup/d76ae17d8b26bc14935d8693f7bdf584844e4bb0/platforms/windows-11/keyboard/installKanata.ps1` | `raw.githubusercontent.com` | external | `src/keyboard/sources/manifest.json` |
 | `https://rebuildup.github.io` | `rebuildup.github.io` | external | `src/portfolio/components/gallery/views.tsx`, `src/portfolio/notion/snapshot.json` |
 | `https://redirect-guard.invalid` | `redirect-guard.invalid` | external | `src/http/security/redirect.ts` |
 | `https://schema.org` | `schema.org` | external / id | `src/editorial/menu/Breadcrumbs.tsx`, `src/editorial/structured-data/types.ts` |
@@ -659,52 +659,10 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 
 ## Findings in the approved transition
 
-- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/Ae_Border
-- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/Ae_Stretch
-- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/NullOto
-- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/hoxay/blob/main/README.md
-- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/hoxay/releases
-- **WARN** `W002 external-url-added` External URL added: https://github.com/rebuildup/pomodoroom
-- **WARN** `W002 external-url-added` External URL added: https://raw.githubusercontent.com/rebuildup/Ae_Border/0ca971781656bbac8cb45a4358e100b458526ef4/asset/Ae_Border.jpg
-- **WARN** `W002 external-url-added` External URL added: https://raw.githubusercontent.com/rebuildup/Ae_Stretch/5c13a6d0edad8e7e3f9c51236c771e8a8274bfda/asset/20250109_stretch
-- **WARN** `W002 external-url-added` External URL added: https://raw.githubusercontent.com/rebuildup/Ae_sep_color/c0a67ee629242cf1cecdde47bb07732475da4d18/assets/thumbnail.jpg
-- **WARN** `W002 external-url-added` External URL added: https://www.youtube.com/watch?v=-_uzbG410Cg
-- **WARN** `W002 external-url-added` External URL added: https://www.youtube.com/watch?v=6vkz64v4IRc
-- **WARN** `W002 external-url-added` External URL added: https://www.youtube.com/watch?v=D0pItdcPWqE
-- **WARN** `W002 external-url-added` External URL added: https://www.youtube.com/watch?v=SewXH0Bbm-c
-- **WARN** `W002 external-url-added` External URL added: https://www.youtube.com/watch?v=o9GxF_FLSQA
-- **WARN** `W002 external-url-added` External URL added: https://www.youtube.com/watch?v=rq2WlOQa9zE
-- **WARN** `W002 external-url-added` External URL added: https://x.com/361do_design/status/2079195581831156023
-- **WARN** `W003 external-url-removed` External URL removed: https://github.com/ido-bata/ty-plus/releases/latest
-- **WARN** `W003 external-url-removed` External URL removed: https://github.com/rebuildup/herdr-t3/blob/main/README.md
-- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/6xtoFf0h8x4
-- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/73KhhTBE3Mk
-- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/9pNjS_Ahfjc
-- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/A1r3QpnS3GA
-- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/H-jr6SpAaE8
-- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/IcknittbbFw
-- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/Inr6kNzWMcA
-- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/KYRbEEMCam0
-- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/NjRVa41kHBs?si=VJ80CavaJRG34UNk
-- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/R1nFXZB9lG8
-- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/RGKhatEchrI
-- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/Rdrylnr6Vdc
-- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/SewXH0Bbm-c
-- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/V15m8WLGVwg
-- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/X7XddKpTolw
-- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/ZJsJ2ss4IBw
-- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/aSjeoaoBKPc
-- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/ay5stCLI9v4
-- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/c02NG9I1iO8
-- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/j-Ja7kV_S-I?si=GrrAnm7DefKbFrWL
-- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/o4yKnfV2YVs
-- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/oqfjwzVYDc8
-- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/qwlAC0qPMXI
-- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/syScwjPw57U
-- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/szUAV_gMLQY
-- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/vcUXmDwI7PQ
-- **WARN** `W003 external-url-removed` External URL removed: https://youtu.be/yr2bwYk0wAk
-- **WARN** `W003 external-url-removed` External URL removed: https://youtube.com/shorts/o9GxF_FLSQA
-- **WARN** `W003 external-url-removed` External URL removed: https://youtube.com/shorts/rq2WlOQa9zE
-- **WARN** `W001 external-host-removed` External host no longer referenced: youtube.com
+- **WARN** `W002 external-url-added` External URL added: https://raw.githubusercontent.com/rebuildup/pc-setup/d76ae17d8b26bc14935d8693f7bdf584844e4bb0/platforms/macos/kanata/install.sh
+- **WARN** `W002 external-url-added` External URL added: https://raw.githubusercontent.com/rebuildup/pc-setup/d76ae17d8b26bc14935d8693f7bdf584844e4bb0/platforms/macos/keyboard/onishi.json
+- **WARN** `W002 external-url-added` External URL added: https://raw.githubusercontent.com/rebuildup/pc-setup/d76ae17d8b26bc14935d8693f7bdf584844e4bb0/platforms/windows-11/keyboard/installKanata.ps1
+- **WARN** `W003 external-url-removed` External URL removed: https://raw.githubusercontent.com/rebuildup/pc-setup/0367afd18370d26ce4894720052b53ec57d3351a/platforms/macos/kanata/install.sh
+- **WARN** `W003 external-url-removed` External URL removed: https://raw.githubusercontent.com/rebuildup/pc-setup/0367afd18370d26ce4894720052b53ec57d3351a/platforms/macos/keyboard/onishi.json
+- **WARN** `W003 external-url-removed` External URL removed: https://raw.githubusercontent.com/rebuildup/pc-setup/0367afd18370d26ce4894720052b53ec57d3351a/platforms/windows-11/keyboard/installKanata.ps1
 

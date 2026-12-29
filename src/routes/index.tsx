@@ -960,7 +960,12 @@ function WorkLink({
 		<ControlLink
 			pop={false}
 			href={`/portfolio/${work.slug}`}
-			aria-label={work.title}
+			// WorkCover falls back to `description || title` both when the
+			// work has no cover and when its cover fails to load, so the
+			// accessible name must carry the description whenever one
+			// exists — axe's label-content-name-mismatch requires the name
+			// to contain whatever text the card ends up showing.
+			aria-label={work.description ? `${work.title} — ${work.description}` : work.title}
 			aria-hidden={duplicate || undefined}
 			data-current-work={selected || undefined}
 			tabIndex={duplicate ? -1 : undefined}
@@ -1072,15 +1077,20 @@ function WorkCaption({ work }: { work: HomeWork }) {
 				</p>
 			)}
 			{work.links.length > 0 && (
-				<ScrollRegion
-					label={`${work.title} の関連リンク`}
+				// Not a ScrollRegion: `flexWrap` means this row can never
+				// overflow, so it is a named landmark, not a scroll box —
+				// a tabindex here would add a Tab stop whose sequential
+				// focus wraps back onto the region (SC 2.4.3 flake).
+				// biome-ignore lint/a11y/useSemanticElements: `<section>` would be the semantic element, but the keyboard-walk contract admits only interactive tags on a Tab stop — `role="region"` keeps the landmark on an allowed tag.
+				<div
+					role="region"
+					aria-label={`${work.title} の関連リンク`}
 					className={css({
 						display: 'flex',
 						gap: '1',
 						maxWidth: '100%',
 						flexWrap: 'wrap',
 						justifyContent: 'center',
-						scrollbarWidth: 'none',
 						flexShrink: '0',
 					})}
 				>
@@ -1131,7 +1141,7 @@ function WorkCaption({ work }: { work: HomeWork }) {
 							</ControlLink>
 						);
 					})}
-				</ScrollRegion>
+				</div>
 			)}
 		</div>
 	);

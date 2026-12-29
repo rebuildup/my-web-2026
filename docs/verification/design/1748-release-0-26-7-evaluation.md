@@ -18,7 +18,7 @@
 | Home 重なり | settle 後 33.0px(1280)/21.0px(390) | 同値 | **一致** |
 | /now vs /activity 日付 | 観測日 2026-12-28 で一致 | 同じく一致（seed データでも同規則） | **一致** |
 | overflowX / undefined / NaN | 全 14 route × 2 viewport で 0 | 同じく 0 | **一致** |
-| /activity 情報量 | len 3832 / links 163 / imgs 73 | len 1361 / links 65 / imgs 24 | **要注意** — seeded local D1 の activity feed が production より疎。データ差の可能性が高いが、release 前に production bindings での再確認を推奨（下記 §3） |
+| /activity 情報量 | len 3487 / links 148 / 全件フラット表示 | len 1163 / links 50 / 近況5件 + archive 20件/頁 pager + 年 facet | **仕様変更（退行ではない）** — `ba7c0925c` 系の再設計面。`MY_WEB_2026_DATA_SOURCE=production-readonly` の dev server で production D1/R2 を読んで再計測: 次へ操作で全頁を巡回し **74/74 slug** が `/portfolio/` リンクとして存在することを確認。prod が `2026-01-01` と出す箇所は candidate では Notion 著作 `periodLabel`（`2026` / `2025.11.08 公開`）を表示 — 年精度の仮日付ではなく著者記述を出す方が faithful |
 | /about 画像 | imgs 2 | imgs 16 | candidate 側が豊富（退行ではない） |
 | /links | len 906 / extLinks 15 | len 462 / extLinks 15 | 外部リンク数は一致。本文量差は seed/構成差の範囲 |
 
@@ -34,7 +34,7 @@
 ## 3. 未解決・要フォロー
 
 1. **v2 実画像レビュー（人間ゲート）**: `1748-shots@91370d32d` の 148 枚。DOM sweep は全緑だが、組版・余白・cover の意味は監督目視が必要。
-2. **/activity の production 突合**: seed local D1 と production D1 の feed 量差を、release 前に remoteBindings または production read で再計測する。
+2. ~~**/activity の production 突合**~~ → **解消**: `dev:production-data`（production-readonly bindings）で再計測し、pager 全頁巡回で **74/74 slug** の存在を確認。差分は seeded D1 ではなく面の再設計（近況+archive pager + 年 facet + 著作 periodLabel）由来。
 3. **develop view の文字カード混在**: 監査が「白い文字カードとサムネイルカードの混在、行の間延び」を残課題として指摘。v2 とは独立の一覧面の課題であり、本 release のブロッカーとするかは監督判断。
 4. **multislicer §07**: CMS links に GitHub repo が無く 3 件表示 — Notion 側の人間編集待ち（コード外）。
 

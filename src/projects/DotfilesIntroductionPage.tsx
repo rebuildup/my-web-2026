@@ -342,7 +342,7 @@ function SnapshotStatus({ view }: { readonly view: ProjectIntroductionView }) {
  *      rail, one tick per allowlisted `layout.structure` entry — the
  *      old separate directory box is gone).
  *   2. 操作 — three entries of the tree carry what they MANAGE and
- *      what they USE (home/ → $HOME link, agents/ → sibling
+ *      what they USE (home/ → $HOME link, agent-config/ → sibling
  *      submodule pins of Claude Code / Codex / OpenCode, script/ →
  *      the launcher and the Infisical runtime injection), each
  *      annotated with its upstream README section.
@@ -454,7 +454,7 @@ function StructureSection({
 /**
  * One tree entry's operation — what that path manages/uses. Only the
  * three paths the snapshot's own README text names are annotated
- * (home/ mirrors $HOME; agents/ pins the sibling submodules;
+ * (home/ mirrors $HOME; agent-config/ pins the sibling submodules;
  * script/agent.ts is the launcher and script/with-secrets the
  * Infisical wrapper); the remaining allowlisted entries render as
  * plain rows. Each annotation links into the upstream README section
@@ -479,7 +479,7 @@ function TreeNote({
 			</div>
 		);
 	}
-	if (entry === 'agents') {
+	if (entry === 'agent-config') {
 		return (
 			<div className={css({ marginBlockStart: '2' })}>
 				<p className={bodyTextClassName}>

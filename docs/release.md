@@ -1,7 +1,7 @@
 # Release
 
-> my-web-2026 release workflow. The authorization boundaries (release
-> PR merge human gate, merge authorization boundary) are codified in
+> my-web-2026 release workflow. Ticket integration and the release
+> approval gate are codified in
 > [`AGENTS.md` §6](../AGENTS.md#6-sprint-workflow).
 
 ## Cadence
@@ -11,9 +11,9 @@ is the sole current-version source; release branches are named `release-x-y-z` a
 `pnpm run version:check` rejects a branch/version mismatch. Historical release numbers
 below remain literal records.
 
-- One sprint = one week.
-- One sprint = one target semantic version = one release branch
-  `release-x-y-z`.
+- A weekly sprint targets one minor release. Each version has one
+  `release-x-y-z` branch. Independent patches need not wait for the
+  weekly release (see [Patch releases](#patch-releases)).
 - 0.1.0 Foundation was released on 2026-09-11.
 - 0.2.0 Public Preview was released on 2026-09-19.
 - 0.3.0 Editorial Reactions was released on 2026-09-20.
@@ -529,10 +529,21 @@ the policy; individual Tool tickets follow the convention in
 
 ## Patch releases
 
-Emergency / critical-security patch releases follow the same path —
-they create `release-x-y-z` from the current `main`, land the fix
-in a normal ticket PR, and merge the release PR. `main` is never
-updated directly.
+Cut a patch from the latest `main` for a coherent change, such as one
+page refresh. Do not wait for unrelated pages or the weekly minor.
+Use the same version and publication staging, one PR per independent
+ticket, applicable checks and specialist reviews, and verified landing
+as in the sprint cycle. Retarget existing tickets to the patch branch
+and recheck the new base before landing. No separate owner approval is
+required for ordinary ticket integration.
+
+Run steps 8 and 9, freeze the candidate, verify Phase A and review the
+actual rendered pages. Obtain explicit owner approval for release merge,
+tag and publication. Merge into `main`, tag the merge commit, verify
+Phase B attestation and bytes against the tag target, then publish the
+GitHub Release with its SBOM and verified manifest and run production
+smoke checks. Emergency patches follow the same gates. Never update
+`main` directly.
 
 ## Post-release
 

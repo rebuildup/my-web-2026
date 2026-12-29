@@ -296,6 +296,27 @@ describe('the negative control: an upstream that did not change', () => {
 });
 
 describe('the negative controls: an upstream that cannot be read', () => {
+	it('reports only HTTP status and confirmed rate limits without advancing the snapshot', async () => {
+		const sourcesRoot = snapshotFixture();
+		const before = readBytes(sourcesRoot, 'manifest.json');
+
+		for (const [status, remaining, expected] of [
+			[403, '0', '403-rate-limited'],
+			[403, '1', '403'],
+			[429, '1', '429-rate-limited'],
+			[503, '0', '503'],
+		]) {
+			const fetchImpl = async () =>
+				new Response('private detail', { status, headers: { 'x-ratelimit-remaining': remaining } });
+			await assert.rejects(syncKeyboardLayout({ sourcesRoot, fetchImpl }), {
+				kind: FAILURE_KINDS.ERROR,
+				code: `github-api-status-${expected}`,
+				message: `github-api-status-${expected}`,
+			});
+			assert.deepEqual(readBytes(sourcesRoot, 'manifest.json'), before);
+		}
+	});
+
 	it('reports `unavailable` and leaves the committed snapshot alone', async () => {
 		const sourcesRoot = snapshotFixture();
 		const before = readBytes(sourcesRoot, 'manifest.json');

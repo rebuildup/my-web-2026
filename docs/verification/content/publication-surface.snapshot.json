@@ -2983,7 +2983,7 @@
 				]
 			},
 			{
-				"url": "https://raw.githubusercontent.com/rebuildup/pc-setup/0367afd18370d26ce4894720052b53ec57d3351a/platforms/macos/kanata/install.sh",
+				"url": "https://raw.githubusercontent.com/rebuildup/pc-setup/d76ae17d8b26bc14935d8693f7bdf584844e4bb0/platforms/macos/kanata/install.sh",
 				"host": "raw.githubusercontent.com",
 				"kind": "external",
 				"id": false,
@@ -2992,7 +2992,7 @@
 				]
 			},
 			{
-				"url": "https://raw.githubusercontent.com/rebuildup/pc-setup/0367afd18370d26ce4894720052b53ec57d3351a/platforms/macos/keyboard/onishi.json",
+				"url": "https://raw.githubusercontent.com/rebuildup/pc-setup/d76ae17d8b26bc14935d8693f7bdf584844e4bb0/platforms/macos/keyboard/onishi.json",
 				"host": "raw.githubusercontent.com",
 				"kind": "external",
 				"id": false,
@@ -3001,7 +3001,7 @@
 				]
 			},
 			{
-				"url": "https://raw.githubusercontent.com/rebuildup/pc-setup/0367afd18370d26ce4894720052b53ec57d3351a/platforms/windows-11/keyboard/installKanata.ps1",
+				"url": "https://raw.githubusercontent.com/rebuildup/pc-setup/d76ae17d8b26bc14935d8693f7bdf584844e4bb0/platforms/windows-11/keyboard/installKanata.ps1",
 				"host": "raw.githubusercontent.com",
 				"kind": "external",
 				"id": false,

@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { DotfilesIntroductionPage } from './DotfilesIntroductionPage.tsx';
+import snapshotData from './dotfiles.json';
 import { getDotfilesIntroduction } from './snapshot.ts';
 
 /**
@@ -29,7 +30,7 @@ import { getDotfilesIntroduction } from './snapshot.ts';
  *     summary, the full record sits inside a disclosure;
  *   - external links keep their `target` / `rel` contract.
  */
-const BASE_NOW = Date.parse('2026-10-20T12:00:00.000Z');
+const BASE_NOW = Date.parse(snapshotData.verifiedAt) + 60_000;
 
 describe('DotfilesIntroductionPage composition (#1526)', () => {
 	const view = getDotfilesIntroduction(BASE_NOW);
@@ -70,8 +71,8 @@ describe('DotfilesIntroductionPage composition (#1526)', () => {
 		// Acquisition facts — the pinned revision and the verification
 		// dates — live ONLY in the provenance disclosure now; the hero
 		// keeps the state, not the record.
-		expect(hero).not.toContain('README @ 237af59');
-		expect(hero).not.toContain('最終確認 2026-10-20');
+		expect(hero).not.toContain(`README @ ${snapshotData.source.commitSha.slice(0, 7)}`);
+		expect(hero).not.toContain(`最終確認 ${snapshotData.verifiedAt.slice(0, 10)}`);
 	});
 
 	it('keeps the English lead quote inside the provenance disclosure (Issue #1601 re-audit)', () => {
@@ -121,7 +122,7 @@ describe('DotfilesIntroductionPage composition (#1526)', () => {
 		for (const entry of [
 			'.infisical.json',
 			'config',
-			'agents',
+			'agent-config',
 			'home',
 			'script',
 			'docs',
@@ -152,8 +153,8 @@ describe('DotfilesIntroductionPage composition (#1526)', () => {
 		const provIndex = html.indexOf('dotfiles-provenance-heading');
 		const provenance = html.slice(provIndex);
 		// The pinned revision + last-verified date are visible collapsed.
-		expect(provenance).toContain('README @ 237af59');
-		expect(provenance).toContain('最終確認 2026-10-20');
+		expect(provenance).toContain(`README @ ${snapshotData.source.commitSha.slice(0, 7)}`);
+		expect(provenance).toContain(`最終確認 ${snapshotData.verifiedAt.slice(0, 10)}`);
 		// The full record is progressive disclosure, not a body-weight table.
 		expect(provenance).toContain('<details');
 		expect(provenance).toContain('README blob');
@@ -164,7 +165,7 @@ describe('DotfilesIntroductionPage composition (#1526)', () => {
 		['GitHub で最新版を見る', 'https://github.com/rebuildup/dotfiles'],
 		[
 			'掲載時の README',
-			'https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md',
+			`https://github.com/rebuildup/dotfiles/blob/${snapshotData.source.commitSha}/README.md`,
 		],
 	])('links %s to its exact destination', (label, href) => {
 		const link = html.match(new RegExp(`<a\\b[^>]* aria-label="${label}"[^>]*>`))?.[0];

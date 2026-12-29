@@ -1,5 +1,6 @@
 import { SELF } from 'cloudflare:test';
 import { beforeAll, describe, expect, it } from 'vitest';
+import snapshotData from '../../../src/projects/dotfiles.json';
 
 /**
  * `/projects/dotfiles` SSR contract (Issue #621).
@@ -48,9 +49,9 @@ describe('/projects/dotfiles (Issue #621)', () => {
 		expect(page.html).toContain('README commit');
 		expect(page.html).toContain('README blob');
 		expect(page.html).toContain('last verified');
-		expect(page.html).toContain('237af590cca2afe48ccd47ff3f81538d2297899c');
+		expect(page.html).toContain(snapshotData.source.commitSha);
 		expect(page.html).toContain(
-			'https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md',
+			`https://github.com/rebuildup/dotfiles/blob/${snapshotData.source.commitSha}/README.md`,
 		);
 	});
 

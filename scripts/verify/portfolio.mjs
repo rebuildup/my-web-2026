@@ -17,7 +17,7 @@
  *   B. PUBLIC contract — what `/portfolio` and `/portfolio/<slug>`
  *      actually render, i.e. the D1 row AFTER `mergeCmsAuthoring`
  *      with the committed Notion snapshot (ADR-0018 §2.7/§2.11). The
- *      merge runs the SAME `src/portfolio/data/cms-merge.ts` code the
+ *      merge runs the SAME `src/portfolio/notion/cms-merge.ts` code the
  *      Worker runs — this script does not restate the rules. The
  *      #78-era acceptance fields are checked here: title / summary /
  *      period_start, a legal role, ≥1 link, ≥1 media.
@@ -93,7 +93,7 @@ if (target !== 'local' && target !== 'production') {
 // leaf-safe under Node's type stripping (type-only or `.ts`-explicit
 // imports), which is why the verifier cannot drift from the runtime.
 const { publicProjects } = await import('../../src/portfolio/notion/publish.ts');
-const { mergeCmsAuthoring } = await import('../../src/portfolio/data/cms-merge.ts');
+const { mergeCmsAuthoring } = await import('../../src/portfolio/notion/cms-merge.ts');
 const { isFacetDerivedRole } = await import('../../src/portfolio/data/kind-labels.ts');
 
 const snapshotDocument = JSON.parse(

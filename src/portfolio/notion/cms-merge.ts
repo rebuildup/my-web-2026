@@ -4,8 +4,8 @@ import {
 	linkifyBareUrlLines,
 	withoutCanonicalLinkItems,
 	withoutRepeatedLines,
-} from './exhibit.ts';
-import type { PortfolioProject } from './schema.ts';
+} from '../data/exhibit.ts';
+import type { PortfolioProject } from '../data/schema.ts';
 
 /**
  * The authoring-field merge between a D1 row and the CMS record of the

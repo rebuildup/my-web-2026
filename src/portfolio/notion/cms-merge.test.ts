@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import type { PortfolioLink, PortfolioProject } from '../data/schema.ts';
 import { mergeCmsAuthoring } from './cms-merge.ts';
-import type { PortfolioLink, PortfolioProject } from './schema.ts';
 
 /**
  * Counterexample suite for the D1↔CMS authoring merge (Issue #1748

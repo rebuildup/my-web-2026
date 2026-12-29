@@ -56,7 +56,9 @@ describe('CommissionPage', () => {
 		const statusStart = html.indexOf('data-testid="commission-status"');
 		const mainStart = html.indexOf('<main');
 		expect(statusStart).toBeGreaterThan(heroStart);
-		expect(statusStart).toBeLessThan(mainStart);
+		expect(mainStart).toBeGreaterThanOrEqual(0);
+		expect(heroStart).toBeGreaterThan(mainStart);
+		expect(statusStart).toBeLessThan(html.indexOf('</section>', heroStart));
 	});
 
 	it('renders no form and no input affordance', () => {

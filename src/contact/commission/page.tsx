@@ -401,24 +401,24 @@ export function CommissionPage() {
 	return (
 		<>
 			<SkipLink />
-			<PageHero
-				labelledBy="commission-hero-title"
-				title="制作依頼"
-				titleEn="Commission"
-				description="Web 開発・アプリケーション開発・映像制作の分野と、これまでの作品を紹介します。"
-				asideLabel="受付状況 / Intake status"
-				aside={<StatusPanel />}
-			>
-				{/* Issue #1298 — the entry names the three service domains
+			<main id="main">
+				<PageHero
+					labelledBy="commission-hero-title"
+					title="制作依頼"
+					titleEn="Commission"
+					description="Web 開発・アプリケーション開発・映像制作の分野と、これまでの作品を紹介します。"
+					asideLabel="受付状況 / Intake status"
+					aside={<StatusPanel />}
+				>
+					{/* Issue #1298 — the entry names the three service domains
 				    up front so the suspended-intake status reads as "this
 				    scope, currently paused" rather than a dead end. */}
-				<Cluster gap="2" className={css({ marginBlockStart: '6' })}>
-					<Badge>Web 開発</Badge>
-					<Badge>アプリケーション開発</Badge>
-					<Badge>映像制作</Badge>
-				</Cluster>
-			</PageHero>
-			<main id="main">
+					<Cluster gap="2" className={css({ marginBlockStart: '6' })}>
+						<Badge>Web 開発</Badge>
+						<Badge>アプリケーション開発</Badge>
+						<Badge>映像制作</Badge>
+					</Cluster>
+				</PageHero>
 				<ServicesSection />
 				<ProcessSection />
 				<RequirementsSection />

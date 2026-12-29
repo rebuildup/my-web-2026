@@ -88,13 +88,13 @@ export function ActivityPage({ timeline }: { timeline: ActivityTimeline }) {
 	return (
 		<>
 			<SkipLink />
-			<PageHero
-				labelledBy="activity-hero-title"
-				title={ACTIVITY_TITLE}
-				titleEn="Activity"
-				description={ACTIVITY_DESCRIPTION}
-			/>
 			<main id="main">
+				<PageHero
+					labelledBy="activity-hero-title"
+					title={ACTIVITY_TITLE}
+					titleEn="Activity"
+					description={ACTIVITY_DESCRIPTION}
+				/>
 				{populated ? (
 					<>
 						<PageSection

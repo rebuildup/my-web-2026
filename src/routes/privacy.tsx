@@ -16,8 +16,8 @@ import { PrivacyRegistry } from '../home/privacy/registry.tsx';
  * page title, which the owner read as a main element treated
  * inconsistently (report 2026-12-17).
  *
- * Chrome convention matches `/now`: `PublicNav` + `PageHero` +
- * `<main id="main">`. Breadcrumb chrome stays unmounted — the
+ * The page hero and registry share the main landmark.
+ * Breadcrumb chrome stays unmounted — the
  * structured-data contract (`src/editorial/structured-data/
  * contract.json`) records `/privacy` as a minimal composition
  * that emits no JSON-LD; adding the chain is a separate decision.
@@ -60,7 +60,7 @@ export const Route = createFileRoute('/privacy')({
 function PrivacyRoute() {
 	const notice = Route.useLoaderData();
 	return (
-		<>
+		<main id="main">
 			<PageHero
 				labelledBy="privacy-hero-title"
 				eyebrow="/privacy"
@@ -68,9 +68,7 @@ function PrivacyRoute() {
 				titleEn="Data and retention"
 				description="このサイトが保存するデータ、保持期間、削除方法、第三者への送信を一覧にしています。"
 			/>
-			<main id="main">
-				<PrivacyRegistry {...notice} />
-			</main>
-		</>
+			<PrivacyRegistry {...notice} />
+		</main>
 	);
 }

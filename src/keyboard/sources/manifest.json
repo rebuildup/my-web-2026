@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "syncedAt": "2026-12-27T11:25:07.285Z",
+  "syncedAt": "2026-12-29T07:56:32.813Z",
   "sources": [
     {
       "id": "mac-kanata",
@@ -29,37 +29,37 @@
     {
       "id": "onishi-json",
       "repository": "rebuildup/pc-setup",
-      "ref": "0367afd18370d26ce4894720052b53ec57d3351a",
+      "ref": "d76ae17d8b26bc14935d8693f7bdf584844e4bb0",
       "path": "platforms/macos/keyboard/onishi.json",
       "role": "repository-latest",
-      "url": "https://raw.githubusercontent.com/rebuildup/pc-setup/0367afd18370d26ce4894720052b53ec57d3351a/platforms/macos/keyboard/onishi.json",
+      "url": "https://raw.githubusercontent.com/rebuildup/pc-setup/d76ae17d8b26bc14935d8693f7bdf584844e4bb0/platforms/macos/keyboard/onishi.json",
       "sha256": "e3c199ce93d3f2cd181f56bc7d26ac2618326d81434bc52f8d6e6397b4e01a8e",
       "bytes": 2479,
-      "fetchedAt": "2026-12-27T11:25:07.285Z",
+      "fetchedAt": "2026-12-29T07:56:32.813Z",
       "platform": "macos"
     },
     {
       "id": "pc-setup-install",
       "repository": "rebuildup/pc-setup",
-      "ref": "0367afd18370d26ce4894720052b53ec57d3351a",
+      "ref": "d76ae17d8b26bc14935d8693f7bdf584844e4bb0",
       "path": "platforms/macos/kanata/install.sh",
       "role": "repository-latest",
-      "url": "https://raw.githubusercontent.com/rebuildup/pc-setup/0367afd18370d26ce4894720052b53ec57d3351a/platforms/macos/kanata/install.sh",
+      "url": "https://raw.githubusercontent.com/rebuildup/pc-setup/d76ae17d8b26bc14935d8693f7bdf584844e4bb0/platforms/macos/kanata/install.sh",
       "sha256": "aceef075adcc4e8a0743e3421e9f9a41b2b293047047e887f801fcb7a2b2fa3a",
       "bytes": 5818,
-      "fetchedAt": "2026-12-27T11:25:07.285Z",
+      "fetchedAt": "2026-12-29T07:56:32.813Z",
       "usedFor": "adoption-ref"
     },
     {
       "id": "pc-setup-win-install",
       "repository": "rebuildup/pc-setup",
-      "ref": "0367afd18370d26ce4894720052b53ec57d3351a",
+      "ref": "d76ae17d8b26bc14935d8693f7bdf584844e4bb0",
       "path": "platforms/windows-11/keyboard/installKanata.ps1",
       "role": "repository-latest",
-      "url": "https://raw.githubusercontent.com/rebuildup/pc-setup/0367afd18370d26ce4894720052b53ec57d3351a/platforms/windows-11/keyboard/installKanata.ps1",
+      "url": "https://raw.githubusercontent.com/rebuildup/pc-setup/d76ae17d8b26bc14935d8693f7bdf584844e4bb0/platforms/windows-11/keyboard/installKanata.ps1",
       "sha256": "2269a3d3343fed4933209410848a75e3ea2f81959441e5deab2a7009c2637bf5",
       "bytes": 7732,
-      "fetchedAt": "2026-12-27T11:25:07.285Z",
+      "fetchedAt": "2026-12-29T07:56:32.813Z",
       "usedFor": "adoption-ref"
     }
   ],

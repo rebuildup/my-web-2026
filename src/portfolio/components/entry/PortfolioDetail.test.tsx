@@ -258,6 +258,62 @@ describe('PortfolioDetail — hero/§07 link deduplication (Issue #1748 re-audit
 		displayOrder: 2,
 	};
 
+	it.each([false, true])('keeps only the authored destinations (ordered=%s)', (ordered) => {
+		const html = renderToStaticMarkup(
+			<PortfolioDetail
+				project={project({
+					links: [repoLink, xLink],
+					bodyBlocks: [
+						{ type: 'link', url: repoLink.url, label: 'Authored repository' },
+						{ type: 'list', ordered, items: [`[Social](${xLink.url})`] },
+					],
+				})}
+				adjacent={adjacent}
+			/>,
+		);
+		expect(html.split(`href="${repoLink.url}"`)).toHaveLength(2);
+		expect(html.split(`href="${xLink.url}"`)).toHaveLength(2);
+		expect(html).toContain('Authored repository');
+		expect(html).toContain('Social');
+		expect(html).not.toContain('id="portfolio-section-links"');
+	});
+
+	it('retains repeated authored links and ignores code samples', () => {
+		const block = { type: 'link' as const, url: repoLink.url, label: 'Source' };
+		const html = renderToStaticMarkup(
+			<PortfolioDetail
+				project={project({
+					links: [repoLink, xLink],
+					bodyBlocks: [
+						block,
+						block,
+						{ type: 'list', ordered: false, items: [`\`[Example](${xLink.url})\``] },
+					],
+				})}
+				adjacent={adjacent}
+			/>,
+		);
+		expect(html.split(`href="${repoLink.url}"`)).toHaveLength(3);
+		expect(html.split(`href="${xLink.url}"`)).toHaveLength(2);
+	});
+
+	it('keeps generated links when the authored links are part of prose', () => {
+		const html = renderToStaticMarkup(
+			<PortfolioDetail
+				project={project({
+					links: [repoLink, xLink],
+					bodyBlocks: [
+						{ type: 'paragraph', markdown: `See [source](${repoLink.url}) for details.` },
+						{ type: 'list', ordered: false, items: [`Follow [social](${xLink.url}) for updates.`] },
+					],
+				})}
+				adjacent={adjacent}
+			/>,
+		);
+		expect(html.split(`href="${repoLink.url}"`)).toHaveLength(3);
+		expect(html.split(`href="${xLink.url}"`)).toHaveLength(3);
+	});
+
 	it('keeps repeated authored videos without adding a generated copy', () => {
 		const block = { type: 'video' as const, url: 'https://youtu.be/abcdefghijk', label: 'Demo' };
 		const html = renderToStaticMarkup(

@@ -4,8 +4,9 @@ import { Stack } from '../../../editorial/primitives/layout/Flow.tsx';
 import { eyebrowMonoXs } from '../../../editorial/primitives/type/shared-styles.ts';
 import { reviewedDestination } from '../../data/exhibit.ts';
 import type { PortfolioBodyBlock, PortfolioMedia } from '../../data/schema.ts';
+import { classifyHref, parseMarkdown } from '../../markdown/lexer.ts';
 import { composeVideoEmbedUrl, parseYouTubeVideoId } from '../../media/facade.ts';
-import { PortfolioMarkdown, headingClass } from '../Markdown.tsx';
+import { DEFAULT_SITE_ORIGIN, PortfolioMarkdown, headingClass } from '../Markdown.tsx';
 import { PortfolioVideoFacade } from '../PortfolioVideoFacade.tsx';
 import { ReviewedDestination } from '../ReviewedDestination.tsx';
 import { PortfolioMediaFigure } from '../lists/Media.tsx';
@@ -103,6 +104,29 @@ function BodyLink({ label, url, kind }: { label: string; url: string; kind: 'lin
 	);
 }
 
+function listMarkdown(block: Extract<PortfolioBodyBlock, { type: 'list' }>): string {
+	return block.items.map((item, i) => `${block.ordered ? `${i + 1}.` : '-'} ${item}`).join('\n');
+}
+
+// Only standalone destinations replace generated links. A prose mention or code sample is not a CTA.
+export function authoredLinkUrls(blocks: readonly PortfolioBodyBlock[]): ReadonlySet<string> {
+	const urls = new Set<string>();
+	for (const block of blocks) {
+		if (block.type === 'link') urls.add(block.url);
+		if (block.type !== 'list') continue;
+		for (const list of parseMarkdown(listMarkdown(block))) {
+			if (list.kind !== 'list') continue;
+			for (const item of list.items) {
+				const [link] = item;
+				if (item.length !== 1 || link?.kind !== 'link') continue;
+				const verdict = classifyHref(link.href, DEFAULT_SITE_ORIGIN);
+				if (verdict.outcome === 'allowed') urls.add(verdict.href);
+			}
+		}
+	}
+	return urls;
+}
+
 export function PortfolioBody({ blocks, media }: PortfolioBodyProps) {
 	const mediaByKey = new Map(media.map((entry) => [entry.r2Key, entry]));
 	return (
@@ -116,12 +140,8 @@ export function PortfolioBody({ blocks, media }: PortfolioBodyProps) {
 						return <PortfolioMarkdown key={key} source={block.markdown} />;
 					case 'quote':
 						return <PortfolioMarkdown key={key} source={`> ${block.markdown}`} />;
-					case 'list': {
-						const source = block.ordered
-							? block.items.map((item, itemIndex) => `${itemIndex + 1}. ${item}`).join('\n')
-							: block.items.map((item) => `- ${item}`).join('\n');
-						return <PortfolioMarkdown key={key} source={source} />;
-					}
+					case 'list':
+						return <PortfolioMarkdown key={key} source={listMarkdown(block)} />;
 					case 'code': {
 						const fence = block.language ? `\`\`\`${block.language}` : '```';
 						return <PortfolioMarkdown key={key} source={`${fence}\n${block.code}\n\`\`\``} />;

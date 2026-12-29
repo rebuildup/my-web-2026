@@ -919,7 +919,7 @@ function WorkCover({ work, thumbnail = false }: { work: HomeWork; thumbnail?: bo
 				data-cover-title=""
 				className={css(noteSansSm, { overflowWrap: 'anywhere', textWrap: 'pretty' })}
 			>
-				{thumbnail ? work.title : work.description || work.title}
+				{work.title}
 			</span>
 		);
 	const image = {
@@ -960,12 +960,7 @@ function WorkLink({
 		<ControlLink
 			pop={false}
 			href={`/portfolio/${work.slug}`}
-			// WorkCover falls back to `description || title` both when the
-			// work has no cover and when its cover fails to load, so the
-			// accessible name must carry the description whenever one
-			// exists — axe's label-content-name-mismatch requires the name
-			// to contain whatever text the card ends up showing.
-			aria-label={work.description ? `${work.title} — ${work.description}` : work.title}
+			aria-label={work.title}
 			aria-hidden={duplicate || undefined}
 			data-current-work={selected || undefined}
 			tabIndex={duplicate ? -1 : undefined}

@@ -258,7 +258,7 @@ test.describe('home page composition', () => {
 			'href',
 			/booth\.pm\/items\//,
 		);
-		await expect(caption.getByRole('link', { name: 'GitHub' })).toHaveCount(0);
+		await expect(caption.getByRole('link', { name: 'GitHub' })).toHaveCount(1);
 		await page.mouse.wheel(-distance, 0);
 		await expect(title).toHaveAttribute('href', '/portfolio/kosen-fes-2025');
 		await expect(title).toBeFocused();
@@ -295,7 +295,7 @@ test.describe('home page composition', () => {
 		const cover = works
 			.getByRole('region', { name: '作品ギャラリー' })
 			.getByRole('link', { name: 'MultiSlicer', exact: true });
-		await expect(cover).toContainText('画像をスライスする');
+		await expect(cover).toContainText('MultiSlicer');
 		await expect(cover).toHaveAccessibleName('MultiSlicer');
 		// Move down to read the frame, without correcting the gallery's
 		// horizontal position on behalf of the visitor.

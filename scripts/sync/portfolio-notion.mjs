@@ -550,6 +550,77 @@ function sniffImageContentType(bytes) {
 	return null;
 }
 
+/**
+ * Read intrinsic pixel dimensions from the same bytes the content type was
+ * sniffed from. Returns `{ width, height }` or `null` when the container
+ * does not state a size this parser understands — never a guess.
+ */
+export function sniffImageDimensions(bytes) {
+	const u16 = (o) => (bytes.length > o + 1 ? bytes.readUInt16LE(o) : null);
+	const u16be = (o) => (bytes.length > o + 1 ? bytes.readUInt16BE(o) : null);
+	const u32be = (o) => (bytes.length > o + 3 ? bytes.readUInt32BE(o) : null);
+	const header = (start, end) => bytes.subarray(start, end).toString('latin1');
+	if (bytes.length >= 24 && header(0, 4) === '\x89PNG' && header(12, 16) === 'IHDR') {
+		const width = u32be(16);
+		const height = u32be(20);
+		return width > 0 && height > 0 ? { width, height } : null;
+	}
+	if (bytes.length >= 10 && (header(0, 6) === 'GIF87a' || header(0, 6) === 'GIF89a')) {
+		const width = u16(6);
+		const height = u16(8);
+		return width > 0 && height > 0 ? { width, height } : null;
+	}
+	if (bytes.length >= 4 && bytes[0] === 0xff && bytes[1] === 0xd8) {
+		// JPEG: walk marker segments to the first SOF that carries dimensions.
+		let offset = 2;
+		while (offset + 9 < bytes.length) {
+			if (bytes[offset] !== 0xff) return null;
+			const marker = bytes[offset + 1];
+			if (marker === 0xd8 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) {
+				offset += 2;
+				continue;
+			}
+			const length = u16be(offset + 2);
+			if (length === null || length < 2) return null;
+			const isSof =
+				marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc;
+			if (isSof) {
+				const height = u16be(offset + 5);
+				const width = u16be(offset + 7);
+				return width > 0 && height > 0 ? { width, height } : null;
+			}
+			offset += 2 + length;
+		}
+		return null;
+	}
+	if (bytes.length >= 30 && header(0, 4) === 'RIFF' && header(8, 12) === 'WEBP') {
+		const chunk = header(12, 16);
+		if (chunk === 'VP8X') {
+			// Canvas size minus one, 24-bit little-endian at offset 24.
+			const width = 1 + (bytes[24] | (bytes[25] << 8) | (bytes[26] << 16));
+			const height = 1 + (bytes[27] | (bytes[28] << 8) | (bytes[29] << 16));
+			return { width, height };
+		}
+		if (chunk === 'VP8 ') {
+			// Lossy bitstream: start code at 23, dimensions at 26/28 (14 bits).
+			if (header(23, 26) !== '\x9d\x01\x2a') return null;
+			const width = u16(26) & 0x3fff;
+			const height = u16(28) & 0x3fff;
+			return width > 0 && height > 0 ? { width, height } : null;
+		}
+		if (chunk === 'VP8L') {
+			// Lossless: signature byte then 14-bit width/height minus one.
+			if (bytes[20] !== 0x2f) return null;
+			const bits = bytes.readUInt32LE(21);
+			const width = (bits & 0x3fff) + 1;
+			const height = ((bits >> 14) & 0x3fff) + 1;
+			return { width, height };
+		}
+		return null;
+	}
+	return null;
+}
+
 /** Read a body without ever buffering more than `MAX_MEDIA_BYTES`. */
 async function readBoundedBody(response) {
 	const declared = Number.parseInt(response.headers?.get?.('content-length') ?? '', 10);
@@ -884,6 +955,7 @@ async function resolveMedia({ descriptors, fetchImpl, r2Target, env, r2, retry, 
 			bytes: outcome.bytes,
 			contentType: outcome.contentType,
 			ext: outcome.ext,
+			dimensions: sniffImageDimensions(outcome.bytes),
 			sha256: createHash('sha256').update(outcome.bytes).digest('hex'),
 			r2Key: '',
 		}));
@@ -1178,6 +1250,8 @@ export async function syncNotion({
 					r2Key: item.r2Key,
 					contentType: item.contentType,
 					rights: item.rights,
+					width: item.dimensions?.width ?? null,
+					height: item.dimensions?.height ?? null,
 				}),
 			);
 		}

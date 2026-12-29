@@ -47,7 +47,9 @@ for (const [width, failures] of [
 	}) => {
 		test.setTimeout(60_000);
 		await page.setViewportSize({ width, height: 900 });
-		await ready(page, '/portfolio?view=development');
+		// ac-test sits past the first development page in the v2 catalogue;
+		// the search keeps it on page one without changing the read path.
+		await ready(page, '/portfolio?view=development&q=ac-test');
 		await page.getByTestId('analytics-consent-deny').click();
 		const start = page.url();
 		const href = '/portfolio/ac-test';
@@ -235,6 +237,11 @@ for (const width of [390, 1280]) {
 			const title = snapshot.records.find((work) => href === `/portfolio/${work.slug}`)?.title;
 			await tile.scrollIntoViewIfNeeded();
 			await page.evaluate(() => document.fonts.ready);
+			// A deferred cover keeps a placeholder (with a noscript fallback)
+			// until the tile nears the viewport, then swaps in the real
+			// figure. `before` must be captured after that swap, or Back
+			// looks like it changed the tile's images.
+			await expect(tile.locator('noscript')).toHaveCount(0);
 			const offset = await tile.evaluate((el) => el.getBoundingClientRect().top);
 			const origin = page.url();
 			const images = () =>
@@ -316,7 +323,7 @@ test('Development shows identifiable sources, Video distinguishes a detail from 
 	expect(new Set(sides).size).toBe(2);
 	await page.goto('/portfolio?view=development&q=ac-test');
 	await expect(exhibits).toHaveCount(1);
-	await expect(exhibits).toContainText('Rust / cargo-compete / YAML');
+	await expect(exhibits).toContainText('AtCoder / cargo-compete / YAML');
 	await expect(exhibits.locator('a[href="https://github.com/rebuildup/ac-test"]')).toBeVisible();
 	await page.goto('/portfolio?view=develop&q=AULYMO%20v0.3');
 	await expect(exhibits).toHaveCount(1);
@@ -325,7 +332,9 @@ test('Development shows identifiable sources, Video distinguishes a detail from 
 	const detail = page.locator(`${gallery} a[href="/portfolio/alice"]`);
 	await expect(detail).toHaveText(/Alice in 冷凍庫 文字pv.*動画と詳細/);
 	await expect(detail).not.toContainText('▶');
-	await expect(detail.locator('figure')).toHaveCount(0);
+	// v2 gives alice a cover frame; the contract is that the index card
+	// never embeds a player, not that it has no figure at all.
+	await expect(detail.locator('figure iframe')).toHaveCount(0);
 	await expect(page.locator('main iframe')).toHaveCount(0);
 });
 

@@ -42,10 +42,16 @@ for (const width of [1280, 390]) {
 		};
 		const portfolio = page.locator('[data-reactions-target="portfolio-list"]');
 		const tools = page.locator('[data-reactions-target="tools-index"]');
+		// The position the history entry must restore is the scroll offset at
+		// navigation commit, not the offset the test asked for: opening the
+		// mobile menu makes the driver scroll-into-view the toggle, which can
+		// legitimately move the page a few pixels first.
+		let committedScrollY = 0;
 		const move = async (destination: string, content: Locator) => {
 			if (await menu.isVisible()) await menu.click();
 			const target = nav.locator(`a[href="${destination}"]:visible`);
 			await expectReachable(target);
+			committedScrollY = await page.evaluate(() => Math.round(window.scrollY));
 			await target.press('Enter');
 			await expect.poll(() => new URL(page.url()).pathname).toBe(destination);
 			// The URL changes before the loader resolves. Wait for the new
@@ -86,7 +92,7 @@ for (const width of [1280, 390]) {
 		await page.goBack({ waitUntil: 'domcontentloaded' });
 		await expect(page).toHaveURL(/\/portfolio$/);
 		await expect(portfolio).toBeAttached();
-		await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBe(540);
+		await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBe(committedScrollY);
 		await check();
 		await page.goForward({ waitUntil: 'domcontentloaded' });
 		await expect(page).toHaveURL(/\/tools$/);

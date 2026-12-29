@@ -671,20 +671,24 @@ export function mapDocuments(pages) {
  * so a snapshot URL can only arrive by a caller passing a URL as an
  * `r2Key` — which `checkSnapshotShape` and the contract both refuse.
  *
- * `width` / `height` are `null` by decision, not by omission: the
- * contract makes them nullable, the D1 migration carries no dimensions
- * either, and guessing a size a browser will reserve is how layout shift
- * gets manufactured.
+ * `width` / `height` stay `null` unless the caller measured them from the
+ * fetched bytes — the contract makes them nullable and the D1 migration
+ * carries no dimensions, so an unmeasured size must never be invented.
+ * When the ingest does probe the bytes (`sniffImageDimensions`), the real
+ * intrinsic size travels here and the renderer can reserve the box.
  *
  * @param {{alt: string, caption: string|null, isCover: boolean, displayOrder: number}} descriptor
- * @param {{r2Key: string, contentType: string, rights: 'recorded'|'unrecorded'}} resolution
+ * @param {{r2Key: string, contentType: string, rights: 'recorded'|'unrecorded', width?: number|null, height?: number|null}} resolution
  */
-export function toContractMedia(descriptor, { r2Key, contentType, rights }) {
+export function toContractMedia(
+	descriptor,
+	{ r2Key, contentType, rights, width = null, height = null },
+) {
 	return {
 		r2Key,
 		contentType,
-		width: null,
-		height: null,
+		width: Number.isInteger(width) && width > 0 ? width : null,
+		height: Number.isInteger(height) && height > 0 ? height : null,
 		alt: descriptor.alt,
 		caption: descriptor.caption,
 		isCover: descriptor.isCover,

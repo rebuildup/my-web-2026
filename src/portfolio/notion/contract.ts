@@ -42,7 +42,6 @@ export const NOTION_SNAPSHOT_SCHEMA_V1 = 'portfolio-notion-snapshot.v1';
  * accepts both markers and each record variant validates on its own.
  */
 export const NOTION_SNAPSHOT_SCHEMA_V2 = 'portfolio-notion-snapshot.v2';
-export const NOTION_SNAPSHOT_SCHEMA = NOTION_SNAPSHOT_SCHEMA_V2;
 export const NOTION_SNAPSHOT_SCHEMAS = [
 	NOTION_SNAPSHOT_SCHEMA_V1,
 	NOTION_SNAPSHOT_SCHEMA_V2,

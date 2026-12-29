@@ -6,7 +6,10 @@ import {
 } from '../../../scripts/_notion/mapper.mjs';
 import fixture from '../../../scripts/fixtures/notion-portfolio/portfolio.json';
 import { SLUG_REGEX } from '../../../src/portfolio/data/schema.ts';
-import { NOTION_SNAPSHOT_SCHEMA, parseSnapshot } from '../../../src/portfolio/notion/contract.ts';
+import {
+	NOTION_SNAPSHOT_SCHEMA_V2,
+	parseSnapshot,
+} from '../../../src/portfolio/notion/contract.ts';
 import { publicProjects } from '../../../src/portfolio/notion/publish.ts';
 
 /**
@@ -30,7 +33,7 @@ import { publicProjects } from '../../../src/portfolio/notion/publish.ts';
 
 function buildSnapshot(records: unknown[]) {
 	return {
-		schema: NOTION_SNAPSHOT_SCHEMA,
+		schema: NOTION_SNAPSHOT_SCHEMA_V2,
 		source: {
 			databaseId: fixture.databaseId,
 			capabilities: ['read_content'],

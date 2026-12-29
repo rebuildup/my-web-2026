@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
 	NOTION_SECTIONS,
-	NOTION_SNAPSHOT_SCHEMA,
 	NOTION_SNAPSHOT_SCHEMA_V1,
+	NOTION_SNAPSHOT_SCHEMA_V2,
 	NotionSnapshotSchema,
 	parseSnapshot,
 } from './contract.ts';
@@ -42,7 +42,7 @@ function record(overrides: Record<string, unknown> = {}) {
 
 function snapshot(overrides: Record<string, unknown> = {}) {
 	return {
-		schema: NOTION_SNAPSHOT_SCHEMA,
+		schema: NOTION_SNAPSHOT_SCHEMA_V2,
 		source: {
 			databaseId: 'db-1',
 			capabilities: ['read_content'],

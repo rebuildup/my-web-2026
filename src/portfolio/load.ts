@@ -1,4 +1,3 @@
-import { mergeCmsAuthoring } from './data/cms-merge.ts';
 import type { PortfolioEnv, PortfolioLoader } from './data/contract.ts';
 import {
 	type ListPortfolioProjectsOptions,
@@ -21,6 +20,7 @@ import {
 	rowToProject,
 } from './data/schema.ts';
 import { composeMediaUrl } from './media/assets.ts';
+import { mergeCmsAuthoring } from './notion/cms-merge.ts';
 import { compareProjects } from './notion/publish.ts';
 import { notionProjects } from './notion/reader.ts';
 

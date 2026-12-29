@@ -1868,7 +1868,7 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md",
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1877,7 +1877,7 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#agent-configuration",
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#agent-configuration",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1886,7 +1886,7 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#agent-launcher-agent",
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#agent-launcher-agent-router",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1895,7 +1895,7 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#decisions-and-research",
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#decisions-and-research",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1904,7 +1904,7 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#layout",
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#layout",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1913,7 +1913,7 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#principles",
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#principles",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1922,7 +1922,7 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0001.md",
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0001.md",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1931,7 +1931,7 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0002.md",
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0002.md",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1940,7 +1940,7 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0003.md",
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0003.md",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1949,7 +1949,7 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0004.md",
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0004.md",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1958,7 +1958,7 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0005.md",
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0005.md",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1967,7 +1967,7 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0006.md",
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0006.md",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1976,7 +1976,7 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0007.md",
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0007.md",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1985,7 +1985,16 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0008.md",
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0008.md",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/projects/dotfiles.json"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0034.md",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -4568,60 +4577,40 @@
 		"addedPublicUrls": [],
 		"removedPublicUrls": [],
 		"addedExternalUrls": [
-			"https://github.com/rebuildup/Ae_Border",
-			"https://github.com/rebuildup/Ae_Stretch",
-			"https://github.com/rebuildup/NullOto",
-			"https://github.com/rebuildup/hoxay/blob/main/README.md",
-			"https://github.com/rebuildup/hoxay/releases",
-			"https://github.com/rebuildup/pomodoroom",
-			"https://raw.githubusercontent.com/rebuildup/Ae_Border/0ca971781656bbac8cb45a4358e100b458526ef4/asset/Ae_Border.jpg",
-			"https://raw.githubusercontent.com/rebuildup/Ae_Stretch/5c13a6d0edad8e7e3f9c51236c771e8a8274bfda/asset/20250109_stretch",
-			"https://raw.githubusercontent.com/rebuildup/Ae_sep_color/c0a67ee629242cf1cecdde47bb07732475da4d18/assets/thumbnail.jpg",
-			"https://www.youtube.com/watch?v=-_uzbG410Cg",
-			"https://www.youtube.com/watch?v=6vkz64v4IRc",
-			"https://www.youtube.com/watch?v=D0pItdcPWqE",
-			"https://www.youtube.com/watch?v=SewXH0Bbm-c",
-			"https://www.youtube.com/watch?v=o9GxF_FLSQA",
-			"https://www.youtube.com/watch?v=rq2WlOQa9zE",
-			"https://x.com/361do_design/status/2079195581831156023"
+			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md",
+			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#agent-configuration",
+			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#agent-launcher-agent-router",
+			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#decisions-and-research",
+			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#layout",
+			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#principles",
+			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0001.md",
+			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0002.md",
+			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0003.md",
+			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0004.md",
+			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0005.md",
+			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0006.md",
+			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0007.md",
+			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0008.md",
+			"https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0034.md"
 		],
 		"removedExternalUrls": [
-			"https://github.com/ido-bata/ty-plus/releases/latest",
-			"https://github.com/rebuildup/herdr-t3/blob/main/README.md",
-			"https://youtu.be/6xtoFf0h8x4",
-			"https://youtu.be/73KhhTBE3Mk",
-			"https://youtu.be/9pNjS_Ahfjc",
-			"https://youtu.be/A1r3QpnS3GA",
-			"https://youtu.be/H-jr6SpAaE8",
-			"https://youtu.be/IcknittbbFw",
-			"https://youtu.be/Inr6kNzWMcA",
-			"https://youtu.be/KYRbEEMCam0",
-			"https://youtu.be/NjRVa41kHBs?si=VJ80CavaJRG34UNk",
-			"https://youtu.be/R1nFXZB9lG8",
-			"https://youtu.be/RGKhatEchrI",
-			"https://youtu.be/Rdrylnr6Vdc",
-			"https://youtu.be/SewXH0Bbm-c",
-			"https://youtu.be/V15m8WLGVwg",
-			"https://youtu.be/X7XddKpTolw",
-			"https://youtu.be/ZJsJ2ss4IBw",
-			"https://youtu.be/aSjeoaoBKPc",
-			"https://youtu.be/ay5stCLI9v4",
-			"https://youtu.be/c02NG9I1iO8",
-			"https://youtu.be/j-Ja7kV_S-I?si=GrrAnm7DefKbFrWL",
-			"https://youtu.be/o4yKnfV2YVs",
-			"https://youtu.be/oqfjwzVYDc8",
-			"https://youtu.be/qwlAC0qPMXI",
-			"https://youtu.be/syScwjPw57U",
-			"https://youtu.be/szUAV_gMLQY",
-			"https://youtu.be/vcUXmDwI7PQ",
-			"https://youtu.be/yr2bwYk0wAk",
-			"https://youtube.com/shorts/o9GxF_FLSQA",
-			"https://youtube.com/shorts/rq2WlOQa9zE"
+			"https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md",
+			"https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#agent-configuration",
+			"https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#agent-launcher-agent",
+			"https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#decisions-and-research",
+			"https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#layout",
+			"https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#principles",
+			"https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0001.md",
+			"https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0002.md",
+			"https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0003.md",
+			"https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0004.md",
+			"https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0005.md",
+			"https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0006.md",
+			"https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0007.md",
+			"https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0008.md"
 		],
 		"addedExternalHosts": [],
-		"removedExternalHosts": [
-			"youtube.com"
-		],
+		"removedExternalHosts": [],
 		"addedBoundaryPrefixes": [],
 		"removedBoundaryPrefixes": [],
 		"classificationChanges": [],
@@ -4629,242 +4618,147 @@
 			{
 				"code": "W002 external-url-added",
 				"severity": "warn",
-				"message": "External URL added: https://github.com/rebuildup/Ae_Border"
+				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md"
 			},
 			{
 				"code": "W002 external-url-added",
 				"severity": "warn",
-				"message": "External URL added: https://github.com/rebuildup/Ae_Stretch"
+				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#agent-configuration"
 			},
 			{
 				"code": "W002 external-url-added",
 				"severity": "warn",
-				"message": "External URL added: https://github.com/rebuildup/NullOto"
+				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#agent-launcher-agent-router"
 			},
 			{
 				"code": "W002 external-url-added",
 				"severity": "warn",
-				"message": "External URL added: https://github.com/rebuildup/hoxay/blob/main/README.md"
+				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#decisions-and-research"
 			},
 			{
 				"code": "W002 external-url-added",
 				"severity": "warn",
-				"message": "External URL added: https://github.com/rebuildup/hoxay/releases"
+				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#layout"
 			},
 			{
 				"code": "W002 external-url-added",
 				"severity": "warn",
-				"message": "External URL added: https://github.com/rebuildup/pomodoroom"
+				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#principles"
 			},
 			{
 				"code": "W002 external-url-added",
 				"severity": "warn",
-				"message": "External URL added: https://raw.githubusercontent.com/rebuildup/Ae_Border/0ca971781656bbac8cb45a4358e100b458526ef4/asset/Ae_Border.jpg"
+				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0001.md"
 			},
 			{
 				"code": "W002 external-url-added",
 				"severity": "warn",
-				"message": "External URL added: https://raw.githubusercontent.com/rebuildup/Ae_Stretch/5c13a6d0edad8e7e3f9c51236c771e8a8274bfda/asset/20250109_stretch"
+				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0002.md"
 			},
 			{
 				"code": "W002 external-url-added",
 				"severity": "warn",
-				"message": "External URL added: https://raw.githubusercontent.com/rebuildup/Ae_sep_color/c0a67ee629242cf1cecdde47bb07732475da4d18/assets/thumbnail.jpg"
+				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0003.md"
 			},
 			{
 				"code": "W002 external-url-added",
 				"severity": "warn",
-				"message": "External URL added: https://www.youtube.com/watch?v=-_uzbG410Cg"
+				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0004.md"
 			},
 			{
 				"code": "W002 external-url-added",
 				"severity": "warn",
-				"message": "External URL added: https://www.youtube.com/watch?v=6vkz64v4IRc"
+				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0005.md"
 			},
 			{
 				"code": "W002 external-url-added",
 				"severity": "warn",
-				"message": "External URL added: https://www.youtube.com/watch?v=D0pItdcPWqE"
+				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0006.md"
 			},
 			{
 				"code": "W002 external-url-added",
 				"severity": "warn",
-				"message": "External URL added: https://www.youtube.com/watch?v=SewXH0Bbm-c"
+				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0007.md"
 			},
 			{
 				"code": "W002 external-url-added",
 				"severity": "warn",
-				"message": "External URL added: https://www.youtube.com/watch?v=o9GxF_FLSQA"
+				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0008.md"
 			},
 			{
 				"code": "W002 external-url-added",
 				"severity": "warn",
-				"message": "External URL added: https://www.youtube.com/watch?v=rq2WlOQa9zE"
-			},
-			{
-				"code": "W002 external-url-added",
-				"severity": "warn",
-				"message": "External URL added: https://x.com/361do_design/status/2079195581831156023"
+				"message": "External URL added: https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0034.md"
 			},
 			{
 				"code": "W003 external-url-removed",
 				"severity": "warn",
-				"message": "External URL removed: https://github.com/ido-bata/ty-plus/releases/latest"
+				"message": "External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md"
 			},
 			{
 				"code": "W003 external-url-removed",
 				"severity": "warn",
-				"message": "External URL removed: https://github.com/rebuildup/herdr-t3/blob/main/README.md"
+				"message": "External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#agent-configuration"
 			},
 			{
 				"code": "W003 external-url-removed",
 				"severity": "warn",
-				"message": "External URL removed: https://youtu.be/6xtoFf0h8x4"
+				"message": "External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#agent-launcher-agent"
 			},
 			{
 				"code": "W003 external-url-removed",
 				"severity": "warn",
-				"message": "External URL removed: https://youtu.be/73KhhTBE3Mk"
+				"message": "External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#decisions-and-research"
 			},
 			{
 				"code": "W003 external-url-removed",
 				"severity": "warn",
-				"message": "External URL removed: https://youtu.be/9pNjS_Ahfjc"
+				"message": "External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#layout"
 			},
 			{
 				"code": "W003 external-url-removed",
 				"severity": "warn",
-				"message": "External URL removed: https://youtu.be/A1r3QpnS3GA"
+				"message": "External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#principles"
 			},
 			{
 				"code": "W003 external-url-removed",
 				"severity": "warn",
-				"message": "External URL removed: https://youtu.be/H-jr6SpAaE8"
+				"message": "External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0001.md"
 			},
 			{
 				"code": "W003 external-url-removed",
 				"severity": "warn",
-				"message": "External URL removed: https://youtu.be/IcknittbbFw"
+				"message": "External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0002.md"
 			},
 			{
 				"code": "W003 external-url-removed",
 				"severity": "warn",
-				"message": "External URL removed: https://youtu.be/Inr6kNzWMcA"
+				"message": "External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0003.md"
 			},
 			{
 				"code": "W003 external-url-removed",
 				"severity": "warn",
-				"message": "External URL removed: https://youtu.be/KYRbEEMCam0"
+				"message": "External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0004.md"
 			},
 			{
 				"code": "W003 external-url-removed",
 				"severity": "warn",
-				"message": "External URL removed: https://youtu.be/NjRVa41kHBs?si=VJ80CavaJRG34UNk"
+				"message": "External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0005.md"
 			},
 			{
 				"code": "W003 external-url-removed",
 				"severity": "warn",
-				"message": "External URL removed: https://youtu.be/R1nFXZB9lG8"
+				"message": "External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0006.md"
 			},
 			{
 				"code": "W003 external-url-removed",
 				"severity": "warn",
-				"message": "External URL removed: https://youtu.be/RGKhatEchrI"
+				"message": "External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0007.md"
 			},
 			{
 				"code": "W003 external-url-removed",
 				"severity": "warn",
-				"message": "External URL removed: https://youtu.be/Rdrylnr6Vdc"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://youtu.be/SewXH0Bbm-c"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://youtu.be/V15m8WLGVwg"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://youtu.be/X7XddKpTolw"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://youtu.be/ZJsJ2ss4IBw"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://youtu.be/aSjeoaoBKPc"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://youtu.be/ay5stCLI9v4"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://youtu.be/c02NG9I1iO8"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://youtu.be/j-Ja7kV_S-I?si=GrrAnm7DefKbFrWL"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://youtu.be/o4yKnfV2YVs"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://youtu.be/oqfjwzVYDc8"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://youtu.be/qwlAC0qPMXI"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://youtu.be/syScwjPw57U"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://youtu.be/szUAV_gMLQY"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://youtu.be/vcUXmDwI7PQ"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://youtu.be/yr2bwYk0wAk"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://youtube.com/shorts/o9GxF_FLSQA"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://youtube.com/shorts/rq2WlOQa9zE"
-			},
-			{
-				"code": "W001 external-host-removed",
-				"severity": "warn",
-				"message": "External host no longer referenced: youtube.com"
+				"message": "External URL removed: https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0008.md"
 			}
 		]
 	}

@@ -1,0 +1,899 @@
+{
+ "base": "http://127.0.0.1:3000",
+ "head": "373fc3545",
+ "routes": "all portfolio detail pages",
+ "widths": [
+  "1280",
+  "390"
+ ],
+ "results": [
+  {
+   "file": "1280-portfolio_ido-bata-server-bot-full.webp",
+   "slug": "ido-bata-server-bot",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_my-web-2026-full.webp",
+   "slug": "my-web-2026",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_herdr-t3-full.webp",
+   "slug": "herdr-t3",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_ae-test-full.webp",
+   "slug": "ae-test",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_ty-plus-full.webp",
+   "slug": "ty-plus",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_looker-full.webp",
+   "slug": "looker",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_ae-a8n-full.webp",
+   "slug": "ae-a8n",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_herdr-plugins-full.webp",
+   "slug": "herdr-plugins",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_ube-kosen-map-full.webp",
+   "slug": "ube-kosen-map",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_ido-bata-website-full.webp",
+   "slug": "ido-bata-website",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_ac-test-full.webp",
+   "slug": "ac-test",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_ae-devtools-full.webp",
+   "slug": "ae-devtools",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_flashbeat-v02-full.webp",
+   "slug": "flashbeat-v02",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_react-compiler-marker-cli-full.webp",
+   "slug": "react-compiler-marker-cli",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_flashbeat-bgm-full.webp",
+   "slug": "flashbeat-bgm",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_yukikate-full.webp",
+   "slug": "yukikate",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_usoto-full.webp",
+   "slug": "usoto",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_ugoita-full.webp",
+   "slug": "ugoita",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_tokimeki-full.webp",
+   "slug": "tokimeki",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_tegaki-anime-full.webp",
+   "slug": "tegaki-anime",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_stretch-v01-full.webp",
+   "slug": "stretch-v01",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_stretch-v02-full.webp",
+   "slug": "stretch-v02",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_shinkansen-full.webp",
+   "slug": "shinkansen",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_sep-color-full.webp",
+   "slug": "sep-color",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_seishun-full.webp",
+   "slug": "seishun",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_rgbdelay-full.webp",
+   "slug": "rgbdelay",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_reel-2025-full.webp",
+   "slug": "reel-2025",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_reel-2024-full.webp",
+   "slug": "reel-2024",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_red-black-design-full.webp",
+   "slug": "red-black-design",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_prototype-brochure-full.webp",
+   "slug": "prototype-brochure",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_prototype-full.webp",
+   "slug": "prototype",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_propose-full.webp",
+   "slug": "propose",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_pomodoroom-full.webp",
+   "slug": "pomodoroom",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_ooame-full.webp",
+   "slug": "ooame",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_oneself-full.webp",
+   "slug": "oneself",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_nulloto-full.webp",
+   "slug": "nulloto",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_netu-full.webp",
+   "slug": "netu",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_my-web-2025-full.webp",
+   "slug": "my-web-2025",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_my-sns-icon-full.webp",
+   "slug": "my-sns-icon",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_my-first-blender-full.webp",
+   "slug": "my-first-blender",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_moumoku-full.webp",
+   "slug": "moumoku",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_meikai-full.webp",
+   "slug": "meikai",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_mawaru-full.webp",
+   "slug": "mawaru",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_m5-clock-full.webp",
+   "slug": "m5-clock",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_liteglow-full.webp",
+   "slug": "liteglow",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_lhaplus-full.webp",
+   "slug": "lhaplus",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_kosen-procon-pv-full.webp",
+   "slug": "kosen-procon-pv",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_kosen-fes2025-ending-full.webp",
+   "slug": "kosen-fes2025-ending",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_kosen-fes-2025-full.webp",
+   "slug": "kosen-fes-2025",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_kakumei-full.webp",
+   "slug": "kakumei",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_kaben-full.webp",
+   "slug": "kaben",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_isogasii-editor-full.webp",
+   "slug": "isogasii-editor",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_isogasii-demo-full.webp",
+   "slug": "isogasii-demo",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_icon-tegaki-anime-full.webp",
+   "slug": "icon-tegaki-anime",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_hurahu-full.webp",
+   "slug": "hurahu",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_homura-full.webp",
+   "slug": "homura",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_foldlayers-full.webp",
+   "slug": "foldlayers",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_flashbeat-op-full.webp",
+   "slug": "flashbeat-op",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_flashbeat-full.webp",
+   "slug": "flashbeat",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_dounika-full.webp",
+   "slug": "dounika",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_design-001-full.webp",
+   "slug": "design-001",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_code-type-full.webp",
+   "slug": "code-type",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_ch4nge-full.webp",
+   "slug": "ch4nge",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_cclub-brochure-2025-full.webp",
+   "slug": "cclub-brochure-2025",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_cclub-brochure-2024-full.webp",
+   "slug": "cclub-brochure-2024",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_border-full.webp",
+   "slug": "border",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_blue-white-design-full.webp",
+   "slug": "blue-white-design",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_baramoji-full.webp",
+   "slug": "baramoji",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_bansankai-full.webp",
+   "slug": "bansankai",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_alice-full.webp",
+   "slug": "alice",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_multislicer-full.webp",
+   "slug": "multislicer",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_aulymo-v01-full.webp",
+   "slug": "aulymo-v01",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_aulymo-v03-full.webp",
+   "slug": "aulymo-v03",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "1280-portfolio_aulymo-v02-full.webp",
+   "slug": "aulymo-v02",
+   "width": "1280",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_ido-bata-server-bot-full.webp",
+   "slug": "ido-bata-server-bot",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_my-web-2026-full.webp",
+   "slug": "my-web-2026",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_herdr-t3-full.webp",
+   "slug": "herdr-t3",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_ae-test-full.webp",
+   "slug": "ae-test",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_ty-plus-full.webp",
+   "slug": "ty-plus",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_looker-full.webp",
+   "slug": "looker",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_ae-a8n-full.webp",
+   "slug": "ae-a8n",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_herdr-plugins-full.webp",
+   "slug": "herdr-plugins",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_ube-kosen-map-full.webp",
+   "slug": "ube-kosen-map",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_ido-bata-website-full.webp",
+   "slug": "ido-bata-website",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_ac-test-full.webp",
+   "slug": "ac-test",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_ae-devtools-full.webp",
+   "slug": "ae-devtools",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_flashbeat-v02-full.webp",
+   "slug": "flashbeat-v02",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_react-compiler-marker-cli-full.webp",
+   "slug": "react-compiler-marker-cli",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_flashbeat-bgm-full.webp",
+   "slug": "flashbeat-bgm",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_yukikate-full.webp",
+   "slug": "yukikate",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_usoto-full.webp",
+   "slug": "usoto",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_ugoita-full.webp",
+   "slug": "ugoita",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_tokimeki-full.webp",
+   "slug": "tokimeki",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_tegaki-anime-full.webp",
+   "slug": "tegaki-anime",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_stretch-v01-full.webp",
+   "slug": "stretch-v01",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_stretch-v02-full.webp",
+   "slug": "stretch-v02",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_shinkansen-full.webp",
+   "slug": "shinkansen",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_sep-color-full.webp",
+   "slug": "sep-color",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_seishun-full.webp",
+   "slug": "seishun",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_rgbdelay-full.webp",
+   "slug": "rgbdelay",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_reel-2025-full.webp",
+   "slug": "reel-2025",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_reel-2024-full.webp",
+   "slug": "reel-2024",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_red-black-design-full.webp",
+   "slug": "red-black-design",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_prototype-brochure-full.webp",
+   "slug": "prototype-brochure",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_prototype-full.webp",
+   "slug": "prototype",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_propose-full.webp",
+   "slug": "propose",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_pomodoroom-full.webp",
+   "slug": "pomodoroom",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_ooame-full.webp",
+   "slug": "ooame",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_oneself-full.webp",
+   "slug": "oneself",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_nulloto-full.webp",
+   "slug": "nulloto",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_netu-full.webp",
+   "slug": "netu",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_my-web-2025-full.webp",
+   "slug": "my-web-2025",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_my-sns-icon-full.webp",
+   "slug": "my-sns-icon",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_my-first-blender-full.webp",
+   "slug": "my-first-blender",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_moumoku-full.webp",
+   "slug": "moumoku",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_meikai-full.webp",
+   "slug": "meikai",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_mawaru-full.webp",
+   "slug": "mawaru",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_m5-clock-full.webp",
+   "slug": "m5-clock",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_liteglow-full.webp",
+   "slug": "liteglow",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_lhaplus-full.webp",
+   "slug": "lhaplus",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_kosen-procon-pv-full.webp",
+   "slug": "kosen-procon-pv",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_kosen-fes2025-ending-full.webp",
+   "slug": "kosen-fes2025-ending",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_kosen-fes-2025-full.webp",
+   "slug": "kosen-fes-2025",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_kakumei-full.webp",
+   "slug": "kakumei",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_kaben-full.webp",
+   "slug": "kaben",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_isogasii-editor-full.webp",
+   "slug": "isogasii-editor",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_isogasii-demo-full.webp",
+   "slug": "isogasii-demo",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_icon-tegaki-anime-full.webp",
+   "slug": "icon-tegaki-anime",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_hurahu-full.webp",
+   "slug": "hurahu",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_homura-full.webp",
+   "slug": "homura",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_foldlayers-full.webp",
+   "slug": "foldlayers",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_flashbeat-op-full.webp",
+   "slug": "flashbeat-op",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_flashbeat-full.webp",
+   "slug": "flashbeat",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_dounika-full.webp",
+   "slug": "dounika",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_design-001-full.webp",
+   "slug": "design-001",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_code-type-full.webp",
+   "slug": "code-type",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_ch4nge-full.webp",
+   "slug": "ch4nge",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_cclub-brochure-2025-full.webp",
+   "slug": "cclub-brochure-2025",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_cclub-brochure-2024-full.webp",
+   "slug": "cclub-brochure-2024",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_border-full.webp",
+   "slug": "border",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_blue-white-design-full.webp",
+   "slug": "blue-white-design",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_baramoji-full.webp",
+   "slug": "baramoji",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_bansankai-full.webp",
+   "slug": "bansankai",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_alice-full.webp",
+   "slug": "alice",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_multislicer-full.webp",
+   "slug": "multislicer",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_aulymo-v01-full.webp",
+   "slug": "aulymo-v01",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_aulymo-v03-full.webp",
+   "slug": "aulymo-v03",
+   "width": "390",
+   "status": 200
+  },
+  {
+   "file": "390-portfolio_aulymo-v02-full.webp",
+   "slug": "aulymo-v02",
+   "width": "390",
+   "status": 200
+  }
+ ]
+}

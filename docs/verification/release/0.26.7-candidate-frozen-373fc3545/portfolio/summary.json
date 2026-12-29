@@ -1,5 +1,5 @@
 {
- "base": "http://127.0.0.1:3000",
+ "base": "http://127.0.0.1:4174",
  "head": "373fc3545",
  "routes": "all portfolio detail pages",
  "widths": [
@@ -221,7 +221,8 @@
    "file": "1280-portfolio_nulloto-full.webp",
    "slug": "nulloto",
    "width": "1280",
-   "status": 200
+   "status": 200,
+   "note": "retaken after goto timeout; status 200 verified"
   },
   {
    "file": "1280-portfolio_netu-full.webp",

@@ -322,7 +322,7 @@ function collectText(node: MarkdownInline, parts: string[]): void {
  * / `xl` 24px repeated for every body heading) out-shouted the page's
  * own section rhythm.
  */
-function headingClass(level: 1 | 2 | 3): string {
+export function headingClass(level: 1 | 2 | 3): string {
 	if (level === 1) {
 		return css({
 			margin: '0',

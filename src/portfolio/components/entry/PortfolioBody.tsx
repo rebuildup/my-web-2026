@@ -5,7 +5,7 @@ import { eyebrowMonoXs } from '../../../editorial/primitives/type/shared-styles.
 import { reviewedDestination } from '../../data/exhibit.ts';
 import type { PortfolioBodyBlock, PortfolioMedia } from '../../data/schema.ts';
 import { composeVideoEmbedUrl, parseYouTubeVideoId } from '../../media/facade.ts';
-import { PortfolioMarkdown } from '../Markdown.tsx';
+import { PortfolioMarkdown, headingClass } from '../Markdown.tsx';
 import { PortfolioVideoFacade } from '../PortfolioVideoFacade.tsx';
 import { ReviewedDestination } from '../ReviewedDestination.tsx';
 import { PortfolioMediaFigure } from '../lists/Media.tsx';
@@ -36,39 +36,9 @@ export interface PortfolioBodyProps {
  * uses for its `h3`–`h5` (Issue #1618): the page reserves `h1`/`h2`
  * for the work title and its own sections, so an authored Notion
  * heading is a body sub-heading. Notion level 1→`h3`, 2→`h4`,
- * 3→`h5`.
+ * 3→`h5`. The class itself is `Markdown.tsx`'s exported `headingClass`
+ * so the ladder cannot drift between the two body surfaces.
  */
-function headingClass(level: 1 | 2 | 3): string {
-	if (level === 1) {
-		return css({
-			margin: '0',
-			fontFamily: 'heading',
-			fontSize: 'lg',
-			fontWeight: '700',
-			color: 'text.default',
-			lineHeight: '1.4',
-		});
-	}
-	if (level === 2) {
-		return css({
-			margin: '0',
-			fontFamily: 'heading',
-			fontSize: 'md',
-			fontWeight: '700',
-			color: 'text.default',
-			lineHeight: '1.4',
-		});
-	}
-	return css({
-		margin: '0',
-		fontFamily: 'heading',
-		fontSize: 'md',
-		fontWeight: '600',
-		color: 'text.default',
-		lineHeight: '1.4',
-	});
-}
-
 function BodyHeading({ level, text }: { level: 1 | 2 | 3; text: string }) {
 	const className = headingClass(level);
 	if (level === 1) return <h3 className={className}>{text}</h3>;

@@ -98,6 +98,7 @@ export type AnalyticsConsentOffSwitch = 'do-not-track' | 'global-privacy-control
 export interface AnalyticsConsentStorage {
 	getItem(key: string): string | null;
 	setItem(key: string, value: string): void;
+	removeItem?(key: string): void;
 }
 
 /** The resolved answer plus the reason it is the answer. */
@@ -180,6 +181,14 @@ export function writeAnalyticsConsent(
 		storage.setItem(ANALYTICS_CONSENT_STORAGE_KEY, decision);
 		return true;
 	} catch {
+		// A full store may still allow removal. Never report an erased grant as a saved denial.
+		if (decision === 'denied' && readAnalyticsConsent(storage) === 'granted') {
+			try {
+				storage.removeItem?.(ANALYTICS_CONSENT_STORAGE_KEY);
+			} catch {
+				return false;
+			}
+		}
 		return false;
 	}
 }

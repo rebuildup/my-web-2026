@@ -29,6 +29,30 @@ test.describe('/privacy — data and retention notice (#1490)', () => {
 		await expect(notice.locator('> summary')).toContainText('データと保持期間');
 	});
 
+	test('a failed withdrawal write does not resurrect a removable grant on reload', async ({
+		page,
+	}) => {
+		await page.goto('/privacy');
+		await page.getByTestId('analytics-consent-grant').click();
+		const toggle = page.getByTestId('analytics-consent-toggle');
+		await expect(toggle).toContainText('有効');
+		await page.evaluate(() => {
+			const set = Storage.prototype.setItem;
+			Storage.prototype.setItem = function (key, value) {
+				if (key === 'my-web-2026:analytics-consent') {
+					throw new DOMException('Full', 'QuotaExceededError');
+				}
+				set.call(this, key, value);
+			};
+		});
+		await toggle.click();
+		await page.getByTestId('analytics-consent-deny').click();
+		await expect(page.getByTestId('analytics-consent-status')).toContainText('計測を停止');
+		await page.reload();
+		await expect(page.getByTestId('analytics-consent-grant')).toBeVisible();
+		await expect(toggle).toHaveCount(0);
+	});
+
 	test('home footer links to the dedicated notice', async ({ page }) => {
 		const response = await page.goto('/');
 		expect(response?.status()).toBe(200);

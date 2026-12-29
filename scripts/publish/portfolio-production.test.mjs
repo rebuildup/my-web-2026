@@ -39,6 +39,7 @@ import {
 	normalizeSlug,
 	projectIdFor,
 	publicationContextDigest,
+	readLocalR2Object,
 	readVerifyRows,
 	sha256OfFile,
 	validateEntry,
@@ -619,7 +620,8 @@ describe('R2 goes through the repository driver (Issue #247)', () => {
 	it('routes R2 through putObject/getObject from the shared driver', () => {
 		const source = readFileSync(new URL('./portfolio-production.mjs', import.meta.url), 'utf8');
 		assert.ok(source.includes('putObject('), 'uploads go through the driver');
-		assert.ok(source.includes('getObject('), 'downloads go through the driver');
+		assert.match(source, /function readLocalR2Object\(asset, read = getObject\)/);
+		assert.match(source, /evidence = readLocalR2Object\(asset\)/);
 		// The production mutation gate is the driver's, reached by
 		// passing execute for a prod environment.
 		assert.match(source, /execute:\s*env === 'prod'/);
@@ -775,6 +777,38 @@ describe('D1 exact-content verification', () => {
 });
 
 describe('R2 integrity verification', () => {
+	it('checks local binary bytes without claiming HTTP metadata', () => {
+		const body = Buffer.from([0, 255, 128, 10]);
+		const asset = {
+			slug: 'sample',
+			r2_key: 'portfolio/sample.png',
+			content_type: 'image/png',
+			byte_size: body.length,
+			sha256: createHash('sha256').update(body).digest('hex'),
+		};
+		const evidence = readLocalR2Object(asset, (key, options) => {
+			assert.equal(key, asset.r2_key);
+			assert.deepEqual(options, { target: 'local' });
+			return body;
+		});
+		assert.equal(evidence.contentType, null);
+		assert.deepEqual(validateR2Evidence(asset, evidence), []);
+		assert.deepEqual(
+			validateR2Evidence(
+				asset,
+				readLocalR2Object(asset, () => Buffer.alloc(body.length)),
+			),
+			['sample: SHA-256 mismatch'],
+		);
+		assert.throws(
+			() =>
+				readLocalR2Object(asset, () => {
+					throw new Error('missing object');
+				}),
+			/missing object/,
+		);
+	});
+
 	it('accepts exact SHA-256, byte size and Content-Type', () => {
 		const body = Buffer.from('release-object');
 		const asset = {

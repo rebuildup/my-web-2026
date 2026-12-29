@@ -777,12 +777,9 @@ hide validation logic inside workflow YAML. Coverage thresholds are
 
 ## 6. Sprint workflow
 
-- One sprint = one week = one target semantic version = one
-  release branch `release-x-y-z`.
-- Patch releases are per independently approved unit, not per
-  sprint: each approved change set gets its own `release-x-y-z`
-  patch branch and follows the same freeze / attestation / human
-  approval path (docs/release.md "Patch releases").
+- A weekly sprint targets one minor release. Each version has one
+  `release-x-y-z` branch. Independent patches need not wait for the
+  weekly release (see [Patch releases](docs/release.md#patch-releases)).
 - **Cutting `release-x-y-z` includes setting `package.json#version`
   to `x.y.z` in the same step.** `version:check` derives the
   expected version from the branch name and fails the whole
@@ -822,16 +819,12 @@ hide validation logic inside workflow YAML. Coverage thresholds are
   autonomous pass without an interim human check). The canonical
   wording lives in
   [`docs/release.md`](docs/release.md#release-pr-merge-human-gate).
-- **Merge authorization boundary (every PR, not only release PRs)**:
-  an authorization is bound to one identified PR or a bounded PR set
-  and never propagates to sibling / predecessor / successor PRs.
-  Without it an agent stops at **ready-to-merge** and reports the
-  current head SHA, gate state and remaining blockers — a passed
-  quality gate is evidence, not authorization. In a native stacked
-  PR the merge lands the contiguous bottom-of-stack group, so
-  landing requires explicit authorization for every PR in that
-  contiguous set (or one bounded stack authorization covering it);
-  an intermediate predecessor merge alone is never a Done boundary.
+- **Ticket integration**: land ready tickets on their intended release
+  branch (or immediate stack predecessor) via the verified merge wrapper
+  after required checks, specialist reviews and dependency checks pass.
+  No per-ticket owner approval is required. Verify every member of a
+  contiguous stack before landing it. This does not authorize release
+  merges, tags, publication, production writes or irreversible actions.
 - See [`docs/release.md`](docs/release.md) for the full procedure.
 
 ### Issue closure requires evidence (Issue #741)
@@ -880,10 +873,8 @@ durable project state:
 
 Active durable ticket branches must always have a published remote
 head + Draft PR. Release branches are the only exception, and only
-while they are zero-diff against `main`. The `agent-recovery` Skill
-(§10) holds the detailed procedure; it is pinned to an older upstream
-revision because its newer text grants autonomous landing (§10) —
-apply the procedure, never its landing authorization.
+while they are zero-diff against `main`. Apply the recovery procedure
+from the agent-recovery Skill; section 6 governs integration authority.
 
 The primary checkout (`~/work/my-web-2026`) is shared by concurrent
 agent sessions. Never switch its branch (or stash / reset / clean it)
@@ -965,16 +956,16 @@ and restored on demand:
   repository does not install (e.g. `interaction-state`); that is an
   upstream content question, not a local edit.
 
-**Held pins** — re-verified against aude-skills `v0.20.1` on
-2026-12-24 (Issue #1624): the conflicting clauses still stand, so a
-re-sync would require relaxing an authorization condition, which is an
-owner decision, never a mechanical update:
+**Held pins** — historical rationale as of 2026-12-24 (Issue #1624).
+Review upstream changes separately before updating the lock. The current
+ticket and release rules in section 6 govern regardless of historical pin
+reasons:
 
 | Skill | Held at | Reason |
 | --- | --- | --- |
-| `agent-recovery`, `onboarding` | aude-skills `0.1.1` | grant autonomous Ready-ticket landing and Issue close during recovery — §6 requires explicit merge authorization |
+| `agent-recovery`, `onboarding` | aude-skills `0.1.1` | grant autonomous Ready-ticket landing and Issue close during recovery — the previous contract required explicit authorization for every merge |
 | `sandbox-runtime`, `policy-evaluation` | aude-skills `0.1.1` | written against upstream `constitution/` / 9-level-precedence vocabulary this repository does not have (§8 is the local contract) |
-| `engineering-decisions` | aude-skills `0.1.1` | newer versions add a 9-level precedence list and an autonomous ticket-class landing clause that conflict with §6 / §8 |
+| `engineering-decisions` | aude-skills `0.1.1` | newer versions add a 9-level precedence list and an autonomous ticket-class landing clause that conflicted with the previous contract |
 | `parallel-orchestration` | aude-skills `3d9f69a` | newer versions add an autonomous ticket-landing clause plus `organization/` references this repository does not adopt |
 | `worktree-workflow` | aude-skills `88203fc5` | upstream assumes a Rust/Cargo toolchain this repository does not have and carries autonomous-landing wording |
 

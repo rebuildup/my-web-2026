@@ -231,6 +231,36 @@ test.describe('home page composition', () => {
 		}
 	});
 
+	test('keyboard focus selects the work before Tab enters its destinations', async ({ page }) => {
+		await page.goto('/#works');
+		const works = page.locator('#works');
+		await expect(works.getByRole('button', { name: 'MultiSlicer' })).toBeVisible();
+		const gallery = works.getByRole('region', { name: '作品ギャラリー' });
+		const last = gallery.getByRole('link').last();
+		const title = works.locator('[data-work-caption] a').first();
+		const href = await last.getAttribute('href');
+		expect(href).toBeTruthy();
+		await gallery.focus();
+		await page.keyboard.press('Tab');
+		// Suppress native scrolling to exercise the path where a scroll event
+		// hasn't yet delivered the new selection before the next Tab.
+		await last.evaluate((el) => (el as HTMLElement).focus({ preventScroll: true }));
+		await expect(last).toBeFocused();
+		await expect(last).toHaveAttribute('data-current-work', 'true');
+		expect(
+			await last.evaluate((el) => {
+				const bounds = el.getBoundingClientRect();
+				const track = el.parentElement?.getBoundingClientRect();
+				return !!track && bounds.left >= track.left - 1 && bounds.right <= track.right + 1;
+			}),
+		).toBe(true);
+		await page.keyboard.press('Tab');
+		await expect(title).toBeFocused();
+		expect(await title.getAttribute('href')).toBe(href);
+		await page.keyboard.press('Tab');
+		await expect(works.locator('[data-work-caption] a[target="_blank"]').first()).toBeFocused();
+	});
+
 	test('sliding a work keeps its title, destinations and keyboard focus together', async ({
 		page,
 	}) => {

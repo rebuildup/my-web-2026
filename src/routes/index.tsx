@@ -1290,11 +1290,28 @@ function WorkGallery({ works }: { works: readonly HomeWork[] }) {
 				}, 140);
 			}
 		};
+		// Tab can reach the caption before the next scroll event. Select the
+		// focused slide now, even when the browser only reveals part of it.
+		const focusSlide = (event: FocusEvent) => {
+			const link = event.target;
+			if (
+				!(link instanceof HTMLAnchorElement) ||
+				link.parentElement !== row ||
+				link.tabIndex < 0 ||
+				!link.matches(':focus-visible')
+			)
+				return;
+			const slot = Array.from(row.children).indexOf(link);
+			row.scrollTo({ left: slot * slideStride(row), behavior: 'instant' });
+			sync();
+		};
 		row.scrollLeft = buffer * slideStride(row);
 		row.addEventListener('scroll', sync);
+		row.addEventListener('focusin', focusSlide);
 		return () => {
 			window.clearTimeout(timer);
 			row.removeEventListener('scroll', sync);
+			row.removeEventListener('focusin', focusSlide);
 		};
 	}, [count, buffer]);
 	useEffect(() => {

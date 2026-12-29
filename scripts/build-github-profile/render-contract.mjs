@@ -76,6 +76,9 @@ export const RENDER_CONTRACT_EXCLUDED = Object.freeze([
 	'src/i18n/text/slug-identity.ts',
 	'src/i18n/text/unicode.ts',
 	'src/portfolio/data/kind-labels.ts',
+	// publish.ts uses this to select portfolio images for works only.
+	// The cached activity, languages, vitals and stack bands read no works.
+	'src/portfolio/media/curation.ts',
 ]);
 
 /**

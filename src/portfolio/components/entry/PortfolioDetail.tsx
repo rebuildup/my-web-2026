@@ -1,9 +1,9 @@
 import { css, cx } from '../../../../styled-system/css';
 import { Badge } from '../../../editorial/primitives/controls/Badge.tsx';
 
+import { SkipLink } from '../../../editorial/primitives/blocks/SkipLink.tsx';
 import { PageSection } from '../../../editorial/primitives/blocks/scaffold/PageSection.tsx';
 import { SectionHeading } from '../../../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
-import { SkipLink } from '../../../editorial/primitives/blocks/SkipLink.tsx';
 import { TextLink } from '../../../editorial/primitives/feedback/TextLink.tsx';
 import { Cluster, Stack, listResetClassName } from '../../../editorial/primitives/layout/Flow.tsx';
 import { Grid, Split } from '../../../editorial/primitives/layout/Grid.tsx';
@@ -21,8 +21,8 @@ import { FACET_LABEL, LINK_LABEL } from '../../data/vocabulary.ts';
 import { selectPortfolioVideo } from '../../media/facade.ts';
 import { PortfolioMarkdown } from '../Markdown.tsx';
 import { PortfolioVideoFacade } from '../PortfolioVideoFacade.tsx';
-import { PortfolioMediaFigure } from '../lists/Media.tsx';
 import { PortfolioEvidenceNotice } from './PortfolioEvidenceNotice.tsx';
+import { WorkCover } from './WorkCover.tsx';
 
 /**
  * PortfolioDetail — `/portfolio/[slug]` route surface.
@@ -291,7 +291,9 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 										) : null}
 									</div>
 									<div className={css(vStackGap6)}>
-										{cover ? <PortfolioMediaFigure media={cover} loading="eager" /> : null}
+										{cover ? (
+											<WorkCover key={project.slug} cover={cover} media={project.media} />
+										) : null}
 										{video ? <PortfolioVideoFacade video={video} /> : null}
 									</div>
 								</Split>

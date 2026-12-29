@@ -1,3 +1,4 @@
+import { curatedMedia } from '../media/curation.ts';
 import type { PortfolioProject } from './schema.ts';
 
 /**
@@ -32,17 +33,17 @@ import type { PortfolioProject } from './schema.ts';
  *   - media: a UNION keyed by `r2Key`, D1 rows first. The two stores
  *     mostly name the same objects; the CMS-only keys
  *     (`portfolio/notion/*`) are exactly the images the ingest
- *     uploaded without a D1 row. The cover stays whatever D1 curated;
- *     a D1 row with no cover takes the CMS cover through the union's
- *     `isCover` flag.
+ *     uploaded without a D1 row. The selected D1 cover stays first except for the
+ *     exact legacy errors in curatedMedia. CMS can promote an existing
+ *     non-cover key without duplicating the image.
  *
  * This module is deliberately free of `env` and binding types so the
  * operator verifier (`scripts/verify/portfolio.mjs`) can run the SAME
  * merge the Worker runs instead of restating it.
  */
-export function mergeCmsAuthoring(d1: PortfolioProject, cms: PortfolioProject): PortfolioProject {
-	const d1Keys = new Set(d1.media.map((media) => media.r2Key));
-	const cmsOnlyMedia = cms.media.filter((media) => !d1Keys.has(media.r2Key));
+export function mergeCmsAuthoring(d1: PortfolioProject, cms?: PortfolioProject): PortfolioProject {
+	if (!cms || cms.slug !== d1.slug || cms.visibility !== 'public' || cms.status !== 'published')
+		return { ...d1, media: curatedMedia(d1.slug, d1.media, []) };
 	return {
 		...d1,
 		motivationMd: cms.motivationMd || d1.motivationMd,
@@ -53,6 +54,6 @@ export function mergeCmsAuthoring(d1: PortfolioProject, cms: PortfolioProject): 
 		retrospectiveMd: cms.retrospectiveMd || d1.retrospectiveMd,
 		role: cms.role || d1.role,
 		links: cms.links.length > 0 ? cms.links : d1.links,
-		media: [...d1.media, ...cmsOnlyMedia],
+		media: curatedMedia(d1.slug, d1.media, cms.media),
 	};
 }

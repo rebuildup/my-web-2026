@@ -70,13 +70,10 @@ import {
 	createReadStream,
 	existsSync,
 	mkdirSync,
-	mkdtempSync,
 	readFileSync,
-	rmSync,
 	unlinkSync,
 	writeFileSync,
 } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ACCOUNT_ID, R2_BUCKET_NAME } from '../_cloudflare/identity.mjs';
@@ -685,18 +682,15 @@ function runR2Put(env, key, filePath, contentType) {
 	});
 }
 
-/**
- * Download one R2 object for LOCAL verification.
- *
- * Production integrity verification uses the custom-domain HTTPS path
- * instead, so HTTP metadata (especially Content-Type) is verified
- * together with the bytes. `cf r2 objects get` has no `--file`, so the
- * bytes are written here from the driver's Buffer return value.
- */
-function runR2Get(env, key, _filePath) {
-	const bytes = getObject(key, { target: r2Target(env) });
-	writeFileSync(localPath, bytes);
-	return { status: 0, stdout: '', stderr: '' };
+// Local R2 exposes bytes only. HTTP Content-Type is checked on the production HTTPS path.
+export function readLocalR2Object(asset, read = getObject) {
+	const body = read(asset.r2_key, { target: 'local' });
+	return {
+		status: 0,
+		contentType: null,
+		byteSize: body.byteLength,
+		sha256: createHash('sha256').update(body).digest('hex'),
+	};
 }
 
 /**
@@ -1109,29 +1103,7 @@ async function operationVerify(parsed, manifest) {
 				r2Errors.push(`${asset.slug}: public R2 fetch failed (${error.message})`);
 			}
 		} else {
-			const localDir = mkdtempSync(resolve(tmpdir(), 'publish-portfolio-r2-verify-'));
-			const localPath = resolve(localDir, 'object.bin');
-			try {
-				const result = runR2Get(env, asset.r2_key, localPath);
-				if (result.status !== 0) {
-					evidence = {
-						status: result.status,
-						contentType: asset.content_type,
-						byteSize: -1,
-						sha256: '',
-					};
-				} else {
-					const body = readFileSync(localPath);
-					evidence = {
-						status: 0,
-						contentType: asset.content_type,
-						byteSize: body.byteLength,
-						sha256: createHash('sha256').update(body).digest('hex'),
-					};
-				}
-			} finally {
-				rmSync(localDir, { recursive: true, force: true });
-			}
+			evidence = readLocalR2Object(asset);
 		}
 		const errors = validateR2Evidence(asset, evidence);
 		r2Errors.push(...errors);
@@ -1142,7 +1114,10 @@ async function operationVerify(parsed, manifest) {
 			content_type: evidence.contentType,
 			byte_size: evidence.byteSize,
 			sha256_match: evidence.sha256 === asset.sha256,
-			content_type_match: evidence.contentType === asset.content_type.toLowerCase(),
+			content_type_match:
+				evidence.contentType === null
+					? null
+					: evidence.contentType === asset.content_type.toLowerCase(),
 			byte_size_match: evidence.byteSize === asset.byte_size,
 		});
 	}

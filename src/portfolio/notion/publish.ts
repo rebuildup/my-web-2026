@@ -79,7 +79,21 @@ export function recordEvidenceStatus(record: NotionRecord): 'reviewed' | 'unrevi
 		: 'unreviewed';
 }
 
+// These two captures predate the redesign. Never relabel replacement images or revised author text.
+const previousSiteScreens = new Map<string, string>([
+	[
+		'portfolio/notion/d7c8151474afb4b7b15c96b0a37602db22cb88b521452765e5ea4f366b03f96d.png',
+		'my-web-2026 公開版トップページ（rebuildup.dev）',
+	],
+	[
+		'portfolio/notion/bc7bffb48d60a028c73acad4826f25baff862c43ab853c01f819d41df58f199e.png',
+		'my-web-2026 公開版ポートフォリオ一覧（rebuildup.dev）',
+	],
+]);
+
 function toMedia(record: NotionRecord, media: NotionMedia): PortfolioMedia {
+	const original = record.slug === 'my-web-2026' ? previousSiteScreens.get(media.r2Key) : undefined;
+	const historical = original?.replace('公開版', '旧版の');
 	return {
 		// Stable across ingests: the page id plus the key names the same asset.
 		id: `${record.pageId}:${media.displayOrder}`,
@@ -87,8 +101,8 @@ function toMedia(record: NotionRecord, media: NotionMedia): PortfolioMedia {
 		contentType: media.contentType,
 		width: media.width,
 		height: media.height,
-		alt: media.alt,
-		caption: media.caption,
+		alt: historical && media.alt === original ? historical : media.alt,
+		caption: historical && media.caption === original ? historical : media.caption,
 		isCover: media.isCover,
 		displayOrder: media.displayOrder,
 		// Filled by the loader, which owns `composeMediaUrl` and the

@@ -322,6 +322,51 @@ describe('publicProjects', () => {
 		// runs on authored content, and a `media` block's index resolves
 		// to the record media row's `r2Key`.
 		describe('ordered body (v2)', () => {
+			it.each([
+				[
+					'トップページ',
+					'portfolio/notion/d7c8151474afb4b7b15c96b0a37602db22cb88b521452765e5ea4f366b03f96d.png',
+				],
+				[
+					'ポートフォリオ一覧',
+					'portfolio/notion/bc7bffb48d60a028c73acad4826f25baff862c43ab853c01f819d41df58f199e.png',
+				],
+			] as const)('identifies the previous %s only for the reviewed capture', (screen, key) => {
+				const label = `my-web-2026 公開版${screen}（rebuildup.dev）`;
+				const previous = `my-web-2026 旧版の${screen}（rebuildup.dev）`;
+				const project = (
+					slug: string,
+					r2Key: string,
+					alt = label,
+					caption: string | null = label,
+				) =>
+					publicProjects(
+						snapshot([
+							bodyRecord({
+								slug,
+								media: [media({ r2Key, alt, caption })],
+								body: [{ type: 'media', index: 0 }],
+							}),
+						]),
+					)[0];
+				const corrected = project('my-web-2026', key);
+				expect(corrected?.media[0]).toMatchObject({
+					alt: previous,
+					caption: previous,
+					r2Key: key,
+				});
+				expect(corrected?.bodyBlocks).toEqual([{ type: 'media', r2Key: key }]);
+				expect(project('my-web-2026', 'portfolio/notion/new.png')?.media[0]).toMatchObject({
+					alt: label,
+					caption: label,
+				});
+				expect(project('other', key)?.media[0]).toMatchObject({ alt: label, caption: label });
+				expect(project('my-web-2026', key, 'updated', null)?.media[0]).toMatchObject({
+					alt: 'updated',
+					caption: null,
+				});
+			});
+
 			it('projects the body blocks in document order with media resolved', () => {
 				const [project] = publicProjects(
 					snapshot([

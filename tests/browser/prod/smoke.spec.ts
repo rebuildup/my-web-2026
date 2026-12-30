@@ -319,6 +319,15 @@ async function computePageProbes(
 				homeSections:
 					(await page.locator(PAGE_CONTENT_SECTIONS).count()) ===
 					EXPECTED_SECTION_COUNTS['/'].labelled,
+				// The widget is deferred. Checking only for an error string
+				// let a missing widget or a stalled request look healthy.
+				reactionsDisabled: await page
+					.getByTestId('home-reactions-open-picker')
+					.waitFor({ state: 'visible', timeout: 15_000 })
+					.then(
+						() => false,
+						() => true,
+					),
 			};
 		case '/about': {
 			const sections = await page

@@ -70,9 +70,10 @@
  */
 
 import { execFileSync, spawn } from 'node:child_process';
+import { createHash, randomBytes } from 'node:crypto';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { applyMigrations } from '../d1/driver.mjs';
+import { applyMigrations, runStatement } from '../d1/driver.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
@@ -84,6 +85,56 @@ const serverArgv = separator === -1 ? [] : argv.slice(separator + 1);
 const portFlag = flags.find((arg) => arg.startsWith('--port='));
 const port = portFlag ? portFlag.slice('--port='.length) : '3000';
 const server = serverArgv.length > 0 ? serverArgv : ['pnpm', 'preview', `--port=${port}`];
+
+// Dedicated fixture ids — the only rows this provisioning may rewrite.
+// `INSERT OR IGNORE` on the user leaves any pre-existing identity (real
+// or fixture) alone; the api-key row is replaced under its own id so a
+// re-run's fresh plaintext always matches the stored digest.
+const CONSUMER_FIXTURE_USER_ID = 'e2e-home-consumer-user';
+const CONSUMER_FIXTURE_KEY_ID = 'e2e-home-consumer-key';
+const CONSUMER_KEY_SCOPES = Object.freeze({
+	reactions: ['read', 'write'],
+	access_counter: ['read', 'write'],
+});
+
+function sqlString(value) {
+	return `'${String(value).replaceAll("'", "''")}'`;
+}
+
+/**
+ * Provision a process-only synthetic consumer key in the isolated local
+ * D1 (`.tmp/d1state`) and return its plaintext for the child env.
+ *
+ * The row mirrors `scripts/bootstrap-home/api-key.mjs`: Better Auth's
+ * api-key plugin verifies `sha256(plaintext)` base64url against
+ * `apikey.key`, and the home reads `reactions` / `access_counter`
+ * scopes from `permissions`. The reference identity is a dedicated
+ * non-admin fixture user — the api-key table requires `referenceId`.
+ */
+function provisionHomeConsumerKey() {
+	const key = `mk_home_${randomBytes(16).toString('hex')}`;
+	const digest = createHash('sha256').update(key).digest('base64url');
+	const now = Date.now();
+	runStatement(
+		`INSERT OR IGNORE INTO user (id, name, email, emailVerified, createdAt, updatedAt, role, banned)
+		 VALUES (${sqlString(CONSUMER_FIXTURE_USER_ID)}, 'Home Consumer Fixture',
+		         ${sqlString('e2e-home-consumer@localhost')}, 1, ${now}, ${now}, 'user', 0)`,
+		{ target: 'local' },
+	);
+	runStatement(
+		`INSERT INTO apikey (id, configId, name, start, referenceId, prefix, \`key\`, enabled,
+		                     rateLimitEnabled, rateLimitTimeWindow, rateLimitMax, requestCount,
+		                     remaining, createdAt, updatedAt, permissions)
+		 VALUES (${sqlString(CONSUMER_FIXTURE_KEY_ID)}, 'default', 'e2e-home-self-consumption',
+		         ${sqlString(key.slice(0, 6))}, ${sqlString(CONSUMER_FIXTURE_USER_ID)}, 'mk_home_',
+		         ${sqlString(digest)}, 1, 0, 60000, 60, 0, NULL, ${now}, ${now},
+		         ${sqlString(JSON.stringify(CONSUMER_KEY_SCOPES))})
+		 ON CONFLICT(id) DO UPDATE SET \`key\` = excluded.\`key\`, updatedAt = excluded.updatedAt
+		 WHERE apikey.referenceId = excluded.referenceId AND apikey.name = excluded.name`,
+		{ target: 'local' },
+	);
+	return key;
+}
 
 /**
  * A failing bootstrap must say WHY. `applyMigrations` throws with the
@@ -124,10 +175,38 @@ try {
 	bootstrap('portfolio skeleton seed', error);
 }
 
-// 3. The server may start now, and only now.
+// 3. A synthetic home consumer key — only for the DEFAULT preview
+//    server. An overridden `serverArgv` (the regression test's trivial
+//    server) gets the migrated+seeded schema without the key so this
+//    path stays preview-only. The plaintext is generated in-process,
+//    handed to the child via env, and never printed or persisted: the
+//    D1 row holds only its SHA-256 digest, exactly like
+//    `scripts/bootstrap-home/api-key.mjs` provisions the real key.
+let consumerKey;
+if (serverArgv.length === 0) {
+	try {
+		consumerKey = provisionHomeConsumerKey();
+	} catch (error) {
+		bootstrap('home consumer API key provisioning', error);
+	}
+}
+
+// 4. The server may start now, and only now.
 process.stdout.write(`[e2e bootstrap] local D1 ready; starting: ${server.join(' ')}\n`);
 
-const child = spawn(server[0], server.slice(1), { cwd: REPO_ROOT, stdio: 'inherit' });
+const child = spawn(server[0], server.slice(1), {
+	cwd: REPO_ROOT,
+	stdio: 'inherit',
+	env: {
+		...process.env,
+		...(consumerKey
+			? {
+					CLOUDFLARE_VITE_FORCE_LOCAL: 'true',
+					MY_WEB_2026_CONSUMER_API_KEY: consumerKey,
+				}
+			: {}),
+	},
+});
 
 // Playwright kills the webServer process group, not this wrapper, so
 // forward the signals it uses to tear the server down.

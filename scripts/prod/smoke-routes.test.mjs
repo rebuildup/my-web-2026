@@ -61,7 +61,7 @@ const FIXTURES = {
 		// both, so the two patterns are pinned separately.
 		title: 'my-web-2026 — rebuildup.dev',
 		h1Text: '時間を溶かしています🫠',
-		unmatchedProbes: { homeSections: false },
+		unmatchedProbes: { homeSections: false, reactionsDisabled: true },
 	},
 	'/about': {
 		title: 'fixture — About',
@@ -587,6 +587,24 @@ const DEFECTS = [
 		expect: /no documented default state matched/,
 	},
 ];
+
+describe('auditRoute — the restored reactions widget is a real probe', () => {
+	it('reports / when the widget is missing even though every other probe is healthy', () => {
+		const home = findRepresentativeRoute('/');
+		const problems = auditRoute(home, {
+			...healthyObservation(home),
+			// `homeSections` matches the documented default state; only
+			// `reactionsDisabled` diverges. A probe set that cannot flag
+			// a dropped widget would let the smoke report a dead card as
+			// healthy — the exact false success Issue #1489 restores.
+			defaultProbes: { homeSections: true, reactionsDisabled: true },
+		});
+		assert.ok(
+			problems.some((problem) => /no documented default state matched/.test(problem)),
+			`a disabled reactions widget with healthy siblings must be reported, got:\n${problems.join('\n')}`,
+		);
+	});
+});
 
 describe('auditRoute — a healthy route reports nothing', () => {
 	for (const route of REPRESENTATIVE_ROUTES) {

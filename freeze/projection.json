@@ -1,0 +1,109 @@
+{
+  "sha": "6ee77c2ac1f59656b8d511342e4a167f22a9ee24",
+  "source": "live Notion refresh of an isolated stale copy",
+  "digest": "sha256:ef8ffd994fe72acf1476252ffea0aee6a0dd6249018cf7fa32c7c9b39490f94f",
+  "widths": {
+    "390": [
+      {
+        "slug": "ube-kosen-map",
+        "title": "宇部高専キャンパスマップ",
+        "homeAndCard": true,
+        "detailSummary": true,
+        "bodyOrder": [
+          "media",
+          "paragraph",
+          "heading",
+          "paragraph",
+          "paragraph",
+          "heading",
+          "list",
+          "media",
+          "media"
+        ],
+        "adjacent": [
+          "reel-2025"
+        ]
+      },
+      {
+        "slug": "reel-2025",
+        "title": "REEL 2025",
+        "homeAndCard": true,
+        "detailSummary": true,
+        "bodyOrder": [
+          "media",
+          "video",
+          "paragraph"
+        ],
+        "adjacent": [
+          "ube-kosen-map",
+          "ugoita"
+        ]
+      },
+      {
+        "slug": "ugoita",
+        "title": "動いたっ！ イラストアニメーション",
+        "homeAndCard": true,
+        "detailSummary": true,
+        "bodyOrder": [
+          "media",
+          "video",
+          "paragraph"
+        ],
+        "adjacent": [
+          "reel-2025"
+        ]
+      }
+    ],
+    "1280": [
+      {
+        "slug": "ube-kosen-map",
+        "title": "宇部高専キャンパスマップ",
+        "homeAndCard": true,
+        "detailSummary": true,
+        "bodyOrder": [
+          "media",
+          "paragraph",
+          "heading",
+          "paragraph",
+          "paragraph",
+          "heading",
+          "list",
+          "media",
+          "media"
+        ],
+        "adjacent": [
+          "reel-2025"
+        ]
+      },
+      {
+        "slug": "reel-2025",
+        "title": "REEL 2025",
+        "homeAndCard": true,
+        "detailSummary": true,
+        "bodyOrder": [
+          "media",
+          "video",
+          "paragraph"
+        ],
+        "adjacent": [
+          "ube-kosen-map",
+          "ugoita"
+        ]
+      },
+      {
+        "slug": "ugoita",
+        "title": "動いたっ！ イラストアニメーション",
+        "homeAndCard": true,
+        "detailSummary": true,
+        "bodyOrder": [
+          "media",
+          "video",
+          "paragraph"
+        ],
+        "adjacent": [
+          "reel-2025"
+        ]
+      }
+    ]
+  }
+}

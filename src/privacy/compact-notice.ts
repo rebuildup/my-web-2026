@@ -4,7 +4,7 @@
  *
  * The Home footer links to the full notice on `/privacy`.
  * Every other reaction surface (`/about`,
- * `/contact`, `/portfolio`, `/projects/dotfiles`, `/tools`) issues the
+ * `/contact`, `/portfolio`, `/tools`) issues the
  * same `mw_actor_id` cookie and writes the same `reactions` rows, so
  * each of them renders this one-line pointer instead of duplicating
  * the registry. The wording lives here — not in the component — for
@@ -24,10 +24,7 @@
  *     create a second source that can drift.
  */
 export const PUBLIC_COMPACT_DATA_NOTICE = {
-	statement: {
-		ja: '初めてリアクションを追加するとき、記録前に識別用の Cookie（mw_actor_id）を発行します。識別子は反応と一緒に保存します。閲覧解析は同意するまで行われません。',
-		en: 'Before recording your first reaction, we set the mw_actor_id cookie. Its identifier is stored with your reaction. Analytics does not run until consent.',
-	},
+	statement: 'リアクションの記録には識別用の Cookie を使います。閲覧解析は同意するまで行いません。',
 	/**
 	 * The label of the link into the dedicated privacy notice. It restates
 	 * the `<summary>` wording of `PrivacyNotice`
@@ -35,8 +32,5 @@ export const PUBLIC_COMPACT_DATA_NOTICE = {
 	 * pointer and its target cannot drift into naming two different
 	 * notices.
 	 */
-	linkLabel: {
-		ja: 'データと保持期間',
-		en: 'Data and retention',
-	},
+	linkLabel: 'データと保持期間',
 } as const;

@@ -14,22 +14,11 @@ export function PrivacyNoticeCompact() {
 	return (
 		<div data-privacy-notice="compact" className={css(noteSansSmBody)}>
 			<p>
-				{statement.ja}{' '}
+				{statement}{' '}
 				<PublicLink href="/privacy#data-notice" className={css(linkAccent)}>
-					{linkLabel.ja}
+					{linkLabel}
 				</PublicLink>
 			</p>
-			<details lang="en" className={css({ marginBlockStart: '1' })}>
-				<summary className={css({ cursor: 'pointer', width: 'fit-content', minHeight: '6' })}>
-					English
-				</summary>
-				<p>
-					{statement.en}{' '}
-					<PublicLink href="/privacy#data-notice" className={css(linkAccent)}>
-						{linkLabel.en}
-					</PublicLink>
-				</p>
-			</details>
 		</div>
 	);
 }

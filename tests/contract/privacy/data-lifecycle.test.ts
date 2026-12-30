@@ -235,7 +235,7 @@ describe('the served document publishes the registry and claims nothing more', (
 				html.indexOf('data-privacy-notice="compact"'),
 			);
 			expect(html, path).toContain('href="/privacy#data-notice"');
-			expect(html, path).toContain(PUBLIC_COMPACT_DATA_NOTICE.statement.ja);
+			expect(html, path).toContain(PUBLIC_COMPACT_DATA_NOTICE.statement);
 			expect(findUnsupportedClaims(html), path).toEqual([]);
 		}
 		// Home mounts the widget on the shared measure without a second

@@ -38,6 +38,7 @@ const accessLogger = createAuditLogger('home.access');
 const HitInput = z.object({
 	'session_id': z.string().min(1).max(256).optional(),
 });
+const GetInput = z.object({});
 
 export interface HomeCounterData {
 	key: string;
@@ -72,6 +73,10 @@ export interface HomeAccessRequestContext {
 }
 
 export const HOME_COUNTER_KEY_DEFAULT = 'home-page';
+
+export function unavailableCounter(key = HOME_COUNTER_KEY_DEFAULT): HomeCounterData {
+	return { key, count: 0, first_hit: null, last_hit: null, enabled: false };
+}
 
 export async function recordHomeHitImpl(
 	envLike: HomeAccessEnv,
@@ -135,13 +140,7 @@ export async function getHomeCounterImpl(
 	dataSource?: DataSourceDescriptor,
 ): Promise<HomeCounterData> {
 	const key = envLike.MY_WEB_2026_COUNTER_KEY ?? HOME_COUNTER_KEY_DEFAULT;
-	const unavailable: HomeCounterData = {
-		key,
-		count: 0,
-		first_hit: null,
-		last_hit: null,
-		enabled: false,
-	};
+	const unavailable = unavailableCounter(key);
 	const parse = (payload: unknown): HomeCounterData => {
 		const result = z
 			.object({
@@ -205,6 +204,21 @@ export const recordHomeHit = createServerFn({ method: 'POST' })
 			envLike,
 			readRequestContext(),
 			data,
+			getRequestUrl().origin,
+			undefined,
+			dataSource,
+		);
+	});
+
+export const getHomeCounter = createServerFn({ method: 'GET' })
+	.validator(GetInput)
+	.handler(async (): Promise<HomeCounterData> => {
+		const envLike = env as unknown as HomeAccessEnv;
+		const { resolveHomeDataSource } = await import('../status/data-source.ts');
+		const dataSource = await resolveHomeDataSource(envLike);
+		return getHomeCounterImpl(
+			envLike,
+			readRequestContext(),
 			getRequestUrl().origin,
 			undefined,
 			dataSource,

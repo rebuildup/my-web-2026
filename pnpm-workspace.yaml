@@ -35,10 +35,10 @@ patchedDependencies:
 # that one-line rule: `happy-dom` crosses a major (the patched release
 # only exists in 21.x, vitest declares its optional happy-dom peer as
 # `*`, and the direct devDependency carries the same major bump), `tar`
-# crosses a major (the patched release for GHSA-25mm-r35j-6hgm only
-# exists in 8.x, it is dev-only under `@infisical/cli`, and `tar@8.0.2`
-# preserves the CommonJS `tar.x({ C, filter })` streaming API under
-# Node >=22), and `zod` is a runtime dependency rather than a toolchain
+# crosses a major (the patched releases only exist in 8.x, it is
+# dev-only under `@infisical/cli`, and the 8.x line keeps the
+# Promise-based `tar.x({ input, C, filter })` API the patched package
+# calls under Node >=22), and `zod` is a runtime dependency rather than a toolchain
 # package (the override stays inside the 4.x major the tree already
 # resolves, and the direct dependency declares the same floor).
 # Reachability: `zod` (runtime dependency) and `seroval` (reached
@@ -111,11 +111,13 @@ overrides:
   # via the vite/tsx toolchain. 7.1.2 is the latest 7.x patch and the
   # tree only resolves the 7.x line, so no major is crossed.
   cross-spawn: 7.1.2
-  # GHSA-25mm-r35j-6hgm (high, >=7.5.22 <8.0.0) and GHSA-7c32-79xj-j3jp
-  # (high, <8.0.2); dev-only transitive copy under `@infisical/cli`.
-  # 8.0.2 is the lowest patched release and keeps CommonJS
-  # `tar.x({ C, filter })` under Node >=22 (Issues #1430, #1437).
-  tar: 8.0.2
+  # GHSA-25mm-r35j-6hgm (high, >=7.5.22 <8.0.0), GHSA-7c32-79xj-j3jp
+  # (high, <8.0.2) and GHSA-q6pp-gp3x-fc7h / GHSA-qxp6-2fh7-hvwj
+  # (high, <8.1.4 / <8.1.5); dev-only transitive copy under
+  # `@infisical/cli`. 8.1.5 is the lowest release that clears all four
+  # and keeps the Promise-based `tar.x({ input, C, filter })` API the
+  # patched CLI calls under Node >=22 (Issues #1430, #1437).
+  tar: 8.1.5
   # GHSA-37g9-w4hg-h9qr (high, >=8.0.0 <8.23.0); clears both 8.21.0
   # (miniflare / @cloudflare/vite-plugin) and 8.21.3 (storybook /
   # discord.js / happy-dom). 8.23.0 is the lowest patched release and

@@ -25,8 +25,8 @@
  */
 export const PUBLIC_COMPACT_DATA_NOTICE = {
 	statement: {
-		ja: '初めてリアクションを追加するとき、記録前に識別用の Cookie（mw_actor_id）を発行します。識別子は反応と一緒に保存します。閲覧解析は同意するまで行われません。',
-		en: 'Before recording your first reaction, we set the mw_actor_id cookie. Its identifier is stored with your reaction. Analytics does not run until consent.',
+		ja: 'リアクションの記録には識別用の Cookie を使います。閲覧解析は同意するまで行いません。',
+		en: 'Recording a reaction uses an identifier cookie. Analytics does not run until consent.',
 	},
 	/**
 	 * The label of the link into the dedicated privacy notice. It restates

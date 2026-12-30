@@ -51,16 +51,14 @@ describe('PrivacyNoticeCompact', () => {
 	it('keeps the consent/notice meaning the compact surface owes (Issue #1593)', () => {
 		// The compact line is the only on-page disclosure a visitor of
 		// `/about` or `/portfolio` gets before acting, so it must still
-		// say, in one place: the reaction is recorded, the identifier
-		// cookie is issued, and analytics does not run until consent.
+		// say, in one place: the reaction is recorded, an identifier
+		// cookie is used, and analytics does not run until consent.
 		const html = renderCompact();
-		expect(html).toContain('初めてリアクションを追加するとき、記録前に識別用の Cookie');
-		expect(html).toContain('Before recording your first reaction');
-		expect(html).toContain('mw_actor_id');
+		expect(html).toContain('リアクションの記録には識別用の Cookie を使います');
+		expect(html).toContain('Recording a reaction uses an identifier cookie');
+		expect(html).not.toContain('mw_actor_id');
 		expect(html).not.toContain('`');
-		expect(html).toContain('識別子は反応と一緒に保存します');
-		expect(html).toContain('identifier is stored with your reaction');
-		expect(html).toContain('同意するまで行われません');
+		expect(html).toContain('同意するまで行いません');
 		expect(html).toContain('does not run until consent');
 	});
 

@@ -985,7 +985,7 @@ async function resolveMedia({ descriptors, fetchImpl, r2Target, env, r2, retry, 
 		backoffMs,
 	});
 	planMedia(items, keys, reuse);
-	return { failures: [], skipped, items, keys };
+	return { failures: [], skipped, items, keys, reuse };
 }
 
 /** Upload the planned objects. Serial by design: the R2 adapter is a CLI child. */
@@ -1267,7 +1267,12 @@ export async function syncNotion({
 			publishedSlugs &&
 			(resolved.skipped.length ||
 				resolved.failures.length ||
-				resolved.items.some((item) => item.upload || !resolved.keys.includes(item.r2Key)))
+				resolved.items.some(
+					(item) =>
+						item.upload ||
+						!resolved.keys.includes(item.r2Key) ||
+						resolved.reuse.get(item.sha256) !== item.r2Key,
+				))
 		) {
 			stderr.write(
 				'sync aborted: published media missing or refused; review media before promotion\n',

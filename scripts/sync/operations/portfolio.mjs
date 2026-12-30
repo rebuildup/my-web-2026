@@ -117,11 +117,23 @@ function refresh(dir) {
 		git('push', 'origin', `${commit}:refs/heads/${branch}`);
 	} else {
 		git('fetch', '--no-tags', 'origin', `refs/heads/${branch}`);
-		const paths = git('diff', '--name-only', sha, 'FETCH_HEAD').split('\n');
+		// Re-verify what the remote actually holds before trusting it: the
+		// branch must still point at the SHA ls-remote reported, be a
+		// single-commit child of this run's base, and touch only the
+		// proposed paths — each relative to the SAME base tree this run
+		// read, never a moved FETCH_HEAD.
+		const proposal = git('rev-parse', 'FETCH_HEAD');
+		if (proposal !== remote) throw new Error();
+		const parent = git('merge-base', sha, proposal);
+		if (git('rev-list', '--parents', '-n', '1', proposal) !== `${proposal} ${parent}`)
+			throw new Error();
+		const paths = git('diff', '--name-only', parent, proposal).split('\n');
 		if (paths.length !== changes.size) throw new Error();
 		for (const path of paths) {
 			if (!changes.has(path)) throw new Error();
-			const proposed = JSON.parse(git('show', `FETCH_HEAD:${path}`));
+			if (git('rev-parse', `${parent}:${path}`) !== git('rev-parse', `${sha}:${path}`))
+				throw new Error();
+			const proposed = JSON.parse(git('show', `${proposal}:${path}`));
 			const expected = JSON.parse(changes.get(path));
 			if (path === snapshot) {
 				proposed.source.fetchedAt = expected.source.fetchedAt;

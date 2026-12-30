@@ -694,6 +694,75 @@ describe('home reactions — server-fn impls', () => {
 		);
 		expect(result).toEqual({ ok: false, reason: 'invalid_body' });
 		expect(fetcher).not.toHaveBeenCalled();
+		// The disabled glyph must not come back under a NEW key either:
+		// auto-registering the picker's canonical `u_1f44d` alias for
+		// 👍 is the same refusal, one hop later.
+		const alias = await addHomeReactionImpl(
+			{
+				MY_WEB_2026_CONSUMER_API_KEY: 'mk_home_x',
+				DB: env.DB,
+			},
+			{ proto: 'https', cookie: undefined },
+			{ target: 'home-page', kind: 'emoji', value: 'u_1f44d', codepoint: '👍' },
+			TEST_ACTOR_ID,
+			'https://example.com',
+			fetcher as unknown as typeof fetch,
+		);
+		expect(alias).toEqual({ ok: false, reason: 'invalid_body' });
+		expect(fetcher).not.toHaveBeenCalled();
+		const aliasRow = await env.DB.prepare('SELECT slug FROM reaction_emoji_catalog WHERE slug = ?1')
+			.bind('u_1f44d')
+			.first();
+		expect(aliasRow).toBeNull();
+	});
+
+	it('addHomeReactionImpl rejects a catalogued slug when the supplied codepoint names a different glyph', async () => {
+		// Issue #1489 guard: the picker derives slugs from shared
+		// search tags, so a click on 😄 (1f604) and one on 😁 (1f601)
+		// can arrive claiming the same slug. When the catalog row
+		// already binds that slug to a different glyph, the write is
+		// an alias for the wrong emoji and must be refused — a slug
+		// denotes exactly one codepoint or nothing.
+		const fetcher = vi.fn();
+		const result = await addHomeReactionImpl(
+			{
+				MY_WEB_2026_CONSUMER_API_KEY: 'mk_home_x',
+				DB: env.DB,
+			},
+			{ proto: 'https', cookie: undefined },
+			{ target: 'home-page', kind: 'emoji', value: 'thumbs_up', codepoint: '😄' },
+			TEST_ACTOR_ID,
+			'https://example.com',
+			fetcher as unknown as typeof fetch,
+		);
+		expect(result).toEqual({ ok: false, reason: 'invalid_body' });
+		expect(fetcher).not.toHaveBeenCalled();
+	});
+
+	it('addHomeReactionImpl accepts a catalogued slug whose supplied codepoint matches', async () => {
+		// The same guard must not break the legitimate path: a picker
+		// re-click of a catalogued emoji carries its own glyph.
+		const fetcher = vi.fn().mockResolvedValue(
+			new Response(JSON.stringify({ created: true }), {
+				status: 200,
+				headers: { 'content-type': 'application/json' },
+			}),
+		);
+		const result = await addHomeReactionImpl(
+			{
+				MY_WEB_2026_CONSUMER_API_KEY: 'mk_home_x',
+				DB: env.DB,
+			},
+			{ proto: 'https', cookie: undefined },
+			{ target: 'home-page', kind: 'emoji', value: 'thumbs_up', codepoint: '👍' },
+			TEST_ACTOR_ID,
+			'https://example.com',
+			fetcher as unknown as typeof fetch,
+		);
+		expect(result.ok).toBe(true);
+		expect(fetcher).toHaveBeenCalledOnce();
+		const forwarded = JSON.parse((fetcher.mock.calls[0]?.[1]?.body as string) ?? '{}');
+		expect(forwarded.value).toBe('thumbs_up');
 	});
 
 	it('addHomeReactionImpl auto-registers an unknown slug when codepoint is supplied', async () => {

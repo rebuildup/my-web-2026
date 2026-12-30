@@ -152,4 +152,69 @@ test.describe('reaction mutation', () => {
 			cookiesFinal.filter((cookie) => cookie.name !== 'mw_actor_id').map((c) => c.name),
 		).toEqual(otherCookieNames);
 	});
+
+	test('picker picks of distinct glyphs sharing a search tag record two independent reactions', async ({
+		page,
+	}) => {
+		// Issue #1489 reproduction: emoji-picker-react lists `eye` as
+		// the first search tag of BOTH 😄 (1f604) and 😁 (1f601). The
+		// old name-first slug derivation collapsed both picks onto the
+		// slug `eye`, so the second pick toggled the first reaction
+		// OFF instead of recording its own. The canonical
+		// `u_<unified>` derivation keeps them distinct.
+		await page.route('**/*', (route) =>
+			isLocalOrigin(route.request().url()) ? route.continue() : route.abort(),
+		);
+		await page.goto('/', { waitUntil: 'domcontentloaded' });
+		expect(isLocalOrigin(page.url())).toBe(true);
+
+		const card = page.locator('[data-reactions-target="home-page"]');
+		const trigger = page.getByTestId('home-reactions-open-picker');
+		await trigger.waitFor({ state: 'visible', timeout: 15_000 });
+		await expect(page.getByText('現在、リアクションを利用できません。')).toHaveCount(0);
+		await expect(card.getByRole('link', { name: 'Xで共有' })).toBeVisible({ timeout: 20_000 });
+
+		const pick = async (unified: string) => {
+			await trigger.click();
+			// Each unified value resolves twice — the grid button and
+			// the hidden skin-tone variant list — so take the first
+			// (the visible grid button) like the smoke path does.
+			await page
+				.locator(`dialog[aria-label="Add a reaction"] [data-unified="${unified}"]`)
+				.first()
+				.click();
+		};
+		const pressed = card.locator('[aria-pressed="true"]');
+		const titles = async () =>
+			(
+				await pressed.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('title')))
+			).sort();
+
+		await pick('1f604');
+		await expect(pressed).toHaveCount(1, { timeout: 20_000 });
+		await pick('1f601');
+		await expect(pressed).toHaveCount(2, { timeout: 20_000 });
+		// Two distinct chips — the shared `eye` search tag must not
+		// collapse both glyphs onto one slug. The slug itself may be
+		// `u_<unified>` or an already-registered catalog alias (the
+		// isolated D1 accumulates visitor auto-registrations across
+		// runs), so assert identity + distinctness, not the literal.
+		const picked = await titles();
+		expect(picked).toHaveLength(2);
+		expect(new Set(picked).size, `two glyphs must map to two slugs: ${picked}`).toBe(2);
+
+		// Both rows survive a reload as their own reactions.
+		await page.reload({ waitUntil: 'domcontentloaded' });
+		await expect(pressed).toHaveCount(2, { timeout: 20_000 });
+		expect(await titles()).toEqual(picked);
+
+		// And each cancels independently — removing one leaves the
+		// other pressed.
+		await expect(card.getByRole('link', { name: 'Xで共有' })).toBeVisible();
+		await card.locator(`[aria-pressed="true"][title="${picked[0]}"]`).click();
+		await expect(pressed).toHaveCount(1, { timeout: 20_000 });
+		expect(await titles()).toEqual([picked[1]]);
+		await card.locator(`[aria-pressed="true"][title="${picked[1]}"]`).click();
+		await expect(pressed).toHaveCount(0, { timeout: 20_000 });
+	});
 });

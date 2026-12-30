@@ -214,33 +214,74 @@ export interface ReactionsWidgetProps {
 /**
  * Derive a catalog-shaped slug from an `EmojiClickData` event.
  *
- *   - First try `clicked.names` — the library ships up-to-date
- *     Unicode CLDR names; we pick the first one that fits the
- *     `^[a-z][a-z0-9_]*$` slug grammar (e.g. `thumbs_up`).
- *   - If no name fits (rare; e.g. some newer Unicode additions), fall
- *     back to `u_<unified-lowercase>` (e.g. `u_1faf6`). This is a
- *     stable, opaque identifier that still passes the slug grammar.
+ *   - If an enabled catalog entry already maps this exact codepoint
+ *     to a slug, reuse it — the picker and the chips must agree on
+ *     the glyph's identity (e.g. `thumbs_up` stays `thumbs_up`).
+ *     The same-session aggregate chips extend that rule to slugs the
+ *     visitor minted during this session that the SSR-time catalog
+ *     snapshot does not know yet.
+ *   - For an emoji the catalog does not know, the canonical
+ *     `u_<unified>` form (dashes folded to underscores) is tried
+ *     FIRST, before `clicked.names`: the library's search tags are
+ *     shared across emoji (😄 `1f604` and 😁 `1f601` both list `eye`
+ *     first), so deriving the slug from a name can collapse two
+ *     DISTINCT glyphs onto one slug — the second click then toggles
+ *     the first reaction off (Issue #1489 reproduction).
+ *   - `clicked.names` remains the fallback only when `u_<unified>`
+ *     does not fit the `^[a-z][a-z0-9_]*$` grammar — longer
+ *     supported sequences (ZWJ chains) overflow the 16-char bound
+ *     and must still record.
+ *   - A candidate slug that the catalog already assigns to a
+ *     DIFFERENT glyph is skipped rather than reused.
  *
- * Returns `null` when neither path yields a valid slug — caller
+ * Returns `null` when no candidate yields a usable slug — the caller
  * surfaces an inline error instead of forwarding the reaction.
  *
- * Issue #433: both paths go through the canonical
+ * Issue #433: every candidate goes through the canonical
  * `EMOJI_SLUG_GRAMMAR` (`src/reactions/slug-regex.ts`) and the shared
  * `classifySlugCandidate`, so this widget no longer carries its own
  * copy of the pattern and a non-ASCII CLDR name is refused by the
  * platform's Unicode policy instead of by a duplicated regex. The
- * `u_<unified>` fallback is unaffected: `unified` is ASCII hex by
+ * `u_<unified>` candidate is unaffected: `unified` is ASCII hex by
  * definition, and nothing here derives a slug from the DISPLAY glyph.
  *
  * Exported for unit testing.
  */
-export function deriveSlugFromPicker(clicked: EmojiClickData): string | null {
-	for (const name of clicked.names) {
-		const verdict = classifySlugCandidate(name, EMOJI_SLUG_GRAMMAR);
-		if (verdict.ok) return verdict.slug;
+export function deriveSlugFromPicker(
+	clicked: EmojiClickData,
+	catalog: HomeReactionsData['catalog'],
+	local: readonly LocalReactionAggregate[] = [],
+): string | null {
+	for (const entry of catalog) {
+		if (entry.enabled && entry.codepoint === clicked.emoji) return entry.slug;
 	}
-	const verdict = classifySlugCandidate(`u_${clicked.unified.toLowerCase()}`, EMOJI_SLUG_GRAMMAR);
-	return verdict.ok ? verdict.slug : null;
+	// The glyph itself is curated OFF — no alias path may mint a new
+	// slug for it (the server refuses the same claim at write time).
+	if (catalog.some((entry) => entry.codepoint === clicked.emoji && !entry.enabled)) return null;
+	for (const chip of local) {
+		if (chip.kind === 'emoji' && chip.codepoint === clicked.emoji) return chip.value;
+	}
+	const usable = (slug: string): boolean => {
+		// A same-session chip already bound this slug to a DIFFERENT
+		// glyph — two long-sequence picks that both fall back to e.g.
+		// `family` must not collapse onto the first minted slug.
+		if (
+			local.some(
+				(chip) => chip.kind === 'emoji' && chip.value === slug && chip.codepoint !== clicked.emoji,
+			)
+		)
+			return false;
+		const claimed = catalog.find((entry) => entry.slug === slug);
+		return !claimed || (claimed.enabled && claimed.codepoint === clicked.emoji);
+	};
+	const unified = `u_${clicked.unified.toLowerCase().replaceAll('-', '_')}`;
+	const verdict = classifySlugCandidate(unified, EMOJI_SLUG_GRAMMAR);
+	if (verdict.ok && usable(verdict.slug)) return verdict.slug;
+	for (const name of clicked.names) {
+		const nameVerdict = classifySlugCandidate(name, EMOJI_SLUG_GRAMMAR);
+		if (nameVerdict.ok && usable(nameVerdict.slug)) return nameVerdict.slug;
+	}
+	return null;
 }
 
 /**
@@ -967,7 +1008,7 @@ function ReactionControls({ data }: ReactionsWidgetProps) {
 	};
 
 	const handlePickerSelect = (clicked: EmojiClickData) => {
-		const slug = deriveSlugFromPicker(clicked);
+		const slug = deriveSlugFromPicker(clicked, data.catalog, aggregates);
 		if (!slug) {
 			setFeedback({ state: 'failed', reason: 'invalid_body' });
 			return;

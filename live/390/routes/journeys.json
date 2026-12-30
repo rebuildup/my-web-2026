@@ -1,0 +1,52 @@
+{
+  "width": 390,
+  "visits": [
+    [
+      "/about",
+      "木村友亮 / Yusuke Kimura"
+    ],
+    [
+      "/portfolio",
+      "制作物"
+    ],
+    [
+      "/portfolio/ube-kosen-map",
+      "宇部高専キャンパスマップ"
+    ],
+    [
+      "/portfolio/reel-2025",
+      "REEL 2025"
+    ],
+    [
+      "/portfolio/ugoita",
+      "動いたっ！ イラストアニメーション"
+    ],
+    [
+      "/links",
+      "リンク集"
+    ],
+    [
+      "/contact",
+      "お問い合わせ"
+    ],
+    [
+      "/privacy",
+      "データと保持期間\nData and retention"
+    ],
+    [
+      "/tools",
+      "ツール"
+    ]
+  ],
+  "errors": [],
+  "urls": [
+    "/",
+    "/portfolio",
+    "/about",
+    "/contact",
+    "/tools",
+    "/portfolio/ube-kosen-map",
+    "/portfolio/reel-2025",
+    "/portfolio/ugoita"
+  ]
+}

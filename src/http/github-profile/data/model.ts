@@ -41,10 +41,10 @@ const RASTER_CONTENT_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
  * invents (same rule as `ACTIVITY_OVERRIDES`).
  */
 export const FEATURED_SLUGS: readonly string[] = [
-	'my-web-2025',
-	'multislicer',
-	'pomodoroom',
-	'tegaki-anime',
+	'ube-kosen-map',
+	'ugoita',
+	'reel-2025',
+	'ido-bata-server-bot',
 ];
 
 /** How many work tiles the card renders. */

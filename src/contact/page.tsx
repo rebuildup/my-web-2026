@@ -49,7 +49,7 @@ export function ContactPage({ channels }: { channels: readonly PublicContactChan
 							) : (
 								<>
 									<p className={css(noteSansMd, { textWrap: 'pretty' })}>
-										非公開の相談窓口は掲載していません。公開の返信に個人情報や非公開の相談内容を書かないでください。
+										公開の返信に個人情報や非公開の相談内容を書かないでください。
 									</p>
 									<Grid
 										as="ul"
@@ -66,19 +66,7 @@ export function ContactPage({ channels }: { channels: readonly PublicContactChan
 								</>
 							)}
 							<p className={css(noteSansMd)}>
-								作品の配布先や他のアカウントは<TextLink href="/links">リンク集</TextLink>
-								でご覧ください。
-							</p>
-						</Stack>
-						<Stack as="section" aria-labelledby="contact-elsewhere-heading" gap="3">
-							<h2
-								id="contact-elsewhere-heading"
-								className={css({ fontSize: 'lg', fontWeight: 'bold' })}
-							>
-								制作依頼
-							</h2>
-							<p className={css(bodySansMd)}>
-								現在、受付を休止しています。<TextLink href="/commission">制作分野と作例</TextLink>
+								<TextLink href="/links">リンク集</TextLink>
 							</p>
 						</Stack>
 					</div>

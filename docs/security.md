@@ -585,7 +585,7 @@ actual response headers the runtime emits.
 - **Tool artefact and `share/` responses are not observed at
   runtime.** The workerd pool declares no `assets` binding
   (`vitest.config.ts`), so `public/_headers` is never applied there.
-  The static gate is the whole of their coverage; `tests/browser/tools/prototype.spec.ts`
+  The static gate is the whole of their coverage; `tests/browser/tools/index.spec.ts`
   proves the artefact is served and mounts in a real browser but does not
   assert headers. Cloudflare applies `_headers` to Static Assets
   responses, and the same file is parsed by `vite preview`, so the rules

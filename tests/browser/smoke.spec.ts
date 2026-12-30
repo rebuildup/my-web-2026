@@ -71,7 +71,7 @@ test.describe('deployed Worker smoke', () => {
  * rebuilt by Issue #1474).
  *
  * Verifies the rebuilt surface — hero, works gallery, GitHub profile
- * band, reactions, footer — plus the footer landmark and the single
+ * band, footer — plus the footer landmark and the single
  * `<h1>` invariant. Skips assertions on exact prose so Japanese /
  * English copy can land in any ticket without breaking this smoke.
  */
@@ -211,8 +211,10 @@ test.describe('home page composition', () => {
 			const works = page.locator('#works');
 			const track = works.getByRole('region', { name: '作品ギャラリー' });
 			const first = track.locator('a').first();
-			const label = '宇部高専祭ウェブサイト2025';
-			const url = '/portfolio/kosen-fes-2025';
+			// Issue #1781 — the gallery lists the release selection in
+			// `publication.json` order; `ube-kosen-map` leads it.
+			const label = '宇部高専キャンパスマップ';
+			const url = '/portfolio/ube-kosen-map';
 			await expect(first).toHaveAttribute('href', url);
 			await expect(first).toHaveAccessibleName(label);
 			await expect(first).toBeInViewport({ ratio: 0.95 });
@@ -231,10 +233,9 @@ test.describe('home page composition', () => {
 					await expect(target).toBeInViewport({ ratio: 0.99 });
 				}
 			}
-			await expect(works.getByRole('link', { name: 'MultiSlicer' }).first()).toHaveAttribute(
-				'href',
-				'/portfolio/multislicer',
-			);
+			await expect(
+				works.getByRole('link', { name: '動いたっ！ イラストアニメーション' }).first(),
+			).toHaveAttribute('href', '/portfolio/ugoita');
 		} finally {
 			await context.close();
 		}
@@ -243,7 +244,7 @@ test.describe('home page composition', () => {
 	test('keyboard focus selects the work before Tab enters its destinations', async ({ page }) => {
 		await page.goto('/#works');
 		const works = page.locator('#works');
-		await expect(works.getByRole('button', { name: 'MultiSlicer' })).toBeVisible();
+		await expect(works.getByRole('button', { name: 'REEL 2025' })).toBeVisible();
 		const gallery = works.getByRole('region', { name: '作品ギャラリー' });
 		const last = gallery.getByRole('link').last();
 		const title = works.locator('[data-work-caption] a').first();
@@ -303,8 +304,10 @@ test.describe('home page composition', () => {
 		const caption = works.locator('[data-work-caption]');
 		const gallery = works.getByRole('region', { name: '作品ギャラリー' });
 		const title = caption.locator('a').first();
-		await expect(works.getByRole('button', { name: 'MultiSlicer' })).toBeVisible();
-		await expect(title).toHaveAttribute('href', '/portfolio/kosen-fes-2025');
+		// Issue #1781 — the selection order is `publication.json`:
+		// `ube-kosen-map` leads and `ido-bata-server-bot` follows it.
+		await expect(works.getByRole('button', { name: '宇部高専キャンパスマップ' })).toBeVisible();
+		await expect(title).toHaveAttribute('href', '/portfolio/ube-kosen-map');
 		await caption.locator('a[target="_blank"]').last().focus();
 		await gallery.hover();
 		const distance = await gallery.evaluate((row) =>
@@ -314,14 +317,10 @@ test.describe('home page composition', () => {
 			),
 		);
 		await page.mouse.wheel(distance, 0);
-		const selected = gallery.getByRole('link', { name: 'MultiSlicer', exact: true });
+		const selected = gallery.getByRole('link', { name: 'ido-bata-server-bot', exact: true });
 		await expect(selected).toBeInViewport({ ratio: 0.9 });
-		await expect(title).toHaveAttribute('href', '/portfolio/multislicer');
+		await expect(title).toHaveAttribute('href', '/portfolio/ido-bata-server-bot');
 		await expect(title).toBeFocused();
-		await expect(caption.getByRole('link', { name: 'BOOTH' })).toHaveAttribute(
-			'href',
-			/booth\.pm\/items\//,
-		);
 		await expect(caption.getByRole('link', { name: 'GitHub' })).toHaveCount(1);
 		// The track's height follows the selected work's cover form (a
 		// title-only cover collapses the stage), so the pointer parked at
@@ -329,9 +328,9 @@ test.describe('home page composition', () => {
 		// scrolling back.
 		await gallery.hover();
 		await page.mouse.wheel(-distance, 0);
-		await expect(title).toHaveAttribute('href', '/portfolio/kosen-fes-2025');
+		await expect(title).toHaveAttribute('href', '/portfolio/ube-kosen-map');
 		await expect(title).toBeFocused();
-		await expect(caption.getByRole('link', { name: 'GitHub' })).toBeVisible();
+		await expect(caption.getByRole('link', { name: '操作デモ' })).toBeVisible();
 	});
 
 	test('missing covers leave readable work links and no broken decoration over the introduction', async ({
@@ -341,7 +340,7 @@ test.describe('home page composition', () => {
 		await page.goto('/');
 		const main = page.getByRole('main');
 		const works = page.locator('#works');
-		const next = works.getByRole('button', { name: 'MultiSlicer', exact: true });
+		const next = works.getByRole('button', { name: 'REEL 2025', exact: true });
 		await expect(next).toBeVisible();
 		const broken = async () =>
 			main.evaluate(
@@ -359,13 +358,13 @@ test.describe('home page composition', () => {
 		await expect(next).toHaveAttribute('aria-current', 'true');
 		await expect(works.locator('[data-work-caption] a').first()).toHaveAttribute(
 			'href',
-			'/portfolio/multislicer',
+			'/portfolio/reel-2025',
 		);
 		const cover = works
 			.getByRole('region', { name: '作品ギャラリー' })
-			.getByRole('link', { name: 'MultiSlicer', exact: true });
-		await expect(cover).toContainText('MultiSlicer');
-		await expect(cover).toHaveAccessibleName('MultiSlicer');
+			.getByRole('link', { name: 'REEL 2025', exact: true });
+		await expect(cover).toContainText('REEL 2025');
+		await expect(cover).toHaveAccessibleName('REEL 2025');
 		// Move down to read the frame, without correcting the gallery's
 		// horizontal position on behalf of the visitor.
 		await works.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));

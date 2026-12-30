@@ -1,3 +1,5 @@
+import { isPublishedPage } from '../../i18n/router/publication.ts';
+
 /**
  * `/links` — the published external-link inventory (Issue #390).
  *
@@ -80,7 +82,7 @@ export const PROFILE_HANDLES = [
  * Ordered link groups. Order is editorial (the order a reader meets
  * them), ported from the 2025 `links` / `contactLinks` arrays.
  */
-export const ABOUT_LINK_GROUPS: readonly AboutLinkGroup[] = [
+const linkGroups: readonly AboutLinkGroup[] = [
 	{
 		id: 'site',
 		label: 'このサイト',
@@ -151,6 +153,11 @@ export const ABOUT_LINK_GROUPS: readonly AboutLinkGroup[] = [
 		],
 	},
 ];
+
+export const ABOUT_LINK_GROUPS: readonly AboutLinkGroup[] = linkGroups.map((group) => ({
+	...group,
+	links: group.links.filter((link) => link.external || isPublishedPage(link.url)),
+}));
 
 /** Flattened inventory — tests and future consumers read this. */
 export const ABOUT_LINKS: readonly AboutLink[] = ABOUT_LINK_GROUPS.flatMap((group) => group.links);

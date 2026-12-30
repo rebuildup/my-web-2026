@@ -161,7 +161,7 @@ const SERVED_ROBOTS = [
 ].join('\n');
 
 /** The static entries `SITEMAP_ENTRIES` advertises. */
-const SERVED_SITEMAP_PATHS = ['/', '/about', '/contact', '/design-system', '/portfolio', '/tools'];
+const SERVED_SITEMAP_PATHS = ['/', '/about', '/contact', '/portfolio', '/tools'];
 
 /** Evaluate the boundary for a fixture, with optional mutations. */
 function evaluate(overrides = {}) {
@@ -268,7 +268,7 @@ describe('evaluateIndexBoundary — the clean fixture passes', () => {
 		const result = evaluate();
 		assert.deepEqual(result.violations, []);
 		assert.equal(result.summary.origin, ORIGIN);
-		assert.equal(result.summary.sitemapEntries, 6);
+		assert.equal(result.summary.sitemapEntries, 5);
 	});
 });
 

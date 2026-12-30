@@ -38,7 +38,6 @@ const accessLogger = createAuditLogger('home.access');
 const HitInput = z.object({
 	'session_id': z.string().min(1).max(256).optional(),
 });
-const GetInput = z.object({});
 
 export interface HomeCounterData {
 	key: string;
@@ -206,21 +205,6 @@ export const recordHomeHit = createServerFn({ method: 'POST' })
 			envLike,
 			readRequestContext(),
 			data,
-			getRequestUrl().origin,
-			undefined,
-			dataSource,
-		);
-	});
-
-export const getHomeCounter = createServerFn({ method: 'GET' })
-	.validator(GetInput)
-	.handler(async (): Promise<HomeCounterData> => {
-		const envLike = env as unknown as HomeAccessEnv;
-		const { resolveHomeDataSource } = await import('../status/data-source.ts');
-		const dataSource = await resolveHomeDataSource(envLike);
-		return getHomeCounterImpl(
-			envLike,
-			readRequestContext(),
 			getRequestUrl().origin,
 			undefined,
 			dataSource,

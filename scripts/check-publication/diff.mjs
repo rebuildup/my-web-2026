@@ -35,6 +35,7 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import selection from '../../src/i18n/router/publication.json' with { type: 'json' };
 import {
 	ROUTE_DIR_INERT_FILES,
 	SCAN_EXTENSIONS,
@@ -142,21 +143,25 @@ export function collectPublicAssetFiles() {
  * showed up as an approved W003 transition) instead of failing closed
  * with `E013 tool-source-missing`.
  */
-export function collectToolShippedSources(toolsManifest, root = repoRoot) {
+export function collectToolShippedSources(toolsManifest, root = repoRoot, publicationSlugs = null) {
 	const files = [];
 	const missing = [];
 	for (const tool of sameOriginStaticToolSubmodules(toolsManifest)) {
+		if (publicationSlugs && !publicationSlugs.includes(tool.slug)) continue;
 		const toolRoot = join(root, tool.submodulePath);
 		const entry = join(toolRoot, 'index.html');
 		if (!existsSync(entry)) {
 			missing.push(tool.submodulePath);
 			continue;
 		}
-		files.push({ path: rel(entry), text: readFileSync(entry, 'utf8') });
+		files.push({
+			path: relative(root, entry).split('\\').join('/'),
+			text: readFileSync(entry, 'utf8'),
+		});
 		const staticRoot = join(toolRoot, 'public');
 		if (existsSync(staticRoot)) {
 			walk(staticRoot, (full) => {
-				const name = rel(full);
+				const name = relative(root, full).split('\\').join('/');
 				if (!SCAN_EXTENSIONS.some((ext) => name.endsWith(ext))) return;
 				files.push({ path: name, text: readFileSync(full, 'utf8') });
 			});
@@ -171,7 +176,7 @@ export function readCurrentSurface() {
 	const toolsManifest = JSON.parse(
 		readFileSync(join(repoRoot, TOOLS_MANIFEST_RELATIVE_PATH), 'utf8'),
 	);
-	const toolSources = collectToolShippedSources(toolsManifest);
+	const toolSources = collectToolShippedSources(toolsManifest, repoRoot, selection.tools);
 	return buildSurface({
 		routeFiles: collectRouteFiles(),
 		sourceFiles: collectSourceFiles(),
@@ -185,6 +190,7 @@ export function readCurrentSurface() {
 			readFileSync(join(repoRoot, PORTFOLIO_SNAPSHOT_RELATIVE_PATH), 'utf8'),
 		),
 		toolsManifest,
+		selection,
 		workerEntrySource: readFileSync(join(repoRoot, WORKER_ENTRY_RELATIVE_PATH), 'utf8'),
 	});
 }
@@ -336,9 +342,11 @@ function main(argv) {
 	finish(findings, diff, current);
 }
 
-try {
-	main(process.argv.slice(2));
-} catch (error) {
-	process.stderr.write(`[check-publication-diff] unusable input: ${error.message}\n`);
-	process.exitCode = 2;
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	try {
+		main(process.argv.slice(2));
+	} catch (error) {
+		process.stderr.write(`[check-publication-diff] unusable input: ${error.message}\n`);
+		process.exitCode = 2;
+	}
 }

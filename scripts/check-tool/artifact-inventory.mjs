@@ -63,6 +63,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSy
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import selection from '../../src/i18n/router/publication.json' with { type: 'json' };
 import {
 	LICENSE_FILE_CANDIDATES,
 	LOCKFILE_CANDIDATES_BY_PACKAGE_MANAGER,
@@ -86,6 +87,42 @@ export const RECORD_RELATIVE_PATH = 'quality/artifact-inventory.json';
  * before the path rewrite, which is not what ships.
  */
 const COLLECTED_ARTIFACT_ROOT = 'dist/client';
+const RELEASE_TOOL_ROOT = 'dist/client/tools';
+
+export function toolDeliveryFindings(
+	root,
+	manifest,
+	publicationSlugs,
+	requiredSlugs = [],
+	assetsPath = COLLECTED_ARTIFACT_ROOT,
+) {
+	const findings = [];
+	const localTools = new Map();
+	for (const slug of publicationSlugs) {
+		const tool = manifest.tools.find((candidate) => candidate.slug === slug);
+		if (tool?.delivery?.kind === 'same_origin_static') localTools.set(slug, tool);
+		else if (tool?.delivery?.kind !== 'external_exception') {
+			findings.push(`TOOL_NOT_INTEGRATED ${slug}: not an integrated tool in the manifest`);
+		}
+	}
+	const toolsPath = `${assetsPath}/tools`;
+	if (existsSync(join(root, toolsPath))) {
+		for (const entry of readdirSync(join(root, toolsPath), { withFileTypes: true })) {
+			if (!entry.isDirectory() || !localTools.has(entry.name)) {
+				findings.push(`UNSELECTED_TOOL_ARTEFACT ${toolsPath}/${entry.name}`);
+			}
+		}
+	}
+	for (const slug of requiredSlugs) {
+		const tool = localTools.get(slug);
+		if (!tool) continue;
+		const entryPath = `${assetsPath}${tool.delivery.artifact_path}/index.html`;
+		if (!statSync(join(root, entryPath), { throwIfNoEntry: false })?.isFile()) {
+			findings.push(`TOOL_ARTEFACT_MISSING ${entryPath}`);
+		}
+	}
+	return findings;
+}
 
 /**
  * Static-scan limits. A Tool bundle is large but finite, and a gate
@@ -577,10 +614,14 @@ export function main(argv) {
 
 	let manifest;
 	let record;
+	let publicationSlugs;
 	try {
 		const inputs = readInventoryInputs(root, recordArg ?? RECORD_RELATIVE_PATH);
 		manifest = inputs.manifest;
 		record = inputs.record;
+		publicationSlugs = rootArg
+			? JSON.parse(readFileSync(join(root, 'src/i18n/router/publication.json'), 'utf8')).tools
+			: selection.tools;
 	} catch (error) {
 		process.stderr.write(`[check-tool-artifact-inventory] unusable input: ${error.message}\n`);
 		return 2;
@@ -597,12 +638,22 @@ export function main(argv) {
 
 	const result = collectToolInventory({ root, manifest, record });
 
-	// Issue #733 (V-2): a shipped Tool whose artefact was not observed
+	// Issue #733 (V-2): a release Tool whose artefact was not observed
 	// was not checked. The verdict below would still be green, so the
 	// gap has to be named as a failure of its own.
 	const unobserved = requireObserved
-		? result.rows.filter((row) => row.shipped && row.outbound_status !== 'observed')
+		? result.rows.filter(
+				(row) =>
+					row.shipped && publicationSlugs.includes(row.slug) && row.outbound_status !== 'observed',
+			)
 		: [];
+	const deliveryFindings = toolDeliveryFindings(
+		root,
+		manifest,
+		publicationSlugs,
+		requireObserved || existsSync(join(root, RELEASE_TOOL_ROOT)) ? publicationSlugs : [],
+	);
+	const failed = !result.ok || unobserved.length > 0 || deliveryFindings.length > 0;
 
 	if (reportFormat !== null) {
 		const rendered =
@@ -637,19 +688,19 @@ export function main(argv) {
 	}
 	lines.push(
 		`[check-tool-artifact-inventory] ${result.summary.tools} tool(s) inspected: ` +
-			`${result.summary.shipped} shipped, ${result.summary.passed} pass, ${result.summary.warned} warn, ` +
-			`${result.summary.failed} fail, ${result.summary.inventoryOnly} inventory-only. Result: ${result.ok ? 'PASS' : 'FAIL'}`,
+			`${result.summary.shipped} integrated in source, ${result.summary.passed} pass, ${result.summary.warned} warn, ` +
+			`${result.summary.failed} fail, ${result.summary.inventoryOnly} inventory-only. Result: ${failed ? 'FAIL' : 'PASS'}`,
 	);
 	if (unobserved.length > 0) {
 		lines.push(
-			`  [error] ARTEFACT_NOT_OBSERVED ${unobserved.length} shipped Tool(s) have no observed artefact: ` +
+			`  [error] ARTEFACT_NOT_OBSERVED ${unobserved.length} release Tool(s) have no observed artefact: ` +
 				`${unobserved.map((row) => row.slug).join(', ')}`,
 		);
 		lines.push(
 			'      remedy: run the build first — the outbound rule is judged against the bytes that would be served',
 		);
 	}
-	const failed = !result.ok || unobserved.length > 0;
+	for (const finding of deliveryFindings) lines.push(`  [error] ${finding}`);
 	const stream = failed ? process.stderr : process.stdout;
 	stream.write(`${lines.join('\n')}\n`);
 	return failed ? 1 : 0;

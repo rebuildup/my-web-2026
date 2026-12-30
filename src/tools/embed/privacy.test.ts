@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { listAllTools } from '../registry.ts';
+import manifest from '../manifest.json' with { type: 'json' };
+import { type Manifest, createToolRegistry } from '../registry.ts';
 import { evaluateEmbedPrivacy, normalizeThirdPartyOrigin, toPrivacySubject } from './privacy.ts';
 import type { EmbedPrivacySubject, ToolPrivacyDeliveryLike } from './privacy.ts';
+
+const { listAllTools } = createToolRegistry(manifest as Manifest);
 
 /**
  * Third-party contact contract (Issue #498; the click_to_load gate was

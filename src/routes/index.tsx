@@ -4,7 +4,6 @@ import { css, cx } from '../../styled-system/css';
 import { ABOUT_DATA } from '../about/profile/data.ts';
 import { ABOUT_LINKS } from '../about/profile/links.ts';
 import { ScrollRegion } from '../editorial/blocks/table.tsx';
-import { PetCompanion, petSafeAreaStyle } from '../editorial/mascot';
 import { PUBLIC_NAV_ITEMS } from '../editorial/menu/PublicNav.tsx';
 import { ROUTE_LABELS } from '../editorial/menu/route-labels.ts';
 import { SkipLink } from '../editorial/primitives/blocks/SkipLink.tsx';
@@ -28,21 +27,13 @@ import {
 	noteSansSm,
 	sizeTitle,
 } from '../editorial/primitives/type/shared-styles.ts';
-import { CounterTile } from '../home/access/tiles';
 import { ProfileIcon } from '../home/profile-icon.tsx';
-import { getDiscordPresence } from '../home/public';
-import {
-	HOME_REACTIONS_TARGET,
-	getHomeCounter,
-	loadPageReactions,
-	recordHomeHit,
-} from '../home/public';
-import { PageReactions } from '../home/reactions/widget';
+import { getDiscordPresence, recordHomeHit } from '../home/public';
 import { socialIcons } from '../home/social-icons.ts';
+import { isPublishedPage } from '../i18n/router/publication.ts';
 import { listHomeWorks } from '../portfolio/public';
 
-// Bound the transport as well as the Worker read. A blocked counter
-// request on back/forward must not replace the profile with a 503.
+// A blocked optional request must not replace the profile with a 503.
 async function optionalHomeData<T>(read: (signal: AbortSignal) => Promise<T>): Promise<T | null> {
 	const controller = new AbortController();
 	let timer: ReturnType<typeof setTimeout> | undefined;
@@ -63,18 +54,11 @@ async function optionalHomeData<T>(read: (signal: AbortSignal) => Promise<T>): P
 
 export const Route = createFileRoute('/')({
 	loader: async () => {
-		// Keep the ADR-0012 record-before-read order without delaying the
-		// document. Never retry a hit: the server can have counted it.
-		const counter = optionalHomeData(async (signal) => {
-			await recordHomeHit({ data: {}, signal }).catch(() => null);
-			return signal.aborted ? null : getHomeCounter({ data: {}, signal });
-		});
+		// ADR-0012: never retry a hit; the server can have counted it.
+		const hit = optionalHomeData((signal) => recordHomeHit({ data: {}, signal })).then(() => null);
 		const discordPresence = optionalHomeData((signal) => getDiscordPresence({ signal }));
-		// Home no longer renders the incident list, status probes or project
-		// timeline. Their own pages remain responsible for those reads.
-		const reactions = loadPageReactions(HOME_REACTIONS_TARGET);
 		const works = await optionalHomeData((signal) => listHomeWorks({ signal }));
-		return { works: works ?? [], reactions, counter, discordPresence };
+		return { works: works ?? [], discordPresence, hit };
 	},
 	/**
 	 * Home head metadata (Issue #418).
@@ -240,16 +224,9 @@ const pageIcons: Record<string, string> = {
 		'M480-480q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47ZM160-160v-112q0-34 17.5-62.5T224-378q62-31 126-46.5T480-440q66 0 130 15.5T736-378q29 15 46.5 43.5T800-272v112H160Zm80-80h480v-32q0-11-5.5-20T700-306q-54-27-109-40.5T480-360q-56 0-111 13.5T260-306q-9 5-14.5 14t-5.5 20v32Zm240-320q33 0 56.5-23.5T560-640q0-33-23.5-56.5T480-720q-33 0-56.5 23.5T400-640q0 33 23.5 56.5T480-560Z',
 	'/contact': MAIL_PATH,
 };
-const footerPages = [
-	'/portfolio',
-	'/tools',
-	'/commission',
-	'/contact',
-	'/about',
-	'/now',
-	'/activity',
-	'/links',
-];
+const footerPages = ['/portfolio', '/tools', '/contact', '/about', '/links', '/privacy'].filter(
+	isPublishedPage,
+);
 
 const heroPhrases = [
 	{ text: '時間を', start: 150 },
@@ -627,39 +604,42 @@ function HomeHero({ background }: { background?: readonly string[] }) {
 						{[
 							['/portfolio', '作品を見る'],
 							['/tools', 'Webツールを使う'],
-						].map(([href, label]) => (
-							<Button
-								key={href}
-								as={Link}
-								to={href}
-								variant="secondary"
-								frame="subtle"
-								size="sm"
-								icon={<MaterialSymbol d={pageIcons[href]} size={14} />}
-							>
-								{label}
-							</Button>
-						))}
+						]
+							.filter(([href]) => isPublishedPage(href))
+							.map(([href, label]) => (
+								<Button
+									key={href}
+									as={Link}
+									to={href}
+									variant="secondary"
+									frame="subtle"
+									size="sm"
+									icon={<MaterialSymbol d={pageIcons[href]} size={14} />}
+								>
+									{label}
+								</Button>
+							))}
 					</div>
 					<div data-hero-links="more" className={css(rowWrapGap2)}>
-						<Button
-							as={Link}
-							to="/links"
-							variant="ghost"
-							size="sm"
-							icon={<MaterialSymbol d={ARROW_FORWARD_PATH} size={14} />}
-						>
-							リンク集
-						</Button>
-						<Button
-							as={Link}
-							to="/contact"
-							variant="ghost"
-							size="sm"
-							icon={<MaterialSymbol d={MAIL_PATH} size={14} />}
-						>
-							お問い合わせ
-						</Button>
+						{(
+							[
+								['/links', 'リンク集', ARROW_FORWARD_PATH],
+								['/contact', 'お問い合わせ', MAIL_PATH],
+							] as const
+						)
+							.filter(([href]) => isPublishedPage(href))
+							.map(([href, label, path]) => (
+								<Button
+									key={href}
+									as={Link}
+									to={href}
+									variant="ghost"
+									size="sm"
+									icon={<MaterialSymbol d={path} size={14} />}
+								>
+									{label}
+								</Button>
+							))}
 					</div>
 				</nav>
 			</div>
@@ -668,15 +648,15 @@ function HomeHero({ background }: { background?: readonly string[] }) {
 }
 
 function HomeFooter() {
-	const { counter } = Route.useLoaderData();
 	const linkLabel = (href: string) =>
-		PUBLIC_NAV_ITEMS.find((item) => item.to === href)?.labelJa ?? ROUTE_LABELS[href].label;
-	const pageButton = (href: string, label: string, id?: string) => (
+		href === '/privacy'
+			? 'プライバシー'
+			: (PUBLIC_NAV_ITEMS.find((item) => item.to === href)?.labelJa ?? ROUTE_LABELS[href].label);
+	const pageButton = (href: string, label: string) => (
 		<Button
 			key={href}
 			as="a"
 			href={href}
-			id={id}
 			variant="ghost"
 			size="sm"
 			className={css({ justifyContent: 'flex-start', paddingInline: { base: '1', sm: '2' } })}
@@ -685,11 +665,7 @@ function HomeFooter() {
 			{label}
 		</Button>
 	);
-	// Four equal columns, four links per column, column 2 blank:
-	// [4 links][air][4 links][air]. On narrow screens the group
-	// wrappers collapse into `display: contents` so the links
-	// wrap as a flat two-column list.
-	const linkGroups = [footerPages.slice(0, 4), footerPages.slice(4)];
+	const linkGroups = [footerPages.slice(0, 3), footerPages.slice(3)];
 	const linkColumnClass = css({
 		display: { base: 'contents', md: 'grid' },
 		gap: '1',
@@ -700,16 +676,6 @@ function HomeFooter() {
 		<footer
 			className={css({
 				display: 'grid',
-				// Base is the flat two-column link list the comment
-				// above describes: `display: contents` on the group
-				// wrappers hands the eight buttons to this grid, and
-				// two `minmax(0, 1fr)` tracks wrap them two-per-row
-				// instead of stacking them in one column (Issue #1516
-				// task 7). Every track is `minmax(0, …)` and every item
-				// may shrink (`minWidth: 0` below), so the `auto`
-				// columns can give way before the footer outgrows the
-				// pet-safe-area-reduced column at md / Windows
-				// scrollbar widths.
 				gridTemplateColumns: {
 					base: 'repeat(2, minmax(0, 1fr))',
 					md: 'minmax(0, auto) minmax(40px, 160px) minmax(0, auto) minmax(0, auto)',
@@ -844,22 +810,12 @@ function HomeFooter() {
 						</nav>
 					</div>
 				</div>
-				<div className={css({ marginBlockStart: 'auto' })}>
-					<Suspense fallback={null}>
-						<Await promise={counter}>
-							{(data) => (data ? <CounterTile data={data} compact /> : null)}
-						</Await>
-					</Suspense>
-				</div>
 			</div>
 			<div aria-hidden="true" className={css({ display: { base: 'none', md: 'block' } })} />
 			<nav aria-label="サイト内ページ" className={css({ display: 'contents' })}>
-				{linkGroups.map((group, groupIndex) => (
+				{linkGroups.map((group) => (
 					<div key={group[0]} className={linkColumnClass}>
 						{group.map((href) => pageButton(href, linkLabel(href)))}
-						{groupIndex === linkGroups.length - 1
-							? pageButton('/privacy#data-notice', 'データと保持期間', 'data-notice')
-							: null}
 					</div>
 				))}
 			</nav>
@@ -1465,13 +1421,9 @@ function WorkGallery({ works }: { works: readonly HomeWork[] }) {
 }
 
 function HomeRoute() {
-	const data = Route.useLoaderData();
-	const { works } = data;
+	const { works } = Route.useLoaderData();
 	return (
-		// Issue #767 — the fixed companion occupies the bottom-right
-		// corner; the page reserves that corridor so its text never
-		// scrolls underneath. See `src/editorial/mascot/behavior/safe-area.ts`.
-		<div className={petSafeAreaStyle}>
+		<>
 			<SkipLink />
 			<main
 				id="main"
@@ -1510,10 +1462,8 @@ function HomeRoute() {
 					</h2>
 					<ProfileBands />
 				</section>
-				<PageReactions target={HOME_REACTIONS_TARGET} data={data.reactions} />
 				<HomeFooter />
 			</main>
-			<PetCompanion />
-		</div>
+		</>
 	);
 }

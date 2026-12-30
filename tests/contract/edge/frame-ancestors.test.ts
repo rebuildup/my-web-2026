@@ -55,7 +55,7 @@ describe('CSP frame-ancestors — public surfaces (Issue #448)', () => {
 	});
 
 	it('lets the Tool shell keep framing its own same-origin artefact', async () => {
-		const { status, csp, body } = await fetchHeaders('/tools/prototype');
+		const { status, csp, body } = await fetchHeaders('/tools/text-counter');
 		expect(status).toBe(200);
 		// The shell is a public document: same-origin framing is allowed,
 		// third-party framing is not.
@@ -67,9 +67,8 @@ describe('CSP frame-ancestors — public surfaces (Issue #448)', () => {
 		//
 		// PR #914 removed the consent gate: the iframe is IN the SSR
 		// document now, pointing at the resolved frame src. The frame's
-		// own surface is asserted in a browser
-		// (`tests/browser/tools/prototype.spec.ts`).
-		expect(body).toContain('/tools/prototype/app/index.html');
+		// own surface is asserted separately from the Worker shell.
+		expect(body).toContain('src="/tools/text-counter/app/index.html"');
 		expect(body).toContain('<iframe');
 	});
 

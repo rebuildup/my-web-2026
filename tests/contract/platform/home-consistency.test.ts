@@ -4,9 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { ABOUT_DATA } from '../../../src/about/profile/data.ts';
 import { PROJECT_ROSTER } from '../../../src/home/now/data/roster.ts';
 
-// Issue #316. The Home roster is published in full on /now. Match the
-// subject AND its work in one visible /about item. A repository id in a
-// title, another section or the hydration object cannot establish this.
+// Issue #316. The retained source narrative must name each project's work.
 const pairings = [
 	{ id: 'my-web-2026', subject: 'このサイト', work: ['作品とツール', '移しています'] },
 	{
@@ -39,25 +37,6 @@ function unmatched(entries: readonly string[]) {
 		.map(({ id }) => id);
 }
 
-async function renderedRows(path: string, selector: string) {
-	const rows: { id: string | null; text: string }[] = [];
-	const response = await SELF.fetch(`https://rebuildup.dev${path}`);
-	expect(response.status).toBe(200);
-	await new HTMLRewriter()
-		.on(selector, {
-			element(el) {
-				rows.push({ id: el.getAttribute('data-project-id'), text: '' });
-			},
-			text(chunk) {
-				const row = rows.at(-1);
-				if (row) row.text += chunk.text;
-			},
-		})
-		.transform(response)
-		.text();
-	return rows;
-}
-
 describe('current work in the Home roster, /now and /about', () => {
 	it('requires a distinct narrative for every recorded project', () => {
 		expect(PROJECT_ROSTER.length).toBeGreaterThan(0);
@@ -83,19 +62,17 @@ describe('current work in the Home roster, /now and /about', () => {
 		}
 	});
 
-	it('shows the work inside the right sections of both documents', async () => {
-		const about = await renderedRows(
-			'/about',
-			'section[aria-labelledby="about-section-current"] li',
-		);
-		expect(about.map((row) => row.text.trim())).toEqual(ABOUT_DATA.current);
-		expect(unmatched(about.map((row) => row.text))).toEqual([]);
-		const now = await renderedRows('/now', '[data-project-id]');
-		for (const project of PROJECT_ROSTER) {
-			const rows = now.filter((row) => row.id === project.id);
-			expect(rows, project.id).toHaveLength(1);
-			expect(rows[0]?.text).toContain(project.name);
-			expect(rows[0]?.text).toContain(project.statusJa);
-		}
+	it('withholds /now and does not serialize the source narrative on /about', async () => {
+		const now = await SELF.fetch('https://rebuildup.dev/now', { redirect: 'manual' });
+		expect(now.status).toBe(404);
+		const hidden = await now.text();
+		expect(hidden).not.toContain('data-project-id=');
+		expect(hidden).not.toContain('href="https://rebuildup.dev/now"');
+		const about = await SELF.fetch('https://rebuildup.dev/about');
+		expect(about.status).toBe(200);
+		const html = await about.text();
+		expect(html).toContain(ABOUT_DATA.identity.lead);
+		expect(html).not.toContain('about-section-current');
+		for (const row of ABOUT_DATA.current) expect(html).not.toContain(row);
 	}, 30000);
 });

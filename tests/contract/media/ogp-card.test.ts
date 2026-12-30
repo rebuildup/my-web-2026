@@ -136,19 +136,20 @@ const MIGRATIONS = [
 /**
  * Fixture rows.
  *
- * Two projects, on purpose: `my-web-2026` (the slug
- * `contract.json#routes[/portfolio/$slug].samplePath` names, and the one
- * the other suites use) and `ogp-card-fixture-second` so the LIST route
- * has more than one candidate to pick a cover from. Neither has a media
- * row: with `MEDIA_PUBLIC_BASE_URL` unbound a media row would compose a
- * null URL anyway, and asserting the no-media path keeps the fixture
- * identical to the production shape this branch describes.
+ * Two projects, on purpose: `ugoita` (the slug
+ * `contract.json#routes[/portfolio/$slug].samplePath` names — inside the
+ * release publication selection, Issue #1781) and
+ * `ogp-card-fixture-second`, a slug OUTSIDE the selection that must
+ * never surface. Neither has a media row: with `MEDIA_PUBLIC_BASE_URL`
+ * unbound a media row would compose a null URL anyway, and asserting
+ * the no-media path keeps the fixture identical to the production
+ * shape this branch describes.
  */
 const FIXTURE_PROJECTS = [
 	{
 		id: 'ogp_card_probe_a',
-		slug: 'my-web-2026',
-		title: 'my-web-2026',
+		slug: 'ugoita',
+		title: 'ugoita',
 		summary: 'OGP card gate fixture project. Not real portfolio copy.',
 	},
 	{
@@ -353,15 +354,15 @@ describe('Open Graph / Twitter card (Issue #421)', () => {
 	});
 
 	it('declares the card as an article on a project detail page', async () => {
-		const { tags } = await observe('/portfolio/my-web-2026');
+		const { tags } = await observe('/portfolio/ugoita');
 		const ogType = tags.find((tag) => tag.property === 'og:type');
 		expect(ogType?.content).toBe('article');
 		const ogUrl = tags.find((tag) => tag.property === 'og:url');
-		expect(ogUrl?.content).toBe('https://rebuildup.dev/portfolio/my-web-2026');
+		expect(ogUrl?.content).toBe('https://rebuildup.dev/portfolio/ugoita');
 	});
 
 	it('mirrors every og property into its twitter counterpart', async () => {
-		for (const samplePath of ['/portfolio/my-web-2026', '/about']) {
+		for (const samplePath of ['/portfolio/ugoita', '/about']) {
 			const { tags } = await observe(samplePath);
 			const read = (key: string) =>
 				tags.find((tag) => tag.property === key || tag.name === key)?.content ?? null;
@@ -444,15 +445,15 @@ describe('Open Graph / Twitter card: the gate can actually fail', () => {
 			{ property: 'og:type', content: 'article' },
 			{ property: 'og:site_name', content: SITE_NAME },
 			{ property: 'og:locale', content: SITE_LOCALE },
-			{ property: 'og:title', content: 'my-web-2026' },
+			{ property: 'og:title', content: 'ugoita' },
 			{ property: 'og:description', content: 'A description long enough for the policy.' },
-			{ property: 'og:url', content: 'https://rebuildup.dev/portfolio/my-web-2026' },
+			{ property: 'og:url', content: 'https://rebuildup.dev/portfolio/ugoita' },
 			{ property: 'og:image', content: image ?? '' },
 			{ property: 'og:image:alt', content: 'fallback card' },
 			{ property: 'og:image:width', content: String(FALLBACK_CARD.width) },
 			{ property: 'og:image:height', content: String(FALLBACK_CARD.height) },
 			{ name: 'twitter:card', content: 'summary_large_image' },
-			{ name: 'twitter:title', content: 'my-web-2026' },
+			{ name: 'twitter:title', content: 'ugoita' },
 			{ name: 'twitter:description', content: 'A description long enough for the policy.' },
 			{ name: 'twitter:image', content: image ?? '' },
 		];

@@ -184,11 +184,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 	// `Period` label claims a recorded period while showing nothing, so
 	// the pair is dropped exactly as `Role` is.
 	const hasPeriod = project.periodLabel !== null && project.periodLabel.trim() !== '';
-	// Issue #1748 — the eyebrow numbers are the page's chapter sequence,
-	// so they count what actually renders: an empty body is omitted and a
-	// body that only repeats the hero summary adds a second saying of the
-	// same sentence (ugoita's 「動機」 was the summary verbatim). Numbering
-	// stays consecutive — `01, 05, 07` read as missing chapters.
+	// An empty section or one that repeats the hero summary adds no content.
 	const summaryLines = new Set(
 		project.summary
 			.split('\n')
@@ -210,9 +206,6 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 				}
 				return [{ section, body: body ?? '' }];
 			});
-	// The chapter count the Links eyebrow numbers against: one ordered
-	// body counts as a single chapter.
-	const chapterCount = hasOrderedBody ? 1 : bodySections.length;
 	// Issue #1278 — the hero split and the no-media fallback render the
 	// same role/period `<dl>`; one element keeps the two branches from
 	// drifting (and from doubling the C-4 grid signature).
@@ -274,11 +267,6 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 								<TextLink href="/portfolio" className={backLinkClassName}>
 									← Back to portfolio
 								</TextLink>
-								{project.facets[0] ? (
-									<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
-										· {FACET_LABEL[project.facets[0]]}
-									</span>
-								) : null}
 							</div>
 							{/* Issue #1278 — the hero is media-led: the
 							    representative work takes the 8/12 column and
@@ -374,12 +362,11 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 						<PortfolioEvidenceNotice evidenceStatus={project.evidenceStatus} />
 					</PageSection>
 					{hasOrderedBody && project.bodyBlocks ? (
-						<PageSection labelledBy="portfolio-section-body" name="prose">
-							<SectionHeading id="portfolio-section-body" eyebrow="01" title="記事 / Article" />
+						<PageSection label="作品本文" name="prose">
 							<PortfolioBody blocks={project.bodyBlocks} media={project.media} />
 						</PageSection>
 					) : null}
-					{bodySections.map(({ section, body }, index) => (
+					{bodySections.map(({ section, body }) => (
 						<PageSection
 							key={section.id}
 							labelledBy={`portfolio-section-${section.id}`}
@@ -391,11 +378,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 							    makes the exemption exact: the hero, the
 							    links section and the adjacent-works section
 							    are still judged. */}
-							<SectionHeading
-								id={`portfolio-section-${section.id}`}
-								eyebrow={String(index + 1).padStart(2, '0')}
-								title={section.title}
-							/>
+							<SectionHeading id={`portfolio-section-${section.id}`} title={section.title} />
 							<PortfolioMarkdown source={body} />
 						</PageSection>
 					))}
@@ -407,11 +390,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 							    reading surface, and the markdown's own headings
 							    already divide it), and the related works below lift
 							    off the page as its last statement. */}
-							<SectionHeading
-								id="portfolio-section-links"
-								eyebrow={String(chapterCount + 1).padStart(2, '0')}
-								title="Links"
-							/>
+							<SectionHeading id="portfolio-section-links" title="リンク" />
 							<Stack as="ul" gap="3" className={listResetClassName}>
 								{sectionLinks.map((link) => {
 									const destination = reviewedDestination(link.url);
@@ -464,61 +443,24 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 					{showAdjacent ? (
 						<PageSection labelledBy="portfolio-section-adjacent" tone="raised">
 							<nav aria-labelledby="portfolio-section-adjacent">
-								{/*
-								 * Issue #767 — no eyebrow here. The numbered
-								 * eyebrows belong to the body sections, and those
-								 * are omitted when their markdown body is empty:
-								 * an adjacent-only page showed a bare `08` with no
-								 * `01`–`07` to belong to. The number is dropped
-								 * rather than renumbered, because the visible
-								 * numbering is a property of the rendered page and
-								 * not of this fixed slot.
-								 *
-								 * The description used to name the SQL columns
-								 * (`display_order`, `updated_at`); that is the
-								 * implementation's vocabulary, not the reader's.
-								 */}
-								<SectionHeading id="portfolio-section-adjacent" title="隣接 project / Adjacent" />
+								<SectionHeading id="portfolio-section-adjacent" title="ほかの作品" />
 								<Grid as="ul" columns={2} columnGap="6" rowGap="4" className={listResetClassName}>
-									<li>
-										{adjacent.prev ? (
-											/* Issue #1523 — the adjacent nav links are
-											    `TextLink variant="standalone"` (DS-2 C-6):
-											    the row-level padding/radius, hover and the
-											    ink focus ring are the primitive's — the
-											    hand-rolled `_focusVisible` outline and
-											    block padding (the last C-6 debt on this
-											    file) are gone. The extension only turns
-											    the row into a two-line stack. */
+									{adjacent.prev ? (
+										<li>
 											<TextLink
 												href={`/portfolio/${adjacent.prev.slug}`}
 												variant="standalone"
 												className={adjacentLinkClassName}
 											>
 												<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
-													← Previous
+													← 前の作品
 												</span>
 												<span className={adjacentTitleClassName}>{adjacent.prev.title}</span>
 											</TextLink>
-										) : (
-											<span
-												aria-hidden="true"
-												className={css({
-													display: 'block',
-													paddingBlock: '4',
-													fontFamily: 'mono',
-													fontSize: 'xs',
-													letterSpacing: '0.06em',
-													textTransform: 'uppercase',
-													color: 'text.muted',
-												})}
-											>
-												← First project
-											</span>
-										)}
-									</li>
-									<li>
-										{adjacent.next ? (
+										</li>
+									) : null}
+									{adjacent.next ? (
+										<li>
 											<TextLink
 												href={`/portfolio/${adjacent.next.slug}`}
 												variant="standalone"
@@ -528,28 +470,12 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 													aria-hidden="true"
 													className={css(eyebrowMonoXsLoose, { textAlign: 'right' })}
 												>
-													Next →
+													次の作品 →
 												</span>
 												<span className={adjacentTitleClassName}>{adjacent.next.title}</span>
 											</TextLink>
-										) : (
-											<span
-												aria-hidden="true"
-												className={css({
-													display: 'block',
-													paddingBlock: '4',
-													fontFamily: 'mono',
-													fontSize: 'xs',
-													letterSpacing: '0.06em',
-													textTransform: 'uppercase',
-													color: 'text.muted',
-													textAlign: 'right',
-												})}
-											>
-												Last project →
-											</span>
-										)}
-									</li>
+										</li>
+									) : null}
 								</Grid>
 							</nav>
 						</PageSection>

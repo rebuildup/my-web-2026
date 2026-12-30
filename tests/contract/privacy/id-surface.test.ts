@@ -3,6 +3,8 @@ import { SELF, env } from 'cloudflare:test';
 import { beforeAll, describe, expect, it } from 'vitest';
 import routeCoverage from '../../../quality/release/route-coverage.json';
 import { findIds } from '../../../scripts/check-public/private-ids.mjs';
+import selection from '../../../src/i18n/router/publication.json';
+import { isPublishedPage } from '../../../src/i18n/router/publication.ts';
 import toolsManifest from '../../../src/tools/manifest.json';
 import {
 	applyPortfolioSchema,
@@ -35,13 +37,11 @@ import { applyReactionsSchema } from '../fixtures/reactions-d1.ts';
  * The scanned set is DERIVED, not hand-listed: static public routes
  * come from `quality/release/route-coverage.json` (the same roster
  * `routes:quality:check` keeps honest against the route tree), and
- * `/tools/<slug>` is expanded over every slug in
- * `src/tools/manifest.json` — a `host_disabled` or `blocked` Tool
- * still serializes loader state into `$_TSR`, which is exactly the
- * #836 / #994 defect class. A coverage test below fails when a
- * public route exists that this suite does not fetch.
+ * `/tools/<slug>` is expanded over the source manifest, including
+ * withheld Tools. Their 404 documents must not serialize the loader
+ * state that made these routes sensitive in #836 / #994.
  */
-const PUBLIC_FIXTURE_SLUG = 'id-fixture-public';
+const WITHHELD_PROJECT_SLUG = 'id-fixture-withheld';
 
 interface CoverageRoute {
 	readonly audience?: string;
@@ -55,7 +55,10 @@ const PUBLIC_ROUTES = (routeCoverage.routes as readonly CoverageRoute[]).filter(
 
 /** Concrete documents fetched for each dynamic (`$param`) public route. */
 const DYNAMIC_ROUTE_SAMPLES: Readonly<Record<string, readonly string[]>> = {
-	'/portfolio/$slug': [`/portfolio/${PUBLIC_FIXTURE_SLUG}`],
+	'/portfolio/$slug': [
+		...selection.projects.map((slug) => `/portfolio/${slug}`),
+		`/portfolio/${WITHHELD_PROJECT_SLUG}`,
+	],
 	'/tools/$slug': toolsManifest.tools.map((tool) => `/tools/${tool.slug}`),
 };
 
@@ -89,13 +92,10 @@ const PUBLIC_JSON_PATHS = ['/api/v1/health', '/api/v1/db/ping'] as const;
  * suite can produce cheaply is scanned with the same rules:
  *
  *   - unmatched path → router `defaultNotFoundComponent` (404)
- *   - valid slug, no row → route `notFound()` (404)
- *   - unknown tool slug → route `notFoundComponent` (404)
+ *   - withheld project or unknown tool slug → root `beforeLoad` (404)
  *   - malformed test invitation token → `validateSearch` failure → error surface
  *     (the serialized search error is the payload canary)
- *   - slug rejected by `SlugSchema` INSIDE the loader → a real thrown
- *     loader error → `defaultErrorComponent` (5xx); the ZodError
- *     message is what `ShallowErrorPlugin` would ship
+ *   - malformed slug → root `beforeLoad` (404) before the loader
  *
  * A genuine loader-throw 503 (`D1_ERROR` → redacted
  * `portfolio_unavailable (ref=…)`) is pinned message-only by
@@ -111,62 +111,20 @@ const ERROR_DOCUMENT_PATHS = [
 	'/portfolio/Invalid_Slug',
 ] as const;
 
-interface ScanHit {
-	readonly rule: string;
-	readonly match: string;
-}
-
-/**
- * References that are allowlisted pending owner triage — the same
- * "intentional technical description" class Issue #837 O-8 reserves
- * for reasoned exceptions, never a silent suppression:
- *
- *   - `/design-system` is the public design-system documentation
- *     surface; naming `src/editorial/` token sources, verification
- *     fixtures and the Issues that shipped a decision is its authored
- *     content, not leaked internals.
- *   - `/projects/dotfiles` renders authored portfolio copy that
- *     documents this repo's ADR layout; the paths are the
- *     project's subject matter.
- *
- * Each entry is prefix-matched on `match`; removing an entry makes
- * the corresponding finding fail again — the list only shrinks.
- */
-const ALLOWED_REFERENCES: readonly { path: string; rule: string; matchPrefix: string }[] = [
-	{ path: '/design-system', rule: 'repo-path', matchPrefix: 'src/editorial/' },
-	{ path: '/design-system', rule: 'repo-path', matchPrefix: 'docs/verification/' },
-	{ path: '/design-system', rule: 'repo-path', matchPrefix: 'src/styles.css' },
-	{ path: '/design-system', rule: 'issue-ref', matchPrefix: 'Issue #' },
-	{ path: '/projects/dotfiles', rule: 'repo-path', matchPrefix: 'docs/adr/' },
-];
-
-function isAllowed(path: string, hit: ScanHit): boolean {
-	return ALLOWED_REFERENCES.some(
-		(entry) =>
-			entry.path === path && entry.rule === hit.rule && hit.match.startsWith(entry.matchPrefix),
-	);
-}
-
 function scanBody(path: string, body: string): string[] {
-	const hits: ScanHit[] = [];
 	// The detector works on candidate text; the whole document is fed
 	// as one candidate so matches inside embedded JSON (`$_TSR`)
 	// count the same as visible markup.
-	for (const hit of findIds(body)) {
-		hits.push({ rule: hit.rule as string, match: hit.match });
-	}
-	return hits
-		.filter((hit) => !isAllowed(path, hit))
-		.map((hit) => `${path} [${hit.rule}] "${hit.match}"`);
+	return findIds(body).map((hit) => `${path} [${hit.rule}] "${hit.match}"`);
 }
 
 beforeAll(async () => {
 	await applyReactionsSchema(env.DB);
 	await applyPortfolioSchema(env.DB);
 	await clearPortfolioTables(env.DB);
-	await seedPortfolioRow(env.DB, PUBLIC_FIXTURE_SLUG, {
-		title: 'Id Fixture Project',
-		summary: '公開可能な 1 行サマリー。',
+	await seedPortfolioRow(env.DB, WITHHELD_PROJECT_SLUG, {
+		title: 'Withheld ID Fixture Project',
+		summary: 'This fixture must not reach HTML.',
 	});
 });
 
@@ -207,9 +165,18 @@ describe('public surface — no internal ids reach rendered bytes', () => {
 
 	for (const path of PUBLIC_SSR_PATHS) {
 		it(`GET ${path} carries no internal id`, async () => {
-			const response = await SELF.fetch(`https://example.com${path}`);
-			expect(response.status).toBe(200);
+			const url = new URL(path, 'https://example.com');
+			const { pathname } = url;
+			const published = pathname === '/admin/login' || isPublishedPage(pathname);
+			// Legacy repeated facets redirect to their canonical query before rendering.
+			const response = await SELF.fetch(url, { redirect: url.search ? 'follow' : 'manual' });
+			expect(response.status).toBe(published ? 200 : 404);
 			const html = await response.text();
+			if (!published) {
+				expect(html).toContain('data-error-state="not_found"');
+				expect(html).not.toContain(`href="https://rebuildup.dev${pathname}"`);
+				expect(html).not.toContain('Withheld ID Fixture Project');
+			}
 			expect(scanBody(path, html)).toEqual([]);
 		});
 	}

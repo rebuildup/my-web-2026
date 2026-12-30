@@ -15,6 +15,7 @@ import {
 	renderHtmlReport,
 	renderMarkdownReport,
 	scanArtifactHosts,
+	toolDeliveryFindings,
 } from './artifact-inventory.mjs';
 
 /**
@@ -66,6 +67,50 @@ function fixture() {
 	}
 	return fixtureRoot;
 }
+
+describe('release Tool artefacts', () => {
+	const manifest = {
+		tools: ['text-counter', 'prototype'].map((slug) => ({
+			slug,
+			delivery: { kind: 'same_origin_static', artifact_path: `/tools/${slug}/app` },
+		})),
+	};
+	const selected = ['text-counter'];
+	const addEntry = (root, slug) => {
+		const directory = join(root, 'dist/client/tools', slug, 'app');
+		mkdirSync(directory, { recursive: true });
+		writeFileSync(join(directory, 'index.html'), '<!doctype html>');
+	};
+
+	it('accepts the selected deep entry document', () => {
+		const root = makeTempDir();
+		addEntry(root, 'text-counter');
+		assert.deepEqual(toolDeliveryFindings(root, manifest, selected, selected), []);
+	});
+
+	it('rejects a stale hidden bundle and an unknown slug without removing either', () => {
+		const root = makeTempDir();
+		addEntry(root, 'text-counter');
+		addEntry(root, 'prototype');
+		addEntry(root, 'unknown');
+		const findings = toolDeliveryFindings(root, manifest, selected, selected);
+		for (const slug of ['prototype', 'unknown']) {
+			assert.ok(findings.includes(`UNSELECTED_TOOL_ARTEFACT dist/client/tools/${slug}`));
+			assert.ok(existsSync(join(root, 'dist/client/tools', slug, 'app/index.html')));
+		}
+		assert.equal(toolDeliveryFindings(root, manifest, []).length, 3);
+	});
+
+	it('rejects missing entry bytes, and selection names that do not resolve', () => {
+		const root = makeTempDir();
+		mkdirSync(join(root, 'dist/client/tools/text-counter/app'), { recursive: true });
+		const findings = toolDeliveryFindings(root, manifest, ['text-counter', 'unknown'], selected);
+		assert.ok(
+			findings.includes('TOOL_ARTEFACT_MISSING dist/client/tools/text-counter/app/index.html'),
+		);
+		assert.ok(findings.some((finding) => finding.startsWith('TOOL_NOT_INTEGRATED unknown:')));
+	});
+});
 
 describe('inventory helpers — license evidence', () => {
 	it('takes the first candidate name that exists, in policy order', () => {
@@ -358,7 +403,7 @@ describe('the gate over this repo', () => {
 					existsSync(join(repoRoot, tool.source.submodule_path, 'package.json')),
 			).length;
 			assert.ok(shipped > 0, 'the fixture needs at least one checkout');
-			assert.match(result.stdout, new RegExp(`${shipped} shipped`));
+			assert.match(result.stdout, new RegExp(`${shipped} integrated in source`));
 			assert.match(result.stdout, new RegExp(`${shipped} pass`));
 			assert.match(result.stdout, /Result: PASS/);
 		},

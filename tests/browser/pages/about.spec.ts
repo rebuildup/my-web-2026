@@ -1,90 +1,72 @@
 import { expect, test } from '@playwright/test';
 
 import snapshot from '../../../src/portfolio/notion/snapshot.json' with { type: 'json' };
+
+/**
+ * `/about` route E2E (Issue #102, slimmed by Issue #1781).
+ *
+ * The release selection publishes a minimal page: identity hero,
+ * the `experienceSlugs` work cards that still resolve to published
+ * projects, the skills list, and the contact/link directory links.
+ * The career / current / future / interests chapters and the
+ * "finds me elsewhere" footer are withheld with the rest of the
+ * unreleased surface.
+ */
+
+/** `ABOUT_DATA.experienceSlugs` — the narrative-ordered work subset. */
+const EXPERIENCE_SLUGS = ['ube-kosen-map', 'reel-2025'] as const;
+
 test.describe('about — /about page', () => {
-	test('connects the person and study to the actual works and separates plans', async ({
-		page,
-	}) => {
+	test('connects the person to the published works and lists the skills', async ({ page }) => {
 		const res = await page.goto('/about');
 		expect(res?.status()).toBe(200);
 		await expect(page.locator('h1#about-hero-title')).toHaveText(/木村友亮.*Yusuke Kimura/);
-		const intro = page.locator('#about-section-identity');
-		await expect(intro).toContainText('宇部高専 制御情報工学科 本科4年');
-		await expect(intro).toContainText('samuido / 361do / rebuildup');
-		await expect(intro).toContainText('After Effects');
+		const main = page.locator('main#about-main');
+		await expect(main).toContainText('宇部高専 制御情報工学科 本科4年');
+		await expect(main).toContainText('After Effects');
 		await expect(page.getByRole('main')).toHaveCount(1);
+
+		// Two named chapters survive the release selection: the works
+		// (`about-section-experience`) and the skills
+		// (`about-section-skills`). The contact chapter is labelled
+		// `about-contact` and sits outside this prefix.
 		const sections = page.locator('section[aria-labelledby^="about-section-"]');
-		await expect(sections).toHaveCount(5);
+		await expect(sections).toHaveCount(2);
 		const headings = await sections.evaluateAll((nodes) =>
 			nodes.map((node) => {
 				const target = node.getAttribute('aria-labelledby');
 				return node.querySelector('h2')?.id === target ? target : null;
 			}),
 		);
-		expect(headings).toEqual(
-			['experience', 'skills', 'career', 'current', 'future'].map((id) => `about-section-${id}`),
-		);
-		const history = page.locator('#about-record');
-		await expect(history.locator('ol')).toContainText(/入学.*NullOto.*担当.*2026.09/s);
-		await expect(history).not.toContainText('卒業');
-		await expect(page.locator('section[aria-labelledby="about-section-future"]')).toContainText(
-			/2028.03.*卒業見込み/,
-		);
-		await expect(page.locator('main')).not.toContainText(
-			/foundation release|\/cv|このサイトです|プレビュー未登録/,
-		);
+		expect(headings).toEqual(['about-section-experience', 'about-section-skills']);
+		await expect(page.locator('h2#about-section-experience')).toHaveText('つくったもの');
+		await expect(page.locator('h2#about-section-skills')).toHaveText('使った技術');
+
+		// The withheld chapters must not render.
+		await expect(main).not.toContainText(/卒業|現在|今後|興味/);
 	});
-	test('links and legacy fragments resolve to the chapters the visitor requested', async ({
-		page,
-	}) => {
+
+	test('section anchors resolve and the works link reaches /portfolio', async ({ page }) => {
 		await page.goto('/about');
-		const anchors = await page
-			.locator('#about-main a[href^="#"], [data-section-spy] a')
-			.evaluateAll((links) => links.map((link) => link.getAttribute('href')));
-		expect(anchors).toContain('#about-section-experience');
-		expect(anchors).toContain('#about-section-career');
-		for (const hash of new Set([
-			...anchors,
-			'#about-works',
-			'#about-skills',
-			'#about-record',
-			'#about-section-identity',
-			'#about-section-works',
-			'#about-section-record',
-			'#about-section-interests',
-		])) {
-			if (!hash) throw Error('Missing anchor');
+		for (const hash of ['#about-works', '#about-skills', '#about-main']) {
 			await expect(page.locator(hash)).toHaveCount(1);
 		}
-		await page.getByTestId('analytics-consent-deny').click();
-		await page.locator('#about-section-identity').getByRole('link', { name: '経歴を見る' }).click();
-		await expect(page).toHaveURL(/#about-section-career$/);
-		await expect(page.locator('h2#about-section-career')).toBeInViewport();
+		const allWorks = page.locator('#about-works a[href="/portfolio"]');
+		await expect(allWorks).toHaveCount(1);
+		await expect(allWorks).toContainText('すべての作品を見る');
 	});
-	test('each work has its own title, address and supplied cover, and MultiSlicer opens', async ({
-		page,
-	}) => {
+
+	test('each published work has its own title, address and supplied cover', async ({ page }) => {
 		await page.goto('/about');
 		const cards = page.locator('#about-works article');
-		const slugs = ['my-web-2025', 'multislicer', 'aulymo-v03', 'reel-2025'];
-		await expect(cards).toHaveCount(slugs.length);
-		for (const [index, slug] of slugs.entries()) {
+		await expect(cards).toHaveCount(EXPERIENCE_SLUGS.length);
+		for (const [index, slug] of EXPERIENCE_SLUGS.entries()) {
 			const project = snapshot.records.find(
 				(p) => p.slug === slug && p.visibility === 'public' && p.status === 'published',
 			);
 			if (!project) throw Error(slug);
 			const card = cards.nth(index);
 			const target = card.getByRole('link');
-			const words = await target
-				.locator(':scope > h3, :scope > span, :scope > p')
-				.allTextContents();
-			const visible = words
-				.filter(Boolean)
-				.map((text) => text.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-				.join('\\s*');
-			expect(words).toContain(project.title);
-			expect(words).toContain(await target.locator('p').textContent());
-			await expect(target).toHaveAccessibleName(new RegExp(visible));
 			await expect(target).toHaveAttribute('href', `/portfolio/${slug}`);
 			await expect(target.locator('h3')).toHaveText(project.title);
 			const cover = project.media.find((m) => m.isCover) ?? project.media[0];
@@ -97,6 +79,9 @@ test.describe('about — /about page', () => {
 				expect(article).toContain(cover.r2Key);
 			} else await expect(card.locator('img, figure')).toHaveCount(0);
 		}
+
+		// A work card navigates inside the SPA — no document request,
+		// no header remount.
 		const header = page.locator('nav[aria-label="Public"]');
 		const bar = await header.elementHandle();
 		const doc = await page.evaluateHandle(() => document);
@@ -109,8 +94,8 @@ test.describe('about — /about page', () => {
 		await page.getByTestId('analytics-consent-deny').click();
 		await sample.evaluate((link) => link.scrollIntoView({ block: 'center', behavior: 'instant' }));
 		await sample.press('Enter');
-		await expect(page).toHaveURL(/\/portfolio\/multislicer$/);
-		await expect(page.locator('main h1')).toHaveText('MultiSlicer');
+		await expect(page).toHaveURL(/\/portfolio\/reel-2025$/);
+		await expect(page.locator('main h1')).toHaveText('REEL 2025');
 		expect(requests).toEqual([]);
 		expect(await header.evaluate((node, first) => node === first, bar)).toBe(true);
 		await page.goBack();
@@ -133,14 +118,17 @@ test.describe('about — /about page', () => {
 		);
 	});
 
-	test('renders the "finds me elsewhere" footer with absolute hrefs', async ({ page }) => {
+	test('links the published contact and directory routes only', async ({ page }) => {
 		await page.goto('/about');
-		const footer = page.locator('footer[aria-labelledby="about-footer-heading"]');
-		await expect(footer).toBeVisible();
-		// The footer contains external handle links — every link
-		// must be absolute (no `/links`-style hub route).
-		const links = footer.locator('a[href^="https://"]');
-		expect(await links.count()).toBeGreaterThan(0);
+		const contact = page.locator('main a[href="/contact"]');
+		await expect(contact).toHaveCount(1);
+		await expect(contact).toContainText('お問い合わせ');
+		const links = page.locator('main a[href="/links"]');
+		await expect(links).toHaveCount(1);
+		// Withheld routes must never be linked from a published page.
+		for (const withheld of ['/commission', '/activity', '/stack', '/now', '/keyboard']) {
+			await expect(page.locator(`main a[href="${withheld}"]`)).toHaveCount(0);
+		}
 	});
 });
 

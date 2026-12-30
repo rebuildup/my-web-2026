@@ -151,13 +151,21 @@ export const NOINDEX_META_OWNER_ROUTE = '/admin';
  *                      `noindex-blocked` violation.
  *          'disallow'— `Disallow` in robots.txt (crawl budget hygiene).
  *                      Legal only for a page that is NOT de-indexed by
- *                      its own meta (i.e. `index !== 'no'`).
+ *                      its own meta or refusal status (i.e. neither
+ *                      `index: 'no'` nor `index: 'gone'`).
  *   index  'sitemap' — indexable AND listed in `sitemap.xml`.
  *          'crawl'   — indexable but not listed; discovered by following
  *                      links from its index page (parameterised routes
  *                      whose concrete URLs exist only in D1).
  *          'no'      — must not be indexed; enforced by the document's
  *                      own `noindex` meta, never by `Disallow`.
+ *          'gone'    — the route refuses every request (the publication
+ *                      selection withholds it and the root `beforeLoad`
+ *                      answers `notFound`). A refusal status is
+ *                      self-enforcing for de-indexing, so no `noindex`
+ *                      meta is required — but the path MUST stay
+ *                      crawlable so a crawler can observe the 404, and
+ *                      it is never a sitemap target.
  */
 const ROUTE_INTENT = [
 	{
@@ -176,12 +184,13 @@ const ROUTE_INTENT = [
 	},
 	{
 		paths: ['/keyboard'],
-		zone: 'public',
+		zone: 'private',
 		crawl: 'allow',
-		index: 'crawl',
+		index: 'gone',
 		reason:
-			'Public read-only keyboard reference. Indexable and linked from /about, but not a ' +
-			'public-nav destination and therefore not listed in the sitemap.',
+			'Withheld from this release (#1781): the root beforeLoad refuses the path with ' +
+			'notFound, so every request answers 404. The refusal is self-enforcing for ' +
+			'de-indexing; the path stays crawlable so crawlers can observe it.',
 	},
 	{
 		paths: ['/contact'],
@@ -201,58 +210,63 @@ const ROUTE_INTENT = [
 	},
 	{
 		paths: ['/now'],
-		zone: 'public',
+		zone: 'private',
 		crawl: 'allow',
-		index: 'crawl',
+		index: 'gone',
 		reason:
-			'Public full enumeration of the current-project records (Issue #1108). Indexable and ' +
-			'reached from the home 現在地 section see-all link, but not a public-nav destination ' +
-			'and therefore not listed in the sitemap.',
+			'Withheld from this release (#1781): the root beforeLoad refuses the path with ' +
+			'notFound, so every request answers 404. The refusal is self-enforcing for ' +
+			'de-indexing; the path stays crawlable so crawlers can observe it.',
 	},
 	{
 		paths: ['/commission'],
-		zone: 'public',
+		zone: 'private',
 		crawl: 'allow',
-		index: 'crawl',
+		index: 'gone',
 		reason:
-			'Public commission-intake status and request-content page (Issue #390). Indexable and ' +
-			'linked from /about, /contact and /links, but not a public-nav destination and therefore ' +
-			'not listed in the sitemap.',
+			'Withheld from this release (#1781): the root beforeLoad refuses the path with ' +
+			'notFound, so every request answers 404. The refusal is self-enforcing for ' +
+			'de-indexing; the path stays crawlable so crawlers can observe it.',
 	},
 	{
 		paths: ['/projects/dotfiles'],
-		zone: 'public',
+		zone: 'private',
 		crawl: 'allow',
-		index: 'crawl',
+		index: 'gone',
 		reason:
-			'Public project introduction generated from a committed README snapshot. It is not a nav ' +
-			'destination and is deliberately not advertised in the sitemap; crawlers discover it from ' +
-			'the GitHub repository and other external links, never from a generated inventory entry.',
+			'Withheld from this release (#1781): the root beforeLoad refuses the path with ' +
+			'notFound, so every request answers 404. The refusal is self-enforcing for ' +
+			'de-indexing; the path stays crawlable so crawlers can observe it.',
 	},
 	{
 		paths: ['/stack'],
-		zone: 'public',
+		zone: 'private',
 		crawl: 'allow',
-		index: 'crawl',
+		index: 'gone',
 		reason:
-			'Public development-stack reference (Issue #381). Indexable and linked from /about, but ' +
-			'not a public-nav destination and therefore not listed in the sitemap.',
+			'Withheld from this release (#1781): the root beforeLoad refuses the path with ' +
+			'notFound, so every request answers 404. The refusal is self-enforcing for ' +
+			'de-indexing; the path stays crawlable so crawlers can observe it.',
 	},
 	{
 		paths: ['/activity'],
-		zone: 'public',
+		zone: 'private',
 		crawl: 'allow',
-		index: 'crawl',
+		index: 'gone',
 		reason:
-			'Public unified activity timeline (Issue #352). Indexable and linked from the home site ' +
-			'guide, but not a public-nav destination and therefore not listed in the sitemap.',
+			'Withheld from this release (#1781): the root beforeLoad refuses the path with ' +
+			'notFound, so every request answers 404. The refusal is self-enforcing for ' +
+			'de-indexing; the path stays crawlable so crawlers can observe it.',
 	},
 	{
 		paths: ['/design-system'],
-		zone: 'public',
+		zone: 'private',
 		crawl: 'allow',
-		index: 'sitemap',
-		reason: 'Public design-system reference (declares its own canonical).',
+		index: 'gone',
+		reason:
+			'Withheld from this release (#1781): the root beforeLoad refuses the path with ' +
+			'notFound, so every request answers 404. The refusal is self-enforcing for ' +
+			'de-indexing; the path stays crawlable so crawlers can observe it.',
 	},
 	{
 		paths: ['/portfolio'],
@@ -746,11 +760,17 @@ export function missingDisallowViolations(classified, disallowRules) {
 export function noindexBlockedViolations(classified, disallowRules = []) {
 	const violations = [];
 	for (const { path, intent } of classified) {
-		if (intent.index !== 'no') continue;
+		// `index: 'gone'` routes refuse with a status, not a meta — but the
+		// same crawl-blocking failure applies: a crawler that cannot fetch
+		// the refusal can never observe the 404, so a previously indexed
+		// URL would stay listed.
+		const refused = intent.index === 'gone';
+		if (intent.index !== 'no' && !refused) continue;
+		const mechanism = refused ? 'its own refusal status' : 'its own noindex meta';
 		if (intent.crawl === 'disallow') {
 			violations.push({
 				code: 'noindex-blocked',
-				message: `route ${path} is declared index:'no' AND crawl:'disallow'; a crawler that cannot fetch the page can never read its own noindex, so the URL stays "Indexed, though blocked by robots.txt". Keep it crawlable (crawl:'allow') and de-index it with its own noindex meta`,
+				message: `route ${path} is declared index:'${intent.index}' AND crawl:'disallow'; a crawler that cannot fetch the page can never read ${mechanism}, so the URL stays "Indexed, though blocked by robots.txt". Keep it crawlable (crawl:'allow')`,
 			});
 			continue;
 		}
@@ -758,7 +778,7 @@ export function noindexBlockedViolations(classified, disallowRules = []) {
 			if (robotsRuleCovers(rule, path)) {
 				violations.push({
 					code: 'noindex-blocked',
-					message: `Disallow: ${rule} blocks ${path}, which is de-indexed by its own noindex meta; a page the crawler may not fetch can never deliver that meta, so it can only end up "Indexed, though blocked by robots.txt"`,
+					message: `Disallow: ${rule} blocks ${path}, which is de-indexed by ${mechanism}; a page the crawler may not fetch can never deliver that signal, so it can only end up "Indexed, though blocked by robots.txt"`,
 				});
 			}
 		}
@@ -855,7 +875,7 @@ export function evaluateIndexBoundary(input) {
 
 	// … and no Disallow rule may shadow an indexable public route.
 	const indexablePaths = classified
-		.filter((route) => route.intent.index !== 'no')
+		.filter((route) => route.intent.index === 'sitemap' || route.intent.index === 'crawl')
 		.map((route) => route.path);
 	for (const rule of robots.disallow) {
 		for (const path of indexablePaths) {
@@ -1011,10 +1031,13 @@ export function evaluateIndexBoundary(input) {
 		summary: {
 			origin,
 			routes: classified.length,
-			indexable: classified.filter((route) => route.intent.index !== 'no').length,
+			indexable: classified.filter(
+				(route) => route.intent.index === 'sitemap' || route.intent.index === 'crawl',
+			).length,
 			sitemapEntries: served.length,
 			disallowRules: robots.disallow.length,
 			noindexRoutes: classified.filter((route) => route.intent.index === 'no').map((r) => r.path),
+			goneRoutes: classified.filter((route) => route.intent.index === 'gone').map((r) => r.path),
 		},
 	};
 }

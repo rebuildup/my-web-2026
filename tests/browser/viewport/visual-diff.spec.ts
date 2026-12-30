@@ -117,9 +117,7 @@ const HIDE_CONSENT_CSS =
  * Freeze every animation and transition for the control captures.
  *
  * The stability control asserts that re-capturing an unchanged page
- * produces the same raster. The Home roster entry carries the pet
- * companion (Issue #274), a `position: fixed` overlay that reacts to
- * scroll and pointer movement, and the hero/ads run finite entrance
+ * produces the same raster. The hero/ads run finite entrance
  * animations, so two captures can land on different animation phases.
  * Until Issue #1534 the controls captured with
  * `prefers-reduced-motion: reduce`, whose contract stopped motion
@@ -154,15 +152,13 @@ const FREEZE_MOTION_CSS =
  * whose image state can change mid-test.
  */
 async function settleCapture(page: Page): Promise<void> {
-	// SSR also starts idle. Wait for the hydrated controls before checking the
-	// sprite: CSS cannot stop the greeting timer from replacing the image.
+	// SSR also starts idle. Wait for the hydrated controls before
+	// settling the rasters below.
 	await page
 		.getByTestId('analytics-consent')
 		.or(page.getByTestId('analytics-consent-toggle'))
 		.first()
 		.waitFor({ state: 'attached', timeout: 15_000 });
-	const restingPet = page.getByTestId('pet-companion').locator('img[src="/pets/melty/idle.webp"]');
-	await restingPet.waitFor({ state: 'attached', timeout: 15_000 });
 	await page.evaluate(() => {
 		for (const image of document.images) {
 			if (image.loading === 'lazy') image.loading = 'eager';
@@ -214,9 +210,6 @@ async function settleCapture(page: Page): Promise<void> {
 			{ timeout: 15_000 },
 		);
 	}
-	await restingPet.evaluate((image: HTMLImageElement) => image.decode(), undefined, {
-		timeout: 15_000,
-	});
 }
 
 /**

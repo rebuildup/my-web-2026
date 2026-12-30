@@ -18,6 +18,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { extractPortfolioPublishedSlugs } from '../publication/surface.mjs';
+import selection from '../../src/i18n/router/publication.json' with { type: 'json' };
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '../../');
 const SNAPSHOT_PATH = 'src/portfolio/notion/snapshot.json';
@@ -67,7 +68,12 @@ function main() {
 	}
 	let producible;
 	try {
-		producible = extractPortfolioPublishedSlugs(portfolioSnapshot);
+		// Issue #1781: the release publication list narrows the producible
+		// set — a published+public record outside `selection.projects`
+		// answers 404, so it is not a URL the surface must declare.
+		producible = extractPortfolioPublishedSlugs(portfolioSnapshot).filter((slug) =>
+			selection.projects.includes(slug),
+		);
 	} catch (error) {
 		console.error(`[check-portfolio-ledger] FAIL: ${error.message}`);
 		process.exit(2);

@@ -49,22 +49,20 @@ test.describe('/contact page composition', () => {
 		await expect(
 			page.locator('main section[aria-labelledby="contact-routes-heading"] a[href="/links"]'),
 		).toBeVisible();
-		const commissions = page.locator('main section[aria-labelledby="contact-elsewhere-heading"]');
-		await expect(commissions).toContainText('受付を休止');
-		await expect(commissions.locator('a')).toHaveCount(1);
-		await expect(commissions.locator('a')).toHaveAttribute('href', '/commission');
+		// Issue #1781 — /commission is unpublished this release, so the
+		// page must not link a visitor to its 404.
+		await expect(page.locator('main a[href="/commission"]')).toHaveCount(0);
 
-		// Three sections anchored by aria-labelledby: the entry, the
-		// routes, and the two neighbouring routes.
+		// Two sections anchored by aria-labelledby: the entry and the
+		// routes.
 		//
 		// Scoped to the page subtree (Issue #664): root-layout chrome
 		// such as the GA4 consent panel is a named `<section>` too, and
 		// is not a section of this page.
 		const sections = page.locator(PAGE_CONTENT_SECTIONS);
-		await expect(sections).toHaveCount(3);
+		await expect(sections).toHaveCount(2);
 		await expect(sections.nth(0)).toHaveAttribute('aria-labelledby', 'contact-hero-title');
 		await expect(sections.nth(1)).toHaveAttribute('aria-labelledby', 'contact-routes-heading');
-		await expect(sections.nth(2)).toHaveAttribute('aria-labelledby', 'contact-elsewhere-heading');
 
 		// Skip-to-content + main landmark.
 		await expect(page.locator('a[href="#main"]')).toHaveCount(1);
@@ -119,10 +117,10 @@ test.describe('/contact page composition', () => {
 		}
 	});
 
-	test('links the two neighbouring routes', async ({ page }) => {
+	test('links the directory route and no withheld route', async ({ page }) => {
 		await page.goto('/contact');
 		await expect(page.locator('main a[href="/links"]').first()).toBeVisible();
-		await expect(page.locator('main a[href="/commission"]').first()).toBeVisible();
+		await expect(page.locator('main a[href="/commission"]')).toHaveCount(0);
 	});
 
 	test('shows only the correct profile for each purpose, with no implied private intake', async ({
@@ -142,11 +140,9 @@ test.describe('/contact page composition', () => {
 		await expect(main.locator('a[href^="https://"]')).toHaveCount(PROFILES.length);
 		await expect(main).toContainText('公開の返信');
 		await expect(main).toContainText('個人情報');
-		await expect(main).toContainText('非公開の相談窓口は掲載していません');
 		await expect(
 			main.locator('a[href*="/intent/"], a[href*="/messages/"], a[href^="mailto:"]'),
 		).toHaveCount(0);
-		await expect(main).toContainText('受付を休止');
 		await expect(main).not.toContainText(/採用|その他の連絡|見積もり|返信は各アカウント|DMで/);
 		for (const [id, handle, url, purpose] of PROFILES) {
 			const anchor = list.locator(`[data-channel-id="${id}"] a`);
@@ -169,7 +165,7 @@ test.describe('/contact page composition', () => {
 		await back.click();
 		await expect(page).toHaveURL(/\/contact$/);
 		await expect(list).toBeVisible();
-		await expect(main.locator('a[href="/commission"]')).toHaveCount(1);
+		await expect(main.locator('a[href="/commission"]')).toHaveCount(0);
 	});
 });
 

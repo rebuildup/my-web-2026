@@ -20,7 +20,7 @@
 			"status": "implemented",
 			"ogType": "article",
 			"cardPolicy": "content-first",
-			"samplePath": "/portfolio/my-web-2026",
+			"samplePath": "/portfolio/ugoita",
 			"note": "Issue #421 の主題。作品詳細の card は loader が解決した cover が正で、無ければ fallbackCard に落ちる（missing media の可視化）。og:image:alt / width / height は cover の media row から取るので media の無い project では alt が無い — そのため fallbackCard は自前の alt / width / height を宣言する。"
 		},
 		{
@@ -43,12 +43,11 @@
 		},
 		{
 			"path": "/keyboard",
-			"public": true,
-			"status": "implemented",
-			"ogType": "website",
-			"cardPolicy": "content-first",
+			"public": false,
+			"status": "not-implemented",
+			"cardPolicy": "none",
 			"samplePath": "/keyboard",
-			"note": "代表画像を持たない read-only reference。og:title / description / url と fallback card だけを公開する。"
+			"note": "unpublished in this release (#1781): the route answers 404, so it is outside the card contract until it is published again."
 		},
 		{
 			"path": "/",
@@ -68,27 +67,27 @@
 		},
 		{
 			"path": "/commission",
-			"public": true,
+			"public": false,
 			"status": "not-implemented",
 			"cardPolicy": "none",
 			"samplePath": "/commission",
-			"note": "制作依頼の案内 (Issue #390)。受付休止中の status surface であり、og:title / description / url を出すが card 画像は declare しない。"
+			"note": "unpublished in this release (#1781): the route answers 404, so it is outside the card contract until it is published again."
 		},
 		{
 			"path": "/stack",
-			"public": true,
+			"public": false,
 			"status": "not-implemented",
 			"cardPolicy": "none",
 			"samplePath": "/stack",
-			"note": "開発スタックの参照ページ (Issue #381)。og:title / description / url を出すが、技術一覧の列挙にこのサイトの card 画像を被せないため og:image は declare しない。"
+			"note": "unpublished in this release (#1781): the route answers 404, so it is outside the card contract until it is published again."
 		},
 		{
 			"path": "/activity",
-			"public": true,
+			"public": false,
 			"status": "not-implemented",
 			"cardPolicy": "none",
 			"samplePath": "/activity",
-			"note": "統合アクティビティタイムライン (Issue #352)。og:title / description / url を出すが、時系列項目の列挙にこのサイトの card 画像を被せないため og:image は declare しない。"
+			"note": "unpublished in this release (#1781): the route answers 404, so it is outside the card contract until it is published again."
 		},
 		{
 			"path": "/contact",
@@ -111,7 +110,7 @@
 			"public": true,
 			"status": "not-implemented",
 			"cardPolicy": "none",
-			"samplePath": "/tools/prototype",
+			"samplePath": "/tools/text-counter",
 			"note": "Tool の shell は same-origin iframe host で、外からの unfurl に画像を出す契約を持たない。"
 		},
 		{
@@ -120,23 +119,23 @@
 			"status": "not-implemented",
 			"cardPolicy": "none",
 			"samplePath": "/design-system",
-			"note": "社内 design-system showcase。public=false なので sitemap にも載らないが、route tree には存在するため entry を置き gate の網羅性を保つ。"
+			"note": "unpublished in this release (#1781): the route answers 404, so it is outside the card contract until it is published again."
 		},
 		{
 			"path": "/projects/dotfiles",
-			"public": true,
+			"public": false,
 			"status": "not-implemented",
 			"cardPolicy": "none",
 			"samplePath": "/projects/dotfiles",
-			"note": "README から生成した introduction を表示する surface。代表画像を持たず、上流 README の画像を hotlink しない方針のため og:image は宣言しない。og:title / description / url は route が出す。"
+			"note": "unpublished in this release (#1781): the route answers 404, so it is outside the card contract until it is published again."
 		},
 		{
 			"path": "/now",
-			"public": true,
+			"public": false,
 			"status": "not-implemented",
 			"cardPolicy": "none",
 			"samplePath": "/now",
-			"note": "現在地の全件一覧 surface（Issue #1108）。HOME の代表スライスの全量到達先。代表画像を持たず、og:title / description / url だけを route が出す — cardPolicy 'none' はその状態の宣言であり、og:image が後から増えた時点で drift finding になる。"
+			"note": "unpublished in this release (#1781): the route answers 404, so it is outside the card contract until it is published again."
 		},
 		{
 			"path": "/privacy",

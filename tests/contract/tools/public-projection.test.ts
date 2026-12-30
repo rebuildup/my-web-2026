@@ -2,6 +2,7 @@
 import { SELF } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
 import { parseHeadTags } from '../../../scripts/ogp/card.mjs';
+import { errorStateDefinition } from '../../../src/editorial/errors';
 import manifest from '../../../src/tools/manifest.json';
 
 /**
@@ -57,6 +58,8 @@ interface ManifestTool {
 }
 
 const tools = manifest.tools as readonly ManifestTool[];
+const selectedTool = tools.find((tool) => tool.slug === 'text-counter');
+const withheldTools = tools.filter((tool) => tool.slug !== 'text-counter');
 
 /** Every string value under a manifest-internal field, per Tool. */
 function internalValues(tool: ManifestTool): string[] {
@@ -75,17 +78,25 @@ function internalValues(tool: ManifestTool): string[] {
 
 describe('/tools public projection — manifest internals stay server-side', () => {
 	it('names the directory and the actions a visitor can find there', async () => {
-		const head = parseHeadTags(await (await SELF.fetch(`${WORKER}/tools`)).text());
+		const response = await SELF.fetch(`${WORKER}/tools`);
+		expect(response.status).toBe(200);
+		const html = await response.text();
+		const head = parseHeadTags(html);
 		const title = 'ツール / Tools — rebuildup.dev';
 		expect(head.filter((tag) => tag.title)).toEqual([{ title }]);
 		expect(head.filter((tag) => tag.property === 'og:title').map((tag) => tag.content)).toEqual([
 			title,
 		]);
 		const summary = head.filter((tag) => tag.name === 'description').map((tag) => tag.content);
-		expect(summary).toEqual([expect.stringMatching(/文字数.*PDF.*QRコード/)]);
+		expect(summary).toEqual(['文字数や行数、UTF-8のバイト数を確認できます。']);
 		expect(
 			head.filter((tag) => tag.property === 'og:description').map((tag) => tag.content),
 		).toEqual(summary);
+		expect([...html.matchAll(/data-tool-slug="([^"]+)"/g)].map((match) => match[1])).toEqual([
+			'text-counter',
+		]);
+		expect(html).toContain('href="/tools/text-counter"');
+		expect(html).not.toContain('準備中');
 	});
 
 	it('returns a missing tool, not a pending release or an indexable destination', async () => {
@@ -93,17 +104,10 @@ describe('/tools public projection — manifest internals stay server-side', () 
 		expect(response.status).toBe(404);
 		const html = await response.text();
 		const head = parseHeadTags(html);
-		expect(head.filter((tag) => tag.title)).toEqual([
-			{ title: 'ツールが見つかりません — rebuildup.dev' },
-		]);
 		expect(head.some((tag) => tag.rel === 'canonical')).toBe(false);
-		expect(head.some((tag) => tag.name === 'robots' && tag.content?.includes('noindex'))).toBe(
-			true,
-		);
+		expect(html).toContain('data-error-state="not_found"');
+		expect(html).toContain(errorStateDefinition('not_found').headline);
 		expect(html).not.toMatch(/host_disabled|coming soon|upstream repo/i);
-		expect(html).toMatch(
-			/<main\b[^>]*>[\s\S]*?<h1\b[^>]*>ツールが見つかりません<\/h1>[\s\S]*?<a\b[^>]*href="\/tools"[^>]*>[\s\S]*?<\/main>/,
-		);
 	});
 
 	it('the /tools index serializes no manifest-internal field', async () => {
@@ -120,39 +124,56 @@ describe('/tools public projection — manifest internals stay server-side', () 
 		}
 	});
 
-	for (const tool of tools) {
-		it(`/tools/${tool.slug} serializes no manifest-internal field`, async () => {
-			const response = await SELF.fetch(`${WORKER}/tools/${tool.slug}`, {
-				redirect: 'manual',
-			});
-			expect(response.status).toBe(200);
-			const html = await response.text();
-			const head = parseHeadTags(html);
-			const pending = tool.delivery.kind === 'host_disabled';
-			const title = pending ? `${tool.display_name}（準備中）` : tool.display_name;
-			expect(head.filter((tag) => tag.title)).toEqual([{ title: `${title} — rebuildup.dev` }]);
-			expect(head.filter((tag) => tag.name === 'description').map((tag) => tag.content)).toEqual([
-				pending ? `準備中。${tool.description_ja}` : (tool.description ?? tool.description_ja),
-			]);
-			expect(head.filter((tag) => tag.rel === 'canonical').map((tag) => tag.href)).toEqual([
-				`https://rebuildup.dev/tools/${tool.slug}`,
-			]);
-			expect(head.some((tag) => tag.name === 'robots' && tag.content?.includes('noindex'))).toBe(
-				true,
-			);
-			if (pending) {
-				expect(html).not.toMatch(/<iframe\b/);
-				expect(html).toMatch(/<main\b[^>]*>[\s\S]*?<h1\b/);
-			} else {
-				expect(html).toMatch(/<iframe\b/);
-				expect(html).not.toMatch(/<main\b|<h1\b/);
-			}
-			for (const key of FORBIDDEN_KEYS) {
-				expect(html, `${tool.slug} payload leaked ${key}`).not.toContain(key);
-			}
-			for (const value of internalValues(tool)) {
-				expect(html, `${tool.slug} payload leaked an internal value`).not.toContain(value);
-			}
+	it('the selected shell frames its Tool without serializing internal fields', async () => {
+		const tool = selectedTool;
+		if (!tool) throw new Error('Text Counter is absent from the source manifest');
+		const response = await SELF.fetch(`${WORKER}/tools/${tool.slug}`, {
+			redirect: 'manual',
 		});
-	}
+		expect(response.status).toBe(200);
+		const html = await response.text();
+		const head = parseHeadTags(html);
+		expect(head.filter((tag) => tag.title)).toEqual([
+			{ title: `${tool.display_name} — rebuildup.dev` },
+		]);
+		expect(head.filter((tag) => tag.name === 'description').map((tag) => tag.content)).toEqual([
+			tool.description ?? tool.description_ja,
+		]);
+		expect(head.filter((tag) => tag.rel === 'canonical').map((tag) => tag.href)).toEqual([
+			`https://rebuildup.dev/tools/${tool.slug}`,
+		]);
+		expect(head.some((tag) => tag.name === 'robots' && tag.content?.includes('noindex'))).toBe(
+			true,
+		);
+		expect(html).toMatch(/<iframe\b[^>]*src="\/tools\/text-counter\/app\/index\.html"/);
+		expect(html).not.toMatch(/<main\b|<h1\b/);
+		for (const key of FORBIDDEN_KEYS) {
+			expect(html, `${tool.slug} payload leaked ${key}`).not.toContain(key);
+		}
+		for (const value of internalValues(tool)) {
+			expect(html, `${tool.slug} payload leaked an internal value`).not.toContain(value);
+		}
+	});
+
+	it('has source tools to exercise the withheld boundary', () => {
+		expect(withheldTools.some((tool) => tool.slug === 'mic-level')).toBe(true);
+	});
+
+	it.each(withheldTools)('withholds the $slug shell and bundle paths', async (tool) => {
+		const base = `/tools/${tool.slug}`;
+		for (const path of [base, `${base}/app/index.html`, `${base}/app/assets/chunks/entry.js`]) {
+			const response = await SELF.fetch(`${WORKER}${path}`, { redirect: 'manual' });
+			expect(response.status, path).toBe(404);
+			expect(response.headers.get('permissions-policy'), path).toContain('microphone=()');
+			const html = await response.text();
+			expect(html, path).not.toMatch(/<iframe\b|allow="[^"]*microphone/);
+			expect(
+				parseHeadTags(html).some((tag) => tag.rel === 'canonical'),
+				path,
+			).toBe(false);
+			for (const needle of [...FORBIDDEN_KEYS, ...internalValues(tool), tool.description_ja]) {
+				expect(html, `${path} leaked ${needle}`).not.toContain(needle);
+			}
+		}
+	});
 });

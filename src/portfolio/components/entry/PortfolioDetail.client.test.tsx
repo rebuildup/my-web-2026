@@ -1,7 +1,9 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import type { PortfolioAdjacent } from '../../data/schema.ts';
-import { notionProjects } from '../../notion/reader.ts';
+import type { PortfolioAdjacent, PortfolioProject } from '../../data/schema.ts';
+import { parseSnapshot } from '../../notion/contract.ts';
+import { publicProjects } from '../../notion/publish.ts';
+import snapshot from '../../notion/snapshot.json';
 import { PortfolioMarkdown } from '../Markdown.tsx';
 import { PortfolioDetail } from './PortfolioDetail.tsx';
 
@@ -19,11 +21,15 @@ function parseMarkup(markup: string) {
 	return template.content;
 }
 
-function publishedDetail(slug: string) {
-	const record = notionProjects().find((entry) => entry.slug === slug);
-	if (!record) throw new Error(`Expected published project ${slug}`);
+function sourceProject(slug: string) {
+	const record = publicProjects(parseSnapshot(snapshot)).find((entry) => entry.slug === slug);
+	if (!record) throw new Error(`Expected public project in source snapshot: ${slug}`);
+	return record;
+}
+
+function renderDetail(project: PortfolioProject) {
 	return parseMarkup(
-		renderToStaticMarkup(<PortfolioDetail project={record} adjacent={adjacent} />),
+		renderToStaticMarkup(<PortfolioDetail project={project} adjacent={adjacent} />),
 	);
 }
 
@@ -35,15 +41,28 @@ function linksTo(doc: ReturnType<typeof parseMarkup>, href: string) {
 
 describe('PortfolioDetail — reviewed destinations', () => {
 	it.each([
-		{ slug: 'prototype', count: 3 },
-		{ slug: 'prototype-brochure', count: 2 },
+		{ slug: 'prototype', authoredCopies: 2 },
+		{ slug: 'prototype-brochure', authoredCopies: 1 },
 	])(
 		'replaces every stale ProtoType anchor on $slug and shows the usage notice first',
-		({ slug, count }) => {
-			const doc = publishedDetail(slug);
+		({ slug, authoredCopies }) => {
+			const project = sourceProject(slug);
+			const source = renderDetail(project);
+			expect(linksTo(source, oldPrototype)).toHaveLength(0);
+			expect(linksTo(source, '/tools/prototype')).toHaveLength(1);
+			const doc = renderDetail({
+				...project,
+				bodyBlocks: [
+					...(project.bodyBlocks ?? []),
+					...Array.from({ length: authoredCopies }, () => ({
+						type: 'paragraph' as const,
+						markdown: `[Launch](${oldPrototype})`,
+					})),
+				],
+			});
 			expect(linksTo(doc, oldPrototype)).toHaveLength(0);
 			const links = linksTo(doc, '/tools/prototype');
-			expect(links).toHaveLength(count);
+			expect(links).toHaveLength(authoredCopies + 1);
 			for (const anchor of links) {
 				expect(anchor.textContent).toBe('ProtoType を遊ぶ（PC キーボード用）');
 				expect(anchor.hasAttribute('target')).toBe(false);
@@ -60,7 +79,7 @@ describe('PortfolioDetail — reviewed destinations', () => {
 	);
 
 	it('offers Pomodoro as a related tool with its pause-resume and reload-restore behavior', () => {
-		const doc = publishedDetail('pomodoroom');
+		const doc = renderDetail(sourceProject('pomodoroom'));
 		expect(linksTo(doc, oldPomodoroom)).toHaveLength(0);
 		const links = linksTo(doc, '/tools/pomodoro');
 		expect(links).toHaveLength(1);
@@ -72,7 +91,7 @@ describe('PortfolioDetail — reviewed destinations', () => {
 	});
 
 	it('links to the current ty-plus installation document in a new tab', () => {
-		const doc = publishedDetail('ty-plus');
+		const doc = renderDetail(sourceProject('ty-plus'));
 		expect(linksTo(doc, oldInstall)).toHaveLength(0);
 		const links = linksTo(doc, currentInstall);
 		expect(links).toHaveLength(1);

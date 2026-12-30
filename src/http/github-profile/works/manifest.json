@@ -4,23 +4,15 @@
 	"adr": "docs/adr/ADR-0025-github-profile-assets.md",
 	"works": [
 		{
-			"slug": "my-web-2025",
+			"slug": "ube-kosen-map",
 			"role": "hero"
 		},
 		{
-			"slug": "multislicer",
+			"slug": "ugoita",
 			"role": "grid"
 		},
 		{
-			"slug": "seishun",
-			"role": "grid"
-		},
-		{
-			"slug": "kosen-fes-2025",
-			"role": "grid"
-		},
-		{
-			"slug": "pomodoroom",
+			"slug": "reel-2025",
 			"role": "grid"
 		}
 	]

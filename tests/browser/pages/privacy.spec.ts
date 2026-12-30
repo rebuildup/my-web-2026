@@ -8,8 +8,9 @@ import { expect, test } from '@playwright/test';
  *   - the route renders 200 and serves the published notice projection;
  *   - the canonical URL and the document title are the published
  *     contract;
- *   - the Home footer carries the short link that replaced the long
- *     notice, pointing at `/privacy#data-notice`.
+ *   - the Home footer carries the short link that points at
+ *     `/privacy` (Issue #1781 dropped the `#data-notice` deep link
+ *     with the rest of the closing band).
  */
 
 const CANONICAL = 'https://rebuildup.dev/privacy';
@@ -57,8 +58,8 @@ test.describe('/privacy — data and retention notice (#1490)', () => {
 		const response = await page.goto('/');
 		expect(response?.status()).toBe(200);
 
-		const link = page.locator('footer a[href="/privacy#data-notice"]');
+		const link = page.locator('footer a[href="/privacy"]');
 		await expect(link).toBeVisible();
-		await expect(link).toContainText('データと保持期間');
+		await expect(link).toContainText('プライバシー');
 	});
 });

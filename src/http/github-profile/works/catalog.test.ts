@@ -25,7 +25,7 @@ describe('githubProfileWorks', () => {
 	it('declares exactly one hero work', () => {
 		const heroes = githubProfileWorks().filter((work) => work.role === 'hero');
 		expect(heroes).toHaveLength(1);
-		expect(heroes[0]?.slug).toBe('my-web-2025');
+		expect(heroes[0]?.slug).toBe('ube-kosen-map');
 	});
 
 	it('uses only hero/grid roles from the manifest', () => {

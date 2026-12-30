@@ -281,9 +281,8 @@ describe('SSR HTML conformance (Issue #412)', () => {
 		// is a warning by policy, so a future route that skips a level must
 		// not redden `validate`. WHICH rules may appear as a non-blocking
 		// finding is pinned instead, so a new non-blocking rule fails here.
-		expect([...new Set(warned.map((finding) => finding.rule))]).toEqual([
-			'html.heading-level-skip',
-		]);
+		// The published route set currently emits none.
+		expect([...new Set(warned.map((finding) => finding.rule))]).toEqual([]);
 	}, 60_000);
 
 	it('reports every non-waived finding a reader has to look at', async () => {
@@ -347,14 +346,24 @@ describe('negative controls — the gate has to be able to fail', () => {
 
 	it('a route nobody observed is an error, not a skip', () => {
 		const result = evaluateRoutes({
-			manifest: { ...manifest, routes: RENDERABLE },
+			manifest: {
+				...manifest,
+				routes: RENDERABLE,
+				waivers: [
+					{
+						rule: 'html.invalid-nesting',
+						message_pattern: 'never matches any real finding',
+						reason: 'negative-control waiver: proves waiver.unused fires when nothing matches it',
+					},
+				],
+			},
 			observations: [],
 			severities,
 		});
 		const routeFindings = result.findings.filter((finding) => finding.route_id !== null);
 		expect(routeFindings.length).toBe(RENDERABLE.length);
 		expect(routeFindings.every((finding) => finding.rule === 'route.unobserved')).toBe(true);
-		// The shipped waivers cannot match anything here, which is itself a
+		// The injected waiver cannot match anything here, which is itself a
 		// failure: `waiver.unused` is what keeps the ledger from collecting
 		// entries that quietly do nothing.
 		expect(result.findings.some((finding) => finding.rule === 'waiver.unused')).toBe(true);

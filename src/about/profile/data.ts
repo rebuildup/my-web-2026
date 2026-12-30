@@ -60,7 +60,7 @@ export const ABOUT_DATA: AboutData = {
 	// canonical `pinned → display_order → updated_at → id` sort.
 	// Slugs that no longer resolve to a public project are dropped
 	// at load time — this list does not pin visibility itself.
-	experienceSlugs: ['my-web-2025', 'multislicer', 'aulymo-v03', 'reel-2025'],
+	experienceSlugs: ['ube-kosen-map', 'reel-2025'],
 	current: [
 		'このサイトに、これまでの作品とツールを移しています。',
 		'予定を管理する Tastile の Web 版、Android 版、デスクトップ版とサーバー側を開発しています。',

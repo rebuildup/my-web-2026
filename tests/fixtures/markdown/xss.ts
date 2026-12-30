@@ -377,19 +377,3 @@ export function executableMarkupFindings(html: string): readonly string[] {
 	if (ACTIVE_URL_IN_ATTRIBUTE.test(html)) findings.push('active URL in attribute');
 	return findings;
 }
-
-/**
- * Narrow `html` to one region so a whole-page assertion is not
- * confused by the framework's own hydration `<script>` tags.
- *
- * The portfolio detail page wraps the rendered Markdown in
- * `<article id="portfolio-detail">`; the SSR shell outside it is
- * trusted application code, and asserting over it would prove
- * nothing about the input boundary.
- */
-export function articleRegion(html: string): string {
-	const start = html.indexOf('<article');
-	if (start === -1) return '';
-	const end = html.indexOf('</article>', start);
-	return end === -1 ? html.slice(start) : html.slice(start, end);
-}

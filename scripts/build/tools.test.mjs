@@ -99,6 +99,8 @@ function buildHostRepo(state) {
 	}
 
 	mkdirSync(join(root, 'src/tools'), { recursive: true });
+	mkdirSync(join(root, 'src/i18n/router'), { recursive: true });
+	writeFileSync(join(root, 'src/i18n/router/publication.json'), '{"tools":["example-widget"]}\n');
 	writeFileSync(
 		join(root, 'src/tools/manifest.json'),
 		`${JSON.stringify(
@@ -379,6 +381,20 @@ function parseVersionBanner(banner) {
 /* -- Issue #473: the orchestrator's own provenance refusals -------------- */
 
 describe('build orchestrator refuses an unprovenanced checkout (Issue #473)', () => {
+	it('skips an unselected checkout and refuses stale output even for an empty release', () => {
+		const { root } = buildHostRepo('drifted');
+		writeFileSync(join(root, 'src/i18n/router/publication.json'), '{"tools":[]}\n');
+		assert.equal(runBuildTools(root).status, 0);
+		const directory = join(root, 'dist/client/tools/example-widget/app');
+		mkdirSync(directory, { recursive: true });
+		const entry = join(directory, 'index.html');
+		writeFileSync(entry, '<!doctype html>');
+		const result = runBuildTools(root);
+		assert.equal(result.status, 1);
+		assert.match(result.stderr, /UNSELECTED_TOOL_ARTEFACT dist\/client\/tools\/example-widget/);
+		assert.ok(existsSync(entry));
+	});
+
 	it('refuses to build when the checked-out commit is not the pinned commit', () => {
 		const fixture = buildHostRepo('drifted');
 		const result = runBuildTools(fixture.root);

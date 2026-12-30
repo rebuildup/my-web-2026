@@ -48,8 +48,9 @@ async function readToolDisplayName(slug: string): Promise<string> {
  *     surface reaches `/tools` through the hero's page-link cluster
  *     instead (Issue #1474).
  *   - Only public reading pages carry the shared nav. Its roster is
- *     `PUBLIC_NAV_ITEMS` in `src/editorial/menu/PublicNav.tsx` — six
- *     entries, `/design-system` added by Issue #181.
+ *     `PUBLIC_NAV_ITEMS` in `src/editorial/menu/PublicNav.tsx`,
+ *     filtered through the release publication selection
+ *     (`src/i18n/router/publication.json`, Issue #1781).
  *   - Issue #288 removed the nav (and breadcrumbs) from every Tools
  *     surface (`/tools`, `/tools/<slug>`, and the 404 / disabled
  *     states). Issue #785 restores them — first on the `/tools` index
@@ -70,8 +71,8 @@ async function readToolDisplayName(slug: string): Promise<string> {
  * Scopes:
  *   1. `/` does NOT mount the nav (the #199 contract).
  *   2. The nav renders on every remaining opt-in page (`/about`,
- *      `/contact`, `/portfolio`, `/tools`, `/design-system`).
- *   3. The six canonical nav items are present, in order.
+ *      `/contact`, `/portfolio`, `/tools`).
+ *   3. The canonical nav items are present, in order.
  *   4. The active route is announced via `aria-current="page"` on
  *      exactly one link.
  *   5. Home → Tools one click is still possible, via the
@@ -97,7 +98,6 @@ const NAV_OPT_IN_PAGES: ReadonlyArray<{ path: string; h1: RegExp }> = [
 	{ path: '/tools', h1: /ツール/ },
 	// The heading names the collection, the selected view lives in its navigation.
 	{ path: '/portfolio', h1: /制作物/ },
-	{ path: '/design-system', h1: /Design System/ },
 ];
 
 test.describe('public nav — Home outside the public header (Issue #1616)', () => {
@@ -131,7 +131,7 @@ test.describe('public nav — presence on reading pages', () => {
 			await expect(page.locator('h1').first()).toBeVisible();
 			await expect(page.locator('h1').first()).toContainText(route.h1);
 
-			// The six links are present, in order. The desktop strip is a
+			// The canonical links are present, in order. The desktop strip is a
 			// real list: every entry is an `<li>` holding one `<a>`
 			// (Issue #718 — WCAG 2.2 SC 1.3.1), so the selector targets
 			// the `<a>` inside each list item.
@@ -157,14 +157,6 @@ test.describe('public nav — active-route highlighting', () => {
 			const expected = `/${path.split('/').filter(Boolean)[0] ?? ''}`;
 			await expect(activeLinks.first()).toHaveAttribute('href', expected);
 		}
-	});
-
-	test('/design-system highlights itself, not a parent', async ({ page }) => {
-		await page.goto('/design-system');
-		const nav = page.locator('nav[aria-label="Public"]');
-		const activeLinks = nav.locator('[data-testid="public-nav-desktop"] a[aria-current="page"]');
-		await expect(activeLinks).toHaveCount(1);
-		await expect(activeLinks.first()).toHaveAttribute('href', '/design-system');
 	});
 });
 
@@ -209,14 +201,14 @@ test.describe('public nav — Tools surfaces (Issue #911: only the non-Tool stat
 	test('is NOT mounted on /tools/<slug> — the Tool owns the viewport (Issue #911)', async ({
 		page,
 	}) => {
-		const res = await page.goto('/tools/prototype');
+		const res = await page.goto('/tools/text-counter');
 		expect(res?.status()).toBe(200);
 		// PR #914 removed the consent gate: the iframe mounts directly,
 		// and Issue #911 keeps the chrome off that state — the frame is
 		// the first thing a visitor sees and it is the Tool's own surface.
 		await expect(page.locator('nav[aria-label="Public"]')).toHaveCount(0);
 		await expect(page.locator('nav[aria-label="パンくず"]')).toHaveCount(0);
-		const frame = page.locator('iframe[title="ProtoType Tool"]');
+		const frame = page.locator('iframe[title="Text Counter Tool"]');
 		await expect(frame).toBeVisible();
 		// No chrome half exists to come back: the frame IS the viewport,
 		// at the document origin and as tall as the viewport, i.e.
@@ -236,23 +228,17 @@ test.describe('public nav — Tools surfaces (Issue #911: only the non-Tool stat
 		expect(box?.height ?? 0).toBeGreaterThanOrEqual((viewport?.height ?? 0) - 1);
 	});
 
-	test('keeps the chrome on the Tools 404 surface', async ({ page }) => {
+	test('renders the shared 404 surface for an unregistered tool slug', async ({ page }) => {
 		const res = await page.goto('/tools/definitely-not-a-registered-tool');
 		expect(res?.status()).toBe(404);
-		await expect(page.locator('[data-testid="tools-not-found"]')).toBeVisible();
-		// Issue #911 removes the chrome only where a Tool is shown; a
-		// visitor who mistyped a slug still gets the nav, and the
-		// back-link inside the copy still points at `/tools`.
-		await expect(page.locator('nav[aria-label="Public"]')).toHaveCount(1);
-		await expect(page.locator('[data-testid="tools-not-found"] a[href="/tools"]')).toBeVisible();
-		// NO breadcrumb on this state, and that is the resolver working as
-		// designed: `route-labels.ts` drops the `$slug` leaf when the loader
-		// threw (`dropOnMissingLoaderData`), and a flat route tree has no
-		// other labeled match to fall back on — so `resolveBreadcrumbChain`
-		// returns null and the primitive renders nothing. Rendering a stub
-		// "Tool" segment for a slug that does not exist is the defect
-		// Issue #183 removed; the nav above is what gets the visitor out.
-		await expect(page.locator('nav[aria-label="パンくず"]')).toHaveCount(0);
+		// Issue #1781: the root publication gate refuses every path outside
+		// the release selection before the route loader runs, so an
+		// unknown slug lands on the shared 404 surface — the designed
+		// `tools-not-found` state is unreachable through the router.
+		await expect(page.locator('[data-testid="error-state-not_found"]')).toBeVisible();
+		await expect(page.locator('[data-testid="tools-not-found"]')).toHaveCount(0);
+		// The shared surface keeps recovery links to the published pages.
+		await expect(page.locator('a[data-error-action="alternative"][href="/tools"]')).toBeVisible();
 	});
 
 	test('keeps the chrome on the 「準備中」 placeholder', async ({ page }) => {
@@ -314,7 +300,7 @@ test.describe('public nav — mobile collapse (≤600px)', () => {
 		await expect(button).toHaveAttribute('aria-expanded', 'true');
 		const panel = nav.locator('[data-testid="public-nav-mobile-panel"]');
 		await expect(panel).toBeVisible();
-		// The mobile panel carries the same six links.
+		// The mobile panel carries the same roster links.
 		const mobileLinks = panel.locator('a');
 		await expect(mobileLinks).toHaveCount(NAV_ROSTER.length);
 

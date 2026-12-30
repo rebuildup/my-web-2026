@@ -1,6 +1,7 @@
 import { Link, useLocation } from '@tanstack/react-router';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { css, cx } from '../../../styled-system/css';
+import { isPublishedPage } from '../../i18n/router/publication.ts';
 import { Button } from '../primitives/controls/Button.tsx';
 import { ControlLink } from '../primitives/controls/ControlLink.tsx';
 import { Container } from '../primitives/layout/Container.tsx';
@@ -83,7 +84,7 @@ export interface PublicNavItem {
  * alphabetical: `/` first as the platform entry, `/contact` last as
  * the lowest-friction action, the rest in the hero's discovery order.
  */
-export const PUBLIC_NAV_ITEMS: ReadonlyArray<PublicNavItem> = [
+const destinations: readonly PublicNavItem[] = [
 	{ to: '/', labelJa: 'ホーム', labelEn: 'Home' },
 	{ to: '/portfolio', labelJa: 'ポートフォリオ', labelEn: 'Portfolio' },
 	{ to: '/tools', labelJa: 'ツール', labelEn: 'Tools' },
@@ -91,6 +92,10 @@ export const PUBLIC_NAV_ITEMS: ReadonlyArray<PublicNavItem> = [
 	{ to: '/contact', labelJa: 'お問い合わせ', labelEn: 'Contact' },
 	{ to: '/design-system', labelJa: 'デザインシステム', labelEn: 'Design system' },
 ];
+
+export const PUBLIC_NAV_ITEMS: readonly PublicNavItem[] = destinations.filter((item) =>
+	isPublishedPage(item.to),
+);
 
 /*
  * Leading glyphs per destination, drawn with the shared MaterialSymbol

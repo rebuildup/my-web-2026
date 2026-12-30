@@ -94,7 +94,7 @@ test.describe('portfolio — list (/portfolio) — committed snapshot smoke', ()
 		).toContainText('すべて');
 	});
 
-	test('renders the four-view hub and the seed projects', async ({ page }) => {
+	test('renders the four-view hub and the published projects', async ({ page }) => {
 		await page.goto('/portfolio');
 		// Issue #1556 replaced the facet chips with the 2025 structure: a
 		// HUB of four views (All / Development / Video / Design), each a
@@ -104,12 +104,12 @@ test.describe('portfolio — list (/portfolio) — committed snapshot smoke', ()
 		const faces = page.locator('nav[aria-label="見方 / Views"] a');
 		await expect(faces).toHaveCount(4);
 
-		// At least one seed project from the portfolio obligation is
-		// visible. The seed has 'my-web-2026' as the canonical
-		// always-present entry; if no seed is present the visibility
-		// boundary test below still gates the surface.
+		// Issue #1781 — the index lists the release selection only:
+		// the four published works render, nothing else does.
 		const tiles = page.locator('[data-portfolio-view="all"] > li');
-		await expect(tiles.first()).toBeVisible();
+		await expect(tiles).toHaveCount(4);
+		await expect(page.locator('main')).toContainText('宇部高専キャンパスマップ');
+		await expect(page.locator('main')).toContainText('REEL 2025');
 	});
 
 	test('toggling a facet updates the URL (?facets=...) and SSR state', async ({ page }) => {
@@ -127,10 +127,11 @@ test.describe('portfolio — list (/portfolio) — committed snapshot smoke', ()
 		await expect(page).toHaveURL(/[?&]facets=develop(&|$)/);
 		await expect(page.getByText(/絞り込み: 開発/)).toBeVisible();
 
-		// Sanity: the develop-only filter MUST still surface at
-		// least one seeded public project (the `my-web-2026` row).
+		// Sanity: the develop-only filter surfaces the published
+		// develop-facet works (`ube-kosen-map`, `ido-bata-server-bot`).
 		const cards = page.locator('[data-portfolio-view="all"] > li');
 		await expect(cards.first()).toBeVisible();
+		await expect(page.locator('main')).toContainText('宇部高専キャンパスマップ');
 	});
 
 	test('Home hero CTA navigates to /portfolio', async ({ page }) => {
@@ -144,55 +145,36 @@ test.describe('portfolio — list (/portfolio) — committed snapshot smoke', ()
 });
 
 test.describe('portfolio — detail (/portfolio/$slug)', () => {
-	test('renders a seeded public project with all first-viewport fields', async ({ page }) => {
-		// The skeleton seed (`scripts/seed/portfolio.mjs`) is
-		// intentionally thin on `motivation_md` — it regex-extracts
-		// slug + title only and leaves the Markdown body for the #78
-		// migration ticket. To assert the structural contract that
-		// non-empty `motivation_md` actually renders a section, we
-		// UPDATE the local D1 to a rich value BEFORE navigation, then
-		// restore the skeleton state AFTER.
-		d1Local(
-			`UPDATE portfolio_project SET motivation_md = '# Seed motivation\n\nSeeded by browser/portfolio/page.spec.ts so the Markdown section contract is asserted.' WHERE slug = 'my-web-2026'`,
-		);
-
-		await page.goto('/portfolio/my-web-2026');
+	test('renders a published project with all first-viewport fields', async ({ page }) => {
+		// Issue #1781 — `ugoita` is a bundled-snapshot (Notion) record,
+		// so the assertion does not depend on local D1 seed rows. Its
+		// authored body renders the Markdown sections.
+		await page.goto('/portfolio/ugoita');
 		// Status 200 + canonical h1 + role + period + back link.
 		const h1 = page.locator('h1#portfolio-detail-heading');
 		await expect(h1).toBeVisible();
-		await expect(h1).toContainText('my-web-2026');
+		await expect(h1).toContainText('動いたっ');
 		await expect(
-			page
-				.getByRole('definition')
-				.filter({ hasText: /developer|architect/i })
-				.first(),
+			page.getByRole('definition').filter({ hasText: 'イラストのアニメーション制作' }),
 		).toBeVisible();
 		await expect(page.locator('dl dt:text("Period")')).toBeVisible();
 		await expect(page.locator('a:text("← Back to portfolio")')).toBeVisible();
 
-		// At least one Markdown section renders (the rich motivation_md
-		// we just wrote). Empty sections are omitted — only the
-		// Motivation section is present here.
+		// The authored body renders at least one section; empty
+		// sections are omitted.
 		const sections = page.locator('section[aria-labelledby^="portfolio-section-"]');
 		await expect(sections.first()).toBeVisible();
-
-		// Restore the skeleton state so subsequent tests see the same
-		// DB the rest of the surface was developed against.
-		d1Local(`UPDATE portfolio_project SET motivation_md = '' WHERE slug = 'my-web-2026'`);
 	});
 
 	test('emits canonical / OGP / Twitter metadata derived from the loader', async ({ page }) => {
-		await page.goto('/portfolio/my-web-2026');
+		await page.goto('/portfolio/ugoita');
 		// `canonical` always points at the production origin
 		// (`https://rebuildup.dev/...`) — the localhost dev URL is
 		// not the canonical surface. Issue #43 / ADR-0014.
 		const canonical = page.locator('link[rel="canonical"]');
-		await expect(canonical).toHaveAttribute('href', 'https://rebuildup.dev/portfolio/my-web-2026');
+		await expect(canonical).toHaveAttribute('href', 'https://rebuildup.dev/portfolio/ugoita');
 		await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'article');
-		await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
-			'content',
-			/my-web-2026/,
-		);
+		await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', /動いたっ/);
 		await expect(page.locator('meta[name="twitter:card"]')).toBeAttached();
 	});
 
@@ -278,29 +260,42 @@ test.describe('portfolio — visibility boundary (same source as the page)', () 
 	});
 
 	const INVISIBLE = [
+		'Visibility Anchor (public)',
 		'Visibility Probe (draft)',
 		'Visibility Probe (unlisted)',
 		'Visibility Probe (archived)',
 	];
 
-	test('the public anchor is readable on the index, the facet and its detail route', async ({
+	test('a public+published row outside the release selection never reaches the surface', async ({
 		page,
 	}) => {
-		// Positive anchor: the same row must be reachable on all three surfaces,
-		// otherwise the negative assertions below would pass on an empty page.
+		// Issue #1781 — `vis-published-anchor` passes every visibility
+		// check yet is absent from `publication.json`, so the release
+		// selection withholds it on all three surfaces. This is the
+		// strongest form of the boundary: not "invisible rows are
+		// hidden" but "only the selection publishes".
 		await page.goto('/portfolio?view=development');
-		await expect(
-			page.getByRole('heading', { name: /Visibility Anchor \(public\)/ }).first(),
-		).toBeVisible();
+		await expect(page.getByRole('heading', { name: /Visibility Anchor \(public\)/ })).toHaveCount(
+			0,
+		);
 
 		await page.goto('/portfolio?view=development&facets=develop');
-		await expect(
-			page.getByRole('heading', { name: /Visibility Anchor \(public\)/ }).first(),
-		).toBeVisible();
+		await expect(page.getByRole('heading', { name: /Visibility Anchor \(public\)/ })).toHaveCount(
+			0,
+		);
 
 		const detail = await page.goto('/portfolio/vis-published-anchor');
-		expect(detail?.status()).toBe(200);
-		await expect(page.locator('h1')).toContainText('Visibility Anchor (public)');
+		expect(detail?.status()).toBe(404);
+	});
+
+	test('the published selection is what the index actually lists', async ({ page }) => {
+		// Positive control: if the selection filter became "de-index
+		// everything", every negative assertion above would pass on an
+		// empty page. The four published works must render.
+		await page.goto('/portfolio');
+		const body = await page.locator('main').textContent();
+		expect(body).toContain('宇部高専キャンパスマップ');
+		expect(body).toContain('REEL 2025');
 	});
 
 	test('draft / unlisted / archived never reach the index', async ({ page }) => {
@@ -311,37 +306,22 @@ test.describe('portfolio — visibility boundary (same source as the page)', () 
 
 	test('draft / unlisted / archived never reach the facet view', async ({ page }) => {
 		await page.goto('/portfolio?view=development&facets=develop');
-		await expect(
-			page.getByRole('heading', { name: /Visibility Anchor \(public\)/ }).first(),
-		).toBeVisible();
+		await expect(page.locator('main')).toContainText('宇部高専キャンパスマップ');
 		const body = await page.locator('main').textContent();
 		for (const title of INVISIBLE) expect(body).not.toContain(title);
 	});
 
-	test('draft / unlisted / archived are refused by their detail route', async ({ page }) => {
-		for (const slug of ['vis-draft-row', 'vis-unlisted-row', 'vis-archived-row']) {
+	test('draft / unlisted / archived / unselected are refused by their detail route', async ({
+		page,
+	}) => {
+		for (const slug of [
+			'vis-draft-row',
+			'vis-unlisted-row',
+			'vis-archived-row',
+			'vis-published-anchor',
+		]) {
 			const res = await page.goto(`/portfolio/${slug}`);
 			expect(res?.status(), slug).toBe(404);
-		}
-	});
-
-	test('negative control: demoting the anchor to draft hides it again', async ({ page }) => {
-		// Proves the assertions above are decided by the visibility filter and
-		// not by the fixture being absent: the same row, flipped to `draft`,
-		// must disappear from the index and 404 on its detail route.
-		d1Local(
-			"UPDATE portfolio_project SET visibility = 'draft' WHERE slug = 'vis-published-anchor'",
-		);
-		try {
-			await page.goto('/portfolio');
-			const body = await page.locator('main').textContent();
-			expect(body).not.toContain('Visibility Anchor (public)');
-			const detail = await page.goto('/portfolio/vis-published-anchor');
-			expect(detail?.status()).toBe(404);
-		} finally {
-			d1Local(
-				"UPDATE portfolio_project SET visibility = 'public' WHERE slug = 'vis-published-anchor'",
-			);
 		}
 	});
 });

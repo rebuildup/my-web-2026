@@ -241,16 +241,22 @@ function ProfileBand({
 	);
 }
 
-const socialLinks = ABOUT_LINKS.filter(
-	(link) => link.external && Object.hasOwn(socialIcons, link.id),
-);
-
-// Two identical X marks cannot tell a touch user which account to open.
-function xPurpose(id: string) {
-	if (id === 'x-tech') return '開発';
-	if (id === 'x-design') return '映像';
-	return null;
-}
+// Two identical X marks cannot tell a touch user which account to
+// open, so Home links one chooser instead; /contact carries the two
+// published profiles.
+const xAccounts = {
+	id: 'x',
+	url: '/contact',
+	title: 'X',
+	description: 'アカウントを選択',
+	external: false,
+};
+const socialLinks = [
+	xAccounts,
+	...ABOUT_LINKS.filter(
+		(link) => link.external && ['github', 'youtube', 'booth'].includes(link.id),
+	),
+];
 
 const pageIcons: Record<string, string> = {
 	// Material Symbols (Apache-2.0): work and person.
@@ -342,7 +348,7 @@ function HeroFlow({ covers }: { covers: readonly string[] }) {
 				gap: '6',
 				overflow: 'hidden',
 				pointerEvents: 'none',
-				opacity: '0.14',
+				opacity: '0.09',
 				willChange: 'transform',
 			})}
 			style={{
@@ -401,6 +407,44 @@ function HeroFlow({ covers }: { covers: readonly string[] }) {
 	);
 }
 
+function SocialIconLink({ link }: { link: (typeof socialLinks)[number] }) {
+	const label = `${link.title} ${link.description}`;
+	return (
+		<ControlLink
+			href={link.url}
+			target={link.external ? '_blank' : undefined}
+			rel={link.external ? 'noopener noreferrer' : undefined}
+			aria-label={label}
+			title={label}
+			className={css({
+				display: 'flex',
+				alignItems: 'center',
+				justifyContent: 'center',
+				width: '40px',
+				height: '40px',
+				flexShrink: 0,
+				borderRadius: 'md',
+				overflow: 'hidden',
+			})}
+		>
+			<span
+				data-btn-fill=""
+				aria-hidden="true"
+				className={css({
+					position: 'absolute',
+					borderRadius: 'full',
+					backgroundColor: 'bg.subtle',
+					opacity: '0',
+					pointerEvents: 'none',
+				})}
+			/>
+			<span data-btn-icon="" className={css({ display: 'flex', position: 'relative' })}>
+				<BrandGlyph d={socialIcons[link.id]} size={20} />
+			</span>
+		</ControlLink>
+	);
+}
+
 function HomeHero({ background }: { background?: readonly string[] }) {
 	const { discordPresence } = Route.useLoaderData();
 	const hover = useControlHoverMotion({ displayType: true });
@@ -412,7 +456,7 @@ function HomeHero({ background }: { background?: readonly string[] }) {
 				position: 'relative',
 				display: 'grid',
 				minHeight:
-					'calc(100svh - var(--analytics-consent-offset, 0px) - clamp(3.75rem, 8svh, 5rem))',
+					'calc(100svh - var(--analytics-consent-offset, 0px) - clamp(6.5rem, 13svh, 8rem))',
 				paddingBlock: { base: '6', md: '10' },
 				fontFamily: 'sans',
 			})}
@@ -468,11 +512,8 @@ function HomeHero({ background }: { background?: readonly string[] }) {
 					className={css({
 						display: 'flex',
 						alignItems: 'center',
-						marginInlineStart: { base: '80px', md: 'clamp(90px, 50vw - 330px, 122px)' },
-						maxWidth: {
-							base: 'calc(100% - 80px)',
-							md: 'calc(100% - clamp(90px, 50vw - 330px, 122px))',
-						},
+						marginInlineStart: { base: '70px', md: '78px' },
+						maxWidth: { base: 'calc(100% - 70px)', md: 'calc(100% - 78px)' },
 						minWidth: '0',
 						width: 'fit-content',
 						borderRadius: 'md',
@@ -484,8 +525,9 @@ function HomeHero({ background }: { background?: readonly string[] }) {
 						className={css({
 							position: 'absolute',
 							insetInlineEnd: { base: 'calc(100% + 4px)', md: 'calc(100% + 6px)' },
-							// The background disc fills the entire icon, including the area below the feet.
-							bottom: '0',
+							// The character's feet end at y=768 in the 1024-unit icon.
+							bottom: { base: '-18px', lg: '-20px' },
+							translate: '0 25%',
 							display: 'flex',
 							width: { base: '76px', md: 'clamp(84px, 50vw - 336px, 116px)' },
 							aspectRatio: '1',
@@ -539,15 +581,6 @@ function HomeHero({ background }: { background?: readonly string[] }) {
 						<span data-hero-name="" className={css(noteSansSm)}>
 							{' '}
 							<LinkLabel text={fullName} />
-						</span>
-						<span
-							className={css(noteSansSm, {
-								textDecoration: 'underline',
-								textUnderlineOffset: '0.2em',
-							})}
-						>
-							{' '}
-							自己紹介
 						</span>
 					</span>
 				</ControlLink>
@@ -616,10 +649,12 @@ function HomeHero({ background }: { background?: readonly string[] }) {
 						gridRow: { md: '1' },
 					})}
 				>
-					{ABOUT_LINKS.filter(({ id }) => ['x-tech', 'x-design', 'github'].includes(id)).map(
-						(link) => {
-							const purpose = xPurpose(link.id);
-							return (
+					{socialLinks
+						.filter((link) => link.id === 'x' || link.id === 'github')
+						.map((link) =>
+							link.id === 'x' ? (
+								<SocialIconLink key={link.id} link={link} />
+							) : (
 								<Button
 									key={link.id}
 									as="a"
@@ -628,20 +663,17 @@ function HomeHero({ background }: { background?: readonly string[] }) {
 									rel="noopener noreferrer"
 									variant="ghost"
 									size="sm"
-									aria-label={
-										purpose
-											? `${purpose} ${link.title} ${link.description}`
-											: `${link.title} ${link.description}`
-									}
-									icon={
-										<BrandGlyph d={link.id === 'github' ? socialIcons.github : X_PATH} size={14} />
-									}
+									aria-label={`${link.title} ${link.description}`}
+									className={css({
+										height: '40px',
+										'& [data-btn-icon]': { width: '20px', height: '20px' },
+									})}
+									icon={<BrandGlyph d={socialIcons.github} size={20} />}
 								>
-									{purpose ?? link.description}
+									{link.description}
 								</Button>
-							);
-						},
-					)}
+							),
+						)}
 				</nav>
 				<nav
 					aria-label="主なページ"
@@ -802,64 +834,9 @@ function HomeFooter() {
 							aria-label="SNS・ショップ"
 							className={css({ display: 'flex', alignItems: 'center' })}
 						>
-							{socialLinks.map((link) => {
-								const purpose = xPurpose(link.id);
-								const label = purpose
-									? `${purpose} ${link.title} ${link.description}`
-									: `${link.title} ${link.description}`;
-								return (
-									<ControlLink
-										key={link.id}
-										href={link.url}
-										target="_blank"
-										rel="noopener noreferrer"
-										aria-label={label}
-										title={label}
-										className={css({
-											display: 'flex',
-											flexDirection: 'column',
-											alignItems: 'center',
-											paddingBlockStart: '4px',
-											width: '40px',
-											height: '40px',
-											flexShrink: 0,
-											borderRadius: 'md',
-											overflow: 'hidden',
-										})}
-									>
-										<span
-											data-btn-fill=""
-											aria-hidden="true"
-											className={css({
-												position: 'absolute',
-												borderRadius: 'full',
-												backgroundColor: 'bg.subtle',
-												opacity: '0',
-												pointerEvents: 'none',
-											})}
-										/>
-										<span
-											data-btn-icon=""
-											className={css({ display: 'flex', position: 'relative' })}
-										>
-											<BrandGlyph d={socialIcons[link.id]} size={20} />
-										</span>
-										{purpose && (
-											<span
-												aria-hidden="true"
-												className={css({
-													position: 'relative',
-													fontSize: '11px',
-													lineHeight: '1',
-													textAlign: 'center',
-												})}
-											>
-												{purpose}
-											</span>
-										)}
-									</ControlLink>
-								);
-							})}
+							{socialLinks.map((link) => (
+								<SocialIconLink key={link.id} link={link} />
+							))}
 						</nav>
 					</div>
 				</div>
@@ -1535,7 +1512,7 @@ function HomeRoute() {
 					// itself. Keep the offscreen hero's footprint stable while a
 					// section is targeted, without forcing the reader to scroll.
 					'&:has(> section:target) > header': {
-						minHeight: 'calc(100svh - clamp(3.75rem, 8svh, 5rem))',
+						minHeight: 'calc(100svh - clamp(6.5rem, 13svh, 8rem))',
 					},
 				})}
 			>

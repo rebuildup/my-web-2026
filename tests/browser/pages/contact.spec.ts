@@ -156,8 +156,10 @@ test.describe('/contact page composition', () => {
 		}
 		await main.locator('a[href="/links"]').click();
 		await expect(page).toHaveURL(/\/links$/);
-		for (const [, handle, url] of PROFILES) {
-			await expect(page.locator(`main a[href="${url}"]`)).toContainText(handle);
+		for (const [, , url, purpose] of PROFILES) {
+			// /links rows carry the account title ("X（開発・技術）"), not the
+			// bare handle — the slimmed row grammar dropped the handle line.
+			await expect(page.locator(`main a[href="${url}"]`)).toContainText(purpose);
 		}
 		const back = page.locator('main a[href="/contact"]');
 		await expect(back).toHaveCount(1);

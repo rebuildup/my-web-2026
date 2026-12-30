@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>dev.rebuildup.my-web-2026-portfolio</string>
+	<key>ProcessType</key>
+	<string>Background</string>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>INFISICAL_DOMAIN</key>
+		<string>https://secrets.rebuildup.dev</string>
+	</dict>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/bin/sh</string>
+		<string>-c</string>
+		<string>set -eu; export PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:/opt/homebrew/bin:/usr/bin:/bin"; cd "$HOME/work/my-web-2026-ops/current"; exec node scripts/sync/operations/portfolio.mjs --execute</string>
+	</array>
+	<key>StartCalendarInterval</key>
+	<array>
+		<dict>
+			<key>Hour</key><integer>9</integer>
+			<key>Minute</key><integer>25</integer>
+		</dict>
+		<dict>
+			<key>Hour</key><integer>21</integer>
+			<key>Minute</key><integer>25</integer>
+		</dict>
+	</array>
+</dict>
+</plist>

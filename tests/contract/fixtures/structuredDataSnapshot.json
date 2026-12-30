@@ -21,8 +21,8 @@
 			"@context": "https://schema.org",
 			"@type": "CreativeWork",
 			"@id": "https://rebuildup.dev/portfolio/ugoita#creativework",
-			"name": "ugoita",
-			"description": "構造化データゲートの fixture project。実 portfolio copy ではない。",
+			"name": "動いたっ！ イラストアニメーション",
+			"description": "After Effectsでイラストに動きをつけたアニメーション。",
 			"url": "https://rebuildup.dev/portfolio/ugoita",
 			"author": {
 				"@type": "Person",

@@ -627,6 +627,80 @@ function writeFixture(document) {
 	return path;
 }
 
+describe('published-only refresh', () => {
+	async function seededSnapshot() {
+		const { exitCode, outPath } = await runFixture();
+		assert.equal(exitCode, 0);
+		const before = readFileSync(outPath);
+		const original = JSON.parse(before.toString());
+		const [selected] = original.records;
+		const document = fixtureDocument();
+		const selectedPage = document.pages.find(({ page }) => page.id === selected.pageId).page;
+		const options = {
+			outPath,
+			publishedSlugs: [selected.slug],
+			stdout: silent(),
+			stderr: silent(),
+		};
+		return { document, selectedPage, original, before, options };
+	}
+
+	it('refreshes only the selected record and leaves identical bytes on a second run', async () => {
+		const { document, selectedPage, original, options } = await seededSnapshot();
+		const other = document.pages.find(({ page }) => page.id === original.records[1].pageId).page;
+		selectedPage.properties.Title.title = text('Revised published title');
+		other.properties.Title.title = text('Nonselected title must not travel');
+		const changedFixture = writeFixture(document);
+		const run = () => syncNotion({ ...options, fixture: changedFixture });
+		assert.equal(await run(), 0);
+		const refreshedBytes = readFileSync(options.outPath);
+		assert.deepEqual(JSON.parse(refreshedBytes.toString()).records, [
+			{ ...original.records[0], title: 'Revised published title' },
+			...original.records.slice(1),
+		]);
+		assert.equal(await run(), 0);
+		assert.deepEqual(readFileSync(options.outPath), refreshedBytes);
+	});
+
+	const refusedChanges = {
+		'selected page is a Draft'(_document, page) {
+			page.properties.Status.select.name = 'Draft';
+		},
+		'selected page has a different slug'(_document, page) {
+			page.properties.Slug.rich_text = text('different-slug');
+		},
+		'selected page is missing'(document, page) {
+			document.pages = document.pages.filter((entry) => entry.page.id !== page.id);
+		},
+		'a new page replaces the selected page at the same slug'(_document, page) {
+			page.id = '44444444-4444-4444-8444-444444444444';
+		},
+	};
+	for (const [name, mutate] of Object.entries(refusedChanges)) {
+		it(`preserves the snapshot when ${name}`, async () => {
+			const { document, selectedPage, before, options } = await seededSnapshot();
+			mutate(document, selectedPage);
+			assert.equal(await syncNotion({ ...options, fixture: writeFixture(document) }), 1);
+			assert.deepEqual(readFileSync(options.outPath), before);
+		});
+	}
+
+	it('preserves the snapshot on a Notion 503', async () => {
+		const { original, before, options } = await seededSnapshot();
+		const stderr = readCapture();
+		const exitCode = await syncNotion({
+			...options,
+			databaseId: original.source.databaseId,
+			env: { NOTION_TOKEN: TOKEN },
+			fetchImpl: async () => new Response(null, { status: 503 }),
+			stderr: stderr.stream,
+		});
+		assert.equal(exitCode, 3);
+		assert.match(stderr.text(), /unavailable reason=/u);
+		assert.deepEqual(readFileSync(options.outPath), before);
+	});
+});
+
 function imageFetch({ bytes = IMAGE_BYTES, contentType = 'image/png', status = 200 } = {}) {
 	return (url) => {
 		if (url !== SIGNED_URL && url !== 'https://example.com/same-cat.png') {

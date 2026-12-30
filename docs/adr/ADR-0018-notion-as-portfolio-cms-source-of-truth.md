@@ -1,19 +1,19 @@
-# ADR-0018 — Notion を portfolio の CMS SoT とし、build-time で snapshot を取り込む
+# ADR-0018 — Notion を portfolio の CMS SoT とし、公開サイトは snapshot を読む
 
 - Status: **Accepted**（owner 決定 2026-11-01） / **Amended 2026-11-02**（Issue #814 —
   「同期」ではなく「単発の書き込み + サイトは読み取りのみ」） /
   **Amended 2026-11-18**（Issue #1008 — §2.11a: merge が供給する authoring
-  項目に role / links を追加。production D1 変更は含まない）
+  項目に role / links を追加。production D1 変更は含まない） /
+  **Amended**（Issue #1787 — 公開済み作品に限り、Notion からの定期読み取りを認める）
 - Date: 2026-11-01
 - Accepted on: 2026-11-01 — owner が「Accepted を選ぶ」と決定（総合監督経由で伝達）
 - Owner instruction: `.tmp/supervisor/portfolio/OWNER-2026-11-01.md`（build-time のみ /
   scheduled sync 禁止 / 編集可能性の実証 / 全件移行は不要）
 - Ticket: Issue #765（採用と取り込み基盤） / Issue #766（旧サイトからの代表例の移行） /
-  Issue #814（責務の言い換えと実行時依存の固定）
+  Issue #814（責務の言い換えと実行時依存の固定） / Issue #1787（公開済み作品の更新）
 - Target release: `release-0-8-1`（0.8.1）
 - Implemented at: `src/portfolio/notion/`（contract / publish / reader / generated
-  snapshot）、`scripts/sync/portfolio-notion.mjs`（単発の取り込み。ファイル名は
-  実行手順と既存の参照が指す識別子なので変えない）、
+  snapshot）、`scripts/sync/portfolio-notion.mjs`（通常の取り込みと公開済み作品の更新）、
   `scripts/_notion/mapper.mjs`（Notion block → Markdown）、
   `scripts/_notion/transport.mjs`（Notion API read）
 - Companion docs:
@@ -27,23 +27,19 @@
 > よる。agent がこの ADR を書いたこと・本行を編集したことは承認の証拠ではない
 > （AGENTS.md §6 / `docs/runbook/review/issue-lifecycle.md`）。決定の出所は owner の
 > 指示であり、この行はその**記録**であって認定ではない。
-> 決定内容（本文）は Proposed 時点から変えていない。§5 に残る未決事項は
-> Accepted の範囲外ではなく、実装側で順に解く対象である。
 
 > **2026-11-02 の更新（Issue #814）。** owner の言い直し:
 > 「厳密には同期ではない。書き換えは単発で行うし、サイト側は読み込みを行うだけでいい。」
-> この ADR が定める責務は、次の 2 つであり、それ以外を含まない。
+> この時点で定めた責務は次の 2 つだった。
 >
 > | 責務 | 主体 | いつ | 何を保証しないか |
 > | --- | --- | --- | --- |
 > | **書き込み（単発）** — Notion の database に内容を入れる | 人が 1 回実行する | 任意のタイミング | 定期的な一致、双方向の反映、次回実行の存在 |
 > | **読み取り** — サイトが公開データを読む | Worker / build | リクエスト時 / build 時 | Notion への到達性、編集の即時反映 |
 >
-> 「同期」は 2 つの store の一致を維持する責務を意味する。この系はその責務を
-> 持たないので、以下では同期という語を使わない（残る箇所は「こう呼ばない」と
-> 書いてある箇所だけである）。2 つの store は Notion（authoring）と D1（公開
-> データ）であり、一致は人間の単発操作と、build 時に取り込む committed
-> snapshot の review によって保たれる。自動で保たれるとは主張しない。
+> #1787 は #814 の定期実行禁止を、公開済み作品の一方向の読み取りに限って改める
+> （§2.2）。Notion への書き戻し、D1 との自動同期、公開サイトからの Notion への
+> アクセスは引き続き行わない。
 
 ## 1. Context
 
@@ -74,13 +70,14 @@ owner は 2026-11-01 に「Notion を Portfolio の CMS の source of truth と�
 5. 公開権限（Notion の property が公開を決めてよいのか）
 6. **交換形式**（Markdown か rich text か）
 
-## 2. Decision（提案）
+## 2. Decision
 
 ### 2.1 Notion は **authoring の SoT** であり、公開時の runtime dependency ではない
 
-文章・タグ・リンク・メディア参照の正は Notion の database に置く。**書き込みは
-人が 1 回実行する単発の操作**であり、定期的な取り込みも、Notion から D1 への
-双方向の反映も存在しない。公開サイトは **リクエスト時に Notion を読まない**。
+文章・タグ・リンク・メディア参照の正は Notion の database に置く。旧データを
+Notion に投入する書き込みは運用者が行う単発の操作である。公開サイトは
+**リクエスト時に Notion を読まない**。定期読み取りにも Notion や D1 への
+書き込みは含めない。
 `src/portfolio/notion/transport` に相当する通信コードは `scripts/` にのみ存在し、
 Worker の import graph に入らない。
 
@@ -96,7 +93,7 @@ credential なし。この性質は `src/portfolio/notion/runtime-boundary.test.
 固定する（`fetch` / `NOTION_TOKEN` / provider endpoint が bundle 対象の
 モジュールに現れないこと）。
 
-### 2.2 取り込みは **build-time の単発実行のみ**。定期実行は作らない
+### 2.2 定期読み取りは公開済み作品だけを snapshot に取り込む
 
 ```
 Notion database ──(node scripts/sync/portfolio-notion.mjs)──▶
@@ -109,11 +106,26 @@ Notion database ──(node scripts/sync/portfolio-notion.mjs)──▶
                         src/portfolio/load.ts（D1 と merge）
 ```
 
-- 実行主体は **operator（またはリリース手順）**。`.github/workflows/*` に
-  portfolio の取り込みを実行する workflow は置かない。`projects-sync.yml` と
-  同じ形の定期実行は **明示的に禁止**（owner 指示 2026-11-01 項目 4）。
-  禁止しているのは「2 つの store の一致を自動で保つ仕組み」であり、その
-  名前が「同期」である。
+- 通常の取り込みは運用者が実行する。定期実行に使えるのは `--published-only`
+  だけである。このモードは `publication.json` が選ぶ作品について、既存の
+  snapshot にある `pageId` と `slug` の組を固定し、同じページが `Published`
+  かつ `Public` のときだけ取り込む。slug が同じでも別のページには差し替えない。
+  公開対象の追加・削除や Notion の編集は行わない。
+- 画像は公開 `/media/` で取得できる既存オブジェクトとバイトが一致する場合に
+  再利用する。定期読み取りでは画像をアップロードしない。新しい画像は運用者が
+  内容・権利をレビューし、通常の取り込みで扱う。
+- 対象ページの欠落、識別子・公開状態の変更、画像の検証失敗、通信障害があれば、
+  `--published-only` は失敗し、既存の snapshot を書き換えない。
+- 検証は `infisical run --env=dev -- node scripts/sync/portfolio-notion.mjs --published-only --dry-run`
+  で行う。使い捨ての作業ツリーで snapshot を更新するときだけ `--dry-run` を外す。
+- 定期実行はリリース後、タグで固定した運用専用の `ops/current` で、launchd が
+  ローカル時刻 09:25 と 21:25 に起動する。launchd に認証情報は置かない。
+  `node scripts/sync/operations/portfolio.mjs --execute` が取り込み用の子プロセスだけに
+  Infisical `dev` を使い、最新のリリースブランチを基準に差分を作る。差分があれば
+  内容の digest で重複を防いでレビュー用の Draft PR を開く。失敗は解消までの
+  1 件につき Issue #1787 に一度通知し、次の予定時刻に再試行する。
+- 時刻は取得の予定であり、公開の期限ではない。運用の開始はリリースと
+  `ops/current` の切り替え後とし、スクリプトの配置だけで開始したとは扱わない。
 - 出力は **status-only**（件数・digest の先頭・理由コード）。本文・タイトル・
   token を stdout に書かない。
 - snapshot は commit され、ticket PR の差分として review される。差分が
@@ -159,7 +171,7 @@ Notion database ──(node scripts/sync/portfolio-notion.mjs)──▶
 **沈黙して落とさない**ことが要点である。落とした段落は「作者が書かなかった
 段落」と区別がつかない。
 
-**`Draft` のページはこの変換に入らない（Issue #889 follow-up、2026-11-04）。**
+**通常の取り込みでは `Draft` のページはこの変換に入らない（Issue #889 follow-up、2026-11-04）。**
 `Status` を最初に読み、`Draft` なら required property・本文・image を一切
 検証せず **skip** する（status-only の1行と `skipped_draft=N` の計数）。
 理由: 公開の権限は repository にあり（§2.6）、`published` にしか投影されない
@@ -170,27 +182,27 @@ Notion database ──(node scripts/sync/portfolio-notion.mjs)──▶
 
 ### 2.4 変更が公開面に届くまで
 
-**この手順は自動で走らない。** 下の 1〜5 のどこかで人が止めれば、公開面は
-そのまま古い内容を出し続ける。それがこの系の仕様である。
+取得した内容は自動で公開されない。公開面が変わるのは、レビューした差分を
+次のデプロイに含めたときである。
 
 1. owner が Notion で本文・property を編集する（サイトはまだ何も知らない）。
-2. operator が `node scripts/sync/portfolio-notion.mjs` を **1 回** 実行する
-   （`--dry-run` で先に確認できる）。「書き込み（単発）」はこの 1 回だけである。
+2. 通常の取り込みは運用者が実行する。公開済み作品の更新候補は定期読み取りでも
+   作れる（§2.2）。どちらも `--dry-run` で先に確認できる。
 3. 内容 digest が変わっていれば `src/portfolio/notion/snapshot.json`
    が書き換わる。変わっていなければ `unchanged` と表示し、書かない。
 4. 差分を commit し、PR を経て release branch → `main` に届く。
 5. `main` へのマージは Cloudflare Workers Builds が deploy する
    （`docs/runbook/ci/cloudflare-workers-builds.md`）。次の deploy で公開面が変わる。
 
-**cron / schedule / workflow_dispatch のいずれも作らない。** この repository の
-定期同期（`.github/workflows/projects-sync.yml`）はこの経路の前例では **ない**。
+自動化の対象は更新候補の取得までである。候補を書き出しただけでは公開面は
+変わらない。
 
 ### 2.5 失敗時の振る舞い
 
 | 段階 | 失敗 | 記録 | 公開面 |
 | --- | --- | --- | --- |
 | 認証（401 / 403 / 404） | token 不正 / integration 未共有 | **何も書かない**。exit 3 | 変化なし。operator が直す |
-| transport（timeout / 429 / 5xx） | 一次障害 | `availability: unavailable` + `reason` + `observedAt`。最後の known good を保持 | 「最終取得時点の内容。現在は未確認」として提示し、**新しい事実として提示しない** |
+| transport（timeout / 429 / 5xx） | 一次障害 | `--published-only` は何も書かず exit 3。通常の取り込みは既知の内容を保持し、`availability: unavailable` と理由・観測時刻を記録する | 最後に公開した内容を維持 |
 | content（mapping 拒否） | 未対応 block / property 欠落 | **何も書かない**。exit 1。拒否を全件列挙 | 変化なし |
 | reader（契約違反） | snapshot が schema を通らない | `parseSnapshot` が `null` を返し、CMS 由来の 0 件として扱う | CMS 分は非公開。D1 分は不変 |
 
@@ -333,8 +345,8 @@ owner 発言（この決定を記録したセッション内）:
    `Motivation`（要約）/ `Implementation`（旧記事の見出し・段落・画像を
    元の順序で）/ `Evidence`（リンク・未参照画像）という本文を持ち、
    1 ページで読み切れる記事として成立する。プロパティの行に畳まない。
-3. **書き込みは単発**（§2.2 と同じ）。operator が 1 回実行する。
-   cron / schedule / workflow_dispatch を作らない。
+3. **Notion への書き込みは単発**。運用者が 1 回実行する。定期実行が
+   許されるのは §2.2 の読み取りだけである。
 4. **投入した範囲（実測、2026-11-04）**:
    - 記事: 69 ページ / 916 ブロック（既存 68 + 新規 1）
    - 画像: 137 ファイル / 114,950,713 B（全て投入。本文中の位置に 115、
@@ -377,6 +389,10 @@ owner 発言（この決定を記録したセッション内）:
 | `links` | **merge 対象に追加**（CMS の非空 list が勝つ。空は既存値を消さない） | Notion の link/bookmark block は authoring 内容であり、D1 側は同一ソースの移行コピーにすぎない。D1 が空で CMS が持つ slug を救う。両方空の 13 slug は**どの store にも存在しない** — 補完不能であり、owner の Notion 加筆待ち |
 | `media` | 変更なし（union 維持） | 34 slug は legacy 台帳でも `legacyMediaRows=0` — 原本に素材が無い。merge では補えない |
 
+#1787 では、順序付き本文を持つ v2 レコードのタイトル・概要・技術も採用する。
+CMS にカバーがあればそちらを採用する。D1 の ID・公開状態・並び順は維持し、
+ページ送りのカーソルが使う更新日時も D1 の値を残す。v1 レコードの扱いは変えない。
+
 merge の実装は `src/portfolio/notion/cms-merge.ts` の `mergeCmsAuthoring` に
 集約し、`load.ts` と operator 検証 `scripts/verify/portfolio.mjs` が
 **同一コード**を実行する（ルールの二重実装を作らない）。検証側は
@@ -403,9 +419,8 @@ link / media の欠落は格納データの欠陥ではなく authoring ソー�
 | 反映遅延 | 0 | 1 sync 間隔 + merge | 次の build まで |
 | 定期実行の運用 | なし | あり（失敗監視が要る） | **なし** |
 
-owner は 2026-11-01 に右列を選んだ。中央列は「Notion を編集したら自動で
-公開物が変わる」利点があるが、定期 workflow の運用と失敗監視を伴う。0.8.1 の
-目的は CMS 経路の実証であり、運用は次の判断とする。
+これは 2026-11-01 の比較で、当初は右列を採用した。#1787 で公開済み作品に
+限り中央列の定期取得を認めたが、公開面が変わる条件は引き続き §2.4 のとおり。
 
 ### 3.1 却下した保存先の変種
 
@@ -427,7 +442,8 @@ owner は 2026-11-01 に右列を選んだ。中央列は「Notion を編集し�
 
 ### 4.2 コスト / 制約
 
-- 反映は operator の実行に依存する。自動化しないと決めたことの直接の帰結。
+- 新規公開と新しい画像の取り込みは運用者が扱う。定期読み取りの失敗時は
+  snapshot を維持し、原因を確認する。
 - 公開述語が 2 箇所（SQL / `isPublicRecord`）になる。テストで固定している。
 - snapshot schema と D1 schema の 2 つを保守する。
 - 未対応 block は error である。作者は節見出しの語彙（6 種）に従う必要がある。
@@ -440,8 +456,8 @@ owner は 2026-11-01 に右列を選んだ。中央列は「Notion を編集し�
   全て `hold` から始まる。
 - `bundle:budget:check` — §2.7 の判断に効く。
 - `scripts/*.test.mjs` — `scripts/sync/portfolio-notion.test.mjs` が
-  「拒否時に何も書かない」「401 で書かない」「5xx で unavailable + 既知内容保持」
-  を固定する。
+  拒否時に書かないことと、5xx の際に `--published-only` はファイルを維持し、
+  通常の取り込みは既知の内容を保持して `unavailable` を記録することを検証する。
 
 ## 5. Open questions（owner の判断。この ADR は決めない）
 
@@ -452,11 +468,9 @@ owner は 2026-11-01 に右列を選んだ。中央列は「Notion を編集し�
    値は Issue に書かない。
 3. **公開承認の置き場** — Notion の property を入力とし、承認は repository の
    記録に置く（§2.6）か、承認も Notion に寄せるか。前者を提案している。
-4. **反映の自動化** — build-time のみで運用を続けるか、将来 scheduled sync を
-   追加するか（追加する場合は失敗監視と §4 の service 判断が要る）。
-5. **旧サイトの全件移行**（#766）の範囲と、draft 80 件 / `mechanical_drop` 91 件
+4. **旧サイトの全件移行**（#766）の範囲と、draft 80 件 / `mechanical_drop` 91 件
    の扱い。
-6. **引用した人名（依頼者名）を含むタイトルの公開可否** — 権利・プライバシー。
+5. **引用した人名（依頼者名）を含むタイトルの公開可否** — 権利・プライバシー。
 
 ## 6. Rejected alternatives
 
@@ -467,8 +481,8 @@ owner は 2026-11-01 に右列を選んだ。中央列は「Notion を編集し�
 - **`/integrations/*` を mount して OAuth で接続する**: 誰の grant で読むのかが
   未定義。この ADR は internal connection token を offline tooling の
   credential としてのみ扱う。
-- **scheduled sync + PR workflow**: 2026-11-01 の owner 指示で明示的に却下。
-  「代表的な項目で経路を証明する」目的に対して運用コストが見合わない。
+- **無制限の定期取り込みと双方向同期**: 2026-11-01 の判断どおり採用しない。
+  #1787 で認めた定期実行は §2.2 の条件を満たす読み取りに限る。
 
 ## 7. References
 

@@ -79,7 +79,7 @@ test.describe('deployed Worker smoke', () => {
  * rebuilt by Issue #1474).
  *
  * Verifies the rebuilt surface — hero, works gallery, GitHub profile
- * band, footer — plus the footer landmark and the single
+ * band, reactions, footer — plus the footer landmark and the single
  * `<h1>` invariant. Skips assertions on exact prose so Japanese /
  * English copy can land in any ticket without breaking this smoke.
  */

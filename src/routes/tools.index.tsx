@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { css, cx } from '../../styled-system/css';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
+import { PageClosing } from '../editorial/primitives/blocks/PageClosing.tsx';
 import { PageSection } from '../editorial/primitives/blocks/scaffold/PageSection.tsx';
 import { ControlLink } from '../editorial/primitives/controls/ControlLink.tsx';
 import { Panel } from '../editorial/primitives/feedback/Panel.tsx';
@@ -30,10 +31,15 @@ import {
 } from '../editorial/primitives/media/materialSymbolToolPaths.ts';
 import { cardTitleClassName } from '../editorial/primitives/type/card-title.ts';
 import { noteSansSm, sizeTitle } from '../editorial/primitives/type/shared-styles.ts';
+import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
+import { loadPageReactions } from '../home/public.ts';
+import { PageReactions } from '../home/reactions/widget.tsx';
 import { listToolIndexEntries } from '../tools/public.ts';
 import type { ToolIndexEntry } from '../tools/public.ts';
 
 const description = '文字数や行数、UTF-8のバイト数を確認できます。';
+
+export const TOOLS_INDEX_REACTIONS_TARGET = 'tools-index';
 
 export const Route = createFileRoute('/tools/')({
 	loader: async () => {
@@ -41,7 +47,8 @@ export const Route = createFileRoute('/tools/')({
 		// boundary (`src/tools/public.ts`) — the client bundle and the
 		// hydration payload only ever see `ToolIndexEntry` card fields.
 		const { available } = await listToolIndexEntries();
-		return { available };
+		const reactions = loadPageReactions(TOOLS_INDEX_REACTIONS_TARGET);
+		return { available, reactions };
 	},
 	head: () => {
 		const title = 'ツール / Tools — rebuildup.dev';
@@ -97,7 +104,7 @@ const TOOL_ICONS: Readonly<Record<string, string>> = {
 const FALLBACK_TOOL_ICON = EXTENSION_PATH;
 
 function ToolsIndexRoute() {
-	const { available } = Route.useLoaderData();
+	const { available, reactions } = Route.useLoaderData();
 	return (
 		<>
 			<Breadcrumbs className={breadcrumbsChrome} />
@@ -131,6 +138,10 @@ function ToolsIndexRoute() {
 						</Grid>
 					</Stack>
 				</PageSection>
+				<PageClosing
+					reactions={<PageReactions target={TOOLS_INDEX_REACTIONS_TARGET} data={reactions} />}
+					notice={<PrivacyNoticeCompact />}
+				/>
 			</main>
 		</>
 	);

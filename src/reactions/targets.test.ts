@@ -46,13 +46,12 @@ describe('reaction targets registry', () => {
 	});
 
 	it('rejects disabled targets', () => {
-		// The current registry has no disabled targets, but the function
-		// must be ready for future opt-out without removing the entry.
-		const _disabledTarget = { key: 'disabled-page', label: 'Disabled', enabled: false } as const;
-		// We can't easily mutate the frozen registry in tests, but we
-		// verify the logic by checking that a non-enabled entry would fail.
-		// The implementation uses `target?.enabled ?? false`, so undefined
-		// also yields false. This is tested by the unregistered case above.
+		// `projects-dotfiles` stays RECORDED in the registry — its page
+		// is withheld — but the API boundary must refuse it like an
+		// unknown key.
+		expect(REACTION_TARGETS_BY_KEY.get('projects-dotfiles')?.enabled).toBe(false);
+		expect(isValidReactionTarget('projects-dotfiles')).toBe(false);
+		expect(getReactionTarget('projects-dotfiles')).toBeNull();
 	});
 
 	it('returns target metadata for registered keys', () => {
@@ -70,20 +69,24 @@ describe('reaction targets registry', () => {
 		expect(getReactionTarget('')).toBeNull();
 	});
 
-	it('lists all enabled target keys', () => {
-		const keys = getEnabledReactionTargetKeys();
-		expect(keys).toContain('home-page');
-		expect(keys).toContain('portfolio-list');
-		expect(keys).toContain('about-page');
-		expect(keys).toContain('contact-page');
-		expect(keys).toContain('projects-dotfiles');
-		expect(keys).toContain('tools-index');
-		expect(keys.length).toBe(6);
+	it('lists exactly the five enabled target keys', () => {
+		expect(getEnabledReactionTargetKeys()).toEqual([
+			'home-page',
+			'portfolio-list',
+			'about-page',
+			'contact-page',
+			'tools-index',
+		]);
 	});
 
-	it('has exactly six targets in the registry', () => {
+	it('records all six targets while only five are enabled', () => {
 		expect(REACTION_TARGETS.length).toBe(6);
 		expect(REACTION_TARGETS_BY_KEY.size).toBe(6);
+		expect(REACTION_TARGETS.filter((t) => t.enabled)).toHaveLength(5);
+		expect(REACTION_TARGETS_BY_KEY.get('projects-dotfiles')).toMatchObject({
+			key: 'projects-dotfiles',
+			enabled: false,
+		});
 	});
 
 	it('target keys are opaque strings, not URL-derived', () => {
@@ -115,9 +118,8 @@ describe('target separation contract', () => {
 		// server functions (src/home/reactions/load.ts) import
 		// isValidReactionTarget from this module. No other validation
 		// logic exists — this test ensures the registry is the gate.
-		const allRegisteredKeys = REACTION_TARGETS.map((t) => t.key);
-		for (const key of allRegisteredKeys) {
-			expect(isValidReactionTarget(key)).toBe(true);
+		for (const target of REACTION_TARGETS) {
+			expect(isValidReactionTarget(target.key), target.key).toBe(target.enabled);
 		}
 	});
 });

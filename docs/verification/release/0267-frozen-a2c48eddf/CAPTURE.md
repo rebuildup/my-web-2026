@@ -40,10 +40,36 @@
 
 ## ファイル
 
-- `1280/` `390/` — candidate の WebP（`<route>-<viewport>.webp`、
-  `rej-ido-bata-server-bot` を含む 12 面 × 2 幅）
+- `1280/` `390/` — candidate の WebP（`<viewport>-<name>.webp`、
+  例 `1280/1280-home.webp`。`rej-ido-bata-server-bot` を含む
+  12 面 × 2 幅）
 - `baseline-1280/` `baseline-390/` — 同条件の現行本番 WebP
-  （06c97f452 記録と同一の取得物）
+  （`<name>-<viewport>.webp`、06c97f452 記録と同一の取得物）
+
+## 監督再判定に伴う再撮影（comment-8209651238 対応）
+
+初回撮影で不備が指摘された 5 面を、同一 candidate build
+（byte 同一の local preview、`:3102`）で再撮影し差し替えた。
+対象外の 19 面は初回のまま。
+
+| file | 再撮影内容 |
+| --- | --- |
+| `1280/1280-tool-text-counter.webp` | iframe 実動作: `abc` 入力 → Total Characters 3 / No Spaces 3 / Words 1 / Byte Size (UTF-8) 3 B / Alphanumeric 3 を 1280 幅で実測（期待値一致） |
+| `390/390-tool-text-counter.webp` | 同上を 390 幅で実測（同じ統計値を確認） |
+| `1280/1280-proj-ube-kosen-map.webp` | 全 img を scroll-through で load 完了まで待機後に full-page 撮影（bad img 0 件） |
+| `1280/1280-proj-reel-2025.webp` | YouTube player を viewport に scroll → play button 実クリック → `readyState=4, currentTime 進行, paused=false` を確認後に撮影 |
+| `1280/1280-proj-ugoita.webp` | 同上（再生状態を実測してから撮影） |
+
+再生実測（interaction proof、画像ではない）:
+
+- `reel-2025` / `ugoita` とも 1280・390 両幅で YouTube iframe
+  （`youtube-nocookie.com/embed/...`）内 `video` 要素が
+  `readyState>=2` かつ `currentTime` 進行・`paused=false` となる
+  ことを確認（例: reel-2025@1280 `rs=4 t=2.1`、
+  ugoita@390 `rs=4 t=2.1`）。SP の静止画は初回のまま。
+- text-counter は両幅で iframe（`/tools/text-counter/app/`）が
+  読み込まれ、`abc` 入力に対し上表の統計が描画されることを
+  DOM innerText で実測。
 
 ## 実測サマリ（機械計測、画像判定ではない）
 

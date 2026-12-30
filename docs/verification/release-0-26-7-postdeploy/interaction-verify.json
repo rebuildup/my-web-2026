@@ -1,0 +1,57 @@
+{
+	"capturedAt": "2026-12-30 (JST)",
+	"base": "https://rebuildup.dev",
+	"deployedVersion": "0.26.7",
+	"checks": [
+		{
+			"name": "text-counter-1280",
+			"route": "/tools/text-counter",
+			"input": "abc",
+			"observed": {
+				"totalCharacters": 3,
+				"noSpaces": 3,
+				"words": 1,
+				"byteSizeUtf8": "3 B",
+				"alphanumeric": 3
+			},
+			"expectedMatch": true
+		},
+		{
+			"name": "text-counter-390",
+			"route": "/tools/text-counter",
+			"input": "abc",
+			"observed": {
+				"totalCharacters": 3,
+				"noSpaces": 3,
+				"words": 1,
+				"byteSizeUtf8": "3 B",
+				"alphanumeric": 3
+			},
+			"expectedMatch": true
+		},
+		{
+			"name": "ube-kosen-map-images-1280",
+			"route": "/portfolio/ube-kosen-map",
+			"observed": { "totalImages": 3, "badImages": 0 },
+			"expectedMatch": true
+		},
+		{
+			"name": "youtube-playback",
+			"routes": ["/portfolio/reel-2025", "/portfolio/ugoita"],
+			"observed": {
+				"1280-reel-2025": { "readyState": 4, "currentTimeSec": 2.0, "paused": false },
+				"390-reel-2025": { "readyState": 4, "currentTimeSec": 2.1, "paused": false },
+				"1280-ugoita": { "readyState": 4, "currentTimeSec": 1.6, "paused": false },
+				"390-ugoita": { "readyState": 4, "currentTimeSec": 2.1, "paused": false }
+			},
+			"method": "scroll iframe into viewport, click player play button, poll video element",
+			"expectedMatch": true
+		},
+		{
+			"name": "unpublished-route-rejection",
+			"route": "/portfolio/ido-bata-server-bot",
+			"observed": { "status1280": 404, "status390": 404 },
+			"expectedMatch": true
+		}
+	]
+}

@@ -174,7 +174,8 @@ test.describe('/contact page composition', () => {
 test.describe('home -> /contact CTA', () => {
 	test('home page links to /contact', async ({ page }) => {
 		await page.goto('/');
-		const link = page.locator('header a[href="/contact"]');
+		const link = page.locator('header').getByRole('link', { name: 'お問い合わせ', exact: true });
+		await expect(link).toHaveAttribute('href', '/contact');
 		await expect(link).toBeVisible();
 		// Click-through — actually navigate to /contact.
 		await link.click();

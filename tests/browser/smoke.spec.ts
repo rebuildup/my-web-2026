@@ -1,6 +1,6 @@
 import { type Page, expect, test } from '@playwright/test';
 import { PAGE_CONTENT_SECTIONS } from '../../scripts/prod/smoke-routes.mjs';
-import snapshot from '../../src/portfolio/notion/snapshot.json';
+import snapshot from '../../src/portfolio/notion/snapshot.json' with { type: 'json' };
 
 const homeWorks = (['ube-kosen-map', 'reel-2025', 'ugoita'] as const).map((slug) => {
 	const record = snapshot.records.find((record) => record.slug === slug);

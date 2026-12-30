@@ -47,7 +47,7 @@ describe('bundled portfolio publication', () => {
 		]);
 		const withheld = projects.map((project) => {
 			if (project.slug === 'ube-kosen-map') return { ...project, visibility: 'unlisted' as const };
-			if (project.slug === 'reel-2025') return { ...project, status: 'draft' as const };
+			if (project.slug === 'reel-2025') return { ...project, status: 'archived' as const };
 			return project;
 		});
 		expect(homeWorks(withheld).map((project) => project.slug)).toEqual(['ugoita']);

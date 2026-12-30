@@ -1,0 +1,114 @@
+{
+  "width": 390,
+  "errors": [],
+  "header": [
+    [
+      "/about",
+      "samuido\nYusuke Kimura\n自己紹介",
+      "samuido Yusuke Kimura 自己紹介"
+    ],
+    [
+      "https://x.com/361do_sleep",
+      "開\n発",
+      "開発 X（開発・技術） @361do_sleep"
+    ],
+    [
+      "https://x.com/361do_design",
+      "映\n像",
+      "映像 X（映像・デザイン） @361do_design"
+    ],
+    [
+      "https://github.com/rebuildup",
+      "r\ne\nb\nu\ni\nl\nd\nu\np",
+      "GitHub rebuildup"
+    ],
+    [
+      "/portfolio",
+      "作\n品\nを\n見\nる",
+      "作品を見る"
+    ],
+    [
+      "/tools",
+      "W\ne\nb\nツ\nー\nル\nを\n使\nう",
+      "Webツールを使う"
+    ],
+    [
+      "/links",
+      "リ\nン\nク\n集",
+      "リンク集"
+    ],
+    [
+      "/contact",
+      "お\n問\nい\n合\nわ\nせ",
+      "お問い合わせ"
+    ]
+  ],
+  "footer": [
+    [
+      "/",
+      "",
+      "ホーム"
+    ],
+    [
+      "/",
+      "samuido",
+      null
+    ],
+    [
+      "https://x.com/361do_sleep",
+      "開\n発",
+      "開発 X（開発・技術） @361do_sleep"
+    ],
+    [
+      "https://x.com/361do_design",
+      "映\n像",
+      "映像 X（映像・デザイン） @361do_design"
+    ],
+    [
+      "https://github.com/rebuildup",
+      "",
+      "GitHub"
+    ],
+    [
+      "https://www.youtube.com/@361do_sleep",
+      "",
+      "YouTube"
+    ],
+    [
+      "https://361do.booth.pm/",
+      "B\nO\nO\nT\nH",
+      "BOOTH 361doのBOOTH"
+    ],
+    [
+      "/portfolio",
+      "ポ\nー\nト\nフ\nォ\nリ\nオ",
+      "ポートフォリオ"
+    ],
+    [
+      "/tools",
+      "ツ\nー\nル",
+      "ツール"
+    ],
+    [
+      "/contact",
+      "お\n問\nい\n合\nわ\nせ",
+      "お問い合わせ"
+    ],
+    [
+      "/about",
+      "自\n己\n紹\n介",
+      "自己紹介"
+    ],
+    [
+      "/links",
+      "リ\nン\nク\n集",
+      "リンク集"
+    ],
+    [
+      "/privacy",
+      "プ\nラ\nイ\nバ\nシ\nー",
+      "プライバシー"
+    ]
+  ],
+  "overflow": 0
+}

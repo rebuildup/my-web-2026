@@ -4,7 +4,12 @@ import { notionProjects } from '../../portfolio/notion/reader.ts';
 import { ABOUT_DATA } from '../profile/data.ts';
 import { AboutPage } from './AboutPage.tsx';
 
-const works = notionProjects().filter((work) => work.slug === 'ube-kosen-map');
+const works = notionProjects()
+	.filter((work) => work.slug === 'ube-kosen-map')
+	.map((work) => ({
+		...work,
+		media: work.media.map((item) => ({ ...item, url: `https://example.com/media/${item.r2Key}` })),
+	}));
 
 function render(experienceUnavailable: boolean, experience = works) {
 	return renderToStaticMarkup(

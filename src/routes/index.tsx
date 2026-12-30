@@ -804,7 +804,9 @@ function HomeFooter() {
 						>
 							{socialLinks.map((link) => {
 								const purpose = xPurpose(link.id);
-								const label = `${link.title} ${link.description}`;
+								const label = purpose
+									? `${purpose} ${link.title} ${link.description}`
+									: `${link.title} ${link.description}`;
 								return (
 									<ControlLink
 										key={link.id}

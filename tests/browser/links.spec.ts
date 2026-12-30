@@ -42,8 +42,13 @@ for (const path of ['/', '/links'] as const) {
 				const link = group.getByRole('link', { name: purpose });
 				await expect(link).toHaveAttribute('href', href);
 				await expect(link).toBeVisible();
-				if (purpose.startsWith('X'))
+				if (purpose.startsWith('X')) {
 					await expect(link).toContainText(purpose.includes('開発') ? '開発' : '映像');
+					if (path === '/')
+						await expect(link).toHaveAccessibleName(
+							new RegExp(`^${purpose.includes('開発') ? '開発' : '映像'}`),
+						);
+				}
 			}
 			expect(html.filter((a) => a.href?.startsWith('https://x.com/'))).toHaveLength(2);
 			await expect(group.locator('a[href^="https://x.com/"]')).toHaveCount(2);

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { isPublishedProject } from '../../i18n/router/publication.ts';
+import { homeWorks } from '../data/selected.ts';
 import { parseSnapshot } from './contract.ts';
 import { publicProjects } from './publish.ts';
 import { isPublishedNotionMediaKey, notionProjects } from './reader.ts';
@@ -32,5 +33,23 @@ describe('bundled portfolio publication', () => {
 		expect(withheldOnly.length).toBeGreaterThan(0);
 		for (const key of selectedKeys) expect(isPublishedNotionMediaKey(key)).toBe(true);
 		for (const key of withheldOnly) expect(isPublishedNotionMediaKey(key)).toBe(false);
+	});
+
+	it('uses release order for Home rather than CMS pins while requiring public publication', () => {
+		const projects = [...source].reverse().map((project) => ({
+			...project,
+			pinned: project.slug === 'multislicer',
+		}));
+		expect(homeWorks(projects).map((project) => project.slug)).toEqual([
+			'ube-kosen-map',
+			'reel-2025',
+			'ugoita',
+		]);
+		const withheld = projects.map((project) => {
+			if (project.slug === 'ube-kosen-map') return { ...project, visibility: 'unlisted' as const };
+			if (project.slug === 'reel-2025') return { ...project, status: 'draft' as const };
+			return project;
+		});
+		expect(homeWorks(withheld).map((project) => project.slug)).toEqual(['ugoita']);
 	});
 });

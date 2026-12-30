@@ -2499,6 +2499,7 @@
 					"src/portfolio/publication/0.26.5/manifest.json",
 					"src/portfolio/publication/0.26.6/manifest.json",
 					"src/portfolio/publication/0.26.7/manifest.json",
+					"src/portfolio/publication/0.26.8/manifest.json",
 					"src/portfolio/publication/0.5.0/manifest.json",
 					"src/portfolio/publication/0.6.0/manifest.json",
 					"src/portfolio/publication/0.6.1/manifest.json",
@@ -2554,6 +2555,7 @@
 					"src/portfolio/publication/0.26.5/manifest.json",
 					"src/portfolio/publication/0.26.6/manifest.json",
 					"src/portfolio/publication/0.26.7/manifest.json",
+					"src/portfolio/publication/0.26.8/manifest.json",
 					"src/portfolio/publication/0.5.0/manifest.json",
 					"src/portfolio/publication/0.6.0/manifest.json",
 					"src/portfolio/publication/0.6.1/manifest.json",
@@ -4290,9 +4292,7 @@
 	},
 	"approvedTransition": {
 		"addedPublicUrls": [],
-		"removedPublicUrls": [
-			"/portfolio/ido-bata-server-bot"
-		],
+		"removedPublicUrls": [],
 		"addedExternalUrls": [],
 		"removedExternalUrls": [],
 		"addedExternalHosts": [],
@@ -4300,12 +4300,6 @@
 		"addedBoundaryPrefixes": [],
 		"removedBoundaryPrefixes": [],
 		"classificationChanges": [],
-		"findings": [
-			{
-				"code": "E001 removed-public-url",
-				"severity": "error",
-				"message": "Public URL /portfolio/ido-bata-server-bot disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
-			}
-		]
+		"findings": []
 	}
 }

@@ -484,12 +484,29 @@
 		{
 			"path": "src/routes/index.tsx",
 			"clauses": ["C-4"],
-			"reason": "justified: page-composition file — the owner-edited Home hero/footer grids are bespoke composition pending the #1109 migration (Issue #1479 port of #1478)",
+			"reason": "justified: the Home hero and footer use bespoke grids; the works gallery adds a horizontal snap track with single-column cover frames",
 			"signatures": {
 				"gridTemplateColumns": {
 					"anchors": {
 						"fn:HomeFooter": 1,
-						"fn:HomeHero": 1
+						"fn:HomeHero": 1,
+						"fn:WorkGallery": 1,
+						"fn:WorkLink": 2
+					}
+				},
+				"gridTemplateRows": {
+					"anchors": {
+						"fn:WorkLink": 1
+					}
+				},
+				"gridAutoFlow": {
+					"anchors": {
+						"fn:WorkGallery": 1
+					}
+				},
+				"gridAutoColumns": {
+					"anchors": {
+						"fn:WorkGallery": 1
 					}
 				}
 			}
@@ -793,11 +810,12 @@
 		{
 			"path": "src/routes/index.tsx",
 			"clauses": ["C-3"],
-			"reason": "justified: page chrome — the Home masthead band and footer are section-scale surfaces owned by the ported owner-edited composition, pending the PageSection migration (Issue #1479 port of #1478)",
+			"reason": "justified: the Home masthead uses a section-scale surface; the thumbnail surface only frames its cover or text fallback",
 			"signatures": {
 				"surface + block padding/min-height outside PageSection": {
 					"anchors": {
-						"fn:HomeHero": 1
+						"fn:HomeHero": 1,
+						"fn:WorkThumbnail": 1
 					}
 				}
 			}
@@ -947,6 +965,28 @@
 				"<button> borderRadius": 1,
 				"<button> paddingBlock": 1,
 				"<button> paddingInline": 1
+			}
+		},
+		{
+			"path": "src/routes/index.tsx",
+			"clauses": ["C-6"],
+			"reason": "justified: the work thumbnail uses its image frame as the scroll-snap selector",
+			"signatures": {
+				"<button> padding": {
+					"anchors": {
+						"fn:WorkThumbnail": 1
+					}
+				},
+				"<button> borderRadius": {
+					"anchors": {
+						"fn:WorkThumbnail": 1
+					}
+				},
+				"<button> backgroundColor": {
+					"anchors": {
+						"fn:WorkThumbnail": 1
+					}
+				}
 			}
 		}
 	],
@@ -1247,7 +1287,7 @@
 			"clauses": ["C-8"],
 			"reason": "justified: Home sections render the owner's curated selection; the full work enumeration lives on /portfolio (ADR-0022 C-8, Issue #1479 port of #1478)",
 			"signatures": {
-				"unbounded .map(": 3
+				"unbounded .map(": 8
 			}
 		},
 		{

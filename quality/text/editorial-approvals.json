@@ -5408,8 +5408,8 @@
 			"proposal": {
 				"tool": "agent editorial pass",
 				"ran": true,
-				"summary": "Issue #1593 / #1799 監督再判定 (comment-8230745954) の残件。共有の簡潔通知 PUBLIC_COMPACT_DATA_NOTICE の JA/EN 文面から、内部 Cookie 名 mw_actor_id・発行タイミング・保存先の詳細を外し、法的/同意上必要な最小限（リアクション記録に識別用 Cookie を使うこと、閲覧解析は同意まで行わないこと）へ縮約した。保存項目・保持期間・削除の詳細は /privacy#data-notice への導線に委譲する構造は不変。",
-				"disposition": "意味比較は comparisons の note に記録。owner 判断の artefact は未取得のため decision は pending (Issue #754 の語彙)。EN 側も同趣旨に縮約したが、本 gate の抽出単位は JA segment のみ。"
+				"summary": "リアクションの記録に識別用 Cookie を使うことと、閲覧解析には同意が必要なことを伝えます。内部名や保存期間、英語での説明はリンク先の「データと保持期間」にまとめます。",
+				"disposition": "通知と同意を別の文に分けました。公開文言に対する所有者の判断は未確認です。"
 			},
 			"comparisons": [
 				{
@@ -5417,7 +5417,7 @@
 					"before": "初めてリアクションを追加するとき、記録前に識別用の Cookie（mw_actor_id）を発行します。識別子は反応と一緒に保存します。閲覧解析は同意するまで行われません。",
 					"after": "リアクションの記録には識別用の Cookie を使います。閲覧解析は同意するまで行いません。",
 					"verdict": "intentional",
-					"note": "監督再判定の指示どおり内部名 mw_actor_id・発行タイミング・識別子の保存先という詳細を削り、記録への識別用 Cookie 使用と解析の同意ゲートという法的/同意上必要な意味だけを残した。詳細は /privacy#data-notice が担うため情報の欠落ではなく委譲。EN も 'Recording a reaction uses an identifier cookie. Analytics does not run until consent.' へ同趣旨に縮約。"
+					"note": "初回の発行時期と識別子の保存先は詳細ページで説明し、通知には Cookie の用途と解析を始める条件を残しました。"
 				}
 			],
 			"provenance": {

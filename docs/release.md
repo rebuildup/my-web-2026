@@ -1,7 +1,7 @@
 # Release
 
-> my-web-2026 release workflow. The authorization boundaries (release
-> PR merge human gate, merge authorization boundary) are codified in
+> my-web-2026 release workflow. Ticket integration and the release
+> approval gate are codified in
 > [`AGENTS.md` §6](../AGENTS.md#6-sprint-workflow).
 
 ## Cadence
@@ -11,9 +11,9 @@ is the sole current-version source; release branches are named `release-x-y-z` a
 `pnpm run version:check` rejects a branch/version mismatch. Historical release numbers
 below remain literal records.
 
-- One sprint = one week.
-- One sprint = one target semantic version = one release branch
-  `release-x-y-z`.
+- A weekly sprint targets one minor release. Each version has one
+  `release-x-y-z` branch. Independent patches need not wait for the
+  weekly release (see [Patch releases](#patch-releases)).
 - 0.1.0 Foundation was released on 2026-09-11.
 - 0.2.0 Public Preview was released on 2026-09-19.
 - 0.3.0 Editorial Reactions was released on 2026-09-20.
@@ -70,7 +70,11 @@ below remain literal records.
      see step 11 — so a ticket-PR merge can never silently land the
      release PR.
 7. Reconcile Issue / Project state after landing.
-8. Run `pnpm run validate:release` on `release-x-y-z`. Its `fast`
+8. Run `pnpm run validate:release` on `release-x-y-z`. The CI freeze
+   dispatch runs this exact command on an isolated runner at the release
+   head (Issue #1781). Check the SHA and the successful **Validate frozen
+   release (Step 8)** step, not just the workflow verdict. Use that run's
+   bytes for Phase A; no second local build is needed. Its `fast`
    half includes the Cloudflare configuration drift gate (Issue #480,
    `pnpm run cf:config:drift:check`), which fails the release on one
    differing binding / route / header-coverage / build-command item
@@ -196,13 +200,11 @@ below are in place; ruleset id `#22942689` (`main-protection`).
       `release-*` the additional `cf-typegen check` step must pass.
       Issue #937: heavy verification is not repeated per ticket
       merge — ticket PRs run `validate:fast`, `release-*` pushes run
-      `validate:fast` + `cf-typegen:check`. Issue #1531 pins ONE full
-      validation per candidate tree: the release PR (base `main`) is
-      the only `validate:integration` + Playwright E2E + compat +
-      viewport + storybook-axe run a candidate gets; the freeze
-      `workflow_dispatch` on the release branch produces the attested
-      bytes pair only (build + cf-typegen + attestation, no second
-      full suite), and the post-merge push to `main` runs
+      `validate:fast` + `cf-typegen:check`. The release PR (base `main`)
+      runs `validate:integration` + Playwright E2E + compat + viewport +
+      storybook-axe. The release freeze dispatch runs `validate:release`
+      on the release SHA without repeating the browser suites or building
+      a separate artifact for upload. The post-merge push to `main` runs
       `validate:fast` + `cf-typegen:check` + the dedicated build pair
       that leaves the Phase B attested bytes. Playwright E2E and the
       heavy browser suites also run on PRs labelled `ui-change`.
@@ -375,9 +377,8 @@ production domain to be wired (Issue #43 / ADR-0014):
 
 9. The artifact attestation manifest (Issue #476) has been produced for
    the release branch head. `pnpm run artifact:attestation:check` runs at
-   the end of `validate:integration` and, since Issue #1531, as the
-   dedicated generation step of the freeze `workflow_dispatch` on
-   `release-*`. It hashes the exact
+   the end of `validate:integration`, including when invoked by
+   `validate:release` during the freeze on `release-*`. It hashes the exact
    `.cloudflare/output/v0` Build Output produced by the GitHub Actions
    `validate` job in production mode, and records its source commit,
    `package.json` version, declared dependency ranges, `pnpm-lock.yaml`
@@ -462,7 +463,7 @@ production domain to be wired (Issue #43 / ADR-0014):
    | Who | the release owner (human). The manifest, the bytes and the tag live outside the runner, and `AGENTS.md` §6 keeps the release PR merge / tag / publish under the same human gate. |
    | Phase A — when | after the **freeze run** (`workflow_dispatch` on the candidate SHA) is green and **before** the release PR is merged (step 10 / 11). |
    | Phase B — when | after step 11 created the merge commit and step 12 created the tag, and **before** the GitHub Release is published. |
-   | Phase A — which run | the freeze run — the `workflow_dispatch` run whose `github.sha` is the frozen candidate commit (= the release head at freeze). Issue #937: a `release-*` push no longer builds, so the push run is NOT the evidence; the pull_request run builds the merge commit, not the released commit, so it is not the evidence either. Issue #1531: the freeze dispatch runs the attested-bytes obligations only (dedicated `build:production` + `artifact:attestation:check` + cf-typegen + uploads) — the full-suite validation of the same tree is the release PR run, so the freeze run is NOT a second full validation. |
+   | Phase A — which run | The `workflow_dispatch` on `release-*` whose `github.sha` is the frozen candidate commit. Verify Step 8 and use its manifest and Build Output. A release push does not build, and the pull request builds a merge ref rather than the release head. Neither substitutes for this run. |
    | Phase B — which run | the `push` run on `main` whose `github.sha` is the merge commit the tag names. Issue #1531 removed the full `validate:integration` re-run from push `main` (the merge commit's tree is the merge ref the release PR just validated); the run builds through the dedicated production-build steps and retains `artifact-attestation-<merge-sha>` + `cf-build-output-<merge-sha>`; find it with `gh run list --branch main --commit <merge-sha>`. If the tag was placed on any other commit, the same rule applies — the run must be the tag target commit's own. |
    | Phase A — which commands | `gh run download <run-id> -n artifact-attestation-<sha> -D .tmp/release-manifest/<sha>` and `gh run download <run-id> -n cf-build-output-<sha> -D .tmp/release-bytes/<sha>`, then `pnpm run artifact:attestation:check -- --manifest=<downloaded manifest> --artifact-dir=.tmp/release-bytes/<sha>` and `pnpm run artifact:bytes:check -- --artifact-dir=.tmp/release-bytes/<sha> --manifest=<downloaded manifest>` (the second command states the reason code when the retained bytes differ from the recorded ones, and scans the retained bytes for a secret shape). release ブランチの head 以外の commit（チケットブランチの push run など）を照合するときは、checkout の HEAD ではなく manifest の source.commit と比較させるため `--source-sha=<run の commit>` を渡す。渡さないと byte が一致していても `SOURCE_COMMIT_MISMATCH` で FAIL する。 |
    | Phase B — which commands | the same two downloads against the merge commit's run, then `git fetch --tags` and `pnpm run artifact:attestation:check -- --manifest=<downloaded manifest> --artifact-dir=.tmp/release-bytes/<merge-sha> --release-tag="v<version>"` (the tag supplies the expected source commit, so no `--source-sha` is needed) plus the same `artifact:bytes:check`. |
@@ -529,10 +530,21 @@ the policy; individual Tool tickets follow the convention in
 
 ## Patch releases
 
-Emergency / critical-security patch releases follow the same path —
-they create `release-x-y-z` from the current `main`, land the fix
-in a normal ticket PR, and merge the release PR. `main` is never
-updated directly.
+Cut a patch from the latest `main` for a coherent change, such as one
+page refresh. Do not wait for unrelated pages or the weekly minor.
+Use the same version and publication staging, one PR per independent
+ticket, applicable checks and specialist reviews, and verified landing
+as in the sprint cycle. Retarget existing tickets to the patch branch
+and recheck the new base before landing. No separate owner approval is
+required for ordinary ticket integration.
+
+Run steps 8 and 9, freeze the candidate, verify Phase A and review the
+actual rendered pages. Obtain explicit owner approval for release merge,
+tag and publication. Merge into `main`, tag the merge commit, verify
+Phase B attestation and bytes against the tag target, then publish the
+GitHub Release with its SBOM and verified manifest and run production
+smoke checks. Emergency patches follow the same gates. Never update
+`main` directly.
 
 ## Post-release
 

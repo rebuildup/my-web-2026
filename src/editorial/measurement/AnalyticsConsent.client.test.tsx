@@ -11,6 +11,7 @@ import {
 	ANALYTICS_CONSENT_STORAGE_KEY,
 	analyticsMeasurementAllowed,
 	resetDocumentAnalyticsConsentForTests,
+	resolveAnalyticsConsent,
 } from './consent.ts';
 
 /**
@@ -321,7 +322,7 @@ describe('AnalyticsConsentControl — storage the browser refuses', () => {
 			expect(panel.textContent).toContain('設定を保存できませんでした');
 		});
 		expect(screen.getByTestId('analytics-consent-status').textContent).toContain(
-			'このセッションでは計測しません',
+			'このページでは計測を停止しました',
 		);
 		expect(setItem).toHaveBeenCalled();
 		expect(analyticsMeasurementAllowed()).toBe(false);
@@ -468,6 +469,9 @@ describe('AnalyticsConsentControl — withdrawal after a grant', () => {
 		await grant(id);
 		const calls = installFakeGtag();
 		breakStorageWrites();
+		vi.spyOn(globalThis.localStorage, 'removeItem').mockImplementation(() => {
+			throw new Error('read only');
+		});
 
 		await withdraw();
 
@@ -475,6 +479,7 @@ describe('AnalyticsConsentControl — withdrawal after a grant', () => {
 		await waitFor(() => {
 			expect(panel.textContent).toContain('設定を保存できませんでした');
 		});
+		expect(panel.textContent).toContain('再読み込み後に計測が再開する場合があります');
 		// Nothing new was recorded (the old grant is still stored), so the
 		// stored value alone cannot be trusted to describe this session —
 		// the document stops measuring regardless.
@@ -482,6 +487,20 @@ describe('AnalyticsConsentControl — withdrawal after a grant', () => {
 		expect(analyticsMeasurementAllowed()).toBe(false);
 		expect((globalThis as unknown as Record<string, unknown>)[`ga-disable-${id}`]).toBe(true);
 		expect(calls.some((call) => call[0] === 'consent' && call[1] === 'update')).toBe(true);
+	});
+
+	it('forgets the previous grant when only replacement writes fail', async () => {
+		await grant('G-TEST1766');
+		storageFixture.values.set('unrelated', 'keep');
+		breakStorageWrites();
+		await withdraw();
+
+		await waitFor(() =>
+			expect(storageFixture.values.has(ANALYTICS_CONSENT_STORAGE_KEY)).toBe(false),
+		);
+		expect(storageFixture.values.get('unrelated')).toBe('keep');
+		expect(analyticsMeasurementAllowed()).toBe(false);
+		expect(resolveAnalyticsConsent().granted).toBe(false);
 	});
 });
 

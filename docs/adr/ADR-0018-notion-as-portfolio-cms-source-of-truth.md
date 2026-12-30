@@ -132,6 +132,14 @@ Notion database ──(node scripts/sync/portfolio-notion.mjs)──▶
 変換は **total ではない**。`scripts/_notion/mapper.mjs` は次を error として
 返し、sync 全体を失敗させる（何も書かない）:
 
+> **2026-12-29 追記（ADR-0031）**: 本節の「6 つに固定された level-2 節」
+> 契約は `portfolio-notion-snapshot.v2` の順序付き block 列へ置き換わった。
+> live DB 実測で公開 74 ページ全件が旧契約を拒否されることが判明したため
+> （Issue #1473）。v1 record / snapshot は引き続き受理されるが、新規の
+> 取り込みは v2 を書く。以下の拒否規則のうち節語彙に関するもの
+> （`unknown_section_heading` / `content_before_first_section` /
+> `missing_motivation`）は v1 record のみに適用される。
+
 - 未知の level-2 見出し（`unknown_section_heading`）— 節は 6 つに固定
 - 最初の見出しより前の本文（`content_before_first_section`）
 - `image` block（`image_block_unsupported`）と `bookmark` block
@@ -369,7 +377,7 @@ owner 発言（この決定を記録したセッション内）:
 | `links` | **merge 対象に追加**（CMS の非空 list が勝つ。空は既存値を消さない） | Notion の link/bookmark block は authoring 内容であり、D1 側は同一ソースの移行コピーにすぎない。D1 が空で CMS が持つ slug を救う。両方空の 13 slug は**どの store にも存在しない** — 補完不能であり、owner の Notion 加筆待ち |
 | `media` | 変更なし（union 維持） | 34 slug は legacy 台帳でも `legacyMediaRows=0` — 原本に素材が無い。merge では補えない |
 
-merge の実装は `src/portfolio/data/cms-merge.ts` の `mergeCmsAuthoring` に
+merge の実装は `src/portfolio/notion/cms-merge.ts` の `mergeCmsAuthoring` に
 集約し、`load.ts` と operator 検証 `scripts/verify/portfolio.mjs` が
 **同一コード**を実行する（ルールの二重実装を作らない）。検証側は
 「D1 格納データの契約」（storage）と「merge 後の公開データの契約」

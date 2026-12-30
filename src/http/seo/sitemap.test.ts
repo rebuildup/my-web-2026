@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PUBLIC_NAV_ITEMS } from '../../editorial/menu/PublicNav.tsx';
+import { isPublishedPage } from '../../i18n/router/publication.ts';
 import { SLUG_REGEX } from '../../portfolio/data/schema.ts';
 import { PORTFOLIO_SEED } from '../../portfolio/data/seed.ts';
 import {
@@ -153,8 +154,23 @@ describe('sitemap — publication boundary', () => {
 describe('sitemap — nav coverage (a new public page cannot be silently absent)', () => {
 	it('every public nav destination is advertised', () => {
 		const advertised = new Set(SITEMAP_ENTRIES.map((e) => e.path));
+		expect(PUBLIC_NAV_ITEMS.every((item) => isPublishedPage(item.to))).toBe(true);
+		expect(PUBLIC_NAV_ITEMS.map((item) => item.to)).not.toContain('/design-system');
 		for (const item of PUBLIC_NAV_ITEMS) {
 			expect(advertised.has(item.to)).toBe(true);
+		}
+	});
+
+	it('advertises the release sitemap roster but excludes the design showcase, links, and privacy', () => {
+		expect(buildSitemapUrls().map(({ loc }) => new URL(loc).pathname)).toEqual([
+			'/',
+			'/portfolio',
+			'/about',
+			'/contact',
+			'/tools',
+		]);
+		for (const path of ['/design-system', '/links', '/privacy']) {
+			expect(SITEMAP_EXCLUSIONS.some((entry) => entry.route === path)).toBe(true);
 		}
 	});
 

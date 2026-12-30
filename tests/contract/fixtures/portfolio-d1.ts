@@ -1,5 +1,3 @@
-import { PORTFOLIO_SEED, type PortfolioSeedEntry } from '../../../src/portfolio/data/seed.ts';
-
 /**
  * Portfolio D1 fixture shared by the workerd suites (Issue #422).
  *
@@ -64,53 +62,6 @@ export async function clearPortfolioTables(db: D1Database): Promise<void> {
 	for (const table of ['portfolio_link', 'portfolio_media', 'portfolio_project']) {
 		await db.prepare(`DELETE FROM ${table}`).run();
 	}
-}
-
-/** Look a seed entry up by slug — fails loudly rather than seeding nothing. */
-export function seedEntry(slug: string): PortfolioSeedEntry {
-	const entry = PORTFOLIO_SEED.find((candidate) => candidate.slug === slug);
-	if (!entry) throw new Error(`no PORTFOLIO_SEED entry for slug "${slug}"`);
-	return entry;
-}
-
-/**
- * Insert one seed entry verbatim. `overrides` replaces individual
- * columns (`visibility`, `status`, timestamps) without retyping the
- * whole row.
- */
-export async function seedPortfolioEntry(
-	db: D1Database,
-	entry: PortfolioSeedEntry,
-	overrides: Record<string, unknown> = {},
-): Promise<string> {
-	const row = {
-		id: `t_${entry.slug}`,
-		slug: entry.slug,
-		title: entry.title,
-		summary: entry.summary,
-		role: entry.role,
-		period_start: entry.periodStart,
-		period_end: entry.periodEnd,
-		period_label: entry.periodLabel,
-		motivation_md: entry.motivationMd,
-		architecture_md: entry.architectureMd ?? null,
-		constraints_md: entry.constraintsMd ?? null,
-		implementation_md: entry.implementationMd ?? null,
-		evidence_md: entry.evidenceMd ?? null,
-		retrospective_md: entry.retrospectiveMd ?? null,
-		facets: JSON.stringify(entry.facets),
-		technologies: JSON.stringify(entry.technologies),
-		visibility: 'public',
-		status: 'published',
-		pinned: entry.pinned ? 1 : 0,
-		display_order: entry.displayOrder,
-		created_at: FIXTURE_TIMESTAMP,
-		updated_at: FIXTURE_TIMESTAMP,
-		...overrides,
-	};
-
-	await insertProjectRow(db, row);
-	return String(row.id);
 }
 
 /**

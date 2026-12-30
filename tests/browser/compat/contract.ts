@@ -41,18 +41,15 @@ export interface CompatRoute {
 	/** Canonical `<h1>` text contract. Regex on purpose: copy may be revised. */
 	readonly h1: RegExp;
 	/**
-	 * `PublicNav` is opt-in per page (Issue #199): `/` deliberately
-	 * renders none. Issue #785 abolished the Issue #288 exclusion for
-	 * the Tools surfaces; Issue #911 (2026-11-05) then took the chrome
-	 * back off the `/tools/<slug>` states that show a Tool, which is a
-	 * detail route this roster does not cover anyway — the entry here
-	 * is the `/tools` index and it still renders the nav.
+	 * The shared public shell (#1616) renders a single navigation bar
+	 * on reading pages, including the Tools index. Home retains its own
+	 * composition. Standalone Tool views (#911) are covered separately.
 	 * Pinning presence or absence here keeps a regression in either
 	 * direction visible.
 	 */
 	readonly nav: 'present' | 'absent';
 	/** Each public surface has exactly one visible content landmark. */
-	readonly main: 'main' | 'about-main' | 'design-system-main';
+	readonly main: 'main' | 'about-main';
 	/**
 	 * Whether the route renders the skip-to-content link
 	 * (`a[href="#main"]`). It exists on `/` and `/contact` only, and its
@@ -84,8 +81,8 @@ export const COMPAT_ROUTES: ReadonlyArray<CompatRoute> = [
 		slug: 'portfolio',
 		label: 'ポートフォリオ',
 		// Issue #1556 rebuilt the page header — the canonical h1 is the
-		// Latin surface title, not the old Japanese hero phrase.
-		h1: /^Portfolio$/,
+		// Japanese surface title the catalogue views render.
+		h1: /^制作物$/,
 		nav: 'present',
 		main: 'main',
 		skipLink: false,
@@ -115,20 +112,14 @@ export const COMPAT_ROUTES: ReadonlyArray<CompatRoute> = [
 		path: '/contact',
 		slug: 'contact',
 		label: 'お問い合わせ',
-		h1: /^Contact$/,
+		h1: /^お問い合わせ$/,
 		nav: 'present',
 		main: 'main',
 		skipLink: true,
 	},
-	{
-		path: '/design-system',
-		slug: 'design-system',
-		label: 'デザインシステム',
-		h1: /Design System/,
-		nav: 'present',
-		main: 'design-system-main',
-		skipLink: false,
-	},
+	// Issue #1781 — `/design-system` is withheld from this release
+	// (the root beforeLoad answers 404), so it leaves the audited
+	// roster with the rest of the unpublished surface.
 ];
 
 /** Facts collected from one rendered document. */
@@ -293,9 +284,7 @@ export function assertRouteContract(route: CompatRoute, observation: RouteObserv
 		).toBe(0);
 	}
 
-	// 4. `PublicNav` presence follows the per-page opt-in contract
-	//    (Issue #199; the Tools exclusion Issue #288 added was abolished
-	//    by #785) in both directions.
+	// 4. Check both sides of the public shell boundary (#1616).
 	if (route.nav === 'present') {
 		expect(observation.navCount, `${where} must mount <nav aria-label="Public">`).toBe(1);
 	} else {

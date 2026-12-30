@@ -27,12 +27,7 @@ import { FACET_LABEL, FACET_LABEL_JA } from './vocabulary.ts';
  * rendered.
  */
 const surfaceSources = import.meta.glob(
-	[
-		'../components/cards/Tile.tsx',
-		'../components/entry/PortfolioDetail.tsx',
-		'../components/FacetFilter.tsx',
-		'./vocabulary.ts',
-	],
+	['../components/gallery/views.tsx', '../components/entry/PortfolioDetail.tsx', './vocabulary.ts'],
 	{ query: '?raw', import: 'default', eager: true },
 ) as Record<string, string>;
 
@@ -61,11 +56,11 @@ describe('portfolio vocabulary', () => {
 		// cannot share one label. The corrected decision keeps `Role`
 		// and projects no kind of work at all, so the word must not
 		// come back — not in the rendered markup (pinned by
-		// `ProjectCard.test.tsx` / `PortfolioDetail.test.tsx`) and not
+		// `views.test.tsx` / `PortfolioDetail.test.tsx`) and not
 		// in the source that renders it.
 		expect(Object.keys(surfaceSources).sort()).toEqual([
-			'../components/cards/Tile.tsx',
 			'../components/entry/PortfolioDetail.tsx',
+			'../components/gallery/views.tsx',
 			'./vocabulary.ts',
 		]);
 		for (const [path, source] of Object.entries(surfaceSources)) {

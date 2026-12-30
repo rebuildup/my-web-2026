@@ -15,12 +15,12 @@ import { isLocalOrigin } from './scripts/_local/origin.mjs';
  *      offline via `pnpm run e2e:prod:local`, which keeps
  *      `PLAYWRIGHT_BASE_URL` on localhost so nothing resolves the
  *      production hostname.
- *   3. `tests/browser/tools/index.spec.ts` — `/tools` index page contract.
- *   4. `tests/browser/tools/prototype.spec.ts` — `/tools/prototype` iframe
- *      contract against the **built** Tool artifact.
- *   5. `tests/browser/security/csrf.spec.ts` — boundary CSRF contract over real HTTP
+ *   3. `tests/browser/tools/index.spec.ts` — `/tools` index page contract,
+ *      including the `/tools/text-counter` iframe contract against the
+ *      **built** Tool artifact.
+ *   4. `tests/browser/security/csrf.spec.ts` — boundary CSRF contract over real HTTP
  *      (same-origin write accepted, cross-site write refused).
- *   6. `tests/browser/admin/authorization.spec.ts` — admin route / API-key scope
+ *   5. `tests/browser/admin/authorization.spec.ts` — admin route / API-key scope
  *      matrix in a real browser (Issue #441).
  *
  * The webServer block below spins up `pnpm preview` (= `vite preview`

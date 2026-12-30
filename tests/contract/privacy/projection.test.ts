@@ -101,16 +101,21 @@ import { applyReactionsSchema } from '../fixtures/reactions-d1.ts';
 /**
  * Fixtures for the one publication boundary that ships today.
  *
- * `PUBLIC_FIXTURE_SLUG` is a normal published row. `PRIVATE_FIXTURE_SLUG`
+ * `PUBLIC_FIXTURE_SLUG` is a normal published row on a slug the
+ * publication selection (`src/i18n/router/publication.json`) ships,
+ * so the fixture reaches the same loader path a real project does.
+ * `PRIVATE_FIXTURE_SLUG` is another selected slug whose D1 row
  * carries the failing fixture verbatim — the owner-unapproved
- * coordinates, venue and event title — and is stored with
+ * coordinates, venue and event title — stored with
  * `visibility = 'draft'`, which is exactly the state the Issue's
- * conditional is about. Both are synthetic (see
- * `tests/support/privacy-surface.ts`), so seeding the private row is not
- * itself a disclosure.
+ * conditional is about. The CMS record of that slug stays published,
+ * so the detail route still answers 200 with the public projection
+ * while the draft row's values must never appear. Both fixtures are
+ * synthetic (see `tests/support/privacy-surface.ts`), so seeding the
+ * private row is not itself a disclosure.
  */
-const PUBLIC_FIXTURE_SLUG = 'privacy-fixture-public';
-const PRIVATE_FIXTURE_SLUG = 'privacy-fixture-private';
+const PUBLIC_FIXTURE_SLUG = 'ugoita';
+const PRIVATE_FIXTURE_SLUG = 'reel-2025';
 const PUBLIC_FIXTURE_TITLE = 'Fixture Public Project';
 const PRIVATE_EVENT = PRIVATE_OWNER_RECORD.events[0];
 
@@ -119,20 +124,22 @@ const PRIVATE_EVENT = PRIVATE_OWNER_RECORD.events[0];
  *
  * One sample per public route file under `src/routes/**`:
  * `index.tsx` `/`, `about.tsx` `/about`, `contact.tsx` `/contact`,
+ * `links.tsx` `/links`, `privacy.tsx` `/privacy`,
  * `portfolio/index.tsx` `/portfolio`, `portfolio/$slug.tsx`
  * `/portfolio/$slug`, `tools.index.tsx` `/tools`, `tools.$slug.tsx`
- * `/tools/$slug`, `design-system.tsx` `/design-system`. `/admin/**`
- * is deliberately absent: it is behind the auth boundary, not a public
- * surface, and its content is owner-approved by definition.
+ * `/tools/$slug`. `/admin/**` is deliberately absent: it is behind
+ * the auth boundary, not a public surface, and its content is
+ * owner-approved by definition. Routes the publication selection
+ * (`src/i18n/router/publication.json`) does not ship — `/activity`,
+ * `/now`, `/stack`, `/keyboard`, `/design-system`, `/commission`,
+ * `/projects/**` and unselected `/portfolio/$slug` /
+ * `/tools/$slug` samples — answer the unpublished refusal and are
+ * covered by the publication contract tests instead.
  *
- * `/tools/text-counter` and `/tools/prototype` are two samples of the
- * same `$slug` loader (build-time Tool registry, not D1) because both
- * are public nav entries. `/design-system` has a loader (Issue #812: it
- * resolves the semantic token hex pairs on the server so the browser
- * does not ship the palette) and is in the public nav. `/keyboard` reads
- * the committed snapshot only. `/about`
- * and `/portfolio` render here because the portfolio schema is
- * bootstrapped below.
+ * `/tools/text-counter` is the one published Tool (build-time Tool
+ * registry, not D1). `/portfolio/$slug` samples the published
+ * fixture slug. `/about` and `/portfolio` render here because the
+ * portfolio schema is bootstrapped below.
  *
  * Nothing is excluded: a public surface this list does not name is a
  * coverage hole, so adding a public route means adding its path here.
@@ -141,13 +148,12 @@ const PUBLIC_SSR_PATHS = [
 	'/',
 	'/about',
 	'/contact',
+	'/links',
+	'/privacy',
 	'/portfolio',
 	`/portfolio/${PUBLIC_FIXTURE_SLUG}`,
 	'/tools',
 	'/tools/text-counter',
-	'/tools/prototype',
-	'/design-system',
-	'/keyboard',
 ] as const;
 
 /**
@@ -247,17 +253,24 @@ describe('public SSR surfaces carry no owner-unapproved data', () => {
 		30_000,
 	);
 
-	it('GET / links the activity capability to its live surface', async () => {
-		// The positive half of the location contract: the home page
-		// tells a visitor what the Activity surface is, and — since
-		// Issue #352 shipped `/activity` — the capability carries a
-		// real deep link instead of the former `planned` fallback.
+	it('GET / keeps unpublished surfaces out of the public chrome', async () => {
+		// The publication selection (#1781) removed `/activity`,
+		// `/now`, `/stack`, `/keyboard`, `/design-system`,
+		// `/commission` and `/projects/**` from the public surface.
+		// Home must not keep linking to routes that now refuse.
 		const html = await (await SELF.fetch('https://example.com/')).text();
-		// Issue #1490 moved the long privacy notice to /privacy, so the
-		// incidental 「アクティビティ」 substring no longer appears on
-		// Home; the contract is the live deep link itself.
-		expect(html).toContain('href="/activity"');
-		expect(html).toContain('aria-label="活動タイムライン"');
+		for (const href of [
+			'/activity',
+			'/now',
+			'/stack',
+			'/keyboard',
+			'/design-system',
+			'/commission',
+			'/projects/dotfiles',
+		]) {
+			expect(html).not.toContain(`href="${href}"`);
+		}
+		expect(html).toContain('href="/links"');
 	}, 30_000);
 });
 
@@ -305,12 +318,14 @@ describe('a private publication record is suppressed on the projection that ship
 		expect(formatLeaks(findTextLeaks(html))).toBe('no owner-unapproved data found');
 	}, 30_000);
 
-	it('GET /portfolio/<private> answers 404 and carries no part of the record', async () => {
-		// Even by direct slug the public projection cannot reach a
-		// non-public row — `src/portfolio/load.ts` filters in SQL and
-		// re-checks with `isVisible`.
+	it('GET /portfolio/<private> renders the public projection without the record', async () => {
+		// The slug is published, so the route answers — but the D1
+		// draft row is filtered in SQL (`src/portfolio/load.ts`) and
+		// the CMS record of the same slug supplies the public
+		// projection instead. No part of the private record may
+		// appear in either case.
 		const res = await SELF.fetch(`https://example.com/portfolio/${PRIVATE_FIXTURE_SLUG}`);
-		expect(res.status).toBe(404);
+		expect(res.status).toBe(200);
 		const html = await res.text();
 		expect(html).not.toContain(PRIVATE_EVENT.eventTitle);
 		expect(html).not.toContain(PRIVATE_EVENT.venue);

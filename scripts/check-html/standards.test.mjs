@@ -451,8 +451,15 @@ test('a route roster entry that reads as coverage but checks nothing fails', asy
 		assert.deepEqual(offline.errors, []);
 	});
 
+	await t.test('every shipped exclusion names its reason', () => {
+		const excluded = manifest.routes.filter((route) => route.mode === 'excluded');
+		assert.ok(excluded.length > 0, 'the shipped ledger records the withheld routes');
+		for (const route of excluded) {
+			assert.ok(route.reason, `excluded route ${route.route_id} must say why it is out`);
+		}
+	});
+
 	await t.test('every shipped waiver names the shape it covers', () => {
-		assert.ok(manifest.waivers.length > 0, 'the shipped ledger records the pre-existing defects');
 		for (const waiver of manifest.waivers) {
 			assert.ok(
 				waiver.route_id || waiver.message_pattern,
@@ -632,9 +639,24 @@ test('the exit code and the statistics must count the same errors', async (t) =>
 	);
 	// One renderable route (the ledger covers `/`), everything else declared
 	// `excluded` so the offline half's roster check still matches
-	// `src/routes/**` and contributes no errors of its own.
+	// `src/routes/**` and contributes no errors of its own. The shipped
+	// ledger no longer carries waivers — the #1781 publication shrink
+	// removed the surfaces they covered — so this fixture restates the
+	// two shapes `waivedDocument` reproduces.
 	const singleRoute = {
 		...manifest,
+		waivers: [
+			{
+				rule: 'html.invalid-nesting',
+				message_pattern: 'Element "div" not allowed as child of element "button"\\.',
+				reason: 'fixture waiver covering the synthetic defect for this suite',
+			},
+			{
+				rule: 'html.bad-idref',
+				message_pattern: 'for attribute "aria-controls"',
+				reason: 'fixture waiver covering the synthetic defect for this suite',
+			},
+		],
 		routes: manifest.routes.map((route) =>
 			route.route_id === '/'
 				? route

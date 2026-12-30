@@ -1,10 +1,8 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { useEffect, useRef, useState } from 'react';
-import { css, cx } from '../../styled-system/css';
+import { Await, Link, createFileRoute } from '@tanstack/react-router';
+import { Suspense, useState } from 'react';
+import { css } from '../../styled-system/css';
 import { ABOUT_DATA } from '../about/profile/data.ts';
 import { ABOUT_LINKS } from '../about/profile/links.ts';
-import { ScrollRegion } from '../editorial/blocks/table.tsx';
-import { PetCompanion, petSafeAreaStyle } from '../editorial/mascot';
 import { PUBLIC_NAV_ITEMS } from '../editorial/menu/PublicNav.tsx';
 import { ROUTE_LABELS } from '../editorial/menu/route-labels.ts';
 import { SkipLink } from '../editorial/primitives/blocks/SkipLink.tsx';
@@ -21,106 +19,37 @@ import { BrandGlyph, X_PATH } from '../editorial/primitives/media/BrandGlyph.tsx
 import { MaterialSymbol } from '../editorial/primitives/media/Symbol.tsx';
 import { EXTENSION_PATH, MAIL_PATH } from '../editorial/primitives/media/materialSymbolNavPaths.ts';
 import { ARROW_FORWARD_PATH } from '../editorial/primitives/media/materialSymbolPaths.ts';
-import {
-	bodySansMd,
-	controlMotionClass,
-	focusRing,
-	noteSansSm,
-	sizeTitle,
-} from '../editorial/primitives/type/shared-styles.ts';
-import { CounterTile } from '../home/access/tiles';
+import { bodySansMd, noteSansSm, sizeTitle } from '../editorial/primitives/type/shared-styles.ts';
 import { ProfileIcon } from '../home/profile-icon.tsx';
-import { getDiscordPresence } from '../home/public';
-import {
-	HOME_REACTIONS_TARGET,
-	KNOWN_INCIDENTS,
-	SYSTEM_SERVICES,
-	getCurrentProjects,
-	getHomeCounter,
-	getHomeDataSource,
-	getHomeGitHubActivity,
-	getHomeReactions,
-	getHomeSystemStatus,
-	recordHomeHit,
-} from '../home/public';
-import { ReactionsWidget } from '../home/reactions/widget';
+import { getDiscordPresence, recordHomeHit } from '../home/public';
 import { socialIcons } from '../home/social-icons.ts';
-import { listHomeWorks } from '../portfolio/public';
+import { isPublishedPage } from '../i18n/router/publication.ts';
 
-/**
- * TanStack Start route binding for the canonical home surface.
- *
- * Routing is framework-owned here; page composition and its data
- * obligations live under src/home/.
- *
- * The loader records an access hit before reading the counter so the
- * tile reflects the current request, then pulls reactions + system
- * status in parallel. Record-then-read ordering on the counter is
- * part of the contract (per ADR-0012); `Promise.all` is only used
- * for the read paths.
- */
+// A blocked optional request must not replace the profile with a 503.
+async function optionalHomeData<T>(read: (signal: AbortSignal) => Promise<T>): Promise<T | null> {
+	const controller = new AbortController();
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const expired = new Promise<null>((resolve) => {
+		timer = setTimeout(() => {
+			controller.abort();
+			resolve(null);
+		}, 4000);
+	});
+	try {
+		return await Promise.race([read(controller.signal), expired]);
+	} catch {
+		return null;
+	} finally {
+		clearTimeout(timer);
+	}
+}
+
 export const Route = createFileRoute('/')({
 	loader: async () => {
-		await recordHomeHit({ data: {} });
-		// The base date the current-projects section computes every
-		// derived value against. One `observedAt` serves both the status
-		// tiles and the section, so "3 日前" and the status snapshot can
-		// never disagree about which day they describe (Issue #316).
-		const observedAt = new Date().toISOString();
-		const today = observedAt.slice(0, 10);
-		const [
-			statuses,
-			reactions,
-			counter,
-			dataSource,
-			projects,
-			works,
-			githubActivity,
-			discordPresence,
-		] = await Promise.all([
-			getHomeSystemStatus(),
-			getHomeReactions({ data: { target: HOME_REACTIONS_TARGET } }),
-			getHomeCounter({ data: {} }),
-			// Issue #377 — which data source this runtime reads. The
-			// home renders an indicator for every mode except the
-			// deployed production Worker.
-			getHomeDataSource(),
-			getCurrentProjects({ data: { today } }),
-			listHomeWorks().catch(() => []),
-			// Issue #319 — the committed GitHub activity snapshot,
-			// projected for the status card. Same committed-data rule
-			// as the projects section: no runtime fetch.
-			getHomeGitHubActivity({ data: {} }).catch(() => null),
-			// Issue #320 — Discord presence card from the D1 snapshot
-			// the operator-side Gateway script pushes via
-			// PUT /api/v1/presence/discord. Degrades cleanly when the
-			// row is missing/stale/invalid. No runtime fetch to
-			// Discord from the Worker.
-			getDiscordPresence(),
-		]);
-		return {
-			services: SYSTEM_SERVICES,
-			statuses,
-			observedAt,
-			// Issue #502: the committed incident records. There is no
-			// runtime fetch here on purpose — the published list is
-			// exactly what the repository holds.
-			incidents: KNOWN_INCIDENTS,
-			reactions,
-			counter,
-			// Issue #316: the current-project records. Composed from
-			// committed artefacts only (the owner's roster plus the
-			// generated git snapshot) — the section makes a claim about
-			// *now*, and a claim that changes without a commit cannot be
-			// reviewed. There is no runtime fetch here.
-			projects,
-			githubActivity,
-			dataSource,
-			works,
-			// Issue #320 — Discord presence card from the D1 snapshot.
-			// Optional: degrades to unavailable when missing/stale.
-			discordPresence,
-		};
+		// ADR-0012: never retry a hit; the server can have counted it.
+		const hit = optionalHomeData((signal) => recordHomeHit({ data: {}, signal })).then(() => null);
+		const discordPresence = optionalHomeData((signal) => getDiscordPresence({ signal }));
+		return { discordPresence, hit };
 	},
 	/**
 	 * Home head metadata (Issue #418).
@@ -173,35 +102,65 @@ export const Route = createFileRoute('/')({
 // endpoints the site publishes are the ones the page embeds.
 const PROFILE_BASE = '/api/v1/github-profile';
 
+const github = ABOUT_LINKS.find((link) => link.id === 'github');
 const PROFILE_CARDS = [
 	{
 		id: 'identity',
-		alt: 'Profile — avatar, name and Discord presence',
+		alt: `${ABOUT_DATA.identity.handle} のプロフィールと Discord の状態`,
 		height: 132,
 		mobileHeight: 168,
 	},
 	{
 		id: 'vitals',
-		alt: 'GitHub vitals — streak, contributions and stars',
+		alt: 'GitHub の活動日数、貢献数とスター数',
 		height: 192,
 		mobileHeight: 328,
 	},
 	{
 		id: 'top-languages',
-		alt: 'Top programming languages by repository bytes',
+		alt: 'リポジトリの容量に占めるプログラミング言語の割合',
 		height: 156,
 		mobileHeight: 232,
 	},
 	{
 		id: 'activity-map',
-		alt: 'GitHub activity map — repositories and recent events',
+		alt: '最近の GitHub の活動とリポジトリ別の記録',
 		height: 456,
 		mobileHeight: 440,
 	},
-	{ id: 'stack', alt: 'Technology stack', height: 180, mobileHeight: 216 },
+	{ id: 'stack', alt: '使用している技術', height: 180, mobileHeight: 216 },
 ] as const;
 
-function ProfileBand({ id, alt, height, mobileHeight }: (typeof PROFILE_CARDS)[number]) {
+type ProfileCard = (typeof PROFILE_CARDS)[number];
+
+function ProfileBands() {
+	const [missing, setMissing] = useState<ReadonlySet<ProfileCard['id']>>(() => new Set());
+	const reportFailure = (id: ProfileCard['id']) =>
+		setMissing((previous) => (previous.has(id) ? previous : new Set([...previous, id])));
+	return (
+		<>
+			{missing.size > 0 && (
+				<output>
+					{missing.size === PROFILE_CARDS.length
+						? '画像を表示できませんでした。'
+						: '一部の画像を表示できませんでした。'}
+					活動の詳細は GitHub で確認できます。
+				</output>
+			)}
+			{PROFILE_CARDS.filter((card) => !missing.has(card.id)).map((card) => (
+				<ProfileBand key={card.id} {...card} onFailure={reportFailure} />
+			))}
+		</>
+	);
+}
+
+function ProfileBand({
+	id,
+	alt,
+	height,
+	mobileHeight,
+	onFailure,
+}: ProfileCard & { onFailure: (id: ProfileCard['id']) => void }) {
 	const src = `${PROFILE_BASE}/${id}`;
 	return (
 		<picture>
@@ -219,6 +178,11 @@ function ProfileBand({ id, alt, height, mobileHeight }: (typeof PROFILE_CARDS)[n
 			/>
 			<source media="(prefers-color-scheme: dark)" srcSet={`${src}?theme=dark`} />
 			<img
+				ref={(image) => {
+					// A failed server-rendered request may precede hydration.
+					if (image?.complete && !image.naturalWidth) onFailure(id);
+				}}
+				onError={() => onFailure(id)}
 				src={`${src}?theme=light`}
 				alt={alt}
 				width={800}
@@ -251,16 +215,9 @@ const pageIcons: Record<string, string> = {
 		'M480-480q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47ZM160-160v-112q0-34 17.5-62.5T224-378q62-31 126-46.5T480-440q66 0 130 15.5T736-378q29 15 46.5 43.5T800-272v112H160Zm80-80h480v-32q0-11-5.5-20T700-306q-54-27-109-40.5T480-360q-56 0-111 13.5T260-306q-9 5-14.5 14t-5.5 20v32Zm240-320q33 0 56.5-23.5T560-640q0-33-23.5-56.5T480-720q-33 0-56.5 23.5T400-640q0 33 23.5 56.5T480-560Z',
 	'/contact': MAIL_PATH,
 };
-const footerPages = [
-	'/portfolio',
-	'/tools',
-	'/commission',
-	'/contact',
-	'/about',
-	'/now',
-	'/activity',
-	'/links',
-];
+const footerPages = ['/portfolio', '/tools', '/contact', '/about', '/links', '/privacy'].filter(
+	isPublishedPage,
+);
 
 const heroPhrases = [
 	{ text: '時間を', start: 150 },
@@ -285,144 +242,13 @@ function LinkLabel({ text, stagger = false }: { text: string; stagger?: boolean 
 	));
 }
 
-function HeroFlow({ covers }: { covers: readonly string[] }) {
-	const flow = useRef<HTMLDivElement>(null);
-	// The drift table lives inside the component so the animation
-	// declarations stay in the same region that applies them.
-	const drift = [
-		css({ animation: 'heroFlow 34s linear infinite' }),
-		css({ animation: 'heroFlow 45s linear infinite' }),
-		css({ animation: 'heroFlow 56s linear infinite' }),
-	];
-	useEffect(() => {
-		let frame = 0;
-		const update = () => {
-			frame = 0;
-			if (flow.current)
-				flow.current.style.transform = `translateY(${Math.round(window.scrollY * 0.14)}px)`;
-		};
-		const onScroll = () => {
-			if (!frame) frame = requestAnimationFrame(update);
-		};
-		update();
-		window.addEventListener('scroll', onScroll, { passive: true });
-		return () => {
-			window.removeEventListener('scroll', onScroll);
-			if (frame) cancelAnimationFrame(frame);
-		};
-	}, []);
-	const columns = ['first', 'second', 'third'].map((key, slot) => ({
-		key,
-		covers: covers.filter((_, index) => index % 3 === slot),
-	}));
-	return (
-		<div
-			ref={flow}
-			aria-hidden="true"
-			className={css({
-				position: 'absolute',
-				insetBlock: '0',
-				// Parent-width basis, not `100vw` (Issue #1516 task 7):
-				// `100vw` counts the classic-scrollbar width and ignores
-				// the pet safe-area padding, so the layer stuck out on
-				// Windows and intermediate widths. `insetInline: 0`
-				// fills the header's own box — the header spans the
-				// full grid row while the hero text keeps the 800px
-				// measure — and can never exceed it.
-				insetInline: '0',
-				display: 'flex',
-				justifyContent: 'space-around',
-				gap: '6',
-				overflow: 'hidden',
-				pointerEvents: 'none',
-				opacity: '0.14',
-				willChange: 'transform',
-			})}
-			style={{
-				maskImage:
-					'linear-gradient(to bottom, transparent 0%, black 20%, black 75%, transparent 100%)',
-				WebkitMaskImage:
-					'linear-gradient(to bottom, transparent 0%, black 20%, black 75%, transparent 100%)',
-			}}
-		>
-			{columns.map((column, index) => (
-				<div
-					key={column.key}
-					className={cx(
-						css({
-							display: index === 2 ? { base: 'none', md: 'flex' } : 'flex',
-							flexDirection: 'column',
-							gap: '4',
-							width: { base: '42vw', md: 'min(22vw, 280px)' },
-							flexShrink: '0',
-						}),
-						drift[index],
-					)}
-				>
-					{['first', 'second'].map((copy) =>
-						column.covers.map((src) => (
-							<img
-								key={`${column.key}-${copy}-${src}`}
-								src={src}
-								alt=""
-								aria-hidden="true"
-								decoding="async"
-								loading="lazy"
-								fetchPriority="low"
-								className={css({
-									display: 'block',
-									width: '100%',
-									aspectRatio: '3 / 2',
-									objectFit: 'cover',
-									borderRadius: 'md',
-									filter: 'grayscale(1) brightness(0.62)',
-								})}
-							/>
-						)),
-					)}
-				</div>
-			))}
-		</div>
-	);
-}
-
-function HomeHero({
-	onComplete,
-	background,
-}: {
-	onComplete: (complete: true) => void;
-	background?: readonly string[];
-}) {
-	const hero = useRef<HTMLElement>(null);
-	useEffect(() => {
-		const element = hero.current;
-		if (!element) return;
-		let active = true;
-		// Wait for the actual intro: hero* keyframes that finish. The
-		// background waterfall loops forever — including it would hold
-		// `introComplete` back and keep the sections below unmounted.
-		const intro = element
-			.getAnimations({ subtree: true })
-			.filter(
-				(animation) =>
-					animation instanceof CSSAnimation &&
-					animation.animationName.startsWith('hero') &&
-					animation.effect?.getTiming().iterations !== Number.POSITIVE_INFINITY,
-			);
-		void Promise.allSettled(intro.map((animation) => animation.finished)).then(() => {
-			if (active) onComplete(true);
-		});
-		return () => {
-			active = false;
-		};
-	}, [onComplete]);
+function HomeHero() {
 	const { discordPresence } = Route.useLoaderData();
 	const hover = useControlHoverMotion({ displayType: true });
 	const { handle, firstName, lastName } = ABOUT_DATA.identity;
 	const fullName = [firstName, lastName].filter(Boolean).join(' ');
 	return (
 		<header
-			ref={hero}
 			className={css({
 				position: 'relative',
 				display: 'grid',
@@ -432,19 +258,16 @@ function HomeHero({
 				fontFamily: 'sans',
 			})}
 		>
-			{background?.length ? <HeroFlow covers={background} /> : null}
 			<div
 				className={css({
 					position: 'relative',
 					display: 'grid',
 					alignSelf: 'center',
 					alignItems: 'center',
-					gridTemplateColumns: { base: 'minmax(0, 1fr)', md: 'auto 1fr' },
+					gridTemplateColumns: { base: 'minmax(0, 1fr)', md: 'minmax(0, auto) minmax(0, 1fr)' },
 					columnGap: '3',
 					rowGap: '4',
-					// The header spans the full grid row so `HeroFlow`'s
-					// `insetInline: 0` layer bleeds to the viewport edges;
-					// the hero CONTENT re-applies the 800px column measure
+					// The hero CONTENT re-applies the 800px column measure
 					// (`--gutter` inherits from the root) so text alignment
 					// stays identical to the other sections.
 					width: '{sizes.measure-fluid}',
@@ -479,11 +302,16 @@ function HomeHero({
 			>
 				<ControlLink
 					href="/about"
-					aria-label={`${handle} ${fullName}`}
+					aria-label={`${handle} ${fullName} 自己紹介`}
 					className={css({
 						display: 'flex',
 						alignItems: 'center',
-						marginInlineStart: { base: '70px', md: '78px' },
+						marginInlineStart: { base: '80px', md: 'clamp(90px, 50vw - 330px, 122px)' },
+						maxWidth: {
+							base: 'calc(100% - 80px)',
+							md: 'calc(100% - clamp(90px, 50vw - 330px, 122px))',
+						},
+						minWidth: '0',
 						width: 'fit-content',
 						borderRadius: 'md',
 					})}
@@ -494,9 +322,8 @@ function HomeHero({
 						className={css({
 							position: 'absolute',
 							insetInlineEnd: { base: 'calc(100% + 4px)', md: 'calc(100% + 6px)' },
-							// The character's feet end at y=768 in the 1024-unit icon.
-							bottom: { base: '-18px', lg: '-20px' },
-							translate: '0 25%',
+							// The background disc fills the entire icon, including the area below the feet.
+							bottom: '0',
 							display: 'flex',
 							width: { base: '76px', md: 'clamp(84px, 50vw - 336px, 116px)' },
 							aspectRatio: '1',
@@ -507,23 +334,31 @@ function HomeHero({
 						})}
 					>
 						<ProfileIcon />
-						{discordPresence?.statusLabel === 'Online' && (
-							<span
-								role="img"
-								aria-label="Discord: Online"
-								className={css({
-									position: 'absolute',
-									right: '1',
-									bottom: '1',
-									width: '3',
-									height: '3',
-									borderRadius: 'full',
-									backgroundColor: '#32b77b',
-									border: '2px solid',
-									borderColor: 'bg.canvas',
-								})}
-							/>
-						)}
+						{/* Keep the boundary explicit. A null Await fallback lets
+						    this request suspend the entire server-rendered route. */}
+						<Suspense fallback={null}>
+							<Await promise={discordPresence}>
+								{(presence) =>
+									presence?.statusLabel === 'Online' ? (
+										<span
+											role="img"
+											aria-label="Discord: Online"
+											className={css({
+												position: 'absolute',
+												right: '1',
+												bottom: '1',
+												width: '3',
+												height: '3',
+												borderRadius: 'full',
+												backgroundColor: '#32b77b',
+												border: '2px solid',
+												borderColor: 'bg.canvas',
+											})}
+										/>
+									) : null
+								}
+							</Await>
+						</Suspense>
 					</span>
 					<span
 						className={css({
@@ -531,7 +366,9 @@ function HomeHero({
 							flexWrap: 'wrap',
 							alignItems: 'center',
 							columnGap: '3',
-							'& > *': { overflow: 'hidden', lineHeight: '1.5' },
+							minWidth: '0',
+							overflowWrap: 'anywhere',
+							'& > *': { minWidth: '0', maxWidth: '100%', lineHeight: '1.5' },
 						})}
 					>
 						<strong className={css({ fontSize: 'xl' })}>
@@ -540,6 +377,15 @@ function HomeHero({
 						<span data-hero-name="" className={css(noteSansSm)}>
 							{' '}
 							<LinkLabel text={fullName} />
+						</span>
+						<span
+							className={css(noteSansSm, {
+								textDecoration: 'underline',
+								textUnderlineOffset: '0.2em',
+							})}
+						>
+							{' '}
+							自己紹介
 						</span>
 					</span>
 				</ControlLink>
@@ -649,39 +495,42 @@ function HomeHero({
 						{[
 							['/portfolio', '作品を見る'],
 							['/tools', 'Webツールを使う'],
-						].map(([href, label]) => (
-							<Button
-								key={href}
-								as="a"
-								href={href}
-								variant="secondary"
-								frame="subtle"
-								size="sm"
-								icon={<MaterialSymbol d={pageIcons[href]} size={14} />}
-							>
-								{label}
-							</Button>
-						))}
+						]
+							.filter(([href]) => isPublishedPage(href))
+							.map(([href, label]) => (
+								<Button
+									key={href}
+									as={Link}
+									to={href}
+									variant="secondary"
+									frame="subtle"
+									size="sm"
+									icon={<MaterialSymbol d={pageIcons[href]} size={14} />}
+								>
+									{label}
+								</Button>
+							))}
 					</div>
 					<div data-hero-links="more" className={css(rowWrapGap2)}>
-						<Button
-							as="a"
-							href="/links"
-							variant="ghost"
-							size="sm"
-							icon={<MaterialSymbol d={ARROW_FORWARD_PATH} size={14} />}
-						>
-							リンク集
-						</Button>
-						<Button
-							as="a"
-							href="/contact"
-							variant="ghost"
-							size="sm"
-							icon={<MaterialSymbol d={MAIL_PATH} size={14} />}
-						>
-							お問い合わせ
-						</Button>
+						{(
+							[
+								['/links', 'リンク集', ARROW_FORWARD_PATH],
+								['/contact', 'お問い合わせ', MAIL_PATH],
+							] as const
+						)
+							.filter(([href]) => isPublishedPage(href))
+							.map(([href, label, path]) => (
+								<Button
+									key={href}
+									as={Link}
+									to={href}
+									variant="ghost"
+									size="sm"
+									icon={<MaterialSymbol d={path} size={14} />}
+								>
+									{label}
+								</Button>
+							))}
 					</div>
 				</nav>
 			</div>
@@ -690,15 +539,15 @@ function HomeHero({
 }
 
 function HomeFooter() {
-	const { counter } = Route.useLoaderData();
 	const linkLabel = (href: string) =>
-		PUBLIC_NAV_ITEMS.find((item) => item.to === href)?.labelJa ?? ROUTE_LABELS[href].label;
-	const pageButton = (href: string, label: string, id?: string) => (
+		href === '/privacy'
+			? 'プライバシー'
+			: (PUBLIC_NAV_ITEMS.find((item) => item.to === href)?.labelJa ?? ROUTE_LABELS[href].label);
+	const pageButton = (href: string, label: string) => (
 		<Button
 			key={href}
 			as="a"
 			href={href}
-			id={id}
 			variant="ghost"
 			size="sm"
 			className={css({ justifyContent: 'flex-start', paddingInline: { base: '1', sm: '2' } })}
@@ -707,11 +556,7 @@ function HomeFooter() {
 			{label}
 		</Button>
 	);
-	// Four equal columns, four links per column, column 2 blank:
-	// [4 links][air][4 links][air]. On narrow screens the group
-	// wrappers collapse into `display: contents` so the links
-	// wrap as a flat two-column list.
-	const linkGroups = [footerPages.slice(0, 4), footerPages.slice(4)];
+	const linkGroups = [footerPages.slice(0, 3), footerPages.slice(3)];
 	const linkColumnClass = css({
 		display: { base: 'contents', md: 'grid' },
 		gap: '1',
@@ -722,21 +567,12 @@ function HomeFooter() {
 		<footer
 			className={css({
 				display: 'grid',
-				// Base is the flat two-column link list the comment
-				// above describes: `display: contents` on the group
-				// wrappers hands the eight buttons to this grid, and
-				// two `minmax(0, 1fr)` tracks wrap them two-per-row
-				// instead of stacking them in one column (Issue #1516
-				// task 7). Every track is `minmax(0, …)` and every item
-				// may shrink (`minWidth: 0` below), so the `auto`
-				// columns can give way before the footer outgrows the
-				// pet-safe-area-reduced column at md / Windows
-				// scrollbar widths.
 				gridTemplateColumns: {
 					base: 'repeat(2, minmax(0, 1fr))',
 					md: 'minmax(0, auto) minmax(40px, 160px) minmax(0, auto) minmax(0, auto)',
 				},
 				'& > *': { minWidth: '0' },
+				'& nav[aria-label]': { maxWidth: '100%', flexWrap: 'wrap' },
 				columnGap: { md: '8' },
 				rowGap: '4',
 				paddingBlockStart: '6',
@@ -755,7 +591,15 @@ function HomeFooter() {
 					gridColumn: { base: '1 / -1', md: 'auto' },
 				})}
 			>
-				<div className={css({ display: 'flex', alignItems: 'center', gap: '3' })}>
+				<div
+					className={css({
+						display: 'flex',
+						alignItems: 'center',
+						gap: '3',
+						flexWrap: 'wrap',
+						maxWidth: '100%',
+					})}
+				>
 					<ControlLink
 						href="/"
 						aria-label="ホーム"
@@ -772,6 +616,8 @@ function HomeFooter() {
 							display: 'flex',
 							flexDirection: 'column',
 							alignItems: 'flex-start',
+							minWidth: '0',
+							maxWidth: '100%',
 							gap: '1',
 						})}
 					>
@@ -784,7 +630,7 @@ function HomeFooter() {
 								_hover: { textDecoration: 'underline', textUnderlineOffset: '0.2em' },
 							})}
 						>
-							<span className={css({ display: 'inline-flex', overflow: 'hidden' })}>
+							<span className={css({ display: 'inline-block', overflowWrap: 'anywhere' })}>
 								<LinkLabel text={ABOUT_DATA.identity.handle} />
 							</span>
 						</ControlLink>
@@ -855,18 +701,12 @@ function HomeFooter() {
 						</nav>
 					</div>
 				</div>
-				<div className={css({ marginBlockStart: 'auto' })}>
-					<CounterTile data={counter} compact />
-				</div>
 			</div>
 			<div aria-hidden="true" className={css({ display: { base: 'none', md: 'block' } })} />
 			<nav aria-label="サイト内ページ" className={css({ display: 'contents' })}>
-				{linkGroups.map((group, groupIndex) => (
+				{linkGroups.map((group) => (
 					<div key={group[0]} className={linkColumnClass}>
 						{group.map((href) => pageButton(href, linkLabel(href)))}
-						{groupIndex === linkGroups.length - 1
-							? pageButton('/privacy#data-notice', 'データと保持期間', 'data-notice')
-							: null}
 					</div>
 				))}
 			</nav>
@@ -874,528 +714,48 @@ function HomeFooter() {
 	);
 }
 
-type HomeWork = Awaited<ReturnType<typeof listHomeWorks>>[number];
-
-const workFrame = css({
-	'& [data-work-frame]': {
-		position: 'relative',
-		_after: {
-			content: '""',
-			position: 'absolute',
-			inset: '-50%',
-			pointerEvents: 'none',
-			backgroundImage:
-				'linear-gradient(to bottom right, transparent 45%, rgba(255,255,255,0.28) 50%, transparent 53%)',
-			opacity: 0,
-		},
-	},
-	'& [data-work-color]': {
-		position: 'absolute',
-		inset: '0',
-		pointerEvents: 'none',
-		// The outer mask clears toward the bottom right while the inner reveal finishes.
-		clipPath: 'polygon(100% 100%, 100% 100%, 100% 100%)',
-		transition: 'clip-path {durations.mask} {easings.sweep}',
-	},
-	'& [data-work-color] img': {
-		clipPath: 'polygon(0 0, 0 0, 0 0)',
-		transition: 'clip-path 0s 320ms',
-	},
-	_hover: {
-		'& [data-work-color]': {
-			clipPath: 'polygon(100% 100%, -100% 100%, 100% -100%)',
-			transition: 'none',
-		},
-		'& [data-work-color] img': {
-			clipPath: 'polygon(0 0, 200% 0, 0 200%)',
-			transition: 'clip-path {durations.sweep} {easings.sweep}',
-		},
-		'& [data-work-frame]:not([data-btn-char])': { translate: '0 -3px' },
-	},
-	'& [data-work-frame]:not([data-btn-char])': {
-		transition: 'translate {durations.spring} {easings.spring}',
-	},
-	_active: { '& [data-work-frame]': { translate: '0 0' } },
-});
-
-function WorkCover({ work, thumbnail = false }: { work: HomeWork; thumbnail?: boolean }) {
-	const [failed, setFailed] = useState(false);
-	if (!work.cover || failed) return <span className={css(noteSansSm)}>{work.title}</span>;
-	const image = {
-		src: work.cover,
-		loading: 'lazy',
-		decoding: 'async',
-		className: css({
-			display: 'block',
-			width: '100%',
-			height: '100%',
-			objectFit: thumbnail ? 'cover' : 'contain',
-		}),
-	} as const;
+function HomeRoute() {
 	return (
 		<>
-			<img
-				{...image}
-				alt=""
-				aria-hidden="true"
-				style={{ filter: 'grayscale(1)' }}
-				onError={() => setFailed(true)}
-			/>
-			<span data-work-color="">
-				<img {...image} alt="" aria-hidden="true" />
-			</span>
-		</>
-	);
-}
-
-function WorkLink({ work, duplicate }: { work: HomeWork; duplicate: boolean }) {
-	return (
-		<ControlLink
-			pop={false}
-			href={`/portfolio/${work.slug}`}
-			aria-label={work.title}
-			aria-hidden={duplicate || undefined}
-			tabIndex={duplicate ? -1 : undefined}
-			className={cx(
-				workFrame,
-				controlMotionClass,
-				css({
-					display: 'grid',
-					alignContent: 'start',
-					minWidth: '0',
-					scrollSnapAlign: 'center',
-					gridTemplateColumns: 'minmax(0, 1fr)',
-					_hover: {
-						'& [data-work-frame]::after': {
-							animation: 'workColorSweep {durations.sweep} {easings.sweep}',
-						},
-					},
-				}),
-			)}
-		>
-			<span
-				data-work-frame=""
-				className={css({
-					display: 'grid',
-					placeItems: 'center',
-					gridTemplateRows: 'minmax(0, 1fr)',
-					gridTemplateColumns: 'minmax(0, 1fr)',
-					overflow: 'hidden',
-					aspectRatio: { base: '4 / 3', md: '16 / 9' },
-					width: '100%',
-					backgroundColor: 'bg.surface',
-					borderRadius: 'md',
-				})}
-			>
-				<WorkCover work={work} />
-			</span>
-		</ControlLink>
-	);
-}
-
-function WorkCaption({ work }: { work: HomeWork }) {
-	const caption = useRef<HTMLDivElement>(null);
-	const shown = useRef(work.slug);
-	useEffect(() => {
-		// The caption must NOT remount on work change: the subtree holds
-		// tabbable links, and a remount drops keyboard focus held inside
-		// it. Replay the heroDetail one-shot on the stable node instead —
-		// the same visual, without the focus loss.
-		if (shown.current === work.slug) return;
-		shown.current = work.slug;
-		const element = caption.current;
-		if (!element) return;
-		element.style.animation = 'none';
-		void element.offsetHeight;
-		element.style.animation = '';
-	}, [work.slug]);
-	return (
-		<div
-			ref={caption}
-			data-work-caption=""
-			className={css({
-				width: 'fit-content',
-				maxWidth: 'min({sizes.measure}, var(--slide), 100% - 2 * var(--gutter))',
-				marginInline: 'auto',
-				display: 'flex',
-				alignItems: 'center',
-				minHeight: '9',
-				gap: { base: '2', md: '4' },
-				whiteSpace: 'nowrap',
-				animation: 'heroDetail 220ms ease-out backwards',
-			})}
-		>
-			<ControlLink
-				href={`/portfolio/${work.slug}`}
-				aria-label={work.title}
-				title={work.title}
-				className={css({
-					minWidth: '0',
-					flexShrink: work.links.length ? { base: '1', sm: '0' } : '0',
-					maxWidth: work.links.length ? { base: '100%', sm: '42%', md: '40%' } : '65%',
-					textOverflow: 'ellipsis',
-					fontSize: 'md',
-					fontWeight: '600',
-					lineHeight: '1.6',
-					overflow: 'hidden',
-					_hover: { textDecoration: 'underline', textUnderlineOffset: '0.2em' },
-				})}
-			>
-				<LinkLabel text={work.title} />
-			</ControlLink>
-			{work.description && (
-				<p
-					title={work.description}
-					className={css(noteSansSm, {
-						minWidth: '0',
-						overflow: 'hidden',
-						textOverflow: 'ellipsis',
-						display: work.links.length ? { base: 'none', sm: 'block' } : 'block',
-					})}
-				>
-					{work.description}
-				</p>
-			)}
-			{work.links.length > 0 && (
-				<ScrollRegion
-					label={`${work.title} の関連リンク`}
-					className={css({
-						display: 'flex',
-						gap: '1',
-						maxWidth: 'max(116px, 48%)',
-						scrollbarWidth: 'none',
-						flexShrink: '0',
-					})}
-				>
-					{work.links.map(({ href, label }) => {
-						const icon = label === 'X' ? X_PATH : socialIcons[label.toLowerCase()];
-						return (
-							<ControlLink
-								key={href}
-								href={href}
-								target="_blank"
-								rel="noopener noreferrer"
-								aria-label={label}
-								title={label}
-								className={css({
-									display: 'inline-flex',
-									alignItems: 'center',
-									justifyContent: 'center',
-									gap: '1',
-									flexShrink: '0',
-									minWidth: '9',
-									height: '9',
-									paddingInline: '2',
-									borderRadius: 'md',
-									fontSize: 'sm',
-									fontWeight: '600',
-									_hover: { backgroundColor: 'bg.subtle' },
-									_focusVisible: { outlineOffset: '-2px' },
-								})}
-							>
-								<span data-btn-icon="" className={css({ display: 'flex' })}>
-									{icon ? (
-										<BrandGlyph d={icon} size={16} />
-									) : (
-										<MaterialSymbol
-											d={ARROW_FORWARD_PATH}
-											size={16}
-											className={css({ rotate: '-45deg' })}
-										/>
-									)}
-								</span>
-								{label !== 'X' && (
-									<span
-										className={css({ display: { base: 'none', lg: 'block' }, overflow: 'hidden' })}
-									>
-										<LinkLabel text={label} />
-									</span>
-								)}
-							</ControlLink>
-						);
-					})}
-				</ScrollRegion>
-			)}
-		</div>
-	);
-}
-
-function slideStride(row: HTMLElement) {
-	const first = row.firstElementChild;
-	return first
-		? first.getBoundingClientRect().width + Number.parseFloat(getComputedStyle(row).columnGap)
-		: 0;
-}
-
-function scrollIndexOf(row: HTMLElement, buffer: number, count: number) {
-	const stride = slideStride(row);
-	if (!stride) return null;
-	const position = Math.round(row.scrollLeft / stride) - buffer;
-	return { position, index: (position + count) % count };
-}
-
-function WorkThumbnail({
-	work,
-	index,
-	selected,
-	onSelect,
-}: {
-	work: HomeWork;
-	index: number;
-	selected: boolean;
-	onSelect: () => void;
-}) {
-	const hover = useControlHoverMotion({ frameTravel: true });
-	return (
-		<button
-			type="button"
-			ref={hover.rootRef}
-			onPointerEnter={hover.onPointerEnter}
-			onPointerLeave={hover.onPointerLeave}
-			aria-label={work.title}
-			aria-current={selected ? 'true' : undefined}
-			onClick={onSelect}
-			className={cx(
-				workFrame,
-				css({
-					flex: 'none',
-					width: 'var(--thumb)',
-					aspectRatio: '4 / 3',
-					scrollSnapAlign: 'center',
-					border: 'none',
-					padding: '0',
-					borderRadius: 'sm',
-					backgroundColor: 'transparent',
-					cursor: 'pointer',
-					opacity: 0.65,
-					_focusVisible: focusRing,
-					_hover: {
-						opacity: 1,
-						'& [data-work-frame]::after': {
-							animation: 'workColorSweep {durations.sweep} {easings.sweep}',
-						},
-					},
-					'&[aria-current]': { opacity: 1 },
-					'&[aria-current] [data-work-frame]': {
-						outline: '2px solid',
-						outlineColor: 'text.default',
-						outlineOffset: '2px',
-					},
-					animation: 'heroDetail 310ms ease-out backwards',
-				}),
-			)}
-			style={{ animationDelay: `${Math.min(index, 5) * 35}ms` }}
-		>
-			<span
-				data-work-frame=""
-				data-btn-char=""
-				className={css({
-					pointerEvents: 'none',
-					display: 'block',
-					width: '100%',
-					height: '100%',
-					overflow: 'hidden',
-					borderRadius: 'sm',
-					backgroundColor: 'bg.surface',
-				})}
-			>
-				<WorkCover work={work} thumbnail />
-			</span>
-		</button>
-	);
-}
-
-function WorkGallery({ works }: { works: readonly HomeWork[] }) {
-	const track = useRef<HTMLDivElement>(null);
-	const map = useRef<HTMLDivElement>(null);
-	const [current, setCurrent] = useState(0);
-	const count = works.length;
-	// One extra neighbour beyond each end keeps both edges filled during a wrap.
-	const buffer = count > 1 ? 2 : 0;
-	const slides = [...works.slice(count - buffer), ...works, ...works.slice(0, buffer)];
-	useEffect(() => {
-		const row = track.current;
-		if (!row || count < 2) return;
-		let timer: number;
-		const sync = () => {
-			const read = scrollIndexOf(row, buffer, count);
-			if (!read) return;
-			const { position, index } = read;
-			// The caption swaps its content when `current` changes. While the
-			// focus sits inside it, a swap can still remove the focused link
-			// (each work's related-link set differs), so the caption holds
-			// its work until the focus moves on.
-			if (!document.activeElement?.closest('[data-work-caption]')) setCurrent(index);
-			window.clearTimeout(timer);
-			if (position !== index) {
-				timer = window.setTimeout(() => {
-					row.scrollLeft = (index + buffer) * slideStride(row);
-				}, 140);
-			}
-		};
-		row.scrollLeft = buffer * slideStride(row);
-		row.addEventListener('scroll', sync);
-		return () => {
-			window.clearTimeout(timer);
-			row.removeEventListener('scroll', sync);
-		};
-	}, [count, buffer]);
-	useEffect(() => {
-		const strip = map.current;
-		const item = strip?.children[current];
-		if (!strip || !(item instanceof HTMLElement)) return;
-		const center = (behavior: ScrollBehavior) =>
-			strip.scrollTo({
-				left: item.offsetLeft + (item.offsetWidth - strip.clientWidth) / 2,
-				behavior,
-			});
-		center('smooth');
-		const resize = () => center('instant');
-		window.addEventListener('resize', resize);
-		return () => window.removeEventListener('resize', resize);
-	}, [current]);
-	return (
-		<section
-			id="works"
-			aria-labelledby="works-heading"
-			onBlur={(event) => {
-				// `sync` defers `setCurrent` while the focus sits inside the
-				// caption. Once the focus leaves it, catch the caption up to
-				// the scroll position that was held back — unless the focus
-				// is moving to another spot inside the caption itself.
-				const next = event.relatedTarget;
-				if (next instanceof Element && next.closest('[data-work-caption]')) return;
-				const row = track.current;
-				if (!row) return;
-				const read = scrollIndexOf(row, buffer, count);
-				if (read) setCurrent(read.index);
-			}}
-			className={css({
-				'--slide': { base: '82%', md: 'min(68%, 1000px)' },
-				display: 'grid',
-				gridTemplateColumns: 'minmax(0, 1fr)',
-				gap: { base: '3', md: '5' },
-				animation: 'heroDetail 420ms ease-out 800ms backwards',
-			})}
-		>
-			<h2 id="works-heading" className={css({ srOnly: true })}>
-				作品
-			</h2>
-			<ScrollRegion
-				ref={map}
-				label="作品を選択"
-				className={css({
-					'--thumb': { base: '52px', md: '72px' },
-					'--slots': { base: '3', md: '5' },
-					position: 'relative',
-					display: 'flex',
-					gap: '8px',
-					width: 'max-content',
-					// Leave a partial thumbnail at each edge when the selection is centered.
-					maxWidth: 'min(100%, calc((var(--thumb) + 8px) * var(--slots) + var(--thumb) * 0.5))',
-					marginInline: 'auto',
-					paddingBlock: '8px',
-					paddingInline: '4px',
-					scrollSnapType: 'x mandatory',
-					scrollbarWidth: 'none',
-				})}
-			>
-				{works.map((work, index) => (
-					<WorkThumbnail
-						key={work.slug}
-						work={work}
-						index={index}
-						selected={index === current}
-						onSelect={() => {
-							const row = track.current;
-							if (!row) return;
-							const adjacent = count > 2 && Math.abs(current - index) === count - 1;
-							const target = adjacent ? (index === 0 ? count : -1) : index;
-							row.scrollTo({
-								left: (buffer + target) * slideStride(row),
-								behavior: 'smooth',
-							});
-						}}
-					/>
-				))}
-			</ScrollRegion>
-			<ScrollRegion
-				ref={track}
-				label="作品ギャラリー"
-				className={css({
-					display: 'grid',
-					gridAutoFlow: 'column',
-					gridAutoColumns: '100%',
-					width: '100%',
-					marginInline: 'auto',
-					paddingInline: 'calc((100% - var(--slide)) / 2)',
-					gap: { base: '3', md: '5' },
-					scrollSnapType: 'x mandatory',
-					scrollbarWidth: 'none',
-					paddingBlock: '1',
-					animation: 'heroDetail 380ms ease-out 180ms backwards',
-				})}
-			>
-				{slides.map((work, index) => {
-					const duplicate = index < buffer || index >= count + buffer;
-					const side = index < buffer ? 'before' : duplicate ? 'after' : 'work';
-					return <WorkLink key={`${side}-${work.slug}`} work={work} duplicate={duplicate} />;
-				})}
-			</ScrollRegion>
-			{works[current] && <WorkCaption work={works[current]} />}
-		</section>
-	);
-}
-
-function HomeRoute() {
-	const data = Route.useLoaderData();
-	const [introComplete, setIntroComplete] = useState(false);
-	const { works } = data;
-	return (
-		// Issue #767 — the fixed companion occupies the bottom-right
-		// corner; the page reserves that corridor so its text never
-		// scrolls underneath. See `src/editorial/mascot/behavior/safe-area.ts`.
-		<div className={petSafeAreaStyle}>
 			<SkipLink />
 			<main
 				id="main"
 				className={css(PAGE_MEASURE_GRID, {
-					'& > #works, & > header': { gridColumn: '1 / -1' },
+					'& > header': { gridColumn: '1 / -1' },
+					// Direct links are positioned before the consent bar measures
+					// itself. Keep the offscreen hero's footprint stable while a
+					// section is targeted, without forcing the reader to scroll.
+					'&:has(> section:target) > header': {
+						minHeight: 'calc(100svh - clamp(3.75rem, 8svh, 5rem))',
+					},
 				})}
 			>
-				<HomeHero
-					onComplete={setIntroComplete}
-					background={works.flatMap((work) => (work.cover ? [work.cover] : []))}
-				/>
-				{works.length > 0 && <WorkGallery works={works} />}
+				<HomeHero />
 				<section id="github" aria-labelledby="github-heading" className={css(gridFlowGap3)}>
-					<h2 id="github-heading" className={css({ srOnly: true })}>
-						GitHub
-					</h2>
-					{PROFILE_CARDS.map((card) =>
-						introComplete ? (
-							<ProfileBand key={card.id} {...card} />
-						) : (
-							<div
-								key={card.id}
-								aria-hidden="true"
+					{/* Native picture dimensions reserve the bands even without JS.
+					    A direct visit must never depend on a hero animation finishing. */}
+					<h2 id="github-heading" className={css({ fontSize: 'md', fontWeight: 'bold' })}>
+						{github ? (
+							<a
+								href={github.url}
 								className={css({
-									aspectRatio: { base: 'var(--mobile-ratio)', md: 'var(--desktop-ratio)' },
+									display: 'inline-flex',
+									alignItems: 'center',
+									minHeight: '11',
+									textDecoration: 'underline',
+									textUnderlineOffset: '0.2em',
 								})}
-								style={
-									{
-										'--mobile-ratio': `400 / ${card.mobileHeight}`,
-										'--desktop-ratio': `800 / ${card.height}`,
-									} as React.CSSProperties
-								}
-							/>
-						),
-					)}
+							>
+								{ABOUT_DATA.identity.handle} の GitHub（@{github.description}）
+							</a>
+						) : (
+							'GitHub'
+						)}
+					</h2>
+					<ProfileBands />
 				</section>
-				<ReactionsWidget data={data.reactions} />
 				<HomeFooter />
 			</main>
-			<PetCompanion />
-		</div>
+		</>
 	);
 }

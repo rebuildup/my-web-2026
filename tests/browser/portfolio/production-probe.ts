@@ -2,6 +2,7 @@ import type { Page, Response } from '@playwright/test';
 import { CANONICAL_PRODUCTION_ORIGIN } from '../../../scripts/prod/smoke-routes.mjs';
 import { parseSnapshot } from '../../../src/portfolio/notion/contract.ts';
 import { publicProjects } from '../../../src/portfolio/notion/publish.ts';
+import { isPublishedProject } from '../../../src/i18n/router/publication.ts';
 import snapshot from '../../../src/portfolio/notion/snapshot.json' with { type: 'json' };
 
 // A D1-only entry has a public URL but no committed title. The detail
@@ -35,7 +36,10 @@ export async function publishedPortfolio(page: Page): Promise<Publication> {
 	}
 	// If both the page and the sitemap accidentally lose a published
 	// work, the independent release snapshot must still fail the probe.
-	for (const project of publicProjects(parsed)) {
+	// Issue #1781 — the sitemap and the index only carry the release
+	// publication selection, so the independent snapshot check is
+	// intersected with `publication.json` the same way the page is.
+	for (const project of publicProjects(parsed).filter((entry) => isPublishedProject(entry.slug))) {
 		const path = `/portfolio/${project.slug}`;
 		if (!index.has(path)) throw new Error(`Published work missing from sitemap: ${path}`);
 		index.set(path, project.title);
@@ -137,9 +141,28 @@ export async function observePortfolio(page: Page, index: Publication) {
 	}
 	const heading = page.getByRole('main').getByRole('heading', { level: 1 });
 	await heading.first().waitFor({ state: 'visible' });
+	// Client-side navigation can commit the URL before the detail route
+	// replaces the catalogue heading. Sampling the first visible h1 here
+	// reads the previous page's title, so wait for the expected detail
+	// heading before judging the destination.
+	const expectedTitle = first.title;
+	const reachedExpectedHeading = documentOk
+		? await page
+				.waitForFunction(
+					(title) => {
+						const headings = [...document.querySelectorAll('main h1')];
+						return headings.length === 1 && headings[0]?.textContent?.trim() === title;
+					},
+					expectedTitle,
+					{ timeout: 5_000 },
+				)
+				.then(() => true)
+				.catch(() => false)
+		: false;
 	const detailReached =
 		documentOk &&
+		reachedExpectedHeading &&
 		(await heading.count()) === 1 &&
-		(await heading.innerText()).trim() === first.title;
+		(await heading.innerText()).trim() === expectedTitle;
 	return { ...probes, titlesMatch: true, detailReached };
 }

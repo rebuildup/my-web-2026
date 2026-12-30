@@ -12,8 +12,8 @@ import { assembleActivityTimeline } from './assemble.ts';
  *
  *   - GitHub — the same public projection the Home status card uses
  *     (`getHomeGitHubActivity` → committed `github-activity.json`,
- *     or the fresher D1 snapshot the sync job pushes). Only
- *     `ReleaseEvent` feed rows become items; the adapter decides.
+ *     or the fresher D1 snapshot the sync job pushes). Only release
+ *     records become items, with feed rows used for legacy snapshots.
  *   - Portfolio — EVERY public+published project, read through the
  *     same `listPortfolioProjects` server function the `/portfolio`
  *     index uses, paged to exhaustion so the timeline is not a
@@ -94,8 +94,7 @@ function toWorkLike(project: PortfolioProject): PortfolioWorkLike {
 
 /**
  * The assembled timeline for `/activity`. `generatedAt` is the
- * route's clock — one instant for the whole assembly so the
- * 観測日 line can never disagree with itself.
+ * route's clock and the observation instant of the portfolio read.
  */
 export async function getActivityPageData(): Promise<ActivityTimeline> {
 	const generatedAt = new Date().toISOString();

@@ -96,7 +96,10 @@ import {
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 export const SNAPSHOT_PATH = join(REPO_ROOT, 'src/portfolio/notion/snapshot.json');
-export const SNAPSHOT_SCHEMA = 'portfolio-notion-snapshot.v1';
+// Issue #1473 — the ordered-body contract. Mirrors
+// `NOTION_SNAPSHOT_SCHEMA_V2` in `src/portfolio/notion/contract.ts`;
+// `tests/contract/content/mapper-parity.test.ts` pins the two together.
+export const SNAPSHOT_SCHEMA = 'portfolio-notion-snapshot.v2';
 
 /** Namespace every Notion-sourced object is stored under (`portfolio/` is public). */
 export const MEDIA_PREFIX = 'portfolio/notion/';
@@ -365,6 +368,12 @@ export function checkSnapshotShape(snapshot) {
 		return 'malformed content digest';
 	if (!Array.isArray(snapshot.records)) return 'records is not an array';
 	for (const [index, record] of snapshot.records.entries()) {
+		// v2 records carry the ordered body; a record without one is a
+		// v1 shape riding a v2 marker — refuse before the contract has
+		// to.
+		if (!Array.isArray(record?.body) || record.body.length === 0) {
+			return `record ${index} has no ordered body`;
+		}
 		const media = record?.media;
 		if (!Array.isArray(media)) return `record ${index} has no media array`;
 		if (media.length > 32) return `record ${index} has more than 32 media`;
@@ -537,6 +546,77 @@ function sniffImageContentType(bytes) {
 	if (bytes.length >= 12 && header(4, 8) === 'ftyp') {
 		const brand = header(8, 12);
 		if (brand === 'avif' || brand === 'avis') return 'image/avif';
+	}
+	return null;
+}
+
+/**
+ * Read intrinsic pixel dimensions from the same bytes the content type was
+ * sniffed from. Returns `{ width, height }` or `null` when the container
+ * does not state a size this parser understands — never a guess.
+ */
+export function sniffImageDimensions(bytes) {
+	const u16 = (o) => (bytes.length > o + 1 ? bytes.readUInt16LE(o) : null);
+	const u16be = (o) => (bytes.length > o + 1 ? bytes.readUInt16BE(o) : null);
+	const u32be = (o) => (bytes.length > o + 3 ? bytes.readUInt32BE(o) : null);
+	const header = (start, end) => bytes.subarray(start, end).toString('latin1');
+	if (bytes.length >= 24 && header(0, 4) === '\x89PNG' && header(12, 16) === 'IHDR') {
+		const width = u32be(16);
+		const height = u32be(20);
+		return width > 0 && height > 0 ? { width, height } : null;
+	}
+	if (bytes.length >= 10 && (header(0, 6) === 'GIF87a' || header(0, 6) === 'GIF89a')) {
+		const width = u16(6);
+		const height = u16(8);
+		return width > 0 && height > 0 ? { width, height } : null;
+	}
+	if (bytes.length >= 4 && bytes[0] === 0xff && bytes[1] === 0xd8) {
+		// JPEG: walk marker segments to the first SOF that carries dimensions.
+		let offset = 2;
+		while (offset + 9 < bytes.length) {
+			if (bytes[offset] !== 0xff) return null;
+			const marker = bytes[offset + 1];
+			if (marker === 0xd8 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) {
+				offset += 2;
+				continue;
+			}
+			const length = u16be(offset + 2);
+			if (length === null || length < 2) return null;
+			const isSof =
+				marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc;
+			if (isSof) {
+				const height = u16be(offset + 5);
+				const width = u16be(offset + 7);
+				return width > 0 && height > 0 ? { width, height } : null;
+			}
+			offset += 2 + length;
+		}
+		return null;
+	}
+	if (bytes.length >= 30 && header(0, 4) === 'RIFF' && header(8, 12) === 'WEBP') {
+		const chunk = header(12, 16);
+		if (chunk === 'VP8X') {
+			// Canvas size minus one, 24-bit little-endian at offset 24.
+			const width = 1 + (bytes[24] | (bytes[25] << 8) | (bytes[26] << 16));
+			const height = 1 + (bytes[27] | (bytes[28] << 8) | (bytes[29] << 16));
+			return { width, height };
+		}
+		if (chunk === 'VP8 ') {
+			// Lossy bitstream: start code at 23, dimensions at 26/28 (14 bits).
+			if (header(23, 26) !== '\x9d\x01\x2a') return null;
+			const width = u16(26) & 0x3fff;
+			const height = u16(28) & 0x3fff;
+			return width > 0 && height > 0 ? { width, height } : null;
+		}
+		if (chunk === 'VP8L') {
+			// Lossless: signature byte then 14-bit width/height minus one.
+			if (bytes[20] !== 0x2f) return null;
+			const bits = bytes.readUInt32LE(21);
+			const width = (bits & 0x3fff) + 1;
+			const height = ((bits >> 14) & 0x3fff) + 1;
+			return { width, height };
+		}
+		return null;
 	}
 	return null;
 }
@@ -755,7 +835,7 @@ export function defaultR2() {
  * or rewritten — a match only means the new record points at the object
  * that is already there.
  */
-async function buildReuseMap({ r2, target, env, keys }) {
+async function buildReuseMap({ r2, target, env, keys, retry = 2, backoffMs = 1000 }) {
 	const portfolioKeys = keys.filter((key) => key.startsWith('portfolio/'));
 	const reuse = new Map();
 	let objects = 0;
@@ -764,13 +844,23 @@ async function buildReuseMap({ r2, target, env, keys }) {
 		if (objects >= SCAN_MAX_OBJECTS || bytes >= SCAN_MAX_BYTES) {
 			throw new MediaIngestError('r2_scan_budget_exceeded');
 		}
-		let object;
-		try {
-			object = await r2.getObject(key, { target, env });
-		} catch {
-			throw new MediaIngestError('r2_scan_failed');
+		// The scan is ~200 serial CLI reads against the production API;
+		// a transient transport failure on any one of them must not
+		// abort the ingest (measured 2026-12-29: 12 `fetch failed` reads
+		// in one pass, all succeeding on retry). A persistent failure
+		// still fails closed as `r2_scan_failed`.
+		let buffer;
+		for (let attempt = 0; ; attempt += 1) {
+			try {
+				buffer = Buffer.from(await r2.getObject(key, { target, env }));
+				break;
+			} catch {
+				if (attempt >= retry) throw new MediaIngestError('r2_scan_failed');
+				if (backoffMs > 0) {
+					await new Promise((done) => setTimeout(done, backoffMs * 2 ** attempt));
+				}
+			}
 		}
-		const buffer = Buffer.from(object);
 		objects += 1;
 		bytes += buffer.byteLength;
 		const digest = createHash('sha256').update(buffer).digest('hex');
@@ -865,6 +955,7 @@ async function resolveMedia({ descriptors, fetchImpl, r2Target, env, r2, retry, 
 			bytes: outcome.bytes,
 			contentType: outcome.contentType,
 			ext: outcome.ext,
+			dimensions: sniffImageDimensions(outcome.bytes),
 			sha256: createHash('sha256').update(outcome.bytes).digest('hex'),
 			r2Key: '',
 		}));
@@ -878,7 +969,14 @@ async function resolveMedia({ descriptors, fetchImpl, r2Target, env, r2, retry, 
 	}
 	if (!Array.isArray(keys)) throw new MediaIngestError('r2_list_failed');
 
-	const reuse = await buildReuseMap({ r2, target: r2Target, env, keys });
+	const reuse = await buildReuseMap({
+		r2,
+		target: r2Target,
+		env,
+		keys,
+		retry,
+		backoffMs,
+	});
 	planMedia(items, keys, reuse);
 	return { failures: [], skipped, items, keys };
 }
@@ -1127,11 +1225,33 @@ export async function syncNotion({
 		}
 		for (const record of records) {
 			const list = byPage.get(record.pageId) ?? [];
+			// Issue #1473 — a `media` body block's `index` named the
+			// descriptor's position at map time. A policy-skipped image
+			// leaves `list` without its row, so the indices must be
+			// remapped onto the SURVIVING rows and the skipped block
+			// dropped — otherwise every later index dangles and the
+			// contract refuses the whole snapshot. A descriptor the
+			// mapper never emitted (`undefined`) is kept as-is: that is
+			// a mapper bug, and the contract fails closed on it.
+			const pageDescriptors = descriptors.filter(
+				(descriptor) => descriptor.pageId === record.pageId,
+			);
+			const remap = pageDescriptors.map((descriptor) =>
+				list.findIndex((item) => item.blockId === descriptor.blockId),
+			);
+			record.body = record.body.flatMap((block) => {
+				if (block.type !== 'media') return [block];
+				const next = remap[block.index];
+				if (next === -1) return [];
+				return [next === undefined ? block : { type: 'media', index: next }];
+			});
 			record.media = list.map((item) =>
 				toContractMedia(item, {
 					r2Key: item.r2Key,
 					contentType: item.contentType,
 					rights: item.rights,
+					width: item.dimensions?.width ?? null,
+					height: item.dimensions?.height ?? null,
 				}),
 			);
 		}

@@ -1,17 +1,17 @@
 {
-	"/portfolio/my-web-2026": {
+	"/portfolio/ugoita": {
 		"ogType": "article",
 		"ogSiteName": "rebuildup.dev",
 		"ogLocale": "ja_JP",
-		"ogTitle": "my-web-2026",
+		"ogTitle": "ugoita",
 		"ogDescription": "OGP card gate fixture project. Not real portfolio copy.",
-		"ogUrl": "https://rebuildup.dev/portfolio/my-web-2026",
+		"ogUrl": "https://rebuildup.dev/portfolio/ugoita",
 		"ogImage": "https://rebuildup.dev/og/default-card.png",
 		"ogImageAlt": "rebuildup.dev — 自分のメディアを持たない surface の既定カード。",
 		"ogImageWidth": "1200",
 		"ogImageHeight": "630",
 		"twitterCard": "summary_large_image",
-		"twitterTitle": "my-web-2026",
+		"twitterTitle": "ugoita",
 		"twitterDescription": "OGP card gate fixture project. Not real portfolio copy.",
 		"twitterImage": "https://rebuildup.dev/og/default-card.png"
 	},
@@ -20,7 +20,7 @@
 		"ogSiteName": "rebuildup.dev",
 		"ogLocale": "ja_JP",
 		"ogTitle": "Portfolio — rebuildup.dev",
-		"ogDescription": "主要な制作物、技術選定、設計、成果、振り返り。facet で絞り込み、各 project の詳細ページから repository / release / 解説へ。",
+		"ogDescription": "開発・映像・デザインの制作物を、作品名や種類から探せます。",
 		"ogUrl": "https://rebuildup.dev/portfolio",
 		"ogImage": "https://rebuildup.dev/og/default-card.png",
 		"ogImageAlt": "rebuildup.dev — 自分のメディアを持たない surface の既定カード。",
@@ -28,7 +28,7 @@
 		"ogImageHeight": "630",
 		"twitterCard": "summary_large_image",
 		"twitterTitle": "Portfolio — rebuildup.dev",
-		"twitterDescription": "主要な制作物、技術選定、設計、成果、振り返り。facet で絞り込み、各 project の詳細ページから repository / release / 解説へ。",
+		"twitterDescription": "開発・映像・デザインの制作物を、作品名や種類から探せます。",
 		"twitterImage": "https://rebuildup.dev/og/default-card.png"
 	},
 	"/about": {
@@ -36,7 +36,7 @@
 		"ogSiteName": "rebuildup.dev",
 		"ogLocale": "ja_JP",
 		"ogTitle": "木村友亮 / Yusuke Kimura — About",
-		"ogDescription": "ソフトウェアと映像・デザインを行き来しながら、作ったものを公開・運用まで持っていく developer / creator。",
+		"ogDescription": "Web アプリや映像を作っています。映像制作で使う After Effects のプラグインやスクリプトも開発・配布しています。",
 		"ogUrl": "https://rebuildup.dev/about",
 		"ogImage": "https://rebuildup.dev/og/default-card.png",
 		"ogImageAlt": "rebuildup.dev — 自分のメディアを持たない surface の既定カード。",
@@ -44,23 +44,7 @@
 		"ogImageHeight": "630",
 		"twitterCard": "summary_large_image",
 		"twitterTitle": "木村友亮 / Yusuke Kimura — About",
-		"twitterDescription": "ソフトウェアと映像・デザインを行き来しながら、作ったものを公開・運用まで持っていく developer / creator。",
-		"twitterImage": "https://rebuildup.dev/og/default-card.png"
-	},
-	"/keyboard": {
-		"ogType": "website",
-		"ogSiteName": "rebuildup.dev",
-		"ogLocale": "ja_JP",
-		"ogTitle": "キーボード配列 — 大西配列と Kanata",
-		"ogDescription": "macOS と Windows のキーボード設定を、実際のキー位置に沿って表示する read-only リファレンス。hidutil のベース差し替え、Kanata の HUB / 記号 / 自動化レイヤー、Space 長押しと Shift 長押しの分岐を確認できます。",
-		"ogUrl": "https://rebuildup.dev/keyboard",
-		"ogImage": "https://rebuildup.dev/og/default-card.png",
-		"ogImageAlt": "rebuildup.dev — 自分のメディアを持たない surface の既定カード。",
-		"ogImageWidth": "1200",
-		"ogImageHeight": "630",
-		"twitterCard": "summary_large_image",
-		"twitterTitle": "キーボード配列 — 大西配列と Kanata",
-		"twitterDescription": "macOS と Windows のキーボード設定を、実際のキー位置に沿って表示する read-only リファレンス。hidutil のベース差し替え、Kanata の HUB / 記号 / 自動化レイヤー、Space 長押しと Shift 長押しの分岐を確認できます。",
+		"twitterDescription": "Web アプリや映像を作っています。映像制作で使う After Effects のプラグインやスクリプトも開発・配布しています。",
 		"twitterImage": "https://rebuildup.dev/og/default-card.png"
 	},
 	"/": {
@@ -73,54 +57,24 @@
 	"/links": {
 		"ogType": "website",
 		"ogTitle": "リンク集 / Links — rebuildup.dev",
-		"ogDescription": "公開している外部アカウントとサイト内ページの一覧。連絡先は /contact の verified channel を参照。",
+		"ogDescription": "samuido の作品、配布先、公開プロフィールをまとめています。連絡は用件別の案内から確認できます。",
 		"ogUrl": "https://rebuildup.dev/links"
-	},
-	"/commission": {
-		"ogType": "website",
-		"ogTitle": "制作依頼 / Commission — rebuildup.dev",
-		"ogDescription": "Web 開発・アプリケーション開発・映像制作の依頼案内。受付状況と依頼時に必要な情報を掲載しています。",
-		"ogUrl": "https://rebuildup.dev/commission"
-	},
-	"/stack": {
-		"ogType": "website",
-		"ogTitle": "開発スタック / Stack — rebuildup.dev",
-		"ogDescription": "my-web-2026 を動かしている runtime・framework・データ層・開発ツールの一覧。version は package.json と profile.yaml から読み取り、各項目に根拠 source へのリンクを付けています。",
-		"ogUrl": "https://rebuildup.dev/stack"
-	},
-	"/activity": {
-		"ogType": "website",
-		"ogTitle": "活動タイムライン / Activity — rebuildup.dev",
-		"ogDescription": "GitHub のリリース、公開記事、Portfolio の公開作品を一つの時系列で読むページ。各項目はソースが記録した日付と出典を併記し、ソースごとの観測状態を表示します。",
-		"ogUrl": "https://rebuildup.dev/activity"
 	},
 	"/contact": {
 		"ogType": "website",
-		"ogTitle": "Contact — rebuildup.dev",
-		"ogDescription": "現在 re-verified されている contact channel だけを掲載しています。Channel は用途別に明示しています。",
+		"ogTitle": "お問い合わせ / Contact — rebuildup.dev",
+		"ogDescription": "samuido の開発・技術と映像・デザインの X プロフィール。制作依頼は受付を休止しています。",
 		"ogUrl": "https://rebuildup.dev/contact"
 	},
 	"/tools": {
 		"ogType": "website",
-		"ogTitle": "Tools — my-web-2026",
-		"ogDescription": "ブラウザで動く小さなツールの一覧。各ツールの内容と、開けるかどうかが分かります。",
+		"ogTitle": "ツール / Tools — rebuildup.dev",
+		"ogDescription": "文字数や行数、UTF-8のバイト数を確認できます。",
 		"ogUrl": "https://rebuildup.dev/tools",
 		"twitterCard": "summary"
 	},
-	"/tools/prototype": {
-		"ogUrl": "https://rebuildup.dev/tools/prototype"
-	},
-	"/projects/dotfiles": {
-		"ogType": "website",
-		"ogTitle": "dotfiles — rebuildup.dev",
-		"ogDescription": "開発マシンのユーザー設定、エージェント共通設定の固定、Infisical を介した実行時 secret 注入を担う rebuildup/dotfiles の公開紹介。OS とパッケージの provisioning を担う pc-setup との境界も説明します。",
-		"ogUrl": "https://rebuildup.dev/projects/dotfiles"
-	},
-	"/now": {
-		"ogType": "website",
-		"ogTitle": "現在地 / Where I am now — rebuildup.dev",
-		"ogDescription": "続けているプロジェクトの全件一覧。開始日・最終更新・活動量を出所付きで掲載しています。",
-		"ogUrl": "https://rebuildup.dev/now"
+	"/tools/text-counter": {
+		"ogUrl": "https://rebuildup.dev/tools/text-counter"
 	},
 	"/privacy": {
 		"ogType": "website",

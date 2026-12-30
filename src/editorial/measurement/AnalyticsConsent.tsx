@@ -64,7 +64,7 @@
  * not weakened by that split.
  */
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { Button } from '../primitives/controls/Button.tsx';
 import { infoTooltipTrigger } from '../primitives/controls/compact-surfaces.ts';
@@ -154,18 +154,20 @@ function useFocusOffset(element: HTMLElement | null) {
 /** Copy for the panel. Kept next to the markup so a wording change is one edit. */
 export const ANALYTICS_CONSENT_COPY = {
 	regionLabel: '解析の設定',
-	unsetDescription: 'このサイトではアクセス解析のため Google アナリティクスを使用しています。',
+	unsetDescription: 'Google アナリティクスでアクセスを解析してもよいですか？',
 	grantedDescription: 'アクセス解析は有効です。',
 	deniedDescription: 'アクセス解析は無効です。',
 	offSwitchDescription: 'ブラウザの「追跡しない」設定により無効です。',
-	storageBlockedDescription: 'ブラウザが保存領域を無効にしているため、設定を保存できませんでした。',
-	storageBlockedStatus: 'このセッションでは計測しません。',
+	storageBlockedDescription: '解析の設定を保存できませんでした。',
+	storageBlockedStatus:
+		'このページでは計測を停止しました。以前の同意が残っていると、再読み込み後に計測が再開する場合があります。ブラウザの保存設定を確認し、もう一度選んでください。',
 	storageUnavailableDescription:
 		'ブラウザの保存領域を利用できないため、設定を読み取れませんでした。設定を選ぶまで計測しません。',
 	grantLabel: '同意する',
 	denyLabel: '拒否する',
 	toggleLabel: '解析の設定',
 	infoLabel: 'アクセス解析について',
+	closeLabel: '閉じる',
 	detailDescription:
 		'送信されるのはページ情報・参照元・ブラウザや端末の情報です。保存項目・保持期間・削除方法は「データと保持期間」の通知に記載しています。',
 	grantedStatus: '有効',
@@ -234,6 +236,7 @@ export function AnalyticsConsentPanel({
 	onDecide,
 }: AnalyticsConsentPanelProps) {
 	const descriptionId = 'analytics-consent-description';
+	const details = useRef<HTMLDialogElement>(null);
 	// The band is measured so the document can reserve the space it
 	// occupies (Issue #395, SC 2.4.11), and it sits flush against the
 	// bottom of the viewport (Issue #783).
@@ -267,6 +270,10 @@ export function AnalyticsConsentPanel({
 			className={css({
 				position: 'fixed',
 				insetInline: 0,
+				containerType: 'inline-size',
+				maxHeight: '50dvh',
+				overflowY: 'auto',
+				overscrollBehavior: 'contain',
 				bottom: 0,
 				zIndex: '20',
 				backgroundColor: 'bg.surface',
@@ -280,6 +287,11 @@ export function AnalyticsConsentPanel({
 					marginInline: 'auto',
 					display: 'grid',
 					gridTemplateColumns: 'minmax(0, 1fr) max-content',
+					'@container (width < 20em)': {
+						gridTemplateColumns: 'minmax(0,1fr)',
+						rowGap: '2',
+						paddingBlock: '2',
+					},
 					columnGap: { base: '3', md: '8' },
 					alignItems: 'center',
 					// Extra room under the action row: the buttons' float
@@ -291,12 +303,7 @@ export function AnalyticsConsentPanel({
 				})}
 			>
 				<div className={css({ maxWidth: { lg: '68ch' } })}>
-					{/* The purpose stays visible — a consent ask has to say
-					    WHY it is asking before the visitor can answer. What
-					    is actually sent waits behind the info disclosure,
-					    the same separation the reactions guestbook card
-					    uses. The tooltip opens upward because the band is
-					    docked to the viewport's bottom edge. */}
+					{/* A native disclosure keeps the explanation available above a scrolling panel. */}
 					<p
 						id={descriptionId}
 						className={css({
@@ -305,71 +312,58 @@ export function AnalyticsConsentPanel({
 							fontFamily: 'sans',
 							fontSize: 'sm',
 							lineHeight: '1.7',
+							overflowWrap: 'anywhere',
+							'@container (width < 20em)': { lineHeight: '1.4' },
 							color: 'text.muted',
 						})}
 					>
 						{description}
-						<span
-							className={`group ${css({
-								position: { base: 'static', md: 'relative' },
-								display: 'inline-flex',
-								alignItems: 'center',
-								marginInlineStart: '1',
+						<button
+							type="button"
+							aria-label={ANALYTICS_CONSENT_COPY.infoLabel}
+							aria-haspopup="dialog"
+							aria-controls="analytics-consent-detail"
+							onClick={() => details.current?.showModal()}
+							className={css(infoTooltipTrigger, {
 								verticalAlign: 'middle',
-							})}`}
+								marginInlineStart: '1',
+							})}
 						>
-							<button
-								type="button"
-								aria-label={ANALYTICS_CONSENT_COPY.infoLabel}
-								aria-describedby="analytics-consent-detail"
-								className={css(infoTooltipTrigger)}
-							>
-								<MaterialSymbol d={INFO_PATH} size={14} />
-							</button>
-							<span
-								id="analytics-consent-detail"
-								className={css({
-									position: 'absolute',
-									bottom: '100%',
-									left: '0',
-									marginBlockEnd: '1.5',
-									width: 'max-content',
-									maxWidth: { base: 'calc(100vw - 2rem)', md: '80' },
-									paddingBlock: '2',
-									paddingInline: '3',
-									borderRadius: 'sm',
-									background: 'bg.accent',
-									color: 'text.inverse',
-									fontFamily: 'sans',
-									fontSize: 'xs',
-									lineHeight: '1.6',
-									textAlign: 'start',
-									whiteSpace: 'normal',
-									opacity: '0',
-									// Hidden tooltips must not swallow clicks on the
-									// copy beneath; shown ones stay hoverable so the
-									// pointer can cross onto the explanation (WCAG
-									// 1.4.13). `_before` bridges the margin gap so the
-									// hover path from button to tooltip never leaves
-									// the group.
-									pointerEvents: 'none',
-									transition: 'opacity 150ms',
-									_groupHover: { opacity: '1', pointerEvents: 'auto' },
-									_groupFocusWithin: { opacity: '1', pointerEvents: 'auto' },
-									_before: {
-										content: '""',
-										position: 'absolute',
-										top: '100%',
-										left: '0',
-										right: '0',
-										height: '1.5',
-									},
-								})}
-							>
-								{ANALYTICS_CONSENT_COPY.detailDescription}
-							</span>
-						</span>
+							<MaterialSymbol d={INFO_PATH} size={14} />
+						</button>
 					</p>
+					<dialog
+						ref={details}
+						id="analytics-consent-detail"
+						aria-label={ANALYTICS_CONSENT_COPY.infoLabel}
+						aria-describedby="analytics-consent-explanation"
+						className={css({
+							position: 'fixed',
+							inset: '0',
+							margin: 'auto',
+							width: 'min(30rem, 100vw - 2rem)',
+							maxHeight: '80dvh',
+							overflowY: 'auto',
+							padding: '4',
+							border: 'none',
+							borderRadius: 'md',
+							backgroundColor: 'bg.surface',
+							color: 'text.default',
+							fontFamily: 'sans',
+							fontSize: 'sm',
+							lineHeight: '1.5',
+							textAlign: 'start',
+							overflowWrap: 'anywhere',
+							'&::backdrop': { backgroundColor: 'rgba(0, 0, 0, 0.45)' },
+						})}
+					>
+						<Button variant="secondary" size="sm" onClick={() => details.current?.close()}>
+							{ANALYTICS_CONSENT_COPY.closeLabel}
+						</Button>
+						<p id="analytics-consent-explanation" className={css({ marginBlockStart: '4' })}>
+							{ANALYTICS_CONSENT_COPY.detailDescription}
+						</p>
+					</dialog>
 					{/* Status region: the decision and any storage failure are
 					    announced politely, and neither moves focus — a visitor who
 					    activated a button should keep their place in the page.
@@ -403,6 +397,14 @@ export function AnalyticsConsentPanel({
 						flexDirection: { base: 'column', sm: 'row' },
 						gap: '2',
 						justifySelf: 'end',
+						'@container (width < 20em)': {
+							flexDirection: 'row',
+							justifySelf: 'stretch',
+							justifyContent: 'end',
+							gap: '1',
+							'& > button': { flex: '1 1 0', minWidth: '0', paddingInline: '1' },
+							'& [data-btn-icon]': { display: 'none' },
+						},
 					})}
 				>
 					{offSwitch === null ? (

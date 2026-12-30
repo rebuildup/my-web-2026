@@ -1,4 +1,4 @@
-import { mergeCmsAuthoring } from './data/cms-merge.ts';
+import selection from '../i18n/router/publication.json';
 import type { PortfolioEnv, PortfolioLoader } from './data/contract.ts';
 import {
 	type ListPortfolioProjectsOptions,
@@ -21,6 +21,7 @@ import {
 	rowToProject,
 } from './data/schema.ts';
 import { composeMediaUrl } from './media/assets.ts';
+import { mergeCmsAuthoring } from './notion/cms-merge.ts';
 import { compareProjects } from './notion/publish.ts';
 import { notionProjects } from './notion/reader.ts';
 
@@ -43,9 +44,9 @@ import { notionProjects } from './notion/reader.ts';
  *
  * Public-visibility contract:
  *   This loader is **public-only**. It filters rows to
- *   `status='published' AND visibility='public'` and refuses to
- *   surface unlisted / draft / archived rows even when the
- *   caller passes a slug directly. Admin / preview surfaces that
+ *   selected slugs with `status='published' AND visibility='public'`
+ *   and refuses other rows even when the caller passes a slug directly.
+ *   Admin / preview surfaces that
  *   need broader visibility must build their own loader (NOT
  *   here — this module owns the public contract only).
  *
@@ -118,14 +119,12 @@ export function portfolioListQueryBudget(pageSize: number, cmsMerged = false): n
 /**
  * Loader construction options.
  *
- * `cmsProjects` exists for two reasons, and neither is a production
- * override: it is how a test reaches the merge path (the bundled snapshot
- * is empty until a Notion database is connected), and it keeps the source
- * of CMS rows at ONE place — the factory — instead of a module constant
- * every method reaches for.
+ * Fixtures can supply CMS rows and a release selection independently.
+ * The same publication and visibility rules apply to the injected rows.
  */
 export interface PortfolioLoaderOptions {
 	readonly cmsProjects?: readonly PortfolioProject[];
+	readonly publicationSlugs?: readonly string[];
 }
 
 export function createD1PortfolioLoader(
@@ -136,12 +135,25 @@ export function createD1PortfolioLoader(
 	// is what makes the merge testable: a caller (or a test) can hand in a
 	// fixed list instead of the bundled snapshot, and every method then
 	// exercises the same merge code the deployment runs.
-	const cms = options.cmsProjects ?? notionProjects();
+	const publicationSlugs = options.publicationSlugs ?? selection.projects;
+	const cms = (options.cmsProjects ?? notionProjects()).filter(
+		(project) =>
+			publicationSlugs.includes(project.slug) &&
+			project.status === 'published' &&
+			project.visibility === 'public',
+	);
 	return {
-		loadPortfolioProject: (slug) => loadPortfolioProjectImpl(env, slug, cms),
-		loadPortfolioAdjacent: (slug) => loadPortfolioAdjacentImpl(env, slug, cms),
-		listPortfolioProjects: (opts) => listPortfolioProjectsImpl(env, opts ?? {}, cms),
-		listPublishedProjectIndex: () => listPublishedProjectIndexImpl(env, cms),
+		loadPortfolioProject: (slug) =>
+			publicationSlugs.includes(slug)
+				? loadPortfolioProjectImpl(env, slug, cms)
+				: Promise.resolve(null),
+		loadPortfolioAdjacent: (slug) =>
+			publicationSlugs.includes(slug)
+				? loadPortfolioAdjacentImpl(env, slug, cms, publicationSlugs)
+				: Promise.resolve({ prev: null, next: null }),
+		listPortfolioProjects: (opts) =>
+			listPortfolioProjectsImpl(env, opts ?? {}, cms, publicationSlugs),
+		listPublishedProjectIndex: () => listPublishedProjectIndexImpl(env, cms, publicationSlugs),
 	};
 }
 
@@ -210,6 +222,7 @@ async function loadPortfolioAdjacentImpl(
 	env: PortfolioEnv,
 	slug: string,
 	cms: readonly PortfolioProject[],
+	publicationSlugs: readonly string[],
 ): Promise<PortfolioAdjacent> {
 	const db = env.DB;
 	if (!db) return adjacentFromSnapshot(slug, cms);
@@ -223,8 +236,10 @@ async function loadPortfolioAdjacentImpl(
 		const result = await db
 			.prepare(
 				`SELECT slug, title, pinned, display_order, updated_at, id FROM portfolio_project
-				 WHERE status = 'published' AND visibility = 'public'`,
+				 WHERE status = 'published' AND visibility = 'public'
+				   AND slug IN (SELECT value FROM json_each(?1))`,
 			)
+			.bind(JSON.stringify(publicationSlugs))
 			.all<
 				Pick<
 					PortfolioProjectRow,
@@ -281,7 +296,7 @@ async function loadPortfolioAdjacentImpl(
 			(pinned = ?1 AND display_order > ?2) OR
 			(pinned = ?1 AND display_order = ?2 AND updated_at < ?3) OR
 			(pinned = ?1 AND display_order = ?2 AND updated_at = ?3 AND id > ?4)
-		)
+		) AND slug IN (SELECT value FROM json_each(?5))
 		ORDER BY pinned DESC, display_order ASC, updated_at DESC, id ASC
 		LIMIT 1
 	`;
@@ -298,7 +313,7 @@ async function loadPortfolioAdjacentImpl(
 			(pinned = ?1 AND display_order < ?2) OR
 			(pinned = ?1 AND display_order = ?2 AND updated_at > ?3) OR
 			(pinned = ?1 AND display_order = ?2 AND updated_at = ?3 AND id < ?4)
-		)
+		) AND slug IN (SELECT value FROM json_each(?5))
 		ORDER BY pinned ASC, display_order DESC, updated_at ASC, id DESC
 		LIMIT 1
 	`;
@@ -306,11 +321,23 @@ async function loadPortfolioAdjacentImpl(
 	const [prevRow, nextRow] = await Promise.all([
 		db
 			.prepare(prevSql)
-			.bind(target.pinned, target.display_order, target.updated_at, target.id)
+			.bind(
+				target.pinned,
+				target.display_order,
+				target.updated_at,
+				target.id,
+				JSON.stringify(publicationSlugs),
+			)
 			.first<Pick<PortfolioProjectRow, 'slug' | 'title'>>(),
 		db
 			.prepare(nextSql)
-			.bind(target.pinned, target.display_order, target.updated_at, target.id)
+			.bind(
+				target.pinned,
+				target.display_order,
+				target.updated_at,
+				target.id,
+				JSON.stringify(publicationSlugs),
+			)
 			.first<Pick<PortfolioProjectRow, 'slug' | 'title'>>(),
 	]);
 
@@ -386,6 +413,7 @@ async function listPortfolioProjectsImpl(
 	env: PortfolioEnv,
 	opts: ListPortfolioProjectsOptions,
 	cms: readonly PortfolioProject[],
+	publicationSlugs: readonly string[],
 ): Promise<PortfolioListPage> {
 	const db = env.DB;
 	if (!db) {
@@ -431,11 +459,15 @@ async function listPortfolioProjectsImpl(
 			: '';
 		const stmt = db.prepare(`
 			SELECT * FROM portfolio_project
-			WHERE status = 'published' AND visibility = 'public'${cursorPredicate}
+			WHERE status = 'published' AND visibility = 'public'
+			  AND slug IN (SELECT value FROM json_each(?))${cursorPredicate}
 			ORDER BY pinned DESC, display_order ASC, updated_at DESC, id ASC
 			LIMIT ?
 		`);
-		const binds: Array<string | number> = after ? [...cursorBinds(after)] : [];
+		const binds: Array<string | number> = [
+			JSON.stringify(publicationSlugs),
+			...(after ? cursorBinds(after) : []),
+		];
 		binds.push(fetchLimit);
 		const page = await stmt.bind(...binds).all<PortfolioProjectRow>();
 		return page.results ?? [];
@@ -453,8 +485,10 @@ async function listPortfolioProjectsImpl(
 			? db
 					.prepare(
 						`SELECT slug FROM portfolio_project
-						 WHERE status = 'published' AND visibility = 'public'`,
+						 WHERE status = 'published' AND visibility = 'public'
+						   AND slug IN (SELECT value FROM json_each(?1))`,
 					)
+					.bind(JSON.stringify(publicationSlugs))
 					.all<Pick<PortfolioProjectRow, 'slug'>>()
 			: Promise.resolve(null),
 	]);
@@ -590,6 +624,7 @@ function emptyPage(): PortfolioListPage {
 async function listPublishedProjectIndexImpl(
 	env: PortfolioEnv,
 	cms: readonly PortfolioProject[],
+	publicationSlugs: readonly string[],
 ): Promise<readonly PortfolioProjectIndexEntry[]> {
 	const db = env.DB;
 	if (!db) {
@@ -599,8 +634,10 @@ async function listPublishedProjectIndexImpl(
 		.prepare(
 			`SELECT slug, updated_at, visibility, status FROM portfolio_project
 			 WHERE status = 'published' AND visibility = 'public'
+			   AND slug IN (SELECT value FROM json_each(?1))
 			 ORDER BY pinned DESC, display_order ASC, updated_at DESC, id ASC`,
 		)
+		.bind(JSON.stringify(publicationSlugs))
 		.all<Pick<PortfolioProjectRow, 'slug' | 'updated_at' | 'visibility' | 'status'>>();
 	const rows = result.results ?? [];
 	const entries: PortfolioProjectIndexEntry[] = [];

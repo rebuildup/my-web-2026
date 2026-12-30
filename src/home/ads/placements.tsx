@@ -61,7 +61,7 @@ export function AdTopBanner() {
 			imageSrc={preview('mic-level')}
 			imageAlt="Mic Level の画面。マイク入力レベルの目盛り表示。"
 			headline="マイクの音量、もう勘で合わせていませんか？"
-			sub="OBS と同じ目盛り。適正ゲインをその場で提案。"
+			sub="マイクを許可すると、5秒間の音量から調整の目安が分かります。"
 			ctaLabel="レベルを確認"
 			href="/tools/mic-level"
 		/>
@@ -99,7 +99,7 @@ export function AdToolCarousel({
 		{
 			imageSrc: preview('pomodoro'),
 			imageAlt: 'Pomodoro の画面。カウントダウンと作業・休憩スケジュール。',
-			title: 'Pomodoro — 作業と休憩のタイマー',
+			title: 'Pomodoro — 作業時間を計る',
 			domain: 'rebuildup.dev',
 			href: '/tools/pomodoro',
 		},
@@ -137,7 +137,7 @@ export function AdToolVideo() {
 		<AdVideo
 			imageSrc={preview('prototype')}
 			imageAlt="ProtoType のタイトル画面。Game Start とメニューが並ぶ。"
-			headline="3 分で始まる、ブラウザのタイピングゲーム"
+			headline="キーボードで遊ぶタイピングゲーム"
 			ctaLabel="今すぐプレイ"
 			href="/tools/prototype"
 		/>
@@ -170,7 +170,7 @@ export function AdToolRect() {
 		<AdRect
 			imageSrc={preview('prototype')}
 			imageAlt="ProtoType のタイトル画面。Game Start とメニューが並ぶ。"
-			headline="3 分で始まる、ブラウザのタイピングゲーム"
+			headline="キーボードで遊ぶタイピングゲーム"
 			ctaLabel="プレイする"
 			href="/tools/prototype"
 		/>
@@ -237,7 +237,7 @@ export function AdToolNative() {
 			imageSrc={preview('readmark')}
 			imageAlt="readmark のライブラリ画面。"
 			headline="PDF を、アプリなしで読む。"
-			description="ローカルファースト。文書は外へ出ません。"
+			description="文書は保存されません。次回はPDFを開き直してください。"
 			domain="rebuildup.dev"
 			href="/tools/readmark"
 		/>

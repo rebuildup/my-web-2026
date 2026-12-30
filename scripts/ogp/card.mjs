@@ -66,6 +66,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { PRODUCTION_BETTER_AUTH_URL } from '../_cloudflare/contract.mjs';
 import { escapeHtml } from '../lib/text/escape.mjs';
+import publicationSelection from '../../src/i18n/router/publication.json' with { type: 'json' };
 
 /** Canonical production origin (ADR-0014). Imported, not restated. */
 export const CANONICAL_ORIGIN = PRODUCTION_BETTER_AUTH_URL;
@@ -107,19 +108,20 @@ export const DESCRIPTION_MAX_LENGTH = 320;
  * instead of quietly outside it. `source` documents where the sample
  * segment comes from so a future deletion is traceable:
  *
- *   - `/portfolio/my-web-2026` — a published row in
- *     `src/portfolio/data/seed.ts` (the same slug the Playwright specs use).
- *   - `/tools/prototype` — an entry in `src/tools/manifest.json`
- *     (`same_origin_static`, so `/tools/<slug>` renders 200).
+ *   - `/portfolio/ugoita` — a slug in `src/i18n/router/publication.json`
+ *     `projects` (Issue #1781: only selection members render; every
+ *     other slug answers 404).
+ *   - `/tools/text-counter` — a slug in `src/i18n/router/publication.json`
+ *     `tools` (`same_origin_static`, so `/tools/<slug>` renders 200).
  */
 export const DYNAMIC_ROUTE_SAMPLES = Object.freeze({
 	'/portfolio/$slug': Object.freeze({
-		segment: 'my-web-2026',
-		source: 'src/portfolio/data/seed.ts',
+		segment: 'ugoita',
+		source: 'src/i18n/router/publication.json',
 	}),
 	'/tools/$slug': Object.freeze({
-		segment: 'prototype',
-		source: 'src/tools/manifest.json',
+		segment: 'text-counter',
+		source: 'src/i18n/router/publication.json',
 	}),
 });
 
@@ -197,7 +199,7 @@ export const INDEX_EXCLUSIONS = Object.freeze({
  * @typedef {Object} RouteInventoryEntry
  * @property {string} routeId            route identity (framework route id / URL path)
  * @property {string} file               module or generated file the route came from
- * @property {'public' | 'non-public'} kind
+ * @property {'public' | 'non-public' | 'unpublished'} kind
  * @property {boolean} dynamic           true when the id carries a `$param`
  * @property {{ segment: string, source: string } | null} sample
  * @property {string} path               canonical path (params substituted, no trailing slash)
@@ -215,7 +217,7 @@ export const INDEX_EXCLUSIONS = Object.freeze({
  * @typedef {Object} HeadObservation
  * @property {string} routeId
  * @property {string} path
- * @property {'public' | 'non-public' | 'not-found'} [surface]
+ * @property {'public' | 'non-public' | 'unpublished' | 'not-found'} [surface]
  * @property {number | null} [status]
  * @property {Array<Record<string, unknown>>} [tags]
  * @property {Record<string, string | null>} [head]
@@ -324,6 +326,27 @@ export function isNonPublicPath(path) {
 	return NON_PUBLIC_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
 }
 
+/**
+ * True when the release publication selection serves this route
+ * (Issue #1781, `src/i18n/router/publication.json` — the single
+ * publication contract). Mirrors `isPublishedPage` in
+ * `src/i18n/router/publication.ts`; dynamic routes are decided by
+ * their declared sample segment, which is the concrete URL the gate
+ * actually fetches.
+ */
+export function isPublishedInventoryRoute(path) {
+	const normalised = path.length > 1 ? path.replace(/\/+$/, '') : path;
+	if (normalised.startsWith('/portfolio/')) {
+		return (publicationSelection.projects ?? []).includes(normalised.slice('/portfolio/'.length));
+	}
+	if (normalised.startsWith('/tools/')) {
+		return (publicationSelection.tools ?? []).includes(normalised.slice('/tools/'.length));
+	}
+	if ((publicationSelection.pages ?? []).includes(normalised)) return true;
+	if (normalised === '/tools') return (publicationSelection.tools ?? []).length > 0;
+	return false;
+}
+
 /** True when a route id contains a `$param` segment. */
 export function isDynamicRouteId(routeId) {
 	return /\$[A-Za-z_][A-Za-z0-9_]*/.test(routeId);
@@ -384,7 +407,11 @@ export function buildInventory(routeModules, samples = DYNAMIC_ROUTE_SAMPLES) {
 			return {
 				routeId,
 				file,
-				kind: isNonPublicPath(path) ? 'non-public' : 'public',
+				kind: isNonPublicPath(path)
+					? 'non-public'
+					: isPublishedInventoryRoute(path)
+						? 'public'
+						: 'unpublished',
 				dynamic,
 				sample: sample ?? null,
 				path,
@@ -802,6 +829,23 @@ export function evaluateObservation(observation, inventoryEntry = null) {
 					'not-found.not-404',
 					observation,
 					`probe expected HTTP 404, received ${observation.status ?? 'no response'}`,
+				),
+			);
+		}
+		return findings;
+	}
+
+	if (surface === 'unpublished') {
+		// Unpublished policy (Issue #1781): the route exists in the
+		// router but the release selection does not serve it, so the
+		// only correct answer is 404. Anything else — a rendered
+		// document, a redirect, no answer — is a finding.
+		if (observation.status !== 404) {
+			findings.push(
+				finding(
+					'unpublished.not-404',
+					observation,
+					`unpublished route expected HTTP 404, received ${observation.status ?? 'no response'}`,
 				),
 			);
 		}

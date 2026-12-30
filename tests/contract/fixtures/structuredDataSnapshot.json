@@ -13,24 +13,24 @@
 				"https://361do.booth.pm/"
 			],
 			"alternateName": ["samuido"],
-			"description": "ソフトウェアと映像・デザインを行き来しながら、作ったものを公開・運用まで持っていく developer / creator。"
+			"description": "Web アプリや映像を作っています。映像制作で使う After Effects のプラグインやスクリプトも開発・配布しています。"
 		}
 	},
 	"portfolio": {
 		"creativeWork": {
 			"@context": "https://schema.org",
 			"@type": "CreativeWork",
-			"@id": "https://rebuildup.dev/portfolio/aulymo#creativework",
-			"name": "Aulymo — After Effects lyric motion tool",
-			"description": "After Effects で lyric motion を作るための tool。実装だけでなく productization / support / update まで経験。",
-			"url": "https://rebuildup.dev/portfolio/aulymo",
+			"@id": "https://rebuildup.dev/portfolio/ugoita#creativework",
+			"name": "ugoita",
+			"description": "構造化データゲートの fixture project。実 portfolio copy ではない。",
+			"url": "https://rebuildup.dev/portfolio/ugoita",
 			"author": {
 				"@type": "Person",
 				"@id": "https://rebuildup.dev/about#person",
 				"name": "木村友亮 / Yusuke Kimura",
 				"url": "https://rebuildup.dev/about"
 			},
-			"dateCreated": "2022",
+			"dateCreated": "2024",
 			"dateModified": "2026-01-02T00:00:00.000Z"
 		}
 	}

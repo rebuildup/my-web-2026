@@ -17,8 +17,7 @@ import { describe, expect, it } from 'vitest';
  *   - host documents (`/contact`, `/contact` 404 sibling) — baseline
  *   - the external boundary (`/api/v1/*`, incl. a 404 JSON error)
  *   - the admin surface (`/admin` redirect, `/admin/login`)
- *   - the Tool surfaces — shell route, artifact path, and the Tool
- *     that declares the microphone grant
+ *   - the selected Tool shell and the withheld microphone Tool
  *
  * The Tool ARTIFACT path is Static Assets territory in production, so
  * the Worker cannot prove that half; `public/_headers` + the
@@ -112,40 +111,36 @@ describe('security headers — admin surface (Issue #449)', () => {
 
 describe('security headers — Tool surfaces (Issue #449)', () => {
 	it('keeps a Tool with no declared grant on the host baseline', async () => {
-		const { status, headers } = await headersOf('/tools/prototype');
+		const { status, headers } = await headersOf('/tools/text-counter');
 		expect(status).toBe(200);
 		expect(headers.get('referrer-policy')).toBe('strict-origin-when-cross-origin');
 		expect(headers.get('permissions-policy')).toEqual(DENIED_BASELINE);
 	});
 
-	it('grants the microphone ONLY on the Tool that declares it', async () => {
-		// `mic-level` declares `delivery.iframe.allow: "microphone"`.
-		// The shell route is served by the SSR pipeline, so this is the
-		// container-side half of the grant that a browser can actually
-		// observe on the top-level document.
+	it('denies the microphone on the withheld Tool that declares it', async () => {
 		const { status, headers } = await headersOf('/tools/mic-level');
-		expect(status).toBe(200);
+		expect(status).toBe(404);
 		const policy = headers.get('permissions-policy') ?? '';
-		expect(policy).toContain('microphone=(self "https://rebuildup.dev")');
-		// Everything else stays denied — a grant is per feature.
+		expect(policy).toEqual(DENIED_BASELINE);
 		expect(policy).toContain('camera=()');
 		expect(policy).toContain('usb=()');
 	});
 
-	it('does not leak the grant onto a neighbouring Tool', async () => {
-		const { headers } = await headersOf('/tools/readmark');
+	it('does not leak the grant onto another withheld Tool', async () => {
+		const { status, headers } = await headersOf('/tools/readmark');
+		expect(status).toBe(404);
 		expect(headers.get('permissions-policy')).toEqual(DENIED_BASELINE);
 	});
 
-	it('keeps the grant scoped to the origin that served the request', async () => {
+	it('withholds the microphone Tool and its grant on a loopback origin too', async () => {
 		const res = await SELF.fetch('http://127.0.0.1:8787/tools/mic-level', { redirect: 'manual' });
-		expect(res.headers.get('permissions-policy')).toContain(
-			'microphone=(self "http://127.0.0.1:8787")',
-		);
+		expect(res.status).toBe(404);
+		expect(res.headers.get('permissions-policy')).toEqual(DENIED_BASELINE);
 	});
 
 	it('does not let a lookalike slug inherit the grant', async () => {
-		const { headers } = await headersOf('/tools/mic-level-2');
+		const { status, headers } = await headersOf('/tools/mic-level-2');
+		expect(status).toBe(404);
 		expect(headers.get('permissions-policy') ?? '').not.toContain('microphone=(self');
 	});
 });
@@ -221,8 +216,7 @@ describe('security header measurements for the PR report (Issue #449)', () => {
 			'/api/v1/does-not-exist',
 			'/admin',
 			'/admin/login',
-			'/tools/prototype',
-			'/tools/readmark',
+			'/tools/text-counter',
 			'/tools/mic-level',
 		];
 		const rows: Array<Record<string, string>> = [];
@@ -238,14 +232,12 @@ describe('security header measurements for the PR report (Issue #449)', () => {
 		}
 		console.log(`SECURITY_HEADERS_MEASUREMENT ${JSON.stringify(rows)}`);
 		expect(rows).toHaveLength(paths.length);
-		// One value is asserted as well as emitted, so the report is a
-		// test and not only a generator: the per-Tool grant is the one
-		// header whose value is not the deny baseline, and it must be
-		// scoped to the canonical production origin (ADR-0014).
 		const micLevel = rows.find((row) => row.path === '/tools/mic-level');
-		expect(micLevel?.['permissions-policy']).toContain('microphone=(self "https://rebuildup.dev")');
+		expect(micLevel?.status).toBe('404');
+		expect(micLevel?.['permissions-policy']).toContain('microphone=()');
 		expect(micLevel?.['x-content-type-options']).toBe('nosniff');
-		const readmark = rows.find((row) => row.path === '/tools/readmark');
-		expect(readmark?.['permissions-policy']).toContain('microphone=()');
+		const textCounter = rows.find((row) => row.path === '/tools/text-counter');
+		expect(textCounter?.status).toBe('200');
+		expect(textCounter?.['permissions-policy']).toContain('microphone=()');
 	});
 });

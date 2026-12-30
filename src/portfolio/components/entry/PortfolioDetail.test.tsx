@@ -8,10 +8,8 @@ import { PortfolioDetail } from './PortfolioDetail.tsx';
  *
  * Same contract as the card: the column mixes the role a person held
  * and the kind of work derived from the facets, and only the first one
- * belongs in it. The detail header shows the facet as its eyebrow word
- * (`· Video`) and as the pill, so a derived value would be a second,
- * weaker copy of a fact the page already states — and, for 5 of the
- * 64 derived values, a contradiction of the eyebrow.
+ * belongs in it. The detail header shows the facet as a pill, so a derived
+ * value would be a weaker copy of a fact the page already states.
  *
  * The component only sees a stored string, so these cases pin the
  * PUBLIC CONTRACT, not a live path: D1 declares `role` NOT NULL and
@@ -60,9 +58,8 @@ describe('PortfolioDetail — the role row (Issue #813)', () => {
 		// are.
 		const html = renderToStaticMarkup(<PortfolioDetail project={project()} adjacent={adjacent} />);
 		expect(html).not.toContain('>Role</dt>');
-		// The eyebrow word and the pill still name the work.
-		expect(html).toContain('· Video');
-		expect(html).toContain('>Video<');
+		expect(html).not.toContain('· Video');
+		expect(html.match(/>Video</g)).toHaveLength(1);
 		// Neither the derived value nor a kind-of-work label appears.
 		expect(html).not.toContain('Video production');
 		expect(html).not.toContain('>Kind</dt>');
@@ -93,5 +90,298 @@ describe('PortfolioDetail — the role row (Issue #813)', () => {
 			expect(html).toContain('>Period</dt>');
 			expect(html).toContain('2020 — 2021');
 		}
+	});
+});
+
+describe('PortfolioDetail — section labels', () => {
+	const link = {
+		id: 'l-1',
+		kind: 'repo' as const,
+		label: 'GitHub',
+		url: 'https://github.com/example/repo',
+		displayOrder: 0,
+	};
+	// The links section keeps only the links the hero does not already carry (the
+	// primary CTA and the playable facade's row are hero-presented),
+	// so the fixture needs a second, non-primary link for the section to render.
+	const secondaryLink = {
+		id: 'l-2',
+		kind: 'article' as const,
+		label: 'Write-up',
+		url: 'https://example.com/writeup',
+		displayOrder: 1,
+	};
+	it('renders nonempty sections without numbering, with links last', () => {
+		const html = renderToStaticMarkup(
+			<PortfolioDetail
+				project={project({
+					motivationMd: 'Why it exists.',
+					implementationMd: 'Built it.',
+					evidenceMd: 'Measured.',
+					links: [link, secondaryLink],
+				})}
+				adjacent={adjacent}
+			/>,
+		);
+		expect(html).not.toMatch(/>0\d<\/span>/);
+		expect([...html.matchAll(/id="portfolio-section-([^"]+)"/g)].map((match) => match[1])).toEqual([
+			'motivation',
+			'implementation',
+			'evidence',
+			'links',
+		]);
+	});
+
+	it('omits a body that only repeats the hero summary', () => {
+		const html = renderToStaticMarkup(
+			<PortfolioDetail
+				project={project({
+					summary: 'Same sentence.',
+					motivationMd: 'Same sentence.',
+					evidenceMd: 'Distinct evidence.',
+					links: [link, secondaryLink],
+				})}
+				adjacent={adjacent}
+			/>,
+		);
+		expect(html).not.toContain('id="portfolio-section-motivation"');
+		expect(html).toContain('Distinct evidence.');
+	});
+
+	it('shows only existing neighbours under a plain-language heading', () => {
+		const html = renderToStaticMarkup(
+			<PortfolioDetail
+				project={project()}
+				adjacent={{ prev: null, next: { slug: 'reel-2025', title: 'REEL 2025' } }}
+			/>,
+		);
+		const nav =
+			html.match(/<nav aria-labelledby="portfolio-section-adjacent"[\s\S]*?<\/nav>/)?.[0] ?? '';
+		expect(nav).toContain('ほかの作品');
+		expect(nav).toContain('href="/portfolio/reel-2025"');
+		expect(nav.match(/<li[ >]/g)).toHaveLength(1);
+		expect(nav).not.toMatch(/First project|Last project|Adjacent/);
+	});
+});
+
+describe('PortfolioDetail — ordered body (Issue #1473)', () => {
+	it('renders the v2 body in a labelled section without a generated heading', () => {
+		const html = renderToStaticMarkup(
+			<PortfolioDetail
+				project={project({
+					motivationMd: 'Section prose that must not render.',
+					evidenceMd: 'More section prose.',
+					bodyBlocks: [
+						{ type: 'heading', level: 2, text: 'はじめに' },
+						{ type: 'paragraph', markdown: 'Ordered body prose.' },
+						{ type: 'list', ordered: false, items: ['one', 'two'] },
+					],
+					links: [
+						{
+							id: 'l-1',
+							kind: 'repo',
+							label: 'GitHub',
+							url: 'https://github.com/example/repo',
+							displayOrder: 0,
+						},
+						{
+							id: 'l-2',
+							kind: 'article',
+							label: 'Write-up',
+							url: 'https://example.com/writeup',
+							displayOrder: 1,
+						},
+					],
+				})}
+				adjacent={adjacent}
+			/>,
+		);
+		expect(html).toContain('aria-label="作品本文"');
+		expect(html).not.toContain('記事 / Article');
+		expect(html).toContain('はじめに');
+		expect(html).toContain('Ordered body prose.');
+		expect(html).toContain('<span>one</span>');
+		// The six-section contract does not render beside the body.
+		expect(html).not.toContain('Section prose that must not render.');
+		expect(html).not.toContain('portfolio-section-motivation');
+		expect(html).not.toMatch(/>0\d<\/span>/);
+	});
+
+	it('renders a media block through the project media list and a YouTube video as a facade', () => {
+		const html = renderToStaticMarkup(
+			<PortfolioDetail
+				project={project({
+					media: [
+						{
+							id: 'm-1',
+							r2Key: 'portfolio/notion/aa.png',
+							contentType: 'image/png',
+							width: 800,
+							height: 600,
+							alt: 'Figure',
+							caption: 'A caption',
+							isCover: false,
+							displayOrder: 0,
+							url: 'https://media.example/portfolio/notion/aa.png',
+						},
+					],
+					bodyBlocks: [
+						{ type: 'media', r2Key: 'portfolio/notion/aa.png' },
+						{
+							type: 'video',
+							url: 'https://youtu.be/abcdefghijk',
+							label: 'Demo',
+						},
+					],
+				})}
+				adjacent={adjacent}
+			/>,
+		);
+		expect(
+			html.match(/<img\b[^>]*src="https:\/\/media\.example\/portfolio\/notion\/aa\.png"/g),
+		).toHaveLength(1);
+		expect(html).toContain('A caption');
+		// The YouTube body video embeds through the same facade contract.
+		expect(html).toContain('youtube-nocookie.com/embed/abcdefghijk');
+	});
+});
+
+describe('PortfolioDetail — hero/§07 link deduplication (Issue #1748 re-audit)', () => {
+	const repoLink = {
+		id: 'l-1',
+		kind: 'repo' as const,
+		label: 'GitHub',
+		url: 'https://github.com/example/repo',
+		displayOrder: 0,
+	};
+	const xLink = {
+		id: 'l-2',
+		kind: 'other' as const,
+		label: 'X',
+		url: 'https://x.com/example',
+		displayOrder: 1,
+	};
+	const videoLink = {
+		id: 'l-3',
+		kind: 'video' as const,
+		label: 'PV',
+		url: 'https://www.youtube.com/watch?v=abcdefghijk',
+		displayOrder: 2,
+	};
+
+	it.each([false, true])('keeps only the authored destinations (ordered=%s)', (ordered) => {
+		const html = renderToStaticMarkup(
+			<PortfolioDetail
+				project={project({
+					links: [repoLink, xLink],
+					bodyBlocks: [
+						{ type: 'link', url: repoLink.url, label: 'Authored repository' },
+						{ type: 'list', ordered, items: [`[Social](${xLink.url})`] },
+					],
+				})}
+				adjacent={adjacent}
+			/>,
+		);
+		expect(html.split(`href="${repoLink.url}"`)).toHaveLength(2);
+		expect(html.split(`href="${xLink.url}"`)).toHaveLength(2);
+		expect(html).toContain('Authored repository');
+		expect(html).toContain('Social');
+		expect(html).not.toContain('id="portfolio-section-links"');
+	});
+
+	it('retains repeated authored links and ignores code samples', () => {
+		const block = { type: 'link' as const, url: repoLink.url, label: 'Source' };
+		const html = renderToStaticMarkup(
+			<PortfolioDetail
+				project={project({
+					links: [repoLink, xLink],
+					bodyBlocks: [
+						block,
+						block,
+						{ type: 'list', ordered: false, items: [`\`[Example](${xLink.url})\``] },
+					],
+				})}
+				adjacent={adjacent}
+			/>,
+		);
+		expect(html.split(`href="${repoLink.url}"`)).toHaveLength(3);
+		expect(html.split(`href="${xLink.url}"`)).toHaveLength(2);
+	});
+
+	it('keeps generated links when the authored links are part of prose', () => {
+		const html = renderToStaticMarkup(
+			<PortfolioDetail
+				project={project({
+					links: [repoLink, xLink],
+					bodyBlocks: [
+						{ type: 'paragraph', markdown: `See [source](${repoLink.url}) for details.` },
+						{ type: 'list', ordered: false, items: [`Follow [social](${xLink.url}) for updates.`] },
+					],
+				})}
+				adjacent={adjacent}
+			/>,
+		);
+		expect(html.split(`href="${repoLink.url}"`)).toHaveLength(3);
+		expect(html.split(`href="${xLink.url}"`)).toHaveLength(3);
+	});
+
+	it('keeps repeated authored videos without adding a generated copy', () => {
+		const block = { type: 'video' as const, url: 'https://youtu.be/abcdefghijk', label: 'Demo' };
+		const html = renderToStaticMarkup(
+			<PortfolioDetail
+				project={project({ links: [videoLink], bodyBlocks: [block, block] })}
+				adjacent={adjacent}
+			/>,
+		);
+		expect(html.match(/<iframe\b/g)).toHaveLength(2);
+		expect(html).not.toContain('portfolio-section-links');
+	});
+
+	it('drops the Links chapter when its only row is the hero CTA', () => {
+		const html = renderToStaticMarkup(
+			<PortfolioDetail project={project({ links: [xLink] })} adjacent={adjacent} />,
+		);
+		// The X URL still renders — once, as the hero primary link.
+		expect(html).toContain('https://x.com/example');
+		expect(html).not.toContain('id="portfolio-section-links"');
+	});
+
+	it('keeps non-hero links in §07 and omits the hero-presented ones', () => {
+		const html = renderToStaticMarkup(
+			<PortfolioDetail
+				project={project({ links: [repoLink, xLink, videoLink] })}
+				adjacent={adjacent}
+			/>,
+		);
+		expect(html).toContain('id="portfolio-section-links"');
+		// repo is the primary CTA and the YouTube link backs the facade —
+		// neither repeats inside the section; only the X link remains.
+		const section = html.slice(html.indexOf('portfolio-section-links'));
+		expect(section).toContain('https://x.com/example');
+		expect(section).not.toContain('https://github.com/example/repo');
+		expect(section).not.toContain('youtube.com/watch');
+	});
+
+	it('renders the video facade instead of the cover figure when both exist', () => {
+		const media = {
+			id: 'm-1',
+			r2Key: 'portfolio/a-project/cover.webp',
+			url: 'https://media.example/cover.webp',
+			contentType: 'image/webp',
+			width: 1280,
+			height: 720,
+			alt: 'cover',
+			isCover: true,
+			caption: null,
+			displayOrder: 0,
+		};
+		const html = renderToStaticMarkup(
+			<PortfolioDetail
+				project={project({ links: [videoLink], media: [media] })}
+				adjacent={adjacent}
+			/>,
+		);
+		expect(html).toContain('youtube-nocookie.com/embed/abcdefghijk');
+		expect(html).not.toContain('media.example/cover.webp');
 	});
 });

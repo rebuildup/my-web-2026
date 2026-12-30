@@ -320,6 +320,9 @@ export const ROUTE_DIR_INERT_FILES = [
 	'src/routes/activity/Timeline.stories.tsx',
 	'src/routes/activity/assemble.ts',
 	'src/routes/activity/load.ts',
+	// Issue #1567 round 4 — pure selection logic for the /activity
+	// exploration controls; presentation state lives in Timeline.tsx.
+	'src/routes/activity/explore.ts',
 	// Issue #1522 — `/now`'s page composition, extracted from the route
 	// file on the same thin-route pattern as `/activity` (the route
 	// file keeps loader / head / chrome; this component is presentation
@@ -819,6 +822,52 @@ export function assertRouteCoverage(routeFiles) {
 	return { ok: findings.length === 0, findings };
 }
 
+function isSitePage({ classification, path }) {
+	return (
+		classification === 'public' &&
+		typeof path === 'string' &&
+		path !== '/admin' &&
+		!path.startsWith('/admin/')
+	);
+}
+
+function effectiveSurfaceDeclaration(entry, selection) {
+	if (!selection || !isSitePage(entry)) return entry;
+	const published =
+		entry.path === '/tools' ? selection.tools.length > 0 : selection.pages.includes(entry.path);
+	return published
+		? entry
+		: {
+				...entry,
+				classification: 'internal',
+				sitemap: false,
+				reason: 'Withheld from this release',
+			};
+}
+
+export function effectiveSurfaceDeclarations(selection) {
+	return SURFACE_DECLARATIONS.map((entry) => effectiveSurfaceDeclaration(entry, selection));
+}
+
+function releaseSelectionFindings(selection, projectSlugs, toolSlugs) {
+	const staticPages = SURFACE_DECLARATIONS.filter(isSitePage)
+		.map((entry) => entry.path)
+		.filter((path) => path !== '/tools');
+	return [
+		['page', selection.pages, staticPages],
+		['project', selection.projects, projectSlugs],
+		['tool', selection.tools, toolSlugs],
+	].flatMap(([kind, selected, available]) =>
+		selected
+			.filter((entry) => !available.includes(entry))
+			.map((entry) => ({
+				code: 'E014 selection-unresolved',
+				severity: 'error',
+				message: `Selected ${kind} "${entry}" does not resolve to a public, deliverable entry.`,
+			})),
+	);
+}
+
 /**
  * Build the publication surface from injected inputs.
  *
@@ -833,6 +882,7 @@ export function assertRouteCoverage(routeFiles) {
  *   - `portfolioSnapshot` parsed Notion portfolio snapshot
  *     (`src/portfolio/notion/snapshot.json`)
  *   - `toolsManifest` parsed `src/tools/manifest.json`
+ *   - `selection`    release publication list, omitted for generic inventories
  */
 export function buildSurface({
 	routeFiles,
@@ -843,16 +893,32 @@ export function buildSurface({
 	origin,
 	portfolioSnapshot,
 	toolsManifest,
+	selection,
 	workerEntrySource = '',
 }) {
 	const firstPartyDomain = firstPartyDomainOf(origin);
 	const coverage = assertRouteCoverage(routeFiles);
-	const portfolioSlugs = extractPortfolioPublishedSlugs(portfolioSnapshot);
-	const toolSlugs = extractIntegratedToolSlugs(toolsManifest);
+	const publishedPortfolioSlugs = extractPortfolioPublishedSlugs(portfolioSnapshot);
+	const integratedToolSlugs = extractIntegratedToolSlugs(toolsManifest);
+	const findings = [
+		...coverage.findings,
+		...(selection
+			? releaseSelectionFindings(selection, publishedPortfolioSlugs, integratedToolSlugs)
+			: []),
+	];
+	const portfolioSlugs = selection
+		? publishedPortfolioSlugs.filter((slug) => selection.projects.includes(slug))
+		: publishedPortfolioSlugs;
+	const toolSlugs = selection
+		? integratedToolSlugs.filter((slug) => selection.tools.includes(slug))
+		: integratedToolSlugs;
 
-	const surfaces = SURFACE_DECLARATIONS.map((declaration) => {
+	const surfaces = SURFACE_DECLARATIONS.map((sourceDeclaration) => {
+		const declaration = effectiveSurfaceDeclaration(sourceDeclaration, selection);
 		const urls = [];
-		if (typeof declaration.path === 'string') urls.push(declaration.path);
+		if (declaration === sourceDeclaration && typeof declaration.path === 'string') {
+			urls.push(declaration.path);
+		}
 		if (declaration.dynamic === 'portfolio-projects') {
 			for (const slug of portfolioSlugs) urls.push(`/portfolio/${slug}`);
 		}
@@ -879,10 +945,30 @@ export function buildSurface({
 	// Static Assets serve out of `public/**`. The sitemap list stays a
 	// separate concept; this is the set whose shrinkage is an accident.
 	const staticAssetPages = staticAssetPublicPaths(publicFiles);
+	const toolAssetPages = selection
+		? (toolsManifest?.tools ?? [])
+				.filter(
+					(tool) => toolSlugs.includes(tool.slug) && tool.delivery?.kind === 'same_origin_static',
+				)
+				.map((tool) => tool.delivery.entry_html)
+				.filter((path) => typeof path === 'string')
+		: [];
+	if (selection) {
+		for (const file of publicFiles) {
+			const path = file.replace(/^public\//, '');
+			if (!path.startsWith('tools/')) continue;
+			findings.push({
+				code: 'E015 tool-asset-outside-build',
+				severity: 'error',
+				message: `Static Tools asset "/${path}" must come from the selected Tool build, not public/.`,
+			});
+		}
+	}
 	const publicUrls = [
 		...new Set([
 			...surfaces.filter((s) => s.classification === 'public').flatMap((s) => s.urls),
 			...staticAssetPages,
+			...toolAssetPages,
 		]),
 	].sort();
 
@@ -915,7 +1001,7 @@ export function buildSurface({
 		externalBoundaryPrefixes:
 			workerEntrySource.length > 0 ? extractExternalBoundaryPrefixes(workerEntrySource) : [],
 		toolSourcesMissing: [...toolSourcesMissing].sort(),
-		findings: coverage.findings,
+		findings,
 		surfaces,
 		sitemap,
 		publicUrls,

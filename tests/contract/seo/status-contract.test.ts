@@ -61,11 +61,12 @@ import { applyPortfolioSchema, seedPortfolioRow } from '../fixtures/portfolio-d1
 const WORKER = 'https://example.com';
 
 /** Slugs seeded below; each one is a distinct publication state. */
-const PUBLISHED_SLUG = 'seo-status-published-row';
+const PUBLISHED_SLUG = 'ube-kosen-map';
 const DRAFT_SLUG = 'seo-status-draft-row';
 const UNLISTED_SLUG = 'seo-status-unlisted-row';
 const ARCHIVED_SLUG = 'seo-status-archived-row';
 const UNKNOWN_SLUG = 'seo-status-never-published-row';
+const WITHHELD_SLUG = 'seo-status-withheld-public-row';
 
 /** Grammar-violating slug (`SLUG_REGEX` requires lowercase alnum + `-`). */
 const INVALID_SLUG = 'NOT_A_VALID_SLUG';
@@ -73,8 +74,7 @@ const INVALID_SLUG = 'NOT_A_VALID_SLUG';
 /** A route the file router does not know. */
 const UNMATCHED_PATH = '/this-route-does-not-exist-419';
 
-/** Repeated `facets`: the route's search schema expects one string. */
-const INVALID_QUERY_PATH = '/portfolio?facets=a&facets=b';
+const REPEATED_FILTER_PATH = '/portfolio?facets=video&facets=design';
 
 /** Case under test, resolved from the shared contract by id. */
 function contract(id: string) {
@@ -104,6 +104,7 @@ beforeAll(async () => {
 	await applyD1Migrations(env.DB, REACTIONS_MIGRATIONS);
 	await applyPortfolioSchema(env.DB);
 	await seedPortfolioRow(env.DB, PUBLISHED_SLUG);
+	await seedPortfolioRow(env.DB, WITHHELD_SLUG);
 	await seedPortfolioRow(env.DB, DRAFT_SLUG, { visibility: 'draft' });
 	await seedPortfolioRow(env.DB, UNLISTED_SLUG, { visibility: 'unlisted' });
 	await seedPortfolioRow(env.DB, ARCHIVED_SLUG, { status: 'archived' });
@@ -120,6 +121,16 @@ describe('public documents answer 200 and stay indexable (#419)', () => {
 	it('public-contact', async () => expectCase('public-contact', '/contact'));
 	it('public-privacy', async () => expectCase('public-privacy', '/privacy'));
 	it('public-portfolio-index', async () => expectCase('public-portfolio-index', '/portfolio'));
+	it('portfolio-repeated-facets', async () => {
+		const first = await SELF.fetch(WORKER + REPEATED_FILTER_PATH, { redirect: 'manual' });
+		expect(first.status).toBe(307);
+		const canonical = new URL(first.headers.get('location') ?? '', WORKER);
+		expect(canonical.origin).toBe(new URL(WORKER).origin);
+		expect(canonical.pathname).toBe('/portfolio');
+		expect(canonical.searchParams.getAll('facets')).toEqual(['video,design']);
+		await first.body?.cancel();
+		await expectCase('portfolio-repeated-facets', canonical.pathname + canonical.search);
+	});
 	it('public-tools-index', async () => expectCase('public-tools-index', '/tools'));
 	it('public-design-system', async () => expectCase('public-design-system', '/design-system'));
 	it('public-keyboard', async () => expectCase('public-keyboard', '/keyboard'));
@@ -140,7 +151,7 @@ describe('public documents answer 200 and stay indexable (#419)', () => {
  * noindex (Issue #423).
  */
 describe('200 but noindex (#419)', () => {
-	it('tool-detail-noindex', async () => expectCase('tool-detail-noindex', '/tools/prototype'));
+	it('tool-detail-noindex', async () => expectCase('tool-detail-noindex', '/tools/text-counter'));
 	it('admin-login-anonymous', async () => expectCase('admin-login-anonymous', '/admin/login'));
 });
 
@@ -173,7 +184,7 @@ describe('unpublished portfolio content is not served and not indexable (#419)',
 		// in `/portfolio` would still be one link away from a crawler.
 		const res = await SELF.fetch(`${WORKER}/portfolio`, { redirect: 'manual' });
 		const html = await res.text();
-		for (const slug of [DRAFT_SLUG, UNLISTED_SLUG, ARCHIVED_SLUG]) {
+		for (const slug of [DRAFT_SLUG, UNLISTED_SLUG, ARCHIVED_SLUG, WITHHELD_SLUG]) {
 			expect(html, `${slug} must not be linked from /portfolio`).not.toContain(slug);
 		}
 		expect(html).toContain(PUBLISHED_SLUG);
@@ -187,9 +198,12 @@ describe('unpublished portfolio content is not served and not indexable (#419)',
 		expect(res.headers.get('content-type')).toContain('application/xml');
 		// The one row that may be advertised.
 		expect(xml).toContain(`<loc>${CANONICAL_ORIGIN}/portfolio/${PUBLISHED_SLUG}</loc>`);
-		for (const slug of [DRAFT_SLUG, UNLISTED_SLUG, ARCHIVED_SLUG, UNKNOWN_SLUG]) {
+		for (const slug of [DRAFT_SLUG, UNLISTED_SLUG, ARCHIVED_SLUG, UNKNOWN_SLUG, WITHHELD_SLUG]) {
 			expect(xml, `${slug} must not appear in sitemap.xml`).not.toContain(slug);
 		}
+		expect(xml).not.toContain('/design-system');
+		expect(xml).not.toContain('/tools/prototype');
+		expect(xml).toContain(`<loc>${CANONICAL_ORIGIN}/tools</loc>`);
 	});
 });
 
@@ -200,9 +214,6 @@ describe('failure surfaces answer with their own status (#419)', () => {
 
 	it('tools-unknown-slug-not-found', async () =>
 		expectCase('tools-unknown-slug-not-found', '/tools/no-such-tool-slug-419'));
-
-	it('portfolio-invalid-query-input-failure', async () =>
-		expectCase('portfolio-invalid-query-input-failure', INVALID_QUERY_PATH));
 
 	it('admin-invitations-accept-invalid-token', async () =>
 		expectCase(

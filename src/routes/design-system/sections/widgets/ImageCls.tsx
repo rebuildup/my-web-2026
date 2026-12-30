@@ -78,8 +78,7 @@ export function ImageCls() {
 	return (
 		<div className={css(vStackGap10)}>
 			<p className={css(noteSansMd)}>
-				Issue #486 の計測対象。実運用の <code>PortfolioMediaFigure</code> を固定データで描画し、
-				下の 4 セルが「予約済みの枠」を保つかを E2E で実測する。
+				作品ページと同じ画像の表示方法を使い、読み込み前後で枠の大きさを比べます。
 			</p>
 			<div
 				className={css({

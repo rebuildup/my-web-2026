@@ -1,8 +1,9 @@
-import { type ReactEventHandler, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { css, cx } from '../../../../styled-system/css';
 import { Stack } from '../../../editorial/primitives/layout/Flow.tsx';
 import { eyebrowMonoXsLoose } from '../../../editorial/primitives/type/shared-styles.ts';
 import type { PortfolioMedia as PortfolioMediaData } from '../../data/schema.ts';
+import coverSizes from '../../media/cover-sizes.json';
 
 /**
  * Render a single portfolio media asset.
@@ -12,14 +13,9 @@ import type { PortfolioMedia as PortfolioMediaData } from '../../data/schema.ts'
  * configured (Decision 5); the placeholder is part of the public
  * surface, not an error state.
  *
- * Image load failures are also rendered through the placeholder
- * branch — when an `<img>` fires its `error` event (network
- * failure, 404 on the custom domain, an unsupported content
- * type, …) we flip React state to `errored` and the next render
- * emits the styled frame instead of the broken-image glyph. The
- * `<figure role="img" aria-label>` keeps the alt text reachable
- * for assistive tech, and the same aspect-ratio frame keeps the
- * page layout from collapsing.
+ * A failed request leaves a named, stable placeholder with the caption.
+ * A single retry can recover a transient failure, including an error
+ * that fired before hydration. A URL change starts a fresh lifetime.
  *
  * Reserved box (Issue #486)
  * -------------------------
@@ -62,6 +58,8 @@ import type { PortfolioMedia as PortfolioMediaData } from '../../data/schema.ts'
 export interface PortfolioMediaProps {
 	media: PortfolioMediaData;
 	loading?: 'eager' | 'lazy';
+	/** Reserve a distant gallery cover until it is within one row of the viewport. */
+	deferOffscreen?: boolean;
 	className?: string;
 	/**
 	 * Issue #1556 — the index card renders the caption's content
@@ -76,10 +74,9 @@ export interface PortfolioMediaProps {
 	 *
 	 * The `/portfolio` list card needs every thumbnail box to be the
 	 * same shape so the covers line up on the grid: the box ratio is
-	 * then a layout decision (`16 / 9`, passed by the card) rather
-	 * than a property of whatever bitmap happens to be the cover, and
-	 * `object-fit: cover` crops the bitmap into it instead of
-	 * stretching it.
+	 * then a layout decision (`16 / 9`, passed by the card). Both frames
+	 * and intrinsic views preserve the entire work, including the edges
+	 * of artwork and application screenshots.
 	 *
 	 * The Issue #486 reservation contract is unchanged and gets
 	 * stronger: `width` / `height` attributes are still emitted from
@@ -91,6 +88,25 @@ export interface PortfolioMediaProps {
 	 * swap still cannot move the layout.
 	 */
 	frameAspectRatio?: string;
+}
+
+// The layout index needs only the project and upload identifier. Do
+// not bundle camera filenames, timestamps or an alternative URL catalogue.
+// Notion keys are content-addressed. The original Aulymo posters use
+// stable, distinct names. No key here grants access to storage.
+const observed: Readonly<Record<string, readonly number[]>> = coverSizes;
+
+function sizeKey(key: string) {
+	const upload = /^portfolio\/([^/]+)\/[^/]+\/media_\d{13}_([a-z0-9]{9}|[a-z0-9]{32})-[^/]+$/.exec(
+		key,
+	);
+	if (upload) return `${upload[1]}/${upload[2]}`;
+	// A 96-bit content prefix uniquely identifies the measured objects
+	// for layout. Full keys are always used for loading and publication.
+	if (/^portfolio\/notion\/[a-f0-9]{64}\.[a-z]+$/.test(key)) {
+		return key.slice('portfolio/'.length, 'portfolio/notion/'.length + 24);
+	}
+	return key.startsWith('portfolio/aulymo-') ? key.slice('portfolio/'.length) : '';
 }
 
 /**
@@ -106,63 +122,138 @@ export interface PortfolioMediaProps {
  */
 function intrinsicSize(media: PortfolioMediaData): { width: number; height: number } | null {
 	const { width, height } = media;
-	if (width === null || height === null) return null;
+	if (width === null || height === null) {
+		const key = sizeKey(media.r2Key);
+		const pair = Object.hasOwn(observed, key) ? observed[key] : null;
+		return pair?.[0] && pair[1] ? { width: pair[0], height: pair[1] } : null;
+	}
 	if (!Number.isInteger(width) || !Number.isInteger(height)) return null;
 	if (width <= 0 || height <= 0) return null;
 	return { width, height };
 }
 
-/** CSS `aspect-ratio` value for the media box, or `undefined` when unknown. */
-function boxAspectRatio(media: PortfolioMediaData): string | undefined {
-	const size = intrinsicSize(media);
-	return size ? `${size.width} / ${size.height}` : undefined;
+export function PortfolioMediaFigure(props: PortfolioMediaProps) {
+	const { media } = props;
+	// Defer only the distant, caption-free covers with a stable slot.
+	// The title, destination and document order are always in the HTML.
+	if (
+		props.deferOffscreen &&
+		props.withCaption === false &&
+		media.url &&
+		props.loading !== 'eager'
+	) {
+		const size = intrinsicSize(media);
+		const ratio = props.frameAspectRatio ?? (size ? `${size.width} / ${size.height}` : undefined);
+		if (ratio) return <NearbyCover key={media.url} {...props} ratio={ratio} />;
+	}
+	return <MediaRequest key={media.url} {...props} />;
 }
 
-export function PortfolioMediaFigure({
+function NearbyCover({ ratio, ...props }: PortfolioMediaProps & { ratio: string }) {
+	const slot = useRef<HTMLDivElement>(null);
+	const [nearby, setNearby] = useState(false);
+
+	useEffect(() => {
+		if (nearby) return;
+		const node = slot.current;
+		if (!node || typeof IntersectionObserver !== 'function') {
+			setNearby(true);
+			return;
+		}
+		const reveal = () => setNearby(true);
+		const observer = new IntersectionObserver(
+			(entries) => {
+				if (entries.some((entry) => entry.isIntersecting)) reveal();
+			},
+			{ rootMargin: '180px 0px' },
+		);
+		observer.observe(node);
+		const link = node.closest('a');
+		link?.addEventListener('focus', reveal);
+		window.addEventListener('beforeprint', reveal);
+		return () => {
+			observer.disconnect();
+			link?.removeEventListener('focus', reveal);
+			window.removeEventListener('beforeprint', reveal);
+		};
+	}, [nearby]);
+
+	if (nearby) return <MediaRequest {...props} />;
+	return (
+		<div
+			ref={slot}
+			style={{ aspectRatio: ratio }}
+			className={cx(
+				css({ width: '100%', minWidth: '0', backgroundColor: 'bg.subtle' }),
+				props.className,
+			)}
+		>
+			<noscript>
+				<MediaRequest {...props} />
+			</noscript>
+		</div>
+	);
+}
+
+function MediaRequest({
 	media,
 	loading = 'lazy',
 	className,
 	frameAspectRatio,
 	withCaption = true,
 }: PortfolioMediaProps) {
-	const [errored, setErrored] = useState(false);
+	const [request, setRequest] = useState<'initial' | 'waiting' | 'retry' | 'unavailable'>(
+		'initial',
+	);
 	const imgRef = useRef<HTMLImageElement>(null);
-	const handleError: ReactEventHandler<HTMLImageElement> = () => {
-		setErrored(true);
-	};
-	// An `<img>` whose request fails BEFORE hydration fires its `error`
-	// event while no React handler is attached yet — the SSR markup would
-	// keep carrying the browser's broken-image glyph (alt text and all)
-	// for the page's whole life. On mount, an img that already finished
-	// loading with no natural width IS a failed load: retire it to the
-	// same placeholder branch a post-hydration `onError` would take.
+
 	useEffect(() => {
+		if (request === 'waiting') {
+			const timer = window.setTimeout(() => setRequest('retry'), 1000);
+			return () => window.clearTimeout(timer);
+		}
 		const img = imgRef.current;
-		if (img?.complete && img.naturalWidth === 0) setErrored(true);
-	}, []);
+		// SSR images may fail before React attaches an error listener.
+		if (img?.complete && img.naturalWidth === 0) {
+			setRequest(request === 'initial' ? 'waiting' : 'unavailable');
+		}
+	}, [request]);
 
 	const size = intrinsicSize(media);
 	// Issue #912: a frame ratio, when given, is the box decision — it
 	// wins over the row's intrinsic ratio for BOTH branches below, so
 	// the loaded image and the placeholder paint the same box.
-	const aspectRatio = frameAspectRatio ?? boxAspectRatio(media);
+	const aspectRatio = frameAspectRatio ?? (size ? `${size.width} / ${size.height}` : undefined);
+	const caption =
+		withCaption && media.caption ? (
+			<figcaption className={captionStyle}>{media.caption}</figcaption>
+		) : null;
 
-	if (media.url === null || errored) {
+	if (media.url === null || request === 'waiting' || request === 'unavailable') {
 		// An empty alt is a DECORATIVE image (the mapper's contract: no
 		// caption → decorative). A `role="img"` figure with an empty
 		// `aria-label` is invalid HTML (`html.bad-value`), so a
 		// placeholder for a decorative row is a presentational frame —
 		// the visible "placeholder" text is its whole content.
 		const named = media.alt.trim().length > 0;
-		return (
-			<figure
+		const unavailable = '画像を表示できません';
+		const Frame = caption ? 'div' : 'figure';
+		const placeholder = (
+			<Frame
 				role={named ? 'img' : undefined}
-				aria-label={named ? media.alt : undefined}
-				className={cx(mediaFrameStyle, className)}
+				aria-label={named ? `${media.alt}（${unavailable}）` : undefined}
+				className={cx(mediaFrameStyle, caption ? undefined : className)}
 				style={aspectRatio ? { aspectRatio } : undefined}
 			>
-				<span className={mediaFrameLabel}>placeholder</span>
-			</figure>
+				<span className={mediaFrameLabel}>{unavailable}</span>
+			</Frame>
+		);
+		if (!caption) return placeholder;
+		return (
+			<Stack as="figure" gap="2" className={cx(css({ margin: '0' }), className)}>
+				{placeholder}
+				{caption}
+			</Stack>
 		);
 	}
 
@@ -176,13 +267,11 @@ export function PortfolioMediaFigure({
 				height={size?.height}
 				loading={loading}
 				decoding="async"
-				onError={handleError}
-				className={cx(imageStyle, frameAspectRatio ? frameCropStyle : undefined)}
+				onError={() => setRequest(request === 'initial' ? 'waiting' : 'unavailable')}
+				className={imageStyle}
 				style={aspectRatio ? { aspectRatio } : undefined}
 			/>
-			{withCaption && media.caption ? (
-				<figcaption className={captionStyle}>{media.caption}</figcaption>
-			) : null}
+			{caption}
 		</Stack>
 	);
 }
@@ -201,6 +290,7 @@ const mediaFrameStyle = css({
 const mediaFrameLabel = css(eyebrowMonoXsLoose);
 
 const imageStyle = css({
+	objectFit: 'contain',
 	width: '100%',
 	height: 'auto',
 	borderRadius: '6px',
@@ -210,19 +300,6 @@ const imageStyle = css({
 	// light pages on beige. The hairline is the frame that keeps
 	// every published cover a distinct artifact in both themes.
 	border: '1px solid {colors.border.subtle}',
-});
-
-/**
- * Issue #912 — `object-fit: cover` for a fixed-frame render.
- *
- * Applied ONLY when `frameAspectRatio` is set: the default path keeps
- * the row's intrinsic ratio as its box, where the UA default
- * `object-fit: fill` draws the bitmap 1:1 into its own box (no
- * distortion possible). A frame box has a DIFFERENT ratio than the
- * bitmap, so `fill` would stretch it — `cover` crops instead.
- */
-const frameCropStyle = css({
-	objectFit: 'cover',
 });
 
 const captionStyle = css({

@@ -585,7 +585,7 @@ actual response headers the runtime emits.
 - **Tool artefact and `share/` responses are not observed at
   runtime.** The workerd pool declares no `assets` binding
   (`vitest.config.ts`), so `public/_headers` is never applied there.
-  The static gate is the whole of their coverage; `tests/browser/tools/prototype.spec.ts`
+  The static gate is the whole of their coverage; `tests/browser/tools/index.spec.ts`
   proves the artefact is served and mounts in a real browser but does not
   assert headers. Cloudflare applies `_headers` to Static Assets
   responses, and the same file is parsed by `vite preview`, so the rules
@@ -1575,7 +1575,7 @@ a property of the surface:
 | Surface | Rule |
 | --- | --- |
 | `src/portfolio/public.ts` (`project` / `adjacent` / `list`) and `src/about/render/public.ts` (`about`) | The read **is** the page. A failure throws through `withPublicErrorBoundary` (`src/portfolio/public-errors.ts`): the internal error is logged once with a short `ref`, and the thrown error carries `portfolio_unavailable (ref=…)` — 16 hex chars — instead. `/about` uses the same boundary because its `experience` subset is composed from the same public portfolio rows, so it failed through the same mechanism. |
-| `src/home/reactions/load.ts` (the `/` widget) | The read is an **input** to a widget on a page that must render regardless. Both legs are best-effort: the `reaction_emoji_catalog` read and the upstream `fetch` degrade to an empty catalog / empty aggregate list and log the internal error, so a storage or transport outage costs the widget its content rather than the home page its error screen. The sibling home loaders already worked this way (`getHomeCounter`, `getHomeSystemStatus`, `probeCloudflareHealth`); #457 brought `getHomeReactions` in line. |
+| `src/home/reactions/load.ts` (the `/` widget) | The read is an **input** to a widget on a page that must render regardless. Both legs are best-effort: the `reaction_emoji_catalog` read and the upstream `fetch` degrade to an empty catalog / empty aggregate list and log the internal error, so a storage or transport outage costs the widget its content rather than the home page its error screen. Home reads the optional counter separately and no longer probes service health as a prerequisite for rendering (#1742). |
 
 ### Verification
 

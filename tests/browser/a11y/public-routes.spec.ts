@@ -56,9 +56,13 @@ import { AUDITED_ROUTES, AXE_TAGS, SKIPPED_ROUTES } from './axe-manifest.ts';
  * the ledger's evidence path, and `quality/release/route-coverage.json`
  * cross-checks that the two agree):
  *
- *   "/"  "/about"  "/keyboard"  "/links"  "/commission"  "/stack"
- *   "/activity"  "/contact"  "/portfolio"  "/portfolio/my-web-2026"
- *   "/projects/dotfiles"  "/now"  "/privacy"  "/tools"  "/design-system"  "/admin/login"
+ *   "/"  "/about"  "/links"  "/contact"  "/portfolio"
+ *   "/portfolio/ugoita"  "/privacy"  "/tools"  "/admin/login"
+ *
+ * Issue #1781 — the roster is the release selection only. The
+ * unpublished routes (`/keyboard`, `/commission`, `/stack`,
+ * `/activity`, `/projects/dotfiles`, `/now`, `/design-system`) answer
+ * 404 and are covered by the status contract instead of this scan.
  *
  * Where the scan runs
  * -------------------
@@ -155,7 +159,7 @@ const coverage: CoverageLedger = JSON.parse(readFileSync(COVERAGE_PATH, 'utf8'))
  *
  * The coverage ledger names a family of routes (`/portfolio/$slug`),
  * while the manifest names the concrete route the scan opens
- * (`/portfolio/my-web-2026`). The ledger route is therefore matched
+ * (`/portfolio/ugoita`). The ledger route is therefore matched
  * against the manifest route as a pattern.
  */
 function isSampleUnderRoute(route: string, sample: string): boolean {
@@ -343,6 +347,12 @@ test.describe('public route axe-core scan (#393)', () => {
 			const response = await page.goto(route.path, { waitUntil: 'networkidle' });
 			expect(response?.status(), `${route.path} must resolve, not 404`).toBe(200);
 			await expect(page).toHaveTitle(route.title);
+
+			if (!route.path.startsWith('/admin')) {
+				await expect(page.locator('main')).toHaveCount(1);
+				await expect(page.locator('h1')).toHaveCount(1);
+				await expect(page.locator('main h1')).toBeVisible();
+			}
 
 			const violations = await scan(page);
 			const records = recordsForRoute(route.path, baseline.records);

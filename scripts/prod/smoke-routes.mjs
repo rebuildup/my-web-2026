@@ -30,10 +30,7 @@
  * -------------------------
  * Every entry declares `method: 'GET'` and the contract test rejects any
  * other value. The smoke issues no D1 write, no R2 write, no auth
- * mutation, and no cookie reset against production. The one place that
- * deliberately does mutate (the anonymous reaction mutation that proves
- * the `mw_actor_id` cookie) stays where it already lives, outside this
- * registry, because it is not a read-only representative-route check.
+ * mutation, and no cookie reset against production.
  *
  * Published information / outbound traffic / dependencies
  * -------------------------------------------------------
@@ -44,7 +41,8 @@
  *     `link[rel=canonical]`, the single `<h1>` plus its text, and the
  *     booleans named in each route's `defaultStates[].probes`. For
  *     `/tools` it also reads `data-tool-slug` off each rendered row so
- *     the set can be compared against `src/tools/manifest.json`.
+ *     the set can be compared against the published slice of
+ *     `src/tools/manifest.json` (`src/i18n/router/publication.json`).
  *   - Information this smoke NEVER reads: response bodies beyond the
  *     fields above, D1 rows, R2 objects, session cookies, headers that
  *     carry credentials, and any authenticated surface.
@@ -173,9 +171,8 @@ export const REPRESENTATIVE_ROUTES = Object.freeze([
 		defaultStates: Object.freeze([
 			Object.freeze({
 				name: 'home-default',
-				description:
-					'the rebuilt surface renders its two labelled content sections and the reactions widget is configured (no disabled placeholder)',
-				probes: Object.freeze({ homeSections: true, reactionsDisabled: false }),
+				description: 'the rebuilt surface renders its labelled content section',
+				probes: Object.freeze({ homeSections: true }),
 			}),
 		]),
 	}),
@@ -194,7 +191,7 @@ export const REPRESENTATIVE_ROUTES = Object.freeze([
 			Object.freeze({
 				name: 'about-identity',
 				description:
-					'the repo-controlled identity snapshot renders (identity heading + seven narrative sections)',
+					'the repo-controlled identity snapshot renders (identity heading + the published sections)',
 				probes: Object.freeze({ identityHeading: true, narrativeSections: true }),
 			}),
 		]),
@@ -242,7 +239,7 @@ export const REPRESENTATIVE_ROUTES = Object.freeze([
 		label: 'Tools',
 		status: 200,
 		contentType: 'text/html',
-		titlePattern: /^Tools — my-web-2026$/,
+		titlePattern: /^ツール \/ Tools — rebuildup\.dev$/,
 		canonical: `${CANONICAL_PRODUCTION_ORIGIN}/tools`,
 		h1: 'h1',
 		// Issue #785 rebuilt the index around a two-section card grid and
@@ -253,7 +250,7 @@ export const REPRESENTATIVE_ROUTES = Object.freeze([
 			Object.freeze({
 				name: 'tools-registry',
 				description:
-					'every manifest Tool renders as one row classified the way its manifest delivery kind demands: a public Tool links to its own /tools/<slug>, a host_disabled Tool shows the Coming soon badge and renders no anchor at all',
+					'every published manifest Tool renders as one row classified the way its manifest delivery kind demands: a public Tool links to its own /tools/<slug>, a host_disabled Tool shows the Coming soon badge and renders no anchor at all',
 				probes: Object.freeze({ allManifestSlugsListed: true, everyRowClassified: true }),
 			}),
 		]),
@@ -336,7 +333,7 @@ export const PAGE_CONTENT_SECTIONS = '#app-root section[aria-labelledby]';
  * edit when `/` or `/about` changes shape, and the same prose the
  * failure report names. The local Playwright suites pin the same facts
  * against a real render (`tests/browser/smoke.spec.ts` for the home sections,
- * `tests/browser/pages/about.spec.ts` for the seven narrative sections), so a composition
+ * `tests/browser/pages/about.spec.ts` for the biography anchors), so a composition
  * change is caught locally long before a production smoke can see it.
  *
  * `/` gained one section in Issue #316: `current-projects-heading`
@@ -355,9 +352,7 @@ export const PAGE_CONTENT_SECTIONS = '#app-root section[aria-labelledby]';
  * sections (the guide/capabilities merge had already netted the
  * earlier 6 -> 5 in `tests/browser/smoke.spec.ts`'s own trail).
  *
- * `/about` gained two narrative sections — `about-section-skills`
- * (Issue #391) and `about-section-career` (Issue #389) — so its count
- * went 5 -> 7.
+ * About also checks that the section labels resolve to the expected headings.
  *
  * Issue #1294 (the site redesign) added `selected-works-heading` —
  * the proof band leads the page — and moved the Now records ahead of
@@ -369,11 +364,15 @@ export const PAGE_CONTENT_SECTIONS = '#app-root section[aria-labelledby]';
  * and the GitHub profile band (`github-heading`), each named by a
  * visually-hidden heading — so the count went 7 -> 2.
  *
+ * Issue #1781 removed the works gallery for the minimal publish
+ * baseline, leaving the GitHub profile band (`github-heading`) as the
+ * single top-level content section — so the count went 2 -> 1.
+ *
  * @type {Readonly<Record<string, Readonly<Record<string, number>>>>}
  */
 export const EXPECTED_SECTION_COUNTS = Object.freeze({
-	'/': Object.freeze({ labelled: 2 }),
-	'/about': Object.freeze({ narrative: 7 }),
+	'/': Object.freeze({ labelled: 1 }),
+	'/about': Object.freeze({ narrative: 2 }),
 });
 
 /** @returns {ReadonlyArray<RepresentativeRoute>} */

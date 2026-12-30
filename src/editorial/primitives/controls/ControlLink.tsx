@@ -1,5 +1,7 @@
+import { Link } from '@tanstack/react-router';
 import type { ComponentPropsWithoutRef } from 'react';
 import { css, cx } from '../../../../styled-system/css';
+import { PublicLink } from '../../menu/PublicLink.tsx';
 import { controlMotionClass, focusRing } from '../type/shared-styles';
 import { useControlHoverMotion } from './control-hover.ts';
 
@@ -20,6 +22,12 @@ import { useControlHoverMotion } from './control-hover.ts';
  * `data-btn-fill` / `data-btn-char` / `data-btn-icon` children to get
  * the fill sweep, glyph wave and icon pop from
  * `useControlHoverMotion` — the same hook the Button primitive binds.
+ *
+ * ## Two navigation contracts (Issue #1616)
+ *
+ * - `href` — PublicLink routes the public reading pages and Home
+ *   in place. Other destinations keep native browser navigation.
+ * - `to` — an explicit router target, used by the persistent menu.
  *
  * Promoted from the owner-edited Home (Issue #1484, port of #1478),
  * where this shape carries the hero identity link, the social icon
@@ -95,58 +103,72 @@ const VARIANT_STYLES: Record<ControlLinkVariant, string | undefined> = {
 	chip: CHIP_VARIANT_STYLES,
 };
 
+export interface ControlLinkProps extends ComponentPropsWithoutRef<'a'> {
+	pop?: boolean;
+	variant?: ControlLinkVariant;
+	/**
+	 * Internal router target. When set, the component renders the
+	 * router's `<Link>` (client transition) instead of a plain anchor
+	 * — see the module docstring's "Two navigation contracts".
+	 */
+	to?: string;
+}
+
 export function ControlLink({
 	className,
 	onPointerEnter,
 	onPointerLeave,
 	pop = true,
 	variant = 'plain',
+	to,
+	href,
 	...props
-}: ComponentPropsWithoutRef<'a'> & { pop?: boolean; variant?: ControlLinkVariant }) {
+}: ControlLinkProps) {
 	const hover = useControlHoverMotion({ iconPopScale: 0.35 });
-	return (
-		<a
-			{...props}
-			ref={hover.rootRef}
-			onPointerEnter={(event) => {
-				onPointerEnter?.(event);
-				if (event.pointerType !== 'touch') hover.onPointerEnter(event);
-			}}
-			onPointerLeave={(event) => {
-				onPointerLeave?.(event);
-				if (event.pointerType !== 'touch') hover.onPointerLeave(event);
-			}}
-			className={cx(
-				css({
-					position: 'relative',
-					color: 'text.default',
-					textDecoration: 'none',
-					_focusVisible: focusRing,
-					// The `buttonPop` declaration stays inside this
-					// component region on purpose so the animation and
-					// its hover trigger are declared together.
-					...(pop
-						? {
-								_hover: {
-									animationName: 'buttonPop',
-									animationDuration: '{durations.pop}',
-									animationTimingFunction: 'ease-out',
-								},
-							}
-						: {}),
-				}),
-				// Literal class (not an imported const) so Panda's static
-				// extractor emits the 150ms / 1px-press contract into the
-				// generated CSS — the earlier `controlTransition` /
-				// `controlPress` import consts were silently dropped
-				// (Issue #1512 fixed the same defect on the trunk).
-				controlMotionClass,
-				// Owned surface for the opted-in Home faces; `plain`
-				// contributes nothing so existing callers render
-				// byte-identical markup.
-				VARIANT_STYLES[variant],
-				className,
-			)}
-		/>
+	const interaction = {
+		ref: hover.rootRef,
+		onPointerEnter: (event: React.PointerEvent<HTMLAnchorElement>) => {
+			onPointerEnter?.(event);
+			if (event.pointerType !== 'touch') hover.onPointerEnter(event);
+		},
+		onPointerLeave: (event: React.PointerEvent<HTMLAnchorElement>) => {
+			onPointerLeave?.(event);
+			if (event.pointerType !== 'touch') hover.onPointerLeave(event);
+		},
+	};
+	const classes = cx(
+		css({
+			position: 'relative',
+			color: 'text.default',
+			textDecoration: 'none',
+			_focusVisible: focusRing,
+			// The `buttonPop` declaration stays inside this
+			// component region on purpose so the animation and
+			// its hover trigger are declared together.
+			...(pop
+				? {
+						_hover: {
+							animationName: 'buttonPop',
+							animationDuration: '{durations.pop}',
+							animationTimingFunction: 'ease-out',
+						},
+					}
+				: {}),
+		}),
+		// Literal class (not an imported const) so Panda's static
+		// extractor emits the 150ms / 1px-press contract into the
+		// generated CSS — the earlier `controlTransition` /
+		// `controlPress` import consts were silently dropped
+		// (Issue #1512 fixed the same defect on the trunk).
+		controlMotionClass,
+		// Owned surface for the opted-in Home faces; `plain`
+		// contributes nothing so existing callers render
+		// byte-identical markup.
+		VARIANT_STYLES[variant],
+		className,
 	);
+	if (to !== undefined) {
+		return <Link to={to} {...props} {...interaction} className={classes} />;
+	}
+	return <PublicLink href={href} {...props} {...interaction} className={classes} />;
 }

@@ -297,9 +297,9 @@ function StackHero({ sectionCount, itemCount }: { sectionCount: number; itemCoun
 				開発スタック / Stack
 			</h1>
 			<p lang="ja" className={css(bodySansMd, { margin: '0', maxWidth: '46em' })}>
-				このサイトを動かしている技術の一覧です。まず「このサイトの構成」で全体の関係を俯瞰し、各項目の採用理由と根拠は
-				「採用理由と根拠」から展開して参照できます。version はリクエスト時にリポジトリの
-				マニフェストから読み取るため、表示がソースから置き後れることはありません。
+				このサイトを動かしている技術の一覧です。各項目を開くと採用理由と根拠を読めます。
+				表示するバージョンは、このサイトを配備したときの設定に基づきます。 根拠へのリンクは GitHub
+				の main ブランチを参照するため、配備時の版とは異なる場合があります。
 			</p>
 			<Cluster gap="2" className={css({ flexWrap: 'wrap' })}>
 				<span className={countChip}>{sectionCount} セクション</span>
@@ -618,6 +618,11 @@ function StackSectionBlock({ section }: { section: StackSectionView }) {
 			{section.description !== undefined ? (
 				<p lang="ja" className={cx(sectionNote, css({ margin: 0 }))}>
 					{section.description}
+				</p>
+			) : null}
+			{section.id === 'component-integration' ? (
+				<p className={css({ margin: 0 })}>
+					<TextLink href="/now">現在地を見る</TextLink>
 				</p>
 			) : null}
 			<Grid
@@ -974,16 +979,15 @@ function ClosingBand() {
 			<Divider />
 			<Stack gap="3">
 				<div className={css(rowWrapBaselineGap3)}>
-					<h2 className={sectionHeading}>スタックの判断について話す</h2>
+					<h2 className={sectionHeading}>実際の設定と連絡先</h2>
 					<span className={groupLabel}>Keep in touch</span>
 				</div>
 				<p lang="ja" className={cx(sectionNote, css({ margin: '0' }))}>
-					この一覧は公開リポジトリの設定ファイルと検証記録から生成しています。技術選定の背景・記事執筆の相談・掲載の訂正は
-					contact の verified channel から、実装の一次情報は GitHub repository からどうぞ。
+					このサイトの構成や設定ファイルは GitHub で公開しています。
 				</p>
 				<Cluster gap="3">
 					<Button as="a" href="/contact" variant="primary">
-						<span lang="ja">Contact を見る</span>
+						<span lang="ja">用件別の連絡先</span>
 						<MaterialSymbol d={ARROW_FORWARD_PATH} size={18} />
 					</Button>
 					{/* Issue #1323 — `Button variant="secondary"` is not

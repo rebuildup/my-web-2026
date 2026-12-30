@@ -105,7 +105,7 @@ export const breadcrumbsChrome = css({
 			color: 'text.default',
 		},
 	},
-	'& [aria-current="page"]': {
+	'& [aria-current]': {
 		// `500` (medium) so the current page reads as the chain's
 		// terminal without tipping into the 600/700 weight band that
 		// headings occupy.
@@ -118,8 +118,7 @@ export const breadcrumbsChrome = css({
 		whiteSpace: 'nowrap',
 		maxWidth: '100%',
 	},
-	'& [aria-hidden="true"]': {
-		color: 'text.muted',
+	'& [aria-hidden]': {
 		userSelect: 'none',
 	},
 });

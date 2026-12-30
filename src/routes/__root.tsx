@@ -1,14 +1,23 @@
 import { env } from 'cloudflare:workers';
-import { HeadContent, Outlet, Scripts, createRootRoute, useLocation } from '@tanstack/react-router';
+import {
+	HeadContent,
+	Outlet,
+	Scripts,
+	createRootRoute,
+	notFound,
+	useLocation,
+	useMatches,
+} from '@tanstack/react-router';
 import type { ReactNode } from 'react';
-import { petSafeAreaStyle } from '../editorial/mascot/behavior/safe-area.ts';
 import {
 	AnalyticsConsentControl,
 	AnalyticsGate,
 } from '../editorial/measurement/AnalyticsConsent.tsx';
 import { isAnalyticsMountPath } from '../editorial/measurement/consent.ts';
+import { PublicNav } from '../editorial/menu/PublicNav.tsx';
 import { isPublicShellPath } from '../editorial/menu/public-shell.ts';
-import { VisitTrailRecorder } from '../home/guide/VisitTrailRecorder.tsx';
+import { ADMIN_SURFACE_NAMESPACE, isPathInNamespace } from '../i18n/router/path.ts';
+import { isPublishedPage } from '../i18n/router/publication.ts';
 import '../styles.css';
 
 /**
@@ -114,14 +123,33 @@ const APP_ICON_LINKS = [
  * `docs/verification/privacy/analytics-disabled.md` for the
  * verification record.
  *
- * Chrome convention (Issue #199). PublicNav and Breadcrumbs are
- * intentionally NOT mounted here. They are regular components in
- * `src/editorial/menu/` — each page that wants them imports them
- * explicitly and renders them at the position its own design calls
- * for. This is the user-mandated convention: per-page design
- * freedom over a forced uniform nav surface.
+ * Chrome convention (Issue #199, revised by Issue #1616). The shared
+ * public HEADER is mounted here, once, for the paths
+ * `isPublicShellPath()` accepts (`src/editorial/menu/public-shell.ts`).
+ * Issue #199's per-page opt-in made the header a component every page
+ * rendered itself; the owner's production review asked for a persistent
+ * shell instead, because a per-page header is destroyed and rebuilt on
+ * every internal navigation — and, with a native `<a>`, every click was
+ * a document reload.
+ *
+ * The exceptions stay exceptions: Home renders its own hero and no
+ * shared header (`/` is not in the shell list), `/admin/**` keeps its
+ * own chrome, and `/tools/<slug>` decides at render time whether to
+ * show chrome at all (an embeddable Tool renders none, Issue #911), so
+ * that page still renders `<PublicNav />` itself.
+ *
+ * Breadcrumbs stay page-owned: the chain is a statement about WHERE the
+ * page sits, and a shell cannot know a page's own label.
  */
 export const Route = createRootRoute({
+	beforeLoad: ({ location }) => {
+		if (
+			!isPathInNamespace(location.pathname, ADMIN_SURFACE_NAMESPACE) &&
+			!isPublishedPage(location.pathname)
+		) {
+			throw notFound();
+		}
+	},
 	head: () => ({
 		meta: [
 			{ charSet: 'utf-8' },
@@ -175,11 +203,28 @@ export const Route = createRootRoute({
 });
 
 function RootComponent() {
-	const { gaMeasurementId } = Route.useLoaderData();
+	const gaMeasurementId = Route.useLoaderData()?.gaMeasurementId;
 	const { pathname, searchStr } = useLocation();
 	// The `/admin/*` exclusion rule lives in `editorial/measurement/consent.ts`
 	// so it can be tested without a router — see `isAnalyticsMountPath`.
 	const isAdminPath = !isAnalyticsMountPath(pathname);
+	// Issue #1616 — the shared public header is part of the root, so an
+	// internal transition never unmounts it. The membership rule is a
+	// design decision owned by `public-shell.ts`, not a rendering
+	// detail, and it fails closed for unknown paths.
+	const showPublicShell = isPublicShellPath(pathname);
+	// Issue #1748 — an embeddable Tool owns the whole viewport (Issue
+	// #911): the consent panel's expanded state is `position: fixed`
+	// at the bottom edge, which covered the Tool's own bottom controls
+	// (the audited Pomodoro running-state defect). The measurement
+	// gate is unchanged — a stored grant still measures on the Tool
+	// page — only the decision UI is suppressed, exactly like `/admin/*`:
+	// the visitor records or withdraws consent on a content page.
+	const onToolShell = useMatches().some((match) => {
+		if (match.routeId !== '/tools/$slug') return false;
+		const data = match.loaderData as { state?: unknown } | undefined;
+		return data?.state === 'embeddable';
+	});
 	return (
 		<html lang="ja">
 			<head>
@@ -212,7 +257,8 @@ function RootComponent() {
 				) : null}
 			</head>
 			<body>
-				<RootLayout reading={isPublicShellPath(pathname)}>
+				<RootLayout>
+					{showPublicShell ? <PublicNav /> : null}
 					<Outlet />
 				</RootLayout>
 				<Scripts />
@@ -220,23 +266,15 @@ function RootComponent() {
 				    the comment above. It renders nothing on the server and
 				    nothing before hydration, so it can never delay or
 				    change the page it sits on. */}
-				{!isAdminPath ? <AnalyticsConsentControl /> : null}
-				{/* Issue #936 — records public paths into the visitor's
-				    own localStorage trail. Public routes only, renders
-				    nothing, and every storage failure is swallowed in
-				    `recordVisit`. */}
-				{!isAdminPath ? <VisitTrailRecorder /> : null}
+				{!isAdminPath && !onToolShell ? <AnalyticsConsentControl /> : null}
 			</body>
 		</html>
 	);
 }
 
-// Preserve Home's inline-end clearance through a page change, even
-// when the destination has no sprite. Reserve it once, outside the
-// header, crumbs and article. Home already supplies its own frame.
-function RootLayout({ children, reading }: { children: ReactNode; reading: boolean }) {
+function RootLayout({ children }: { children: ReactNode }) {
 	return (
-		<div id="app-root" data-app="my-web-2026" className={reading ? petSafeAreaStyle : undefined}>
+		<div id="app-root" data-app="my-web-2026">
 			{children}
 		</div>
 	);

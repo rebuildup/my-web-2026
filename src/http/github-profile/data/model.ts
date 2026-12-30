@@ -40,12 +40,7 @@ const RASTER_CONTENT_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
  * snapshot simply does not render — the list annotates, it never
  * invents (same rule as `ACTIVITY_OVERRIDES`).
  */
-export const FEATURED_SLUGS: readonly string[] = [
-	'my-web-2025',
-	'multislicer',
-	'pomodoroom',
-	'tegaki-anime',
-];
+export const FEATURED_SLUGS: readonly string[] = ['ube-kosen-map', 'ugoita', 'reel-2025'];
 
 /** How many work tiles the card renders. */
 export const WORK_TILE_COUNT = 4;

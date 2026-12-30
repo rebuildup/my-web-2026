@@ -2,16 +2,11 @@ import { createFileRoute } from '@tanstack/react-router';
 import { AboutPage } from '../about/components';
 import { loadAboutPage } from '../about/render/public.ts';
 import { personFactsFromAbout } from '../about/render/structured-data.ts';
-import { PublicNav } from '../editorial/menu';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
-import { PageClosing } from '../editorial/primitives/blocks/PageClosing.tsx';
 import { composeSocialCard } from '../editorial/share';
 import { PersonJsonLd } from '../editorial/structured-data';
-import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
-import { getCompactPrivacyNotice } from '../home/privacy/load.ts';
-import { getHomeReactions } from '../home/public.ts';
-import { ReactionsWidget } from '../home/reactions/widget.tsx';
+import { ProfileIcon } from '../home/profile-icon.tsx';
 
 /**
  * `/about` — single page route (Issue #102, Issue #199).
@@ -21,17 +16,21 @@ import { ReactionsWidget } from '../home/reactions/widget.tsx';
  * children (decision §「Why not bring back /about/_AI or /links」).
  *
  * The loader resolves the canonical `AboutPageData` snapshot
- * (identity / interests / current / future / externalHandles from
+ * (identity and external handles from
  * the repo-controlled source, experience subset from
  * `src/portfolio/load.ts`). The page component is a pure presentational
  * shell — no other server-fn calls land here.
  *
- * Chrome convention (Issue #199). The `<PublicNav />`,
- * `<Breadcrumbs />`, and `<BreadcrumbJsonLd />` components are
- * imported and rendered here explicitly rather than mounted at the
- * `__root` level. This is the user-mandated convention: each page
- * owns its own chrome decisions and references the primitives
- * directly, preserving per-page design freedom.
+ * Chrome convention (Issue #199, revised by Issue #1616). The shared
+ * header is mounted ONCE by `src/routes/__root.tsx` for every path in
+ * `src/editorial/menu/public-shell.ts`, so it keeps its DOM identity
+ * across internal transitions and follows the reader while scrolling.
+ * This route no longer renders `<PublicNav />` itself.
+ *
+ * Breadcrumbs stay page-owned: `<Breadcrumbs />` and
+ * `<BreadcrumbJsonLd />` are rendered here because the chain is a
+ * statement about where THIS page sits, and the root cannot know a
+ * page's own label.
  *
  * OGP / metadata contract mirrors `/portfolio` (Issue #421): title,
  * description, `og:type=profile` (the page IS a person), canonical
@@ -54,23 +53,10 @@ import { ReactionsWidget } from '../home/reactions/widget.tsx';
  *   - `src/about/render/structured-data.ts` — the approved projection
  *   - `src/portfolio/load.ts` — DI seam that supplies experience
  */
-export const ABOUT_REACTIONS_TARGET = 'about-page';
-
 export const Route = createFileRoute('/about')({
-	loader: async () => {
-		const [data, reactions, privacyNotice] = await Promise.all([
-			loadAboutPage({ data: undefined }),
-			getHomeReactions({ data: { target: ABOUT_REACTIONS_TARGET } }),
-			// Issue #370 — the compact data-notice pointer. The widget
-			// below can issue `mw_actor_id` and write a `reactions` row,
-			// so the page carries the one-line disclosure that links to
-			// the full notice on `/`.
-			getCompactPrivacyNotice(),
-		]);
-		return { data, reactions, privacyNotice };
-	},
+	loader: () => loadAboutPage({ data: undefined }),
 	head: ({ loaderData }) => {
-		const data = loaderData?.data;
+		const data = loaderData;
 		const identity = data?.identity;
 		const name = identity?.name ?? 'About';
 		const role = identity?.role ?? '';
@@ -116,23 +102,13 @@ export const Route = createFileRoute('/about')({
 });
 
 function AboutRoute() {
-	const { data, reactions, privacyNotice } = Route.useLoaderData();
+	const data = Route.useLoaderData();
 	return (
 		<>
-			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
 			<PersonJsonLd facts={personFactsFromAbout(data)} />
-			<AboutPage
-				data={data}
-				footerExtras={
-					<PageClosing
-						measuredByParent
-						reactions={<ReactionsWidget data={reactions} />}
-						notice={<PrivacyNoticeCompact {...privacyNotice} />}
-					/>
-				}
-			/>
+			<AboutPage data={data} portrait={<ProfileIcon />} />
 		</>
 	);
 }

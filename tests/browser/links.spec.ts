@@ -9,7 +9,7 @@ const profiles = [
 	['AtCoder', 'https://atcoder.jp/users/rebuild'],
 ] as const;
 
-for (const path of ['/', '/links', '/about'] as const) {
+for (const path of ['/', '/links'] as const) {
 	test(`${path} directs visitors to the owner's accounts before and after hydration`, async ({
 		page,
 	}) => {
@@ -22,9 +22,7 @@ for (const path of ['/', '/links', '/about'] as const) {
 						['nav[aria-label="SNS"]', 2],
 						['nav[aria-label="SNS・ショップ"]', 3],
 					] as const)
-				: path === '/about'
-					? ([['footer[aria-labelledby="about-footer-heading"]', 3]] as const)
-					: ([['main', 4]] as const);
+				: ([['main', 4]] as const);
 		for (const [selector, count] of scopes) {
 			const expected = profiles.slice(0, count);
 			const html = await page.evaluate(
@@ -50,19 +48,22 @@ for (const path of ['/', '/links', '/about'] as const) {
 			expect(html.filter((a) => a.href?.startsWith('https://x.com/'))).toHaveLength(2);
 			await expect(group.locator('a[href^="https://x.com/"]')).toHaveCount(2);
 		}
-		if (path === '/about') {
-			const graph = await page
-				.locator('script[type="application/ld+json"]')
-				.evaluateAll((scripts) =>
-					scripts.map((script) => JSON.parse(script.textContent ?? 'null')),
-				);
-			expect(graph.find((node) => node?.['@type'] === 'Person')?.sameAs).toEqual([
-				'https://github.com/rebuildup',
-				...profiles.slice(0, 3).map(([, url]) => url),
-			]);
-		}
 	});
 }
+
+test('/about keeps the Person sameAs graph without a footer roster', async ({ page }) => {
+	// Issue #1781 slimmed /about to hero, works, skills and contact — the
+	// footer account roster is gone, but the structured-data graph still
+	// names the same accounts.
+	await page.goto('/about');
+	const graph = await page
+		.locator('script[type="application/ld+json"]')
+		.evaluateAll((scripts) => scripts.map((script) => JSON.parse(script.textContent ?? 'null')));
+	expect(graph.find((node) => node?.['@type'] === 'Person')?.sameAs).toEqual([
+		'https://github.com/rebuildup',
+		...profiles.slice(0, 3).map(([, url]) => url),
+	]);
+});
 
 /**
  * `/links` route E2E (Issue #390).
@@ -83,7 +84,7 @@ test.describe('links — /links inventory', () => {
 		const res = await page.goto('/links');
 		expect(res?.status()).toBe(200);
 
-		await expect(page.locator('h1')).toHaveText('リンク集 / Links');
+		await expect(page.locator('h1')).toHaveText('リンク集');
 
 		// Every declared group renders its rows. The group identity is
 		// `aria-labelledby` on the section, which both presentations
@@ -129,7 +130,12 @@ test.describe('links — /links inventory', () => {
 		expect(body).not.toMatch(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}/);
 		expect(await page.locator('form').count()).toBe(0);
 		// Contact-shaped requests route to /contact, not to an address.
-		await expect(page.locator('a[href="/contact"]').first()).toBeVisible();
+		const contact = page.locator('main a[href="/contact"]');
+		await expect(contact).toHaveCount(1);
+		await expect(contact).toContainText('お問い合わせ');
+		// Issue #1781 — /commission is unpublished this release; the
+		// directory must not link a visitor to a 404.
+		await expect(page.locator('main a[href="/commission"]')).toHaveCount(0);
 	});
 
 	test('emits the contracted canonical and Open Graph metadata', async ({ page }) => {

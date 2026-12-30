@@ -3,55 +3,6 @@
 	"version": 1,
 	"classifications": [
 		{
-			"file": "src/contact/channels.json",
-			"rule": "field-name",
-			"match": "verified_at",
-			"classification": "non-rendered-field",
-			"rationale": "$comment/$note/verified_at live in $-metadata stripped by ChannelsFileSchema or in fields removed by PublicContactChannel projection (PR#1013); schema module excluded from client graph via labels.ts split (PR#1014)."
-		},
-		{
-			"file": "src/contact/channels.json",
-			"rule": "issue-ref",
-			"match": "Issue #103",
-			"classification": "non-rendered-field",
-			"rationale": "$comment/$note/verified_at live in $-metadata stripped by ChannelsFileSchema or in fields removed by PublicContactChannel projection (PR#1013); schema module excluded from client graph via labels.ts split (PR#1014)."
-		},
-		{
-			"file": "src/contact/channels.json",
-			"rule": "issue-ref",
-			"match": "Issue #832",
-			"classification": "non-rendered-field",
-			"rationale": "$comment/$note/verified_at live in $-metadata stripped by ChannelsFileSchema or in fields removed by PublicContactChannel projection (PR#1013); schema module excluded from client graph via labels.ts split (PR#1014)."
-		},
-		{
-			"file": "src/contact/channels.json",
-			"rule": "repo-path",
-			"match": "docs/personal/domain.md",
-			"classification": "non-rendered-field",
-			"rationale": "$comment/$note/verified_at live in $-metadata stripped by ChannelsFileSchema or in fields removed by PublicContactChannel projection (PR#1013); schema module excluded from client graph via labels.ts split (PR#1014)."
-		},
-		{
-			"file": "src/contact/channels.json",
-			"rule": "repo-path",
-			"match": "docs/personal/owner.md",
-			"classification": "non-rendered-field",
-			"rationale": "$comment/$note/verified_at live in $-metadata stripped by ChannelsFileSchema or in fields removed by PublicContactChannel projection (PR#1013); schema module excluded from client graph via labels.ts split (PR#1014)."
-		},
-		{
-			"file": "src/contact/channels.json",
-			"rule": "repo-path",
-			"match": "docs/verification/contact/channel-verification-2026-11-03.md.",
-			"classification": "non-rendered-field",
-			"rationale": "$comment/$note/verified_at live in $-metadata stripped by ChannelsFileSchema or in fields removed by PublicContactChannel projection (PR#1013); schema module excluded from client graph via labels.ts split (PR#1014)."
-		},
-		{
-			"file": "src/contact/schema.ts",
-			"rule": "field-name",
-			"match": "verified_at",
-			"classification": "internal-error",
-			"rationale": "Zod validation message thrown at module evaluation on malformed channels.json; internal error, not visitor copy."
-		},
-		{
 			"file": "src/editorial/errors/rules/contract.ts",
 			"rule": "repo-path",
 			"match": "docs/domain/surface/integrations.md",

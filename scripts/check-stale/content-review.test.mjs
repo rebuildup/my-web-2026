@@ -449,11 +449,9 @@ describe('check-stale-content-review — the shipped registry', () => {
 	 * genuinely future date (a typo, a hand-edited year) still
 	 * fails here until someone moves this line deliberately.
 	 */
-	// Bumped deliberately when the release cycle records new reviews: the
-	// current release's copy repair (Issue #1632) recorded five expressions
-	// on 2026-12-23, and this line must stay at least as recent as the
-	// newest record. A genuinely future date still fails here.
-	const SHIPPED_TODAY = '2026-12-23';
+	// The profile's intake status was checked on this date. The registry
+	// records an agent review only. Keep rejecting later dates.
+	const SHIPPED_TODAY = '2026-12-27';
 
 	it('parses and validates', () => {
 		const registry = readJson(join(REPO_ROOT, REGISTRY_PATH));

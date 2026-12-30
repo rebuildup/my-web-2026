@@ -70,12 +70,171 @@ test.describe('deployed Worker smoke', () => {
  * Home page composition (Issue #21, compressed by Issue #884;
  * rebuilt by Issue #1474).
  *
- * Verifies the rebuilt surface — hero, works gallery, GitHub profile
- * band, reactions, footer — plus the footer landmark and the single
+ * Verifies the rebuilt surface — hero, GitHub profile
+ * band, footer — plus the footer landmark and the single
  * `<h1>` invariant. Skips assertions on exact prose so Japanese /
  * English copy can land in any ticket without breaking this smoke.
  */
 test.describe('home page composition', () => {
+	// A labelled but empty section passed the heading check until #1742.
+	for (const width of [390, 1280]) {
+		test(`direct GitHub link exposes the owner and profile before startup at ${width}px`, async ({
+			browser,
+			baseURL,
+		}) => {
+			const context = await browser.newContext({
+				baseURL,
+				javaScriptEnabled: false,
+				viewport: { width, height: 900 },
+			});
+			try {
+				const page = await context.newPage();
+				await page.goto('/#github', { waitUntil: 'domcontentloaded' });
+				const section = page.locator('#github');
+				await expect(section.getByRole('link', { name: /samuido.*@rebuildup/ })).toHaveAttribute(
+					'href',
+					'https://github.com/rebuildup',
+				);
+				await expect(section.getByRole('link')).toBeInViewport();
+				const pictures = section.locator('picture img');
+				const ids = ['identity', 'vitals', 'top-languages', 'activity-map', 'stack'];
+				await expect(pictures).toHaveCount(ids.length);
+				for (const [index, id] of ids.entries()) {
+					const image = pictures.nth(index);
+					await expect(image).toBeVisible();
+					await expect(image).toHaveAttribute('src', `/api/v1/github-profile/${id}?theme=light`);
+					await expect(image).toHaveAttribute('alt', /\S/);
+					const { src, width: naturalWidth } = await image.evaluate(
+						async (img: HTMLImageElement) => {
+							await img.decode();
+							return { src: img.currentSrc, width: img.naturalWidth };
+						},
+						undefined,
+						{ timeout: 5000 },
+					);
+					expect(naturalWidth).toBeGreaterThan(0);
+					const url = new URL(src);
+					expect(url.pathname).toBe(`/api/v1/github-profile/${id}`);
+					expect(url.searchParams.get('layout')).toBe(width < 768 ? 'mobile' : null);
+				}
+			} finally {
+				await context.close();
+			}
+		});
+	}
+
+	// A decoded SVG may still paint no numbers. Compare the same response
+	// with its entrance paused and with its final, animation-free geometry.
+	test('the first profile frame preserves its data when motion stalls', async ({ page }) => {
+		for (const layout of ['', '&layout=mobile']) {
+			for (const id of ['vitals', 'top-languages', 'activity-map']) {
+				const response = await page.request.get(
+					`/api/v1/github-profile/${id}?theme=light${layout}`,
+				);
+				expect(response.ok()).toBe(true);
+				const svg = await response.text();
+				expect(svg).toContain('<svg');
+				const [paused, stationary] = await page.evaluate(async (source) => {
+					const ink = async (rule: string) => {
+						const asset = source.replace('</svg>', `<style>*{${rule}!important}</style></svg>`);
+						const image = new Image();
+						const url = URL.createObjectURL(new Blob([asset], { type: 'image/svg+xml' }));
+						try {
+							image.src = url;
+							await image.decode();
+							const canvas = document.createElement('canvas');
+							canvas.width = image.naturalWidth;
+							canvas.height = image.naturalHeight;
+							const context = canvas.getContext('2d');
+							if (!context) throw Error('missing canvas');
+							context.fillStyle = '#fff';
+							context.fillRect(0, 0, canvas.width, canvas.height);
+							context.drawImage(image, 0, 0);
+							const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+							let weight = 0;
+							for (let i = 0; i < pixels.length; i += 4) {
+								const sum = (pixels[i] ?? 255) + (pixels[i + 1] ?? 255) + (pixels[i + 2] ?? 255);
+								// Exclude hairlines and pale panel backgrounds.
+								weight += Math.max(0, 600 - sum);
+							}
+							return weight;
+						} finally {
+							URL.revokeObjectURL(url);
+						}
+					};
+					return Promise.all([ink('animation-play-state:paused'), ink('animation:none')]);
+				}, svg);
+				expect(stationary, id).toBeGreaterThan(0);
+				// Changes to transients are expected. A mostly blank panel is not.
+				expect(paused, id + layout).toBeGreaterThan(stationary * 0.8);
+			}
+		}
+	});
+
+	for (const failure of ['identity', 'all']) {
+		test(`keeps the profile usable after ${failure} images fail`, async ({ page }) => {
+			await page.setViewportSize({ width: 390, height: 900 });
+			await page.route('**/api/v1/github-profile/**', (route) =>
+				failure === 'all' || new URL(route.request().url()).pathname.endsWith('/identity')
+					? route.abort()
+					: route.continue(),
+			);
+			await page.goto('/#github');
+			const section = page.locator('#github');
+			await expect(section.getByRole('status')).toHaveText(/画像.*表示できません/);
+			await expect(section.getByRole('link', { name: /samuido.*@rebuildup/ })).toBeInViewport();
+			const images = section.locator('picture img');
+			await expect(images).toHaveCount(failure === 'all' ? 0 : 4);
+			if (failure === 'all') {
+				expect(await section.evaluate((e) => e.offsetHeight)).toBeLessThan(240);
+			} else {
+				await expect(images.first()).toHaveAttribute('src', /\/vitals\?/);
+				await expect
+					.poll(() => images.first().evaluate((e) => (e as HTMLImageElement).naturalWidth))
+					.toBeGreaterThan(0);
+			}
+		});
+	}
+
+	test('keeps the linked profile in view as consent appears and when recording is blocked', async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 390, height: 900 });
+		let blocked = 0;
+		await page.route('**/_serverFn/**', (route) => {
+			if (route.request().method() !== 'POST') return route.continue();
+			blocked++;
+			return route.abort();
+		});
+		await page.goto('/#github');
+		const banner = page.getByTestId('analytics-consent');
+		await expect(banner).toBeVisible();
+		await expect
+			.poll(() =>
+				banner.evaluate(
+					(e) =>
+						Number.parseInt(
+							getComputedStyle(document.documentElement).getPropertyValue(
+								'--analytics-consent-offset',
+							),
+						) >= e.offsetHeight,
+				),
+			)
+			.toBe(true);
+		const identity = page.locator('#github a[href="https://github.com/rebuildup"]');
+		await expect(identity).toBeInViewport({ ratio: 0.95 });
+		await page.getByTestId('analytics-consent-deny').click();
+		await expect(banner).toBeHidden();
+		await expect(identity).toBeInViewport({ ratio: 0.95 });
+		await page.locator('header a[href="/about"]').first().click();
+		await expect(page.locator('#about-hero-title')).toBeVisible();
+		await page.goBack();
+		await expect.poll(() => blocked).toBeGreaterThan(0);
+		await expect(page.locator('#github img')).toHaveCount(5);
+		await expect(identity).toBeVisible();
+		await expect(page.locator('[data-error-state]')).toHaveCount(0);
+	});
+
 	test('renders the rebuilt surface sections and the canonical h1', async ({ page }) => {
 		await page.goto('/');
 
@@ -86,18 +245,11 @@ test.describe('home page composition', () => {
 		await expect(h1).toHaveText('時間を溶かしています🫠');
 		await expect(h1).toHaveAccessibleName('時間を溶かしています🫠');
 
-		// Issue #1474 replaced the old labelled-section page with the
-		// recovered snapshot: two top-level content sections — the
-		// works gallery and the GitHub profile band — each named by a
-		// visually-hidden heading so the section contract still holds.
+		// Issue #1781 removed the works gallery: the GitHub profile
+		// band is the page's single top-level content section.
 		const sections = page.locator(PAGE_CONTENT_SECTIONS);
-		await expect(sections).toHaveCount(2);
-		await expect(sections.nth(0)).toHaveAttribute('aria-labelledby', 'works-heading');
-		await expect(sections.nth(1)).toHaveAttribute('aria-labelledby', 'github-heading');
-
-		// The works gallery publishes at least one project link —
-		// the pinned-first selection is the page's proof band.
-		await expect(page.locator('section#works a[href^="/portfolio/"]').first()).toBeVisible();
+		await expect(sections).toHaveCount(1);
+		await expect(sections.nth(0)).toHaveAttribute('aria-labelledby', 'github-heading');
 
 		// The hero keeps a one-click path to /about and the footer
 		// keeps /portfolio reachable; the predecessor domain stays

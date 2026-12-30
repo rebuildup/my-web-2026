@@ -1,8 +1,9 @@
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { ScrollRegion } from '../../editorial/blocks/table.tsx';
 import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
 import { KEYBOARD_SOURCES, loadKeyboardPage } from '../index.ts';
+import type { KeyboardPageData } from '../types.ts';
 import { KeyboardPage } from './KeyboardPage.tsx';
 
 /**
@@ -21,7 +22,10 @@ import { KeyboardPage } from './KeyboardPage.tsx';
  *   - source links stay `TextLink` (DS-2 C-6 inline-link affordance).
  */
 describe('KeyboardPage composition (#1526)', () => {
-	const data = loadKeyboardPage(KEYBOARD_SOURCES, Date.parse('2026-12-01T00:00:00Z'));
+	let data: KeyboardPageData;
+	beforeAll(async () => {
+		data = await loadKeyboardPage(KEYBOARD_SOURCES, Date.parse('2026-12-01T00:00:00Z'));
+	});
 
 	it('renders the ready page with one main landmark, hero h1 and both tablists', () => {
 		const html = renderToStaticMarkup(<KeyboardPage data={data} />);
@@ -51,6 +55,10 @@ describe('KeyboardPage composition (#1526)', () => {
 		// roving-tabindex tab semantics.
 		expect(html).toContain('aria-label="macOS のレイヤー"');
 		expect(html).toContain('aria-selected="true"');
+		expect(html).toContain('大西配列（ベース）');
+		expect(html).toContain('data-keyboard-key="Space"');
+		expect(html).toContain('HUB（大西）');
+		expect(html).not.toContain('現在、配列を表示できません');
 	});
 
 	it('renders source links as TextLink anchors', () => {
@@ -61,5 +69,23 @@ describe('KeyboardPage composition (#1526)', () => {
 		);
 		expect(html).toContain('<a');
 		expect(html).toContain('rebuildup/dotfiles');
+	});
+
+	it('pairs each adopted config with the installer at the pc-setup commit', () => {
+		const html = renderToStaticMarkup(<KeyboardPage data={data} />);
+		const mac = html.match(/<li[^>]*><strong>macOS<\/strong>.*?<\/li>/s)?.[0];
+		const win = html.match(/<li[^>]*><strong>Windows<\/strong>.*?<\/li>/s)?.[0];
+		const refOf = (id: string) =>
+			KEYBOARD_SOURCES.manifest.sources.find((source) => source.id === id)?.ref.slice(0, 12);
+		const pcSetupRef = refOf('onishi-json');
+		expect(mac).toContain('mac/kanata-us.kbd');
+		expect(mac).toContain(refOf('mac-kanata'));
+		expect(mac).toContain('platforms/macos/kanata/install.sh');
+		expect(mac).toContain(pcSetupRef);
+		expect(win).toContain('win/kanata-jis.kbd');
+		expect(win).toContain(refOf('win-kanata'));
+		expect(win).toContain('platforms/windows-11/keyboard/installKanata.ps1');
+		expect(win).toContain(pcSetupRef);
+		expect(html).not.toContain('実際のキー位置');
 	});
 });

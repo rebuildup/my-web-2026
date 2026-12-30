@@ -57,16 +57,14 @@
 			{
 				"id": "/activity",
 				"path": "/activity",
-				"classification": "public",
+				"classification": "internal",
 				"sitemap": false,
 				"dynamic": null,
 				"files": [
 					"src/routes/activity.tsx"
 				],
-				"urls": [
-					"/activity"
-				],
-				"reason": "Public unified activity timeline (Issue #352); composes the GitHub public projection and the public portfolio index through the src/activity adapters at request time, is linked from the home site guide, and is not a sitemap target."
+				"urls": [],
+				"reason": "Withheld from this release"
 			},
 			{
 				"id": "/admin",
@@ -181,16 +179,14 @@
 			{
 				"id": "/commission",
 				"path": "/commission",
-				"classification": "public",
+				"classification": "internal",
 				"sitemap": false,
 				"dynamic": null,
 				"files": [
 					"src/routes/commission.tsx"
 				],
-				"urls": [
-					"/commission"
-				],
-				"reason": "Public commission-intake status page (Issue #390); renders the committed src/contact/commission/logic.ts inventory, is linked from /about, /contact and /links, and is not a sitemap target while intake is parked."
+				"urls": [],
+				"reason": "Withheld from this release"
 			},
 			{
 				"id": "/contact",
@@ -209,30 +205,26 @@
 			{
 				"id": "/design-system",
 				"path": "/design-system",
-				"classification": "public",
-				"sitemap": true,
+				"classification": "internal",
+				"sitemap": false,
 				"dynamic": null,
 				"files": [
 					"src/routes/design-system.tsx"
 				],
-				"urls": [
-					"/design-system"
-				],
-				"reason": "Public, canonical, nav-linked showcase — it satisfies the same membership rule the sitemap generator applies, so it is a sitemap target."
+				"urls": [],
+				"reason": "Withheld from this release"
 			},
 			{
 				"id": "/keyboard",
 				"path": "/keyboard",
-				"classification": "public",
+				"classification": "internal",
 				"sitemap": false,
 				"dynamic": null,
 				"files": [
 					"src/routes/keyboard.tsx"
 				],
-				"urls": [
-					"/keyboard"
-				],
-				"reason": "Read-only keyboard reference; renders the committed source snapshot and is linked from /about, but is not a sitemap target."
+				"urls": [],
+				"reason": "Withheld from this release"
 			},
 			{
 				"id": "/links",
@@ -251,16 +243,14 @@
 			{
 				"id": "/now",
 				"path": "/now",
-				"classification": "public",
+				"classification": "internal",
 				"sitemap": false,
 				"dynamic": null,
 				"files": [
 					"src/routes/now.tsx"
 				],
-				"urls": [
-					"/now"
-				],
-				"reason": "Public full enumeration of the current-project records (Issue #1108); renders the same committed snapshot the home 現在地 section projects, is reached from its see-all link, and is recorded in SITEMAP_EXCLUSIONS as a non-nav destination."
+				"urls": [],
+				"reason": "Withheld from this release"
 			},
 			{
 				"id": "/portfolio/",
@@ -286,80 +276,9 @@
 					"src/routes/portfolio/$slug.tsx"
 				],
 				"urls": [
-					"/portfolio/ac-test",
-					"/portfolio/ae-a8n",
-					"/portfolio/ae-devtools",
-					"/portfolio/ae-test",
-					"/portfolio/alice",
-					"/portfolio/aulymo-v01",
-					"/portfolio/aulymo-v02",
-					"/portfolio/aulymo-v03",
-					"/portfolio/bansankai",
-					"/portfolio/baramoji",
-					"/portfolio/blue-white-design",
-					"/portfolio/border",
-					"/portfolio/cclub-brochure-2024",
-					"/portfolio/cclub-brochure-2025",
-					"/portfolio/ch4nge",
-					"/portfolio/code-type",
-					"/portfolio/design-001",
-					"/portfolio/dounika",
-					"/portfolio/flashbeat",
-					"/portfolio/flashbeat-bgm",
-					"/portfolio/flashbeat-op",
-					"/portfolio/flashbeat-v02",
-					"/portfolio/foldlayers",
-					"/portfolio/herdr-plugins",
-					"/portfolio/herdr-t3",
-					"/portfolio/homura",
-					"/portfolio/hurahu",
-					"/portfolio/icon-tegaki-anime",
-					"/portfolio/ido-bata-server-bot",
-					"/portfolio/ido-bata-website",
-					"/portfolio/isogasii-demo",
-					"/portfolio/isogasii-editor",
-					"/portfolio/kaben",
-					"/portfolio/kakumei",
-					"/portfolio/kosen-fes-2025",
-					"/portfolio/kosen-fes2025-ending",
-					"/portfolio/kosen-procon-pv",
-					"/portfolio/lhaplus",
-					"/portfolio/liteglow",
-					"/portfolio/looker",
-					"/portfolio/m5-clock",
-					"/portfolio/mawaru",
-					"/portfolio/meikai",
-					"/portfolio/moumoku",
-					"/portfolio/multislicer",
-					"/portfolio/my-first-blender",
-					"/portfolio/my-sns-icon",
-					"/portfolio/my-web-2025",
-					"/portfolio/my-web-2026",
-					"/portfolio/netu",
-					"/portfolio/nulloto",
-					"/portfolio/oneself",
-					"/portfolio/ooame",
-					"/portfolio/pomodoroom",
-					"/portfolio/propose",
-					"/portfolio/prototype",
-					"/portfolio/prototype-brochure",
-					"/portfolio/react-compiler-marker-cli",
-					"/portfolio/red-black-design",
-					"/portfolio/reel-2024",
 					"/portfolio/reel-2025",
-					"/portfolio/rgbdelay",
-					"/portfolio/seishun",
-					"/portfolio/sep-color",
-					"/portfolio/shinkansen",
-					"/portfolio/stretch-v01",
-					"/portfolio/stretch-v02",
-					"/portfolio/tegaki-anime",
-					"/portfolio/tokimeki",
-					"/portfolio/ty-plus",
 					"/portfolio/ube-kosen-map",
-					"/portfolio/ugoita",
-					"/portfolio/usoto",
-					"/portfolio/yukikate"
+					"/portfolio/ugoita"
 				],
 				"reason": "Per-project detail. Expands from the published+public slugs of the committed Notion portfolio snapshot unioned with the D1 rows the loader serves; the loader serves `visibility = public` rows only."
 			},
@@ -380,30 +299,26 @@
 			{
 				"id": "/projects/dotfiles",
 				"path": "/projects/dotfiles",
-				"classification": "public",
+				"classification": "internal",
 				"sitemap": false,
 				"dynamic": null,
 				"files": [
 					"src/routes/projects.dotfiles.tsx"
 				],
-				"urls": [
-					"/projects/dotfiles"
-				],
-				"reason": "Public project introduction; renders the committed public-README snapshot and states its own freshness. Deliberately not a nav destination, so it is not advertised through the sitemap inventory."
+				"urls": [],
+				"reason": "Withheld from this release"
 			},
 			{
 				"id": "/stack",
 				"path": "/stack",
-				"classification": "public",
+				"classification": "internal",
 				"sitemap": false,
 				"dynamic": null,
 				"files": [
 					"src/routes/stack.tsx"
 				],
-				"urls": [
-					"/stack"
-				],
-				"reason": "Public development-stack reference (Issue #381); renders the committed src/routes/profiles/ article data with versions resolved from package.json and quality/profile.yaml, is linked from /about, and is not a sitemap target."
+				"urls": [],
+				"reason": "Withheld from this release"
 			},
 			{
 				"id": "/tools/",
@@ -429,20 +344,6 @@
 					"src/routes/tools.$slug.tsx"
 				],
 				"urls": [
-					"/tools/ae-expression",
-					"/tools/business-mail-block",
-					"/tools/code-type-p5",
-					"/tools/color-palette",
-					"/tools/fillgen",
-					"/tools/history-quiz",
-					"/tools/mic-level",
-					"/tools/pi-game",
-					"/tools/pomodoro",
-					"/tools/prototype",
-					"/tools/qr-generator",
-					"/tools/readmark",
-					"/tools/sequential-png-preview",
-					"/tools/svg2tsx",
 					"/tools/text-counter"
 				],
 				"reason": "Per-tool iframe shell. Expands from the tool manifest rows with an embeddable delivery kind, but the shell declares `robots: noindex` in its own head, so it is not a sitemap target."
@@ -452,191 +353,28 @@
 			"/",
 			"/about",
 			"/contact",
-			"/design-system",
 			"/portfolio",
-			"/portfolio/ac-test",
-			"/portfolio/ae-a8n",
-			"/portfolio/ae-devtools",
-			"/portfolio/ae-test",
-			"/portfolio/alice",
-			"/portfolio/aulymo-v01",
-			"/portfolio/aulymo-v02",
-			"/portfolio/aulymo-v03",
-			"/portfolio/bansankai",
-			"/portfolio/baramoji",
-			"/portfolio/blue-white-design",
-			"/portfolio/border",
-			"/portfolio/cclub-brochure-2024",
-			"/portfolio/cclub-brochure-2025",
-			"/portfolio/ch4nge",
-			"/portfolio/code-type",
-			"/portfolio/design-001",
-			"/portfolio/dounika",
-			"/portfolio/flashbeat",
-			"/portfolio/flashbeat-bgm",
-			"/portfolio/flashbeat-op",
-			"/portfolio/flashbeat-v02",
-			"/portfolio/foldlayers",
-			"/portfolio/herdr-plugins",
-			"/portfolio/herdr-t3",
-			"/portfolio/homura",
-			"/portfolio/hurahu",
-			"/portfolio/icon-tegaki-anime",
-			"/portfolio/ido-bata-server-bot",
-			"/portfolio/ido-bata-website",
-			"/portfolio/isogasii-demo",
-			"/portfolio/isogasii-editor",
-			"/portfolio/kaben",
-			"/portfolio/kakumei",
-			"/portfolio/kosen-fes-2025",
-			"/portfolio/kosen-fes2025-ending",
-			"/portfolio/kosen-procon-pv",
-			"/portfolio/lhaplus",
-			"/portfolio/liteglow",
-			"/portfolio/looker",
-			"/portfolio/m5-clock",
-			"/portfolio/mawaru",
-			"/portfolio/meikai",
-			"/portfolio/moumoku",
-			"/portfolio/multislicer",
-			"/portfolio/my-first-blender",
-			"/portfolio/my-sns-icon",
-			"/portfolio/my-web-2025",
-			"/portfolio/my-web-2026",
-			"/portfolio/netu",
-			"/portfolio/nulloto",
-			"/portfolio/oneself",
-			"/portfolio/ooame",
-			"/portfolio/pomodoroom",
-			"/portfolio/propose",
-			"/portfolio/prototype",
-			"/portfolio/prototype-brochure",
-			"/portfolio/react-compiler-marker-cli",
-			"/portfolio/red-black-design",
-			"/portfolio/reel-2024",
 			"/portfolio/reel-2025",
-			"/portfolio/rgbdelay",
-			"/portfolio/seishun",
-			"/portfolio/sep-color",
-			"/portfolio/shinkansen",
-			"/portfolio/stretch-v01",
-			"/portfolio/stretch-v02",
-			"/portfolio/tegaki-anime",
-			"/portfolio/tokimeki",
-			"/portfolio/ty-plus",
 			"/portfolio/ube-kosen-map",
 			"/portfolio/ugoita",
-			"/portfolio/usoto",
-			"/portfolio/yukikate",
 			"/tools"
 		],
 		"publicUrls": [
 			"/",
 			"/about",
-			"/activity",
 			"/admin/invitations/accept",
 			"/admin/login",
-			"/commission",
 			"/contact",
-			"/design-system",
-			"/keyboard",
 			"/links",
-			"/now",
 			"/portfolio",
-			"/portfolio/ac-test",
-			"/portfolio/ae-a8n",
-			"/portfolio/ae-devtools",
-			"/portfolio/ae-test",
-			"/portfolio/alice",
-			"/portfolio/aulymo-v01",
-			"/portfolio/aulymo-v02",
-			"/portfolio/aulymo-v03",
-			"/portfolio/bansankai",
-			"/portfolio/baramoji",
-			"/portfolio/blue-white-design",
-			"/portfolio/border",
-			"/portfolio/cclub-brochure-2024",
-			"/portfolio/cclub-brochure-2025",
-			"/portfolio/ch4nge",
-			"/portfolio/code-type",
-			"/portfolio/design-001",
-			"/portfolio/dounika",
-			"/portfolio/flashbeat",
-			"/portfolio/flashbeat-bgm",
-			"/portfolio/flashbeat-op",
-			"/portfolio/flashbeat-v02",
-			"/portfolio/foldlayers",
-			"/portfolio/herdr-plugins",
-			"/portfolio/herdr-t3",
-			"/portfolio/homura",
-			"/portfolio/hurahu",
-			"/portfolio/icon-tegaki-anime",
-			"/portfolio/ido-bata-server-bot",
-			"/portfolio/ido-bata-website",
-			"/portfolio/isogasii-demo",
-			"/portfolio/isogasii-editor",
-			"/portfolio/kaben",
-			"/portfolio/kakumei",
-			"/portfolio/kosen-fes-2025",
-			"/portfolio/kosen-fes2025-ending",
-			"/portfolio/kosen-procon-pv",
-			"/portfolio/lhaplus",
-			"/portfolio/liteglow",
-			"/portfolio/looker",
-			"/portfolio/m5-clock",
-			"/portfolio/mawaru",
-			"/portfolio/meikai",
-			"/portfolio/moumoku",
-			"/portfolio/multislicer",
-			"/portfolio/my-first-blender",
-			"/portfolio/my-sns-icon",
-			"/portfolio/my-web-2025",
-			"/portfolio/my-web-2026",
-			"/portfolio/netu",
-			"/portfolio/nulloto",
-			"/portfolio/oneself",
-			"/portfolio/ooame",
-			"/portfolio/pomodoroom",
-			"/portfolio/propose",
-			"/portfolio/prototype",
-			"/portfolio/prototype-brochure",
-			"/portfolio/react-compiler-marker-cli",
-			"/portfolio/red-black-design",
-			"/portfolio/reel-2024",
 			"/portfolio/reel-2025",
-			"/portfolio/rgbdelay",
-			"/portfolio/seishun",
-			"/portfolio/sep-color",
-			"/portfolio/shinkansen",
-			"/portfolio/stretch-v01",
-			"/portfolio/stretch-v02",
-			"/portfolio/tegaki-anime",
-			"/portfolio/tokimeki",
-			"/portfolio/ty-plus",
 			"/portfolio/ube-kosen-map",
 			"/portfolio/ugoita",
-			"/portfolio/usoto",
-			"/portfolio/yukikate",
 			"/privacy",
-			"/projects/dotfiles",
 			"/share/procon2026/",
-			"/stack",
 			"/tools",
-			"/tools/ae-expression",
-			"/tools/business-mail-block",
-			"/tools/code-type-p5",
-			"/tools/color-palette",
-			"/tools/fillgen",
-			"/tools/history-quiz",
-			"/tools/mic-level",
-			"/tools/pi-game",
-			"/tools/pomodoro",
-			"/tools/prototype",
-			"/tools/qr-generator",
-			"/tools/readmark",
-			"/tools/sequential-png-preview",
-			"/tools/svg2tsx",
-			"/tools/text-counter"
+			"/tools/text-counter",
+			"/tools/text-counter/app/index.html"
 		],
 		"externalHosts": [
 			"*.analytics.google.com",
@@ -701,7 +439,6 @@
 			"www2.ube-k.ac.jp",
 			"x.com",
 			"youtu.be",
-			"youtube.com",
 			"yusuke-kim.com",
 			"zenn.dev"
 		],
@@ -766,22 +503,11 @@
 				]
 			},
 			{
-				"url": "http://www.w3.org/1999/xlink",
-				"host": "www.w3.org",
-				"kind": "external",
-				"id": true,
-				"files": [
-					"external/prototype/public/vite.svg"
-				]
-			},
-			{
 				"url": "http://www.w3.org/2000/svg",
 				"host": "www.w3.org",
 				"kind": "external",
 				"id": true,
 				"files": [
-					"external/prototype/public/vite.svg",
-					"external/readmark/public/favicon.svg",
 					"public/cursor.svg",
 					"public/favicon.svg",
 					"public/github-profile/skills/aftereffects.svg",
@@ -1173,17 +899,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"external/prototype/index.html",
 					"src/tools/manifest.json"
-				]
-			},
-			{
-				"url": "https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100..900&family=Shippori+Antique+B1&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic&display=swap",
-				"host": "fonts.googleapis.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"external/prototype/index.html"
 				]
 			},
 			{
@@ -1192,7 +908,6 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"external/prototype/index.html",
 					"src/tools/manifest.json"
 				]
 			},
@@ -1203,7 +918,8 @@
 				"id": false,
 				"files": [
 					"src/home/feed/live/state.ts",
-					"src/keyboard/components/KeyboardPage.tsx"
+					"src/keyboard/components/KeyboardPage.tsx",
+					"src/routes/activity/assemble.ts"
 				]
 			},
 			{
@@ -1514,11 +1230,21 @@
 				]
 			},
 			{
+				"url": "https://github.com/ido-bata/ty-plus/blob/main/docs/user-guide/installation.md",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/portfolio/data/exhibit.ts"
+				]
+			},
+			{
 				"url": "https://github.com/ido-bata/ty-plus/blob/main/docs/user-guide/installation/index.md",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
 				"files": [
+					"src/portfolio/data/exhibit.ts",
 					"src/portfolio/notion/snapshot.json"
 				]
 			},
@@ -1533,15 +1259,6 @@
 			},
 			{
 				"url": "https://github.com/ido-bata/ty-plus/releases",
-				"host": "github.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://github.com/ido-bata/ty-plus/releases/latest",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1565,9 +1282,18 @@
 				"id": false,
 				"files": [
 					"src/about/profile/links.ts",
-					"src/contact/channels.json",
 					"src/home/guide/ledger.ts",
-					"src/personal/handle-map/Page.preview.ts"
+					"src/personal/handle-map/Page.preview.ts",
+					"src/portfolio/data/exhibit.ts"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/Ae_Border",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -1589,7 +1315,34 @@
 				]
 			},
 			{
+				"url": "https://github.com/rebuildup/Ae_MultiSlicer/blob/c5bf994b6de6f562564037aed00902ef50e51fd7/MultiSlicer.cpp",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/skills.ts"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/Ae_MultiSlicer/blob/c5bf994b6de6f562564037aed00902ef50e51fd7/README.md#L1-L4",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/skills.ts"
+				]
+			},
+			{
 				"url": "https://github.com/rebuildup/Ae_RGBDelay",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/portfolio/notion/snapshot.json"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/Ae_Stretch",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1717,6 +1470,15 @@
 				]
 			},
 			{
+				"url": "https://github.com/rebuildup/NullOto",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/portfolio/notion/snapshot.json"
+				]
+			},
+			{
 				"url": "https://github.com/rebuildup/ProtoType",
 				"host": "github.com",
 				"kind": "external",
@@ -1752,6 +1514,15 @@
 				"files": [
 					"src/home/feed/github-activity.json",
 					"src/portfolio/notion/snapshot.json"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/ac-test/blob/1553e038a0ab77fcdbfb23aa24ae03c7ff861ab7/src/main.rs",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/skills.ts"
 				]
 			},
 			{
@@ -1813,7 +1584,7 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md",
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1822,7 +1593,7 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#agent-configuration",
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#agent-configuration",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1831,7 +1602,7 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#agent-launcher-agent",
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#agent-launcher-agent-router",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1840,7 +1611,7 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#decisions-and-research",
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#decisions-and-research",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1849,7 +1620,7 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#layout",
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#layout",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1858,7 +1629,7 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#principles",
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/README.md#principles",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1867,7 +1638,7 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0001.md",
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0001.md",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1876,7 +1647,7 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0002.md",
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0002.md",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1885,7 +1656,7 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0003.md",
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0003.md",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1894,7 +1665,7 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0004.md",
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0004.md",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1903,7 +1674,7 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0005.md",
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0005.md",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1912,7 +1683,7 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0006.md",
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0006.md",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1921,7 +1692,7 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0007.md",
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0007.md",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1930,7 +1701,16 @@
 				]
 			},
 			{
-				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0008.md",
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0008.md",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/projects/dotfiles.json"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/dotfiles/blob/f7a5646f41f4917ae693a0fd93f7576ff7c57ce3/docs/adr/ADR-0034.md",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
@@ -1980,6 +1760,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
+					"src/portfolio/data/exhibit.ts",
 					"src/portfolio/notion/snapshot.json"
 				]
 			},
@@ -2007,15 +1788,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://github.com/rebuildup/herdr-t3/blob/main/README.md",
-				"host": "github.com",
-				"kind": "external",
-				"id": false,
-				"files": [
+					"src/portfolio/data/exhibit.ts",
 					"src/portfolio/notion/snapshot.json"
 				]
 			},
@@ -2034,7 +1807,8 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/home/feed/github-activity.json"
+					"src/home/feed/github-activity.json",
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -2044,6 +1818,24 @@
 				"id": false,
 				"files": [
 					"src/home/feed/github-activity.json"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/hoxay/blob/main/README.md",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/portfolio/notion/snapshot.json"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/hoxay/releases",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -2102,15 +1894,40 @@
 				]
 			},
 			{
+				"url": "https://github.com/rebuildup/my-web-2025/blob/ed1b9dff8d1e2c8df33dd747a0f5cdae3d7d00c2/src/app/about/data.ts#",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/skills.ts"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/my-web-2025/blob/ed1b9dff8d1e2c8df33dd747a0f5cdae3d7d00c2/src/app/about/data.ts#L195-L198",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/career.ts"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/my-web-2025/blob/ed1b9dff8d1e2c8df33dd747a0f5cdae3d7d00c2/src/app/about/data.ts#L68-L70",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/career.ts"
+				]
+			},
+			{
 				"url": "https://github.com/rebuildup/my-web-2026",
 				"host": "github.com",
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/about/profile/career.ts",
 					"src/about/profile/skills.ts",
 					"src/activity/fixtures.ts",
-					"src/contact/channels.json",
 					"src/home/chrome/composer.stories.tsx",
 					"src/home/chrome/footer.tsx",
 					"src/home/feed/github-activity.json",
@@ -2119,6 +1936,51 @@
 					"src/portfolio/data/seed.ts",
 					"src/portfolio/notion/snapshot.json",
 					"src/routes/profiles/StackPage.tsx"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/my-web-2026/blob/87445e846f666e0f57e0bd334a3810e255800136",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/skills.ts"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/my-web-2026/blob/87445e846f666e0f57e0bd334a3810e255800136/src/about/profile/data.ts#L37-L44",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/career.ts"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/my-web-2026/blob/87445e846f666e0f57e0bd334a3810e255800136/src/about/profile/data.ts#L83-L87",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/career.ts"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/my-web-2026/blob/87445e846f666e0f57e0bd334a3810e255800136/src/http/hono.ts#L1",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/skills.ts"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/my-web-2026/blob/87445e846f666e0f57e0bd334a3810e255800136/src/routes/index.tsx",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/skills.ts"
 				]
 			},
 			{
@@ -2178,6 +2040,15 @@
 				]
 			},
 			{
+				"url": "https://github.com/rebuildup/my-web-2026/pull/3",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/career.ts"
+				]
+			},
+			{
 				"url": "https://github.com/rebuildup/my-web-2026/releases",
 				"host": "github.com",
 				"kind": "external",
@@ -2213,6 +2084,15 @@
 					"src/home/feed/github-activity.json",
 					"src/projects/DotfilesIntroductionPage.tsx",
 					"src/projects/dotfiles.json"
+				]
+			},
+			{
+				"url": "https://github.com/rebuildup/pomodoroom",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -2534,6 +2414,33 @@
 				]
 			},
 			{
+				"url": "https://github.com/tastile/tastile-android/blob/8bef645246ead1c9720165f74867943f328fb945/app/build.gradle.kts#L1-L7",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/skills.ts"
+				]
+			},
+			{
+				"url": "https://github.com/tastile/tastile-desktop/blob/b182c39ac72830ca13022140bd201273cdc10ee7/src/TastileDesktop/TastileDesktop.csproj",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/skills.ts"
+				]
+			},
+			{
+				"url": "https://github.com/tastile/tastile-web/blob/8b51c4303f9fab43fe0f820fff228d0502413a5b/README.md#L31-L45",
+				"host": "github.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/about/profile/skills.ts"
+				]
+			},
+			{
 				"url": "https://gitty-code.com/user/rebuildup",
 				"host": "gitty-code.com",
 				"kind": "external",
@@ -2591,6 +2498,7 @@
 					"src/portfolio/publication/0.26.4/manifest.json",
 					"src/portfolio/publication/0.26.5/manifest.json",
 					"src/portfolio/publication/0.26.6/manifest.json",
+					"src/portfolio/publication/0.26.7/manifest.json",
 					"src/portfolio/publication/0.5.0/manifest.json",
 					"src/portfolio/publication/0.6.0/manifest.json",
 					"src/portfolio/publication/0.6.1/manifest.json",
@@ -2645,6 +2553,7 @@
 					"src/portfolio/publication/0.26.4/manifest.json",
 					"src/portfolio/publication/0.26.5/manifest.json",
 					"src/portfolio/publication/0.26.6/manifest.json",
+					"src/portfolio/publication/0.26.7/manifest.json",
 					"src/portfolio/publication/0.5.0/manifest.json",
 					"src/portfolio/publication/0.6.0/manifest.json",
 					"src/portfolio/publication/0.6.1/manifest.json",
@@ -2665,6 +2574,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
+					"src/portfolio/components/gallery/views.tsx",
 					"src/portfolio/notion/snapshot.json"
 				]
 			},
@@ -2710,6 +2620,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
+					"src/portfolio/data/exhibit.ts",
 					"src/portfolio/notion/snapshot.json"
 				]
 			},
@@ -2719,6 +2630,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
+					"src/portfolio/data/exhibit.ts",
 					"src/portfolio/notion/snapshot.json"
 				]
 			},
@@ -2742,6 +2654,42 @@
 				]
 			},
 			{
+				"url": "https://raw.githubusercontent.com/rebuildup/Ae_Border/0ca971781656bbac8cb45a4358e100b458526ef4/asset/Ae_Border.jpg",
+				"host": "raw.githubusercontent.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/portfolio/notion/snapshot.json"
+				]
+			},
+			{
+				"url": "https://raw.githubusercontent.com/rebuildup/Ae_Stretch/5c13a6d0edad8e7e3f9c51236c771e8a8274bfda/asset/20250109_stretch",
+				"host": "raw.githubusercontent.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/portfolio/notion/snapshot.json"
+				]
+			},
+			{
+				"url": "https://raw.githubusercontent.com/rebuildup/Ae_sep_color/c0a67ee629242cf1cecdde47bb07732475da4d18/assets/thumbnail.jpg",
+				"host": "raw.githubusercontent.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/portfolio/notion/snapshot.json"
+				]
+			},
+			{
+				"url": "https://raw.githubusercontent.com/rebuildup/key-map-kanata/06ac19ecf0da47c1c197a8eb3a54a5c9e191e195/win/kanata-jis.kbd",
+				"host": "raw.githubusercontent.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/keyboard/sources/manifest.json"
+				]
+			},
+			{
 				"url": "https://raw.githubusercontent.com/rebuildup/key-map-kanata/0c02df504029d84bdaa145a70b2ac9719f5e9956/mac/kanata-us.kbd",
 				"host": "raw.githubusercontent.com",
 				"kind": "external",
@@ -2751,7 +2699,7 @@
 				]
 			},
 			{
-				"url": "https://raw.githubusercontent.com/rebuildup/key-map-kanata/b1ed567b824fdc595a1bd13f1aac0f71ec3a4554/win/kay-map.kbd",
+				"url": "https://raw.githubusercontent.com/rebuildup/pc-setup/d76ae17d8b26bc14935d8693f7bdf584844e4bb0/platforms/macos/kanata/install.sh",
 				"host": "raw.githubusercontent.com",
 				"kind": "external",
 				"id": false,
@@ -2760,7 +2708,7 @@
 				]
 			},
 			{
-				"url": "https://raw.githubusercontent.com/rebuildup/pc-setup/2b0da431f92d2b32965fed22549d42fd9a7adef5/platforms/macos/kanata/install-kanata.sh",
+				"url": "https://raw.githubusercontent.com/rebuildup/pc-setup/d76ae17d8b26bc14935d8693f7bdf584844e4bb0/platforms/macos/keyboard/onishi.json",
 				"host": "raw.githubusercontent.com",
 				"kind": "external",
 				"id": false,
@@ -2769,7 +2717,7 @@
 				]
 			},
 			{
-				"url": "https://raw.githubusercontent.com/rebuildup/pc-setup/2b0da431f92d2b32965fed22549d42fd9a7adef5/platforms/macos/keyboard/onishi.json",
+				"url": "https://raw.githubusercontent.com/rebuildup/pc-setup/d76ae17d8b26bc14935d8693f7bdf584844e4bb0/platforms/windows-11/keyboard/installKanata.ps1",
 				"host": "raw.githubusercontent.com",
 				"kind": "external",
 				"id": false,
@@ -2783,7 +2731,6 @@
 				"kind": "origin",
 				"id": false,
 				"files": [
-					"src/contact/channels.json",
 					"src/editorial/menu/route-labels.ts",
 					"src/editorial/share/contract.json",
 					"src/editorial/structured-data/contract.json",
@@ -2796,6 +2743,7 @@
 					"src/http/seo/sitemap.ts",
 					"src/personal/flat-vs-depth/Page.preview.ts",
 					"src/portfolio/components/Markdown.tsx",
+					"src/portfolio/components/gallery/views.tsx",
 					"src/portfolio/markdown/notion.ts",
 					"src/portfolio/notion/snapshot.json",
 					"src/routes/index.tsx",
@@ -2898,6 +2846,15 @@
 				]
 			},
 			{
+				"url": "https://rebuildup.dev/portfolio/nulloto",
+				"host": "rebuildup.dev",
+				"kind": "origin",
+				"id": false,
+				"files": [
+					"src/about/profile/career.ts"
+				]
+			},
+			{
 				"url": "https://rebuildup.dev/portfolio/tastile",
 				"host": "rebuildup.dev",
 				"kind": "origin",
@@ -2967,6 +2924,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
+					"src/portfolio/components/gallery/views.tsx",
 					"src/portfolio/notion/snapshot.json"
 				]
 			},
@@ -3112,7 +3070,6 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"external/prototype/index.html",
 					"src/tools/manifest.json"
 				]
 			},
@@ -3390,6 +3347,24 @@
 				]
 			},
 			{
+				"url": "https://www.youtube.com/watch?v=-_uzbG410Cg",
+				"host": "www.youtube.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/portfolio/notion/snapshot.json"
+				]
+			},
+			{
+				"url": "https://www.youtube.com/watch?v=6vkz64v4IRc",
+				"host": "www.youtube.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/portfolio/notion/snapshot.json"
+				]
+			},
+			{
 				"url": "https://www.youtube.com/watch?v=6xtoFf0h8x4",
 				"host": "www.youtube.com",
 				"kind": "external",
@@ -3454,6 +3429,15 @@
 			},
 			{
 				"url": "https://www.youtube.com/watch?v=BQEQMC1sL1M",
+				"host": "www.youtube.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/portfolio/notion/snapshot.json"
+				]
+			},
+			{
+				"url": "https://www.youtube.com/watch?v=D0pItdcPWqE",
 				"host": "www.youtube.com",
 				"kind": "external",
 				"id": false,
@@ -3571,6 +3555,15 @@
 			},
 			{
 				"url": "https://www.youtube.com/watch?v=Rdrylnr6Vdc",
+				"host": "www.youtube.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/portfolio/notion/snapshot.json"
+				]
+			},
+			{
+				"url": "https://www.youtube.com/watch?v=SewXH0Bbm-c",
 				"host": "www.youtube.com",
 				"kind": "external",
 				"id": false,
@@ -3705,6 +3698,15 @@
 				]
 			},
 			{
+				"url": "https://www.youtube.com/watch?v=o9GxF_FLSQA",
+				"host": "www.youtube.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/portfolio/notion/snapshot.json"
+				]
+			},
+			{
 				"url": "https://www.youtube.com/watch?v=oqfjwzVYDc8",
 				"host": "www.youtube.com",
 				"kind": "external",
@@ -3724,6 +3726,15 @@
 			},
 			{
 				"url": "https://www.youtube.com/watch?v=rKprmWQP7l0",
+				"host": "www.youtube.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/portfolio/notion/snapshot.json"
+				]
+			},
+			{
+				"url": "https://www.youtube.com/watch?v=rq2WlOQa9zE",
 				"host": "www.youtube.com",
 				"kind": "external",
 				"id": false,
@@ -3782,6 +3793,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
+					"src/portfolio/components/gallery/views.tsx",
 					"src/portfolio/notion/snapshot.json"
 				]
 			},
@@ -3860,6 +3872,15 @@
 			},
 			{
 				"url": "https://x.com/361do_design/status/1984262322828067072",
+				"host": "x.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/portfolio/notion/snapshot.json"
+				]
+			},
+			{
+				"url": "https://x.com/361do_design/status/2079195581831156023",
 				"host": "x.com",
 				"kind": "external",
 				"id": false,
@@ -4238,269 +4259,8 @@
 				]
 			},
 			{
-				"url": "https://youtu.be/6xtoFf0h8x4",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/73KhhTBE3Mk",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/9pNjS_Ahfjc",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/A1r3QpnS3GA",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
 				"url": "https://youtu.be/D0pItdcPWqE",
 				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/H-jr6SpAaE8",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/IcknittbbFw",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/Inr6kNzWMcA",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/KYRbEEMCam0",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/NjRVa41kHBs?si=VJ80CavaJRG34UNk",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/R1nFXZB9lG8",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/RGKhatEchrI",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/Rdrylnr6Vdc",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/SewXH0Bbm-c",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/V15m8WLGVwg",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/X7XddKpTolw",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/ZJsJ2ss4IBw",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/aSjeoaoBKPc",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/ay5stCLI9v4",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/c02NG9I1iO8",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/j-Ja7kV_S-I?si=GrrAnm7DefKbFrWL",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/o4yKnfV2YVs",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/oqfjwzVYDc8",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/qwlAC0qPMXI",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/syScwjPw57U",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/szUAV_gMLQY",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/vcUXmDwI7PQ",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtu.be/yr2bwYk0wAk",
-				"host": "youtu.be",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtube.com/shorts/o9GxF_FLSQA",
-				"host": "youtube.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/portfolio/notion/snapshot.json"
-				]
-			},
-			{
-				"url": "https://youtube.com/shorts/rq2WlOQa9zE",
-				"host": "youtube.com",
 				"kind": "external",
 				"id": false,
 				"files": [
@@ -4513,18 +4273,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
-					"src/contact/channels.json",
 					"src/personal/handle-map/Page.preview.ts"
-				]
-			},
-			{
-				"url": "https://yusuke-kim.com/about",
-				"host": "yusuke-kim.com",
-				"kind": "external",
-				"id": false,
-				"files": [
-					"src/about/profile/career.ts",
-					"src/about/profile/skills.ts"
 				]
 			},
 			{
@@ -4541,12 +4290,11 @@
 	},
 	"approvedTransition": {
 		"addedPublicUrls": [],
-		"removedPublicUrls": [],
-		"addedExternalUrls": [],
-		"removedExternalUrls": [
-			"https://www.youtube.com/embed/…",
-			"https://www.youtube.com/iframe_api"
+		"removedPublicUrls": [
+			"/portfolio/ido-bata-server-bot"
 		],
+		"addedExternalUrls": [],
+		"removedExternalUrls": [],
 		"addedExternalHosts": [],
 		"removedExternalHosts": [],
 		"addedBoundaryPrefixes": [],
@@ -4554,14 +4302,9 @@
 		"classificationChanges": [],
 		"findings": [
 			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://www.youtube.com/embed/…"
-			},
-			{
-				"code": "W003 external-url-removed",
-				"severity": "warn",
-				"message": "External URL removed: https://www.youtube.com/iframe_api"
+				"code": "E001 removed-public-url",
+				"severity": "error",
+				"message": "Public URL /portfolio/ido-bata-server-bot disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body."
 			}
 		]
 	}

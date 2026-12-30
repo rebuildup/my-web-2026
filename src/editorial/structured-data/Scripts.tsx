@@ -6,8 +6,10 @@ import type { CreativeWorkFacts, PersonFacts } from './types.ts';
  * JSON-LD script components (Issue #422).
  *
  * Two components, matching the page-owns-its-own-chrome convention
- * (Issue #199): routes import and render them explicitly next to
- * `<BreadcrumbJsonLd />`, rather than a root-level provider.
+ * (Issue #199 — still true after the Issue #1616 shell): the shared
+ * HEADER is mounted at the root, but a page's structured data is a
+ * statement about that page, so routes import and render it explicitly
+ * next to `<BreadcrumbJsonLd />`, never from a root provider.
  *
  * Like the breadcrumb JSON-LD, a `<script>` has no visual rendering,
  * so the style-agnostic rule does not apply here.

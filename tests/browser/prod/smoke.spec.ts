@@ -215,120 +215,6 @@ test.describe('production smoke (Issue #43 / ADR-0014)', () => {
 		expect(body.status).toBe('key_not_found');
 	});
 
-	test('anonymous reaction mutation issues `mw_actor_id` cookie with `Secure`', async ({
-		page,
-	}) => {
-		// P2 #11 (review 5256764289 → 5257235568): the previous
-		// `/admin/login` GET path asserted `setCookieHeaders.length > 0`,
-		// which flaked on healthy production (Better Auth only issues
-		// the session cookie at the actual sign-in step, not on the
-		// sign-in form render). The "relaxed" follow-up
-		// (`5929843`) was vacuously green — `GET /` may legitimately
-		// return zero `Set-Cookie` headers, in which case the test
-		// asserted nothing. We now drive a real production path that
-		// deterministically issues `mw_actor_id` — an anonymous
-		// reaction mutation through the home widget — and read the
-		// `Set-Cookie` header off the mutation response itself.
-		//
-		// Why a `page` fixture, not `request`: TanStack Start server-fn
-		// URLs include a build-time hash and the request body uses
-		// the framework's RPC envelope, both of which are brittle to
-		// reproduce from a raw HTTP client. Driving the actual widget
-		// UI exercises the same code path a visitor would, including
-		// any cookie-issuance wiring that may be wrapped in a future
-		// layer (CSRF middleware, edge transforms, etc.).
-		//
-		// Failure modes:
-		// - `data-testid="home-reactions-open-picker"` missing →
-		//   home is not rendering the widget (regression on branch 43
-		//   picker shape, or SSR error).
-		// - "reactions disabled" placeholder visible → the home API key
-		//   is not configured in production (the smoke should fail
-		//   loudly — operator forgot `pnpm run bootstrap:home-api-key`
-		//   or the out-of-band secret write path).
-		// - mutation response has no `mw_actor_id` cookie → server-fn
-		//   handler regressed to cookie-less mode (P1 #2 finding
-		//   repeated).
-		// - cookie issued without `Secure` → production HTTPS wiring
-		//   regression (e.g. `Secure`-stripping edge transform, or
-		//   `proto` header dropped from `Set-Cookie`).
-
-		await page.context().clearCookies();
-		await page.goto(`${CANONICAL_ORIGIN}/`, { waitUntil: 'domcontentloaded' });
-		const trigger = page.getByTestId('home-reactions-open-picker');
-		await trigger.waitFor({ state: 'visible', timeout: 15_000 });
-		// Pre-flight: the disabled placeholder is rendered when the
-		// home API key is missing. Fail loudly — silently no-op'ing
-		// here would mask an unconfigured production deployment.
-		const disabledMarker = await page
-			.getByText(/reactions disabled/i)
-			.first()
-			.isVisible()
-			.catch(() => false);
-		expect(
-			disabledMarker,
-			'home widget shows the disabled placeholder — API key not configured in production',
-		).toBe(false);
-
-		// Open the picker dialog. The picker is lazy-loaded inside the
-		// <dialog> on first open — wait for the dialog to actually
-		// contain the picker library's DOM (it uses `data-unified` on
-		// each emoji button).
-		//
-		// Issue #238: this navigates with `domcontentloaded`, so a single
-		// click can land BEFORE React hydration attaches the handler and
-		// is silently swallowed — the dialog then never opens. The whole
-		// production flow is correct (verified: the picker renders 198
-		// emoji and no 4xx occurs); the race only widens under the
-		// parallel full-suite run, which is why this failed in `e2e:prod`
-		// while passing 3/3 in isolation. Re-click until the picker
-		// appears, bounded so a genuine regression still fails.
-		const pickerEmoji = 'dialog[aria-label="Add a reaction"] [data-unified]';
-		let pickerOpen = false;
-		for (let attempt = 0; attempt < 5 && !pickerOpen; attempt++) {
-			await trigger.click();
-			pickerOpen = await page
-				.waitForSelector(pickerEmoji, { timeout: 5_000 })
-				.then(() => true)
-				.catch(() => false);
-		}
-		expect(
-			pickerOpen,
-			'reaction picker never rendered after repeated clicks — hydration or the lazy chunk is broken',
-		).toBe(true);
-
-		// Race the mutation response against the first emoji click.
-		// The server fn URL is `/_serverFn/<hash>` and the response
-		// carries `Set-Cookie: mw_actor_id=<X>; Secure` on a first
-		// visit.
-		const mutationUrl = /\/_\w+/;
-		const mutationResponsePromise = page.waitForResponse(
-			(res) => res.request().method() === 'POST' && mutationUrl.test(new URL(res.url()).pathname),
-			{ timeout: 15_000 },
-		);
-		await page.locator('dialog[aria-label="Add a reaction"] [data-unified]').first().click();
-		const mutationResponse = await mutationResponsePromise;
-
-		expect(mutationResponse.status(), 'reaction mutation failed').toBeLessThan(400);
-
-		const setCookieHeaders = await mutationResponse.headerValues('set-cookie');
-		const actorCookie = setCookieHeaders.find((value) =>
-			value.toLowerCase().startsWith('mw_actor_id='),
-		);
-		expect(
-			actorCookie,
-			'expected `Set-Cookie: mw_actor_id=…` on the first anonymous reaction mutation',
-		).toBeDefined();
-		// P2 #6 regression guard: every issued cookie MUST carry
-		// `Secure`. Production origin is HTTPS; a missing `Secure`
-		// flag is an actual production wiring bug (cookie would
-		// leak over HTTP if the user ever follows an http:// link).
-		// `headerValues('set-cookie')` preserves multiple Set-Cookie
-		// values, so this remains exact even when another cookie is
-		// emitted by the same mutation response.
-		expect(actorCookie?.toLowerCase()).toContain('secure');
-	});
-
 	test('canonical origin matches the documented production URL', async ({ request }) => {
 		// Defensive: the deployed Worker must serve the canonical
 		// origin and the configured `BETTER_AUTH_URL`. The header
@@ -352,11 +238,7 @@ test.describe('production smoke (Issue #43 / ADR-0014)', () => {
  * Read-only boundary (restated here because this is the file an operator
  * reads before running the smoke against production): the only HTTP verb
  * used here is GET, no cookie is cleared, no storage is reset, and no
- * D1 / R2 write is issued. The anonymous reaction mutation further up in
- * this file is the one deliberate mutation, it predates Issue #500, and it
- * is deliberately NOT part of the representative-route registry — it
- * also lives in the Issue #43 describe above, which only runs against the
- * canonical production origin.
+ * D1 / R2 write is issued.
  *
  * Outbound traffic: every navigation below goes through the `baseURL`
  * Playwright was configured with, i.e. the canonical production origin for
@@ -377,7 +259,10 @@ const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 
 /**
  * What the `/tools` index is contracted to render, read from the Tool
- * Registry manifest: slug → delivery kind, plus the sorted slug list.
+ * Registry manifest intersected with the release publication selection
+ * (`src/i18n/router/publication.json`, Issue #1781): slug → delivery
+ * kind, plus the sorted slug list of PUBLISHED Tools only — withheld
+ * Tools must not render a row at all.
  *
  * Read from the manifest rather than restated, so the default state is
  * "the index agrees with the manifest" instead of "the index agrees with
@@ -389,9 +274,18 @@ function readToolManifest(): { slugs: string[]; deliveryKinds: Record<string, st
 	const raw = JSON.parse(readFileSync(resolve(REPO_ROOT, 'src/tools/manifest.json'), 'utf8')) as {
 		tools: Array<{ slug: string; delivery: { kind: string } }>;
 	};
+	const publication = JSON.parse(
+		readFileSync(resolve(REPO_ROOT, 'src/i18n/router/publication.json'), 'utf8'),
+	) as { tools: string[] };
+	const published = new Set(publication.tools);
 	const deliveryKinds: Record<string, string> = {};
 	for (const tool of raw.tools) deliveryKinds[tool.slug] = tool.delivery.kind;
-	return { slugs: Object.keys(deliveryKinds).sort(), deliveryKinds };
+	return {
+		slugs: Object.keys(deliveryKinds)
+			.filter((slug) => published.has(slug))
+			.sort(),
+		deliveryKinds,
+	};
 }
 
 /** Well-formed semantic version. Deliberately not the repo's version. */
@@ -425,25 +319,27 @@ async function computePageProbes(
 				homeSections:
 					(await page.locator(PAGE_CONTENT_SECTIONS).count()) ===
 					EXPECTED_SECTION_COUNTS['/'].labelled,
-				// The disabled placeholder is the home surface's
-				// "consumer API key missing in production" failure mode.
-				// A deployed Worker without it would still return 200 on
-				// every other assertion, so this probe is what stops the
-				// smoke from reporting a healthy deployment that a visitor
-				// would call broken.
-				reactionsDisabled: await page
-					.getByText(/reactions disabled/i)
-					.first()
-					.isVisible()
-					.catch(() => false),
 			};
-		case '/about':
+		case '/about': {
+			const sections = await page
+				.locator('main section[aria-labelledby^="about-section-"]')
+				.evaluateAll((nodes) =>
+					nodes.map((node) => {
+						const target = node.getAttribute('aria-labelledby');
+						return node.querySelector('h2')?.id === target ? target : null;
+					}),
+				);
 			return {
-				identityHeading: await page.locator('h1#about-hero-title').first().isVisible(),
+				identityHeading:
+					(await page.locator('h1#about-hero-title').isVisible()) &&
+					(await page.locator('h1#about-hero-title').innerText()).includes('木村友亮'),
 				narrativeSections:
-					(await page.locator('section[aria-labelledby^="about-section-"]').count()) ===
-					EXPECTED_SECTION_COUNTS['/about'].narrative,
+					sections.length === EXPECTED_SECTION_COUNTS['/about'].narrative &&
+					['experience', 'skills'].every(
+						(name, index) => sections[index] === `about-section-${name}`,
+					),
 			};
+		}
 		case '/portfolio':
 			return observePortfolio(page, await publishedPortfolio(page));
 		case '/tools': {

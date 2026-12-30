@@ -24,6 +24,11 @@
 	"excludedExpressions": [
 		{
 			"path": "src/home/reactions/widget.tsx",
+			"expression": "現在、リアクションを利用できません。",
+			"reason": "runtime-message"
+		},
+		{
+			"path": "src/home/reactions/widget.tsx",
 			"expression": "リアクションは現在記録できません。時間をおいてお試しください。",
 			"reason": "runtime-message"
 		},
@@ -34,146 +39,6 @@
 		}
 	],
 	"expressions": [
-		{
-			"id": "about-active-parked-legend",
-			"path": "src/about/components/AboutPage.tsx",
-			"expression": "active = 今、方向として進めていること。parked = 意図的に保留しているもの。",
-			"locale": "ja",
-			"dimension": "prose",
-			"reviewedAt": "2026-10-22",
-			"reviewedBy": "agent",
-			"provenance": {
-				"kind": "agent-recorded",
-				"reference": null,
-				"recordedBy": "agent",
-				"ownerConfirmation": "unconfirmed",
-				"evidence": [
-					{
-						"type": "commit",
-						"reference": "6db891ada9c5b596380d82019bf112223e831650",
-						"note": "the commit that introduced this record"
-					},
-					{
-						"type": "owner-comment",
-						"reference": "https://github.com/rebuildup/my-web-2026/issues/437#issuecomment-6337569318",
-						"note": "the owner-account comment states that the registry review dates are fields the owner fills in, that an agent filled some of them in on the basis of merge permission (agent がマージ権限を根拠に代理記入したレコードがあり), and that the owner is yet to check and correct them."
-					}
-				]
-			},
-			"note": "Legend under the \"Current\" section (src/about/components/AboutPage.tsx:632). The two lists it explains are `ABOUT_DATA.future.active` and `ABOUT_DATA.future.parked` (src/about/profile/data.ts:81-90)."
-		},
-		{
-			"id": "about-current-description",
-			"path": "src/about/components/AboutPage.tsx",
-			"expression": "今、時間を割いていること。半年程度の freshness を想定。",
-			"locale": "ja",
-			"dimension": "prose",
-			"reviewedAt": "2026-10-22",
-			"reviewedBy": "agent",
-			"provenance": {
-				"kind": "agent-recorded",
-				"reference": null,
-				"recordedBy": "agent",
-				"ownerConfirmation": "unconfirmed",
-				"evidence": [
-					{
-						"type": "commit",
-						"reference": "6db891ada9c5b596380d82019bf112223e831650",
-						"note": "the commit that introduced this record"
-					},
-					{
-						"type": "owner-comment",
-						"reference": "https://github.com/rebuildup/my-web-2026/issues/437#issuecomment-6337569318",
-						"note": "the owner-account comment states that the registry review dates are fields the owner fills in, that an agent filled some of them in on the basis of merge permission (agent がマージ権限を根拠に代理記入したレコードがあり), and that the owner is yet to check and correct them."
-					}
-				]
-			},
-			"note": "Description of the same section (src/about/components/AboutPage.tsx:562). The half-year horizon matches the freshness guidance of src/about/profile/data.ts:28-33, where the `current` / `future` rows carry the lowest stability of the three horizons."
-		},
-		{
-			"id": "about-current-heading",
-			"path": "src/about/components/AboutPage.tsx",
-			"expression": "現在 / Today",
-			"locale": "ja",
-			"dimension": "prose",
-			"reviewedAt": "2026-10-22",
-			"reviewedBy": "agent",
-			"provenance": {
-				"kind": "agent-recorded",
-				"reference": null,
-				"recordedBy": "agent",
-				"ownerConfirmation": "unconfirmed",
-				"evidence": [
-					{
-						"type": "commit",
-						"reference": "6db891ada9c5b596380d82019bf112223e831650",
-						"note": "the commit that introduced this record"
-					},
-					{
-						"type": "owner-comment",
-						"reference": "https://github.com/rebuildup/my-web-2026/issues/437#issuecomment-6337569318",
-						"note": "the owner-account comment states that the registry review dates are fields the owner fills in, that an agent filled some of them in on the basis of merge permission (agent がマージ権限を根拠に代理記入したレコードがあり), and that the owner is yet to check and correct them."
-					}
-				]
-			},
-			"note": "Heading of the `/about` \"Current\" section (src/about/components/AboutPage.tsx:561). Its content is `ABOUT_DATA.current` (src/about/profile/data.ts:74-80) — the list of what the owner is working on at the time of reading. The wording is the owner's; the mixed Japanese / English label is not a typography question."
-		},
-		{
-			"id": "about-narrative-subset-empty",
-			"path": "src/about/components/AboutPage.tsx",
-			"expression": "現在、narrative subset に該当する公開作品はありません。",
-			"locale": "ja",
-			"dimension": "prose",
-			"reviewedAt": "2026-10-22",
-			"reviewedBy": "agent",
-			"provenance": {
-				"kind": "agent-recorded",
-				"reference": null,
-				"recordedBy": "agent",
-				"ownerConfirmation": "unconfirmed",
-				"evidence": [
-					{
-						"type": "commit",
-						"reference": "6db891ada9c5b596380d82019bf112223e831650",
-						"note": "the commit that introduced this record"
-					},
-					{
-						"type": "owner-comment",
-						"reference": "https://github.com/rebuildup/my-web-2026/issues/437#issuecomment-6337569318",
-						"note": "the owner-account comment states that the registry review dates are fields the owner fills in, that an agent filled some of them in on the basis of merge permission (agent がマージ権限を根拠に代理記入したレコードがあり), and that the owner is yet to check and correct them."
-					}
-				]
-			},
-			"note": "Rendered only when no slug of `experienceSlugs` (src/about/profile/data.ts:73) resolves to a public project (src/about/render/load.ts, resolveExperience). The three slugs are seeded in src/portfolio/data/seed.ts, so while those D1 rows stay public this sentence is not the rendered one. Which sentence is rendered cannot be confirmed from the repository alone — the D1 rows are the source of truth."
-		},
-		{
-			"id": "about-video-commission-parked",
-			"path": "src/about/profile/data.ts",
-			"expression": "依頼制の映像 / デザイン制作を継続的に受ける mode は、現時点では parked。需要と制作余力が見合ったときに再開する。",
-			"locale": "ja",
-			"dimension": "prose",
-			"reviewedAt": "2026-10-22",
-			"reviewedBy": "agent",
-			"provenance": {
-				"kind": "agent-recorded",
-				"reference": null,
-				"recordedBy": "agent",
-				"ownerConfirmation": "unconfirmed",
-				"evidence": [
-					{
-						"type": "commit",
-						"reference": "6db891ada9c5b596380d82019bf112223e831650",
-						"note": "the commit that introduced this record"
-					},
-					{
-						"type": "owner-comment",
-						"reference": "https://github.com/rebuildup/my-web-2026/issues/437#issuecomment-6337569318",
-						"note": "the owner-account comment states that the registry review dates are fields the owner fills in, that an agent filled some of them in on the basis of merge permission (agent がマージ権限を根拠に代理記入したレコードがあり), and that the owner is yet to check and correct them."
-					}
-				]
-			},
-			"note": "First entry of `ABOUT_DATA.future.parked` (src/about/profile/data.ts:88). The state it claims — the commissioned video / design production mode is parked — is a decision record rather than a measurement, and it changes when the owner reopens the mode."
-		},
 		{
 			"id": "breadcrumb-now-label-1109",
 			"path": "src/editorial/menu/route-labels.ts",
@@ -288,136 +153,6 @@
 				]
 			},
 			"note": "Status line of the /commission intake notice. It states the parked state the approved /about narrative already publishes; it must change in the same PR that un-parks the mode."
-		},
-		{
-			"id": "contact-audit-due-notice",
-			"path": "src/contact/page.tsx",
-			"expression": "経路の実在は確認済みですが、最新の状態は未確認です。",
-			"locale": "ja",
-			"dimension": "prose",
-			"reviewedAt": "2026-11-18",
-			"reviewedBy": "agent",
-			"provenance": {
-				"kind": "agent-recorded",
-				"reference": null,
-				"recordedBy": "agent",
-				"ownerConfirmation": "unconfirmed",
-				"evidence": [
-					{
-						"type": "issue",
-						"reference": "https://github.com/rebuildup/my-web-2026/issues/833",
-						"note": "Audit-due notice added by Issue #833 (display validity / audit freshness split). Awaiting owner confirmation like every agent-recorded row."
-					}
-				]
-			},
-			"note": "Audit-due notice added by Issue #833 (display validity / audit freshness split). Awaiting owner confirmation like every agent-recorded row."
-		},
-		{
-			"id": "contact-channels-heading-title",
-			"path": "src/contact/page.tsx",
-			"expression": "現在利用可能な channel",
-			"locale": "ja",
-			"dimension": "prose",
-			"reviewedAt": "2026-10-22",
-			"reviewedBy": "agent",
-			"provenance": {
-				"kind": "agent-recorded",
-				"reference": null,
-				"recordedBy": "agent",
-				"ownerConfirmation": "unconfirmed",
-				"evidence": [
-					{
-						"type": "commit",
-						"reference": "6db891ada9c5b596380d82019bf112223e831650",
-						"note": "the commit that introduced this record"
-					},
-					{
-						"type": "owner-comment",
-						"reference": "https://github.com/rebuildup/my-web-2026/issues/437#issuecomment-6337569318",
-						"note": "the owner-account comment states that the registry review dates are fields the owner fills in, that an agent filled some of them in on the basis of merge permission (agent がマージ権限を根拠に代理記入したレコードがあり), and that the owner is yet to check and correct them."
-					}
-				]
-			},
-			"note": "Section title of the channel list (src/contact/page.tsx:139). The list it titles is `getVisibleChannels()` (src/contact/public.ts:52), i.e. the entries that pass the 30-day gate of src/contact/schema.ts:67."
-		},
-		{
-			"id": "contact-empty-state-832",
-			"path": "src/contact/page.tsx",
-			"expression": "現在、掲載している連絡先はありません。再開したときはこのページでお知らせします。",
-			"locale": "ja",
-			"dimension": "prose",
-			"reviewedAt": "2026-11-02",
-			"reviewedBy": "agent",
-			"provenance": {
-				"kind": "agent-recorded",
-				"reference": null,
-				"recordedBy": "agent",
-				"ownerConfirmation": "unconfirmed",
-				"evidence": [
-					{
-						"type": "commit",
-						"reference": "9068b013",
-						"note": "Issue #832 — the commit that introduced this record (contact channel two-axis verification)."
-					},
-					{
-						"type": "document",
-						"reference": "docs/verification/contact/channel-verification-2026-11-03.md",
-						"note": "the measured reachability / contactability result behind the statement this sentence makes."
-					}
-				]
-			},
-			"note": "Empty state of `/contact`. True while every channel in src/contact/channels.json is retired; the sentence makes no claim about why. (src/contact/page.tsx:330)"
-		},
-		{
-			"id": "contact-empty-unverifiable",
-			"path": "src/contact/page.tsx",
-			"expression": "現在、確認できる連絡先はありません。 記録されている channel は要再検証の状態のため掲載していません。 再開したときはこのページでお知らせします。",
-			"locale": "ja",
-			"dimension": "prose",
-			"reviewedAt": "2026-11-18",
-			"reviewedBy": "agent",
-			"provenance": {
-				"kind": "agent-recorded",
-				"reference": null,
-				"recordedBy": "agent",
-				"ownerConfirmation": "unconfirmed",
-				"evidence": [
-					{
-						"type": "issue",
-						"reference": "https://github.com/rebuildup/my-web-2026/issues/833",
-						"note": "Unverifiable empty-state variant added by Issue #833 so 'no channels' and 'channels exist but none confirmable' render differently. Awaiting owner confirmation."
-					}
-				]
-			},
-			"note": "Unverifiable empty-state variant added by Issue #833 so 'no channels' and 'channels exist but none confirmable' render differently. Awaiting owner confirmation."
-		},
-		{
-			"id": "contact-meta-832",
-			"path": "src/routes/contact.tsx",
-			"expression": "現在 re-verified されている contact channel だけを掲載しています。Channel は用途別に明示しています。",
-			"locale": "ja",
-			"dimension": "prose",
-			"reviewedAt": "2026-11-02",
-			"reviewedBy": "agent",
-			"provenance": {
-				"kind": "agent-recorded",
-				"reference": null,
-				"recordedBy": "agent",
-				"ownerConfirmation": "unconfirmed",
-				"evidence": [
-					{
-						"type": "commit",
-						"reference": "9068b013",
-						"note": "Issue #832 — the commit that introduced this record (contact channel two-axis verification)."
-					},
-					{
-						"type": "document",
-						"reference": "docs/verification/contact/channel-verification-2026-11-03.md",
-						"note": "the measured reachability / contactability result behind the statement this sentence makes."
-					}
-				]
-			},
-			"note": "Head description of `/contact`. Same data basis as the home CTA: the freshness gate plus the per-row purpose label. (src/routes/contact.tsx:41)"
 		},
 		{
 			"id": "current-projects-signature-label",
@@ -704,34 +439,6 @@
 				]
 			},
 			"note": "動画スポット型広告ユニットの CTA (src/home/ads/placements.tsx:141)。遷移先 /tools/prototype はブラウザで実際に遊べるタイピングゲームであり、「今すぐプレイ」はその行動をそのまま述べる。緊急性・期限・数量の主張は含まない。"
-		},
-		{
-			"id": "home-contact-cta-832",
-			"path": "src/home/chrome/composer.tsx",
-			"expression": "現在 re-verified されている contact channel だけを掲載しています。Channel には用途別の説明が添えてあります。",
-			"locale": "ja",
-			"dimension": "prose",
-			"reviewedAt": "2026-11-02",
-			"reviewedBy": "agent",
-			"provenance": {
-				"kind": "agent-recorded",
-				"reference": null,
-				"recordedBy": "agent",
-				"ownerConfirmation": "unconfirmed",
-				"evidence": [
-					{
-						"type": "commit",
-						"reference": "9068b013",
-						"note": "Issue #832 — the commit that introduced this record (contact channel two-axis verification)."
-					},
-					{
-						"type": "document",
-						"reference": "docs/verification/contact/channel-verification-2026-11-03.md",
-						"note": "the measured reachability / contactability result behind the statement this sentence makes."
-					}
-				]
-			},
-			"note": "Home CTA into `/contact`. True against src/contact/channels.json: only channels inside the 30-day freshness window of src/contact/schema.ts are rendered, and each row carries its purpose label. (src/home/chrome/composer.tsx:186)"
 		},
 		{
 			"id": "home-current-projects-empty",
@@ -1327,29 +1034,6 @@
 			"note": "reason が not-found / not-public の場合の表示 (src/projects/unavailable-text.ts:11-12、NOT_PUBLIC)。リポジトリが公開されていないという状態と、表示している内容が最新ではないという状態の 2 つを述べている。公開状態は同期が記録した availability が根拠であり、この文だけからリポジトリの実状態は確認できない。"
 		},
 		{
-			"id": "skills-unity-past-summary",
-			"path": "src/about/profile/skills.ts",
-			"expression": "U-16 プログラミングコンテスト向けのゲーム制作で使用。現在の制作 toolchain には含まれない。",
-			"locale": "ja",
-			"dimension": "prose",
-			"reviewedAt": "2026-11-19",
-			"reviewedBy": "agent",
-			"provenance": {
-				"kind": "agent-recorded",
-				"reference": null,
-				"recordedBy": "agent",
-				"ownerConfirmation": "unconfirmed",
-				"evidence": [
-					{
-						"type": "issue",
-						"reference": "https://github.com/rebuildup/my-web-2026/issues/391",
-						"note": "Issue #391 rebuilt the skills list as evidence-linked items; this record covers the new committed data file and awaits owner confirmation like every agent-recorded row."
-					}
-				]
-			},
-			"note": "Summary of the past-use Unity entry. The claim is that Unity is not in the current toolchain; it must be revisited if Unity work resumes."
-		},
-		{
 			"id": "skills-usage-current-label",
 			"path": "src/about/profile/skills.ts",
 			"expression": "現在使用",
@@ -1417,98 +1101,6 @@
 				]
 			},
 			"note": "Page title of /now. Not a time-sensitive claim: it names the surface, it does not assert a date."
-		},
-		{
-			"id": "contact-hero-description-1298",
-			"path": "src/contact/page.tsx",
-			"expression": "現在 re-verified な連絡手段は ${channels.length} 件です。各 channel は用途別にラベル付けし、最終確認から時間が経過したものには要再検証の注記を付けています。掲載されていない手段(メール直送・フォームなど)は現在公開していません。",
-			"locale": "ja",
-			"dimension": "prose",
-			"reviewedAt": "2026-11-28",
-			"reviewedBy": "agent",
-			"provenance": {
-				"kind": "agent-recorded",
-				"reference": null,
-				"recordedBy": "agent",
-				"ownerConfirmation": "unconfirmed",
-				"evidence": [
-					{
-						"type": "issue",
-						"reference": "https://github.com/rebuildup/my-web-2026/issues/1298",
-						"note": "Issue #1298 — /contact hero description rewritten for the secondary-pages redesign. The count is interpolated from the same verified-channel set the page renders; the sentence claims no channel name and no freshness number of its own."
-					}
-				]
-			},
-			"note": "PageHero description of /contact. States the listing rule (re-verified channels only, labelled by purpose, stale ones annotated) — a description of the surface's own contract, not a dated claim. (src/contact/page.tsx)"
-		},
-		{
-			"id": "activity-closing-description-1297",
-			"path": "src/routes/activity/Page.tsx",
-			"expression": "タイムラインの元データは portfolio の case study と現在地の記録にも展開しています。仕事の相談・掲載の訂正は contact の verified channel からどうぞ。",
-			"locale": "ja",
-			"dimension": "prose",
-			"reviewedAt": "2026-11-28",
-			"reviewedBy": "agent",
-			"provenance": {
-				"kind": "agent-recorded",
-				"reference": null,
-				"recordedBy": "agent",
-				"ownerConfirmation": "unconfirmed",
-				"evidence": [
-					{
-						"type": "issue",
-						"reference": "https://github.com/rebuildup/my-web-2026/issues/1297",
-						"note": "Issue #1297 — /activity closing band. The sentence routes corrections through /contact, whose channels are the freshness-gated verified set (src/contact/channels.json + the 30-day gate of src/contact/schema.ts); it claims no channel name and no freshness number of its own."
-					}
-				]
-			},
-			"note": "Closing-band description of /activity. True against the contact freshness contract: only re-verified channels render on /contact, so 'verified channel' names the gate, not a specific row. (src/routes/activity/Page.tsx)"
-		},
-		{
-			"id": "now-closing-description-1297",
-			"path": "src/routes/now/Page.tsx",
-			"expression": "現在地の記録は portfolio の case study",
-			"locale": "ja",
-			"dimension": "prose",
-			"reviewedAt": "2026-11-28",
-			"reviewedBy": "agent",
-			"provenance": {
-				"kind": "agent-recorded",
-				"reference": null,
-				"recordedBy": "agent",
-				"ownerConfirmation": "unconfirmed",
-				"evidence": [
-					{
-						"type": "issue",
-						"reference": "https://github.com/rebuildup/my-web-2026/issues/1297",
-						"note": "Issue #1297 — /now closing band. Same contact-freshness basis as the /activity closing record: corrections route through /contact's verified channel set only.（Issue #1522 — この文は src/routes/now.tsx から src/routes/now/Page.tsx への抽出で移動した。文字列は同一バイトで、レビュー日・判定は引き継ぐ。）"
-					}
-				]
-			},
-			"note": " /now の結びの段落（src/routes/now/Page.tsx:877）。文は次の 2 行に続きます（`と活動タイムラインにも展開しています。…contact の verified channel からどうぞ。`）。抽出器は行単位のため、記録は先頭行に束縛されます。主張しているのは展開先（portfolio の case study と活動タイムライン）と、訂正の窓口が contact の verified channel であることの 2 点だけです。"
-		},
-		{
-			"id": "about-skills-context-past-1296",
-			"path": "src/about/profile/skills.ts",
-			"expression": "現在の toolchain には含まれない、完了した制作での使用。",
-			"locale": "ja",
-			"dimension": "prose",
-			"reviewedAt": "2026-11-28",
-			"reviewedBy": "agent",
-			"provenance": {
-				"kind": "agent-recorded",
-				"reference": null,
-				"recordedBy": "agent",
-				"ownerConfirmation": "unconfirmed",
-				"evidence": [
-					{
-						"type": "issue",
-						"reference": "https://github.com/rebuildup/my-web-2026/issues/1296",
-						"note": "Issue #1296 — about skills context grouping. The sentence describes the 'past' context bucket (skills used in completed work, not in the current toolchain); it is a grouping label, not a dated claim."
-					}
-				]
-			},
-			"note": "Context-group description for the 'past' skills bucket in SkillsList (src/about/profile/skills.ts SKILL_CONTEXTS). Defines the bucket's membership rule; carries no date or freshness claim."
 		},
 		{
 			"id": "commission-request-description",
@@ -1580,29 +1172,6 @@
 			"note": "/now の 進行中プロジェクト節の説明（src/routes/now/Page.tsx）。文は次の行に続きます（抽出器は行単位のため、記録は先頭行に束縛されます）。説明しているのは表示している 3 指標と出所だけで、成果や優劣を主張しません。"
 		},
 		{
-			"id": "portfolio-featured-eyebrow",
-			"path": "src/routes/portfolio/index.tsx",
-			"expression": "Featured — 代表・最新",
-			"locale": "ja",
-			"dimension": "typography",
-			"reviewedAt": "2026-12-23",
-			"reviewedBy": "agent",
-			"provenance": {
-				"kind": "agent-recorded",
-				"reference": null,
-				"recordedBy": "agent",
-				"ownerConfirmation": "unconfirmed",
-				"evidence": [
-					{
-						"type": "commit",
-						"reference": "169519f6196f7123abc62d2ce4c2bfac58e0913f",
-						"note": "the release-branch head this record was written against"
-					}
-				]
-			},
-			"note": "/portfolio の featured 見出し（src/routes/portfolio/index.tsx）。並び順の説明（代表＝curated、最新＝recent）だけで、件数や順位の優劣は主張しません。"
-		},
-		{
 			"id": "stack-current-usage-emphasis",
 			"path": "src/routes/profiles/StackPage.tsx",
 			"expression": "<span className={css(emphasisDefault)}>現在使用している</span>",
@@ -1624,6 +1193,328 @@
 				]
 			},
 			"note": "/profiles/stack の強調句（src/routes/profiles/StackPage.tsx）。抽出器が行内の JSX 断片まで含めるため、記録も表示テキストを含む行全体に束縛されます。主張は「現在使用している」という時制だけで、期間や習熟度は述べません。"
+		},
+		{
+			"id": "about-new-work-intake",
+			"path": "src/about/profile/data.ts",
+			"expression": "開発・映像・デザインの新規制作依頼は、現在受け付けていません。",
+			"locale": "ja",
+			"dimension": "prose",
+			"reviewedAt": "2026-12-27",
+			"reviewedBy": "agent",
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed",
+				"evidence": [
+					{
+						"type": "commit",
+						"reference": "785782a2d244818739b06c09dcf674791226da75",
+						"note": "source revision reviewed for this proposal"
+					}
+				]
+			},
+			"note": "自己紹介の受付表示を制作依頼の休止案内と照合。#1699 で窓口を再検査し、本人確認は別途必要。"
+		},
+		{
+			"id": "contact-intake-paused-1558",
+			"path": "src/contact/page.tsx",
+			"expression": "現在、受付を休止しています。<TextLink href=\"/commission\">制作分野と作例</TextLink>",
+			"locale": "ja",
+			"dimension": "prose",
+			"reviewedAt": "2026-12-27",
+			"reviewedBy": "agent",
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed",
+				"evidence": [
+					{
+						"type": "issue",
+						"reference": "https://github.com/rebuildup/my-web-2026/pull/1699#issuecomment-8098806538",
+						"note": "制作依頼の休止と、受付中の印象を与える案内の撤回。制作分野の紹介と区別した。"
+					}
+				]
+			},
+			"note": "問合せから制作依頼へ進む前に休止を伝える。受付を再開する場合は両画面と検索・共有の説明を合わせて変更する。本人による文言承認は未取得。"
+		},
+		{
+			"id": "commission-paused-notice-0266",
+			"path": "src/contact/commission/page.tsx",
+			"expression": "現在、新しい制作依頼は受け付けていません。",
+			"locale": "ja",
+			"dimension": "prose",
+			"reviewedAt": "2026-12-27",
+			"reviewedBy": "agent",
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed",
+				"evidence": [
+					{
+						"type": "commit",
+						"reference": "6e29d31fc3763f6582a5b5744a456d2bafd83651",
+						"note": "public-candidate統合ツリーで抽出・照合した時制表現。owner確認待ち。"
+					}
+				]
+			},
+			"note": "制作依頼ページの休止案内。受付再開時は文言と併せて導線を見直す。"
+		},
+		{
+			"id": "commission-no-upload-needed-0266",
+			"path": "src/contact/commission/page.tsx",
+			"expression": "現在は依頼内容や資料を送る必要はありません。",
+			"locale": "ja",
+			"dimension": "prose",
+			"reviewedAt": "2026-12-27",
+			"reviewedBy": "agent",
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed",
+				"evidence": [
+					{
+						"type": "commit",
+						"reference": "6e29d31fc3763f6582a5b5744a456d2bafd83651",
+						"note": "public-candidate統合ツリーで抽出・照合した時制表現。owner確認待ち。"
+					}
+				]
+			},
+			"note": "制作依頼ページの休止中の説明。資料送付を求めない旨の案内。"
+		},
+		{
+			"id": "privacy-trail-retired-0266",
+			"path": "src/privacy/data-lifecycle.ts",
+			"expression": "以前のバージョンが保存した公開ページのパス（最大 5 件）です。現在は新たに記録していません。",
+			"locale": "ja",
+			"dimension": "prose",
+			"reviewedAt": "2026-12-27",
+			"reviewedBy": "agent",
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed",
+				"evidence": [
+					{
+						"type": "commit",
+						"reference": "6e29d31fc3763f6582a5b5744a456d2bafd83651",
+						"note": "public-candidate統合ツリーで抽出・照合した時制表現。owner確認待ち。"
+					}
+				]
+			},
+			"note": "訪問先一覧の保存終了を説明するプライバシー記述。"
+		},
+		{
+			"id": "privacy-root-no-recording-0266",
+			"path": "src/privacy/data-lifecycle.ts",
+			"expression": "src/routes/__root.tsx (現在は記録処理を呼ばない)",
+			"locale": "ja",
+			"dimension": "prose",
+			"reviewedAt": "2026-12-27",
+			"reviewedBy": "agent",
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed",
+				"evidence": [
+					{
+						"type": "commit",
+						"reference": "6e29d31fc3763f6582a5b5744a456d2bafd83651",
+						"note": "public-candidate統合ツリーで抽出・照合した時制表現。owner確認待ち。"
+					}
+				]
+			},
+			"note": "内部向け注記。公開コピー面として抽出されたが訪問者向け表示ではない旨をnoteに記録。"
+		},
+		{
+			"id": "dotfiles-view-latest-0266",
+			"path": "src/projects/DotfilesIntroductionPage.tsx",
+			"expression": "GitHub で最新版を見る",
+			"locale": "ja",
+			"dimension": "prose",
+			"reviewedAt": "2026-12-27",
+			"reviewedBy": "agent",
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed",
+				"evidence": [
+					{
+						"type": "commit",
+						"reference": "6e29d31fc3763f6582a5b5744a456d2bafd83651",
+						"note": "public-candidate統合ツリーで抽出・照合した時制表現。owner確認待ち。"
+					}
+				]
+			},
+			"note": "dotfiles紹介の外部リンク文言。「最新版」はGitHub側の最新を指す。"
+		},
+		{
+			"id": "commission-index-paused-0266",
+			"path": "src/routes/commission.tsx",
+			"expression": "現在、制作依頼の受付は休止しています。Web 開発・アプリケーション開発・映像制作の分野と作例、受付再開後の流れを紹介します。",
+			"locale": "ja",
+			"dimension": "prose",
+			"reviewedAt": "2026-12-27",
+			"reviewedBy": "agent",
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed",
+				"evidence": [
+					{
+						"type": "commit",
+						"reference": "6e29d31fc3763f6582a5b5744a456d2bafd83651",
+						"note": "public-candidate統合ツリーで抽出・照合した時制表現。owner確認待ち。"
+					}
+				]
+			},
+			"note": "制作依頼 index の休止案内とページ概要。"
+		},
+		{
+			"id": "stack-now-link-0266",
+			"path": "src/routes/profiles/StackPage.tsx",
+			"expression": "<TextLink href=\"/now\">現在地を見る</TextLink>",
+			"locale": "ja",
+			"dimension": "prose",
+			"reviewedAt": "2026-12-27",
+			"reviewedBy": "agent",
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed",
+				"evidence": [
+					{
+						"type": "commit",
+						"reference": "6e29d31fc3763f6582a5b5744a456d2bafd83651",
+						"note": "public-candidate統合ツリーで抽出・照合した時制表現。owner確認待ち。"
+					}
+				]
+			},
+			"note": "/now への導線リンク。JSX断片ごと抽出されるため行全体に束縛。"
+		},
+		{
+			"id": "stack-data-heading-0266",
+			"path": "src/routes/profiles/stack.ts",
+			"expression": "「現在地」のデータと表示",
+			"locale": "ja",
+			"dimension": "prose",
+			"reviewedAt": "2026-12-27",
+			"reviewedBy": "agent",
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed",
+				"evidence": [
+					{
+						"type": "commit",
+						"reference": "6e29d31fc3763f6582a5b5744a456d2bafd83651",
+						"note": "public-candidate統合ツリーで抽出・照合した時制表現。owner確認待ち。"
+					}
+				]
+			},
+			"note": "/stack ページの節見出し。「現在地」は /now の呼称。"
+		},
+		{
+			"id": "stack-data-provenance-0266",
+			"path": "src/routes/profiles/stack.ts",
+			"expression": "「現在地」と Storybook の見本は、同じプロジェクト一覧をもとにしています。公開ページには GitHub での活動も加わります。参照先は GitHub の main ブランチで、配備時の版とは異なる場合があります。",
+			"locale": "ja",
+			"dimension": "prose",
+			"reviewedAt": "2026-12-27",
+			"reviewedBy": "agent",
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed",
+				"evidence": [
+					{
+						"type": "commit",
+						"reference": "6e29d31fc3763f6582a5b5744a456d2bafd83651",
+						"note": "public-candidate統合ツリーで抽出・照合した時制表現。owner確認待ち。"
+					}
+				]
+			},
+			"note": "/stack のデータ出典説明。mainブランチ参照の但し書きを含む。"
+		},
+		{
+			"id": "stack-now-screen-0266",
+			"path": "src/routes/profiles/stack.ts",
+			"expression": "現在地の画面",
+			"locale": "ja",
+			"dimension": "prose",
+			"reviewedAt": "2026-12-27",
+			"reviewedBy": "agent",
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed",
+				"evidence": [
+					{
+						"type": "commit",
+						"reference": "6e29d31fc3763f6582a5b5744a456d2bafd83651",
+						"note": "public-candidate統合ツリーで抽出・照合した時制表現。owner確認待ち。"
+					}
+				]
+			},
+			"note": "/stack の画面説明ラベル。"
+		},
+		{
+			"id": "stack-now-open-0266",
+			"path": "src/routes/profiles/stack.ts",
+			"expression": "現在地を開いたとき",
+			"locale": "ja",
+			"dimension": "prose",
+			"reviewedAt": "2026-12-27",
+			"reviewedBy": "agent",
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed",
+				"evidence": [
+					{
+						"type": "commit",
+						"reference": "6e29d31fc3763f6582a5b5744a456d2bafd83651",
+						"note": "public-candidate統合ツリーで抽出・照合した時制表現。owner確認待ち。"
+					}
+				]
+			},
+			"note": "/stack の動作説明文。"
+		},
+		{
+			"id": "stack-now-dataflow-0266",
+			"path": "src/routes/profiles/stack.ts",
+			"expression": "「現在地」では getCurrentProjects が返したデータを NowPage に渡します。",
+			"locale": "ja",
+			"dimension": "prose",
+			"reviewedAt": "2026-12-27",
+			"reviewedBy": "agent",
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed",
+				"evidence": [
+					{
+						"type": "commit",
+						"reference": "6e29d31fc3763f6582a5b5744a456d2bafd83651",
+						"note": "public-candidate統合ツリーで抽出・照合した時制表現。owner確認待ち。"
+					}
+				]
+			},
+			"note": "/stack のデータフロー説明。関数名を含む内部寄りの記述。"
 		}
 	]
 }

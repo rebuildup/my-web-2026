@@ -1,7 +1,7 @@
 {
 	"contractVersion": 1,
 	"algorithm": "sha256",
-	"generation": "v1-476db859b933d104",
+	"generation": "v1-d71f7210f59b3b54",
 	"inputs": [
 		"src/http/activity/schema.ts",
 		"src/http/github-profile/data/bands.ts",
@@ -18,6 +18,9 @@
 		"src/http/github-profile/works/stats-source.ts",
 		"src/http/presence/schema.ts",
 		"src/http/stats/schema.ts",
+		"src/i18n/router/path.ts",
+		"src/i18n/router/publication.json",
+		"src/i18n/router/publication.ts",
 		"src/vendor/github-readme-stats-fast/calculateRank.ts"
 	]
 }

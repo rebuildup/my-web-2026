@@ -71,9 +71,55 @@ describe('keyboard manifest — provenance allowlist', () => {
 		const manifest = manifestClone();
 		const mutated = {
 			...manifest,
-			adoption: { ...manifest.adoption, declaredRef: '0'.repeat(40) },
+			adoptions: manifest.adoptions.map((adoption) =>
+				adoption.sourceId === 'mac-kanata'
+					? { ...adoption, declaredRef: '0'.repeat(40) }
+					: adoption,
+			),
 		};
 		expect(validateManifest(mutated).codes).toContain('adoption-ref');
+	});
+
+	it('rejects a Windows adoption declared by the macOS installer', () => {
+		const manifest = manifestClone();
+		const mutated = {
+			...manifest,
+			adoptions: manifest.adoptions.map((adoption) => ({
+				...adoption,
+				declaredBySourceId: 'pc-setup-install',
+			})),
+		};
+		expect(validateManifest(mutated).codes).toContain('adoption-declared-by');
+	});
+
+	it('rejects the old Windows path even if its URL agrees', () => {
+		const manifest = manifestClone();
+		const mutated = {
+			...manifest,
+			sources: manifest.sources.map((entry) =>
+				entry.id === 'win-kanata'
+					? {
+							...entry,
+							path: 'win/kay-map.kbd',
+							url: entry.url.replace(entry.path, 'win/kay-map.kbd'),
+						}
+					: entry,
+			),
+		};
+		expect(validateManifest(mutated).codes).toContain('source-path');
+	});
+
+	it('rejects duplicate source ids and installers from a different pc-setup commit', () => {
+		const manifest = manifestClone();
+		const sources = manifest.sources.map((entry) =>
+			entry.id === 'pc-setup-win-install'
+				? { ...entry, ref: '0'.repeat(40), url: entry.url.replace(entry.ref, '0'.repeat(40)) }
+				: entry,
+		);
+		expect(validateManifest({ ...manifest, sources: sources.concat(sources) }).codes).toEqual([
+			'duplicate-source',
+			'installer-ref',
+		]);
 	});
 
 	it('rejects an unparsable sync timestamp', () => {
@@ -84,8 +130,8 @@ describe('keyboard manifest — provenance allowlist', () => {
 });
 
 describe('keyboard page state', () => {
-	it('returns ready and fresh at the sync instant', () => {
-		const data = loadKeyboardPage(KEYBOARD_SOURCES, SYNCED_AT);
+	it('returns ready and fresh at the sync instant', async () => {
+		const data = await loadKeyboardPage(KEYBOARD_SOURCES, SYNCED_AT);
 		expect(data.status).toBe('ready');
 		if (data.status !== 'ready') return;
 		expect(data.freshness).toBe('fresh');
@@ -94,8 +140,8 @@ describe('keyboard page state', () => {
 		expect(data.catalog.platforms).toHaveLength(2);
 	});
 
-	it('keeps rendering the last good diagram but marks it stale', () => {
-		const data = loadKeyboardPage(
+	it('keeps rendering the last good diagram but marks it stale', async () => {
+		const data = await loadKeyboardPage(
 			KEYBOARD_SOURCES,
 			SYNCED_AT + (KEYBOARD_STALE_AFTER_DAYS + 1) * DAY,
 		);
@@ -105,9 +151,9 @@ describe('keyboard page state', () => {
 		expect(data.ageDays).toBe(KEYBOARD_STALE_AFTER_DAYS + 1);
 	});
 
-	it('returns unavailable when the manifest provenance is invalid', () => {
+	it('returns unavailable when the manifest provenance is invalid', async () => {
 		const manifest = manifestClone();
-		const data = loadKeyboardPage(
+		const data = await loadKeyboardPage(
 			{
 				...KEYBOARD_SOURCES,
 				manifest: { ...manifest, syncedAt: 'not-a-date' },
@@ -120,9 +166,9 @@ describe('keyboard page state', () => {
 		expect(data.detailCodes).toContain('synced-at');
 	});
 
-	it('never puts manifest content into the public failure detail', () => {
+	it('never puts manifest content into the public failure detail', async () => {
 		const manifest = manifestClone();
-		const data = loadKeyboardPage(
+		const data = await loadKeyboardPage(
 			{
 				...KEYBOARD_SOURCES,
 				manifest: {
@@ -142,8 +188,8 @@ describe('keyboard page state', () => {
 		expect(data.detailCodes.every((code) => /^[a-z-]+$/.test(code))).toBe(true);
 	});
 
-	it('still renders the page when both platform sources are corrupt', () => {
-		const data = loadKeyboardPage(
+	it('rejects bundled bytes that do not match the measured length', async () => {
+		const data = await loadKeyboardPage(
 			{
 				...KEYBOARD_SOURCES,
 				macKanata: '(defsrc esc)',
@@ -151,10 +197,21 @@ describe('keyboard page state', () => {
 			},
 			SYNCED_AT,
 		);
-		expect(data.status).toBe('ready');
-		if (data.status !== 'ready') return;
-		expect(data.catalog.platforms.every((platform) => platform.status === 'unavailable')).toBe(
-			true,
-		);
+		expect(data).toMatchObject({
+			status: 'unavailable',
+			reason: 'invalid-manifest',
+			detailCodes: ['source-bytes-mismatch'],
+		});
+	});
+
+	it('rejects same-length changes to the bundled bytes', async () => {
+		const winKanata = KEYBOARD_SOURCES.winKanata.replace('Windows / JIS', 'windows / JIS');
+		expect(winKanata).not.toBe(KEYBOARD_SOURCES.winKanata);
+		const data = await loadKeyboardPage({ ...KEYBOARD_SOURCES, winKanata }, SYNCED_AT);
+		expect(data).toMatchObject({
+			status: 'unavailable',
+			reason: 'invalid-manifest',
+			detailCodes: ['source-digest-mismatch'],
+		});
 	});
 });

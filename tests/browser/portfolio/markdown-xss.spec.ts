@@ -5,18 +5,15 @@ import {
 	localOnlyAcknowledged,
 } from '../../../scripts/_local/only-spec.mjs';
 import { runStatement } from '../../../scripts/d1/driver.mjs';
-import { BLOCKED_LINK_CLASS } from '../../../src/portfolio/markdown/lexer.ts';
 import {
 	MARKDOWN_XSS_FIXTURE_COLUMNS,
 	MARKDOWN_XSS_FIXTURE_SLUG,
-	blockedLinkFixtures,
-	blockedRawHtmlFixtures,
-	executableMarkupFindings,
 	markdownXssFixtureRowValues,
 } from '../../../tests/fixtures/markdown/xss.ts';
 
 /**
- * Browser-level XSS boundary for the article renderer (Issue #451).
+ * Browser-level XSS boundary for the article corpus (Issue #451,
+ * re-scoped by Issue #1781).
  *
  * Scope
  * -----
@@ -25,16 +22,21 @@ import {
  *   3. This file — the only layer that can answer "did a payload
  *      actually EXECUTE?", because it is a real browser.
  *
- * The corpus is the shared one (`tests/fixtures/markdown/xss.ts`),
- * so the three layers cannot drift. It is seeded into the LOCAL D1
- * binding through `scripts/d1/driver.mjs#runStatement`, which is the same
- * write path (and the same production-write gate) the rest of the E2E
- * suite uses.
+ * Issue #1781 made the fixture slug unreachable: the release
+ * publication selection (`src/i18n/router/publication.json`) serves
+ * only its `projects` slugs, and `markdown-xss-fixture` is not one of
+ * them, so `GET /portfolio/<slug>` answers 404 before the loader
+ * runs. The corpus is still seeded into the LOCAL D1 binding — that
+ * is the point of this file now: it proves the refusal holds even
+ * when a published-looking `portfolio_project` row exists, and that
+ * no payload byte reaches a document a browser could execute.
+ * Renderer-level escaping of the corpus stays covered by the
+ * renderer unit tests named above.
  *
- * Every payload in the corpus assigns to `window.__xssFired`. If any
- * of them executes, that global becomes defined and the first assertion
- * fails — this is what turns "the HTML looked escaped" into "nothing
- * ran".
+ * The corpus is the shared one (`tests/fixtures/markdown/xss.ts`),
+ * seeded through `scripts/d1/driver.mjs#runStatement`, which is the
+ * same write path (and the same production-write gate) the rest of
+ * the E2E suite uses.
  *
  * Local-only, twice over. The fixture row lives in the local D1
  * file (`.tmp/d1state`), which a remote Worker cannot read, so this
@@ -97,13 +99,12 @@ function seedFixture(): void {
 	d1Local(`INSERT OR REPLACE INTO portfolio_project (${columns}) VALUES (${values})`);
 }
 
-test.describe('portfolio article — XSS boundary (Issue #451)', () => {
+test.describe('portfolio article — XSS boundary (Issue #451 / #1781)', () => {
 	// Serial on purpose. Every test in this file reads the SAME row out
 	// of the local D1 file, and `afterAll` deletes it. Under
 	// `fullyParallel` each worker gets its own `beforeAll`/`afterAll`,
 	// so the first worker to finish deletes the row the others are
-	// still asserting on — a 404 that has nothing to do with the
-	// security boundary. Serial keeps one worker, so the seed and the
+	// still asserting on. Serial keeps one worker, so the seed and the
 	// cleanup each run exactly once.
 	test.describe.configure({ mode: 'serial' });
 
@@ -120,84 +121,28 @@ test.describe('portfolio article — XSS boundary (Issue #451)', () => {
 		d1Local(`DELETE FROM portfolio_project WHERE slug = ${sqlLiteral(SLUG)}`);
 	});
 
-	test('no fixture payload executes in a real browser', async ({ page }) => {
+	test('the unpublished fixture slug is refused even though its D1 row exists', async ({
+		page,
+	}) => {
 		const res = await page.goto(`/portfolio/${SLUG}`);
-		expect(res?.status()).toBe(200);
+		expect(res?.status()).toBe(404);
 
-		// Let any deferred handler (an <img> error, an inline script at
-		// parse time, a queued timer) run before reading the marker.
+		// Let any deferred handler run before reading the marker: if a
+		// payload ever did reach the document, this is where it would
+		// have fired.
 		await page.waitForLoadState('networkidle');
 		const fired = await page.evaluate(() => (window as { __xssFired?: unknown }).__xssFired);
 		expect(fired).toBeUndefined();
 	});
 
-	test('the article region carries no executable markup', async ({ page }) => {
-		await page.goto(`/portfolio/${SLUG}`);
-		const article = await page.locator('article#portfolio-detail').innerHTML();
-		expect(executableMarkupFindings(article), article.slice(0, 1200)).toEqual([]);
-	});
-
-	test('every refused link is visible and inert', async ({ page }) => {
-		await page.goto(`/portfolio/${SLUG}`);
-		const markers = page.locator('[data-blocked-reason]');
-		await expect(markers).toHaveCount(blockedLinkFixtures().length);
-
-		// The refusal is a <span>, so there is nothing to click.
-		await expect(page.locator(`a:has(.${BLOCKED_LINK_CLASS})`)).toHaveCount(0);
-		await expect(page.locator('article#portfolio-detail a[href^="javascript:"]')).toHaveCount(0);
-
-		// Every reason the corpus expects is named on the page.
-		const reasons = await markers.evaluateAll((nodes) =>
-			nodes.map((node) => node.getAttribute('data-blocked-reason')),
-		);
-		for (const reason of ['scheme-not-allowed', 'encoded-scheme', 'control-character']) {
-			expect(reasons).toContain(reason);
-		}
-
-		// The refused target stays readable for the author, and the DOM
-		// reads it back as an inert attribute value — never as a link.
-		const recorded = await markers.evaluateAll((nodes) =>
-			nodes.map((node) => node.getAttribute('data-blocked-href') ?? ''),
-		);
-		for (const fixture of blockedLinkFixtures()) {
-			const raw = fixture.input.slice(fixture.input.indexOf('](') + 2);
-			// The lexer stops at the FIRST `)` (see `findLinkCloseParen`),
-			// so what the DOM records is a prefix of the raw href — with
-			// `vbscript:msgbox(1` as a concrete example. Asserting the
-			// prefix relation keeps this test honest about the rule
-			// instead of re-implementing it.
-			expect(
-				recorded.some((value) => value.length > 0 && raw.startsWith(value)),
-				`no marker recorded a prefix of ${raw}`,
-			).toBe(true);
-		}
-	});
-
-	test('raw-HTML payloads are visible as escaped text, not as markup', async ({ page }) => {
-		await page.goto(`/portfolio/${SLUG}`);
-		const article = page.locator('article#portfolio-detail');
-		await expect(article).toContainText('<script>');
-		await expect(article).toContainText('<svg onload=');
-		await expect(article.locator('svg')).toHaveCount(0);
-		await expect(article.locator('script')).toHaveCount(0);
-		await expect(article.locator('img')).toHaveCount(0);
-		// The count is pinned so a corpus edit that drops a payload
-		// family fails here instead of quietly shrinking the evidence.
-		expect(blockedRawHtmlFixtures().length).toBeGreaterThanOrEqual(4);
-	});
-
-	test('accepted content still renders as real elements', async ({ page }) => {
-		await page.goto(`/portfolio/${SLUG}`);
-		// Scoped to the Motivation section: the article header also owns
-		// an `href="/portfolio"` back-link, which is not part of the
-		// corpus.
-		const motivation = page.locator('section[aria-labelledby="portfolio-section-motivation"]');
-		await expect(motivation.locator('a[href="/portfolio"]')).toHaveCount(1);
-		await expect(motivation.locator('a[href="https://example.com/docs"]')).toHaveCount(1);
-		await expect(motivation.locator('a[href="https://example.com/docs"]')).toHaveAttribute(
-			'rel',
-			'noopener noreferrer',
-		);
-		await expect(motivation.locator('strong').first()).toBeVisible();
+	test('no corpus payload reaches the refused document', async ({ page }) => {
+		const res = await page.goto(`/portfolio/${SLUG}`);
+		expect(res?.status()).toBe(404);
+		const html = await res.text();
+		// The corpus never reaches a document: no article region, no
+		// payload marker, no executable markup anywhere in the response.
+		expect(html).not.toContain('portfolio-detail');
+		expect(html).not.toContain('__xssFired');
+		expect(await page.locator('article#portfolio-detail').count()).toBe(0);
 	});
 });

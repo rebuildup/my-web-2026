@@ -16,7 +16,7 @@ describe('LinksPage', () => {
 
 	it('renders one h1 and the canonical heading', () => {
 		expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
-		expect(html).toContain('リンク集 / Links');
+		expect(html).toContain('リンク集');
 	});
 
 	it('renders every declared group with its links', () => {
@@ -46,7 +46,11 @@ describe('LinksPage', () => {
 	});
 
 	it('routes contact-shaped requests to /contact and publishes no address', () => {
-		expect(html).toContain('href="/contact"');
+		expect(html.match(/href="\/contact"/g)).toHaveLength(1);
+		expect(html).not.toContain('href="/commission"');
+		expect(html).not.toContain('受付休止中');
+		expect(html).toContain('プラグイン・ツールの配布');
+		expect(html).not.toContain('361doのBOOTH');
 		expect(html).not.toMatch(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}/);
 		expect(html).not.toContain('<form');
 	});

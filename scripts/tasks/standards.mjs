@@ -847,11 +847,13 @@ const MIME_TYPE_PATTERN = /^[a-z0-9!#$&^_.+-]+\/[a-z0-9!#$&^_.+-]+$/i;
 
 /** Attributes whose value is a boolean and may only be empty or self-named. */
 const BOOLEAN_ATTRIBUTES = new Set([
+	'allowfullscreen',
 	'async',
 	'autofocus',
 	'autoplay',
 	'checked',
 	'controls',
+	'credentialless',
 	'defer',
 	'disabled',
 	'formnovalidate',

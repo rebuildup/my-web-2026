@@ -165,7 +165,7 @@ export function allowedRequestUrls(source) {
 	const repo = `/repos/${source.owner}/${source.repo}`;
 	return Object.freeze({
 		repo: `${ALLOWED_API_ORIGIN}${repo}`,
-		commit: `${ALLOWED_API_ORIGIN}${repo}/commits/${source.ref}`,
+		commit: `${ALLOWED_API_ORIGIN}${repo}/branches/${source.ref}`,
 		readme: `${ALLOWED_API_ORIGIN}${repo}/contents/${source.readmePath}`,
 	});
 }
@@ -334,16 +334,17 @@ export function validateRepoPayload(payload, source) {
 	};
 }
 
-/** Validate the commit read and return its pinned SHA. */
+/** Validate the branch-head read and return its pinned SHA. */
 export function validateCommitPayload(payload) {
-	if (!payload || typeof payload !== 'object' || !isCommitSha(payload.sha)) {
+	const head = payload?.commit;
+	if (!head || typeof head !== 'object' || !isCommitSha(head.sha)) {
 		throw new ProjectSourceTransportError('commit SHA is missing');
 	}
-	const committedAt = payload?.commit?.committer?.date ?? payload?.commit?.author?.date;
+	const committedAt = head?.commit?.committer?.date ?? head?.commit?.author?.date;
 	if (!isIsoInstant(committedAt)) {
 		throw new ProjectSourceTransportError('commit date is missing');
 	}
-	return { commitSha: payload.sha, committedAt: new Date(committedAt).toISOString() };
+	return { commitSha: head.sha, committedAt: new Date(committedAt).toISOString() };
 }
 
 /**

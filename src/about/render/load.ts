@@ -1,7 +1,6 @@
 import type { PortfolioEnv, PortfolioLoader } from '../../portfolio/data/contract.ts';
 import type { PortfolioProject } from '../../portfolio/data/schema.ts';
 import { createD1PortfolioLoader } from '../../portfolio/load.ts';
-import { selectPublishableCareerEntries } from '../profile/career.ts';
 import { ABOUT_DATA } from '../profile/data.ts';
 import { SKILLS } from '../profile/skills.ts';
 import type { AboutData, AboutPageData } from '../profile/types.ts';
@@ -10,8 +9,7 @@ import type { AboutData, AboutPageData } from '../profile/types.ts';
  * `about` loader — the only thing the route reaches for when it
  * needs `/about` data.
  *
- * The narrative copy (`identity` / `interests` / `current` /
- * `future` / `externalHandles`) is repo-controlled (see
+ * Identity and external handles are repo-controlled (see
  * `data.ts`). The `experience` subset flows from the canonical
  * portfolio loader so the public-visibility boundary enforced
  * there is preserved by construction — unlisted / draft /
@@ -34,7 +32,11 @@ export interface AboutEnv {
 	MEDIA_PUBLIC_BASE_URL?: string;
 }
 
-export type AboutLoader = (env: AboutEnv, data?: AboutData) => Promise<AboutPageData>;
+export type AboutLoader = (
+	env: AboutEnv,
+	data?: AboutData,
+	loader?: PortfolioLoader,
+) => Promise<AboutPageData>;
 
 /**
  * Resolve the `experience` subset of portfolio projects in
@@ -47,39 +49,36 @@ export type AboutLoader = (env: AboutEnv, data?: AboutData) => Promise<AboutPage
  * silently dropped. The visitor page must not surface a
  * affordance the data layer no longer backs.
  *
- * `loader.loadPortfolioProject` is called sequentially because
- * the narrative subset is bounded (single-digit count at this version);
- * parallelising would inflate complexity for no gain. If the
- * subset ever grows past ~10 items, switch to a single batched
- * query.
+ * Each lookup is independent. Never use a stale record when its
+ * visibility cannot be checked, or turn a failed read into an empty list.
  */
 async function resolveExperience(
 	loader: PortfolioLoader,
 	slugs: readonly string[],
-): Promise<readonly PortfolioProject[]> {
-	const out: PortfolioProject[] = [];
-	for (const slug of slugs) {
-		const project = await loader.loadPortfolioProject(slug);
-		if (project) out.push(project);
+): Promise<Pick<AboutPageData, 'experience' | 'experienceUnavailable'>> {
+	const results = await Promise.allSettled(
+		slugs.map(async (slug) => loader.loadPortfolioProject(slug)),
+	);
+	const experience: PortfolioProject[] = [];
+	let experienceUnavailable = false;
+	for (const result of results) {
+		if (result.status === 'rejected') experienceUnavailable = true;
+		else if (result.value) experience.push(result.value);
 	}
-	return out;
+	return { experience, experienceUnavailable };
 }
 
 /**
  * Default loader — reads portfolio through D1 via the existing
  * `createD1PortfolioLoader` seam.
  */
-export const loadAbout: AboutLoader = async (env, data = ABOUT_DATA) => {
-	const loader = createD1PortfolioLoader(env as PortfolioEnv);
-	const experience = await resolveExperience(loader, data.experienceSlugs);
+export const loadAbout: AboutLoader = async (env, data = ABOUT_DATA, loader?: PortfolioLoader) => {
+	const portfolioLoader = loader ?? createD1PortfolioLoader(env as PortfolioEnv);
+	const experience = await resolveExperience(portfolioLoader, data.experienceSlugs);
 	return {
 		identity: data.identity,
-		interests: data.interests,
-		skills: SKILLS,
-		experience,
-		career: selectPublishableCareerEntries(),
-		current: data.current,
-		future: data.future,
+		skills: SKILLS.map(({ id, name }) => ({ id, name })),
+		...experience,
 		externalHandles: data.externalHandles,
 	};
 };

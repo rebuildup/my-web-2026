@@ -5,6 +5,7 @@ import {
 	focusRing,
 } from '../../editorial/primitives/type/shared-styles.ts';
 import type { BilingualText, PublicDataLifecycleEntry } from '../../privacy/data-lifecycle.ts';
+import { BilingualPassage } from './inline-code.tsx';
 
 /**
  * The public data / retention notice (Issue #496).
@@ -79,8 +80,10 @@ export function PrivacyNotice({ entries, deletionRequestChannel }: PrivacyNotice
 				データと保持期間 / <span lang="en">Data and retention</span>
 			</summary>
 			<p className={css(flushBlockTop4)}>
-				{deletionRequestChannel.statement.ja}
-				<span lang="en"> {deletionRequestChannel.statement.en}</span>
+				<BilingualPassage
+					ja={deletionRequestChannel.statement.ja}
+					en={deletionRequestChannel.statement.en}
+				/>
 			</p>
 			<dl
 				className={css({
@@ -93,8 +96,7 @@ export function PrivacyNotice({ entries, deletionRequestChannel }: PrivacyNotice
 				{published.map((entry) => (
 					<div key={entry.id} data-lifecycle-id={entry.id}>
 						<dt className={css(emphasisDefault)}>
-							{entry.label.ja}
-							<span lang="en"> {entry.label.en}</span>
+							<BilingualPassage ja={entry.label.ja} en={entry.label.en} />
 						</dt>
 						<dd
 							className={css({
@@ -103,20 +105,29 @@ export function PrivacyNotice({ entries, deletionRequestChannel }: PrivacyNotice
 							})}
 						>
 							<p className={css({ margin: '0' })}>
-								<strong>保存項目:</strong> {entry.stores.ja}
-								<span lang="en"> {entry.stores.en}</span>
+								<strong>保存項目:</strong>{' '}
+								<BilingualPassage ja={entry.stores.ja} en={entry.stores.en} />
 							</p>
 							<p className={css({ margin: '0' })}>
-								<strong>保持期間:</strong> {entry.retention.statement.ja}
-								<span lang="en"> {entry.retention.statement.en}</span>
+								<strong>保持期間:</strong>{' '}
+								<BilingualPassage
+									ja={entry.retention.statement.ja}
+									en={entry.retention.statement.en}
+								/>
 							</p>
 							<p className={css({ margin: '0' })}>
-								<strong>削除:</strong> {entry.deletion.statement.ja}
-								<span lang="en"> {entry.deletion.statement.en}</span>
+								<strong>削除:</strong>{' '}
+								<BilingualPassage
+									ja={entry.deletion.statement.ja}
+									en={entry.deletion.statement.en}
+								/>
 							</p>
 							<p className={css({ margin: '0' })}>
-								<strong>外部送信:</strong> {entry.transfer.statement.ja}
-								<span lang="en"> {entry.transfer.statement.en}</span>
+								<strong>外部送信:</strong>{' '}
+								<BilingualPassage
+									ja={entry.transfer.statement.ja}
+									en={entry.transfer.statement.en}
+								/>
 							</p>
 							{/* The sender split (Issue #662). The reader has to
 							    be able to tell "what this platform's code
@@ -138,17 +149,16 @@ export function PrivacyNotice({ entries, deletionRequestChannel }: PrivacyNotice
 									>
 										{entry.transfer.senders.map((sender) => (
 											<li key={sender.sender}>
-												{sender.label.ja}
-												<span lang="en"> {sender.label.en}</span>: {sender.statement.ja}
-												<span lang="en"> {sender.statement.en}</span>
+												<BilingualPassage ja={sender.label.ja} en={sender.label.en} />:{' '}
+												<BilingualPassage ja={sender.statement.ja} en={sender.statement.en} />
 											</li>
 										))}
 									</ul>
 								</div>
 							) : null}
 							<p className={css({ margin: '0' })}>
-								<strong>公開範囲:</strong> {entry.visibility.ja}
-								<span lang="en"> {entry.visibility.en}</span>
+								<strong>公開範囲:</strong>{' '}
+								<BilingualPassage ja={entry.visibility.ja} en={entry.visibility.en} />
 							</p>
 						</dd>
 					</div>

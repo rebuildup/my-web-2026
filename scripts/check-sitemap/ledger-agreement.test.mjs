@@ -51,12 +51,10 @@ test('the repo gate exits 0', () => {
 });
 
 test('the ledger advertising a path the generator omits is a violation', () => {
-	// `/design-system` — the shape this Issue closed: the ledger kept it
-	// out while the generator listed it.
 	const base = repoDeclarations();
 	const violations = compareSitemapDeclarations({
 		...base,
-		declarations: withLedgerEntry(base.declarations, '/design-system', { sitemap: false }),
+		declarations: withLedgerEntry(base.declarations, '/design-system', { sitemap: true }),
 	});
 	assert.ok(violations.length > 0);
 	assert.ok(
@@ -64,7 +62,7 @@ test('the ledger advertising a path the generator omits is a violation', () => {
 		JSON.stringify(violations),
 	);
 	assert.ok(
-		violations.every((violation) => violation.code === 'ledger-flags-excluded'),
+		violations.some((violation) => violation.code === 'ledger-flags-included'),
 		JSON.stringify(violations),
 	);
 });
@@ -172,13 +170,11 @@ test('the gate fails on a ledger that disagrees, at the command line', () => {
 	// not merely compute a violation nobody reads.
 	const directory = mkdtempSync(join(tmpdir(), 'sitemap-ledger-'));
 	const ledgerPath = join(directory, 'ledger.mjs');
-	const ledgerModulePath = join(REPO_ROOT, 'scripts/publication/surface.mjs').replace(/\\/g, '/');
 	writeFileSync(
 		ledgerPath,
 		[
-			`import { SURFACE_DECLARATIONS as base } from '${ledgerModulePath}';`,
-			'export const SURFACE_DECLARATIONS = base.map((entry) =>',
-			"  entry.id === '/design-system' ? { ...entry, sitemap: false } : entry,",
+			`export const SURFACE_DECLARATIONS = ${JSON.stringify(repoDeclarations().declarations)}.map((entry) =>`,
+			"  entry.id === '/design-system' ? { ...entry, sitemap: true } : entry,",
 			');',
 		].join('\n'),
 		'utf8',
@@ -198,12 +194,10 @@ test('the gate fails on a ledger that does not declare its sitemap membership', 
 	// the gate has to RED, not merely compute a violation nobody reads.
 	const directory = mkdtempSync(join(tmpdir(), 'sitemap-ledger-undeclared-'));
 	const ledgerPath = join(directory, 'ledger.mjs');
-	const ledgerModulePath = join(REPO_ROOT, 'scripts/publication/surface.mjs').replace(/\\/g, '/');
 	writeFileSync(
 		ledgerPath,
 		[
-			`import { SURFACE_DECLARATIONS as base } from '${ledgerModulePath}';`,
-			'export const SURFACE_DECLARATIONS = base.map((entry) =>',
+			`export const SURFACE_DECLARATIONS = ${JSON.stringify(repoDeclarations().declarations)}.map((entry) =>`,
 			"  entry.id === '/about' ? { ...entry, sitemap: undefined } : entry,",
 			');',
 		].join('\n'),

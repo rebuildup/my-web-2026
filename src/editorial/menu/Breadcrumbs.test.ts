@@ -283,6 +283,7 @@ describe('resolveBreadcrumbChain — chain construction', () => {
 describe('resolveBreadcrumbChain — root (Issue #778)', () => {
 	it('starts every chain at Home so a top-level page is reachable from its own trail', () => {
 		const chain = resolveBreadcrumbChain([root, match('/contact', '/contact')]);
+		expect(chain?.at(-1)?.label).toBe('お問い合わせ');
 		expect(chain?.[0]).toEqual(HOME);
 		expect(chain).toHaveLength(2);
 	});

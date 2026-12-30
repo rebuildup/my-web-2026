@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
 import { css } from '../../../styled-system/css';
 import { CodeBlock } from '../../editorial/blocks/table.tsx';
+import { PublicLink } from '../../editorial/menu/PublicLink.tsx';
 import { Stack } from '../../editorial/primitives/layout/Flow.tsx';
 import { linkAccent } from '../../editorial/primitives/type/shared-styles.ts';
+import { reviewedDestination } from '../data/exhibit.ts';
 import {
 	BLOCKED_LINK_CLASS,
 	type MarkdownInline,
@@ -10,6 +12,7 @@ import {
 	classifyHref,
 	parseMarkdown,
 } from '../markdown/lexer.ts';
+import { ReviewedDestination } from './ReviewedDestination.tsx';
 
 /**
  * Portfolio Markdown wrapper — Issue #77.
@@ -152,8 +155,10 @@ function renderInlineNode(node: MarkdownInline, ctx: MarkdownLinkContext, key: s
 					</span>
 				);
 			}
+			const destination = reviewedDestination(verdict.href);
+			if (destination) return <ReviewedDestination key={key} destination={destination} />;
 			return (
-				<a
+				<PublicLink
 					key={key}
 					href={verdict.href}
 					target={verdict.target}
@@ -161,7 +166,7 @@ function renderInlineNode(node: MarkdownInline, ctx: MarkdownLinkContext, key: s
 					className={LINK_CLASS_NAME}
 				>
 					{renderInline(node.children, ctx, key)}
-				</a>
+				</PublicLink>
 			);
 		}
 	}
@@ -317,7 +322,7 @@ function collectText(node: MarkdownInline, parts: string[]): void {
  * / `xl` 24px repeated for every body heading) out-shouted the page's
  * own section rhythm.
  */
-function headingClass(level: 1 | 2 | 3): string {
+export function headingClass(level: 1 | 2 | 3): string {
 	if (level === 1) {
 		return css({
 			margin: '0',

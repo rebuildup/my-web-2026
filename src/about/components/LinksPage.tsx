@@ -9,13 +9,9 @@ import {
 	spaceRamp6to8,
 } from '../../editorial/primitives/layout/Flow.tsx';
 import { LEDGER_FACE } from '../../editorial/primitives/layout/Flow.tsx';
-import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
 import { BrandGlyph, X_PATH } from '../../editorial/primitives/media/BrandGlyph.tsx';
 import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
-import {
-	EDIT_NOTE_PATH,
-	MAIL_PATH,
-} from '../../editorial/primitives/media/materialSymbolNavPaths.ts';
+import { MAIL_PATH } from '../../editorial/primitives/media/materialSymbolNavPaths.ts';
 import {
 	ARROW_FORWARD_PATH,
 	CODE_BRACKETS_PATH,
@@ -26,7 +22,6 @@ import {
 } from '../../editorial/primitives/media/materialSymbolPaths.ts';
 import {
 	mutedGlyph,
-	noteMonoSm,
 	noteSansMd,
 	noteSansSm,
 	pageTitle,
@@ -62,7 +57,6 @@ const SYMBOL_ICONS: Readonly<Record<string, string>> = {
 	// On this site.
 	portfolio: COMPUTER_PATH,
 	contact: MAIL_PATH,
-	commission: EDIT_NOTE_PATH,
 	// External services without a Simple Icons brand asset.
 	atcoder: CODE_BRACKETS_PATH,
 	gitty: CODE_BRACKETS_PATH,
@@ -107,7 +101,7 @@ function LinkIcon({ link, size = 18 }: { link: AboutLink; size?: number }) {
  * The page is a directory in the Home tone (off-white ground, flat
  * `bg.surface` faces, radius md — Issue #1554): the on-site
  * destinations are the featured row, each external group is a shared
- * row grammar (icon tile + name + handle) separated by group
+ * row grammar (icon tile + name) separated by group
  * headings, never by stacked white bands.
  */
 export function LinksPage({ groups }: LinksPageProps) {
@@ -122,11 +116,8 @@ export function LinksPage({ groups }: LinksPageProps) {
 					<div className={css({ display: 'grid', gap: spaceRamp6to8 })}>
 						<header className={css({ display: 'grid', gap: '2' })}>
 							<h1 lang="ja" className={css(pageTitle)}>
-								リンク集 / Links
+								リンク集
 							</h1>
-							<p lang="ja" className={css(noteSansMd, { maxWidth: '640px' })}>
-								公開している外部アカウントとサイト内ページの一覧です。
-							</p>
 						</header>
 						{visibleGroups.length === 0 ? (
 							<LinksEmptyState />
@@ -138,11 +129,6 @@ export function LinksPage({ groups }: LinksPageProps) {
 								))}
 							</>
 						)}
-						<p lang="ja" className={css(noteSansSm, { paddingBlockEnd: '2' })}>
-							連絡先は
-							<TextLink href="/contact">/contact</TextLink>
-							に掲載している verified channel を参照してください。
-						</p>
 					</div>
 				</Container>
 			</main>
@@ -153,12 +139,8 @@ export function LinksPage({ groups }: LinksPageProps) {
 /**
  * The on-site destinations are the page's featured directory: ONE
  * shared white face (`bg.surface`, radius `md`, no hairline) holding
- * three compact rows in the same grammar as the external ledger below
- * (icon tile + title/description + transition arrow on one visual
- * line). PC gives each row its own compartment (3 parallel columns)
- * only when the measure allows it; SP reflows the same face into
- * three rows — never one big tile per link (2026-12-23 owner HOLD on
- * card density).
+ * compact rows in the same grammar as the external ledger below
+ * (icon tile + title + transition arrow).
  */
 function SiteCardRow({ group }: { group: AboutLinkGroup }) {
 	return (
@@ -207,9 +189,6 @@ function SiteRow({ link }: { link: AboutLink }) {
 				>
 					{link.title}
 				</span>
-				<span lang="ja" className={css(noteSansSm)}>
-					{link.description}
-				</span>
 			</span>
 			<MaterialSymbol
 				d={ARROW_FORWARD_PATH}
@@ -222,26 +201,23 @@ function SiteRow({ link }: { link: AboutLink }) {
 
 /**
  * One external directory group: heading + rows sharing one grammar
- * (icon tile + name + handle), so the whole directory reads as a
+ * (icon tile + name), so the whole directory reads as a
  * single ledger instead of stacked white panels.
  */
 function LinkGroupSection({ group }: { group: AboutLinkGroup }) {
 	return (
 		<section aria-labelledby={`links-group-${group.id}`} className={css(gridFlowGap3)}>
 			<GroupHeading group={group} />
-			<Grid
-				as="ul"
+			<ul
 				data-testid={`links-group-${group.id}`}
-				columns={1}
-				gap="1"
-				className={listResetClassName}
+				className={cx(listResetClassName, css(LEDGER_FACE))}
 			>
 				{group.links.map((link) => (
 					<li key={link.id} className={css({ minWidth: '0' })}>
 						<LinkRow link={link} />
 					</li>
 				))}
-			</Grid>
+			</ul>
 		</section>
 	);
 }
@@ -263,9 +239,7 @@ function LinksEmptyState() {
 				公開しているリンクはまだありません
 			</h2>
 			<p lang="ja" className={css(noteSansMd, { maxWidth: '640px' })}>
-				連絡先は
-				<TextLink href="/contact">/contact</TextLink>
-				に掲載している verified channel を参照してください。
+				<TextLink href="/contact">お問い合わせ</TextLink>
 			</p>
 		</div>
 	);
@@ -289,15 +263,17 @@ function GroupHeading({ group }: { group: AboutLinkGroup }) {
 			})}
 		>
 			{group.label}
-			<span lang="en" className={css(noteMonoSm)}>
-				{group.labelEn} · {group.links.length} 件
-			</span>
 		</h2>
 	);
 }
 
+const accountPurposes: Readonly<Record<string, string>> = {
+	youtube: '映像',
+	booth: 'プラグイン・ツールの配布',
+};
+
 function LinkRow({ link }: { link: AboutLink }) {
-	const host = link.external ? linkHost(link.url) : null;
+	const purpose = accountPurposes[link.id];
 	return (
 		<ControlLink
 			href={link.url}
@@ -330,10 +306,7 @@ function LinkRow({ link }: { link: AboutLink }) {
 				>
 					{link.title}
 				</span>
-				<span lang="en" className={css(noteMonoSm, { overflowWrap: 'anywhere' })}>
-					{link.description}
-					{host ? ` · ${host}` : ''}
-				</span>
+				{purpose ? <span className={css(noteSansSm)}>{purpose}</span> : null}
 			</span>
 			<MaterialSymbol
 				d={link.external ? OPEN_IN_NEW_PATH : ARROW_FORWARD_PATH}
@@ -342,12 +315,4 @@ function LinkRow({ link }: { link: AboutLink }) {
 			/>
 		</ControlLink>
 	);
-}
-
-function linkHost(url: string): string | null {
-	try {
-		return new URL(url).hostname;
-	} catch {
-		return null;
-	}
 }

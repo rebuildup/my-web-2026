@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { listAllTools } from '../registry.ts';
+import manifest from '../manifest.json' with { type: 'json' };
+import { type Manifest, createToolRegistry } from '../registry.ts';
 import {
 	SANDBOX_TOKENS,
 	attachToolMessageGuard,
@@ -17,6 +18,8 @@ import type {
 	ToolHostMessageDeclaration,
 	ToolMessageEventLike,
 } from './policy.ts';
+
+const { listAllTools } = createToolRegistry(manifest as Manifest);
 
 /**
  * Tool embed policy — contract tests (Issue #465).

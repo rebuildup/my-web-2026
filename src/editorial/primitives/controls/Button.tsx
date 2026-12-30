@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { ButtonHTMLAttributes, ElementType } from 'react';
 import { css, cx } from '../../../../styled-system/css';
+import { PublicLink } from '../../menu/PublicLink.tsx';
 import { controlFloatClass, controlMotionClass } from '../type/shared-styles';
 import { useControlHoverMotion } from './control-hover';
 
@@ -60,10 +61,11 @@ const SIZE_STYLES = {
 	md: css({ paddingBlock: '4', paddingInline: '6', fontSize: 'md' }),
 };
 const LABEL_CLIP_BAND = {
-	sm: css({ height: '1.35em', marginBlock: '-0.175em' }),
-	md: css({ height: '1.7em', marginBlock: '-0.35em' }),
+	sm: css({ minHeight: '1.35em', marginBlock: '-0.175em' }),
+	md: css({ minHeight: '1.7em', marginBlock: '-0.35em' }),
 };
 const BASE_STYLES = css({
+	maxWidth: '100%',
 	display: 'inline-flex',
 	alignItems: 'center',
 	justifyContent: 'center',
@@ -117,8 +119,13 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLElement> {
 	icon?: ReactNode;
 	/** Render as another element (e.g. `a` for a link-button). */
 	as?: ElementType;
-	/** Anchor target when `as="a"` — forwarded through `...rest`. */
+	/** Anchor target when `as="a"`. PublicLink handles reading routes and Home. */
 	href?: string;
+	/**
+	 * Explicit router target when `as={Link}`, used by the compact
+	 * navigation panel and Home's primary links (Issue #1616).
+	 */
+	to?: string;
 	/** Anchor `target` when `as="a"`. */
 	target?: string;
 	/** Anchor `rel` when `as="a"`. */
@@ -147,7 +154,7 @@ export function Button({
 	onPointerLeave,
 	...rest
 }: ButtonProps) {
-	const Tag: ElementType = as ?? 'button';
+	const Tag: ElementType = as === 'a' ? PublicLink : (as ?? 'button');
 	const isNativeButton = Tag === 'button';
 	// The shared control-hover choreography (fill sweep, glyph wave,
 	// icon pop, leave drop) — see `control-hover.ts` for the DOM
@@ -255,6 +262,11 @@ export function Button({
 							position: 'relative',
 							display: 'inline-flex',
 							alignItems: 'center',
+							minWidth: '0',
+							flexWrap: 'wrap',
+							rowGap: '0.25em',
+							justifyContent: 'center',
+							// Let long text grow the band without clipping the second line.
 							// Clip band for the leave-phase drop — sized per
 							// button size so the clip line lands near the
 							// control's vertical middle. The negative block

@@ -94,6 +94,22 @@ const FeedItem = z
 	})
 	.strict();
 
+const Release = z
+	.object({
+		id: z.string().regex(/^[1-9]\d{0,63}$/),
+		repoId: z
+			.string()
+			.regex(PUBLIC_REPO_ID)
+			.max(200)
+			.refine((id) => !id.split('/').some((segment) => segment === '.' || segment === '..')),
+		tag: z
+			.string()
+			.max(256)
+			.refine((tag) => tag.trim() !== '' && tag !== '.' && tag !== '..' && !/\p{Cs}/u.test(tag)),
+		at: z.iso.datetime({ offset: true }).max(64),
+	})
+	.strict();
+
 export const GitHubActivitySnapshotBody = z
 	.object({
 		schemaVersion: z.literal(1),
@@ -108,6 +124,11 @@ export const GitHubActivitySnapshotBody = z
 			.strict(),
 		repos: z.array(z.discriminatedUnion('kind', [PublicRepo, PrivateRepo])).max(200),
 		feed: z.array(FeedItem).max(100),
+		releases: z
+			.array(Release)
+			.max(100)
+			.refine((releases) => new Set(releases.map(({ id }) => id)).size === releases.length)
+			.optional(),
 	})
 	.strict();
 

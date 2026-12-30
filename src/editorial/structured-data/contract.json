@@ -65,34 +65,34 @@
 		{
 			"path": "/commission",
 			"public": true,
-			"status": "implemented",
-			"expectedTypes": ["BreadcrumbList"],
-			"samplePath": "/commission",
-			"note": "制作依頼の案内。受付休止中の status notice が本文の契約であり、Service / Offer の構造化表現は料金・受付が owner 決定されるまで emit しない（Issue #390 / #368 / #369）。breadcrumb leaf のみ。"
+			"status": "out-of-scope",
+			"expectedTypes": [],
+			"samplePath": null,
+			"note": "unpublished in this release (#1781): the route answers 404 for every request, so it emits no structured data and declares no sample."
 		},
 		{
 			"path": "/stack",
 			"public": true,
-			"status": "implemented",
-			"expectedTypes": ["BreadcrumbList"],
-			"samplePath": "/stack",
-			"note": "開発スタックの参照ページ (Issue #381)。技術一覧の列挙であり schema.org の主張を持たない。breadcrumb leaf のみ emit する。"
+			"status": "out-of-scope",
+			"expectedTypes": [],
+			"samplePath": null,
+			"note": "unpublished in this release (#1781): the route answers 404 for every request, so it emits no structured data and declares no sample."
 		},
 		{
 			"path": "/activity",
 			"public": true,
-			"status": "implemented",
-			"expectedTypes": ["BreadcrumbList"],
-			"samplePath": "/activity",
-			"note": "統合アクティビティタイムライン (Issue #352)。公開イベントの時系列列挙であり schema.org の主張を持たない。breadcrumb leaf のみ emit する。"
+			"status": "out-of-scope",
+			"expectedTypes": [],
+			"samplePath": null,
+			"note": "unpublished in this release (#1781): the route answers 404 for every request, so it emits no structured data and declares no sample."
 		},
 		{
 			"path": "/keyboard",
 			"public": true,
-			"status": "implemented",
-			"expectedTypes": ["BreadcrumbList"],
-			"samplePath": "/keyboard",
-			"note": "read-only reference。breadcrumb leaf だけを emit し、キー配列そのものを構造化データの主張にはしない。"
+			"status": "out-of-scope",
+			"expectedTypes": [],
+			"samplePath": null,
+			"note": "unpublished in this release (#1781): the route answers 404 for every request, so it emits no structured data and declares no sample."
 		},
 		{
 			"path": "/contact",
@@ -115,7 +115,7 @@
 			"public": true,
 			"status": "implemented",
 			"expectedTypes": ["BreadcrumbList", "CreativeWork"],
-			"samplePath": "/portfolio/aulymo",
+			"samplePath": "/portfolio/ugoita",
 			"note": "CreativeWork は public + published row のみから組み立てる（loader の可視性境界をそのまま継承）。"
 		},
 		{
@@ -131,24 +131,24 @@
 			"public": true,
 			"status": "not-implemented",
 			"expectedTypes": [],
-			"samplePath": "/tools/prototype",
+			"samplePath": "/tools/text-counter",
 			"note": "Issue #911（owner 指示 2026-11-05）が #785（2026-11-01）の詳細ルート chrome 復元を更新した: ツールを表示する面（iframe shell / consent gate）は PublicNav・パンくず・BreadcrumbJsonLd を出さず viewport 全体を占有するので breadcrumb leaf を emit しない。samplePath の /tools/prototype は consent gate の初期状態 = chrome なしで、shipped manifest に host_disabled も policy違反も無いため到達可能な詳細 state はすべてこれに一致する。chrome を残すのはツールを表示しない 404 / 準備中 / blocked のみ（導線維持）で、この3つのうち 404 は route-labels の dropOnMissingLoaderData で chain が空になる。準備中 / blocked は breadcrumb を描くが、shipped manifest からは到達できない。/tools index の breadcrumb は維持する。Tool 自体の構造化表現は manifest が owning する。"
 		},
 		{
 			"path": "/design-system",
 			"public": true,
-			"status": "not-implemented",
+			"status": "out-of-scope",
 			"expectedTypes": [],
-			"samplePath": "/design-system",
-			"note": "内部 showcase surface。breadcrumb も意図的に suppress されている（route-labels.ts の suppression 集合）。"
+			"samplePath": null,
+			"note": "unpublished in this release (#1781): the route answers 404 for every request, so it emits no structured data and declares no sample."
 		},
 		{
 			"path": "/projects/dotfiles",
 			"public": true,
-			"status": "implemented",
-			"expectedTypes": ["BreadcrumbList"],
-			"samplePath": "/projects/dotfiles",
-			"note": "GitHub の公開 README から生成した snapshot を表示する project introduction。Issue #791 でパンくずを置いたため BreadcrumbList を emit する（SoftwareSourceCode 等の表現は上流リポジトリの metadata を owning する別 surface の ticket とする）。"
+			"status": "out-of-scope",
+			"expectedTypes": [],
+			"samplePath": null,
+			"note": "unpublished in this release (#1781): the route answers 404 for every request, so it emits no structured data and declares no sample."
 		},
 		{
 			"path": "/admin/**",
@@ -161,10 +161,10 @@
 		{
 			"path": "/now",
 			"public": true,
-			"status": "implemented",
-			"expectedTypes": ["BreadcrumbList"],
-			"samplePath": "/now",
-			"note": "現在地の全件列挙ページ。breadcrumb leaf のみ emit し、プロジェクト列そのものを構造化データの主張にはしない（Issue #1108）。"
+			"status": "out-of-scope",
+			"expectedTypes": [],
+			"samplePath": null,
+			"note": "unpublished in this release (#1781): the route answers 404 for every request, so it emits no structured data and declares no sample."
 		},
 		{
 			"path": "/privacy",

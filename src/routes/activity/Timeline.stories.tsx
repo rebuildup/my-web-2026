@@ -4,52 +4,57 @@ import {
 	emptyActivityTimelineFixture,
 	failedActivityTimelineFixture,
 } from '../../activity/fixtures.ts';
-import { ActivityTimelineView } from './Timeline.tsx';
+import { sortActivityTimelineItems } from '../../activity/merge.ts';
+import { ActivityArchive, ActivityRecent, ActivityTimelineStateBlock } from './Timeline.tsx';
 
 /**
- * ActivityTimelineView stories (Issue #352 verification).
+ * /activity surface stories (Issue #352 verification; round-4 split).
  *
- * All three stories render the committed `fixtures.ts` — synthetic
- * review data that exercises every kind (`release` / `article` /
- * `work`), the authored `dateLabel` path and each honest state:
+ * All stories render the committed `fixtures.ts` — synthetic review
+ * data that exercises every kind (`release` / `article` / `work`),
+ * the authored `dateLabel` path and each honest state:
  *
- *   - `Populated` — all three sources `ok`, six items sorted date
- *     desc: two GitHub releases, one article, three portfolio works
- *     with authored period labels.
+ *   - `Recent` — the 近況 protagonist block: latest items, feature
+ *     entry first.
+ *   - `Archive` — the selectable archive: 年 / 区分 chips + pager.
  *   - `Empty` — sources healthy, zero items: the honest
  *     「掲載できる活動はまだありません。」 state.
  *   - `SourcesFailed` — github + portfolio `failed`, articles
- *     `unconfigured`: the header keeps per-source health and the body
- *     says 「活動ソースを取得できませんでした。」 — never an
+ *     `unconfigured`: the body keeps per-source health and says
+ *     「活動ソースを取得できませんでした。」 — never an
  *     "empty = no activity" lie.
  *   - `Unavailable` — `timeline: null`, the assembly-failure state.
  */
 const meta = {
-	title: 'activity/ActivityTimelineView',
-	component: ActivityTimelineView,
+	title: 'activity/ActivityTimeline',
 	parameters: { layout: 'padded' },
 	tags: ['autodocs'],
-} satisfies Meta<typeof ActivityTimelineView>;
+} satisfies Meta;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Populated: Story = {
-	args: { timeline: activityTimelineFixture },
-	render: ({ timeline }) => <ActivityTimelineView timeline={timeline} />,
+const sortedFixture = {
+	...activityTimelineFixture,
+	items: sortActivityTimelineItems(activityTimelineFixture.items),
+};
+
+export const Recent: Story = {
+	render: () => <ActivityRecent timeline={sortedFixture} />,
+};
+
+export const Archive: Story = {
+	render: () => <ActivityArchive timeline={sortedFixture} />,
 };
 
 export const Empty: Story = {
-	args: { timeline: emptyActivityTimelineFixture },
-	render: ({ timeline }) => <ActivityTimelineView timeline={timeline} />,
+	render: () => <ActivityTimelineStateBlock timeline={emptyActivityTimelineFixture} />,
 };
 
 export const SourcesFailed: Story = {
-	args: { timeline: failedActivityTimelineFixture },
-	render: ({ timeline }) => <ActivityTimelineView timeline={timeline} />,
+	render: () => <ActivityTimelineStateBlock timeline={failedActivityTimelineFixture} />,
 };
 
 export const Unavailable: Story = {
-	args: { timeline: null },
-	render: ({ timeline }) => <ActivityTimelineView timeline={timeline} />,
+	render: () => <ActivityTimelineStateBlock timeline={null} />,
 };

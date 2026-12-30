@@ -27,7 +27,7 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { after, describe, it } from 'node:test';
@@ -59,7 +59,16 @@ const COMMITTED_MANIFEST = JSON.parse(
 /** The refs the committed snapshot records. */
 const MAC_REF = COMMITTED_MANIFEST.sources.find((s) => s.id === 'mac-kanata').ref;
 const PC_HEAD = '1111111111111111111111111111111111111111';
-const WIN_HEAD = '2222222222222222222222222222222222222222';
+const WIN_REF = '2222222222222222222222222222222222222222';
+const WIN_INSTALLER_URL = `https://raw.githubusercontent.com/rebuildup/pc-setup/${PC_HEAD}/platforms/windows-11/keyboard/installKanata.ps1`;
+const WIN_CONFIG_URL = `https://raw.githubusercontent.com/rebuildup/key-map-kanata/${WIN_REF}/win/kanata-jis.kbd`;
+const PUBLISH_FIXTURE_PATH = '.config/keyboard.json';
+const SNAPSHOT_FILES = [
+	'manifest.json',
+	'key-map-kanata/mac/kanata-us.kbd',
+	'key-map-kanata/win/kanata-jis.kbd',
+	'pc-setup/platforms/macos/keyboard/onishi.json',
+];
 
 const roots = [];
 
@@ -91,17 +100,25 @@ function installerFixture(macRef = MAC_REF) {
 	].join('\n');
 }
 
+function winInstallerFixture(url = WIN_CONFIG_URL.replace(WIN_REF, '$configRef')) {
+	return [`$configRef = '${WIN_REF}'`, `$configUrl = "${url}"`, ''].join('\r\n');
+}
+
 /**
  * The fixture upstream.
  *
- * `overrides` names a URL that must answer differently (404, a broken
- * body, a transport failure). Everything else is the committed content
- * at a moved head, except the Onishi mapping, which the fixture
- * changes on purpose.
+ * The installers come from one pc-setup head. The Windows installer
+ * pins a different revision of the same bytes and the Onishi mapping changes.
  */
-function fixtureFetch({ macBytes, winBytes, onishiBytes, installer = installerFixture() } = {}) {
+function fixtureFetch({
+	macBytes,
+	winBytes,
+	onishiBytes,
+	installer = installerFixture(),
+	winInstaller = winInstallerFixture(),
+} = {}) {
 	const mac = macBytes ?? readBytes(COMMITTED_SOURCES, 'key-map-kanata/mac/kanata-us.kbd');
-	const win = winBytes ?? readBytes(COMMITTED_SOURCES, 'key-map-kanata/win/kay-map.kbd');
+	const win = winBytes ?? readBytes(COMMITTED_SOURCES, 'key-map-kanata/win/kanata-jis.kbd');
 	const onishi =
 		onishiBytes ??
 		Buffer.from(
@@ -120,21 +137,15 @@ function fixtureFetch({ macBytes, winBytes, onishiBytes, installer = installerFi
 			() => jsonResponse([{ sha: PC_HEAD }]),
 		],
 		[
-			'https://api.github.com/repos/rebuildup/key-map-kanata/commits?per_page=1',
-			() => jsonResponse([{ sha: WIN_HEAD }]),
-		],
-		[
-			`https://raw.githubusercontent.com/rebuildup/pc-setup/${PC_HEAD}/platforms/macos/kanata/install-kanata.sh`,
+			`https://raw.githubusercontent.com/rebuildup/pc-setup/${PC_HEAD}/platforms/macos/kanata/install.sh`,
 			() => bytesResponse(Buffer.from(installer, 'utf8')),
 		],
+		[WIN_INSTALLER_URL, () => bytesResponse(Buffer.from(winInstaller, 'utf8'))],
 		[
 			`https://raw.githubusercontent.com/rebuildup/key-map-kanata/${MAC_REF}/mac/kanata-us.kbd`,
 			() => bytesResponse(mac),
 		],
-		[
-			`https://raw.githubusercontent.com/rebuildup/key-map-kanata/${WIN_HEAD}/win/kay-map.kbd`,
-			() => bytesResponse(win),
-		],
+		[WIN_CONFIG_URL, () => bytesResponse(win)],
 		[
 			`https://raw.githubusercontent.com/rebuildup/pc-setup/${PC_HEAD}/platforms/macos/keyboard/onishi.json`,
 			() => bytesResponse(onishi),
@@ -166,12 +177,12 @@ function jsonResponse(payload) {
 }
 
 describe('the fixture upstream', () => {
-	it('changes one source and moves the two heads', async () => {
+	it('changes one source and records the moved pc-setup head and Windows pin', async () => {
 		const sourcesRoot = snapshotFixture();
 		const before = readBytes(sourcesRoot, 'manifest.json');
 
 		const result = await syncKeyboardLayout({
-			fetchImpl: fixtureFetch(),
+			fetchImpl: fixtureFetch({ winInstaller: winInstallerFixture(WIN_CONFIG_URL) }),
 			sourcesRoot,
 			now: new Date('2026-11-01T00:00:00.000Z'),
 		});
@@ -180,7 +191,7 @@ describe('the fixture upstream', () => {
 		assert.equal(result.written, true);
 		// The macOS source is unchanged upstream, so its file is not
 		// rewritten; the Onishi mapping changed, and the manifest records
-		// the moved heads.
+		// the moved head and pin.
 		assert.deepEqual(result.changedFiles, [
 			'pc-setup/platforms/macos/keyboard/onishi.json',
 			'manifest.json',
@@ -285,6 +296,27 @@ describe('the negative control: an upstream that did not change', () => {
 });
 
 describe('the negative controls: an upstream that cannot be read', () => {
+	it('reports only HTTP status and confirmed rate limits without advancing the snapshot', async () => {
+		const sourcesRoot = snapshotFixture();
+		const before = readBytes(sourcesRoot, 'manifest.json');
+
+		for (const [status, remaining, expected] of [
+			[403, '0', '403-rate-limited'],
+			[403, '1', '403'],
+			[429, '1', '429-rate-limited'],
+			[503, '0', '503'],
+		]) {
+			const fetchImpl = async () =>
+				new Response('private detail', { status, headers: { 'x-ratelimit-remaining': remaining } });
+			await assert.rejects(syncKeyboardLayout({ sourcesRoot, fetchImpl }), {
+				kind: FAILURE_KINDS.ERROR,
+				code: `github-api-status-${expected}`,
+				message: `github-api-status-${expected}`,
+			});
+			assert.deepEqual(readBytes(sourcesRoot, 'manifest.json'), before);
+		}
+	});
+
 	it('reports `unavailable` and leaves the committed snapshot alone', async () => {
 		const sourcesRoot = snapshotFixture();
 		const before = readBytes(sourcesRoot, 'manifest.json');
@@ -315,6 +347,51 @@ describe('the negative controls: an upstream that cannot be read', () => {
 		const manifest = JSON.parse(readBytes(sourcesRoot, 'manifest.json').toString('utf8'));
 		assert.equal(manifest.syncedAt, COMMITTED_MANIFEST.syncedAt);
 	});
+
+	for (const [label, winInstaller, code] of [
+		['installer not found', null, 'win-installer-not-found'],
+		[
+			'wrong repository',
+			winInstallerFixture(WIN_CONFIG_URL.replace('/rebuildup/', '/someone-else/')),
+			'win-installer-config-url-mismatch',
+		],
+		[
+			'duplicate ref',
+			`${winInstallerFixture()}\r\n  $ConfigRef = 'invalid'\r\n`,
+			'win-installer-missing-config-ref',
+		],
+		[
+			'duplicate URL',
+			`${winInstallerFixture()}\r\n  if ($true) { $configUrl = "${WIN_CONFIG_URL}" }\r\n`,
+			'win-installer-config-url-mismatch',
+		],
+		[
+			'nonliteral ref',
+			winInstallerFixture().replace(`'${WIN_REF}'`, `('${WIN_REF}')`),
+			'win-installer-missing-config-ref',
+		],
+	]) {
+		it(`preserves every snapshot byte on Windows ${label}`, async () => {
+			const sourcesRoot = snapshotFixture();
+			const before = SNAPSHOT_FILES.map((path) => readBytes(sourcesRoot, path));
+			const fetchFixture = fixtureFetch({ winInstaller });
+			const fetchImpl = (url) => {
+				assert.notEqual(url, WIN_CONFIG_URL);
+				if (winInstaller === null && url === WIN_INSTALLER_URL) {
+					return new Response('not found', { status: 404 });
+				}
+				return fetchFixture(url);
+			};
+			await assert.rejects(syncKeyboardLayout({ fetchImpl, sourcesRoot }), {
+				kind: FAILURE_KINDS.UNAVAILABLE,
+				code,
+			});
+			assert.deepEqual(
+				SNAPSHOT_FILES.map((path) => readBytes(sourcesRoot, path)),
+				before,
+			);
+		});
+	}
 
 	it('reports `error` when the upstream bytes no longer parse', async () => {
 		const sourcesRoot = snapshotFixture();
@@ -401,9 +478,24 @@ describe("the site's rendering contract", () => {
 			macRecord.url,
 			`https://raw.githubusercontent.com/rebuildup/key-map-kanata/${MAC_REF}/mac/kanata-us.kbd`,
 		);
-		assert.equal(manifest.adoption.declaredRef, macRecord.ref);
-		assert.equal(manifest.adoption.sourceId, 'mac-kanata');
-		assert.equal(manifest.adoption.declaredBySourceId, 'pc-setup-install');
+		assert.equal(manifest.schemaVersion, 2);
+		assert.deepEqual(
+			manifest.adoptions.map(({ sourceId, declaredBySourceId, declaredRef }) => [
+				sourceId,
+				declaredBySourceId,
+				declaredRef,
+			]),
+			[
+				['mac-kanata', 'pc-setup-install', MAC_REF],
+				['win-kanata', 'pc-setup-win-install', WIN_REF],
+			],
+		);
+		const winRecord = manifest.sources.find((source) => source.id === 'win-kanata');
+		assert.equal(winRecord.url, WIN_CONFIG_URL);
+		assert.equal(winRecord.role, 'pc-setup-adopted');
+		for (const id of ['onishi-json', 'pc-setup-install', 'pc-setup-win-install']) {
+			assert.equal(manifest.sources.find((source) => source.id === id).ref, PC_HEAD);
+		}
 		for (const source of manifest.sources) {
 			assert.match(source.ref, /^[0-9a-f]{40}$/);
 			assert.match(source.sha256, /^[0-9a-f]{64}$/);
@@ -434,9 +526,12 @@ describe('the push that carries the review pull request', () => {
 		git(['config', 'user.email', 'tester@example.invalid'], work);
 		git(['config', 'user.name', 'tester'], work);
 		git(['checkout', '-q', '-b', KEYBOARD_SYNC_BRANCH], work);
-		writeFileSync(join(work, 'snapshot.json'), '{"version":1}\n');
-		git(['add', 'snapshot.json'], work);
-		git(['commit', '-qm', 'initial'], work);
+		writeFileSync(join(work, '.gitignore'), '.tmp/\n.env\n.env.*\n');
+		mkdirSync(join(work, dirname(PUBLISH_FIXTURE_PATH)));
+		writeFileSync(join(work, PUBLISH_FIXTURE_PATH), '{"version":1}\n');
+		git(['add', '--', '.gitignore', PUBLISH_FIXTURE_PATH], work);
+		const commit = git(['commit', '-qm', 'initial'], work);
+		assert.equal(commit.status, 0, commit.stderr);
 		git(['remote', 'add', 'origin', remote], work);
 		return { root, remote, work };
 	}
@@ -448,7 +543,7 @@ describe('the push that carries the review pull request', () => {
 			branch: KEYBOARD_SYNC_BRANCH,
 			cwd: fixture.work,
 		});
-		assert.equal(outcome.published, true);
+		assert.equal(outcome.published, true, outcome.stderr);
 		const listed = git(
 			['ls-remote', fixture.remote, `refs/heads/${KEYBOARD_SYNC_BRANCH}`],
 			fixture.root,
@@ -464,13 +559,14 @@ describe('the push that carries the review pull request', () => {
 			branch: KEYBOARD_SYNC_BRANCH,
 			cwd: fixture.work,
 		});
-		assert.equal(first.published, true);
+		assert.equal(first.published, true, first.stderr);
 
 		// A new local commit exists, and the remote moved on: the lease
 		// expects a sha that is no longer the remote's, so the push must
 		// be refused instead of overwriting the other run's snapshot.
-		writeFileSync(join(fixture.work, 'snapshot.json'), '{"version":2}\n');
-		git(['commit', '-qam', 'second'], fixture.work);
+		writeFileSync(join(fixture.work, PUBLISH_FIXTURE_PATH), '{"version":2}\n');
+		const commit = git(['commit', '-qam', 'second'], fixture.work);
+		assert.equal(commit.status, 0, commit.stderr);
 
 		const stale = publishKeyboardBranch({
 			remote: fixture.remote,
@@ -491,7 +587,12 @@ describe('the push that carries the review pull request', () => {
 
 		// The remote still holds the first publication.
 		const published = git(
-			['--git-dir', fixture.remote, 'show', `refs/heads/${KEYBOARD_SYNC_BRANCH}:snapshot.json`],
+			[
+				'--git-dir',
+				fixture.remote,
+				'show',
+				`refs/heads/${KEYBOARD_SYNC_BRANCH}:${PUBLISH_FIXTURE_PATH}`,
+			],
 			fixture.root,
 		);
 		assert.match(published.stdout, /"version":1/);

@@ -82,8 +82,7 @@ function StatusRow() {
 			<header className={css(vStackGap1)}>
 				<span className={css(eyebrowMonoXsLoose)}>Status</span>
 				<p className={css(noteSansSm)}>
-					状態は色では示しません。印（StateMark）の形と語が状態を担います。印は見出しの墨（text.default）を継承し、状態を示す色トークンはありません（Issue
-					#887）。
+					状態ごとに印の形が異なります。文字と印には同じ色を使います。
 				</p>
 			</header>
 			<ul

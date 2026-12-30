@@ -5,10 +5,16 @@ import {
 	clearPortfolioTables,
 	seedPortfolioRow,
 } from '../../tests/contract/fixtures/portfolio-d1.ts';
+import type { PortfolioEnv } from './data/contract.ts';
 import type { PortfolioListPage, PortfolioProject } from './data/schema.ts';
 import { encodeCursor } from './data/schema.ts';
 import { PORTFOLIO_SEED } from './data/seed.ts';
-import { createD1PortfolioLoader, intersectsAny } from './load.ts';
+import {
+	type PortfolioLoaderOptions,
+	createD1PortfolioLoader as createSelectedPortfolioLoader,
+	intersectsAny,
+} from './load.ts';
+import { isPublishedPortfolioMediaKey } from './media/approval.ts';
 
 /**
  * Portfolio loader integration tests (Issue #76).
@@ -48,6 +54,51 @@ async function clearTables(): Promise<void> {
 
 async function seedOne(slug: string, overrides: Record<string, unknown> = {}): Promise<string> {
 	return seedPortfolioRow(env.DB, slug, overrides);
+}
+
+const fixtureSlugs = [
+	'a',
+	'archived1',
+	'aulymo',
+	'b',
+	'c',
+	'cms-a',
+	'cms-b',
+	'cms-middle',
+	'cms-one',
+	'cms-z',
+	'd1-a',
+	'd1-b',
+	'd1-first',
+	'd1-second',
+	'd1-z',
+	'design1',
+	'dev-late',
+	'dev1',
+	'draft1',
+	'draft2',
+	'first',
+	'nope',
+	'p_a',
+	'p_b',
+	'p_c',
+	'p_top',
+	'pinned',
+	'public_a',
+	'public_b',
+	'public_c',
+	'public1',
+	'second',
+	'tastile',
+	'unlisted_x',
+	'unlisted1',
+	'unlisted2',
+	...Array.from({ length: 7 }, (_, i) => `p${i}`),
+	...Array.from({ length: 3 }, (_, i) => `video${i}`),
+];
+
+function createD1PortfolioLoader(bindings: PortfolioEnv, options: PortfolioLoaderOptions) {
+	return createSelectedPortfolioLoader(bindings, { publicationSlugs: fixtureSlugs, ...options });
 }
 
 describe('portfolio — intersectsAny', () => {
@@ -95,6 +146,65 @@ describe('portfolio — D1 loader (workerd pool, DI seam)', () => {
 	});
 	afterEach(async () => {
 		await clearTables();
+	});
+
+	it('applies release selection before the cursor and on both sides of adjacency', async () => {
+		await seedOne('hidden-first', { display_order: 0 });
+		await seedOne('ube-kosen-map', { display_order: 1 });
+		await seedOne('hidden-middle', { display_order: 2 });
+		await seedOne('ugoita', { display_order: 3 });
+		const loader = createSelectedPortfolioLoader(env, { cmsProjects: [] });
+		expect(await loader.loadPortfolioProject('hidden-first')).toBeNull();
+		expect(await loader.loadPortfolioAdjacent('hidden-middle')).toEqual({ prev: null, next: null });
+		expect((await loader.loadPortfolioProject('ube-kosen-map'))?.slug).toBe('ube-kosen-map');
+		expect((await loader.listPublishedProjectIndex()).map((project) => project.slug)).toEqual([
+			'ube-kosen-map',
+			'ugoita',
+		]);
+		const page = await loader.listPortfolioProjects({ limit: 1 });
+		expect(page.projects.map((project) => project.slug)).toEqual(['ube-kosen-map']);
+		expect(page.nextCursor).not.toBeNull();
+		const nextPage = await loader.listPortfolioProjects({ limit: 1, cursor: page.nextCursor });
+		expect(nextPage.projects.map((project) => project.slug)).toEqual(['ugoita']);
+		expect(nextPage.nextCursor).toBeNull();
+		expect(await loader.loadPortfolioAdjacent('ube-kosen-map')).toEqual({
+			prev: null,
+			next: { slug: 'ugoita', title: 'Test ugoita' },
+		});
+		expect(await loader.loadPortfolioAdjacent('ugoita')).toEqual({
+			prev: { slug: 'ube-kosen-map', title: 'Test ube-kosen-map' },
+			next: null,
+		});
+	});
+
+	it('approves D1 media only when a selected and visible project owns the key', async () => {
+		const selected = await seedOne('ube-kosen-map');
+		const hidden = await seedOne('hidden-project');
+		const draft = await seedOne('ugoita', { visibility: 'draft' });
+		const archived = await seedOne('reel-2025', { status: 'archived' });
+		const sharedKey = 'portfolio/check/shared.webp';
+		const hiddenKey = 'portfolio/check/hidden.webp';
+		const draftKey = 'portfolio/check/draft.webp';
+		const archivedKey = 'portfolio/check/archived.webp';
+		for (const [index, [id, key]] of [
+			[selected, sharedKey],
+			[hidden, sharedKey],
+			[hidden, hiddenKey],
+			[draft, draftKey],
+			[archived, archivedKey],
+		].entries()) {
+			await env.DB.prepare(
+				`INSERT INTO portfolio_media
+				 (id, project_id, r2_key, content_type, alt, created_at)
+				 VALUES (?1, ?2, ?3, 'image/webp', 'Cover', 0)`,
+			)
+				.bind(`publish-media-${index}`, id, key)
+				.run();
+		}
+		expect(await isPublishedPortfolioMediaKey(env.DB, sharedKey)).toBe(true);
+		expect(await isPublishedPortfolioMediaKey(env.DB, hiddenKey)).toBe(false);
+		expect(await isPublishedPortfolioMediaKey(env.DB, draftKey)).toBe(false);
+		expect(await isPublishedPortfolioMediaKey(env.DB, archivedKey)).toBe(false);
 	});
 
 	it('returns null when the binding is missing', async () => {
@@ -543,6 +653,33 @@ describe('portfolio — CMS merge (Issue #765)', () => {
 		};
 	}
 
+	it('filters both sources before constructing merged adjacency and the index', async () => {
+		await seedOne('selected-d1', { display_order: 3 });
+		await seedOne('excluded-d1', { display_order: 2 });
+		const loader = createSelectedPortfolioLoader(env, {
+			publicationSlugs: ['selected-d1', 'selected-cms', 'draft-cms'],
+			cmsProjects: [
+				cmsProject({ slug: 'selected-cms', displayOrder: 0 }),
+				cmsProject({ slug: 'excluded-cms', displayOrder: 1 }),
+				cmsProject({ slug: 'draft-cms', visibility: 'draft' }),
+			],
+		});
+		expect(await loader.loadPortfolioProject('excluded-cms')).toBeNull();
+		expect(await loader.loadPortfolioProject('draft-cms')).toBeNull();
+		expect((await loader.listPublishedProjectIndex()).map((project) => project.slug)).toEqual([
+			'selected-d1',
+			'selected-cms',
+		]);
+		expect(await loader.loadPortfolioAdjacent('selected-cms')).toEqual({
+			prev: null,
+			next: { slug: 'selected-d1', title: 'Test selected-d1' },
+		});
+		expect((await loader.listPortfolioProjects()).projects.map((project) => project.slug)).toEqual([
+			'selected-cms',
+			'selected-d1',
+		]);
+	});
+
 	it('resolves a CMS slug that D1 does not hold', async () => {
 		const loader = createD1PortfolioLoader(env, { cmsProjects: [cmsProject()] });
 		const project = await loader.loadPortfolioProject('cms-one');
@@ -803,6 +940,119 @@ describe('portfolio — CMS merge (Issue #765)', () => {
 				'portfolio/notion/abc.jpg',
 			]);
 			expect(project?.media[0]?.isCover).toBe(true);
+		});
+
+		// Issue #1748 re-audit — the legacy migration's bare-link
+		// inventory dumps reached `implementation` (multislicer) as well
+		// as `evidence`. The merge judges EVERY section body against the
+		// union of both stores' link lists, and a dump never beats
+		// authored prose in the other store.
+		describe('auto-generated link dumps', () => {
+			const DUMP = [
+				'### Links',
+				'',
+				'[https://example.com/a](https://example.com/a)',
+				'[https://example.com/b](https://example.com/b)',
+			].join('\n');
+
+			async function seedD1Links(id: string) {
+				const now = Date.now();
+				for (const [index, url] of ['https://example.com/a', 'https://example.com/b'].entries()) {
+					await env.DB.prepare(
+						'INSERT INTO portfolio_link (id, project_id, kind, label, url, display_order, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)',
+					)
+						.bind(`dump-${index}`, id, 'other', null, url, index, now)
+						.run();
+				}
+			}
+
+			it('drops a section dump whose URLs the D1 links already carry', async () => {
+				const id = await seedOne('cms-one', { display_order: 5 });
+				await seedD1Links(id);
+				const loader = createD1PortfolioLoader(env, {
+					cmsProjects: [cmsProject({ implementationMd: DUMP })],
+				});
+				const project = await loader.loadPortfolioProject('cms-one');
+				expect(project?.implementationMd).toBeNull();
+			});
+
+			it('lets a dumped CMS body yield to authored D1 prose', async () => {
+				const id = await seedOne('cms-one', { display_order: 5 });
+				await seedD1Links(id);
+				await env.DB.prepare('UPDATE portfolio_project SET implementation_md = ?1 WHERE id = ?2')
+					.bind('実装の要点。', id)
+					.run();
+				const loader = createD1PortfolioLoader(env, {
+					cmsProjects: [cmsProject({ implementationMd: DUMP })],
+				});
+				const project = await loader.loadPortfolioProject('cms-one');
+				expect(project?.implementationMd).toBe('実装の要点。');
+			});
+
+			// Issue #1748 re-audit — ae-a8n's evidence opens with bare
+			// `- [GitHub]` / `- [npm]` items naming the same destinations
+			// the merged Links list renders below. Surviving bodies drop
+			// those repeats but keep every other line.
+			it('drops bare link items that repeat the merged Links list', async () => {
+				await seedOne('cms-one', { display_order: 5 });
+				const loader = createD1PortfolioLoader(env, {
+					cmsProjects: [
+						cmsProject({
+							links: [
+								{
+									id: 'repo:0',
+									kind: 'repo',
+									label: 'GitHub',
+									url: 'https://github.com/o/r',
+									displayOrder: 0,
+								},
+							],
+							implementationMd: [
+								'- [GitHub](https://github.com/o/r)',
+								'',
+								'### 関連資料',
+								'',
+								'- [README](https://github.com/o/r/blob/main/README.md)',
+								'',
+								'実装の要点。',
+							].join('\n'),
+						}),
+					],
+				});
+				const project = await loader.loadPortfolioProject('cms-one');
+				expect(project?.implementationMd).toBe(
+					[
+						'### 関連資料',
+						'',
+						'- [README](https://github.com/o/r/blob/main/README.md)',
+						'',
+						'実装の要点。',
+					].join('\n'),
+				);
+			});
+
+			it('keeps a bare link item whose URL the Links list does not carry', async () => {
+				await seedOne('cms-one', { display_order: 5 });
+				const loader = createD1PortfolioLoader(env, {
+					cmsProjects: [
+						cmsProject({
+							links: [
+								{
+									id: 'repo:0',
+									kind: 'repo',
+									label: 'GitHub',
+									url: 'https://github.com/o/r',
+									displayOrder: 0,
+								},
+							],
+							implementationMd:
+								'- [GitHub](https://github.com/o/r)\n\n- [報告書](https://example.com/report)',
+						}),
+					],
+				});
+				const project = await loader.loadPortfolioProject('cms-one');
+				expect(project?.implementationMd).toBe('- [報告書](https://example.com/report)');
+			});
 		});
 	});
 });

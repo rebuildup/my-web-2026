@@ -146,23 +146,71 @@ describe('mapDocuments', () => {
 	});
 });
 
-describe('section mapping', () => {
-	it('reads English and Japanese section headings into the same slots', () => {
+describe('ordered body mapping (Issue #1473 v2)', () => {
+	it('keeps the authored composition: free headings, quotes, rules, lists and code', () => {
 		const { records } = mapDocuments(fixtureDocument().pages);
 		const motion = records.find((record) => record.slug === 'sample-motion-study');
-		assert.match(motion?.sections.motivation ?? '', /Compare two easing families/u);
-		assert.equal(motion?.sections.retrospective, 'The shorter duration read as more deliberate.');
+		// Headings are the author's own words — no fixed vocabulary.
+		assert.deepEqual(
+			motion?.body.filter((block) => block.type === 'heading'),
+			[
+				{ type: 'heading', level: 2, text: '動機' },
+				{ type: 'heading', level: 2, text: '振り返り' },
+			],
+		);
+		assert.ok(
+			motion?.body.some(
+				(block) =>
+					block.type === 'paragraph' && /Compare two easing families/u.test(block.markdown),
+			),
+		);
+		assert.ok(
+			motion?.body.some(
+				(block) =>
+					block.type === 'paragraph' &&
+					/The shorter duration read as more deliberate\./u.test(block.markdown),
+			),
+		);
+		assert.ok(motion?.body.some((block) => block.type === 'quote'));
+		assert.ok(motion?.body.some((block) => block.type === 'divider'));
 	});
 
-	it('keeps emphasis and code fences as Markdown', () => {
+	it('keeps emphasis as Markdown and code/lists as their own block types', () => {
 		const { records } = mapDocuments(fixtureDocument().pages);
 		const doc = records.find((record) => record.slug === 'sample-doc-site');
-		assert.match(doc?.sections.motivation ?? '', /\*\*hard to keep in sync\*\*/u);
-		assert.match(doc?.sections.implementation ?? '', /```typescript/u);
-		assert.match(doc?.sections.architecture ?? '', /^- One source file per page$/mu);
+		assert.ok(
+			doc?.body.some(
+				(block) =>
+					block.type === 'paragraph' && /\*\*hard to keep in sync\*\*/u.test(block.markdown),
+			),
+		);
+		assert.ok(
+			doc?.body.some(
+				(block) =>
+					block.type === 'code' &&
+					block.language === 'typescript' &&
+					block.code === 'const page = parse(document);',
+			),
+		);
+		assert.ok(
+			doc?.body.some(
+				(block) =>
+					block.type === 'list' &&
+					block.ordered === false &&
+					block.items.includes('One source file per page'),
+			),
+		);
+		assert.ok(
+			doc?.body.some(
+				(block) =>
+					block.type === 'list' &&
+					block.ordered === true &&
+					block.items.includes('Read the snapshot at boot'),
+			),
+		);
 	});
 
-	it('refuses a level-2 heading that is not a section', () => {
+	it('accepts a level-2 heading of any text — the vocabulary is the author’s', () => {
 		const page = basePage();
 		page.blocks = [
 			{
@@ -171,42 +219,25 @@ describe('section mapping', () => {
 				type: 'heading_2',
 				heading_2: { rich_text: [{ type: 'text', text: { content: 'Appendix' } }] },
 			},
-		];
-		const result = mapNotionPage(page.page, page.blocks);
-		assert.equal(result.ok, false);
-		assert.equal(result.errors[0]?.code, 'unknown_section_heading');
-	});
-
-	it('refuses body text before the first section heading', () => {
-		const result = mapNotionPage(basePage().page, [
 			{
 				object: 'block',
 				id: 'p-1',
 				type: 'paragraph',
 				paragraph: { rich_text: [{ type: 'text', text: { content: 'loose text' } }] },
 			},
+		];
+		const result = mapNotionPage(page.page, page.blocks);
+		assert.equal(result.ok, true, JSON.stringify(result.errors));
+		assert.deepEqual(result.record.body, [
+			{ type: 'heading', level: 2, text: 'Appendix' },
+			{ type: 'paragraph', markdown: 'loose text' },
 		]);
-		assert.equal(result.ok, false);
-		assert.equal(result.errors[0]?.code, 'content_before_first_section');
 	});
 
-	it('refuses a page with no Motivation section', () => {
-		const result = mapNotionPage(basePage().page, [
-			{
-				object: 'block',
-				id: 'h-1',
-				type: 'heading_2',
-				heading_2: { rich_text: [{ type: 'text', text: { content: 'Architecture' } }] },
-			},
-			{
-				object: 'block',
-				id: 'p-1',
-				type: 'paragraph',
-				paragraph: { rich_text: [{ type: 'text', text: { content: 'Only design notes.' } }] },
-			},
-		]);
+	it('refuses a page whose body holds no content block', () => {
+		const result = mapNotionPage(basePage().page, []);
 		assert.equal(result.ok, false);
-		assert.equal(result.errors[0]?.code, 'missing_motivation');
+		assert.equal(result.errors[0]?.code, 'empty_body');
 	});
 
 	it('reads an image block into a descriptor instead of refusing the page', () => {
@@ -303,7 +334,7 @@ describe('syncNotion exit codes', () => {
 		assert.equal(exitCode, 0);
 		assert.match(stdout, /^synced records=2 findings=0 skipped_draft=1/u);
 		const written = JSON.parse(readFileSync(outPath, 'utf8'));
-		assert.equal(written.schema, 'portfolio-notion-snapshot.v1');
+		assert.equal(written.schema, 'portfolio-notion-snapshot.v2');
 		assert.equal(written.availability, 'public');
 		// 2 published records + 1 skipped Draft page (no entry at all).
 		assert.equal(written.records.length, 2);
@@ -332,20 +363,20 @@ describe('syncNotion exit codes', () => {
 		document.pages[0].blocks = [
 			{
 				object: 'block',
-				id: 'h-1',
-				type: 'heading_2',
-				heading_2: { rich_text: [{ type: 'text', text: { content: 'Appendix' } }] },
+				id: 'callout-1',
+				type: 'callout',
+				callout: { rich_text: [{ type: 'text', text: { content: 'notice' } }] },
 			},
 		];
 		const fixture = join(mkdtempSync(join(tmpdir(), 'notion-fixture-')), 'broken.json');
 		writeFileSync(fixture, JSON.stringify(document));
 		const outPath = tempOut();
-		writeFileSync(outPath, '{"schema":"portfolio-notion-snapshot.v1","sentinel":true}');
+		writeFileSync(outPath, '{"schema":"portfolio-notion-snapshot.v2","sentinel":true}');
 		const before = readFileSync(outPath);
 
 		const { exitCode, stderr } = await runFixture(fixture, { outPath });
 		assert.equal(exitCode, 1);
-		assert.match(stderr, /unknown_section_heading/u);
+		assert.match(stderr, /unsupported_block/u);
 		assert.deepEqual(readFileSync(outPath), before);
 	});
 });
@@ -626,7 +657,13 @@ function failingStreamResponse() {
 	);
 }
 
-function fakeR2({ existing = [], objects = {}, failPut = false, failList = false } = {}) {
+function fakeR2({
+	existing = [],
+	objects = {},
+	failPut = false,
+	failList = false,
+	getFailures = {},
+} = {}) {
 	const state = { puts: [], lists: 0 };
 	return {
 		state,
@@ -636,6 +673,10 @@ function fakeR2({ existing = [], objects = {}, failPut = false, failList = false
 			return [...existing];
 		},
 		async getObject(key) {
+			if ((getFailures[key] ?? 0) > 0) {
+				getFailures[key] -= 1;
+				throw new Error('transient read failure');
+			}
 			const bytes = objects[key];
 			if (bytes === undefined) throw new Error('missing object');
 			return bytes;
@@ -711,8 +752,8 @@ describe('media ingest', () => {
 		assert.equal(serialized.includes(SIGNED_URL), false);
 		assert.equal(serialized.includes('X-Amz'), false);
 		// The bookmark, by contrast, IS content: it reaches the body as a
-		// Markdown link, in document order.
-		assert.match(written.records[0].sections.motivation, /example\.com\/reference/u);
+		// `link` block, in document order.
+		assert.match(JSON.stringify(written.records[0].body), /example\.com\/reference/u);
 	});
 
 	it('downloads and hashes on --dry-run but writes no snapshot and no object', async () => {
@@ -747,6 +788,42 @@ describe('media ingest', () => {
 		// The Issue #850 overlap: the record points at the object that is
 		// already there. Nothing existing is deleted or rewritten.
 		assert.equal(written.records[0].media[0].r2Key, legacyKey);
+	});
+
+	it('retries a transient reuse-scan read instead of aborting the ingest', async () => {
+		const legacyKey = 'portfolio/legacy/cat.png';
+		const r2 = fakeR2({
+			existing: [legacyKey],
+			objects: { [legacyKey]: IMAGE_BYTES },
+			getFailures: { [legacyKey]: 1 },
+		});
+		const { exitCode, outPath, stdout } = await runMediaFixture({
+			fetchImpl: imageFetch(),
+			r2,
+			inventory: readRightsInventory(),
+		});
+		assert.equal(exitCode, 0);
+		assert.match(stdout, /reused=1/u);
+		const written = JSON.parse(readFileSync(outPath, 'utf8'));
+		assert.equal(written.records[0].media[0].r2Key, legacyKey);
+	});
+
+	it('still fails closed when the reuse-scan read never succeeds', async () => {
+		const legacyKey = 'portfolio/legacy/cat.png';
+		const r2 = fakeR2({
+			existing: [legacyKey],
+			objects: { [legacyKey]: IMAGE_BYTES },
+			getFailures: { [legacyKey]: 99 },
+		});
+		const { exitCode, outPath, stderr } = await runMediaFixture({
+			fetchImpl: imageFetch(),
+			r2,
+			inventory: readRightsInventory(),
+		});
+		assert.equal(exitCode, 1);
+		assert.match(stderr, /code=r2_scan_failed/u);
+		assert.equal(existsSync(outPath), false);
+		assert.equal(r2.state.puts.length, 0);
 	});
 
 	it('uploads identical bytes once even when two blocks reference them', async () => {
@@ -834,11 +911,25 @@ describe('media ingest', () => {
 
 	it('skips an image the delivery allowlist refuses, and counts it', async () => {
 		const r2 = fakeR2();
-		const { exitCode, outPath, stdout, stderr } = await runMediaFixture({
-			fetchImpl: imageFetch({ contentType: 'image/svg+xml' }),
-			r2,
-			inventory: readRightsInventory(),
-		});
+		// Two images: the first is policy-refused, the second survives.
+		// The body indices must remap onto the surviving row — a dangling
+		// index would fail the whole snapshot closed.
+		const { exitCode, outPath, stdout, stderr } = await runMediaFixture(
+			{
+				fetchImpl: (url) =>
+					Promise.resolve(
+						new Response(IMAGE_BYTES, {
+							status: 200,
+							headers: {
+								'content-type': url === SIGNED_URL ? 'image/svg+xml' : 'image/png',
+							},
+						}),
+					),
+				r2,
+				inventory: readRightsInventory(),
+			},
+			{ duplicate: true },
+		);
 		// A policy refusal is a decision, not a failure: one asset the
 		// delivery layer will never serve must not withhold the portfolio.
 		assert.equal(exitCode, 0);
@@ -849,16 +940,22 @@ describe('media ingest', () => {
 		);
 		assert.match(
 			stdout,
-			/records=1 findings=0 skipped_draft=0 media=0 media_bytes=0 media_skipped=1/u,
+			/records=1 findings=0 skipped_draft=0 media=1 media_bytes=\d+ media_skipped=1/u,
 		);
 		assert.equal(stdout.trim().split('\n').length, 1);
 		assert.match(stdout, /written=true/u);
-		assert.equal(r2.state.puts.length, 0);
+		assert.equal(r2.state.puts.length, 1);
 		const written = JSON.parse(readFileSync(outPath, 'utf8'));
-		// The skipped block never becomes an entry the page could 404 on.
-		assert.deepEqual(written.records[0].media, []);
+		// Only the surviving image becomes a media row.
+		assert.equal(written.records[0].media.length, 1);
+		// Its body block dropped the skipped image's slot and renumbered
+		// onto the surviving row — index 0, not the stale index 1.
+		assert.deepEqual(
+			written.records[0].body.filter((block) => block.type === 'media'),
+			[{ type: 'media', index: 0 }],
+		);
 		// The rest of the page still publishes: the bookmark reaches the body.
-		assert.match(written.records[0].sections.motivation, /example\.com\/reference/u);
+		assert.match(JSON.stringify(written.records[0].body), /example\.com\/reference/u);
 	});
 
 	it('still aborts when the content type cannot be identified', async () => {

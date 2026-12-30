@@ -75,6 +75,42 @@ describe('assembleActivityTimeline', () => {
 		]);
 	});
 
+	it('uses the published date and encoded tag link without repeating the legacy event', () => {
+		const timeline = assembleActivityTimeline({
+			github: githubActivity({
+				releases: [
+					{
+						id: '42',
+						repoId: 'rebuildup/my-web-2026',
+						tag: 'feature/v2',
+						at: '2026-11-09T09:00:00Z',
+					},
+				],
+			}),
+			portfolio: [],
+			generatedAt: GENERATED_AT,
+		});
+		expect(timeline.items).toEqual([
+			{
+				id: 'github:42',
+				kind: 'release',
+				source: 'github',
+				title: 'rebuildup/my-web-2026 feature/v2',
+				at: '2026-11-09T09:00:00Z',
+				href: 'https://github.com/rebuildup/my-web-2026/releases/tag/feature%2Fv2',
+			},
+		]);
+	});
+
+	it('does not use legacy feed events when the release projection is empty', () => {
+		const timeline = assembleActivityTimeline({
+			github: githubActivity({ releases: [] }),
+			portfolio: [],
+			generatedAt: GENERATED_AT,
+		});
+		expect(timeline.items).toEqual([]);
+	});
+
 	it('passes the public source health through — unconfigured stays unconfigured', () => {
 		const github = githubActivity();
 		const timeline = assembleActivityTimeline({

@@ -56,7 +56,9 @@ describe('CommissionPage', () => {
 		const statusStart = html.indexOf('data-testid="commission-status"');
 		const mainStart = html.indexOf('<main');
 		expect(statusStart).toBeGreaterThan(heroStart);
-		expect(statusStart).toBeLessThan(mainStart);
+		expect(mainStart).toBeGreaterThanOrEqual(0);
+		expect(heroStart).toBeGreaterThan(mainStart);
+		expect(statusStart).toBeLessThan(html.indexOf('</section>', heroStart));
 	});
 
 	it('renders no form and no input affordance', () => {
@@ -70,13 +72,26 @@ describe('CommissionPage', () => {
 		expect(html).toContain('料金は公開していません');
 	});
 
-	it('renders the migrated sections', () => {
-		expect(html).toContain('依頼できる内容');
-		expect(html).toContain('MV 制作');
-		expect(html).toContain('依頼の流れ');
-		expect(html).toContain('見積もりに必要な情報');
+	it('shows examples without offering intake in the services section', () => {
+		const services =
+			html.match(
+				/<section[^>]*aria-labelledby="commission-services-heading"[^>]*>.*?<\/section>/s,
+			)?.[0] ?? '';
+		expect(services).toContain('制作分野と作例');
+		expect(services).toContain('現在、新しい制作依頼は受け付けていません。');
+		expect(services).toContain('MV 制作');
+		expect(services).toMatch(/<a[^>]*href="\/portfolio"[^>]*>作品一覧を見る<\/a>/);
+		expect(services).not.toContain('href="/contact"');
+		expect(html).not.toMatch(/受け付けられ|依頼できる|でお知らせします/);
+	});
+
+	it('makes process and estimate requirements conditional on reopening', () => {
+		expect(html).toContain('受付再開後の依頼の流れ');
+		expect(html).toContain('以下は再開した場合の進め方です。');
+		expect(html).toContain('受付再開後に制作内容を相談');
+		expect(html).toContain('受付再開後の見積もりに必要な情報');
+		expect(html).toContain('現在は依頼内容や資料を送る必要はありません。');
 		expect(html).toContain('使用ソフトウェア');
-		expect(html).toContain('連絡方法');
 	});
 
 	it('renders the process steps as one timeline with nodes', () => {
@@ -99,12 +114,24 @@ describe('CommissionPage', () => {
 		expect(html).toContain('映像制作');
 	});
 
-	it('routes contact to /contact and publishes no address', () => {
-		expect(html).toContain('href="/contact"');
+	it('offers only one contact link, explicitly for non-commission inquiries', () => {
+		const closing =
+			html.match(
+				/<section[^>]*aria-labelledby="commission-contact-heading"[^>]*>.*?<\/section>/s,
+			)?.[0] ?? '';
+		expect(closing).toContain('連絡方法');
+		const links = closing.match(/<a\b[^>]*>.*?<\/a>/gs) ?? [];
+		expect(links).toHaveLength(1);
+		expect(links[0]).toContain('href="/contact"');
+		expect(links[0]).toContain('aria-label="制作依頼以外のお問い合わせ"');
+		expect(closing).toContain(
+			'制作依頼は休止中です。料金は公開していません。通話には対応していません。',
+		);
+		expect(html.match(/href="\/contact"/g) ?? []).toHaveLength(1);
 		expect(html).not.toMatch(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}/);
 	});
 
-	it('keeps the portfolio pointer for evaluating shipped work', () => {
-		expect(html).toContain('href="/portfolio"');
+	it('links from the paused status to the portfolio', () => {
+		expect(html).toMatch(/<a[^>]*href="\/portfolio"[^>]*>制作実績を見る<\/a>/);
 	});
 });

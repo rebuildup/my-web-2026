@@ -72,6 +72,7 @@ const TABLES = ['portfolio_link', 'portfolio_media', 'portfolio_project'] as con
  * between are where a per-row regression becomes obvious.
  */
 const PAGE_SIZES = [1, 2, 5, 10, 25, 50, 100, 250, 500] as const;
+const fixtureSlugs = Array.from({ length: Math.max(...PAGE_SIZES) }, (_, i) => `qb-${i}`);
 
 /** Rows seeded per project: links / media, to make the join real. */
 const LINKS_PER_PROJECT = 3;
@@ -415,7 +416,10 @@ beforeAll(async () => {
 		await seedProjects(pageSize);
 
 		const { counted, statements } = countStatements(env.DB);
-		const loader = createD1PortfolioLoader({ DB: counted }, { cmsProjects: [] });
+		const loader = createD1PortfolioLoader(
+			{ DB: counted },
+			{ cmsProjects: [], publicationSlugs: fixtureSlugs },
+		);
 		const started = Date.now();
 		const page = await loader.listPortfolioProjects({ limit: pageSize });
 		const elapsedMs = Date.now() - started;
@@ -456,7 +460,7 @@ beforeAll(async () => {
 		const detailCounter = countStatements(env.DB);
 		const detailLoader = createD1PortfolioLoader(
 			{ DB: detailCounter.counted },
-			{ cmsProjects: [] },
+			{ cmsProjects: [], publicationSlugs: fixtureSlugs },
 		);
 		const detail = await detailLoader.loadPortfolioProject('qb-0');
 		expect(detail?.slug).toBe('qb-0');
@@ -480,7 +484,7 @@ beforeAll(async () => {
 			largestIds.slice(0, placeholderCount(largest.sql[key])),
 		);
 	}
-	plans.page = await explain(env.DB, largest.sql.page, [51]);
+	plans.page = await explain(env.DB, largest.sql.page, [JSON.stringify(fixtureSlugs), 51]);
 	plans.legacyLink = await explain(env.DB, largest.sql.legacyLink, ['qb_p0']);
 
 	emitReport();
@@ -656,7 +660,7 @@ describe('portfolio — id chunk boundary (Issue #491)', () => {
 		const atCap = countStatements(env.DB);
 		const atCapPage = await createD1PortfolioLoader(
 			{ DB: atCap.counted },
-			{ cmsProjects: [] },
+			{ cmsProjects: [], publicationSlugs: fixtureSlugs },
 		).listPortfolioProjects({
 			limit: D1_BATCH_ID_CHUNK,
 		});
@@ -673,7 +677,7 @@ describe('portfolio — id chunk boundary (Issue #491)', () => {
 		const overCap = countStatements(env.DB);
 		const overCapPage = await createD1PortfolioLoader(
 			{ DB: overCap.counted },
-			{ cmsProjects: [] },
+			{ cmsProjects: [], publicationSlugs: fixtureSlugs },
 		).listPortfolioProjects({
 			limit: D1_BATCH_ID_CHUNK + 1,
 		});
@@ -685,10 +689,10 @@ describe('portfolio — id chunk boundary (Issue #491)', () => {
 		expect(mediaCoverViolations(overCapPage.projects)).toBe(0);
 
 		// The chunks are observable in the statements themselves: the page
-		// query binds one parameter, each full chunk binds the cap, and the
+		// query binds the selection and limit, each full chunk binds the cap, and the
 		// overflow chunk binds the single remaining id.
 		const bindsPerStatement = overCap.statements.map((entry) => placeholderCount(entry.sql));
-		expect([...bindsPerStatement].sort((a, b) => b - a)).toEqual([100, 100, 1, 1, 1]);
+		expect([...bindsPerStatement].sort((a, b) => b - a)).toEqual([100, 100, 2, 1, 1]);
 		expect(Math.max(...bindsPerStatement)).toBeLessThanOrEqual(D1_BATCH_ID_CHUNK);
 	});
 });

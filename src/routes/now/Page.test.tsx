@@ -96,6 +96,18 @@ function render(projects: readonly CurrentProjectRecord[]): string {
 	return renderToStaticMarkup(<NowPage projects={projects} today={TODAY} />);
 }
 
+function projectIds(html: string): string[] {
+	return Array.from(html.matchAll(/data-project-id="([^"]+)"/g), ([, id]) => id);
+}
+
+function projectRow(html: string, id: string): string {
+	return html.match(new RegExp(`<li\\b[^>]*data-project-id="${id}"[^>]*>.*?</li>`))?.[0] ?? '';
+}
+
+function summaryBand(html: string): string {
+	return html.match(/<ul\b[^>]*data-testid="now-summary-band"[^>]*>.*?<\/ul>/)?.[0] ?? '';
+}
+
 describe('NowPage (Issue #1557)', () => {
 	it('opens on the entry band: one h1, the scale sentence, and the page map', () => {
 		const html = render([PRIMARY, SIDE, OBSERVED_TOP]);
@@ -145,12 +157,17 @@ describe('NowPage (Issue #1557)', () => {
 
 	it('states the GitHub figure window once and ranks rows by measured share', () => {
 		const html = render([OBSERVED_TOP, OBSERVED_SMALL, PRIVATE_AGGREGATE]);
-		// The window + observation day, stated once in the figure's meta
-		// line (the entry band's 計測窓 cell is the map's own label), not
-		// per row.
-		expect(html).toContain('計測窓 2026-09-26 → 2026-10-25（30 日）');
-		expect(html).toContain('観測 2026-10-25 時点');
-		expect(html).toContain('出所 GitHub');
+		// The window DATES, stated once in the figure's meta line. The
+		// duration, the observation day, the gap note and the source are
+		// the entry band's cells and the section heading's job (Issue
+		// #1557 re-audit): restating them here was four repeated facts
+		// ahead of the first row.
+		expect(html).toContain('計測窓 2026-09-26 → 2026-10-25（UTC）');
+		expect(html).not.toContain('観測 2026-10-25 時点');
+		expect(html).not.toContain('出所 GitHub');
+		// The ranking rule stays visible; how the rows are drawn is a
+		// consequence of the data, not a sentence.
+		expect(html).toContain('コミットと期間中に更新された本人の PR の合計が多い順です。');
 		// Density follows content: the two substantial rows render full
 		// with bars (the busiest fills the track); the small row
 		// compresses into the compact grid, its rank continuing.
@@ -163,17 +180,110 @@ describe('NowPage (Issue #1557)', () => {
 		expect(html).toContain('data-project-id="gh-readmark"');
 	});
 
-	it('prints 未計測 for rows the measurement did not run for, never a zero', () => {
-		const html = render([OBSERVED_TOP, OBSERVED_UNMEASURED]);
-		expect(html).toContain('未計測');
-		expect(html).toContain('data-project-id="gh-tail"');
-		expect(html.match(/data-testid="now-activity-bar"/g)?.length).toBe(1);
+	it('ranks all 12 observed totals across full and compact rows', () => {
+		const totals = [1689, 3784, 1061, 1073, 777, 901, 364, 436, 595, 567, 728, 645];
+		const records = totals.map((total, index) => {
+			const commits = index === 1 ? 1000 : total - 1;
+			return {
+				...OBSERVED_TOP,
+				id: `gh-repo-${index}`,
+				name: `Repo ${index}`,
+				weight: {
+					activity: fact({ commits, pullRequests: total - commits, windowDays: 30 }, 'github'),
+				},
+			};
+		});
+		const html = render(records);
+		expect(html).toContain('data-testid="now-observed-rows"');
+		expect(html).toContain('data-testid="now-observed-compact"');
+		expect(projectIds(html)).toEqual(
+			[1, 0, 3, 2, 5, 4, 10, 11, 8, 9, 7, 6].map((index) => `gh-repo-${index}`),
+		);
+		expect(projectRow(html, 'gh-repo-1')).toContain('PR 2,784');
 	});
+
+	it('breaks contribution ties by update day then ID and puts missing after measured zero', () => {
+		const tied = [
+			{ ...OBSERVED_TOP, id: 'gh-first-id', name: 'Zulu' },
+			{ ...OBSERVED_TOP, id: 'gh-second-id', name: 'Alpha' },
+			{ ...OBSERVED_TOP, id: 'gh-earliest-id', updatedOn: fact('2026-10-24', 'github') },
+		];
+		const zero = {
+			...OBSERVED_SMALL,
+			id: 'gh-zero',
+			weight: { activity: fact({ commits: 0, pullRequests: 0, windowDays: 30 }, 'github') },
+		};
+		const html = render([OBSERVED_UNMEASURED, zero, ...tied]);
+		expect(projectIds(html)).toEqual([
+			'gh-first-id',
+			'gh-second-id',
+			'gh-earliest-id',
+			'gh-zero',
+			'gh-tail',
+		]);
+		expect(projectRow(html, 'gh-zero')).toContain('0 commits / PR 0');
+		expect(projectRow(html, 'gh-zero')).toContain('aria-hidden="true">04');
+		const missing = projectRow(html, 'gh-tail');
+		expect(missing).toContain('未計測');
+		expect(missing).not.toMatch(/aria-hidden="true"|\d+ commits|PR \d+/);
+	});
+
+	it('uses the activity observation even when another fact was observed later', () => {
+		const html = render([
+			{
+				...OBSERVED_TOP,
+				updatedOn: { ...fact('2026-10-28', 'github'), observedOn: '2026-10-31' },
+			},
+		]);
+		expect(html).toContain('計測窓 2026-09-26 → 2026-10-25（UTC）');
+		expect(html).toContain('2026-10-25 時点');
+		expect(html).not.toContain('2026-10-31');
+	});
+
+	it.each([
+		{ observedOn: '2026-10-24', windowDays: 7 },
+		{ observedOn: '2026-10-25', windowDays: 7 },
+		{ observedOn: '2026-10-24', windowDays: 30 },
+	])(
+		'does not rank or show bars for different windows ($observedOn/$windowDays)',
+		({ observedOn, windowDays }) => {
+			const html = render([
+				OBSERVED_TOP,
+				{
+					...OBSERVED_SMALL,
+					updatedOn: { ...fact('2026-10-26', 'github'), observedOn: '2026-10-27' },
+					weight: {
+						activity: {
+							...fact({ commits: 27, pullRequests: 5, windowDays }, 'github'),
+							observedOn,
+						},
+					},
+				},
+			]);
+			expect(html).toContain('集計期間が異なるため、順位は表示していません。');
+			expect(html).toContain('data-testid="now-observed-compact"');
+			expect(html).not.toContain('data-testid="now-observed-rows"');
+			expect(html).not.toContain('data-testid="now-activity-bar"');
+			expect(html).not.toContain('合計が多い順');
+			const summary = summaryBand(html);
+			expect(summary).toContain('リポジトリごと');
+			expect(summary).not.toContain('直近 30 日');
+			expect(projectIds(html)).toEqual(['gh-readmark', 'gh-flashbeat']);
+			expect(projectRow(html, 'gh-flashbeat')).toContain('2026-10-25 時点・30 日（UTC）');
+			expect(projectRow(html, 'gh-readmark')).toContain(
+				`${observedOn} 時点・${windowDays} 日（UTC）`,
+			);
+			expect(projectRow(html, 'gh-readmark')).not.toContain('aria-hidden="true"');
+		},
+	);
 
 	it('prints the missing-data state when no observation is available', () => {
 		// No observed records: the map's 計測窓 cell names the欠測 state.
 		const html = render([PRIMARY]);
-		expect(html).toContain('未計測（欠測）');
+		const summary = summaryBand(html);
+		expect(summary).toContain('未計測（欠測）');
+		expect(summary).not.toContain('2026-10-25 時点');
+		expect(html).not.toContain('合計が多い順');
 		expect(html).not.toContain('data-testid="now-observed-rows"');
 	});
 
@@ -184,10 +294,44 @@ describe('NowPage (Issue #1557)', () => {
 		expect(html.match(/data-project-id="gh-private"/g)?.length).toBe(1);
 	});
 
-	it('closes with Button transitions to contact and portfolio', () => {
+	it('links named and observed rows only when a publishable link is provided', () => {
+		const html = render([
+			PRIMARY,
+			{ ...SIDE, link: { label: '作品', href: '/portfolio/tastile' } },
+			{
+				...OBSERVED_TOP,
+				link: { label: 'GitHub', href: 'https://github.com/rebuildup/flashbeat' },
+			},
+			{
+				...OBSERVED_SMALL,
+				link: { label: 'GitHub', href: 'https://github.com/rebuildup/readmark' },
+			},
+			OBSERVED_UNMEASURED,
+			{
+				...PRIVATE_AGGREGATE,
+				link: { label: 'GitHub', href: 'https://example.test/private' },
+				weight: { activity: fact({ commits: 0, windowDays: 30 }, 'github') },
+			},
+		]);
+		expect(projectRow(html, SIDE.id)).toMatch(/href="\/portfolio\/tastile"[^>]*>Tastile<\/a>/);
+		expect(projectRow(html, OBSERVED_TOP.id)).toMatch(
+			/href="[^"]+\/flashbeat"[^>]*>FlashBeat<\/a>/,
+		);
+		expect(projectRow(html, OBSERVED_SMALL.id)).toMatch(
+			/href="[^"]+\/readmark"[^>]*>readmark<\/a>/,
+		);
+		expect(projectRow(html, OBSERVED_UNMEASURED.id)).not.toContain('href=');
+		expect(projectRow(html, PRIVATE_AGGREGATE.id)).toContain('>非公開<');
+		expect(projectRow(html, PRIVATE_AGGREGATE.id)).not.toContain('href=');
+	});
+
+	it('closes with Button transitions to the activity record, portfolio and contact', () => {
 		const html = render([PRIMARY]);
+		expect(html).toContain('href="/activity"');
+		expect(html).toContain('活動記録を見る');
 		expect(html).toContain('href="/contact"');
-		expect(html).toContain('Contact を見る');
+		expect(html).toContain('お問い合わせを見る');
 		expect(html).toContain('href="/portfolio"');
+		expect(html).not.toContain('仕事の相談');
 	});
 });

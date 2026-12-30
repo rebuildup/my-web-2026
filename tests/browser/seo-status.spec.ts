@@ -50,7 +50,7 @@ import { runStatement } from '../../scripts/d1/driver.mjs';
 const ORIGIN_ROWS = [
 	{
 		id: 'portfolio-published',
-		slug: 'seo-status-browser-published',
+		slug: 'ube-kosen-map',
 		insert: { visibility: 'public', status: 'published' },
 	},
 	{
@@ -65,7 +65,10 @@ const ORIGIN_ROWS = [
 	},
 ];
 
-const PUBLISHED_SLUG = 'seo-status-browser-published';
+// Issue #1781 — the positive control must name a slug the release
+// selection actually publishes; a probe slug outside
+// `publication.json` is withheld and correctly answers 404.
+const PUBLISHED_SLUG = 'ube-kosen-map';
 const DRAFT_SLUG = 'seo-status-browser-draft';
 const UNLISTED_SLUG = 'seo-status-browser-unlisted';
 
@@ -83,8 +86,7 @@ assertLocalOnlySpecMaySkip({
 	acknowledged: localOnlyAcknowledged(process.env),
 });
 
-/** Repeated `facets` — rejected by the route's own search schema. */
-const INVALID_QUERY_PATH = '/portfolio?facets=a&facets=b';
+const REPEATED_FILTER_PATH = '/portfolio?facets=video&facets=design';
 
 /** A path the file router does not know. */
 const UNMATCHED_PATH = '/this-route-does-not-exist-419';
@@ -183,28 +185,18 @@ test.describe('seo status contract — browser rendering (#419)', () => {
 		expectServed('public-contact', 200, await page.content());
 	});
 
-	test('public-projects-dotfiles renders the committed introduction', async ({ page }) => {
+	test('public-projects-dotfiles is withheld and renders the 404 state', async ({ page }) => {
 		const response = await page.goto('/projects/dotfiles');
-		expect(response?.status()).toBe(200);
-		const html = await page.content();
-		expectServed('public-projects-dotfiles', 200, html);
-		await expect(page.locator('h1')).toContainText('dotfiles');
-		// Issue #1323 — #1298 curates the README excerpt behind ONE
-		// collapsed disclosure, so the section headings (h3 inside it)
-		// are not rendered until it is opened.
-		await page.getByText(/README の全 \d+ セクションを表示/).click();
-		await expect(page.getByRole('heading', { name: '設計原則' })).toBeVisible();
+		expect(response?.status()).toBe(404);
+		expectServed('public-projects-dotfiles', 404, await page.content());
+		await expect(page.locator('[data-error-state="not_found"]')).toBeVisible();
 	});
 
-	test('public-now renders the full current-project enumeration', async ({ page }) => {
+	test('public-now is withheld and renders the 404 state', async ({ page }) => {
 		const response = await page.goto('/now');
-		expect(response?.status()).toBe(200);
-		expectServed('public-now', 200, await page.content());
-		// The refreshed `h1` carries the short Japanese label and the English
-		// line is its sibling (same rule `browser/pages/now.spec.ts` pins), so
-		// the heading's accessible name is `現在地` alone.
-		await expect(page.getByRole('heading', { level: 1, name: '現在地' })).toBeVisible();
-		await expect(page.locator('h1 + [lang="en"]')).toHaveText('Where I am now');
+		expect(response?.status()).toBe(404);
+		expectServed('public-now', 404, await page.content());
+		await expect(page.locator('[data-error-state="not_found"]')).toBeVisible();
 	});
 
 	test('public-privacy renders the data lifecycle notice', async ({ page }) => {
@@ -237,24 +229,20 @@ test.describe('seo status contract — browser rendering (#419)', () => {
 		await expect(page.locator('[data-error-state="not_found"]')).toBeVisible();
 	});
 
-	test('portfolio-invalid-query-input-failure renders the 404 state on a 500 response', async ({
-		page,
-	}) => {
-		// The browser half of the recorded gap: the SERVED STATUS is the
-		// framework's 500 while the document is the not_found surface with
-		// no retry control. Both halves are asserted, and the row's
-		// `openDecision` in `scripts/_seo/status-contract.mjs` is why the
-		// 500 is written down instead of rounded up to the 503 label.
-		const response = await page.goto(INVALID_QUERY_PATH);
-		expect(response?.status()).toBe(500);
-		const html = await page.content();
-		expectServed('portfolio-invalid-query-input-failure', 500, html);
-		await expect(page.locator('[data-error-state="not_found"]')).toBeVisible();
-		await expect(page.locator('[data-error-action="retry"]')).toHaveCount(0);
+	test('portfolio-repeated-facets is a usable, canonical index', async ({ page }) => {
+		const response = await page.goto(REPEATED_FILTER_PATH);
+		expect(response?.status()).toBe(200);
+		expectServed('portfolio-repeated-facets', 200, await page.content());
+		await expect(page.locator('main summary').filter({ hasText: '映像 / デザイン' })).toBeVisible();
+		await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+			'href',
+			'https://rebuildup.dev/portfolio',
+		);
+		await expect(page.locator('[data-error-state]')).toHaveCount(0);
 	});
 
 	test('tool-detail-noindex exposes the noindex meta in the DOM', async ({ page }) => {
-		const response = await page.goto('/tools/prototype');
+		const response = await page.goto('/tools/text-counter');
 		expect(response?.status()).toBe(200);
 		const html = await page.content();
 		expectServed('tool-detail-noindex', 200, html);

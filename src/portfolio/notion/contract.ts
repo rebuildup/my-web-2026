@@ -34,7 +34,18 @@ import { FacetSchema, PORTFOLIO_FACETS, SlugSchema } from '../data/schema.ts';
  * what the code does.
  */
 
-export const NOTION_SNAPSHOT_SCHEMA = 'portfolio-notion-snapshot.v1';
+export const NOTION_SNAPSHOT_SCHEMA_V1 = 'portfolio-notion-snapshot.v1';
+/**
+ * The ordered-body contract (Issue #1473, ADR-0018): a record carries
+ * the author's own composition as an ordered block list instead of the
+ * six fixed sections. `v1` snapshots remain readable — the reader
+ * accepts both markers and each record variant validates on its own.
+ */
+export const NOTION_SNAPSHOT_SCHEMA_V2 = 'portfolio-notion-snapshot.v2';
+export const NOTION_SNAPSHOT_SCHEMAS = [
+	NOTION_SNAPSHOT_SCHEMA_V1,
+	NOTION_SNAPSHOT_SCHEMA_V2,
+] as const;
 
 const digest = z.string().regex(/^sha256:[0-9a-f]{64}$/u);
 const isoInstant = z.string().refine((value) => !Number.isNaN(Date.parse(value)), {
@@ -89,7 +100,48 @@ export const NotionMediaSchema = z.object({
 	rights: z.enum(['recorded', 'unrecorded']),
 });
 
-export const NotionRecordSchema = z.object({
+/**
+ * One block of the v2 ordered body (Issue #1473). Mirrors
+ * `PortfolioBodyBlock` in `src/portfolio/data/schema.ts` except that
+ * `media` carries the record-local image INDEX here — `publish.ts`
+ * resolves it to the `r2Key` the merged project media list carries.
+ * The index form is what the snapshot can prove: the ingest knows the
+ * document position, and the contract refuses an index that names no
+ * media row.
+ */
+export const NotionBodyBlockSchema = z.discriminatedUnion('type', [
+	z.object({
+		type: z.literal('heading'),
+		level: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+		text: z.string().min(1).max(500),
+	}),
+	z.object({ type: z.literal('paragraph'), markdown: z.string().min(1).max(20000) }),
+	z.object({ type: z.literal('quote'), markdown: z.string().min(1).max(20000) }),
+	z.object({
+		type: z.literal('list'),
+		ordered: z.boolean(),
+		items: z.array(z.string().min(1).max(2000)).min(1).max(200),
+	}),
+	z.object({
+		type: z.literal('code'),
+		language: z.string().max(40),
+		code: z.string().min(1).max(50000),
+	}),
+	z.object({ type: z.literal('divider') }),
+	z.object({ type: z.literal('media'), index: z.number().int().min(0) }),
+	z.object({
+		type: z.literal('video'),
+		url: z.string().url().max(2000),
+		label: z.string().max(500).nullable(),
+	}),
+	z.object({
+		type: z.literal('link'),
+		label: z.string().min(1).max(500),
+		url: z.string().url().max(2000),
+	}),
+]);
+
+const NotionRecordBase = {
 	/** Notion page id. The stable join key; the slug may be re-authored. */
 	pageId: z.string().min(1).max(64),
 	slug: SlugSchema,
@@ -106,6 +158,15 @@ export const NotionRecordSchema = z.object({
 	visibility: z.enum(['public', 'unlisted', 'draft']),
 	pinned: z.boolean(),
 	displayOrder: z.number().int().min(0),
+	links: z.array(NotionLinkSchema).max(32),
+	media: z.array(NotionMediaSchema).max(32),
+	/** Notion's `last_edited_time`. Drives the "last synced" display. */
+	editedAt: isoInstant,
+} as const;
+
+/** v1 record: the six fixed narrative sections. */
+export const NotionV1RecordSchema = z.object({
+	...NotionRecordBase,
 	sections: z.object({
 		motivation: z.string(),
 		architecture: z.string().nullable(),
@@ -114,41 +175,77 @@ export const NotionRecordSchema = z.object({
 		evidence: z.string().nullable(),
 		retrospective: z.string().nullable(),
 	}),
-	links: z.array(NotionLinkSchema).max(32),
-	media: z.array(NotionMediaSchema).max(32),
-	/** Notion's `last_edited_time`. Drives the "last synced" display. */
-	editedAt: isoInstant,
 });
 
-export const NotionSnapshotSchema = z.object({
-	schema: z.literal(NOTION_SNAPSHOT_SCHEMA),
-	source: z.object({
-		/**
-		 * The configured Notion object id — a database id or a data source id
-		 * (`idKind` says which). Never the workspace id, never a token.
-		 */
-		databaseId: z.string().min(1).max(64),
-		/**
-		 * Which kind `databaseId` names (Issue #765). Notion's data-source
-		 * model gives an operator two ids for one portfolio table, and the
-		 * value people copy is usually the data source. Absent means the
-		 * snapshot predates this field or was hand-authored — never that it
-		 * names a database: an unknown kind is recorded as unknown, never guessed.
-		 */
-		idKind: z.enum(['database', 'data_source']).optional(),
-		/** Capabilities actually exercised, so the ledger can be measured. */
-		capabilities: z.array(z.enum(['read_content', 'read_user_information'])).max(4),
-		fetchedAt: isoInstant,
-		/** Where the content came from, for a human reading a stale page. */
-		sourceUrl: z.string().url().nullable(),
-	}),
-	/** `unavailable` keeps the last known records but says so out loud. */
-	availability: z.enum(['public', 'unavailable']),
-	unavailableReason: z.string().max(200).nullable(),
-	observedAt: isoInstant,
-	contentDigest: digest,
-	records: z.array(NotionRecordSchema).max(500),
-});
+/**
+ * v2 record: the ordered body. A `media` block's `index` must name a
+ * row of THIS record's `media` array — the superRefine is the
+ * fail-closed half of the contract: an ordered body that points at a
+ * nonexistent image is a broken page, not a smaller page.
+ */
+export const NotionV2RecordSchema = z
+	.object({
+		...NotionRecordBase,
+		body: z.array(NotionBodyBlockSchema).min(1).max(500),
+	})
+	.superRefine((record, ctx) => {
+		record.body.forEach((block, index) => {
+			if (block.type === 'media' && block.index >= record.media.length) {
+				ctx.addIssue({
+					code: 'custom',
+					message: `body[${index}] media index ${block.index} has no media row`,
+				});
+			}
+		});
+	});
+
+export const NotionRecordSchema = z.union([NotionV1RecordSchema, NotionV2RecordSchema]);
+
+export const NotionSnapshotSchema = z
+	.object({
+		schema: z.enum(NOTION_SNAPSHOT_SCHEMAS),
+		source: z.object({
+			/**
+			 * The configured Notion object id — a database id or a data source id
+			 * (`idKind` says which). Never the workspace id, never a token.
+			 */
+			databaseId: z.string().min(1).max(64),
+			/**
+			 * Which kind `databaseId` names (Issue #765). Notion's data-source
+			 * model gives an operator two ids for one portfolio table, and the
+			 * value people copy is usually the data source. Absent means the
+			 * snapshot predates this field or was hand-authored — never that it
+			 * names a database: an unknown kind is recorded as unknown, never guessed.
+			 */
+			idKind: z.enum(['database', 'data_source']).optional(),
+			/** Capabilities actually exercised, so the ledger can be measured. */
+			capabilities: z.array(z.enum(['read_content', 'read_user_information'])).max(4),
+			fetchedAt: isoInstant,
+			/** Where the content came from, for a human reading a stale page. */
+			sourceUrl: z.string().url().nullable(),
+		}),
+		/** `unavailable` keeps the last known records but says so out loud. */
+		availability: z.enum(['public', 'unavailable']),
+		unavailableReason: z.string().max(200).nullable(),
+		observedAt: isoInstant,
+		contentDigest: digest,
+		records: z.array(NotionRecordSchema).max(500),
+	})
+	.superRefine((snapshot, ctx) => {
+		// The marker and the record shape must agree: a v2 snapshot is
+		// ordered bodies all the way down, a v1 snapshot is sections.
+		// A mixed file is a hand edit or a broken ingest — refuse it.
+		const wantsBody = snapshot.schema === NOTION_SNAPSHOT_SCHEMA_V2;
+		snapshot.records.forEach((record, index) => {
+			const hasBody = 'body' in record;
+			if (hasBody !== wantsBody) {
+				ctx.addIssue({
+					code: 'custom',
+					message: `records[${index}] shape does not match schema ${snapshot.schema}`,
+				});
+			}
+		});
+	});
 
 export type NotionMedia = z.infer<typeof NotionMediaSchema>;
 export type NotionRecord = z.infer<typeof NotionRecordSchema>;

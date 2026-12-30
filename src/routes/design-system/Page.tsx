@@ -2,14 +2,10 @@ import { css, cx } from '../../../styled-system/css';
 import { PageSection } from '../../editorial/primitives/blocks/scaffold/PageSection.tsx';
 import { SectionHeading } from '../../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
 import { Button } from '../../editorial/primitives/controls/Button.tsx';
+import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
 import { Cluster, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
 import { Split } from '../../editorial/primitives/layout/Grid.tsx';
-import {
-	eyebrowMonoSm,
-	focusRing,
-	noteMonoSm,
-	pageTitle,
-} from '../../editorial/primitives/type/shared-styles.ts';
+import { eyebrowMonoSm, pageTitle } from '../../editorial/primitives/type/shared-styles.ts';
 import { StatusAccents } from './sections/color/Accents.tsx';
 import { ToneMatrix } from './sections/color/Matrix.tsx';
 import { ColorSwatches } from './sections/color/Swatches.tsx';
@@ -48,7 +44,7 @@ import type { DesignSystemTokenData } from './tokens.ts';
  *                            `PageSection`/`Panel` surface contract as
  *                            real bands, measured by
  *                            `tests/browser/a11y/system-tones.spec.ts`.
- *   - 05 Interactive states default / hover / focus / pressed on `<a>` + `<button>`.
+ *   - 05 Interactive states live links and a local picker sample.
  *                            It also carries the Issue #394 keyboard
  *                            fixture: the shipped reaction picker
  *                            dialog, so its focus trap and its Escape
@@ -94,22 +90,20 @@ import type { DesignSystemTokenData } from './tokens.ts';
  */
 export function DesignSystemPage({ tokenData }: { tokenData: DesignSystemTokenData }) {
 	return (
-		<>
+		<main id="design-system-main">
 			<Hero />
-			<main id="design-system-main">
-				<ColorSection tokenData={tokenData} />
-				<TypographySection />
-				<SpacingSection />
-				<SurfaceSection />
-				<ToneMatrix />
-				<InteractiveSection />
-				<StatusSection />
-				<ImageSection />
-				<CjkSection />
-				<TableCodeSection />
-				<CompositionSection />
-			</main>
-		</>
+			<ColorSection tokenData={tokenData} />
+			<TypographySection />
+			<SpacingSection />
+			<SurfaceSection />
+			<ToneMatrix />
+			<InteractiveSection />
+			<StatusSection />
+			<ImageSection />
+			<CjkSection />
+			<TableCodeSection />
+			<CompositionSection />
+		</main>
 	);
 }
 
@@ -129,9 +123,8 @@ function Hero() {
 						lineHeight: '1.6',
 					})}
 				>
-					<span lang="en">design system</span>
-					<span lang="en">samuido · editorial</span>
-					<span lang="en">color → typography → spacing → surface → states → status</span>
+					<span>表示と操作の見本</span>
+					<span>色・文字・余白・操作</span>
 				</aside>
 				<div
 					className={css({
@@ -140,7 +133,7 @@ function Hero() {
 						minWidth: '0',
 					})}
 				>
-					<span className={css(eyebrowMonoSm)}>/design-system · editorial showcase</span>
+					<span className={css(eyebrowMonoSm)}>rebuildup.dev</span>
 					<h1 id="design-system-hero-title" className={css(pageTitle)}>
 						Design System
 					</h1>
@@ -154,7 +147,7 @@ function Hero() {
 							color: 'text.default',
 						})}
 					>
-						src/editorial/ の semantic token / primitive を type 層から読み直せる showcase。
+						このサイトで使う色や文字、余白の見本です。ボタンの操作や、画面の幅による折り返しの違いも試せます。
 					</p>
 					<p
 						className={css({
@@ -166,26 +159,9 @@ function Hero() {
 							color: 'text.muted',
 						})}
 					>
-						すべての color / typography / spacing は editorial visual language の contract
-						を通ってレンダリングされます。
-						<a
-							href="https://github.com/rebuildup/my-web-2026/blob/main/src/editorial/colors.md"
-							className={css({
-								// Issue #887: `text.accent` is ink now, so the
-								// permanent underline is what marks this as a
-								// link; hover only fattens it.
-								color: 'text.accent',
-								textDecoration: 'underline',
-								textUnderlineOffset: '0.18em',
-								textDecorationThickness: '1px',
-								marginInlineStart: '1',
-								_hover: { textDecorationThickness: '2px' },
-								_focusVisible: focusRing,
-							})}
-						>
-							colors.md
-						</a>{' '}
-						が正本、 このページは視覚的な検証用 mirror。
+						<TextLink href="https://github.com/rebuildup/my-web-2026/blob/main/src/editorial/colors.md">
+							配色の設計資料（GitHub）
+						</TextLink>
 					</p>
 				</div>
 			</Split>
@@ -204,49 +180,77 @@ function Hero() {
  * including the unnumbered tone matrix (which anchors to its first
  * band). Numbers match the eyebrow numbering where one exists.
  */
-const SECTION_INDEX: readonly { readonly href: string; readonly label: string }[] = [
-	{ href: '#design-system-color', label: '01 Color' },
-	{ href: '#design-system-typography', label: '02 Typography' },
-	{ href: '#design-system-spacing', label: '03 Spacing' },
-	{ href: '#design-system-surface', label: '04 Surface' },
-	{ href: '#tone-matrix-ground', label: '05 Tone matrix' },
-	{ href: '#design-system-states', label: '06 Interactive' },
-	{ href: '#design-system-status', label: '07 Status' },
-	{ href: '#design-system-image', label: '08 Image / CLS' },
-	{ href: '#design-system-cjk', label: '09 CJK' },
-	{ href: '#design-system-table-code', label: '10 Table & code' },
-	{ href: '#design-system-composition', label: '11 Composition' },
+const SECTION_INDEX: readonly {
+	readonly href: string;
+	readonly label: string;
+	readonly children?: readonly { readonly href: string; readonly label: string }[];
+}[] = [
+	{ href: '#design-system-color', label: '01 色' },
+	{ href: '#design-system-typography', label: '02 文字' },
+	{ href: '#design-system-spacing', label: '03 余白' },
+	{
+		href: '#design-system-surface',
+		label: '04 面',
+		children: [{ href: '#tone-matrix-ground', label: '面の背景とパネル' }],
+	},
+	{ href: '#design-system-states', label: '05 操作' },
+	{ href: '#design-system-status', label: '06 状態と分類' },
+	{ href: '#design-system-image', label: '07 画像' },
+	{ href: '#design-system-cjk', label: '08 禁則処理' },
+	{ href: '#design-system-table-code', label: '09 表とコード' },
+	{ href: '#design-system-composition', label: '10 構図' },
 ];
 
 function SectionIndex() {
 	return (
-		<nav aria-label="セクション index" className={css({ marginBlockStart: '10' })}>
-			<p className={css(noteMonoSm)}>Sections</p>
+		<nav aria-label="このページの目次" className={css({ marginBlockStart: '10' })}>
 			<Cluster as="ul" gap="2" className={cx(listResetClassName, css({ marginBlockStart: '3' }))}>
 				{SECTION_INDEX.map((item) => (
 					<li key={item.href}>
-						<Button
-							as="a"
-							href={item.href}
-							variant="secondary"
-							size="sm"
-							className={css({
-								minHeight: '8',
-								borderRadius: 'full',
-								fontFamily: 'mono',
-								fontSize: 'xs',
-								fontWeight: '400',
-								letterSpacing: '0.04em',
-								color: 'text.muted',
-								_hover: { borderColor: 'border.strong', color: 'text.default' },
-							})}
-						>
-							{item.label}
-						</Button>
+						<IndexLink item={item} />
+						{item.children?.length ? (
+							<Cluster
+								as="ul"
+								gap="2"
+								className={cx(
+									listResetClassName,
+									css({ marginBlockStart: '2', paddingInlineStart: '4' }),
+								)}
+							>
+								{item.children.map((child) => (
+									<li key={child.href}>
+										<IndexLink item={child} />
+									</li>
+								))}
+							</Cluster>
+						) : null}
 					</li>
 				))}
 			</Cluster>
 		</nav>
+	);
+}
+
+function IndexLink({ item }: { item: { readonly href: string; readonly label: string } }) {
+	return (
+		<Button
+			as="a"
+			href={item.href}
+			variant="secondary"
+			size="sm"
+			className={css({
+				minHeight: '8',
+				borderRadius: 'full',
+				fontFamily: 'mono',
+				fontSize: 'xs',
+				fontWeight: '400',
+				letterSpacing: '0.04em',
+				color: 'text.muted',
+				_hover: { borderColor: 'border.strong', color: 'text.default' },
+			})}
+		>
+			{item.label}
+		</Button>
 	);
 }
 
@@ -255,9 +259,9 @@ function ColorSection({ tokenData }: { tokenData: DesignSystemTokenData }) {
 		<PageSection labelledBy="design-system-color">
 			<SectionHeading
 				id="design-system-color"
-				eyebrow="01 — Color"
-				title="色 / Colour as surface"
-				description="色はモノクロの地の上にだけ載ります。分類は語・形・位置が担い、色面の文字は色ではなく地の墨（mono.ink）です。状態は分類色を借り、操作は墨です。"
+				eyebrow="01 — 色"
+				title="色の見本"
+				description="分類は印の形と名前で見分けられます。背景色ごとに文字とのコントラストも示します。"
 				variant="spread"
 			>
 				<ColorSwatches tokenData={tokenData} />
@@ -271,9 +275,9 @@ function TypographySection() {
 		<PageSection labelledBy="design-system-typography">
 			<SectionHeading
 				id="design-system-typography"
-				eyebrow="02 — Typography"
-				title="組版 / Type scale"
-				description="heading (Zen Kaku Gothic New) / body (Noto Sans JP) / mono (JetBrains Mono) を text.xs〜text.2xl の scale で並べます。"
+				eyebrow="02 — 文字"
+				title="書体と文字の大きさ"
+				description="見出し、本文、等幅の文字を、大きさを変えて並べます。"
 				variant="spread"
 			>
 				<Typography />
@@ -287,9 +291,9 @@ function SpacingSection() {
 		<PageSection labelledBy="design-system-spacing">
 			<SectionHeading
 				id="design-system-spacing"
-				eyebrow="03 — Spacing"
-				title="余白 / Whitespace scale"
-				description="editorial の余白は ≈1.618x で段階を刻みます。 左端は固定のラベル列で揃え、バーは塗りの幅だけで示します。"
+				eyebrow="03 — 余白"
+				title="余白の大きさ"
+				description="左に余白の値、右にその幅を示します。"
 				variant="spread"
 			>
 				<SpacingRuler />
@@ -303,9 +307,9 @@ function SurfaceSection() {
 		<PageSection labelledBy="design-system-surface">
 			<SectionHeading
 				id="design-system-surface"
-				eyebrow="04 — Surface"
-				title="面 / Surface treatments"
-				description="bg.canvas / bg.surface / accent.surface の三段を、border ではなく塗りの差だけで区別して示します。"
+				eyebrow="04 — 面"
+				title="塗りで区切る面"
+				description="ページの地、パネル、強調した面を、塗りの違いで見分けられます。"
 				variant="spread"
 			>
 				<SurfaceTreatments />
@@ -319,9 +323,9 @@ function InteractiveSection() {
 		<PageSection labelledBy="design-system-states">
 			<SectionHeading
 				id="design-system-states"
-				eyebrow="05 — Interactive"
-				title="状態 / Default · Hover · Focus · Pressed"
-				description="primary / secondary / link / button の四系統で、 default / hover / pressed / focus の状態差を semantic token だけで読みます。secondary は border を持たず、塗りと反転で示します。"
+				eyebrow="05 — 操作"
+				title="リンクとボタンの操作"
+				description="マウスを重ねたときや、Tab キーで選んだときの変化を確認できます。"
 				variant="spread"
 			>
 				<InteractiveStates />
@@ -336,9 +340,9 @@ function StatusSection() {
 		<PageSection labelledBy="design-system-status">
 			<SectionHeading
 				id="design-system-status"
-				eyebrow="06 — Status"
-				title="識別子 / Status & category marks"
-				description="状態は形（StateMark）と語で示し、色では示しません。状態を示す色トークンはなく、印は見出しの墨（text.default）を継承します（Issue #887）。分類は design / code / writing / tool の 4 形と語で示し、色は 8px の印だけに載せます。"
+				eyebrow="06 — 状態と分類"
+				title="状態と分類を表す印"
+				description="状態は印の形と名前で伝えます。作品の分類にも形と名前があり、印に色を添えています。"
 				variant="spread"
 			>
 				<StatusAccents />
@@ -352,9 +356,9 @@ function ImageSection() {
 		<PageSection labelledBy="design-system-image">
 			<SectionHeading
 				id="design-system-image"
-				eyebrow="07 — Image"
-				title="画像 / CLS fixture"
-				description="Issue #486 の計測面。実運用の PortfolioMediaFigure を固定データで描画し、width/height・loading=lazy・placeholder の枠予約を E2E で実測する（tests/browser/image-cls.spec.ts、証跡は docs/verification/perf/images-cls-fixture.webp）。"
+				eyebrow="07 — 画像"
+				title="画像を読み込む前の枠"
+				description="画像が表示されて周囲の文章がずれないよう、読み込み前に枠を取ります。読み込む時期や、画像の大きさがわからない場合の見本もあります。"
 				variant="spread"
 			>
 				<ImageCls />
@@ -377,9 +381,9 @@ function CjkSection() {
 		<PageSection labelledBy="design-system-cjk">
 			<SectionHeading
 				id="design-system-cjk"
-				eyebrow="08 — CJK line-break"
-				title="禁則処理 / Line breaking"
-				description="ja / zh-Hans / zh-Hant / ko の見出しと本文を 3 段階の opt-in（出荷状態 → lang のみ → lang + CJK タイポグラフィ）で並べます。表示用の検証文言であり、公開コピーの推敲ではありません。幅を狭くして禁則と折り返しの実挙動を確認してください。"
+				eyebrow="08 — 禁則処理"
+				title="句読点と行の折り返し"
+				description="日本語、中国語の簡体字と繁体字、韓国語で、言語や組版の設定による違いを比べます。画面の幅を狭くすると、句読点の位置や折り返し方がわかります。"
 				variant="spread"
 			>
 				<CjkLineBreak />
@@ -393,9 +397,9 @@ function TableCodeSection() {
 		<PageSection labelledBy="design-system-table-code">
 			<SectionHeading
 				id="design-system-table-code"
-				eyebrow="09 — table & code"
+				eyebrow="09 — 表とコード"
 				title="表とコードブロックの読みやすさ"
-				description="Issue #407 の fixture です。caption と scope 付きヘッダーセルで表構造を伝え、横スクロールはコンポーネント内部に閉じ込め、スクロール領域はキーボードから到達できます。正常 / 空 / 失敗 / 縮小表示の 4 状態をそのまま再現します。"
+				description="表には見出しと題名を付けています。幅の広い表やコードは、キーボードでも枠の中だけを横にスクロールできます。データがない場合や、幅を狭くした場合も比べられます。"
 				variant="spread"
 			>
 				<TableCode />
@@ -417,9 +421,9 @@ function CompositionSection() {
 		<PageSection labelledBy="design-system-composition" rhythm="feature">
 			<SectionHeading
 				id="design-system-composition"
-				eyebrow="10 — Composition"
-				title="構図 / Composition primitives"
-				description="ADR-0023 の構成原語です。Grid template=&quot;12&quot; + GridItem の非対称配置、Breakout による measure 逸脱、Overlap による figure/ground の重なりを、契約内で宣言的に組みます。"
+				eyebrow="10 — 構図"
+				title="文章と図の配置"
+				description="左右の幅を変える、図を本文より広く取る、図を背景に重ねる。三つの配置を見比べられます。"
 			>
 				{/* Issue #1161 — the showcase sits BELOW the heading, not
 				    in the `spread` heading's 8/12 content column: a

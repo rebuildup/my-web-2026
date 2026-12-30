@@ -1,3 +1,5 @@
+import { isPublishedPage } from '../../i18n/router/publication.ts';
+
 /**
  * XML sitemap document builder — payload of `GET /sitemap.xml` and
  * `GET /robots.txt` (Issue #420).
@@ -15,7 +17,7 @@
  *
  * Module contract
  * ---------------
- * This file is deliberately **dependency-free** (no imports at all):
+ * This file is pure and depends only on the release path policy:
  *
  *   1. it is pure, so it can be unit-tested without workerd, D1, or
  *      the Worker bundle, and
@@ -118,12 +120,8 @@ export interface SitemapStaticEntry {
  * (c) is asserted by `src/http/seo/sitemap.test.ts`, which is what
  * makes "a new public page silently missing from the sitemap" a test
  * failure rather than a crawl-time surprise.
- *
- * `/design-system` is a deliberate inclusion: it is a public,
- * canonical, nav-linked showcase page and hiding it only makes it an
- * orphan.
  */
-export const SITEMAP_ENTRIES: readonly SitemapStaticEntry[] = [
+const staticEntries: readonly SitemapStaticEntry[] = [
 	{
 		path: '/',
 		changefreq: 'weekly',
@@ -154,13 +152,9 @@ export const SITEMAP_ENTRIES: readonly SitemapStaticEntry[] = [
 		priority: 0.6,
 		reason: 'Public index of integrated Tools. The per-Tool shell pages are excluded separately.',
 	},
-	{
-		path: '/design-system',
-		changefreq: 'monthly',
-		priority: 0.4,
-		reason: 'Public editorial-visual-language showcase — canonical, nav-linked, not noindex.',
-	},
 ];
+
+export const SITEMAP_ENTRIES = staticEntries.filter((entry) => isPublishedPage(entry.path));
 
 /**
  * A route family whose URLs are generated per entity instead of being
@@ -197,6 +191,14 @@ export interface SitemapExclusion {
  * reason so the exclusion is a reviewable decision, not an omission.
  */
 export const SITEMAP_EXCLUSIONS: readonly SitemapExclusion[] = [
+	{ route: '/design-system', kind: 'route', reason: 'Withheld from this release.' },
+	...staticEntries
+		.filter((entry) => !isPublishedPage(entry.path))
+		.map(({ path }) => ({
+			route: path,
+			kind: 'route' as const,
+			reason: 'Withheld from this release.',
+		})),
 	{
 		route: '/privacy',
 		kind: 'route',
@@ -225,7 +227,7 @@ export const SITEMAP_EXCLUSIONS: readonly SitemapExclusion[] = [
 		route: '/links',
 		kind: 'route',
 		reason:
-			'Public verified external-link inventory (Issue #390), linked from /about. It is indexable (`index: crawl`) but intentionally omitted from the sitemap: it is not a destination of the public nav, and its content changes only when the committed link inventory is re-verified.',
+			'Owner-published external-link inventory (Issue #390), linked from /about. It is indexable (`index: crawl`) but intentionally omitted from the sitemap: it is not a destination of the public nav, and its content changes only when the committed link inventory is re-verified.',
 	},
 	{
 		route: '/commission',

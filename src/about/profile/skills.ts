@@ -72,42 +72,23 @@ export interface SkillEntry {
 	readonly evidence: readonly SkillEvidence[];
 }
 
-const PORTFOLIO = (slug: string) => `/portfolio/${slug}`;
-
-/**
- * Evidence for the current platform itself: the public repository is
- * the work record (the site has no portfolio entry of its own).
- */
-const SITE_REPO_URL = 'https://github.com/rebuildup/my-web-2026';
-
-/**
- * Tastile is a current project but has no public portfolio entry yet;
- * `/about`'s Current section is the public record that names it.
- */
-const ABOUT_URL = '/about';
-
-const LEGACY_ABOUT_URL = 'https://yusuke-kim.com/about/';
-
-/**
- * The committed skills list. Every `evidence` entry points at a
- * portfolio project that exists in `src/portfolio/data/seed.ts` or at the
- * legacy record for the contest-era work; `skills.test.ts` re-checks
- * the portfolio slugs against the seed so a renamed project cannot
- * leave a dead link behind.
- */
+/** Link to the revision that substantiates a particular use, including retired projects. */
+const SITE =
+	'https://github.com/rebuildup/my-web-2026/blob/87445e846f666e0f57e0bd334a3810e255800136/';
+const TASTILE_WEB =
+	'https://github.com/tastile/tastile-web/blob/8b51c4303f9fab43fe0f820fff228d0502413a5b/README.md#L31-L45';
+const EARLY_WORK =
+	'https://github.com/rebuildup/my-web-2025/blob/ed1b9dff8d1e2c8df33dd747a0f5cdae3d7d00c2/src/app/about/data.ts#';
 export const SKILLS: readonly SkillEntry[] = [
-	// --- Current toolchain -------------------------------------------------
 	{
 		id: 'typescript',
 		name: 'TypeScript',
 		category: 'language',
 		usage: 'current',
 		context: 'platform',
-		summary: 'my-web-2026 / tastile / Aulymo の実装言語。',
 		evidence: [
-			{ label: 'my-web-2026', href: SITE_REPO_URL },
-			{ label: 'Tastile', href: ABOUT_URL },
-			{ label: 'Aulymo', href: PORTFOLIO('aulymo-v03') },
+			{ label: '型検査の設定', href: `${SITE}tsconfig.json` },
+			{ label: 'Tastile Web', href: TASTILE_WEB },
 		],
 	},
 	{
@@ -116,10 +97,12 @@ export const SKILLS: readonly SkillEntry[] = [
 		category: 'framework',
 		usage: 'current',
 		context: 'platform',
-		summary: 'my-web-2026 と Tastile の UI 実装。',
 		evidence: [
-			{ label: 'my-web-2026', href: SITE_REPO_URL },
-			{ label: 'Tastile', href: ABOUT_URL },
+			{
+				label: '画面の組み立て',
+				href: 'https://github.com/rebuildup/my-web-2026/blob/87445e846f666e0f57e0bd334a3810e255800136/src/routes/index.tsx',
+			},
+			{ label: 'Tastile Web', href: TASTILE_WEB },
 		],
 	},
 	{
@@ -128,8 +111,7 @@ export const SKILLS: readonly SkillEntry[] = [
 		category: 'framework',
 		usage: 'current',
 		context: 'platform',
-		summary: 'my-web-2026 の Web framework。',
-		evidence: [{ label: 'my-web-2026', href: SITE_REPO_URL }],
+		evidence: [{ label: '描画とルーティング', href: `${SITE}vite.config.ts#L3-L17` }],
 	},
 	{
 		id: 'hono',
@@ -137,26 +119,28 @@ export const SKILLS: readonly SkillEntry[] = [
 		category: 'framework',
 		usage: 'current',
 		context: 'platform',
-		summary: 'my-web-2026 の外部 HTTP boundary (`/api/v1/*` 等)。',
-		evidence: [{ label: 'my-web-2026', href: SITE_REPO_URL }],
+		evidence: [
+			{
+				label: '公開 API の入口',
+				href: 'https://github.com/rebuildup/my-web-2026/blob/87445e846f666e0f57e0bd334a3810e255800136/src/http/hono.ts#L1',
+			},
+		],
 	},
 	{
 		id: 'panda-css',
 		name: 'Panda CSS',
-		category: 'framework',
+		category: 'tool',
 		usage: 'current',
 		context: 'platform',
-		summary: 'my-web-2026 の styling 基盤。',
-		evidence: [{ label: 'my-web-2026', href: SITE_REPO_URL }],
+		evidence: [{ label: 'スタイルの設定', href: `${SITE}panda.config.ts#L1-L16` }],
 	},
 	{
 		id: 'cloudflare-workers',
-		name: 'Cloudflare Workers / D1 / R2',
+		name: 'Cloudflare Workers',
 		category: 'platform',
 		usage: 'current',
 		context: 'platform',
-		summary: 'my-web-2026 の runtime とデータ層。',
-		evidence: [{ label: 'my-web-2026', href: SITE_REPO_URL }],
+		evidence: [{ label: 'D1 と R2 の接続', href: `${SITE}cloudflare.config.ts#L230-L242` }],
 	},
 	{
 		id: 'vite',
@@ -164,11 +148,7 @@ export const SKILLS: readonly SkillEntry[] = [
 		category: 'tool',
 		usage: 'current',
 		context: 'platform',
-		summary: 'my-web-2026 / Tastile の build toolchain。',
-		evidence: [
-			{ label: 'my-web-2026', href: SITE_REPO_URL },
-			{ label: 'Tastile', href: ABOUT_URL },
-		],
+		evidence: [{ label: 'ビルドの設定', href: `${SITE}vite.config.ts#L3-L17` }],
 	},
 	{
 		id: 'biome',
@@ -176,8 +156,15 @@ export const SKILLS: readonly SkillEntry[] = [
 		category: 'tool',
 		usage: 'current',
 		context: 'platform',
-		summary: 'my-web-2026 の format / lint 基盤。',
-		evidence: [{ label: 'my-web-2026', href: SITE_REPO_URL }],
+		evidence: [{ label: '書式と検査の設定', href: `${SITE}biome.json` }],
+	},
+	{
+		id: 'nextjs',
+		name: 'Next.js',
+		category: 'framework',
+		usage: 'current',
+		context: 'tastile',
+		evidence: [{ label: 'Web 版の構成', href: TASTILE_WEB }],
 	},
 	{
 		id: 'kotlin',
@@ -185,26 +172,25 @@ export const SKILLS: readonly SkillEntry[] = [
 		category: 'language',
 		usage: 'current',
 		context: 'tastile',
-		summary: 'Tastile の Android client 実装。',
-		evidence: [{ label: 'Tastile', href: ABOUT_URL }],
+		evidence: [
+			{
+				label: 'Android 版のビルド設定',
+				href: 'https://github.com/tastile/tastile-android/blob/8bef645246ead1c9720165f74867943f328fb945/app/build.gradle.kts#L1-L7',
+			},
+		],
 	},
 	{
-		id: 'rust',
-		name: 'Rust',
+		id: 'csharp',
+		name: 'C#',
 		category: 'language',
 		usage: 'current',
 		context: 'tastile',
-		summary: 'Tastile の desktop / backend 側で使用。',
-		evidence: [{ label: 'Tastile', href: ABOUT_URL }],
-	},
-	{
-		id: 'tauri',
-		name: 'Tauri',
-		category: 'framework',
-		usage: 'current',
-		context: 'tastile',
-		summary: 'Tastile の desktop client。',
-		evidence: [{ label: 'Tastile', href: ABOUT_URL }],
+		evidence: [
+			{
+				label: 'Windows 版のプロジェクト',
+				href: 'https://github.com/tastile/tastile-desktop/blob/b182c39ac72830ca13022140bd201273cdc10ee7/src/TastileDesktop/TastileDesktop.csproj',
+			},
+		],
 	},
 	{
 		id: 'c-plus-plus',
@@ -212,8 +198,12 @@ export const SKILLS: readonly SkillEntry[] = [
 		category: 'language',
 		usage: 'current',
 		context: 'creative-tools',
-		summary: 'MultiSlicer の After Effects native plugin 実装。',
-		evidence: [{ label: 'MultiSlicer', href: PORTFOLIO('multislicer') }],
+		evidence: [
+			{
+				label: 'MultiSlicer の処理',
+				href: 'https://github.com/rebuildup/Ae_MultiSlicer/blob/c5bf994b6de6f562564037aed00902ef50e51fd7/MultiSlicer.cpp',
+			},
+		],
 	},
 	{
 		id: 'after-effects-sdk',
@@ -221,8 +211,13 @@ export const SKILLS: readonly SkillEntry[] = [
 		category: 'sdk',
 		usage: 'current',
 		context: 'creative-tools',
-		summary: 'MultiSlicer の effect plugin 開発。',
-		evidence: [{ label: 'MultiSlicer', href: PORTFOLIO('multislicer') }],
+		evidence: [
+			{
+				label: 'MultiSlicer の開発環境',
+				href: 'https://github.com/rebuildup/Ae_MultiSlicer/blob/c5bf994b6de6f562564037aed00902ef50e51fd7/README.md#L1-L4',
+			},
+			{ label: '作品紹介', href: '/portfolio/multislicer' },
+		],
 	},
 	{
 		id: 'extendscript',
@@ -230,19 +225,20 @@ export const SKILLS: readonly SkillEntry[] = [
 		category: 'language',
 		usage: 'current',
 		context: 'creative-tools',
-		summary: 'Aulymo の After Effects 向け tool 実装。',
-		evidence: [{ label: 'Aulymo', href: PORTFOLIO('aulymo-v03') }],
+		evidence: [{ label: '開発環境 ae-devtools', href: '/portfolio/ae-devtools' }],
 	},
-	// --- Past use ----------------------------------------------------------
 	{
-		id: 'unity',
-		name: 'Unity',
-		category: 'platform',
-		usage: 'past',
-		context: 'past',
-		summary:
-			'U-16 プログラミングコンテスト向けのゲーム制作で使用。現在の制作 toolchain には含まれない。',
-		evidence: [{ label: '旧サイト 経歴', href: LEGACY_ABOUT_URL }],
+		id: 'rust',
+		name: 'Rust',
+		category: 'language',
+		usage: 'current',
+		context: 'creative-tools',
+		evidence: [
+			{
+				label: 'テスト補助ツール ac-test',
+				href: 'https://github.com/rebuildup/ac-test/blob/1553e038a0ab77fcdbfb23aa24ae03c7ff861ab7/src/main.rs',
+			},
+		],
 	},
 	{
 		id: 'scratch',
@@ -250,8 +246,15 @@ export const SKILLS: readonly SkillEntry[] = [
 		category: 'tool',
 		usage: 'past',
 		context: 'past',
-		summary: 'U-16 プログラミングコンテスト2023 の作品制作で使用。',
-		evidence: [{ label: '旧サイト 経歴', href: LEGACY_ABOUT_URL }],
+		evidence: [{ label: '掛け算ゲーム', href: `${EARLY_WORK}L64` }],
+	},
+	{
+		id: 'unity',
+		name: 'Unity',
+		category: 'tool',
+		usage: 'past',
+		context: 'past',
+		evidence: [{ label: 'リズムゲーム', href: `${EARLY_WORK}L95` }],
 	},
 	{
 		id: 'flask',
@@ -259,8 +262,7 @@ export const SKILLS: readonly SkillEntry[] = [
 		category: 'framework',
 		usage: 'past',
 		context: 'past',
-		summary: 'ドキュメントエディター Web アプリ試作で使用（旧サイト記載）。',
-		evidence: [{ label: '旧サイト 経歴', href: LEGACY_ABOUT_URL }],
+		evidence: [{ label: '文書エディターの試作', href: `${EARLY_WORK}L124-L126` }],
 	},
 ];
 
@@ -280,14 +282,7 @@ export const SKILL_USAGE_LABELS: Readonly<Record<SkillUsage, string>> = {
 	past: '過去に使用',
 };
 
-/**
- * The context groups the skills surface renders, in committed
- * order (Issue #1296). `href` links the group header to the work
- * that anchors it — the platform's repository, the `/about`
- * current section for Tastile (no public portfolio entry yet),
- * the MultiSlicer case study for the After Effects tools, and the
- * legacy record for finished work.
- */
+/** A group names the work. Its rows lead to the individual sources. */
 export interface SkillContextGroup {
 	readonly id: SkillContext;
 	readonly label: string;
@@ -298,28 +293,22 @@ export interface SkillContextGroup {
 export const SKILL_CONTEXTS: readonly SkillContextGroup[] = [
 	{
 		id: 'platform',
-		label: 'my-web-2026',
-		description: 'このサイト自身の platform stack。',
-		href: SITE_REPO_URL,
+		label: 'このサイト',
+		description: '表示・配信・開発環境',
+		href: 'https://github.com/rebuildup/my-web-2026',
 	},
 	{
 		id: 'tastile',
-		label: 'Tastile',
-		description: 'scheduling product の multi-client stack。',
-		href: ABOUT_URL,
+		label: '予定管理アプリ Tastile',
+		description: 'Web・Android・Windows',
+		href: TASTILE_WEB,
 	},
 	{
 		id: 'creative-tools',
-		label: 'After Effects tools',
-		description: 'script / plugin / extension の制作基盤。',
-		href: PORTFOLIO('multislicer'),
+		label: '映像制作と開発の道具',
+		description: 'プラグインや作業を助けるツール',
 	},
-	{
-		id: 'past',
-		label: '過去の制作',
-		description: '現在の toolchain には含まれない、完了した制作での使用。',
-		href: LEGACY_ABOUT_URL,
-	},
+	{ id: 'past', label: '以前の制作', description: 'ゲームや Web アプリの試作' },
 ];
 
 export interface SkillContextBucket {

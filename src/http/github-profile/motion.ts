@@ -36,11 +36,11 @@
  *      `sheen`, `arcgleam`) start after settle (`delay ≥ 1.6s`) while
  *      keeping 100% of text, numerals, tracks, and measured fills solid.
  *
- * The vocabulary is the §27.5 role set: `rise` (opacity+translateY),
- * `fade` (opacity), `drawx`/`drawy` (scaleX/scaleY grow — the two
- * orientations `draw` needs for bars and columns), `pop`
- * (scale+opacity landing), `settle` (opacity+small translateX for
- * auxiliary modules). Durations are the §27.6 tokens
+ * A decoded image can remain in the delay frame while the browser
+ * suspends offscreen SVG animation (#1742). Keep text legible and
+ * quantities true in every frame. The §27.5 entrance roles retain
+ * their stagger, with subtle travel for labels and a fade for meters
+ * that never changes a value, bar length or arc sweep. Durations are the §27.6 tokens
  * (0.25 / 0.45 / 0.7s); `linear` is restricted to the draw roles,
  * everything else uses the standard ease-out.
  *
@@ -56,11 +56,7 @@ export type MotionRole =
 	| 'drawy'
 	| 'pop'
 	| 'settle'
-	/** Stroke draw-on for ring/arc marks (visual doc §29, proposal H):
-	 * animates `stroke-dashoffset` between the element's own
-	 * `--gp-arc-from` / `--gp-arc-to` custom properties, so the same
-	 * role serves any sweep fraction. The from-state is an EMPTY arc
-	 * — a valid intermediate frame, never a broken mark. */
+	/** Brighten a measured arc without changing the rank it shows. */
 	| 'drawarc';
 
 export type AmbientRole =
@@ -115,13 +111,13 @@ export const ENTRANCE_STYLE = `<style>
 .gp-breath{animation:gp-breath 3.4s ease-in-out infinite}
 .gp-sheen{animation:gp-sheen 5.2s ${AMBIENT_EASE} infinite;animation-fill-mode:backwards}
 .gp-arcgleam{animation:gp-arcgleam 5.2s ${AMBIENT_EASE} infinite;animation-fill-mode:backwards}
-@keyframes gp-rise{from{opacity:0;transform:translateY(6px)}}
-@keyframes gp-fade{from{opacity:0}}
-@keyframes gp-pop{from{opacity:0;transform:scale(.6)}}
-@keyframes gp-settle{from{opacity:0;transform:translateX(-6px)}}
-@keyframes gp-drawx{from{transform:scaleX(0)}}
-@keyframes gp-drawy{from{transform:scaleY(0)}}
-@keyframes gp-drawarc{from{stroke-dashoffset:var(--gp-arc-from,100)}to{stroke-dashoffset:var(--gp-arc-to,0)}}
+@keyframes gp-rise{from{transform:translateY(2px)}}
+@keyframes gp-fade{from{opacity:.96}}
+@keyframes gp-pop{from{transform:scale(.98)}}
+@keyframes gp-settle{from{transform:translateX(-2px)}}
+@keyframes gp-drawx{from{opacity:.92}}
+@keyframes gp-drawy{from{opacity:.92}}
+@keyframes gp-drawarc{from{opacity:.92}}
 @keyframes gp-halo{0%{opacity:0;transform:scale(1)}4%{opacity:.58;transform:scale(1)}48%{opacity:0;transform:scale(2.25)}100%{opacity:0;transform:scale(2.25)}}
 @keyframes gp-breath{0%,100%{opacity:1}50%{opacity:.58}}
 @keyframes gp-sheen{0%{opacity:0;transform:translateX(-68px)}8%{opacity:var(--gp-sheen-op,.3)}24%{opacity:var(--gp-sheen-op,.26)}32%{opacity:0;transform:translateX(var(--gp-sheen-to,240px))}100%{opacity:0;transform:translateX(var(--gp-sheen-to,240px))}}
@@ -134,10 +130,9 @@ export const ENTRANCE_STYLE = `<style>
  * cascade cannot express). Returns a leading-space fragment so it
  * can be concatenated inside any tag: `<text ...${motionAttrs(a)}>`.
  */
-export function motionAttrs(anim: MotionAnim, vars?: string): string {
+export function motionAttrs(anim: MotionAnim): string {
 	const d = Math.round(anim.delay * 100) / 100;
-	const extra = vars ? `;${vars}` : '';
-	return ` class="gp-${anim.role}" style="animation-delay:${d}s${extra}"`;
+	return ` class="gp-${anim.role}" style="animation-delay:${d}s"`;
 }
 
 /** Attribute fragment for a local ambient overlay/mark (§29.20). */

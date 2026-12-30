@@ -422,6 +422,86 @@ describe('publication-surface — surface construction', () => {
 	});
 });
 
+describe('publication-surface — release selection', () => {
+	const selection = {
+		pages: ['/', '/about', '/portfolio'],
+		projects: ['allowed'],
+		tools: ['text-counter'],
+	};
+	const inputs = {
+		routeFiles,
+		sourceFiles: [],
+		origin: ORIGIN,
+		portfolioSnapshot: snapshotFixture(['allowed', 'withdrawn']),
+		toolsManifest: {
+			tools: ['text-counter', 'prototype'].map((slug) => ({
+				slug,
+				delivery: { kind: 'same_origin_static', entry_html: `/tools/${slug}/app/index.html` },
+			})),
+		},
+		selection,
+	};
+
+	it('intersects with public sources and still accounts for withheld route files', () => {
+		const surface = buildSurface(inputs);
+		assert.deepEqual(surface.sitemap, [
+			'/',
+			'/about',
+			'/portfolio',
+			'/portfolio/allowed',
+			'/tools',
+		]);
+		assert.ok(surface.publicUrls.includes('/tools/text-counter'));
+		assert.ok(surface.publicUrls.includes('/tools/text-counter/app/index.html'));
+		assert.ok(!surface.publicUrls.includes('/tools/prototype'));
+		assert.ok(!surface.publicUrls.includes('/tools/prototype/app/index.html'));
+		assert.ok(!surface.publicUrls.includes('/portfolio/withdrawn'));
+		assert.ok(surface.publicUrls.includes('/admin/login'));
+		const withheld = surface.surfaces.find((entry) => entry.path === '/design-system');
+		assert.equal(withheld.classification, 'internal');
+		assert.equal(withheld.sitemap, false);
+		assert.equal(withheld.reason, 'Withheld from this release');
+		assert.deepEqual(withheld.urls, []);
+		assert.ok(withheld.files.length > 0);
+		assert.deepEqual(invariantFindings(surface), []);
+	});
+
+	it('rejects stale pages, unlisted projects, and non-integrated tools named in the selection', () => {
+		const surface = buildSurface({
+			...inputs,
+			portfolioSnapshot: {
+				...inputs.portfolioSnapshot,
+				records: inputs.portfolioSnapshot.records.map((record) => ({
+					...record,
+					visibility: 'unlisted',
+				})),
+			},
+			selection: { ...selection, pages: ['/missing'], tools: ['unknown'] },
+		});
+		assert.deepEqual(
+			invariantFindings(surface).map((finding) => finding.code),
+			['E014 selection-unresolved', 'E014 selection-unresolved', 'E014 selection-unresolved'],
+		);
+		assert.ok(!surface.publicUrls.includes('/portfolio/allowed'));
+	});
+
+	it('suppresses the tool index for an empty selection and flags a static asset bypass', () => {
+		const surface = buildSurface({
+			...inputs,
+			publicFiles: [
+				'public/tools/prototype/app/index.html',
+				'public/github-profile/works/preserved.webp',
+			],
+			selection: { ...selection, tools: [] },
+		});
+		assert.ok(!surface.publicUrls.includes('/tools'));
+		assert.deepEqual(
+			invariantFindings(surface).map((finding) => finding.code),
+			['E015 tool-asset-outside-build'],
+		);
+	});
+});
+
 describe('publication-surface — unauditable Tool checkout', () => {
 	it('fails closed instead of silently skipping a missing Tool source', () => {
 		const surface = buildSurface({

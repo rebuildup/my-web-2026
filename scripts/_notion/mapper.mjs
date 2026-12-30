@@ -13,7 +13,7 @@
  * that does not validate. A mapping bug therefore fails closed — the CMS
  * publishes nothing — instead of publishing a malformed record.
  *
- * Two conversion decisions are load-bearing (ADR-0018 §2.3):
+ * Two conversion decisions are load-bearing (ADR-0018 §2.3, Issue #1473):
  *
  *   * **Markdown is the exchange format.** Notion's block model is the
  *     authoring surface; the record carries Markdown because that is what
@@ -21,10 +21,12 @@
  *     in a diff. The conversion is deliberately not total: an unsupported
  *     block is an error, never a dropped node. A silently dropped paragraph
  *     reads exactly like a paragraph the author never wrote.
- *   * **Section headings are a fixed vocabulary.** The public page renders
- *     six sections, so a level-2 heading must name one of them. Guessing
- *     which section an author meant is how narrative lands under the wrong
- *     label.
+ *   * **The body is the author's ordered composition (v2).** Headings are
+ *     free text at levels 1–3, and every supported block becomes one entry
+ *     in `record.body` in document order — the fixed six-section vocabulary
+ *     is gone because the live database never used it. A `media` block
+ *     carries the record-local image index; `publish.ts` resolves it to
+ *     the `r2Key` the merged media list holds.
  *
  * Media and links (Issue #889)
  * ----------------------------
@@ -40,29 +42,14 @@
  *     never returns it on read. Do not write a reader for it.) The URL
  *     lives only on the descriptor, where the ingest downloads the bytes
  *     from; it never reaches the Markdown, the link list or the snapshot.
- *   * **A bookmark is one Markdown link line**, in document order, with
+ *   * **A bookmark is one `link` body block**, in document order, with
  *     `http:` / `https:` targets only. Anything else is an error, not a
- *     dropped link.
+ *     dropped link. A `video` block likewise becomes a `video` body
+ *     block when its source is `external`.
  *   * Everything else — an unknown image source, an unparseable target —
  *     stays an error. The refusal vocabulary is stable so a test and an
  *     operator can both name the problem.
  */
-
-/** Heading text → section. Both spellings are accepted; nothing is inferred. */
-const SECTION_HEADINGS = new Map([
-	['motivation', 'motivation'],
-	['動機', 'motivation'],
-	['architecture', 'architecture'],
-	['設計', 'architecture'],
-	['constraints', 'constraints'],
-	['制約', 'constraints'],
-	['implementation', 'implementation'],
-	['実装', 'implementation'],
-	['evidence', 'evidence'],
-	['根拠', 'evidence'],
-	['retrospective', 'retrospective'],
-	['振り返り', 'retrospective'],
-]);
 
 /** Mirrors `PORTFOLIO_FACETS`; the contract rejects anything else. */
 export const PORTFOLIO_FACETS = ['develop', 'video', 'design', 'other'];
@@ -192,83 +179,63 @@ function safePlainText(richText) {
 	}
 }
 
-class SectionWriter {
+/**
+ * Ordered-body writer (Issue #1473 v2).
+ *
+ * One entry per supported block, in document order. Consecutive
+ * same-style list items collapse into ONE `list` block — the render
+ * contract groups them because a run of bullets IS one list, and
+ * splitting it would invent structure the author did not write. A
+ * different block (or a style change) closes the run.
+ */
+class BodyWriter {
 	constructor() {
-		this.buffers = new Map();
-		this.current = null;
+		this.body = [];
 		this.list = null;
 	}
 
-	open(section) {
+	push(block) {
 		this.flushList();
-		this.current = section;
-		if (!this.buffers.has(section)) this.buffers.set(section, []);
+		this.body.push(block);
 	}
 
-	currentSection() {
-		return this.current;
-	}
-
-	listItem(glyph, text) {
+	listItem(ordered, text) {
 		if (text.length === 0) return;
-		const type = glyph === '-' ? 'bullet' : 'ordered';
-		if (this.list === null || this.list.type !== type) {
+		if (this.list === null || this.list.ordered !== ordered) {
 			this.flushList();
-			this.list = { type, items: [] };
+			this.list = { ordered, items: [] };
 		}
 		this.list.items.push(text);
-	}
-
-	block(markdown) {
-		this.flushList();
-		if (markdown.length === 0 || this.current === null) return;
-		this.buffers.get(this.current)?.push(markdown);
 	}
 
 	flushList() {
 		const list = this.list;
 		if (list === null) return;
-		if (this.current !== null) {
-			const rendered = list.items
-				.map((item, index) => `${list.type === 'bullet' ? '-' : `${index + 1}.`} ${item}`)
-				.join('\n');
-			this.buffers.get(this.current)?.push(rendered);
-		}
+		this.body.push({ type: 'list', ordered: list.ordered, items: list.items });
 		this.list = null;
 	}
 
 	finish() {
 		this.flushList();
-		const result = {
-			motivation: '',
-			architecture: null,
-			constraints: null,
-			implementation: null,
-			evidence: null,
-			retrospective: null,
-		};
-		for (const [section, blocks] of this.buffers) {
-			const body = blocks.join('\n\n').trim();
-			result[section] = body.length > 0 ? body : null;
-		}
-		return { ...result, motivation: result.motivation ?? '' };
+		return this.body;
 	}
 }
 
 /**
- * Convert the page body to section Markdown and its image descriptors, or
- * report why it cannot.
+ * Convert the page body to ordered body blocks and its image descriptors,
+ * or report why it cannot.
  *
  * The media list is in **document order** — `displayOrder` and `isCover`
  * are decided here, where the order is visible, rather than re-derived
- * later from a list that has already been sorted.
+ * later from a list that has already been sorted. A `media` body block's
+ * `index` is the descriptor's position in that same list.
  *
- * @returns {{ ok: true, sections: Record<string, string|null>, media: object[] } | { ok: false, errors: Array<{code:string,at:string,expected:string}> }}
+ * @returns {{ ok: true, body: object[], media: object[] } | { ok: false, errors: Array<{code:string,at:string,expected:string}> }}
  */
-export function blocksToSections(blocks) {
+export function blocksToBody(blocks) {
 	const errors = [];
 	const media = [];
-	const writer = new SectionWriter();
+	const writer = new BodyWriter();
 
 	for (const raw of blocks) {
 		const block = asObject(raw);
@@ -276,42 +243,22 @@ export function blocksToSections(blocks) {
 		const at = `block ${typeof block.id === 'string' ? block.id : '?'}`;
 		const type = String(block.type ?? '');
 
-		if (type === 'heading_2') {
-			const heading = safePlainText(asObject(block.heading_2)?.rich_text);
-			if (!heading.ok) {
-				errors.push({
-					code: 'unsupported_rich_text',
-					at,
-					expected: 'plain text in a section heading',
-				});
-				continue;
-			}
-			const label = heading.text.trim().toLowerCase();
-			const section = SECTION_HEADINGS.get(label);
-			if (section === undefined) {
-				errors.push({
-					code: 'unknown_section_heading',
-					at,
-					expected: `one of ${[...SECTION_HEADINGS.keys()].join(', ')}`,
-				});
-				continue;
-			}
-			writer.open(section);
-			continue;
-		}
-
-		if (writer.currentSection() === null) {
+		// Nested children are a second fetch this ingest does not perform;
+		// a block that declares them would publish a body with a hole, so
+		// it refuses instead.
+		if (block.has_children === true) {
 			errors.push({
-				code: 'content_before_first_section',
+				code: 'nested_block_unsupported',
 				at,
-				expected: 'a level-2 heading naming the first section',
+				expected: 'a flat block list (children are not fetched)',
 			});
 			continue;
 		}
 
-		// A mention or an equation inside a paragraph cannot be rendered as
-		// Markdown text here. Refusing the block keeps the author's intent
-		// visible; dropping the run would publish a sentence with a hole.
+		// A mention or an equation inside a text block cannot be rendered
+		// as Markdown text here. Refusing the block keeps the author's
+		// intent visible; dropping the run would publish a sentence with
+		// a hole.
 		try {
 			appendBlock(writer, type, block, at, errors, media);
 		} catch (error) {
@@ -324,38 +271,97 @@ export function blocksToSections(blocks) {
 	}
 
 	if (errors.length > 0) return { ok: false, errors };
-	return { ok: true, sections: writer.finish(), media };
+	const body = writer.finish();
+	// A page of only rules is not a body. One real block is the floor —
+	// the contract's `min(1)` is the same rule one layer down.
+	if (!body.some((entry) => entry.type !== 'divider')) {
+		return {
+			ok: false,
+			errors: [
+				{
+					code: 'empty_body',
+					at: 'page body',
+					expected: 'at least one non-divider block',
+				},
+			],
+		};
+	}
+	return { ok: true, body, media };
 }
 
 /**
- * Render one bookmark block as a single Markdown link line.
+ * Read one bookmark block as a `link` body block.
  *
- * @param {object} block
- * @param {string} at
- * @param {Array<{code:string,at:string,expected:string}>} errors
- * @returns {string|null} `null` when the target was refused (already recorded)
+ * The label is the author's caption; a bare bookmark (no caption) uses
+ * the URL itself — the author stored a bare link, and inventing a title
+ * for it would be copy the author never wrote. The contract bounds the
+ * label at 500 characters; a longer caption refuses the page rather
+ * than publishing a silently truncated label.
+ *
+ * @returns {{block?: object, error?: {code:string,at:string,expected:string}}}
  */
-function bookmarkToMarkdown(block, at, errors) {
+function bookmarkToLink(block, at) {
 	const payload = asObject(block.bookmark);
 	const url = absoluteHttpUrl(payload?.url);
 	if (url === null) {
-		errors.push({
-			code: 'invalid_bookmark_url',
-			at,
-			expected: 'an absolute http or https URL',
-		});
-		return null;
+		return {
+			error: {
+				code: 'invalid_bookmark_url',
+				at,
+				expected: 'an absolute http or https URL',
+			},
+		};
 	}
 	const caption = plainTextWithMentions(payload?.caption).trim();
-	const destination = url
-		.toString()
-		.replace(/[()]/gu, (character) => (character === '(' ? '%28' : '%29'));
-	// With no caption the URL is its own label: the author stored a bare
-	// link, and inventing a title for it would be copy the author never
-	// wrote. Parentheses are percent-encoded so an unbalanced `)` cannot
-	// close the destination early; the decoded target is identical.
-	const label = (caption.length > 0 ? caption : url.toString()).replace(/([\\[\]])/gu, '\\$1');
-	return `[${label}](${destination})`;
+	const label = caption.length > 0 ? caption : url.toString();
+	if (label.length > 500) {
+		return {
+			error: {
+				code: 'label_too_long',
+				at,
+				expected: 'a bookmark label of at most 500 characters',
+			},
+		};
+	}
+	return { block: { type: 'link', label, url: url.toString() } };
+}
+
+/**
+ * Read one video block as a `video` body block.
+ *
+ * Only `external` sources are supported: the body carries the URL and
+ * the renderer decides whether it is a playable facade (YouTube) or a
+ * link. An uploaded `file` video has no bytes in R2 — ingesting it
+ * would publish a frame pointing at nothing, so it refuses.
+ *
+ * @returns {{block?: object, error?: {code:string,at:string,expected:string}}}
+ */
+function videoToBlock(block, at) {
+	const payload = asObject(block.video);
+	const source = String(payload?.type ?? '');
+	if (source !== 'external') {
+		return {
+			error: {
+				code: 'video_source_unsupported',
+				at,
+				expected: 'a video source of type "external"',
+			},
+		};
+	}
+	const url = absoluteHttpUrl(asObject(payload.external)?.url);
+	if (url === null) {
+		return {
+			error: { code: 'video_url_invalid', at, expected: 'an absolute http or https URL' },
+		};
+	}
+	const caption = plainTextWithMentions(payload?.caption).trim();
+	return {
+		block: {
+			type: 'video',
+			url: url.toString(),
+			label: caption.length > 0 ? caption : null,
+		},
+	};
 }
 
 /**
@@ -430,55 +436,69 @@ function readImageBlock(block, at, displayOrder) {
 
 function appendBlock(writer, type, block, at, errors, media) {
 	switch (type) {
-		case 'paragraph':
-			writer.block(richTextToMarkdown(asObject(block.paragraph)?.rich_text).trim());
+		case 'paragraph': {
+			const markdown = richTextToMarkdown(asObject(block.paragraph)?.rich_text).trim();
+			if (markdown.length > 0) writer.push({ type: 'paragraph', markdown });
 			break;
+		}
+		case 'heading_1':
+		case 'heading_2':
 		case 'heading_3': {
-			const text = richTextToMarkdown(asObject(block.heading_3)?.rich_text).trim();
-			if (text.length > 0) writer.block(`### ${text}`);
+			const level = Number(type.slice(-1));
+			const text = richTextToMarkdown(asObject(block[type])?.rich_text).trim();
+			if (text.length > 0) writer.push({ type: 'heading', level, text });
 			break;
 		}
 		case 'bulleted_list_item':
 			writer.listItem(
-				'-',
+				false,
 				richTextToMarkdown(asObject(block.bulleted_list_item)?.rich_text).trim(),
 			);
 			break;
 		case 'numbered_list_item':
 			writer.listItem(
-				'1.',
+				true,
 				richTextToMarkdown(asObject(block.numbered_list_item)?.rich_text).trim(),
 			);
 			break;
 		case 'quote': {
-			const text = richTextToMarkdown(asObject(block.quote)?.rich_text).trim();
-			if (text.length > 0) writer.block(`> ${text}`);
+			const markdown = richTextToMarkdown(asObject(block.quote)?.rich_text).trim();
+			if (markdown.length > 0) writer.push({ type: 'quote', markdown });
 			break;
 		}
 		case 'code': {
 			const payload = asObject(block.code);
-			const language = typeof payload?.language === 'string' ? payload.language : 'text';
-			writer.block(`\`\`\`${language}\n${plainText(payload?.rich_text)}\n\`\`\``);
+			const language = typeof payload?.language === 'string' ? payload.language : '';
+			const code = plainText(payload?.rich_text);
+			if (code.length > 0) writer.push({ type: 'code', language, code });
 			break;
 		}
 		case 'divider':
-			writer.block('---');
+			writer.push({ type: 'divider' });
 			break;
 		case 'image': {
 			// An image needs its bytes in R2 before a page can render it,
-			// so the block becomes a descriptor for the ingest rather than
-			// Markdown. Refusing it here would put the whole database back
-			// into the fail-closed state this Issue exists to leave.
+			// so the block becomes a descriptor for the ingest plus a
+			// `media` body block naming its position — the author's
+			// placement IS the document order, not a gallery sort.
 			const outcome = readImageBlock(block, at, media.length);
 			if (outcome.error) errors.push(outcome.error);
-			else media.push(outcome.descriptor);
+			else {
+				media.push(outcome.descriptor);
+				writer.push({ type: 'media', index: media.length - 1 });
+			}
 			break;
 		}
 		case 'bookmark': {
-			// One line, in document order, exactly where the author put
-			// it. A refused target is recorded, never skipped.
-			const markdown = bookmarkToMarkdown(block, at, errors);
-			if (markdown !== null) writer.block(markdown);
+			const outcome = bookmarkToLink(block, at);
+			if (outcome.error) errors.push(outcome.error);
+			else writer.push(outcome.block);
+			break;
+		}
+		case 'video': {
+			const outcome = videoToBlock(block, at);
+			if (outcome.error) errors.push(outcome.error);
+			else writer.push(outcome.block);
 			break;
 		}
 		default:
@@ -651,20 +671,24 @@ export function mapDocuments(pages) {
  * so a snapshot URL can only arrive by a caller passing a URL as an
  * `r2Key` — which `checkSnapshotShape` and the contract both refuse.
  *
- * `width` / `height` are `null` by decision, not by omission: the
- * contract makes them nullable, the D1 migration carries no dimensions
- * either, and guessing a size a browser will reserve is how layout shift
- * gets manufactured.
+ * `width` / `height` stay `null` unless the caller measured them from the
+ * fetched bytes — the contract makes them nullable and the D1 migration
+ * carries no dimensions, so an unmeasured size must never be invented.
+ * When the ingest does probe the bytes (`sniffImageDimensions`), the real
+ * intrinsic size travels here and the renderer can reserve the box.
  *
  * @param {{alt: string, caption: string|null, isCover: boolean, displayOrder: number}} descriptor
- * @param {{r2Key: string, contentType: string, rights: 'recorded'|'unrecorded'}} resolution
+ * @param {{r2Key: string, contentType: string, rights: 'recorded'|'unrecorded', width?: number|null, height?: number|null}} resolution
  */
-export function toContractMedia(descriptor, { r2Key, contentType, rights }) {
+export function toContractMedia(
+	descriptor,
+	{ r2Key, contentType, rights, width = null, height = null },
+) {
 	return {
 		r2Key,
 		contentType,
-		width: null,
-		height: null,
+		width: Number.isInteger(width) && width > 0 ? width : null,
+		height: Number.isInteger(height) && height > 0 ? height : null,
 		alt: descriptor.alt,
 		caption: descriptor.caption,
 		isCover: descriptor.isCover,
@@ -797,31 +821,17 @@ export function mapNotionPage(page, blocks) {
 		else errors.push(...linkResult.errors);
 	}
 
-	const sectionResult = blocksToSections(blocks);
-	if (!sectionResult.ok) errors.push(...sectionResult.errors);
-	else {
-		if (sectionResult.media.length > MAX_MEDIA_PER_RECORD) {
-			// Caught here rather than left for the runtime contract to
-			// reject the whole snapshot: a refusal an operator can act on
-			// beats a file that silently publishes nothing.
-			errors.push({
-				code: 'too_many_media',
-				at: 'page body',
-				expected: `at most ${MAX_MEDIA_PER_RECORD} image blocks`,
-			});
-		}
-		if ((sectionResult.sections.motivation ?? '').trim().length === 0) {
-			// The public page's opening paragraph comes from this section. An
-			// empty one is not a valid page that happens to be short — it is a
-			// page whose body was written under a heading the mapper does not
-			// recognise, and publishing it would render a project with no
-			// explanation at all.
-			errors.push({
-				code: 'missing_motivation',
-				at: 'page body',
-				expected: 'a "Motivation" (or "動機") section with text',
-			});
-		}
+	const bodyResult = blocksToBody(blocks);
+	if (!bodyResult.ok) errors.push(...bodyResult.errors);
+	else if (bodyResult.media.length > MAX_MEDIA_PER_RECORD) {
+		// Caught here rather than left for the runtime contract to
+		// reject the whole snapshot: a refusal an operator can act on
+		// beats a file that silently publishes nothing.
+		errors.push({
+			code: 'too_many_media',
+			at: 'page body',
+			expected: `at most ${MAX_MEDIA_PER_RECORD} image blocks`,
+		});
 	}
 
 	const editedAtRaw = object.last_edited_time;
@@ -853,14 +863,7 @@ export function mapNotionPage(page, blocks) {
 			visibility,
 			pinned: booleanValue(object, 'Pinned', false),
 			displayOrder: numberValue(object, 'Order') ?? 0,
-			sections: {
-				motivation: sectionResult.sections.motivation ?? '',
-				architecture: sectionResult.sections.architecture,
-				constraints: sectionResult.sections.constraints,
-				implementation: sectionResult.sections.implementation,
-				evidence: sectionResult.sections.evidence,
-				retrospective: sectionResult.sections.retrospective,
-			},
+			body: bodyResult.body,
 			links,
 			// Filled by the ingest (`scripts/sync/portfolio-notion.mjs`) after every
 			// descriptor has been downloaded, hashed and given an R2 key.
@@ -871,6 +874,6 @@ export function mapNotionPage(page, blocks) {
 		},
 		// The page's image descriptors, in document order. Not part of the
 		// record: they still hold the ephemeral Notion URL.
-		media: sectionResult.media,
+		media: bodyResult.media,
 	};
 }

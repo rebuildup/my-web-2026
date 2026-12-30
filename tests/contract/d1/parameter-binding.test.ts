@@ -821,11 +821,13 @@ describe('portfolio loader — slug read by a user-controlled URL segment', () =
 	it('a metacharacter slug resolves to null without changing the statement', async () => {
 		// Baseline: a benign miss runs exactly one statement, which is
 		// what a payload miss must run as well.
+		const publicationSlugs = ['alpha', 'no-such-slug', ...INJECTION_PAYLOADS.map((p) => p.value)];
 		const baselineRecorder = createRecorder();
 		expect(
-			await createD1PortfolioLoader({ DB: baselineRecorder.env.DB }).loadPortfolioProject(
-				'no-such-slug',
-			),
+			await createD1PortfolioLoader(
+				{ DB: baselineRecorder.env.DB },
+				{ cmsProjects: [], publicationSlugs },
+			).loadPortfolioProject('no-such-slug'),
 		).toBeNull();
 		const baseline = sqlTexts(baselineRecorder);
 		expect(baseline).not.toEqual([]);
@@ -833,7 +835,10 @@ describe('portfolio loader — slug read by a user-controlled URL segment', () =
 		const before = await snapshot();
 		for (const payload of INJECTION_PAYLOADS) {
 			const recorder = createRecorder();
-			const scoped = createD1PortfolioLoader({ DB: recorder.env.DB });
+			const scoped = createD1PortfolioLoader(
+				{ DB: recorder.env.DB },
+				{ cmsProjects: [], publicationSlugs },
+			);
 			const project = await scoped.loadPortfolioProject(payload.value);
 			// `alpha` exists and is public. A spliced payload would have
 			// returned it (or every row).
@@ -845,7 +850,10 @@ describe('portfolio loader — slug read by a user-controlled URL segment', () =
 		expect(await snapshot()).toEqual(before);
 		// The public row is still reachable by its real slug.
 		expect(
-			await createD1PortfolioLoader({ DB: env.DB }).loadPortfolioProject('alpha'),
+			await createD1PortfolioLoader(
+				{ DB: env.DB },
+				{ cmsProjects: [], publicationSlugs },
+			).loadPortfolioProject('alpha'),
 		).not.toBeNull();
 	});
 
@@ -858,13 +866,7 @@ describe('portfolio loader — slug read by a user-controlled URL segment', () =
 		);
 		expect(adjacent).toEqual({ prev: null, next: null });
 		expectNoPayloadInStatementText(recorder);
-		// Issue #913 — with the real snapshot bundled, the adjacency read
-		// always runs the MERGED path (ADR-0018 §2.7): it projects every
-		// public row once and matches the slug in memory, so there is no
-		// slug predicate to bind and the payload never reaches SQL at all —
-		// the strongest form of the same guarantee. The parameterized
-		// single-slug read is pinned by the `loadPortfolioProject` case
-		// above, whose D1 row lookup still binds.
+		expect(recorder.statements).toEqual([]);
 		expectPayloadNeverBound(recorder, payload);
 		expect(await snapshot()).toEqual(before);
 	});

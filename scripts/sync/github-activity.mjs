@@ -70,13 +70,14 @@ import { createHmac } from 'node:crypto';
 import { realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ActivityReleaseSchema, checkActivitySnapshot } from '../check-github/activity.mjs';
 import { acquireSyncLock, pushWithRetry } from './operations/ops.mjs';
-import { checkActivitySnapshot } from '../check-github/activity.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const OUT = join(REPO_ROOT, 'src/home/feed/github-activity.json');
 const OWNER = 'rebuildup';
 const WINDOW_DAYS = 30;
+const PUBLIC_EVENT_LIMIT = 100;
 const API = 'https://api.github.com';
 const UA = 'my-web-2026-activity-sync';
 const INGEST_URL =
@@ -224,9 +225,42 @@ export function buildSnapshot({
 			'GITHUB_ACTIVITY_SALT is required when GITHUB_TOKEN fetched private repositories',
 		);
 	}
-	const cutoff = now.getTime() - WINDOW_DAYS * 86_400_000;
-	const feed = (Array.isArray(events) ? events : [])
-		.filter((e) => e.repo?.name && Date.parse(e.created_at) >= cutoff)
+	const nowMs = now.getTime();
+	const cutoff = nowMs - WINDOW_DAYS * 86_400_000;
+	const publicEvents = Array.isArray(events) ? events : [];
+	const releases = [];
+	const releaseIds = new Set();
+	for (const event of publicEvents) {
+		if (
+			event?.type !== 'ReleaseEvent' ||
+			event.public !== true ||
+			event.payload?.action !== 'published'
+		)
+			continue;
+		const release = event.payload.release;
+		if (
+			release?.draft !== false ||
+			!Number.isSafeInteger(release.id) ||
+			release.id <= 0 ||
+			releaseIds.has(release.id)
+		)
+			continue;
+		const record = {
+			id: String(release.id),
+			repoId: event.repo?.name,
+			tag: release.tag_name,
+			at: release.published_at,
+		};
+		if (!ActivityReleaseSchema.safeParse(record).success) continue;
+		const publishedAt = Date.parse(record.at);
+		if (!(publishedAt >= cutoff && publishedAt <= nowMs)) continue;
+		releaseIds.add(release.id);
+		releases.push(record);
+		if (releases.length === PUBLIC_EVENT_LIMIT) break;
+	}
+
+	const feed = publicEvents
+		.filter((e) => e?.public !== false && e?.repo?.name && Date.parse(e.created_at) >= cutoff)
 		.map((e) => {
 			const ref = eventRef(e);
 			return {
@@ -279,6 +313,19 @@ export function buildSnapshot({
 		},
 		repos,
 		feed,
+		releases,
+	};
+}
+
+export function contributionQueries(fullName, now) {
+	const start = new Date(now.getTime() - (WINDOW_DAYS - 1) * 86_400_000).toISOString().slice(0, 10);
+	const end = now.toISOString().slice(0, 10);
+	return {
+		commits: {
+			path: 'commits',
+			q: `repo:${fullName} author:${OWNER} committer-date:${start}..${end}`,
+		},
+		prs: { path: 'issues', q: `repo:${fullName} type:pr author:${OWNER} updated:${start}..${end}` },
 	};
 }
 
@@ -288,8 +335,8 @@ export function buildSnapshot({
  * Two `total_count` queries per repo — authored commits inside the
  * window and authored PRs updated inside it — paced sequentially
  * under the search rate limit (30 req/min authenticated, 10
- * unauthenticated). A repo whose queries fail keeps `undefined`
- * counts: the snapshot then carries events-only activity for it,
+ * unauthenticated). A repo with either a failed or incomplete query
+ * keeps both counts absent: the snapshot then carries events-only activity for it,
  * which the reader treats as "contribution not measured" rather than
  * zero. A rate-limit response aborts the remaining queries — the
  * partial map is still truthful per repo.
@@ -298,7 +345,7 @@ export function buildSnapshot({
  * the name travels only inside the request to GitHub, never into the
  * snapshot.
  */
-async function fetchContributions(repos, sinceDate, token) {
+async function fetchContributions(repos, now, token) {
 	const out = {};
 	const delayMs = token ? 2_500 : 6_500;
 	const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -319,26 +366,20 @@ async function fetchContributions(repos, sinceDate, token) {
 		}
 		if (!res.ok) throw new Error(`github search -> ${res.status}`);
 		const body = await res.json();
-		return Number.isInteger(body.total_count) ? body.total_count : undefined;
+		return body.incomplete_results !== true && Number.isInteger(body.total_count)
+			? body.total_count
+			: undefined;
 	}
 
 	for (const repo of repos) {
 		const fullName = repo?.full_name;
 		if (typeof fullName !== 'string' || fullName.length === 0) continue;
 		try {
-			const commits = await searchTotalCount({
-				path: 'commits',
-				q: `repo:${fullName} author:${OWNER} committer-date:>=${sinceDate}`,
-			});
+			const queries = contributionQueries(fullName, now);
+			const commits = await searchTotalCount(queries.commits);
 			await sleep(delayMs);
-			const prs = await searchTotalCount({
-				path: 'issues',
-				q: `repo:${fullName} type:pr author:${OWNER} updated:>=${sinceDate}`,
-			});
-			out[fullName] = {
-				...(commits !== undefined ? { commits } : {}),
-				...(prs !== undefined ? { prs } : {}),
-			};
+			const prs = await searchTotalCount(queries.prs);
+			if (commits !== undefined && prs !== undefined) out[fullName] = { commits, prs };
 		} catch (err) {
 			if (err?.rateLimited) {
 				console.error(
@@ -486,7 +527,7 @@ async function main() {
 
 	const [events, legacyPublicRepos, affiliationRepos, privateRepos, externalRepos] =
 		await Promise.all([
-			gh(`/users/${OWNER}/events/public?per_page=100`),
+			gh(`/users/${OWNER}/events/public?per_page=${PUBLIC_EVENT_LIMIT}`),
 			gh(`/users/${OWNER}/repos?per_page=100&sort=pushed`),
 			token
 				? gh(`/user/repos?visibility=public&affiliation=${AFFILIATIONS}&per_page=100`).catch(
@@ -531,10 +572,9 @@ async function main() {
 	const publicRepos = [...publicByName.values()];
 
 	const now = new Date();
-	const sinceDate = new Date(now.getTime() - WINDOW_DAYS * 86_400_000).toISOString().slice(0, 10);
 	const contributions = await fetchContributions(
 		[...publicRepos, ...(privateRepos ?? [])],
-		sinceDate,
+		now,
 		token,
 	);
 

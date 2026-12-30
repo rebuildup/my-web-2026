@@ -27,8 +27,7 @@ import {
  * the requests are anonymous GETs against the in-process Worker.
  */
 
-/** A portfolio slug that satisfies `SlugSchema` but matches no row. */
-const UNKNOWN_PROJECT_SLUG = 'issue-501-nonexistent-slug';
+const SELECTED_PROJECT_SLUG = 'ube-kosen-map';
 const UNMATCHED_PATH = '/this-route-does-not-exist-501';
 
 async function fetchHtml(path: string): Promise<{ status: number; html: string }> {
@@ -113,10 +112,9 @@ describe('failure surfaces over the real SSR pipeline (Issue #501)', () => {
 		// `loadPortfolioProject` throws `D1_ERROR: no such table`. That is a
 		// REAL loader failure on the REAL SSR pipeline — precisely the
 		// condition the 503 surface exists for. If the test pool ever grows
-		// the portfolio schema this request becomes a 404 and THIS assertion
-		// has to move to the not-found case, not be loosened.
-		const { status, html } = await fetchHtml(`/portfolio/${UNKNOWN_PROJECT_SLUG}`);
-		expect(status).toBeGreaterThanOrEqual(400);
+		// the portfolio schema this request no longer proves failure.
+		const { status, html } = await fetchHtml(`/portfolio/${SELECTED_PROJECT_SLUG}`);
+		expect(status).toBe(500);
 		expect(servedState(html)).toBe('service_unavailable');
 		expect(html).not.toContain('Something went wrong!');
 		expect(html).toContain(errorStateDefinition('service_unavailable').headline);
@@ -124,7 +122,7 @@ describe('failure surfaces over the real SSR pipeline (Issue #501)', () => {
 		// The retry affordance must exist in the SERVED document, so a visitor
 		// without JavaScript still has a way back.
 		expect(html).toContain('data-error-action="retry"');
-		expect(html).toContain(`href="/portfolio/${UNKNOWN_PROJECT_SLUG}"`);
+		expect(html).toContain(`href="/portfolio/${SELECTED_PROJECT_SLUG}"`);
 	});
 
 	it('points the retry anchor at the failed URL including its query string', async () => {
@@ -133,15 +131,15 @@ describe('failure surfaces over the real SSR pipeline (Issue #501)', () => {
 		// drop the query the visitor arrived with. This is the
 		// served-document half of "the retry is never a dead control": a
 		// hydrated click follows the same href.
-		const { html } = await fetchHtml(`/portfolio/${UNKNOWN_PROJECT_SLUG}?ref=newsletter`);
+		const { html } = await fetchHtml(`/portfolio/${SELECTED_PROJECT_SLUG}?ref=newsletter`);
 		expect(servedState(html)).toBe('service_unavailable');
-		expect(html).toContain(`href="/portfolio/${UNKNOWN_PROJECT_SLUG}?ref=newsletter"`);
+		expect(html).toContain(`href="/portfolio/${SELECTED_PROJECT_SLUG}?ref=newsletter"`);
 	});
 
 	it('never renders the throwable that produced the failure', async () => {
 		// Before this Issue the framework's own error page printed the message
 		// in a `<pre>` block (`D1_ERROR: no such table: portfolio_project`).
-		const { html } = await fetchHtml(`/portfolio/${UNKNOWN_PROJECT_SLUG}`);
+		const { html } = await fetchHtml(`/portfolio/${SELECTED_PROJECT_SLUG}`);
 		const visible = visibleDocument(html);
 		expect(html).not.toContain('Something went wrong!');
 		expect(visible).not.toContain('D1_ERROR');
@@ -165,7 +163,7 @@ describe('failure surfaces over the real SSR pipeline (Issue #501)', () => {
 		// framework upgrade that starts shipping more (or a lost redaction
 		// boundary) fails a test instead of silently changing the
 		// published-information surface.
-		const { html } = await fetchHtml(`/portfolio/${UNKNOWN_PROJECT_SLUG}`);
+		const { html } = await fetchHtml(`/portfolio/${SELECTED_PROJECT_SLUG}`);
 		const payload = hydrationPayload(html);
 		// `ShallowErrorPlugin` serialises exactly `{ message }`: the payload
 		// carries one `new Error("…")` whose argument is the loader's message
@@ -179,13 +177,11 @@ describe('failure surfaces over the real SSR pipeline (Issue #501)', () => {
 		expect(payload).not.toContain('cause');
 	});
 
-	it('lets a route-specific 404 win over the shared surface', async () => {
-		// `/tools/$slug` declares its own `notFoundComponent` (Issue #183). The
-		// router-wide default must not swallow the Tool-specific copy.
+	it('rejects unknown Tools at the publication boundary with the shared 404', async () => {
 		const { status, html } = await fetchHtml('/tools/no-such-tool-slug-501');
 		expect(status).toBe(404);
-		expect(servedState(html)).toBeNull();
-		expect(html).toContain('data-testid="tools-not-found"');
+		expect(servedState(html)).toBe('not_found');
+		expect(html).not.toContain('data-testid="tools-not-found"');
 	});
 
 	it('does not change the status of a route that still works', async () => {
@@ -221,11 +217,8 @@ describe('permanent input failures over the real SSR pipeline (Issue #501)', () 
 		await SELF.fetch('https://example.com/tools', { redirect: 'manual' });
 	}, 60_000);
 
-	it('answers a repeated search param with the 404 surface, not the 503 one', async () => {
-		// `?facets=a&facets=b` parses `facets` to an ARRAY; the route's
-		// `SearchSchema` declares `facets: z.string().optional()`, so
-		// `validateSearch` throws before the loader ever runs.
-		const { status, html } = await fetchHtml('/portfolio?facets=a&facets=b');
+	it('omits retry and offers working alternatives for a permanently invalid invitation URL', async () => {
+		const { status, html } = await fetchHtml('/admin/invitations/accept?token=too-short');
 		// The response STATUS is still the framework's error status, and is
 		// not asserted to a value here: the document's status label and the
 		// response status are a recorded gap (report §7), and pinning the
@@ -244,8 +237,8 @@ describe('permanent input failures over the real SSR pipeline (Issue #501)', () 
 		}
 	});
 
-	it('answers an invitation URL whose token fails validation the same way', async () => {
-		// The second measured route: `/admin/invitations/accept` declares
+	it('treats absent and too-short tokens consistently', async () => {
+		// The measured route: `/admin/invitations/accept` declares
 		// `token: z.string().min(20).max(256)`, so a shorter token (or a
 		// missing one) is a permanent client-input failure — and no
 		// invitation is ever probed, so no token material is published.
@@ -271,25 +264,30 @@ describe('permanent input failures over the real SSR pipeline (Issue #501)', () 
 		// The Zod issue list is a thrown value like any other: the
 		// rendered document must carry none of it, and the surface must
 		// not leak the route's validation schema to a visitor.
-		const { html } = await fetchHtml('/portfolio?facets=a&facets=b');
+		const { html } = await fetchHtml('/admin/invitations/accept?token=too-short');
 		const visible = visibleDocument(html);
 		for (const needle of withheldDetailNeedles()) {
 			expect(visible).not.toContain(needle);
 		}
-		expect(visible).not.toMatch(/facets|ZodError|invalid_type/);
+		expect(visible).not.toMatch(/ZodError|invalid_type|too_small/);
 		expect(visible).toContain('<h1');
 	});
 
-	it('keeps a loader failure on the same route a 503, with its retry', async () => {
+	it('keeps a loader failure on the service-unavailable surface with the framework 500 and retry', async () => {
 		// The separation must not swallow the case it is meant to keep:
 		// `/portfolio/<valid slug>` has a valid search and fails in the
 		// loader (no `portfolio_project` table in the test pool), which is
-		// transient and therefore keeps the retry control. The valid
-		// `?facets=develop` form of the query the first test rejects lands
-		// here too — so the discriminator keys on whether THIS URL
-		// validates, not on whether the route declares a search schema.
-		for (const path of [`/portfolio/${UNKNOWN_PROJECT_SLUG}`, '/portfolio?facets=develop']) {
-			const { html } = await fetchHtml(path);
+		// transient. Both CSV and repeated filters must reach the same loader.
+		for (const path of [
+			`/portfolio/${SELECTED_PROJECT_SLUG}`,
+			'/portfolio?facets=develop',
+			'/portfolio?facets=a&facets=b',
+			'/portfolio?facets=video&facets=design',
+			'/portfolio?q=AULYMO%20v0.3',
+		]) {
+			const response = await SELF.fetch(`https://example.com${path}`, { redirect: 'follow' });
+			expect(response.status).toBe(500);
+			const html = await response.text();
 			expect(servedState(html)).toBe('service_unavailable');
 			expect(html).toContain('data-error-action="retry"');
 		}

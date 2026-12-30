@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import mergeSource from './cms-merge.ts?raw';
 import contractSource from './contract.ts?raw';
 import publishSource from './publish.ts?raw';
 import readerSource from './reader.ts?raw';
@@ -8,8 +9,8 @@ import readerSource from './reader.ts?raw';
  *
  * ADR-0018 §2.1 says the site reads; it never writes, never schedules,
  * and never calls the provider. That is a property of the import graph,
- * not of a comment, so it is asserted against the three modules a
- * request can reach under `src/portfolio/notion/`.
+ * not of a comment, so it is asserted against the snapshot reader graph
+ * and CMS merge under `src/portfolio/notion/`.
  *
  * What is checked, and why each one is the real risk:
  *
@@ -30,6 +31,7 @@ import readerSource from './reader.ts?raw';
  * directory's whole runtime surface is enumerated, not sampled.
  */
 const RUNTIME_MODULES = [
+	['cms-merge.ts', mergeSource],
 	['contract.ts', contractSource],
 	['publish.ts', publishSource],
 	['reader.ts', readerSource],
@@ -37,11 +39,11 @@ const RUNTIME_MODULES = [
 
 describe('portfolio notion runtime boundary (Issue #814)', () => {
 	it('enumerates every module the request path can reach', () => {
-		// reader imports the other two; listing all three keeps a new
-		// export from slipping in beside them unnoticed.
+		// The reader imports the contract and publisher. The portfolio
+		// loader imports the CMS merge separately.
 		expect(readerSource).toContain("from './contract.ts'");
 		expect(readerSource).toContain("from './publish.ts'");
-		expect(RUNTIME_MODULES).toHaveLength(3);
+		expect(RUNTIME_MODULES).toHaveLength(4);
 	});
 
 	it.each(RUNTIME_MODULES)('%s performs no network call', (_name, source) => {

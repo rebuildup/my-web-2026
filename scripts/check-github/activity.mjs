@@ -19,6 +19,7 @@
  *     owner/branch/clone_url or any other key
  *   - no private entry's `id` equals a public `full_name` shape
  *   - feed entries are public-only (kind 'public' with repoId)
+ *   - optional release records are allowlisted and unique by id
  *   - `sources.private.status` is a known state
  *
  * `checkActivitySnapshot` is exported so `scripts/sync/github-activity.mjs
@@ -32,6 +33,7 @@
 import { readFileSync, realpathSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { z } from 'zod';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const SNAPSHOT = join(REPO_ROOT, 'src/home/feed/github-activity.json');
@@ -49,6 +51,22 @@ const KNOWN_SOURCE_STATUSES = new Set(['ok', 'unconfigured', 'failed']);
 // agree on what a ref may claim.
 const REF_KINDS = new Set(['issue', 'pull']);
 const REF_STATES = new Set(['open', 'closed', 'merged']);
+
+export const ActivityReleaseSchema = z
+	.object({
+		id: z.string().regex(/^[1-9]\d{0,63}$/),
+		repoId: z
+			.string()
+			.regex(/^[\w.-]+\/[\w.-]+$/)
+			.max(200)
+			.refine((id) => !id.split('/').some((segment) => segment === '.' || segment === '..')),
+		tag: z
+			.string()
+			.max(256)
+			.refine((tag) => tag.trim() !== '' && tag !== '.' && tag !== '..' && !/\p{Cs}/u.test(tag)),
+		at: z.iso.datetime({ offset: true }).max(64),
+	})
+	.strict();
 
 /**
  * Validate one parsed snapshot document. Returns the list of
@@ -120,6 +138,23 @@ export function checkActivitySnapshot(snapshot) {
 				(ref.state !== undefined && !REF_STATES.has(ref.state))
 			) {
 				fail(`feed[${i}] carries a malformed ref`);
+			}
+		}
+	}
+
+	if (snapshot.releases !== undefined) {
+		if (!Array.isArray(snapshot.releases) || snapshot.releases.length > 100) {
+			fail('releases must be an array of at most 100 records');
+		} else {
+			const ids = new Set();
+			for (const [i, release] of snapshot.releases.entries()) {
+				const parsed = ActivityReleaseSchema.safeParse(release);
+				if (!parsed.success) {
+					fail(`releases[${i}] is not a valid release record`);
+					continue;
+				}
+				if (ids.has(parsed.data.id)) fail(`releases[${i}] duplicates a release id`);
+				ids.add(parsed.data.id);
 			}
 		}
 	}

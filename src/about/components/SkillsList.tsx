@@ -1,52 +1,33 @@
 import { css } from '../../../styled-system/css';
-import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
+
 import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
+import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
 import { bodySansMd, noteSansSmBody } from '../../editorial/primitives/type/shared-styles.ts';
-import {
-	SKILL_CATEGORY_LABELS,
-	type SkillCategory,
-	type SkillEntry,
-	groupSkillsByContext,
-} from '../profile/skills.ts';
+import { type SkillEntry, groupSkillsByContext } from '../profile/skills.ts';
+import type { AboutSkill } from '../profile/types.ts';
 
-/**
- * SkillsList — the evidence-linked skills view, grouped by the body
- * of work each technology primarily belongs to (Issue #391 data,
- * Issue #1296 presentation).
- *
- * Presentation only: it renders whatever `skills` it is given. The
- * data contract lives in `src/about/profile/skills.ts` — every entry already
- * carries its evidence links, the current/past split, its primary
- * `context`, and (by construction) no proficiency claim.
- *
- * Why context groups (Issue #1296)
- * -------------------------------
- * The previous 「現在使用 / 過去に使用」 split was a toolchain
- * inventory: eighteen undifferentiated rows that never said WHICH
- * work a technology belonged to. The audit read that as momentum
- * loss. Grouping by `context` (the platform, Tastile, the After
- * Effects tools, past work) makes the project relationship visible;
- * the 「過去の制作」 group still keeps finished work visually
- * separate from the current toolchain, and each skill's evidence
- * row continues to name every work that demonstrates the use —
- * including the ones outside its primary group.
- *
- * Composes `Badge` and the Panda style layer only — no route, no
- * binding, no peer obligation — so the Storybook story stands alone.
- */
+/** Group technologies with the work where they were used. */
+export type SkillsListProps =
+	| { readonly compact: true; readonly skills: readonly AboutSkill[] }
+	| {
+			readonly compact?: false;
+			readonly skills: readonly SkillEntry[];
+			readonly layout?: 'stack' | 'grid';
+	  };
 
-export interface SkillsListProps {
-	readonly skills: readonly SkillEntry[];
-}
-
-const CATEGORY_TONES: Readonly<Record<SkillCategory, 'accent' | 'neutral'>> = {
-	language: 'accent',
-	framework: 'neutral',
-	platform: 'neutral',
-	sdk: 'neutral',
-	tool: 'neutral',
-	'design-tool': 'neutral',
+// Reuse the reviewed skill marks. A missing icon must not imply another technology.
+const icons: Readonly<Record<string, string>> = {
+	typescript: 'typescript',
+	react: 'react-light',
+	'cloudflare-workers': 'cloudflare-light',
+	vite: 'vite-light',
+	nextjs: 'nextjs-light',
+	csharp: 'csharp',
+	'c-plus-plus': 'cpp',
+	'after-effects-sdk': 'aftereffects',
+	rust: 'rust',
+	unity: 'unity-light',
 };
 
 const groupLabelStyle = css({
@@ -54,9 +35,9 @@ const groupLabelStyle = css({
 	display: 'flex',
 	alignItems: 'baseline',
 	gap: '3',
-	fontFamily: 'mono',
-	fontSize: 'sm',
-	letterSpacing: '0.04em',
+	fontFamily: 'heading',
+	fontSize: 'lg',
+	fontWeight: '700',
 	color: 'text.default',
 });
 
@@ -64,9 +45,12 @@ const groupDescriptionStyle = css(noteSansSmBody);
 
 const itemStyle = css({
 	display: 'flex',
-	flexDirection: 'column',
-	gap: '2',
-	paddingBlock: '4',
+	flexWrap: 'wrap',
+	alignItems: 'center',
+	columnGap: '3',
+	rowGap: '1',
+	justifyContent: 'space-between',
+	paddingBlock: '3',
 	borderBlockStartWidth: '1px',
 	borderBlockStartColor: 'border.subtle',
 	borderBlockStartStyle: 'solid',
@@ -96,18 +80,32 @@ const emptyStyle = css({
 	color: 'text.muted',
 });
 
+function SkillIcon({ id }: { id: string }) {
+	const icon = icons[id];
+	return icon ? (
+		<img
+			alt=""
+			aria-hidden="true"
+			loading="lazy"
+			width={24}
+			height={24}
+			src={`/github-profile/skills/${icon}.svg`}
+		/>
+	) : null;
+}
+
 function SkillItem({ skill }: { skill: SkillEntry }) {
 	return (
 		<li className={itemStyle}>
-			<Cluster as="header" align="baseline" gap="3">
+			<Cluster align="center" gap="2">
+				<SkillIcon id={skill.id} />
 				<h4 className={nameStyle}>{skill.name}</h4>
-				<Badge tone={CATEGORY_TONES[skill.category]}>{SKILL_CATEGORY_LABELS[skill.category]}</Badge>
 			</Cluster>
 			{skill.summary ? <p className={summaryStyle}>{skill.summary}</p> : null}
 			{skill.evidence.length > 0 ? (
 				<Cluster
 					as="ul"
-					gap="4"
+					gap="2"
 					align="start"
 					aria-label={`${skill.name} の根拠`}
 					className={evidenceListStyle}
@@ -158,13 +156,35 @@ function ContextGroup({ bucket }: { bucket: ReturnType<typeof groupSkillsByConte
 	);
 }
 
-export function SkillsList({ skills }: SkillsListProps) {
+export function SkillsList(props: SkillsListProps) {
+	if (props.compact) {
+		return (
+			<Cluster as="ul" gap="3" className={listResetClassName}>
+				{props.skills.map((skill) => (
+					<li key={skill.id} className={css({ display: 'flex', alignItems: 'center', gap: '2' })}>
+						<SkillIcon id={skill.id} />
+						<span className={nameStyle}>{skill.name}</span>
+					</li>
+				))}
+			</Cluster>
+		);
+	}
+	const { skills, layout = 'stack' } = props;
 	const groups = groupSkillsByContext(skills);
 	if (groups.length === 0) {
 		return (
 			<Stack as="output" gap="2" className={emptyStyle}>
 				<p className={css(bodySansMd)}>根拠となる制作記録が確認できた技術はまだありません。</p>
 			</Stack>
+		);
+	}
+	if (layout === 'grid') {
+		return (
+			<Grid columns={2} columnGap="6" rowGap="10">
+				{groups.map((bucket) => (
+					<ContextGroup key={bucket.context.id} bucket={bucket} />
+				))}
+			</Grid>
 		);
 	}
 	return (

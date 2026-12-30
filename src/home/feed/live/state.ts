@@ -18,9 +18,11 @@
  *     projection regardless of what the file contains.
  */
 
+import { z } from 'zod';
 import type { CurrentProjectRecord } from '../../now/data/types.ts';
 import type {
 	ActivityFeedItem,
+	ActivityRelease,
 	ActivityRepoFacts,
 	GitHubActivitySnapshot,
 	HomeGitHubActivity,
@@ -32,6 +34,8 @@ const PRIVATE_ID = /^private-[0-9a-f]{12}$/;
 const REPO_ID = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const RFC3339 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/;
+const ReleaseTimestamp = z.iso.datetime({ offset: true }).max(64);
+const RELEASE_KEYS = new Set(['id', 'repoId', 'tag', 'at']);
 const WEIGHT_LEVELS = new Set(['primary', 'active', 'side', 'paused']);
 const SCOPES = new Set(['owned', 'org-member', 'collaborator', 'external-public']);
 
@@ -112,6 +116,26 @@ function validFeedItem(value: unknown): value is ActivityFeedItem {
 	);
 }
 
+function validRelease(value: unknown): value is ActivityRelease {
+	if (!isRecord(value) || Object.keys(value).some((key) => !RELEASE_KEYS.has(key))) return false;
+	const { id, repoId, tag, at } = value;
+	return (
+		typeof id === 'string' &&
+		/^[1-9]\d{0,63}$/.test(id) &&
+		typeof repoId === 'string' &&
+		repoId.length <= 200 &&
+		REPO_ID.test(repoId) &&
+		!repoId.split('/').some((segment) => segment === '.' || segment === '..') &&
+		typeof tag === 'string' &&
+		tag.trim() !== '' &&
+		tag.length <= 256 &&
+		tag !== '.' &&
+		tag !== '..' &&
+		!/\p{Cs}/u.test(tag) &&
+		ReleaseTimestamp.safeParse(at).success
+	);
+}
+
 /**
  * Validate the committed snapshot. Returns the typed snapshot or
  * `null` — callers treat `null` as "no GitHub data", never as an
@@ -127,6 +151,14 @@ export function readGitHubActivitySnapshot(value: unknown): GitHubActivitySnapsh
 		return null;
 	if (!Array.isArray(value.repos) || !value.repos.every(validRepo)) return null;
 	if (!Array.isArray(value.feed) || !value.feed.every(validFeedItem)) return null;
+	if (value.releases !== undefined) {
+		if (!Array.isArray(value.releases) || value.releases.length > 100) return null;
+		const releaseIds = new Set<string>();
+		for (const release of value.releases) {
+			if (!validRelease(release) || releaseIds.has(release.id)) return null;
+			releaseIds.add(release.id);
+		}
+	}
 	// Duplicate ids would make "which project is this" ambiguous.
 	const ids = new Set<string>();
 	for (const repo of value.repos as ActivityRepoFacts[]) {
@@ -192,7 +224,7 @@ function contributionScore(record: CurrentProjectRecord): number {
 	return activity.commits + (activity.pullRequests ?? 0);
 }
 
-function compareGithubRecords(a: CurrentProjectRecord, b: CurrentProjectRecord): number {
+export function compareGithubRecords(a: CurrentProjectRecord, b: CurrentProjectRecord): number {
 	const byScore = contributionScore(b) - contributionScore(a);
 	if (byScore !== 0) return byScore;
 	const aDay = a.updatedOn?.value ?? '';
@@ -457,6 +489,7 @@ export function publicGitHubActivity(snapshot: GitHubActivitySnapshot): HomeGitH
 		windowDays: snapshot.windowDays,
 		sources: snapshot.sources,
 		feed,
+		...(snapshot.releases !== undefined ? { releases: snapshot.releases } : {}),
 		topRepos,
 		repoCount: { public: publicRepos.length, private: privateRepos.length },
 	};

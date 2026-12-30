@@ -15,13 +15,12 @@ import type { ActivityTimelineItem } from './contract.ts';
  *
  * What each adapter refuses to claim
  * ----------------------------------
- *   - GitHub: only `ReleaseEvent` feed rows become `release` items.
+ *   - GitHub: only `ReleaseEvent` rows become `release` items.
  *     Push / PR / issue events are repository activity, not releases,
  *     and the issue's scope is releases + articles + works — mixing
  *     them in would turn the timeline back into an event feed. The
- *     feed schema carries no per-event URL, so `href` is the
- *     repository URL the projection already resolved; nothing is
- *     fabricated when it is absent.
+ *     release tag names the release when available; legacy feed rows
+ *     carry only the repository identity and its optional URL.
  *   - Portfolio: only `status === 'published'` AND
  *     `visibility === 'public'` rows become `work` items — the same
  *     boundary the public index uses. The date is the authored
@@ -38,6 +37,7 @@ export interface GitHubFeedItemLike {
 	readonly repoId: string;
 	readonly type: string;
 	readonly at: string;
+	readonly tag?: string;
 	readonly href?: string;
 }
 
@@ -61,7 +61,7 @@ export function githubReleaseItems(
 			id: `github:${event.id}`,
 			kind: 'release',
 			source: 'github',
-			title: event.repoId,
+			title: event.tag ? `${event.repoId} ${event.tag}` : event.repoId,
 			at: event.at,
 			...(event.href ? { href: event.href } : {}),
 		});

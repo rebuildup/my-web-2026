@@ -17,6 +17,19 @@ import snapshot from '../../../src/portfolio/notion/snapshot.json' with { type: 
 const EXPERIENCE_SLUGS = ['ube-kosen-map', 'reel-2025'] as const;
 
 test.describe('about — /about page', () => {
+	for (const width of [390, 1280]) {
+		test(`legacy fragments reach the retained chapters at ${width}px`, async ({ page }) => {
+			await page.setViewportSize({ width, height: 900 });
+			for (const [id, heading] of [
+				['about-section-identity', 'about-hero-title'],
+				['about-section-works', 'about-section-experience'],
+				['about-footer-heading', 'about-contact'],
+			]) {
+				await page.goto(`/about#${id}`);
+				await expect(page.locator(`#${id} #${heading}`)).toBeInViewport();
+			}
+		});
+	}
 	test('connects the person to the published works and lists the skills', async ({ page }) => {
 		const res = await page.goto('/about');
 		expect(res?.status()).toBe(200);

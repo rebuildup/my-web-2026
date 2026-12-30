@@ -9,50 +9,106 @@ const profiles = [
 	['AtCoder', 'https://atcoder.jp/users/rebuild'],
 ] as const;
 
-for (const path of ['/', '/links'] as const) {
+for (const path of ['/', '/contact', '/links'] as const) {
 	test(`${path} directs visitors to the owner's accounts before and after hydration`, async ({
 		page,
 	}) => {
 		const response = await page.goto(path, { waitUntil: 'domcontentloaded' });
 		expect(response?.status()).toBe(200);
 		if (!response) throw new Error('Expected the initial HTML');
-		const scopes =
-			path === '/'
-				? ([
-						['nav[aria-label="SNS"]', 2],
-						['nav[aria-label="SNS・ショップ"]', 3],
-					] as const)
-				: ([['main', 4]] as const);
-		for (const [selector, count] of scopes) {
-			const expected = profiles.slice(0, count);
-			const html = await page.evaluate(
-				({ source, selector }) => {
-					const doc = new DOMParser().parseFromString(source, 'text/html');
-					return [...doc.querySelectorAll(`${selector} a`)].map((a) => ({
-						label: a.getAttribute('aria-label') ?? a.textContent ?? '',
-						href: a.getAttribute('href'),
-					}));
+		const source = await response.text();
+		if (path === '/') {
+			// Home links ONE chooser to /contact; the two identical X marks
+			// it replaced could not say which account each opened (#1788).
+			// Parse the SSR document once — evaluating after the SPA
+			// click-throughs below can race a navigation.
+			const parsed = await page.evaluate(
+				({ source, selectors }) =>
+					Object.fromEntries(
+						selectors.map((selector) => [
+							selector,
+							[
+								...new DOMParser()
+									.parseFromString(source, 'text/html')
+									.querySelectorAll(`${selector} a`),
+							].map((a) => ({
+								label: a.getAttribute('aria-label') ?? a.textContent ?? '',
+								href: a.getAttribute('href'),
+							})),
+						]),
+					),
+				{
+					source,
+					selectors: ['nav[aria-label="SNS"]', 'nav[aria-label="SNS・ショップ"]'],
 				},
-				{ source: await response.text(), selector },
 			);
-			const group = page.locator(selector);
-			await expect(group).toBeVisible();
-			for (const [purpose, href] of expected) {
-				expect(html.filter((a) => a.label.includes(purpose)).map((a) => a.href)).toEqual([href]);
-				const link = group.getByRole('link', { name: purpose });
-				await expect(link).toHaveAttribute('href', href);
-				await expect(link).toBeVisible();
-				if (purpose.startsWith('X')) {
-					await expect(link).toContainText(purpose.includes('開発') ? '開発' : '映像');
-					if (path === '/')
-						await expect(link).toHaveAccessibleName(
-							new RegExp(`^${purpose.includes('開発') ? '開発' : '映像'}`),
-						);
+			for (const selector of ['nav[aria-label="SNS"]', 'nav[aria-label="SNS・ショップ"]']) {
+				const html = parsed[selector] ?? [];
+				expect(html.filter((a) => a.href === '/contact')).toHaveLength(1);
+				expect(html.find((a) => a.href === '/contact')?.label).toMatch(/^X/);
+				expect(html.filter((a) => a.href?.startsWith('https://x.com/'))).toHaveLength(0);
+
+				const group = page.locator(selector);
+				await expect(group).toBeVisible();
+				const hrefs = selector.includes('ショップ')
+					? [
+							'/contact',
+							'https://github.com/rebuildup',
+							'https://www.youtube.com/@361do_sleep',
+							'https://361do.booth.pm/',
+						]
+					: ['/contact', 'https://github.com/rebuildup'];
+				expect(html.map((a) => a.href)).toEqual(hrefs);
+				expect(
+					await group.locator('a').evaluateAll((nodes) => nodes.map((a) => a.getAttribute('href'))),
+				).toEqual(hrefs);
+				const chooser = group.getByRole('link', { name: /^X/ });
+				await expect(chooser).toHaveCount(1);
+				await expect(chooser).toHaveAttribute('href', '/contact');
+				await expect(chooser).toHaveAccessibleName(/アカウントを選択/);
+				await chooser.click();
+				await expect(page).toHaveURL(/\/contact$/);
+				for (const [, href] of profiles.slice(0, 2)) {
+					const profile = page.locator(`main a[href="${href}"]`);
+					await expect(profile).toHaveCount(1);
+					await expect(profile).toBeVisible();
 				}
+				await page.goBack();
 			}
-			expect(html.filter((a) => a.href?.startsWith('https://x.com/'))).toHaveLength(2);
-			await expect(group.locator('a[href^="https://x.com/"]')).toHaveCount(2);
+			return;
 		}
+
+		const expected = path === '/contact' ? profiles.slice(0, 2) : profiles;
+		const html = await page.evaluate((source) => {
+			const doc = new DOMParser().parseFromString(source, 'text/html');
+			return [...doc.querySelectorAll('main a')].map((a) => ({
+				label: a.getAttribute('aria-label') ?? a.textContent ?? '',
+				href: a.getAttribute('href'),
+			}));
+		}, source);
+		const main = page.locator('main');
+		if (path === '/contact') {
+			// The contact tiles carry purpose + handle text, not the full
+			// profile label — match by destination and count instead.
+			expect(html.filter((a) => a.href?.startsWith('https://x.com/')).map((a) => a.href)).toEqual(
+				profiles.slice(0, 2).map(([, href]) => href),
+			);
+			const links = main.locator('a[href^="https://x.com/"]');
+			await expect(links).toHaveCount(2);
+			for (const [index, [, href]] of profiles.slice(0, 2).entries()) {
+				await expect(links.nth(index)).toHaveAttribute('href', href);
+				await expect(links.nth(index)).toBeVisible();
+			}
+			return;
+		}
+		for (const [purpose, href] of expected) {
+			expect(html.filter((a) => a.label.includes(purpose)).map((a) => a.href)).toEqual([href]);
+			const link = main.getByRole('link', { name: purpose });
+			await expect(link).toHaveAttribute('href', href);
+			await expect(link).toBeVisible();
+		}
+		expect(html.filter((a) => a.href?.startsWith('https://x.com/'))).toHaveLength(2);
+		await expect(main.locator('a[href^="https://x.com/"]')).toHaveCount(2);
 	});
 }
 
@@ -70,9 +126,24 @@ for (const { width, enlarged } of [
 		if (enlarged) await page.addStyleTag({ content: 'html { font-size: 200%; }' });
 		await page.evaluate(() => document.fonts.ready);
 
+		if (!enlarged) {
+			const heroNav = page.locator('header nav[aria-label="SNS"]');
+			await expect(heroNav.locator('svg')).toHaveCount(2);
+			const heroLinks = heroNav.getByRole('link');
+			await expect(heroLinks).toHaveCount(2);
+			await expect(heroLinks.nth(0)).toHaveAttribute('href', '/contact');
+			await expect(heroLinks.nth(0)).toHaveAccessibleName('X アカウントを選択');
+			await expect(heroLinks.nth(1)).toHaveAttribute('href', 'https://github.com/rebuildup');
+			await expect(heroLinks.nth(1)).toHaveAccessibleName('GitHub rebuildup');
+			for (const icon of await heroNav.locator('svg').all()) {
+				await expect(icon).toHaveCSS('width', '20px');
+				await expect(icon).toHaveCSS('height', '20px');
+			}
+		}
+
 		const footer = page.locator('main footer');
 		const socials = footer.getByRole('navigation', { name: 'SNS・ショップ' }).getByRole('link');
-		await expect(socials).toHaveCount(5);
+		await expect(socials).toHaveCount(4);
 		const controls = await socials.evaluateAll((links) =>
 			links.map((link) => {
 				const box = link.getBoundingClientRect();
@@ -83,10 +154,12 @@ for (const { width, enlarged } of [
 					right: box.right,
 					width: box.width,
 					height: box.height,
+					iconX: icon?.x,
 					iconY: icon?.y,
 					iconSize: [icon?.width, icon?.height],
 					title: link.getAttribute('title'),
 					label: link.getAttribute('aria-label'),
+					text: link.textContent?.trim() ?? '',
 				};
 			}),
 		);
@@ -95,13 +168,30 @@ for (const { width, enlarged } of [
 			expect(control.y).toBe(controls[0].y);
 			expect(control.iconY).toBe(controls[0].iconY);
 			expect(control.iconSize).toEqual([20, 20]);
+			// Icons sit centred in the 40px target and carry no visible text.
+			expect(Math.abs((control.iconX ?? 0) + 10 - (control.x + 20))).toBeLessThanOrEqual(1);
+			expect(control.text).toBe('');
 			expect(control.title).toBe(control.label);
 			expect(control.label).toMatch(/\S+\s+\S+/);
 			expect(control.x).toBeGreaterThanOrEqual(0);
 			expect(control.right).toBeLessThanOrEqual(width);
 		}
-		const avatar = await footer.getByRole('link', { name: 'ホーム', exact: true }).boundingBox();
-		const owner = await footer.getByRole('link', { name: 'samuido', exact: true }).boundingBox();
+		// Both rects in one evaluation — the suspended counter tile can
+		// swap in between separate boundingBox() calls and move the row.
+		const identityRects = await footer.locator('a[href="/"]').evaluateAll((links) =>
+			links.map((link) => {
+				const box = link.getBoundingClientRect();
+				return {
+					label: link.getAttribute('aria-label'),
+					x: box.x,
+					y: box.y,
+					width: box.width,
+					height: box.height,
+				};
+			}),
+		);
+		const avatar = identityRects.find((box) => box.label === 'ホーム');
+		const owner = identityRects.find((box) => box.label === 'samuido');
 		if (!avatar || !owner) throw new Error('Expected the footer avatar and owner link');
 		expect([avatar.width, avatar.height]).toEqual(width < 768 ? [48, 48] : [64, 64]);
 		expect(avatar.x + avatar.width).toBeLessThanOrEqual(owner.x);
@@ -114,7 +204,9 @@ for (const { width, enlarged } of [
 			links.map((link) => Math.round(link.getBoundingClientRect().left)),
 		);
 		expect(new Set(columns).size).toBe(2);
-		await expect(footer.getByTestId('home-access-tile')).toBeVisible();
+		const counter = footer.getByTestId('home-access-tile');
+		await expect(counter).toBeVisible();
+		await expect(counter.getByText('アクセス数', { exact: true })).toBeVisible();
 
 		const github = page.locator('#github');
 		const heading = github.getByRole('heading', { level: 2, name: 'GitHub', exact: true });
@@ -127,6 +219,29 @@ for (const { width, enlarged } of [
 		await identity.focus();
 		await expect(identity).toBeFocused();
 		await expect(identity).toHaveCSS('outline-style', 'solid');
+
+		if (!enlarged) {
+			// Dismissing consent frees the reserved offset; the thumbnail
+			// rail's entrance finishes with its first and last item's
+			// full height inside the viewport. Edge items may remain
+			// horizontally clipped by design, so only the block axis is
+			// asserted. (Mouse-first: kept after the :focus-visible check
+			// above, which needs keyboard modality.)
+			await page.getByTestId('analytics-consent-deny').click();
+			// identity.focus() scrolled the rail out of view; restore the top.
+			await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+			const thumbs = page.getByRole('region', { name: '作品を選択' }).getByRole('button');
+			for (const thumb of [thumbs.first(), thumbs.last()]) {
+				await expect
+					.poll(() =>
+						thumb.evaluate((node) => {
+							const box = node.getBoundingClientRect();
+							return window.scrollY === 0 && box.top >= 0 && box.bottom <= innerHeight;
+						}),
+					)
+					.toBe(true);
+			}
+		}
 	});
 }
 

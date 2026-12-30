@@ -7,6 +7,7 @@ import {
 	eyebrowMonoXsLoose,
 	noteMonoSm,
 	noteMonoXs,
+	noteSansSm,
 } from '../../editorial/primitives/type/shared-styles.ts';
 import type { HomeFormat, HomeLocale } from '../text/format.ts';
 import { createHomeFormat } from '../text/format.ts';
@@ -116,21 +117,22 @@ export function CounterTile({
 	const deltaLabel = formatDelta(data, format);
 	const enabled = data.enabled;
 	if (compact) {
-		// The footer strip is the snapshot's quiet composition (Issue
-		// #1516 task 3, tightened by #1534): the digit strip alone —
-		// no period label, no live dot, no "last hit" meta line. Every
-		// one of those is a second voice next to the count, and the
-		// footer's job is to carry the number, not annotate it.
+		// The footer strip pairs a quiet label with the count (Issue
+		// #1516 task 3, tightened by #1534): no period label, no live
+		// dot, no "last hit" meta line — the digits stay the dominant
+		// voice and can wrap under enlarged text.
 		return (
 			<div
 				data-testid="home-access-tile"
 				className={css({
 					display: 'flex',
-					flexDirection: 'column',
+					alignItems: 'center',
+					flexWrap: 'wrap',
+					gap: '2',
 					minWidth: '0',
-					alignItems: 'flex-start',
 				})}
 			>
+				<span className={css(noteSansSm)}>アクセス数</span>
 				{enabled ? (
 					<DigitStrip count={data.count} format={format} compact effect={digitEffect} />
 				) : (

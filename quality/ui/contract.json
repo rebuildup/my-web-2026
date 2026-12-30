@@ -1288,7 +1288,7 @@
 			"clauses": ["C-8"],
 			"reason": "justified: Home sections render the owner's curated selection; the full work enumeration lives on /portfolio (ADR-0022 C-8, Issue #1479 port of #1478)",
 			"signatures": {
-				"unbounded .map(": 8
+				"unbounded .map(": 7
 			}
 		},
 		{

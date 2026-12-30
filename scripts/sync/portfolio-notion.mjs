@@ -7,12 +7,13 @@
  *   node scripts/sync/portfolio-notion.mjs --fixture scripts/fixtures/notion-portfolio/portfolio.json
  *   node scripts/sync/portfolio-notion.mjs --dry-run
  *   node scripts/sync/portfolio-notion.mjs
+ *   node scripts/sync/portfolio-notion.mjs --published-only --dry-run
  *
- * This runs at **build time only**. There is no scheduled workflow, no
- * cron, and no Worker-side call: `src/portfolio/notion/snapshot.json`
- * is what the deployment serves, and the editor is Notion. That is the
- * whole trade (ADR-0018 §2.1) — the public site never depends on Notion
- * being reachable, and an edit reaches production on the next build.
+ * This runs offline from the Worker, which serves the bundled
+ * `src/portfolio/notion/snapshot.json` without reaching Notion.
+ * Scheduled reads are limited to `--published-only`: they refresh
+ * existing published identities without uploading media or writing
+ * back to Notion (ADR-0018 §2.2).
  *
  * Two modes, one code path:
  *
@@ -93,6 +94,7 @@ import {
 	getObject as r2GetObject,
 	putObject as r2PutObject,
 } from '../lib/runtime/r2.mjs';
+import { CANONICAL_PRODUCTION_ORIGIN } from '../prod/smoke-routes.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 export const SNAPSHOT_PATH = join(REPO_ROOT, 'src/portfolio/notion/snapshot.json');
@@ -189,12 +191,13 @@ export const ASSET_LICENSE_INVENTORY_PATH = join(
 const USAGE = `sync-portfolio-notion — build the portfolio snapshot from Notion
 
   node scripts/sync/portfolio-notion.mjs [--fixture <path>] [--dry-run] [--force]
-      [--r2-target <local|production>]
+      [--r2-target <local|production>] [--published-only]
 
   --fixture <path>       read a Notion-shaped JSON file instead of the API
   --database-id <id>     Notion database id (default: $NOTION_PORTFOLIO_DB_ID)
   --out <path>           where to write the snapshot (default: the bundled file)
   --dry-run              map, download and hash the media, write nothing
+  --published-only       refresh existing approved page identities only; never upload
   --force                write even when the content digest is unchanged
   --r2-target <target>   where image bytes are uploaded: local (default) or
                          production. "production" is the explicit request
@@ -226,6 +229,10 @@ export function parseArgs(argv) {
 		const arg = separator === -1 ? raw : raw.slice(0, separator);
 		const inline = separator === -1 ? null : raw.slice(separator + 1);
 		if (arg === '--help' || arg === '-h') return { ...options, help: true };
+		if (raw === '--published-only') {
+			options.publishedOnly = true;
+			continue;
+		}
 		if (arg === '--dry-run') {
 			options.dryRun = true;
 			continue;
@@ -1050,6 +1057,7 @@ export async function syncNotion({
 	databaseId = null,
 	outPath = SNAPSHOT_PATH,
 	dryRun = false,
+	publishedSlugs = null,
 	force = false,
 	r2Target = 'local',
 	now = new Date(),
@@ -1063,6 +1071,23 @@ export async function syncNotion({
 	stderr = process.stderr,
 } = {}) {
 	const previous = readPrevious(outPath);
+	const selected =
+		publishedSlugs && previous?.records?.filter((record) => publishedSlugs.includes(record.slug));
+	const identities = new Map(selected?.map(({ pageId, slug }) => [pageId, slug]));
+	if (
+		publishedSlugs &&
+		(!Array.isArray(publishedSlugs) ||
+			!publishedSlugs.length ||
+			identities.size !== publishedSlugs.length ||
+			selected.length !== identities.size ||
+			new Set(identities.values()).size !== identities.size ||
+			selected.some((record) => record.status !== 'published' || record.visibility !== 'public') ||
+			previous.contentDigest !== contentDigest(previous.records) ||
+			force)
+	) {
+		stderr.write('sync aborted: invalid publication baseline\n');
+		return 1;
+	}
 	const token = fixture === null ? readToken(env) : null;
 	const id = fixture === null ? (databaseId ?? readDatabaseId(env)) : null;
 
@@ -1083,10 +1108,19 @@ export async function syncNotion({
 	try {
 		source =
 			fixture === null
-				? await fetchNotionPortfolio({ databaseId: id, token, fetchImpl })
+				? await fetchNotionPortfolio({
+						databaseId: id,
+						token,
+						fetchImpl,
+						pageIds: publishedSlugs ? new Set(identities.keys()) : null,
+					})
 				: readFixture(fixture);
 	} catch (error) {
 		if (error instanceof NotionUnavailable) {
+			if (publishedSlugs) {
+				stderr.write(`sync aborted: unavailable reason=${error.reason}\n`);
+				return 3;
+			}
 			const snapshot = buildSnapshot({
 				databaseId: id ?? previous?.source?.databaseId ?? 'unconfigured',
 				records: [],
@@ -1112,7 +1146,29 @@ export async function syncNotion({
 		return 3;
 	}
 
-	const { records, media: descriptors, errors, skipped } = mapDocuments(source.pages);
+	const pages = publishedSlugs
+		? source.pages.filter(({ page }) => identities.has(page.id))
+		: source.pages;
+	const { records, media: descriptors, errors, skipped } = mapDocuments(pages);
+	if (
+		publishedSlugs &&
+		(source.databaseId !== previous.source.databaseId ||
+			errors.length ||
+			skipped.length ||
+			records.length !== identities.size ||
+			new Set(records.map((record) => record.pageId)).size !== identities.size ||
+			records.some(
+				(record) =>
+					identities.get(record.pageId) !== record.slug ||
+					record.status !== 'published' ||
+					record.visibility !== 'public',
+			))
+	) {
+		stderr.write(
+			'sync aborted: published identity, visibility or content changed outside the contract\n',
+		);
+		return 1;
+	}
 	if (errors.length > 0) {
 		for (const error of errors) {
 			stderr.write(
@@ -1151,7 +1207,24 @@ export async function syncNotion({
 	};
 	let pendingUploads = [];
 	if (descriptors.length > 0) {
-		const r2Driver = r2 ?? defaultR2();
+		// The scheduled reader needs no storage credential. Only bytes already
+		// served for the approved set may be reused without a media review.
+		const r2Driver =
+			r2 ??
+			(publishedSlugs
+				? {
+						listKeys: () => [
+							...new Set(selected.flatMap((record) => record.media.map((m) => m.r2Key))),
+						],
+						async getObject(key) {
+							const { bytes } = await downloadMedia(`${CANONICAL_PRODUCTION_ORIGIN}/media/${key}`, {
+								fetchImpl,
+								retry: 0,
+							});
+							return bytes;
+						},
+					}
+				: defaultR2());
 		let rights;
 		try {
 			rights = inventory ?? readRightsInventory();
@@ -1190,6 +1263,17 @@ export async function syncNotion({
 		// the record entirely: an asset the delivery layer will never serve
 		// must not become a URL the page then 404s on. stderr again, so the
 		// final status line stays the only thing stdout prints.
+		if (
+			publishedSlugs &&
+			(resolved.skipped.length ||
+				resolved.failures.length ||
+				resolved.items.some((item) => item.upload || !resolved.keys.includes(item.r2Key)))
+		) {
+			stderr.write(
+				'sync aborted: published media missing or refused; review media before promotion\n',
+			);
+			return 1;
+		}
 		for (const skip of resolved.skipped) {
 			stderr.write(
 				`media_skipped page=${skip.pageId} block=${skip.blockId} code=${skip.code}${
@@ -1267,15 +1351,36 @@ export async function syncNotion({
 	}
 
 	const databaseIdOut = source.databaseId;
+	if (
+		publishedSlugs &&
+		records.some(
+			(record) =>
+				record.media.length === 0 &&
+				selected.some((old) => old.pageId === record.pageId && old.media.length > 0),
+		)
+	) {
+		stderr.write('sync aborted: published cover missing\n');
+		return 1;
+	}
+	const updates = new Map(records.map((record) => [record.pageId, record]));
 	const snapshot = buildSnapshot({
 		databaseId: databaseIdOut,
 		// A fixture has no id kind: it is not fetched from either endpoint.
 		idKind: source.idKind === 'database' || source.idKind === 'data_source' ? source.idKind : null,
 		sourceUrl: typeof source.sourceUrl === 'string' ? source.sourceUrl : null,
-		records,
+		records: publishedSlugs
+			? previous.records.map((record) => updates.get(record.pageId) ?? record)
+			: records,
 		now,
 	});
 
+	if (publishedSlugs) {
+		const { parseSnapshot } = await import('../../src/portfolio/notion/contract.ts');
+		if (!parseSnapshot(snapshot)) {
+			stderr.write('sync aborted: Worker rejected the candidate snapshot\n');
+			return 1;
+		}
+	}
 	const shapeError = checkSnapshotShape(snapshot);
 	if (shapeError !== null) {
 		stderr.write(`generated snapshot is not valid: ${shapeError}\n`);
@@ -1350,6 +1455,10 @@ async function main() {
 		databaseId: options.databaseId,
 		outPath: options.out,
 		dryRun: options.dryRun,
+		publishedSlugs: options.publishedOnly
+			? (JSON.parse(readFileSync(join(REPO_ROOT, 'src/i18n/router/publication.json'), 'utf8'))
+					.projects ?? [])
+			: null,
 		force: options.force,
 		r2Target: options.r2Target,
 	});

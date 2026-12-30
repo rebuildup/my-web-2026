@@ -1,8 +1,10 @@
 import { Await, Link, createFileRoute } from '@tanstack/react-router';
-import { Suspense, useState } from 'react';
-import { css } from '../../styled-system/css';
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { css, cx } from '../../styled-system/css';
 import { ABOUT_DATA } from '../about/profile/data.ts';
 import { ABOUT_LINKS } from '../about/profile/links.ts';
+import { ScrollRegion } from '../editorial/blocks/table.tsx';
+import { PetCompanion } from '../editorial/mascot';
 import { PUBLIC_NAV_ITEMS } from '../editorial/menu/PublicNav.tsx';
 import { ROUTE_LABELS } from '../editorial/menu/route-labels.ts';
 import { SkipLink } from '../editorial/primitives/blocks/SkipLink.tsx';
@@ -19,11 +21,24 @@ import { BrandGlyph, X_PATH } from '../editorial/primitives/media/BrandGlyph.tsx
 import { MaterialSymbol } from '../editorial/primitives/media/Symbol.tsx';
 import { EXTENSION_PATH, MAIL_PATH } from '../editorial/primitives/media/materialSymbolNavPaths.ts';
 import { ARROW_FORWARD_PATH } from '../editorial/primitives/media/materialSymbolPaths.ts';
-import { bodySansMd, noteSansSm, sizeTitle } from '../editorial/primitives/type/shared-styles.ts';
+import {
+	bodySansMd,
+	controlMotionClass,
+	focusRing,
+	noteSansSm,
+	sizeTitle,
+} from '../editorial/primitives/type/shared-styles.ts';
+import { CounterTile } from '../home/access/tiles.tsx';
 import { ProfileIcon } from '../home/profile-icon.tsx';
-import { getDiscordPresence, recordHomeHit } from '../home/public';
+import {
+	getDiscordPresence,
+	getHomeCounter,
+	recordHomeHit,
+	unavailableCounter,
+} from '../home/public';
 import { socialIcons } from '../home/social-icons.ts';
 import { isPublishedPage } from '../i18n/router/publication.ts';
+import { listHomeWorks } from '../portfolio/public';
 
 // A blocked optional request must not replace the profile with a 503.
 async function optionalHomeData<T>(read: (signal: AbortSignal) => Promise<T>): Promise<T | null> {
@@ -47,9 +62,14 @@ async function optionalHomeData<T>(read: (signal: AbortSignal) => Promise<T>): P
 export const Route = createFileRoute('/')({
 	loader: async () => {
 		// ADR-0012: never retry a hit; the server can have counted it.
-		const hit = optionalHomeData((signal) => recordHomeHit({ data: {}, signal })).then(() => null);
+		const counter = optionalHomeData(async (signal) => {
+			await recordHomeHit({ data: {}, signal }).catch(() => null);
+			signal.throwIfAborted();
+			return getHomeCounter({ data: {}, signal });
+		});
 		const discordPresence = optionalHomeData((signal) => getDiscordPresence({ signal }));
-		return { discordPresence, hit };
+		const works = await optionalHomeData((signal) => listHomeWorks({ signal }));
+		return { works: works ?? [], discordPresence, counter };
 	},
 	/**
 	 * Home head metadata (Issue #418).
@@ -103,6 +123,7 @@ export const Route = createFileRoute('/')({
 const PROFILE_BASE = '/api/v1/github-profile';
 
 const github = ABOUT_LINKS.find((link) => link.id === 'github');
+const githubLabel = github && `${ABOUT_DATA.identity.handle} の GitHub（@${github.description}）`;
 const PROFILE_CARDS = [
 	{
 		id: 'identity',
@@ -145,6 +166,20 @@ function ProfileBands() {
 						? '画像を表示できませんでした。'
 						: '一部の画像を表示できませんでした。'}
 					活動の詳細は GitHub で確認できます。
+					{missing.has('identity') && github && (
+						<a
+							href={github.url}
+							className={css({
+								display: 'inline-flex',
+								alignItems: 'center',
+								minHeight: '11',
+								textDecoration: 'underline',
+								textUnderlineOffset: '0.2em',
+							})}
+						>
+							{githubLabel}
+						</a>
+					)}
 				</output>
 			)}
 			{PROFILE_CARDS.filter((card) => !missing.has(card.id)).map((card) => (
@@ -162,7 +197,7 @@ function ProfileBand({
 	onFailure,
 }: ProfileCard & { onFailure: (id: ProfileCard['id']) => void }) {
 	const src = `${PROFILE_BASE}/${id}`;
-	return (
+	const picture = (
 		<picture>
 			<source
 				media="(max-width: 767px) and (prefers-color-scheme: dark)"
@@ -193,18 +228,35 @@ function ProfileBand({
 			/>
 		</picture>
 	);
+	return id === 'identity' && github ? (
+		<a
+			href={github.url}
+			aria-label={githubLabel}
+			className={css({ display: 'block', _focusVisible: focusRing })}
+		>
+			{picture}
+		</a>
+	) : (
+		picture
+	);
 }
 
-const socialLinks = ABOUT_LINKS.filter(
-	(link) => link.external && Object.hasOwn(socialIcons, link.id),
-);
-
-// Two identical X marks cannot tell a touch user which account to open.
-function xPurpose(id: string) {
-	if (id === 'x-tech') return '開発';
-	if (id === 'x-design') return '映像';
-	return null;
-}
+// Two identical X marks cannot tell a touch user which account to
+// open, so Home links one chooser instead; /contact carries the two
+// published profiles.
+const xAccounts = {
+	id: 'x',
+	url: '/contact',
+	title: 'X',
+	description: 'アカウントを選択',
+	external: false,
+};
+const socialLinks = [
+	xAccounts,
+	...ABOUT_LINKS.filter(
+		(link) => link.external && ['github', 'youtube', 'booth'].includes(link.id),
+	),
+];
 
 const pageIcons: Record<string, string> = {
 	// Material Symbols (Apache-2.0): work and person.
@@ -242,7 +294,158 @@ function LinkLabel({ text, stagger = false }: { text: string; stagger?: boolean 
 	));
 }
 
-function HomeHero() {
+function HeroFlow({ covers }: { covers: readonly string[] }) {
+	const flow = useRef<HTMLDivElement>(null);
+	// The drift table lives inside the component so the animation
+	// declarations stay in the same region that applies them.
+	const drift = [
+		css({ animation: 'heroFlow 34s linear infinite' }),
+		css({ animation: 'heroFlow 45s linear infinite' }),
+		css({ animation: 'heroFlow 56s linear infinite' }),
+	];
+	useEffect(() => {
+		let frame = 0;
+		const update = () => {
+			frame = 0;
+			if (flow.current)
+				flow.current.style.transform = `translateY(${Math.round(window.scrollY * 0.14)}px)`;
+		};
+		const onScroll = () => {
+			if (!frame) frame = requestAnimationFrame(update);
+		};
+		update();
+		window.addEventListener('scroll', onScroll, { passive: true });
+		return () => {
+			window.removeEventListener('scroll', onScroll);
+			if (frame) cancelAnimationFrame(frame);
+		};
+	}, []);
+	if (!covers.length) return null;
+	const columns = ['first', 'second', 'third'].map((key, slot) => ({
+		key,
+		covers: Array.from(
+			{ length: Math.max(9, covers.length) },
+			(_, i) => covers[(i + slot) % covers.length],
+		),
+	}));
+	return (
+		<div
+			ref={flow}
+			aria-hidden="true"
+			className={css({
+				position: 'absolute',
+				insetBlock: '0',
+				// Parent-width basis, not `100vw` (Issue #1516 task 7):
+				// `100vw` counts the classic-scrollbar width and ignores
+				// the pet safe-area padding, so the layer stuck out on
+				// Windows and intermediate widths. `insetInline: 0`
+				// fills the header's own box — the header spans the
+				// full grid row while the hero text keeps the 800px
+				// measure — and can never exceed it.
+				insetInline: '0',
+				display: 'flex',
+				justifyContent: 'space-around',
+				gap: '6',
+				overflow: 'hidden',
+				pointerEvents: 'none',
+				opacity: '0.09',
+				willChange: 'transform',
+			})}
+			style={{
+				maskImage:
+					'linear-gradient(to bottom, transparent 0%, black 20%, black 75%, transparent 100%)',
+				WebkitMaskImage:
+					'linear-gradient(to bottom, transparent 0%, black 20%, black 75%, transparent 100%)',
+			}}
+		>
+			{columns.map((column, index) => (
+				<div
+					key={column.key}
+					className={cx(
+						css({
+							display: index === 2 ? { base: 'none', md: 'flex' } : 'flex',
+							flexDirection: 'column',
+							alignSelf: 'flex-start',
+							width: { base: '42vw', md: 'min(22vw, 280px)' },
+							flexShrink: '0',
+						}),
+						drift[index],
+					)}
+				>
+					{['first', 'second'].map((copy) => (
+						<div
+							key={copy}
+							className={css({
+								display: 'flex',
+								flexDirection: 'column',
+								gap: '4',
+								paddingBlockEnd: '4',
+							})}
+						>
+							{Array.from(column.covers, (src, i) => ({ src, key: `${src}-${i}` })).map(
+								({ src, key }) => (
+									<span
+										key={key}
+										style={{ backgroundImage: `url(${JSON.stringify(src)})` }}
+										className={css({
+											display: 'block',
+											width: '100%',
+											aspectRatio: '3 / 2',
+											backgroundPosition: 'center',
+											backgroundSize: 'cover',
+											borderRadius: 'md',
+											filter: 'grayscale(1) brightness(0.62)',
+										})}
+									/>
+								),
+							)}
+						</div>
+					))}
+				</div>
+			))}
+		</div>
+	);
+}
+
+function SocialIconLink({ link }: { link: (typeof socialLinks)[number] }) {
+	const label = `${link.title} ${link.description}`;
+	return (
+		<ControlLink
+			href={link.url}
+			target={link.external ? '_blank' : undefined}
+			rel={link.external ? 'noopener noreferrer' : undefined}
+			aria-label={label}
+			title={label}
+			className={css({
+				display: 'flex',
+				alignItems: 'center',
+				justifyContent: 'center',
+				width: '40px',
+				height: '40px',
+				flexShrink: 0,
+				borderRadius: 'md',
+				overflow: 'hidden',
+			})}
+		>
+			<span
+				data-btn-fill=""
+				aria-hidden="true"
+				className={css({
+					position: 'absolute',
+					borderRadius: 'full',
+					backgroundColor: 'bg.subtle',
+					opacity: '0',
+					pointerEvents: 'none',
+				})}
+			/>
+			<span data-btn-icon="" className={css({ display: 'flex', position: 'relative' })}>
+				<BrandGlyph d={socialIcons[link.id]} size={20} />
+			</span>
+		</ControlLink>
+	);
+}
+
+function HomeHero({ background }: { background?: readonly string[] }) {
 	const { discordPresence } = Route.useLoaderData();
 	const hover = useControlHoverMotion({ displayType: true });
 	const { handle, firstName, lastName } = ABOUT_DATA.identity;
@@ -253,11 +456,12 @@ function HomeHero() {
 				position: 'relative',
 				display: 'grid',
 				minHeight:
-					'calc(100svh - var(--analytics-consent-offset, 0px) - clamp(3.75rem, 8svh, 5rem))',
+					'calc(100svh - var(--analytics-consent-offset, 0px) - clamp(6.5rem, 13svh, 8rem))',
 				paddingBlock: { base: '6', md: '10' },
 				fontFamily: 'sans',
 			})}
 		>
+			{background?.length ? <HeroFlow covers={background} /> : null}
 			<div
 				className={css({
 					position: 'relative',
@@ -267,7 +471,9 @@ function HomeHero() {
 					gridTemplateColumns: { base: 'minmax(0, 1fr)', md: 'minmax(0, auto) minmax(0, 1fr)' },
 					columnGap: '3',
 					rowGap: '4',
-					// The hero CONTENT re-applies the 800px column measure
+					// The header spans the full grid row so `HeroFlow`'s
+					// `insetInline: 0` layer bleeds to the viewport edges;
+					// the hero CONTENT re-applies the 800px column measure
 					// (`--gutter` inherits from the root) so text alignment
 					// stays identical to the other sections.
 					width: '{sizes.measure-fluid}',
@@ -306,11 +512,8 @@ function HomeHero() {
 					className={css({
 						display: 'flex',
 						alignItems: 'center',
-						marginInlineStart: { base: '80px', md: 'clamp(90px, 50vw - 330px, 122px)' },
-						maxWidth: {
-							base: 'calc(100% - 80px)',
-							md: 'calc(100% - clamp(90px, 50vw - 330px, 122px))',
-						},
+						marginInlineStart: { base: '70px', md: '78px' },
+						maxWidth: { base: 'calc(100% - 70px)', md: 'calc(100% - 78px)' },
 						minWidth: '0',
 						width: 'fit-content',
 						borderRadius: 'md',
@@ -322,8 +525,9 @@ function HomeHero() {
 						className={css({
 							position: 'absolute',
 							insetInlineEnd: { base: 'calc(100% + 4px)', md: 'calc(100% + 6px)' },
-							// The background disc fills the entire icon, including the area below the feet.
-							bottom: '0',
+							// The character's feet end at y=768 in the 1024-unit icon.
+							bottom: { base: '-18px', lg: '-20px' },
+							translate: '0 25%',
 							display: 'flex',
 							width: { base: '76px', md: 'clamp(84px, 50vw - 336px, 116px)' },
 							aspectRatio: '1',
@@ -377,15 +581,6 @@ function HomeHero() {
 						<span data-hero-name="" className={css(noteSansSm)}>
 							{' '}
 							<LinkLabel text={fullName} />
-						</span>
-						<span
-							className={css(noteSansSm, {
-								textDecoration: 'underline',
-								textUnderlineOffset: '0.2em',
-							})}
-						>
-							{' '}
-							自己紹介
 						</span>
 					</span>
 				</ControlLink>
@@ -454,10 +649,12 @@ function HomeHero() {
 						gridRow: { md: '1' },
 					})}
 				>
-					{ABOUT_LINKS.filter(({ id }) => ['x-tech', 'x-design', 'github'].includes(id)).map(
-						(link) => {
-							const purpose = xPurpose(link.id);
-							return (
+					{socialLinks
+						.filter((link) => link.id === 'x' || link.id === 'github')
+						.map((link) =>
+							link.id === 'x' ? (
+								<SocialIconLink key={link.id} link={link} />
+							) : (
 								<Button
 									key={link.id}
 									as="a"
@@ -466,20 +663,17 @@ function HomeHero() {
 									rel="noopener noreferrer"
 									variant="ghost"
 									size="sm"
-									aria-label={
-										purpose
-											? `${purpose} ${link.title} ${link.description}`
-											: `${link.title} ${link.description}`
-									}
-									icon={
-										<BrandGlyph d={link.id === 'github' ? socialIcons.github : X_PATH} size={14} />
-									}
+									aria-label={`${link.title} ${link.description}`}
+									className={css({
+										height: '40px',
+										'& [data-btn-icon]': { width: '20px', height: '20px' },
+									})}
+									icon={<BrandGlyph d={socialIcons.github} size={20} />}
 								>
-									{purpose ?? link.description}
+									{link.description}
 								</Button>
-							);
-						},
-					)}
+							),
+						)}
 				</nav>
 				<nav
 					aria-label="主なページ"
@@ -539,6 +733,7 @@ function HomeHero() {
 }
 
 function HomeFooter() {
+	const { counter } = Route.useLoaderData();
 	const linkLabel = (href: string) =>
 		href === '/privacy'
 			? 'プライバシー'
@@ -563,16 +758,21 @@ function HomeFooter() {
 		alignContent: 'start',
 		justifyItems: 'start',
 	});
+	const footerIdentityClass = css({
+		display: 'grid',
+		gridTemplateColumns: 'auto minmax(0, 1fr)',
+		alignItems: 'center',
+		gap: '3',
+	});
 	return (
 		<footer
 			className={css({
 				display: 'grid',
 				gridTemplateColumns: {
 					base: 'repeat(2, minmax(0, 1fr))',
-					md: 'minmax(0, auto) minmax(40px, 160px) minmax(0, auto) minmax(0, auto)',
+					md: 'minmax(0, 1fr) max-content max-content',
 				},
 				'& > *': { minWidth: '0' },
-				'& nav[aria-label]': { maxWidth: '100%', flexWrap: 'wrap' },
 				columnGap: { md: '8' },
 				rowGap: '4',
 				paddingBlockStart: '6',
@@ -591,22 +791,17 @@ function HomeFooter() {
 					gridColumn: { base: '1 / -1', md: 'auto' },
 				})}
 			>
-				<div
-					className={css({
-						display: 'flex',
-						alignItems: 'center',
-						gap: '3',
-						flexWrap: 'wrap',
-						maxWidth: '100%',
-					})}
-				>
+				<div className={footerIdentityClass}>
 					<ControlLink
 						href="/"
 						aria-label="ホーム"
 						className={css({
 							display: 'flex',
 							borderRadius: 'full',
-							'& svg': { width: { base: '12', md: '16' }, height: { base: '12', md: '16' } },
+							'& svg': {
+								width: { base: '48px', md: '64px' },
+								height: { base: '48px', md: '64px' },
+							},
 						})}
 					>
 						<ProfileIcon />
@@ -623,6 +818,7 @@ function HomeFooter() {
 					>
 						<ControlLink
 							href="/"
+							aria-label={ABOUT_DATA.identity.handle}
 							className={css({
 								fontWeight: '700',
 								fontSize: 'lg',
@@ -636,73 +832,22 @@ function HomeFooter() {
 						</ControlLink>
 						<nav
 							aria-label="SNS・ショップ"
-							className={css({ display: 'flex', flexWrap: 'wrap', alignItems: 'center' })}
+							className={css({ display: 'flex', alignItems: 'center' })}
 						>
-							{socialLinks.map((link) => {
-								const purpose = xPurpose(link.id);
-								if (purpose || link.id === 'booth') {
-									return (
-										<Button
-											key={link.id}
-											as="a"
-											href={link.url}
-											target="_blank"
-											rel="noopener noreferrer"
-											variant="ghost"
-											size="sm"
-											aria-label={
-												purpose
-													? `${purpose} ${link.title} ${link.description}`
-													: `${link.title} ${link.description}`
-											}
-											icon={<BrandGlyph d={socialIcons[link.id]} size={16} />}
-										>
-											{purpose ?? link.title}
-										</Button>
-									);
-								}
-								return (
-									<ControlLink
-										key={link.id}
-										href={link.url}
-										target="_blank"
-										rel="noopener noreferrer"
-										aria-label={link.title}
-										title={link.title}
-										className={css({
-											display: 'grid',
-											placeItems: 'center',
-											width: '10',
-											height: '10',
-											borderRadius: 'md',
-											overflow: 'hidden',
-										})}
-									>
-										<span
-											data-btn-fill=""
-											aria-hidden="true"
-											className={css({
-												position: 'absolute',
-												borderRadius: 'full',
-												backgroundColor: 'bg.subtle',
-												opacity: '0',
-												pointerEvents: 'none',
-											})}
-										/>
-										<span
-											data-btn-icon=""
-											className={css({ display: 'flex', position: 'relative' })}
-										>
-											<BrandGlyph d={socialIcons[link.id]} size={20} />
-										</span>
-									</ControlLink>
-								);
-							})}
+							{socialLinks.map((link) => (
+								<SocialIconLink key={link.id} link={link} />
+							))}
 						</nav>
 					</div>
 				</div>
+				<div className={css({ marginBlockStart: 'auto' })}>
+					<Suspense fallback={<CounterTile compact data={unavailableCounter()} />}>
+						<Await promise={counter}>
+							{(value) => <CounterTile compact data={value ?? unavailableCounter()} />}
+						</Await>
+					</Suspense>
+				</div>
 			</div>
-			<div aria-hidden="true" className={css({ display: { base: 'none', md: 'block' } })} />
 			<nav aria-label="サイト内ページ" className={css({ display: 'contents' })}>
 				{linkGroups.map((group) => (
 					<div key={group[0]} className={linkColumnClass}>
@@ -714,48 +859,676 @@ function HomeFooter() {
 	);
 }
 
+type HomeWork = Awaited<ReturnType<typeof listHomeWorks>>[number];
+
+const workFrame = css({
+	'& [data-work-frame]': {
+		position: 'relative',
+		_after: {
+			content: '""',
+			position: 'absolute',
+			inset: '-50%',
+			pointerEvents: 'none',
+			backgroundImage:
+				'linear-gradient(to bottom right, transparent 45%, rgba(255,255,255,0.28) 50%, transparent 53%)',
+			opacity: 0,
+		},
+	},
+	'& [data-work-color]': {
+		position: 'absolute',
+		inset: '0',
+		pointerEvents: 'none',
+		// The outer mask clears toward the bottom right while the inner reveal finishes.
+		clipPath: 'polygon(100% 100%, 100% 100%, 100% 100%)',
+		transition: 'clip-path {durations.mask} {easings.sweep}',
+	},
+	'& [data-work-color] img': {
+		clipPath: 'polygon(0 0, 0 0, 0 0)',
+		transition: 'clip-path 0s 320ms',
+	},
+	_hover: {
+		'& [data-work-color]': {
+			clipPath: 'polygon(100% 100%, -100% 100%, 100% -100%)',
+			transition: 'none',
+		},
+		'& [data-work-color] img': {
+			clipPath: 'polygon(0 0, 200% 0, 0 200%)',
+			transition: 'clip-path {durations.sweep} {easings.sweep}',
+		},
+		'& [data-work-frame]:not([data-btn-char])': { translate: '0 -3px' },
+	},
+	'& [data-work-frame]:not([data-btn-char])': {
+		transition: 'translate {durations.spring} {easings.spring}',
+	},
+	_active: { '& [data-work-frame]': { translate: '0 0' } },
+});
+
+function WorkCover({ work, thumbnail = false }: { work: HomeWork; thumbnail?: boolean }) {
+	const [failed, setFailed] = useState(false);
+	if (!work.cover || failed)
+		return (
+			<span
+				data-cover-title=""
+				className={css(noteSansSm, { overflowWrap: 'anywhere', textWrap: 'pretty' })}
+			>
+				{work.title}
+			</span>
+		);
+	const image = {
+		src: work.cover,
+		loading: 'lazy',
+		decoding: 'async',
+		className: css({
+			display: 'block',
+			width: '100%',
+			height: '100%',
+			objectFit: thumbnail ? 'cover' : 'contain',
+		}),
+	} as const;
+	return (
+		<>
+			<img
+				{...image}
+				alt={work.title}
+				ref={(element) => {
+					if (element?.complete && !element.naturalWidth) setFailed(true);
+				}}
+				style={{ filter: 'grayscale(1)' }}
+				onError={() => setFailed(true)}
+			/>
+			<span data-work-color="">
+				<img {...image} alt="" aria-hidden="true" />
+			</span>
+		</>
+	);
+}
+
+function WorkLink({
+	work,
+	duplicate,
+	selected,
+}: { work: HomeWork; duplicate: boolean; selected: boolean }) {
+	return (
+		<ControlLink
+			pop={false}
+			href={`/portfolio/${work.slug}`}
+			aria-label={work.title}
+			aria-hidden={duplicate || undefined}
+			data-current-work={selected || undefined}
+			tabIndex={duplicate ? -1 : undefined}
+			className={cx(
+				workFrame,
+				controlMotionClass,
+				css({
+					display: 'grid',
+					alignContent: 'start',
+					minWidth: '0',
+					scrollSnapAlign: 'center',
+					gridTemplateColumns: 'minmax(0, 1fr)',
+					_hover: {
+						'& [data-work-frame]::after': {
+							animation: 'workColorSweep {durations.sweep} {easings.sweep}',
+						},
+					},
+				}),
+			)}
+		>
+			<span
+				data-work-frame=""
+				className={css({
+					display: 'grid',
+					placeItems: 'center',
+					gridTemplateRows: 'minmax(0, 1fr)',
+					gridTemplateColumns: 'minmax(0, 1fr)',
+					overflow: 'hidden',
+					aspectRatio: { base: '4 / 3', md: '16 / 9' },
+					'@media (scripting: none)': {
+						aspectRatio: 'auto',
+						'& > img': { height: 'auto' },
+						'& [data-work-color]': { display: 'none' },
+					},
+					width: '100%',
+					backgroundColor: 'bg.surface',
+					borderRadius: 'md',
+				})}
+			>
+				<WorkCover work={work} />
+			</span>
+		</ControlLink>
+	);
+}
+
+function WorkCaption({ work }: { work: HomeWork }) {
+	const caption = useRef<HTMLDivElement>(null);
+	const shown = useRef(work.slug);
+	useEffect(() => {
+		// The caption must NOT remount on work change: the subtree holds
+		// tabbable links, and a remount drops keyboard focus held inside
+		// it. Replay the heroDetail one-shot on the stable node instead —
+		// the same visual, without the focus loss.
+		if (shown.current === work.slug) return;
+		shown.current = work.slug;
+		const element = caption.current;
+		if (!element) return;
+		element.style.animation = 'none';
+		void element.offsetHeight;
+		element.style.animation = '';
+	}, [work.slug]);
+	return (
+		<div
+			ref={caption}
+			data-work-caption=""
+			className={css({
+				width: 'fit-content',
+				maxWidth: 'min({sizes.measure}, var(--slide), 100% - 2 * var(--gutter))',
+				marginInline: 'auto',
+				display: 'flex',
+				alignItems: 'center',
+				minHeight: '9',
+				gap: { base: '2', md: '4' },
+				flexWrap: 'wrap',
+				justifyContent: 'center',
+				rowGap: '1',
+				animation: 'heroDetail 220ms ease-out backwards',
+			})}
+		>
+			<ControlLink
+				href={`/portfolio/${work.slug}`}
+				aria-label={work.title}
+				title={work.title}
+				className={css({
+					minWidth: '0',
+					maxWidth: '100%',
+					overflowWrap: 'anywhere',
+					textWrap: 'balance',
+					fontSize: 'md',
+					fontWeight: '600',
+					lineHeight: '1.6',
+					_hover: { textDecoration: 'underline', textUnderlineOffset: '0.2em' },
+				})}
+			>
+				<span>
+					<LinkLabel text={work.title} />
+				</span>
+			</ControlLink>
+			{work.description && (
+				<p
+					title={work.description}
+					className={css(noteSansSm, {
+						minWidth: '0',
+						overflowWrap: 'anywhere',
+						display: work.links.length ? { base: 'none', sm: 'block' } : 'block',
+					})}
+				>
+					{work.description}
+				</p>
+			)}
+			{work.links.length > 0 && (
+				// Not a ScrollRegion: `flexWrap` means this row can never
+				// overflow, so it is a named landmark, not a scroll box —
+				// a tabindex here would add a Tab stop whose sequential
+				// focus wraps back onto the region (SC 2.4.3 flake).
+				// biome-ignore lint/a11y/useSemanticElements: `<section>` would be the semantic element, but the keyboard-walk contract admits only interactive tags on a Tab stop — `role="region"` keeps the landmark on an allowed tag.
+				<div
+					role="region"
+					aria-label={`${work.title} の関連リンク`}
+					className={css({
+						display: 'flex',
+						gap: '1',
+						maxWidth: '100%',
+						flexWrap: 'wrap',
+						justifyContent: 'center',
+						flexShrink: '0',
+					})}
+				>
+					{work.links.map(({ href, label, showLabelOnMobile }) => {
+						const icon = label === 'X' ? X_PATH : socialIcons[label.toLowerCase()];
+						return (
+							<ControlLink
+								key={href}
+								href={href}
+								target="_blank"
+								rel="noopener noreferrer"
+								aria-label={label}
+								title={label}
+								className={css({
+									display: 'inline-flex',
+									alignItems: 'center',
+									justifyContent: 'center',
+									gap: '1',
+									flexShrink: '0',
+									minWidth: '9',
+									height: '9',
+									paddingInline: '2',
+									borderRadius: 'md',
+									fontSize: 'sm',
+									fontWeight: '600',
+									_hover: { backgroundColor: 'bg.subtle' },
+									_focusVisible: { outlineOffset: '-2px' },
+								})}
+							>
+								<span data-btn-icon="" className={css({ display: 'flex' })}>
+									{icon ? (
+										<BrandGlyph d={icon} size={16} />
+									) : (
+										<MaterialSymbol
+											d={ARROW_FORWARD_PATH}
+											size={16}
+											className={css({ rotate: '-45deg' })}
+										/>
+									)}
+								</span>
+								{label !== 'X' && (
+									<span
+										className={css({
+											display: showLabelOnMobile ? 'block' : { base: 'none', lg: 'block' },
+											overflow: 'hidden',
+										})}
+									>
+										<LinkLabel text={label} />
+									</span>
+								)}
+							</ControlLink>
+						);
+					})}
+				</div>
+			)}
+		</div>
+	);
+}
+
+function slideLeft(row: HTMLElement, slot: number) {
+	const slide = row.children[slot];
+	if (!slide) return 0;
+	const box = slide.getBoundingClientRect();
+	return (
+		row.scrollLeft +
+		box.left +
+		box.width / 2 -
+		row.getBoundingClientRect().left -
+		row.clientWidth / 2
+	);
+}
+
+function scrollIndexOf(row: HTMLElement, buffer: number, count: number) {
+	const slot = Array.from(row.children).reduce(
+		(best, _, i) =>
+			Math.abs(slideLeft(row, i) - row.scrollLeft) < Math.abs(slideLeft(row, best) - row.scrollLeft)
+				? i
+				: best,
+		0,
+	);
+	const position = slot - buffer;
+	return { position, index: ((position % count) + count) % count };
+}
+
+function WorkThumbnail({
+	work,
+	index,
+	selected,
+	onSelect,
+}: {
+	work: HomeWork;
+	index: number;
+	selected: boolean;
+	onSelect: () => void;
+}) {
+	const hover = useControlHoverMotion({ frameTravel: true });
+	return (
+		<button
+			type="button"
+			ref={hover.rootRef}
+			onPointerEnter={hover.onPointerEnter}
+			onPointerLeave={hover.onPointerLeave}
+			aria-label={work.title}
+			aria-current={selected ? 'true' : undefined}
+			onClick={onSelect}
+			className={cx(
+				workFrame,
+				css({
+					flex: 'none',
+					width: 'var(--thumb)',
+					aspectRatio: '4 / 3',
+					'&:has([data-cover-title])': {
+						opacity: 1,
+						width: 'max-content',
+						maxWidth: '100%',
+						aspectRatio: 'auto',
+						minHeight: 'calc(var(--thumb) * 0.75)',
+					},
+					scrollSnapAlign: 'center',
+					border: 'none',
+					padding: '0',
+					borderRadius: 'sm',
+					backgroundColor: 'transparent',
+					cursor: 'pointer',
+					opacity: 0.65,
+					_focusVisible: focusRing,
+					_hover: {
+						opacity: 1,
+						'& [data-work-frame]::after': {
+							animation: 'workColorSweep {durations.sweep} {easings.sweep}',
+						},
+					},
+					'&[aria-current]': { opacity: 1 },
+					'&[aria-current] [data-work-frame]': {
+						outline: '2px solid',
+						outlineColor: 'text.default',
+						outlineOffset: '2px',
+					},
+					animation: 'heroDetail 310ms ease-out backwards',
+				}),
+			)}
+			style={{ animationDelay: `${Math.min(index, 5) * 35}ms` }}
+		>
+			<span
+				data-work-frame=""
+				data-btn-char=""
+				className={css({
+					pointerEvents: 'none',
+					display: 'block',
+					'&:has([data-cover-title])': {
+						display: 'grid',
+						placeItems: 'center',
+						paddingInline: '2',
+					},
+					width: '100%',
+					height: '100%',
+					overflow: 'hidden',
+					borderRadius: 'sm',
+					backgroundColor: 'bg.surface',
+				})}
+			>
+				<WorkCover work={work} thumbnail />
+			</span>
+		</button>
+	);
+}
+
+function WorkGallery({ works }: { works: readonly HomeWork[] }) {
+	const track = useRef<HTMLDivElement>(null);
+	const map = useRef<HTMLDivElement>(null);
+	const wrapTimer = useRef<number>(undefined);
+	const [current, setCurrent] = useState(0);
+	const count = works.length;
+	// One extra neighbour beyond each end keeps both edges filled during a wrap.
+	// Until scroll synchronisation is available, show exactly the work
+	// described by the caption and ordinary links to the other works.
+	const [interactive, setInteractive] = useState(false);
+	useEffect(() => {
+		const strip = map.current;
+		const enable = () => {
+			if (!strip?.contains(document.activeElement)) setInteractive(true);
+		};
+		enable();
+		const leave = (event: FocusEvent) => {
+			if (!(event.relatedTarget instanceof Node && strip?.contains(event.relatedTarget)))
+				setInteractive(true);
+		};
+		strip?.addEventListener('focusout', leave);
+		return () => strip?.removeEventListener('focusout', leave);
+	}, []);
+	const buffer = interactive && count > 1 ? 2 : 0;
+	const slides = interactive
+		? [...works.slice(count - buffer), ...works, ...works.slice(0, buffer)]
+		: works.slice(0, 1);
+	useLayoutEffect(() => {
+		const row = track.current;
+		const strip = map.current;
+		if (!row || !strip || count < 2 || !buffer) return;
+		let width = row.clientWidth;
+		let shownIndex = 0;
+		const sync = () => {
+			if (row.clientWidth !== width) return;
+			window.clearTimeout(wrapTimer.current);
+			const { position, index } = scrollIndexOf(row, buffer, count);
+			// A related site can disappear on the next slide. Move focus to
+			// the stable title link before swapping the destinations, without
+			// pulling the deck back to the old item or scrolling the page.
+			const caption = document.activeElement?.closest('[data-work-caption]');
+			if (caption && row.parentElement?.contains(caption) && index !== shownIndex) {
+				caption.querySelector<HTMLAnchorElement>('a')?.focus({ preventScroll: true });
+			}
+			shownIndex = index;
+			setCurrent(index);
+			if (position !== index) {
+				wrapTimer.current = window.setTimeout(() => {
+					row.scrollTo({ left: slideLeft(row, buffer + index), behavior: 'instant' });
+				}, 140);
+			}
+		};
+		const centerSlide = (slot: number) => {
+			width = row.clientWidth;
+			row.scrollTo({ left: slideLeft(row, slot), behavior: 'instant' });
+			sync();
+		};
+		// Tab can reach the caption before the next scroll event. Select the
+		// focused slide now, even when the browser only reveals part of it.
+		const focusSlide = (event: FocusEvent) => {
+			const link = event.target;
+			if (
+				!(link instanceof HTMLAnchorElement) ||
+				link.parentElement !== row ||
+				link.tabIndex < 0 ||
+				!link.matches(':focus-visible')
+			)
+				return;
+			centerSlide(Array.from(row.children).indexOf(link));
+		};
+		const moveSelection = (event: KeyboardEvent) => {
+			const step = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
+			if (!step || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+			const target = event.target;
+			const fromThumb = target instanceof HTMLButtonElement && target.parentElement === strip;
+			if (event.currentTarget === strip && !fromThumb) return;
+			event.preventDefault();
+			const from = fromThumb ? Array.from(strip.children).indexOf(target) : shownIndex;
+			const index = (from + step + count) % count;
+			centerSlide(buffer + index);
+			const selected = fromThumb
+				? strip.children[index]
+				: target instanceof HTMLAnchorElement
+					? row.children[buffer + index]
+					: null;
+			if (selected instanceof HTMLElement) selected.focus({ preventScroll: true });
+		};
+		const resize = new ResizeObserver(() => {
+			if (row.clientWidth !== width) centerSlide(buffer + shownIndex);
+		});
+		centerSlide(buffer);
+		resize.observe(row);
+		row.addEventListener('scroll', sync);
+		row.addEventListener('focusin', focusSlide);
+		row.addEventListener('keydown', moveSelection);
+		strip.addEventListener('keydown', moveSelection);
+		return () => {
+			window.clearTimeout(wrapTimer.current);
+			resize.disconnect();
+			row.removeEventListener('scroll', sync);
+			row.removeEventListener('focusin', focusSlide);
+			row.removeEventListener('keydown', moveSelection);
+			strip.removeEventListener('keydown', moveSelection);
+		};
+	}, [count, buffer]);
+	useEffect(() => {
+		if (!interactive) return;
+		const strip = map.current;
+		const item = strip?.children[current];
+		if (!strip || !(item instanceof HTMLElement)) return;
+		const center = (behavior: ScrollBehavior) =>
+			strip.scrollTo({
+				left: slideLeft(strip, current),
+				behavior,
+			});
+		center('smooth');
+		const resize = () => center('instant');
+		window.addEventListener('resize', resize);
+		return () => window.removeEventListener('resize', resize);
+	}, [current, interactive]);
+	return (
+		<section
+			id="works"
+			aria-labelledby="works-heading"
+			className={css({
+				'--slide': { base: '82%', md: 'min(68%, 1000px)' },
+				display: 'grid',
+				gridTemplateColumns: 'minmax(0, 1fr)',
+				gap: { base: '3', md: '5' },
+				animation: 'heroDetail 420ms ease-out 800ms backwards',
+			})}
+		>
+			<h2 id="works-heading" className={css({ srOnly: true })}>
+				作品
+			</h2>
+			<ScrollRegion
+				ref={map}
+				label="作品を選択"
+				className={css({
+					'--thumb': { base: '52px', md: '72px' },
+					'--slots': { base: '3', md: '5' },
+					position: 'relative',
+					display: 'flex',
+					gap: '8px',
+					width: 'max-content',
+					// Leave a partial thumbnail at each edge when the selection is centered.
+					maxWidth: 'min(100%, calc((var(--thumb) + 8px) * var(--slots) + var(--thumb) * 0.5))',
+					'&:has([data-cover-title]), &:has(> a)': {
+						maxWidth: 'min(100% - 2rem, {sizes.measure})',
+						scrollbarWidth: 'auto',
+					},
+					// The unenhanced rail contains titles of unequal width.
+					// Aim native focus scrolling at the centre, not the first
+					// visible pixel of a partly clipped title. Preserve the
+					// normal snap behaviour for the interactive thumbnails.
+					'&:has(> a)': {
+						scrollPadding: '0 calc(50% - 1px)',
+					},
+					marginInline: 'auto',
+					paddingBlock: '8px',
+					paddingInline: '4px',
+					scrollSnapType: 'x mandatory',
+					scrollbarWidth: 'none',
+				})}
+			>
+				{works.map((work, index) =>
+					interactive ? (
+						<WorkThumbnail
+							key={work.slug}
+							work={work}
+							index={index}
+							selected={index === current}
+							onSelect={() => {
+								const row = track.current;
+								if (!row) return;
+								window.clearTimeout(wrapTimer.current);
+								const adjacent = count > 2 && Math.abs(current - index) === count - 1;
+								const target = adjacent ? (index === 0 ? count : -1) : index;
+								row.scrollTo({
+									left: slideLeft(row, buffer + target),
+									behavior: 'smooth',
+								});
+							}}
+						/>
+					) : (
+						<ControlLink
+							key={work.slug}
+							href={`/portfolio/${work.slug}`}
+							aria-current={index === 0 ? 'true' : undefined}
+							aria-label={work.title}
+							title={work.title}
+							className={css({
+								display: 'inline-flex',
+								alignItems: 'center',
+								flexShrink: '0',
+								minHeight: 'calc(var(--thumb) * 0.75)',
+								maxWidth: '100%',
+								overflowWrap: 'anywhere',
+								scrollSnapAlign: 'center',
+								textDecoration: 'underline',
+							})}
+						>
+							{work.title}
+						</ControlLink>
+					),
+				)}
+			</ScrollRegion>
+			<ScrollRegion
+				ref={track}
+				label="作品ギャラリー"
+				className={css({
+					display: 'grid',
+					gridAutoFlow: 'column',
+					gridAutoColumns: '100%',
+					// A missing still is a short text link. Loaded neighbours
+					// should not reserve a full-bleed empty stage for it.
+					'&:has([data-current-work] [data-cover-title])': {
+						'& [data-work-frame]': {
+							aspectRatio: 'auto',
+							minHeight: '7rem',
+							paddingInline: '4',
+							'& > img': { maxHeight: '7rem' },
+						},
+						'& + [data-work-caption] > p': { display: 'none' },
+					},
+					width: '100%',
+					marginInline: 'auto',
+					paddingInline: 'calc((100% - var(--slide)) / 2)',
+					gap: { base: '3', md: '5' },
+					scrollSnapType: 'x mandatory',
+					scrollbarWidth: 'none',
+					paddingBlock: '1',
+					animation: 'heroDetail 380ms ease-out 180ms backwards',
+				})}
+			>
+				{slides.map((work, index) => {
+					const duplicate = index < buffer || index >= count + buffer;
+					const side = index < buffer ? 'before' : duplicate ? 'after' : 'work';
+					return (
+						<WorkLink
+							key={`${side}-${work.slug}`}
+							work={work}
+							duplicate={duplicate}
+							selected={index === current + buffer}
+						/>
+					);
+				})}
+			</ScrollRegion>
+			{works[current] && <WorkCaption work={works[current]} />}
+		</section>
+	);
+}
+
 function HomeRoute() {
+	const { works } = Route.useLoaderData();
+	// Keep the public reading grid. PetSprite yields to overlapping content at rest.
 	return (
 		<>
 			<SkipLink />
 			<main
 				id="main"
 				className={css(PAGE_MEASURE_GRID, {
-					'& > header': { gridColumn: '1 / -1' },
+					'& > #works, & > header': { gridColumn: '1 / -1' },
 					// Direct links are positioned before the consent bar measures
 					// itself. Keep the offscreen hero's footprint stable while a
 					// section is targeted, without forcing the reader to scroll.
 					'&:has(> section:target) > header': {
-						minHeight: 'calc(100svh - clamp(3.75rem, 8svh, 5rem))',
+						minHeight: 'calc(100svh - clamp(6.5rem, 13svh, 8rem))',
 					},
 				})}
 			>
-				<HomeHero />
+				<HomeHero background={works.flatMap((work) => (work.cover ? [work.cover] : []))} />
+				{works.length > 0 && <WorkGallery works={works} />}
 				<section id="github" aria-labelledby="github-heading" className={css(gridFlowGap3)}>
 					{/* Native picture dimensions reserve the bands even without JS.
 					    A direct visit must never depend on a hero animation finishing. */}
-					<h2 id="github-heading" className={css({ fontSize: 'md', fontWeight: 'bold' })}>
-						{github ? (
-							<a
-								href={github.url}
-								className={css({
-									display: 'inline-flex',
-									alignItems: 'center',
-									minHeight: '11',
-									textDecoration: 'underline',
-									textUnderlineOffset: '0.2em',
-								})}
-							>
-								{ABOUT_DATA.identity.handle} の GitHub（@{github.description}）
-							</a>
-						) : (
-							'GitHub'
-						)}
+					<h2 id="github-heading" className={css({ srOnly: true })}>
+						GitHub
 					</h2>
 					<ProfileBands />
 				</section>
 				<HomeFooter />
 			</main>
+			<PetCompanion />
 		</>
 	);
 }

@@ -174,7 +174,7 @@ interface PageMeasurement {
 	responsesBeforeLoad: number;
 	/** Inline SVG digit paths in the counter tile. */
 	digitSvgCount: number;
-	/** Grouped accessible name on the counter strip, or null when disabled. */
+	/** Grouped count, disabled marker, or null on pages without the counter. */
 	digitStripName: string | null;
 	loadedImageCount: number | null;
 	responseCount: number;
@@ -197,6 +197,7 @@ interface PageMeasurement {
 	mediaResponses: RecordedResponse[];
 	mediaBytes: number;
 	totalBytes: number;
+	documentImgTags: string[];
 	imgTags: string[];
 	iframeSrcs: (string | null)[];
 	/** `<video>` / `<audio>` sources in the live DOM, post-hydration. */
@@ -369,8 +370,14 @@ async function measure(
 			)
 		: null;
 
-	await page.goto(path, { waitUntil: 'load' });
+	const navigation = await page.goto(path, { waitUntil: 'load' });
+	if (!navigation) throw new Error('Missing navigation response');
 	const responsesBeforeLoad = responses.length;
+	const documentImgTags = await page.evaluate(
+		(html) =>
+			Array.from(new DOMParser().parseFromString(html, 'text/html').images, (img) => img.outerHTML),
+		await navigation.text(),
+	);
 
 	if (artifactResponse) {
 		await artifactResponse;
@@ -398,7 +405,9 @@ async function measure(
 	const videoSrcs = await embeddedMediaSrcs(page, 'video');
 	const audioSrcs = await embeddedMediaSrcs(page, 'audio');
 	const embeddedMediaCount = iframeSrcs.length + videoSrcs.length + audioSrcs.length;
-	const digitStrip = page.locator(`${COUNTER_TILE} [role="img"]`);
+	const digitStrip = page.locator(
+		`${COUNTER_TILE} [role="img"], ${COUNTER_TILE} [aria-label="counter disabled"]`,
+	);
 	const digitSvgCount = await page.locator(`${COUNTER_TILE} svg[data-digit-construction]`).count();
 	const digitStripCount = await digitStrip.count();
 	const digitStripName = digitStripCount === 0 ? null : await digitStrip.getAttribute('aria-label');
@@ -430,6 +439,7 @@ async function measure(
 		mediaResponses: responses.filter(isMedia),
 		mediaBytes: responses.filter(isMedia).reduce((sum, response) => sum + response.bytes, 0),
 		totalBytes: responses.reduce((sum, response) => sum + response.bytes, 0),
+		documentImgTags,
 		imgTags,
 		iframeSrcs,
 		videoSrcs,
@@ -474,24 +484,19 @@ test.describe('lazy media / iframe waterfall (Issue #487)', () => {
 		expect(home.audioSrcs).toEqual([]);
 
 		// 3. Every image states its loading mode.
+		expect(home.documentImgTags.length).toBeGreaterThan(0);
+		for (const tag of home.documentImgTags) {
+			expect(tag).toMatch(/loading="(lazy|eager)"/);
+		}
 		for (const tag of home.imgTags) {
 			expect(tag).toMatch(/loading="(lazy|eager)"/);
 		}
 
-		// 4. Digit-strip behaviour. Issue #1781 removed the access counter
-		//    tile from Home, so the strip never renders here; the count
-		//    stays zero and the measurement records that. The markup rule
-		//    for an enabled counter is pinned by
-		//    `tests/contract/media/lazy.test.ts`, which binds a dummy key
-		//    in the workerd pool.
+		// 4. The compact counter uses inline digits or a labelled disabled state.
 		if (home.digitSvgCount === 0) {
-			test.info().annotations.push({
-				type: 'note',
-				description:
-					'Issue #1781 removed the home access counter: the digit strip is not rendered, so the SVG counter rules have nothing to measure',
-			});
+			expect(home.digitStripName).toBe('counter disabled');
 		} else {
-			expect(home.digitSvgCount).toBe(7);
+			expect(home.digitSvgCount).toBeGreaterThanOrEqual(7);
 			expect(home.digitStripName).toMatch(/page views$/);
 		}
 
@@ -514,28 +519,24 @@ test.describe('lazy media / iframe waterfall (Issue #487)', () => {
 			reportKey: 'home-before',
 		});
 
-		if (before.digitSvgCount === 0) {
-			test.info().annotations.push({
-				type: 'note',
-				description: 'Issue #1781 removed the home access counter: no A/B leg to compare',
-			});
-			await testInfo.attach('lazy-media-home-before', {
-				body: JSON.stringify(before, null, 2),
-				contentType: 'application/json',
-			});
-			return;
-		}
-
 		// The control markup really did lose both attributes #487
 		// added (`loading` AND `decoding`) — otherwise the "before"
 		// leg would still be partly the post-#487 document and the
-		// byte delta would understate the markup cost.
+		// byte delta would understate the markup cost. Hydration adds
+		// gallery images that were never subject to the response rewrite.
+		expect(before.documentImgTags.length).toBeGreaterThan(0);
 		expect(
-			before.imgTags.every((tag) => !tag.includes('loading=') && !tag.includes('decoding=')),
+			before.documentImgTags.every(
+				(tag) => !tag.includes('loading=') && !tag.includes('decoding='),
+			),
 		).toBe(true);
 
-		expect(before.digitSvgCount).toBe(7);
-		expect(before.digitStripName).toMatch(/page views$/);
+		if (before.digitSvgCount === 0) {
+			expect(before.digitStripName).toBe('counter disabled');
+		} else {
+			expect(before.digitSvgCount).toBeGreaterThanOrEqual(7);
+			expect(before.digitStripName).toMatch(/page views$/);
+		}
 
 		await testInfo.attach('lazy-media-home-before', {
 			body: JSON.stringify(before, null, 2),

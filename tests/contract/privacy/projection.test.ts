@@ -11,6 +11,7 @@ import {
 	resetDocumentAnalyticsConsentForTests,
 	setDocumentAnalyticsConsent,
 } from '../../../src/editorial/measurement/consent.ts';
+import snapshot from '../../../src/portfolio/notion/snapshot.json' with { type: 'json' };
 import {
 	PRIVATE_OWNER_RECORD,
 	PUBLIC_FALLBACK_PROJECTION,
@@ -117,6 +118,9 @@ import { applyReactionsSchema } from '../fixtures/reactions-d1.ts';
 const PUBLIC_FIXTURE_SLUG = 'ugoita';
 const PRIVATE_FIXTURE_SLUG = 'reel-2025';
 const PUBLIC_FIXTURE_TITLE = 'Fixture Public Project';
+const publicRecord = snapshot.records.find((record) => record.slug === PUBLIC_FIXTURE_SLUG);
+if (!publicRecord) throw new Error('Missing public CMS fixture');
+const publishedTitle = publicRecord.title;
 const PRIVATE_EVENT = PRIVATE_OWNER_RECORD.events[0];
 
 /**
@@ -304,7 +308,8 @@ describe('a private publication record is suppressed on the projection that ship
 		const res = await SELF.fetch('https://example.com/portfolio');
 		expect(res.status).toBe(200);
 		const html = await res.text();
-		expect(html).toContain(PUBLIC_FIXTURE_TITLE);
+		expect(html).toContain(publishedTitle);
+		expect(html).not.toContain(PUBLIC_FIXTURE_TITLE);
 		expect(html).not.toContain(PRIVATE_EVENT.eventTitle);
 		expect(html).not.toContain(PRIVATE_EVENT.venue);
 		expect(formatLeaks(findTextLeaks(html))).toBe('no owner-unapproved data found');
@@ -314,7 +319,8 @@ describe('a private publication record is suppressed on the projection that ship
 		const res = await SELF.fetch(`https://example.com/portfolio/${PUBLIC_FIXTURE_SLUG}`);
 		expect(res.status).toBe(200);
 		const html = await res.text();
-		expect(html).toContain(PUBLIC_FIXTURE_TITLE);
+		expect(html).toContain(publishedTitle);
+		expect(html).not.toContain(PUBLIC_FIXTURE_TITLE);
 		expect(formatLeaks(findTextLeaks(html))).toBe('no owner-unapproved data found');
 	}, 30_000);
 

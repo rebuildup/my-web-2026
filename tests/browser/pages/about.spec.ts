@@ -139,9 +139,7 @@ test.describe('about — Home → About CTA (priority loop)', () => {
 		await expect(cta).toBeVisible();
 		await expect(cta).toHaveAttribute('href', '/about');
 		await expect(cta).toHaveAccessibleName('samuido Yusuke Kimura 自己紹介');
-		expect((await cta.innerText()).replace(/\s+/g, ' ').trim()).toBe(
-			'samuido Yusuke Kimura 自己紹介',
-		);
+		expect((await cta.innerText()).replace(/\s+/g, ' ').trim()).toBe('samuido Yusuke Kimura');
 	});
 
 	test('clicking the Home CTA navigates to /about', async ({ page }) => {

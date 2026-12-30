@@ -774,16 +774,28 @@ describe('portfolio — CMS merge (Issue #765)', () => {
 			await seedOne('cms-one', { display_order: 20 });
 			await seedOne('d1-z', { display_order: 30 });
 			const loader = createD1PortfolioLoader(env, {
-				cmsProjects: [cmsProject({ displayOrder: 15 })],
+				cmsProjects: [
+					cmsProject({
+						displayOrder: 15,
+						title: 'Updated work',
+						bodyBlocks: [{ type: 'paragraph', markdown: 'Current body.' }],
+					}),
+				],
 			});
 			expect(await loader.loadPortfolioAdjacent('d1-a')).toEqual({
 				prev: null,
-				next: { slug: 'cms-one', title: expect.any(String) },
+				next: { slug: 'cms-one', title: 'Updated work' },
 			});
 			expect(await loader.loadPortfolioAdjacent('cms-one')).toEqual({
 				prev: { slug: 'd1-a', title: expect.any(String) },
 				next: { slug: 'd1-z', title: expect.any(String) },
 			});
+			expect((await loader.loadPortfolioProject('cms-one'))?.title).toBe('Updated work');
+			expect(
+				(await loader.listPortfolioProjects()).projects.find(
+					(project) => project.slug === 'cms-one',
+				)?.title,
+			).toBe('Updated work');
 		});
 
 		it('publishes the URL once in the index', async () => {

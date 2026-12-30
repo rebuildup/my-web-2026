@@ -5,10 +5,11 @@ import { FacetSchema, PORTFOLIO_FACETS, SlugSchema } from '../data/schema.ts';
 /**
  * Notion CMS snapshot contract (Issue #765).
  *
- * The Worker never calls Notion. A one-off build-time step reads the
- * database, maps each page to a record here, and writes
- * `generated/snapshot.json`, which the reader validates before any of it
- * can reach a public surface. Three rules make that safe:
+ * The Worker never calls Notion. Offline ingest maps pages into
+ * `snapshot.json`, which the reader validates before publication.
+ * Scheduled reads may refresh existing published page IDs and slugs
+ * without publishing new pages or uploading media (Issue #1787).
+ * Three rules make that safe:
  *
  *   1. **The reader is the gate, not the writer.** The ingest script is a
  *      convenience; a stale, hand-edited or partially-written file must

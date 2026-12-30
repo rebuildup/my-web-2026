@@ -14,14 +14,11 @@ import type { PortfolioProject } from '../data/schema.ts';
  * ADR-0018 §2.7 / ADR-0019 §2.6 own the collision rule and it is
  * unchanged: one slug = one URL = one card, and the row's IDENTITY —
  * id, ordering keys, visibility, status, evidence status — stays
- * D1's. What the CMS record supplies is AUTHORING: the six section
- * bodies, the recorded role, the links, and media the ingest uploaded
- * without a D1 row. The transitional text migration wrote empty
- * section bodies into every legacy D1 row, so "D1 wins" used to render
- * the lossy copy and the authoring content never reached the page.
+ * D1's, including `updatedAt` used in pagination cursors. The CMS
+ * supplies the body, recorded role, links, and media. A v2 record also
+ * supplies the title, summary and technologies.
  *
- * Field rules (each mirrors "CMS non-empty wins, an empty CMS value
- * never erases a stored one"):
+ * Fallback rules:
  *
  *   - the six section bodies: the CMS value when it is non-empty,
  *     else the D1 value.
@@ -36,12 +33,9 @@ import type { PortfolioProject } from '../data/schema.ts';
  *     came out empty is filled from the record of the same slug
  *     (Issue #1008). When both are empty the project genuinely has no
  *     links — no store can supply one.
- *   - media: a UNION keyed by `r2Key`, D1 rows first. The two stores
- *     mostly name the same objects; the CMS-only keys
- *     (`portfolio/notion/*`) are exactly the images the ingest
- *     uploaded without a D1 row. The cover stays whatever D1 curated;
- *     a D1 row with no cover takes the CMS cover through the union's
- *     `isCover` flag.
+ *   - media: a union keyed by `r2Key`. A v2 CMS cover makes the CMS
+ *     media authoritative; any remaining D1 images are appended
+ *     without their cover flag. Otherwise D1 rows come first.
  *
  * This module is deliberately free of `env` and binding types so the
  * operator verifier (`scripts/verify/portfolio.mjs`) can run the SAME
@@ -88,6 +82,13 @@ export function mergeCmsAuthoring(d1: PortfolioProject, cms: PortfolioProject): 
 	};
 	return {
 		...d1,
+		...(cms.bodyBlocks
+			? {
+					title: cms.title,
+					summary: cms.summary,
+					technologies: cms.technologies,
+				}
+			: {}),
 		// `motivationMd` is non-nullable in the contract; a dumped
 		// motivation collapses to '' (the renderer omits empty bodies).
 		motivationMd: section(cms.motivationMd, d1.motivationMd) ?? '',
@@ -98,7 +99,15 @@ export function mergeCmsAuthoring(d1: PortfolioProject, cms: PortfolioProject): 
 		retrospectiveMd: section(cms.retrospectiveMd, d1.retrospectiveMd),
 		role: cms.role || d1.role,
 		links,
-		media: [...d1.media, ...cmsOnlyMedia],
+		media:
+			cms.bodyBlocks && cms.media.some((media) => media.isCover)
+				? [
+						...cms.media,
+						...d1.media
+							.filter((media) => !cms.media.some((item) => item.r2Key === media.r2Key))
+							.map((media) => ({ ...media, isCover: false })),
+					]
+				: [...d1.media, ...cmsOnlyMedia],
 		// Issue #1473 — the v2 ordered body is authoring content like the
 		// section fields: a CMS record that carries one wins outright
 		// (its body already contains everything the author wrote, so a

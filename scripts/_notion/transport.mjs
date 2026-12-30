@@ -1,9 +1,9 @@
 /**
  * Notion API reads for the portfolio sync (Issue #765).
  *
- * This module owns the reads the portfolio snapshot needs and runs at
- * **build time only** — the Worker never imports it and never holds the
- * token. The shape mirrors `scripts/_project/introduction.mjs`, which
+ * This module owns reads for the offline portfolio ingest. The Worker
+ * never imports it and never holds the token. The shape mirrors
+ * `scripts/_project/introduction.mjs`, which
  * established the same split for the GitHub README sync: one module owns the
  * outbound request, the CLI owns the decision.
  *
@@ -11,7 +11,7 @@
  * one-shot write CLI (`scripts/write-portfolio/to-notion.mjs`, Issue #814)
  * reuses the API constants and the credential readers exported here and
  * owns its own write requests: a single deliberate write is a different
- * obligation from a build-time read, so the two do not share a request
+ * obligation from an offline read, so the two do not share a request
  * path. That CLI also runs outside the Worker and never ships.
  *
  * Three rules that are not negotiable here:
@@ -21,8 +21,8 @@
  *      raises carries a status code and a short reason, never a response
  *      body and never a request header.
  *   2. **A transport failure is an outage, not a content decision.** The
- *      caller records an `unavailable` snapshot and keeps the last known
- *      records; nothing here invents an empty database.
+ *      caller either preserves the snapshot unchanged or records
+ *      `unavailable` with the last known records.
  *   3. **Pagination is bounded.** A page that keeps returning `has_more` is
  *      a bug or an adversarial response, not something to follow forever.
  *
@@ -286,6 +286,7 @@ export async function fetchNotionPortfolio({
 	fetchImpl = globalThis.fetch,
 	version,
 	maxPages = 200,
+	pageIds = null,
 }) {
 	let idKind = 'database';
 	let targetId = databaseId;
@@ -324,6 +325,7 @@ export async function fetchNotionPortfolio({
 		// section text is empty and the properties carry the entry.
 		const pageId = typeof page?.id === 'string' ? page.id : null;
 		if (pageId === null) throw new NotionTransportError('a query result had no id');
+		if (pageIds && !pageIds.has(pageId)) continue;
 		const blocks = await fetchBlockChildren({ blockId: pageId, token, fetchImpl, version });
 		documents.push({ page, blocks });
 	}

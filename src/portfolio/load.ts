@@ -246,18 +246,20 @@ async function loadPortfolioAdjacentImpl(
 					'slug' | 'title' | 'pinned' | 'display_order' | 'updated_at' | 'id'
 				>
 			>();
+		const authoredTitles = new Map(
+			cms.filter((project) => project.bodyBlocks).map((project) => [project.slug, project.title]),
+		);
 		const entries: OrderableEntry[] = (result.results ?? []).map((row) => ({
 			slug: row.slug,
-			title: row.title,
+			title: authoredTitles.get(row.slug) ?? row.title,
 			pinned: row.pinned === 1,
 			displayOrder: row.display_order,
 			updatedAt: row.updated_at,
 			id: row.id,
 		}));
-		// Issue #765 — a slug both sources hold belongs to the D1 row here
-		// for the same reason it does in `loadPortfolioProject`. This query
-		// has no LIMIT, so the set is complete and the ordering never
-		// contains one slug twice.
+		// Issue #765 — D1 owns the identity and order of a shared slug.
+		// This query has no LIMIT, so the set is complete and the ordering
+		// never contains one slug twice.
 		const d1Slugs = new Set(entries.map((entry) => entry.slug));
 		for (const project of cms) {
 			if (d1Slugs.has(project.slug)) continue;

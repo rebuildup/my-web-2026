@@ -25,5 +25,12 @@
  */
 export const PUBLIC_COMPACT_DATA_NOTICE = {
 	statement: 'リアクションの記録には識別用の Cookie を使います。閲覧解析は同意するまで行いません。',
+	/**
+	 * The label of the link into the dedicated privacy notice. It restates
+	 * the `<summary>` wording of `PrivacyNotice`
+	 * (`src/home/privacy/notice.tsx`) — kept as data here so the
+	 * pointer and its target cannot drift into naming two different
+	 * notices.
+	 */
 	linkLabel: 'データと保持期間',
 } as const;

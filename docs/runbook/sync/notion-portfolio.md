@@ -1,33 +1,62 @@
 # Notion → portfolio snapshot の取り込み（operator runbook）
 
-Issue #765 / ADR-0018 / Issue #814。Notion の database を portfolio の
-**authoring SoT** として扱い、operator が **1 回だけ** 実行して snapshot を
-作る手順。
-
-> **これは「同期」ではない（Issue #814、owner 言い直し 2026-11-02）。**
-> 「厳密には同期ではない。書き換えは単発で行うし、サイト側は読み込みを行う
-> だけでいい。」この手順は 2 つの store の一致を保たない。人が 1 回実行し、
-> サイトはできあがった snapshot を読むだけである。ファイル名
-> `sync-portfolio-notion.md` / `scripts/sync/portfolio-notion.mjs` は既存の
-> 参照が指す識別子なので変えないが、指している責務は単発の取り込みである。
-
-> **この runbook は「token を持っていない状態」の検証から始まる。**
-> owner が Infisical `dev` に `NOTION_TOKEN` / `NOTION_PORTFOLIO_DB_ID` を投入済みで、
-> 2026-11-01 に dry-run で real path の疎通を確認した（§5.2）。
+Notion で編集した作品を、公開サイトが読む snapshot に取り込む運用者向けの手順。
+公開済み作品の更新は §1.1、新しい画像を含む通常の取り込みは §5 を参照する。
+認証情報を持たずに動作を確認する場合は §5.1 の fixture を使う。
 
 ## 1. これは何か / 何ではないか
 
 | はい | いいえ |
 | --- | --- |
-| operator が 1 回実行する単発の取り込み | 定期実行（cron / schedule / workflow） |
+| 公開済み作品だけを定期的に読み取り、snapshot の更新候補を作る | 定期実行で新規公開したり、Notion に書き戻したりする |
 | commit された snapshot を build が読む | Worker がリクエスト時に Notion を読む |
-| 「Notion で編集 → 人が取り込み → 次の build で反映」 | 「Notion で Publish した瞬間に公開」 |
+| Notion で編集し、snapshot の差分をレビューしてからデプロイする | 「Notion で Publish した瞬間に公開」 |
 | サイトは snapshot と D1 を読む | Notion と D1 の一致を自動で保つ |
 
-**定期実行は明示的に禁止**されている（owner 指示 2026-11-01 項目 4）。
-`.github/workflows/` に portfolio の取り込みを実行する workflow を足しては
-いけない。禁止しているのは「2 つの store の一致を自動で保つ仕組み」であり、
-この runbook はその仕組みを作らない。
+Issue #1787 は Issue #814 の定期実行禁止を、公開済み作品の一方向の読み取りに
+限って改めた。通常の取り込みや Notion への書き込みは定期実行しない。
+
+### 1.1 公開済みの作品だけを更新する
+
+既存の snapshot を含む checkout で、まず書き込みなしで確認する。
+
+```sh
+infisical run --env=dev -- node scripts/sync/portfolio-notion.mjs --published-only --dry-run
+```
+
+`written=false` と `would_upload=0` を確認する。更新候補を確認したい場合は、
+使い捨ての作業ツリーで `--dry-run` を外し、`src/portfolio/notion/snapshot.json`
+の差分をレビューする。同じ内容なら `unchanged` と表示し、ファイルを更新しない。
+
+対象は `publication.json` が選んだ作品のうち、既存の snapshot と `pageId`・
+`slug` が一致し、Notion 上でも `Published` かつ `Public` のページである。
+ページが欠落したり、識別子や公開状態が変わったりした場合は中断し、既存の
+snapshot を残す。別のページに同じ slug を付けても引き継がない。
+
+画像は公開 `/media/` から取得できる既存オブジェクトとバイトが一致する場合に
+再利用する。アップロードは行わない。新しい画像が必要なら、運用者が画像と権利を
+確認し、通常の取り込み（§5.5）で扱う。通信や画像の検証に失敗した場合も snapshot
+は更新しない。この手順で新しい作品が公開されたり、Notion の内容が書き換わったり
+することはない。Worker は引き続き Notion にアクセスしない。
+
+### 1.2 定期実行はレビュー用の Draft PR まで
+
+リリース後に、タグで固定した運用専用の `ops/current` に切り替えてから運用を
+開始する。launchd はローカル時刻 09:25 と 21:25 に下のコマンドを起動する。
+plist に認証情報は置かない。Infisical `dev` の認証情報を使うのは、コマンドが
+起動する取り込み用の子プロセスだけである。
+
+```sh
+node scripts/sync/operations/portfolio.mjs --execute
+```
+
+このコマンドは最新のリリースブランチを基準に取り込む。差分があれば内容の
+digest で同じ提案を見分け、レビュー用の Draft PR を開く。マージやデプロイは
+行わない。`--execute` を省いた確認では、PR の作成や通知を行わない。
+
+失敗した場合は Issue #1787 に、同じ障害が解消するまで一度だけ通知する。
+次の予定時刻に再試行し、公開中のデータは変えない。稼働の有無は launchd の
+登録後に確認する。取得から公開までの所要時間は保証しない。
 
 ## 2. Notion 側の前提（owner が行う）
 
@@ -139,7 +168,7 @@ credential** である。根拠:
 | --- | --- |
 | `pnpm build` は Notion の取り込みを呼ばない（実測: `vite build` → `build-tools` → `check-client-bundle`） | build のたびに token を要さない |
 | Worker は Notion を読まない（snapshot を bundle しているだけ） | runtime secret ではない |
-| ADR-0018 §2.2 で定期実行を却下しており、CI / Workers Builds に取り込み step は無い | CI も token を要さない |
+| 公開済み作品の定期読み取りは build と分けて実行する（ADR-0018 §2.2） | 通常の CI や Workers Builds に token は渡さない |
 | `REQUIRED_RUNTIME_SECRETS` / `cloudflare.config.ts` secret bindings に名前を足さない | `prod` に置くと「宣言されていない prod secret」になり、`cf:config:drift:check` の観点で乖離する |
 
 つまり `prod` に置くのは **本番 runtime が読む secret だけ**にする。
@@ -287,7 +316,7 @@ nested 手順を正規形とする。実測の経緯は
 
 ```
 Notion で本文を編集
-  → operator が取り込みを実行
+  → 運用者が通常の取り込みを実行、または公開済み作品の定期読み取りで更新候補を作成
   → snapshot.json の差分を review して commit
   → PR → release branch → main
   → Cloudflare Workers Builds が deploy
@@ -350,13 +379,16 @@ done < /tmp/keys.txt
 | `sync aborted: media ingest failed code=…` | R2 の list / dedupe scan が失敗（`r2_list_failed` / `r2_scan_failed` / `r2_scan_budget_exceeded`）。同一バイトを保証できないため書かない |
 | `sync aborted: media upload failed code=…` | R2 への put に失敗（`media_upload_failed`）。**snapshot は書いていない**（オブジェクトが無いファイルを正本にしない） |
 | `unavailable records=N reason=source_error` | 429 / 5xx。**最後の既知内容を保持したまま** `availability: unavailable` を記録した |
+| `sync aborted: unavailable reason=…` | `--published-only` で通信障害。exit 3。snapshot は変更していない |
+| `sync aborted: published identity, visibility or content changed outside the contract` | 対象ページの欠落、識別子・公開状態の変更、または取り込み不可の本文。対象を差し替えず、§1.1 の条件を確認する |
+| `sync aborted: published media missing or refused` | 既存の公開オブジェクトで画像を検証できない。レビューを経て通常の取り込みで扱う |
 | `refusing to write the snapshot: it contains a token value` | 防御機構。**commit しないで**、何が起きたか報告する |
 
 ## 8. やってはいけないこと
 
 - token の値を echo / printenv / log / Issue / PR / commit のどこにも出さない。
 - `REQUIRED_RUNTIME_SECRETS` / `cloudflare.config.ts` secret bindings に `NOTION_TOKEN` を足さない。
-- `.github/workflows/` に portfolio の取り込みを実行する workflow を作らない。
+- 定期実行に `--published-only` を付けずに取り込みを実行しない。
 - `quality/integrations-scope.json#allowlist.entries` を agent が書かない
   （owner の記録である）。
 - `snapshot.json` を手で編集しない。気づかないうちに契約から外れ、reader が

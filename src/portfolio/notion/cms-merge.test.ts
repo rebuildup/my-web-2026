@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { PortfolioLink, PortfolioProject } from '../data/schema.ts';
+import type { PortfolioLink, PortfolioMedia, PortfolioProject } from '../data/schema.ts';
 import { mergeCmsAuthoring } from './cms-merge.ts';
 
 /**
@@ -13,6 +13,21 @@ import { mergeCmsAuthoring } from './cms-merge.ts';
 
 function link(id: string, url: string): PortfolioLink {
 	return { id, kind: 'other', label: id, url, displayOrder: 0 };
+}
+
+function image(id: string, isCover: boolean): PortfolioMedia {
+	return {
+		id,
+		r2Key: `portfolio/sample/${id}.png`,
+		contentType: 'image/png',
+		width: 640,
+		height: 480,
+		alt: id,
+		caption: null,
+		isCover,
+		displayOrder: 0,
+		url: null,
+	};
 }
 
 function project(overrides: Partial<PortfolioProject> = {}): PortfolioProject {
@@ -112,6 +127,62 @@ describe('mergeCmsAuthoring — section fallthrough', () => {
 });
 
 describe('mergeCmsAuthoring — ordered body (Issue #1473)', () => {
+	it('uses v2 content and cover without changing D1 identity, visibility or order', () => {
+		const previousCover = image('previous', true);
+		const newCover = image('new', true);
+		const shared = image('shared', false);
+		const d1 = project({
+			pinned: true,
+			displayOrder: 7,
+			updatedAt: 20,
+			media: [previousCover, shared],
+		});
+		const cms = project({
+			id: 'notion:page-1',
+			title: 'Revised title',
+			summary: 'Revised summary.',
+			technologies: ['TypeScript'],
+			visibility: 'public',
+			displayOrder: 12,
+			updatedAt: 30,
+			bodyBlocks: [{ type: 'paragraph', markdown: 'Revised body.' }],
+			media: [newCover, { ...shared, caption: 'Authored caption' }],
+		});
+		const merged = mergeCmsAuthoring(d1, cms);
+		expect(merged).toMatchObject({
+			id: d1.id,
+			slug: d1.slug,
+			pinned: d1.pinned,
+			displayOrder: d1.displayOrder,
+			visibility: d1.visibility,
+			title: cms.title,
+			summary: cms.summary,
+			technologies: cms.technologies,
+			updatedAt: d1.updatedAt,
+			bodyBlocks: cms.bodyBlocks,
+		});
+		expect(merged.media).toEqual([...cms.media, { ...previousCover, isCover: false }]);
+	});
+
+	it('keeps the D1 metadata and media order when the CMS record is v1', () => {
+		const d1 = project({ media: [image('previous', true), image('shared', false)] });
+		const cms = project({
+			id: 'notion:page-1',
+			title: 'Legacy CMS title',
+			summary: 'Legacy CMS summary.',
+			technologies: ['TypeScript'],
+			updatedAt: 20,
+			media: [image('shared', true), image('extra', false)],
+		});
+		expect(mergeCmsAuthoring(d1, cms)).toMatchObject({
+			title: d1.title,
+			summary: d1.summary,
+			technologies: d1.technologies,
+			updatedAt: d1.updatedAt,
+			media: [...d1.media, cms.media[1]],
+		});
+	});
+
 	it('lets a CMS ordered body win outright over D1 section fields', () => {
 		const d1 = project({
 			motivationMd: 'D1 prose.',

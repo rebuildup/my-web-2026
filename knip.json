@@ -15,7 +15,8 @@
 		"tests/fixtures/content/stale-review/src/fixture/page.tsx",
 		"src/cloudflare/workers-stub.ts",
 		"tests/browser/admin/authorization.spec.ts",
-		"scripts/merge/pr-land.mjs"
+		"scripts/merge/pr-land.mjs",
+		"scripts/sync/operations/portfolio.mjs"
 	],
 	"ignoreDependencies": [
 		"cloudflare",

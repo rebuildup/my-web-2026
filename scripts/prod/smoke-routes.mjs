@@ -171,7 +171,7 @@ export const REPRESENTATIVE_ROUTES = Object.freeze([
 		defaultStates: Object.freeze([
 			Object.freeze({
 				name: 'home-default',
-				description: 'the rebuilt surface renders its labelled content section',
+				description: 'Home renders the works gallery and GitHub profile sections',
 				probes: Object.freeze({ homeSections: true }),
 			}),
 		]),
@@ -364,14 +364,10 @@ export const PAGE_CONTENT_SECTIONS = '#app-root section[aria-labelledby]';
  * and the GitHub profile band (`github-heading`), each named by a
  * visually-hidden heading — so the count went 7 -> 2.
  *
- * Issue #1781 removed the works gallery for the minimal publish
- * baseline, leaving the GitHub profile band (`github-heading`) as the
- * single top-level content section — so the count went 2 -> 1.
- *
  * @type {Readonly<Record<string, Readonly<Record<string, number>>>>}
  */
 export const EXPECTED_SECTION_COUNTS = Object.freeze({
-	'/': Object.freeze({ labelled: 1 }),
+	'/': Object.freeze({ labelled: 2 }),
 	'/about': Object.freeze({ narrative: 2 }),
 });
 

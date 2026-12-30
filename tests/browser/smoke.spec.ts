@@ -1,5 +1,13 @@
-import { expect, test } from '@playwright/test';
+import { type Page, expect, test } from '@playwright/test';
 import { PAGE_CONTENT_SECTIONS } from '../../scripts/prod/smoke-routes.mjs';
+import snapshot from '../../src/portfolio/notion/snapshot.json' with { type: 'json' };
+
+const homeWorks = (['ube-kosen-map', 'reel-2025', 'ugoita'] as const).map((slug) => {
+	const record = snapshot.records.find((record) => record.slug === slug);
+	const cover = record?.media.find((media) => media.isCover) ?? record?.media[0];
+	if (!record || !cover) throw new Error(`Missing public cover: ${slug}`);
+	return { title: record.title, href: `/portfolio/${slug}`, src: `/media/${cover.r2Key}` };
+});
 
 /**
  * Deployed Worker smoke.
@@ -70,11 +78,20 @@ test.describe('deployed Worker smoke', () => {
  * Home page composition (Issue #21, compressed by Issue #884;
  * rebuilt by Issue #1474).
  *
- * Verifies the rebuilt surface — hero, GitHub profile
+ * Verifies the rebuilt surface — hero, works gallery, GitHub profile
  * band, footer — plus the footer landmark and the single
  * `<h1>` invariant. Skips assertions on exact prose so Japanese /
  * English copy can land in any ticket without breaking this smoke.
  */
+function homeGallery(page: Page) {
+	const works = page.locator('#works');
+	const gallery = works.getByRole('region', { name: '作品ギャラリー' });
+	const captions = works.locator('[data-work-caption]');
+	const title = captions.locator('a').first();
+	const thumbs = works.getByRole('region', { name: '作品を選択' });
+	return { works, gallery, captions, title, thumbs };
+}
+
 test.describe('home page composition', () => {
 	// A labelled but empty section passed the heading check until #1742.
 	for (const width of [390, 1280]) {
@@ -196,6 +213,209 @@ test.describe('home page composition', () => {
 		});
 	}
 
+	test('without scripts the visible cover opens the work described below it', async ({
+		browser,
+		baseURL,
+	}) => {
+		const context = await browser.newContext({
+			baseURL,
+			javaScriptEnabled: false,
+			viewport: { width: 390, height: 900 },
+		});
+		try {
+			const page = await context.newPage();
+			await page.goto('/#works', { waitUntil: 'domcontentloaded' });
+			const { works, gallery, title, thumbs } = homeGallery(page);
+			const [first] = homeWorks;
+			const cover = gallery.getByRole('link', { name: first.title, exact: true });
+			await expect(cover).toHaveAttribute('href', first.href);
+			await expect(cover).toBeInViewport({ ratio: 0.95 });
+			await expect(title).toHaveAttribute('href', first.href);
+			await expect(works.getByRole('button')).toHaveCount(0);
+			const links = thumbs.getByRole('link');
+			await expect(links).toHaveCount(homeWorks.length);
+			for (const width of [390, 320, 1280]) {
+				await page.setViewportSize({ width, height: 900 });
+				await links.first().focus();
+				for (const [index, work] of homeWorks.entries()) {
+					if (index) await page.keyboard.press('Tab');
+					const link = links.nth(index);
+					await expect(link).toHaveAttribute('href', work.href);
+					await expect(link).toBeFocused();
+					await expect(link).toBeInViewport({ ratio: 0.99 });
+				}
+			}
+		} finally {
+			await context.close();
+		}
+	});
+
+	test('keyboard focus selects the work before Tab enters its destinations', async ({ page }) => {
+		await page.goto('/#works');
+		const { gallery, captions, title, thumbs } = homeGallery(page);
+		const work = homeWorks[2];
+		await expect(thumbs.getByRole('button', { name: work.title })).toBeVisible();
+		const last = gallery.getByRole('link', { name: work.title, exact: true });
+		await gallery.focus();
+		await page.keyboard.press('Tab');
+		await last.evaluate((el) => (el as HTMLElement).focus({ preventScroll: true }));
+		await expect(last).toBeFocused();
+		await expect(last).toHaveAttribute('data-current-work', 'true');
+		await expect(last).toBeInViewport({ ratio: 0.95 });
+		await page.keyboard.press('Tab');
+		await expect(title).toBeFocused();
+		await expect(title).toHaveAttribute('href', work.href);
+		await page.keyboard.press('Tab');
+		await expect(captions.locator('a[target="_blank"]').first()).toBeFocused();
+	});
+
+	test('clicks, arrow wrapping and resize keep the visible cover and its controls in sync', async ({
+		page,
+	}) => {
+		await page.route('**/media/portfolio/**', (route) =>
+			route.fulfill({ path: 'public/fixtures/cls-cover-1600x900.png', contentType: 'image/png' }),
+		);
+		await page.setViewportSize({ width: 390, height: 900 });
+		await page.goto('/#works');
+		const { gallery, title, thumbs } = homeGallery(page);
+		const thumb = (work: (typeof homeWorks)[number]) =>
+			thumbs.getByRole('button', { name: work.title, exact: true });
+		const expectSelection = async (work: (typeof homeWorks)[number]) => {
+			await expect
+				.poll(() =>
+					gallery.evaluate((row) => {
+						const bounds = row.getBoundingClientRect();
+						const center = (bounds.left + bounds.right) / 2;
+						const distance = (slide: Element) => {
+							const box = slide.getBoundingClientRect();
+							return Math.abs((box.left + box.right) / 2 - center);
+						};
+						const slide = Array.from(row.children).sort((a, b) => distance(a) - distance(b))[0];
+						const image = slide?.querySelector<HTMLImageElement>('img:not([aria-hidden])');
+						return {
+							centered: !!slide && distance(slide) <= 2,
+							href: slide?.getAttribute('href'),
+							src: image && new URL(image.src).pathname,
+						};
+					}),
+				)
+				.toEqual({ centered: true, href: work.href, src: work.src });
+			await expect(title).toHaveText(work.title);
+			await expect(title).toHaveAttribute('href', work.href);
+			await expect(thumbs.locator('[aria-current="true"]')).toHaveCount(1);
+			await expect(thumb(work)).toHaveAttribute('aria-current', 'true');
+			expect(
+				await page.evaluate(
+					() => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+				),
+			).toBeLessThanOrEqual(0);
+		};
+		const [map, reel, ugoita] = homeWorks;
+		await expect(thumbs.getByRole('button')).toHaveCount(homeWorks.length);
+		await expectSelection(map);
+		await thumb(reel).click();
+		await expectSelection(reel);
+		await thumb(ugoita).click();
+		await expectSelection(ugoita);
+		await thumb(map).click();
+		await expectSelection(map);
+		await gallery.press('ArrowLeft');
+		await expectSelection(ugoita);
+		await expect(gallery).toBeFocused();
+		await gallery.press('ArrowRight');
+		await expectSelection(map);
+		await thumb(map).press('ArrowLeft');
+		await expectSelection(ugoita);
+		await expect(thumb(ugoita)).toBeFocused();
+		for (const width of [1280, 320]) {
+			await page.setViewportSize({ width, height: 900 });
+			await expectSelection(ugoita);
+		}
+		await thumb(ugoita).press('ArrowRight');
+		await expectSelection(map);
+		await expect(thumb(map)).toBeFocused();
+	});
+
+	for (const width of [1280, 390]) {
+		test(`the campus map distinguishes its demo from its repository at ${width}px`, async ({
+			page,
+		}) => {
+			await page.setViewportSize({ width, height: 900 });
+			await page.goto('/#works');
+			const { captions, title } = homeGallery(page);
+			await expect(title).toHaveAttribute('href', homeWorks[0].href);
+			const demo = captions.getByRole('link', { name: '操作デモ', exact: true });
+			const repo = captions.getByRole('link', { name: 'GitHub', exact: true });
+			await expect(demo).toHaveAttribute(
+				'href',
+				'https://github.com/rebuildup/ube-kosen-map/blob/main/docs/evidence/campus3d-demo.gif',
+			);
+			await expect(demo.locator('span').filter({ hasText: '操作デモ' }).first()).toBeVisible();
+			await expect(repo).toHaveAttribute('href', 'https://github.com/rebuildup/ube-kosen-map');
+			await expect(repo).toHaveCount(1);
+		});
+	}
+
+	test('native horizontal scrolling keeps the caption and its keyboard focus with the work', async ({
+		page,
+	}) => {
+		await page.goto('/#works');
+		const { gallery, captions, title, thumbs } = homeGallery(page);
+		const [map, reel] = homeWorks;
+		await expect(thumbs.getByRole('button', { name: map.title })).toBeVisible();
+		await expect(title).toHaveAttribute('href', map.href);
+		await captions.locator('a[target="_blank"]').last().focus();
+		await gallery.hover();
+		const distance = await gallery.evaluate(
+			(row) =>
+				row.children[1].getBoundingClientRect().left - row.children[0].getBoundingClientRect().left,
+		);
+		await page.mouse.wheel(distance, 0);
+		await expect(gallery.getByRole('link', { name: reel.title, exact: true })).toBeInViewport({
+			ratio: 0.9,
+		});
+		await expect(title).toHaveAttribute('href', reel.href);
+		await expect(title).toBeFocused();
+		await expect(captions.getByRole('link', { name: 'YouTube' })).toHaveCount(1);
+		await gallery.hover();
+		await page.mouse.wheel(-distance, 0);
+		await expect(title).toHaveAttribute('href', map.href);
+		await expect(title).toBeFocused();
+		await expect(captions.getByRole('link', { name: '操作デモ' })).toBeVisible();
+	});
+
+	test('missing covers leave readable work links and no broken images', async ({ page }) => {
+		await page.route('**/media/portfolio/**', (route) => route.abort());
+		await page.goto('/');
+		const { works, gallery, title, thumbs } = homeGallery(page);
+		const reel = homeWorks[1];
+		const next = thumbs.getByRole('button', { name: reel.title, exact: true });
+		await next.click();
+		await expect(next).toHaveAttribute('aria-current', 'true');
+		await expect(title).toHaveAttribute('href', reel.href);
+		const cover = gallery.getByRole('link', { name: reel.title, exact: true });
+		await expect(cover).toContainText(reel.title);
+		await expect(cover).toHaveAccessibleName(reel.title);
+		await works.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+		await expect(cover).toBeInViewport({ ratio: 0.95 });
+		await expect
+			.poll(() =>
+				page
+					.locator('main')
+					.evaluate(
+						(root) =>
+							[...root.querySelectorAll<HTMLImageElement>('header img, #works img')].filter(
+								(img) =>
+									img.complete &&
+									!img.naturalWidth &&
+									img.getBoundingClientRect().width > 0 &&
+									getComputedStyle(img).visibility !== 'hidden',
+							).length,
+					),
+			)
+			.toBe(0);
+	});
+
 	test('keeps the linked profile in view as consent appears and when recording is blocked', async ({
 		page,
 	}) => {
@@ -245,11 +465,11 @@ test.describe('home page composition', () => {
 		await expect(h1).toHaveText('時間を溶かしています🫠');
 		await expect(h1).toHaveAccessibleName('時間を溶かしています🫠');
 
-		// Issue #1781 removed the works gallery: the GitHub profile
-		// band is the page's single top-level content section.
 		const sections = page.locator(PAGE_CONTENT_SECTIONS);
-		await expect(sections).toHaveCount(1);
-		await expect(sections.nth(0)).toHaveAttribute('aria-labelledby', 'github-heading');
+		await expect(sections).toHaveCount(2);
+		await expect(sections.nth(0)).toHaveAttribute('aria-labelledby', 'works-heading');
+		await expect(sections.nth(1)).toHaveAttribute('aria-labelledby', 'github-heading');
+		await expect(page.locator('section#works a[href^="/portfolio/"]').first()).toBeVisible();
 
 		// The hero keeps a one-click path to /about and the footer
 		// keeps /portfolio reachable; the predecessor domain stays

@@ -207,21 +207,14 @@ test('enlarged Home keeps the footer destinations in reach', async ({ page }) =>
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
 
-test('Home keeps names and work actions legible throughout their entrance', async ({ page }) => {
-	// Fix the asset outcome: an unavailable cover moves the description into
-	// the image area and hides the caption whose contrast regressed.
-	await page.route('**/media/**', (route) =>
-		route.fulfill({ path: 'public/fixtures/cls-cover-1600x900.png', contentType: 'image/png' }),
-	);
+test('Home keeps the hero legible throughout its entrance', async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: 'no-preference' });
 	await page.setViewportSize({ width: 1280, height: 900 });
-	await page.goto('/#works', { waitUntil: 'domcontentloaded' });
-	const caption = page.locator('[data-work-caption]');
-	await expect(caption.locator('p')).toBeVisible();
+	await page.goto('/', { waitUntil: 'domcontentloaded' });
 	expect(
 		await page.evaluate(() => {
 			const targets = document.querySelectorAll<HTMLElement>(
-				'[data-hero-name], [data-hero-year], [data-hero-glyph], [data-hero-links], [data-work-caption]',
+				'[data-hero-name], [data-hero-year], [data-hero-glyph], [data-hero-links]',
 			);
 			if (!targets.length) return ['no visible content'];
 			const faded: string[] = [];

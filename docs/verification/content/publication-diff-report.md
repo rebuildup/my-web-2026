@@ -11,11 +11,11 @@
 | External HTTP boundary | `/.well-known`, `/api/v1`, `/integrations`, `/media`, `/oauth`, `/robots.txt`, `/sitemap.xml`, `/webhooks` |
 | Declared surfaces | 25 |
 | Publicly reachable surfaces | 11 |
-| Sitemap target URLs | 9 |
-| Publicly reachable URLs (surface + Static Assets) | 16 |
+| Sitemap target URLs | 8 |
+| Publicly reachable URLs (surface + Static Assets) | 15 |
 | External hosts | 64 |
 | First-party hosts | 0 |
-| Approved transition | 101 finding(s) |
+| Approved transition | 1 finding(s) |
 | Verdict of the approved transition | **fail** |
 
 ## Sitemap targets (what this release asks crawlers for)
@@ -24,7 +24,6 @@
 - `/about`
 - `/contact`
 - `/portfolio`
-- `/portfolio/ido-bata-server-bot`
 - `/portfolio/reel-2025`
 - `/portfolio/ube-kosen-map`
 - `/portfolio/ugoita`
@@ -43,7 +42,6 @@ Assets serve out of `public/`. Shrinking this list is what `E001` fails on.
 - `/contact`
 - `/links`
 - `/portfolio`
-- `/portfolio/ido-bata-server-bot`
 - `/portfolio/reel-2025`
 - `/portfolio/ube-kosen-map`
 - `/portfolio/ugoita`
@@ -85,103 +83,13 @@ Assets serve out of `public/`. Shrinking this list is what `E001` fails on.
 
 ## Approved transition against the previous snapshot
 
-### Added public URLs (1)
+### Added public URLs (0)
 
-- `/tools/text-counter/app/index.html`
+- (none)
 
-### Removed public URLs (91)
+### Removed public URLs (1)
 
-- `/activity`
-- `/commission`
-- `/design-system`
-- `/keyboard`
-- `/now`
-- `/portfolio/ac-test`
-- `/portfolio/ae-a8n`
-- `/portfolio/ae-devtools`
-- `/portfolio/ae-test`
-- `/portfolio/alice`
-- `/portfolio/aulymo-v01`
-- `/portfolio/aulymo-v02`
-- `/portfolio/aulymo-v03`
-- `/portfolio/bansankai`
-- `/portfolio/baramoji`
-- `/portfolio/blue-white-design`
-- `/portfolio/border`
-- `/portfolio/cclub-brochure-2024`
-- `/portfolio/cclub-brochure-2025`
-- `/portfolio/ch4nge`
-- `/portfolio/code-type`
-- `/portfolio/design-001`
-- `/portfolio/dounika`
-- `/portfolio/flashbeat`
-- `/portfolio/flashbeat-bgm`
-- `/portfolio/flashbeat-op`
-- `/portfolio/flashbeat-v02`
-- `/portfolio/foldlayers`
-- `/portfolio/herdr-plugins`
-- `/portfolio/herdr-t3`
-- `/portfolio/homura`
-- `/portfolio/hurahu`
-- `/portfolio/icon-tegaki-anime`
-- `/portfolio/ido-bata-website`
-- `/portfolio/isogasii-demo`
-- `/portfolio/isogasii-editor`
-- `/portfolio/kaben`
-- `/portfolio/kakumei`
-- `/portfolio/kosen-fes-2025`
-- `/portfolio/kosen-fes2025-ending`
-- `/portfolio/kosen-procon-pv`
-- `/portfolio/lhaplus`
-- `/portfolio/liteglow`
-- `/portfolio/looker`
-- `/portfolio/m5-clock`
-- `/portfolio/mawaru`
-- `/portfolio/meikai`
-- `/portfolio/moumoku`
-- `/portfolio/multislicer`
-- `/portfolio/my-first-blender`
-- `/portfolio/my-sns-icon`
-- `/portfolio/my-web-2025`
-- `/portfolio/my-web-2026`
-- `/portfolio/netu`
-- `/portfolio/nulloto`
-- `/portfolio/oneself`
-- `/portfolio/ooame`
-- `/portfolio/pomodoroom`
-- `/portfolio/propose`
-- `/portfolio/prototype`
-- `/portfolio/prototype-brochure`
-- `/portfolio/react-compiler-marker-cli`
-- `/portfolio/red-black-design`
-- `/portfolio/reel-2024`
-- `/portfolio/rgbdelay`
-- `/portfolio/seishun`
-- `/portfolio/sep-color`
-- `/portfolio/shinkansen`
-- `/portfolio/stretch-v01`
-- `/portfolio/stretch-v02`
-- `/portfolio/tegaki-anime`
-- `/portfolio/tokimeki`
-- `/portfolio/ty-plus`
-- `/portfolio/usoto`
-- `/portfolio/yukikate`
-- `/projects/dotfiles`
-- `/stack`
-- `/tools/ae-expression`
-- `/tools/business-mail-block`
-- `/tools/code-type-p5`
-- `/tools/color-palette`
-- `/tools/fillgen`
-- `/tools/history-quiz`
-- `/tools/mic-level`
-- `/tools/pi-game`
-- `/tools/pomodoro`
-- `/tools/prototype`
-- `/tools/qr-generator`
-- `/tools/readmark`
-- `/tools/sequential-png-preview`
-- `/tools/svg2tsx`
+- `/portfolio/ido-bata-server-bot`
 
 ### Added external hosts (0)
 
@@ -587,105 +495,5 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 
 ## Findings in the approved transition
 
-- **ERROR** `E001 removed-public-url` Public URL /activity disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /commission disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /design-system disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /keyboard disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /now disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/ac-test disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/ae-a8n disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/ae-devtools disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/ae-test disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/alice disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/aulymo-v01 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/aulymo-v02 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/aulymo-v03 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/bansankai disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/baramoji disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/blue-white-design disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/border disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/cclub-brochure-2024 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/cclub-brochure-2025 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/ch4nge disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/code-type disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/design-001 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/dounika disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/flashbeat disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/flashbeat-bgm disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/flashbeat-op disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/flashbeat-v02 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/foldlayers disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/herdr-plugins disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/herdr-t3 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/homura disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/hurahu disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/icon-tegaki-anime disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/ido-bata-website disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/isogasii-demo disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/isogasii-editor disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/kaben disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/kakumei disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/kosen-fes-2025 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/kosen-fes2025-ending disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/kosen-procon-pv disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/lhaplus disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/liteglow disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/looker disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/m5-clock disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/mawaru disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/meikai disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/moumoku disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/multislicer disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/my-first-blender disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/my-sns-icon disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/my-web-2025 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/my-web-2026 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/netu disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/nulloto disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/oneself disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/ooame disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/pomodoroom disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/propose disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/prototype disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/prototype-brochure disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/react-compiler-marker-cli disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/red-black-design disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/reel-2024 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/rgbdelay disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/seishun disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/sep-color disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/shinkansen disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/stretch-v01 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/stretch-v02 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/tegaki-anime disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/tokimeki disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/ty-plus disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/usoto disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /portfolio/yukikate disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /projects/dotfiles disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /stack disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /tools/ae-expression disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /tools/business-mail-block disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /tools/code-type-p5 disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /tools/color-palette disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /tools/fillgen disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /tools/history-quiz disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /tools/mic-level disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /tools/pi-game disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /tools/pomodoro disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /tools/prototype disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /tools/qr-generator disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /tools/readmark disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /tools/sequential-png-preview disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E001 removed-public-url` Public URL /tools/svg2tsx disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
-- **ERROR** `E002 public-surface-withdrawn` Surface /activity moved public -> internal. Withdrawing a public surface also removes its URLs; confirm that is intended.
-- **ERROR** `E002 public-surface-withdrawn` Surface /commission moved public -> internal. Withdrawing a public surface also removes its URLs; confirm that is intended.
-- **ERROR** `E002 public-surface-withdrawn` Surface /design-system moved public -> internal. Withdrawing a public surface also removes its URLs; confirm that is intended.
-- **ERROR** `E002 public-surface-withdrawn` Surface /keyboard moved public -> internal. Withdrawing a public surface also removes its URLs; confirm that is intended.
-- **ERROR** `E002 public-surface-withdrawn` Surface /now moved public -> internal. Withdrawing a public surface also removes its URLs; confirm that is intended.
-- **ERROR** `E002 public-surface-withdrawn` Surface /projects/dotfiles moved public -> internal. Withdrawing a public surface also removes its URLs; confirm that is intended.
-- **ERROR** `E002 public-surface-withdrawn` Surface /stack moved public -> internal. Withdrawing a public surface also removes its URLs; confirm that is intended.
-- **WARN** `W003 external-url-removed` External URL removed: http://www.w3.org/1999/xlink
-- **WARN** `W003 external-url-removed` External URL removed: https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100..900&family=Shippori+Antique+B1&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic&display=swap
-- **WARN** `W004 public-url-added` Public URL added: /tools/text-counter/app/index.html
+- **ERROR** `E001 removed-public-url` Public URL /portfolio/ido-bata-server-bot disappeared from the published surface. If that is intentional, re-record the surface with `pnpm run publication:write` and say so in the PR body.
 

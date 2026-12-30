@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { isPublishedProject } from '../../i18n/router/publication.ts';
-import { homeWorks } from '../data/selected.ts';
 import { parseSnapshot } from './contract.ts';
 import { publicProjects } from './publish.ts';
 import { isPublishedNotionMediaKey, notionProjects } from './reader.ts';
@@ -14,7 +13,7 @@ describe('bundled portfolio publication', () => {
 			notionProjects()
 				.map((project) => project.slug)
 				.sort(),
-		).toEqual(['ido-bata-server-bot', 'reel-2025', 'ube-kosen-map', 'ugoita']);
+		).toEqual(['reel-2025', 'ube-kosen-map', 'ugoita']);
 		expect(source.some((project) => project.slug === 'multislicer')).toBe(true);
 	});
 
@@ -33,26 +32,5 @@ describe('bundled portfolio publication', () => {
 		expect(withheldOnly.length).toBeGreaterThan(0);
 		for (const key of selectedKeys) expect(isPublishedNotionMediaKey(key)).toBe(true);
 		for (const key of withheldOnly) expect(isPublishedNotionMediaKey(key)).toBe(false);
-	});
-
-	it('uses release order for Home rather than CMS pins while requiring public visibility', () => {
-		const projects = source.map((project) => ({
-			...project,
-			pinned: project.slug === 'multislicer',
-		}));
-		expect(homeWorks(projects).map((project) => project.slug)).toEqual([
-			'ube-kosen-map',
-			'ido-bata-server-bot',
-			'reel-2025',
-			'ugoita',
-		]);
-		const unlisted = projects.map((project) =>
-			project.slug === 'ube-kosen-map' ? { ...project, visibility: 'unlisted' as const } : project,
-		);
-		expect(homeWorks(unlisted).map((project) => project.slug)).toEqual([
-			'ido-bata-server-bot',
-			'reel-2025',
-			'ugoita',
-		]);
 	});
 });

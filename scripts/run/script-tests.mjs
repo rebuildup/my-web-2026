@@ -51,7 +51,11 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 export function runScriptTests(files, { cwd = repoRoot, stream = process.stdout } = {}) {
 	for (const [index, file] of files.entries()) {
 		stream.write(`\n[${index + 1}/${files.length}] node ${testFileArgv(file).join(' ')}\n`);
-		const result = spawnSync(process.execPath, testFileArgv(file), { cwd, stdio: 'inherit' });
+		const result = spawnSync(process.execPath, testFileArgv(file), {
+			cwd,
+			stdio: 'inherit',
+			env: childEnv(),
+		});
 		if (result.error) {
 			process.stderr.write(`cannot run ${file}: ${result.error.message}\n`);
 			return 2;
@@ -95,6 +99,26 @@ function parseJobs(argv) {
 }
 
 /**
+ * Environment for a test child. Fixtures create throwaway git
+ * repositories and commit inside them; a developer-global
+ * `core.hooksPath` (a commit guard, a formatter hook) would fire on
+ * those commits and fail tests that never asked to be policed. Append
+ * one `GIT_CONFIG_*` pair pointing hooks at nothing rather than
+ * clobbering pairs the caller already set (the pairs must stay
+ * contiguous from index 0).
+ */
+function childEnv(extra = {}) {
+	const count = Number(process.env.GIT_CONFIG_COUNT ?? 0) || 0;
+	return {
+		...process.env,
+		...extra,
+		GIT_CONFIG_COUNT: String(count + 1),
+		[`GIT_CONFIG_KEY_${count}`]: 'core.hooksPath',
+		[`GIT_CONFIG_VALUE_${count}`]: '/dev/null',
+	};
+}
+
+/**
  * Run one test file in its own child with a private TMPDIR.
  *
  * The private temp dir is what makes concurrency safe: serial order
@@ -109,7 +133,7 @@ function runOneScriptTest(file, index, total, cwd) {
 	return new Promise((resolve) => {
 		const child = spawn(process.execPath, testFileArgv(file), {
 			cwd,
-			env: { ...process.env, TMPDIR: childTmp, TMP: childTmp, TEMP: childTmp },
+			env: childEnv({ TMPDIR: childTmp, TMP: childTmp, TEMP: childTmp }),
 			stdio: ['ignore', 'pipe', 'pipe'],
 		});
 		let stdout = '';

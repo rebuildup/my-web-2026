@@ -13,7 +13,6 @@ describe('release publication', () => {
 		'/tools',
 		'/tools/text-counter',
 		'/portfolio/ube-kosen-map',
-		'/portfolio/ido-bata-server-bot',
 		'/portfolio/reel-2025',
 		'/portfolio/ugoita',
 	])('publishes %s as a document', (path) => {
@@ -29,6 +28,7 @@ describe('release publication', () => {
 		'/projects/dotfiles',
 		'/commission',
 		'/portfolio/prototype',
+		'/portfolio/ido-bata-server-bot',
 		'/portfolio/ugoita/extra',
 		'/tools/prototype',
 		'/tools/pomodoro',

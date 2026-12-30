@@ -108,34 +108,10 @@ export const AUDITED_ROUTES: readonly AuditedRoute[] = [
 		note: 'About — the approved person identity rendered as a document.',
 	},
 	{
-		path: '/keyboard',
-		title: 'キーボード配列 — 大西配列と Kanata',
-		expect: 'pass',
-		note: 'Keyboard — the read-only layout reference (Issue #620).',
-	},
-	{
 		path: '/links',
 		title: 'リンク集 / Links — rebuildup.dev',
 		expect: 'pass',
 		note: 'Links — the verified external-link inventory (Issue #390).',
-	},
-	{
-		path: '/commission',
-		title: '制作依頼 / Commission — rebuildup.dev',
-		expect: 'pass',
-		note: 'Commission — the parked intake-status surface (Issue #390).',
-	},
-	{
-		path: '/stack',
-		title: '開発スタック / Stack — rebuildup.dev',
-		expect: 'pass',
-		note: 'Stack — the development-stack reference (Issue #381).',
-	},
-	{
-		path: '/activity',
-		title: '活動記録 / Activity — rebuildup.dev',
-		expect: 'pass',
-		note: 'Activity — the unified activity timeline (Issue #352).',
 	},
 	{
 		path: '/contact',
@@ -150,34 +126,16 @@ export const AUDITED_ROUTES: readonly AuditedRoute[] = [
 		note: 'Portfolio list — the published project index.',
 	},
 	{
-		path: '/portfolio/my-web-2026',
-		title: 'my-web-2026 — Personal Web Platform on Cloudflare Workers — Portfolio',
+		path: '/portfolio/ugoita',
+		title: '動いたっ！ イラストアニメーション — Portfolio',
 		expect: 'pass',
-		note: 'Portfolio detail — the seeded sample slug of /portfolio/$slug.',
-	},
-	{
-		path: '/projects/dotfiles',
-		title: 'dotfiles — rebuildup.dev',
-		expect: 'pass',
-		note: 'Project introduction — the committed snapshot surface (Issue #621).',
-	},
-	{
-		path: '/now',
-		title: '現在地 / Where I am now — rebuildup.dev',
-		expect: 'pass',
-		note: 'Now — the full current-project enumeration reached from the home see-all link (Issue #1108).',
+		note: 'Portfolio detail — a published work inside the release selection (Issue #1781).',
 	},
 	{
 		path: '/tools',
 		title: 'ツール / Tools — rebuildup.dev',
 		expect: 'pass',
 		note: 'Tool index — the host shell of the Tool surfaces.',
-	},
-	{
-		path: '/design-system',
-		title: 'Design System — rebuildup.dev',
-		expect: 'pass',
-		note: 'Design system showcase — the editorial primitives rendered together.',
 	},
 	{
 		path: '/privacy',
@@ -211,8 +169,8 @@ export interface SkippedRoute {
  */
 export const SKIPPED_ROUTES: readonly SkippedRoute[] = [
 	{
-		path: '/tools/prototype',
-		reason: 'third-party-content',
+		path: '/tools/text-counter',
+		reason: 'tool-iframe-viewport',
 	},
 	{
 		path: '/admin',
@@ -237,5 +195,36 @@ export const SKIPPED_ROUTES: readonly SkippedRoute[] = [
 	{
 		path: '/admin/emoji-catalog',
 		reason: 'authentication-required',
+	},
+	// Issue #1781 — withheld from the v0.26.7 publication selection. The
+	// root beforeLoad refuses each path with the shared 404 before any
+	// surface renders, so there is no published document to audit.
+	{
+		path: '/keyboard',
+		reason: 'unpublished-in-this-release',
+	},
+	{
+		path: '/commission',
+		reason: 'unpublished-in-this-release',
+	},
+	{
+		path: '/stack',
+		reason: 'unpublished-in-this-release',
+	},
+	{
+		path: '/activity',
+		reason: 'unpublished-in-this-release',
+	},
+	{
+		path: '/projects/dotfiles',
+		reason: 'unpublished-in-this-release',
+	},
+	{
+		path: '/now',
+		reason: 'unpublished-in-this-release',
+	},
+	{
+		path: '/design-system',
+		reason: 'unpublished-in-this-release',
 	},
 ];

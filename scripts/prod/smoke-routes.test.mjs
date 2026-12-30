@@ -61,7 +61,7 @@ const FIXTURES = {
 		// both, so the two patterns are pinned separately.
 		title: 'my-web-2026 — rebuildup.dev',
 		h1Text: '時間を溶かしています🫠',
-		unmatchedProbes: { homeSections: false, reactionsDisabled: true },
+		unmatchedProbes: { homeSections: false },
 	},
 	'/about': {
 		title: 'fixture — About',
@@ -487,7 +487,8 @@ describe('resolveDefaultState — classification of the documented branches', ()
 	it('returns null when a probe was never observed — an unmeasured route is never green', () => {
 		const home = findRepresentativeRoute('/');
 		assert.equal(resolveDefaultState(home, {}), null);
-		assert.equal(resolveDefaultState(home, { homeSections: true }), null);
+		const about = findRepresentativeRoute('/about');
+		assert.equal(resolveDefaultState(about, { identityHeading: true }), null);
 	});
 });
 

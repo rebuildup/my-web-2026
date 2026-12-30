@@ -49,7 +49,7 @@ export interface CompatRoute {
 	 */
 	readonly nav: 'present' | 'absent';
 	/** Each public surface has exactly one visible content landmark. */
-	readonly main: 'main' | 'about-main' | 'design-system-main';
+	readonly main: 'main' | 'about-main';
 	/**
 	 * Whether the route renders the skip-to-content link
 	 * (`a[href="#main"]`). It exists on `/` and `/contact` only, and its
@@ -117,15 +117,9 @@ export const COMPAT_ROUTES: ReadonlyArray<CompatRoute> = [
 		main: 'main',
 		skipLink: true,
 	},
-	{
-		path: '/design-system',
-		slug: 'design-system',
-		label: 'デザインシステム',
-		h1: /Design System/,
-		nav: 'present',
-		main: 'design-system-main',
-		skipLink: false,
-	},
+	// Issue #1781 — `/design-system` is withheld from this release
+	// (the root beforeLoad answers 404), so it leaves the audited
+	// roster with the rest of the unpublished surface.
 ];
 
 /** Facts collected from one rendered document. */

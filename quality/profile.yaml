@@ -1193,7 +1193,9 @@ ci:
   # E2E only — cf-typegen:check is not meaningful on a draft PR).
   #
   # Issue #486: the image CLS regression spec
-  # (`tests/browser/image-cls.spec.ts`) rides this same Playwright step. No new
+  # (`tests/browser/image-cls.spec.ts`, removed with the withheld
+  # `/design-system` surface in Issue #1781) rode this same Playwright
+  # step. No new
   # job, trigger, script or budget entry was added for it — a CLS
   # budget is #386's axis, and re-running the E2E step on another
   # trigger is a `disallowed_patterns` violation. The recorded impact

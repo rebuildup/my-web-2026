@@ -56,17 +56,20 @@ const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
  * drift from the shipped data.
  */
 function readToolManifest(): {
-	slugs: string[];
 	disabledSlugs: string[];
+	publishedSlugs: string[];
 } {
 	const raw = JSON.parse(readFileSync(resolve(REPO_ROOT, 'src/tools/manifest.json'), 'utf8')) as {
 		tools: Array<{ slug: string; delivery: { kind: string } }>;
 	};
+	const publication = JSON.parse(
+		readFileSync(resolve(REPO_ROOT, 'src/i18n/router/publication.json'), 'utf8'),
+	) as { tools: string[] };
 	return {
-		slugs: raw.tools.map((tool) => tool.slug),
 		disabledSlugs: raw.tools
 			.filter((tool) => tool.delivery.kind === 'host_disabled')
 			.map((tool) => tool.slug),
+		publishedSlugs: publication.tools,
 	};
 }
 
@@ -86,12 +89,11 @@ test.describe('Tool Registry — /tools index (Issue #80, #195)', () => {
 			'content',
 			await page.title(),
 		);
-		await expect(page.locator('meta[name="description"]')).toHaveAttribute(
-			'content',
-			/文字数.*PDF.*QRコード/,
-		);
-		await expect(page.locator('[data-tool-slug="prototype"]')).toBeVisible();
-		await expect(page.locator('[data-tool-slug="readmark"]')).toBeVisible();
+		await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /文字数/);
+		// Issue #1781 — the index lists the release selection only.
+		await expect(page.locator('[data-tool-slug="text-counter"]')).toBeVisible();
+		await expect(page.locator('[data-tool-slug="prototype"]')).toHaveCount(0);
+		await expect(page.locator('[data-tool-slug="readmark"]')).toHaveCount(0);
 	});
 
 	test('host_disabled Tools are listed as non-link "Coming soon" rows', async ({ page }) => {
@@ -101,7 +103,7 @@ test.describe('Tool Registry — /tools index (Issue #80, #195)', () => {
 			// keep a coming-soon row, and every card must be a link to
 			// its detail route.
 			await expect(page.locator('[data-tool-badge="coming-soon"]')).toHaveCount(0);
-			for (const slug of TOOL_MANIFEST.slugs) {
+			for (const slug of TOOL_MANIFEST.publishedSlugs) {
 				await expect(
 					page.locator(`[data-tool-slug="${slug}"] a[href="/tools/${slug}"]`),
 				).toHaveCount(1);
@@ -120,18 +122,18 @@ test.describe('Tool Registry — /tools index (Issue #80, #195)', () => {
 
 	test('card link points at /tools/<slug>', async ({ page }) => {
 		await page.goto('/tools');
-		const link = page.locator('[data-tool-slug="prototype"] a');
-		await expect(link).toHaveAttribute('href', '/tools/prototype');
+		const link = page.locator('[data-tool-slug="text-counter"] a');
+		await expect(link).toHaveAttribute('href', '/tools/text-counter');
 	});
 
 	test('clicking a card navigates to the iframe shell route', async ({ page }) => {
 		await page.goto('/tools');
-		await page.locator('[data-tool-slug="prototype"] a').click();
-		await page.waitForURL('/tools/prototype');
+		await page.locator('[data-tool-slug="text-counter"] a').click();
+		await page.waitForURL('/tools/text-counter');
 		// PR #914 removed the consent gate: the shell mounts the frame
 		// directly. The frame's own contract is asserted in
-		// browser/tools/prototype.spec.ts.
-		await expect(page.locator('iframe[title="ProtoType Tool"]')).toBeVisible();
+		// browser/nav.spec.ts.
+		await expect(page.locator('iframe[title="Text Counter Tool"]')).toBeVisible();
 	});
 });
 
@@ -152,7 +154,9 @@ for (const [width, size] of [
 		if (size !== 100) await page.addStyleTag({ content: 'html{font-size:200%!important}' });
 		await page.evaluate(() => document.fonts.ready);
 		const links = page.locator('a[href^="/tools/"]');
-		const live = TOOL_MANIFEST.slugs.filter((slug) => !TOOL_MANIFEST.disabledSlugs.includes(slug));
+		const live = TOOL_MANIFEST.publishedSlugs.filter(
+			(slug) => !TOOL_MANIFEST.disabledSlugs.includes(slug),
+		);
 		const listed = await links.evaluateAll((nodes) =>
 			nodes.map((a) => a.getAttribute('href')).sort(),
 		);
@@ -193,35 +197,9 @@ for (const [width, size] of [
 	});
 }
 
-test('visitors can see the outside providers before opening a tool', async ({ page }) => {
+test('the index opens no Tool document before the visitor chooses one', async ({ page }) => {
 	await page.goto('/tools');
-	await expect(page.locator('[data-tool-slug="prototype"] a')).toContainText(/Google.*Adobe/);
-	await expect(page.locator('[data-tool-slug="code-type-p5"] a')).toContainText('jsDelivr');
 	await expect(page.locator('iframe[src*="/tools/"]')).toHaveCount(0);
-});
-
-test('a task link reaches its tools below the header, including after refresh', async ({
-	page,
-}) => {
-	await page.setViewportSize({ width: 390, height: 780 });
-	await page.goto('/tools');
-	await page.getByTestId('analytics-consent-deny').click();
-	const nav = page.getByRole('navigation', { name: '用途別に探す' });
-	for (const label of ['映像・音声', '文書', '画像・QR', '集中・練習']) {
-		await nav.getByRole('link', { name: label, exact: true }).press('Enter');
-		const title = page.getByRole('heading', { name: label, exact: true });
-		await expect(title).toBeInViewport();
-		await expect
-			.poll(() =>
-				title.evaluate((e) => {
-					const box = e.getBoundingClientRect();
-					return e.contains(document.elementFromPoint(box.left + 12, box.top + box.height / 2));
-				}),
-			)
-			.toBe(true);
-	}
-	await page.reload();
-	await expect(page.getByRole('heading', { name: '集中・練習' })).toBeInViewport();
 });
 
 test('the embedded counter matches the text and byte counts advertised by the directory', async ({
@@ -232,9 +210,7 @@ test('the embedded counter matches the text and byte counts advertised by the di
 	const counter = page.locator('a[href="/tools/text-counter"]');
 	await expect(counter).toContainText('文字数');
 	await expect(counter).not.toContainText(/トークン|tiktoken/i);
-	await expect(page.locator('a[href="/tools/sequential-png-preview"]')).toContainText(
-		'個別のPNGのみ',
-	);
+	await expect(page.locator('a[href="/tools/prototype"]')).toHaveCount(0);
 	await counter.press('Enter');
 	await expect(page).toHaveURL(/\/tools\/text-counter$/);
 	await expect(page).toHaveTitle('Text Counter — rebuildup.dev');
@@ -294,31 +270,15 @@ test.describe('Tool Registry — /tools/<slug> detail contract (Issue #195)', ()
 		const res = await page.goto('/tools/definitely-not-a-registered-tool');
 		expect(res?.status()).toBe(404);
 
-		// Issue #183: the 404 is a designed empty state with site
-		// chrome, not TanStack's default string.
-		await expect(page.locator('[data-testid="tools-not-found"]')).toBeVisible();
-		await expect(page.locator('[data-testid="tools-not-found"]')).toHaveText(
-			/ツールが見つかりません/,
-		);
-		// Issue #785 abolishes Issue #288: the 404 surface carries the
-		// public nav, so a visitor who mistyped a slug can leave without
-		// using the browser's back button. (Reversed assertion — it used
-		// to require count 0.) Issue #911 (2026-11-05) keeps that: the
-		// chrome removal applies only to states that SHOW a Tool.
-		await expect(page.locator('nav[aria-label="Public"]')).toHaveCount(1);
-		await expect(page.locator('[data-testid="tools-not-found"] a[href="/tools"]')).toBeVisible();
-		// No breadcrumb here: the only labeled match for this URL is the
-		// `$slug` leaf, which `route-labels.ts` drops when the loader
-		// threw, so the chain resolves to nothing. Pinned so a future
-		// "empty breadcrumb band" regression is visible rather than
-		// silently accepted.
-		await expect(page.locator('nav[aria-label="パンくず"]')).toHaveCount(0);
-		await expect(page).toHaveTitle('ツールが見つかりません — rebuildup.dev');
-		await expect(page.locator('main h1')).toHaveText('ツールが見つかりません');
-		await expect(page.locator('main')).not.toContainText(/host_disabled|準備中/i);
-		await page.locator('main a[href="/tools"]').press('Enter');
+		// Issue #1781: the root publication gate refuses every path
+		// outside the release selection before the route loader runs,
+		// so an unknown slug lands on the shared 404 surface — the
+		// designed `tools-not-found` state is unreachable through the
+		// router. The recovery links still reach the published surfaces.
+		await expect(page.locator('[data-testid="error-state-not_found"]')).toBeVisible();
+		await expect(page.locator('[data-testid="tools-not-found"]')).toHaveCount(0);
+		await page.locator('a[data-error-action="alternative"][href="/tools"]').press('Enter');
 		await expect(page).toHaveURL(/\/tools$/);
-		await expect(page.locator('main h1')).toHaveText('ツール');
 		await expect(page.locator('a[href="/tools/text-counter"]')).toBeVisible();
 	});
 });

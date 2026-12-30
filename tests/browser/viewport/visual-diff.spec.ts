@@ -154,15 +154,13 @@ const FREEZE_MOTION_CSS =
  * whose image state can change mid-test.
  */
 async function settleCapture(page: Page): Promise<void> {
-	// SSR also starts idle. Wait for the hydrated controls before checking the
-	// sprite: CSS cannot stop the greeting timer from replacing the image.
+	// SSR also starts idle. Wait for the hydrated controls before
+	// settling the rasters below.
 	await page
 		.getByTestId('analytics-consent')
 		.or(page.getByTestId('analytics-consent-toggle'))
 		.first()
 		.waitFor({ state: 'attached', timeout: 15_000 });
-	const restingPet = page.getByTestId('pet-companion').locator('img[src="/pets/melty/idle.webp"]');
-	await restingPet.waitFor({ state: 'attached', timeout: 15_000 });
 	await page.evaluate(() => {
 		for (const image of document.images) {
 			if (image.loading === 'lazy') image.loading = 'eager';

@@ -860,7 +860,7 @@
 					"controls": [
 						{ "kind": "test", "ref": "src/tools/embed/policy.test.ts" },
 						{ "kind": "code", "ref": "src/tools/registry.ts" },
-						{ "kind": "test", "ref": "tests/browser/tools/prototype.spec.ts" },
+						{ "kind": "test", "ref": "tests/browser/tools/index.spec.ts" },
 						{ "kind": "gate", "ref": "scripts/check-submodule/provenance.mjs" }
 					]
 				}

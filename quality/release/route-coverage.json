@@ -53,7 +53,10 @@
 			"gates": {
 				"e2e": {
 					"status": "covered",
-					"evidence": ["tests/browser/smoke.spec.ts", "tests/browser/nav.spec.ts"]
+					"evidence": [
+						"tests/browser/smoke.spec.ts",
+						"tests/browser/nav.spec.ts"
+					]
 				},
 				"seo": {
 					"status": "excluded",
@@ -61,7 +64,9 @@
 				},
 				"a11y": {
 					"status": "covered",
-					"evidence": ["tests/browser/a11y/public-routes.spec.ts"]
+					"evidence": [
+						"tests/browser/a11y/public-routes.spec.ts"
+					]
 				},
 				"performance": {
 					"status": "excluded",
@@ -85,15 +90,22 @@
 			"gates": {
 				"e2e": {
 					"status": "covered",
-					"evidence": ["tests/browser/pages/about.spec.ts", "tests/browser/nav.spec.ts"]
+					"evidence": [
+						"tests/browser/pages/about.spec.ts",
+						"tests/browser/nav.spec.ts"
+					]
 				},
 				"seo": {
 					"status": "covered",
-					"evidence": ["tests/browser/pages/about.spec.ts"]
+					"evidence": [
+						"tests/browser/pages/about.spec.ts"
+					]
 				},
 				"a11y": {
 					"status": "covered",
-					"evidence": ["tests/browser/a11y/public-routes.spec.ts"]
+					"evidence": [
+						"tests/browser/a11y/public-routes.spec.ts"
+					]
 				},
 				"performance": {
 					"status": "excluded",
@@ -113,33 +125,34 @@
 			"source": "src/routes/keyboard.tsx",
 			"path": "/keyboard",
 			"audience": "public",
-			"addressable": true,
+			"addressable": false,
 			"gates": {
 				"e2e": {
-					"status": "covered",
-					"evidence": ["tests/browser/pages/keyboard.spec.ts"]
+					"status": "excluded",
+					"reason": "unpublished in this release (#1781) — the route answers 404 before any surface renders, so there is nothing to measure."
 				},
 				"seo": {
-					"status": "covered",
-					"evidence": ["tests/browser/pages/keyboard.spec.ts"]
+					"status": "excluded",
+					"reason": "unpublished in this release (#1781) — the route answers 404 before any surface renders, so there is nothing to measure."
 				},
 				"a11y": {
-					"status": "covered",
-					"evidence": ["tests/browser/a11y/public-routes.spec.ts"]
+					"status": "excluded",
+					"reason": "unpublished in this release (#1781) — the route answers 404 before any surface renders, so there is nothing to measure."
 				},
 				"performance": {
 					"status": "excluded",
-					"reason": "Lighthouse is not implemented (#384 measures, #385 gates, #386 budgets)."
+					"reason": "unpublished in this release (#1781) — the route answers 404 before any surface renders, so there is nothing to measure."
 				},
 				"cross_browser": {
 					"status": "excluded",
-					"reason": "CI installs Chromium only (`pnpm run e2e:install`); no second engine runs this surface."
+					"reason": "unpublished in this release (#1781) — the route answers 404 before any surface renders, so there is nothing to measure."
 				},
 				"security_headers": {
 					"status": "excluded",
-					"reason": "No response-security-header assertion exists. tests/browser/prod/smoke.spec.ts checks the Secure cookie flag, which is a different check."
+					"reason": "unpublished in this release (#1781) — the route answers 404 before any surface renders, so there is nothing to measure."
 				}
-			}
+			},
+			"addressable_reason": "unpublished in this release (#1781): the root beforeLoad refuses the path with 404 for non-admin requests; the route file stays for a later release."
 		},
 		{
 			"source": "src/routes/contact.tsx",
@@ -149,7 +162,10 @@
 			"gates": {
 				"e2e": {
 					"status": "covered",
-					"evidence": ["tests/browser/pages/contact.spec.ts", "tests/browser/nav.spec.ts"]
+					"evidence": [
+						"tests/browser/pages/contact.spec.ts",
+						"tests/browser/nav.spec.ts"
+					]
 				},
 				"seo": {
 					"status": "excluded",
@@ -157,7 +173,9 @@
 				},
 				"a11y": {
 					"status": "covered",
-					"evidence": ["tests/browser/a11y/public-routes.spec.ts"]
+					"evidence": [
+						"tests/browser/a11y/public-routes.spec.ts"
+					]
 				},
 				"performance": {
 					"status": "excluded",
@@ -181,15 +199,21 @@
 			"gates": {
 				"e2e": {
 					"status": "covered",
-					"evidence": ["tests/browser/links.spec.ts"]
+					"evidence": [
+						"tests/browser/links.spec.ts"
+					]
 				},
 				"seo": {
 					"status": "covered",
-					"evidence": ["tests/browser/links.spec.ts"]
+					"evidence": [
+						"tests/browser/links.spec.ts"
+					]
 				},
 				"a11y": {
 					"status": "covered",
-					"evidence": ["tests/browser/a11y/public-routes.spec.ts"]
+					"evidence": [
+						"tests/browser/a11y/public-routes.spec.ts"
+					]
 				},
 				"performance": {
 					"status": "excluded",
@@ -209,161 +233,166 @@
 			"source": "src/routes/commission.tsx",
 			"path": "/commission",
 			"audience": "public",
-			"addressable": true,
+			"addressable": false,
 			"gates": {
 				"e2e": {
-					"status": "covered",
-					"evidence": ["tests/browser/pages/commission.spec.ts"]
+					"status": "excluded",
+					"reason": "unpublished in this release (#1781) — the route answers 404 before any surface renders, so there is nothing to measure."
 				},
 				"seo": {
-					"status": "covered",
-					"evidence": ["tests/browser/pages/commission.spec.ts"]
+					"status": "excluded",
+					"reason": "unpublished in this release (#1781) — the route answers 404 before any surface renders, so there is nothing to measure."
 				},
 				"a11y": {
-					"status": "covered",
-					"evidence": ["tests/browser/a11y/public-routes.spec.ts"]
+					"status": "excluded",
+					"reason": "unpublished in this release (#1781) — the route answers 404 before any surface renders, so there is nothing to measure."
 				},
 				"performance": {
 					"status": "excluded",
-					"reason": "Lighthouse is not implemented (#384 measures, #385 gates, #386 budgets)."
+					"reason": "unpublished in this release (#1781) — the route answers 404 before any surface renders, so there is nothing to measure."
 				},
 				"cross_browser": {
 					"status": "excluded",
-					"reason": "CI installs Chromium only (`pnpm run e2e:install`); no second engine runs this surface."
+					"reason": "unpublished in this release (#1781) — the route answers 404 before any surface renders, so there is nothing to measure."
 				},
 				"security_headers": {
 					"status": "excluded",
-					"reason": "No response-security-header assertion exists. tests/browser/prod/smoke.spec.ts checks the Secure cookie flag, which is a different check."
+					"reason": "unpublished in this release (#1781) — the route answers 404 before any surface renders, so there is nothing to measure."
 				}
-			}
+			},
+			"addressable_reason": "unpublished in this release (#1781): the root beforeLoad refuses the path with 404 for non-admin requests; the route file stays for a later release."
 		},
 		{
 			"source": "src/routes/stack.tsx",
 			"path": "/stack",
 			"audience": "public",
-			"addressable": true,
+			"addressable": false,
 			"gates": {
 				"e2e": {
-					"status": "covered",
-					"evidence": ["tests/browser/pages/stack.spec.ts"]
+					"status": "excluded",
+					"reason": "unpublished in this release (#1781) — the route answers 404 before any surface renders, so there is nothing to measure."
 				},
 				"seo": {
-					"status": "covered",
-					"evidence": ["tests/browser/pages/stack.spec.ts"]
+					"status": "excluded",
+					"reason": "unpublished in this release (#1781) — the route answers 404 before any surface renders, so there is nothing to measure."
 				},
 				"a11y": {
-					"status": "covered",
-					"evidence": ["tests/browser/a11y/public-routes.spec.ts"]
+					"status": "excluded",
+					"reason": "unpublished in this release (#1781) — the route answers 404 before any surface renders, so there is nothing to measure."
 				},
 				"performance": {
 					"status": "excluded",
-					"reason": "Lighthouse is not implemented (#384 measures, #385 gates, #386 budgets)."
+					"reason": "unpublished in this release (#1781) — the route answers 404 before any surface renders, so there is nothing to measure."
 				},
 				"cross_browser": {
 					"status": "excluded",
-					"reason": "CI installs Chromium only (`pnpm run e2e:install`); no second engine runs this surface."
+					"reason": "unpublished in this release (#1781) — the route answers 404 before any surface renders, so there is nothing to measure."
 				},
 				"security_headers": {
 					"status": "excluded",
-					"reason": "No response-security-header assertion exists. tests/browser/prod/smoke.spec.ts checks the Secure cookie flag, which is a different check."
+					"reason": "unpublished in this release (#1781) — the route answers 404 before any surface renders, so there is nothing to measure."
 				}
-			}
+			},
+			"addressable_reason": "unpublished in this release (#1781): the root beforeLoad refuses the path with 404 for non-admin requests; the route file stays for a later release."
 		},
 		{
 			"source": "src/routes/activity.tsx",
 			"path": "/activity",
 			"audience": "public",
-			"addressable": true,
+			"addressable": false,
 			"gates": {
 				"e2e": {
-					"status": "covered",
-					"evidence": ["tests/browser/pages/activity.spec.ts"]
+					"status": "excluded",
+					"reason": "unpublished in this release (#1781) — the route answers 404 before any surface renders, so there is nothing to measure."
 				},
 				"seo": {
-					"status": "covered",
-					"evidence": ["tests/browser/pages/activity.spec.ts"]
+					"status": "excluded",
+					"reason": "unpublished in this release (#1781) — the route answers 404 before any surface renders, so there is nothing to measure."
 				},
 				"a11y": {
-					"status": "covered",
-					"evidence": ["tests/browser/a11y/public-routes.spec.ts"]
+					"status": "excluded",
+					"reason": "unpublished in this release (#1781) — the route answers 404 before any surface renders, so there is nothing to measure."
 				},
 				"performance": {
 					"status": "excluded",
-					"reason": "Lighthouse is not implemented (#384 measures, #385 gates, #386 budgets)."
+					"reason": "unpublished in this release (#1781) — the route answers 404 before any surface renders, so there is nothing to measure."
 				},
 				"cross_browser": {
 					"status": "excluded",
-					"reason": "CI installs Chromium only (`pnpm run e2e:install`); no second engine runs this surface."
+					"reason": "unpublished in this release (#1781) — the route answers 404 before any surface renders, so there is nothing to measure."
 				},
 				"security_headers": {
 					"status": "excluded",
-					"reason": "No response-security-header assertion exists. tests/browser/prod/smoke.spec.ts checks the Secure cookie flag, which is a different check."
+					"reason": "unpublished in this release (#1781) — the route answers 404 before any surface renders, so there is nothing to measure."
 				}
-			}
+			},
+			"addressable_reason": "unpublished in this release (#1781): the root beforeLoad refuses the path with 404 for non-admin requests; the route file stays for a later release."
 		},
 		{
 			"source": "src/routes/projects.dotfiles.tsx",
 			"path": "/projects/dotfiles",
 			"audience": "public",
-			"addressable": true,
+			"addressable": false,
 			"gates": {
 				"e2e": {
-					"status": "covered",
-					"evidence": ["tests/browser/pages/dotfiles.spec.ts"]
+					"status": "excluded",
+					"reason": "unpublished in this release (#1781) — the route answers 404 before any surface renders, so there is nothing to measure."
 				},
 				"seo": {
-					"status": "covered",
-					"evidence": ["tests/browser/pages/dotfiles.spec.ts"]
+					"status": "excluded",
+					"reason": "unpublished in this release (#1781) — the route answers 404 before any surface renders, so there is nothing to measure."
 				},
 				"a11y": {
-					"status": "covered",
-					"evidence": ["tests/browser/a11y/public-routes.spec.ts"]
+					"status": "excluded",
+					"reason": "unpublished in this release (#1781) — the route answers 404 before any surface renders, so there is nothing to measure."
 				},
 				"performance": {
 					"status": "excluded",
-					"reason": "Lighthouse is not implemented (#384 measures, #385 gates, #386 budgets)."
+					"reason": "unpublished in this release (#1781) — the route answers 404 before any surface renders, so there is nothing to measure."
 				},
 				"cross_browser": {
 					"status": "excluded",
-					"reason": "CI installs Chromium only (`pnpm run e2e:install`); no second engine runs this surface."
+					"reason": "unpublished in this release (#1781) — the route answers 404 before any surface renders, so there is nothing to measure."
 				},
 				"security_headers": {
 					"status": "excluded",
-					"reason": "No response-security-header assertion exists. tests/browser/prod/smoke.spec.ts checks the Secure cookie flag, which is a different check."
+					"reason": "unpublished in this release (#1781) — the route answers 404 before any surface renders, so there is nothing to measure."
 				}
-			}
+			},
+			"addressable_reason": "unpublished in this release (#1781): the root beforeLoad refuses the path with 404 for non-admin requests; the route file stays for a later release."
 		},
 		{
 			"source": "src/routes/now.tsx",
 			"path": "/now",
 			"audience": "public",
-			"addressable": true,
+			"addressable": false,
 			"gates": {
 				"e2e": {
-					"status": "covered",
-					"evidence": ["tests/browser/pages/now.spec.ts"]
+					"status": "excluded",
+					"reason": "unpublished in this release (#1781) — the route answers 404 before any surface renders, so there is nothing to measure."
 				},
 				"seo": {
-					"status": "covered",
-					"evidence": ["tests/browser/seo-status.spec.ts", "tests/browser/pages/now.spec.ts"]
+					"status": "excluded",
+					"reason": "unpublished in this release (#1781) — the route answers 404 before any surface renders, so there is nothing to measure."
 				},
 				"a11y": {
-					"status": "covered",
-					"evidence": ["tests/browser/a11y/public-routes.spec.ts"]
+					"status": "excluded",
+					"reason": "unpublished in this release (#1781) — the route answers 404 before any surface renders, so there is nothing to measure."
 				},
 				"performance": {
 					"status": "excluded",
-					"reason": "Lighthouse is not implemented (#384 measures, #385 gates, #386 budgets)."
+					"reason": "unpublished in this release (#1781) — the route answers 404 before any surface renders, so there is nothing to measure."
 				},
 				"cross_browser": {
 					"status": "excluded",
-					"reason": "CI installs Chromium only (`pnpm run e2e:install`); no second engine runs this surface."
+					"reason": "unpublished in this release (#1781) — the route answers 404 before any surface renders, so there is nothing to measure."
 				},
 				"security_headers": {
 					"status": "excluded",
-					"reason": "No response-security-header assertion exists. tests/browser/prod/smoke.spec.ts checks the Secure cookie flag, which is a different check."
+					"reason": "unpublished in this release (#1781) — the route answers 404 before any surface renders, so there is nothing to measure."
 				}
-			}
+			},
+			"addressable_reason": "unpublished in this release (#1781): the root beforeLoad refuses the path with 404 for non-admin requests; the route file stays for a later release."
 		},
 		{
 			"source": "src/routes/privacy.tsx",
@@ -373,15 +402,22 @@
 			"gates": {
 				"e2e": {
 					"status": "covered",
-					"evidence": ["tests/browser/pages/privacy.spec.ts"]
+					"evidence": [
+						"tests/browser/pages/privacy.spec.ts"
+					]
 				},
 				"seo": {
 					"status": "covered",
-					"evidence": ["tests/browser/seo-status.spec.ts", "tests/browser/pages/privacy.spec.ts"]
+					"evidence": [
+						"tests/browser/seo-status.spec.ts",
+						"tests/browser/pages/privacy.spec.ts"
+					]
 				},
 				"a11y": {
 					"status": "covered",
-					"evidence": ["tests/browser/a11y/public-routes.spec.ts"]
+					"evidence": [
+						"tests/browser/a11y/public-routes.spec.ts"
+					]
 				},
 				"performance": {
 					"status": "excluded",
@@ -405,7 +441,10 @@
 			"gates": {
 				"e2e": {
 					"status": "covered",
-					"evidence": ["tests/browser/portfolio/page.spec.ts", "tests/browser/nav.spec.ts"]
+					"evidence": [
+						"tests/browser/portfolio/page.spec.ts",
+						"tests/browser/nav.spec.ts"
+					]
 				},
 				"seo": {
 					"status": "excluded",
@@ -413,7 +452,9 @@
 				},
 				"a11y": {
 					"status": "covered",
-					"evidence": ["tests/browser/a11y/public-routes.spec.ts"]
+					"evidence": [
+						"tests/browser/a11y/public-routes.spec.ts"
+					]
 				},
 				"performance": {
 					"status": "excluded",
@@ -434,19 +475,25 @@
 			"path": "/portfolio/$slug",
 			"audience": "public",
 			"addressable": true,
-			"sample_path": "/portfolio/my-web-2026",
+			"sample_path": "/portfolio/ugoita",
 			"gates": {
 				"e2e": {
 					"status": "covered",
-					"evidence": ["tests/browser/portfolio/page.spec.ts"]
+					"evidence": [
+						"tests/browser/portfolio/page.spec.ts"
+					]
 				},
 				"seo": {
 					"status": "covered",
-					"evidence": ["tests/browser/portfolio/page.spec.ts"]
+					"evidence": [
+						"tests/browser/portfolio/page.spec.ts"
+					]
 				},
 				"a11y": {
 					"status": "covered",
-					"evidence": ["tests/browser/a11y/public-routes.spec.ts"]
+					"evidence": [
+						"tests/browser/a11y/public-routes.spec.ts"
+					]
 				},
 				"performance": {
 					"status": "excluded",
@@ -470,7 +517,10 @@
 			"gates": {
 				"e2e": {
 					"status": "covered",
-					"evidence": ["tests/browser/tools/index.spec.ts", "tests/browser/nav.spec.ts"]
+					"evidence": [
+						"tests/browser/tools/index.spec.ts",
+						"tests/browser/nav.spec.ts"
+					]
 				},
 				"seo": {
 					"status": "excluded",
@@ -478,7 +528,9 @@
 				},
 				"a11y": {
 					"status": "covered",
-					"evidence": ["tests/browser/a11y/public-routes.spec.ts"]
+					"evidence": [
+						"tests/browser/a11y/public-routes.spec.ts"
+					]
 				},
 				"performance": {
 					"status": "excluded",
@@ -499,14 +551,13 @@
 			"path": "/tools/$slug",
 			"audience": "public",
 			"addressable": true,
-			"sample_path": "/tools/prototype",
+			"sample_path": "/tools/text-counter",
 			"gates": {
 				"e2e": {
 					"status": "covered",
 					"evidence": [
-						"tests/browser/tools/prototype.spec.ts",
-						"tests/browser/tools/index.spec.ts",
-						"tests/browser/nav.spec.ts"
+						"tests/browser/nav.spec.ts",
+						"tests/browser/tools/index.spec.ts"
 					]
 				},
 				"seo": {
@@ -527,7 +578,7 @@
 				},
 				"security_headers": {
 					"status": "excluded",
-					"reason": "No response-security-header assertion exists; the iframe sandbox contract is asserted inside tests/browser/tools/prototype.spec.ts instead."
+					"reason": "No response-security-header assertion exists; the iframe sandbox contract is asserted inside tests/browser/nav.spec.ts and tests/browser/tools/index.spec.ts instead."
 				}
 			}
 		},
@@ -535,33 +586,34 @@
 			"source": "src/routes/design-system.tsx",
 			"path": "/design-system",
 			"audience": "public",
-			"addressable": true,
+			"addressable": false,
 			"gates": {
 				"e2e": {
-					"status": "covered",
-					"evidence": ["tests/browser/nav.spec.ts"]
+					"status": "excluded",
+					"reason": "unpublished in this release (#1781) — the route answers 404 before any surface renders, so there is nothing to measure."
 				},
 				"seo": {
 					"status": "excluded",
-					"reason": "Internal design-system showcase; no spec pins its canonical / Open Graph metadata."
+					"reason": "unpublished in this release (#1781) — the route answers 404 before any surface renders, so there is nothing to measure."
 				},
 				"a11y": {
-					"status": "covered",
-					"evidence": ["tests/browser/a11y/public-routes.spec.ts"]
+					"status": "excluded",
+					"reason": "unpublished in this release (#1781) — the route answers 404 before any surface renders, so there is nothing to measure."
 				},
 				"performance": {
 					"status": "excluded",
-					"reason": "Lighthouse is not implemented (#384 measures, #385 gates, #386 budgets)."
+					"reason": "unpublished in this release (#1781) — the route answers 404 before any surface renders, so there is nothing to measure."
 				},
 				"cross_browser": {
 					"status": "excluded",
-					"reason": "CI installs Chromium only (`pnpm run e2e:install`); no second engine runs this surface."
+					"reason": "unpublished in this release (#1781) — the route answers 404 before any surface renders, so there is nothing to measure."
 				},
 				"security_headers": {
 					"status": "excluded",
-					"reason": "No response-security-header assertion exists. tests/browser/prod/smoke.spec.ts checks the Secure cookie flag, which is a different check."
+					"reason": "unpublished in this release (#1781) — the route answers 404 before any surface renders, so there is nothing to measure."
 				}
-			}
+			},
+			"addressable_reason": "unpublished in this release (#1781): the root beforeLoad refuses the path with 404 for non-admin requests; the route file stays for a later release."
 		},
 		{
 			"source": "src/routes/admin.tsx",
@@ -636,7 +688,10 @@
 			"gates": {
 				"e2e": {
 					"status": "covered",
-					"evidence": ["tests/browser/nav.spec.ts", "tests/browser/prod/smoke.spec.ts"]
+					"evidence": [
+						"tests/browser/nav.spec.ts",
+						"tests/browser/prod/smoke.spec.ts"
+					]
 				},
 				"seo": {
 					"status": "excluded",
@@ -644,7 +699,9 @@
 				},
 				"a11y": {
 					"status": "covered",
-					"evidence": ["tests/browser/a11y/public-routes.spec.ts"]
+					"evidence": [
+						"tests/browser/a11y/public-routes.spec.ts"
+					]
 				},
 				"performance": {
 					"status": "excluded",

@@ -453,13 +453,10 @@ async function writeMeasurement(key: string, measurement: PageMeasurement): Prom
 }
 
 test.describe('lazy media / iframe waterfall (Issue #487)', () => {
-	test('first paint of / pulls no Tool bundle and renders inline SVG digits', async ({
-		browser,
-	}, testInfo) => {
+	test('first paint of / pulls no Tool bundle or embedded media', async ({ browser }, testInfo) => {
 		const baseURL = resolvedBaseURL(testInfo);
-		const home = await measure(browser, 'home first paint (inline SVG counter)', '/', {
+		const home = await measure(browser, 'home first paint', '/', {
 			baseURL,
-			scrollToSelector: COUNTER_TILE,
 			reportKey: 'home-after',
 		});
 
@@ -481,19 +478,17 @@ test.describe('lazy media / iframe waterfall (Issue #487)', () => {
 			expect(tag).toMatch(/loading="(lazy|eager)"/);
 		}
 
-		// 4. Digit-strip behaviour. The strip only exists when the
-		//    counter is enabled, which needs
-		//    `MY_WEB_2026_CONSUMER_API_KEY`; without it the tile renders
-		//    its disabled `—` state and there is nothing to defer. The
-		//    measurement is still recorded either way — the markup rule
-		//    for the enabled case is pinned by
-		//    `tests/contract/media/lazy.test.ts`, which binds a
-		//    dummy key in the workerd pool.
+		// 4. Digit-strip behaviour. Issue #1781 removed the access counter
+		//    tile from Home, so the strip never renders here; the count
+		//    stays zero and the measurement records that. The markup rule
+		//    for an enabled counter is pinned by
+		//    `tests/contract/media/lazy.test.ts`, which binds a dummy key
+		//    in the workerd pool.
 		if (home.digitSvgCount === 0) {
 			test.info().annotations.push({
 				type: 'note',
 				description:
-					'counter disabled in this environment: the digit strip is not rendered, so the SVG counter rules have nothing to measure',
+					'Issue #1781 removed the home access counter: the digit strip is not rendered, so the SVG counter rules have nothing to measure',
 			});
 		} else {
 			expect(home.digitSvgCount).toBe(7);
@@ -522,7 +517,7 @@ test.describe('lazy media / iframe waterfall (Issue #487)', () => {
 		if (before.digitSvgCount === 0) {
 			test.info().annotations.push({
 				type: 'note',
-				description: 'counter disabled in this environment: no A/B leg to compare',
+				description: 'Issue #1781 removed the home access counter: no A/B leg to compare',
 			});
 			await testInfo.attach('lazy-media-home-before', {
 				body: JSON.stringify(before, null, 2),
@@ -552,7 +547,7 @@ test.describe('lazy media / iframe waterfall (Issue #487)', () => {
 		browser,
 	}, testInfo) => {
 		const baseURL = resolvedBaseURL(testInfo);
-		const tool = await measure(browser, 'tool route', '/tools/prototype', {
+		const tool = await measure(browser, 'tool route', '/tools/text-counter', {
 			baseURL,
 			awaitToolArtifactResponse: true,
 			reportKey: 'tool-route',
@@ -564,7 +559,7 @@ test.describe('lazy media / iframe waterfall (Issue #487)', () => {
 		// decision the removal records. What this leg still pins:
 		// The shell must mount its first-party iframe (no sandbox —
 		// ADR-0020) …
-		expect(tool.iframeSrcs).toEqual(['/tools/prototype/app/index.html']);
+		expect(tool.iframeSrcs).toEqual(['/tools/text-counter/app/index.html']);
 		// … and the Tool surface must not gain media elements the
 		// home-side rule was measured against.
 		expect(tool.videoSrcs).toEqual([]);

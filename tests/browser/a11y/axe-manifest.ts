@@ -196,7 +196,7 @@ export const SKIPPED_ROUTES: readonly SkippedRoute[] = [
 		path: '/admin/emoji-catalog',
 		reason: 'authentication-required',
 	},
-	// Issue #1781 — withheld from the v0.26.7 publication selection. The
+	// Issue #1781 — withheld from the current publication selection. The
 	// root beforeLoad refuses each path with the shared 404 before any
 	// surface renders, so there is no published document to audit.
 	{

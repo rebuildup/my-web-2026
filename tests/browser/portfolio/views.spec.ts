@@ -173,25 +173,13 @@ test('Development shows identifiable sources, Video distinguishes a detail from 
 }) => {
 	await ready(page, '/portfolio?view=development');
 	const exhibits = page.locator('[data-portfolio-view="development"] article');
-	// Measure after the grid has settled: font swap and lazy cover decode
-	// can move figure boxes, and a zero-size rect reads as "left side".
-	await page.evaluate(() => document.fonts.ready);
-	await expect(exhibits.locator('figure').first()).toBeVisible();
-	const sides = await exhibits.locator('figure').evaluateAll((els) =>
-		els.slice(0, 6).map((el) => {
-			const b = el.getBoundingClientRect();
-			return b.left + b.width / 2 < innerWidth / 2;
-		}),
-	);
-	// Issue #1781 — the published development view holds two works; the
-	// figure-side contract is unchanged.
-	expect(sides).toHaveLength(2);
-	expect(new Set(sides).size).toBe(2);
-	await page.goto('/portfolio?view=development&q=ido-bata');
+	// Issue #1781 — the published development view holds a single work
+	// (`ube-kosen-map`), so the two-exhibit figure-side contract no
+	// longer applies; the source link is the check that remains.
 	await expect(exhibits).toHaveCount(1);
-	await expect(exhibits).toContainText('Discord');
+	await expect(exhibits).toContainText('宇部高専キャンパスマップ');
 	await expect(
-		exhibits.locator('a[href="https://github.com/ido-bata/ido-bata-server-bot"]'),
+		exhibits.locator('a[href="https://github.com/rebuildup/ube-kosen-map"]'),
 	).toBeVisible();
 	await page.goto('/portfolio?view=video&q=REEL');
 	const detail = page.locator(`${gallery} a[href="/portfolio/reel-2025"]`);

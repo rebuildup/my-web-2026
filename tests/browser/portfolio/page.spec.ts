@@ -105,9 +105,9 @@ test.describe('portfolio — list (/portfolio) — committed snapshot smoke', ()
 		await expect(faces).toHaveCount(4);
 
 		// Issue #1781 — the index lists the release selection only:
-		// the four published works render, nothing else does.
+		// the three published works render, nothing else does.
 		const tiles = page.locator('[data-portfolio-view="all"] > li');
-		await expect(tiles).toHaveCount(4);
+		await expect(tiles).toHaveCount(3);
 		await expect(page.locator('main')).toContainText('宇部高専キャンパスマップ');
 		await expect(page.locator('main')).toContainText('REEL 2025');
 	});
@@ -128,7 +128,7 @@ test.describe('portfolio — list (/portfolio) — committed snapshot smoke', ()
 		await expect(page.getByText(/絞り込み: 開発/)).toBeVisible();
 
 		// Sanity: the develop-only filter surfaces the published
-		// develop-facet works (`ube-kosen-map`, `ido-bata-server-bot`).
+		// develop-facet work (`ube-kosen-map`).
 		const cards = page.locator('[data-portfolio-view="all"] > li');
 		await expect(cards.first()).toBeVisible();
 		await expect(page.locator('main')).toContainText('宇部高専キャンパスマップ');
@@ -291,7 +291,7 @@ test.describe('portfolio — visibility boundary (same source as the page)', () 
 	test('the published selection is what the index actually lists', async ({ page }) => {
 		// Positive control: if the selection filter became "de-index
 		// everything", every negative assertion above would pass on an
-		// empty page. The four published works must render.
+		// empty page. The three published works must render.
 		await page.goto('/portfolio');
 		const body = await page.locator('main').textContent();
 		expect(body).toContain('宇部高専キャンパスマップ');

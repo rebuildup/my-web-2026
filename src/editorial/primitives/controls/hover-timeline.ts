@@ -190,7 +190,10 @@ export function leave({ root, clientX, clientY, isCurrent, options }: HoverFrame
 	// same entry-point wave as the enter, played in reverse order of
 	// feeling: nearest glyph leads.
 	const chars = Array.from(root.querySelectorAll<HTMLElement>('[data-btn-char]'));
-	if (chars.length > 0) {
+	if (options?.keepLabelVisible) {
+		for (const char of chars)
+			animate(char, { y: 0, duration: CHAR_LEAVE_SETTLE_MS, ease: 'outCubic' });
+	} else if (chars.length > 0) {
 		const delays = glyphDelays(chars, clientX, clientY);
 		const drop = 1.25 * travel(root, options);
 		chars.forEach((char, index) => {

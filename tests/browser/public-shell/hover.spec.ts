@@ -87,3 +87,45 @@ test('a failed hover request leaves a usable text link', async ({ page }) => {
 	await expect(page).toHaveURL(/\/portfolio\/?$/);
 	await expect(page.locator('main h1').first()).toBeVisible();
 });
+
+test('the reaction label stays inside its clip while the pointer leaves', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 900 });
+	await page.goto('/about');
+	await page.getByTestId('analytics-consent-deny').click();
+	const add = page.getByTestId('home-reactions-open-picker');
+	await expect(add).toHaveText('リアクションを追加');
+	await add.hover();
+	await expect
+		.poll(() => add.locator('[data-btn-fill]').evaluate((e) => Number(getComputedStyle(e).opacity)))
+		.toBeGreaterThan(0.95);
+	await add.evaluate((el) => {
+		el.addEventListener(
+			'pointerleave',
+			() => {
+				const letters = Array.from(el.querySelectorAll('[data-btn-char]'));
+				const start = performance.now();
+				const sample = () => {
+					for (const letter of letters) {
+						const clip = (letter.parentElement ?? el).getBoundingClientRect();
+						const rect = letter.getBoundingClientRect();
+						if (rect.top < clip.top - 1 || rect.bottom > clip.bottom + 1) {
+							el.setAttribute('data-motion-result', 'clipped');
+							return;
+						}
+					}
+					if (performance.now() - start < 700) requestAnimationFrame(sample);
+					else
+						el.setAttribute(
+							'data-motion-result',
+							letters.length === 'リアクションを追加'.length ? 'visible' : 'missing',
+						);
+				};
+				requestAnimationFrame(sample);
+			},
+			{ once: true },
+		);
+	});
+	await page.mouse.move(3, 180);
+	await expect(add).toHaveAttribute('data-motion-result', 'visible');
+	await expect.poll(() => resting(add)).toBe(true);
+});

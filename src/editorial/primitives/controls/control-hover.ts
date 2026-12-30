@@ -11,6 +11,8 @@ export interface ControlHoverMotionOptions {
 	 * controls pass a fraction so the glyph nudges instead of pops.
 	 */
 	iconPopScale?: number;
+	/** Return directly to rest instead of dropping text through the clip. */
+	keepLabelVisible?: boolean;
 }
 
 export interface ControlHoverMotion {

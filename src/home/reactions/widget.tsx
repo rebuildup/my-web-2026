@@ -567,7 +567,7 @@ function ReactionChip({ chip, glyph, pressed, pending, onToggle }: ReactionChipP
  * and a per-character label wave.
  */
 function AddReactionButton({ onOpen, pending }: { onOpen: () => void; pending: boolean }) {
-	const hover = useControlHoverMotion();
+	const hover = useControlHoverMotion({ keepLabelVisible: true });
 	return (
 		<button
 			ref={hover.rootRef}

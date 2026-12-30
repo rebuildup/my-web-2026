@@ -197,6 +197,7 @@ interface PageMeasurement {
 	mediaResponses: RecordedResponse[];
 	mediaBytes: number;
 	totalBytes: number;
+	documentImgTags: string[];
 	imgTags: string[];
 	iframeSrcs: (string | null)[];
 	/** `<video>` / `<audio>` sources in the live DOM, post-hydration. */
@@ -369,8 +370,14 @@ async function measure(
 			)
 		: null;
 
-	await page.goto(path, { waitUntil: 'load' });
+	const navigation = await page.goto(path, { waitUntil: 'load' });
+	if (!navigation) throw new Error('Missing navigation response');
 	const responsesBeforeLoad = responses.length;
+	const documentImgTags = await page.evaluate(
+		(html) =>
+			Array.from(new DOMParser().parseFromString(html, 'text/html').images, (img) => img.outerHTML),
+		await navigation.text(),
+	);
 
 	if (artifactResponse) {
 		await artifactResponse;
@@ -432,6 +439,7 @@ async function measure(
 		mediaResponses: responses.filter(isMedia),
 		mediaBytes: responses.filter(isMedia).reduce((sum, response) => sum + response.bytes, 0),
 		totalBytes: responses.reduce((sum, response) => sum + response.bytes, 0),
+		documentImgTags,
 		imgTags,
 		iframeSrcs,
 		videoSrcs,
@@ -476,6 +484,10 @@ test.describe('lazy media / iframe waterfall (Issue #487)', () => {
 		expect(home.audioSrcs).toEqual([]);
 
 		// 3. Every image states its loading mode.
+		expect(home.documentImgTags.length).toBeGreaterThan(0);
+		for (const tag of home.documentImgTags) {
+			expect(tag).toMatch(/loading="(lazy|eager)"/);
+		}
 		for (const tag of home.imgTags) {
 			expect(tag).toMatch(/loading="(lazy|eager)"/);
 		}
@@ -510,9 +522,13 @@ test.describe('lazy media / iframe waterfall (Issue #487)', () => {
 		// The control markup really did lose both attributes #487
 		// added (`loading` AND `decoding`) — otherwise the "before"
 		// leg would still be partly the post-#487 document and the
-		// byte delta would understate the markup cost.
+		// byte delta would understate the markup cost. Hydration adds
+		// gallery images that were never subject to the response rewrite.
+		expect(before.documentImgTags.length).toBeGreaterThan(0);
 		expect(
-			before.imgTags.every((tag) => !tag.includes('loading=') && !tag.includes('decoding=')),
+			before.documentImgTags.every(
+				(tag) => !tag.includes('loading=') && !tag.includes('decoding='),
+			),
 		).toBe(true);
 
 		if (before.digitSvgCount === 0) {

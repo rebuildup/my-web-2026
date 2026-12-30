@@ -860,7 +860,9 @@ function ReactionStatus({ loading = false }: { loading?: boolean }) {
 				className={css(noteSansSm, {
 					display: 'flex',
 					alignItems: 'center',
-					minHeight: '8',
+					// The empty message wraps beside the picker on narrow screens.
+					// Reserve both lines so Back cannot clamp the saved scroll offset.
+					minHeight: { base: '2.625rem', md: '8' },
 					margin: '0',
 				})}
 			>

@@ -1,0 +1,24 @@
+[
+  {
+    "width": 390,
+    "path": "/contact",
+    "positive": true,
+    "removed": "[data-reactions-target]",
+    "expected": 1,
+    "actual": 0,
+    "rejected": true,
+    "channels": 2,
+    "notice": 1
+  },
+  {
+    "width": 1280,
+    "path": "/contact",
+    "positive": true,
+    "removed": "[data-reactions-target]",
+    "expected": 1,
+    "actual": 0,
+    "rejected": true,
+    "channels": 2,
+    "notice": 1
+  }
+]

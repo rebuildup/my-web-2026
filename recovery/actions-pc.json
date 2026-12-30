@@ -1,0 +1,59 @@
+{
+  "invalid": [
+    [
+      "projects-dotfiles",
+      "GET",
+      400
+    ],
+    [
+      "projects-dotfiles",
+      "PUT",
+      400
+    ],
+    [
+      "projects-dotfiles",
+      "DELETE",
+      400
+    ],
+    [
+      "not-a-page",
+      "GET",
+      400
+    ],
+    [
+      "not-a-page",
+      "PUT",
+      400
+    ],
+    [
+      "not-a-page",
+      "DELETE",
+      400
+    ],
+    [
+      "portfolio-detail",
+      "GET",
+      400
+    ],
+    [
+      "portfolio-detail",
+      "PUT",
+      400
+    ],
+    [
+      "portfolio-detail",
+      "DELETE",
+      400
+    ]
+  ],
+  "results": [
+    {
+      "width": 1280,
+      "added": 9,
+      "collapsed": 8,
+      "afterUndo": 8,
+      "remaining": 0,
+      "unavailable": true
+    }
+  ]
+}

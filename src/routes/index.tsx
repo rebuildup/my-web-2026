@@ -4,7 +4,7 @@ import { css, cx } from '../../styled-system/css';
 import { ABOUT_DATA } from '../about/profile/data.ts';
 import { ABOUT_LINKS } from '../about/profile/links.ts';
 import { ScrollRegion } from '../editorial/blocks/table.tsx';
-import { PetCompanion, petSafeAreaStyle } from '../editorial/mascot';
+import { PetCompanion } from '../editorial/mascot';
 import { PUBLIC_NAV_ITEMS } from '../editorial/menu/PublicNav.tsx';
 import { ROUTE_LABELS } from '../editorial/menu/route-labels.ts';
 import { SkipLink } from '../editorial/primitives/blocks/SkipLink.tsx';
@@ -1481,8 +1481,9 @@ function WorkGallery({ works }: { works: readonly HomeWork[] }) {
 
 function HomeRoute() {
 	const { works } = Route.useLoaderData();
+	// Keep the public reading grid. PetSprite yields to overlapping content at rest.
 	return (
-		<div className={petSafeAreaStyle}>
+		<>
 			<SkipLink />
 			<main
 				id="main"
@@ -1524,6 +1525,6 @@ function HomeRoute() {
 				<HomeFooter />
 			</main>
 			<PetCompanion />
-		</div>
+		</>
 	);
 }

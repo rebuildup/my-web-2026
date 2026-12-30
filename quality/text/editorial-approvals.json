@@ -5404,7 +5404,7 @@
 			"reviewer": null,
 			"reviewedAt": "2026-12-31",
 			"decision": "pending",
-			"fingerprint": "sha256:097a11941c1e1d9526d6b309d5e6a070b17944d7729a9848673d3d7afc49533b",
+			"fingerprint": "sha256:8e0c7938d92b44bcbfc28e0220acab6adb4b9f3bee0e123fb8c877f62d7f0355",
 			"proposal": {
 				"tool": "agent editorial pass",
 				"ran": true,
@@ -5414,10 +5414,25 @@
 			"comparisons": [
 				{
 					"path": "src/privacy/compact-notice.ts",
-					"before": "初めてリアクションを追加するとき、記録前に識別用の Cookie（mw_actor_id）を発行します。識別子は反応と一緒に保存します。閲覧解析は同意するまで行われません。",
+					"before": null,
 					"after": "リアクションの記録には識別用の Cookie を使います。閲覧解析は同意するまで行いません。",
 					"verdict": "intentional",
-					"note": "初回の発行時期と識別子の保存先は詳細ページで説明し、通知には Cookie の用途と解析を始める条件を残しました。"
+					"note": "識別用 Cookie の用途と閲覧解析の同意条件を分けて伝えます。"
+				},
+				{
+					"path": "src/privacy/compact-notice.ts",
+					"before": "初めてリアクションを追加するとき、記録前に識別用の Cookie（mw_actor_id）を発行します。識別子は反応と一緒に保存します。閲覧解析は同意するまで行われません。",
+					"after": null,
+					"verdict": "intentional",
+					"note": "内部名と保存先は詳細ページに残し、初回発行の説明はカード内に残します。",
+					"text": "初めてリアクションを追加するとき、記録前に識別用の Cookie（mw_actor_id）を発行します。識別子は反応と一緒に保存します。閲覧解析は同意するまで行われません。"
+				},
+				{
+					"path": "src/privacy/compact-notice.ts",
+					"before": null,
+					"after": "データと保持期間",
+					"verdict": "equivalent",
+					"note": "リンクの文言と移動先は変わりません。日英別の定義を単一の文字列に変更したため、同じ日本語が削除と追加に分かれています。"
 				}
 			],
 			"provenance": {

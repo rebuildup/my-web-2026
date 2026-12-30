@@ -121,7 +121,9 @@ test.describe('portfolio article — XSS boundary (Issue #451 / #1781)', () => {
 		d1Local(`DELETE FROM portfolio_project WHERE slug = ${sqlLiteral(SLUG)}`);
 	});
 
-	test('the unpublished fixture slug is refused even though its D1 row exists', async ({ page }) => {
+	test('the unpublished fixture slug is refused even though its D1 row exists', async ({
+		page,
+	}) => {
 		const res = await page.goto(`/portfolio/${SLUG}`);
 		expect(res?.status()).toBe(404);
 

@@ -233,10 +233,9 @@ test.describe('home page composition', () => {
 					await expect(target).toBeInViewport({ ratio: 0.99 });
 				}
 			}
-			await expect(works.getByRole('link', { name: '動いたっ！ イラストアニメーション' }).first()).toHaveAttribute(
-				'href',
-				'/portfolio/ugoita',
-			);
+			await expect(
+				works.getByRole('link', { name: '動いたっ！ イラストアニメーション' }).first(),
+			).toHaveAttribute('href', '/portfolio/ugoita');
 		} finally {
 			await context.close();
 		}

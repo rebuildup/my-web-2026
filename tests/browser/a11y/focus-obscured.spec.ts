@@ -87,9 +87,7 @@ test.describe('public shell scroll compensation (Issue #1616)', () => {
 				.poll(() =>
 					target.evaluate((heading) => {
 						const label = heading.getBoundingClientRect();
-						const bar = document
-							.querySelector('nav[aria-label="Public"]')
-							?.getBoundingClientRect();
+						const bar = document.querySelector('nav[aria-label="Public"]')?.getBoundingClientRect();
 						return bar !== undefined && label.top >= bar.bottom - 1;
 					}),
 				)

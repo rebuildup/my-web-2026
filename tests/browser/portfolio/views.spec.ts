@@ -42,8 +42,9 @@ for (const width of [320, 390]) {
 
 for (const [width, canvas] of [
 	[390, 358],
-	// Home reserves a 68px companion margin in addition to its two 24px gutters.
-	[834, 834 - 68 - 2 * 24],
+	// Issue #1781 removed the pet-companion corridor, so the tablet
+	// canvas keeps only the two 24px gutters.
+	[834, 834 - 2 * 24],
 	[1280, 1024],
 	[1440, 1024],
 ] as const) {

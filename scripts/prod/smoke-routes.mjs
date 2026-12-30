@@ -171,8 +171,7 @@ export const REPRESENTATIVE_ROUTES = Object.freeze([
 		defaultStates: Object.freeze([
 			Object.freeze({
 				name: 'home-default',
-				description:
-					'the rebuilt surface renders its two labelled content sections',
+				description: 'the rebuilt surface renders its two labelled content sections',
 				probes: Object.freeze({ homeSections: true }),
 			}),
 		]),

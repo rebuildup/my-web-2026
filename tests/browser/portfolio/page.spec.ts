@@ -174,10 +174,7 @@ test.describe('portfolio — detail (/portfolio/$slug)', () => {
 		const canonical = page.locator('link[rel="canonical"]');
 		await expect(canonical).toHaveAttribute('href', 'https://rebuildup.dev/portfolio/ugoita');
 		await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'article');
-		await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
-			'content',
-			/動いたっ/,
-		);
+		await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', /動いたっ/);
 		await expect(page.locator('meta[name="twitter:card"]')).toBeAttached();
 	});
 
@@ -278,14 +275,14 @@ test.describe('portfolio — visibility boundary (same source as the page)', () 
 		// strongest form of the boundary: not "invisible rows are
 		// hidden" but "only the selection publishes".
 		await page.goto('/portfolio?view=development');
-		await expect(
-			page.getByRole('heading', { name: /Visibility Anchor \(public\)/ }),
-		).toHaveCount(0);
+		await expect(page.getByRole('heading', { name: /Visibility Anchor \(public\)/ })).toHaveCount(
+			0,
+		);
 
 		await page.goto('/portfolio?view=development&facets=develop');
-		await expect(
-			page.getByRole('heading', { name: /Visibility Anchor \(public\)/ }),
-		).toHaveCount(0);
+		await expect(page.getByRole('heading', { name: /Visibility Anchor \(public\)/ })).toHaveCount(
+			0,
+		);
 
 		const detail = await page.goto('/portfolio/vis-published-anchor');
 		expect(detail?.status()).toBe(404);

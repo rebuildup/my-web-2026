@@ -39,9 +39,7 @@ export async function publishedPortfolio(page: Page): Promise<Publication> {
 	// Issue #1781 — the sitemap and the index only carry the release
 	// publication selection, so the independent snapshot check is
 	// intersected with `publication.json` the same way the page is.
-	for (const project of publicProjects(parsed).filter((entry) =>
-		isPublishedProject(entry.slug),
-	)) {
+	for (const project of publicProjects(parsed).filter((entry) => isPublishedProject(entry.slug))) {
 		const path = `/portfolio/${project.slug}`;
 		if (!index.has(path)) throw new Error(`Published work missing from sitemap: ${path}`);
 		index.set(path, project.title);

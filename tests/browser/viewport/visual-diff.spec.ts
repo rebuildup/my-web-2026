@@ -117,9 +117,7 @@ const HIDE_CONSENT_CSS =
  * Freeze every animation and transition for the control captures.
  *
  * The stability control asserts that re-capturing an unchanged page
- * produces the same raster. The Home roster entry carries the pet
- * companion (Issue #274), a `position: fixed` overlay that reacts to
- * scroll and pointer movement, and the hero/ads run finite entrance
+ * produces the same raster. The hero/ads run finite entrance
  * animations, so two captures can land on different animation phases.
  * Until Issue #1534 the controls captured with
  * `prefers-reduced-motion: reduce`, whose contract stopped motion
@@ -212,9 +210,6 @@ async function settleCapture(page: Page): Promise<void> {
 			{ timeout: 15_000 },
 		);
 	}
-	await restingPet.evaluate((image: HTMLImageElement) => image.decode(), undefined, {
-		timeout: 15_000,
-	});
 }
 
 /**

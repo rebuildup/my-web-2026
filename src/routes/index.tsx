@@ -28,8 +28,14 @@ import {
 	noteSansSm,
 	sizeTitle,
 } from '../editorial/primitives/type/shared-styles.ts';
+import { CounterTile } from '../home/access/tiles.tsx';
 import { ProfileIcon } from '../home/profile-icon.tsx';
-import { getDiscordPresence, recordHomeHit } from '../home/public';
+import {
+	getDiscordPresence,
+	getHomeCounter,
+	recordHomeHit,
+	unavailableCounter,
+} from '../home/public';
 import { socialIcons } from '../home/social-icons.ts';
 import { isPublishedPage } from '../i18n/router/publication.ts';
 import { listHomeWorks } from '../portfolio/public';
@@ -56,10 +62,14 @@ async function optionalHomeData<T>(read: (signal: AbortSignal) => Promise<T>): P
 export const Route = createFileRoute('/')({
 	loader: async () => {
 		// ADR-0012: never retry a hit; the server can have counted it.
-		const hit = optionalHomeData((signal) => recordHomeHit({ data: {}, signal })).then(() => null);
+		const counter = optionalHomeData(async (signal) => {
+			await recordHomeHit({ data: {}, signal }).catch(() => null);
+			signal.throwIfAborted();
+			return getHomeCounter({ data: {}, signal });
+		});
 		const discordPresence = optionalHomeData((signal) => getDiscordPresence({ signal }));
 		const works = await optionalHomeData((signal) => listHomeWorks({ signal }));
-		return { works: works ?? [], discordPresence, hit };
+		return { works: works ?? [], discordPresence, counter };
 	},
 	/**
 	 * Home head metadata (Issue #418).
@@ -113,6 +123,7 @@ export const Route = createFileRoute('/')({
 const PROFILE_BASE = '/api/v1/github-profile';
 
 const github = ABOUT_LINKS.find((link) => link.id === 'github');
+const githubLabel = github && `${ABOUT_DATA.identity.handle} の GitHub（@${github.description}）`;
 const PROFILE_CARDS = [
 	{
 		id: 'identity',
@@ -155,6 +166,20 @@ function ProfileBands() {
 						? '画像を表示できませんでした。'
 						: '一部の画像を表示できませんでした。'}
 					活動の詳細は GitHub で確認できます。
+					{missing.has('identity') && github && (
+						<a
+							href={github.url}
+							className={css({
+								display: 'inline-flex',
+								alignItems: 'center',
+								minHeight: '11',
+								textDecoration: 'underline',
+								textUnderlineOffset: '0.2em',
+							})}
+						>
+							{githubLabel}
+						</a>
+					)}
 				</output>
 			)}
 			{PROFILE_CARDS.filter((card) => !missing.has(card.id)).map((card) => (
@@ -172,7 +197,7 @@ function ProfileBand({
 	onFailure,
 }: ProfileCard & { onFailure: (id: ProfileCard['id']) => void }) {
 	const src = `${PROFILE_BASE}/${id}`;
-	return (
+	const picture = (
 		<picture>
 			<source
 				media="(max-width: 767px) and (prefers-color-scheme: dark)"
@@ -202,6 +227,17 @@ function ProfileBand({
 				className={css({ display: 'block', width: '100%', height: 'auto' })}
 			/>
 		</picture>
+	);
+	return id === 'identity' && github ? (
+		<a
+			href={github.url}
+			aria-label={githubLabel}
+			className={css({ display: 'block', _focusVisible: focusRing })}
+		>
+			{picture}
+		</a>
+	) : (
+		picture
 	);
 }
 
@@ -665,6 +701,7 @@ function HomeHero({ background }: { background?: readonly string[] }) {
 }
 
 function HomeFooter() {
+	const { counter } = Route.useLoaderData();
 	const linkLabel = (href: string) =>
 		href === '/privacy'
 			? 'プライバシー'
@@ -689,16 +726,21 @@ function HomeFooter() {
 		alignContent: 'start',
 		justifyItems: 'start',
 	});
+	const footerIdentityClass = css({
+		display: 'grid',
+		gridTemplateColumns: 'auto minmax(0, 1fr)',
+		alignItems: 'center',
+		gap: '3',
+	});
 	return (
 		<footer
 			className={css({
 				display: 'grid',
 				gridTemplateColumns: {
 					base: 'repeat(2, minmax(0, 1fr))',
-					md: 'minmax(0, auto) minmax(40px, 160px) minmax(0, auto) minmax(0, auto)',
+					md: 'minmax(0, 1fr) max-content max-content',
 				},
 				'& > *': { minWidth: '0' },
-				'& nav[aria-label]': { maxWidth: '100%', flexWrap: 'wrap' },
 				columnGap: { md: '8' },
 				rowGap: '4',
 				paddingBlockStart: '6',
@@ -717,22 +759,17 @@ function HomeFooter() {
 					gridColumn: { base: '1 / -1', md: 'auto' },
 				})}
 			>
-				<div
-					className={css({
-						display: 'flex',
-						alignItems: 'center',
-						gap: '3',
-						flexWrap: 'wrap',
-						maxWidth: '100%',
-					})}
-				>
+				<div className={footerIdentityClass}>
 					<ControlLink
 						href="/"
 						aria-label="ホーム"
 						className={css({
 							display: 'flex',
 							borderRadius: 'full',
-							'& svg': { width: { base: '12', md: '16' }, height: { base: '12', md: '16' } },
+							'& svg': {
+								width: { base: '48px', md: '64px' },
+								height: { base: '48px', md: '64px' },
+							},
 						})}
 					>
 						<ProfileIcon />
@@ -749,6 +786,7 @@ function HomeFooter() {
 					>
 						<ControlLink
 							href="/"
+							aria-label={ABOUT_DATA.identity.handle}
 							className={css({
 								fontWeight: '700',
 								fontSize: 'lg',
@@ -762,44 +800,27 @@ function HomeFooter() {
 						</ControlLink>
 						<nav
 							aria-label="SNS・ショップ"
-							className={css({ display: 'flex', flexWrap: 'wrap', alignItems: 'center' })}
+							className={css({ display: 'flex', alignItems: 'center' })}
 						>
 							{socialLinks.map((link) => {
 								const purpose = xPurpose(link.id);
-								if (purpose || link.id === 'booth') {
-									return (
-										<Button
-											key={link.id}
-											as="a"
-											href={link.url}
-											target="_blank"
-											rel="noopener noreferrer"
-											variant="ghost"
-											size="sm"
-											aria-label={
-												purpose
-													? `${purpose} ${link.title} ${link.description}`
-													: `${link.title} ${link.description}`
-											}
-											icon={<BrandGlyph d={socialIcons[link.id]} size={16} />}
-										>
-											{purpose ?? link.title}
-										</Button>
-									);
-								}
+								const label = `${link.title} ${link.description}`;
 								return (
 									<ControlLink
 										key={link.id}
 										href={link.url}
 										target="_blank"
 										rel="noopener noreferrer"
-										aria-label={link.title}
-										title={link.title}
+										aria-label={label}
+										title={label}
 										className={css({
-											display: 'grid',
-											placeItems: 'center',
-											width: '10',
-											height: '10',
+											display: 'flex',
+											flexDirection: 'column',
+											alignItems: 'center',
+											paddingBlockStart: '4px',
+											width: '40px',
+											height: '40px',
+											flexShrink: 0,
 											borderRadius: 'md',
 											overflow: 'hidden',
 										})}
@@ -821,14 +842,33 @@ function HomeFooter() {
 										>
 											<BrandGlyph d={socialIcons[link.id]} size={20} />
 										</span>
+										{purpose && (
+											<span
+												aria-hidden="true"
+												className={css({
+													position: 'relative',
+													fontSize: '11px',
+													lineHeight: '1',
+													textAlign: 'center',
+												})}
+											>
+												{purpose}
+											</span>
+										)}
 									</ControlLink>
 								);
 							})}
 						</nav>
 					</div>
 				</div>
+				<div className={css({ marginBlockStart: 'auto' })}>
+					<Suspense fallback={<CounterTile compact data={unavailableCounter()} />}>
+						<Await promise={counter}>
+							{(value) => <CounterTile compact data={value ?? unavailableCounter()} />}
+						</Await>
+					</Suspense>
+				</div>
 			</div>
-			<div aria-hidden="true" className={css({ display: { base: 'none', md: 'block' } })} />
 			<nav aria-label="サイト内ページ" className={css({ display: 'contents' })}>
 				{linkGroups.map((group) => (
 					<div key={group[0]} className={linkColumnClass}>
@@ -1502,23 +1542,8 @@ function HomeRoute() {
 				<section id="github" aria-labelledby="github-heading" className={css(gridFlowGap3)}>
 					{/* Native picture dimensions reserve the bands even without JS.
 					    A direct visit must never depend on a hero animation finishing. */}
-					<h2 id="github-heading" className={css({ fontSize: 'md', fontWeight: 'bold' })}>
-						{github ? (
-							<a
-								href={github.url}
-								className={css({
-									display: 'inline-flex',
-									alignItems: 'center',
-									minHeight: '11',
-									textDecoration: 'underline',
-									textUnderlineOffset: '0.2em',
-								})}
-							>
-								{ABOUT_DATA.identity.handle} の GitHub（@{github.description}）
-							</a>
-						) : (
-							'GitHub'
-						)}
+					<h2 id="github-heading" className={css({ srOnly: true })}>
+						GitHub
 					</h2>
 					<ProfileBands />
 				</section>

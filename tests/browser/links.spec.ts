@@ -51,6 +51,80 @@ for (const path of ['/', '/links'] as const) {
 	});
 }
 
+for (const { width, enlarged } of [
+	{ width: 320, enlarged: true },
+	{ width: 390, enlarged: false },
+	{ width: 820, enlarged: false },
+	{ width: 1280, enlarged: false },
+]) {
+	test(`Home footer keeps the owner, links and counter aligned at ${width}px${enlarged ? ' with enlarged text' : ''}`, async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width, height: 900 });
+		await page.goto('/');
+		if (enlarged) await page.addStyleTag({ content: 'html { font-size: 200%; }' });
+		await page.evaluate(() => document.fonts.ready);
+
+		const footer = page.locator('main footer');
+		const socials = footer.getByRole('navigation', { name: 'SNS・ショップ' }).getByRole('link');
+		await expect(socials).toHaveCount(5);
+		const controls = await socials.evaluateAll((links) =>
+			links.map((link) => {
+				const box = link.getBoundingClientRect();
+				const icon = link.querySelector('svg')?.getBoundingClientRect();
+				return {
+					x: box.x,
+					y: box.y,
+					right: box.right,
+					width: box.width,
+					height: box.height,
+					iconY: icon?.y,
+					iconSize: [icon?.width, icon?.height],
+					title: link.getAttribute('title'),
+					label: link.getAttribute('aria-label'),
+				};
+			}),
+		);
+		for (const control of controls) {
+			expect([control.width, control.height]).toEqual([40, 40]);
+			expect(control.y).toBe(controls[0].y);
+			expect(control.iconY).toBe(controls[0].iconY);
+			expect(control.iconSize).toEqual([20, 20]);
+			expect(control.title).toBe(control.label);
+			expect(control.label).toMatch(/\S+\s+\S+/);
+			expect(control.x).toBeGreaterThanOrEqual(0);
+			expect(control.right).toBeLessThanOrEqual(width);
+		}
+		const avatar = await footer.getByRole('link', { name: 'ホーム', exact: true }).boundingBox();
+		const owner = await footer.getByRole('link', { name: 'samuido', exact: true }).boundingBox();
+		if (!avatar || !owner) throw new Error('Expected the footer avatar and owner link');
+		expect([avatar.width, avatar.height]).toEqual(width < 768 ? [48, 48] : [64, 64]);
+		expect(avatar.x + avatar.width).toBeLessThanOrEqual(owner.x);
+		expect(avatar.y).toBeLessThan(owner.y + owner.height);
+		expect(owner.y).toBeLessThan(avatar.y + avatar.height);
+
+		const internal = footer.getByRole('navigation', { name: 'サイト内ページ' }).getByRole('link');
+		await expect(internal).toHaveCount(6);
+		const columns = await internal.evaluateAll((links) =>
+			links.map((link) => Math.round(link.getBoundingClientRect().left)),
+		);
+		expect(new Set(columns).size).toBe(2);
+		await expect(footer.getByTestId('home-access-tile')).toBeVisible();
+
+		const github = page.locator('#github');
+		const heading = github.getByRole('heading', { level: 2, name: 'GitHub', exact: true });
+		expect(
+			await heading.evaluate((node) => node.getBoundingClientRect().width),
+		).toBeLessThanOrEqual(1);
+		const identity = github.getByRole('link', { name: /samuido.*@rebuildup/ });
+		await expect(identity).toHaveAttribute('href', 'https://github.com/rebuildup');
+		await expect(identity.locator('picture img')).toBeVisible();
+		await identity.focus();
+		await expect(identity).toBeFocused();
+		await expect(identity).toHaveCSS('outline-style', 'solid');
+	});
+}
+
 test('/about keeps the Person sameAs graph without a footer roster', async ({ page }) => {
 	// Issue #1781 slimmed /about to hero, works, skills and contact — the
 	// footer account roster is gone, but the structured-data graph still

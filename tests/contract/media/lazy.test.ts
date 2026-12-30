@@ -48,10 +48,9 @@ describe('lazy media / iframe contract (Issue #487)', () => {
 		for (const [image] of images) expect(image).toMatch(/\sloading="(lazy|eager)"/);
 	});
 
-	it('home does not draw a counter or request digit images', () => {
-		expect(home).not.toMatch(
-			/data-digit-construction|aria-label="[^"]*(page views|counter disabled)"/,
-		);
+	it('home renders an accessible counter without requesting digit images', () => {
+		expect(home).toContain('data-testid="home-access-tile"');
+		expect(home).toMatch(/aria-label="[^"]*(page views|counter disabled)"/);
 		expect(home).not.toMatch(/src="[^"]*\/\d\.webp(?:\?|"|&)/i);
 	});
 

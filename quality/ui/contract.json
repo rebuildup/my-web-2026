@@ -488,6 +488,7 @@
 			"signatures": {
 				"gridTemplateColumns": {
 					"anchors": {
+						"decl:footerIdentityClass@tag:div": 1,
 						"fn:HomeFooter": 1,
 						"fn:HomeHero": 1,
 						"fn:WorkGallery": 1,

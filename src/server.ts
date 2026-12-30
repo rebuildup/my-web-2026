@@ -21,6 +21,7 @@ import {
 import { generateRequestId } from './http/middleware/request-id.ts';
 import { applyContentSecurityPolicyReportOnly } from './http/policy/contentSecurity.ts';
 import { applySecurityHeaders } from './http/policy/security-headers.ts';
+import { createQartResponse, wantsQart } from './http/qart/stream.ts';
 import { createAuditLogger } from './logging/logger.ts';
 import { toolRouteSecurityPolicy } from './tools/registry.ts';
 
@@ -595,12 +596,22 @@ type WorkerDispatch = (request: Request, env: Env, ctx: ExecutionContext) => Pro
  */
 const workerDispatch: WorkerDispatch = async (request, env, ctx) => {
 	const pathname = new URL(request.url).pathname;
-	return matchesExternalBoundary(pathname)
-		? applyExternalCachePolicy(await externalBoundary.fetch(request, env, ctx))
-		: applyHtmlCachePolicy(
-				request,
-				await settleSsrDocumentResponse(request, await handler.fetch(request)),
-			);
+	if (matchesExternalBoundary(pathname)) {
+		return applyExternalCachePolicy(await externalBoundary.fetch(request, env, ctx));
+	}
+	if (wantsQart(request)) return createQartResponse();
+	const response = applyHtmlCachePolicy(
+		request,
+		await settleSsrDocumentResponse(request, await handler.fetch(request)),
+	);
+	if (pathname !== '/') return response;
+	const headers = new Headers(response.headers);
+	headers.set('vary', mergeVary(headers.get('vary'), ['User-Agent', 'Accept']));
+	return new Response(response.body, {
+		status: response.status,
+		statusText: response.statusText,
+		headers,
+	});
 };
 
 /**

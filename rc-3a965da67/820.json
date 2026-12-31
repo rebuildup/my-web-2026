@@ -1,0 +1,145 @@
+{
+  "report": {
+    "home": {
+      "images": [
+        2048,
+        2048,
+        1280,
+        1280,
+        1280,
+        1280,
+        1280,
+        1280,
+        1280,
+        1280,
+        2048,
+        2048,
+        1280,
+        1280,
+        1280,
+        1280,
+        2048,
+        2048,
+        1280,
+        1280,
+        800,
+        800,
+        800,
+        800,
+        800,
+        1152
+      ],
+      "rect": {
+        "x": 24,
+        "y": 295.140625,
+        "width": 772,
+        "height": 178
+      },
+      "petHidden": true,
+      "target": "home-page",
+      "share": [
+        "twitter.com",
+        "www.facebook.com",
+        "social-plugins.line.me"
+      ],
+      "width": 820
+    },
+    "about": {
+      "images": [
+        2048,
+        1280,
+        256,
+        256,
+        256,
+        256,
+        256,
+        256,
+        256,
+        256,
+        256,
+        256
+      ],
+      "rect": {
+        "x": 24,
+        "y": 599.5,
+        "width": 772,
+        "height": 178
+      },
+      "petHidden": true,
+      "target": "about-page",
+      "share": [
+        "twitter.com",
+        "www.facebook.com",
+        "social-plugins.line.me"
+      ],
+      "width": 820
+    },
+    "portfolio": {
+      "images": [
+        2048,
+        1280,
+        1280,
+        1152
+      ],
+      "rect": {
+        "x": 24,
+        "y": 522.71875,
+        "width": 772,
+        "height": 178
+      },
+      "petHidden": true,
+      "target": "portfolio-list",
+      "share": [
+        "twitter.com",
+        "www.facebook.com",
+        "social-plugins.line.me"
+      ],
+      "width": 820,
+      "searchURL": "http://127.0.0.1:4899/portfolio?q=REEL",
+      "destinations": [
+        "http://127.0.0.1:4899/portfolio?q=REEL",
+        "http://127.0.0.1:4899/portfolio?q=REEL",
+        "http://127.0.0.1:4899/portfolio?q=REEL"
+      ],
+      "copy": "http://127.0.0.1:4899/portfolio?q=REEL",
+      "back": true
+    },
+    "contact": {
+      "images": [],
+      "rect": {
+        "x": 24,
+        "y": 463.375,
+        "width": 772,
+        "height": 178
+      },
+      "petHidden": true,
+      "target": "contact-page",
+      "share": [
+        "twitter.com",
+        "www.facebook.com",
+        "social-plugins.line.me"
+      ],
+      "width": 820
+    },
+    "tools": {
+      "images": [
+        1152
+      ],
+      "rect": {
+        "x": 24,
+        "y": 394,
+        "width": 772,
+        "height": 178
+      },
+      "petHidden": true,
+      "target": "tools-index",
+      "share": [
+        "twitter.com",
+        "www.facebook.com",
+        "social-plugins.line.me"
+      ],
+      "width": 820
+    }
+  },
+  "errors": []
+}

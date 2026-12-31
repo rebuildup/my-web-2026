@@ -1,0 +1,187 @@
+{
+  "report": {
+    "home": {
+      "images": [
+        2048,
+        2048,
+        1280,
+        1280,
+        1280,
+        1280,
+        1280,
+        1280,
+        1280,
+        1280,
+        2048,
+        2048,
+        1280,
+        1280,
+        1280,
+        1280,
+        2048,
+        2048,
+        1280,
+        1280,
+        400,
+        400,
+        400,
+        400,
+        400,
+        1152
+      ],
+      "rect": {
+        "x": 16,
+        "y": 280.5,
+        "width": 358,
+        "height": 162
+      },
+      "petHidden": true,
+      "target": "home-page",
+      "share": [
+        "twitter.com",
+        "www.facebook.com",
+        "social-plugins.line.me"
+      ],
+      "width": 390
+    },
+    "about": {
+      "images": [
+        2048,
+        1280,
+        256,
+        256,
+        256,
+        256,
+        256,
+        256,
+        256,
+        256,
+        256,
+        256
+      ],
+      "rect": {
+        "x": 16,
+        "y": 600.890625,
+        "width": 358,
+        "height": 162
+      },
+      "petHidden": true,
+      "target": "about-page",
+      "share": [
+        "twitter.com",
+        "www.facebook.com",
+        "social-plugins.line.me"
+      ],
+      "width": 390
+    },
+    "portfolio": {
+      "images": [
+        2048,
+        1280,
+        1280,
+        1152
+      ],
+      "rect": {
+        "x": 16,
+        "y": 600.78125,
+        "width": 358,
+        "height": 162
+      },
+      "petHidden": true,
+      "target": "portfolio-list",
+      "share": [
+        "twitter.com",
+        "www.facebook.com",
+        "social-plugins.line.me"
+      ],
+      "width": 390,
+      "searchURL": "http://127.0.0.1:4899/portfolio?q=REEL",
+      "destinations": [
+        "http://127.0.0.1:4899/portfolio?q=REEL",
+        "http://127.0.0.1:4899/portfolio?q=REEL",
+        "http://127.0.0.1:4899/portfolio?q=REEL"
+      ],
+      "copy": "http://127.0.0.1:4899/portfolio?q=REEL",
+      "back": true
+    },
+    "contact": {
+      "images": [],
+      "rect": {
+        "x": 16,
+        "y": 562.984375,
+        "width": 358,
+        "height": 162
+      },
+      "petHidden": true,
+      "target": "contact-page",
+      "share": [
+        "twitter.com",
+        "www.facebook.com",
+        "social-plugins.line.me"
+      ],
+      "width": 390
+    },
+    "tools": {
+      "images": [
+        1152
+      ],
+      "rect": {
+        "x": 16,
+        "y": 332.015625,
+        "width": 358,
+        "height": 162
+      },
+      "petHidden": true,
+      "target": "tools-index",
+      "share": [
+        "twitter.com",
+        "www.facebook.com",
+        "social-plugins.line.me"
+      ],
+      "width": 390
+    },
+    "links": {
+      "images": [],
+      "width": 390
+    },
+    "privacy": {
+      "images": [],
+      "width": 390
+    },
+    "text-counter": {
+      "images": [],
+      "width": 390
+    },
+    "ube-kosen-map": {
+      "images": [
+        2048,
+        2048,
+        1440
+      ],
+      "width": 390,
+      "adjacent": [
+        "/portfolio/reel-2025"
+      ]
+    },
+    "reel-2025": {
+      "images": [
+        1280
+      ],
+      "width": 390,
+      "adjacent": [
+        "/portfolio/ube-kosen-map",
+        "/portfolio/ugoita"
+      ]
+    },
+    "ugoita": {
+      "images": [
+        1280
+      ],
+      "width": 390,
+      "adjacent": [
+        "/portfolio/reel-2025"
+      ]
+    }
+  },
+  "errors": []
+}

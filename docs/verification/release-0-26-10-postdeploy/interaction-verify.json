@@ -1,0 +1,84 @@
+[
+  {
+    "name": "home-reaction-picker",
+    "ok": true,
+    "pickerOpened": true,
+    "emojiCategories": 9,
+    "emojiCandidates": 8,
+    "bodyHasText": true
+  },
+  {
+    "name": "portfolio-navigation-history",
+    "ok": true,
+    "clicked": "/portfolio/ube-kosen-map",
+    "detailUrl": "https://rebuildup.dev/portfolio/ube-kosen-map",
+    "backUrl": "https://rebuildup.dev/portfolio",
+    "returned": true
+  },
+  {
+    "name": "reactions-targets",
+    "ok": true,
+    "/": 1,
+    "/about": 1,
+    "/contact": 1,
+    "/portfolio": 1,
+    "/tools": 1
+  },
+  {
+    "name": "share-links-survey",
+    "ok": true,
+    "detail": {
+      "/": {
+        "targets": 1,
+        "target": "home-page",
+        "shareLinks": [
+          "Xで共有",
+          "Facebookで共有",
+          "LINEで共有"
+        ]
+      },
+      "/about": {
+        "targets": 1,
+        "target": "about-page",
+        "shareLinks": [
+          "Xで共有",
+          "Facebookで共有",
+          "LINEで共有"
+        ]
+      },
+      "/contact": {
+        "targets": 1,
+        "target": "contact-page",
+        "shareLinks": [
+          "Xで共有",
+          "Facebookで共有",
+          "LINEで共有"
+        ]
+      },
+      "/portfolio": {
+        "targets": 1,
+        "target": "portfolio-list",
+        "shareLinks": [
+          "Xで共有",
+          "Facebookで共有",
+          "LINEで共有"
+        ]
+      },
+      "/tools": {
+        "targets": 1,
+        "target": "tools-index",
+        "shareLinks": [
+          "Xで共有",
+          "Facebookで共有",
+          "LINEで共有"
+        ]
+      }
+    },
+    "note": "X/Facebook/LINE share links verified on all 5 reaction surfaces; hrefs carry the current page URL. Project detail pages carry no reaction/share controls by contract (prod-smoke target=null)."
+  },
+  {
+    "name": "project-detail-no-controls",
+    "ok": true,
+    "note": "/portfolio/ugoita shows 0 share/reaction controls"
+  }
+]

@@ -1,0 +1,115 @@
+{
+  "report": {
+    "home": {
+      "rect": {
+        "x": 16,
+        "y": 280.5,
+        "width": 358,
+        "height": 162
+      },
+      "target": "home-page",
+      "share": [
+        "twitter.com",
+        "www.facebook.com",
+        "social-plugins.line.me"
+      ],
+      "width": 390
+    },
+    "about": {
+      "rect": {
+        "x": 16,
+        "y": 600.890625,
+        "width": 358,
+        "height": 162
+      },
+      "target": "about-page",
+      "share": [
+        "twitter.com",
+        "www.facebook.com",
+        "social-plugins.line.me"
+      ],
+      "width": 390
+    },
+    "portfolio": {
+      "rect": {
+        "x": 16,
+        "y": 600.78125,
+        "width": 358,
+        "height": 162
+      },
+      "target": "portfolio-list",
+      "share": [
+        "twitter.com",
+        "www.facebook.com",
+        "social-plugins.line.me"
+      ],
+      "width": 390,
+      "searchURL": "http://127.0.0.1:4899/portfolio?q=REEL",
+      "destinations": [
+        "http://127.0.0.1:4899/portfolio",
+        "http://127.0.0.1:4899/portfolio",
+        "http://127.0.0.1:4899/portfolio"
+      ],
+      "copy": "http://127.0.0.1:4899/portfolio?q=REEL"
+    },
+    "contact": {
+      "rect": {
+        "x": 16,
+        "y": 562.984375,
+        "width": 358,
+        "height": 162
+      },
+      "target": "contact-page",
+      "share": [
+        "twitter.com",
+        "www.facebook.com",
+        "social-plugins.line.me"
+      ],
+      "width": 390
+    },
+    "tools": {
+      "rect": {
+        "x": 16,
+        "y": 332.015625,
+        "width": 358,
+        "height": 162
+      },
+      "target": "tools-index",
+      "share": [
+        "twitter.com",
+        "www.facebook.com",
+        "social-plugins.line.me"
+      ],
+      "width": 390
+    },
+    "links": {
+      "width": 390
+    },
+    "privacy": {
+      "width": 390
+    },
+    "text-counter": {
+      "width": 390
+    },
+    "ube-kosen-map": {
+      "width": 390,
+      "adjacent": [
+        "/portfolio/reel-2025"
+      ]
+    },
+    "reel-2025": {
+      "width": 390,
+      "adjacent": [
+        "/portfolio/ube-kosen-map",
+        "/portfolio/ugoita"
+      ]
+    },
+    "ugoita": {
+      "width": 390,
+      "adjacent": [
+        "/portfolio/reel-2025"
+      ]
+    }
+  },
+  "errors": []
+}

@@ -238,10 +238,10 @@ for (const { width, enlarged } of [
 		expect(new Set(columns).size).toBe(2);
 		const counter = footer.getByTestId('home-access-tile');
 		await expect(counter).toBeVisible();
-		// The compact strip is a named group led by the visibility
+		// The compact strip is a named figure led by the visibility
 		// glyph — the accessible name carries アクセス数, no text label.
-		await expect(counter).toHaveAttribute('role', 'group');
-		await expect(counter).toHaveAttribute('aria-label', 'アクセス数');
+		await expect(counter).toHaveRole('figure');
+		await expect(counter).toHaveAccessibleName('アクセス数');
 		await expect(counter.locator('svg').first()).toBeVisible();
 		await expect(counter.getByText('アクセス数', { exact: true })).toHaveCount(0);
 

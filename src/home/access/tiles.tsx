@@ -122,14 +122,11 @@ export function CounterTile({
 		// #1516 task 3, tightened by #1534; glyph + accessible name
 		// restored by #1813): no period label, no live dot, no "last
 		// hit" meta line — the digits stay the dominant voice and can
-		// wrap under enlarged text. The group name carries アクセス数;
-		// the visibility glyph marks the count as public, so no text
-		// label repeats it.
+		// wrap under enlarged text. The figure name carries アクセス数;
+		// the visibility glyph replaces the visible text label.
 		return (
-			<div
+			<figure
 				data-testid="home-access-tile"
-				// biome-ignore lint/a11y/useSemanticElements: `<fieldset>` implies a form control group; this strip only names the counter glyph + digits.
-				role="group"
 				aria-label="アクセス数"
 				className={css({
 					display: 'flex',
@@ -137,6 +134,7 @@ export function CounterTile({
 					flexWrap: 'wrap',
 					gap: '2',
 					minWidth: '0',
+					margin: '0',
 				})}
 			>
 				<MaterialSymbol d={VISIBILITY_PATH} size={16} />
@@ -157,7 +155,7 @@ export function CounterTile({
 						—
 					</span>
 				)}
-			</div>
+			</figure>
 		);
 	}
 	return (

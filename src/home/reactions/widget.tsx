@@ -127,11 +127,8 @@ const ADD_REACTION_LABEL = 'リアクションを追加';
 const REACTION_CONTROL_CHROME = css.raw({
 	display: 'inline-flex',
 	alignItems: 'center',
-	gap: '2',
-	paddingInline: '3',
-	// Optical balance: a trailing glyph's right edge needs a touch
-	// more air than the leading glyph's left bearing gives.
-	paddingInlineEnd: '4',
+	gap: '1',
+	paddingInline: '2',
 	minHeight: '8',
 	// Discord-style rounded rectangle (~25% of the 32px height).
 	borderRadius: 'md',
@@ -523,13 +520,13 @@ function ReactionChip({ chip, glyph, pressed, pending, onToggle }: ReactionChipP
 			onPointerEnter={hover.onPointerEnter}
 			onPointerLeave={hover.onPointerLeave}
 			className={css(REACTION_CONTROL_CHROME, CHIP_PRESSED, {
-				// Recorded chips pack tighter than the add control so a
-				// long aggregate list stays readable; `flexShrink: 0`
-				// keeps a wrapped chip whole instead of squeezing it.
+				// `flexShrink: 0` keeps a wrapped chip whole instead of
+				// squeezing it; the wrap props let a long `:slug:`
+				// fallback break inside the chip at 320px/200% type.
 				flexShrink: '0',
-				gap: '1',
-				paddingInline: '2',
-				paddingInlineEnd: '2',
+				maxWidth: '100%',
+				overflowWrap: 'anywhere',
+				minWidth: '0',
 				_hover: {
 					animationName: 'buttonPop',
 					animationDuration: '200ms',
@@ -586,6 +583,7 @@ function AddReactionButton({ onOpen, pending }: { onOpen: () => void; pending: b
 			onPointerLeave={hover.onPointerLeave}
 			className={css(REACTION_CONTROL_CHROME, {
 				maxWidth: '100%',
+				minWidth: '0',
 				_hover: {
 					animationName: 'buttonPop',
 					animationDuration: '200ms',
@@ -842,20 +840,18 @@ function ReactionCard({ target, children }: { target: string; children: ReactNod
 
 function ReactionStatus({ loading = false }: { loading?: boolean }) {
 	return (
-		<>
-			<output
-				className={css(noteSansSm, {
-					display: 'flex',
-					alignItems: 'center',
-					// The empty message wraps beside the picker on narrow screens.
-					// Reserve both lines so Back cannot clamp the saved scroll offset.
-					minHeight: { base: '2.625rem', md: '8' },
-					margin: '0',
-				})}
-			>
-				{loading ? 'リアクションを読み込んでいます。' : UNAVAILABLE_MESSAGE}
-			</output>
-		</>
+		<output
+			className={css(noteSansSm, {
+				display: 'flex',
+				alignItems: 'center',
+				// The empty message wraps beside the picker on narrow screens.
+				// Reserve both lines so Back cannot clamp the saved scroll offset.
+				minHeight: { base: '2.625rem', md: '8' },
+				margin: '0',
+			})}
+		>
+			{loading ? 'リアクションを読み込んでいます。' : UNAVAILABLE_MESSAGE}
+		</output>
 	);
 }
 

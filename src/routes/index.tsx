@@ -579,7 +579,7 @@ function HomeHero({ background }: { background?: readonly string[] }) {
 							columnGap: '3',
 							minWidth: '0',
 							overflowWrap: 'anywhere',
-							'& > *': { minWidth: '0', maxWidth: '100%', lineHeight: '1.5' },
+							'& > *': { minWidth: '0', maxWidth: '100%', lineHeight: '1.5', overflow: 'clip' },
 						})}
 					>
 						<strong className={css({ fontSize: 'xl' })}>
@@ -834,7 +834,15 @@ function HomeFooter() {
 								_hover: { textDecoration: 'underline', textUnderlineOffset: '0.2em' },
 							})}
 						>
-							<span className={css({ display: 'inline-block', overflowWrap: 'anywhere' })}>
+							<span
+								className={css({
+									display: 'inline-block',
+									overflow: 'clip',
+									verticalAlign: 'bottom',
+									maxWidth: '100%',
+									overflowWrap: 'anywhere',
+								})}
+							>
 								<LinkLabel text={ABOUT_DATA.identity.handle} />
 							</span>
 						</ControlLink>
@@ -1055,7 +1063,7 @@ function WorkCaption({ work }: { work: HomeWork }) {
 					_hover: { textDecoration: 'underline', textUnderlineOffset: '0.2em' },
 				})}
 			>
-				<span>
+				<span className={css({ display: 'block', overflow: 'clip', maxWidth: '100%' })}>
 					<LinkLabel text={work.title} />
 				</span>
 			</ControlLink>

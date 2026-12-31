@@ -11,6 +11,33 @@ async function ready(page: Page, path = '/portfolio') {
 	await expect(page.getByTestId('analytics-consent')).toBeVisible();
 }
 
+test('share destinations follow a catalogue search and back navigation', async ({ page }) => {
+	await ready(page);
+	await page.getByTestId('analytics-consent-deny').click();
+	const start = page.url();
+	const links = page.locator('[data-reactions-target="portfolio-list"] a[aria-label$="で共有"]');
+	const expectDestinations = async (url: string) => {
+		await expect
+			.poll(() =>
+				links.evaluateAll((anchors) =>
+					anchors.map((anchor) => {
+						const params = new URL((anchor as HTMLAnchorElement).href).searchParams;
+						return params.get('url') ?? params.get('u');
+					}),
+				),
+			)
+			.toEqual([url, url, url]);
+	};
+	await expectDestinations(start);
+	await page.getByRole('searchbox', { name: '作品名' }).fill('REEL');
+	await page.getByRole('button', { name: '検索', exact: true }).click();
+	await expect(page).toHaveURL(`${start}?q=REEL`);
+	await expectDestinations(page.url());
+	await page.goBack();
+	await expect(page).toHaveURL(start);
+	await expectDestinations(start);
+});
+
 for (const width of [320, 390]) {
 	test(`a visitor can read and submit the enlarged search at ${width}px`, async ({ page }) => {
 		test.setTimeout(90000);

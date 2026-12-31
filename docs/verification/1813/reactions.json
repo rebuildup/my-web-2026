@@ -1,0 +1,1088 @@
+[
+  {
+    "width": 390,
+    "surface": "home",
+    "aggregate": [
+      [
+        "emoji",
+        "face",
+        "114"
+      ],
+      [
+        "emoji",
+        "hot",
+        "4"
+      ],
+      [
+        "emoji",
+        "eye",
+        "3"
+      ],
+      [
+        "emoji",
+        "boo",
+        "1"
+      ],
+      [
+        "emoji",
+        "gay",
+        "1"
+      ],
+      [
+        "emoji",
+        "job",
+        "1"
+      ],
+      [
+        "emoji",
+        "omw",
+        "1"
+      ],
+      [
+        "emoji",
+        "six",
+        "1"
+      ],
+      [
+        "emoji",
+        "three",
+        "1"
+      ]
+    ],
+    "old": {
+      "displayed": [
+        [
+          "emoji",
+          "face",
+          "114"
+        ],
+        [
+          "emoji",
+          "hot",
+          "4"
+        ],
+        [
+          "emoji",
+          "eye",
+          "3"
+        ],
+        [
+          "emoji",
+          "boo",
+          "1"
+        ],
+        [
+          "emoji",
+          "gay",
+          "1"
+        ],
+        [
+          "emoji",
+          "job",
+          "1"
+        ],
+        [
+          "emoji",
+          "omw",
+          "1"
+        ],
+        [
+          "emoji",
+          "six",
+          "1"
+        ]
+      ],
+      "chipY": [
+        2050.421875,
+        2050.421875,
+        2050.421875,
+        2050.421875,
+        2090.421875,
+        2090.421875,
+        2090.421875,
+        2090.421875
+      ],
+      "addY": [
+        2130.421875
+      ]
+    },
+    "prod": {
+      "displayed": [
+        [
+          "emoji",
+          "face",
+          "114"
+        ],
+        [
+          "emoji",
+          "hot",
+          "4"
+        ],
+        [
+          "emoji",
+          "eye",
+          "3"
+        ],
+        [
+          "emoji",
+          "boo",
+          "1"
+        ],
+        [
+          "emoji",
+          "gay",
+          "1"
+        ],
+        [
+          "emoji",
+          "job",
+          "1"
+        ],
+        [
+          "emoji",
+          "omw",
+          "1"
+        ],
+        [
+          "emoji",
+          "six",
+          "1"
+        ]
+      ],
+      "chipY": [
+        2508.765625,
+        2508.765625,
+        2508.765625,
+        2508.765625,
+        2548.765625,
+        2548.765625,
+        2548.765625,
+        2548.765625
+      ],
+      "addY": [
+        2626.78125
+      ]
+    },
+    "verified": {
+      "displayed": [
+        [
+          "emoji",
+          "face",
+          "114"
+        ],
+        [
+          "emoji",
+          "hot",
+          "4"
+        ],
+        [
+          "emoji",
+          "eye",
+          "3"
+        ],
+        [
+          "emoji",
+          "boo",
+          "1"
+        ],
+        [
+          "emoji",
+          "gay",
+          "1"
+        ],
+        [
+          "emoji",
+          "job",
+          "1"
+        ],
+        [
+          "emoji",
+          "omw",
+          "1"
+        ],
+        [
+          "emoji",
+          "six",
+          "1"
+        ],
+        [
+          "emoji",
+          "three",
+          "1"
+        ]
+      ],
+      "chipY": [
+        2000.21875,
+        2000.21875,
+        2000.21875,
+        2000.21875,
+        2000.21875,
+        2040.21875,
+        2040.21875,
+        2040.21875,
+        2040.21875
+      ],
+      "addY": [
+        2080.21875
+      ]
+    }
+  },
+  {
+    "width": 390,
+    "surface": "about",
+    "aggregate": [],
+    "old": {
+      "displayed": [],
+      "chipY": [],
+      "addY": [
+        8411.34375
+      ]
+    },
+    "prod": {
+      "displayed": [],
+      "chipY": [],
+      "addY": [
+        1375.890625
+      ]
+    },
+    "verified": {
+      "displayed": [],
+      "chipY": [],
+      "addY": [
+        1363.890625
+      ]
+    }
+  },
+  {
+    "width": 390,
+    "surface": "contact",
+    "aggregate": [],
+    "old": {
+      "displayed": [],
+      "chipY": [],
+      "addY": [
+        1184.703125
+      ]
+    },
+    "prod": {
+      "displayed": [],
+      "chipY": [],
+      "addY": [
+        620.984375
+      ]
+    },
+    "verified": {
+      "displayed": [],
+      "chipY": [],
+      "addY": [
+        608.984375
+      ]
+    }
+  },
+  {
+    "width": 390,
+    "surface": "portfolio",
+    "aggregate": [
+      [
+        "emoji",
+        "hot",
+        "1"
+      ]
+    ],
+    "old": {
+      "displayed": [
+        [
+          "emoji",
+          "hot",
+          "1"
+        ]
+      ],
+      "chipY": [
+        2074.21875
+      ],
+      "addY": [
+        2074.21875
+      ]
+    },
+    "prod": {
+      "displayed": [
+        [
+          "emoji",
+          "hot",
+          "1"
+        ]
+      ],
+      "chipY": [
+        728.78125
+      ],
+      "addY": [
+        728.78125
+      ]
+    },
+    "verified": {
+      "displayed": [
+        [
+          "emoji",
+          "hot",
+          "1"
+        ]
+      ],
+      "chipY": [
+        692.78125
+      ],
+      "addY": [
+        692.78125
+      ]
+    }
+  },
+  {
+    "width": 390,
+    "surface": "tools",
+    "aggregate": [],
+    "old": {
+      "displayed": [],
+      "chipY": [],
+      "addY": [
+        7532.765625
+      ]
+    },
+    "prod": {
+      "displayed": [],
+      "chipY": [],
+      "addY": [
+        390.015625
+      ]
+    },
+    "verified": {
+      "displayed": [],
+      "chipY": [],
+      "addY": [
+        378.015625
+      ]
+    }
+  },
+  {
+    "width": 820,
+    "surface": "home",
+    "aggregate": [
+      [
+        "emoji",
+        "face",
+        "114"
+      ],
+      [
+        "emoji",
+        "hot",
+        "4"
+      ],
+      [
+        "emoji",
+        "eye",
+        "3"
+      ],
+      [
+        "emoji",
+        "boo",
+        "1"
+      ],
+      [
+        "emoji",
+        "gay",
+        "1"
+      ],
+      [
+        "emoji",
+        "job",
+        "1"
+      ],
+      [
+        "emoji",
+        "omw",
+        "1"
+      ],
+      [
+        "emoji",
+        "six",
+        "1"
+      ],
+      [
+        "emoji",
+        "three",
+        "1"
+      ]
+    ],
+    "old": {
+      "displayed": [
+        [
+          "emoji",
+          "face",
+          "114"
+        ],
+        [
+          "emoji",
+          "hot",
+          "4"
+        ],
+        [
+          "emoji",
+          "eye",
+          "3"
+        ],
+        [
+          "emoji",
+          "boo",
+          "1"
+        ],
+        [
+          "emoji",
+          "gay",
+          "1"
+        ],
+        [
+          "emoji",
+          "job",
+          "1"
+        ],
+        [
+          "emoji",
+          "omw",
+          "1"
+        ],
+        [
+          "emoji",
+          "six",
+          "1"
+        ]
+      ],
+      "chipY": [
+        2026.453125,
+        2026.453125,
+        2026.453125,
+        2026.453125,
+        2026.453125,
+        2026.453125,
+        2026.453125,
+        2026.453125
+      ],
+      "addY": [
+        2066.453125
+      ]
+    },
+    "prod": {
+      "displayed": [
+        [
+          "emoji",
+          "face",
+          "114"
+        ],
+        [
+          "emoji",
+          "hot",
+          "4"
+        ],
+        [
+          "emoji",
+          "eye",
+          "3"
+        ],
+        [
+          "emoji",
+          "boo",
+          "1"
+        ],
+        [
+          "emoji",
+          "gay",
+          "1"
+        ],
+        [
+          "emoji",
+          "job",
+          "1"
+        ],
+        [
+          "emoji",
+          "omw",
+          "1"
+        ],
+        [
+          "emoji",
+          "six",
+          "1"
+        ]
+      ],
+      "chipY": [
+        2632.140625,
+        2632.140625,
+        2632.140625,
+        2632.140625,
+        2632.140625,
+        2632.140625,
+        2632.140625,
+        2632.140625
+      ],
+      "addY": [
+        2672.140625
+      ]
+    },
+    "verified": {
+      "displayed": [
+        [
+          "emoji",
+          "face",
+          "114"
+        ],
+        [
+          "emoji",
+          "hot",
+          "4"
+        ],
+        [
+          "emoji",
+          "eye",
+          "3"
+        ],
+        [
+          "emoji",
+          "boo",
+          "1"
+        ],
+        [
+          "emoji",
+          "gay",
+          "1"
+        ],
+        [
+          "emoji",
+          "job",
+          "1"
+        ],
+        [
+          "emoji",
+          "omw",
+          "1"
+        ],
+        [
+          "emoji",
+          "six",
+          "1"
+        ],
+        [
+          "emoji",
+          "three",
+          "1"
+        ]
+      ],
+      "chipY": [
+        2163.828125,
+        2163.828125,
+        2163.828125,
+        2163.828125,
+        2163.828125,
+        2163.828125,
+        2163.828125,
+        2163.828125,
+        2163.828125
+      ],
+      "addY": [
+        2163.828125
+      ]
+    }
+  },
+  {
+    "width": 820,
+    "surface": "about",
+    "aggregate": [],
+    "old": {
+      "displayed": [],
+      "chipY": [],
+      "addY": [
+        7094.984375
+      ]
+    },
+    "prod": {
+      "displayed": [],
+      "chipY": [],
+      "addY": [
+        1104.5
+      ]
+    },
+    "verified": {
+      "displayed": [],
+      "chipY": [],
+      "addY": [
+        1068.5
+      ]
+    }
+  },
+  {
+    "width": 820,
+    "surface": "contact",
+    "aggregate": [],
+    "old": {
+      "displayed": [],
+      "chipY": [],
+      "addY": [
+        986.921875
+      ]
+    },
+    "prod": {
+      "displayed": [],
+      "chipY": [],
+      "addY": [
+        524.375
+      ]
+    },
+    "verified": {
+      "displayed": [],
+      "chipY": [],
+      "addY": [
+        488.375
+      ]
+    }
+  },
+  {
+    "width": 820,
+    "surface": "portfolio",
+    "aggregate": [
+      [
+        "emoji",
+        "hot",
+        "1"
+      ]
+    ],
+    "old": {
+      "displayed": [
+        [
+          "emoji",
+          "hot",
+          "1"
+        ]
+      ],
+      "chipY": [
+        2786.421875
+      ],
+      "addY": [
+        2786.421875
+      ]
+    },
+    "prod": {
+      "displayed": [
+        [
+          "emoji",
+          "hot",
+          "1"
+        ]
+      ],
+      "chipY": [
+        583.71875
+      ],
+      "addY": [
+        583.71875
+      ]
+    },
+    "verified": {
+      "displayed": [
+        [
+          "emoji",
+          "hot",
+          "1"
+        ]
+      ],
+      "chipY": [
+        547.71875
+      ],
+      "addY": [
+        547.71875
+      ]
+    }
+  },
+  {
+    "width": 820,
+    "surface": "tools",
+    "aggregate": [],
+    "old": {
+      "displayed": [],
+      "chipY": [],
+      "addY": [
+        4404.234375
+      ]
+    },
+    "prod": {
+      "displayed": [],
+      "chipY": [],
+      "addY": [
+        455
+      ]
+    },
+    "verified": {
+      "displayed": [],
+      "chipY": [],
+      "addY": [
+        419
+      ]
+    }
+  },
+  {
+    "width": 1280,
+    "surface": "home",
+    "aggregate": [
+      [
+        "emoji",
+        "face",
+        "114"
+      ],
+      [
+        "emoji",
+        "hot",
+        "4"
+      ],
+      [
+        "emoji",
+        "eye",
+        "3"
+      ],
+      [
+        "emoji",
+        "boo",
+        "1"
+      ],
+      [
+        "emoji",
+        "gay",
+        "1"
+      ],
+      [
+        "emoji",
+        "job",
+        "1"
+      ],
+      [
+        "emoji",
+        "omw",
+        "1"
+      ],
+      [
+        "emoji",
+        "six",
+        "1"
+      ],
+      [
+        "emoji",
+        "three",
+        "1"
+      ]
+    ],
+    "old": {
+      "displayed": [
+        [
+          "emoji",
+          "face",
+          "114"
+        ],
+        [
+          "emoji",
+          "hot",
+          "4"
+        ],
+        [
+          "emoji",
+          "eye",
+          "3"
+        ],
+        [
+          "emoji",
+          "boo",
+          "1"
+        ],
+        [
+          "emoji",
+          "gay",
+          "1"
+        ],
+        [
+          "emoji",
+          "job",
+          "1"
+        ],
+        [
+          "emoji",
+          "omw",
+          "1"
+        ],
+        [
+          "emoji",
+          "six",
+          "1"
+        ]
+      ],
+      "chipY": [
+        2308.59375,
+        2308.59375,
+        2308.59375,
+        2308.59375,
+        2308.59375,
+        2308.59375,
+        2308.59375,
+        2308.59375
+      ],
+      "addY": [
+        2348.59375
+      ]
+    },
+    "prod": {
+      "displayed": [
+        [
+          "emoji",
+          "face",
+          "114"
+        ],
+        [
+          "emoji",
+          "hot",
+          "4"
+        ],
+        [
+          "emoji",
+          "eye",
+          "3"
+        ],
+        [
+          "emoji",
+          "boo",
+          "1"
+        ],
+        [
+          "emoji",
+          "gay",
+          "1"
+        ],
+        [
+          "emoji",
+          "job",
+          "1"
+        ],
+        [
+          "emoji",
+          "omw",
+          "1"
+        ],
+        [
+          "emoji",
+          "six",
+          "1"
+        ]
+      ],
+      "chipY": [
+        2789.1875,
+        2789.1875,
+        2789.1875,
+        2789.1875,
+        2789.1875,
+        2789.1875,
+        2789.1875,
+        2789.1875
+      ],
+      "addY": [
+        2829.1875
+      ]
+    },
+    "verified": {
+      "displayed": [
+        [
+          "emoji",
+          "face",
+          "114"
+        ],
+        [
+          "emoji",
+          "hot",
+          "4"
+        ],
+        [
+          "emoji",
+          "eye",
+          "3"
+        ],
+        [
+          "emoji",
+          "boo",
+          "1"
+        ],
+        [
+          "emoji",
+          "gay",
+          "1"
+        ],
+        [
+          "emoji",
+          "job",
+          "1"
+        ],
+        [
+          "emoji",
+          "omw",
+          "1"
+        ],
+        [
+          "emoji",
+          "six",
+          "1"
+        ],
+        [
+          "emoji",
+          "three",
+          "1"
+        ]
+      ],
+      "chipY": [
+        2305.1875,
+        2305.1875,
+        2305.1875,
+        2305.1875,
+        2305.1875,
+        2305.1875,
+        2305.1875,
+        2305.1875,
+        2305.1875
+      ],
+      "addY": [
+        2305.1875
+      ]
+    }
+  },
+  {
+    "width": 1280,
+    "surface": "about",
+    "aggregate": [],
+    "old": {
+      "displayed": [],
+      "chipY": [],
+      "addY": [
+        6352.65625
+      ]
+    },
+    "prod": {
+      "displayed": [],
+      "chipY": [],
+      "addY": [
+        1110.765625
+      ]
+    },
+    "verified": {
+      "displayed": [],
+      "chipY": [],
+      "addY": [
+        1074.765625
+      ]
+    }
+  },
+  {
+    "width": 1280,
+    "surface": "contact",
+    "aggregate": [],
+    "old": {
+      "displayed": [],
+      "chipY": [],
+      "addY": [
+        1118.515625
+      ]
+    },
+    "prod": {
+      "displayed": [],
+      "chipY": [],
+      "addY": [
+        524.375
+      ]
+    },
+    "verified": {
+      "displayed": [],
+      "chipY": [],
+      "addY": [
+        488.375
+      ]
+    }
+  },
+  {
+    "width": 1280,
+    "surface": "portfolio",
+    "aggregate": [
+      [
+        "emoji",
+        "hot",
+        "1"
+      ]
+    ],
+    "old": {
+      "displayed": [
+        [
+          "emoji",
+          "hot",
+          "1"
+        ]
+      ],
+      "chipY": [
+        1761.515625
+      ],
+      "addY": [
+        1761.515625
+      ]
+    },
+    "prod": {
+      "displayed": [
+        [
+          "emoji",
+          "hot",
+          "1"
+        ]
+      ],
+      "chipY": [
+        582.21875
+      ],
+      "addY": [
+        582.21875
+      ]
+    },
+    "verified": {
+      "displayed": [
+        [
+          "emoji",
+          "hot",
+          "1"
+        ]
+      ],
+      "chipY": [
+        546.21875
+      ],
+      "addY": [
+        546.21875
+      ]
+    }
+  },
+  {
+    "width": 1280,
+    "surface": "tools",
+    "aggregate": [],
+    "old": {
+      "displayed": [],
+      "chipY": [],
+      "addY": [
+        2843.84375
+      ]
+    },
+    "prod": {
+      "displayed": [],
+      "chipY": [],
+      "addY": [
+        484
+      ]
+    },
+    "verified": {
+      "displayed": [],
+      "chipY": [],
+      "addY": [
+        448
+      ]
+    }
+  }
+]

@@ -100,9 +100,8 @@ describe('visitor feedback on a page', () => {
 				}}
 			/>,
 		);
-		expect(screen.queryByRole('button', { name: /test_0/ })).toBeNull();
-		const more = screen.getByRole('button', { name: /すべての反応/ });
-		fireEvent.click(more);
+		// Every recorded chip renders — no expand step hides the first.
+		expect(screen.queryByRole('button', { name: /すべての反応/ })).toBeNull();
 		const first = screen.getByRole('button', { name: /test_0/ });
 		expect(first.getAttribute('aria-pressed')).toBe('true');
 		first.focus();
@@ -148,7 +147,8 @@ describe('visitor feedback on a page', () => {
 				}}
 			/>,
 		);
-		expect(await screen.findByText('このページを共有')).toBeTruthy();
+		expect(await screen.findByRole('link', { name: 'Xで共有' })).toBeTruthy();
+		expect(screen.queryByText('このページを共有')).toBeNull();
 		expect(screen.getByText('現在、リアクションを利用できません。')).toBeTruthy();
 		expect(screen.queryByText(/まだ反応/)).toBeNull();
 		expect(screen.queryByRole('button', { name: 'リアクションを追加' })).toBeNull();

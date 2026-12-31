@@ -143,6 +143,11 @@ a dedicated index route) unless the page's obligation IS the index
 not be hidden" survives as a rule — on the index route, not on every
 page that mentions the collection.
 
+Reaction totals are controls, not a curated content list. Show every
+recorded emoji and count immediately on all five reaction surfaces;
+wrap whole chips without shrinking them or adding an expansion step
+(#1813).
+
 ## 3. Section anatomy
 
 ```text

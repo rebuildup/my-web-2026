@@ -245,22 +245,11 @@ function ProfileBand({
 	);
 }
 
-// Two identical X marks cannot tell a touch user which account to
-// open, so Home links one chooser instead; /contact carries the two
-// published profiles.
-const xAccounts = {
-	id: 'x',
-	url: '/contact',
-	title: 'X',
-	description: 'アカウントを選択',
-	external: false,
-};
-const socialLinks = [
-	xAccounts,
-	...ABOUT_LINKS.filter(
-		(link) => link.external && ['github', 'youtube', 'booth'].includes(link.id),
-	),
-];
+// The two X accounts are distinct destinations, so Home links them
+// directly — the hero carries three, the footer all five (#1813).
+const socialLinks = ABOUT_LINKS.filter(
+	(link) => link.external && ['x-tech', 'x-design', 'github', 'youtube', 'booth'].includes(link.id),
+);
 
 const pageIcons: Record<string, string> = {
 	// Material Symbols (Apache-2.0): work and person.
@@ -412,7 +401,12 @@ function HeroFlow({ covers }: { covers: readonly string[] }) {
 }
 
 function SocialIconLink({ link }: { link: (typeof socialLinks)[number] }) {
-	const label = `${link.title} ${link.description}`;
+	// Two identical X marks cannot tell a touch user which account to
+	// open, so the X links carry their old short purpose labels.
+	const purpose = link.id === 'x-tech' ? '開発' : link.id === 'x-design' ? '映像' : null;
+	const label = purpose
+		? `${purpose} ${link.title} ${link.description}`
+		: `${link.title} ${link.description}`;
 	return (
 		<ControlLink
 			href={link.url}
@@ -424,11 +418,16 @@ function SocialIconLink({ link }: { link: (typeof socialLinks)[number] }) {
 				display: 'flex',
 				alignItems: 'center',
 				justifyContent: 'center',
-				width: '40px',
+				width: purpose ? 'auto' : '40px',
+				minWidth: '40px',
 				height: '40px',
-				flexShrink: 0,
+				gap: '1',
+				paddingInline: purpose ? '1' : '0',
 				borderRadius: 'md',
 				overflow: 'hidden',
+				fontSize: 'sm',
+				fontWeight: '600',
+				flexShrink: '0',
 			})}
 		>
 			<span
@@ -443,8 +442,13 @@ function SocialIconLink({ link }: { link: (typeof socialLinks)[number] }) {
 				})}
 			/>
 			<span data-btn-icon="" className={css({ display: 'flex', position: 'relative' })}>
-				<BrandGlyph d={socialIcons[link.id]} size={20} />
+				<BrandGlyph d={socialIcons[link.id]} size={purpose ? 14 : 20} />
 			</span>
+			{purpose ? (
+				<span className={css({ position: 'relative', overflow: 'hidden', lineHeight: '1.5' })}>
+					<LinkLabel text={purpose} />
+				</span>
+			) : null}
 		</ControlLink>
 	);
 }
@@ -576,7 +580,7 @@ function HomeHero({ background }: { background?: readonly string[] }) {
 							columnGap: '3',
 							minWidth: '0',
 							overflowWrap: 'anywhere',
-							'& > *': { minWidth: '0', maxWidth: '100%', lineHeight: '1.5' },
+							'& > *': { minWidth: '0', maxWidth: '100%', lineHeight: '1.5', overflow: 'clip' },
 						})}
 					>
 						<strong className={css({ fontSize: 'xl' })}>
@@ -654,9 +658,9 @@ function HomeHero({ background }: { background?: readonly string[] }) {
 					})}
 				>
 					{socialLinks
-						.filter((link) => link.id === 'x' || link.id === 'github')
+						.filter((link) => ['x-tech', 'x-design', 'github'].includes(link.id))
 						.map((link) =>
-							link.id === 'x' ? (
+							link.id !== 'github' ? (
 								<SocialIconLink key={link.id} link={link} />
 							) : (
 								<Button
@@ -767,6 +771,7 @@ function HomeFooter() {
 		gridTemplateColumns: 'auto minmax(0, 1fr)',
 		alignItems: 'center',
 		gap: '3',
+		maxWidth: '100%',
 	});
 	return (
 		<footer
@@ -830,13 +835,21 @@ function HomeFooter() {
 								_hover: { textDecoration: 'underline', textUnderlineOffset: '0.2em' },
 							})}
 						>
-							<span className={css({ display: 'inline-block', overflowWrap: 'anywhere' })}>
+							<span
+								className={css({
+									display: 'inline-block',
+									overflow: 'clip',
+									verticalAlign: 'bottom',
+									maxWidth: '100%',
+									overflowWrap: 'anywhere',
+								})}
+							>
 								<LinkLabel text={ABOUT_DATA.identity.handle} />
 							</span>
 						</ControlLink>
 						<nav
 							aria-label="SNS・ショップ"
-							className={css({ display: 'flex', alignItems: 'center' })}
+							className={css({ display: 'flex', alignItems: 'center', flexWrap: 'wrap' })}
 						>
 							{socialLinks.map((link) => (
 								<SocialIconLink key={link.id} link={link} />
@@ -1051,7 +1064,7 @@ function WorkCaption({ work }: { work: HomeWork }) {
 					_hover: { textDecoration: 'underline', textUnderlineOffset: '0.2em' },
 				})}
 			>
-				<span>
+				<span className={css({ display: 'block', overflow: 'clip', maxWidth: '100%' })}>
 					<LinkLabel text={work.title} />
 				</span>
 			</ControlLink>

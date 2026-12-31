@@ -73,6 +73,9 @@ const backLinkClassName = css({
 const adjacentLinkClassName = css({
 	flexDirection: 'column',
 	alignItems: 'flex-start',
+	minWidth: '0',
+	maxWidth: '100%',
+	overflowWrap: 'anywhere',
 });
 
 const adjacentTitleClassName = css({
@@ -81,6 +84,9 @@ const adjacentTitleClassName = css({
 	fontWeight: '600',
 	color: 'text.default',
 	lineHeight: '1.4',
+	maxWidth: '100%',
+	minWidth: '0',
+	overflowWrap: 'anywhere',
 });
 
 const SECTION_DEFINITIONS: ReadonlyArray<{

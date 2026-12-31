@@ -129,3 +129,30 @@ test('the reaction label stays inside its clip while the pointer leaves', async 
 	await expect(add).toHaveAttribute('data-motion-result', 'visible');
 	await expect.poll(() => resting(add)).toBe(true);
 });
+
+test('Home clips the moving name and caption inside the link', async ({ page }) => {
+	await page.goto('/');
+	await page.getByTestId('analytics-consent-deny').click();
+	for (const selector of [
+		'header a[href="/about"]',
+		'footer a[aria-label="samuido"]',
+		'a[href^="/portfolio/"]:has([data-btn-char])',
+	]) {
+		const link = page.locator(selector).first();
+		await expect(link).toBeVisible();
+		const chars = link.locator('[data-btn-char]');
+		expect(await chars.count()).toBeGreaterThan(0);
+		expect(
+			await chars.evaluateAll((nodes) =>
+				nodes.every((node) =>
+					['hidden', 'clip'].includes(getComputedStyle(node.parentElement ?? node).overflowY),
+				),
+			),
+		).toBe(true);
+		await link.hover();
+		await page.mouse.move(2, 2);
+		await link.hover();
+		await page.mouse.move(2, 2);
+		await expect.poll(() => resting(link)).toBe(true);
+	}
+});

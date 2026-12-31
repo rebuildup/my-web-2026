@@ -28,8 +28,8 @@ import {
  *
  * Branch 43 picker rewrite — picker is a modal opened by a trigger
  * button (not inline). Tests assert the new shape: trigger button
- * presence, dialog/skeleton rendering, MAX_RECORDED_CHIPS cap, and
- * the disabled-state placeholder.
+ * presence, dialog/skeleton rendering, the uncapped aggregate list,
+ * and the disabled-state placeholder.
  */
 
 const SEEDED_CATALOG: readonly CatalogEntry[] = [
@@ -65,6 +65,7 @@ describe('ReactionsWidget', () => {
 		expect(html).toContain('現在、リアクションを利用できません。');
 		expect(html).not.toContain('まだ反応はありません');
 		expect(html).not.toContain('リアクションを追加');
+		expect(html).not.toContain('このページへのリアクション');
 	});
 
 	it('renders aggregate chips with the resolved emoji when data.enabled is true and aggregates are non-empty', () => {
@@ -164,13 +165,13 @@ describe('ReactionsWidget', () => {
 		};
 		const html = renderToStaticMarkup(<ReactionsWidget data={data} />);
 		expect(html).toContain('まだ反応はありません');
-		expect(html).toContain('このページへのリアクション');
+		expect(html).not.toContain('このページへのリアクション');
 		expect(html).not.toContain('右のボタン');
 		expect(html).not.toContain('気軽にリアクション');
 	});
 
-	it('caps the displayed aggregate chips at MAX_RECORDED_CHIPS', () => {
-		const manyAggregates = Array.from({ length: 12 }, (_, i) => ({
+	it.each([0, 1, 8, 9, 12, 100])('renders all %i aggregates', (size) => {
+		const manyAggregates = Array.from({ length: size }, (_, i) => ({
 			kind: 'emoji' as const,
 			value: `slug_${i}`,
 			count: i + 1,
@@ -183,14 +184,14 @@ describe('ReactionsWidget', () => {
 			enabled: true,
 		};
 		const html = renderToStaticMarkup(<ReactionsWidget data={data} />);
-		// Slugs 0..7 render; 8..11 are clipped.
-		expect(html).toContain(':slug_0:');
-		expect(html).toContain(':slug_7:');
-		expect(html).not.toContain(':slug_8:');
-		expect(html).not.toContain(':slug_11:');
+		expect(html.match(/\saria-pressed="(?:true|false)"/g) ?? []).toHaveLength(size);
+		for (const chip of manyAggregates) {
+			expect(html).toContain(`（${chip.value}） ${chip.count}件`);
+		}
+		expect(html).not.toContain('すべての反応を見る');
 	});
 
-	it('keeps a new reaction available to undo when eight other chips are already recorded', () => {
+	it('keeps a selected reaction visible to undo when nine chips are recorded', () => {
 		const aggregates = Array.from({ length: 9 }, (_, i) => ({
 			kind: 'emoji' as const,
 			value: `slug_${i}`,
@@ -207,9 +208,9 @@ describe('ReactionsWidget', () => {
 				}}
 			/>,
 		);
-		expect(html.match(/\saria-pressed="(?:true|false)"/g)).toHaveLength(8);
+		expect(html.match(/\saria-pressed="(?:true|false)"/g)).toHaveLength(9);
 		expect(html).toMatch(/title=":slug_8:"[^>]*aria-pressed="true"/);
-		expect(html).not.toContain(':slug_7:');
+		expect(html).toContain(':slug_7:');
 	});
 });
 

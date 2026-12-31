@@ -257,15 +257,11 @@ describe('the served document publishes the registry and claims nothing more', (
 	}, 60_000);
 
 	it('keeps non-reaction surfaces free of the widget, share controls and closing band', async () => {
-		// Non-vacuity: the probe below has to find all three marker
-		// classes — the widget attribute, the closing band + compact
-		// notice, and the share intent links — on a surface that
-		// legitimately carries them, or the negatives would prove
-		// nothing.
+		// The share row reserves space in SSR. Intent links use the hydrated URL and are checked by tests/browser/reactions.spec.ts.
 		const positive = await (await SELF.fetch('https://example.com/about')).text();
 		expect(positive).toContain('data-reactions-target="about-page"');
 		expect(positive).toMatch(/data-page-closing=|data-privacy-notice="compact"/);
-		expect(positive).toMatch(/twitter\.com\/intent\/tweet|共有/);
+		expect(positive).toContain('data-page-share=""');
 		for (const path of [
 			'/links',
 			'/privacy',
@@ -279,7 +275,7 @@ describe('the served document publishes the registry and claims nothing more', (
 			const html = await response.text();
 			const markup = html.replace(/<script\b[\s\S]*?<\/script>/gi, '');
 			expect(markup, path).not.toMatch(
-				/data-reactions-target=|home-reactions-open-picker|data-page-closing=|data-privacy-notice="compact"|<(?:a|button)\b[^>]*(?:share|共有)|(?:twitter\.com|x\.com)\/intent\/(?:tweet|post)/i,
+				/data-page-share=|data-reactions-target=|home-reactions-open-picker|data-page-closing=|data-privacy-notice="compact"|<(?:a|button)\b[^>]*(?:share|共有)|(?:twitter\.com|x\.com)\/intent\/(?:tweet|post)/i,
 			);
 			expect(findUnsupportedClaims(html), path).toEqual([]);
 		}

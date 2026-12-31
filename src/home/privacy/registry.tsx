@@ -272,6 +272,7 @@ const groupTitleClass = css({
  */
 const chipListClass = css({
 	marginBlockStart: '3',
+	'& > li': { minWidth: '0', maxWidth: '100%', overflowWrap: 'anywhere' },
 });
 
 const fieldLabelClass = css(eyebrowMonoXs, { whiteSpace: 'nowrap' });
@@ -475,7 +476,10 @@ const disclosureClass = css({
 const summaryFaceClass = css({
 	display: 'flex',
 	alignItems: 'center',
+	flexWrap: 'wrap',
 	gap: '4',
+	overflowWrap: 'anywhere',
+	'& > *': { minWidth: '0', maxWidth: '100%' },
 	cursor: 'pointer',
 	listStyle: 'none',
 	_focusVisible: focusRing,

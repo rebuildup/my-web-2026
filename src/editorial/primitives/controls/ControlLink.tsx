@@ -57,9 +57,9 @@ import { useControlHoverMotion } from './control-hover.ts';
  *   baseline, and the `md` radius keeps the focus ring hugging the
  *   text block. Typeface size and weight stay CALLER-owned on
  *   purpose — the two Home text faces deliberately differ
- *   (700/`lg` footer name vs 600/`md` work caption) — and the label
- *   stays inside an overflow-hidden wrapper span exactly as Home
- *   renders it, so long labels clip instead of reflowing.
+ *   (700/`lg` footer name vs 600/`md` work caption). Clip moving
+ *   glyphs on the inner label, not the focusable link. Long labels
+ *   still reflow.
  * - `chip` — the Home related-link chip (src/routes/index.tsx
  *   :1050-1060): a fixed-height pill-adjacent face
  *   (`minWidth: 9` / `height: 9` / `paddingInline: 2`) at

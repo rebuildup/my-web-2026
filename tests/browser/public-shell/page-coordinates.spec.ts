@@ -273,3 +273,16 @@ test('Home keeps keyboard focus on the same reaction while scripts arrive', asyn
 	await expect(picker).toBeHidden();
 	await expect(trigger).toBeFocused();
 });
+
+for (const path of ['/privacy', '/portfolio/reel-2025']) {
+	test(`${path} reflows at 320px with doubled type`, async ({ page }) => {
+		await page.setViewportSize({ width: 320, height: 844 });
+		await page.goto(path);
+		await page.addStyleTag({ content: 'html {font-size:200%!important}' });
+		await page.evaluate(() => document.fonts.ready);
+		await expect(page.locator('main h1').first()).toBeVisible();
+		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+			320,
+		);
+	});
+}

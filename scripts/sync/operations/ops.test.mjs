@@ -353,6 +353,89 @@ describe('portfolio refresh publication', () => {
 		assert.equal(row.previous_generation, published.generation);
 	});
 
+	it('rebases a generation the current bundle no longer approves', async () => {
+		const store = publicationStore();
+		// A generation written under an older deployment's approved set:
+		// the payload carries a link destination this bundle never
+		// approved, so `publishedRecords` refuses it.
+		const staleRecords = approved.map((record, index) =>
+			index === 0
+				? {
+						...record,
+						links: [
+							...record.links,
+							{
+								kind: 'other',
+								label: null,
+								url: 'https://stale-deployment.example.com/old',
+								displayOrder: 99,
+							},
+						],
+					}
+				: record,
+		);
+		const staleGeneration = await publicationDigest(staleRecords);
+		store.publish({
+			sql: `INSERT INTO portfolio_publication(id,revision,generation,payload,published_at,previous_generation,previous_payload)
+				VALUES(1,1,?,?,?,?,?)`,
+			params: [
+				staleGeneration,
+				JSON.stringify(staleRecords),
+				new Date().toISOString(),
+				null,
+				null,
+			],
+		});
+		const deps = {
+			read: store.read,
+			ingest: (records) => records,
+			publish: store.publish,
+			verify: store.verify,
+		};
+		const rebased = await refresh(deps);
+		assert.equal(rebased.result, 'published');
+		assert.equal(rebased.rebased, true);
+		assert.equal(rebased.revision, 2);
+		assert.equal(rebased.generation, await bundleDigest());
+		const row = store.read();
+		// The stale payload must not become the rollback target: the
+		// bundle baseline this release approves does.
+		assert.equal(row.previous_generation, await bundleDigest());
+		const previous = publishedRecords(JSON.parse(row.previous_payload), approved);
+		assert.ok(previous);
+		// The row is healed: the next slot reports unchanged.
+		const next = await refresh(deps);
+		assert.equal(next.result, 'unchanged');
+		assert.equal(next.revision, 2);
+	});
+
+	it('still refuses a payload whose digest does not match its label', async () => {
+		const store = publicationStore();
+		// Valid records under a wrong generation label is corruption,
+		// not a stale policy: rebase must not paper over it.
+		store.publish({
+			sql: `INSERT INTO portfolio_publication(id,revision,generation,payload,published_at,previous_generation,previous_payload)
+				VALUES(1,1,?,?,?,?,?)`,
+			params: [
+				`sha256:${'0'.repeat(64)}`,
+				JSON.stringify(approved),
+				new Date().toISOString(),
+				null,
+				null,
+			],
+		});
+		await assert.rejects(
+			refresh({
+				read: store.read,
+				ingest: (records) => records,
+				publish: store.publish,
+				verify: store.verify,
+			}),
+			/digest/,
+		);
+		assert.equal(store.read().revision, 1);
+	});
+
 	it('a captured stale UPDATE cannot undo later revisions, even across ABA', async () => {
 		const store = publicationStore();
 		const calls = [];

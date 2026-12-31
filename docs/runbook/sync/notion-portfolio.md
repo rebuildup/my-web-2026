@@ -77,7 +77,31 @@ D1 への世代書き込みを自分で扱う（env のメタデータは明示�
 `portfolio-generation` meta が期待する世代と一致することで行う。HTTP 検証が
 失敗しても自動では巻き戻さない。戻す場合は運用者がスケジュールを止めてから
 `node scripts/sync/operations/portfolio.mjs --rollback --execute` を明示的に
-実行し、保持された前世代を復元する。
+実行し、保持された前世代を復元する。配信が記録済み世代を返し続ける障害では
+前置の配信照合が rollback を止めない（rollback は前置照合を行わず、復元後の
+世代を post-commit で照合する）。
+
+### 1.3 コードリリースを跨ぐ世代の移行
+
+`portfolio_publication` の世代は、その時点の bundle が承認する record 集合に
+対してのみ有効である。コードリリースで承認済み集合・媒体情報・リンク宛先の
+規則が変わると、旧 deployment が書いた世代は `publishedRecords` に拒否される。
+
+- **reader**: 拒否された世代は前世代→bundle の順に退避し、公開面は bundle の
+  内容を配信し続ける。テーブル未作成・DB エラーは reader 側で握りつぶさない
+  ため、**migration `0015` の適用前に reader を含む版を配備してはならない**。
+  空テーブル（行なし）は bundle をそのまま返す。
+- **writer**: 保存済み世代が現 bundle の規則に適合しない場合、次回実行で
+  bundle を基準（baseline）へ rebase する。`previous_*` には bundle 基準を
+  seed し、規則に適合しない旧 payload を rollback 対象にしない。rebase 後の
+  行は通常経路に戻り、内容が bundle と同じでも 1 度だけ書き込んで治癒する
+  （結果は `published` + `rebased`）。digest 不整合など規則不適合以外の破損は
+  rebase せず失敗として通知する。
+- **移行の順序**: ① migration `0015_portfolio_publication.sql` を本番 D1 に
+  適用 → ② reader を含むリリースを配備 → ③ `ops/current` を新しいタグへ切替。
+  ②と③の間も旧タグの writer は旧 bundle の規則で動き続けるため、①より前に
+  ②を行ってはならない。移行に失敗した場合は旧版のまま維持し、テーブルが
+  存在しない状態で新 reader を動かさない。
 
 launchd の登録・確認・解除は label `dev.rebuildup.my-web-2026-portfolio`
 を対象に行う（この文書では登録しない）:

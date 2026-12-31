@@ -164,7 +164,20 @@ export async function refresh({ read, ingest, publish, verify, rollback = false 
 	const revision = row?.revision ?? 0;
 	if (row && (!Number.isSafeInteger(revision) || revision < 1 || !row.generation))
 		throw new Error('revision');
-	const current = await validated(row ? JSON.parse(row.payload) : approved, row?.generation);
+	// A stored generation written under an older deployment's approved
+	// set fails `publishedRecords` against this bundle after a code
+	// release. That is a rebase, not corruption: the baseline becomes
+	// the bundle itself and the stale row is replaced by the next
+	// verified generation. Any other validation failure still stops.
+	let current;
+	let rebased = false;
+	try {
+		current = await validated(row ? JSON.parse(row.payload) : approved, row?.generation);
+	} catch (error) {
+		if (!row || error?.message !== 'publication') throw error;
+		rebased = true;
+		current = await validated(approved);
+	}
 	stage = 'delivery';
 	// Rollback exists for the case where delivery does not serve the
 	// recorded generation, so the pre-publish delivery check would make
@@ -184,20 +197,42 @@ export async function refresh({ read, ingest, publish, verify, rollback = false 
 		)
 	)
 		throw new Error('stale');
-	if (next.generation === current.generation)
+	// A rebased row still holds the stale generation, so "unchanged"
+	// against the bundle baseline must still be written once to heal it.
+	if (!rebased && next.generation === current.generation)
 		return { result: 'unchanged', revision, generation: current.generation };
 	if (!publish) return { result: 'change detected', revision, generation: next.generation };
 	stage = 'publication';
 	// The revision fences stale writers even across A -> B -> A. The first
-	// publication retains the approved bundle as its rollback target.
+	// publication retains the approved bundle as its rollback target. The
+	// generation fence names the STORED label (`row.generation`), which
+	// equals `current.generation` on a normal path and differs only on a
+	// rebase — fencing on the baseline digest there would match nothing.
 	const params = [next.generation, JSON.stringify(next.records), new Date().toISOString()];
 	await publish(
 		row
-			? {
-					sql: `UPDATE portfolio_publication SET previous_generation=generation,previous_payload=payload,
+			? rebased
+				? {
+						// The stored generation predates this deployment's
+						// approved set, so it must not become the rollback
+						// target: `previous_*` is seeded with the bundle
+						// baseline this release approves. The fence still
+						// names the stored label plus revision.
+						sql: `UPDATE portfolio_publication SET previous_generation=?,previous_payload=?,
 			generation=?,payload=?,published_at=?,revision=revision+1 WHERE id=1 AND revision=? AND generation=?`,
-					params: [...params, revision, current.generation],
-				}
+						params: [
+							current.generation,
+							JSON.stringify(current.records),
+							...params,
+							revision,
+							row.generation,
+						],
+					}
+				: {
+						sql: `UPDATE portfolio_publication SET previous_generation=generation,previous_payload=payload,
+			generation=?,payload=?,published_at=?,revision=revision+1 WHERE id=1 AND revision=? AND generation=?`,
+						params: [...params, revision, row.generation],
+					}
 			: {
 					sql: `INSERT INTO portfolio_publication(id,revision,generation,payload,published_at,previous_generation,previous_payload)
 			VALUES(1,1,?,?,?,?,?) ON CONFLICT(id) DO NOTHING`,
@@ -219,6 +254,7 @@ export async function refresh({ read, ingest, publish, verify, rollback = false 
 		result: rollback ? 'restored' : 'published',
 		revision: live.revision,
 		generation: next.generation,
+		...(rebased ? { rebased: true } : {}),
 	};
 }
 

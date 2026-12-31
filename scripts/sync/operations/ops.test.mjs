@@ -378,13 +378,7 @@ describe('portfolio refresh publication', () => {
 		store.publish({
 			sql: `INSERT INTO portfolio_publication(id,revision,generation,payload,published_at,previous_generation,previous_payload)
 				VALUES(1,1,?,?,?,?,?)`,
-			params: [
-				staleGeneration,
-				JSON.stringify(staleRecords),
-				new Date().toISOString(),
-				null,
-				null,
-			],
+			params: [staleGeneration, JSON.stringify(staleRecords), new Date().toISOString(), null, null],
 		});
 		const deps = {
 			read: store.read,

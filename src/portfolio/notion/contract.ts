@@ -364,8 +364,7 @@ export function publishedRecords(
 		const approvedDestinations = new Set<string>();
 		for (const link of base.links) approvedDestinations.add(link.url);
 		for (const block of base.body) {
-			if (block.type === 'link' || block.type === 'video')
-				approvedDestinations.add(block.url);
+			if (block.type === 'link' || block.type === 'video') approvedDestinations.add(block.url);
 		}
 		for (const link of [
 			...record.links,

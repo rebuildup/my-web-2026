@@ -1,4 +1,4 @@
-CREATE TABLE portfolio_publication (
+CREATE TABLE IF NOT EXISTS portfolio_publication (
  id INTEGER PRIMARY KEY CHECK (id = 1),
  revision INTEGER NOT NULL CHECK (revision > 0),
  generation TEXT NOT NULL,

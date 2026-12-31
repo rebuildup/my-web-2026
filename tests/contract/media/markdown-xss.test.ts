@@ -5,6 +5,7 @@ import {
 	MARKDOWN_XSS_FIXTURE_SLUG,
 	markdownXssFixtureRowValues,
 } from '../../fixtures/markdown/xss.ts';
+import { applyPublicationSchema } from '../fixtures/portfolio-d1.ts';
 
 /**
  * Worker-level boundary for the article corpus (Issue #451, re-scoped
@@ -111,6 +112,7 @@ const D1 = () => env.DB;
 
 beforeAll(async () => {
 	await applyD1Migrations(D1(), MIGRATIONS);
+	await applyPublicationSchema(env.DB);
 	const values = markdownXssFixtureRowValues();
 	await D1()
 		.prepare(

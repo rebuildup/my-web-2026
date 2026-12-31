@@ -187,6 +187,23 @@ describe('D1 portfolio_publication generations (Issue #1787)', () => {
 				: record,
 		);
 		expect(publishedRecords(insecure, APPROVED)).toBeNull();
+		// A video-kind link row cannot smuggle in an embed the approved
+		// body blocks do not already carry.
+		expect(
+			publishedRecords(
+				mutate({
+					links: [
+						{
+							kind: 'video' as const,
+							label: null,
+							url: 'https://www.youtube.com/watch?v=abcdefghijk',
+							displayOrder: 0,
+						},
+					],
+				}),
+				APPROVED,
+			),
+		).toBeNull();
 	});
 
 	it('refuses missing and extra records', () => {

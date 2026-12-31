@@ -78,7 +78,7 @@ export interface PublicationRead {
  * equal `publicationDigest` of those records — a payload that parses
  * but does not match its own digest is corrupt, not newer. A corrupt
  * current generation falls through to the previous one; if neither
- * verifies, the bundled snapshot answers. A missing table/row or a DB
+ * verifies, the bundled snapshot answers. A missing table or a DB
  * error is NOT swallowed here: callers decide whether the read is
  * optional (loader fallbacks) or fatal (boundary).
  */

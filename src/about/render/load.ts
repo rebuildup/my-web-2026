@@ -75,8 +75,13 @@ async function resolveExperience(
  * content without a redeploy (Issue #1787).
  */
 export const loadAbout: AboutLoader = async (env, data = ABOUT_DATA, loader?: PortfolioLoader) => {
-	const portfolioLoader = loader ?? (await publishedPortfolioLoader(env as PortfolioEnv));
-	const experience = await resolveExperience(portfolioLoader, data.experienceSlugs);
+	const experience = await (loader
+		? Promise.resolve(loader)
+		: publishedPortfolioLoader(env as PortfolioEnv)
+	).then(
+		(portfolioLoader) => resolveExperience(portfolioLoader, data.experienceSlugs),
+		() => ({ experience: [], experienceUnavailable: true }),
+	);
 	return {
 		identity: data.identity,
 		skills: SKILLS.map(({ id, name }) => ({ id, name })),

@@ -13,7 +13,7 @@ import {
 	severitiesFrom as severitiesFromUntyped,
 	validateHtml as validateHtmlUntyped,
 } from '../../../scripts/tasks/standards.mjs';
-import { seedPortfolioRow } from '../fixtures/portfolio-d1.ts';
+import { applyPublicationSchema, seedPortfolioRow } from '../fixtures/portfolio-d1.ts';
 
 /**
  * SSR HTML conformance gate (Issue #412).
@@ -198,6 +198,7 @@ beforeAll(async () => {
 			],
 		},
 	]);
+	await applyPublicationSchema(env.DB);
 
 	// One public, published row, so `/about` and `/portfolio/<slug>`
 	// render a real document instead of an empty state. The slug is the

@@ -1153,6 +1153,7 @@ export async function syncNotion({
 	if (
 		publishedSlugs &&
 		(source.databaseId !== previous.source.databaseId ||
+			pages.some(({ page }) => page.archived === true || page.in_trash === true) ||
 			errors.length ||
 			skipped.length ||
 			records.length !== identities.size ||

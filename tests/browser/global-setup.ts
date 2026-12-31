@@ -58,7 +58,12 @@ import { LOCAL_STATE_DIR } from '../../scripts/_cloudflare/identity.mjs';
  * declared children, so a partial migration is caught here too rather
  * than as a confusing assertion failure inside a spec.
  */
-const REQUIRED_TABLES = ['portfolio_project', 'portfolio_link', 'portfolio_media'];
+const REQUIRED_TABLES = [
+	'portfolio_project',
+	'portfolio_link',
+	'portfolio_media',
+	'portfolio_publication',
+];
 
 /**
  * The repository root that owns the local D1 state directory.

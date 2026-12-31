@@ -347,6 +347,12 @@ export function publishedRecords(
 		const videos = (blocks: typeof record.body) =>
 			blocks.flatMap((b) => (b.type === 'video' ? [b.url] : [])).sort();
 		if (JSON.stringify(videos(record.body)) !== JSON.stringify(videos(base.body))) return null;
+		const videoLinks = (r: NotionRecord) =>
+			r.links
+				.filter((link) => link.kind === 'video')
+				.map((link) => link.url)
+				.sort();
+		if (JSON.stringify(videoLinks(record)) !== JSON.stringify(videoLinks(base))) return null;
 		for (const link of [
 			...record.links,
 			...record.body.filter((b) => b.type === 'link' || b.type === 'video'),

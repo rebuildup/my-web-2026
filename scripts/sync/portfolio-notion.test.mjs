@@ -672,6 +672,12 @@ describe('published-only refresh', () => {
 		'selected page is missing'(document, page) {
 			document.pages = document.pages.filter((entry) => entry.page.id !== page.id);
 		},
+		'selected page is in trash'(_document, page) {
+			page.in_trash = true;
+		},
+		'selected page is archived'(_document, page) {
+			page.archived = true;
+		},
 		'a new page replaces the selected page at the same slug'(_document, page) {
 			page.id = '44444444-4444-4444-8444-444444444444';
 		},

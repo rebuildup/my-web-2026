@@ -21,6 +21,33 @@ const REACTION_SURFACES = [
 	['/tools', 'tools-index'],
 ] as const;
 
+for (const width of [320, 390, 820, 1280])
+	test(`reaction note stays beside the final control at ${width}px`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 800 });
+		await page.goto('/');
+		await page.getByTestId('analytics-consent-deny').click();
+		const info = page.getByRole('button', { name: 'リアクションの記録について' });
+		await expect(info).toBeVisible();
+		await info.evaluate((el) => {
+			const field = el.closest('fieldset');
+			if (!field) throw Error('Missing reaction group');
+			const spacer = document.createElement('div');
+			spacer.style.cssText = 'flex:0 0 100%;height:1100px';
+			field.prepend(spacer);
+			el.scrollIntoView({ block: 'center', behavior: 'instant' });
+		});
+		await info.focus();
+		const note = info.locator('..').locator('span[id]');
+		await expect(note).toHaveCSS('opacity', '1');
+		await expect(note).toBeInViewport({ ratio: 0.99 });
+		const a = await info.boundingBox();
+		const b = await note.boundingBox();
+		if (!a || !b) throw Error('Missing note geometry');
+		expect(Math.abs(a.x + a.width - b.x - b.width)).toBeLessThanOrEqual(1);
+		expect(a.y - b.y - b.height).toBeGreaterThanOrEqual(0);
+		expect(a.y - b.y - b.height).toBeLessThanOrEqual(12);
+	});
+
 test.describe('reaction surfaces', () => {
 	for (const [path, target] of REACTION_SURFACES) {
 		for (const width of [390, 1280]) {

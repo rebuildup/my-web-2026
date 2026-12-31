@@ -1049,7 +1049,7 @@ function ReactionControls({ data }: ReactionsWidgetProps) {
 					/>
 					<span
 						className={`group ${css({
-							position: 'static',
+							position: 'relative',
 							display: 'inline-flex',
 							alignItems: 'center',
 							marginInlineStart: '1',

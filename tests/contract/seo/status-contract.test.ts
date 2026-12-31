@@ -163,6 +163,15 @@ it('serves the same approved edit across public portfolio consumers', async () =
 			expect(visible).toContain('PublicationSummary1787');
 		}
 	}
+	// The public profile card composes its work tiles from the same
+	// verified generation (`publishedProjects(env.DB)`).
+	const card = await SELF.fetch(`${WORKER}/api/v1/github-profile/card`);
+	expect(card.status).toBe(200);
+	expect(await card.text()).toContain(title);
+	// The crawler document advertises the same published set.
+	const sitemap = await SELF.fetch(`${WORKER}/sitemap.xml`);
+	expect(sitemap.status).toBe(200);
+	expect(await sitemap.text()).toContain(`/portfolio/${PUBLISHED_SLUG}`);
 }, 30000);
 
 /** Public documents: 200, indexable, and never a failure surface. */

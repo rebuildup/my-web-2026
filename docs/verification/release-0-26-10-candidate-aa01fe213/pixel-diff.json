@@ -1,0 +1,90 @@
+{
+  "1280-about.png": {
+    "vs_prod": 0.0,
+    "vs_prev_candidate": 0.225
+  },
+  "1280-contact.png": {
+    "vs_prod": 0.0,
+    "vs_prev_candidate": 0.0
+  },
+  "1280-home.png": {
+    "vs_prod": 0.914,
+    "vs_prev_candidate": 1.44
+  },
+  "1280-links.png": {
+    "vs_prod": 0.0,
+    "vs_prev_candidate": 0.0
+  },
+  "1280-portfolio.png": {
+    "vs_prod": 0.0,
+    "vs_prev_candidate": 0.0
+  },
+  "1280-privacy.png": {
+    "vs_prod": 0.0,
+    "vs_prev_candidate": 0.0
+  },
+  "1280-proj-reel-2025.png": {
+    "vs_prod": 0.0,
+    "vs_prev_candidate": 0.0
+  },
+  "1280-proj-ube-kosen-map.png": {
+    "vs_prod": 0.0,
+    "vs_prev_candidate": 6.179
+  },
+  "1280-proj-ugoita.png": {
+    "vs_prod": 0.0,
+    "vs_prev_candidate": 0.0
+  },
+  "1280-rej-ido-bata-server-bot.png": {
+    "vs_prod": 0.0,
+    "vs_prev_candidate": 0.0
+  },
+  "1280-tools.png": {
+    "vs_prod": 0.0,
+    "vs_prev_candidate": 0.0
+  },
+  "390-about.png": {
+    "vs_prod": 0.0,
+    "vs_prev_candidate": 0.217
+  },
+  "390-contact.png": {
+    "vs_prod": 0.115,
+    "vs_prev_candidate": 0.0
+  },
+  "390-home.png": {
+    "vs_prod": 19.321,
+    "vs_prev_candidate": 19.75
+  },
+  "390-links.png": {
+    "vs_prod": 0.0,
+    "vs_prev_candidate": 0.0
+  },
+  "390-portfolio.png": {
+    "vs_prod": 0.209,
+    "vs_prev_candidate": 0.0
+  },
+  "390-privacy.png": {
+    "vs_prod": 0.0,
+    "vs_prev_candidate": 0.0
+  },
+  "390-proj-reel-2025.png": {
+    "vs_prod": 0.0,
+    "vs_prev_candidate": 0.0
+  },
+  "390-proj-ube-kosen-map.png": {
+    "vs_prod": 5.898,
+    "vs_prev_candidate": 5.898
+  },
+  "390-proj-ugoita.png": {
+    "vs_prod": 0.0,
+    "vs_prev_candidate": 0.0
+  },
+  "390-rej-ido-bata-server-bot.png": {
+    "vs_prod": 0.0,
+    "vs_prev_candidate": 0.0
+  },
+  "390-tools.png": {
+    "vs_prod": 0.433,
+    "vs_prev_candidate": 0.0
+  }
+}

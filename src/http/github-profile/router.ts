@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { PROJECT_ROSTER } from '../../home/now/data/roster.ts';
 import { currentProjectsLoader } from '../../home/now/loader/run.ts';
-import { notionProjects } from '../../portfolio/notion/reader.ts';
+import { notionProjects, publishedProjects } from '../../portfolio/notion/reader.ts';
 import { methodNotAllowed } from '../core/validation.ts';
 import { rateLimitRead } from '../middleware/rate-limit.ts';
 import {
@@ -65,8 +65,9 @@ import { nowStatsFromSnapshot, parseStatsSnapshot } from './works/stats-source.t
  *   - `home/now/roster.ts` — the committed current-projects
  *     roster — for the `/now` IN PROGRESS panel only (the single
  *     file-scoped `http -> home` exception, Issue #1205);
- *   - `notionProjects()` — the committed, reviewed public portfolio
- *     snapshot — for the work covers. Covers are NOT linked: an SVG
+ *   - `publishedProjects(env.DB)` — the committed, reviewed public
+ *     portfolio snapshot, or a verified `portfolio_publication`
+ *     generation (Issue #1787) — for the work covers. Covers are NOT linked: an SVG
  *     delivered through `<img>` cannot load external subresources, so
  *     `embedWorkMedia` reads the R2 objects and inlines them as
  *     `data:` URIs under a byte budget (ADR-0024 §2.3).
@@ -111,7 +112,9 @@ githubProfileRouter.get('/card', rateLimitRead, async (c) => {
 		presencePayload,
 		expectedPresenceUserId: env.DISCORD_PRESENCE_USER_ID,
 		now: Date.now(),
-		projects: notionProjects(),
+		// A D1 read failure degrades to the bundled snapshot — the card
+		// keeps rendering yesterday's works rather than 500ing.
+		projects: await publishedProjects(env.DB).catch(() => notionProjects()),
 	});
 	const works = await embedWorkMedia(model.works, env.MEDIA);
 	const svg = renderProfileCardSvg({ ...model, works });

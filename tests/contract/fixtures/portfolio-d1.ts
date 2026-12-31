@@ -13,6 +13,8 @@
  * deterministic `dateModified` and can snapshot the emitted node.
  */
 
+import publicationSql from '../../../migrations/0015_portfolio_publication.sql?raw';
+
 const SCHEMA_SQL = `
 CREATE TABLE IF NOT EXISTS portfolio_project (
     id TEXT PRIMARY KEY, slug TEXT NOT NULL UNIQUE, title TEXT NOT NULL,
@@ -50,7 +52,12 @@ CREATE TABLE IF NOT EXISTS portfolio_media (
 /** Deterministic fixture timestamp: `2026-01-02T00:00:00.000Z`. */
 export const FIXTURE_TIMESTAMP = Date.UTC(2026, 0, 2);
 
+export async function applyPublicationSchema(db: D1Database): Promise<void> {
+	await db.prepare(publicationSql.trim()).run();
+}
+
 export async function applyPortfolioSchema(db: D1Database): Promise<void> {
+	await applyPublicationSchema(db);
 	for (const stmt of SCHEMA_SQL.split(';')
 		.map((s) => s.trim())
 		.filter(Boolean)) {

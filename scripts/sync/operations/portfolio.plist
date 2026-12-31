@@ -9,6 +9,10 @@
 	<dict>
 		<key>INFISICAL_DOMAIN</key>
 		<string>https://secrets.rebuildup.dev</string>
+		<key>INFISICAL_API_URL</key>
+		<string>https://secrets.rebuildup.dev/api</string>
+		<key>TZ</key>
+		<string>Asia/Tokyo</string>
 	</dict>
 	<key>ProgramArguments</key>
 	<array>
@@ -16,6 +20,10 @@
 		<string>-c</string>
 		<string>set -eu; export PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:/opt/homebrew/bin:/usr/bin:/bin"; cd "$HOME/work/my-web-2026-ops/current"; exec node scripts/sync/operations/portfolio.mjs --execute</string>
 	</array>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>StartInterval</key>
+	<integer>900</integer>
 	<key>StartCalendarInterval</key>
 	<array>
 		<dict>

@@ -243,6 +243,19 @@ describe('about — loader DI seam (workerd pool, D1 binding)', () => {
 		expect(data).not.toHaveProperty('career');
 	});
 
+	it('keeps the profile when the publication cannot be read', async () => {
+		const result = await loadAbout({
+			DB: {
+				prepare() {
+					throw new Error('unavailable');
+				},
+			},
+		} as unknown as PortfolioEnv);
+		expect(result.experience).toEqual([]);
+		expect(result.experienceUnavailable).toBe(true);
+		expect(result.identity).toEqual(ABOUT_DATA.identity);
+	});
+
 	it('resolves experience slugs in narrative order (NOT canonical sort)', async () => {
 		await seedOne('ube-kosen-map', { title: 'First', display_order: 999 });
 		await seedOne('reel-2025', { title: 'Second', display_order: 1 });

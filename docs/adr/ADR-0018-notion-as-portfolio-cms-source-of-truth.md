@@ -38,8 +38,9 @@
 > | **読み取り** — サイトが公開データを読む | Worker / build | リクエスト時 / build 時 | Notion への到達性、編集の即時反映 |
 >
 > #1787 は #814 の定期実行禁止を、公開済み作品の一方向の読み取りに限って改める
-> （§2.2）。Notion への書き戻し、D1 との自動同期、公開サイトからの Notion への
-> アクセスは引き続き行わない。
+> （§2.2）。Notion への書き戻しと公開サイトからの Notion へのアクセスは
+> 引き続き行わない。公開の切り替えは D1 の `portfolio_publication` への
+> 書き込みで行い、Git 操作や再配備を伴わない。
 
 ## 1. Context
 
@@ -76,16 +77,17 @@ owner は 2026-11-01 に「Notion を Portfolio の CMS の source of truth と�
 
 文章・タグ・リンク・メディア参照の正は Notion の database に置く。旧データを
 Notion に投入する書き込みは運用者が行う単発の操作である。公開サイトは
-**リクエスト時に Notion を読まない**。定期読み取りにも Notion や D1 への
-書き込みは含めない。
+**リクエスト時に Notion を読まない**。定期処理は Notion を読み取り専用とし、
+公開の切り替えとして D1 の `portfolio_publication` への書き込みを含む（§2.2）。
 `src/portfolio/notion/transport` に相当する通信コードは `scripts/` にのみ存在し、
 Worker の import graph に入らない。
 
-サイトの読み取り先は 2 つで、どちらも実行時の external call ではない。
+サイトの読み取り先は 3 つで、いずれも実行時の external call ではない。
 
 | 読み取り先 | いつ | 依存 |
 | --- | --- | --- |
 | D1 `portfolio_project` / `portfolio_link` / `portfolio_media` | リクエスト時 | Worker binding（`DB`） |
+| D1 `portfolio_publication`（CMS 世代の選択、Issue #1787） | リクエスト時 | Worker binding（`DB`） |
 | `src/portfolio/notion/snapshot.json`（commit 済み） | build 時（Vite が bundle に inline） | リポジトリのファイル |
 
 Notion への実行時依存は 0 である — network call なし、binding なし、
@@ -93,7 +95,7 @@ credential なし。この性質は `src/portfolio/notion/runtime-boundary.test.
 固定する（`fetch` / `NOTION_TOKEN` / provider endpoint が bundle 対象の
 モジュールに現れないこと）。
 
-### 2.2 定期読み取りは公開済み作品だけを snapshot に取り込む
+### 2.2 定期読み取りは公開済み作品だけを snapshot に取り込み、D1 で公開する
 
 ```
 Notion database ──(node scripts/sync/portfolio-notion.mjs)──▶
@@ -105,6 +107,10 @@ Notion database ──(node scripts/sync/portfolio-notion.mjs)──▶
                                     ▼
                         src/portfolio/load.ts（D1 と merge）
 ```
+
+定期経路では `reader.ts` が先に D1 の `portfolio_publication` を読み、
+検証済みの世代を bundle の代わりに採用する（Issue #1787）。上の図は
+手動経路と bundle の退避経路を示す。
 
 - 通常の取り込みは運用者が実行する。定期実行に使えるのは `--published-only`
   だけである。このモードは `publication.json` が選ぶ作品について、既存の
@@ -119,19 +125,28 @@ Notion database ──(node scripts/sync/portfolio-notion.mjs)──▶
 - 検証は `infisical run --env=dev -- node scripts/sync/portfolio-notion.mjs --published-only --dry-run`
   で行う。使い捨ての作業ツリーで snapshot を更新するときだけ `--dry-run` を外す。
 - 定期実行はリリース後、タグで固定した運用専用の `ops/current` で、launchd が
-  ローカル時刻 09:25 と 21:25 に起動する。launchd に認証情報は置かない。
+  `RunAtLoad`（ログイン時の追いつき）、ローカル時刻 09:25 と 21:25、
+  および 900 秒ごとの watchdog で起動する。launchd に認証情報は置かない。
   `node scripts/sync/operations/portfolio.mjs --execute` が取り込み用の子プロセスだけに
-  Infisical `dev` を使い、最新のリリースブランチを基準に差分を作る。差分があれば
-  内容の digest で重複を防いでレビュー用の Draft PR を開く。失敗は解消までの
-  1 件につき Issue #1787 に一度通知し、次の予定時刻に再試行する。
+  Infisical `dev` を使い、既公開作品の一世代を作る。
+  #1787：定期処理は既公開作品だけを一世代にまとめ、D1 の portfolio_publication で
+  直前の世代を保持して原子的に切り替える。公開目録・識別子・承認済み媒体の根拠は
+  配備物に固定する。通常の編集では Git 操作や再配備を行わず、Worker は Notion に
+  接続しない。旧経路の「内容の digest で重複を防いでレビュー用の Draft PR を開く」
+  はこの決定で置き換える。失敗は解消までの 1 件につき Issue #1787 に一度通知し、
+  watchdog の次回起動（最長 15 分後）で再試行する。
 - 時刻は取得の予定であり、公開の期限ではない。運用の開始はリリースと
   `ops/current` の切り替え後とし、スクリプトの配置だけで開始したとは扱わない。
 - 出力は **status-only**（件数・digest の先頭・理由コード）。本文・タイトル・
   token を stdout に書かない。
 - snapshot は commit され、ticket PR の差分として review される。差分が
-  review できることが、外部データを公開物へ持ち込む唯一の統制である。
-- 反映の遅延は「次の build」まで。これは仕様であり、欠陥ではない
-  （`docs/runbook/sync/notion-portfolio.md`）。
+  review できることが、外部データを公開物へ持ち込む統制である。
+  **この統制は手動の取り込み経路に限る。** 定期処理が公開する世代は
+  commit / PR / review を経ず、代わりに `publishedRecords` の契約検証と
+  `publicationDigest` の世代 digest が統制になる（§2.2、Issue #1787）。
+- 手動経路の反映の遅延は「次の build」まで。これは仕様であり、欠陥ではない
+  （`docs/runbook/sync/notion-portfolio.md`）。定期経路は次回の定期実行から
+  通常 30 分以内に公開する。
 
 ### 2.3 交換形式は **Markdown**（Notion の rich text ではない）
 
@@ -182,8 +197,10 @@ Notion database ──(node scripts/sync/portfolio-notion.mjs)──▶
 
 ### 2.4 変更が公開面に届くまで
 
-取得した内容は自動で公開されない。公開面が変わるのは、レビューした差分を
-次のデプロイに含めたときである。
+公開面が変わる経路は次の 2 つである。
+
+**手動経路（新規公開・新しい画像・schema / コード変更）** — レビューした差分を
+次のデプロイに含めたとき:
 
 1. owner が Notion で本文・property を編集する（サイトはまだ何も知らない）。
 2. 通常の取り込みは運用者が実行する。公開済み作品の更新候補は定期読み取りでも
@@ -194,8 +211,19 @@ Notion database ──(node scripts/sync/portfolio-notion.mjs)──▶
 5. `main` へのマージは Cloudflare Workers Builds が deploy する
    （`docs/runbook/ci/cloudflare-workers-builds.md`）。次の deploy で公開面が変わる。
 
-自動化の対象は更新候補の取得までである。候補を書き出しただけでは公開面は
-変わらない。
+**定期経路（既公開作品の本文更新のみ、Issue #1787）** — Git 操作も再配備も
+伴わない:
+
+1. launchd が `scripts/sync/operations/portfolio.mjs --execute` を起動する。
+2. 取り込みは Notion を読み取り専用で読み、bundle 済みの承認済み record 集合と
+   照合する（§2.2 の固定条件）。
+3. 検証を通った世代を D1 の `portfolio_publication` に原子的に書き、直前の世代を
+   `previous_*` 列に保持する。revision の CAS で古い世代への巻き戻りを防ぐ。
+4. Worker は次のリクエストから `readPublication` で新しい世代を検証・採用する。
+   `publishedRecords` が拒否する変更は公開されず、前の世代が残る。
+
+自動化の対象は更新候補の取得と、定期経路に限った世代の公開である。手動経路では
+候補を書き出しただけでは公開面は変わらない。
 
 ### 2.5 失敗時の振る舞い
 
@@ -242,8 +270,10 @@ Notion database ──(node scripts/sync/portfolio-notion.mjs)──▶
 
 `createD1PortfolioLoader(env, { cmsProjects })` の注入 seam は、**テストが
 merge 経路を通すため**のものである（snapshot が空の commit では merge 節が
-一度も実行されない）。production の呼び出しは第 2 引数を渡さず、既定で
-`notionProjects()` を使う。
+一度も実行されない）。production の呼び出しは `publishedPortfolioLoader` /
+`publishedProjects(env.DB)` を通り、CMS 行は `readPublication` が検証した
+D1 世代か bundle のどちらかになる（Issue #1787）。`notionProjects()` の
+無引数既定は fixture とテストのために残る。
 
 #### slug が両方に存在する場合の規則（D1 が勝つ）
 
@@ -346,7 +376,7 @@ owner 発言（この決定を記録したセッション内）:
    元の順序で）/ `Evidence`（リンク・未参照画像）という本文を持ち、
    1 ページで読み切れる記事として成立する。プロパティの行に畳まない。
 3. **Notion への書き込みは単発**。運用者が 1 回実行する。定期実行が
-   許されるのは §2.2 の読み取りだけである。
+   許されるのは §2.2 の読み取りと `portfolio_publication` への世代公開だけである。
 4. **投入した範囲（実測、2026-11-04）**:
    - 記事: 69 ページ / 916 ブロック（既存 68 + 新規 1）
    - 画像: 137 ファイル / 114,950,713 B（全て投入。本文中の位置に 115、
@@ -420,7 +450,11 @@ link / media の欠落は格納データの欠陥ではなく authoring ソー�
 | 定期実行の運用 | なし | あり（失敗監視が要る） | **なし** |
 
 これは 2026-11-01 の比較で、当初は右列を採用した。#1787 で公開済み作品に
-限り中央列の定期取得を認めたが、公開面が変わる条件は引き続き §2.4 のとおり。
+限り中央列の定期取得を認めたが、この表はその時点の記録として残す。現行の
+公開条件は §2.2 / §2.4 のとおりで、定期経路は D1 の `portfolio_publication`
+世代を介して公開面を変える（Git 操作・再配備なし）。表中の「定期実行の運用:
+なし」「反映遅延: 次の build まで」は手動経路の性質であり、定期経路には
+適用されない。
 
 ### 3.1 却下した保存先の変種
 
@@ -430,11 +464,17 @@ link / media の欠落は格納データの欠陥ではなく authoring ソー�
 | snapshot を Static Assets から fetch | 不採用 | fetch + parse が runtime に入り、公開判定が 2 箇所に分裂する |
 | **bundle された snapshot を merge（採用）** | 採用 | 同期読み出し。pagination / budget / 隣接をそのまま再利用 |
 
+補足（Issue #1787）: `portfolio_publication` への世代書き込みはこの表の
+「offline apply → D1」ではない。`portfolio_project` 等の行を apply せず、
+検証済み payload を別表に保持して reader が選択するだけである。
+
 ## 4. Consequences
 
 ### 4.1 良くなること
 
-- 外部データが公開物になる瞬間に、必ず review 差分が存在する。
+- 手動経路では、外部データが公開物になる瞬間に必ず review 差分が存在する。
+  定期経路では代わりに `publishedRecords` の契約検証と世代 digest が統制になる
+  （§2.2）。
 - token が Worker に存在しない（runtime secret が増えない）。
 - 公開面は vendor 障害に劣化モードで応答する（stale / unavailable）。
 - 「Notion で編集 → build で反映」の経路が、fixture だけでなく実際の API
@@ -442,8 +482,8 @@ link / media の欠落は格納データの欠陥ではなく authoring ソー�
 
 ### 4.2 コスト / 制約
 
-- 新規公開と新しい画像の取り込みは運用者が扱う。定期読み取りの失敗時は
-  snapshot を維持し、原因を確認する。
+- 新規公開と新しい画像の取り込みは運用者が扱う。定期経路の失敗時は
+  直前の世代を維持し、原因を確認する。
 - 公開述語が 2 箇所（SQL / `isPublicRecord`）になる。テストで固定している。
 - snapshot schema と D1 schema の 2 つを保守する。
 - 未対応 block は error である。作者は節見出しの語彙（6 種）に従う必要がある。

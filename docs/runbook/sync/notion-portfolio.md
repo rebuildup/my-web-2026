@@ -8,10 +8,12 @@ Notion で編集した作品を、公開サイトが読む snapshot に取り込
 
 | はい | いいえ |
 | --- | --- |
-| 公開済み作品だけを定期的に読み取り、snapshot の更新候補を作る | 定期実行で新規公開したり、Notion に書き戻したりする |
-| commit された snapshot を build が読む | Worker がリクエスト時に Notion を読む |
-| Notion で編集し、snapshot の差分をレビューしてからデプロイする | 「Notion で Publish した瞬間に公開」 |
-| サイトは snapshot と D1 を読む | Notion と D1 の一致を自動で保つ |
+| 公開済み作品だけを定期的に読み取り、D1 の `portfolio_publication` で一世代として原子的に公開する | 定期実行で新規公開したり、Notion に書き戻したりする |
+| commit された snapshot を build が読む（bundle は承認済み集合と退避先を兼ねる） | Worker がリクエスト時に Notion を読む |
+| 通常の編集は Git 操作・PR・再配備なしで、次回の定期実行から通常 30 分以内に公開する | 「Notion で Publish した瞬間に公開」 |
+| サイトは検証済みの D1 世代と bundle の snapshot を読む | 非公開作品も含めて全件を複製する |
+
+既公開作品の通常編集は、09:25/21:25 JST の次回定期実行から通常30分以内に公開する。Git commit、PR、再配備はない。Notion は読み取り専用。新規公開・公開目録・媒体承認・schema・コードの変更は通常のリリース手続に限る。既存の portfolio_project 等は変更しない。
 
 Issue #1787 は Issue #814 の定期実行禁止を、公開済み作品の一方向の読み取りに
 限って改めた。通常の取り込みや Notion への書き込みは定期実行しない。
@@ -39,24 +41,83 @@ snapshot を残す。別のページに同じ slug を付けても引き継が�
 は更新しない。この手順で新しい作品が公開されたり、Notion の内容が書き換わったり
 することはない。Worker は引き続き Notion にアクセスしない。
 
-### 1.2 定期実行はレビュー用の Draft PR まで
+### 1.2 定期実行は D1 の `portfolio_publication` へ原子的に公開する
 
-リリース後に、タグで固定した運用専用の `ops/current` に切り替えてから運用を
-開始する。launchd はローカル時刻 09:25 と 21:25 に下のコマンドを起動する。
-plist に認証情報は置かない。Infisical `dev` の認証情報を使うのは、コマンドが
-起動する取り込み用の子プロセスだけである。
+リリース後に、タグで固定した運用専用の clean な `ops/current`
+checkout に切り替えてから運用を開始する。前提は migration
+`0015_portfolio_publication.sql` の適用済みであること。launchd は
+`RunAtLoad`（ログイン時の追いつき）と `StartCalendarInterval`
+（ローカル時刻 09:25 / 21:25）に加えて `StartInterval` 900 秒の
+watchdog で下のコマンドを起動する。plist に認証情報は置かない。
+Infisical `dev` の認証情報を使うのは、コマンドが起動する取り込み用の
+子プロセスだけである。plist の `TZ` は `Asia/Tokyo` で、ホストのシステム
+タイムゾーンが JST であることを前提にする。
 
 ```sh
 node scripts/sync/operations/portfolio.mjs --execute
 ```
 
-このコマンドは最新のリリースブランチを基準に取り込む。差分があれば内容の
-digest で同じ提案を見分け、レビュー用の Draft PR を開く。マージやデプロイは
-行わない。`--execute` を省いた確認では、PR の作成や通知を行わない。
+このコマンドはタグで固定した `ops/current` で動き、Notion の読み取りと本番
+D1 への世代書き込みを自分で扱う（env のメタデータは明示的に渡す）。
+`--execute` を省いた確認では Notion を読み、bundle 済みの承認済みデータとの
+比較だけを行い、書き込みも通知もしない。
 
-失敗した場合は Issue #1787 に、同じ障害が解消するまで一度だけ通知する。
-次の予定時刻に再試行し、公開中のデータは変えない。稼働の有無は launchd の
-登録後に確認する。取得から公開までの所要時間は保証しない。
+既に成功した枠は skip する。状態は `.tmp/runs/portfolio-status.json`
+（`{slot,checkedAt,generation,revision,result,lastChange}`）、失敗は
+`.tmp/runs/portfolio-failure` に記録し、Issue #1787 に一度だけ通知して
+次の 15 分枠で再試行する。公開の切り替えは revision の CAS で行い、直前の
+世代は `previous_*` 列に保持される。
+
+`node scripts/sync/operations/portfolio.mjs --status` は外部通信や書き込みなしで
+最終確認と直近の変更（lastChange）を表示する。失敗通知済み、成功記録なし、または
+予定時刻から30分を過ぎても確認できない場合は終了コード1を返す。応答消失などで
+書き込み時刻を確認できず、新しい版を再照合した場合は observed（確認時刻）と記録する。
+
+公開後の確認は、production の health / version と、3 つの作品詳細ページの
+`portfolio-generation` meta が期待する世代と一致することで行う。HTTP 検証が
+失敗しても自動では巻き戻さない。戻す場合は運用者がスケジュールを止めてから
+`node scripts/sync/operations/portfolio.mjs --rollback --execute` を明示的に
+実行し、保持された前世代を復元する。配信が記録済み世代を返し続ける障害では
+前置の配信照合が rollback を止めない（rollback は前置照合を行わず、復元後の
+世代を post-commit で照合する）。current 世代のラベルや payload が破損して
+いても rollback は `previous_*` の検証だけで進み、破損した current は
+verbatim で次の rollback 対象へ繰り越される。
+
+### 1.3 コードリリースを跨ぐ世代の移行
+
+`portfolio_publication` の世代は、その時点の bundle が承認する record 集合に
+対してのみ有効である。コードリリースで承認済み集合・媒体情報・リンク宛先の
+規則が変わると、旧 deployment が書いた世代は `publishedRecords` に拒否される。
+リンク宛先の承認集合には `links` 行・`link` / `video` ブロックに加え、本文
+Markdown 内の inline link がレンダラと同じ lexer で正規化した宛先も含まれる。
+
+- **reader**: 拒否された世代は前世代→bundle の順に退避し、公開面は bundle の
+  内容を配信し続ける。テーブル未作成・DB エラーは reader 側で握りつぶさない
+  ため、**migration `0015` の適用前に reader を含む版を配備してはならない**。
+  空テーブル（行なし）は bundle をそのまま返す。
+- **writer**: 保存済み世代が現 bundle の規則に適合しない場合、次回実行で
+  bundle を基準（baseline）へ rebase する。`previous_*` には bundle 基準を
+  seed し、規則に適合しない旧 payload を rollback 対象にしない。rebase の
+  前置配信照合は reader が実際に配信する世代（current → previous → bundle
+  の退避順で最初に検証を通るもの）を対象にする。rebase 後の行は通常経路に
+  戻り、内容が bundle と同じでも 1 度だけ書き込んで治癒する
+  （結果は `published` + `rebased`）。digest 不整合は rebase せず失敗として
+  通知する — 規則不適合の payload でも、格納ラベルが payload 自身の
+  digest と一致しない場合は「旧世代」ではなく破損として扱う。
+- **移行の順序**: ① migration `0015_portfolio_publication.sql` を本番 D1 に
+  適用 → ② reader を含むリリースを配備 → ③ `ops/current` を新しいタグへ切替。
+  ②と③の間も旧タグの writer は旧 bundle の規則で動き続けるため、①より前に
+  ②を行ってはならない。移行に失敗した場合は旧版のまま維持し、テーブルが
+  存在しない状態で新 reader を動かさない。
+
+launchd の登録・確認・解除は label `dev.rebuildup.my-web-2026-portfolio`
+を対象に行う（この文書では登録しない）:
+
+```sh
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/dev.rebuildup.my-web-2026-portfolio.plist
+launchctl print gui/$(id -u)/dev.rebuildup.my-web-2026-portfolio
+launchctl bootout gui/$(id -u)/dev.rebuildup.my-web-2026-portfolio
+```
 
 ## 2. Notion 側の前提（owner が行う）
 
@@ -314,16 +375,32 @@ nested 手順を正規形とする。実測の経緯は
 
 ## 6. 反映の流れ（編集 → 公開）
 
+既公開作品の通常編集（本文・property の更新）は定期経路を通る:
+
 ```
 Notion で本文を編集
-  → 運用者が通常の取り込みを実行、または公開済み作品の定期読み取りで更新候補を作成
+  → launchd が 09:25/21:25 JST（+ 15 分 watchdog）に
+    scripts/sync/operations/portfolio.mjs --execute を起動
+  → Notion を読み取り専用で読み、bundle の承認済み集合と照合
+    （動画の宛先は完全一致、その他のリンクは bundle が既に持つ
+    宛先 URL の集合に限る。未承認の宛先を含む世代は拒否される）
+  → 検証済みの世代を D1 portfolio_publication へ CAS で原子的に公開
+  → Worker が次のリクエストから新しい世代を配信
+  → 通常 30 分以内に公開面が変わる（Git commit / PR / 再配備なし）
+```
+
+新規公開・公開目録・媒体承認・schema・コードの変更は従来どおり手動経路:
+
+```
+Notion で本文を編集
+  → 運用者が通常の取り込みを実行
   → snapshot.json の差分を review して commit
   → PR → release branch → main
   → Cloudflare Workers Builds が deploy
   → 公開面が変わる
 ```
 
-遅延は「次の build まで」であり、意図された仕様である。
+手動経路の遅延は「次の build まで」であり、意図された仕様である。
 
 ### 6.1 commit する snapshot のキーは「deploy 先の bucket」に存在しなければならない
 

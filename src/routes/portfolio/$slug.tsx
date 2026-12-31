@@ -7,18 +7,20 @@ import { composeSocialCard } from '../../editorial/share';
 import { CreativeWorkJsonLd } from '../../editorial/structured-data';
 import { PortfolioDetail } from '../../portfolio/components';
 import { SlugSchema } from '../../portfolio/data/schema.ts';
-import { loadPortfolioAdjacent, loadPortfolioProject } from '../../portfolio/public.ts';
+import { loadPortfolioDetail } from '../../portfolio/public.ts';
 import { creativeWorkFactsFromProject } from '../../portfolio/structured-data.ts';
 
 /**
  * `/portfolio/[slug]` — detail route (Issue #77).
  *
- * The route calls `loadPortfolioProject` directly so the slug
+ * The route calls `loadPortfolioDetail` directly so the slug
  * round-trip is owned by the loader (a draft / unlisted / unknown
  * slug resolves to `null`, which we convert to a 404). The
  * public-visibility boundary enforced by the loader (#76) is
  * preserved here — the page just renders nothing for an
- * invisible slug.
+ * invisible slug. The same call returns the `portfolio_publication`
+ * generation the reader served, published as a meta tag so an
+ * operator can verify the deployed generation (Issue #1787).
  *
  * Structured data (Issue #422): `<CreativeWorkJsonLd />` projects
  * the loader result — a `public + published` row, so the visibility
@@ -30,10 +32,8 @@ import { creativeWorkFactsFromProject } from '../../portfolio/structured-data.ts
  *
  * Prev / next: the detail surface renders the project that sits
  * immediately above / below the target in canonical sort order.
- * `loadPortfolioAdjacent` runs in parallel with the project fetch
- * so the loader work is bounded to one extra round-trip per
- * side (and both queries can hit the D1 prepared-statement
- * cache, since they share the public-visibility filter).
+ * `loadPortfolioDetail` resolves both refs in one server call so
+ * the loader work shares the publication read and one boundary.
  *
  * OGP / metadata contract (Issue #421):
  *   `title`, `description`, `canonical` and the whole og / twitter
@@ -50,12 +50,9 @@ import { creativeWorkFactsFromProject } from '../../portfolio/structured-data.ts
 export const Route = createFileRoute('/portfolio/$slug')({
 	loader: async ({ params }) => {
 		const slug = SlugSchema.parse(params.slug);
-		const [project, adjacent] = await Promise.all([
-			loadPortfolioProject({ data: { slug } }),
-			loadPortfolioAdjacent({ data: { slug } }),
-		]);
+		const { project, adjacent, generation } = await loadPortfolioDetail({ data: { slug } });
 		if (!project) throw notFound();
-		return { project, adjacent };
+		return { project, adjacent, generation };
 	},
 	head: ({ loaderData }) => {
 		if (!loaderData) {
@@ -82,6 +79,7 @@ export const Route = createFileRoute('/portfolio/$slug')({
 				{ name: 'viewport', content: 'width=device-width, initial-scale=1' },
 				{ title },
 				{ name: 'description', content: description },
+				{ name: 'portfolio-generation', content: loaderData.generation },
 				...card.meta,
 			],
 			links: [{ rel: 'canonical', href: url }],

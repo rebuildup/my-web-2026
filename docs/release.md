@@ -637,3 +637,32 @@ production deploy, verify and record in `docs/verification/`:
    After a renderer change, stored R2 objects without the current
    marker must read as misses and be overwritten by the next
    ingest; verify one stored object per surface family post-ingest.
+
+### Portfolio publication generations (Issue #1787)
+
+A release that ships the `portfolio_publication` reader changes the
+portfolio content contract once migration
+`0015_portfolio_publication.sql` is applied to production D1:
+
+- Routine edits to already-published works publish from the next
+  scheduled run (09:25 / 21:25 JST, plus the 15-minute watchdog) within
+  roughly 30 minutes — no git commit, PR, or redeploy is involved.
+- Notion stays read-only for the site. The only writer is the scheduled
+  ops job (`node scripts/sync/operations/portfolio.mjs --execute` under
+  launchd on a dedicated clean exact-tag `ops/current` checkout), which
+  publishes one validated generation to D1 `portfolio_publication`
+  atomically and keeps the previous generation for CAS rollback.
+- New publications, catalog changes, media approvals, schema and code
+  changes still go through the normal release procedure; existing
+  `portfolio_project` and related tables are unchanged.
+- Post-deploy acceptance for such a release: verify production
+  health/version and that all three portfolio detail pages emit a
+  `portfolio-generation` meta matching the expected generation. HTTP
+  verification failure does not roll back automatically; rollback is
+  `node scripts/sync/operations/portfolio.mjs --rollback --execute` run
+  explicitly by an operator after pausing the schedule.
+
+The full operator contract — schedule, status markers, notification,
+and launchctl commands — lives in
+[`docs/runbook/sync/notion-portfolio.md`](runbook/sync/notion-portfolio.md)
+§1.2.

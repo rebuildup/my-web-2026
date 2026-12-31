@@ -244,6 +244,29 @@ describe('PortfolioDetail — ordered body (Issue #1473)', () => {
 		// The YouTube body video embeds through the same facade contract.
 		expect(html).toContain('youtube-nocookie.com/embed/abcdefghijk');
 	});
+
+	it('renders a code sample literally so an inner fence cannot smuggle a link', () => {
+		// A ``` line inside the sample must not close a wrapper fence and
+		// turn the following text into live Markdown — the publication
+		// contract never policed link destinations inside `code`.
+		const html = renderToStaticMarkup(
+			<PortfolioDetail
+				project={project({
+					bodyBlocks: [
+						{
+							type: 'code',
+							language: 'md',
+							code: '```\n[probe](https://unapproved.example/x)',
+						},
+					],
+				})}
+				adjacent={adjacent}
+			/>,
+		);
+		expect(html).toContain('data-code-block');
+		expect(html).toContain('[probe](https://unapproved.example/x)');
+		expect(html).not.toContain('href="https://unapproved.example/x"');
+	});
 });
 
 describe('PortfolioDetail — hero/§07 link deduplication (Issue #1748 re-audit)', () => {

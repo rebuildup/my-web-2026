@@ -50,7 +50,19 @@ describe('CounterTile SVG digit strip', () => {
 		expect(disabled).toContain('aria-label="counter disabled"');
 		expect(disabled).toContain('Page views are unavailable in this environment.');
 		expect(disabled).not.toContain('<svg');
-		expect(compact.match(/<svg\b/g)?.length).toBe(7);
+		expect(compact.match(/<svg\b/g)?.length).toBe(8);
+		expect(compact).toContain('aria-label="1,234 page views"');
+	});
+
+	it('compact strip is a named group led by the visibility glyph, not a text label', () => {
+		const compact = renderToStaticMarkup(<CounterTile data={normal} compact />);
+		expect(compact).toContain('role="group"');
+		expect(compact).toContain('aria-label="アクセス数"');
+		// The Material Symbols glyph is a direct SVG child of the
+		// group; the digit strip keeps its own "page views" name.
+		expect(compact).toContain('viewBox="0 -960 960 960"');
+		expect(compact.match(/<svg\b/g)?.length).toBe(8);
+		expect(compact).not.toContain('>アクセス数<');
 		expect(compact).toContain('aria-label="1,234 page views"');
 	});
 

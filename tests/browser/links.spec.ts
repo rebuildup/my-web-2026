@@ -18,10 +18,10 @@ for (const path of ['/', '/contact', '/links'] as const) {
 		if (!response) throw new Error('Expected the initial HTML');
 		const source = await response.text();
 		if (path === '/') {
-			// Home links ONE chooser to /contact; the two identical X marks
-			// it replaced could not say which account each opened (#1788).
-			// Parse the SSR document once — evaluating after the SPA
-			// click-throughs below can race a navigation.
+			// Home links the owner's accounts directly again (#1813):
+			// the hero carries three, the footer five — no /contact
+			// chooser. Parse the SSR document once — evaluating after
+			// client-side work below can race a navigation.
 			const parsed = await page.evaluate(
 				({ source, selectors }) =>
 					Object.fromEntries(
@@ -42,38 +42,38 @@ for (const path of ['/', '/contact', '/links'] as const) {
 					selectors: ['nav[aria-label="SNS"]', 'nav[aria-label="SNS・ショップ"]'],
 				},
 			);
-			for (const selector of ['nav[aria-label="SNS"]', 'nav[aria-label="SNS・ショップ"]']) {
+			const expectedHrefs: Record<string, readonly string[]> = {
+				'nav[aria-label="SNS"]': [
+					'https://x.com/361do_sleep',
+					'https://x.com/361do_design',
+					'https://github.com/rebuildup',
+				],
+				'nav[aria-label="SNS・ショップ"]': [
+					'https://x.com/361do_sleep',
+					'https://x.com/361do_design',
+					'https://github.com/rebuildup',
+					'https://www.youtube.com/@361do_sleep',
+					'https://361do.booth.pm/',
+				],
+			};
+			const accounts = profiles.slice(0, 2);
+			for (const [selector, hrefs] of Object.entries(expectedHrefs)) {
 				const html = parsed[selector] ?? [];
-				expect(html.filter((a) => a.href === '/contact')).toHaveLength(1);
-				expect(html.find((a) => a.href === '/contact')?.label).toMatch(/^X/);
-				expect(html.filter((a) => a.href?.startsWith('https://x.com/'))).toHaveLength(0);
-
 				const group = page.locator(selector);
 				await expect(group).toBeVisible();
-				const hrefs = selector.includes('ショップ')
-					? [
-							'/contact',
-							'https://github.com/rebuildup',
-							'https://www.youtube.com/@361do_sleep',
-							'https://361do.booth.pm/',
-						]
-					: ['/contact', 'https://github.com/rebuildup'];
+				// SSR order and hydrated order agree, and neither nav
+				// detours through /contact.
 				expect(html.map((a) => a.href)).toEqual(hrefs);
 				expect(
 					await group.locator('a').evaluateAll((nodes) => nodes.map((a) => a.getAttribute('href'))),
 				).toEqual(hrefs);
-				const chooser = group.getByRole('link', { name: /^X/ });
-				await expect(chooser).toHaveCount(1);
-				await expect(chooser).toHaveAttribute('href', '/contact');
-				await expect(chooser).toHaveAccessibleName(/アカウントを選択/);
-				await chooser.click();
-				await expect(page).toHaveURL(/\/contact$/);
-				for (const [, href] of profiles.slice(0, 2)) {
-					const profile = page.locator(`main a[href="${href}"]`);
-					await expect(profile).toHaveCount(1);
-					await expect(profile).toBeVisible();
+				expect(html.filter((a) => a.href === '/contact')).toHaveLength(0);
+				for (const [name, href] of accounts) {
+					expect(html.find((a) => a.href === href)?.label).toContain(name);
+					const link = group.locator(`a[href="${href}"]`);
+					await expect(link).toHaveAccessibleName(new RegExp(name));
+					await expect(link).toHaveAttribute('target', '_blank');
 				}
-				await page.goBack();
 			}
 			return;
 		}
@@ -128,30 +128,40 @@ for (const { width, enlarged } of [
 
 		if (!enlarged) {
 			const heroNav = page.locator('header nav[aria-label="SNS"]');
-			await expect(heroNav.locator('svg')).toHaveCount(2);
+			await expect(heroNav.locator('svg')).toHaveCount(3);
 			const heroLinks = heroNav.getByRole('link');
-			await expect(heroLinks).toHaveCount(2);
-			await expect(heroLinks.nth(0)).toHaveAttribute('href', '/contact');
-			await expect(heroLinks.nth(0)).toHaveAccessibleName('X アカウントを選択');
-			await expect(heroLinks.nth(1)).toHaveAttribute('href', 'https://github.com/rebuildup');
-			await expect(heroLinks.nth(1)).toHaveAccessibleName('GitHub rebuildup');
-			for (const icon of await heroNav.locator('svg').all()) {
-				await expect(icon).toHaveCSS('width', '20px');
-				await expect(icon).toHaveCSS('height', '20px');
+			await expect(heroLinks).toHaveCount(3);
+			// The two X accounts carry their purpose labels; GitHub
+			// keeps the descriptive ghost button.
+			await expect(heroLinks.nth(0)).toHaveAttribute('href', 'https://x.com/361do_sleep');
+			await expect(heroLinks.nth(0)).toHaveAccessibleName(/X（開発・技術）/);
+			await expect(heroLinks.nth(1)).toHaveAttribute('href', 'https://x.com/361do_design');
+			await expect(heroLinks.nth(1)).toHaveAccessibleName(/X（映像・デザイン）/);
+			await expect(heroLinks.nth(2)).toHaveAttribute('href', 'https://github.com/rebuildup');
+			await expect(heroLinks.nth(2)).toHaveAccessibleName('GitHub rebuildup');
+			const heroIcons = await heroNav.locator('svg').all();
+			for (const [index, icon] of heroIcons.entries()) {
+				// X marks draw at 14px beside their purpose label; the
+				// GitHub mark keeps the 20px icon size.
+				const size = index === 2 ? '20px' : '14px';
+				await expect(icon).toHaveCSS('width', size);
+				await expect(icon).toHaveCSS('height', size);
 			}
 		}
 
 		const footer = page.locator('main footer');
 		const socials = footer.getByRole('navigation', { name: 'SNS・ショップ' }).getByRole('link');
-		await expect(socials).toHaveCount(4);
+		await expect(socials).toHaveCount(5);
 		const controls = await socials.evaluateAll((links) =>
 			links.map((link) => {
 				const box = link.getBoundingClientRect();
 				const icon = link.querySelector('svg')?.getBoundingClientRect();
 				return {
+					href: link.getAttribute('href'),
 					x: box.x,
 					y: box.y,
 					right: box.right,
+					bottom: box.bottom,
 					width: box.width,
 					height: box.height,
 					iconX: icon?.x,
@@ -164,17 +174,39 @@ for (const { width, enlarged } of [
 			}),
 		);
 		for (const control of controls) {
+			// Every target keeps its 40px height inside the viewport,
+			// wrapped rows included — and no two targets overlap.
+			expect(control.height).toBe(40);
+			expect(control.x).toBeGreaterThanOrEqual(0);
+			expect(control.right).toBeLessThanOrEqual(width);
+			expect(control.title).toBe(control.label);
+			expect(control.label).toMatch(/\S+\s+\S+/);
+		}
+		for (const [index, a] of controls.entries()) {
+			for (const b of controls.slice(index + 1)) {
+				const overlaps = a.x < b.right && b.x < a.right && a.y < b.bottom && b.y < a.bottom;
+				expect(overlaps).toBe(false);
+			}
+		}
+		// The two X links carry their purpose labels and a 14px mark;
+		// the other three stay 40px icon-only targets with 20px glyphs.
+		const xControls = controls.filter((control) => control.href?.includes('x.com'));
+		const iconOnly = controls.filter((control) => !control.href?.includes('x.com'));
+		expect(xControls).toHaveLength(2);
+		expect(iconOnly).toHaveLength(3);
+		expect(xControls.find((c) => c.href === 'https://x.com/361do_sleep')?.text).toBe('開発');
+		expect(xControls.find((c) => c.href === 'https://x.com/361do_design')?.text).toBe('映像');
+		for (const control of xControls) {
+			expect(control.width).toBeGreaterThan(40);
+			expect(control.iconSize).toEqual([14, 14]);
+		}
+		for (const control of iconOnly) {
 			expect([control.width, control.height]).toEqual([40, 40]);
-			expect(control.y).toBe(controls[0].y);
-			expect(control.iconY).toBe(controls[0].iconY);
 			expect(control.iconSize).toEqual([20, 20]);
 			// Icons sit centred in the 40px target and carry no visible text.
 			expect(Math.abs((control.iconX ?? 0) + 10 - (control.x + 20))).toBeLessThanOrEqual(1);
+			expect(Math.abs((control.iconY ?? 0) + 10 - (control.y + 20))).toBeLessThanOrEqual(1);
 			expect(control.text).toBe('');
-			expect(control.title).toBe(control.label);
-			expect(control.label).toMatch(/\S+\s+\S+/);
-			expect(control.x).toBeGreaterThanOrEqual(0);
-			expect(control.right).toBeLessThanOrEqual(width);
 		}
 		// Both rects in one evaluation — the suspended counter tile can
 		// swap in between separate boundingBox() calls and move the row.
@@ -206,7 +238,12 @@ for (const { width, enlarged } of [
 		expect(new Set(columns).size).toBe(2);
 		const counter = footer.getByTestId('home-access-tile');
 		await expect(counter).toBeVisible();
-		await expect(counter.getByText('アクセス数', { exact: true })).toBeVisible();
+		// The compact strip is a named group led by the visibility
+		// glyph — the accessible name carries アクセス数, no text label.
+		await expect(counter).toHaveAttribute('role', 'group');
+		await expect(counter).toHaveAttribute('aria-label', 'アクセス数');
+		await expect(counter.locator('svg').first()).toBeVisible();
+		await expect(counter.getByText('アクセス数', { exact: true })).toHaveCount(0);
 
 		const github = page.locator('#github');
 		const heading = github.getByRole('heading', { level: 2, name: 'GitHub', exact: true });

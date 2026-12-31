@@ -21,8 +21,6 @@ import { resolveEmojiSlug } from './emoji-catalog';
 import type { HomeReactionsData } from './load';
 import { addHomeReaction, removeHomeReaction, withReactionDeadline } from './load';
 
-const MAX_RECORDED_CHIPS = 8;
-
 /**
  * `emoji-picker-react` v4 exports `EmojiStyle` and `Theme` as **string
  * enums**, so importing them as values is a runtime edge: it pulls the
@@ -525,6 +523,13 @@ function ReactionChip({ chip, glyph, pressed, pending, onToggle }: ReactionChipP
 			onPointerEnter={hover.onPointerEnter}
 			onPointerLeave={hover.onPointerLeave}
 			className={css(REACTION_CONTROL_CHROME, CHIP_PRESSED, {
+				// Recorded chips pack tighter than the add control so a
+				// long aggregate list stays readable; `flexShrink: 0`
+				// keeps a wrapped chip whole instead of squeezing it.
+				flexShrink: '0',
+				gap: '1',
+				paddingInline: '2',
+				paddingInlineEnd: '2',
 				_hover: {
 					animationName: 'buttonPop',
 					animationDuration: '200ms',
@@ -835,27 +840,9 @@ function ReactionCard({ target, children }: { target: string; children: ReactNod
 	);
 }
 
-function ReactionHeading({ children }: { children?: ReactNode }) {
-	return (
-		<div
-			className={css({
-				display: 'flex',
-				gap: '1',
-				alignItems: 'center',
-				position: 'relative',
-				minHeight: '6',
-			})}
-		>
-			<h2 className={css({ fontSize: 'sm', fontWeight: 'bold' })}>このページへのリアクション</h2>
-			{children}
-		</div>
-	);
-}
-
 function ReactionStatus({ loading = false }: { loading?: boolean }) {
 	return (
 		<>
-			<ReactionHeading />
 			<output
 				className={css(noteSansSm, {
 					display: 'flex',
@@ -915,25 +902,12 @@ function ReactionControls({ data }: ReactionsWidgetProps) {
 	const [aggregates, setAggregates] = useState<readonly LocalReactionAggregate[]>(data.aggregates);
 	const [viewerReactions, setViewerReactions] = useState(data.viewer_reactions);
 	const [feedback, setFeedback] = useState<Feedback | null>(null);
-	const [showAll, setShowAll] = useState(false);
 	const [pickerOpen, setPickerOpen] = useState(false);
 	const privacyNoteId = useId();
 	const retryNoteId = useId();
 	const field = useRef<HTMLFieldSetElement>(null);
 	const inFlight = useRef(false);
 	const pending = feedback?.state === 'pending';
-
-	// A ninth kind is appended on add. Keep the visitor's choices in
-	// reach for undo without rearranging the other chips on each click.
-	const selections = viewerReactions.slice(-MAX_RECORDED_CHIPS);
-	const selected = (chip: ReactionAggregate) =>
-		selections.some((item) => item.kind === chip.kind && item.value === chip.value);
-	const reserved = aggregates.filter(selected);
-	const others = aggregates
-		.filter((chip) => !selected(chip))
-		.slice(0, MAX_RECORDED_CHIPS - reserved.length);
-	const visible = new Set([...reserved, ...others]);
-	const visibleAggregates = showAll ? aggregates : aggregates.filter((chip) => visible.has(chip));
 
 	/**
 	 * Resolve a chip to its visible glyph. The DB-backed catalog
@@ -1021,36 +995,13 @@ function ReactionControls({ data }: ReactionsWidgetProps) {
 	const retry = feedback?.state === 'failed' && feedback.retry;
 	return (
 		<>
-			<ReactionHeading>
-				<span
-					className={`group ${css({
-						position: { base: 'static', md: 'relative' },
-						display: 'inline-flex',
-						alignItems: 'center',
-						marginInlineStart: '1',
-						verticalAlign: 'middle',
-					})}`}
-				>
-					<button
-						type="button"
-						aria-label="リアクションの記録について"
-						aria-describedby={privacyNoteId}
-						className={css(infoTooltipTrigger)}
-					>
-						<MaterialSymbol d={INFO_GLYPH_PATH} size={14} />
-					</button>
-					<span id={privacyNoteId} className={css(privacyTooltip)}>
-						初回の追加時に識別用の Cookie を発行します。選んだ反応をもう一度押すと取り消せます。
-					</span>
-				</span>
-			</ReactionHeading>
 			<fieldset
 				ref={field}
 				aria-label="リアクションを選ぶ"
 				aria-busy={pending}
 				className={css({
 					display: 'flex',
-					flexWrap: visibleAggregates.length === 0 ? 'nowrap' : 'wrap',
+					flexWrap: 'wrap',
 					gap: '2',
 					border: 'none',
 					padding: '0',
@@ -1059,17 +1010,16 @@ function ReactionControls({ data }: ReactionsWidgetProps) {
 					alignItems: 'center',
 				})}
 			>
-				{visibleAggregates.length === 0 ? (
+				{aggregates.length === 0 ? (
 					<span
 						className={css(noteSansSm, {
 							minWidth: '0',
-							overflow: 'hidden',
 						})}
 					>
 						まだ反応はありません。
 					</span>
 				) : (
-					visibleAggregates.map((chip) => (
+					aggregates.map((chip) => (
 						<ReactionChip
 							key={`${chip.kind}:${chip.value}`}
 							chip={chip}
@@ -1082,24 +1032,15 @@ function ReactionControls({ data }: ReactionsWidgetProps) {
 						/>
 					))
 				)}
-				{aggregates.length > MAX_RECORDED_CHIPS ? (
-					<Button
-						type="button"
-						variant="secondary"
-						size="sm"
-						aria-expanded={showAll}
-						onClick={() => setShowAll((value) => !value)}
-					>
-						{showAll ? '最初の表示に戻す' : 'すべての反応を見る'}
-					</Button>
-				) : null}
 				<div
 					className={css({
+						display: 'flex',
+						alignItems: 'center',
+						gap: '1',
 						marginInlineStart: 'auto',
 						minWidth: '0',
 						maxWidth: '100%',
 						flexShrink: '0',
-						display: 'flex',
 					})}
 				>
 					<AddReactionButton
@@ -1108,6 +1049,27 @@ function ReactionControls({ data }: ReactionsWidgetProps) {
 							if (!inFlight.current) setPickerOpen(true);
 						}}
 					/>
+					<span
+						className={`group ${css({
+							position: 'static',
+							display: 'inline-flex',
+							alignItems: 'center',
+							marginInlineStart: '1',
+							verticalAlign: 'middle',
+						})}`}
+					>
+						<button
+							type="button"
+							aria-label="リアクションの記録について"
+							aria-describedby={privacyNoteId}
+							className={css(infoTooltipTrigger)}
+						>
+							<MaterialSymbol d={INFO_GLYPH_PATH} size={14} />
+						</button>
+						<span id={privacyNoteId} className={css(privacyTooltip)}>
+							初回の追加時に識別用の Cookie を発行します。選んだ反応をもう一度押すと取り消せます。
+						</span>
+					</span>
 				</div>
 			</fieldset>
 			{/* Announce one outcome. The chip retains its accessible count. Neither sharing nor the

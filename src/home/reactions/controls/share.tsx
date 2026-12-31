@@ -109,12 +109,11 @@ export function PageShareRow() {
 					display: 'flex',
 					'&[aria-hidden=true]': { visibility: 'hidden' },
 					alignItems: 'center',
-					justifyContent: 'space-between',
+					justifyContent: 'flex-end',
 					flexWrap: 'wrap',
 					gap: '2',
 				})}
 			>
-				<span className={css({ fontSize: 'sm', fontWeight: 'bold' })}>このページを共有</span>
 				<div className={css({ display: 'flex', gap: '2', flexWrap: 'wrap' })}>
 					{ready ? (
 						<>

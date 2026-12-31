@@ -1,0 +1,24 @@
+[
+  {
+    "slug": "reel-2025",
+    "width": 1280,
+    "bodyBg": "rgb(237, 237, 232)",
+    "playing": true,
+    "videoState": {
+      "paused": false,
+      "currentTime": 3.251603,
+      "readyState": 4
+    }
+  },
+  {
+    "slug": "ugoita",
+    "width": 1280,
+    "bodyBg": "rgb(237, 237, 232)",
+    "playing": true,
+    "videoState": {
+      "paused": false,
+      "currentTime": 3.277056,
+      "readyState": 4
+    }
+  }
+]

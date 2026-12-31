@@ -102,7 +102,10 @@ export function PageShareRow() {
 	};
 
 	return (
-		<div className={css({ display: 'flex', flexDirection: 'column', gap: '2', minWidth: '0' })}>
+		<div
+			data-page-share=""
+			className={css({ display: 'flex', flexDirection: 'column', gap: '2', minWidth: '0' })}
+		>
 			<div
 				aria-hidden={!ready}
 				className={css({

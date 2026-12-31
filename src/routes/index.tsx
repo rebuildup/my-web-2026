@@ -421,12 +421,11 @@ function SocialIconLink({ link }: { link: (typeof socialLinks)[number] }) {
 				height: '40px',
 				gap: '1',
 				paddingInline: purpose ? '1' : '0',
-				flexShrink: 0,
 				borderRadius: 'md',
 				overflow: 'hidden',
 				fontSize: 'sm',
 				fontWeight: '600',
-				whiteSpace: 'nowrap',
+				flexShrink: '0',
 			})}
 		>
 			<span

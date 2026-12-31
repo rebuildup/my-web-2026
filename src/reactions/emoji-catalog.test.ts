@@ -2,6 +2,7 @@ import { env } from 'cloudflare:test';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
 	insertCatalogEntry,
+	isSameEmojiGlyph,
 	listAllCatalogEntriesForAdmin,
 	loadCatalog,
 	rebindCatalogEntry,
@@ -213,5 +214,18 @@ describe('resolveCodepoint', () => {
 
 	it('returns null for an empty catalog', () => {
 		expect(resolveCodepoint([], 'thumbs_up')).toBeNull();
+	});
+});
+
+describe('isSameEmojiGlyph', () => {
+	it('treats U+FE0F variants of the same base codepoints as one glyph', () => {
+		expect(isSameEmojiGlyph('❤', '❤️')).toBe(true);
+		expect(isSameEmojiGlyph('❤️', '❤️')).toBe(true);
+		expect(isSameEmojiGlyph('❤\uFE0E', '❤')).toBe(false);
+	});
+
+	it('keeps distinct glyphs distinct', () => {
+		expect(isSameEmojiGlyph('👍', '😄')).toBe(false);
+		expect(isSameEmojiGlyph('👨‍👩‍👧‍👦', '👨‍👩‍👧‍👦\uFE0F')).toBe(true);
 	});
 });

@@ -7,6 +7,7 @@ import type { CatalogEntry } from '../../reactions/emoji-catalog.ts';
 import {
 	MAX_EMOJI_SLUG_LEN,
 	insertCatalogEntry,
+	isSameEmojiGlyph,
 	loadCatalog,
 	validateCodepoint,
 	validateSlug,
@@ -432,7 +433,11 @@ export async function addHomeReactionImpl(
 				return { ok: false, reason: 'invalid_body' };
 			}
 			// A glyph curated OFF must not return under a new key.
-			if (catalog.some((entry) => entry.codepoint === codepoint && !entry.enabled)) {
+			// Compare by glyph identity, not raw codepoint: the picker
+			// emits `❤️` as `U+2764 U+FE0F` while the catalog may store
+			// the bare `U+2764` — an exact match would let the disabled
+			// glyph re-register under a variation-selector slug.
+			if (catalog.some((entry) => !entry.enabled && isSameEmojiGlyph(entry.codepoint, codepoint))) {
 				return { ok: false, reason: 'invalid_body' };
 			}
 			if (!db) return { ok: false, reason: 'invalid_body' };

@@ -714,6 +714,26 @@ describe('home reactions — server-fn impls', () => {
 			.bind('u_1f44d')
 			.first();
 		expect(aliasRow).toBeNull();
+		// The picker emits `❤️` as `U+2764 U+FE0F` while a curated row
+		// may store the bare codepoint — a disabled glyph must not
+		// re-register under a variation-selector slug either.
+		const vsAlias = await addHomeReactionImpl(
+			{
+				MY_WEB_2026_CONSUMER_API_KEY: 'mk_home_x',
+				DB: env.DB,
+			},
+			{ proto: 'https', cookie: undefined },
+			{ target: 'home-page', kind: 'emoji', value: 'u_1f44d_fe0f', codepoint: '👍\uFE0F' },
+			TEST_ACTOR_ID,
+			'https://example.com',
+			fetcher as unknown as typeof fetch,
+		);
+		expect(vsAlias).toEqual({ ok: false, reason: 'invalid_body' });
+		expect(fetcher).not.toHaveBeenCalled();
+		const vsRow = await env.DB.prepare('SELECT slug FROM reaction_emoji_catalog WHERE slug = ?1')
+			.bind('u_1f44d_fe0f')
+			.first();
+		expect(vsRow).toBeNull();
 	});
 
 	it('addHomeReactionImpl rejects a catalogued slug when the supplied codepoint names a different glyph', async () => {

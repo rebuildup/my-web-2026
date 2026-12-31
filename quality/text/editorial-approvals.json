@@ -5401,15 +5401,15 @@
 			"id": "1593-compact-notice",
 			"pr": 1804,
 			"base": "origin/release-0-26-9",
-			"reviewer": null,
+			"reviewer": "rebuildup",
 			"reviewedAt": "2026-12-31",
-			"decision": "pending",
+			"decision": "approved",
 			"fingerprint": "sha256:8e0c7938d92b44bcbfc28e0220acab6adb4b9f3bee0e123fb8c877f62d7f0355",
 			"proposal": {
 				"tool": "agent editorial pass",
 				"ran": true,
 				"summary": "リアクションの記録に識別用 Cookie を使うことと、閲覧解析には同意が必要なことを伝えます。内部名や保存期間、英語での説明はリンク先の「データと保持期間」にまとめます。",
-				"disposition": "通知と同意を別の文に分けました。公開文言に対する所有者の判断は未確認です。"
+				"disposition": "通知と同意を別の文に分けました。公開文言は 2026-12-31 に owner が PR #1799 で採用を確認しました。"
 			},
 			"comparisons": [
 				{
@@ -5436,11 +5436,16 @@
 				}
 			],
 			"provenance": {
-				"kind": "agent-recorded",
-				"reference": "https://github.com/rebuildup/my-web-2026/pull/1799#issuecomment-8230745954",
+				"kind": "owner-review",
+				"reference": "https://github.com/rebuildup/my-web-2026/pull/1799#issuecomment-8242796406",
 				"recordedBy": "agent",
-				"ownerConfirmation": "unconfirmed",
+				"ownerConfirmation": "confirmed",
 				"evidence": [
+					{
+						"type": "issue-comment",
+						"reference": "https://github.com/rebuildup/my-web-2026/pull/1799#issuecomment-8242796406",
+						"note": "owner が 2026-12-31 の公開作業で #1593 の公開短縮通知文「リアクションの記録には識別用の Cookie を使います。閲覧解析は同意するまで行いません。」＋「データと保持期間」への導線の採用を明示承認したもの。"
+					},
 					{
 						"type": "issue",
 						"reference": "https://github.com/rebuildup/my-web-2026/issues/1593",

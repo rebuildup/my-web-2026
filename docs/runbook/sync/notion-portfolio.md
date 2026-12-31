@@ -351,6 +351,8 @@ Notion で本文を編集
   → launchd が 09:25/21:25 JST（+ 15 分 watchdog）に
     scripts/sync/operations/portfolio.mjs --execute を起動
   → Notion を読み取り専用で読み、bundle の承認済み集合と照合
+    （動画の宛先は完全一致、その他のリンクは bundle が既に持つ
+    宛先 URL の集合に限る。未承認の宛先を含む世代は拒否される）
   → 検証済みの世代を D1 portfolio_publication へ CAS で原子的に公開
   → Worker が次のリクエストから新しい世代を配信
   → 通常 30 分以内に公開面が変わる（Git commit / PR / 再配備なし）

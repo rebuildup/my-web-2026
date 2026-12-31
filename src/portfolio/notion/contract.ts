@@ -301,9 +301,11 @@ export function parseSnapshot(value: unknown): ReadSnapshot | null {
  * redeploy, but it may only restate what the deployment already
  * approves: the same page ids and slugs in the same order, still
  * `published` + `public`, with unchanged media evidence (key, rights,
- * content type, dimensions, cover, order) and unchanged video/link
- * destinations. Anything else — a missing or extra record, a draft,
- * a different slug, rewritten media or a non-HTTPS link — is a
+ * content type, dimensions, cover, order), unchanged video
+ * destinations, and link destinations drawn only from the set the
+ * bundled record already approves. Anything else — a missing or extra
+ * record, a draft, a different slug, rewritten media, a non-HTTPS
+ * link or a destination the deployment never approved — is a
  * refusal (`null`), and the reader falls back to the previous
  * generation or the bundled snapshot.
  */
@@ -353,12 +355,25 @@ export function publishedRecords(
 				.map((link) => link.url)
 				.sort();
 		if (JSON.stringify(videoLinks(record)) !== JSON.stringify(videoLinks(base))) return null;
+		// Video destinations are pinned exactly above. Every other
+		// outbound destination — `links` rows and `link` body blocks —
+		// may be added, removed or reordered by an edit, but may only
+		// point at a URL the bundled record already carries: a sync
+		// refresh cannot introduce a destination the deployment never
+		// approved.
+		const approvedDestinations = new Set<string>();
+		for (const link of base.links) approvedDestinations.add(link.url);
+		for (const block of base.body) {
+			if (block.type === 'link' || block.type === 'video')
+				approvedDestinations.add(block.url);
+		}
 		for (const link of [
 			...record.links,
 			...record.body.filter((b) => b.type === 'link' || b.type === 'video'),
 		]) {
 			const u = new URL(link.url);
 			if (u.protocol !== 'https:' || u.username || u.password) return null;
+			if (!approvedDestinations.has(link.url)) return null;
 		}
 	}
 	return records;

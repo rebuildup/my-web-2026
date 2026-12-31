@@ -206,6 +206,61 @@ describe('D1 portfolio_publication generations (Issue #1787)', () => {
 		).toBeNull();
 	});
 
+	it('refuses link destinations the approved record does not carry', () => {
+		const target = APPROVED.findIndex((record) => record.slug === 'ube-kosen-map');
+		expect(target).toBeGreaterThanOrEqual(0);
+		const base = APPROVED[target];
+		expect('body' in base && base.body.length).toBeTruthy();
+		// A swapped HTTPS destination is a different outbound link, not
+		// an approved one: scheme validity alone is not approval.
+		const swapped = APPROVED.map((record, index) =>
+			index === target
+				? {
+						...record,
+						links: record.links.map((link, i) =>
+							i === 0 ? { ...link, url: 'https://unapproved.example.com/x' } : link,
+						),
+					}
+				: record,
+		);
+		expect(publishedRecords(swapped, APPROVED)).toBeNull();
+		// A destination the deployment never approved cannot ride in
+		// through a body link block either.
+		const smuggled = APPROVED.map((record, index) =>
+			index === target && 'body' in record
+				? {
+						...record,
+						body: [
+							...record.body,
+							{
+								type: 'link' as const,
+								label: 'new',
+								url: 'https://unapproved.example.com/y',
+							},
+						],
+					}
+				: record,
+		);
+		expect(publishedRecords(smuggled, APPROVED)).toBeNull();
+		// Reusing an approved destination in a new position is an
+		// ordinary edit: the URL set is what is gated, not the layout.
+		const approvedUrl = base.links[0]?.url;
+		expect(approvedUrl).toBeTruthy();
+		const reused = APPROVED.map((record, index) =>
+			index === target && 'body' in record
+				? {
+						...record,
+						links: record.links.slice(1),
+						body: [
+							...record.body,
+							{ type: 'link' as const, label: 'repo', url: approvedUrl as string },
+						],
+					}
+				: record,
+		);
+		expect(publishedRecords(reused, APPROVED)).not.toBeNull();
+	});
+
 	it('refuses missing and extra records', () => {
 		expect(publishedRecords(APPROVED.slice(1), APPROVED)).toBeNull();
 		expect(publishedRecords([...APPROVED, APPROVED[0]], APPROVED)).toBeNull();

@@ -53,7 +53,7 @@ export const REACTION_TARGETS: readonly ReactionTarget[] = [
 	{
 		key: 'projects-dotfiles',
 		label: 'dotfiles introduction',
-		enabled: true,
+		enabled: false,
 	},
 	{
 		key: 'tools-index',

@@ -3,6 +3,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 import type { APIRequestContext, Page } from '@playwright/test';
+import { isLocalOrigin } from '../../../scripts/_local/origin.mjs';
 import { auditReadmeMarkdown } from '../../../scripts/github/profile-readme.mjs';
 import {
 	GITHUB_PROFILE_RENDER_CONTRACT,
@@ -319,6 +320,15 @@ async function computePageProbes(
 				homeSections:
 					(await page.locator(PAGE_CONTENT_SECTIONS).count()) ===
 					EXPECTED_SECTION_COUNTS['/'].labelled,
+				// The widget is deferred. Checking only for an error string
+				// let a missing widget or a stalled request look healthy.
+				reactionsDisabled: await page
+					.getByTestId('home-reactions-open-picker')
+					.waitFor({ state: 'visible', timeout: 15_000 })
+					.then(
+						() => false,
+						() => true,
+					),
 			};
 		case '/about': {
 			const sections = await page
@@ -485,6 +495,107 @@ async function observeApiRoute(
 		},
 	};
 }
+
+// Independent of the rendered registry: losing an opt-in must fail the smoke.
+const reactionPages = [
+	['/', 'home-page'],
+	['/about', 'about-page'],
+	['/contact', 'contact-page'],
+	['/portfolio', 'portfolio-list'],
+	['/tools', 'tools-index'],
+	['/links', null],
+	['/privacy', null],
+	['/tools/text-counter', null],
+	['/portfolio/ube-kosen-map', null],
+	['/portfolio/reel-2025', null],
+	['/portfolio/ugoita', null],
+] as const;
+
+async function matchesReactionSurface(page: Page, target: string | null) {
+	const card = page.locator('[data-reactions-target]');
+	const picker = page.getByTestId('home-reactions-open-picker');
+	if (target === null)
+		return (
+			(await page
+				.locator(
+					'[data-reactions-target], [data-testid="home-reactions-open-picker"], [data-privacy-notice="compact"], [data-page-closing], a[aria-label$="で共有"], button[aria-label="リンクをコピー"], a[href^="https://twitter.com/intent/tweet"], a[href^="https://www.facebook.com/sharer/"], a[href^="https://social-plugins.line.me/lineit/share"]',
+				)
+				.count()) === 0
+		);
+	if (
+		(await card.count()) !== 1 ||
+		(await card.getAttribute('data-reactions-target')) !== target ||
+		!(await card.isVisible()) ||
+		(await picker.count()) !== 1
+	)
+		return false;
+	const add = card.getByRole('button', { name: 'リアクションを追加', exact: true }).and(picker);
+	const copy = card.getByRole('button', { name: 'リンクをコピー', exact: true });
+	if (
+		!(await add.isVisible()) ||
+		!(await add.isEnabled()) ||
+		!(await copy.isVisible()) ||
+		!(await copy.isEnabled())
+	)
+		return false;
+	for (const [name, endpoint, param] of [
+		['X', 'https://twitter.com/intent/tweet', 'url'],
+		['Facebook', 'https://www.facebook.com/sharer/sharer.php', 'u'],
+		['LINE', 'https://social-plugins.line.me/lineit/share', 'url'],
+	] as const) {
+		const link = card.getByRole('link', { name: `${name}で共有`, exact: true });
+		if (!(await link.isVisible()) || !(await link.isEnabled())) return false;
+		const href = await link.getAttribute('href');
+		if (!href?.startsWith(`${endpoint}?`) || new URL(href).searchParams.get(param) !== page.url())
+			return false;
+	}
+	return true;
+}
+
+test.describe('public reaction contract', () => {
+	test.skip(
+		PROD_SMOKE_PHASE === 'transition',
+		'The deployed predecessor need not have the restored controls.',
+	);
+	for (const [path, target] of reactionPages) {
+		test(`${path} — ${target ?? 'no reaction or share controls'}`, async ({ page, baseURL }) => {
+			const origin = smokeOrigin(baseURL);
+			await guardOutboundTraffic(page, origin);
+			await page.route('**/*', (route) =>
+				['GET', 'HEAD'].includes(route.request().method()) ? route.fallback() : route.abort(),
+			);
+			const response = await page.goto(`${origin}${path}`, { waitUntil: 'load' });
+			expect(response?.status()).toBe(200);
+			expect(page.url()).toBe(`${origin}${path}`);
+			// The Tool iframe shell owns the whole viewport and renders no h1.
+			await expect(
+				page.locator(path === '/tools/text-counter' ? 'iframe[title="Text Counter Tool"]' : 'h1'),
+			).toBeVisible();
+			await expect
+				.poll(() => matchesReactionSurface(page, target), {
+					timeout: 15000,
+					message: `${path}: expected ${target ?? 'no reaction controls'}`,
+				})
+				.toBe(true);
+			// Challenge the same probe only on the isolated rehearsal DOM.
+			if (E2E_LOCAL_PROD_SMOKE && isLocalOrigin(page.url())) {
+				if (target) {
+					await page.locator('[data-reactions-target]').evaluate((node) => node.remove());
+				} else {
+					await page.evaluate(() => {
+						const card = document.createElement('div');
+						card.dataset.reactionsTarget = 'home-page';
+						document.body.append(card);
+					});
+				}
+				expect(
+					await matchesReactionSurface(page, target),
+					`${path}: missed ${target ? 'removal' : 'injection'}`,
+				).toBe(false);
+			}
+		});
+	}
+});
 
 test.describe('production representative routes (Issue #500)', () => {
 	test.skip(

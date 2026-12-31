@@ -7,6 +7,7 @@ import type { CatalogEntry } from '../../reactions/emoji-catalog.ts';
 import {
 	MAX_EMOJI_SLUG_LEN,
 	insertCatalogEntry,
+	isSameEmojiGlyph,
 	loadCatalog,
 	validateCodepoint,
 	validateSlug,
@@ -408,9 +409,13 @@ export async function addHomeReactionImpl(
 		const catalog = await loadCatalogForWrite(envLike).catch(() => null);
 		if (!catalog) return { ok: false, reason: 'upstream_error' };
 		const existing = catalog.find((entry) => entry.slug === slug);
-		if (existing && !existing.enabled) {
-			// Admin explicitly disabled this slug — even auto-register
-			// must not silently re-enable a curated entry.
+		if (
+			existing &&
+			(!existing.enabled ||
+				(input.codepoint !== undefined && existing.codepoint !== input.codepoint))
+		) {
+			// A disabled slug is never re-enabled, and a slug bound to a
+			// different glyph is not an alias for this one (Issue #1489).
 			return { ok: false, reason: 'invalid_body' };
 		}
 		if (!existing) {
@@ -425,6 +430,14 @@ export async function addHomeReactionImpl(
 			try {
 				codepoint = validateCodepoint(input.codepoint);
 			} catch {
+				return { ok: false, reason: 'invalid_body' };
+			}
+			// A glyph curated OFF must not return under a new key.
+			// Compare by glyph identity, not raw codepoint: the picker
+			// emits `❤️` as `U+2764 U+FE0F` while the catalog may store
+			// the bare `U+2764` — an exact match would let the disabled
+			// glyph re-register under a variation-selector slug.
+			if (catalog.some((entry) => !entry.enabled && isSameEmojiGlyph(entry.codepoint, codepoint))) {
 				return { ok: false, reason: 'invalid_body' };
 			}
 			if (!db) return { ok: false, reason: 'invalid_body' };

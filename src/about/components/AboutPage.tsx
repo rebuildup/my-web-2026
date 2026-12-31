@@ -4,6 +4,7 @@ import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
 import { PageSection } from '../../editorial/primitives/blocks/scaffold/PageSection.tsx';
 import { SectionHeading } from '../../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
 import { ControlLink } from '../../editorial/primitives/controls/ControlLink.tsx';
+import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
 import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
 import { cardTitleClassName } from '../../editorial/primitives/type/card-title.ts';
@@ -26,7 +27,7 @@ const body = css(bodySansMd, { margin: '0', overflowWrap: 'anywhere' });
 const note = css(noteSansSm, { margin: '0', overflowWrap: 'anywhere' });
 
 export function AboutPage({ data, portrait }: AboutPageProps) {
-	const { identity, experience, skills } = data;
+	const { identity, experience, experienceUnavailable, skills } = data;
 	const works = experience.flatMap((project) => {
 		const media =
 			project.media.find((item) => item.isCover && item.url) ??
@@ -37,7 +38,12 @@ export function AboutPage({ data, portrait }: AboutPageProps) {
 		<>
 			<SkipLink href="#about-main" />
 			<main id="about-main" tabIndex={-1}>
-				<PageSection labelledBy="about-hero-title" rhythm="hero" data-section="profile">
+				<PageSection
+					id="about-section-identity"
+					labelledBy="about-hero-title"
+					rhythm="hero"
+					data-section="profile"
+				>
 					<Stack gap="4">
 						<div className={css({ display: 'flex', gap: '4', alignItems: 'center' })}>
 							{portrait ? (
@@ -71,8 +77,24 @@ export function AboutPage({ data, portrait }: AboutPageProps) {
 					</Stack>
 				</PageSection>
 				<PageSection id="about-works" labelledBy="about-section-experience" data-section="works">
-					<SectionHeading id="about-section-experience" title="つくったもの" />
+					<div id="about-section-works">
+						<SectionHeading id="about-section-experience" title="つくったもの" />
+					</div>
 					<Stack gap="3">
+						{experienceUnavailable || works.length < experience.length ? (
+							<output className={body}>
+								{works.length
+									? '一部の作品を読み込めませんでした。'
+									: '作品を読み込めませんでした。'}{' '}
+								{/* A same-document fragment does not retry the failed lookup.
+								    Keep a native document request even before hydration. */}
+								<TextLink href="/about" target="_self">
+									読み直す
+								</TextLink>
+							</output>
+						) : !works.length ? (
+							<output className={body}>ここで紹介できる作品はまだありません。</output>
+						) : null}
 						{works.length > 0 ? (
 							<Grid as="ul" columns={2} gap="3" className={listResetClassName}>
 								{works.map(({ project, media }) => (
@@ -91,7 +113,7 @@ export function AboutPage({ data, portrait }: AboutPageProps) {
 					<SectionHeading id="about-section-skills" title="使った技術" />
 					<SkillsList skills={skills} compact />
 				</PageSection>
-				<PageSection labelledBy="about-contact">
+				<PageSection id="about-footer-heading" labelledBy="about-contact">
 					<SectionHeading id="about-contact" title="連絡先" />
 					<Cluster gap="3">
 						<ControlLink href="/contact" variant="text">

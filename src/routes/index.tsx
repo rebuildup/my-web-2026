@@ -31,11 +31,14 @@ import {
 import { CounterTile } from '../home/access/tiles.tsx';
 import { ProfileIcon } from '../home/profile-icon.tsx';
 import {
+	HOME_REACTIONS_TARGET,
 	getDiscordPresence,
 	getHomeCounter,
+	loadPageReactions,
 	recordHomeHit,
 	unavailableCounter,
 } from '../home/public';
+import { PageReactions } from '../home/reactions/widget.tsx';
 import { socialIcons } from '../home/social-icons.ts';
 import { isPublishedPage } from '../i18n/router/publication.ts';
 import { listHomeWorks } from '../portfolio/public';
@@ -68,8 +71,9 @@ export const Route = createFileRoute('/')({
 			return getHomeCounter({ data: {}, signal });
 		});
 		const discordPresence = optionalHomeData((signal) => getDiscordPresence({ signal }));
+		const reactions = loadPageReactions(HOME_REACTIONS_TARGET);
 		const works = await optionalHomeData((signal) => listHomeWorks({ signal }));
-		return { works: works ?? [], discordPresence, counter };
+		return { works: works ?? [], discordPresence, counter, reactions };
 	},
 	/**
 	 * Home head metadata (Issue #418).
@@ -1499,7 +1503,7 @@ function WorkGallery({ works }: { works: readonly HomeWork[] }) {
 }
 
 function HomeRoute() {
-	const { works } = Route.useLoaderData();
+	const { works, reactions } = Route.useLoaderData();
 	// Keep the public reading grid. PetSprite yields to overlapping content at rest.
 	return (
 		<>
@@ -1526,6 +1530,7 @@ function HomeRoute() {
 					</h2>
 					<ProfileBands />
 				</section>
+				<PageReactions target={HOME_REACTIONS_TARGET} data={reactions} />
 				<HomeFooter />
 			</main>
 			<PetCompanion />

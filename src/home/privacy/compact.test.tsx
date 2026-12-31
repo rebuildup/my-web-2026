@@ -15,26 +15,13 @@ function renderCompact() {
 }
 
 describe('PrivacyNoticeCompact', () => {
-	it('renders the projected statement and the link to the full notice', () => {
+	it('links once to the bilingual notice without duplicating it', () => {
 		const html = renderCompact();
-		expect(html).toContain(PUBLIC_COMPACT_DATA_NOTICE.statement.ja);
-		expect(html).toContain(PUBLIC_COMPACT_DATA_NOTICE.statement.en);
-		expect(html).toContain(PUBLIC_COMPACT_DATA_NOTICE.linkLabel.ja);
-		expect(html).toContain(PUBLIC_COMPACT_DATA_NOTICE.linkLabel.en);
-		expect(html).toContain('href="/privacy#data-notice"');
-	});
-
-	it('keeps the Japanese notice visible and the translation in a labelled disclosure', () => {
-		const html = renderCompact();
-		expect(html).not.toContain('lang="ja"');
-		const [visible, translation] = html.split('<details lang="en"');
-		expect(visible).toContain(PUBLIC_COMPACT_DATA_NOTICE.statement.ja);
-		expect(visible).toContain('href="/privacy#data-notice"');
-		expect(visible).not.toContain(PUBLIC_COMPACT_DATA_NOTICE.statement.en);
-		expect(translation).toMatch(/^[^>]*>\s*<summary[^>]*>English<\/summary>/);
-		expect(translation).not.toMatch(/^[^>]*\bopen\b/);
-		expect(translation).toContain(PUBLIC_COMPACT_DATA_NOTICE.statement.en);
-		expect(translation).toContain('href="/privacy#data-notice"');
+		expect(html).toContain(PUBLIC_COMPACT_DATA_NOTICE.statement);
+		expect(html).toContain(PUBLIC_COMPACT_DATA_NOTICE.linkLabel);
+		expect(html.match(/href="\/privacy#data-notice"/g)).toHaveLength(1);
+		expect(html).not.toContain('<details');
+		expect(html).not.toContain('English');
 	});
 
 	it('makes no claim the registry refuses', () => {
@@ -51,25 +38,17 @@ describe('PrivacyNoticeCompact', () => {
 	it('keeps the consent/notice meaning the compact surface owes (Issue #1593)', () => {
 		// The compact line is the only on-page disclosure a visitor of
 		// `/about` or `/portfolio` gets before acting, so it must still
-		// say, in one place: the reaction is recorded, the identifier
-		// cookie is issued, and analytics does not run until consent.
+		// say, in one place: the reaction is recorded, an identifier
+		// cookie is used, and analytics does not run until consent.
 		const html = renderCompact();
-		expect(html).toContain('初めてリアクションを追加するとき、記録前に識別用の Cookie');
-		expect(html).toContain('Before recording your first reaction');
-		expect(html).toContain('mw_actor_id');
+		expect(html).toContain('リアクションの記録には識別用の Cookie を使います');
+		expect(html).not.toContain('mw_actor_id');
 		expect(html).not.toContain('`');
-		expect(html).toContain('識別子は反応と一緒に保存します');
-		expect(html).toContain('identifier is stored with your reaction');
-		expect(html).toContain('同意するまで行われません');
-		expect(html).toContain('does not run until consent');
+		expect(html).toContain('同意するまで行いません');
 	});
 
-	it('stays compact — the size cap is the round-5 audit bar (Issue #1593)', () => {
-		// The round-3 → round-5 audits kept rejecting the end-of-page
-		// block because the bilingual prose grew back. Pin the size the
-		// audit accepted: the whole JA statement fits in ~4 SP lines.
-		expect(PUBLIC_COMPACT_DATA_NOTICE.statement.ja.length).toBeLessThan(90);
-		expect(PUBLIC_COMPACT_DATA_NOTICE.statement.en.length).toBeLessThan(180);
+	it('keeps the notice shorter than the detailed disclosure', () => {
+		expect(PUBLIC_COMPACT_DATA_NOTICE.statement.length).toBeLessThanOrEqual(50);
 	});
 
 	it('delegates the storage detail to the linked notice (Issue #1593)', () => {

@@ -172,7 +172,7 @@ export const REPRESENTATIVE_ROUTES = Object.freeze([
 			Object.freeze({
 				name: 'home-default',
 				description: 'Home renders the works gallery and GitHub profile sections',
-				probes: Object.freeze({ homeSections: true }),
+				probes: Object.freeze({ homeSections: true, reactionsDisabled: false }),
 			}),
 		]),
 	}),

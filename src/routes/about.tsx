@@ -4,9 +4,13 @@ import { loadAboutPage } from '../about/render/public.ts';
 import { personFactsFromAbout } from '../about/render/structured-data.ts';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
+import { PageClosing } from '../editorial/primitives/blocks/PageClosing.tsx';
 import { composeSocialCard } from '../editorial/share';
 import { PersonJsonLd } from '../editorial/structured-data';
+import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
 import { ProfileIcon } from '../home/profile-icon.tsx';
+import { loadPageReactions } from '../home/public.ts';
+import { PageReactions } from '../home/reactions/widget.tsx';
 
 /**
  * `/about` — single page route (Issue #102, Issue #199).
@@ -53,10 +57,16 @@ import { ProfileIcon } from '../home/profile-icon.tsx';
  *   - `src/about/render/structured-data.ts` — the approved projection
  *   - `src/portfolio/load.ts` — DI seam that supplies experience
  */
+export const ABOUT_REACTIONS_TARGET = 'about-page';
+
 export const Route = createFileRoute('/about')({
-	loader: () => loadAboutPage({ data: undefined }),
+	loader: async () => {
+		const reactions = loadPageReactions(ABOUT_REACTIONS_TARGET);
+		const data = await loadAboutPage({ data: undefined });
+		return { data, reactions };
+	},
 	head: ({ loaderData }) => {
-		const data = loaderData;
+		const data = loaderData?.data;
 		const identity = data?.identity;
 		const name = identity?.name ?? 'About';
 		const role = identity?.role ?? '';
@@ -102,13 +112,17 @@ export const Route = createFileRoute('/about')({
 });
 
 function AboutRoute() {
-	const data = Route.useLoaderData();
+	const { data, reactions } = Route.useLoaderData();
 	return (
 		<>
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
 			<PersonJsonLd facts={personFactsFromAbout(data)} />
 			<AboutPage data={data} portrait={<ProfileIcon />} />
+			<PageClosing
+				reactions={<PageReactions target={ABOUT_REACTIONS_TARGET} data={reactions} />}
+				notice={<PrivacyNoticeCompact />}
+			/>
 		</>
 	);
 }

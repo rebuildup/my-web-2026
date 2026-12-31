@@ -199,6 +199,23 @@ export async function removeCatalogEntry(
 }
 
 /**
+ * Emoji presentation variation selector (U+FE0F). The picker emits
+ * `❤️` as `U+2764 U+FE0F` while a curated row may store the bare
+ * `U+2764`; both denote the same glyph, so catalog comparisons that
+ * ask "is THIS glyph present" must not let the selector decide.
+ */
+const EMOJI_VARIATION_SELECTOR_RE = /\uFE0F/g;
+
+/**
+ * Glyph identity for catalog comparisons — two codepoint strings are
+ * the same glyph when they differ only by U+FE0F. Stored codepoints
+ * are never rewritten; this is a comparison key only.
+ */
+export function isSameEmojiGlyph(a: string, b: string): boolean {
+	return a.replace(EMOJI_VARIATION_SELECTOR_RE, '') === b.replace(EMOJI_VARIATION_SELECTOR_RE, '');
+}
+
+/**
  * Look up the codepoint for a slug inside a loaded catalog. Returns
  * `null` when the slug is not present OR is disabled — callers
  * (home widget) render the inert `:slug:` placeholder in either

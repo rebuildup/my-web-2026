@@ -83,6 +83,10 @@ export const RENDER_CONTRACT_EXCLUDED = Object.freeze([
 	// bytes.
 	'src/portfolio/data/exhibit.ts',
 	'src/portfolio/media/facade.ts',
+	// `markdown/lexer.ts` is reached only through `contract.ts`'s
+	// `publishedRecords` destination check — it decides which D1
+	// generation the works surfaces may serve, never README SVG bytes.
+	'src/portfolio/markdown/lexer.ts',
 ]);
 
 /**

@@ -387,6 +387,7 @@ const HTML_FORBIDDEN = [
 	'portfolio_project',
 	'portfolio_link',
 	'portfolio_media',
+	'portfolio_publication',
 	'reaction_emoji_catalog',
 	'BETTER_AUTH_SECRET',
 	'at Object.',

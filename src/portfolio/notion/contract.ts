@@ -292,3 +292,101 @@ export function parseSnapshot(value: unknown): ReadSnapshot | null {
 		records: snapshot.records,
 	};
 }
+
+/**
+ * Validate a D1 `portfolio_publication` payload against the approved
+ * record set bundled in this deployment (Issue #1787).
+ *
+ * The scheduled writer may refresh authoring content without a
+ * redeploy, but it may only restate what the deployment already
+ * approves: the same page ids and slugs in the same order, still
+ * `published` + `public`, with unchanged media evidence (key, rights,
+ * content type, dimensions, cover, order), unchanged video
+ * destinations, and link destinations drawn only from the set the
+ * bundled record already approves. Anything else — a missing or extra
+ * record, a draft, a different slug, rewritten media, a non-HTTPS
+ * link or a destination the deployment never approved — is a
+ * refusal (`null`), and the reader falls back to the previous
+ * generation or the bundled snapshot.
+ */
+export function publishedRecords(
+	value: unknown,
+	approved: readonly NotionRecord[],
+): NotionRecord[] | null {
+	const result = z.array(NotionV2RecordSchema).safeParse(value);
+	if (!result.success || !approved.length || result.data.length !== approved.length) return null;
+	const records = result.data;
+	for (const [index, record] of records.entries()) {
+		const base = approved[index];
+		if (
+			!base ||
+			!('body' in base) ||
+			base.pageId !== record.pageId ||
+			base.slug !== record.slug ||
+			base.status !== 'published' ||
+			base.visibility !== 'public' ||
+			record.status !== 'published' ||
+			record.visibility !== 'public'
+		)
+			return null;
+		if (
+			record.media.length !== base.media.length ||
+			record.media.some((m, i) => {
+				const old = base.media[i];
+				return (
+					!old ||
+					m.r2Key !== old.r2Key ||
+					m.rights !== old.rights ||
+					m.contentType !== old.contentType ||
+					m.width !== old.width ||
+					m.height !== old.height ||
+					m.isCover !== old.isCover ||
+					m.displayOrder !== old.displayOrder
+				);
+			})
+		)
+			return null;
+		const videos = (blocks: typeof record.body) =>
+			blocks.flatMap((b) => (b.type === 'video' ? [b.url] : [])).sort();
+		if (JSON.stringify(videos(record.body)) !== JSON.stringify(videos(base.body))) return null;
+		const videoLinks = (r: NotionRecord) =>
+			r.links
+				.filter((link) => link.kind === 'video')
+				.map((link) => link.url)
+				.sort();
+		if (JSON.stringify(videoLinks(record)) !== JSON.stringify(videoLinks(base))) return null;
+		// Video destinations are pinned exactly above. Every other
+		// outbound destination — `links` rows and `link` body blocks —
+		// may be added, removed or reordered by an edit, but may only
+		// point at a URL the bundled record already carries: a sync
+		// refresh cannot introduce a destination the deployment never
+		// approved.
+		const approvedDestinations = new Set<string>();
+		for (const link of base.links) approvedDestinations.add(link.url);
+		for (const block of base.body) {
+			if (block.type === 'link' || block.type === 'video') approvedDestinations.add(block.url);
+		}
+		for (const link of [
+			...record.links,
+			...record.body.filter((b) => b.type === 'link' || b.type === 'video'),
+		]) {
+			const u = new URL(link.url);
+			if (u.protocol !== 'https:' || u.username || u.password) return null;
+			if (!approvedDestinations.has(link.url)) return null;
+		}
+	}
+	return records;
+}
+
+/**
+ * The generation identifier stored beside a payload: the SHA-256 of
+ * the schema-normalized record list in deployment order. Whitespace
+ * differences in the stored JSON do not change it; content
+ * differences do, up to SHA-256's own collision resistance — this
+ * function adds no stronger guarantee.
+ */
+export async function publicationDigest(records: readonly NotionRecord[]): Promise<string> {
+	const bytes = new TextEncoder().encode(JSON.stringify(records));
+	const digest = await crypto.subtle.digest('SHA-256', bytes);
+	return `sha256:${Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('')}`;
+}

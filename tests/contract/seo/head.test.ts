@@ -16,6 +16,7 @@ import {
 	summarizeHead,
 } from '../../../scripts/ogp/card.mjs';
 import type { HeadObservation, HeadSummary } from '../../../scripts/ogp/card.mjs';
+import { applyPublicationSchema } from '../fixtures/portfolio-d1.ts';
 
 /**
  * An observation that has already been normalized. The engine accepts a
@@ -203,6 +204,7 @@ const FIXTURE_PROJECT = {
 
 beforeAll(async () => {
 	await applyD1Migrations(env.DB, MIGRATIONS);
+	await applyPublicationSchema(env.DB);
 
 	// `scripts/seed/portfolio.mjs` is the production seed; this is the
 	// minimal equivalent for the gate (one public, published, selected

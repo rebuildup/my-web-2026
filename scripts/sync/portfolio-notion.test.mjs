@@ -672,6 +672,12 @@ describe('published-only refresh', () => {
 		'selected page is missing'(document, page) {
 			document.pages = document.pages.filter((entry) => entry.page.id !== page.id);
 		},
+		'selected page is in trash'(_document, page) {
+			page.in_trash = true;
+		},
+		'selected page is archived'(_document, page) {
+			page.archived = true;
+		},
 		'a new page replaces the selected page at the same slug'(_document, page) {
 			page.id = '44444444-4444-4444-8444-444444444444';
 		},
@@ -844,6 +850,35 @@ describe('media ingest', () => {
 		// media_bytes proves the bytes were actually fetched and hashed.
 		assert.match(stdout, /media=1 media_bytes=8 media_skipped=0 would_upload=1/u);
 		assert.match(stdout, /written=false/u);
+	});
+
+	it('refuses a published-only refresh when the object under the recorded key differs', async () => {
+		const seed = await runMediaFixture({
+			fetchImpl: imageFetch(),
+			r2: fakeR2(),
+			inventory: readRightsInventory(),
+		});
+		assert.equal(seed.exitCode, 0);
+		const before = readFileSync(seed.outPath);
+		const [record] = JSON.parse(before.toString()).records;
+		const key = record.media[0].r2Key;
+		const fixture = mediaFixture();
+		fixture.pages[0].page.properties.Title.title = text('Revised title');
+		const refresh = (bytes) =>
+			syncNotion({
+				outPath: seed.outPath,
+				fixture: writeFixture(fixture),
+				publishedSlugs: [record.slug],
+				fetchImpl: imageFetch(),
+				r2: fakeR2({ existing: [key], objects: { [key]: bytes } }),
+				inventory: readRightsInventory(),
+				stdout: silent(),
+				stderr: silent(),
+			});
+		assert.equal(await refresh(Buffer.from('different')), 1);
+		assert.deepEqual(readFileSync(seed.outPath), before);
+		assert.equal(await refresh(IMAGE_BYTES), 0);
+		assert.equal(JSON.parse(readFileSync(seed.outPath, 'utf8')).records[0].title, 'Revised title');
 	});
 
 	it('reuses an existing object with identical bytes instead of storing it twice', async () => {

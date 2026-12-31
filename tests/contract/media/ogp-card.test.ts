@@ -19,6 +19,7 @@ import {
 } from '../../../src/editorial/share';
 import { routeTree } from '../../../src/routeTree.gen.ts';
 import SNAPSHOT from '../fixtures/ogpCardSnapshot.json';
+import { applyPublicationSchema } from '../fixtures/portfolio-d1.ts';
 
 /**
  * Open Graph / Twitter card gate (Issue #421).
@@ -162,6 +163,7 @@ const FIXTURE_PROJECTS = [
 
 beforeAll(async () => {
 	await applyD1Migrations(env.DB, MIGRATIONS);
+	await applyPublicationSchema(env.DB);
 	for (const project of FIXTURE_PROJECTS) {
 		await env.DB.prepare(
 			`INSERT OR IGNORE INTO portfolio_project

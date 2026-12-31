@@ -134,9 +134,9 @@ for (const { width, enlarged } of [
 			// The two X accounts carry their purpose labels; GitHub
 			// keeps the descriptive ghost button.
 			await expect(heroLinks.nth(0)).toHaveAttribute('href', 'https://x.com/361do_sleep');
-			await expect(heroLinks.nth(0)).toHaveAccessibleName(/X（開発・技術）/);
+			await expect(heroLinks.nth(0)).toHaveAccessibleName(/^開発 X（開発・技術）/);
 			await expect(heroLinks.nth(1)).toHaveAttribute('href', 'https://x.com/361do_design');
-			await expect(heroLinks.nth(1)).toHaveAccessibleName(/X（映像・デザイン）/);
+			await expect(heroLinks.nth(1)).toHaveAccessibleName(/^映像 X（映像・デザイン）/);
 			await expect(heroLinks.nth(2)).toHaveAttribute('href', 'https://github.com/rebuildup');
 			await expect(heroLinks.nth(2)).toHaveAccessibleName('GitHub rebuildup');
 			const heroIcons = await heroNav.locator('svg').all();

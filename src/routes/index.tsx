@@ -404,7 +404,9 @@ function SocialIconLink({ link }: { link: (typeof socialLinks)[number] }) {
 	// Two identical X marks cannot tell a touch user which account to
 	// open, so the X links carry their old short purpose labels.
 	const purpose = link.id === 'x-tech' ? '開発' : link.id === 'x-design' ? '映像' : null;
-	const label = `${link.title} ${link.description}`;
+	const label = purpose
+		? `${purpose} ${link.title} ${link.description}`
+		: `${link.title} ${link.description}`;
 	return (
 		<ControlLink
 			href={link.url}

@@ -1009,7 +1009,9 @@ function ReactionControls({ data }: ReactionsWidgetProps) {
 				{aggregates.length === 0 ? (
 					<span
 						className={css(noteSansSm, {
-							minWidth: '0',
+							flex: '1 1 0',
+							minWidth: 'min(4em, 100%)',
+							overflowWrap: 'anywhere',
 						})}
 					>
 						まだ反応はありません。

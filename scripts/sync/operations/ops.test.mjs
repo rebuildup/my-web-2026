@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { afterEach, describe, it } from 'node:test';
 import {
+	parsePublicationRecords,
 	parseSnapshot,
 	publicationDigest,
 	publishedRecords,
@@ -199,6 +200,15 @@ const bundleDigest = async () => {
 	return publicationDigest(records);
 };
 
+// A generation label computed exactly the way `validated` computes it:
+// schema-parse first, then digest — never over hand-built record
+// literals whose key order the parser may normalize.
+const labelFor = async (records) => {
+	const parsed = parsePublicationRecords(JSON.parse(JSON.stringify(records)));
+	assert.ok(parsed);
+	return publicationDigest(parsed);
+};
+
 const edit = (title, mark) => (records) =>
 	records.map((r, i) =>
 		i === 0 ? { ...r, title, body: [...r.body, { type: 'paragraph', markdown: mark }] } : r,
@@ -374,7 +384,7 @@ describe('portfolio refresh publication', () => {
 					}
 				: record,
 		);
-		const staleGeneration = await publicationDigest(staleRecords);
+		const staleGeneration = await labelFor(staleRecords);
 		store.publish({
 			sql: `INSERT INTO portfolio_publication(id,revision,generation,payload,published_at,previous_generation,previous_payload)
 				VALUES(1,1,?,?,?,?,?)`,
@@ -401,6 +411,129 @@ describe('portfolio refresh publication', () => {
 		const next = await refresh(deps);
 		assert.equal(next.result, 'unchanged');
 		assert.equal(next.revision, 2);
+	});
+
+	it('refuses to rebase a rule-rejected payload whose label does not match its digest', async () => {
+		const store = publicationStore();
+		// Rule-rejected AND label-corrupt is corruption, not an old
+		// generation: rebase must not paper over a payload whose
+		// stored digest does not describe its own content.
+		const staleRecords = approved.map((record, index) =>
+			index === 0
+				? {
+						...record,
+						links: [
+							...record.links,
+							{
+								kind: 'other',
+								label: null,
+								url: 'https://stale-deployment.example.com/old',
+								displayOrder: 99,
+							},
+						],
+					}
+				: record,
+		);
+		store.publish({
+			sql: `INSERT INTO portfolio_publication(id,revision,generation,payload,published_at,previous_generation,previous_payload)
+				VALUES(1,1,?,?,?,?,?)`,
+			params: [
+				`sha256:${'0'.repeat(64)}`,
+				JSON.stringify(staleRecords),
+				new Date().toISOString(),
+				null,
+				null,
+			],
+		});
+		await assert.rejects(
+			refresh({
+				read: store.read,
+				ingest: (records) => records,
+				publish: store.publish,
+				verify: store.verify,
+			}),
+			/digest/,
+		);
+		assert.equal(store.read().revision, 1);
+	});
+
+	it('rollback restores the previous generation even when the current label is corrupt', async () => {
+		const store = publicationStore();
+		const deps = {
+			read: store.read,
+			ingest: store.ingest,
+			publish: store.publish,
+			verify: store.verify,
+		};
+		const first = await refresh(deps);
+		assert.equal(first.result, 'published');
+		// Corrupt ONLY the stored label: the payload is untouched, so
+		// the digest no longer matches `generation`. Rollback exists
+		// for exactly this row — the corrupt current generation is
+		// carried forward verbatim as the next rollback target.
+		const corrupt = `sha256:${'f'.repeat(64)}`;
+		store.publish({
+			sql: 'UPDATE portfolio_publication SET generation=? WHERE id=1',
+			params: [corrupt],
+		});
+		const restored = await refresh({ ...deps, rollback: true });
+		assert.equal(restored.result, 'restored');
+		assert.equal(restored.revision, 2);
+		assert.equal(restored.generation, await bundleDigest());
+		const row = store.read();
+		assert.equal(row.generation, restored.generation);
+		assert.equal(row.previous_generation, corrupt);
+	});
+
+	it('verifies the generation the reader actually serves before publishing', async () => {
+		const store = publicationStore();
+		const deps = (ingest) => ({
+			read: store.read,
+			ingest,
+			publish: store.publish,
+			verify: store.verify,
+		});
+		await refresh(deps(edit('First', 'one')));
+		await refresh(deps(edit('Second', 'two')));
+		// The reader serves `previous` (the First generation) once the
+		// current payload is rule-rejected — the pre-publish check must
+		// name THAT generation, not the bundle baseline the rebase is
+		// about to write, or every slot would stall on a generation
+		// delivery correctly never serves yet.
+		const servedLabel = store.read().previous_generation;
+		assert.ok(servedLabel);
+		const staleRecords = approved.map((record, index) =>
+			index === 0
+				? {
+						...record,
+						links: [
+							...record.links,
+							{
+								kind: 'other',
+								label: null,
+								url: 'https://stale-deployment.example.com/old',
+								displayOrder: 99,
+							},
+						],
+					}
+				: record,
+		);
+		store.publish({
+			sql: 'UPDATE portfolio_publication SET generation=?,payload=? WHERE id=1',
+			params: [await labelFor(staleRecords), JSON.stringify(staleRecords)],
+		});
+		const verifyCalls = [];
+		const rebased = await refresh({
+			read: store.read,
+			ingest: (records) => records,
+			publish: store.publish,
+			verify: async (generation) => {
+				verifyCalls.push(generation);
+			},
+		});
+		assert.equal(rebased.result, 'published');
+		assert.equal(rebased.rebased, true);
+		assert.deepEqual(verifyCalls, [servedLabel, await bundleDigest()]);
 	});
 
 	it('still refuses a payload whose digest does not match its label', async () => {

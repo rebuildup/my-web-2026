@@ -47,7 +47,7 @@ local checkout は `02610-release` worktree（HEAD = release head
 | run | workflow | conclusion |
 | --- | --- | --- |
 | [52931114648](https://github.com/rebuildup/my-web-2026/actions/runs/52931114648) | CI（`workflow_dispatch` freeze on `release-0-26-10`） | **success** — `validate:release` 全 gate（Step 8 含む） |
-| [52929370806](https://github.com/rebuildup/my-web-2026/actions/runs/52929370806) | CI（push on `release-0-26-10`、#1798 merge） | **success** — validate 内 Playwright E2E + Storybook axe |
+| [52929370806](https://github.com/rebuildup/my-web-2026/actions/runs/52929370806) | CI（push on `release-0-26-10`、#1798 merge） | **success** — `release_push_fast` により `validate:fast` のみ（E2E / axe は push leg の対象外。同一 tree は freeze run と PR #1811 run が full validate 済み） |
 | [52931183620](https://github.com/rebuildup/my-web-2026/actions/runs/52931183620) | CI（PR #1811 → `main`） | **success** — validate |
 | [52931184165](https://github.com/rebuildup/my-web-2026/actions/runs/52931184165) | browser compat | **success** |
 | [52931183601](https://github.com/rebuildup/my-web-2026/actions/runs/52931183601) | viewport regression | **success** |

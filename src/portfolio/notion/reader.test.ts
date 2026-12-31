@@ -261,6 +261,48 @@ describe('D1 portfolio_publication generations (Issue #1787)', () => {
 		expect(publishedRecords(reused, APPROVED)).not.toBeNull();
 	});
 
+	it('polices Markdown inline link destinations inside body text', () => {
+		const target = APPROVED.findIndex((record) => record.slug === 'ube-kosen-map');
+		const base = APPROVED[target];
+		expect('body' in base && base.body.length).toBeTruthy();
+		// An inline [text](url) inside a paragraph renders a real anchor
+		// through the same lexer — it is a destination and must come
+		// from the set the bundle approves, not merely be HTTPS.
+		const smuggled = APPROVED.map((record, index) =>
+			index === target && 'body' in record
+				? {
+						...record,
+						body: [
+							...record.body,
+							{
+								type: 'paragraph' as const,
+								markdown: 'read [this](https://unapproved.example.com/z) first',
+							},
+						],
+					}
+				: record,
+		);
+		expect(publishedRecords(smuggled, APPROVED)).toBeNull();
+		// A Markdown link may reuse a destination the bundle's own body
+		// already approves — the same rule link blocks obey.
+		const approvedHref = 'https://github.com/rebuildup/ube-kosen-map';
+		const reused = APPROVED.map((record, index) =>
+			index === target && 'body' in record
+				? {
+						...record,
+						body: [
+							...record.body,
+							{
+								type: 'paragraph' as const,
+								markdown: `mirror [repo](${approvedHref})`,
+							},
+						],
+					}
+				: record,
+		);
+		expect(publishedRecords(reused, APPROVED)).not.toBeNull();
+	});
+
 	it('refuses missing and extra records', () => {
 		expect(publishedRecords(APPROVED.slice(1), APPROVED)).toBeNull();
 		expect(publishedRecords([...APPROVED, APPROVED[0]], APPROVED)).toBeNull();

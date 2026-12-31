@@ -11,6 +11,7 @@ import {
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+	parsePublicationRecords,
 	parseSnapshot,
 	publicationDigest,
 	publishedRecords,
@@ -144,10 +145,46 @@ async function verify(generation) {
 
 async function validated(value, expected) {
 	const records = publishedRecords(value, approved);
-	if (!records) throw new Error('publication');
+	if (!records) {
+		// Rebase eligibility requires the row's own digest label to
+		// still match the payload. A rule-rejected payload whose
+		// label lies about its content is corruption, not an old
+		// generation — surface it as `digest` so the caller cannot
+		// rebase over it. The schema-only parse keeps the digest
+		// computable under a rule rejection.
+		const parsed = parsePublicationRecords(value);
+		if (parsed && expected !== undefined && (await publicationDigest(parsed)) !== expected)
+			throw new Error('digest');
+		throw new Error('publication');
+	}
 	const generation = await publicationDigest(records);
 	if (expected !== undefined && generation !== expected) throw new Error('digest');
 	return { records, generation };
+}
+
+/**
+ * The generation the reader is expected to serve right now — the
+ * same current → previous → bundle fallthrough `readPublication`
+ * applies. The pre-publish delivery check must name THIS generation,
+ * not `current.generation`: after a rebase the stored current payload
+ * may be rejected by this release's rules while a valid previous
+ * generation keeps serving, and verifying the bundle baseline instead
+ * would stall every slot.
+ */
+async function servedGeneration(row) {
+	for (const [payload, generation] of [
+		[row?.payload, row?.generation],
+		[row?.previous_payload, row?.previous_generation],
+	]) {
+		if (!payload || !generation) continue;
+		try {
+			await validated(JSON.parse(payload), generation);
+			return generation;
+		} catch {
+			// Not servable — the reader falls through identically.
+		}
+	}
+	return (await validated(approved)).generation;
 }
 
 export async function refresh({ read, ingest, publish, verify, rollback = false }) {
@@ -164,19 +201,29 @@ export async function refresh({ read, ingest, publish, verify, rollback = false 
 	const revision = row?.revision ?? 0;
 	if (row && (!Number.isSafeInteger(revision) || revision < 1 || !row.generation))
 		throw new Error('revision');
-	// A stored generation written under an older deployment's approved
-	// set fails `publishedRecords` against this bundle after a code
-	// release. That is a rebase, not corruption: the baseline becomes
-	// the bundle itself and the stale row is replaced by the next
-	// verified generation. Any other validation failure still stops.
 	let current;
 	let rebased = false;
-	try {
-		current = await validated(row ? JSON.parse(row.payload) : approved, row?.generation);
-	} catch (error) {
-		if (!row || error?.message !== 'publication') throw error;
-		rebased = true;
-		current = await validated(approved);
+	if (rollback) {
+		// Rollback restores `previous_*`; the current row is only
+		// carried forward verbatim as the next rollback target, so its
+		// payload is never parsed or digest-checked — a corrupt
+		// current generation must not block the restore it exists to
+		// fix.
+		current = { records: null, generation: row?.generation };
+	} else {
+		// A stored generation written under an older deployment's
+		// approved set fails `publishedRecords` against this bundle
+		// after a code release. That is a rebase, not corruption: the
+		// baseline becomes the bundle itself and the stale row is
+		// replaced by the next verified generation. Any other
+		// validation failure still stops.
+		try {
+			current = await validated(row ? JSON.parse(row.payload) : approved, row?.generation);
+		} catch (error) {
+			if (!row || error?.message !== 'publication') throw error;
+			rebased = true;
+			current = await validated(approved);
+		}
 	}
 	stage = 'delivery';
 	// Rollback exists for the case where delivery does not serve the
@@ -184,7 +231,7 @@ export async function refresh({ read, ingest, publish, verify, rollback = false 
 	// the documented recovery unreachable. The D1 payload is still
 	// digest-validated, the write stays CAS-fenced, and the restored
 	// generation is verified after the commit.
-	if (!rollback) await verify(current.generation);
+	if (!rollback) await verify(await servedGeneration(row));
 	stage = rollback ? 'rollback' : 'ingest';
 	if (rollback && !row?.previous_generation) throw new Error('no previous generation');
 	const value = rollback ? JSON.parse(row.previous_payload) : await ingest(current.records);

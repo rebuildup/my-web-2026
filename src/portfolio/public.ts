@@ -1,13 +1,16 @@
 import { env } from 'cloudflare:workers';
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
+import { createAuditLogger } from '../logging/logger.ts';
 import { reviewedDestination } from './data/exhibit.ts';
 import { SlugSchema } from './data/schema.ts';
 import { homeWorks } from './data/selected.ts';
 import { createD1PortfolioLoader, publishedPortfolioLoader } from './load.ts';
 import { composeMediaUrl } from './media/assets.ts';
-import { publishedProjects, readPublication } from './notion/reader.ts';
+import { notionProjects, publishedProjects, readPublication } from './notion/reader.ts';
 import { withPublicErrorBoundary } from './public-errors.ts';
+
+const listLogger = createAuditLogger('portfolio.public');
 
 /**
  * TanStack Start server-function surface for the portfolio
@@ -57,7 +60,15 @@ function workLinkLabel(host: string, label: string | null) {
 // Read pins from the full public snapshot, independently of D1 pagination and ranking.
 export const listHomeWorks = createServerFn({ method: 'GET' }).handler(async () =>
 	withPublicErrorBoundary('list', async () =>
-		homeWorks(await publishedProjects(env.DB)).map(({ slug, title, media, summary, links }) => {
+		// A D1 read failure degrades this one call site to the bundled
+		// snapshot: the home works list keeps yesterday's entries
+		// rather than erroring the whole boundary for every visitor.
+		homeWorks(
+			await publishedProjects(env.DB).catch((err) => {
+				listLogger.error('list works publication read failed; serving bundled snapshot', err);
+				return notionProjects();
+			}),
+		).map(({ slug, title, media, summary, links }) => {
 			const cover =
 				media.find((m) => m.isCover && m.contentType.startsWith('image/')) ??
 				media.find((m) => m.contentType.startsWith('image/'));

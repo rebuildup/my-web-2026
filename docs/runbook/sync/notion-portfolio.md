@@ -79,13 +79,17 @@ D1 への世代書き込みを自分で扱う（env のメタデータは明示�
 `node scripts/sync/operations/portfolio.mjs --rollback --execute` を明示的に
 実行し、保持された前世代を復元する。配信が記録済み世代を返し続ける障害では
 前置の配信照合が rollback を止めない（rollback は前置照合を行わず、復元後の
-世代を post-commit で照合する）。
+世代を post-commit で照合する）。current 世代のラベルや payload が破損して
+いても rollback は `previous_*` の検証だけで進み、破損した current は
+verbatim で次の rollback 対象へ繰り越される。
 
 ### 1.3 コードリリースを跨ぐ世代の移行
 
 `portfolio_publication` の世代は、その時点の bundle が承認する record 集合に
 対してのみ有効である。コードリリースで承認済み集合・媒体情報・リンク宛先の
 規則が変わると、旧 deployment が書いた世代は `publishedRecords` に拒否される。
+リンク宛先の承認集合には `links` 行・`link` / `video` ブロックに加え、本文
+Markdown 内の inline link がレンダラと同じ lexer で正規化した宛先も含まれる。
 
 - **reader**: 拒否された世代は前世代→bundle の順に退避し、公開面は bundle の
   内容を配信し続ける。テーブル未作成・DB エラーは reader 側で握りつぶさない
@@ -93,10 +97,13 @@ D1 への世代書き込みを自分で扱う（env のメタデータは明示�
   空テーブル（行なし）は bundle をそのまま返す。
 - **writer**: 保存済み世代が現 bundle の規則に適合しない場合、次回実行で
   bundle を基準（baseline）へ rebase する。`previous_*` には bundle 基準を
-  seed し、規則に適合しない旧 payload を rollback 対象にしない。rebase 後の
-  行は通常経路に戻り、内容が bundle と同じでも 1 度だけ書き込んで治癒する
-  （結果は `published` + `rebased`）。digest 不整合など規則不適合以外の破損は
-  rebase せず失敗として通知する。
+  seed し、規則に適合しない旧 payload を rollback 対象にしない。rebase の
+  前置配信照合は reader が実際に配信する世代（current → previous → bundle
+  の退避順で最初に検証を通るもの）を対象にする。rebase 後の行は通常経路に
+  戻り、内容が bundle と同じでも 1 度だけ書き込んで治癒する
+  （結果は `published` + `rebased`）。digest 不整合は rebase せず失敗として
+  通知する — 規則不適合の payload でも、格納ラベルが payload 自身の
+  digest と一致しない場合は「旧世代」ではなく破損として扱う。
 - **移行の順序**: ① migration `0015_portfolio_publication.sql` を本番 D1 に
   適用 → ② reader を含むリリースを配備 → ③ `ops/current` を新しいタグへ切替。
   ②と③の間も旧タグの writer は旧 bundle の規則で動き続けるため、①より前に

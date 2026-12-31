@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { PORTFOLIO_LINK_KINDS } from '../data/schema.ts';
 import { FacetSchema, PORTFOLIO_FACETS, SlugSchema } from '../data/schema.ts';
+import { classifyHref, parseMarkdown } from '../markdown/lexer.ts';
+import type { MarkdownInline } from '../markdown/lexer.ts';
 
 /**
  * Notion CMS snapshot contract (Issue #765).
@@ -294,6 +296,78 @@ export function parseSnapshot(value: unknown): ReadSnapshot | null {
 }
 
 /**
+ * Schema-only parse of a `portfolio_publication` payload. Unlike
+ * `publishedRecords` this applies NO approval rules, so the caller can
+ * still compute `publicationDigest` over a payload the current
+ * deployment's rules reject — the digest is what separates "an old
+ * generation this release no longer approves" (rebase) from "a row
+ * whose label does not match its own content" (corruption).
+ */
+export function parsePublicationRecords(value: unknown): NotionRecord[] | null {
+	const result = z.array(NotionV2RecordSchema).safeParse(value);
+	return result.success ? result.data : null;
+}
+
+/**
+ * Link destinations reachable through a v2 record's Markdown body.
+ *
+ * `paragraph`, `quote` and `list` blocks render through
+ * `parseMarkdown` (`PortfolioBody.tsx`), so an inline `[text](url)`
+ * inside them produces a real anchor — the same destination class the
+ * `link` / `video` blocks carry, policed by the same approved-set
+ * rule in `publishedRecords`. `code` stays literal and `heading.text`
+ * is plain text in both render paths, so neither contributes.
+ */
+function inlineHrefs(inlines: readonly MarkdownInline[]): string[] {
+	const hrefs: string[] = [];
+	for (const node of inlines) {
+		if (node.kind === 'link') hrefs.push(node.href);
+		else if ('children' in node && node.children) hrefs.push(...inlineHrefs(node.children));
+	}
+	return hrefs;
+}
+
+function markdownHrefs(markdown: string): string[] {
+	const hrefs: string[] = [];
+	for (const block of parseMarkdown(markdown)) {
+		if (block.kind === 'list') {
+			for (const item of block.items) hrefs.push(...inlineHrefs(item));
+		} else if ('children' in block) {
+			hrefs.push(...inlineHrefs(block.children));
+		}
+	}
+	return hrefs;
+}
+
+/**
+ * Every Markdown link href a v2 body can render, extracted with the
+ * same lexer the renderer uses. List items are joined into the same
+ * source `PortfolioBody` builds (`- item` / `1. item` lines) so the
+ * parse sees identical input.
+ */
+function bodyMarkdownHrefs(body: readonly z.infer<typeof NotionBodyBlockSchema>[]): string[] {
+	const hrefs: string[] = [];
+	for (const block of body) {
+		if (block.type === 'paragraph') hrefs.push(...markdownHrefs(block.markdown));
+		else if (block.type === 'quote') hrefs.push(...markdownHrefs(`> ${block.markdown}`));
+		else if (block.type === 'list')
+			hrefs.push(
+				...markdownHrefs(
+					block.items.map((item, i) => `${block.ordered ? `${i + 1}.` : '-'} ${item}`).join('\n'),
+				),
+			);
+	}
+	return hrefs;
+}
+
+/**
+ * The origin `classifyHref` resolves relative Markdown hrefs against —
+ * the same default the body renderer uses (`Markdown.tsx`,
+ * `markdown/notion.ts`, ADR-0014).
+ */
+const PUBLIC_SITE_ORIGIN = 'https://rebuildup.dev';
+
+/**
  * Validate a D1 `portfolio_publication` payload against the approved
  * record set bundled in this deployment (Issue #1787).
  *
@@ -366,6 +440,14 @@ export function publishedRecords(
 		for (const block of base.body) {
 			if (block.type === 'link' || block.type === 'video') approvedDestinations.add(block.url);
 		}
+		// Inline Markdown links render as real anchors through the same
+		// lexer the body uses, so their normalized destinations join the
+		// approved set too — a refresh may move an approved link but
+		// never point it somewhere the bundle never carried.
+		for (const href of bodyMarkdownHrefs(base.body)) {
+			const verdict = classifyHref(href, PUBLIC_SITE_ORIGIN);
+			if (verdict.outcome === 'allowed') approvedDestinations.add(verdict.href);
+		}
 		for (const link of [
 			...record.links,
 			...record.body.filter((b) => b.type === 'link' || b.type === 'video'),
@@ -373,6 +455,15 @@ export function publishedRecords(
 			const u = new URL(link.url);
 			if (u.protocol !== 'https:' || u.username || u.password) return null;
 			if (!approvedDestinations.has(link.url)) return null;
+		}
+		// The candidate's own Markdown links go through the same gate,
+		// normalized the same way the approved set was built. A
+		// destination `classifyHref` blocks renders as inert visible
+		// text — it is not a destination, so it is not a refusal here.
+		for (const href of bodyMarkdownHrefs(record.body)) {
+			const verdict = classifyHref(href, PUBLIC_SITE_ORIGIN);
+			if (verdict.outcome !== 'allowed') continue;
+			if (!approvedDestinations.has(verdict.href)) return null;
 		}
 	}
 	return records;

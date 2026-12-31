@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { PROJECT_ROSTER } from '../../home/now/data/roster.ts';
 import { currentProjectsLoader } from '../../home/now/loader/run.ts';
-import { publishedProjects } from '../../portfolio/notion/reader.ts';
+import { notionProjects, publishedProjects } from '../../portfolio/notion/reader.ts';
 import { methodNotAllowed } from '../core/validation.ts';
 import { rateLimitRead } from '../middleware/rate-limit.ts';
 import {
@@ -112,7 +112,9 @@ githubProfileRouter.get('/card', rateLimitRead, async (c) => {
 		presencePayload,
 		expectedPresenceUserId: env.DISCORD_PRESENCE_USER_ID,
 		now: Date.now(),
-		projects: await publishedProjects(env.DB),
+		// A D1 read failure degrades to the bundled snapshot — the card
+		// keeps rendering yesterday's works rather than 500ing.
+		projects: await publishedProjects(env.DB).catch(() => notionProjects()),
 	});
 	const works = await embedWorkMedia(model.works, env.MEDIA);
 	const svg = renderProfileCardSvg({ ...model, works });

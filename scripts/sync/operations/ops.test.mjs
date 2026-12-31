@@ -317,6 +317,42 @@ describe('portfolio refresh publication', () => {
 		assert.notEqual(row.previous_generation, row.generation);
 	});
 
+	it('rollback stays reachable while delivery persistently serves the wrong generation', async () => {
+		const store = publicationStore();
+		const deps = {
+			read: store.read,
+			ingest: store.ingest,
+			publish: store.publish,
+			verify: store.verify,
+		};
+		const published = await refresh(deps);
+		assert.equal(published.result, 'published');
+		// Delivery keeps serving the pre-edit generation: every verify of
+		// the recorded generation fails, which is the incident rollback
+		// exists for.
+		const serving = await bundleDigest();
+		const staleVerify = async (generation) => {
+			if (generation !== serving) throw new Error('generation');
+		};
+		await assert.rejects(
+			refresh({
+				read: store.read,
+				ingest: (records) => records,
+				publish: store.publish,
+				verify: staleVerify,
+			}),
+			/generation/,
+		);
+		assert.equal(store.read().revision, 1);
+		const restored = await refresh({ ...deps, verify: staleVerify, rollback: true });
+		assert.equal(restored.result, 'restored');
+		assert.equal(restored.revision, 2);
+		assert.equal(restored.generation, serving);
+		const row = store.read();
+		assert.equal(row.generation, serving);
+		assert.equal(row.previous_generation, published.generation);
+	});
+
 	it('a captured stale UPDATE cannot undo later revisions, even across ABA', async () => {
 		const store = publicationStore();
 		const calls = [];

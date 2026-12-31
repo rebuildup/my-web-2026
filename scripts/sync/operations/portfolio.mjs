@@ -166,7 +166,12 @@ export async function refresh({ read, ingest, publish, verify, rollback = false 
 		throw new Error('revision');
 	const current = await validated(row ? JSON.parse(row.payload) : approved, row?.generation);
 	stage = 'delivery';
-	await verify(current.generation);
+	// Rollback exists for the case where delivery does not serve the
+	// recorded generation, so the pre-publish delivery check would make
+	// the documented recovery unreachable. The D1 payload is still
+	// digest-validated, the write stays CAS-fenced, and the restored
+	// generation is verified after the commit.
+	if (!rollback) await verify(current.generation);
 	stage = rollback ? 'rollback' : 'ingest';
 	if (rollback && !row?.previous_generation) throw new Error('no previous generation');
 	const value = rollback ? JSON.parse(row.previous_payload) : await ingest(current.records);

@@ -1,3 +1,4 @@
+import { useRouter } from '@tanstack/react-router';
 import { type ReactNode, useEffect, useState } from 'react';
 import { css } from '../../../../styled-system/css';
 import { SHARE_CONTROL_CHROME } from '../../../editorial/primitives/controls/compact-surfaces';
@@ -33,8 +34,8 @@ export function PageShareRow() {
 	const [copied, setCopied] = useState(false);
 	const [copyFailed, setCopyFailed] = useState(false);
 
-	// Same-route search changes re-render the parent. Back/forward and
-	// in-page anchors can also change the URL without a remount.
+	// A search can update the catalogue without rendering the closing band.
+	const router = useRouter({ warn: false });
 	const href = typeof window === 'undefined' ? null : window.location.href;
 	useEffect(() => {
 		if (!href) return;
@@ -44,13 +45,15 @@ export function PageShareRow() {
 			setCopyFailed(false);
 		};
 		update();
+		const unsubscribe = router?.subscribe('onResolved', update);
 		window.addEventListener('hashchange', update);
 		window.addEventListener('popstate', update);
 		return () => {
+			unsubscribe?.();
 			window.removeEventListener('hashchange', update);
 			window.removeEventListener('popstate', update);
 		};
-	}, [href]);
+	}, [href, router]);
 
 	useEffect(() => {
 		if (!copied) return;

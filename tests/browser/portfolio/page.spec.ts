@@ -145,6 +145,17 @@ test.describe('portfolio — list (/portfolio) — committed snapshot smoke', ()
 });
 
 test.describe('portfolio — detail (/portfolio/$slug)', () => {
+	for (const width of [390, 1280]) {
+		test(`legacy article fragments reach the published body at ${width}px`, async ({ page }) => {
+			await page.setViewportSize({ width, height: 900 });
+			for (const slug of ['ube-kosen-map', 'reel-2025', 'ugoita']) {
+				await page.goto(`/portfolio/${slug}#portfolio-section-body`);
+				const body = page.locator('#portfolio-section-body');
+				await expect(body).toBeInViewport();
+				await expect(body).toHaveAttribute('aria-label', '作品本文');
+			}
+		});
+	}
 	test('renders a published project with all first-viewport fields', async ({ page }) => {
 		// Issue #1781 — `ugoita` is a bundled-snapshot (Notion) record,
 		// so the assertion does not depend on local D1 seed rows. Its

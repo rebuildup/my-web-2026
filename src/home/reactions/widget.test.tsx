@@ -214,37 +214,129 @@ describe('ReactionsWidget', () => {
 });
 
 describe('deriveSlugFromPicker', () => {
-	it('picks the first valid slug-form name from the picker event', () => {
-		expect(deriveSlugFromPicker(clickEvent())).toBe('thumbs_up');
+	it('reuses the catalog slug bound to the clicked codepoint', () => {
+		// The seeded identity mapping wins over the `u_<unified>`
+		// canonical form — `thumbs_up` stays `thumbs_up`, so an old
+		// chip and a new pick of the same glyph share one reaction.
+		expect(deriveSlugFromPicker(clickEvent(), SEEDED_CATALOG)).toBe('thumbs_up');
 	});
 
-	it('skips names that contain invalid slug characters (hyphens, spaces)', () => {
+	it('prefers u_<unified> over picker names for an emoji the catalog does not know', () => {
+		// Picker names are SEARCH TAGS, not identities — see the
+		// distinct-glyphs case below for why the tag cannot be the
+		// first derivation.
 		const result = deriveSlugFromPicker(
-			clickEvent({
-				names: ['thumbs-up', 'thumbs up', 'thumbs_up'],
-			}),
-		);
-		expect(result).toBe('thumbs_up');
-	});
-
-	it('falls back to u_<unified> when no name fits the slug grammar', () => {
-		const result = deriveSlugFromPicker(
-			clickEvent({
-				unified: '1FAF6',
-				names: ['heart-hands', 'heart hands'],
-			}),
+			clickEvent({ emoji: '🫶', unified: '1FAF6', names: ['heart_hands', 'heart-hands'] }),
+			SEEDED_CATALOG,
 		);
 		expect(result).toBe('u_1faf6');
 	});
 
-	it('returns null when neither path yields a valid slug', () => {
+	it('keeps distinct glyphs distinct when their first search tag collides', () => {
+		// Issue #1489 reproduction: the picker lists `eye` as the first
+		// search tag for BOTH 😄 (1f604) and 😁 (1f601). Name-first
+		// derivation collapsed both clicks onto the slug `eye`, so the
+		// fourth distinct pick toggled an earlier reaction OFF instead
+		// of recording a new one.
+		const smile = deriveSlugFromPicker(
+			clickEvent({ emoji: '😄', unified: '1f604', names: ['eye', 'smile'] }),
+			SEEDED_CATALOG,
+		);
+		const beam = deriveSlugFromPicker(
+			clickEvent({ emoji: '😁', unified: '1f601', names: ['eye', 'beaming'] }),
+			SEEDED_CATALOG,
+		);
+		expect(smile).toBe('u_1f604');
+		expect(beam).toBe('u_1f601');
+		expect(smile).not.toBe(beam);
+	});
+
+	it('normalizes sequence dashes so supported sequences still derive a slug', () => {
+		const result = deriveSlugFromPicker(
+			clickEvent({ emoji: '👨🏻', unified: '1F468-1F3FB', names: ['man_tone1'] }),
+			SEEDED_CATALOG,
+		);
+		expect(result).toBe('u_1f468_1f3fb');
+	});
+
+	it('falls back to a valid picker name only when u_<unified> does not fit', () => {
+		// A ZWJ chain longer than the 16-char slug bound cannot use the
+		// canonical form; the first grammar-valid name keeps the
+		// sequence recordable.
+		const result = deriveSlugFromPicker(
+			clickEvent({
+				emoji: '👨‍👨‍👦',
+				unified: '1f468-200d-1f468-200d-1f466',
+				names: ['family-man-man-boy', 'family man man boy', 'family'],
+			}),
+			SEEDED_CATALOG,
+		);
+		expect(result).toBe('family');
+	});
+
+	it('skips a slug the catalog already assigns to a different glyph', () => {
+		const claimed: readonly CatalogEntry[] = [
+			{ slug: 'u_1f604', codepoint: '👿', enabled: true },
+			{ slug: 'eye', codepoint: '👁️', enabled: true },
+		];
+		const result = deriveSlugFromPicker(
+			clickEvent({ emoji: '😄', unified: '1f604', names: ['eye', 'smile'] }),
+			claimed,
+		);
+		expect(result).toBe('smile');
+	});
+
+	it('returns null for a glyph the catalog disabled, under any alias', () => {
+		// `u_1f604` is only the surface case: a curated-off glyph must
+		// not come back through a different name either.
+		const disabled: readonly CatalogEntry[] = [
+			{ slug: 'u_1f604', codepoint: '😄', enabled: false },
+		];
+		const result = deriveSlugFromPicker(
+			clickEvent({ emoji: '😄', unified: '1f604', names: ['smile'] }),
+			disabled,
+		);
+		expect(result).toBeNull();
+	});
+
+	it('does not collapse two distinct long-sequence glyphs onto one fallback slug', () => {
+		// Both family sequences overflow `u_<unified>`, so both fall
+		// back to the shared name `family`. The first pick minted the
+		// chip in-session; the second must refuse rather than toggle
+		// the first glyph's reaction.
+		const local = [{ kind: 'emoji' as const, value: 'family', count: 1, codepoint: '👨‍👨‍👦' }];
+		const result = deriveSlugFromPicker(
+			clickEvent({
+				emoji: '👨‍👩‍👦',
+				unified: '1f468-200d-1f469-200d-1f466',
+				names: ['family'],
+			}),
+			SEEDED_CATALOG,
+			local,
+		);
+		expect(result).toBeNull();
+	});
+
+	it('reuses a slug this session already minted for the same codepoint', () => {
+		const local = [{ kind: 'emoji' as const, value: 'unicorn', count: 1, codepoint: '🦄' }];
+		const result = deriveSlugFromPicker(
+			clickEvent({ emoji: '🦄', unified: '1f984', names: ['unicorn_face'] }),
+			SEEDED_CATALOG,
+			local,
+		);
+		expect(result).toBe('unicorn');
+	});
+
+	it('returns null when neither path yields a usable slug', () => {
 		// Synthetic: unified is too long to be a safe fallback.
 		const tooLongUnified = '1'.repeat(20);
 		const result = deriveSlugFromPicker(
 			clickEvent({
+				emoji: '❓',
 				unified: tooLongUnified,
 				names: ['has space', 'has-hyphen'],
 			}),
+			SEEDED_CATALOG,
 		);
 		expect(result).toBeNull();
 	});

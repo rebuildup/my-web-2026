@@ -103,6 +103,17 @@ const INTERACTIVE_TAGS = [
 /** The minimum number of Tab stops a walked surface must expose. */
 const MIN_TAB_STOPS = 5;
 
+/**
+ * The elements inside a container that can take the focus.
+ *
+ * Used for the dialog contract: a Tab target must be one of these,
+ * inside the dialog. The selector is the browser's own notion of a
+ * focusable element, minus the disabled ones (a disabled control
+ * cannot be focused, so including it would weaken the check).
+ */
+const FOCUSABLE_SELECTOR =
+	'a[href]:not([disabled]), button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 /** Whether the focus landed on a supporting element, i.e. was lost. */
 function isSupportingElement(stop: FocusStop): boolean {
 	return stop.tag === 'BODY' || stop.tag === 'HTML' || stop.tag === 'NONE';
@@ -258,6 +269,56 @@ async function walkWholeDocument(
 		wrapped: sameStop(first, stops[0]),
 		forward: isForwardOrder(stops),
 	};
+}
+
+/** Whether the focus is inside the dialog (the dialog element counts). */
+async function isFocusInside(dialog: Locator): Promise<boolean> {
+	return dialog.evaluate(
+		(element) => element === document.activeElement || element.contains(document.activeElement),
+	);
+}
+
+/**
+ * Whether the focused element is one of the dialog's own focusable
+ * elements.
+ *
+ * "The focus did not leave the dialog" alone is too weak: a dialog
+ * that is not modal may still hold the focus for a dozen Tab presses
+ * simply because it renders many focusable elements. The stronger
+ * claim is that every Tab target is a focusable element OF the dialog.
+ */
+async function isFocusOnDialogFocusable(dialog: Locator): Promise<boolean> {
+	return dialog.evaluate((element, selector) => {
+		const active = document.activeElement;
+		if (!active || active === document.body) return false;
+		if (!element.contains(active)) return false;
+		return Array.prototype.some.call(element.querySelectorAll(selector), (node) => node === active);
+	}, FOCUSABLE_SELECTOR);
+}
+
+/** Whether the dialog is a modal one (`showModal()`, not `show()`). */
+async function isModalDialog(dialog: Locator): Promise<boolean> {
+	return dialog.evaluate((element) => element.matches(':modal'));
+}
+
+/**
+ * Wait until the dialog renders at least one focusable element.
+ *
+ * The picker content is a lazily loaded chunk, so the dialog may be
+ * shown before it has any focusable child. Waiting for the content
+ * keeps the Tab assertions below from reading a half-rendered dialog.
+ */
+async function waitForDialogFocusable(dialog: Locator): Promise<void> {
+	await expect
+		.poll(
+			async () =>
+				dialog.evaluate(
+					(element, selector) => element.querySelectorAll(selector).length,
+					FOCUSABLE_SELECTOR,
+				),
+			{ timeout: 15_000 },
+		)
+		.toBeGreaterThan(0);
 }
 
 /** Tab until `target` holds the focus, or give up. */
@@ -423,7 +484,15 @@ test.describe('/about — mobile menu (Issue #394)', () => {
 			true,
 		);
 		await expect(toggle).toBeFocused();
-		await page.keyboard.press('Enter');
+		// An Enter that lands before hydration attaches the click handler
+		// is swallowed silently (dev server compiles the nav chunk on
+		// demand). Re-press until the panel opens, bounded so a genuine
+		// regression still fails.
+		for (let attempt = 0; attempt < 10; attempt += 1) {
+			await page.keyboard.press('Enter');
+			if ((await toggle.getAttribute('aria-expanded')) === 'true') break;
+			await page.waitForTimeout(500);
+		}
 		await expect(toggle).toHaveAttribute('aria-expanded', 'true');
 		await expect(panel).toBeVisible();
 
@@ -489,10 +558,115 @@ test.describe('/contact — the channel list (Issue #394)', () => {
 		// element" subject here. The fact is pinned explicitly: if a
 		// form is ever added, this assertion turns red, and only then
 		// does the input focus contract become a subject.
+		// The reaction picker's own search field lives inside its closed
+		// `<dialog>` and is not a page form field.
 		expect(
-			await page.locator('input, textarea, select').count(),
+			await page
+				.locator('input, textarea, select')
+				.evaluateAll((elements) => elements.filter((element) => !element.closest('dialog')).length),
 			'/contact is a static channel list — it must not grow a form without a focus contract',
 		).toBe(0);
+	});
+});
+
+/* ---------------------------------------------------------------------------
+ * The reaction picker and the independent consent explanation
+ * ------------------------------------------------------------------------- */
+
+test.describe('/ — the reactions picker dialog (Issue #394)', () => {
+	test('distinguish the reaction picker from consent and report an unavailable picker', async ({
+		page,
+	}) => {
+		await page.goto('/');
+		await expect(page.locator('[data-reactions-target]')).toBeVisible();
+		await expect(page.getByText('リアクションを読み込んでいます。')).toHaveCount(0);
+		const details = page.locator('dialog#analytics-consent-detail');
+		await expect(details).toHaveCount(1);
+		await expect(details).toHaveAttribute('aria-label', 'アクセス解析について');
+		await expect(details).toBeHidden();
+		const picker = page.locator('dialog[aria-label="Add a reaction"]');
+		await expect(
+			page.locator('dialog:not(#analytics-consent-detail):not([aria-label="Add a reaction"])'),
+		).toHaveCount(0);
+		const trigger = page.getByTestId('home-reactions-open-picker');
+		if ((await picker.count()) === 0) {
+			// A failed read must be announced. A missing widget or a
+			// pending skeleton is not a valid disabled state.
+			await expect(
+				page.getByText('現在、リアクションを利用できません。'),
+				'without the picker there must be the documented disabled marker, not a silent gap',
+			).toBeVisible();
+			await expect(trigger).toHaveCount(0);
+			return;
+		}
+
+		await expect(picker).toHaveCount(1);
+		await expect(picker).toBeHidden();
+		await expect(trigger).toBeVisible();
+	});
+
+	test('the picker dialog keeps the focus inside and returns it to the trigger on Escape', async ({
+		page,
+	}) => {
+		await page.goto('/');
+		await expect(page.locator('[data-reactions-target]')).toBeVisible();
+		await expect(page.getByText('リアクションを読み込んでいます。')).toHaveCount(0);
+		const trigger = page.getByTestId('home-reactions-open-picker');
+		if ((await trigger.count()) === 0) {
+			// No subject in this deployment (the dialog is not rendered).
+			// The test above already pins that the absence is a
+			// documented state; here the state is stated instead of
+			// skipping.
+			await expect(page.getByText('現在、リアクションを利用できません。')).toBeVisible();
+			return;
+		}
+
+		// Same guard as the retired production probe: a click landing
+		// before hydration is swallowed, so re-click until the dialog
+		// opens, bounded so a real regression still fails.
+		const dialog = page.locator('dialog[aria-label="Add a reaction"]');
+		for (let attempt = 0; attempt < 10 && !(await dialog.isVisible()); attempt += 1) {
+			await trigger.click();
+			await page.waitForTimeout(500);
+		}
+		await expect(dialog).toBeVisible();
+
+		// The dialog must be MODAL. A non-modal `<dialog>` (opened with
+		// `show()` instead of `showModal()`) keeps the page behind it
+		// reachable, so the "no keyboard trap" contract is a property of
+		// the modality, not of the element count inside the dialog.
+		expect(
+			await isModalDialog(dialog),
+			'the picker dialog must be modal (opened with showModal()), otherwise the page behind it stays keyboard-reachable (SC 2.1.2)',
+		).toBe(true);
+
+		await waitForDialogFocusable(dialog);
+
+		// Opening the dialog moves the focus into it (SC 2.1.2).
+		expect(
+			await isFocusInside(dialog),
+			'opening the dialog must move the focus into the dialog',
+		).toBe(true);
+
+		for (let index = 0; index < 12; index += 1) {
+			await page.keyboard.press('Tab');
+			expect(
+				await isFocusInside(dialog),
+				`the focus escaped the dialog after ${index + 1} Tab(s)`,
+			).toBe(true);
+			expect(
+				await isFocusOnDialogFocusable(dialog),
+				`the Tab target after ${index + 1} Tab(s) is not one of the dialog's own focusable elements`,
+			).toBe(true);
+		}
+
+		// Escape closes it and the focus goes back to the trigger.
+		await page.keyboard.press('Escape');
+		await expect(dialog).toBeHidden();
+		await expect(
+			trigger,
+			'the focus must return to the trigger that opened the dialog',
+		).toBeFocused();
 	});
 });
 
@@ -564,7 +738,12 @@ test.describe('negative control — mobile menu (Issue #394)', () => {
 		const nav = page.locator('nav[aria-label="Public"]');
 		const toggle = nav.locator('button[aria-controls]');
 
-		await toggle.click();
+		// Same hydration guard as the positive case above.
+		for (let attempt = 0; attempt < 10; attempt += 1) {
+			await toggle.click();
+			if ((await toggle.getAttribute('aria-expanded')) === 'true') break;
+			await page.waitForTimeout(500);
+		}
 		await expect(toggle).toHaveAttribute('aria-expanded', 'true');
 		await page.keyboard.press('Tab');
 

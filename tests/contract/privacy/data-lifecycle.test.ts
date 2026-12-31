@@ -8,6 +8,7 @@ import {
 import { getCount, recordHit } from '../../../src/http/access/counter.ts';
 import { DEDUP_WINDOW_MS } from '../../../src/http/access/schema.ts';
 import { aggregateByTarget, deleteReaction, putReaction } from '../../../src/http/reactions/api.ts';
+import { PUBLIC_COMPACT_DATA_NOTICE } from '../../../src/privacy/compact-notice.ts';
 import {
 	DELETION_REQUEST_CHANNEL,
 	findUnsupportedClaims,
@@ -220,8 +221,59 @@ describe('the served document publishes the registry and claims nothing more', (
 		);
 	}, 30_000);
 
-	it('keeps the notice reachable without rendering reactions, share controls or duplicate notices', async () => {
-		for (const path of ['/', '/about', '/contact', '/portfolio', '/links', '/tools']) {
+	it('every reaction surface mounts the widget once and points at the notice (Issue #370)', async () => {
+		// The widget can issue `mw_actor_id` and write a `reactions`
+		// row on each of these pages, so each one carries the one-line
+		// disclosure and a link to the dedicated privacy notice.
+		for (const path of ['/about', '/contact', '/portfolio', '/tools']) {
+			const html = await (await SELF.fetch(`https://example.com${path}`)).text();
+			expect(html.match(/data-reactions-target=/g), path).toHaveLength(1);
+			expect(html, path).toContain('data-privacy-notice="compact"');
+			expect(html.match(/data-page-closing=""/g), path).toHaveLength(1);
+			expect(html.match(/data-privacy-notice="compact"/g), path).toHaveLength(1);
+			expect(html.indexOf('data-page-closing=""'), path).toBeLessThan(
+				html.indexOf('data-privacy-notice="compact"'),
+			);
+			expect(html, path).toContain('href="/privacy#data-notice"');
+			expect(html, path).toContain(PUBLIC_COMPACT_DATA_NOTICE.statement);
+			expect(findUnsupportedClaims(html), path).toEqual([]);
+		}
+		// Home mounts the widget on the shared measure without a second
+		// closing band or a second notice — its footer already links the
+		// full notice.
+		const home = await (await SELF.fetch('https://example.com/')).text();
+		expect(home.match(/data-reactions-target="home-page"/g)).toHaveLength(1);
+		expect(home).not.toContain('data-page-closing=""');
+		expect(home).not.toContain('data-privacy-notice="compact"');
+		expect(home).toContain('href="/privacy"');
+		expect(home).not.toContain('data-lifecycle-id=');
+		// Issue #1490 moved the long notice to the dedicated /privacy
+		// surface; the cookie name lives there now.
+		const privacy = await (await SELF.fetch('https://example.com/privacy')).text();
+		expect(privacy).toContain('mw_actor_id');
+		expect(privacy).toContain('id="data-notice"');
+		expect(privacy).toMatch(/<details[^>]*open/);
+		expect(privacy).toContain('data-lifecycle-id=');
+	}, 60_000);
+
+	it('keeps non-reaction surfaces free of the widget, share controls and closing band', async () => {
+		// Non-vacuity: the probe below has to find all three marker
+		// classes — the widget attribute, the closing band + compact
+		// notice, and the share intent links — on a surface that
+		// legitimately carries them, or the negatives would prove
+		// nothing.
+		const positive = await (await SELF.fetch('https://example.com/about')).text();
+		expect(positive).toContain('data-reactions-target="about-page"');
+		expect(positive).toMatch(/data-page-closing=|data-privacy-notice="compact"/);
+		expect(positive).toMatch(/twitter\.com\/intent\/tweet|共有/);
+		for (const path of [
+			'/links',
+			'/privacy',
+			'/tools/text-counter',
+			'/portfolio/ugoita',
+			'/portfolio/ube-kosen-map',
+			'/portfolio/reel-2025',
+		]) {
 			const response = await SELF.fetch(`https://example.com${path}`);
 			expect(response.status, path).toBe(200);
 			const html = await response.text();
@@ -229,17 +281,8 @@ describe('the served document publishes the registry and claims nothing more', (
 			expect(markup, path).not.toMatch(
 				/data-reactions-target=|home-reactions-open-picker|data-page-closing=|data-privacy-notice="compact"|<(?:a|button)\b[^>]*(?:share|共有)|(?:twitter\.com|x\.com)\/intent\/(?:tweet|post)/i,
 			);
-			expect(markup, path).toContain(path === '/' ? 'href="/privacy"' : 'href="/"');
-			expect(markup, path).not.toContain('data-lifecycle-id=');
 			expect(findUnsupportedClaims(html), path).toEqual([]);
 		}
-		const response = await SELF.fetch('https://example.com/privacy');
-		expect(response.status).toBe(200);
-		const privacy = await response.text();
-		expect(privacy).toContain('mw_actor_id');
-		expect(privacy).toContain('id="data-notice"');
-		expect(privacy).toMatch(/<details[^>]*open/);
-		expect(privacy).toContain('data-lifecycle-id=');
 	}, 60_000);
 });
 

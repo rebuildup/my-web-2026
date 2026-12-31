@@ -5,13 +5,20 @@ import { getContactChannels } from '../contact/load.ts';
 import { ContactPage } from '../contact/page.tsx';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
+import { PageClosing } from '../editorial/primitives/blocks/PageClosing.tsx';
+import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
+import { loadPageReactions } from '../home/public.ts';
+import { PageReactions } from '../home/reactions/widget.tsx';
+
+export const CONTACT_REACTIONS_TARGET = 'contact-page';
 
 // Compose the public profile directory and the narrower contact choice here.
 export const Route = createFileRoute('/contact')({
 	loader: async () => {
 		const { channels: choices } = await getContactChannels();
 		const channels = resolveContactProfiles(choices, ABOUT_LINKS);
-		return { channels };
+		const reactions = loadPageReactions(CONTACT_REACTIONS_TARGET);
+		return { channels, reactions };
 	},
 	head: ({ loaderData }) => {
 		const title = 'お問い合わせ / Contact — rebuildup.dev';
@@ -34,12 +41,16 @@ export const Route = createFileRoute('/contact')({
 });
 
 function ContactRoute() {
-	const { channels } = Route.useLoaderData();
+	const { channels, reactions } = Route.useLoaderData();
 	return (
 		<>
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
 			<ContactPage channels={channels} />
+			<PageClosing
+				reactions={<PageReactions target={CONTACT_REACTIONS_TARGET} data={reactions} />}
+				notice={<PrivacyNoticeCompact />}
+			/>
 		</>
 	);
 }

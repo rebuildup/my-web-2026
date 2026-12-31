@@ -1,4 +1,5 @@
 import { type Page, expect, test } from '@playwright/test';
+import snapshot from '../../../src/portfolio/notion/snapshot.json' with { type: 'json' };
 
 const gallery = '[data-portfolio-view]';
 const hub = 'nav[aria-label="見方 / Views"]';
@@ -9,6 +10,33 @@ async function ready(page: Page, path = '/portfolio') {
 	expect(response?.status()).toBe(200);
 	await expect(page.getByTestId('analytics-consent')).toBeVisible();
 }
+
+test('share destinations follow a catalogue search and back navigation', async ({ page }) => {
+	await ready(page);
+	await page.getByTestId('analytics-consent-deny').click();
+	const start = page.url();
+	const links = page.locator('[data-reactions-target="portfolio-list"] a[aria-label$="で共有"]');
+	const expectDestinations = async (url: string) => {
+		await expect
+			.poll(() =>
+				links.evaluateAll((anchors) =>
+					anchors.map((anchor) => {
+						const params = new URL((anchor as HTMLAnchorElement).href).searchParams;
+						return params.get('url') ?? params.get('u');
+					}),
+				),
+			)
+			.toEqual([url, url, url]);
+	};
+	await expectDestinations(start);
+	await page.getByRole('searchbox', { name: '作品名' }).fill('REEL');
+	await page.getByRole('button', { name: '検索', exact: true }).click();
+	await expect(page).toHaveURL(`${start}?q=REEL`);
+	await expectDestinations(page.url());
+	await page.goBack();
+	await expect(page).toHaveURL(start);
+	await expectDestinations(start);
+});
 
 for (const width of [320, 390]) {
 	test(`a visitor can read and submit the enlarged search at ${width}px`, async ({ page }) => {
@@ -190,3 +218,162 @@ test('Development shows identifiable sources, Video distinguishes a detail from 
 	await expect(detail.locator('figure iframe')).toHaveCount(0);
 	await expect(page.locator('main iframe')).toHaveCount(0);
 });
+
+for (const [width, failures] of [
+	[390, 1],
+	[1280, 2],
+] as const) {
+	test(`the development work survives a failed catalogue read on Back at ${width}px`, async ({
+		page,
+	}) => {
+		test.setTimeout(60_000);
+		await page.setViewportSize({ width, height: 900 });
+		await ready(page, '/portfolio?view=development&q=宇部');
+		await page.getByTestId('analytics-consent-deny').click();
+		const start = page.url();
+		const href = '/portfolio/ube-kosen-map';
+		const work = page.locator(
+			'[data-portfolio-view="development"] h2 a[href="/portfolio/ube-kosen-map"]',
+		);
+		await expect(work).toHaveText('宇部高専キャンパスマップ');
+		await page.evaluate(() => document.fonts.ready);
+		await work.evaluate((link) => link.scrollIntoView({ block: 'center', behavior: 'instant' }));
+		const top = () => work.evaluate((link) => link.getBoundingClientRect().top);
+		const before = await top();
+		await work.click();
+		await expect(page).toHaveURL(new URL(href, start).href);
+		await expect(page.locator('main h1').first()).toHaveText('宇部高専キャンパスマップ');
+		let attempts = 0;
+		const catalogue = (url: URL) =>
+			url.pathname.includes('_serverFn') && decodeURIComponent(url.search).includes('cursor');
+		await page.route(catalogue, async (route) => {
+			expect(route.request().method()).toBe('GET');
+			if (++attempts > failures) return route.continue();
+			return route.fulfill({
+				status: 503,
+				contentType: 'text/plain',
+				body: 'upstream-test-marker',
+			});
+		});
+		const finished = page.waitForResponse(
+			(response) => catalogue(new URL(response.url())) && attempts === 2,
+		);
+		await page.goBack({ waitUntil: 'domcontentloaded' });
+		await expect(page).toHaveURL(start);
+		// Cached markup can briefly show the right work before a 503 replaces
+		// the entire page. Inspect it only after the new request completes.
+		await expect.poll(() => attempts, { timeout: 10_000 }).toBe(2);
+		const response = await finished;
+		expect(response.status()).toBe(failures === 1 ? 200 : 503);
+		// The unavailable gateway body is deliberately cancelled. The alert
+		// below is its terminal state. A successful response must finish.
+		if (failures === 1) await response.finished();
+		if (failures === 2) {
+			const retry = page.getByRole('button', { name: '再試行する', exact: true });
+			await expect(retry).toBeVisible();
+			await expect(page.getByRole('main')).toHaveCount(1);
+			await expect(page.locator('main h1')).toHaveText(['制作物']);
+			await expect(page.locator('[data-catalogue]')).toHaveCount(0);
+			await expect(page.getByRole('alert')).toContainText(
+				'「開発」の作品一覧を読み込めませんでした。',
+			);
+			await expect(work).toHaveCount(0);
+			await expect(page.locator('body')).not.toContainText('upstream-test-marker');
+			await retry.press('Enter');
+			await expect(work).toBeFocused();
+			await expect(page.getByRole('main')).toHaveCount(1);
+			await expect(page.locator('main h1')).toHaveText(['制作物']);
+		}
+		await expect(work).toHaveText('宇部高専キャンパスマップ');
+		await expect(page.locator(`${hub} a[aria-current]`).filter({ hasText: '開発' })).toBeVisible();
+		await expect(page).toHaveURL(start);
+		await expect.poll(async () => Math.abs((await top()) - before)).toBeLessThanOrEqual(8);
+		await expect(work).toBeInViewport();
+		expect(attempts).toBe(failures === 2 ? 3 : 2);
+		await work.press('Enter');
+		await expect(page).toHaveURL(new URL(href, start).href);
+		await expect(page.locator('main h1').first()).toHaveText('宇部高専キャンパスマップ');
+	});
+}
+
+// A fixed window.scrollY midway through a list cannot detect a shorter
+// document clamping the saved position while a footer request is pending.
+for (const width of [390, 1280]) {
+	test(`returning at the end of Video keeps the last work and Share in place through a failed read at ${width}px`, async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width, height: 900 });
+		await ready(page, '/portfolio?view=video');
+		await page.getByTestId('analytics-consent-deny').click();
+		const panel = page.locator('[data-reactions-target="portfolio-list"]');
+		await expect(
+			panel
+				.getByTestId('home-reactions-open-picker')
+				.or(panel.getByText('現在、リアクションを利用できません。')),
+		).toBeVisible();
+		const tile = page
+			.locator('[data-portfolio-view="video"] > li:last-of-type a[href^="/portfolio/"]')
+			.first();
+		await expect(tile).toBeVisible();
+		const href = await tile.getAttribute('href');
+		const title = snapshot.records.find((work) => href === `/portfolio/${work.slug}`)?.title;
+		if (!href || !title) throw new Error('Unknown final video');
+		const start = page.url();
+		await page.evaluate(async () => {
+			await document.fonts.ready;
+			scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+		});
+		await expect
+			.poll(() =>
+				page.evaluate(() => document.documentElement.scrollHeight - scrollY - innerHeight),
+			)
+			.toBeLessThan(2);
+		const top = () => tile.evaluate((el) => el.getBoundingClientRect().top);
+		const oldTop = await top();
+		const onTile = await tile.evaluate((el) => {
+			const r = el.getBoundingClientRect();
+			return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+		});
+		expect(onTile).toBe(true);
+		await tile.click();
+		await expect(page).toHaveURL(new URL(href, start).href);
+		await expect(page.locator('main h1').first()).toHaveText(title);
+		let release = () => {};
+		const gate = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		await page.route(
+			(url) => url.search.includes('portfolio-list'),
+			async (route) => {
+				await gate;
+				await route.abort();
+			},
+		);
+		try {
+			await page.goBack({ waitUntil: 'domcontentloaded' });
+			await expect(page).toHaveURL(start);
+			await expect(page.getByText('リアクションを読み込んでいます。')).toBeVisible();
+			await expect(tile).toHaveAttribute('href', href);
+			// Measure after layout and history restoration, before resolving the delayed request.
+			await page.evaluate(
+				() =>
+					new Promise<void>((resolve) =>
+						requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+					),
+			);
+			expect(Math.abs((await top()) - oldTop)).toBeLessThanOrEqual(8);
+			const share = panel.getByRole('button', { name: 'リンクをコピー' });
+			await share.focus();
+			await expect(share).toBeFocused();
+			release();
+			await expect(panel.getByText('現在、リアクションを利用できません。')).toBeVisible();
+			await expect(share).toBeFocused();
+			await expect(panel.getByTestId('home-reactions-open-picker')).toHaveCount(0);
+			const shareUrl = await panel.getByRole('link', { name: 'Xで共有' }).getAttribute('href');
+			expect(new URL(shareUrl ?? '').searchParams.get('url')).toBe(start);
+			expect(Math.abs((await top()) - oldTop)).toBeLessThanOrEqual(8);
+		} finally {
+			release();
+		}
+	});
+}

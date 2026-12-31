@@ -362,7 +362,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 						<PortfolioEvidenceNotice evidenceStatus={project.evidenceStatus} />
 					</PageSection>
 					{hasOrderedBody && project.bodyBlocks ? (
-						<PageSection label="作品本文" name="prose">
+						<PageSection id="portfolio-section-body" label="作品本文" name="prose">
 							<PortfolioBody blocks={project.bodyBlocks} media={project.media} />
 						</PageSection>
 					) : null}

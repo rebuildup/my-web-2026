@@ -29,10 +29,21 @@ for (const width of [390, 768, 834, 1280, 1440]) {
 		test.setTimeout(60_000);
 		await page.setViewportSize({ width, height: 900 });
 		let home: number[] = [];
-		for (const [path] of surfaces) {
+		for (const [path, target] of surfaces) {
 			await test.step(path, async () => {
 				const response = await page.goto(path, { waitUntil: 'domcontentloaded' });
 				expect(response?.status()).toBe(200);
+				const widget = page.locator('[data-reactions-target]');
+				await expect(widget).toHaveCount(1);
+				await expect(widget).toHaveAttribute('data-reactions-target', target);
+				// The streamed element can exist inside a hidden React boundary.
+				// Neither it nor a blank wrapper is a visible response to a visitor.
+				await expect(widget).toBeVisible();
+				await expect(
+					widget
+						.getByRole('button', { name: 'リアクションを追加', exact: true })
+						.or(widget.getByText('現在、リアクションを利用できません。', { exact: true })),
+				).toBeVisible();
 				await page.evaluate(() => document.fonts.ready);
 				await expect(page.getByRole('main')).toHaveCount(1);
 				if (path === '/') {
@@ -76,6 +87,13 @@ for (const width of [390, 768, 834, 1280, 1440]) {
 						await edges(page.locator('nav[aria-label="Public"] [data-container-variant]').first()),
 					).toEqual(home);
 					expect(await edges(page.locator('nav[aria-label="パンくず"] ol'))).toEqual(home);
+					const closing = page.locator('[data-page-closing]');
+					await expect(closing.locator('[data-reactions-target]')).toHaveCount(1);
+					const notice = closing.locator('[data-privacy-notice="compact"]');
+					const details = notice.getByRole('link', { name: 'データと保持期間', exact: true });
+					await expect(details).toBeVisible();
+					await expect(details).toHaveAttribute('href', '/privacy#data-notice');
+					expect(await edges(notice)).toEqual(home);
 					if (path === '/portfolio' || path === '/tools') {
 						const gallery =
 							path === '/portfolio'
@@ -86,6 +104,9 @@ for (const width of [390, 768, 834, 1280, 1440]) {
 						expect(left + right).toBe(home[0] + home[1]);
 					}
 				}
+				const box = await widget.boundingBox();
+				if (!box) throw new Error(`No reaction controls on ${path}`);
+				expect([Math.round(box.x), Math.round(box.x + box.width)]).toEqual(home);
 				expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
 					width,
 				);
@@ -131,4 +152,124 @@ test('the public header keeps every destination reachable at the tablet boundary
 			width,
 		);
 	}
+});
+test('enlarged reactions keep the picker usable or explain why only sharing is available', async ({
+	page,
+}) => {
+	test.setTimeout(90000);
+	await page.setViewportSize({ width: 320, height: 900 });
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.goto('/about', { waitUntil: 'domcontentloaded' });
+	await page.getByTestId('analytics-consent-deny').click();
+	await page.evaluate(() => {
+		document.documentElement.style.fontSize = '200%';
+	});
+	await page.evaluate(() => document.fonts.ready);
+	const target = page.locator('[data-reactions-target="about-page"]');
+	const trigger = target.getByRole('button', { name: 'リアクションを追加', exact: true });
+	// An unconfigured reader receives an explicit unavailable state. A
+	// missing widget, a false zero or a vanished trigger is never sufficient.
+	const unavailable = target.getByText('現在、リアクションを利用できません。', { exact: true });
+	await expect(trigger.or(unavailable)).toBeVisible();
+	if (await unavailable.isVisible()) {
+		await expect(trigger).toHaveCount(0);
+		await expect(target.getByText('まだ反応はありません。')).toHaveCount(0);
+		const copy = target.getByRole('button', { name: 'リンクをコピー', exact: true });
+		await expect(copy).toBeVisible();
+		await copy.focus();
+		await expect(copy).toBeFocused();
+		await expect(copy).toBeInViewport({ ratio: 0.99 });
+		await expect(unavailable).toBeInViewport({ ratio: 0.99 });
+		expect(
+			await target.evaluate((e) => {
+				const { left, right } = e.getBoundingClientRect();
+				return (
+					left >= 0 &&
+					right <= innerWidth &&
+					Array.from(e.querySelectorAll('p, button, a')).every((item) => {
+						const r = item.getBoundingClientRect();
+						return r.left >= left - 1 && r.right <= right + 1;
+					})
+				);
+			}),
+		).toBe(true);
+		return;
+	}
+	await expect(unavailable).toHaveCount(0);
+	await trigger.scrollIntoViewIfNeeded();
+	await expect(trigger).toBeInViewport({ ratio: 0.99 });
+	expect(
+		await trigger.evaluate((el) => {
+			const column = el.closest('[data-reactions-target]')?.getBoundingClientRect();
+			const r = el.getBoundingClientRect();
+			const letters = Array.from(el.querySelectorAll('[data-btn-char]')).map((c) =>
+				c.getBoundingClientRect(),
+			);
+			return (
+				column &&
+				r.left >= column.left - 1 &&
+				r.right <= column.right + 1 &&
+				letters.length > 0 &&
+				letters.every(
+					(c) =>
+						c.left >= r.left - 1 &&
+						c.right <= r.right + 1 &&
+						c.top >= r.top - 1 &&
+						c.bottom <= r.bottom + 1,
+				)
+			);
+		}),
+	).toBe(true);
+	await trigger.press('Enter');
+	const picker = page.getByRole('dialog', { name: 'Add a reaction' });
+	await expect(picker).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(picker).toBeHidden();
+	await expect(trigger).toBeFocused();
+});
+
+test('Home keeps keyboard focus on the same reaction while scripts arrive', async ({ page }) => {
+	test.setTimeout(60_000);
+	await page.setViewportSize({ width: 390, height: 900 });
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	let release = () => {};
+	const scripts = new Promise<void>((resolve) => {
+		release = resolve;
+	});
+	await page.route('**/*', async (route) => {
+		if (route.request().resourceType() === 'script') await scripts;
+		await route.continue();
+	});
+	const card = page.locator('[data-reactions-target="home-page"]');
+	const trigger = card.getByRole('button', { name: 'リアクションを追加', exact: true });
+	const unavailable = card.getByText('現在、リアクションを利用できません。', { exact: true });
+	let enabled = false;
+	try {
+		await page.goto('/', { waitUntil: 'commit' });
+		await expect(trigger.or(unavailable)).toBeVisible({ timeout: 15_000 });
+		enabled = await trigger.isVisible();
+		if (enabled) {
+			await trigger.focus();
+			await expect(trigger).toBeFocused();
+		}
+	} finally {
+		release();
+	}
+	// Sharing depends on the hydrated address. A visible SSR button alone
+	// cannot prove that the visitor can keep using their keyboard.
+	await expect(card.getByRole('button', { name: 'リンクをコピー' })).toBeVisible({
+		timeout: 20_000,
+	});
+	if (!enabled) {
+		await expect(unavailable).toBeVisible();
+		await expect(trigger).toHaveCount(0);
+		return;
+	}
+	await expect(trigger).toBeFocused();
+	await page.keyboard.press('Enter');
+	const picker = page.getByRole('dialog', { name: 'Add a reaction' });
+	await expect(picker).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(picker).toBeHidden();
+	await expect(trigger).toBeFocused();
 });

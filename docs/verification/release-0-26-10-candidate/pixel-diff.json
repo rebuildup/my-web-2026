@@ -1,0 +1,189 @@
+{
+ "candidate": "shots-02610-candidate-v2",
+ "prod": "shots-02610-prod-v2",
+ "method": "PIL ImageChops.difference, per-channel max>16",
+ "rows": [
+  {
+   "file": "1280-about.png",
+   "diff_px": 4368,
+   "diff_pct": 0.249,
+   "bbox": [
+    265,
+    1081,
+    1041,
+    1184
+   ]
+  },
+  {
+   "file": "1280-contact.png",
+   "diff_px": 3937,
+   "diff_pct": 0.342,
+   "bbox": [
+    228,
+    567,
+    351,
+    654
+   ]
+  },
+  {
+   "file": "1280-home.png",
+   "diff_px": 56555,
+   "diff_pct": 1.355,
+   "bbox": [
+    65,
+    7,
+    1215,
+    3027
+   ]
+  },
+  {
+   "file": "1280-links.png",
+   "diff_px": 0,
+   "diff_pct": 0.0,
+   "bbox": null
+  },
+  {
+   "file": "1280-portfolio.png",
+   "diff_px": 3933,
+   "diff_pct": 0.341,
+   "bbox": [
+    228,
+    625,
+    351,
+    712
+   ]
+  },
+  {
+   "file": "1280-privacy.png",
+   "diff_px": 0,
+   "diff_pct": 0.0,
+   "bbox": null
+  },
+  {
+   "file": "1280-proj-reel-2025.png",
+   "diff_px": 0,
+   "diff_pct": 0.0,
+   "bbox": null
+  },
+  {
+   "file": "1280-proj-ube-kosen-map.png",
+   "diff_px": 0,
+   "diff_pct": 0.0,
+   "bbox": null
+  },
+  {
+   "file": "1280-proj-ugoita.png",
+   "diff_px": 0,
+   "diff_pct": 0.0,
+   "bbox": null
+  },
+  {
+   "file": "1280-rej-ido-bata-server-bot.png",
+   "diff_px": 0,
+   "diff_pct": 0.0,
+   "bbox": null
+  },
+  {
+   "file": "1280-tools.png",
+   "diff_px": 6592,
+   "diff_pct": 0.572,
+   "bbox": [
+    228,
+    454,
+    1041,
+    614
+   ]
+  },
+  {
+   "file": "390-about.png",
+   "diff_px": 0,
+   "diff_pct": 0.0,
+   "bbox": null
+  },
+  {
+   "file": "390-contact.png",
+   "diff_px": 427,
+   "diff_pct": 0.115,
+   "bbox": [
+    19,
+    717,
+    67,
+    736
+   ]
+  },
+  {
+   "file": "390-home.png",
+   "diff_px": 32322,
+   "diff_pct": 2.574,
+   "bbox": [
+    7,
+    9,
+    380,
+    2830
+   ]
+  },
+  {
+   "file": "390-links.png",
+   "diff_px": 0,
+   "diff_pct": 0.0,
+   "bbox": null
+  },
+  {
+   "file": "390-portfolio.png",
+   "diff_px": 864,
+   "diff_pct": 0.209,
+   "bbox": [
+    7,
+    844,
+    79,
+    871
+   ]
+  },
+  {
+   "file": "390-privacy.png",
+   "diff_px": 0,
+   "diff_pct": 0.0,
+   "bbox": null
+  },
+  {
+   "file": "390-proj-reel-2025.png",
+   "diff_px": 0,
+   "diff_pct": 0.0,
+   "bbox": null
+  },
+  {
+   "file": "390-proj-ube-kosen-map.png",
+   "diff_px": 110655,
+   "diff_pct": 12.488,
+   "bbox": [
+    18,
+    1518,
+    372,
+    1983
+   ]
+  },
+  {
+   "file": "390-proj-ugoita.png",
+   "diff_px": 0,
+   "diff_pct": 0.0,
+   "bbox": null
+  },
+  {
+   "file": "390-rej-ido-bata-server-bot.png",
+   "diff_px": 0,
+   "diff_pct": 0.0,
+   "bbox": null
+  },
+  {
+   "file": "390-tools.png",
+   "diff_px": 1425,
+   "diff_pct": 0.433,
+   "bbox": [
+    7,
+    486,
+    79,
+    537
+   ]
+  }
+ ]
+}

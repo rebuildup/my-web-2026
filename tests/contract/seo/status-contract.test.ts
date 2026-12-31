@@ -8,6 +8,10 @@ import {
 	surfaceFromHtml,
 } from '../../../scripts/_seo/status-contract.mjs';
 import { CANONICAL_ORIGIN } from '../../../scripts/lib/runtime/boundary.mjs';
+import { loadAbout } from '../../../src/about/render/load.ts';
+import { isPublishedProject } from '../../../src/i18n/router/publication.ts';
+import { parseSnapshot, publicationDigest } from '../../../src/portfolio/notion/contract.ts';
+import snapshotDocument from '../../../src/portfolio/notion/snapshot.json';
 import { REACTIONS_MIGRATIONS } from '../../support/reactions-schema.ts';
 import { applyPortfolioSchema, seedPortfolioRow } from '../fixtures/portfolio-d1.ts';
 
@@ -113,6 +117,53 @@ beforeAll(async () => {
 	// that alone can exceed the default 5 s per-test budget.
 	await SELF.fetch(`${WORKER}/tools`, { redirect: 'manual' });
 }, 60_000);
+
+it('serves the same approved edit across public portfolio consumers', async () => {
+	const source = parseSnapshot(snapshotDocument);
+	if (!source) throw new Error('invalid fixture');
+	const title = 'PublicationProbe1787';
+	const records = source.records
+		.filter((r) => isPublishedProject(r.slug))
+		.map((r) =>
+			r.slug === PUBLISHED_SLUG && 'body' in r
+				? {
+						...r,
+						title,
+						summary: 'PublicationSummary1787',
+						body: [...r.body, { type: 'paragraph' as const, markdown: 'PublicationBody1787' }],
+					}
+				: r,
+		);
+	const generation = await publicationDigest(records);
+	await env.DB.prepare(
+		'INSERT INTO portfolio_publication(id,revision,generation,payload,published_at) VALUES (1,1,?,?,?)',
+	)
+		.bind(generation, JSON.stringify(records), new Date().toISOString())
+		.run();
+	for (const path of ['/', '/about', '/portfolio', `/portfolio/${PUBLISHED_SLUG}`]) {
+		const response = await SELF.fetch(WORKER + path);
+		expect(response.status, path).toBe(200);
+		const html = await response.text();
+		const visible = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+		if (path === '/about') {
+			// The pool has no media base, so verify the card data before rendering.
+			const profile = await loadAbout(env);
+			expect(profile.experienceUnavailable).toBe(false);
+			expect(profile.experience.find((project) => project.slug === PUBLISHED_SLUG)?.title).toBe(
+				title,
+			);
+			expect(visible, path).toContain('about-works');
+			continue;
+		}
+		expect(visible, path).toContain(title);
+		if (path === `/portfolio/${PUBLISHED_SLUG}`) {
+			expect(visible).toContain('PublicationBody1787');
+			expect(visible).toContain(`name="portfolio-generation" content="${generation}"`);
+			expect(visible).toContain(`property="og:title" content="${title}"`);
+			expect(visible).toContain('PublicationSummary1787');
+		}
+	}
+}, 30000);
 
 /** Public documents: 200, indexable, and never a failure surface. */
 describe('public documents answer 200 and stay indexable (#419)', () => {

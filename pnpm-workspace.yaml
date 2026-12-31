@@ -119,5 +119,6 @@ overrides:
   # patched CLI calls under Node >=22 (Issues #1430, #1437).
   tar: 8.1.5
   # Keep the shared 8.x tooling dependency patched for GHSA-37g9-w4hg-h9qr,
-  # GHSA-rx28-c24h-x234 and GHSA-w7p6-25gg-jppr (Issues #1430, #1808).
-  ws: 8.23.2
+  # GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr, GHSA-25qv-j4h4-x525 and
+  # GHSA-8862-65x6-997w (Issues #1430, #1808).
+  ws: 8.23.4

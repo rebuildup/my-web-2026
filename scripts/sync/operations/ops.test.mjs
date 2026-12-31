@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { afterEach, describe, it } from 'node:test';
 import {
@@ -10,7 +10,7 @@ import {
 	publishedRecords,
 } from '../../../src/portfolio/notion/contract.ts';
 import { acquireSyncLock, isTransientStatus, pushWithRetry } from './ops.mjs';
-import { refresh, scheduledSlot } from './portfolio.mjs';
+import { publicationStatus, refresh, runSlot, scheduledSlot } from './portfolio.mjs';
 
 const dirs = [];
 function lockPath() {
@@ -544,5 +544,261 @@ describe('portfolio refresh publication', () => {
 		assert.equal(retry.result, 'unchanged');
 		assert.equal(retry.revision, 1);
 		assert.ok(calls > before, 'retry must re-verify the live generation');
+	});
+});
+
+describe('runSlot scheduling', () => {
+	const statusJson = (scratch) =>
+		JSON.parse(readFileSync(join(scratch, 'portfolio-status.json'), 'utf8'));
+	const markerPath = (scratch) => join(scratch, 'portfolio-failure');
+	const SLOT_ONE = new Date('2026-01-02T00:40:00.000Z'); // slot 2026-01-02T00:25Z
+	const SLOT_TWO = new Date('2026-01-02T12:40:00.000Z'); // slot 2026-01-02T12:25Z
+
+	it('notifies once across repeated failures, then recovers and skips the slot', async () => {
+		const scratch = dirname(lockPath());
+		const notes = [];
+		let fail = true;
+		let calls = 0;
+		const deps = () => ({
+			scratch,
+			execute: true,
+			now: SLOT_ONE,
+			runRefresh: async () => {
+				calls += 1;
+				if (fail) throw new Error('ingest down');
+				return { result: 'published', revision: 1, generation: 'gen-1' };
+			},
+			notify: async (stage) => {
+				notes.push(stage);
+			},
+		});
+		assert.equal(await runSlot(deps()), 1);
+		assert.equal(await runSlot(deps()), 1);
+		assert.equal(notes.length, 1, 'the failure marker suppresses a second alert');
+		assert.equal(calls, 2);
+		assert.equal(existsSync(markerPath(scratch)), true);
+
+		fail = false;
+		assert.equal(await runSlot(deps()), 0);
+		assert.equal(calls, 3);
+		assert.equal(existsSync(markerPath(scratch)), false, 'success clears the marker');
+		const status = statusJson(scratch);
+		assert.equal(status.result, 'published');
+		assert.equal(status.lastChange.result, 'published');
+		assert.equal(status.lastChange.revision, 1);
+		assert.equal(status.lastChange.generation, 'gen-1');
+		assert.equal(status.lastChange.slot, scheduledSlot(SLOT_ONE));
+
+		assert.equal(await runSlot(deps()), 0);
+		assert.equal(calls, 3, 'an already checked slot does no work');
+		assert.equal(notes.length, 1);
+	});
+
+	it('a no-op slot retains the last verified change', async () => {
+		const scratch = dirname(lockPath());
+		const deps = (now, result) => ({
+			scratch,
+			execute: true,
+			now,
+			runRefresh: async () => result,
+			notify: async () => {},
+		});
+		assert.equal(
+			await runSlot(deps(SLOT_ONE, { result: 'published', revision: 1, generation: 'gen-1' })),
+			0,
+		);
+		const first = statusJson(scratch);
+		assert.equal(
+			await runSlot(deps(SLOT_TWO, { result: 'unchanged', revision: 1, generation: 'gen-1' })),
+			0,
+		);
+		const status = statusJson(scratch);
+		assert.equal(status.result, 'unchanged');
+		assert.equal(status.slot, scheduledSlot(SLOT_TWO));
+		assert.equal(status.lastChange.result, 'published');
+		assert.equal(status.lastChange.generation, 'gen-1');
+		assert.equal(status.lastChange.revision, 1);
+		assert.equal(status.lastChange.slot, scheduledSlot(SLOT_ONE));
+		assert.equal(status.lastChange.checkedAt, first.checkedAt);
+
+		await runSlot(
+			deps(new Date('2026-01-03T00:40:00Z'), {
+				result: 'unchanged',
+				revision: 2,
+				generation: 'gen-2',
+			}),
+		);
+		assert.equal(statusJson(scratch).lastChange.result, 'observed');
+		assert.equal(statusJson(scratch).lastChange.generation, 'gen-2');
+	});
+
+	it('a new failure episode notifies again after a recovery', async () => {
+		const scratch = dirname(lockPath());
+		const notes = [];
+		let fail = true;
+		const deps = (now) => ({
+			scratch,
+			execute: true,
+			now,
+			runRefresh: async () => {
+				if (fail) throw new Error('ingest down');
+				return { result: 'unchanged', revision: 1, generation: 'gen-1' };
+			},
+			notify: async (stage) => {
+				notes.push(stage);
+			},
+		});
+		assert.equal(await runSlot(deps(SLOT_ONE)), 1);
+		fail = false;
+		assert.equal(await runSlot(deps(SLOT_ONE)), 0);
+		fail = true;
+		assert.equal(await runSlot(deps(SLOT_TWO)), 1);
+		assert.equal(notes.length, 2, 'each failure episode alerts once');
+	});
+
+	it('retries the notification when the send itself fails', async () => {
+		const scratch = dirname(lockPath());
+		let notifyCalls = 0;
+		let sendFails = true;
+		const deps = () => ({
+			scratch,
+			execute: true,
+			now: SLOT_ONE,
+			runRefresh: async () => {
+				throw new Error('ingest down');
+			},
+			notify: async () => {
+				notifyCalls += 1;
+				if (sendFails) throw new Error('gh down');
+			},
+		});
+		assert.equal(await runSlot(deps()), 1);
+		assert.equal(notifyCalls, 1);
+		assert.equal(
+			existsSync(markerPath(scratch)),
+			false,
+			'a failed send must not mark the episode notified',
+		);
+		sendFails = false;
+		assert.equal(await runSlot(deps()), 1);
+		assert.equal(notifyCalls, 2, 'the next run retries the alert');
+		assert.equal(existsSync(markerPath(scratch)), true);
+	});
+
+	it('does no work while another run holds the lock', async () => {
+		const scratch = dirname(lockPath());
+		const held = acquireSyncLock(join(scratch, 'portfolio.lock'));
+		assert.ok(held);
+		let calls = 0;
+		try {
+			const result = await runSlot({
+				scratch,
+				execute: true,
+				now: SLOT_ONE,
+				runRefresh: async () => {
+					calls += 1;
+					return { result: 'unchanged', revision: 1, generation: 'gen-1' };
+				},
+				notify: async () => {},
+			});
+			assert.equal(result, 0);
+			assert.equal(calls, 0);
+		} finally {
+			held.release();
+		}
+	});
+});
+
+describe('publicationStatus', () => {
+	const statusPath = (scratch) => join(scratch, 'portfolio-status.json');
+	const writeStatus = (scratch, entry) => writeFileSync(statusPath(scratch), JSON.stringify(entry));
+
+	it('is stale with no status, fresh inside grace, stale at 30 minutes', () => {
+		const scratch = dirname(lockPath());
+		const within = new Date('2026-01-02T12:50:00.000Z'); // slot 12:25, +25min
+		const boundary = new Date('2026-01-02T12:55:00.000Z'); // slot 12:25, +30min
+		let status = publicationStatus(scratch, within);
+		assert.equal(status.stale, true);
+		assert.equal(status.checkedAt, null);
+		assert.equal(status.generation, null);
+		assert.equal(status.lastChange, null);
+
+		writeStatus(scratch, {
+			slot: '2026-01-02T00:25:00.000Z',
+			checkedAt: '2026-01-02T00:26:00.000Z',
+			result: 'unchanged',
+			revision: 1,
+			generation: 'gen-1',
+			lastChange: { slot: '2026-01-01T12:25:00.000Z', result: 'published' },
+		});
+		status = publicationStatus(scratch, within);
+		assert.equal(status.stale, false, 'previous-slot check is inside the grace window');
+		assert.equal(status.slot, '2026-01-02T12:25:00.000Z');
+		assert.equal(status.revision, 1);
+		assert.equal(status.lastChange.result, 'published');
+		status = publicationStatus(scratch, boundary);
+		assert.equal(status.stale, true, 'the current slot went unverified past grace');
+
+		writeStatus(scratch, {
+			slot: '2026-01-02T12:25:00.000Z',
+			checkedAt: '2026-01-02T12:26:00.000Z',
+			result: 'unchanged',
+			revision: 1,
+			generation: 'gen-1',
+		});
+		status = publicationStatus(scratch, new Date('2026-01-02T12:56:00.000Z'));
+		assert.equal(status.stale, false, 'a check for the current slot is fresh');
+	});
+
+	it('is stale for a check older than one slot even inside grace', () => {
+		const scratch = dirname(lockPath());
+		writeStatus(scratch, {
+			slot: '2026-01-01T12:25:00.000Z',
+			checkedAt: '2026-01-01T12:26:00.000Z',
+			result: 'unchanged',
+			revision: 1,
+			generation: 'gen-1',
+		});
+		const status = publicationStatus(scratch, new Date('2026-01-02T12:50:00.000Z'));
+		assert.equal(status.stale, true);
+	});
+
+	it('treats partial status JSON as missing', async () => {
+		const scratch = dirname(lockPath());
+		const now = new Date('2026-01-02T12:50:00.000Z');
+		const slot = scheduledSlot(now);
+		for (const entry of [{}, { slot }, { slot, checkedAt: 'not a date' }]) {
+			writeStatus(scratch, entry);
+			assert.equal(
+				publicationStatus(scratch, now).stale,
+				true,
+				`partial status must be stale: ${JSON.stringify(entry)}`,
+			);
+		}
+		// A slot-only file must not satisfy the already-checked skip either.
+		writeStatus(scratch, { slot });
+		let calls = 0;
+		const result = await runSlot({
+			scratch,
+			execute: true,
+			now,
+			runRefresh: async () => {
+				calls += 1;
+				return { result: 'unchanged', revision: 0, generation: 'gen-0' };
+			},
+			notify: async () => {},
+		});
+		assert.equal(result, 0);
+		assert.equal(calls, 1, 'a slot-only status file is not a completed check');
+	});
+
+	it('reports the failure marker and ignores invalid status JSON', () => {
+		const scratch = dirname(lockPath());
+		writeFileSync(statusPath(scratch), 'not json');
+		writeFileSync(join(scratch, 'portfolio-failure'), 'setup');
+		const status = publicationStatus(scratch, new Date('2026-01-02T12:50:00.000Z'));
+		assert.equal(status.failed, true);
+		assert.equal(status.stale, true);
+		assert.equal(status.checkedAt, null);
 	});
 });

@@ -63,10 +63,15 @@ D1 への世代書き込みを自分で扱う（env のメタデータは明示�
 比較だけを行い、書き込みも通知もしない。
 
 既に成功した枠は skip する。状態は `.tmp/runs/portfolio-status.json`
-（`{slot,checkedAt,generation,revision,result}`）、失敗は
+（`{slot,checkedAt,generation,revision,result,lastChange}`）、失敗は
 `.tmp/runs/portfolio-failure` に記録し、Issue #1787 に一度だけ通知して
 次の 15 分枠で再試行する。公開の切り替えは revision の CAS で行い、直前の
 世代は `previous_*` 列に保持される。
+
+`node scripts/sync/operations/portfolio.mjs --status` は外部通信や書き込みなしで
+最終確認と直近の変更（lastChange）を表示する。失敗通知済み、成功記録なし、または
+予定時刻から30分を過ぎても確認できない場合は終了コード1を返す。応答消失などで
+書き込み時刻を確認できず、新しい版を再照合した場合は observed（確認時刻）と記録する。
 
 公開後の確認は、production の health / version と、3 つの作品詳細ページの
 `portfolio-generation` meta が期待する世代と一致することで行う。HTTP 検証が

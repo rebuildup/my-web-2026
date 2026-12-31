@@ -217,43 +217,103 @@ export async function refresh({ read, ingest, publish, verify, rollback = false 
 	};
 }
 
-async function main() {
-	const flags = process.argv.slice(2).join(' ');
-	const rollback = flags === '--rollback --execute';
-	const execute = flags === '--execute' || rollback;
-	if (flags && !execute) return 2;
+function statusEntry(path) {
+	try {
+		const value = json(path);
+		if (
+			!value ||
+			typeof value.slot !== 'string' ||
+			!Number.isFinite(Date.parse(value.slot)) ||
+			scheduledSlot(new Date(value.slot)) !== value.slot ||
+			!Number.isFinite(Date.parse(value.checkedAt)) ||
+			typeof value.generation !== 'string' ||
+			!value.generation ||
+			!Number.isSafeInteger(value.revision) ||
+			value.revision < 0 ||
+			!['published', 'restored', 'unchanged'].includes(value.result)
+		)
+			return null;
+		return value;
+	} catch {
+		return null;
+	}
+}
+
+/**
+ * Read-only operator view of the last scheduled run. Never writes and
+ * never touches the network: stale means no status at all, a check older
+ * than one full slot (even inside the current grace window), or the
+ * current slot unverified after its 30 minute grace.
+ */
+export function publicationStatus(scratch, now = new Date()) {
+	const last = statusEntry(join(scratch, 'portfolio-status.json'));
+	const slot = scheduledSlot(now);
+	const previousSlot = scheduledSlot(new Date(Date.parse(slot) - 1));
+	return {
+		slot,
+		failed: existsSync(join(scratch, 'portfolio-failure')),
+		stale:
+			last?.slot !== slot &&
+			(last?.slot !== previousSlot || now.getTime() >= Date.parse(slot) + 30 * 60000),
+		checkedAt: last?.checkedAt ?? null,
+		generation: last?.generation ?? null,
+		revision: last?.revision ?? null,
+		lastChange: last?.lastChange ?? null,
+	};
+}
+
+/**
+ * One scheduled slot: lock, skip an already-checked slot, run the
+ * refresh, record status atomically and notify once per failure
+ * episode. `runRefresh(dir)` owns the release gate and the refresh
+ * dependencies; `notify(stage)` owns the operator alert.
+ */
+export async function runSlot({
+	scratch,
+	execute,
+	rollback = false,
+	now = new Date(),
+	runRefresh,
+	notify,
+}) {
+	stage = 'setup';
+	const slot = scheduledSlot(now);
 	mkdirSync(scratch, { recursive: true });
 	const lock = acquireSyncLock(join(scratch, 'portfolio.lock'));
 	if (!lock) return rollback ? 1 : 0;
 	const status = join(scratch, 'portfolio-status.json');
 	const marker = join(scratch, 'portfolio-failure');
-	const slot = scheduledSlot(new Date());
 	let dir;
+	let previous = null;
 	try {
-		if (
-			execute &&
-			!rollback &&
-			!existsSync(marker) &&
-			existsSync(status) &&
-			json(status).slot === slot
-		)
-			return 0;
-		if (execute) checkRelease();
+		if (execute) {
+			previous = statusEntry(status);
+			if (!rollback && !existsSync(marker) && previous?.slot === slot) return 0;
+		}
 		dir = mkdtempSync(join(scratch, 'portfolio-'));
-		const result = await refresh({
-			read: execute ? read : () => null,
-			verify: execute ? verify : () => {},
-			ingest: (records) => ingest(dir, records),
-			publish: execute
-				? (statement) => {
-						checkRelease();
-						publish(dir, statement);
-					}
-				: null,
-			rollback,
-		});
+		const result = await runRefresh(dir);
 		const entry = { slot, checkedAt: new Date().toISOString(), ...result };
 		if (execute) {
+			// A no-op keeps the last verified change visible; a real
+			// publish or restore replaces it, and a re-verified newer
+			// revision is recorded as observed, not claimed locally.
+			if (result.result === 'published' || result.result === 'restored')
+				entry.lastChange = {
+					slot,
+					checkedAt: entry.checkedAt,
+					revision: result.revision,
+					generation: result.generation,
+					result: result.result,
+				};
+			else if (result.revision > 0 && previous?.revision !== result.revision)
+				entry.lastChange = {
+					slot,
+					checkedAt: entry.checkedAt,
+					revision: result.revision,
+					generation: result.generation,
+					result: 'observed',
+				};
+			else if (previous?.lastChange) entry.lastChange = previous.lastChange;
 			const tmp = join(dir, 'status.json');
 			writeFileSync(tmp, JSON.stringify(entry));
 			renameSync(tmp, status);
@@ -265,15 +325,7 @@ async function main() {
 		console.error(`portfolio: failed at ${stage}`);
 		if (execute && !existsSync(marker)) {
 			try {
-				run('gh', [
-					'issue',
-					'comment',
-					'1787',
-					'--repo',
-					repo,
-					'--body',
-					`作品同期の ${stage} で停止しました。公開世代を再照合し、定期実行で再試行します。`,
-				]);
+				await notify(stage);
 				writeFileSync(marker, stage);
 			} catch {
 				console.error('portfolio: notification failed');
@@ -284,6 +336,48 @@ async function main() {
 		if (dir) rmSync(dir, { recursive: true, force: true });
 		lock.release();
 	}
+}
+
+async function main() {
+	const flags = process.argv.slice(2).join(' ');
+	if (flags === '--status') {
+		const status = publicationStatus(scratch);
+		console.log(`portfolio: ${JSON.stringify(status)}`);
+		return status.failed || status.stale ? 1 : 0;
+	}
+	const rollback = flags === '--rollback --execute';
+	const execute = flags === '--execute' || rollback;
+	if (flags && !execute) return 2;
+	return runSlot({
+		scratch,
+		execute,
+		rollback,
+		runRefresh: async (dir) => {
+			if (execute) checkRelease();
+			return refresh({
+				read: execute ? read : () => null,
+				verify: execute ? verify : () => {},
+				ingest: (records) => ingest(dir, records),
+				publish: execute
+					? (statement) => {
+							checkRelease();
+							publish(dir, statement);
+						}
+					: null,
+				rollback,
+			});
+		},
+		notify: (stage) =>
+			run('gh', [
+				'issue',
+				'comment',
+				'1787',
+				'--repo',
+				repo,
+				'--body',
+				`作品同期の ${stage} で停止しました。公開世代を再照合し、定期実行で再試行します。`,
+			]),
+	});
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url))

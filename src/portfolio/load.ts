@@ -23,7 +23,7 @@ import {
 import { composeMediaUrl } from './media/assets.ts';
 import { mergeCmsAuthoring } from './notion/cms-merge.ts';
 import { compareProjects } from './notion/publish.ts';
-import { notionProjects } from './notion/reader.ts';
+import { notionProjects, publishedProjects } from './notion/reader.ts';
 
 /**
  * D1-backed PortfolioLoader implementation.
@@ -155,6 +155,17 @@ export function createD1PortfolioLoader(
 			listPortfolioProjectsImpl(env, opts ?? {}, cms, publicationSlugs),
 		listPublishedProjectIndex: () => listPublishedProjectIndexImpl(env, cms, publicationSlugs),
 	};
+}
+
+/**
+ * The production loader (Issue #1787): the CMS rows come from
+ * `publishedProjects(env.DB)`, so a verified `portfolio_publication`
+ * generation in D1 can update already-approved authoring content
+ * without a redeploy. Everything else — D1 rows, merge rules,
+ * visibility — is identical to `createD1PortfolioLoader`.
+ */
+export async function publishedPortfolioLoader(env: PortfolioEnv): Promise<PortfolioLoader> {
+	return createD1PortfolioLoader(env, { cmsProjects: await publishedProjects(env.DB) });
 }
 
 async function loadPortfolioProjectImpl(

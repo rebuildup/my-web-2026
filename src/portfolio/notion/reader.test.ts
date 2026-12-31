@@ -1,10 +1,42 @@
 import { describe, expect, it } from 'vitest';
 import { isPublishedProject } from '../../i18n/router/publication.ts';
 import { homeWorks } from '../data/selected.ts';
-import { parseSnapshot } from './contract.ts';
+import {
+	type NotionRecord,
+	parseSnapshot,
+	publicationDigest,
+	publishedRecords,
+} from './contract.ts';
 import { publicProjects } from './publish.ts';
-import { isPublishedNotionMediaKey, notionProjects } from './reader.ts';
+import {
+	isPublishedNotionMediaKey,
+	notionProjects,
+	publishedProjects,
+	readPublication,
+} from './reader.ts';
 import snapshotDocument from './snapshot.json';
+
+/** The approved record set `publishedRecords` is checked against. */
+const APPROVED: readonly NotionRecord[] = (() => {
+	const snapshot = parseSnapshot(snapshotDocument);
+	if (!snapshot) throw new Error('bundled snapshot must validate');
+	return snapshot.records.filter((record) => isPublishedProject(record.slug));
+})();
+
+function dbReturning(row: unknown): D1Database {
+	return {
+		prepare: () => ({ first: async () => row }),
+	} as unknown as D1Database;
+}
+
+async function publicationRow(records: readonly NotionRecord[]) {
+	return {
+		generation: await publicationDigest(records),
+		payload: JSON.stringify(records),
+		previous_generation: null,
+		previous_payload: null,
+	};
+}
 
 describe('bundled portfolio publication', () => {
 	const source = publicProjects(parseSnapshot(snapshotDocument));
@@ -51,5 +83,115 @@ describe('bundled portfolio publication', () => {
 			return project;
 		});
 		expect(homeWorks(withheld).map((project) => project.slug)).toEqual(['ugoita']);
+	});
+});
+
+describe('D1 portfolio_publication generations (Issue #1787)', () => {
+	const bundledSlugs = notionProjects().map((project) => project.slug);
+
+	it('serves the bundled snapshot when no publication row exists', async () => {
+		const read = await readPublication(dbReturning(null));
+		expect(read.projects.map((project) => project.slug)).toEqual(bundledSlugs);
+		expect(await publishedProjects(dbReturning(null))).toEqual(read.projects);
+		const { generation } = await readPublication();
+		expect(generation).toMatch(/^sha256:[0-9a-f]{64}$/u);
+	});
+
+	it('serves a verified generation whose authoring content changed', async () => {
+		const records = APPROVED.map((record) =>
+			record.slug === 'ube-kosen-map' && 'body' in record
+				? { ...record, title: 'Updated title from scheduled read' }
+				: record,
+		);
+		const row = await publicationRow(records);
+		const projects = await publishedProjects(dbReturning(row));
+		expect(projects.find((project) => project.slug === 'ube-kosen-map')?.title).toBe(
+			'Updated title from scheduled read',
+		);
+		expect(projects.map((project) => project.slug).sort()).toEqual([...bundledSlugs].sort());
+	});
+
+	it('falls back to the previous generation when the current one is corrupt', async () => {
+		const previous = APPROVED.map((record) =>
+			record.slug === 'reel-2025' && 'body' in record
+				? { ...record, title: 'Previous generation title' }
+				: record,
+		);
+		const previousRow = await publicationRow(previous);
+		const row = {
+			generation: `sha256:${'0'.repeat(64)}`,
+			payload: '{"not":"records"}',
+			previous_generation: previousRow.generation,
+			previous_payload: previousRow.payload,
+		};
+		const projects = await publishedProjects(dbReturning(row));
+		expect(projects.find((project) => project.slug === 'reel-2025')?.title).toBe(
+			'Previous generation title',
+		);
+	});
+
+	it('refuses payloads that change identity, publication state or evidence', () => {
+		const mutate = (patch: Record<string, unknown>) =>
+			APPROVED.map((record, index) => (index === 0 ? { ...record, ...patch } : record));
+		// Unknown slug and page id are different records, not refreshes.
+		expect(publishedRecords(mutate({ slug: 'not-a-real-slug' }), APPROVED)).toBeNull();
+		expect(publishedRecords(mutate({ pageId: 'other-page-id' }), APPROVED)).toBeNull();
+		// Draft / non-public records may not ride a publication.
+		expect(publishedRecords(mutate({ status: 'draft' }), APPROVED)).toBeNull();
+		expect(publishedRecords(mutate({ visibility: 'unlisted' }), APPROVED)).toBeNull();
+		// Media evidence is fixed by the deployment.
+		const withMedia = APPROVED.find((record) => record.media.length > 0);
+		expect(withMedia).toBeDefined();
+		const mediaIndex = APPROVED.indexOf(withMedia as NotionRecord);
+		const changedMedia = APPROVED.map((record, index) =>
+			index === mediaIndex && record.media.length > 0
+				? {
+						...record,
+						media: record.media.map((m, i) =>
+							i === 0 ? { ...m, r2Key: 'portfolio/notion/other.webp' } : m,
+						),
+					}
+				: record,
+		);
+		expect(publishedRecords(changedMedia, APPROVED)).toBeNull();
+		// Video destinations are authoring content the contract pins.
+		const withVideo = APPROVED.findIndex(
+			(record) => 'body' in record && record.body.some((b) => b.type === 'video'),
+		);
+		expect(withVideo).toBeGreaterThanOrEqual(0);
+		const changedVideo = APPROVED.map((record, index) =>
+			index === withVideo && 'body' in record
+				? {
+						...record,
+						body: record.body.map((b) =>
+							b.type === 'video' ? { ...b, url: 'https://example.com/other.mp4' } : b,
+						),
+					}
+				: record,
+		);
+		expect(publishedRecords(changedVideo, APPROVED)).toBeNull();
+		// A non-HTTPS link destination is refused outright.
+		const insecure = APPROVED.map((record, index) =>
+			index === 0
+				? {
+						...record,
+						links: [
+							{
+								kind: 'demo' as const,
+								label: null,
+								url: 'http://example.com/insecure',
+								displayOrder: 0,
+							},
+						],
+					}
+				: record,
+		);
+		expect(publishedRecords(insecure, APPROVED)).toBeNull();
+	});
+
+	it('refuses missing and extra records', () => {
+		expect(publishedRecords(APPROVED.slice(1), APPROVED)).toBeNull();
+		expect(publishedRecords([...APPROVED, APPROVED[0]], APPROVED)).toBeNull();
+		expect(publishedRecords('not-an-array', APPROVED)).toBeNull();
 	});
 });

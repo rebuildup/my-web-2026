@@ -61,6 +61,13 @@ snapshot schema を `portfolio-notion-snapshot.v2` とし、record の本文を
   `PortfolioDetail` は `bodyBlocks` がある project で 6 セクション
   構成を使わず単一の記事面を出す。
 - CMS merge（`cms-merge.ts`）は `bodyBlocks` を CMS 優先でマージする。
+- 公開の原子切り替え（Issue #1787、2026-12-31 追記）：
+  #1787：定期処理は既公開作品だけを一世代にまとめ、D1 の
+  portfolio_publication で直前の世代を保持して原子的に切り替える。
+  公開目録・識別子・承認済み媒体の根拠は配備物に固定する。通常の
+  編集では Git 操作や再配備を行わず、Worker は Notion に接続しない。
+  block 契約そのものは変わらず、世代の payload はこの契約で検証
+  された record 列を運ぶ。
 
 ## 3. 影響
 

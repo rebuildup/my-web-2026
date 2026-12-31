@@ -1,6 +1,6 @@
 import type { PortfolioEnv, PortfolioLoader } from '../../portfolio/data/contract.ts';
 import type { PortfolioProject } from '../../portfolio/data/schema.ts';
-import { createD1PortfolioLoader } from '../../portfolio/load.ts';
+import { publishedPortfolioLoader } from '../../portfolio/load.ts';
 import { ABOUT_DATA } from '../profile/data.ts';
 import { SKILLS } from '../profile/skills.ts';
 import type { AboutData, AboutPageData } from '../profile/types.ts';
@@ -69,11 +69,13 @@ async function resolveExperience(
 }
 
 /**
- * Default loader — reads portfolio through D1 via the existing
- * `createD1PortfolioLoader` seam.
+ * Default loader — reads portfolio through D1 via the
+ * `publishedPortfolioLoader` seam, so a verified
+ * `portfolio_publication` generation can update CMS authoring
+ * content without a redeploy (Issue #1787).
  */
 export const loadAbout: AboutLoader = async (env, data = ABOUT_DATA, loader?: PortfolioLoader) => {
-	const portfolioLoader = loader ?? createD1PortfolioLoader(env as PortfolioEnv);
+	const portfolioLoader = loader ?? (await publishedPortfolioLoader(env as PortfolioEnv));
 	const experience = await resolveExperience(portfolioLoader, data.experienceSlugs);
 	return {
 		identity: data.identity,

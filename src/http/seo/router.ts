@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import { createAuditLogger } from '../../logging/logger.ts';
 import type { PortfolioEnv, PortfolioLoader } from '../../portfolio/data/contract.ts';
 import type { PortfolioProjectIndexEntry } from '../../portfolio/data/schema.ts';
-import { createD1PortfolioLoader } from '../../portfolio/load.ts';
+import { publishedPortfolioLoader } from '../../portfolio/load.ts';
 import { ROBOTS_PATH, SITEMAP_PATH, renderRobotsTxt, renderSitemapXml } from './sitemap.ts';
 
 /**
@@ -88,7 +88,7 @@ export function createSeoRouter(loadProjects: PublishedProjectSource): Hono<{ Bi
  * `PortfolioEnv` are different shapes, hence the cast).
  */
 const seoRouter = createSeoRouter(async (env) => {
-	const loader: PortfolioLoader = createD1PortfolioLoader(env as unknown as PortfolioEnv);
+	const loader: PortfolioLoader = await publishedPortfolioLoader(env as unknown as PortfolioEnv);
 	return loader.listPublishedProjectIndex();
 });
 

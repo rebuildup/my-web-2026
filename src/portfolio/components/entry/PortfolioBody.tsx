@@ -1,4 +1,5 @@
 import { css } from '../../../../styled-system/css';
+import { CodeBlock } from '../../../editorial/blocks/table.tsx';
 import { TextLink } from '../../../editorial/primitives/feedback/TextLink.tsx';
 import { Stack } from '../../../editorial/primitives/layout/Flow.tsx';
 import { eyebrowMonoXs } from '../../../editorial/primitives/type/shared-styles.ts';
@@ -23,8 +24,9 @@ import { PortfolioMediaFigure } from '../lists/Media.tsx';
  * Text-ish blocks delegate to `PortfolioMarkdown` so inline markup,
  * link classification and the refused-link treatment stay identical
  * to the six-section path. Structural blocks (headings, media,
- * video, link rows, rules) render directly because the Markdown
- * grammar has no block for "an image the author placed here".
+ * video, link rows, rules) and code samples render directly because
+ * the Markdown grammar has no block for "an image the author placed
+ * here" — and re-wrapping code in a fence would re-parse it.
  */
 export interface PortfolioBodyProps {
 	blocks: readonly PortfolioBodyBlock[];
@@ -142,10 +144,13 @@ export function PortfolioBody({ blocks, media }: PortfolioBodyProps) {
 						return <PortfolioMarkdown key={key} source={`> ${block.markdown}`} />;
 					case 'list':
 						return <PortfolioMarkdown key={key} source={listMarkdown(block)} />;
-					case 'code': {
-						const fence = block.language ? `\`\`\`${block.language}` : '```';
-						return <PortfolioMarkdown key={key} source={`${fence}\n${block.code}\n\`\`\``} />;
-					}
+					case 'code':
+						// Literal render, never re-parsed as Markdown: wrapping
+						// the sample in a fixed fence would let a ``` line inside
+						// it close the fence early and turn following text —
+						// including unapproved link destinations — into live
+						// Markdown the publication contract never policed.
+						return <CodeBlock key={key} language={block.language || undefined} code={block.code} />;
 					case 'divider':
 						return <hr key={key} className={ruleClass} />;
 					case 'media': {

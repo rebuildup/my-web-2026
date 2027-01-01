@@ -24,6 +24,27 @@ const LEAD_ITEM_GLYPH: Record<string, string> = {
 };
 
 /**
+ * Entries about the visitor's own data — the stores a visitor can
+ * inspect or act on today (their reaction records, the identifier
+ * cookie behind them, the counters and the analytics choice).
+ *
+ * Everything else — operator credentials and presence, and the
+ * former home page's browser-side records — is a different reader's
+ * question, so it renders in a second group instead of sharing the
+ * first group's hierarchy (supervisor review, PR #1821). The list is
+ * a presentation decision owned here; an id the registry adds later
+ * falls into the second group rather than being promoted silently.
+ */
+const VISITOR_ENTRY_IDS: ReadonlySet<string> = new Set([
+	'actor-cookie',
+	'reaction-rows',
+	'access',
+	'analytics-events',
+	'contact-surface',
+	'portfolio-video-embed',
+]);
+
+/**
  * One send-scope group: its heading, then the per-item disclosures —
  * one native `<details>` per entry, on the ground, at the reading
  * measure.
@@ -234,12 +255,15 @@ function SenderScopes({
 }
 
 /**
- * The /privacy page body, grouped by whether data leaves the deployment.
+ * The /privacy page body, grouped by who the stored data is about.
  *
- * The grouping is derived, not authored: the registry's own send-scope
- * rule (Issue #662) makes `transfer.senders.length > 0` the exact
- * boundary of "something leaves this deployment", so the split can
- * never disagree with the entries it groups.
+ * The first group is the visitor's own data — what a visitor can
+ * inspect or act on today. The second is operator data and the former
+ * home page's browser-side records: still published (the disclosure
+ * obligation is unchanged), but a different reader's question, so it
+ * sits one hierarchy down (supervisor review, PR #1821). The split is
+ * `VISITOR_ENTRY_IDS`, a presentation list owned by this file; the
+ * send-scope split (Issue #662) still renders inside each entry.
  */
 export function PrivacyRegistry({ entries, deletionRequestChannel }: PrivacyNoticeData) {
 	const registry = useRef<HTMLDivElement>(null);
@@ -267,14 +291,18 @@ export function PrivacyRegistry({ entries, deletionRequestChannel }: PrivacyNoti
 		window.addEventListener('hashchange', openTarget);
 		return () => window.removeEventListener('hashchange', openTarget);
 	}, [entries]);
-	const local = entries.filter((entry) => entry.transfer.senders.length === 0);
-	const outbound = entries.filter((entry) => entry.transfer.senders.length > 0);
+	const visitor = entries.filter((entry) => VISITOR_ENTRY_IDS.has(entry.id));
+	const operatorAndLegacy = entries.filter((entry) => !VISITOR_ENTRY_IDS.has(entry.id));
 	return (
 		<div id="data-notice" ref={registry}>
 			<PageSection labelledBy="privacy-hero-title" rhythm="body" containerVariant="default">
-				<GroupSection entries={outbound} title="このサイトの外へ出るもの" />
-				<Divider decorative className={css({ marginBlock: '8' })} />
-				<GroupSection entries={local} title="このサイトの中で完結するもの" />
+				{visitor.length > 0 ? <GroupSection entries={visitor} title="訪問者のデータ" /> : null}
+				{operatorAndLegacy.length > 0 ? (
+					<>
+						<Divider decorative className={css({ marginBlock: '8' })} />
+						<GroupSection entries={operatorAndLegacy} title="運営者と以前の保存記録" />
+					</>
+				) : null}
 				<Divider decorative className={css({ marginBlock: '8' })} />
 				<section aria-labelledby="privacy-deletion-title">
 					<h2 id="privacy-deletion-title" className={groupTitleClass}>

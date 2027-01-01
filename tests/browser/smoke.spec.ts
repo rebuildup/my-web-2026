@@ -409,7 +409,7 @@ test.describe('home page composition', () => {
 					gallery
 						.getByRole('link', { name: first.title, exact: true })
 						.locator('[data-cover-pending]'),
-				).toHaveText(first.title);
+				).toHaveText(String(homeWorks.indexOf(first) + 1));
 				await works.evaluate(async (element) => {
 					const finite = element
 						.getAnimations({ subtree: true })

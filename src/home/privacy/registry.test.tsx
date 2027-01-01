@@ -137,21 +137,25 @@ describe('PrivacyRegistry', () => {
 		}
 	});
 
-	it('groups entries by whether data leaves the deployment', () => {
-		// The grouping boundary is the registry's own send-scope rule
-		// (Issue #662): senders present ⇔ an outward transfer. The two
-		// group sections carry unique aria-labels; each group's own
-		// entries sit inside it, after the overview index.
+	it('puts the visitor’s own stores ahead of operator and former records', () => {
+		// The first group answers what a visitor can inspect or act on
+		// today; operator credentials and the former home page's browser
+		// records are a different reader's question and sit one group
+		// down (supervisor review, PR #1821).
 		const html = renderRegistry();
-		const localSection = html.indexOf('aria-label="このサイトの中で完結するもの"');
-		const outboundSection = html.indexOf('aria-label="このサイトの外へ出るもの"');
+		const visitorSection = html.indexOf('aria-label="訪問者のデータ"');
+		const operatorSection = html.indexOf('aria-label="運営者と以前の保存記録"');
 		const actorIndex = html.indexOf('data-lifecycle-id="actor-cookie"');
-		const analyticsIndex = html.indexOf('data-lifecycle-id="analytics-events"');
-		expect(localSection).toBeGreaterThanOrEqual(0);
-		expect(outboundSection).toBeLessThan(localSection);
-		expect(outboundSection).toBeLessThan(analyticsIndex);
-		expect(analyticsIndex).toBeLessThan(localSection);
-		expect(localSection).toBeLessThan(actorIndex);
+		const reactionsIndex = html.indexOf('data-lifecycle-id="reaction-rows"');
+		const adminIndex = html.indexOf('data-lifecycle-id="admin-auth"');
+		const trailIndex = html.indexOf('data-lifecycle-id="visit-trail"');
+		expect(visitorSection).toBeGreaterThanOrEqual(0);
+		expect(operatorSection).toBeGreaterThan(visitorSection);
+		expect(visitorSection).toBeLessThan(actorIndex);
+		expect(actorIndex).toBeLessThan(reactionsIndex);
+		expect(reactionsIndex).toBeLessThan(operatorSection);
+		expect(operatorSection).toBeLessThan(adminIndex);
+		expect(adminIndex).toBeLessThan(trailIndex);
 	});
 
 	it('makes no claim the registry refuses', () => {

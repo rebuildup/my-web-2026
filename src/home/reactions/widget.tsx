@@ -9,6 +9,7 @@ import {
 } from '../../editorial/primitives/controls/compact-surfaces';
 import { useControlHoverMotion } from '../../editorial/primitives/controls/control-hover';
 import { MaterialSymbol } from '../../editorial/primitives/media/Symbol';
+import { EMOTICONS_PATH } from '../../editorial/primitives/media/materialSymbolPaths';
 import { noteMonoSm, noteSansSm } from '../../editorial/primitives/type/shared-styles';
 import type { ReactionAggregate } from '../../http/reactions/schema';
 import { classifySlugCandidate } from '../../i18n/text/slug-identity';
@@ -101,21 +102,14 @@ const widgetLogger = createAuditLogger('home.reactions');
  */
 const EmojiPicker = lazy(() => import('emoji-picker-react'));
 
-/** Decorative leading glyph for the add-reaction control. */
-const PLUS_ICON = (
-	<svg
-		viewBox="0 0 16 16"
-		width={14}
-		height={14}
-		fill="none"
-		stroke="currentColor"
-		strokeWidth="2"
-		strokeLinecap="round"
-		aria-hidden="true"
-	>
-		<path d="M8 3v10M3 8h10" />
-	</svg>
-);
+/**
+ * Decorative leading glyph for the add-reaction control — an
+ * emoticon, the same visual family the recorded chips draw, so the
+ * control reads as "add a reaction" before it is ever pressed (a bare
+ * `+` read as "add a tool" / "add a contact" on targets that are not
+ * the home guestbook).
+ */
+const REACTION_ICON = <MaterialSymbol d={EMOTICONS_PATH} size={16} />;
 
 const UNAVAILABLE_MESSAGE = '現在、リアクションを利用できません。';
 const ADD_REACTION_LABEL = 'リアクションを追加';
@@ -607,7 +601,7 @@ function AddReactionButton({ onOpen, pending }: { onOpen: () => void; pending: b
 					transformOrigin: 'center',
 				})}
 			>
-				{PLUS_ICON}
+				{REACTION_ICON}
 			</span>
 			<span
 				className={css(CONTROL_LABEL_CLIP, {
@@ -803,16 +797,36 @@ export function describeMutationError(reason: string | null | undefined): string
 	);
 }
 
+/**
+ * The share row's contract: `undefined` keeps the target's default
+ * (a disclosure on labelled targets, a bare row elsewhere); an object
+ * names the disclosure label (`null` = share the page without one);
+ * `null` removes the row entirely — used when there is no result to
+ * distribute (an empty filtered catalogue).
+ */
+export interface ReactionShareSpec {
+	readonly label: string | null;
+}
+
 // History restoration runs while the optional read is pending. Keep
 // the card in the document and Share operable through all three states.
-function ReactionCard({ target, children }: { target: string; children: ReactNode }) {
+function ReactionCard({
+	target,
+	share,
+	children,
+}: { target: string; share?: ReactionShareSpec | null; children: ReactNode }) {
 	const home = target === HOME_REACTIONS_TARGET;
-	const shareLabel =
-		target === 'portfolio-list'
-			? '表示中の一覧を共有'
-			: target === 'contact-page'
-				? 'このページを共有'
-				: null;
+	const shareSpec =
+		share === undefined
+			? {
+					label:
+						target === 'portfolio-list'
+							? '表示中の一覧を共有'
+							: target === 'contact-page'
+								? 'このページを共有'
+								: null,
+				}
+			: share;
 	return (
 		<div
 			data-reactions-target={target}
@@ -856,31 +870,33 @@ function ReactionCard({ target, children }: { target: string; children: ReactNod
 					{children}
 				</div>
 			)}
-			<div
-				className={
-					home
-						? css({
-								borderBlockStartWidth: '1px',
-								borderBlockStartStyle: 'solid',
-								borderColor: 'border.subtle',
-								paddingTop: '3',
-								paddingInlineStart: { base: '16', md: '104px' },
-								minHeight: '12',
-							})
-						: css({ minWidth: '0', maxWidth: '100%' })
-				}
-			>
-				{shareLabel ? (
-					<details>
-						<summary className={css(noteSansSm, { cursor: 'pointer', overflowWrap: 'anywhere' })}>
-							{shareLabel}
-						</summary>
+			{shareSpec === null ? null : (
+				<div
+					className={
+						home
+							? css({
+									borderBlockStartWidth: '1px',
+									borderBlockStartStyle: 'solid',
+									borderColor: 'border.subtle',
+									paddingTop: '3',
+									paddingInlineStart: { base: '16', md: '104px' },
+									minHeight: '12',
+								})
+							: css({ minWidth: '0', maxWidth: '100%' })
+					}
+				>
+					{shareSpec.label ? (
+						<details>
+							<summary className={css(noteSansSm, { cursor: 'pointer', overflowWrap: 'anywhere' })}>
+								{shareSpec.label}
+							</summary>
+							<PageShareRow />
+						</details>
+					) : (
 						<PageShareRow />
-					</details>
-				) : (
-					<PageShareRow />
-				)}
-			</div>
+					)}
+				</div>
+			)}
 		</div>
 	);
 }
@@ -905,9 +921,10 @@ function ReactionStatus({ loading = false }: { loading?: boolean }) {
 export const PageReactions = memo(function PageReactions({
 	data,
 	target,
-}: { data: Promise<HomeReactionsData>; target: string }) {
+	share,
+}: { data: Promise<HomeReactionsData>; target: string; share?: ReactionShareSpec | null }) {
 	return (
-		<ReactionCard target={target}>
+		<ReactionCard target={target} share={share}>
 			<Await promise={data} fallback={<ReactionStatus loading />}>
 				{(result) =>
 					result.enabled && result.target_key === target ? (

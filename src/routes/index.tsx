@@ -921,7 +921,11 @@ const workFrame = css({
 	_active: { '& [data-work-frame]': { translate: '0 0' } },
 });
 
-function WorkCover({ work, thumbnailIndex }: { work: HomeWork; thumbnailIndex?: number }) {
+function WorkCover({
+	work,
+	thumbnailIndex,
+	slideIndex,
+}: { work: HomeWork; thumbnailIndex?: number; slideIndex?: number }) {
 	const thumbnail = thumbnailIndex !== undefined;
 	const [failed, setFailed] = useState<string | null>(null);
 	const [loaded, setLoaded] = useState<string | null>(null);
@@ -945,7 +949,18 @@ function WorkCover({ work, thumbnailIndex }: { work: HomeWork; thumbnailIndex?: 
 			objectFit: thumbnail ? 'cover' : 'contain',
 		}),
 	} as const;
-	const pendingLabel = thumbnailIndex === undefined ? work.title : String(thumbnailIndex + 1);
+	// The pending mark is the work's rail number, never the title: the
+	// caption below already names the work, and repeating it inside the
+	// frame printed the same name twice — both copies splitting
+	// mid-word at 320px / 200% text (supervisor review, PR #1821). The
+	// number matches the thumbnail rail's pending labels, so the stage
+	// and the rail still correspond while the image is in flight.
+	const pendingLabel =
+		thumbnailIndex !== undefined
+			? String(thumbnailIndex + 1)
+			: slideIndex !== undefined
+				? String(slideIndex + 1)
+				: work.title;
 	return (
 		<>
 			{loaded !== work.cover ? (
@@ -988,7 +1003,8 @@ function WorkLink({
 	work,
 	duplicate,
 	selected,
-}: { work: HomeWork; duplicate: boolean; selected: boolean }) {
+	slideIndex,
+}: { work: HomeWork; duplicate: boolean; selected: boolean; slideIndex: number }) {
 	return (
 		<ControlLink
 			pop={false}
@@ -1034,7 +1050,7 @@ function WorkLink({
 					borderRadius: 'md',
 				})}
 			>
-				<WorkCover work={work} />
+				<WorkCover work={work} slideIndex={slideIndex} />
 			</span>
 		</ControlLink>
 	);
@@ -1526,12 +1542,14 @@ function WorkGallery({ works }: { works: readonly HomeWork[] }) {
 				{slides.map((work, index) => {
 					const duplicate = index < buffer || index >= count + buffer;
 					const side = index < buffer ? 'before' : duplicate ? 'after' : 'work';
+					const workIndex = (((index - buffer) % count) + count) % count;
 					return (
 						<WorkLink
 							key={`${side}-${work.slug}`}
 							work={work}
 							duplicate={duplicate}
 							selected={index === current + buffer}
+							slideIndex={workIndex}
 						/>
 					);
 				})}

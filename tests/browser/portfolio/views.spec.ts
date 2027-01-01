@@ -211,6 +211,22 @@ test('an empty all-view search has one reset which restores the published works'
 	await expect(page.locator('[data-portfolio-view="all"] > li')).toHaveCount(3);
 });
 
+test('an empty filtered catalogue drops the share row but keeps the reaction target', async ({
+	page,
+}) => {
+	await ready(page, '/portfolio?q=no-work-in-this-collection-9842');
+	await page.getByTestId('analytics-consent-deny').click();
+	const panel = page.locator('[data-reactions-target="portfolio-list"]');
+	await expect(panel.getByText('表示中の一覧を共有')).toHaveCount(0);
+	await expect(panel.locator('[data-page-share]')).toHaveCount(0);
+	await expect(
+		panel
+			.getByTestId('home-reactions-open-picker')
+			.or(panel.getByText('現在、リアクションを利用できません。')),
+	).toBeVisible();
+	await expect(page.locator('[data-portfolio-empty]')).toBeVisible();
+});
+
 test('Development shows identifiable sources, Video distinguishes a detail from a play control', async ({
 	page,
 }) => {

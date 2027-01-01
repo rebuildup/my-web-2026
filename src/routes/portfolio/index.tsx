@@ -8,7 +8,7 @@ import { PAGE_CANVAS_GRID, spaceRamp4to6 } from '../../editorial/primitives/layo
 import { noteSansSm } from '../../editorial/primitives/type/shared-styles.ts';
 import { composeSocialCard } from '../../editorial/share';
 import { loadPageReactions } from '../../home/public.ts';
-import { PageReactions } from '../../home/reactions/widget.tsx';
+import { PageReactions, type ReactionShareSpec } from '../../home/reactions/widget.tsx';
 import {
 	CatalogueUnavailable,
 	fetchCatalogueStart,
@@ -24,7 +24,10 @@ import {
 	projectsForView,
 	readCatalogue,
 } from '../../portfolio/components/gallery/contract.ts';
-import type { PortfolioView } from '../../portfolio/components/gallery/contract.ts';
+import type {
+	PortfolioSearch,
+	PortfolioView,
+} from '../../portfolio/components/gallery/contract.ts';
 import { rememberWork, resumeWork } from '../../portfolio/components/gallery/return.ts';
 import {
 	AllGallery,
@@ -107,10 +110,18 @@ function PortfolioPage({ children }: { children: ReactNode }) {
  * a failed catalogue still ends the page on the shared measure.
  */
 function PortfolioClosing() {
-	const { reactions } = Route.useLoaderData();
+	const { catalogue, reactions } = Route.useLoaderData();
+	const search = Route.useSearch();
+	// The share row distributes the list a visitor is looking at, so it
+	// follows the same filters the gallery does — and it disappears when
+	// the filtered result is empty, where re-searching beats sharing an
+	// empty page. The reaction target stays the whole list either way.
+	const share = catalogue ? portfolioShareSpec(catalogue.projects, search) : undefined;
 	return (
 		<PageClosing
-			reactions={<PageReactions target={PORTFOLIO_REACTIONS_TARGET} data={reactions} />}
+			reactions={
+				<PageReactions target={PORTFOLIO_REACTIONS_TARGET} data={reactions} share={share} />
+			}
 		/>
 	);
 }
@@ -203,6 +214,27 @@ function PortfolioRoute() {
 			</div>
 		</PortfolioPage>
 	);
+}
+
+/**
+ * What the closing band's share row distributes: the filtered page a
+ * visitor is looking at — `null` when that page is empty, where
+ * re-searching beats sharing nothing.
+ */
+function portfolioShareSpec(
+	projects: readonly PortfolioProject[],
+	search: PortfolioSearch,
+): ReactionShareSpec | null {
+	const view = search.view ?? 'all';
+	const activeFacets = parseFacets(search.facets);
+	const filtered = projectsForView(projects, 'all', activeFacets, search.q);
+	const inView = projectsForView(filtered, view);
+	const pageSize = pageSizeForView(view);
+	const page = clampPage(search.page, pageCountFor(inView.length, pageSize));
+	if (pageSlice(inView, page, pageSize).length === 0) return null;
+	return {
+		label: activeFacets.length || search.q ? '絞り込み結果を共有' : '表示中の一覧を共有',
+	};
 }
 
 /** The lead cover of a published work, if its URL resolved. */

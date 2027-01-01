@@ -587,6 +587,12 @@ export function AnalyticsConsentControl() {
 	// a scrolling column clear of a viewport-anchored box. In flow it
 	// never covers content and needs no focus compensation: it IS part
 	// of the document, after the page's own footer.
+	//
+	// It is a quiet status line, not a button: the recorded state is
+	// announced constantly, and the same control reopens the choice —
+	// but it must not read as a standalone primary action on every
+	// page (supervisor review, PR #1821). No fill, no frame, no radius:
+	// muted ink that lifts to body ink with an underline on hover.
 	return (
 		<div
 			className={css({
@@ -606,19 +612,18 @@ export function AnalyticsConsentControl() {
 					controlMotionClass,
 					css({
 						minHeight: '9',
-						paddingInline: '3',
-						borderRadius: 'full',
-						borderWidth: '1px',
-						borderStyle: 'solid',
-						borderColor: 'border.subtle',
-						backgroundColor: 'bg.surface',
-						color: 'text.default',
+						paddingInline: '1',
+						border: 'none',
+						background: 'none',
+						color: 'text.muted',
 						fontFamily: 'sans',
 						fontSize: 'xs',
-						fontWeight: '600',
+						fontWeight: '500',
 						cursor: 'pointer',
 						_hover: {
-							backgroundColor: 'bg.subtle',
+							color: 'text.default',
+							textDecoration: 'underline',
+							textUnderlineOffset: '0.2em',
 						},
 						_focusVisible: {
 							outline: '2px solid {colors.border.focus}',

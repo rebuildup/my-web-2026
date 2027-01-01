@@ -147,9 +147,10 @@ describe('PrivacyRegistry', () => {
 		const actorIndex = html.indexOf('data-lifecycle-id="actor-cookie"');
 		const analyticsIndex = html.indexOf('data-lifecycle-id="analytics-events"');
 		expect(localSection).toBeGreaterThanOrEqual(0);
-		expect(localSection).toBeLessThan(actorIndex);
-		expect(outboundSection).toBeGreaterThan(actorIndex);
+		expect(outboundSection).toBeLessThan(localSection);
 		expect(outboundSection).toBeLessThan(analyticsIndex);
+		expect(analyticsIndex).toBeLessThan(localSection);
+		expect(localSection).toBeLessThan(actorIndex);
 	});
 
 	it('makes no claim the registry refuses', () => {
@@ -195,7 +196,7 @@ describe('PrivacyRegistry', () => {
 			(total, entry) => total + entry.transfer.senders.length,
 			0,
 		);
-		expect(englishTags).toHaveLength(2 + NOTICE_DATA.entries.length * 6 + senderCount * 2);
+		expect(englishTags).toHaveLength(1 + NOTICE_DATA.entries.length * 6 + senderCount * 2);
 	});
 
 	it('is a native disclosure: no script and no custom control', () => {
@@ -204,17 +205,17 @@ describe('PrivacyRegistry', () => {
 		// The overview section precedes the disclosure, so the details
 		// element is matched, not positionally asserted.
 		const html = renderRegistry();
-		expect(html).toMatch(/<details[^>]*open/);
+		expect(html).not.toMatch(/<details[^>]*\sopen(?:=|\s|>)/);
 		expect(html).toContain('id="data-notice"');
 		expect(html).toContain('<summary');
 		expect(html).not.toContain('<script');
 		expect(html).not.toContain('aria-expanded');
 	});
 
-	it('links the overview index to every entry panel', () => {
+	it('does not duplicate the entries in an index', () => {
 		const html = renderRegistry();
 		for (const entry of NOTICE_DATA.entries) {
-			expect(html).toContain(`href="#lifecycle-${entry.id}"`);
+			expect(html).not.toContain(`href="#lifecycle-${entry.id}"`);
 		}
 	});
 
@@ -226,13 +227,12 @@ describe('PrivacyRegistry', () => {
 		// disclosure, after the summary row that carries its label.
 		const html = renderRegistry();
 		const disclosures = html.match(/<details[^>]*>/g) ?? [];
-		expect(disclosures).toHaveLength(1 + NOTICE_DATA.entries.length);
-		const summaryRowEnd = html.indexOf('</summary>');
-		expect(summaryRowEnd).toBeGreaterThan(-1);
+		expect(disclosures).toHaveLength(NOTICE_DATA.entries.length);
+		expect(html).not.toMatch(/<details[^>]*>(?:(?!<\/details>)[\s\S])*?<details/);
 		for (const entry of NOTICE_DATA.entries) {
 			const itemStart = html.indexOf(`id="lifecycle-${entry.id}"`);
 			const fieldsStart = html.indexOf('保存項目:', itemStart);
-			expect(itemStart).toBeGreaterThan(summaryRowEnd);
+			expect(itemStart).toBeGreaterThan(-1);
 			expect(fieldsStart).toBeGreaterThan(itemStart);
 			// The per-item body keeps the five-question grid inside the
 			// entry's own disclosure — the fields are never shared with a

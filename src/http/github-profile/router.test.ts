@@ -316,7 +316,8 @@ describe('GET /top-languages', () => {
 		expect(res.status).toBe(200);
 		expect(res.headers.get('content-type')).toContain('image/svg+xml');
 		const body = await res.text();
-		expect(body).toContain('language data unavailable');
+		expect(body).toContain('—');
+		expect(body).not.toContain('language data unavailable');
 	});
 
 	it('renders the owned-scope language bar when the stats row exists', async () => {

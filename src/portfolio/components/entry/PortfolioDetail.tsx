@@ -1,31 +1,28 @@
 import { css, cx } from '../../../../styled-system/css';
-import { Badge } from '../../../editorial/primitives/controls/Badge.tsx';
 
 import { SkipLink } from '../../../editorial/primitives/blocks/SkipLink.tsx';
 import { PageSection } from '../../../editorial/primitives/blocks/scaffold/PageSection.tsx';
 import { SectionHeading } from '../../../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
 import { TextLink } from '../../../editorial/primitives/feedback/TextLink.tsx';
-import { Cluster, Stack, listResetClassName } from '../../../editorial/primitives/layout/Flow.tsx';
+import { Stack, listResetClassName } from '../../../editorial/primitives/layout/Flow.tsx';
 import { Grid, Split } from '../../../editorial/primitives/layout/Grid.tsx';
 import {
 	eyebrowMonoXs,
 	eyebrowMonoXsLoose,
 	pageTitleFlush,
-	rowWrapGap3,
 	tagMonoXsCaps,
 	vStackGap6,
 } from '../../../editorial/primitives/type/shared-styles.ts';
 import { reviewedDestination } from '../../data/exhibit.ts';
 import { isFacetDerivedRole } from '../../data/kind-labels.ts';
 import type { PortfolioAdjacent, PortfolioProject } from '../../data/schema.ts';
-import { FACET_LABEL, LINK_LABEL } from '../../data/vocabulary.ts';
+import { FACET_LABEL_JA, LINK_LABEL } from '../../data/vocabulary.ts';
 import { parseYouTubeVideoId, selectPortfolioVideo } from '../../media/facade.ts';
 import { PortfolioMarkdown } from '../Markdown.tsx';
 import { PortfolioVideoFacade } from '../PortfolioVideoFacade.tsx';
 import { ReviewedDestination } from '../ReviewedDestination.tsx';
 import { PortfolioMediaFigure } from '../lists/Media.tsx';
 import { PortfolioBody, authoredLinkUrls } from './PortfolioBody.tsx';
-import { PortfolioEvidenceNotice } from './PortfolioEvidenceNotice.tsx';
 
 /**
  * PortfolioDetail — `/portfolio/[slug]` route surface.
@@ -33,7 +30,7 @@ import { PortfolioEvidenceNotice } from './PortfolioEvidenceNotice.tsx';
  * First viewport contract:
  *   - Project name (h1)
  *   - One-sentence summary
- *   - Role (only when a role is recorded) + period + facet pills
+ *   - 担当 (only when a role is recorded) + 時期 + 種類 metadata
  *   - Representative media (cover)
  *   - Primary link
  *
@@ -56,18 +53,30 @@ export interface PortfolioDetailProps {
  * Issue #1523 — the page's own registers, carried as extensions on
  * the DS-2 primitives (never restyled INTO them):
  *
- * - `backLinkClassName` keeps the back link's mono eyebrow register;
- *   the ink, underline, hover and focus ring are `TextLink`'s.
  * - `adjacentLinkClassName` turns the standalone row link into a
  *   two-line stack (eyebrow over title); padding, hover surface and
  *   focus ring are `TextLink variant="standalone"`'s.
  * - `adjacentTitleClassName` is the adjacent nav's title line.
+ *
+ * Issue #1740 — the hero metadata rows are grouped `<div>` pairs
+ * inside the `<dl>` (`metadataPairClassName` / `metadataValueClassName`):
+ * label and value wrap as ONE unit so a long unbroken value can never
+ * strand its label on a line of its own, and `overflowWrap: anywhere`
+ * gives the value a break opportunity inside strings like URLs.
  */
-const backLinkClassName = css({
-	fontFamily: 'mono',
-	fontSize: 'xs',
-	letterSpacing: '0.04em',
-	textTransform: 'uppercase',
+const metadataPairClassName = css({
+	display: 'flex',
+	flexWrap: 'wrap',
+	alignItems: 'baseline',
+	columnGap: '3',
+	rowGap: '1',
+	minWidth: '0',
+});
+
+const metadataValueClassName = css({
+	margin: '0',
+	minWidth: '0',
+	overflowWrap: 'anywhere',
 });
 
 const adjacentLinkClassName = css({
@@ -172,9 +181,10 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 		</p>
 	) : null;
 	const showAdjacent = adjacent.prev !== null || adjacent.next !== null;
-	// The `Role` row exists only when a role is actually recorded
-	// (Issue #813). A kind of work does not belong in this column — the
-	// eyebrow word and the facet pills already carry it. The stored
+	// The `担当` row exists only when a role is actually recorded
+	// (Issue #813). A kind of work does not belong in this column —
+	// when no role is recorded, the facet words appear once, as the
+	// subdued `種類` metadata value below (Issue #1740). The stored
 	// string cannot say where it came from, so the surface applies the
 	// reader-side guard (`isFacetDerivedRole`): the closed set of words
 	// the legacy migration derived from `facets` is never a person's
@@ -187,9 +197,18 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 	const hasRole =
 		project.role !== null && project.role.trim() !== '' && !isFacetDerivedRole(project.role);
 	// Issue #767 — `periodLabel` is nullable; an empty `<dd>` beside a
-	// `Period` label claims a recorded period while showing nothing, so
-	// the pair is dropped exactly as `Role` is.
+	// `時期` label claims a recorded period while showing nothing, so
+	// the pair is dropped exactly as `担当` is.
 	const hasPeriod = project.periodLabel !== null && project.periodLabel.trim() !== '';
+	// Issue #1740 — with no recorded role the kind of work still has
+	// to reach the visitor: it renders as ONE subdued Japanese value
+	// (`種類` / FACET_LABEL_JA joined by `・`) instead of the old pill
+	// cluster. It is suppressed whenever a role IS recorded, because
+	// then the stored role already says what the work is.
+	const facetSummary =
+		!hasRole && project.facets.length > 0
+			? project.facets.map((facet) => FACET_LABEL_JA[facet] ?? facet).join('・')
+			: '';
 	// An empty section or one that repeats the hero summary adds no content.
 	const summaryLines = new Set(
 		project.summary
@@ -215,38 +234,51 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 	// Issue #1278 — the hero split and the no-media fallback render the
 	// same role/period `<dl>`; one element keeps the two branches from
 	// drifting (and from doubling the C-4 grid signature).
-	// Issue #1523 — the pair rows are a wrapping flex row now, not a
-	// bespoke `gridTemplateColumns` track list: label–value metadata is
-	// structure without a grid (C-4 reserves the grid for real track
-	// decisions; layout-system.md §4.4 "never enclose").
-	const rolePeriodList = (
-		<dl
-			className={css({
-				margin: '0',
-				display: 'flex',
-				flexWrap: 'wrap',
-				alignItems: 'baseline',
-				columnGap: '6',
-				rowGap: '2',
-				fontFamily: 'sans',
-				fontSize: 'sm',
-				color: 'text.muted',
-			})}
-		>
-			{hasRole ? (
-				<>
-					<dt className={css(tagMonoXsCaps)}>Role</dt>
-					<dd className={css({ margin: '0' })}>{project.role}</dd>
-				</>
-			) : null}
-			{hasPeriod ? (
-				<>
-					<dt className={css(tagMonoXsCaps)}>Period</dt>
-					<dd className={css({ margin: '0' })}>{project.periodLabel}</dd>
-				</>
-			) : null}
-		</dl>
-	);
+	// Issue #1740 — each label/value pair is wrapped in ONE flex
+	// `<div>` inside the `<dl>`: label and value wrap together as a
+	// unit, so a long unbroken value can never strand its label on a
+	// line of its own (the old flat dt/dd row could). The `dl` keeps
+	// its own wrapping flex row for pair-to-pair flow; a pair that
+	// cannot fit shrinks (`minWidth: 0`) and breaks the value
+	// (`overflowWrap: anywhere`) instead of overflowing the column.
+	// No recorded role/period/facet → no `<dl>` at all: an empty
+	// definition list claims structure while carrying nothing.
+	const hasFacetRow = facetSummary !== '';
+	const rolePeriodList =
+		hasRole || hasPeriod || hasFacetRow ? (
+			<dl
+				className={css({
+					margin: '0',
+					display: 'flex',
+					flexWrap: 'wrap',
+					alignItems: 'baseline',
+					columnGap: '6',
+					rowGap: '2',
+					fontFamily: 'sans',
+					fontSize: 'sm',
+					color: 'text.muted',
+				})}
+			>
+				{hasRole ? (
+					<div className={metadataPairClassName}>
+						<dt className={css(tagMonoXsCaps)}>担当</dt>
+						<dd className={metadataValueClassName}>{project.role}</dd>
+					</div>
+				) : null}
+				{hasPeriod ? (
+					<div className={metadataPairClassName}>
+						<dt className={css(tagMonoXsCaps)}>時期</dt>
+						<dd className={metadataValueClassName}>{project.periodLabel}</dd>
+					</div>
+				) : null}
+				{hasFacetRow ? (
+					<div className={metadataPairClassName}>
+						<dt className={css(tagMonoXsCaps, { srOnly: true })}>種類</dt>
+						<dd className={metadataValueClassName}>{facetSummary}</dd>
+					</div>
+				) : null}
+			</dl>
+		) : null;
 	// Issue #1278 — one `<h1>` literal for both hero branches: the
 	// a11y heading/landmark gate counts source occurrences, and two
 	// literals would read as a duplicated page heading even though
@@ -264,20 +296,10 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 				<article id="portfolio-detail" aria-labelledby="portfolio-detail-heading">
 					<PageSection rhythm="hero" labelledBy="portfolio-detail-heading">
 						<div className={css(vStackGap6)}>
-							<div className={css(rowWrapGap3)}>
-								{/* Issue #1523 — the back link is a `TextLink` (DS-2
-								    C-6): the ink, underline, hover step and focus
-								    ring are the primitive's; the mono eyebrow
-								    register is this page's own and is carried as
-								    a className extension. */}
-								<TextLink href="/portfolio" className={backLinkClassName}>
-									← Back to portfolio
-								</TextLink>
-							</div>
 							{/* Issue #1278 — the hero is media-led: the
 							    representative work takes the 8/12 column and
-							    the identity cluster (title, role/period,
-							    facets, primary link) sits in the 4/12
+							    the identity cluster (title, 担当/時期/種類
+							    metadata, primary link) sits in the 4/12
 							    beside it, so the first impression is the
 							    work itself instead of a text stack with
 							    the screenshot below the fold. `Split`
@@ -308,18 +330,6 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 											{project.summary}
 										</p>
 										{rolePeriodList}
-										<Cluster aria-label="facets" gap="2">
-											{project.facets.map((facet) => (
-												<Badge
-													key={facet}
-													tone={
-														project.pinned && facet === project.facets[0] ? 'accent' : 'neutral'
-													}
-												>
-													{FACET_LABEL[facet] ?? facet}
-												</Badge>
-											))}
-										</Cluster>
 										{primary}
 									</div>
 									<div className={css(vStackGap6)}>
@@ -348,28 +358,18 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 										{project.summary}
 									</p>
 									{rolePeriodList}
-									<Cluster aria-label="facets" gap="2">
-										{project.facets.map((facet) => (
-											<Badge
-												key={facet}
-												tone={project.pinned && facet === project.facets[0] ? 'accent' : 'neutral'}
-											>
-												{FACET_LABEL[facet] ?? facet}
-											</Badge>
-										))}
-									</Cluster>
 									{primary}
 								</>
 							)}
 						</div>
-						{/* ADR-0019 §2.5 — an asset published without a
-							    rights record says so, on the page that shows
-							    the asset. */}
-						<PortfolioEvidenceNotice evidenceStatus={project.evidenceStatus} />
 					</PageSection>
 					{hasOrderedBody && project.bodyBlocks ? (
 						<PageSection id="portfolio-section-body" label="作品本文" name="prose">
-							<PortfolioBody blocks={project.bodyBlocks} media={project.media} />
+							<PortfolioBody
+								blocks={project.bodyBlocks}
+								media={project.media}
+								videoCover={video !== null ? { title: project.title, id: video.id } : undefined}
+							/>
 						</PageSection>
 					) : null}
 					{bodySections.map(({ section, body }) => (

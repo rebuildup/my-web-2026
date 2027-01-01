@@ -4,6 +4,7 @@ import {
 	BAND_MOBILE_WIDTH,
 	BAND_WIDTH,
 	type BandStats,
+	activityHeadMeta,
 	composeBand1Model,
 	composeBand2Model,
 	drawIdentitySection,
@@ -392,7 +393,10 @@ describe('renderBand1Svg', () => {
 		expect(plain(staleSvg)).toContain('Activity not observed');
 		const unavailSvg = renderBand1Svg(band1({ model: { ...BASE_MODEL, discord: states[8] } }));
 		expect(plain(unavailSvg)).toContain('· Unobserved');
-		expect(plain(unavailSvg)).toContain('Never synced');
+		// no observation instant → the sync stamp stays empty rather than
+		// narrating pipeline state to the visitor
+		expect(plain(unavailSvg)).not.toMatch(/never synced/i);
+		expect(plain(unavailSvg)).not.toContain('Synced');
 	});
 
 	it('keeps the compat /profile composition intact by default', () => {
@@ -485,9 +489,36 @@ describe('renderBand2Svg', () => {
 	});
 
 	it('says the snapshot is unavailable instead of drawing zeros', () => {
-		const svg = renderBand2Svg(band2({ activityPayload: null }));
-		expect(svg).toContain('no activity snapshot');
-		expect(svg).not.toContain('GITHUB ACTIVITY');
+		for (const mobile of [false, true]) {
+			const svg = renderBand2Svg(band2({ mobile, activityPayload: null }));
+			expect(svg).toContain('Activity unavailable');
+			expect(svg).not.toContain('GITHUB ACTIVITY');
+			// visitor-facing copy never narrates the sync pipeline
+			expect(svg).not.toContain('snapshot');
+			expect(svg).not.toContain('pipeline');
+		}
+	});
+
+	it('marks a degraded source as partial data — never pipeline jargon', () => {
+		const degraded = band2({
+			activityPayload: {
+				...ACTIVITY_SNAPSHOT,
+				sources: {
+					public: { status: 'failed', observedAt: '2026-11-24T13:00:00Z' },
+					private: { status: 'ok', observedAt: '2026-11-24T12:00:00Z' },
+				},
+			},
+		});
+		const svg = renderBand2Svg(degraded);
+		expect(plain(svg)).toContain('partial data');
+		expect(plain(svg)).not.toContain('not ok');
+		expect(plain(svg)).not.toContain('source ');
+		// mobile head meta swaps the timestamp for the degraded marker
+		expect(activityHeadMeta(degraded, true)).toBe('30d · partial data');
+		expect(activityHeadMeta(degraded, false)).toContain('partial data');
+		// a healthy snapshot keeps the observation stamp and no marker
+		expect(activityHeadMeta(band2(), true)).toContain('Nov 24');
+		expect(activityHeadMeta(band2(), false)).not.toContain('partial data');
 	});
 
 	it('supports light theme and mobile variant', () => {
@@ -772,12 +803,19 @@ describe('visual anatomy (§29.15 unified sans instruments + icons)', () => {
 		const svg = renderVitalsSvg({ theme: 'dark', mobile: false, stats: EMPTY_STATS });
 		expect(plain(svg)).toContain('—');
 		expect(svg).not.toContain('contributed repos');
-		expect(plain(svg)).toContain('inputs unmeasured');
-		expect(plain(svg)).toContain('streak unmeasured');
+		// no-data captions stay empty — internal measurement vocabulary
+		// never reaches the visitor
+		expect(plain(svg)).not.toContain('unmeasured');
 		expect(plain(svg)).toContain('— in last year');
 		const mob = renderVitalsSvg({ theme: 'dark', mobile: true, stats: EMPTY_STATS });
 		expect(plain(mob)).toContain('rank —');
-		expect(plain(mob)).toContain('inputs unmeasured');
+		expect(plain(mob)).not.toContain('unmeasured');
+		// measured figures keep their bound captions — absence and
+		// measurement stay distinguishable
+		const full = renderVitalsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS });
+		expect(plain(full)).toContain('weighted standing');
+		expect(plain(full)).toContain('of 206d longest');
+		expect(plain(full)).not.toContain('— in last year');
 	});
 
 	it('vitals: hues are semantic — every fill is a measured mark', () => {

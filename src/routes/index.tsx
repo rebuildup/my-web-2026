@@ -247,8 +247,8 @@ function ProfileBand({
 
 // The two X accounts are distinct destinations, so Home links them
 // directly — the hero carries three, the footer all five (#1813).
-const socialLinks = ABOUT_LINKS.filter(
-	(link) => link.external && ['x-tech', 'x-design', 'github', 'youtube', 'booth'].includes(link.id),
+const socialLinks = ['x-tech', 'x-design', 'github', 'youtube', 'booth'].flatMap((id) =>
+	ABOUT_LINKS.filter((link) => link.external && link.id === id),
 );
 
 const pageIcons: Record<string, string> = {
@@ -801,9 +801,9 @@ function HomeFooter() {
 				})}
 			>
 				<div className={footerIdentityClass}>
-					<ControlLink
-						href="/"
-						aria-label="ホーム"
+					<span
+						data-footer-avatar=""
+						aria-hidden="true"
 						className={css({
 							display: 'flex',
 							borderRadius: 'full',
@@ -814,7 +814,7 @@ function HomeFooter() {
 						})}
 					>
 						<ProfileIcon />
-					</ControlLink>
+					</span>
 					<div
 						className={css({
 							display: 'flex',

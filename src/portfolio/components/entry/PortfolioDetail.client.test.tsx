@@ -128,3 +128,56 @@ describe('PortfolioDetail — reviewed destinations', () => {
 		}
 	});
 });
+
+describe('PortfolioDetail — generated YouTube cover (Issue #1740)', () => {
+	it.each([
+		{ slug: 'ugoita', videoId: 'vcUXmDwI7PQ' },
+		{ slug: 'reel-2025', videoId: '8erghVxQKgg' },
+	])(
+		'plays $slug’s selected video without repeating its generated thumbnail',
+		({ slug, videoId }) => {
+			const doc = renderDetail(sourceProject(slug));
+			// Exactly one embed — the selected video — and no still of it:
+			// the ingest's `<title> — YouTubeサムネイル` cover is the same
+			// frame the player already shows, so the body drops it.
+			expect(doc.querySelectorAll(`iframe[src*="${videoId}"]`)).toHaveLength(1);
+			expect(doc.querySelector('img[alt*="YouTubeサムネイル"]')).toBeNull();
+			expect(doc.textContent).not.toContain('YouTubeサムネイル');
+			// The direct escape link under the player goes to the same video.
+			const escapeLink = [...doc.querySelectorAll('a[href]')].find(
+				(anchor) => anchor.textContent === 'YouTubeで見る',
+			);
+			expect(escapeLink?.getAttribute('href')).toBe(`https://www.youtube.com/watch?v=${videoId}`);
+			expect(escapeLink?.getAttribute('target')).toBe('_blank');
+			expect(escapeLink?.getAttribute('rel')).toBe('noopener noreferrer');
+		},
+	);
+
+	it('keeps an authored caption on the same key when it is not the generated string', () => {
+		const project = sourceProject('ugoita');
+		const [cover, ...rest] = project.media;
+		const doc = renderDetail({
+			...project,
+			media: [{ ...cover, alt: 'メイキング写真', caption: '撮影: owner' }, ...rest],
+		});
+		// Same r2Key, same position before the video — but the alt/caption
+		// are the author's own words, so the figure and its credit stay.
+		expect(doc.querySelector('figcaption')?.textContent).toBe('撮影: owner');
+		expect(doc.querySelectorAll('iframe[src*="vcUXmDwI7PQ"]')).toHaveLength(1);
+	});
+
+	it('keeps the generated cover when the adjacent video URL is not a YouTube video', () => {
+		const project = sourceProject('ugoita');
+		const doc = renderDetail({
+			...project,
+			bodyBlocks: (project.bodyBlocks ?? []).map((block) =>
+				block.type === 'video' ? { ...block, url: 'https://example.com/watch' } : block,
+			),
+		});
+		// Nothing proves the still duplicates a playable frame, so it
+		// stays — caption and all — while the unvalidated URL stays a
+		// link (the hero still plays the project's selected video).
+		expect(doc.textContent).toContain('YouTubeサムネイル');
+		expect(doc.querySelector('iframe[src*="example.com"]')).toBeNull();
+	});
+});

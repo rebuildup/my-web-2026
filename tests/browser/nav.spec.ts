@@ -95,6 +95,7 @@ async function readToolDisplayName(slug: string): Promise<string> {
 const NAV_OPT_IN_PAGES: ReadonlyArray<{ path: string; h1: RegExp }> = [
 	{ path: '/about', h1: /木村友亮/ },
 	{ path: '/contact', h1: /^お問い合わせ$/ },
+	{ path: '/links', h1: /^リンク集$/ },
 	{ path: '/tools', h1: /ツール/ },
 	// The heading names the collection, the selected view lives in its navigation.
 	{ path: '/portfolio', h1: /制作物/ },
@@ -125,6 +126,20 @@ test.describe('public nav — presence on reading pages', () => {
 			// Single `<nav aria-label="Public">` landmark at the top.
 			const nav = page.locator('nav[aria-label="Public"]');
 			await expect(nav).toBeVisible();
+			await expect(nav.locator('a[href="/"]:visible')).toHaveCount(1);
+			await expect(nav.getByRole('link', { name: 'samuido — Home' })).toBeVisible();
+			await expect(page.locator('nav[aria-label="パンくず"]')).toHaveCount(0);
+			const breadcrumbData = await page
+				.locator('script[type="application/ld+json"]')
+				.evaluateAll((nodes) =>
+					nodes
+						.map((node) => JSON.parse(node.textContent ?? 'null'))
+						.find((value) => value?.['@type'] === 'BreadcrumbList'),
+				);
+			expect(breadcrumbData.itemListElement[0].item).toBe('https://rebuildup.dev/');
+			expect(breadcrumbData.itemListElement.at(-1).item.replace(/\/$/, '')).toBe(
+				`https://rebuildup.dev${route.path}`,
+			);
 
 			// Canonical h1 still renders under the nav — confirms the
 			// nav is chrome ABOVE the page body, not a replacement.
@@ -193,7 +208,7 @@ test.describe('public nav — Tools surfaces (Issue #911: only the non-Tool stat
 		const res = await page.goto('/tools');
 		expect(res?.status()).toBe(200);
 		await expect(page.locator('nav[aria-label="Public"]')).toBeVisible();
-		await expect(page.locator('nav[aria-label="パンくず"]')).toBeVisible();
+		await expect(page.locator('nav[aria-label="パンくず"]')).toHaveCount(0);
 		// The page keeps its own content-level <h1> under the chrome.
 		await expect(page.locator('h1').first()).toContainText(/ツール/);
 	});
@@ -265,6 +280,32 @@ test.describe('public nav — Tools surfaces (Issue #911: only the non-Tool stat
 		);
 	});
 });
+
+for (const width of [390, 1280]) {
+	test(`public navigation reaches BOOTH at ${width}px`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 900 });
+		await page.goto('/portfolio/ugoita');
+		await page.getByTestId('analytics-consent-deny').click();
+		const nav = page.getByRole('navigation', { name: 'Public', exact: true });
+		await expect(nav.locator('a[href="/"]:visible')).toHaveCount(1);
+		const menu = nav.getByRole('button', { name: 'Open menu' });
+		if (await menu.isVisible()) await menu.click();
+		await nav.locator('a[href="/links"]:visible').click();
+		await expect(page).toHaveURL(/\/links$/);
+		const booth = page.getByRole('main').getByRole('link', { name: /BOOTH/ });
+		await expect(booth).toHaveAttribute('href', 'https://361do.booth.pm/');
+		await page
+			.context()
+			.route('https://361do.booth.pm/**', (route) =>
+				route.fulfill({ status: 200, contentType: 'text/html', body: '' }),
+			);
+		const popup = page.waitForEvent('popup');
+		await booth.click();
+		const shop = await popup;
+		await expect(shop).toHaveURL(/^https:\/\/361do\.booth\.pm\//);
+		await shop.close();
+	});
+}
 
 test.describe('public nav — admin chrome exclusion', () => {
 	test('does NOT mount on /admin/login', async ({ page }) => {

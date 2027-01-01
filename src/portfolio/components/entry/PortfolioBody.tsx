@@ -6,7 +6,11 @@ import { eyebrowMonoXs } from '../../../editorial/primitives/type/shared-styles.
 import { reviewedDestination } from '../../data/exhibit.ts';
 import type { PortfolioBodyBlock, PortfolioMedia } from '../../data/schema.ts';
 import { classifyHref, parseMarkdown } from '../../markdown/lexer.ts';
-import { composeVideoEmbedUrl, parseYouTubeVideoId } from '../../media/facade.ts';
+import {
+	composeVideoEmbedUrl,
+	composeVideoWatchUrl,
+	parseYouTubeVideoId,
+} from '../../media/facade.ts';
 import { DEFAULT_SITE_ORIGIN, PortfolioMarkdown, headingClass } from '../Markdown.tsx';
 import { PortfolioVideoFacade } from '../PortfolioVideoFacade.tsx';
 import { ReviewedDestination } from '../ReviewedDestination.tsx';
@@ -32,6 +36,13 @@ export interface PortfolioBodyProps {
 	blocks: readonly PortfolioBodyBlock[];
 	/** The project's media rows — `media` blocks resolve by `r2Key`. */
 	media: readonly PortfolioMedia[];
+	/**
+	 * The project's selected playable video, when the detail page
+	 * resolved one (Issue #1740). The generated YouTube cover is
+	 * redundant only when it can be tied to THIS video — without it
+	 * the still stays, because nothing proves the frame duplicates.
+	 */
+	videoCover?: { title: string; id: string };
 }
 
 /**
@@ -64,19 +75,28 @@ function BodyVideo({ url, label }: { url: string; label: string | null }) {
 	const id = parseYouTubeVideoId(url);
 	if (id !== null) {
 		return (
-			<PortfolioVideoFacade
-				video={{
-					id,
-					embedUrl: composeVideoEmbedUrl(id),
-					link: {
-						id: `body-video:${url}`,
-						kind: 'video',
-						label,
-						url,
-						displayOrder: 0,
-					},
-				}}
-			/>
+			<Stack gap="3">
+				<PortfolioVideoFacade
+					video={{
+						id,
+						embedUrl: composeVideoEmbedUrl(id),
+						link: {
+							id: `body-video:${url}`,
+							kind: 'video',
+							label,
+							url,
+							displayOrder: 0,
+						},
+					}}
+				/>
+				{/* Issue #1740 — a blocked or failed frame still leaves the
+				    visitor a way to the same video on YouTube; the iframe
+				    itself cannot be relied on after a network failure. The
+				    href is rebuilt from the validated id, not the raw URL. */}
+				<TextLink href={composeVideoWatchUrl(id)} target="_blank" rel="noopener noreferrer">
+					YouTubeで見る
+				</TextLink>
+			</Stack>
 		);
 	}
 	return <BodyLink label={label ?? url} url={url} kind="video" />;
@@ -129,7 +149,44 @@ export function authoredLinkUrls(blocks: readonly PortfolioBodyBlock[]): Readonl
 	return urls;
 }
 
-export function PortfolioBody({ blocks, media }: PortfolioBodyProps) {
+/** Whitespace-insensitive comparison for author-supplied strings. */
+function squashWhitespace(value: string): string {
+	return value.replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * Is this media block the generated YouTube cover of the video that
+ * immediately follows it (Issue #1740)?
+ *
+ * The ingest writes the video's thumbnail as a cover whose alt and
+ * caption are both `<title> — YouTubeサムネイル`, stored under a
+ * `/thumbnail/` key. When the body then embeds the same video, the
+ * still is the same frame twice — once as an image, once as the
+ * player — so it is dropped.
+ *
+ * Every clause is required, because each one is a way the pair can be
+ * something OTHER than the generated duplicate: authored imagery may
+ * share the thumbnail path or the caption slot, the adjacent video
+ * may be a different work, and a project with no resolved video has
+ * no proof the still duplicates anything. On any mismatch the figure
+ * renders exactly as before.
+ */
+function isGeneratedVideoCover(
+	entry: PortfolioMedia,
+	next: PortfolioBodyBlock | undefined,
+	videoCover: { title: string; id: string } | undefined,
+): boolean {
+	if (videoCover === undefined) return false;
+	if (!entry.isCover || !entry.r2Key.includes('/thumbnail/')) return false;
+	if (entry.caption !== entry.alt || !entry.alt.endsWith(' — YouTubeサムネイル')) return false;
+	if (next?.type !== 'video') return false;
+	if (parseYouTubeVideoId(next.url) !== videoCover.id) return false;
+	return (
+		squashWhitespace(entry.alt) === squashWhitespace(`${videoCover.title} — YouTubeサムネイル`)
+	);
+}
+
+export function PortfolioBody({ blocks, media, videoCover }: PortfolioBodyProps) {
 	const mediaByKey = new Map(media.map((entry) => [entry.r2Key, entry]));
 	return (
 		<Stack gap="6">
@@ -159,6 +216,7 @@ export function PortfolioBody({ blocks, media }: PortfolioBodyProps) {
 						// media list; a miss means the merged project lost a
 						// row — render nothing rather than a broken figure.
 						if (!entry) return null;
+						if (isGeneratedVideoCover(entry, blocks[index + 1], videoCover)) return null;
 						return <PortfolioMediaFigure key={key} media={entry} loading="lazy" />;
 					}
 					case 'video':

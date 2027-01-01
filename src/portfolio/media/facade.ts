@@ -162,6 +162,16 @@ export function composeVideoEmbedUrl(id: string): string {
 }
 
 /**
+ * The canonical watch page for a validated id — the escape route a
+ * visitor takes when the embed itself cannot load. Built from the id,
+ * never copied from the stored URL, so a malformed source cannot
+ * smuggle an arbitrary destination into the fallback link.
+ */
+export function composeVideoWatchUrl(id: string): string {
+	return `https://www.youtube.com/watch?v=${id}`;
+}
+
+/**
  * The first `kind: 'video'` link whose URL parses, as a facade.
  *
  * One facade per project on purpose: the first viewport has one

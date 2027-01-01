@@ -23,13 +23,23 @@ test.describe('/privacy — data and retention notice (#1490)', () => {
 		await expect(page).toHaveTitle('Data and retention — rebuildup.dev');
 		await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', CANONICAL);
 
-		const notice = page.locator('details#data-notice');
+		const notice = page.locator('#data-notice');
 		await expect(notice).toBeVisible();
-		// The notice is one outer `details` whose body lists a nested
-		// `details` per store, so the heading summary is the direct child.
-		await expect(notice.locator('> summary')).toContainText('データと保持期間');
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText('データと保持期間');
+		await expect(notice.locator('details details')).toHaveCount(0);
+		await expect(notice.locator('a[href^="#lifecycle-"]')).toHaveCount(0);
 	});
 
+	test('one keyboard action reveals retention from the notice link', async ({ page }) => {
+		await page.goto('/privacy#data-notice');
+		const item = page.locator('#lifecycle-analytics-events');
+		await expect(item.getByRole('heading', { level: 3 })).toBeVisible();
+		await item.locator('summary').focus();
+		await page.keyboard.press('Enter');
+		await expect(item).toHaveAttribute('open', '');
+		await expect(item).toContainText('保持期間:');
+		await expect(item.getByText('保持期間:', { exact: true })).toBeVisible();
+	});
 	test('a failed withdrawal write does not resurrect a removable grant on reload', async ({
 		page,
 	}) => {

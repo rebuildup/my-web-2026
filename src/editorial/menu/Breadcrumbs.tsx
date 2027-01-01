@@ -1,5 +1,6 @@
 import { Link, useMatches } from '@tanstack/react-router';
 import type { ReactElement } from 'react';
+import { isPublishedPage } from '../../i18n/router/publication.ts';
 import {
 	BREADCRUMB_ORIGIN,
 	BREADCRUMB_ROOT,
@@ -201,12 +202,15 @@ export function Breadcrumbs({ className }: BreadcrumbsProps): ReactElement | nul
 	const matches = useMatches();
 	const items = resolveBreadcrumbChain(matches);
 	if (!items) return null;
+	const publicPage = isPublishedPage(matches[matches.length - 1]?.pathname ?? '');
+	if (publicPage && items.length < 3) return null;
+	const visibleItems = publicPage ? items.slice(1) : items;
 
 	return (
 		<nav aria-label="パンくず" className={className}>
 			<ol>
-				{items.map((item, index) => {
-					const isLast = index === items.length - 1;
+				{visibleItems.map((item, index) => {
+					const isLast = index === visibleItems.length - 1;
 					return (
 						<li key={item.routeId}>
 							{isLast ? (

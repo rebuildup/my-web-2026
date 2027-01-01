@@ -33,7 +33,7 @@ ADR-0019 §「決定の出所」が同じ発言を逐語で引用している。
 | # | 決定 | 意味 | 実装が属する場所 |
 | --- | --- | --- | --- |
 | D1 | **全件公開** | 151 件のうち「作品であるもの」を選別せず公開する | `scripts/migrate-portfolio/from-2025.mjs`（`visibility='public'`） |
-| D2 | **権利レビューは公開の前提にしない** | 権利記録が無いことを公開の拒否理由にしない。ただし未レビューであることは公開面に表示し続ける | `src/legal/contract.ts` / `quality/licensing/license-publication.json` / `src/portfolio/components/entry/PortfolioEvidenceNotice.tsx` |
+| D2 | **権利レビューは公開の前提にしない** | 権利記録が無いことを公開の拒否理由にしない。公開可否と権利の確認状態は別に記録し、未確認を許諾済みとみなさず、内部の審査状況や掲載理由を作品本文に転記しない | `src/legal/contract.ts` / `quality/licensing/license-publication.json` |
 | D3 | **slug は旧サイトを正とする** | 移行前に D1 が持っていた slug 衝突行は、移行レコード（= 旧サイトのデータ）へ譲る。衝突行は削除せず retired にする | `scripts/migrate-portfolio/from-2025.mjs`（collision retirement） |
 | D4 | **本文は要約のみ可、加筆禁止** | 元の主張を超えてはならない。追加した文・数値・主張は不可 | `scripts/check-portfolio/summary.mjs` |
 | D5 | **作品でない行は公開しない（91 件）** | 「選別」ではなく「その行が作品でない」という機械判定。根拠は台帳に 1 行ずつ残す | `docs/migration/portfolio-2025/publication.json` |
@@ -59,13 +59,21 @@ ADR-0019 §「決定の出所」が同じ発言を逐語で引用している。
 - `hold` という語は廃止した。「知らない」と「公開するな」を同じ言葉に
   同一个 enum に两个不同的主题を押し込んでいたから。
 - owner 決定の有無は**リポジトリ内の記録**で判定する
-  （`quality/licensing/license-publication.json`）。環境変数でも
+  （`quality/licensing/license-publication.json`、schema
+  `asset-license-publication-decision.v2`）。環境変数でも
   コマンドラインフラグでもない。実行時に付け替えられるスイッチは
-  決定ではなくスイッチである。
+  決定ではなくスイッチである。決定記録は publication ごとに
+  `evidenceStatus` を明示し、公開可否と確認状態を別の事実として保持する。
+- 公開画面と記録の分担（Issue #1740 で改訂）:
+
+  > 公開可否と権利の確認状態は別に記録する。公開画面には作品の理解や利用に必要な出典、クレジット、利用条件を根拠に沿って載せる。未確認を許諾済みとみなさず、内部の審査状況や掲載理由を作品本文に転記しない。
+
 - **gate は fail-visible**（fail-open ではない）:
   - 未レビューであること自体は **赤にしない**（owner が公開を決めた）。
-  - その状態が**公開面に表示されていない**ことは **赤**（`L022`）。決定記録が
-    (display 場所, marker) を持ち、gate がそのファイルの marker を実読する。
+  - 決定記録が**検証できない**ことは **赤**（`L022`）。決定記録は
+    `source`（repo 内の決定文書）・`issue`・`quote` を持ち、gate がその
+    文書を実読して quote と issue 番号の存在を確かめる。公開面への
+    状態転記は義務ではない。
 - 権利記録は捏造しない。`quality/licensing/license-inventory.json` の
   `verification.method` を書き換えることも、owner 承認を書き足すことも
   しない。`verification.method: 'none'` のまま「未レビュー」として扱う。

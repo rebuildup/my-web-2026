@@ -1,5 +1,3 @@
-import { isPublishedPage } from '../../i18n/router/publication.ts';
-
 /**
  * `/links` — the published external-link inventory (Issue #390).
  *
@@ -7,17 +5,10 @@ import { isPublishedPage } from '../../i18n/router/publication.ts';
  * as well as /links. The predecessor's list is a starting point only.
  * Verify accounts against their owners before carrying them forward.
  *
- *   - The `yusuke-kim.com` profile / portfolio / gallery rows pointed
- *     at the predecessor domain. The successor platform owns
- *     `/about` and `/portfolio`, so those rows became internal links
- *     (`external: false`) instead of external URLs — the gallery
- *     rows (develop / video / design) have no 2026 equivalent and
- *     are dropped rather than pointed at a 404.
  *   - The two `mailto:` rows are NOT carried over. Issue #390 scopes
  *     this surface to "承認した URL のみ" and forbids growing private
  *     contact channels on its own; the published contact routes
- *     stay owned by `src/contact/channels.json`, and this page links
- *     to `/contact` instead of restating an address.
+ *     stay owned by `src/contact/channels.json`.
  *
  * A display name or repository owner does not imply a handle on
  * another service.
@@ -84,40 +75,13 @@ export const PROFILE_HANDLES = [
  */
 const linkGroups: readonly AboutLinkGroup[] = [
 	{
-		id: 'site',
-		label: 'このサイト',
-		labelEn: 'On this site',
-		links: [
-			{
-				id: 'portfolio',
-				title: '作品',
-				url: '/portfolio',
-				description: '開発・映像・デザイン',
-				external: false,
-			},
-			{
-				id: 'contact',
-				title: 'お問い合わせ',
-				url: '/contact',
-				description: '用件別の X プロフィール',
-				external: false,
-			},
-			{
-				id: 'commission',
-				title: '制作依頼',
-				url: '/commission',
-				description: '受付休止中・制作分野と作例',
-				external: false,
-			},
-		],
-	},
-	{
 		id: 'accounts',
 		label: 'アカウント',
 		labelEn: 'Accounts',
 		links: [
 			development,
 			design,
+			booth,
 			github,
 			account(
 				'linkedin',
@@ -127,7 +91,6 @@ const linkGroups: readonly AboutLinkGroup[] = [
 			),
 			account('youtube', 'YouTube', 'https://www.youtube.com/@361do_sleep', '@361do_sleep'),
 			account('discord', 'Discord Server', 'https://discord.gg/qmCGSBmc28', 'いど端'),
-			booth,
 			account('bluesky', 'BlueSky', 'https://bsky.app/profile/361do.bsky.social', '361do'),
 		],
 	},
@@ -154,10 +117,7 @@ const linkGroups: readonly AboutLinkGroup[] = [
 	},
 ];
 
-export const ABOUT_LINK_GROUPS: readonly AboutLinkGroup[] = linkGroups.map((group) => ({
-	...group,
-	links: group.links.filter((link) => link.external || isPublishedPage(link.url)),
-}));
+export const ABOUT_LINK_GROUPS: readonly AboutLinkGroup[] = linkGroups;
 
 /** Flattened inventory — tests and future consumers read this. */
 export const ABOUT_LINKS: readonly AboutLink[] = ABOUT_LINK_GROUPS.flatMap((group) => group.links);

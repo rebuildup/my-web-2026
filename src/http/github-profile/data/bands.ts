@@ -917,15 +917,11 @@ function discordHeader(
 }
 
 function discordStamp(model: Band1Model): string {
-	return model.presenceObservedAt
-		? `Synced ${observedJst(model.presenceObservedAt)}`
-		: 'Never synced';
+	return model.presenceObservedAt ? `Synced ${observedJst(model.presenceObservedAt)}` : '';
 }
 
 function githubStamp(model: Band1Model): string {
-	return model.githubObservedAt
-		? `GitHub synced ${observedJst(model.githubObservedAt)}`
-		: 'GitHub never synced';
+	return model.githubObservedAt ? `GitHub synced ${observedJst(model.githubObservedAt)}` : '';
 }
 
 /** Resolve the right-column activity slot lines for EVERY Discord state
@@ -1388,7 +1384,7 @@ function streakInstrument(ctx: GaugeCtx, x: number, y0: number, st: BandStats): 
 	s += gaugeMeter(spec, x, meterY, meterW, 6, frac, skin.sem('orange'), T, ctx.motion, 0.3, 1.6);
 	const meterCap =
 		streak === null
-			? 'streak unmeasured'
+			? ''
 			: longest !== null && longest > 0
 				? `of ${longest.toLocaleString('en-US')}d longest`
 				: 'of longest —';
@@ -1504,7 +1500,7 @@ function contributionsInstrument(ctx: GaugeCtx, x: number, y0: number, st: BandS
 			tx,
 			rcy + 15,
 			T.muted,
-			st.rankInputs || pct !== null ? 'weighted standing' : 'inputs unmeasured',
+			st.rankInputs || pct !== null ? 'weighted standing' : '',
 			{ anim: anim('fade', 0.64) },
 		);
 	}
@@ -1644,7 +1640,7 @@ function vitalsBody(
 		tabular: true,
 		anim: ctx.anim('fade', 0.62),
 	});
-	const subTxt = st.rankInputs || pct !== null ? 'weighted standing' : 'inputs unmeasured';
+	const subTxt = st.rankInputs || pct !== null ? 'weighted standing' : '';
 	s += bandText(spec, 'caption', rankX, rcy + 21, T.muted, subTxt, {
 		anim: ctx.anim('fade', 0.66),
 	});
@@ -1898,7 +1894,7 @@ function langsBody(
 
 	if (scopes.length === 0) {
 		return {
-			svg: bandText(spec, 'body', m, snap(spec, y0 + 20), T.faint, 'language data unavailable', {
+			svg: bandText(spec, 'body', m, snap(spec, y0 + 20), T.faint, '—', {
 				anim: motion ? { role: 'fade', delay } : undefined,
 			}),
 			bottom: snap(spec, y0 + 36),
@@ -2391,16 +2387,20 @@ function sourceWarn(model: Band2Model): string {
 	const bad = model.sourceStatus
 		? [model.sourceStatus.public, model.sourceStatus.private].filter((v) => v !== 'ok')
 		: [];
-	return bad.length > 0 ? ` · source ${bad.join(' + ')} not ok` : '';
+	return bad.length > 0 ? ' · partial data' : '';
 }
 
 /** Head meta for the activity surface — window + observation. On
- * mobile the degraded-source warning is NOT appended (it would
- * overflow into the title). */
+ * mobile a degraded source replaces the timestamp with 'partial
+ * data' (the full stamp would overflow into the title). */
 export function activityHeadMeta(model: Band2Model, mobile: boolean): string {
-	return mobile
-		? `30d · ${observedJst(model.observedAt).replace(' · ', ' ')}`
-		: `last ${model.windowDays} days · observed ${observedJst(model.observedAt)}${sourceWarn(model)}`;
+	const warn = sourceWarn(model);
+	if (mobile) {
+		return warn !== ''
+			? `30d${warn}`
+			: `30d · ${observedJst(model.observedAt).replace(' · ', ' ')}`;
+	}
+	return `last ${model.windowDays} days · observed ${observedJst(model.observedAt)}${warn}`;
 }
 
 /** Pulse header caption — bucket scale + peak bucket size, anchored
@@ -2440,13 +2440,18 @@ function activityBody(
 	let s = '';
 
 	if (!model.snapshotAvailable) {
-		const emptyMsg = mobile
-			? 'no activity snapshot published yet'
-			: 'no activity snapshot — the sync pipeline has not published data';
-		s += bandText(spec, 'body', spec.width / 2, snap(spec, y0 + 40), T.faint, emptyMsg, {
-			anchor: 'middle',
-			anim: motion ? { role: 'fade', delay: 0.1 } : undefined,
-		});
+		s += bandText(
+			spec,
+			'body',
+			spec.width / 2,
+			snap(spec, y0 + 40),
+			T.faint,
+			'Activity unavailable',
+			{
+				anchor: 'middle',
+				anim: motion ? { role: 'fade', delay: 0.1 } : undefined,
+			},
+		);
 		return { svg: s, bottom: snap(spec, y0 + 80) };
 	}
 

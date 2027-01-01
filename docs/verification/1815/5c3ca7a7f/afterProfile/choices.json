@@ -1,0 +1,509 @@
+[
+  {
+    "width": 390,
+    "errors": [],
+    "shots": [
+      {
+        "name": "shop-first",
+        "path": "/links",
+        "x": 0,
+        "y": 0,
+        "first": [
+          "X（開発・技術）",
+          "X（映像・デザイン）",
+          "BOOTH\nプラグイン・ツールの配布",
+          "GitHub"
+        ]
+      },
+      {
+        "name": "shop",
+        "path": "/links",
+        "x": 0,
+        "y": 0,
+        "first": [
+          "X（開発・技術）",
+          "X（映像・デザイン）",
+          "BOOTH\nプラグイン・ツールの配布",
+          "GitHub"
+        ]
+      },
+      {
+        "name": "navigation",
+        "path": "/links",
+        "x": 0,
+        "y": 0,
+        "first": [
+          "X（開発・技術）",
+          "X（映像・デザイン）",
+          "BOOTH\nプラグイン・ツールの配布",
+          "GitHub"
+        ]
+      },
+      {
+        "name": "notice",
+        "path": "/privacy",
+        "x": 0,
+        "y": 107,
+        "first": [
+          "閲覧解析（Google Analytics 4） Web",
+          "ポートフォリオ詳細ページの YouTube 埋め込み T",
+          "訪問者識別 Cookie mw_actor_id Vis",
+          "リアクション記録 Reactions"
+        ]
+      },
+      {
+        "name": "analytics",
+        "path": "/privacy",
+        "x": 0,
+        "y": 107,
+        "first": [
+          "閲覧解析（Google Analytics 4） Web",
+          "ポートフォリオ詳細ページの YouTube 埋め込み T",
+          "訪問者識別 Cookie mw_actor_id Vis",
+          "リアクション記録 Reactions"
+        ]
+      },
+      {
+        "name": "profile",
+        "path": "/",
+        "x": 0,
+        "y": 1077,
+        "first": [
+          "samuido\nYusuke Kimura",
+          "開発",
+          "映像",
+          "r\ne\nb\nu\ni\nl\nd\nu\np"
+        ]
+      },
+      {
+        "name": "footer",
+        "path": "/",
+        "x": 0,
+        "y": 1603,
+        "first": [
+          "samuido\nYusuke Kimura",
+          "開発",
+          "映像",
+          "r\ne\nb\nu\ni\nl\nd\nu\np"
+        ]
+      },
+      {
+        "name": "bio",
+        "path": "/about",
+        "x": 0,
+        "y": 0,
+        "first": [
+          "宇部高専キャンパスマップ\n2D／3Dキャンパスマップの開",
+          "REEL 2025\n映像作品集の編集",
+          "すべての作品を見る",
+          "お問い合わせ"
+        ]
+      },
+      {
+        "name": "none",
+        "path": "/portfolio?q=zz999xxx",
+        "x": 0,
+        "y": 0,
+        "first": [
+          "種類を複数選ぶ",
+          "",
+          "",
+          ""
+        ]
+      },
+      {
+        "name": "restored",
+        "path": "/portfolio",
+        "x": 0,
+        "y": 0,
+        "first": [
+          "種類を複数選ぶ",
+          "",
+          "",
+          ""
+        ]
+      },
+      {
+        "name": "player",
+        "path": "/portfolio/reel-2025",
+        "x": 0,
+        "y": 0,
+        "first": [
+          "YouTubeで見る",
+          "← 前の作品\n宇部高専キャンパスマップ",
+          "次の作品 →\n動いたっ！ イラストアニメーション"
+        ]
+      },
+      {
+        "name": "missing",
+        "path": "/",
+        "x": 0,
+        "y": 964,
+        "first": [
+          "samuido\nYusuke Kimura",
+          "開発",
+          "映像",
+          "r\ne\nb\nu\ni\nl\nd\nu\np"
+        ]
+      }
+    ],
+    "actions": [
+      "summary"
+    ],
+    "shop": {
+      "x": 24,
+      "y": 290.390625,
+      "width": 342,
+      "height": 65
+    },
+    "consentRestored": true,
+    "homeTargets": 1,
+    "resets": [
+      "条件を解除"
+    ],
+    "playerCenter": true,
+    "images": [
+      2048,
+      2048,
+      1440
+    ]
+  },
+  {
+    "width": 1280,
+    "errors": [],
+    "shots": [
+      {
+        "name": "shop-first",
+        "path": "/links",
+        "x": 0,
+        "y": 0,
+        "first": [
+          "X（開発・技術）",
+          "X（映像・デザイン）",
+          "BOOTH\nプラグイン・ツールの配布",
+          "GitHub"
+        ]
+      },
+      {
+        "name": "shop",
+        "path": "/links",
+        "x": 0,
+        "y": 0,
+        "first": [
+          "X（開発・技術）",
+          "X（映像・デザイン）",
+          "BOOTH\nプラグイン・ツールの配布",
+          "GitHub"
+        ]
+      },
+      {
+        "name": "navigation",
+        "path": "/links",
+        "x": 0,
+        "y": 0,
+        "first": [
+          "X（開発・技術）",
+          "X（映像・デザイン）",
+          "BOOTH\nプラグイン・ツールの配布",
+          "GitHub"
+        ]
+      },
+      {
+        "name": "notice",
+        "path": "/privacy",
+        "x": 0,
+        "y": 140,
+        "first": [
+          "閲覧解析（Google Analytics 4） Web",
+          "ポートフォリオ詳細ページの YouTube 埋め込み T",
+          "訪問者識別 Cookie mw_actor_id Vis",
+          "リアクション記録 Reactions"
+        ]
+      },
+      {
+        "name": "analytics",
+        "path": "/privacy",
+        "x": 0,
+        "y": 140,
+        "first": [
+          "閲覧解析（Google Analytics 4） Web",
+          "ポートフォリオ詳細ページの YouTube 埋め込み T",
+          "訪問者識別 Cookie mw_actor_id Vis",
+          "リアクション記録 Reactions"
+        ]
+      },
+      {
+        "name": "profile",
+        "path": "/",
+        "x": 0,
+        "y": 1428,
+        "first": [
+          "samuido\nYusuke Kimura",
+          "開発",
+          "映像",
+          "r\ne\nb\nu\ni\nl\nd\nu\np"
+        ]
+      },
+      {
+        "name": "footer",
+        "path": "/",
+        "x": 0,
+        "y": 1749,
+        "first": [
+          "samuido\nYusuke Kimura",
+          "開発",
+          "映像",
+          "r\ne\nb\nu\ni\nl\nd\nu\np"
+        ]
+      },
+      {
+        "name": "bio",
+        "path": "/about",
+        "x": 0,
+        "y": 0,
+        "first": [
+          "宇部高専キャンパスマップ\n2D／3Dキャンパスマップの開",
+          "REEL 2025\n映像作品集の編集",
+          "すべての作品を見る",
+          "お問い合わせ"
+        ]
+      },
+      {
+        "name": "none",
+        "path": "/portfolio?q=zz999xxx",
+        "x": 0,
+        "y": 0,
+        "first": [
+          "種類を複数選ぶ",
+          "",
+          "",
+          ""
+        ]
+      },
+      {
+        "name": "restored",
+        "path": "/portfolio",
+        "x": 0,
+        "y": 0,
+        "first": [
+          "種類を複数選ぶ",
+          "",
+          "",
+          ""
+        ]
+      },
+      {
+        "name": "player",
+        "path": "/portfolio/reel-2025",
+        "x": 0,
+        "y": 0,
+        "first": [
+          "YouTubeで見る",
+          "← 前の作品\n宇部高専キャンパスマップ",
+          "次の作品 →\n動いたっ！ イラストアニメーション"
+        ]
+      },
+      {
+        "name": "missing",
+        "path": "/",
+        "x": 0,
+        "y": 1101,
+        "first": [
+          "samuido\nYusuke Kimura",
+          "開発",
+          "映像",
+          "r\ne\nb\nu\ni\nl\nd\nu\np"
+        ]
+      }
+    ],
+    "actions": [
+      "summary"
+    ],
+    "shop": {
+      "x": 810.65625,
+      "y": 200.375,
+      "width": 333.34375,
+      "height": 65
+    },
+    "consentRestored": true,
+    "homeTargets": 1,
+    "resets": [
+      "条件を解除"
+    ],
+    "playerCenter": true,
+    "images": [
+      2048,
+      2048,
+      1440
+    ]
+  },
+  {
+    "width": 320,
+    "errors": [],
+    "shots": [
+      {
+        "name": "shop-first",
+        "path": "/links",
+        "x": 0,
+        "y": 0,
+        "first": [
+          "X（開発・技術）",
+          "X（映像・デザイン）",
+          "BOOTH\nプラグイン・ツールの配布",
+          "GitHub"
+        ]
+      },
+      {
+        "name": "shop",
+        "path": "/links",
+        "x": 0,
+        "y": 0,
+        "first": [
+          "X（開発・技術）",
+          "X（映像・デザイン）",
+          "BOOTH\nプラグイン・ツールの配布",
+          "GitHub"
+        ]
+      },
+      {
+        "name": "navigation",
+        "path": "/links",
+        "x": 0,
+        "y": 0,
+        "first": [
+          "X（開発・技術）",
+          "X（映像・デザイン）",
+          "BOOTH\nプラグイン・ツールの配布",
+          "GitHub"
+        ]
+      },
+      {
+        "name": "notice",
+        "path": "/privacy",
+        "x": 0,
+        "y": 223,
+        "first": [
+          "閲覧解析（Google Analytics 4） Web",
+          "ポートフォリオ詳細ページの YouTube 埋め込み T",
+          "訪問者識別 Cookie mw_actor_id Vis",
+          "リアクション記録 Reactions"
+        ]
+      },
+      {
+        "name": "analytics",
+        "path": "/privacy",
+        "x": 0,
+        "y": 223,
+        "first": [
+          "閲覧解析（Google Analytics 4） Web",
+          "ポートフォリオ詳細ページの YouTube 埋め込み T",
+          "訪問者識別 Cookie mw_actor_id Vis",
+          "リアクション記録 Reactions"
+        ]
+      },
+      {
+        "name": "profile",
+        "path": "/",
+        "x": 0,
+        "y": 1322,
+        "first": [
+          "samuido\nYusuke Kimura",
+          "開発",
+          "映像",
+          "r\ne\nb\nu\ni\nl\nd\nu\np"
+        ]
+      },
+      {
+        "name": "footer",
+        "path": "/",
+        "x": 0,
+        "y": 2392,
+        "first": [
+          "samuido\nYusuke Kimura",
+          "開発",
+          "映像",
+          "r\ne\nb\nu\ni\nl\nd\nu\np"
+        ]
+      },
+      {
+        "name": "bio",
+        "path": "/about",
+        "x": 0,
+        "y": 0,
+        "first": [
+          "宇部高専キャンパスマップ\n2D／3Dキャンパスマップの開",
+          "REEL 2025\n映像作品集の編集",
+          "すべての作品を見る",
+          "お問い合わせ"
+        ]
+      },
+      {
+        "name": "none",
+        "path": "/portfolio?q=zz999xxx",
+        "x": 0,
+        "y": 0,
+        "first": [
+          "種類を複数選ぶ",
+          "",
+          "",
+          ""
+        ]
+      },
+      {
+        "name": "restored",
+        "path": "/portfolio",
+        "x": 0,
+        "y": 0,
+        "first": [
+          "種類を複数選ぶ",
+          "",
+          "",
+          ""
+        ]
+      },
+      {
+        "name": "player",
+        "path": "/portfolio/reel-2025",
+        "x": 0,
+        "y": 0,
+        "first": [
+          "YouTubeで見る",
+          "← 前の作品\n宇部高専キャンパスマップ",
+          "次の作品 →\n動いたっ！ イラストアニメーション"
+        ]
+      },
+      {
+        "name": "missing",
+        "path": "/",
+        "x": 0,
+        "y": 1441,
+        "first": [
+          "samuido\nYusuke Kimura",
+          "開発",
+          "映像",
+          "r\ne\nb\nu\ni\nl\nd\nu\np"
+        ]
+      }
+    ],
+    "actions": [
+      "summary"
+    ],
+    "shop": {
+      "x": 24,
+      "y": 550.78125,
+      "width": 272,
+      "height": 152
+    },
+    "consentRestored": true,
+    "homeTargets": 1,
+    "resets": [
+      "条件を解除"
+    ],
+    "playerCenter": true,
+    "images": [
+      2048,
+      2048,
+      1440
+    ]
+  }
+]

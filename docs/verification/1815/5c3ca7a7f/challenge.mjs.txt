@@ -1,0 +1,34 @@
+import {chromium, expect} from '@playwright/test';
+import {writeFileSync} from 'node:fs';
+const browser=await chromium.launch({headless:true});
+const result=[];
+try {
+ for(const width of [390,1280]){
+  const p=await browser.newPage({viewport:{width,height:width===390?844:900},baseURL:'http://127.0.0.1:3813'});
+  await p.goto('/contact');
+  await p.getByTestId('analytics-consent-deny').click();
+  const recipients=p.locator('main a[href^="https://x.com/"]');
+  const assertBoth=async()=>{await expect(recipients).toHaveCount(2,{timeout:500});await expect(recipients.nth(1)).toHaveAttribute('href','https://x.com/361do_design',{timeout:500})};
+  await assertBoth();
+  await recipients.nth(1).evaluate(el=>el.remove());
+  await expect(recipients).toHaveCount(1);
+  const missingRejected=await assertBoth().then(()=>false,e=>{if(!e.matcherResult)throw e;return true});
+  await p.goto('/portfolio/reel-2025');
+  const frame=p.locator('main iframe[src*="8erghVxQKgg"]');
+  await expect(frame).toBeVisible();
+  const reachable=()=>frame.evaluate(el=>{const b=el.getBoundingClientRect();return document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)===el});
+  await expect.poll(reachable).toBe(true);
+  await frame.evaluate(el=>{
+   const still=document.createElement('div');
+   still.style.height='100vh';
+   el.parentElement.before(still);
+   window.scrollTo(0,0);
+  });
+  await p.waitForTimeout(400);
+  const present=await frame.isVisible(), obscured=!(await reachable());
+  expect({missingRejected,present,obscured}).toEqual({missingRejected:true,present:true,obscured:true});
+  result.push({width,missingRecipientRejected:missingRejected,iframeVisibleWithExtraViewport:present,centerUnreachable:obscured});
+  await p.close();
+ }
+ writeFileSync(new URL('./afterProfile/challenge.json',import.meta.url),JSON.stringify(result,null,2));
+} finally {await browser.close()}

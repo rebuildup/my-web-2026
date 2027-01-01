@@ -522,6 +522,18 @@ export function bandText(
 	return `<text ${attrs}>${esc(content)}</text>`;
 }
 
+function unavailableBand(
+	spec: CanvasSpec,
+	T: Theme,
+	label: string,
+	offset = 0,
+): { svg: string; bottom: number } {
+	return {
+		svg: bandText(spec, 'body', spec.margin, snap(spec, offset + 28), T.muted, label),
+		bottom: snap(spec, offset + 44),
+	};
+}
+
 // ---- cohesive 16×16 geometric icon family (iconography-system skill) ----
 // Single 1.6px rounded-stroke grammar across all metric and event marks.
 // Color stays on the geometric mark; accompanying text remains neutral ink (P2/C6).
@@ -1223,10 +1235,10 @@ export function drawIdentitySection(
 	if (!accountStats) return mast;
 	let s = mast.svg;
 	let y = mast.bottom + SPACE.s10;
-	const vit = vitalsBody(spec, y, model.stats, T, skin, motion);
+	const vit = vitalsBody(spec, y, model.stats, T, skin, motion, true);
 	s += vit.svg;
 	y = vit.bottom + SPACE.s10;
-	const langs = langsBody(spec, y, model.stats, T, motion, motion ? 0.9 : 0);
+	const langs = langsBody(spec, y, model.stats, T, motion, motion ? 0.9 : 0, true);
 	s += langs.svg;
 	return { svg: s, bottom: langs.bottom };
 }
@@ -1517,7 +1529,27 @@ function vitalsBody(
 	T: Theme,
 	skin: Skin,
 	motion: boolean,
+	embedded = false,
 ): { svg: string; bottom: number } {
+	if (
+		[
+			st.currentStreak,
+			st.longestStreak,
+			st.totalContributions,
+			st.contributionsY1,
+			st.rankLevel,
+			st.rankPercentile,
+			st.rankInputs,
+			st.totalCommits,
+			st.totalPRs,
+			st.totalIssues,
+			st.totalStars,
+			st.participatedRepos,
+			st.participatedStars,
+		].every((value) => value === null || value === undefined)
+	) {
+		return unavailableBand(spec, T, 'GitHub statistics unavailable', embedded ? y0 : 0);
+	}
 	const ctx = gaugeCtx(spec, T, skin, motion);
 	const TT = typeTable(spec);
 	const m = spec.margin;
@@ -1878,6 +1910,7 @@ function langsBody(
 	T: Theme,
 	motion: boolean,
 	delay: number,
+	embedded = false,
 ): { svg: string; bottom: number } {
 	const m = spec.margin;
 	const scopes: { label: string; langs: readonly BandLang[]; primary: boolean }[] = [];
@@ -1893,12 +1926,7 @@ function langsBody(
 		scopes.push({ label: 'PARTICIPATED', langs: part, primary: scopes.length === 0 });
 
 	if (scopes.length === 0) {
-		return {
-			svg: bandText(spec, 'body', m, snap(spec, y0 + 20), T.faint, '—', {
-				anim: motion ? { role: 'fade', delay } : undefined,
-			}),
-			bottom: snap(spec, y0 + 36),
-		};
+		return unavailableBand(spec, T, 'Language breakdown unavailable', embedded ? y0 : 0);
 	}
 
 	const FOOTER = 'share of repository language bytes';
@@ -2429,8 +2457,11 @@ function activityBody(
 	T: Theme,
 	skin: Skin,
 	y0: number,
-	opts: { sectioned?: boolean; motion?: boolean },
+	opts: { sectioned?: boolean; motion?: boolean; embedded?: boolean },
 ): { svg: string; bottom: number } {
+	if (!model.snapshotAvailable) {
+		return unavailableBand(spec, T, 'Activity unavailable', opts.embedded ? y0 : 0);
+	}
 	const ctx = gaugeCtx(spec, T, skin, opts.motion === true);
 	const { motion } = ctx;
 	const m = spec.margin;
@@ -2438,22 +2469,6 @@ function activityBody(
 	const mobile = spec.mobile;
 	const sectioned = opts.sectioned === true;
 	let s = '';
-
-	if (!model.snapshotAvailable) {
-		s += bandText(
-			spec,
-			'body',
-			spec.width / 2,
-			snap(spec, y0 + 40),
-			T.faint,
-			'Activity unavailable',
-			{
-				anchor: 'middle',
-				anim: motion ? { role: 'fade', delay: 0.1 } : undefined,
-			},
-		);
-		return { svg: s, bottom: snap(spec, y0 + 80) };
-	}
 
 	let headY = y0;
 	if (!sectioned) {
@@ -2551,7 +2566,7 @@ export function drawActivitySection(
 ): { svg: string; bottom: number } {
 	const spec = canvasSpec(model.mobile);
 	const skin = skinFor(model.theme);
-	return activityBody(spec, model, skin.T, skin, y0, opts);
+	return activityBody(spec, model, skin.T, skin, y0, { ...opts, embedded: true });
 }
 
 export function renderBand2Svg(model: Band2Model, opts: { grid?: boolean } = {}): string {

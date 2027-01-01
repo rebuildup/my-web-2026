@@ -1,5 +1,5 @@
 {
-	"$comment": "Owner review registry for the time-sensitive public copy (Issue #437). One entry per public expression that points at *now*: when the owner last read it, what kind of review it was, and what the expression was checked against. The gate (scripts/check-stale/content-review.mjs) matches the registry against the text of the public copy surfaces — so editing a sentence invalidates its record and the sentence waits for a review again. The registry is owner data, not an application obligation: it is read by the gate and written by the owner. Since Issue #720 every record also carries a `provenance` block: a review date is a RECORDED CLAIM about when the owner read the expression, and only a record whose provenance names a traceable owner artefact (kind=owner-review + a reference + ownerConfirmation=confirmed) may be presented as an owner review. The shipped records were filled in by an automated side on the basis of merge permission (the owner's own Issue #437 comment says so), so they are classified agent-recorded / unconfirmed and the gate reports them as awaiting owner confirmation. The audit is docs/verification/governance/approval-provenance.md. Issue #672 added six records for the surfaces that entered the copy declaration with it (src/keyboard/**, src/privacy/**): their review date is the owner's review of those surfaces (Issue #672 comment 6567378693), the record is agent-written, and the owner confirmation is still pending. Three expressions of the unpublished `current-projects-signature` entry are excluded instead: that entry renders nowhere.",
+	"$comment": "Owner review registry for the time-sensitive public copy (Issue #437). One entry per public expression that points at *now*: when the owner last read it, what kind of review it was, and what the expression was checked against. The gate (scripts/check-stale/content-review.mjs) matches the registry against the text of the public copy surfaces — so editing a sentence invalidates its record and the sentence waits for a review again. The registry is owner data, not an application obligation: it is read by the gate and written by the owner. Since Issue #720 every record also carries a `provenance` block: a review date is a RECORDED CLAIM about when the owner read the expression, and only a record whose provenance names a traceable owner artefact (kind=owner-review + a reference + ownerConfirmation=confirmed) may be presented as an owner review. The shipped records were filled in by an automated side on the basis of merge permission (the owner's own Issue #437 comment says so), so they are classified agent-recorded / unconfirmed and the gate reports them as awaiting owner confirmation. The audit is docs/verification/governance/approval-provenance.md. Issue #672 added six records for the surfaces that entered the copy declaration with it (src/keyboard/**, src/privacy/**): their review date is the owner's review of those surfaces (Issue #672 comment 6567378693), the record is agent-written, and the owner confirmation is still pending. The historical `current-projects-signature` key is now disclosed.",
 	"version": 1,
 	"policy": "A review date means: the owner read this expression on this day and confirmed that it still says what it says. The freshness window is the span after which the record is treated as waiting for a re-read; it is a reading interval, not a truth interval. The gate may do exactly three things: report which expressions carry a record, report which expressions are waiting for a review, and report which locales were not examined. The gate may NOT decide that an expression is untrue, may NOT remove a sentence from the publication, may NOT propose a replacement wording, and may NOT publish anything. Unpublishing is an owner decision that this repository cannot make for the owner. Since Issue #720 the gate also reports the provenance of each record: a record an automated side wrote is reported as awaiting owner confirmation, never as an owner review, and the gate never re-dates a record — re-classification is the only thing it does to this registry. Since Issue #754 `reviewedBy` names the side that WROTE the ledger row (`agent` for every record an automated side wrote, the owner's handle only when the owner wrote the row itself) — it is a claim about the record, not an owner approval: only the `provenance` block can say whether the owner confirmed the record.",
 	"record_shape": {
@@ -155,12 +155,12 @@
 			"note": "Status line of the /commission intake notice. It states the parked state the approved /about narrative already publishes; it must change in the same PR that un-parks the mode."
 		},
 		{
-			"id": "current-projects-signature-label",
+			"id": "current-projects-signature-deletion-ja",
 			"path": "src/privacy/data-lifecycle.ts",
-			"expression": "現在地セクションの前回表示署名（ブラウザの localStorage `mw_home_current_projects_v1`）",
+			"expression": "ブラウザのサイトデータ削除で消えます。現在のホームはこの記録を更新しません。",
 			"locale": "ja",
 			"dimension": "prose",
-			"reviewedAt": "2026-11-17",
+			"reviewedAt": "2027-01-01",
 			"reviewedBy": "agent",
 			"provenance": {
 				"kind": "agent-recorded",
@@ -170,20 +170,20 @@
 				"evidence": [
 					{
 						"type": "commit",
-						"reference": "d6e2768319952324b6f095e331ea9308d96b318a",
-						"note": "the commit that published the entry and introduced this record text"
+						"reference": "f430734d947240db64dd21cc0a4e8f9db90bab24",
+						"note": "Historical storage signature and Home navigation checks for absent and pre-existing keys."
 					}
 				]
 			},
-			"note": "current-projects-signature entry (approved 2026-11-17, owner decision on PR #926). Label of the localStorage signature store; matches src/home/now/useChangedProjects.ts key mw_home_current_projects_v1."
+			"note": "Legacy localStorage only. The current Home does not mount the writer or overwrite earlier values; clearing site data removes them."
 		},
 		{
 			"id": "current-projects-signature-stores-en",
 			"path": "src/privacy/data-lifecycle.ts",
-			"expression": "For each project in the home page’s “現在地” section, one string joining its id, name, one-line description, stored facts (dates, level, measured activity) and where each fact came from. No visitor identifier, IP address, browsing history or device data. Derived values (such as “1 か月” or “12 日前”) are not stored.",
+			"expression": "The browser localStorage key `mw_home_current_projects_v1` may retain a string for each project in the former home page’s “現在地” section, joining its id, name, one-line description, stored facts (dates, level, measured activity) and their sources. No visitor identifier, IP address, browsing history or device data is included. Derived values (such as “1 か月” or “12 日前”) were not stored.",
 			"locale": "en",
 			"dimension": "prose",
-			"reviewedAt": "2026-11-17",
+			"reviewedAt": "2027-01-01",
 			"reviewedBy": "agent",
 			"provenance": {
 				"kind": "agent-recorded",
@@ -193,20 +193,20 @@
 				"evidence": [
 					{
 						"type": "commit",
-						"reference": "d6e2768319952324b6f095e331ea9308d96b318a",
-						"note": "the commit that published the entry and introduced this record text"
+						"reference": "f430734d947240db64dd21cc0a4e8f9db90bab24",
+						"note": "Historical storage signature and Home navigation checks for absent and pre-existing keys."
 					}
 				]
 			},
-			"note": "Same entry, en stores sentence — same checks as the ja record."
+			"note": "Legacy localStorage only. The current Home does not mount the writer or overwrite earlier values; clearing site data removes them."
 		},
 		{
 			"id": "current-projects-signature-stores-ja",
 			"path": "src/privacy/data-lifecycle.ts",
-			"expression": "ホームの「現在地」に並ぶ各プロジェクトについて、識別子・名称・一行説明・保存された事実（日付・段階・計測値）とその出所を連結した文字列 1 本ずつ。訪問者の識別子、IP、閲覧履歴、端末情報は含みません。導出値（「1 か月」「12 日前」など）は保存しません。",
+			"expression": "ブラウザの localStorage `mw_home_current_projects_v1` に、旧ホームの「現在地」に並んだ各プロジェクトの識別子・名称・一行説明・保存された事実（日付・段階・計測値）とその出所を連結した文字列 1 本ずつが残ることがあります。訪問者の識別子、IP、閲覧履歴、端末情報は含みません。導出値（「1 か月」「12 日前」など）は保存していません。",
 			"locale": "ja",
 			"dimension": "prose",
-			"reviewedAt": "2026-11-17",
+			"reviewedAt": "2027-01-01",
 			"reviewedBy": "agent",
 			"provenance": {
 				"kind": "agent-recorded",
@@ -216,12 +216,12 @@
 				"evidence": [
 					{
 						"type": "commit",
-						"reference": "d6e2768319952324b6f095e331ea9308d96b318a",
-						"note": "the commit that published the entry and introduced this record text"
+						"reference": "f430734d947240db64dd21cc0a4e8f9db90bab24",
+						"note": "Historical storage signature and Home navigation checks for absent and pre-existing keys."
 					}
 				]
 			},
-			"note": "Same entry, ja stores sentence. Claims checked against useChangedProjects.ts: stores per-project signature strings only; no visitor id, IP, history or device data; derived values excluded (pinned by useChangedProjects.test.ts)."
+			"note": "Legacy localStorage only. The current Home does not mount the writer or overwrite earlier values; clearing site data removes them."
 		},
 		{
 			"id": "discord-presence-snapshot-retention",

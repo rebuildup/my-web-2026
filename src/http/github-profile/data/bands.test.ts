@@ -7,6 +7,7 @@ import {
 	activityHeadMeta,
 	composeBand1Model,
 	composeBand2Model,
+	drawActivitySection,
 	drawIdentitySection,
 	renderBand1Svg,
 	renderBand2Svg,
@@ -493,10 +494,23 @@ describe('renderBand2Svg', () => {
 			const svg = renderBand2Svg(band2({ mobile, activityPayload: null }));
 			expect(svg).toContain('Activity unavailable');
 			expect(svg).not.toContain('GITHUB ACTIVITY');
+			expect(svg).not.toContain('LAST 72 HOURS');
+			expect(svg).not.toContain('RECENT EVENTS');
+			expect(Number(svg.match(/<svg[^>]+height="(\d+)"/)?.[1])).toBeLessThanOrEqual(64);
 			// visitor-facing copy never narrates the sync pipeline
 			expect(svg).not.toContain('snapshot');
 			expect(svg).not.toContain('pipeline');
 		}
+	});
+
+	it('positions an unavailable activity row below the preceding section', () => {
+		const section = drawActivitySection(band2({ activityPayload: null }), 200, {
+			sectioned: true,
+		});
+		const y = Number(section.svg.match(/<text[^>]+y="(\d+)"/)?.[1]);
+		expect(section.svg).toContain('Activity unavailable');
+		expect(y).toBeGreaterThan(200);
+		expect(section.bottom).toBeGreaterThan(y);
 	});
 
 	it('marks a degraded source as partial data — never pipeline jargon', () => {
@@ -799,23 +813,87 @@ describe('visual anatomy (§29.15 unified sans instruments + icons)', () => {
 		expect(mob).toContain('>stars across 26 contributed repos</text>');
 	});
 
-	it('vitals: unmeasured figures render labelled honest states', () => {
-		const svg = renderVitalsSvg({ theme: 'dark', mobile: false, stats: EMPTY_STATS });
-		expect(plain(svg)).toContain('—');
-		expect(svg).not.toContain('contributed repos');
-		// no-data captions stay empty — internal measurement vocabulary
-		// never reaches the visitor
-		expect(plain(svg)).not.toContain('unmeasured');
-		expect(plain(svg)).toContain('— in last year');
-		const mob = renderVitalsSvg({ theme: 'dark', mobile: true, stats: EMPTY_STATS });
-		expect(plain(mob)).toContain('rank —');
-		expect(plain(mob)).not.toContain('unmeasured');
-		// measured figures keep their bound captions — absence and
-		// measurement stay distinguishable
-		const full = renderVitalsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS });
-		expect(plain(full)).toContain('weighted standing');
-		expect(plain(full)).toContain('of 206d longest');
-		expect(plain(full)).not.toContain('— in last year');
+	it('vitals: fully unavailable stats show one compact message', () => {
+		for (const mobile of [false, true]) {
+			const svg = renderVitalsSvg({ theme: 'dark', mobile, stats: EMPTY_STATS });
+			expect(plain(svg)).toContain('GitHub statistics unavailable');
+			expect(plain(svg)).not.toContain('—');
+			expect(plain(svg)).not.toContain('unmeasured');
+			expect(svg).not.toContain('CURRENT STREAK');
+			expect(svg).not.toContain('CONTRIBUTIONS');
+			expect(svg).not.toContain('GITHUB RANK');
+			expect(svg).not.toContain('<circle');
+			expect(Number(svg.match(/<svg[^>]+height="(\d+)"/)?.[1])).toBeLessThanOrEqual(64);
+		}
+	});
+
+	it('vitals: every individually measured value keeps the normal instruments', () => {
+		const measurements: Array<Partial<BandStats>> = [
+			{ currentStreak: 0 },
+			{ longestStreak: 0 },
+			{ totalContributions: 0 },
+			{ contributionsY1: 0 },
+			{ rankLevel: 'B+' },
+			{ rankPercentile: 0 },
+			{ rankInputs: FULL_STATS.rankInputs },
+			{ totalCommits: 0 },
+			{ totalPRs: 0 },
+			{ totalIssues: 0 },
+			{ totalStars: 0 },
+			{ participatedRepos: 0 },
+			{ participatedStars: 0 },
+		];
+		for (const mobile of [false, true]) {
+			for (const measurement of measurements) {
+				const svg = renderVitalsSvg({
+					theme: 'dark',
+					mobile,
+					stats: { ...EMPTY_STATS, ...measurement },
+				});
+				expect(svg).not.toContain('GitHub statistics unavailable');
+				expect(svg).toContain('CURRENT STREAK');
+			}
+			const zero = renderVitalsSvg({
+				theme: 'dark',
+				mobile,
+				stats: { ...EMPTY_STATS, totalCommits: 0 },
+			});
+			expect(zero).toContain('>0</text>');
+			expect(zero).toContain('>commits</text>');
+		}
+	});
+
+	it('empty language scopes render a compact label while partial scopes remain visible', () => {
+		for (const mobile of [false, true]) {
+			const empty = renderTopLangsSvg({ theme: 'dark', mobile, stats: EMPTY_STATS });
+			expect(plain(empty)).toContain('Language breakdown unavailable');
+			expect(plain(empty)).not.toContain('—');
+			expect(empty).not.toContain('OWNED');
+			expect(Number(empty.match(/<svg[^>]+height="(\d+)"/)?.[1])).toBeLessThanOrEqual(64);
+			const partial = renderTopLangsSvg({
+				theme: 'dark',
+				mobile,
+				stats: { ...EMPTY_STATS, topLangs: FULL_STATS.topLangs },
+			});
+			expect(partial).toContain('OWNED');
+			expect(partial).toContain('TypeScript');
+			expect(partial).not.toContain('Language breakdown unavailable');
+		}
+	});
+
+	it('keeps unavailable account rows below the identity in the combined surface', () => {
+		const model = band1({ stats: EMPTY_STATS });
+		const mast = drawIdentitySection(model, 0, { accountStats: false });
+		const combined = drawIdentitySection(model, 0);
+		const vitalsY = Number(
+			combined.svg.match(/<text[^>]+y="(\d+)"[^>]*>GitHub statistics unavailable<\/text>/)?.[1],
+		);
+		const langsY = Number(
+			combined.svg.match(/<text[^>]+y="(\d+)"[^>]*>Language breakdown unavailable<\/text>/)?.[1],
+		);
+		expect(vitalsY).toBeGreaterThan(mast.bottom);
+		expect(langsY).toBeGreaterThan(vitalsY);
+		expect(combined.bottom).toBeGreaterThan(langsY);
 	});
 
 	it('vitals: hues are semantic — every fill is a measured mark', () => {

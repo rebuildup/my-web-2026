@@ -95,7 +95,7 @@ async function readToolDisplayName(slug: string): Promise<string> {
 const NAV_OPT_IN_PAGES: ReadonlyArray<{ path: string; h1: RegExp }> = [
 	{ path: '/about', h1: /木村友亮/ },
 	{ path: '/contact', h1: /^お問い合わせ$/ },
-	{ path: '/links', h1: /^リンク集$/ },
+	{ path: '/links', h1: /^samuidoのリンク集$/ },
 	{ path: '/tools', h1: /ツール/ },
 	// The heading names the collection, the selected view lives in its navigation.
 	{ path: '/portfolio', h1: /制作物/ },

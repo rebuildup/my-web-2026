@@ -16,7 +16,12 @@ describe('LinksPage', () => {
 
 	it('renders one h1 and the canonical heading', () => {
 		expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
-		expect(html).toContain('リンク集');
+		expect(html).toContain('samuidoのリンク集');
+	});
+
+	it('renders both X account handles', () => {
+		expect(html).toContain('@361do_sleep');
+		expect(html).toContain('@361do_design');
 	});
 
 	it('renders every declared group with its links', () => {

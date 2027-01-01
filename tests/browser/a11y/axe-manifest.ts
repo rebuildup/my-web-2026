@@ -109,7 +109,7 @@ export const AUDITED_ROUTES: readonly AuditedRoute[] = [
 	},
 	{
 		path: '/links',
-		title: 'リンク集 / Links — rebuildup.dev',
+		title: 'samuidoのリンク集 — rebuildup.dev',
 		expect: 'pass',
 		note: 'Links — the verified external-link inventory (Issue #390).',
 	},

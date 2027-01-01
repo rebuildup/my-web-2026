@@ -108,7 +108,7 @@ export function LinksPage({ groups }: LinksPageProps) {
 					<div className={css({ display: 'grid', gap: spaceRamp6to8 })}>
 						<header className={css({ display: 'grid', gap: '2' })}>
 							<h1 lang="ja" className={css(pageTitle)}>
-								リンク集
+								samuidoのリンク集
 							</h1>
 						</header>
 						{visibleGroups.length === 0 ? (
@@ -197,7 +197,8 @@ const accountPurposes: Readonly<Record<string, string>> = {
 };
 
 function LinkRow({ link }: { link: AboutLink }) {
-	const purpose = accountPurposes[link.id];
+	const purpose =
+		link.id === 'x-tech' || link.id === 'x-design' ? link.description : accountPurposes[link.id];
 	return (
 		<ControlLink
 			href={link.url}
@@ -230,7 +231,9 @@ function LinkRow({ link }: { link: AboutLink }) {
 				>
 					{link.title}
 				</span>
-				{purpose ? <span className={css(noteSansSm)}>{purpose}</span> : null}
+				{purpose ? (
+					<span className={css(noteSansSm, { overflowWrap: 'anywhere' })}>{purpose}</span>
+				) : null}
 			</span>
 			<MaterialSymbol
 				d={link.external ? OPEN_IN_NEW_PATH : ARROW_FORWARD_PATH}

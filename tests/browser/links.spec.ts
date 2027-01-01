@@ -322,14 +322,14 @@ test.describe('links — /links inventory', () => {
 		const res = await page.goto('/links');
 		expect(res?.status()).toBe(200);
 
-		await expect(page.locator('h1')).toHaveText('リンク集');
+		await expect(page.locator('h1')).toHaveText('samuidoのリンク集');
+		await expect(page.locator('main a[href="https://x.com/361do_sleep"]')).toContainText(
+			'@361do_sleep',
+		);
+		await expect(page.locator('main a[href="https://x.com/361do_design"]')).toContainText(
+			'@361do_design',
+		);
 
-		// Every declared group renders its rows. The group identity is
-		// `aria-labelledby` on the section, which both presentations
-		// share: the featured on-site row (`SiteCardRow`) and the
-		// external ledger (`LinkGroupSection`, which also carries a
-		// `data-testid` on its `<ul>`). Reading the section keeps the
-		// assertion working for whichever presentation owns the group.
 		for (const group of ['accounts', 'development', 'games']) {
 			const section = page.locator(`section[aria-labelledby="links-group-${group}"]`);
 			await expect(section).toBeVisible();
@@ -381,6 +381,7 @@ test.describe('links — /links inventory', () => {
 			'https://rebuildup.dev/links',
 		);
 		await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'website');
+		await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', /samuido/);
 		await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
 			'content',
 			'https://rebuildup.dev/links',

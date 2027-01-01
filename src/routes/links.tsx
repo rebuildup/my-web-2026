@@ -26,9 +26,8 @@ import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx
  */
 export const Route = createFileRoute('/links')({
 	head: () => {
-		const title = 'リンク集 / Links — rebuildup.dev';
-		const description =
-			'samuido の作品、配布先、公開プロフィールをまとめています。連絡は用件別の案内から確認できます。';
+		const title = 'samuidoのリンク集 — rebuildup.dev';
+		const description = '開発・技術と映像・デザインのX、BOOTH、GitHubなど、samuidoの活動先。';
 		const url = 'https://rebuildup.dev/links';
 		return {
 			meta: [

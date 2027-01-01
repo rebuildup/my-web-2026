@@ -95,10 +95,10 @@ Adopt option 3 (Internal API key, consumer pattern). The home:
 | `SameSite` | `Lax` |
 | `Secure` | yes when the request scheme is HTTPS; omitted on plain HTTP (local dev) |
 
-The cookie carries **no information** — it is purely a random
-visitor handle. JP Cookie Policy "minimal impact" + EU ePrivacy
-"anonymous cookie" exemptions both apply; the home footer carries a
-plain JP+EN notice to that effect (see `src/home/chrome/footer.tsx`).
+The random cookie links a browser to its reactions. It is not evidence
+of anonymity or of a legal exemption. Explain the identifier before the
+first add and link to its retention and removal rules from the controls
+(#1593). Reading and removing a reaction must not issue an identifier.
 
 ## Bootstrap
 
@@ -115,8 +115,7 @@ into `.dev.vars` (local) or sets it via `wrangler secret put`
 - Cross-principal roll-ups (0.4.0)
 - Per-visitor rate limiting beyond the existing
   `RATE_LIMIT_WRITE` / `RATE_LIMIT_READ` bindings
-- Consent management / cookie banner (the cookie is anonymous and
-  the privacy notice is plain text in the footer)
+- Analytics consent management (independent of reactions).
 
 ## References
 

@@ -1,0 +1,350 @@
+{
+  "browser": "153.0.8010.12",
+  "baseURL": "http://127.0.0.1:3813",
+  "visits": [
+    {
+      "name": "reel",
+      "path": "/portfolio/reel-2025",
+      "events": [
+        [
+          527,
+          "http://127.0.0.1:3813/portfolio/reel-2025",
+          200
+        ],
+        [
+          5429,
+          "https://www.youtube-nocookie.com/embed/8erghVxQKgg",
+          200
+        ],
+        [
+          6079,
+          "https://www.youtube-nocookie.com/generate_204",
+          204
+        ]
+      ],
+      "frames": [
+        {
+          "label": "arrival",
+          "ms": 3124,
+          "scroll": 0,
+          "location": "http://127.0.0.1:3813/portfolio/reel-2025",
+          "images": []
+        },
+        {
+          "label": "poster",
+          "ms": 9663,
+          "scroll": 0,
+          "location": "http://127.0.0.1:3813/portfolio/reel-2025",
+          "images": []
+        },
+        {
+          "label": "tapped",
+          "ms": 10624,
+          "scroll": 0,
+          "location": "http://127.0.0.1:3813/portfolio/reel-2025",
+          "images": []
+        },
+        {
+          "label": "playing0",
+          "ms": 12208,
+          "scroll": 0,
+          "location": "http://127.0.0.1:3813/portfolio/reel-2025",
+          "images": []
+        },
+        {
+          "label": "playing2",
+          "ms": 15277,
+          "scroll": 0,
+          "location": "http://127.0.0.1:3813/portfolio/reel-2025",
+          "images": []
+        },
+        {
+          "label": "playing5",
+          "ms": 19849,
+          "scroll": 0,
+          "location": "http://127.0.0.1:3813/portfolio/reel-2025",
+          "images": []
+        },
+        {
+          "label": "playing7",
+          "ms": 22897,
+          "scroll": 0,
+          "location": "http://127.0.0.1:3813/portfolio/reel-2025",
+          "images": []
+        }
+      ],
+      "tap": [
+        195,
+        369.6875
+      ],
+      "player": [
+        "REEL 2025.mp4\nsamuido\nsamuido\nチャンネル登録者数 37人\n0:00\n経過時間 0 seconds\n/1:33\n動画の長さ 1 minute, 33 seconds\n22:57\n【無能は働かないでほしい】「IQ85以下の人間」は、現代社会でそもそも雇う場所がないという絶望的な試算【認知科学×労働経済学】\n1 日前\n4:29\n日本一短い入試問題を解くフレン【京大数学】\n2 時間前\n56:44",
+        [
+          "video-stream html5-main-video"
+        ]
+      ],
+      "samples": [
+        {
+          "elapsed": 9855,
+          "time": 1.924853,
+          "paused": false,
+          "ended": false,
+          "ready": 4,
+          "duration": 92.021,
+          "width": 854,
+          "frames": 51,
+          "ad": false
+        },
+        {
+          "elapsed": 11405,
+          "time": 3.475117,
+          "paused": false,
+          "ended": false,
+          "ready": 4,
+          "duration": 92.021,
+          "width": 854,
+          "frames": 88,
+          "ad": false
+        },
+        {
+          "elapsed": 12924,
+          "time": 4.993875,
+          "paused": false,
+          "ended": false,
+          "ready": 4,
+          "duration": 92.021,
+          "width": 854,
+          "frames": 125,
+          "ad": false
+        },
+        {
+          "elapsed": 14459,
+          "time": 6.529476,
+          "paused": false,
+          "ended": false,
+          "ready": 4,
+          "duration": 92.021,
+          "width": 854,
+          "frames": 161,
+          "ad": false
+        },
+        {
+          "elapsed": 15981,
+          "time": 8.05077,
+          "paused": false,
+          "ended": false,
+          "ready": 4,
+          "duration": 92.021,
+          "width": 854,
+          "frames": 198,
+          "ad": false
+        },
+        {
+          "elapsed": 17497,
+          "time": 9.56675,
+          "paused": false,
+          "ended": false,
+          "ready": 4,
+          "duration": 92.021,
+          "width": 854,
+          "frames": 234,
+          "ad": false
+        },
+        {
+          "elapsed": 19030,
+          "time": 11.099864,
+          "paused": false,
+          "ended": false,
+          "ready": 4,
+          "duration": 92.021,
+          "width": 854,
+          "frames": 271,
+          "ad": false
+        },
+        {
+          "elapsed": 20544,
+          "time": 12.614243,
+          "paused": false,
+          "ended": false,
+          "ready": 4,
+          "duration": 92.021,
+          "width": 854,
+          "frames": 307,
+          "ad": false
+        }
+      ]
+    },
+    {
+      "name": "ugoita",
+      "path": "/portfolio/ugoita",
+      "events": [
+        [
+          63,
+          "http://127.0.0.1:3813/portfolio/ugoita",
+          200
+        ],
+        [
+          374,
+          "https://www.youtube-nocookie.com/embed/vcUXmDwI7PQ",
+          200
+        ],
+        [
+          922,
+          "https://www.youtube-nocookie.com/generate_204",
+          204
+        ]
+      ],
+      "frames": [
+        {
+          "label": "arrival",
+          "ms": 216,
+          "scroll": 0,
+          "location": "http://127.0.0.1:3813/portfolio/ugoita",
+          "images": []
+        },
+        {
+          "label": "poster",
+          "ms": 5930,
+          "scroll": 0,
+          "location": "http://127.0.0.1:3813/portfolio/ugoita",
+          "images": []
+        },
+        {
+          "label": "tapped",
+          "ms": 6897,
+          "scroll": 0,
+          "location": "http://127.0.0.1:3813/portfolio/ugoita",
+          "images": []
+        },
+        {
+          "label": "playing0",
+          "ms": 8469,
+          "scroll": 0,
+          "location": "http://127.0.0.1:3813/portfolio/ugoita",
+          "images": []
+        },
+        {
+          "label": "playing2",
+          "ms": 11516,
+          "scroll": 0,
+          "location": "http://127.0.0.1:3813/portfolio/ugoita",
+          "images": []
+        },
+        {
+          "label": "playing5",
+          "ms": 16087,
+          "scroll": 0,
+          "location": "http://127.0.0.1:3813/portfolio/ugoita",
+          "images": []
+        },
+        {
+          "label": "playing7",
+          "ms": 19118,
+          "scroll": 0,
+          "location": "http://127.0.0.1:3813/portfolio/ugoita",
+          "images": []
+        }
+      ],
+      "tap": [
+        195,
+        458.671875
+      ],
+      "player": [
+        "動いたっ！ イラストアニメーション\nsamuido\nsamuido\nチャンネル登録者数 37人\n0:00\n経過時間 0 seconds\n/0:05\n動画の長さ 5 seconds\n8:47\nよかれと思って外に逃がした家のクモ…窓を閉めたあとに起きていること【雑学】\n1 日前\n37:23\nストローだけで海の水を飲みつくすゲームが面白い！🏖『 Drink The Ocean 』\n1 日前\n26:45\nバレエ界の重鎮から",
+        [
+          "video-stream html5-main-video"
+        ]
+      ],
+      "samples": [
+        {
+          "elapsed": 8290,
+          "time": 2.040551,
+          "paused": false,
+          "ended": false,
+          "ready": 4,
+          "duration": 4.061,
+          "width": 640,
+          "frames": 67,
+          "ad": false
+        },
+        {
+          "elapsed": 9828,
+          "time": 3.578029,
+          "paused": false,
+          "ended": false,
+          "ready": 4,
+          "duration": 4.061,
+          "width": 640,
+          "frames": 113,
+          "ad": false
+        },
+        {
+          "elapsed": 11337,
+          "time": 4.061,
+          "paused": true,
+          "ended": true,
+          "ready": 4,
+          "duration": 4.061,
+          "width": 640,
+          "frames": 121,
+          "ad": false
+        },
+        {
+          "elapsed": 12877,
+          "time": 4.061,
+          "paused": true,
+          "ended": true,
+          "ready": 4,
+          "duration": 4.061,
+          "width": 640,
+          "frames": 121,
+          "ad": false
+        },
+        {
+          "elapsed": 14398,
+          "time": 4.061,
+          "paused": true,
+          "ended": true,
+          "ready": 4,
+          "duration": 4.061,
+          "width": 640,
+          "frames": 121,
+          "ad": false
+        },
+        {
+          "elapsed": 15909,
+          "time": 4.061,
+          "paused": true,
+          "ended": true,
+          "ready": 4,
+          "duration": 4.061,
+          "width": 640,
+          "frames": 121,
+          "ad": false
+        },
+        {
+          "elapsed": 17435,
+          "time": 4.061,
+          "paused": true,
+          "ended": true,
+          "ready": 4,
+          "duration": 4.061,
+          "width": 640,
+          "frames": 121,
+          "ad": false
+        },
+        {
+          "elapsed": 18940,
+          "time": 4.061,
+          "paused": true,
+          "ended": true,
+          "ready": 4,
+          "duration": 4.061,
+          "width": 640,
+          "frames": 121,
+          "ad": false
+        }
+      ]
+    }
+  ]
+}

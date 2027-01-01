@@ -1,0 +1,60 @@
+import {chromium} from '@playwright/test';
+import {mkdirSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+const out=join(import.meta.dirname,process.argv[2]||'recheck');
+mkdirSync(out,{recursive:true});
+const browser=await chromium.launch({headless:true,...(process.env.CHECK_CHANNEL?{channel:process.env.CHECK_CHANNEL}:{})});
+const baseURL='http://127.0.0.1:3813';
+const results={browser:browser.version(),baseURL,visits:[]};
+try {
+for(const [name,path,id] of [['home','/'],['about','/about'],['reel','/portfolio/reel-2025','8erghVxQKgg'],['ugoita','/portfolio/ugoita','vcUXmDwI7PQ'],['booth','/links']]){
+ if(process.argv[3]&&!process.argv.slice(3).includes(name))continue;
+ const ctx=await browser.newContext({baseURL,viewport:{width:390,height:844},hasTouch:true,isMobile:true,locale:'ja-JP'});
+ const p=await ctx.newPage();p.setDefaultTimeout(12000);
+ const row={name,path,events:[],frames:[]};results.visits.push(row);
+ const start=Date.now();
+ const note=(r,status)=>{const url=new URL(r.url());if(url.pathname.startsWith('/media/portfolio/')||['image','document','media'].includes(r.resourceType())&&['127.0.0.1','www.youtube-nocookie.com','361do.booth.pm','booth.pm'].includes(url.hostname))row.events.push([Date.now()-start,url.origin+url.pathname,status]);};
+ ctx.on('response',r=>note(r.request(),r.status()));ctx.on('requestfailed',r=>note(r,r.failure()?.errorText));
+ const snap=async(label,q=p)=>{
+  const frame=await q.evaluate(()=>({ms:Math.round(performance.now()),scroll:scrollY,location:location.origin+location.pathname,images:[...document.images].filter(i=>i.getBoundingClientRect().height>0).map(i=>[i.alt.slice(0,55),new URL(i.currentSrc||i.src,location.href).pathname,i.complete,i.naturalWidth,Math.round(i.getBoundingClientRect().top)])}));
+  frame.visible=await q.evaluate(()=>[...document.images].filter(i=>i.currentSrc.includes('/media/portfolio/')&&i.getBoundingClientRect().bottom>0&&i.getBoundingClientRect().top<innerHeight&&i.getBoundingClientRect().left<innerWidth&&i.getBoundingClientRect().right>0).map(i=>[new URL(i.currentSrc).pathname,i.complete,i.naturalWidth,Math.round(i.getBoundingClientRect().top)]));
+  row.frames.push({label,...frame});await q.screenshot({path:join(out,`${name}-${label}.png`),timeout:8000});
+ };
+ try{
+  await p.goto(path,{waitUntil:'domcontentloaded',timeout:25000});
+  await snap('arrival');
+  const deny=p.getByTestId('analytics-consent-deny');
+  if(await deny.isVisible())await deny.tap();
+  if(!id&&name!=='booth'){
+   await p.waitForTimeout(1500);await snap('first');
+   await p.waitForTimeout(4500);await snap('settled');
+   for(const n of [1,2]){await p.mouse.move(190,600);await p.mouse.wheel(0,435);await p.waitForTimeout(1400);await snap('scroll'+n)}
+  }else if(id){
+   const player=p.frameLocator(`iframe[src*="${id}"]`); const video=player.locator('video').first();
+   const iframe=p.locator(`iframe[src*="${id}"]`);
+   await iframe.waitFor({state:'visible'});await p.waitForTimeout(5500);await snap('poster');
+   const box=await iframe.boundingBox();
+   row.tap=[box.x+box.width/2,box.y+box.height/2];
+   await p.touchscreen.tap(...row.tap);
+   await p.waitForTimeout(900);await snap('tapped');
+   row.player=await player.locator('body').evaluate(b=>[b.innerText.slice(0,210),[...b.querySelectorAll('video')].map(v=>v.className)]);
+   row.samples=[];
+   for(let i=0;i<8;i++){
+    await p.waitForTimeout(1500);
+    row.samples.push(await video.evaluate(v=>({elapsed:Math.round(performance.now()),time:v.currentTime,paused:v.paused,ended:v.ended,ready:v.readyState,duration:v.duration,width:v.videoWidth,frames:v.getVideoPlaybackQuality().totalVideoFrames,ad:!!v.closest('.ad-showing')})));
+    if([0,2,5,7].includes(i))await snap('playing'+i);
+   }
+  }else{
+   const popup=ctx.waitForEvent('page');await p.locator('main a[href="https://361do.booth.pm/"]').tap();
+   const shop=await popup;await shop.waitForLoadState('domcontentloaded');await shop.waitForTimeout(2500);await snap('store',shop);
+   const items=shop.locator('a[href*="/items/"]:visible');
+   row.items=await items.evaluateAll(as=>as.slice(0,20).map(a=>[a.href.split('?')[0],a.innerText.slice(0,80)]));
+   const item=items.first();const href=await item.getAttribute('href');
+   if(!/^https:\/\/(361do\.)?booth\.pm\/(ja\/|en\/)?items\/\d+/.test(new URL(href,shop.url()).href))throw Error('Unexpected destination');
+   await item.tap();await p.waitForTimeout(4000);const product=ctx.pages().at(-1);
+   await snap('product',product);row.product=[await product.title(),(await product.locator('body').innerText()).slice(0,550)];
+  }
+ }catch(e){row.error=e.message.slice(0,270);await snap('error',ctx.pages().at(-1)).catch(()=>{});}
+ finally{await ctx.close();writeFileSync(join(out,'results.json'),JSON.stringify(results,null,2));}
+}
+}finally{await browser.close()}

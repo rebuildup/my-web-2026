@@ -166,7 +166,7 @@ function ProfileBands() {
 	return (
 		<>
 			{missing.size > 0 && (
-				<output>
+				<output className={css({ overflowWrap: 'anywhere' })}>
 					{missing.size === PROFILE_CARDS.length
 						? '画像を表示できませんでした。'
 						: '一部の画像を表示できませんでした。'}
@@ -178,6 +178,9 @@ function ProfileBands() {
 								display: 'inline-flex',
 								alignItems: 'center',
 								minHeight: '11',
+								maxWidth: '100%',
+								minWidth: '0',
+								overflowWrap: 'anywhere',
 								textDecoration: 'underline',
 								textUnderlineOffset: '0.2em',
 							})}
@@ -1568,7 +1571,11 @@ function HomeRoute() {
 			>
 				<HomeHero background={works.flatMap((work) => (work.cover ? [work.cover] : []))} />
 				{works.length > 0 && <WorkGallery works={works} />}
-				<section id="github" aria-labelledby="github-heading" className={css(gridFlowGap3)}>
+				<section
+					id="github"
+					aria-labelledby="github-heading"
+					className={css(gridFlowGap3, { gridTemplateColumns: 'minmax(0, 1fr)' })}
+				>
 					{/* Native picture dimensions reserve the bands even without JS.
 					    A direct visit must never depend on a hero animation finishing. */}
 					<h2 id="github-heading" className={css({ srOnly: true })}>

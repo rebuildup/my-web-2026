@@ -290,12 +290,11 @@ describe('the wording is scoped to what the code does', () => {
 	});
 
 	it('the cookie transfer sentence is scoped to the identifier', () => {
-		// The subject must be the identifier, not "a page load": a
-		// page load also sends a page_view to GA4, so a load-scoped
-		// sentence reads as a claim about the whole request.
+		// A page load also sends a page_view to GA4, so the claim
+		// must be scoped to the identifier rather than the whole request.
 		const transfer = entry('actor-cookie').transfer;
-		expect(transfer.statement.ja).toContain('この識別子');
-		expect(transfer.statement.en).toMatch(/^This identifier/);
+		expect(transfer.statement.ja).toContain('この識別子をこのサイトにだけ');
+		expect(transfer.statement.en).toContain('this identifier only to this site');
 		expect(transfer.statement.ja).not.toContain('ホームの読み込みは');
 		expect(transfer.statement.en).not.toContain('The home loader');
 	});

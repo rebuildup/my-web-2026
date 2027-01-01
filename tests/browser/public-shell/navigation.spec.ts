@@ -204,7 +204,38 @@ test('enlarged Home keeps the footer destinations in reach', async ({ page }) =>
 		await link.focus();
 		await expectReachable(link);
 	}
-	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+	const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+	const overflowing =
+		scrollWidth > 320
+			? await page.evaluate(() =>
+					Array.from(document.body.querySelectorAll<HTMLElement>('*'))
+						.filter((element) => {
+							if (element.getBoundingClientRect().right <= 320) return false;
+							for (
+								let parent = element.parentElement;
+								parent && parent !== document.body;
+								parent = parent.parentElement
+							) {
+								if (
+									['hidden', 'clip', 'scroll', 'auto'].includes(getComputedStyle(parent).overflowX)
+								)
+									return false;
+							}
+							return true;
+						})
+						.map((element) => {
+							const rect = element.getBoundingClientRect();
+							return {
+								tagName: element.tagName,
+								testid: element.getAttribute('data-testid'),
+								width: rect.width,
+								x: rect.x,
+								sectionId: element.closest('section[id]')?.id ?? null,
+							};
+						}),
+				)
+			: [];
+	expect(scrollWidth, JSON.stringify(overflowing)).toBeLessThanOrEqual(320);
 });
 
 test('Home keeps the hero legible throughout its entrance', async ({ page }) => {

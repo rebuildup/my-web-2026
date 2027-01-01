@@ -56,7 +56,6 @@ for (const width of [390, 768, 834, 1280, 1440]) {
 					const gutter = width === 390 ? 16 : tablet ? 24 : 32;
 					expect(home[1] - home[0]).toBe(Math.min(800, available - 2 * gutter));
 				} else {
-					// Works and Tools both group their controls and results in a wide directory.
 					// Read the painted elements, independent of their wrapper type.
 					const column =
 						path === '/portfolio'
@@ -96,7 +95,10 @@ for (const width of [390, 768, 834, 1280, 1440]) {
 								? page.locator('[data-portfolio-view="all"]')
 								: page.locator('main ul:has([data-tool-slug] a)').first();
 						const [left, right] = await edges(gallery);
-						expect(right - left).toBe(width >= 1280 ? 1024 : home[1] - home[0]);
+						const singleTool =
+							path === '/tools' && (await gallery.locator('[data-tool-slug]').count()) === 1;
+						if (singleTool) expect([left, right]).toEqual(home);
+						else expect(right - left).toBe(width >= 1280 ? 1024 : home[1] - home[0]);
 						expect(left + right).toBe(home[0] + home[1]);
 					}
 				}

@@ -241,13 +241,10 @@ export const DATA_LIFECYCLE_ENTRIES = [
 		transfer: {
 			target: 'none',
 			statement: {
-				// The subject is the identifier, not "a page load": a
-				// page load also sends a page_view to GA4 (see the
-				// `analytics-events` entry), so a sentence whose
-				// subject was the load would read as a claim about
-				// the whole request.
-				ja: 'この識別子の送信先は、このプラットフォーム自身（自オリジン）だけです。',
-				en: 'This identifier travels only to this deployment’s own origin.',
+				// Scope the claim to this identifier: a page load can
+				// also send a page_view to GA4 (see `analytics-events`).
+				ja: 'ブラウザはこの識別子をこのサイトにだけ送ります。',
+				en: 'Your browser sends this identifier only to this site.',
 			},
 			// Nothing leaves the deployment, so there is no outward
 			// sender to name (Issue #662).
@@ -297,8 +294,8 @@ export const DATA_LIFECYCLE_ENTRIES = [
 		transfer: {
 			target: 'none',
 			statement: {
-				ja: '送信は自オリジンへの内部呼び出しだけです。',
-				en: 'Transmission is the self-call to its own origin only.',
+				ja: 'リアクションの記録はこのサイト内で処理します。',
+				en: 'This site processes reaction records without sending them to another service.',
 			},
 			senders: [],
 		},
@@ -346,8 +343,8 @@ export const DATA_LIFECYCLE_ENTRIES = [
 		transfer: {
 			target: 'none',
 			statement: {
-				ja: 'ホームの記録・取得は自オリジンへの内部呼び出しだけです。',
-				en: 'Recording and reading happen through self-calls to the same origin.',
+				ja: 'ホームのアクセス数はこのサイト内で集計します。',
+				en: 'This site counts visits to the home page without sending the counts to another service.',
 			},
 			senders: [],
 		},
@@ -765,8 +762,8 @@ export const DATA_LIFECYCLE_ENTRIES = [
 		retention: {
 			kind: 'until-deleted',
 			statement: {
-				ja: '最新の状態に上書きされます。更新が止まっても記録は残り、古くなると公開画面では「不明」と表示されます。記録は運営者が削除できます。',
-				en: 'The latest status replaces the previous one. If updates stop, the record remains but the public display becomes “unknown” when it is stale. The operator can remove the record.',
+				ja: '状態を受け取るたびに前の記録を上書きします。更新が止まると、オンライン表示が消えても記録は運営者が削除するまで残ります。',
+				en: 'Each status update replaces the previous record. If updates stop, the record remains until the operator deletes it, even after the online indicator disappears.',
 			},
 		},
 		deletion: {
@@ -816,15 +813,15 @@ export const DATA_LIFECYCLE_ENTRIES = [
 		retention: {
 			kind: 'until-deleted',
 			statement: {
-				ja: '最新の記録に上書きされます。更新が止まっても記録は残り、公開画面では同梱された記録と比べて新しい方が使われます。保存分は運営者が削除できます。',
-				en: 'The latest record replaces the previous one. If updates stop, it remains, and the public display uses the newer of it and the bundled record. The operator can remove the stored copy.',
+				ja: '活動情報を受け取るたびに前の記録を上書きします。更新が止まった場合は運営者が削除するまで残ります。',
+				en: 'Each activity update replaces the previous record. If updates stop, the record remains until the operator deletes it.',
 			},
 		},
 		deletion: {
 			channel: 'operator-action',
 			statement: {
-				ja: '運営者は保存分を削除できますが、その後も同梱された記録が表示されます。訪問者自身のデータではありません。',
-				en: 'The operator can delete the stored copy, but the bundled record is still displayed afterward. It is not visitor data.',
+				ja: '運営者が記録を削除しても、サイトの公開時に収録した活動情報や作成済みの画像は残ることがあります。',
+				en: 'Deleting the stored record may leave activity included when the site was published or images already generated from it.',
 			},
 		},
 		transfer: {
@@ -836,8 +833,8 @@ export const DATA_LIFECYCLE_ENTRIES = [
 			senders: [],
 		},
 		visibility: {
-			ja: 'ホームの「現在地」セクションに、公開を意図した範囲で表示されます（公開リポジトリの活動と、非公開リポジトリの名称非公開 ID・集計値）。API キー・トークン・非公開リポジトリの実名は公開されません。',
-			en: 'Rendered on the home “現在地” section within the scope the owner intends to publish (public-repository activity and private-repository name-hidden ids / aggregates). API keys, tokens and private repository names are never published.',
+			ja: 'ホームの GitHub 欄には活動の集計を表示します。非公開リポジトリの名前や API キー、トークンは表示しません。',
+			en: 'The GitHub section on the home page shows activity totals. It does not show private repository names, API keys or tokens.',
 		},
 		evidence: [
 			'migrations/0012_github_activity.sql (単一行テーブル)',

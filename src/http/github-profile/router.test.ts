@@ -459,6 +459,45 @@ describe('stored rendered surfaces (Issue #1331)', () => {
 		} as unknown as R2Bucket;
 	}
 
+	it.each(['vitals', 'top-languages', 'activity-map'])(
+		'%s reports unavailable only to Home, including stored renders',
+		async (surface) => {
+			const missing = await githubProfileRouter.request(`/${surface}?surface=home`, {}, {
+				...ENV_BASE,
+				DB: fakeDb({}),
+			} as never);
+			expect(missing.status).toBe(204);
+			expect(await missing.text()).toBe('');
+			expect(missing.headers.get('cache-control')).toBe('no-store');
+			const ordinary = await githubProfileRouter.request(`/${surface}`, {}, {
+				...ENV_BASE,
+				DB: fakeDb({}),
+			} as never);
+			expect(ordinary.status).toBe(200);
+			expect(await ordinary.text()).toContain('data-profile-unavailable=""');
+			const stored = await githubProfileRouter.request(`/${surface}?surface=home`, {}, {
+				...ENV_BASE,
+				MEDIA: storedBucket({
+					[`github-profile-rendered/${surface}/dark-desktop.svg`]: storedSvg(
+						'<g data-profile-unavailable=""></g>',
+					),
+				}),
+			} as never);
+			expect(stored.status).toBe(204);
+			expect(stored.headers.get('cache-control')).toBe('no-store');
+		},
+	);
+
+	it('keeps healthy Home metrics as a cacheable SVG', async () => {
+		const response = await githubProfileRouter.request('/vitals?surface=home', {}, {
+			...ENV_BASE,
+			DB: fakeDb({ github_stats_snapshot: STATS }),
+		} as never);
+		expect(response.status).toBe(200);
+		expect(response.headers.get('content-type')).toContain('image/svg+xml');
+		expect(await response.text()).not.toContain('data-profile-unavailable=""');
+	});
+
 	it('serves stored vitals bytes without touching D1', async () => {
 		const res = await githubProfileRouter.request('/vitals', { method: 'GET' }, {
 			...ENV_BASE,

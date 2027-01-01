@@ -147,6 +147,16 @@ export const LEDGER_FACE = css.raw({
 	borderRadius: 'md',
 });
 
+export const LEDGER_DESKTOP_2 = css.raw({
+	gridTemplateColumns: { lg: 'repeat(2, minmax(0, 1fr))' },
+});
+export const LEDGER_DESKTOP_3 = css.raw({
+	gridTemplateColumns: { lg: 'repeat(3, minmax(0, 1fr))' },
+});
+export const LEDGER_DESKTOP_4 = css.raw({
+	gridTemplateColumns: { lg: 'repeat(4, minmax(0, 1fr))' },
+});
+
 /**
  * The reading column every page reads on — the Home route's own grid
  * (`src/routes/index.tsx`, the only approved visual reference): one 800px

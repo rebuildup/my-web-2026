@@ -128,25 +128,20 @@ for (const { width, enlarged } of [
 
 		if (!enlarged) {
 			const heroNav = page.locator('header nav[aria-label="SNS"]');
-			await expect(heroNav.locator('svg')).toHaveCount(3);
+			await expect(heroNav.locator('svg')).toHaveCount(5);
 			const heroLinks = heroNav.getByRole('link');
 			await expect(heroLinks).toHaveCount(3);
-			// The two X accounts carry their purpose labels; GitHub
-			// keeps the descriptive ghost button.
 			await expect(heroLinks.nth(0)).toHaveAttribute('href', 'https://x.com/361do_sleep');
-			await expect(heroLinks.nth(0)).toHaveAccessibleName(/^開発 X（開発・技術）/);
+			await expect(heroLinks.nth(0)).toHaveAccessibleName(/^X（開発・技術）/);
 			await expect(heroLinks.nth(1)).toHaveAttribute('href', 'https://x.com/361do_design');
-			await expect(heroLinks.nth(1)).toHaveAccessibleName(/^映像 X（映像・デザイン）/);
+			await expect(heroLinks.nth(1)).toHaveAccessibleName(/^X（映像・デザイン）/);
+			await expect(heroLinks.nth(0).locator('[data-account-purpose="development"]')).toHaveCount(1);
+			await expect(heroLinks.nth(1).locator('[data-account-purpose="video"]')).toHaveCount(1);
 			await expect(heroLinks.nth(2)).toHaveAttribute('href', 'https://github.com/rebuildup');
 			await expect(heroLinks.nth(2)).toHaveAccessibleName('GitHub rebuildup');
-			const heroIcons = await heroNav.locator('svg').all();
-			for (const [index, icon] of heroIcons.entries()) {
-				// X marks draw at 14px beside their purpose label; the
-				// GitHub mark keeps the 20px icon size.
-				const size = index === 2 ? '20px' : '14px';
-				await expect(icon).toHaveCSS('width', size);
-				await expect(icon).toHaveCSS('height', size);
-			}
+			await expect(heroLinks.nth(0).locator('svg').first()).toHaveCSS('width', '16px');
+			await expect(heroLinks.nth(1).locator('svg').first()).toHaveCSS('width', '16px');
+			await expect(heroLinks.nth(2).locator('svg')).toHaveCSS('width', '20px');
 		}
 
 		const footer = page.locator('main footer');
@@ -188,17 +183,14 @@ for (const { width, enlarged } of [
 				expect(overlaps).toBe(false);
 			}
 		}
-		// The two X links carry their purpose labels and a 14px mark;
-		// the other three stay 40px icon-only targets with 20px glyphs.
 		const xControls = controls.filter((control) => control.href?.includes('x.com'));
 		const iconOnly = controls.filter((control) => !control.href?.includes('x.com'));
 		expect(xControls).toHaveLength(2);
 		expect(iconOnly).toHaveLength(3);
-		expect(xControls.find((c) => c.href === 'https://x.com/361do_sleep')?.text).toBe('開発');
-		expect(xControls.find((c) => c.href === 'https://x.com/361do_design')?.text).toBe('映像');
 		for (const control of xControls) {
-			expect(control.width).toBeGreaterThan(40);
-			expect(control.iconSize).toEqual([14, 14]);
+			expect(control.text).toBe('');
+			expect(control.width).toBe(40);
+			expect(control.iconSize).toEqual([16, 16]);
 		}
 		for (const control of iconOnly) {
 			expect([control.width, control.height]).toEqual([40, 40]);
@@ -329,9 +321,18 @@ test.describe('links — /links inventory', () => {
 		await expect(page.locator('main a[href="https://x.com/361do_design"]')).toContainText(
 			'@361do_design',
 		);
+		await expect(
+			page.locator('main a[href="https://x.com/361do_sleep"] [data-account-purpose="development"]'),
+		).toHaveCount(1);
+		await expect(
+			page.locator('main a[href="https://x.com/361do_design"] [data-account-purpose="video"]'),
+		).toHaveCount(1);
 
 		for (const group of ['accounts', 'development', 'games']) {
-			const section = page.locator(`section[aria-labelledby="links-group-${group}"]`);
+			const section =
+				group === 'accounts'
+					? page.locator('section[aria-label="アカウント"]')
+					: page.locator(`section[aria-labelledby="links-group-${group}"]`);
 			await expect(section).toBeVisible();
 			expect(await section.locator('li').count()).toBeGreaterThan(0);
 		}

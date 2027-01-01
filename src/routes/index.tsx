@@ -17,6 +17,7 @@ import {
 	rowWrapGap2,
 	spaceRamp4to6,
 } from '../editorial/primitives/layout/Flow.tsx';
+import { AccountMark } from '../editorial/primitives/media/AccountMark.tsx';
 import { BrandGlyph, X_PATH } from '../editorial/primitives/media/BrandGlyph.tsx';
 import { MaterialSymbol } from '../editorial/primitives/media/Symbol.tsx';
 import { EXTENSION_PATH, MAIL_PATH } from '../editorial/primitives/media/materialSymbolNavPaths.ts';
@@ -201,28 +202,29 @@ function ProfileBand({
 	onFailure,
 }: ProfileCard & { onFailure: (id: ProfileCard['id']) => void }) {
 	const src = `${PROFILE_BASE}/${id}`;
+	const surface = ['vitals', 'top-languages', 'activity-map'].includes(id) ? '&surface=home' : '';
 	const picture = (
 		<picture>
 			<source
 				media="(max-width: 767px) and (prefers-color-scheme: dark)"
-				srcSet={`${src}?theme=dark&layout=mobile`}
+				srcSet={`${src}?theme=dark&layout=mobile${surface}`}
 				width={400}
 				height={mobileHeight}
 			/>
 			<source
 				media="(max-width: 767px)"
-				srcSet={`${src}?theme=light&layout=mobile`}
+				srcSet={`${src}?theme=light&layout=mobile${surface}`}
 				width={400}
 				height={mobileHeight}
 			/>
-			<source media="(prefers-color-scheme: dark)" srcSet={`${src}?theme=dark`} />
+			<source media="(prefers-color-scheme: dark)" srcSet={`${src}?theme=dark${surface}`} />
 			<img
 				ref={(image) => {
 					// A failed server-rendered request may precede hydration.
 					if (image?.complete && !image.naturalWidth) onFailure(id);
 				}}
 				onError={() => onFailure(id)}
-				src={`${src}?theme=light`}
+				src={`${src}?theme=light${surface}`}
 				alt={alt}
 				width={800}
 				height={height}
@@ -401,12 +403,8 @@ function HeroFlow({ covers }: { covers: readonly string[] }) {
 }
 
 function SocialIconLink({ link }: { link: (typeof socialLinks)[number] }) {
-	// Two identical X marks cannot tell a touch user which account to
-	// open, so the X links carry their old short purpose labels.
-	const purpose = link.id === 'x-tech' ? '開発' : link.id === 'x-design' ? '映像' : null;
-	const label = purpose
-		? `${purpose} ${link.title} ${link.description}`
-		: `${link.title} ${link.description}`;
+	const purpose = link.id === 'x-tech' ? 'development' : link.id === 'x-design' ? 'video' : null;
+	const label = `${link.title} ${link.description}`;
 	return (
 		<ControlLink
 			href={link.url}
@@ -418,11 +416,11 @@ function SocialIconLink({ link }: { link: (typeof socialLinks)[number] }) {
 				display: 'flex',
 				alignItems: 'center',
 				justifyContent: 'center',
-				width: purpose ? 'auto' : '40px',
+				width: '40px',
 				minWidth: '40px',
 				height: '40px',
 				gap: '1',
-				paddingInline: purpose ? '1' : '0',
+				paddingInline: '0',
 				borderRadius: 'md',
 				overflow: 'hidden',
 				fontSize: 'sm',
@@ -442,13 +440,12 @@ function SocialIconLink({ link }: { link: (typeof socialLinks)[number] }) {
 				})}
 			/>
 			<span data-btn-icon="" className={css({ display: 'flex', position: 'relative' })}>
-				<BrandGlyph d={socialIcons[link.id]} size={purpose ? 14 : 20} />
+				{purpose ? (
+					<AccountMark purpose={purpose} />
+				) : (
+					<BrandGlyph d={socialIcons[link.id]} size={20} />
+				)}
 			</span>
-			{purpose ? (
-				<span className={css({ position: 'relative', overflow: 'hidden', lineHeight: '1.5' })}>
-					<LinkLabel text={purpose} />
-				</span>
-			) : null}
 		</ControlLink>
 	);
 }
@@ -921,8 +918,9 @@ const workFrame = css({
 });
 
 function WorkCover({ work, thumbnail = false }: { work: HomeWork; thumbnail?: boolean }) {
-	const [failed, setFailed] = useState(false);
-	if (!work.cover || failed)
+	const [failed, setFailed] = useState<string | null>(null);
+	const [loaded, setLoaded] = useState<string | null>(null);
+	if (!work.cover || failed === work.cover)
 		return (
 			<span
 				data-cover-title=""
@@ -944,14 +942,48 @@ function WorkCover({ work, thumbnail = false }: { work: HomeWork; thumbnail?: bo
 	} as const;
 	return (
 		<>
+			{loaded !== work.cover ? (
+				<span
+					data-cover-pending=""
+					aria-hidden="true"
+					className={css(noteSansSm, {
+						position: 'absolute',
+						inset: '0',
+						display: 'flex',
+						alignItems: 'center',
+						justifyContent: 'center',
+						padding: thumbnail ? '0' : '3',
+						overflowWrap: 'anywhere',
+						textWrap: 'pretty',
+					})}
+				>
+					<span
+						className={
+							thumbnail
+								? css({
+										minWidth: '0',
+										maxWidth: '100%',
+										overflow: 'hidden',
+										textOverflow: 'ellipsis',
+										whiteSpace: 'nowrap',
+									})
+								: undefined
+						}
+					>
+						{thumbnail ? work.title.split(' ')[0] : work.title}
+					</span>
+				</span>
+			) : null}
 			<img
 				{...image}
 				alt={work.title}
 				ref={(element) => {
-					if (element?.complete && !element.naturalWidth) setFailed(true);
+					if (element?.complete && element.naturalWidth) setLoaded(work.cover);
+					else if (element?.complete) setFailed(work.cover);
 				}}
 				style={{ filter: 'grayscale(1)' }}
-				onError={() => setFailed(true)}
+				onLoad={() => setLoaded(work.cover)}
+				onError={() => setFailed(work.cover)}
 			/>
 			<span data-work-color="">
 				<img {...image} alt="" aria-hidden="true" />
@@ -1003,6 +1035,7 @@ function WorkLink({
 						aspectRatio: 'auto',
 						'& > img': { height: 'auto' },
 						'& [data-work-color]': { display: 'none' },
+						'& [data-cover-pending]': { display: 'none' },
 					},
 					width: '100%',
 					backgroundColor: 'bg.surface',

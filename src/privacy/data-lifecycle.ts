@@ -502,8 +502,8 @@ export const DATA_LIFECYCLE_ENTRIES = [
 		transfer: {
 			target: 'youtube-embed',
 			statement: {
-				ja: '動画のある作品詳細では、プレイヤーが画面に近づくとブラウザが `youtube-nocookie.com` から読み込みます。再生を押す前にも通信が発生します。',
-				en: 'On a work detail page with a video, the browser loads the player from `youtube-nocookie.com` as it approaches the viewport. A request can occur before you press play.',
+				ja: '動画のある作品詳細を開くと、プレイヤーが画面に近づいた時点でブラウザが `youtube-nocookie.com` から読み込みます。初期画面にある場合は再生を押す前に通信します。',
+				en: 'When you open a work detail page with a video, the browser loads the player from `youtube-nocookie.com` as it approaches the viewport. If it is in the initial viewport, the request occurs before you press play.',
 			},
 			senders: [
 				{

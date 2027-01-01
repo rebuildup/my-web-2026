@@ -4,7 +4,7 @@ import { TextLink } from '../../../editorial/primitives/feedback/TextLink.tsx';
 import { Stack } from '../../../editorial/primitives/layout/Flow.tsx';
 import { eyebrowMonoXs } from '../../../editorial/primitives/type/shared-styles.ts';
 import { reviewedDestination } from '../../data/exhibit.ts';
-import type { PortfolioBodyBlock, PortfolioMedia } from '../../data/schema.ts';
+import type { PortfolioBodyBlock, PortfolioLink, PortfolioMedia } from '../../data/schema.ts';
 import { classifyHref, parseMarkdown } from '../../markdown/lexer.ts';
 import {
 	composeVideoEmbedUrl,
@@ -147,6 +147,43 @@ export function authoredLinkUrls(blocks: readonly PortfolioBodyBlock[]): Readonl
 		}
 	}
 	return urls;
+}
+
+export function promoteDevelopLinks(
+	blocks: readonly PortfolioBodyBlock[],
+	links: readonly PortfolioLink[],
+): { blocks: readonly PortfolioBodyBlock[]; items: readonly string[] } {
+	const destinations = new Set(
+		links
+			.filter(
+				(link) => (link.kind === 'demo' || link.kind === 'repo') && !reviewedDestination(link.url),
+			)
+			.map((link) => link.url),
+	);
+	const items: string[] = [];
+	const remaining: PortfolioBodyBlock[] = [];
+	for (const block of blocks) {
+		if (block.type !== 'list' || block.ordered) {
+			remaining.push(block);
+			continue;
+		}
+		const rest = block.items.filter((item) => {
+			if (/^\s|[\r\n]/.test(item)) return true;
+			const parsed = parseMarkdown(`- ${item}`);
+			if (parsed.length !== 1 || parsed[0]?.kind !== 'list' || parsed[0].ordered) return true;
+			const inline = parsed[0].items[0];
+			if (inline?.length !== 1 || inline[0]?.kind !== 'link') return true;
+			const href = inline[0].href;
+			const verdict = classifyHref(href, DEFAULT_SITE_ORIGIN);
+			if (!destinations.has(href) || verdict.outcome !== 'allowed' || verdict.href !== href) {
+				return true;
+			}
+			items.push(item);
+			return false;
+		});
+		if (rest.length) remaining.push({ ...block, items: rest });
+	}
+	return { blocks: remaining, items };
 }
 
 /** Whitespace-insensitive comparison for author-supplied strings. */

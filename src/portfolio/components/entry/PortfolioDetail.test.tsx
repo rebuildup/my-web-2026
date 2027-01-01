@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import type { PortfolioAdjacent, PortfolioProject } from '../../data/schema.ts';
+import { promoteDevelopLinks } from './PortfolioBody.tsx';
 import { PortfolioDetail } from './PortfolioDetail.tsx';
 
 /**
@@ -49,6 +50,98 @@ function project(overrides: Partial<PortfolioProject> = {}): PortfolioProject {
 }
 
 const adjacent: PortfolioAdjacent = { prev: null, next: null };
+
+it('promotes only standalone unordered authored demo and repository links', () => {
+	const demo = 'https://example.com/demo.gif';
+	const repo = 'https://github.com/example/repo';
+	const live = 'https://example.com/live';
+	const reviewed = 'https://prototype.yusuke-kim.com/';
+	const links = [
+		{ id: 'demo', kind: 'demo' as const, url: demo, label: null, displayOrder: 0 },
+		{ id: 'repo', kind: 'repo' as const, url: repo, label: null, displayOrder: 1 },
+		{ id: 'live', kind: 'other' as const, url: live, label: null, displayOrder: 2 },
+		{ id: 'reviewed', kind: 'demo' as const, url: reviewed, label: null, displayOrder: 3 },
+	];
+	const blocks = [
+		{ type: 'paragraph' as const, markdown: `紹介 [文章のデモ](${demo})` },
+		{
+			type: 'list' as const,
+			ordered: false,
+			items: [
+				`[作者のデモ](${demo})`,
+				`[作者のソース](${repo})`,
+				`[公開サイト](${live})`,
+				`  [入れ子](${repo})`,
+				`[旧デモ](${reviewed})`,
+			],
+		},
+		{ type: 'list' as const, ordered: true, items: [`[順序付き](${repo})`] },
+	];
+	const result = promoteDevelopLinks(blocks, links);
+	expect(result.items).toEqual([`[作者のデモ](${demo})`, `[作者のソース](${repo})`]);
+	expect(result.blocks).toEqual([
+		blocks[0],
+		{
+			...blocks[1],
+			items: [`[公開サイト](${live})`, `  [入れ子](${repo})`, `[旧デモ](${reviewed})`],
+		},
+		blocks[2],
+	]);
+	const html = renderToStaticMarkup(
+		<PortfolioDetail
+			project={project({ facets: ['develop'], links, bodyBlocks: blocks })}
+			adjacent={adjacent}
+		/>,
+	);
+	expect(html.indexOf('作者のデモ')).toBeLessThan(html.indexOf('紹介'));
+	expect(html).toContain('文章のデモ');
+	expect(html).toContain('公開サイト');
+	expect(html).toContain('順序付き');
+});
+
+it('keeps the authored paragraph instead of a generated summary on playable video works', () => {
+	const html = renderToStaticMarkup(
+		<PortfolioDetail
+			project={project({
+				summary: 'Generated summary',
+				bodyBlocks: [
+					{ type: 'paragraph', markdown: 'Authored paragraph' },
+					{ type: 'video', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', label: null },
+				],
+				links: [
+					{
+						id: 'video',
+						kind: 'video',
+						url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+						label: null,
+						displayOrder: 0,
+					},
+				],
+			})}
+			adjacent={adjacent}
+		/>,
+	);
+	expect(html).toContain('Authored paragraph');
+	expect(html).not.toContain('Generated summary');
+	expect(html).toContain('2020 — 2021');
+});
+
+it('retains the summary when an authored video is not playable', () => {
+	const html = renderToStaticMarkup(
+		<PortfolioDetail
+			project={project({
+				summary: 'Generated summary',
+				bodyBlocks: [
+					{ type: 'paragraph', markdown: 'Authored paragraph' },
+					{ type: 'video', url: 'https://example.com/video', label: null },
+				],
+			})}
+			adjacent={adjacent}
+		/>,
+	);
+	expect(html).toContain('Generated summary');
+	expect(html).toContain('Authored paragraph');
+});
 
 describe('PortfolioDetail — the role row (Issue #813)', () => {
 	it('drops the role row for a derived value and keeps the facet wording', () => {

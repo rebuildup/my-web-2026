@@ -529,7 +529,7 @@ function unavailableBand(
 	offset = 0,
 ): { svg: string; bottom: number } {
 	return {
-		svg: bandText(spec, 'body', spec.margin, snap(spec, offset + 28), T.muted, label),
+		svg: `<g data-profile-unavailable="">${bandText(spec, 'body', spec.margin, snap(spec, offset + 28), T.muted, label)}</g>`,
 		bottom: snap(spec, offset + 44),
 	};
 }

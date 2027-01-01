@@ -543,8 +543,9 @@ async function matchesReactionSurface(page: Page, target: string | null) {
 			{ exact: true },
 		);
 		if ((await summary.count()) !== 1) return false;
+		if (!(await summary.isVisible()) || !(await summary.isEnabled())) return false;
 		if (!(await summary.locator('..').evaluate((node) => (node as HTMLDetailsElement).open))) {
-			await summary.evaluate((node) => (node as HTMLElement).click());
+			await summary.click();
 		}
 	}
 	const copy = card.getByRole('button', { name: 'リンクをコピー', exact: true });

@@ -65,7 +65,7 @@ describe('visitor feedback on a page', () => {
 		expect(add).not.toHaveBeenCalled();
 		expect(document.activeElement).toBe(button);
 		fireEvent.click(button);
-		fireEvent.click(screen.getByRole('button', { name: '追加する' }));
+		fireEvent.click(screen.getByRole('button', { name: '🎉 を追加する' }));
 		await waitFor(() => expect(button.getAttribute('aria-pressed')).toBe('true'));
 		expect(add).toHaveBeenCalledTimes(1);
 		fireEvent.click(button);

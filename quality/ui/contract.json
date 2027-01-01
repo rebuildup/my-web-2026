@@ -1288,7 +1288,7 @@
 			"clauses": ["C-8"],
 			"reason": "justified: the two profile links are a fixed owner selection (#1739); Home renders curated works and /portfolio owns enumeration.",
 			"signatures": {
-				"unbounded .map(": 8
+				"unbounded .map(": 7
 			}
 		},
 		{

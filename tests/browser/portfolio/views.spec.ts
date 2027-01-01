@@ -160,7 +160,7 @@ for (const width of [390, 1280]) {
 			).toBe(true);
 			await page.reload({ waitUntil: 'domcontentloaded' });
 			await expect(link).toBeVisible();
-			await page.getByRole('link', { name: '条件を解除' }).click();
+			await page.getByRole('link', { name: '開発の全作品を表示' }).click();
 			await expect(field).toHaveValue('');
 			await expect(page).toHaveURL(/\/portfolio\?view=development$/);
 		});

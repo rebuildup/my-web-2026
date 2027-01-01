@@ -150,7 +150,7 @@ test.describe('reaction mutation', () => {
 		).toBeUndefined();
 		await trigger.click();
 		await page.locator(emojiSelector).first().click();
-		await confirmation.getByRole('button', { name: '追加する' }).click();
+		await confirmation.getByRole('button', { name: /を追加する$/ }).click();
 		const pressed = card.locator('[aria-pressed="true"]');
 		await expect(pressed).toHaveCount(1, { timeout: 20_000 });
 		// The absolute count depends on rows left in the shared local D1
@@ -230,7 +230,7 @@ test.describe('reaction mutation', () => {
 			if (first) {
 				await page
 					.getByRole('dialog', { name: 'リアクションを追加しますか？' })
-					.getByRole('button', { name: '追加する' })
+					.getByRole('button', { name: /を追加する$/ })
 					.click();
 			}
 		};
@@ -282,7 +282,7 @@ test.describe('reaction mutation', () => {
 		await trigger.click();
 		await page.locator('dialog[aria-label="Add a reaction"] [data-unified]').first().click();
 		const dialog = page.getByRole('dialog', { name: 'リアクションを追加しますか？' });
-		await dialog.getByRole('button', { name: '追加する' }).click();
+		await dialog.getByRole('button', { name: /を追加する$/ }).click();
 		const selected = card.locator('[aria-pressed="true"]');
 		await expect(selected).toHaveCount(1);
 		const title = await selected.getAttribute('title');
@@ -314,7 +314,7 @@ test.describe('reaction mutation', () => {
 			(await context.cookies()).find((cookie) => cookie.name === 'mw_actor_id'),
 		).toBeUndefined();
 		await sameChip.click();
-		await dialog.getByRole('button', { name: '追加する' }).click();
+		await dialog.getByRole('button', { name: /を追加する$/ }).click();
 		await expect(sameChip).toHaveAttribute('aria-pressed', 'true');
 		const issued = (await context.cookies()).find((cookie) => cookie.name === 'mw_actor_id');
 		expect(issued).toBeDefined();

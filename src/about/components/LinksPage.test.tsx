@@ -22,6 +22,10 @@ describe('LinksPage', () => {
 	it('renders both X account handles', () => {
 		expect(html).toContain('@361do_sleep');
 		expect(html).toContain('@361do_design');
+		expect(html).toContain('data-account-purpose="development"');
+		expect(html).toContain('data-account-purpose="video"');
+		expect(html).toContain('aria-label="アカウント"');
+		expect(html).not.toContain('>アカウント</h2>');
 	});
 
 	it('renders every declared group with its links', () => {

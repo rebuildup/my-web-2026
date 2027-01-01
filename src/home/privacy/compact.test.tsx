@@ -15,6 +15,7 @@ describe('ReactionStorageConfirmation', () => {
 		expect(html).toContain(REACTION_STORAGE.message);
 		expect(html).toContain(`href="${REACTION_STORAGE.href}"`);
 		expect(html).toContain('🎉');
+		expect(html).toContain('aria-label="🎉 を追加する"');
 		expect(html).toContain('追加する');
 		expect(html).toContain('やめる');
 		expect(html).not.toContain('同意するまで行いません');

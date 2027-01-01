@@ -341,7 +341,9 @@ export function ViewHeading({
 								_focusVisible: focusRing,
 							})}
 						>
-							条件を解除
+							{search.view && search.view !== 'all'
+								? `${viewDefinition(search.view).labelJa}の全作品を表示`
+								: '条件を解除'}
 						</Link>
 					</span>
 				) : null}
@@ -361,13 +363,15 @@ export function ViewEmpty({
 				? '読み込んだ範囲に該当する作品はありません。'
 				: filtered
 					? '条件に合う作品がありません。'
-					: 'この見方に該当する公開作品はまだありません。'}
+					: 'この見方に該当する作品はまだありません。'}
 			{view !== 'all' ? (
 				<Link
 					to="/portfolio"
 					activeOptions={{ exact: true, includeSearch: true }}
 					search={{}}
 					className={css({
+						display: 'inline-block',
+						marginInlineStart: '3',
 						textDecoration: 'underline',
 						color: 'text.accent',
 						_focusVisible: focusRing,
@@ -419,7 +423,15 @@ function Entry({
 				/>
 			) : null}
 			<span className={css({ display: 'grid', gap: '0.5', minWidth: '0' })}>
-				<span className={css(bodySansMd, { fontWeight: '600', lineHeight: '1.4' })}>
+				<span
+					className={css(bodySansMd, {
+						fontWeight: '600',
+						lineHeight: '1.4',
+						textWrap: 'balance',
+						wordBreak: 'normal',
+						overflowWrap: 'anywhere',
+					})}
+				>
 					{project.title}
 				</span>
 				<span className={css(noteSansSm)}>

@@ -9,6 +9,11 @@ const homeWorks = (['ube-kosen-map', 'reel-2025', 'ugoita'] as const).map((slug)
 	return { title: record.title, href: `/portfolio/${slug}`, src: `/media/${cover.r2Key}` };
 });
 
+const profileIds = ['identity', 'vitals', 'top-languages', 'activity-map', 'stack'] as const;
+const metricIds = ['vitals', 'top-languages', 'activity-map'] as const;
+const availableProfileSvg =
+	'<svg xmlns="http://www.w3.org/2000/svg" width="800" height="180"><rect width="800" height="180" fill="green"/></svg>';
+
 /**
  * Deployed Worker smoke.
  *
@@ -95,7 +100,7 @@ function homeGallery(page: Page) {
 test.describe('home page composition', () => {
 	// A labelled but empty section passed the heading check until #1742.
 	for (const width of [390, 1280]) {
-		test(`direct GitHub link exposes the owner and profile before startup at ${width}px`, async ({
+		test(`direct GitHub link exposes the owner before startup at ${width}px`, async ({
 			browser,
 			baseURL,
 		}) => {
@@ -114,43 +119,127 @@ test.describe('home page composition', () => {
 				);
 				await expect(section.getByRole('link')).toBeInViewport();
 				const pictures = section.locator('picture img');
-				const ids = ['identity', 'vitals', 'top-languages', 'activity-map', 'stack'];
-				await expect(pictures).toHaveCount(ids.length);
-				for (const [index, id] of ids.entries()) {
-					const image = pictures.nth(index);
-					await expect(image).toBeVisible();
-					await expect(image).toHaveAttribute('src', `/api/v1/github-profile/${id}?theme=light`);
-					await expect(image).toHaveAttribute('alt', /\S/);
-					const { src, width: naturalWidth } = await image.evaluate(
-						async (img: HTMLImageElement) => {
-							await img.decode();
-							return { src: img.currentSrc, width: img.naturalWidth };
-						},
-						undefined,
-						{ timeout: 5000 },
-					);
-					expect(naturalWidth).toBeGreaterThan(0);
-					const url = new URL(src);
-					expect(url.pathname).toBe(`/api/v1/github-profile/${id}`);
-					expect(url.searchParams.get('layout')).toBe(width < 768 ? 'mobile' : null);
-				}
+				await expect(pictures).toHaveCount(profileIds.length);
+				await expect(pictures.first()).toHaveAttribute('alt', /\S/);
 			} finally {
 				await context.close();
 			}
 		});
+
+		test(`profile bands reflect the real snapshot at ${width}px`, async ({ page }) => {
+			await page.setViewportSize({ width, height: 900 });
+			const unavailable = new Set<string>();
+			const layout = width < 768 ? '&layout=mobile' : '';
+			for (const id of metricIds) {
+				const url = `/api/v1/github-profile/${id}?theme=light${layout}`;
+				const ordinary = await page.request.get(url);
+				expect(ordinary.status(), id).toBe(200);
+				const svg = await ordinary.text();
+				expect(svg, id).toContain('<svg');
+				const missing = svg.includes('data-profile-unavailable=""');
+				const home = await page.request.get(`${url}&surface=home`);
+				expect(home.status(), id).toBe(missing ? 204 : 200);
+				if (missing) {
+					unavailable.add(id);
+					expect(home.headers()['cache-control']).toContain('no-store');
+					expect(await home.text()).toBe('');
+				} else {
+					const homeSvg = await home.text();
+					expect(homeSvg).toContain('<svg');
+					expect(homeSvg).not.toContain('data-profile-unavailable=""');
+				}
+			}
+
+			await page.goto('/#github', { waitUntil: 'domcontentloaded' });
+			const section = page.locator('#github');
+			await expect(section.getByRole('link', { name: /samuido.*@rebuildup/ })).toHaveAttribute(
+				'href',
+				'https://github.com/rebuildup',
+			);
+			await expect(section.getByRole('link')).toBeInViewport();
+			for (const id of profileIds) {
+				const image = section.locator(`img[src^="/api/v1/github-profile/${id}?"]`);
+				if (unavailable.has(id)) {
+					await page.evaluate((id) => {
+						document
+							.querySelector(`img[src^="/api/v1/github-profile/${id}?"]`)
+							?.scrollIntoView({ block: 'center', behavior: 'instant' });
+					}, id);
+					await expect(image).toHaveCount(0);
+					continue;
+				}
+				await image.scrollIntoViewIfNeeded();
+				await expect(image).toBeVisible();
+				await expect(image).toHaveAttribute('alt', /\S/);
+				const { src, width: naturalWidth } = await image.evaluate(async (img: HTMLImageElement) => {
+					await img.decode();
+					return { src: img.currentSrc, width: img.naturalWidth };
+				});
+				expect(naturalWidth, id).toBeGreaterThan(0);
+				const url = new URL(src);
+				expect(url.pathname).toBe(`/api/v1/github-profile/${id}`);
+				expect(url.searchParams.get('layout')).toBe(width < 768 ? 'mobile' : null);
+				expect(url.searchParams.get('surface')).toBe(
+					(metricIds as readonly string[]).includes(id) ? 'home' : null,
+				);
+			}
+			await expect(section.locator('picture img')).toHaveCount(
+				profileIds.length - unavailable.size,
+			);
+			if (unavailable.size) {
+				await expect(section.getByRole('status')).toContainText('一部の画像を表示できませんでした');
+			} else {
+				await expect(section.getByRole('status')).toHaveCount(0);
+			}
+		});
 	}
+
+	test('seeded profile responses display all five healthy bands', async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 900 });
+		const requested = new Set<string>();
+		await page.route('**/api/v1/github-profile/**', (route) => {
+			requested.add(new URL(route.request().url()).pathname.split('/').pop() ?? '');
+			return route.fulfill({
+				status: 200,
+				contentType: 'image/svg+xml',
+				body: availableProfileSvg,
+			});
+		});
+		await page.goto('/#github', { waitUntil: 'domcontentloaded' });
+		const section = page.locator('#github');
+		await expect(section.getByRole('status')).toHaveCount(0);
+		for (const id of profileIds) {
+			const image = section.locator(`img[src^="/api/v1/github-profile/${id}?"]`);
+			await image.scrollIntoViewIfNeeded();
+			const { src, width } = await image.evaluate(async (img: HTMLImageElement) => {
+				await img.decode();
+				return { src: img.currentSrc, width: img.naturalWidth };
+			});
+			expect(width, id).toBe(800);
+			const url = new URL(src);
+			expect(url.searchParams.get('layout')).toBe('mobile');
+			expect(url.searchParams.get('surface')).toBe(
+				(metricIds as readonly string[]).includes(id) ? 'home' : null,
+			);
+		}
+		await expect(section.locator('picture img')).toHaveCount(profileIds.length);
+		await expect(section.getByRole('status')).toHaveCount(0);
+		expect([...requested].sort()).toEqual([...profileIds].sort());
+	});
 
 	// A decoded SVG may still paint no numbers. Compare the same response
 	// with its entrance paused and with its final, animation-free geometry.
-	test('the first profile frame preserves its data when motion stalls', async ({ page }) => {
+	test('profile frames preserve metrics or failure text when motion stalls', async ({ page }) => {
+		let available = 0;
 		for (const layout of ['', '&layout=mobile']) {
-			for (const id of ['vitals', 'top-languages', 'activity-map']) {
+			for (const id of metricIds) {
 				const response = await page.request.get(
 					`/api/v1/github-profile/${id}?theme=light${layout}`,
 				);
 				expect(response.ok()).toBe(true);
 				const svg = await response.text();
 				expect(svg).toContain('<svg');
+				if (!svg.includes('data-profile-unavailable=""')) available += 1;
 				const [paused, stationary] = await page.evaluate(async (source) => {
 					const ink = async (rule: string) => {
 						const asset = source.replace('</svg>', `<style>*{${rule}!important}</style></svg>`);
@@ -186,6 +275,12 @@ test.describe('home page composition', () => {
 				expect(paused, id + layout).toBeGreaterThan(stationary * 0.8);
 			}
 		}
+		if (available === 0) {
+			test.info().annotations.push({
+				type: 'snapshot',
+				description: 'No real metric data was available for the motion comparison.',
+			});
+		}
 	});
 
 	for (const failure of ['identity', 'all']) {
@@ -194,7 +289,7 @@ test.describe('home page composition', () => {
 			await page.route('**/api/v1/github-profile/**', (route) =>
 				failure === 'all' || new URL(route.request().url()).pathname.endsWith('/identity')
 					? route.abort()
-					: route.continue(),
+					: route.fulfill({ status: 200, contentType: 'image/svg+xml', body: availableProfileSvg }),
 			);
 			await page.goto('/#github');
 			const section = page.locator('#github');
@@ -213,6 +308,19 @@ test.describe('home page composition', () => {
 		});
 	}
 
+	test('Home handles an unavailable metrics response without duplicating the GitHub link', async ({
+		page,
+	}) => {
+		await page.route('**/api/v1/github-profile/vitals?**', (route) =>
+			route.fulfill({ status: 204, headers: { 'cache-control': 'no-store' }, body: '' }),
+		);
+		await page.goto('/#github');
+		const section = page.locator('#github');
+		await expect(section.getByRole('status')).toContainText('一部の画像を表示できませんでした');
+		await expect(section.getByRole('link', { name: /samuido.*@rebuildup/ })).toHaveCount(1);
+		await expect(section.locator('img[src*="/vitals?"]')).toHaveCount(0);
+	});
+
 	test('without scripts the visible cover opens the work described below it', async ({
 		browser,
 		baseURL,
@@ -229,6 +337,13 @@ test.describe('home page composition', () => {
 			const [first] = homeWorks;
 			const cover = gallery.getByRole('link', { name: first.title, exact: true });
 			await expect(cover).toHaveAttribute('href', first.href);
+			await expect(cover.locator('[data-cover-pending]')).toHaveCount(1);
+			await expect(cover.locator('[data-cover-pending]')).toBeHidden();
+			const image = cover.locator('img[alt]').first();
+			await expect(image).toHaveAttribute('loading', 'lazy');
+			await expect
+				.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth))
+				.toBeGreaterThan(0);
 			await expect(cover).toBeInViewport({ ratio: 0.95 });
 			await expect(title).toHaveAttribute('href', first.href);
 			await expect(works.getByRole('button')).toHaveCount(0);
@@ -248,6 +363,77 @@ test.describe('home page composition', () => {
 		} finally {
 			await context.close();
 		}
+	});
+
+	test('pending covers keep the thumbnail width until the images load', async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 900 });
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		let release = () => {};
+		const delayed = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		await page.route('**/media/portfolio/**', async (route) => {
+			await delayed;
+			await route.fulfill({
+				status: 200,
+				contentType: 'image/svg+xml',
+				body: '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="60"><rect width="80" height="60" fill="green"/></svg>',
+			});
+		});
+		try {
+			await page.goto('/#works', { waitUntil: 'domcontentloaded' });
+			const { gallery, thumbs } = homeGallery(page);
+			const [first] = homeWorks;
+			const thumbnail = thumbs.getByRole('button', { name: first.title, exact: true });
+			const pending = thumbnail.locator('[data-cover-pending]');
+			await expect(pending).toBeVisible();
+			await expect(pending).toHaveText(first.title.split(' ')[0]);
+			await expect(pending).toHaveAttribute('aria-hidden', 'true');
+			await expect(thumbnail.locator('[data-cover-title]')).toHaveCount(0);
+			await expect(
+				thumbs
+					.getByRole('button', { name: homeWorks[1].title, exact: true })
+					.locator('[data-cover-pending]'),
+			).toHaveText('REEL');
+			await expect(
+				gallery
+					.getByRole('link', { name: first.title, exact: true })
+					.locator('[data-cover-pending]'),
+			).toHaveText(first.title);
+			const before = await thumbnail.evaluate((element) => element.getBoundingClientRect().width);
+			expect(before).toBeGreaterThan(0);
+			release();
+			await expect(pending).toHaveCount(0);
+			await expect
+				.poll(() =>
+					thumbnail
+						.locator('img[alt]')
+						.first()
+						.evaluate((img: HTMLImageElement) => img.naturalWidth),
+				)
+				.toBe(80);
+			const after = await thumbnail.evaluate((element) => element.getBoundingClientRect().width);
+			expect(after).toBeCloseTo(before, 1);
+		} finally {
+			release();
+			await page.unrouteAll({ behavior: 'wait' });
+		}
+	});
+
+	test('a failed cover retains the full title fallback', async ({ page }) => {
+		const [first] = homeWorks;
+		await page.route(`**${first.src}`, (route) =>
+			route.fulfill({ status: 503, headers: { 'cache-control': 'no-store' }, body: '' }),
+		);
+		await page.goto('/#works', { waitUntil: 'domcontentloaded' });
+		const { gallery, thumbs } = homeGallery(page);
+		const thumbnail = thumbs.getByRole('button', { name: first.title, exact: true });
+		await expect(thumbnail.locator('[data-cover-title]')).toBeVisible();
+		await expect(thumbnail.locator('[data-cover-title]')).toHaveText(first.title);
+		await expect(thumbnail.locator('[data-cover-pending]')).toHaveCount(0);
+		await expect(
+			gallery.getByRole('link', { name: first.title, exact: true }).locator('[data-cover-title]'),
+		).toHaveText(first.title);
 	});
 
 	test('keyboard focus selects the work before Tab enters its destinations', async ({ page }) => {

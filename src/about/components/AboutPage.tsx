@@ -15,6 +15,7 @@ import {
 } from '../../editorial/primitives/type/shared-styles.ts';
 import { PortfolioMediaFigure } from '../../portfolio/components/lists/Media.tsx';
 import type { PortfolioMedia, PortfolioProject } from '../../portfolio/data/schema.ts';
+import { ABOUT_LINKS } from '../profile/links.ts';
 import type { AboutPageData } from '../profile/types.ts';
 import { SkillsList } from './SkillsList.tsx';
 
@@ -28,6 +29,8 @@ const note = css(noteSansSm, { margin: '0', overflowWrap: 'anywhere' });
 
 export function AboutPage({ data, portrait }: AboutPageProps) {
 	const { identity, experience, experienceUnavailable, skills } = data;
+	const booth = ABOUT_LINKS.find((link) => link.id === 'booth');
+	const leadIndex = identity.lead.indexOf('開発・配布');
 	const works = experience.flatMap((project) => {
 		const media =
 			project.media.find((item) => item.isCover && item.url) ??
@@ -73,7 +76,19 @@ export function AboutPage({ data, portrait }: AboutPageProps) {
 								<p className={body}>{identity.role}</p>
 							</Stack>
 						</div>
-						<p className={body}>{identity.lead}</p>
+						<p className={body}>
+							{booth && leadIndex >= 0 ? (
+								<>
+									{identity.lead.slice(0, leadIndex)}
+									<TextLink href={booth.url} target="_blank" rel="noopener noreferrer">
+										開発・配布
+									</TextLink>
+									{identity.lead.slice(leadIndex + '開発・配布'.length)}
+								</>
+							) : (
+								identity.lead
+							)}
+						</p>
 					</Stack>
 				</PageSection>
 				<PageSection id="about-works" labelledBy="about-section-experience" data-section="works">

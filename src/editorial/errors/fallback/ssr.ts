@@ -184,6 +184,7 @@ export function renderSsrFailureDocument(options: SsrFailureDocumentOptions = {}
 	const descriptionId = 'error-state-service_unavailable-description';
 
 	const alternativeItems = alternatives
+		.filter((alternative) => alternative.href !== backHref)
 		.map(
 			(alternative) =>
 				`<li><a href="${escapeHtml(alternative.href)}" data-error-action="alternative">${escapeHtml(alternative.label)}</a></li>`,
@@ -250,12 +251,13 @@ h2 { margin: 1.5rem 0 0; font-size: 0.75rem; letter-spacing: 0.04em; text-transf
 <p class="eyebrow">${escapeHtml(definition.eyebrow)} / ${escapeHtml(definition.statusLabel)}</p>
 <h1 id="${headingId}">${escapeHtml(definition.headline)}</h1>
 <p id="${descriptionId}" class="description" data-error-state-description>${escapeHtml(definition.description)}</p>
+<details lang="en"><summary>English</summary><p>Try again, return home, or choose a page below.</p></details>
 <div class="meta">
 <p class="status-line" data-error-state-status><span class="status-mark" aria-hidden="true"></span><span class="status">${escapeHtml(definition.statusLabel)}</span><span>${escapeHtml(definition.condition)}</span></p>
-<nav aria-label="復旧 / Recovery" data-error-state-recovery>
+<nav aria-label="復旧" data-error-state-recovery>
 <ul>
-<li><a href="${escapeHtml(retryHref)}" data-error-action="retry">再試行する / Try again</a></li>
-<li><a href="${escapeHtml(backHref)}" data-error-action="back">ホームへ戻る / Back to home</a></li>
+<li><a href="${escapeHtml(retryHref)}" data-error-action="retry">再試行する</a></li>
+<li><a href="${escapeHtml(backHref)}" data-error-action="back">ホームへ戻る</a></li>
 </ul>
 </nav>
 ${
@@ -266,7 +268,7 @@ ${
 		? `<p class="note" data-error-state-alternatives-note>${escapeHtml(SSR_FALLBACK_ALTERNATIVES_NOTE)}</p>`
 		: ''
 }
-<h2>開けるページ / Surfaces you can open</h2>
+<h2>開けるページ</h2>
 <ul class="alternatives" data-error-state-alternatives>
 ${alternativeItems}
 </ul>

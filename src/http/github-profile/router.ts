@@ -235,6 +235,9 @@ githubProfileRouter.get('/activity-map', rateLimitRead, async (c) => {
 	if (!grid) {
 		const stored = await readRenderedSurface(env.MEDIA, 'activity-map', { theme, mobile });
 		if (stored !== null) {
+			if (c.req.query('surface') === 'home' && stored.includes('data-profile-unavailable=""')) {
+				return c.body(null, 204, { 'Cache-Control': 'no-store' });
+			}
 			return c.body(stored, 200, {
 				'Content-Type': 'image/svg+xml; charset=utf-8',
 				'Cache-Control': BANDS_CACHE_CONTROL,
@@ -246,6 +249,9 @@ githubProfileRouter.get('/activity-map', rateLimitRead, async (c) => {
 	const svg = renderBand2Svg(composeBand2Model({ theme, mobile, activityPayload, now }), {
 		grid,
 	});
+	if (c.req.query('surface') === 'home' && svg.includes('data-profile-unavailable=""')) {
+		return c.body(null, 204, { 'Cache-Control': 'no-store' });
+	}
 	return c.body(svg, 200, {
 		'Content-Type': 'image/svg+xml; charset=utf-8',
 		'Cache-Control': BANDS_CACHE_CONTROL,
@@ -292,6 +298,9 @@ githubProfileRouter.get('/vitals', rateLimitRead, async (c) => {
 	if (!grid) {
 		const stored = await readRenderedSurface(env.MEDIA, 'vitals', { theme, mobile });
 		if (stored !== null) {
+			if (c.req.query('surface') === 'home' && stored.includes('data-profile-unavailable=""')) {
+				return c.body(null, 204, { 'Cache-Control': 'no-store' });
+			}
 			return c.body(stored, 200, {
 				'Content-Type': 'image/svg+xml; charset=utf-8',
 				'Cache-Control': BANDS_CACHE_CONTROL,
@@ -300,6 +309,9 @@ githubProfileRouter.get('/vitals', rateLimitRead, async (c) => {
 	}
 	const band = await readBandStats(env.DB);
 	const svg = renderVitalsSvg({ theme, mobile, stats: band.stats }, { grid });
+	if (c.req.query('surface') === 'home' && svg.includes('data-profile-unavailable=""')) {
+		return c.body(null, 204, { 'Cache-Control': 'no-store' });
+	}
 	return c.body(svg, 200, {
 		'Content-Type': 'image/svg+xml; charset=utf-8',
 		'Cache-Control': BANDS_CACHE_CONTROL,
@@ -314,6 +326,9 @@ githubProfileRouter.get('/top-languages', rateLimitRead, async (c) => {
 	if (!grid) {
 		const stored = await readRenderedSurface(env.MEDIA, 'top-languages', { theme, mobile });
 		if (stored !== null) {
+			if (c.req.query('surface') === 'home' && stored.includes('data-profile-unavailable=""')) {
+				return c.body(null, 204, { 'Cache-Control': 'no-store' });
+			}
 			return c.body(stored, 200, {
 				'Content-Type': 'image/svg+xml; charset=utf-8',
 				'Cache-Control': BANDS_CACHE_CONTROL,
@@ -322,6 +337,9 @@ githubProfileRouter.get('/top-languages', rateLimitRead, async (c) => {
 	}
 	const band = await readBandStats(env.DB);
 	const svg = renderTopLangsSvg({ theme, mobile, stats: band.stats }, { grid });
+	if (c.req.query('surface') === 'home' && svg.includes('data-profile-unavailable=""')) {
+		return c.body(null, 204, { 'Cache-Control': 'no-store' });
+	}
 	return c.body(svg, 200, {
 		'Content-Type': 'image/svg+xml; charset=utf-8',
 		'Cache-Control': BANDS_CACHE_CONTROL,

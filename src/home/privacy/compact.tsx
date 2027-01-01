@@ -45,14 +45,14 @@ export function ReactionStorageConfirmation({
 				backgroundColor: 'bg.surface',
 				color: 'text.default',
 				overflowWrap: 'anywhere',
-				'&::backdrop': { backgroundColor: 'rgba(0, 0, 0, 0.45)' },
+				'&::backdrop': { backgroundColor: 'bg.scrim' },
 			})}
 		>
 			<h2 id={title}>リアクションを追加しますか？</h2>
 			<p id={description}>{REACTION_STORAGE.message}</p>
 			<a href={REACTION_STORAGE.href}>記録について詳しく見る</a>
 			<div className={css({ display: 'flex', flexWrap: 'wrap', gap: '2', marginBlockStart: '4' })}>
-				<Button type="button" onClick={onConfirm}>
+				<Button type="button" aria-label={`${glyph} を追加する`} onClick={onConfirm}>
 					<span aria-hidden="true">{glyph} </span>追加する
 				</Button>
 				<Button type="button" variant="secondary" onClick={cancel}>

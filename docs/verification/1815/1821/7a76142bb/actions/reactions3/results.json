@@ -1,0 +1,111 @@
+{
+  "started": "2027-01-01T14:25:48.854Z",
+  "stages": [
+    {
+      "name": "picker-confirmation",
+      "writes": 0,
+      "actorCookiePresent": false
+    },
+    {
+      "name": "picker-cancel",
+      "focusRestored": true,
+      "writes": 0,
+      "actorCookiePresent": false
+    },
+    {
+      "name": "picker-added",
+      "actorCookiePresent": true,
+      "selected": true,
+      "writes": 2,
+      "title": ":face:"
+    },
+    {
+      "name": "chip-confirmation",
+      "writes": 0,
+      "actorCookiePresent": false
+    },
+    {
+      "name": "chip-cancel",
+      "focusRestored": true,
+      "writes": 0,
+      "actorCookiePresent": false
+    },
+    {
+      "name": "chip-added",
+      "actorCookiePresent": true,
+      "selected": true,
+      "writes": 2
+    },
+    {
+      "name": "chip-removed",
+      "selected": false,
+      "actorCookieStable": true
+    },
+    {
+      "name": "retry-failure",
+      "injectedFailure": true,
+      "blockedRequests": 1
+    },
+    {
+      "name": "retry-success",
+      "selected": true
+    }
+  ],
+  "errors": [],
+  "cleanup": {
+    "selectedReactionsRemoved": true,
+    "actorCookiesStable": true
+  },
+  "requests": {
+    "pickerVisitor": [
+      {
+        "method": "POST",
+        "path": "/_serverFn/d66a65926f46c052bfef235353c5565aca9ea63ffb0abff60e3f7f43d67bc8be",
+        "deliberatelyBlocked": false
+      },
+      {
+        "method": "POST",
+        "path": "/_serverFn/d66a65926f46c052bfef235353c5565aca9ea63ffb0abff60e3f7f43d67bc8be",
+        "deliberatelyBlocked": false
+      },
+      {
+        "method": "POST",
+        "path": "/_serverFn/511cc4f7a90f0ffe10f1e793121e0eeeb3c0a28e4a2fc72f79c11653b0b86e9c",
+        "deliberatelyBlocked": false
+      },
+      {
+        "method": "POST",
+        "path": "/_serverFn/d66a65926f46c052bfef235353c5565aca9ea63ffb0abff60e3f7f43d67bc8be",
+        "deliberatelyBlocked": true
+      },
+      {
+        "method": "POST",
+        "path": "/_serverFn/d66a65926f46c052bfef235353c5565aca9ea63ffb0abff60e3f7f43d67bc8be",
+        "deliberatelyBlocked": false
+      },
+      {
+        "method": "POST",
+        "path": "/_serverFn/511cc4f7a90f0ffe10f1e793121e0eeeb3c0a28e4a2fc72f79c11653b0b86e9c",
+        "deliberatelyBlocked": false
+      }
+    ],
+    "chipVisitor": [
+      {
+        "method": "POST",
+        "path": "/_serverFn/d66a65926f46c052bfef235353c5565aca9ea63ffb0abff60e3f7f43d67bc8be",
+        "deliberatelyBlocked": false
+      },
+      {
+        "method": "POST",
+        "path": "/_serverFn/d66a65926f46c052bfef235353c5565aca9ea63ffb0abff60e3f7f43d67bc8be",
+        "deliberatelyBlocked": false
+      },
+      {
+        "method": "POST",
+        "path": "/_serverFn/511cc4f7a90f0ffe10f1e793121e0eeeb3c0a28e4a2fc72f79c11653b0b86e9c",
+        "deliberatelyBlocked": false
+      }
+    ]
+  },
+  "finished": "2027-01-01T14:25:55.443Z"
+}

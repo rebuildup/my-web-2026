@@ -1,0 +1,222 @@
+{
+  "started": "2027-01-01T14:28:45.746Z",
+  "viewport": [
+    320,
+    568
+  ],
+  "fontSize": "200%",
+  "scenes": [
+    {
+      "name": "home",
+      "path": "/",
+      "errors": [],
+      "status": 200,
+      "documentWidth": 320,
+      "petIllustration": {
+        "x": 5,
+        "y": 385.828125,
+        "width": 76,
+        "height": 82
+      },
+      "pickerHit": {
+        "box": {
+          "x": 141,
+          "y": 179.828125,
+          "width": 90,
+          "height": 64
+        },
+        "hit": true,
+        "hitTag": "SPAN"
+      },
+      "infoHit": {
+        "box": {
+          "x": 239,
+          "y": 187.828125,
+          "width": 48,
+          "height": 48
+        },
+        "hit": true,
+        "hitTag": "path"
+      },
+      "pickerOpenedAndEscaped": true,
+      "widthAfterInteractions": 320
+    },
+    {
+      "name": "about",
+      "path": "/about",
+      "errors": [],
+      "status": 200,
+      "documentWidth": 320,
+      "petIllustration": {
+        "x": 4,
+        "y": 396.515625,
+        "width": 76,
+        "height": 82
+      },
+      "pickerHit": {
+        "box": {
+          "x": 158,
+          "y": 239.515625,
+          "width": 90,
+          "height": 64
+        },
+        "hit": true,
+        "hitTag": "SPAN"
+      },
+      "infoHit": {
+        "box": {
+          "x": 256,
+          "y": 247.515625,
+          "width": 48,
+          "height": 48
+        },
+        "hit": true,
+        "hitTag": "path"
+      },
+      "pickerOpenedAndEscaped": true,
+      "widthAfterInteractions": 320
+    },
+    {
+      "name": "links",
+      "path": "/links",
+      "errors": [],
+      "status": 200,
+      "documentWidth": 320
+    },
+    {
+      "name": "contact",
+      "path": "/contact",
+      "errors": [],
+      "status": 200,
+      "documentWidth": 320,
+      "petIllustration": {
+        "x": 4,
+        "y": 396.515625,
+        "width": 76,
+        "height": 82
+      },
+      "pickerHit": {
+        "box": {
+          "x": 158,
+          "y": 261.515625,
+          "width": 90,
+          "height": 64
+        },
+        "hit": true,
+        "hitTag": "SPAN"
+      },
+      "infoHit": {
+        "box": {
+          "x": 256,
+          "y": 269.515625,
+          "width": 48,
+          "height": 48
+        },
+        "hit": true,
+        "hitTag": "path"
+      },
+      "shareHit": {
+        "box": {
+          "x": 16,
+          "y": 349.515625,
+          "width": 253.109375,
+          "height": 42
+        },
+        "hit": true,
+        "hitTag": "SUMMARY"
+      },
+      "shareOpened": true,
+      "pickerOpenedAndEscaped": true,
+      "widthAfterInteractions": 320
+    },
+    {
+      "name": "portfolio",
+      "path": "/portfolio",
+      "errors": [],
+      "status": 200,
+      "documentWidth": 320,
+      "petIllustration": {
+        "x": 4,
+        "y": 397.453125,
+        "width": 76,
+        "height": 82
+      },
+      "pickerHit": {
+        "box": {
+          "x": 158,
+          "y": 262.453125,
+          "width": 90,
+          "height": 64
+        },
+        "hit": true,
+        "hitTag": "SPAN"
+      },
+      "infoHit": {
+        "box": {
+          "x": 256,
+          "y": 270.453125,
+          "width": 48,
+          "height": 48
+        },
+        "hit": true,
+        "hitTag": "path"
+      },
+      "shareHit": {
+        "box": {
+          "x": 16,
+          "y": 350.453125,
+          "width": 281.65625,
+          "height": 42
+        },
+        "hit": true,
+        "hitTag": "SUMMARY"
+      },
+      "shareOpened": true,
+      "pickerOpenedAndEscaped": true,
+      "widthAfterInteractions": 320
+    },
+    {
+      "name": "tools",
+      "path": "/tools",
+      "errors": [],
+      "status": 200,
+      "documentWidth": 320,
+      "petIllustration": {
+        "x": 4,
+        "y": 509,
+        "width": 76,
+        "height": 82
+      },
+      "pickerHit": {
+        "box": {
+          "x": 158,
+          "y": 352,
+          "width": 90,
+          "height": 64
+        },
+        "hit": true,
+        "hitTag": "SPAN"
+      },
+      "infoHit": {
+        "box": {
+          "x": 256,
+          "y": 360,
+          "width": 48,
+          "height": 48
+        },
+        "hit": true,
+        "hitTag": "path"
+      },
+      "pickerOpenedAndEscaped": true,
+      "widthAfterInteractions": 320
+    },
+    {
+      "name": "privacy",
+      "path": "/privacy",
+      "errors": [],
+      "status": 200,
+      "documentWidth": 320
+    }
+  ],
+  "finished": "2027-01-01T14:29:10.129Z"
+}

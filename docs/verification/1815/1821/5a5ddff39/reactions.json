@@ -1,0 +1,183 @@
+{
+  "head": "5a5ddff39dc7f155c61ffb7adb9f54a213c065d2",
+  "scenarios": [
+    {
+      "width": 390,
+      "height": 844,
+      "textSize": "100%",
+      "stages": [
+        {
+          "stage": "picker-confirmation",
+          "file": "reactions-390-picker-confirmation.webp",
+          "geometry": {
+            "x": 16,
+            "y": 321,
+            "width": 358,
+            "height": 202,
+            "viewportWidth": 390,
+            "viewportHeight": 844,
+            "offset": 0
+          },
+          "mutationRequests": 0,
+          "actorCookiePresent": false
+        },
+        {
+          "stage": "picker-cancel",
+          "file": "reactions-390-picker-cancel.webp",
+          "focusRestored": true,
+          "mutationRequests": 0,
+          "actorCookiePresent": false
+        },
+        {
+          "stage": "picker-added",
+          "file": "reactions-390-picker-added.webp",
+          "actorCookiePresent": true,
+          "selected": true,
+          "mutationRequests": 2
+        },
+        {
+          "stage": "chip-confirmation",
+          "file": "reactions-390-chip-confirmation.webp",
+          "geometry": {
+            "x": 16,
+            "y": 321,
+            "width": 358,
+            "height": 202,
+            "viewportWidth": 390,
+            "viewportHeight": 844,
+            "offset": 0
+          },
+          "mutationRequests": 0,
+          "actorCookiePresent": false
+        },
+        {
+          "stage": "chip-cancel",
+          "file": "reactions-390-chip-cancel.webp",
+          "focusRestored": true,
+          "escapeFocusRestored": true,
+          "mutationRequests": 0,
+          "actorCookiePresent": false
+        },
+        {
+          "stage": "chip-added",
+          "file": "reactions-390-chip-added.webp",
+          "actorCookiePresent": true,
+          "selected": true,
+          "mutationRequests": 2
+        },
+        {
+          "stage": "chip-removed",
+          "file": "reactions-390-chip-removed.webp",
+          "selected": false,
+          "actorCookieStable": true
+        },
+        {
+          "stage": "retry-failure",
+          "file": "reactions-390-retry-failure.webp",
+          "injectedFailure": true,
+          "blockedRequests": 1
+        },
+        {
+          "stage": "retry-success",
+          "file": "reactions-390-retry-success.webp",
+          "selected": true
+        }
+      ],
+      "cleanup": {
+        "selectedReactionsRemoved": true,
+        "actorCookiesStable": true
+      },
+      "passed": true
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "textSize": "200%",
+      "stages": [
+        {
+          "stage": "picker-confirmation",
+          "file": "reactions-320-picker-confirmation.webp",
+          "geometry": {
+            "x": 32,
+            "y": 56.8,
+            "width": 256,
+            "height": 454.39,
+            "viewportWidth": 320,
+            "viewportHeight": 568,
+            "offset": 0.015625
+          },
+          "mutationRequests": 0,
+          "actorCookiePresent": false
+        },
+        {
+          "stage": "picker-cancel",
+          "file": "reactions-320-picker-cancel.webp",
+          "focusRestored": true,
+          "mutationRequests": 0,
+          "actorCookiePresent": false
+        },
+        {
+          "stage": "picker-added",
+          "file": "reactions-320-picker-added.webp",
+          "actorCookiePresent": true,
+          "selected": true,
+          "mutationRequests": 2
+        },
+        {
+          "stage": "chip-confirmation",
+          "file": "reactions-320-chip-confirmation.webp",
+          "geometry": {
+            "x": 32,
+            "y": 56.8,
+            "width": 256,
+            "height": 454.39,
+            "viewportWidth": 320,
+            "viewportHeight": 568,
+            "offset": 0.015625
+          },
+          "mutationRequests": 0,
+          "actorCookiePresent": false
+        },
+        {
+          "stage": "chip-cancel",
+          "file": "reactions-320-chip-cancel.webp",
+          "focusRestored": true,
+          "escapeFocusRestored": true,
+          "mutationRequests": 0,
+          "actorCookiePresent": false
+        },
+        {
+          "stage": "chip-added",
+          "file": "reactions-320-chip-added.webp",
+          "actorCookiePresent": true,
+          "selected": true,
+          "mutationRequests": 2
+        },
+        {
+          "stage": "chip-removed",
+          "file": "reactions-320-chip-removed.webp",
+          "selected": false,
+          "actorCookieStable": true
+        },
+        {
+          "stage": "retry-failure",
+          "file": "reactions-320-retry-failure.webp",
+          "injectedFailure": true,
+          "blockedRequests": 1
+        },
+        {
+          "stage": "retry-success",
+          "file": "reactions-320-retry-success.webp",
+          "selected": true
+        }
+      ],
+      "cleanup": {
+        "selectedReactionsRemoved": true,
+        "actorCookiesStable": true
+      },
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "browser": "153.0.8010.12"
+}

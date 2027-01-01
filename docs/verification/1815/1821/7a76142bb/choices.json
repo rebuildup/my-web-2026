@@ -1,0 +1,599 @@
+[
+  {
+    "width": 390,
+    "name": "contact-intent-and-privacy",
+    "errors": [],
+    "closedInitially": true,
+    "share": {
+      "origin": "https://twitter.com",
+      "path": "/intent/tweet",
+      "target": "http://127.0.0.1:3813/contact"
+    },
+    "links": [
+      {
+        "href": "https://x.com/361do_sleep",
+        "text": "開発・技術\n@361do_sleep"
+      },
+      {
+        "href": "https://x.com/361do_design",
+        "text": "映像・デザイン\n@361do_design"
+      }
+    ],
+    "actorAndRowsOpen": true
+  },
+  {
+    "width": 390,
+    "name": "analytics-explanation",
+    "errors": [],
+    "consent": null
+  },
+  {
+    "width": 390,
+    "name": "portfolio-filter",
+    "errors": [
+      "locator.click: Timeout 6500ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('nav[aria-label=\"見方 / Views\"]').getByRole('link', { name: '映像', exact: true })\u001b[22m\n"
+    ]
+  },
+  {
+    "width": 390,
+    "name": "counter-input",
+    "errors": [],
+    "byteRow": "Byte Size (UTF-8)\t14 B"
+  },
+  {
+    "width": 390,
+    "name": "notfound-back",
+    "errors": [],
+    "status": 404,
+    "destinations": [],
+    "backURL": "http://127.0.0.1:3813/about"
+  },
+  {
+    "width": 390,
+    "name": "home-targets-profile",
+    "errors": [],
+    "targets": [
+      {
+        "text": "samuido Yusuke Kimura 自己紹介",
+        "href": "/about"
+      },
+      {
+        "text": "X（開発・技術） @361do_sleep",
+        "href": "https://x.com/361do_sleep"
+      },
+      {
+        "text": "X（映像・デザイン） @361do_design",
+        "href": "https://x.com/361do_design"
+      },
+      {
+        "text": "GitHub rebuildup",
+        "href": "https://github.com/rebuildup"
+      },
+      {
+        "text": "作品を見る",
+        "href": "/portfolio"
+      },
+      {
+        "text": "Webツールを使う",
+        "href": "/tools"
+      },
+      {
+        "text": "リンク集",
+        "href": "/links"
+      },
+      {
+        "text": "お問い合わせ",
+        "href": "/contact"
+      },
+      {
+        "text": "REEL 2025",
+        "href": "/portfolio/reel-2025"
+      },
+      {
+        "text": "動いたっ！ イラストアニメーション",
+        "href": "/portfolio/ugoita"
+      },
+      {
+        "text": "宇部高専キャンパスマップ",
+        "href": "/portfolio/ube-kosen-map"
+      },
+      {
+        "text": "REEL 2025",
+        "href": "/portfolio/reel-2025"
+      },
+      {
+        "text": "動いたっ！ イラストアニメーション",
+        "href": "/portfolio/ugoita"
+      },
+      {
+        "text": "宇部高専キャンパスマップ",
+        "href": "/portfolio/ube-kosen-map"
+      },
+      {
+        "text": "REEL 2025",
+        "href": "/portfolio/reel-2025"
+      },
+      {
+        "text": "宇部高専キャンパスマップ",
+        "href": "/portfolio/ube-kosen-map"
+      },
+      {
+        "text": "操作デモ",
+        "href": "https://github.com/rebuildup/ube-kosen-map/blob/main/docs/evidence/campus3d-demo.gif"
+      },
+      {
+        "text": "GitHub",
+        "href": "https://github.com/rebuildup/ube-kosen-map"
+      },
+      {
+        "text": "samuido の GitHub（@rebuildup）",
+        "href": "https://github.com/rebuildup"
+      },
+      {
+        "text": "リアクションの記録について",
+        "href": "/privacy#lifecycle-actor-cookie"
+      },
+      {
+        "text": "Xで共有",
+        "href": "https://twitter.com/intent/tweet?text=my-web-2026%20%E2%80%94%20rebuildup.dev&url=http%3A%2F%2F127.0.0.1%3A3813%2F"
+      },
+      {
+        "text": "Facebookで共有",
+        "href": "https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A3813%2F"
+      },
+      {
+        "text": "LINEで共有",
+        "href": "https://social-plugins.line.me/lineit/share?url=http%3A%2F%2F127.0.0.1%3A3813%2F"
+      },
+      {
+        "text": "samuido",
+        "href": "/"
+      },
+      {
+        "text": "X（開発・技術） @361do_sleep",
+        "href": "https://x.com/361do_sleep"
+      },
+      {
+        "text": "X（映像・デザイン） @361do_design",
+        "href": "https://x.com/361do_design"
+      },
+      {
+        "text": "GitHub rebuildup",
+        "href": "https://github.com/rebuildup"
+      },
+      {
+        "text": "YouTube @361do_sleep",
+        "href": "https://www.youtube.com/@361do_sleep"
+      },
+      {
+        "text": "BOOTH 361doのBOOTH",
+        "href": "https://361do.booth.pm/"
+      },
+      {
+        "text": "ポートフォリオ",
+        "href": "/portfolio"
+      },
+      {
+        "text": "ツール",
+        "href": "/tools"
+      },
+      {
+        "text": "お問い合わせ",
+        "href": "/contact"
+      },
+      {
+        "text": "自己紹介",
+        "href": "/about"
+      },
+      {
+        "text": "リンク集",
+        "href": "/links"
+      },
+      {
+        "text": "プライバシー",
+        "href": "/privacy"
+      }
+    ],
+    "profileStatus": [
+      "一部の画像を表示できませんでした。活動の詳細は GitHub で確認できます。"
+    ]
+  },
+  {
+    "width": 820,
+    "name": "contact-intent-and-privacy",
+    "errors": [],
+    "closedInitially": true,
+    "share": {
+      "origin": "https://twitter.com",
+      "path": "/intent/tweet",
+      "target": "http://127.0.0.1:3813/contact"
+    },
+    "links": [
+      {
+        "href": "https://x.com/361do_sleep",
+        "text": "開発・技術\n@361do_sleep"
+      },
+      {
+        "href": "https://x.com/361do_design",
+        "text": "映像・デザイン\n@361do_design"
+      }
+    ],
+    "actorAndRowsOpen": true
+  },
+  {
+    "width": 820,
+    "name": "analytics-explanation",
+    "errors": [],
+    "consent": null
+  },
+  {
+    "width": 820,
+    "name": "portfolio-filter",
+    "errors": [
+      "locator.click: Timeout 6500ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('nav[aria-label=\"見方 / Views\"]').getByRole('link', { name: '映像', exact: true })\u001b[22m\n"
+    ]
+  },
+  {
+    "width": 820,
+    "name": "counter-input",
+    "errors": [],
+    "byteRow": "Byte Size (UTF-8)\t14 B"
+  },
+  {
+    "width": 820,
+    "name": "notfound-back",
+    "errors": [],
+    "status": 404,
+    "destinations": [],
+    "backURL": "http://127.0.0.1:3813/about"
+  },
+  {
+    "width": 820,
+    "name": "home-targets-profile",
+    "errors": [],
+    "targets": [
+      {
+        "text": "samuido Yusuke Kimura 自己紹介",
+        "href": "/about"
+      },
+      {
+        "text": "X（開発・技術） @361do_sleep",
+        "href": "https://x.com/361do_sleep"
+      },
+      {
+        "text": "X（映像・デザイン） @361do_design",
+        "href": "https://x.com/361do_design"
+      },
+      {
+        "text": "GitHub rebuildup",
+        "href": "https://github.com/rebuildup"
+      },
+      {
+        "text": "作品を見る",
+        "href": "/portfolio"
+      },
+      {
+        "text": "Webツールを使う",
+        "href": "/tools"
+      },
+      {
+        "text": "リンク集",
+        "href": "/links"
+      },
+      {
+        "text": "お問い合わせ",
+        "href": "/contact"
+      },
+      {
+        "text": "REEL 2025",
+        "href": "/portfolio/reel-2025"
+      },
+      {
+        "text": "動いたっ！ イラストアニメーション",
+        "href": "/portfolio/ugoita"
+      },
+      {
+        "text": "宇部高専キャンパスマップ",
+        "href": "/portfolio/ube-kosen-map"
+      },
+      {
+        "text": "REEL 2025",
+        "href": "/portfolio/reel-2025"
+      },
+      {
+        "text": "動いたっ！ イラストアニメーション",
+        "href": "/portfolio/ugoita"
+      },
+      {
+        "text": "宇部高専キャンパスマップ",
+        "href": "/portfolio/ube-kosen-map"
+      },
+      {
+        "text": "REEL 2025",
+        "href": "/portfolio/reel-2025"
+      },
+      {
+        "text": "宇部高専キャンパスマップ",
+        "href": "/portfolio/ube-kosen-map"
+      },
+      {
+        "text": "操作デモ",
+        "href": "https://github.com/rebuildup/ube-kosen-map/blob/main/docs/evidence/campus3d-demo.gif"
+      },
+      {
+        "text": "GitHub",
+        "href": "https://github.com/rebuildup/ube-kosen-map"
+      },
+      {
+        "text": "samuido の GitHub（@rebuildup）",
+        "href": "https://github.com/rebuildup"
+      },
+      {
+        "text": "リアクションの記録について",
+        "href": "/privacy#lifecycle-actor-cookie"
+      },
+      {
+        "text": "Xで共有",
+        "href": "https://twitter.com/intent/tweet?text=my-web-2026%20%E2%80%94%20rebuildup.dev&url=http%3A%2F%2F127.0.0.1%3A3813%2F"
+      },
+      {
+        "text": "Facebookで共有",
+        "href": "https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A3813%2F"
+      },
+      {
+        "text": "LINEで共有",
+        "href": "https://social-plugins.line.me/lineit/share?url=http%3A%2F%2F127.0.0.1%3A3813%2F"
+      },
+      {
+        "text": "samuido",
+        "href": "/"
+      },
+      {
+        "text": "X（開発・技術） @361do_sleep",
+        "href": "https://x.com/361do_sleep"
+      },
+      {
+        "text": "X（映像・デザイン） @361do_design",
+        "href": "https://x.com/361do_design"
+      },
+      {
+        "text": "GitHub rebuildup",
+        "href": "https://github.com/rebuildup"
+      },
+      {
+        "text": "YouTube @361do_sleep",
+        "href": "https://www.youtube.com/@361do_sleep"
+      },
+      {
+        "text": "BOOTH 361doのBOOTH",
+        "href": "https://361do.booth.pm/"
+      },
+      {
+        "text": "ポートフォリオ",
+        "href": "/portfolio"
+      },
+      {
+        "text": "ツール",
+        "href": "/tools"
+      },
+      {
+        "text": "お問い合わせ",
+        "href": "/contact"
+      },
+      {
+        "text": "自己紹介",
+        "href": "/about"
+      },
+      {
+        "text": "リンク集",
+        "href": "/links"
+      },
+      {
+        "text": "プライバシー",
+        "href": "/privacy"
+      }
+    ],
+    "profileStatus": [
+      "一部の画像を表示できませんでした。活動の詳細は GitHub で確認できます。"
+    ]
+  },
+  {
+    "width": 1280,
+    "name": "contact-intent-and-privacy",
+    "errors": [],
+    "closedInitially": true,
+    "share": {
+      "origin": "https://twitter.com",
+      "path": "/intent/tweet",
+      "target": "http://127.0.0.1:3813/contact"
+    },
+    "links": [
+      {
+        "href": "https://x.com/361do_sleep",
+        "text": "開発・技術\n@361do_sleep"
+      },
+      {
+        "href": "https://x.com/361do_design",
+        "text": "映像・デザイン\n@361do_design"
+      }
+    ],
+    "actorAndRowsOpen": true
+  },
+  {
+    "width": 1280,
+    "name": "analytics-explanation",
+    "errors": [],
+    "consent": null
+  },
+  {
+    "width": 1280,
+    "name": "portfolio-filter",
+    "errors": [
+      "locator.click: Timeout 6500ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('nav[aria-label=\"見方 / Views\"]').getByRole('link', { name: '映像', exact: true })\u001b[22m\n"
+    ]
+  },
+  {
+    "width": 1280,
+    "name": "counter-input",
+    "errors": [],
+    "byteRow": "Byte Size (UTF-8)\t14 B"
+  },
+  {
+    "width": 1280,
+    "name": "notfound-back",
+    "errors": [],
+    "status": 404,
+    "destinations": [],
+    "backURL": "http://127.0.0.1:3813/about"
+  },
+  {
+    "width": 1280,
+    "name": "home-targets-profile",
+    "errors": [],
+    "targets": [
+      {
+        "text": "samuido Yusuke Kimura 自己紹介",
+        "href": "/about"
+      },
+      {
+        "text": "X（開発・技術） @361do_sleep",
+        "href": "https://x.com/361do_sleep"
+      },
+      {
+        "text": "X（映像・デザイン） @361do_design",
+        "href": "https://x.com/361do_design"
+      },
+      {
+        "text": "GitHub rebuildup",
+        "href": "https://github.com/rebuildup"
+      },
+      {
+        "text": "作品を見る",
+        "href": "/portfolio"
+      },
+      {
+        "text": "Webツールを使う",
+        "href": "/tools"
+      },
+      {
+        "text": "リンク集",
+        "href": "/links"
+      },
+      {
+        "text": "お問い合わせ",
+        "href": "/contact"
+      },
+      {
+        "text": "REEL 2025",
+        "href": "/portfolio/reel-2025"
+      },
+      {
+        "text": "動いたっ！ イラストアニメーション",
+        "href": "/portfolio/ugoita"
+      },
+      {
+        "text": "宇部高専キャンパスマップ",
+        "href": "/portfolio/ube-kosen-map"
+      },
+      {
+        "text": "REEL 2025",
+        "href": "/portfolio/reel-2025"
+      },
+      {
+        "text": "動いたっ！ イラストアニメーション",
+        "href": "/portfolio/ugoita"
+      },
+      {
+        "text": "宇部高専キャンパスマップ",
+        "href": "/portfolio/ube-kosen-map"
+      },
+      {
+        "text": "REEL 2025",
+        "href": "/portfolio/reel-2025"
+      },
+      {
+        "text": "宇部高専キャンパスマップ",
+        "href": "/portfolio/ube-kosen-map"
+      },
+      {
+        "text": "操作デモ",
+        "href": "https://github.com/rebuildup/ube-kosen-map/blob/main/docs/evidence/campus3d-demo.gif"
+      },
+      {
+        "text": "GitHub",
+        "href": "https://github.com/rebuildup/ube-kosen-map"
+      },
+      {
+        "text": "samuido の GitHub（@rebuildup）",
+        "href": "https://github.com/rebuildup"
+      },
+      {
+        "text": "リアクションの記録について",
+        "href": "/privacy#lifecycle-actor-cookie"
+      },
+      {
+        "text": "Xで共有",
+        "href": "https://twitter.com/intent/tweet?text=my-web-2026%20%E2%80%94%20rebuildup.dev&url=http%3A%2F%2F127.0.0.1%3A3813%2F"
+      },
+      {
+        "text": "Facebookで共有",
+        "href": "https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A3813%2F"
+      },
+      {
+        "text": "LINEで共有",
+        "href": "https://social-plugins.line.me/lineit/share?url=http%3A%2F%2F127.0.0.1%3A3813%2F"
+      },
+      {
+        "text": "samuido",
+        "href": "/"
+      },
+      {
+        "text": "X（開発・技術） @361do_sleep",
+        "href": "https://x.com/361do_sleep"
+      },
+      {
+        "text": "X（映像・デザイン） @361do_design",
+        "href": "https://x.com/361do_design"
+      },
+      {
+        "text": "GitHub rebuildup",
+        "href": "https://github.com/rebuildup"
+      },
+      {
+        "text": "YouTube @361do_sleep",
+        "href": "https://www.youtube.com/@361do_sleep"
+      },
+      {
+        "text": "BOOTH 361doのBOOTH",
+        "href": "https://361do.booth.pm/"
+      },
+      {
+        "text": "ポートフォリオ",
+        "href": "/portfolio"
+      },
+      {
+        "text": "ツール",
+        "href": "/tools"
+      },
+      {
+        "text": "お問い合わせ",
+        "href": "/contact"
+      },
+      {
+        "text": "自己紹介",
+        "href": "/about"
+      },
+      {
+        "text": "リンク集",
+        "href": "/links"
+      },
+      {
+        "text": "プライバシー",
+        "href": "/privacy"
+      }
+    ],
+    "profileStatus": [
+      "一部の画像を表示できませんでした。活動の詳細は GitHub で確認できます。"
+    ]
+  }
+]

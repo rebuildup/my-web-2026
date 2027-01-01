@@ -1,0 +1,150 @@
+[
+  {
+    "name": "reel",
+    "path": "/portfolio/reel-2025",
+    "tap": [
+      195,
+      316.890625
+    ],
+    "samples": [
+      {
+        "elapsed": 8500,
+        "time": 1.928146,
+        "paused": false,
+        "ended": false,
+        "ready": 4,
+        "duration": 92.021
+      },
+      {
+        "elapsed": 10056,
+        "time": 3.48392,
+        "paused": false,
+        "ended": false,
+        "ready": 4,
+        "duration": 92.021
+      },
+      {
+        "elapsed": 11568,
+        "time": 4.996035,
+        "paused": false,
+        "ended": false,
+        "ready": 4,
+        "duration": 92.021
+      },
+      {
+        "elapsed": 13106,
+        "time": 6.533694,
+        "paused": false,
+        "ended": false,
+        "ready": 4,
+        "duration": 92.021
+      },
+      {
+        "elapsed": 14617,
+        "time": 8.044507,
+        "paused": false,
+        "ended": false,
+        "ready": 4,
+        "duration": 92.021
+      },
+      {
+        "elapsed": 16130,
+        "time": 9.558163,
+        "paused": false,
+        "ended": false,
+        "ready": 4,
+        "duration": 92.021
+      },
+      {
+        "elapsed": 17671,
+        "time": 11.098401,
+        "paused": false,
+        "ended": false,
+        "ready": 4,
+        "duration": 92.021
+      },
+      {
+        "elapsed": 19185,
+        "time": 12.612416,
+        "paused": false,
+        "ended": false,
+        "ready": 4,
+        "duration": 92.021
+      }
+    ]
+  },
+  {
+    "name": "ugoita",
+    "path": "/portfolio/ugoita",
+    "tap": [
+      195,
+      377.078125
+    ],
+    "samples": [
+      {
+        "elapsed": 8263,
+        "time": 2.061034,
+        "paused": false,
+        "ended": false,
+        "ready": 4,
+        "duration": 4.061
+      },
+      {
+        "elapsed": 9789,
+        "time": 3.587128,
+        "paused": false,
+        "ended": false,
+        "ready": 4,
+        "duration": 4.061
+      },
+      {
+        "elapsed": 11298,
+        "time": 4.061,
+        "paused": true,
+        "ended": true,
+        "ready": 4,
+        "duration": 4.061
+      },
+      {
+        "elapsed": 12823,
+        "time": 4.061,
+        "paused": true,
+        "ended": true,
+        "ready": 4,
+        "duration": 4.061
+      },
+      {
+        "elapsed": 14335,
+        "time": 4.061,
+        "paused": true,
+        "ended": true,
+        "ready": 4,
+        "duration": 4.061
+      },
+      {
+        "elapsed": 15846,
+        "time": 4.061,
+        "paused": true,
+        "ended": true,
+        "ready": 4,
+        "duration": 4.061
+      },
+      {
+        "elapsed": 17377,
+        "time": 4.061,
+        "paused": true,
+        "ended": true,
+        "ready": 4,
+        "duration": 4.061
+      },
+      {
+        "elapsed": 18894,
+        "time": 4.061,
+        "paused": true,
+        "ended": true,
+        "ready": 4,
+        "duration": 4.061
+      }
+    ]
+  }
+]

@@ -1,0 +1,20 @@
+{
+  "head": "337041dd6719057c47891822805b965702db1c3a",
+  "errors": [],
+  "pending": {
+    "documentHeight": 1417,
+    "scrollY": 567,
+    "cardTop": 1234.7,
+    "cardHeight": 106
+  },
+  "resolved": {
+    "documentHeight": 1417,
+    "scrollY": 567,
+    "cardTop": 1234.7,
+    "cardHeight": 106
+  },
+  "heightChange": 0,
+  "cardHeightChange": 0,
+  "scrollChange": 0,
+  "passed": true
+}

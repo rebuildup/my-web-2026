@@ -1,0 +1,1084 @@
+{
+  "head": "5a5ddff39dc7f155c61ffb7adb9f54a213c065d2",
+  "visits": [
+    {
+      "width": 390,
+      "height": 844,
+      "name": "home",
+      "requested": "/",
+      "pageErrors": 0,
+      "blockedExternal": 0,
+      "media": [
+        {
+          "path": "/media/portfolio/notion/0b8ca6a5e6cebf79c5f57e05ed65cccbfe29c8e2aafe9faa5aaaaf3d318c3992.png",
+          "status": 200,
+          "finished": true
+        },
+        {
+          "path": "/media/portfolio/reel-2025/thumbnail/24d19e6ce630de7a15eacb3bb39278e0d69cefa0671df8c092d48124413d6057.jpg",
+          "status": 200,
+          "finished": true
+        },
+        {
+          "path": "/media/portfolio/ugoita/thumbnail/43fa852ac69fbd2aef2cf2d7709e596f2aa2b6d744c05067fa126721f149e128.jpg",
+          "status": 200,
+          "finished": true
+        }
+      ],
+      "status": 200,
+      "expectedStatus": 200,
+      "denied": true,
+      "heroVisiblePaths": [
+        "/media/portfolio/notion/0b8ca6a5e6cebf79c5f57e05ed65cccbfe29c8e2aafe9faa5aaaaf3d318c3992.png",
+        "/media/portfolio/reel-2025/thumbnail/24d19e6ce630de7a15eacb3bb39278e0d69cefa0671df8c092d48124413d6057.jpg",
+        "/media/portfolio/ugoita/thumbnail/43fa852ac69fbd2aef2cf2d7709e596f2aa2b6d744c05067fa126721f149e128.jpg"
+      ],
+      "heroLoadedPaths": [
+        "/media/portfolio/notion/0b8ca6a5e6cebf79c5f57e05ed65cccbfe29c8e2aafe9faa5aaaaf3d318c3992.png",
+        "/media/portfolio/reel-2025/thumbnail/24d19e6ce630de7a15eacb3bb39278e0d69cefa0671df8c092d48124413d6057.jpg",
+        "/media/portfolio/ugoita/thumbnail/43fa852ac69fbd2aef2cf2d7709e596f2aa2b6d744c05067fa126721f149e128.jpg"
+      ],
+      "heroSettled": true,
+      "settled": {
+        "path": "/",
+        "scrollY": 0,
+        "documentWidth": 390,
+        "viewportWidth": 390,
+        "visibleImages": 12,
+        "visibleLoaded": 6,
+        "visibleFailed": 0,
+        "visiblePending": 6
+      },
+      "file": "390-home-settled.webp",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "about",
+      "requested": "/about",
+      "pageErrors": 0,
+      "blockedExternal": 0,
+      "media": [
+        {
+          "path": "/media/portfolio/notion/0b8ca6a5e6cebf79c5f57e05ed65cccbfe29c8e2aafe9faa5aaaaf3d318c3992.png",
+          "status": 200,
+          "finished": true
+        },
+        {
+          "path": "/media/portfolio/reel-2025/thumbnail/24d19e6ce630de7a15eacb3bb39278e0d69cefa0671df8c092d48124413d6057.jpg",
+          "status": 200,
+          "finished": true
+        }
+      ],
+      "status": 200,
+      "expectedStatus": 200,
+      "denied": true,
+      "settled": {
+        "path": "/about",
+        "scrollY": 0,
+        "documentWidth": 390,
+        "viewportWidth": 390,
+        "visibleImages": 2,
+        "visibleLoaded": 2,
+        "visibleFailed": 0,
+        "visiblePending": 0
+      },
+      "file": "390-about-settled.webp",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "links",
+      "requested": "/links",
+      "pageErrors": 0,
+      "blockedExternal": 0,
+      "media": [],
+      "status": 200,
+      "expectedStatus": 200,
+      "denied": true,
+      "settled": {
+        "path": "/links",
+        "scrollY": 0,
+        "documentWidth": 390,
+        "viewportWidth": 390,
+        "visibleImages": 0,
+        "visibleLoaded": 0,
+        "visibleFailed": 0,
+        "visiblePending": 0
+      },
+      "file": "390-links-settled.webp",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "contact",
+      "requested": "/contact",
+      "pageErrors": 0,
+      "blockedExternal": 0,
+      "media": [],
+      "status": 200,
+      "expectedStatus": 200,
+      "denied": true,
+      "settled": {
+        "path": "/contact",
+        "scrollY": 0,
+        "documentWidth": 390,
+        "viewportWidth": 390,
+        "visibleImages": 0,
+        "visibleLoaded": 0,
+        "visibleFailed": 0,
+        "visiblePending": 0
+      },
+      "file": "390-contact-settled.webp",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "portfolio",
+      "requested": "/portfolio",
+      "pageErrors": 0,
+      "blockedExternal": 0,
+      "media": [
+        {
+          "path": "/media/portfolio/notion/0b8ca6a5e6cebf79c5f57e05ed65cccbfe29c8e2aafe9faa5aaaaf3d318c3992.png",
+          "status": 200,
+          "finished": true
+        },
+        {
+          "path": "/media/portfolio/reel-2025/thumbnail/24d19e6ce630de7a15eacb3bb39278e0d69cefa0671df8c092d48124413d6057.jpg",
+          "status": 200,
+          "finished": true
+        },
+        {
+          "path": "/media/portfolio/ugoita/thumbnail/43fa852ac69fbd2aef2cf2d7709e596f2aa2b6d744c05067fa126721f149e128.jpg",
+          "status": 200,
+          "finished": true
+        }
+      ],
+      "status": 200,
+      "expectedStatus": 200,
+      "denied": true,
+      "settled": {
+        "path": "/portfolio",
+        "scrollY": 0,
+        "documentWidth": 390,
+        "viewportWidth": 390,
+        "visibleImages": 4,
+        "visibleLoaded": 4,
+        "visibleFailed": 0,
+        "visiblePending": 0
+      },
+      "file": "390-portfolio-settled.webp",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "reel-2025",
+      "requested": "/portfolio/reel-2025",
+      "pageErrors": 0,
+      "blockedExternal": 1,
+      "media": [],
+      "status": 200,
+      "expectedStatus": 200,
+      "denied": true,
+      "settled": {
+        "path": "/portfolio/reel-2025",
+        "scrollY": 0,
+        "documentWidth": 390,
+        "viewportWidth": 390,
+        "visibleImages": 0,
+        "visibleLoaded": 0,
+        "visibleFailed": 0,
+        "visiblePending": 0
+      },
+      "file": "390-reel-2025-settled.webp",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "ugoita",
+      "requested": "/portfolio/ugoita",
+      "pageErrors": 0,
+      "blockedExternal": 1,
+      "media": [],
+      "status": 200,
+      "expectedStatus": 200,
+      "denied": true,
+      "settled": {
+        "path": "/portfolio/ugoita",
+        "scrollY": 0,
+        "documentWidth": 390,
+        "viewportWidth": 390,
+        "visibleImages": 0,
+        "visibleLoaded": 0,
+        "visibleFailed": 0,
+        "visiblePending": 0
+      },
+      "file": "390-ugoita-settled.webp",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "ube-kosen-map",
+      "requested": "/portfolio/ube-kosen-map",
+      "pageErrors": 0,
+      "blockedExternal": 0,
+      "media": [
+        {
+          "path": "/media/portfolio/notion/07234c1e9060e361f38ccbfaf434e6693f88d1a8884c29f6c3c5d8799d2357d4.png",
+          "status": 200,
+          "finished": true
+        },
+        {
+          "path": "/media/portfolio/notion/0b8ca6a5e6cebf79c5f57e05ed65cccbfe29c8e2aafe9faa5aaaaf3d318c3992.png",
+          "status": 200,
+          "finished": true
+        },
+        {
+          "path": "/media/portfolio/notion/708ad2d4c39f7d566b61bdc45fcc6879374926122059402702e2e42e39e0c7a0.png",
+          "status": 200,
+          "finished": true
+        }
+      ],
+      "status": 200,
+      "expectedStatus": 200,
+      "denied": true,
+      "settled": {
+        "path": "/portfolio/ube-kosen-map",
+        "scrollY": 0,
+        "documentWidth": 390,
+        "viewportWidth": 390,
+        "visibleImages": 1,
+        "visibleLoaded": 1,
+        "visibleFailed": 0,
+        "visiblePending": 0
+      },
+      "file": "390-ube-kosen-map-settled.webp",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "tools",
+      "requested": "/tools",
+      "pageErrors": 0,
+      "blockedExternal": 0,
+      "media": [],
+      "status": 200,
+      "expectedStatus": 200,
+      "denied": true,
+      "settled": {
+        "path": "/tools",
+        "scrollY": 0,
+        "documentWidth": 390,
+        "viewportWidth": 390,
+        "visibleImages": 1,
+        "visibleLoaded": 1,
+        "visibleFailed": 0,
+        "visiblePending": 0
+      },
+      "file": "390-tools-settled.webp",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "text-counter",
+      "requested": "/tools/text-counter",
+      "pageErrors": 0,
+      "blockedExternal": 0,
+      "media": [],
+      "status": 200,
+      "expectedStatus": 200,
+      "denied": false,
+      "toolFrameReady": true,
+      "settled": {
+        "path": "/tools/text-counter",
+        "scrollY": 0,
+        "documentWidth": 390,
+        "viewportWidth": 390,
+        "visibleImages": 0,
+        "visibleLoaded": 0,
+        "visibleFailed": 0,
+        "visiblePending": 0
+      },
+      "file": "390-text-counter-settled.webp",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "privacy",
+      "requested": "/privacy",
+      "pageErrors": 0,
+      "blockedExternal": 0,
+      "media": [],
+      "status": 200,
+      "expectedStatus": 200,
+      "denied": true,
+      "settled": {
+        "path": "/privacy",
+        "scrollY": 0,
+        "documentWidth": 390,
+        "viewportWidth": 390,
+        "visibleImages": 0,
+        "visibleLoaded": 0,
+        "visibleFailed": 0,
+        "visiblePending": 0
+      },
+      "file": "390-privacy-settled.webp",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "nonpublic-404",
+      "requested": "/portfolio/ido-bata-server-bot",
+      "pageErrors": 0,
+      "blockedExternal": 0,
+      "media": [],
+      "status": 404,
+      "expectedStatus": 404,
+      "denied": true,
+      "settled": {
+        "path": "/portfolio/ido-bata-server-bot",
+        "scrollY": 0,
+        "documentWidth": 390,
+        "viewportWidth": 390,
+        "visibleImages": 0,
+        "visibleLoaded": 0,
+        "visibleFailed": 0,
+        "visiblePending": 0
+      },
+      "file": "390-nonpublic-404-settled.webp",
+      "passed": true
+    },
+    {
+      "width": 820,
+      "height": 900,
+      "name": "home",
+      "requested": "/",
+      "pageErrors": 0,
+      "blockedExternal": 0,
+      "media": [
+        {
+          "path": "/media/portfolio/notion/0b8ca6a5e6cebf79c5f57e05ed65cccbfe29c8e2aafe9faa5aaaaf3d318c3992.png",
+          "status": 200,
+          "finished": true
+        },
+        {
+          "path": "/media/portfolio/reel-2025/thumbnail/24d19e6ce630de7a15eacb3bb39278e0d69cefa0671df8c092d48124413d6057.jpg",
+          "status": 200,
+          "finished": true
+        },
+        {
+          "path": "/media/portfolio/ugoita/thumbnail/43fa852ac69fbd2aef2cf2d7709e596f2aa2b6d744c05067fa126721f149e128.jpg",
+          "status": 200,
+          "finished": true
+        }
+      ],
+      "status": 200,
+      "expectedStatus": 200,
+      "denied": true,
+      "heroVisiblePaths": [
+        "/media/portfolio/notion/0b8ca6a5e6cebf79c5f57e05ed65cccbfe29c8e2aafe9faa5aaaaf3d318c3992.png",
+        "/media/portfolio/reel-2025/thumbnail/24d19e6ce630de7a15eacb3bb39278e0d69cefa0671df8c092d48124413d6057.jpg",
+        "/media/portfolio/ugoita/thumbnail/43fa852ac69fbd2aef2cf2d7709e596f2aa2b6d744c05067fa126721f149e128.jpg"
+      ],
+      "heroLoadedPaths": [
+        "/media/portfolio/notion/0b8ca6a5e6cebf79c5f57e05ed65cccbfe29c8e2aafe9faa5aaaaf3d318c3992.png",
+        "/media/portfolio/reel-2025/thumbnail/24d19e6ce630de7a15eacb3bb39278e0d69cefa0671df8c092d48124413d6057.jpg",
+        "/media/portfolio/ugoita/thumbnail/43fa852ac69fbd2aef2cf2d7709e596f2aa2b6d744c05067fa126721f149e128.jpg"
+      ],
+      "heroSettled": true,
+      "settled": {
+        "path": "/",
+        "scrollY": 0,
+        "documentWidth": 820,
+        "viewportWidth": 820,
+        "visibleImages": 6,
+        "visibleLoaded": 3,
+        "visibleFailed": 0,
+        "visiblePending": 3
+      },
+      "file": "820-home-settled.webp",
+      "passed": true
+    },
+    {
+      "width": 820,
+      "height": 900,
+      "name": "about",
+      "requested": "/about",
+      "pageErrors": 0,
+      "blockedExternal": 0,
+      "media": [
+        {
+          "path": "/media/portfolio/notion/0b8ca6a5e6cebf79c5f57e05ed65cccbfe29c8e2aafe9faa5aaaaf3d318c3992.png",
+          "status": 200,
+          "finished": true
+        },
+        {
+          "path": "/media/portfolio/reel-2025/thumbnail/24d19e6ce630de7a15eacb3bb39278e0d69cefa0671df8c092d48124413d6057.jpg",
+          "status": 200,
+          "finished": true
+        }
+      ],
+      "status": 200,
+      "expectedStatus": 200,
+      "denied": true,
+      "settled": {
+        "path": "/about",
+        "scrollY": 0,
+        "documentWidth": 820,
+        "viewportWidth": 820,
+        "visibleImages": 12,
+        "visibleLoaded": 12,
+        "visibleFailed": 0,
+        "visiblePending": 0
+      },
+      "file": "820-about-settled.webp",
+      "passed": true
+    },
+    {
+      "width": 820,
+      "height": 900,
+      "name": "links",
+      "requested": "/links",
+      "pageErrors": 0,
+      "blockedExternal": 0,
+      "media": [],
+      "status": 200,
+      "expectedStatus": 200,
+      "denied": true,
+      "settled": {
+        "path": "/links",
+        "scrollY": 0,
+        "documentWidth": 820,
+        "viewportWidth": 820,
+        "visibleImages": 0,
+        "visibleLoaded": 0,
+        "visibleFailed": 0,
+        "visiblePending": 0
+      },
+      "file": "820-links-settled.webp",
+      "passed": true
+    },
+    {
+      "width": 820,
+      "height": 900,
+      "name": "contact",
+      "requested": "/contact",
+      "pageErrors": 0,
+      "blockedExternal": 0,
+      "media": [],
+      "status": 200,
+      "expectedStatus": 200,
+      "denied": true,
+      "settled": {
+        "path": "/contact",
+        "scrollY": 0,
+        "documentWidth": 820,
+        "viewportWidth": 820,
+        "visibleImages": 0,
+        "visibleLoaded": 0,
+        "visibleFailed": 0,
+        "visiblePending": 0
+      },
+      "file": "820-contact-settled.webp",
+      "passed": true
+    },
+    {
+      "width": 820,
+      "height": 900,
+      "name": "portfolio",
+      "requested": "/portfolio",
+      "pageErrors": 0,
+      "blockedExternal": 0,
+      "media": [
+        {
+          "path": "/media/portfolio/notion/0b8ca6a5e6cebf79c5f57e05ed65cccbfe29c8e2aafe9faa5aaaaf3d318c3992.png",
+          "status": 200,
+          "finished": true
+        },
+        {
+          "path": "/media/portfolio/reel-2025/thumbnail/24d19e6ce630de7a15eacb3bb39278e0d69cefa0671df8c092d48124413d6057.jpg",
+          "status": 200,
+          "finished": true
+        },
+        {
+          "path": "/media/portfolio/ugoita/thumbnail/43fa852ac69fbd2aef2cf2d7709e596f2aa2b6d744c05067fa126721f149e128.jpg",
+          "status": 200,
+          "finished": true
+        }
+      ],
+      "status": 200,
+      "expectedStatus": 200,
+      "denied": true,
+      "settled": {
+        "path": "/portfolio",
+        "scrollY": 0,
+        "documentWidth": 820,
+        "viewportWidth": 820,
+        "visibleImages": 4,
+        "visibleLoaded": 4,
+        "visibleFailed": 0,
+        "visiblePending": 0
+      },
+      "file": "820-portfolio-settled.webp",
+      "passed": true
+    },
+    {
+      "width": 820,
+      "height": 900,
+      "name": "reel-2025",
+      "requested": "/portfolio/reel-2025",
+      "pageErrors": 0,
+      "blockedExternal": 1,
+      "media": [],
+      "status": 200,
+      "expectedStatus": 200,
+      "denied": true,
+      "settled": {
+        "path": "/portfolio/reel-2025",
+        "scrollY": 0,
+        "documentWidth": 820,
+        "viewportWidth": 820,
+        "visibleImages": 0,
+        "visibleLoaded": 0,
+        "visibleFailed": 0,
+        "visiblePending": 0
+      },
+      "file": "820-reel-2025-settled.webp",
+      "passed": true
+    },
+    {
+      "width": 820,
+      "height": 900,
+      "name": "ugoita",
+      "requested": "/portfolio/ugoita",
+      "pageErrors": 0,
+      "blockedExternal": 1,
+      "media": [],
+      "status": 200,
+      "expectedStatus": 200,
+      "denied": true,
+      "settled": {
+        "path": "/portfolio/ugoita",
+        "scrollY": 0,
+        "documentWidth": 820,
+        "viewportWidth": 820,
+        "visibleImages": 0,
+        "visibleLoaded": 0,
+        "visibleFailed": 0,
+        "visiblePending": 0
+      },
+      "file": "820-ugoita-settled.webp",
+      "passed": true
+    },
+    {
+      "width": 820,
+      "height": 900,
+      "name": "ube-kosen-map",
+      "requested": "/portfolio/ube-kosen-map",
+      "pageErrors": 0,
+      "blockedExternal": 0,
+      "media": [
+        {
+          "path": "/media/portfolio/notion/07234c1e9060e361f38ccbfaf434e6693f88d1a8884c29f6c3c5d8799d2357d4.png",
+          "status": 200,
+          "finished": true
+        },
+        {
+          "path": "/media/portfolio/notion/0b8ca6a5e6cebf79c5f57e05ed65cccbfe29c8e2aafe9faa5aaaaf3d318c3992.png",
+          "status": 200,
+          "finished": true
+        },
+        {
+          "path": "/media/portfolio/notion/708ad2d4c39f7d566b61bdc45fcc6879374926122059402702e2e42e39e0c7a0.png",
+          "status": 200,
+          "finished": true
+        }
+      ],
+      "status": 200,
+      "expectedStatus": 200,
+      "denied": true,
+      "settled": {
+        "path": "/portfolio/ube-kosen-map",
+        "scrollY": 0,
+        "documentWidth": 820,
+        "viewportWidth": 820,
+        "visibleImages": 1,
+        "visibleLoaded": 1,
+        "visibleFailed": 0,
+        "visiblePending": 0
+      },
+      "file": "820-ube-kosen-map-settled.webp",
+      "passed": true
+    },
+    {
+      "width": 820,
+      "height": 900,
+      "name": "tools",
+      "requested": "/tools",
+      "pageErrors": 0,
+      "blockedExternal": 0,
+      "media": [],
+      "status": 200,
+      "expectedStatus": 200,
+      "denied": true,
+      "settled": {
+        "path": "/tools",
+        "scrollY": 0,
+        "documentWidth": 820,
+        "viewportWidth": 820,
+        "visibleImages": 1,
+        "visibleLoaded": 1,
+        "visibleFailed": 0,
+        "visiblePending": 0
+      },
+      "file": "820-tools-settled.webp",
+      "passed": true
+    },
+    {
+      "width": 820,
+      "height": 900,
+      "name": "text-counter",
+      "requested": "/tools/text-counter",
+      "pageErrors": 0,
+      "blockedExternal": 0,
+      "media": [],
+      "status": 200,
+      "expectedStatus": 200,
+      "denied": false,
+      "toolFrameReady": true,
+      "settled": {
+        "path": "/tools/text-counter",
+        "scrollY": 0,
+        "documentWidth": 820,
+        "viewportWidth": 820,
+        "visibleImages": 0,
+        "visibleLoaded": 0,
+        "visibleFailed": 0,
+        "visiblePending": 0
+      },
+      "file": "820-text-counter-settled.webp",
+      "passed": true
+    },
+    {
+      "width": 820,
+      "height": 900,
+      "name": "privacy",
+      "requested": "/privacy",
+      "pageErrors": 0,
+      "blockedExternal": 0,
+      "media": [],
+      "status": 200,
+      "expectedStatus": 200,
+      "denied": true,
+      "settled": {
+        "path": "/privacy",
+        "scrollY": 0,
+        "documentWidth": 820,
+        "viewportWidth": 820,
+        "visibleImages": 0,
+        "visibleLoaded": 0,
+        "visibleFailed": 0,
+        "visiblePending": 0
+      },
+      "file": "820-privacy-settled.webp",
+      "passed": true
+    },
+    {
+      "width": 820,
+      "height": 900,
+      "name": "nonpublic-404",
+      "requested": "/portfolio/ido-bata-server-bot",
+      "pageErrors": 0,
+      "blockedExternal": 0,
+      "media": [],
+      "status": 404,
+      "expectedStatus": 404,
+      "denied": true,
+      "settled": {
+        "path": "/portfolio/ido-bata-server-bot",
+        "scrollY": 0,
+        "documentWidth": 820,
+        "viewportWidth": 820,
+        "visibleImages": 0,
+        "visibleLoaded": 0,
+        "visibleFailed": 0,
+        "visiblePending": 0
+      },
+      "file": "820-nonpublic-404-settled.webp",
+      "passed": true
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "name": "home",
+      "requested": "/",
+      "pageErrors": 0,
+      "blockedExternal": 0,
+      "media": [
+        {
+          "path": "/media/portfolio/notion/0b8ca6a5e6cebf79c5f57e05ed65cccbfe29c8e2aafe9faa5aaaaf3d318c3992.png",
+          "status": 200,
+          "finished": true
+        },
+        {
+          "path": "/media/portfolio/reel-2025/thumbnail/24d19e6ce630de7a15eacb3bb39278e0d69cefa0671df8c092d48124413d6057.jpg",
+          "status": 200,
+          "finished": true
+        },
+        {
+          "path": "/media/portfolio/ugoita/thumbnail/43fa852ac69fbd2aef2cf2d7709e596f2aa2b6d744c05067fa126721f149e128.jpg",
+          "status": 200,
+          "finished": true
+        }
+      ],
+      "status": 200,
+      "expectedStatus": 200,
+      "denied": true,
+      "heroVisiblePaths": [
+        "/media/portfolio/notion/0b8ca6a5e6cebf79c5f57e05ed65cccbfe29c8e2aafe9faa5aaaaf3d318c3992.png",
+        "/media/portfolio/reel-2025/thumbnail/24d19e6ce630de7a15eacb3bb39278e0d69cefa0671df8c092d48124413d6057.jpg",
+        "/media/portfolio/ugoita/thumbnail/43fa852ac69fbd2aef2cf2d7709e596f2aa2b6d744c05067fa126721f149e128.jpg"
+      ],
+      "heroLoadedPaths": [
+        "/media/portfolio/notion/0b8ca6a5e6cebf79c5f57e05ed65cccbfe29c8e2aafe9faa5aaaaf3d318c3992.png",
+        "/media/portfolio/reel-2025/thumbnail/24d19e6ce630de7a15eacb3bb39278e0d69cefa0671df8c092d48124413d6057.jpg",
+        "/media/portfolio/ugoita/thumbnail/43fa852ac69fbd2aef2cf2d7709e596f2aa2b6d744c05067fa126721f149e128.jpg"
+      ],
+      "heroSettled": true,
+      "settled": {
+        "path": "/",
+        "scrollY": 0,
+        "documentWidth": 1280,
+        "viewportWidth": 1280,
+        "visibleImages": 6,
+        "visibleLoaded": 3,
+        "visibleFailed": 0,
+        "visiblePending": 3
+      },
+      "file": "1280-home-settled.webp",
+      "passed": true
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "name": "about",
+      "requested": "/about",
+      "pageErrors": 0,
+      "blockedExternal": 0,
+      "media": [
+        {
+          "path": "/media/portfolio/notion/0b8ca6a5e6cebf79c5f57e05ed65cccbfe29c8e2aafe9faa5aaaaf3d318c3992.png",
+          "status": 200,
+          "finished": true
+        },
+        {
+          "path": "/media/portfolio/reel-2025/thumbnail/24d19e6ce630de7a15eacb3bb39278e0d69cefa0671df8c092d48124413d6057.jpg",
+          "status": 200,
+          "finished": true
+        }
+      ],
+      "status": 200,
+      "expectedStatus": 200,
+      "denied": true,
+      "settled": {
+        "path": "/about",
+        "scrollY": 0,
+        "documentWidth": 1280,
+        "viewportWidth": 1280,
+        "visibleImages": 12,
+        "visibleLoaded": 12,
+        "visibleFailed": 0,
+        "visiblePending": 0
+      },
+      "file": "1280-about-settled.webp",
+      "passed": true
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "name": "links",
+      "requested": "/links",
+      "pageErrors": 0,
+      "blockedExternal": 0,
+      "media": [],
+      "status": 200,
+      "expectedStatus": 200,
+      "denied": true,
+      "settled": {
+        "path": "/links",
+        "scrollY": 0,
+        "documentWidth": 1280,
+        "viewportWidth": 1280,
+        "visibleImages": 0,
+        "visibleLoaded": 0,
+        "visibleFailed": 0,
+        "visiblePending": 0
+      },
+      "file": "1280-links-settled.webp",
+      "passed": true
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "name": "contact",
+      "requested": "/contact",
+      "pageErrors": 0,
+      "blockedExternal": 0,
+      "media": [],
+      "status": 200,
+      "expectedStatus": 200,
+      "denied": true,
+      "settled": {
+        "path": "/contact",
+        "scrollY": 0,
+        "documentWidth": 1280,
+        "viewportWidth": 1280,
+        "visibleImages": 0,
+        "visibleLoaded": 0,
+        "visibleFailed": 0,
+        "visiblePending": 0
+      },
+      "file": "1280-contact-settled.webp",
+      "passed": true
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "name": "portfolio",
+      "requested": "/portfolio",
+      "pageErrors": 0,
+      "blockedExternal": 0,
+      "media": [
+        {
+          "path": "/media/portfolio/notion/0b8ca6a5e6cebf79c5f57e05ed65cccbfe29c8e2aafe9faa5aaaaf3d318c3992.png",
+          "status": 200,
+          "finished": true
+        },
+        {
+          "path": "/media/portfolio/reel-2025/thumbnail/24d19e6ce630de7a15eacb3bb39278e0d69cefa0671df8c092d48124413d6057.jpg",
+          "status": 200,
+          "finished": true
+        },
+        {
+          "path": "/media/portfolio/ugoita/thumbnail/43fa852ac69fbd2aef2cf2d7709e596f2aa2b6d744c05067fa126721f149e128.jpg",
+          "status": 200,
+          "finished": true
+        }
+      ],
+      "status": 200,
+      "expectedStatus": 200,
+      "denied": true,
+      "settled": {
+        "path": "/portfolio",
+        "scrollY": 0,
+        "documentWidth": 1280,
+        "viewportWidth": 1280,
+        "visibleImages": 4,
+        "visibleLoaded": 4,
+        "visibleFailed": 0,
+        "visiblePending": 0
+      },
+      "file": "1280-portfolio-settled.webp",
+      "passed": true
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "name": "reel-2025",
+      "requested": "/portfolio/reel-2025",
+      "pageErrors": 0,
+      "blockedExternal": 1,
+      "media": [],
+      "status": 200,
+      "expectedStatus": 200,
+      "denied": true,
+      "settled": {
+        "path": "/portfolio/reel-2025",
+        "scrollY": 0,
+        "documentWidth": 1280,
+        "viewportWidth": 1280,
+        "visibleImages": 0,
+        "visibleLoaded": 0,
+        "visibleFailed": 0,
+        "visiblePending": 0
+      },
+      "file": "1280-reel-2025-settled.webp",
+      "passed": true
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "name": "ugoita",
+      "requested": "/portfolio/ugoita",
+      "pageErrors": 0,
+      "blockedExternal": 1,
+      "media": [],
+      "status": 200,
+      "expectedStatus": 200,
+      "denied": true,
+      "settled": {
+        "path": "/portfolio/ugoita",
+        "scrollY": 0,
+        "documentWidth": 1280,
+        "viewportWidth": 1280,
+        "visibleImages": 0,
+        "visibleLoaded": 0,
+        "visibleFailed": 0,
+        "visiblePending": 0
+      },
+      "file": "1280-ugoita-settled.webp",
+      "passed": true
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "name": "ube-kosen-map",
+      "requested": "/portfolio/ube-kosen-map",
+      "pageErrors": 0,
+      "blockedExternal": 0,
+      "media": [
+        {
+          "path": "/media/portfolio/notion/07234c1e9060e361f38ccbfaf434e6693f88d1a8884c29f6c3c5d8799d2357d4.png",
+          "status": 200,
+          "finished": true
+        },
+        {
+          "path": "/media/portfolio/notion/0b8ca6a5e6cebf79c5f57e05ed65cccbfe29c8e2aafe9faa5aaaaf3d318c3992.png",
+          "status": 200,
+          "finished": true
+        },
+        {
+          "path": "/media/portfolio/notion/708ad2d4c39f7d566b61bdc45fcc6879374926122059402702e2e42e39e0c7a0.png",
+          "status": 200,
+          "finished": true
+        }
+      ],
+      "status": 200,
+      "expectedStatus": 200,
+      "denied": true,
+      "settled": {
+        "path": "/portfolio/ube-kosen-map",
+        "scrollY": 0,
+        "documentWidth": 1280,
+        "viewportWidth": 1280,
+        "visibleImages": 1,
+        "visibleLoaded": 1,
+        "visibleFailed": 0,
+        "visiblePending": 0
+      },
+      "file": "1280-ube-kosen-map-settled.webp",
+      "passed": true
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "name": "tools",
+      "requested": "/tools",
+      "pageErrors": 0,
+      "blockedExternal": 0,
+      "media": [],
+      "status": 200,
+      "expectedStatus": 200,
+      "denied": true,
+      "settled": {
+        "path": "/tools",
+        "scrollY": 0,
+        "documentWidth": 1280,
+        "viewportWidth": 1280,
+        "visibleImages": 1,
+        "visibleLoaded": 1,
+        "visibleFailed": 0,
+        "visiblePending": 0
+      },
+      "file": "1280-tools-settled.webp",
+      "passed": true
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "name": "text-counter",
+      "requested": "/tools/text-counter",
+      "pageErrors": 0,
+      "blockedExternal": 0,
+      "media": [],
+      "status": 200,
+      "expectedStatus": 200,
+      "denied": false,
+      "toolFrameReady": true,
+      "settled": {
+        "path": "/tools/text-counter",
+        "scrollY": 0,
+        "documentWidth": 1280,
+        "viewportWidth": 1280,
+        "visibleImages": 0,
+        "visibleLoaded": 0,
+        "visibleFailed": 0,
+        "visiblePending": 0
+      },
+      "file": "1280-text-counter-settled.webp",
+      "passed": true
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "name": "privacy",
+      "requested": "/privacy",
+      "pageErrors": 0,
+      "blockedExternal": 0,
+      "media": [],
+      "status": 200,
+      "expectedStatus": 200,
+      "denied": true,
+      "settled": {
+        "path": "/privacy",
+        "scrollY": 0,
+        "documentWidth": 1280,
+        "viewportWidth": 1280,
+        "visibleImages": 0,
+        "visibleLoaded": 0,
+        "visibleFailed": 0,
+        "visiblePending": 0
+      },
+      "file": "1280-privacy-settled.webp",
+      "passed": true
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "name": "nonpublic-404",
+      "requested": "/portfolio/ido-bata-server-bot",
+      "pageErrors": 0,
+      "blockedExternal": 0,
+      "media": [],
+      "status": 404,
+      "expectedStatus": 404,
+      "denied": true,
+      "settled": {
+        "path": "/portfolio/ido-bata-server-bot",
+        "scrollY": 0,
+        "documentWidth": 1280,
+        "viewportWidth": 1280,
+        "visibleImages": 0,
+        "visibleLoaded": 0,
+        "visibleFailed": 0,
+        "visiblePending": 0
+      },
+      "file": "1280-nonpublic-404-settled.webp",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "browser": "153.0.8010.12"
+}

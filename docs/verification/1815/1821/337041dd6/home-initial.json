@@ -1,0 +1,58 @@
+{
+  "head": "337041dd6719057c47891822805b965702db1c3a",
+  "visits": [
+    {
+      "width": 390,
+      "height": 844,
+      "name": "home",
+      "requested": "/",
+      "pageErrors": 0,
+      "blockedExternal": 0,
+      "media": [
+        {
+          "path": "/media/portfolio/notion/0b8ca6a5e6cebf79c5f57e05ed65cccbfe29c8e2aafe9faa5aaaaf3d318c3992.png",
+          "status": 200,
+          "finished": true
+        },
+        {
+          "path": "/media/portfolio/reel-2025/thumbnail/24d19e6ce630de7a15eacb3bb39278e0d69cefa0671df8c092d48124413d6057.jpg",
+          "status": 200,
+          "finished": true
+        },
+        {
+          "path": "/media/portfolio/ugoita/thumbnail/43fa852ac69fbd2aef2cf2d7709e596f2aa2b6d744c05067fa126721f149e128.jpg",
+          "status": 200,
+          "finished": true
+        }
+      ],
+      "status": 200,
+      "expectedStatus": 200,
+      "denied": true,
+      "heroVisiblePaths": [
+        "/media/portfolio/notion/0b8ca6a5e6cebf79c5f57e05ed65cccbfe29c8e2aafe9faa5aaaaf3d318c3992.png",
+        "/media/portfolio/reel-2025/thumbnail/24d19e6ce630de7a15eacb3bb39278e0d69cefa0671df8c092d48124413d6057.jpg",
+        "/media/portfolio/ugoita/thumbnail/43fa852ac69fbd2aef2cf2d7709e596f2aa2b6d744c05067fa126721f149e128.jpg"
+      ],
+      "heroLoadedPaths": [
+        "/media/portfolio/notion/0b8ca6a5e6cebf79c5f57e05ed65cccbfe29c8e2aafe9faa5aaaaf3d318c3992.png",
+        "/media/portfolio/reel-2025/thumbnail/24d19e6ce630de7a15eacb3bb39278e0d69cefa0671df8c092d48124413d6057.jpg",
+        "/media/portfolio/ugoita/thumbnail/43fa852ac69fbd2aef2cf2d7709e596f2aa2b6d744c05067fa126721f149e128.jpg"
+      ],
+      "heroSettled": true,
+      "settled": {
+        "path": "/",
+        "scrollY": 0,
+        "documentWidth": 390,
+        "viewportWidth": 390,
+        "visibleImages": 12,
+        "visibleLoaded": 6,
+        "visibleFailed": 0,
+        "visiblePending": 6
+      },
+      "file": "390-home-settled.webp",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "browser": "153.0.8010.12"
+}

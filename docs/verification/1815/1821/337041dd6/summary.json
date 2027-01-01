@@ -1,0 +1,69 @@
+{
+  "head": "337041dd6719057c47891822805b965702db1c3a",
+  "ci": {
+    "requiredNonSkipped": "passed",
+    "e2eShards": "4/4 passed"
+  },
+  "copyApproval": {
+    "verdict": "NEEDS REVIEW",
+    "exit": 1,
+    "fingerprint": "sha256:f512231499e577de8bfca976263d43af7595bf531dcb5dfca6b7f528ca1c9e43",
+    "changedSegments": 87,
+    "proposal": "not run",
+    "semantic": "not run",
+    "approval": "not run"
+  },
+  "focusedTests": {
+    "passed": 4,
+    "failed": 0
+  },
+  "homeInitial": {
+    "width": 390,
+    "scrollY": 0,
+    "actualPublicHeroMediaLoaded": true,
+    "visibleImageElementsPending": 6
+  },
+  "pendingThumbnails": [
+    {
+      "width": 390,
+      "textSize": "100%",
+      "textWithinFrame": true,
+      "thumbnailPendingHeight": 105,
+      "thumbnailLoadedHeight": 39,
+      "thumbnailWidthBefore": 52,
+      "thumbnailWidthAfter": 52,
+      "railHeightChange": -66,
+      "captionDocumentTopChange": -72,
+      "pendingThumbnailViewportTop": 8.27
+    },
+    {
+      "width": 320,
+      "textSize": "200%",
+      "textWithinFrame": true,
+      "thumbnailPendingHeight": 504,
+      "thumbnailLoadedHeight": 39,
+      "thumbnailWidthBefore": 52,
+      "thumbnailWidthAfter": 52,
+      "railHeightChange": -465,
+      "captionDocumentTopChange": -471,
+      "pendingThumbnailViewportTop": -55.81
+    }
+  ],
+  "about": {
+    "pendingDocumentHeight": 1417,
+    "resolvedDocumentHeight": 1417,
+    "cardHeightChange": 0,
+    "scrollChange": 0
+  },
+  "reactions": [
+    {
+      "width": 390,
+      "passed": true
+    },
+    {
+      "width": 320,
+      "passed": true
+    }
+  ],
+  "note": "Pending thumbnail text was within its frame, but the rail and page changed height after loading. Loaded clipFree is not applicable because no pending labels remained."
+}

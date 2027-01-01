@@ -1,0 +1,238 @@
+{
+  "head": "e6eb8ad6b72fdd01e7f3dfb1db550d5c391e2307",
+  "scenarios": [
+    {
+      "width": 390,
+      "height": 844,
+      "textSize": "100%",
+      "mediaResponses": [
+        {
+          "path": "/media/portfolio/ugoita/thumbnail/43fa852ac69fbd2aef2cf2d7709e596f2aa2b6d744c05067fa126721f149e128.jpg",
+          "status": 200
+        },
+        {
+          "path": "/media/portfolio/reel-2025/thumbnail/24d19e6ce630de7a15eacb3bb39278e0d69cefa0671df8c092d48124413d6057.jpg",
+          "status": 200
+        },
+        {
+          "path": "/media/portfolio/notion/0b8ca6a5e6cebf79c5f57e05ed65cccbfe29c8e2aafe9faa5aaaaf3d318c3992.png",
+          "status": 200
+        }
+      ],
+      "thumbnailLabels": [
+        {
+          "number": 1,
+          "fullNamePresent": true
+        },
+        {
+          "number": 2,
+          "fullNamePresent": true
+        },
+        {
+          "number": 3,
+          "fullNamePresent": true
+        }
+      ],
+      "pending": {
+        "scrollY": 606,
+        "documentHeight": 2251,
+        "documentWidth": 390,
+        "works": {
+          "top": 758.27,
+          "width": 390,
+          "height": 362.86
+        },
+        "rail": {
+          "top": 758.27,
+          "width": 180,
+          "height": 55
+        },
+        "selectedThumbnail": {
+          "top": 766.27,
+          "width": 52,
+          "height": 39
+        },
+        "selectedTitle": "宇部高専キャンパスマップ",
+        "caption": {
+          "top": 1085.13,
+          "width": 295.92,
+          "height": 36
+        },
+        "captionTitle": "宇部高専キャンパスマップ",
+        "github": {
+          "top": 1145.13,
+          "width": 358,
+          "height": 415.67
+        },
+        "pendingLabels": 3,
+        "textFragments": 3,
+        "clipFree": true,
+        "primaryFullTitle": true
+      },
+      "loaded": {
+        "scrollY": 606,
+        "documentHeight": 2251,
+        "documentWidth": 390,
+        "works": {
+          "top": 758.27,
+          "width": 390,
+          "height": 362.86
+        },
+        "rail": {
+          "top": 758.27,
+          "width": 180,
+          "height": 55
+        },
+        "selectedThumbnail": {
+          "top": 766.27,
+          "width": 52,
+          "height": 39
+        },
+        "selectedTitle": "宇部高専キャンパスマップ",
+        "caption": {
+          "top": 1085.13,
+          "width": 295.92,
+          "height": 36
+        },
+        "captionTitle": "宇部高専キャンパスマップ",
+        "github": {
+          "top": 1145.13,
+          "width": 358,
+          "height": 415.67
+        },
+        "pendingLabels": 0,
+        "textFragments": 0,
+        "clipFree": null,
+        "primaryImageWidth": 2048
+      },
+      "shift": {
+        "documentHeight": 0,
+        "railTop": 0,
+        "railHeight": 0,
+        "captionTop": 0,
+        "captionHeight": 0,
+        "captionWidth": 0,
+        "githubTop": 0,
+        "scrollY": 0
+      },
+      "passed": true
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "textSize": "200%",
+      "mediaResponses": [
+        {
+          "path": "/media/portfolio/notion/0b8ca6a5e6cebf79c5f57e05ed65cccbfe29c8e2aafe9faa5aaaaf3d318c3992.png",
+          "status": 200
+        },
+        {
+          "path": "/media/portfolio/reel-2025/thumbnail/24d19e6ce630de7a15eacb3bb39278e0d69cefa0671df8c092d48124413d6057.jpg",
+          "status": 200
+        },
+        {
+          "path": "/media/portfolio/ugoita/thumbnail/43fa852ac69fbd2aef2cf2d7709e596f2aa2b6d744c05067fa126721f149e128.jpg",
+          "status": 200
+        }
+      ],
+      "thumbnailLabels": [
+        {
+          "number": 1,
+          "fullNamePresent": true
+        },
+        {
+          "number": 2,
+          "fullNamePresent": true
+        },
+        {
+          "number": 3,
+          "fullNamePresent": true
+        }
+      ],
+      "pending": {
+        "scrollY": 852,
+        "documentHeight": 2990,
+        "documentWidth": 320,
+        "works": {
+          "top": 887.19,
+          "width": 320,
+          "height": 486.17
+        },
+        "rail": {
+          "top": 887.19,
+          "width": 180,
+          "height": 55
+        },
+        "selectedThumbnail": {
+          "top": 895.19,
+          "width": 52,
+          "height": 39
+        },
+        "selectedTitle": "宇部高専キャンパスマップ",
+        "caption": {
+          "top": 1194.98,
+          "width": 262.39,
+          "height": 178.38
+        },
+        "captionTitle": "宇部高専キャンパスマップ",
+        "github": {
+          "top": 1397.36,
+          "width": 288,
+          "height": 564.47
+        },
+        "pendingLabels": 3,
+        "textFragments": 3,
+        "clipFree": true,
+        "primaryFullTitle": true
+      },
+      "loaded": {
+        "scrollY": 852,
+        "documentHeight": 2990,
+        "documentWidth": 320,
+        "works": {
+          "top": 887.19,
+          "width": 320,
+          "height": 486.17
+        },
+        "rail": {
+          "top": 887.19,
+          "width": 180,
+          "height": 55
+        },
+        "selectedThumbnail": {
+          "top": 895.19,
+          "width": 52,
+          "height": 39
+        },
+        "selectedTitle": "宇部高専キャンパスマップ",
+        "caption": {
+          "top": 1194.98,
+          "width": 262.39,
+          "height": 178.38
+        },
+        "captionTitle": "宇部高専キャンパスマップ",
+        "github": {
+          "top": 1397.36,
+          "width": 288,
+          "height": 564.47
+        },
+        "pendingLabels": 0,
+        "textFragments": 0,
+        "clipFree": null,
+        "primaryImageWidth": 2048
+      },
+      "shift": {
+        "documentHeight": 0,
+        "railTop": 0,
+        "railHeight": 0,
+        "captionTop": 0,
+        "captionHeight": 0,
+        "captionWidth": 0,
+        "githubTop": 0,
+        "scrollY": 0
+      },
+      "passed": true
+    }
+  ],
+  "errors": []
+}

@@ -89,11 +89,7 @@ for (const width of [390, 768, 834, 1280, 1440]) {
 					await expect(page.locator('nav[aria-label="パンくず"]')).toHaveCount(0);
 					const closing = page.locator('[data-page-closing]');
 					await expect(closing.locator('[data-reactions-target]')).toHaveCount(1);
-					const notice = closing.locator('[data-privacy-notice="compact"]');
-					const details = notice.getByRole('link', { name: 'データと保持期間', exact: true });
-					await expect(details).toBeVisible();
-					await expect(details).toHaveAttribute('href', '/privacy#data-notice');
-					expect(await edges(notice)).toEqual(home);
+					await expect(closing.locator('[data-privacy-notice="compact"]')).toHaveCount(0);
 					if (path === '/portfolio' || path === '/tools') {
 						const gallery =
 							path === '/portfolio'

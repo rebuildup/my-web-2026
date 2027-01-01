@@ -13,7 +13,10 @@ import { noteMonoSm, noteSansSm } from '../../editorial/primitives/type/shared-s
 import type { ReactionAggregate } from '../../http/reactions/schema';
 import { classifySlugCandidate } from '../../i18n/text/slug-identity';
 import { createAuditLogger } from '../../logging/logger';
+import { REACTION_STORAGE } from '../../privacy/compact-notice';
 import { EMOJI_SLUG_GRAMMAR } from '../../reactions/slug-regex';
+import { HOME_REACTIONS_TARGET } from '../../reactions/targets';
+import { ReactionStorageConfirmation } from '../privacy/compact';
 import { ControlFillLayer, ControlFrameLayer } from './controls/control-layers';
 import { INFO_GLYPH_PATH } from './controls/glyph-paths';
 import { PageShareRow } from './controls/share';
@@ -493,7 +496,7 @@ interface ReactionChipProps {
 	glyph: string;
 	/** `true` when this visitor's own reaction set contains the chip. */
 	pressed: boolean;
-	onToggle: () => void;
+	onToggle: (source: HTMLButtonElement) => void;
 }
 
 /**
@@ -512,7 +515,7 @@ function ReactionChip({ chip, glyph, pressed, pending, onToggle }: ReactionChipP
 		<button
 			ref={hover.rootRef}
 			type="button"
-			onClick={onToggle}
+			onClick={(event) => onToggle(event.currentTarget)}
 			aria-disabled={pending}
 			aria-label={`${glyph}（${chip.value}） ${chip.count}件`}
 			title={`:${chip.value}:`}
@@ -617,7 +620,7 @@ function AddReactionButton({ onOpen, pending }: { onOpen: () => void; pending: b
 					lineHeight: '1.35',
 				})}
 			>
-				{ADD_REACTION_LABEL.split('').map((char, index) => (
+				{'追加'.split('').map((char, index) => (
 					<span
 						// biome-ignore lint/suspicious/noArrayIndexKey: glyph order is the identity
 						key={index}
@@ -803,36 +806,72 @@ export function describeMutationError(reason: string | null | undefined): string
 // History restoration runs while the optional read is pending. Keep
 // the card in the document and Share operable through all three states.
 function ReactionCard({ target, children }: { target: string; children: ReactNode }) {
+	const home = target === HOME_REACTIONS_TARGET;
+	const shareLabel =
+		target === 'portfolio-list'
+			? '表示中の一覧を共有'
+			: target === 'contact-page'
+				? 'このページを共有'
+				: null;
 	return (
 		<div
 			data-reactions-target={target}
 			data-pet-safe-area=""
-			className={css({
-				position: 'relative',
-				backgroundColor: 'bg.surface',
-				borderRadius: 'lg',
-				borderWidth: '1px',
-				borderStyle: 'solid',
-				borderColor: 'border.subtle',
-				padding: { base: '4', md: '6' },
-				display: 'flex',
-				flexDirection: 'column',
-				gap: '3',
-			})}
+			className={
+				home
+					? css({
+							position: 'relative',
+							backgroundColor: 'bg.surface',
+							borderRadius: 'lg',
+							borderWidth: '1px',
+							borderStyle: 'solid',
+							borderColor: 'border.subtle',
+							padding: { base: '4', md: '6' },
+							display: 'flex',
+							flexDirection: 'column',
+							gap: '3',
+						})
+					: css({
+							position: 'relative',
+							display: 'flex',
+							flexWrap: 'wrap',
+							alignItems: 'center',
+							gap: '3',
+							minWidth: '0',
+							paddingBlockEnd: { base: '16', md: '20' },
+						})
+			}
 		>
 			<MeltyOnCard />
-			{children}
+			{home ? (
+				children
+			) : (
+				<div className={css({ flex: '1 1 12rem', minWidth: '0' })}>{children}</div>
+			)}
 			<div
-				className={css({
-					borderBlockStartWidth: '1px',
-					borderBlockStartStyle: 'solid',
-					borderColor: 'border.subtle',
-					paddingTop: '3',
-					paddingInlineStart: { base: '16', md: '104px' },
-					minHeight: '12',
-				})}
+				className={
+					home
+						? css({
+								borderBlockStartWidth: '1px',
+								borderBlockStartStyle: 'solid',
+								borderColor: 'border.subtle',
+								paddingTop: '3',
+								paddingInlineStart: { base: '16', md: '104px' },
+								minHeight: '12',
+							})
+						: css({ minWidth: '0', maxWidth: '100%' })
+				}
 			>
-				<PageShareRow />
+				{shareLabel ? (
+					<details>
+						<summary className={css(noteSansSm, { cursor: 'pointer', overflowWrap: 'anywhere' })}>
+							{shareLabel}
+						</summary>
+						<PageShareRow />
+					</details>
+				) : (
+					<PageShareRow />
+				)}
 			</div>
 		</div>
 	);
@@ -897,11 +936,14 @@ type Feedback =
 function ReactionControls({ data }: ReactionsWidgetProps) {
 	const [aggregates, setAggregates] = useState<readonly LocalReactionAggregate[]>(data.aggregates);
 	const [viewerReactions, setViewerReactions] = useState(data.viewer_reactions);
+	const [knownActor, setKnownActor] = useState(data.hasActor ?? data.viewer_reactions.length > 0);
+	const [proposal, setProposal] = useState<Selection | null>(null);
 	const [feedback, setFeedback] = useState<Feedback | null>(null);
 	const [pickerOpen, setPickerOpen] = useState(false);
 	const privacyNoteId = useId();
 	const retryNoteId = useId();
 	const field = useRef<HTMLFieldSetElement>(null);
+	const proposalFocus = useRef<HTMLElement | null>(null);
 	const inFlight = useRef(false);
 	const pending = feedback?.state === 'pending';
 
@@ -921,14 +963,23 @@ function ReactionControls({ data }: ReactionsWidgetProps) {
 
 	// Close the picker immediately. Retain the confirmed count and selection
 	// until the acknowledgement, so failure or a second tap cannot invert them.
-	const toggleReaction = (choice: Selection) => {
+	const toggleReaction = (
+		choice: Selection,
+		confirmed = false,
+		focusTarget?: HTMLElement | null,
+	) => {
 		if (inFlight.current) return;
-		inFlight.current = true;
 		const { action, nextAggregates, nextViewerReactions } = computeToggleState({
 			currentViewerReactions: viewerReactions,
 			currentAggregates: aggregates,
 			...choice,
 		});
+		if (action === 'add' && !knownActor && !confirmed) {
+			proposalFocus.current = focusTarget ?? null;
+			setProposal(choice);
+			return;
+		}
+		inFlight.current = true;
 		const glyph = resolveChipGlyph(choice);
 		const attempt = action === 'add' ? `${glyph} の追加` : `${glyph} の取り消し`;
 		setFeedback({ state: 'pending', action, glyph });
@@ -968,6 +1019,7 @@ function ReactionControls({ data }: ReactionsWidgetProps) {
 				}
 				setAggregates(nextAggregates);
 				setViewerReactions(nextViewerReactions);
+				if (action === 'add') setKnownActor(true);
 				setFeedback({ state: 'confirmed', action, glyph });
 			})
 			.catch(() => {
@@ -985,7 +1037,11 @@ function ReactionControls({ data }: ReactionsWidgetProps) {
 			setFeedback({ state: 'failed', reason: 'invalid_body' });
 			return;
 		}
-		toggleReaction({ kind: 'emoji', value: slug, codepoint: clicked.emoji });
+		toggleReaction(
+			{ kind: 'emoji', value: slug, codepoint: clicked.emoji },
+			false,
+			field.current?.querySelector<HTMLButtonElement>('[aria-haspopup="dialog"]'),
+		);
 	};
 
 	const retry = feedback?.state === 'failed' && feedback.retry;
@@ -993,7 +1049,11 @@ function ReactionControls({ data }: ReactionsWidgetProps) {
 		<>
 			<fieldset
 				ref={field}
-				aria-label="リアクションを選ぶ"
+				aria-label={
+					data.target_key === 'portfolio-list'
+						? '作品一覧全体にリアクションを選ぶ'
+						: 'リアクションを選ぶ'
+				}
 				aria-busy={pending}
 				className={css({
 					display: 'flex',
@@ -1006,30 +1066,22 @@ function ReactionControls({ data }: ReactionsWidgetProps) {
 					alignItems: 'center',
 				})}
 			>
-				{aggregates.length === 0 ? (
-					<span
-						className={css(noteSansSm, {
-							flex: '1 1 0',
-							minWidth: 'min(4em, 100%)',
-							overflowWrap: 'anywhere',
-						})}
-					>
-						まだ反応はありません。
-					</span>
-				) : (
-					aggregates.map((chip) => (
-						<ReactionChip
-							key={`${chip.kind}:${chip.value}`}
-							chip={chip}
-							glyph={resolveChipGlyph(chip)}
-							pending={pending}
-							pressed={viewerReactions.some((r) => r.kind === chip.kind && r.value === chip.value)}
-							onToggle={() =>
-								toggleReaction({ kind: chip.kind, value: chip.value, codepoint: chip.codepoint })
-							}
-						/>
-					))
-				)}
+				{aggregates.map((chip) => (
+					<ReactionChip
+						key={`${chip.kind}:${chip.value}`}
+						chip={chip}
+						glyph={resolveChipGlyph(chip)}
+						pending={pending}
+						pressed={viewerReactions.some((r) => r.kind === chip.kind && r.value === chip.value)}
+						onToggle={(source) =>
+							toggleReaction(
+								{ kind: chip.kind, value: chip.value, codepoint: chip.codepoint },
+								false,
+								source,
+							)
+						}
+					/>
+				))}
 				<div
 					className={css({
 						display: 'flex',
@@ -1056,16 +1108,16 @@ function ReactionControls({ data }: ReactionsWidgetProps) {
 							verticalAlign: 'middle',
 						})}`}
 					>
-						<button
-							type="button"
+						<a
+							href={REACTION_STORAGE.href}
 							aria-label="リアクションの記録について"
 							aria-describedby={privacyNoteId}
 							className={css(infoTooltipTrigger)}
 						>
 							<MaterialSymbol d={INFO_GLYPH_PATH} size={14} />
-						</button>
+						</a>
 						<span id={privacyNoteId} className={css(privacyTooltip)}>
-							初回の追加時に識別用の Cookie を発行します。選んだ反応をもう一度押すと取り消せます。
+							{REACTION_STORAGE.message}
 						</span>
 					</span>
 				</div>
@@ -1110,7 +1162,7 @@ function ReactionControls({ data }: ReactionsWidgetProps) {
 								field.current
 									?.querySelector<HTMLButtonElement>('[aria-haspopup="dialog"]')
 									?.focus({ preventScroll: true });
-								toggleReaction(retry);
+								toggleReaction(retry, true);
 							}}
 						>
 							もう一度試す
@@ -1124,6 +1176,19 @@ function ReactionControls({ data }: ReactionsWidgetProps) {
 				onClose={() => setPickerOpen(false)}
 				onSelect={handlePickerSelect}
 			/>
+			{proposal ? (
+				<ReactionStorageConfirmation
+					glyph={resolveChipGlyph(proposal)}
+					onCancel={() => {
+						setProposal(null);
+						proposalFocus.current?.focus({ preventScroll: true });
+					}}
+					onConfirm={() => {
+						setProposal(null);
+						toggleReaction(proposal, true);
+					}}
+				/>
+			) : null}
 		</>
 	);
 }

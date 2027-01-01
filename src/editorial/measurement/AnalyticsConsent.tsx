@@ -69,6 +69,7 @@ import { css, cx } from '../../../styled-system/css';
 import { Button } from '../primitives/controls/Button.tsx';
 import { infoTooltipTrigger } from '../primitives/controls/compact-surfaces.ts';
 import { StateMark } from '../primitives/feedback/StateMark.tsx';
+import { TextLink } from '../primitives/feedback/TextLink.tsx';
 import { MaterialSymbol } from '../primitives/media/Symbol.tsx';
 import { INFO_PATH } from '../primitives/media/materialSymbolPaths.ts';
 import { controlMotionClass } from '../primitives/type/shared-styles.ts';
@@ -363,6 +364,12 @@ export function AnalyticsConsentPanel({
 						<p id="analytics-consent-explanation" className={css({ marginBlockStart: '4' })}>
 							{ANALYTICS_CONSENT_COPY.detailDescription}
 						</p>
+						<TextLink
+							href="/privacy#lifecycle-analytics-events"
+							onClick={() => details.current?.close()}
+						>
+							解析データと保持期間の詳細
+						</TextLink>
 					</dialog>
 					{/* Status region: the decision and any storage failure are
 					    announced politely, and neither moves focus — a visitor who

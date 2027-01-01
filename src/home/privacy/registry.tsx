@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, useEffect, useRef } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { Divider } from '../../editorial/primitives/blocks/Divider.tsx';
 import { PageSection } from '../../editorial/primitives/blocks/scaffold/PageSection.tsx';
@@ -14,7 +14,7 @@ import {
 	focusRing,
 } from '../../editorial/primitives/type/shared-styles.ts';
 import type { PublicDataLifecycleEntry } from '../../privacy/data-lifecycle.ts';
-import { BilingualPassage } from './inline-code.tsx';
+import { BilingualPassage, inlineCode } from './inline-code.tsx';
 import type { PrivacyNoticeData } from './load.ts';
 
 /** The registry ids whose entry summary leads with a glyph. */
@@ -66,9 +66,7 @@ function ItemDisclosure({ entry }: { entry: PublicDataLifecycleEntry }) {
 						<MaterialSymbol d={glyph} size={20} />
 					</span>
 				) : null}
-				<h3 className={itemTitleClass}>
-					<BilingualPassage ja={entry.label.ja} en={entry.label.en} />
-				</h3>
+				<h3 className={itemTitleClass}>{inlineCode(entry.label.ja)}</h3>
 				<span
 					data-item-marker=""
 					aria-hidden="true"
@@ -82,8 +80,19 @@ function ItemDisclosure({ entry }: { entry: PublicDataLifecycleEntry }) {
 				</span>
 			</summary>
 			<div className={itemBodyClass}>
-				<LifecycleFields entry={entry} />
-				<SenderScopes entry={entry} />
+				<LifecycleFields entry={entry} language="ja" />
+				<SenderScopes entry={entry} language="ja" />
+				{entry.id === 'actor-cookie' ? (
+					<p>
+						<a href="#lifecycle-reaction-rows">保存されるリアクションの詳細</a>
+					</p>
+				) : null}
+				<details lang="en" data-lifecycle-language="en">
+					<summary>English</summary>
+					<h4>{inlineCode(entry.label.en)}</h4>
+					<LifecycleFields entry={entry} language="en" />
+					<SenderScopes entry={entry} language="en" />
+				</details>
 			</div>
 		</details>
 	);
@@ -161,22 +170,26 @@ const definitionListClass = css({
 });
 
 /** The five questions the registry answers, as one definition grid. */
-function LifecycleFields({ entry }: { entry: PublicDataLifecycleEntry }) {
+function LifecycleFields({
+	entry,
+	language,
+}: { entry: PublicDataLifecycleEntry; language: 'ja' | 'en' }) {
 	const rows = [
-		{ label: '保存項目:', text: entry.stores },
-		{ label: '保持期間:', text: entry.retention.statement },
-		{ label: '削除:', text: entry.deletion.statement },
-		{ label: '外部送信:', text: entry.transfer.statement },
-		{ label: '公開範囲:', text: entry.visibility },
+		{ label: language === 'ja' ? '保存項目:' : 'Stored data:', text: entry.stores },
+		{ label: language === 'ja' ? '保持期間:' : 'Retention:', text: entry.retention.statement },
+		{ label: language === 'ja' ? '削除:' : 'Deletion:', text: entry.deletion.statement },
+		{
+			label: language === 'ja' ? '外部送信:' : 'External transfer:',
+			text: entry.transfer.statement,
+		},
+		{ label: language === 'ja' ? '公開範囲:' : 'Visibility:', text: entry.visibility },
 	] as const;
 	return (
 		<dl className={definitionListClass}>
 			{rows.map((row) => (
 				<Fragment key={row.label}>
 					<dt className={fieldLabelClass}>{row.label}</dt>
-					<dd className={fieldBodyClass}>
-						<BilingualPassage ja={row.text.ja} en={row.text.en} />
-					</dd>
+					<dd className={fieldBodyClass}>{inlineCode(row.text[language])}</dd>
 				</Fragment>
 			))}
 		</dl>
@@ -184,7 +197,10 @@ function LifecycleFields({ entry }: { entry: PublicDataLifecycleEntry }) {
 }
 
 /** The per-sender split (Issue #662), one lighter passage per sender. */
-function SenderScopes({ entry }: { entry: PublicDataLifecycleEntry }) {
+function SenderScopes({
+	entry,
+	language,
+}: { entry: PublicDataLifecycleEntry; language: 'ja' | 'en' }) {
 	if (entry.transfer.senders.length === 0) return null;
 	return (
 		<div
@@ -196,17 +212,19 @@ function SenderScopes({ entry }: { entry: PublicDataLifecycleEntry }) {
 				borderBlockStartColor: 'border.subtle',
 			})}
 		>
-			<p className={cx(fieldLabelClass, css({ margin: '0' }))}>送信者:</p>
+			<p className={cx(fieldLabelClass, css({ margin: '0' }))}>
+				{language === 'ja' ? '送信者:' : 'Senders:'}
+			</p>
 			<div className={css({ display: 'grid', gap: '3', marginBlockStart: '3', minWidth: '0' })}>
 				{entry.transfer.senders.map((sender) => (
 					<div key={sender.sender} className={css({ minWidth: '0' })}>
 						<p className={css({ margin: '0' })}>
 							<strong className={css({ fontWeight: '600', color: 'text.default' })}>
-								<BilingualPassage ja={sender.label.ja} en={sender.label.en} />
+								{inlineCode(sender.label[language])}
 							</strong>
 						</p>
 						<p className={cx(fieldBodyClass, css({ marginBlockStart: '2' }))}>
-							<BilingualPassage ja={sender.statement.ja} en={sender.statement.en} />
+							{inlineCode(sender.statement[language])}
 						</p>
 					</div>
 				))}
@@ -224,10 +242,35 @@ function SenderScopes({ entry }: { entry: PublicDataLifecycleEntry }) {
  * never disagree with the entries it groups.
  */
 export function PrivacyRegistry({ entries, deletionRequestChannel }: PrivacyNoticeData) {
+	const registry = useRef<HTMLDivElement>(null);
+	useEffect(() => {
+		const openTarget = () => {
+			const root = registry.current;
+			if (!root) return;
+			const details = Array.from(
+				root.querySelectorAll<HTMLDetailsElement>('details[data-lifecycle-id]'),
+			);
+			const target = details.find(
+				(item) =>
+					item.id === window.location.hash.slice(1) &&
+					entries.some((entry) => entry.id === item.dataset.lifecycleId),
+			);
+			if (!target) return;
+			target.open = true;
+			if (target.dataset.lifecycleId === 'actor-cookie') {
+				const reactions = details.find((item) => item.dataset.lifecycleId === 'reaction-rows');
+				if (reactions) reactions.open = true;
+			}
+			target.scrollIntoView?.();
+		};
+		openTarget();
+		window.addEventListener('hashchange', openTarget);
+		return () => window.removeEventListener('hashchange', openTarget);
+	}, [entries]);
 	const local = entries.filter((entry) => entry.transfer.senders.length === 0);
 	const outbound = entries.filter((entry) => entry.transfer.senders.length > 0);
 	return (
-		<div id="data-notice">
+		<div id="data-notice" ref={registry}>
 			<PageSection labelledBy="privacy-hero-title" rhythm="body" containerVariant="default">
 				<GroupSection entries={outbound} title="このサイトの外へ出るもの" />
 				<Divider decorative className={css({ marginBlock: '8' })} />

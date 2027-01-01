@@ -6,7 +6,6 @@ import { ContactPage } from '../contact/page.tsx';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
 import { PageClosing } from '../editorial/primitives/blocks/PageClosing.tsx';
-import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
 import { loadPageReactions } from '../home/public.ts';
 import { PageReactions } from '../home/reactions/widget.tsx';
 
@@ -49,7 +48,6 @@ function ContactRoute() {
 			<ContactPage channels={channels} />
 			<PageClosing
 				reactions={<PageReactions target={CONTACT_REACTIONS_TARGET} data={reactions} />}
-				notice={<PrivacyNoticeCompact />}
 			/>
 		</>
 	);

@@ -26,8 +26,9 @@ for (const width of [320, 390, 820, 1280])
 		await page.setViewportSize({ width, height: 800 });
 		await page.goto('/');
 		await page.getByTestId('analytics-consent-deny').click();
-		const info = page.getByRole('button', { name: 'リアクションの記録について' });
+		const info = page.getByRole('link', { name: 'リアクションの記録について' });
 		await expect(info).toBeVisible();
+		await expect(info).toHaveAttribute('href', '/privacy#lifecycle-actor-cookie');
 		await info.evaluate((el) => {
 			const field = el.closest('fieldset');
 			if (!field) throw Error('Missing reaction group');
@@ -51,42 +52,38 @@ for (const width of [320, 390, 820, 1280])
 test.describe('reaction surfaces', () => {
 	for (const [path, target] of REACTION_SURFACES) {
 		for (const width of [390, 1280]) {
-			test(`${path} mounts exactly one ${target} widget with share + notice @${width}`, async ({
+			test(`${path} mounts exactly one ${target} widget with share and an info link @${width}`, async ({
 				page,
 			}) => {
 				await page.setViewportSize({ width, height: 800 });
 				await page.goto(path, { waitUntil: 'domcontentloaded' });
 				expect(isLocalOrigin(page.url())).toBe(true);
+				await page.getByTestId('analytics-consent-deny').click();
 
 				const card = page.locator('[data-reactions-target]');
 				await expect(card).toHaveCount(1);
 				await expect(card).toHaveAttribute('data-reactions-target', target);
 
-				// Share controls appear once `thisPage` resolves at hydration;
-				// before that the row is `aria-hidden` by design.
+				if (path === '/contact' || path === '/portfolio') {
+					const summary = card.getByText(
+						path === '/contact' ? 'このページを共有' : '表示中の一覧を共有',
+						{ exact: true },
+					);
+					await expect(summary.locator('..')).not.toHaveAttribute('open');
+					await expect(card.getByRole('link', { name: 'Xで共有' })).toBeHidden();
+					await summary.click();
+				}
 				await expect(card.getByRole('link', { name: 'Xで共有' })).toBeVisible();
 				await expect(card.getByRole('link', { name: 'Facebookで共有' })).toBeVisible();
 				await expect(card.getByRole('link', { name: 'LINEで共有' })).toBeVisible();
 				await expect(card.getByRole('button', { name: 'リンクをコピー' })).toBeVisible();
 
 				// The widget's own storage note is present on every surface.
+				await expect(card.getByRole('link', { name: 'リアクションの記録について' })).toBeVisible();
+				await expect(page.locator('[data-privacy-notice="compact"]')).toHaveCount(0);
 				await expect(
-					card.getByRole('button', { name: 'リアクションの記録について' }),
-				).toBeVisible();
-
-				const notice = page.locator('[data-privacy-notice="compact"]');
-				if (path === '/') {
-					// Home carries the full privacy strip elsewhere on the page;
-					// a second compact notice next to the card is intentionally
-					// not repeated.
-					await expect(notice).toHaveCount(0);
-				} else {
-					await expect(notice).toHaveCount(1);
-					await expect(notice.getByRole('link').first()).toHaveAttribute(
-						'href',
-						'/privacy#data-notice',
-					);
-				}
+					page.getByText('リアクションの記録には識別用の Cookie を使います。'),
+				).toHaveCount(0);
 			});
 		}
 	}
@@ -116,6 +113,11 @@ test.describe('reaction mutation', () => {
 		const otherCookieNames = cookiesBefore.map((cookie) => cookie.name);
 
 		const card = page.locator('[data-reactions-target="home-page"]');
+		const mutations: string[] = [];
+		page.on('request', (request) => {
+			if (request.method() === 'POST' && new URL(request.url()).pathname.includes('_serverFn'))
+				mutations.push(request.url());
+		});
 		const trigger = page.getByTestId('home-reactions-open-picker');
 		await trigger.waitFor({ state: 'visible', timeout: 15_000 });
 		// The keyed local server must offer an ENABLED picker; an
@@ -134,6 +136,21 @@ test.describe('reaction mutation', () => {
 		await page.waitForSelector(emojiSelector, { timeout: 15_000 });
 
 		await page.locator(emojiSelector).first().click();
+		const confirmation = page.getByRole('dialog', { name: 'リアクションを追加しますか？' });
+		await expect(confirmation).toBeVisible();
+		expect(mutations).toHaveLength(0);
+		expect(
+			(await context.cookies()).find((cookie) => cookie.name === 'mw_actor_id'),
+		).toBeUndefined();
+		await confirmation.getByRole('button', { name: 'やめる' }).click();
+		await expect(trigger).toBeFocused();
+		expect(mutations).toHaveLength(0);
+		expect(
+			(await context.cookies()).find((cookie) => cookie.name === 'mw_actor_id'),
+		).toBeUndefined();
+		await trigger.click();
+		await page.locator(emojiSelector).first().click();
+		await confirmation.getByRole('button', { name: '追加する' }).click();
 		const pressed = card.locator('[aria-pressed="true"]');
 		await expect(pressed).toHaveCount(1, { timeout: 20_000 });
 		// The absolute count depends on rows left in the shared local D1
@@ -201,7 +218,7 @@ test.describe('reaction mutation', () => {
 		await expect(page.getByText('現在、リアクションを利用できません。')).toHaveCount(0);
 		await expect(card.getByRole('link', { name: 'Xで共有' })).toBeVisible({ timeout: 20_000 });
 
-		const pick = async (unified: string) => {
+		const pick = async (unified: string, first = false) => {
 			await trigger.click();
 			// Each unified value resolves twice — the grid button and
 			// the hidden skin-tone variant list — so take the first
@@ -210,6 +227,12 @@ test.describe('reaction mutation', () => {
 				.locator(`dialog[aria-label="Add a reaction"] [data-unified="${unified}"]`)
 				.first()
 				.click();
+			if (first) {
+				await page
+					.getByRole('dialog', { name: 'リアクションを追加しますか？' })
+					.getByRole('button', { name: '追加する' })
+					.click();
+			}
 		};
 		const pressed = card.locator('[aria-pressed="true"]');
 		const titles = async () =>
@@ -217,7 +240,7 @@ test.describe('reaction mutation', () => {
 				await pressed.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('title')))
 			).sort();
 
-		await pick('1f604');
+		await pick('1f604', true);
 		await expect(pressed).toHaveCount(1, { timeout: 20_000 });
 		await pick('1f601');
 		await expect(pressed).toHaveCount(2, { timeout: 20_000 });
@@ -243,5 +266,62 @@ test.describe('reaction mutation', () => {
 		expect(await titles()).toEqual([picked[1]]);
 		await card.locator(`[aria-pressed="true"][title="${picked[1]}"]`).click();
 		await expect(pressed).toHaveCount(0, { timeout: 20_000 });
+	});
+
+	test('an existing chip also asks before issuing a new visitor cookie', async ({
+		page,
+		context,
+	}) => {
+		await page.route('**/*', (route) =>
+			isLocalOrigin(route.request().url()) ? route.continue() : route.abort(),
+		);
+		await page.goto('/');
+		await page.getByTestId('analytics-consent-deny').click();
+		const card = page.locator('[data-reactions-target="home-page"]');
+		const trigger = card.getByTestId('home-reactions-open-picker');
+		await trigger.click();
+		await page.locator('dialog[aria-label="Add a reaction"] [data-unified]').first().click();
+		const dialog = page.getByRole('dialog', { name: 'リアクションを追加しますか？' });
+		await dialog.getByRole('button', { name: '追加する' }).click();
+		const selected = card.locator('[aria-pressed="true"]');
+		await expect(selected).toHaveCount(1);
+		const title = await selected.getAttribute('title');
+		expect(title).toBeTruthy();
+		await context.clearCookies();
+		await page.reload();
+		const sameChip = card.locator(`[title="${title}"]`);
+		await expect(sameChip).toHaveCount(1);
+		await expect(sameChip).toHaveAttribute('aria-pressed', 'false');
+		const mutations: string[] = [];
+		page.on('request', (request) => {
+			if (request.method() === 'POST' && new URL(request.url()).pathname.includes('_serverFn'))
+				mutations.push(request.url());
+		});
+		await sameChip.click();
+		await expect(dialog).toBeVisible();
+		expect(mutations).toHaveLength(0);
+		expect(
+			(await context.cookies()).find((cookie) => cookie.name === 'mw_actor_id'),
+		).toBeUndefined();
+		await dialog.getByRole('button', { name: 'やめる' }).click();
+		await expect(sameChip).toBeFocused();
+		expect(mutations).toHaveLength(0);
+		await sameChip.click();
+		await page.keyboard.press('Escape');
+		await expect(sameChip).toBeFocused();
+		expect(mutations).toHaveLength(0);
+		expect(
+			(await context.cookies()).find((cookie) => cookie.name === 'mw_actor_id'),
+		).toBeUndefined();
+		await sameChip.click();
+		await dialog.getByRole('button', { name: '追加する' }).click();
+		await expect(sameChip).toHaveAttribute('aria-pressed', 'true');
+		const issued = (await context.cookies()).find((cookie) => cookie.name === 'mw_actor_id');
+		expect(issued).toBeDefined();
+		await sameChip.click();
+		await expect(sameChip).toHaveAttribute('aria-pressed', 'false');
+		expect((await context.cookies()).find((cookie) => cookie.name === 'mw_actor_id')?.value).toBe(
+			issued?.value,
+		);
 	});
 });

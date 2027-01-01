@@ -2,7 +2,6 @@ import { createFileRoute } from '@tanstack/react-router';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
 import { PageClosing } from '../editorial/primitives/blocks/PageClosing.tsx';
-import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
 import { loadPageReactions } from '../home/public.ts';
 import { PageReactions } from '../home/reactions/widget.tsx';
 import { DotfilesIntroductionPage } from '../projects/DotfilesIntroductionPage.tsx';
@@ -63,7 +62,6 @@ function ProjectsDotfilesRoute() {
 			    same page-end position as /contact and /tools). */}
 			<PageClosing
 				reactions={<PageReactions target={DOTFILES_REACTIONS_TARGET} data={reactions} />}
-				notice={<PrivacyNoticeCompact />}
 			/>
 		</>
 	);

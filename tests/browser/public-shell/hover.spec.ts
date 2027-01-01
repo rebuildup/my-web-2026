@@ -93,7 +93,8 @@ test('the reaction label stays inside its clip while the pointer leaves', async 
 	await page.goto('/about');
 	await page.getByTestId('analytics-consent-deny').click();
 	const add = page.getByTestId('home-reactions-open-picker');
-	await expect(add).toHaveText('リアクションを追加');
+	await expect(add).toHaveText('追加');
+	await expect(add).toHaveAccessibleName('リアクションを追加');
 	await add.hover();
 	await expect
 		.poll(() => add.locator('[data-btn-fill]').evaluate((e) => Number(getComputedStyle(e).opacity)))
@@ -117,7 +118,7 @@ test('the reaction label stays inside its clip while the pointer leaves', async 
 					else
 						el.setAttribute(
 							'data-motion-result',
-							letters.length === 'リアクションを追加'.length ? 'visible' : 'missing',
+							letters.length === '追加'.length ? 'visible' : 'missing',
 						);
 				};
 				requestAnimationFrame(sample);

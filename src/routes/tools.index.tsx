@@ -31,7 +31,6 @@ import {
 } from '../editorial/primitives/media/materialSymbolToolPaths.ts';
 import { cardTitleClassName } from '../editorial/primitives/type/card-title.ts';
 import { noteSansSm, sizeTitle } from '../editorial/primitives/type/shared-styles.ts';
-import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
 import { loadPageReactions } from '../home/public.ts';
 import { PageReactions } from '../home/reactions/widget.tsx';
 import { listToolIndexEntries } from '../tools/public.ts';
@@ -140,7 +139,6 @@ function ToolsIndexRoute() {
 				</PageSection>
 				<PageClosing
 					reactions={<PageReactions target={TOOLS_INDEX_REACTIONS_TARGET} data={reactions} />}
-					notice={<PrivacyNoticeCompact />}
 				/>
 			</main>
 		</>

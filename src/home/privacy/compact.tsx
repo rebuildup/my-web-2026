@@ -1,24 +1,64 @@
+import { useEffect, useId, useRef } from 'react';
 import { css } from '../../../styled-system/css';
-import { PublicLink } from '../../editorial/menu/PublicLink.tsx';
-import { linkAccent, noteSansSmBody } from '../../editorial/primitives/type/shared-styles.ts';
-import { PUBLIC_COMPACT_DATA_NOTICE } from '../../privacy/compact-notice.ts';
+import { Button } from '../../editorial/primitives/controls/Button.tsx';
+import { REACTION_STORAGE } from '../../privacy/compact-notice.ts';
 
-/**
- * PageClosing supplies the measure and spacing. Keep the disclosure next
- * to the reaction controls and the storage details in the full notice.
- * Only the published note may be bundled. A failed extra request for that
- * fixed text previously replaced entire pages with the 503 fallback.
- */
-export function PrivacyNoticeCompact() {
-	const { statement, linkLabel } = PUBLIC_COMPACT_DATA_NOTICE;
+export function ReactionStorageConfirmation({
+	glyph,
+	onConfirm,
+	onCancel,
+}: { glyph: string; onConfirm: () => void; onCancel: () => void }) {
+	const dialog = useRef<HTMLDialogElement>(null);
+	const title = useId();
+	const description = useId();
+	useEffect(() => {
+		const element = dialog.current;
+		const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+		if (!element) return;
+		element.showModal();
+		return () => {
+			const restorePrevious = element.contains(document.activeElement);
+			if (element.open) element.close();
+			if (restorePrevious && previous?.isConnected) previous.focus({ preventScroll: true });
+		};
+	}, []);
+	const cancel = () => {
+		if (dialog.current?.open) dialog.current.close();
+		onCancel();
+	};
 	return (
-		<div data-privacy-notice="compact" className={css(noteSansSmBody)}>
-			<p>
-				{statement}{' '}
-				<PublicLink href="/privacy#data-notice" className={css(linkAccent)}>
-					{linkLabel}
-				</PublicLink>
-			</p>
-		</div>
+		<dialog
+			ref={dialog}
+			aria-labelledby={title}
+			aria-describedby={description}
+			onCancel={(event) => {
+				event.preventDefault();
+				cancel();
+			}}
+			className={css({
+				maxWidth: 'min(28rem, calc(100% - 2rem))',
+				padding: '5',
+				borderRadius: 'md',
+				borderWidth: '1px',
+				borderStyle: 'solid',
+				borderColor: 'border.subtle',
+				backgroundColor: 'bg.surface',
+				color: 'text.default',
+				overflowWrap: 'anywhere',
+				'&::backdrop': { backgroundColor: 'rgba(0, 0, 0, 0.45)' },
+			})}
+		>
+			<h2 id={title}>リアクションを追加しますか？</h2>
+			<p id={description}>{REACTION_STORAGE.message}</p>
+			<a href={REACTION_STORAGE.href}>記録について詳しく見る</a>
+			<div className={css({ display: 'flex', flexWrap: 'wrap', gap: '2', marginBlockStart: '4' })}>
+				<Button type="button" onClick={onConfirm}>
+					<span aria-hidden="true">{glyph} </span>追加する
+				</Button>
+				<Button type="button" variant="secondary" onClick={cancel}>
+					やめる
+				</Button>
+			</div>
+		</dialog>
 	);
 }

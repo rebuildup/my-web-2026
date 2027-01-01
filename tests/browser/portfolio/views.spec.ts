@@ -15,6 +15,7 @@ test('share destinations follow a catalogue search and back navigation', async (
 	await ready(page);
 	await page.getByTestId('analytics-consent-deny').click();
 	const start = page.url();
+	await page.getByText('表示中の一覧を共有', { exact: true }).click();
 	const links = page.locator('[data-reactions-target="portfolio-list"] a[aria-label$="で共有"]');
 	const expectDestinations = async (url: string) => {
 		await expect
@@ -376,6 +377,7 @@ for (const width of [390, 1280]) {
 					),
 			);
 			expect(Math.abs((await top()) - oldTop)).toBeLessThanOrEqual(8);
+			await panel.getByText('表示中の一覧を共有', { exact: true }).click();
 			const share = panel.getByRole('button', { name: 'リンクをコピー' });
 			await share.focus();
 			await expect(share).toBeFocused();

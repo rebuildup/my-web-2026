@@ -104,8 +104,8 @@ describe('retention prose is tied to the constants the code owns', () => {
 		expect(ACTOR_COOKIE_MAX_AGE_SECONDS).toBe(31_536_000);
 		expect(entry('actor-cookie').retention.statement.ja).toContain('1 年');
 		expect(entry('actor-cookie').retention.statement.en).toContain('One year');
-		expect(entry('actor-cookie').stores.ja).toContain(`Max-Age=${ACTOR_COOKIE_MAX_AGE_SECONDS}`);
-		expect(entry('actor-cookie').stores.en).toContain(`Max-Age=${ACTOR_COOKIE_MAX_AGE_SECONDS}`);
+		expect(entry('actor-cookie').retention.statement.ja).toContain('Cookie が失効しても');
+		expect(entry('actor-cookie').retention.statement.en).toContain('even after the cookie expires');
 	});
 
 	it('the dedup window sentence is the shipped dedup window', () => {

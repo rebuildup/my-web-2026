@@ -138,6 +138,7 @@ export interface HomeReactionsData {
 	 * visitors (no `mw_actor_id` cookie yet).
 	 */
 	viewer_reactions: readonly { kind: 'emoji' | 'image'; value: string }[];
+	readonly hasActor?: boolean;
 	/** DB-backed active catalog (Ticket G, branch 39). Sorted by slug. */
 	catalog: readonly CatalogEntry[];
 	enabled: boolean;
@@ -244,6 +245,7 @@ function pageReactions(
 		target_key: target,
 		aggregates,
 		viewer_reactions: selection ?? [],
+		hasActor,
 		catalog,
 		enabled: true,
 	};

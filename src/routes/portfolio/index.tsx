@@ -7,7 +7,6 @@ import { PageClosing } from '../../editorial/primitives/blocks/PageClosing.tsx';
 import { PAGE_CANVAS_GRID, spaceRamp4to6 } from '../../editorial/primitives/layout/Flow.tsx';
 import { noteSansSm } from '../../editorial/primitives/type/shared-styles.ts';
 import { composeSocialCard } from '../../editorial/share';
-import { PrivacyNoticeCompact } from '../../home/privacy/compact.tsx';
 import { loadPageReactions } from '../../home/public.ts';
 import { PageReactions } from '../../home/reactions/widget.tsx';
 import {
@@ -112,7 +111,6 @@ function PortfolioClosing() {
 	return (
 		<PageClosing
 			reactions={<PageReactions target={PORTFOLIO_REACTIONS_TARGET} data={reactions} />}
-			notice={<PrivacyNoticeCompact />}
 		/>
 	);
 }

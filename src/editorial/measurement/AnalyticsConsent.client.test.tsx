@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AnalyticsConsentControl, AnalyticsGate } from './AnalyticsConsent.tsx';
@@ -155,6 +155,21 @@ describe('AnalyticsConsentControl — no prompt before hydration', () => {
 });
 
 describe('AnalyticsConsentControl — first visit', () => {
+	it('opens the analytics lifecycle link without changing the choice', async () => {
+		render(<AnalyticsConsentControl />);
+		fireEvent.click(await screen.findByRole('button', { name: 'アクセス解析について' }));
+		const dialog = screen.getByRole('dialog', { name: 'アクセス解析について' });
+		const link = screen.getByRole('link', { name: '解析データと保持期間の詳細' });
+		expect(link.getAttribute('href')).toBe('/privacy#lifecycle-analytics-events');
+		link.addEventListener('click', (event) => event.preventDefault(), { once: true });
+		fireEvent.click(link);
+		expect((dialog as HTMLDialogElement).open).toBe(false);
+		expect(storageFixture.values.has(ANALYTICS_CONSENT_STORAGE_KEY)).toBe(false);
+		expect(screen.getByTestId('analytics-consent').getAttribute('data-analytics-consent')).toBe(
+			'unset',
+		);
+	});
+
 	it('offers both choices and loads nothing while undecided', async () => {
 		const { container } = render(
 			<>

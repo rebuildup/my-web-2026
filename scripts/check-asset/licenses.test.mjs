@@ -569,6 +569,10 @@ describe('the gate', () => {
 			`> ${partB}\n> ${partA}\n\nIssue #811\n`,
 			// The whole sentence in plain prose — not a quotation.
 			`${partA} ${partB}\n\nIssue #811\n`,
+			`\`\`\`md\n> ${partA}\n> ${partB}\n\`\`\`\n\nIssue #811\n`,
+			`~~~md\n> ${partA}\n> ${partB}\n~~~\n\nIssue #811\n`,
+			`<!--\n> ${partA}\n> ${partB}\n-->\n\nIssue #811\n`,
+			`\t> ${partA}\n\t> ${partB}\n\nIssue #811\n`,
 		]) {
 			const root = makeFixture({
 				'public/icons/one.png': 'bytes',
@@ -579,6 +583,30 @@ describe('the gate', () => {
 			});
 			assert.equal(runGate([`--root=${root}`]), 1, doc.slice(0, 30));
 		}
+	});
+
+	it('rejects an issue reference found only in a comment or fenced example', () => {
+		for (const issue of ['<!-- Issue #811 -->', '```\nIssue #811\n```', '~~~\nIssue #811\n~~~']) {
+			const root = makeFixture({
+				'public/icons/one.png': 'bytes',
+				LICENSE: 'MIT fixture\n',
+				'quality/licensing/license-inventory.json': JSON.stringify(recordFor()),
+				'quality/licensing/license-publication.json': JSON.stringify(publicationDecision()),
+				'docs/domain/portfolio/decisions.md': decisionSourceDoc().replace('Issue #811', issue),
+			});
+			assert.equal(runGate([`--root=${root}`]), 1, issue);
+		}
+	});
+
+	it('accepts a real quotation after a fenced example', () => {
+		const root = makeFixture({
+			'public/icons/one.png': 'bytes',
+			LICENSE: 'MIT fixture\n',
+			'quality/licensing/license-inventory.json': JSON.stringify(recordFor()),
+			'quality/licensing/license-publication.json': JSON.stringify(publicationDecision()),
+			'docs/domain/portfolio/decisions.md': `\`\`\`md\n> example\n\`\`\`\n\n${decisionSourceDoc()}`,
+		});
+		assert.equal(runGate([`--root=${root}`]), 0);
 	});
 
 	it('does not accept a different issue number as the decision issue', () => {

@@ -268,6 +268,30 @@ function escapeRegExp(value) {
 	return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+function decisionProse(text) {
+	let fence = null;
+	let comment = false;
+	return text
+		.split(/\r?\n/)
+		.map((line) => {
+			if (fence) {
+				if (fence.test(line)) fence = null;
+				return '';
+			}
+			const marker = !comment && /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1];
+			if (marker) {
+				fence = new RegExp(`^ {0,3}${marker[0]}{${marker.length},}[ \\t]*$`);
+				return '';
+			}
+			if (comment || line.includes('<!--')) {
+				for (const token of line.match(/<!--|-->/g) ?? []) comment = token === '<!--';
+				return '';
+			}
+			return line;
+		})
+		.join('\n');
+}
+
 /**
  * Reduce a decision-source document to comparable text: Markdown
  * blockquote markers come off line-leading `>` runs and every run of
@@ -277,7 +301,7 @@ function escapeRegExp(value) {
 function normalizeDecisionDocument(text) {
 	return text
 		.split('\n')
-		.map((line) => line.replace(/^[ \t]{0,3}>[ \t]?/, ''))
+		.map((line) => line.replace(/^ {0,3}>[ \t]?/, ''))
 		.join('\n')
 		.replace(/\s+/g, ' ')
 		.trim();
@@ -294,9 +318,9 @@ function blockquoteRuns(text) {
 	const runs = [];
 	let current = null;
 	for (const line of text.split('\n')) {
-		if (/^[ \t]{0,3}>/.test(line)) {
+		if (/^ {0,3}>/.test(line)) {
 			current ??= [];
-			current.push(line.replace(/^[ \t]{0,3}>[ \t]?/, ''));
+			current.push(line.replace(/^ {0,3}>[ \t]?/, ''));
 		} else if (current !== null) {
 			runs.push(current.join('\n').replace(/\s+/g, ' ').trim());
 			current = null;
@@ -377,7 +401,8 @@ export function checkPublicationRecord(root, decision) {
 	} catch {
 		text = '';
 	}
-	const document = normalizeDecisionDocument(text);
+	const prose = decisionProse(text);
+	const document = normalizeDecisionDocument(prose);
 	// The quote joins separate owner utterances with ` / `; normalizing
 	// turns it into ONE contiguous string that must appear verbatim —
 	// in order, inside a single blockquote run. Parts scattered across
@@ -387,7 +412,7 @@ export function checkPublicationRecord(root, decision) {
 		.replace(/\s+/g, ' ')
 		.trim();
 	const quoteFound =
-		quoteText.length > 0 && blockquoteRuns(text).some((run) => run.includes(quoteText));
+		quoteText.length > 0 && blockquoteRuns(prose).some((run) => run.includes(quoteText));
 	if (!quoteFound) {
 		findings.push({
 			code: 'L022',

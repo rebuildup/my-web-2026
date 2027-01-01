@@ -188,10 +188,9 @@ numbered list / quote / code / divider / image（source は `file` または
 - `video`（external）は `video` block（URL + caption label）になる。
 - 本文が divider だけ等で実質空なら `empty_body` で拒否する。
 
-権利は `quality/licensing/license-inventory.json` の offline 判定で、
-現状の投入画像はすべて `unrecorded`（ADR-0019 / Issue #811: 公開される。
-確認状態は決定記録の `evidenceStatus` に残り、公開画面への転記は
-しない — Issue #1740 / schema v2）。v1（6 節固定）の snapshot / record は
+権利は `quality/licensing/license-inventory.json` でオフライン判定し、Notion の画像ごとに snapshot の `media[].rights` へ保存する。`recordEvidenceStatus` は画像が1件以上あり全件が `recorded` のときだけ `reviewed`、それ以外は `unreviewed` を返す。旧サイトの公開決定とは分け、確認状態を本文に転記しない（#1740）。
+
+v1（6 節固定）の snapshot / record は
 `portfolio-notion-snapshot.v1` marker で引き続き受理されるが、新規の
 取り込みは常に v2 を書く。
 

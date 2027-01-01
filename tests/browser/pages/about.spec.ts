@@ -133,6 +133,10 @@ test.describe('about — /about page', () => {
 
 	test('links the published contact and directory routes only', async ({ page }) => {
 		await page.goto('/about');
+		await expect(page.getByRole('navigation', { name: '連絡先', exact: true })).toHaveAttribute(
+			'id',
+			'about-contact',
+		);
 		const contact = page.locator('main a[href="/contact"]');
 		await expect(contact).toHaveCount(1);
 		await expect(contact).toContainText('お問い合わせ');

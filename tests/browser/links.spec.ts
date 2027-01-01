@@ -210,19 +210,26 @@ for (const { width, enlarged } of [
 		}
 		// Both rects in one evaluation — the suspended counter tile can
 		// swap in between separate boundingBox() calls and move the row.
-		const identityRects = await footer.locator('a[href="/"]').evaluateAll((links) =>
-			links.map((link) => {
-				const box = link.getBoundingClientRect();
-				return {
-					label: link.getAttribute('aria-label'),
-					x: box.x,
-					y: box.y,
-					width: box.width,
-					height: box.height,
-				};
-			}),
-		);
-		const avatar = identityRects.find((box) => box.label === 'ホーム');
+		await expect(footer.locator('a[href="/"]')).toHaveCount(1);
+		const identityRects = await footer
+			.locator('[data-footer-avatar], a[href="/"]')
+			.evaluateAll((links) =>
+				links.map((link) => {
+					const box = link.getBoundingClientRect();
+					return {
+						label: link.hasAttribute('data-footer-avatar')
+							? 'avatar'
+							: link.getAttribute('aria-label'),
+						x: box.x,
+						y: box.y,
+						width: box.width,
+						height: box.height,
+					};
+				}),
+			);
+		await expect(footer.locator('[data-footer-avatar]')).toHaveAttribute('aria-hidden', 'true');
+		await expect(footer.locator('[data-footer-avatar] > svg')).toHaveCount(1);
+		const avatar = identityRects.find((box) => box.label === 'avatar');
 		const owner = identityRects.find((box) => box.label === 'samuido');
 		if (!avatar || !owner) throw new Error('Expected the footer avatar and owner link');
 		expect([avatar.width, avatar.height]).toEqual(width < 768 ? [48, 48] : [64, 64]);
@@ -315,15 +322,15 @@ test.describe('links — /links inventory', () => {
 		const res = await page.goto('/links');
 		expect(res?.status()).toBe(200);
 
-		await expect(page.locator('h1')).toHaveText('リンク集');
+		await expect(page.locator('h1')).toHaveText('samuidoのリンク集');
+		await expect(page.locator('main a[href="https://x.com/361do_sleep"]')).toContainText(
+			'@361do_sleep',
+		);
+		await expect(page.locator('main a[href="https://x.com/361do_design"]')).toContainText(
+			'@361do_design',
+		);
 
-		// Every declared group renders its rows. The group identity is
-		// `aria-labelledby` on the section, which both presentations
-		// share: the featured on-site row (`SiteCardRow`) and the
-		// external ledger (`LinkGroupSection`, which also carries a
-		// `data-testid` on its `<ul>`). Reading the section keeps the
-		// assertion working for whichever presentation owns the group.
-		for (const group of ['site', 'accounts', 'development', 'games']) {
+		for (const group of ['accounts', 'development', 'games']) {
 			const section = page.locator(`section[aria-labelledby="links-group-${group}"]`);
 			await expect(section).toBeVisible();
 			expect(await section.locator('li').count()).toBeGreaterThan(0);
@@ -360,10 +367,8 @@ test.describe('links — /links inventory', () => {
 		const body = await page.locator('body').innerText();
 		expect(body).not.toMatch(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}/);
 		expect(await page.locator('form').count()).toBe(0);
-		// Contact-shaped requests route to /contact, not to an address.
 		const contact = page.locator('main a[href="/contact"]');
-		await expect(contact).toHaveCount(1);
-		await expect(contact).toContainText('お問い合わせ');
+		await expect(contact).toHaveCount(0);
 		// Issue #1781 — /commission is unpublished this release; the
 		// directory must not link a visitor to a 404.
 		await expect(page.locator('main a[href="/commission"]')).toHaveCount(0);
@@ -376,6 +381,7 @@ test.describe('links — /links inventory', () => {
 			'https://rebuildup.dev/links',
 		);
 		await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'website');
+		await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', /samuido/);
 		await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
 			'content',
 			'https://rebuildup.dev/links',

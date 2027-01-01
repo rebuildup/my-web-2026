@@ -86,7 +86,7 @@ for (const width of [390, 768, 834, 1280, 1440]) {
 					expect(
 						await edges(page.locator('nav[aria-label="Public"] [data-container-variant]').first()),
 					).toEqual(home);
-					expect(await edges(page.locator('nav[aria-label="パンくず"] ol'))).toEqual(home);
+					await expect(page.locator('nav[aria-label="パンくず"]')).toHaveCount(0);
 					const closing = page.locator('[data-page-closing]');
 					await expect(closing.locator('[data-reactions-target]')).toHaveCount(1);
 					const notice = closing.locator('[data-privacy-notice="compact"]');
@@ -112,6 +112,9 @@ for (const width of [390, 768, 834, 1280, 1440]) {
 				);
 			});
 		}
+		await page.goto('/portfolio/reel-2025', { waitUntil: 'domcontentloaded' });
+		expect(await edges(page.locator('nav[aria-label="パンくず"] ol'))).toEqual(home);
+		await expect(page.locator('nav[aria-label="パンくず"] a[href="/portfolio"]')).toBeVisible();
 	});
 }
 

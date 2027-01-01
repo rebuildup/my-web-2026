@@ -280,6 +280,15 @@ describe('the wording is scoped to what the code does', () => {
 		);
 	});
 
+	it('describes the legacy project signature without promising a future write', () => {
+		const signature = entry('current-projects-signature');
+		expect(signature.label.ja).toBe('旧ホームのプロジェクト表示記録');
+		expect(signature.stores.ja).toContain('mw_home_current_projects_v1');
+		expect(signature.stores.en).toContain('mw_home_current_projects_v1');
+		expect(signature.deletion.statement.ja).toContain('現在のホームはこの記録を更新しません');
+		expect(signature.deletion.statement.en).toContain('does not update');
+	});
+
 	it('the cookie transfer sentence is scoped to the identifier', () => {
 		// The subject must be the identifier, not "a page load": a
 		// page load also sends a page_view to GA4, so a load-scoped

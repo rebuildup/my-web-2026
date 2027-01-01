@@ -65,9 +65,11 @@ export function ContactPage({ channels }: { channels: readonly PublicContactChan
 									</Grid>
 								</>
 							)}
-							<p className={css(noteSansMd)}>
-								<TextLink href="/links">リンク集</TextLink>
-							</p>
+							{channels.length === 0 ? (
+								<p className={css(noteSansMd)}>
+									<TextLink href="/links">リンク集</TextLink>
+								</p>
+							) : null}
 						</Stack>
 					</div>
 				</Container>

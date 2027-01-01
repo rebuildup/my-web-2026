@@ -113,7 +113,7 @@ node scripts/migrate/legacy-media.mjs --apply --target=production --execute
 | `portfolio_media` の `is_cover=1` 行数 | 23（media を持つ project と同数） |
 | retire された行 | slug 衝突した行だけ（0 行でもよい） |
 | `GET /portfolio` の掲載件数 | 60（+ 既存の本サイト分の行） |
-| `GET /portfolio/<slug>` | 200、`data-evidence-status="unreviewed"` を含む |
+| `GET /portfolio/<slug>` | 200。公開面に `data-evidence-status` / 権利情報の未確認表示は出ない（Issue #1740 — 状態は記録に残る） |
 | `GET /media/<r2_key>` | 200 / 配信可能 MIME |
 
 ## 5. rollback
@@ -165,7 +165,9 @@ cf r2 object list --bucket-name my-web-2026 --prefix portfolio/   # 出力は op
 - **Notion**: ADR-0018 / Issue #814 の単発書き込みは本 Issue の範囲外。
   この手順は Notion に一切書き込まない。
 - **権利記録**: `quality/licensing/license-inventory.json` は変更しない。
-  未レビューは未レビューのまま公開され、その状態は公開面に表示される。
+  未レビューは未レビューのまま公開される。確認状態は
+  `quality/licensing/license-publication.json`（schema v2）の
+  `evidenceStatus` に残り、公開画面への転記はしない（Issue #1740）。
 - **production の secret**: 値の表示・取得をしない。
 
 ## 7. 関連

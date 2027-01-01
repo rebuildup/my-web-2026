@@ -131,6 +131,8 @@ below remain literal records.
 
 ### Frozen-candidate visual verification (Issue #1731)
 
+#1740: Start with the visitor's decision, not interface inventory. Before reading implementation verdicts, follow whole journeys on desktop and mobile. Compare removing each element with keeping it: retain distinct recovery, direct entry, accessible alternatives, credits and safety. Test both omissions and unnecessary additions that still pass local checks. Show changed decisions with actual before/after images and actions on the existing release PR; partial tests never imply overall acceptance.
+
 Owner decision (2026-12-25), applied to **every** release — patch,
 internal-cleanup and dependency releases included. It distinguishes
 the per-page judgement recorded under #1551 from the judgement of

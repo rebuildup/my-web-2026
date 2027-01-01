@@ -12,7 +12,7 @@
  * file set, not about the directory being non-empty.
  */
 
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import selection from '../../src/i18n/router/publication.json' with { type: 'json' };
@@ -131,6 +131,10 @@ function main() {
 	);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (
+	process.argv[1] &&
+	existsSync(process.argv[1]) &&
+	realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1])
+) {
 	main();
 }

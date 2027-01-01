@@ -3347,6 +3347,15 @@
 				]
 			},
 			{
+				"url": "https://www.youtube.com/watch?v=",
+				"host": "www.youtube.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/portfolio/media/facade.ts"
+				]
+			},
+			{
 				"url": "https://www.youtube.com/watch?v=-_PKhPMXMDY",
 				"host": "www.youtube.com",
 				"kind": "external",
@@ -4300,13 +4309,21 @@
 	"approvedTransition": {
 		"addedPublicUrls": [],
 		"removedPublicUrls": [],
-		"addedExternalUrls": [],
+		"addedExternalUrls": [
+			"https://www.youtube.com/watch?v="
+		],
 		"removedExternalUrls": [],
 		"addedExternalHosts": [],
 		"removedExternalHosts": [],
 		"addedBoundaryPrefixes": [],
 		"removedBoundaryPrefixes": [],
 		"classificationChanges": [],
-		"findings": []
+		"findings": [
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://www.youtube.com/watch?v="
+			}
+		]
 	}
 }

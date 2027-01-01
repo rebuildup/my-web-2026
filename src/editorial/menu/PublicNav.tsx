@@ -81,14 +81,13 @@ export interface PublicNavItem {
 /**
  * Canonical nav roster. Order matters — left-to-right on desktop,
  * top-to-bottom on the compact panel. Order is editorial, not
- * alphabetical: `/` first as the platform entry, `/contact` last as
- * the lowest-friction action, the rest in the hero's discovery order.
+ * alphabetical: `/contact` is last, with discovery destinations first.
  */
 const destinations: readonly PublicNavItem[] = [
-	{ to: '/', labelJa: 'ホーム', labelEn: 'Home' },
 	{ to: '/portfolio', labelJa: 'ポートフォリオ', labelEn: 'Portfolio' },
 	{ to: '/tools', labelJa: 'ツール', labelEn: 'Tools' },
 	{ to: '/about', labelJa: '自己紹介', labelEn: 'About' },
+	{ to: '/links', labelJa: 'リンク集', labelEn: 'Links' },
 	{ to: '/contact', labelJa: 'お問い合わせ', labelEn: 'Contact' },
 	{ to: '/design-system', labelJa: 'デザインシステム', labelEn: 'Design system' },
 ];

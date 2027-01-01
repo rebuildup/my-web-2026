@@ -15,8 +15,8 @@
 | Publicly reachable URLs (surface + Static Assets) | 15 |
 | External hosts | 64 |
 | First-party hosts | 0 |
-| Approved transition | no delta (first record, or unchanged surface) |
-| Verdict of the approved transition | **pass** |
+| Approved transition | 1 finding(s) |
+| Verdict of the approved transition | **review** |
 
 ## Sitemap targets (what this release asks crawlers for)
 
@@ -387,6 +387,7 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://www.youtube.com/@hiyori_hiyoko` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://www.youtube.com/@snzkuo` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://www.youtube.com/@susuyo_soot` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
+| `https://www.youtube.com/watch?v=` | `www.youtube.com` | external | `src/portfolio/media/facade.ts` |
 | `https://www.youtube.com/watch?v=-_PKhPMXMDY` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://www.youtube.com/watch?v=-_uzbG410Cg` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://www.youtube.com/watch?v=6vkz64v4IRc` | `www.youtube.com` | external | `src/portfolio/notion/snapshot.json` |
@@ -495,5 +496,5 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 
 ## Findings in the approved transition
 
-_No findings._
+- **WARN** `W002 external-url-added` External URL added: https://www.youtube.com/watch?v=
 

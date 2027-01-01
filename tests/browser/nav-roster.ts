@@ -8,9 +8,9 @@
  * the React component (and its Panda CSS runtime).
  */
 export const NAV_ROSTER: ReadonlyArray<string> = [
-	'/',
 	'/portfolio',
 	'/tools',
 	'/about',
+	'/links',
 	'/contact',
 ];

@@ -196,6 +196,20 @@ test('mistyped and repeated inputs keep the index usable without inventing a res
 	await expect(page.locator('[data-portfolio-view="all"]')).toBeVisible();
 });
 
+test('an empty all-view search has one reset which restores the published works', async ({
+	page,
+}) => {
+	await page.goto('/portfolio?q=no-work-in-this-collection-9842');
+	await expect(page.getByRole('searchbox', { name: '作品名' })).toHaveValue(
+		'no-work-in-this-collection-9842',
+	);
+	await expect(page.locator('main')).not.toContainText('「no-work-in-this-collection-9842」');
+	await expect(page.getByRole('link', { name: '条件を解除' })).toHaveCount(1);
+	await expect(page.getByRole('link', { name: 'すべての作品に戻る' })).toHaveCount(0);
+	await page.getByRole('link', { name: '条件を解除' }).click();
+	await expect(page.locator('[data-portfolio-view="all"] > li')).toHaveCount(3);
+});
+
 test('Development shows identifiable sources, Video distinguishes a detail from a play control', async ({
 	page,
 }) => {

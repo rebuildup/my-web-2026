@@ -30,7 +30,7 @@
  * `pnpm run build`'s bundle check also read.
  */
 
-import { cpSync, existsSync, readdirSync } from 'node:fs';
+import { cpSync, existsSync, readdirSync, realpathSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { countFiles } from '../lib/files/tree.mjs';
@@ -100,7 +100,11 @@ function main() {
 	);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (
+	process.argv[1] &&
+	existsSync(process.argv[1]) &&
+	realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1])
+) {
 	try {
 		main();
 	} catch (error) {

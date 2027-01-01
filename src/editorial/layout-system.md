@@ -148,6 +148,8 @@ recorded emoji and count immediately on all five reaction surfaces;
 wrap whole chips without shrinking them or adding an expansion step
 (#1813).
 
+#1740: Start with the visitor's decision, not interface inventory. Before reading implementation verdicts, follow whole journeys on desktop and mobile. Compare removing each element with keeping it: retain distinct recovery, direct entry, accessible alternatives, credits and safety. Test both omissions and unnecessary additions that still pass local checks. Show changed decisions with actual before/after images and actions on the existing release PR; partial tests never imply overall acceptance.
+
 ## 3. Section anatomy
 
 ```text

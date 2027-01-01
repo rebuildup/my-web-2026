@@ -114,15 +114,16 @@ export function AboutPage({ data, portrait }: AboutPageProps) {
 					<SkillsList skills={skills} compact />
 				</PageSection>
 				<PageSection id="about-footer-heading" labelledBy="about-contact">
-					<SectionHeading id="about-contact" title="連絡先" />
-					<Cluster gap="3">
-						<ControlLink href="/contact" variant="text">
-							お問い合わせ
-						</ControlLink>
-						<ControlLink href="/links" variant="text">
-							リンク集
-						</ControlLink>
-					</Cluster>
+					<nav id="about-contact" aria-label="連絡先">
+						<Cluster gap="3">
+							<ControlLink href="/contact" variant="text">
+								お問い合わせ
+							</ControlLink>
+							<ControlLink href="/links" variant="text">
+								リンク集
+							</ControlLink>
+						</Cluster>
+					</nav>
 				</PageSection>
 			</main>
 		</>

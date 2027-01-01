@@ -116,8 +116,8 @@ describe('/contact page composition', () => {
 		expect(html).not.toMatch(DAY_COUNT);
 	});
 
-	it('offers a single link to the directory and no commission surface', () => {
-		expect(html.match(/href="\/links"/g)).toHaveLength(1);
+	it('does not offer the directory as another contact method', () => {
+		expect(html).not.toContain('href="/links"');
 		expect(html).not.toContain('href="/commission"');
 		expect(html).not.toContain('制作依頼');
 		// No price, no form: the page routes a conversation, it does not

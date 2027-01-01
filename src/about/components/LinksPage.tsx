@@ -11,11 +11,9 @@ import {
 import { LEDGER_FACE } from '../../editorial/primitives/layout/Flow.tsx';
 import { BrandGlyph, X_PATH } from '../../editorial/primitives/media/BrandGlyph.tsx';
 import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
-import { MAIL_PATH } from '../../editorial/primitives/media/materialSymbolNavPaths.ts';
 import {
 	ARROW_FORWARD_PATH,
 	CODE_BRACKETS_PATH,
-	COMPUTER_PATH,
 	OPEN_IN_NEW_PATH,
 	PUBLIC_PATH,
 	SPORTS_ESPORTS_PATH,
@@ -54,9 +52,6 @@ const BRAND_ICONS: Readonly<Record<string, string>> = {
 };
 
 const SYMBOL_ICONS: Readonly<Record<string, string>> = {
-	// On this site.
-	portfolio: COMPUTER_PATH,
-	contact: MAIL_PATH,
 	// External services without a Simple Icons brand asset.
 	atcoder: CODE_BRACKETS_PATH,
 	gitty: CODE_BRACKETS_PATH,
@@ -99,15 +94,12 @@ function LinkIcon({ link, size = 18 }: { link: AboutLink; size?: number }) {
  * and reaches the page through the route, never through a fetch.
  *
  * The page is a directory in the Home tone (off-white ground, flat
- * `bg.surface` faces, radius md — Issue #1554): the on-site
- * destinations are the featured row, each external group is a shared
+ * `bg.surface` faces, radius md — Issue #1554): each external group is a shared
  * row grammar (icon tile + name) separated by group
  * headings, never by stacked white bands.
  */
 export function LinksPage({ groups }: LinksPageProps) {
 	const visibleGroups = groups.filter((group) => group.links.length > 0);
-	const siteGroup = visibleGroups.find((group) => group.id === 'site');
-	const directoryGroups = visibleGroups.filter((group) => group.id !== 'site');
 	return (
 		<>
 			<SkipLink />
@@ -116,86 +108,18 @@ export function LinksPage({ groups }: LinksPageProps) {
 					<div className={css({ display: 'grid', gap: spaceRamp6to8 })}>
 						<header className={css({ display: 'grid', gap: '2' })}>
 							<h1 lang="ja" className={css(pageTitle)}>
-								リンク集
+								samuidoのリンク集
 							</h1>
 						</header>
 						{visibleGroups.length === 0 ? (
 							<LinksEmptyState />
 						) : (
-							<>
-								{siteGroup ? <SiteCardRow group={siteGroup} /> : null}
-								{directoryGroups.map((group) => (
-									<LinkGroupSection key={group.id} group={group} />
-								))}
-							</>
+							visibleGroups.map((group) => <LinkGroupSection key={group.id} group={group} />)
 						)}
 					</div>
 				</Container>
 			</main>
 		</>
-	);
-}
-
-/**
- * The on-site destinations are the page's featured directory: ONE
- * shared white face (`bg.surface`, radius `md`, no hairline) holding
- * compact rows in the same grammar as the external ledger below
- * (icon tile + title + transition arrow).
- */
-function SiteCardRow({ group }: { group: AboutLinkGroup }) {
-	return (
-		<section aria-labelledby={`links-group-${group.id}`} className={css(gridFlowGap3)}>
-			<GroupHeading group={group} />
-			<ul className={cx(listResetClassName, css(LEDGER_FACE))}>
-				{group.links.map((link) => (
-					<li key={link.id} className={css({ minWidth: '0' })}>
-						<SiteRow link={link} />
-					</li>
-				))}
-			</ul>
-		</section>
-	);
-}
-
-function SiteRow({ link }: { link: AboutLink }) {
-	return (
-		<ControlLink
-			href={link.url}
-			className={css({
-				display: 'flex',
-				alignItems: 'center',
-				gap: '3',
-				minWidth: '0',
-				width: '100%',
-				paddingBlock: '2.5',
-				paddingInline: '2',
-				borderRadius: 'sm',
-				_hover: { backgroundColor: 'bg.subtle' },
-			})}
-		>
-			<span className={iconTileClass}>
-				<LinkIcon link={link} />
-			</span>
-			<span className={css({ display: 'grid', gap: '1', minWidth: '0', flex: '1' })}>
-				<span
-					lang="ja"
-					className={css({
-						fontFamily: 'heading',
-						fontSize: 'md',
-						fontWeight: '700',
-						lineHeight: '1.5',
-						color: 'text.default',
-					})}
-				>
-					{link.title}
-				</span>
-			</span>
-			<MaterialSymbol
-				d={ARROW_FORWARD_PATH}
-				size={16}
-				className={css({ rotate: '-45deg', color: 'text.muted', flexShrink: '0' })}
-			/>
-		</ControlLink>
 	);
 }
 
@@ -273,7 +197,8 @@ const accountPurposes: Readonly<Record<string, string>> = {
 };
 
 function LinkRow({ link }: { link: AboutLink }) {
-	const purpose = accountPurposes[link.id];
+	const purpose =
+		link.id === 'x-tech' || link.id === 'x-design' ? link.description : accountPurposes[link.id];
 	return (
 		<ControlLink
 			href={link.url}
@@ -306,7 +231,9 @@ function LinkRow({ link }: { link: AboutLink }) {
 				>
 					{link.title}
 				</span>
-				{purpose ? <span className={css(noteSansSm)}>{purpose}</span> : null}
+				{purpose ? (
+					<span className={css(noteSansSm, { overflowWrap: 'anywhere' })}>{purpose}</span>
+				) : null}
 			</span>
 			<MaterialSymbol
 				d={link.external ? OPEN_IN_NEW_PATH : ARROW_FORWARD_PATH}

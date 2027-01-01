@@ -273,8 +273,8 @@ export const DATA_LIFECYCLE_ENTRIES = [
 	{
 		id: 'reaction-rows',
 		label: {
-			ja: 'リアクション記録（データベース `reactions`）',
-			en: 'Reaction records (database table `reactions`)',
+			ja: 'リアクション記録',
+			en: 'Reactions',
 		},
 		stores: {
 			ja: '対象キー / 訪問者識別子（上記の Cookie の値）/ API キー ID / 種類 / 値 / 記録時刻。',
@@ -322,8 +322,8 @@ export const DATA_LIFECYCLE_ENTRIES = [
 	{
 		id: 'access',
 		label: {
-			ja: 'アクセスカウンター（`access_counters` / `access_dedup`）',
-			en: 'Access counter (`access_counters` / `access_dedup`)',
+			ja: 'アクセスカウンター',
+			en: 'Access counter',
 		},
 		stores: {
 			ja: '`access_counters`: キー / API キー ID / 件数 / 初訪問・最終訪問時刻（訪問者を識別しない集計値だけ）。`access_dedup`: キー / API キー ID / リクエストごとに発行する一時 UUID / 失効時刻。',
@@ -550,8 +550,8 @@ export const DATA_LIFECYCLE_ENTRIES = [
 	{
 		id: 'admin-auth',
 		label: {
-			ja: '管理者の認証情報（`/admin/**`）— 運営者自身のデータ',
-			en: 'Administrator credentials (`/admin/**`) — the operator’s own data',
+			ja: '管理者の認証情報',
+			en: 'Administrator credentials',
 		},
 		stores: {
 			ja: '運営者自身のメールアドレスとパスワードハッシュ、セッション（有効期間 30 日 / 24 時間ごとに更新。セッション行には接続元 IP アドレスとユーザーエージェント文字列も保存されます）、招待行（メールアドレス・トークンハッシュ・有効期限・受理時刻）。',
@@ -607,8 +607,8 @@ export const DATA_LIFECYCLE_ENTRIES = [
 	{
 		id: 'contact-surface',
 		label: {
-			ja: '問い合わせ（`/contact`）',
-			en: 'Contact (`/contact`)',
+			ja: 'お問い合わせ',
+			en: 'Contact',
 		},
 		stores: {
 			ja: '保存されるものはありません。このページに入力フォームはなく、掲載しているのは公開済みの連絡先リンクだけです。メッセージは送信されません。',
@@ -656,12 +656,12 @@ export const DATA_LIFECYCLE_ENTRIES = [
 	{
 		id: 'current-projects-signature',
 		label: {
-			ja: '現在地セクションの前回表示署名（ブラウザの localStorage `mw_home_current_projects_v1`）',
-			en: 'Current-projects change signature (browser localStorage `mw_home_current_projects_v1`)',
+			ja: '旧ホームのプロジェクト表示記録',
+			en: 'Project display record from the former home page',
 		},
 		stores: {
-			ja: 'ホームの「現在地」に並ぶ各プロジェクトについて、識別子・名称・一行説明・保存された事実（日付・段階・計測値）とその出所を連結した文字列 1 本ずつ。訪問者の識別子、IP、閲覧履歴、端末情報は含みません。導出値（「1 か月」「12 日前」など）は保存しません。',
-			en: 'For each project in the home page’s “現在地” section, one string joining its id, name, one-line description, stored facts (dates, level, measured activity) and where each fact came from. No visitor identifier, IP address, browsing history or device data. Derived values (such as “1 か月” or “12 日前”) are not stored.',
+			ja: 'ブラウザの localStorage `mw_home_current_projects_v1` に、旧ホームの「現在地」に並んだ各プロジェクトの識別子・名称・一行説明・保存された事実（日付・段階・計測値）とその出所を連結した文字列 1 本ずつが残ることがあります。訪問者の識別子、IP、閲覧履歴、端末情報は含みません。導出値（「1 か月」「12 日前」など）は保存していません。',
+			en: 'The browser localStorage key `mw_home_current_projects_v1` may retain a string for each project in the former home page’s “現在地” section, joining its id, name, one-line description, stored facts (dates, level, measured activity) and their sources. No visitor identifier, IP address, browsing history or device data is included. Derived values (such as “1 か月” or “12 日前”) were not stored.',
 		},
 		retention: {
 			kind: 'until-deleted',
@@ -673,15 +673,15 @@ export const DATA_LIFECYCLE_ENTRIES = [
 		deletion: {
 			channel: 'visitor-action',
 			statement: {
-				ja: 'ブラウザのサイトデータ削除で消えます。値は次回の表示時に上書きされるだけなので、削除しなくても表示が壊れることはありません。',
-				en: 'Clearing site data in the browser removes it. It is simply overwritten on the next visit, so the page renders the same whether or not it was deleted.',
+				ja: 'ブラウザのサイトデータ削除で消えます。現在のホームはこの記録を更新しません。',
+				en: 'Clearing site data in the browser removes it. The current home page does not update this record.',
 			},
 		},
 		transfer: {
 			target: 'none',
 			statement: {
-				ja: 'このキーの値はサーバーへ送信されません。読み書きはブラウザ内で完結します。',
-				en: 'The value is never sent to a server. Reading and writing happen entirely in the browser.',
+				ja: 'このキーの値はサーバーへ送信されません。旧ホームでの読み書きはブラウザ内で完結していました。',
+				en: 'The value is never sent to a server. The former home page read and wrote it entirely in the browser.',
 			},
 			senders: [],
 		},
@@ -755,8 +755,8 @@ export const DATA_LIFECYCLE_ENTRIES = [
 	{
 		id: 'discord-presence-snapshot',
 		label: {
-			ja: 'Discord プレゼンススナップショット（D1 `discord_presence_snapshot`、単一行）',
-			en: 'Discord presence snapshot (D1 `discord_presence_snapshot`, single row)',
+			ja: '運営者のDiscordの状態',
+			en: 'Operator’s Discord status',
 		},
 		stores: {
 			ja: '運営者本人の Discord アカウントの最新プレゼンス 1 件分:ステータス（online/idle/dnd/offline/unknown）、カスタムステータスの本文と絵文字、アクティビティ/リッチプレゼンスの名前・詳細・状態・時刻・画像キー・パーティ情報、クライアント種別。メッセージ本文・他のギルド参加者のプレゼンス・トークンは含まれません。',
@@ -806,8 +806,8 @@ export const DATA_LIFECYCLE_ENTRIES = [
 	{
 		id: 'github-activity-snapshot',
 		label: {
-			ja: 'GitHub アクティビティスナップショット（D1 `github_activity_snapshot`、単一行）',
-			en: 'GitHub activity snapshot (D1 `github_activity_snapshot`, single row)',
+			ja: '運営者のGitHubでの活動',
+			en: 'Operator’s GitHub activity',
 		},
 		stores: {
 			ja: '運営者の GitHub アクティビティの最新スナップショット 1 件分:公開リポジトリの名前・URL・直近の活動集計とフィード項目、非公開リポジトリは `private-` に続く12桁の16進文字列による安定 ID（名称は公開しません）と集計値のみ（実名・URL・owner・ブランチ・コミットメッセージ・Issue 本文・ハッシュは含まれません）。訪問者の識別子は含まれません。',

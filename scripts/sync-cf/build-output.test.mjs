@@ -1,5 +1,15 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import {
+	copyFileSync,
+	existsSync,
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	symlinkSync,
+	writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
@@ -51,6 +61,48 @@ describe('countFiles (Issue #247)', () => {
 });
 
 describe('Tool artifact contract (Issue #247)', () => {
+	it('copies a usable tool when the checkout path contains spaces', (t) => {
+		const root = mkdtempSync(join(tmpdir(), 'cf checkout '));
+		t.after(() => rmSync(root, { recursive: true, force: true }));
+		const entry = 'tools/text-counter/app/index.html';
+		const assets = '.cloudflare/output/v0/workers/default/assets';
+		tree(root, { [`dist/client/${entry}`]: 'counter', [`${assets}/index.html`]: 'host' });
+		for (const rel of ['sync-cf/build-output.mjs', 'lib/files/tree.mjs']) {
+			const dest = join(root, 'scripts', rel);
+			mkdirSync(dirname(dest), { recursive: true });
+			copyFileSync(new URL(`../${rel}`, import.meta.url), dest);
+		}
+		const run = spawnSync(process.execPath, [join(root, 'scripts/sync-cf/build-output.mjs')], {
+			encoding: 'utf8',
+			windowsHide: true,
+		});
+		assert.equal(run.status, 0, run.stderr);
+		assert.equal(readFileSync(join(root, assets, entry), 'utf8'), 'counter');
+	});
+
+	it('runs through a symlinked entry point', (t) => {
+		const root = mkdtempSync(join(tmpdir(), 'cf-symlink-'));
+		t.after(() => rmSync(root, { recursive: true, force: true }));
+		const entry = 'tools/text-counter/app/index.html';
+		const assets = '.cloudflare/output/v0/workers/default/assets';
+		tree(root, { [`dist/client/${entry}`]: 'counter', [`${assets}/index.html`]: 'host' });
+		for (const rel of ['sync-cf/build-output.mjs', 'lib/files/tree.mjs']) {
+			const dest = join(root, 'scripts', rel);
+			mkdirSync(dirname(dest), { recursive: true });
+			copyFileSync(new URL(`../${rel}`, import.meta.url), dest);
+		}
+		const link = join(root, 'sync-entry.mjs');
+		try {
+			symlinkSync(join(root, 'scripts/sync-cf/build-output.mjs'), link, 'file');
+		} catch {
+			t.skip('symlinks are not permitted on this host');
+			return;
+		}
+		const run = spawnSync(process.execPath, [link], { encoding: 'utf8', windowsHide: true });
+		assert.equal(run.status, 0, run.stderr);
+		assert.equal(readFileSync(join(root, assets, entry), 'utf8'), 'counter');
+	});
+
 	// The exact shape the deploy artifact must carry for a published
 	// Tool: `<slug>/app/index.html` plus its bundle.
 	const TOOL_FILES = {

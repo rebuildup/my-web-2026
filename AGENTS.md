@@ -367,15 +367,19 @@ home -> privacy (Issue #496 — `src/home/privacy/notice.tsx` renders the
   machine-generated run record is
   `docs/verification/legal/asset-license-review-report.md`.
   **The review is NOT a precondition for publication** (ADR-0019 /
-  Issue #811): the owner decides what is published, and the repository
-  states what it knows on two axes — `evidenceStatus` (`reviewed` /
-  `unreviewed` / `provider-terms` / `inconsistent`) and `publication`.
-  An `unreviewed` asset is published when the owner says so, and the
-  public surface MUST show that it is unreviewed. The gate is
+  Issue #811, decision schema v2 / Issue #1740): the owner decides what
+  is published, and the repository states what it knows on two axes —
+  `evidenceStatus` (`reviewed` / `unreviewed` / `provider-terms` /
+  `inconsistent`) and `publication`. Publication eligibility and the
+  review state are recorded SEPARATELY: each publication the decision
+  scopes carries an explicit `evidenceStatus`, and the state is NOT
+  transcribed onto the public surface — the page carries the work's
+  own sources, credits and conditions instead. The gate is
   fail-visible, not fail-open: the state itself is not an error, but
-  HIDING it is (`L022`, checked against the disclosure declared in
-  `quality/licensing/license-publication.json`). Rights records
-  are never fabricated to make a gate quiet.
+  an unverifiable decision record is (`L022`: the decision's `source`
+  document must exist in-repo and carry the recorded quote and issue,
+  checked against `quality/licensing/license-publication.json`).
+  Rights records are never fabricated to make a gate quiet.
   Byte-level licence evidence for a Tool's own checkout belongs to
   Issue #466 (`src/tools/artifact-inventory.ts`), so the two owners
   never claim the same files.
@@ -676,6 +680,7 @@ candidate instead of once per ticket merge:
   dispatch no longer repeats it, and a push to `main` runs
   `validate:fast` + `cf-typegen:check` + the dedicated build pair for
   the merge commit's Phase B attested bytes.
+  #1740: Start with the visitor's decision, not interface inventory. Before reading implementation verdicts, follow whole journeys on desktop and mobile. Compare removing each element with keeping it: retain distinct recovery, direct entry, accessible alternatives, credits and safety. Test both omissions and unnecessary additions that still pass local checks. Show changed decisions with actual before/after images and actions on the existing release PR; partial tests never imply overall acceptance.
 - **Playwright E2E / viewport / compat / storybook axe**: the release
   PR and PRs labelled `ui-change` (plus a `workflow_dispatch` on a
   non-release branch). Pushes to `main` and freeze dispatches on

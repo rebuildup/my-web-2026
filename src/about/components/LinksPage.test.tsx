@@ -16,7 +16,12 @@ describe('LinksPage', () => {
 
 	it('renders one h1 and the canonical heading', () => {
 		expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
-		expect(html).toContain('リンク集');
+		expect(html).toContain('samuidoのリンク集');
+	});
+
+	it('renders both X account handles', () => {
+		expect(html).toContain('@361do_sleep');
+		expect(html).toContain('@361do_design');
 	});
 
 	it('renders every declared group with its links', () => {
@@ -37,16 +42,9 @@ describe('LinksPage', () => {
 		}
 	});
 
-	it('does not mark internal links as external', () => {
-		for (const link of ABOUT_LINKS.filter((l) => !l.external)) {
-			const anchor = new RegExp(`<a[^>]*href="${escapeRegExp(link.url)}"[^>]*>`);
-			const tag = html.match(anchor)?.[0] ?? '';
-			expect(tag, link.id).not.toContain('target=');
-		}
-	});
-
-	it('routes contact-shaped requests to /contact and publishes no address', () => {
-		expect(html.match(/href="\/contact"/g)).toHaveLength(1);
+	it('does not repeat site navigation or publish an address', () => {
+		expect(html).not.toContain('href="/contact"');
+		expect(html).not.toContain('href="/portfolio"');
 		expect(html).not.toContain('href="/commission"');
 		expect(html).not.toContain('受付休止中');
 		expect(html).toContain('プラグイン・ツールの配布');
@@ -77,7 +75,7 @@ describe('LinksPage empty state', () => {
 			ABOUT_LINK_GROUPS[0],
 		];
 		const html = renderToStaticMarkup(<LinksPage groups={groups} />);
-		expect(html).toContain('links-group-site');
+		expect(html).toContain('links-group-accounts');
 		expect(html).not.toContain('links-group-empty');
 		expect(html).not.toContain('公開しているリンクはまだありません');
 	});

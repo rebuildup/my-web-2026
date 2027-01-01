@@ -298,7 +298,7 @@ export function ViewHeading({
 					>
 						{activeFacets.length
 							? `絞り込み: ${activeFacets.map((f) => FACET_LABEL_JA[f]).join(' / ')}`
-							: '種類で絞り込む'}
+							: '種類を複数選ぶ'}
 					</summary>
 					<div
 						className={css({ display: 'flex', gap: '2', flexWrap: 'wrap', paddingBlockStart: '1' })}
@@ -331,7 +331,6 @@ export function ViewHeading({
 				</details>
 				{filtered ? (
 					<span data-portfolio-filter="" className={css({ overflowWrap: 'anywhere' })}>
-						{search.q ? `「${search.q}」 ` : null}
 						<Link
 							to="/portfolio"
 							activeOptions={{ exact: true, includeSearch: true }}
@@ -363,7 +362,7 @@ export function ViewEmpty({
 				: filtered
 					? '条件に合う作品がありません。'
 					: 'この見方に該当する公開作品はまだありません。'}
-			{view !== 'all' || filtered ? (
+			{view !== 'all' ? (
 				<Link
 					to="/portfolio"
 					activeOptions={{ exact: true, includeSearch: true }}

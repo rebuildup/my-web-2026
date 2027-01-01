@@ -203,9 +203,9 @@ test.describe('seo status contract — browser rendering (#419)', () => {
 		const response = await page.goto('/privacy');
 		expect(response?.status()).toBe(200);
 		expectServed('public-privacy', 200, await page.content());
-		// The notice nests a `details` per store, so the heading summary is
-		// the outer element's direct child.
-		await expect(page.locator('details#data-notice > summary')).toContainText('データと保持期間');
+		await expect(page.locator('#data-notice')).toBeVisible();
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText('データと保持期間');
+		await expect(page.locator('#data-notice details details')).toHaveCount(0);
 	});
 
 	test('public-portfolio-index renders as a normal page', async ({ page }) => {

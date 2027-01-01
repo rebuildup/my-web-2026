@@ -113,20 +113,17 @@ export interface SitemapStaticEntry {
 /**
  * Public static inventory.
  *
- * Membership rule: a page belongs here when it is (a) reachable
- * without authentication, (b) not declared `robots: noindex` by its
- * own `head()`, and (c) linked from the public nav
- * (`PUBLIC_NAV_ITEMS` in `src/editorial/menu/PublicNav.tsx`). Rule
- * (c) is asserted by `src/http/seo/sitemap.test.ts`, which is what
- * makes "a new public page silently missing from the sitemap" a test
- * failure rather than a crawl-time surprise.
+ * Entries are public, indexable pages selected for sitemap discovery.
+ * Home is reachable through the brand link; each shared-menu destination
+ * has an explicit inclusion or exclusion. Visitor navigation alone does
+ * not determine the crawl inventory.
  */
 const staticEntries: readonly SitemapStaticEntry[] = [
 	{
 		path: '/',
 		changefreq: 'weekly',
 		priority: 1.0,
-		reason: 'Platform entry — public, canonical, first item of the public nav.',
+		reason: 'Platform entry — public, canonical, reachable through the brand link.',
 	},
 	{
 		path: '/portfolio',
@@ -227,7 +224,7 @@ export const SITEMAP_EXCLUSIONS: readonly SitemapExclusion[] = [
 		route: '/links',
 		kind: 'route',
 		reason:
-			'Owner-published external-link inventory (Issue #390), linked from /about. It is indexable (`index: crawl`) but intentionally omitted from the sitemap: it is not a destination of the public nav, and its content changes only when the committed link inventory is re-verified.',
+			'Owner-published external-account directory (Issue #390), reachable from the shared menu and /about. It is indexable (`index: crawl`) but intentionally omitted from the sitemap; visitor navigation and crawl discovery are separate decisions.',
 	},
 	{
 		route: '/commission',

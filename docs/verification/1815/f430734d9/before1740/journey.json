@@ -1,0 +1,2201 @@
+[
+  {
+    "width": 390,
+    "steps": [
+      {
+        "name": "entry",
+        "url": "/",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/about",
+          "https://x.com/361do_sleep",
+          "https://x.com/361do_design",
+          "https://github.com/rebuildup",
+          "/portfolio",
+          "/tools",
+          "/links",
+          "/contact",
+          "/portfolio/reel-2025",
+          "/portfolio/ugoita",
+          "/portfolio/ube-kosen-map",
+          "/portfolio/reel-2025",
+          "/portfolio/ugoita",
+          "/portfolio/ube-kosen-map",
+          "/portfolio/reel-2025"
+        ],
+        "media": [
+          [
+            "IMG",
+            660,
+            699
+          ],
+          [
+            "IMG",
+            660,
+            699
+          ],
+          [
+            "IMG",
+            660,
+            699
+          ],
+          [
+            "IMG",
+            660,
+            699
+          ],
+          [
+            "IMG",
+            660,
+            699
+          ],
+          [
+            "IMG",
+            660,
+            699
+          ]
+        ],
+        "first": "samuido\nYusuke Kimura\n時間を溶かしています🫠\n高専4年\n\nWeb制作 / 映像制作 / ツール制作\n\n開発\n映像\nr\ne\nb\nu\ni\nl\nd\nu\np\n作\n品\nを\n見\nる\nW\ne\nb\nツ\nー\nル\nを"
+      },
+      {
+        "name": "home",
+        "url": "/",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/about",
+          "https://x.com/361do_sleep",
+          "https://x.com/361do_design",
+          "https://github.com/rebuildup",
+          "/portfolio",
+          "/tools",
+          "/links",
+          "/contact",
+          "/portfolio/reel-2025",
+          "/portfolio/ugoita",
+          "/portfolio/ube-kosen-map",
+          "/portfolio/reel-2025",
+          "/portfolio/ugoita",
+          "/portfolio/ube-kosen-map",
+          "/portfolio/reel-2025"
+        ],
+        "media": [
+          [
+            "IMG",
+            766,
+            805
+          ],
+          [
+            "IMG",
+            766,
+            805
+          ],
+          [
+            "IMG",
+            766,
+            805
+          ],
+          [
+            "IMG",
+            766,
+            805
+          ],
+          [
+            "IMG",
+            766,
+            805
+          ],
+          [
+            "IMG",
+            766,
+            805
+          ]
+        ],
+        "first": "samuido\nYusuke Kimura\n時間を溶かしています🫠\n高専4年\n\nWeb制作 / 映像制作 / ツール制作\n\n開発\n映像\nr\ne\nb\nu\ni\nl\nd\nu\np\n作\n品\nを\n見\nる\nW\ne\nb\nツ\nー\nル\nを"
+      },
+      {
+        "name": "about",
+        "url": "/about",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio/ube-kosen-map",
+          "/portfolio/reel-2025"
+        ],
+        "media": [
+          [
+            "IMG",
+            371,
+            572
+          ],
+          [
+            "IMG",
+            645,
+            847
+          ],
+          [
+            "IMG",
+            1017,
+            1041
+          ],
+          [
+            "IMG",
+            1017,
+            1041
+          ],
+          [
+            "IMG",
+            1053,
+            1077
+          ],
+          [
+            "IMG",
+            1089,
+            1113
+          ]
+        ],
+        "first": "木村友亮 / Yusuke Kimura\n\n宇部高専 制御情報工学科 本科4年 / developer & creator\n\nWeb アプリや映像を作っています。映像制作で使う After Effects のプラグインや"
+      },
+      {
+        "name": "links",
+        "url": "/links",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio",
+          "/contact",
+          "https://x.com/361do_sleep",
+          "https://x.com/361do_design",
+          "https://github.com/rebuildup",
+          "https://www.linkedin.com/in/yusuke-kimura-835055398/",
+          "https://www.youtube.com/@361do_sleep",
+          "https://discord.gg/qmCGSBmc28",
+          "https://361do.booth.pm/",
+          "https://bsky.app/profile/361do.bsky.social"
+        ],
+        "media": [],
+        "first": "リンク集\nこのサイト\n作品\nお問い合わせ\nアカウント\nX（開発・技術）\nX（映像・デザイン）\nGitHub\nLinkedIn\nYouTube\n映像\nDiscord Server\nBOOTH\nプラグイン・ツールの配布\nBl"
+      },
+      {
+        "name": "destination",
+        "href": "https://361do.booth.pm/",
+        "request": "https://361do.booth.pm/"
+      },
+      {
+        "name": "contact",
+        "url": "/contact",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "https://x.com/361do_sleep",
+          "https://x.com/361do_design",
+          "/links",
+          "https://twitter.com/intent/tweet?text=%E3%81%8A%E5%95%8F%E3%81%84%E5%90%88%E3%82%8F%E3%81%9B%20%2F%20Contact%20%E2%80%94%20rebuildup.dev&url=http%3A%2F%2F127.0.0.1%3A3813%2Fcontact",
+          "https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A3813%2Fcontact",
+          "https://social-plugins.line.me/lineit/share?url=http%3A%2F%2F127.0.0.1%3A3813%2Fcontact",
+          "/privacy#data-notice"
+        ],
+        "media": [],
+        "first": "お問い合わせ\nsamuido の X プロフィール\n\n公開の返信に個人情報や非公開の相談内容を書かないでください。\n\n開発・技術\n@361do_sleep\n映像・デザイン\n@361do_design\n\nリンク集"
+      },
+      {
+        "name": "destination",
+        "href": "https://x.com/361do_design",
+        "request": "https://x.com/361do_design"
+      },
+      {
+        "name": "destination",
+        "href": "https://x.com/361do_sleep",
+        "request": "https://x.com/361do_sleep"
+      },
+      {
+        "name": "list",
+        "url": "/portfolio",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio?facets=develop",
+          "/portfolio?facets=video",
+          "/portfolio?facets=design",
+          "/portfolio?facets=other",
+          "/portfolio",
+          "/portfolio?view=development",
+          "/portfolio?view=video",
+          "/portfolio?view=design",
+          "/portfolio/ube-kosen-map",
+          "/portfolio/reel-2025",
+          "/portfolio/ugoita",
+          "https://twitter.com/intent/tweet?text=Portfolio%20%E2%80%94%20rebuildup.dev&url=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio",
+          "https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio",
+          "https://social-plugins.line.me/lineit/share?url=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio",
+          "/privacy#data-notice"
+        ],
+        "media": [
+          [
+            "IMG",
+            255,
+            353
+          ],
+          [
+            "IMG",
+            255,
+            353
+          ],
+          [
+            "IMG",
+            442,
+            540
+          ],
+          [
+            "IMG",
+            742,
+            824
+          ]
+        ],
+        "first": "制作物\n検\n索\n種類で絞り込む\nすべて\n3\n開発\n1\n映像\n2\nデザイン\n1\n宇部高専キャンパスマップ\n開発 · 立体キャンパス図\nREEL 2025\n映像 · デザイン · 2025\n動いたっ！ イラストアニメーション"
+      },
+      {
+        "name": "video",
+        "url": "/portfolio?view=video",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio?view=video&facets=develop",
+          "/portfolio?view=video&facets=video",
+          "/portfolio?view=video&facets=design",
+          "/portfolio?view=video&facets=other",
+          "/portfolio",
+          "/portfolio?view=development",
+          "/portfolio?view=video",
+          "/portfolio?view=design",
+          "/portfolio/reel-2025",
+          "/portfolio/ugoita"
+        ],
+        "media": [
+          [
+            "IMG",
+            255,
+            457
+          ],
+          [
+            "IMG",
+            551,
+            752
+          ],
+          [
+            "IMG",
+            937,
+            1019
+          ]
+        ],
+        "first": "制作物\n検\n索\n種類で絞り込む\nすべて\n3\n開発\n1\n映像\n2\nデザイン\n1\nREEL 2025\n映像 · デザイン · 2025\n動画と詳細\n動いたっ！ イラストアニメーション\n映像 · 2024\n動画と詳細\n🫠\n1"
+      },
+      {
+        "name": "results",
+        "url": "/portfolio?view=video&q=REEL",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio?view=video&q=REEL&facets=develop",
+          "/portfolio?view=video&q=REEL&facets=video",
+          "/portfolio?view=video&q=REEL&facets=design",
+          "/portfolio?view=video&q=REEL&facets=other",
+          "/portfolio?view=video",
+          "/portfolio?q=REEL",
+          "/portfolio?view=development&q=REEL",
+          "/portfolio?view=video&q=REEL",
+          "/portfolio?view=design&q=REEL",
+          "/portfolio/reel-2025",
+          "https://twitter.com/intent/tweet?text=Portfolio%20%E2%80%94%20rebuildup.dev&url=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio%3Fview%3Dvideo%26q%3DREEL",
+          "https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio%3Fview%3Dvideo%26q%3DREEL",
+          "https://social-plugins.line.me/lineit/share?url=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio%3Fview%3Dvideo%26q%3DREEL",
+          "/privacy#data-notice"
+        ],
+        "media": [
+          [
+            "IMG",
+            255,
+            457
+          ],
+          [
+            "IMG",
+            641,
+            723
+          ]
+        ],
+        "first": "制作物\n検\n索\n種類で絞り込む\n「REEL」 条件を解除\nすべて\n1\n開発\n0\n映像\n1\nデザイン\n1\nREEL 2025\n映像 · デザイン · 2025\n動画と詳細\n🫠\n1\nリ\nア\nク\nシ\nョ\nン\nを\n追\n加\n初回"
+      },
+      {
+        "name": "reel",
+        "url": "/portfolio/reel-2025",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio",
+          "/portfolio"
+        ],
+        "media": [
+          [
+            "IMG",
+            496,
+            698
+          ],
+          [
+            "IFRAME",
+            751,
+            952
+          ]
+        ],
+        "first": "← BACK TO PORTFOLIO\nREEL 2025\n\n2025年に制作した映像作品の総集編。\n\nROLE\n映像作品集の編集\nPERIOD\n2025.12.31 公開\nVideo\nDesign\n\nRIGHTS IN"
+      },
+      {
+        "name": "detail",
+        "url": "/portfolio/reel-2025",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio",
+          "/portfolio"
+        ],
+        "media": [
+          [
+            "IMG",
+            496,
+            698
+          ],
+          [
+            "IFRAME",
+            751,
+            952
+          ]
+        ],
+        "first": "← BACK TO PORTFOLIO\nREEL 2025\n\n2025年に制作した映像作品の総集編。\n\nROLE\n映像作品集の編集\nPERIOD\n2025.12.31 公開\nVideo\nDesign\n\nRIGHTS IN"
+      },
+      {
+        "name": "watch",
+        "url": "/portfolio/reel-2025",
+        "scroll": 108,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/portfolio"
+        ],
+        "media": [
+          [
+            "IMG",
+            388,
+            590
+          ],
+          [
+            "IFRAME",
+            643,
+            844
+          ]
+        ],
+        "first": "← BACK TO PORTFOLIO\nREEL 2025\n\n2025年に制作した映像作品の総集編。\n\nROLE\n映像作品集の編集\nPERIOD\n2025.12.31 公開\nVideo\nDesign\n\nRIGHTS IN"
+      },
+      {
+        "name": "back",
+        "url": "/portfolio?view=video&q=REEL",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio?view=video&q=REEL&facets=develop",
+          "/portfolio?view=video&q=REEL&facets=video",
+          "/portfolio?view=video&q=REEL&facets=design",
+          "/portfolio?view=video&q=REEL&facets=other",
+          "/portfolio?view=video",
+          "/portfolio?q=REEL",
+          "/portfolio?view=development&q=REEL",
+          "/portfolio?view=video&q=REEL",
+          "/portfolio?view=design&q=REEL",
+          "/portfolio/reel-2025",
+          "https://twitter.com/intent/tweet?text=Portfolio%20%E2%80%94%20rebuildup.dev&url=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio%3Fview%3Dvideo%26q%3DREEL",
+          "https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio%3Fview%3Dvideo%26q%3DREEL",
+          "https://social-plugins.line.me/lineit/share?url=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio%3Fview%3Dvideo%26q%3DREEL",
+          "/privacy#data-notice"
+        ],
+        "media": [
+          [
+            "IMG",
+            255,
+            457
+          ],
+          [
+            "IMG",
+            641,
+            723
+          ]
+        ],
+        "first": "制作物\n検\n索\n種類で絞り込む\n「REEL」 条件を解除\nすべて\n1\n開発\n0\n映像\n1\nデザイン\n1\nREEL 2025\n映像 · デザイン · 2025\n動画と詳細\n🫠\n1\nリ\nア\nク\nシ\nョ\nン\nを\n追\n加\n初回"
+      },
+      {
+        "name": "empty",
+        "url": "/portfolio?view=video&q=zz999xxx",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio?view=video&q=zz999xxx&facets=develop",
+          "/portfolio?view=video&q=zz999xxx&facets=video",
+          "/portfolio?view=video&q=zz999xxx&facets=design",
+          "/portfolio?view=video&q=zz999xxx&facets=other",
+          "/portfolio?view=video",
+          "/portfolio?q=zz999xxx",
+          "/portfolio?view=development&q=zz999xxx",
+          "/portfolio?view=video&q=zz999xxx",
+          "/portfolio?view=design&q=zz999xxx",
+          "/portfolio",
+          "https://twitter.com/intent/tweet?text=Portfolio%20%E2%80%94%20rebuildup.dev&url=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio%3Fview%3Dvideo%26q%3Dzz999xxx",
+          "https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio%3Fview%3Dvideo%26q%3Dzz999xxx",
+          "https://social-plugins.line.me/lineit/share?url=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio%3Fview%3Dvideo%26q%3Dzz999xxx",
+          "/privacy#data-notice"
+        ],
+        "media": [
+          [
+            "IMG",
+            412,
+            494
+          ]
+        ],
+        "first": "制作物\n検\n索\n種類で絞り込む\n「zz999xxx」 条件を解除\nすべて\n0\n開発\n0\n映像\n0\nデザイン\n0\n\n条件に合う作品がありません。すべての作品に戻る\n\n🫠\n1\nリ\nア\nク\nシ\nョ\nン\nを\n追\n加\n初回の追加"
+      },
+      {
+        "name": "direct",
+        "url": "/portfolio/ugoita",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio",
+          "/portfolio"
+        ],
+        "media": [
+          [
+            "IMG",
+            585,
+            787
+          ],
+          [
+            "IFRAME",
+            861,
+            1062
+          ]
+        ],
+        "first": "← BACK TO PORTFOLIO\n動いたっ！ イラストアニメーション\n\nAfter Effectsでイラストに動きをつけたアニメーション。\n\nROLE\nイラストのアニメーション制作\nPERIOD\n2024.06.1"
+      },
+      {
+        "name": "parent",
+        "url": "/portfolio",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio?facets=develop",
+          "/portfolio?facets=video",
+          "/portfolio?facets=design",
+          "/portfolio?facets=other",
+          "/portfolio",
+          "/portfolio?view=development",
+          "/portfolio?view=video",
+          "/portfolio?view=design",
+          "/portfolio/ube-kosen-map",
+          "/portfolio/reel-2025",
+          "/portfolio/ugoita",
+          "https://twitter.com/intent/tweet?text=Portfolio%20%E2%80%94%20rebuildup.dev&url=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio",
+          "https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio",
+          "https://social-plugins.line.me/lineit/share?url=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio",
+          "/privacy#data-notice"
+        ],
+        "media": [
+          [
+            "IMG",
+            255,
+            353
+          ],
+          [
+            "IMG",
+            255,
+            353
+          ],
+          [
+            "IMG",
+            442,
+            540
+          ],
+          [
+            "IMG",
+            742,
+            824
+          ]
+        ],
+        "first": "制作物\n検\n索\n種類で絞り込む\nすべて\n3\n開発\n1\n映像\n2\nデザイン\n1\n宇部高専キャンパスマップ\n開発 · 立体キャンパス図\nREEL 2025\n映像 · デザイン · 2025\n動いたっ！ イラストアニメーション"
+      },
+      {
+        "name": "map",
+        "url": "/portfolio/ube-kosen-map",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio",
+          "/portfolio"
+        ],
+        "media": [
+          [
+            "IMG",
+            583,
+            807
+          ],
+          [
+            "IMG",
+            1463,
+            1686
+          ],
+          [
+            "IMG",
+            1760,
+            1984
+          ]
+        ],
+        "first": "← BACK TO PORTFOLIO\n宇部高専キャンパスマップ\n\n宇部高専の構内を2D地図と3Dモデルで探索できるインタラクティブなキャンパスマップ。\n\nROLE\n2D／3Dキャンパスマップの開発\nPERIOD\n202"
+      },
+      {
+        "name": "tools",
+        "url": "/tools",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/tools/text-counter",
+          "https://twitter.com/intent/tweet?text=%E3%83%84%E3%83%BC%E3%83%AB%20%2F%20Tools%20%E2%80%94%20rebuildup.dev&url=http%3A%2F%2F127.0.0.1%3A3813%2Ftools",
+          "https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A3813%2Ftools",
+          "https://social-plugins.line.me/lineit/share?url=http%3A%2F%2F127.0.0.1%3A3813%2Ftools",
+          "/privacy#data-notice"
+        ],
+        "media": [
+          [
+            "IMG",
+            408,
+            490
+          ]
+        ],
+        "first": "ツール\nText Counter\n文字数・行数・段落数・UTF-8のバイト数を確認。\n日本語の単語数は概算です。\nまだ反応はありません。\nリ\nア\nク\nシ\nョ\nン\nを\n追\n加\n初回の追加時に識別用の Cookie を発行し"
+      },
+      {
+        "name": "result",
+        "url": "/tools/text-counter",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [],
+        "media": []
+      },
+      {
+        "name": "privacy",
+        "url": "/privacy",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "#lifecycle-actor-cookie",
+          "#lifecycle-reaction-rows",
+          "#lifecycle-access",
+          "#lifecycle-admin-auth"
+        ],
+        "media": [],
+        "first": "/privacy\n\nデータと保持期間\nData and retention\n\nこのサイトが保存するデータ、保持期間、削除方法、第三者への送信を一覧にしています。\n\n最初に\n要点\n削除について\n\nこのプラットフォームはデー"
+      },
+      {
+        "name": "policy",
+        "url": "/privacy",
+        "scroll": 985,
+        "overflow": 0,
+        "links": [
+          "/",
+          "#lifecycle-visit-trail",
+          "#lifecycle-discord-presence-snapshot",
+          "#lifecycle-github-activity-snapshot",
+          "#lifecycle-analytics-events",
+          "#lifecycle-portfolio-video-embed"
+        ],
+        "media": [],
+        "first": "/privacy\n\nデータと保持期間\nData and retention\n\nこのサイトが保存するデータ、保持期間、削除方法、第三者への送信を一覧にしています。\n\n最初に\n要点\n削除について\n\nこのプラットフォームはデー"
+      },
+      {
+        "name": "notfound",
+        "url": "/portfolio/ido-bata-server-bot",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio",
+          "/about",
+          "/tools",
+          "/contact"
+        ],
+        "media": []
+      }
+    ],
+    "errors": [],
+    "player": "https://www.youtube-nocookie.com/embed/8erghVxQKgg",
+    "restored": true,
+    "toolBack": true
+  },
+  {
+    "width": 1280,
+    "steps": [
+      {
+        "name": "entry",
+        "url": "/",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/about",
+          "https://x.com/361do_sleep",
+          "https://x.com/361do_design",
+          "https://github.com/rebuildup",
+          "/portfolio",
+          "/tools",
+          "/links",
+          "/contact",
+          "/portfolio/reel-2025",
+          "/portfolio/ugoita",
+          "/portfolio/ube-kosen-map",
+          "/portfolio/reel-2025",
+          "/portfolio/ugoita",
+          "/portfolio/ube-kosen-map",
+          "/portfolio/reel-2025"
+        ],
+        "media": [
+          [
+            "IMG",
+            754,
+            808
+          ],
+          [
+            "IMG",
+            754,
+            808
+          ],
+          [
+            "IMG",
+            754,
+            808
+          ],
+          [
+            "IMG",
+            754,
+            808
+          ],
+          [
+            "IMG",
+            754,
+            808
+          ],
+          [
+            "IMG",
+            754,
+            808
+          ]
+        ],
+        "first": "samuido\nYusuke Kimura\n時間を溶かしています🫠\n高専4年\n\nWeb制作 / 映像制作 / ツール制作\n\n開発\n映像\nr\ne\nb\nu\ni\nl\nd\nu\np\n作\n品\nを\n見\nる\nW\ne\nb\nツ\nー\nル\nを"
+      },
+      {
+        "name": "home",
+        "url": "/",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/about",
+          "https://x.com/361do_sleep",
+          "https://x.com/361do_design",
+          "https://github.com/rebuildup",
+          "/portfolio",
+          "/tools",
+          "/links",
+          "/contact"
+        ],
+        "media": [
+          [
+            "IMG",
+            823,
+            877
+          ],
+          [
+            "IMG",
+            823,
+            877
+          ],
+          [
+            "IMG",
+            823,
+            877
+          ],
+          [
+            "IMG",
+            823,
+            877
+          ],
+          [
+            "IMG",
+            823,
+            877
+          ],
+          [
+            "IMG",
+            823,
+            877
+          ]
+        ],
+        "first": "samuido\nYusuke Kimura\n時間を溶かしています🫠\n高専4年\n\nWeb制作 / 映像制作 / ツール制作\n\n開発\n映像\nr\ne\nb\nu\ni\nl\nd\nu\np\n作\n品\nを\n見\nる\nW\ne\nb\nツ\nー\nル\nを"
+      },
+      {
+        "name": "about",
+        "url": "/about",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio",
+          "/tools",
+          "/about",
+          "/contact",
+          "/",
+          "/portfolio/ube-kosen-map",
+          "/portfolio/reel-2025",
+          "/portfolio"
+        ],
+        "media": [
+          [
+            "IMG",
+            386,
+            608
+          ],
+          [
+            "IMG",
+            386,
+            608
+          ],
+          [
+            "IMG",
+            794,
+            818
+          ],
+          [
+            "IMG",
+            794,
+            818
+          ],
+          [
+            "IMG",
+            794,
+            818
+          ],
+          [
+            "IMG",
+            794,
+            818
+          ]
+        ],
+        "first": "木村友亮 / Yusuke Kimura\n\n宇部高専 制御情報工学科 本科4年 / developer & creator\n\nWeb アプリや映像を作っています。映像制作で使う After Effects のプラグインや"
+      },
+      {
+        "name": "links",
+        "url": "/links",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio",
+          "/tools",
+          "/about",
+          "/contact",
+          "/",
+          "/portfolio",
+          "/contact",
+          "https://x.com/361do_sleep",
+          "https://x.com/361do_design",
+          "https://github.com/rebuildup",
+          "https://www.linkedin.com/in/yusuke-kimura-835055398/",
+          "https://www.youtube.com/@361do_sleep",
+          "https://discord.gg/qmCGSBmc28",
+          "https://361do.booth.pm/",
+          "https://bsky.app/profile/361do.bsky.social",
+          "https://zenn.dev/361do_sleep",
+          "https://qiita.com/samuido",
+          "https://atcoder.jp/users/rebuild",
+          "https://gitty-code.com/user/rebuildup",
+          "https://ch.tetr.io/u/samuido",
+          "https://osu.ppy.sh/users/36986836",
+          "https://www.duolingo.com/profile/samuido"
+        ],
+        "media": [],
+        "first": "リンク集\nこのサイト\n作品\nお問い合わせ\nアカウント\nX（開発・技術）\nX（映像・デザイン）\nGitHub\nLinkedIn\nYouTube\n映像\nDiscord Server\nBOOTH\nプラグイン・ツールの配布\nBl"
+      },
+      {
+        "name": "destination",
+        "href": "https://361do.booth.pm/",
+        "request": "https://361do.booth.pm/"
+      },
+      {
+        "name": "contact",
+        "url": "/contact",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio",
+          "/tools",
+          "/about",
+          "/contact",
+          "/",
+          "https://x.com/361do_sleep",
+          "https://x.com/361do_design",
+          "/links",
+          "https://twitter.com/intent/tweet?text=%E3%81%8A%E5%95%8F%E3%81%84%E5%90%88%E3%82%8F%E3%81%9B%20%2F%20Contact%20%E2%80%94%20rebuildup.dev&url=http%3A%2F%2F127.0.0.1%3A3813%2Fcontact",
+          "https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A3813%2Fcontact",
+          "https://social-plugins.line.me/lineit/share?url=http%3A%2F%2F127.0.0.1%3A3813%2Fcontact",
+          "/privacy#data-notice"
+        ],
+        "media": [],
+        "first": "お問い合わせ\nsamuido の X プロフィール\n\n公開の返信に個人情報や非公開の相談内容を書かないでください。\n\n開発・技術\n@361do_sleep\n映像・デザイン\n@361do_design\n\nリンク集"
+      },
+      {
+        "name": "destination",
+        "href": "https://x.com/361do_design",
+        "request": "https://x.com/361do_design"
+      },
+      {
+        "name": "destination",
+        "href": "https://x.com/361do_sleep",
+        "request": "https://x.com/361do_sleep"
+      },
+      {
+        "name": "list",
+        "url": "/portfolio",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio",
+          "/tools",
+          "/about",
+          "/contact",
+          "/",
+          "/portfolio?facets=develop",
+          "/portfolio?facets=video",
+          "/portfolio?facets=design",
+          "/portfolio?facets=other",
+          "/portfolio",
+          "/portfolio?view=development",
+          "/portfolio?view=video",
+          "/portfolio?view=design",
+          "/portfolio/ube-kosen-map",
+          "/portfolio/reel-2025",
+          "/portfolio/ugoita",
+          "https://twitter.com/intent/tweet?text=Portfolio%20%E2%80%94%20rebuildup.dev&url=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio",
+          "https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio",
+          "https://social-plugins.line.me/lineit/share?url=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio",
+          "/privacy#data-notice"
+        ],
+        "media": [
+          [
+            "IMG",
+            262,
+            399
+          ],
+          [
+            "IMG",
+            262,
+            399
+          ],
+          [
+            "IMG",
+            262,
+            399
+          ],
+          [
+            "IMG",
+            562,
+            702
+          ]
+        ],
+        "first": "制作物\n検\n索\n種類で絞り込む\nすべて\n3\n開発\n1\n映像\n2\nデザイン\n1\n宇部高専キャンパスマップ\n開発 · 立体キャンパス図\nREEL 2025\n映像 · デザイン · 2025\n動いたっ！ イラストアニメーション"
+      },
+      {
+        "name": "video",
+        "url": "/portfolio?view=video",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio",
+          "/tools",
+          "/about",
+          "/contact",
+          "/",
+          "/portfolio?view=video&facets=develop",
+          "/portfolio?view=video&facets=video",
+          "/portfolio?view=video&facets=design",
+          "/portfolio?view=video&facets=other",
+          "/portfolio",
+          "/portfolio?view=development",
+          "/portfolio?view=video",
+          "/portfolio?view=design",
+          "/portfolio/reel-2025",
+          "/portfolio/ugoita",
+          "https://twitter.com/intent/tweet?text=Portfolio%20%E2%80%94%20rebuildup.dev&url=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio%3Fview%3Dvideo",
+          "https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio%3Fview%3Dvideo",
+          "https://social-plugins.line.me/lineit/share?url=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio%3Fview%3Dvideo",
+          "/privacy#data-notice"
+        ],
+        "media": [
+          [
+            "IMG",
+            262,
+            543
+          ],
+          [
+            "IMG",
+            262,
+            543
+          ],
+          [
+            "IMG",
+            711,
+            851
+          ]
+        ],
+        "first": "制作物\n検\n索\n種類で絞り込む\nすべて\n3\n開発\n1\n映像\n2\nデザイン\n1\nREEL 2025\n映像 · デザイン · 2025\n動画と詳細\n動いたっ！ イラストアニメーション\n映像 · 2024\n動画と詳細\n🫠\n1"
+      },
+      {
+        "name": "results",
+        "url": "/portfolio?view=video&q=REEL",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio",
+          "/tools",
+          "/about",
+          "/contact",
+          "/",
+          "/portfolio?view=video&q=REEL&facets=develop",
+          "/portfolio?view=video&q=REEL&facets=video",
+          "/portfolio?view=video&q=REEL&facets=design",
+          "/portfolio?view=video&q=REEL&facets=other",
+          "/portfolio?view=video",
+          "/portfolio?q=REEL",
+          "/portfolio?view=development&q=REEL",
+          "/portfolio?view=video&q=REEL",
+          "/portfolio?view=design&q=REEL",
+          "/portfolio/reel-2025",
+          "https://twitter.com/intent/tweet?text=Portfolio%20%E2%80%94%20rebuildup.dev&url=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio%3Fview%3Dvideo%26q%3DREEL",
+          "https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio%3Fview%3Dvideo%26q%3DREEL",
+          "https://social-plugins.line.me/lineit/share?url=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio%3Fview%3Dvideo%26q%3DREEL",
+          "/privacy#data-notice"
+        ],
+        "media": [
+          [
+            "IMG",
+            262,
+            543
+          ],
+          [
+            "IMG",
+            711,
+            851
+          ]
+        ],
+        "first": "制作物\n検\n索\n種類で絞り込む\n「REEL」 条件を解除\nすべて\n1\n開発\n0\n映像\n1\nデザイン\n1\nREEL 2025\n映像 · デザイン · 2025\n動画と詳細\n🫠\n1\nリ\nア\nク\nシ\nョ\nン\nを\n追\n加\n初回"
+      },
+      {
+        "name": "reel",
+        "url": "/portfolio/reel-2025",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio",
+          "/tools",
+          "/about",
+          "/contact",
+          "/",
+          "/portfolio",
+          "/portfolio"
+        ],
+        "media": [
+          [
+            "IMG",
+            516,
+            966
+          ],
+          [
+            "IFRAME",
+            1019,
+            1469
+          ]
+        ],
+        "first": "← BACK TO PORTFOLIO\nREEL 2025\n\n2025年に制作した映像作品の総集編。\n\nROLE\n映像作品集の編集\nPERIOD\n2025.12.31 公開\nVideo\nDesign\n\nRIGHTS IN"
+      },
+      {
+        "name": "detail",
+        "url": "/portfolio/reel-2025",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio",
+          "/tools",
+          "/about",
+          "/contact",
+          "/",
+          "/portfolio",
+          "/portfolio"
+        ],
+        "media": [
+          [
+            "IMG",
+            516,
+            966
+          ],
+          [
+            "IFRAME",
+            1019,
+            1469
+          ]
+        ],
+        "first": "← BACK TO PORTFOLIO\nREEL 2025\n\n2025年に制作した映像作品の総集編。\n\nROLE\n映像作品集の編集\nPERIOD\n2025.12.31 公開\nVideo\nDesign\n\nRIGHTS IN"
+      },
+      {
+        "name": "watch",
+        "url": "/portfolio/reel-2025",
+        "scroll": 768,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio",
+          "/tools",
+          "/about",
+          "/contact",
+          "/portfolio/ube-kosen-map",
+          "/portfolio/ugoita"
+        ],
+        "media": [
+          [
+            "IMG",
+            -252,
+            198
+          ],
+          [
+            "IFRAME",
+            251,
+            701
+          ]
+        ],
+        "first": "← BACK TO PORTFOLIO\nREEL 2025\n\n2025年に制作した映像作品の総集編。\n\nROLE\n映像作品集の編集\nPERIOD\n2025.12.31 公開\nVideo\nDesign\n\nRIGHTS IN"
+      },
+      {
+        "name": "back",
+        "url": "/portfolio?view=video&q=REEL",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio",
+          "/tools",
+          "/about",
+          "/contact",
+          "/",
+          "/portfolio?view=video&q=REEL&facets=develop",
+          "/portfolio?view=video&q=REEL&facets=video",
+          "/portfolio?view=video&q=REEL&facets=design",
+          "/portfolio?view=video&q=REEL&facets=other",
+          "/portfolio?view=video",
+          "/portfolio?q=REEL",
+          "/portfolio?view=development&q=REEL",
+          "/portfolio?view=video&q=REEL",
+          "/portfolio?view=design&q=REEL",
+          "/portfolio/reel-2025",
+          "https://twitter.com/intent/tweet?text=Portfolio%20%E2%80%94%20rebuildup.dev&url=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio%3Fview%3Dvideo%26q%3DREEL",
+          "https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio%3Fview%3Dvideo%26q%3DREEL",
+          "https://social-plugins.line.me/lineit/share?url=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio%3Fview%3Dvideo%26q%3DREEL",
+          "/privacy#data-notice"
+        ],
+        "media": [
+          [
+            "IMG",
+            262,
+            543
+          ],
+          [
+            "IMG",
+            711,
+            851
+          ]
+        ],
+        "first": "制作物\n検\n索\n種類で絞り込む\n「REEL」 条件を解除\nすべて\n1\n開発\n0\n映像\n1\nデザイン\n1\nREEL 2025\n映像 · デザイン · 2025\n動画と詳細\n🫠\n1\nリ\nア\nク\nシ\nョ\nン\nを\n追\n加\n初回"
+      },
+      {
+        "name": "empty",
+        "url": "/portfolio?view=video&q=zz999xxx",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio",
+          "/tools",
+          "/about",
+          "/contact",
+          "/",
+          "/portfolio?view=video&q=zz999xxx&facets=develop",
+          "/portfolio?view=video&q=zz999xxx&facets=video",
+          "/portfolio?view=video&q=zz999xxx&facets=design",
+          "/portfolio?view=video&q=zz999xxx&facets=other",
+          "/portfolio?view=video",
+          "/portfolio?q=zz999xxx",
+          "/portfolio?view=development&q=zz999xxx",
+          "/portfolio?view=video&q=zz999xxx",
+          "/portfolio?view=design&q=zz999xxx",
+          "/portfolio",
+          "https://twitter.com/intent/tweet?text=Portfolio%20%E2%80%94%20rebuildup.dev&url=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio%3Fview%3Dvideo%26q%3Dzz999xxx",
+          "https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio%3Fview%3Dvideo%26q%3Dzz999xxx",
+          "https://social-plugins.line.me/lineit/share?url=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio%3Fview%3Dvideo%26q%3Dzz999xxx",
+          "/privacy#data-notice"
+        ],
+        "media": [
+          [
+            "IMG",
+            377,
+            517
+          ]
+        ],
+        "first": "制作物\n検\n索\n種類で絞り込む\n「zz999xxx」 条件を解除\nすべて\n0\n開発\n0\n映像\n0\nデザイン\n0\n\n条件に合う作品がありません。すべての作品に戻る\n\n🫠\n1\nリ\nア\nク\nシ\nョ\nン\nを\n追\n加\n初回の追加"
+      },
+      {
+        "name": "direct",
+        "url": "/portfolio/ugoita",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio",
+          "/tools",
+          "/about",
+          "/contact",
+          "/",
+          "/portfolio",
+          "/portfolio"
+        ],
+        "media": [
+          [
+            "IMG",
+            516,
+            966
+          ],
+          [
+            "IFRAME",
+            1019,
+            1469
+          ]
+        ],
+        "first": "← BACK TO PORTFOLIO\n動いたっ！ イラストアニメーション\n\nAfter Effectsでイラストに動きをつけたアニメーション。\n\nROLE\nイラストのアニメーション制作\nPERIOD\n2024.06.1"
+      },
+      {
+        "name": "parent",
+        "url": "/portfolio",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio",
+          "/tools",
+          "/about",
+          "/contact",
+          "/",
+          "/portfolio?facets=develop",
+          "/portfolio?facets=video",
+          "/portfolio?facets=design",
+          "/portfolio?facets=other",
+          "/portfolio",
+          "/portfolio?view=development",
+          "/portfolio?view=video",
+          "/portfolio?view=design",
+          "/portfolio/ube-kosen-map",
+          "/portfolio/reel-2025",
+          "/portfolio/ugoita",
+          "https://twitter.com/intent/tweet?text=Portfolio%20%E2%80%94%20rebuildup.dev&url=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio",
+          "https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio",
+          "https://social-plugins.line.me/lineit/share?url=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio",
+          "/privacy#data-notice"
+        ],
+        "media": [
+          [
+            "IMG",
+            262,
+            399
+          ],
+          [
+            "IMG",
+            262,
+            399
+          ],
+          [
+            "IMG",
+            262,
+            399
+          ],
+          [
+            "IMG",
+            562,
+            702
+          ]
+        ],
+        "first": "制作物\n検\n索\n種類で絞り込む\nすべて\n3\n開発\n1\n映像\n2\nデザイン\n1\n宇部高専キャンパスマップ\n開発 · 立体キャンパス図\nREEL 2025\n映像 · デザイン · 2025\n動いたっ！ イラストアニメーション"
+      },
+      {
+        "name": "map",
+        "url": "/portfolio/ube-kosen-map",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio",
+          "/tools",
+          "/about",
+          "/contact",
+          "/",
+          "/portfolio",
+          "/portfolio"
+        ],
+        "media": [
+          [
+            "IMG",
+            545,
+            1045
+          ],
+          [
+            "IMG",
+            1625,
+            2125
+          ],
+          [
+            "IMG",
+            2178,
+            2678
+          ]
+        ],
+        "first": "← BACK TO PORTFOLIO\n宇部高専キャンパスマップ\n\n宇部高専の構内を2D地図と3Dモデルで探索できるインタラクティブなキャンパスマップ。\n\nROLE\n2D／3Dキャンパスマップの開発\nPERIOD\n202"
+      },
+      {
+        "name": "tools",
+        "url": "/tools",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio",
+          "/tools",
+          "/about",
+          "/contact",
+          "/",
+          "/tools/text-counter",
+          "https://twitter.com/intent/tweet?text=%E3%83%84%E3%83%BC%E3%83%AB%20%2F%20Tools%20%E2%80%94%20rebuildup.dev&url=http%3A%2F%2F127.0.0.1%3A3813%2Ftools",
+          "https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A3813%2Ftools",
+          "https://social-plugins.line.me/lineit/share?url=http%3A%2F%2F127.0.0.1%3A3813%2Ftools",
+          "/privacy#data-notice"
+        ],
+        "media": [
+          [
+            "IMG",
+            464,
+            604
+          ]
+        ],
+        "first": "ツール\nText Counter\n文字数・行数・段落数・UTF-8のバイト数を確認。\n日本語の単語数は概算です。\nまだ反応はありません。\nリ\nア\nク\nシ\nョ\nン\nを\n追\n加\n初回の追加時に識別用の Cookie を発行し"
+      },
+      {
+        "name": "result",
+        "url": "/tools/text-counter",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [],
+        "media": []
+      },
+      {
+        "name": "privacy",
+        "url": "/privacy",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio",
+          "/tools",
+          "/about",
+          "/contact",
+          "#lifecycle-actor-cookie",
+          "#lifecycle-reaction-rows",
+          "#lifecycle-access",
+          "#lifecycle-admin-auth",
+          "#lifecycle-contact-surface",
+          "#lifecycle-current-projects-signature",
+          "#lifecycle-visit-trail",
+          "#lifecycle-discord-presence-snapshot",
+          "#lifecycle-analytics-events",
+          "#lifecycle-portfolio-video-embed"
+        ],
+        "media": [],
+        "first": "/privacy\n\nデータと保持期間\nData and retention\n\nこのサイトが保存するデータ、保持期間、削除方法、第三者への送信を一覧にしています。\n\n最初に\n要点\n削除について\n\nこのプラットフォームはデー"
+      },
+      {
+        "name": "policy",
+        "url": "/privacy",
+        "scroll": 699,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio",
+          "/tools",
+          "/about",
+          "/contact",
+          "#lifecycle-access",
+          "#lifecycle-admin-auth",
+          "#lifecycle-contact-surface",
+          "#lifecycle-current-projects-signature",
+          "#lifecycle-visit-trail",
+          "#lifecycle-discord-presence-snapshot",
+          "#lifecycle-github-activity-snapshot"
+        ],
+        "media": [],
+        "first": "/privacy\n\nデータと保持期間\nData and retention\n\nこのサイトが保存するデータ、保持期間、削除方法、第三者への送信を一覧にしています。\n\n最初に\n要点\n削除について\n\nこのプラットフォームはデー"
+      },
+      {
+        "name": "notfound",
+        "url": "/portfolio/ido-bata-server-bot",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio",
+          "/about",
+          "/tools",
+          "/contact"
+        ],
+        "media": []
+      }
+    ],
+    "errors": [],
+    "player": "https://www.youtube-nocookie.com/embed/8erghVxQKgg",
+    "restored": true,
+    "toolBack": true
+  },
+  {
+    "width": 820,
+    "steps": [
+      {
+        "name": "entry",
+        "url": "/",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/about",
+          "https://x.com/361do_sleep",
+          "https://x.com/361do_design",
+          "https://github.com/rebuildup",
+          "/portfolio",
+          "/tools",
+          "/links",
+          "/contact",
+          "/portfolio/reel-2025",
+          "/portfolio/ugoita",
+          "/portfolio/ube-kosen-map",
+          "/portfolio/reel-2025",
+          "/portfolio/ugoita",
+          "/portfolio/ube-kosen-map",
+          "/portfolio/reel-2025"
+        ],
+        "media": [
+          [
+            "IMG",
+            758,
+            812
+          ],
+          [
+            "IMG",
+            758,
+            812
+          ],
+          [
+            "IMG",
+            758,
+            812
+          ],
+          [
+            "IMG",
+            758,
+            812
+          ],
+          [
+            "IMG",
+            758,
+            812
+          ],
+          [
+            "IMG",
+            758,
+            812
+          ]
+        ],
+        "first": "samuido\nYusuke Kimura\n時間を溶かしています🫠\n高専4年\n\nWeb制作 / 映像制作 / ツール制作\n\n開発\n映像\nr\ne\nb\nu\ni\nl\nd\nu\np\n作\n品\nを\n見\nる\nW\ne\nb\nツ\nー\nル\nを"
+      },
+      {
+        "name": "home",
+        "url": "/",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/about",
+          "https://x.com/361do_sleep",
+          "https://x.com/361do_design",
+          "https://github.com/rebuildup",
+          "/portfolio",
+          "/tools",
+          "/links",
+          "/contact"
+        ],
+        "media": [
+          [
+            "IMG",
+            823,
+            877
+          ],
+          [
+            "IMG",
+            823,
+            877
+          ],
+          [
+            "IMG",
+            823,
+            877
+          ],
+          [
+            "IMG",
+            823,
+            877
+          ],
+          [
+            "IMG",
+            823,
+            877
+          ],
+          [
+            "IMG",
+            823,
+            877
+          ]
+        ],
+        "first": "samuido\nYusuke Kimura\n時間を溶かしています🫠\n高専4年\n\nWeb制作 / 映像制作 / ツール制作\n\n開発\n映像\nr\ne\nb\nu\ni\nl\nd\nu\np\n作\n品\nを\n見\nる\nW\ne\nb\nツ\nー\nル\nを"
+      },
+      {
+        "name": "about",
+        "url": "/about",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio",
+          "/tools",
+          "/about",
+          "/contact",
+          "/",
+          "/portfolio/ube-kosen-map",
+          "/portfolio/reel-2025",
+          "/portfolio"
+        ],
+        "media": [
+          [
+            "IMG",
+            386,
+            600
+          ],
+          [
+            "IMG",
+            386,
+            600
+          ],
+          [
+            "IMG",
+            786,
+            810
+          ],
+          [
+            "IMG",
+            786,
+            810
+          ],
+          [
+            "IMG",
+            786,
+            810
+          ],
+          [
+            "IMG",
+            786,
+            810
+          ]
+        ],
+        "first": "木村友亮 / Yusuke Kimura\n\n宇部高専 制御情報工学科 本科4年 / developer & creator\n\nWeb アプリや映像を作っています。映像制作で使う After Effects のプラグインや"
+      },
+      {
+        "name": "links",
+        "url": "/links",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio",
+          "/tools",
+          "/about",
+          "/contact",
+          "/",
+          "/portfolio",
+          "/contact",
+          "https://x.com/361do_sleep",
+          "https://x.com/361do_design",
+          "https://github.com/rebuildup",
+          "https://www.linkedin.com/in/yusuke-kimura-835055398/",
+          "https://www.youtube.com/@361do_sleep",
+          "https://discord.gg/qmCGSBmc28",
+          "https://361do.booth.pm/",
+          "https://bsky.app/profile/361do.bsky.social",
+          "https://zenn.dev/361do_sleep",
+          "https://qiita.com/samuido",
+          "https://atcoder.jp/users/rebuild",
+          "https://gitty-code.com/user/rebuildup",
+          "https://ch.tetr.io/u/samuido",
+          "https://osu.ppy.sh/users/36986836",
+          "https://www.duolingo.com/profile/samuido"
+        ],
+        "media": [],
+        "first": "リンク集\nこのサイト\n作品\nお問い合わせ\nアカウント\nX（開発・技術）\nX（映像・デザイン）\nGitHub\nLinkedIn\nYouTube\n映像\nDiscord Server\nBOOTH\nプラグイン・ツールの配布\nBl"
+      },
+      {
+        "name": "destination",
+        "href": "https://361do.booth.pm/",
+        "request": "https://361do.booth.pm/"
+      },
+      {
+        "name": "contact",
+        "url": "/contact",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio",
+          "/tools",
+          "/about",
+          "/contact",
+          "/",
+          "https://x.com/361do_sleep",
+          "https://x.com/361do_design",
+          "/links",
+          "https://twitter.com/intent/tweet?text=%E3%81%8A%E5%95%8F%E3%81%84%E5%90%88%E3%82%8F%E3%81%9B%20%2F%20Contact%20%E2%80%94%20rebuildup.dev&url=http%3A%2F%2F127.0.0.1%3A3813%2Fcontact",
+          "https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A3813%2Fcontact",
+          "https://social-plugins.line.me/lineit/share?url=http%3A%2F%2F127.0.0.1%3A3813%2Fcontact",
+          "/privacy#data-notice"
+        ],
+        "media": [],
+        "first": "お問い合わせ\nsamuido の X プロフィール\n\n公開の返信に個人情報や非公開の相談内容を書かないでください。\n\n開発・技術\n@361do_sleep\n映像・デザイン\n@361do_design\n\nリンク集"
+      },
+      {
+        "name": "destination",
+        "href": "https://x.com/361do_design",
+        "request": "https://x.com/361do_design"
+      },
+      {
+        "name": "destination",
+        "href": "https://x.com/361do_sleep",
+        "request": "https://x.com/361do_sleep"
+      },
+      {
+        "name": "list",
+        "url": "/portfolio",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio",
+          "/tools",
+          "/about",
+          "/contact",
+          "/",
+          "/portfolio?facets=develop",
+          "/portfolio?facets=video",
+          "/portfolio?facets=design",
+          "/portfolio?facets=other",
+          "/portfolio",
+          "/portfolio?view=development",
+          "/portfolio?view=video",
+          "/portfolio?view=design",
+          "/portfolio/ube-kosen-map",
+          "/portfolio/reel-2025",
+          "/portfolio/ugoita",
+          "https://twitter.com/intent/tweet?text=Portfolio%20%E2%80%94%20rebuildup.dev&url=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio",
+          "https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio",
+          "https://social-plugins.line.me/lineit/share?url=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio",
+          "/privacy#data-notice"
+        ],
+        "media": [
+          [
+            "IMG",
+            262,
+            401
+          ],
+          [
+            "IMG",
+            262,
+            401
+          ],
+          [
+            "IMG",
+            262,
+            401
+          ],
+          [
+            "IMG",
+            564,
+            704
+          ]
+        ],
+        "first": "制作物\n検\n索\n種類で絞り込む\nすべて\n3\n開発\n1\n映像\n2\nデザイン\n1\n宇部高専キャンパスマップ\n開発 · 立体キャンパス図\nREEL 2025\n映像 · デザイン · 2025\n動いたっ！ イラストアニメーション"
+      },
+      {
+        "name": "video",
+        "url": "/portfolio?view=video",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio",
+          "/tools",
+          "/about",
+          "/contact",
+          "/",
+          "/portfolio?view=video&facets=develop",
+          "/portfolio?view=video&facets=video",
+          "/portfolio?view=video&facets=design",
+          "/portfolio?view=video&facets=other",
+          "/portfolio",
+          "/portfolio?view=development",
+          "/portfolio?view=video",
+          "/portfolio?view=design",
+          "/portfolio/reel-2025",
+          "/portfolio/ugoita",
+          "https://twitter.com/intent/tweet?text=Portfolio%20%E2%80%94%20rebuildup.dev&url=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio%3Fview%3Dvideo",
+          "https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio%3Fview%3Dvideo",
+          "https://social-plugins.line.me/lineit/share?url=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio%3Fview%3Dvideo",
+          "/privacy#data-notice"
+        ],
+        "media": [
+          [
+            "IMG",
+            262,
+            473
+          ],
+          [
+            "IMG",
+            262,
+            473
+          ],
+          [
+            "IMG",
+            640,
+            780
+          ]
+        ],
+        "first": "制作物\n検\n索\n種類で絞り込む\nすべて\n3\n開発\n1\n映像\n2\nデザイン\n1\nREEL 2025\n映像 · デザイン · 2025\n動画と詳細\n動いたっ！ イラストアニメーション\n映像 · 2024\n動画と詳細\n🫠\n1"
+      },
+      {
+        "name": "results",
+        "url": "/portfolio?view=video&q=REEL",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio",
+          "/tools",
+          "/about",
+          "/contact",
+          "/",
+          "/portfolio?view=video&q=REEL&facets=develop",
+          "/portfolio?view=video&q=REEL&facets=video",
+          "/portfolio?view=video&q=REEL&facets=design",
+          "/portfolio?view=video&q=REEL&facets=other",
+          "/portfolio?view=video",
+          "/portfolio?q=REEL",
+          "/portfolio?view=development&q=REEL",
+          "/portfolio?view=video&q=REEL",
+          "/portfolio?view=design&q=REEL",
+          "/portfolio/reel-2025",
+          "https://twitter.com/intent/tweet?text=Portfolio%20%E2%80%94%20rebuildup.dev&url=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio%3Fview%3Dvideo%26q%3DREEL",
+          "https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio%3Fview%3Dvideo%26q%3DREEL",
+          "https://social-plugins.line.me/lineit/share?url=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio%3Fview%3Dvideo%26q%3DREEL",
+          "/privacy#data-notice"
+        ],
+        "media": [
+          [
+            "IMG",
+            262,
+            473
+          ],
+          [
+            "IMG",
+            640,
+            780
+          ]
+        ],
+        "first": "制作物\n検\n索\n種類で絞り込む\n「REEL」 条件を解除\nすべて\n1\n開発\n0\n映像\n1\nデザイン\n1\nREEL 2025\n映像 · デザイン · 2025\n動画と詳細\n🫠\n1\nリ\nア\nク\nシ\nョ\nン\nを\n追\n加\n初回"
+      },
+      {
+        "name": "reel",
+        "url": "/portfolio/reel-2025",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio",
+          "/tools",
+          "/about",
+          "/contact",
+          "/",
+          "/portfolio",
+          "/portfolio"
+        ],
+        "media": [
+          [
+            "IMG",
+            516,
+            950
+          ],
+          [
+            "IFRAME",
+            1003,
+            1437
+          ]
+        ],
+        "first": "← BACK TO PORTFOLIO\nREEL 2025\n\n2025年に制作した映像作品の総集編。\n\nROLE\n映像作品集の編集\nPERIOD\n2025.12.31 公開\nVideo\nDesign\n\nRIGHTS IN"
+      },
+      {
+        "name": "detail",
+        "url": "/portfolio/reel-2025",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio",
+          "/tools",
+          "/about",
+          "/contact",
+          "/",
+          "/portfolio",
+          "/portfolio"
+        ],
+        "media": [
+          [
+            "IMG",
+            516,
+            950
+          ],
+          [
+            "IFRAME",
+            1003,
+            1437
+          ]
+        ],
+        "first": "← BACK TO PORTFOLIO\nREEL 2025\n\n2025年に制作した映像作品の総集編。\n\nROLE\n映像作品集の編集\nPERIOD\n2025.12.31 公開\nVideo\nDesign\n\nRIGHTS IN"
+      },
+      {
+        "name": "watch",
+        "url": "/portfolio/reel-2025",
+        "scroll": 744,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio",
+          "/tools",
+          "/about",
+          "/contact",
+          "/portfolio/ube-kosen-map",
+          "/portfolio/ugoita"
+        ],
+        "media": [
+          [
+            "IMG",
+            -228,
+            206
+          ],
+          [
+            "IFRAME",
+            259,
+            693
+          ]
+        ],
+        "first": "← BACK TO PORTFOLIO\nREEL 2025\n\n2025年に制作した映像作品の総集編。\n\nROLE\n映像作品集の編集\nPERIOD\n2025.12.31 公開\nVideo\nDesign\n\nRIGHTS IN"
+      },
+      {
+        "name": "back",
+        "url": "/portfolio?view=video&q=REEL",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio",
+          "/tools",
+          "/about",
+          "/contact",
+          "/",
+          "/portfolio?view=video&q=REEL&facets=develop",
+          "/portfolio?view=video&q=REEL&facets=video",
+          "/portfolio?view=video&q=REEL&facets=design",
+          "/portfolio?view=video&q=REEL&facets=other",
+          "/portfolio?view=video",
+          "/portfolio?q=REEL",
+          "/portfolio?view=development&q=REEL",
+          "/portfolio?view=video&q=REEL",
+          "/portfolio?view=design&q=REEL",
+          "/portfolio/reel-2025",
+          "https://twitter.com/intent/tweet?text=Portfolio%20%E2%80%94%20rebuildup.dev&url=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio%3Fview%3Dvideo%26q%3DREEL",
+          "https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio%3Fview%3Dvideo%26q%3DREEL",
+          "https://social-plugins.line.me/lineit/share?url=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio%3Fview%3Dvideo%26q%3DREEL",
+          "/privacy#data-notice"
+        ],
+        "media": [
+          [
+            "IMG",
+            262,
+            473
+          ],
+          [
+            "IMG",
+            640,
+            780
+          ]
+        ],
+        "first": "制作物\n検\n索\n種類で絞り込む\n「REEL」 条件を解除\nすべて\n1\n開発\n0\n映像\n1\nデザイン\n1\nREEL 2025\n映像 · デザイン · 2025\n動画と詳細\n🫠\n1\nリ\nア\nク\nシ\nョ\nン\nを\n追\n加\n初回"
+      },
+      {
+        "name": "empty",
+        "url": "/portfolio?view=video&q=zz999xxx",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio",
+          "/tools",
+          "/about",
+          "/contact",
+          "/",
+          "/portfolio?view=video&q=zz999xxx&facets=develop",
+          "/portfolio?view=video&q=zz999xxx&facets=video",
+          "/portfolio?view=video&q=zz999xxx&facets=design",
+          "/portfolio?view=video&q=zz999xxx&facets=other",
+          "/portfolio?view=video",
+          "/portfolio?q=zz999xxx",
+          "/portfolio?view=development&q=zz999xxx",
+          "/portfolio?view=video&q=zz999xxx",
+          "/portfolio?view=design&q=zz999xxx",
+          "/portfolio",
+          "https://twitter.com/intent/tweet?text=Portfolio%20%E2%80%94%20rebuildup.dev&url=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio%3Fview%3Dvideo%26q%3Dzz999xxx",
+          "https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio%3Fview%3Dvideo%26q%3Dzz999xxx",
+          "https://social-plugins.line.me/lineit/share?url=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio%3Fview%3Dvideo%26q%3Dzz999xxx",
+          "/privacy#data-notice"
+        ],
+        "media": [
+          [
+            "IMG",
+            377,
+            517
+          ]
+        ],
+        "first": "制作物\n検\n索\n種類で絞り込む\n「zz999xxx」 条件を解除\nすべて\n0\n開発\n0\n映像\n0\nデザイン\n0\n\n条件に合う作品がありません。すべての作品に戻る\n\n🫠\n1\nリ\nア\nク\nシ\nョ\nン\nを\n追\n加\n初回の追加"
+      },
+      {
+        "name": "direct",
+        "url": "/portfolio/ugoita",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio",
+          "/tools",
+          "/about",
+          "/contact",
+          "/",
+          "/portfolio",
+          "/portfolio"
+        ],
+        "media": [
+          [
+            "IMG",
+            516,
+            950
+          ],
+          [
+            "IFRAME",
+            1003,
+            1437
+          ]
+        ],
+        "first": "← BACK TO PORTFOLIO\n動いたっ！ イラストアニメーション\n\nAfter Effectsでイラストに動きをつけたアニメーション。\n\nROLE\nイラストのアニメーション制作\nPERIOD\n2024.06.1"
+      },
+      {
+        "name": "parent",
+        "url": "/portfolio",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio",
+          "/tools",
+          "/about",
+          "/contact",
+          "/",
+          "/portfolio?facets=develop",
+          "/portfolio?facets=video",
+          "/portfolio?facets=design",
+          "/portfolio?facets=other",
+          "/portfolio",
+          "/portfolio?view=development",
+          "/portfolio?view=video",
+          "/portfolio?view=design",
+          "/portfolio/ube-kosen-map",
+          "/portfolio/reel-2025",
+          "/portfolio/ugoita",
+          "https://twitter.com/intent/tweet?text=Portfolio%20%E2%80%94%20rebuildup.dev&url=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio",
+          "https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio",
+          "https://social-plugins.line.me/lineit/share?url=http%3A%2F%2F127.0.0.1%3A3813%2Fportfolio",
+          "/privacy#data-notice"
+        ],
+        "media": [
+          [
+            "IMG",
+            262,
+            401
+          ],
+          [
+            "IMG",
+            262,
+            401
+          ],
+          [
+            "IMG",
+            262,
+            401
+          ],
+          [
+            "IMG",
+            564,
+            704
+          ]
+        ],
+        "first": "制作物\n検\n索\n種類で絞り込む\nすべて\n3\n開発\n1\n映像\n2\nデザイン\n1\n宇部高専キャンパスマップ\n開発 · 立体キャンパス図\nREEL 2025\n映像 · デザイン · 2025\n動いたっ！ イラストアニメーション"
+      },
+      {
+        "name": "map",
+        "url": "/portfolio/ube-kosen-map",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio",
+          "/tools",
+          "/about",
+          "/contact",
+          "/",
+          "/portfolio",
+          "/portfolio"
+        ],
+        "media": [
+          [
+            "IMG",
+            545,
+            1027
+          ],
+          [
+            "IMG",
+            1608,
+            2090
+          ],
+          [
+            "IMG",
+            2143,
+            2626
+          ]
+        ],
+        "first": "← BACK TO PORTFOLIO\n宇部高専キャンパスマップ\n\n宇部高専の構内を2D地図と3Dモデルで探索できるインタラクティブなキャンパスマップ。\n\nROLE\n2D／3Dキャンパスマップの開発\nPERIOD\n202"
+      },
+      {
+        "name": "tools",
+        "url": "/tools",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio",
+          "/tools",
+          "/about",
+          "/contact",
+          "/",
+          "/tools/text-counter",
+          "https://twitter.com/intent/tweet?text=%E3%83%84%E3%83%BC%E3%83%AB%20%2F%20Tools%20%E2%80%94%20rebuildup.dev&url=http%3A%2F%2F127.0.0.1%3A3813%2Ftools",
+          "https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A3813%2Ftools",
+          "https://social-plugins.line.me/lineit/share?url=http%3A%2F%2F127.0.0.1%3A3813%2Ftools",
+          "/privacy#data-notice"
+        ],
+        "media": [
+          [
+            "IMG",
+            435,
+            575
+          ]
+        ],
+        "first": "ツール\nText Counter\n文字数・行数・段落数・UTF-8のバイト数を確認。\n日本語の単語数は概算です。\nまだ反応はありません。\nリ\nア\nク\nシ\nョ\nン\nを\n追\n加\n初回の追加時に識別用の Cookie を発行し"
+      },
+      {
+        "name": "result",
+        "url": "/tools/text-counter",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [],
+        "media": []
+      },
+      {
+        "name": "privacy",
+        "url": "/privacy",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio",
+          "/tools",
+          "/about",
+          "/contact",
+          "#lifecycle-actor-cookie",
+          "#lifecycle-reaction-rows",
+          "#lifecycle-access",
+          "#lifecycle-admin-auth",
+          "#lifecycle-contact-surface",
+          "#lifecycle-current-projects-signature",
+          "#lifecycle-visit-trail",
+          "#lifecycle-discord-presence-snapshot",
+          "#lifecycle-analytics-events",
+          "#lifecycle-portfolio-video-embed"
+        ],
+        "media": [],
+        "first": "/privacy\n\nデータと保持期間\nData and retention\n\nこのサイトが保存するデータ、保持期間、削除方法、第三者への送信を一覧にしています。\n\n最初に\n要点\n削除について\n\nこのプラットフォームはデー"
+      },
+      {
+        "name": "policy",
+        "url": "/privacy",
+        "scroll": 699,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio",
+          "/tools",
+          "/about",
+          "/contact",
+          "#lifecycle-access",
+          "#lifecycle-admin-auth",
+          "#lifecycle-contact-surface",
+          "#lifecycle-current-projects-signature",
+          "#lifecycle-visit-trail",
+          "#lifecycle-discord-presence-snapshot",
+          "#lifecycle-github-activity-snapshot"
+        ],
+        "media": [],
+        "first": "/privacy\n\nデータと保持期間\nData and retention\n\nこのサイトが保存するデータ、保持期間、削除方法、第三者への送信を一覧にしています。\n\n最初に\n要点\n削除について\n\nこのプラットフォームはデー"
+      },
+      {
+        "name": "notfound",
+        "url": "/portfolio/ido-bata-server-bot",
+        "scroll": 0,
+        "overflow": 0,
+        "links": [
+          "/",
+          "/",
+          "/portfolio",
+          "/about",
+          "/tools",
+          "/contact"
+        ],
+        "media": []
+      }
+    ],
+    "errors": [],
+    "player": "https://www.youtube-nocookie.com/embed/8erghVxQKgg",
+    "restored": true,
+    "toolBack": true
+  }
+]

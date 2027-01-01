@@ -1,0 +1,64 @@
+import {chromium,expect} from '@playwright/test';
+import {mkdirSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+const origin='http://127.0.0.1:3813', out=join(import.meta.dirname,process.argv[2]);
+mkdirSync(out,{recursive:true});
+const browser=await chromium.launch({headless:true}), records=[];
+try {
+for(const width of [390,1280,820]){
+ const mobile=width===390;
+ const ctx=await browser.newContext({viewport:{width,height:mobile?844:900},hasTouch:mobile,locale:'ja-JP',serviceWorkers:'block'});
+ const p=await ctx.newPage();p.setDefaultTimeout(8000);
+ const record={width,steps:[],errors:[]};records.push(record);
+ const save=()=>writeFileSync(join(out,'journey.json'),JSON.stringify(records,null,2));
+ const pause=()=>p.waitForTimeout(800);
+ const go=async path=>{await p.goto(origin+path,{waitUntil:'domcontentloaded',timeout:25000});await pause()};
+ const use=async link=>{if(mobile)await link.tap();else {await link.focus();await link.press('Enter')}await pause()};
+ const dest=href=>p.locator(`a[href="${href}"]:visible`).first();
+ const visit=async href=>{await use(dest(href));await expect(p).toHaveURL(origin+href)};
+ const snap=async (name,fullPage=false)=>{
+  const m=await p.evaluate(()=>({url:location.pathname+location.search,scroll:scrollY,overflow:document.documentElement.scrollWidth-innerWidth,links:[...document.querySelectorAll('a')].filter(a=>a.getClientRects().length&&a.getBoundingClientRect().top<innerHeight&&a.getBoundingClientRect().bottom>0).map(a=>a.getAttribute('href')),media:[...document.querySelectorAll('main img,main iframe')].slice(0,6).map(el=>[el.tagName,Math.round(el.getBoundingClientRect().top),Math.round(el.getBoundingClientRect().bottom)]),first:document.querySelector('main')?.innerText.slice(0,110)}));
+  record.steps.push({name,...m});save();
+  await p.screenshot({path:join(out,`${width}-${name}.png`),fullPage,timeout:10000});
+ };
+ const task=async(name,fn)=>{try{await fn()}catch(e){record.errors.push([name,e.message.slice(0,220)]);save()}};
+ const external=async href=>{
+  const waiting=ctx.waitForEvent('request',{predicate:r=>r.isNavigationRequest()&&r.url()===href,timeout:8000}).then(r=>r.url(),()=>null);
+  await use(dest(href));record.steps.push({name:'destination',href,request:await waiting});save();
+  for(const q of ctx.pages())if(q!==p)await q.close();
+ };
+ await ctx.route('**/*',route=>{
+  const r=route.request();
+  if(r.isNavigationRequest()&&!r.url().startsWith(origin+'/')&&!r.url().includes('youtube-nocookie.com/'))return route.fulfill({status:200,body:'',contentType:'text/html'});
+  return route.continue();
+ });
+ await task('identity',async()=>{
+  await go('/');await snap('entry');await p.getByTestId('analytics-consent-deny').click();await pause();await snap('home');
+  await visit('/about');await snap('about',true);await visit('/links');await snap('links',true);await external('https://361do.booth.pm/');
+ });
+ await task('contact',async()=>{
+  await go('/');await visit('/contact');await snap('contact');await external('https://x.com/361do_design');await external('https://x.com/361do_sleep');
+ });
+ await task('video',async()=>{
+  await go('/');await visit('/portfolio');await snap('list');await use(p.locator('nav[aria-label="見方 / Views"] a').filter({hasText:'映像'}));await snap('video');
+  await p.getByRole('searchbox').fill('REEL');await use(p.getByRole('button',{name:'検索',exact:true}));await snap('results');const previous=p.url();
+  await visit('/portfolio/reel-2025');await p.waitForTimeout(2200);await snap('reel');await snap('detail',true);
+  const frame=p.locator('main iframe').first();await frame.scrollIntoViewIfNeeded();await pause();
+  record.player=await frame.getAttribute('src');await snap('watch');
+  await p.goBack({waitUntil:'domcontentloaded'});await pause();await snap('back');record.restored=previous===p.url();
+  await p.getByRole('searchbox').fill('zz999xxx');await use(p.getByRole('button',{name:'検索',exact:true}));await snap('empty');
+ });
+ await task('direct',async()=>{
+  await go('/portfolio/ugoita');await p.waitForTimeout(1800);await snap('direct');await use(p.locator('nav[aria-label="パンくず"] a[href="/portfolio"]').first());await snap('parent');
+ });
+ await task('map',async()=>{await go('/portfolio/ube-kosen-map');await snap('map',true)});
+ await task('tool',async()=>{
+  await go('/');await visit('/tools');await snap('tools');await visit('/tools/text-counter');
+  const f=p.frameLocator('iframe[title="Text Counter Tool"]');await f.locator('textarea').fill('ABC 12\n\n日本');
+  const row=f.getByRole('row').filter({hasText:/Byte Size \(UTF-8\)\s*14 B$/});await expect(row).toBeVisible();await row.scrollIntoViewIfNeeded();await snap('result');await p.goBack({waitUntil:'domcontentloaded'});await pause();record.toolBack=p.url()===origin+'/tools';
+ });
+ await task('privacy',async()=>{await go('/privacy');await snap('privacy');await use(p.locator('details[data-lifecycle-id] > summary').first());await snap('policy')});
+ await task('errors',async()=>{await go('/portfolio/ido-bata-server-bot');await snap('notfound')});
+ save();await ctx.close();
+}
+}finally{await browser.close()}

@@ -1,0 +1,547 @@
+[
+  {
+    "width": 390,
+    "errors": [],
+    "shots": [
+      {
+        "name": "shop-first",
+        "path": "/links",
+        "x": 0,
+        "y": 0,
+        "first": [
+          "作品",
+          "お問い合わせ",
+          "X（開発・技術）",
+          "X（映像・デザイン）"
+        ]
+      },
+      {
+        "name": "shop",
+        "path": "/links",
+        "x": 0,
+        "y": 0,
+        "first": [
+          "作品",
+          "お問い合わせ",
+          "X（開発・技術）",
+          "X（映像・デザイン）"
+        ]
+      },
+      {
+        "name": "navigation",
+        "path": "/links",
+        "x": 0,
+        "y": 0,
+        "first": [
+          "作品",
+          "お問い合わせ",
+          "X（開発・技術）",
+          "X（映像・デザイン）"
+        ]
+      },
+      {
+        "name": "notice",
+        "path": "/privacy",
+        "x": 0,
+        "y": 1202,
+        "first": [
+          "訪問者識別 Cookie mw_actor_id",
+          "リアクション記録（データベース reactions）",
+          "アクセスカウンター（access_counters / ",
+          "管理者の認証情報（/admin/**）— 運営者自身のデ"
+        ]
+      },
+      {
+        "name": "index",
+        "path": "/privacy",
+        "x": 0,
+        "y": 2016,
+        "first": [
+          "訪問者識別 Cookie mw_actor_id",
+          "リアクション記録（データベース reactions）",
+          "アクセスカウンター（access_counters / ",
+          "管理者の認証情報（/admin/**）— 運営者自身のデ"
+        ]
+      },
+      {
+        "name": "analytics",
+        "path": "/privacy",
+        "x": 0,
+        "y": 2016,
+        "first": [
+          "訪問者識別 Cookie mw_actor_id",
+          "リアクション記録（データベース reactions）",
+          "アクセスカウンター（access_counters / ",
+          "管理者の認証情報（/admin/**）— 運営者自身のデ"
+        ]
+      },
+      {
+        "name": "profile",
+        "path": "/",
+        "x": 0,
+        "y": 1218,
+        "first": [
+          "samuido\nYusuke Kimura",
+          "開発",
+          "映像",
+          "r\ne\nb\nu\ni\nl\nd\nu\np"
+        ]
+      },
+      {
+        "name": "footer",
+        "path": "/",
+        "x": 0,
+        "y": 1886,
+        "first": [
+          "samuido\nYusuke Kimura",
+          "開発",
+          "映像",
+          "r\ne\nb\nu\ni\nl\nd\nu\np"
+        ]
+      },
+      {
+        "name": "bio",
+        "path": "/about",
+        "x": 0,
+        "y": 0,
+        "first": [
+          "宇部高専キャンパスマップ\n2D／3Dキャンパスマップの開",
+          "REEL 2025\n映像作品集の編集",
+          "すべての作品を見る",
+          "お問い合わせ"
+        ]
+      },
+      {
+        "name": "none",
+        "path": "/portfolio?q=zz999xxx",
+        "x": 0,
+        "y": 0,
+        "first": [
+          "種類で絞り込む",
+          "",
+          "",
+          ""
+        ]
+      },
+      {
+        "name": "restored",
+        "path": "/portfolio",
+        "x": 0,
+        "y": 0,
+        "first": [
+          "種類で絞り込む",
+          "",
+          "",
+          ""
+        ]
+      },
+      {
+        "name": "player",
+        "path": "/portfolio/reel-2025",
+        "x": 0,
+        "y": 0,
+        "first": [
+          "← BACK TO PORTFOLIO",
+          "← 前の作品\n宇部高専キャンパスマップ",
+          "次の作品 →\n動いたっ！ イラストアニメーション"
+        ]
+      },
+      {
+        "name": "missing",
+        "path": "/",
+        "x": 0,
+        "y": 964,
+        "first": [
+          "samuido\nYusuke Kimura",
+          "開発",
+          "映像",
+          "r\ne\nb\nu\ni\nl\nd\nu\np"
+        ]
+      }
+    ],
+    "actions": [
+      "index",
+      "summary"
+    ],
+    "shop": {
+      "x": 24,
+      "y": 754.578125,
+      "width": 342,
+      "height": 65
+    },
+    "openAfterIndex": false,
+    "consentRestored": true,
+    "homeTargets": 2,
+    "resets": [
+      "条件を解除",
+      "すべての作品に戻る"
+    ],
+    "playerCenter": false,
+    "images": [
+      2048,
+      2048,
+      1440
+    ]
+  },
+  {
+    "width": 1280,
+    "errors": [],
+    "shots": [
+      {
+        "name": "shop-first",
+        "path": "/links",
+        "x": 0,
+        "y": 0,
+        "first": [
+          "作品",
+          "お問い合わせ",
+          "X（開発・技術）",
+          "X（映像・デザイン）"
+        ]
+      },
+      {
+        "name": "shop",
+        "path": "/links",
+        "x": 0,
+        "y": 0,
+        "first": [
+          "作品",
+          "お問い合わせ",
+          "X（開発・技術）",
+          "X（映像・デザイン）"
+        ]
+      },
+      {
+        "name": "navigation",
+        "path": "/links",
+        "x": 0,
+        "y": 0,
+        "first": [
+          "作品",
+          "お問い合わせ",
+          "X（開発・技術）",
+          "X（映像・デザイン）"
+        ]
+      },
+      {
+        "name": "notice",
+        "path": "/privacy",
+        "x": 0,
+        "y": 961,
+        "first": [
+          "訪問者識別 Cookie mw_actor_id",
+          "リアクション記録（データベース reactions）",
+          "アクセスカウンター（access_counters / ",
+          "管理者の認証情報（/admin/**）— 運営者自身のデ"
+        ]
+      },
+      {
+        "name": "index",
+        "path": "/privacy",
+        "x": 0,
+        "y": 1314,
+        "first": [
+          "訪問者識別 Cookie mw_actor_id",
+          "リアクション記録（データベース reactions）",
+          "アクセスカウンター（access_counters / ",
+          "管理者の認証情報（/admin/**）— 運営者自身のデ"
+        ]
+      },
+      {
+        "name": "analytics",
+        "path": "/privacy",
+        "x": 0,
+        "y": 1314,
+        "first": [
+          "訪問者識別 Cookie mw_actor_id",
+          "リアクション記録（データベース reactions）",
+          "アクセスカウンター（access_counters / ",
+          "管理者の認証情報（/admin/**）— 運営者自身のデ"
+        ]
+      },
+      {
+        "name": "profile",
+        "path": "/",
+        "x": 0,
+        "y": 1528,
+        "first": [
+          "samuido\nYusuke Kimura",
+          "開発",
+          "映像",
+          "r\ne\nb\nu\ni\nl\nd\nu\np"
+        ]
+      },
+      {
+        "name": "footer",
+        "path": "/",
+        "x": 0,
+        "y": 1949,
+        "first": [
+          "samuido\nYusuke Kimura",
+          "開発",
+          "映像",
+          "r\ne\nb\nu\ni\nl\nd\nu\np"
+        ]
+      },
+      {
+        "name": "bio",
+        "path": "/about",
+        "x": 0,
+        "y": 0,
+        "first": [
+          "宇部高専キャンパスマップ\n2D／3Dキャンパスマップの開",
+          "REEL 2025\n映像作品集の編集",
+          "すべての作品を見る",
+          "お問い合わせ"
+        ]
+      },
+      {
+        "name": "none",
+        "path": "/portfolio?q=zz999xxx",
+        "x": 0,
+        "y": 0,
+        "first": [
+          "種類で絞り込む",
+          "",
+          "",
+          ""
+        ]
+      },
+      {
+        "name": "restored",
+        "path": "/portfolio",
+        "x": 0,
+        "y": 0,
+        "first": [
+          "種類で絞り込む",
+          "",
+          "",
+          ""
+        ]
+      },
+      {
+        "name": "player",
+        "path": "/portfolio/reel-2025",
+        "x": 0,
+        "y": 0,
+        "first": [
+          "← BACK TO PORTFOLIO",
+          "← 前の作品\n宇部高専キャンパスマップ",
+          "次の作品 →\n動いたっ！ イラストアニメーション"
+        ]
+      },
+      {
+        "name": "missing",
+        "path": "/",
+        "x": 0,
+        "y": 1101,
+        "first": [
+          "samuido\nYusuke Kimura",
+          "開発",
+          "映像",
+          "r\ne\nb\nu\ni\nl\nd\nu\np"
+        ]
+      }
+    ],
+    "actions": [
+      "index",
+      "summary"
+    ],
+    "shop": {
+      "x": 136,
+      "y": 492.5625,
+      "width": 333.328125,
+      "height": 65
+    },
+    "openAfterIndex": false,
+    "consentRestored": true,
+    "homeTargets": 2,
+    "resets": [
+      "条件を解除",
+      "すべての作品に戻る"
+    ],
+    "playerCenter": false,
+    "images": [
+      2048,
+      2048,
+      1440
+    ]
+  },
+  {
+    "width": 320,
+    "errors": [
+      [
+        "recovery",
+        "page.addStyleTag: Framing 'https://www.youtube-nocookie.com/' violates the following report-only Content Security Policy directive: \"frame-src 'self'\". The violation has been logged, but no further action has been taken."
+      ]
+    ],
+    "shots": [
+      {
+        "name": "shop-first",
+        "path": "/links",
+        "x": 0,
+        "y": 0,
+        "first": [
+          "作品",
+          "お問い合わせ",
+          "X（開発・技術）",
+          "X（映像・デザイン）"
+        ]
+      },
+      {
+        "name": "shop",
+        "path": "/links",
+        "x": 0,
+        "y": 0,
+        "first": [
+          "作品",
+          "お問い合わせ",
+          "X（開発・技術）",
+          "X（映像・デザイン）"
+        ]
+      },
+      {
+        "name": "navigation",
+        "path": "/links",
+        "x": 0,
+        "y": 0,
+        "first": [
+          "作品",
+          "お問い合わせ",
+          "X（開発・技術）",
+          "X（映像・デザイン）"
+        ]
+      },
+      {
+        "name": "notice",
+        "path": "/privacy",
+        "x": 0,
+        "y": 4276,
+        "first": [
+          "訪問者識別 Cookie mw_actor_id",
+          "リアクション記録（データベース reactions）",
+          "アクセスカウンター（access_counters / ",
+          "管理者の認証情報（/admin/**）— 運営者自身のデ"
+        ]
+      },
+      {
+        "name": "index",
+        "path": "/privacy",
+        "x": 0,
+        "y": 9393,
+        "first": [
+          "訪問者識別 Cookie mw_actor_id",
+          "リアクション記録（データベース reactions）",
+          "アクセスカウンター（access_counters / ",
+          "管理者の認証情報（/admin/**）— 運営者自身のデ"
+        ]
+      },
+      {
+        "name": "analytics",
+        "path": "/privacy",
+        "x": 0,
+        "y": 9393,
+        "first": [
+          "訪問者識別 Cookie mw_actor_id",
+          "リアクション記録（データベース reactions）",
+          "アクセスカウンター（access_counters / ",
+          "管理者の認証情報（/admin/**）— 運営者自身のデ"
+        ]
+      },
+      {
+        "name": "profile",
+        "path": "/",
+        "x": 0,
+        "y": 1436,
+        "first": [
+          "samuido\nYusuke Kimura",
+          "開発",
+          "映像",
+          "r\ne\nb\nu\ni\nl\nd\nu\np"
+        ]
+      },
+      {
+        "name": "footer",
+        "path": "/",
+        "x": 0,
+        "y": 2620,
+        "first": [
+          "samuido\nYusuke Kimura",
+          "開発",
+          "映像",
+          "r\ne\nb\nu\ni\nl\nd\nu\np"
+        ]
+      },
+      {
+        "name": "bio",
+        "path": "/about",
+        "x": 0,
+        "y": 0,
+        "first": [
+          "宇部高専キャンパスマップ\n2D／3Dキャンパスマップの開",
+          "REEL 2025\n映像作品集の編集",
+          "すべての作品を見る",
+          "お問い合わせ"
+        ]
+      },
+      {
+        "name": "none",
+        "path": "/portfolio?q=zz999xxx",
+        "x": 0,
+        "y": 0,
+        "first": [
+          "種類で絞り込む",
+          "",
+          "",
+          ""
+        ]
+      },
+      {
+        "name": "restored",
+        "path": "/portfolio",
+        "x": 0,
+        "y": 0,
+        "first": [
+          "種類で絞り込む",
+          "",
+          "",
+          ""
+        ]
+      },
+      {
+        "name": "missing",
+        "path": "/",
+        "x": 0,
+        "y": 1441,
+        "first": [
+          "samuido\nYusuke Kimura",
+          "開発",
+          "映像",
+          "r\ne\nb\nu\ni\nl\nd\nu\np"
+        ]
+      }
+    ],
+    "actions": [
+      "index",
+      "summary"
+    ],
+    "shop": {
+      "x": 24,
+      "y": 1383.171875,
+      "width": 272,
+      "height": 152
+    },
+    "openAfterIndex": false,
+    "consentRestored": true,
+    "homeTargets": 2,
+    "resets": [
+      "条件を解除",
+      "すべての作品に戻る"
+    ],
+    "images": [
+      2048,
+      2048,
+      1440
+    ]
+  }
+]

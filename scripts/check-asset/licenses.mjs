@@ -274,20 +274,32 @@ function decisionProse(text) {
 	return text
 		.split(/\r?\n/)
 		.map((line) => {
+			let body = line;
+			let depth = 0;
+			while (/^ {0,3}>[ \t]?/.test(body)) {
+				body = body.replace(/^ {0,3}>[ \t]?/, '');
+				depth++;
+			}
+			if (fence && depth < fence.depth) fence = null;
 			if (fence) {
-				if (fence.test(line)) fence = null;
+				if (depth === fence.depth && fence.end.test(body)) fence = null;
 				return '';
 			}
-			const marker = !comment && /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1];
+			const marker = !comment && /^ {0,3}(`{3,}|~{3,})/.exec(body)?.[1];
 			if (marker) {
-				fence = new RegExp(`^ {0,3}${marker[0]}{${marker.length},}[ \\t]*$`);
+				fence = { depth, end: new RegExp(`^ {0,3}${marker[0]}{${marker.length},}[ \\t]*$`) };
 				return '';
 			}
-			if (comment || line.includes('<!--')) {
-				for (const token of line.match(/<!--|-->/g) ?? []) comment = token === '<!--';
-				return '';
+			let visible = '';
+			let start = 0;
+			while (start < line.length) {
+				const boundary = line.indexOf(comment ? '-->' : '<!--', start);
+				if (boundary === -1) return comment ? visible : visible + line.slice(start);
+				if (!comment) visible += line.slice(start, boundary);
+				start = boundary + (comment ? 3 : 4);
+				comment = !comment;
 			}
-			return line;
+			return visible;
 		})
 		.join('\n');
 }

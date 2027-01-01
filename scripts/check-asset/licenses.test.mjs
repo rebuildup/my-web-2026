@@ -571,6 +571,9 @@ describe('the gate', () => {
 			`${partA} ${partB}\n\nIssue #811\n`,
 			`\`\`\`md\n> ${partA}\n> ${partB}\n\`\`\`\n\nIssue #811\n`,
 			`~~~md\n> ${partA}\n> ${partB}\n~~~\n\nIssue #811\n`,
+			`> ~~~md\n> ${partA}\n> ${partB}\n> ~~~\n\nIssue #811\n`,
+			`> \`\`\`md\n> ${partA}\n> ${partB}\n> \`\`\`\n\nIssue #811\n`,
+			`> ~~~~md\n> ~~~\n> ${partA}\n> ${partB}\n> ~~~~\n\nIssue #811\n`,
 			`<!--\n> ${partA}\n> ${partB}\n-->\n\nIssue #811\n`,
 			`\t> ${partA}\n\t> ${partB}\n\nIssue #811\n`,
 		]) {
@@ -586,7 +589,13 @@ describe('the gate', () => {
 	});
 
 	it('rejects an issue reference found only in a comment or fenced example', () => {
-		for (const issue of ['<!-- Issue #811 -->', '```\nIssue #811\n```', '~~~\nIssue #811\n~~~']) {
+		for (const issue of [
+			'<!-- Issue #811 -->',
+			'```\nIssue #811\n```',
+			'~~~\nIssue #811\n~~~',
+			'> ~~~\n> Issue #811\n> ~~~\n\nprose',
+			'> ```\n> Issue #811\n> ```\n\nprose',
+		]) {
 			const root = makeFixture({
 				'public/icons/one.png': 'bytes',
 				LICENSE: 'MIT fixture\n',
@@ -598,16 +607,36 @@ describe('the gate', () => {
 		}
 	});
 
-	it('accepts a real quotation after a fenced example', () => {
-		const root = makeFixture({
-			'public/icons/one.png': 'bytes',
-			LICENSE: 'MIT fixture\n',
-			'quality/licensing/license-inventory.json': JSON.stringify(recordFor()),
-			'quality/licensing/license-publication.json': JSON.stringify(publicationDecision()),
-			'docs/domain/portfolio/decisions.md': `\`\`\`md\n> example\n\`\`\`\n\n${decisionSourceDoc()}`,
+	for (const [name, document] of [
+		['a fenced example', `\`\`\`md\n> example\n\`\`\`\n\n${decisionSourceDoc()}`],
+		['a quoted fenced example', `> ~~~md\n> example\n> ~~~\n\n${decisionSourceDoc()}`],
+		['an unclosed quoted fence', `> ~~~md\n> example\n\n${decisionSourceDoc()}`],
+		[
+			'comments at the end of quote lines',
+			decisionSourceDoc().replaceAll(/^>.*$/gm, '$& <!-- note -->'),
+		],
+		[
+			'comments between visible characters',
+			decisionSourceDoc()
+				.replace('旧サイト', '旧<!-- first -->サイ<!-- second -->ト')
+				.replace('Issue #811', 'Iss<!-- note -->ue #811'),
+		],
+		[
+			'visible text after a multiline comment',
+			decisionSourceDoc().replace('Issue #811', '<!-- note\n-->Issue #811'),
+		],
+	]) {
+		it(`accepts a real quotation with ${name}`, () => {
+			const root = makeFixture({
+				'public/icons/one.png': 'bytes',
+				LICENSE: 'MIT fixture\n',
+				'quality/licensing/license-inventory.json': JSON.stringify(recordFor()),
+				'quality/licensing/license-publication.json': JSON.stringify(publicationDecision()),
+				'docs/domain/portfolio/decisions.md': document,
+			});
+			assert.equal(runGate([`--root=${root}`]), 0);
 		});
-		assert.equal(runGate([`--root=${root}`]), 0);
-	});
+	}
 
 	it('does not accept a different issue number as the decision issue', () => {
 		const root = makeFixture({

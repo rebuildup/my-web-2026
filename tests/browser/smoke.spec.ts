@@ -365,83 +365,117 @@ test.describe('home page composition', () => {
 		}
 	});
 
-	test('pending covers keep the thumbnail width until the images load', async ({ page }) => {
-		await page.setViewportSize({ width: 390, height: 900 });
-		await page.emulateMedia({ reducedMotion: 'reduce' });
-		let release = () => {};
-		const delayed = new Promise<void>((resolve) => {
-			release = resolve;
-		});
-		await page.route('**/media/portfolio/**', async (route) => {
-			await delayed;
-			await route.fulfill({
-				status: 200,
-				contentType: 'image/svg+xml',
-				body: '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="60"><rect width="80" height="60" fill="green"/></svg>',
+	for (const [width, textSize] of [
+		[390, 100],
+		[320, 200],
+	] as const) {
+		test(`pending covers keep gallery geometry at ${width}px and ${textSize}% text`, async ({
+			page,
+		}) => {
+			await page.setViewportSize({ width, height: width === 320 ? 568 : 844 });
+			await page.emulateMedia({ reducedMotion: 'reduce' });
+			let release = () => {};
+			const delayed = new Promise<void>((resolve) => {
+				release = resolve;
 			});
-		});
-		try {
-			await page.goto('/#works', { waitUntil: 'domcontentloaded' });
-			const { gallery, thumbs } = homeGallery(page);
-			const [first] = homeWorks;
-			const thumbnail = thumbs.getByRole('button', { name: first.title, exact: true });
-			const pending = thumbnail.locator('[data-cover-pending]');
-			await expect(pending).toBeVisible();
-			await expect(pending).toHaveText(first.title.split(' ')[0]);
-			await expect(pending).toHaveAttribute('aria-hidden', 'true');
-			await expect(thumbnail.locator('[data-cover-title]')).toHaveCount(0);
-			await expect(
-				thumbs
-					.getByRole('button', { name: homeWorks[1].title, exact: true })
-					.locator('[data-cover-pending]'),
-			).toHaveText('REEL');
-			await expect(
-				gallery
-					.getByRole('link', { name: first.title, exact: true })
-					.locator('[data-cover-pending]'),
-			).toHaveText(first.title);
-			const before = await thumbnail.evaluate((element) => element.getBoundingClientRect().width);
-			expect(before).toBeGreaterThan(0);
-			await page.evaluate(async () => {
-				document.documentElement.style.fontSize = '200%';
-				await document.fonts.ready;
+			await page.route('**/media/portfolio/**', async (route) => {
+				await delayed;
+				await route.fulfill({
+					status: 200,
+					contentType: 'image/svg+xml',
+					body: '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="60"><rect width="80" height="60" fill="green"/></svg>',
+				});
 			});
-			expect(
-				await thumbs.locator('[data-cover-pending]').evaluateAll((labels) =>
-					labels.every((label) => {
-						const frame = label.closest('[data-work-frame]')?.getBoundingClientRect();
-						const range = document.createRange();
-						range.selectNodeContents(label);
-						return (
-							!!frame &&
-							Array.from(range.getClientRects()).every(
-								(rect) =>
-									rect.left >= frame.left - 1 &&
-									rect.right <= frame.right + 1 &&
-									rect.top >= frame.top - 1 &&
-									rect.bottom <= frame.bottom + 1,
-							)
-						);
-					}),
-				),
-			).toBe(true);
-			release();
-			await expect(pending).toHaveCount(0);
-			await expect
-				.poll(() =>
-					thumbnail
-						.locator('img[alt]')
-						.first()
-						.evaluate((img: HTMLImageElement) => img.naturalWidth),
-				)
-				.toBe(80);
-			const after = await thumbnail.evaluate((element) => element.getBoundingClientRect().width);
-			expect(after).toBeCloseTo(before, 1);
-		} finally {
-			release();
-			await page.unrouteAll({ behavior: 'wait' });
-		}
-	});
+			try {
+				await page.goto('/#works', { waitUntil: 'domcontentloaded' });
+				await page.evaluate(async (size) => {
+					document.documentElement.style.fontSize = `${size}%`;
+					await document.fonts.ready;
+				}, textSize);
+				const { works, gallery, thumbs } = homeGallery(page);
+				const [first] = homeWorks;
+				const thumbnail = thumbs.getByRole('button', { name: first.title, exact: true });
+				const pending = thumbnail.locator('[data-cover-pending]');
+				for (const [index, work] of homeWorks.entries()) {
+					const button = thumbs.getByRole('button', { name: work.title, exact: true });
+					const label = button.locator('[data-cover-pending]');
+					await expect(label).toBeVisible();
+					await expect(label).toHaveText(String(index + 1));
+					await expect(label).toHaveAttribute('aria-hidden', 'true');
+					await expect(button).toHaveAttribute('title', work.title);
+					await expect(button.locator('[data-cover-title]')).toHaveCount(0);
+				}
+				await expect(
+					gallery
+						.getByRole('link', { name: first.title, exact: true })
+						.locator('[data-cover-pending]'),
+				).toHaveText(first.title);
+				await works.evaluate(async (element) => {
+					const finite = element
+						.getAnimations({ subtree: true })
+						.filter((animation) => Number.isFinite(animation.effect?.getComputedTiming().endTime));
+					await Promise.all(finite.map((animation) => animation.finished.catch(() => {})));
+				});
+				const geometry = () =>
+					works.evaluate((element) => {
+						const rail = element.querySelector('[aria-label="作品を選択"]');
+						const caption = element.querySelector('[data-work-caption]');
+						if (!rail || !caption) throw new Error('Missing gallery geometry');
+						const measure = (node: Element) => {
+							const rect = node.getBoundingClientRect();
+							return { top: rect.top + window.scrollY, height: rect.height };
+						};
+						return { rail: measure(rail), caption: measure(caption) };
+					});
+				const before = await thumbnail.evaluate((element) => element.getBoundingClientRect().width);
+				expect(before).toBeGreaterThan(0);
+				const beforeGeometry = await geometry();
+				expect(
+					await thumbs.locator('[data-cover-pending]').evaluateAll((labels) =>
+						labels.every((label) => {
+							const frame = label.closest('[data-work-frame]')?.getBoundingClientRect();
+							const range = document.createRange();
+							range.selectNodeContents(label);
+							return (
+								!!frame &&
+								Array.from(range.getClientRects()).every(
+									(rect) =>
+										rect.left >= frame.left - 1 &&
+										rect.right <= frame.right + 1 &&
+										rect.top >= frame.top - 1 &&
+										rect.bottom <= frame.bottom + 1,
+								)
+							);
+						}),
+					),
+				).toBe(true);
+				release();
+				await expect(pending).toHaveCount(0);
+				await expect
+					.poll(() =>
+						thumbnail
+							.locator('img[alt]')
+							.first()
+							.evaluate((img: HTMLImageElement) => img.naturalWidth),
+					)
+					.toBe(80);
+				const after = await thumbnail.evaluate((element) => element.getBoundingClientRect().width);
+				expect(after).toBeCloseTo(before, 1);
+				const afterGeometry = await geometry();
+				for (const part of ['rail', 'caption'] as const) {
+					for (const dimension of ['top', 'height'] as const) {
+						expect(
+							Math.abs(afterGeometry[part][dimension] - beforeGeometry[part][dimension]),
+							`${part} ${dimension} must remain stable`,
+						).toBeLessThanOrEqual(1);
+					}
+				}
+			} finally {
+				release();
+				await page.unrouteAll({ behavior: 'wait' });
+			}
+		});
+	}
 
 	test('a failed cover retains the full title fallback', async ({ page }) => {
 		const [first] = homeWorks;

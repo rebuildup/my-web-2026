@@ -138,6 +138,14 @@ test.describe('reaction mutation', () => {
 		await page.locator(emojiSelector).first().click();
 		const confirmation = page.getByRole('dialog', { name: 'リアクションを追加しますか？' });
 		await expect(confirmation).toBeVisible();
+		const offset = await confirmation.evaluate((el) => {
+			const r = el.getBoundingClientRect();
+			return Math.max(
+				Math.abs(r.left + r.right - innerWidth),
+				Math.abs(r.top + r.bottom - innerHeight),
+			);
+		});
+		expect(offset).toBeLessThanOrEqual(2);
 		expect(mutations).toHaveLength(0);
 		expect(
 			(await context.cookies()).find((cookie) => cookie.name === 'mw_actor_id'),

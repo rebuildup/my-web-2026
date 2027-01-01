@@ -36,7 +36,10 @@ export function ReactionStorageConfirmation({
 				cancel();
 			}}
 			className={css({
+				margin: 'auto',
 				maxWidth: 'min(28rem, calc(100% - 2rem))',
+				maxHeight: '80dvh',
+				overflowY: 'auto',
 				padding: '5',
 				borderRadius: 'md',
 				borderWidth: '1px',

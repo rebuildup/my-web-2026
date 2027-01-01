@@ -15,6 +15,7 @@ import {
 	PAGE_MEASURE_GRID,
 	gridFlowGap3,
 	rowWrapGap2,
+	singleTrackFlow,
 	spaceRamp4to6,
 } from '../editorial/primitives/layout/Flow.tsx';
 import { AccountMark } from '../editorial/primitives/media/AccountMark.tsx';
@@ -1574,7 +1575,7 @@ function HomeRoute() {
 				<section
 					id="github"
 					aria-labelledby="github-heading"
-					className={css(gridFlowGap3, { gridTemplateColumns: 'minmax(0, 1fr)' })}
+					className={css(gridFlowGap3, singleTrackFlow)}
 				>
 					{/* Native picture dimensions reserve the bands even without JS.
 					    A direct visit must never depend on a hero animation finishing. */}

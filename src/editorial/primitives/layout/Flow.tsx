@@ -314,6 +314,7 @@ export const vStackGap2Shrink = css.raw({
 
 /** A grid whose children flow one per row (no declared tracks), 12px gap. */
 export const gridFlowGap3 = css.raw({ display: 'grid', gap: '3' });
+export const singleTrackFlow = css.raw({ gridTemplateColumns: 'minmax(0, 1fr)' });
 
 /**
  * Responsive spacing ramps: the value, not the property. `spaceSection`

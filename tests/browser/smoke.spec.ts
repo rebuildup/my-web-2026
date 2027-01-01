@@ -402,6 +402,29 @@ test.describe('home page composition', () => {
 			).toHaveText(first.title);
 			const before = await thumbnail.evaluate((element) => element.getBoundingClientRect().width);
 			expect(before).toBeGreaterThan(0);
+			await page.evaluate(async () => {
+				document.documentElement.style.fontSize = '200%';
+				await document.fonts.ready;
+			});
+			expect(
+				await thumbs.locator('[data-cover-pending]').evaluateAll((labels) =>
+					labels.every((label) => {
+						const frame = label.closest('[data-work-frame]')?.getBoundingClientRect();
+						const range = document.createRange();
+						range.selectNodeContents(label);
+						return (
+							!!frame &&
+							Array.from(range.getClientRects()).every(
+								(rect) =>
+									rect.left >= frame.left - 1 &&
+									rect.right <= frame.right + 1 &&
+									rect.top >= frame.top - 1 &&
+									rect.bottom <= frame.bottom + 1,
+							)
+						);
+					}),
+				),
+			).toBe(true);
 			release();
 			await expect(pending).toHaveCount(0);
 			await expect

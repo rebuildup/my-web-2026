@@ -9,6 +9,7 @@ export function ReactionStorageConfirmation({
 	onCancel,
 }: { glyph: string; onConfirm: () => void; onCancel: () => void }) {
 	const dialog = useRef<HTMLDialogElement>(null);
+	const heading = useRef<HTMLHeadingElement>(null);
 	const title = useId();
 	const description = useId();
 	useEffect(() => {
@@ -16,6 +17,8 @@ export function ReactionStorageConfirmation({
 		const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
 		if (!element) return;
 		element.showModal();
+		heading.current?.focus({ preventScroll: true });
+		element.scrollTop = 0;
 		return () => {
 			const restorePrevious = element.contains(document.activeElement);
 			if (element.open) element.close();
@@ -37,10 +40,10 @@ export function ReactionStorageConfirmation({
 			}}
 			className={css({
 				margin: 'auto',
-				maxWidth: 'min(28rem, calc(100% - 2rem))',
+				maxWidth: 'min(28rem, calc(100% - 24px))',
 				maxHeight: '80dvh',
 				overflowY: 'auto',
-				padding: '5',
+				padding: 'min(5vw, 1.25rem)',
 				borderRadius: 'md',
 				borderWidth: '1px',
 				borderStyle: 'solid',
@@ -51,7 +54,9 @@ export function ReactionStorageConfirmation({
 				'&::backdrop': { backgroundColor: 'bg.scrim' },
 			})}
 		>
-			<h2 id={title}>リアクションを追加しますか？</h2>
+			<h2 ref={heading} id={title} tabIndex={-1}>
+				リアクションを追加しますか？
+			</h2>
 			<p id={description}>{REACTION_STORAGE.message}</p>
 			<a href={REACTION_STORAGE.href}>記録について詳しく見る</a>
 			<div className={css({ display: 'flex', flexWrap: 'wrap', gap: '2', marginBlockStart: '4' })}>

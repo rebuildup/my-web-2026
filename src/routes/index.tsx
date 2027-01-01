@@ -944,6 +944,7 @@ function WorkCover({ work, thumbnail = false }: { work: HomeWork; thumbnail?: bo
 			objectFit: thumbnail ? 'cover' : 'contain',
 		}),
 	} as const;
+	const pendingLabel = thumbnail ? work.title.split(' ')[0] : work.title;
 	return (
 		<>
 			{loaded !== work.cover ? (
@@ -951,8 +952,9 @@ function WorkCover({ work, thumbnail = false }: { work: HomeWork; thumbnail?: bo
 					data-cover-pending=""
 					aria-hidden="true"
 					className={css(noteSansSm, {
-						position: 'absolute',
+						position: thumbnail ? 'relative' : 'absolute',
 						inset: '0',
+						zIndex: thumbnail ? '1' : undefined,
 						display: 'flex',
 						alignItems: 'center',
 						justifyContent: 'center',
@@ -961,21 +963,7 @@ function WorkCover({ work, thumbnail = false }: { work: HomeWork; thumbnail?: bo
 						textWrap: 'pretty',
 					})}
 				>
-					<span
-						className={
-							thumbnail
-								? css({
-										minWidth: '0',
-										maxWidth: '100%',
-										overflow: 'hidden',
-										textOverflow: 'ellipsis',
-										whiteSpace: 'nowrap',
-									})
-								: undefined
-						}
-					>
-						{thumbnail ? work.title.split(' ')[0] : work.title}
-					</span>
+					{pendingLabel}
 				</span>
 			) : null}
 			<img
@@ -1243,6 +1231,11 @@ function WorkThumbnail({
 					flex: 'none',
 					width: 'var(--thumb)',
 					aspectRatio: '4 / 3',
+					'&:has([data-cover-pending])': {
+						aspectRatio: 'auto',
+						minHeight: 'calc(var(--thumb) * 0.75)',
+						alignSelf: 'center',
+					},
 					'&:has([data-cover-title])': {
 						opacity: 1,
 						width: 'max-content',
@@ -1285,6 +1278,16 @@ function WorkThumbnail({
 						display: 'grid',
 						placeItems: 'center',
 						paddingInline: '2',
+					},
+					'&:has([data-cover-pending])': {
+						display: 'grid',
+						alignItems: 'center',
+						height: 'auto',
+						minHeight: 'calc(var(--thumb) * 0.75)',
+						'& > img, & > [data-work-color]': {
+							position: 'absolute',
+							inset: '0',
+						},
 					},
 					width: '100%',
 					height: '100%',

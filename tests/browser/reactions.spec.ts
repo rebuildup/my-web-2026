@@ -296,7 +296,12 @@ test.describe('reaction mutation', () => {
 		const title = await selected.getAttribute('title');
 		expect(title).toBeTruthy();
 		await context.clearCookies();
+		await page.setViewportSize({ width: 320, height: 568 });
 		await page.reload();
+		await page.evaluate(async () => {
+			document.documentElement.style.fontSize = '200%';
+			await document.fonts.ready;
+		});
 		const sameChip = card.locator(`[title="${title}"]`);
 		await expect(sameChip).toHaveCount(1);
 		await expect(sameChip).toHaveAttribute('aria-pressed', 'false');
@@ -307,11 +312,38 @@ test.describe('reaction mutation', () => {
 		});
 		await sameChip.click();
 		await expect(dialog).toBeVisible();
+		const heading = dialog.getByRole('heading', { name: 'リアクションを追加しますか？' });
+		await expect(heading).toBeFocused();
+		expect(
+			await dialog.evaluate((element) => {
+				const heading = element.querySelector('h2');
+				if (!heading) return false;
+				const outer = element.getBoundingClientRect();
+				const inner = heading.getBoundingClientRect();
+				return element.scrollTop === 0 && inner.top >= outer.top && inner.bottom <= outer.bottom;
+			}),
+		).toBe(true);
 		expect(mutations).toHaveLength(0);
 		expect(
 			(await context.cookies()).find((cookie) => cookie.name === 'mw_actor_id'),
 		).toBeUndefined();
-		await dialog.getByRole('button', { name: 'やめる' }).click();
+		await page.keyboard.press('Tab');
+		await expect(dialog.getByRole('link', { name: '記録について詳しく見る' })).toBeFocused();
+		await page.keyboard.press('Tab');
+		await expect(dialog.getByRole('button', { name: /を追加する$/ })).toBeFocused();
+		await page.keyboard.press('Tab');
+		const cancel = dialog.getByRole('button', { name: 'やめる' });
+		await expect(cancel).toBeFocused();
+		expect(
+			await cancel.evaluate((element) => {
+				const dialog = element.closest('dialog');
+				if (!dialog) return false;
+				const outer = dialog.getBoundingClientRect();
+				const inner = element.getBoundingClientRect();
+				return inner.top >= outer.top && inner.bottom <= outer.bottom;
+			}),
+		).toBe(true);
+		await page.keyboard.press('Enter');
 		await expect(sameChip).toBeFocused();
 		expect(mutations).toHaveLength(0);
 		await sameChip.click();

@@ -846,7 +846,15 @@ function ReactionCard({ target, children }: { target: string; children: ReactNod
 			{home ? (
 				children
 			) : (
-				<div className={css({ flex: '1 1 12rem', minWidth: '0' })}>{children}</div>
+				<div
+					className={css({
+						flex: '1 1 12rem',
+						minWidth: '0',
+						minHeight: { base: '2.625rem', md: '8' },
+					})}
+				>
+					{children}
+				</div>
 			)}
 			<div
 				className={
@@ -883,8 +891,6 @@ function ReactionStatus({ loading = false }: { loading?: boolean }) {
 			className={css(noteSansSm, {
 				display: 'flex',
 				alignItems: 'center',
-				// The empty message wraps beside the picker on narrow screens.
-				// Reserve both lines so Back cannot clamp the saved scroll offset.
 				minHeight: { base: '2.625rem', md: '8' },
 				margin: '0',
 			})}

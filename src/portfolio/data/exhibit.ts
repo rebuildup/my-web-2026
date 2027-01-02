@@ -108,6 +108,28 @@ export function articleRepo(project: PortfolioProject): string | null {
 		: null;
 }
 
+export function articleReadme(project: PortfolioProject): string | null {
+	const repo = project.links.find((link) => {
+		const match = /^https:\/\/github\.com\/rebuildup\/([\w.-]+)$/.exec(link.url);
+		return (
+			link.kind === 'repo' &&
+			match &&
+			match[1] !== '.' &&
+			!match[1].includes('..') &&
+			!reviewedDestination(link.url)?.notice
+		);
+	});
+	if (!repo) return null;
+	const url = `${repo.url}/blob/main/README.md`;
+	return project.bodyBlocks?.some(
+		(block) =>
+			block.type === 'list' &&
+			block.items.some((item) => /^\[README[^\]\r\n]*\]\(([^)\r\n]+)\)$/i.exec(item)?.[1] === url),
+	)
+		? url
+		: null;
+}
+
 const renamedSources = new Map<string, string>([
 	['https://github.com/rebuildup/herdr-t3', 'hoxay'],
 	['https://github.com/rebuildup/herdr-plugins', 'hoxay-plugins'],

@@ -27,6 +27,7 @@ import {
 	pageTitle,
 } from '../../../editorial/primitives/type/shared-styles.ts';
 import {
+	articleReadme,
 	articleRepo,
 	reviewedDestination,
 	workIntroduction,
@@ -120,7 +121,7 @@ function destination(link: PortfolioLink): string | null {
 	if (url.href === 'https://rebuildup.github.io/') return '公開サイト（API キーが必要）';
 	if (url.hostname === 'github.com' && url.pathname.includes('/releases')) return 'リリース';
 	if (link.kind === 'repo')
-		return url.hostname === 'github.com' ? 'GitHub' : link.label || LINK_LABEL.repo;
+		return url.hostname === 'github.com' ? 'ソースコード（GitHub）' : link.label || LINK_LABEL.repo;
 	if (
 		[
 			'https://rebuildup.dev/',
@@ -135,7 +136,9 @@ function destination(link: PortfolioLink): string | null {
 
 function rowLinks(project: PortfolioProject) {
 	const seen = new Set<string>();
+	const readme = articleReadme(project);
 	const result = project.links.flatMap((link) => {
+		if (link.url === readme) return [];
 		const reviewed = reviewedDestination(link.url);
 		if (reviewed?.notice) return [];
 		const label = reviewed?.label ?? destination(link);
@@ -145,8 +148,10 @@ function rowLinks(project: PortfolioProject) {
 		seen.add(target.url);
 		return [target];
 	});
+	if (readme && !seen.has(readme) && !reviewedDestination(readme)?.notice)
+		result.unshift({ label: 'README（機能・利用方法）', url: readme });
 	const repo = articleRepo(project);
-	if (repo && !seen.has(repo)) result.push({ label: 'GitHub', url: repo });
+	if (repo && !seen.has(repo)) result.push({ label: 'ソースコード（GitHub）', url: repo });
 	return result;
 }
 
@@ -833,14 +838,6 @@ function DevelopRow({ project, index }: { project: PortfolioProject; index: numb
 							{project.title}
 						</ControlLink>
 					</h2>
-					<p className={css(bodySansMd, { margin: '0', color: 'text.muted' })}>
-						{workIntroduction(project)}
-					</p>
-					{technologies.length > 0 ? (
-						<p className={css(noteSansSm, { margin: '0' })}>
-							制作時の技術　{technologies.join(' / ')}
-						</p>
-					) : null}
 					{links.length > 0 ? (
 						<Cluster as="ul" gap="3" className={listResetClassName}>
 							{links.map((link) => (
@@ -864,6 +861,14 @@ function DevelopRow({ project, index }: { project: PortfolioProject; index: numb
 								</li>
 							))}
 						</Cluster>
+					) : null}
+					<p className={css(bodySansMd, { margin: '0', color: 'text.muted' })}>
+						{workIntroduction(project)}
+					</p>
+					{technologies.length > 0 ? (
+						<p className={css(noteSansSm, { margin: '0' })}>
+							制作時の技術　{technologies.join(' / ')}
+						</p>
 					) : null}
 				</Stack>
 			</div>

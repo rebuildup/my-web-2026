@@ -1162,7 +1162,8 @@ function WorkCaption({ work }: { work: HomeWork }) {
 									gap: '1',
 									flexShrink: '0',
 									minWidth: '9',
-									height: '9',
+									minHeight: '9',
+									maxWidth: '100%',
 									paddingInline: '2',
 									borderRadius: 'md',
 									fontSize: 'sm',
@@ -1186,7 +1187,10 @@ function WorkCaption({ work }: { work: HomeWork }) {
 									<span
 										className={css({
 											display: showLabelOnMobile ? 'block' : { base: 'none', lg: 'block' },
+											minWidth: '0',
 											overflow: 'hidden',
+											whiteSpace: 'normal',
+											textWrap: 'balance',
 										})}
 									>
 										<LinkLabel text={label} />

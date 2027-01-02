@@ -238,7 +238,9 @@ test.describe('seo status contract — browser rendering (#419)', () => {
 		const response = await page.goto(REPEATED_FILTER_PATH);
 		expect(response?.status()).toBe(200);
 		expectServed('portfolio-repeated-facets', 200, await page.content());
-		await expect(page.locator('main summary').filter({ hasText: '映像 / デザイン' })).toBeVisible();
+		await expect(page.getByText(/絞り込み: 映像 \/ デザイン/)).toBeVisible();
+		await expect(page.locator('main a[data-selected]')).toHaveCount(2);
+		await expect(page.locator('nav[aria-label="見方 / Views"]')).toHaveCount(0);
 		await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
 			'href',
 			'https://rebuildup.dev/portfolio',

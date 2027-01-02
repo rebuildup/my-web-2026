@@ -902,7 +902,7 @@ function ReactionCard({
 							</summary>
 							{target === 'contact-page' ? (
 								<p className={css(noteSansSm, { marginBlock: '2' })}>
-									本人への連絡は上のプロフィールから。ここではページのURLを共有します。
+									ここではページのURLを共有します。本人への連絡には使えません。
 								</p>
 							) : null}
 							<PageShareRow />

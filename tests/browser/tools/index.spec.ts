@@ -229,7 +229,8 @@ test('the embedded counter matches the text and byte counts advertised by the di
 test('direct mobile entry keeps counts beside the editor', async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto('/tools/text-counter');
-	await page.getByTestId('analytics-consent-deny').click();
+	// The embeddable Tool shell suppresses the consent panel by design
+	// (Issue #1748); an unset visitor is already non-measuring.
 	const frame = page.frameLocator('iframe[title="Text Counter Tool"]');
 	const editor = frame.getByRole('textbox', { name: '入力テキスト' });
 	await editor.fill('ABC 12\n\n日本');

@@ -1,0 +1,29 @@
+{
+  "commit": "1853773f9",
+  "environment": "local vite preview of the pushed head, local D1 seed (portfolio skeleton, no GitHub snapshot rows)",
+  "viewport": "390x844",
+  "consentEntry": {
+    "present": 1,
+    "ariaLabel": "解析の設定",
+    "insideNavOrHeader": true,
+    "panelVisibleAfterClick": true
+  },
+  "reactionAdd": {
+    "ariaLabel": "リアクションを追加",
+    "svgCount": 1,
+    "visibleText": ""
+  },
+  "portfolioShare": {
+    "unfilteredClosingShare": "表示中の一覧を共有",
+    "filteredPage": {
+      "resultSideSummary": "絞り込み結果を共有",
+      "closingShareAbsent": true,
+      "disclosureOpens": true
+    },
+    "emptyFiltered": {
+      "resultSideSummary": 0,
+      "closingShare": 0,
+      "reactionControlRemains": 1
+    }
+  }
+}

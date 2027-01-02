@@ -388,7 +388,7 @@ function Entry({
 	project,
 	view,
 	index,
-}: { project: PortfolioProject; view: Exclude<PortfolioView, 'development'>; index: number }) {
+}: { project: PortfolioProject; view: 'all' | 'video'; index: number }) {
 	const cover = coverOf(project);
 	const summary = workIntroduction(project);
 	const context = view === 'all' ? workPurpose(project) : undefined;
@@ -417,7 +417,7 @@ function Entry({
 					media={cover}
 					loading={index === 0 ? 'eager' : 'lazy'}
 					deferOffscreen={index >= (view === 'all' ? 8 : 4)}
-					frameAspectRatio={view === 'design' ? undefined : '16 / 9'}
+					frameAspectRatio="16 / 9"
 					withCaption={false}
 					className={css({ borderRadius: 'sm', overflow: 'hidden' })}
 				/>
@@ -449,6 +449,52 @@ function Entry({
 				</span>
 			) : null}
 		</ControlLink>
+	);
+}
+
+function DesignWork({ project, index }: { project: PortfolioProject; index: number }) {
+	const cover = coverOf(project);
+	const summary = workIntroduction(project);
+	return (
+		<div
+			className={css({
+				display: 'grid',
+				gap: '1.5',
+				minWidth: '0',
+				overflowWrap: 'anywhere',
+			})}
+		>
+			{cover?.url ? (
+				<a
+					href={cover.url}
+					aria-label={`${project.title}を拡大`}
+					className={css({ display: 'block', borderRadius: 'sm', _focusVisible: focusRing })}
+				>
+					<PortfolioMediaFigure
+						media={cover}
+						loading={index === 0 ? 'eager' : 'lazy'}
+						withCaption={false}
+						className={css({ borderRadius: 'sm', overflow: 'hidden' })}
+					/>
+				</a>
+			) : null}
+			<span className={css({ display: 'grid', gap: '0.5', minWidth: '0' })}>
+				<ControlLink
+					href={`/portfolio/${project.slug}`}
+					className={css(bodySansMd, { fontWeight: '600', lineHeight: '1.4' })}
+				>
+					{project.title}
+				</ControlLink>
+				<span className={css(noteSansSm)}>
+					{[kindWords(project), yearOf(project)].filter(Boolean).join(' · ')}
+				</span>
+			</span>
+			{!cover && summary && summary !== project.title ? (
+				<span className={css(noteSansSm, { lineClamp: '3', color: 'text.default' })}>
+					{summary}
+				</span>
+			) : null}
+		</div>
 	);
 }
 
@@ -503,7 +549,7 @@ export function DesignGallery({ projects }: { projects: readonly PortfolioProjec
 						minWidth: '0',
 					})}
 				>
-					<Entry project={project} index={index} view="design" />
+					<DesignWork project={project} index={index} />
 				</li>
 			))}
 		</ul>

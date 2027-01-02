@@ -257,6 +257,21 @@ describe('Design — masonry keeps the media ratio', () => {
 		// `break-inside: avoid` is what keeps a caption with its image.
 		expect(html).toContain('break-inside_avoid');
 	});
+
+	it('offers the full image and the work detail as separate same-tab links', () => {
+		expect(hrefs(html)).toEqual(['/media/portfolio/a/cover.png', '/portfolio/with-cover']);
+		const imageLink = html.match(/<a[^>]*aria-label="作品 with-coverを拡大"[^>]*>/)?.[0] ?? '';
+		expect(imageLink).toContain('href="/media/portfolio/a/cover.png"');
+		expect(imageLink).not.toContain('target=');
+		expect(html).toMatch(/<a[^>]*href="\/portfolio\/with-cover"[^>]*>作品 with-cover<\/a>/);
+	});
+
+	it('does not render an image link when the cover URL is unavailable', () => {
+		const missing = renderToStaticMarkup(<DesignGallery projects={[NULL_URL_COVER]} />);
+		expect(hrefs(missing)).toEqual(['/portfolio/null-url']);
+		expect(missing).not.toContain('を拡大');
+		expect(missing).not.toContain('<img ');
+	});
 });
 
 /*

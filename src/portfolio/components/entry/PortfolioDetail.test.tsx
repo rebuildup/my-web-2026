@@ -93,7 +93,14 @@ it('promotes only standalone unordered authored demo and repository links', () =
 			adjacent={adjacent}
 		/>,
 	);
-	expect(html.indexOf('作者のデモ')).toBeLessThan(html.indexOf('紹介'));
+	const anchors = html.match(/<a\b[^>]*>.*?<\/a>/gs) ?? [];
+	for (const [label, href] of [
+		['作者のデモ', demo],
+		['作者のソース', repo],
+	] as const) {
+		expect(anchors.find((link) => link.includes(label))).toContain(`href="${href}"`);
+		expect(html.indexOf(label)).toBeLessThan(html.indexOf('紹介'));
+	}
 	expect(html).toContain('文章のデモ');
 	expect(html).toContain('公開サイト');
 	expect(html).toContain('順序付き');

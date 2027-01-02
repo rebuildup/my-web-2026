@@ -1218,6 +1218,7 @@ function ReactionControls({ data }: ReactionsWidgetProps) {
 					}}
 					onConfirm={() => {
 						setProposal(null);
+						proposalFocus.current?.focus({ preventScroll: true });
 						toggleReaction(proposal, true);
 					}}
 				/>

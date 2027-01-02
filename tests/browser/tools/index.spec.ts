@@ -209,6 +209,7 @@ test('the embedded counter matches the text and byte counts advertised by the di
 	await page.getByTestId('analytics-consent-deny').click();
 	const counter = page.locator('a[href="/tools/text-counter"]');
 	await expect(counter).toContainText('文字数');
+	await expect(counter.getByText('日本語の単語数は概算です。')).toBeVisible();
 	await expect(counter).not.toContainText(/トークン|tiktoken/i);
 	await expect(page.locator('a[href="/tools/prototype"]')).toHaveCount(0);
 	await counter.press('Enter');

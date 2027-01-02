@@ -169,6 +169,33 @@ describe('Development — alternating exhibits', () => {
 		expect(html).not.toContain('プレビュー未登録');
 		expect(html).not.toContain('placeholder');
 	});
+
+	it('places distinct source and release destinations before the description and technology', () => {
+		const repo = 'https://github.com/example/project';
+		const release = 'https://github.com/example/project/releases/latest';
+		const entry = project('destinations', ['develop'], {
+			links: [
+				{ id: 'repo', kind: 'repo', url: repo, label: null, displayOrder: 0 },
+				{ id: 'release', kind: 'release', url: release, label: null, displayOrder: 1 },
+			],
+		});
+		const markup = renderToStaticMarkup(<DevelopGallery projects={[entry]} />);
+		const sourceLink =
+			markup.match(/<a[^>]*href="https:\/\/github.com\/example\/project"[^>]*>/)?.[0] ?? '';
+		const releaseLink =
+			markup.match(
+				/<a[^>]*href="https:\/\/github.com\/example\/project\/releases\/latest"[^>]*>/,
+			)?.[0] ?? '';
+		for (const tag of [sourceLink, releaseLink]) {
+			expect(tag).toContain('target="_blank"');
+			expect(tag).toContain('rel="noopener noreferrer"');
+		}
+		expect(markup).toContain('>ソースコード（GitHub）</a>');
+		expect(markup).toContain('>リリース</a>');
+		expect(markup.indexOf('ソースコード（GitHub）')).toBeLessThan(markup.indexOf('リリース</a>'));
+		expect(markup.indexOf('リリース</a>')).toBeLessThan(markup.indexOf('つくった理由。'));
+		expect(markup.indexOf('リリース</a>')).toBeLessThan(markup.indexOf('制作時の技術'));
+	});
 });
 
 describe('development evidence', () => {
@@ -213,6 +240,7 @@ describe('development evidence', () => {
 			/>,
 		);
 		expect(hrefs(site)).toContain('https://github.com/rebuildup/my-web-2025');
+		expect(site).toContain('>ソースコード（GitHub）</a>');
 	});
 });
 describe('Video — watch grid', () => {

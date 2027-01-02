@@ -120,7 +120,7 @@ function destination(link: PortfolioLink): string | null {
 	if (url.href === 'https://rebuildup.github.io/') return '公開サイト（API キーが必要）';
 	if (url.hostname === 'github.com' && url.pathname.includes('/releases')) return 'リリース';
 	if (link.kind === 'repo')
-		return url.hostname === 'github.com' ? 'GitHub' : link.label || LINK_LABEL.repo;
+		return url.hostname === 'github.com' ? 'ソースコード（GitHub）' : link.label || LINK_LABEL.repo;
 	if (
 		[
 			'https://rebuildup.dev/',
@@ -146,7 +146,7 @@ function rowLinks(project: PortfolioProject) {
 		return [target];
 	});
 	const repo = articleRepo(project);
-	if (repo && !seen.has(repo)) result.push({ label: 'GitHub', url: repo });
+	if (repo && !seen.has(repo)) result.push({ label: 'ソースコード（GitHub）', url: repo });
 	return result;
 }
 
@@ -642,14 +642,6 @@ function DevelopRow({ project, index }: { project: PortfolioProject; index: numb
 							{project.title}
 						</ControlLink>
 					</h2>
-					<p className={css(bodySansMd, { margin: '0', color: 'text.muted' })}>
-						{workIntroduction(project)}
-					</p>
-					{technologies.length > 0 ? (
-						<p className={css(noteSansSm, { margin: '0' })}>
-							制作時の技術　{technologies.join(' / ')}
-						</p>
-					) : null}
 					{links.length > 0 ? (
 						<Cluster as="ul" gap="3" className={listResetClassName}>
 							{links.map((link) => (
@@ -673,6 +665,14 @@ function DevelopRow({ project, index }: { project: PortfolioProject; index: numb
 								</li>
 							))}
 						</Cluster>
+					) : null}
+					<p className={css(bodySansMd, { margin: '0', color: 'text.muted' })}>
+						{workIntroduction(project)}
+					</p>
+					{technologies.length > 0 ? (
+						<p className={css(noteSansSm, { margin: '0' })}>
+							制作時の技術　{technologies.join(' / ')}
+						</p>
 					) : null}
 				</Stack>
 			</div>

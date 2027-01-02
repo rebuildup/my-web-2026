@@ -137,7 +137,22 @@ function PortfolioRoute() {
 	const view = search.view ?? 'all';
 	const router = useRouter();
 	const entry = useLocation({ select: (location) => location.state.__TSR_key });
+	const hash = useLocation({ select: (location) => location.hash });
 	const restoring = useRef<string | undefined>(undefined);
+	const openedImage = useRef<string | null>(null);
+	const openedImageEntry = useRef<string | undefined>(undefined);
+	useEffect(() => {
+		if (!openedImage.current) return;
+		if (hash !== openedImage.current) {
+			openedImage.current = null;
+			openedImageEntry.current = undefined;
+		} else if (openedImageEntry.current === undefined) {
+			openedImageEntry.current = entry;
+		} else if (openedImageEntry.current !== entry) {
+			openedImage.current = null;
+			openedImageEntry.current = undefined;
+		}
+	}, [entry, hash]);
 	useEffect(() => {
 		if (!catalogue || !restoring.current || restoring.current !== entry) return;
 		const frame = requestAnimationFrame(() => {
@@ -207,7 +222,38 @@ function PortfolioRoute() {
 						{view === 'all' ? <AllGallery projects={items} /> : null}
 						{view === 'development' ? <DevelopGallery projects={items} /> : null}
 						{view === 'video' ? <VideoGallery projects={items} /> : null}
-						{view === 'design' ? <DesignGallery projects={items} /> : null}
+						{view === 'design' ? (
+							<DesignGallery
+								projects={items}
+								activeImage={hash}
+								onOpenImage={(slug) => {
+									const target = `image-${slug}`;
+									openedImage.current = target;
+									openedImageEntry.current = undefined;
+									void navigate({
+										search,
+										hash: target,
+										resetScroll: false,
+										hashScrollIntoView: false,
+									});
+								}}
+								onCloseImage={() => {
+									if (openedImage.current === hash && openedImageEntry.current === entry) {
+										openedImage.current = null;
+										openedImageEntry.current = undefined;
+										router.history.back();
+									} else {
+										void navigate({
+											search,
+											hash: '',
+											replace: true,
+											resetScroll: false,
+											hashScrollIntoView: false,
+										});
+									}
+								}}
+							/>
+						) : null}
 						<Pager page={page} pageCount={pageCount} />
 						{state.hasNarrowing ? <ResultShare /> : null}
 					</>

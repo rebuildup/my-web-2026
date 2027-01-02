@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { useState } from 'react';
+import { type RefObject, useEffect, useRef, useState } from 'react';
 import { css, cx } from '../../../../styled-system/css';
 import { Button } from '../../../editorial/primitives/controls/Button.tsx';
 import { ControlLink } from '../../../editorial/primitives/controls/ControlLink.tsx';
@@ -452,9 +452,27 @@ function Entry({
 	);
 }
 
-function DesignWork({ project, index }: { project: PortfolioProject; index: number }) {
+interface DesignImageControls {
+	activeImage?: string;
+	onOpenImage?: (slug: string) => void;
+	onCloseImage?: () => void;
+}
+
+function DesignWork({
+	project,
+	index,
+	activeImage,
+	onOpenImage,
+	onCloseImage,
+}: { project: PortfolioProject; index: number } & DesignImageControls) {
 	const cover = coverOf(project);
 	const summary = workIntroduction(project);
+	const anchor = useRef<HTMLAnchorElement>(null);
+	const openedFromAnchor = useRef(false);
+	const active = activeImage === `image-${project.slug}`;
+	useEffect(() => {
+		if (!active) openedFromAnchor.current = false;
+	}, [active]);
 	return (
 		<div
 			className={css({
@@ -466,8 +484,24 @@ function DesignWork({ project, index }: { project: PortfolioProject; index: numb
 		>
 			{cover?.url ? (
 				<a
+					ref={anchor}
 					href={cover.url}
 					aria-label={`${project.title}を拡大`}
+					onClick={(event) => {
+						if (
+							!onOpenImage ||
+							event.defaultPrevented ||
+							event.button !== 0 ||
+							event.metaKey ||
+							event.ctrlKey ||
+							event.shiftKey ||
+							event.altKey
+						)
+							return;
+						event.preventDefault();
+						openedFromAnchor.current = true;
+						onOpenImage(project.slug);
+					}}
 					className={css({ display: 'block', _focusVisible: focusRing })}
 				>
 					<PortfolioMediaFigure
@@ -477,6 +511,16 @@ function DesignWork({ project, index }: { project: PortfolioProject; index: numb
 						className={css({ borderRadius: 'sm', overflow: 'hidden' })}
 					/>
 				</a>
+			) : null}
+			{active && cover?.url ? (
+				<DesignImageDialog
+					project={project}
+					cover={cover}
+					url={cover.url}
+					anchor={anchor}
+					openedFromAnchor={openedFromAnchor.current}
+					onClose={onCloseImage}
+				/>
 			) : null}
 			<span className={css({ display: 'grid', gap: '0.5', minWidth: '0' })}>
 				<ControlLink
@@ -495,6 +539,96 @@ function DesignWork({ project, index }: { project: PortfolioProject; index: numb
 				</span>
 			) : null}
 		</div>
+	);
+}
+
+function DesignImageDialog({
+	project,
+	cover,
+	url,
+	anchor,
+	openedFromAnchor,
+	onClose,
+}: {
+	project: PortfolioProject;
+	cover: NonNullable<ReturnType<typeof coverOf>>;
+	url: string;
+	anchor: RefObject<HTMLAnchorElement | null>;
+	openedFromAnchor: boolean;
+	onClose?: () => void;
+}) {
+	const dialog = useRef<HTMLDialogElement>(null);
+	const [failed, setFailed] = useState(false);
+	useEffect(() => {
+		const element = dialog.current;
+		if (!element) return;
+		element.showModal();
+		return () => {
+			if (element.open) element.close();
+			const target = anchor.current;
+			if (!target?.isConnected) return;
+			target.focus({ preventScroll: true });
+			if (!openedFromAnchor) {
+				const rect = target.getBoundingClientRect();
+				if (rect.bottom <= 0 || rect.top >= window.innerHeight)
+					target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+			}
+		};
+	}, [anchor, openedFromAnchor]);
+	return (
+		<dialog
+			ref={dialog}
+			aria-label={project.title}
+			onCancel={(event) => {
+				event.preventDefault();
+				onClose?.();
+			}}
+			className={css({
+				margin: 'auto',
+				maxWidth: 'calc(100% - 24px)',
+				maxHeight: '95dvh',
+				padding: '4',
+				borderWidth: '1px',
+				borderStyle: 'solid',
+				borderColor: 'border.subtle',
+				borderRadius: 'md',
+				backgroundColor: 'bg.surface',
+				color: 'text.default',
+				'&::backdrop': { backgroundColor: 'bg.scrim' },
+			})}
+		>
+			<Stack gap="3">
+				<Cluster gap="3">
+					<Button type="button" variant="secondary" size="sm" onClick={onClose}>
+						閉じる
+					</Button>
+					<ControlLink href={url}>原寸で開く</ControlLink>
+					<ControlLink href={`/portfolio/${project.slug}`}>作品の詳細</ControlLink>
+				</Cluster>
+				{failed ? (
+					<p role="alert">画像を表示できませんでした。</p>
+				) : (
+					<img
+						ref={(image) => {
+							if (image?.complete && !image.naturalWidth) setFailed(true);
+						}}
+						src={url}
+						alt={cover.alt ?? project.title}
+						width={cover.width ?? undefined}
+						height={cover.height ?? undefined}
+						onError={() => setFailed(true)}
+						className={css({
+							display: 'block',
+							width: 'auto',
+							height: 'auto',
+							maxWidth: '100%',
+							maxHeight: '75dvh',
+							objectFit: 'contain',
+						})}
+					/>
+				)}
+			</Stack>
+		</dialog>
 	);
 }
 
@@ -528,7 +662,12 @@ export function VideoGallery({ projects }: { projects: readonly PortfolioProject
 	);
 }
 
-export function DesignGallery({ projects }: { projects: readonly PortfolioProject[] }) {
+export function DesignGallery({
+	projects,
+	activeImage,
+	onOpenImage,
+	onCloseImage,
+}: { projects: readonly PortfolioProject[] } & DesignImageControls) {
 	return (
 		<ul
 			data-portfolio-view="design"
@@ -549,7 +688,13 @@ export function DesignGallery({ projects }: { projects: readonly PortfolioProjec
 						minWidth: '0',
 					})}
 				>
-					<DesignWork project={project} index={index} />
+					<DesignWork
+						project={project}
+						index={index}
+						activeImage={activeImage}
+						onOpenImage={onOpenImage}
+						onCloseImage={onCloseImage}
+					/>
 				</li>
 			))}
 		</ul>

@@ -253,6 +253,32 @@ describe('Design — masonry keeps the media ratio', () => {
 		expect(html).not.toContain('aspect-ratio:16 / 9');
 	});
 
+	it('preserves mixed source dimensions in the gallery and the active image', () => {
+		const works = [
+			project('portrait', ['design'], {
+				media: [media({ width: 900, height: 1200, url: '/media/portrait.png' })],
+			}),
+			project('landscape', ['design'], {
+				media: [media({ width: 1600, height: 1200, url: '/media/landscape.png' })],
+			}),
+			project('square', ['design'], {
+				media: [media({ width: 1000, height: 1000, url: '/media/square.png' })],
+			}),
+		];
+		const markup = renderToStaticMarkup(
+			<DesignGallery projects={works} activeImage="image-portrait" />,
+		);
+		for (const ratio of ['900 / 1200', '1600 / 1200', '1000 / 1000'])
+			expect(markup).toContain(`aspect-ratio:${ratio}`);
+		expect(markup).toContain('<dialog');
+		expect(markup).toContain('aria-label="作品 portrait"');
+		const dialog = markup.match(/<dialog[\s\S]*?<\/dialog>/)?.[0] ?? '';
+		const image = dialog.match(/<img\b[^>]*>/)?.[0] ?? '';
+		expect(image).toContain('src="/media/portrait.png"');
+		expect(image).toContain('width="900"');
+		expect(image).toContain('height="1200"');
+	});
+
 	it('leaves the rows free to break across columns', () => {
 		// `break-inside: avoid` is what keeps a caption with its image.
 		expect(html).toContain('break-inside_avoid');

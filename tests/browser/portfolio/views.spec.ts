@@ -172,6 +172,78 @@ for (const width of [390, 1280]) {
 		});
 	});
 }
+for (const width of [390, 1280]) {
+	test.describe(`design image dialog at ${width}px`, () => {
+		test.use({ viewport: { width, height: 900 }, hasTouch: width === 390 });
+		test('opens from the gallery and closes with Escape, Back, or a direct-link close', async ({
+			page,
+		}) => {
+			await ready(page, '/portfolio?view=design');
+			await page.getByTestId('analytics-consent-deny').click();
+			const item = page
+				.locator('[data-portfolio-view="design"] > li')
+				.filter({ has: page.locator('a[aria-label$="を拡大"]') })
+				.first();
+			const opener = item.locator('a[aria-label$="を拡大"]');
+			const detail = item.locator('a[href^="/portfolio/"]').first();
+			const href = await detail.getAttribute('href');
+			const title = await detail.innerText();
+			if (!href) throw new Error('Design detail link is missing');
+			const slug = href.slice('/portfolio/'.length);
+			const open = async () => {
+				await opener.scrollIntoViewIfNeeded();
+				if (width === 390) await opener.tap();
+				else {
+					await opener.focus();
+					await opener.press('Enter');
+				}
+			};
+			await opener.scrollIntoViewIfNeeded();
+			const scroll = await page.evaluate(() => scrollY);
+			await open();
+			await expect(page).toHaveURL(new RegExp(`#image-${slug}$`));
+			const dialog = page.getByRole('dialog', { name: title });
+			await expect(dialog).toBeVisible();
+			await expect(dialog.getByRole('link', { name: '原寸で開く' })).toHaveAttribute(
+				'href',
+				(await opener.getAttribute('href')) ?? '',
+			);
+			await page.keyboard.press('Escape');
+			await expect(dialog).toHaveCount(0);
+			await expect(opener).toBeFocused();
+			expect(Math.abs((await page.evaluate(() => scrollY)) - scroll)).toBeLessThanOrEqual(2);
+			await open();
+			await expect(dialog).toBeVisible();
+			await page.goBack();
+			await expect(dialog).toHaveCount(0);
+			await expect(page).toHaveURL(/\/portfolio\?view=design$/);
+			await page.goto(`/portfolio?view=design#image-${slug}`);
+			await expect(dialog).toBeVisible();
+			await page.reload();
+			await expect(dialog).toBeVisible();
+			await dialog.getByRole('button', { name: '閉じる' }).click();
+			await expect(page).toHaveURL(/\/portfolio\?view=design$/);
+			await expect(opener).toBeFocused();
+			await expect(opener).toBeInViewport();
+			await detail.click();
+			await expect(page).toHaveURL(new RegExp(`${href}$`));
+		});
+	});
+}
+
+test('a failed design image keeps the close and detail actions available', async ({ page }) => {
+	await page.route('**/*', (route) =>
+		route.request().resourceType() === 'image' ? route.abort() : route.continue(),
+	);
+	await ready(page, '/portfolio?view=design');
+	await page.getByTestId('analytics-consent-deny').click();
+	await page.locator('[data-portfolio-view="design"] a[aria-label$="を拡大"]').first().click();
+	const dialog = page.getByRole('dialog');
+	await expect(dialog.getByRole('alert')).toHaveText('画像を表示できませんでした。');
+	await expect(dialog.getByRole('button', { name: '閉じる' })).toBeVisible();
+	await expect(dialog.getByRole('link', { name: '作品の詳細' })).toBeVisible();
+});
+
 test('mistyped and repeated inputs keep the index usable without inventing a result', async ({
 	page,
 }) => {

@@ -199,25 +199,23 @@ test('enlarged reactions keep the picker usable or explain why only sharing is a
 	await expect(unavailable).toHaveCount(0);
 	await trigger.scrollIntoViewIfNeeded();
 	await expect(trigger).toBeInViewport({ ratio: 0.99 });
+	// Icon-only add control (PR #1821 review): the face+`+` glyph must
+	// stay inside the button bounds at enlarged text, same contract the
+	// hover spec pins.
 	expect(
 		await trigger.evaluate((el) => {
 			const column = el.closest('[data-reactions-target]')?.getBoundingClientRect();
 			const r = el.getBoundingClientRect();
-			const letters = Array.from(el.querySelectorAll('[data-btn-char]')).map((c) =>
-				c.getBoundingClientRect(),
-			);
+			const svg = el.querySelector('svg')?.getBoundingClientRect();
 			return (
 				column &&
 				r.left >= column.left - 1 &&
 				r.right <= column.right + 1 &&
-				letters.length > 0 &&
-				letters.every(
-					(c) =>
-						c.left >= r.left - 1 &&
-						c.right <= r.right + 1 &&
-						c.top >= r.top - 1 &&
-						c.bottom <= r.bottom + 1,
-				)
+				svg !== undefined &&
+				svg.top >= r.top - 1 &&
+				svg.bottom <= r.bottom + 1 &&
+				svg.left >= r.left - 1 &&
+				svg.right <= r.right + 1
 			);
 		}),
 	).toBe(true);

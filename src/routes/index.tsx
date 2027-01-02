@@ -5,6 +5,7 @@ import { ABOUT_DATA } from '../about/profile/data.ts';
 import { ABOUT_LINKS } from '../about/profile/links.ts';
 import { ScrollRegion } from '../editorial/blocks/table.tsx';
 import { PetCompanion } from '../editorial/mascot';
+import { AnalyticsConsentEntry } from '../editorial/measurement/AnalyticsConsent.tsx';
 import { PUBLIC_NAV_ITEMS } from '../editorial/menu/PublicNav.tsx';
 import { ROUTE_LABELS } from '../editorial/menu/route-labels.ts';
 import { SkipLink } from '../editorial/primitives/blocks/SkipLink.tsx';
@@ -865,6 +866,11 @@ function HomeFooter() {
 						</Await>
 					</Suspense>
 				</div>
+				{/* Consent settings entry (Issue #495 / PR #1821 review):
+				    Home has no shared nav, so the footer's auxiliary column
+				    carries the same quiet reopen control the nav hosts on
+				    every other public page. */}
+				<AnalyticsConsentEntry className={css({ marginBlockStart: '2' })} />
 			</div>
 			<nav aria-label="サイト内ページ" className={css({ display: 'contents' })}>
 				{linkGroups.map((group) => (

@@ -8,7 +8,8 @@ import { PAGE_CANVAS_GRID, spaceRamp4to6 } from '../../editorial/primitives/layo
 import { noteSansSm } from '../../editorial/primitives/type/shared-styles.ts';
 import { composeSocialCard } from '../../editorial/share';
 import { loadPageReactions } from '../../home/public.ts';
-import { PageReactions, type ReactionShareSpec } from '../../home/reactions/widget.tsx';
+import { PageShareRow } from '../../home/reactions/controls/share.tsx';
+import { PageReactions } from '../../home/reactions/widget.tsx';
 import {
 	CatalogueUnavailable,
 	fetchCatalogueStart,
@@ -112,11 +113,15 @@ function PortfolioPage({ children }: { children: ReactNode }) {
 function PortfolioClosing() {
 	const { catalogue, reactions } = Route.useLoaderData();
 	const search = Route.useSearch();
-	// The share row distributes the list a visitor is looking at, so it
-	// follows the same filters the gallery does — and it disappears when
-	// the filtered result is empty, where re-searching beats sharing an
-	// empty page. The reaction target stays the whole list either way.
-	const share = catalogue ? portfolioShareSpec(catalogue.projects, search) : undefined;
+	// The closing band's share row distributes the whole visible list,
+	// so it stays only while the catalogue actually rendered one
+	// unfiltered page of works: a failed read has nothing to share, and
+	// a narrowed result is shared from the result side instead, next to
+	// the works it describes — never beside the whole-list reactions.
+	// The reaction target stays the whole list either way.
+	const view = catalogue ? portfolioViewState(catalogue.projects, search) : null;
+	const share =
+		view && !view.hasNarrowing && view.items.length > 0 ? { label: '表示中の一覧を共有' } : null;
 	return (
 		<PageClosing
 			reactions={
@@ -154,16 +159,11 @@ function PortfolioRoute() {
 			</PortfolioPage>
 		);
 	}
-	const activeFacets = parseFacets(search.facets);
-	const filtered = projectsForView(catalogue.projects, 'all', activeFacets, search.q);
+	const state = portfolioViewState(catalogue.projects, search);
+	const { activeFacets, filtered, pageCount, page, items } = state;
 	const counts = new Map<PortfolioView, number>();
 	for (const candidate of PORTFOLIO_VIEWS)
 		counts.set(candidate, projectsForView(filtered, candidate).length);
-	const inView = projectsForView(filtered, view);
-	const pageSize = pageSizeForView(view);
-	const pageCount = pageCountFor(inView.length, pageSize);
-	const page = clampPage(search.page, pageCount);
-	const items = pageSlice(inView, page, pageSize);
 	return (
 		<PortfolioPage>
 			<div
@@ -209,6 +209,7 @@ function PortfolioRoute() {
 						{view === 'video' ? <VideoGallery projects={items} /> : null}
 						{view === 'design' ? <DesignGallery projects={items} /> : null}
 						<Pager page={page} pageCount={pageCount} />
+						{state.hasNarrowing ? <ResultShare /> : null}
 					</>
 				)}
 			</div>
@@ -217,24 +218,41 @@ function PortfolioRoute() {
 }
 
 /**
- * What the closing band's share row distributes: the filtered page a
- * visitor is looking at — `null` when that page is empty, where
- * re-searching beats sharing nothing.
+ * The one pipeline both the gallery and the share decision read:
+ * narrow by facets/query, pick the view, clamp the page, slice the
+ * items on show. Display and share never re-derive this separately —
+ * a second implementation could disagree about what "the result" is.
  */
-function portfolioShareSpec(
-	projects: readonly PortfolioProject[],
-	search: PortfolioSearch,
-): ReactionShareSpec | null {
+function portfolioViewState(projects: readonly PortfolioProject[], search: PortfolioSearch) {
 	const view = search.view ?? 'all';
 	const activeFacets = parseFacets(search.facets);
 	const filtered = projectsForView(projects, 'all', activeFacets, search.q);
 	const inView = projectsForView(filtered, view);
 	const pageSize = pageSizeForView(view);
-	const page = clampPage(search.page, pageCountFor(inView.length, pageSize));
-	if (pageSlice(inView, page, pageSize).length === 0) return null;
+	const pageCount = pageCountFor(inView.length, pageSize);
+	const page = clampPage(search.page, pageCount);
 	return {
-		label: activeFacets.length || search.q ? '絞り込み結果を共有' : '表示中の一覧を共有',
+		activeFacets,
+		filtered,
+		pageCount,
+		page,
+		items: pageSlice(inView, page, pageSize),
+		hasNarrowing: Boolean(activeFacets.length || search.q),
 	};
+}
+
+/**
+ * The share disclosure for a narrowed result, placed on the result
+ * side — inside the catalogue, under the works it distributes — so it
+ * never reads as a second whole-list control beside the reactions.
+ */
+function ResultShare() {
+	return (
+		<details className={css({ justifySelf: 'end', minWidth: '0' })}>
+			<summary className={css(noteSansSm, { cursor: 'pointer' })}>絞り込み結果を共有</summary>
+			<PageShareRow />
+		</details>
+	);
 }
 
 /** The lead cover of a published work, if its URL resolved. */

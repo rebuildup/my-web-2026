@@ -9,7 +9,6 @@ import {
 } from '../../editorial/primitives/controls/compact-surfaces';
 import { useControlHoverMotion } from '../../editorial/primitives/controls/control-hover';
 import { MaterialSymbol } from '../../editorial/primitives/media/Symbol';
-import { EMOTICONS_PATH } from '../../editorial/primitives/media/materialSymbolPaths';
 import { noteMonoSm, noteSansSm } from '../../editorial/primitives/type/shared-styles';
 import type { ReactionAggregate } from '../../http/reactions/schema';
 import { classifySlugCandidate } from '../../i18n/text/slug-identity';
@@ -103,13 +102,45 @@ const widgetLogger = createAuditLogger('home.reactions');
 const EmojiPicker = lazy(() => import('emoji-picker-react'));
 
 /**
- * Decorative leading glyph for the add-reaction control — an
- * emoticon, the same visual family the recorded chips draw, so the
- * control reads as "add a reaction" before it is ever pressed (a bare
- * `+` read as "add a tool" / "add a contact" on targets that are not
- * the home guestbook).
+ * The add-reaction glyph — a face (outline, eyes, smile) carrying a
+ * small `+` badge, drawn for the 20px chip slot. The Material Symbols
+ * emoticon outline inks barely a third of its viewBox width, so at
+ * chip size it collapsed to an unreadable dot (supervisor review, PR
+ * #1821); this stroked face keeps its contour, eyes and mouth legible
+ * at render size, and the `+` carries the "add" meaning the bare
+ * `追加` label used to — without reading as "add a tool" or "add a
+ * contact" on targets that are not the home guestbook.
  */
-const REACTION_ICON = <MaterialSymbol d={EMOTICONS_PATH} size={16} />;
+function AddReactionGlyph() {
+	return (
+		<svg
+			aria-hidden="true"
+			focusable="false"
+			height={20}
+			viewBox="0 0 24 24"
+			width={20}
+			xmlns="http://www.w3.org/2000/svg"
+		>
+			<circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" strokeWidth="1.6" />
+			<circle cx="7.5" cy="8.8" r="1.05" fill="currentColor" />
+			<circle cx="12.5" cy="8.8" r="1.05" fill="currentColor" />
+			<path
+				d="M7.2 12.4Q10 15.2 12.8 12.4"
+				fill="none"
+				stroke="currentColor"
+				strokeWidth="1.6"
+				strokeLinecap="round"
+			/>
+			<path
+				d="M18.2 16V20.4M15.8 18.2H20.6"
+				fill="none"
+				stroke="currentColor"
+				strokeWidth="1.7"
+				strokeLinecap="round"
+			/>
+		</svg>
+	);
+}
 
 const UNAVAILABLE_MESSAGE = '現在、リアクションを利用できません。';
 const ADD_REACTION_LABEL = 'リアクションを追加';
@@ -562,11 +593,12 @@ function ReactionChip({ chip, glyph, pressed, pending, onToggle }: ReactionChipP
  * it shares `REACTION_CONTROL_CHROME` and the `[data-btn-*]` contract
  * verbatim so it is visually indistinguishable from a chip family
  * member (same radius, padding, weight, hairline frame, shadow and
- * hover choreography), differing only in content: a `+` glyph slot
- * and a per-character label wave.
+ * hover choreography), differing only in content: the face+`+` glyph
+ * in the icon slot. The accessible name carries the purpose; no
+ * visible text label, which read as a generic "add" affordance.
  */
 function AddReactionButton({ onOpen, pending }: { onOpen: () => void; pending: boolean }) {
-	const hover = useControlHoverMotion({ keepLabelVisible: true });
+	const hover = useControlHoverMotion();
 	return (
 		<button
 			ref={hover.rootRef}
@@ -601,29 +633,7 @@ function AddReactionButton({ onOpen, pending }: { onOpen: () => void; pending: b
 					transformOrigin: 'center',
 				})}
 			>
-				{REACTION_ICON}
-			</span>
-			<span
-				className={css(CONTROL_LABEL_CLIP, {
-					height: 'auto',
-					minHeight: '1.35em',
-					paddingBlock: '1',
-					minWidth: '0',
-					flexWrap: 'wrap',
-					justifyContent: 'center',
-					lineHeight: '1.35',
-				})}
-			>
-				{'追加'.split('').map((char, index) => (
-					<span
-						// biome-ignore lint/suspicious/noArrayIndexKey: glyph order is the identity
-						key={index}
-						data-btn-char
-						className={css({ display: 'inline-block' })}
-					>
-						{char === ' ' ? ' ' : char}
-					</span>
-				))}
+				<AddReactionGlyph />
 			</span>
 		</button>
 	);

@@ -78,7 +78,9 @@ test.describe('/privacy — data and retention notice (#1490)', () => {
 		await page.goto('/privacy');
 		await page.getByTestId('analytics-consent-grant').click();
 		const toggle = page.getByTestId('analytics-consent-toggle');
-		await expect(toggle).toContainText('有効');
+		await expect(toggle).toBeVisible();
+		await toggle.click();
+		await expect(page.getByTestId('analytics-consent')).toContainText('アクセス解析は有効です。');
 		await page.evaluate(() => {
 			const set = Storage.prototype.setItem;
 			Storage.prototype.setItem = function (key, value) {

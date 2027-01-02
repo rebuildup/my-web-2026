@@ -71,7 +71,7 @@ import { infoTooltipTrigger } from '../primitives/controls/compact-surfaces.ts';
 import { StateMark } from '../primitives/feedback/StateMark.tsx';
 import { TextLink } from '../primitives/feedback/TextLink.tsx';
 import { MaterialSymbol } from '../primitives/media/Symbol.tsx';
-import { INFO_PATH } from '../primitives/media/materialSymbolPaths.ts';
+import { INFO_PATH, SETTINGS_PATH } from '../primitives/media/materialSymbolPaths.ts';
 import { controlMotionClass } from '../primitives/type/shared-styles.ts';
 import {
 	GoogleAnalytics,
@@ -82,6 +82,7 @@ import {
 import {
 	ANALYTICS_CONSENT_CHANGE_EVENT,
 	type ANALYTICS_CONSENT_OFFSET_PROPERTY,
+	ANALYTICS_CONSENT_OPEN_EVENT,
 	type AnalyticsConsentDecision,
 	type AnalyticsConsentOffSwitch,
 	type AnalyticsConsentState,
@@ -171,9 +172,6 @@ export const ANALYTICS_CONSENT_COPY = {
 	closeLabel: '閉じる',
 	detailDescription:
 		'送信されるのはページ情報・参照元・ブラウザや端末の情報です。保存項目・保持期間・削除方法は「データと保持期間」の通知に記載しています。',
-	grantedStatus: '有効',
-	deniedStatus: '無効',
-	unsetStatus: '未選択',
 } as const;
 
 const ConsentCheckIcon = () => (
@@ -508,20 +506,20 @@ export function AnalyticsGate({ measurementId, locationKey }: AnalyticsGateProps
  * consent prompt there would ask a question whose answer is fixed.
  *
  * Before a decision is recorded the panel is expanded; afterwards it
- * collapses to a status control that reopens it, so the visitor can
- * change their mind without a reload. The collapsed control docks in
- * the document flow at the end of `<body>` (Issue #1301) — it is page
- * furniture, not an overlay, so it can never cover the content a
- * visitor is reading.
+ * collapses to nothing, and the way back in is `AnalyticsConsentEntry`
+ * — a quiet control the shared chrome (public nav, the Home footer)
+ * mounts in its own auxiliary area. The recorded state is reported
+ * inside the opened panel, never as a permanent line at the end of
+ * every page body (supervisor review, PR #1821).
  */
 export function AnalyticsConsentControl() {
 	const { state, offSwitch, storageUnavailable } = useAnalyticsConsentDecision();
 	const [expanded, setExpanded] = useState(true);
 	const [writeFailed, setWriteFailed] = useState(false);
-	// A returning visitor who already answered sees the status control,
-	// not the full panel. The effect decides rather than the initial
-	// state, because the stored answer is unreadable until the mount
-	// effect resolves it — starting collapsed would be a guess.
+	// A returning visitor who already answered sees nothing until an
+	// entry point reopens the panel. The effect decides rather than the
+	// initial state, because the stored answer is unreadable until the
+	// mount effect resolves it — starting collapsed would be a guess.
 	const decided = state !== 'unset';
 	useEffect(() => {
 		if (decided) setExpanded(false);
@@ -559,12 +557,14 @@ export function AnalyticsConsentControl() {
 		window.dispatchEvent(new CustomEvent(ANALYTICS_CONSENT_CHANGE_EVENT));
 	}, []);
 
-	const statusLabel =
-		offSwitch !== null || state === 'denied'
-			? ANALYTICS_CONSENT_COPY.deniedStatus
-			: state === 'granted'
-				? ANALYTICS_CONSENT_COPY.grantedStatus
-				: ANALYTICS_CONSENT_COPY.unsetStatus;
+	// The entry points live in the page chrome, outside this component's
+	// subtree — they reopen the panel through the same-realm event the
+	// change contract already uses.
+	useEffect(() => {
+		const open = () => setExpanded(true);
+		window.addEventListener(ANALYTICS_CONSENT_OPEN_EVENT, open);
+		return () => window.removeEventListener(ANALYTICS_CONSENT_OPEN_EVENT, open);
+	}, []);
 
 	if (!mounted) return null;
 
@@ -580,60 +580,63 @@ export function AnalyticsConsentControl() {
 		);
 	}
 
-	// The collapsed control docks in the document's flow at the inline
-	// end (Issue #1301): a `position: fixed` pill covers whatever scrolls
-	// under it — on a 390px viewport that is the trailing third of every
-	// line and any control it lands on — and no reserved gutter can keep
-	// a scrolling column clear of a viewport-anchored box. In flow it
-	// never covers content and needs no focus compensation: it IS part
-	// of the document, after the page's own footer.
-	//
-	// It is a quiet status line, not a button: the recorded state is
-	// announced constantly, and the same control reopens the choice —
-	// but it must not read as a standalone primary action on every
-	// page (supervisor review, PR #1821). No fill, no frame, no radius:
-	// muted ink that lifts to body ink with an underline on hover.
+	// Collapsed means nothing at all: the recorded state is reported
+	// inside the opened panel, and the way back in is
+	// `AnalyticsConsentEntry` in the shared chrome — a permanent
+	// "解析の設定: 無効" line at the end of every page body read as page
+	// furniture announcing a state the visitor already chose
+	// (supervisor review, PR #1821).
+	return null;
+}
+
+/**
+ * The reopen entry for a recorded decision — mounted by the shared
+ * chrome (the public nav's auxiliary area, the Home footer), never by
+ * the page body. It renders only once a decision exists: before that
+ * the panel itself is already open, so an entry would duplicate it.
+ * The recorded state is deliberately NOT shown here — it lives inside
+ * the opened panel.
+ */
+export function AnalyticsConsentEntry({ className }: { className?: string }) {
+	const { state } = useAnalyticsConsentDecision();
+	const [mounted, setMounted] = useState(false);
+	useEffect(() => setMounted(true), []);
+	if (!mounted || state === 'unset') return null;
 	return (
-		<div
-			className={css({
-				display: 'flex',
-				justifyContent: 'flex-end',
-				maxWidth: '{sizes.measure-fluid}',
-				marginInline: 'auto',
-				paddingBlockEnd: '4',
-			})}
+		<button
+			type="button"
+			// Icon-only: any text label overflows the nav row at 320px /
+			// 200% text (PR #1821 review), and a container-query label swap
+			// goes stale when the reader's text size changes without a
+			// relayout. The gear glyph is the settings affordance; the
+			// accessible name carries the full label.
+			aria-label={ANALYTICS_CONSENT_COPY.toggleLabel}
+			data-testid="analytics-consent-toggle"
+			onClick={() => window.dispatchEvent(new Event(ANALYTICS_CONSENT_OPEN_EVENT))}
+			className={cx(
+				controlMotionClass,
+				css({
+					display: 'inline-flex',
+					alignItems: 'center',
+					justifyContent: 'center',
+					minHeight: '9',
+					minWidth: '9',
+					paddingInline: '1',
+					border: 'none',
+					background: 'none',
+					color: 'text.muted',
+					cursor: 'pointer',
+					_hover: { color: 'text.default' },
+					_focusVisible: {
+						outline: '2px solid {colors.border.focus}',
+						outlineOffset: '2px',
+						borderRadius: 'sm',
+					},
+				}),
+				className,
+			)}
 		>
-			<button
-				type="button"
-				onClick={() => setExpanded(true)}
-				data-testid="analytics-consent-toggle"
-				aria-expanded={false}
-				className={cx(
-					controlMotionClass,
-					css({
-						minHeight: '9',
-						paddingInline: '1',
-						border: 'none',
-						background: 'none',
-						color: 'text.muted',
-						fontFamily: 'sans',
-						fontSize: 'xs',
-						fontWeight: '500',
-						cursor: 'pointer',
-						_hover: {
-							color: 'text.default',
-							textDecoration: 'underline',
-							textUnderlineOffset: '0.2em',
-						},
-						_focusVisible: {
-							outline: '2px solid {colors.border.focus}',
-							outlineOffset: '2px',
-						},
-					}),
-				)}
-			>
-				{ANALYTICS_CONSENT_COPY.toggleLabel}: {statusLabel}
-			</button>
-		</div>
+			<MaterialSymbol d={SETTINGS_PATH} size={18} />
+		</button>
 	);
 }

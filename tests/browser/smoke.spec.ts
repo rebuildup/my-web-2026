@@ -663,6 +663,15 @@ test.describe('home page composition', () => {
 		page,
 	}) => {
 		await page.setViewportSize({ width: 390, height: 900 });
+		// Bands whose snapshot reports unavailable answer `surface=home`
+		// with 204 and are honestly removed (same contract as
+		// 'profile bands reflect the real snapshot' above), so the
+		// surviving count is data-dependent, not a fixed five.
+		let unavailableBands = 0;
+		for (const id of metricIds) {
+			const res = await page.request.get(`/api/v1/github-profile/${id}?theme=light&layout=mobile`);
+			if ((await res.text()).includes('data-profile-unavailable=""')) unavailableBands += 1;
+		}
 		let blocked = 0;
 		await page.route('**/_serverFn/**', (route) => {
 			if (route.request().method() !== 'POST') return route.continue();
@@ -693,7 +702,7 @@ test.describe('home page composition', () => {
 		await expect(page.locator('#about-hero-title')).toBeVisible();
 		await page.goBack();
 		await expect.poll(() => blocked).toBeGreaterThan(0);
-		await expect(page.locator('#github img')).toHaveCount(5);
+		await expect(page.locator('#github img')).toHaveCount(profileIds.length - unavailableBands);
 		await expect(identity).toBeVisible();
 		await expect(page.locator('[data-error-state]')).toHaveCount(0);
 	});

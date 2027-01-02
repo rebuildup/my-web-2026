@@ -84,7 +84,7 @@
 				"canonical_repo": "https://github.com/rebuildup/tool-text-counter.git",
 				"submodule_path": "external/text-counter",
 				"pinned_sha": "737a468706c86f72df57733cd0deecd4349119e7",
-				"branch": "main"
+				"branch": "7"
 			},
 			"build": {
 				"command": "bun install --frozen-lockfile && bun run build",
@@ -105,7 +105,7 @@
 			},
 			"classification": "same_origin_static",
 			"license": "MIT",
-			"notes": "Standalone Vite build merged via rebuildup/tool-text-counter PR #8 (commit 737a468706c86f72df57733cd0deecd4349119e7 = pinned submodule HEAD, verified with git ls-remote + submodule status). Build: bun (bun.lock present, `vite build`); LICENSE (MIT) present in the checkout. Measured at the pin: no external origin in index.html / src/**, no browser-storage usage (no storage fallback needed)."
+			"notes": "Standalone Vite build pinned to rebuildup/tool-text-counter PR #8 head 737a468706c86f72df57733cd0deecd4349119e7 (branch 7). Build: bun (bun.lock present, `vite build`); LICENSE (MIT) present in the checkout. Measured at the pin: no external origin in index.html / src/**, no browser-storage usage (no storage fallback needed)."
 		},
 		{
 			"slug": "color-palette",

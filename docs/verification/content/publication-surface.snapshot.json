@@ -2366,6 +2366,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
+					"src/portfolio/data/exhibit.ts",
 					"src/portfolio/notion/snapshot.json"
 				]
 			},

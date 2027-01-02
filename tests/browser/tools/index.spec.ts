@@ -219,16 +219,26 @@ test('the embedded counter matches the text and byte counts advertised by the di
 	await expect(description).not.toHaveAttribute('content', /token/i);
 	const frame = page.frameLocator('iframe[title="Text Counter Tool"]');
 	await frame.locator('textarea').fill('ABC 12\n\n日本');
-	for (const row of [
-		/Total Characters\s*10$/,
-		/Lines\s*3$/,
-		/Paragraphs\s*2$/,
-		/Byte Size \(UTF-8\)\s*14 B$/,
-	]) {
+	for (const row of [/^文字数\s*10$/, /^行数\s*3$/, /^段落数\s*2$/, /^バイト数（UTF-8）\s*14 B$/]) {
 		await expect(frame.getByRole('row').filter({ hasText: row })).toBeVisible();
 	}
 	await page.goBack();
 	await expect(counter).toBeInViewport();
+});
+
+test('direct mobile entry keeps counts beside the editor', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto('/tools/text-counter');
+	await page.getByTestId('analytics-consent-deny').click();
+	const frame = page.frameLocator('iframe[title="Text Counter Tool"]');
+	const editor = frame.getByRole('textbox', { name: '入力テキスト' });
+	await editor.fill('ABC 12\n\n日本');
+	const output = frame.locator('output[aria-label="文字数とバイト数"]');
+	await expect(output).toHaveText('10文字 · 14 B');
+	await expect(output).toBeInViewport();
+	await expect(editor).toBeInViewport();
+	await frame.getByRole('button', { name: 'クリア' }).click();
+	await expect(output).toHaveText('0文字 · 0 B');
 });
 
 test.describe('Tool Registry — /tools/<slug> detail contract (Issue #195)', () => {

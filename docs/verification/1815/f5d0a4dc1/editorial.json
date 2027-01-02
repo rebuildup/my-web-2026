@@ -1,0 +1,1086 @@
+{
+  "$comment": "Owner editorial approval ledger (Issue #506). One record per change set of public Japanese copy that a review was prepared for. The gate (scripts/check-text/editorial-approval.mjs) matches a record to the change set by fingerprint, so an approval cannot be reused for different text. The editing aid's output is evidence, never approval: a record only counts when it carries the proposal, the comparison with the original text, AND the owner's decision. Since Issue #720 it must also carry a provenance that names a traceable owner artefact — a record that only says \"approved\" is reported as awaiting owner confirmation. Since Issue #754 a record whose owner has not decided yet carries `decision: \"pending\"` and `reviewer: null`: \"approved\" with the owner's name on it would claim a decision nobody took.",
+  "version": 1,
+  "policy": "A record is written by the owner after reading the changed Japanese text against its original. The reviewer names the person who decided, the date names when, and `comparisons` names every changed segment the decision covers. Since Issue #720 a record also names its provenance: an approval counts as an owner approval only when a traceable owner artefact backs it. Since Issue #754 the ledger may also carry a record whose owner decision has not been taken yet: such a record says `decision: \"pending\"` and `reviewer: null` — the reviewer field names the owner's identifier ONLY when the owner actually decided, and an automated side never writes the owner's name there. The procedure is in docs/runbook/review/copy-editorial-approval.md and the audit of the shipped records is in docs/verification/governance/approval-provenance.md.",
+  "record_shape": {
+    "id": "stable identifier of the record (e.g. `pr-512`)",
+    "pr": "the pull request number the record belongs to",
+    "base": "the base ref the change set was diffed against",
+    "reviewer": "who decided — the owner's identifier, written ONLY when the owner actually decided. A record an automated side wrote (or a record whose owner decision is still `pending`) carries `reviewer: null`: the owner has not decided, so no owner may be named.",
+    "reviewedAt": "YYYY-MM-DD, when the decision was taken",
+    "decision": "approved | rejected | pending — `pending` means the owner has not decided yet (the record was written by an automated side); it is never approval",
+    "fingerprint": "sha256:… — the change set fingerprint printed by `pnpm run copy:approval:check -- --print-fingerprint`",
+    "proposal": "what the editing aid proposed and how its suggestions were adjudicated (`ran`, `summary`, `disposition`). `ran` records that the tool was run, not how many suggestions it produced: a change with no suggestions is still `ran: true`.",
+    "comparisons": "one entry per changed segment (`path`, `before`, `after`, `verdict` = equivalent | intentional, `note`)",
+    "provenance": "the provenance of the decision (Issue #720). `kind` is owner-review | agent-recorded | unverified; `reference` is a traceable owner artefact (a GitHub review / issue comment URL) or null; `recordedBy` names who wrote the record; `ownerConfirmation` is confirmed | unconfirmed. Only kind=owner-review with a reference and ownerConfirmation=confirmed counts as an owner approval — a record an automated side wrote is evidence that a review was prepared, never that the owner approved it. `evidence` lists what was checked when the classification was made."
+  },
+  "records": [
+    {
+      "id": "1815-f5d0a4dc1",
+      "pr": 1815,
+      "base": "87e3300b04c762e57d8eef9a4745edb59e7bd483",
+      "reviewer": null,
+      "reviewedAt": null,
+      "decision": "pending",
+      "fingerprint": "sha256:1302f9603511af5bf0f0af69f6c62d7f0252dbdf4b8d576a5a767c81b0357082",
+      "proposal": {
+        "tool": "agent editorial review",
+        "ran": true,
+        "summary": "操作前に必要な条件を示し、保存期間と削除条件を詳細にまとめる。",
+        "disposition": "初回の反応確認と詳細の役割を分け、文字数の注意は起動前に示す案を維持する。"
+      },
+      "provenance": {
+        "kind": "agent-recorded",
+        "reference": null,
+        "recordedBy": "agent",
+        "ownerConfirmation": "unconfirmed",
+        "evidence": []
+      },
+      "comparisons": [
+        {
+          "path": "src/about/components/AboutPage.tsx",
+          "before": null,
+          "after": "BOOTH で配布しているツール",
+          "verdict": "intentional",
+          "note": "配布先をBOOTHと明記する。"
+        },
+        {
+          "path": "src/about/components/LinksPage.tsx",
+          "before": "リンク集",
+          "after": "samuidoのリンク集",
+          "verdict": "intentional",
+          "note": "活動名を見出しに含める。"
+        },
+        {
+          "path": "src/about/profile/links.ts",
+          "before": "このサイト",
+          "after": null,
+          "verdict": "intentional",
+          "note": "サイト内の移動と制作依頼の説明を外部アカウント一覧から分離する。",
+          "text": "このサイト"
+        },
+        {
+          "path": "src/about/profile/links.ts",
+          "before": "作品",
+          "after": null,
+          "verdict": "intentional",
+          "note": "サイト内の移動と制作依頼の説明を外部アカウント一覧から分離する。",
+          "text": "作品"
+        },
+        {
+          "path": "src/about/profile/links.ts",
+          "before": "開発・映像・デザイン",
+          "after": null,
+          "verdict": "intentional",
+          "note": "サイト内の移動と制作依頼の説明を外部アカウント一覧から分離する。",
+          "text": "開発・映像・デザイン"
+        },
+        {
+          "path": "src/about/profile/links.ts",
+          "before": "お問い合わせ",
+          "after": null,
+          "verdict": "intentional",
+          "note": "サイト内の移動と制作依頼の説明を外部アカウント一覧から分離する。",
+          "text": "お問い合わせ"
+        },
+        {
+          "path": "src/about/profile/links.ts",
+          "before": "用件別の X プロフィール",
+          "after": null,
+          "verdict": "intentional",
+          "note": "サイト内の移動と制作依頼の説明を外部アカウント一覧から分離する。",
+          "text": "用件別の X プロフィール"
+        },
+        {
+          "path": "src/about/profile/links.ts",
+          "before": "制作依頼",
+          "after": null,
+          "verdict": "intentional",
+          "note": "サイト内の移動と制作依頼の説明を外部アカウント一覧から分離する。",
+          "text": "制作依頼"
+        },
+        {
+          "path": "src/about/profile/links.ts",
+          "before": "受付休止中・制作分野と作例",
+          "after": null,
+          "verdict": "intentional",
+          "note": "サイト内の移動と制作依頼の説明を外部アカウント一覧から分離する。",
+          "text": "受付休止中・制作分野と作例"
+        },
+        {
+          "path": "src/contact/page.tsx",
+          "before": "<TextLink href=\"/links\">リンク集</TextLink>",
+          "after": "<TextLink href=\"/links\">その他の活動先</TextLink>",
+          "verdict": "intentional",
+          "note": "連絡先以外の活動先を示す。"
+        },
+        {
+          "path": "src/editorial/errors/ErrorState.tsx",
+          "before": "復旧 / Recovery",
+          "after": "復旧",
+          "verdict": "intentional",
+          "note": "復旧先や操作は変えず、日本語の選択肢から英語の併記を外す。"
+        },
+        {
+          "path": "src/editorial/errors/ErrorState.tsx",
+          "before": "再試行する / Try again",
+          "after": "再試行する",
+          "verdict": "intentional",
+          "note": "復旧先や操作は変えず、日本語の選択肢から英語の併記を外す。"
+        },
+        {
+          "path": "src/editorial/errors/ErrorState.tsx",
+          "before": "ホームへ戻る / Back to home",
+          "after": "ホームへ戻る",
+          "verdict": "intentional",
+          "note": "復旧先や操作は変えず、日本語の選択肢から英語の併記を外す。"
+        },
+        {
+          "path": "src/editorial/errors/ErrorState.tsx",
+          "before": "開けるページ / Surfaces you can open",
+          "after": "開けるページ",
+          "verdict": "intentional",
+          "note": "復旧先や操作は変えず、日本語の選択肢から英語の併記を外す。"
+        },
+        {
+          "path": "src/editorial/errors/fallback/ssr.ts",
+          "before": "復旧 / Recovery",
+          "after": "復旧",
+          "verdict": "intentional",
+          "note": "復旧先や操作は変えず、日本語の選択肢から英語の併記を外す。"
+        },
+        {
+          "path": "src/editorial/errors/fallback/ssr.ts",
+          "before": "<li><a href=\"${escapeHtml(retryHref)}\" data-error-action=\"retry\">再試行する / Try again</a></li>",
+          "after": "<li><a href=\"${escapeHtml(retryHref)}\" data-error-action=\"retry\">再試行する</a></li>",
+          "verdict": "intentional",
+          "note": "復旧先や操作は変えず、日本語の選択肢から英語の併記を外す。"
+        },
+        {
+          "path": "src/editorial/errors/fallback/ssr.ts",
+          "before": "<li><a href=\"${escapeHtml(backHref)}\" data-error-action=\"back\">ホームへ戻る / Back to home</a></li>",
+          "after": "<li><a href=\"${escapeHtml(backHref)}\" data-error-action=\"back\">ホームへ戻る</a></li>",
+          "verdict": "intentional",
+          "note": "復旧先や操作は変えず、日本語の選択肢から英語の併記を外す。"
+        },
+        {
+          "path": "src/editorial/errors/fallback/ssr.ts",
+          "before": "<h2>開けるページ / Surfaces you can open</h2>",
+          "after": "<h2>開けるページ</h2>",
+          "verdict": "intentional",
+          "note": "復旧先や操作は変えず、日本語の選択肢から英語の併記を外す。"
+        },
+        {
+          "path": "src/editorial/errors/rules/contract.ts",
+          "before": "ホーム / Home",
+          "after": "ホーム",
+          "verdict": "intentional",
+          "note": "復旧先や操作は変えず、日本語の選択肢から英語の併記を外す。"
+        },
+        {
+          "path": "src/editorial/errors/rules/contract.ts",
+          "before": "ポートフォリオ / Portfolio",
+          "after": "ポートフォリオ",
+          "verdict": "intentional",
+          "note": "復旧先や操作は変えず、日本語の選択肢から英語の併記を外す。"
+        },
+        {
+          "path": "src/editorial/errors/rules/contract.ts",
+          "before": "ツール / Tools",
+          "after": "ツール",
+          "verdict": "intentional",
+          "note": "復旧先や操作は変えず、日本語の選択肢から英語の併記を外す。"
+        },
+        {
+          "path": "src/editorial/errors/rules/contract.ts",
+          "before": "プロフィール / About",
+          "after": "プロフィール",
+          "verdict": "intentional",
+          "note": "復旧先や操作は変えず、日本語の選択肢から英語の併記を外す。"
+        },
+        {
+          "path": "src/editorial/errors/rules/contract.ts",
+          "before": "お問い合わせ / Contact",
+          "after": "お問い合わせ",
+          "verdict": "intentional",
+          "note": "復旧先や操作は変えず、日本語の選択肢から英語の併記を外す。"
+        },
+        {
+          "path": "src/editorial/errors/rules/contract.ts",
+          "before": "ページが見つかりません / Page not found",
+          "after": "ページが見つかりません",
+          "verdict": "intentional",
+          "note": "404の原因の推測より、URL確認と移動先を優先する。"
+        },
+        {
+          "path": "src/editorial/errors/rules/contract.ts",
+          "before": null,
+          "after": "URLを確認するか、次のページから探してください。",
+          "verdict": "intentional",
+          "note": "404の原因の推測より、URL確認と移動先を優先する。"
+        },
+        {
+          "path": "src/editorial/errors/rules/contract.ts",
+          "before": "指定された URL に対応するページはこのサイトにはありません。古いリンク、入力の誤り、ページの移動が考えられます。下のリンクから他の公開面へ移動できます。 / No page exists at this URL. The link may be old, mistyped, or the page may have moved; the links below open the other public surfaces.",
+          "after": null,
+          "verdict": "intentional",
+          "note": "404の原因の推測より、URL確認と移動先を優先する。",
+          "text": "指定された URL に対応するページはこのサイトにはありません。古いリンク、入力の誤り、ページの移動が考えられます。下のリンクから他の公開面へ移動できます。 / No page exists at this URL. The link may be old, mistyped, or the page may have moved; the links below open the other public surfaces."
+        },
+        {
+          "path": "src/editorial/measurement/AnalyticsConsent.tsx",
+          "before": "有効",
+          "after": null,
+          "verdict": "intentional",
+          "note": "解析の選択状態は設定を開いて確認し、保持期間の詳細へ進める。",
+          "text": "有効"
+        },
+        {
+          "path": "src/editorial/measurement/AnalyticsConsent.tsx",
+          "before": "無効",
+          "after": null,
+          "verdict": "intentional",
+          "note": "解析の選択状態は設定を開いて確認し、保持期間の詳細へ進める。",
+          "text": "無効"
+        },
+        {
+          "path": "src/editorial/measurement/AnalyticsConsent.tsx",
+          "before": "未選択",
+          "after": null,
+          "verdict": "intentional",
+          "note": "解析の選択状態は設定を開いて確認し、保持期間の詳細へ進める。",
+          "text": "未選択"
+        },
+        {
+          "path": "src/editorial/measurement/AnalyticsConsent.tsx",
+          "before": null,
+          "after": "解析データと保持期間の詳細",
+          "verdict": "intentional",
+          "note": "解析の選択状態は設定を開いて確認し、保持期間の詳細へ進める。"
+        },
+        {
+          "path": "src/editorial/menu/PublicNav.tsx",
+          "before": "ホーム",
+          "after": null,
+          "verdict": "intentional",
+          "note": "ナビゲーションの項目を整理しリンク集に直接進める。",
+          "text": "ホーム"
+        },
+        {
+          "path": "src/editorial/menu/PublicNav.tsx",
+          "before": null,
+          "after": "リンク集",
+          "verdict": "intentional",
+          "note": "ナビゲーションの項目を整理しリンク集に直接進める。"
+        },
+        {
+          "path": "src/home/access/tiles.tsx",
+          "before": null,
+          "after": "アクセス数",
+          "verdict": "intentional",
+          "note": "アクセス数のラベルは読み上げ用に維持する。"
+        },
+        {
+          "path": "src/home/access/tiles.tsx",
+          "before": "<span className={css(noteSansSm)}>アクセス数</span>",
+          "after": null,
+          "verdict": "intentional",
+          "note": "アクセス数のラベルは読み上げ用に維持する。",
+          "text": "<span className={css(noteSansSm)}>アクセス数</span>"
+        },
+        {
+          "path": "src/home/privacy/compact.tsx",
+          "before": null,
+          "after": "リアクションを追加しますか？",
+          "verdict": "intentional",
+          "note": "初回の反応を記録する前に詳細確認と中止の機会を設ける。"
+        },
+        {
+          "path": "src/home/privacy/compact.tsx",
+          "before": null,
+          "after": "<a href={REACTION_STORAGE.href}>記録について詳しく見る</a>",
+          "verdict": "intentional",
+          "note": "初回の反応を記録する前に詳細確認と中止の機会を設ける。"
+        },
+        {
+          "path": "src/home/privacy/compact.tsx",
+          "before": null,
+          "after": "${glyph} を追加する",
+          "verdict": "intentional",
+          "note": "初回の反応を記録する前に詳細確認と中止の機会を設ける。"
+        },
+        {
+          "path": "src/home/privacy/compact.tsx",
+          "before": null,
+          "after": "<span aria-hidden=\"true\">{glyph} </span>追加する",
+          "verdict": "intentional",
+          "note": "初回の反応を記録する前に詳細確認と中止の機会を設ける。"
+        },
+        {
+          "path": "src/home/privacy/compact.tsx",
+          "before": null,
+          "after": "やめる",
+          "verdict": "intentional",
+          "note": "初回の反応を記録する前に詳細確認と中止の機会を設ける。"
+        },
+        {
+          "path": "src/home/privacy/registry.tsx",
+          "before": "<span className={css(noteMonoSm, { whiteSpace: 'nowrap' })}>{entries.length} 件</span>",
+          "after": null,
+          "verdict": "intentional",
+          "note": "件数よりも保存される反応の説明への案内を優先する。",
+          "text": "<span className={css(noteMonoSm, { whiteSpace: 'nowrap' })}>{entries.length} 件</span>"
+        },
+        {
+          "path": "src/home/privacy/registry.tsx",
+          "before": null,
+          "after": "<a href=\"#lifecycle-reaction-rows\">保存されるリアクションの詳細</a>",
+          "verdict": "intentional",
+          "note": "件数よりも保存される反応の説明への案内を優先する。"
+        },
+        {
+          "path": "src/home/privacy/registry.tsx",
+          "before": "外部送信:",
+          "after": null,
+          "verdict": "intentional",
+          "note": "送信者、外部送信、公開範囲の各見出しを再配置する。",
+          "text": "外部送信:"
+        },
+        {
+          "path": "src/home/privacy/registry.tsx",
+          "before": null,
+          "after": "公開範囲:",
+          "verdict": "intentional",
+          "note": "送信者、外部送信、公開範囲の各見出しを再配置する。"
+        },
+        {
+          "path": "src/home/privacy/registry.tsx",
+          "before": "<p className={cx(fieldLabelClass, css({ margin: '0' }))}>送信者:</p>",
+          "after": null,
+          "verdict": "intentional",
+          "note": "送信者、外部送信、公開範囲の各見出しを再配置する。",
+          "text": "<p className={cx(fieldLabelClass, css({ margin: '0' }))}>送信者:</p>"
+        },
+        {
+          "path": "src/home/privacy/registry.tsx",
+          "before": null,
+          "after": "送信者:",
+          "verdict": "intentional",
+          "note": "送信者、外部送信、公開範囲の各見出しを再配置する。"
+        },
+        {
+          "path": "src/home/privacy/registry.tsx",
+          "before": null,
+          "after": "訪問者のデータ",
+          "verdict": "intentional",
+          "note": "内外の別より訪問者と運営者の別を優先し、削除条件を独立させる。"
+        },
+        {
+          "path": "src/home/privacy/registry.tsx",
+          "before": "最初に",
+          "after": null,
+          "verdict": "intentional",
+          "note": "内外の別より訪問者と運営者の別を優先し、削除条件を独立させる。",
+          "text": "最初に"
+        },
+        {
+          "path": "src/home/privacy/registry.tsx",
+          "before": "要点",
+          "after": null,
+          "verdict": "intentional",
+          "note": "内外の別より訪問者と運営者の別を優先し、削除条件を独立させる。",
+          "text": "要点"
+        },
+        {
+          "path": "src/home/privacy/registry.tsx",
+          "before": null,
+          "after": "運営者と以前の保存記録",
+          "verdict": "intentional",
+          "note": "内外の別より訪問者と運営者の別を優先し、削除条件を独立させる。"
+        },
+        {
+          "path": "src/home/privacy/registry.tsx",
+          "before": "削除について",
+          "after": null,
+          "verdict": "intentional",
+          "note": "内外の別より訪問者と運営者の別を優先し、削除条件を独立させる。",
+          "text": "削除について"
+        },
+        {
+          "path": "src/home/privacy/registry.tsx",
+          "before": "このサイトの中で完結するもの",
+          "after": null,
+          "verdict": "intentional",
+          "note": "内外の別より訪問者と運営者の別を優先し、削除条件を独立させる。",
+          "text": "このサイトの中で完結するもの"
+        },
+        {
+          "path": "src/home/privacy/registry.tsx",
+          "before": "このサイトの外へ出るもの",
+          "after": null,
+          "verdict": "intentional",
+          "note": "内外の別より訪問者と運営者の別を優先し、削除条件を独立させる。",
+          "text": "このサイトの外へ出るもの"
+        },
+        {
+          "path": "src/home/privacy/registry.tsx",
+          "before": "データと保持期間 / <span lang=\"en\">Data and retention</span>",
+          "after": null,
+          "verdict": "intentional",
+          "note": "内外の別より訪問者と運営者の別を優先し、削除条件を独立させる。",
+          "text": "データと保持期間 / <span lang=\"en\">Data and retention</span>"
+        },
+        {
+          "path": "src/home/privacy/registry.tsx",
+          "before": "保存しているデータとその扱い",
+          "after": null,
+          "verdict": "intentional",
+          "note": "内外の別より訪問者と運営者の別を優先し、削除条件を独立させる。",
+          "text": "保存しているデータとその扱い"
+        },
+        {
+          "path": "src/home/reactions/controls/share.tsx",
+          "before": "<span className={css({ fontSize: 'sm', fontWeight: 'bold' })}>このページを共有</span>",
+          "after": null,
+          "verdict": "intentional",
+          "note": "ページと表示中の一覧の共有範囲を明示する。",
+          "text": "<span className={css({ fontSize: 'sm', fontWeight: 'bold' })}>このページを共有</span>"
+        },
+        {
+          "path": "src/home/reactions/widget.tsx",
+          "before": null,
+          "after": "表示中の一覧を共有",
+          "verdict": "intentional",
+          "note": "ページと表示中の一覧の共有範囲を明示する。"
+        },
+        {
+          "path": "src/home/reactions/widget.tsx",
+          "before": null,
+          "after": "このページを共有",
+          "verdict": "intentional",
+          "note": "ページと表示中の一覧の共有範囲を明示する。"
+        },
+        {
+          "path": "src/home/reactions/widget.tsx",
+          "before": "<h2 className={css({ fontSize: 'sm', fontWeight: 'bold' })}>このページへのリアクション</h2>",
+          "after": "リアクションを読み込んでいます。",
+          "verdict": "intentional",
+          "note": "反応の対象と読み込み中の状態を分け、記録条件は初回に提示する。"
+        },
+        {
+          "path": "src/home/reactions/widget.tsx",
+          "before": "リアクションの記録について",
+          "after": null,
+          "verdict": "intentional",
+          "note": "反応の対象と読み込み中の状態を分け、記録条件は初回に提示する。",
+          "text": "リアクションの記録について"
+        },
+        {
+          "path": "src/home/reactions/widget.tsx",
+          "before": "初回の追加時に識別用の Cookie を発行します。選んだ反応をもう一度押すと取り消せます。",
+          "after": null,
+          "verdict": "intentional",
+          "note": "反応の対象と読み込み中の状態を分け、記録条件は初回に提示する。",
+          "text": "初回の追加時に識別用の Cookie を発行します。選んだ反応をもう一度押すと取り消せます。"
+        },
+        {
+          "path": "src/home/reactions/widget.tsx",
+          "before": "リアクションを選ぶ",
+          "after": null,
+          "verdict": "intentional",
+          "note": "反応の対象と読み込み中の状態を分け、記録条件は初回に提示する。",
+          "text": "リアクションを選ぶ"
+        },
+        {
+          "path": "src/home/reactions/widget.tsx",
+          "before": null,
+          "after": "作品一覧全体にリアクションを選ぶ",
+          "verdict": "intentional",
+          "note": "反応の対象と読み込み中の状態を分け、記録条件は初回に提示する。"
+        },
+        {
+          "path": "src/home/reactions/widget.tsx",
+          "before": "まだ反応はありません。",
+          "after": null,
+          "verdict": "intentional",
+          "note": "空状態や展開用の定型句を削り、記録についての案内は残す。",
+          "text": "まだ反応はありません。"
+        },
+        {
+          "path": "src/home/reactions/widget.tsx",
+          "before": "最初の表示に戻す",
+          "after": null,
+          "verdict": "intentional",
+          "note": "空状態や展開用の定型句を削り、記録についての案内は残す。",
+          "text": "最初の表示に戻す"
+        },
+        {
+          "path": "src/home/reactions/widget.tsx",
+          "before": "すべての反応を見る",
+          "after": null,
+          "verdict": "intentional",
+          "note": "空状態や展開用の定型句を削り、記録についての案内は残す。",
+          "text": "すべての反応を見る"
+        },
+        {
+          "path": "src/legal/contract.ts",
+          "before": "権利・出典・ライセンスの証拠がこのリポジトリにない。公開の可否は owner の決定に従い、公開面上ではこの状態を表示する。",
+          "after": "権利・出典・ライセンスの証拠がこのリポジトリにない。公開の可否は owner の決定に従い、確認状態は記録に残る（公開画面への転記はしない）。",
+          "verdict": "intentional",
+          "note": "未確認の記録は維持するが、作品画面への転記をやめる。許諾の取得を意味しない。"
+        },
+        {
+          "path": "src/legal/contract.ts",
+          "before": "証拠が揃うまで未レビューとして公開し、公開面上にその状態を表示する。",
+          "after": "証拠が揃うまで未レビューのまま記録する（公開可否は owner の決定、確認状態は evidenceStatus に残る）。",
+          "verdict": "intentional",
+          "note": "未確認の記録は維持するが、作品画面への転記をやめる。許諾の取得を意味しない。"
+        },
+        {
+          "path": "src/legal/contract.ts",
+          "before": "公開面にはこの状態を表示する（ADR-0019 §2.5）。owner が公開を許可した記録に追加するか、記録の根拠を揃える。",
+          "after": "owner の公開決定（quality/licensing/license-publication.json）の対象に追加するか、記録の根拠を揃える。公開可否と権利の確認状態は別に記録する。",
+          "verdict": "intentional",
+          "note": "未確認の記録は維持するが、作品画面への転記をやめる。許諾の取得を意味しない。"
+        },
+        {
+          "path": "src/legal/contract.ts",
+          "before": "公開面上に「未レビュー」の状態を表示し続ける。",
+          "after": "未確認を許諾済みとみなさない — evidenceStatus は決定記録に残り、公開画面への転記はしない。",
+          "verdict": "intentional",
+          "note": "未確認の記録は維持するが、作品画面への転記をやめる。許諾の取得を意味しない。"
+        },
+        {
+          "path": "src/portfolio/components/entry/PortfolioBody.tsx",
+          "before": null,
+          "after": "YouTubeで見る",
+          "verdict": "intentional",
+          "note": "動画の外部視聴先とサムネイルの説明を明示する。"
+        },
+        {
+          "path": "src/portfolio/components/entry/PortfolioBody.tsx",
+          "before": null,
+          "after": "— YouTubeサムネイル",
+          "verdict": "intentional",
+          "note": "動画の外部視聴先とサムネイルの説明を明示する。"
+        },
+        {
+          "path": "src/portfolio/components/entry/PortfolioBody.tsx",
+          "before": null,
+          "after": "${videoCover.title} — YouTubeサムネイル",
+          "verdict": "intentional",
+          "note": "動画の外部視聴先とサムネイルの説明を明示する。"
+        },
+        {
+          "path": "src/portfolio/components/entry/PortfolioDetail.tsx",
+          "before": null,
+          "after": "・",
+          "verdict": "intentional",
+          "note": "担当・時期・種類を分ける。抽出された実装コメントは表示されない。"
+        },
+        {
+          "path": "src/portfolio/components/entry/PortfolioDetail.tsx",
+          "before": null,
+          "after": "<dt className={css(tagMonoXsCaps)}>担当</dt>",
+          "verdict": "intentional",
+          "note": "担当・時期・種類を分ける。抽出された実装コメントは表示されない。"
+        },
+        {
+          "path": "src/portfolio/components/entry/PortfolioDetail.tsx",
+          "before": null,
+          "after": "<dt className={css(tagMonoXsCaps)}>時期</dt>",
+          "verdict": "intentional",
+          "note": "担当・時期・種類を分ける。抽出された実装コメントは表示されない。"
+        },
+        {
+          "path": "src/portfolio/components/entry/PortfolioDetail.tsx",
+          "before": null,
+          "after": "<dt className={css(tagMonoXsCaps, { srOnly: true })}>種類</dt>",
+          "verdict": "intentional",
+          "note": "担当・時期・種類を分ける。抽出された実装コメントは表示されない。"
+        },
+        {
+          "path": "src/portfolio/components/entry/PortfolioDetail.tsx",
+          "before": null,
+          "after": "the identity cluster (title, 担当/時期/種類",
+          "verdict": "intentional",
+          "note": "担当・時期・種類を分ける。抽出された実装コメントは表示されない。"
+        },
+        {
+          "path": "src/portfolio/components/entry/PortfolioEvidenceNotice.tsx",
+          "before": "<p className={labelClassName}>Rights information: unverified / 権利情報 未確認</p>",
+          "after": null,
+          "verdict": "intentional",
+          "note": "未確認の掲示を取り除く。公開判断と権利確認の記録は別に残す。",
+          "text": "<p className={labelClassName}>Rights information: unverified / 権利情報 未確認</p>"
+        },
+        {
+          "path": "src/portfolio/components/entry/PortfolioEvidenceNotice.tsx",
+          "before": "この作品の権利情報（著作者・出典・ライセンス）は確認されていません。掲載は記録された公開判断に基づいて行われています。",
+          "after": null,
+          "verdict": "intentional",
+          "note": "未確認の掲示を取り除く。公開判断と権利確認の記録は別に残す。",
+          "text": "この作品の権利情報（著作者・出典・ライセンス）は確認されていません。掲載は記録された公開判断に基づいて行われています。"
+        },
+        {
+          "path": "src/portfolio/components/gallery/views.tsx",
+          "before": "種類で絞り込む",
+          "after": "種類を複数選ぶ",
+          "verdict": "intentional",
+          "note": "複数選択と解除後の範囲を明示し、該当なしと未公開を混同しない。"
+        },
+        {
+          "path": "src/portfolio/components/gallery/views.tsx",
+          "before": "「${search.q}」",
+          "after": null,
+          "verdict": "intentional",
+          "note": "複数選択と解除後の範囲を明示し、該当なしと未公開を混同しない。",
+          "text": "「${search.q}」"
+        },
+        {
+          "path": "src/portfolio/components/gallery/views.tsx",
+          "before": "条件を解除",
+          "after": null,
+          "verdict": "intentional",
+          "note": "複数選択と解除後の範囲を明示し、該当なしと未公開を混同しない。",
+          "text": "条件を解除"
+        },
+        {
+          "path": "src/portfolio/components/gallery/views.tsx",
+          "before": null,
+          "after": "${viewDefinition(search.view).labelJa}の全作品を表示",
+          "verdict": "intentional",
+          "note": "複数選択と解除後の範囲を明示し、該当なしと未公開を混同しない。"
+        },
+        {
+          "path": "src/portfolio/components/gallery/views.tsx",
+          "before": "この見方に該当する公開作品はまだありません。",
+          "after": "この見方に該当する作品はまだありません。",
+          "verdict": "intentional",
+          "note": "複数選択と解除後の範囲を明示し、該当なしと未公開を混同しない。"
+        },
+        {
+          "path": "src/privacy/compact-notice.ts",
+          "before": null,
+          "after": "初回の追加時に識別用の Cookie を発行します。選んだ反応をもう一度押すと取り消せます。",
+          "verdict": "intentional",
+          "note": "常設の通知から反応追加時の確認と別の解析同意へ分離する。"
+        },
+        {
+          "path": "src/privacy/compact-notice.ts",
+          "before": "リアクションの記録には識別用の Cookie を使います。閲覧解析は同意するまで行いません。",
+          "after": null,
+          "verdict": "intentional",
+          "note": "常設の通知から反応追加時の確認と別の解析同意へ分離する。",
+          "text": "リアクションの記録には識別用の Cookie を使います。閲覧解析は同意するまで行いません。"
+        },
+        {
+          "path": "src/privacy/compact-notice.ts",
+          "before": "データと保持期間",
+          "after": null,
+          "verdict": "intentional",
+          "note": "常設の通知から反応追加時の確認と別の解析同意へ分離する。",
+          "text": "データと保持期間"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "ランダムに生成した 32 文字の識別子 1 つ。氏名・連絡先・端末・回線・位置の情報は含まれません。Cookie 属性は `Max-Age=31536000`（1 年）/ `Path=/` / `HttpOnly` / `SameSite=Lax`、HTTPS 通信時のみ `Secure` です。",
+          "after": "リアクションを初めて追加すると、ランダムな識別子を Cookie に保存します。氏名や連絡先は含まれません。",
+          "verdict": "intentional",
+          "note": "初回の識別子発行、1年の期限、記録の残存、同一Cookieでの取り消しと送信先を説明する。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "ブラウザ側は 1 年。リアクションを追加した訪問者の場合、同じ値がサーバーのデータベース（`reactions.actor_id`）にも保存され、そのリアクションの行が削除されるまで残ります。",
+          "after": "Cookie の有効期間は 1 年です。同じ識別子を含むリアクションの記録は、Cookie が失効しても、その記録が削除されるまで残ります。",
+          "verdict": "intentional",
+          "note": "初回の識別子発行、1年の期限、記録の残存、同一Cookieでの取り消しと送信先を説明する。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "訪問者がリアクションの表示を切り替えると、その訪問者の行は `DELETE /api/v1/reactions` で削除されます。ブラウザの Cookie を削除しても、データベースの行は自動的に削除されません（このプラットフォームに一括削除機能はありません）。",
+          "after": "同じ Cookie がある間は、選んだ反応をもう一度押すとその記録を取り消せます。Cookie を削除しても記録は消えず、一括削除する機能はありません。",
+          "verdict": "intentional",
+          "note": "初回の識別子発行、1年の期限、記録の残存、同一Cookieでの取り消しと送信先を説明する。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": null,
+          "after": "ブラウザはこの識別子をこのサイトにだけ送ります。",
+          "verdict": "intentional",
+          "note": "初回の識別子発行、1年の期限、記録の残存、同一Cookieでの取り消しと送信先を説明する。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "この識別子の送信先は、このプラットフォーム自身（自オリジン）だけです。",
+          "after": null,
+          "verdict": "intentional",
+          "note": "初回の識別子発行、1年の期限、記録の残存、同一Cookieでの取り消しと送信先を説明する。",
+          "text": "この識別子の送信先は、このプラットフォーム自身（自オリジン）だけです。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "リアクション記録（データベース `reactions`）",
+          "after": "リアクション記録",
+          "verdict": "intentional",
+          "note": "反応は自動失効せず、Cookieを失うと本人が取り消せない条件を維持する。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "対象キー / 訪問者識別子（上記の Cookie の値）/ API キー ID / 種類 / 値 / 記録時刻。",
+          "after": "反応したページ、Cookie の識別子、記録先、反応の種類と内容、記録時刻。",
+          "verdict": "intentional",
+          "note": "反応は自動失効せず、Cookieを失うと本人が取り消せない条件を維持する。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "自動失効はありません。有効期限列も定期削除ジョブも実装していません。訪問者本人の削除、または運用者による手動削除まで残ります。",
+          "after": "自動失効はありません。訪問者が取り消すか、運営者が削除するまで残ります。",
+          "verdict": "intentional",
+          "note": "反応は自動失効せず、Cookieを失うと本人が取り消せない条件を維持する。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "訪問者自身のリアクションは表示の切り替えで削除できます。それ以外の行（訪問者が Cookie を消えた後など）は削除操作の入口がありません。",
+          "after": "同じ Cookie がある間は、自分の反応をもう一度押して取り消せます。Cookie が消えた後の記録を訪問者が取り消す方法はありません。",
+          "verdict": "intentional",
+          "note": "反応は自動失効せず、Cookieを失うと本人が取り消せない条件を維持する。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "送信は自オリジンへの内部呼び出しだけです。",
+          "after": "リアクションの記録はこのサイト内で処理します。",
+          "verdict": "intentional",
+          "note": "反応は自動失効せず、Cookieを失うと本人が取り消せない条件を維持する。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "アクセスカウンター（`access_counters` / `access_dedup`）",
+          "after": "アクセスカウンター",
+          "verdict": "intentional",
+          "note": "60分での失効と次回記録時の削除を区別し、集計の保持を明記する。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "`access_counters`: キー / API キー ID / 件数 / 初訪問・最終訪問時刻（訪問者を識別しない集計値だけ）。`access_dedup`: キー / API キー ID / リクエストごとに発行する一時 UUID / 失効時刻。",
+          "after": "アクセス数と最初・最後の記録時刻、重複を避けるための一時的な識別子とその有効期限。",
+          "verdict": "intentional",
+          "note": "60分での失効と次回記録時の削除を区別し、集計の保持を明記する。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "重複排除行は記録から 60 分で失効します。失効行は次にアクセスが記録された時点で、識別子を問わずすべて削除されます。このプラットフォームには定期削除ジョブ（`cloudflare.config.ts` に Cron 宣言なし）がないため、アクセスが途絶えた期間は失効行がデータベースに残ることがあります。集計行は手動削除されるまで残ります。",
+          "after": "一時的な識別子は 60 分で失効し、次にアクセスが記録された時に削除されます。アクセスがなければ失効後も残ることがあります。集計は運営者が削除するまで残ります。",
+          "verdict": "intentional",
+          "note": "60分での失効と次回記録時の削除を区別し、集計の保持を明記する。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "ホームの記録・取得は自オリジンへの内部呼び出しだけです。",
+          "after": "ホームのアクセス数はこのサイト内で集計します。",
+          "verdict": "intentional",
+          "note": "60分での失効と次回記録時の削除を区別し、集計の保持を明記する。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "このプラットフォームのコードが明示的に Google へ送る値（測定 ID とパス情報）と、GA4 自身が収集する値は、それぞれ別の項目として下に示します。このプラットフォームは閲覧データを保存しません。",
+          "after": "このサイトが Google に送る測定 ID とページ情報、および Google アナリティクス自身が収集する情報を下に分けて示します。",
+          "verdict": "intentional",
+          "note": "初回と画面遷移時のクエリ送信の差、解析データの公開範囲を示す。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "測定 ID と、パス情報（`page_path` / `page_location` / `page_title`）を送ります。アプリ内の画面遷移で記録する `page_view` だけはクエリ文字列を除去してパスだけを送ります。ただし最初の読み込みで記録される `page_view` は GA 自身が `document.location` を読むため、このプラットフォームのコードではクエリ文字列を除去できていません。`/admin/**` は送信対象外です。`mw_actor_id` のようなサイト発行の識別子を明示的に送ることはありませんが、URL に書かれたクエリ文字列はそのまま届きます。",
+          "after": "このサイトは測定 ID とページの位置・名前を送ります。アプリ内の画面遷移では URL のクエリ文字列を除きます。最初の読み込みでは Google が URL を読むため、クエリ文字列も届きます。管理画面は計測対象外です。サイト発行の識別子は明示的に送りません。",
+          "verdict": "intentional",
+          "note": "初回と画面遷移時のクエリ送信の差、解析データの公開範囲を示す。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "測定 ID 自体は HTML に出ますが、保存された閲覧データはこのプラットフォームのどこにも残りません。",
+          "after": "測定 ID はページに含まれます。Google が収集した解析データは公開ページには表示されません。",
+          "verdict": "intentional",
+          "note": "初回と画面遷移時のクエリ送信の差、解析データの公開範囲を示す。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "このプラットフォームは何も保存しません。埋め込みは Cookie も `localStorage` も使わず、押しボタン時代の同意状態の記録も存在しませんでした。",
+          "after": "このサイトは埋め込み動画の再生状況を保存しません。YouTube 側での保存は別です。",
+          "verdict": "intentional",
+          "note": "再生前の通信とYouTube側の保存を区別し、サイトによる非保存を再生状況に限定する。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "このプラットフォームからは削除できません（そもそも保存がありません）。第三者側の値は YouTube 側の操作が必要です。",
+          "after": "YouTube 側のデータの削除には YouTube 側での操作が必要です。",
+          "verdict": "intentional",
+          "note": "再生前の通信とYouTube側の保存を区別し、サイトによる非保存を再生状況に限定する。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "動画リンクを持つプロジェクトのポートフォリオ詳細ページを読み込むと、ブラウザは `youtube-nocookie.com` からプレイヤーを取得します。2026-11-05 の owner 決定で押してから読み込む方式は撤去されたため、この取得はページ読み込み時に発生します。動画のないページでは何も要求しません。",
+          "after": "動画のある作品詳細を開くと、プレイヤーが画面に近づいた時点でブラウザが `youtube-nocookie.com` から読み込みます。初期画面にある場合は再生を押す前に通信します。",
+          "verdict": "intentional",
+          "note": "再生前の通信とYouTube側の保存を区別し、サイトによる非保存を再生状況に限定する。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "iframe の `src` を、保存された URL ではなく検証済みの動画 id（11 文字）から組み立てて指定します。保存 URL のクエリ文字列（`t=` など）は埋め込み URL に現れず、`autoplay` を付けることもなく、サイト発行の識別子を明示的に送ることはありません。",
+          "after": "このサイトは検証した動画の識別子から埋め込み先を指定します。元の動画 URL のクエリ文字列やサイト発行の識別子を明示的に送らず、自動再生もしません。",
+          "verdict": "intentional",
+          "note": "再生前の通信とYouTube側の保存を区別し、サイトによる非保存を再生状況に限定する。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "iframe とその `src` はページの HTML に見えます。保存された訪問者データはこのプラットフォームのどこにも残りません。",
+          "after": "埋め込み先はページに含まれます。再生状況はこのサイトの公開ページには表示されません。",
+          "verdict": "intentional",
+          "note": "再生前の通信とYouTube側の保存を区別し、サイトによる非保存を再生状況に限定する。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "管理者の認証情報（`/admin/**`）— 運営者自身のデータ",
+          "after": "管理者の認証情報",
+          "verdict": "intentional",
+          "note": "管理者の認証情報と30日の期限、未使用の招待の扱いを説明する。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "運営者自身のメールアドレスとパスワードハッシュ、セッション（有効期間 30 日 / 24 時間ごとに更新。セッション行には接続元 IP アドレスとユーザーエージェント文字列も保存されます）、招待行（メールアドレス・トークンハッシュ・有効期限・受理時刻）。",
+          "after": "運営者のメールアドレスとパスワードのハッシュ、ログイン状態（有効期間 30 日、24 時間ごとに更新。接続元 IP アドレスとユーザーエージェントを含む）、招待情報（メールアドレス・トークンのハッシュ・有効期限・受理時刻）。",
+          "verdict": "intentional",
+          "note": "管理者の認証情報と30日の期限、未使用の招待の扱いを説明する。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "セッションは 30 日で失効します。招待行は有効期限を過ぎると受理できず、未消費の招待は管理画面から削除できます。",
+          "after": "ログイン状態は 30 日で失効します。期限が過ぎた招待は受理できず、未使用の招待は管理画面から削除できます。",
+          "verdict": "intentional",
+          "note": "管理者の認証情報と30日の期限、未使用の招待の扱いを説明する。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "問い合わせ（`/contact`）",
+          "after": "お問い合わせ",
+          "verdict": "intentional",
+          "note": "非保存の対象を問い合わせ本文に限定する。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "保存されるものはありません。このページに入力フォームはなく、掲載しているのは公開済みの連絡先リンクだけです。メッセージは送信されません。",
+          "after": "お問い合わせ本文を入力・保存するフォームはありません。連絡先へのリンクを掲載しています。",
+          "verdict": "intentional",
+          "note": "非保存の対象を問い合わせ本文に限定する。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "保存データがないため保持期間もありません。",
+          "after": "お問い合わせ本文をこのサイトで保存しないため、本文の保持期間はありません。",
+          "verdict": "intentional",
+          "note": "非保存の対象を問い合わせ本文に限定する。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "削除対象がないので操作は不要です。",
+          "after": "このサイトにお問い合わせ本文の削除対象はありません。",
+          "verdict": "intentional",
+          "note": "非保存の対象を問い合わせ本文に限定する。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "現在地セクションの前回表示署名（ブラウザの localStorage `mw_home_current_projects_v1`）",
+          "after": "旧ホームのプロジェクト表示記録",
+          "verdict": "intentional",
+          "note": "旧ホームの記録は現在更新されないことと端末内での削除を明記する。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "ホームの「現在地」に並ぶ各プロジェクトについて、識別子・名称・一行説明・保存された事実（日付・段階・計測値）とその出所を連結した文字列 1 本ずつ。訪問者の識別子、IP、閲覧履歴、端末情報は含みません。導出値（「1 か月」「12 日前」など）は保存しません。",
+          "after": "ブラウザの localStorage `mw_home_current_projects_v1` に、旧ホームの「現在地」に並んだ各プロジェクトの識別子・名称・一行説明・保存された事実（日付・段階・計測値）とその出所を連結した文字列 1 本ずつが残ることがあります。訪問者の識別子、IP、閲覧履歴、端末情報は含みません。導出値（「1 か月」「12 日前」など）は保存していません。",
+          "verdict": "intentional",
+          "note": "旧ホームの記録は現在更新されないことと端末内での削除を明記する。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "For each project in the home page’s “現在地” section, one string joining its id, name, one-line description, stored facts (dates, level, measured activity) and where each fact came from. No visitor identifier, IP address, browsing history or device data. Derived values (such as “1 か月” or “12 日前”) are not stored.",
+          "after": "The browser localStorage key `mw_home_current_projects_v1` may retain a string for each project in the former home page’s “現在地” section, joining its id, name, one-line description, stored facts (dates, level, measured activity) and their sources. No visitor identifier, IP address, browsing history or device data is included. Derived values (such as “1 か月” or “12 日前”) were not stored.",
+          "verdict": "intentional",
+          "note": "旧ホームの記録は現在更新されないことと端末内での削除を明記する。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "ブラウザのサイトデータ削除で消えます。値は次回の表示時に上書きされるだけなので、削除しなくても表示が壊れることはありません。",
+          "after": "ブラウザのサイトデータ削除で消えます。現在のホームはこの記録を更新しません。",
+          "verdict": "intentional",
+          "note": "旧ホームの記録は現在更新されないことと端末内での削除を明記する。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "このキーの値はサーバーへ送信されません。読み書きはブラウザ内で完結します。",
+          "after": "このキーの値はサーバーへ送信されません。旧ホームでの読み書きはブラウザ内で完結していました。",
+          "verdict": "intentional",
+          "note": "旧ホームの記録は現在更新されないことと端末内での削除を明記する。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "Discord プレゼンススナップショット（D1 `discord_presence_snapshot`、単一行）",
+          "after": "運営者のDiscordの状態",
+          "verdict": "intentional",
+          "note": "運営者のDiscordの状態の取得、更新停止、削除主体を分ける。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "運営者本人の Discord アカウントの最新プレゼンス 1 件分:ステータス（online/idle/dnd/offline/unknown）、カスタムステータスの本文と絵文字、アクティビティ/リッチプレゼンスの名前・詳細・状態・時刻・画像キー・パーティ情報、クライアント種別。メッセージ本文・他のギルド参加者のプレゼンス・トークンは含まれません。",
+          "after": "運営者本人の Discord の状態、カスタムステータス、活動の名前や詳細・時刻・画像・参加情報、利用中の端末種別。メッセージ本文や他の人の状態、トークンは含みません。",
+          "verdict": "intentional",
+          "note": "運営者のDiscordの状態の取得、更新停止、削除主体を分ける。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "単一行を最新スナップショットで上書きします。フィードが止まっても行は残り、公開側は `generatedAt` の鮮度チェックで「不明」表示に落ちます。行の削除は運営者の手作業です。",
+          "after": "状態を受け取るたびに前の記録を上書きします。更新が止まると、オンライン表示が消えても記録は運営者が削除するまで残ります。",
+          "verdict": "intentional",
+          "note": "運営者のDiscordの状態の取得、更新停止、削除主体を分ける。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "公開面から消すには運営者が D1 の行を削除します。訪問者が自分で削除する経路はありません（本人のデータではないため）。",
+          "after": "運営者が保存した状態を削除できます。訪問者自身のデータではなく、訪問者向けの削除操作はありません。",
+          "verdict": "intentional",
+          "note": "運営者のDiscordの状態の取得、更新停止、削除主体を分ける。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "保存された値がこのプラットフォームの外へ送信されることはありません。Discord から運営者側スクリプトへの取得は本人のボット連携であり、このデータベースから第三者への送信はありません。",
+          "after": "運営者の連携によって Discord から状態を取得します。保存した状態をこのサイトから外部へ送信することはありません。",
+          "verdict": "intentional",
+          "note": "運営者のDiscordの状態の取得、更新停止、削除主体を分ける。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "GitHub アクティビティスナップショット（D1 `github_activity_snapshot`、単一行）",
+          "after": "運営者のGitHubでの活動",
+          "verdict": "intentional",
+          "note": "GitHubの活動集計の公開範囲と、削除後も画像や収録分が残る可能性を示す。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "運営者の GitHub アクティビティの最新スナップショット 1 件分:公開リポジトリの名前・URL・直近の活動集計とフィード項目、非公開リポジトリは `private-` に続く12桁の16進文字列による安定 ID（名称は公開しません）と集計値のみ（実名・URL・owner・ブランチ・コミットメッセージ・Issue 本文・ハッシュは含まれません）。訪問者の識別子は含まれません。",
+          "after": "運営者の GitHub での活動として、公開リポジトリの名前・URL・活動の集計とフィードを保存します。非公開リポジトリは `private-` と12桁の16進文字列による識別子と集計のみで、名前・URL・所有者・ブランチ・コミットメッセージ・Issue 本文・ハッシュは含みません。訪問者の識別子は含みません。",
+          "verdict": "intentional",
+          "note": "GitHubの活動集計の公開範囲と、削除後も画像や収録分が残る可能性を示す。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "単一行を最新スナップショットで上書きします。同期ジョブが止まっても行は残り、公開側はコミット済みスナップショット（レビュー済みのフォールバック）へ切り替わるか、観測日時の比較で新しい方を表示します。行の削除は運営者の手作業です。",
+          "after": "活動情報を受け取るたびに前の記録を上書きします。更新が止まった場合は運営者が削除するまで残ります。",
+          "verdict": "intentional",
+          "note": "GitHubの活動集計の公開範囲と、削除後も画像や収録分が残る可能性を示す。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "公開面から消すには運営者が D1 の行を削除します（削除後はコミット済みスナップショットが表示されます）。訪問者が自分で削除する経路はありません。",
+          "after": "運営者が記録を削除しても、サイトの公開時に収録した活動情報や作成済みの画像は残ることがあります。",
+          "verdict": "intentional",
+          "note": "GitHubの活動集計の公開範囲と、削除後も画像や収録分が残る可能性を示す。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "保存された値がこのプラットフォームの外へ送信されることはありません。GitHub から運営者側スクリプトへの取得は公開 API と運営者自身のトークンによるもので、このデータベースから第三者への送信はありません。",
+          "after": "運営者の連携によって GitHub から活動情報を取得します。保存した情報をこのサイトから外部へ送信することはありません。",
+          "verdict": "intentional",
+          "note": "GitHubの活動集計の公開範囲と、削除後も画像や収録分が残る可能性を示す。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "ホームの「現在地」セクションに、公開を意図した範囲で表示されます（公開リポジトリの活動と、非公開リポジトリの名称非公開 ID・集計値）。API キー・トークン・非公開リポジトリの実名は公開されません。",
+          "after": "ホームの GitHub 欄には活動の集計を表示します。非公開リポジトリの名前や API キー、トークンは表示しません。",
+          "verdict": "intentional",
+          "note": "GitHubの活動集計の公開範囲と、削除後も画像や収録分が残る可能性を示す。"
+        },
+        {
+          "path": "src/privacy/data-lifecycle.ts",
+          "before": "Rendered on the home “現在地” section within the scope the owner intends to publish (public-repository activity and private-repository name-hidden ids / aggregates). API keys, tokens and private repository names are never published.",
+          "after": null,
+          "verdict": "intentional",
+          "note": "GitHubの活動集計の公開範囲と、削除後も画像や収録分が残る可能性を示す。",
+          "text": "Rendered on the home “現在地” section within the scope the owner intends to publish (public-repository activity and private-repository name-hidden ids / aggregates). API keys, tokens and private repository names are never published."
+        },
+        {
+          "path": "src/routes/index.tsx",
+          "before": "アカウントを選択",
+          "after": null,
+          "verdict": "intentional",
+          "note": "リンク集の活動先を具体化し、連絡先の選択と区別する。",
+          "text": "アカウントを選択"
+        },
+        {
+          "path": "src/routes/index.tsx",
+          "before": "ホーム",
+          "after": null,
+          "verdict": "intentional",
+          "note": "リンク集の活動先を具体化し、連絡先の選択と区別する。",
+          "text": "ホーム"
+        },
+        {
+          "path": "src/routes/links.tsx",
+          "before": "リンク集 / Links — rebuildup.dev",
+          "after": "samuidoのリンク集 — rebuildup.dev",
+          "verdict": "intentional",
+          "note": "リンク集の活動先を具体化し、連絡先の選択と区別する。"
+        },
+        {
+          "path": "src/routes/links.tsx",
+          "before": null,
+          "after": "開発・技術と映像・デザインのX、BOOTH、GitHubなど、samuidoの活動先。",
+          "verdict": "intentional",
+          "note": "リンク集の活動先を具体化し、連絡先の選択と区別する。"
+        },
+        {
+          "path": "src/routes/links.tsx",
+          "before": "samuido の作品、配布先、公開プロフィールをまとめています。連絡は用件別の案内から確認できます。",
+          "after": null,
+          "verdict": "intentional",
+          "note": "リンク集の活動先を具体化し、連絡先の選択と区別する。",
+          "text": "samuido の作品、配布先、公開プロフィールをまとめています。連絡は用件別の案内から確認できます。"
+        },
+        {
+          "path": "src/routes/portfolio/index.tsx",
+          "before": null,
+          "after": "表示中の一覧を共有",
+          "verdict": "intentional",
+          "note": "表示中の一覧と絞り込み結果で共有の対象を区別する。"
+        },
+        {
+          "path": "src/routes/portfolio/index.tsx",
+          "before": null,
+          "after": "<summary className={css(noteSansSm, { cursor: 'pointer' })}>絞り込み結果を共有</summary>",
+          "verdict": "intentional",
+          "note": "表示中の一覧と絞り込み結果で共有の対象を区別する。"
+        },
+        {
+          "path": "src/routes/privacy.tsx",
+          "before": null,
+          "after": "データと保持期間",
+          "verdict": "intentional",
+          "note": "保持期間の見出しを整理し重複した説明を外す。"
+        },
+        {
+          "path": "src/routes/privacy.tsx",
+          "before": "このサイトが保存するデータ、保持期間、削除方法、第三者への送信を一覧にしています。",
+          "after": null,
+          "verdict": "intentional",
+          "note": "保持期間の見出しを整理し重複した説明を外す。",
+          "text": "このサイトが保存するデータ、保持期間、削除方法、第三者への送信を一覧にしています。"
+        },
+        {
+          "path": "src/routes/tools.index.tsx",
+          "before": null,
+          "after": "文字数とバイト数を数える",
+          "verdict": "intentional",
+          "note": "文字数とバイト数が主目的。日本語の単語数が概算であることは既存の説明から表示する。"
+        }
+      ]
+    }
+  ]
+}

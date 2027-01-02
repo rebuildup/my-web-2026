@@ -227,9 +227,8 @@ export const CATALOGUE_HUB_GRID = css.raw({
 });
 
 /**
- * `all` — the dense overview: two thumbnails on a phone, three on a
- * tablet, four on desktop. The density IS the view (a visitor scanning
- * for a known work), which is why this one keeps two columns at 390.
+ * `all` — two thumbnails on a phone, three on a tablet or in a short
+ * desktop result, and four on desktop when at least four works are present.
  */
 export const CATALOGUE_INDEX_GRID = css.raw({
 	display: 'grid',
@@ -237,7 +236,10 @@ export const CATALOGUE_INDEX_GRID = css.raw({
 	gridTemplateColumns: {
 		base: 'repeat(2, minmax(0, 1fr))',
 		md: 'repeat(3, minmax(0, 1fr))',
-		lg: 'repeat(4, minmax(0, 1fr))',
+	},
+	'@media (width < 22rem)': { gridTemplateColumns: 'minmax(0, 1fr)' },
+	'&:has(> li:nth-child(4))': {
+		gridTemplateColumns: { lg: 'repeat(4, minmax(0, 1fr))' },
 	},
 });
 

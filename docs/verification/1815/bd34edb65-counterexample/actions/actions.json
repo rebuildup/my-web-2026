@@ -1,0 +1,206 @@
+[
+  {
+    "width": 390,
+    "name": "skip-link",
+    "error": "expect(received).toBe(expected) // Object.is equality\n\nExpected: \"本文へスキップ\"\nReceived: \"samuido\""
+  },
+  {
+    "width": 1280,
+    "name": "skip-link",
+    "error": "expect(received).toBe(expected) // Object.is equality\n\nExpected: \"本文へスキップ\"\nReceived: \"samuido\""
+  },
+  {
+    "width": 390,
+    "name": "reaction",
+    "data": {
+      "chips": [
+        [
+          "boo",
+          1
+        ],
+        [
+          "eye",
+          3
+        ],
+        [
+          "face",
+          114
+        ],
+        [
+          "gay",
+          1
+        ],
+        [
+          "hot",
+          4
+        ],
+        [
+          "job",
+          1
+        ],
+        [
+          "omw",
+          1
+        ],
+        [
+          "six",
+          1
+        ],
+        [
+          "three",
+          1
+        ]
+      ]
+    },
+    "ok": true
+  },
+  {
+    "width": 1280,
+    "name": "reaction",
+    "data": {
+      "chips": [
+        [
+          "boo",
+          1
+        ],
+        [
+          "eye",
+          3
+        ],
+        [
+          "face",
+          114
+        ],
+        [
+          "gay",
+          1
+        ],
+        [
+          "hot",
+          4
+        ],
+        [
+          "job",
+          1
+        ],
+        [
+          "omw",
+          1
+        ],
+        [
+          "six",
+          1
+        ],
+        [
+          "three",
+          1
+        ]
+      ]
+    },
+    "ok": true
+  },
+  {
+    "width": 390,
+    "name": "adjacent-video",
+    "data": {
+      "links": [
+        {
+          "href": "/portfolio/ube-kosen-map",
+          "text": "← 前の作品宇部高専キャンパスマップ"
+        },
+        {
+          "href": "/portfolio/ugoita",
+          "text": "次の作品 →動いたっ！ イラストアニメーション"
+        }
+      ],
+      "landed": "/portfolio/ugoita"
+    },
+    "ok": true
+  },
+  {
+    "width": 390,
+    "name": "video-playback",
+    "data": {
+      "state": {
+        "t": 0,
+        "paused": true,
+        "rs": 0
+      }
+    },
+    "ok": true
+  },
+  {
+    "width": 1280,
+    "name": "adjacent-video",
+    "data": {
+      "links": [
+        {
+          "href": "/portfolio/ube-kosen-map",
+          "text": "← 前の作品宇部高専キャンパスマップ"
+        },
+        {
+          "href": "/portfolio/ugoita",
+          "text": "次の作品 →動いたっ！ イラストアニメーション"
+        }
+      ],
+      "landed": "/portfolio/ugoita"
+    },
+    "ok": true
+  },
+  {
+    "width": 1280,
+    "name": "video-playback",
+    "data": {
+      "state": {
+        "t": 0,
+        "paused": true,
+        "rs": 0
+      }
+    },
+    "ok": true
+  },
+  {
+    "width": 390,
+    "name": "links-page",
+    "data": {
+      "x": [
+        "https://x.com/361do_sleep",
+        "https://x.com/361do_design"
+      ],
+      "booth": 1
+    },
+    "ok": true
+  },
+  {
+    "width": 390,
+    "name": "reactions-outage",
+    "data": {
+      "status": 200,
+      "mentionsError": false,
+      "head": "samuido\n☰\nM\ne\nn\nu\n制作物\n検\n索\nすべて\n3\n開発\n1\n映像\n2\nデザイン\n1\n種\n類\nを\n複\n数\n選\nぶ\n宇部高専キャンパスマップ\n開発 · 立体キャンパス図\nREEL 2025\n映像 · デザイン · 2025\n動いたっ！イラストアニメーション\n映像 · 2024\n🫠\n1\n初回の追加時に識別用の Cookie を発行します。選んだ反応をもう一度押すと取り消せます。\n表示中の"
+    },
+    "ok": true
+  },
+  {
+    "width": 1280,
+    "name": "links-page",
+    "data": {
+      "x": [
+        "https://x.com/361do_sleep",
+        "https://x.com/361do_design"
+      ],
+      "booth": 1
+    },
+    "ok": true
+  },
+  {
+    "width": 1280,
+    "name": "reactions-outage",
+    "data": {
+      "status": 200,
+      "mentionsError": false,
+      "head": "samuido\nポートフォリオ\nツール\n自己紹介\nリンク集\nお問い合わせ\n制作物\n検\n索\nすべて\n3\n開発\n1\n映像\n2\nデザイン\n1\n種\n類\nを\n複\n数\n選\nぶ\n宇部高専キャンパスマップ\n開発 · 立体キャンパス図\nREEL 2025\n映像 · デザイン · 2025\n動いたっ！イラストアニメーション\n映像 · 2024\n🫠\n1\n初回の追加時に識別用の Cookie を発行します。選んだ反応を"
+    },
+    "ok": true
+  }
+]

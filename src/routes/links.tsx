@@ -3,6 +3,7 @@ import { LinksPage } from '../about/components';
 import { ABOUT_LINK_GROUPS } from '../about/profile/links.ts';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
+import { ProfileIcon } from '../home/profile-icon.tsx';
 
 /**
  * `/links` — published external-link inventory (Issue #390).
@@ -51,7 +52,7 @@ function LinksRoute() {
 		<>
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
-			<LinksPage groups={ABOUT_LINK_GROUPS} />
+			<LinksPage groups={ABOUT_LINK_GROUPS} portrait={<ProfileIcon />} />
 		</>
 	);
 }

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
 import { ControlLink } from '../../editorial/primitives/controls/ControlLink.tsx';
@@ -34,6 +35,7 @@ import type { AboutLink, AboutLinkGroup } from '../profile/links.ts';
 
 export interface LinksPageProps {
 	readonly groups: readonly AboutLinkGroup[];
+	readonly portrait?: ReactNode;
 }
 
 const BRAND_ICONS: Readonly<Record<string, string>> = {
@@ -107,7 +109,7 @@ function LinkIcon({ link, size = 18 }: { link: AboutLink; size?: number }) {
  * row grammar (icon tile + name) separated by group
  * headings, never by stacked white bands.
  */
-export function LinksPage({ groups }: LinksPageProps) {
+export function LinksPage({ groups, portrait }: LinksPageProps) {
 	const visibleGroups = groups.filter((group) => group.links.length > 0);
 	return (
 		<>
@@ -115,8 +117,16 @@ export function LinksPage({ groups }: LinksPageProps) {
 			<main id="main" className={css({ paddingBlock: { base: '6', md: '10' } })}>
 				<Container variant="wide">
 					<div className={css({ display: 'grid', gap: spaceRamp6to8 })}>
-						<header className={css({ display: 'grid', gap: '2' })}>
-							<h1 lang="ja" className={css(pageTitle)}>
+						<header className={css({ display: 'flex', alignItems: 'center', gap: '3' })}>
+							{portrait ? (
+								<span
+									aria-hidden="true"
+									className={css({ flexShrink: '0', '& svg': { width: '10', height: 'auto' } })}
+								>
+									{portrait}
+								</span>
+							) : null}
+							<h1 lang="ja" className={css(pageTitle, { overflowWrap: 'anywhere' })}>
 								samuidoのリンク集
 							</h1>
 						</header>

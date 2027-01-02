@@ -28,6 +28,18 @@ describe('LinksPage', () => {
 		expect(html).not.toContain('>アカウント</h2>');
 	});
 
+	it('renders the supplied decorative portrait once without changing the X links', () => {
+		const withPortrait = renderToStaticMarkup(
+			<LinksPage groups={ABOUT_LINK_GROUPS} portrait={<svg data-testid="portrait" />} />,
+		);
+		expect(withPortrait.match(/data-testid="portrait"/g)).toHaveLength(1);
+		expect(withPortrait).toMatch(/<span aria-hidden="true"[^>]*><svg data-testid="portrait"/);
+		expect(withPortrait).toContain('href="https://x.com/361do_sleep"');
+		expect(withPortrait).toContain('href="https://x.com/361do_design"');
+		expect(withPortrait).toContain('@361do_sleep');
+		expect(withPortrait).toContain('@361do_design');
+	});
+
 	it('renders every declared group with its links', () => {
 		for (const group of ABOUT_LINK_GROUPS) {
 			expect(html).toContain(`links-group-${group.id}`);

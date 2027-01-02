@@ -181,10 +181,7 @@ function splitToolDescription(description: string): {
 
 function ToolTile({ tool, single }: { tool: ToolIndexEntry; single: boolean }) {
 	const icon = TOOL_ICONS[tool.slug] ?? FALLBACK_TOOL_ICON;
-	const { purpose, notes } =
-		tool.slug === 'text-counter'
-			? { purpose: '文字数とバイト数を数える', notes: null }
-			: splitToolDescription(tool.description_ja);
+	const { purpose, notes } = splitToolDescription(tool.description_ja);
 	return (
 		<li data-tool-slug={tool.slug} className={css({ minWidth: '0' })}>
 			<ControlLink
@@ -221,7 +218,7 @@ function ToolTile({ tool, single }: { tool: ToolIndexEntry; single: boolean }) {
 								{tool.display_name}
 							</span>
 							<span lang="ja" className={tilePurpose}>
-								{purpose}
+								{tool.slug === 'text-counter' ? '文字数とバイト数を数える' : purpose}
 							</span>
 							{notes ? (
 								<span lang="ja" className={tileNote}>

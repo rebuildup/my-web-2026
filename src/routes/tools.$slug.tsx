@@ -624,9 +624,6 @@ function ToolEmbedShell({
 					display: 'block',
 				}}
 			/>
-			{slug === 'text-counter' ? (
-				<p className={css({ margin: '4', fontSize: 'sm' })}>日本語の単語数は概算です。</p>
-			) : null}
 		</div>
 	);
 }

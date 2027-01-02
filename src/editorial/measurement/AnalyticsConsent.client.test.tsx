@@ -209,7 +209,7 @@ describe('AnalyticsConsentControl — first visit', () => {
 			expect(storageFixture.values.get(ANALYTICS_CONSENT_STORAGE_KEY)).toBe('denied');
 		});
 		const toggle = await screen.findByTestId('analytics-consent-toggle');
-		expect(toggle.textContent).toBe('解析の設定');
+		expect(screen.getByRole('button', { name: '解析の設定' })).toBe(toggle);
 		expect(document.head.innerHTML).not.toContain('googletagmanager');
 		// The refusal is recoverable: the entry reopens the same panel,
 		// which reports the recorded state inside itself.
@@ -246,7 +246,7 @@ describe('AnalyticsConsentControl — first visit', () => {
 		// A recorded decision collapses the panel to nothing; the chrome
 		// entry reopens it, and the state is reported inside the panel.
 		const toggle = await screen.findByTestId('analytics-consent-toggle');
-		expect(toggle.textContent).toBe('解析の設定');
+		expect(screen.getByRole('button', { name: '解析の設定' })).toBe(toggle);
 		toggle.click();
 		const panel = await screen.findByTestId('analytics-consent');
 		expect(panel.getAttribute('data-analytics-consent')).toBe('granted');
@@ -299,7 +299,7 @@ describe('AnalyticsConsentControl — browser off-switch', () => {
 		// A stored decision collapses the panel to nothing, so the
 		// explanation is one click away on the chrome entry.
 		const toggle = await screen.findByTestId('analytics-consent-toggle');
-		expect(toggle.textContent).toBe('解析の設定');
+		expect(screen.getByRole('button', { name: '解析の設定' })).toBe(toggle);
 		toggle.click();
 		const panel = await screen.findByTestId('analytics-consent');
 		expect(panel.getAttribute('data-analytics-off-switch')).toBe('do-not-track');

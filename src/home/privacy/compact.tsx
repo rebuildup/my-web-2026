@@ -25,9 +25,9 @@ export function ReactionStorageConfirmation({
 			if (restorePrevious && previous?.isConnected) previous.focus({ preventScroll: true });
 		};
 	}, []);
-	const cancel = () => {
+	const finish = (action: () => void) => {
 		if (dialog.current?.open) dialog.current.close();
-		onCancel();
+		action();
 	};
 	return (
 		<dialog
@@ -36,7 +36,7 @@ export function ReactionStorageConfirmation({
 			aria-describedby={description}
 			onCancel={(event) => {
 				event.preventDefault();
-				cancel();
+				finish(onCancel);
 			}}
 			className={css({
 				margin: 'auto',
@@ -60,10 +60,10 @@ export function ReactionStorageConfirmation({
 			<p id={description}>{REACTION_STORAGE.message}</p>
 			<a href={REACTION_STORAGE.href}>記録について詳しく見る</a>
 			<div className={css({ display: 'flex', flexWrap: 'wrap', gap: '2', marginBlockStart: '4' })}>
-				<Button type="button" aria-label={`${glyph} を追加する`} onClick={onConfirm}>
+				<Button type="button" aria-label={`${glyph} を追加する`} onClick={() => finish(onConfirm)}>
 					<span aria-hidden="true">{glyph} </span>追加する
 				</Button>
-				<Button type="button" variant="secondary" onClick={cancel}>
+				<Button type="button" variant="secondary" onClick={() => finish(onCancel)}>
 					やめる
 				</Button>
 			</div>

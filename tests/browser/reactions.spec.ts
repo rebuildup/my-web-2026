@@ -161,6 +161,7 @@ test.describe('reaction mutation', () => {
 		await confirmation.getByRole('button', { name: /を追加する$/ }).click();
 		const pressed = card.locator('[aria-pressed="true"]');
 		await expect(pressed).toHaveCount(1, { timeout: 20_000 });
+		await expect(trigger).toBeFocused();
 		// The absolute count depends on rows left in the shared local D1
 		// by earlier runs — assert only that our own add is visible.
 		await expect(pressed.first()).toHaveAttribute('aria-label', /[1-9]\d*件/);

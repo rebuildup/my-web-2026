@@ -151,6 +151,7 @@ describe('error-state SSR markup (Issue #501)', () => {
 
 	it('the 404 surface offers back + alternatives and no retry control', () => {
 		const html = renderFor('not_found');
+		expect(html).toMatch(/href="\/about"[^>]*>自己紹介<\/a>/);
 		expect(hrefsForAction(html, 'back')).toEqual(['/']);
 		expect(hrefsForAction(html, 'retry')).toEqual([]);
 		expect(html).toContain('aria-label="復旧"');

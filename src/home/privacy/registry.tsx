@@ -14,13 +14,20 @@ import {
 	focusRing,
 } from '../../editorial/primitives/type/shared-styles.ts';
 import type { PublicDataLifecycleEntry } from '../../privacy/data-lifecycle.ts';
-import { BilingualPassage, inlineCode } from './inline-code.tsx';
+import { inlineCode } from './inline-code.tsx';
 import type { PrivacyNoticeData } from './load.ts';
 
 /** The registry ids whose entry summary leads with a glyph. */
 const LEAD_ITEM_GLYPH: Record<string, string> = {
 	'actor-cookie': COMPUTER_PATH,
 	'analytics-events': PUBLIC_PATH,
+};
+
+const summaryTitles: Readonly<Record<string, string>> = {
+	'actor-cookie': '訪問者識別 Cookie',
+	'visit-trail': 'サイト内案内の訪問先一覧',
+	'management-shared-data': '開発活動共有データ',
+	'portfolio-video-embed': '作品ページの YouTube 動画',
 };
 
 /**
@@ -87,7 +94,7 @@ function ItemDisclosure({ entry }: { entry: PublicDataLifecycleEntry }) {
 						<MaterialSymbol d={glyph} size={20} />
 					</span>
 				) : null}
-				<h3 className={itemTitleClass}>{inlineCode(entry.label.ja)}</h3>
+				<h3 className={itemTitleClass}>{summaryTitles[entry.id] ?? inlineCode(entry.label.ja)}</h3>
 				<span
 					data-item-marker=""
 					aria-hidden="true"
@@ -101,6 +108,7 @@ function ItemDisclosure({ entry }: { entry: PublicDataLifecycleEntry }) {
 				</span>
 			</summary>
 			<div className={itemBodyClass}>
+				{summaryTitles[entry.id] ? <p>{inlineCode(entry.label.ja)}</p> : null}
 				<LifecycleFields entry={entry} language="ja" />
 				<SenderScopes entry={entry} language="ja" />
 				{entry.id === 'actor-cookie' ? (
@@ -309,11 +317,12 @@ export function PrivacyRegistry({ entries, deletionRequestChannel }: PrivacyNoti
 						削除について
 					</h2>
 					<p className={css(bodySansSmLoose, { marginBlockStart: '3' })}>
-						<BilingualPassage
-							ja={deletionRequestChannel.statement.ja}
-							en={deletionRequestChannel.statement.en}
-						/>
+						{inlineCode(deletionRequestChannel.statement.ja)}
 					</p>
+					<details lang="en">
+						<summary>English</summary>
+						<p>{inlineCode(deletionRequestChannel.statement.en)}</p>
+					</details>
 				</section>
 			</PageSection>
 		</div>

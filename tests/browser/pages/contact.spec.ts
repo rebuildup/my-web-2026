@@ -45,7 +45,7 @@ test.describe('/contact page composition', () => {
 		);
 		await expect(page.locator('nav[aria-label="パンくず"]')).toHaveCount(0);
 		await expect(page.getByRole('link', { name: 'samuido — Home' })).toBeVisible();
-		await expect(page.locator('main a[href="/links"]')).toHaveText('その他の活動先');
+		await expect(page.locator('main a[href="/links"]')).toHaveText('リンク集');
 		// Issue #1781 — /commission is unpublished this release, so the
 		// page must not link a visitor to its 404.
 		await expect(page.locator('main a[href="/commission"]')).toHaveCount(0);

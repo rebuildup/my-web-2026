@@ -68,7 +68,7 @@ export const PUBLIC_SURFACE_LABELS: Readonly<Record<string, string>> = {
 	'/': 'ホーム',
 	'/portfolio': 'ポートフォリオ',
 	'/tools': 'ツール',
-	'/about': 'プロフィール',
+	'/about': '自己紹介',
 	'/contact': 'お問い合わせ',
 };
 

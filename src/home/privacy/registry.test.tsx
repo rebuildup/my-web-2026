@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import type { DataLifecycleEntry } from '../../privacy/data-lifecycle.ts';
 import {
+	DATA_LIFECYCLE_ENTRIES,
 	PUBLIC_DELETION_REQUEST_CHANNEL,
 	findUnsupportedClaims,
 	getPublishedPublicDataLifecycle,
@@ -95,6 +96,40 @@ describe('PrivacyRegistry', () => {
 			expect(plain(html)).toContain(bare(entry.label.en));
 		}
 		expect(plain(html)).toContain(bare(PUBLIC_DELETION_REQUEST_CHANNEL.statement.ja));
+	});
+
+	it('keeps internal identifiers in the item body rather than its summary', () => {
+		for (const [id, title] of [
+			['actor-cookie', '訪問者識別 Cookie'],
+			['visit-trail', 'サイト内案内の訪問先一覧'],
+			['management-shared-data', '開発活動共有データ'],
+			['portfolio-video-embed', '作品ページの YouTube 動画'],
+		] as const) {
+			const entry = DATA_LIFECYCLE_ENTRIES.find((item) => item.id === id);
+			if (!entry) throw new Error(`Missing lifecycle entry: ${id}`);
+			const html = renderRegistry({
+				entries: [toPublicDataLifecycleEntry(entry)],
+				deletionRequestChannel: NOTICE_DATA.deletionRequestChannel,
+			});
+			const item = html.split(`data-lifecycle-id="${id}"`)[1];
+			const summary = item.split('</summary>')[0];
+			const body = item.split('</summary>')[1].split('<dl')[0];
+			expect(summary).toContain(title);
+			expect(summary).not.toContain('<code');
+			expect(plain(body)).toContain(bare(entry.label.ja));
+		}
+	});
+
+	it('separates the English deletion statement into a closed disclosure', () => {
+		const html = plain(renderRegistry());
+		const section = html
+			.split('aria-labelledby="privacy-deletion-title"')[1]
+			.split('</section>')[0];
+		const [japanese, english] = section.split('<details lang="en">');
+		expect(japanese).toContain(bare(PUBLIC_DELETION_REQUEST_CHANNEL.statement.ja));
+		expect(japanese).not.toContain(bare(PUBLIC_DELETION_REQUEST_CHANNEL.statement.en));
+		expect(english).toContain('<summary>English</summary>');
+		expect(english).toContain(bare(PUBLIC_DELETION_REQUEST_CHANNEL.statement.en));
 	});
 
 	it('renders every published sentence, in both locales', () => {
@@ -193,7 +228,8 @@ describe('PrivacyRegistry', () => {
 		expect(html.match(/<details lang="en" data-lifecycle-language="en">/g)).toHaveLength(
 			NOTICE_DATA.entries.length,
 		);
-		expect(html.match(/<span lang="en">/g)).toHaveLength(1);
+		expect(html.match(/<details lang="en">/g)).toHaveLength(1);
+		expect(html).not.toContain('<span lang="en">');
 	});
 
 	it('is a native disclosure: no script and no custom control', () => {

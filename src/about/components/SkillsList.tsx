@@ -1,4 +1,4 @@
-import { css } from '../../../styled-system/css';
+import { css, cx } from '../../../styled-system/css';
 
 import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
@@ -159,14 +159,22 @@ function ContextGroup({ bucket }: { bucket: ReturnType<typeof groupSkillsByConte
 export function SkillsList(props: SkillsListProps) {
 	if (props.compact) {
 		return (
-			<Cluster as="ul" gap="3" className={listResetClassName}>
+			<ul
+				className={cx(
+					listResetClassName,
+					css({
+						display: 'grid',
+						gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 9rem), 1fr))',
+						gap: '3',
+					}),
+				)}
+			>
 				{props.skills.map((skill) => (
-					<li key={skill.id} className={css({ display: 'flex', alignItems: 'center', gap: '2' })}>
-						<SkillIcon id={skill.id} />
+					<li key={skill.id} className={css({ minWidth: '0', overflowWrap: 'anywhere' })}>
 						<span className={nameStyle}>{skill.name}</span>
 					</li>
 				))}
-			</Cluster>
+			</ul>
 		);
 	}
 	const { skills, layout = 'stack' } = props;

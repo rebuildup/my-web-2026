@@ -66,7 +66,7 @@ export function ContactPage({ channels }: { channels: readonly PublicContactChan
 								</>
 							)}
 							<p className={css(noteSansMd)}>
-								<TextLink href="/links">その他の活動先</TextLink>
+								<TextLink href="/links">リンク集</TextLink>
 							</p>
 						</Stack>
 					</div>

@@ -137,7 +137,7 @@ export function ErrorState({
 	const descriptionId = `error-state-${kind}-description`;
 
 	return (
-		<Container variant="wide">
+		<Container>
 			{/* The region names itself with the headline the visitor reads,
 			    and points at the explanation as its description, so the whole
 			    message is one navigable/announced unit (the ids are what make
@@ -149,7 +149,6 @@ export function ErrorState({
 				data-error-state={kind}
 				className={css({
 					paddingBlock: { base: '16', lg: '32' },
-					maxWidth: '720px',
 				})}
 			>
 				<p
@@ -345,8 +344,11 @@ function AlternativeList({ alternatives }: { alternatives: readonly ErrorStateAl
 					marginBlockStart: '2',
 					padding: '0',
 					listStyle: 'none',
-					display: 'flex',
-					flexWrap: 'wrap',
+					display: 'grid',
+					gridTemplateColumns: {
+						base: 'repeat(2, minmax(0, 1fr))',
+						md: 'repeat(4, minmax(0, 1fr))',
+					},
 					gap: '2',
 				})}
 			>
@@ -358,7 +360,10 @@ function AlternativeList({ alternatives }: { alternatives: readonly ErrorStateAl
 							className={css({
 								display: 'inline-flex',
 								alignItems: 'center',
-								minHeight: '8',
+								justifyContent: 'center',
+								width: '100%',
+								minHeight: '11',
+								overflowWrap: 'anywhere',
 								paddingInline: '3',
 								borderRadius: 'md',
 								borderWidth: '1px',

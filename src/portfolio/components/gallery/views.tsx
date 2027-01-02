@@ -28,6 +28,7 @@ import {
 } from '../../../editorial/primitives/type/shared-styles.ts';
 import {
 	articleRepo,
+	recordingLabel,
 	reviewedDestination,
 	workIntroduction,
 	workPurpose,
@@ -138,7 +139,7 @@ function rowLinks(project: PortfolioProject) {
 	const result = project.links.flatMap((link) => {
 		const reviewed = reviewedDestination(link.url);
 		if (reviewed?.notice) return [];
-		const label = reviewed?.label ?? destination(link);
+		const label = recordingLabel(link.url) ?? reviewed?.label ?? destination(link);
 		if (!label) return [];
 		const target = { url: reviewed?.url ?? link.url, label };
 		if (seen.has(target.url)) return [];
@@ -487,19 +488,22 @@ function Entry({
 						overflowWrap: 'anywhere',
 					})}
 				>
-					{project.title.split(/(?<=宇部高専)|(?=イラストアニメーション)/u).map((part, index) => (
-						<span
-							// biome-ignore lint/suspicious/noArrayIndexKey: title chunks retain their authored order
-							key={index}
-							className={css({
-								display: 'inline-block',
-								maxWidth: '100%',
-								overflowWrap: 'anywhere',
-							})}
-						>
-							{part}
-						</span>
-					))}
+					{project.title
+						.split(/(?<=宇部高専)|(?=イラストアニメーション)|(?<=イラスト)(?=アニメーション)/u)
+						.map((part, index) => (
+							<span
+								// biome-ignore lint/suspicious/noArrayIndexKey: title chunks retain their authored order
+								key={index}
+								className={css({
+									display: 'inline-block',
+									maxWidth: '100%',
+									wordBreak: 'keep-all',
+									overflowWrap: 'anywhere',
+								})}
+							>
+								{part}
+							</span>
+						))}
 				</span>
 				<span className={css(noteSansSm)}>
 					{kind.replaceAll(' · ', ' · ')}

@@ -900,6 +900,11 @@ function ReactionCard({
 							<summary className={css(noteSansSm, { cursor: 'pointer', overflowWrap: 'anywhere' })}>
 								{shareSpec.label}
 							</summary>
+							{target === 'contact-page' ? (
+								<p className={css(noteSansSm, { marginBlock: '2' })}>
+									本人への連絡は上のプロフィールから。ここではページのURLを共有します。
+								</p>
+							) : null}
 							<PageShareRow />
 						</details>
 					) : (

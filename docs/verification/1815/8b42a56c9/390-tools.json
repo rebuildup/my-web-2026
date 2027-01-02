@@ -1,0 +1,745 @@
+{
+  "revision": "8b42a56c9",
+  "path": "/tools",
+  "width": 390,
+  "browser": "153.0.8010.12",
+  "errors": [],
+  "assets": [],
+  "status": 200,
+  "initial": {
+    "width": 390,
+    "height": 844,
+    "scrollY": 0,
+    "documentHeight": 844,
+    "overflow": 0,
+    "items": [
+      {
+        "tag": "a",
+        "rect": [
+          0,
+          -80,
+          108,
+          -40
+        ],
+        "href": "#main",
+        "rows": [
+          [
+            -71,
+            "本文へスキップ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "rect": [
+          0,
+          0,
+          390,
+          52
+        ],
+        "label": "Public",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          12,
+          12.5,
+          83.6,
+          39.5
+        ],
+        "label": "samuido — Home",
+        "href": "/",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "analytics-consent-toggle",
+        "rect": [
+          167.1,
+          8,
+          203.1,
+          44
+        ],
+        "label": "解析の設定",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "_R_j6H1_",
+        "rect": [
+          286.5,
+          11,
+          374,
+          41
+        ],
+        "label": "Open menu",
+        "overflow": 0
+      },
+      {
+        "tag": "main",
+        "id": "main",
+        "rect": [
+          0,
+          52,
+          390,
+          413
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "rect": [
+          0,
+          52,
+          390,
+          259
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h1",
+        "id": "tools-hero-title",
+        "rect": [
+          16,
+          76,
+          374,
+          106
+        ],
+        "rows": [
+          [
+            73,
+            "ツール"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          16,
+          130,
+          374,
+          235
+        ],
+        "href": "/tools/text-counter",
+        "rows": [
+          [
+            147,
+            "Text Counter"
+          ],
+          [
+            175,
+            "文字数とバイト数を数える"
+          ],
+          [
+            200,
+            "日本語の単語数は概算です。"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "div",
+        "rect": [
+          16,
+          283,
+          374,
+          389
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          4,
+          330,
+          458.1,
+          412
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1152,
+          208
+        ]
+      },
+      {
+        "tag": "fieldset",
+        "rect": [
+          16,
+          283,
+          210,
+          315
+        ],
+        "label": "リアクションを選ぶ",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "home-reactions-open-picker",
+        "rect": [
+          142,
+          283,
+          178,
+          315
+        ],
+        "label": "リアクションを追加",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          186,
+          287,
+          210,
+          311
+        ],
+        "label": "リアクションの記録について",
+        "href": "/privacy#lifecycle-actor-cookie",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          222,
+          288,
+          254,
+          320
+        ],
+        "label": "Xで共有",
+        "href": "https://twitter.com/intent/tweet?text=%E3%83%84%E3%83%BC%E3%83%AB%20%2F%20Tools%20%E2%80%94%20rebuildup.dev&url=http%3A%2F%2F127.0.0.1%3A3831%2Ftools",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          262,
+          288,
+          294,
+          320
+        ],
+        "label": "Facebookで共有",
+        "href": "https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A3831%2Ftools",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          302,
+          288,
+          334,
+          320
+        ],
+        "label": "LINEで共有",
+        "href": "https://social-plugins.line.me/lineit/share?url=http%3A%2F%2F127.0.0.1%3A3831%2Ftools",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          342,
+          288,
+          374,
+          320
+        ],
+        "label": "リンクをコピー",
+        "overflow": 0
+      }
+    ],
+    "chips": [],
+    "text": "本文へスキップ\nsamuido\n☰\nM\ne\nn\nu\nツール\nText Counter\n文字数とバイト数を数える\n日本語の単語数は概算です。\n初回の追加時に識別用の Cookie を発行します。選んだ反応をもう一度押すと取り消せます。"
+  },
+  "aggregates": [],
+  "settled": {
+    "width": 390,
+    "height": 844,
+    "scrollY": 0,
+    "documentHeight": 844,
+    "overflow": 0,
+    "items": [
+      {
+        "tag": "a",
+        "rect": [
+          0,
+          -80,
+          108,
+          -40
+        ],
+        "href": "#main",
+        "rows": [
+          [
+            -71,
+            "本文へスキップ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "rect": [
+          0,
+          0,
+          390,
+          52
+        ],
+        "label": "Public",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          12,
+          12.5,
+          83.6,
+          39.5
+        ],
+        "label": "samuido — Home",
+        "href": "/",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "analytics-consent-toggle",
+        "rect": [
+          167.1,
+          8,
+          203.1,
+          44
+        ],
+        "label": "解析の設定",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "_R_j6H1_",
+        "rect": [
+          286.5,
+          11,
+          374,
+          41
+        ],
+        "label": "Open menu",
+        "overflow": 0
+      },
+      {
+        "tag": "main",
+        "id": "main",
+        "rect": [
+          0,
+          52,
+          390,
+          413
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "rect": [
+          0,
+          52,
+          390,
+          259
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h1",
+        "id": "tools-hero-title",
+        "rect": [
+          16,
+          76,
+          374,
+          106
+        ],
+        "rows": [
+          [
+            73,
+            "ツール"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          16,
+          130,
+          374,
+          235
+        ],
+        "href": "/tools/text-counter",
+        "rows": [
+          [
+            147,
+            "Text Counter"
+          ],
+          [
+            175,
+            "文字数とバイト数を数える"
+          ],
+          [
+            200,
+            "日本語の単語数は概算です。"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "div",
+        "rect": [
+          16,
+          283,
+          374,
+          389
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          -223.1,
+          330,
+          231.1,
+          412
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1152,
+          208
+        ]
+      },
+      {
+        "tag": "fieldset",
+        "rect": [
+          16,
+          283,
+          210,
+          315
+        ],
+        "label": "リアクションを選ぶ",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "home-reactions-open-picker",
+        "rect": [
+          142,
+          283,
+          178,
+          315
+        ],
+        "label": "リアクションを追加",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          186,
+          287,
+          210,
+          311
+        ],
+        "label": "リアクションの記録について",
+        "href": "/privacy#lifecycle-actor-cookie",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          222,
+          288,
+          254,
+          320
+        ],
+        "label": "Xで共有",
+        "href": "https://twitter.com/intent/tweet?text=%E3%83%84%E3%83%BC%E3%83%AB%20%2F%20Tools%20%E2%80%94%20rebuildup.dev&url=http%3A%2F%2F127.0.0.1%3A3831%2Ftools",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          262,
+          288,
+          294,
+          320
+        ],
+        "label": "Facebookで共有",
+        "href": "https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A3831%2Ftools",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          302,
+          288,
+          334,
+          320
+        ],
+        "label": "LINEで共有",
+        "href": "https://social-plugins.line.me/lineit/share?url=http%3A%2F%2F127.0.0.1%3A3831%2Ftools",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          342,
+          288,
+          374,
+          320
+        ],
+        "label": "リンクをコピー",
+        "overflow": 0
+      }
+    ],
+    "chips": [],
+    "text": "本文へスキップ\nsamuido\n☰\nM\ne\nn\nu\nツール\nText Counter\n文字数とバイト数を数える\n日本語の単語数は概算です。\n初回の追加時に識別用の Cookie を発行します。選んだ反応をもう一度押すと取り消せます。"
+  },
+  "after": {
+    "width": 390,
+    "height": 844,
+    "scrollY": 0,
+    "documentHeight": 844,
+    "overflow": 0,
+    "items": [
+      {
+        "tag": "a",
+        "rect": [
+          0,
+          -80,
+          108,
+          -40
+        ],
+        "href": "#main",
+        "rows": [
+          [
+            -71,
+            "本文へスキップ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "rect": [
+          0,
+          0,
+          390,
+          52
+        ],
+        "label": "Public",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          12,
+          12.5,
+          83.6,
+          39.5
+        ],
+        "label": "samuido — Home",
+        "href": "/",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "analytics-consent-toggle",
+        "rect": [
+          167.1,
+          8,
+          203.1,
+          44
+        ],
+        "label": "解析の設定",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "_R_j6H1_",
+        "rect": [
+          286.5,
+          11,
+          374,
+          41
+        ],
+        "label": "Open menu",
+        "overflow": 0
+      },
+      {
+        "tag": "main",
+        "id": "main",
+        "rect": [
+          0,
+          52,
+          390,
+          413
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "rect": [
+          0,
+          52,
+          390,
+          259
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h1",
+        "id": "tools-hero-title",
+        "rect": [
+          16,
+          76,
+          374,
+          106
+        ],
+        "rows": [
+          [
+            73,
+            "ツール"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          16,
+          130,
+          374,
+          235
+        ],
+        "href": "/tools/text-counter",
+        "rows": [
+          [
+            147,
+            "Text Counter"
+          ],
+          [
+            175,
+            "文字数とバイト数を数える"
+          ],
+          [
+            200,
+            "日本語の単語数は概算です。"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "div",
+        "rect": [
+          16,
+          283,
+          374,
+          389
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          -298.8,
+          330,
+          155.4,
+          412
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1152,
+          208
+        ]
+      },
+      {
+        "tag": "fieldset",
+        "rect": [
+          16,
+          283,
+          210,
+          315
+        ],
+        "label": "リアクションを選ぶ",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "home-reactions-open-picker",
+        "rect": [
+          142,
+          283,
+          178,
+          315
+        ],
+        "label": "リアクションを追加",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          186,
+          287,
+          210,
+          311
+        ],
+        "label": "リアクションの記録について",
+        "href": "/privacy#lifecycle-actor-cookie",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          222,
+          288,
+          254,
+          320
+        ],
+        "label": "Xで共有",
+        "href": "https://twitter.com/intent/tweet?text=%E3%83%84%E3%83%BC%E3%83%AB%20%2F%20Tools%20%E2%80%94%20rebuildup.dev&url=http%3A%2F%2F127.0.0.1%3A3831%2Ftools",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          262,
+          288,
+          294,
+          320
+        ],
+        "label": "Facebookで共有",
+        "href": "https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A3831%2Ftools",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          302,
+          288,
+          334,
+          320
+        ],
+        "label": "LINEで共有",
+        "href": "https://social-plugins.line.me/lineit/share?url=http%3A%2F%2F127.0.0.1%3A3831%2Ftools",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          342,
+          288,
+          374,
+          320
+        ],
+        "label": "リンクをコピー",
+        "overflow": 0
+      }
+    ],
+    "chips": [],
+    "text": "本文へスキップ\nsamuido\n☰\nM\ne\nn\nu\nツール\nText Counter\n文字数とバイト数を数える\n日本語の単語数は概算です。\n初回の追加時に識別用の Cookie を発行します。選んだ反応をもう一度押すと取り消せます。"
+  }
+}

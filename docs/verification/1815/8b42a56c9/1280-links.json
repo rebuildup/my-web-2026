@@ -1,0 +1,1600 @@
+{
+  "revision": "8b42a56c9",
+  "path": "/links",
+  "width": 1280,
+  "browser": "153.0.8010.12",
+  "errors": [],
+  "assets": [],
+  "status": 200,
+  "initial": {
+    "width": 1280,
+    "height": 900,
+    "scrollY": 0,
+    "documentHeight": 900,
+    "overflow": 0,
+    "items": [
+      {
+        "tag": "a",
+        "rect": [
+          0,
+          -80,
+          108,
+          -40
+        ],
+        "href": "#main",
+        "rows": [
+          [
+            -71,
+            "本文へスキップ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "rect": [
+          0,
+          0,
+          1280,
+          52
+        ],
+        "label": "Public",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          236,
+          12.5,
+          307.6,
+          39.5
+        ],
+        "label": "samuido — Home",
+        "href": "/",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          430.3,
+          8,
+          536.2,
+          44
+        ],
+        "label": "ポートフォリオ / Portfolio",
+        "href": "/portfolio",
+        "rows": [
+          [
+            17,
+            "ポートフォリオ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          540.2,
+          8,
+          606,
+          44
+        ],
+        "label": "ツール / Tools",
+        "href": "/tools",
+        "rows": [
+          [
+            17,
+            "ツール"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          610,
+          8,
+          700,
+          44
+        ],
+        "label": "自己紹介 / About",
+        "href": "/about",
+        "rows": [
+          [
+            17,
+            "自己紹介"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          704,
+          8,
+          767.6,
+          44
+        ],
+        "label": "リンク集 / Links",
+        "href": "/links",
+        "rows": [
+          [
+            17,
+            "リンク集"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          771.6,
+          8,
+          881.4,
+          44
+        ],
+        "label": "お問い合わせ / Contact",
+        "href": "/contact",
+        "rows": [
+          [
+            17,
+            "お問い合わせ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "analytics-consent-toggle",
+        "rect": [
+          1004,
+          8,
+          1040,
+          44
+        ],
+        "label": "解析の設定",
+        "overflow": 0
+      },
+      {
+        "tag": "main",
+        "id": "main",
+        "rect": [
+          0,
+          52,
+          1280,
+          680.6
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "header",
+        "rect": [
+          128,
+          92,
+          1152,
+          131.2
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h1",
+        "rect": [
+          128,
+          100,
+          1152,
+          131.2
+        ],
+        "rows": [
+          [
+            98,
+            "samuidoのリンク集"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "rect": [
+          128,
+          155.2,
+          1152,
+          326.2
+        ],
+        "label": "アカウント",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          136,
+          163.2,
+          385,
+          228.2
+        ],
+        "href": "https://x.com/361do_sleep",
+        "rows": [
+          [
+            171,
+            "X（開発・技術）"
+          ],
+          [
+            199,
+            "@361do_sleep"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          389,
+          163.2,
+          638,
+          228.2
+        ],
+        "href": "https://x.com/361do_design",
+        "rows": [
+          [
+            171,
+            "X（映像・デザイン）"
+          ],
+          [
+            199,
+            "@361do_design"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          642,
+          163.2,
+          891,
+          249.2
+        ],
+        "href": "https://361do.booth.pm/",
+        "rows": [
+          [
+            171,
+            "BOOTH"
+          ],
+          [
+            199,
+            "プラグイン・ツールの"
+          ],
+          [
+            220,
+            "配布"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          895,
+          163.2,
+          1144,
+          215.2
+        ],
+        "href": "https://github.com/rebuildup",
+        "rows": [
+          [
+            177,
+            "GitHub"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          136,
+          253.2,
+          385,
+          305.2
+        ],
+        "href": "https://www.linkedin.com/in/yusuke-kimura-835055398/",
+        "rows": [
+          [
+            267,
+            "LinkedIn"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          389,
+          253.2,
+          638,
+          318.2
+        ],
+        "href": "https://www.youtube.com/@361do_sleep",
+        "rows": [
+          [
+            261,
+            "YouTube"
+          ],
+          [
+            289,
+            "映像"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          642,
+          253.2,
+          891,
+          305.2
+        ],
+        "href": "https://discord.gg/qmCGSBmc28",
+        "rows": [
+          [
+            267,
+            "Discord Server"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          895,
+          253.2,
+          1144,
+          305.2
+        ],
+        "href": "https://bsky.app/profile/361do.bsky.social",
+        "rows": [
+          [
+            267,
+            "BlueSky"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "rect": [
+          128,
+          350.2,
+          1152,
+          511.4
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h2",
+        "id": "links-group-development",
+        "rect": [
+          128,
+          350.2,
+          1152,
+          375.4
+        ],
+        "rows": [
+          [
+            349,
+            "開発"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          136,
+          395.4,
+          638,
+          447.4
+        ],
+        "href": "https://zenn.dev/361do_sleep",
+        "rows": [
+          [
+            409,
+            "Zenn"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          642,
+          395.4,
+          1144,
+          447.4
+        ],
+        "href": "https://qiita.com/samuido",
+        "rows": [
+          [
+            409,
+            "Qiita"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          136,
+          451.4,
+          638,
+          503.4
+        ],
+        "href": "https://atcoder.jp/users/rebuild",
+        "rows": [
+          [
+            465,
+            "AtCoder"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          642,
+          451.4,
+          1144,
+          503.4
+        ],
+        "href": "https://gitty-code.com/user/rebuildup",
+        "rows": [
+          [
+            465,
+            "Gitty"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "rect": [
+          128,
+          535.4,
+          1152,
+          640.6
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h2",
+        "id": "links-group-games",
+        "rect": [
+          128,
+          535.4,
+          1152,
+          560.6
+        ],
+        "rows": [
+          [
+            534,
+            "ゲーム・その他"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          136,
+          580.6,
+          469.3,
+          632.6
+        ],
+        "href": "https://ch.tetr.io/u/samuido",
+        "rows": [
+          [
+            595,
+            "Tetrio"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          473.3,
+          580.6,
+          806.7,
+          632.6
+        ],
+        "href": "https://osu.ppy.sh/users/36986836",
+        "rows": [
+          [
+            595,
+            "osu!"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          810.7,
+          580.6,
+          1144,
+          632.6
+        ],
+        "href": "https://www.duolingo.com/profile/samuido",
+        "rows": [
+          [
+            595,
+            "Duolingo"
+          ]
+        ],
+        "overflow": 0
+      }
+    ],
+    "chips": [],
+    "text": "本文へスキップ\nsamuido\nポートフォリオ\nツール\n自己紹介\nリンク集\nお問い合わせ\nsamuidoのリンク集\nX（開発・技術）\n@361do_sleep\nX（映像・デザイン）\n@361do_design\nBOOTH\nプラグイン・ツールの配布\nGitHub\nLinkedIn\nYouTube\n映像\nDiscord Server\nBlueSky\n開発\nZenn\nQiita\nAtCoder\nGitty\nゲーム・その他\nTetrio\nosu!\nDuolingo"
+  },
+  "aggregates": null,
+  "settled": {
+    "width": 1280,
+    "height": 900,
+    "scrollY": 0,
+    "documentHeight": 900,
+    "overflow": 0,
+    "items": [
+      {
+        "tag": "a",
+        "rect": [
+          0,
+          -80,
+          108,
+          -40
+        ],
+        "href": "#main",
+        "rows": [
+          [
+            -71,
+            "本文へスキップ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "rect": [
+          0,
+          0,
+          1280,
+          52
+        ],
+        "label": "Public",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          236,
+          12.5,
+          307.6,
+          39.5
+        ],
+        "label": "samuido — Home",
+        "href": "/",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          430.3,
+          8,
+          536.2,
+          44
+        ],
+        "label": "ポートフォリオ / Portfolio",
+        "href": "/portfolio",
+        "rows": [
+          [
+            17,
+            "ポートフォリオ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          540.2,
+          8,
+          606,
+          44
+        ],
+        "label": "ツール / Tools",
+        "href": "/tools",
+        "rows": [
+          [
+            17,
+            "ツール"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          610,
+          8,
+          700,
+          44
+        ],
+        "label": "自己紹介 / About",
+        "href": "/about",
+        "rows": [
+          [
+            17,
+            "自己紹介"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          704,
+          8,
+          767.6,
+          44
+        ],
+        "label": "リンク集 / Links",
+        "href": "/links",
+        "rows": [
+          [
+            17,
+            "リンク集"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          771.6,
+          8,
+          881.4,
+          44
+        ],
+        "label": "お問い合わせ / Contact",
+        "href": "/contact",
+        "rows": [
+          [
+            17,
+            "お問い合わせ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "analytics-consent-toggle",
+        "rect": [
+          1004,
+          8,
+          1040,
+          44
+        ],
+        "label": "解析の設定",
+        "overflow": 0
+      },
+      {
+        "tag": "main",
+        "id": "main",
+        "rect": [
+          0,
+          52,
+          1280,
+          680.6
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "header",
+        "rect": [
+          128,
+          92,
+          1152,
+          131.2
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h1",
+        "rect": [
+          128,
+          100,
+          1152,
+          131.2
+        ],
+        "rows": [
+          [
+            98,
+            "samuidoのリンク集"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "rect": [
+          128,
+          155.2,
+          1152,
+          326.2
+        ],
+        "label": "アカウント",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          136,
+          163.2,
+          385,
+          228.2
+        ],
+        "href": "https://x.com/361do_sleep",
+        "rows": [
+          [
+            171,
+            "X（開発・技術）"
+          ],
+          [
+            199,
+            "@361do_sleep"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          389,
+          163.2,
+          638,
+          228.2
+        ],
+        "href": "https://x.com/361do_design",
+        "rows": [
+          [
+            171,
+            "X（映像・デザイン）"
+          ],
+          [
+            199,
+            "@361do_design"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          642,
+          163.2,
+          891,
+          249.2
+        ],
+        "href": "https://361do.booth.pm/",
+        "rows": [
+          [
+            171,
+            "BOOTH"
+          ],
+          [
+            199,
+            "プラグイン・ツールの"
+          ],
+          [
+            220,
+            "配布"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          895,
+          163.2,
+          1144,
+          215.2
+        ],
+        "href": "https://github.com/rebuildup",
+        "rows": [
+          [
+            177,
+            "GitHub"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          136,
+          253.2,
+          385,
+          305.2
+        ],
+        "href": "https://www.linkedin.com/in/yusuke-kimura-835055398/",
+        "rows": [
+          [
+            267,
+            "LinkedIn"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          389,
+          253.2,
+          638,
+          318.2
+        ],
+        "href": "https://www.youtube.com/@361do_sleep",
+        "rows": [
+          [
+            261,
+            "YouTube"
+          ],
+          [
+            289,
+            "映像"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          642,
+          253.2,
+          891,
+          305.2
+        ],
+        "href": "https://discord.gg/qmCGSBmc28",
+        "rows": [
+          [
+            267,
+            "Discord Server"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          895,
+          253.2,
+          1144,
+          305.2
+        ],
+        "href": "https://bsky.app/profile/361do.bsky.social",
+        "rows": [
+          [
+            267,
+            "BlueSky"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "rect": [
+          128,
+          350.2,
+          1152,
+          511.4
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h2",
+        "id": "links-group-development",
+        "rect": [
+          128,
+          350.2,
+          1152,
+          375.4
+        ],
+        "rows": [
+          [
+            349,
+            "開発"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          136,
+          395.4,
+          638,
+          447.4
+        ],
+        "href": "https://zenn.dev/361do_sleep",
+        "rows": [
+          [
+            409,
+            "Zenn"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          642,
+          395.4,
+          1144,
+          447.4
+        ],
+        "href": "https://qiita.com/samuido",
+        "rows": [
+          [
+            409,
+            "Qiita"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          136,
+          451.4,
+          638,
+          503.4
+        ],
+        "href": "https://atcoder.jp/users/rebuild",
+        "rows": [
+          [
+            465,
+            "AtCoder"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          642,
+          451.4,
+          1144,
+          503.4
+        ],
+        "href": "https://gitty-code.com/user/rebuildup",
+        "rows": [
+          [
+            465,
+            "Gitty"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "rect": [
+          128,
+          535.4,
+          1152,
+          640.6
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h2",
+        "id": "links-group-games",
+        "rect": [
+          128,
+          535.4,
+          1152,
+          560.6
+        ],
+        "rows": [
+          [
+            534,
+            "ゲーム・その他"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          136,
+          580.6,
+          469.3,
+          632.6
+        ],
+        "href": "https://ch.tetr.io/u/samuido",
+        "rows": [
+          [
+            595,
+            "Tetrio"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          473.3,
+          580.6,
+          806.7,
+          632.6
+        ],
+        "href": "https://osu.ppy.sh/users/36986836",
+        "rows": [
+          [
+            595,
+            "osu!"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          810.7,
+          580.6,
+          1144,
+          632.6
+        ],
+        "href": "https://www.duolingo.com/profile/samuido",
+        "rows": [
+          [
+            595,
+            "Duolingo"
+          ]
+        ],
+        "overflow": 0
+      }
+    ],
+    "chips": [],
+    "text": "本文へスキップ\nsamuido\nポートフォリオ\nツール\n自己紹介\nリンク集\nお問い合わせ\nsamuidoのリンク集\nX（開発・技術）\n@361do_sleep\nX（映像・デザイン）\n@361do_design\nBOOTH\nプラグイン・ツールの配布\nGitHub\nLinkedIn\nYouTube\n映像\nDiscord Server\nBlueSky\n開発\nZenn\nQiita\nAtCoder\nGitty\nゲーム・その他\nTetrio\nosu!\nDuolingo"
+  },
+  "after": {
+    "width": 1280,
+    "height": 900,
+    "scrollY": 0,
+    "documentHeight": 900,
+    "overflow": 0,
+    "items": [
+      {
+        "tag": "a",
+        "rect": [
+          0,
+          -80,
+          108,
+          -40
+        ],
+        "href": "#main",
+        "rows": [
+          [
+            -71,
+            "本文へスキップ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "rect": [
+          0,
+          0,
+          1280,
+          52
+        ],
+        "label": "Public",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          236,
+          12.5,
+          307.6,
+          39.5
+        ],
+        "label": "samuido — Home",
+        "href": "/",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          430.3,
+          8,
+          536.2,
+          44
+        ],
+        "label": "ポートフォリオ / Portfolio",
+        "href": "/portfolio",
+        "rows": [
+          [
+            17,
+            "ポートフォリオ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          540.2,
+          8,
+          606,
+          44
+        ],
+        "label": "ツール / Tools",
+        "href": "/tools",
+        "rows": [
+          [
+            17,
+            "ツール"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          610,
+          8,
+          700,
+          44
+        ],
+        "label": "自己紹介 / About",
+        "href": "/about",
+        "rows": [
+          [
+            17,
+            "自己紹介"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          704,
+          8,
+          767.6,
+          44
+        ],
+        "label": "リンク集 / Links",
+        "href": "/links",
+        "rows": [
+          [
+            17,
+            "リンク集"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          771.6,
+          8,
+          881.4,
+          44
+        ],
+        "label": "お問い合わせ / Contact",
+        "href": "/contact",
+        "rows": [
+          [
+            17,
+            "お問い合わせ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "analytics-consent-toggle",
+        "rect": [
+          1004,
+          8,
+          1040,
+          44
+        ],
+        "label": "解析の設定",
+        "overflow": 0
+      },
+      {
+        "tag": "main",
+        "id": "main",
+        "rect": [
+          0,
+          52,
+          1280,
+          680.6
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "header",
+        "rect": [
+          128,
+          92,
+          1152,
+          131.2
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h1",
+        "rect": [
+          128,
+          100,
+          1152,
+          131.2
+        ],
+        "rows": [
+          [
+            98,
+            "samuidoのリンク集"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "rect": [
+          128,
+          155.2,
+          1152,
+          326.2
+        ],
+        "label": "アカウント",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          136,
+          163.2,
+          385,
+          228.2
+        ],
+        "href": "https://x.com/361do_sleep",
+        "rows": [
+          [
+            171,
+            "X（開発・技術）"
+          ],
+          [
+            199,
+            "@361do_sleep"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          389,
+          163.2,
+          638,
+          228.2
+        ],
+        "href": "https://x.com/361do_design",
+        "rows": [
+          [
+            171,
+            "X（映像・デザイン）"
+          ],
+          [
+            199,
+            "@361do_design"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          642,
+          163.2,
+          891,
+          249.2
+        ],
+        "href": "https://361do.booth.pm/",
+        "rows": [
+          [
+            171,
+            "BOOTH"
+          ],
+          [
+            199,
+            "プラグイン・ツールの"
+          ],
+          [
+            220,
+            "配布"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          895,
+          163.2,
+          1144,
+          215.2
+        ],
+        "href": "https://github.com/rebuildup",
+        "rows": [
+          [
+            177,
+            "GitHub"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          136,
+          253.2,
+          385,
+          305.2
+        ],
+        "href": "https://www.linkedin.com/in/yusuke-kimura-835055398/",
+        "rows": [
+          [
+            267,
+            "LinkedIn"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          389,
+          253.2,
+          638,
+          318.2
+        ],
+        "href": "https://www.youtube.com/@361do_sleep",
+        "rows": [
+          [
+            261,
+            "YouTube"
+          ],
+          [
+            289,
+            "映像"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          642,
+          253.2,
+          891,
+          305.2
+        ],
+        "href": "https://discord.gg/qmCGSBmc28",
+        "rows": [
+          [
+            267,
+            "Discord Server"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          895,
+          253.2,
+          1144,
+          305.2
+        ],
+        "href": "https://bsky.app/profile/361do.bsky.social",
+        "rows": [
+          [
+            267,
+            "BlueSky"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "rect": [
+          128,
+          350.2,
+          1152,
+          511.4
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h2",
+        "id": "links-group-development",
+        "rect": [
+          128,
+          350.2,
+          1152,
+          375.4
+        ],
+        "rows": [
+          [
+            349,
+            "開発"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          136,
+          395.4,
+          638,
+          447.4
+        ],
+        "href": "https://zenn.dev/361do_sleep",
+        "rows": [
+          [
+            409,
+            "Zenn"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          642,
+          395.4,
+          1144,
+          447.4
+        ],
+        "href": "https://qiita.com/samuido",
+        "rows": [
+          [
+            409,
+            "Qiita"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          136,
+          451.4,
+          638,
+          503.4
+        ],
+        "href": "https://atcoder.jp/users/rebuild",
+        "rows": [
+          [
+            465,
+            "AtCoder"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          642,
+          451.4,
+          1144,
+          503.4
+        ],
+        "href": "https://gitty-code.com/user/rebuildup",
+        "rows": [
+          [
+            465,
+            "Gitty"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "rect": [
+          128,
+          535.4,
+          1152,
+          640.6
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h2",
+        "id": "links-group-games",
+        "rect": [
+          128,
+          535.4,
+          1152,
+          560.6
+        ],
+        "rows": [
+          [
+            534,
+            "ゲーム・その他"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          136,
+          580.6,
+          469.3,
+          632.6
+        ],
+        "href": "https://ch.tetr.io/u/samuido",
+        "rows": [
+          [
+            595,
+            "Tetrio"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          473.3,
+          580.6,
+          806.7,
+          632.6
+        ],
+        "href": "https://osu.ppy.sh/users/36986836",
+        "rows": [
+          [
+            595,
+            "osu!"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          810.7,
+          580.6,
+          1144,
+          632.6
+        ],
+        "href": "https://www.duolingo.com/profile/samuido",
+        "rows": [
+          [
+            595,
+            "Duolingo"
+          ]
+        ],
+        "overflow": 0
+      }
+    ],
+    "chips": [],
+    "text": "本文へスキップ\nsamuido\nポートフォリオ\nツール\n自己紹介\nリンク集\nお問い合わせ\nsamuidoのリンク集\nX（開発・技術）\n@361do_sleep\nX（映像・デザイン）\n@361do_design\nBOOTH\nプラグイン・ツールの配布\nGitHub\nLinkedIn\nYouTube\n映像\nDiscord Server\nBlueSky\n開発\nZenn\nQiita\nAtCoder\nGitty\nゲーム・その他\nTetrio\nosu!\nDuolingo"
+  }
+}

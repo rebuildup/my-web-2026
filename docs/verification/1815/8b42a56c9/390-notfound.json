@@ -1,0 +1,1007 @@
+{
+  "revision": "8b42a56c9",
+  "path": "/portfolio/ido-bata-server-bot",
+  "width": 390,
+  "browser": "153.0.8010.12",
+  "errors": [],
+  "assets": [
+    [
+      "/portfolio/ido-bata-server-bot",
+      404
+    ]
+  ],
+  "status": 404,
+  "initial": {
+    "width": 390,
+    "height": 844,
+    "scrollY": 0,
+    "documentHeight": 844,
+    "overflow": 0,
+    "items": [
+      {
+        "tag": "section",
+        "id": "error-state-not_found",
+        "rect": [
+          16,
+          0,
+          374,
+          485.6
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          16,
+          64,
+          374,
+          82
+        ],
+        "rows": [
+          [
+            67,
+            "Not found / 404"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h1",
+        "id": "error-state-not_found-heading",
+        "rect": [
+          16,
+          90,
+          374,
+          121.2
+        ],
+        "rows": [
+          [
+            88,
+            "ページが見つかりません"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "id": "error-state-not_found-description",
+        "rect": [
+          16,
+          137.2,
+          374,
+          159.6
+        ],
+        "rows": [
+          [
+            138,
+            "URLを確認するか、次のページから探してください。"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          16,
+          159.6,
+          374,
+          183.6
+        ],
+        "rows": [
+          [
+            161,
+            "English"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          16,
+          183.6,
+          374,
+          231.6
+        ],
+        "rows": [
+          [
+            185,
+            "Page not found. Check the URL or choose a"
+          ],
+          [
+            209,
+            "page below."
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "rect": [
+          16,
+          232.6,
+          374,
+          272.6
+        ],
+        "label": "復旧",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          16,
+          232.6,
+          133.6,
+          272.6
+        ],
+        "href": "/",
+        "rows": [
+          [
+            242,
+            "ホームへ戻る"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h2",
+        "rect": [
+          16,
+          296.6,
+          374,
+          317.6
+        ],
+        "rows": [
+          [
+            297,
+            "開けるページ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          16,
+          325.6,
+          191,
+          369.6
+        ],
+        "href": "/portfolio",
+        "rows": [
+          [
+            337,
+            "ポートフォリオ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          199,
+          325.6,
+          374,
+          369.6
+        ],
+        "href": "/about",
+        "rows": [
+          [
+            337,
+            "自己紹介"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          16,
+          377.6,
+          191,
+          421.6
+        ],
+        "href": "/tools",
+        "rows": [
+          [
+            389,
+            "ツール"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          199,
+          377.6,
+          374,
+          421.6
+        ],
+        "href": "/contact",
+        "rows": [
+          [
+            389,
+            "お問い合わせ"
+          ]
+        ],
+        "overflow": 0
+      }
+    ],
+    "chips": [],
+    "text": "NOT FOUND / 404\n\nページが見つかりません\n\nURLを確認するか、次のページから探してください。\n\nEnglish\nホームへ戻る\n開けるページ\nポートフォリオ\n自己紹介\nツール\nお問い合わせ"
+  },
+  "aggregates": null,
+  "settled": {
+    "width": 390,
+    "height": 844,
+    "scrollY": 0,
+    "documentHeight": 844,
+    "overflow": 0,
+    "items": [
+      {
+        "tag": "section",
+        "id": "error-state-not_found",
+        "rect": [
+          16,
+          0,
+          374,
+          485.6
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          16,
+          64,
+          374,
+          82
+        ],
+        "rows": [
+          [
+            67,
+            "Not found / 404"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h1",
+        "id": "error-state-not_found-heading",
+        "rect": [
+          16,
+          90,
+          374,
+          121.2
+        ],
+        "rows": [
+          [
+            88,
+            "ページが見つかりません"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "id": "error-state-not_found-description",
+        "rect": [
+          16,
+          137.2,
+          374,
+          159.6
+        ],
+        "rows": [
+          [
+            138,
+            "URLを確認するか、次のページから探してください。"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          16,
+          159.6,
+          374,
+          183.6
+        ],
+        "rows": [
+          [
+            161,
+            "English"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          16,
+          183.6,
+          374,
+          231.6
+        ],
+        "rows": [
+          [
+            185,
+            "Page not found. Check the URL or choose a"
+          ],
+          [
+            209,
+            "page below."
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "rect": [
+          16,
+          232.6,
+          374,
+          272.6
+        ],
+        "label": "復旧",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          16,
+          232.6,
+          133.6,
+          272.6
+        ],
+        "href": "/",
+        "rows": [
+          [
+            242,
+            "ホームへ戻る"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h2",
+        "rect": [
+          16,
+          296.6,
+          374,
+          317.6
+        ],
+        "rows": [
+          [
+            297,
+            "開けるページ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          16,
+          325.6,
+          191,
+          369.6
+        ],
+        "href": "/portfolio",
+        "rows": [
+          [
+            337,
+            "ポートフォリオ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          199,
+          325.6,
+          374,
+          369.6
+        ],
+        "href": "/about",
+        "rows": [
+          [
+            337,
+            "自己紹介"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          16,
+          377.6,
+          191,
+          421.6
+        ],
+        "href": "/tools",
+        "rows": [
+          [
+            389,
+            "ツール"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          199,
+          377.6,
+          374,
+          421.6
+        ],
+        "href": "/contact",
+        "rows": [
+          [
+            389,
+            "お問い合わせ"
+          ]
+        ],
+        "overflow": 0
+      }
+    ],
+    "chips": [],
+    "text": "NOT FOUND / 404\n\nページが見つかりません\n\nURLを確認するか、次のページから探してください。\n\nEnglish\nホームへ戻る\n開けるページ\nポートフォリオ\n自己紹介\nツール\nお問い合わせ"
+  },
+  "after": {
+    "width": 390,
+    "height": 844,
+    "scrollY": 0,
+    "documentHeight": 1552,
+    "overflow": 0,
+    "items": [
+      {
+        "tag": "a",
+        "rect": [
+          0,
+          -80,
+          108,
+          -40
+        ],
+        "href": "#about-main",
+        "rows": [
+          [
+            -71,
+            "本文へスキップ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "rect": [
+          0,
+          0,
+          390,
+          52
+        ],
+        "label": "Public",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          12,
+          12.5,
+          83.6,
+          39.5
+        ],
+        "label": "samuido — Home",
+        "href": "/",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "analytics-consent-toggle",
+        "rect": [
+          167.1,
+          8,
+          203.1,
+          44
+        ],
+        "label": "解析の設定",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "_R_j6H1_",
+        "rect": [
+          286.5,
+          11,
+          374,
+          41
+        ],
+        "label": "Open menu",
+        "overflow": 0
+      },
+      {
+        "tag": "main",
+        "id": "about-main",
+        "rect": [
+          0,
+          52,
+          390,
+          1397.7
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "id": "about-section-identity",
+        "rect": [
+          0,
+          52,
+          390,
+          318.6
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h1",
+        "id": "about-hero-title",
+        "rect": [
+          88,
+          76,
+          374,
+          109.6
+        ],
+        "rows": [
+          [
+            75,
+            "木村友亮 / Yusuke Kimura"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          88,
+          113.6,
+          374,
+          164.8
+        ],
+        "rows": [
+          [
+            114,
+            "宇部高専 制御情報工学科 本科4年 /"
+          ],
+          [
+            139,
+            "developer & creator"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          16,
+          180.8,
+          374,
+          257.6
+        ],
+        "rows": [
+          [
+            181,
+            "Web アプリや映像を作っています。映像制作で"
+          ],
+          [
+            206,
+            "使う After Effects のプラグインやスクリプトも"
+          ],
+          [
+            232,
+            "開発・配布しています。"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          16,
+          273.6,
+          374,
+          294.6
+        ],
+        "rows": [
+          [
+            274,
+            "BOOTH で配布しているツール"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          16,
+          273.6,
+          206.6,
+          293.6
+        ],
+        "href": "https://361do.booth.pm/",
+        "rows": [
+          [
+            274,
+            "BOOTH で配布しているツール"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "id": "about-works",
+        "rect": [
+          0,
+          318.6,
+          390,
+          964.5
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "header",
+        "rect": [
+          16,
+          330.6,
+          374,
+          355.8
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h2",
+        "id": "about-section-experience",
+        "rect": [
+          16,
+          330.6,
+          374,
+          355.8
+        ],
+        "rows": [
+          [
+            330,
+            "つくったもの"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          16,
+          379.8,
+          374,
+          642.1
+        ],
+        "href": "/portfolio/ube-kosen-map",
+        "rows": [
+          [
+            589,
+            "宇部高専キャンパスマップ"
+          ],
+          [
+            621,
+            "2D／3Dキャンパスマップの開発"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          16,
+          379.8,
+          374,
+          581.1
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          2048,
+          1280
+        ]
+      },
+      {
+        "tag": "h3",
+        "rect": [
+          16,
+          589.1,
+          374,
+          613.1
+        ],
+        "rows": [
+          [
+            589,
+            "宇部高専キャンパスマップ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          16,
+          654.1,
+          374,
+          916.5
+        ],
+        "href": "/portfolio/reel-2025",
+        "rows": [
+          [
+            864,
+            "REEL 2025"
+          ],
+          [
+            896,
+            "映像作品集の編集"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          16,
+          654.1,
+          374,
+          855.5
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "h3",
+        "rect": [
+          16,
+          863.5,
+          374,
+          887.5
+        ],
+        "rows": [
+          [
+            864,
+            "REEL 2025"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          16,
+          928.5,
+          374,
+          952.5
+        ],
+        "href": "/portfolio",
+        "rows": [
+          [
+            930,
+            "すべての作品を見る"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "id": "about-skills",
+        "rect": [
+          0,
+          964.5,
+          390,
+          1349.7
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "header",
+        "rect": [
+          16,
+          976.5,
+          374,
+          1001.7
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h2",
+        "id": "about-section-skills",
+        "rect": [
+          16,
+          976.5,
+          374,
+          1001.7
+        ],
+        "rows": [
+          [
+            976,
+            "使った技術"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "id": "about-footer-heading",
+        "rect": [
+          0,
+          1349.7,
+          390,
+          1397.7
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "id": "about-contact",
+        "rect": [
+          16,
+          1361.7,
+          374,
+          1385.7
+        ],
+        "label": "連絡先",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          16,
+          1361.7,
+          101.3,
+          1385.7
+        ],
+        "href": "/contact",
+        "rows": [
+          [
+            1363,
+            "お問い合わせ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          113.3,
+          1361.7,
+          164.4,
+          1385.7
+        ],
+        "href": "/links",
+        "rows": [
+          [
+            1363,
+            "リンク集"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "div",
+        "rect": [
+          16,
+          1421.7,
+          374,
+          1527.7
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          4,
+          1468.7,
+          458.1,
+          1550.7
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1152,
+          208
+        ]
+      },
+      {
+        "tag": "fieldset",
+        "rect": [
+          16,
+          1421.7,
+          210,
+          1453.7
+        ],
+        "label": "リアクションを選ぶ",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "home-reactions-open-picker",
+        "rect": [
+          142,
+          1421.7,
+          178,
+          1453.7
+        ],
+        "label": "リアクションを追加",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          186,
+          1425.7,
+          210,
+          1449.7
+        ],
+        "label": "リアクションの記録について",
+        "href": "/privacy#lifecycle-actor-cookie",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          222,
+          1426.7,
+          254,
+          1458.7
+        ],
+        "label": "Xで共有",
+        "href": "https://twitter.com/intent/tweet?text=%E6%9C%A8%E6%9D%91%E5%8F%8B%E4%BA%AE%20%2F%20Yusuke%20Kimura%20%E2%80%94%20About&url=http%3A%2F%2F127.0.0.1%3A3831%2Fabout",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          262,
+          1426.7,
+          294,
+          1458.7
+        ],
+        "label": "Facebookで共有",
+        "href": "https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A3831%2Fabout",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          302,
+          1426.7,
+          334,
+          1458.7
+        ],
+        "label": "LINEで共有",
+        "href": "https://social-plugins.line.me/lineit/share?url=http%3A%2F%2F127.0.0.1%3A3831%2Fabout",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          342,
+          1426.7,
+          374,
+          1458.7
+        ],
+        "label": "リンクをコピー",
+        "overflow": 0
+      }
+    ],
+    "chips": [],
+    "text": "本文へスキップ\nsamuido\n☰\nM\ne\nn\nu\n木村友亮 / Yusuke Kimura\n\n宇部高専 制御情報工学科 本科4年 / developer & creator\n\nWeb アプリや映像を作っています。映像制作で使う After Effects のプラグインやスクリプトも開発・配布しています。\n\nBOOTH で配布しているツール\n\nつくったもの\n宇部高専キャンパスマップ\n2D／3Dキャンパスマップの開発\nREEL 2025\n映像作品集の編集\nすべての作品を見る\n使った技術\nTypeScript\nReact\nTanStack Start\nHono\nPanda CSS\nCloudflare Workers\nVite\nBiome\nNext.js\nKotlin\nC#\nC++\nAfter Effects SDK\nExtendScript\nRust\nScratch\nUnity\nFlask\nお問い合わせ\nリンク集\n初回の追加時に識別用の Cookie を発行します。選んだ反応をもう一度押すと取り消せます。"
+  }
+}

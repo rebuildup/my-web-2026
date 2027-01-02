@@ -1,0 +1,1496 @@
+{
+  "revision": "8b42a56c9",
+  "path": "/portfolio",
+  "width": 390,
+  "browser": "153.0.8010.12",
+  "errors": [],
+  "assets": [],
+  "status": 200,
+  "initial": {
+    "width": 390,
+    "height": 844,
+    "scrollY": 0,
+    "documentHeight": 844,
+    "overflow": 0,
+    "items": [
+      {
+        "tag": "a",
+        "rect": [
+          0,
+          -80,
+          108,
+          -40
+        ],
+        "href": "#main",
+        "rows": [
+          [
+            -71,
+            "本文へスキップ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "rect": [
+          0,
+          0,
+          390,
+          52
+        ],
+        "label": "Public",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          12,
+          12.5,
+          83.6,
+          39.5
+        ],
+        "label": "samuido — Home",
+        "href": "/",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "analytics-consent-toggle",
+        "rect": [
+          167.1,
+          8,
+          203.1,
+          44
+        ],
+        "label": "解析の設定",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "_R_j6H1_",
+        "rect": [
+          286.5,
+          11,
+          374,
+          41
+        ],
+        "label": "Open menu",
+        "overflow": 0
+      },
+      {
+        "tag": "main",
+        "id": "main",
+        "rect": [
+          0,
+          52,
+          390,
+          756.4
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "header",
+        "rect": [
+          16,
+          68,
+          374,
+          212.2
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h1",
+        "id": "portfolio-heading",
+        "rect": [
+          16,
+          76,
+          88,
+          107.2
+        ],
+        "rows": [
+          [
+            74,
+            "制作物"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "input",
+        "rect": [
+          100,
+          72.6,
+          292,
+          102.6
+        ],
+        "label": "作品名",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          296,
+          72.6,
+          374,
+          102.6
+        ],
+        "label": "検索",
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "rect": [
+          16,
+          115.2,
+          374,
+          166.2
+        ],
+        "label": "見方 / Views",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          16,
+          115.2,
+          102.5,
+          166.2
+        ],
+        "label": "すべて 3 件 / All",
+        "href": "/portfolio",
+        "rows": [
+          [
+            122,
+            "すべて"
+          ],
+          [
+            145,
+            "3"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          106.5,
+          115.2,
+          193,
+          166.2
+        ],
+        "label": "開発 1 件 / Development",
+        "href": "/portfolio?view=development",
+        "rows": [
+          [
+            122,
+            "開発"
+          ],
+          [
+            145,
+            "1"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          197,
+          115.2,
+          283.5,
+          166.2
+        ],
+        "label": "映像 2 件 / Video",
+        "href": "/portfolio?view=video",
+        "rows": [
+          [
+            122,
+            "映像"
+          ],
+          [
+            145,
+            "2"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          287.5,
+          115.2,
+          374,
+          166.2
+        ],
+        "label": "デザイン 1 件 / Design",
+        "href": "/portfolio?view=design",
+        "rows": [
+          [
+            122,
+            "デザイン"
+          ],
+          [
+            145,
+            "1"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          16,
+          174.2,
+          164,
+          204.2
+        ],
+        "label": "種類を複数選ぶ",
+        "overflow": 0
+      },
+      {
+        "tag": "ul",
+        "rect": [
+          16,
+          228.2,
+          374,
+          586.4
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          16,
+          228.2,
+          189,
+          399.3
+        ],
+        "href": "/portfolio/ube-kosen-map",
+        "rows": [
+          [
+            331,
+            "宇部高専"
+          ],
+          [
+            353,
+            "キャンパスマップ"
+          ],
+          [
+            378,
+            "開発 · 立体キャンパス図"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          16,
+          228.2,
+          189,
+          325.5
+        ],
+        "overflow": 0,
+        "image": [
+          false,
+          0,
+          0
+        ]
+      },
+      {
+        "tag": "a",
+        "rect": [
+          201,
+          228.2,
+          374,
+          376.9
+        ],
+        "href": "/portfolio/reel-2025",
+        "rows": [
+          [
+            331,
+            "REEL 2025"
+          ],
+          [
+            356,
+            "映像 · デザイン · 2025"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          201,
+          228.2,
+          374,
+          325.5
+        ],
+        "overflow": 0,
+        "image": [
+          false,
+          0,
+          0
+        ]
+      },
+      {
+        "tag": "a",
+        "rect": [
+          16,
+          415.3,
+          189,
+          586.4
+        ],
+        "href": "/portfolio/ugoita",
+        "rows": [
+          [
+            518,
+            "動いたっ！イラスト"
+          ],
+          [
+            540,
+            "アニメーション"
+          ],
+          [
+            565,
+            "映像 · 2024"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          16,
+          415.3,
+          189,
+          512.6
+        ],
+        "overflow": 0,
+        "image": [
+          false,
+          0,
+          0
+        ]
+      },
+      {
+        "tag": "div",
+        "rect": [
+          16,
+          626.4,
+          374,
+          732.4
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          4,
+          673.4,
+          458.1,
+          755.4
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1152,
+          208
+        ]
+      },
+      {
+        "tag": "fieldset",
+        "rect": [
+          16,
+          626.4,
+          221.2,
+          658.4
+        ],
+        "label": "作品一覧全体にリアクションを選ぶ",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          16,
+          626.4,
+          62.2,
+          658.4
+        ],
+        "label": "🫠（hot） 1件",
+        "rows": [
+          [
+            635,
+            "1"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "home-reactions-open-picker",
+        "rect": [
+          153.2,
+          626.4,
+          189.2,
+          658.4
+        ],
+        "label": "リアクションを追加",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          197.2,
+          630.4,
+          221.2,
+          654.4
+        ],
+        "label": "リアクションの記録について",
+        "href": "/privacy#lifecycle-actor-cookie",
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          233.2,
+          636.9,
+          374,
+          657.9
+        ],
+        "rows": [
+          [
+            637,
+            "表示中の一覧を共有"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          233.2,
+          657.9,
+          265.2,
+          689.9
+        ],
+        "label": "Xで共有",
+        "href": "https://twitter.com/intent/tweet?text=Portfolio%20%E2%80%94%20rebuildup.dev&url=http%3A%2F%2F127.0.0.1%3A3831%2Fportfolio",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          273.2,
+          657.9,
+          305.2,
+          689.9
+        ],
+        "label": "Facebookで共有",
+        "href": "https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A3831%2Fportfolio",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          313.2,
+          657.9,
+          345.2,
+          689.9
+        ],
+        "label": "LINEで共有",
+        "href": "https://social-plugins.line.me/lineit/share?url=http%3A%2F%2F127.0.0.1%3A3831%2Fportfolio",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          233.2,
+          697.9,
+          265.2,
+          729.9
+        ],
+        "label": "リンクをコピー",
+        "overflow": 0
+      }
+    ],
+    "chips": [
+      [
+        "hot",
+        1,
+        [
+          16,
+          626.4,
+          62.2,
+          658.4
+        ]
+      ]
+    ],
+    "text": "本文へスキップ\nsamuido\n☰\nM\ne\nn\nu\n制作物\n検\n索\nすべて\n3\n開発\n1\n映像\n2\nデザイン\n1\n種\n類\nを\n複\n数\n選\nぶ\n宇部高専キャンパスマップ\n開発 · 立体キャンパス図\nREEL 2025\n映像 · デザイン · 2025\n動いたっ！イラストアニメーション\n映像 · 2024\n🫠\n1\n初回の追加時に識別用の Cookie を発行します。選んだ反応をもう一度押すと取り消せます。\n表示中の一覧を共有"
+  },
+  "aggregates": [
+    [
+      "hot",
+      1
+    ]
+  ],
+  "settled": {
+    "width": 390,
+    "height": 844,
+    "scrollY": 0,
+    "documentHeight": 844,
+    "overflow": 0,
+    "items": [
+      {
+        "tag": "a",
+        "rect": [
+          0,
+          -80,
+          108,
+          -40
+        ],
+        "href": "#main",
+        "rows": [
+          [
+            -71,
+            "本文へスキップ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "rect": [
+          0,
+          0,
+          390,
+          52
+        ],
+        "label": "Public",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          12,
+          12.5,
+          83.6,
+          39.5
+        ],
+        "label": "samuido — Home",
+        "href": "/",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "analytics-consent-toggle",
+        "rect": [
+          167.1,
+          8,
+          203.1,
+          44
+        ],
+        "label": "解析の設定",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "_R_j6H1_",
+        "rect": [
+          286.5,
+          11,
+          374,
+          41
+        ],
+        "label": "Open menu",
+        "overflow": 0
+      },
+      {
+        "tag": "main",
+        "id": "main",
+        "rect": [
+          0,
+          52,
+          390,
+          756.4
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "header",
+        "rect": [
+          16,
+          68,
+          374,
+          212.2
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h1",
+        "id": "portfolio-heading",
+        "rect": [
+          16,
+          76,
+          88,
+          107.2
+        ],
+        "rows": [
+          [
+            74,
+            "制作物"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "input",
+        "rect": [
+          100,
+          72.6,
+          292,
+          102.6
+        ],
+        "label": "作品名",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          296,
+          72.6,
+          374,
+          102.6
+        ],
+        "label": "検索",
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "rect": [
+          16,
+          115.2,
+          374,
+          166.2
+        ],
+        "label": "見方 / Views",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          16,
+          115.2,
+          102.5,
+          166.2
+        ],
+        "label": "すべて 3 件 / All",
+        "href": "/portfolio",
+        "rows": [
+          [
+            122,
+            "すべて"
+          ],
+          [
+            145,
+            "3"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          106.5,
+          115.2,
+          193,
+          166.2
+        ],
+        "label": "開発 1 件 / Development",
+        "href": "/portfolio?view=development",
+        "rows": [
+          [
+            122,
+            "開発"
+          ],
+          [
+            145,
+            "1"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          197,
+          115.2,
+          283.5,
+          166.2
+        ],
+        "label": "映像 2 件 / Video",
+        "href": "/portfolio?view=video",
+        "rows": [
+          [
+            122,
+            "映像"
+          ],
+          [
+            145,
+            "2"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          287.5,
+          115.2,
+          374,
+          166.2
+        ],
+        "label": "デザイン 1 件 / Design",
+        "href": "/portfolio?view=design",
+        "rows": [
+          [
+            122,
+            "デザイン"
+          ],
+          [
+            145,
+            "1"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          16,
+          174.2,
+          164,
+          204.2
+        ],
+        "label": "種類を複数選ぶ",
+        "overflow": 0
+      },
+      {
+        "tag": "ul",
+        "rect": [
+          16,
+          228.2,
+          374,
+          586.4
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          16,
+          228.2,
+          189,
+          399.3
+        ],
+        "href": "/portfolio/ube-kosen-map",
+        "rows": [
+          [
+            331,
+            "宇部高専"
+          ],
+          [
+            353,
+            "キャンパスマップ"
+          ],
+          [
+            378,
+            "開発 · 立体キャンパス図"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          16,
+          228.2,
+          189,
+          325.5
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          2048,
+          1280
+        ]
+      },
+      {
+        "tag": "a",
+        "rect": [
+          201,
+          228.2,
+          374,
+          376.9
+        ],
+        "href": "/portfolio/reel-2025",
+        "rows": [
+          [
+            331,
+            "REEL 2025"
+          ],
+          [
+            356,
+            "映像 · デザイン · 2025"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          201,
+          228.2,
+          374,
+          325.5
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "a",
+        "rect": [
+          16,
+          415.3,
+          189,
+          586.4
+        ],
+        "href": "/portfolio/ugoita",
+        "rows": [
+          [
+            518,
+            "動いたっ！イラスト"
+          ],
+          [
+            540,
+            "アニメーション"
+          ],
+          [
+            565,
+            "映像 · 2024"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          16,
+          415.3,
+          189,
+          512.6
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "div",
+        "rect": [
+          16,
+          626.4,
+          374,
+          732.4
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          -223.1,
+          673.4,
+          231.1,
+          755.4
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1152,
+          208
+        ]
+      },
+      {
+        "tag": "fieldset",
+        "rect": [
+          16,
+          626.4,
+          221.2,
+          658.4
+        ],
+        "label": "作品一覧全体にリアクションを選ぶ",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          16,
+          626.4,
+          62.2,
+          658.4
+        ],
+        "label": "🫠（hot） 1件",
+        "rows": [
+          [
+            635,
+            "1"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "home-reactions-open-picker",
+        "rect": [
+          153.2,
+          626.4,
+          189.2,
+          658.4
+        ],
+        "label": "リアクションを追加",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          197.2,
+          630.4,
+          221.2,
+          654.4
+        ],
+        "label": "リアクションの記録について",
+        "href": "/privacy#lifecycle-actor-cookie",
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          233.2,
+          636.9,
+          374,
+          657.9
+        ],
+        "rows": [
+          [
+            637,
+            "表示中の一覧を共有"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          233.2,
+          657.9,
+          265.2,
+          689.9
+        ],
+        "label": "Xで共有",
+        "href": "https://twitter.com/intent/tweet?text=Portfolio%20%E2%80%94%20rebuildup.dev&url=http%3A%2F%2F127.0.0.1%3A3831%2Fportfolio",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          273.2,
+          657.9,
+          305.2,
+          689.9
+        ],
+        "label": "Facebookで共有",
+        "href": "https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A3831%2Fportfolio",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          313.2,
+          657.9,
+          345.2,
+          689.9
+        ],
+        "label": "LINEで共有",
+        "href": "https://social-plugins.line.me/lineit/share?url=http%3A%2F%2F127.0.0.1%3A3831%2Fportfolio",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          233.2,
+          697.9,
+          265.2,
+          729.9
+        ],
+        "label": "リンクをコピー",
+        "overflow": 0
+      }
+    ],
+    "chips": [
+      [
+        "hot",
+        1,
+        [
+          16,
+          626.4,
+          62.2,
+          658.4
+        ]
+      ]
+    ],
+    "text": "本文へスキップ\nsamuido\n☰\nM\ne\nn\nu\n制作物\n検\n索\nすべて\n3\n開発\n1\n映像\n2\nデザイン\n1\n種\n類\nを\n複\n数\n選\nぶ\n宇部高専キャンパスマップ\n開発 · 立体キャンパス図\nREEL 2025\n映像 · デザイン · 2025\n動いたっ！イラストアニメーション\n映像 · 2024\n🫠\n1\n初回の追加時に識別用の Cookie を発行します。選んだ反応をもう一度押すと取り消せます。\n表示中の一覧を共有"
+  },
+  "after": {
+    "width": 390,
+    "height": 844,
+    "scrollY": 0,
+    "documentHeight": 844,
+    "overflow": 0,
+    "items": [
+      {
+        "tag": "a",
+        "rect": [
+          0,
+          -80,
+          108,
+          -40
+        ],
+        "href": "#main",
+        "rows": [
+          [
+            -71,
+            "本文へスキップ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "rect": [
+          0,
+          0,
+          390,
+          52
+        ],
+        "label": "Public",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          12,
+          12.5,
+          83.6,
+          39.5
+        ],
+        "label": "samuido — Home",
+        "href": "/",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "analytics-consent-toggle",
+        "rect": [
+          167.1,
+          8,
+          203.1,
+          44
+        ],
+        "label": "解析の設定",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "_R_j6H1_",
+        "rect": [
+          286.5,
+          11,
+          374,
+          41
+        ],
+        "label": "Open menu",
+        "overflow": 0
+      },
+      {
+        "tag": "main",
+        "id": "main",
+        "rect": [
+          0,
+          52,
+          390,
+          624.9
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "header",
+        "rect": [
+          16,
+          68,
+          374,
+          221.2
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h1",
+        "id": "portfolio-heading",
+        "rect": [
+          16,
+          76,
+          88,
+          107.2
+        ],
+        "rows": [
+          [
+            74,
+            "制作物"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "input",
+        "rect": [
+          100,
+          72.6,
+          292,
+          102.6
+        ],
+        "label": "作品名",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          296,
+          72.6,
+          374,
+          102.6
+        ],
+        "label": "検索",
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          16,
+          115.2,
+          374,
+          136.2
+        ],
+        "rows": [
+          [
+            115,
+            "絞り込み: デザイン · 1件"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          16,
+          148.2,
+          62,
+          192.2
+        ],
+        "label": "開発を追加",
+        "href": "/portfolio?facets=design%2Cdevelop",
+        "rows": [
+          [
+            161,
+            "開発"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          70,
+          148.2,
+          116,
+          192.2
+        ],
+        "label": "映像を追加",
+        "href": "/portfolio?facets=design%2Cvideo",
+        "rows": [
+          [
+            161,
+            "映像"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          124,
+          148.2,
+          202.9,
+          192.2
+        ],
+        "label": "デザインを外す",
+        "href": "/portfolio",
+        "rows": [
+          [
+            161,
+            "✓ デザイン"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          210.9,
+          148.2,
+          265.3,
+          192.2
+        ],
+        "label": "その他を追加",
+        "href": "/portfolio?facets=design%2Cother",
+        "rows": [
+          [
+            161,
+            "その他"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          16,
+          200.2,
+          86,
+          220.2
+        ],
+        "href": "/portfolio",
+        "rows": [
+          [
+            200,
+            "条件を解除"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "ul",
+        "rect": [
+          16,
+          237.2,
+          374,
+          385.9
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          16,
+          237.2,
+          189,
+          385.9
+        ],
+        "href": "/portfolio/reel-2025",
+        "rows": [
+          [
+            340,
+            "REEL 2025"
+          ],
+          [
+            365,
+            "映像 · デザイン · 2025"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          16,
+          237.2,
+          189,
+          334.5
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          222,
+          401.9,
+          374,
+          422.9
+        ],
+        "rows": [
+          [
+            402,
+            "絞り込み結果を共有"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          222,
+          422.9,
+          254,
+          454.9
+        ],
+        "label": "Xで共有",
+        "href": "https://twitter.com/intent/tweet?text=Portfolio%20%E2%80%94%20rebuildup.dev&url=http%3A%2F%2F127.0.0.1%3A3831%2Fportfolio%3Ffacets%3Ddesign",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          262,
+          422.9,
+          294,
+          454.9
+        ],
+        "label": "Facebookで共有",
+        "href": "https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A3831%2Fportfolio%3Ffacets%3Ddesign",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          302,
+          422.9,
+          334,
+          454.9
+        ],
+        "label": "LINEで共有",
+        "href": "https://social-plugins.line.me/lineit/share?url=http%3A%2F%2F127.0.0.1%3A3831%2Fportfolio%3Ffacets%3Ddesign",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          342,
+          422.9,
+          374,
+          454.9
+        ],
+        "label": "リンクをコピー",
+        "overflow": 0
+      },
+      {
+        "tag": "div",
+        "rect": [
+          16,
+          494.9,
+          374,
+          600.9
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          -71.7,
+          541.9,
+          382.5,
+          623.9
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1152,
+          208
+        ]
+      },
+      {
+        "tag": "fieldset",
+        "rect": [
+          16,
+          494.9,
+          374,
+          526.9
+        ],
+        "label": "作品一覧全体にリアクションを選ぶ",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          16,
+          494.9,
+          62.2,
+          526.9
+        ],
+        "label": "🫠（hot） 1件",
+        "rows": [
+          [
+            503,
+            "1"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "home-reactions-open-picker",
+        "rect": [
+          306,
+          494.9,
+          342,
+          526.9
+        ],
+        "label": "リアクションを追加",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          350,
+          498.9,
+          374,
+          522.9
+        ],
+        "label": "リアクションの記録について",
+        "href": "/privacy#lifecycle-actor-cookie",
+        "overflow": 0
+      }
+    ],
+    "chips": [
+      [
+        "hot",
+        1,
+        [
+          16,
+          494.9,
+          62.2,
+          526.9
+        ]
+      ]
+    ],
+    "text": "本文へスキップ\nsamuido\n☰\nM\ne\nn\nu\n制作物\n検\n索\n\n絞り込み: デザイン · 1件\n\n開発\n映像\n✓ デザイン\nその他\n条件を解除\nREEL 2025\n映像 · デザイン · 2025\n絞り込み結果を共有\n🫠\n1\n初回の追加時に識別用の Cookie を発行します。選んだ反応をもう一度押すと取り消せます。"
+  }
+}

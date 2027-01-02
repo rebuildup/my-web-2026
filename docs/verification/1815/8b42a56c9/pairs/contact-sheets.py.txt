@@ -1,0 +1,84 @@
+from pathlib import Path
+import json
+import sys
+
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = Path(__file__).resolve().parent
+OUTPUT = ROOT / "sheets"
+PAGES = [
+    ("home", "/"),
+    ("about", "/about"),
+    ("links", "/links"),
+    ("contact", "/contact"),
+    ("portfolio", "/portfolio"),
+    ("reel", "/portfolio/reel-2025"),
+    ("ugoita", "/portfolio/ugoita"),
+    ("campus", "/portfolio/ube-kosen-map"),
+    ("tools", "/tools"),
+    ("counter", "/tools/text-counter"),
+    ("privacy", "/privacy"),
+    ("notfound", "/portfolio/ido-bata-server-bot"),
+]
+WIDTH = 320
+GAP = 16
+HEADER = 44
+ROW_HEADER = 46
+
+
+def thumbnail(path):
+    if not path.is_file():
+        return None
+    with Image.open(path) as source:
+        image = source.convert("RGB")
+    width = min(WIDTH, image.width)
+    height = max(1, round(image.height * width / image.width))
+    return image.resize((width, height), Image.Resampling.LANCZOS)
+
+
+def main():
+    OUTPUT.mkdir(exist_ok=False)
+    try:
+        font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 14)
+    except OSError:
+        font = ImageFont.load_default()
+    missing = []
+    files = []
+    for viewport in (390, 1280):
+        for index in range(0, len(PAGES), 2):
+            rows = []
+            for name, path in PAGES[index : index + 2]:
+                images = []
+                for variant in ("prod", "candidate"):
+                    image_path = ROOT / f"{viewport}-{name}-{variant}.png"
+                    image = thumbnail(image_path)
+                    if image is None:
+                        missing.append(image_path.name)
+                    images.append(image)
+                rows.append((path, images))
+            row_heights = [
+                ROW_HEADER + max((image.height for image in images if image is not None), default=120)
+                for _, images in rows
+            ]
+            sheet = Image.new("RGB", (WIDTH * 2 + GAP * 3, HEADER + sum(row_heights) + GAP * 3), "white")
+            draw = ImageDraw.Draw(sheet)
+            draw.text((GAP, 12), f"{viewport}px | pages {index + 1}-{index + 2}", fill="black", font=font)
+            y = HEADER
+            for (path, images), height in zip(rows, row_heights):
+                draw.text((GAP, y), path, fill="black", font=font)
+                for column, (variant, image) in enumerate(zip(("PRODUCTION", "CANDIDATE"), images)):
+                    x = GAP + column * (WIDTH + GAP)
+                    draw.text((x, y + 22), variant if image else f"{variant}: MISSING", fill="black", font=font)
+                    if image is not None:
+                        sheet.paste(image, (x, y + ROW_HEADER))
+                y += height + GAP
+            output = OUTPUT / f"{viewport}-{index // 2 + 1:02}.png"
+            sheet.save(output, optimize=True)
+            files.append(output.name)
+    (OUTPUT / "index.json").write_text(json.dumps({"files": files, "missing": missing}, indent=2) + "\n")
+    print(f"contact sheets: {len(files)}, missing screenshots: {len(missing)}")
+    return 1 if missing else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,979 @@
+{
+  "revision": "8b42a56c9",
+  "path": "/tools",
+  "width": 1280,
+  "browser": "153.0.8010.12",
+  "errors": [],
+  "assets": [],
+  "status": 200,
+  "initial": {
+    "width": 1280,
+    "height": 900,
+    "scrollY": 0,
+    "documentHeight": 900,
+    "overflow": 0,
+    "items": [
+      {
+        "tag": "a",
+        "rect": [
+          0,
+          -80,
+          108,
+          -40
+        ],
+        "href": "#main",
+        "rows": [
+          [
+            -71,
+            "本文へスキップ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "rect": [
+          0,
+          0,
+          1280,
+          52
+        ],
+        "label": "Public",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          236,
+          12.5,
+          307.6,
+          39.5
+        ],
+        "label": "samuido — Home",
+        "href": "/",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          430.3,
+          8,
+          536.2,
+          44
+        ],
+        "label": "ポートフォリオ / Portfolio",
+        "href": "/portfolio",
+        "rows": [
+          [
+            17,
+            "ポートフォリオ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          540.2,
+          8,
+          608,
+          44
+        ],
+        "label": "ツール / Tools",
+        "href": "/tools",
+        "rows": [
+          [
+            17,
+            "ツール"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          612,
+          8,
+          702,
+          44
+        ],
+        "label": "自己紹介 / About",
+        "href": "/about",
+        "rows": [
+          [
+            17,
+            "自己紹介"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          706,
+          8,
+          767.6,
+          44
+        ],
+        "label": "リンク集 / Links",
+        "href": "/links",
+        "rows": [
+          [
+            17,
+            "リンク集"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          771.6,
+          8,
+          881.4,
+          44
+        ],
+        "label": "お問い合わせ / Contact",
+        "href": "/contact",
+        "rows": [
+          [
+            17,
+            "お問い合わせ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "analytics-consent-toggle",
+        "rect": [
+          1004,
+          8,
+          1040,
+          44
+        ],
+        "label": "解析の設定",
+        "overflow": 0
+      },
+      {
+        "tag": "main",
+        "id": "main",
+        "rect": [
+          0,
+          52,
+          1280,
+          493
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "rect": [
+          0,
+          52,
+          1280,
+          317
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h1",
+        "id": "tools-hero-title",
+        "rect": [
+          240,
+          92,
+          1040,
+          132
+        ],
+        "rows": [
+          [
+            89,
+            "ツール"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          240,
+          172,
+          1040,
+          277
+        ],
+        "href": "/tools/text-counter",
+        "rows": [
+          [
+            189,
+            "Text Counter"
+          ],
+          [
+            217,
+            "文字数とバイト数を数える"
+          ],
+          [
+            242,
+            "日本語の単語数は概算です。"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "div",
+        "rect": [
+          240,
+          349,
+          1040,
+          461
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          224,
+          361,
+          999.4,
+          501
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1152,
+          208
+        ]
+      },
+      {
+        "tag": "fieldset",
+        "rect": [
+          240,
+          349,
+          876,
+          381
+        ],
+        "label": "リアクションを選ぶ",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "home-reactions-open-picker",
+        "rect": [
+          808,
+          349,
+          844,
+          381
+        ],
+        "label": "リアクションを追加",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          852,
+          353,
+          876,
+          377
+        ],
+        "label": "リアクションの記録について",
+        "href": "/privacy#lifecycle-actor-cookie",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          888,
+          349,
+          920,
+          381
+        ],
+        "label": "Xで共有",
+        "href": "https://twitter.com/intent/tweet?text=%E3%83%84%E3%83%BC%E3%83%AB%20%2F%20Tools%20%E2%80%94%20rebuildup.dev&url=http%3A%2F%2F127.0.0.1%3A3831%2Ftools",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          928,
+          349,
+          960,
+          381
+        ],
+        "label": "Facebookで共有",
+        "href": "https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A3831%2Ftools",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          968,
+          349,
+          1000,
+          381
+        ],
+        "label": "LINEで共有",
+        "href": "https://social-plugins.line.me/lineit/share?url=http%3A%2F%2F127.0.0.1%3A3831%2Ftools",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          1008,
+          349,
+          1040,
+          381
+        ],
+        "label": "リンクをコピー",
+        "overflow": 0
+      }
+    ],
+    "chips": [],
+    "text": "本文へスキップ\nsamuido\nポートフォリオ\nツール\n自己紹介\nリンク集\nお問い合わせ\nツール\nText Counter\n文字数とバイト数を数える\n日本語の単語数は概算です。\n初回の追加時に識別用の Cookie を発行します。選んだ反応をもう一度押すと取り消せます。"
+  },
+  "aggregates": [],
+  "settled": {
+    "width": 1280,
+    "height": 900,
+    "scrollY": 0,
+    "documentHeight": 900,
+    "overflow": 0,
+    "items": [
+      {
+        "tag": "a",
+        "rect": [
+          0,
+          -80,
+          108,
+          -40
+        ],
+        "href": "#main",
+        "rows": [
+          [
+            -71,
+            "本文へスキップ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "rect": [
+          0,
+          0,
+          1280,
+          52
+        ],
+        "label": "Public",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          236,
+          12.5,
+          307.6,
+          39.5
+        ],
+        "label": "samuido — Home",
+        "href": "/",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          430.3,
+          8,
+          536.2,
+          44
+        ],
+        "label": "ポートフォリオ / Portfolio",
+        "href": "/portfolio",
+        "rows": [
+          [
+            17,
+            "ポートフォリオ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          540.2,
+          8,
+          608,
+          44
+        ],
+        "label": "ツール / Tools",
+        "href": "/tools",
+        "rows": [
+          [
+            17,
+            "ツール"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          612,
+          8,
+          702,
+          44
+        ],
+        "label": "自己紹介 / About",
+        "href": "/about",
+        "rows": [
+          [
+            17,
+            "自己紹介"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          706,
+          8,
+          767.6,
+          44
+        ],
+        "label": "リンク集 / Links",
+        "href": "/links",
+        "rows": [
+          [
+            17,
+            "リンク集"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          771.6,
+          8,
+          881.4,
+          44
+        ],
+        "label": "お問い合わせ / Contact",
+        "href": "/contact",
+        "rows": [
+          [
+            17,
+            "お問い合わせ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "analytics-consent-toggle",
+        "rect": [
+          1004,
+          8,
+          1040,
+          44
+        ],
+        "label": "解析の設定",
+        "overflow": 0
+      },
+      {
+        "tag": "main",
+        "id": "main",
+        "rect": [
+          0,
+          52,
+          1280,
+          493
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "rect": [
+          0,
+          52,
+          1280,
+          317
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h1",
+        "id": "tools-hero-title",
+        "rect": [
+          240,
+          92,
+          1040,
+          132
+        ],
+        "rows": [
+          [
+            89,
+            "ツール"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          240,
+          172,
+          1040,
+          277
+        ],
+        "href": "/tools/text-counter",
+        "rows": [
+          [
+            189,
+            "Text Counter"
+          ],
+          [
+            217,
+            "文字数とバイト数を数える"
+          ],
+          [
+            242,
+            "日本語の単語数は概算です。"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "div",
+        "rect": [
+          240,
+          349,
+          1040,
+          461
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          -163.7,
+          361,
+          611.7,
+          501
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1152,
+          208
+        ]
+      },
+      {
+        "tag": "fieldset",
+        "rect": [
+          240,
+          349,
+          876,
+          381
+        ],
+        "label": "リアクションを選ぶ",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "home-reactions-open-picker",
+        "rect": [
+          808,
+          349,
+          844,
+          381
+        ],
+        "label": "リアクションを追加",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          852,
+          353,
+          876,
+          377
+        ],
+        "label": "リアクションの記録について",
+        "href": "/privacy#lifecycle-actor-cookie",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          888,
+          349,
+          920,
+          381
+        ],
+        "label": "Xで共有",
+        "href": "https://twitter.com/intent/tweet?text=%E3%83%84%E3%83%BC%E3%83%AB%20%2F%20Tools%20%E2%80%94%20rebuildup.dev&url=http%3A%2F%2F127.0.0.1%3A3831%2Ftools",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          928,
+          349,
+          960,
+          381
+        ],
+        "label": "Facebookで共有",
+        "href": "https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A3831%2Ftools",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          968,
+          349,
+          1000,
+          381
+        ],
+        "label": "LINEで共有",
+        "href": "https://social-plugins.line.me/lineit/share?url=http%3A%2F%2F127.0.0.1%3A3831%2Ftools",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          1008,
+          349,
+          1040,
+          381
+        ],
+        "label": "リンクをコピー",
+        "overflow": 0
+      }
+    ],
+    "chips": [],
+    "text": "本文へスキップ\nsamuido\nポートフォリオ\nツール\n自己紹介\nリンク集\nお問い合わせ\nツール\nText Counter\n文字数とバイト数を数える\n日本語の単語数は概算です。\n初回の追加時に識別用の Cookie を発行します。選んだ反応をもう一度押すと取り消せます。"
+  },
+  "after": {
+    "width": 1280,
+    "height": 900,
+    "scrollY": 0,
+    "documentHeight": 900,
+    "overflow": 0,
+    "items": [
+      {
+        "tag": "a",
+        "rect": [
+          0,
+          -80,
+          108,
+          -40
+        ],
+        "href": "#main",
+        "rows": [
+          [
+            -71,
+            "本文へスキップ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "rect": [
+          0,
+          0,
+          1280,
+          52
+        ],
+        "label": "Public",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          236,
+          12.5,
+          307.6,
+          39.5
+        ],
+        "label": "samuido — Home",
+        "href": "/",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          430.3,
+          8,
+          536.2,
+          44
+        ],
+        "label": "ポートフォリオ / Portfolio",
+        "href": "/portfolio",
+        "rows": [
+          [
+            17,
+            "ポートフォリオ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          540.2,
+          8,
+          608,
+          44
+        ],
+        "label": "ツール / Tools",
+        "href": "/tools",
+        "rows": [
+          [
+            17,
+            "ツール"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          612,
+          8,
+          702,
+          44
+        ],
+        "label": "自己紹介 / About",
+        "href": "/about",
+        "rows": [
+          [
+            17,
+            "自己紹介"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          706,
+          8,
+          767.6,
+          44
+        ],
+        "label": "リンク集 / Links",
+        "href": "/links",
+        "rows": [
+          [
+            17,
+            "リンク集"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          771.6,
+          8,
+          881.4,
+          44
+        ],
+        "label": "お問い合わせ / Contact",
+        "href": "/contact",
+        "rows": [
+          [
+            17,
+            "お問い合わせ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "analytics-consent-toggle",
+        "rect": [
+          1004,
+          8,
+          1040,
+          44
+        ],
+        "label": "解析の設定",
+        "overflow": 0
+      },
+      {
+        "tag": "main",
+        "id": "main",
+        "rect": [
+          0,
+          52,
+          1280,
+          493
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "rect": [
+          0,
+          52,
+          1280,
+          317
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h1",
+        "id": "tools-hero-title",
+        "rect": [
+          240,
+          92,
+          1040,
+          132
+        ],
+        "rows": [
+          [
+            89,
+            "ツール"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          240,
+          172,
+          1040,
+          277
+        ],
+        "href": "/tools/text-counter",
+        "rows": [
+          [
+            189,
+            "Text Counter"
+          ],
+          [
+            217,
+            "文字数とバイト数を数える"
+          ],
+          [
+            242,
+            "日本語の単語数は概算です。"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "div",
+        "rect": [
+          240,
+          349,
+          1040,
+          461
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          -292.9,
+          361,
+          482.5,
+          501
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1152,
+          208
+        ]
+      },
+      {
+        "tag": "fieldset",
+        "rect": [
+          240,
+          349,
+          876,
+          381
+        ],
+        "label": "リアクションを選ぶ",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "home-reactions-open-picker",
+        "rect": [
+          808,
+          349,
+          844,
+          381
+        ],
+        "label": "リアクションを追加",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          852,
+          353,
+          876,
+          377
+        ],
+        "label": "リアクションの記録について",
+        "href": "/privacy#lifecycle-actor-cookie",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          888,
+          349,
+          920,
+          381
+        ],
+        "label": "Xで共有",
+        "href": "https://twitter.com/intent/tweet?text=%E3%83%84%E3%83%BC%E3%83%AB%20%2F%20Tools%20%E2%80%94%20rebuildup.dev&url=http%3A%2F%2F127.0.0.1%3A3831%2Ftools",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          928,
+          349,
+          960,
+          381
+        ],
+        "label": "Facebookで共有",
+        "href": "https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A3831%2Ftools",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          968,
+          349,
+          1000,
+          381
+        ],
+        "label": "LINEで共有",
+        "href": "https://social-plugins.line.me/lineit/share?url=http%3A%2F%2F127.0.0.1%3A3831%2Ftools",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          1008,
+          349,
+          1040,
+          381
+        ],
+        "label": "リンクをコピー",
+        "overflow": 0
+      }
+    ],
+    "chips": [],
+    "text": "本文へスキップ\nsamuido\nポートフォリオ\nツール\n自己紹介\nリンク集\nお問い合わせ\nツール\nText Counter\n文字数とバイト数を数える\n日本語の単語数は概算です。\n初回の追加時に識別用の Cookie を発行します。選んだ反応をもう一度押すと取り消せます。"
+  }
+}

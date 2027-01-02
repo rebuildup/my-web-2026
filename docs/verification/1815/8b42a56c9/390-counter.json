@@ -1,0 +1,494 @@
+{
+  "revision": "8b42a56c9",
+  "path": "/tools/text-counter",
+  "width": 390,
+  "browser": "153.0.8010.12",
+  "errors": [],
+  "assets": [],
+  "status": 200,
+  "initial": {
+    "width": 390,
+    "height": 844,
+    "scrollY": 0,
+    "documentHeight": 844,
+    "overflow": 0,
+    "items": [
+      {
+        "tag": "iframe",
+        "rect": [
+          0,
+          0,
+          390,
+          844
+        ],
+        "overflow": 0
+      }
+    ],
+    "chips": [],
+    "text": ""
+  },
+  "aggregates": null,
+  "settled": {
+    "width": 390,
+    "height": 844,
+    "scrollY": 0,
+    "documentHeight": 844,
+    "overflow": 0,
+    "items": [
+      {
+        "tag": "iframe",
+        "rect": [
+          0,
+          0,
+          390,
+          844
+        ],
+        "overflow": 0
+      }
+    ],
+    "chips": [],
+    "text": ""
+  },
+  "inner": {
+    "width": 390,
+    "height": 844,
+    "scrollY": 728,
+    "documentHeight": 1572,
+    "overflow": 0,
+    "items": [
+      {
+        "tag": "section",
+        "rect": [
+          8,
+          8,
+          382,
+          1564
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "rect": [
+          24,
+          24,
+          366,
+          42
+        ],
+        "label": "Breadcrumb",
+        "overflow": 0
+      },
+      {
+        "tag": "h1",
+        "rect": [
+          24,
+          57,
+          366,
+          89
+        ],
+        "rows": [
+          [
+            57,
+            "Text Counter"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "textarea",
+        "rect": [
+          24,
+          104,
+          371,
+          504
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          24,
+          519,
+          192.5,
+          546
+        ],
+        "rows": [
+          [
+            525,
+            "Clear"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          202.5,
+          519,
+          371,
+          546
+        ],
+        "rows": [
+          [
+            525,
+            "Copy Text"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "fieldset",
+        "rect": [
+          26,
+          561,
+          369,
+          812
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "input",
+        "rect": [
+          46,
+          600.5,
+          59,
+          613.5
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "input",
+        "rect": [
+          206.5,
+          600.5,
+          219.5,
+          613.5
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "input",
+        "rect": [
+          46,
+          640.5,
+          59,
+          653.5
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "input",
+        "rect": [
+          206.5,
+          640.5,
+          219.5,
+          653.5
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "input",
+        "rect": [
+          46,
+          680.5,
+          59,
+          693.5
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "input",
+        "id": "specificString",
+        "rect": [
+          172,
+          707,
+          353,
+          730
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "input",
+        "id": "targetLength",
+        "rect": [
+          172,
+          740,
+          353,
+          763
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "input",
+        "id": "maxLength",
+        "rect": [
+          172,
+          773,
+          353,
+          796
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "fieldset",
+        "rect": [
+          26,
+          832,
+          364,
+          975
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "fieldset",
+        "rect": [
+          26,
+          995,
+          364,
+          1311
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "tr",
+        "rect": [
+          42,
+          1031,
+          348,
+          1063.5
+        ],
+        "rows": [
+          [
+            1037,
+            "Total Characters10"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "tr",
+        "rect": [
+          42,
+          1063.5,
+          348,
+          1096.5
+        ],
+        "rows": [
+          [
+            1070,
+            "No Spaces9"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "tr",
+        "rect": [
+          42,
+          1096.5,
+          348,
+          1129.5
+        ],
+        "rows": [
+          [
+            1103,
+            "Words3"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "tr",
+        "rect": [
+          42,
+          1129.5,
+          348,
+          1162.5
+        ],
+        "rows": [
+          [
+            1136,
+            "Lines3"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "tr",
+        "rect": [
+          42,
+          1162.5,
+          348,
+          1195.5
+        ],
+        "rows": [
+          [
+            1169,
+            "Paragraphs2"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "tr",
+        "rect": [
+          42,
+          1195.5,
+          348,
+          1228.5
+        ],
+        "rows": [
+          [
+            1202,
+            "Sentences1"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "tr",
+        "rect": [
+          42,
+          1228.5,
+          348,
+          1261.5
+        ],
+        "rows": [
+          [
+            1235,
+            "Byte Size (UTF-8)14 B"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "tr",
+        "rect": [
+          42,
+          1261.5,
+          348,
+          1294.5
+        ],
+        "rows": [
+          [
+            1268,
+            "400-char Pages1.0"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "fieldset",
+        "rect": [
+          26,
+          1331,
+          364,
+          1548
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "tr",
+        "rect": [
+          42,
+          1367,
+          348,
+          1399.5
+        ],
+        "rows": [
+          [
+            1373,
+            "Hiragana0"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "tr",
+        "rect": [
+          42,
+          1399.5,
+          348,
+          1432.5
+        ],
+        "rows": [
+          [
+            1406,
+            "Katakana0"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "tr",
+        "rect": [
+          42,
+          1432.5,
+          348,
+          1465.5
+        ],
+        "rows": [
+          [
+            1439,
+            "Kanji2"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "tr",
+        "rect": [
+          42,
+          1465.5,
+          348,
+          1498.5
+        ],
+        "rows": [
+          [
+            1472,
+            "Alphanumeric5"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "tr",
+        "rect": [
+          42,
+          1498.5,
+          348,
+          1531.5
+        ],
+        "rows": [
+          [
+            1505,
+            "Symbols0"
+          ]
+        ],
+        "overflow": 0
+      }
+    ],
+    "chips": [],
+    "text": "Home\n/\nTools\n/\nText Counter\nText Counter\nClear\nCopy Text\nSettings\nInclude Spaces\nInclude Newlines\nCheck Half-width Kana\nExclude HTML\nExclude URLs\nSpecific String:\nTarget Length:\nMax Length:\nProgress\nTarget: 10 chars\n400\nMax Limit: 10 chars\n1000\nBasic Statistics\nTotal Characters\t10\nNo Spaces\t9\nWords\t3\nLines\t3\nParagraphs\t2\nSentences\t1\nByte Size (UTF-8)\t14 B\n400-char Pages\t1.0\nCharacter Types\nHiragana\t0\nKatakana\t0\nKanji\t2\nAlphanumeric\t5\nSymbols\t0"
+  },
+  "after": {
+    "width": 390,
+    "height": 844,
+    "scrollY": 0,
+    "documentHeight": 844,
+    "overflow": 0,
+    "items": [
+      {
+        "tag": "iframe",
+        "rect": [
+          0,
+          0,
+          390,
+          844
+        ],
+        "overflow": 0
+      }
+    ],
+    "chips": [],
+    "text": ""
+  }
+}

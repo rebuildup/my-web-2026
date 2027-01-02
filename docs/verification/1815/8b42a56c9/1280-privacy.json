@@ -1,0 +1,4051 @@
+{
+  "revision": "8b42a56c9",
+  "path": "/privacy",
+  "width": 1280,
+  "browser": "153.0.8010.12",
+  "errors": [],
+  "assets": [],
+  "status": 200,
+  "initial": {
+    "width": 1280,
+    "height": 900,
+    "scrollY": 0,
+    "documentHeight": 1279,
+    "overflow": 0,
+    "items": [
+      {
+        "tag": "a",
+        "rect": [
+          0,
+          -80,
+          108,
+          -40
+        ],
+        "href": "#main",
+        "rows": [
+          [
+            -71,
+            "本文へスキップ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "rect": [
+          0,
+          0,
+          1280,
+          52
+        ],
+        "label": "Public",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          236,
+          12.5,
+          307.6,
+          39.5
+        ],
+        "label": "samuido — Home",
+        "href": "/",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          431.3,
+          8,
+          537.2,
+          44
+        ],
+        "label": "ポートフォリオ / Portfolio",
+        "href": "/portfolio",
+        "rows": [
+          [
+            17,
+            "ポートフォリオ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          541.2,
+          8,
+          607,
+          44
+        ],
+        "label": "ツール / Tools",
+        "href": "/tools",
+        "rows": [
+          [
+            17,
+            "ツール"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          611,
+          8,
+          701,
+          44
+        ],
+        "label": "自己紹介 / About",
+        "href": "/about",
+        "rows": [
+          [
+            17,
+            "自己紹介"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          705,
+          8,
+          766.6,
+          44
+        ],
+        "label": "リンク集 / Links",
+        "href": "/links",
+        "rows": [
+          [
+            17,
+            "リンク集"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          770.6,
+          8,
+          880.4,
+          44
+        ],
+        "label": "お問い合わせ / Contact",
+        "href": "/contact",
+        "rows": [
+          [
+            17,
+            "お問い合わせ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "analytics-consent-toggle",
+        "rect": [
+          1004,
+          8,
+          1040,
+          44
+        ],
+        "label": "解析の設定",
+        "overflow": 0
+      },
+      {
+        "tag": "main",
+        "id": "main",
+        "rect": [
+          0,
+          52,
+          1280,
+          1279.1
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "rect": [
+          0,
+          52,
+          1280,
+          192.2
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h1",
+        "id": "privacy-hero-title",
+        "rect": [
+          240,
+          100,
+          1040,
+          131.2
+        ],
+        "rows": [
+          [
+            98,
+            "データと保持期間"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          131.2,
+          1040,
+          152.2
+        ],
+        "rows": [
+          [
+            131,
+            "Data and retention"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "rect": [
+          0,
+          192.2,
+          1280,
+          1279.1
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "rect": [
+          240,
+          208.2,
+          1040,
+          652.5
+        ],
+        "label": "訪問者のデータ",
+        "overflow": 0
+      },
+      {
+        "tag": "h2",
+        "rect": [
+          240,
+          208.2,
+          1040,
+          232.2
+        ],
+        "rows": [
+          [
+            208,
+            "訪問者のデータ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          248.2,
+          1040,
+          295.6
+        ],
+        "rows": [
+          [
+            259,
+            "訪問者識別 Cookie"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h3",
+        "rect": [
+          272,
+          260.2,
+          405.1,
+          282.6
+        ],
+        "rows": [
+          [
+            259,
+            "訪問者識別 Cookie"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          307.6,
+          1040,
+          331.7
+        ],
+        "rows": [
+          [
+            309,
+            "訪問者識別 Cookie "
+          ],
+          [
+            313,
+            "mw_actor_id"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          546.2,
+          1040,
+          570.2
+        ],
+        "rows": [
+          [
+            547,
+            "保存されるリアクションの詳細"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          240,
+          547.2,
+          424.4,
+          568.2
+        ],
+        "href": "#lifecycle-reaction-rows",
+        "rows": [
+          [
+            547,
+            "保存されるリアクションの詳細"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          570.2,
+          1040,
+          594.2
+        ],
+        "rows": [
+          [
+            571,
+            "English"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          319.6,
+          1040,
+          367
+        ],
+        "rows": [
+          [
+            331,
+            "リアクション記録"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h3",
+        "rect": [
+          240,
+          331.6,
+          368,
+          354
+        ],
+        "rows": [
+          [
+            331,
+            "リアクション記録"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          569.8,
+          1040,
+          593.8
+        ],
+        "rows": [
+          [
+            571,
+            "English"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          391,
+          1040,
+          438.4
+        ],
+        "rows": [
+          [
+            402,
+            "アクセスカウンター"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h3",
+        "rect": [
+          240,
+          403,
+          384,
+          425.4
+        ],
+        "rows": [
+          [
+            402,
+            "アクセスカウンター"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          641.1,
+          1040,
+          665.1
+        ],
+        "rows": [
+          [
+            642,
+            "English"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          462.4,
+          1040,
+          509.8
+        ],
+        "rows": [
+          [
+            473,
+            "閲覧解析（Google Analytics 4）"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h3",
+        "rect": [
+          272,
+          474.4,
+          498.5,
+          496.8
+        ],
+        "rows": [
+          [
+            473,
+            "閲覧解析（Google Analytics 4）"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          789.1,
+          1040,
+          807.1
+        ],
+        "rows": [
+          [
+            792,
+            "送信者:"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          819.1,
+          1040,
+          843.1
+        ],
+        "rows": [
+          [
+            820,
+            "このプラットフォームのコード"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          851.1,
+          1040,
+          922.5
+        ],
+        "rows": [
+          [
+            852,
+            "このサイトは測定 ID とページの位置・名前を送ります。アプリ内の画面遷移では URL のクエリ文字列を除きます。最初の"
+          ],
+          [
+            876,
+            "読み込みでは Google が URL を読むため、クエリ文字列も届きます。管理画面は計測対象外です。サイト発行の識別子は"
+          ],
+          [
+            900,
+            "明示的に送りません。"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          934.5,
+          1040,
+          958.5
+        ],
+        "rows": [
+          [
+            936,
+            "GA4 自身の自動収集"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          966.5,
+          1040,
+          1014.1
+        ],
+        "rows": [
+          [
+            968,
+            "GA4 は、参照元やブラウザや端末の情報などを、GA 自身が読み取って送ります。これはこのプラットフォームのコードが"
+          ],
+          [
+            991,
+            "明示的に送る値には含まれません。"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          1014.1,
+          1040,
+          1038.1
+        ],
+        "rows": [
+          [
+            1015,
+            "English"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1400.9,
+          1040,
+          1418.9
+        ],
+        "rows": [
+          [
+            1403,
+            "Senders:"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1430.9,
+          1040,
+          1454.9
+        ],
+        "rows": [
+          [
+            1432,
+            "This platform’s own code"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1462.9,
+          1040,
+          1534.3
+        ],
+        "rows": [
+          [
+            1464,
+            "This site sends the measurement ID and page location and title. An in-app route change excludes the URL query string. On"
+          ],
+          [
+            1488,
+            "the first page load Google reads the URL itself, including its query string. Admin pages are excluded, and site-issued"
+          ],
+          [
+            1511,
+            "identifiers are not explicitly sent."
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1546.3,
+          1040,
+          1570.3
+        ],
+        "rows": [
+          [
+            1547,
+            "GA4’s own automatic collection"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1578.3,
+          1040,
+          1625.9
+        ],
+        "rows": [
+          [
+            1579,
+            "GA4 reads the referrer, the browser and the device information itself and sends them on its own. They are not among the"
+          ],
+          [
+            1603,
+            "values this platform’s code sends explicitly."
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          533.8,
+          1040,
+          581.1
+        ],
+        "rows": [
+          [
+            545,
+            "作品ページの YouTube 動画"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h3",
+        "rect": [
+          240,
+          545.8,
+          437.9,
+          568.1
+        ],
+        "rows": [
+          [
+            545,
+            "作品ページの YouTube 動画"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          593.1,
+          1040,
+          617.1
+        ],
+        "rows": [
+          [
+            594,
+            "ポートフォリオ詳細ページの YouTube 埋め込み"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          860.8,
+          1040,
+          878.8
+        ],
+        "rows": [
+          [
+            864,
+            "送信者:"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          890.8,
+          1040,
+          914.8
+        ],
+        "rows": [
+          [
+            892,
+            "このプラットフォームのコード"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          922.8,
+          1040,
+          970.4
+        ],
+        "rows": [
+          [
+            924,
+            "このサイトは検証した動画の識別子から埋め込み先を指定します。元の動画 URL のクエリ文字列やサイト発行の識別子を"
+          ],
+          [
+            948,
+            "明示的に送らず、自動再生もしません。"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          982.4,
+          1040,
+          1006.4
+        ],
+        "rows": [
+          [
+            983,
+            "YouTube のプレイヤー自身"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1014.4,
+          1040,
+          1062.1
+        ],
+        "rows": [
+          [
+            1015,
+            "プレイヤーは、参照元やブラウザや端末の情報、再生に必要な要求（ /  など）を、YouTube 自身が"
+          ],
+          [
+            1020,
+            "ytimg.comgooglevideo.com"
+          ],
+          [
+            1039,
+            "読み取って送ります。これはこのプラットフォームのコードが明示的に送る値には含まれません。"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          1062.1,
+          1040,
+          1086.1
+        ],
+        "rows": [
+          [
+            1063,
+            "English"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1401.4,
+          1040,
+          1419.4
+        ],
+        "rows": [
+          [
+            1403,
+            "Senders:"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1431.4,
+          1040,
+          1455.4
+        ],
+        "rows": [
+          [
+            1432,
+            "This platform’s own code"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1463.4,
+          1040,
+          1511
+        ],
+        "rows": [
+          [
+            1464,
+            "This site builds the embed destination from a validated video identifier. It does not explicitly send the original video URL’s"
+          ],
+          [
+            1488,
+            "query string or a site-issued identifier, and does not enable autoplay."
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1523,
+          1040,
+          1547
+        ],
+        "rows": [
+          [
+            1524,
+            "YouTube’s own player"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1555,
+          1040,
+          1626.5
+        ],
+        "rows": [
+          [
+            1556,
+            "The player reads the referrer, the browser and the device information, and the playback requests it needs ( /"
+          ],
+          [
+            1560,
+            "ytimg.com"
+          ],
+          [
+            1584,
+            "googlevideo.com"
+          ],
+          [
+            1580,
+            " and their siblings) itself and sends them on its own. They are not among the values this platform’s code"
+          ],
+          [
+            1604,
+            "sends explicitly."
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          605.1,
+          1040,
+          652.5
+        ],
+        "rows": [
+          [
+            616,
+            "お問い合わせ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h3",
+        "rect": [
+          240,
+          617.1,
+          336,
+          639.5
+        ],
+        "rows": [
+          [
+            616,
+            "お問い合わせ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          831.5,
+          1040,
+          855.5
+        ],
+        "rows": [
+          [
+            833,
+            "English"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "rect": [
+          240,
+          717.5,
+          1040,
+          1090.5
+        ],
+        "label": "運営者と以前の保存記録",
+        "overflow": 0
+      },
+      {
+        "tag": "h2",
+        "rect": [
+          240,
+          717.5,
+          1040,
+          741.5
+        ],
+        "rows": [
+          [
+            718,
+            "運営者と以前の保存記録"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          757.5,
+          1040,
+          804.9
+        ],
+        "rows": [
+          [
+            769,
+            "管理者の認証情報"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h3",
+        "rect": [
+          240,
+          769.5,
+          368,
+          791.9
+        ],
+        "rows": [
+          [
+            769,
+            "管理者の認証情報"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          1079.3,
+          1040,
+          1103.3
+        ],
+        "rows": [
+          [
+            1080,
+            "English"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          828.9,
+          1040,
+          876.3
+        ],
+        "rows": [
+          [
+            840,
+            "旧ホームのプロジェクト表示記録"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h3",
+        "rect": [
+          240,
+          840.9,
+          480,
+          863.3
+        ],
+        "rows": [
+          [
+            840,
+            "旧ホームのプロジェクト表示記録"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          1150.6,
+          1040,
+          1174.6
+        ],
+        "rows": [
+          [
+            1152,
+            "English"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          900.3,
+          1040,
+          947.7
+        ],
+        "rows": [
+          [
+            911,
+            "サイト内案内の訪問先一覧"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h3",
+        "rect": [
+          240,
+          912.3,
+          432,
+          934.7
+        ],
+        "rows": [
+          [
+            911,
+            "サイト内案内の訪問先一覧"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          959.7,
+          1040,
+          983.8
+        ],
+        "rows": [
+          [
+            961,
+            "サイト内案内の訪問先一覧（ブラウザの localStorage ）"
+          ],
+          [
+            965,
+            "mw_home_visit_trail_v1"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          1174.6,
+          1040,
+          1198.6
+        ],
+        "rows": [
+          [
+            1176,
+            "English"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          971.7,
+          1040,
+          1019.1
+        ],
+        "rows": [
+          [
+            983,
+            "運営者のDiscordの状態"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h3",
+        "rect": [
+          240,
+          983.7,
+          405.7,
+          1006.1
+        ],
+        "rows": [
+          [
+            983,
+            "運営者のDiscordの状態"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          1293.3,
+          1040,
+          1317.3
+        ],
+        "rows": [
+          [
+            1294,
+            "English"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          1043.1,
+          1040,
+          1090.5
+        ],
+        "rows": [
+          [
+            1054,
+            "運営者のGitHubでの活動"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h3",
+        "rect": [
+          240,
+          1055.1,
+          417.5,
+          1077.5
+        ],
+        "rows": [
+          [
+            1054,
+            "運営者のGitHubでの活動"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          1340.9,
+          1040,
+          1364.9
+        ],
+        "rows": [
+          [
+            1342,
+            "English"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "rect": [
+          240,
+          1155.5,
+          1040,
+          1263.1
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h2",
+        "id": "privacy-deletion-title",
+        "rect": [
+          240,
+          1155.5,
+          1040,
+          1179.5
+        ],
+        "rows": [
+          [
+            1155,
+            "削除について"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1191.5,
+          1040,
+          1239.1
+        ],
+        "rows": [
+          [
+            1192,
+            "このプラットフォームはデータ削除の依頼を受け付ける窓口を公開していません。訪問者が自分でできる削除は、各項目の"
+          ],
+          [
+            1216,
+            "「削除」に記した操作だけです。"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          1239.1,
+          1040,
+          1263.1
+        ],
+        "rows": [
+          [
+            1240,
+            "English"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1263.1,
+          1040,
+          1311.1
+        ],
+        "rows": [
+          [
+            1264,
+            "This platform publishes no channel for deletion requests. The only deletions a visitor can perform are the ones"
+          ],
+          [
+            1288,
+            "listed per item above."
+          ]
+        ],
+        "overflow": 0
+      }
+    ],
+    "chips": [],
+    "text": "本文へスキップ\nsamuido\nポートフォリオ\nツール\n自己紹介\nリンク集\nお問い合わせ\nデータと保持期間\n\nData and retention\n\n訪問者のデータ\n訪問者識別 Cookie\nリアクション記録\nアクセスカウンター\n閲覧解析（Google Analytics 4）\n作品ページの YouTube 動画\nお問い合わせ\n運営者と以前の保存記録\n管理者の認証情報\n旧ホームのプロジェクト表示記録\nサイト内案内の訪問先一覧\n運営者のDiscordの状態\n運営者のGitHubでの活動\n削除について\n\nこのプラットフォームはデータ削除の依頼を受け付ける窓口を公開していません。訪問者が自分でできる削除は、各項目の「削除」に記した操作だけです。\n\nEnglish"
+  },
+  "aggregates": null,
+  "settled": {
+    "width": 1280,
+    "height": 900,
+    "scrollY": 0,
+    "documentHeight": 1279,
+    "overflow": 0,
+    "items": [
+      {
+        "tag": "a",
+        "rect": [
+          0,
+          -80,
+          108,
+          -40
+        ],
+        "href": "#main",
+        "rows": [
+          [
+            -71,
+            "本文へスキップ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "rect": [
+          0,
+          0,
+          1280,
+          52
+        ],
+        "label": "Public",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          236,
+          12.5,
+          307.6,
+          39.5
+        ],
+        "label": "samuido — Home",
+        "href": "/",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          431.3,
+          8,
+          537.2,
+          44
+        ],
+        "label": "ポートフォリオ / Portfolio",
+        "href": "/portfolio",
+        "rows": [
+          [
+            17,
+            "ポートフォリオ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          541.2,
+          8,
+          607,
+          44
+        ],
+        "label": "ツール / Tools",
+        "href": "/tools",
+        "rows": [
+          [
+            17,
+            "ツール"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          611,
+          8,
+          701,
+          44
+        ],
+        "label": "自己紹介 / About",
+        "href": "/about",
+        "rows": [
+          [
+            17,
+            "自己紹介"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          705,
+          8,
+          766.6,
+          44
+        ],
+        "label": "リンク集 / Links",
+        "href": "/links",
+        "rows": [
+          [
+            17,
+            "リンク集"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          770.6,
+          8,
+          880.4,
+          44
+        ],
+        "label": "お問い合わせ / Contact",
+        "href": "/contact",
+        "rows": [
+          [
+            17,
+            "お問い合わせ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "analytics-consent-toggle",
+        "rect": [
+          1004,
+          8,
+          1040,
+          44
+        ],
+        "label": "解析の設定",
+        "overflow": 0
+      },
+      {
+        "tag": "main",
+        "id": "main",
+        "rect": [
+          0,
+          52,
+          1280,
+          1279.1
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "rect": [
+          0,
+          52,
+          1280,
+          192.2
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h1",
+        "id": "privacy-hero-title",
+        "rect": [
+          240,
+          100,
+          1040,
+          131.2
+        ],
+        "rows": [
+          [
+            98,
+            "データと保持期間"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          131.2,
+          1040,
+          152.2
+        ],
+        "rows": [
+          [
+            131,
+            "Data and retention"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "rect": [
+          0,
+          192.2,
+          1280,
+          1279.1
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "rect": [
+          240,
+          208.2,
+          1040,
+          652.5
+        ],
+        "label": "訪問者のデータ",
+        "overflow": 0
+      },
+      {
+        "tag": "h2",
+        "rect": [
+          240,
+          208.2,
+          1040,
+          232.2
+        ],
+        "rows": [
+          [
+            208,
+            "訪問者のデータ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          248.2,
+          1040,
+          295.6
+        ],
+        "rows": [
+          [
+            259,
+            "訪問者識別 Cookie"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h3",
+        "rect": [
+          272,
+          260.2,
+          405.1,
+          282.6
+        ],
+        "rows": [
+          [
+            259,
+            "訪問者識別 Cookie"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          307.6,
+          1040,
+          331.7
+        ],
+        "rows": [
+          [
+            309,
+            "訪問者識別 Cookie "
+          ],
+          [
+            313,
+            "mw_actor_id"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          546.2,
+          1040,
+          570.2
+        ],
+        "rows": [
+          [
+            547,
+            "保存されるリアクションの詳細"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          240,
+          547.2,
+          424.4,
+          568.2
+        ],
+        "href": "#lifecycle-reaction-rows",
+        "rows": [
+          [
+            547,
+            "保存されるリアクションの詳細"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          570.2,
+          1040,
+          594.2
+        ],
+        "rows": [
+          [
+            571,
+            "English"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          319.6,
+          1040,
+          367
+        ],
+        "rows": [
+          [
+            331,
+            "リアクション記録"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h3",
+        "rect": [
+          240,
+          331.6,
+          368,
+          354
+        ],
+        "rows": [
+          [
+            331,
+            "リアクション記録"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          569.8,
+          1040,
+          593.8
+        ],
+        "rows": [
+          [
+            571,
+            "English"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          391,
+          1040,
+          438.4
+        ],
+        "rows": [
+          [
+            402,
+            "アクセスカウンター"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h3",
+        "rect": [
+          240,
+          403,
+          384,
+          425.4
+        ],
+        "rows": [
+          [
+            402,
+            "アクセスカウンター"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          641.1,
+          1040,
+          665.1
+        ],
+        "rows": [
+          [
+            642,
+            "English"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          462.4,
+          1040,
+          509.8
+        ],
+        "rows": [
+          [
+            473,
+            "閲覧解析（Google Analytics 4）"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h3",
+        "rect": [
+          272,
+          474.4,
+          498.5,
+          496.8
+        ],
+        "rows": [
+          [
+            473,
+            "閲覧解析（Google Analytics 4）"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          789.1,
+          1040,
+          807.1
+        ],
+        "rows": [
+          [
+            792,
+            "送信者:"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          819.1,
+          1040,
+          843.1
+        ],
+        "rows": [
+          [
+            820,
+            "このプラットフォームのコード"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          851.1,
+          1040,
+          922.5
+        ],
+        "rows": [
+          [
+            852,
+            "このサイトは測定 ID とページの位置・名前を送ります。アプリ内の画面遷移では URL のクエリ文字列を除きます。最初の"
+          ],
+          [
+            876,
+            "読み込みでは Google が URL を読むため、クエリ文字列も届きます。管理画面は計測対象外です。サイト発行の識別子は"
+          ],
+          [
+            900,
+            "明示的に送りません。"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          934.5,
+          1040,
+          958.5
+        ],
+        "rows": [
+          [
+            936,
+            "GA4 自身の自動収集"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          966.5,
+          1040,
+          1014.1
+        ],
+        "rows": [
+          [
+            968,
+            "GA4 は、参照元やブラウザや端末の情報などを、GA 自身が読み取って送ります。これはこのプラットフォームのコードが"
+          ],
+          [
+            991,
+            "明示的に送る値には含まれません。"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          1014.1,
+          1040,
+          1038.1
+        ],
+        "rows": [
+          [
+            1015,
+            "English"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1400.9,
+          1040,
+          1418.9
+        ],
+        "rows": [
+          [
+            1403,
+            "Senders:"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1430.9,
+          1040,
+          1454.9
+        ],
+        "rows": [
+          [
+            1432,
+            "This platform’s own code"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1462.9,
+          1040,
+          1534.3
+        ],
+        "rows": [
+          [
+            1464,
+            "This site sends the measurement ID and page location and title. An in-app route change excludes the URL query string. On"
+          ],
+          [
+            1488,
+            "the first page load Google reads the URL itself, including its query string. Admin pages are excluded, and site-issued"
+          ],
+          [
+            1511,
+            "identifiers are not explicitly sent."
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1546.3,
+          1040,
+          1570.3
+        ],
+        "rows": [
+          [
+            1547,
+            "GA4’s own automatic collection"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1578.3,
+          1040,
+          1625.9
+        ],
+        "rows": [
+          [
+            1579,
+            "GA4 reads the referrer, the browser and the device information itself and sends them on its own. They are not among the"
+          ],
+          [
+            1603,
+            "values this platform’s code sends explicitly."
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          533.8,
+          1040,
+          581.1
+        ],
+        "rows": [
+          [
+            545,
+            "作品ページの YouTube 動画"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h3",
+        "rect": [
+          240,
+          545.8,
+          437.9,
+          568.1
+        ],
+        "rows": [
+          [
+            545,
+            "作品ページの YouTube 動画"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          593.1,
+          1040,
+          617.1
+        ],
+        "rows": [
+          [
+            594,
+            "ポートフォリオ詳細ページの YouTube 埋め込み"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          860.8,
+          1040,
+          878.8
+        ],
+        "rows": [
+          [
+            864,
+            "送信者:"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          890.8,
+          1040,
+          914.8
+        ],
+        "rows": [
+          [
+            892,
+            "このプラットフォームのコード"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          922.8,
+          1040,
+          970.4
+        ],
+        "rows": [
+          [
+            924,
+            "このサイトは検証した動画の識別子から埋め込み先を指定します。元の動画 URL のクエリ文字列やサイト発行の識別子を"
+          ],
+          [
+            948,
+            "明示的に送らず、自動再生もしません。"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          982.4,
+          1040,
+          1006.4
+        ],
+        "rows": [
+          [
+            983,
+            "YouTube のプレイヤー自身"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1014.4,
+          1040,
+          1062.1
+        ],
+        "rows": [
+          [
+            1015,
+            "プレイヤーは、参照元やブラウザや端末の情報、再生に必要な要求（ /  など）を、YouTube 自身が"
+          ],
+          [
+            1020,
+            "ytimg.comgooglevideo.com"
+          ],
+          [
+            1039,
+            "読み取って送ります。これはこのプラットフォームのコードが明示的に送る値には含まれません。"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          1062.1,
+          1040,
+          1086.1
+        ],
+        "rows": [
+          [
+            1063,
+            "English"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1401.4,
+          1040,
+          1419.4
+        ],
+        "rows": [
+          [
+            1403,
+            "Senders:"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1431.4,
+          1040,
+          1455.4
+        ],
+        "rows": [
+          [
+            1432,
+            "This platform’s own code"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1463.4,
+          1040,
+          1511
+        ],
+        "rows": [
+          [
+            1464,
+            "This site builds the embed destination from a validated video identifier. It does not explicitly send the original video URL’s"
+          ],
+          [
+            1488,
+            "query string or a site-issued identifier, and does not enable autoplay."
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1523,
+          1040,
+          1547
+        ],
+        "rows": [
+          [
+            1524,
+            "YouTube’s own player"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1555,
+          1040,
+          1626.5
+        ],
+        "rows": [
+          [
+            1556,
+            "The player reads the referrer, the browser and the device information, and the playback requests it needs ( /"
+          ],
+          [
+            1560,
+            "ytimg.com"
+          ],
+          [
+            1584,
+            "googlevideo.com"
+          ],
+          [
+            1580,
+            " and their siblings) itself and sends them on its own. They are not among the values this platform’s code"
+          ],
+          [
+            1604,
+            "sends explicitly."
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          605.1,
+          1040,
+          652.5
+        ],
+        "rows": [
+          [
+            616,
+            "お問い合わせ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h3",
+        "rect": [
+          240,
+          617.1,
+          336,
+          639.5
+        ],
+        "rows": [
+          [
+            616,
+            "お問い合わせ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          831.5,
+          1040,
+          855.5
+        ],
+        "rows": [
+          [
+            833,
+            "English"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "rect": [
+          240,
+          717.5,
+          1040,
+          1090.5
+        ],
+        "label": "運営者と以前の保存記録",
+        "overflow": 0
+      },
+      {
+        "tag": "h2",
+        "rect": [
+          240,
+          717.5,
+          1040,
+          741.5
+        ],
+        "rows": [
+          [
+            718,
+            "運営者と以前の保存記録"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          757.5,
+          1040,
+          804.9
+        ],
+        "rows": [
+          [
+            769,
+            "管理者の認証情報"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h3",
+        "rect": [
+          240,
+          769.5,
+          368,
+          791.9
+        ],
+        "rows": [
+          [
+            769,
+            "管理者の認証情報"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          1079.3,
+          1040,
+          1103.3
+        ],
+        "rows": [
+          [
+            1080,
+            "English"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          828.9,
+          1040,
+          876.3
+        ],
+        "rows": [
+          [
+            840,
+            "旧ホームのプロジェクト表示記録"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h3",
+        "rect": [
+          240,
+          840.9,
+          480,
+          863.3
+        ],
+        "rows": [
+          [
+            840,
+            "旧ホームのプロジェクト表示記録"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          1150.6,
+          1040,
+          1174.6
+        ],
+        "rows": [
+          [
+            1152,
+            "English"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          900.3,
+          1040,
+          947.7
+        ],
+        "rows": [
+          [
+            911,
+            "サイト内案内の訪問先一覧"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h3",
+        "rect": [
+          240,
+          912.3,
+          432,
+          934.7
+        ],
+        "rows": [
+          [
+            911,
+            "サイト内案内の訪問先一覧"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          959.7,
+          1040,
+          983.8
+        ],
+        "rows": [
+          [
+            961,
+            "サイト内案内の訪問先一覧（ブラウザの localStorage ）"
+          ],
+          [
+            965,
+            "mw_home_visit_trail_v1"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          1174.6,
+          1040,
+          1198.6
+        ],
+        "rows": [
+          [
+            1176,
+            "English"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          971.7,
+          1040,
+          1019.1
+        ],
+        "rows": [
+          [
+            983,
+            "運営者のDiscordの状態"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h3",
+        "rect": [
+          240,
+          983.7,
+          405.7,
+          1006.1
+        ],
+        "rows": [
+          [
+            983,
+            "運営者のDiscordの状態"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          1293.3,
+          1040,
+          1317.3
+        ],
+        "rows": [
+          [
+            1294,
+            "English"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          1043.1,
+          1040,
+          1090.5
+        ],
+        "rows": [
+          [
+            1054,
+            "運営者のGitHubでの活動"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h3",
+        "rect": [
+          240,
+          1055.1,
+          417.5,
+          1077.5
+        ],
+        "rows": [
+          [
+            1054,
+            "運営者のGitHubでの活動"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          1340.9,
+          1040,
+          1364.9
+        ],
+        "rows": [
+          [
+            1342,
+            "English"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "rect": [
+          240,
+          1155.5,
+          1040,
+          1263.1
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h2",
+        "id": "privacy-deletion-title",
+        "rect": [
+          240,
+          1155.5,
+          1040,
+          1179.5
+        ],
+        "rows": [
+          [
+            1155,
+            "削除について"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1191.5,
+          1040,
+          1239.1
+        ],
+        "rows": [
+          [
+            1192,
+            "このプラットフォームはデータ削除の依頼を受け付ける窓口を公開していません。訪問者が自分でできる削除は、各項目の"
+          ],
+          [
+            1216,
+            "「削除」に記した操作だけです。"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          1239.1,
+          1040,
+          1263.1
+        ],
+        "rows": [
+          [
+            1240,
+            "English"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1263.1,
+          1040,
+          1311.1
+        ],
+        "rows": [
+          [
+            1264,
+            "This platform publishes no channel for deletion requests. The only deletions a visitor can perform are the ones"
+          ],
+          [
+            1288,
+            "listed per item above."
+          ]
+        ],
+        "overflow": 0
+      }
+    ],
+    "chips": [],
+    "text": "本文へスキップ\nsamuido\nポートフォリオ\nツール\n自己紹介\nリンク集\nお問い合わせ\nデータと保持期間\n\nData and retention\n\n訪問者のデータ\n訪問者識別 Cookie\nリアクション記録\nアクセスカウンター\n閲覧解析（Google Analytics 4）\n作品ページの YouTube 動画\nお問い合わせ\n運営者と以前の保存記録\n管理者の認証情報\n旧ホームのプロジェクト表示記録\nサイト内案内の訪問先一覧\n運営者のDiscordの状態\n運営者のGitHubでの活動\n削除について\n\nこのプラットフォームはデータ削除の依頼を受け付ける窓口を公開していません。訪問者が自分でできる削除は、各項目の「削除」に記した操作だけです。\n\nEnglish"
+  },
+  "after": {
+    "width": 1280,
+    "height": 900,
+    "scrollY": 0,
+    "documentHeight": 1578,
+    "overflow": 0,
+    "items": [
+      {
+        "tag": "a",
+        "rect": [
+          0,
+          -80,
+          108,
+          -40
+        ],
+        "href": "#main",
+        "rows": [
+          [
+            -71,
+            "本文へスキップ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "rect": [
+          0,
+          0,
+          1280,
+          52
+        ],
+        "label": "Public",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          236,
+          12.5,
+          307.6,
+          39.5
+        ],
+        "label": "samuido — Home",
+        "href": "/",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          431.3,
+          8,
+          537.2,
+          44
+        ],
+        "label": "ポートフォリオ / Portfolio",
+        "href": "/portfolio",
+        "rows": [
+          [
+            17,
+            "ポートフォリオ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          541.2,
+          8,
+          607,
+          44
+        ],
+        "label": "ツール / Tools",
+        "href": "/tools",
+        "rows": [
+          [
+            17,
+            "ツール"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          611,
+          8,
+          701,
+          44
+        ],
+        "label": "自己紹介 / About",
+        "href": "/about",
+        "rows": [
+          [
+            17,
+            "自己紹介"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          705,
+          8,
+          766.6,
+          44
+        ],
+        "label": "リンク集 / Links",
+        "href": "/links",
+        "rows": [
+          [
+            17,
+            "リンク集"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          770.6,
+          8,
+          880.4,
+          44
+        ],
+        "label": "お問い合わせ / Contact",
+        "href": "/contact",
+        "rows": [
+          [
+            17,
+            "お問い合わせ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "analytics-consent-toggle",
+        "rect": [
+          1004,
+          8,
+          1040,
+          44
+        ],
+        "label": "解析の設定",
+        "overflow": 0
+      },
+      {
+        "tag": "main",
+        "id": "main",
+        "rect": [
+          0,
+          52,
+          1280,
+          1577.7
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "rect": [
+          0,
+          52,
+          1280,
+          192.2
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h1",
+        "id": "privacy-hero-title",
+        "rect": [
+          240,
+          100,
+          1040,
+          131.2
+        ],
+        "rows": [
+          [
+            98,
+            "データと保持期間"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          131.2,
+          1040,
+          152.2
+        ],
+        "rows": [
+          [
+            131,
+            "Data and retention"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "rect": [
+          0,
+          192.2,
+          1280,
+          1577.7
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "rect": [
+          240,
+          208.2,
+          1040,
+          951.2
+        ],
+        "label": "訪問者のデータ",
+        "overflow": 0
+      },
+      {
+        "tag": "h2",
+        "rect": [
+          240,
+          208.2,
+          1040,
+          232.2
+        ],
+        "rows": [
+          [
+            208,
+            "訪問者のデータ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          248.2,
+          1040,
+          295.6
+        ],
+        "rows": [
+          [
+            259,
+            "訪問者識別 Cookie"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h3",
+        "rect": [
+          272,
+          260.2,
+          405.1,
+          282.6
+        ],
+        "rows": [
+          [
+            259,
+            "訪問者識別 Cookie"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          307.6,
+          1040,
+          331.7
+        ],
+        "rows": [
+          [
+            309,
+            "訪問者識別 Cookie "
+          ],
+          [
+            313,
+            "mw_actor_id"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          546.2,
+          1040,
+          570.2
+        ],
+        "rows": [
+          [
+            547,
+            "保存されるリアクションの詳細"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          240,
+          547.2,
+          424.4,
+          568.2
+        ],
+        "href": "#lifecycle-reaction-rows",
+        "rows": [
+          [
+            547,
+            "保存されるリアクションの詳細"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          570.2,
+          1040,
+          594.2
+        ],
+        "rows": [
+          [
+            571,
+            "English"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          618.2,
+          1040,
+          665.6
+        ],
+        "rows": [
+          [
+            629,
+            "リアクション記録"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h3",
+        "rect": [
+          240,
+          630.2,
+          368,
+          652.6
+        ],
+        "rows": [
+          [
+            629,
+            "リアクション記録"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          868.4,
+          1040,
+          892.4
+        ],
+        "rows": [
+          [
+            869,
+            "English"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          689.6,
+          1040,
+          737
+        ],
+        "rows": [
+          [
+            701,
+            "アクセスカウンター"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h3",
+        "rect": [
+          240,
+          701.6,
+          384,
+          724
+        ],
+        "rows": [
+          [
+            701,
+            "アクセスカウンター"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          939.8,
+          1040,
+          963.8
+        ],
+        "rows": [
+          [
+            941,
+            "English"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          761,
+          1040,
+          808.4
+        ],
+        "rows": [
+          [
+            772,
+            "閲覧解析（Google Analytics 4）"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h3",
+        "rect": [
+          272,
+          773,
+          498.5,
+          795.4
+        ],
+        "rows": [
+          [
+            772,
+            "閲覧解析（Google Analytics 4）"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1087.8,
+          1040,
+          1105.8
+        ],
+        "rows": [
+          [
+            1091,
+            "送信者:"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1117.8,
+          1040,
+          1141.8
+        ],
+        "rows": [
+          [
+            1119,
+            "このプラットフォームのコード"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1149.8,
+          1040,
+          1221.2
+        ],
+        "rows": [
+          [
+            1151,
+            "このサイトは測定 ID とページの位置・名前を送ります。アプリ内の画面遷移では URL のクエリ文字列を除きます。最初の"
+          ],
+          [
+            1175,
+            "読み込みでは Google が URL を読むため、クエリ文字列も届きます。管理画面は計測対象外です。サイト発行の識別子は"
+          ],
+          [
+            1198,
+            "明示的に送りません。"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1233.2,
+          1040,
+          1257.2
+        ],
+        "rows": [
+          [
+            1234,
+            "GA4 自身の自動収集"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1265.2,
+          1040,
+          1312.8
+        ],
+        "rows": [
+          [
+            1266,
+            "GA4 は、参照元やブラウザや端末の情報などを、GA 自身が読み取って送ります。これはこのプラットフォームのコードが"
+          ],
+          [
+            1290,
+            "明示的に送る値には含まれません。"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          1312.8,
+          1040,
+          1336.8
+        ],
+        "rows": [
+          [
+            1314,
+            "English"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1699.5,
+          1040,
+          1717.5
+        ],
+        "rows": [
+          [
+            1702,
+            "Senders:"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1729.5,
+          1040,
+          1753.5
+        ],
+        "rows": [
+          [
+            1731,
+            "This platform’s own code"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1761.5,
+          1040,
+          1832.9
+        ],
+        "rows": [
+          [
+            1763,
+            "This site sends the measurement ID and page location and title. An in-app route change excludes the URL query string. On"
+          ],
+          [
+            1786,
+            "the first page load Google reads the URL itself, including its query string. Admin pages are excluded, and site-issued"
+          ],
+          [
+            1810,
+            "identifiers are not explicitly sent."
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1844.9,
+          1040,
+          1868.9
+        ],
+        "rows": [
+          [
+            1846,
+            "GA4’s own automatic collection"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1876.9,
+          1040,
+          1924.5
+        ],
+        "rows": [
+          [
+            1878,
+            "GA4 reads the referrer, the browser and the device information itself and sends them on its own. They are not among the"
+          ],
+          [
+            1902,
+            "values this platform’s code sends explicitly."
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          832.4,
+          1040,
+          879.8
+        ],
+        "rows": [
+          [
+            843,
+            "作品ページの YouTube 動画"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h3",
+        "rect": [
+          240,
+          844.4,
+          437.9,
+          866.8
+        ],
+        "rows": [
+          [
+            843,
+            "作品ページの YouTube 動画"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          891.8,
+          1040,
+          915.8
+        ],
+        "rows": [
+          [
+            893,
+            "ポートフォリオ詳細ページの YouTube 埋め込み"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1159.5,
+          1040,
+          1177.5
+        ],
+        "rows": [
+          [
+            1162,
+            "送信者:"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1189.5,
+          1040,
+          1213.5
+        ],
+        "rows": [
+          [
+            1190,
+            "このプラットフォームのコード"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1221.5,
+          1040,
+          1269
+        ],
+        "rows": [
+          [
+            1222,
+            "このサイトは検証した動画の識別子から埋め込み先を指定します。元の動画 URL のクエリ文字列やサイト発行の識別子を"
+          ],
+          [
+            1246,
+            "明示的に送らず、自動再生もしません。"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1281,
+          1040,
+          1305
+        ],
+        "rows": [
+          [
+            1282,
+            "YouTube のプレイヤー自身"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1313,
+          1040,
+          1360.7
+        ],
+        "rows": [
+          [
+            1314,
+            "プレイヤーは、参照元やブラウザや端末の情報、再生に必要な要求（ /  など）を、YouTube 自身が"
+          ],
+          [
+            1319,
+            "ytimg.comgooglevideo.com"
+          ],
+          [
+            1338,
+            "読み取って送ります。これはこのプラットフォームのコードが明示的に送る値には含まれません。"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          1360.7,
+          1040,
+          1384.7
+        ],
+        "rows": [
+          [
+            1362,
+            "English"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1725.8,
+          1040,
+          1743.8
+        ],
+        "rows": [
+          [
+            1728,
+            "Senders:"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1755.8,
+          1040,
+          1779.8
+        ],
+        "rows": [
+          [
+            1757,
+            "This platform’s own code"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1787.8,
+          1040,
+          1835.4
+        ],
+        "rows": [
+          [
+            1789,
+            "This site builds the embed destination from a validated video identifier. It does not explicitly send the original video URL’s"
+          ],
+          [
+            1813,
+            "query string or a site-issued identifier, and does not enable autoplay."
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1847.4,
+          1040,
+          1871.4
+        ],
+        "rows": [
+          [
+            1848,
+            "YouTube’s own player"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1879.4,
+          1040,
+          1953
+        ],
+        "rows": [
+          [
+            1880,
+            "The player reads the referrer, the browser and the device information, and the playback requests it needs ( /"
+          ],
+          [
+            1885,
+            "ytimg.com"
+          ],
+          [
+            1910,
+            "googlevideo.com"
+          ],
+          [
+            1905,
+            " and their siblings) itself and sends them on its own. They are not among the values this platform’s code"
+          ],
+          [
+            1930,
+            "sends explicitly."
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          903.8,
+          1040,
+          951.2
+        ],
+        "rows": [
+          [
+            915,
+            "お問い合わせ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h3",
+        "rect": [
+          240,
+          915.8,
+          336,
+          938.2
+        ],
+        "rows": [
+          [
+            915,
+            "お問い合わせ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          1130.2,
+          1040,
+          1154.2
+        ],
+        "rows": [
+          [
+            1131,
+            "English"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "rect": [
+          240,
+          1016.2,
+          1040,
+          1389.1
+        ],
+        "label": "運営者と以前の保存記録",
+        "overflow": 0
+      },
+      {
+        "tag": "h2",
+        "rect": [
+          240,
+          1016.2,
+          1040,
+          1040.2
+        ],
+        "rows": [
+          [
+            1016,
+            "運営者と以前の保存記録"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          1056.2,
+          1040,
+          1103.6
+        ],
+        "rows": [
+          [
+            1067,
+            "管理者の認証情報"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h3",
+        "rect": [
+          240,
+          1068.2,
+          368,
+          1090.6
+        ],
+        "rows": [
+          [
+            1067,
+            "管理者の認証情報"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          1377.9,
+          1040,
+          1401.9
+        ],
+        "rows": [
+          [
+            1379,
+            "English"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          1127.6,
+          1040,
+          1175
+        ],
+        "rows": [
+          [
+            1139,
+            "旧ホームのプロジェクト表示記録"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h3",
+        "rect": [
+          240,
+          1139.6,
+          480,
+          1162
+        ],
+        "rows": [
+          [
+            1139,
+            "旧ホームのプロジェクト表示記録"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          1449.2,
+          1040,
+          1473.2
+        ],
+        "rows": [
+          [
+            1450,
+            "English"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          1199,
+          1040,
+          1246.4
+        ],
+        "rows": [
+          [
+            1210,
+            "サイト内案内の訪問先一覧"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h3",
+        "rect": [
+          240,
+          1211,
+          432,
+          1233.4
+        ],
+        "rows": [
+          [
+            1210,
+            "サイト内案内の訪問先一覧"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1258.4,
+          1040,
+          1282.4
+        ],
+        "rows": [
+          [
+            1259,
+            "サイト内案内の訪問先一覧（ブラウザの localStorage ）"
+          ],
+          [
+            1263,
+            "mw_home_visit_trail_v1"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          1473.2,
+          1040,
+          1497.2
+        ],
+        "rows": [
+          [
+            1474,
+            "English"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          1270.4,
+          1040,
+          1317.8
+        ],
+        "rows": [
+          [
+            1281,
+            "運営者のDiscordの状態"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h3",
+        "rect": [
+          240,
+          1282.4,
+          405.7,
+          1304.8
+        ],
+        "rows": [
+          [
+            1281,
+            "運営者のDiscordの状態"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          1591.9,
+          1040,
+          1615.9
+        ],
+        "rows": [
+          [
+            1593,
+            "English"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          1341.8,
+          1040,
+          1389.1
+        ],
+        "rows": [
+          [
+            1353,
+            "運営者のGitHubでの活動"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h3",
+        "rect": [
+          240,
+          1353.8,
+          417.5,
+          1376.1
+        ],
+        "rows": [
+          [
+            1353,
+            "運営者のGitHubでの活動"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          1639.6,
+          1040,
+          1663.6
+        ],
+        "rows": [
+          [
+            1641,
+            "English"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "rect": [
+          240,
+          1454.1,
+          1040,
+          1561.7
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h2",
+        "id": "privacy-deletion-title",
+        "rect": [
+          240,
+          1454.1,
+          1040,
+          1478.1
+        ],
+        "rows": [
+          [
+            1454,
+            "削除について"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1490.1,
+          1040,
+          1537.7
+        ],
+        "rows": [
+          [
+            1491,
+            "このプラットフォームはデータ削除の依頼を受け付ける窓口を公開していません。訪問者が自分でできる削除は、各項目の"
+          ],
+          [
+            1515,
+            "「削除」に記した操作だけです。"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          240,
+          1537.7,
+          1040,
+          1561.7
+        ],
+        "rows": [
+          [
+            1539,
+            "English"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          1561.7,
+          1040,
+          1609.7
+        ],
+        "rows": [
+          [
+            1563,
+            "This platform publishes no channel for deletion requests. The only deletions a visitor can perform are the ones"
+          ],
+          [
+            1587,
+            "listed per item above."
+          ]
+        ],
+        "overflow": 0
+      }
+    ],
+    "chips": [],
+    "text": "本文へスキップ\nsamuido\nポートフォリオ\nツール\n自己紹介\nリンク集\nお問い合わせ\nデータと保持期間\n\nData and retention\n\n訪問者のデータ\n訪問者識別 Cookie\n\n訪問者識別 Cookie mw_actor_id\n\n保存項目:\nリアクションを初めて追加すると、ランダムな識別子を Cookie に保存します。氏名や連絡先は含まれません。\n保持期間:\nCookie の有効期間は 1 年です。同じ識別子を含むリアクションの記録は、Cookie が失効しても、その記録が削除されるまで残ります。\n削除:\n同じ Cookie がある間は、選んだ反応をもう一度押すとその記録を取り消せます。Cookie を削除しても記録は消えず、一括削除する機能はありません。\n外部送信:\nブラウザはこの識別子をこのサイトにだけ送ります。\n公開範囲:\n公開ページ・公開 API・閲覧解析のいずれにも、この識別子の値そのものは現れません。\n\n保存されるリアクションの詳細\n\nEnglish\nリアクション記録\nアクセスカウンター\n閲覧解析（Google Analytics 4）\n作品ページの YouTube 動画\nお問い合わせ\n運営者と以前の保存記録\n管理者の認証情報\n旧ホームのプロジェクト表示記録\nサイト内案内の訪問先一覧\n運営者のDiscordの状態\n運営者のGitHubでの活動\n削除について\n\nこのプラットフォームはデータ削除の依頼を受け付ける窓口を公開していません。訪問者が自分でできる削除は、各項目の「削除」に記した操作だけです。\n\nEnglish"
+  }
+}

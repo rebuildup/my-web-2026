@@ -1,0 +1,4167 @@
+{
+  "revision": "8b42a56c9",
+  "path": "/",
+  "width": 1280,
+  "browser": "153.0.8010.12",
+  "errors": [],
+  "assets": [],
+  "status": 200,
+  "initial": {
+    "width": 1280,
+    "height": 900,
+    "scrollY": 0,
+    "documentHeight": 3189,
+    "overflow": 0,
+    "items": [
+      {
+        "tag": "a",
+        "rect": [
+          0,
+          -80,
+          108,
+          -40
+        ],
+        "href": "#main",
+        "rows": [
+          [
+            -71,
+            "本文へスキップ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "main",
+        "id": "main",
+        "rect": [
+          0,
+          0,
+          1280,
+          3012.6
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "header",
+        "rect": [
+          0,
+          0,
+          1280,
+          783
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          318,
+          303.3,
+          529.7,
+          339.3
+        ],
+        "label": "samuido Yusuke Kimura 自己紹介",
+        "href": "/about",
+        "rows": [
+          [
+            303,
+            "samuid"
+          ],
+          [
+            304,
+            "o"
+          ],
+          [
+            315,
+            "YusukeKimura"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h1",
+        "rect": [
+          264,
+          357.3,
+          627.9,
+          402.1
+        ],
+        "label": "時間を溶かしています🫠",
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          264,
+          416.1,
+          1040,
+          441.7
+        ],
+        "rows": [
+          [
+            416,
+            "Web制作 / 映像制作 / ツール制作"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "rect": [
+          541.7,
+          305.9,
+          1040,
+          345.9
+        ],
+        "label": "SNS",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          541.7,
+          305.9,
+          581.7,
+          345.9
+        ],
+        "label": "X（開発・技術） @361do_sleep",
+        "href": "https://x.com/361do_sleep",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          585.7,
+          305.9,
+          625.7,
+          345.9
+        ],
+        "label": "X（映像・デザイン） @361do_design",
+        "href": "https://x.com/361do_design",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          629.7,
+          305.9,
+          752.5,
+          345.9
+        ],
+        "label": "GitHub rebuildup",
+        "href": "https://github.com/rebuildup",
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "rect": [
+          240,
+          451.7,
+          1040,
+          481.7
+        ],
+        "label": "主なページ",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          240,
+          457.7,
+          360,
+          487.7
+        ],
+        "label": "作品を見る",
+        "href": "/portfolio",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          368,
+          457.7,
+          531.6,
+          487.7
+        ],
+        "label": "Webツールを使う",
+        "href": "/tools",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          539.6,
+          457.7,
+          645.6,
+          487.7
+        ],
+        "label": "リンク集",
+        "href": "/links",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          653.6,
+          457.7,
+          787.6,
+          487.7
+        ],
+        "label": "お問い合わせ",
+        "href": "/contact",
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "id": "works",
+        "rect": [
+          0,
+          821,
+          1280,
+          1506.2
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h2",
+        "id": "works-heading",
+        "rect": [
+          -1,
+          820,
+          0,
+          821
+        ],
+        "rows": [
+          [
+            820,
+            "作品"
+          ]
+        ],
+        "overflow": 31
+      },
+      {
+        "tag": "button",
+        "rect": [
+          524,
+          834.5,
+          596,
+          888.5
+        ],
+        "label": "宇部高専キャンパスマップ",
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          524,
+          834.5,
+          596,
+          888.5
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          2048,
+          1280
+        ]
+      },
+      {
+        "tag": "img",
+        "rect": [
+          524,
+          834.5,
+          596,
+          888.5
+        ],
+        "overflow": 0,
+        "image": [
+          false,
+          2048,
+          1280
+        ]
+      },
+      {
+        "tag": "button",
+        "rect": [
+          604,
+          835,
+          676,
+          889
+        ],
+        "label": "REEL 2025",
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          604,
+          835,
+          676,
+          889
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "img",
+        "rect": [
+          604,
+          835,
+          676,
+          889
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "button",
+        "rect": [
+          684,
+          835,
+          756,
+          889
+        ],
+        "label": "動いたっ！ イラストアニメーション",
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          684,
+          835,
+          756,
+          889
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "img",
+        "rect": [
+          684,
+          835,
+          756,
+          889
+        ],
+        "overflow": 0,
+        "image": [
+          false,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "a",
+        "rect": [
+          -1576.2,
+          919.3,
+          -705.8,
+          1408.9
+        ],
+        "label": "REEL 2025",
+        "href": "/portfolio/reel-2025",
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          -1576.2,
+          919.3,
+          -705.8,
+          1408.9
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "img",
+        "rect": [
+          -1576.2,
+          919.3,
+          -705.8,
+          1408.9
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "a",
+        "rect": [
+          -685.8,
+          919.3,
+          184.6,
+          1408.9
+        ],
+        "label": "動いたっ！ イラストアニメーション",
+        "href": "/portfolio/ugoita",
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          -685.8,
+          919.3,
+          184.6,
+          1408.9
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "img",
+        "rect": [
+          -685.8,
+          919.3,
+          184.6,
+          1408.9
+        ],
+        "overflow": 0,
+        "image": [
+          false,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "a",
+        "rect": [
+          204.6,
+          919.3,
+          1075,
+          1408.9
+        ],
+        "label": "宇部高専キャンパスマップ",
+        "href": "/portfolio/ube-kosen-map",
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          204.6,
+          919.3,
+          1075,
+          1408.9
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          2048,
+          1280
+        ]
+      },
+      {
+        "tag": "img",
+        "rect": [
+          204.6,
+          919.3,
+          1075,
+          1408.9
+        ],
+        "overflow": 0,
+        "image": [
+          false,
+          2048,
+          1280
+        ]
+      },
+      {
+        "tag": "a",
+        "rect": [
+          1095,
+          919.3,
+          1965.4,
+          1408.9
+        ],
+        "label": "REEL 2025",
+        "href": "/portfolio/reel-2025",
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          1095,
+          919.3,
+          1965.4,
+          1408.9
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "img",
+        "rect": [
+          1095,
+          919.3,
+          1965.4,
+          1408.9
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "a",
+        "rect": [
+          1985.4,
+          919.3,
+          2855.8,
+          1408.9
+        ],
+        "label": "動いたっ！ イラストアニメーション",
+        "href": "/portfolio/ugoita",
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          1985.4,
+          919.3,
+          2855.8,
+          1408.9
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "img",
+        "rect": [
+          1985.4,
+          919.3,
+          2855.8,
+          1408.9
+        ],
+        "overflow": 0,
+        "image": [
+          false,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "a",
+        "rect": [
+          2875.8,
+          919.3,
+          3746.2,
+          1408.9
+        ],
+        "label": "宇部高専キャンパスマップ",
+        "href": "/portfolio/ube-kosen-map",
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          2875.8,
+          919.3,
+          3746.2,
+          1408.9
+        ],
+        "overflow": 0,
+        "image": [
+          false,
+          2048,
+          1280
+        ]
+      },
+      {
+        "tag": "img",
+        "rect": [
+          2875.8,
+          919.3,
+          3746.2,
+          1408.9
+        ],
+        "overflow": 0,
+        "image": [
+          false,
+          2048,
+          1280
+        ]
+      },
+      {
+        "tag": "a",
+        "rect": [
+          3766.2,
+          919.3,
+          4636.6,
+          1408.9
+        ],
+        "label": "REEL 2025",
+        "href": "/portfolio/reel-2025",
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          3766.2,
+          919.3,
+          4636.6,
+          1408.9
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "img",
+        "rect": [
+          3766.2,
+          919.3,
+          4636.6,
+          1408.9
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "a",
+        "rect": [
+          268.6,
+          1428.6,
+          430.5,
+          1454.2
+        ],
+        "label": "宇部高専キャンパスマップ",
+        "href": "/portfolio/ube-kosen-map",
+        "rows": [
+          [
+            1431,
+            "宇部高専キャンパスマップ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          446.5,
+          1430.9,
+          1011.4,
+          1451.9
+        ],
+        "rows": [
+          [
+            1431,
+            "宇部高専の構内を2D地図と3Dモデルで探索できるインタラクティブなキャンパスマップ。"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          507,
+          1470.2,
+          687.6,
+          1506.2
+        ],
+        "label": "実機操作の録画（GIF）",
+        "href": "https://github.com/rebuildup/ube-kosen-map/blob/main/docs/evidence/campus3d-demo.gif",
+        "rows": [
+          [
+            1479,
+            "実機操作の録画（GIF）"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          691.6,
+          1470.2,
+          773,
+          1506.2
+        ],
+        "label": "GitHub",
+        "href": "https://github.com/rebuildup/ube-kosen-map",
+        "rows": [
+          [
+            1479,
+            "GitHub"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "id": "github",
+        "rect": [
+          240,
+          1532.2,
+          1040,
+          2588.2
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h2",
+        "id": "github-heading",
+        "rect": [
+          239,
+          1531.2,
+          240,
+          1532.2
+        ],
+        "rows": [
+          [
+            1531,
+            "GitHub"
+          ]
+        ],
+        "overflow": 48
+      },
+      {
+        "tag": "a",
+        "rect": [
+          240,
+          1532.2,
+          1040,
+          1664.2
+        ],
+        "label": "samuido の GitHub（@rebuildup）",
+        "href": "https://github.com/rebuildup",
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          240,
+          1532.2,
+          1040,
+          1664.2
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          800,
+          132
+        ]
+      },
+      {
+        "tag": "img",
+        "rect": [
+          240,
+          1676.2,
+          1040,
+          1868.2
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          800,
+          192
+        ]
+      },
+      {
+        "tag": "img",
+        "rect": [
+          240,
+          1880.2,
+          1040,
+          1956.2
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          800,
+          76
+        ]
+      },
+      {
+        "tag": "img",
+        "rect": [
+          240,
+          1968.2,
+          1040,
+          2396.2
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          800,
+          428
+        ]
+      },
+      {
+        "tag": "img",
+        "rect": [
+          240,
+          2408.2,
+          1040,
+          2588.2
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          800,
+          180
+        ]
+      },
+      {
+        "tag": "div",
+        "rect": [
+          240,
+          2620.2,
+          1040,
+          2762.2
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          225,
+          2661.2,
+          1000.4,
+          2801.2
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1152,
+          208
+        ]
+      },
+      {
+        "tag": "fieldset",
+        "rect": [
+          265,
+          2645.2,
+          1015,
+          2677.2
+        ],
+        "label": "リアクションを選ぶ",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          265,
+          2645.2,
+          325.2,
+          2677.2
+        ],
+        "label": "😀（face） 114件",
+        "rows": [
+          [
+            2654,
+            "114"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          333.2,
+          2645.2,
+          379.5,
+          2677.2
+        ],
+        "label": "🫠（hot） 4件",
+        "rows": [
+          [
+            2654,
+            "4"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          387.5,
+          2645.2,
+          433.7,
+          2677.2
+        ],
+        "label": "👀（eye） 3件",
+        "rows": [
+          [
+            2654,
+            "3"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          441.7,
+          2645.2,
+          487.9,
+          2677.2
+        ],
+        "label": "👻（boo） 1件",
+        "rows": [
+          [
+            2654,
+            "1"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          495.9,
+          2645.2,
+          542.2,
+          2677.2
+        ],
+        "label": "🌈（gay） 1件",
+        "rows": [
+          [
+            2654,
+            "1"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          550.2,
+          2645.2,
+          596.4,
+          2677.2
+        ],
+        "label": "👏（job） 1件",
+        "rows": [
+          [
+            2654,
+            "1"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          604.4,
+          2645.2,
+          650.6,
+          2677.2
+        ],
+        "label": "👣（omw） 1件",
+        "rows": [
+          [
+            2654,
+            "1"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          658.6,
+          2645.2,
+          704.9,
+          2677.2
+        ],
+        "label": "6️⃣（six） 1件",
+        "rows": [
+          [
+            2654,
+            "1"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          712.9,
+          2645.2,
+          759.1,
+          2677.2
+        ],
+        "label": "3️⃣（three） 1件",
+        "rows": [
+          [
+            2654,
+            "1"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "home-reactions-open-picker",
+        "rect": [
+          947,
+          2645.2,
+          983,
+          2677.2
+        ],
+        "label": "リアクションを追加",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          991,
+          2649.2,
+          1015,
+          2673.2
+        ],
+        "label": "リアクションの記録について",
+        "href": "/privacy#lifecycle-actor-cookie",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          863,
+          2702.2,
+          895,
+          2734.2
+        ],
+        "label": "Xで共有",
+        "href": "https://twitter.com/intent/tweet?text=my-web-2026%20%E2%80%94%20rebuildup.dev&url=http%3A%2F%2F127.0.0.1%3A3831%2F",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          903,
+          2702.2,
+          935,
+          2734.2
+        ],
+        "label": "Facebookで共有",
+        "href": "https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A3831%2F",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          943,
+          2702.2,
+          975,
+          2734.2
+        ],
+        "label": "LINEで共有",
+        "href": "https://social-plugins.line.me/lineit/share?url=http%3A%2F%2F127.0.0.1%3A3831%2F",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          983,
+          2702.2,
+          1015,
+          2734.2
+        ],
+        "label": "リンクをコピー",
+        "overflow": 0
+      },
+      {
+        "tag": "footer",
+        "rect": [
+          240,
+          2794.2,
+          1040,
+          2972.6
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          316,
+          2819.2,
+          386,
+          2846.2
+        ],
+        "label": "samuido",
+        "href": "/",
+        "rows": [
+          [
+            2820,
+            "samuido"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "rect": [
+          316,
+          2850.2,
+          516,
+          2890.2
+        ],
+        "label": "SNS・ショップ",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          316,
+          2850.2,
+          356,
+          2890.2
+        ],
+        "label": "X（開発・技術） @361do_sleep",
+        "href": "https://x.com/361do_sleep",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          356,
+          2850.2,
+          396,
+          2890.2
+        ],
+        "label": "X（映像・デザイン） @361do_design",
+        "href": "https://x.com/361do_design",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          396,
+          2850.2,
+          436,
+          2890.2
+        ],
+        "label": "GitHub rebuildup",
+        "href": "https://github.com/rebuildup",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          436,
+          2850.2,
+          476,
+          2890.2
+        ],
+        "label": "YouTube @361do_sleep",
+        "href": "https://www.youtube.com/@361do_sleep",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          476,
+          2850.2,
+          516,
+          2890.2
+        ],
+        "label": "BOOTH 361doのBOOTH",
+        "href": "https://361do.booth.pm/",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "analytics-consent-toggle",
+        "rect": [
+          240,
+          2936.6,
+          276,
+          2972.6
+        ],
+        "label": "解析の設定",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          758,
+          2819.2,
+          890,
+          2849.2
+        ],
+        "label": "ポートフォリオ",
+        "href": "/portfolio",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          758,
+          2853.2,
+          834,
+          2883.2
+        ],
+        "label": "ツール",
+        "href": "/tools",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          758,
+          2887.2,
+          876,
+          2917.2
+        ],
+        "label": "お問い合わせ",
+        "href": "/contact",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          922,
+          2819.2,
+          1012,
+          2849.2
+        ],
+        "label": "自己紹介",
+        "href": "/about",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          922,
+          2853.2,
+          1012,
+          2883.2
+        ],
+        "label": "リンク集",
+        "href": "/links",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          922,
+          2887.2,
+          1040,
+          2917.2
+        ],
+        "label": "プライバシー",
+        "href": "/privacy",
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          1196.5,
+          763.5,
+          1434.6,
+          828
+        ],
+        "overflow": 0,
+        "image": [
+          false,
+          0,
+          0
+        ]
+      }
+    ],
+    "chips": [
+      [
+        "face",
+        114,
+        [
+          265,
+          2645.2,
+          325.2,
+          2677.2
+        ]
+      ],
+      [
+        "hot",
+        4,
+        [
+          333.2,
+          2645.2,
+          379.5,
+          2677.2
+        ]
+      ],
+      [
+        "eye",
+        3,
+        [
+          387.5,
+          2645.2,
+          433.7,
+          2677.2
+        ]
+      ],
+      [
+        "boo",
+        1,
+        [
+          441.7,
+          2645.2,
+          487.9,
+          2677.2
+        ]
+      ],
+      [
+        "gay",
+        1,
+        [
+          495.9,
+          2645.2,
+          542.2,
+          2677.2
+        ]
+      ],
+      [
+        "job",
+        1,
+        [
+          550.2,
+          2645.2,
+          596.4,
+          2677.2
+        ]
+      ],
+      [
+        "omw",
+        1,
+        [
+          604.4,
+          2645.2,
+          650.6,
+          2677.2
+        ]
+      ],
+      [
+        "six",
+        1,
+        [
+          658.6,
+          2645.2,
+          704.9,
+          2677.2
+        ]
+      ],
+      [
+        "three",
+        1,
+        [
+          712.9,
+          2645.2,
+          759.1,
+          2677.2
+        ]
+      ]
+    ],
+    "text": "本文へスキップ\nsamuido\nYusuke Kimura\n時間を溶かしています🫠\n高専4年\n\nWeb制作 / 映像制作 / ツール制作\n\nr\ne\nb\nu\ni\nl\nd\nu\np\n作\n品\nを\n見\nる\nW\ne\nb\nツ\nー\nル\nを\n使\nう\nリ\nン\nク\n集\nお\n問\nい\n合\nわ\nせ\n作品\n1\n宇部高専キャンパスマップ\n\n宇部高専の構内を2D地図と3Dモデルで探索できるインタラクティブなキャンパスマップ。\n\n実機操作の録画（GIF）\nGitHub\nGitHub\n😀\n114\n🫠\n4\n👀\n3\n👻\n1\n🌈\n1\n👏\n1\n👣\n1\n6️⃣\n1\n3️⃣\n1\n初回の追加時に識別用の Cookie を発行します。選んだ反応をもう一度押すと取り消せます。\nsamuido\nポ\nー\nト\nフ\nォ\nリ\nオ\nツ\nー\nル\nお\n問\nい\n合\nわ\nせ\n自\n己\n紹\n介\nリ\nン\nク\n集\nプ\nラ\nイ\nバ\nシ\nー"
+  },
+  "aggregates": [
+    [
+      "boo",
+      1
+    ],
+    [
+      "eye",
+      3
+    ],
+    [
+      "face",
+      114
+    ],
+    [
+      "gay",
+      1
+    ],
+    [
+      "hot",
+      4
+    ],
+    [
+      "job",
+      1
+    ],
+    [
+      "omw",
+      1
+    ],
+    [
+      "six",
+      1
+    ],
+    [
+      "three",
+      1
+    ]
+  ],
+  "settled": {
+    "width": 1280,
+    "height": 900,
+    "scrollY": 0,
+    "documentHeight": 3189,
+    "overflow": 0,
+    "items": [
+      {
+        "tag": "a",
+        "rect": [
+          0,
+          -80,
+          108,
+          -40
+        ],
+        "href": "#main",
+        "rows": [
+          [
+            -71,
+            "本文へスキップ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "main",
+        "id": "main",
+        "rect": [
+          0,
+          0,
+          1280,
+          3012.6
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "header",
+        "rect": [
+          0,
+          0,
+          1280,
+          783
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          318,
+          303.3,
+          529.7,
+          339.3
+        ],
+        "label": "samuido Yusuke Kimura 自己紹介",
+        "href": "/about",
+        "rows": [
+          [
+            303,
+            "samuido"
+          ],
+          [
+            311,
+            "YusukeKimura"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h1",
+        "rect": [
+          264,
+          357.3,
+          627.9,
+          402.1
+        ],
+        "label": "時間を溶かしています🫠",
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          264,
+          410.1,
+          1040,
+          435.7
+        ],
+        "rows": [
+          [
+            410,
+            "Web制作 / 映像制作 / ツール制作"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "rect": [
+          541.7,
+          301.3,
+          1040,
+          341.3
+        ],
+        "label": "SNS",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          541.7,
+          301.3,
+          581.7,
+          341.3
+        ],
+        "label": "X（開発・技術） @361do_sleep",
+        "href": "https://x.com/361do_sleep",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          585.7,
+          301.3,
+          625.7,
+          341.3
+        ],
+        "label": "X（映像・デザイン） @361do_design",
+        "href": "https://x.com/361do_design",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          629.7,
+          301.3,
+          752.5,
+          341.3
+        ],
+        "label": "GitHub rebuildup",
+        "href": "https://github.com/rebuildup",
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "rect": [
+          240,
+          451.7,
+          1040,
+          481.7
+        ],
+        "label": "主なページ",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          240,
+          451.7,
+          360,
+          481.7
+        ],
+        "label": "作品を見る",
+        "href": "/portfolio",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          368,
+          451.7,
+          531.6,
+          481.7
+        ],
+        "label": "Webツールを使う",
+        "href": "/tools",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          539.6,
+          451.7,
+          645.6,
+          481.7
+        ],
+        "label": "リンク集",
+        "href": "/links",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          653.6,
+          451.7,
+          787.6,
+          481.7
+        ],
+        "label": "お問い合わせ",
+        "href": "/contact",
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "id": "works",
+        "rect": [
+          0,
+          815,
+          1280,
+          1500.2
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h2",
+        "id": "works-heading",
+        "rect": [
+          -1,
+          814,
+          0,
+          815
+        ],
+        "rows": [
+          [
+            814,
+            "作品"
+          ]
+        ],
+        "overflow": 31
+      },
+      {
+        "tag": "button",
+        "rect": [
+          524,
+          823,
+          596,
+          877
+        ],
+        "label": "宇部高専キャンパスマップ",
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          524,
+          823,
+          596,
+          877
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          2048,
+          1280
+        ]
+      },
+      {
+        "tag": "img",
+        "rect": [
+          524,
+          823,
+          596,
+          877
+        ],
+        "overflow": 0,
+        "image": [
+          false,
+          2048,
+          1280
+        ]
+      },
+      {
+        "tag": "button",
+        "rect": [
+          604,
+          823,
+          676,
+          877
+        ],
+        "label": "REEL 2025",
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          604,
+          823,
+          676,
+          877
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "img",
+        "rect": [
+          604,
+          823,
+          676,
+          877
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "button",
+        "rect": [
+          684,
+          823,
+          756,
+          877
+        ],
+        "label": "動いたっ！ イラストアニメーション",
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          684,
+          823,
+          756,
+          877
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "img",
+        "rect": [
+          684,
+          823,
+          756,
+          877
+        ],
+        "overflow": 0,
+        "image": [
+          false,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "a",
+        "rect": [
+          -1576.2,
+          909,
+          -705.8,
+          1398.6
+        ],
+        "label": "REEL 2025",
+        "href": "/portfolio/reel-2025",
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          -1576.2,
+          909,
+          -705.8,
+          1398.6
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "img",
+        "rect": [
+          -1576.2,
+          909,
+          -705.8,
+          1398.6
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "a",
+        "rect": [
+          -685.8,
+          909,
+          184.6,
+          1398.6
+        ],
+        "label": "動いたっ！ イラストアニメーション",
+        "href": "/portfolio/ugoita",
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          -685.8,
+          909,
+          184.6,
+          1398.6
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "img",
+        "rect": [
+          -685.8,
+          909,
+          184.6,
+          1398.6
+        ],
+        "overflow": 0,
+        "image": [
+          false,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "a",
+        "rect": [
+          204.6,
+          909,
+          1075,
+          1398.6
+        ],
+        "label": "宇部高専キャンパスマップ",
+        "href": "/portfolio/ube-kosen-map",
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          204.6,
+          909,
+          1075,
+          1398.6
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          2048,
+          1280
+        ]
+      },
+      {
+        "tag": "img",
+        "rect": [
+          204.6,
+          909,
+          1075,
+          1398.6
+        ],
+        "overflow": 0,
+        "image": [
+          false,
+          2048,
+          1280
+        ]
+      },
+      {
+        "tag": "a",
+        "rect": [
+          1095,
+          909,
+          1965.4,
+          1398.6
+        ],
+        "label": "REEL 2025",
+        "href": "/portfolio/reel-2025",
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          1095,
+          909,
+          1965.4,
+          1398.6
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "img",
+        "rect": [
+          1095,
+          909,
+          1965.4,
+          1398.6
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "a",
+        "rect": [
+          1985.4,
+          909,
+          2855.8,
+          1398.6
+        ],
+        "label": "動いたっ！ イラストアニメーション",
+        "href": "/portfolio/ugoita",
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          1985.4,
+          909,
+          2855.8,
+          1398.6
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "img",
+        "rect": [
+          1985.4,
+          909,
+          2855.8,
+          1398.6
+        ],
+        "overflow": 0,
+        "image": [
+          false,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "a",
+        "rect": [
+          2875.8,
+          909,
+          3746.2,
+          1398.6
+        ],
+        "label": "宇部高専キャンパスマップ",
+        "href": "/portfolio/ube-kosen-map",
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          2875.8,
+          909,
+          3746.2,
+          1398.6
+        ],
+        "overflow": 0,
+        "image": [
+          false,
+          2048,
+          1280
+        ]
+      },
+      {
+        "tag": "img",
+        "rect": [
+          2875.8,
+          909,
+          3746.2,
+          1398.6
+        ],
+        "overflow": 0,
+        "image": [
+          false,
+          2048,
+          1280
+        ]
+      },
+      {
+        "tag": "a",
+        "rect": [
+          3766.2,
+          909,
+          4636.6,
+          1398.6
+        ],
+        "label": "REEL 2025",
+        "href": "/portfolio/reel-2025",
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          3766.2,
+          909,
+          4636.6,
+          1398.6
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "img",
+        "rect": [
+          3766.2,
+          909,
+          4636.6,
+          1398.6
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "a",
+        "rect": [
+          268.6,
+          1422.6,
+          430.5,
+          1448.2
+        ],
+        "label": "宇部高専キャンパスマップ",
+        "href": "/portfolio/ube-kosen-map",
+        "rows": [
+          [
+            1425,
+            "宇部高専キャンパスマップ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          446.5,
+          1424.9,
+          1011.4,
+          1445.9
+        ],
+        "rows": [
+          [
+            1425,
+            "宇部高専の構内を2D地図と3Dモデルで探索できるインタラクティブなキャンパスマップ。"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          507,
+          1464.2,
+          687.6,
+          1500.2
+        ],
+        "label": "実機操作の録画（GIF）",
+        "href": "https://github.com/rebuildup/ube-kosen-map/blob/main/docs/evidence/campus3d-demo.gif",
+        "rows": [
+          [
+            1473,
+            "実機操作の録画（GIF）"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          691.6,
+          1464.2,
+          773,
+          1500.2
+        ],
+        "label": "GitHub",
+        "href": "https://github.com/rebuildup/ube-kosen-map",
+        "rows": [
+          [
+            1473,
+            "GitHub"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "id": "github",
+        "rect": [
+          240,
+          1532.2,
+          1040,
+          2588.2
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h2",
+        "id": "github-heading",
+        "rect": [
+          239,
+          1531.2,
+          240,
+          1532.2
+        ],
+        "rows": [
+          [
+            1531,
+            "GitHub"
+          ]
+        ],
+        "overflow": 48
+      },
+      {
+        "tag": "a",
+        "rect": [
+          240,
+          1532.2,
+          1040,
+          1664.2
+        ],
+        "label": "samuido の GitHub（@rebuildup）",
+        "href": "https://github.com/rebuildup",
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          240,
+          1532.2,
+          1040,
+          1664.2
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          800,
+          132
+        ]
+      },
+      {
+        "tag": "img",
+        "rect": [
+          240,
+          1676.2,
+          1040,
+          1868.2
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          800,
+          192
+        ]
+      },
+      {
+        "tag": "img",
+        "rect": [
+          240,
+          1880.2,
+          1040,
+          1956.2
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          800,
+          76
+        ]
+      },
+      {
+        "tag": "img",
+        "rect": [
+          240,
+          1968.2,
+          1040,
+          2396.2
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          800,
+          428
+        ]
+      },
+      {
+        "tag": "img",
+        "rect": [
+          240,
+          2408.2,
+          1040,
+          2588.2
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          800,
+          180
+        ]
+      },
+      {
+        "tag": "div",
+        "rect": [
+          240,
+          2620.2,
+          1040,
+          2762.2
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          225,
+          2661.2,
+          1000.4,
+          2801.2
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1152,
+          208
+        ]
+      },
+      {
+        "tag": "fieldset",
+        "rect": [
+          265,
+          2645.2,
+          1015,
+          2677.2
+        ],
+        "label": "リアクションを選ぶ",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          265,
+          2645.2,
+          325.2,
+          2677.2
+        ],
+        "label": "😀（face） 114件",
+        "rows": [
+          [
+            2654,
+            "114"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          333.2,
+          2645.2,
+          379.5,
+          2677.2
+        ],
+        "label": "🫠（hot） 4件",
+        "rows": [
+          [
+            2654,
+            "4"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          387.5,
+          2645.2,
+          433.7,
+          2677.2
+        ],
+        "label": "👀（eye） 3件",
+        "rows": [
+          [
+            2654,
+            "3"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          441.7,
+          2645.2,
+          487.9,
+          2677.2
+        ],
+        "label": "👻（boo） 1件",
+        "rows": [
+          [
+            2654,
+            "1"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          495.9,
+          2645.2,
+          542.2,
+          2677.2
+        ],
+        "label": "🌈（gay） 1件",
+        "rows": [
+          [
+            2654,
+            "1"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          550.2,
+          2645.2,
+          596.4,
+          2677.2
+        ],
+        "label": "👏（job） 1件",
+        "rows": [
+          [
+            2654,
+            "1"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          604.4,
+          2645.2,
+          650.6,
+          2677.2
+        ],
+        "label": "👣（omw） 1件",
+        "rows": [
+          [
+            2654,
+            "1"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          658.6,
+          2645.2,
+          704.9,
+          2677.2
+        ],
+        "label": "6️⃣（six） 1件",
+        "rows": [
+          [
+            2654,
+            "1"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          712.9,
+          2645.2,
+          759.1,
+          2677.2
+        ],
+        "label": "3️⃣（three） 1件",
+        "rows": [
+          [
+            2654,
+            "1"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "home-reactions-open-picker",
+        "rect": [
+          947,
+          2645.2,
+          983,
+          2677.2
+        ],
+        "label": "リアクションを追加",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          991,
+          2649.2,
+          1015,
+          2673.2
+        ],
+        "label": "リアクションの記録について",
+        "href": "/privacy#lifecycle-actor-cookie",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          863,
+          2702.2,
+          895,
+          2734.2
+        ],
+        "label": "Xで共有",
+        "href": "https://twitter.com/intent/tweet?text=my-web-2026%20%E2%80%94%20rebuildup.dev&url=http%3A%2F%2F127.0.0.1%3A3831%2F",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          903,
+          2702.2,
+          935,
+          2734.2
+        ],
+        "label": "Facebookで共有",
+        "href": "https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A3831%2F",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          943,
+          2702.2,
+          975,
+          2734.2
+        ],
+        "label": "LINEで共有",
+        "href": "https://social-plugins.line.me/lineit/share?url=http%3A%2F%2F127.0.0.1%3A3831%2F",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          983,
+          2702.2,
+          1015,
+          2734.2
+        ],
+        "label": "リンクをコピー",
+        "overflow": 0
+      },
+      {
+        "tag": "footer",
+        "rect": [
+          240,
+          2794.2,
+          1040,
+          2972.6
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          316,
+          2819.2,
+          386,
+          2846.2
+        ],
+        "label": "samuido",
+        "href": "/",
+        "rows": [
+          [
+            2820,
+            "samuido"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "rect": [
+          316,
+          2850.2,
+          516,
+          2890.2
+        ],
+        "label": "SNS・ショップ",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          316,
+          2850.2,
+          356,
+          2890.2
+        ],
+        "label": "X（開発・技術） @361do_sleep",
+        "href": "https://x.com/361do_sleep",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          356,
+          2850.2,
+          396,
+          2890.2
+        ],
+        "label": "X（映像・デザイン） @361do_design",
+        "href": "https://x.com/361do_design",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          396,
+          2850.2,
+          436,
+          2890.2
+        ],
+        "label": "GitHub rebuildup",
+        "href": "https://github.com/rebuildup",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          436,
+          2850.2,
+          476,
+          2890.2
+        ],
+        "label": "YouTube @361do_sleep",
+        "href": "https://www.youtube.com/@361do_sleep",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          476,
+          2850.2,
+          516,
+          2890.2
+        ],
+        "label": "BOOTH 361doのBOOTH",
+        "href": "https://361do.booth.pm/",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "analytics-consent-toggle",
+        "rect": [
+          240,
+          2936.6,
+          276,
+          2972.6
+        ],
+        "label": "解析の設定",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          758,
+          2819.2,
+          890,
+          2849.2
+        ],
+        "label": "ポートフォリオ",
+        "href": "/portfolio",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          758,
+          2853.2,
+          834,
+          2883.2
+        ],
+        "label": "ツール",
+        "href": "/tools",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          758,
+          2887.2,
+          876,
+          2917.2
+        ],
+        "label": "お問い合わせ",
+        "href": "/contact",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          922,
+          2819.2,
+          1012,
+          2849.2
+        ],
+        "label": "自己紹介",
+        "href": "/about",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          922,
+          2853.2,
+          1012,
+          2883.2
+        ],
+        "label": "リンク集",
+        "href": "/links",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          922,
+          2887.2,
+          1040,
+          2917.2
+        ],
+        "label": "プライバシー",
+        "href": "/privacy",
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          1160,
+          724,
+          1736,
+          828
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1152,
+          208
+        ]
+      }
+    ],
+    "chips": [
+      [
+        "face",
+        114,
+        [
+          265,
+          2645.2,
+          325.2,
+          2677.2
+        ]
+      ],
+      [
+        "hot",
+        4,
+        [
+          333.2,
+          2645.2,
+          379.5,
+          2677.2
+        ]
+      ],
+      [
+        "eye",
+        3,
+        [
+          387.5,
+          2645.2,
+          433.7,
+          2677.2
+        ]
+      ],
+      [
+        "boo",
+        1,
+        [
+          441.7,
+          2645.2,
+          487.9,
+          2677.2
+        ]
+      ],
+      [
+        "gay",
+        1,
+        [
+          495.9,
+          2645.2,
+          542.2,
+          2677.2
+        ]
+      ],
+      [
+        "job",
+        1,
+        [
+          550.2,
+          2645.2,
+          596.4,
+          2677.2
+        ]
+      ],
+      [
+        "omw",
+        1,
+        [
+          604.4,
+          2645.2,
+          650.6,
+          2677.2
+        ]
+      ],
+      [
+        "six",
+        1,
+        [
+          658.6,
+          2645.2,
+          704.9,
+          2677.2
+        ]
+      ],
+      [
+        "three",
+        1,
+        [
+          712.9,
+          2645.2,
+          759.1,
+          2677.2
+        ]
+      ]
+    ],
+    "text": "本文へスキップ\nsamuido\nYusuke Kimura\n時間を溶かしています🫠\n高専4年\n\nWeb制作 / 映像制作 / ツール制作\n\nr\ne\nb\nu\ni\nl\nd\nu\np\n作\n品\nを\n見\nる\nW\ne\nb\nツ\nー\nル\nを\n使\nう\nリ\nン\nク\n集\nお\n問\nい\n合\nわ\nせ\n作品\n1\n宇部高専キャンパスマップ\n\n宇部高専の構内を2D地図と3Dモデルで探索できるインタラクティブなキャンパスマップ。\n\n実機操作の録画（GIF）\nGitHub\nGitHub\n😀\n114\n🫠\n4\n👀\n3\n👻\n1\n🌈\n1\n👏\n1\n👣\n1\n6️⃣\n1\n3️⃣\n1\n初回の追加時に識別用の Cookie を発行します。選んだ反応をもう一度押すと取り消せます。\nsamuido\nポ\nー\nト\nフ\nォ\nリ\nオ\nツ\nー\nル\nお\n問\nい\n合\nわ\nせ\n自\n己\n紹\n介\nリ\nン\nク\n集\nプ\nラ\nイ\nバ\nシ\nー"
+  },
+  "after": {
+    "width": 1280,
+    "height": 900,
+    "scrollY": 2247,
+    "documentHeight": 3147,
+    "overflow": 0,
+    "items": [
+      {
+        "tag": "a",
+        "rect": [
+          0,
+          -80,
+          108,
+          -40
+        ],
+        "href": "#main",
+        "rows": [
+          [
+            -71,
+            "本文へスキップ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "main",
+        "id": "main",
+        "rect": [
+          0,
+          0,
+          1280,
+          2971
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "header",
+        "rect": [
+          0,
+          0,
+          1280,
+          783
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          318,
+          303.3,
+          529.7,
+          339.3
+        ],
+        "label": "samuido Yusuke Kimura 自己紹介",
+        "href": "/about",
+        "rows": [
+          [
+            303,
+            "samuido"
+          ],
+          [
+            311,
+            "YusukeKimura"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h1",
+        "rect": [
+          264,
+          357.3,
+          627.9,
+          402.1
+        ],
+        "label": "時間を溶かしています🫠",
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          264,
+          410.1,
+          1040,
+          435.7
+        ],
+        "rows": [
+          [
+            410,
+            "Web制作 / 映像制作 / ツール制作"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "rect": [
+          541.7,
+          301.3,
+          1040,
+          341.3
+        ],
+        "label": "SNS",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          541.7,
+          301.3,
+          581.7,
+          341.3
+        ],
+        "label": "X（開発・技術） @361do_sleep",
+        "href": "https://x.com/361do_sleep",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          585.7,
+          301.3,
+          625.7,
+          341.3
+        ],
+        "label": "X（映像・デザイン） @361do_design",
+        "href": "https://x.com/361do_design",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          629.7,
+          301.3,
+          752.5,
+          341.3
+        ],
+        "label": "GitHub rebuildup",
+        "href": "https://github.com/rebuildup",
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "rect": [
+          240,
+          451.7,
+          1040,
+          481.7
+        ],
+        "label": "主なページ",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          240,
+          451.7,
+          360,
+          481.7
+        ],
+        "label": "作品を見る",
+        "href": "/portfolio",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          368,
+          451.7,
+          531.6,
+          481.7
+        ],
+        "label": "Webツールを使う",
+        "href": "/tools",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          539.6,
+          451.7,
+          645.6,
+          481.7
+        ],
+        "label": "リンク集",
+        "href": "/links",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          653.6,
+          451.7,
+          787.6,
+          481.7
+        ],
+        "label": "お問い合わせ",
+        "href": "/contact",
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "id": "works",
+        "rect": [
+          0,
+          815,
+          1280,
+          1458.6
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h2",
+        "id": "works-heading",
+        "rect": [
+          -1,
+          814,
+          0,
+          815
+        ],
+        "rows": [
+          [
+            814,
+            "作品"
+          ]
+        ],
+        "overflow": 31
+      },
+      {
+        "tag": "button",
+        "rect": [
+          524,
+          823,
+          596,
+          877
+        ],
+        "label": "宇部高専キャンパスマップ",
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          524,
+          823,
+          596,
+          877
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          2048,
+          1280
+        ]
+      },
+      {
+        "tag": "img",
+        "rect": [
+          524,
+          823,
+          596,
+          877
+        ],
+        "overflow": 0,
+        "image": [
+          false,
+          2048,
+          1280
+        ]
+      },
+      {
+        "tag": "button",
+        "rect": [
+          604,
+          823,
+          676,
+          877
+        ],
+        "label": "REEL 2025",
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          604,
+          823,
+          676,
+          877
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "img",
+        "rect": [
+          604,
+          823,
+          676,
+          877
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "button",
+        "rect": [
+          684,
+          823,
+          756,
+          877
+        ],
+        "label": "動いたっ！ イラストアニメーション",
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          684,
+          823,
+          756,
+          877
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "img",
+        "rect": [
+          684,
+          823,
+          756,
+          877
+        ],
+        "overflow": 0,
+        "image": [
+          false,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "a",
+        "rect": [
+          -2466.2,
+          909,
+          -1595.8,
+          1398.6
+        ],
+        "label": "REEL 2025",
+        "href": "/portfolio/reel-2025",
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          -2466.2,
+          909,
+          -1595.8,
+          1398.6
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "img",
+        "rect": [
+          -2466.2,
+          909,
+          -1595.8,
+          1398.6
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "a",
+        "rect": [
+          -1575.8,
+          909,
+          -705.4,
+          1398.6
+        ],
+        "label": "動いたっ！ イラストアニメーション",
+        "href": "/portfolio/ugoita",
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          -1575.8,
+          909,
+          -705.4,
+          1398.6
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "img",
+        "rect": [
+          -1575.8,
+          909,
+          -705.4,
+          1398.6
+        ],
+        "overflow": 0,
+        "image": [
+          false,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "a",
+        "rect": [
+          -685.4,
+          909,
+          185,
+          1398.6
+        ],
+        "label": "宇部高専キャンパスマップ",
+        "href": "/portfolio/ube-kosen-map",
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          -685.4,
+          909,
+          185,
+          1398.6
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          2048,
+          1280
+        ]
+      },
+      {
+        "tag": "img",
+        "rect": [
+          -685.4,
+          909,
+          185,
+          1398.6
+        ],
+        "overflow": 0,
+        "image": [
+          false,
+          2048,
+          1280
+        ]
+      },
+      {
+        "tag": "a",
+        "rect": [
+          205,
+          909,
+          1075.4,
+          1398.6
+        ],
+        "label": "REEL 2025",
+        "href": "/portfolio/reel-2025",
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          205,
+          909,
+          1075.4,
+          1398.6
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "img",
+        "rect": [
+          205,
+          909,
+          1075.4,
+          1398.6
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "a",
+        "rect": [
+          1095.4,
+          909,
+          1965.8,
+          1398.6
+        ],
+        "label": "動いたっ！ イラストアニメーション",
+        "href": "/portfolio/ugoita",
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          1095.4,
+          909,
+          1965.8,
+          1398.6
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "img",
+        "rect": [
+          1095.4,
+          909,
+          1965.8,
+          1398.6
+        ],
+        "overflow": 0,
+        "image": [
+          false,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "a",
+        "rect": [
+          1985.8,
+          909,
+          2856.2,
+          1398.6
+        ],
+        "label": "宇部高専キャンパスマップ",
+        "href": "/portfolio/ube-kosen-map",
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          1985.8,
+          909,
+          2856.2,
+          1398.6
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          2048,
+          1280
+        ]
+      },
+      {
+        "tag": "img",
+        "rect": [
+          1985.8,
+          909,
+          2856.2,
+          1398.6
+        ],
+        "overflow": 0,
+        "image": [
+          false,
+          2048,
+          1280
+        ]
+      },
+      {
+        "tag": "a",
+        "rect": [
+          2876.2,
+          909,
+          3746.6,
+          1398.6
+        ],
+        "label": "REEL 2025",
+        "href": "/portfolio/reel-2025",
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          2876.2,
+          909,
+          3746.6,
+          1398.6
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "img",
+        "rect": [
+          2876.2,
+          909,
+          3746.6,
+          1398.6
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1280,
+          720
+        ]
+      },
+      {
+        "tag": "a",
+        "rect": [
+          420.1,
+          1427.8,
+          494.4,
+          1453.4
+        ],
+        "label": "REEL 2025",
+        "href": "/portfolio/reel-2025",
+        "rows": [
+          [
+            1430,
+            "REEL2025"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          510.4,
+          1430.1,
+          751.5,
+          1451.1
+        ],
+        "rows": [
+          [
+            1430,
+            "2025年に制作した映像作品の総集編。"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          767.5,
+          1422.6,
+          859.9,
+          1458.6
+        ],
+        "label": "YouTube",
+        "href": "https://www.youtube.com/watch?v=8erghVxQKgg",
+        "rows": [
+          [
+            1431,
+            "YouTube"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "id": "github",
+        "rect": [
+          240,
+          1490.6,
+          1040,
+          2546.6
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h2",
+        "id": "github-heading",
+        "rect": [
+          239,
+          1489.6,
+          240,
+          1490.6
+        ],
+        "rows": [
+          [
+            1490,
+            "GitHub"
+          ]
+        ],
+        "overflow": 48
+      },
+      {
+        "tag": "a",
+        "rect": [
+          240,
+          1490.6,
+          1040,
+          1622.6
+        ],
+        "label": "samuido の GitHub（@rebuildup）",
+        "href": "https://github.com/rebuildup",
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          240,
+          1490.6,
+          1040,
+          1622.6
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          800,
+          132
+        ]
+      },
+      {
+        "tag": "img",
+        "rect": [
+          240,
+          1634.6,
+          1040,
+          1826.6
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          800,
+          192
+        ]
+      },
+      {
+        "tag": "img",
+        "rect": [
+          240,
+          1838.6,
+          1040,
+          1914.6
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          800,
+          76
+        ]
+      },
+      {
+        "tag": "img",
+        "rect": [
+          240,
+          1926.6,
+          1040,
+          2354.6
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          800,
+          428
+        ]
+      },
+      {
+        "tag": "img",
+        "rect": [
+          240,
+          2366.6,
+          1040,
+          2546.6
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          800,
+          180
+        ]
+      },
+      {
+        "tag": "div",
+        "rect": [
+          240,
+          2578.6,
+          1040,
+          2720.6
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          -33.5,
+          2619.6,
+          741.9,
+          2759.6
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1152,
+          208
+        ]
+      },
+      {
+        "tag": "fieldset",
+        "rect": [
+          265,
+          2603.6,
+          1015,
+          2635.6
+        ],
+        "label": "リアクションを選ぶ",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          265,
+          2603.6,
+          325.2,
+          2635.6
+        ],
+        "label": "😀（face） 114件",
+        "rows": [
+          [
+            2612,
+            "114"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          333.2,
+          2603.6,
+          379.5,
+          2635.6
+        ],
+        "label": "🫠（hot） 4件",
+        "rows": [
+          [
+            2612,
+            "4"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          387.5,
+          2603.6,
+          433.7,
+          2635.6
+        ],
+        "label": "👀（eye） 3件",
+        "rows": [
+          [
+            2612,
+            "3"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          441.7,
+          2603.6,
+          487.9,
+          2635.6
+        ],
+        "label": "👻（boo） 1件",
+        "rows": [
+          [
+            2612,
+            "1"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          495.9,
+          2603.6,
+          542.2,
+          2635.6
+        ],
+        "label": "🌈（gay） 1件",
+        "rows": [
+          [
+            2612,
+            "1"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          550.2,
+          2603.6,
+          596.4,
+          2635.6
+        ],
+        "label": "👏（job） 1件",
+        "rows": [
+          [
+            2612,
+            "1"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          604.4,
+          2603.6,
+          650.6,
+          2635.6
+        ],
+        "label": "👣（omw） 1件",
+        "rows": [
+          [
+            2612,
+            "1"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          658.6,
+          2603.6,
+          704.9,
+          2635.6
+        ],
+        "label": "6️⃣（six） 1件",
+        "rows": [
+          [
+            2612,
+            "1"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          712.9,
+          2603.6,
+          759.1,
+          2635.6
+        ],
+        "label": "3️⃣（three） 1件",
+        "rows": [
+          [
+            2612,
+            "1"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "home-reactions-open-picker",
+        "rect": [
+          947,
+          2603.6,
+          983,
+          2635.6
+        ],
+        "label": "リアクションを追加",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          991,
+          2607.6,
+          1015,
+          2631.6
+        ],
+        "label": "リアクションの記録について",
+        "href": "/privacy#lifecycle-actor-cookie",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          863,
+          2660.6,
+          895,
+          2692.6
+        ],
+        "label": "Xで共有",
+        "href": "https://twitter.com/intent/tweet?text=my-web-2026%20%E2%80%94%20rebuildup.dev&url=http%3A%2F%2F127.0.0.1%3A3831%2F",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          903,
+          2660.6,
+          935,
+          2692.6
+        ],
+        "label": "Facebookで共有",
+        "href": "https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A3831%2F",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          943,
+          2660.6,
+          975,
+          2692.6
+        ],
+        "label": "LINEで共有",
+        "href": "https://social-plugins.line.me/lineit/share?url=http%3A%2F%2F127.0.0.1%3A3831%2F",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          983,
+          2660.6,
+          1015,
+          2692.6
+        ],
+        "label": "リンクをコピー",
+        "overflow": 0
+      },
+      {
+        "tag": "footer",
+        "rect": [
+          240,
+          2752.6,
+          1040,
+          2931
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          316,
+          2777.6,
+          386,
+          2804.6
+        ],
+        "label": "samuido",
+        "href": "/",
+        "rows": [
+          [
+            2779,
+            "samuido"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "rect": [
+          316,
+          2808.6,
+          516,
+          2848.6
+        ],
+        "label": "SNS・ショップ",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          316,
+          2808.6,
+          356,
+          2848.6
+        ],
+        "label": "X（開発・技術） @361do_sleep",
+        "href": "https://x.com/361do_sleep",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          356,
+          2808.6,
+          396,
+          2848.6
+        ],
+        "label": "X（映像・デザイン） @361do_design",
+        "href": "https://x.com/361do_design",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          396,
+          2808.6,
+          436,
+          2848.6
+        ],
+        "label": "GitHub rebuildup",
+        "href": "https://github.com/rebuildup",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          436,
+          2808.6,
+          476,
+          2848.6
+        ],
+        "label": "YouTube @361do_sleep",
+        "href": "https://www.youtube.com/@361do_sleep",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          476,
+          2808.6,
+          516,
+          2848.6
+        ],
+        "label": "BOOTH 361doのBOOTH",
+        "href": "https://361do.booth.pm/",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "analytics-consent-toggle",
+        "rect": [
+          240,
+          2895,
+          276,
+          2931
+        ],
+        "label": "解析の設定",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          758,
+          2777.6,
+          890,
+          2807.6
+        ],
+        "label": "ポートフォリオ",
+        "href": "/portfolio",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          758,
+          2811.6,
+          834,
+          2841.6
+        ],
+        "label": "ツール",
+        "href": "/tools",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          758,
+          2845.6,
+          876,
+          2875.6
+        ],
+        "label": "お問い合わせ",
+        "href": "/contact",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          922,
+          2777.6,
+          1012,
+          2807.6
+        ],
+        "label": "自己紹介",
+        "href": "/about",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          922,
+          2811.6,
+          1012,
+          2841.6
+        ],
+        "label": "リンク集",
+        "href": "/links",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          922,
+          2845.6,
+          1040,
+          2875.6
+        ],
+        "label": "プライバシー",
+        "href": "/privacy",
+        "overflow": 0
+      }
+    ],
+    "chips": [
+      [
+        "face",
+        114,
+        [
+          265,
+          2603.6,
+          325.2,
+          2635.6
+        ]
+      ],
+      [
+        "hot",
+        4,
+        [
+          333.2,
+          2603.6,
+          379.5,
+          2635.6
+        ]
+      ],
+      [
+        "eye",
+        3,
+        [
+          387.5,
+          2603.6,
+          433.7,
+          2635.6
+        ]
+      ],
+      [
+        "boo",
+        1,
+        [
+          441.7,
+          2603.6,
+          487.9,
+          2635.6
+        ]
+      ],
+      [
+        "gay",
+        1,
+        [
+          495.9,
+          2603.6,
+          542.2,
+          2635.6
+        ]
+      ],
+      [
+        "job",
+        1,
+        [
+          550.2,
+          2603.6,
+          596.4,
+          2635.6
+        ]
+      ],
+      [
+        "omw",
+        1,
+        [
+          604.4,
+          2603.6,
+          650.6,
+          2635.6
+        ]
+      ],
+      [
+        "six",
+        1,
+        [
+          658.6,
+          2603.6,
+          704.9,
+          2635.6
+        ]
+      ],
+      [
+        "three",
+        1,
+        [
+          712.9,
+          2603.6,
+          759.1,
+          2635.6
+        ]
+      ]
+    ],
+    "text": "本文へスキップ\nsamuido\nYusuke Kimura\n時間を溶かしています🫠\n高専4年\n\nWeb制作 / 映像制作 / ツール制作\n\nr\ne\nb\nu\ni\nl\nd\nu\np\n作\n品\nを\n見\nる\nW\ne\nb\nツ\nー\nル\nを\n使\nう\nリ\nン\nク\n集\nお\n問\nい\n合\nわ\nせ\n作品\nREEL 2025\n\n2025年に制作した映像作品の総集編。\n\nYouTube\nGitHub\n😀\n114\n🫠\n4\n👀\n3\n👻\n1\n🌈\n1\n👏\n1\n👣\n1\n6️⃣\n1\n3️⃣\n1\n初回の追加時に識別用の Cookie を発行します。選んだ反応をもう一度押すと取り消せます。\nsamuido\nポ\nー\nト\nフ\nォ\nリ\nオ\nツ\nー\nル\nお\n問\nい\n合\nわ\nせ\n自\n己\n紹\n介\nリ\nン\nク\n集\nプ\nラ\nイ\nバ\nシ\nー"
+  }
+}

@@ -1,0 +1,1078 @@
+{
+  "revision": "8b42a56c9",
+  "path": "/portfolio/reel-2025",
+  "width": 1280,
+  "browser": "153.0.8010.12",
+  "errors": [],
+  "assets": [],
+  "status": 200,
+  "initial": {
+    "width": 1280,
+    "height": 900,
+    "scrollY": 0,
+    "documentHeight": 965,
+    "overflow": 0,
+    "items": [
+      {
+        "tag": "a",
+        "rect": [
+          0,
+          -80,
+          108,
+          -40
+        ],
+        "href": "#portfolio-detail",
+        "rows": [
+          [
+            -71,
+            "本文へスキップ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "rect": [
+          0,
+          0,
+          1280,
+          52
+        ],
+        "label": "Public",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          236,
+          12.5,
+          307.6,
+          39.5
+        ],
+        "label": "samuido — Home",
+        "href": "/",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          430.3,
+          8,
+          538.2,
+          44
+        ],
+        "label": "ポートフォリオ / Portfolio",
+        "href": "/portfolio",
+        "rows": [
+          [
+            17,
+            "ポートフォリオ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          542.2,
+          8,
+          608,
+          44
+        ],
+        "label": "ツール / Tools",
+        "href": "/tools",
+        "rows": [
+          [
+            17,
+            "ツール"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          612,
+          8,
+          702,
+          44
+        ],
+        "label": "自己紹介 / About",
+        "href": "/about",
+        "rows": [
+          [
+            17,
+            "自己紹介"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          706,
+          8,
+          767.6,
+          44
+        ],
+        "label": "リンク集 / Links",
+        "href": "/links",
+        "rows": [
+          [
+            17,
+            "リンク集"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          771.6,
+          8,
+          881.4,
+          44
+        ],
+        "label": "お問い合わせ / Contact",
+        "href": "/contact",
+        "rows": [
+          [
+            17,
+            "お問い合わせ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "analytics-consent-toggle",
+        "rect": [
+          1004,
+          8,
+          1040,
+          44
+        ],
+        "label": "解析の設定",
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "rect": [
+          0,
+          52,
+          1280,
+          86
+        ],
+        "label": "パンくず",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          236,
+          56,
+          292.7,
+          82
+        ],
+        "label": "Portfolio",
+        "href": "/portfolio",
+        "rows": [
+          [
+            60,
+            "Portfolio"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "main",
+        "id": "main",
+        "rect": [
+          0,
+          86,
+          1280,
+          965
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "rect": [
+          0,
+          86,
+          1280,
+          242.2
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h1",
+        "id": "portfolio-detail-heading",
+        "rect": [
+          240,
+          126,
+          960,
+          157.2
+        ],
+        "rows": [
+          [
+            124,
+            "REEL 2025"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "id": "portfolio-section-body",
+        "rect": [
+          0,
+          242.2,
+          1280,
+          811.4
+        ],
+        "label": "作品本文",
+        "overflow": 0
+      },
+      {
+        "tag": "iframe",
+        "rect": [
+          240,
+          258.2,
+          1040,
+          708.2
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          240,
+          720.2,
+          1040,
+          744.2
+        ],
+        "href": "https://www.youtube.com/watch?v=8erghVxQKgg",
+        "rows": [
+          [
+            721,
+            "YouTubeで見る"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          768.2,
+          880,
+          795.4
+        ],
+        "rows": [
+          [
+            769,
+            "2025年に作った映像のまとめです"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "rect": [
+          0,
+          811.4,
+          1280,
+          965
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "rect": [
+          240,
+          827.4,
+          1040,
+          949
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "header",
+        "rect": [
+          240,
+          827.4,
+          1040,
+          852.6
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h2",
+        "id": "portfolio-section-adjacent",
+        "rect": [
+          240,
+          827.4,
+          1040,
+          852.6
+        ],
+        "rows": [
+          [
+            826,
+            "ほかの作品"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          240,
+          884.6,
+          447.5,
+          949
+        ],
+        "href": "/portfolio/ube-kosen-map",
+        "rows": [
+          [
+            918,
+            "宇部高専キャンパスマップ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          652,
+          884.6,
+          926.7,
+          949
+        ],
+        "href": "/portfolio/ugoita",
+        "rows": [
+          [
+            918,
+            "動いたっ！ イラストアニメーション"
+          ]
+        ],
+        "overflow": 0
+      }
+    ],
+    "chips": [],
+    "text": "本文へスキップ\nsamuido\nポートフォリオ\nツール\n自己紹介\nリンク集\nお問い合わせ\nPortfolio\n/\nREEL 2025\nREEL 2025\n担当\n映像作品集の編集\n時期\n2025.12.31 公開\nYouTubeで見る\n\n2025年に作った映像のまとめです\n\nほかの作品\n← 前の作品\n宇部高専キャンパスマップ\n次の作品 →\n動いたっ！ イラストアニメーション"
+  },
+  "aggregates": null,
+  "settled": {
+    "width": 1280,
+    "height": 900,
+    "scrollY": 0,
+    "documentHeight": 965,
+    "overflow": 0,
+    "items": [
+      {
+        "tag": "a",
+        "rect": [
+          0,
+          -80,
+          108,
+          -40
+        ],
+        "href": "#portfolio-detail",
+        "rows": [
+          [
+            -71,
+            "本文へスキップ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "rect": [
+          0,
+          0,
+          1280,
+          52
+        ],
+        "label": "Public",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          236,
+          12.5,
+          307.6,
+          39.5
+        ],
+        "label": "samuido — Home",
+        "href": "/",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          430.3,
+          8,
+          538.2,
+          44
+        ],
+        "label": "ポートフォリオ / Portfolio",
+        "href": "/portfolio",
+        "rows": [
+          [
+            17,
+            "ポートフォリオ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          542.2,
+          8,
+          608,
+          44
+        ],
+        "label": "ツール / Tools",
+        "href": "/tools",
+        "rows": [
+          [
+            17,
+            "ツール"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          612,
+          8,
+          702,
+          44
+        ],
+        "label": "自己紹介 / About",
+        "href": "/about",
+        "rows": [
+          [
+            17,
+            "自己紹介"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          706,
+          8,
+          767.6,
+          44
+        ],
+        "label": "リンク集 / Links",
+        "href": "/links",
+        "rows": [
+          [
+            17,
+            "リンク集"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          771.6,
+          8,
+          881.4,
+          44
+        ],
+        "label": "お問い合わせ / Contact",
+        "href": "/contact",
+        "rows": [
+          [
+            17,
+            "お問い合わせ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "analytics-consent-toggle",
+        "rect": [
+          1004,
+          8,
+          1040,
+          44
+        ],
+        "label": "解析の設定",
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "rect": [
+          0,
+          52,
+          1280,
+          86
+        ],
+        "label": "パンくず",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          236,
+          56,
+          292.7,
+          82
+        ],
+        "label": "Portfolio",
+        "href": "/portfolio",
+        "rows": [
+          [
+            60,
+            "Portfolio"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "main",
+        "id": "main",
+        "rect": [
+          0,
+          86,
+          1280,
+          965
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "rect": [
+          0,
+          86,
+          1280,
+          242.2
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h1",
+        "id": "portfolio-detail-heading",
+        "rect": [
+          240,
+          126,
+          960,
+          157.2
+        ],
+        "rows": [
+          [
+            124,
+            "REEL 2025"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "id": "portfolio-section-body",
+        "rect": [
+          0,
+          242.2,
+          1280,
+          811.4
+        ],
+        "label": "作品本文",
+        "overflow": 0
+      },
+      {
+        "tag": "iframe",
+        "rect": [
+          240,
+          258.2,
+          1040,
+          708.2
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          240,
+          720.2,
+          1040,
+          744.2
+        ],
+        "href": "https://www.youtube.com/watch?v=8erghVxQKgg",
+        "rows": [
+          [
+            721,
+            "YouTubeで見る"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          768.2,
+          880,
+          795.4
+        ],
+        "rows": [
+          [
+            769,
+            "2025年に作った映像のまとめです"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "rect": [
+          0,
+          811.4,
+          1280,
+          965
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "rect": [
+          240,
+          827.4,
+          1040,
+          949
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "header",
+        "rect": [
+          240,
+          827.4,
+          1040,
+          852.6
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h2",
+        "id": "portfolio-section-adjacent",
+        "rect": [
+          240,
+          827.4,
+          1040,
+          852.6
+        ],
+        "rows": [
+          [
+            826,
+            "ほかの作品"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          240,
+          884.6,
+          447.5,
+          949
+        ],
+        "href": "/portfolio/ube-kosen-map",
+        "rows": [
+          [
+            918,
+            "宇部高専キャンパスマップ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          652,
+          884.6,
+          926.7,
+          949
+        ],
+        "href": "/portfolio/ugoita",
+        "rows": [
+          [
+            918,
+            "動いたっ！ イラストアニメーション"
+          ]
+        ],
+        "overflow": 0
+      }
+    ],
+    "chips": [],
+    "text": "本文へスキップ\nsamuido\nポートフォリオ\nツール\n自己紹介\nリンク集\nお問い合わせ\nPortfolio\n/\nREEL 2025\nREEL 2025\n担当\n映像作品集の編集\n時期\n2025.12.31 公開\nYouTubeで見る\n\n2025年に作った映像のまとめです\n\nほかの作品\n← 前の作品\n宇部高専キャンパスマップ\n次の作品 →\n動いたっ！ イラストアニメーション"
+  },
+  "after": {
+    "width": 1280,
+    "height": 900,
+    "scrollY": 0,
+    "documentHeight": 965,
+    "overflow": 0,
+    "items": [
+      {
+        "tag": "a",
+        "rect": [
+          0,
+          -80,
+          108,
+          -40
+        ],
+        "href": "#portfolio-detail",
+        "rows": [
+          [
+            -71,
+            "本文へスキップ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "rect": [
+          0,
+          0,
+          1280,
+          52
+        ],
+        "label": "Public",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          236,
+          12.5,
+          307.6,
+          39.5
+        ],
+        "label": "samuido — Home",
+        "href": "/",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          430.3,
+          8,
+          538.2,
+          44
+        ],
+        "label": "ポートフォリオ / Portfolio",
+        "href": "/portfolio",
+        "rows": [
+          [
+            17,
+            "ポートフォリオ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          542.2,
+          8,
+          608,
+          44
+        ],
+        "label": "ツール / Tools",
+        "href": "/tools",
+        "rows": [
+          [
+            17,
+            "ツール"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          612,
+          8,
+          702,
+          44
+        ],
+        "label": "自己紹介 / About",
+        "href": "/about",
+        "rows": [
+          [
+            17,
+            "自己紹介"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          706,
+          8,
+          767.6,
+          44
+        ],
+        "label": "リンク集 / Links",
+        "href": "/links",
+        "rows": [
+          [
+            17,
+            "リンク集"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          771.6,
+          8,
+          881.4,
+          44
+        ],
+        "label": "お問い合わせ / Contact",
+        "href": "/contact",
+        "rows": [
+          [
+            17,
+            "お問い合わせ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "analytics-consent-toggle",
+        "rect": [
+          1004,
+          8,
+          1040,
+          44
+        ],
+        "label": "解析の設定",
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "rect": [
+          0,
+          52,
+          1280,
+          86
+        ],
+        "label": "パンくず",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          236,
+          56,
+          292.7,
+          82
+        ],
+        "label": "Portfolio",
+        "href": "/portfolio",
+        "rows": [
+          [
+            60,
+            "Portfolio"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "main",
+        "id": "main",
+        "rect": [
+          0,
+          86,
+          1280,
+          965
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "rect": [
+          0,
+          86,
+          1280,
+          242.2
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h1",
+        "id": "portfolio-detail-heading",
+        "rect": [
+          240,
+          126,
+          960,
+          157.2
+        ],
+        "rows": [
+          [
+            124,
+            "REEL 2025"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "id": "portfolio-section-body",
+        "rect": [
+          0,
+          242.2,
+          1280,
+          811.4
+        ],
+        "label": "作品本文",
+        "overflow": 0
+      },
+      {
+        "tag": "iframe",
+        "rect": [
+          240,
+          258.2,
+          1040,
+          708.2
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          240,
+          720.2,
+          1040,
+          744.2
+        ],
+        "href": "https://www.youtube.com/watch?v=8erghVxQKgg",
+        "rows": [
+          [
+            721,
+            "YouTubeで見る"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          768.2,
+          880,
+          795.4
+        ],
+        "rows": [
+          [
+            769,
+            "2025年に作った映像のまとめです"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "rect": [
+          0,
+          811.4,
+          1280,
+          965
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "rect": [
+          240,
+          827.4,
+          1040,
+          949
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "header",
+        "rect": [
+          240,
+          827.4,
+          1040,
+          852.6
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h2",
+        "id": "portfolio-section-adjacent",
+        "rect": [
+          240,
+          827.4,
+          1040,
+          852.6
+        ],
+        "rows": [
+          [
+            826,
+            "ほかの作品"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          240,
+          884.6,
+          447.5,
+          949
+        ],
+        "href": "/portfolio/ube-kosen-map",
+        "rows": [
+          [
+            918,
+            "宇部高専キャンパスマップ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          652,
+          884.6,
+          926.7,
+          949
+        ],
+        "href": "/portfolio/ugoita",
+        "rows": [
+          [
+            918,
+            "動いたっ！ イラストアニメーション"
+          ]
+        ],
+        "overflow": 0
+      }
+    ],
+    "chips": [],
+    "text": "本文へスキップ\nsamuido\nポートフォリオ\nツール\n自己紹介\nリンク集\nお問い合わせ\nPortfolio\n/\nREEL 2025\nREEL 2025\n担当\n映像作品集の編集\n時期\n2025.12.31 公開\nYouTubeで見る\n\n2025年に作った映像のまとめです\n\nほかの作品\n← 前の作品\n宇部高専キャンパスマップ\n次の作品 →\n動いたっ！ イラストアニメーション"
+  }
+}

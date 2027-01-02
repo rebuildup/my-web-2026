@@ -1,0 +1,1390 @@
+{
+  "revision": "8b42a56c9",
+  "path": "/contact",
+  "width": 1280,
+  "browser": "153.0.8010.12",
+  "errors": [],
+  "assets": [],
+  "status": 200,
+  "initial": {
+    "width": 1280,
+    "height": 900,
+    "scrollY": 0,
+    "documentHeight": 900,
+    "overflow": 0,
+    "items": [
+      {
+        "tag": "a",
+        "rect": [
+          0,
+          -80,
+          108,
+          -40
+        ],
+        "href": "#main",
+        "rows": [
+          [
+            -71,
+            "本文へスキップ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "rect": [
+          0,
+          0,
+          1280,
+          52
+        ],
+        "label": "Public",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          236,
+          12.5,
+          307.6,
+          39.5
+        ],
+        "label": "samuido — Home",
+        "href": "/",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          430.3,
+          8,
+          536.2,
+          44
+        ],
+        "label": "ポートフォリオ / Portfolio",
+        "href": "/portfolio",
+        "rows": [
+          [
+            17,
+            "ポートフォリオ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          540.2,
+          8,
+          606,
+          44
+        ],
+        "label": "ツール / Tools",
+        "href": "/tools",
+        "rows": [
+          [
+            17,
+            "ツール"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          610,
+          8,
+          700,
+          44
+        ],
+        "label": "自己紹介 / About",
+        "href": "/about",
+        "rows": [
+          [
+            17,
+            "自己紹介"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          704,
+          8,
+          765.6,
+          44
+        ],
+        "label": "リンク集 / Links",
+        "href": "/links",
+        "rows": [
+          [
+            17,
+            "リンク集"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          769.6,
+          8,
+          881.4,
+          44
+        ],
+        "label": "お問い合わせ / Contact",
+        "href": "/contact",
+        "rows": [
+          [
+            17,
+            "お問い合わせ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "analytics-consent-toggle",
+        "rect": [
+          1004,
+          8,
+          1040,
+          44
+        ],
+        "label": "解析の設定",
+        "overflow": 0
+      },
+      {
+        "tag": "main",
+        "id": "main",
+        "rect": [
+          0,
+          52,
+          1280,
+          397.4
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "rect": [
+          240,
+          84,
+          1040,
+          123.2
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h1",
+        "id": "contact-hero-title",
+        "rect": [
+          240,
+          92,
+          1040,
+          123.2
+        ],
+        "rows": [
+          [
+            90,
+            "お問い合わせ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "rect": [
+          240,
+          147.2,
+          1040,
+          365.4
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h2",
+        "id": "contact-routes-heading",
+        "rect": [
+          240,
+          147.2,
+          1040,
+          174.2
+        ],
+        "rows": [
+          [
+            147,
+            "samuido の X プロフィール"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          190.2,
+          1040,
+          215.8
+        ],
+        "rows": [
+          [
+            190,
+            "公開の返信に個人情報や非公開の相談内容を書かないでください。"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "id": "contact-channel-link",
+        "rect": [
+          244,
+          235.8,
+          630,
+          319.8
+        ],
+        "label": "X、開発・技術、@361do_sleep（新しいタブ）",
+        "href": "https://x.com/361do_sleep",
+        "rows": [
+          [
+            253,
+            "開発・技術"
+          ],
+          [
+            286,
+            "@361do_sleep"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "id": "contact-channel-link",
+        "rect": [
+          650,
+          235.8,
+          1036,
+          319.8
+        ],
+        "label": "X、映像・デザイン、@361do_design（新しいタブ）",
+        "href": "https://x.com/361do_design",
+        "rows": [
+          [
+            253,
+            "映像・デザイン"
+          ],
+          [
+            286,
+            "@361do_design"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          339.8,
+          1040,
+          365.4
+        ],
+        "rows": [
+          [
+            340,
+            "リンク集"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          240,
+          339.8,
+          304,
+          363.8
+        ],
+        "href": "/links",
+        "rows": [
+          [
+            340,
+            "リンク集"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "div",
+        "rect": [
+          240,
+          429.4,
+          1040,
+          541.4
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          224,
+          441.4,
+          999.4,
+          581.4
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1152,
+          208
+        ]
+      },
+      {
+        "tag": "fieldset",
+        "rect": [
+          240,
+          429.4,
+          901.4,
+          461.4
+        ],
+        "label": "リアクションを選ぶ",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "home-reactions-open-picker",
+        "rect": [
+          833.4,
+          429.4,
+          869.4,
+          461.4
+        ],
+        "label": "リアクションを追加",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          877.4,
+          433.4,
+          901.4,
+          457.4
+        ],
+        "label": "リアクションの記録について",
+        "href": "/privacy#lifecycle-actor-cookie",
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          913.4,
+          434.9,
+          1040,
+          455.9
+        ],
+        "rows": [
+          [
+            435,
+            "このページを共有"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          913.4,
+          463.9,
+          1040,
+          547.9
+        ],
+        "rows": [
+          [
+            464,
+            "ここではページの"
+          ],
+          [
+            485,
+            "URLを共有します。"
+          ],
+          [
+            506,
+            "本人への連絡には"
+          ],
+          [
+            527,
+            "使えません。"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          913.4,
+          555.9,
+          945.4,
+          587.9
+        ],
+        "label": "Xで共有",
+        "href": "https://twitter.com/intent/tweet?text=%E3%81%8A%E5%95%8F%E3%81%84%E5%90%88%E3%82%8F%E3%81%9B%20%2F%20Contact%20%E2%80%94%20rebuildup.dev&url=http%3A%2F%2F127.0.0.1%3A3831%2Fcontact",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          953.4,
+          555.9,
+          985.4,
+          587.9
+        ],
+        "label": "Facebookで共有",
+        "href": "https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A3831%2Fcontact",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          993.4,
+          555.9,
+          1025.4,
+          587.9
+        ],
+        "label": "LINEで共有",
+        "href": "https://social-plugins.line.me/lineit/share?url=http%3A%2F%2F127.0.0.1%3A3831%2Fcontact",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          913.4,
+          595.9,
+          945.4,
+          627.9
+        ],
+        "label": "リンクをコピー",
+        "overflow": 0
+      }
+    ],
+    "chips": [],
+    "text": "本文へスキップ\nsamuido\nポートフォリオ\nツール\n自己紹介\nリンク集\nお問い合わせ\nお問い合わせ\nsamuido の X プロフィール\n\n公開の返信に個人情報や非公開の相談内容を書かないでください。\n\n開発・技術\n@361do_sleep\n映像・デザイン\n@361do_design\n\nリンク集\n\n初回の追加時に識別用の Cookie を発行します。選んだ反応をもう一度押すと取り消せます。\nこのページを共有"
+  },
+  "aggregates": [],
+  "settled": {
+    "width": 1280,
+    "height": 900,
+    "scrollY": 0,
+    "documentHeight": 900,
+    "overflow": 0,
+    "items": [
+      {
+        "tag": "a",
+        "rect": [
+          0,
+          -80,
+          108,
+          -40
+        ],
+        "href": "#main",
+        "rows": [
+          [
+            -71,
+            "本文へスキップ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "rect": [
+          0,
+          0,
+          1280,
+          52
+        ],
+        "label": "Public",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          236,
+          12.5,
+          307.6,
+          39.5
+        ],
+        "label": "samuido — Home",
+        "href": "/",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          430.3,
+          8,
+          536.2,
+          44
+        ],
+        "label": "ポートフォリオ / Portfolio",
+        "href": "/portfolio",
+        "rows": [
+          [
+            17,
+            "ポートフォリオ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          540.2,
+          8,
+          606,
+          44
+        ],
+        "label": "ツール / Tools",
+        "href": "/tools",
+        "rows": [
+          [
+            17,
+            "ツール"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          610,
+          8,
+          700,
+          44
+        ],
+        "label": "自己紹介 / About",
+        "href": "/about",
+        "rows": [
+          [
+            17,
+            "自己紹介"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          704,
+          8,
+          765.6,
+          44
+        ],
+        "label": "リンク集 / Links",
+        "href": "/links",
+        "rows": [
+          [
+            17,
+            "リンク集"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          769.6,
+          8,
+          881.4,
+          44
+        ],
+        "label": "お問い合わせ / Contact",
+        "href": "/contact",
+        "rows": [
+          [
+            17,
+            "お問い合わせ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "analytics-consent-toggle",
+        "rect": [
+          1004,
+          8,
+          1040,
+          44
+        ],
+        "label": "解析の設定",
+        "overflow": 0
+      },
+      {
+        "tag": "main",
+        "id": "main",
+        "rect": [
+          0,
+          52,
+          1280,
+          397.4
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "rect": [
+          240,
+          84,
+          1040,
+          123.2
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h1",
+        "id": "contact-hero-title",
+        "rect": [
+          240,
+          92,
+          1040,
+          123.2
+        ],
+        "rows": [
+          [
+            90,
+            "お問い合わせ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "rect": [
+          240,
+          147.2,
+          1040,
+          365.4
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h2",
+        "id": "contact-routes-heading",
+        "rect": [
+          240,
+          147.2,
+          1040,
+          174.2
+        ],
+        "rows": [
+          [
+            147,
+            "samuido の X プロフィール"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          190.2,
+          1040,
+          215.8
+        ],
+        "rows": [
+          [
+            190,
+            "公開の返信に個人情報や非公開の相談内容を書かないでください。"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "id": "contact-channel-link",
+        "rect": [
+          244,
+          235.8,
+          630,
+          319.8
+        ],
+        "label": "X、開発・技術、@361do_sleep（新しいタブ）",
+        "href": "https://x.com/361do_sleep",
+        "rows": [
+          [
+            253,
+            "開発・技術"
+          ],
+          [
+            286,
+            "@361do_sleep"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "id": "contact-channel-link",
+        "rect": [
+          650,
+          235.8,
+          1036,
+          319.8
+        ],
+        "label": "X、映像・デザイン、@361do_design（新しいタブ）",
+        "href": "https://x.com/361do_design",
+        "rows": [
+          [
+            253,
+            "映像・デザイン"
+          ],
+          [
+            286,
+            "@361do_design"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          339.8,
+          1040,
+          365.4
+        ],
+        "rows": [
+          [
+            340,
+            "リンク集"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          240,
+          339.8,
+          304,
+          363.8
+        ],
+        "href": "/links",
+        "rows": [
+          [
+            340,
+            "リンク集"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "div",
+        "rect": [
+          240,
+          429.4,
+          1040,
+          541.4
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          -163.7,
+          441.4,
+          611.7,
+          581.4
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1152,
+          208
+        ]
+      },
+      {
+        "tag": "fieldset",
+        "rect": [
+          240,
+          429.4,
+          901.4,
+          461.4
+        ],
+        "label": "リアクションを選ぶ",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "home-reactions-open-picker",
+        "rect": [
+          833.4,
+          429.4,
+          869.4,
+          461.4
+        ],
+        "label": "リアクションを追加",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          877.4,
+          433.4,
+          901.4,
+          457.4
+        ],
+        "label": "リアクションの記録について",
+        "href": "/privacy#lifecycle-actor-cookie",
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          913.4,
+          434.9,
+          1040,
+          455.9
+        ],
+        "rows": [
+          [
+            435,
+            "このページを共有"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          913.4,
+          463.9,
+          1040,
+          547.9
+        ],
+        "rows": [
+          [
+            464,
+            "ここではページの"
+          ],
+          [
+            485,
+            "URLを共有します。"
+          ],
+          [
+            506,
+            "本人への連絡には"
+          ],
+          [
+            527,
+            "使えません。"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          913.4,
+          555.9,
+          945.4,
+          587.9
+        ],
+        "label": "Xで共有",
+        "href": "https://twitter.com/intent/tweet?text=%E3%81%8A%E5%95%8F%E3%81%84%E5%90%88%E3%82%8F%E3%81%9B%20%2F%20Contact%20%E2%80%94%20rebuildup.dev&url=http%3A%2F%2F127.0.0.1%3A3831%2Fcontact",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          953.4,
+          555.9,
+          985.4,
+          587.9
+        ],
+        "label": "Facebookで共有",
+        "href": "https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A3831%2Fcontact",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          993.4,
+          555.9,
+          1025.4,
+          587.9
+        ],
+        "label": "LINEで共有",
+        "href": "https://social-plugins.line.me/lineit/share?url=http%3A%2F%2F127.0.0.1%3A3831%2Fcontact",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          913.4,
+          595.9,
+          945.4,
+          627.9
+        ],
+        "label": "リンクをコピー",
+        "overflow": 0
+      }
+    ],
+    "chips": [],
+    "text": "本文へスキップ\nsamuido\nポートフォリオ\nツール\n自己紹介\nリンク集\nお問い合わせ\nお問い合わせ\nsamuido の X プロフィール\n\n公開の返信に個人情報や非公開の相談内容を書かないでください。\n\n開発・技術\n@361do_sleep\n映像・デザイン\n@361do_design\n\nリンク集\n\n初回の追加時に識別用の Cookie を発行します。選んだ反応をもう一度押すと取り消せます。\nこのページを共有"
+  },
+  "after": {
+    "width": 1280,
+    "height": 900,
+    "scrollY": 0,
+    "documentHeight": 900,
+    "overflow": 0,
+    "items": [
+      {
+        "tag": "a",
+        "rect": [
+          0,
+          -80,
+          108,
+          -40
+        ],
+        "href": "#main",
+        "rows": [
+          [
+            -71,
+            "本文へスキップ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "nav",
+        "rect": [
+          0,
+          0,
+          1280,
+          52
+        ],
+        "label": "Public",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          236,
+          12.5,
+          307.6,
+          39.5
+        ],
+        "label": "samuido — Home",
+        "href": "/",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          430.3,
+          8,
+          536.2,
+          44
+        ],
+        "label": "ポートフォリオ / Portfolio",
+        "href": "/portfolio",
+        "rows": [
+          [
+            17,
+            "ポートフォリオ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          540.2,
+          8,
+          606,
+          44
+        ],
+        "label": "ツール / Tools",
+        "href": "/tools",
+        "rows": [
+          [
+            17,
+            "ツール"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          610,
+          8,
+          700,
+          44
+        ],
+        "label": "自己紹介 / About",
+        "href": "/about",
+        "rows": [
+          [
+            17,
+            "自己紹介"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          704,
+          8,
+          765.6,
+          44
+        ],
+        "label": "リンク集 / Links",
+        "href": "/links",
+        "rows": [
+          [
+            17,
+            "リンク集"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          769.6,
+          8,
+          881.4,
+          44
+        ],
+        "label": "お問い合わせ / Contact",
+        "href": "/contact",
+        "rows": [
+          [
+            17,
+            "お問い合わせ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "analytics-consent-toggle",
+        "rect": [
+          1004,
+          8,
+          1040,
+          44
+        ],
+        "label": "解析の設定",
+        "overflow": 0
+      },
+      {
+        "tag": "main",
+        "id": "main",
+        "rect": [
+          0,
+          52,
+          1280,
+          397.4
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "rect": [
+          240,
+          84,
+          1040,
+          123.2
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h1",
+        "id": "contact-hero-title",
+        "rect": [
+          240,
+          92,
+          1040,
+          123.2
+        ],
+        "rows": [
+          [
+            90,
+            "お問い合わせ"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "section",
+        "rect": [
+          240,
+          147.2,
+          1040,
+          365.4
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "h2",
+        "id": "contact-routes-heading",
+        "rect": [
+          240,
+          147.2,
+          1040,
+          174.2
+        ],
+        "rows": [
+          [
+            147,
+            "samuido の X プロフィール"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          190.2,
+          1040,
+          215.8
+        ],
+        "rows": [
+          [
+            190,
+            "公開の返信に個人情報や非公開の相談内容を書かないでください。"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "id": "contact-channel-link",
+        "rect": [
+          244,
+          235.8,
+          630,
+          319.8
+        ],
+        "label": "X、開発・技術、@361do_sleep（新しいタブ）",
+        "href": "https://x.com/361do_sleep",
+        "rows": [
+          [
+            253,
+            "開発・技術"
+          ],
+          [
+            286,
+            "@361do_sleep"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "id": "contact-channel-link",
+        "rect": [
+          650,
+          235.8,
+          1036,
+          319.8
+        ],
+        "label": "X、映像・デザイン、@361do_design（新しいタブ）",
+        "href": "https://x.com/361do_design",
+        "rows": [
+          [
+            253,
+            "映像・デザイン"
+          ],
+          [
+            286,
+            "@361do_design"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          240,
+          339.8,
+          1040,
+          365.4
+        ],
+        "rows": [
+          [
+            340,
+            "リンク集"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          240,
+          339.8,
+          304,
+          363.8
+        ],
+        "href": "/links",
+        "rows": [
+          [
+            340,
+            "リンク集"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "div",
+        "rect": [
+          240,
+          429.4,
+          1040,
+          599.4
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "img",
+        "rect": [
+          -292.9,
+          499.4,
+          482.5,
+          639.4
+        ],
+        "overflow": 0,
+        "image": [
+          true,
+          1152,
+          208
+        ]
+      },
+      {
+        "tag": "fieldset",
+        "rect": [
+          240,
+          458.4,
+          597.5,
+          490.4
+        ],
+        "label": "リアクションを選ぶ",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "id": "home-reactions-open-picker",
+        "rect": [
+          529.5,
+          458.4,
+          565.5,
+          490.4
+        ],
+        "label": "リアクションを追加",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          573.5,
+          462.4,
+          597.5,
+          486.4
+        ],
+        "label": "リアクションの記録について",
+        "href": "/privacy#lifecycle-actor-cookie",
+        "overflow": 0
+      },
+      {
+        "tag": "summary",
+        "rect": [
+          609.5,
+          429.4,
+          1040,
+          450.4
+        ],
+        "rows": [
+          [
+            429,
+            "このページを共有"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "p",
+        "rect": [
+          609.5,
+          458.4,
+          1040,
+          479.4
+        ],
+        "rows": [
+          [
+            458,
+            "ここではページのURLを共有します。本人への連絡には使えません。"
+          ]
+        ],
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          888,
+          487.4,
+          920,
+          519.4
+        ],
+        "label": "Xで共有",
+        "href": "https://twitter.com/intent/tweet?text=%E3%81%8A%E5%95%8F%E3%81%84%E5%90%88%E3%82%8F%E3%81%9B%20%2F%20Contact%20%E2%80%94%20rebuildup.dev&url=http%3A%2F%2F127.0.0.1%3A3831%2Fcontact",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          928,
+          487.4,
+          960,
+          519.4
+        ],
+        "label": "Facebookで共有",
+        "href": "https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A3831%2Fcontact",
+        "overflow": 0
+      },
+      {
+        "tag": "a",
+        "rect": [
+          968,
+          487.4,
+          1000,
+          519.4
+        ],
+        "label": "LINEで共有",
+        "href": "https://social-plugins.line.me/lineit/share?url=http%3A%2F%2F127.0.0.1%3A3831%2Fcontact",
+        "overflow": 0
+      },
+      {
+        "tag": "button",
+        "rect": [
+          1008,
+          487.4,
+          1040,
+          519.4
+        ],
+        "label": "リンクをコピー",
+        "overflow": 0
+      }
+    ],
+    "chips": [],
+    "text": "本文へスキップ\nsamuido\nポートフォリオ\nツール\n自己紹介\nリンク集\nお問い合わせ\nお問い合わせ\nsamuido の X プロフィール\n\n公開の返信に個人情報や非公開の相談内容を書かないでください。\n\n開発・技術\n@361do_sleep\n映像・デザイン\n@361do_design\n\nリンク集\n\n初回の追加時に識別用の Cookie を発行します。選んだ反応をもう一度押すと取り消せます。\nこのページを共有\n\nここではページのURLを共有します。本人への連絡には使えません。"
+  }
+}

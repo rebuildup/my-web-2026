@@ -57,6 +57,7 @@ export const semanticTokens = {
 		// `canvas` is the page, `surface` a raised panel, `subtle` the
 		// sunken well a table header or an inset block sits in.
 		bg: {
+			scrim: { value: 'rgba(0, 0, 0, 0.45)' },
 			canvas: {
 				value: { base: '{colors.mono.light.ground}', _dark: '{colors.mono.dark.ground}' },
 			},

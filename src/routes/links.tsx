@@ -16,20 +16,18 @@ import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx
  * `Breadcrumbs` / `BreadcrumbJsonLd`), same convention as
  * `src/routes/contact.tsx` and `src/routes/keyboard.tsx`.
  *
- * Deliberately NOT in `PUBLIC_NAV_ITEMS` and NOT in
- * `SITEMAP_ENTRIES`: it is a destination reached from `/about`,
- * not a primary nav surface (same class as `/keyboard` and
- * `/projects/dotfiles` — see `scripts/lib/runtime/boundary.mjs` and
- * `src/http/seo/sitemap.ts#SITEMAP_EXCLUSIONS`).
+ * The shared menu and `/about` provide direct access. The external-account
+ * directory is intentionally omitted from `SITEMAP_ENTRIES`: navigation
+ * and crawl discovery are separate decisions
+ * (see `src/http/seo/sitemap.ts#SITEMAP_EXCLUSIONS`).
  *
  * The canonical literal stays readable here because
  * `scripts/check-index/boundary.mjs` cross-checks it textually.
  */
 export const Route = createFileRoute('/links')({
 	head: () => {
-		const title = 'リンク集 / Links — rebuildup.dev';
-		const description =
-			'samuido の作品、配布先、公開プロフィールをまとめています。連絡は用件別の案内から確認できます。';
+		const title = 'samuidoのリンク集 — rebuildup.dev';
+		const description = '開発・技術と映像・デザインのX、BOOTH、GitHubなど、samuidoの活動先。';
 		const url = 'https://rebuildup.dev/links';
 		return {
 			meta: [

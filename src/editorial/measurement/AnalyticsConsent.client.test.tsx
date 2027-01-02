@@ -1,7 +1,11 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AnalyticsConsentControl, AnalyticsGate } from './AnalyticsConsent.tsx';
+import {
+	AnalyticsConsentControl,
+	AnalyticsConsentEntry,
+	AnalyticsGate,
+} from './AnalyticsConsent.tsx';
 import {
 	GoogleAnalytics,
 	GoogleAnalyticsRouteTracker,
@@ -148,6 +152,7 @@ afterEach(() => {
 describe('AnalyticsConsentControl — no prompt before hydration', () => {
 	it('renders nothing on the server', () => {
 		expect(renderToStaticMarkup(<AnalyticsConsentControl />)).toBe('');
+		expect(renderToStaticMarkup(<AnalyticsConsentEntry />)).toBe('');
 		expect(
 			renderToStaticMarkup(<AnalyticsGate measurementId={MEASUREMENT_ID} locationKey="/" />),
 		).toBe('');
@@ -155,11 +160,27 @@ describe('AnalyticsConsentControl — no prompt before hydration', () => {
 });
 
 describe('AnalyticsConsentControl — first visit', () => {
+	it('opens the analytics lifecycle link without changing the choice', async () => {
+		render(<AnalyticsConsentControl />);
+		fireEvent.click(await screen.findByRole('button', { name: 'アクセス解析について' }));
+		const dialog = screen.getByRole('dialog', { name: 'アクセス解析について' });
+		const link = screen.getByRole('link', { name: '解析データと保持期間の詳細' });
+		expect(link.getAttribute('href')).toBe('/privacy#lifecycle-analytics-events');
+		link.addEventListener('click', (event) => event.preventDefault(), { once: true });
+		fireEvent.click(link);
+		expect((dialog as HTMLDialogElement).open).toBe(false);
+		expect(storageFixture.values.has(ANALYTICS_CONSENT_STORAGE_KEY)).toBe(false);
+		expect(screen.getByTestId('analytics-consent').getAttribute('data-analytics-consent')).toBe(
+			'unset',
+		);
+	});
+
 	it('offers both choices and loads nothing while undecided', async () => {
 		const { container } = render(
 			<>
 				<AnalyticsGate measurementId={MEASUREMENT_ID} locationKey="/" />
 				<AnalyticsConsentControl />
+				<AnalyticsConsentEntry />
 			</>,
 		);
 
@@ -178,6 +199,7 @@ describe('AnalyticsConsentControl — first visit', () => {
 			<>
 				<AnalyticsGate measurementId={MEASUREMENT_ID} locationKey="/" />
 				<AnalyticsConsentControl />
+				<AnalyticsConsentEntry />
 			</>,
 		);
 
@@ -187,9 +209,10 @@ describe('AnalyticsConsentControl — first visit', () => {
 			expect(storageFixture.values.get(ANALYTICS_CONSENT_STORAGE_KEY)).toBe('denied');
 		});
 		const toggle = await screen.findByTestId('analytics-consent-toggle');
-		expect(toggle.textContent).toContain('無効');
+		expect(screen.getByRole('button', { name: '解析の設定' })).toBe(toggle);
 		expect(document.head.innerHTML).not.toContain('googletagmanager');
-		// The refusal is recoverable: the status reopens the same panel.
+		// The refusal is recoverable: the entry reopens the same panel,
+		// which reports the recorded state inside itself.
 		toggle.click();
 		const panel = await screen.findByTestId('analytics-consent');
 		expect(panel.getAttribute('data-analytics-consent')).toBe('denied');
@@ -201,6 +224,7 @@ describe('AnalyticsConsentControl — first visit', () => {
 			<>
 				<AnalyticsGate measurementId={MEASUREMENT_ID} locationKey="/" />
 				<AnalyticsConsentControl />
+				<AnalyticsConsentEntry />
 			</>,
 		);
 
@@ -219,10 +243,14 @@ describe('AnalyticsConsentControl — first visit', () => {
 		expect(script.getAttribute('src')).toContain(encodeURIComponent(MEASUREMENT_ID));
 		// The tracker mounts with the script and stays silent for the
 		// location the inline `config` already recorded.
-		// A recorded decision collapses the panel to the status control;
-		// the grant is visible there, not in a panel that is gone.
+		// A recorded decision collapses the panel to nothing; the chrome
+		// entry reopens it, and the state is reported inside the panel.
 		const toggle = await screen.findByTestId('analytics-consent-toggle');
-		expect(toggle.textContent).toContain('有効');
+		expect(screen.getByRole('button', { name: '解析の設定' })).toBe(toggle);
+		toggle.click();
+		const panel = await screen.findByTestId('analytics-consent');
+		expect(panel.getAttribute('data-analytics-consent')).toBe('granted');
+		expect(panel.textContent).toContain('アクセス解析は有効です。');
 	});
 
 	it('remembers a recorded decision and mounts the tag on the next document', async () => {
@@ -264,13 +292,14 @@ describe('AnalyticsConsentControl — browser off-switch', () => {
 			<>
 				<AnalyticsGate measurementId={MEASUREMENT_ID} locationKey="/" />
 				<AnalyticsConsentControl />
+				<AnalyticsConsentEntry />
 			</>,
 		);
 
-		// A stored decision collapses the panel to the status control, so
-		// the explanation is one click away — the control reports 無効.
+		// A stored decision collapses the panel to nothing, so the
+		// explanation is one click away on the chrome entry.
 		const toggle = await screen.findByTestId('analytics-consent-toggle');
-		expect(toggle.textContent).toContain('無効');
+		expect(screen.getByRole('button', { name: '解析の設定' })).toBe(toggle);
 		toggle.click();
 		const panel = await screen.findByTestId('analytics-consent');
 		expect(panel.getAttribute('data-analytics-off-switch')).toBe('do-not-track');
@@ -291,6 +320,7 @@ describe('AnalyticsConsentControl — browser off-switch', () => {
 			<>
 				<AnalyticsGate measurementId={MEASUREMENT_ID} locationKey="/" />
 				<AnalyticsConsentControl />
+				<AnalyticsConsentEntry />
 			</>,
 		);
 
@@ -310,6 +340,7 @@ describe('AnalyticsConsentControl — storage the browser refuses', () => {
 			<>
 				<AnalyticsGate measurementId={MEASUREMENT_ID} locationKey="/" />
 				<AnalyticsConsentControl />
+				<AnalyticsConsentEntry />
 			</>,
 		);
 
@@ -348,6 +379,7 @@ describe('AnalyticsConsentControl — withdrawal after a grant', () => {
 			<>
 				<AnalyticsGate measurementId={measurementId} locationKey="/" />
 				<AnalyticsConsentControl />
+				<AnalyticsConsentEntry />
 			</>,
 		);
 		screen.getByTestId('analytics-consent-grant').click();

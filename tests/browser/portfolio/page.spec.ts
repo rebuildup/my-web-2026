@@ -96,11 +96,7 @@ test.describe('portfolio — list (/portfolio) — committed snapshot smoke', ()
 
 	test('renders the four-view hub and the published projects', async ({ page }) => {
 		await page.goto('/portfolio');
-		// Issue #1556 replaced the facet chips with the 2025 structure: a
-		// HUB of four views (All / Development / Video / Design), each a
-		// separate composition reachable by URL. The chips are gone on
-		// purpose — `?facets=` still filters, but the four views are the
-		// surface's navigation.
+		// The single-view navigation and multiple-facet controls are exclusive.
 		const faces = page.locator('nav[aria-label="見方 / Views"] a');
 		await expect(faces).toHaveCount(4);
 
@@ -115,16 +111,18 @@ test.describe('portfolio — list (/portfolio) — committed snapshot smoke', ()
 	test('toggling a facet updates the URL (?facets=...) and SSR state', async ({ page }) => {
 		await page.goto('/portfolio');
 		await expect(page.getByTestId('analytics-consent')).toBeVisible();
-		await page.getByText('種類で絞り込む').click();
+		await page.getByText('種類を複数選ぶ').click();
 		await page.getByRole('link', { name: '開発を追加' }).click();
 
 		await expect(page).toHaveURL(/[?&]facets=develop(&|$)/);
+		await expect(page.locator('nav[aria-label="見方 / Views"]')).toHaveCount(0);
 		// The active filter is stated in words, with the way back beside it.
 		await expect(page.getByText(/絞り込み: 開発/)).toBeVisible();
 
 		// Full reload — SSR must preserve the filter.
 		await page.reload();
 		await expect(page).toHaveURL(/[?&]facets=develop(&|$)/);
+		await expect(page.locator('nav[aria-label="見方 / Views"]')).toHaveCount(0);
 		await expect(page.getByText(/絞り込み: 開発/)).toBeVisible();
 
 		// Sanity: the develop-only filter surfaces the published
@@ -132,6 +130,14 @@ test.describe('portfolio — list (/portfolio) — committed snapshot smoke', ()
 		const cards = page.locator('[data-portfolio-view="all"] > li');
 		await expect(cards.first()).toBeVisible();
 		await expect(page.locator('main')).toContainText('宇部高専キャンパスマップ');
+		await page.getByRole('link', { name: '映像を追加' }).click();
+		await expect(page).toHaveURL(/facets=develop(?:%2C|,)video/);
+		await expect(page.getByText(/絞り込み: 開発 \/ 映像/)).toBeVisible();
+		await page.goBack();
+		await expect(page).toHaveURL(/[?&]facets=develop(&|$)/);
+		await expect(page.getByRole('link', { name: '映像を追加' })).toBeVisible();
+		await page.goForward();
+		await expect(page.getByRole('link', { name: '映像を外す' })).toBeVisible();
 	});
 
 	test('Home hero CTA navigates to /portfolio', async ({ page }) => {
@@ -161,21 +167,74 @@ test.describe('portfolio — detail (/portfolio/$slug)', () => {
 		// so the assertion does not depend on local D1 seed rows. Its
 		// authored body renders the Markdown sections.
 		await page.goto('/portfolio/ugoita');
-		// Status 200 + canonical h1 + role + period + back link.
+		// Status 200 + canonical h1 + 担当 + 時期 metadata.
 		const h1 = page.locator('h1#portfolio-detail-heading');
 		await expect(h1).toBeVisible();
 		await expect(h1).toContainText('動いたっ');
 		await expect(
 			page.getByRole('definition').filter({ hasText: 'イラストのアニメーション制作' }),
 		).toBeVisible();
-		await expect(page.locator('dl dt:text("Period")')).toBeVisible();
-		await expect(page.locator('a:text("← Back to portfolio")')).toBeVisible();
+		await expect(page.locator('dl dt:text("時期")')).toBeVisible();
+		// Issue #1740 — the way back is the breadcrumb alone: no in-page
+		// back link, no rights notice and no review-state marker. The
+		// generated thumbnail still is gone; the selected video plays.
+		await expect(page.locator('nav[aria-label="パンくず"] a[href="/portfolio"]')).toHaveCount(1);
+		await expect(page.locator('main a[href="/portfolio"]')).toHaveCount(0);
+		await expect(page.locator('main [data-evidence-status]')).toHaveCount(0);
+		await expect(page.locator('main')).not.toContainText(
+			/権利情報 未確認|掲載は記録された公開判断/,
+		);
+		await expect(page.locator('main iframe[src*="vcUXmDwI7PQ"]')).toBeInViewport({ ratio: 0.5 });
 
 		// The authored body renders at least one section; empty
 		// sections are omitted.
 		const sections = page.locator('section[aria-labelledby^="portfolio-section-"]');
 		await expect(sections.first()).toBeVisible();
 	});
+
+	for (const width of [390, 1280]) {
+		test(`a video work opens its player without a preceding still at ${width}px`, async ({
+			page,
+		}) => {
+			await page.setViewportSize({ width, height: 900 });
+			await page.goto('/portfolio');
+			await page.getByTestId('analytics-consent-deny').click();
+			// 映像 view → search REEL → open REEL 2025.
+			await page.locator('nav[aria-label="見方 / Views"] a').filter({ hasText: '映像' }).click();
+			await expect(page).toHaveURL(/view=video/);
+			await page.getByRole('searchbox', { name: '作品名' }).fill('REEL');
+			await page.getByRole('button', { name: '検索', exact: true }).click();
+			await expect(page).toHaveURL(/q=REEL/);
+			const listUrl = page.url();
+			await page.locator('[data-portfolio-view] a[href="/portfolio/reel-2025"]').first().click();
+			await expect(page).toHaveURL(/\/portfolio\/reel-2025/);
+			// The selected video must be centre-visible WITHOUT any
+			// scroll: the deduplicated still and the removed notice no
+			// longer push it below the fold, and nothing may overlay
+			// its centre.
+			const player = page.locator('main iframe[src*="8erghVxQKgg"]');
+			await expect
+				.poll(() =>
+					player.evaluate((el) => {
+						const b = el.getBoundingClientRect();
+						return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2) === el;
+					}),
+				)
+				.toBe(true);
+			await expect(player).toBeInViewport({ ratio: 0.5 });
+			await expect(page.locator('main img[alt*="YouTubeサムネイル"]')).toHaveCount(0);
+			await expect(page.locator('main')).not.toContainText('YouTubeサムネイル');
+			// Back restores the filtered list exactly.
+			await page.goBack({ waitUntil: 'domcontentloaded' });
+			await expect(page).toHaveURL(listUrl);
+			// The breadcrumb parent is the keyboard way back to the list.
+			await page.goto('/portfolio/ugoita');
+			const parent = page.locator('nav[aria-label="パンくず"] a[href="/portfolio"]');
+			await expect(parent).toHaveCount(1);
+			await parent.press('Enter');
+			await expect(page).toHaveURL(/\/portfolio$/);
+		});
+	}
 
 	test('emits canonical / OGP / Twitter metadata derived from the loader', async ({ page }) => {
 		await page.goto('/portfolio/ugoita');

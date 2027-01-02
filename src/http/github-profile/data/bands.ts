@@ -522,6 +522,18 @@ export function bandText(
 	return `<text ${attrs}>${esc(content)}</text>`;
 }
 
+function unavailableBand(
+	spec: CanvasSpec,
+	T: Theme,
+	label: string,
+	offset = 0,
+): { svg: string; bottom: number } {
+	return {
+		svg: `<g data-profile-unavailable="">${bandText(spec, 'body', spec.margin, snap(spec, offset + 28), T.muted, label)}</g>`,
+		bottom: snap(spec, offset + 44),
+	};
+}
+
 // ---- cohesive 16×16 geometric icon family (iconography-system skill) ----
 // Single 1.6px rounded-stroke grammar across all metric and event marks.
 // Color stays on the geometric mark; accompanying text remains neutral ink (P2/C6).
@@ -917,15 +929,11 @@ function discordHeader(
 }
 
 function discordStamp(model: Band1Model): string {
-	return model.presenceObservedAt
-		? `Synced ${observedJst(model.presenceObservedAt)}`
-		: 'Never synced';
+	return model.presenceObservedAt ? `Synced ${observedJst(model.presenceObservedAt)}` : '';
 }
 
 function githubStamp(model: Band1Model): string {
-	return model.githubObservedAt
-		? `GitHub synced ${observedJst(model.githubObservedAt)}`
-		: 'GitHub never synced';
+	return model.githubObservedAt ? `GitHub synced ${observedJst(model.githubObservedAt)}` : '';
 }
 
 /** Resolve the right-column activity slot lines for EVERY Discord state
@@ -934,7 +942,7 @@ function githubStamp(model: Band1Model): string {
  *   - 2+ activities   → line 1 = primary, line 2 = secondary (+N more if >2)
  *   - online/idle/dnd with no activity → 'No active activity' (distinct from unobserved)
  *   - confirmed offline                → 'No live activity' (paired with 'DISCORD · Offline')
- *   - stale / unavailable / unknown    → 'Activity not observed'
+ *   - stale / unavailable / unknown    → empty (the header says 'Unobserved')
  * Always fits inside the fixed 2-row reservation so canvas height is
  * strictly invariant across states. */
 function resolveActivitySlot(
@@ -971,7 +979,7 @@ function resolveActivitySlot(
 	if (status === 'online' || status === 'idle' || status === 'dnd') {
 		return { active: false, lines: ['No active activity', ''] };
 	}
-	return { active: false, lines: ['Activity not observed', ''] };
+	return { active: false, lines: ['', ''] };
 }
 
 // ---- identity — §29.17–§29.19 single profile left + Discord activity & aux stats right ----
@@ -1054,7 +1062,7 @@ function identityBody(
 					anim: anim('rise', 0.38),
 				});
 			}
-		} else {
+		} else if (slot.lines[0]) {
 			// Single-line honest state optically centred inside the fixed
 			// activity zone — zero awkward void, clearly distinct from active.
 			const emptyY = y0 + 34; // 58
@@ -1156,7 +1164,7 @@ function identityBody(
 				anim: anim('rise', 0.38),
 			});
 		}
-	} else {
+	} else if (mSlot.lines[0]) {
 		d += bandText(
 			spec,
 			'label',
@@ -1227,10 +1235,10 @@ export function drawIdentitySection(
 	if (!accountStats) return mast;
 	let s = mast.svg;
 	let y = mast.bottom + SPACE.s10;
-	const vit = vitalsBody(spec, y, model.stats, T, skin, motion);
+	const vit = vitalsBody(spec, y, model.stats, T, skin, motion, true);
 	s += vit.svg;
 	y = vit.bottom + SPACE.s10;
-	const langs = langsBody(spec, y, model.stats, T, motion, motion ? 0.9 : 0);
+	const langs = langsBody(spec, y, model.stats, T, motion, motion ? 0.9 : 0, true);
 	s += langs.svg;
 	return { svg: s, bottom: langs.bottom };
 }
@@ -1388,7 +1396,7 @@ function streakInstrument(ctx: GaugeCtx, x: number, y0: number, st: BandStats): 
 	s += gaugeMeter(spec, x, meterY, meterW, 6, frac, skin.sem('orange'), T, ctx.motion, 0.3, 1.6);
 	const meterCap =
 		streak === null
-			? 'streak unmeasured'
+			? ''
 			: longest !== null && longest > 0
 				? `of ${longest.toLocaleString('en-US')}d longest`
 				: 'of longest —';
@@ -1504,7 +1512,7 @@ function contributionsInstrument(ctx: GaugeCtx, x: number, y0: number, st: BandS
 			tx,
 			rcy + 15,
 			T.muted,
-			st.rankInputs || pct !== null ? 'weighted standing' : 'inputs unmeasured',
+			st.rankInputs || pct !== null ? 'weighted standing' : '',
 			{ anim: anim('fade', 0.64) },
 		);
 	}
@@ -1521,7 +1529,27 @@ function vitalsBody(
 	T: Theme,
 	skin: Skin,
 	motion: boolean,
+	embedded = false,
 ): { svg: string; bottom: number } {
+	if (
+		[
+			st.currentStreak,
+			st.longestStreak,
+			st.totalContributions,
+			st.contributionsY1,
+			st.rankLevel,
+			st.rankPercentile,
+			st.rankInputs,
+			st.totalCommits,
+			st.totalPRs,
+			st.totalIssues,
+			st.totalStars,
+			st.participatedRepos,
+			st.participatedStars,
+		].every((value) => value === null || value === undefined)
+	) {
+		return unavailableBand(spec, T, 'GitHub statistics unavailable', embedded ? y0 : 0);
+	}
 	const ctx = gaugeCtx(spec, T, skin, motion);
 	const TT = typeTable(spec);
 	const m = spec.margin;
@@ -1644,7 +1672,7 @@ function vitalsBody(
 		tabular: true,
 		anim: ctx.anim('fade', 0.62),
 	});
-	const subTxt = st.rankInputs || pct !== null ? 'weighted standing' : 'inputs unmeasured';
+	const subTxt = st.rankInputs || pct !== null ? 'weighted standing' : '';
 	s += bandText(spec, 'caption', rankX, rcy + 21, T.muted, subTxt, {
 		anim: ctx.anim('fade', 0.66),
 	});
@@ -1882,6 +1910,7 @@ function langsBody(
 	T: Theme,
 	motion: boolean,
 	delay: number,
+	embedded = false,
 ): { svg: string; bottom: number } {
 	const m = spec.margin;
 	const scopes: { label: string; langs: readonly BandLang[]; primary: boolean }[] = [];
@@ -1897,12 +1926,7 @@ function langsBody(
 		scopes.push({ label: 'PARTICIPATED', langs: part, primary: scopes.length === 0 });
 
 	if (scopes.length === 0) {
-		return {
-			svg: bandText(spec, 'body', m, snap(spec, y0 + 20), T.faint, 'language data unavailable', {
-				anim: motion ? { role: 'fade', delay } : undefined,
-			}),
-			bottom: snap(spec, y0 + 36),
-		};
+		return unavailableBand(spec, T, 'Language breakdown unavailable', embedded ? y0 : 0);
 	}
 
 	const FOOTER = 'share of repository language bytes';
@@ -2391,16 +2415,20 @@ function sourceWarn(model: Band2Model): string {
 	const bad = model.sourceStatus
 		? [model.sourceStatus.public, model.sourceStatus.private].filter((v) => v !== 'ok')
 		: [];
-	return bad.length > 0 ? ` · source ${bad.join(' + ')} not ok` : '';
+	return bad.length > 0 ? ' · partial data' : '';
 }
 
 /** Head meta for the activity surface — window + observation. On
- * mobile the degraded-source warning is NOT appended (it would
- * overflow into the title). */
+ * mobile a degraded source replaces the timestamp with 'partial
+ * data' (the full stamp would overflow into the title). */
 export function activityHeadMeta(model: Band2Model, mobile: boolean): string {
-	return mobile
-		? `30d · ${observedJst(model.observedAt).replace(' · ', ' ')}`
-		: `last ${model.windowDays} days · observed ${observedJst(model.observedAt)}${sourceWarn(model)}`;
+	const warn = sourceWarn(model);
+	if (mobile) {
+		return warn !== ''
+			? `30d${warn}`
+			: `30d · ${observedJst(model.observedAt).replace(' · ', ' ')}`;
+	}
+	return `last ${model.windowDays} days · observed ${observedJst(model.observedAt)}${warn}`;
 }
 
 /** Pulse header caption — bucket scale + peak bucket size, anchored
@@ -2429,8 +2457,11 @@ function activityBody(
 	T: Theme,
 	skin: Skin,
 	y0: number,
-	opts: { sectioned?: boolean; motion?: boolean },
+	opts: { sectioned?: boolean; motion?: boolean; embedded?: boolean },
 ): { svg: string; bottom: number } {
+	if (!model.snapshotAvailable) {
+		return unavailableBand(spec, T, 'Activity unavailable', opts.embedded ? y0 : 0);
+	}
 	const ctx = gaugeCtx(spec, T, skin, opts.motion === true);
 	const { motion } = ctx;
 	const m = spec.margin;
@@ -2438,17 +2469,6 @@ function activityBody(
 	const mobile = spec.mobile;
 	const sectioned = opts.sectioned === true;
 	let s = '';
-
-	if (!model.snapshotAvailable) {
-		const emptyMsg = mobile
-			? 'no activity snapshot published yet'
-			: 'no activity snapshot — the sync pipeline has not published data';
-		s += bandText(spec, 'body', spec.width / 2, snap(spec, y0 + 40), T.faint, emptyMsg, {
-			anchor: 'middle',
-			anim: motion ? { role: 'fade', delay: 0.1 } : undefined,
-		});
-		return { svg: s, bottom: snap(spec, y0 + 80) };
-	}
 
 	let headY = y0;
 	if (!sectioned) {
@@ -2546,7 +2566,7 @@ export function drawActivitySection(
 ): { svg: string; bottom: number } {
 	const spec = canvasSpec(model.mobile);
 	const skin = skinFor(model.theme);
-	return activityBody(spec, model, skin.T, skin, y0, opts);
+	return activityBody(spec, model, skin.T, skin, y0, { ...opts, embedded: true });
 }
 
 export function renderBand2Svg(model: Band2Model, opts: { grid?: boolean } = {}): string {

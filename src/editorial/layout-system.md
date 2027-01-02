@@ -143,6 +143,13 @@ a dedicated index route) unless the page's obligation IS the index
 not be hidden" survives as a rule — on the index route, not on every
 page that mentions the collection.
 
+Reaction totals are controls, not a curated content list. Show every
+recorded emoji and count immediately on all five reaction surfaces;
+wrap whole chips without shrinking them or adding an expansion step
+(#1813).
+
+#1740: Start with the visitor's decision, not interface inventory. Before reading implementation verdicts, follow whole journeys on desktop and mobile. Compare removing each element with keeping it: retain distinct recovery, direct entry, accessible alternatives, credits and safety. Test both omissions and unnecessary additions that still pass local checks. Show changed decisions with actual before/after images and actions on the existing release PR; partial tests never imply overall acceptance.
+
 ## 3. Section anatomy
 
 ```text
@@ -379,7 +386,9 @@ would subtract the gutter again on small screens.
 
 `PageSection` uses the reading measure by default. Set
 `containerVariant="wide"` for gallery sections. `PageClosing` restores
-the reading measure for reactions and the notice. Use `measuredByParent`
+the reading measure for secondary page actions, not a mandatory privacy paragraph.
+Keep reaction storage information with the action and analytics with its own settings.
+Use `measuredByParent`
 when a grid or a footer already provides that column. See
 [page coordinates](../../docs/domain/surface/page-coordinates.md).
 

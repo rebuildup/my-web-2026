@@ -7,8 +7,8 @@ import { PageClosing } from '../../editorial/primitives/blocks/PageClosing.tsx';
 import { PAGE_CANVAS_GRID, spaceRamp4to6 } from '../../editorial/primitives/layout/Flow.tsx';
 import { noteSansSm } from '../../editorial/primitives/type/shared-styles.ts';
 import { composeSocialCard } from '../../editorial/share';
-import { PrivacyNoticeCompact } from '../../home/privacy/compact.tsx';
 import { loadPageReactions } from '../../home/public.ts';
+import { PageShareRow } from '../../home/reactions/controls/share.tsx';
 import { PageReactions } from '../../home/reactions/widget.tsx';
 import {
 	CatalogueUnavailable,
@@ -25,7 +25,10 @@ import {
 	projectsForView,
 	readCatalogue,
 } from '../../portfolio/components/gallery/contract.ts';
-import type { PortfolioView } from '../../portfolio/components/gallery/contract.ts';
+import type {
+	PortfolioSearch,
+	PortfolioView,
+} from '../../portfolio/components/gallery/contract.ts';
 import { rememberWork, resumeWork } from '../../portfolio/components/gallery/return.ts';
 import {
 	AllGallery,
@@ -108,11 +111,22 @@ function PortfolioPage({ children }: { children: ReactNode }) {
  * a failed catalogue still ends the page on the shared measure.
  */
 function PortfolioClosing() {
-	const { reactions } = Route.useLoaderData();
+	const { catalogue, reactions } = Route.useLoaderData();
+	const search = Route.useSearch();
+	// The closing band's share row distributes the whole visible list,
+	// so it stays only while the catalogue actually rendered one
+	// unfiltered page of works: a failed read has nothing to share, and
+	// a narrowed result is shared from the result side instead, next to
+	// the works it describes — never beside the whole-list reactions.
+	// The reaction target stays the whole list either way.
+	const view = catalogue ? portfolioViewState(catalogue.projects, search) : null;
+	const share =
+		view && !view.hasNarrowing && view.items.length > 0 ? { label: '表示中の一覧を共有' } : null;
 	return (
 		<PageClosing
-			reactions={<PageReactions target={PORTFOLIO_REACTIONS_TARGET} data={reactions} />}
-			notice={<PrivacyNoticeCompact />}
+			reactions={
+				<PageReactions target={PORTFOLIO_REACTIONS_TARGET} data={reactions} share={share} />
+			}
 		/>
 	);
 }
@@ -145,16 +159,11 @@ function PortfolioRoute() {
 			</PortfolioPage>
 		);
 	}
-	const activeFacets = parseFacets(search.facets);
-	const filtered = projectsForView(catalogue.projects, 'all', activeFacets, search.q);
+	const state = portfolioViewState(catalogue.projects, search);
+	const { activeFacets, filtered, pageCount, page, items } = state;
 	const counts = new Map<PortfolioView, number>();
 	for (const candidate of PORTFOLIO_VIEWS)
 		counts.set(candidate, projectsForView(filtered, candidate).length);
-	const inView = projectsForView(filtered, view);
-	const pageSize = pageSizeForView(view);
-	const pageCount = pageCountFor(inView.length, pageSize);
-	const page = clampPage(search.page, pageCount);
-	const items = pageSlice(inView, page, pageSize);
 	return (
 		<PortfolioPage>
 			<div
@@ -169,11 +178,14 @@ function PortfolioRoute() {
 				<ViewHeading
 					search={search}
 					activeFacets={activeFacets}
+					resultCount={state.resultCount}
+					partial={catalogue.partial}
 					onQuery={(q) => {
 						void navigate({ search: { ...search, q, page: undefined } });
 					}}
-				/>
-				<ViewEntries active={view} counts={counts} partial={catalogue.partial} />
+				>
+					<ViewEntries active={view} counts={counts} partial={catalogue.partial} />
+				</ViewHeading>
 				{catalogue.partial ? (
 					<p className={css(noteSansSm, { margin: '0' })} data-portfolio-partial="">
 						作品をすべて読み込めませんでした。件数は表示できた範囲です。{' '}
@@ -200,10 +212,50 @@ function PortfolioRoute() {
 						{view === 'video' ? <VideoGallery projects={items} /> : null}
 						{view === 'design' ? <DesignGallery projects={items} /> : null}
 						<Pager page={page} pageCount={pageCount} />
+						{state.hasNarrowing ? <ResultShare /> : null}
 					</>
 				)}
 			</div>
 		</PortfolioPage>
+	);
+}
+
+/**
+ * The one pipeline both the gallery and the share decision read:
+ * narrow by facets/query, pick the view, clamp the page, slice the
+ * items on show. Display and share never re-derive this separately —
+ * a second implementation could disagree about what "the result" is.
+ */
+function portfolioViewState(projects: readonly PortfolioProject[], search: PortfolioSearch) {
+	const view = search.view ?? 'all';
+	const activeFacets = parseFacets(search.facets);
+	const filtered = projectsForView(projects, 'all', activeFacets, search.q);
+	const inView = projectsForView(filtered, view);
+	const pageSize = pageSizeForView(view);
+	const pageCount = pageCountFor(inView.length, pageSize);
+	const page = clampPage(search.page, pageCount);
+	return {
+		activeFacets,
+		filtered,
+		resultCount: inView.length,
+		pageCount,
+		page,
+		items: pageSlice(inView, page, pageSize),
+		hasNarrowing: Boolean(activeFacets.length || search.q),
+	};
+}
+
+/**
+ * The share disclosure for a narrowed result, placed on the result
+ * side — inside the catalogue, under the works it distributes — so it
+ * never reads as a second whole-list control beside the reactions.
+ */
+function ResultShare() {
+	return (
+		<details className={css({ justifySelf: 'end', minWidth: '0' })}>
+			<summary className={css(noteSansSm, { cursor: 'pointer' })}>絞り込み結果を共有</summary>
+			<PageShareRow />
+		</details>
 	);
 }
 

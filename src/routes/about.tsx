@@ -7,7 +7,6 @@ import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx
 import { PageClosing } from '../editorial/primitives/blocks/PageClosing.tsx';
 import { composeSocialCard } from '../editorial/share';
 import { PersonJsonLd } from '../editorial/structured-data';
-import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
 import { ProfileIcon } from '../home/profile-icon.tsx';
 import { loadPageReactions } from '../home/public.ts';
 import { PageReactions } from '../home/reactions/widget.tsx';
@@ -119,10 +118,7 @@ function AboutRoute() {
 			<BreadcrumbJsonLd />
 			<PersonJsonLd facts={personFactsFromAbout(data)} />
 			<AboutPage data={data} portrait={<ProfileIcon />} />
-			<PageClosing
-				reactions={<PageReactions target={ABOUT_REACTIONS_TARGET} data={reactions} />}
-				notice={<PrivacyNoticeCompact />}
-			/>
+			<PageClosing reactions={<PageReactions target={ABOUT_REACTIONS_TARGET} data={reactions} />} />
 		</>
 	);
 }

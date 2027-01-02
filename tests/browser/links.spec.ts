@@ -18,10 +18,10 @@ for (const path of ['/', '/contact', '/links'] as const) {
 		if (!response) throw new Error('Expected the initial HTML');
 		const source = await response.text();
 		if (path === '/') {
-			// Home links ONE chooser to /contact; the two identical X marks
-			// it replaced could not say which account each opened (#1788).
-			// Parse the SSR document once — evaluating after the SPA
-			// click-throughs below can race a navigation.
+			// Home links the owner's accounts directly again (#1813):
+			// the hero carries three, the footer five — no /contact
+			// chooser. Parse the SSR document once — evaluating after
+			// client-side work below can race a navigation.
 			const parsed = await page.evaluate(
 				({ source, selectors }) =>
 					Object.fromEntries(
@@ -42,38 +42,38 @@ for (const path of ['/', '/contact', '/links'] as const) {
 					selectors: ['nav[aria-label="SNS"]', 'nav[aria-label="SNS・ショップ"]'],
 				},
 			);
-			for (const selector of ['nav[aria-label="SNS"]', 'nav[aria-label="SNS・ショップ"]']) {
+			const expectedHrefs: Record<string, readonly string[]> = {
+				'nav[aria-label="SNS"]': [
+					'https://x.com/361do_sleep',
+					'https://x.com/361do_design',
+					'https://github.com/rebuildup',
+				],
+				'nav[aria-label="SNS・ショップ"]': [
+					'https://x.com/361do_sleep',
+					'https://x.com/361do_design',
+					'https://github.com/rebuildup',
+					'https://www.youtube.com/@361do_sleep',
+					'https://361do.booth.pm/',
+				],
+			};
+			const accounts = profiles.slice(0, 2);
+			for (const [selector, hrefs] of Object.entries(expectedHrefs)) {
 				const html = parsed[selector] ?? [];
-				expect(html.filter((a) => a.href === '/contact')).toHaveLength(1);
-				expect(html.find((a) => a.href === '/contact')?.label).toMatch(/^X/);
-				expect(html.filter((a) => a.href?.startsWith('https://x.com/'))).toHaveLength(0);
-
 				const group = page.locator(selector);
 				await expect(group).toBeVisible();
-				const hrefs = selector.includes('ショップ')
-					? [
-							'/contact',
-							'https://github.com/rebuildup',
-							'https://www.youtube.com/@361do_sleep',
-							'https://361do.booth.pm/',
-						]
-					: ['/contact', 'https://github.com/rebuildup'];
+				// SSR order and hydrated order agree, and neither nav
+				// detours through /contact.
 				expect(html.map((a) => a.href)).toEqual(hrefs);
 				expect(
 					await group.locator('a').evaluateAll((nodes) => nodes.map((a) => a.getAttribute('href'))),
 				).toEqual(hrefs);
-				const chooser = group.getByRole('link', { name: /^X/ });
-				await expect(chooser).toHaveCount(1);
-				await expect(chooser).toHaveAttribute('href', '/contact');
-				await expect(chooser).toHaveAccessibleName(/アカウントを選択/);
-				await chooser.click();
-				await expect(page).toHaveURL(/\/contact$/);
-				for (const [, href] of profiles.slice(0, 2)) {
-					const profile = page.locator(`main a[href="${href}"]`);
-					await expect(profile).toHaveCount(1);
-					await expect(profile).toBeVisible();
+				expect(html.filter((a) => a.href === '/contact')).toHaveLength(0);
+				for (const [name, href] of accounts) {
+					expect(html.find((a) => a.href === href)?.label).toContain(name);
+					const link = group.locator(`a[href="${href}"]`);
+					await expect(link).toHaveAccessibleName(new RegExp(name));
+					await expect(link).toHaveAttribute('target', '_blank');
 				}
-				await page.goBack();
 			}
 			return;
 		}
@@ -128,30 +128,35 @@ for (const { width, enlarged } of [
 
 		if (!enlarged) {
 			const heroNav = page.locator('header nav[aria-label="SNS"]');
-			await expect(heroNav.locator('svg')).toHaveCount(2);
+			await expect(heroNav.locator('svg')).toHaveCount(5);
 			const heroLinks = heroNav.getByRole('link');
-			await expect(heroLinks).toHaveCount(2);
-			await expect(heroLinks.nth(0)).toHaveAttribute('href', '/contact');
-			await expect(heroLinks.nth(0)).toHaveAccessibleName('X アカウントを選択');
-			await expect(heroLinks.nth(1)).toHaveAttribute('href', 'https://github.com/rebuildup');
-			await expect(heroLinks.nth(1)).toHaveAccessibleName('GitHub rebuildup');
-			for (const icon of await heroNav.locator('svg').all()) {
-				await expect(icon).toHaveCSS('width', '20px');
-				await expect(icon).toHaveCSS('height', '20px');
-			}
+			await expect(heroLinks).toHaveCount(3);
+			await expect(heroLinks.nth(0)).toHaveAttribute('href', 'https://x.com/361do_sleep');
+			await expect(heroLinks.nth(0)).toHaveAccessibleName(/^X（開発・技術）/);
+			await expect(heroLinks.nth(1)).toHaveAttribute('href', 'https://x.com/361do_design');
+			await expect(heroLinks.nth(1)).toHaveAccessibleName(/^X（映像・デザイン）/);
+			await expect(heroLinks.nth(0).locator('[data-account-purpose="development"]')).toHaveCount(1);
+			await expect(heroLinks.nth(1).locator('[data-account-purpose="video"]')).toHaveCount(1);
+			await expect(heroLinks.nth(2)).toHaveAttribute('href', 'https://github.com/rebuildup');
+			await expect(heroLinks.nth(2)).toHaveAccessibleName('GitHub rebuildup');
+			await expect(heroLinks.nth(0).locator('svg').first()).toHaveCSS('width', '16px');
+			await expect(heroLinks.nth(1).locator('svg').first()).toHaveCSS('width', '16px');
+			await expect(heroLinks.nth(2).locator('svg')).toHaveCSS('width', '20px');
 		}
 
 		const footer = page.locator('main footer');
 		const socials = footer.getByRole('navigation', { name: 'SNS・ショップ' }).getByRole('link');
-		await expect(socials).toHaveCount(4);
+		await expect(socials).toHaveCount(5);
 		const controls = await socials.evaluateAll((links) =>
 			links.map((link) => {
 				const box = link.getBoundingClientRect();
 				const icon = link.querySelector('svg')?.getBoundingClientRect();
 				return {
+					href: link.getAttribute('href'),
 					x: box.x,
 					y: box.y,
 					right: box.right,
+					bottom: box.bottom,
 					width: box.width,
 					height: box.height,
 					iconX: icon?.x,
@@ -164,33 +169,59 @@ for (const { width, enlarged } of [
 			}),
 		);
 		for (const control of controls) {
+			// Every target keeps its 40px height inside the viewport,
+			// wrapped rows included — and no two targets overlap.
+			expect(control.height).toBe(40);
+			expect(control.x).toBeGreaterThanOrEqual(0);
+			expect(control.right).toBeLessThanOrEqual(width);
+			expect(control.title).toBe(control.label);
+			expect(control.label).toMatch(/\S+\s+\S+/);
+		}
+		for (const [index, a] of controls.entries()) {
+			for (const b of controls.slice(index + 1)) {
+				const overlaps = a.x < b.right && b.x < a.right && a.y < b.bottom && b.y < a.bottom;
+				expect(overlaps).toBe(false);
+			}
+		}
+		const xControls = controls.filter((control) => control.href?.includes('x.com'));
+		const iconOnly = controls.filter((control) => !control.href?.includes('x.com'));
+		expect(xControls).toHaveLength(2);
+		expect(iconOnly).toHaveLength(3);
+		for (const control of xControls) {
+			expect(control.text).toBe('');
+			expect(control.width).toBe(40);
+			expect(control.iconSize).toEqual([16, 16]);
+		}
+		for (const control of iconOnly) {
 			expect([control.width, control.height]).toEqual([40, 40]);
-			expect(control.y).toBe(controls[0].y);
-			expect(control.iconY).toBe(controls[0].iconY);
 			expect(control.iconSize).toEqual([20, 20]);
 			// Icons sit centred in the 40px target and carry no visible text.
 			expect(Math.abs((control.iconX ?? 0) + 10 - (control.x + 20))).toBeLessThanOrEqual(1);
+			expect(Math.abs((control.iconY ?? 0) + 10 - (control.y + 20))).toBeLessThanOrEqual(1);
 			expect(control.text).toBe('');
-			expect(control.title).toBe(control.label);
-			expect(control.label).toMatch(/\S+\s+\S+/);
-			expect(control.x).toBeGreaterThanOrEqual(0);
-			expect(control.right).toBeLessThanOrEqual(width);
 		}
 		// Both rects in one evaluation — the suspended counter tile can
 		// swap in between separate boundingBox() calls and move the row.
-		const identityRects = await footer.locator('a[href="/"]').evaluateAll((links) =>
-			links.map((link) => {
-				const box = link.getBoundingClientRect();
-				return {
-					label: link.getAttribute('aria-label'),
-					x: box.x,
-					y: box.y,
-					width: box.width,
-					height: box.height,
-				};
-			}),
-		);
-		const avatar = identityRects.find((box) => box.label === 'ホーム');
+		await expect(footer.locator('a[href="/"]')).toHaveCount(1);
+		const identityRects = await footer
+			.locator('[data-footer-avatar], a[href="/"]')
+			.evaluateAll((links) =>
+				links.map((link) => {
+					const box = link.getBoundingClientRect();
+					return {
+						label: link.hasAttribute('data-footer-avatar')
+							? 'avatar'
+							: link.getAttribute('aria-label'),
+						x: box.x,
+						y: box.y,
+						width: box.width,
+						height: box.height,
+					};
+				}),
+			);
+		await expect(footer.locator('[data-footer-avatar]')).toHaveAttribute('aria-hidden', 'true');
+		await expect(footer.locator('[data-footer-avatar] > svg')).toHaveCount(1);
+		const avatar = identityRects.find((box) => box.label === 'avatar');
 		const owner = identityRects.find((box) => box.label === 'samuido');
 		if (!avatar || !owner) throw new Error('Expected the footer avatar and owner link');
 		expect([avatar.width, avatar.height]).toEqual(width < 768 ? [48, 48] : [64, 64]);
@@ -206,7 +237,12 @@ for (const { width, enlarged } of [
 		expect(new Set(columns).size).toBe(2);
 		const counter = footer.getByTestId('home-access-tile');
 		await expect(counter).toBeVisible();
-		await expect(counter.getByText('アクセス数', { exact: true })).toBeVisible();
+		// The compact strip is a named figure led by the visibility
+		// glyph — the accessible name carries アクセス数, no text label.
+		await expect(counter).toHaveRole('figure');
+		await expect(counter).toHaveAccessibleName('アクセス数');
+		await expect(counter.locator('svg').first()).toBeVisible();
+		await expect(counter.getByText('アクセス数', { exact: true })).toHaveCount(0);
 
 		const github = page.locator('#github');
 		const heading = github.getByRole('heading', { level: 2, name: 'GitHub', exact: true });
@@ -278,16 +314,25 @@ test.describe('links — /links inventory', () => {
 		const res = await page.goto('/links');
 		expect(res?.status()).toBe(200);
 
-		await expect(page.locator('h1')).toHaveText('リンク集');
+		await expect(page.locator('h1')).toHaveText('samuidoのリンク集');
+		await expect(page.locator('main a[href="https://x.com/361do_sleep"]')).toContainText(
+			'@361do_sleep',
+		);
+		await expect(page.locator('main a[href="https://x.com/361do_design"]')).toContainText(
+			'@361do_design',
+		);
+		await expect(
+			page.locator('main a[href="https://x.com/361do_sleep"] [data-account-purpose="development"]'),
+		).toHaveCount(1);
+		await expect(
+			page.locator('main a[href="https://x.com/361do_design"] [data-account-purpose="video"]'),
+		).toHaveCount(1);
 
-		// Every declared group renders its rows. The group identity is
-		// `aria-labelledby` on the section, which both presentations
-		// share: the featured on-site row (`SiteCardRow`) and the
-		// external ledger (`LinkGroupSection`, which also carries a
-		// `data-testid` on its `<ul>`). Reading the section keeps the
-		// assertion working for whichever presentation owns the group.
-		for (const group of ['site', 'accounts', 'development', 'games']) {
-			const section = page.locator(`section[aria-labelledby="links-group-${group}"]`);
+		for (const group of ['accounts', 'development', 'games']) {
+			const section =
+				group === 'accounts'
+					? page.locator('section[aria-label="アカウント"]')
+					: page.locator(`section[aria-labelledby="links-group-${group}"]`);
 			await expect(section).toBeVisible();
 			expect(await section.locator('li').count()).toBeGreaterThan(0);
 		}
@@ -323,10 +368,8 @@ test.describe('links — /links inventory', () => {
 		const body = await page.locator('body').innerText();
 		expect(body).not.toMatch(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}/);
 		expect(await page.locator('form').count()).toBe(0);
-		// Contact-shaped requests route to /contact, not to an address.
 		const contact = page.locator('main a[href="/contact"]');
-		await expect(contact).toHaveCount(1);
-		await expect(contact).toContainText('お問い合わせ');
+		await expect(contact).toHaveCount(0);
 		// Issue #1781 — /commission is unpublished this release; the
 		// directory must not link a visitor to a 404.
 		await expect(page.locator('main a[href="/commission"]')).toHaveCount(0);
@@ -339,6 +382,7 @@ test.describe('links — /links inventory', () => {
 			'https://rebuildup.dev/links',
 		);
 		await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'website');
+		await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', /samuido/);
 		await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
 			'content',
 			'https://rebuildup.dev/links',

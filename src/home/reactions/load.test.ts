@@ -262,7 +262,14 @@ describe('reactions are optional page content (#1741)', () => {
 			enabled: true,
 			aggregates: [chip],
 			viewer_reactions: [selected],
+			hasActor: true,
 		});
+		const withActor = await read(
+			async () => Response.json({ target_key: target, aggregates: [], viewer_reactions: [] }),
+			visitor,
+		);
+		expect(withActor).toMatchObject({ enabled: true, hasActor: true, viewer_reactions: [] });
+		expect(JSON.stringify(withActor)).not.toContain(visitor.slice('mw_actor_id='.length));
 	});
 
 	it('keeps a real zero after the same service recovers', async () => {
@@ -271,7 +278,11 @@ describe('reactions are optional page content (#1741)', () => {
 			.mockResolvedValueOnce(new Response('private failure', { status: 503 }))
 			.mockResolvedValueOnce(Response.json({ target_key: target, aggregates: [] }));
 		await expect(read(fetcher)).resolves.toEqual(unavailable);
-		await expect(read(fetcher)).resolves.toEqual({ ...unavailable, enabled: true });
+		await expect(read(fetcher)).resolves.toEqual({
+			...unavailable,
+			enabled: true,
+			hasActor: false,
+		});
 	});
 
 	it('bounds requests even if the transport ignores abort', async () => {

@@ -593,6 +593,7 @@
 					"src/editorial/primitives/media/Symbol.tsx",
 					"src/home/chrome/mark.tsx",
 					"src/home/reactions/controls/share.tsx",
+					"src/home/reactions/widget.tsx",
 					"src/http/github-profile/data/bands.ts",
 					"src/http/github-profile/data/status.ts",
 					"src/http/github-profile/render/card.ts",
@@ -2365,6 +2366,7 @@
 				"kind": "external",
 				"id": false,
 				"files": [
+					"src/portfolio/data/exhibit.ts",
 					"src/portfolio/notion/snapshot.json"
 				]
 			},
@@ -2494,6 +2496,7 @@
 					"src/portfolio/publication/0.26.0/manifest.json",
 					"src/portfolio/publication/0.26.1/manifest.json",
 					"src/portfolio/publication/0.26.10/manifest.json",
+					"src/portfolio/publication/0.26.11/manifest.json",
 					"src/portfolio/publication/0.26.2/manifest.json",
 					"src/portfolio/publication/0.26.3/manifest.json",
 					"src/portfolio/publication/0.26.4/manifest.json",
@@ -2552,6 +2555,7 @@
 					"src/portfolio/publication/0.26.0/manifest.json",
 					"src/portfolio/publication/0.26.1/manifest.json",
 					"src/portfolio/publication/0.26.10/manifest.json",
+					"src/portfolio/publication/0.26.11/manifest.json",
 					"src/portfolio/publication/0.26.2/manifest.json",
 					"src/portfolio/publication/0.26.3/manifest.json",
 					"src/portfolio/publication/0.26.4/manifest.json",
@@ -3342,6 +3346,15 @@
 				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
+				]
+			},
+			{
+				"url": "https://www.youtube.com/watch?v=",
+				"host": "www.youtube.com",
+				"kind": "external",
+				"id": false,
+				"files": [
+					"src/portfolio/media/facade.ts"
 				]
 			},
 			{

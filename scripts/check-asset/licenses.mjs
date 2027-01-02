@@ -49,16 +49,17 @@
  *   info  → the state itself (`unreviewed`, `provider-terms`), recorded
  *           so a reader of the report sees why a status is what it is.
  *
- * Fail-visible (ADR-0019 §2.1 / §2.3)
- * -----------------------------------
- * An unreviewed asset does NOT fail this gate: the owner decides what
- * is published, and the repository records that decision in
- * `quality/licensing/license-publication.json`. What DOES fail is
- * hiding the state: every publication the decision covers must declare
- * where its "unreviewed" status is shown (`L022`), and the gate checks
- * that the named source file really carries that marker. The gate is
- * therefore fail-visible, not fail-open: silence about the state is an
- * error, the state itself is not.
+ * Fail-visible (ADR-0019 §2.1 / §2.3, decision schema v2)
+ * ------------------------------------------------------
+ * Publication eligibility and the rights-review state are SEPARATE
+ * records: `quality/licensing/license-publication.json` carries the
+ * owner's decision (who, when, in which words, which issue) and each
+ * scoped publication's explicit `evidenceStatus` — the public surface
+ * no longer transcribes the review state at all. What DOES fail is a
+ * decision that cannot be verified: its `source` must name a document
+ * inside the repository that actually records the quote and the issue
+ * (`L022`). The state itself is not an error; a fabricated or
+ * unfalsifiable authority is.
  *
  * Properties that make the output safe to paste into a PR
  * ---------------------------------------------------------
@@ -93,8 +94,16 @@
  */
 
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, extname, join, posix, relative, resolve } from 'node:path';
+import {
+	existsSync,
+	mkdirSync,
+	readFileSync,
+	readdirSync,
+	realpathSync,
+	statSync,
+	writeFileSync,
+} from 'node:fs';
+import { dirname, extname, isAbsolute, join, posix, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { evaluateAssetInventory, summarizeAssetReview } from '../../src/legal/contract.ts';
@@ -111,12 +120,15 @@ export const RECORD_RELATIVE_PATH = 'quality/licensing/license-inventory.json';
  *
  * It lives in the repository, not in an environment variable, because a
  * flag that can be flipped at run time is not a decision — it is a
- * switch. The file records WHO decided, WHEN, in WHICH words, and
- * WHERE the "unreviewed" status is shown for every publication the
- * decision covers.
+ * switch. The file records WHO decided, WHEN, in WHICH words, under
+ * WHICH issue, and — per scoped publication — the explicit
+ * `evidenceStatus`. Publication eligibility and the rights-review
+ * state are separate facts (schema v2): the decision authorises the
+ * publication; `evidenceStatus` says the rights are still unreviewed.
+ * Neither is inferred from the other.
  */
 export const PUBLICATION_DECISION_RELATIVE_PATH = 'quality/licensing/license-publication.json';
-export const PUBLICATION_DECISION_SCHEMA = 'asset-license-publication-decision.v1';
+export const PUBLICATION_DECISION_SCHEMA = 'asset-license-publication-decision.v2';
 
 /**
  * Read the owner's publication decision.
@@ -127,34 +139,33 @@ export const PUBLICATION_DECISION_SCHEMA = 'asset-license-publication-decision.v
  * decision that cannot be read cannot authorise a publication.
  */
 export function readPublicationDecision(root, relativePath = PUBLICATION_DECISION_RELATIVE_PATH) {
+	const empty = {
+		present: false,
+		publishesUnreviewed: false,
+		issue: null,
+		quote: null,
+		source: null,
+		publications: [],
+		problems: [],
+	};
 	const full = join(root, relativePath);
 	if (!existsSync(full)) {
-		return {
-			present: false,
-			publishesUnreviewed: false,
-			source: null,
-			publications: [],
-			problems: [],
-		};
+		return empty;
 	}
 	let value;
 	try {
 		value = JSON.parse(readFileSync(full, 'utf8'));
 	} catch {
 		return {
+			...empty,
 			present: true,
-			publishesUnreviewed: false,
-			source: null,
-			publications: [],
 			problems: ['decision file is not valid JSON'],
 		};
 	}
 	if (typeof value !== 'object' || value === null || Array.isArray(value)) {
 		return {
+			...empty,
 			present: true,
-			publishesUnreviewed: false,
-			source: null,
-			publications: [],
 			problems: ['decision file is not an object'],
 		};
 	}
@@ -171,15 +182,30 @@ export function readPublicationDecision(root, relativePath = PUBLICATION_DECISIO
 	if (typeof value.quote !== 'string' || value.quote.trim().length === 0) {
 		problems.push("decision quote must carry the owner's own words");
 	}
+	if (typeof value.issue !== 'string' || !/^#\d+$/.test(value.issue)) {
+		problems.push('decision issue must be "#<number>"');
+	}
 	if (typeof value.source !== 'string' || value.source.trim().length === 0) {
 		problems.push('decision source must name the document that records the decision');
 	}
+	if (value.decision !== 'publish-unreviewed') {
+		problems.push('decision must be "publish-unreviewed"');
+	}
 	if (!Array.isArray(value.publications)) {
 		problems.push('decision publications must be an array');
+	} else if (value.ownerConfirmation === 'confirmed' && value.publications.length === 0) {
+		// A confirmed decision that scopes nothing authorises nothing —
+		// an empty scope is a malformed record, not a narrow one.
+		problems.push(
+			'decision publications must name at least one publication when the decision is confirmed',
+		);
 	}
 	const publications = [];
 	const seen = new Set();
-	for (const [index, entry] of (value.publications ?? []).entries()) {
+	for (const [index, entry] of (Array.isArray(value.publications)
+		? value.publications
+		: []
+	).entries()) {
 		const at = `publications[${index}]`;
 		if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) {
 			problems.push(`${at} is not an object`);
@@ -191,34 +217,37 @@ export function readPublicationDecision(root, relativePath = PUBLICATION_DECISIO
 		}
 		if (seen.has(entry.id)) problems.push(`${at}.id is listed twice`);
 		seen.add(entry.id);
-		const disclosure = entry.disclosure;
-		if (typeof disclosure !== 'object' || disclosure === null) {
-			problems.push(`${at}.disclosure must be an object`);
-			continue;
+		let entryOk = true;
+		if (entry.publication !== 'published' && entry.publication !== 'unpublished') {
+			problems.push(`${at}.publication must be "published" or "unpublished"`);
+			entryOk = false;
 		}
-		if (
-			typeof disclosure.source !== 'string' ||
-			disclosure.source.trim().length === 0 ||
-			disclosure.source.startsWith('/') ||
-			disclosure.source.includes('..')
-		) {
-			problems.push(`${at}.disclosure.source must be a repository-relative path`);
-			continue;
+		// Schema v2 records the review state explicitly per publication;
+		// the v1 disclosure marker is gone, and an entry that still
+		// carries it is a stale record, not a compatible one.
+		if (entry.evidenceStatus !== 'unreviewed') {
+			problems.push(`${at}.evidenceStatus must be "unreviewed"`);
+			entryOk = false;
 		}
-		if (typeof disclosure.marker !== 'string' || disclosure.marker.trim().length === 0) {
-			problems.push(`${at}.disclosure.marker must name the marker the surface renders`);
-			continue;
+		if ('disclosure' in entry) {
+			problems.push(
+				`${at}.disclosure is not part of ${PUBLICATION_DECISION_SCHEMA} — record evidenceStatus instead`,
+			);
+			entryOk = false;
 		}
+		if (!entryOk) continue;
 		publications.push({
 			id: entry.id,
 			title: typeof entry.title === 'string' ? entry.title : entry.id,
-			publication: entry.publication === 'published' ? 'published' : 'unpublished',
-			disclosure: { source: disclosure.source, marker: disclosure.marker },
+			publication: entry.publication,
+			evidenceStatus: entry.evidenceStatus,
 		});
 	}
 	return {
 		present: true,
-		publishesUnreviewed: value.decision === 'publish-unreviewed-with-disclosure',
+		publishesUnreviewed: value.decision === 'publish-unreviewed',
+		issue: typeof value.issue === 'string' ? value.issue : null,
+		quote: typeof value.quote === 'string' ? value.quote : null,
 		source: typeof value.source === 'string' ? value.source : null,
 		publications,
 		problems,
@@ -226,46 +255,199 @@ export function readPublicationDecision(root, relativePath = PUBLICATION_DECISIO
 }
 
 /**
- * The fail-visible check (ADR-0019 §2.5).
- *
- * Every publication the owner's decision covers must say, in the shipped
- * source, that its assets are unreviewed. The gate reads the named file
- * and looks for the named marker: a decision that points at a file which
- * no longer carries the marker is a HIDDEN state, and hiding it is the
- * error — not the absence of a rights record.
+ * The decision `source` must point at a Markdown document under
+ * `docs/` (nested directories allowed). Anything else — the decision
+ * JSON itself, a script, a file outside `docs/` — cannot serve as
+ * the record of the owner's words, and letting the record verify
+ * itself is exactly the failure this check exists to catch.
  */
-export function checkPublicationDisclosures(root, decision) {
+const DECISION_SOURCE_PATTERN = /^docs\/(?:[^/]+\/)*[^/]+\.md$/;
+
+/** Escape a literal string for use inside a RegExp. */
+function escapeRegExp(value) {
+	return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function decisionProse(text) {
+	let fence = null;
+	let comment = false;
+	return text
+		.split(/\r?\n/)
+		.map((line) => {
+			let body = line;
+			let depth = 0;
+			while (/^ {0,3}>[ \t]?/.test(body)) {
+				body = body.replace(/^ {0,3}>[ \t]?/, '');
+				depth++;
+			}
+			if (fence && depth < fence.depth) fence = null;
+			if (fence) {
+				if (depth === fence.depth && fence.end.test(body)) fence = null;
+				return '';
+			}
+			const marker = !comment && /^ {0,3}(`{3,}|~{3,})/.exec(body)?.[1];
+			if (marker) {
+				fence = { depth, end: new RegExp(`^ {0,3}${marker[0]}{${marker.length},}[ \\t]*$`) };
+				return '';
+			}
+			let visible = '';
+			let start = 0;
+			while (start < line.length) {
+				const boundary = line.indexOf(comment ? '-->' : '<!--', start);
+				if (boundary === -1) return comment ? visible : visible + line.slice(start);
+				if (!comment) visible += line.slice(start, boundary);
+				start = boundary + (comment ? 3 : 4);
+				comment = !comment;
+			}
+			return visible;
+		})
+		.join('\n');
+}
+
+/**
+ * Reduce a decision-source document to comparable text: Markdown
+ * blockquote markers come off line-leading `>` runs and every run of
+ * whitespace collapses to one space, so the owner's words compare
+ * against the document's PROSE, not its formatting.
+ */
+function normalizeDecisionDocument(text) {
+	return text
+		.split('\n')
+		.map((line) => line.replace(/^ {0,3}>[ \t]?/, ''))
+		.join('\n')
+		.replace(/\s+/g, ' ')
+		.trim();
+}
+
+/**
+ * Split a document into its blockquote RUNS — each maximal stretch of
+ * consecutive `>` lines, normalized to single-spaced text. A quote
+ * recorded across separate quotations or split by prose is NOT one
+ * contiguous utterance, so runs stay separate: the check below can
+ * only match inside a single run.
+ */
+function blockquoteRuns(text) {
+	const runs = [];
+	let current = null;
+	for (const line of text.split('\n')) {
+		if (/^ {0,3}>/.test(line)) {
+			current ??= [];
+			current.push(line.replace(/^ {0,3}>[ \t]?/, ''));
+		} else if (current !== null) {
+			runs.push(current.join('\n').replace(/\s+/g, ' ').trim());
+			current = null;
+		}
+	}
+	if (current !== null) runs.push(current.join('\n').replace(/\s+/g, ' ').trim());
+	return runs;
+}
+
+/**
+ * The fail-visible check (ADR-0019 §2.1, decision schema v2).
+ *
+ * The decision's `source` must name a document INSIDE the repository
+ * that records the decision itself: the file exists, the recorded
+ * quote appears in it verbatim (after blockquote/whitespace
+ * normalization — ` / ` in the quote joins separate owner utterances,
+ * and each part must appear), and the decision's issue number is
+ * named there too. A decision pointing at a document that does not
+ * carry the decision is a fabricated authority — that is the error.
+ * The absence of a rights record is not.
+ */
+export function checkPublicationRecord(root, decision) {
 	const findings = [];
-	for (const publication of decision.publications) {
-		if (publication.publication !== 'published') continue;
-		const full = join(root, publication.disclosure.source);
-		if (!existsSync(full)) {
-			findings.push({
-				code: 'L022',
-				severity: 'error',
-				subject: publication.id,
-				message: `未レビュー資産の表示場所 "${publication.disclosure.source}" がリポジトリに存在しません。`,
-				remedy:
-					'表示を実装するか、決定記録の表示場所を正しいファイルに直す（未レビューであることは隠せない）。',
-			});
-			continue;
-		}
-		let text;
-		try {
-			text = readFileSync(full, 'utf8');
-		} catch {
-			text = '';
-		}
-		if (!text.includes(publication.disclosure.marker)) {
-			findings.push({
-				code: 'L022',
-				severity: 'error',
-				subject: publication.id,
-				message: `未レビュー資産の表示場所 "${publication.disclosure.source}" に印 "${publication.disclosure.marker}" がありません。`,
-				remedy:
-					'公開面に未レビューである旨を表示する（ADR-0019 §2.5）。表示しないまま公開することは不可。',
-			});
-		}
+	if (!decision.present || decision.source === null) return findings;
+	const source = decision.source;
+	const rejectSource = (message, remedy) => {
+		findings.push({
+			code: 'L022',
+			severity: 'error',
+			subject: PUBLICATION_DECISION_RELATIVE_PATH,
+			message,
+			remedy,
+		});
+		return findings;
+	};
+	// Lexical shape first: repo-relative, forward slashes only, no
+	// drive letter, no `..` segment — on any host OS.
+	if (
+		source.startsWith('/') ||
+		posix.isAbsolute(source) ||
+		source.includes('\\') ||
+		/^[A-Za-z]:/.test(source) ||
+		source.split('/').includes('..')
+	) {
+		return rejectSource(
+			`公開決定の出所 "${source}" はリポジトリ相対パスではありません。`,
+			'決定記録の source をリポジトリ内の文書への相対パスに直す（リポジトリ外の文書は決定の証拠にならない）。',
+		);
+	}
+	// Then the evidence SHAPE: a Markdown document under docs/. The
+	// decision JSON itself, scripts and non-doc files cannot carry the
+	// owner's words — and must never be allowed to verify themselves.
+	if (!DECISION_SOURCE_PATTERN.test(source)) {
+		return rejectSource(
+			`公開決定の出所 "${source}" は docs/ 配下の Markdown 文書ではありません。`,
+			'決定を記録した文書を docs/ 配下の .md に置き、決定記録の source をそのパスに直す。',
+		);
+	}
+	const full = join(root, source);
+	if (!existsSync(full)) {
+		return rejectSource(
+			`公開決定の出所 "${source}" がリポジトリに存在しません。`,
+			'出所となる文書を追加するか、決定記録の source を正しい文書に直す。',
+		);
+	}
+	// Containment by REAL path, not lexical path: a symlink inside the
+	// repo must not smuggle the "source" outside it.
+	const rel = relative(realpathSync(root), realpathSync(full));
+	if (isAbsolute(rel) || rel === '..' || rel.startsWith(`..${sep}`)) {
+		return rejectSource(
+			`公開決定の出所 "${source}" はシンボリックリンク経由でリポジトリ外を指しています。`,
+			'出所のシンボリックリンクを実ファイルに置き換えるか、リポジトリ内の文書を source に指定する。',
+		);
+	}
+	let text;
+	try {
+		text = readFileSync(full, 'utf8');
+	} catch {
+		text = '';
+	}
+	const prose = decisionProse(text);
+	const document = normalizeDecisionDocument(prose);
+	// The quote joins separate owner utterances with ` / `; normalizing
+	// turns it into ONE contiguous string that must appear verbatim —
+	// in order, inside a single blockquote run. Parts scattered across
+	// the document, or across prose, are not the recorded decision.
+	const quoteText = (decision.quote ?? '')
+		.replace(/\s+\/\s+/g, ' ')
+		.replace(/\s+/g, ' ')
+		.trim();
+	const quoteFound =
+		quoteText.length > 0 && blockquoteRuns(prose).some((run) => run.includes(quoteText));
+	if (!quoteFound) {
+		findings.push({
+			code: 'L022',
+			severity: 'error',
+			subject: PUBLICATION_DECISION_RELATIVE_PATH,
+			message: `公開決定の出所 "${source}" の引用ブロックに決定記録の quote が連続して見つかりません。`,
+			remedy:
+				'owner の発言をその文書の引用ブロック（> で始まる連続行）に、決定記録の quote と同じ順序で記録する。',
+		});
+	}
+	// The issue number must appear as an exact token: "#811" inside
+	// "#8110" or "##811" is a different reference, not this decision.
+	if (
+		decision.issue !== null &&
+		!new RegExp(`(?<![\\w#])${escapeRegExp(decision.issue)}(?![\\w#])`).test(document)
+	) {
+		findings.push({
+			code: 'L022',
+			severity: 'error',
+			subject: PUBLICATION_DECISION_RELATIVE_PATH,
+			message: `公開決定の出所 "${source}" に issue "${decision.issue}" が見つかりません。`,
+			remedy: '決定を記録した Issue 番号をその文書に含める。',
+		});
 	}
 	return findings;
 }
@@ -862,7 +1044,12 @@ export function main(argv = process.argv.slice(2)) {
 		authority: {
 			publishesUnreviewed: decision.publishesUnreviewed,
 			source: decision.source,
-			scope: decision.publications.map((publication) => publication.id),
+			// Only publications the decision marks `published` enter the
+			// authority scope; `unpublished` entries record the decision
+			// without licensing anything.
+			scope: decision.publications
+				.filter((publication) => publication.publication === 'published')
+				.map((publication) => publication.id),
 		},
 	});
 
@@ -882,7 +1069,7 @@ export function main(argv = process.argv.slice(2)) {
 		findings: [
 			...evaluation.findings,
 			...scopeFindings,
-			...checkPublicationDisclosures(options.root, decision),
+			...checkPublicationRecord(options.root, decision),
 		],
 		reviews: evaluation.reviews,
 		auditedFiles,

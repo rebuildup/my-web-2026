@@ -2,6 +2,7 @@ import { Link, useLocation } from '@tanstack/react-router';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { isPublishedPage } from '../../i18n/router/publication.ts';
+import { AnalyticsConsentEntry } from '../measurement/AnalyticsConsent.tsx';
 import { Button } from '../primitives/controls/Button.tsx';
 import { ControlLink } from '../primitives/controls/ControlLink.tsx';
 import { Container } from '../primitives/layout/Container.tsx';
@@ -81,14 +82,13 @@ export interface PublicNavItem {
 /**
  * Canonical nav roster. Order matters — left-to-right on desktop,
  * top-to-bottom on the compact panel. Order is editorial, not
- * alphabetical: `/` first as the platform entry, `/contact` last as
- * the lowest-friction action, the rest in the hero's discovery order.
+ * alphabetical: `/contact` is last, with discovery destinations first.
  */
 const destinations: readonly PublicNavItem[] = [
-	{ to: '/', labelJa: 'ホーム', labelEn: 'Home' },
 	{ to: '/portfolio', labelJa: 'ポートフォリオ', labelEn: 'Portfolio' },
 	{ to: '/tools', labelJa: 'ツール', labelEn: 'Tools' },
 	{ to: '/about', labelJa: '自己紹介', labelEn: 'About' },
+	{ to: '/links', labelJa: 'リンク集', labelEn: 'Links' },
 	{ to: '/contact', labelJa: 'お問い合わせ', labelEn: 'Contact' },
 	{ to: '/design-system', labelJa: 'デザインシステム', labelEn: 'Design system' },
 ];
@@ -435,6 +435,13 @@ export function PublicNav({ currentPath }: PublicNavProps = {}) {
 							</li>
 						))}
 					</ul>
+
+					{/* Consent settings entry (Issue #495 / PR #1821 review):
+					    the auxiliary slot of the shared chrome, quiet enough
+					    to sit beside the roster — it renders only after a
+					    decision exists, and it reopens the panel rather than
+					    repeating its state. */}
+					<AnalyticsConsentEntry />
 
 					{/* Compact trigger. Always rendered so the `aria-expanded` /
 				    `aria-controls` wiring stays stable; only its display

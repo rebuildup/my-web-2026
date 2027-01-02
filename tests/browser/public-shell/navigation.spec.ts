@@ -91,6 +91,46 @@ for (const width of [1280, 390]) {
 	});
 }
 
+test('About keeps its document height when pending reactions resolve', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 850 });
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	let release = () => {};
+	const pending = new Promise<void>((resolve) => {
+		release = resolve;
+	});
+	let held = 0;
+	await page.route('**/_serverFn/**', async (route) => {
+		const request = route.request();
+		if (request.method() === 'GET' && new URL(request.url()).search.includes('about-page')) {
+			held++;
+			await pending;
+		}
+		await route.continue();
+	});
+	try {
+		await page.goto('/portfolio', { waitUntil: 'domcontentloaded' });
+		await page.getByTestId('analytics-consent-deny').click();
+		await page.evaluate(() => document.fonts.ready);
+		const nav = page.locator('nav[aria-label="Public"]');
+		await nav.getByRole('button', { name: 'Open menu' }).click();
+		await nav.locator('a[href="/about"]:visible').click();
+		await expect(page).toHaveURL(/\/about$/);
+		const card = page.locator('[data-reactions-target="about-page"]');
+		await expect(card.getByText('リアクションを読み込んでいます。', { exact: true })).toBeVisible();
+		await expect.poll(() => held).toBeGreaterThan(0);
+		const before = await page.evaluate(() => document.documentElement.scrollHeight);
+		release();
+		await expect(
+			card.getByRole('button', { name: 'リアクションを追加', exact: true }),
+		).toBeVisible();
+		const after = await page.evaluate(() => document.documentElement.scrollHeight);
+		expect(after).toBe(before);
+	} finally {
+		release();
+		await page.unrouteAll({ behavior: 'wait' });
+	}
+});
+
 test('the open compact menu clears consent at short height and restores focus on Escape', async ({
 	page,
 }) => {
@@ -204,7 +244,38 @@ test('enlarged Home keeps the footer destinations in reach', async ({ page }) =>
 		await link.focus();
 		await expectReachable(link);
 	}
-	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+	const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+	const overflowing =
+		scrollWidth > 320
+			? await page.evaluate(() =>
+					Array.from(document.body.querySelectorAll<HTMLElement>('*'))
+						.filter((element) => {
+							if (element.getBoundingClientRect().right <= 320) return false;
+							for (
+								let parent = element.parentElement;
+								parent && parent !== document.body;
+								parent = parent.parentElement
+							) {
+								if (
+									['hidden', 'clip', 'scroll', 'auto'].includes(getComputedStyle(parent).overflowX)
+								)
+									return false;
+							}
+							return true;
+						})
+						.map((element) => {
+							const rect = element.getBoundingClientRect();
+							return {
+								tagName: element.tagName,
+								testid: element.getAttribute('data-testid'),
+								width: rect.width,
+								x: rect.x,
+								sectionId: element.closest('section[id]')?.id ?? null,
+							};
+						}),
+				)
+			: [];
+	expect(scrollWidth, JSON.stringify(overflowing)).toBeLessThanOrEqual(320);
 });
 
 test('Home keeps the hero legible throughout its entrance', async ({ page }) => {

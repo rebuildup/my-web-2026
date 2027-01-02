@@ -51,12 +51,13 @@ export interface CompatRoute {
 	/** Each public surface has exactly one visible content landmark. */
 	readonly main: 'main' | 'about-main';
 	/**
-	 * Whether the route renders the skip-to-content link
-	 * (`a[href="#main"]`). It exists on `/` and `/contact` only, and its
-	 * target must resolve — a skip link pointing at a missing id is a
-	 * keyboard dead end.
+	 * The fragment the route's skip-to-content link points at
+	 * (`data-skip-link`), or `null` when the route renders none. Every
+	 * public-shell route renders exactly one — the shell owns it ahead
+	 * of the header (Issue #1831) — and its target must resolve: a skip
+	 * link pointing at a missing id is a keyboard dead end.
 	 */
-	readonly skipLink: boolean;
+	readonly skipHref: string | null;
 }
 
 /**
@@ -74,7 +75,7 @@ export const COMPAT_ROUTES: ReadonlyArray<CompatRoute> = [
 		h1: /^時間を溶かしています/,
 		nav: 'absent',
 		main: 'main',
-		skipLink: true,
+		skipHref: '#main',
 	},
 	{
 		path: '/portfolio',
@@ -85,7 +86,7 @@ export const COMPAT_ROUTES: ReadonlyArray<CompatRoute> = [
 		h1: /^制作物$/,
 		nav: 'present',
 		main: 'main',
-		skipLink: false,
+		skipHref: '#main',
 	},
 	{
 		path: '/tools',
@@ -97,7 +98,7 @@ export const COMPAT_ROUTES: ReadonlyArray<CompatRoute> = [
 		h1: /^ツール$/,
 		nav: 'present',
 		main: 'main',
-		skipLink: false,
+		skipHref: '#main',
 	},
 	{
 		path: '/about',
@@ -106,7 +107,7 @@ export const COMPAT_ROUTES: ReadonlyArray<CompatRoute> = [
 		h1: /木村友亮/,
 		nav: 'present',
 		main: 'about-main',
-		skipLink: false,
+		skipHref: '#about-main',
 	},
 	{
 		path: '/contact',
@@ -115,7 +116,7 @@ export const COMPAT_ROUTES: ReadonlyArray<CompatRoute> = [
 		h1: /^お問い合わせ$/,
 		nav: 'present',
 		main: 'main',
-		skipLink: true,
+		skipHref: '#main',
 	},
 	// Issue #1781 — `/design-system` is withheld from this release
 	// (the root beforeLoad answers 404), so it leaves the audited
@@ -137,7 +138,10 @@ export interface RouteObservation {
 	readonly mainIds: ReadonlyArray<string>;
 	readonly mainVisible: boolean;
 	readonly navCount: number;
-	readonly skipLinkCount: number;
+	/** `href` of every `[data-skip-link]` in document order. */
+	readonly skipHrefs: ReadonlyArray<string>;
+	/** Whether the single skip link's fragment resolves to a live id. */
+	readonly skipTargetExists: boolean;
 	/** Uncaught JS exceptions (`pageerror`) seen while the page loaded. */
 	readonly pageErrors: ReadonlyArray<string>;
 }
@@ -159,7 +163,8 @@ async function readLandmarks(page: Page): Promise<{
 	mainIds: string[];
 	mainVisible: boolean;
 	navCount: number;
-	skipLinkCount: number;
+	skipHrefs: string[];
+	skipTargetExists: boolean;
 }> {
 	const h1 = page.locator('h1');
 	const h1Count = await h1.count();
@@ -179,7 +184,14 @@ async function readLandmarks(page: Page): Promise<{
 		mainIds,
 		mainVisible: mainCount > 0 && (await main.first().isVisible()),
 		navCount: await page.locator('nav[aria-label="Public"]').count(),
-		skipLinkCount: await page.locator('a[href="#main"]').count(),
+		skipHrefs: await page
+			.locator('[data-skip-link]')
+			.evaluateAll((els) => els.map((el) => el.getAttribute('href') ?? '')),
+		skipTargetExists: await page.evaluate(() => {
+			const link = document.querySelector('[data-skip-link]');
+			const href = link?.getAttribute('href') ?? '';
+			return href.startsWith('#') && document.getElementById(href.slice(1)) !== null;
+		}),
 	};
 }
 
@@ -272,16 +284,22 @@ export function assertRouteContract(route: CompatRoute, observation: RouteObserv
 	expect(observation.mainVisible, `${where} <main> must be visible`).toBe(true);
 
 	// 3b. A skip link pointing nowhere is a keyboard dead end, so where
-	//     the link exists its target must exist too — and where it does
-	//     not exist, it must not appear.
-	if (route.skipLink) {
-		expect(observation.skipLinkCount, `${where} must render the skip-to-content link`).toBe(1);
-		expect(observation.mainIds, `${where} skip link target main#main must exist`).toContain('main');
+	//     the link exists its target must exist too — and where the
+	//     contract names none, none may appear.
+	if (route.skipHref === null) {
+		expect(observation.skipHrefs, `${where} must not render a skip link`).toHaveLength(0);
 	} else {
 		expect(
-			observation.skipLinkCount,
-			`${where} must not render a link to a #main target it does not own`,
-		).toBe(0);
+			observation.skipHrefs,
+			`${where} must render exactly one skip-to-content link`,
+		).toHaveLength(1);
+		expect(observation.skipHrefs[0], `${where} skip link must target ${route.skipHref}`).toBe(
+			route.skipHref,
+		);
+		expect(
+			observation.skipTargetExists,
+			`${where} skip link target ${route.skipHref} must resolve to a live id`,
+		).toBe(true);
 	}
 
 	// 4. Check both sides of the public shell boundary (#1616).

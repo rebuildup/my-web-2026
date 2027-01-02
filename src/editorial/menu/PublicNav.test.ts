@@ -60,7 +60,7 @@ describe('isActiveRoute — public nav active-route predicate', () => {
 
 	it('PUBLIC_NAV_ITEMS covers only the published navigation roster', () => {
 		const targets = PUBLIC_NAV_ITEMS.map((i) => i.to);
-		expect(targets).toEqual(['/', '/portfolio', '/tools', '/about', '/contact']);
+		expect(targets).toEqual(['/portfolio', '/tools', '/about', '/links', '/contact']);
 	});
 });
 

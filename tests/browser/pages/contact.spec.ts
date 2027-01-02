@@ -43,12 +43,9 @@ test.describe('/contact page composition', () => {
 			'content',
 			await page.title(),
 		);
-		await expect(page.locator('nav[aria-label="パンくず"] [aria-current="page"]')).toHaveText(
-			'お問い合わせ',
-		);
-		await expect(
-			page.locator('main section[aria-labelledby="contact-routes-heading"] a[href="/links"]'),
-		).toBeVisible();
+		await expect(page.locator('nav[aria-label="パンくず"]')).toHaveCount(0);
+		await expect(page.getByRole('link', { name: 'samuido — Home' })).toBeVisible();
+		await expect(page.locator('main a[href="/links"]')).toHaveText('リンク集');
 		// Issue #1781 — /commission is unpublished this release, so the
 		// page must not link a visitor to its 404.
 		await expect(page.locator('main a[href="/commission"]')).toHaveCount(0);
@@ -119,7 +116,10 @@ test.describe('/contact page composition', () => {
 
 	test('links the directory route and no withheld route', async ({ page }) => {
 		await page.goto('/contact');
-		await expect(page.locator('main a[href="/links"]').first()).toBeVisible();
+		const nav = page.getByRole('navigation', { name: 'Public', exact: true });
+		const menu = nav.getByRole('button', { name: 'Open menu' });
+		if (await menu.isVisible()) await menu.click();
+		await expect(nav.locator('a[href="/links"]:visible')).toBeVisible();
 		await expect(page.locator('main a[href="/commission"]')).toHaveCount(0);
 	});
 
@@ -154,17 +154,19 @@ test.describe('/contact page composition', () => {
 			await expect(anchor).toHaveAttribute('target', '_blank');
 			await expect(anchor.locator('svg path').first()).toHaveAttribute('d', /\S+/);
 		}
-		await main.locator('a[href="/links"]').click();
+		const nav = page.getByRole('navigation', { name: 'Public', exact: true });
+		const menu = nav.getByRole('button', { name: 'Open menu' });
+		if (await menu.isVisible()) await menu.click();
+		await nav.locator('a[href="/links"]:visible').click();
 		await expect(page).toHaveURL(/\/links$/);
 		for (const [, , url, purpose] of PROFILES) {
 			// /links rows carry the account title ("X（開発・技術）"), not the
 			// bare handle — the slimmed row grammar dropped the handle line.
 			await expect(page.locator(`main a[href="${url}"]`)).toContainText(purpose);
 		}
-		const back = page.locator('main a[href="/contact"]');
-		await expect(back).toHaveCount(1);
-		await expect(back).toContainText('お問い合わせ');
-		await back.click();
+		await expect(page.locator('main a[href="/contact"]')).toHaveCount(0);
+		if (await menu.isVisible()) await menu.click();
+		await nav.locator('a[href="/contact"]:visible').click();
 		await expect(page).toHaveURL(/\/contact$/);
 		await expect(list).toBeVisible();
 		await expect(main.locator('a[href="/commission"]')).toHaveCount(0);

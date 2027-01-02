@@ -1158,7 +1158,7 @@
 		{
 			"path": "src/home/reactions/widget.tsx",
 			"clauses": ["C-8"],
-			"reason": "justified: reaction picker is a self-contained overlay widget with its own surface contract, not page composition",
+			"reason": "justified: aggregate updates project confirmed state; each recorded reaction is an individually reachable toggle, not a content index (#1813).",
 			"signatures": {
 				"unbounded .map(": 2
 			}
@@ -1286,9 +1286,9 @@
 		{
 			"path": "src/routes/index.tsx",
 			"clauses": ["C-8"],
-			"reason": "justified: Home sections render the owner's curated selection; the full work enumeration lives on /portfolio (ADR-0022 C-8, Issue #1479 port of #1478)",
+			"reason": "justified: the profile links and footer SNS links are fixed owner selections (#1739); Home renders curated works and /portfolio owns enumeration.",
 			"signatures": {
-				"unbounded .map(": 7
+				"unbounded .map(": 8
 			}
 		},
 		{

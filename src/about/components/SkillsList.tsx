@@ -159,14 +159,13 @@ function ContextGroup({ bucket }: { bucket: ReturnType<typeof groupSkillsByConte
 export function SkillsList(props: SkillsListProps) {
 	if (props.compact) {
 		return (
-			<Cluster as="ul" gap="3" className={listResetClassName}>
+			<Grid as="ul" columns={3} gap="3" className={listResetClassName}>
 				{props.skills.map((skill) => (
-					<li key={skill.id} className={css({ display: 'flex', alignItems: 'center', gap: '2' })}>
-						<SkillIcon id={skill.id} />
+					<li key={skill.id} className={css({ minWidth: '0', overflowWrap: 'anywhere' })}>
 						<span className={nameStyle}>{skill.name}</span>
 					</li>
 				))}
-			</Cluster>
+			</Grid>
 		);
 	}
 	const { skills, layout = 'stack' } = props;

@@ -439,6 +439,30 @@ test.describe('/ — home: skip link and focus order (Issue #394)', () => {
  * ------------------------------------------------------------------------- */
 
 test.describe('/about — public nav (Issue #394)', () => {
+	test('the skip link is the first Tab stop on a public-shell page (Issue #1831)', async ({
+		page,
+	}) => {
+		await page.goto('/about');
+		const skipLink = page.locator('[data-skip-link]');
+		await expect(skipLink).toHaveCount(1);
+		await expect(skipLink).toHaveAttribute('href', '#about-main');
+
+		// The shell renders the skip link before the header, so the very
+		// first Tab must land on it — not on the nav brand link.
+		await page.keyboard.press('Tab');
+		await expect(skipLink).toBeFocused();
+
+		await page.keyboard.press('Enter');
+		await expect(page).toHaveURL(/#about-main$/);
+
+		await page.keyboard.press('Tab');
+		const stop = await readActiveStop(page);
+		expect(
+			stop.inMain,
+			`the focus after the skip link must land inside <main> (SC 2.4.1), got <${stop.tag}> ${stop.href ?? stop.label}`,
+		).toBe(true);
+	});
+
 	test('a nav link is reachable with Tab and Enter navigates to it', async ({ page }) => {
 		await page.goto('/about');
 		const nav = page.locator('nav[aria-label="Public"]');

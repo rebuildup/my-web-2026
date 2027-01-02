@@ -69,8 +69,18 @@ describe('ABOUT_LINKS rows', () => {
 		expect(serialised).not.toMatch(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}/);
 	});
 
-	it('keeps only published on-site destinations', () => {
+	it('keeps the directory external and prioritizes accounts and shop', () => {
 		const internal = ABOUT_LINKS.filter((link) => !link.external).map((link) => link.url);
-		expect(internal).toEqual(['/portfolio', '/contact']);
+		expect(internal).toEqual([]);
+		expect(ABOUT_LINK_GROUPS.map((group) => group.id)).toEqual([
+			'accounts',
+			'development',
+			'games',
+		]);
+		expect(ABOUT_LINK_GROUPS[0].links.slice(0, 3).map((link) => link.id)).toEqual([
+			'x-tech',
+			'x-design',
+			'booth',
+		]);
 	});
 });

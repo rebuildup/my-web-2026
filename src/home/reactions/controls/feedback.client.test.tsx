@@ -14,6 +14,16 @@ vi.mock('../load', () => ({
 	withReactionDeadline: (_limit: number, work: (signal: AbortSignal) => Promise<unknown>) =>
 		work(new AbortController().signal),
 }));
+vi.mock('emoji-picker-react', () => ({
+	default: ({ onEmojiClick }: { onEmojiClick: (value: object) => void }) => (
+		<button
+			type="button"
+			onClick={() => onEmojiClick({ emoji: '🎉', unified: '1f389', names: ['tada'] })}
+		>
+			Choose party
+		</button>
+	),
+}));
 
 afterEach(() => {
 	cleanup();
@@ -22,7 +32,7 @@ afterEach(() => {
 
 const chip = { kind: 'emoji' as const, value: 'tada' };
 const target = 'contact';
-function open(pressed: boolean) {
+function open(pressed: boolean, hasActor = true) {
 	render(
 		<ReactionsWidget
 			data={{
@@ -30,6 +40,7 @@ function open(pressed: boolean) {
 				enabled: true,
 				aggregates: [{ ...chip, count: 3 }],
 				viewer_reactions: pressed ? [chip] : [],
+				hasActor,
 				catalog: [{ slug: chip.value, codepoint: '🎉', enabled: true }],
 			}}
 		/>,
@@ -38,6 +49,50 @@ function open(pressed: boolean) {
 }
 
 describe('visitor feedback on a page', () => {
+	it('requires confirmation before an unknown visitor adds through a chip', async () => {
+		add.mockResolvedValue({ ok: true, created: true });
+		remove.mockResolvedValue({ ok: true, deleted: true });
+		const button = open(false, false);
+		button.focus();
+		fireEvent.click(button);
+		expect(add).not.toHaveBeenCalled();
+		const dialog = screen.getByRole('dialog', { name: 'リアクションを追加しますか？' });
+		expect(dialog.textContent).toContain('🎉');
+		expect(screen.getByRole('link', { name: '記録について詳しく見る' }).getAttribute('href')).toBe(
+			'/privacy#lifecycle-actor-cookie',
+		);
+		fireEvent.click(screen.getByRole('button', { name: 'やめる' }));
+		expect(add).not.toHaveBeenCalled();
+		expect(document.activeElement).toBe(button);
+		fireEvent.click(button);
+		fireEvent.click(screen.getByRole('button', { name: '🎉 を追加する' }));
+		await waitFor(() => expect(button.getAttribute('aria-pressed')).toBe('true'));
+		expect(add).toHaveBeenCalledTimes(1);
+		fireEvent.click(button);
+		await waitFor(() => expect(button.getAttribute('aria-pressed')).toBe('false'));
+		fireEvent.click(button);
+		await waitFor(() => expect(add).toHaveBeenCalledTimes(2));
+		expect(screen.queryByRole('dialog', { name: 'リアクションを追加しますか？' })).toBeNull();
+	});
+
+	it('requires confirmation for a picker choice and Escape cancels without a request', async () => {
+		open(false, false);
+		const trigger = screen.getByRole('button', { name: 'リアクションを追加' });
+		trigger.focus();
+		fireEvent.click(trigger);
+		const choice = await screen.findByRole('button', { name: 'Choose party' });
+		choice.focus();
+		fireEvent.click(choice);
+		const dialog = screen.getByRole('dialog', { name: 'リアクションを追加しますか？' });
+		expect(dialog.textContent).toContain('🎉');
+		expect(add).not.toHaveBeenCalled();
+		fireEvent(dialog, new Event('cancel', { bubbles: true, cancelable: true }));
+		expect(screen.queryByRole('dialog', { name: 'リアクションを追加しますか？' })).toBeNull();
+		expect(add).not.toHaveBeenCalled();
+		expect(remove).not.toHaveBeenCalled();
+		expect(document.activeElement).toBe(trigger);
+	});
+
 	it.each([false, true])(
 		'keeps the confirmed state on a failed request, previously selected: %s',
 		async (pressed) => {
@@ -100,9 +155,8 @@ describe('visitor feedback on a page', () => {
 				}}
 			/>,
 		);
-		expect(screen.queryByRole('button', { name: /test_0/ })).toBeNull();
-		const more = screen.getByRole('button', { name: /すべての反応/ });
-		fireEvent.click(more);
+		// Every recorded chip renders — no expand step hides the first.
+		expect(screen.queryByRole('button', { name: /すべての反応/ })).toBeNull();
 		const first = screen.getByRole('button', { name: /test_0/ });
 		expect(first.getAttribute('aria-pressed')).toBe('true');
 		first.focus();
@@ -148,9 +202,41 @@ describe('visitor feedback on a page', () => {
 				}}
 			/>,
 		);
-		expect(await screen.findByText('このページを共有')).toBeTruthy();
+		expect(await screen.findByRole('link', { name: 'Xで共有' })).toBeTruthy();
+		expect(screen.queryByText('このページを共有')).toBeNull();
 		expect(screen.getByText('現在、リアクションを利用できません。')).toBeTruthy();
 		expect(screen.queryByText(/まだ反応/)).toBeNull();
 		expect(screen.queryByRole('button', { name: 'リアクションを追加' })).toBeNull();
 	});
+
+	it.each([
+		['contact-page', 'このページを共有'],
+		['portfolio-list', '表示中の一覧を共有'],
+	])(
+		'keeps %s sharing available behind an explicit disclosure during an outage',
+		async (key, label) => {
+			render(
+				<ReactionsWidget
+					data={{
+						target_key: key,
+						enabled: false,
+						catalog: [],
+						aggregates: [],
+						viewer_reactions: [],
+					}}
+				/>,
+			);
+			const summary = screen.getByText(label);
+			const details = summary.parentElement as HTMLDetailsElement;
+			expect(details.open).toBe(false);
+			expect(details.querySelector('a[aria-label="Xで共有"]')).toBeTruthy();
+			fireEvent.click(summary);
+			await waitFor(() => expect(details.open).toBe(true));
+			const notice = 'ここではページのURLを共有します。本人への連絡には使えません。';
+			if (key === 'contact-page') expect(screen.getByText(notice)).toBeTruthy();
+			else expect(screen.queryByText(notice)).toBeNull();
+			expect(await screen.findByRole('link', { name: 'Xで共有' })).toBeTruthy();
+			expect(screen.getByText('現在、リアクションを利用できません。')).toBeTruthy();
+		},
+	);
 });

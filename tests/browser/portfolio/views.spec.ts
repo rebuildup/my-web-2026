@@ -15,7 +15,7 @@ test('share destinations follow a catalogue search and back navigation', async (
 	await ready(page);
 	await page.getByTestId('analytics-consent-deny').click();
 	const start = page.url();
-	const links = page.locator('[data-reactions-target="portfolio-list"] a[aria-label$="で共有"]');
+	const links = page.locator('[data-page-share] a[aria-label$="で共有"]');
 	const expectDestinations = async (url: string) => {
 		await expect
 			.poll(() =>
@@ -28,13 +28,20 @@ test('share destinations follow a catalogue search and back navigation', async (
 			)
 			.toEqual([url, url, url]);
 	};
+	await page.getByText('表示中の一覧を共有', { exact: true }).click();
 	await expectDestinations(start);
 	await page.getByRole('searchbox', { name: '作品名' }).fill('REEL');
 	await page.getByRole('button', { name: '検索', exact: true }).click();
 	await expect(page).toHaveURL(`${start}?q=REEL`);
+	// A narrowed result is shared from the result side, never beside
+	// the whole-list reactions in the closing band.
+	const panel = page.locator('[data-reactions-target="portfolio-list"]');
+	await expect(panel.locator('[data-page-share]')).toHaveCount(0);
+	await page.getByText('絞り込み結果を共有', { exact: true }).click();
 	await expectDestinations(page.url());
 	await page.goBack();
 	await expect(page).toHaveURL(start);
+	await page.getByText('表示中の一覧を共有', { exact: true }).click();
 	await expectDestinations(start);
 });
 
@@ -159,7 +166,7 @@ for (const width of [390, 1280]) {
 			).toBe(true);
 			await page.reload({ waitUntil: 'domcontentloaded' });
 			await expect(link).toBeVisible();
-			await page.getByRole('link', { name: '条件を解除' }).click();
+			await page.getByRole('link', { name: '開発の全作品を表示' }).click();
 			await expect(field).toHaveValue('');
 			await expect(page).toHaveURL(/\/portfolio\?view=development$/);
 		});
@@ -194,6 +201,77 @@ test('mistyped and repeated inputs keep the index usable without inventing a res
 	await expect(page.locator(gallery)).toHaveCount(0);
 	await page.getByRole('link', { name: 'すべての作品に戻る' }).click();
 	await expect(page.locator('[data-portfolio-view="all"]')).toBeVisible();
+});
+
+test('an empty all-view search has one reset which restores the published works', async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await page.goto('/portfolio?q=no-work-in-this-collection-9842');
+	await expect(page.getByRole('searchbox', { name: '作品名' })).toHaveValue(
+		'no-work-in-this-collection-9842',
+	);
+	await expect(page.locator('main')).not.toContainText('「no-work-in-this-collection-9842」');
+	await expect(page.getByRole('link', { name: '条件を解除' })).toHaveCount(1);
+	await expect(page.getByRole('link', { name: 'すべての作品に戻る' })).toHaveCount(0);
+	await page.getByRole('link', { name: '条件を解除' }).click();
+	const works = page.locator('[data-portfolio-view="all"]');
+	await expect(works.locator(':scope > li')).toHaveCount(3);
+	const rightEdges = await works.evaluate((el) => ({
+		parent: el.getBoundingClientRect().right,
+		last: el.lastElementChild?.getBoundingClientRect().right ?? 0,
+	}));
+	expect(Math.abs(rightEdges.parent - rightEdges.last)).toBeLessThan(1);
+});
+
+test('a facet URL shows matching works without the single-view navigation', async ({ page }) => {
+	await ready(page, '/portfolio?facets=design');
+	await expect(page.locator(hub)).toHaveCount(0);
+	await expect(page.locator('[data-portfolio-view] a[href="/portfolio/reel-2025"]')).toBeVisible();
+	await expect(page.getByRole('link', { name: '条件を解除' })).toHaveCount(1);
+	await expect(page.getByRole('link', { name: '種類別の表示に戻る' })).toHaveCount(0);
+	await page.getByRole('link', { name: '条件を解除' }).click();
+	await expect(page.locator(hub)).toBeVisible();
+});
+
+test('multiple selection expands a scoped view and retains legacy intersections', async ({
+	page,
+}) => {
+	await ready(page, '/portfolio?view=video&q=REEL');
+	await page.getByRole('link', { name: '種類を複数選ぶ' }).click();
+	await expect(page).toHaveURL(/facets=video/);
+	expect(new URL(page.url()).searchParams.has('view')).toBe(false);
+	await expect(page.getByRole('link', { name: '映像を外す' })).toHaveAttribute(
+		'data-selected',
+		'true',
+	);
+	await expect(page.getByRole('link', { name: 'デザインを追加' })).toBeVisible();
+	await ready(page, '/portfolio?view=video&facets=design&q=REEL');
+	await expect(page.getByText(/映像の中で絞り込み: デザイン · 1件/)).toBeVisible();
+	await expect(page.getByRole('link', { name: '映像を追加' })).toBeVisible();
+	await page.getByRole('link', { name: '種類別の表示に戻る' }).click();
+	await expect(page.locator(hub)).toBeVisible();
+	await expect(page.getByRole('searchbox', { name: '作品名' })).toHaveValue('REEL');
+});
+
+test('an empty filtered catalogue drops the share row but keeps the reaction target', async ({
+	page,
+}) => {
+	await ready(page, '/portfolio?q=no-work-in-this-collection-9842');
+	await page.getByTestId('analytics-consent-deny').click();
+	const panel = page.locator('[data-reactions-target="portfolio-list"]');
+	await expect(panel.getByText('表示中の一覧を共有')).toHaveCount(0);
+	await expect(panel.locator('[data-page-share]')).toHaveCount(0);
+	// Nothing displayable means nothing to distribute — the result side
+	// offers no share either.
+	await expect(page.locator('[data-page-share]')).toHaveCount(0);
+	await expect(page.getByText('絞り込み結果を共有')).toHaveCount(0);
+	await expect(
+		panel
+			.getByTestId('home-reactions-open-picker')
+			.or(panel.getByText('現在、リアクションを利用できません。')),
+	).toBeVisible();
+	await expect(page.locator('[data-portfolio-empty]')).toBeVisible();
 });
 
 test('Development shows identifiable sources, Video distinguishes a detail from a play control', async ({
@@ -274,6 +352,9 @@ for (const [width, failures] of [
 			await expect(page.getByRole('main')).toHaveCount(1);
 			await expect(page.locator('main h1')).toHaveText(['制作物']);
 			await expect(page.locator('[data-catalogue]')).toHaveCount(0);
+			// A failed catalogue read has no result to distribute: no
+			// share row anywhere on the page, closing band included.
+			await expect(page.locator('[data-page-share]')).toHaveCount(0);
 			await expect(page.getByRole('alert')).toContainText(
 				'「開発」の作品一覧を読み込めませんでした。',
 			);
@@ -362,6 +443,7 @@ for (const width of [390, 1280]) {
 					),
 			);
 			expect(Math.abs((await top()) - oldTop)).toBeLessThanOrEqual(8);
+			await panel.getByText('表示中の一覧を共有', { exact: true }).click();
 			const share = panel.getByRole('button', { name: 'リンクをコピー' });
 			await share.focus();
 			await expect(share).toBeFocused();

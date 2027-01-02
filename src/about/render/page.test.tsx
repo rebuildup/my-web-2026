@@ -15,11 +15,12 @@ it('renders the compact profile with the selected works and no withheld destinat
 	expect(html).toContain('data-portrait');
 	expect(html).toContain(ABOUT_DATA.identity.name);
 	expect(html.replaceAll('&amp;', '&')).toContain(ABOUT_DATA.identity.role);
-	expect(html.split(ABOUT_DATA.identity.lead)).toHaveLength(2);
+	expect(html.replace(/<[^>]*>/g, '').split(ABOUT_DATA.identity.lead)).toHaveLength(2);
 	expect(html).toContain('2D／3Dキャンパスマップの開発');
 	expect(html).toContain('映像作品集の編集');
 	expect(html).toContain('src="https://media.example/portfolio/');
-	expect(html).toContain('/github-profile/skills/typescript.svg');
+	expect(html).not.toContain('/github-profile/skills/');
+	for (const skill of data.skills) expect(html.replaceAll('&amp;', '&')).toContain(skill.name);
 	expect(html).toContain('TypeScript');
 	expect([...html.matchAll(/href="(\/[^"]+)"/g)].map((match) => match[1])).toEqual([
 		'/portfolio/ube-kosen-map',

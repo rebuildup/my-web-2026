@@ -1,15 +1,16 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import type { PortfolioAdjacent, PortfolioProject } from '../../data/schema.ts';
+import { promoteDevelopLinks } from './PortfolioBody.tsx';
 import { PortfolioDetail } from './PortfolioDetail.tsx';
 
 /**
- * The `role` row of the detail header (Issue #813).
+ * The `担当` row of the detail header (Issue #813, labels Issue #1740).
  *
  * Same contract as the card: the column mixes the role a person held
  * and the kind of work derived from the facets, and only the first one
- * belongs in it. The detail header shows the facet as a pill, so a derived
- * value would be a weaker copy of a fact the page already states.
+ * belongs in it. With no recorded role the facet words reach the
+ * visitor once, as the subdued `種類` metadata value — never as pills.
  *
  * The component only sees a stored string, so these cases pin the
  * PUBLIC CONTRACT, not a live path: D1 declares `role` NOT NULL and
@@ -50,16 +51,134 @@ function project(overrides: Partial<PortfolioProject> = {}): PortfolioProject {
 
 const adjacent: PortfolioAdjacent = { prev: null, next: null };
 
+it('promotes only standalone unordered authored demo and repository links', () => {
+	const demo = 'https://example.com/demo.gif';
+	const repo = 'https://github.com/example/repo';
+	const live = 'https://example.com/live';
+	const reviewed = 'https://prototype.yusuke-kim.com/';
+	const links = [
+		{ id: 'demo', kind: 'demo' as const, url: demo, label: null, displayOrder: 0 },
+		{ id: 'repo', kind: 'repo' as const, url: repo, label: null, displayOrder: 1 },
+		{ id: 'live', kind: 'other' as const, url: live, label: null, displayOrder: 2 },
+		{ id: 'reviewed', kind: 'demo' as const, url: reviewed, label: null, displayOrder: 3 },
+	];
+	const blocks = [
+		{ type: 'paragraph' as const, markdown: `紹介 [文章のデモ](${demo})` },
+		{
+			type: 'list' as const,
+			ordered: false,
+			items: [
+				`[作者のデモ](${demo})`,
+				`[作者のソース](${repo})`,
+				`[公開サイト](${live})`,
+				`  [入れ子](${repo})`,
+				`[旧デモ](${reviewed})`,
+			],
+		},
+		{ type: 'list' as const, ordered: true, items: [`[順序付き](${repo})`] },
+	];
+	const result = promoteDevelopLinks(blocks, links);
+	expect(result.items).toEqual([`[作者のデモ](${demo})`, `[作者のソース](${repo})`]);
+	expect(result.blocks).toEqual([
+		blocks[0],
+		{
+			...blocks[1],
+			items: [`[公開サイト](${live})`, `  [入れ子](${repo})`, `[旧デモ](${reviewed})`],
+		},
+		blocks[2],
+	]);
+	const html = renderToStaticMarkup(
+		<PortfolioDetail
+			project={project({ facets: ['develop'], links, bodyBlocks: blocks })}
+			adjacent={adjacent}
+		/>,
+	);
+	const anchors = html.match(/<a\b[^>]*>.*?<\/a>/gs) ?? [];
+	for (const [label, href] of [
+		['作者のデモ', demo],
+		['作者のソース', repo],
+	] as const) {
+		expect(anchors.find((link) => link.includes(label))).toContain(`href="${href}"`);
+		expect(html.indexOf(label)).toBeLessThan(html.indexOf('紹介'));
+	}
+	expect(html).toContain('文章のデモ');
+	expect(html).toContain('公開サイト');
+	expect(html).toContain('順序付き');
+});
+
+it('labels the promoted recording once and leaves prose mentions intact', () => {
+	const gif =
+		'https://github.com/rebuildup/ube-kosen-map/blob/main/docs/evidence/campus3d-demo.gif';
+	const links = [{ id: 'demo', kind: 'demo' as const, url: gif, label: null, displayOrder: 0 }];
+	const list = { type: 'list' as const, ordered: false, items: [`[実機操作デモ](${gif})`] };
+	const result = promoteDevelopLinks([list], links);
+	expect(result.items).toEqual([`[実機操作の録画（GIF）](${gif})`]);
+	const html = renderToStaticMarkup(
+		<PortfolioDetail
+			project={project({ facets: ['develop'], links, bodyBlocks: [list] })}
+			adjacent={adjacent}
+		/>,
+	);
+	expect(html.match(new RegExp(`href="${gif}"`, 'g')) ?? []).toHaveLength(1);
+	expect(html).toContain('実機操作の録画（GIF）');
+	const prose = { type: 'paragraph' as const, markdown: `紹介 [実機操作デモ](${gif})` };
+	expect(promoteDevelopLinks([prose], links)).toEqual({ blocks: [prose], items: [] });
+});
+
+it('keeps the authored paragraph instead of a generated summary on playable video works', () => {
+	const html = renderToStaticMarkup(
+		<PortfolioDetail
+			project={project({
+				summary: 'Generated summary',
+				bodyBlocks: [
+					{ type: 'paragraph', markdown: 'Authored paragraph' },
+					{ type: 'video', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', label: null },
+				],
+				links: [
+					{
+						id: 'video',
+						kind: 'video',
+						url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+						label: null,
+						displayOrder: 0,
+					},
+				],
+			})}
+			adjacent={adjacent}
+		/>,
+	);
+	expect(html).toContain('Authored paragraph');
+	expect(html).not.toContain('Generated summary');
+	expect(html).toContain('2020 — 2021');
+});
+
+it('retains the summary when an authored video is not playable', () => {
+	const html = renderToStaticMarkup(
+		<PortfolioDetail
+			project={project({
+				summary: 'Generated summary',
+				bodyBlocks: [
+					{ type: 'paragraph', markdown: 'Authored paragraph' },
+					{ type: 'video', url: 'https://example.com/video', label: null },
+				],
+			})}
+			adjacent={adjacent}
+		/>,
+	);
+	expect(html).toContain('Generated summary');
+	expect(html).toContain('Authored paragraph');
+});
+
 describe('PortfolioDetail — the role row (Issue #813)', () => {
 	it('drops the role row for a derived value and keeps the facet wording', () => {
 		// `role: null` is the value Issue #811's ingest writes for a
 		// `facet-derived` row (the column is NOT NULL today, so no live
 		// row can be null yet). The kind of work stays where the facets
-		// are.
+		// are — once, as the 種類 metadata value.
 		const html = renderToStaticMarkup(<PortfolioDetail project={project()} adjacent={adjacent} />);
-		expect(html).not.toContain('>Role</dt>');
-		expect(html).not.toContain('· Video');
-		expect(html.match(/>Video</g)).toHaveLength(1);
+		expect(html).not.toContain('>担当</dt>');
+		expect(html).toContain('>種類</dt>');
+		expect(html.match(/>映像<\/dd>/g)).toHaveLength(1);
 		// Neither the derived value nor a kind-of-work label appears.
 		expect(html).not.toContain('Video production');
 		expect(html).not.toContain('>Kind</dt>');
@@ -69,12 +188,12 @@ describe('PortfolioDetail — the role row (Issue #813)', () => {
 		// Rows written before the write-path guard can still carry a
 		// kind-of-work word in `role` (the loader carries no
 		// `role_source`). The surface applies the closed label set, so
-		// none of the derived words may print under `Role`.
+		// none of the derived words may print under `担当`.
 		for (const role of ['Development', 'Video production', 'Design', 'Production']) {
 			const html = renderToStaticMarkup(
 				<PortfolioDetail project={project({ role })} adjacent={adjacent} />,
 			);
-			expect(html).not.toContain('>Role</dt>');
+			expect(html).not.toContain('>担当</dt>');
 			expect(html).not.toContain(role);
 		}
 	});
@@ -84,12 +203,25 @@ describe('PortfolioDetail — the role row (Issue #813)', () => {
 			const html = renderToStaticMarkup(
 				<PortfolioDetail project={project({ role })} adjacent={adjacent} />,
 			);
-			expect(html).not.toContain('>Role</dt>');
+			expect(html).not.toContain('>担当</dt>');
 			expect(html).not.toMatch(/<dd[^>]*>\s*<\/dd>/);
-			// The period row is unconditional.
-			expect(html).toContain('>Period</dt>');
+			// The period and 種類 rows still render.
+			expect(html).toContain('>時期</dt>');
+			expect(html).toContain('>種類</dt>');
 			expect(html).toContain('2020 — 2021');
 		}
+	});
+
+	it('groups each metadata pair so a label cannot be orphaned', () => {
+		const html = renderToStaticMarkup(
+			<PortfolioDetail project={project({ role: 'Tool developer' })} adjacent={adjacent} />,
+		);
+		// Each dt sits inside its own wrapping div inside the dl.
+		expect(html).toMatch(/<dl[^>]*>[\s\S]*?<div[^>]*><dt[^>]*>担当<\/dt>/);
+		expect(html).toMatch(/<div[^>]*><dt[^>]*>時期<\/dt>/);
+		// A recorded role suppresses the 種類 fallback entirely.
+		expect(html).not.toContain('>種類</dt>');
+		expect(html).not.toContain('>映像</dd>');
 	});
 });
 

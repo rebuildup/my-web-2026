@@ -5,6 +5,7 @@ import { ABOUT_DATA } from '../about/profile/data.ts';
 import { ABOUT_LINKS } from '../about/profile/links.ts';
 import { ScrollRegion } from '../editorial/blocks/table.tsx';
 import { PetCompanion } from '../editorial/mascot';
+import { AnalyticsConsentEntry } from '../editorial/measurement/AnalyticsConsent.tsx';
 import { PUBLIC_NAV_ITEMS } from '../editorial/menu/PublicNav.tsx';
 import { ROUTE_LABELS } from '../editorial/menu/route-labels.ts';
 import { SkipLink } from '../editorial/primitives/blocks/SkipLink.tsx';
@@ -15,8 +16,10 @@ import {
 	PAGE_MEASURE_GRID,
 	gridFlowGap3,
 	rowWrapGap2,
+	singleTrackFlow,
 	spaceRamp4to6,
 } from '../editorial/primitives/layout/Flow.tsx';
+import { AccountMark } from '../editorial/primitives/media/AccountMark.tsx';
 import { BrandGlyph, X_PATH } from '../editorial/primitives/media/BrandGlyph.tsx';
 import { MaterialSymbol } from '../editorial/primitives/media/Symbol.tsx';
 import { EXTENSION_PATH, MAIL_PATH } from '../editorial/primitives/media/materialSymbolNavPaths.ts';
@@ -165,7 +168,7 @@ function ProfileBands() {
 	return (
 		<>
 			{missing.size > 0 && (
-				<output>
+				<output className={css({ overflowWrap: 'anywhere' })}>
 					{missing.size === PROFILE_CARDS.length
 						? '画像を表示できませんでした。'
 						: '一部の画像を表示できませんでした。'}
@@ -177,6 +180,9 @@ function ProfileBands() {
 								display: 'inline-flex',
 								alignItems: 'center',
 								minHeight: '11',
+								maxWidth: '100%',
+								minWidth: '0',
+								overflowWrap: 'anywhere',
 								textDecoration: 'underline',
 								textUnderlineOffset: '0.2em',
 							})}
@@ -201,28 +207,29 @@ function ProfileBand({
 	onFailure,
 }: ProfileCard & { onFailure: (id: ProfileCard['id']) => void }) {
 	const src = `${PROFILE_BASE}/${id}`;
+	const surface = ['vitals', 'top-languages', 'activity-map'].includes(id) ? '&surface=home' : '';
 	const picture = (
 		<picture>
 			<source
 				media="(max-width: 767px) and (prefers-color-scheme: dark)"
-				srcSet={`${src}?theme=dark&layout=mobile`}
+				srcSet={`${src}?theme=dark&layout=mobile${surface}`}
 				width={400}
 				height={mobileHeight}
 			/>
 			<source
 				media="(max-width: 767px)"
-				srcSet={`${src}?theme=light&layout=mobile`}
+				srcSet={`${src}?theme=light&layout=mobile${surface}`}
 				width={400}
 				height={mobileHeight}
 			/>
-			<source media="(prefers-color-scheme: dark)" srcSet={`${src}?theme=dark`} />
+			<source media="(prefers-color-scheme: dark)" srcSet={`${src}?theme=dark${surface}`} />
 			<img
 				ref={(image) => {
 					// A failed server-rendered request may precede hydration.
 					if (image?.complete && !image.naturalWidth) onFailure(id);
 				}}
 				onError={() => onFailure(id)}
-				src={`${src}?theme=light`}
+				src={`${src}?theme=light${surface}`}
 				alt={alt}
 				width={800}
 				height={height}
@@ -235,6 +242,8 @@ function ProfileBand({
 	return id === 'identity' && github ? (
 		<a
 			href={github.url}
+			target="_blank"
+			rel="noopener noreferrer"
 			aria-label={githubLabel}
 			className={css({ display: 'block', _focusVisible: focusRing })}
 		>
@@ -245,22 +254,11 @@ function ProfileBand({
 	);
 }
 
-// Two identical X marks cannot tell a touch user which account to
-// open, so Home links one chooser instead; /contact carries the two
-// published profiles.
-const xAccounts = {
-	id: 'x',
-	url: '/contact',
-	title: 'X',
-	description: 'アカウントを選択',
-	external: false,
-};
-const socialLinks = [
-	xAccounts,
-	...ABOUT_LINKS.filter(
-		(link) => link.external && ['github', 'youtube', 'booth'].includes(link.id),
-	),
-];
+// The two X accounts are distinct destinations, so Home links them
+// directly — the hero carries three, the footer all five (#1813).
+const socialLinks = ['x-tech', 'x-design', 'github', 'youtube', 'booth'].flatMap((id) =>
+	ABOUT_LINKS.filter((link) => link.external && link.id === id),
+);
 
 const pageIcons: Record<string, string> = {
 	// Material Symbols (Apache-2.0): work and person.
@@ -412,6 +410,7 @@ function HeroFlow({ covers }: { covers: readonly string[] }) {
 }
 
 function SocialIconLink({ link }: { link: (typeof socialLinks)[number] }) {
+	const purpose = link.id === 'x-tech' ? 'development' : link.id === 'x-design' ? 'video' : null;
 	const label = `${link.title} ${link.description}`;
 	return (
 		<ControlLink
@@ -425,10 +424,15 @@ function SocialIconLink({ link }: { link: (typeof socialLinks)[number] }) {
 				alignItems: 'center',
 				justifyContent: 'center',
 				width: '40px',
+				minWidth: '40px',
 				height: '40px',
-				flexShrink: 0,
+				gap: '1',
+				paddingInline: '0',
 				borderRadius: 'md',
 				overflow: 'hidden',
+				fontSize: 'sm',
+				fontWeight: '600',
+				flexShrink: '0',
 			})}
 		>
 			<span
@@ -443,7 +447,11 @@ function SocialIconLink({ link }: { link: (typeof socialLinks)[number] }) {
 				})}
 			/>
 			<span data-btn-icon="" className={css({ display: 'flex', position: 'relative' })}>
-				<BrandGlyph d={socialIcons[link.id]} size={20} />
+				{purpose ? (
+					<AccountMark purpose={purpose} />
+				) : (
+					<BrandGlyph d={socialIcons[link.id]} size={20} />
+				)}
 			</span>
 		</ControlLink>
 	);
@@ -576,7 +584,7 @@ function HomeHero({ background }: { background?: readonly string[] }) {
 							columnGap: '3',
 							minWidth: '0',
 							overflowWrap: 'anywhere',
-							'& > *': { minWidth: '0', maxWidth: '100%', lineHeight: '1.5' },
+							'& > *': { minWidth: '0', maxWidth: '100%', lineHeight: '1.5', overflow: 'clip' },
 						})}
 					>
 						<strong className={css({ fontSize: 'xl' })}>
@@ -654,9 +662,9 @@ function HomeHero({ background }: { background?: readonly string[] }) {
 					})}
 				>
 					{socialLinks
-						.filter((link) => link.id === 'x' || link.id === 'github')
+						.filter((link) => ['x-tech', 'x-design', 'github'].includes(link.id))
 						.map((link) =>
-							link.id === 'x' ? (
+							link.id !== 'github' ? (
 								<SocialIconLink key={link.id} link={link} />
 							) : (
 								<Button
@@ -767,6 +775,7 @@ function HomeFooter() {
 		gridTemplateColumns: 'auto minmax(0, 1fr)',
 		alignItems: 'center',
 		gap: '3',
+		maxWidth: '100%',
 	});
 	return (
 		<footer
@@ -796,9 +805,9 @@ function HomeFooter() {
 				})}
 			>
 				<div className={footerIdentityClass}>
-					<ControlLink
-						href="/"
-						aria-label="ホーム"
+					<span
+						data-footer-avatar=""
+						aria-hidden="true"
 						className={css({
 							display: 'flex',
 							borderRadius: 'full',
@@ -809,7 +818,7 @@ function HomeFooter() {
 						})}
 					>
 						<ProfileIcon />
-					</ControlLink>
+					</span>
 					<div
 						className={css({
 							display: 'flex',
@@ -830,13 +839,21 @@ function HomeFooter() {
 								_hover: { textDecoration: 'underline', textUnderlineOffset: '0.2em' },
 							})}
 						>
-							<span className={css({ display: 'inline-block', overflowWrap: 'anywhere' })}>
+							<span
+								className={css({
+									display: 'inline-block',
+									overflow: 'clip',
+									verticalAlign: 'bottom',
+									maxWidth: '100%',
+									overflowWrap: 'anywhere',
+								})}
+							>
 								<LinkLabel text={ABOUT_DATA.identity.handle} />
 							</span>
 						</ControlLink>
 						<nav
 							aria-label="SNS・ショップ"
-							className={css({ display: 'flex', alignItems: 'center' })}
+							className={css({ display: 'flex', alignItems: 'center', flexWrap: 'wrap' })}
 						>
 							{socialLinks.map((link) => (
 								<SocialIconLink key={link.id} link={link} />
@@ -851,6 +868,11 @@ function HomeFooter() {
 						</Await>
 					</Suspense>
 				</div>
+				{/* Consent settings entry (Issue #495 / PR #1821 review):
+				    Home has no shared nav, so the footer's auxiliary column
+				    carries the same quiet reopen control the nav hosts on
+				    every other public page. */}
+				<AnalyticsConsentEntry className={css({ marginBlockStart: '2' })} />
 			</div>
 			<nav aria-label="サイト内ページ" className={css({ display: 'contents' })}>
 				{linkGroups.map((group) => (
@@ -907,9 +929,15 @@ const workFrame = css({
 	_active: { '& [data-work-frame]': { translate: '0 0' } },
 });
 
-function WorkCover({ work, thumbnail = false }: { work: HomeWork; thumbnail?: boolean }) {
-	const [failed, setFailed] = useState(false);
-	if (!work.cover || failed)
+function WorkCover({
+	work,
+	thumbnailIndex,
+	slideIndex,
+}: { work: HomeWork; thumbnailIndex?: number; slideIndex?: number }) {
+	const thumbnail = thumbnailIndex !== undefined;
+	const [failed, setFailed] = useState<string | null>(null);
+	const [loaded, setLoaded] = useState<string | null>(null);
+	if (!work.cover || failed === work.cover)
 		return (
 			<span
 				data-cover-title=""
@@ -929,16 +957,48 @@ function WorkCover({ work, thumbnail = false }: { work: HomeWork; thumbnail?: bo
 			objectFit: thumbnail ? 'cover' : 'contain',
 		}),
 	} as const;
+	// The pending mark is the work's rail number, never the title: the
+	// caption below already names the work, and repeating it inside the
+	// frame printed the same name twice — both copies splitting
+	// mid-word at 320px / 200% text (supervisor review, PR #1821). The
+	// number matches the thumbnail rail's pending labels, so the stage
+	// and the rail still correspond while the image is in flight.
+	const pendingLabel =
+		thumbnailIndex !== undefined
+			? String(thumbnailIndex + 1)
+			: slideIndex !== undefined
+				? String(slideIndex + 1)
+				: work.title;
 	return (
 		<>
+			{loaded !== work.cover ? (
+				<span
+					data-cover-pending=""
+					aria-hidden="true"
+					className={css(noteSansSm, {
+						position: 'absolute',
+						inset: '0',
+						display: 'flex',
+						alignItems: 'center',
+						justifyContent: 'center',
+						padding: thumbnail ? '0' : '3',
+						overflowWrap: 'anywhere',
+						textWrap: 'pretty',
+					})}
+				>
+					{pendingLabel}
+				</span>
+			) : null}
 			<img
 				{...image}
 				alt={work.title}
 				ref={(element) => {
-					if (element?.complete && !element.naturalWidth) setFailed(true);
+					if (element?.complete && element.naturalWidth) setLoaded(work.cover);
+					else if (element?.complete) setFailed(work.cover);
 				}}
 				style={{ filter: 'grayscale(1)' }}
-				onError={() => setFailed(true)}
+				onLoad={() => setLoaded(work.cover)}
+				onError={() => setFailed(work.cover)}
 			/>
 			<span data-work-color="">
 				<img {...image} alt="" aria-hidden="true" />
@@ -951,7 +1011,8 @@ function WorkLink({
 	work,
 	duplicate,
 	selected,
-}: { work: HomeWork; duplicate: boolean; selected: boolean }) {
+	slideIndex,
+}: { work: HomeWork; duplicate: boolean; selected: boolean; slideIndex: number }) {
 	return (
 		<ControlLink
 			pop={false}
@@ -990,13 +1051,14 @@ function WorkLink({
 						aspectRatio: 'auto',
 						'& > img': { height: 'auto' },
 						'& [data-work-color]': { display: 'none' },
+						'& [data-cover-pending]': { display: 'none' },
 					},
 					width: '100%',
 					backgroundColor: 'bg.surface',
 					borderRadius: 'md',
 				})}
 			>
-				<WorkCover work={work} />
+				<WorkCover work={work} slideIndex={slideIndex} />
 			</span>
 		</ControlLink>
 	);
@@ -1051,7 +1113,7 @@ function WorkCaption({ work }: { work: HomeWork }) {
 					_hover: { textDecoration: 'underline', textUnderlineOffset: '0.2em' },
 				})}
 			>
-				<span>
+				<span className={css({ display: 'block', overflow: 'clip', maxWidth: '100%' })}>
 					<LinkLabel text={work.title} />
 				</span>
 			</ControlLink>
@@ -1102,7 +1164,8 @@ function WorkCaption({ work }: { work: HomeWork }) {
 									gap: '1',
 									flexShrink: '0',
 									minWidth: '9',
-									height: '9',
+									minHeight: '9',
+									maxWidth: '100%',
 									paddingInline: '2',
 									borderRadius: 'md',
 									fontSize: 'sm',
@@ -1126,7 +1189,10 @@ function WorkCaption({ work }: { work: HomeWork }) {
 									<span
 										className={css({
 											display: showLabelOnMobile ? 'block' : { base: 'none', lg: 'block' },
+											minWidth: '0',
 											overflow: 'hidden',
+											whiteSpace: 'normal',
+											textWrap: 'balance',
 										})}
 									>
 										<LinkLabel text={label} />
@@ -1185,6 +1251,7 @@ function WorkThumbnail({
 			onPointerEnter={hover.onPointerEnter}
 			onPointerLeave={hover.onPointerLeave}
 			aria-label={work.title}
+			title={work.title}
 			aria-current={selected ? 'true' : undefined}
 			onClick={onSelect}
 			className={cx(
@@ -1243,7 +1310,7 @@ function WorkThumbnail({
 					backgroundColor: 'bg.surface',
 				})}
 			>
-				<WorkCover work={work} thumbnail />
+				<WorkCover work={work} thumbnailIndex={index} />
 			</span>
 		</button>
 	);
@@ -1487,12 +1554,14 @@ function WorkGallery({ works }: { works: readonly HomeWork[] }) {
 				{slides.map((work, index) => {
 					const duplicate = index < buffer || index >= count + buffer;
 					const side = index < buffer ? 'before' : duplicate ? 'after' : 'work';
+					const workIndex = (((index - buffer) % count) + count) % count;
 					return (
 						<WorkLink
 							key={`${side}-${work.slug}`}
 							work={work}
 							duplicate={duplicate}
 							selected={index === current + buffer}
+							slideIndex={workIndex}
 						/>
 					);
 				})}
@@ -1522,7 +1591,11 @@ function HomeRoute() {
 			>
 				<HomeHero background={works.flatMap((work) => (work.cover ? [work.cover] : []))} />
 				{works.length > 0 && <WorkGallery works={works} />}
-				<section id="github" aria-labelledby="github-heading" className={css(gridFlowGap3)}>
+				<section
+					id="github"
+					aria-labelledby="github-heading"
+					className={css(gridFlowGap3, singleTrackFlow)}
+				>
 					{/* Native picture dimensions reserve the bands even without JS.
 					    A direct visit must never depend on a hero animation finishing. */}
 					<h2 id="github-heading" className={css({ srOnly: true })}>

@@ -2,12 +2,13 @@ import { type CSSProperties, useEffect, useId, useState } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { liveIndicator } from '../../editorial/primitives/controls/compact-surfaces';
 import { useControlHoverMotion } from '../../editorial/primitives/controls/control-hover';
+import { MaterialSymbol } from '../../editorial/primitives/media/Symbol';
+import { VISIBILITY_PATH } from '../../editorial/primitives/media/materialSymbolPaths';
 import {
 	eyebrowMonoSm,
 	eyebrowMonoXsLoose,
 	noteMonoSm,
 	noteMonoXs,
-	noteSansSm,
 } from '../../editorial/primitives/type/shared-styles.ts';
 import type { HomeFormat, HomeLocale } from '../text/format.ts';
 import { createHomeFormat } from '../text/format.ts';
@@ -118,21 +119,25 @@ export function CounterTile({
 	const enabled = data.enabled;
 	if (compact) {
 		// The footer strip pairs a quiet label with the count (Issue
-		// #1516 task 3, tightened by #1534): no period label, no live
-		// dot, no "last hit" meta line — the digits stay the dominant
-		// voice and can wrap under enlarged text.
+		// #1516 task 3, tightened by #1534; glyph + accessible name
+		// restored by #1813): no period label, no live dot, no "last
+		// hit" meta line — the digits stay the dominant voice and can
+		// wrap under enlarged text. The figure name carries アクセス数;
+		// the visibility glyph replaces the visible text label.
 		return (
-			<div
+			<figure
 				data-testid="home-access-tile"
+				aria-label="アクセス数"
 				className={css({
 					display: 'flex',
 					alignItems: 'center',
 					flexWrap: 'wrap',
 					gap: '2',
 					minWidth: '0',
+					margin: '0',
 				})}
 			>
-				<span className={css(noteSansSm)}>アクセス数</span>
+				<MaterialSymbol d={VISIBILITY_PATH} size={16} />
 				{enabled ? (
 					<DigitStrip count={data.count} format={format} compact effect={digitEffect} />
 				) : (
@@ -150,7 +155,7 @@ export function CounterTile({
 						—
 					</span>
 				)}
-			</div>
+			</figure>
 		);
 	}
 	return (

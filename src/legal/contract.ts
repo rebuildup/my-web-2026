@@ -64,10 +64,12 @@
  *     decides it; the record only states it, and this module never
  *     derives it.
  *
- * An `unreviewed` asset is therefore published when the owner says so,
- * and it must say so ON SCREEN (ADR-0019 §2.5). The gate's job moved
- * from "may this be published?" to "does the repo correctly say
- * what it knows and what it does not?" — fail-visible, not fail-open.
+ * An `unreviewed` asset is therefore published when the owner says so.
+ * The review state stays RECORDED — `evidenceStatus` on the asset and
+ * on each publication the decision scopes (ADR-0019 §2.1, schema v2);
+ * it is not transcribed onto the public surface (Issue #1740). The
+ * gate's job is "does the repo correctly say what it knows and what
+ * it does not?" — fail-visible, not fail-open.
  *
  * Deliberate non-goals
  * --------------------
@@ -154,9 +156,12 @@ export type AssetEvidenceStatus = 'reviewed' | 'unreviewed' | 'provider-terms' |
  * never an env variable and never a flag a script can pass to
  * make a gate quiet.
  *
- * The decision does not make an asset `reviewed`. It only says that
- * "we do not know" is not a reason to withhold; the obligation to show
- * it stays.
+ * The decision does not make an asset `reviewed`. Publication
+ * eligibility and the rights-review state are separate facts
+ * (ADR-0019 §2.1, schema v2): the decision authorises the publication,
+ * and each scoped publication's `evidenceStatus` keeps recording that
+ * the rights are still unreviewed — never inferred, never transcribed
+ * onto the public surface.
  */
 export interface AssetPublicationAuthority {
 	/** Whether an owner decision to publish unreviewed assets is recorded. */
@@ -348,7 +353,7 @@ export const EVIDENCE_STATUS_MEANING: Readonly<Record<AssetEvidenceStatus, strin
 	reviewed:
 		'このリポジトリのファイルが権利・出典・ライセンスを示している。根拠ファイルの存在と一致は gate が確認する。公開を許諾する言葉ではない。',
 	unreviewed:
-		'権利・出典・ライセンスの証拠がこのリポジトリにない。公開の可否は owner の決定に従い、公開面上ではこの状態を表示する。',
+		'権利・出典・ライセンスの証拠がこのリポジトリにない。公開の可否は owner の決定に従い、確認状態は記録に残る（公開画面への転記はしない）。',
 	'provider-terms': 'コピーを配布しておらず、条件は提供側にある。',
 	inconsistent:
 		'記録がリポジトリ自身の事実と矛盾している（根拠の欠落・digest の不一致など）。公開の可否とは別の問題として error とする。',
@@ -635,7 +640,7 @@ export function evaluateAssetLicense(
 				'info',
 				record.id,
 				'検証方法が未検証です。権利・出典・ライセンスの証拠はこのリポジトリにありません（未レビューとして扱います）。',
-				'証拠が揃うまで未レビューとして公開し、公開面上にその状態を表示する。',
+				'証拠が揃うまで未レビューのまま記録する（公開可否は owner の決定、確認状態は evidenceStatus に残る）。',
 			),
 		);
 	} else if (record.verification.checkedOn === null) {
@@ -823,8 +828,9 @@ export function evaluateAssetInventory(input: AssetInventoryInput): AssetInvento
 	// ADR-0019 §2.1 / §2.3 — the publication question, answered by the
 	// owner and recorded in the repo. An unreviewed asset that is
 	// published is NOT an error by itself; an unreviewed asset that is
-	// published WITHOUT the owner decision that covers it, or without the
-	// public disclosure the decision obliges, IS.
+	// published WITHOUT the owner decision that covers it IS. The
+	// review state stays in the record (`evidenceStatus`); showing it
+	// on the public surface is no longer an obligation (Issue #1740).
 	for (const review of reviews) {
 		if (review.evidenceStatus !== 'unreviewed') continue;
 		if (review.publication !== 'published') continue;
@@ -836,7 +842,7 @@ export function evaluateAssetInventory(input: AssetInventoryInput): AssetInvento
 					'warn',
 					review.id,
 					'未レビューの資産が公開されています（owner の公開決定の対象外です）。',
-					'公開面にはこの状態を表示する（ADR-0019 §2.5）。owner が公開を許可した記録に追加するか、記録の根拠を揃える。',
+					'owner の公開決定（quality/licensing/license-publication.json）の対象に追加するか、記録の根拠を揃える。公開可否と権利の確認状態は別に記録する。',
 				),
 			);
 			continue;
@@ -859,7 +865,7 @@ export function evaluateAssetInventory(input: AssetInventoryInput): AssetInvento
 				'info',
 				review.id,
 				`未レビューの資産が owner の決定により公開されています（決定記録: ${input.authority.source ?? '未記録'}）。`,
-				'公開面上に「未レビュー」の状態を表示し続ける。',
+				'未確認を許諾済みとみなさない — evidenceStatus は決定記録に残り、公開画面への転記はしない。',
 			),
 		);
 	}

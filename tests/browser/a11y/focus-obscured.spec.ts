@@ -97,7 +97,8 @@ test.describe('public shell scroll compensation (Issue #1616)', () => {
 			await page.evaluate(() => window.scrollTo(0, 0));
 			const bar = await barHeight(page);
 			await expect.poll(() => scrollPadding(page)).toBe(bar);
-			const home = page.locator('nav[aria-label="パンくず"] a').first();
+			await expect(page.locator('nav[aria-label="パンくず"]')).toHaveCount(0);
+			const home = page.getByRole('link', { name: 'samuido — Home', exact: true });
 			await expect(home).toBeInViewport();
 			await home.click({ trial: true, timeout: 5000 });
 		});

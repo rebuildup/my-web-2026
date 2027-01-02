@@ -4,8 +4,10 @@ import {
 	BAND_MOBILE_WIDTH,
 	BAND_WIDTH,
 	type BandStats,
+	activityHeadMeta,
 	composeBand1Model,
 	composeBand2Model,
+	drawActivitySection,
 	drawIdentitySection,
 	renderBand1Svg,
 	renderBand2Svg,
@@ -389,10 +391,13 @@ describe('renderBand1Svg', () => {
 		expect(plain(offSvg)).not.toContain('Offline · no live activity');
 		const staleSvg = renderBand1Svg(band1({ model: { ...BASE_MODEL, discord: states[7] } }));
 		expect(plain(staleSvg)).toContain('· Unobserved');
-		expect(plain(staleSvg)).toContain('Activity not observed');
+		expect(plain(staleSvg)).not.toContain('Activity not observed');
 		const unavailSvg = renderBand1Svg(band1({ model: { ...BASE_MODEL, discord: states[8] } }));
 		expect(plain(unavailSvg)).toContain('· Unobserved');
-		expect(plain(unavailSvg)).toContain('Never synced');
+		// no observation instant → the sync stamp stays empty rather than
+		// narrating pipeline state to the visitor
+		expect(plain(unavailSvg)).not.toMatch(/never synced/i);
+		expect(plain(unavailSvg)).not.toContain('Synced');
 	});
 
 	it('keeps the compat /profile composition intact by default', () => {
@@ -485,9 +490,49 @@ describe('renderBand2Svg', () => {
 	});
 
 	it('says the snapshot is unavailable instead of drawing zeros', () => {
-		const svg = renderBand2Svg(band2({ activityPayload: null }));
-		expect(svg).toContain('no activity snapshot');
-		expect(svg).not.toContain('GITHUB ACTIVITY');
+		for (const mobile of [false, true]) {
+			const svg = renderBand2Svg(band2({ mobile, activityPayload: null }));
+			expect(svg).toContain('Activity unavailable');
+			expect(svg).not.toContain('GITHUB ACTIVITY');
+			expect(svg).not.toContain('LAST 72 HOURS');
+			expect(svg).not.toContain('RECENT EVENTS');
+			expect(Number(svg.match(/<svg[^>]+height="(\d+)"/)?.[1])).toBeLessThanOrEqual(64);
+			// visitor-facing copy never narrates the sync pipeline
+			expect(svg).not.toContain('snapshot');
+			expect(svg).not.toContain('pipeline');
+		}
+	});
+
+	it('positions an unavailable activity row below the preceding section', () => {
+		const section = drawActivitySection(band2({ activityPayload: null }), 200, {
+			sectioned: true,
+		});
+		const y = Number(section.svg.match(/<text[^>]+y="(\d+)"/)?.[1]);
+		expect(section.svg).toContain('Activity unavailable');
+		expect(y).toBeGreaterThan(200);
+		expect(section.bottom).toBeGreaterThan(y);
+	});
+
+	it('marks a degraded source as partial data — never pipeline jargon', () => {
+		const degraded = band2({
+			activityPayload: {
+				...ACTIVITY_SNAPSHOT,
+				sources: {
+					public: { status: 'failed', observedAt: '2026-11-24T13:00:00Z' },
+					private: { status: 'ok', observedAt: '2026-11-24T12:00:00Z' },
+				},
+			},
+		});
+		const svg = renderBand2Svg(degraded);
+		expect(plain(svg)).toContain('partial data');
+		expect(plain(svg)).not.toContain('not ok');
+		expect(plain(svg)).not.toContain('source ');
+		// mobile head meta swaps the timestamp for the degraded marker
+		expect(activityHeadMeta(degraded, true)).toBe('30d · partial data');
+		expect(activityHeadMeta(degraded, false)).toContain('partial data');
+		// a healthy snapshot keeps the observation stamp and no marker
+		expect(activityHeadMeta(band2(), true)).toContain('Nov 24');
+		expect(activityHeadMeta(band2(), false)).not.toContain('partial data');
 	});
 
 	it('supports light theme and mobile variant', () => {
@@ -768,16 +813,87 @@ describe('visual anatomy (§29.15 unified sans instruments + icons)', () => {
 		expect(mob).toContain('>stars across 26 contributed repos</text>');
 	});
 
-	it('vitals: unmeasured figures render labelled honest states', () => {
-		const svg = renderVitalsSvg({ theme: 'dark', mobile: false, stats: EMPTY_STATS });
-		expect(plain(svg)).toContain('—');
-		expect(svg).not.toContain('contributed repos');
-		expect(plain(svg)).toContain('inputs unmeasured');
-		expect(plain(svg)).toContain('streak unmeasured');
-		expect(plain(svg)).toContain('— in last year');
-		const mob = renderVitalsSvg({ theme: 'dark', mobile: true, stats: EMPTY_STATS });
-		expect(plain(mob)).toContain('rank —');
-		expect(plain(mob)).toContain('inputs unmeasured');
+	it('vitals: fully unavailable stats show one compact message', () => {
+		for (const mobile of [false, true]) {
+			const svg = renderVitalsSvg({ theme: 'dark', mobile, stats: EMPTY_STATS });
+			expect(plain(svg)).toContain('GitHub statistics unavailable');
+			expect(plain(svg)).not.toContain('—');
+			expect(plain(svg)).not.toContain('unmeasured');
+			expect(svg).not.toContain('CURRENT STREAK');
+			expect(svg).not.toContain('CONTRIBUTIONS');
+			expect(svg).not.toContain('GITHUB RANK');
+			expect(svg).not.toContain('<circle');
+			expect(Number(svg.match(/<svg[^>]+height="(\d+)"/)?.[1])).toBeLessThanOrEqual(64);
+		}
+	});
+
+	it('vitals: every individually measured value keeps the normal instruments', () => {
+		const measurements: Array<Partial<BandStats>> = [
+			{ currentStreak: 0 },
+			{ longestStreak: 0 },
+			{ totalContributions: 0 },
+			{ contributionsY1: 0 },
+			{ rankLevel: 'B+' },
+			{ rankPercentile: 0 },
+			{ rankInputs: FULL_STATS.rankInputs },
+			{ totalCommits: 0 },
+			{ totalPRs: 0 },
+			{ totalIssues: 0 },
+			{ totalStars: 0 },
+			{ participatedRepos: 0 },
+			{ participatedStars: 0 },
+		];
+		for (const mobile of [false, true]) {
+			for (const measurement of measurements) {
+				const svg = renderVitalsSvg({
+					theme: 'dark',
+					mobile,
+					stats: { ...EMPTY_STATS, ...measurement },
+				});
+				expect(svg).not.toContain('GitHub statistics unavailable');
+				expect(svg).toContain('CURRENT STREAK');
+			}
+			const zero = renderVitalsSvg({
+				theme: 'dark',
+				mobile,
+				stats: { ...EMPTY_STATS, totalCommits: 0 },
+			});
+			expect(zero).toContain('>0</text>');
+			expect(zero).toContain('>commits</text>');
+		}
+	});
+
+	it('empty language scopes render a compact label while partial scopes remain visible', () => {
+		for (const mobile of [false, true]) {
+			const empty = renderTopLangsSvg({ theme: 'dark', mobile, stats: EMPTY_STATS });
+			expect(plain(empty)).toContain('Language breakdown unavailable');
+			expect(plain(empty)).not.toContain('—');
+			expect(empty).not.toContain('OWNED');
+			expect(Number(empty.match(/<svg[^>]+height="(\d+)"/)?.[1])).toBeLessThanOrEqual(64);
+			const partial = renderTopLangsSvg({
+				theme: 'dark',
+				mobile,
+				stats: { ...EMPTY_STATS, topLangs: FULL_STATS.topLangs },
+			});
+			expect(partial).toContain('OWNED');
+			expect(partial).toContain('TypeScript');
+			expect(partial).not.toContain('Language breakdown unavailable');
+		}
+	});
+
+	it('keeps unavailable account rows below the identity in the combined surface', () => {
+		const model = band1({ stats: EMPTY_STATS });
+		const mast = drawIdentitySection(model, 0, { accountStats: false });
+		const combined = drawIdentitySection(model, 0);
+		const vitalsY = Number(
+			combined.svg.match(/<text[^>]+y="(\d+)"[^>]*>GitHub statistics unavailable<\/text>/)?.[1],
+		);
+		const langsY = Number(
+			combined.svg.match(/<text[^>]+y="(\d+)"[^>]*>Language breakdown unavailable<\/text>/)?.[1],
+		);
+		expect(vitalsY).toBeGreaterThan(mast.bottom);
+		expect(langsY).toBeGreaterThan(vitalsY);
+		expect(combined.bottom).toBeGreaterThan(langsY);
 	});
 
 	it('vitals: hues are semantic — every fill is a measured mark', () => {
@@ -912,28 +1028,19 @@ describe('§29.15 review fixes', () => {
 		// observed online presence, no detail → 'No active activity'
 		const observed = renderBand1Svg(band1());
 		expect(plain(observed)).toContain('No active activity');
-		// absent/stale presence → 'Activity not observed' — never conflated
-		// with active/online or confirmed offline (§29.13 R6 / §29.17 C3)
-		const stale = renderBand1Svg(
-			band1({
-				model: {
-					...BASE_MODEL,
-					discord: { state: 'stale', observedAt: '2026-11-24T10:00:00Z' },
-				},
-			}),
-		);
-		expect(plain(stale)).toContain('Activity not observed');
-		expect(plain(stale)).not.toContain('No active activity');
-		const mobStale = renderBand1Svg(
-			band1({
-				mobile: true,
-				model: {
-					...BASE_MODEL,
-					discord: { state: 'stale', observedAt: '2026-11-24T10:00:00Z' },
-				},
-			}),
-		);
-		expect(plain(mobStale)).toContain('Activity not observed');
-		expect(plain(mobStale)).not.toContain('No active activity');
+		for (const mobile of [false, true]) {
+			for (const discord of [
+				{ state: 'stale' as const, observedAt: '2026-11-24T10:00:00Z' },
+				{ state: 'unavailable' as const, observedAt: null },
+			]) {
+				const svg = renderBand1Svg(band1({ mobile, model: { ...BASE_MODEL, discord } }));
+				const text = plain(svg);
+				expect(text.match(/· Unobserved/g)).toHaveLength(1);
+				expect(text).not.toContain('Activity not observed');
+				expect(text).not.toContain('No active activity');
+				expect(text).not.toContain('No live activity');
+				expect(text).not.toContain('· Offline');
+			}
+		}
 	});
 });

@@ -86,7 +86,7 @@ describe('PrivacyNotice', () => {
 			expect(html).toContain(label);
 		}
 		// …and the facts themselves are present, not just the labels.
-		expect(html).toContain('31536000');
+		expect(html).toContain('1 年');
 		expect(html).toContain('60 minutes');
 		expect(html).toContain('Google Analytics 4');
 	});

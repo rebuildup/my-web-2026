@@ -530,6 +530,24 @@ async function matchesReactionSurface(page: Page, target: string | null) {
 	)
 		return false;
 	const add = card.getByRole('button', { name: 'リアクションを追加', exact: true }).and(picker);
+	const info = card.getByRole('link', { name: 'リアクションの記録について', exact: true });
+	if (
+		(await page.locator('[data-privacy-notice="compact"]').count()) !== 0 ||
+		(await info.count()) !== 1 ||
+		(await info.getAttribute('href')) !== '/privacy#lifecycle-actor-cookie'
+	)
+		return false;
+	if (target === 'contact-page' || target === 'portfolio-list') {
+		const summary = card.getByText(
+			target === 'contact-page' ? 'このページを共有' : '表示中の一覧を共有',
+			{ exact: true },
+		);
+		if ((await summary.count()) !== 1) return false;
+		if (!(await summary.isVisible()) || !(await summary.isEnabled())) return false;
+		if (!(await summary.locator('..').evaluate((node) => (node as HTMLDetailsElement).open))) {
+			await summary.click();
+		}
+	}
 	const copy = card.getByRole('button', { name: 'リンクをコピー', exact: true });
 	if (
 		!(await add.isVisible()) ||

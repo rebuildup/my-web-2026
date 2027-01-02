@@ -94,8 +94,53 @@ it('keeps notice-bearing destinations on the detail page and deduplicates correc
 	expect(html).toContain('ty-plus のインストール手順');
 });
 
+it('labels the recorded campus demo once without relabeling other GitHub links', () => {
+	const gif =
+		'https://github.com/rebuildup/ube-kosen-map/blob/main/docs/evidence/campus3d-demo.gif';
+	const repo = 'https://github.com/rebuildup/ube-kosen-map';
+	const article = project('campus', ['develop'], {
+		links: [
+			{ id: 'demo', kind: 'demo', url: gif, label: null, displayOrder: 0 },
+			{ id: 'duplicate', kind: 'demo', url: gif, label: null, displayOrder: 1 },
+			{ id: 'repo', kind: 'repo', url: repo, label: null, displayOrder: 2 },
+		],
+	});
+	const html = renderToStaticMarkup(<DevelopGallery projects={[article]} />);
+	expect(hrefs(html).filter((href) => href === gif)).toHaveLength(1);
+	expect(html).toContain('実機操作の録画（GIF）');
+	expect(hrefs(html)).toContain(repo);
+	expect(html).toContain('GitHub');
+});
+
 describe('All — dense overview', () => {
 	const html = renderToStaticMarkup(<AllGallery projects={[WITH_COVER, WITHOUT_MEDIA]} />);
+
+	it('preserves authored titles while grouping meaningful line-break chunks', () => {
+		const html = renderToStaticMarkup(
+			<AllGallery
+				projects={[
+					project('map', ['develop'], { title: '宇部高専キャンパスマップ' }),
+					project('animation', ['video'], { title: '動いたっ！ イラストアニメーション' }),
+				]}
+			/>,
+		);
+		expect(html).toMatch(/宇部高専<\/span><span[^>]*>キャンパスマップ/);
+		expect(html).toMatch(/動いたっ！ <\/span><span[^>]*>イラスト<\/span><span[^>]*>アニメーション/);
+		expect(html.replace(/<[^>]+>/g, '')).toContain('動いたっ！ イラストアニメーション');
+	});
+
+	it('keeps metadata separators with their labels, including an unclassified work', () => {
+		const html = renderToStaticMarkup(
+			<AllGallery
+				projects={[project('multi', ['video', 'design']), project('uncategorized', [])]}
+			/>,
+		);
+		expect(html).toContain('映像 · デザイン');
+		expect(html).toContain(' · 2025');
+		const unclassified = html.split('href="/portfolio/uncategorized"')[1];
+		expect(unclassified).not.toContain(' · ');
+		expect(unclassified).toContain('2025');
+	});
 
 	it('links every tile to the work it names', () => {
 		expect(hrefs(html)).toContain('/portfolio/with-cover');

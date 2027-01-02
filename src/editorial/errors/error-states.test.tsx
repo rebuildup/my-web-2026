@@ -142,15 +142,24 @@ describe('error-state SSR markup (Issue #501)', () => {
 			(action) => action !== 'alternative',
 		);
 		expect(recoveryOrder(html)).toEqual(declared);
-		expect(hrefsForAction(html, 'alternative').length).toBe(alternativesFor(kind).length);
+		expect(hrefsForAction(html, 'alternative')).toEqual(
+			alternativesFor(kind)
+				.map((item) => item.href)
+				.filter((href) => href !== '/'),
+		);
 	});
 
 	it('the 404 surface offers back + alternatives and no retry control', () => {
 		const html = renderFor('not_found');
+		expect(html).toMatch(/href="\/about"[^>]*>自己紹介<\/a>/);
 		expect(hrefsForAction(html, 'back')).toEqual(['/']);
 		expect(hrefsForAction(html, 'retry')).toEqual([]);
-		expect(html).toContain('aria-label="復旧 / Recovery"');
-		expect(html).toContain('ホームへ戻る / Back to home');
+		expect(html).toContain('aria-label="復旧"');
+		expect(html).toContain('ホームへ戻る');
+		expect(html.match(/href="\/"/g)).toHaveLength(1);
+		expect(html.match(/404/g)).toHaveLength(1);
+		expect(html).not.toContain('data-error-state-status');
+		expect(html).toContain('URLを確認するか、次のページから探してください。');
 	});
 
 	it.each(ERROR_STATE_KINDS)('%s names its region with the headline it renders', (kind) => {
@@ -193,19 +202,23 @@ describe('error-state SSR markup (Issue #501)', () => {
 		// The retry anchor carries no handler, so the browser performs the
 		// navigation — with scripting disabled as well as enabled.
 		expect(hrefsForAction(html, 'retry')).toEqual(['/portfolio']);
-		expect(html).toContain('再試行する / Try again');
+		expect(html).toContain('再試行する');
 		expect(hrefsForAction(html, 'back')).toEqual(['/']);
 	});
 
 	it.each(ERROR_STATE_KINDS)('%s links every offered surface and no other one', (kind) => {
-		const offered = alternativesFor(kind).map((link) => link.href);
+		const offered = alternativesFor(kind)
+			.map((link) => link.href)
+			.filter((href) => href !== '/');
 		expect(hrefsForAction(renderFor(kind), 'alternative')).toEqual(offered);
 	});
 
 	it.each(FAILURE_KINDS)('%s offers only dependency-free surfaces, and says why', (kind) => {
 		const html = renderFor(kind);
 		expect(html).toContain(errorStateDefinition(kind).alternativesNote ?? ' ');
-		expect(hrefsForAction(html, 'alternative')).toEqual([...DEPENDENCY_FREE_SURFACES]);
+		expect(hrefsForAction(html, 'alternative')).toEqual(
+			DEPENDENCY_FREE_SURFACES.filter((href) => href !== '/'),
+		);
 		// Home, Portfolio and About read a binding at render time
 		// (contract#PUBLIC_SURFACE_DEPENDENCIES), so offering them during an
 		// outage would be a promise the platform cannot keep.

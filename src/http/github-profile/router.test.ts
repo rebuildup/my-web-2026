@@ -252,7 +252,26 @@ describe('GET /vitals', () => {
 		expect(res.headers.get('cache-control')).toBe('public, max-age=300, s-maxage=300');
 		const body = await res.text();
 		expect(body).toContain('<svg');
-		expect(body).toContain('STREAK');
+		expect(body).toContain('GitHub statistics unavailable');
+		expect(body).not.toContain('CURRENT STREAK');
+		expect(body).not.toContain('GITHUB RANK');
+	});
+
+	it('keeps a measured zero with its commits unit', async () => {
+		const res = await githubProfileRouter.request('/vitals', { method: 'GET' }, {
+			...ENV_BASE,
+			DB: fakeDb({
+				github_stats_snapshot: {
+					...STATS,
+					metrics: { ...STATS.metrics, commitsAuthoredAllTime: 0 },
+				},
+			}),
+		} as never);
+		const body = await res.text();
+		expect(res.status).toBe(200);
+		expect(body).toContain('>0</text>');
+		expect(body).toContain('>commits</text>');
+		expect(body).not.toContain('GitHub statistics unavailable');
 	});
 
 	it('renders snapshot figures when the stats row exists', async () => {
@@ -316,7 +335,9 @@ describe('GET /top-languages', () => {
 		expect(res.status).toBe(200);
 		expect(res.headers.get('content-type')).toContain('image/svg+xml');
 		const body = await res.text();
-		expect(body).toContain('language data unavailable');
+		expect(body).toContain('Language breakdown unavailable');
+		expect(body).not.toContain('—');
+		expect(body).not.toContain('OWNED');
 	});
 
 	it('renders the owned-scope language bar when the stats row exists', async () => {
@@ -358,6 +379,20 @@ describe('GET /top-languages', () => {
 		expect(body).toContain('PARTICIPATED');
 		expect(body).toContain('Rust');
 		expect(body).toContain('80.0%');
+	});
+});
+
+describe('GET /activity-map', () => {
+	it('renders a compact unavailable state when no snapshot exists', async () => {
+		const res = await githubProfileRouter.request('/activity-map', { method: 'GET' }, {
+			...ENV_BASE,
+			DB: fakeDb({}),
+		} as never);
+		const body = await res.text();
+		expect(res.status).toBe(200);
+		expect(body).toContain('Activity unavailable');
+		expect(body).not.toContain('GITHUB ACTIVITY');
+		expect(body).not.toContain('LAST 72 HOURS');
 	});
 });
 
@@ -423,6 +458,45 @@ describe('stored rendered surfaces (Issue #1331)', () => {
 			},
 		} as unknown as R2Bucket;
 	}
+
+	it.each(['vitals', 'top-languages', 'activity-map'])(
+		'%s reports unavailable only to Home, including stored renders',
+		async (surface) => {
+			const missing = await githubProfileRouter.request(`/${surface}?surface=home`, {}, {
+				...ENV_BASE,
+				DB: fakeDb({}),
+			} as never);
+			expect(missing.status).toBe(204);
+			expect(await missing.text()).toBe('');
+			expect(missing.headers.get('cache-control')).toBe('no-store');
+			const ordinary = await githubProfileRouter.request(`/${surface}`, {}, {
+				...ENV_BASE,
+				DB: fakeDb({}),
+			} as never);
+			expect(ordinary.status).toBe(200);
+			expect(await ordinary.text()).toContain('data-profile-unavailable=""');
+			const stored = await githubProfileRouter.request(`/${surface}?surface=home`, {}, {
+				...ENV_BASE,
+				MEDIA: storedBucket({
+					[`github-profile-rendered/${surface}/dark-desktop.svg`]: storedSvg(
+						'<g data-profile-unavailable=""></g>',
+					),
+				}),
+			} as never);
+			expect(stored.status).toBe(204);
+			expect(stored.headers.get('cache-control')).toBe('no-store');
+		},
+	);
+
+	it('keeps healthy Home metrics as a cacheable SVG', async () => {
+		const response = await githubProfileRouter.request('/vitals?surface=home', {}, {
+			...ENV_BASE,
+			DB: fakeDb({ github_stats_snapshot: STATS }),
+		} as never);
+		expect(response.status).toBe(200);
+		expect(response.headers.get('content-type')).toContain('image/svg+xml');
+		expect(await response.text()).not.toContain('data-profile-unavailable=""');
+	});
 
 	it('serves stored vitals bytes without touching D1', async () => {
 		const res = await githubProfileRouter.request('/vitals', { method: 'GET' }, {

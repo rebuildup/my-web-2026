@@ -2,7 +2,7 @@ import { env } from 'cloudflare:workers';
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { createAuditLogger } from '../logging/logger.ts';
-import { reviewedDestination } from './data/exhibit.ts';
+import { recordingLabel, reviewedDestination } from './data/exhibit.ts';
 import { SlugSchema } from './data/schema.ts';
 import { homeWorks } from './data/selected.ts';
 import { createD1PortfolioLoader, publishedPortfolioLoader } from './load.ts';
@@ -91,18 +91,15 @@ export const listHomeWorks = createServerFn({ method: 'GET' }).handler(async () 
 					if (url.protocol !== 'https:' || url.username || url.password || seen.has(url.href))
 						return [];
 					seen.add(url.href);
-					const githubDemo =
-						link.kind === 'demo' &&
-						url.hostname.replace(/^www\./, '') === 'github.com' &&
-						!reviewed?.label;
+					const recording = recordingLabel(url.href);
 					return [
 						{
 							href: url.href,
-							label: githubDemo
-								? '操作デモ'
-								: (reviewed?.label ??
-									workLinkLabel(url.hostname.replace(/^www\./, ''), link.label)),
-							showLabelOnMobile: githubDemo,
+							label:
+								recording ??
+								reviewed?.label ??
+								workLinkLabel(url.hostname.replace(/^www\./, ''), link.label),
+							showLabelOnMobile: Boolean(recording),
 						},
 					];
 				});

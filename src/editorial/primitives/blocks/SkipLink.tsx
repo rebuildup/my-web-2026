@@ -20,6 +20,7 @@ export function SkipLink({ href = '#main' }: { href?: string }) {
 	return (
 		<a
 			href={href}
+			data-skip-link=""
 			className={css({
 				position: 'absolute',
 				left: '0',

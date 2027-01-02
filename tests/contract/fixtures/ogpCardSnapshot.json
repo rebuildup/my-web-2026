@@ -56,8 +56,8 @@
 	},
 	"/links": {
 		"ogType": "website",
-		"ogTitle": "リンク集 / Links — rebuildup.dev",
-		"ogDescription": "samuido の作品、配布先、公開プロフィールをまとめています。連絡は用件別の案内から確認できます。",
+		"ogTitle": "samuidoのリンク集 — rebuildup.dev",
+		"ogDescription": "開発・技術と映像・デザインのX、BOOTH、GitHubなど、samuidoの活動先。",
 		"ogUrl": "https://rebuildup.dev/links"
 	},
 	"/contact": {

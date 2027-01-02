@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { css, cx } from '../../../styled-system/css';
-import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
 import { PageSection } from '../../editorial/primitives/blocks/scaffold/PageSection.tsx';
 import { SectionHeading } from '../../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
 import { ControlLink } from '../../editorial/primitives/controls/ControlLink.tsx';
@@ -15,6 +14,7 @@ import {
 } from '../../editorial/primitives/type/shared-styles.ts';
 import { PortfolioMediaFigure } from '../../portfolio/components/lists/Media.tsx';
 import type { PortfolioMedia, PortfolioProject } from '../../portfolio/data/schema.ts';
+import { ABOUT_LINKS } from '../profile/links.ts';
 import type { AboutPageData } from '../profile/types.ts';
 import { SkillsList } from './SkillsList.tsx';
 
@@ -28,6 +28,7 @@ const note = css(noteSansSm, { margin: '0', overflowWrap: 'anywhere' });
 
 export function AboutPage({ data, portrait }: AboutPageProps) {
 	const { identity, experience, experienceUnavailable, skills } = data;
+	const booth = ABOUT_LINKS.find((link) => link.id === 'booth');
 	const works = experience.flatMap((project) => {
 		const media =
 			project.media.find((item) => item.isCover && item.url) ??
@@ -36,7 +37,6 @@ export function AboutPage({ data, portrait }: AboutPageProps) {
 	});
 	return (
 		<>
-			<SkipLink href="#about-main" />
 			<main id="about-main" tabIndex={-1}>
 				<PageSection
 					id="about-section-identity"
@@ -74,6 +74,13 @@ export function AboutPage({ data, portrait }: AboutPageProps) {
 							</Stack>
 						</div>
 						<p className={body}>{identity.lead}</p>
+						{booth ? (
+							<p className={note}>
+								<TextLink href={booth.url} target="_blank" rel="noopener noreferrer">
+									BOOTH で配布しているツール
+								</TextLink>
+							</p>
+						) : null}
 					</Stack>
 				</PageSection>
 				<PageSection id="about-works" labelledBy="about-section-experience" data-section="works">
@@ -114,15 +121,16 @@ export function AboutPage({ data, portrait }: AboutPageProps) {
 					<SkillsList skills={skills} compact />
 				</PageSection>
 				<PageSection id="about-footer-heading" labelledBy="about-contact">
-					<SectionHeading id="about-contact" title="連絡先" />
-					<Cluster gap="3">
-						<ControlLink href="/contact" variant="text">
-							お問い合わせ
-						</ControlLink>
-						<ControlLink href="/links" variant="text">
-							リンク集
-						</ControlLink>
-					</Cluster>
+					<nav id="about-contact" aria-label="連絡先">
+						<Cluster gap="3">
+							<ControlLink href="/contact" variant="text">
+								お問い合わせ
+							</ControlLink>
+							<ControlLink href="/links" variant="text">
+								リンク集
+							</ControlLink>
+						</Cluster>
+					</nav>
 				</PageSection>
 			</main>
 		</>

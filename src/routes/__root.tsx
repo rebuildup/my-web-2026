@@ -15,7 +15,8 @@ import {
 } from '../editorial/measurement/AnalyticsConsent.tsx';
 import { isAnalyticsMountPath } from '../editorial/measurement/consent.ts';
 import { PublicNav } from '../editorial/menu/PublicNav.tsx';
-import { isPublicShellPath } from '../editorial/menu/public-shell.ts';
+import { isPublicShellPath, publicSkipTarget } from '../editorial/menu/public-shell.ts';
+import { SkipLink } from '../editorial/primitives/blocks/SkipLink.tsx';
 import { ADMIN_SURFACE_NAMESPACE, isPathInNamespace } from '../i18n/router/path.ts';
 import { isPublishedPage } from '../i18n/router/publication.ts';
 import '../styles.css';
@@ -118,7 +119,9 @@ const APP_ICON_LINKS = [
  * including during SSR, which is why no GA4 markup reaches the HTML a
  * visitor (or a crawler) receives by default. The record is made by
  * `AnalyticsConsentControl` at the end of `<body>`, also on public
- * routes only. See `src/editorial/measurement/consent.ts` for the
+ * routes only; its reopen entry lives in the shared chrome instead
+ * (`AnalyticsConsentEntry` in `PublicNav`, the Home footer). See
+ * `src/editorial/measurement/consent.ts` for the
  * decision contract and
  * `docs/verification/privacy/analytics-disabled.md` for the
  * verification record.
@@ -258,14 +261,20 @@ function RootComponent() {
 			</head>
 			<body>
 				<RootLayout>
+					{/* Issue #1831 — the skip link must be the first
+					    focusable element, so the shell renders it before
+					    the header instead of inside page content. */}
+					{showPublicShell ? <SkipLink href={publicSkipTarget(pathname)} /> : null}
 					{showPublicShell ? <PublicNav /> : null}
 					<Outlet />
 				</RootLayout>
 				<Scripts />
-				{/* Consent control (Issue #495): public routes only — see
+				{/* Consent panel (Issue #495): public routes only — see
 				    the comment above. It renders nothing on the server and
 				    nothing before hydration, so it can never delay or
-				    change the page it sits on. */}
+				    change the page it sits on. Once a decision exists it
+				    renders nothing at all; `AnalyticsConsentEntry` in the
+				    shared chrome reopens it. */}
 				{!isAdminPath && !onToolShell ? <AnalyticsConsentControl /> : null}
 			</body>
 		</html>

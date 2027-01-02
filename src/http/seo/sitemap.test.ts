@@ -152,12 +152,13 @@ describe('sitemap — publication boundary', () => {
 });
 
 describe('sitemap — nav coverage (a new public page cannot be silently absent)', () => {
-	it('every public nav destination is advertised', () => {
+	it('every menu destination has an explicit discovery decision', () => {
 		const advertised = new Set(SITEMAP_ENTRIES.map((e) => e.path));
 		expect(PUBLIC_NAV_ITEMS.every((item) => isPublishedPage(item.to))).toBe(true);
 		expect(PUBLIC_NAV_ITEMS.map((item) => item.to)).not.toContain('/design-system');
 		for (const item of PUBLIC_NAV_ITEMS) {
-			expect(advertised.has(item.to)).toBe(true);
+			const excluded = SITEMAP_EXCLUSIONS.some((entry) => entry.route === item.to);
+			expect([advertised.has(item.to), excluded].filter(Boolean)).toHaveLength(1);
 		}
 	});
 
@@ -175,7 +176,8 @@ describe('sitemap — nav coverage (a new public page cannot be silently absent)
 	});
 
 	it('the sitemap advertises nothing the public nav cannot reach', () => {
-		const navTargets = new Set(PUBLIC_NAV_ITEMS.map((i) => i.to));
+		// The brand links to Home; tests/browser/nav.spec.ts verifies it.
+		const navTargets = new Set(['/', ...PUBLIC_NAV_ITEMS.map((i) => i.to)]);
 		for (const entry of SITEMAP_ENTRIES) {
 			expect(navTargets.has(entry.path)).toBe(true);
 		}

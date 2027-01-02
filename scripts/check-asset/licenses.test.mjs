@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { after, describe, it } from 'node:test';
@@ -90,6 +90,51 @@ function recordFor(overrides = {}) {
 				...overrides,
 			},
 		],
+	};
+}
+
+/**
+ * The owner's publication decision, schema v2 (Issue #1740).
+ *
+ * The quote is the real #811 utterance, split across two owner turns
+ * joined by ` / ` — the check must find EACH part in the source
+ * document, so the fixture document records them as separate
+ * blockquote lines exactly like `docs/domain/portfolio/decisions.md`.
+ */
+const DECISION_QUOTE =
+	'旧サイトは全て移行する必要がある。権利がなんだとかは無駄 / 選別はいらない。全て公開する。';
+
+function decisionSourceDoc() {
+	return [
+		'# Portfolio decisions',
+		'',
+		'> 旧サイトは全て移行する必要がある。権利がなんだとかは無駄',
+		'>',
+		'> 選別はいらない。全て公開する。',
+		'',
+		'Issue #811 で旧サイトから移行した作品の公開範囲。',
+		'',
+	].join('\n');
+}
+
+function publicationDecision(overrides = {}) {
+	return {
+		schema: 'asset-license-publication-decision.v2',
+		issue: '#811',
+		decidedOn: '2026-11-02',
+		ownerConfirmation: 'confirmed',
+		decision: 'publish-unreviewed',
+		quote: DECISION_QUOTE,
+		source: 'docs/domain/portfolio/decisions.md',
+		publications: [
+			{
+				id: 'legacy-corpus',
+				title: 'legacy corpus',
+				publication: 'published',
+				evidenceStatus: 'unreviewed',
+			},
+		],
+		...overrides,
 	};
 }
 
@@ -430,68 +475,248 @@ describe('the gate', () => {
 		assert.match(run.stdout, /unreviewed\s+share-procon2026-images/);
 	});
 
-	it('fails when the owner decision covers a publication whose status is hidden', () => {
+	it('fails when the decision source document is missing, even if an old marker exists', () => {
 		const root = makeFixture({
 			'public/icons/one.png': 'bytes',
 			LICENSE: 'MIT fixture\n',
 			'quality/licensing/license-inventory.json': JSON.stringify(recordFor()),
-			'quality/licensing/license-publication.json': JSON.stringify({
-				schema: 'asset-license-publication-decision.v1',
-				issue: '#811',
-				decidedOn: '2026-11-02',
-				ownerConfirmation: 'confirmed',
-				decision: 'publish-unreviewed-with-disclosure',
-				quote: 'quote',
-				source: 'docs/domain/portfolio/decisions.md',
-				publications: [
-					{
-						id: 'legacy-corpus',
-						title: 'legacy corpus',
-						publication: 'published',
-						disclosure: {
-							source: 'src/portfolio/components/Notice.tsx',
-							marker: 'data-evidence-status="unreviewed"',
-						},
-					},
-				],
-			}),
-			// The file exists, but the marker is gone: the state is hidden.
-			'src/portfolio/components/Notice.tsx': 'export const Notice = () => null;\n',
-		});
-		const exitCode = runGate([`--root=${root}`]);
-		assert.equal(exitCode, 1);
-	});
-
-	it('passes when the owner decision names a surface that carries the marker', () => {
-		const root = makeFixture({
-			'public/icons/one.png': 'bytes',
-			LICENSE: 'MIT fixture\n',
-			'quality/licensing/license-inventory.json': JSON.stringify(recordFor()),
-			'quality/licensing/license-publication.json': JSON.stringify({
-				schema: 'asset-license-publication-decision.v1',
-				issue: '#811',
-				decidedOn: '2026-11-02',
-				ownerConfirmation: 'confirmed',
-				decision: 'publish-unreviewed-with-disclosure',
-				quote: 'quote',
-				source: 'docs/domain/portfolio/decisions.md',
-				publications: [
-					{
-						id: 'legacy-corpus',
-						title: 'legacy corpus',
-						publication: 'published',
-						disclosure: {
-							source: 'src/portfolio/components/Notice.tsx',
-							marker: 'data-evidence-status="unreviewed"',
-						},
-					},
-				],
-			}),
+			'quality/licensing/license-publication.json': JSON.stringify(publicationDecision()),
+			// A leftover v1-style marker must not rescue the record: the
+			// decision's own `source` document is what gets verified now.
 			'src/portfolio/components/Notice.tsx':
 				'export const Notice = () => <aside data-evidence-status="unreviewed" />;\n',
 		});
-		const exitCode = runGate([`--root=${root}`]);
-		assert.equal(exitCode, 0);
+		assert.equal(runGate([`--root=${root}`]), 1);
+	});
+
+	it('fails when the decision source exists but does not record the decision', () => {
+		const root = makeFixture({
+			'public/icons/one.png': 'bytes',
+			LICENSE: 'MIT fixture\n',
+			'quality/licensing/license-inventory.json': JSON.stringify(recordFor()),
+			'quality/licensing/license-publication.json': JSON.stringify(publicationDecision()),
+			// The document is there but carries neither the owner's
+			// words nor the issue — a pointer, not a record.
+			'docs/domain/portfolio/decisions.md': '# unrelated\n\nno quote, no issue.\n',
+		});
+		assert.equal(runGate([`--root=${root}`]), 1);
+	});
+
+	it('rejects a decision source that escapes the repository', () => {
+		const root = makeFixture({
+			'public/icons/one.png': 'bytes',
+			LICENSE: 'MIT fixture\n',
+			'quality/licensing/license-inventory.json': JSON.stringify(recordFor()),
+			'quality/licensing/license-publication.json': JSON.stringify(
+				publicationDecision({ source: '../outside/decisions.md' }),
+			),
+		});
+		assert.equal(runGate([`--root=${root}`]), 1);
+	});
+
+	it('rejects a decision source that is not a docs/ Markdown document', () => {
+		for (const source of [
+			// The record must never verify itself.
+			'quality/licensing/license-publication.json',
+			'scripts/check-asset/licenses.mjs',
+			'docs/readme.txt',
+			'docs',
+			'docs/../AGENTS.md',
+			'C:/temp/decisions.md',
+			'docs\\domain\\portfolio\\decisions.md',
+		]) {
+			const root = makeFixture({
+				'public/icons/one.png': 'bytes',
+				LICENSE: 'MIT fixture\n',
+				'quality/licensing/license-inventory.json': JSON.stringify(recordFor()),
+				'quality/licensing/license-publication.json': JSON.stringify(
+					publicationDecision({ source }),
+				),
+				'docs/domain/portfolio/decisions.md': decisionSourceDoc(),
+			});
+			assert.equal(runGate([`--root=${root}`]), 1, source);
+		}
+	});
+
+	it('rejects a decision source that escapes through a symlink', (t) => {
+		const root = makeFixture({
+			'public/icons/one.png': 'bytes',
+			LICENSE: 'MIT fixture\n',
+			'quality/licensing/license-inventory.json': JSON.stringify(recordFor()),
+			'quality/licensing/license-publication.json': JSON.stringify(publicationDecision()),
+		});
+		const outside = mkdtempSync(join(tmpdir(), 'asset-license-outside-'));
+		tmpDirs.push(outside);
+		writeFileSync(join(outside, 'decisions.md'), decisionSourceDoc());
+		const link = join(root, 'docs/domain/portfolio/decisions.md');
+		mkdirSync(dirname(link), { recursive: true });
+		try {
+			symlinkSync(join(outside, 'decisions.md'), link, 'file');
+		} catch {
+			t.skip('symlinks are not permitted on this host');
+			return;
+		}
+		assert.equal(runGate([`--root=${root}`]), 1);
+	});
+
+	it('fails when the quote parts are not one contiguous blockquote', () => {
+		const partA = '旧サイトは全て移行する必要がある。権利がなんだとかは無駄';
+		const partB = '選別はいらない。全て公開する。';
+		for (const doc of [
+			// Parts in separate blockquote runs — never one utterance.
+			`> ${partA}\n\nprose between\n\n> ${partB}\n\nIssue #811\n`,
+			// Same words, reversed order inside one run.
+			`> ${partB}\n> ${partA}\n\nIssue #811\n`,
+			// The whole sentence in plain prose — not a quotation.
+			`${partA} ${partB}\n\nIssue #811\n`,
+			`\`\`\`md\n> ${partA}\n> ${partB}\n\`\`\`\n\nIssue #811\n`,
+			`~~~md\n> ${partA}\n> ${partB}\n~~~\n\nIssue #811\n`,
+			`> ~~~md\n> ${partA}\n> ${partB}\n> ~~~\n\nIssue #811\n`,
+			`> \`\`\`md\n> ${partA}\n> ${partB}\n> \`\`\`\n\nIssue #811\n`,
+			`> ~~~~md\n> ~~~\n> ${partA}\n> ${partB}\n> ~~~~\n\nIssue #811\n`,
+			`<!--\n> ${partA}\n> ${partB}\n-->\n\nIssue #811\n`,
+			`\t> ${partA}\n\t> ${partB}\n\nIssue #811\n`,
+		]) {
+			const root = makeFixture({
+				'public/icons/one.png': 'bytes',
+				LICENSE: 'MIT fixture\n',
+				'quality/licensing/license-inventory.json': JSON.stringify(recordFor()),
+				'quality/licensing/license-publication.json': JSON.stringify(publicationDecision()),
+				'docs/domain/portfolio/decisions.md': doc,
+			});
+			assert.equal(runGate([`--root=${root}`]), 1, doc.slice(0, 30));
+		}
+	});
+
+	it('rejects an issue reference found only in a comment or fenced example', () => {
+		for (const issue of [
+			'<!-- Issue #811 -->',
+			'```\nIssue #811\n```',
+			'~~~\nIssue #811\n~~~',
+			'> ~~~\n> Issue #811\n> ~~~\n\nprose',
+			'> ```\n> Issue #811\n> ```\n\nprose',
+		]) {
+			const root = makeFixture({
+				'public/icons/one.png': 'bytes',
+				LICENSE: 'MIT fixture\n',
+				'quality/licensing/license-inventory.json': JSON.stringify(recordFor()),
+				'quality/licensing/license-publication.json': JSON.stringify(publicationDecision()),
+				'docs/domain/portfolio/decisions.md': decisionSourceDoc().replace('Issue #811', issue),
+			});
+			assert.equal(runGate([`--root=${root}`]), 1, issue);
+		}
+	});
+
+	for (const [name, document] of [
+		['a fenced example', `\`\`\`md\n> example\n\`\`\`\n\n${decisionSourceDoc()}`],
+		['a quoted fenced example', `> ~~~md\n> example\n> ~~~\n\n${decisionSourceDoc()}`],
+		['an unclosed quoted fence', `> ~~~md\n> example\n\n${decisionSourceDoc()}`],
+		[
+			'comments at the end of quote lines',
+			decisionSourceDoc().replaceAll(/^>.*$/gm, '$& <!-- note -->'),
+		],
+		[
+			'comments between visible characters',
+			decisionSourceDoc()
+				.replace('旧サイト', '旧<!-- first -->サイ<!-- second -->ト')
+				.replace('Issue #811', 'Iss<!-- note -->ue #811'),
+		],
+		[
+			'visible text after a multiline comment',
+			decisionSourceDoc().replace('Issue #811', '<!-- note\n-->Issue #811'),
+		],
+	]) {
+		it(`accepts a real quotation with ${name}`, () => {
+			const root = makeFixture({
+				'public/icons/one.png': 'bytes',
+				LICENSE: 'MIT fixture\n',
+				'quality/licensing/license-inventory.json': JSON.stringify(recordFor()),
+				'quality/licensing/license-publication.json': JSON.stringify(publicationDecision()),
+				'docs/domain/portfolio/decisions.md': document,
+			});
+			assert.equal(runGate([`--root=${root}`]), 0);
+		});
+	}
+
+	it('does not accept a different issue number as the decision issue', () => {
+		const root = makeFixture({
+			'public/icons/one.png': 'bytes',
+			LICENSE: 'MIT fixture\n',
+			'quality/licensing/license-inventory.json': JSON.stringify(recordFor()),
+			'quality/licensing/license-publication.json': JSON.stringify(publicationDecision()),
+			// "#8110" contains "#811" as a substring but is a different issue.
+			'docs/domain/portfolio/decisions.md': decisionSourceDoc().replace(
+				'Issue #811',
+				'Issue #8110',
+			),
+		});
+		assert.equal(runGate([`--root=${root}`]), 1);
+	});
+
+	it('refuses a malformed publications field without crashing', () => {
+		const root = makeFixture({
+			'public/icons/one.png': 'bytes',
+			LICENSE: 'MIT fixture\n',
+			'quality/licensing/license-inventory.json': JSON.stringify(recordFor()),
+			'quality/licensing/license-publication.json': JSON.stringify(
+				publicationDecision({ publications: { id: 'legacy-corpus' } }),
+			),
+			'docs/domain/portfolio/decisions.md': decisionSourceDoc(),
+		});
+		assert.equal(runGate([`--root=${root}`]), 2);
+	});
+
+	it('passes a documented decision with no on-page marker anywhere', () => {
+		const root = makeFixture({
+			'public/icons/one.png': 'bytes',
+			LICENSE: 'MIT fixture\n',
+			'quality/licensing/license-inventory.json': JSON.stringify(recordFor()),
+			'quality/licensing/license-publication.json': JSON.stringify(publicationDecision()),
+			'docs/domain/portfolio/decisions.md': decisionSourceDoc(),
+			// No `data-evidence-status` marker exists in this fixture at
+			// all — publication eligibility no longer requires one.
+		});
+		assert.equal(runGate([`--root=${root}`]), 0);
+	});
+
+	it('refuses a scoped publication that is not explicitly unreviewed', () => {
+		for (const entry of [
+			{ evidenceStatus: 'reviewed' },
+			{ evidenceStatus: undefined },
+			{ evidenceStatus: 'unreviewed', disclosure: { source: 'x.tsx', marker: 'm' } },
+		]) {
+			const { evidenceStatus, ...rest } = entry;
+			const publication = {
+				id: 'legacy-corpus',
+				title: 'legacy corpus',
+				publication: 'published',
+				...rest,
+			};
+			if (evidenceStatus !== undefined) publication.evidenceStatus = evidenceStatus;
+			const root = makeFixture({
+				'public/icons/one.png': 'bytes',
+				LICENSE: 'MIT fixture\n',
+				'quality/licensing/license-inventory.json': JSON.stringify(recordFor()),
+				'quality/licensing/license-publication.json': JSON.stringify(
+					publicationDecision({ publications: [publication] }),
+				),
+				'docs/domain/portfolio/decisions.md': decisionSourceDoc(),
+			});
+			assert.equal(runGate([`--root=${root}`]), 2, JSON.stringify(entry));
+		}
+	});
+
+	it('refuses a confirmed decision with an empty publication scope', () => {
+		const root = makeFixture({
+			'public/icons/one.png': 'bytes',
+			LICENSE: 'MIT fixture\n',
+			'quality/licensing/license-inventory.json': JSON.stringify(recordFor()),
+			'quality/licensing/license-publication.json': JSON.stringify(
+				publicationDecision({ publications: [] }),
+			),
+			'docs/domain/portfolio/decisions.md': decisionSourceDoc(),
+		});
+		assert.equal(runGate([`--root=${root}`]), 2);
 	});
 
 	it('refuses a decision record nobody confirmed', () => {
@@ -499,16 +724,37 @@ describe('the gate', () => {
 			'public/icons/one.png': 'bytes',
 			LICENSE: 'MIT fixture\n',
 			'quality/licensing/license-inventory.json': JSON.stringify(recordFor()),
+			'quality/licensing/license-publication.json': JSON.stringify(
+				publicationDecision({ ownerConfirmation: 'unconfirmed' }),
+			),
+			'docs/domain/portfolio/decisions.md': decisionSourceDoc(),
+		});
+		assert.equal(runGate([`--root=${root}`]), 2);
+	});
+
+	it('refuses the v1 decision schema', () => {
+		const root = makeFixture({
+			'public/icons/one.png': 'bytes',
+			LICENSE: 'MIT fixture\n',
+			'quality/licensing/license-inventory.json': JSON.stringify(recordFor()),
 			'quality/licensing/license-publication.json': JSON.stringify({
 				schema: 'asset-license-publication-decision.v1',
 				issue: '#811',
 				decidedOn: '2026-11-02',
-				ownerConfirmation: 'unconfirmed',
+				ownerConfirmation: 'confirmed',
 				decision: 'publish-unreviewed-with-disclosure',
 				quote: 'quote',
 				source: 'docs/domain/portfolio/decisions.md',
-				publications: [],
+				publications: [
+					{
+						id: 'legacy-corpus',
+						title: 'legacy corpus',
+						publication: 'published',
+						disclosure: { source: 'src/Notice.tsx', marker: 'data-evidence-status' },
+					},
+				],
 			}),
+			'docs/domain/portfolio/decisions.md': decisionSourceDoc(),
 		});
 		assert.equal(runGate([`--root=${root}`]), 2);
 	});

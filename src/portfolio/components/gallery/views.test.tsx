@@ -94,6 +94,79 @@ it('keeps notice-bearing destinations on the detail page and deduplicates correc
 	expect(html).toContain('ty-plus のインストール手順');
 });
 
+describe('Development — authored README links', () => {
+	const repo = 'https://github.com/rebuildup/example';
+	const readme = `${repo}/blob/main/README.md`;
+	const repoLink = { id: 'repo', kind: 'repo' as const, label: null, displayOrder: 0, url: repo };
+	const makeProject = (item: string, links: PortfolioProject['links'] = [repoLink]) =>
+		project('readme-example', ['develop'], {
+			links,
+			bodyBlocks: [{ type: 'list', ordered: false, items: [item] }],
+		});
+
+	it('promotes an exact author-supplied README before the source', () => {
+		const html = renderToStaticMarkup(
+			<DevelopGallery projects={[makeProject(`[README（機能）](${readme})`)]} />,
+		);
+		expect(hrefs(html).filter((href) => href === readme)).toHaveLength(1);
+		expect(html).toContain('README（機能・利用方法）');
+		expect(html.indexOf(`href="${readme}"`)).toBeLessThan(html.indexOf(`href="${repo}"`));
+	});
+
+	it('does not invent a README from a source alone or a different repository', () => {
+		for (const entry of [
+			project('source-only', ['develop'], { links: [repoLink] }),
+			makeProject('[README](https://github.com/rebuildup/other/blob/main/README.md)'),
+			project('paragraph', ['develop'], {
+				links: [repoLink],
+				bodyBlocks: [{ type: 'paragraph', markdown: `[README](${readme})` }],
+			}),
+		]) {
+			const html = renderToStaticMarkup(<DevelopGallery projects={[entry]} />);
+			expect(hrefs(html)).toContain(repo);
+			expect(hrefs(html)).not.toContain(readme);
+			expect(html).not.toContain('README（機能・利用方法）');
+		}
+	});
+
+	it('does not promote prose, malformed repository names, or another account', () => {
+		for (const item of [`See [README](${readme})`, `[README](${readme}) and [README](${readme})`]) {
+			const html = renderToStaticMarkup(<DevelopGallery projects={[makeProject(item)]} />);
+			expect(hrefs(html)).not.toContain(readme);
+		}
+		for (const invalid of [
+			'https://github.com/rebuildup/.',
+			'https://github.com/rebuildup/..',
+			'https://github.com/rebuildup/a..b',
+			'https://github.com/other/example',
+		]) {
+			const url = `${invalid}/blob/main/README.md`;
+			const html = renderToStaticMarkup(
+				<DevelopGallery
+					projects={[makeProject(`[README](${url})`, [{ ...repoLink, url: invalid }])]}
+				/>,
+			);
+			expect(hrefs(html)).not.toContain(url);
+		}
+	});
+
+	it('does not duplicate a README already present as a displayed destination', () => {
+		const html = renderToStaticMarkup(
+			<DevelopGallery
+				projects={[
+					makeProject(`[README](${readme})`, [
+						repoLink,
+						{ id: 'readme', kind: 'release', label: null, displayOrder: 1, url: readme },
+					]),
+				]}
+			/>,
+		);
+		expect(hrefs(html).filter((href) => href === readme)).toHaveLength(1);
+		expect(html).toContain('README（機能・利用方法）');
+		expect(html).not.toContain('リリース');
+	});
+});
+
 describe('All — dense overview', () => {
 	const html = renderToStaticMarkup(<AllGallery projects={[WITH_COVER, WITHOUT_MEDIA]} />);
 

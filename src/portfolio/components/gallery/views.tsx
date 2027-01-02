@@ -27,6 +27,7 @@ import {
 	pageTitle,
 } from '../../../editorial/primitives/type/shared-styles.ts';
 import {
+	articleReadme,
 	articleRepo,
 	reviewedDestination,
 	workIntroduction,
@@ -135,7 +136,9 @@ function destination(link: PortfolioLink): string | null {
 
 function rowLinks(project: PortfolioProject) {
 	const seen = new Set<string>();
+	const readme = articleReadme(project);
 	const result = project.links.flatMap((link) => {
+		if (link.url === readme) return [];
 		const reviewed = reviewedDestination(link.url);
 		if (reviewed?.notice) return [];
 		const label = reviewed?.label ?? destination(link);
@@ -145,6 +148,8 @@ function rowLinks(project: PortfolioProject) {
 		seen.add(target.url);
 		return [target];
 	});
+	if (readme && !seen.has(readme) && !reviewedDestination(readme)?.notice)
+		result.unshift({ label: 'README（機能・利用方法）', url: readme });
 	const repo = articleRepo(project);
 	if (repo && !seen.has(repo)) result.push({ label: 'ソースコード（GitHub）', url: repo });
 	return result;

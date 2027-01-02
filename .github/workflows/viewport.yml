@@ -49,6 +49,7 @@ concurrency:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   viewport:
@@ -90,7 +91,21 @@ jobs:
       # `vite preview` (the webServer the viewport config inherits from
       # `playwright.config.ts`) serves the built Worker, so the build has
       # to exist before Playwright boots the server.
-      - run: pnpm run build
+      - name: Load the frozen build for the release review
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          run-id: 53272189259
+          github-token: ${{ github.token }}
+          name: cf-build-output-f5d0a4dc176bc43c6f956b006bb1b842e86bc94e
+          path: .cloudflare/output/v0
+      - name: Load the matching attestation
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          run-id: 53272189259
+          github-token: ${{ github.token }}
+          name: artifact-attestation-f5d0a4dc176bc43c6f956b006bb1b842e86bc94e
+          path: .tmp/attest
+      - run: node scripts/check-build/output-artifact.mjs --artifact-dir=.cloudflare/output/v0 --manifest=.tmp/attest/0.26.11/artifact-attestation.json
       - name: Install Playwright Chromium
         run: pnpm run e2e:install
       - name: Playwright viewport grid (390 / 768 / 1024 / 1440)

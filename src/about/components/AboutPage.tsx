@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { css, cx } from '../../../styled-system/css';
-import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
 import { PageSection } from '../../editorial/primitives/blocks/scaffold/PageSection.tsx';
 import { SectionHeading } from '../../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
 import { ControlLink } from '../../editorial/primitives/controls/ControlLink.tsx';
@@ -38,7 +37,6 @@ export function AboutPage({ data, portrait }: AboutPageProps) {
 	});
 	return (
 		<>
-			<SkipLink href="#about-main" />
 			<main id="about-main" tabIndex={-1}>
 				<PageSection
 					id="about-section-identity"

@@ -1,5 +1,4 @@
 import { css } from '../../styled-system/css';
-import { SkipLink } from '../editorial/primitives/blocks/SkipLink.tsx';
 import { ControlLink } from '../editorial/primitives/controls/ControlLink.tsx';
 import { Panel } from '../editorial/primitives/feedback/Panel.tsx';
 import { TextLink } from '../editorial/primitives/feedback/TextLink.tsx';
@@ -20,7 +19,6 @@ import { PURPOSE_LABEL_JA, type PublicContactChannel } from './labels.ts';
 export function ContactPage({ channels }: { channels: readonly PublicContactChannel[] }) {
 	return (
 		<>
-			<SkipLink />
 			<main id="main" className={css({ paddingBlock: spaceRamp6to8 })}>
 				<Container>
 					<div

@@ -15,7 +15,8 @@ import {
 } from '../editorial/measurement/AnalyticsConsent.tsx';
 import { isAnalyticsMountPath } from '../editorial/measurement/consent.ts';
 import { PublicNav } from '../editorial/menu/PublicNav.tsx';
-import { isPublicShellPath } from '../editorial/menu/public-shell.ts';
+import { isPublicShellPath, publicSkipTarget } from '../editorial/menu/public-shell.ts';
+import { SkipLink } from '../editorial/primitives/blocks/SkipLink.tsx';
 import { ADMIN_SURFACE_NAMESPACE, isPathInNamespace } from '../i18n/router/path.ts';
 import { isPublishedPage } from '../i18n/router/publication.ts';
 import '../styles.css';
@@ -260,6 +261,10 @@ function RootComponent() {
 			</head>
 			<body>
 				<RootLayout>
+					{/* Issue #1831 — the skip link must be the first
+					    focusable element, so the shell renders it before
+					    the header instead of inside page content. */}
+					{showPublicShell ? <SkipLink href={publicSkipTarget(pathname)} /> : null}
 					{showPublicShell ? <PublicNav /> : null}
 					<Outlet />
 				</RootLayout>

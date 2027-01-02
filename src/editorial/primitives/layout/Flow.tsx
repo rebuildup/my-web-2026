@@ -153,9 +153,6 @@ export const LEDGER_DESKTOP_2 = css.raw({
 export const LEDGER_DESKTOP_3 = css.raw({
 	gridTemplateColumns: { lg: 'repeat(3, minmax(0, 1fr))' },
 });
-export const LEDGER_DESKTOP_4 = css.raw({
-	gridTemplateColumns: { lg: 'repeat(4, minmax(0, 1fr))' },
-});
 
 /**
  * The reading column every page reads on — the Home route's own grid

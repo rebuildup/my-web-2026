@@ -28,12 +28,42 @@ describe('LinksPage', () => {
 		expect(html).not.toContain('>アカウント</h2>');
 	});
 
+	it('renders the supplied decorative portrait once without changing the X links', () => {
+		const withPortrait = renderToStaticMarkup(
+			<LinksPage groups={ABOUT_LINK_GROUPS} portrait={<svg data-testid="portrait" />} />,
+		);
+		expect(withPortrait.match(/data-testid="portrait"/g)).toHaveLength(1);
+		expect(withPortrait).toMatch(/<span aria-hidden="true"[^>]*><svg data-testid="portrait"/);
+		expect(withPortrait).toContain('href="https://x.com/361do_sleep"');
+		expect(withPortrait).toContain('href="https://x.com/361do_design"');
+		expect(withPortrait).toContain('@361do_sleep');
+		expect(withPortrait).toContain('@361do_design');
+	});
+
 	it('renders every declared group with its links', () => {
 		for (const group of ABOUT_LINK_GROUPS) {
 			expect(html).toContain(`links-group-${group.id}`);
 			for (const link of group.links) {
-				expect(html).toContain(`href="${link.url}"`);
+				expect(html.match(new RegExp(`href="${escapeRegExp(link.url)}"`, 'g'))).toHaveLength(1);
 			}
+		}
+	});
+
+	it('uses a distinct text tile beside each affected service name', () => {
+		for (const [id, abbreviation] of [
+			['osu', 'osu!'],
+			['tetrio', 'TE'],
+			['gitty', 'Gi'],
+		] as const) {
+			const link = ABOUT_LINKS.find((item) => item.id === id);
+			if (!link) throw new Error(`Missing link: ${id}`);
+			const anchors =
+				html.match(new RegExp(`<a[^>]*href="${escapeRegExp(link.url)}"[^>]*>.*?</a>`, 'g')) ?? [];
+			expect(anchors).toHaveLength(1);
+			expect(anchors[0]).toMatch(
+				new RegExp(`<span aria-hidden="true"[^>]*>${escapeRegExp(abbreviation)}</span>`),
+			);
+			expect(anchors[0]).toContain(link.title);
 		}
 	});
 

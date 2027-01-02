@@ -268,6 +268,33 @@ describe('PortfolioDetail — section labels', () => {
 		expect(nav.match(/<li[ >]/g)).toHaveLength(1);
 		expect(nav).not.toMatch(/First project|Last project|Adjacent/);
 	});
+
+	it('labels playable video navigation without a redundant next-work line', () => {
+		const link = {
+			id: 'video-next',
+			kind: 'video' as const,
+			label: null,
+			url: 'https://youtu.be/abcdefghijk',
+			displayOrder: 0,
+		};
+		const next = { prev: null, next: { slug: 'ugoita', title: '動いたっ！' } };
+		const videoHtml = renderToStaticMarkup(
+			<PortfolioDetail project={project({ links: [link] })} adjacent={next} />,
+		);
+		const videoNav =
+			videoHtml.match(/<nav aria-labelledby="portfolio-section-adjacent"[\s\S]*?<\/nav>/)?.[0] ??
+			'';
+		expect(videoNav).toContain('次の映像');
+		expect(videoNav).toContain('href="/portfolio/ugoita"');
+		expect(videoNav).toContain('動いたっ！');
+		expect(videoNav).not.toContain('次の作品');
+
+		const otherHtml = renderToStaticMarkup(
+			<PortfolioDetail project={project({ facets: ['develop'], links: [link] })} adjacent={next} />,
+		);
+		expect(otherHtml).toContain('ほかの作品');
+		expect(otherHtml).toContain('次の作品');
+	});
 });
 
 describe('PortfolioDetail — ordered body (Issue #1473)', () => {

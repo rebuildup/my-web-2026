@@ -21,6 +21,7 @@ import {
 	rowToProject,
 } from './data/schema.ts';
 import { composeMediaUrl } from './media/assets.ts';
+import { selectPortfolioVideo } from './media/facade.ts';
 import { mergeCmsAuthoring } from './notion/cms-merge.ts';
 import { compareProjects } from './notion/publish.ts';
 import { notionProjects, publishedProjects } from './notion/reader.ts';
@@ -166,6 +167,37 @@ export function createD1PortfolioLoader(
  */
 export async function publishedPortfolioLoader(env: PortfolioEnv): Promise<PortfolioLoader> {
 	return createD1PortfolioLoader(env, { cmsProjects: await publishedProjects(env.DB) });
+}
+
+export async function videoAdjacent(
+	loader: Pick<PortfolioLoader, 'listPortfolioProjects'>,
+	slug: string,
+): Promise<PortfolioAdjacent> {
+	let cursor: string | null = null;
+	const playable: PortfolioAdjacentRef[] = [];
+	const cursors = new Set<string>();
+	const seen = new Set<string>();
+	do {
+		const page: PortfolioListPage = await loader.listPortfolioProjects({
+			facets: ['video'],
+			cursor,
+		});
+		for (const project of page.projects) {
+			if (seen.has(project.slug)) continue;
+			seen.add(project.slug);
+			if (project.facets.includes('video') && selectPortfolioVideo(project.links)) {
+				playable.push(toAdjacentRef(project));
+			}
+		}
+		cursor = page.nextCursor;
+		if (cursor && cursors.has(cursor)) return { prev: null, next: null };
+		if (cursor) cursors.add(cursor);
+	} while (cursor);
+	const index = playable.findIndex((project) => project.slug === slug);
+	return {
+		prev: null,
+		next: index < 0 || playable.length < 2 ? null : playable[(index + 1) % playable.length],
+	};
 }
 
 async function loadPortfolioProjectImpl(

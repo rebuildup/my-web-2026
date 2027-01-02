@@ -242,6 +242,33 @@ test('direct mobile entry keeps counts beside the editor', async ({ page }) => {
 	await expect(output).toHaveText('0文字 · 0 B');
 });
 
+test('the embedded counter keeps input local while applying count options', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto('/tools/text-counter');
+	const iframe = page.locator('iframe[title="Text Counter Tool"]');
+	const frame = page.frameLocator('iframe[title="Text Counter Tool"]');
+	const editor = frame.getByRole('textbox', { name: '入力テキスト' });
+	const output = frame.locator('output[aria-label="文字数とバイト数"]');
+	await expect(editor).toBeVisible();
+	const editorFrame = await (await iframe.elementHandle())?.contentFrame();
+	if (!editorFrame) throw new Error('Text Counter frame is unavailable');
+	const outgoing: string[] = [];
+	page.on('request', (request) => {
+		if (request.frame() === editorFrame) outgoing.push(request.url().split('?')[0]);
+	});
+	await editor.fill('日 A\n😀');
+	await expect(output).toHaveText('6文字 · 10 B');
+	await frame.getByRole('checkbox', { name: 'スペースを含める' }).uncheck();
+	await expect(output).toHaveText('5文字 · 9 B');
+	await frame.getByRole('checkbox', { name: '改行を含める' }).uncheck();
+	await expect(output).toHaveText('4文字 · 8 B');
+	await expect(frame.getByRole('row').filter({ hasText: '単語数（概算）' })).toBeVisible();
+	await expect(editor).toHaveValue('日 A\n😀');
+	expect(outgoing).toEqual([]);
+	await page.reload();
+	await expect(editor).toHaveValue('');
+});
+
 test.describe('Tool Registry — /tools/<slug> detail contract (Issue #195)', () => {
 	test('a host_disabled slug renders the placeholder at 200, not 404', async ({ page }) => {
 		if (!FIRST_DISABLED_SLUG) {

@@ -158,6 +158,57 @@ describe('portfolio — video adjacency', () => {
 		);
 		expect(await videoAdjacent(single, reel.slug)).toEqual({ prev: null, next: null });
 	});
+
+	it('returns no neighbours when there are no eligible videos', async () => {
+		const loader = { listPortfolioProjects: async () => ({ projects: [], nextCursor: null }) };
+		expect(await videoAdjacent(loader, 'missing')).toEqual({ prev: null, next: null });
+	});
+
+	it('deduplicates paginated videos and wraps through all three works', async () => {
+		const snapshot = notionProjects();
+		const reel = snapshot.find((project) => project.slug === 'reel-2025');
+		const ugoita = snapshot.find((project) => project.slug === 'ugoita');
+		if (!reel || !ugoita || !reel.links[0]) throw new Error('snapshot fixtures missing');
+		const third = {
+			...reel,
+			id: 'fixture:third-video',
+			slug: 'third-video',
+			title: 'Third video',
+			links: [{ ...reel.links[0], kind: 'video' as const, url: 'https://youtu.be/abcdefghijk' }],
+		};
+		const loader = {
+			listPortfolioProjects: async (options?: { cursor?: string | null }) =>
+				options?.cursor
+					? { projects: [ugoita, third], nextCursor: null }
+					: { projects: [reel, reel], nextCursor: 'page-two' },
+		};
+		for (const [current, next] of [
+			[reel, ugoita],
+			[ugoita, third],
+			[third, reel],
+		] as const) {
+			expect(await videoAdjacent(loader, current.slug)).toEqual({
+				prev: null,
+				next: { slug: next.slug, title: next.title },
+			});
+		}
+	});
+
+	it('returns no neighbours when pagination repeats a cursor', async () => {
+		let calls = 0;
+		const loader = {
+			listPortfolioProjects: async (options?: { cursor?: string | null }) => {
+				calls += 1;
+				if (calls > 3) throw new Error('cursor loop did not stop');
+				return {
+					projects: [],
+					nextCursor: options?.cursor === 'first' ? 'second' : 'first',
+				};
+			},
+		};
+		expect(await videoAdjacent(loader, 'missing')).toEqual({ prev: null, next: null });
+		expect(calls).toBe(3);
+	});
 });
 
 describe('portfolio — intersectsAny', () => {

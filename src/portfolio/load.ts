@@ -175,17 +175,23 @@ export async function videoAdjacent(
 ): Promise<PortfolioAdjacent> {
 	let cursor: string | null = null;
 	const playable: PortfolioAdjacentRef[] = [];
+	const cursors = new Set<string>();
+	const seen = new Set<string>();
 	do {
 		const page: PortfolioListPage = await loader.listPortfolioProjects({
 			facets: ['video'],
 			cursor,
 		});
 		for (const project of page.projects) {
+			if (seen.has(project.slug)) continue;
+			seen.add(project.slug);
 			if (project.facets.includes('video') && selectPortfolioVideo(project.links)) {
 				playable.push(toAdjacentRef(project));
 			}
 		}
 		cursor = page.nextCursor;
+		if (cursor && cursors.has(cursor)) return { prev: null, next: null };
+		if (cursor) cursors.add(cursor);
 	} while (cursor);
 	const index = playable.findIndex((project) => project.slug === slug);
 	return {

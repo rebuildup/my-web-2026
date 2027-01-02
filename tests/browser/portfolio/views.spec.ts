@@ -206,6 +206,7 @@ test('mistyped and repeated inputs keep the index usable without inventing a res
 test('an empty all-view search has one reset which restores the published works', async ({
 	page,
 }) => {
+	await page.setViewportSize({ width: 1280, height: 900 });
 	await page.goto('/portfolio?q=no-work-in-this-collection-9842');
 	await expect(page.getByRole('searchbox', { name: '作品名' })).toHaveValue(
 		'no-work-in-this-collection-9842',
@@ -214,7 +215,43 @@ test('an empty all-view search has one reset which restores the published works'
 	await expect(page.getByRole('link', { name: '条件を解除' })).toHaveCount(1);
 	await expect(page.getByRole('link', { name: 'すべての作品に戻る' })).toHaveCount(0);
 	await page.getByRole('link', { name: '条件を解除' }).click();
-	await expect(page.locator('[data-portfolio-view="all"] > li')).toHaveCount(3);
+	const works = page.locator('[data-portfolio-view="all"]');
+	await expect(works.locator(':scope > li')).toHaveCount(3);
+	const rightEdges = await works.evaluate((el) => ({
+		parent: el.getBoundingClientRect().right,
+		last: el.lastElementChild?.getBoundingClientRect().right ?? 0,
+	}));
+	expect(Math.abs(rightEdges.parent - rightEdges.last)).toBeLessThan(1);
+});
+
+test('a facet URL shows matching works without the single-view navigation', async ({ page }) => {
+	await ready(page, '/portfolio?facets=design');
+	await expect(page.locator(hub)).toHaveCount(0);
+	await expect(page.locator('[data-portfolio-view] a[href="/portfolio/reel-2025"]')).toBeVisible();
+	await expect(page.getByRole('link', { name: '条件を解除' })).toHaveCount(1);
+	await expect(page.getByRole('link', { name: '種類別の表示に戻る' })).toHaveCount(0);
+	await page.getByRole('link', { name: '条件を解除' }).click();
+	await expect(page.locator(hub)).toBeVisible();
+});
+
+test('multiple selection expands a scoped view and retains legacy intersections', async ({
+	page,
+}) => {
+	await ready(page, '/portfolio?view=video&q=REEL');
+	await page.getByRole('link', { name: '種類を複数選ぶ' }).click();
+	await expect(page).toHaveURL(/facets=video/);
+	expect(new URL(page.url()).searchParams.has('view')).toBe(false);
+	await expect(page.getByRole('link', { name: '映像を外す' })).toHaveAttribute(
+		'data-selected',
+		'true',
+	);
+	await expect(page.getByRole('link', { name: 'デザインを追加' })).toBeVisible();
+	await ready(page, '/portfolio?view=video&facets=design&q=REEL');
+	await expect(page.getByText(/映像の中で絞り込み: デザイン · 1件/)).toBeVisible();
+	await expect(page.getByRole('link', { name: '映像を追加' })).toBeVisible();
+	await page.getByRole('link', { name: '種類別の表示に戻る' }).click();
+	await expect(page.locator(hub)).toBeVisible();
+	await expect(page.getByRole('searchbox', { name: '作品名' })).toHaveValue('REEL');
 });
 
 test('an empty filtered catalogue drops the share row but keeps the reaction target', async ({

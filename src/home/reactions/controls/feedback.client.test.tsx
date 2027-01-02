@@ -232,6 +232,9 @@ describe('visitor feedback on a page', () => {
 			expect(details.querySelector('a[aria-label="Xで共有"]')).toBeTruthy();
 			fireEvent.click(summary);
 			await waitFor(() => expect(details.open).toBe(true));
+			const notice = 'ここではページのURLを共有します。本人への連絡には使えません。';
+			if (key === 'contact-page') expect(screen.getByText(notice)).toBeTruthy();
+			else expect(screen.queryByText(notice)).toBeNull();
 			expect(await screen.findByRole('link', { name: 'Xで共有' })).toBeTruthy();
 			expect(screen.getByText('現在、リアクションを利用できません。')).toBeTruthy();
 		},

@@ -96,11 +96,7 @@ test.describe('portfolio — list (/portfolio) — committed snapshot smoke', ()
 
 	test('renders the four-view hub and the published projects', async ({ page }) => {
 		await page.goto('/portfolio');
-		// Issue #1556 replaced the facet chips with the 2025 structure: a
-		// HUB of four views (All / Development / Video / Design), each a
-		// separate composition reachable by URL. The chips are gone on
-		// purpose — `?facets=` still filters, but the four views are the
-		// surface's navigation.
+		// The single-view navigation and multiple-facet controls are exclusive.
 		const faces = page.locator('nav[aria-label="見方 / Views"] a');
 		await expect(faces).toHaveCount(4);
 
@@ -119,12 +115,14 @@ test.describe('portfolio — list (/portfolio) — committed snapshot smoke', ()
 		await page.getByRole('link', { name: '開発を追加' }).click();
 
 		await expect(page).toHaveURL(/[?&]facets=develop(&|$)/);
+		await expect(page.locator('nav[aria-label="見方 / Views"]')).toHaveCount(0);
 		// The active filter is stated in words, with the way back beside it.
 		await expect(page.getByText(/絞り込み: 開発/)).toBeVisible();
 
 		// Full reload — SSR must preserve the filter.
 		await page.reload();
 		await expect(page).toHaveURL(/[?&]facets=develop(&|$)/);
+		await expect(page.locator('nav[aria-label="見方 / Views"]')).toHaveCount(0);
 		await expect(page.getByText(/絞り込み: 開発/)).toBeVisible();
 
 		// Sanity: the develop-only filter surfaces the published
@@ -132,10 +130,14 @@ test.describe('portfolio — list (/portfolio) — committed snapshot smoke', ()
 		const cards = page.locator('[data-portfolio-view="all"] > li');
 		await expect(cards.first()).toBeVisible();
 		await expect(page.locator('main')).toContainText('宇部高専キャンパスマップ');
-		await page.getByText(/絞り込み: 開発/).click();
 		await page.getByRole('link', { name: '映像を追加' }).click();
 		await expect(page).toHaveURL(/facets=develop(?:%2C|,)video/);
 		await expect(page.getByText(/絞り込み: 開発 \/ 映像/)).toBeVisible();
+		await page.goBack();
+		await expect(page).toHaveURL(/[?&]facets=develop(&|$)/);
+		await expect(page.getByRole('link', { name: '映像を追加' })).toBeVisible();
+		await page.goForward();
+		await expect(page.getByRole('link', { name: '映像を外す' })).toBeVisible();
 	});
 
 	test('Home hero CTA navigates to /portfolio', async ({ page }) => {

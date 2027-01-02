@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { css, cx } from '../../../../styled-system/css';
 import { Button } from '../../../editorial/primitives/controls/Button.tsx';
 import { ControlLink } from '../../../editorial/primitives/controls/ControlLink.tsx';
@@ -28,6 +28,7 @@ import {
 } from '../../../editorial/primitives/type/shared-styles.ts';
 import {
 	articleRepo,
+	recordingLabel,
 	reviewedDestination,
 	workIntroduction,
 	workPurpose,
@@ -138,7 +139,7 @@ function rowLinks(project: PortfolioProject) {
 	const result = project.links.flatMap((link) => {
 		const reviewed = reviewedDestination(link.url);
 		if (reviewed?.notice) return [];
-		const label = reviewed?.label ?? destination(link);
+		const label = recordingLabel(link.url) ?? reviewed?.label ?? destination(link);
 		if (!label) return [];
 		const target = { url: reviewed?.url ?? link.url, label };
 		if (seen.has(target.url)) return [];
@@ -164,6 +165,7 @@ const choice = css({
 	_focusVisible: focusRing,
 	_hover: { backgroundColor: 'bg.subtle' },
 	'&[aria-current="page"]': { backgroundColor: 'bg.inverse', color: 'text.inverse' },
+	'&[data-selected]': { backgroundColor: 'bg.inverse', color: 'text.inverse' },
 	'&[aria-disabled="true"]': {
 		color: 'text.disabled',
 		backgroundColor: 'transparent',
@@ -216,12 +218,21 @@ export function ViewEntries({
 export function ViewHeading({
 	search,
 	activeFacets,
+	resultCount,
+	partial,
 	onQuery,
+	children,
 }: {
 	search: PortfolioSearch;
 	activeFacets: readonly PortfolioFacet[];
+	resultCount: number;
+	partial: boolean;
 	onQuery: (query: string | undefined) => void;
+	children: ReactNode;
 }) {
+	const [editing, setEditing] = useState(false);
+	const multiple = editing || activeFacets.length > 0;
+	const scope = search.view && search.view !== 'all' ? viewDefinition(search.view).labelJa : null;
 	const filtered = activeFacets.length > 0 || Boolean(search.q);
 	return (
 		<Stack as="header" gap="2" className={css({ minWidth: '0' })}>
@@ -279,27 +290,16 @@ export function ViewHeading({
 					</Button>
 				</form>
 			</div>
-			<div
-				className={css(noteSansSm, {
-					display: 'flex',
-					flexWrap: 'wrap',
-					columnGap: '4',
-					alignItems: 'baseline',
-				})}
-			>
-				<details>
-					<summary
-						className={css({
-							cursor: 'pointer',
-							color: 'text.default',
-							paddingBlock: '1',
-							_focusVisible: focusRing,
-						})}
-					>
+			{multiple ? (
+				<>
+					<p className={css(noteSansSm, { margin: '0', overflowWrap: 'anywhere' })}>
+						{scope ? `${scope}の中で` : ''}
 						{activeFacets.length
 							? `絞り込み: ${activeFacets.map((f) => FACET_LABEL_JA[f]).join(' / ')}`
 							: '種類を複数選ぶ'}
-					</summary>
+						{' · '}
+						{resultCount}件{partial ? '（取得済みの範囲）' : ''}
+					</p>
 					<div
 						className={css({ display: 'flex', gap: '2', flexWrap: 'wrap', paddingBlockStart: '1' })}
 					>
@@ -315,6 +315,8 @@ export function ViewHeading({
 									activeOptions={{ exact: true, includeSearch: true }}
 									resetScroll={false}
 									search={{ ...search, facets: selection.join(',') || undefined, page: undefined }}
+									onClick={() => setEditing(false)}
+									data-selected={checked || undefined}
 									className={cx(
 										controlMotionClass,
 										choice,
@@ -328,13 +330,65 @@ export function ViewHeading({
 							);
 						})}
 					</div>
-				</details>
+				</>
+			) : (
+				<>
+					{children}
+					<div>
+						{scope && search.view ? (
+							<Link
+								to="/portfolio"
+								search={{ q: search.q, facets: viewDefinition(search.view).facets?.join(',') }}
+								className={cx(
+									controlMotionClass,
+									choice,
+									css({
+										display: 'inline-flex',
+										paddingInline: '4',
+										border: '1px solid {colors.border.subtle}',
+										backgroundColor: 'bg.surface',
+									}),
+								)}
+							>
+								種類を複数選ぶ
+							</Link>
+						) : (
+							<Button size="sm" variant="secondary" onClick={() => setEditing(true)}>
+								種類を複数選ぶ
+							</Button>
+						)}
+					</div>
+				</>
+			)}
+			<div
+				className={css(noteSansSm, {
+					display: 'flex',
+					flexWrap: 'wrap',
+					columnGap: '4',
+					alignItems: 'baseline',
+				})}
+			>
+				{multiple && (!filtered || Boolean(search.q)) ? (
+					<Link
+						to="/portfolio"
+						search={{ view: search.view, q: search.q }}
+						onClick={() => setEditing(false)}
+						className={css({
+							textDecoration: 'underline',
+							color: 'text.accent',
+							_focusVisible: focusRing,
+						})}
+					>
+						種類別の表示に戻る
+					</Link>
+				) : null}
 				{filtered ? (
 					<span data-portfolio-filter="" className={css({ overflowWrap: 'anywhere' })}>
 						<Link
 							to="/portfolio"
 							activeOptions={{ exact: true, includeSearch: true }}
 							search={{ view: search.view }}
+							onClick={() => setEditing(false)}
 							className={css({
 								textDecoration: 'underline',
 								color: 'text.accent',
@@ -392,6 +446,8 @@ function Entry({
 	const cover = coverOf(project);
 	const summary = workIntroduction(project);
 	const context = view === 'all' ? workPurpose(project) : undefined;
+	const kind = kindWords(project);
+	const detail = context ?? yearOf(project);
 	const video = view === 'video' && selectPortfolioVideo(project.links);
 	return (
 		<ControlLink
@@ -432,10 +488,37 @@ function Entry({
 						overflowWrap: 'anywhere',
 					})}
 				>
-					{project.title}
+					{project.title
+						.split(/(?<=宇部高専)|(?=イラストアニメーション)|(?<=イラスト)(?=アニメーション)/u)
+						.map((part, index) => (
+							<span
+								// biome-ignore lint/suspicious/noArrayIndexKey: title chunks retain their authored order
+								key={index}
+								className={css({
+									display: 'inline-block',
+									maxWidth: '100%',
+									wordBreak: 'keep-all',
+									overflowWrap: 'anywhere',
+								})}
+							>
+								{part}
+							</span>
+						))}
 				</span>
 				<span className={css(noteSansSm)}>
-					{[kindWords(project), context ?? yearOf(project)].filter(Boolean).join(' · ')}
+					{kind.replaceAll(' · ', ' · ')}
+					{detail ? (
+						<span
+							className={css({
+								display: 'inline-block',
+								maxWidth: '100%',
+								overflowWrap: 'anywhere',
+							})}
+						>
+							{kind ? ' · ' : ''}
+							{detail}
+						</span>
+					) : null}
 				</span>
 			</span>
 			{!cover && summary && summary !== project.title ? (

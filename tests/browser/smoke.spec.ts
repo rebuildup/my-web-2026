@@ -587,13 +587,15 @@ test.describe('home page composition', () => {
 			await page.goto('/#works');
 			const { captions, title } = homeGallery(page);
 			await expect(title).toHaveAttribute('href', homeWorks[0].href);
-			const demo = captions.getByRole('link', { name: '操作デモ', exact: true });
+			const demo = captions.getByRole('link', { name: '実機操作の録画（GIF）', exact: true });
 			const repo = captions.getByRole('link', { name: 'GitHub', exact: true });
 			await expect(demo).toHaveAttribute(
 				'href',
 				'https://github.com/rebuildup/ube-kosen-map/blob/main/docs/evidence/campus3d-demo.gif',
 			);
-			await expect(demo.locator('span').filter({ hasText: '操作デモ' }).first()).toBeVisible();
+			await expect(
+				demo.locator('span').filter({ hasText: '実機操作の録画（GIF）' }).first(),
+			).toBeVisible();
 			await expect(repo).toHaveAttribute('href', 'https://github.com/rebuildup/ube-kosen-map');
 			await expect(repo).toHaveCount(1);
 		});
@@ -624,7 +626,7 @@ test.describe('home page composition', () => {
 		await page.mouse.wheel(-distance, 0);
 		await expect(title).toHaveAttribute('href', map.href);
 		await expect(title).toBeFocused();
-		await expect(captions.getByRole('link', { name: '操作デモ' })).toBeVisible();
+		await expect(captions.getByRole('link', { name: '実機操作の録画（GIF）' })).toBeVisible();
 	});
 
 	test('missing covers leave readable work links and no broken images', async ({ page }) => {

@@ -1,6 +1,13 @@
 import { parseYouTubeVideoId } from '../media/facade.ts';
 import type { PortfolioProject } from './schema.ts';
 
+export function recordingLabel(href: string): string | undefined {
+	return href ===
+		'https://github.com/rebuildup/ube-kosen-map/blob/main/docs/evidence/campus3d-demo.gif'
+		? '実機操作の録画（GIF）'
+		: undefined;
+}
+
 /**
  * Some older public records have no structured stack. Match the
  * project's own implementation note before using the reviewed

@@ -178,11 +178,14 @@ function PortfolioRoute() {
 				<ViewHeading
 					search={search}
 					activeFacets={activeFacets}
+					resultCount={state.resultCount}
+					partial={catalogue.partial}
 					onQuery={(q) => {
 						void navigate({ search: { ...search, q, page: undefined } });
 					}}
-				/>
-				<ViewEntries active={view} counts={counts} partial={catalogue.partial} />
+				>
+					<ViewEntries active={view} counts={counts} partial={catalogue.partial} />
+				</ViewHeading>
 				{catalogue.partial ? (
 					<p className={css(noteSansSm, { margin: '0' })} data-portfolio-partial="">
 						作品をすべて読み込めませんでした。件数は表示できた範囲です。{' '}
@@ -234,6 +237,7 @@ function portfolioViewState(projects: readonly PortfolioProject[], search: Portf
 	return {
 		activeFacets,
 		filtered,
+		resultCount: inView.length,
 		pageCount,
 		page,
 		items: pageSlice(inView, page, pageSize),

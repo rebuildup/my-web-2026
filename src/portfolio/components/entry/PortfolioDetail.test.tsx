@@ -106,6 +106,25 @@ it('promotes only standalone unordered authored demo and repository links', () =
 	expect(html).toContain('順序付き');
 });
 
+it('labels the promoted recording once and leaves prose mentions intact', () => {
+	const gif =
+		'https://github.com/rebuildup/ube-kosen-map/blob/main/docs/evidence/campus3d-demo.gif';
+	const links = [{ id: 'demo', kind: 'demo' as const, url: gif, label: null, displayOrder: 0 }];
+	const list = { type: 'list' as const, ordered: false, items: [`[実機操作デモ](${gif})`] };
+	const result = promoteDevelopLinks([list], links);
+	expect(result.items).toEqual([`[実機操作の録画（GIF）](${gif})`]);
+	const html = renderToStaticMarkup(
+		<PortfolioDetail
+			project={project({ facets: ['develop'], links, bodyBlocks: [list] })}
+			adjacent={adjacent}
+		/>,
+	);
+	expect(html.match(new RegExp(`href="${gif}"`, 'g')) ?? []).toHaveLength(1);
+	expect(html).toContain('実機操作の録画（GIF）');
+	const prose = { type: 'paragraph' as const, markdown: `紹介 [実機操作デモ](${gif})` };
+	expect(promoteDevelopLinks([prose], links)).toEqual({ blocks: [prose], items: [] });
+});
+
 it('keeps the authored paragraph instead of a generated summary on playable video works', () => {
 	const html = renderToStaticMarkup(
 		<PortfolioDetail

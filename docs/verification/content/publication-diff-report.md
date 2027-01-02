@@ -311,7 +311,7 @@ other external row is a link a visitor can follow, i.e. an outbound dependency.
 | `https://github.com/rebuildup/ube-kosen-map` | `github.com` | external | `src/home/feed/github-activity.json`, `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/ube-kosen-map/blob/main/README.md` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/ube-kosen-map/blob/main/docs/data-provenance.md` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
-| `https://github.com/rebuildup/ube-kosen-map/blob/main/docs/evidence/campus3d-demo.gif` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
+| `https://github.com/rebuildup/ube-kosen-map/blob/main/docs/evidence/campus3d-demo.gif` | `github.com` | external | `src/portfolio/data/exhibit.ts`, `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/ube-kosen-map/blob/main/docs/evidence/readme/readme-01-campus.png` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/ube-kosen-map/blob/main/docs/evidence/readme/readme-03-floor.png` | `github.com` | external | `src/portfolio/notion/snapshot.json` |
 | `https://github.com/rebuildup/video-editor-concept` | `github.com` | external | `src/home/feed/github-activity.json` |

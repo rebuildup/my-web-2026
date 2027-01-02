@@ -3,7 +3,7 @@ import { CodeBlock } from '../../../editorial/blocks/table.tsx';
 import { TextLink } from '../../../editorial/primitives/feedback/TextLink.tsx';
 import { Stack } from '../../../editorial/primitives/layout/Flow.tsx';
 import { eyebrowMonoXs } from '../../../editorial/primitives/type/shared-styles.ts';
-import { reviewedDestination } from '../../data/exhibit.ts';
+import { recordingLabel, reviewedDestination } from '../../data/exhibit.ts';
 import type { PortfolioBodyBlock, PortfolioLink, PortfolioMedia } from '../../data/schema.ts';
 import { classifyHref, parseMarkdown } from '../../markdown/lexer.ts';
 import {
@@ -178,7 +178,8 @@ export function promoteDevelopLinks(
 			if (!destinations.has(href) || verdict.outcome !== 'allowed' || verdict.href !== href) {
 				return true;
 			}
-			items.push(item);
+			const recording = recordingLabel(href);
+			items.push(recording ? `[${recording}](${href})` : item);
 			return false;
 		});
 		if (rest.length) remaining.push({ ...block, items: rest });

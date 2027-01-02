@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 for (const width of [390, 1280]) {
 	test(`release review at ${width}`, async ({ page }) => {
-		test.setTimeout(90000);
+		page.setDefaultTimeout(10000);
 		const height = width === 390 ? 844 : 900;
 		await page.setViewportSize({ width, height });
 		const shot = async (name: string) => {
@@ -12,7 +12,7 @@ for (const width of [390, 1280]) {
 				animations: 'disabled',
 			});
 		};
-		await page.goto('/tools', { waitUntil: 'domcontentloaded' });
+		await page.goto('/tools');
 		await page.getByTestId('analytics-consent-deny').click();
 		const link = page.locator('a[href="/tools/text-counter"]');
 		await expect(link.getByText('日本語の単語数は概算です。')).toBeInViewport();
@@ -30,6 +30,8 @@ for (const width of [390, 1280]) {
 		await shot('counter');
 		await page.goto('/', { waitUntil: 'domcontentloaded' });
 		const trigger = page.getByTestId('home-reactions-open-picker');
+		const card = page.locator('[data-reactions-target="home-page"]');
+		await expect(card.getByRole('link', { name: 'Xで共有' })).toBeVisible();
 		await trigger.click();
 		await page.locator('dialog[aria-label="Add a reaction"] [data-unified]').first().click();
 		const dialog = page.getByRole('dialog', { name: 'リアクションを追加しますか？' });

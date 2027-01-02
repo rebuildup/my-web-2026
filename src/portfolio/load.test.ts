@@ -13,8 +13,10 @@ import {
 	type PortfolioLoaderOptions,
 	createD1PortfolioLoader as createSelectedPortfolioLoader,
 	intersectsAny,
+	videoAdjacent,
 } from './load.ts';
 import { isPublishedPortfolioMediaKey } from './media/approval.ts';
+import { notionProjects } from './notion/reader.ts';
 
 /**
  * Portfolio loader integration tests (Issue #76).
@@ -100,6 +102,63 @@ const fixtureSlugs = [
 function createD1PortfolioLoader(bindings: PortfolioEnv, options: PortfolioLoaderOptions) {
 	return createSelectedPortfolioLoader(bindings, { publicationSlugs: fixtureSlugs, ...options });
 }
+
+describe('portfolio — video adjacency', () => {
+	it('cycles through approved playable snapshot videos and skips other or hidden works', async () => {
+		const snapshot = notionProjects();
+		const reel = snapshot.find((project) => project.slug === 'reel-2025');
+		const ugoita = snapshot.find((project) => project.slug === 'ugoita');
+		const other = snapshot.find((project) => !project.facets.includes('video'));
+		if (!reel || !ugoita || !other || !reel.links[0]) throw new Error('snapshot fixtures missing');
+		const projects: PortfolioProject[] = [
+			{ ...reel, pinned: false, displayOrder: 0 },
+			{ ...other, pinned: false, displayOrder: 1 },
+			{
+				...reel,
+				id: 'fixture:malformed',
+				slug: 'malformed-video',
+				pinned: false,
+				displayOrder: 2,
+				links: [{ ...reel.links[0], kind: 'video', url: 'https://example.com/not-a-video' }],
+			},
+			{
+				...reel,
+				id: 'fixture:hidden',
+				slug: 'unlisted-video',
+				pinned: false,
+				displayOrder: 3,
+				visibility: 'unlisted',
+			},
+			{ ...ugoita, pinned: false, displayOrder: 4 },
+		];
+		const loader = createSelectedPortfolioLoader(
+			{},
+			{
+				cmsProjects: projects,
+				publicationSlugs: projects.map((project) => project.slug),
+			},
+		);
+		expect(await loader.loadPortfolioProject('unlisted-video')).toBeNull();
+		expect(await videoAdjacent(loader, reel.slug)).toEqual({
+			prev: null,
+			next: { slug: ugoita.slug, title: ugoita.title },
+		});
+		expect(await videoAdjacent(loader, ugoita.slug)).toEqual({
+			prev: null,
+			next: { slug: reel.slug, title: reel.title },
+		});
+		expect(await videoAdjacent(loader, 'malformed-video')).toEqual({ prev: null, next: null });
+		expect(await videoAdjacent(loader, 'unlisted-video')).toEqual({ prev: null, next: null });
+		const single = createSelectedPortfolioLoader(
+			{},
+			{
+				cmsProjects: [projects[0]],
+				publicationSlugs: [reel.slug],
+			},
+		);
+		expect(await videoAdjacent(single, reel.slug)).toEqual({ prev: null, next: null });
+	});
+});
 
 describe('portfolio — intersectsAny', () => {
 	it('matches when any requested facet is present', () => {

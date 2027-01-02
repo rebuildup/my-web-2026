@@ -30,10 +30,9 @@ import { creativeWorkFactsFromProject } from '../../portfolio/structured-data.ts
  * education or credential is emitted anywhere in this graph (see
  * `src/editorial/structured-data/contract.json`).
  *
- * Prev / next: the detail surface renders the project that sits
- * immediately above / below the target in canonical sort order.
- * `loadPortfolioDetail` resolves both refs in one server call so
- * the loader work shares the publication read and one boundary.
+ * Adjacent works use canonical prev / next ordering, except playable
+ * videos link forward through the playable video set with wraparound.
+ * `loadPortfolioDetail` shares one publication read and boundary.
  *
  * OGP / metadata contract (Issue #421):
  *   `title`, `description`, `canonical` and the whole og / twitter

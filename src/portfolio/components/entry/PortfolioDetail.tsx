@@ -146,6 +146,7 @@ const SECTION_DEFINITIONS: ReadonlyArray<{
 export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 	const candidateCover = project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
 	const video = selectPortfolioVideo(project.links);
+	const isVideo = Boolean(video && project.facets.includes('video'));
 	const showSummary =
 		!video ||
 		!project.bodyBlocks?.some((block) => block.type === 'paragraph' && block.markdown.trim()) ||
@@ -467,7 +468,10 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 					{showAdjacent ? (
 						<PageSection labelledBy="portfolio-section-adjacent" tone="raised">
 							<nav aria-labelledby="portfolio-section-adjacent">
-								<SectionHeading id="portfolio-section-adjacent" title="ほかの作品" />
+								<SectionHeading
+									id="portfolio-section-adjacent"
+									title={isVideo ? '次の映像' : 'ほかの作品'}
+								/>
 								<Grid as="ul" columns={2} columnGap="6" rowGap="4" className={listResetClassName}>
 									{adjacent.prev ? (
 										<li>
@@ -490,12 +494,14 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 												variant="standalone"
 												className={cx(adjacentLinkClassName, css({ textAlign: 'right' }))}
 											>
-												<span
-													aria-hidden="true"
-													className={css(eyebrowMonoXsLoose, { textAlign: 'right' })}
-												>
-													次の作品 →
-												</span>
+												{!isVideo ? (
+													<span
+														aria-hidden="true"
+														className={css(eyebrowMonoXsLoose, { textAlign: 'right' })}
+													>
+														次の作品 →
+													</span>
+												) : null}
 												<span className={adjacentTitleClassName}>{adjacent.next.title}</span>
 											</TextLink>
 										</li>

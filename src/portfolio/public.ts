@@ -5,8 +5,9 @@ import { createAuditLogger } from '../logging/logger.ts';
 import { reviewedDestination } from './data/exhibit.ts';
 import { SlugSchema } from './data/schema.ts';
 import { homeWorks } from './data/selected.ts';
-import { createD1PortfolioLoader, publishedPortfolioLoader } from './load.ts';
+import { createD1PortfolioLoader, publishedPortfolioLoader, videoAdjacent } from './load.ts';
 import { composeMediaUrl } from './media/assets.ts';
+import { selectPortfolioVideo } from './media/facade.ts';
 import { notionProjects, publishedProjects, readPublication } from './notion/reader.ts';
 import { withPublicErrorBoundary } from './public-errors.ts';
 
@@ -136,10 +137,11 @@ export const loadPortfolioDetail = createServerFn({ method: 'GET' })
 				env as unknown as Parameters<typeof createD1PortfolioLoader>[0],
 				{ cmsProjects: projects },
 			);
-			const [project, adjacent] = await Promise.all([
-				loader.loadPortfolioProject(data.slug),
-				loader.loadPortfolioAdjacent(data.slug),
-			]);
+			const project = await loader.loadPortfolioProject(data.slug);
+			const adjacent =
+				project?.facets.includes('video') && selectPortfolioVideo(project.links)
+					? await videoAdjacent(loader, project.slug)
+					: await loader.loadPortfolioAdjacent(data.slug);
 			return { project, adjacent, generation };
 		}),
 	);

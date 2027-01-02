@@ -390,6 +390,7 @@ export interface PortfolioAdjacentRef {
  * project in canonical sort order; `next` is the one immediately
  * BELOW. Both are `null` when the target sits at the boundary of
  * the public+published set (no row before / after it).
+ * Playable video details instead use a cyclic next video and no prev.
  *
  * Visibility boundary: same as `loadPortfolioProject` — only
  * `status='published' AND visibility='public'` rows are visible,

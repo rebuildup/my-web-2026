@@ -1,0 +1,386 @@
+[
+  {
+    "width": 390,
+    "name": "home",
+    "path": "/",
+    "variant": "prod",
+    "status": 200,
+    "url": "https://rebuildup.dev/"
+  },
+  {
+    "width": 390,
+    "name": "home",
+    "path": "/",
+    "variant": "candidate",
+    "status": 200,
+    "url": "http://127.0.0.1:3813/"
+  },
+  {
+    "width": 390,
+    "name": "about",
+    "path": "/about",
+    "variant": "prod",
+    "status": 200,
+    "url": "https://rebuildup.dev/about"
+  },
+  {
+    "width": 390,
+    "name": "about",
+    "path": "/about",
+    "variant": "candidate",
+    "status": 200,
+    "url": "http://127.0.0.1:3813/about"
+  },
+  {
+    "width": 390,
+    "name": "links",
+    "path": "/links",
+    "variant": "prod",
+    "status": 200,
+    "url": "https://rebuildup.dev/links"
+  },
+  {
+    "width": 390,
+    "name": "links",
+    "path": "/links",
+    "variant": "candidate",
+    "status": 200,
+    "url": "http://127.0.0.1:3813/links"
+  },
+  {
+    "width": 390,
+    "name": "contact",
+    "path": "/contact",
+    "variant": "prod",
+    "status": 200,
+    "url": "https://rebuildup.dev/contact"
+  },
+  {
+    "width": 390,
+    "name": "contact",
+    "path": "/contact",
+    "variant": "candidate",
+    "status": 200,
+    "url": "http://127.0.0.1:3813/contact"
+  },
+  {
+    "width": 390,
+    "name": "portfolio",
+    "path": "/portfolio",
+    "variant": "prod",
+    "status": 200,
+    "url": "https://rebuildup.dev/portfolio"
+  },
+  {
+    "width": 390,
+    "name": "portfolio",
+    "path": "/portfolio",
+    "variant": "candidate",
+    "status": 200,
+    "url": "http://127.0.0.1:3813/portfolio"
+  },
+  {
+    "width": 390,
+    "name": "reel",
+    "path": "/portfolio/reel-2025",
+    "variant": "prod",
+    "status": 200,
+    "url": "https://rebuildup.dev/portfolio/reel-2025"
+  },
+  {
+    "width": 390,
+    "name": "reel",
+    "path": "/portfolio/reel-2025",
+    "variant": "candidate",
+    "status": 200,
+    "url": "http://127.0.0.1:3813/portfolio/reel-2025"
+  },
+  {
+    "width": 390,
+    "name": "ugoita",
+    "path": "/portfolio/ugoita",
+    "variant": "prod",
+    "status": 200,
+    "url": "https://rebuildup.dev/portfolio/ugoita"
+  },
+  {
+    "width": 390,
+    "name": "ugoita",
+    "path": "/portfolio/ugoita",
+    "variant": "candidate",
+    "status": 200,
+    "url": "http://127.0.0.1:3813/portfolio/ugoita"
+  },
+  {
+    "width": 390,
+    "name": "campus",
+    "path": "/portfolio/ube-kosen-map",
+    "variant": "prod",
+    "status": 200,
+    "url": "https://rebuildup.dev/portfolio/ube-kosen-map"
+  },
+  {
+    "width": 390,
+    "name": "campus",
+    "path": "/portfolio/ube-kosen-map",
+    "variant": "candidate",
+    "status": 200,
+    "url": "http://127.0.0.1:3813/portfolio/ube-kosen-map"
+  },
+  {
+    "width": 390,
+    "name": "tools",
+    "path": "/tools",
+    "variant": "prod",
+    "status": 200,
+    "url": "https://rebuildup.dev/tools"
+  },
+  {
+    "width": 390,
+    "name": "tools",
+    "path": "/tools",
+    "variant": "candidate",
+    "status": 200,
+    "url": "http://127.0.0.1:3813/tools"
+  },
+  {
+    "width": 390,
+    "name": "counter",
+    "path": "/tools/text-counter",
+    "variant": "prod",
+    "status": 200,
+    "url": "https://rebuildup.dev/tools/text-counter"
+  },
+  {
+    "width": 390,
+    "name": "counter",
+    "path": "/tools/text-counter",
+    "variant": "candidate",
+    "status": 200,
+    "url": "http://127.0.0.1:3813/tools/text-counter"
+  },
+  {
+    "width": 390,
+    "name": "privacy",
+    "path": "/privacy",
+    "variant": "prod",
+    "status": 200,
+    "url": "https://rebuildup.dev/privacy"
+  },
+  {
+    "width": 390,
+    "name": "privacy",
+    "path": "/privacy",
+    "variant": "candidate",
+    "status": 200,
+    "url": "http://127.0.0.1:3813/privacy"
+  },
+  {
+    "width": 390,
+    "name": "notfound",
+    "path": "/portfolio/ido-bata-server-bot",
+    "variant": "prod",
+    "status": 404,
+    "url": "https://rebuildup.dev/portfolio/ido-bata-server-bot"
+  },
+  {
+    "width": 390,
+    "name": "notfound",
+    "path": "/portfolio/ido-bata-server-bot",
+    "variant": "candidate",
+    "status": 404,
+    "url": "http://127.0.0.1:3813/portfolio/ido-bata-server-bot"
+  },
+  {
+    "width": 1280,
+    "name": "home",
+    "path": "/",
+    "variant": "prod",
+    "status": 200,
+    "url": "https://rebuildup.dev/"
+  },
+  {
+    "width": 1280,
+    "name": "home",
+    "path": "/",
+    "variant": "candidate",
+    "status": 200,
+    "url": "http://127.0.0.1:3813/"
+  },
+  {
+    "width": 1280,
+    "name": "about",
+    "path": "/about",
+    "variant": "prod",
+    "status": 200,
+    "url": "https://rebuildup.dev/about"
+  },
+  {
+    "width": 1280,
+    "name": "about",
+    "path": "/about",
+    "variant": "candidate",
+    "status": 200,
+    "url": "http://127.0.0.1:3813/about"
+  },
+  {
+    "width": 1280,
+    "name": "links",
+    "path": "/links",
+    "variant": "prod",
+    "status": 200,
+    "url": "https://rebuildup.dev/links"
+  },
+  {
+    "width": 1280,
+    "name": "links",
+    "path": "/links",
+    "variant": "candidate",
+    "status": 200,
+    "url": "http://127.0.0.1:3813/links"
+  },
+  {
+    "width": 1280,
+    "name": "contact",
+    "path": "/contact",
+    "variant": "prod",
+    "status": 200,
+    "url": "https://rebuildup.dev/contact"
+  },
+  {
+    "width": 1280,
+    "name": "contact",
+    "path": "/contact",
+    "variant": "candidate",
+    "status": 200,
+    "url": "http://127.0.0.1:3813/contact"
+  },
+  {
+    "width": 1280,
+    "name": "portfolio",
+    "path": "/portfolio",
+    "variant": "prod",
+    "status": 200,
+    "url": "https://rebuildup.dev/portfolio"
+  },
+  {
+    "width": 1280,
+    "name": "portfolio",
+    "path": "/portfolio",
+    "variant": "candidate",
+    "status": 200,
+    "url": "http://127.0.0.1:3813/portfolio"
+  },
+  {
+    "width": 1280,
+    "name": "reel",
+    "path": "/portfolio/reel-2025",
+    "variant": "prod",
+    "status": 200,
+    "url": "https://rebuildup.dev/portfolio/reel-2025"
+  },
+  {
+    "width": 1280,
+    "name": "reel",
+    "path": "/portfolio/reel-2025",
+    "variant": "candidate",
+    "status": 200,
+    "url": "http://127.0.0.1:3813/portfolio/reel-2025"
+  },
+  {
+    "width": 1280,
+    "name": "ugoita",
+    "path": "/portfolio/ugoita",
+    "variant": "prod",
+    "status": 200,
+    "url": "https://rebuildup.dev/portfolio/ugoita"
+  },
+  {
+    "width": 1280,
+    "name": "ugoita",
+    "path": "/portfolio/ugoita",
+    "variant": "candidate",
+    "status": 200,
+    "url": "http://127.0.0.1:3813/portfolio/ugoita"
+  },
+  {
+    "width": 1280,
+    "name": "campus",
+    "path": "/portfolio/ube-kosen-map",
+    "variant": "prod",
+    "status": 200,
+    "url": "https://rebuildup.dev/portfolio/ube-kosen-map"
+  },
+  {
+    "width": 1280,
+    "name": "campus",
+    "path": "/portfolio/ube-kosen-map",
+    "variant": "candidate",
+    "status": 200,
+    "url": "http://127.0.0.1:3813/portfolio/ube-kosen-map"
+  },
+  {
+    "width": 1280,
+    "name": "tools",
+    "path": "/tools",
+    "variant": "prod",
+    "status": 200,
+    "url": "https://rebuildup.dev/tools"
+  },
+  {
+    "width": 1280,
+    "name": "tools",
+    "path": "/tools",
+    "variant": "candidate",
+    "status": 200,
+    "url": "http://127.0.0.1:3813/tools"
+  },
+  {
+    "width": 1280,
+    "name": "counter",
+    "path": "/tools/text-counter",
+    "variant": "prod",
+    "status": 200,
+    "url": "https://rebuildup.dev/tools/text-counter"
+  },
+  {
+    "width": 1280,
+    "name": "counter",
+    "path": "/tools/text-counter",
+    "variant": "candidate",
+    "status": 200,
+    "url": "http://127.0.0.1:3813/tools/text-counter"
+  },
+  {
+    "width": 1280,
+    "name": "privacy",
+    "path": "/privacy",
+    "variant": "prod",
+    "status": 200,
+    "url": "https://rebuildup.dev/privacy"
+  },
+  {
+    "width": 1280,
+    "name": "privacy",
+    "path": "/privacy",
+    "variant": "candidate",
+    "status": 200,
+    "url": "http://127.0.0.1:3813/privacy"
+  },
+  {
+    "width": 1280,
+    "name": "notfound",
+    "path": "/portfolio/ido-bata-server-bot",
+    "variant": "prod",
+    "status": 404,
+    "url": "https://rebuildup.dev/portfolio/ido-bata-server-bot"
+  },
+  {
+    "width": 1280,
+    "name": "notfound",
+    "path": "/portfolio/ido-bata-server-bot",
+    "variant": "candidate",
+    "status": 404,
+    "url": "http://127.0.0.1:3813/portfolio/ido-bata-server-bot"
+  }
+]

@@ -83,8 +83,8 @@
 			"source": {
 				"canonical_repo": "https://github.com/rebuildup/tool-text-counter.git",
 				"submodule_path": "external/text-counter",
-				"pinned_sha": "b0c7ba203df7d822a87387d367fd1415d13382e6",
-				"branch": "main"
+				"pinned_sha": "737a468706c86f72df57733cd0deecd4349119e7",
+				"branch": "7"
 			},
 			"build": {
 				"command": "bun install --frozen-lockfile && bun run build",
@@ -100,12 +100,12 @@
 				},
 				"privacy": {
 					"third_party_origins": [],
-					"basis": "measured at pinned text-counter b0c7ba20: no external origin in index.html or src/** (URL scan at the pin) and no browser-storage usage; the frame is first-party with no sandbox (ADR-0020); re-measure after a bump"
+					"basis": "measured at pinned text-counter 737a4687: no external origin in index.html or src/** (URL scan at the pin) and no browser-storage usage; the frame is first-party with no sandbox (ADR-0020); re-measure after a bump"
 				}
 			},
 			"classification": "same_origin_static",
 			"license": "MIT",
-			"notes": "Standalone Vite build merged via rebuildup/tool-text-counter PR #6 (commit b0c7ba203df7d822a87387d367fd1415d13382e6 = pinned submodule HEAD, verified with git ls-remote + submodule status). Build: bun (bun.lock present, `vite build`); LICENSE (MIT) present in the checkout. Measured at the pin: no external origin in index.html / src/**, no browser-storage usage (no storage fallback needed)."
+			"notes": "Standalone Vite build pinned to rebuildup/tool-text-counter PR #8 head 737a468706c86f72df57733cd0deecd4349119e7 (branch 7). Build: bun (bun.lock present, `vite build`); LICENSE (MIT) present in the checkout. Measured at the pin: no external origin in index.html / src/**, no browser-storage usage (no storage fallback needed)."
 		},
 		{
 			"slug": "color-palette",

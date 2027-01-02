@@ -219,16 +219,54 @@ test('the embedded counter matches the text and byte counts advertised by the di
 	await expect(description).not.toHaveAttribute('content', /token/i);
 	const frame = page.frameLocator('iframe[title="Text Counter Tool"]');
 	await frame.locator('textarea').fill('ABC 12\n\n日本');
-	for (const row of [
-		/Total Characters\s*10$/,
-		/Lines\s*3$/,
-		/Paragraphs\s*2$/,
-		/Byte Size \(UTF-8\)\s*14 B$/,
-	]) {
+	for (const row of [/^文字数\s*10$/, /^行数\s*3$/, /^段落数\s*2$/, /^バイト数（UTF-8）\s*14 B$/]) {
 		await expect(frame.getByRole('row').filter({ hasText: row })).toBeVisible();
 	}
 	await page.goBack();
 	await expect(counter).toBeInViewport();
+});
+
+test('direct mobile entry keeps counts beside the editor', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto('/tools/text-counter');
+	// The embeddable Tool shell suppresses the consent panel by design
+	// (Issue #1748); an unset visitor is already non-measuring.
+	const frame = page.frameLocator('iframe[title="Text Counter Tool"]');
+	const editor = frame.getByRole('textbox', { name: '入力テキスト' });
+	await editor.fill('ABC 12\n\n日本');
+	const output = frame.locator('output[aria-label="文字数とバイト数"]');
+	await expect(output).toHaveText('10文字 · 14 B');
+	await expect(output).toBeInViewport();
+	await expect(editor).toBeInViewport();
+	await frame.getByRole('button', { name: 'クリア' }).click();
+	await expect(output).toHaveText('0文字 · 0 B');
+});
+
+test('the embedded counter keeps input local while applying count options', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto('/tools/text-counter');
+	const iframe = page.locator('iframe[title="Text Counter Tool"]');
+	const frame = page.frameLocator('iframe[title="Text Counter Tool"]');
+	const editor = frame.getByRole('textbox', { name: '入力テキスト' });
+	const output = frame.locator('output[aria-label="文字数とバイト数"]');
+	await expect(editor).toBeVisible();
+	const editorFrame = await (await iframe.elementHandle())?.contentFrame();
+	if (!editorFrame) throw new Error('Text Counter frame is unavailable');
+	const outgoing: string[] = [];
+	page.on('request', (request) => {
+		if (request.frame() === editorFrame) outgoing.push(request.url().split('?')[0]);
+	});
+	await editor.fill('日 A\n😀');
+	await expect(output).toHaveText('6文字 · 10 B');
+	await frame.getByRole('checkbox', { name: 'スペースを含める' }).uncheck();
+	await expect(output).toHaveText('5文字 · 9 B');
+	await frame.getByRole('checkbox', { name: '改行を含める' }).uncheck();
+	await expect(output).toHaveText('4文字 · 8 B');
+	await expect(frame.getByRole('row').filter({ hasText: '単語数（概算）' })).toBeVisible();
+	await expect(editor).toHaveValue('日 A\n😀');
+	expect(outgoing).toEqual([]);
+	await page.reload();
+	await expect(editor).toHaveValue('');
 });
 
 test.describe('Tool Registry — /tools/<slug> detail contract (Issue #195)', () => {

@@ -468,7 +468,7 @@ function DesignWork({ project, index }: { project: PortfolioProject; index: numb
 				<a
 					href={cover.url}
 					aria-label={`${project.title}を拡大`}
-					className={css({ display: 'block', borderRadius: 'sm', _focusVisible: focusRing })}
+					className={css({ display: 'block', _focusVisible: focusRing })}
 				>
 					<PortfolioMediaFigure
 						media={cover}

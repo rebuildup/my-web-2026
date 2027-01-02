@@ -12,7 +12,6 @@ import {
 import {
 	LEDGER_DESKTOP_2,
 	LEDGER_DESKTOP_3,
-	LEDGER_DESKTOP_4,
 	LEDGER_FACE,
 } from '../../editorial/primitives/layout/Flow.tsx';
 import { AccountMark } from '../../editorial/primitives/media/AccountMark.tsx';
@@ -23,7 +22,6 @@ import {
 	CODE_BRACKETS_PATH,
 	OPEN_IN_NEW_PATH,
 	PUBLIC_PATH,
-	SPORTS_ESPORTS_PATH,
 } from '../../editorial/primitives/media/materialSymbolPaths.ts';
 import {
 	mutedGlyph,
@@ -56,20 +54,19 @@ const BRAND_ICONS: Readonly<Record<string, string>> = {
 	zenn: 'M.264 23.771h4.984c.264 0 .498-.147.645-.352L19.614.874c.176-.293-.029-.645-.381-.645h-4.72c-.235 0-.44.117-.557.323L.03 23.361c-.088.176.029.41.234.41zM17.445 23.419l6.479-10.408c.205-.323-.029-.733-.41-.733h-4.691c-.176 0-.352.088-.44.235l-6.655 10.643c-.176.264.029.616.352.616h4.779c.234-.001.468-.118.586-.353z',
 	qiita:
 		'M12 0C5.3726 0 0 5.3726 0 12s5.3726 12 12 12c3.3984 0 6.4665-1.413 8.6498-3.6832-.383-.0574-.7746-.2062-1.1466-.4542-.7145-.4763-1.3486-.9263-1.6817-1.674-1.2945 1.3807-3.0532 1.835-5.1822 2.0503-4.311.4359-8.0456-1.4893-8.4979-6.2996-.1922-2.045.2628-3.989 1.1804-5.582l-.5342-2.1009c-.0862-.3652.2498-.7126.6057-.6262l1.8456.448c1.0974-.9012 2.4249-1.49 3.8892-1.638 1.2526-.1267 2.467.0834 3.571.5624l1.7348-1.0494c.3265-.1974.7399.0257.7711.4164l.1 2.4747v.0002c1.334 1.4084 2.2424 3.3319 2.4478 5.516.116 1.2339-.012 2.1776-.339 3.078-.1531.4215-.1992.7778.0776 1.1305.2674.3408.6915 1.0026 1.1644.8917.7107-.1666 1.4718-.1223 1.9422.1715C23.4925 15.9525 24 14.0358 24 12c0-6.6274-5.3726-12-12-12Zm-.0727 5.727a5.2731 5.2731 0 0 0-.6146.0273c-2.2084.2233-3.9572 1.8135-4.4937 3.8484l-1.1319.0902.0495.2499.9598-.4492c.002.1339.008.2053.0207.3407.2667 2.8371 2.6364 3.3981 5.4677 3.1118 2.8312-.2863 5.0517-1.3114 4.785-4.1486-.013-.1361-.0324-.2068-.0553-.3392l1.0397.2257.0242-.229-1.0906-.207c-.0342-.1687-.0765-.271-.1264-.4327l1.1208-.1374-.0158-.2019-1.1499.1409a5.1093 5.1093 0 0 0-.1665-.4259l1.2665-.4042-.0397-.2536-1.3471.4667c-.819-1.7168-2.5002-2.8224-4.4546-2.8482Z',
-	osu: 'M7.698 10.362c-.1855-.2184-.4189-.3905-.7002-.5162-.2813-.1257-.6104-.1885-.9874-.1885s-.7046.0628-.9829.1885-.5088.2978-.6912.5162c-.1827.2185-.3203.4773-.413.7765-.0928.2993-.1391.6194-.1391.9516.0927.2933.2303.5491.413.7675.1824.2185.4129.3891.6912.5116.2783.1226.6059.1841.9829.1841s.7061-.0615.9875-.1841c.2813-.1226.5146-.2931.7002-.5116.1855-.2184.3231-.4742.413-.7675.0897-.2931.1346-.6104.1346-.9516 0-.3411-.0449-.6612-.1346-.9605-.0899-.2992-.2276-.558-.4131-.7765zm-.965 2.8096c-.1467.2484-.3875.3725-.7227.3725-.3291 0-.567-.1241-.7136-.3725-.1467-.2483-.2199-.6059-.2199-1.0727s.0732-.8243.7136-1.4452c.3352 0 .5759.1243.7227.3725.1466.2484.2199.6059.2199 1.0727.0001.4668-.0733.8245-.2199 1.0727z',
 };
 
 const SYMBOL_ICONS: Readonly<Record<string, string>> = {
 	// External services without a Simple Icons brand asset.
 	atcoder: CODE_BRACKETS_PATH,
-	gitty: CODE_BRACKETS_PATH,
-	tetrio: SPORTS_ESPORTS_PATH,
 	// Duolingo ships no Simple Icons asset either; the honest category
 	// mark for a language-learning service is the globe. (Round-4 audit:
 	// the id previously fell through both maps and rendered an empty
 	// SVG tile.)
 	duolingo: PUBLIC_PATH,
 };
+
+const tileText: Readonly<Record<string, string>> = { osu: 'osu!', tetrio: 'TE', gitty: 'Gi' };
 
 /** One icon tile (the row's leading mark), shared by every link face. */
 const iconTileClass = css({
@@ -87,6 +84,16 @@ const iconTileClass = css({
  * Service marks with a category symbol for entries without a local logo.
  */
 function LinkIcon({ link, size = 18 }: { link: AboutLink; size?: number }) {
+	if (tileText[link.id]) {
+		return (
+			<span
+				aria-hidden="true"
+				className={css({ fontSize: 'md', fontWeight: '600', lineHeight: '1' })}
+			>
+				{tileText[link.id]}
+			</span>
+		);
+	}
 	if (link.id === 'x-tech' || link.id === 'x-design') {
 		return <AccountMark purpose={link.id === 'x-tech' ? 'development' : 'video'} />;
 	}
@@ -159,13 +166,11 @@ function LinkGroupSection({ group }: { group: AboutLinkGroup }) {
 				data-testid={`links-group-${group.id}`}
 				className={cx(
 					listResetClassName,
-					group.links.length === 4
+					group.links.length === 4 || group.links.length === 8
 						? css(LEDGER_FACE, LEDGER_DESKTOP_2)
-						: group.links.length === 8
-							? css(LEDGER_FACE, LEDGER_DESKTOP_4)
-							: group.links.length === 3
-								? css(LEDGER_FACE, LEDGER_DESKTOP_3)
-								: css(LEDGER_FACE),
+						: group.links.length === 3
+							? css(LEDGER_FACE, LEDGER_DESKTOP_3)
+							: css(LEDGER_FACE),
 				)}
 			>
 				{group.links.map((link) => (

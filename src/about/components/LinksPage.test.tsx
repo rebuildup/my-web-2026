@@ -44,8 +44,26 @@ describe('LinksPage', () => {
 		for (const group of ABOUT_LINK_GROUPS) {
 			expect(html).toContain(`links-group-${group.id}`);
 			for (const link of group.links) {
-				expect(html).toContain(`href="${link.url}"`);
+				expect(html.match(new RegExp(`href="${escapeRegExp(link.url)}"`, 'g'))).toHaveLength(1);
 			}
+		}
+	});
+
+	it('uses a distinct text tile beside each affected service name', () => {
+		for (const [id, abbreviation] of [
+			['osu', 'osu!'],
+			['tetrio', 'TE'],
+			['gitty', 'Gi'],
+		] as const) {
+			const link = ABOUT_LINKS.find((item) => item.id === id);
+			if (!link) throw new Error(`Missing link: ${id}`);
+			const anchors =
+				html.match(new RegExp(`<a[^>]*href="${escapeRegExp(link.url)}"[^>]*>.*?</a>`, 'g')) ?? [];
+			expect(anchors).toHaveLength(1);
+			expect(anchors[0]).toMatch(
+				new RegExp(`<span aria-hidden="true"[^>]*>${escapeRegExp(abbreviation)}</span>`),
+			);
+			expect(anchors[0]).toContain(link.title);
 		}
 	});
 

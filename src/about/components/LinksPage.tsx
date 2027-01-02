@@ -8,7 +8,13 @@ import {
 	listResetClassName,
 	spaceRamp6to8,
 } from '../../editorial/primitives/layout/Flow.tsx';
-import { LEDGER_FACE } from '../../editorial/primitives/layout/Flow.tsx';
+import {
+	LEDGER_DESKTOP_2,
+	LEDGER_DESKTOP_3,
+	LEDGER_DESKTOP_4,
+	LEDGER_FACE,
+} from '../../editorial/primitives/layout/Flow.tsx';
+import { AccountMark } from '../../editorial/primitives/media/AccountMark.tsx';
 import { BrandGlyph, X_PATH } from '../../editorial/primitives/media/BrandGlyph.tsx';
 import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
 import {
@@ -79,6 +85,9 @@ const iconTileClass = css({
  * Service marks with a category symbol for entries without a local logo.
  */
 function LinkIcon({ link, size = 18 }: { link: AboutLink; size?: number }) {
+	if (link.id === 'x-tech' || link.id === 'x-design') {
+		return <AccountMark purpose={link.id === 'x-tech' ? 'development' : 'video'} />;
+	}
 	const symbol = SYMBOL_ICONS[link.id];
 	return symbol ? (
 		<MaterialSymbol d={symbol} size={size} />
@@ -130,11 +139,24 @@ export function LinksPage({ groups }: LinksPageProps) {
  */
 function LinkGroupSection({ group }: { group: AboutLinkGroup }) {
 	return (
-		<section aria-labelledby={`links-group-${group.id}`} className={css(gridFlowGap3)}>
-			<GroupHeading group={group} />
+		<section
+			aria-label={group.id === 'accounts' ? group.label : undefined}
+			aria-labelledby={group.id === 'accounts' ? undefined : `links-group-${group.id}`}
+			className={css(gridFlowGap3)}
+		>
+			{group.id !== 'accounts' ? <GroupHeading group={group} /> : null}
 			<ul
 				data-testid={`links-group-${group.id}`}
-				className={cx(listResetClassName, css(LEDGER_FACE))}
+				className={cx(
+					listResetClassName,
+					group.links.length === 4
+						? css(LEDGER_FACE, LEDGER_DESKTOP_2)
+						: group.links.length === 8
+							? css(LEDGER_FACE, LEDGER_DESKTOP_4)
+							: group.links.length === 3
+								? css(LEDGER_FACE, LEDGER_DESKTOP_3)
+								: css(LEDGER_FACE),
+				)}
 			>
 				{group.links.map((link) => (
 					<li key={link.id} className={css({ minWidth: '0' })}>

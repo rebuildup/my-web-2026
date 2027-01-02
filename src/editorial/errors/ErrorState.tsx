@@ -130,7 +130,9 @@ export function ErrorState({
 }: ErrorStateProps) {
 	const definition = errorStateDefinition(kind);
 	const statusMark = TONE_STATUS_MARK[definition.tone];
-	const alternativeLinks = alternatives ?? alternativesFor(kind);
+	const alternativeLinks = (alternatives ?? alternativesFor(kind)).filter(
+		(alternative) => !definition.recovery.includes('back') || alternative.href !== backHref,
+	);
 	const headingId = `error-state-${kind}-heading`;
 	const descriptionId = `error-state-${kind}-description`;
 
@@ -190,7 +192,7 @@ export function ErrorState({
 						margin: '0',
 						marginBlockStart: '4',
 						fontFamily: 'sans',
-						fontSize: 'md',
+						fontSize: kind === 'not_found' ? 'sm' : 'md',
 						lineHeight: '1.6',
 						color: 'text.muted',
 						textWrap: 'pretty',
@@ -198,6 +200,14 @@ export function ErrorState({
 				>
 					{definition.description}
 				</p>
+				<details lang="en">
+					<summary>English</summary>
+					<p>
+						{kind === 'not_found'
+							? 'Page not found. Check the URL or choose a page below.'
+							: 'Try again, return home, or choose a page below.'}
+					</p>
+				</details>
 				<div
 					className={css({
 						marginBlockStart: '6',
@@ -205,36 +215,38 @@ export function ErrorState({
 						borderTop: '1px solid {colors.border.subtle}',
 					})}
 				>
-					<p
-						data-error-state-status
-						className={css({
-							margin: '0',
-							display: 'flex',
-							alignItems: 'baseline',
-							gap: '2',
-							flexWrap: 'wrap',
-							fontFamily: 'sans',
-							fontSize: 'sm',
-							color: 'text.muted',
-						})}
-					>
-						<span
-							className={cx(
-								css({
-									display: 'inline-flex',
-									alignItems: 'baseline',
-									gap: '2',
-									fontFamily: 'mono',
-									fontWeight: '600',
-								}),
-								TONE_STATUS_CLASS[definition.tone],
-							)}
+					{kind !== 'not_found' ? (
+						<p
+							data-error-state-status
+							className={css({
+								margin: '0',
+								display: 'flex',
+								alignItems: 'baseline',
+								gap: '2',
+								flexWrap: 'wrap',
+								fontFamily: 'sans',
+								fontSize: 'sm',
+								color: 'text.muted',
+							})}
 						>
-							{statusMark ? <StateMark kind={statusMark} size="sm" /> : null}
-							{definition.statusLabel}
-						</span>
-						<span>{definition.condition}</span>
-					</p>
+							<span
+								className={cx(
+									css({
+										display: 'inline-flex',
+										alignItems: 'baseline',
+										gap: '2',
+										fontFamily: 'mono',
+										fontWeight: '600',
+									}),
+									TONE_STATUS_CLASS[definition.tone],
+								)}
+							>
+								{statusMark ? <StateMark kind={statusMark} size="sm" /> : null}
+								{definition.statusLabel}
+							</span>
+							<span>{definition.condition}</span>
+						</p>
+					) : null}
 					<RecoveryActions
 						actions={definition.recovery}
 						retryHref={retryHref}
@@ -272,7 +284,7 @@ function RecoveryActions({ actions, retryHref, backHref }: RecoveryActionProps) 
 	const rendered = actions.filter((action) => action !== 'alternative');
 	if (rendered.length === 0) return null;
 	return (
-		<nav aria-label="復旧 / Recovery" data-error-state-recovery>
+		<nav aria-label="復旧" data-error-state-recovery>
 			<ul
 				className={css({
 					margin: '0',
@@ -292,13 +304,13 @@ function RecoveryActions({ actions, retryHref, backHref }: RecoveryActionProps) 
 							    after hydration and with scripting off. See the
 							    module comment for what was tried and dropped. */}
 							<a href={retryHref} data-error-action="retry" className={actionClassName}>
-								再試行する / Try again
+								再試行する
 							</a>
 						</li>
 					) : (
 						<li key={action}>
 							<a href={backHref} data-error-action="back" className={actionClassName}>
-								ホームへ戻る / Back to home
+								ホームへ戻る
 							</a>
 						</li>
 					),
@@ -324,7 +336,7 @@ function AlternativeList({ alternatives }: { alternatives: readonly ErrorStateAl
 					color: 'text.muted',
 				})}
 			>
-				開けるページ / Surfaces you can open
+				開けるページ
 			</h2>
 			<ul
 				data-error-state-alternatives

@@ -8,7 +8,6 @@ import {
 import { getCount, recordHit } from '../../../src/http/access/counter.ts';
 import { DEDUP_WINDOW_MS } from '../../../src/http/access/schema.ts';
 import { aggregateByTarget, deleteReaction, putReaction } from '../../../src/http/reactions/api.ts';
-import { PUBLIC_COMPACT_DATA_NOTICE } from '../../../src/privacy/compact-notice.ts';
 import {
 	DELETION_REQUEST_CHANNEL,
 	findUnsupportedClaims,
@@ -139,27 +138,34 @@ describe('the served document publishes the registry and claims nothing more', (
 		const res = await SELF.fetch('https://example.com/privacy');
 		expect(res.status).toBe(200);
 		const html = await res.text();
+		const rendered = html
+			.replace(/<script\b[\s\S]*?<\/script>/gi, '')
+			.replace(/<code[^>]*>/g, '')
+			.replace(/<\/code>/g, '')
+			.replace(/<!--.*?-->/g, '');
+		const bare = (text: string) => text.replace(/`/g, '');
 		for (const entry of getPublishedDataLifecycle()) {
 			expect(html).toContain(`data-lifecycle-id="${entry.id}"`);
-			expect(html).toContain(entry.label.ja);
+			expect(rendered).toContain(bare(entry.label.ja));
 			// Every published sentence must actually be rendered, in both
 			// locales — a registry entry that is documented but not
 			// printed is the drift this contract exists to catch.
-			expect(html).toContain(entry.stores.ja);
-			expect(html).toContain(entry.retention.statement.en);
-			expect(html).toContain(entry.deletion.statement.ja);
-			expect(html).toContain(entry.transfer.statement.ja);
-			expect(html).toContain(entry.visibility.ja);
+			expect(rendered).toContain(bare(entry.stores.ja));
+			expect(rendered).toContain(bare(entry.retention.statement.en));
+			expect(rendered).toContain(bare(entry.deletion.statement.ja));
+			expect(rendered).toContain(bare(entry.transfer.statement.ja));
+			expect(rendered).toContain(bare(entry.visibility.ja));
 			// The sender scope is published, not only declared in the
 			// registry (Issue #662): the reader has to see who sends
 			// what.
 			for (const sender of entry.transfer.senders) {
-				expect(html).toContain(sender.label.ja);
-				expect(html).toContain(sender.statement.ja);
+				expect(rendered).toContain(bare(sender.label.ja));
+				expect(rendered).toContain(bare(sender.statement.ja));
 			}
 		}
 		expect(html).toContain(DELETION_REQUEST_CHANNEL.statement.ja);
-		expect(html).toContain('31536000');
+		expect(rendered).toContain('1 年');
+		expect(rendered).toContain('60 分');
 	}, 30_000);
 
 	it('the old anonymity claims are gone from the document', async () => {
@@ -221,21 +227,13 @@ describe('the served document publishes the registry and claims nothing more', (
 		);
 	}, 30_000);
 
-	it('every reaction surface mounts the widget once and points at the notice (Issue #370)', async () => {
-		// The widget can issue `mw_actor_id` and write a `reactions`
-		// row on each of these pages, so each one carries the one-line
-		// disclosure and a link to the dedicated privacy notice.
+	it('reaction surfaces have no permanent compact notice', async () => {
 		for (const path of ['/about', '/contact', '/portfolio', '/tools']) {
 			const html = await (await SELF.fetch(`https://example.com${path}`)).text();
 			expect(html.match(/data-reactions-target=/g), path).toHaveLength(1);
-			expect(html, path).toContain('data-privacy-notice="compact"');
 			expect(html.match(/data-page-closing=""/g), path).toHaveLength(1);
-			expect(html.match(/data-privacy-notice="compact"/g), path).toHaveLength(1);
-			expect(html.indexOf('data-page-closing=""'), path).toBeLessThan(
-				html.indexOf('data-privacy-notice="compact"'),
-			);
-			expect(html, path).toContain('href="/privacy#data-notice"');
-			expect(html, path).toContain(PUBLIC_COMPACT_DATA_NOTICE.statement);
+			expect(html, path).not.toContain('data-privacy-notice="compact"');
+			expect(html, path).not.toContain('リアクションの記録には識別用の Cookie を使います');
 			expect(findUnsupportedClaims(html), path).toEqual([]);
 		}
 		// Home mounts the widget on the shared measure without a second
@@ -252,15 +250,15 @@ describe('the served document publishes the registry and claims nothing more', (
 		const privacy = await (await SELF.fetch('https://example.com/privacy')).text();
 		expect(privacy).toContain('mw_actor_id');
 		expect(privacy).toContain('id="data-notice"');
-		expect(privacy).toMatch(/<details[^>]*open/);
 		expect(privacy).toContain('data-lifecycle-id=');
+		expect(privacy).toContain('href="#lifecycle-reaction-rows"');
 	}, 60_000);
 
 	it('keeps non-reaction surfaces free of the widget, share controls and closing band', async () => {
 		// The share row reserves space in SSR. Intent links use the hydrated URL and are checked by tests/browser/reactions.spec.ts.
 		const positive = await (await SELF.fetch('https://example.com/about')).text();
 		expect(positive).toContain('data-reactions-target="about-page"');
-		expect(positive).toMatch(/data-page-closing=|data-privacy-notice="compact"/);
+		expect(positive).toContain('data-page-closing=');
 		expect(positive).toContain('data-page-share=""');
 		for (const path of [
 			'/links',

@@ -65,11 +65,11 @@
 
 /** Bilingual labels for the canonical public roster. Keyed by href. */
 export const PUBLIC_SURFACE_LABELS: Readonly<Record<string, string>> = {
-	'/': 'ホーム / Home',
-	'/portfolio': 'ポートフォリオ / Portfolio',
-	'/tools': 'ツール / Tools',
-	'/about': 'プロフィール / About',
-	'/contact': 'お問い合わせ / Contact',
+	'/': 'ホーム',
+	'/portfolio': 'ポートフォリオ',
+	'/tools': 'ツール',
+	'/about': 'プロフィール',
+	'/contact': 'お問い合わせ',
 };
 
 /** Closed set of failure kinds. Adding one is a published-contract change. */
@@ -213,8 +213,7 @@ const DEPENDENCY_FREE: readonly ErrorStateAlternative[] = Object.freeze(
  * The canonical contract for each failure kind.
  *
  * Copy rules applied to every entry:
- *   - Japanese first, ` / `, English — the editorial voice used by the
- *     shipped surfaces (`src/routes/tools.$slug.tsx`).
+ *   - Japanese recovery labels; English help is available separately.
  *   - No apology theatre, no ETA the platform cannot know, no blame.
  *   - No personal data, no account state, no upstream detail.
  */
@@ -225,9 +224,8 @@ export const ERROR_STATE_DEFINITIONS: Readonly<Record<ErrorStateKind, ErrorState
 		statusLabel: '404',
 		eyebrow: 'Not found',
 		condition: 'この URL にページはありません / No page exists at this URL',
-		headline: 'ページが見つかりません / Page not found',
-		description:
-			'指定された URL に対応するページはこのサイトにはありません。古いリンク、入力の誤り、ページの移動が考えられます。下のリンクから他の公開面へ移動できます。 / No page exists at this URL. The link may be old, mistyped, or the page may have moved; the links below open the other public surfaces.',
+		headline: 'ページが見つかりません',
+		description: 'URLを確認するか、次のページから探してください。',
 		recovery: ['back', 'alternative'],
 		// A 404 is a resolved answer, not a transient fault: re-requesting
 		// the same missing URL cannot succeed, so the state offers no

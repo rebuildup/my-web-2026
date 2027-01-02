@@ -80,6 +80,16 @@ export const ANALYTICS_CONSENT_OFFSET_PROPERTY = '--analytics-consent-offset';
  */
 export const ANALYTICS_CONSENT_CHANGE_EVENT = 'my-web-2026:analytics-consent-change';
 
+/**
+ * Window event an auxiliary entry point dispatches to reopen the
+ * consent panel (Issue #1821 review). The panel and its entries live
+ * in different parts of the document — the fixed band at the body end,
+ * the quiet entry inside the shared nav / page footer — and a context
+ * provider was rejected for the same reason the change event exists:
+ * same-realm notification, no shared React state.
+ */
+export const ANALYTICS_CONSENT_OPEN_EVENT = 'my-web-2026:analytics-consent-open';
+
 /** A decision a visitor can record. */
 export type AnalyticsConsentDecision = 'granted' | 'denied';
 

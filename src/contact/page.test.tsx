@@ -30,6 +30,8 @@ describe('published contact purposes (#1739)', () => {
 		expect(html).not.toContain('受付を休止');
 		expect(html).toContain('公開の返信');
 		expect(html).toContain('個人情報');
+		expect(html).toContain('href="/links"');
+		expect(html).toContain('その他の活動先');
 		expect(html).not.toMatch(
 			/採用|x\.com\/samuido|linkedin\.com|いずれも本人|その他の連絡|DMで|見積もり/,
 		);
@@ -116,8 +118,9 @@ describe('/contact page composition', () => {
 		expect(html).not.toMatch(DAY_COUNT);
 	});
 
-	it('does not offer the directory as another contact method', () => {
-		expect(html).not.toContain('href="/links"');
+	it('offers the directory without presenting it as a private contact method', () => {
+		expect(html.match(/href="\/links"/g)).toHaveLength(1);
+		expect(html).toContain('その他の活動先');
 		expect(html).not.toContain('href="/commission"');
 		expect(html).not.toContain('制作依頼');
 		// No price, no form: the page routes a conversation, it does not

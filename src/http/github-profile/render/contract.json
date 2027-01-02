@@ -1,7 +1,7 @@
 {
 	"contractVersion": 1,
 	"algorithm": "sha256",
-	"generation": "v1-a0851c63363b4630",
+	"generation": "v1-8f077f6007073c14",
 	"inputs": [
 		"src/http/activity/schema.ts",
 		"src/http/github-profile/data/bands.ts",

@@ -56,7 +56,6 @@ for (const width of [390, 768, 834, 1280, 1440]) {
 					const gutter = width === 390 ? 16 : tablet ? 24 : 32;
 					expect(home[1] - home[0]).toBe(Math.min(800, available - 2 * gutter));
 				} else {
-					// Works and Tools both group their controls and results in a wide directory.
 					// Read the painted elements, independent of their wrapper type.
 					const column =
 						path === '/portfolio'
@@ -89,18 +88,17 @@ for (const width of [390, 768, 834, 1280, 1440]) {
 					await expect(page.locator('nav[aria-label="パンくず"]')).toHaveCount(0);
 					const closing = page.locator('[data-page-closing]');
 					await expect(closing.locator('[data-reactions-target]')).toHaveCount(1);
-					const notice = closing.locator('[data-privacy-notice="compact"]');
-					const details = notice.getByRole('link', { name: 'データと保持期間', exact: true });
-					await expect(details).toBeVisible();
-					await expect(details).toHaveAttribute('href', '/privacy#data-notice');
-					expect(await edges(notice)).toEqual(home);
+					await expect(closing.locator('[data-privacy-notice="compact"]')).toHaveCount(0);
 					if (path === '/portfolio' || path === '/tools') {
 						const gallery =
 							path === '/portfolio'
 								? page.locator('[data-portfolio-view="all"]')
 								: page.locator('main ul:has([data-tool-slug] a)').first();
 						const [left, right] = await edges(gallery);
-						expect(right - left).toBe(width >= 1280 ? 1024 : home[1] - home[0]);
+						const singleTool =
+							path === '/tools' && (await gallery.locator('[data-tool-slug]').count()) === 1;
+						if (singleTool) expect([left, right]).toEqual(home);
+						else expect(right - left).toBe(width >= 1280 ? 1024 : home[1] - home[0]);
 						expect(left + right).toBe(home[0] + home[1]);
 					}
 				}
@@ -201,25 +199,23 @@ test('enlarged reactions keep the picker usable or explain why only sharing is a
 	await expect(unavailable).toHaveCount(0);
 	await trigger.scrollIntoViewIfNeeded();
 	await expect(trigger).toBeInViewport({ ratio: 0.99 });
+	// Icon-only add control (PR #1821 review): the face+`+` glyph must
+	// stay inside the button bounds at enlarged text, same contract the
+	// hover spec pins.
 	expect(
 		await trigger.evaluate((el) => {
 			const column = el.closest('[data-reactions-target]')?.getBoundingClientRect();
 			const r = el.getBoundingClientRect();
-			const letters = Array.from(el.querySelectorAll('[data-btn-char]')).map((c) =>
-				c.getBoundingClientRect(),
-			);
+			const svg = el.querySelector('svg')?.getBoundingClientRect();
 			return (
 				column &&
 				r.left >= column.left - 1 &&
 				r.right <= column.right + 1 &&
-				letters.length > 0 &&
-				letters.every(
-					(c) =>
-						c.left >= r.left - 1 &&
-						c.right <= r.right + 1 &&
-						c.top >= r.top - 1 &&
-						c.bottom <= r.bottom + 1,
-				)
+				svg !== undefined &&
+				svg.top >= r.top - 1 &&
+				svg.bottom <= r.bottom + 1 &&
+				svg.left >= r.left - 1 &&
+				svg.right <= r.right + 1
 			);
 		}),
 	).toBe(true);

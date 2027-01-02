@@ -155,7 +155,7 @@ describe('ReactionsWidget', () => {
 		expect(html).toContain('リアクションを追加');
 	});
 
-	it('renders the empty-state copy when enabled but no aggregates', () => {
+	it('does not narrate a zero count when enabled but no aggregates', () => {
 		const data: HomeReactionsData = {
 			target_key: 'home-page',
 			aggregates: [],
@@ -164,10 +164,36 @@ describe('ReactionsWidget', () => {
 			enabled: true,
 		};
 		const html = renderToStaticMarkup(<ReactionsWidget data={data} />);
-		expect(html).toContain('まだ反応はありません');
+		expect(html).not.toContain('まだ反応はありません');
+		expect(html).toContain('aria-label="リアクションを追加"');
 		expect(html).not.toContain('このページへのリアクション');
 		expect(html).not.toContain('右のボタン');
 		expect(html).not.toContain('気軽にリアクション');
+	});
+
+	it.each([
+		['home-page', 'リアクションを選ぶ'],
+		['about-page', 'リアクションを選ぶ'],
+		['contact-page', 'リアクションを選ぶ'],
+		['portfolio-list', '作品一覧全体にリアクションを選ぶ'],
+		['tools-index', 'リアクションを選ぶ'],
+	])('renders the info link without a permanent notice on %s', (target, label) => {
+		const html = renderToStaticMarkup(
+			<ReactionsWidget
+				data={{
+					target_key: target,
+					aggregates: [],
+					viewer_reactions: [],
+					catalog: [],
+					enabled: true,
+				}}
+			/>,
+		);
+		expect(html).toContain(`aria-label="${label}"`);
+		expect(html).toContain('href="/privacy#lifecycle-actor-cookie"');
+		expect(html).toContain('aria-label="リアクションの記録について"');
+		expect(html).not.toContain('data-privacy-notice');
+		expect(html).not.toContain('リアクションを追加しますか？');
 	});
 
 	it.each([0, 1, 8, 9, 12, 100])('renders all %i aggregates', (size) => {

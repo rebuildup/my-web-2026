@@ -391,7 +391,7 @@ describe('renderBand1Svg', () => {
 		expect(plain(offSvg)).not.toContain('Offline · no live activity');
 		const staleSvg = renderBand1Svg(band1({ model: { ...BASE_MODEL, discord: states[7] } }));
 		expect(plain(staleSvg)).toContain('· Unobserved');
-		expect(plain(staleSvg)).toContain('Activity not observed');
+		expect(plain(staleSvg)).not.toContain('Activity not observed');
 		const unavailSvg = renderBand1Svg(band1({ model: { ...BASE_MODEL, discord: states[8] } }));
 		expect(plain(unavailSvg)).toContain('· Unobserved');
 		// no observation instant → the sync stamp stays empty rather than
@@ -1028,28 +1028,19 @@ describe('§29.15 review fixes', () => {
 		// observed online presence, no detail → 'No active activity'
 		const observed = renderBand1Svg(band1());
 		expect(plain(observed)).toContain('No active activity');
-		// absent/stale presence → 'Activity not observed' — never conflated
-		// with active/online or confirmed offline (§29.13 R6 / §29.17 C3)
-		const stale = renderBand1Svg(
-			band1({
-				model: {
-					...BASE_MODEL,
-					discord: { state: 'stale', observedAt: '2026-11-24T10:00:00Z' },
-				},
-			}),
-		);
-		expect(plain(stale)).toContain('Activity not observed');
-		expect(plain(stale)).not.toContain('No active activity');
-		const mobStale = renderBand1Svg(
-			band1({
-				mobile: true,
-				model: {
-					...BASE_MODEL,
-					discord: { state: 'stale', observedAt: '2026-11-24T10:00:00Z' },
-				},
-			}),
-		);
-		expect(plain(mobStale)).toContain('Activity not observed');
-		expect(plain(mobStale)).not.toContain('No active activity');
+		for (const mobile of [false, true]) {
+			for (const discord of [
+				{ state: 'stale' as const, observedAt: '2026-11-24T10:00:00Z' },
+				{ state: 'unavailable' as const, observedAt: null },
+			]) {
+				const svg = renderBand1Svg(band1({ mobile, model: { ...BASE_MODEL, discord } }));
+				const text = plain(svg);
+				expect(text.match(/· Unobserved/g)).toHaveLength(1);
+				expect(text).not.toContain('Activity not observed');
+				expect(text).not.toContain('No active activity');
+				expect(text).not.toContain('No live activity');
+				expect(text).not.toContain('· Offline');
+			}
+		}
 	});
 });

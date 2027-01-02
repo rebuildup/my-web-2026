@@ -386,7 +386,9 @@ would subtract the gutter again on small screens.
 
 `PageSection` uses the reading measure by default. Set
 `containerVariant="wide"` for gallery sections. `PageClosing` restores
-the reading measure for reactions and the notice. Use `measuredByParent`
+the reading measure for secondary page actions, not a mandatory privacy paragraph.
+Keep reaction storage information with the action and analytics with its own settings.
+Use `measuredByParent`
 when a grid or a footer already provides that column. See
 [page coordinates](../../docs/domain/surface/page-coordinates.md).
 

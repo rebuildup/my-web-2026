@@ -593,6 +593,7 @@
 					"src/editorial/primitives/media/Symbol.tsx",
 					"src/home/chrome/mark.tsx",
 					"src/home/reactions/controls/share.tsx",
+					"src/home/reactions/widget.tsx",
 					"src/http/github-profile/data/bands.ts",
 					"src/http/github-profile/data/status.ts",
 					"src/http/github-profile/render/card.ts",
@@ -4309,21 +4310,13 @@
 	"approvedTransition": {
 		"addedPublicUrls": [],
 		"removedPublicUrls": [],
-		"addedExternalUrls": [
-			"https://www.youtube.com/watch?v="
-		],
+		"addedExternalUrls": [],
 		"removedExternalUrls": [],
 		"addedExternalHosts": [],
 		"removedExternalHosts": [],
 		"addedBoundaryPrefixes": [],
 		"removedBoundaryPrefixes": [],
 		"classificationChanges": [],
-		"findings": [
-			{
-				"code": "W002 external-url-added",
-				"severity": "warn",
-				"message": "External URL added: https://www.youtube.com/watch?v="
-			}
-		]
+		"findings": []
 	}
 }

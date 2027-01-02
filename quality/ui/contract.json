@@ -1160,7 +1160,7 @@
 			"clauses": ["C-8"],
 			"reason": "justified: aggregate updates project confirmed state; each recorded reaction is an individually reachable toggle, not a content index (#1813).",
 			"signatures": {
-				"unbounded .map(": 3
+				"unbounded .map(": 2
 			}
 		},
 		{
@@ -1286,7 +1286,7 @@
 		{
 			"path": "src/routes/index.tsx",
 			"clauses": ["C-8"],
-			"reason": "justified: the two profile links are a fixed owner selection (#1739); Home renders curated works and /portfolio owns enumeration.",
+			"reason": "justified: the profile links and footer SNS links are fixed owner selections (#1739); Home renders curated works and /portfolio owns enumeration.",
 			"signatures": {
 				"unbounded .map(": 8
 			}

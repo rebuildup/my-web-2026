@@ -22,7 +22,7 @@ import { PortfolioMarkdown } from '../Markdown.tsx';
 import { PortfolioVideoFacade } from '../PortfolioVideoFacade.tsx';
 import { ReviewedDestination } from '../ReviewedDestination.tsx';
 import { PortfolioMediaFigure } from '../lists/Media.tsx';
-import { PortfolioBody, authoredLinkUrls } from './PortfolioBody.tsx';
+import { PortfolioBody, authoredLinkUrls, promoteDevelopLinks } from './PortfolioBody.tsx';
 
 /**
  * PortfolioDetail — `/portfolio/[slug]` route surface.
@@ -146,6 +146,12 @@ const SECTION_DEFINITIONS: ReadonlyArray<{
 export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 	const candidateCover = project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
 	const video = selectPortfolioVideo(project.links);
+	const showSummary =
+		!video ||
+		!project.bodyBlocks?.some((block) => block.type === 'paragraph' && block.markdown.trim()) ||
+		!project.bodyBlocks.some(
+			(block) => block.type === 'video' && parseYouTubeVideoId(block.url) === video.id,
+		);
 	// Authored blocks take precedence over generated hero media.
 	const cover = project.bodyBlocks?.some(
 		(block) => block.type === 'media' && block.r2Key === candidateCover?.r2Key,
@@ -160,6 +166,12 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 			? null
 			: video;
 	const authoredUrls = authoredLinkUrls(project.bodyBlocks ?? []);
+	const promoted = project.facets.includes('develop')
+		? promoteDevelopLinks(project.bodyBlocks ?? [], project.links)
+		: { blocks: project.bodyBlocks ?? [], items: [] };
+	const primaryAuthoredLinks = promoted.items.length ? (
+		<PortfolioMarkdown source={promoted.items.map((item) => `- ${item}`).join('\n')} />
+	) : null;
 	const generatedLinks = project.links.filter((link) => !authoredUrls.has(link.url));
 	const primaryLink =
 		generatedLinks.find((link) => link.kind !== 'video') ??
@@ -318,19 +330,22 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 									    instead of parking it under the copy. */}
 									<div className={css({ ...vStackGap6, alignSelf: 'center' })}>
 										{detailHeading}
-										<p
-											className={css({
-												margin: '0',
-												fontFamily: 'sans',
-												fontSize: 'lg',
-												color: 'text.muted',
-												lineHeight: '1.6',
-											})}
-										>
-											{project.summary}
-										</p>
+										{showSummary ? (
+											<p
+												className={css({
+													margin: '0',
+													fontFamily: 'sans',
+													fontSize: 'lg',
+													color: 'text.muted',
+													lineHeight: '1.6',
+												})}
+											>
+												{project.summary}
+											</p>
+										) : null}
 										{rolePeriodList}
 										{primary}
+										{primaryAuthoredLinks}
 									</div>
 									<div className={css(vStackGap6)}>
 										{/* The hero video poster is the representative image
@@ -345,20 +360,23 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 							) : (
 								<>
 									{detailHeading}
-									<p
-										className={css({
-											margin: '0',
-											fontFamily: 'sans',
-											fontSize: 'lg',
-											color: 'text.muted',
-											lineHeight: '1.6',
-											maxWidth: '720px',
-										})}
-									>
-										{project.summary}
-									</p>
+									{showSummary ? (
+										<p
+											className={css({
+												margin: '0',
+												fontFamily: 'sans',
+												fontSize: 'lg',
+												color: 'text.muted',
+												lineHeight: '1.6',
+												maxWidth: '720px',
+											})}
+										>
+											{project.summary}
+										</p>
+									) : null}
 									{rolePeriodList}
 									{primary}
+									{primaryAuthoredLinks}
 								</>
 							)}
 						</div>
@@ -366,7 +384,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 					{hasOrderedBody && project.bodyBlocks ? (
 						<PageSection id="portfolio-section-body" label="作品本文" name="prose">
 							<PortfolioBody
-								blocks={project.bodyBlocks}
+								blocks={promoted.blocks}
 								media={project.media}
 								videoCover={video !== null ? { title: project.title, id: video.id } : undefined}
 							/>

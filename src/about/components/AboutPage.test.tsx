@@ -20,6 +20,8 @@ function render(experienceUnavailable: boolean, experience = works) {
 it('keeps a healthy work available during a partial failure and offers a document retry', () => {
 	const html = render(true);
 	expect(html).toContain('href="/portfolio/ube-kosen-map"');
+	expect(html).toContain('href="https://361do.booth.pm/"');
+	expect(html).toContain('開発・配布');
 	expect(html).toContain('一部の作品を読み込めませんでした。');
 	expect(html).toMatch(/<a(?=[^>]*href="\/about")(?=[^>]*target="_self")[^>]*>.*読み直す/);
 	expect(render(false)).not.toContain('読み直す');

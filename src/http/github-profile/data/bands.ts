@@ -529,7 +529,7 @@ function unavailableBand(
 	offset = 0,
 ): { svg: string; bottom: number } {
 	return {
-		svg: bandText(spec, 'body', spec.margin, snap(spec, offset + 28), T.muted, label),
+		svg: `<g data-profile-unavailable="">${bandText(spec, 'body', spec.margin, snap(spec, offset + 28), T.muted, label)}</g>`,
 		bottom: snap(spec, offset + 44),
 	};
 }
@@ -942,7 +942,7 @@ function githubStamp(model: Band1Model): string {
  *   - 2+ activities   → line 1 = primary, line 2 = secondary (+N more if >2)
  *   - online/idle/dnd with no activity → 'No active activity' (distinct from unobserved)
  *   - confirmed offline                → 'No live activity' (paired with 'DISCORD · Offline')
- *   - stale / unavailable / unknown    → 'Activity not observed'
+ *   - stale / unavailable / unknown    → empty (the header says 'Unobserved')
  * Always fits inside the fixed 2-row reservation so canvas height is
  * strictly invariant across states. */
 function resolveActivitySlot(
@@ -979,7 +979,7 @@ function resolveActivitySlot(
 	if (status === 'online' || status === 'idle' || status === 'dnd') {
 		return { active: false, lines: ['No active activity', ''] };
 	}
-	return { active: false, lines: ['Activity not observed', ''] };
+	return { active: false, lines: ['', ''] };
 }
 
 // ---- identity — §29.17–§29.19 single profile left + Discord activity & aux stats right ----
@@ -1062,7 +1062,7 @@ function identityBody(
 					anim: anim('rise', 0.38),
 				});
 			}
-		} else {
+		} else if (slot.lines[0]) {
 			// Single-line honest state optically centred inside the fixed
 			// activity zone — zero awkward void, clearly distinct from active.
 			const emptyY = y0 + 34; // 58
@@ -1164,7 +1164,7 @@ function identityBody(
 				anim: anim('rise', 0.38),
 			});
 		}
-	} else {
+	} else if (mSlot.lines[0]) {
 		d += bandText(
 			spec,
 			'label',

@@ -120,7 +120,8 @@ describe('PrivacyRegistry', () => {
 		for (const label of ['保存項目:', '保持期間:', '削除:', '外部送信:', '公開範囲:']) {
 			expect(html).toContain(label);
 		}
-		expect(html).toContain('31536000');
+		expect(html).toContain('1 年');
+		expect(html).toContain('60 分');
 	});
 
 	it('shows who sends what, so the scope is visible to the reader', () => {
@@ -136,21 +137,25 @@ describe('PrivacyRegistry', () => {
 		}
 	});
 
-	it('groups entries by whether data leaves the deployment', () => {
-		// The grouping boundary is the registry's own send-scope rule
-		// (Issue #662): senders present ⇔ an outward transfer. The two
-		// group sections carry unique aria-labels; each group's own
-		// entries sit inside it, after the overview index.
+	it('puts the visitor’s own stores ahead of operator and former records', () => {
+		// The first group answers what a visitor can inspect or act on
+		// today; operator credentials and the former home page's browser
+		// records are a different reader's question and sit one group
+		// down (supervisor review, PR #1821).
 		const html = renderRegistry();
-		const localSection = html.indexOf('aria-label="このサイトの中で完結するもの"');
-		const outboundSection = html.indexOf('aria-label="このサイトの外へ出るもの"');
+		const visitorSection = html.indexOf('aria-label="訪問者のデータ"');
+		const operatorSection = html.indexOf('aria-label="運営者と以前の保存記録"');
 		const actorIndex = html.indexOf('data-lifecycle-id="actor-cookie"');
-		const analyticsIndex = html.indexOf('data-lifecycle-id="analytics-events"');
-		expect(localSection).toBeGreaterThanOrEqual(0);
-		expect(outboundSection).toBeLessThan(localSection);
-		expect(outboundSection).toBeLessThan(analyticsIndex);
-		expect(analyticsIndex).toBeLessThan(localSection);
-		expect(localSection).toBeLessThan(actorIndex);
+		const reactionsIndex = html.indexOf('data-lifecycle-id="reaction-rows"');
+		const adminIndex = html.indexOf('data-lifecycle-id="admin-auth"');
+		const trailIndex = html.indexOf('data-lifecycle-id="visit-trail"');
+		expect(visitorSection).toBeGreaterThanOrEqual(0);
+		expect(operatorSection).toBeGreaterThan(visitorSection);
+		expect(visitorSection).toBeLessThan(actorIndex);
+		expect(actorIndex).toBeLessThan(reactionsIndex);
+		expect(reactionsIndex).toBeLessThan(operatorSection);
+		expect(operatorSection).toBeLessThan(adminIndex);
+		expect(adminIndex).toBeLessThan(trailIndex);
 	});
 
 	it('makes no claim the registry refuses', () => {
@@ -183,20 +188,12 @@ describe('PrivacyRegistry', () => {
 	});
 
 	it('tags every English passage and no Japanese one', () => {
-		// SC 3.1.2 (`src/i18n/locale/parts.ts`): `lang` is written
-		// on a passage whose language differs from the document
-		// language (`ja`) and on nothing else. The count is closed:
-		// summary (1) + deletion-window statement (1) + per entry
-		// (label + 5 statements = 6) + per sender (label + statement
-		// = 2, Issue #662).
 		const html = renderRegistry();
 		expect(html).not.toContain('lang="ja"');
-		const englishTags = html.match(/<span lang="en">/g) ?? [];
-		const senderCount = NOTICE_DATA.entries.reduce(
-			(total, entry) => total + entry.transfer.senders.length,
-			0,
+		expect(html.match(/<details lang="en" data-lifecycle-language="en">/g)).toHaveLength(
+			NOTICE_DATA.entries.length,
 		);
-		expect(englishTags).toHaveLength(1 + NOTICE_DATA.entries.length * 6 + senderCount * 2);
+		expect(html.match(/<span lang="en">/g)).toHaveLength(1);
 	});
 
 	it('is a native disclosure: no script and no custom control', () => {
@@ -215,20 +212,18 @@ describe('PrivacyRegistry', () => {
 	it('does not duplicate the entries in an index', () => {
 		const html = renderRegistry();
 		for (const entry of NOTICE_DATA.entries) {
-			expect(html).not.toContain(`href="#lifecycle-${entry.id}"`);
+			expect(html.match(new RegExp(`href="#lifecycle-${entry.id}"`, 'g')) ?? []).toHaveLength(
+				entry.id === 'reaction-rows' ? 1 : 0,
+			);
 		}
 	});
 
 	it('composes the body as per-item disclosures at the reading measure (round 4)', () => {
-		// The legal body is a reader structure: the outer registry plus
-		// one native disclosure per entry — nothing else is rendered as
-		// a `<details>`, and no entry rides a shared half-width card
-		// grid. Each entry's five-question dl sits inside its own
-		// disclosure, after the summary row that carries its label.
 		const html = renderRegistry();
-		const disclosures = html.match(/<details[^>]*>/g) ?? [];
+		const disclosures = html.match(/<details[^>]*data-lifecycle-id=/g) ?? [];
+		const english = html.match(/<details[^>]*data-lifecycle-language="en"/g) ?? [];
 		expect(disclosures).toHaveLength(NOTICE_DATA.entries.length);
-		expect(html).not.toMatch(/<details[^>]*>(?:(?!<\/details>)[\s\S])*?<details/);
+		expect(english).toHaveLength(NOTICE_DATA.entries.length);
 		for (const entry of NOTICE_DATA.entries) {
 			const itemStart = html.indexOf(`id="lifecycle-${entry.id}"`);
 			const fieldsStart = html.indexOf('保存項目:', itemStart);

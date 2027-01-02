@@ -221,33 +221,30 @@ export const DATA_LIFECYCLE_ENTRIES = [
 			en: 'Visitor identifier cookie `mw_actor_id`',
 		},
 		stores: {
-			ja: 'ランダムに生成した 32 文字の識別子 1 つ。氏名・連絡先・端末・回線・位置の情報は含まれません。Cookie 属性は `Max-Age=31536000`（1 年）/ `Path=/` / `HttpOnly` / `SameSite=Lax`、HTTPS 通信時のみ `Secure` です。',
-			en: 'One randomly generated 32-character identifier. It carries no name, contact, device, network or location data. Cookie attributes: `Max-Age=31536000` (1 year) / `Path=/` / `HttpOnly` / `SameSite=Lax`, plus `Secure` on HTTPS requests.',
+			ja: 'リアクションを初めて追加すると、ランダムな識別子を Cookie に保存します。氏名や連絡先は含まれません。',
+			en: 'When you first add a reaction, a cookie stores a random identifier. It does not contain your name or contact details.',
 		},
 		retention: {
 			kind: 'cookie-max-age',
 			statement: {
-				ja: 'ブラウザ側は 1 年。リアクションを追加した訪問者の場合、同じ値がサーバーのデータベース（`reactions.actor_id`）にも保存され、そのリアクションの行が削除されるまで残ります。',
-				en: 'One year in the browser. For a visitor who adds a reaction the same value is also stored server-side (`reactions.actor_id`) and stays until that reaction row is deleted.',
+				ja: 'Cookie の有効期間は 1 年です。同じ識別子を含むリアクションの記録は、Cookie が失効しても、その記録が削除されるまで残ります。',
+				en: 'One year in the browser. Reaction records containing the same identifier remain until deleted, even after the cookie expires.',
 			},
 		},
 		deletion: {
 			channel: 'visitor-action',
 			statement: {
-				ja: '訪問者がリアクションの表示を切り替えると、その訪問者の行は `DELETE /api/v1/reactions` で削除されます。ブラウザの Cookie を削除しても、データベースの行は自動的に削除されません（このプラットフォームに一括削除機能はありません）。',
-				en: 'Toggling a reaction issues `DELETE /api/v1/reactions` and removes that visitor’s row. Deleting the browser cookie does not delete the stored row — this platform has no bulk erasure feature.',
+				ja: '同じ Cookie がある間は、選んだ反応をもう一度押すとその記録を取り消せます。Cookie を削除しても記録は消えず、一括削除する機能はありません。',
+				en: 'While the same cookie is available, press a selected reaction again to remove its record. Clearing the cookie does not remove stored records; there is no bulk deletion feature.',
 			},
 		},
 		transfer: {
 			target: 'none',
 			statement: {
-				// The subject is the identifier, not "a page load": a
-				// page load also sends a page_view to GA4 (see the
-				// `analytics-events` entry), so a sentence whose
-				// subject was the load would read as a claim about
-				// the whole request.
-				ja: 'この識別子の送信先は、このプラットフォーム自身（自オリジン）だけです。',
-				en: 'This identifier travels only to this deployment’s own origin.',
+				// Scope the claim to this identifier: a page load can
+				// also send a page_view to GA4 (see `analytics-events`).
+				ja: 'ブラウザはこの識別子をこのサイトにだけ送ります。',
+				en: 'Your browser sends this identifier only to this site.',
 			},
 			// Nothing leaves the deployment, so there is no outward
 			// sender to name (Issue #662).
@@ -277,28 +274,28 @@ export const DATA_LIFECYCLE_ENTRIES = [
 			en: 'Reactions',
 		},
 		stores: {
-			ja: '対象キー / 訪問者識別子（上記の Cookie の値）/ API キー ID / 種類 / 値 / 記録時刻。',
-			en: 'Target key / visitor identifier (the cookie value above) / API key id / kind / value / created_at.',
+			ja: '反応したページ、Cookie の識別子、記録先、反応の種類と内容、記録時刻。',
+			en: 'The page, cookie identifier, recording source, reaction type and value, and time recorded.',
 		},
 		retention: {
 			kind: 'until-deleted',
 			statement: {
-				ja: '自動失効はありません。有効期限列も定期削除ジョブも実装していません。訪問者本人の削除、または運用者による手動削除まで残ります。',
-				en: 'No automatic expiry: this platform ships neither an expiry column nor a purge job. A row stays until the visitor deletes it or an operator removes it by hand.',
+				ja: '自動失効はありません。訪問者が取り消すか、運営者が削除するまで残ります。',
+				en: 'No automatic expiry. A record remains until you undo the reaction or the operator removes it.',
 			},
 		},
 		deletion: {
 			channel: 'visitor-action',
 			statement: {
-				ja: '訪問者自身のリアクションは表示の切り替えで削除できます。それ以外の行（訪問者が Cookie を消えた後など）は削除操作の入口がありません。',
-				en: 'A visitor can delete their own reaction by toggling it. No affordance exists for other rows (for example one left behind after the cookie was cleared).',
+				ja: '同じ Cookie がある間は、自分の反応をもう一度押して取り消せます。Cookie が消えた後の記録を訪問者が取り消す方法はありません。',
+				en: 'While the same cookie is available, press your reaction again to remove it. Visitors cannot undo records after the cookie is gone.',
 			},
 		},
 		transfer: {
 			target: 'none',
 			statement: {
-				ja: '送信は自オリジンへの内部呼び出しだけです。',
-				en: 'Transmission is the self-call to its own origin only.',
+				ja: 'リアクションの記録はこのサイト内で処理します。',
+				en: 'This site processes reaction records without sending them to another service.',
 			},
 			senders: [],
 		},
@@ -326,14 +323,14 @@ export const DATA_LIFECYCLE_ENTRIES = [
 			en: 'Access counter',
 		},
 		stores: {
-			ja: '`access_counters`: キー / API キー ID / 件数 / 初訪問・最終訪問時刻（訪問者を識別しない集計値だけ）。`access_dedup`: キー / API キー ID / リクエストごとに発行する一時 UUID / 失効時刻。',
-			en: '`access_counters`: key / API key id / count / first and last hit (aggregate values only — no visitor identifier). `access_dedup`: key / API key id / a per-request UUID / expiry.',
+			ja: 'アクセス数と最初・最後の記録時刻、重複を避けるための一時的な識別子とその有効期限。',
+			en: 'The access count and first and last recorded times, plus a temporary identifier and expiry used to avoid duplicate counts.',
 		},
 		retention: {
 			kind: 'windowed',
 			statement: {
-				ja: '重複排除行は記録から 60 分で失効します。失効行は次にアクセスが記録された時点で、識別子を問わずすべて削除されます。このプラットフォームには定期削除ジョブ（`cloudflare.config.ts` に Cron 宣言なし）がないため、アクセスが途絶えた期間は失効行がデータベースに残ることがあります。集計行は手動削除されるまで残ります。',
-				en: 'A dedup row expires 60 minutes after it is written. Expired rows are all deleted the next time any hit is recorded, whatever the request identifier. This platform ships no scheduled purge job (no Cron trigger is declared in `cloudflare.config.ts`), so expired rows can persist while no traffic arrives. Aggregate rows stay until deleted by hand.',
+				ja: '一時的な識別子は 60 分で失効し、次にアクセスが記録された時に削除されます。アクセスがなければ失効後も残ることがあります。集計は運営者が削除するまで残ります。',
+				en: 'A temporary identifier expires after 60 minutes and is removed when an access is next recorded. It may remain longer if no access occurs. Aggregates remain until the operator removes them.',
 			},
 		},
 		deletion: {
@@ -346,8 +343,8 @@ export const DATA_LIFECYCLE_ENTRIES = [
 		transfer: {
 			target: 'none',
 			statement: {
-				ja: 'ホームの記録・取得は自オリジンへの内部呼び出しだけです。',
-				en: 'Recording and reading happen through self-calls to the same origin.',
+				ja: 'ホームのアクセス数はこのサイト内で集計します。',
+				en: 'This site counts visits to the home page without sending the counts to another service.',
 			},
 			senders: [],
 		},
@@ -396,8 +393,8 @@ export const DATA_LIFECYCLE_ENTRIES = [
 			// (referrer, device information) — which the consent
 			// banner states plainly. The detail lives in
 			// `transfer.senders`, one entry per sender.
-			ja: 'このプラットフォームのコードが明示的に Google へ送る値（測定 ID とパス情報）と、GA4 自身が収集する値は、それぞれ別の項目として下に示します。このプラットフォームは閲覧データを保存しません。',
-			en: 'What this platform’s own code sends to Google explicitly (the measurement id and the path information) and what GA4 collects on its own are listed separately below. This platform stores no browsing data.',
+			ja: 'このサイトが Google に送る測定 ID とページ情報、および Google アナリティクス自身が収集する情報を下に分けて示します。',
+			en: 'The measurement ID and page information sent by this site, and information collected by Google Analytics itself, are described separately below.',
 		},
 		retention: {
 			kind: 'third-party',
@@ -433,8 +430,8 @@ export const DATA_LIFECYCLE_ENTRIES = [
 						en: 'This platform’s own code',
 					},
 					statement: {
-						ja: '測定 ID と、パス情報（`page_path` / `page_location` / `page_title`）を送ります。アプリ内の画面遷移で記録する `page_view` だけはクエリ文字列を除去してパスだけを送ります。ただし最初の読み込みで記録される `page_view` は GA 自身が `document.location` を読むため、このプラットフォームのコードではクエリ文字列を除去できていません。`/admin/**` は送信対象外です。`mw_actor_id` のようなサイト発行の識別子を明示的に送ることはありませんが、URL に書かれたクエリ文字列はそのまま届きます。',
-						en: 'It sends the measurement id and the path information (`page_path` / `page_location` / `page_title`). The `page_view` recorded on an in-app route change has its query string stripped, so only the path is sent. The `page_view` recorded on the first page load is different: GA reads `document.location` itself, so this platform’s code cannot strip the query string there. `/admin/**` is excluded, and no site-issued identifier such as `mw_actor_id` is sent explicitly — but a query string written into the URL reaches GA unchanged.',
+						ja: 'このサイトは測定 ID とページの位置・名前を送ります。アプリ内の画面遷移では URL のクエリ文字列を除きます。最初の読み込みでは Google が URL を読むため、クエリ文字列も届きます。管理画面は計測対象外です。サイト発行の識別子は明示的に送りません。',
+						en: 'This site sends the measurement ID and page location and title. An in-app route change excludes the URL query string. On the first page load Google reads the URL itself, including its query string. Admin pages are excluded, and site-issued identifiers are not explicitly sent.',
 					},
 				},
 				{
@@ -451,8 +448,8 @@ export const DATA_LIFECYCLE_ENTRIES = [
 			],
 		},
 		visibility: {
-			ja: '測定 ID 自体は HTML に出ますが、保存された閲覧データはこのプラットフォームのどこにも残りません。',
-			en: 'The measurement id itself is present in the HTML; the collected browsing data is not stored anywhere in this platform.',
+			ja: '測定 ID はページに含まれます。Google が収集した解析データは公開ページには表示されません。',
+			en: 'The measurement ID is included in the page. Analytics data collected by Google is not displayed on public pages.',
 		},
 		evidence: [
 			'src/editorial/measurement/GoogleAnalytics.tsx (送信する値・SPA 遷移のクエリ除去・初回 config の制約)',
@@ -482,8 +479,8 @@ export const DATA_LIFECYCLE_ENTRIES = [
 			en: 'The YouTube embed on a portfolio detail page',
 		},
 		stores: {
-			ja: 'このプラットフォームは何も保存しません。埋め込みは Cookie も `localStorage` も使わず、押しボタン時代の同意状態の記録も存在しませんでした。',
-			en: 'This platform stores nothing. The embed uses no cookie and no `localStorage`, and the click-to-load design never persisted a consent state either.',
+			ja: 'このサイトは埋め込み動画の再生状況を保存しません。YouTube 側での保存は別です。',
+			en: 'This site does not store playback status for the embedded video. YouTube may store data separately.',
 		},
 		retention: {
 			kind: 'third-party',
@@ -495,15 +492,15 @@ export const DATA_LIFECYCLE_ENTRIES = [
 		deletion: {
 			channel: 'third-party',
 			statement: {
-				ja: 'このプラットフォームからは削除できません（そもそも保存がありません）。第三者側の値は YouTube 側の操作が必要です。',
-				en: 'Nothing can be deleted from this platform (nothing is stored). Values on the third party’s side require action inside YouTube.',
+				ja: 'YouTube 側のデータの削除には YouTube 側での操作が必要です。',
+				en: 'Deleting data held by YouTube requires action on YouTube’s side.',
 			},
 		},
 		transfer: {
 			target: 'youtube-embed',
 			statement: {
-				ja: '動画リンクを持つプロジェクトのポートフォリオ詳細ページを読み込むと、ブラウザは `youtube-nocookie.com` からプレイヤーを取得します。2026-11-05 の owner 決定で押してから読み込む方式は撤去されたため、この取得はページ読み込み時に発生します。動画のないページでは何も要求しません。',
-				en: 'When a portfolio detail page whose project carries a validated video link is loaded, the browser fetches the player from `youtube-nocookie.com`. The 2026-11-05 owner decision removed the click-to-load gate, so this fetch happens at page load. A page without a video requests nothing.',
+				ja: '動画のある作品詳細を開くと、プレイヤーが画面に近づいた時点でブラウザが `youtube-nocookie.com` から読み込みます。初期画面にある場合は再生を押す前に通信します。',
+				en: 'When you open a work detail page with a video, the browser loads the player from `youtube-nocookie.com` as it approaches the viewport. If it is in the initial viewport, the request occurs before you press play.',
 			},
 			senders: [
 				{
@@ -513,8 +510,8 @@ export const DATA_LIFECYCLE_ENTRIES = [
 						en: 'This platform’s own code',
 					},
 					statement: {
-						ja: 'iframe の `src` を、保存された URL ではなく検証済みの動画 id（11 文字）から組み立てて指定します。保存 URL のクエリ文字列（`t=` など）は埋め込み URL に現れず、`autoplay` を付けることもなく、サイト発行の識別子を明示的に送ることはありません。',
-						en: 'It sets the iframe `src`, built from the validated 11-character video id — never from the stored URL. The stored URL’s query string (such as `t=`) never reaches the embed URL, no `autoplay` flag is added, and no site-issued identifier is sent explicitly.',
+						ja: 'このサイトは検証した動画の識別子から埋め込み先を指定します。元の動画 URL のクエリ文字列やサイト発行の識別子を明示的に送らず、自動再生もしません。',
+						en: 'This site builds the embed destination from a validated video identifier. It does not explicitly send the original video URL’s query string or a site-issued identifier, and does not enable autoplay.',
 					},
 				},
 				{
@@ -531,8 +528,8 @@ export const DATA_LIFECYCLE_ENTRIES = [
 			],
 		},
 		visibility: {
-			ja: 'iframe とその `src` はページの HTML に見えます。保存された訪問者データはこのプラットフォームのどこにも残りません。',
-			en: 'The iframe and its `src` are visible in the page HTML. No visitor data is stored anywhere in this platform.',
+			ja: '埋め込み先はページに含まれます。再生状況はこのサイトの公開ページには表示されません。',
+			en: 'The embed destination is included in the page. Playback status is not displayed on this site’s public pages.',
 		},
 		evidence: [
 			'src/portfolio/media/facade.ts (受け付ける URL 形式・id 検証・埋め込み URL の組み立て)',
@@ -554,14 +551,14 @@ export const DATA_LIFECYCLE_ENTRIES = [
 			en: 'Administrator credentials',
 		},
 		stores: {
-			ja: '運営者自身のメールアドレスとパスワードハッシュ、セッション（有効期間 30 日 / 24 時間ごとに更新。セッション行には接続元 IP アドレスとユーザーエージェント文字列も保存されます）、招待行（メールアドレス・トークンハッシュ・有効期限・受理時刻）。',
-			en: 'The operator’s own email address and password hash, sessions (30-day expiry, refreshed every 24 hours; a session row also stores the client IP address and the user-agent string), and invitation rows (email, token hash, expiry, consumed-at).',
+			ja: '運営者のメールアドレスとパスワードのハッシュ、ログイン状態（有効期間 30 日、24 時間ごとに更新。接続元 IP アドレスとユーザーエージェントを含む）、招待情報（メールアドレス・トークンのハッシュ・有効期限・受理時刻）。',
+			en: 'The operator’s email address and password hash, login sessions (30-day expiry, refreshed every 24 hours, including the client IP address and user-agent string), and invitations (email, token hash, expiry, and acceptance time).',
 		},
 		retention: {
 			kind: 'windowed',
 			statement: {
-				ja: 'セッションは 30 日で失効します。招待行は有効期限を過ぎると受理できず、未消費の招待は管理画面から削除できます。',
-				en: 'Sessions expire after 30 days. An invitation past its expiry can no longer be accepted, and an unconsumed invitation can be deleted from the admin surface.',
+				ja: 'ログイン状態は 30 日で失効します。期限が過ぎた招待は受理できず、未使用の招待は管理画面から削除できます。',
+				en: 'Sessions expire after 30 days. Expired invitations cannot be accepted, and unused invitations can be deleted from the admin surface.',
 			},
 		},
 		deletion: {
@@ -611,21 +608,21 @@ export const DATA_LIFECYCLE_ENTRIES = [
 			en: 'Contact',
 		},
 		stores: {
-			ja: '保存されるものはありません。このページに入力フォームはなく、掲載しているのは公開済みの連絡先リンクだけです。メッセージは送信されません。',
-			en: 'Nothing is stored. The page has no input form; it lists already-published contact links. No message is sent.',
+			ja: 'お問い合わせ本文を入力・保存するフォームはありません。連絡先へのリンクを掲載しています。',
+			en: 'There is no form to enter or store an inquiry message. The page lists contact links.',
 		},
 		retention: {
 			kind: 'not-applicable',
 			statement: {
-				ja: '保存データがないため保持期間もありません。',
-				en: 'No stored data means no retention period.',
+				ja: 'お問い合わせ本文をこのサイトで保存しないため、本文の保持期間はありません。',
+				en: 'This site does not store an inquiry message, so there is no retention period for it here.',
 			},
 		},
 		deletion: {
 			channel: 'not-applicable',
 			statement: {
-				ja: '削除対象がないので操作は不要です。',
-				en: 'Nothing to delete.',
+				ja: 'このサイトにお問い合わせ本文の削除対象はありません。',
+				en: 'There is no inquiry message stored here to delete.',
 			},
 		},
 		transfer: {
@@ -759,28 +756,28 @@ export const DATA_LIFECYCLE_ENTRIES = [
 			en: 'Operator’s Discord status',
 		},
 		stores: {
-			ja: '運営者本人の Discord アカウントの最新プレゼンス 1 件分:ステータス（online/idle/dnd/offline/unknown）、カスタムステータスの本文と絵文字、アクティビティ/リッチプレゼンスの名前・詳細・状態・時刻・画像キー・パーティ情報、クライアント種別。メッセージ本文・他のギルド参加者のプレゼンス・トークンは含まれません。',
-			en: 'The latest presence document for the operator’s own Discord account only: status, custom-status text and emoji, activity / Rich Presence names, details, state, timestamps, asset keys and party info, and the client platform. No message content, no other guild member’s presence, no token.',
+			ja: '運営者本人の Discord の状態、カスタムステータス、活動の名前や詳細・時刻・画像・参加情報、利用中の端末種別。メッセージ本文や他の人の状態、トークンは含みません。',
+			en: 'The operator’s Discord status, custom status, activity names and details, times, images, participation information, and client platform. It excludes messages, other people’s status, and tokens.',
 		},
 		retention: {
 			kind: 'until-deleted',
 			statement: {
-				ja: '単一行を最新スナップショットで上書きします。フィードが止まっても行は残り、公開側は `generatedAt` の鮮度チェックで「不明」表示に落ちます。行の削除は運営者の手作業です。',
-				en: 'A single row overwritten by each new snapshot. If the feed stops the row remains, and the public side fails closed to “unknown” via the `generatedAt` freshness check. Row deletion is a manual operator action.',
+				ja: '状態を受け取るたびに前の記録を上書きします。更新が止まると、オンライン表示が消えても記録は運営者が削除するまで残ります。',
+				en: 'Each status update replaces the previous record. If updates stop, the record remains until the operator deletes it, even after the online indicator disappears.',
 			},
 		},
 		deletion: {
 			channel: 'operator-action',
 			statement: {
-				ja: '公開面から消すには運営者が D1 の行を削除します。訪問者が自分で削除する経路はありません（本人のデータではないため）。',
-				en: 'Removing it from the public surface is an operator D1 delete. Visitors have no self-service path — it is not their data.',
+				ja: '運営者が保存した状態を削除できます。訪問者自身のデータではなく、訪問者向けの削除操作はありません。',
+				en: 'The operator can delete the stored status. It is not visitor data, and visitors have no deletion control.',
 			},
 		},
 		transfer: {
 			target: 'none',
 			statement: {
-				ja: '保存された値がこのプラットフォームの外へ送信されることはありません。Discord から運営者側スクリプトへの取得は本人のボット連携であり、このデータベースから第三者への送信はありません。',
-				en: 'Nothing stored here is sent outside this deployment. The Discord → operator-script fetch is the owner’s own bot integration; nothing in this database is transmitted to a third party.',
+				ja: '運営者の連携によって Discord から状態を取得します。保存した状態をこのサイトから外部へ送信することはありません。',
+				en: 'The operator’s integration retrieves status from Discord. This site does not send the stored status to an outside service.',
 			},
 			senders: [],
 		},
@@ -810,34 +807,34 @@ export const DATA_LIFECYCLE_ENTRIES = [
 			en: 'Operator’s GitHub activity',
 		},
 		stores: {
-			ja: '運営者の GitHub アクティビティの最新スナップショット 1 件分:公開リポジトリの名前・URL・直近の活動集計とフィード項目、非公開リポジトリは `private-` に続く12桁の16進文字列による安定 ID（名称は公開しません）と集計値のみ（実名・URL・owner・ブランチ・コミットメッセージ・Issue 本文・ハッシュは含まれません）。訪問者の識別子は含まれません。',
-			en: 'The latest GitHub activity snapshot for the operator only: public-repository names, URLs, recent-activity aggregates and feed items; private repositories appear solely as stable ids (`private-` followed by 12 lowercase hex digits; names are never published) with aggregate counts (never real names, URLs, owners, branches, commit messages, issue text or hashes). No visitor identifier.',
+			ja: '運営者の GitHub での活動として、公開リポジトリの名前・URL・活動の集計とフィードを保存します。非公開リポジトリは `private-` と12桁の16進文字列による識別子と集計のみで、名前・URL・所有者・ブランチ・コミットメッセージ・Issue 本文・ハッシュは含みません。訪問者の識別子は含みません。',
+			en: 'The operator’s GitHub activity includes public repository names, URLs, activity counts and feed entries. Private repositories have only counts and identifiers made from `private-` and 12 hexadecimal digits; their names, URLs, owners, branches, commit messages, issue text and hashes are excluded. No visitor identifier is included.',
 		},
 		retention: {
 			kind: 'until-deleted',
 			statement: {
-				ja: '単一行を最新スナップショットで上書きします。同期ジョブが止まっても行は残り、公開側はコミット済みスナップショット（レビュー済みのフォールバック）へ切り替わるか、観測日時の比較で新しい方を表示します。行の削除は運営者の手作業です。',
-				en: 'A single row overwritten by each new snapshot. If the sync job stops the row remains, and the public side falls back to the committed (reviewed) artefact or shows whichever document observed more recently. Row deletion is a manual operator action.',
+				ja: '活動情報を受け取るたびに前の記録を上書きします。更新が止まった場合は運営者が削除するまで残ります。',
+				en: 'Each activity update replaces the previous record. If updates stop, the record remains until the operator deletes it.',
 			},
 		},
 		deletion: {
 			channel: 'operator-action',
 			statement: {
-				ja: '公開面から消すには運営者が D1 の行を削除します（削除後はコミット済みスナップショットが表示されます）。訪問者が自分で削除する経路はありません。',
-				en: 'Removing it from the public surface is an operator D1 delete (after which the committed snapshot is shown). Visitors have no self-service path.',
+				ja: '運営者が記録を削除しても、サイトの公開時に収録した活動情報や作成済みの画像は残ることがあります。',
+				en: 'Deleting the stored record may leave activity included when the site was published or images already generated from it.',
 			},
 		},
 		transfer: {
 			target: 'none',
 			statement: {
-				ja: '保存された値がこのプラットフォームの外へ送信されることはありません。GitHub から運営者側スクリプトへの取得は公開 API と運営者自身のトークンによるもので、このデータベースから第三者への送信はありません。',
-				en: 'Nothing stored here is sent outside this deployment. The GitHub → operator-script fetch uses the public API plus the owner’s own token; nothing in this database is transmitted to a third party.',
+				ja: '運営者の連携によって GitHub から活動情報を取得します。保存した情報をこのサイトから外部へ送信することはありません。',
+				en: 'The operator’s integration retrieves activity from GitHub. This site does not send the stored activity to an outside service.',
 			},
 			senders: [],
 		},
 		visibility: {
-			ja: 'ホームの「現在地」セクションに、公開を意図した範囲で表示されます（公開リポジトリの活動と、非公開リポジトリの名称非公開 ID・集計値）。API キー・トークン・非公開リポジトリの実名は公開されません。',
-			en: 'Rendered on the home “現在地” section within the scope the owner intends to publish (public-repository activity and private-repository name-hidden ids / aggregates). API keys, tokens and private repository names are never published.',
+			ja: 'ホームの GitHub 欄には活動の集計を表示します。非公開リポジトリの名前や API キー、トークンは表示しません。',
+			en: 'The GitHub section on the home page shows activity totals. It does not show private repository names, API keys or tokens.',
 		},
 		evidence: [
 			'migrations/0012_github_activity.sql (単一行テーブル)',

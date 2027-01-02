@@ -13,7 +13,10 @@ import { noteMonoSm, noteSansSm } from '../../editorial/primitives/type/shared-s
 import type { ReactionAggregate } from '../../http/reactions/schema';
 import { classifySlugCandidate } from '../../i18n/text/slug-identity';
 import { createAuditLogger } from '../../logging/logger';
+import { REACTION_STORAGE } from '../../privacy/compact-notice';
 import { EMOJI_SLUG_GRAMMAR } from '../../reactions/slug-regex';
+import { HOME_REACTIONS_TARGET } from '../../reactions/targets';
+import { ReactionStorageConfirmation } from '../privacy/compact';
 import { ControlFillLayer, ControlFrameLayer } from './controls/control-layers';
 import { INFO_GLYPH_PATH } from './controls/glyph-paths';
 import { PageShareRow } from './controls/share';
@@ -98,21 +101,46 @@ const widgetLogger = createAuditLogger('home.reactions');
  */
 const EmojiPicker = lazy(() => import('emoji-picker-react'));
 
-/** Decorative leading glyph for the add-reaction control. */
-const PLUS_ICON = (
-	<svg
-		viewBox="0 0 16 16"
-		width={14}
-		height={14}
-		fill="none"
-		stroke="currentColor"
-		strokeWidth="2"
-		strokeLinecap="round"
-		aria-hidden="true"
-	>
-		<path d="M8 3v10M3 8h10" />
-	</svg>
-);
+/**
+ * The add-reaction glyph — a face (outline, eyes, smile) carrying a
+ * small `+` badge, drawn for the 20px chip slot. The Material Symbols
+ * emoticon outline inks barely a third of its viewBox width, so at
+ * chip size it collapsed to an unreadable dot (supervisor review, PR
+ * #1821); this stroked face keeps its contour, eyes and mouth legible
+ * at render size, and the `+` carries the "add" meaning the bare
+ * `追加` label used to — without reading as "add a tool" or "add a
+ * contact" on targets that are not the home guestbook.
+ */
+function AddReactionGlyph() {
+	return (
+		<svg
+			aria-hidden="true"
+			focusable="false"
+			height={20}
+			viewBox="0 0 24 24"
+			width={20}
+			xmlns="http://www.w3.org/2000/svg"
+		>
+			<circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" strokeWidth="1.6" />
+			<circle cx="7.5" cy="8.8" r="1.05" fill="currentColor" />
+			<circle cx="12.5" cy="8.8" r="1.05" fill="currentColor" />
+			<path
+				d="M7.2 12.4Q10 15.2 12.8 12.4"
+				fill="none"
+				stroke="currentColor"
+				strokeWidth="1.6"
+				strokeLinecap="round"
+			/>
+			<path
+				d="M18.2 16V20.4M15.8 18.2H20.6"
+				fill="none"
+				stroke="currentColor"
+				strokeWidth="1.7"
+				strokeLinecap="round"
+			/>
+		</svg>
+	);
+}
 
 const UNAVAILABLE_MESSAGE = '現在、リアクションを利用できません。';
 const ADD_REACTION_LABEL = 'リアクションを追加';
@@ -493,7 +521,7 @@ interface ReactionChipProps {
 	glyph: string;
 	/** `true` when this visitor's own reaction set contains the chip. */
 	pressed: boolean;
-	onToggle: () => void;
+	onToggle: (source: HTMLButtonElement) => void;
 }
 
 /**
@@ -512,7 +540,7 @@ function ReactionChip({ chip, glyph, pressed, pending, onToggle }: ReactionChipP
 		<button
 			ref={hover.rootRef}
 			type="button"
-			onClick={onToggle}
+			onClick={(event) => onToggle(event.currentTarget)}
 			aria-disabled={pending}
 			aria-label={`${glyph}（${chip.value}） ${chip.count}件`}
 			title={`:${chip.value}:`}
@@ -565,11 +593,12 @@ function ReactionChip({ chip, glyph, pressed, pending, onToggle }: ReactionChipP
  * it shares `REACTION_CONTROL_CHROME` and the `[data-btn-*]` contract
  * verbatim so it is visually indistinguishable from a chip family
  * member (same radius, padding, weight, hairline frame, shadow and
- * hover choreography), differing only in content: a `+` glyph slot
- * and a per-character label wave.
+ * hover choreography), differing only in content: the face+`+` glyph
+ * in the icon slot. The accessible name carries the purpose; no
+ * visible text label, which read as a generic "add" affordance.
  */
 function AddReactionButton({ onOpen, pending }: { onOpen: () => void; pending: boolean }) {
-	const hover = useControlHoverMotion({ keepLabelVisible: true });
+	const hover = useControlHoverMotion();
 	return (
 		<button
 			ref={hover.rootRef}
@@ -604,29 +633,7 @@ function AddReactionButton({ onOpen, pending }: { onOpen: () => void; pending: b
 					transformOrigin: 'center',
 				})}
 			>
-				{PLUS_ICON}
-			</span>
-			<span
-				className={css(CONTROL_LABEL_CLIP, {
-					height: 'auto',
-					minHeight: '1.35em',
-					paddingBlock: '1',
-					minWidth: '0',
-					flexWrap: 'wrap',
-					justifyContent: 'center',
-					lineHeight: '1.35',
-				})}
-			>
-				{ADD_REACTION_LABEL.split('').map((char, index) => (
-					<span
-						// biome-ignore lint/suspicious/noArrayIndexKey: glyph order is the identity
-						key={index}
-						data-btn-char
-						className={css({ display: 'inline-block' })}
-					>
-						{char === ' ' ? ' ' : char}
-					</span>
-				))}
+				<AddReactionGlyph />
 			</span>
 		</button>
 	);
@@ -800,40 +807,106 @@ export function describeMutationError(reason: string | null | undefined): string
 	);
 }
 
+/**
+ * The share row's contract: `undefined` keeps the target's default
+ * (a disclosure on labelled targets, a bare row elsewhere); an object
+ * names the disclosure label (`null` = share the page without one);
+ * `null` removes the row entirely — used when there is no result to
+ * distribute (an empty filtered catalogue).
+ */
+export interface ReactionShareSpec {
+	readonly label: string | null;
+}
+
 // History restoration runs while the optional read is pending. Keep
 // the card in the document and Share operable through all three states.
-function ReactionCard({ target, children }: { target: string; children: ReactNode }) {
+function ReactionCard({
+	target,
+	share,
+	children,
+}: { target: string; share?: ReactionShareSpec | null; children: ReactNode }) {
+	const home = target === HOME_REACTIONS_TARGET;
+	const shareSpec =
+		share === undefined
+			? {
+					label:
+						target === 'portfolio-list'
+							? '表示中の一覧を共有'
+							: target === 'contact-page'
+								? 'このページを共有'
+								: null,
+				}
+			: share;
 	return (
 		<div
 			data-reactions-target={target}
 			data-pet-safe-area=""
-			className={css({
-				position: 'relative',
-				backgroundColor: 'bg.surface',
-				borderRadius: 'lg',
-				borderWidth: '1px',
-				borderStyle: 'solid',
-				borderColor: 'border.subtle',
-				padding: { base: '4', md: '6' },
-				display: 'flex',
-				flexDirection: 'column',
-				gap: '3',
-			})}
+			className={
+				home
+					? css({
+							position: 'relative',
+							backgroundColor: 'bg.surface',
+							borderRadius: 'lg',
+							borderWidth: '1px',
+							borderStyle: 'solid',
+							borderColor: 'border.subtle',
+							padding: { base: '4', md: '6' },
+							display: 'flex',
+							flexDirection: 'column',
+							gap: '3',
+						})
+					: css({
+							position: 'relative',
+							display: 'flex',
+							flexWrap: 'wrap',
+							alignItems: 'center',
+							gap: '3',
+							minWidth: '0',
+							paddingBlockEnd: { base: '16', md: '20' },
+						})
+			}
 		>
 			<MeltyOnCard />
-			{children}
-			<div
-				className={css({
-					borderBlockStartWidth: '1px',
-					borderBlockStartStyle: 'solid',
-					borderColor: 'border.subtle',
-					paddingTop: '3',
-					paddingInlineStart: { base: '16', md: '104px' },
-					minHeight: '12',
-				})}
-			>
-				<PageShareRow />
-			</div>
+			{home ? (
+				children
+			) : (
+				<div
+					className={css({
+						flex: '1 1 12rem',
+						minWidth: '0',
+						minHeight: { base: '2.625rem', md: '8' },
+					})}
+				>
+					{children}
+				</div>
+			)}
+			{shareSpec === null ? null : (
+				<div
+					className={
+						home
+							? css({
+									borderBlockStartWidth: '1px',
+									borderBlockStartStyle: 'solid',
+									borderColor: 'border.subtle',
+									paddingTop: '3',
+									paddingInlineStart: { base: '16', md: '104px' },
+									minHeight: '12',
+								})
+							: css({ minWidth: '0', maxWidth: '100%' })
+					}
+				>
+					{shareSpec.label ? (
+						<details>
+							<summary className={css(noteSansSm, { cursor: 'pointer', overflowWrap: 'anywhere' })}>
+								{shareSpec.label}
+							</summary>
+							<PageShareRow />
+						</details>
+					) : (
+						<PageShareRow />
+					)}
+				</div>
+			)}
 		</div>
 	);
 }
@@ -844,8 +917,6 @@ function ReactionStatus({ loading = false }: { loading?: boolean }) {
 			className={css(noteSansSm, {
 				display: 'flex',
 				alignItems: 'center',
-				// The empty message wraps beside the picker on narrow screens.
-				// Reserve both lines so Back cannot clamp the saved scroll offset.
 				minHeight: { base: '2.625rem', md: '8' },
 				margin: '0',
 			})}
@@ -860,9 +931,10 @@ function ReactionStatus({ loading = false }: { loading?: boolean }) {
 export const PageReactions = memo(function PageReactions({
 	data,
 	target,
-}: { data: Promise<HomeReactionsData>; target: string }) {
+	share,
+}: { data: Promise<HomeReactionsData>; target: string; share?: ReactionShareSpec | null }) {
 	return (
-		<ReactionCard target={target}>
+		<ReactionCard target={target} share={share}>
 			<Await promise={data} fallback={<ReactionStatus loading />}>
 				{(result) =>
 					result.enabled && result.target_key === target ? (
@@ -897,11 +969,14 @@ type Feedback =
 function ReactionControls({ data }: ReactionsWidgetProps) {
 	const [aggregates, setAggregates] = useState<readonly LocalReactionAggregate[]>(data.aggregates);
 	const [viewerReactions, setViewerReactions] = useState(data.viewer_reactions);
+	const [knownActor, setKnownActor] = useState(data.hasActor ?? data.viewer_reactions.length > 0);
+	const [proposal, setProposal] = useState<Selection | null>(null);
 	const [feedback, setFeedback] = useState<Feedback | null>(null);
 	const [pickerOpen, setPickerOpen] = useState(false);
 	const privacyNoteId = useId();
 	const retryNoteId = useId();
 	const field = useRef<HTMLFieldSetElement>(null);
+	const proposalFocus = useRef<HTMLElement | null>(null);
 	const inFlight = useRef(false);
 	const pending = feedback?.state === 'pending';
 
@@ -921,14 +996,23 @@ function ReactionControls({ data }: ReactionsWidgetProps) {
 
 	// Close the picker immediately. Retain the confirmed count and selection
 	// until the acknowledgement, so failure or a second tap cannot invert them.
-	const toggleReaction = (choice: Selection) => {
+	const toggleReaction = (
+		choice: Selection,
+		confirmed = false,
+		focusTarget?: HTMLElement | null,
+	) => {
 		if (inFlight.current) return;
-		inFlight.current = true;
 		const { action, nextAggregates, nextViewerReactions } = computeToggleState({
 			currentViewerReactions: viewerReactions,
 			currentAggregates: aggregates,
 			...choice,
 		});
+		if (action === 'add' && !knownActor && !confirmed) {
+			proposalFocus.current = focusTarget ?? null;
+			setProposal(choice);
+			return;
+		}
+		inFlight.current = true;
 		const glyph = resolveChipGlyph(choice);
 		const attempt = action === 'add' ? `${glyph} の追加` : `${glyph} の取り消し`;
 		setFeedback({ state: 'pending', action, glyph });
@@ -968,6 +1052,7 @@ function ReactionControls({ data }: ReactionsWidgetProps) {
 				}
 				setAggregates(nextAggregates);
 				setViewerReactions(nextViewerReactions);
+				if (action === 'add') setKnownActor(true);
 				setFeedback({ state: 'confirmed', action, glyph });
 			})
 			.catch(() => {
@@ -985,7 +1070,11 @@ function ReactionControls({ data }: ReactionsWidgetProps) {
 			setFeedback({ state: 'failed', reason: 'invalid_body' });
 			return;
 		}
-		toggleReaction({ kind: 'emoji', value: slug, codepoint: clicked.emoji });
+		toggleReaction(
+			{ kind: 'emoji', value: slug, codepoint: clicked.emoji },
+			false,
+			field.current?.querySelector<HTMLButtonElement>('[aria-haspopup="dialog"]'),
+		);
 	};
 
 	const retry = feedback?.state === 'failed' && feedback.retry;
@@ -993,7 +1082,11 @@ function ReactionControls({ data }: ReactionsWidgetProps) {
 		<>
 			<fieldset
 				ref={field}
-				aria-label="リアクションを選ぶ"
+				aria-label={
+					data.target_key === 'portfolio-list'
+						? '作品一覧全体にリアクションを選ぶ'
+						: 'リアクションを選ぶ'
+				}
 				aria-busy={pending}
 				className={css({
 					display: 'flex',
@@ -1006,30 +1099,22 @@ function ReactionControls({ data }: ReactionsWidgetProps) {
 					alignItems: 'center',
 				})}
 			>
-				{aggregates.length === 0 ? (
-					<span
-						className={css(noteSansSm, {
-							flex: '1 1 0',
-							minWidth: 'min(4em, 100%)',
-							overflowWrap: 'anywhere',
-						})}
-					>
-						まだ反応はありません。
-					</span>
-				) : (
-					aggregates.map((chip) => (
-						<ReactionChip
-							key={`${chip.kind}:${chip.value}`}
-							chip={chip}
-							glyph={resolveChipGlyph(chip)}
-							pending={pending}
-							pressed={viewerReactions.some((r) => r.kind === chip.kind && r.value === chip.value)}
-							onToggle={() =>
-								toggleReaction({ kind: chip.kind, value: chip.value, codepoint: chip.codepoint })
-							}
-						/>
-					))
-				)}
+				{aggregates.map((chip) => (
+					<ReactionChip
+						key={`${chip.kind}:${chip.value}`}
+						chip={chip}
+						glyph={resolveChipGlyph(chip)}
+						pending={pending}
+						pressed={viewerReactions.some((r) => r.kind === chip.kind && r.value === chip.value)}
+						onToggle={(source) =>
+							toggleReaction(
+								{ kind: chip.kind, value: chip.value, codepoint: chip.codepoint },
+								false,
+								source,
+							)
+						}
+					/>
+				))}
 				<div
 					className={css({
 						display: 'flex',
@@ -1056,16 +1141,16 @@ function ReactionControls({ data }: ReactionsWidgetProps) {
 							verticalAlign: 'middle',
 						})}`}
 					>
-						<button
-							type="button"
+						<a
+							href={REACTION_STORAGE.href}
 							aria-label="リアクションの記録について"
 							aria-describedby={privacyNoteId}
 							className={css(infoTooltipTrigger)}
 						>
 							<MaterialSymbol d={INFO_GLYPH_PATH} size={14} />
-						</button>
+						</a>
 						<span id={privacyNoteId} className={css(privacyTooltip)}>
-							初回の追加時に識別用の Cookie を発行します。選んだ反応をもう一度押すと取り消せます。
+							{REACTION_STORAGE.message}
 						</span>
 					</span>
 				</div>
@@ -1110,7 +1195,7 @@ function ReactionControls({ data }: ReactionsWidgetProps) {
 								field.current
 									?.querySelector<HTMLButtonElement>('[aria-haspopup="dialog"]')
 									?.focus({ preventScroll: true });
-								toggleReaction(retry);
+								toggleReaction(retry, true);
 							}}
 						>
 							もう一度試す
@@ -1124,6 +1209,19 @@ function ReactionControls({ data }: ReactionsWidgetProps) {
 				onClose={() => setPickerOpen(false)}
 				onSelect={handlePickerSelect}
 			/>
+			{proposal ? (
+				<ReactionStorageConfirmation
+					glyph={resolveChipGlyph(proposal)}
+					onCancel={() => {
+						setProposal(null);
+						proposalFocus.current?.focus({ preventScroll: true });
+					}}
+					onConfirm={() => {
+						setProposal(null);
+						toggleReaction(proposal, true);
+					}}
+				/>
+			) : null}
 		</>
 	);
 }

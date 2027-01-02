@@ -31,7 +31,6 @@ import {
 } from '../editorial/primitives/media/materialSymbolToolPaths.ts';
 import { cardTitleClassName } from '../editorial/primitives/type/card-title.ts';
 import { noteSansSm, sizeTitle } from '../editorial/primitives/type/shared-styles.ts';
-import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
 import { loadPageReactions } from '../home/public.ts';
 import { PageReactions } from '../home/reactions/widget.tsx';
 import { listToolIndexEntries } from '../tools/public.ts';
@@ -112,7 +111,7 @@ function ToolsIndexRoute() {
 			<main id="main">
 				<PageSection
 					labelledBy="tools-hero-title"
-					containerVariant="wide"
+					containerVariant={available.length === 1 ? 'default' : 'wide'}
 					data-section="tools"
 					rhythm="hero"
 				>
@@ -131,16 +130,20 @@ function ToolsIndexRoute() {
 								ツール
 							</h1>
 						</Stack>
-						<Grid as="ul" columns={2} gap="3" className={listResetClassName}>
+						<Grid
+							as="ul"
+							columns={available.length === 1 ? 1 : 2}
+							gap="3"
+							className={listResetClassName}
+						>
 							{available.map((tool) => (
-								<ToolTile key={tool.slug} tool={tool} />
+								<ToolTile key={tool.slug} tool={tool} single={available.length === 1} />
 							))}
 						</Grid>
 					</Stack>
 				</PageSection>
 				<PageClosing
 					reactions={<PageReactions target={TOOLS_INDEX_REACTIONS_TARGET} data={reactions} />}
-					notice={<PrivacyNoticeCompact />}
 				/>
 			</main>
 		</>
@@ -176,9 +179,12 @@ function splitToolDescription(description: string): {
 	return { purpose: description.slice(0, end + 1), notes: notes === '' ? null : notes };
 }
 
-function ToolTile({ tool }: { tool: ToolIndexEntry }) {
+function ToolTile({ tool, single }: { tool: ToolIndexEntry; single: boolean }) {
 	const icon = TOOL_ICONS[tool.slug] ?? FALLBACK_TOOL_ICON;
-	const { purpose, notes } = splitToolDescription(tool.description_ja);
+	const { purpose, notes } =
+		tool.slug === 'text-counter'
+			? { purpose: '文字数とバイト数を数える', notes: null }
+			: splitToolDescription(tool.description_ja);
 	return (
 		<li data-tool-slug={tool.slug} className={css({ minWidth: '0' })}>
 			<ControlLink
@@ -197,7 +203,7 @@ function ToolTile({ tool }: { tool: ToolIndexEntry }) {
 						className={css({
 							display: 'flex',
 							alignItems: { base: 'center', lg: 'start' },
-							flexDirection: { base: 'row', lg: 'column' },
+							flexDirection: single ? 'row' : { base: 'row', lg: 'column' },
 							gap: '3',
 						})}
 					>

@@ -244,6 +244,7 @@ test.describe('public nav — Tools surfaces (Issue #911: only the non-Tool stat
 	});
 
 	test('renders the shared 404 surface for an unregistered tool slug', async ({ page }) => {
+		await page.goto('/links');
 		const res = await page.goto('/tools/definitely-not-a-registered-tool');
 		expect(res?.status()).toBe(404);
 		// Issue #1781: the root publication gate refuses every path outside
@@ -254,6 +255,15 @@ test.describe('public nav — Tools surfaces (Issue #911: only the non-Tool stat
 		await expect(page.locator('[data-testid="tools-not-found"]')).toHaveCount(0);
 		// The shared surface keeps recovery links to the published pages.
 		await expect(page.locator('a[data-error-action="alternative"][href="/tools"]')).toBeVisible();
+		const state = page.locator('[data-testid="error-state-not_found"]');
+		await expect(state.getByRole('heading', { level: 1 })).toHaveCount(1);
+		await expect(state.locator('a[href="/"]')).toHaveCount(1);
+		const destinations = await state
+			.locator('a[data-error-action]')
+			.evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute('href')));
+		expect(new Set(destinations).size).toBe(destinations.length);
+		await page.goBack();
+		await expect(page).toHaveURL(/\/links$/);
 	});
 
 	test('keeps the chrome on the 「準備中」 placeholder', async ({ page }) => {

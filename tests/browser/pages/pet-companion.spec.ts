@@ -21,7 +21,7 @@ test('the fixed pet leaves the reaction card to its own illustration on /', asyn
 	// The status text and share link stay on the page if optional
 	// reactions are unavailable. An info button does not.
 	const controls = card.getByRole('group', { name: 'リアクションを選ぶ' });
-	const info = card.getByRole('button', { name: 'リアクションの記録について', exact: true });
+	const info = card.getByRole('link', { name: 'リアクションの記録について', exact: true });
 	const unavailable = card.getByText('現在、リアクションを利用できません。', { exact: true });
 	await expect(sprite).toBeAttached({ timeout: 15000 });
 	await expect(sprite).toBeVisible();

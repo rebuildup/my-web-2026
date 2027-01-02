@@ -15,3 +15,18 @@ export function isPublicShellPath(pathname: string): boolean {
 	const path = normaliseRouterPathname(pathname).replace(/\/$/, '');
 	return path !== '' && !path.startsWith('/tools/') && isPublishedPage(pathname);
 }
+
+/**
+ * Where the shared skip link lands on a public-shell path. The shell
+ * renders one SkipLink before the header for every member, so the
+ * per-page anchors keep their authored targets: `/about` skips to its
+ * `about-main` landmark, a published portfolio detail skips to the
+ * `portfolio-detail` article inside `main`, and every other member
+ * skips to `main`.
+ */
+export function publicSkipTarget(pathname: string): string {
+	const path = normaliseRouterPathname(pathname).replace(/\/$/, '');
+	if (path === '/about') return '#about-main';
+	if (/^\/portfolio\/[^/]+$/.test(path)) return '#portfolio-detail';
+	return '#main';
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PUBLIC_SHELL_ROUTES, isPublicShellPath } from './public-shell.ts';
+import { PUBLIC_SHELL_ROUTES, isPublicShellPath, publicSkipTarget } from './public-shell.ts';
 
 describe('isPublicShellPath — which paths use the public reading frame', () => {
 	it('accepts every documented public reading surface', () => {
@@ -67,5 +67,22 @@ describe('isPublicShellPath — which paths use the public reading frame', () =>
 		for (const route of PUBLIC_SHELL_ROUTES) {
 			expect(route.startsWith('/admin')).toBe(false);
 		}
+	});
+});
+
+describe('publicSkipTarget — where the shared skip link lands', () => {
+	it('keeps the authored targets of the non-default landmarks', () => {
+		expect(publicSkipTarget('/about')).toBe('#about-main');
+		expect(publicSkipTarget('/about/')).toBe('#about-main');
+		expect(publicSkipTarget('/portfolio/ube-kosen-map')).toBe('#portfolio-detail');
+		expect(publicSkipTarget('/portfolio/reel-2025/')).toBe('#portfolio-detail');
+	});
+
+	it('defaults every other shell member to main', () => {
+		for (const route of PUBLIC_SHELL_ROUTES) {
+			if (route === '/about' || route.startsWith('/portfolio/')) continue;
+			expect(publicSkipTarget(route), route).toBe('#main');
+		}
+		expect(publicSkipTarget('/portfolio')).toBe('#main');
 	});
 });

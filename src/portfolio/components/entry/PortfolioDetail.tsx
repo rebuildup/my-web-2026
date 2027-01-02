@@ -1,6 +1,5 @@
 import { css, cx } from '../../../../styled-system/css';
 
-import { SkipLink } from '../../../editorial/primitives/blocks/SkipLink.tsx';
 import { PageSection } from '../../../editorial/primitives/blocks/scaffold/PageSection.tsx';
 import { SectionHeading } from '../../../editorial/primitives/blocks/scaffold/SectionHeading.tsx';
 import { TextLink } from '../../../editorial/primitives/feedback/TextLink.tsx';
@@ -303,7 +302,6 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 	);
 	return (
 		<>
-			<SkipLink href="#portfolio-detail" />
 			<main id="main">
 				<article id="portfolio-detail" aria-labelledby="portfolio-detail-heading">
 					<PageSection rhythm="hero" labelledBy="portfolio-detail-heading">

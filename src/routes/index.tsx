@@ -242,6 +242,8 @@ function ProfileBand({
 	return id === 'identity' && github ? (
 		<a
 			href={github.url}
+			target="_blank"
+			rel="noopener noreferrer"
 			aria-label={githubLabel}
 			className={css({ display: 'block', _focusVisible: focusRing })}
 		>

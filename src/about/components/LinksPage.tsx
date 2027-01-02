@@ -1,5 +1,4 @@
 import { css, cx } from '../../../styled-system/css';
-import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
 import { ControlLink } from '../../editorial/primitives/controls/ControlLink.tsx';
 import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
 import { Container } from '../../editorial/primitives/layout/Container.tsx';
@@ -111,7 +110,6 @@ export function LinksPage({ groups }: LinksPageProps) {
 	const visibleGroups = groups.filter((group) => group.links.length > 0);
 	return (
 		<>
-			<SkipLink />
 			<main id="main" className={css({ paddingBlock: { base: '6', md: '10' } })}>
 				<Container variant="wide">
 					<div className={css({ display: 'grid', gap: spaceRamp6to8 })}>

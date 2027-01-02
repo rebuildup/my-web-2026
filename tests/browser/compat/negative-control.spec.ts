@@ -63,7 +63,7 @@ const BROKEN_FIXTURES: ReadonlyArray<BrokenFixture> = [
 	{
 		id: 'nav-not-mounted',
 		label: 'opt-in 契約違反（PublicNav 未マウント）',
-		html: '<!doctype html><html lang="ja"><head><title>fixture</title></head><body><main id="about-main"><h1>木村友亮</h1></main></body></html>',
+		html: '<!doctype html><html lang="ja"><head><title>fixture</title></head><body><a data-skip-link href="#about-main">本文へスキップ</a><main id="about-main"><h1>木村友亮</h1></main></body></html>',
 		rule: 'must mount <nav aria-label="Public">',
 	},
 ];
